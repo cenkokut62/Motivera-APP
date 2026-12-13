@@ -1,0 +1,59 @@
+# CLAUDE.md — Motivera APP
+
+Bu dosya her oturumda okunur. Kısa tutulur; ayrıntı `docs/karar-dokumani.md` içindedir (tek gerçek kaynak, v1.3). Çelişki olursa doküman geçerlidir. Şüphede kal ve sor, varsayım yapma.
+
+## Ürün
+Motivera: çok kiracılı (multi-tenant) İK ve süreç SaaS'ı (izin, avans, talep, duyuru, belge, zimmet, org şeması, flow motoru). Motivera veri işleyen, firmalar veri sorumlusudur (KVKK). Dil: arayüz ve kullanıcıya dönük metinler Türkçe; kod, değişken ve commit mesajları İngilizce.
+
+## Depo yapısı (monorepo)
+- `apps/site` → motivera.app (tanıtım sitesi)
+- `apps/hq` → hq.motivera.app (Motivera ekibi paneli)
+- `apps/panel` → panel.motivera.app/{firma-slug} (firma yetkilileri paneli)
+- `apps/bff` → api.motivera.app (Node.js: webhook, Resend, SMS, Spechy, Polar, mobil API ince katmanı)
+- `packages/shared` → tipler, doğrulama şemaları, yetki anahtarları
+- `packages/ui` → ortak tasarım sistemi (token'lar, bileşenler)
+- `supabase/` → migration'lar, RLS, seed · `docs/` → karar dokümanı, `docs/mobile/` · `brand/` → logo ve renk dosyaları
+- Expo mobil uygulama AYRI depodadır (`motivera-mobile`).
+
+## Teknoloji
+Supabase (Postgres + RLS, Auth, Realtime, Storage) · React + TypeScript + Vite + Tailwind + shadcn/ui (hq, panel) · tanıtım sitesi için Next.js önerilir (SEO), Adım 0'da onaylanır · Node.js BFF (Hostinger) · Resend (e-posta) · Polar (ödeme/abonelik) · Spechy Voice (yalnızca sesli arama) · Cloudflare Turnstile · Sentry. SMS/OTP sağlayıcısı henüz seçilmedi: `sendSms()` arayüzünün arkasında yaz, sağlayıcıya bağımlı kod yazma.
+
+## Değişmez kurallar
+1. **Şema değişikliği yalnızca migration ile.** Panelden elle değişiklik yok. Her migration kendi RLS politikasını ve testini içerir.
+2. **Her tablo için RLS testi:** başka kiracının verisi okunamaz ve yazılamaz. Yetki kontrol testleri ve flow motoru birim testleri zorunlu.
+3. **Gizli anahtarlar:** `.env` depoya girmez. Supabase `service_role` anahtarı yalnızca BFF ve worker'da durur, asla web paketine girmez. Webhook'larda imza doğrulaması zorunlu (Polar, vb.).
+4. **Firmaya özel kural koda yazılmaz.** Davranış parametre ve flow ile yapılandırılır.
+5. **Giriş kuralı:** Web panelleri yalnızca firma yetkilileri için (e-posta + şifre). Personel yalnızca mobilde (telefon + şifre, SMS yalnızca ilk girişte). Yetkisiz kullanıcı web paneline giremez ve HQ adresini görmez.
+6. **Backend'de her değişiklikte `docs/mobile/` aynı anda güncellenir.** Mobil API versiyonlu ve geriye uyumludur.
+7. **Git:** `main` korumalı. Özellik dalı → PR → birleştirme. Doğrudan `main`'e push yok. Küçük, odaklı PR'lar.
+8. **İş akışı:** Her görev sırasıyla: migration → sunucu mantığı → arayüz → test → mobil doküman. Test geçmeden görev bitmiş sayılmaz.
+9. **Gerçek zamanlı kanallar** tarayıcıdan doğrudan Supabase Realtime'a bağlanır, Hostinger paylaşımlı Node.js üzerinden geçmez. Flow motoru Postgres durum + kuyruk üzerinde çalışır (bkz. doküman 2.4).
+10. **Kişisel veri:** Log'lara kişisel veri yazma. Yeni bir veri işleme eklenirse dokümandaki KVKK ve saklama bölümüne işle.
+
+## Tasarım ilkesi: "yapay zeka tasarımı" hissi vermeyecek
+Hedef: markaya özgü, ince işlenmiş, premium bir arayüz. Sıradan şablon görünümü kabul edilmez.
+
+**Başlamadan önce:** `ui-ux-pro-max` skill'ini kullan. Önce Motivera için tasarım sistemini üret ve `design-system/motivera/MASTER.md` olarak kalıcı kaydet (`--persist`). Sonraki tüm ekranlar buna uyar. Yeni sayfa için önce sayfa yapısını ve hiyerarşisini kısaca yaz, sonra kodla.
+
+**Marka (kaynak: `brand/`):** Lacivert `#06123C` (metin/zemin), ana mor `#6956E5`, mor gradyan aralığı `#5846C0 → #8A68E8 → #A474E8 → #CA85EA → #DFB0F2`, koyu mor `#3C2B87`, açık lavanta `#E6C5F6`. Logo ve amblem SVG'leri `brand/` içindedir; yeniden çizme, olduğu gibi kullan. Renkleri design token olarak tanımla (CSS değişkenleri), koda sabit renk yazma. Açık ve koyu tema desteklenir.
+
+**Yasak (tipik yapay zeka kalıpları):**
+- Ortalanmış hero + 3 eş kart + gradyan blob'lu şablon sayfa düzeni
+- Emoji ikonlar, rastgele lucide ikonlarıyla dolu kartlar, "Sparkles" ikonu ve genel "AI" estetiği
+- Her yerde aynı yuvarlak köşe, aynı gölge, aynı mor gradyan
+- Varsayılan Inter/Roboto tek başına. Yazı tipi çifti bilinçli seçilir (başlık + metin), ölçek tutarlıdır
+- Lorem ipsum, sahte "John Doe" verisi. Gerçekçi Türkçe örnek içerik kullan
+- Anlamsız animasyon. Hareket yalnızca yön, hiyerarşi veya geri bildirim içindir; `prefers-reduced-motion` desteklenir
+
+**İstenen:** Güçlü tipografi ve boşluk ritmi, sınırlı ve disiplinli renk kullanımı (mor vurgudur, zemin değil), gerçek ürün ekranları ve veri, ince mikro etkileşimler, erişilebilirlik (kontrast, klavye, odak halkası), mobilde kusursuz görünüm. shadcn/ui bileşenleri olduğu gibi bırakılmaz, tasarım sistemine göre özelleştirilir. `animate-ui` ve benzeri bileşen kütüphaneleri kullanılabilir, lisansı uyumluysa ve markaya uyarlanarak.
+
+**İlham kaynakları (yalnızca ilham, kopya değil):**
+- footer.design (footer örnekleri), navbar.gallery (özellikle Mega Menu, zorunlu değil), scrolltide.co (scroll animasyonları). Bu siteler görsel galeridir veya ücretli şablon satar. Başka bir sitenin tasarımını, kodunu veya ekran görüntüsünü birebir kopyalama. Bir örneğin fikrini al, Motivera'nın tasarım sistemiyle yeniden çiz.
+- scrolltide.co şablonları ücretlidir ve lisansı satın alınmadan kullanılamaz. Kullanıcı açıkça satın alıp koda eklemediği sürece o şablonları kullanma.
+- Mega Menu: `apps/site` için uygun. Panellerde (hq, panel) sade ve hızlı kenar menü öncelikli.
+
+## Yayın
+Üç web sitesi ve BFF ayrı Hostinger sitesi/uygulaması olarak GitHub Actions ile yayınlanır; yalnızca değişen uygulama dağıtılır. Ortamlar: dev (yerel), staging (`staging.motivera.app`, ayrı Supabase), production. Üretim verisi staging'e kopyalanmaz.
+
+## Komutlar
+Adım 0'da doldurulacak: kurulum, geliştirme, test, derleme, migration komutları buraya yazılır.

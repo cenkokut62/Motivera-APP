@@ -1,0 +1,511 @@
+# Motivera APP — Karar ve Kurulum Dokümanı
+
+**Sürüm:** 1.3 · **Tarih:** 13.12.2026 · **Durum:** Onaylandı, geliştirmeye hazır
+
+Bu doküman, Motivera APP için alınan tüm ürün ve teknik kararların tek referansıdır. Geliştirme bu dokümana göre yapılır. Değişen kararlar burada güncellenir.
+
+**1.2 değişiklik özeti:** SMS/OTP için Spechy kullanılmayacak (Spechy yalnızca sesli arama). SMS sağlayıcısı açık karardır, bkz. 2.5. Aşağıdaki 1.1 özeti geçerlidir.
+
+**1.1 değişiklik özeti:** Geliştirme ortamı Lovable'dan **Claude Code**'a taşındı. Web uygulaması **Hostinger (Node.js)** üzerinde yayınlanır. Veritabanı, kimlik doğrulama, gerçek zamanlı kanallar ve dosya depolama **Supabase** üzerinde kalır. Yeni bölümler: 2.1 (Teknoloji yığını), 2.2 (Geliştirme süreci), 2.3 (Ortamlar ve yayın), 2.4 (Flow motoru çalışma altyapısı), 2.5 (SMS / OTP altyapısı, sağlayıcı seçilmedi), 22 (Operasyonel ve teknik ek kararlar). Güncellenen bölümler: 0, 1, 2, 3, 13, 19, 20, 21.
+
+---
+
+## 0. Vizyon
+
+Motivera APP; izin, talep, avans, duyuru, evrak, zimmet ve organizasyon şeması gibi işletme içi süreçleri dijitalleştiren çok kiracılı bir SaaS ürünüdür. Bu süreçler bugün çoğunlukla kâğıtla ve enerji israfıyla yürütülüyor.
+
+**Temel vaat:** İşletmeler kod yazmadan kendi organizasyon yapılarını kurar, süreçlerini görsel akışlarla (flow) otomasyona bağlar. İnsan onayı sadece gerçekten gerektiğinde devreye girer.
+
+**Ürünün üç ilkesi:**
+1. **Her şey flow üzerinden çalışır.** Modüller sabit kodlu değildir: *Modül = Form + Veri + Yönetmelik parametreleri + Flow*.
+2. **Tam dinamik.** Koşulları, parametreleri, rolleri, alanları ve akışları kiracı belirler. Kodda firmaya özel kural bulunmaz.
+3. **Gerçek zamanlı.** Tüm sistemde değişiklikler sayfa yenilemeden anında yansır.
+
+---
+
+## 1. Ürün Bileşenleri
+
+| Bileşen | Kullanıcı | Teknoloji | Adres |
+| --- | --- | --- | --- |
+| **HQ Paneli** | Motivera ekibi. Tüm SaaS'ın yönetildiği merkez | Web (React, Hostinger'da yayınlanır) | `hq.motivera.app` |
+| **Firma Paneli** | Firmaların idari kadroları (İK, Finans, yöneticiler) | Web (React, Hostinger'da yayınlanır) | `panel.motivera.app/{firma-slug}` |
+| **Mobil Uygulama** | Çalışanlar ve mobil kullanan yöneticiler | **Expo (React Native)**, ayrı kod tabanında geliştirilir | App Store / Google Play |
+| **Tanıtım Sitesi** | Ziyaretçiler | Web (Hostinger'da ayrı site) | `motivera.app` |
+
+### Hazır altyapı
+- **Domain ve hosting:** Hazır. Hostinger'da sınırsız web sitesi ve Node.js desteği mevcut. Web uygulamaları ve tanıtım sitesi buradan yayınlanır (bkz. 2.3).
+- **Resend:** Domain doğrulaması yapıldı. Tüm sistem e-postaları buradan gönderilir.
+- **Spechy Voice:** 0850 numara, dahililer ve IVR kuyrukları hazır. Sesli bildirim adımı, IVR self-servis ve destek hattı için kullanılacak. **Spechy SMS/OTP altyapısı sunmaz**, bu yüzden SMS ve OTP için ayrı bir sağlayıcı seçilecek (bkz. 2.5 ve açık kararlar).
+
+---
+
+## 2. Teknik Mimari ve İlkeler
+
+- **Tek kod tabanı, tek backend.** HQ ve Firma Paneli aynı web projesinde çalışır (tek derleme, iki adres). Expo uygulaması aynı backend'e bağlanır.
+- **Kiracı izolasyonu:** Tüm veriler `firma_id` ile ayrılır ve veritabanı seviyesinde satır bazlı güvenlikle (RLS) korunur. URL bir güvenlik katmanı değildir.
+- **Gerçek zamanlı (real-time):** HQ'da veya firma içinde yapılan her işlem ilgili ekranlara anında yansır: paket değişikliği, kilitleme, yeni talep, onay, duyuru, yetki değişikliği. Web ve mobil aynı gerçek zamanlı kanalları kullanır. Yetki ve paket değişiklikleri açık oturumlara da anında uygulanır.
+- **Versiyonlu API:** Mobil uygulama için kararlı ve versiyonlu bir API kullanılır. HQ'dan "desteklenen minimum mobil sürüm" ayarlanır, eski sürüme zorunlu güncelleme uyarısı gider.
+- **Sunucu tarafı doğrulama:** Tüm yönetmelik kuralları ve yetki kontrolleri sunucuda yapılır. İstemci tarafı atlatılsa bile kural delinemez.
+- **Çoklu dil altyapısı:** Başlangıç dili Türkçe. Tüm metinler çeviri altyapısıyla yazılır, İngilizce sonradan eklenir.
+- **Zaman:** Varsayılan saat dilimi Europe/Istanbul. Firmanın çalışma takvimi ve resmi tatiller tüm süre hesaplarında dikkate alınır.
+- **Denetim kaydı:** Kritik her işlem için kim, ne, ne zaman, eski ve yeni değer kaydedilir.
+
+### 2.1 Teknoloji yığını
+
+| Katman | Karar | Not |
+| --- | --- | --- |
+| **Veritabanı** | Supabase Postgres | RLS, tarihli geçmiş tabloları, denetim kaydı |
+| **Kimlik doğrulama** | Supabase Auth | Telefon + SMS OTP (SMS sağlayıcısı henüz seçilmedi, bkz. 2.5), e-posta + şifre (HQ ve yöneticiler) |
+| **Gerçek zamanlı** | Supabase Realtime | Web ve mobil aynı kanallar |
+| **Dosya depolama** | Supabase Storage | Avatar, evrak, ekler. Kiracı bazlı klasör ve politika |
+| **Web ön yüz** | React + TypeScript + Vite, Tailwind, shadcn/ui | Lovable'ın ürettiği yığınla aynı. Mevcut kod varsa Claude Code ile devralınır |
+| **Sunucu mantığı (BFF)** | Node.js (Hostinger) | Webhook alma, e-postadan onay linkleri, Resend, SMS sağlayıcısı ve Spechy (sesli) çağrıları, mobil API'nin ince katmanı |
+| **Flow motoru çalıştırıcısı** | Bkz. 2.4 | Kalıcı çalışma gerektirir, paylaşımlı hosting'e güvenilmez |
+| **Mobil** | Expo (React Native), EAS Build / EAS Update | Ayrı depo |
+| **E-posta** | Resend | Hazır |
+| **SMS / OTP** | Sağlayıcı seçilecek | Açık karar, bkz. 2.5 |
+| **Sesli arama** | Spechy Voice | Hazır |
+| **Bot koruması** | Cloudflare Turnstile | Bölüm 16 |
+| **Hata izleme** | Sentry (öneri) | Bölüm 22 |
+
+**Varsayım ve kontrol:** Lovable projesinin arka ucu Supabase ise mevcut Supabase projesi taşınmadan kullanılmaya devam eder, yalnızca kod deposu ve yayın değişir. Supabase bölgesi seçimi KVKK değerlendirmesinin parçasıdır (bkz. 17).
+
+### 2.2 Geliştirme süreci (Claude Code)
+
+- **Tek kaynak depo (monorepo):** `apps/site` (tanıtım sitesi, `motivera.app`), `apps/hq` (HQ paneli), `apps/panel` (Firma Paneli), `apps/bff` (Node.js sunucu), `packages/shared` (tipler, doğrulama şemaları, yetki anahtarları), `supabase/` (migration'lar, RLS politikaları, seed), `docs/` (bu doküman, `docs/mobile/`). Expo uygulaması ayrı depoda kalır.
+- **CLAUDE.md:** Kök dizinde tutulur. İçerik: bu dokümanın özeti ve bağlantısı, teknoloji yığını, klasör yapısı, kodlama kuralları, test ve yayın komutları, "firmaya özel kural koda yazılmaz" ilkesi, **"backend'de her değişiklikte `docs/mobile/` aynı anda güncellenir"** kalıcı kuralı.
+- **Veritabanı değişiklikleri:** Sadece migration dosyası ile yapılır. Panelden elle şema değişikliği yapılmaz. Her migration kendi RLS politikasını ve testini içerir.
+- **Test zorunluluğu:** Her tablo için RLS testi (başka kiracının verisi okunamaz/yazılamaz), yetki kontrolü testleri, flow motoru birim testleri.
+- **Git akışı:** `main` korumalı, özellik dalları, pull request ile birleştirme. Claude Code'un yaptığı değişiklikler de PR üzerinden gözden geçirilir.
+- **Gizli anahtarlar:** `.env` dosyaları depoya girmez. Supabase `service_role` anahtarı yalnızca sunucu tarafında (BFF, worker) durur, asla web paketine girmez.
+- **İş akışı:** Yol haritasındaki her adım küçük görevlere bölünür. Her görev: migration → API/sunucu mantığı → arayüz → test → mobil doküman güncellemesi sırasıyla ilerler.
+
+### 2.3 Ortamlar ve yayın (Hostinger)
+
+- **Ortamlar:** `dev` (yerel), `staging` (ayrı Supabase projesi, `staging.motivera.app` altında), `production`. Üretim verisi staging'e kopyalanmaz.
+- **Web yayını (üç ayrı site):** `motivera.app` (tanıtım sitesi), `hq.motivera.app` (HQ paneli) ve `panel.motivera.app` (Firma Paneli) birbirinden bağımsız üç uygulamadır; her biri kendi derlemesi ve Hostinger sitesiyle yayınlanır, ortak kod `packages/shared` ve ortak arayüz paketinden gelir. HQ ile Firma Paneli ayrı olduğu için yetkisiz kullanıcı HQ adresini hiç görmez. `panel.motivera.app/{firma-slug}` yolunun çalışması için tüm yolların `index.html`'e yönlendirilmesi (SPA rewrite kuralı) gerekir.
+- **Hazır olan altyapı:** Hostinger Node.js destekli paket satın alındı ve Claude hesabına bağlandı; GitHub deposu hazır ve Hostinger ile GitHub bağlantısı kuruldu; Resend hazır; Polar entegrasyonu bağlandı.
+- **Node.js (BFF):** Hostinger'ın Node.js uygulaması olarak ayrı bir alt alan adında çalışır (ör. `api.motivera.app`). `api` slug'u zaten ayrılmış listededir.
+- **CI/CD:** GitHub Actions ile test → derleme → Hostinger'a dağıtım (Git entegrasyonu veya SSH/FTP). Geri dönüş (rollback) için önceki derleme saklanır.
+- **Önemli sınırlar (Hostinger planında doğrulanacak):** Paylaşımlı Node.js barındırmada işlem sayısı, bellek ve süre sınırları vardır, arka planda sürekli çalışan süreçler ve kalıcı WebSocket bağlantıları garanti değildir. Bu yüzden gerçek zamanlı kanallar tarayıcıdan doğrudan Supabase Realtime'a bağlanır, Hostinger üzerinden geçmez. Flow motoru Hostinger paylaşımlı Node.js'e bağımlı kurulmaz (bkz. 2.4).
+- **Büyüme eşiği:** Pilot sonrası yük arttığında BFF ve worker, Hostinger VPS'e veya benzeri bir sunucuya taşınır. Mimari bu taşımayı kod değişikliği gerektirmeden mümkün kılacak şekilde (ortam değişkenleri, konteyner uyumlu) yazılır.
+
+### 2.4 Flow motoru çalışma altyapısı
+
+Flow'lar günlerce bekleyebilir (onay, süre, tarih), bu yüzden motor, web sunucusunun yaşam döngüsünden bağımsız olmalıdır.
+
+- **Durum Postgres'te:** Her flow çalışması, adım durumu, bekleme zamanı ve "sıradaki çalışma zamanı" veritabanında saklanır. Sunucu yeniden başlasa kayıp olmaz.
+- **İş kuyruğu:** Veritabanı tabanlı kuyruk (ör. `pgmq` veya `FOR UPDATE SKIP LOCKED` ile kendi kuyruk tablosu). Aynı adım iki kez çalışmaz (idempotent adım kimliği).
+- **Tetikleme:** Zamanlayıcı (`pg_cron`) kuyruğa vadesi gelen işleri düşürür. İşleri Supabase Edge Function'lar veya ayrı bir Node worker işler.
+- **Karar:** Başlangıçta Supabase `pg_cron` + Edge Function. Gerekirse sürekli çalışan Node worker, Hostinger VPS ya da küçük bir bulut sunucuda koşar.
+- **Yeniden deneme:** Başarısız adım üstel geri çekilmeyle yeniden denenir, kalıcı hatada akış durdurulur ve yöneticiye bildirilir (bkz. 8.4).
+- **SLA/eskalasyon sayaçları** aynı kuyruktan işler, iş saati hesabı çalışma takvimi ve resmi tatillerle yapılır.
+
+---
+
+### 2.5 SMS / OTP altyapısı (sağlayıcı seçilmedi)
+
+Spechy yalnızca sesli arama altyapısı sunar, SMS/OTP sunmaz. Sağlayıcı seçimi araştırma aşamasındadır. Uygulama, sağlayıcıdan bağımsız kurulur: Supabase Auth **Send SMS Hook** BFF'deki tek bir `sendSms()` arayüzüne bağlanır, sağlayıcı bu arayüzün arkasında değiştirilebilir.
+
+**Değerlendirme kriterleri:**
+- +90 numaralara yerel operatör rotası ve OTP teslim oranı
+- BTK mevzuatı, gönderici başlığı (alfanumerik başlık) tescili ve gerekiyorsa İYS uyumu
+- OTP/işlemsel SMS için ayrı hat, teslim raporu (delivery report) webhook'u
+- REST API, Node.js örnekleri, Supabase hook ile uyum
+- SMS başına fiyat, paket/kota, kullanım bazlı faturalama
+- Yedek sağlayıcıya geçiş (failover) imkânı
+- Veri işleme: sağlayıcının konumu, KVKK yurt dışı aktarım durumu, DPA
+- SMS pumping/abuse korumaları (bkz. 16)
+
+**Aday kategoriler (henüz doğrulanmadı, öneri değildir):** yerel SMS ağ geçitleri (ör. NetGSM, İleti Merkezi, Mutlucell, Verimor, Vatansms) ve global sağlayıcılar (ör. Twilio, Vonage). Seçim öncesi fiyat, teslim oranı ve sözleşme şartları karşılaştırılmalıdır.
+
+**Yedek fikir:** OTP'nin sesli arama ile okunması (Spechy Voice) SMS ulaşmadığında ikinci kanal olabilir. Teknik uygunluğu doğrulanacak.
+
+## 3. Adresler (URL Yapısı)
+
+- Firmalar `panel.motivera.app/{firma-slug}` üzerinden hizmet alır. Bu adreste firmanın logolu giriş sayfası açılır.
+- Slug kayıtta firma adından otomatik önerilir ve firma tarafından değiştirilebilir. Eski slug bir süre yeni adrese yönlendirilir.
+- **Ayrılmış slug'lar:** `hq`, `admin`, `api`, `login`, `app`, `m`, `www`, `destek`, `staging` vb. alınamaz.
+- Tüm adresler aynı derlemeye bağlanır ve Hostinger'da alt alan adı olarak tanımlanır. Alt alan adları Hostinger'da ayrı site olarak eklenir (sınırsız site hakkı bunu karşılar), aynı derleme klasörünü kullanırlar.
+- Slug yolu tabanlı olduğu için **joker (wildcard) alt alan adı gerekmez**.
+- **İleride (üst paket):** Firmanın kendi alan adı bağlanabilir (ör. `ik.firmaadi.com`). Bu özellik, Hostinger'da her özel alan adı için elle ekleme ve SSL gerektirdiğinden, otomasyon için ters vekil (ör. Cloudflare for SaaS) değerlendirilir ve üst pakete bu yüzden ertelenmiştir.
+
+---
+
+## 4. Çok Kiracılı Organizasyon Yapısı
+
+**Hiyerarşi:**
+`Firma (Kiracı) → Organizasyon (A, B, C) → Lokasyon/Şube → Departman → Ekip → Pozisyon → Çalışan`
+
+- **Pozisyon kişiden bağımsızdır.** Kişi ayrılınca pozisyon ve ona bağlı onay akışları bozulmaz, yeni gelen kişi pozisyona atanır.
+- **Bağlı yönetici** pozisyon hiyerarşisinden otomatik türetilir.
+- **Vekalet:** Kullanıcı izindeyken onayları tanımlı vekiline gider.
+- **Görsel organizasyon şeması:** Avatarlı ve sürükle-bırak ile düzenlenebilir.
+- **Excel ile toplu aktarım:** Organizasyon, departman ve personel için.
+- **Tarihli geçmiş:** Pozisyon, departman, organizasyon (A'dan B'ye transfer dahil) ve maaş değişiklikleri geçerlilik tarihiyle tutulur.
+
+---
+
+## 5. Yetkilendirme: Tam Dinamik RBAC
+
+Roller tamamen firmaya bırakılır. Firmalar kendi rollerini ve yetkilerini oluşturur.
+
+- **Rol:** Firmanın oluşturduğu isim ve yetki seti. Örnekler: "İK Uzmanı", "Bölge Müdürü", "Finans Onaylayıcı".
+- **Yetki:** Modül + işlem bazında tanımlanır (görüntüle / oluştur / düzenle / sil / onayla / dışa aktar). Örnek: `avans.talep.onayla`, `personel.maas.goruntule`.
+- **Kapsam:** Rol bir kullanıcıya kapsamla atanır: tüm firma, belirli organizasyon(lar), belirli lokasyon/departman/ekip veya "sadece kendi ekibi".
+- **Alan bazlı yetki:** Personel kartındaki hassas alanlar (maaş, TCKN, IBAN, sağlık) için ayrı görüntüleme ve düzenleme yetkisi.
+- **Bir kullanıcıya birden fazla rol** farklı kapsamlarla atanabilir.
+- **Akışlarla entegrasyon:** Akışlarda onaylayıcı olarak bir rol seçilebilir. Örneğin "talep edenin organizasyonundaki Finans Onaylayıcı rolü".
+- **Güvenlik önlemleri:**
+  - Her firmada silinemeyen tek bir **Firma Sahibi** hesabı bulunur. Firmanın kendini panelden kilitleyerek dışarıda kalmasını önler.
+  - Kullanıcı kendi yetkisinden daha geniş bir rolü başkasına atayamaz.
+  - Firma kurulurken **düzenlenebilir hazır rol şablonları** önerilir (İK, Finans, Yönetici, Çalışan). Firma bunları silebilir veya değiştirebilir.
+  - Rol ve yetki değişiklikleri denetim kaydına yazılır ve açık oturumlara anında yansır.
+- **Uygulama notu:** Yetki kontrolü hem RLS politikalarında hem sunucu mantığında yapılır. Yetki anahtarları `packages/shared` içinde tek yerde tanımlanır, web, BFF ve mobil doküman aynı listeye bakar.
+
+---
+
+## 6. Personel Kartı
+
+Personel kartı, flow motorunun okuduğu verinin kaynağıdır.
+
+- **Standart bölümler:** Kimlik, iletişim, organizasyon, istihdam, ücret, banka, yasal/SGK, sağlık ve İSG, eğitim ve yetkinlik, acil durum, hesaplanan alanlar, ilişkili kayıtlar (zimmet, belge, talep). Detaylı liste: *Personel Kartı Alan Listesi (Motivera)* dosyası.
+- **Avatar:** Organizasyon şemasında, akış editöründeki onay adımlarında, talep zaman çizelgesinde ("kimde bekliyor"), onay kutusunda ve bildirimlerde kullanılır. Avatar yüklenmemişse baş harfli renkli avatar gösterilir.
+- **Özel alanlar:** Firma; metin, sayı, tarih, liste, çoklu seçim, dosya, evet/hayır ve kişi tiplerinde alan ekler. Alan organizasyon veya departman bazında görünür yapılabilir. Eklenen her alan **otomatik olarak akış koşullarında seçilebilir** hale gelir.
+- **Net maaş sistemde tutulur.** Şifreli saklanır ve alan bazlı yetkiyle korunur. Maaş geçmişi geçerlilik tarihiyle tutulur; akışlar talep tarihindeki maaşı kullanır.
+- **Hesaplanan alanlar:** Kıdem, yaş, izin hakkı, izin bakiyesi, açık avans bakiyesi, yıllık avans sayısı.
+- **Disiplin:** Ayrı bir modüldür. Personel kartında, yetkisi olana özet ve link görünür.
+- **Giriş kimliği:** Çalışanlar **telefon numarası + SMS kodu** ile giriş yapar. E-posta isteğe bağlıdır.
+
+---
+
+## 7. Yönetmelik (Politika) ve Parametreler
+
+- Yönetmelik, akıştan **ayrı bir veri nesnesidir.** Akış sayıları içinde taşımaz, yönetmelikteki parametrelere başvurur (ör. `P-02 Asgari çalışma süresi = 90 gün`).
+- **Parametre seviyesi:** Firma seviyesinde varsayılan değerler tanımlanır. Her organizasyon (A, B, C) bunları devralır ve istediğini değiştirir. Departman seviyesi ileride yapı bozulmadan eklenebilir.
+- **Parametre tipleri:** sayı, gün, saat, yüzde, para, evet/hayır, seçim, çoklu seçim, rol, tarih aralığı.
+- Yönetmelik metni (doküman) ve parametreleri birlikte versiyonlanır. Yeni sürüm çalışanlara duyuru olarak gider ve okundu onayı istenebilir.
+- Referans örnek: *Örnek Avans Yönetmeliği (Motivera)* dosyası.
+
+---
+
+## 8. Flow Motoru (Projenin Kalbi)
+
+### 8.1 Düğüm tipleri
+| Tip | İşlev |
+| --- | --- |
+| **Tetikleyici** | Form gönderimi, zamanlama/tarih (ör. sözleşme bitişine 30 gün kala), olay (yeni çalışan, statü değişikliği), manuel başlatma |
+| **Veri oku** | Personel kartı, geçmiş talepler, modül kayıtları, organizasyon bilgisi, yönetmelik parametreleri |
+| **Hesapla** | Gün farkı, oran, toplam, sayım; açılır menülerle, kod yazmadan |
+| **Koşul / Dallanma** | Eğer-değilse, çoklu dal, VE/VEYA grupları |
+| **İnsan adımı** | Onay, bilgi iste, görev ata. Sıralı/paralel, "biri yeter"/"hepsi" |
+| **Bekle** | Süre, tarih veya bir olay gerçekleşene kadar |
+| **Aksiyon** | Kayıt oluştur/güncelle, belge üret, bildirim (push, e-posta, SMS, Spechy sesli arama), webhook |
+| **Döngü / Hatırlatma** | Belirli aralıklarla tekrar (ör. 3 günde bir hatırlat) |
+| **Alt akış** | Başka bir akışı çağırma |
+
+### 8.2 Onay davranışları
+- **Dinamik onaylayıcı:** Talep edenin yöneticisi, departman müdürü, belirli bir rol (kapsamlı), belirli bir pozisyon veya belirli bir kişi.
+- **SLA:** Her insan adımında süre tanımlanır. Akış bazında **iş saati** (varsayılan) veya takvim saati seçilir. İş saati hesabında çalışma takvimi ve resmi tatiller dikkate alınır.
+- **Eskalasyon:** Süre dolunca üst yöneticiye veya belirli bir role gider, ya da otomatik onay/ret yapılır. İkinci aşım davranışı ayrıca tanımlanır.
+- **Vekalet:** Onaylayıcı izindeyse vekiline gider.
+- **E-postadan onay/ret:** Tek kullanımlık, süreli, güvenli link ile.
+
+### 8.3 İstisna talebi
+- Her akış için kiracının **açıp kapatabildiği** bir özelliktir.
+- Kiracı, hangi kuralların istisnaya açık olacağını seçer. Örneğin kıdem şartı istisnaya açıkken "açık avans varken yeni avans verilmez" kuralı kapalı tutulabilir.
+- Kural ihlali olduğunda çalışana "Şartı sağlamıyorsunuz. Gerekçenizle istisna talep etmek ister misiniz?" seçeneği çıkar.
+- İstisna talepleri kiracının tanımladığı ayrı bir onay zincirine gider.
+- İstisna kapalıysa talep otomatik reddedilir ve hangi kuralın, hangi değerle sağlanmadığı gerekçeli olarak bildirilir.
+
+### 8.4 Yaşam döngüsü ve güvenilirlik
+- **Versiyonlama:** Taslak → Yayında → Arşiv. Yeni sürüm sadece yeni talepleri etkiler, süren talepler başladıkları sürümle tamamlanır.
+- **Kalıcı çalışma:** Akışlar sunucuda çalışır ve günlerce bekleyebilir (onay, süre, tarih). Altyapı 2.4'te tanımlıdır.
+- **Çalışma geçmişi:** Her talebin adım adım kaydı tutulur: hangi düğüm, hangi veri, hangi karar, ne kadar sürdü.
+- **Test modu:** Akış, seçilen örnek bir personel ve örnek form verisiyle gerçek kayıt oluşturmadan simüle edilir.
+- **Hata yönetimi:** Başarısız adımlar yeniden denenir. Kalıcı hatada akış durdurulur ve firma yöneticisine bildirilir.
+- **Şablon kütüphanesi:** Hazır akış şablonları (avans, izin, masraf, zimmet iadesi, işe giriş, işten çıkış…). Firma şablonu kopyalayıp düzenler.
+- **Webhook güvenliği:** Giden webhook'lar imzalanır (HMAC), yeniden denenir, hedef adres için SSRF koruması uygulanır (iç ağ adreslerine çağrı engellenir).
+- **Döngü sınırı:** Sonsuz döngü ve alt akış özyinelemesine karşı üst sınırlar tanımlıdır.
+
+### 8.5 Kötüye kullanım korumaları (akış seviyesinde)
+- **Mükerrer talep engeli:** Aynı türde talep kısa sürede tekrar gönderilemez.
+- **Ret sonrası bekleme:** Kiracı parametresi. Örneğin "24 saatte 3 kez otomatik reddedilen çalışan, aynı talep türünü 24 saat açamaz".
+- **Kullanıcı başı hız limiti:** Talep ve dosya yükleme için.
+
+### 8.6 Başarı kriteri
+Kod bilmeyen bir İK kullanıcısı, Avans yönetmeliğini ve akışını panelden kendisi kurup uçtan uca çalıştırabilir.
+
+---
+
+## 9. Form Oluşturucu
+
+- Her talep türünün formunu firma tasarlar.
+- Alan tipleri: metin, sayı, para, tarih, tarih aralığı, liste, dosya/fotoğraf, imza, kişi seçimi.
+- Alanlar personel kartından ön doldurulabilir. Koşullu alanlar desteklenir ("Tür = Seyahat ise göster").
+- Form doğrulama kuralları yönetmelik parametrelerine bağlanabilir (ör. asgari tutar = P-09).
+- Formlar hem web panelde hem mobilde aynı tanımdan çizilir.
+
+---
+
+## 10. Modüller
+
+Tüm modüller flow motoru üzerinde kurulur.
+
+| Modül | Öncelik |
+| --- | --- |
+| Avans (maaş, seyahat, acil) | Referans senaryo, ilk modül |
+| İzin (İş Kanunu hakedişi, devreden izin, yarım gün/saatlik, ekip takvimi) | İkinci modül, motorun genelliğini kanıtlar |
+| Genel talep | Erken |
+| Duyuru (hedefleme, okundu raporu, zorunlu okuma, anket) | Erken |
+| Disiplin (tutanak → savunma → karar → tebliğ) | Orta |
+| Evrak (versiyon, okudum-onayladım, geçerlilik takibi) | Orta |
+| Zimmet (QR etiket, dijital teslim tutanağı, çıkışta iade) | Orta |
+| Masraf | Orta |
+| İşe giriş / İşten çıkış | Orta |
+| Motivasyon (kudos, doğum günü, yıl dönümü, anonim öneri) | Sonra |
+| Vardiya / PDKS, İSG, eğitim takibi | Sonra |
+
+---
+
+## 11. Bordro Yaklaşımı
+
+- Motivera **bordro hesaplamaz.** Bordronun **girdilerini** üretir: izin, avans kesintisi, fazla mesai, prim, eksik gün.
+- Ay sonunda girdiler bir **bordro dönemi** olarak kilitlenir. Excel olarak veya Logo/Mikro içe aktarma formatında dışa aktarılır.
+- **İleride:** API ile Logo, Mikro, Netsis gibi bordro yazılımlarına otomatik aktarım.
+- **İleride (bilgilendirme amaçlı):** Net-brüt hesaplayıcı ve tahmini bordro görünümü.
+
+---
+
+## 12. Bildirimler
+
+- **Kanallar:** Mobil push (Expo Push), e-posta (Resend), SMS (sağlayıcı seçilecek), sesli arama (Spechy), uygulama içi bildirim merkezi.
+- **Bildirim matrisi:** Firma, hangi olayın hangi kanaldan gideceğini belirler. Çalışan izin verilen ölçüde kendi tercihlerini ayarlar.
+- **Sessiz saatler:** Kritik olmayan bildirimler mesai dışında ertelenir.
+- **Deep link:** Push bildirimine dokunulunca mobil uygulama ilgili kaydın ekranında açılır.
+- **Kotalar:** SMS ve sesli arama paket bazlı kotaya tabidir.
+- **E-posta teslim edilebilirliği:** SPF, DKIM ve DMARC kayıtları doğrulanır, sistem e-postaları ile ticari e-postalar ayrı gönderim akışlarında tutulur.
+
+---
+
+## 13. Mobil Uygulama (Expo) Entegrasyonu
+
+- Mobil uygulama ayrı bir kod tabanında **Expo** ile geliştirilir. Web/backend deposu (Claude Code ile geliştirilen) backend'in ve dokümanın sahibidir.
+- **Mobil teknik doküman** web/backend deposunda `docs/mobile/` altında tutulur:
+  - Giriş akışı (telefon + SMS kodu, oturum yenileme)
+  - Firma tespiti ve çoklu firma seçimi
+  - API uçları, istek/yanıt örnekleri, hata kodları
+  - Veri modeli ve yetki kuralları
+  - Gerçek zamanlı kanallar
+  - Push bildirim kaydı ve deep link şeması
+  - Dinamik form tanımının mobilde çizimi
+  - Sürüm uyumu ve zorunlu güncelleme
+  - Değişiklik günlüğü (her API değişikliği tarihli)
+- **Kural:** Backend'de yapılan her değişiklikte mobil doküman aynı anda güncellenir. Bu kural `CLAUDE.md` dosyasına kalıcı talimat olarak yazılır.
+- **Firma tespiti:** Kullanıcı telefonunu veya e-postasını girer, sistem firmasını bulur. Birden fazla firmada kaydı varsa seçim ekranı çıkar.
+- **Tek uygulama:** "Motivera" adıyla tek mağaza uygulaması. Firmaya özel uygulama (white-label) ileride üst paket olarak değerlendirilir.
+- **Demo firma:** Hazır personel ve taleplerle dolu sabit bir test firması. Hem geliştirmede hem mağaza incelemesinde demo hesap olarak kullanılır.
+- **Mağaza kuralları:** Apple uygulama içinden hesap silme talebi seçeneği istiyor. Çalışan hesabı firmaya bağlı olduğundan bu talep İK onay akışına bağlanır. Kesin kural mağaza başvurusu öncesi kontrol edilir.
+- **Mobil API yolu:** Mobil uygulama veriye Supabase üzerinden (RLS korumalı) ve gerekli yerlerde BFF'teki versiyonlu uçlar (`/v1/...`) üzerinden erişir. Hangi işlemin hangi yoldan gittiği `docs/mobile/` içinde belirtilir.
+
+---
+
+## 14. Kayıt, Kurulum ve Firma Yaşam Döngüsü
+
+### 14.1 Kayıt formu
+| Alan | Not |
+| --- | --- |
+| Ad Soyad | Firma Sahibi hesabı |
+| İş e-postası | Resend ile doğrulama linki |
+| Cep telefonu | SMS kodu ile doğrulama, sadece +90 |
+| Şifre | Sızdırılmış şifre kontrolü |
+| Firma adı | Slug önerisi buradan üretilir |
+| Çalışan sayısı aralığı | 1–10 / 11–50 / 51–200 / 201–500 / 500+ |
+| Sektör | Sektöre uygun şablonlar |
+| Unvan | İK / Yönetici / Sahip / Diğer |
+| Kullanım koşulları + KVKK aydınlatma onayı | Zorunlu |
+| Ticari ileti izni | İsteğe bağlı, ayrı kutu (İYS) |
+| Bizi nereden duydunuz? | İsteğe bağlı |
+
+Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiyeti) **ödeme adımında** istenir.
+
+### 14.2 Kurulum sihirbazı (ilk giriş, atlanabilir adımlar)
+1. Logo, marka rengi, slug
+2. Yapı tipi: tek organizasyon / çoklu organizasyon
+3. Departmanlar (sektöre göre öneri)
+4. Rol şablonları (düzenlenebilir)
+5. Çalışma takvimi ve resmi tatiller
+6. Personel aktarımı (Excel şablonu veya tek tek ekleme)
+7. İlk akış şablonları (avans, izin)
+8. Ekip arkadaşlarını davet etme
+
+İlerleme durumu HQ'da görünür. Kurulumu yarım kalan firmalar satış ekibi tarafından takip edilir.
+
+### 14.3 Yaşam döngüsü
+| Durum | Süre | Davranış |
+| --- | --- | --- |
+| **Deneme** | 14 gün | Tam erişim. 7., 11., 13. ve 14. gün e-posta ve panel uyarısı |
+| **Aktif** | — | Ödeme alındı |
+| **Kilitli** | 30 gün | Çalışanlar giriş yapamaz. Firma Sahibi sadece ödeme yapmak ve verisini dışa aktarmak için girebilir. 1., 15., 25. ve 29. gün hatırlatma |
+| **Anonimleştirmeye hazır** | 30. günden sonra | HQ'da kuyrukta listelenir |
+| **Anonimleştirildi** | — | HQ'dan onayla tetiklenir, geri alınamaz |
+
+- Anonimleştirmede kişisel veriler anonimleştirilir. **Fatura ve ödeme kayıtları** Vergi Usul Kanunu gereği saklanır.
+- Anonimleştirme işlemi denetim kaydına yazılır.
+- HQ'dan **deneme uzatma** ve **manuel aktifleştirme** (havale ile ödeme) yapılabilir.
+- Durum değişiklikleri gerçek zamanlıdır. Kilitleme, açık oturumlara anında uygulanır.
+
+### 14.4 Deneme kötüye kullanımı
+- Aynı telefon numarası veya aynı kurumsal e-posta alan adı ile ikinci deneme açılamaz.
+- Kişisel e-posta adresleriyle (Gmail vb.) yapılan kayıtlar kabul edilir ama HQ'da işaretlenir.
+
+---
+
+## 15. Paketler ve Ödeme
+
+- **Model:** Aktif çalışan başı aylık ücret, kademeli paketler (Başlangıç / Profesyonel / Kurumsal).
+- Modüller, özellikler ve kotalar (depolama, SMS, sesli arama, akış sayısı) pakete göre açılır. Paket yönetimi HQ'dan yapılır.
+- Aylık ve yıllık ödeme seçeneği; yıllıkta indirim.
+- **Ödeme sağlayıcı: Polar** (hesap kuruldu, entegrasyon bağlandı). Abonelik ve ödeme olayları Polar webhook'ları ile BFF'e gelir (imza doğrulaması zorunlu), paket ve kota durumu HQ'da bu olaylara göre güncellenir.
+- **Açık karar:** Polar'ın düzenlediği fatura ile Türkiye'deki fatura/e-fatura yükümlülüğünün (muhasebeci ile) netleştirilmesi; ek e-fatura entegratörü gerekip gerekmediği.
+- **Tanımlanacak:** "Aktif çalışan" tanımı (ay içinde giriş yapan mı, kayıtlı ve aktif statüde olan mı), ay içi çalışan artış/azalışında ücret hesabı, ödeme başarısızlığında yeniden deneme ve uyarı süreci.
+
+---
+
+## 16. Güvenlik ve Bot Koruması
+
+**Kayıt ve formlar**
+- Cloudflare Turnstile (görünmez doğrulama)
+- Honeypot alanı
+- Geçici e-posta engeli
+- IP bazlı hız limiti (ör. saatte en fazla 3 kayıt)
+
+**SMS koruması (SMS pumping'e karşı)**
+- Sadece +90 numaralar
+- Numara başı saatte en fazla 3, IP başı saatte en fazla 5 kod
+- SMS formu Turnstile arkasında
+
+**Giriş**
+- 5 hatalı denemede 15 dakika kilit, tekrarında kademeli artış ve kullanıcıya bildirim
+- Şifre sıfırlamada hız limiti
+- Sızdırılmış şifre kontrolü
+- 2FA: HQ'da zorunlu, firma yöneticilerinde önerilen, firma isterse tüm kullanıcılarda zorunlu
+
+**Uygulama**
+- Tüm kural ve yetki kontrolleri sunucuda
+- Dosya yüklemede tür ve boyut kontrolü (ve zararlı dosya taraması, bkz. 22)
+- Kullanıcı başı istek limitleri
+- HTTP güvenlik başlıkları (CSP, HSTS, X-Frame-Options) Hostinger üzerinde tanımlanır
+- Gizli anahtarlar yalnızca sunucu ortam değişkenlerinde
+
+**HQ izleme**
+- Güvenlik olayları ekranı
+- IP, telefon ve firma engelleme
+- Olağandışı artışlarda e-posta uyarısı
+
+---
+
+## 17. KVKK ve Yasal
+
+- Bu ilişkide Motivera **veri işleyen**, firmalar **veri sorumlusu**dur. Her firmayla **veri işleme sözleşmesi** yapılır.
+- Sunucuların yurt dışında olması **yurt dışına veri aktarımı** kapsamındadır. 2024 değişikliğine göre standart sözleşme ve Kurul'a bildirim yükümlülüğü değerlendirilmelidir. **Bir KVKK avukatıyla erken görüşülmesi önerilir.** Supabase bölgesi ve Hostinger sunucu konumu bu değerlendirmeye girdi olarak verilir.
+- **Özel nitelikli veriler** (sağlık, kan grubu, engellilik) için açık rıza kaydı tutulur. Bu alanlar sadece yetkili rollere görünür.
+- Çalışanın KVKK aydınlatma ve rıza onayı ilk mobil girişte alınır, tarih ve versiyonla saklanır.
+- Veri dışa aktarma, anonimleştirme ve silme talepleri desteklenir.
+- **Hazırlanacak yasal metinler:** Kullanım sözleşmesi, gizlilik politikası, çerez politikası, KVKK aydınlatma metni, veri işleme sözleşmesi, hizmet seviyesi taahhüdü (SLA).
+
+---
+
+## 18. HQ Paneli Kapsamı
+
+- **Firmalar:** Liste, detay, durum (deneme/aktif/kilitli/anonimleştirme), kurulum ilerlemesi, kullanım istatistikleri
+- **Yaşam döngüsü işlemleri:** Deneme uzatma, manuel aktifleştirme, kilitleme/açma, anonimleştirme kuyruğu
+- **Paketler:** Paket ve fiyat tanımı, modül/özellik/kota eşleştirmesi
+- **Ödemeler ve faturalar**
+- **Destek:** Destek talepleri, kayıt altında "firma olarak görüntüle"
+- **Ürün analitiği:** Aktif kullanıcı, modül kullanımı, kaybedilme riski olan firmalar
+- **Sistem duyuruları:** Firmalara duyuru, değişiklik günlüğü
+- **Güvenlik:** Güvenlik olayları, engelleme listeleri, denetim kaydı
+- **Şablonlar:** Global akış, form, yönetmelik ve departman şablonları (sektör bazlı)
+- **Mobil:** Desteklenen minimum uygulama sürümü
+- **HQ ekibi:** HQ kullanıcıları, rolleri ve zorunlu 2FA
+
+---
+
+## 19. Operasyon
+
+- **Yedekleme ve kurtarma:** Supabase otomatik yedekleri ve zamana dönük kurtarma (PITR, planına bağlı) kullanılır. Felaket kurtarma planı ve firma bazlı geri yükleme ihtiyacı değerlendirilir. Hostinger'daki web dosyaları depodan yeniden derlenerek geri getirilebildiği için ayrıca yedeklenmesi gerekmez, ancak ortam değişkenleri güvenli bir yerde yedeklenir.
+- **Demo firma:** Geliştirme, test, satış demoları ve mağaza incelemesi için
+- **İzleme:** Hata takibi (Sentry), akış hataları, performans, çalışma süresi izleme (uptime) ve flow kuyruğu gecikme uyarısı
+- **Destek hattı:** Spechy 0850 ve IVR kuyrukları
+- **Yayın disiplini:** Üretime çıkış öncesi staging'de test, bakım penceresi duyurusu, geri dönüş planı (bkz. 2.3).
+
+---
+
+## 20. Yol Haritası
+
+| Adım | Kapsam | Sonuç |
+| --- | --- | --- |
+| **0. Kurulum (yeni)** | Monorepo, `CLAUDE.md`, Supabase projeleri (dev/staging/prod), Hostinger alt alan adları, CI/CD, Sentry, ilk migration ve RLS test iskeleti | Claude Code ile güvenle geliştirme ve yayın yapılabilir |
+| **1. Temel** | Çok kiracılı yapı; HQ paneli (firma, yaşam döngüsü temeli); kayıt formu ve bot koruması; organizasyon → departman → pozisyon; dinamik RBAC; personel kartı (özel alanlar, avatar, maaş geçmişi); Excel aktarım; org şeması; gerçek zamanlı altyapı; mobil dokümanının ilk sürümü | Bir firma kayıt olup kendi yapısını, rollerini ve personelini kurabilir |
+| **2. Motor ve editör** | Flow motoru (kuyruk ve çalıştırıcı dahil, bkz. 2.4); görsel akış editörü; form oluşturucu; yönetmelik ve parametre ekranı; istisna; test modu | Avans akışı panelden kodsuz kurulur |
+| **3. Talep deneyimi** | Talep API'si (Expo için); web onay kutusu; bildirimler (Resend, Expo Push); talep zaman çizelgesi; e-postadan onay | Avans uçtan uca çalışır, Expo uygulaması bağlanabilir |
+| **4. Genelleme** | İzin modülü; şablon kütüphanesi; duyuru | Motorun genel olduğu kanıtlanır |
+| **5. Ticarileşme** | Paketler, ödeme, e-fatura, kurulum sihirbazı, tanıtım sitesi, SMS sağlayıcısı ve Spechy (sesli) entegrasyonu, yasal metinler | Satışa hazır ürün, pilot firmalar |
+| **6. Genişleme** | Disiplin, evrak, zimmet, masraf, işe giriş/çıkış, raporlar, bordro dışa aktarma | Tam idari paket |
+| **7. Büyüme** | Logo/Mikro API, PDKS/vardiya, motivasyon modülü, AI destekli akış kurma, white-label | Rekabet avantajı |
+
+---
+
+## 21. Açık Kararlar
+
+1. ~~Ödeme sağlayıcı~~ Karar verildi: Polar (bkz. 15)
+2. Polar faturası ve Türkiye fatura/e-fatura yükümlülüğü (muhasebeci ile), gerekirse e-fatura entegratörü
+3. Paket isimleri, fiyatlar ve kotalar
+4. KVKK avukatı görüşmesi ve veri konumu değerlendirmesi
+5. Marka kimliği: logo ve renkler
+6. **Hostinger planının Node.js sınırları** (işlem sayısı, bellek, arka plan süreçleri, SSH/Git dağıtımı) doğrulanacak; yetersizse BFF ve worker için VPS
+7. **Supabase planı ve bölgesi** (PITR, bölge, kota) ve mevcut Lovable'daki Supabase projesinin devralınıp devralınmayacağı
+8. **Flow çalıştırıcısı:** `pg_cron` + Edge Function mı, ayrı Node worker mı (2.4)
+9. **SMS/OTP sağlayıcısı seçimi:** Spechy SMS sunmuyor, araştırma sürüyor. Kriterler için bkz. 2.5. Supabase Auth Send SMS Hook ile bağlanma yöntemi ve yedek sağlayıcı da bu kararın parçası
+10. **Dosya zararlı yazılım taraması** yaklaşımı
+
+---
+
+## 22. Operasyonel ve Teknik Ek Kararlar (yeni)
+
+Aşağıdakiler 1.0 dokümanında bulunmayan, geliştirme başlamadan netleşmesi gereken konulardır.
+
+### 22.1 Mobil yayın
+- Apple Developer ve Google Play Console hesapları, uygulama mağaza bilgileri, gizlilik beyanları (Apple Privacy Labels, Google Data Safety) ve KVKK metinleriyle tutarlılık.
+- EAS Build ile derleme, EAS Update ile anlık düzeltme (OTA). Zorunlu güncelleme yalnızca mağaza sürümü gerektiren değişikliklerde kullanılır.
+- Çevrimdışı davranış: uygulama bağlantı yokken ne yapar (salt okunur önbellek, talep taslağı kuyruğu) belirlenir.
+
+### 22.2 Veri yönetimi
+- **Saklama süreleri:** Her veri türü için (talep, denetim kaydı, bildirim, dosya) saklama ve silme süresi tanımlanır.
+- **Veri ihlali prosedürü:** KVKK gereği ihlal bildirim süresi ve sorumlu kişi belirlenir, firmalara bildirim şablonu hazırlanır.
+- **Firma veri dışa aktarma biçimi:** Kilitli durumda dışa aktarılacak veri kapsamı ve dosya formatı (Excel/CSV/JSON + dosyalar) tanımlanır.
+- **Dosya depolama:** Kiracı başı kota, dosya türü beyaz listesi, zararlı yazılım taraması, imzalı ve süreli indirme linkleri.
+- **Arama:** Personel, talep ve evrak için arama ihtiyacı (Postgres tam metin arama ile başlanır).
+
+### 22.3 Güvenlik ve erişim
+- **HQ "firma olarak görüntüle" (impersonation):** Gerekçe zorunlu, süre sınırlı, tüm eylemler ayrı denetim kaydına yazılır, firma yöneticisi isterse bu kayıtları görür.
+- **Oturum yönetimi:** Oturum süresi, cihaz listesi, uzaktan çıkış, şifre politikası.
+- **Sızma/yetki testi:** Pilot öncesi kiracı izolasyonu için ayrı güvenlik gözden geçirmesi.
+
+### 22.4 Kalite
+- **Test stratejisi:** RLS ve yetki testleri (zorunlu), flow motoru senaryo testleri (avans ve izin yönetmelikleriyle uçtan uca), arayüz için kritik akış testleri (kayıt, giriş, onay).
+- **Erişilebilirlik ve tarayıcı desteği:** Desteklenen tarayıcılar ve temel erişilebilirlik düzeyi (klavye kullanımı, kontrast) belirlenir.
+- **Performans hedefleri:** Örn. sayfa yüklenme süresi, bir flow adımının gecikme sınırı, kiracı başına çalışan sayısı üst sınırı.
+
+### 22.5 İş ve destek
+- **Genel API / entegrasyon (ileride):** Müşterilere açık API anahtarları, webhook'lar, hız limitleri.
+- **Özellik bayrakları:** Pakete ve kiracıya göre özellik açma/kapama (HQ'dan).
+- **Destek süreci:** Destek talebi önceliği, yanıt süreleri, bilgi tabanı, uygulama içi yardım.
+- **Müşteri başarısı:** Pilot firmalar için kurulum desteği ve geri bildirim döngüsü.
+
+---
+
+## Ekler
+- *Örnek Avans Yönetmeliği (Motivera)*: 25 parametre ve flow karşılığı
+- *Personel Kartı Alan Listesi (Motivera)*: 77 alan, tip, yetki ve KVKK notları
