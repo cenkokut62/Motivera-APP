@@ -1,12 +1,14 @@
 # Motivera APP — Karar ve Kurulum Dokümanı
 
-**Sürüm:** 1.3 · **Tarih:** 13.12.2026 · **Durum:** Onaylandı, geliştirmeye hazır
+**Sürüm:** 1.4 · **Tarih:** 14.12.2026 · **Durum:** Onaylandı, geliştirmeye hazır
 
 Bu doküman, Motivera APP için alınan tüm ürün ve teknik kararların tek referansıdır. Geliştirme bu dokümana göre yapılır. Değişen kararlar burada güncellenir.
 
 **1.2 değişiklik özeti:** SMS/OTP için Spechy kullanılmayacak (Spechy yalnızca sesli arama). SMS sağlayıcısı açık karardır, bkz. 2.5. Aşağıdaki 1.1 özeti geçerlidir.
 
-**1.1 değişiklik özeti:** Geliştirme ortamı Lovable'dan **Claude Code**'a taşındı. Web uygulaması **Hostinger (Node.js)** üzerinde yayınlanır. Veritabanı, kimlik doğrulama, gerçek zamanlı kanallar ve dosya depolama **Supabase** üzerinde kalır. Yeni bölümler: 2.1 (Teknoloji yığını), 2.2 (Geliştirme süreci), 2.3 (Ortamlar ve yayın), 2.4 (Flow motoru çalışma altyapısı), 2.5 (SMS / OTP altyapısı, sağlayıcı seçilmedi), 22 (Operasyonel ve teknik ek kararlar). Güncellenen bölümler: 0, 1, 2, 3, 13, 19, 20, 21.
+**1.4 değişiklik özeti:** Giriş kuralı netleşti (personel yalnızca mobil: telefon + şifre, SMS yalnızca ilk girişte; web panelleri yalnızca yetkili kullanıcılar, e-posta + şifre). Tanıtım sitesi için Next.js önerisi. Tasarım ilkesi ve araçları (2.6), referans dosyalar (2.7), araç güvenlik kuralları (2.8) eklendi. Üç siteyi ayrı derleme olarak yayınlama ve Polar ödeme kararları 1.3'te işlendi.
+
+**1.1 değişiklik özeti:** Geliştirme ortamı **Claude Code**'dur. Proje sıfırdan geliştirilir. Web uygulaması **Hostinger (Node.js)** üzerinde yayınlanır. Veritabanı, kimlik doğrulama, gerçek zamanlı kanallar ve dosya depolama **Supabase** üzerindedir (yeni, sıfırdan açılan projeler). Yeni bölümler: 2.1 (Teknoloji yığını), 2.2 (Geliştirme süreci), 2.3 (Ortamlar ve yayın), 2.4 (Flow motoru çalışma altyapısı), 2.5 (SMS / OTP altyapısı, sağlayıcı seçilmedi), 22 (Operasyonel ve teknik ek kararlar). Güncellenen bölümler: 0, 1, 2, 3, 13, 19, 20, 21.
 
 ---
 
@@ -27,10 +29,10 @@ Motivera APP; izin, talep, avans, duyuru, evrak, zimmet ve organizasyon şeması
 
 | Bileşen | Kullanıcı | Teknoloji | Adres |
 | --- | --- | --- | --- |
-| **HQ Paneli** | Motivera ekibi. Tüm SaaS'ın yönetildiği merkez | Web (React, Hostinger'da yayınlanır) | `hq.motivera.app` |
-| **Firma Paneli** | Firmaların idari kadroları (İK, Finans, yöneticiler) | Web (React, Hostinger'da yayınlanır) | `panel.motivera.app/{firma-slug}` |
+| **HQ Paneli** | Motivera ekibi. Tüm SaaS'ın yönetildiği merkez | Web (React + Vite, Hostinger'da yayınlanır) | `hq.motivera.app` |
+| **Firma Paneli** | Firmaların idari kadroları (İK, Finans, yöneticiler) | Web (React + Vite, Hostinger'da yayınlanır) | `panel.motivera.app/{firma-slug}` |
 | **Mobil Uygulama** | Çalışanlar ve mobil kullanan yöneticiler | **Expo (React Native)**, ayrı kod tabanında geliştirilir | App Store / Google Play |
-| **Tanıtım Sitesi** | Ziyaretçiler | Web (Hostinger'da ayrı site) | `motivera.app` |
+| **Tanıtım Sitesi** | Ziyaretçiler | Web (Next.js önerilir, SEO için; Hostinger'da ayrı site. Adım 0'da onaylanır) | `motivera.app` |
 
 ### Hazır altyapı
 - **Domain ve hosting:** Hazır. Hostinger'da sınırsız web sitesi ve Node.js desteği mevcut. Web uygulamaları ve tanıtım sitesi buradan yayınlanır (bkz. 2.3).
@@ -55,10 +57,10 @@ Motivera APP; izin, talep, avans, duyuru, evrak, zimmet ve organizasyon şeması
 | Katman | Karar | Not |
 | --- | --- | --- |
 | **Veritabanı** | Supabase Postgres | RLS, tarihli geçmiş tabloları, denetim kaydı |
-| **Kimlik doğrulama** | Supabase Auth | Telefon + SMS OTP (SMS sağlayıcısı henüz seçilmedi, bkz. 2.5), e-posta + şifre (HQ ve yöneticiler) |
+| **Kimlik doğrulama** | Supabase Auth | Personel (mobil): telefon + şifre, SMS kodu yalnızca ilk girişte (sağlayıcı henüz seçilmedi, bkz. 2.5). Web panelleri (HQ ve Firma Paneli): yalnızca yetkili kullanıcılar, e-posta + şifre |
 | **Gerçek zamanlı** | Supabase Realtime | Web ve mobil aynı kanallar |
 | **Dosya depolama** | Supabase Storage | Avatar, evrak, ekler. Kiracı bazlı klasör ve politika |
-| **Web ön yüz** | React + TypeScript + Vite, Tailwind, shadcn/ui | Lovable'ın ürettiği yığınla aynı. Mevcut kod varsa Claude Code ile devralınır |
+| **Web ön yüz** | React + TypeScript + Vite, Tailwind, shadcn/ui | Sıfırdan, Claude Code ile geliştirilir |
 | **Sunucu mantığı (BFF)** | Node.js (Hostinger) | Webhook alma, e-postadan onay linkleri, Resend, SMS sağlayıcısı ve Spechy (sesli) çağrıları, mobil API'nin ince katmanı |
 | **Flow motoru çalıştırıcısı** | Bkz. 2.4 | Kalıcı çalışma gerektirir, paylaşımlı hosting'e güvenilmez |
 | **Mobil** | Expo (React Native), EAS Build / EAS Update | Ayrı depo |
@@ -68,7 +70,7 @@ Motivera APP; izin, talep, avans, duyuru, evrak, zimmet ve organizasyon şeması
 | **Bot koruması** | Cloudflare Turnstile | Bölüm 16 |
 | **Hata izleme** | Sentry (öneri) | Bölüm 22 |
 
-**Varsayım ve kontrol:** Lovable projesinin arka ucu Supabase ise mevcut Supabase projesi taşınmadan kullanılmaya devam eder, yalnızca kod deposu ve yayın değişir. Supabase bölgesi seçimi KVKK değerlendirmesinin parçasıdır (bkz. 17).
+**Supabase projeleri:** Sıfırdan açılır, devralınan mevcut proje yoktur. Ana proje adı **Motivera SaaS APP**; staging için ayrı bir proje açılır (önerilen ad: Motivera SaaS APP Staging). İki proje de aynı bölgede olur. Bölge önerisi Frankfurt (eu-central-1), son karar KVKK değerlendirmesinin parçasıdır (bkz. 17). HQ paneli, firma paneli, BFF ve mobil uygulama aynı Supabase projesini kullanır.
 
 ### 2.2 Geliştirme süreci (Claude Code)
 
@@ -117,16 +119,40 @@ Spechy yalnızca sesli arama altyapısı sunar, SMS/OTP sunmaz. Sağlayıcı se�
 - Veri işleme: sağlayıcının konumu, KVKK yurt dışı aktarım durumu, DPA
 - SMS pumping/abuse korumaları (bkz. 16)
 
+**Düşünülen aday:** İleti Merkezi (henüz karar verilmedi, fiyat/teslim oranı/BTK uyumu doğrulanacak).
+
 **Aday kategoriler (henüz doğrulanmadı, öneri değildir):** yerel SMS ağ geçitleri (ör. NetGSM, İleti Merkezi, Mutlucell, Verimor, Vatansms) ve global sağlayıcılar (ör. Twilio, Vonage). Seçim öncesi fiyat, teslim oranı ve sözleşme şartları karşılaştırılmalıdır.
 
 **Yedek fikir:** OTP'nin sesli arama ile okunması (Spechy Voice) SMS ulaşmadığında ikinci kanal olabilir. Teknik uygunluğu doğrulanacak.
+
+### 2.6 Tasarım ilkesi ve araçları
+
+- **Hedef:** Markaya özgü, ince işlenmiş, premium bir arayüz. "Yapay zeka şablonu" görünümü kabul edilmez: ortalanmış hero + üç eş kart, her yerde aynı mor gradyan ve yuvarlak köşe, emoji ikonlar, varsayılan tek yazı tipi, sahte veri ve anlamsız animasyon yasaktır.
+- **Araçlar:** `ui-ux-pro-max` skill'i (tasarım sistemi `design-system/motivera/MASTER.md` olarak kalıcı kaydedilir), shadcn/ui bileşenleri markaya göre özelleştirilir, animate-ui benzeri bileşen kütüphaneleri lisansı uygunsa kullanılabilir.
+- **İlham:** footer.design, navbar.gallery (özellikle Mega Menu, `motivera.app` için), scrolltide.co. Yalnızca ilham kaynağıdır, başka sitenin tasarımı veya kodu kopyalanmaz. Scrolltide şablonları ücretlidir, satın alınmadan kullanılmaz.
+- **Marka:** Lacivert `#06123C`, ana mor `#6956E5`, mor gradyan `#5846C0 → #8A68E8 → #A474E8 → #CA85EA → #DFB0F2`, koyu mor `#3C2B87`. Logo ve amblem SVG'leri `brand/` altındadır, yeniden çizilmez. Renkler design token'dır.
+- **Yükleme durumları:** Standart dönen daire yerine Motivera amblemiyle yükleme göstergesi (`MotiveraLoader`, `packages/ui`). Tam sayfa için nabız + ışık, buton ve küçük alanlar için yörünge halkası veya dönüş. Hareket azaltma ayarına saygı duyulur.
+- **Mobil:** Aynı tasarım sistemi token'ları kullanılır.
+
+### 2.7 Referans dosyalar
+
+`docs/referans/` altında: `avans-yonetmeligi-ornek.md` (flow motoru hedef davranışı, 26 parametre) ve `personel-karti-alanlari.csv` (personel kartı şeması, alan bazlı yetki, KVKK notları). Bunlar başlangıç noktasıdır, nihai şema değildir. Çelişkide bu doküman geçerlidir. Özel nitelikli veriler (engellilik, kan grubu, sağlık), TCKN, IBAN ve maaş şifreli saklanır, varsayılan kapalı gelir ve yalnızca açık rıza ile etkinleşir. Seyahat avansının 30. günde maaş avansına dönüşümünde şart/limit kontrolü yapılmaması (`P-26`) onay bekleyen varsayılan karardır.
+
+### 2.8 Araç kullanım güvenliği (Claude Code)
+
+- **Hostinger bağlantısı** (site, alt alan adı, DNS, Node.js derleme, posta, alan adı): silme, DNS sıfırlama, alan adı ve fatura işlemleri onay olmadan yapılmaz. Ortam değişkeni güncellemede önce mevcut liste alınır, DNS değişikliğinden önce anlık görüntü alınır.
+- **Supabase bağlantısı:** Şema değişikliği önce migration dosyası olarak depoya yazılır, önce staging'de uygulanır. Üretimde veri silme/şema silme ve proje oluşturma/duraklatma onay ister. Her migration sonrası güvenlik taraması çalıştırılır.
+- **Gizli anahtarlar** (`service_role`, Polar, Resend) sohbete yazılmaz, kullanıcı kendisi girer.
+- **Model kullanımı:** Mimari, RLS, yetki, flow motoru, güvenlik ve ödeme için Opus; planlı ekran ve CRUD işleri için Sonnet.
+
+---
 
 ## 3. Adresler (URL Yapısı)
 
 - Firmalar `panel.motivera.app/{firma-slug}` üzerinden hizmet alır. Bu adreste firmanın logolu giriş sayfası açılır.
 - Slug kayıtta firma adından otomatik önerilir ve firma tarafından değiştirilebilir. Eski slug bir süre yeni adrese yönlendirilir.
 - **Ayrılmış slug'lar:** `hq`, `admin`, `api`, `login`, `app`, `m`, `www`, `destek`, `staging` vb. alınamaz.
-- Tüm adresler aynı derlemeye bağlanır ve Hostinger'da alt alan adı olarak tanımlanır. Alt alan adları Hostinger'da ayrı site olarak eklenir (sınırsız site hakkı bunu karşılar), aynı derleme klasörünü kullanırlar.
+- Her adres kendi derlemesiyle yayınlanır ve Hostinger'da ayrı site/alt alan adı olarak tanımlanır (sınırsız site hakkı bunu karşılar). Üç site ortak kodu `packages/shared` ve `packages/ui` üzerinden paylaşır.
 - Slug yolu tabanlı olduğu için **joker (wildcard) alt alan adı gerekmez**.
 - **İleride (üst paket):** Firmanın kendi alan adı bağlanabilir (ör. `ik.firmaadi.com`). Bu özellik, Hostinger'da her özel alan adı için elle ekleme ve SSL gerektirdiğinden, otomasyon için ters vekil (ör. Cloudflare for SaaS) değerlendirilir ve üst pakete bu yüzden ertelenmiştir.
 
@@ -175,7 +201,7 @@ Personel kartı, flow motorunun okuduğu verinin kaynağıdır.
 - **Net maaş sistemde tutulur.** Şifreli saklanır ve alan bazlı yetkiyle korunur. Maaş geçmişi geçerlilik tarihiyle tutulur; akışlar talep tarihindeki maaşı kullanır.
 - **Hesaplanan alanlar:** Kıdem, yaş, izin hakkı, izin bakiyesi, açık avans bakiyesi, yıllık avans sayısı.
 - **Disiplin:** Ayrı bir modüldür. Personel kartında, yetkisi olana özet ve link görünür.
-- **Giriş kimliği:** Çalışanlar **telefon numarası + SMS kodu** ile giriş yapar. E-posta isteğe bağlıdır.
+- **Giriş kimliği:** Çalışanlar yalnızca **mobil uygulamadan**, **telefon numarası + şifre** ile giriş yapar. SMS kodu yalnızca **ilk girişte** (numara doğrulama ve şifre belirleme) kullanılır. E-posta isteğe bağlıdır. Çalışanlar web panellerine giremez. Yetkisi olmayan kullanıcı paneli göremez, HQ adresi de ona gösterilmez. Web panelleri yalnızca firma yetkilileri (e-posta + şifre) ve Motivera ekibi içindir.
 
 ---
 
@@ -185,7 +211,7 @@ Personel kartı, flow motorunun okuduğu verinin kaynağıdır.
 - **Parametre seviyesi:** Firma seviyesinde varsayılan değerler tanımlanır. Her organizasyon (A, B, C) bunları devralır ve istediğini değiştirir. Departman seviyesi ileride yapı bozulmadan eklenebilir.
 - **Parametre tipleri:** sayı, gün, saat, yüzde, para, evet/hayır, seçim, çoklu seçim, rol, tarih aralığı.
 - Yönetmelik metni (doküman) ve parametreleri birlikte versiyonlanır. Yeni sürüm çalışanlara duyuru olarak gider ve okundu onayı istenebilir.
-- Referans örnek: *Örnek Avans Yönetmeliği (Motivera)* dosyası.
+- Referans örnek: `docs/referans/avans-yonetmeligi-ornek.md` (25+1 parametre, onay matrisi, akış karşılığı). İlk uçtan uca test senaryosudur.
 
 ---
 
@@ -292,7 +318,7 @@ Tüm modüller flow motoru üzerinde kurulur.
 
 - Mobil uygulama ayrı bir kod tabanında **Expo** ile geliştirilir. Web/backend deposu (Claude Code ile geliştirilen) backend'in ve dokümanın sahibidir.
 - **Mobil teknik doküman** web/backend deposunda `docs/mobile/` altında tutulur:
-  - Giriş akışı (telefon + SMS kodu, oturum yenileme)
+  - Giriş akışı (telefon + şifre, ilk girişte SMS kodu, oturum yenileme)
   - Firma tespiti ve çoklu firma seçimi
   - API uçları, istek/yanıt örnekleri, hata kodları
   - Veri modeli ve yetki kuralları
@@ -317,7 +343,7 @@ Tüm modüller flow motoru üzerinde kurulur.
 | --- | --- |
 | Ad Soyad | Firma Sahibi hesabı |
 | İş e-postası | Resend ile doğrulama linki |
-| Cep telefonu | SMS kodu ile doğrulama, sadece +90 |
+| Cep telefonu | İlk girişte SMS kodu ile doğrulama, sadece +90 |
 | Şifre | Sızdırılmış şifre kontrolü |
 | Firma adı | Slug önerisi buradan üretilir |
 | Çalışan sayısı aralığı | 1–10 / 11–50 / 51–200 / 201–500 / 500+ |
@@ -465,7 +491,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 4. KVKK avukatı görüşmesi ve veri konumu değerlendirmesi
 5. Marka kimliği: logo ve renkler
 6. **Hostinger planının Node.js sınırları** (işlem sayısı, bellek, arka plan süreçleri, SSH/Git dağıtımı) doğrulanacak; yetersizse BFF ve worker için VPS
-7. **Supabase planı ve bölgesi** (PITR, bölge, kota) ve mevcut Lovable'daki Supabase projesinin devralınıp devralınmayacağı
+7. **Supabase planı ve bölgesi** (PITR, bölge, kota). Projeler sıfırdan açılır (ana: Motivera SaaS APP, staging ayrı)
 8. **Flow çalıştırıcısı:** `pg_cron` + Edge Function mı, ayrı Node worker mı (2.4)
 9. **SMS/OTP sağlayıcısı seçimi:** Spechy SMS sunmuyor, araştırma sürüyor. Kriterler için bkz. 2.5. Supabase Auth Send SMS Hook ile bağlanma yöntemi ve yedek sağlayıcı da bu kararın parçası
 10. **Dosya zararlı yazılım taraması** yaklaşımı
