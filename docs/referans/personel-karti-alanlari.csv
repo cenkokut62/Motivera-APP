@@ -1,0 +1,78 @@
+﻿Bölüm,Alan Adı,Alan Kodu,Tip,Zorunlu,Kim Görür,Kim Düzenler,Akışta Kullanılabilir,KVKK Notu,Açıklama / Örnek
+Kimlik,Profil Fotoğrafı (Avatar),avatar,Görsel,Hayır,Herkes,"Çalışan, İK",Hayır,,"Org şeması, onay adımları, bildirimlerde gösterilir. Yoksa baş harfli renkli avatar"
+Kimlik,Ad,ad,Metin,Evet,Herkes,İK,Evet,,
+Kimlik,Soyad,soyad,Metin,Evet,Herkes,İK,Evet,,
+Kimlik,TC Kimlik No,tckn,"Metin (11 hane, doğrulamalı)",Evet,İK,İK,Hayır,"Maskelenerek gösterilir. Şifreli saklanır, alan bazlı yetki zorunlu",***-***-**12
+Kimlik,Doğum Tarihi,dogum_tarihi,Tarih,Evet,"İK, Yönetici (sadece gün/ay)",İK,Evet,,Doğum günü kutlaması için gün/ay herkese açılabilir (ayar)
+Kimlik,Cinsiyet,cinsiyet,Liste,Hayır,İK,İK,Evet,,Doğum izni vb. akışlar için
+Kimlik,Uyruk,uyruk,Liste,Hayır,İK,İK,Evet,,
+Kimlik,Medeni Durum,medeni_durum,Liste,Hayır,İK,"Çalışan, İK",Evet,,Evlilik izni akışı için
+Kimlik,Çocuk Sayısı,cocuk_sayisi,Sayı,Hayır,İK,"Çalışan, İK",Evet,,
+İletişim,İş E-postası,is_eposta,E-posta,Hayır,Herkes,İK,Evet,,"İsteğe bağlı. Bildirimler (Resend). Personel mobilde telefon + şifre ile girer, SMS kodu yalnızca ilk girişte kullanılır. Web paneline yalnızca yetkili kullanıcılar e-posta + şifre ile girer"
+İletişim,Cep Telefonu,cep_tel,Telefon,Evet,"İK, Yönetici","Çalışan, İK",Evet,,"Giriş kimliği (telefon + şifre), ilk giriş SMS doğrulaması ve Spechy sesli arama adımı"
+İletişim,Dahili Numara,dahili,Metin,Hayır,Herkes,İK,Hayır,,Spechy 0850 dahili ile eşleşebilir
+İletişim,Kişisel E-posta,kisisel_eposta,E-posta,Hayır,İK,Çalışan,Hayır,,İşten çıkış sonrası iletişim
+İletişim,Ev Adresi,adres,Uzun metin,Hayır,İK,"Çalışan, İK",Hayır,,
+İletişim,İl / İlçe,il_ilce,Liste,Hayır,İK,"Çalışan, İK",Evet,,"Servis, lokasyon bazlı duyurular"
+Organizasyon,Firma,firma,İlişki,Evet,Herkes,Sistem,Evet,,X Holding
+Organizasyon,Organizasyon,organizasyon,İlişki,Evet,Herkes,İK,Evet,,A / B / C
+Organizasyon,Lokasyon / Şube,lokasyon,İlişki,Evet,Herkes,İK,Evet,,"İstanbul Merkez, Ankara Şube"
+Organizasyon,Departman,departman,İlişki,Evet,Herkes,İK,Evet,,Satış
+Organizasyon,Ekip,ekip,İlişki,Hayır,Herkes,İK,Evet,,Kurumsal Satış Ekibi
+Organizasyon,Pozisyon,pozisyon,İlişki,Evet,Herkes,İK,Evet,,Satış Uzmanı. Pozisyon kişiden bağımsız tanımlanır
+Organizasyon,Unvan,unvan,Metin,Hayır,Herkes,İK,Evet,,Kıdemli Satış Uzmanı
+Organizasyon,Bağlı Yönetici,yonetici,"Kişi (otomatik, pozisyondan)",Evet,Herkes,İK,Evet,,Dinamik onaylayıcı: 'talep edenin yöneticisi'
+Organizasyon,Vekil,vekil,Kişi,Hayır,"Yönetici, İK","Çalışan, İK",Evet,,İzindeyken onaylar vekile gider
+Organizasyon,Yönetici mi?,yonetici_mi,Evet/Hayır (otomatik),—,İK,Sistem,Evet,,Altında kişi varsa evet
+İstihdam,Sicil No,sicil_no,Metin,Evet,Herkes,İK,Evet,,
+İstihdam,İşe Giriş Tarihi,ise_giris,Tarih,Evet,"İK, Yönetici",İK,Evet,,"Kıdem, izin hakedişi, avans koşulu"
+İstihdam,Grup İçi Kıdem Başlangıcı,grup_kidem,Tarih,Hayır,İK,İK,Evet,,Holding içi transferlerde kıdem devri
+İstihdam,Sözleşme Tipi,sozlesme_tipi,Liste,Evet,"İK, Yönetici",İK,Evet,,Belirsiz / Belirli / Kısmi / Stajyer / Danışman
+İstihdam,Sözleşme Bitiş Tarihi,sozlesme_bitis,Tarih,Koşullu,İK,İK,Evet,,Belirli süreli ise zorunlu. Bitişe 30 gün kala hatırlatma akışı
+İstihdam,Deneme Süresi Bitişi,deneme_bitis,Tarih,Hayır,"İK, Yönetici",İK,Evet,,Varsayılan işe giriş + 2 ay
+İstihdam,Çalışma Şekli,calisma_sekli,Liste,Evet,Herkes,İK,Evet,,Ofis / Hibrit / Uzaktan / Saha
+İstihdam,Çalışma Takvimi / Vardiya Grubu,takvim,İlişki,Evet,"İK, Yönetici",İK,Evet,,"Hafta içi 09-18, Cumartesi yarım gün vb."
+İstihdam,Personel Durumu,durum,Liste,Evet,"İK, Yönetici",İK / Sistem,Evet,,Aktif / İzinde / Askıda / Ayrılış sürecinde / Ayrıldı
+İstihdam,İşten Ayrılış Tarihi,ayrilis_tarihi,Tarih,Koşullu,İK,İK,Evet,,Offboarding akışını tetikler
+İstihdam,Ayrılış Nedeni,ayrilis_nedeni,Liste,Koşullu,İK,İK,Evet,,SGK çıkış kodlarıyla uyumlu
+Ücret,Ücret Tipi,ucret_tipi,Liste,Hayır,"İK, Finans",İK,Evet,,Aylık / Saatlik / Prim dahil
+Ücret,Net Maaş,net_maas,Para (şifreli),Hayır,"İK, Finans (+ Yönetici ayarla)",İK,Evet,"Hassas; alan bazlı yetki. Şifreli saklanır, alan bazlı yetki zorunlu",Avans % kuralları için gerekli
+Ücret,Brüt Maaş,brut_maas,Para (şifreli),Hayır,"İK, Finans",İK,Evet,"Hassas. Şifreli saklanır, alan bazlı yetki zorunlu",
+Ücret,Maaş Bandı,maas_bandi,Liste,Hayır,"İK, Yönetici",İK,Evet,,Net maaş tutulmayacaksa alternatif
+Ücret,Masraf Merkezi,masraf_merkezi,Liste,Hayır,"İK, Finans",İK,Evet,,Masraf/avans muhasebe kodu
+Banka,IBAN,iban,Metin (doğrulamalı),Hayır,"İK, Finans",Çalışan (İK onaylı),Hayır,"Maskelenir. Şifreli saklanır, alan bazlı yetki zorunlu",Değişiklik bir onay akışından geçer
+Banka,Banka Adı,banka,Liste (IBAN'dan otomatik),Hayır,"İK, Finans",Sistem,Hayır,,
+Yasal / SGK,SGK Sicil No,sgk_no,Metin,Hayır,İK,İK,Hayır,,
+Yasal / SGK,Engellilik Durumu / Oranı,engellilik,Liste + %,Hayır,İK,İK,Evet,"ÖZEL NİTELİKLİ VERİ — açık rıza. Varsayılan olarak KAPALI gelir, firma açık rıza ile etkinleştirir, şifreli saklanır",Ek izin hakları için
+Yasal / SGK,Emekli Çalışan mı?,emekli,Evet/Hayır,Hayır,İK,İK,Evet,,
+Yasal / SGK,Askerlik Durumu,askerlik,Liste,Hayır,İK,İK,Hayır,,
+Yasal / SGK,Ehliyet Sınıfı,ehliyet,Çoklu seçim,Hayır,"İK, Yönetici",İK,Evet,,Araç zimmeti koşulu
+Yasal / SGK,Ehliyet Geçerlilik Tarihi,ehliyet_bitis,Tarih,Hayır,İK,İK,Evet,,Bitişe yakın hatırlatma akışı
+Sağlık & İSG,Kan Grubu,kan_grubu,Liste,Hayır,İK,Çalışan,Hayır,"ÖZEL NİTELİKLİ VERİ — açık rıza. Varsayılan olarak KAPALI gelir, firma açık rıza ile etkinleştirir, şifreli saklanır",Acil durumlar
+Sağlık & İSG,Periyodik Sağlık Muayenesi Tarihi,saglik_muayene,Tarih,Hayır,"İK, İSG",İK,Evet,"Sağlık verisi. Varsayılan olarak KAPALI gelir, firma açık rıza ile etkinleştirir, şifreli saklanır",Yenileme hatırlatması
+Sağlık & İSG,İSG Eğitimi Geçerlilik Tarihi,isg_egitim,Tarih,Hayır,"İK, İSG, Yönetici",İK,Evet,,
+Eğitim & Yetkinlik,Öğrenim Durumu,ogrenim,Liste,Hayır,"İK, Yönetici",İK,Evet,,
+Eğitim & Yetkinlik,Okul / Bölüm,okul_bolum,Metin,Hayır,İK,İK,Hayır,,
+Eğitim & Yetkinlik,Yabancı Diller,diller,Çoklu seçim + seviye,Hayır,"İK, Yönetici","Çalışan, İK",Evet,,
+Eğitim & Yetkinlik,Sertifikalar,sertifikalar,"Tablo (ad, kurum, bitiş, dosya)",Hayır,"İK, Yönetici","Çalışan, İK",Evet,,Geçerlilik takibi
+Acil Durum,Acil Durum Kişisi,acil_kisi,Metin,Evet,"İK, Yönetici",Çalışan,Hayır,Üçüncü kişi verisi,
+Acil Durum,Yakınlık,acil_yakinlik,Liste,Evet,"İK, Yönetici",Çalışan,Hayır,,
+Acil Durum,Acil Durum Telefonu,acil_tel,Telefon,Evet,"İK, Yönetici",Çalışan,Hayır,,
+Disiplin,Disiplin Kayıtları,disiplin,"Tablo (tarih, tür, açıklama, bitiş)",Hayır,İK,İK,Evet,"Hassas. Şifreli saklanır, alan bazlı yetki zorunlu",Avans koşulu P-05
+Hesaplanan,Kıdem (gün / yıl),kidem,Otomatik,—,"İK, Yönetici",Sistem,Evet,,Bugün − işe giriş (veya grup kıdemi)
+Hesaplanan,Yaş,yas,Otomatik,—,İK,Sistem,Evet,,18 yaş altı / 50 yaş üstü izin kuralları
+Hesaplanan,Yıllık İzin Hakkı,izin_hakki,Otomatik (yönetmelikten),—,"Çalışan, Yönetici, İK",Sistem,Evet,,Kıdem + yaşa göre 14/20/26 gün
+Hesaplanan,Kalan İzin Bakiyesi,izin_bakiye,Otomatik,—,"Çalışan, Yönetici, İK",Sistem,Evet,,
+Hesaplanan,Açık Avans Bakiyesi,avans_bakiye,Otomatik,—,"Çalışan, İK, Finans",Sistem,Evet,,
+Hesaplanan,Bu Yılki Avans Sayısı,avans_yil_sayisi,Otomatik,—,"İK, Finans",Sistem,Evet,,Avans limiti P-07
+İlişkili Kayıtlar,Zimmetler,zimmetler,Liste (modülden),—,"Çalışan, İK",Sistem,Evet,,Offboarding'de iade kontrolü
+İlişkili Kayıtlar,Belgeler,belgeler,Liste (modülden),—,"Çalışan, İK",Sistem,Evet,,"Sözleşme, diploma, sağlık raporu…"
+İlişkili Kayıtlar,Talep Geçmişi,talepler,Liste (modülden),—,"Çalışan, Yönetici, İK",Sistem,Evet,,
+Sistem,Kullanıcı Rolü,rol,Çoklu seçim + kapsam,Evet,"İK, Admin",Admin,Evet,,Çalışan / Yönetici / İK (A org.) / Finans…
+Sistem,Mobil Uygulama Durumu,mobil_durum,Otomatik,—,İK,Sistem,Hayır,,Davet edildi / Aktif / Hiç giriş yapmadı
+Sistem,Dil Tercihi,dil,Liste,Hayır,Çalışan,Çalışan,Evet,,TR / EN
+Sistem,KVKK Aydınlatma / Açık Rıza,kvkk_riza,Kayıt (tarih + versiyon),Evet,İK,Çalışan (onay),Evet,Zorunlu kayıt,İlk girişte mobilde alınır. Aydınlatma bilgilendirmesi ve açık rıza ayrı ayrı gösterilip ayrı kaydedilir
+Özel Alan (örnek),Servis Güzergahı,ozel_servis,Liste,Hayır,İK,İK,Evet,,Firmanın kendi eklediği alan örneği
+Özel Alan (örnek),Yemek Kartı No,ozel_yemek_kart,Metin,Hayır,İK,İK,Hayır,,Firmanın kendi eklediği alan örneği
+Özel Alan (örnek),Satış Hedef Grubu,ozel_hedef_grubu,Liste,Hayır,"Yönetici, İK",İK,Evet,,Sadece Satış departmanında görünen özel alan
+Özel Alan (örnek),Beden (Kıyafet),ozel_beden,Liste,Hayır,İK,Çalışan,Evet,,İş kıyafeti zimmeti akışı

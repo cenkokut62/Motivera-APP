@@ -55,6 +55,12 @@ Hedef: markaya özgü, ince işlenmiş, premium bir arayüz. Sıradan şablon g�
 ## Yayın
 Üç web sitesi ve BFF ayrı Hostinger sitesi/uygulaması olarak GitHub Actions ile yayınlanır; yalnızca değişen uygulama dağıtılır. Ortamlar: dev (yerel), staging (`staging.motivera.app`, ayrı Supabase), production. Üretim verisi staging'e kopyalanmaz.
 
+## Referans dosyalar (`docs/referans/`)
+- `avans-yonetmeligi-ornek.md`: Örnek yönetmelik ve flow motorunun hedef davranışı. 25 parametre (`P-xx`), onay matrisi ve EK-2'deki akış karşılığı. Flow motoru ve parametre sistemi bu dosyayı karşılayacak şekilde tasarlanır; avans akışı **ilk uçtan uca test senaryosu** ve seed verisi olarak kullanılır. Yönetmelik değerleri koda gömülmez, parametre olarak tutulur.
+- `personel-karti-alanlari.csv`: Personel kartı alanlarının tam listesi (alan kodu, tip, zorunluluk, kim görür/düzenler, akışta kullanılabilirlik, KVKK notu). Personel kartı şeması, alan bazlı yetki ve "özel alan" altyapısı bu tablodan çıkarılır. `Akışta Kullanılabilir = Evet` olan alanlar flow motorunda seçilebilir değişken olur.
+- Bu dosyalar **örnektir ve başlangıç noktasıdır**, nihai şema değildir. Karar dokümanı ile çelişirse doküman geçerlidir ve çelişkiyi kullanıcıya bildir. CSV'de bu çelişki giderildi. Güncel kural: personel mobilde telefon + şifre ile girer, SMS yalnızca ilk girişte. `P-26` (seyahat avansı dönüşümü) onay bekleyen varsayılan karardır, kullanıcıya hatırlat.
+- Özel nitelikli veriler (engellilik, kan grubu, sağlık muayenesi), TCKN, IBAN ve maaş alanları şifreli/maskeli tutulur, alan bazlı yetkiye bağlıdır, varsayılan olarak kapalı gelir ve yalnızca açık rıza ile etkinleştirilir.
+
 ## Hostinger aracı kullanım kuralları
 Hostinger bağlantısı site oluşturma, alt alan adı, DNS, Node.js derleme/ortam değişkenleri/yeniden başlatma, cron, posta kutusu ve alan adı işlemlerini yapabilir. Bu yetki geniştir, şu kurallara uy:
 - **Onaysız yapma:** site silme, alt alan adı silme, DNS kaydı silme/sıfırlama/geri yükleme, alan adı satın alma/transfer/kilit değişikliği, fatura ve abonelik işlemleri, posta kutusu silme.
@@ -62,6 +68,14 @@ Hostinger bağlantısı site oluşturma, alt alan adı, DNS, Node.js derleme/ort
 - **DNS:** Değişiklikten önce mevcut kayıtların anlık görüntüsünü (snapshot) al. Resend (SPF/DKIM/DMARC) ve posta kayıtlarını bozma.
 - **Her işlemden önce** ne yapacağını bir cümleyle yaz, sonra yap. Canlı sitelere (motivera.app, hq, panel, api) dokunmadan önce staging'de dene.
 - Dağıtım GitHub'dan `main` dalı birleşince çalışır. Elle arşiv yükleme yalnızca acil durumda.
+
+## Supabase aracı kullanım kuralları
+Supabase bağlantısı proje, migration, SQL, edge function ve tür üretimi yapabilir. Kurallar:
+- Şema değişikliği önce `supabase/migrations/` altında dosya olarak yazılır, deponun parçası olur. Araçla uygulama yalnızca bu dosyalardan ve **önce staging projesinde** yapılır. Üretime (production) kullanıcı onayı olmadan migration uygulanmaz.
+- `execute_sql` ile üretimde veri silme/güncelleme, tablo/şema silme, proje duraklatma/silme ve dal (branch) silme **onaysız yapılmaz**. Proje oluşturma ücretli olabilir, önce maliyeti ve bölgeyi söyle, onay al (bölge önerisi: Frankfurt, bkz. doküman açık karar).
+- Her migration sonrası `get_advisors` (güvenlik/performans) çalıştır ve RLS uyarılarını düzelt. Tablo RLS'siz bırakılmaz.
+- Anahtarlar: `service_role` yalnızca sunucuda. Sohbete yazdırma. Web uygulamalarına yalnızca yayınlanabilir (publishable/anon) anahtar girer.
+- Staging ve production ayrı Supabase projeleridir. Üretim verisi staging'e kopyalanmaz.
 
 ## Komutlar
 Adım 0'da doldurulacak: kurulum, geliştirme, test, derleme, migration komutları buraya yazılır.
