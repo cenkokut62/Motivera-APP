@@ -55,5 +55,13 @@ Hedef: markaya özgü, ince işlenmiş, premium bir arayüz. Sıradan şablon g�
 ## Yayın
 Üç web sitesi ve BFF ayrı Hostinger sitesi/uygulaması olarak GitHub Actions ile yayınlanır; yalnızca değişen uygulama dağıtılır. Ortamlar: dev (yerel), staging (`staging.motivera.app`, ayrı Supabase), production. Üretim verisi staging'e kopyalanmaz.
 
+## Hostinger aracı kullanım kuralları
+Hostinger bağlantısı site oluşturma, alt alan adı, DNS, Node.js derleme/ortam değişkenleri/yeniden başlatma, cron, posta kutusu ve alan adı işlemlerini yapabilir. Bu yetki geniştir, şu kurallara uy:
+- **Onaysız yapma:** site silme, alt alan adı silme, DNS kaydı silme/sıfırlama/geri yükleme, alan adı satın alma/transfer/kilit değişikliği, fatura ve abonelik işlemleri, posta kutusu silme.
+- **Ortam değişkenleri:** `replaceNode_jsEnvironmentVariables` mevcut değişkenlerin tamamını değiştirir. Önce mevcut listeyi al, sonra eksiksiz birleştirip yaz. Gizli anahtarları (service_role, Polar, Resend) sohbete yazdırma ve loglama; kullanıcı kendisi girer veya yerel `.env` üzerinden gider.
+- **DNS:** Değişiklikten önce mevcut kayıtların anlık görüntüsünü (snapshot) al. Resend (SPF/DKIM/DMARC) ve posta kayıtlarını bozma.
+- **Her işlemden önce** ne yapacağını bir cümleyle yaz, sonra yap. Canlı sitelere (motivera.app, hq, panel, api) dokunmadan önce staging'de dene.
+- Dağıtım GitHub'dan `main` dalı birleşince çalışır. Elle arşiv yükleme yalnızca acil durumda.
+
 ## Komutlar
 Adım 0'da doldurulacak: kurulum, geliştirme, test, derleme, migration komutları buraya yazılır.
