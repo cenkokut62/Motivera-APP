@@ -126,6 +126,7 @@ export function PanelFrame({
           </DropdownMenu>
         }
       >
+        <TrialNotice panel={panel} />
         {children}
       </AppShell>
       <Toaster />
@@ -157,14 +158,19 @@ export function PanelLayout() {
     }
     const [{ data: keys }, { data: tenant }] = await Promise.all([
       supabase.rpc("my_permissions", { p_tenant_id: data.tenant_id }),
-      supabase.from("tenants").select("status, owner_user_id").eq("id", data.tenant_id).single(),
+      supabase
+        .from("tenants")
+        .select("status, owner_user_id, trial_ends_at")
+        .eq("id", data.tenant_id)
+        .single(),
     ]);
     const user = auth.session.user;
     setPanel((prev) => ({
       slug,
       tenantId: data.tenant_id,
       tenantName: data.tenant_name,
-      locked: tenant?.status === "locked",
+      locked: tenant?.status === "locked" || tenant?.status === "anonymization_ready",
+      trialEndsAt: tenant?.status === "trial" ? tenant.trial_ends_at : null,
       isOwner: tenant?.owner_user_id === auth.session.user.id,
       userId: user.id,
       email: user.email ?? "",
@@ -200,6 +206,28 @@ export function PanelLayout() {
         <Outlet />
       </PanelFrame>
     </PanelContext.Provider>
+  );
+}
+
+/** Last 7 days of the trial (doc §14.3): a notice on every page; the owner gets the billing link. */
+function TrialNotice({ panel }: { panel: PanelState }) {
+  if (!panel.trialEndsAt) return null;
+  const daysLeft = Math.ceil((new Date(panel.trialEndsAt).getTime() - Date.now()) / 86_400_000);
+  if (daysLeft > 7 || daysLeft < 1) return null;
+  const when = daysLeft === 1 ? "bugün" : `${daysLeft} gün sonra`;
+  return (
+    <div className="mx-auto w-full max-w-[1200px] px-4 pt-6 sm:px-6 lg:px-8">
+      <Alert tone="info">
+        Deneme süreniz {when} bitiyor. Sonrasında ekibiniz panele ve mobil uygulamaya giriş yapamaz.{" "}
+        {panel.isOwner ? (
+          <Link to={`/${panel.slug}/abonelik`} className="font-medium underline underline-offset-4">
+            Aboneliği başlatın
+          </Link>
+        ) : (
+          "Kesintisiz devam etmek için firma sahibinizin aboneliği başlatması gerekir."
+        )}
+      </Alert>
+    </div>
   );
 }
 

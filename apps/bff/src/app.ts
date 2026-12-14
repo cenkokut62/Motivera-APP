@@ -4,6 +4,7 @@ import type { SendMail } from "./mail";
 import { type AuthBackend, authRoutes, tenantPublicRoutes } from "./routes/auth";
 import type { Polar } from "./polar";
 import { type BillingBackend, billingRoutes, polarWebhookRoutes } from "./routes/billing";
+import { type LifecycleBackend, cronRoutes } from "./routes/cron";
 import { type PlansBackend, hqPlansRoutes } from "./routes/hq-plans";
 import { type HqStaffBackend, hqStaffRoutes } from "./routes/hq-staff";
 import { type MembersBackend, membersRoutes } from "./routes/members";
@@ -20,6 +21,8 @@ export interface AppDeps {
   polar?: Polar | null;
   billing?: BillingBackend | null;
   polarWebhookSecret?: string;
+  lifecycle?: LifecycleBackend | null;
+  cronSecret?: string;
   sendMail: SendMail | null;
   sendSms: SendSms | null;
   smsHookSecret?: string;
@@ -61,6 +64,10 @@ export function createApp(deps: AppDeps) {
   app.route(
     "/v1/webhooks/polar",
     polarWebhookRoutes(deps.polarWebhookSecret, deps.billing ?? null, deps.now),
+  );
+  app.route(
+    "/v1/cron",
+    cronRoutes(deps.cronSecret, deps.lifecycle ?? null, deps.sendMail, deps.panelUrl),
   );
   app.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret, deps.sendSms, deps.now));
 
