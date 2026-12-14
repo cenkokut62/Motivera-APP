@@ -36911,8 +36911,12 @@ function billingRoutes(backend, polar, panelUrl) {
     if (!backend || !polar) return c.json({ error: "unavailable" }, 503);
     const owner = await ownerOf(c.req.param("slug"), c.req.header("authorization"));
     if (!owner) return c.json({ error: "forbidden" }, 403);
+    const subscriptionId = await backend.subscriptionId(owner.tenantId);
+    if (!subscriptionId) return c.json({ error: "no_subscription" }, 404);
     try {
-      return c.json({ url: await polar.portalUrl(owner.tenantId) });
+      return c.json({
+        url: await polar.portalUrl(subscriptionId, `${panelUrl}/${owner.slug}/abonelik`)
+      });
     } catch (err) {
       console.error("billing: portal failed", err.message);
       return c.json({ error: "polar" }, 502);
@@ -37038,9 +37042,16 @@ function createPolar(accessToken, server, fetchFn = fetch) {
         // Seat prices use the 2027-01 shape (tiers, minimum_units); older versions expect seat_tiers.
         "polar-version": "2027-01"
       },
-      body: JSON.stringify(body)
+      body: body === void 0 ? void 0 : JSON.stringify(body)
     });
-    if (!res.ok) throw new Error(`polar ${method} ${path.split("/")[2]}: ${res.status}`);
+    if (!res.ok) {
+      const detail = await res.json().then(
+        (b) => Array.isArray(b.detail) ? b.detail.map((d) => `${(d.loc ?? []).join(".")}: ${d.msg}`).join("; ") : ""
+      ).catch(() => "");
+      throw new Error(
+        `polar ${method} ${path.split("/")[2]}: ${res.status}${detail ? ` (${detail})` : ""}`
+      );
+    }
     return await res.json();
   }
   return {
@@ -37060,13 +37071,15 @@ function createPolar(accessToken, server, fetchFn = fetch) {
       });
       return checkout.url;
     },
-    async portalUrl(tenantId) {
+    async portalUrl(subscriptionId, returnUrl) {
+      const sub = await call(
+        "GET",
+        `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`
+      );
       const session = await call(
         "POST",
         "/v1/customer-sessions/",
-        {
-          external_customer_id: tenantId
-        }
+        { customer_id: sub.customer_id, return_url: returnUrl }
       );
       return session.customer_portal_url;
     },
@@ -46158,6 +46171,11 @@ function createSupabaseBillingBackend(url2, secretKey) {
       const { data, error: error62 } = await admin.from("tenant_subscriptions").select("status").eq("tenant_id", tenantId).maybeSingle();
       if (error62) throw error62;
       return !data || ENDED.includes(data.status);
+    },
+    async subscriptionId(tenantId) {
+      const { data, error: error62 } = await admin.from("tenant_subscriptions").select("polar_subscription_id").eq("tenant_id", tenantId).maybeSingle();
+      if (error62) throw error62;
+      return data?.polar_subscription_id ?? null;
     },
     async applySubscription(s) {
       const { data, error: error62 } = await admin.rpc("apply_polar_subscription", {
