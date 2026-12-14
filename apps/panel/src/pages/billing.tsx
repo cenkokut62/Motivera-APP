@@ -157,7 +157,13 @@ function CurrentSubscription({ sub }: { sub: Subscription }) {
     const { status, data } = await post<{ url?: string }>(`/v1/tenants/${slug}/billing/portal`, {});
     if (status === 200 && data.url) return window.location.assign(data.url);
     setBusy(false);
-    setAlert(ERRORS[status] ?? "Abonelik yönetimi açılamadı, tekrar deneyin.");
+    setAlert(
+      status === 404
+        ? "Firmanın kayıtlı aboneliği bulunamadı. Sayfayı yenileyin."
+        : status === 502
+          ? "Abonelik yönetimi açılamadı. Biraz sonra tekrar deneyin."
+          : (ERRORS[status] ?? "Abonelik yönetimi açılamadı, tekrar deneyin."),
+    );
   }
 
   return (

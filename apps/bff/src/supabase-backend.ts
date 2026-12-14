@@ -428,6 +428,16 @@ export function createSupabaseBillingBackend(url: string, secretKey: string): Bi
       return !data || ENDED.includes(data.status as string);
     },
 
+    async subscriptionId(tenantId) {
+      const { data, error } = await admin
+        .from("tenant_subscriptions")
+        .select("polar_subscription_id")
+        .eq("tenant_id", tenantId)
+        .maybeSingle();
+      if (error) throw error;
+      return (data?.polar_subscription_id as string | undefined) ?? null;
+    },
+
     async applySubscription(s) {
       const { data, error } = await admin.rpc("apply_polar_subscription", {
         p_tenant_id: s.tenantId,

@@ -26,6 +26,8 @@ export interface BillingBackend {
   applySubscription(s: PolarSubscription): Promise<boolean>;
   /** False when the tenant already has a live subscription. */
   canStartCheckout(tenantId: string): Promise<boolean>;
+  /** The tenant's stored Polar subscription id, if any. */
+  subscriptionId(tenantId: string): Promise<string | null>;
 }
 
 /** Owner billing: POST /v1/tenants/:slug/billing/checkout and /portal (bearer: panel session). */
@@ -80,8 +82,12 @@ export function billingRoutes(
     if (!backend || !polar) return c.json({ error: "unavailable" }, 503);
     const owner = await ownerOf(c.req.param("slug"), c.req.header("authorization"));
     if (!owner) return c.json({ error: "forbidden" }, 403);
+    const subscriptionId = await backend.subscriptionId(owner.tenantId);
+    if (!subscriptionId) return c.json({ error: "no_subscription" }, 404);
     try {
-      return c.json({ url: await polar.portalUrl(owner.tenantId) });
+      return c.json({
+        url: await polar.portalUrl(subscriptionId, `${panelUrl}/${owner.slug}/abonelik`),
+      });
     } catch (err) {
       console.error("billing: portal failed", (err as Error).message);
       return c.json({ error: "polar" }, 502);
