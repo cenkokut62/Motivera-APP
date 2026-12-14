@@ -36530,6 +36530,8 @@ var inviteSchema = external_exports.object({
   fullName: external_exports.string().trim().min(2, "Ad\u0131n\u0131 ve soyad\u0131n\u0131 yaz\u0131n").max(100),
   roleIds: external_exports.array(external_exports.uuid()).max(20)
 });
+var hqLoginSchema = loginSchema.omit({ slug: true });
+var hqRecoverSchema = recoverSchema.omit({ slug: true });
 
 // ../../packages/shared/src/email-templates.ts
 var layout = (body) => `<!doctype html>
@@ -36595,6 +36597,25 @@ Bu e-posta bir g\xFCvenlik bildirimidir; yan\u0131tlaman\u0131z gerekmez.`
 {{tenantName}} sizi Motivera panelinde yetkili olarak ekledi. Mevcut Motivera \u015Fifrenizle giri\u015F yapabilirsiniz: {{loginUrl}}
 
 Bu firmay\u0131 tan\u0131m\u0131yorsan\u0131z e-postay\u0131 yok sayabilir veya firmadan sizi \xE7\u0131karmas\u0131n\u0131 isteyebilirsiniz.`
+  },
+  hq_staff_added: {
+    name: "HQ ekibine eklenme bildirimi",
+    description: "Zaten Motivera hesab\u0131 olan biri HQ ekibine eklenince ona gider. Yeni adreslere davet e-postas\u0131 gider.",
+    placeholders: {
+      loginUrl: { label: "HQ giri\u015F sayfas\u0131", example: "https://hq.motivera.app/giris" }
+    },
+    subject: "Motivera HQ ekibine eklendiniz",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">HQ ekibine eklendiniz</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Motivera HQ paneline eri\u015Fiminiz a\xE7\u0131ld\u0131. Mevcut \u015Fifrenizle giri\u015F yap\u0131n; ilk giri\u015Fte iki ad\u0131ml\u0131 do\u011Frulamay\u0131 kurman\u0131z istenir.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{loginUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">HQ paneline giri\u015F yap</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bunu beklemiyorsan\u0131z Motivera ekibine haber verin.</td></tr>`),
+    text: `HQ ekibine eklendiniz
+
+Motivera HQ paneline eri\u015Fiminiz a\xE7\u0131ld\u0131. Mevcut \u015Fifrenizle giri\u015F yap\u0131n; ilk giri\u015Fte iki ad\u0131ml\u0131 do\u011Frulamay\u0131 kurman\u0131z istenir: {{loginUrl}}
+
+Bunu beklemiyorsan\u0131z Motivera ekibine haber verin.`
   }
 };
 var escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -36644,7 +36665,7 @@ var fmt = new Intl.DateTimeFormat("tr-TR", {
   dateStyle: "short",
   timeStyle: "short"
 });
-function authRoutes(backend, sendMail, panelUrl, now) {
+function authRoutes(backend, sendMail, panelUrl, hqUrl, now) {
   const app2 = new Hono3();
   const loginLimit = createRateLimiter(30, 15 * 60 * 1e3, now);
   const recoverIpLimit = createRateLimiter(5, 60 * 60 * 1e3, now);
@@ -36658,12 +36679,10 @@ function authRoutes(backend, sendMail, panelUrl, now) {
     for (const issue2 of issues) fields[String(issue2.path[0])] ??= issue2.message;
     return { error: "validation", fields };
   };
-  app2.post("/login", async (c) => {
+  async function signInWithLock(c, input2, resetUrl) {
     if (!loginLimit(clientIp((n) => c.req.header(n))))
       return c.json({ error: "rate_limited" }, 429);
-    const parsed = loginSchema.safeParse(await c.req.json().catch(() => null));
-    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
-    const { email: email3, password, slug, turnstileToken } = parsed.data;
+    const { email: email3, password, turnstileToken } = input2;
     const lockedUntil = await backend.lockedUntil(email3);
     if (lockedUntil) return c.json({ error: "locked", until: lockedUntil.toISOString() }, 429);
     const result = await backend.signIn({ email: email3, password, captchaToken: turnstileToken });
@@ -36676,13 +36695,21 @@ function authRoutes(backend, sendMail, panelUrl, now) {
       if (failure2.notify && failure2.lockedUntil && sendMail)
         void sendMail(email3, "login_locked", {
           lockedUntil: fmt.format(failure2.lockedUntil),
-          resetUrl: `${panelUrl}/${slug}/sifremi-unuttum`
+          resetUrl
         }).catch((err) => console.error("login: lock e-mail failed", err.message));
       if (failure2.lockedUntil)
         return c.json({ error: "locked", until: failure2.lockedUntil.toISOString() }, 429);
       return c.json({ error: "invalid_credentials" }, 401);
     }
     await backend.recordSuccess(email3);
+    return result;
+  }
+  app2.post("/login", async (c) => {
+    const parsed = loginSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
+    const { slug } = parsed.data;
+    const result = await signInWithLock(c, parsed.data, `${panelUrl}/${slug}/sifremi-unuttum`);
+    if (result instanceof Response) return result;
     const tenantName = await backend.panelAccess(result.accessToken, slug);
     if (!tenantName) {
       await backend.signOut(result.accessToken).catch(() => void 0);
@@ -36693,19 +36720,36 @@ function authRoutes(backend, sendMail, panelUrl, now) {
       tenant: { name: tenantName }
     });
   });
+  app2.post("/hq/login", async (c) => {
+    const parsed = hqLoginSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
+    const result = await signInWithLock(c, parsed.data, `${hqUrl}/sifremi-unuttum`);
+    if (result instanceof Response) return result;
+    if (!await backend.hqAccess(result.accessToken)) {
+      await backend.signOut(result.accessToken).catch(() => void 0);
+      return c.json({ error: "invalid_credentials" }, 401);
+    }
+    return c.json({
+      session: { access_token: result.accessToken, refresh_token: result.refreshToken }
+    });
+  });
+  async function recover(c, input2, redirectTo) {
+    const { email: email3, turnstileToken } = input2;
+    if (!recoverIpLimit(clientIp((n) => c.req.header(n))) || !recoverEmailLimit(email3))
+      return c.json({ ok: true });
+    const r = await backend.recover({ email: email3, captchaToken: turnstileToken, redirectTo });
+    if (r === "captcha_failed") return c.json(CAPTCHA_FIELD, 400);
+    return c.json({ ok: true });
+  }
   app2.post("/recover", async (c) => {
     const parsed = recoverSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
-    const { email: email3, slug, turnstileToken } = parsed.data;
-    if (!recoverIpLimit(clientIp((n) => c.req.header(n))) || !recoverEmailLimit(email3))
-      return c.json({ ok: true });
-    const r = await backend.recover({
-      email: email3,
-      captchaToken: turnstileToken,
-      redirectTo: `${panelUrl}/${slug}`
-    });
-    if (r === "captcha_failed") return c.json(CAPTCHA_FIELD, 400);
-    return c.json({ ok: true });
+    return recover(c, parsed.data, `${panelUrl}/${parsed.data.slug}`);
+  });
+  app2.post("/hq/recover", async (c) => {
+    const parsed = hqRecoverSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
+    return recover(c, parsed.data, hqUrl);
   });
   return app2;
 }
@@ -36718,6 +36762,47 @@ function tenantPublicRoutes(backend, now) {
     const slug = tenantSlugSchema.safeParse(c.req.param("slug"));
     const name = slug.success ? await backend.tenantName(slug.data) : null;
     return name ? c.json({ name }) : c.json({ error: "not_found" }, 404);
+  });
+  return app2;
+}
+
+// src/routes/hq-staff.ts
+function hqStaffRoutes(backend, sendMail, hqUrl, now) {
+  const app2 = new Hono3();
+  const limit = createRateLimiter(60, 60 * 60 * 1e3, now);
+  app2.post("/staff/invitations", async (c) => {
+    if (!backend) return c.json({ error: "unavailable" }, 503);
+    if (!limit(clientIp((n) => c.req.header(n)))) return c.json({ error: "rate_limited" }, 429);
+    const token = c.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+    if (!token) return c.json({ error: "unauthorized" }, 401);
+    const parsed = inviteSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) {
+      const fields = {};
+      for (const issue2 of parsed.error.issues) fields[String(issue2.path[0])] ??= issue2.message;
+      return c.json({ error: "validation", fields }, 400);
+    }
+    const { email: email3, fullName, roleIds } = parsed.data;
+    const actorId = await backend.inviterId(token, roleIds);
+    if (!actorId) return c.json({ error: "forbidden" }, 403);
+    const existing = await backend.findUser(email3);
+    let userId = existing?.id;
+    let invited = false;
+    if (!existing?.activated) {
+      const r = await backend.inviteUser({ email: email3, fullName, redirectTo: hqUrl });
+      if ("userId" in r) {
+        userId = r.userId;
+        invited = true;
+      } else if (r.error === "rate_limited") return c.json({ error: "rate_limited" }, 429);
+    }
+    if (!userId) throw new Error("hq invite: no user id");
+    const added = await backend.addStaff(userId, roleIds, actorId);
+    if (!added)
+      return invited ? c.json({ status: "resent" }) : c.json({ error: "already_member" }, 409);
+    if (!invited && sendMail)
+      void sendMail(email3, "hq_staff_added", { loginUrl: `${hqUrl}/giris` }).catch(
+        (err) => console.error("hq invite: e-mail failed", err.message)
+      );
+    return c.json({ status: invited ? "invited" : "added" }, 201);
   });
   return app2;
 }
@@ -36966,6 +37051,7 @@ function smsHookRoutes(secret, sendSms, now) {
 // src/app.ts
 function createApp(deps) {
   const app2 = new Hono3();
+  const hqUrl = deps.hqUrl ?? "https://hq.motivera.app";
   app2.get("/health", (c) => c.json({ ok: true }));
   app2.use(
     "/v1/signup/*",
@@ -36974,13 +37060,15 @@ function createApp(deps) {
   app2.use("/v1/signup", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
   app2.route("/v1/signup", signupRoutes(deps.signup, deps.panelUrl, deps.now));
   app2.use("/v1/auth/*", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
-  app2.route("/v1/auth", authRoutes(deps.auth, deps.sendMail, deps.panelUrl, deps.now));
+  app2.route("/v1/auth", authRoutes(deps.auth, deps.sendMail, deps.panelUrl, hqUrl, deps.now));
   app2.use(
     "/v1/tenants/*",
     cors({ origin: deps.allowedOrigins, allowMethods: ["GET", "POST"], maxAge: 600 })
   );
   app2.route("/v1/tenants", tenantPublicRoutes(deps.auth, deps.now));
   app2.route("/v1/tenants", membersRoutes(deps.members, deps.sendMail, deps.panelUrl, deps.now));
+  app2.use("/v1/hq/*", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
+  app2.route("/v1/hq", hqStaffRoutes(deps.hqStaff ?? null, deps.sendMail, hqUrl, deps.now));
   app2.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret, deps.sendSms, deps.now));
   return app2;
 }
@@ -45455,6 +45543,11 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
       if (error62) throw error62;
       return data?.tenant_name ?? null;
     },
+    async hqAccess(accessToken) {
+      const { data, error: error62 } = await publicClient(accessToken).from("hq_staff").select("user_id").maybeSingle();
+      if (error62) throw error62;
+      return data !== null;
+    },
     async signOut(accessToken) {
       const { error: error62 } = await admin.auth.admin.signOut(accessToken, "local");
       if (error62) throw error62;
@@ -45519,6 +45612,35 @@ function createSupabaseMembersBackend(url2, publishableKey, secretKey) {
     }
   };
 }
+function createSupabaseHqStaffBackend(url2, publishableKey, secretKey) {
+  const opts = { auth: { persistSession: false, autoRefreshToken: false } };
+  const admin = createClient(url2, secretKey, opts);
+  const members2 = createSupabaseMembersBackend(url2, publishableKey, secretKey);
+  return {
+    findUser: members2.findUser,
+    inviteUser: members2.inviteUser,
+    async inviterId(accessToken, roleIds) {
+      const { data: auth, error: authError } = await admin.auth.getUser(accessToken);
+      if (authError || !auth.user) return null;
+      const asUser = createClient(url2, publishableKey, {
+        ...opts,
+        global: { headers: { Authorization: `Bearer ${accessToken}` } }
+      });
+      const { data, error: error62 } = await asUser.rpc("hq_invite_check", { p_role_ids: roleIds });
+      if (error62) throw error62;
+      return data === true ? auth.user.id : null;
+    },
+    async addStaff(userId, roleIds, actorId) {
+      const { data, error: error62 } = await admin.rpc("add_hq_staff", {
+        p_user_id: userId,
+        p_role_ids: roleIds,
+        p_actor: actorId
+      });
+      if (error62) throw error62;
+      return data;
+    }
+  };
+}
 
 // src/index.ts
 var env = process.env;
@@ -45541,10 +45663,16 @@ var app = createApp({
     env.SUPABASE_PUBLISHABLE_KEY,
     env.SUPABASE_SERVICE_ROLE_KEY
   ) : null,
+  hqStaff: supabaseReady ? createSupabaseHqStaffBackend(
+    env.SUPABASE_URL,
+    env.SUPABASE_PUBLISHABLE_KEY,
+    env.SUPABASE_SERVICE_ROLE_KEY
+  ) : null,
   sendMail: createMailer(env.RESEND_API_KEY),
   sendSms: createSmsSender(env.SMS_PROVIDER),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || void 0,
   allowedOrigins: (env.ALLOWED_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean),
-  panelUrl: env.PANEL_URL ?? "https://panel.motivera.app"
+  panelUrl: env.PANEL_URL ?? "https://panel.motivera.app",
+  hqUrl: env.HQ_URL ?? "https://hq.motivera.app"
 });
 serve({ fetch: app.fetch, port: Number(env.PORT ?? 3e3) });
