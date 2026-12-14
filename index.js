@@ -36836,6 +36836,7 @@ function billingRoutes(backend, polar, panelUrl) {
         email: owner.email,
         successUrl: `${page}?odeme=tamam`,
         returnUrl: page,
+        embedOrigin: new URL(panelUrl).origin,
         ip: ip === "unknown" ? void 0 : ip
       });
       return c.json({ url: url2 }, 201);
@@ -36943,6 +36944,7 @@ function createPolar(accessToken, server, fetchFn = fetch) {
         return_url: c.returnUrl,
         // Turkish checkout; needs "Localized Checkout" on in the Polar organization settings.
         locale: "tr",
+        embed_origin: c.embedOrigin,
         ...c.ip && { customer_ip_address: c.ip }
       });
       return checkout.url;
