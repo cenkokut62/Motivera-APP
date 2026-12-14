@@ -1,19 +1,33 @@
 import { MODULE_LABELS, PERMISSIONS, type PermissionKey } from "@motivera/shared";
-import { useEffect, useState } from "react";
-import { Dialog } from "../lib/dialog";
-import { usePanel } from "../lib/panel";
-import { supabase } from "../lib/supabase";
 import {
+  Alert,
+  Badge,
+  Button,
+  ConfirmDialog,
+  DataTable,
+  Dialog,
+  DialogContent,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
   Field,
-  FormAlert,
-  PageHeader,
-  compactPrimaryButtonClass,
-  dangerButtonClass,
-  inputClass,
-  secondaryButtonClass,
-} from "../lib/ui";
+  Input,
+  Page,
+  Sheet,
+  Switch,
+  Textarea,
+  columnHelper,
+  facetFilter,
+  toast,
+} from "@motivera/ui";
+import { MoreHorizontal, PencilLine, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { type PanelState, usePanel } from "../lib/panel";
+import { supabase } from "../lib/supabase";
 
-interface Role {
+export interface RoleRow {
   id: string;
   name: string;
   description: string;
@@ -21,163 +35,330 @@ interface Role {
   members: number;
 }
 
+const ALL_KEYS = Object.keys(PERMISSIONS) as PermissionKey[];
 const MODULES = Object.keys(MODULE_LABELS).map(
-  (module) =>
-    [
-      module,
-      (Object.keys(PERMISSIONS) as PermissionKey[]).filter((k) => PERMISSIONS[k].module === module),
-    ] as const,
+  (module) => [module, ALL_KEYS.filter((k) => PERMISSIONS[k].module === module)] as const,
 );
+const MODULE_OPTIONS = MODULES.map(([m]) => ({ value: m, label: MODULE_LABELS[m] ?? m }));
 
-const nameSchemaError = (name: string) =>
+const nameError = (name: string) =>
   name.trim().length === 0
     ? "Rol adını yazın"
     : name.trim().length > 100
       ? "En fazla 100 karakter"
       : null;
 
+async function loadRoles(tenantId: string): Promise<RoleRow[]> {
+  const [roleRes, grantRes, assignRes] = await Promise.all([
+    supabase.from("roles").select("id, name, description").eq("tenant_id", tenantId).order("name"),
+    supabase.from("role_permissions").select("role_id, permission_key").eq("tenant_id", tenantId),
+    supabase.from("role_assignments").select("role_id").eq("tenant_id", tenantId),
+  ]);
+  if (roleRes.error || grantRes.error) throw roleRes.error ?? grantRes.error;
+  return (roleRes.data ?? []).map((r) => ({
+    id: r.id,
+    name: r.name,
+    description: r.description ?? "",
+    permissions: new Set(
+      (grantRes.data ?? [])
+        .filter((g) => g.role_id === r.id)
+        .map((g) => g.permission_key as PermissionKey),
+    ),
+    members: (assignRes.data ?? []).filter((a) => a.role_id === r.id).length,
+  }));
+}
+
 /** /:slug/roller — the tenant's own roles and the permissions in each (doc §5). */
 export function RolesPage() {
   const panel = usePanel();
-  const [roles, setRoles] = useState<Role[] | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [creating, setCreating] = useState(false);
+  const [roles, setRoles] = useState<RoleRow[] | undefined>();
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      const t = panel.tenantId;
-      const [roleRes, grantRes, assignRes] = await Promise.all([
-        supabase.from("roles").select("id, name, description").eq("tenant_id", t).order("name"),
-        supabase.from("role_permissions").select("role_id, permission_key").eq("tenant_id", t),
-        supabase.from("role_assignments").select("role_id").eq("tenant_id", t),
-      ]);
-      if (cancelled) return;
-      if (roleRes.error || grantRes.error) return setFailed(true);
-      const list = (roleRes.data ?? []).map((r) => ({
-        id: r.id,
-        name: r.name,
-        description: r.description ?? "",
-        permissions: new Set(
-          (grantRes.data ?? [])
-            .filter((g) => g.role_id === r.id)
-            .map((g) => g.permission_key as PermissionKey),
-        ),
-        members: (assignRes.data ?? []).filter((a) => a.role_id === r.id).length,
-      }));
-      setRoles(list);
-      setFailed(false);
-      setSelectedId((id) => (id && list.some((r) => r.id === id) ? id : (list[0]?.id ?? null)));
-    })();
+    loadRoles(panel.tenantId).then(
+      (list) => {
+        if (cancelled) return;
+        setRoles(list);
+        setFailed(false);
+      },
+      () => !cancelled && setFailed(true),
+    );
     return () => {
       cancelled = true;
     };
+    // revision grows on every access change in the tenant
   }, [panel.tenantId, panel.revision]);
 
-  const selected = roles?.find((r) => r.id === selectedId) ?? null;
+  return <RolesView panel={panel} roles={roles} failed={failed} />;
+}
 
-  return (
-    <div className="flex max-w-5xl flex-col gap-6">
-      <PageHeader
-        title="Roller"
-        summary="Rol, bir yetki setidir. Kimseye kendi yetkinizden geniş bir rol veremezsiniz."
-        action={
-          panel.permissions.has("roles.create") && (
+/** The roles list itself; the dev preview page renders it with sample data. */
+export function RolesView({
+  panel,
+  roles,
+  failed,
+}: {
+  panel: PanelState;
+  roles: RoleRow[] | undefined;
+  failed?: boolean;
+}) {
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [deleting, setDeleting] = useState<RoleRow | null>(null);
+  const showMembers = panel.permissions.has("members.view");
+  const canCreate = panel.permissions.has("roles.create");
+  // Holding a permission the viewer lacks blocks deleting the role and changing that permission.
+  const grantable = (r: RoleRow) => [...r.permissions].every((k) => panel.permissions.has(k));
+  const canDelete = (r: RoleRow) => panel.permissions.has("roles.delete") && grantable(r);
+
+  const columns = useMemo(() => {
+    const h = columnHelper<RoleRow>();
+    return [
+      h.accessor("name", {
+        header: "Rol",
+        enableHiding: false,
+        sortFn: "text",
+        cell: ({ row }) => {
+          const r = row.original;
+          return (
             <button
               type="button"
-              onClick={() => setCreating(true)}
-              className={compactPrimaryButtonClass}
+              onClick={() => setOpenId(r.id)}
+              className="group flex min-w-64 items-center gap-3 rounded-[10px] text-left"
             >
-              Rol oluştur
+              <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-accent-soft text-primary">
+                <ShieldCheck className="size-[18px]" />
+              </span>
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate font-medium text-foreground group-hover:text-primary">
+                  {r.name}
+                </span>
+                <span className="line-clamp-1 max-w-md text-[13px] text-foreground-muted">
+                  {r.description || "Açıklama yok"}
+                </span>
+              </span>
             </button>
-          )
-        }
-      />
-      {failed && <FormAlert>Roller yüklenemedi. Sayfayı yenileyin.</FormAlert>}
-
-      {roles && roles.length === 0 && (
-        <p className="text-base text-foreground-muted">
-          Henüz rol yok. Yetkililere görev vermek için ilk rolü oluşturun.
-        </p>
-      )}
-
-      {roles && roles.length > 0 && (
-        <div className="grid gap-6 md:grid-cols-[240px_1fr]">
-          <ul aria-label="Roller" className="flex flex-col gap-0.5">
-            {roles.map((r) => (
-              <li key={r.id}>
-                <button
-                  type="button"
-                  aria-current={r.id === selectedId}
-                  onClick={() => setSelectedId(r.id)}
-                  className="flex w-full items-baseline justify-between gap-3 rounded-control px-2.5 py-2 text-left text-sm hover:bg-surface-muted aria-[current=true]:bg-accent-soft aria-[current=true]:text-on-accent-soft"
-                >
-                  <span className="truncate font-medium">{r.name}</span>
-                  {panel.permissions.has("members.view") && (
-                    <span className="shrink-0 font-mono text-xs tabular-nums opacity-80">
-                      {r.members} kişi
-                    </span>
+          );
+        },
+      }),
+      h.accessor(
+        (r) => MODULES.filter(([, keys]) => keys.some((k) => r.permissions.has(k))).map(([m]) => m),
+        {
+          id: "modules",
+          header: "Kapsam",
+          enableSorting: false,
+          filterFn: facetFilter,
+          cell: ({ getValue }) => {
+            const mods = getValue();
+            if (mods.length === 0)
+              return <span className="text-[13px] text-foreground-muted">Yetki yok</span>;
+            return (
+              <div className="flex max-w-72 flex-wrap gap-1.5">
+                {mods.slice(0, 3).map((m) => (
+                  <Badge key={m}>{MODULE_LABELS[m] ?? m}</Badge>
+                ))}
+                {mods.length > 3 && <Badge>+{mods.length - 3}</Badge>}
+              </div>
+            );
+          },
+        },
+      ),
+      h.accessor((r) => r.permissions.size, {
+        id: "permissions",
+        header: "Yetki",
+        sortFn: "alphanumeric",
+        sortDescFirst: true,
+        cell: ({ getValue }) => {
+          const n = getValue();
+          return (
+            <div className="flex min-w-28 items-center gap-2.5">
+              <span className="h-1.5 w-16 overflow-hidden rounded-full bg-surface-muted">
+                <span
+                  className="block h-full rounded-full bg-primary"
+                  style={{ width: `${(n / ALL_KEYS.length) * 100}%` }}
+                />
+              </span>
+              <span className="text-[13px] text-foreground-muted tabular-nums">
+                {n}/{ALL_KEYS.length}
+              </span>
+            </div>
+          );
+        },
+      }),
+      ...(showMembers
+        ? [
+            h.accessor("members", {
+              header: "Kişi",
+              sortFn: "alphanumeric",
+              sortDescFirst: true,
+              cell: ({ getValue }) => (
+                <span className="text-[13px] text-foreground-muted tabular-nums">
+                  {getValue()} kişi
+                </span>
+              ),
+            }),
+          ]
+        : []),
+      h.display({
+        id: "actions",
+        header: () => <span className="sr-only">İşlemler</span>,
+        enableHiding: false,
+        cell: ({ row }) => {
+          const r = row.original;
+          return (
+            <div className="flex justify-end">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon-sm" aria-label={`${r.name} için işlemler`}>
+                    <MoreHorizontal />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onSelect={() => setOpenId(r.id)}>
+                    <PencilLine />
+                    {panel.permissions.has("roles.edit") ? "Düzenle" : "Görüntüle"}
+                  </DropdownMenuItem>
+                  {canDelete(r) && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem tone="danger" onSelect={() => setDeleting(r)}>
+                        <Trash2 />
+                        Rolü sil
+                      </DropdownMenuItem>
+                    </>
                   )}
-                </button>
-              </li>
-            ))}
-          </ul>
-          {selected && <RoleEditor key={selected.id} role={selected} />}
-        </div>
-      )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          );
+        },
+      }),
+    ];
+    // canDelete reads panel only
+  }, [panel, showMembers]);
 
+  const open = roles?.find((r) => r.id === openId) ?? null;
+
+  return (
+    <Page
+      title="Roller ve yetkiler"
+      description="Rol, bir yetki setidir. Kimseye kendi yetkinizden geniş bir rol veremezsiniz."
+      actions={
+        canCreate && (
+          <Button onClick={() => setCreating(true)}>
+            <Plus />
+            Rol oluştur
+          </Button>
+        )
+      }
+    >
+      {failed && (
+        <Alert title="Roller yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
+      )}
+      <DataTable
+        caption="Roller"
+        data={roles ?? NO_ROLES}
+        loading={!roles && !failed}
+        columns={columns}
+        getRowId={(r) => r.id}
+        initialSort={{ id: "name" }}
+        search={SEARCH}
+        filters={[{ column: "modules", title: "Kapsam", options: MODULE_OPTIONS }]}
+        empty={{
+          illustration: "roles",
+          title: "Henüz rol yok",
+          description:
+            "Yetkililere görev vermek için ilk rolü oluşturun; yetkilerini sonra seçersiniz.",
+          action: canCreate && (
+            <Button variant="secondary" onClick={() => setCreating(true)}>
+              <Plus />
+              İlk rolü oluştur
+            </Button>
+          ),
+        }}
+      />
+
+      <RoleSheet
+        role={open}
+        canDelete={open ? canDelete(open) : false}
+        onClose={() => setOpenId(null)}
+        onDelete={(r) => setDeleting(r)}
+      />
       <CreateRoleDialog
         open={creating}
-        onClose={() => setCreating(false)}
+        onOpenChange={setCreating}
         onCreated={(id) => {
           setCreating(false);
-          setSelectedId(id);
+          setOpenId(id);
           panel.refresh();
         }}
       />
-    </div>
+      <DeleteRoleDialog
+        role={deleting}
+        onClose={() => setDeleting(null)}
+        onDeleted={() => setOpenId(null)}
+      />
+    </Page>
   );
 }
 
-function RoleEditor({ role }: { role: Role }) {
+const NO_ROLES: RoleRow[] = [];
+const SEARCH = { placeholder: "Rol ara", text: (r: RoleRow) => `${r.name} ${r.description}` };
+
+function RoleSheet({
+  role,
+  canDelete,
+  onClose,
+  onDelete,
+}: {
+  role: RoleRow | null;
+  canDelete: boolean;
+  onClose: () => void;
+  onDelete: (r: RoleRow) => void;
+}) {
   const panel = usePanel();
   const canEdit = panel.permissions.has("roles.edit");
-  // Holding a permission the viewer lacks blocks deleting the role and changing that permission.
-  const grantable = [...role.permissions].every((k) => panel.permissions.has(k));
-  const canDelete = panel.permissions.has("roles.delete") && grantable;
-  const [name, setName] = useState(role.name);
-  const [description, setDescription] = useState(role.description);
-  const [nameError, setNameError] = useState<string | null>(null);
-  const [alert, setAlert] = useState<{ tone: "danger" | "success"; text: string } | null>(null);
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [alert, setAlert] = useState<string | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
-  const [deleting, setDeleting] = useState(false);
 
+  // Reset the form when another role opens; permission changes on the same role keep typed text.
+  const roleId = role?.id;
+  useEffect(() => {
+    if (!role) return;
+    setName(role.name);
+    setDescription(role.description);
+    setError(null);
+    setAlert(null);
+  }, [roleId]);
+
+  if (!role) return null;
   const dirty = name.trim() !== role.name || description.trim() !== role.description;
 
-  async function saveDetails(event: React.FormEvent) {
-    event.preventDefault();
-    const err = nameSchemaError(name);
-    setNameError(err);
+  async function save() {
+    if (!role) return;
+    const err = nameError(name);
+    setError(err);
     if (err) return;
     setBusyKey("details");
-    const { error } = await supabase
+    const { error: dbError } = await supabase
       .from("roles")
       .update({ name: name.trim(), description: description.trim() || null })
       .eq("id", role.id);
     setBusyKey(null);
-    if (error?.code === "23505") return setNameError("Bu adla bir rol zaten var");
-    if (!error) panel.refresh();
-    setAlert(
-      error
-        ? { tone: "danger", text: "Rol kaydedilemedi." }
-        : { tone: "success", text: "Rol kaydedildi." },
-    );
+    if (dbError?.code === "23505") return setError("Bu adla bir rol zaten var");
+    if (dbError) return setAlert("Rol kaydedilemedi. Yetkinizi kontrol edip tekrar deneyin.");
+    panel.refresh();
+    toast.success("Rol kaydedildi", { description: name.trim() });
   }
 
-  async function togglePermission(key: PermissionKey, on: boolean) {
+  async function toggle(key: PermissionKey, on: boolean) {
+    if (!role) return;
     setBusyKey(key);
-    const { error } = on
+    const { error: dbError } = on
       ? await supabase
           .from("role_permissions")
           .insert({ role_id: role.id, tenant_id: panel.tenantId, permission_key: key })
@@ -187,117 +368,117 @@ function RoleEditor({ role }: { role: Role }) {
           .eq("role_id", role.id)
           .eq("permission_key", key);
     setBusyKey(null);
-    // Success needs no message: the checkbox follows the reloaded role.
-    if (!error) return panel.refresh();
-    setAlert({
-      tone: "danger",
-      text: "Yetki değiştirilemedi. Yetkinizi kontrol edip tekrar deneyin.",
-    });
+    // Success needs no message: the switch follows the reloaded role.
+    if (!dbError) return panel.refresh();
+    setAlert("Yetki değiştirilemedi. Yetkinizi kontrol edip tekrar deneyin.");
   }
 
   return (
-    <section aria-labelledby="role-editor-title" className="flex min-w-0 flex-col gap-6">
-      <form
-        noValidate
-        onSubmit={saveDetails}
-        className="flex flex-col gap-4 rounded-card border border-border p-4 md:p-5"
-      >
-        <h2 id="role-editor-title" className="sr-only">
-          {role.name}
-        </h2>
-        {alert && <FormAlert tone={alert.tone}>{alert.text}</FormAlert>}
-        <Field label="Rol adı" error={nameError ?? undefined}>
+    <Sheet
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title={role.name}
+      description={`${role.permissions.size} yetki${panel.permissions.has("members.view") ? ` · ${role.members} kişide` : ""}`}
+      footer={
+        (canEdit || canDelete) && (
+          <>
+            {canDelete ? (
+              <Button
+                variant="ghost"
+                className="text-danger hover:bg-danger/[0.07] hover:text-danger"
+                onClick={() => onDelete(role)}
+              >
+                <Trash2 />
+                Rolü sil
+              </Button>
+            ) : (
+              <span />
+            )}
+            {canEdit && (
+              <Button disabled={!dirty || busyKey === "details"} onClick={save}>
+                {busyKey === "details" ? "Kaydediliyor…" : "Değişiklikleri kaydet"}
+              </Button>
+            )}
+          </>
+        )
+      }
+    >
+      {alert && <Alert>{alert}</Alert>}
+      <div className="flex flex-col gap-4">
+        <Field label="Rol adı" error={error ?? undefined}>
           {(p) => (
-            <input
+            <Input
               {...p}
               value={name}
               disabled={!canEdit}
               onChange={(e) => setName(e.target.value)}
-              className={inputClass}
             />
           )}
         </Field>
-        <Field label="Açıklama">
+        <Field label="Açıklama" hint="Rolün ne için olduğunu bir cümleyle yazın.">
           {(p) => (
-            <textarea
+            <Textarea
               {...p}
               rows={2}
               maxLength={500}
               value={description}
               disabled={!canEdit}
               onChange={(e) => setDescription(e.target.value)}
-              className={`${inputClass} h-auto py-2`}
             />
           )}
         </Field>
-        {(canEdit || canDelete) && (
-          <div className="flex flex-wrap justify-between gap-2">
-            {canDelete ? (
-              <button
-                type="button"
-                onClick={() => setDeleting(true)}
-                className={secondaryButtonClass}
-              >
-                Rolü sil
-              </button>
-            ) : (
-              <span />
-            )}
-            {canEdit && (
-              <button
-                type="submit"
-                disabled={!dirty || busyKey === "details"}
-                className={compactPrimaryButtonClass}
-              >
-                {busyKey === "details" ? "Kaydediliyor…" : "Kaydet"}
-              </button>
-            )}
-          </div>
-        )}
-      </form>
-
-      <div className="flex flex-col gap-5">
-        <h3 className="text-sm font-semibold">Yetkiler</h3>
-        {MODULES.map(([module, keys]) => (
-          <fieldset key={module} className="flex flex-col gap-1 border-t border-border pt-3">
-            <legend className="float-left mb-1 w-full text-xs font-medium text-foreground-muted">
-              {MODULE_LABELS[module] ?? module}
-            </legend>
-            {keys.map((key) => {
-              const held = panel.permissions.has(key);
-              return (
-                <label
-                  key={key}
-                  className={`flex min-h-9 items-center gap-2.5 text-sm ${held ? "" : "text-foreground-muted"}`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={role.permissions.has(key)}
-                    disabled={!canEdit || !held || busyKey === key}
-                    onChange={(e) => togglePermission(key, e.target.checked)}
-                    className="size-4 accent-primary"
-                  />
-                  {PERMISSIONS[key].label}
-                  {canEdit && !held && <span className="text-xs">(sizde yok)</span>}
-                </label>
-              );
-            })}
-          </fieldset>
-        ))}
       </div>
 
-      <DeleteRoleDialog role={deleting ? role : null} onClose={() => setDeleting(false)} />
-    </section>
+      <div className="flex flex-col gap-3">
+        <div className="flex items-baseline justify-between">
+          <h3 className="font-heading text-base font-semibold">Yetkiler</h3>
+          <p className="text-xs text-foreground-muted">Değişiklik anında kaydedilir.</p>
+        </div>
+        {MODULES.map(([module, keys]) => {
+          const on = keys.filter((k) => role.permissions.has(k)).length;
+          return (
+            <fieldset key={module} className="overflow-hidden rounded-card ring-1 ring-border/80">
+              <legend className="sr-only">{MODULE_LABELS[module] ?? module}</legend>
+              <div aria-hidden className="flex items-center justify-between bg-surface px-4 py-2.5">
+                <span className="text-sm font-semibold">{MODULE_LABELS[module] ?? module}</span>
+                <span className="text-xs text-foreground-muted tabular-nums">
+                  {on}/{keys.length}
+                </span>
+              </div>
+              {keys.map((key) => {
+                const held = panel.permissions.has(key);
+                return (
+                  <label
+                    key={key}
+                    className="flex min-h-12 cursor-pointer items-center justify-between gap-4 border-t border-border/70 px-4 py-2 text-sm has-[:disabled]:cursor-not-allowed"
+                  >
+                    <span className={held ? "" : "text-foreground-muted"}>
+                      {PERMISSIONS[key].label}
+                      {canEdit && !held && <span className="ml-1.5 text-xs">(sizde yok)</span>}
+                    </span>
+                    <Switch
+                      checked={role.permissions.has(key)}
+                      disabled={!canEdit || !held || busyKey === key}
+                      onCheckedChange={(v) => toggle(key, v)}
+                    />
+                  </label>
+                );
+              })}
+            </fieldset>
+          );
+        })}
+      </div>
+    </Sheet>
   );
 }
 
 function CreateRoleDialog({
   open,
-  onClose,
+  onOpenChange,
   onCreated,
 }: {
   open: boolean;
-  onClose: () => void;
+  onOpenChange: (open: boolean) => void;
   onCreated: (id: string) => void;
 }) {
   const { tenantId } = usePanel();
@@ -313,9 +494,8 @@ function CreateRoleDialog({
     setError(null);
   }, [open]);
 
-  async function onSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    const err = nameSchemaError(name);
+  async function submit() {
+    const err = nameError(name);
     if (err) return setError(err);
     setBusy(true);
     const { data, error: dbError } = await supabase
@@ -328,54 +508,71 @@ function CreateRoleDialog({
       return setError(
         dbError.code === "23505" ? "Bu adla bir rol zaten var" : "Rol oluşturulamadı",
       );
+    toast.success("Rol oluşturuldu", { description: "Şimdi yetkilerini seçin." });
     onCreated(data.id);
   }
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      title="Rol oluştur"
-      description="Rol yetkisiz oluşur; yetkileri sonra seçersiniz."
-    >
-      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
-        <Field label="Rol adı" error={error ?? undefined}>
-          {(p) => (
-            <input
-              {...p}
-              placeholder="Örn. Bölge Müdürü"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className={inputClass}
-            />
-          )}
-        </Field>
-        <Field label="Açıklama (isteğe bağlı)">
-          {(p) => (
-            <textarea
-              {...p}
-              rows={2}
-              maxLength={500}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className={`${inputClass} h-auto py-2`}
-            />
-          )}
-        </Field>
-        <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className={secondaryButtonClass}>
-            Vazgeç
-          </button>
-          <button type="submit" disabled={busy} className={compactPrimaryButtonClass}>
-            {busy ? "Oluşturuluyor…" : "Oluştur"}
-          </button>
-        </div>
-      </form>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        title="Rol oluştur"
+        description="Rol yetkisiz oluşur; yetkileri bir sonraki adımda seçersiniz."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => onOpenChange(false)}>
+              Vazgeç
+            </Button>
+            <Button form="create-role" type="submit" disabled={busy}>
+              {busy ? "Oluşturuluyor…" : "Oluştur"}
+            </Button>
+          </>
+        }
+      >
+        <form
+          id="create-role"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+          className="flex flex-col gap-4"
+        >
+          <Field label="Rol adı" error={error ?? undefined}>
+            {(p) => (
+              <Input
+                {...p}
+                placeholder="Örn. Bölge müdürü"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            )}
+          </Field>
+          <Field label="Açıklama (isteğe bağlı)">
+            {(p) => (
+              <Textarea
+                {...p}
+                rows={2}
+                maxLength={500}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            )}
+          </Field>
+        </form>
+      </DialogContent>
     </Dialog>
   );
 }
 
-function DeleteRoleDialog({ role, onClose }: { role: Role | null; onClose: () => void }) {
+function DeleteRoleDialog({
+  role,
+  onClose,
+  onDeleted,
+}: {
+  role: RoleRow | null;
+  onClose: () => void;
+  onDeleted: () => void;
+}) {
   const { refresh } = usePanel();
   const [alert, setAlert] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -386,16 +583,19 @@ function DeleteRoleDialog({ role, onClose }: { role: Role | null; onClose: () =>
     setBusy(true);
     const { data, error } = await supabase.from("roles").delete().eq("id", role.id).select("id");
     setBusy(false);
+    // RLS hides rows the viewer may not delete, so zero rows means "not allowed".
     if (error || !data?.length)
       return setAlert("Rol silinemedi. Yetkinizi kontrol edip tekrar deneyin.");
     onClose();
+    onDeleted();
     refresh();
+    toast.success(`“${role.name}” rolü silindi`);
   }
 
   return (
-    <Dialog
+    <ConfirmDialog
       open={role !== null}
-      onClose={onClose}
+      onOpenChange={(o) => !o && onClose()}
       title="Rolü sil"
       description={
         role &&
@@ -403,16 +603,11 @@ function DeleteRoleDialog({ role, onClose }: { role: Role | null; onClose: () =>
           ? `“${role.name}” rolü ${role.members} kişiden kaldırılacak. Bu işlem geri alınamaz.`
           : `“${role.name}” rolü silinecek. Bu işlem geri alınamaz.`)
       }
+      confirmLabel="Rolü sil"
+      busy={busy}
+      onConfirm={remove}
     >
-      {alert && <FormAlert>{alert}</FormAlert>}
-      <div className="flex justify-end gap-2">
-        <button type="button" onClick={onClose} className={secondaryButtonClass}>
-          Vazgeç
-        </button>
-        <button type="button" disabled={busy} onClick={remove} className={dangerButtonClass}>
-          {busy ? "Siliniyor…" : "Rolü sil"}
-        </button>
-      </div>
-    </Dialog>
+      {alert && <Alert className="mt-2">{alert}</Alert>}
+    </ConfirmDialog>
   );
 }

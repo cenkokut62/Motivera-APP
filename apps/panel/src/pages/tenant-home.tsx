@@ -1,15 +1,131 @@
 import type { PermissionKey } from "@motivera/shared";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  AppShell,
+  Avatar,
+  Breadcrumb,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  type NavGroup,
+  Page,
+  Toaster,
+  TooltipProvider,
+} from "@motivera/ui";
+import { ChevronDown, LayoutDashboard, LogOut, ShieldCheck, Users } from "lucide-react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router";
+import emblem from "../../../../brand/motivera-emblem.svg";
 import logo from "../../../../brand/motivera-logo-on-light.svg";
 import { PanelContext, type PanelState, useAccessChanges, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 
-const NAV: { to: string; label: string; permission?: PermissionKey }[] = [
-  { to: "", label: "Genel bakış" },
-  { to: "yetkililer", label: "Yetkililer", permission: "members.view" },
-  { to: "roller", label: "Roller", permission: "roles.view" },
+const NAV: {
+  to: string;
+  label: string;
+  icon: ReactNode;
+  permission?: PermissionKey;
+  group: string;
+}[] = [
+  { to: "", label: "Genel bakış", icon: <LayoutDashboard />, group: "" },
+  {
+    to: "yetkililer",
+    label: "Yetkililer",
+    icon: <Users />,
+    permission: "members.view",
+    group: "Yönetim",
+  },
+  {
+    to: "roller",
+    label: "Roller ve yetkiler",
+    icon: <ShieldCheck />,
+    permission: "roles.view",
+    group: "Yönetim",
+  },
 ];
+
+/** Sidebar, user menu and content area around every signed-in panel page. */
+export function PanelFrame({
+  panel,
+  onSignOut,
+  children,
+}: {
+  panel: PanelState;
+  onSignOut: () => void;
+  children: ReactNode;
+}) {
+  const location = useLocation();
+  const visible = NAV.filter((n) => !n.permission || panel.permissions.has(n.permission));
+  const groups: NavGroup[] = [...new Set(visible.map((n) => n.group))].map((g) => ({
+    label: g || undefined,
+    items: visible
+      .filter((n) => n.group === g)
+      .map((n) => ({
+        key: n.to,
+        label: n.label,
+        icon: n.icon,
+        render: ({ className, children: inner, onNavigate }) => (
+          <NavLink
+            to={`/${panel.slug}${n.to ? `/${n.to}` : ""}`}
+            end
+            onClick={onNavigate}
+            className={({ isActive }) => className(isActive)}
+          >
+            {inner}
+          </NavLink>
+        ),
+      })),
+  }));
+
+  const here = NAV.find((n) => {
+    const path = `/${panel.slug}${n.to ? `/${n.to}` : ""}`;
+    return location.pathname.replace(/\/$/, "") === path;
+  });
+  const name = panel.fullName || panel.email;
+
+  return (
+    <TooltipProvider>
+      <AppShell
+        brand={<img src={logo} alt="Motivera" className="h-7 w-auto" />}
+        mark={<img src={emblem} alt="Motivera" className="size-8" />}
+        workspace={{ name: panel.tenantName, detail: `panel.motivera.app/${panel.slug}` }}
+        groups={groups}
+        topbar={
+          <Breadcrumb
+            items={[panel.tenantName, ...(here?.group ? [here.group] : []), here?.label ?? ""]}
+          />
+        }
+        actions={
+          <DropdownMenu>
+            <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 transition-colors hover:bg-surface-muted">
+              <Avatar name={name} id={panel.userId} size={34} />
+              <span className="hidden max-w-40 truncate text-sm font-medium md:block">{name}</span>
+              <ChevronDown className="hidden size-4 text-foreground-muted md:block" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64">
+              <div className="flex items-center gap-3 px-2.5 py-2">
+                <Avatar name={name} id={panel.userId} size={36} />
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate text-sm font-semibold">{name}</span>
+                  <span className="truncate text-xs text-foreground-muted">{panel.email}</span>
+                </span>
+              </div>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={onSignOut}>
+                <LogOut />
+                Çıkış yap
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        }
+      >
+        {children}
+      </AppShell>
+      <Toaster />
+    </TooltipProvider>
+  );
+}
 
 /**
  * /:slug/* — the signed-in panel. Checks panel.access on load and on every access change in the
@@ -18,9 +134,7 @@ const NAV: { to: string; label: string; permission?: PermissionKey }[] = [
 export function PanelLayout() {
   const { slug = "" } = useParams();
   const navigate = useNavigate();
-  const location = useLocation();
   const [panel, setPanel] = useState<PanelState | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
 
   const load = useCallback(async () => {
     const { data: auth } = await supabase.auth.getSession();
@@ -36,12 +150,14 @@ export function PanelLayout() {
       });
     }
     const { data: keys } = await supabase.rpc("my_permissions", { p_tenant_id: data.tenant_id });
+    const user = auth.session.user;
     setPanel((prev) => ({
       slug,
       tenantId: data.tenant_id,
       tenantName: data.tenant_name,
-      userId: auth.session.user.id,
-      email: auth.session.user.email ?? "",
+      userId: user.id,
+      email: user.email ?? "",
+      fullName: (user.user_metadata?.full_name as string | undefined) ?? "",
       permissions: new Set((keys ?? []) as PermissionKey[]),
       revision: (prev?.revision ?? 0) + 1,
       refresh: () => void loadRef.current(),
@@ -54,7 +170,6 @@ export function PanelLayout() {
     void load();
   }, [load]);
   useAccessChanges(panel?.tenantId, load);
-  useEffect(() => setMenuOpen(false), [location.pathname]);
 
   async function signOut() {
     await supabase.auth.signOut();
@@ -68,70 +183,11 @@ export function PanelLayout() {
       </p>
     );
 
-  const nav = NAV.filter((item) => !item.permission || panel.permissions.has(item.permission));
-
   return (
     <PanelContext.Provider value={panel}>
-      <div className="min-h-dvh md:grid md:grid-cols-[232px_1fr]">
-        <header className="flex h-14 items-center justify-between border-b border-border px-4 md:hidden">
-          <img src={logo} alt="Motivera" className="h-6 w-auto" />
-          <button
-            type="button"
-            aria-expanded={menuOpen}
-            aria-controls="panel-nav"
-            onClick={() => setMenuOpen((v) => !v)}
-            className="h-9 rounded-control border border-border-strong px-3 text-sm font-medium"
-          >
-            {menuOpen ? "Menüyü kapat" : "Menü"}
-          </button>
-        </header>
-
-        <aside
-          id="panel-nav"
-          className={`${menuOpen ? "flex" : "hidden"} flex-col border-b border-border bg-surface md:sticky md:top-0 md:flex md:h-dvh md:border-r md:border-b-0`}
-        >
-          <div className="hidden h-14 items-center px-5 md:flex">
-            <img src={logo} alt="Motivera" className="h-6 w-auto" />
-          </div>
-          <p className="truncate px-5 pt-4 pb-2 font-mono text-xs text-foreground-muted md:pt-2">
-            {panel.tenantName}
-          </p>
-          <nav aria-label="Panel" className="flex flex-col gap-0.5 px-3">
-            {nav.map((item) => (
-              <NavLink
-                key={item.to}
-                to={`/${slug}${item.to ? `/${item.to}` : ""}`}
-                end
-                className={({ isActive }) =>
-                  `flex h-9 items-center rounded-control px-2.5 text-sm transition-colors duration-(--duration-micro) ${
-                    isActive
-                      ? "bg-accent-soft font-semibold text-on-accent-soft"
-                      : "text-foreground hover:bg-surface-muted"
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
-          <div className="mt-auto flex flex-col gap-2 border-t border-border px-5 py-4">
-            <span className="truncate text-sm text-foreground-muted" title={panel.email}>
-              {panel.email}
-            </span>
-            <button
-              type="button"
-              onClick={signOut}
-              className="self-start text-sm font-medium text-foreground underline-offset-4 hover:underline"
-            >
-              Çıkış yap
-            </button>
-          </div>
-        </aside>
-
-        <main className="min-w-0 px-4 py-8 md:px-10 md:py-10">
-          <Outlet />
-        </main>
-      </div>
+      <PanelFrame panel={panel} onSignOut={signOut}>
+        <Outlet />
+      </PanelFrame>
     </PanelContext.Provider>
   );
 }
@@ -139,12 +195,13 @@ export function PanelLayout() {
 /** /:slug — start page until the dashboard modules arrive. */
 export function TenantHome() {
   const panel = usePanel();
+  const first = panel.fullName.split(" ")[0];
   return (
-    <div className="flex max-w-2xl flex-col gap-2">
-      <h1 className="font-heading text-[28px] font-semibold tracking-tight">Hoş geldiniz</h1>
-      <p className="text-base text-foreground-muted">
-        {panel.tenantName} paneli. İzin, avans ve talep modülleri eklendikçe burada özetlenecek.
-      </p>
-    </div>
+    <Page
+      title={first ? `Merhaba ${first}` : "Hoş geldiniz"}
+      description={`${panel.tenantName} paneli. İzin, avans ve talep modülleri eklendikçe özetleri burada görünecek.`}
+    >
+      {null}
+    </Page>
   );
 }
