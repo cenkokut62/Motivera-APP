@@ -303,7 +303,7 @@ export function Page({
     <div
       className={cn(
         "mx-auto flex w-full flex-col gap-6 px-4 pt-7 pb-10 sm:px-6 lg:px-8 lg:pt-9",
-        width === "wide" ? "max-w-[1200px]" : "max-w-3xl",
+        width === "wide" ? "max-w-[1440px]" : "max-w-5xl",
       )}
     >
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">

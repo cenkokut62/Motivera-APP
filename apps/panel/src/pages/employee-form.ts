@@ -143,7 +143,6 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
         kind: "select",
         required: true,
         wide: true,
-        hint: "Departman ve ekip pozisyondan gelir.",
         options: ({ data: { org } }) =>
           org.positions.map((p) => [
             p.id,
@@ -170,7 +169,6 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
         kind: "select",
         options: others,
         none: managerLabel,
-        hint: "Boşsa bağlı pozisyondaki kişidir.",
       },
       {
         key: "deputy_employee_id",

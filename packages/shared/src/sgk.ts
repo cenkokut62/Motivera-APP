@@ -2,8 +2,10 @@
  * SGK "işten ayrılış nedeni" codes for employees under a service contract (5510 SK 4/a).
  *
  * Source: SGK, Sigortalı İşten Ayrılış Bildirgesi (Ek-5), Açıklamalar madde 6, alan 16.
+ * Online list: https://uyg.sgk.gov.tr/SigortaliTescil/jsp/nedenleryeni.html
  * Copied verbatim from the form PDF supplied by the product owner, taken on 2026-12-15.
- * Kept in form order (an object would reorder numeric keys). Codes 6 and 7 are not on the form. Stored as two digits (`employees.leave_reason`, "03").
+ * Kept in form order (an object would reorder numeric keys). Codes 6 and 7 are not on the form.
+ * Stored as two digits (`employees.leave_reason`, "03").
  *
  * When SGK changes the list: get the current Ek-5 form, update this list and the date above,
  * never delete a code that existing rows may hold (mark it retired in its label instead),
