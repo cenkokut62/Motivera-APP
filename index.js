@@ -37076,10 +37076,18 @@ function createPolar(accessToken, server, fetchFn = fetch) {
         "GET",
         `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`
       );
+      const owners = await call(
+        "GET",
+        `/v1/customers/${encodeURIComponent(sub.customer_id)}/members?role=owner&limit=1`
+      );
       const session = await call(
         "POST",
         "/v1/customer-sessions/",
-        { customer_id: sub.customer_id, return_url: returnUrl }
+        {
+          customer_id: sub.customer_id,
+          ...owners.items[0] && { member_id: owners.items[0].id },
+          return_url: returnUrl
+        }
       );
       return session.customer_portal_url;
     },
