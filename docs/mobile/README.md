@@ -5,7 +5,18 @@ Expo uygulaması (`motivera-mobile` deposu) için backend sözleşmesi. Backend'
 ## Bağlantı
 
 - Supabase URL: `https://ldjvptizivbtorntlgio.supabase.co`, yalnızca yayınlanabilir (publishable) anahtar. `service_role` mobilde asla bulunmaz.
-- BFF: `https://api.motivera.app/v1/...` (henüz uç yok). Sağlık kontrolü: `GET /health` → `{ "ok": true }`.
+- BFF: `https://api.motivera.app/v1/...`. Sağlık kontrolü: `GET /health` → `{ "ok": true }`.
+
+## Güvenlik doğrulaması (CAPTCHA)
+
+Supabase Auth CAPTCHA (Cloudflare Turnstile) açıktır. **Mobil dahil her Auth çağrısı** (`signInWithPassword`, `signInWithOtp`, `verifyOtp`, şifre sıfırlama) `options.captchaToken` ister; token olmadan `captcha_failed` hatası döner.
+
+- Mobil uygulama Turnstile'ı bir WebView içinde gösterir (site key: GitHub değişkeni `TURNSTILE_SITE_KEY` ile aynı) ve dönen token'ı Auth çağrısına ekler.
+- Token tek kullanımlıktır ve yaklaşık 5 dakika geçerlidir; her denemede yenilenir.
+
+## SMS
+
+SMS kodları Supabase Auth'un **Send SMS hook**'u ile BFF'e (`POST /v1/hooks/send-sms`) gelir; BFF `sendSms()` arayüzüyle sağlayıcıya iletir. Kurallar: yalnızca +90 cep numaraları, numara başına saatte en fazla 3 kod. SMS sağlayıcısı seçilene kadar uç `503` döner, yani personelin ilk SMS doğrulaması henüz çalışmaz.
 
 ## Veri modeli
 
@@ -25,6 +36,7 @@ Birden fazla `tenants` satırı dönerse firma seçim ekranı gösterilir (karar
 
 ## Değişiklik günlüğü
 
+- **2026-12-14** — Supabase Auth CAPTCHA açıldı: mobil Auth çağrıları Turnstile token'ı göndermeli. SMS hook ucu eklendi (sağlayıcı yok, 503). Yeni tablo `tenant_signups` mobilden okunmaz. Şifre kuralı: en az 10 karakter, büyük/küçük harf ve rakam.
 - **2026-12-14** — RLS okuma politikaları birleştirildi, indeks eklendi. Mobil sözleşmede değişiklik yok.
 - **2026-12-14** — Yetki çekirdeği: `tenants` alanlarına `status`, `owner_user_id`, `trial_ends_at`; yeni `permissions`, `roles`, `role_permissions`, `role_assignments` (salt okuma). Kırıcı değişiklik yok.
 - **2026-12-14** — İlk sürüm: `tenants`, `tenant_members` (salt okuma, RLS). BFF `GET /health`.
