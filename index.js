@@ -15802,7 +15802,7 @@ var Context = class {
     };
   }
   get setLayout() {
-    return (layout) => this.#layout = layout;
+    return (layout2) => this.#layout = layout2;
   }
   get getLayout() {
     return () => this.#layout;
@@ -30103,45 +30103,45 @@ var PATTERN_IS_COMPLETE = /* @__PURE__ */ new Set([
   "xid"
 ]);
 function generateStringFormatCheck(doc, ctx, def, accessor, needsValue = true) {
-  const fmt = def.format;
-  if (fmt === "base64") {
+  const fmt2 = def.format;
+  if (fmt2 === "base64") {
     const validator = addConstant(ctx, isValidBase64);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "base64url") {
+  if (fmt2 === "base64url") {
     const validator = addConstant(ctx, isValidBase64URL);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "jwt") {
+  if (fmt2 === "jwt") {
     const validator = addConstant(ctx, isValidJWT);
     const alg = addConstant(ctx, def.alg ?? null);
     doc.write(`if (!${validator}(${accessor}, ${alg})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "ipv6") {
+  if (fmt2 === "ipv6") {
     const validator = addConstant(ctx, isValidIPv6);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "cidrv6") {
+  if (fmt2 === "cidrv6") {
     const validator = addConstant(ctx, isValidCIDRv6);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "credit_card") {
+  if (fmt2 === "credit_card") {
     const validator = addConstant(ctx, isValidCreditCard);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt === "iban") {
+  if (fmt2 === "iban") {
     const validator = addConstant(ctx, isValidIBAN);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
   const formatDef = def;
-  if (fmt === "url" || fmt === "httpurl" || formatDef.normalize || formatDef.hostname !== void 0 || formatDef.protocol !== void 0) {
+  if (fmt2 === "url" || fmt2 === "httpurl" || formatDef.normalize || formatDef.hostname !== void 0 || formatDef.protocol !== void 0) {
     const parseConst = addConstant(ctx, validateURL);
     const defConst = addConstant(ctx, def);
     const trimVar = newVar(ctx);
@@ -30167,12 +30167,12 @@ function generateStringFormatCheck(doc, ctx, def, accessor, needsValue = true) {
   const customFn = def.fn;
   if (customFn) {
     if (isAsyncFunction(customFn))
-      throw new ZodCompileUnsupportedError(`async string format ${fmt}`);
+      throw new ZodCompileUnsupportedError(`async string format ${fmt2}`);
     const fnConst = addConstant(ctx, customFn);
     doc.write(`if (!${fnConst}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (PATTERN_IS_COMPLETE.has(fmt) && def.pattern) {
+  if (PATTERN_IS_COMPLETE.has(fmt2) && def.pattern) {
     const patternConst = addConstant(ctx, def.pattern);
     doc.write(`${patternConst}.lastIndex = 0;`);
     doc.write(`if (!${patternConst}.test(${accessor})) return INVALID;`);
@@ -36428,7 +36428,10 @@ var RESERVED_TENANT_SLUGS = [
   "destek",
   "giris",
   "kayit",
-  "sifre"
+  "sifre",
+  "dogrula",
+  "sifre-yenile",
+  "sifremi-unuttum"
 ];
 var tenantSlugSchema = external_exports.string().regex(/^[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])$/, "Ge\xE7ersiz firma adresi").refine((s) => !RESERVED_TENANT_SLUGS.includes(s), "Bu adres ayr\u0131lm\u0131\u015F");
 
@@ -36504,6 +36507,192 @@ var signupSchema = external_exports.object({
   website: external_exports.string().optional()
 });
 
+// ../../packages/shared/src/auth.ts
+var emailSchema = external_exports.string().trim().toLowerCase().max(254).pipe(external_exports.email("Ge\xE7erli bir e-posta adresi yaz\u0131n"));
+var loginSchema = external_exports.object({
+  email: emailSchema,
+  password: external_exports.string().min(1, "\u015Eifrenizi yaz\u0131n").max(72),
+  slug: tenantSlugSchema,
+  turnstileToken: external_exports.string().min(1, "G\xFCvenlik do\u011Frulamas\u0131n\u0131 tamamlay\u0131n")
+});
+var recoverSchema = external_exports.object({
+  email: emailSchema,
+  slug: tenantSlugSchema,
+  turnstileToken: external_exports.string().min(1, "G\xFCvenlik do\u011Frulamas\u0131n\u0131 tamamlay\u0131n")
+});
+var newPasswordSchema = external_exports.object({ password: passwordSchema, confirm: external_exports.string() }).refine((v) => v.password === v.confirm, {
+  path: ["confirm"],
+  message: "\u015Eifreler ayn\u0131 de\u011Fil"
+});
+
+// ../../packages/shared/src/email-templates.ts
+var layout = (body) => `<!doctype html>
+<html lang="tr">
+<body style="margin:0;padding:0;background:#F4F3F9;font-family:'IBM Plex Sans',Arial,sans-serif;color:#06123C">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#FFFFFF;border:1px solid #E7E6F0;border-radius:10px">
+        <tr><td style="padding:32px 32px 8px;font-size:18px;font-weight:600;letter-spacing:-0.01em">Motivera</td></tr>
+${body}
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>
+`;
+var EMAIL_TEMPLATES = {
+  login_locked: {
+    name: "Giri\u015F kilidi bildirimi",
+    description: "Bir panel hesab\u0131nda 5 hatal\u0131 giri\u015F denemesi olunca hesap sahibine gider (doc \xA716).",
+    placeholders: {
+      lockedUntil: { label: "Kilidin a\xE7\u0131laca\u011F\u0131 zaman", example: "14.12.2026 15:30" },
+      resetUrl: {
+        label: "\u015Eifre s\u0131f\u0131rlama sayfas\u0131",
+        example: "https://panel.motivera.app/kaya-tekstil/sifremi-unuttum"
+      }
+    },
+    subject: "Motivera hesab\u0131n\u0131zda hatal\u0131 giri\u015F denemeleri",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Giri\u015Finiz ge\xE7ici olarak kilitlendi</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Hesab\u0131n\u0131za art arda hatal\u0131 \u015Fifreyle giri\u015F denendi. G\xFCvenli\u011Finiz i\xE7in giri\u015Fi {{lockedUntil}} saatine kadar durdurduk.</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Denemeleri siz yapmad\u0131ysan\u0131z \u015Fifrenizi de\u011Fi\u015Ftirmenizi \xF6neririz.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{resetUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">\u015Eifremi s\u0131f\u0131rla</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu e-posta bir g\xFCvenlik bildirimidir; yan\u0131tlaman\u0131z gerekmez.</td></tr>`),
+    text: `Giri\u015Finiz ge\xE7ici olarak kilitlendi
+
+Hesab\u0131n\u0131za art arda hatal\u0131 \u015Fifreyle giri\u015F denendi. G\xFCvenli\u011Finiz i\xE7in giri\u015Fi {{lockedUntil}} saatine kadar durdurduk.
+
+Denemeleri siz yapmad\u0131ysan\u0131z \u015Fifrenizi de\u011Fi\u015Ftirmenizi \xF6neririz: {{resetUrl}}
+
+Bu e-posta bir g\xFCvenlik bildirimidir; yan\u0131tlaman\u0131z gerekmez.`
+  }
+};
+var escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+function renderEmail(key, vars) {
+  const t = EMAIL_TEMPLATES[key];
+  const fill = (src, esc2) => src.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, name) => {
+    const v = vars[name];
+    if (v === void 0 || !(name in t.placeholders))
+      throw new Error(`email ${key}: unknown placeholder ${name}`);
+    return esc2(v);
+  });
+  return {
+    subject: fill(t.subject, (s) => s),
+    html: fill(t.html, escapeHtml),
+    text: fill(t.text, (s) => s)
+  };
+}
+
+// src/client-ip.ts
+var clientIp = (h) => h("x-forwarded-for")?.split(",")[0]?.trim() || h("x-real-ip") || "unknown";
+
+// src/rate-limit.ts
+function createRateLimiter(limit, windowMs, now = Date.now) {
+  const hits = /* @__PURE__ */ new Map();
+  return (key) => {
+    const t = now();
+    if (hits.size > 1e4) {
+      for (const [k, v] of hits) if (v.resetAt <= t) hits.delete(k);
+    }
+    const entry = hits.get(key);
+    if (!entry || entry.resetAt <= t) {
+      hits.set(key, { count: 1, resetAt: t + windowMs });
+      return true;
+    }
+    entry.count += 1;
+    return entry.count <= limit;
+  };
+}
+
+// src/routes/auth.ts
+var CAPTCHA_FIELD = {
+  error: "validation",
+  fields: { turnstileToken: "G\xFCvenlik do\u011Frulamas\u0131 ba\u015Far\u0131s\u0131z, tekrar deneyin" }
+};
+var fmt = new Intl.DateTimeFormat("tr-TR", {
+  timeZone: "Europe/Istanbul",
+  dateStyle: "short",
+  timeStyle: "short"
+});
+function authRoutes(backend, sendMail, panelUrl, now) {
+  const app2 = new Hono3();
+  const loginLimit = createRateLimiter(30, 15 * 60 * 1e3, now);
+  const recoverIpLimit = createRateLimiter(5, 60 * 60 * 1e3, now);
+  const recoverEmailLimit = createRateLimiter(3, 60 * 60 * 1e3, now);
+  app2.use(async (c, next) => {
+    if (!backend) return c.json({ error: "unavailable" }, 503);
+    await next();
+  });
+  const validationError = (issues) => {
+    const fields = {};
+    for (const issue2 of issues) fields[String(issue2.path[0])] ??= issue2.message;
+    return { error: "validation", fields };
+  };
+  app2.post("/login", async (c) => {
+    if (!loginLimit(clientIp((n) => c.req.header(n))))
+      return c.json({ error: "rate_limited" }, 429);
+    const parsed = loginSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
+    const { email: email3, password, slug, turnstileToken } = parsed.data;
+    const lockedUntil = await backend.lockedUntil(email3);
+    if (lockedUntil) return c.json({ error: "locked", until: lockedUntil.toISOString() }, 429);
+    const result = await backend.signIn({ email: email3, password, captchaToken: turnstileToken });
+    if ("error" in result) {
+      if (result.error === "captcha_failed") return c.json(CAPTCHA_FIELD, 400);
+      if (result.error === "rate_limited") return c.json({ error: "rate_limited" }, 429);
+      if (result.error === "email_not_confirmed")
+        return c.json({ error: "email_not_confirmed" }, 403);
+      const failure2 = await backend.recordFailure(email3);
+      if (failure2.notify && failure2.lockedUntil && sendMail)
+        void sendMail(email3, "login_locked", {
+          lockedUntil: fmt.format(failure2.lockedUntil),
+          resetUrl: `${panelUrl}/${slug}/sifremi-unuttum`
+        }).catch((err) => console.error("login: lock e-mail failed", err.message));
+      if (failure2.lockedUntil)
+        return c.json({ error: "locked", until: failure2.lockedUntil.toISOString() }, 429);
+      return c.json({ error: "invalid_credentials" }, 401);
+    }
+    await backend.recordSuccess(email3);
+    const tenantName = await backend.panelAccess(result.accessToken, slug);
+    if (!tenantName) {
+      await backend.signOut(result.accessToken).catch(() => void 0);
+      return c.json({ error: "no_access" }, 403);
+    }
+    return c.json({
+      session: { access_token: result.accessToken, refresh_token: result.refreshToken },
+      tenant: { name: tenantName }
+    });
+  });
+  app2.post("/recover", async (c) => {
+    const parsed = recoverSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
+    const { email: email3, slug, turnstileToken } = parsed.data;
+    if (!recoverIpLimit(clientIp((n) => c.req.header(n))) || !recoverEmailLimit(email3))
+      return c.json({ ok: true });
+    const r = await backend.recover({
+      email: email3,
+      captchaToken: turnstileToken,
+      redirectTo: `${panelUrl}/${slug}`
+    });
+    if (r === "captcha_failed") return c.json(CAPTCHA_FIELD, 400);
+    return c.json({ ok: true });
+  });
+  return app2;
+}
+function tenantPublicRoutes(backend, now) {
+  const app2 = new Hono3();
+  const limit = createRateLimiter(120, 60 * 60 * 1e3, now);
+  app2.get("/:slug/public", async (c) => {
+    if (!backend) return c.json({ error: "unavailable" }, 503);
+    if (!limit(clientIp((n) => c.req.header(n)))) return c.json({ error: "rate_limited" }, 429);
+    const slug = tenantSlugSchema.safeParse(c.req.param("slug"));
+    const name = slug.success ? await backend.tenantName(slug.data) : null;
+    return name ? c.json({ name }) : c.json({ error: "not_found" }, 404);
+  });
+  return app2;
+}
+
 // src/email-domains.ts
 var PERSONAL = /* @__PURE__ */ new Set([
   "gmail.com",
@@ -36547,27 +36736,8 @@ var emailDomain = (email3) => email3.slice(email3.lastIndexOf("@") + 1);
 var isPersonalDomain = (domain2) => PERSONAL.has(domain2);
 var isDisposableDomain = (domain2) => DISPOSABLE.has(domain2);
 
-// src/rate-limit.ts
-function createRateLimiter(limit, windowMs, now = Date.now) {
-  const hits = /* @__PURE__ */ new Map();
-  return (key) => {
-    const t = now();
-    if (hits.size > 1e4) {
-      for (const [k, v] of hits) if (v.resetAt <= t) hits.delete(k);
-    }
-    const entry = hits.get(key);
-    if (!entry || entry.resetAt <= t) {
-      hits.set(key, { count: 1, resetAt: t + windowMs });
-      return true;
-    }
-    entry.count += 1;
-    return entry.count <= limit;
-  };
-}
-
 // src/routes/signup.ts
 var ABUSE_MESSAGE = "Bu telefon numaras\u0131 veya e-posta alan ad\u0131yla daha \xF6nce deneme hesab\u0131 a\xE7\u0131lm\u0131\u015F. Yard\u0131m i\xE7in destek@motivera.app adresine yaz\u0131n.";
-var clientIp = (h) => h("x-forwarded-for")?.split(",")[0]?.trim() || h("x-real-ip") || "unknown";
 function signupRoutes(backend, panelUrl, now) {
   const app2 = new Hono3();
   const signupLimit = createRateLimiter(3, 60 * 60 * 1e3, now);
@@ -36726,8 +36896,30 @@ function createApp(deps) {
   );
   app2.use("/v1/signup", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
   app2.route("/v1/signup", signupRoutes(deps.signup, deps.panelUrl, deps.now));
+  app2.use("/v1/auth/*", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
+  app2.route("/v1/auth", authRoutes(deps.auth, deps.sendMail, deps.panelUrl, deps.now));
+  app2.use(
+    "/v1/tenants/*",
+    cors({ origin: deps.allowedOrigins, allowMethods: ["GET"], maxAge: 600 })
+  );
+  app2.route("/v1/tenants", tenantPublicRoutes(deps.auth, deps.now));
   app2.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret, deps.sendSms, deps.now));
   return app2;
+}
+
+// src/mail.ts
+var FROM = "Motivera <no-reply@motivera.app>";
+function createMailer(apiKey) {
+  if (!apiKey) return null;
+  return async (to, key, vars) => {
+    const { subject, html, text } = renderEmail(key, vars);
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
+      body: JSON.stringify({ from: FROM, to: [to], subject, html, text })
+    });
+    if (!res.ok) throw new Error(`resend ${key}: HTTP ${res.status}`);
+  };
 }
 
 // src/sms.ts
@@ -45130,17 +45322,95 @@ function createSupabaseBackend(url2, publishableKey, secretKey) {
     }
   };
 }
+function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
+  const opts = { auth: { persistSession: false, autoRefreshToken: false } };
+  const admin = createClient(url2, secretKey, opts);
+  const publicClient = (accessToken) => createClient(url2, publishableKey, {
+    ...opts,
+    global: accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : void 0
+  });
+  return {
+    async tenantName(slug) {
+      const { data, error: error62 } = await admin.from("tenants").select("name").eq("slug", slug).not("status", "in", "(anonymization_ready,anonymized)").maybeSingle();
+      if (error62) throw error62;
+      return data?.name ?? null;
+    },
+    async lockedUntil(email3) {
+      const { data, error: error62 } = await admin.rpc("login_locked_until", { p_email: email3 });
+      if (error62) throw error62;
+      return data ? new Date(data) : null;
+    },
+    async recordFailure(email3) {
+      const { data, error: error62 } = await admin.rpc("login_failed", { p_email: email3 }).single();
+      if (error62) throw error62;
+      const row = data;
+      return {
+        lockedUntil: row.locked_until ? new Date(row.locked_until) : null,
+        notify: row.notify
+      };
+    },
+    async recordSuccess(email3) {
+      const { error: error62 } = await admin.rpc("login_succeeded", { p_email: email3 });
+      if (error62) throw error62;
+    },
+    async signIn({ email: email3, password, captchaToken }) {
+      const { data, error: error62 } = await publicClient().auth.signInWithPassword({
+        email: email3,
+        password,
+        options: { captchaToken }
+      });
+      if (error62) {
+        if (error62.code === "captcha_failed") return { error: "captcha_failed" };
+        if (error62.code === "email_not_confirmed") return { error: "email_not_confirmed" };
+        if (error62.code === "invalid_credentials") return { error: "invalid_credentials" };
+        if (error62.status === 429) return { error: "rate_limited" };
+        throw error62;
+      }
+      return {
+        userId: data.user.id,
+        accessToken: data.session.access_token,
+        refreshToken: data.session.refresh_token
+      };
+    },
+    async panelAccess(accessToken, slug) {
+      const { data, error: error62 } = await publicClient(accessToken).rpc("panel_access", { p_slug: slug }).maybeSingle();
+      if (error62) throw error62;
+      return data?.tenant_name ?? null;
+    },
+    async signOut(accessToken) {
+      const { error: error62 } = await admin.auth.admin.signOut(accessToken, "local");
+      if (error62) throw error62;
+    },
+    async recover({ email: email3, captchaToken, redirectTo }) {
+      const { error: error62 } = await publicClient().auth.resetPasswordForEmail(email3, {
+        captchaToken,
+        redirectTo
+      });
+      if (!error62) return "ok";
+      if (error62.code === "captcha_failed") return "captcha_failed";
+      if (error62.status === 429) return "rate_limited";
+      throw error62;
+    }
+  };
+}
 
 // src/index.ts
 var env = process.env;
 var supabaseReady = env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY && env.SUPABASE_SERVICE_ROLE_KEY;
-if (!supabaseReady) console.warn("Supabase env vars missing: /v1/signup answers 503");
+if (!supabaseReady) console.warn("Supabase env vars missing: /v1/signup and /v1/auth answer 503");
+if (!env.RESEND_API_KEY) console.warn("RESEND_API_KEY missing: login lock e-mails are not sent");
 var app = createApp({
   signup: supabaseReady ? createSupabaseBackend(
     env.SUPABASE_URL,
     env.SUPABASE_PUBLISHABLE_KEY,
     env.SUPABASE_SERVICE_ROLE_KEY
   ) : null,
+  auth: supabaseReady ? createSupabaseAuthBackend(
+    env.SUPABASE_URL,
+    env.SUPABASE_PUBLISHABLE_KEY,
+    env.SUPABASE_SERVICE_ROLE_KEY
+  ) : null,
+  sendMail: createMailer(env.RESEND_API_KEY),
   sendSms: createSmsSender(env.SMS_PROVIDER),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || void 0,
   allowedOrigins: (env.ALLOWED_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean),
