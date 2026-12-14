@@ -63,7 +63,7 @@ Motivera APP; izin, talep, avans, duyuru, evrak, zimmet ve organizasyon şeması
 | Katman | Karar | Not |
 | --- | --- | --- |
 | **Veritabanı** | Supabase Postgres | RLS, tarihli geçmiş tabloları, denetim kaydı |
-| **Kimlik doğrulama** | Supabase Auth | Personel (mobil): telefon + şifre, SMS kodu yalnızca ilk girişte (sağlayıcı henüz seçilmedi, bkz. 2.5). Web panelleri (HQ ve Firma Paneli): yalnızca yetkili kullanıcılar, e-posta + şifre |
+| **Kimlik doğrulama** | Supabase Auth | Kişi başına tek hesap, personel kartına bağlı (bkz. §6). Mobil: personel kartı olan herkes, telefon + şifre, SMS kodu yalnızca ilk girişte (sağlayıcı henüz seçilmedi, bkz. 2.5). Firma Paneli: `panel.access` yetkisi olanlar, e-posta + şifre. HQ: yalnızca Motivera ekibi, e-posta + şifre |
 | **Gerçek zamanlı** | Supabase Realtime | Web ve mobil aynı kanallar |
 | **Dosya depolama** | Supabase Storage | Avatar, evrak, ekler. Kiracı bazlı klasör ve politika |
 | **Web ön yüz** | React + TypeScript + Vite, Tailwind, shadcn/ui | Sıfırdan, Claude Code ile geliştirilir |
@@ -215,7 +215,14 @@ Personel kartı, flow motorunun okuduğu verinin kaynağıdır.
 - **Bağlı yönetici:** Kişinin doğrudan yöneticisi seçiliyse odur. Seçili değilse bağlı olduğu pozisyonda ayrılmamış tam bir kişi varsa o kişidir. Bağlı pozisyon boşsa veya birden çok kişi varsa yönetici belirsizdir; ekran uyarır ve doğrudan yönetici seçilir. Doğrudan yönetici zinciri döngü oluşturamaz.
 - **Avatar:** Özel Storage alanında `{firma}/{çalışan}` yoluyla, yalnızca görsel (WebP, JPEG, PNG), en fazla 1 MB. Ücretsiz planda görsel dönüştürme olmadığı için tarayıcıda küçültülür. `employees.view` okur, `employees.edit` yükler.
 - **Şifreleme (karar 2026-12-15, 2.2a):** pgcrypto (`pgp_sym_encrypt`, AES-256) ile, firma başına bir veri anahtarı Supabase Vault'ta tutulur; anahtarı yalnızca `private` şemadaki fonksiyonlar okur. Firmanın anahtarı silinince o firmanın şifreli verisi yedekler dahil açılamaz (anonimleştirme). 2.2a şunları içerir ve test eder: (1) Yedekten geri yükleme: Vault'un kök anahtarı Supabase'de durduğundan, yedek başka bir projeye yüklenirse şifreli alanlar açılmaz. Firma veri anahtarları ayrıca dışa aktarılır (anahtar yedeği), veritabanı yedeğinden ayrı ve erişimi kısıtlı yerde saklanır; geri yükleme anahtarları yeni projenin Vault'una yeniden yazarak yapılır ve bu senaryo ayrı bir projede denenerek belgelenir. (2) Anahtar ve çözülmüş değer hiçbir log'a, `pg_stat_statements`'a veya hata mesajına düşmez; bunun testi yazılır.
-- **Giriş kimliği:** Çalışanlar yalnızca **mobil uygulamadan**, **telefon numarası + şifre** ile giriş yapar. SMS kodu yalnızca **ilk girişte** (numara doğrulama ve şifre belirleme) kullanılır. E-posta isteğe bağlıdır. Çalışanlar web panellerine giremez. Yetkisi olmayan kullanıcı paneli göremez, HQ adresi de ona gösterilmez. Web panelleri yalnızca firma yetkilileri (e-posta + şifre) ve Motivera ekibi içindir.
+- **Kimlik ve giriş (karar 2026-12-15):** Kişinin tek kimlik kaydı personel kartıdır; giriş hesabı karta bağlıdır (`employees.user_id`, firmada tekil; aynı kişi grup şirketlerinde birden çok kartta aynı hesabı kullanabilir). Giriş yüzeyi iki, hesap ve şifre tektir:
+  - **Mobil:** Personel kartı olan herkes içindir, panel erişimi olan yetkililer dahil. Telefon numarası + şifre ile girilir. SMS kodu yalnızca **ilk girişte** (numara doğrulama ve şifre belirleme) kullanılır. Yetkililer de kendi taleplerini (avans, izin) mobilden, aynı akışla normal personel gibi açar.
+  - **Firma web paneli:** Bir rol yetkisidir (`panel.access`). Bu yetkisi olmayan kişi panele giremez, paneli ve HQ adresini görmez. E-posta + şifre ile girilir. HQ paneli yalnızca Motivera ekibi içindir.
+  - Çalışan olmayan yetkili desteklenmez. Yetkili daveti personel kartından başlar ("Panel erişimi ver", rol, davet e-postası). Yetkililer ekranı, panel erişimi olan kişilerin görünümüdür. Başka firmada hesabı olan e-posta davet edilirse kişi e-postadaki bağlantıyla daveti kabul eder, hesap ancak bundan sonra karta bağlanır.
+  - Firma sahibinin kartı kayıtta oluşur: "Yönetim" departmanı, kayıttaki unvan adıyla pozisyon, belirsiz süreli sözleşme, kayıttaki telefon. İşe giriş tarihi kayıt tarihidir ve "doğrulanmadı" işaretlidir (`hire_date_verified`); izin hakedişi bu tarihe dayandığı için kurulum sihirbazı sahibine sorar. Tarih değişince veya olduğu gibi onaylanınca doğrulanmış sayılır.
+  - Personel "Ayrıldı" olunca firmadaki üyeliği ve rolleri kalkar, kart ve hesap bağı geçmiş olarak kalır. Firma sahibi ayrıldı olarak işaretlenemez.
+  - Mevcut yetkililer e-posta eşleşmesiyle (iş, sonra kişisel e-posta; yalnızca tek eşleşme) kartlarına bağlanır. Eşleşmeyenler erişimini kaybetmez, Yetkililer ekranında "personel kartı yok" olarak işaretlenir (PR 2.5b).
+  - **Mobil ilk giriş için ek doğrulama (2.4'te değerlendirilecek):** Karta yanlış numara yazılırsa SMS başka birine gider ve o kişi hesabı açabilir. Bu yüzden ilk girişte SMS'e ek olarak karttaki bir bilginin (sicil no veya doğum tarihi) sorulması seçeneği 2.4 planında değerlendirilir.
 
 ---
 
@@ -249,6 +256,7 @@ Personel kartı, flow motorunun okuduğu verinin kaynağıdır.
 - **SLA:** Her insan adımında süre tanımlanır. Akış bazında **iş saati** (varsayılan) veya takvim saati seçilir. İş saati hesabında çalışma takvimi ve resmi tatiller dikkate alınır.
 - **Eskalasyon:** Süre dolunca üst yöneticiye veya belirli bir role gider, ya da otomatik onay/ret yapılır. İkinci aşım davranışı ayrıca tanımlanır.
 - **Vekalet:** Onaylayıcı izindeyse vekiline gider.
+- **Kendi talebini onaylayamama (karar 2026-12-15, Adım 2):** Yetkililer de talep açtığı için onay zincirinde talep eden kişi kendi adımına düşebilir. Kimse kendi talebini onaylayamaz; bu durumda adım vekile, vekil yoksa bir üst onaylayıcıya geçer.
 - **E-postadan onay/ret:** Tek kullanımlık, süreli, güvenli link ile.
 
 ### 8.3 İstisna talebi
@@ -371,7 +379,7 @@ Tüm modüller flow motoru üzerinde kurulur.
 Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiyeti) **ödeme adımında** istenir.
 
 ### 14.2 Kurulum sihirbazı (ilk giriş, atlanabilir adımlar)
-1. Logo, marka rengi, slug
+1. Logo, marka rengi, slug; firma sahibinin işe giriş tarihinin doğrulanması (izin hakedişi bu tarihe dayanır)
 2. Yapı tipi: tek organizasyon / çoklu organizasyon
 3. Departmanlar (sektöre göre öneri)
 4. Rol şablonları (düzenlenebilir)
