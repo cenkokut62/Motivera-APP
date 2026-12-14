@@ -10,7 +10,7 @@ branch="deploy/$app"
 root="$(pwd)"
 out="$(mktemp -d)"
 work="$(mktemp -d)/wt"
-trap 'git -C "$root" worktree remove --force "$work" 2>/dev/null || true; rm -rf "$out"' EXIT
+trap 'git -C "$root" worktree remove --force "$work" 2>/dev/null || true; git -C "$root" branch -D "tmp-$app" -q 2>/dev/null || true; rm -rf "$out"' EXIT
 
 case "$app" in
   hq | panel)
@@ -22,11 +22,17 @@ case "$app" in
     ;;
   site)
     s=apps/site/.next/standalone
-    cp -a "$s/." "$out/"
+    # Hostinger drops node_modules and runs `npm install`, so runtime deps go in package.json instead.
+    (cd "$s" && tar --exclude=node_modules -cf - .) | (cd "$out" && tar -xf -)
     cp -a apps/site/.next/static "$out/apps/site/.next/static"
     cp -a apps/site/public "$out/apps/site/public"
-    # Standalone server; Hostinger runs `npm start` with no build step.
-    printf '{\n  "name": "motivera-site",\n  "private": true,\n  "scripts": { "start": "node apps/site/server.js" }\n}\n' > "$out/package.json"
+    # Standalone server; Hostinger runs `npm start` with no build step. Exact installed versions.
+    (cd apps/site && node -e '
+      const v = (p) => require(require.resolve(p + "/package.json")).version;
+      const pkg = { name: "motivera-site", private: true,
+        scripts: { start: "node apps/site/server.js" },
+        dependencies: { next: v("next"), react: v("react"), "react-dom": v("react-dom") } };
+      process.stdout.write(JSON.stringify(pkg, null, 2) + "\n");') > "$out/package.json"
     ;;
   *)
     echo "unknown app: $app" >&2
