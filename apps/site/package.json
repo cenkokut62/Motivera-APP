@@ -10,6 +10,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
+    "@motivera/shared": "workspace:*",
     "@motivera/ui": "workspace:*",
     "next": "^16.5.1",
     "react": "^19.3.1",

@@ -2,5 +2,6 @@
   "/_global-error/page": "app/_global-error/page.js",
   "/_not-found/page": "app/_not-found/page.js",
   "/icon.svg/route": "app/icon.svg/route.js",
+  "/kayit/page": "app/kayit/page.js",
   "/page": "app/page.js"
 }
