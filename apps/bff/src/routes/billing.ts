@@ -1,0 +1,155 @@
+import { checkoutSchema, tenantSlugSchema } from "@motivera/shared";
+import { Hono } from "hono";
+import { clientIp } from "../client-ip";
+import type { Polar } from "../polar";
+import { verifyWebhook } from "../webhook-signature";
+
+export interface PolarSubscription {
+  tenantId: string;
+  subscriptionId: string;
+  productId: string;
+  seats: number | null;
+  status: string;
+  currentPeriodEnd: string | null;
+  cancelAtPeriodEnd: boolean;
+  modifiedAt: string;
+}
+
+export interface BillingBackend {
+  /** The tenant when the bearer is its owner (billing is the owner's, doc §14.3). */
+  owner(accessToken: string, slug: string): Promise<{ tenantId: string; email: string } | null>;
+  /** An active package's Polar product ids. */
+  plan(
+    id: string,
+  ): Promise<{ monthlyProductId: string; yearlyProductId: string; minSeats: number } | null>;
+  /** False when the event was older than what is stored. */
+  applySubscription(s: PolarSubscription): Promise<boolean>;
+  /** False when the tenant already has a live subscription. */
+  canStartCheckout(tenantId: string): Promise<boolean>;
+}
+
+/** Owner billing: POST /v1/tenants/:slug/billing/checkout and /portal (bearer: panel session). */
+export function billingRoutes(
+  backend: BillingBackend | null,
+  polar: Polar | null,
+  panelUrl: string,
+) {
+  const app = new Hono();
+
+  async function ownerOf(slugParam: string, auth: string | undefined) {
+    const slug = tenantSlugSchema.safeParse(slugParam);
+    const token = auth?.match(/^Bearer (.+)$/)?.[1];
+    if (!slug.success || !token) return null;
+    const owner = await backend!.owner(token, slug.data);
+    return owner && { ...owner, slug: slug.data };
+  }
+
+  app.post("/:slug/billing/checkout", async (c) => {
+    if (!backend || !polar) return c.json({ error: "unavailable" }, 503);
+    const owner = await ownerOf(c.req.param("slug"), c.req.header("authorization"));
+    if (!owner) return c.json({ error: "forbidden" }, 403);
+    const parsed = checkoutSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ error: "validation" }, 400);
+    const { planId, interval, seats } = parsed.data;
+    const plan = await backend.plan(planId);
+    if (!plan) return c.json({ error: "not_found" }, 404);
+    if (seats < plan.minSeats) return c.json({ error: "min_seats", minSeats: plan.minSeats }, 400);
+    if (!(await backend.canStartCheckout(owner.tenantId)))
+      return c.json({ error: "subscribed" }, 409);
+    const page = `${panelUrl}/${owner.slug}/abonelik`;
+    const ip = clientIp((n) => c.req.header(n));
+    try {
+      const url = await polar.createCheckout({
+        productId: interval === "month" ? plan.monthlyProductId : plan.yearlyProductId,
+        seats,
+        tenantId: owner.tenantId,
+        email: owner.email,
+        successUrl: `${page}?odeme=tamam`,
+        returnUrl: page,
+        ip: ip === "unknown" ? undefined : ip,
+      });
+      return c.json({ url }, 201);
+    } catch (err) {
+      console.error("billing: checkout failed", (err as Error).message);
+      return c.json({ error: "polar" }, 502);
+    }
+  });
+
+  app.post("/:slug/billing/portal", async (c) => {
+    if (!backend || !polar) return c.json({ error: "unavailable" }, 503);
+    const owner = await ownerOf(c.req.param("slug"), c.req.header("authorization"));
+    if (!owner) return c.json({ error: "forbidden" }, 403);
+    try {
+      return c.json({ url: await polar.portalUrl(owner.tenantId) });
+    } catch (err) {
+      console.error("billing: portal failed", (err as Error).message);
+      return c.json({ error: "polar" }, 502);
+    }
+  });
+
+  return app;
+}
+
+type PolarEvent = {
+  type?: string;
+  data?: {
+    id?: string;
+    status?: string;
+    product_id?: string;
+    seats?: number | null;
+    current_period_end?: string | null;
+    cancel_at_period_end?: boolean;
+    modified_at?: string | null;
+    created_at?: string;
+    metadata?: Record<string, unknown>;
+    customer?: { external_id?: string | null };
+  };
+};
+
+/** POST /v1/webhooks/polar: signed (Standard Webhooks). Subscription events update the tenant. */
+export function polarWebhookRoutes(
+  secret: string | undefined,
+  backend: BillingBackend | null,
+  now?: () => number,
+) {
+  const app = new Hono();
+
+  app.post("/", async (c) => {
+    if (!secret || !backend) return c.json({ error: "unavailable" }, 503);
+    const body = await c.req.text();
+    const ok = verifyWebhook(
+      secret,
+      {
+        id: c.req.header("webhook-id"),
+        timestamp: c.req.header("webhook-timestamp"),
+        signature: c.req.header("webhook-signature"),
+      },
+      body,
+      now ? Math.floor(now() / 1000) : undefined,
+    );
+    if (!ok) return c.json({ error: "invalid_signature" }, 401);
+
+    const event = JSON.parse(body) as PolarEvent;
+    const d = event.data;
+    if (!event.type?.startsWith("subscription.") || !d) return c.body(null, 202);
+    const tenantId =
+      (d.metadata?.tenant_id as string | undefined) ?? d.customer?.external_id ?? undefined;
+    if (!tenantId || !d.id || !d.status || !d.product_id) {
+      console.warn("polar webhook: subscription without tenant", event.type);
+      return c.body(null, 202);
+    }
+    await backend.applySubscription({
+      tenantId,
+      subscriptionId: d.id,
+      productId: d.product_id,
+      seats: d.seats ?? null,
+      status: d.status,
+      currentPeriodEnd: d.current_period_end ?? null,
+      cancelAtPeriodEnd: d.cancel_at_period_end ?? false,
+      modifiedAt: d.modified_at ?? d.created_at ?? new Date().toISOString(),
+    });
+    return c.body(null, 202);
+  });
+
+  return app;
+}

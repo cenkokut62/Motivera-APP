@@ -26,3 +26,10 @@ export const planSchema = z.object({
 });
 
 export type PlanInput = z.infer<typeof planSchema>;
+
+/** Start a subscription (BFF POST /v1/tenants/:slug/billing/checkout, owner only). */
+export const checkoutSchema = z.object({
+  planId: z.uuid(),
+  interval: z.enum(["month", "year"]),
+  seats: z.number(whole).int(whole).min(1, "En az 1 kişi").max(100_000),
+});

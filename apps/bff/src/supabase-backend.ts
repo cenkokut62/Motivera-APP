@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type { AuthBackend } from "./routes/auth";
+import type { BillingBackend } from "./routes/billing";
 import type { PlanRow, PlansBackend } from "./routes/hq-plans";
 import type { HqStaffBackend } from "./routes/hq-staff";
 import type { MembersBackend } from "./routes/members";
@@ -376,6 +377,76 @@ export function createSupabasePlansBackend(
     async remove(id) {
       const { error } = await admin.from("plans").delete().eq("id", id);
       if (error) throw error;
+    },
+  };
+}
+
+/** Subscription statuses after which a new checkout may start. */
+const ENDED = ["canceled", "unpaid", "incomplete_expired"];
+
+export function createSupabaseBillingBackend(url: string, secretKey: string): BillingBackend {
+  const admin = createClient(url, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  return {
+    async owner(accessToken, slug) {
+      const { data: auth, error: authError } = await admin.auth.getUser(accessToken);
+      if (authError || !auth.user) return null;
+      const { data, error } = await admin
+        .from("tenants")
+        .select("id")
+        .eq("slug", slug)
+        .eq("owner_user_id", auth.user.id)
+        .maybeSingle();
+      if (error) throw error;
+      return data ? { tenantId: data.id as string, email: auth.user.email ?? "" } : null;
+    },
+
+    async plan(id) {
+      const { data, error } = await admin
+        .from("plans")
+        .select("polar_monthly_product_id, polar_yearly_product_id, min_seats")
+        .eq("id", id)
+        .eq("is_active", true)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data?.polar_monthly_product_id || !data.polar_yearly_product_id) return null;
+      return {
+        monthlyProductId: data.polar_monthly_product_id as string,
+        yearlyProductId: data.polar_yearly_product_id as string,
+        minSeats: data.min_seats as number,
+      };
+    },
+
+    async canStartCheckout(tenantId) {
+      const { data, error } = await admin
+        .from("tenant_subscriptions")
+        .select("status")
+        .eq("tenant_id", tenantId)
+        .maybeSingle();
+      if (error) throw error;
+      return !data || ENDED.includes(data.status as string);
+    },
+
+    async applySubscription(s) {
+      const { data, error } = await admin.rpc("apply_polar_subscription", {
+        p_tenant_id: s.tenantId,
+        p_subscription_id: s.subscriptionId,
+        p_product_id: s.productId,
+        p_seats: s.seats,
+        p_status: s.status,
+        p_current_period_end: s.currentPeriodEnd,
+        p_cancel_at_period_end: s.cancelAtPeriodEnd,
+        p_modified_at: s.modifiedAt,
+      });
+      // Not ours (product outside our packages, unknown tenant): acknowledge so Polar stops retrying.
+      if (error?.code === "P0002" || error?.code === "22P02") {
+        console.warn("polar webhook: ignored", error.message);
+        return false;
+      }
+      if (error) throw error;
+      return data as boolean;
     },
   };
 }

@@ -6,6 +6,7 @@ import { createSmsSender } from "./sms";
 import {
   createSupabaseAuthBackend,
   createSupabaseBackend,
+  createSupabaseBillingBackend,
   createSupabaseHqStaffBackend,
   createSupabaseMembersBackend,
   createSupabasePlansBackend,
@@ -16,6 +17,8 @@ const supabaseReady =
   env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY && env.SUPABASE_SERVICE_ROLE_KEY;
 if (!supabaseReady) console.warn("Supabase env vars missing: /v1/signup and /v1/auth answer 503");
 if (!env.POLAR_ACCESS_TOKEN) console.warn("POLAR_ACCESS_TOKEN missing: /v1/hq/plans answers 503");
+if (!env.POLAR_WEBHOOK_SECRET)
+  console.warn("POLAR_WEBHOOK_SECRET missing: /v1/webhooks/polar answers 503");
 if (!env.RESEND_API_KEY) console.warn("RESEND_API_KEY missing: login lock e-mails are not sent");
 
 const app = createApp({
@@ -55,6 +58,10 @@ const app = createApp({
       )
     : null,
   polar: createPolar(env.POLAR_ACCESS_TOKEN, env.POLAR_SERVER),
+  billing: supabaseReady
+    ? createSupabaseBillingBackend(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!)
+    : null,
+  polarWebhookSecret: env.POLAR_WEBHOOK_SECRET || undefined,
   sendMail: createMailer(env.RESEND_API_KEY),
   sendSms: createSmsSender(env.SMS_PROVIDER),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || undefined,

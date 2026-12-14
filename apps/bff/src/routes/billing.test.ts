@@ -1,0 +1,143 @@
+import { createHmac } from "node:crypto";
+import { describe, expect, it, vi } from "vitest";
+import { createApp } from "../app";
+import type { Polar } from "../polar";
+import type { BillingBackend } from "./billing";
+
+const PLAN = "7b1f6c2e-3d4a-4b5c-8d9e-0f1a2b3c4d5e";
+const KEY = Buffer.from("polar-test-signing-key-32-bytes!");
+const SECRET = `whsec_${KEY.toString("base64")}`;
+const NOW = 1_800_000_000_000;
+
+function setup(overrides: Partial<BillingBackend> = {}) {
+  const backend: BillingBackend = {
+    owner: vi.fn(async () => ({ tenantId: "t1", email: "ayse.kaya@kayatekstil.com.tr" })),
+    plan: vi.fn(async () => ({ monthlyProductId: "pm", yearlyProductId: "py", minSeats: 5 })),
+    canStartCheckout: vi.fn(async () => true),
+    applySubscription: vi.fn(async () => true),
+    ...overrides,
+  };
+  const polar = {
+    createProduct: vi.fn(),
+    updateProduct: vi.fn(),
+    createCheckout: vi.fn(async () => "https://sandbox.polar.sh/checkout/x"),
+    portalUrl: vi.fn(async () => "https://sandbox.polar.sh/portal/x"),
+  } as unknown as Polar;
+  const app = createApp({
+    signup: null,
+    auth: null,
+    members: null,
+    billing: backend,
+    polar,
+    polarWebhookSecret: SECRET,
+    sendMail: null,
+    sendSms: null,
+    allowedOrigins: ["https://panel.motivera.app"],
+    panelUrl: "https://panel.motivera.app",
+    now: () => NOW,
+  });
+  return { app, backend, polar };
+}
+
+const checkout = (app: ReturnType<typeof createApp>, body: unknown, token: string | null = "at") =>
+  app.request("/v1/tenants/kaya-tekstil/billing/checkout", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+
+function signed(event: unknown) {
+  const body = JSON.stringify(event);
+  const id = "msg_1";
+  const ts = String(NOW / 1000);
+  const sig = createHmac("sha256", KEY).update(`${id}.${ts}.${body}`).digest("base64");
+  return {
+    method: "POST",
+    headers: { "webhook-id": id, "webhook-timestamp": ts, "webhook-signature": `v1,${sig}` },
+    body,
+  };
+}
+
+describe("billing checkout", () => {
+  it("is for the tenant owner only", async () => {
+    expect((await checkout(setup().app, {}, null)).status).toBe(403);
+    const { app } = setup({ owner: vi.fn(async () => null) });
+    expect((await checkout(app, { planId: PLAN, interval: "month", seats: 5 })).status).toBe(403);
+  });
+
+  it("enforces the package's minimum seats and one live subscription", async () => {
+    const low = await checkout(setup().app, { planId: PLAN, interval: "month", seats: 3 });
+    expect(low.status).toBe(400);
+    expect(await low.json()).toEqual({ error: "min_seats", minSeats: 5 });
+    const { app } = setup({ canStartCheckout: vi.fn(async () => false) });
+    expect((await checkout(app, { planId: PLAN, interval: "month", seats: 5 })).status).toBe(409);
+  });
+
+  it("opens a Polar checkout for the chosen interval and seats", async () => {
+    const { app, polar } = setup();
+    const res = await checkout(app, { planId: PLAN, interval: "year", seats: 12 });
+    expect(res.status).toBe(201);
+    expect(await res.json()).toEqual({ url: "https://sandbox.polar.sh/checkout/x" });
+    expect(polar.createCheckout).toHaveBeenCalledWith({
+      productId: "py",
+      seats: 12,
+      tenantId: "t1",
+      email: "ayse.kaya@kayatekstil.com.tr",
+      successUrl: "https://panel.motivera.app/kaya-tekstil/abonelik?odeme=tamam",
+      returnUrl: "https://panel.motivera.app/kaya-tekstil/abonelik",
+      ip: undefined,
+    });
+  });
+});
+
+describe("Polar webhook", () => {
+  const event = {
+    type: "subscription.updated",
+    data: {
+      id: "sub_1",
+      status: "active",
+      product_id: "py",
+      seats: 12,
+      current_period_end: "2027-12-14T00:00:00Z",
+      cancel_at_period_end: false,
+      modified_at: "2026-12-14T20:00:00Z",
+      metadata: { tenant_id: "t1" },
+    },
+  };
+
+  it("rejects unsigned or tampered deliveries", async () => {
+    const { app, backend } = setup();
+    const req = signed(event);
+    const res = await app.request("/v1/webhooks/polar", {
+      ...req,
+      body: req.body.replace("12", "99"),
+    });
+    expect(res.status).toBe(401);
+    expect(backend.applySubscription).not.toHaveBeenCalled();
+  });
+
+  it("applies subscription events to the tenant", async () => {
+    const { app, backend } = setup();
+    expect((await app.request("/v1/webhooks/polar", signed(event))).status).toBe(202);
+    expect(backend.applySubscription).toHaveBeenCalledWith({
+      tenantId: "t1",
+      subscriptionId: "sub_1",
+      productId: "py",
+      seats: 12,
+      status: "active",
+      currentPeriodEnd: "2027-12-14T00:00:00Z",
+      cancelAtPeriodEnd: false,
+      modifiedAt: "2026-12-14T20:00:00Z",
+    });
+  });
+
+  it("acknowledges other events without acting", async () => {
+    const { app, backend } = setup();
+    const res = await app.request("/v1/webhooks/polar", signed({ type: "order.paid", data: {} }));
+    expect(res.status).toBe(202);
+    expect(backend.applySubscription).not.toHaveBeenCalled();
+  });
+});
