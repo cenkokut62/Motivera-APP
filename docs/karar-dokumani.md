@@ -407,7 +407,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 ## 16. Güvenlik ve Bot Koruması
 
 **Kayıt ve formlar**
-- Cloudflare Turnstile (görünmez doğrulama)
+- Cloudflare Turnstile (görünmez doğrulama). **Karar (2026-12-14):** Supabase Auth CAPTCHA açık; giriş, kayıt ve şifre sıfırlama dahil tüm Auth çağrıları (web ve mobil) Turnstile token'ı ister. BFF'teki giriş kilidi doğrudan Supabase'e yapılan denemelerle atlatılamaz
 - Honeypot alanı
 - Geçici e-posta engeli
 - IP bazlı hız limiti (ör. saatte en fazla 3 kayıt)
@@ -441,6 +441,9 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 
 - Bu ilişkide Motivera **veri işleyen**, firmalar **veri sorumlusu**dur. Her firmayla **veri işleme sözleşmesi** yapılır.
 - Sunucuların yurt dışında olması **yurt dışına veri aktarımı** kapsamındadır. 2024 değişikliğine göre standart sözleşme ve Kurul'a bildirim yükümlülüğü değerlendirilmelidir. **Bir KVKK avukatıyla erken görüşülmesi önerilir.** Supabase bölgesi ve Hostinger sunucu konumu bu değerlendirmeye girdi olarak verilir.
+- **Kayıt verisi (`tenant_signups`):** Firma Sahibi'nin telefonu, e-posta alan adı, form cevapları, kullanım koşulları/KVKK onayının versiyonu ve zamanı, ticari ileti izni ve zamanı. Yalnızca HQ (2FA ile) okur; deneme kötüye kullanımı kontrolü (14.4) için tutulur. Firma anonimleştirilince silinir. Log'a telefon yazılmaz.
+- **Üçüncü taraflar (kayıt):** Cloudflare Turnstile kayıt formunda ziyaretçi IP'sini ve tarayıcı sinyallerini işler. Auth e-postaları (doğrulama, şifre sıfırlama, davet) Resend üzerinden gider; Resend'deki `motivera.app` alan adı **ap-northeast-1 (Tokyo)** bölgesindedir, avukat değerlendirmesine ve veri envanterine girdi olarak eklenmelidir.
+- **Yasal metin engeli:** Kayıt formu (`motivera.app/kayit`) kullanım koşulları ve KVKK aydınlatma metni yayımlanana kadar kapalıdır (`NEXT_PUBLIC_SIGNUP_OPEN`). Onay metni versiyonu `TERMS_VERSION` ile saklanır.
 - **Yedekler:** Manuel veritabanı yedekleri (bkz. 19, 22.2) kişisel veri işleme kapsamındadır; konumu ve saklama süresi veri envanterine yazılır.
 - **Özel nitelikli veriler** (sağlık, kan grubu, engellilik) için açık rıza kaydı tutulur. Bu alanlar sadece yetkili rollere görünür.
 - Çalışanın KVKK aydınlatma ve rıza onayı ilk mobil girişte alınır, tarih ve versiyonla saklanır.
