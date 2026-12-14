@@ -42,6 +42,12 @@
       "namedRegex": "^/_not\\-found(?:/)?$"
     },
     {
+      "page": "/cerez-politikasi",
+      "regex": "^/cerez\\-politikasi(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/cerez\\-politikasi(?:/)?$"
+    },
+    {
       "page": "/icon.svg",
       "regex": "^/icon\\.svg(?:/)?$",
       "routeKeys": {},
@@ -52,6 +58,18 @@
       "regex": "^/kayit(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/kayit(?:/)?$"
+    },
+    {
+      "page": "/kullanim-kosullari",
+      "regex": "^/kullanim\\-kosullari(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/kullanim\\-kosullari(?:/)?$"
+    },
+    {
+      "page": "/kvkk-aydinlatma",
+      "regex": "^/kvkk\\-aydinlatma(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/kvkk\\-aydinlatma(?:/)?$"
     }
   ],
   "dataRoutes": [],

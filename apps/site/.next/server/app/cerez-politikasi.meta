@@ -1,0 +1,33 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/cerez-politikasi/layout,_N_T_/cerez-politikasi/page,_N_T_/cerez-politikasi"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/cerez-politikasi/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 160,
+            "slots": null
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/a6b4ea22e29424716b2b75e7568f12954f50985a60cfa81ebef1311231303422/$/cerez-politikasi",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/cerez-politikasi/page"
+    },
+    "isFallback": false
+  }
+}

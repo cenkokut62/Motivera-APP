@@ -1,7 +1,10 @@
 {
   "/_global-error/page": "/_global-error",
   "/_not-found/page": "/_not-found",
+  "/cerez-politikasi/page": "/cerez-politikasi",
   "/icon.svg/route": "/icon.svg",
   "/kayit/page": "/kayit",
+  "/kullanim-kosullari/page": "/kullanim-kosullari",
+  "/kvkk-aydinlatma/page": "/kvkk-aydinlatma",
   "/page": "/"
 }

@@ -1,0 +1,33 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/kvkk-aydinlatma/layout,_N_T_/kvkk-aydinlatma/page,_N_T_/kvkk-aydinlatma"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/kvkk-aydinlatma/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 160,
+            "slots": null
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/ec97122768f84566da83707e8f5e8b0928269847ed7fba705f6ba033672909ca/$/kvkk-aydinlatma",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/kvkk-aydinlatma/page"
+    },
+    "isFallback": false
+  }
+}

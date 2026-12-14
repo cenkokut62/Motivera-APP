@@ -1,7 +1,10 @@
 {
   "app": {
     "[project]/apps/site/src/app/_not-found/page": [],
+    "[project]/apps/site/src/app/cerez-politikasi/page": [],
     "[project]/apps/site/src/app/kayit/page": [],
+    "[project]/apps/site/src/app/kullanim-kosullari/page": [],
+    "[project]/apps/site/src/app/kvkk-aydinlatma/page": [],
     "[project]/apps/site/src/app/page": []
   },
   "appUsingSizeAdjust": true,
