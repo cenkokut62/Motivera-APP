@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(18);
+select plan(19);
 
 -- admin (a0, "Yönetici"), support (b0, view-only role), tenant owner (c0, not HQ)
 insert into auth.users (id, email) values
@@ -14,6 +14,8 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000003d0', 'hq-new@example.invalid');
 select create_tenant_with_owner('Kaya Tekstil', 'hq-test-a', '00000000-0000-4000-a000-0000000003c0');
 
+-- Only test users hold HQ roles here, so the last-admin guard can be tested on the live DB.
+delete from public.hq_role_assignments where user_id::text not like '00000000-0000-4000-a000-0000000003%';
 insert into public.hq_roles (id, name) values ('20000000-0000-4000-a000-0000000003b0', 'Destek');
 insert into public.hq_role_permissions (role_id, permission_key) values
   ('20000000-0000-4000-a000-0000000003b0', 'hq.staff.view'),
@@ -34,6 +36,8 @@ select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-4000-a000-0000000003a0","role":"authenticated","aal":"aal1"}', true);
 select is_empty($$select my_hq_permissions()$$, 'no HQ permission without 2FA');
 select is_empty($$select 1 from public.hq_roles$$, 'roles hidden without 2FA');
+select results_eq($$select count(*)::int from public.hq_staff where user_id::text like '00000000-0000-4000-a000-0000000003%'$$,
+  $$values (1)$$, 'without 2FA only the own staff row is visible');
 
 -- admin with 2FA
 select set_config('request.jwt.claims',
