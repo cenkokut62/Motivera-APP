@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm turbo run lint typecheck test build
+
+  # RLS tests run on the live DB inside transactions with rollback (decision doc v1.7).
+  # Runs only when supabase/ changed and the SUPABASE_DB_URL secret exists.
+  db-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dorny/paths-filter@v3
+        id: f
+        with:
+          filters: |
+            db: [supabase/**]
+      - if: steps.f.outputs.db == 'true'
+        uses: supabase/setup-cli@v1
+      - if: steps.f.outputs.db == 'true'
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then echo "SUPABASE_DB_URL secret missing, skipping"; exit 0; fi
+          supabase test db --db-url "$SUPABASE_DB_URL"

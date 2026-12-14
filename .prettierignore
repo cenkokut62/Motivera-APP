@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+docs/
+brand/
+supabase/
+design-system/
+**/.next/
+**/dist/
+*.md

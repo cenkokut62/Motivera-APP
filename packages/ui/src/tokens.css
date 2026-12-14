@@ -1,0 +1,116 @@
+/*
+ * Motivera design tokens. Source of truth: design-system/motivera/MASTER.md.
+ * Components use semantic tokens only, never primitives or hex.
+ * Requires Tailwind v4 (`@import "tailwindcss"` before this file).
+ */
+
+:root {
+  /* Primitive: brand (values from brand/ logo SVGs) */
+  --mv-navy-950: #06123c;
+  --mv-violet-800: #3c2b87;
+  --mv-violet-600: #5846c0;
+  --mv-violet-500: #6956e5;
+  --mv-violet-400: #8a68e8;
+  --mv-violet-300: #a474e8;
+  --mv-orchid-300: #ca85ea;
+  --mv-orchid-200: #dfb0f2;
+  --mv-lavender-100: #e6c5f6;
+
+  /* Semantic: light */
+  --background: #ffffff;
+  --surface: #faf9fd;
+  --surface-muted: #f4f3f9;
+  --foreground: var(--mv-navy-950);
+  --foreground-muted: #5b6178;
+  --border: #e7e6f0;
+  --border-strong: #8d90a6;
+  --primary: var(--mv-violet-500);
+  --primary-hover: var(--mv-violet-600);
+  --on-primary: #ffffff;
+  --accent-soft: #f1e6fb;
+  --on-accent-soft: var(--mv-violet-800);
+  --ring: var(--mv-violet-500);
+  --danger: #b42318;
+  --success: #067647;
+  --warning: #b54708;
+
+  --mv-radius-control: 6px;
+  --mv-radius-card: 10px;
+  --mv-radius-dialog: 14px;
+
+  --duration-micro: 120ms;
+  --duration-panel: 200ms;
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+
+  color-scheme: light;
+}
+
+:root.dark,
+:root[data-theme="dark"] {
+  --background: #060b24;
+  --surface: #0a1433;
+  --surface-muted: #111b3e;
+  --foreground: #e8e9f2;
+  --foreground-muted: #9ba1ba;
+  --border: #1f2a4d;
+  --border-strong: #727a99;
+  --primary: var(--mv-violet-300);
+  --primary-hover: var(--mv-orchid-300);
+  --on-primary: var(--mv-navy-950);
+  --accent-soft: #2a1f5c;
+  --on-accent-soft: var(--mv-lavender-100);
+  --ring: var(--mv-orchid-300);
+  --danger: #f97066;
+  --success: #47cd89;
+  --warning: #fdb022;
+
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-micro: 0ms;
+    --duration-panel: 0ms;
+  }
+}
+
+/* Tailwind v4 theme mapping: bg-surface, text-foreground-muted, rounded-card, font-heading, ... */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-foreground: var(--foreground);
+  --color-foreground-muted: var(--foreground-muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent-soft: var(--on-accent-soft);
+  --color-ring: var(--ring);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+
+  --radius-control: var(--mv-radius-control);
+  --radius-card: var(--mv-radius-card);
+  --radius-dialog: var(--mv-radius-dialog);
+
+  --font-heading: "Bricolage Grotesque Variable", ui-sans-serif, sans-serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}

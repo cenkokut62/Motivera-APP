@@ -1,0 +1,69 @@
+name: Deploy
+
+# Builds only the apps that changed and pushes their output to deploy/<app>.
+# Each Hostinger site auto-deploys its own deploy/<app> branch (decision doc §2.3).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      app:
+        description: App to redeploy
+        type: choice
+        options: [site, hq, panel, bff]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.pick.outputs.apps }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dorny/paths-filter@v3
+        id: f
+        with:
+          filters: |
+            site: [apps/site/**, packages/ui/**, packages/shared/**, brand/**, pnpm-lock.yaml]
+            hq: [apps/hq/**, packages/ui/**, packages/shared/**, brand/**, pnpm-lock.yaml]
+            panel: [apps/panel/**, packages/ui/**, packages/shared/**, brand/**, pnpm-lock.yaml]
+            bff: [apps/bff/**, packages/shared/**, pnpm-lock.yaml]
+      - id: pick
+        env:
+          INPUT_APP: ${{ inputs.app }}
+          CHANGED: ${{ steps.f.outputs.changes }}
+        run: |
+          if [ -n "$INPUT_APP" ]; then echo "apps=[\"$INPUT_APP\"]" >> "$GITHUB_OUTPUT"
+          else echo "apps=$CHANGED" >> "$GITHUB_OUTPUT"; fi
+
+  deploy:
+    needs: changes
+    if: needs.changes.outputs.apps != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.changes.outputs.apps) }}
+    env:
+      # Public values only: GitHub repository *variables*, not secrets.
+      VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run lint typecheck test build --filter=@motivera/${{ matrix.app }}...
+      - run: scripts/deploy.sh ${{ matrix.app }}
