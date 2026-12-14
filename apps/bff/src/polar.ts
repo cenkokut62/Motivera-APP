@@ -22,8 +22,12 @@ export interface Polar {
     embedOrigin: string;
     ip?: string;
   }): Promise<string>;
-  /** Customer portal URL for the tenant (manage card, seats, cancel, invoices). */
-  portalUrl(tenantId: string): Promise<string>;
+  /**
+   * Customer portal URL (manage card, seats, cancel, invoices) for the customer that owns the
+   * subscription. Not by external id: Polar reuses an existing customer when the billing e-mail is
+   * already known, so that customer may carry another tenant's external id or none.
+   */
+  portalUrl(subscriptionId: string, returnUrl: string): Promise<string>;
   /** Returns the new product id. */
   createProduct(p: PolarProduct): Promise<string>;
   /** name: the full product name (productName). price replaces the price; subscriptions keep theirs. */
@@ -61,7 +65,7 @@ export function createPolar(
   if (!accessToken) return null;
   const base = server === "sandbox" ? "https://sandbox-api.polar.sh" : "https://api.polar.sh";
 
-  async function call<T>(method: string, path: string, body: unknown): Promise<T> {
+  async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
     const res = await fetchFn(`${base}${path}`, {
       method,
       headers: {
@@ -70,10 +74,24 @@ export function createPolar(
         // Seat prices use the 2027-01 shape (tiers, minimum_units); older versions expect seat_tiers.
         "polar-version": "2027-01",
       },
-      body: JSON.stringify(body),
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
-    // Status only: Polar error bodies can echo request data.
-    if (!res.ok) throw new Error(`polar ${method} ${path.split("/")[2]}: ${res.status}`);
+    if (!res.ok) {
+      // Field and message of validation errors only: Polar echoes request data in `input`.
+      const detail = await res
+        .json()
+        .then((b: unknown) =>
+          Array.isArray((b as { detail?: unknown }).detail)
+            ? (b as { detail: { loc?: unknown[]; msg?: string }[] }).detail
+                .map((d) => `${(d.loc ?? []).join(".")}: ${d.msg}`)
+                .join("; ")
+            : "",
+        )
+        .catch(() => "");
+      throw new Error(
+        `polar ${method} ${path.split("/")[2]}: ${res.status}${detail ? ` (${detail})` : ""}`,
+      );
+    }
     return (await res.json()) as T;
   }
 
@@ -95,13 +113,15 @@ export function createPolar(
       return checkout.url;
     },
 
-    async portalUrl(tenantId) {
+    async portalUrl(subscriptionId, returnUrl) {
+      const sub = await call<{ customer_id: string }>(
+        "GET",
+        `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`,
+      );
       const session = await call<{ customer_portal_url: string }>(
         "POST",
         "/v1/customer-sessions/",
-        {
-          external_customer_id: tenantId,
-        },
+        { customer_id: sub.customer_id, return_url: returnUrl },
       );
       return session.customer_portal_url;
     },

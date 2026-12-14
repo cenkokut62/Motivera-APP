@@ -15,6 +15,7 @@ function setup(overrides: Partial<BillingBackend> = {}) {
     plan: vi.fn(async () => ({ monthlyProductId: "pm", yearlyProductId: "py", minSeats: 5 })),
     canStartCheckout: vi.fn(async () => true),
     applySubscription: vi.fn(async () => true),
+    subscriptionId: vi.fn(async () => "sub_1"),
     ...overrides,
   };
   const polar = {
@@ -194,5 +195,59 @@ describe("createPolar checkout", () => {
       locale: "tr",
       embed_origin: "https://panel.motivera.app",
     });
+  });
+});
+
+describe("billing portal", () => {
+  const portal = (app: ReturnType<typeof createApp>) =>
+    app.request("/v1/tenants/kaya-tekstil/billing/portal", {
+      method: "POST",
+      headers: { authorization: "Bearer at" },
+    });
+
+  it("opens the portal of the tenant's own subscription", async () => {
+    const { app, polar } = setup();
+    expect(await (await portal(app)).json()).toEqual({ url: "https://sandbox.polar.sh/portal/x" });
+    expect(polar.portalUrl).toHaveBeenCalledWith(
+      "sub_1",
+      "https://panel.motivera.app/kaya-tekstil/abonelik",
+    );
+  });
+
+  it("answers 404 without a stored subscription", async () => {
+    const { app } = setup({ subscriptionId: vi.fn(async () => null) });
+    expect((await portal(app)).status).toBe(404);
+  });
+
+  it("uses the subscription's customer, not the external id", async () => {
+    const fetchFn = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ customer_id: "cus_9" })))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ customer_portal_url: "https://p" })));
+    const polar = createPolar("tok", "sandbox", fetchFn as unknown as typeof fetch)!;
+    expect(await polar.portalUrl("sub_1", "https://r")).toBe("https://p");
+    expect(fetchFn.mock.calls[0]![0]).toBe("https://sandbox-api.polar.sh/v1/subscriptions/sub_1");
+    expect(JSON.parse(fetchFn.mock.calls[1]![1].body as string)).toEqual({
+      customer_id: "cus_9",
+      return_url: "https://r",
+    });
+  });
+
+  it("reports validation fields without echoing input", async () => {
+    const fetchFn = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            detail: [
+              { loc: ["body", "customer_id"], msg: "Customer does not exist.", input: "x@y" },
+            ],
+          }),
+          { status: 422 },
+        ),
+    );
+    const polar = createPolar("tok", "sandbox", fetchFn as unknown as typeof fetch)!;
+    await expect(polar.portalUrl("sub_1", "https://r")).rejects.toThrow(
+      "polar GET subscriptions: 422 (body.customer_id: Customer does not exist.)",
+    );
   });
 });
