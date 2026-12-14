@@ -29,7 +29,7 @@ Firmaların personeline ait veriler (izin, avans, talep, belge vb.) farklıdır.
 | Müşteri işlemi | Abonelik ve ödeme durumu, fatura bilgisi | Ücretlendirme, faturalandırma, muhasebe | Sözleşmenin ifası (m.5/2-c), kanuni yükümlülük (m.5/2-ç) |
 | İşlem güvenliği | IP adresi, cihaz ve tarayıcı bilgisi, giriş kayıtları, bot koruma (Turnstile) sonucu | Hesap ve sistem güvenliği, kötüye kullanımın önlenmesi, 5651 sayılı Kanun kapsamındaki kayıtlar | Meşru menfaat (m.5/2-f), kanuni yükümlülük (m.5/2-ç) |
 | Hukuki işlem | Kabul edilen kullanım koşulları ve aydınlatma metni sürümü, kabul tarihi | Kabulün ispatı | Meşru menfaat (m.5/2-f) |
-| Pazarlama (isteğe bağlı) | "Bizi nereden duydunuz" yanıtı | Tanıtım kanallarının etkinliğinin ölçülmesi | Yalnızca siz verirseniz işlenir; açık rıza (m.5/1) |
+| Pazarlama (isteğe bağlı) | "Bizi nereden duydunuz" yanıtı | Tanıtım kanallarının etkinliğinin ölçülmesi | Meşru menfaat (m.5/2-f); yanıt vermek zorunlu değildir. |
 | Ticari elektronik ileti (isteğe bağlı) | E-posta adresi, izin verdiğiniz tarih | Ürün, kampanya ve duyuru iletileri | 6563 sayılı Kanun kapsamında onayınız; istediğiniz zaman geri alabilirsiniz |
 | Kayıt kontrolü | Telefon numarası, e-posta alan adı, form cevapları | Aynı firmanın ikinci kez deneme açmasının önlenmesi | Meşru menfaat (m.5/2-f) |
 
