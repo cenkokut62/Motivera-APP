@@ -36,20 +36,19 @@ const all = () => true;
 
 describe("validate", () => {
   it("accepts a complete card", () => {
-    expect(validate(base, all, false)).toEqual({});
+    expect(validate(base, all)).toEqual({});
   });
   it("needs the required fields and a valid phone", () => {
-    const e = validate({ ...base, first_name: " ", mobile_phone: "" }, all, true);
+    const e = validate({ ...base, first_name: " ", mobile_phone: "" }, all);
     expect(Object.keys(e).sort()).toEqual(["first_name", "mobile_phone"]);
   });
   it("skips fields the viewer cannot see", () => {
-    expect(validate({ ...base, mobile_phone: "" }, (k) => k !== "mobile_phone", false)).toEqual({});
+    expect(validate({ ...base, mobile_phone: "" }, (k) => k !== "mobile_phone")).toEqual({});
   });
   it("follows contract and leaving rules", () => {
     const e = validate(
       { ...base, contract_type: "fixed_term", status: "left", probation_end_date: "2024-01-01" },
       all,
-      false,
     );
     expect(Object.keys(e).sort()).toEqual([
       "contract_end_date",
