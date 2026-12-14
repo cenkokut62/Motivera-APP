@@ -18,6 +18,8 @@ export interface Polar {
     email: string;
     successUrl: string;
     returnUrl: string;
+    /** Origin of the page that embeds the checkout (panel); its events go only there. */
+    embedOrigin: string;
     ip?: string;
   }): Promise<string>;
   /** Customer portal URL for the tenant (manage card, seats, cancel, invoices). */
@@ -87,6 +89,7 @@ export function createPolar(
         return_url: c.returnUrl,
         // Turkish checkout; needs "Localized Checkout" on in the Polar organization settings.
         locale: "tr",
+        embed_origin: c.embedOrigin,
         ...(c.ip && { customer_ip_address: c.ip }),
       });
       return checkout.url;

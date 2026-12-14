@@ -88,6 +88,7 @@ describe("billing checkout", () => {
       email: "ayse.kaya@kayatekstil.com.tr",
       successUrl: "https://panel.motivera.app/kaya-tekstil/abonelik?odeme=tamam",
       returnUrl: "https://panel.motivera.app/kaya-tekstil/abonelik",
+      embedOrigin: "https://panel.motivera.app",
       ip: undefined,
     });
   });
@@ -153,6 +154,7 @@ describe("createPolar checkout", () => {
       email: "ayse.kaya@kayatekstil.com.tr",
       successUrl: "https://s",
       returnUrl: "https://r",
+      embedOrigin: "https://panel.motivera.app",
     });
     const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://sandbox-api.polar.sh/v1/checkouts/");
@@ -162,6 +164,7 @@ describe("createPolar checkout", () => {
       external_customer_id: "t1",
       metadata: { tenant_id: "t1" },
       locale: "tr",
+      embed_origin: "https://panel.motivera.app",
     });
   });
 });

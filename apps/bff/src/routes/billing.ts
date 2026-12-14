@@ -66,6 +66,7 @@ export function billingRoutes(
         email: owner.email,
         successUrl: `${page}?odeme=tamam`,
         returnUrl: page,
+        embedOrigin: new URL(panelUrl).origin,
         ip: ip === "unknown" ? undefined : ip,
       });
       return c.json({ url }, 201);

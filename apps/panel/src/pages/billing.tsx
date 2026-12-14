@@ -1,3 +1,4 @@
+import { PolarEmbedCheckout } from "@polar-sh/checkout/embed";
 import { Alert, Badge, type BadgeTone, Button, Field, Input, Page, cn } from "@motivera/ui";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
@@ -58,7 +59,7 @@ async function post<T>(path: string, body: unknown) {
 /** /:slug/abonelik — the owner's subscription: pick a package and pay (Polar), or manage it. */
 export function BillingPage() {
   const panel = usePanel();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [sub, setSub] = useState<Subscription | null | undefined>();
   const [failed, setFailed] = useState(false);
@@ -139,7 +140,9 @@ export function BillingPage() {
       )}
       {failed && <Alert title="Abonelik bilgisi yüklenemedi">Sayfayı yenileyin.</Alert>}
       {sub && <CurrentSubscription sub={sub} />}
-      {sub !== undefined && !live && plans && <PlanPicker plans={plans} />}
+      {sub !== undefined && !live && plans && (
+        <PlanPicker plans={plans} onPaid={() => setParams({ odeme: "tamam" })} />
+      )}
     </Page>
   );
 }
@@ -191,7 +194,21 @@ function CurrentSubscription({ sub }: { sub: Subscription }) {
   );
 }
 
-function PlanPicker({ plans }: { plans: Plan[] }) {
+/** Polar checkout as an overlay on the panel; falls back to a redirect if it cannot open. */
+async function openCheckout(url: string, onPaid: () => void) {
+  try {
+    const checkout = await PolarEmbedCheckout.create(url, {
+      theme: document.documentElement.dataset.theme === "dark" ? "dark" : "light",
+    });
+    checkout.addEventListener("success", (e) => {
+      if (!e.detail.redirect) onPaid();
+    });
+  } catch {
+    window.location.assign(url);
+  }
+}
+
+function PlanPicker({ plans, onPaid }: { plans: Plan[]; onPaid: () => void }) {
   const { slug } = usePanel();
   const [interval, setInterval] = useState<"month" | "year">("month");
   const [planId, setPlanId] = useState(plans[0]?.id ?? "");
@@ -222,8 +239,8 @@ function PlanPicker({ plans }: { plans: Plan[] }) {
       interval,
       seats: count,
     });
-    if (status === 201 && data.url) return window.location.assign(data.url);
     setBusy(false);
+    if (status === 201 && data.url) return openCheckout(data.url, onPaid);
     if (status === 400 && data.minSeats)
       return setError(`Bu pakette en az ${data.minSeats} çalışan seçilmeli`);
     setAlert(ERRORS[status] ?? "Ödeme sayfası açılamadı, tekrar deneyin.");
