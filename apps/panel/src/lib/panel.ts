@@ -8,6 +8,8 @@ export interface PanelState {
   tenantName: string;
   /** Locked tenant (doc §14.3): only the owner gets in, with no permissions. */
   locked: boolean;
+  /** Firma Sahibi: billing is theirs. */
+  isOwner: boolean;
   userId: string;
   email: string;
   fullName: string;

@@ -14,9 +14,9 @@ import {
   Toaster,
   TooltipProvider,
 } from "@motivera/ui";
-import { ChevronDown, LayoutDashboard, LogOut, ShieldCheck, Users } from "lucide-react";
+import { ChevronDown, CreditCard, LayoutDashboard, LogOut, ShieldCheck, Users } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router";
+import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router";
 import emblem from "../../../../brand/motivera-emblem.svg";
 import logo from "../../../../brand/motivera-logo-on-light.svg";
 import { PanelContext, type PanelState, useAccessChanges, usePanel } from "../lib/panel";
@@ -27,6 +27,8 @@ const NAV: {
   label: string;
   icon: ReactNode;
   permission?: PermissionKey;
+  /** Owner-only page (billing, doc §14.3). */
+  owner?: boolean;
   group: string;
 }[] = [
   { to: "", label: "Genel bakış", icon: <LayoutDashboard />, group: "" },
@@ -44,6 +46,7 @@ const NAV: {
     permission: "roles.view",
     group: "Yönetim",
   },
+  { to: "abonelik", label: "Abonelik", icon: <CreditCard />, owner: true, group: "Yönetim" },
 ];
 
 /** Sidebar, user menu and content area around every signed-in panel page. */
@@ -57,7 +60,9 @@ export function PanelFrame({
   children: ReactNode;
 }) {
   const location = useLocation();
-  const visible = NAV.filter((n) => !n.permission || panel.permissions.has(n.permission));
+  const visible = NAV.filter(
+    (n) => (!n.permission || panel.permissions.has(n.permission)) && (!n.owner || panel.isOwner),
+  );
   const groups: NavGroup[] = [...new Set(visible.map((n) => n.group))].map((g) => ({
     label: g || undefined,
     items: visible
@@ -152,7 +157,7 @@ export function PanelLayout() {
     }
     const [{ data: keys }, { data: tenant }] = await Promise.all([
       supabase.rpc("my_permissions", { p_tenant_id: data.tenant_id }),
-      supabase.from("tenants").select("status").eq("id", data.tenant_id).single(),
+      supabase.from("tenants").select("status, owner_user_id").eq("id", data.tenant_id).single(),
     ]);
     const user = auth.session.user;
     setPanel((prev) => ({
@@ -160,6 +165,7 @@ export function PanelLayout() {
       tenantId: data.tenant_id,
       tenantName: data.tenant_name,
       locked: tenant?.status === "locked",
+      isOwner: tenant?.owner_user_id === auth.session.user.id,
       userId: user.id,
       email: user.email ?? "",
       fullName: (user.user_metadata?.full_name as string | undefined) ?? "",
@@ -208,8 +214,11 @@ export function TenantHome() {
     >
       {panel.locked && (
         <Alert title="Firma hesabınız kilitli">
-          Ekibiniz panele ve mobil uygulamaya giriş yapamıyor. Erişimi açmak için Motivera ile
-          iletişime geçin; ödeme ve veri dışa aktarma ekranları yakında burada olacak.
+          Ekibiniz panele ve mobil uygulamaya giriş yapamıyor. Erişimi açmak için{" "}
+          <Link to={`/${panel.slug}/abonelik`} className="font-medium underline underline-offset-4">
+            aboneliğinizi başlatın
+          </Link>{" "}
+          veya Motivera ile iletişime geçin.
         </Alert>
       )}
     </Page>

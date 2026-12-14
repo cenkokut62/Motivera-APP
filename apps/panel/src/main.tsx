@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Navigate, RouterProvider, createBrowserRouter } from "react-router";
 import { App } from "./App";
+import { BillingPage } from "./pages/billing";
 import { AcceptInvitePage, ConfirmEmailPage, ResetPasswordPage } from "./pages/email-link";
 import { ForgotPasswordPage } from "./pages/forgot-password";
 import { LoginPage } from "./pages/login";
@@ -23,6 +24,7 @@ const router = createBrowserRouter([
       { index: true, element: <TenantHome /> },
       { path: "yetkililer", element: <MembersPage /> },
       { path: "roller", element: <RolesPage /> },
+      { path: "abonelik", element: <BillingPage /> },
     ],
   },
   { path: "/:slug/giris", element: <LoginPage /> },

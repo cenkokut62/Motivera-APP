@@ -10,6 +10,18 @@ export interface PolarProduct {
 }
 
 export interface Polar {
+  /** Checkout session URL (expires in 24 h). The tenant id becomes the Polar customer's external id. */
+  createCheckout(c: {
+    productId: string;
+    seats: number;
+    tenantId: string;
+    email: string;
+    successUrl: string;
+    returnUrl: string;
+    ip?: string;
+  }): Promise<string>;
+  /** Customer portal URL for the tenant (manage card, seats, cancel, invoices). */
+  portalUrl(tenantId: string): Promise<string>;
   /** Returns the new product id. */
   createProduct(p: PolarProduct): Promise<string>;
   /** name: the full product name (productName). price replaces the price; subscriptions keep theirs. */
@@ -59,6 +71,31 @@ export function createPolar(
   }
 
   return {
+    async createCheckout(c) {
+      const checkout = await call<{ url: string }>("POST", "/v1/checkouts/", {
+        products: [c.productId],
+        seats: c.seats,
+        external_customer_id: c.tenantId,
+        customer_email: c.email,
+        metadata: { tenant_id: c.tenantId },
+        success_url: c.successUrl,
+        return_url: c.returnUrl,
+        ...(c.ip && { customer_ip_address: c.ip }),
+      });
+      return checkout.url;
+    },
+
+    async portalUrl(tenantId) {
+      const session = await call<{ customer_portal_url: string }>(
+        "POST",
+        "/v1/customer-sessions/",
+        {
+          external_customer_id: tenantId,
+        },
+      );
+      return session.customer_portal_url;
+    },
+
     async createProduct(p) {
       const product = await call<{ id: string }>("POST", "/v1/products/", {
         name: productName(p.name, p.interval),
