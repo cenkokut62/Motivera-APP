@@ -1,12 +1,14 @@
 import { serve } from "@hono/node-server";
 import { createApp } from "./app";
+import { createMailer } from "./mail";
 import { createSmsSender } from "./sms";
-import { createSupabaseBackend } from "./supabase-backend";
+import { createSupabaseAuthBackend, createSupabaseBackend } from "./supabase-backend";
 
 const env = process.env;
 const supabaseReady =
   env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY && env.SUPABASE_SERVICE_ROLE_KEY;
-if (!supabaseReady) console.warn("Supabase env vars missing: /v1/signup answers 503");
+if (!supabaseReady) console.warn("Supabase env vars missing: /v1/signup and /v1/auth answer 503");
+if (!env.RESEND_API_KEY) console.warn("RESEND_API_KEY missing: login lock e-mails are not sent");
 
 const app = createApp({
   signup: supabaseReady
@@ -16,6 +18,14 @@ const app = createApp({
         env.SUPABASE_SERVICE_ROLE_KEY!,
       )
     : null,
+  auth: supabaseReady
+    ? createSupabaseAuthBackend(
+        env.SUPABASE_URL!,
+        env.SUPABASE_PUBLISHABLE_KEY!,
+        env.SUPABASE_SERVICE_ROLE_KEY!,
+      )
+    : null,
+  sendMail: createMailer(env.RESEND_API_KEY),
   sendSms: createSmsSender(env.SMS_PROVIDER),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || undefined,
   allowedOrigins: (env.ALLOWED_ORIGINS ?? "")

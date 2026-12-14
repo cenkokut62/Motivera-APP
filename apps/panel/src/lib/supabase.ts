@@ -1,0 +1,28 @@
+import { createClient } from "@supabase/supabase-js";
+
+// Publishable key only (CLAUDE.md rule 3). The session lives in localStorage (cookie policy lists the key).
+export const supabase = createClient(
+  import.meta.env.VITE_SUPABASE_URL,
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+  // E-mail links carry a token_hash that a page verifies on a click, never a session in the URL.
+  { auth: { detectSessionInUrl: false } },
+);
+
+export const BFF_URL = import.meta.env.VITE_BFF_URL || "https://api.motivera.app";
+
+/** POST to the BFF; network failures come back as { error: "network" }. */
+export async function bffPost<T>(
+  path: string,
+  body: unknown,
+): Promise<{ status: number; data: T }> {
+  try {
+    const res = await fetch(`${BFF_URL}${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    return { status: res.status, data: (await res.json().catch(() => ({}))) as T };
+  } catch {
+    return { status: 0, data: { error: "network" } as T };
+  }
+}

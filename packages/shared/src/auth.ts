@@ -1,0 +1,33 @@
+import { z } from "zod";
+import { passwordSchema } from "./signup";
+import { tenantSlugSchema } from "./tenant-slug";
+
+const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(254)
+  .pipe(z.email("Geçerli bir e-posta adresi yazın"));
+
+/** Panel sign-in (BFF POST /v1/auth/login). The password is not re-validated: old passwords may predate the rules. */
+export const loginSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(1, "Şifrenizi yazın").max(72),
+  slug: tenantSlugSchema,
+  turnstileToken: z.string().min(1, "Güvenlik doğrulamasını tamamlayın"),
+});
+
+/** Password reset request (BFF POST /v1/auth/recover). */
+export const recoverSchema = z.object({
+  email: emailSchema,
+  slug: tenantSlugSchema,
+  turnstileToken: z.string().min(1, "Güvenlik doğrulamasını tamamlayın"),
+});
+
+/** New password on the reset page (panel, Supabase updateUser). */
+export const newPasswordSchema = z
+  .object({ password: passwordSchema, confirm: z.string() })
+  .refine((v) => v.password === v.confirm, {
+    path: ["confirm"],
+    message: "Şifreler aynı değil",
+  });

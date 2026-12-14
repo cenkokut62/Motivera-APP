@@ -32,6 +32,8 @@ function setup(
   };
   const app = createApp({
     signup: backend,
+    auth: null,
+    sendMail: null,
     sendSms,
     smsHookSecret: SECRET,
     allowedOrigins: ["https://motivera.app"],

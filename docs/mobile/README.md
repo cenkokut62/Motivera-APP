@@ -34,7 +34,13 @@ Yetki kontrolü sunucudadır (RLS ve `private.has_permission`); mobil yalnızca 
 
 Birden fazla `tenants` satırı dönerse firma seçim ekranı gösterilir (karar dokümanı §13).
 
+## Web paneli girişi (mobili etkilemez)
+
+Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde Supabase Auth'a telefon + şifre ile doğrudan bağlanır. `public.panel_access(slug)` fonksiyonu web paneli içindir, mobil kullanmaz. Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
+
 ## Değişiklik günlüğü
+
+- **2026-12-14** — Web paneli girişi (PR 1.3a): yeni BFF uçları ve `public.panel_access(slug)`; giriş kilidi tablosu `private.login_failures` istemciden okunmaz. Yeni ayrılmış firma adresleri: `dogrula`, `sifre-yenile`, `sifremi-unuttum`. Mobil sözleşmede değişiklik yok.
 
 - **2026-12-14** — Supabase Auth CAPTCHA açıldı: mobil Auth çağrıları Turnstile token'ı göndermeli. SMS hook ucu eklendi (sağlayıcı yok, 503). Yeni tablo `tenant_signups` mobilden okunmaz. Şifre kuralı: en az 10 karakter, büyük/küçük harf ve rakam.
 - **2026-12-14** — RLS okuma politikaları birleştirildi, indeks eklendi. Mobil sözleşmede değişiklik yok.

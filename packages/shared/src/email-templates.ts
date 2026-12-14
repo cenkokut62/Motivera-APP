@@ -1,0 +1,90 @@
+// System e-mail registry. Every e-mail the system sends is declared here with its placeholders.
+// PR 1.6 moves the subject/body into the database for HQ editing; the keys and placeholders stay here
+// so the editor knows what each template may use. Add a new e-mail or variable here first.
+
+export interface EmailPlaceholder {
+  /** Shown to HQ editors. */
+  label: string;
+  /** Used by the live preview. */
+  example: string;
+}
+
+export interface EmailTemplate<P extends string = string> {
+  name: string;
+  /** Who gets it and when. */
+  description: string;
+  placeholders: Record<P, EmailPlaceholder>;
+  subject: string;
+  html: string;
+  text: string;
+}
+
+const layout = (body: string) => `<!doctype html>
+<html lang="tr">
+<body style="margin:0;padding:0;background:#F4F3F9;font-family:'IBM Plex Sans',Arial,sans-serif;color:#06123C">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#FFFFFF;border:1px solid #E7E6F0;border-radius:10px">
+        <tr><td style="padding:32px 32px 8px;font-size:18px;font-weight:600;letter-spacing:-0.01em">Motivera</td></tr>
+${body}
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>
+`;
+
+export const EMAIL_TEMPLATES = {
+  login_locked: {
+    name: "Giriş kilidi bildirimi",
+    description:
+      "Bir panel hesabında 5 hatalı giriş denemesi olunca hesap sahibine gider (doc §16).",
+    placeholders: {
+      lockedUntil: { label: "Kilidin açılacağı zaman", example: "14.12.2026 15:30" },
+      resetUrl: {
+        label: "Şifre sıfırlama sayfası",
+        example: "https://panel.motivera.app/kaya-tekstil/sifremi-unuttum",
+      },
+    },
+    subject: "Motivera hesabınızda hatalı giriş denemeleri",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Girişiniz geçici olarak kilitlendi</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Hesabınıza art arda hatalı şifreyle giriş denendi. Güvenliğiniz için girişi {{lockedUntil}} saatine kadar durdurduk.</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Denemeleri siz yapmadıysanız şifrenizi değiştirmenizi öneririz.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{resetUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Şifremi sıfırla</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu e-posta bir güvenlik bildirimidir; yanıtlamanız gerekmez.</td></tr>`),
+    text: `Girişiniz geçici olarak kilitlendi
+
+Hesabınıza art arda hatalı şifreyle giriş denendi. Güvenliğiniz için girişi {{lockedUntil}} saatine kadar durdurduk.
+
+Denemeleri siz yapmadıysanız şifrenizi değiştirmenizi öneririz: {{resetUrl}}
+
+Bu e-posta bir güvenlik bildirimidir; yanıtlamanız gerekmez.`,
+  } satisfies EmailTemplate<"lockedUntil" | "resetUrl">,
+} as const;
+
+export type EmailTemplateKey = keyof typeof EMAIL_TEMPLATES;
+export type EmailVars<K extends EmailTemplateKey> = Record<
+  keyof (typeof EMAIL_TEMPLATES)[K]["placeholders"],
+  string
+>;
+
+const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** Replaces {{name}} with the value; HTML-escaped in the html part. Unknown names throw. */
+export function renderEmail<K extends EmailTemplateKey>(key: K, vars: EmailVars<K>) {
+  const t: EmailTemplate = EMAIL_TEMPLATES[key];
+  const fill = (src: string, esc: (s: string) => string) =>
+    src.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, name: string) => {
+      const v = (vars as Record<string, string>)[name];
+      if (v === undefined || !(name in t.placeholders))
+        throw new Error(`email ${key}: unknown placeholder ${name}`);
+      return esc(v);
+    });
+  return {
+    subject: fill(t.subject, (s) => s),
+    html: fill(t.html, escapeHtml),
+    text: fill(t.text, (s) => s),
+  };
+}
