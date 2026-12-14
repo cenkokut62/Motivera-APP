@@ -17,6 +17,7 @@ import {
 import {
   ChevronDown,
   CreditCard,
+  IdCard,
   LayoutDashboard,
   LogOut,
   Network,
@@ -40,6 +41,13 @@ const NAV: {
   group: string;
 }[] = [
   { to: "", label: "Genel bakış", icon: <LayoutDashboard />, group: "" },
+  {
+    to: "personel",
+    label: "Personel",
+    icon: <IdCard />,
+    permission: "employees.view",
+    group: "Şirket",
+  },
   { to: "organizasyon", label: "Organizasyon", icon: <Network />, group: "Şirket" },
   {
     to: "yetkililer",
@@ -83,7 +91,7 @@ export function PanelFrame({
         render: ({ className, children: inner, onNavigate }) => (
           <NavLink
             to={`/${panel.slug}${n.to ? `/${n.to}` : ""}`}
-            end
+            end={!n.to}
             onClick={onNavigate}
             className={({ isActive }) => className(isActive)}
           >
@@ -95,7 +103,8 @@ export function PanelFrame({
 
   const here = NAV.find((n) => {
     const path = `/${panel.slug}${n.to ? `/${n.to}` : ""}`;
-    return location.pathname.replace(/\/$/, "") === path;
+    const current = location.pathname.replace(/\/$/, "");
+    return current === path || (n.to !== "" && current.startsWith(`${path}/`));
   });
   const name = panel.fullName || panel.email;
 

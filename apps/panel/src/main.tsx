@@ -3,7 +3,9 @@ import { createRoot } from "react-dom/client";
 import { Navigate, RouterProvider, createBrowserRouter } from "react-router";
 import { App } from "./App";
 import { BillingPage } from "./pages/billing";
+import { EmployeeCardPage } from "./pages/employee-card";
 import { AcceptInvitePage, ConfirmEmailPage, ResetPasswordPage } from "./pages/email-link";
+import { EmployeesPage } from "./pages/employees";
 import { ForgotPasswordPage } from "./pages/forgot-password";
 import { LoginPage } from "./pages/login";
 import { MembersPage } from "./pages/members";
@@ -25,6 +27,9 @@ const router = createBrowserRouter([
       { index: true, element: <TenantHome /> },
       { path: "yetkililer", element: <MembersPage /> },
       { path: "roller", element: <RolesPage /> },
+      { path: "personel", element: <EmployeesPage /> },
+      { path: "personel/yeni", element: <EmployeeCardPage /> },
+      { path: "personel/:employeeId", element: <EmployeeCardPage /> },
       { path: "organizasyon", element: <OrganizationPage /> },
       { path: "abonelik", element: <BillingPage /> },
     ],
@@ -56,6 +61,24 @@ const router = createBrowserRouter([
               path: "organizasyon",
               lazy: async () => ({
                 Component: (await import("./pages/dev-preview")).PreviewOrganization,
+              }),
+            },
+            {
+              path: "personel",
+              lazy: async () => ({
+                Component: (await import("./pages/dev-preview")).PreviewEmployees,
+              }),
+            },
+            {
+              path: "personel/yeni",
+              lazy: async () => ({
+                Component: (await import("./pages/dev-preview")).PreviewEmployeeCard,
+              }),
+            },
+            {
+              path: "personel/:employeeId",
+              lazy: async () => ({
+                Component: (await import("./pages/dev-preview")).PreviewEmployeeCard,
               }),
             },
             {

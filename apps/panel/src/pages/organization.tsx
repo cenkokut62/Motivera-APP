@@ -28,6 +28,7 @@ import { MapPin, MoreHorizontal, PencilLine, Plus, Trash2 } from "lucide-react";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { type PanelState, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { staffing } from "./org-chart/layout";
 import { OrgChart } from "./org-chart/org-chart";
 
 interface Named {
@@ -40,8 +41,10 @@ export interface OrgData {
   departments: (Named & { organization_id: string })[];
   teams: (Named & { department_id: string })[];
   positions: Position[];
+  /** People holding each position (not left); null when the viewer lacks employees.view. */
+  filled: Record<string, number> | null;
 }
-interface Position extends Named {
+export interface Position extends Named {
   department_id: string;
   team_id: string | null;
   location_id: string | null;
@@ -71,7 +74,7 @@ const IN_USE: Record<Kind, string> = {
   location: "Bu lokasyonda pozisyon var. Önce pozisyonların lokasyonunu değiştirin.",
   department: "Önce bu departmandaki pozisyonları ve ekipleri silin.",
   team: "Bu ekipte pozisyon var. Önce pozisyonların ekibini değiştirin.",
-  position: "Bu pozisyon silinemedi.",
+  position: "Bu pozisyonda personel var. Önce personelin pozisyonunu değiştirin.",
 };
 const DELETE_LABEL: Record<Kind, string> = {
   organization: "Organizasyonu sil",
@@ -90,7 +93,7 @@ function writeError(kind: Kind, error: { code?: string; message: string }) {
   return "Değişiklik kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.";
 }
 
-async function loadOrg(tenantId: string): Promise<OrgData> {
+export async function loadOrg(tenantId: string, withStaff: boolean): Promise<OrgData> {
   const q = (t: string, cols: string) =>
     supabase.from(t).select(cols).eq("tenant_id", tenantId).order("name");
   const res = await Promise.all([
@@ -103,7 +106,25 @@ async function loadOrg(tenantId: string): Promise<OrgData> {
   const failed = res.find((r) => r.error);
   if (failed) throw failed.error;
   const [organizations, locations, departments, teams, positions] = res.map((r) => r.data ?? []);
-  return { organizations, locations, departments, teams, positions } as unknown as OrgData;
+  let filled: Record<string, number> | null = null;
+  if (withStaff) {
+    const staff = await supabase
+      .from("employees")
+      .select("position_id")
+      .eq("tenant_id", tenantId)
+      .neq("status", "left");
+    if (staff.error) throw staff.error;
+    filled = {};
+    for (const e of staff.data ?? []) filled[e.position_id] = (filled[e.position_id] ?? 0) + 1;
+  }
+  return {
+    organizations,
+    locations,
+    departments,
+    teams,
+    positions,
+    filled,
+  } as unknown as OrgData;
 }
 
 /** /:slug/organizasyon — organizations, locations, departments, teams and positions (doc §4). */
@@ -114,7 +135,7 @@ export function OrganizationPage() {
 
   useEffect(() => {
     let cancelled = false;
-    loadOrg(panel.tenantId).then(
+    loadOrg(panel.tenantId, panel.permissions.has("employees.view")).then(
       (d) => {
         if (cancelled) return;
         setData(d);
@@ -126,7 +147,7 @@ export function OrganizationPage() {
       cancelled = true;
     };
     // revision grows on every structure change in the tenant
-  }, [panel.tenantId, panel.revision]);
+  }, [panel.tenantId, panel.revision, panel.permissions]);
 
   return <OrganizationView panel={panel} data={data} failed={failed} />;
 }
@@ -200,12 +221,16 @@ export function OrganizationView({
         id: "headcount",
         header: "Kadro",
         sortFn: "alphanumeric",
-        cell: ({ row }) =>
-          row.original.headcount ? (
-            <span className="tabular-nums">{row.original.headcount} kişi</span>
-          ) : (
-            <span className="text-foreground-muted">Sınırsız</span>
-          ),
+        cell: ({ row }) => {
+          const p = row.original;
+          const s = staffing(p.headcount, data?.filled ? (data.filled[p.id] ?? 0) : null);
+          return (
+            <span className={cn("tabular-nums", s.over && "font-medium text-warning")}>
+              {s.text}
+              {s.over && <span className="sr-only"> (kadro aşıldı)</span>}
+            </span>
+          );
+        },
       }),
       h.accessor((p) => parentLabel(p.parent_position_id) ?? "", {
         id: "parent",

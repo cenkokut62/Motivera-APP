@@ -1,0 +1,304 @@
+import type { BadgeTone } from "@motivera/ui";
+import type { OrgData } from "./organization";
+
+export const STATUS: Record<string, { label: string; tone: BadgeTone }> = {
+  active: { label: "Aktif", tone: "success" },
+  on_leave: { label: "İzinde", tone: "accent" },
+  suspended: { label: "Askıda", tone: "warning" },
+  leaving: { label: "Ayrılış sürecinde", tone: "warning" },
+  left: { label: "Ayrıldı", tone: "neutral" },
+};
+
+/** How employee_managers found the line manager (migration employees_core). */
+export type ManagerSource = "direct" | "position" | "top" | "ambiguous";
+
+export const fullName = (e: { first_name: string; last_name: string }) =>
+  `${e.first_name} ${e.last_name}`;
+
+// Columns the panel may write (grants in migration employees_core).
+export const EMPLOYEE_KEYS = [
+  "first_name",
+  "last_name",
+  "employee_no",
+  "title",
+  "position_id",
+  "location_id",
+  "manager_employee_id",
+  "deputy_employee_id",
+  "hire_date",
+  "group_seniority_date",
+  "contract_type",
+  "contract_end_date",
+  "probation_end_date",
+  "work_mode",
+  "status",
+  "leave_date",
+  "leave_reason",
+  "work_email",
+  "extension",
+] as const;
+export const PERSONAL_KEYS = [
+  "mobile_phone",
+  "personal_email",
+  "birth_date",
+  "gender",
+  "nationality",
+  "marital_status",
+  "children_count",
+  "city",
+  "district",
+  "address",
+] as const;
+export type Key = (typeof EMPLOYEE_KEYS)[number] | (typeof PERSONAL_KEYS)[number];
+export type Form = Record<Key, string>;
+export const isPersonal = (k: Key) => (PERSONAL_KEYS as readonly string[]).includes(k);
+
+const CONTRACT = {
+  indefinite: "Belirsiz süreli",
+  fixed_term: "Belirli süreli",
+  part_time: "Kısmi süreli",
+  intern: "Stajyer",
+  consultant: "Danışman",
+};
+const WORK_MODE = { office: "Ofiste", hybrid: "Hibrit", remote: "Uzaktan", field: "Sahada" };
+const GENDER = { female: "Kadın", male: "Erkek", unspecified: "Belirtmek istemiyor" };
+const MARITAL = { single: "Bekâr", married: "Evli", divorced: "Boşanmış", widowed: "Dul" };
+export const NONE = "none";
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+type Row = Record<string, string | number | null>;
+interface Person {
+  id: string;
+  first_name: string;
+  last_name: string;
+  status: string;
+}
+export interface CardData {
+  /** null on the new-employee form. */
+  employee: (Row & { id: string; avatar_path: string | null }) | null;
+  /** null when the viewer lacks employees.personal.view. */
+  personal: Row | null;
+  people: Person[];
+  manager: { manager_employee_id: string | null; source: ManagerSource } | null;
+  org: OrgData;
+  avatarUrl?: string;
+}
+
+export interface Ctx {
+  form: Form;
+  data: CardData;
+  isNew: boolean;
+}
+export interface Spec {
+  key: Key;
+  label: string;
+  kind?: "date" | "email" | "phone" | "select" | "number";
+  options?: (c: Ctx) => [string, string][];
+  /** Label of the empty choice; a select without it always needs a value. */
+  none?: (c: Ctx) => string;
+  required?: boolean;
+  hint?: string;
+  show?: (c: Ctx) => boolean;
+  max?: number;
+  wide?: boolean;
+}
+
+const list = (o: Record<string, string>) => Object.entries(o);
+export const positionOf = (c: Ctx) => c.data.org.positions.find((p) => p.id === c.form.position_id);
+const others = (c: Ctx): [string, string][] =>
+  c.data.people
+    .filter((p) => p.id !== c.data.employee?.id && p.status !== "left")
+    .map((p) => [p.id, fullName(p)]);
+const leaving = (c: Ctx) => !c.isNew && ["leaving", "left"].includes(c.form.status);
+
+function managerLabel(c: Ctx) {
+  const m = c.data.manager;
+  if (!m || c.isNew) return "Pozisyondan belirlenir";
+  if (m.source === "top") return "Yok (en üst pozisyon)";
+  if (m.source === "ambiguous") return "Pozisyondan: belirsiz";
+  const boss = c.data.people.find((p) => p.id === m.manager_employee_id);
+  return m.source === "position" && boss
+    ? `Pozisyondan: ${fullName(boss)}`
+    : "Pozisyondan belirlenir";
+}
+
+export const SECTIONS: { title: string; fields: Spec[] }[] = [
+  {
+    title: "Kimlik",
+    fields: [
+      { key: "first_name", label: "Ad", required: true, max: 100 },
+      { key: "last_name", label: "Soyad", required: true, max: 100 },
+      { key: "employee_no", label: "Sicil no", required: true, max: 50, hint: "Firmada tekil" },
+      { key: "title", label: "Unvan", max: 100, hint: "Boşsa pozisyon adı görünür" },
+    ],
+  },
+  {
+    title: "Organizasyon",
+    fields: [
+      {
+        key: "position_id",
+        label: "Pozisyon",
+        kind: "select",
+        required: true,
+        wide: true,
+        hint: "Departman ve ekip pozisyondan gelir.",
+        options: ({ data: { org } }) =>
+          org.positions.map((p) => [
+            p.id,
+            `${p.name} · ${org.departments.find((d) => d.id === p.department_id)?.name ?? ""}`,
+          ]),
+      },
+      {
+        key: "location_id",
+        label: "Lokasyon",
+        kind: "select",
+        options: (c) => {
+          const org = c.data.org;
+          const dept = org.departments.find((d) => d.id === positionOf(c)?.department_id);
+          return org.locations
+            .filter((l) => l.organization_id === dept?.organization_id)
+            .map((l) => [l.id, l.name]);
+        },
+        none: (c) =>
+          `Pozisyondan: ${c.data.org.locations.find((l) => l.id === positionOf(c)?.location_id)?.name ?? "belirtilmedi"}`,
+      },
+      {
+        key: "manager_employee_id",
+        label: "Doğrudan yönetici",
+        kind: "select",
+        options: others,
+        none: managerLabel,
+        hint: "Boşsa bağlı pozisyondaki kişidir.",
+      },
+      {
+        key: "deputy_employee_id",
+        label: "Vekil",
+        kind: "select",
+        options: others,
+        none: () => "Yok",
+      },
+    ],
+  },
+  {
+    title: "İstihdam",
+    fields: [
+      { key: "hire_date", label: "İşe giriş tarihi", kind: "date", required: true },
+      {
+        key: "group_seniority_date",
+        label: "Grup kıdem tarihi",
+        kind: "date",
+        hint: "Grup şirketlerindeki ilk giriş",
+      },
+      {
+        key: "contract_type",
+        label: "Sözleşme tipi",
+        kind: "select",
+        required: true,
+        options: () => list(CONTRACT),
+      },
+      {
+        key: "contract_end_date",
+        label: "Sözleşme bitiş tarihi",
+        kind: "date",
+        show: (c) => c.form.contract_type === "fixed_term",
+      },
+      { key: "probation_end_date", label: "Deneme süresi bitişi", kind: "date" },
+      {
+        key: "work_mode",
+        label: "Çalışma şekli",
+        kind: "select",
+        options: () => list(WORK_MODE),
+        none: () => "Belirtilmedi",
+      },
+      {
+        key: "status",
+        label: "Durum",
+        kind: "select",
+        required: true,
+        options: () => Object.entries(STATUS).map(([k, s]) => [k, s.label]),
+        show: (c) => !c.isNew,
+      },
+      { key: "leave_date", label: "Ayrılış tarihi", kind: "date", show: leaving },
+      {
+        key: "leave_reason",
+        label: "SGK çıkış kodu",
+        max: 2,
+        hint: "İki hane. Örnek: 03",
+        show: leaving,
+      },
+    ],
+  },
+  {
+    title: "İletişim",
+    fields: [
+      { key: "mobile_phone", label: "Cep telefonu", kind: "phone", required: true },
+      { key: "work_email", label: "İş e-postası", kind: "email", max: 254 },
+      { key: "personal_email", label: "Kişisel e-posta", kind: "email", max: 254 },
+      { key: "extension", label: "Dahili", max: 20 },
+    ],
+  },
+  {
+    title: "Kişisel bilgiler",
+    fields: [
+      { key: "birth_date", label: "Doğum tarihi", kind: "date" },
+      {
+        key: "gender",
+        label: "Cinsiyet",
+        kind: "select",
+        options: () => list(GENDER),
+        none: () => "Belirtilmedi",
+      },
+      { key: "nationality", label: "Uyruk", max: 2, hint: "Ülke kodu. Örnek: TR" },
+      {
+        key: "marital_status",
+        label: "Medeni durum",
+        kind: "select",
+        options: () => list(MARITAL),
+        none: () => "Belirtilmedi",
+      },
+      { key: "children_count", label: "Çocuk sayısı", kind: "number" },
+      { key: "city", label: "İl", max: 100 },
+      { key: "district", label: "İlçe", max: 100 },
+      { key: "address", label: "Adres", max: 500, wide: true },
+    ],
+  },
+];
+
+export function toForm(d: CardData): Form {
+  const f = {} as Form;
+  for (const k of [...EMPLOYEE_KEYS, ...PERSONAL_KEYS]) {
+    const v = isPersonal(k) ? d.personal?.[k] : d.employee?.[k];
+    f[k] = v == null ? "" : String(v);
+  }
+  if (!d.employee) {
+    f.contract_type = "indefinite";
+    f.status = "active";
+  }
+  return f;
+}
+
+/** Field errors before anything is sent; the database checks the same rules again. */
+export function validate(f: Form, visible: (k: Key) => boolean, isNew: boolean) {
+  const e: Partial<Record<Key, string>> = {};
+  const need = (k: Key, msg = "Zorunlu alan") => {
+    if (visible(k) && !f[k].trim()) e[k] = msg;
+  };
+  for (const s of SECTIONS) for (const x of s.fields) if (x.required) need(x.key);
+  if (visible("mobile_phone") && !f.mobile_phone) e.mobile_phone = "Geçerli bir cep telefonu yazın";
+  if (f.contract_type === "fixed_term")
+    need("contract_end_date", "Belirli süreli sözleşmede zorunlu");
+  if (!isNew && f.status === "left") {
+    need("leave_date", "Ayrılan personelde zorunlu");
+    need("leave_reason", "Ayrılan personelde zorunlu");
+  }
+  if (f.leave_reason && !/^\d{2}$/.test(f.leave_reason)) e.leave_reason = "İki haneli kod yazın";
+  for (const k of ["work_email", "personal_email"] as const)
+    if (f[k] && !EMAIL.test(f[k])) e[k] = "Geçerli bir e-posta adresi yazın";
+  for (const k of ["contract_end_date", "probation_end_date", "leave_date"] as const)
+    if (f[k] && f.hire_date && f[k] < f.hire_date) e[k] = "İşe giriş tarihinden önce olamaz";
+  if (f.nationality && !/^[A-Z]{2}$/.test(f.nationality)) e.nationality = "İki harfli ülke kodu";
+  if (f.children_count && !(Number(f.children_count) >= 0 && Number(f.children_count) <= 30))
+    e.children_count = "0 ile 30 arasında";
+  return e;
+}

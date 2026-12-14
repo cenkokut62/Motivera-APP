@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OrgData } from "../organization";
-import { layoutOrg, locationCode } from "./layout";
+import { layoutOrg, locationCode, staffing } from "./layout";
 
 const pos = (
   id: string,
@@ -37,6 +37,7 @@ const data: OrgData = {
     pos("ss", "sat", "bs", "bayi", "Saha Satış Uzmanı"),
     pos("dp", "lj", "gm", null, "Depo Şefi"),
   ],
+  filled: null,
 };
 
 describe("layoutOrg", () => {
@@ -88,5 +89,17 @@ describe("locationCode", () => {
   it("uses the first three letters of the first word, Turkish upper case", () => {
     expect(locationCode("İstanbul Merkez")).toBe("İST");
     expect(locationCode("izmir Fabrika")).toBe("İZM");
+  });
+});
+
+describe("staffing", () => {
+  it("shows the plan when people are not visible", () => {
+    expect(staffing(3, null)).toEqual({ text: "Kadro 3", over: false });
+    expect(staffing(null, null)).toEqual({ text: "Kadro sınırsız", over: false });
+  });
+  it("counts holders and flags a position over its headcount", () => {
+    expect(staffing(2, 2)).toEqual({ text: "2 / 2 dolu", over: false });
+    expect(staffing(2, 3)).toEqual({ text: "3 / 2 dolu", over: true });
+    expect(staffing(null, 5)).toEqual({ text: "5 kişi · kadro sınırsız", over: false });
   });
 });
