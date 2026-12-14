@@ -234,7 +234,7 @@ function TrialNotice({ panel }: { panel: PanelState }) {
   if (daysLeft > 7 || daysLeft < 1) return null;
   const when = daysLeft === 1 ? "bugün" : `${daysLeft} gün sonra`;
   return (
-    <div className="mx-auto w-full max-w-[1200px] px-4 pt-6 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-[1440px] px-4 pt-6 sm:px-6 lg:px-8">
       <Alert tone="info">
         Deneme süreniz {when} bitiyor. Sonrasında ekibiniz panele ve mobil uygulamaya giriş yapamaz.{" "}
         {panel.isOwner ? (
