@@ -36616,6 +36616,66 @@ Bu firmay\u0131 tan\u0131m\u0131yorsan\u0131z e-postay\u0131 yok sayabilir veya 
 Motivera HQ paneline eri\u015Fiminiz a\xE7\u0131ld\u0131. Mevcut \u015Fifrenizle giri\u015F yap\u0131n; ilk giri\u015Fte iki ad\u0131ml\u0131 do\u011Frulamay\u0131 kurman\u0131z istenir: {{loginUrl}}
 
 Bunu beklemiyorsan\u0131z Motivera ekibine haber verin.`
+  },
+  trial_reminder: {
+    name: "Deneme biti\u015F hat\u0131rlatmas\u0131",
+    description: "Deneme s\xFCr\xFCm\xFCndeki firman\u0131n sahibine denemenin 7., 11., 13. ve 14. g\xFCn\xFCnde gider (doc \xA714.3).",
+    placeholders: {
+      tenantName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
+      daysLeft: { label: "Kalan g\xFCn", example: "4" },
+      endDate: { label: "Denemenin bitti\u011Fi g\xFCn", example: "28 Aral\u0131k 2026" },
+      billingUrl: {
+        label: "Abonelik sayfas\u0131",
+        example: "https://panel.motivera.app/kaya-tekstil/abonelik"
+      }
+    },
+    subject: "{{tenantName}}: deneme s\xFCrenizin bitmesine {{daysLeft}} g\xFCn kald\u0131",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Deneme s\xFCrenizin bitmesine {{daysLeft}} g\xFCn kald\u0131</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}} i\xE7in Motivera denemesi {{endDate}} tarihinde bitiyor. Bu tarihten sonra ekibiniz panele ve mobil uygulamaya giri\u015F yapamaz.</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Kesintisiz devam etmek i\xE7in paketinizi se\xE7ip aboneli\u011Finizi ba\u015Flat\u0131n. Verileriniz oldu\u011Fu gibi kal\u0131r.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{billingUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Aboneli\u011Fi ba\u015Flat</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z.</td></tr>`),
+    text: `Deneme s\xFCrenizin bitmesine {{daysLeft}} g\xFCn kald\u0131
+
+{{tenantName}} i\xE7in Motivera denemesi {{endDate}} tarihinde bitiyor. Bu tarihten sonra ekibiniz panele ve mobil uygulamaya giri\u015F yapamaz.
+
+Kesintisiz devam etmek i\xE7in paketinizi se\xE7ip aboneli\u011Finizi ba\u015Flat\u0131n: {{billingUrl}}
+
+Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z.`
+  },
+  locked_reminder: {
+    name: "Kilitli hesap hat\u0131rlatmas\u0131",
+    description: "Kilitli firman\u0131n sahibine kilidin 1., 15., 25. ve 29. g\xFCn\xFCnde gider; 30. g\xFCnden sonra veriler anonimle\u015Ftirme s\u0131ras\u0131na al\u0131n\u0131r (doc \xA714.3).",
+    placeholders: {
+      tenantName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
+      queueDate: {
+        label: "Verilerin anonimle\u015Ftirme s\u0131ras\u0131na al\u0131naca\u011F\u0131 g\xFCn",
+        example: "13 Ocak 2027"
+      },
+      billingUrl: {
+        label: "Abonelik sayfas\u0131",
+        example: "https://panel.motivera.app/kaya-tekstil/abonelik"
+      }
+    },
+    subject: "{{tenantName}}: Motivera hesab\u0131n\u0131z kilitli",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Motivera hesab\u0131n\u0131z kilitli</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}} hesab\u0131 kilitli; ekibiniz panele ve mobil uygulamaya giri\u015F yapam\u0131yor. Firma sahibi olarak giri\u015F yap\u0131p aboneli\u011Fi ba\u015Flatabilir veya verilerinizi d\u0131\u015Fa aktarabilirsiniz.</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Hesap {{queueDate}} tarihine kadar a\xE7\u0131lmazsa verileriniz anonimle\u015Ftirme s\u0131ras\u0131na al\u0131n\u0131r.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{billingUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Aboneli\u011Fi ba\u015Flat</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z. Sorunuz varsa destek@motivera.app adresine yaz\u0131n.</td></tr>`),
+    text: `Motivera hesab\u0131n\u0131z kilitli
+
+{{tenantName}} hesab\u0131 kilitli; ekibiniz panele ve mobil uygulamaya giri\u015F yapam\u0131yor. Firma sahibi olarak giri\u015F yap\u0131p aboneli\u011Fi ba\u015Flatabilir veya verilerinizi d\u0131\u015Fa aktarabilirsiniz.
+
+Hesap {{queueDate}} tarihine kadar a\xE7\u0131lmazsa verileriniz anonimle\u015Ftirme s\u0131ras\u0131na al\u0131n\u0131r.
+
+Aboneli\u011Fi ba\u015Flat\u0131n: {{billingUrl}}
+
+Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z. Sorunuz varsa destek@motivera.app adresine yaz\u0131n.`
   }
 };
 var escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -36895,6 +36955,55 @@ function polarWebhookRoutes(secret, backend, now) {
       modifiedAt: d.modified_at ?? d.created_at ?? (/* @__PURE__ */ new Date()).toISOString()
     });
     return c.body(null, 202);
+  });
+  return app2;
+}
+
+// src/routes/cron.ts
+import { timingSafeEqual as timingSafeEqual2 } from "node:crypto";
+var day = new Intl.DateTimeFormat("tr-TR", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Europe/Istanbul"
+});
+function sameSecret(given, secret) {
+  const a = Buffer.from(given ?? "");
+  const b = Buffer.from(secret);
+  return a.length === b.length && timingSafeEqual2(a, b);
+}
+function cronRoutes(secret, backend, sendMail, panelUrl) {
+  const app2 = new Hono3();
+  app2.post("/lifecycle", async (c) => {
+    if (!secret || !backend || !sendMail) return c.json({ error: "unavailable" }, 503);
+    if (!sameSecret(c.req.header("authorization")?.replace(/^Bearer /, ""), secret))
+      return c.json({ error: "unauthorized" }, 401);
+    let sent = 0;
+    let failed = 0;
+    for (const n of await backend.claim()) {
+      const billingUrl = `${panelUrl}/${n.slug}/abonelik`;
+      try {
+        if (n.kind === "trial")
+          await sendMail(n.ownerEmail, "trial_reminder", {
+            tenantName: n.tenantName,
+            daysLeft: String(15 - n.day),
+            endDate: day.format(new Date(n.deadline)),
+            billingUrl
+          });
+        else
+          await sendMail(n.ownerEmail, "locked_reminder", {
+            tenantName: n.tenantName,
+            queueDate: day.format(new Date(n.deadline)),
+            billingUrl
+          });
+        sent++;
+      } catch (err) {
+        failed++;
+        console.error("cron lifecycle: send failed", err.message);
+        await backend.release(n).catch(() => void 0);
+      }
+    }
+    return c.json({ sent, failed });
   });
   return app2;
 }
@@ -37372,6 +37481,10 @@ function createApp(deps) {
   app2.route(
     "/v1/webhooks/polar",
     polarWebhookRoutes(deps.polarWebhookSecret, deps.billing ?? null, deps.now)
+  );
+  app2.route(
+    "/v1/cron",
+    cronRoutes(deps.cronSecret, deps.lifecycle ?? null, deps.sendMail, deps.panelUrl)
   );
   app2.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret, deps.sendSms, deps.now));
   return app2;
@@ -46066,6 +46179,36 @@ function createSupabaseBillingBackend(url2, secretKey) {
     }
   };
 }
+function createSupabaseLifecycleBackend(url2, secretKey) {
+  const admin = createClient(url2, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
+  return {
+    async claim() {
+      const { data, error: error62 } = await admin.rpc("claim_tenant_notices");
+      if (error62) throw error62;
+      return (data ?? []).map((r) => ({
+        tenantId: r.tenant_id,
+        tenantName: r.tenant_name,
+        slug: r.slug,
+        ownerEmail: r.owner_email,
+        kind: r.kind,
+        ref: r.ref,
+        day: r.day,
+        deadline: r.deadline
+      }));
+    },
+    async release(n) {
+      const { error: error62 } = await admin.rpc("release_tenant_notice", {
+        p_tenant_id: n.tenantId,
+        p_kind: n.kind,
+        p_ref: n.ref,
+        p_day: n.day
+      });
+      if (error62) throw error62;
+    }
+  };
+}
 
 // src/index.ts
 var env = process.env;
@@ -46074,6 +46217,7 @@ if (!supabaseReady) console.warn("Supabase env vars missing: /v1/signup and /v1/
 if (!env.POLAR_ACCESS_TOKEN) console.warn("POLAR_ACCESS_TOKEN missing: /v1/hq/plans answers 503");
 if (!env.POLAR_WEBHOOK_SECRET)
   console.warn("POLAR_WEBHOOK_SECRET missing: /v1/webhooks/polar answers 503");
+if (!env.CRON_SECRET) console.warn("CRON_SECRET missing: /v1/cron/lifecycle answers 503");
 if (!env.RESEND_API_KEY) console.warn("RESEND_API_KEY missing: login lock e-mails are not sent");
 var app = createApp({
   signup: supabaseReady ? createSupabaseBackend(
@@ -46104,6 +46248,8 @@ var app = createApp({
   polar: createPolar(env.POLAR_ACCESS_TOKEN, env.POLAR_SERVER),
   billing: supabaseReady ? createSupabaseBillingBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
   polarWebhookSecret: env.POLAR_WEBHOOK_SECRET || void 0,
+  lifecycle: supabaseReady ? createSupabaseLifecycleBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
+  cronSecret: env.CRON_SECRET || void 0,
   sendMail: createMailer(env.RESEND_API_KEY),
   sendSms: createSmsSender(env.SMS_PROVIDER),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || void 0,
