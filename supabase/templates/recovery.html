@@ -8,7 +8,7 @@
         <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Şifrenizi sıfırlayın</td></tr>
         <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Motivera hesabınız için şifre sıfırlama isteği aldık. Yeni şifrenizi belirlemek için aşağıdaki bağlantıyı kullanın.</td></tr>
         <tr><td style="padding:24px 32px 0">
-          <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Yeni şifre belirle</a>
+          <a href="{{ .RedirectTo }}/sifre-yenile?token_hash={{ .TokenHash }}&amp;type=recovery" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Yeni şifre belirle</a>
         </td></tr>
         <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz. Bağlantı tek kullanımlıktır ve 1 saat geçerlidir.</td></tr>
       </table>

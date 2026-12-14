@@ -6,12 +6,10 @@ export function App() {
       <img src={logo} alt="Motivera" className="h-8 w-auto self-start" />
       <div className="flex flex-col gap-2">
         <h1 className="font-heading text-3xl font-semibold tracking-tight">Firma paneli</h1>
-        <p className="text-foreground-muted">
-          Firma yetkilileri izin, avans ve personel süreçlerini buradan yönetecek.
-        </p>
+        <p className="text-foreground-muted">Firmanızın paneline, firmanıza özel adresle girin.</p>
       </div>
       <p className="border-l-2 border-primary pl-3 font-mono text-sm text-foreground-muted">
-        Kurulum aşamasında
+        panel.motivera.app/firma-adresi
       </p>
     </main>
   );

@@ -316,7 +316,8 @@ Tüm modüller flow motoru üzerinde kurulur.
 - **Sessiz saatler:** Kritik olmayan bildirimler mesai dışında ertelenir.
 - **Deep link:** Push bildirimine dokunulunca mobil uygulama ilgili kaydın ekranında açılır.
 - **Kotalar:** SMS ve sesli arama paket bazlı kotaya tabidir.
-- **E-posta teslim edilebilirliği:** SPF, DKIM ve DMARC kayıtları doğrulanır, sistem e-postaları ile ticari e-postalar ayrı gönderim akışlarında tutulur.
+- **E-posta teslim edilebilirliği:** SPF, DKIM ve DMARC kayıtları doğrulanır, sistem e-postaları ile ticari e-postalar ayrı gönderim akışlarında tutulur. Resend'de açılma ve tıklama izleme kapalıdır (bağlantılar yeniden yazılmaz). E-postadaki bağlantılar `motivera.app` alanına gider; tek kullanımlık token sayfadaki butona basılınca harcanır, böylece bağlantıyı önceden açan e-posta tarayıcıları (Outlook Safe Links) token'ı tüketmez.
+- **E-posta şablonları (karar 2026-12-14):** Sistemin gönderdiği her e-posta, yer tutucularıyla birlikte `packages/shared/src/email-templates.ts` kayıt defterinde tanımlıdır; yeni e-posta veya değişken önce buraya eklenir. HQ panelinde, HQ yetkisine bağlı bir ekranda tüm şablonlar görüntülenir ve düzenlenir: kod düzenleyici (CodeMirror 6), masaüstü/mobil canlı önizleme, yer tutucu otomatik tamamlama ve bilinmeyen yer tutucu uyarısı, örnek veri ve kendi adresine test gönderimi. Auth e-postaları (doğrulama, şifre sıfırlama, davet) Supabase **Send Email Hook** ile BFF'e gelir, BFF şablonu veritabanından işleyip Resend ile gönderir. Şimdilik yalnızca HQ düzenler (global şablon); firma bazında özelleştirme ayrı bir karardır. Sıra: HQ temeli (PR 1.4) sonrası, PR 1.6.
 
 ---
 
@@ -407,7 +408,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 ## 16. Güvenlik ve Bot Koruması
 
 **Kayıt ve formlar**
-- Cloudflare Turnstile (görünmez doğrulama). **Karar (2026-12-14):** Supabase Auth CAPTCHA açık; giriş, kayıt ve şifre sıfırlama dahil tüm Auth çağrıları (web ve mobil) Turnstile token'ı ister. BFF'teki giriş kilidi doğrudan Supabase'e yapılan denemelerle atlatılamaz
+- Cloudflare Turnstile (görünmez doğrulama). **Karar (2026-12-14):** Supabase Auth CAPTCHA açık; giriş, kayıt ve şifre sıfırlama dahil tüm Auth çağrıları (web ve mobil) Turnstile token'ı ister. Bu, BFF'teki giriş kilidini atlayan doğrudan Supabase denemelerini de yavaşlatır (bkz. Giriş)
 - Honeypot alanı
 - Geçici e-posta engeli
 - IP bazlı hız limiti (ör. saatte en fazla 3 kayıt)
@@ -418,7 +419,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 - SMS formu Turnstile arkasında
 
 **Giriş**
-- 5 hatalı denemede 15 dakika kilit, tekrarında kademeli artış ve kullanıcıya bildirim. Ücretsiz planda Supabase Auth hook'u olmadığı için kilit BFF'te tutulur (giriş BFF üzerinden geçer)
+- 5 hatalı denemede 15 dakika kilit, tekrarında kademeli artış ve kullanıcıya bildirim. Ücretsiz planda Supabase Auth hook'u olmadığı için kilit BFF'te tutulur (giriş BFF üzerinden geçer). **Uygulama (PR 1.3a):** her kilit bir öncekinin 4 katı sürer (15 dk, 1 sa, 4 sa, 16 sa), üst sınır 24 saat; 24 saat hatasız geçince sayaç ve kademe sıfırlanır. Kilidi başlatan denemede, adres gerçek bir hesaba aitse hesap sahibine BFF'ten (Resend) bildirim gider. Kilit bilinmeyen adreslerde de aynı davranır, hesap varlığı sızmaz. Sınır: Supabase'e doğrudan yapılan giriş denemeleri BFF kilidini atlar, ancak her deneme yeni bir Turnstile token'ı ister ve Supabase'in kendi hız sınırına takılır
 - Şifre sıfırlamada hız limiti
 - Sızdırılmış şifre kontrolü: **ertelendi**, Supabase Pro plana geçilince Auth ayarından açılır
 - 2FA: HQ'da zorunlu, firma yöneticilerinde önerilen, firma isterse tüm kullanıcılarda zorunlu
@@ -442,8 +443,9 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 - Bu ilişkide Motivera **veri işleyen**, firmalar **veri sorumlusu**dur. Her firmayla **veri işleme sözleşmesi** yapılır.
 - Sunucuların yurt dışında olması **yurt dışına veri aktarımı** kapsamındadır. 2024 değişikliğine göre standart sözleşme ve Kurul'a bildirim yükümlülüğü değerlendirilmelidir. **Bir KVKK avukatıyla erken görüşülmesi önerilir.** Supabase bölgesi ve Hostinger sunucu konumu bu değerlendirmeye girdi olarak verilir.
 - **Kayıt verisi (`tenant_signups`):** Firma Sahibi'nin telefonu, e-posta alan adı, form cevapları, kullanım koşulları/KVKK onayının versiyonu ve zamanı, ticari ileti izni ve zamanı. Yalnızca HQ (2FA ile) okur; deneme kötüye kullanımı kontrolü (14.4) için tutulur. Firma anonimleştirilince silinir. Log'a telefon yazılmaz.
-- **Üçüncü taraflar (kayıt):** Cloudflare Turnstile kayıt formunda ziyaretçi IP'sini ve tarayıcı sinyallerini işler. Auth e-postaları (doğrulama, şifre sıfırlama, davet) Resend üzerinden gider; Resend'deki `motivera.app` alan adı **eu-west-1 (İrlanda)** bölgesine taşınıyor (2026-12-14; eski kayıt ap-northeast-1/Tokyo idi, doğrulama sonrası silinir). Konum avukat değerlendirmesine ve veri envanterine girdi olarak eklenir.
+- **Üçüncü taraflar (kayıt):** Cloudflare Turnstile kayıt formunda ziyaretçi IP'sini ve tarayıcı sinyallerini işler. Auth e-postaları (doğrulama, şifre sıfırlama, davet) Resend üzerinden gider; Resend'deki `motivera.app` alan adı **eu-west-1 (İrlanda)** bölgesine taşındı (2026-12-14; eski ap-northeast-1/Tokyo kaydı silindi). Konum avukat değerlendirmesine ve veri envanterine girdi olarak eklenir.
 - **Yasal metinler:** Kullanım koşulları, KVKK aydınlatma metni ve çerez politikası `apps/site/content/legal/` altında Markdown olarak tutulur (`/kullanim-kosullari`, `/kvkk-aydinlatma`, `/cerez-politikasi`). Metinlerdeki `version` değeri `TERMS_VERSION` ile aynı olmalıdır (aksi halde site derlemesi durur); kabul edilen sürüm her kayıtla saklanır. Kayıt formu (`motivera.app/kayit`) `SIGNUP_OPEN` depo değişkeni açılana kadar kapalıdır. Çerez politikasındaki anahtar tablosu, panel girişi (PR 1.3) ve her yeni istemci depolaması eklendiğinde yeniden kontrol edilir.
+- **Giriş kilidi (`private.login_failures`):** Panel girişinde hatalı deneme sayısı, kilit kademesi ve kilit bitişi. E-posta adresi yerine SHA-256 özeti tutulur; amaç hesap güvenliği (meşru menfaat, m.5/2-f). Başarılı girişte satır silinir, 30 gün hareketsiz kalan satır silinir. İstemciden okunamaz, yalnızca BFF erişir. Kilit bildirimi Resend üzerinden gider.
 - **Yedekler:** Manuel veritabanı yedekleri (bkz. 19, 22.2) kişisel veri işleme kapsamındadır; konumu ve saklama süresi veri envanterine yazılır.
 - **Özel nitelikli veriler** (sağlık, kan grubu, engellilik) için açık rıza kaydı tutulur. Bu alanlar sadece yetkili rollere görünür.
 - Çalışanın KVKK aydınlatma ve rıza onayı ilk mobil girişte alınır, tarih ve versiyonla saklanır.
@@ -463,6 +465,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 - **Sistem duyuruları:** Firmalara duyuru, değişiklik günlüğü
 - **Güvenlik:** Güvenlik olayları, engelleme listeleri, denetim kaydı
 - **Şablonlar:** Global akış, form, yönetmelik ve departman şablonları (sektör bazlı)
+- **E-posta şablonları:** Sistemin gönderdiği tüm e-postalar; HQ yetkisine bağlı görüntüleme ve düzenleme, canlı önizleme, test gönderimi (bkz. 12)
 - **Mobil:** Desteklenen minimum uygulama sürümü
 - **HQ ekibi:** HQ kullanıcıları, rolleri ve zorunlu 2FA
 

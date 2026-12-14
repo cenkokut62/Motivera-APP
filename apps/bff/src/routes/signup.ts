@@ -1,6 +1,7 @@
 import { TERMS_VERSION, signupSchema, tenantSlugSchema } from "@motivera/shared";
 import { Hono } from "hono";
 import { emailDomain, isDisposableDomain, isPersonalDomain } from "../email-domains";
+import { clientIp } from "../client-ip";
 import { createRateLimiter } from "../rate-limit";
 
 export type SignUpResult =
@@ -35,10 +36,6 @@ export interface SignupBackend {
 
 const ABUSE_MESSAGE =
   "Bu telefon numarası veya e-posta alan adıyla daha önce deneme hesabı açılmış. Yardım için destek@motivera.app adresine yazın.";
-
-// shortcut: first X-Forwarded-For hop as set by Hostinger's proxy; spoofable if the proxy appends instead of overwriting.
-const clientIp = (h: (name: string) => string | undefined) =>
-  h("x-forwarded-for")?.split(",")[0]?.trim() || h("x-real-ip") || "unknown";
 
 export function signupRoutes(backend: SignupBackend | null, panelUrl: string, now?: () => number) {
   const app = new Hono();
