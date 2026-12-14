@@ -106,6 +106,68 @@ Motivera HQ paneline erişiminiz açıldı. Mevcut şifrenizle giriş yapın; il
 
 Bunu beklemiyorsanız Motivera ekibine haber verin.`,
   } satisfies EmailTemplate<"loginUrl">,
+  trial_reminder: {
+    name: "Deneme bitiş hatırlatması",
+    description:
+      "Deneme sürümündeki firmanın sahibine denemenin 7., 11., 13. ve 14. gününde gider (doc §14.3).",
+    placeholders: {
+      tenantName: { label: "Firma adı", example: "Kaya Tekstil" },
+      daysLeft: { label: "Kalan gün", example: "4" },
+      endDate: { label: "Denemenin bittiği gün", example: "28 Aralık 2026" },
+      billingUrl: {
+        label: "Abonelik sayfası",
+        example: "https://panel.motivera.app/kaya-tekstil/abonelik",
+      },
+    },
+    subject: "{{tenantName}}: deneme sürenizin bitmesine {{daysLeft}} gün kaldı",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Deneme sürenizin bitmesine {{daysLeft}} gün kaldı</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}} için Motivera denemesi {{endDate}} tarihinde bitiyor. Bu tarihten sonra ekibiniz panele ve mobil uygulamaya giriş yapamaz.</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Kesintisiz devam etmek için paketinizi seçip aboneliğinizi başlatın. Verileriniz olduğu gibi kalır.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{billingUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Aboneliği başlat</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu e-postayı firmanın sahibi olduğunuz için aldınız.</td></tr>`),
+    text: `Deneme sürenizin bitmesine {{daysLeft}} gün kaldı
+
+{{tenantName}} için Motivera denemesi {{endDate}} tarihinde bitiyor. Bu tarihten sonra ekibiniz panele ve mobil uygulamaya giriş yapamaz.
+
+Kesintisiz devam etmek için paketinizi seçip aboneliğinizi başlatın: {{billingUrl}}
+
+Bu e-postayı firmanın sahibi olduğunuz için aldınız.`,
+  } satisfies EmailTemplate<"tenantName" | "daysLeft" | "endDate" | "billingUrl">,
+  locked_reminder: {
+    name: "Kilitli hesap hatırlatması",
+    description:
+      "Kilitli firmanın sahibine kilidin 1., 15., 25. ve 29. gününde gider; 30. günden sonra veriler anonimleştirme sırasına alınır (doc §14.3).",
+    placeholders: {
+      tenantName: { label: "Firma adı", example: "Kaya Tekstil" },
+      queueDate: {
+        label: "Verilerin anonimleştirme sırasına alınacağı gün",
+        example: "13 Ocak 2027",
+      },
+      billingUrl: {
+        label: "Abonelik sayfası",
+        example: "https://panel.motivera.app/kaya-tekstil/abonelik",
+      },
+    },
+    subject: "{{tenantName}}: Motivera hesabınız kilitli",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Motivera hesabınız kilitli</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}} hesabı kilitli; ekibiniz panele ve mobil uygulamaya giriş yapamıyor. Firma sahibi olarak giriş yapıp aboneliği başlatabilir veya verilerinizi dışa aktarabilirsiniz.</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Hesap {{queueDate}} tarihine kadar açılmazsa verileriniz anonimleştirme sırasına alınır.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{billingUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Aboneliği başlat</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu e-postayı firmanın sahibi olduğunuz için aldınız. Sorunuz varsa destek@motivera.app adresine yazın.</td></tr>`),
+    text: `Motivera hesabınız kilitli
+
+{{tenantName}} hesabı kilitli; ekibiniz panele ve mobil uygulamaya giriş yapamıyor. Firma sahibi olarak giriş yapıp aboneliği başlatabilir veya verilerinizi dışa aktarabilirsiniz.
+
+Hesap {{queueDate}} tarihine kadar açılmazsa verileriniz anonimleştirme sırasına alınır.
+
+Aboneliği başlatın: {{billingUrl}}
+
+Bu e-postayı firmanın sahibi olduğunuz için aldınız. Sorunuz varsa destek@motivera.app adresine yazın.`,
+  } satisfies EmailTemplate<"tenantName" | "queueDate" | "billingUrl">,
 } as const;
 
 export type EmailTemplateKey = keyof typeof EMAIL_TEMPLATES;

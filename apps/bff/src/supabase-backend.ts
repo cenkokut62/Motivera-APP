@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { AuthBackend } from "./routes/auth";
 import type { BillingBackend } from "./routes/billing";
+import type { LifecycleBackend } from "./routes/cron";
 import type { PlanRow, PlansBackend } from "./routes/hq-plans";
 import type { HqStaffBackend } from "./routes/hq-staff";
 import type { MembersBackend } from "./routes/members";
@@ -445,6 +446,48 @@ export function createSupabaseBillingBackend(url: string, secretKey: string): Bi
       }
       if (error) throw error;
       return data as boolean;
+    },
+  };
+}
+
+export function createSupabaseLifecycleBackend(url: string, secretKey: string): LifecycleBackend {
+  const admin = createClient(url, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  return {
+    async claim() {
+      const { data, error } = await admin.rpc("claim_tenant_notices");
+      if (error) throw error;
+      return (
+        (data ?? []) as {
+          tenant_id: string;
+          tenant_name: string;
+          slug: string;
+          owner_email: string;
+          kind: "trial" | "locked";
+          ref: string;
+          day: number;
+          deadline: string;
+        }[]
+      ).map((r) => ({
+        tenantId: r.tenant_id,
+        tenantName: r.tenant_name,
+        slug: r.slug,
+        ownerEmail: r.owner_email,
+        kind: r.kind,
+        ref: r.ref,
+        day: r.day,
+        deadline: r.deadline,
+      }));
+    },
+    async release(n) {
+      const { error } = await admin.rpc("release_tenant_notice", {
+        p_tenant_id: n.tenantId,
+        p_kind: n.kind,
+        p_ref: n.ref,
+        p_day: n.day,
+      });
+      if (error) throw error;
     },
   };
 }

@@ -26,6 +26,8 @@ const panel: PanelState = {
   tenantId: "00000000-0000-0000-0000-000000000001",
   tenantName: "Kaya Tekstil A.Ş.",
   locked: false,
+  // Shows the trial notice in the preview.
+  trialEndsAt: new Date(Date.now() + 4 * 86_400_000).toISOString(),
   isOwner: true,
   userId: "u-01",
   email: "elif.kaya@kayatekstil.com.tr",

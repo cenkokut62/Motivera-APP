@@ -6,8 +6,10 @@ export interface PanelState {
   slug: string;
   tenantId: string;
   tenantName: string;
-  /** Locked tenant (doc §14.3): only the owner gets in, with no permissions. */
+  /** Locked or anonymization_ready tenant (doc §14.3): only the owner gets in, with no permissions. */
   locked: boolean;
+  /** Set while the tenant is on trial. */
+  trialEndsAt: string | null;
   /** Firma Sahibi: billing is theirs. */
   isOwner: boolean;
   userId: string;

@@ -7,6 +7,7 @@ import {
   createSupabaseAuthBackend,
   createSupabaseBackend,
   createSupabaseBillingBackend,
+  createSupabaseLifecycleBackend,
   createSupabaseHqStaffBackend,
   createSupabaseMembersBackend,
   createSupabasePlansBackend,
@@ -19,6 +20,7 @@ if (!supabaseReady) console.warn("Supabase env vars missing: /v1/signup and /v1/
 if (!env.POLAR_ACCESS_TOKEN) console.warn("POLAR_ACCESS_TOKEN missing: /v1/hq/plans answers 503");
 if (!env.POLAR_WEBHOOK_SECRET)
   console.warn("POLAR_WEBHOOK_SECRET missing: /v1/webhooks/polar answers 503");
+if (!env.CRON_SECRET) console.warn("CRON_SECRET missing: /v1/cron/lifecycle answers 503");
 if (!env.RESEND_API_KEY) console.warn("RESEND_API_KEY missing: login lock e-mails are not sent");
 
 const app = createApp({
@@ -62,6 +64,10 @@ const app = createApp({
     ? createSupabaseBillingBackend(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!)
     : null,
   polarWebhookSecret: env.POLAR_WEBHOOK_SECRET || undefined,
+  lifecycle: supabaseReady
+    ? createSupabaseLifecycleBackend(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!)
+    : null,
+  cronSecret: env.CRON_SECRET || undefined,
   sendMail: createMailer(env.RESEND_API_KEY),
   sendSms: createSmsSender(env.SMS_PROVIDER),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || undefined,

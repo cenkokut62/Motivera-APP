@@ -1,0 +1,80 @@
+import { timingSafeEqual } from "node:crypto";
+import { Hono } from "hono";
+import type { SendMail } from "../mail";
+
+export interface TenantNotice {
+  tenantId: string;
+  tenantName: string;
+  slug: string;
+  ownerEmail: string;
+  kind: "trial" | "locked";
+  ref: string;
+  day: number;
+  /** trial: when the trial ends; locked: when data goes to the anonymization queue. */
+  deadline: string;
+}
+
+export interface LifecycleBackend {
+  /** Due reminders, each handed out once (claim_tenant_notices). */
+  claim(): Promise<TenantNotice[]>;
+  /** Gives a reminder back when sending failed, so the next run retries it. */
+  release(n: TenantNotice): Promise<void>;
+}
+
+const day = new Intl.DateTimeFormat("tr-TR", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Europe/Istanbul",
+});
+
+function sameSecret(given: string | undefined, secret: string) {
+  const a = Buffer.from(given ?? "");
+  const b = Buffer.from(secret);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/** POST /v1/cron/lifecycle: called hourly by a Hostinger cron job (bearer: CRON_SECRET). */
+export function cronRoutes(
+  secret: string | undefined,
+  backend: LifecycleBackend | null,
+  sendMail: SendMail | null,
+  panelUrl: string,
+) {
+  const app = new Hono();
+
+  app.post("/lifecycle", async (c) => {
+    if (!secret || !backend || !sendMail) return c.json({ error: "unavailable" }, 503);
+    if (!sameSecret(c.req.header("authorization")?.replace(/^Bearer /, ""), secret))
+      return c.json({ error: "unauthorized" }, 401);
+
+    let sent = 0;
+    let failed = 0;
+    for (const n of await backend.claim()) {
+      const billingUrl = `${panelUrl}/${n.slug}/abonelik`;
+      try {
+        if (n.kind === "trial")
+          await sendMail(n.ownerEmail, "trial_reminder", {
+            tenantName: n.tenantName,
+            daysLeft: String(15 - n.day),
+            endDate: day.format(new Date(n.deadline)),
+            billingUrl,
+          });
+        else
+          await sendMail(n.ownerEmail, "locked_reminder", {
+            tenantName: n.tenantName,
+            queueDate: day.format(new Date(n.deadline)),
+            billingUrl,
+          });
+        sent++;
+      } catch (err) {
+        failed++;
+        console.error("cron lifecycle: send failed", (err as Error).message);
+        await backend.release(n).catch(() => undefined);
+      }
+    }
+    return c.json({ sent, failed });
+  });
+
+  return app;
+}
