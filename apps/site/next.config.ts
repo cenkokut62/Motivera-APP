@@ -6,7 +6,7 @@ const config: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
   // Workspace package ships TypeScript source.
-  transpilePackages: ["@motivera/shared"],
+  transpilePackages: ["@motivera/shared", "@motivera/ui"],
 };
 
 export default config;

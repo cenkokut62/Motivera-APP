@@ -8,6 +8,7 @@ export interface PanelState {
   tenantName: string;
   userId: string;
   email: string;
+  fullName: string;
   permissions: ReadonlySet<PermissionKey>;
   /** Grows on every access change in the tenant; pages reload their data when it changes. */
   revision: number;

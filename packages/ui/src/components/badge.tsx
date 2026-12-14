@@ -1,0 +1,68 @@
+import type { ReactNode } from "react";
+import { cn, initials } from "../lib";
+
+export type BadgeTone = "neutral" | "accent" | "success" | "warning" | "danger";
+
+const tones: Record<BadgeTone, string> = {
+  neutral: "border-border bg-surface text-foreground",
+  accent: "border-transparent bg-accent-soft text-on-accent-soft",
+  success: "border-success/25 bg-success/[0.08] text-success",
+  warning: "border-warning/30 bg-warning/[0.08] text-warning",
+  danger: "border-danger/25 bg-danger/[0.07] text-danger",
+};
+
+/** Status and label chip. Status tones always carry a text label, never colour alone (MASTER §2). */
+export function Badge({
+  tone = "neutral",
+  dot,
+  className,
+  children,
+}: {
+  tone?: BadgeTone;
+  dot?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium whitespace-nowrap",
+        tones[tone],
+        className,
+      )}
+    >
+      {dot && <span aria-hidden className="size-1.5 rounded-full bg-current" />}
+      {children}
+    </span>
+  );
+}
+
+// Avatar colour tokens (MASTER §7); picked from the person's id so it never changes.
+const AVATAR_COLOURS = 6;
+
+export function Avatar({ name, id, size = 32 }: { name: string; id: string; size?: number }) {
+  let hash = 0;
+  for (const ch of id) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return (
+    <span
+      aria-hidden
+      className="inline-grid shrink-0 place-items-center rounded-full font-medium text-white ring-2 ring-background"
+      style={{
+        width: size,
+        height: size,
+        fontSize: Math.round(size * 0.38),
+        background: `var(--avatar-${(hash % AVATAR_COLOURS) + 1})`,
+      }}
+    >
+      {initials(name)}
+    </span>
+  );
+}
+
+export function Kbd({ children }: { children: ReactNode }) {
+  return (
+    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-[4px] border border-border bg-surface px-1 font-mono text-[11px] text-foreground-muted">
+      {children}
+    </kbd>
+  );
+}

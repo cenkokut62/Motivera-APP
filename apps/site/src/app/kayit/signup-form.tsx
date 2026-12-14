@@ -9,6 +9,20 @@ import {
   signupSchema,
   suggestTenantSlug,
 } from "@motivera/shared";
+import {
+  Alert,
+  Button,
+  Checkbox,
+  Field,
+  type FieldControlProps,
+  Input,
+  PhoneInput,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@motivera/ui";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 const BFF_URL = process.env.NEXT_PUBLIC_BFF_URL ?? "https://api.motivera.app";
@@ -52,10 +66,6 @@ const empty: Form = {
   turnstileToken: "",
   website: "",
 };
-
-const inputClass =
-  "h-11 w-full rounded-control border border-border-strong bg-background px-3 text-base text-foreground " +
-  "placeholder:text-foreground-muted aria-[invalid=true]:border-danger";
 
 export function SignupForm() {
   const [form, setForm] = useState<Form>(empty);
@@ -168,7 +178,7 @@ export function SignupForm() {
     return (
       <div
         role="status"
-        className="flex flex-col gap-3 rounded-card border border-border bg-surface p-8"
+        className="flex flex-col gap-3 rounded-card bg-accent-soft/50 p-6 ring-1 ring-primary/15"
       >
         <h3 className="font-heading text-2xl font-semibold tracking-tight">
           E-postanızı kontrol edin
@@ -183,14 +193,14 @@ export function SignupForm() {
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-10">
+    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-9">
       <Fieldset legend="Sizin bilgileriniz">
         <Field label="Ad soyad" error={errors.fullName}>
           {(p) => (
-            <input
+            <Input
               {...p}
+              size="lg"
               autoComplete="name"
-              className={inputClass}
               value={form.fullName}
               onChange={(e) => set("fullName", e.target.value)}
             />
@@ -198,19 +208,13 @@ export function SignupForm() {
         </Field>
         <Field label="Unvanınız" error={errors.title}>
           {(p) => (
-            <select
+            <Choice
               {...p}
-              className={inputClass}
               value={form.title}
-              onChange={(e) => set("title", e.target.value)}
-            >
-              <option value="">Seçin</option>
-              {Object.entries(SIGNUP_TITLES).map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => set("title", v)}
+              options={SIGNUP_TITLES}
+              placeholder="Seçin"
+            />
           )}
         </Field>
         <Field
@@ -219,13 +223,13 @@ export function SignupForm() {
           error={errors.email}
         >
           {(p) => (
-            <input
+            <Input
               {...p}
+              size="lg"
               type="email"
               autoComplete="email"
               inputMode="email"
               placeholder="ayse.demir@firmaniz.com.tr"
-              className={inputClass}
               value={form.email}
               onChange={(e) => set("email", e.target.value)}
             />
@@ -237,15 +241,12 @@ export function SignupForm() {
           error={errors.phone}
         >
           {(p) => (
-            <input
+            <PhoneInput
               {...p}
-              type="tel"
-              autoComplete="tel-national"
-              inputMode="tel"
-              placeholder="0532 123 45 67"
-              className={inputClass}
+              size="lg"
+              countries={["TR"]}
               value={form.phone}
-              onChange={(e) => set("phone", e.target.value)}
+              onChange={(v) => set("phone", v)}
             />
           )}
         </Field>
@@ -253,14 +254,14 @@ export function SignupForm() {
           label="Şifre"
           hint="En az 10 karakter; büyük harf, küçük harf ve rakam içersin."
           error={errors.password}
-          wide
+          className="sm:col-span-2"
         >
           {(p) => (
-            <input
+            <Input
               {...p}
+              size="lg"
               type="password"
               autoComplete="new-password"
-              className={inputClass}
               value={form.password}
               onChange={(e) => set("password", e.target.value)}
             />
@@ -269,13 +270,13 @@ export function SignupForm() {
       </Fieldset>
 
       <Fieldset legend="Firmanız">
-        <Field label="Firma adı" error={errors.companyName} wide>
+        <Field label="Firma adı" error={errors.companyName} className="sm:col-span-2">
           {(p) => (
-            <input
+            <Input
               {...p}
+              size="lg"
               autoComplete="organization"
               placeholder="Demir Lojistik A.Ş."
-              className={inputClass}
               value={form.companyName}
               onChange={(e) => set("companyName", e.target.value)}
             />
@@ -291,18 +292,18 @@ export function SignupForm() {
                 : "Küçük harf, rakam ve tire. Daha sonra değiştirilebilir."
           }
           error={errors.slug}
-          wide
+          className="sm:col-span-2"
         >
           {(p) => (
-            <div className="flex h-11 items-stretch overflow-hidden rounded-control border border-border-strong focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring has-[[aria-invalid=true]]:border-danger">
-              <span className="flex items-center border-r border-border bg-surface-muted px-3 font-mono text-sm text-foreground-muted">
+            <div className="flex h-12 items-stretch overflow-hidden rounded-control bg-background shadow-(--shadow-control) ring-1 ring-border-input ring-inset focus-within:ring-2 focus-within:ring-primary/70 has-[[aria-invalid=true]]:ring-danger/70">
+              <span className="flex items-center border-r border-border-input bg-surface px-3.5 font-mono text-sm text-foreground-muted">
                 panel.motivera.app/
               </span>
               <input
                 {...p}
                 spellCheck={false}
                 autoCapitalize="none"
-                className="min-w-0 flex-1 bg-background px-3 font-mono text-base text-foreground outline-none"
+                className="min-w-0 flex-1 bg-transparent px-3.5 font-mono text-base text-foreground outline-none"
                 value={form.slug}
                 onChange={(e) => {
                   setSlugTouched(true);
@@ -314,56 +315,42 @@ export function SignupForm() {
         </Field>
         <Field label="Çalışan sayısı" error={errors.employeeRange}>
           {(p) => (
-            <select
+            <Choice
               {...p}
-              className={inputClass}
               value={form.employeeRange}
-              onChange={(e) => set("employeeRange", e.target.value)}
-            >
-              <option value="">Seçin</option>
-              {Object.entries(EMPLOYEE_RANGES).map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => set("employeeRange", v)}
+              options={EMPLOYEE_RANGES}
+              placeholder="Seçin"
+            />
           )}
         </Field>
         <Field label="Sektör" error={errors.sector}>
           {(p) => (
-            <select
+            <Choice
               {...p}
-              className={inputClass}
               value={form.sector}
-              onChange={(e) => set("sector", e.target.value)}
-            >
-              <option value="">Seçin</option>
-              {Object.entries(SECTORS).map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => set("sector", v)}
+              options={SECTORS}
+              placeholder="Seçin"
+            />
           )}
         </Field>
       </Fieldset>
 
       <Fieldset legend="Son adım">
-        <Field label="Bizi nereden duydunuz? (isteğe bağlı)" error={errors.referralSource} wide>
+        <Field
+          label="Bizi nereden duydunuz? (isteğe bağlı)"
+          error={errors.referralSource}
+          className="sm:col-span-2"
+        >
           {(p) => (
-            <select
+            <Choice
               {...p}
-              className={inputClass}
               value={form.referralSource}
-              onChange={(e) => set("referralSource", e.target.value)}
-            >
-              <option value="">Seçmek istemiyorum</option>
-              {Object.entries(REFERRAL_SOURCES).map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => set("referralSource", v)}
+              options={REFERRAL_SOURCES}
+              placeholder="Seçmek istemiyorum"
+            />
           )}
         </Field>
 
@@ -428,18 +415,15 @@ export function SignupForm() {
       </Fieldset>
 
       <div className="flex flex-col gap-3 border-t border-border pt-6">
-        {errors.form && (
-          <p role="alert" className="text-base text-danger">
-            {errors.form}
-          </p>
-        )}
-        <button
+        {errors.form && <Alert>{errors.form}</Alert>}
+        <Button
           type="submit"
+          size="lg"
           disabled={submitting}
-          className="h-12 self-start rounded-control bg-primary px-6 text-base font-semibold text-on-primary transition-colors duration-(--duration-micro) hover:bg-primary-hover disabled:opacity-60"
+          className="w-full sm:w-auto sm:self-start"
         >
           {submitting ? "Hesabınız açılıyor…" : "Ücretsiz denemeyi başlat"}
-        </button>
+        </Button>
         <p className="text-sm text-foreground-muted">
           Zaten hesabınız var mı? Firmanızın panel adresinden giriş yapın.
         </p>
@@ -451,47 +435,45 @@ export function SignupForm() {
 function Fieldset({ legend, children }: { legend: string; children: ReactNode }) {
   return (
     <fieldset className="grid min-w-0 grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
-      <legend className="mb-4 font-heading text-xl font-semibold tracking-tight">{legend}</legend>
+      <legend className="mb-4 font-heading text-lg font-semibold tracking-[-0.01em]">
+        {legend}
+      </legend>
       {children}
     </fieldset>
   );
 }
 
-type FieldProps = { id: string; "aria-invalid": boolean; "aria-describedby"?: string };
-
-function Field({
-  label,
-  hint,
-  error,
-  wide,
-  children,
-}: {
-  label: string;
-  hint?: string;
-  error?: string;
-  wide?: boolean;
-  children: (props: FieldProps) => ReactNode;
+function Choice({
+  value,
+  onChange,
+  options,
+  placeholder,
+  ...p
+}: FieldControlProps & {
+  value: string;
+  onChange: (v: string) => void;
+  options: Record<string, string>;
+  placeholder: string;
 }) {
-  const id = useId();
-  const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+  // Radix items cannot carry "", so NONE stands for clearing an optional choice ("" shows the placeholder).
   return (
-    <div className={`flex flex-col gap-1.5 ${wide ? "sm:col-span-2" : ""}`}>
-      <label htmlFor={id} className="text-sm font-medium text-foreground">
-        {label}
-      </label>
-      {children({ id, "aria-invalid": Boolean(error), "aria-describedby": describedBy })}
-      {error ? (
-        <p id={`${id}-error`} className="text-sm text-danger">
-          {error}
-        </p>
-      ) : hint ? (
-        <p id={`${id}-hint`} className="text-sm text-foreground-muted">
-          {hint}
-        </p>
-      ) : null}
-    </div>
+    <Select value={value} onValueChange={(v) => onChange(v === NONE ? "" : v)}>
+      <SelectTrigger {...p} size="lg">
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent>
+        {placeholder.startsWith("Seçmek") && <SelectItem value={NONE}>{placeholder}</SelectItem>}
+        {Object.entries(options).map(([v, l]) => (
+          <SelectItem key={v} value={v}>
+            {l}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
+
+const NONE = "__none";
 
 function Check({
   checked,
@@ -508,21 +490,20 @@ function Check({
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-start gap-3">
-        <input
+        <Checkbox
           id={id}
-          type="checkbox"
           checked={checked}
-          onChange={(e) => onChange(e.target.checked)}
+          onCheckedChange={(v) => onChange(v === true)}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
-          className="mt-1 size-4 shrink-0 accent-primary"
+          className="mt-0.5"
         />
-        <label htmlFor={id} className="text-base leading-normal text-foreground">
+        <label htmlFor={id} className="text-[15px] leading-normal text-foreground">
           {children}
         </label>
       </div>
       {error && (
-        <p id={`${id}-error`} className="pl-7 text-sm text-danger">
+        <p id={`${id}-error`} className="pl-[30px] text-[13px] font-medium text-danger">
           {error}
         </p>
       )}

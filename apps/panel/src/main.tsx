@@ -30,6 +30,34 @@ const router = createBrowserRouter([
   { path: "/:slug/dogrula", element: <ConfirmEmailPage /> },
   { path: "/:slug/sifre-yenile", element: <ResetPasswordPage /> },
   { path: "/:slug/davet", element: <AcceptInvitePage /> },
+  // Dev-only design preview with sample data; the branch is dropped from production builds.
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: "/_onizleme",
+          lazy: async () => ({ Component: (await import("./pages/dev-preview")).PreviewLayout }),
+          children: [
+            { index: true, element: <TenantHome /> },
+            {
+              path: "yetkililer",
+              lazy: async () => ({
+                Component: (await import("./pages/dev-preview")).PreviewMembers,
+              }),
+            },
+            {
+              path: "roller",
+              lazy: async () => ({ Component: (await import("./pages/dev-preview")).PreviewRoles }),
+            },
+            {
+              path: "bilesenler",
+              lazy: async () => ({
+                Component: (await import("./pages/dev-preview")).PreviewComponents,
+              }),
+            },
+          ],
+        },
+      ]
+    : []),
   { path: "*", element: <Navigate to="/" replace /> },
 ]);
 

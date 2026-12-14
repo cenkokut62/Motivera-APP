@@ -3,7 +3,8 @@ import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { supabase } from "../lib/supabase";
 import { useTenantName } from "../lib/tenant";
-import { AuthLayout, Field, FormAlert, inputClass, linkClass, primaryButtonClass } from "../lib/ui";
+import { Button, Input } from "@motivera/ui";
+import { AuthLayout, Field, FormAlert, linkClass } from "../lib/ui";
 
 // E-mail links land here with ?token_hash=… (supabase/templates). The token is spent only on a click,
 // so mail scanners that open links (Outlook Safe Links) cannot use it up.
@@ -35,9 +36,9 @@ export function ConfirmEmailPage() {
       </p>
       {alert && <FormAlert>{alert}</FormAlert>}
       {tokenHash && !alert && (
-        <button type="button" onClick={confirm} disabled={busy} className={primaryButtonClass}>
+        <Button type="button" onClick={confirm} disabled={busy} size="lg" className="w-full">
           {busy ? "Doğrulanıyor…" : "E-postamı doğrula"}
-        </button>
+        </Button>
       )}
       {slug && (
         <Link to={`/${slug}/giris`} className={`self-start text-sm ${linkClass}`}>
@@ -133,13 +134,13 @@ function SetPasswordPage({ type }: { type: "recovery" | "invite" }) {
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
           <Field label={type === "invite" ? "Şifre" : "Yeni şifre"} error={errors.password}>
             {(p) => (
-              <input
+              <Input
                 {...p}
                 type="password"
                 autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className={inputClass}
+                size="lg"
               />
             )}
           </Field>
@@ -151,23 +152,23 @@ function SetPasswordPage({ type }: { type: "recovery" | "invite" }) {
             error={errors.confirm}
           >
             {(p) => (
-              <input
+              <Input
                 {...p}
                 type="password"
                 autoComplete="new-password"
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
-                className={inputClass}
+                size="lg"
               />
             )}
           </Field>
-          <button type="submit" disabled={busy} className={primaryButtonClass}>
+          <Button type="submit" disabled={busy} size="lg" className="w-full">
             {busy
               ? "Kaydediliyor…"
               : type === "invite"
                 ? "Şifremi belirle ve gir"
                 : "Şifremi kaydet"}
-          </button>
+          </Button>
         </form>
       )}
     </AuthLayout>

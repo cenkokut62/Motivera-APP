@@ -2,6 +2,9 @@
 @import "@motivera/ui/fonts.css";
 @import "@motivera/ui/tokens.css";
 
+/* Shared components ship as source; let Tailwind see their classes. */
+@source "../../../../packages/ui/src";
+
 /* Long-form legal text (kullanim-kosullari, kvkk-aydinlatma). */
 .legal-prose {
   font-size: 1rem;

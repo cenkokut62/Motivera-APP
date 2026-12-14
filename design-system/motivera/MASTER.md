@@ -73,9 +73,10 @@ Kurallar:
 ## 4. Boşluk, ölçü, köşe
 
 - Taban 4px. Ölçek: `4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 96`.
+- Panel kabuğu: kenar menü ve üst çubuk tam çerçeve değil; `--canvas` zemin üzerinde kenarlardan 12px boşluklu, yuvarlak, yüzen beyaz kartlardır. Girdi ve butonlar 40px, açık çizgi (`--border-input`) ve yumuşak gölgeyle.
 - Panel yoğunluğu: tablo satırı 40px (kompakt 32px), kart iç boşluğu 16px, sayfa kenarı 24px (mobil 16px).
-- Köşe her yerde aynı değil — bilinçli kademe: girdi ve buton `6px`, kart ve menü `10px`, diyalog `14px`, avatar ve rozet tam yuvarlak. Tablo hücreleri köşesiz.
-- Gölge yalnızca yükselen katmanlarda (açılır menü, diyalog, toast). Kartlar gölgesiz, `--border` ile ayrılır.
+- Köşe her yerde aynı değil — bilinçli kademe: girdi ve buton `10px`, kart ve menü `14px`, diyalog ve panel kabuğu (yüzen kenar menü, üst çubuk) `18px`, avatar ve rozet tam yuvarlak. Tablo hücreleri köşesiz.
+- Gölgeler marka morunun tonuyla yumuşatılmıştır (gri değil): `--shadow-control` girdi ve buton, `--shadow-shell` yüzen kabuk ve içerik kartları, `--shadow-pop` açılır katmanlar, `--shadow-dialog` diyalog. Yeni gölge değeri yazma, bu token'ları kullan.
 - Dokunma hedefi en az 44×44px (mobil), panelde en az 32px yükseklik + yeterli aralık.
 
 ## 5. Hareket
@@ -104,7 +105,7 @@ Kurallar:
 - shadcn bileşenleri varsayılan haliyle bırakılmaz: renk, köşe, yoğunluk bu dosyadaki token'lara bağlanır.
 - Birincil buton sayfada en fazla bir tane. İkincil: kenarlıklı nötr. Tehlikeli eylem: `--danger` + onay diyaloğu.
 - Tablo: yapışkan başlık, satır üzerine gelince `--surface-muted`, seçili satır `--accent-soft`, sayılar sağa hizalı.
-- Boş durum: ne olduğunu ve sıradaki eylemi söyleyen tek cümle + tek eylem. İllüstrasyon yok.
+- Boş durum: `EmptyState` bileşeni. Token renkli marka SVG illüstrasyonu (people, search, roles, inbox; yenisi aynı dille çizilir), kısa başlık, bir açıklama cümlesi, en fazla bir eylem (sayfada zaten ana düğme varsa ikincil). İllüstrasyonun bir katmanı yavaşça süzülür; `prefers-reduced-motion` açıkken durur.
 - Örnek veri gerçekçi Türkçe: "Ayşe Demir — Kurumsal Satış, İstanbul Merkez", "Maaş avansı · 7.500,00 ₺ · Yönetici onayında".
 
 ## 9. Yasaklar (CLAUDE.md ile aynı)

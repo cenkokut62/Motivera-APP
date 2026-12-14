@@ -4,7 +4,8 @@ import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { bffPost, supabase } from "../lib/supabase";
 import { useTenantName } from "../lib/tenant";
 import { Turnstile, type TurnstileHandle } from "../lib/turnstile";
-import { AuthLayout, Field, FormAlert, inputClass, linkClass, primaryButtonClass } from "../lib/ui";
+import { Button, Input } from "@motivera/ui";
+import { AuthLayout, Field, FormAlert, linkClass } from "../lib/ui";
 
 type LoginResponse = {
   error?: string;
@@ -74,26 +75,26 @@ export function LoginPage() {
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
         <Field label="E-posta" error={errors.email}>
           {(p) => (
-            <input
+            <Input
               {...p}
               type="email"
               autoComplete="username"
               inputMode="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className={inputClass}
+              size="lg"
             />
           )}
         </Field>
         <Field label="Şifre" error={errors.password}>
           {(p) => (
-            <input
+            <Input
               {...p}
               type="password"
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className={inputClass}
+              size="lg"
             />
           )}
         </Field>
@@ -102,9 +103,9 @@ export function LoginPage() {
           {errors.turnstileToken && <p className="text-sm text-danger">{errors.turnstileToken}</p>}
         </div>
         {alert && <FormAlert>{alert}</FormAlert>}
-        <button type="submit" disabled={busy} className={primaryButtonClass}>
+        <Button type="submit" disabled={busy} size="lg" className="w-full">
           {busy ? "Giriş yapılıyor…" : "Giriş yap"}
-        </button>
+        </Button>
       </form>
       <Link to={`/${slug}/sifremi-unuttum`} className={`self-start text-sm ${linkClass}`}>
         Şifremi unuttum
