@@ -76,6 +76,14 @@ export function SignupForm() {
   const [doneEmail, setDoneEmail] = useState<string | null>(null);
   const turnstileRef = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | null>(null);
+  // Bumped after a failed submit: move to the first error once it has rendered.
+  const [focusTick, setFocusTick] = useState(0);
+  useEffect(() => {
+    if (!focusTick) return;
+    const field = document.querySelector<HTMLElement>("form [aria-invalid=true]");
+    if (field) return field.focus();
+    document.querySelector("form [role=alert]")?.scrollIntoView({ block: "center" });
+  }, [focusTick]);
 
   const set = <K extends keyof Form>(key: K, value: Form[K]) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -145,7 +153,7 @@ export function SignupForm() {
       const next: Errors = {};
       for (const issue of parsed.error.issues) next[issue.path[0] as keyof Form] ??= issue.message;
       setErrors(next);
-      document.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+      setFocusTick((t) => t + 1);
       return;
     }
 
@@ -170,7 +178,9 @@ export function SignupForm() {
       setSubmitting(false);
       // Turnstile tokens are single-use.
       if (widgetId.current) window.turnstile?.reset(widgetId.current);
-      set("turnstileToken", "");
+      // Not set(): that clears errors, and the server's message must stay visible.
+      setForm((f) => ({ ...f, turnstileToken: "" }));
+      setFocusTick((t) => t + 1);
     }
   }
 
@@ -410,7 +420,11 @@ export function SignupForm() {
 
         <div className="flex flex-col gap-2 sm:col-span-2">
           <div ref={turnstileRef} className="min-h-[65px]" />
-          {errors.turnstileToken && <p className="text-sm text-danger">{errors.turnstileToken}</p>}
+          {errors.turnstileToken && (
+            <p role="alert" className="text-sm text-danger">
+              {errors.turnstileToken}
+            </p>
+          )}
         </div>
       </Fieldset>
 
