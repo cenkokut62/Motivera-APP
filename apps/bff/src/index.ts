@@ -1,18 +1,21 @@
 import { serve } from "@hono/node-server";
 import { createApp } from "./app";
 import { createMailer } from "./mail";
+import { createPolar } from "./polar";
 import { createSmsSender } from "./sms";
 import {
   createSupabaseAuthBackend,
   createSupabaseBackend,
   createSupabaseHqStaffBackend,
   createSupabaseMembersBackend,
+  createSupabasePlansBackend,
 } from "./supabase-backend";
 
 const env = process.env;
 const supabaseReady =
   env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY && env.SUPABASE_SERVICE_ROLE_KEY;
 if (!supabaseReady) console.warn("Supabase env vars missing: /v1/signup and /v1/auth answer 503");
+if (!env.POLAR_ACCESS_TOKEN) console.warn("POLAR_ACCESS_TOKEN missing: /v1/hq/plans answers 503");
 if (!env.RESEND_API_KEY) console.warn("RESEND_API_KEY missing: login lock e-mails are not sent");
 
 const app = createApp({
@@ -44,6 +47,14 @@ const app = createApp({
         env.SUPABASE_SERVICE_ROLE_KEY!,
       )
     : null,
+  plans: supabaseReady
+    ? createSupabasePlansBackend(
+        env.SUPABASE_URL!,
+        env.SUPABASE_PUBLISHABLE_KEY!,
+        env.SUPABASE_SERVICE_ROLE_KEY!,
+      )
+    : null,
+  polar: createPolar(env.POLAR_ACCESS_TOKEN, env.POLAR_SERVER),
   sendMail: createMailer(env.RESEND_API_KEY),
   sendSms: createSmsSender(env.SMS_PROVIDER),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || undefined,

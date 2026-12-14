@@ -401,7 +401,9 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 - Aylık ve yıllık ödeme seçeneği; yıllıkta indirim.
 - **Ödeme sağlayıcı: Polar** (hesap kuruldu, entegrasyon bağlandı). Abonelik ve ödeme olayları Polar webhook'ları ile BFF'e gelir (imza doğrulaması zorunlu), paket ve kota durumu HQ'da bu olaylara göre güncellenir.
 - **Açık karar:** Polar'ın düzenlediği fatura ile Türkiye'deki fatura/e-fatura yükümlülüğünün (muhasebeci ile) netleştirilmesi; ek e-fatura entegratörü gerekip gerekmediği.
-- **Tanımlanacak:** "Aktif çalışan" tanımı (ay içinde giriş yapan mı, kayıtlı ve aktif statüde olan mı), ay içi çalışan artış/azalışında ücret hesabı, ödeme başarısızlığında yeniden deneme ve uyarı süreci.
+- **Karar (2026-12-14):** Faturalanan "aktif çalışan", çıkışı yapılmamış her kayıtlı personeldir. Polar'da koltuk (seat) olarak tutulur. Personel modülü gelene kadar ilk ödemede koltuk sayısını Firma Sahibi seçer; sonra BFF koltuk sayısını aktif personel sayısına göre günceller.
+- **Tanımlanacak:** Ay içi çalışan artış/azalışında ücret hesabı, ödeme başarısızlığında yeniden deneme ve uyarı süreci.
+- **Uygulama (PR 1.6a):** Paketler HQ "Paketler" ekranından yönetilir (`hq.plans.manage`). Her pakette çalışan başı aylık ve yıllık fiyat, en az kişi sayısı ve kotalar bulunur (depolama, SMS, sesli arama, akış); boş kota sınırsızdır. Paket, BFF üzerinden Polar'da iki ürün olarak oluşturulur (aylık ve yıllık, TRY, koltuk bazlı fiyat). Fiyat değişikliği yalnızca yeni ödemelere uygulanır, mevcut abonelikler eski fiyatla sürer. Arşivlenen paket yeni ödemede sunulmaz. Paket isimleri, fiyatlar ve kotalar hâlâ açık karardır (bkz. Açık Kararlar 3); HQ'dan girilir, koda yazılmaz. Modül eşleştirmesi modüller geldikçe eklenir.
 
 ---
 
