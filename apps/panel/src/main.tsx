@@ -4,7 +4,12 @@ import { Navigate, RouterProvider, createBrowserRouter } from "react-router";
 import { App } from "./App";
 import { BillingPage } from "./pages/billing";
 import { EmployeeCardPage } from "./pages/employee-card";
-import { AcceptInvitePage, ConfirmEmailPage, ResetPasswordPage } from "./pages/email-link";
+import {
+  AcceptInvitePage,
+  JoinTenantPage,
+  ConfirmEmailPage,
+  ResetPasswordPage,
+} from "./pages/email-link";
 import { EmployeesPage } from "./pages/employees";
 import { ForgotPasswordPage } from "./pages/forgot-password";
 import { LoginPage } from "./pages/login";
@@ -39,6 +44,7 @@ const router = createBrowserRouter([
   { path: "/:slug/dogrula", element: <ConfirmEmailPage /> },
   { path: "/:slug/sifre-yenile", element: <ResetPasswordPage /> },
   { path: "/:slug/davet", element: <AcceptInvitePage /> },
+  { path: "/:slug/katil", element: <JoinTenantPage /> },
   // Dev-only design preview with sample data; the branch is dropped from production builds.
   ...(import.meta.env.DEV
     ? [

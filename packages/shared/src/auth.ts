@@ -32,7 +32,19 @@ export const newPasswordSchema = z
     message: "Şifreler aynı değil",
   });
 
-/** Invite a panel member (BFF POST /v1/tenants/:slug/invitations). Roles are granted on the spot. */
+/**
+ * Panel access from a personnel card (BFF POST /v1/tenants/:slug/employees/:employeeId/access).
+ * At least one role must hold panel.access; the BFF checks that.
+ */
+export const cardInviteSchema = z.object({
+  email: emailSchema,
+  roleIds: z.array(z.uuid()).min(1, "En az bir rol seçin").max(20),
+});
+
+/** Invitation acceptance (BFF POST /v1/tenants/:slug/invitations/accept): the e-mailed token. */
+export const acceptInviteSchema = z.object({ token: z.string().regex(/^[\w-]{43}$/) });
+
+/** HQ staff invite (BFF POST /v1/hq/staff/invitations). */
 export const inviteSchema = z.object({
   email: emailSchema,
   fullName: z.string().trim().min(2, "Adını ve soyadını yazın").max(100),

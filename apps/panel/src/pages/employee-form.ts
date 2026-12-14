@@ -68,7 +68,7 @@ export const NONE = "none";
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-type Row = Record<string, string | number | null>;
+type Row = Record<string, string | number | boolean | null>;
 interface Person {
   id: string;
   first_name: string;
@@ -84,6 +84,17 @@ export interface CardData {
   manager: { manager_employee_id: string | null; source: ManagerSource } | null;
   org: OrgData;
   avatarUrl?: string;
+  /** Panel access of the card's person; undefined when the viewer lacks members.view. */
+  access?: AccessInfo;
+}
+
+export interface AccessInfo {
+  /** Tenant member: may sign in to the panel once the password is set. */
+  member: boolean;
+  /** The member set a password (accepted the Supabase invite). */
+  activated: boolean;
+  /** Open invitation of an account that already uses Motivera (members.invite only). */
+  invitation: { email: string; expires_at: string } | null;
 }
 
 export interface Ctx {
