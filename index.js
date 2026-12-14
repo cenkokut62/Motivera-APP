@@ -37089,7 +37089,9 @@ function createPolar(accessToken, server, fetchFn = fetch) {
           return_url: returnUrl
         }
       );
-      return session.customer_portal_url;
+      const url2 = new URL(session.customer_portal_url);
+      url2.searchParams.set("locale", "tr");
+      return url2.toString();
     },
     async createProduct(p) {
       const product = await call("POST", "/v1/products/", {
