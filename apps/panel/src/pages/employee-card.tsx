@@ -34,6 +34,7 @@ import {
   UUID,
   fullName,
   isPersonal,
+  isRequired,
   positionOf,
   toForm,
   validate,
@@ -276,7 +277,7 @@ export function EmployeeCardView({
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!form) return;
-    const found = validate(form, visible, isNew);
+    const found = validate(form, visible);
     setErrors(found);
     if (Object.keys(found).length) {
       // The first wrong field may be far below; take the user there.
@@ -420,7 +421,7 @@ export function EmployeeCardView({
                 {fields.map((x) => (
                   <Field
                     key={x.key}
-                    label={x.required ? x.label : `${x.label} (isteğe bağlı)`}
+                    label={isRequired(x, form) ? x.label : `${x.label} (isteğe bağlı)`}
                     hint={x.hint}
                     error={errors[x.key]}
                     className={cn(x.wide && "sm:col-span-2")}
@@ -493,14 +494,14 @@ function renderControl(
       {...p}
       disabled={disabled}
       type={x.kind === "date" ? "date" : x.kind === "email" ? "email" : "text"}
-      inputMode={x.kind === "number" || x.key === "leave_reason" ? "numeric" : undefined}
+      inputMode={x.kind === "number" ? "numeric" : undefined}
       maxLength={x.max}
       value={value}
       onChange={(e) => {
         const v = e.target.value;
         set(
           x.key,
-          x.kind === "number" || x.key === "leave_reason"
+          x.kind === "number"
             ? v.replace(/\D/g, "")
             : x.key === "nationality"
               ? v.toUpperCase()

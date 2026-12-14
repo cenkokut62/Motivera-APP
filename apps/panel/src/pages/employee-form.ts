@@ -1,3 +1,4 @@
+import { SGK_LEAVE_REASONS } from "@motivera/shared";
 import type { BadgeTone } from "@motivera/ui";
 import type { OrgData } from "./organization";
 
@@ -97,7 +98,7 @@ export interface Spec {
   options?: (c: Ctx) => [string, string][];
   /** Label of the empty choice; a select without it always needs a value. */
   none?: (c: Ctx) => string;
-  required?: boolean;
+  required?: boolean | ((f: Form) => boolean);
   hint?: string;
   show?: (c: Ctx) => boolean;
   max?: number;
@@ -201,6 +202,7 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
         key: "contract_end_date",
         label: "Sözleşme bitiş tarihi",
         kind: "date",
+        required: (f) => f.contract_type === "fixed_term",
         show: (c) => c.form.contract_type === "fixed_term",
       },
       { key: "probation_end_date", label: "Deneme süresi bitişi", kind: "date" },
@@ -219,12 +221,21 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
         options: () => Object.entries(STATUS).map(([k, s]) => [k, s.label]),
         show: (c) => !c.isNew,
       },
-      { key: "leave_date", label: "Ayrılış tarihi", kind: "date", show: leaving },
+      {
+        key: "leave_date",
+        label: "Ayrılış tarihi",
+        kind: "date",
+        required: (f) => f.status === "left",
+        show: leaving,
+      },
       {
         key: "leave_reason",
         label: "SGK çıkış kodu",
-        max: 2,
-        hint: "İki hane. Örnek: 03",
+        kind: "select",
+        wide: true,
+        required: (f) => f.status === "left",
+        options: () => SGK_LEAVE_REASONS.map(([k, v]) => [k, `${k} · ${v}`]),
+        none: () => "Seçilmedi",
         show: leaving,
       },
     ],
@@ -279,20 +290,16 @@ export function toForm(d: CardData): Form {
 }
 
 /** Field errors before anything is sent; the database checks the same rules again. */
-export function validate(f: Form, visible: (k: Key) => boolean, isNew: boolean) {
+export const isRequired = (x: Spec, f: Form) =>
+  typeof x.required === "function" ? x.required(f) : Boolean(x.required);
+
+export function validate(f: Form, visible: (k: Key) => boolean) {
   const e: Partial<Record<Key, string>> = {};
   const need = (k: Key, msg = "Zorunlu alan") => {
     if (visible(k) && !f[k].trim()) e[k] = msg;
   };
-  for (const s of SECTIONS) for (const x of s.fields) if (x.required) need(x.key);
+  for (const s of SECTIONS) for (const x of s.fields) if (isRequired(x, f)) need(x.key);
   if (visible("mobile_phone") && !f.mobile_phone) e.mobile_phone = "Geçerli bir cep telefonu yazın";
-  if (f.contract_type === "fixed_term")
-    need("contract_end_date", "Belirli süreli sözleşmede zorunlu");
-  if (!isNew && f.status === "left") {
-    need("leave_date", "Ayrılan personelde zorunlu");
-    need("leave_reason", "Ayrılan personelde zorunlu");
-  }
-  if (f.leave_reason && !/^\d{2}$/.test(f.leave_reason)) e.leave_reason = "İki haneli kod yazın";
   for (const k of ["work_email", "personal_email"] as const)
     if (f[k] && !EMAIL.test(f[k])) e[k] = "Geçerli bir e-posta adresi yazın";
   for (const k of ["contract_end_date", "probation_end_date", "leave_date"] as const)
