@@ -45,9 +45,16 @@
   text-underline-offset: 4px;
 }
 .legal-prose table {
-  width: 100%;
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
   border-collapse: collapse;
   font-size: 0.875rem;
+}
+.legal-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
 }
 .legal-prose th,
 .legal-prose td {

@@ -74,7 +74,7 @@ Motivera APP; izin, talep, avans, duyuru, evrak, zimmet ve organizasyon şeması
 | **SMS / OTP** | Sağlayıcı seçilecek | Açık karar, bkz. 2.5 |
 | **Sesli arama** | Spechy Voice | Hazır |
 | **Bot koruması** | Cloudflare Turnstile | Bölüm 16 |
-| **Hata izleme** | Sentry (öneri) | Bölüm 22 |
+| **Hata izleme** | Sentry: organizasyon AB veri bölgesinde (Frankfurt), session replay kapalı | Bölüm 22 |
 
 **Supabase projesi:** Sıfırdan açıldı: **Motivera SaaS APP**, Frankfurt bölgesinde. Başlangıçta **ücretsiz plan** kullanılır: otomatik yedek ve PITR yoktur (bkz. 19); Pro'ya geçiş zamanı açık karardır (Açık Karar 7). Bölgenin KVKK açısından son değerlendirmesi bkz. 17. HQ paneli, firma paneli, BFF ve mobil uygulama aynı Supabase projesini kullanır.
 
@@ -443,7 +443,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 - Sunucuların yurt dışında olması **yurt dışına veri aktarımı** kapsamındadır. 2024 değişikliğine göre standart sözleşme ve Kurul'a bildirim yükümlülüğü değerlendirilmelidir. **Bir KVKK avukatıyla erken görüşülmesi önerilir.** Supabase bölgesi ve Hostinger sunucu konumu bu değerlendirmeye girdi olarak verilir.
 - **Kayıt verisi (`tenant_signups`):** Firma Sahibi'nin telefonu, e-posta alan adı, form cevapları, kullanım koşulları/KVKK onayının versiyonu ve zamanı, ticari ileti izni ve zamanı. Yalnızca HQ (2FA ile) okur; deneme kötüye kullanımı kontrolü (14.4) için tutulur. Firma anonimleştirilince silinir. Log'a telefon yazılmaz.
 - **Üçüncü taraflar (kayıt):** Cloudflare Turnstile kayıt formunda ziyaretçi IP'sini ve tarayıcı sinyallerini işler. Auth e-postaları (doğrulama, şifre sıfırlama, davet) Resend üzerinden gider; Resend'deki `motivera.app` alan adı **eu-west-1 (İrlanda)** bölgesine taşınıyor (2026-12-14; eski kayıt ap-northeast-1/Tokyo idi, doğrulama sonrası silinir). Konum avukat değerlendirmesine ve veri envanterine girdi olarak eklenir.
-- **Yasal metin engeli:** Kayıt formu (`motivera.app/kayit`) kullanım koşulları ve KVKK aydınlatma metni yayımlanana kadar kapalıdır (`NEXT_PUBLIC_SIGNUP_OPEN`). Onay metni versiyonu `TERMS_VERSION` ile saklanır.
+- **Yasal metinler:** Kullanım koşulları, KVKK aydınlatma metni ve çerez politikası `apps/site/content/legal/` altında Markdown olarak tutulur (`/kullanim-kosullari`, `/kvkk-aydinlatma`, `/cerez-politikasi`). Metinlerdeki `version` değeri `TERMS_VERSION` ile aynı olmalıdır (aksi halde site derlemesi durur); kabul edilen sürüm her kayıtla saklanır. Kayıt formu (`motivera.app/kayit`) `SIGNUP_OPEN` depo değişkeni açılana kadar kapalıdır. Çerez politikasındaki anahtar tablosu, panel girişi (PR 1.3) ve her yeni istemci depolaması eklendiğinde yeniden kontrol edilir.
 - **Yedekler:** Manuel veritabanı yedekleri (bkz. 19, 22.2) kişisel veri işleme kapsamındadır; konumu ve saklama süresi veri envanterine yazılır.
 - **Özel nitelikli veriler** (sağlık, kan grubu, engellilik) için açık rıza kaydı tutulur. Bu alanlar sadece yetkili rollere görünür.
 - Çalışanın KVKK aydınlatma ve rıza onayı ilk mobil girişte alınır, tarih ve versiyonla saklanır.
@@ -472,7 +472,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 
 - **Yedekleme ve kurtarma:** Ücretsiz planda otomatik yedek ve PITR olmadığı için yedek elle alınır: `scripts/db-backup.sh` (`pg_dump`, `public`, `private`, `auth` ve migration geçmişi; Storage dosyaları dahil değildir). Her migration uygulamasından önce ve ilk müşteri verisinden sonra düzenli olarak çalıştırılır; geri yükleme ilk müşteri verisinden önce yerel Docker ortamında denenir. Pro plana geçilince Supabase otomatik yedekleri ve PITR devreye alınır. Felaket kurtarma planı ve firma bazlı geri yükleme ihtiyacı değerlendirilir. Hostinger'daki web dosyaları depodan yeniden derlenerek geri getirilebildiği için ayrıca yedeklenmesi gerekmez, ancak ortam değişkenleri güvenli bir yerde yedeklenir.
 - **Demo firma:** Geliştirme, test, satış demoları ve mağaza incelemesi için
-- **İzleme:** Hata takibi (Sentry), akış hataları, performans, çalışma süresi izleme (uptime) ve flow kuyruğu gecikme uyarısı
+- **İzleme:** Hata takibi (Sentry; organizasyon AB veri bölgesinde (Frankfurt) açılır, session replay açılmaz, olaylara kişisel veri yazılmaz), akış hataları, performans, çalışma süresi izleme (uptime) ve flow kuyruğu gecikme uyarısı
 - **Destek hattı:** Spechy 0850 ve IVR kuyrukları
 - **Yayın disiplini:** Üretime çıkışta bakım penceresi duyurusu ve geri dönüş planı (bkz. 2.3).
 

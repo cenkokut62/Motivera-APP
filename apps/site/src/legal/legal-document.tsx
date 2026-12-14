@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { TERMS_VERSION } from "@motivera/shared";
 import { marked } from "marked";
 
 // Legal texts live as Markdown in apps/site/content/legal and are rendered at build time.
@@ -14,9 +15,11 @@ export function loadLegal(slug: string) {
       return [line.slice(0, i).trim(), line.slice(i + 1).trim()];
     }),
   ) as { title: string; version: string; updated: string };
+  if (meta.version !== TERMS_VERSION)
+    throw new Error(`${slug}.md version ${meta.version} != TERMS_VERSION ${TERMS_VERSION}`);
   const body = match[2]!;
   const headings = [...body.matchAll(/^## (.+)$/gm)].map((m) => m[1]!);
-  return { meta, headings, html: marked.parse(body, { async: false }) };
+  return { meta, headings, html: marked.parse(body, { async: false, breaks: true }) };
 }
 
 export const headingId = (text: string) =>

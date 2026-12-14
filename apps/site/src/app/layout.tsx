@@ -10,7 +10,25 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="tr">
-      <body>{children}</body>
+      <body>
+        {children}
+        <footer className="border-t border-border">
+          <div className="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-8 text-sm text-foreground-muted sm:flex-row sm:items-center sm:justify-between">
+            <p>© 2026 Cera Bilgi ve İletişim Hizmetleri Ltd. Şti.</p>
+            <nav aria-label="Yasal" className="flex flex-wrap gap-x-6 gap-y-2">
+              <a href="/kullanim-kosullari" className="hover:text-foreground">
+                Kullanım Koşulları
+              </a>
+              <a href="/kvkk-aydinlatma" className="hover:text-foreground">
+                KVKK Aydınlatma Metni
+              </a>
+              <a href="/cerez-politikasi" className="hover:text-foreground">
+                Çerez Politikası
+              </a>
+            </nav>
+          </div>
+        </footer>
+      </body>
     </html>
   );
 }
