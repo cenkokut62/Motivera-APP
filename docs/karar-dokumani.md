@@ -1,10 +1,13 @@
 # Motivera APP — Karar ve Kurulum Dokümanı
 
-**Sürüm:** 1.4 · **Tarih:** 14.12.2026 · **Durum:** Onaylandı, geliştirmeye hazır
+**Sürüm:** 1.6 · **Tarih:** 14.12.2026 · **Durum:** Onaylandı, geliştirmeye hazır
 
 Bu doküman, Motivera APP için alınan tüm ürün ve teknik kararların tek referansıdır. Geliştirme bu dokümana göre yapılır. Değişen kararlar burada güncellenir.
 
 **1.2 değişiklik özeti:** SMS/OTP için Spechy kullanılmayacak (Spechy yalnızca sesli arama). SMS sağlayıcısı açık karardır, bkz. 2.5. Aşağıdaki 1.1 özeti geçerlidir.
+
+**1.6 değişiklik özeti:** Tek ortam kararı: yalnızca canlı Supabase projesi **Motivera SaaS APP** kullanılır, staging yoktur. Yükleme göstergesi konusu dokümandan çıkarıldı.
+
 
 **1.4 değişiklik özeti:** Giriş kuralı netleşti (personel yalnızca mobil: telefon + şifre, SMS yalnızca ilk girişte; web panelleri yalnızca yetkili kullanıcılar, e-posta + şifre). Tanıtım sitesi için Next.js önerisi. Tasarım ilkesi ve araçları (2.6), referans dosyalar (2.7), araç güvenlik kuralları (2.8) eklendi. Üç siteyi ayrı derleme olarak yayınlama ve Polar ödeme kararları 1.3'te işlendi.
 
@@ -70,7 +73,7 @@ Motivera APP; izin, talep, avans, duyuru, evrak, zimmet ve organizasyon şeması
 | **Bot koruması** | Cloudflare Turnstile | Bölüm 16 |
 | **Hata izleme** | Sentry (öneri) | Bölüm 22 |
 
-**Supabase projeleri:** Sıfırdan açılır, devralınan mevcut proje yoktur. Projeler açıldı: **Motivera SaaS APP** (production) ve **Motivera SaaS APP - Staging**. İkisi de Frankfurt bölgesinde. Plan (PITR, kota) kararı açıktır, bölgenin KVKK açısından son değerlendirmesi KVKK değerlendirmesinin parçasıdır (bkz. 17). HQ paneli, firma paneli, BFF ve mobil uygulama aynı Supabase projesini kullanır.
+**Supabase projesi:** Sıfırdan açıldı: **Motivera SaaS APP**, Frankfurt bölgesinde. Plan (PITR, kota) kararı açıktır, bölgenin KVKK açısından son değerlendirmesi bkz. 17. HQ paneli, firma paneli, BFF ve mobil uygulama aynı Supabase projesini kullanır.
 
 ### 2.2 Geliştirme süreci (Claude Code)
 
@@ -84,7 +87,7 @@ Motivera APP; izin, talep, avans, duyuru, evrak, zimmet ve organizasyon şeması
 
 ### 2.3 Ortamlar ve yayın (Hostinger)
 
-- **Ortamlar:** `dev` (yerel), `staging` (ayrı Supabase projesi, `staging.motivera.app` altında), `production`. Üretim verisi staging'e kopyalanmaz.
+- **Ortam:** Tek ortam kullanılır. Geliştirme doğrudan **Motivera SaaS APP** Supabase projesi ve canlı alt alan adları üzerinde yapılır. Şema değişiklikleri yalnızca migration dosyalarıyla yapılır. Riski bilinçli olarak kabul edilmiştir (canlı veritabanında hata geri alınmayabilir), bu yüzden silme/sıfırlama işlemleri onaya bağlıdır ve veri girmeye başlamadan önce yedekleme planı (PITR) devreye alınır.
 - **Web yayını (üç ayrı site):** `motivera.app` (tanıtım sitesi), `hq.motivera.app` (HQ paneli) ve `panel.motivera.app` (Firma Paneli) birbirinden bağımsız üç uygulamadır; her biri kendi derlemesi ve Hostinger sitesiyle yayınlanır, ortak kod `packages/shared` ve ortak arayüz paketinden gelir. HQ ile Firma Paneli ayrı olduğu için yetkisiz kullanıcı HQ adresini hiç görmez. `panel.motivera.app/{firma-slug}` yolunun çalışması için tüm yolların `index.html`'e yönlendirilmesi (SPA rewrite kuralı) gerekir.
 - **Hazır olan altyapı:** Hostinger Node.js destekli paket satın alındı ve Claude hesabına bağlandı; GitHub deposu hazır ve Hostinger ile GitHub bağlantısı kuruldu; Resend hazır; Polar entegrasyonu bağlandı.
 - **Node.js (BFF):** Hostinger'ın Node.js uygulaması olarak ayrı bir alt alan adında çalışır (ör. `api.motivera.app`). `api` slug'u zaten ayrılmış listededir.
@@ -131,7 +134,6 @@ Spechy yalnızca sesli arama altyapısı sunar, SMS/OTP sunmaz. Sağlayıcı se�
 - **Araçlar:** `ui-ux-pro-max` skill'i (tasarım sistemi `design-system/motivera/MASTER.md` olarak kalıcı kaydedilir), shadcn/ui bileşenleri markaya göre özelleştirilir, animate-ui benzeri bileşen kütüphaneleri lisansı uygunsa kullanılabilir.
 - **İlham:** footer.design, navbar.gallery (özellikle Mega Menu, `motivera.app` için), scrolltide.co. Yalnızca ilham kaynağıdır, başka sitenin tasarımı veya kodu kopyalanmaz. Scrolltide şablonları ücretlidir, satın alınmadan kullanılmaz.
 - **Marka:** Lacivert `#06123C`, ana mor `#6956E5`, mor gradyan `#5846C0 → #8A68E8 → #A474E8 → #CA85EA → #DFB0F2`, koyu mor `#3C2B87`. Logo ve amblem SVG'leri `brand/` altındadır, yeniden çizilmez. Renkler design token'dır.
-- **Yükleme durumları:** Standart dönen daire yerine Motivera amblemiyle yükleme göstergesi (`MotiveraLoader`, `packages/ui`). Tam sayfa için nabız + ışık, buton ve küçük alanlar için yörünge halkası veya dönüş. Hareket azaltma ayarına saygı duyulur.
 - **Mobil:** Aynı tasarım sistemi token'ları kullanılır.
 
 ### 2.7 Referans dosyalar
@@ -141,7 +143,7 @@ Spechy yalnızca sesli arama altyapısı sunar, SMS/OTP sunmaz. Sağlayıcı se�
 ### 2.8 Araç kullanım güvenliği (Claude Code)
 
 - **Hostinger bağlantısı** (site, alt alan adı, DNS, Node.js derleme, posta, alan adı): silme, DNS sıfırlama, alan adı ve fatura işlemleri onay olmadan yapılmaz. Ortam değişkeni güncellemede önce mevcut liste alınır, DNS değişikliğinden önce anlık görüntü alınır.
-- **Supabase bağlantısı:** Şema değişikliği önce migration dosyası olarak depoya yazılır, önce staging'de uygulanır. Üretimde veri silme/şema silme ve proje oluşturma/duraklatma onay ister. Her migration sonrası güvenlik taraması çalıştırılır.
+- **Supabase bağlantısı:** Şema değişikliği önce migration dosyası olarak depoya yazılır, sonra uygulanır. Üretimde veri silme/şema silme ve proje oluşturma/duraklatma onay ister. Her migration sonrası güvenlik taraması çalıştırılır.
 - **Gizli anahtarlar** (`service_role`, Polar, Resend) sohbete yazılmaz, kullanıcı kendisi girer.
 - **Model kullanımı:** Mimari, RLS, yetki, flow motoru, güvenlik ve ödeme için Opus; planlı ekran ve CRUD işleri için Sonnet.
 
@@ -151,7 +153,7 @@ Spechy yalnızca sesli arama altyapısı sunar, SMS/OTP sunmaz. Sağlayıcı se�
 
 - Firmalar `panel.motivera.app/{firma-slug}` üzerinden hizmet alır. Bu adreste firmanın logolu giriş sayfası açılır.
 - Slug kayıtta firma adından otomatik önerilir ve firma tarafından değiştirilebilir. Eski slug bir süre yeni adrese yönlendirilir.
-- **Ayrılmış slug'lar:** `hq`, `admin`, `api`, `login`, `app`, `m`, `www`, `destek`, `staging` vb. alınamaz.
+- **Ayrılmış slug'lar:** `hq`, `admin`, `api`, `login`, `app`, `m`, `www`, `destek` vb. alınamaz.
 - Her adres kendi derlemesiyle yayınlanır ve Hostinger'da ayrı site/alt alan adı olarak tanımlanır (sınırsız site hakkı bunu karşılar). Üç site ortak kodu `packages/shared` ve `packages/ui` üzerinden paylaşır.
 - Slug yolu tabanlı olduğu için **joker (wildcard) alt alan adı gerekmez**.
 - **İleride (üst paket):** Firmanın kendi alan adı bağlanabilir (ör. `ik.firmaadi.com`). Bu özellik, Hostinger'da her özel alan adı için elle ekleme ve SSL gerektirdiğinden, otomasyon için ters vekil (ör. Cloudflare for SaaS) değerlendirilir ve üst pakete bu yüzden ertelenmiştir.
@@ -464,7 +466,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 - **Demo firma:** Geliştirme, test, satış demoları ve mağaza incelemesi için
 - **İzleme:** Hata takibi (Sentry), akış hataları, performans, çalışma süresi izleme (uptime) ve flow kuyruğu gecikme uyarısı
 - **Destek hattı:** Spechy 0850 ve IVR kuyrukları
-- **Yayın disiplini:** Üretime çıkış öncesi staging'de test, bakım penceresi duyurusu, geri dönüş planı (bkz. 2.3).
+- **Yayın disiplini:** Üretime çıkışta bakım penceresi duyurusu ve geri dönüş planı (bkz. 2.3).
 
 ---
 
@@ -472,7 +474,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 
 | Adım | Kapsam | Sonuç |
 | --- | --- | --- |
-| **0. Kurulum (yeni)** | Monorepo, `CLAUDE.md`, Supabase projeleri (dev/staging/prod), Hostinger alt alan adları, CI/CD, Sentry, ilk migration ve RLS test iskeleti | Claude Code ile güvenle geliştirme ve yayın yapılabilir |
+| **0. Kurulum (yeni)** | Monorepo, `CLAUDE.md`, Supabase projesi (Motivera SaaS APP), Hostinger alt alan adları, CI/CD, Sentry, ilk migration ve RLS test iskeleti | Claude Code ile güvenle geliştirme ve yayın yapılabilir |
 | **1. Temel** | Çok kiracılı yapı; HQ paneli (firma, yaşam döngüsü temeli); kayıt formu ve bot koruması; organizasyon → departman → pozisyon; dinamik RBAC; personel kartı (özel alanlar, avatar, maaş geçmişi); Excel aktarım; org şeması; gerçek zamanlı altyapı; mobil dokümanının ilk sürümü | Bir firma kayıt olup kendi yapısını, rollerini ve personelini kurabilir |
 | **2. Motor ve editör** | Flow motoru (kuyruk ve çalıştırıcı dahil, bkz. 2.4); görsel akış editörü; form oluşturucu; yönetmelik ve parametre ekranı; istisna; test modu | Avans akışı panelden kodsuz kurulur |
 | **3. Talep deneyimi** | Talep API'si (Expo için); web onay kutusu; bildirimler (Resend, Expo Push); talep zaman çizelgesi; e-postadan onay | Avans uçtan uca çalışır, Expo uygulaması bağlanabilir |
@@ -491,7 +493,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 4. KVKK avukatı görüşmesi ve veri konumu değerlendirmesi
 5. Marka kimliği: logo ve renkler
 6. **Hostinger planının Node.js sınırları** (işlem sayısı, bellek, arka plan süreçleri, SSH/Git dağıtımı) doğrulanacak; yetersizse BFF ve worker için VPS
-7. **Supabase planı ve bölgesi** (PITR, bölge, kota). Projeler sıfırdan açılır (ana: Motivera SaaS APP, staging ayrı)
+7. **Supabase planı** (PITR, kota). Bölge Frankfurt, proje açıldı.
 8. **Flow çalıştırıcısı:** `pg_cron` + Edge Function mı, ayrı Node worker mı (2.4)
 9. **SMS/OTP sağlayıcısı seçimi:** Spechy SMS sunmuyor, araştırma sürüyor. Kriterler için bkz. 2.5. Supabase Auth Send SMS Hook ile bağlanma yöntemi ve yedek sağlayıcı da bu kararın parçası
 10. **Dosya zararlı yazılım taraması** yaklaşımı

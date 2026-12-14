@@ -1,6 +1,6 @@
 # CLAUDE.md — Motivera APP
 
-Bu dosya her oturumda okunur. Kısa tutulur; ayrıntı `docs/karar-dokumani.md` içindedir (tek gerçek kaynak, v1.3). Çelişki olursa doküman geçerlidir. Şüphede kal ve sor, varsayım yapma.
+Bu dosya her oturumda okunur. Kısa tutulur; ayrıntı `docs/karar-dokumani.md` içindedir (tek gerçek kaynak, v1.6). Çelişki olursa doküman geçerlidir. Şüphede kal ve sor, varsayım yapma.
 
 ## Ürün
 Motivera: çok kiracılı (multi-tenant) İK ve süreç SaaS'ı (izin, avans, talep, duyuru, belge, zimmet, org şeması, flow motoru). Motivera veri işleyen, firmalar veri sorumlusudur (KVKK). Dil: arayüz ve kullanıcıya dönük metinler Türkçe; kod, değişken ve commit mesajları İngilizce.
@@ -53,7 +53,7 @@ Hedef: markaya özgü, ince işlenmiş, premium bir arayüz. Sıradan şablon g�
 - Mega Menu: `apps/site` için uygun. Panellerde (hq, panel) sade ve hızlı kenar menü öncelikli.
 
 ## Yayın
-Üç web sitesi ve BFF ayrı Hostinger sitesi/uygulaması olarak GitHub Actions ile yayınlanır; yalnızca değişen uygulama dağıtılır. Ortamlar: dev (yerel), staging (`staging.motivera.app`, ayrı Supabase), production. Üretim verisi staging'e kopyalanmaz.
+Üç web sitesi ve BFF ayrı Hostinger sitesi/uygulaması olarak GitHub Actions ile yayınlanır; yalnızca değişen uygulama dağıtılır. **Tek ortam** vardır: geliştirme doğrudan Supabase projesi **Motivera SaaS APP** ve canlı alt alan adları üzerinde yapılır. Staging yoktur. Şema değişikliği yine yalnızca migration dosyalarıyla yapılır.
 
 ## Referans dosyalar (`docs/referans/`)
 - `avans-yonetmeligi-ornek.md`: Örnek yönetmelik ve flow motorunun hedef davranışı. 25 parametre (`P-xx`), onay matrisi ve EK-2'deki akış karşılığı. Flow motoru ve parametre sistemi bu dosyayı karşılayacak şekilde tasarlanır; avans akışı **ilk uçtan uca test senaryosu** ve seed verisi olarak kullanılır. Yönetmelik değerleri koda gömülmez, parametre olarak tutulur.
@@ -66,16 +66,15 @@ Hostinger bağlantısı site oluşturma, alt alan adı, DNS, Node.js derleme/ort
 - **Onaysız yapma:** site silme, alt alan adı silme, DNS kaydı silme/sıfırlama/geri yükleme, alan adı satın alma/transfer/kilit değişikliği, fatura ve abonelik işlemleri, posta kutusu silme.
 - **Ortam değişkenleri:** `replaceNode_jsEnvironmentVariables` mevcut değişkenlerin tamamını değiştirir. Önce mevcut listeyi al, sonra eksiksiz birleştirip yaz. Gizli anahtarları (service_role, Polar, Resend) sohbete yazdırma ve loglama; kullanıcı kendisi girer veya yerel `.env` üzerinden gider.
 - **DNS:** Değişiklikten önce mevcut kayıtların anlık görüntüsünü (snapshot) al. Resend (SPF/DKIM/DMARC) ve posta kayıtlarını bozma.
-- **Her işlemden önce** ne yapacağını bir cümleyle yaz, sonra yap. Canlı sitelere (motivera.app, hq, panel, api) dokunmadan önce staging'de dene.
+- **Her işlemden önce** ne yapacağını bir cümleyle yaz, sonra yap.
 - Dağıtım GitHub'dan `main` dalı birleşince çalışır. Elle arşiv yükleme yalnızca acil durumda.
 
 ## Supabase aracı kullanım kuralları
 Supabase bağlantısı proje, migration, SQL, edge function ve tür üretimi yapabilir. Kurallar:
-- Şema değişikliği önce `supabase/migrations/` altında dosya olarak yazılır, deponun parçası olur. Araçla uygulama yalnızca bu dosyalardan ve **önce staging projesinde** yapılır. Üretime (production) kullanıcı onayı olmadan migration uygulanmaz.
+- Şema değişikliği önce `supabase/migrations/` altında dosya olarak yazılır, deponun parçası olur. Araçla uygulama yalnızca bu dosyalardan yapılır. Silme, sıfırlama ve tablo/şema silme onay ister.
 - `execute_sql` ile üretimde veri silme/güncelleme, tablo/şema silme, proje duraklatma/silme ve dal (branch) silme **onaysız yapılmaz**. Proje oluşturma ücretli olabilir, önce maliyeti ve bölgeyi söyle, onay al (bölge önerisi: Frankfurt, bkz. doküman açık karar).
 - Her migration sonrası `get_advisors` (güvenlik/performans) çalıştır ve RLS uyarılarını düzelt. Tablo RLS'siz bırakılmaz.
 - Anahtarlar: `service_role` yalnızca sunucuda. Sohbete yazdırma. Web uygulamalarına yalnızca yayınlanabilir (publishable/anon) anahtar girer.
-- Staging ve production ayrı Supabase projeleridir. Üretim verisi staging'e kopyalanmaz.
 
 ## Komutlar
 Adım 0'da doldurulacak: kurulum, geliştirme, test, derleme, migration komutları buraya yazılır.
