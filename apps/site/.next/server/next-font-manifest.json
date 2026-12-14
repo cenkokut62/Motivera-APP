@@ -1,0 +1,9 @@
+{
+  "app": {
+    "[project]/apps/site/src/app/_not-found/page": [],
+    "[project]/apps/site/src/app/page": []
+  },
+  "appUsingSizeAdjust": true,
+  "pages": {},
+  "pagesUsingSizeAdjust": false
+}

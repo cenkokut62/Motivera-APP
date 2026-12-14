@@ -1,0 +1,3 @@
+module.exports=[69702,a=>{"use strict";var b=a.i(86557);a.n(b)},97820,(a,b,c)=>{"use strict";b.exports=a.r(78269).vendored["react-rsc"].ReactServerDOMTurbopackServer},86557,(a,b,c)=>{let{createClientModuleProxy:d}=a.r(97820);a.n(d("[project]/node_modules/.pnpm/next@16.5.1_@types+node@22.20.8_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/next/dist/client/components/builtin/global-error.js"))},96226,function(a){a.n(a.i(69702))}];
+
+//# sourceMappingURL=1lor_next_dist_0t6_mp6jgux7q._.js.map

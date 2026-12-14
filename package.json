@@ -1,0 +1,5 @@
+{
+  "name": "motivera-site",
+  "private": true,
+  "scripts": { "start": "node apps/site/server.js" }
+}

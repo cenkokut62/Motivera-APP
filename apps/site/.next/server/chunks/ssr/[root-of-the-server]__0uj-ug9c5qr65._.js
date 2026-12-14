@@ -1,0 +1,3 @@
+module.exports=[(()=>{"use strict";return[3383,a=>{var b=a.i(16165);a.s(["default",0,function({children:a}){return(0,b.jsx)("html",{lang:"tr",children:(0,b.jsx)("body",{children:a})})},"metadata",0,{title:"Motivera",description:"İzin, avans, talep ve onay süreçlerini kâğıttan kurtaran İK platformu."}])},78269,(a,b,c)=>{b.exports=a.r(18622)},16165,(a,b,c)=>{b.exports=a.r(78269).vendored["react-rsc"].ReactJsxRuntime}]})(),18622,(a,b,c)=>{b.exports=a.x("next/dist/compiled/next-server/app-page-turbo.runtime.prod.js",()=>require("next/dist/compiled/next-server/app-page-turbo.runtime.prod.js"))},97257,function(a){a.n(a.i(3383))}];
+
+//# sourceMappingURL=%5Broot-of-the-server%5D__0uj-ug9c5qr65._.js.map
