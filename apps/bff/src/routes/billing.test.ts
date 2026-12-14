@@ -11,7 +11,7 @@ const NOW = 1_800_000_000_000;
 
 function setup(overrides: Partial<BillingBackend> = {}) {
   const backend: BillingBackend = {
-    owner: vi.fn(async () => ({ tenantId: "t1", email: "ayse.kaya@kayatekstil.com.tr" })),
+    owner: vi.fn(async () => ({ tenantId: "t1" })),
     plan: vi.fn(async () => ({ monthlyProductId: "pm", yearlyProductId: "py", minSeats: 5 })),
     canStartCheckout: vi.fn(async () => true),
     applySubscription: vi.fn(async () => true),
@@ -65,27 +65,55 @@ describe("billing checkout", () => {
   it("is for the tenant owner only", async () => {
     expect((await checkout(setup().app, {}, null)).status).toBe(403);
     const { app } = setup({ owner: vi.fn(async () => null) });
-    expect((await checkout(app, { planId: PLAN, interval: "month", seats: 5 })).status).toBe(403);
+    expect(
+      (
+        await checkout(app, {
+          planId: PLAN,
+          interval: "month",
+          seats: 5,
+          billingEmail: "muhasebe@kayatekstil.com.tr",
+        })
+      ).status,
+    ).toBe(403);
   });
 
   it("enforces the package's minimum seats and one live subscription", async () => {
-    const low = await checkout(setup().app, { planId: PLAN, interval: "month", seats: 3 });
+    const low = await checkout(setup().app, {
+      planId: PLAN,
+      interval: "month",
+      seats: 3,
+      billingEmail: "muhasebe@kayatekstil.com.tr",
+    });
     expect(low.status).toBe(400);
     expect(await low.json()).toEqual({ error: "min_seats", minSeats: 5 });
     const { app } = setup({ canStartCheckout: vi.fn(async () => false) });
-    expect((await checkout(app, { planId: PLAN, interval: "month", seats: 5 })).status).toBe(409);
+    expect(
+      (
+        await checkout(app, {
+          planId: PLAN,
+          interval: "month",
+          seats: 5,
+          billingEmail: "muhasebe@kayatekstil.com.tr",
+        })
+      ).status,
+    ).toBe(409);
   });
 
   it("opens a Polar checkout for the chosen interval and seats", async () => {
     const { app, polar } = setup();
-    const res = await checkout(app, { planId: PLAN, interval: "year", seats: 12 });
+    const res = await checkout(app, {
+      planId: PLAN,
+      interval: "year",
+      seats: 12,
+      billingEmail: "muhasebe@kayatekstil.com.tr",
+    });
     expect(res.status).toBe(201);
     expect(await res.json()).toEqual({ url: "https://sandbox.polar.sh/checkout/x" });
     expect(polar.createCheckout).toHaveBeenCalledWith({
       productId: "py",
       seats: 12,
       tenantId: "t1",
-      email: "ayse.kaya@kayatekstil.com.tr",
+      email: "muhasebe@kayatekstil.com.tr",
       successUrl: "https://panel.motivera.app/kaya-tekstil/abonelik?odeme=tamam",
       returnUrl: "https://panel.motivera.app/kaya-tekstil/abonelik",
       embedOrigin: "https://panel.motivera.app",

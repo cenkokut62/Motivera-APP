@@ -17,7 +17,7 @@ export interface PolarSubscription {
 
 export interface BillingBackend {
   /** The tenant when the bearer is its owner (billing is the owner's, doc §14.3). */
-  owner(accessToken: string, slug: string): Promise<{ tenantId: string; email: string } | null>;
+  owner(accessToken: string, slug: string): Promise<{ tenantId: string } | null>;
   /** An active package's Polar product ids. */
   plan(
     id: string,
@@ -50,7 +50,7 @@ export function billingRoutes(
     if (!owner) return c.json({ error: "forbidden" }, 403);
     const parsed = checkoutSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json({ error: "validation" }, 400);
-    const { planId, interval, seats } = parsed.data;
+    const { planId, interval, seats, billingEmail } = parsed.data;
     const plan = await backend.plan(planId);
     if (!plan) return c.json({ error: "not_found" }, 404);
     if (seats < plan.minSeats) return c.json({ error: "min_seats", minSeats: plan.minSeats }, 400);
@@ -63,7 +63,7 @@ export function billingRoutes(
         productId: interval === "month" ? plan.monthlyProductId : plan.yearlyProductId,
         seats,
         tenantId: owner.tenantId,
-        email: owner.email,
+        email: billingEmail,
         successUrl: `${page}?odeme=tamam`,
         returnUrl: page,
         embedOrigin: new URL(panelUrl).origin,
