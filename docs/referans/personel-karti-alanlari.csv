@@ -9,8 +9,8 @@ Kimlik,Uyruk,uyruk,Liste,Hayır,İK,İK,Evet,,
 Kimlik,Medeni Durum,medeni_durum,Liste,Hayır,İK,"Çalışan, İK",Evet,,Evlilik izni akışı için
 Kimlik,Çocuk Sayısı,cocuk_sayisi,Sayı,Hayır,İK,"Çalışan, İK",Evet,,
 İletişim,İş E-postası,is_eposta,E-posta,Hayır,Herkes,İK,Evet,,"İsteğe bağlı. Bildirimler (Resend). Personel mobilde telefon + şifre ile girer, SMS kodu yalnızca ilk girişte kullanılır. Web paneline yalnızca yetkili kullanıcılar e-posta + şifre ile girer"
-İletişim,Cep Telefonu,cep_tel,Telefon,Evet,"İK, Yönetici","Çalışan, İK",Evet,,"Giriş kimliği (telefon + şifre), ilk giriş SMS doğrulaması ve Spechy sesli arama adımı"
-İletişim,Dahili Numara,dahili,Metin,Hayır,Herkes,İK,Hayır,,Spechy 0850 dahili ile eşleşebilir
+İletişim,Cep Telefonu,cep_tel,Telefon,Evet,"İK, Yönetici","Çalışan, İK",Evet,,"Giriş kimliği (telefon + şifre) ve ilk giriş SMS doğrulaması"
+İletişim,Dahili Numara,dahili,Metin,Hayır,Herkes,İK,Hayır,,
 İletişim,Kişisel E-posta,kisisel_eposta,E-posta,Hayır,İK,Çalışan,Hayır,,İşten çıkış sonrası iletişim
 İletişim,Ev Adresi,adres,Uzun metin,Hayır,İK,"Çalışan, İK",Hayır,,
 İletişim,İl / İlçe,il_ilce,Liste,Hayır,İK,"Çalışan, İK",Evet,,"Servis, lokasyon bazlı duyurular"

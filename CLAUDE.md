@@ -18,7 +18,7 @@ Motivera: çok kiracılı (multi-tenant) İK ve süreç SaaS'ı (izin, avans, ta
 - Expo mobil uygulama AYRI depodadır (`motivera-mobile`).
 
 ## Teknoloji
-Supabase (Postgres + RLS, Auth, Realtime, Storage) · React + TypeScript + Vite + Tailwind + shadcn/ui (hq, panel) · tanıtım sitesi için Next.js önerilir (SEO), Adım 0'da onaylanır · Node.js BFF (Hostinger) · Resend (e-posta) · Polar (ödeme/abonelik) · Spechy Voice (yalnızca sesli arama) · Cloudflare Turnstile · Sentry. SMS/OTP sağlayıcısı henüz seçilmedi: `sendSms()` arayüzünün arkasında yaz, sağlayıcıya bağımlı kod yazma.
+Supabase (Postgres + RLS, Auth, Realtime, Storage) · React + TypeScript + Vite + Tailwind + shadcn/ui (hq, panel) · tanıtım sitesi için Next.js önerilir (SEO), Adım 0'da onaylanır · Node.js BFF (Hostinger) · Resend (e-posta) · Polar (ödeme/abonelik) · Spechy Voice (yalnızca HQ sesli arama: destek hattı, IVR; firmalara ve personel girişine sunulmaz) · Cloudflare Turnstile · Sentry. SMS/OTP sağlayıcısı henüz seçilmedi: `sendSms()` arayüzünün arkasında yaz, sağlayıcıya bağımlı kod yazma.
 
 ## Değişmez kurallar
 1. **Şema değişikliği yalnızca migration ile.** Panelden elle değişiklik yok. Her migration kendi RLS politikasını ve testini içerir.
