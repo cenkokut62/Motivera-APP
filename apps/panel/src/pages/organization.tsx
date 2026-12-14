@@ -45,6 +45,8 @@ interface Position extends Named {
   team_id: string | null;
   location_id: string | null;
   parent_position_id: string | null;
+  /** Planned staff count; null = no limit. Several employees can hold one position. */
+  headcount: number | null;
 }
 
 type Kind = "organization" | "location" | "department" | "team" | "position";
@@ -95,7 +97,7 @@ async function loadOrg(tenantId: string): Promise<OrgData> {
     q("locations", "id, name, organization_id"),
     q("departments", "id, name, organization_id"),
     q("teams", "id, name, department_id"),
-    q("positions", "id, name, department_id, team_id, location_id, parent_position_id"),
+    q("positions", "id, name, department_id, team_id, location_id, parent_position_id, headcount"),
   ]);
   const failed = res.find((r) => r.error);
   if (failed) throw failed.error;
@@ -191,6 +193,17 @@ export function OrganizationView({
         sortFn: "text",
         cell: ({ getValue }) =>
           getValue() || <span className="text-foreground-muted">Belirtilmedi</span>,
+      }),
+      h.accessor((p) => p.headcount ?? 0, {
+        id: "headcount",
+        header: "Kadro",
+        sortFn: "alphanumeric",
+        cell: ({ row }) =>
+          row.original.headcount ? (
+            <span className="tabular-nums">{row.original.headcount} kişi</span>
+          ) : (
+            <span className="text-foreground-muted">Sınırsız</span>
+          ),
       }),
       h.accessor((p) => parentLabel(p.parent_position_id) ?? "", {
         id: "parent",
@@ -480,7 +493,7 @@ export function OrganizationView({
                     illustration: "people",
                     title: "Bu departmanda pozisyon yok",
                     description:
-                      "Pozisyon bir koltuktur: ad verin, bağlı olduğu pozisyonu seçin. Kişiyi personel kartından atarsınız.",
+                      "Pozisyon bir unvandır ve birden çok çalışan atanabilir. Ad verin, bağlı olduğu pozisyonu ve isterseniz kadroyu seçin.",
                     action: canEdit && (
                       <Button
                         variant="secondary"
@@ -675,6 +688,8 @@ function PositionDialog({
   const [teamId, setTeamId] = useState(NONE);
   const [locationId, setLocationId] = useState(NONE);
   const [parentId, setParentId] = useState(NONE);
+  const [headcount, setHeadcount] = useState("");
+  const [headcountError, setHeadcountError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [alert, setAlert] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -683,6 +698,8 @@ function PositionDialog({
     setTeamId(edit?.team_id ?? NONE);
     setLocationId(edit?.location_id ?? NONE);
     setParentId(edit?.parent_position_id ?? NONE);
+    setHeadcount(edit?.headcount ? String(edit.headcount) : "");
+    setHeadcountError(null);
     setError(null);
     setAlert(null);
   }, [edit]);
@@ -700,8 +717,12 @@ function PositionDialog({
     const value = name.trim();
     if (!value) return setError("Pozisyon adını yazın");
     if (value.length > 100) return setError("En fazla 100 karakter");
+    const count = headcount.trim() === "" ? null : Number(headcount);
+    if (count !== null && !(Number.isInteger(count) && count >= 1 && count <= 10000))
+      return setHeadcountError("1 ile 10.000 arasında bir tam sayı yazın veya boş bırakın");
     setBusy(true);
     const fields = {
+      headcount: count,
       name: value,
       team_id: teamId === NONE ? null : teamId,
       location_id: locationId === NONE ? null : locationId,
@@ -736,7 +757,7 @@ function PositionDialog({
           {alert && <Alert>{alert}</Alert>}
           <Field
             label="Pozisyon adı"
-            hint="Kişinin değil koltuğun adı. Örnek: Satış Uzmanı"
+            hint="Kişinin değil görevin adı. Örnek: Saha Satış Uzmanı"
             error={error ?? undefined}
           >
             {(p) => (
@@ -770,6 +791,25 @@ function PositionDialog({
                   ))}
                 </SelectContent>
               </Select>
+            )}
+          </Field>
+          <Field
+            label="Kadro"
+            hint="Bu pozisyonda planlanan çalışan sayısı. Boş bırakırsanız sınırsız olur."
+            error={headcountError ?? undefined}
+          >
+            {(p) => (
+              <Input
+                {...p}
+                inputMode="numeric"
+                placeholder="Sınırsız"
+                className="max-w-40"
+                value={headcount}
+                onChange={(e) => {
+                  setHeadcount(e.target.value.replace(/\D/g, ""));
+                  setHeadcountError(null);
+                }}
+              />
             )}
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
