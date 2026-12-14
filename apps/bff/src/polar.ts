@@ -132,7 +132,10 @@ export function createPolar(
           return_url: returnUrl,
         },
       );
-      return session.customer_portal_url;
+      // The portal picks ?locale= first, then the customer's saved locale, then the browser.
+      const url = new URL(session.customer_portal_url);
+      url.searchParams.set("locale", "tr");
+      return url.toString();
     },
 
     async createProduct(p) {

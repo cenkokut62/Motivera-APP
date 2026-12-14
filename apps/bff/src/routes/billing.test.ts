@@ -224,9 +224,13 @@ describe("billing portal", () => {
       .fn()
       .mockResolvedValueOnce(new Response(JSON.stringify({ customer_id: "cus_9" })))
       .mockResolvedValueOnce(new Response(JSON.stringify({ items: [{ id: "mem_1" }] })))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ customer_portal_url: "https://p" })));
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ customer_portal_url: "https://p.test/portal?token=t" })),
+      );
     const polar = createPolar("tok", "sandbox", fetchFn as unknown as typeof fetch)!;
-    expect(await polar.portalUrl("sub_1", "https://r")).toBe("https://p");
+    expect(await polar.portalUrl("sub_1", "https://r")).toBe(
+      "https://p.test/portal?token=t&locale=tr",
+    );
     expect(fetchFn.mock.calls[0]![0]).toBe("https://sandbox-api.polar.sh/v1/subscriptions/sub_1");
     expect(fetchFn.mock.calls[1]![0]).toBe(
       "https://sandbox-api.polar.sh/v1/customers/cus_9/members?role=owner&limit=1",
