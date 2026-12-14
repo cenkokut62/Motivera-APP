@@ -130,8 +130,6 @@ Spechy yalnızca sesli arama altyapısı sunar, SMS/OTP sunmaz. Sağlayıcı se�
 
 **Aday kategoriler (henüz doğrulanmadı, öneri değildir):** yerel SMS ağ geçitleri (ör. NetGSM, İleti Merkezi, Mutlucell, Verimor, Vatansms) ve global sağlayıcılar (ör. Twilio, Vonage). Seçim öncesi fiyat, teslim oranı ve sözleşme şartları karşılaştırılmalıdır.
 
-**Yedek fikir:** OTP'nin sesli arama ile okunması (Spechy Voice) SMS ulaşmadığında ikinci kanal olabilir. Teknik uygunluğu doğrulanacak.
-
 ### 2.6 Tasarım ilkesi ve araçları
 
 - **Hedef:** Markaya özgü, ince işlenmiş, premium bir arayüz. "Yapay zeka şablonu" görünümü kabul edilmez: ortalanmış hero + üç eş kart, her yerde aynı mor gradyan ve yuvarlak köşe, emoji ikonlar, varsayılan tek yazı tipi, sahte veri ve anlamsız animasyon yasaktır.
