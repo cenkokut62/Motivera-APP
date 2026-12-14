@@ -13,7 +13,7 @@ import {
   Toaster,
   TooltipProvider,
 } from "@motivera/ui";
-import { ChevronDown, LayoutDashboard, LogOut, ShieldCheck, Users } from "lucide-react";
+import { Building2, ChevronDown, LayoutDashboard, LogOut, ShieldCheck, Users } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import emblem from "../../../../brand/motivera-emblem.svg";
@@ -29,6 +29,13 @@ const NAV: {
   group: string;
 }[] = [
   { to: "/", label: "Genel bakış", icon: <LayoutDashboard />, group: "" },
+  {
+    to: "/firmalar",
+    label: "Firmalar",
+    icon: <Building2 />,
+    permission: "hq.tenants.view",
+    group: "Müşteriler",
+  },
   { to: "/ekip", label: "HQ ekibi", icon: <Users />, permission: "hq.staff.view", group: "Ekip" },
   { to: "/roller", label: "Roller ve yetkiler", icon: <ShieldCheck />, group: "Ekip" },
 ];
@@ -153,14 +160,14 @@ export function HqLayout() {
   );
 }
 
-/** / — start page until the tenant and billing screens arrive (PR 1.5+). */
+/** / — start page until the dashboard arrives. */
 export function HqHome() {
   const hq = useHq();
   const first = hq.fullName.split(" ")[0];
   return (
     <Page
       title={first ? `Merhaba ${first}` : "Hoş geldiniz"}
-      description="Motivera HQ. Firmalar, paketler ve e-posta şablonları eklendikçe burada görünecek."
+      description="Motivera HQ. Firmaları sol menüden yönetin; paketler ve e-posta şablonları eklendikçe burada görünecek."
     >
       {null}
     </Page>

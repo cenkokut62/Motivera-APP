@@ -25,6 +25,7 @@ const panel: PanelState = {
   slug: "_onizleme",
   tenantId: "00000000-0000-0000-0000-000000000001",
   tenantName: "Kaya Tekstil A.Ş.",
+  locked: false,
   userId: "u-01",
   email: "elif.kaya@kayatekstil.com.tr",
   fullName: "Elif Kaya",

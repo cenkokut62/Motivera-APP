@@ -458,7 +458,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 ## 18. HQ Paneli Kapsamı
 
 - **Firmalar:** Liste, detay, durum (deneme/aktif/kilitli/anonimleştirme), kurulum ilerlemesi, kullanım istatistikleri
-- **Yaşam döngüsü işlemleri:** Deneme uzatma, manuel aktifleştirme, kilitleme/açma, anonimleştirme kuyruğu
+- **Yaşam döngüsü işlemleri:** Deneme uzatma, manuel aktifleştirme, kilitleme/açma, anonimleştirme kuyruğu **Uygulama (PR 1.5):** HQ "Firmalar" ekranı liste, detay ve durum değiştirmeyi içerir (`hq.tenants.view`, `hq.tenants.manage`). Kilidi açmak, denemeyi uzatmak veya aktifleştirmek demektir. Her değişiklik gerekçe ister ve `tenant_lifecycle_events` tablosuna yazılır. Durum değişikliği firmanın açık panellerine gerçek zamanlı ulaşır. Deneme süresinin kendiliğinden bitmesi, hatırlatma e-postaları ve anonimleştirme kuyruğu sonraki PR'lardadır.
 - **Paketler:** Paket ve fiyat tanımı, modül/özellik/kota eşleştirmesi
 - **Ödemeler ve faturalar**
 - **Destek:** Destek talepleri, kayıt altında "firma olarak görüntüle"
