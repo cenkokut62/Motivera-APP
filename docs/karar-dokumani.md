@@ -76,7 +76,7 @@ Motivera APP; izin, talep, avans, duyuru, evrak, zimmet ve organizasyon şeması
 | **Bot koruması** | Cloudflare Turnstile | Bölüm 16 |
 | **Hata izleme** | Sentry (öneri) | Bölüm 22 |
 
-**Supabase projesi:** Sıfırdan açıldı: **Motivera SaaS APP**, Frankfurt bölgesinde. Plan (PITR, kota) kararı açıktır, bölgenin KVKK açısından son değerlendirmesi bkz. 17. HQ paneli, firma paneli, BFF ve mobil uygulama aynı Supabase projesini kullanır.
+**Supabase projesi:** Sıfırdan açıldı: **Motivera SaaS APP**, Frankfurt bölgesinde. Başlangıçta **ücretsiz plan** kullanılır: otomatik yedek ve PITR yoktur (bkz. 19); Pro'ya geçiş zamanı açık karardır (Açık Karar 7). bölgenin KVKK açısından son değerlendirmesi bkz. 17. HQ paneli, firma paneli, BFF ve mobil uygulama aynı Supabase projesini kullanır.
 
 ### 2.2 Geliştirme süreci (Claude Code)
 
@@ -441,6 +441,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 
 - Bu ilişkide Motivera **veri işleyen**, firmalar **veri sorumlusu**dur. Her firmayla **veri işleme sözleşmesi** yapılır.
 - Sunucuların yurt dışında olması **yurt dışına veri aktarımı** kapsamındadır. 2024 değişikliğine göre standart sözleşme ve Kurul'a bildirim yükümlülüğü değerlendirilmelidir. **Bir KVKK avukatıyla erken görüşülmesi önerilir.** Supabase bölgesi ve Hostinger sunucu konumu bu değerlendirmeye girdi olarak verilir.
+- **Yedekler:** Manuel veritabanı yedekleri (bkz. 19, 22.2) kişisel veri işleme kapsamındadır; konumu ve saklama süresi veri envanterine yazılır.
 - **Özel nitelikli veriler** (sağlık, kan grubu, engellilik) için açık rıza kaydı tutulur. Bu alanlar sadece yetkili rollere görünür.
 - Çalışanın KVKK aydınlatma ve rıza onayı ilk mobil girişte alınır, tarih ve versiyonla saklanır.
 - Veri dışa aktarma, anonimleştirme ve silme talepleri desteklenir.
@@ -466,7 +467,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 
 ## 19. Operasyon
 
-- **Yedekleme ve kurtarma:** Supabase otomatik yedekleri ve zamana dönük kurtarma (PITR, planına bağlı) kullanılır. Felaket kurtarma planı ve firma bazlı geri yükleme ihtiyacı değerlendirilir. Hostinger'daki web dosyaları depodan yeniden derlenerek geri getirilebildiği için ayrıca yedeklenmesi gerekmez, ancak ortam değişkenleri güvenli bir yerde yedeklenir.
+- **Yedekleme ve kurtarma:** Ücretsiz planda otomatik yedek ve PITR olmadığı için yedek elle alınır: `scripts/db-backup.sh` (`pg_dump`, `public`, `private`, `auth` ve migration geçmişi; Storage dosyaları dahil değildir). Her migration uygulamasından önce ve ilk müşteri verisinden sonra düzenli olarak çalıştırılır; geri yükleme ilk müşteri verisinden önce yerel Docker ortamında denenir. Pro plana geçilince Supabase otomatik yedekleri ve PITR devreye alınır. Felaket kurtarma planı ve firma bazlı geri yükleme ihtiyacı değerlendirilir. Hostinger'daki web dosyaları depodan yeniden derlenerek geri getirilebildiği için ayrıca yedeklenmesi gerekmez, ancak ortam değişkenleri güvenli bir yerde yedeklenir.
 - **Demo firma:** Geliştirme, test, satış demoları ve mağaza incelemesi için
 - **İzleme:** Hata takibi (Sentry), akış hataları, performans, çalışma süresi izleme (uptime) ve flow kuyruğu gecikme uyarısı
 - **Destek hattı:** Spechy 0850 ve IVR kuyrukları
@@ -515,6 +516,7 @@ Aşağıdakiler 1.0 dokümanında bulunmayan, geliştirme başlamadan netleşmes
 
 ### 22.2 Veri yönetimi
 - **Saklama süreleri:** Her veri türü için (talep, denetim kaydı, bildirim, dosya) saklama ve silme süresi tanımlanır.
+- **Manuel veritabanı yedekleri:** Kişisel veri içerir (personel, kullanıcı hesapları). Depoya girmez; yalnızca şifreli diskte (FileVault vb.), erişimi kısıtlı klasörde tutulur. Saklama süresi tanımlanana kadar en fazla son 14 gün tutulur, eskiler silinir.
 - **Veri ihlali prosedürü:** KVKK gereği ihlal bildirim süresi ve sorumlu kişi belirlenir, firmalara bildirim şablonu hazırlanır.
 - **Firma veri dışa aktarma biçimi:** Kilitli durumda dışa aktarılacak veri kapsamı ve dosya formatı (Excel/CSV/JSON + dosyalar) tanımlanır.
 - **Dosya depolama:** Kiracı başı kota, dosya türü beyaz listesi, zararlı yazılım taraması, imzalı ve süreli indirme linkleri.
