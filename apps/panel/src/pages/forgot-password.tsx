@@ -1,10 +1,9 @@
 import { recoverSchema } from "@motivera/shared";
 import { useRef, useState } from "react";
 import { Link, useParams } from "react-router";
-import { bffPost } from "../lib/supabase";
+import { TURNSTILE_SITE_KEY, bffPost } from "../lib/supabase";
 import { useTenantName } from "../lib/tenant";
-import { Turnstile, type TurnstileHandle } from "../lib/turnstile";
-import { Button, Input } from "@motivera/ui";
+import { Button, Input, Turnstile, type TurnstileHandle } from "@motivera/ui";
 import { AuthLayout, Field, FormAlert, linkClass } from "../lib/ui";
 import { UnknownTenant } from "./login";
 
@@ -70,7 +69,7 @@ export function ForgotPasswordPage() {
             )}
           </Field>
           <div className="flex flex-col gap-1.5">
-            <Turnstile ref={turnstile} onToken={setToken} />
+            <Turnstile ref={turnstile} siteKey={TURNSTILE_SITE_KEY} onToken={setToken} />
             {errors.turnstileToken && (
               <p className="text-sm text-danger">{errors.turnstileToken}</p>
             )}

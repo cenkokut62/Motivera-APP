@@ -86,6 +86,26 @@ Bu e-posta bir güvenlik bildirimidir; yanıtlamanız gerekmez.`,
 
 Bu firmayı tanımıyorsanız e-postayı yok sayabilir veya firmadan sizi çıkarmasını isteyebilirsiniz.`,
   } satisfies EmailTemplate<"tenantName" | "loginUrl">,
+  hq_staff_added: {
+    name: "HQ ekibine eklenme bildirimi",
+    description:
+      "Zaten Motivera hesabı olan biri HQ ekibine eklenince ona gider. Yeni adreslere davet e-postası gider.",
+    placeholders: {
+      loginUrl: { label: "HQ giriş sayfası", example: "https://hq.motivera.app/giris" },
+    },
+    subject: "Motivera HQ ekibine eklendiniz",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">HQ ekibine eklendiniz</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Motivera HQ paneline erişiminiz açıldı. Mevcut şifrenizle giriş yapın; ilk girişte iki adımlı doğrulamayı kurmanız istenir.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{loginUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">HQ paneline giriş yap</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bunu beklemiyorsanız Motivera ekibine haber verin.</td></tr>`),
+    text: `HQ ekibine eklendiniz
+
+Motivera HQ paneline erişiminiz açıldı. Mevcut şifrenizle giriş yapın; ilk girişte iki adımlı doğrulamayı kurmanız istenir: {{loginUrl}}
+
+Bunu beklemiyorsanız Motivera ekibine haber verin.`,
+  } satisfies EmailTemplate<"loginUrl">,
 } as const;
 
 export type EmailTemplateKey = keyof typeof EMAIL_TEMPLATES;

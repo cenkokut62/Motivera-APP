@@ -23,3 +23,21 @@ export const MODULE_LABELS: Record<string, string> = {
   settings: "Firma ayarları",
   audit: "Denetim kaydı",
 };
+
+// HQ permission keys (Motivera team, doc §18). Seeded into public.hq_permissions; sync.test.ts keeps both equal.
+export const HQ_PERMISSIONS = {
+  "hq.staff.view": { module: "staff", label: "HQ ekibini görüntüle" },
+  "hq.staff.manage": { module: "staff", label: "HQ ekibine kişi ekle, rol ata, çıkar" },
+  "hq.roles.manage": { module: "roles", label: "HQ rollerini yönet" },
+  "hq.tenants.view": { module: "tenants", label: "Firmaları görüntüle" },
+  "hq.email_templates.edit": { module: "email_templates", label: "E-posta şablonlarını düzenle" },
+} as const satisfies Record<string, { module: string; label: string }>;
+
+export type HqPermissionKey = keyof typeof HQ_PERMISSIONS;
+
+export const HQ_MODULE_LABELS: Record<string, string> = {
+  staff: "HQ ekibi",
+  roles: "HQ rolleri",
+  tenants: "Firmalar",
+  email_templates: "E-posta şablonları",
+};
