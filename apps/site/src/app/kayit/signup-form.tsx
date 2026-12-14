@@ -378,18 +378,30 @@ export function SignupForm() {
               target="_blank"
               className="font-medium text-primary underline underline-offset-4"
             >
-              Kullanım koşullarını
-            </a>{" "}
-            ve{" "}
+              Kullanım Koşulları
+            </a>
+            &apos;nı okudum, kabul ediyorum.
+          </Check>
+          {/* KVKK notice is informational only: never bundled into an "accept" checkbox. */}
+          <p className="text-sm text-foreground-muted">
+            Kişisel verilerinizin nasıl işlendiği{" "}
             <a
               href="/kvkk-aydinlatma"
               target="_blank"
               className="font-medium text-primary underline underline-offset-4"
             >
-              KVKK aydınlatma metnini
-            </a>{" "}
-            okudum, kabul ediyorum.
-          </Check>
+              KVKK Aydınlatma Metni
+            </a>
+            &apos;nde, çerez kullanımı{" "}
+            <a
+              href="/cerez-politikasi"
+              target="_blank"
+              className="font-medium text-primary underline underline-offset-4"
+            >
+              Çerez Politikası
+            </a>
+            &apos;nda anlatılır.
+          </p>
           <Check checked={form.marketingConsent} onChange={(v) => set("marketingConsent", v)}>
             Motivera&apos;dan ürün haberleri ve kampanyalarla ilgili ticari ileti almak istiyorum.
             (İsteğe bağlı, istediğiniz zaman vazgeçebilirsiniz.)
