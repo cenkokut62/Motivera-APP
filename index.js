@@ -3606,7 +3606,7 @@ var require_RealtimePostgresFilterBuilder = __commonJS({
       return needsQuoting(serialized) ? quote(serialized) : serialized;
     };
     var serializeIsValue = (value) => value === null ? "null" : String(value);
-    var serialize = (operator, value) => {
+    var serialize2 = (operator, value) => {
       if (operator === "in") {
         const values = Array.isArray(value) ? value : [value];
         if (values.length === 0) {
@@ -3626,7 +3626,7 @@ var require_RealtimePostgresFilterBuilder = __commonJS({
       }
       add(column, operator, value, negate = false) {
         const prefix = negate ? "not." : "";
-        this.filters.push(`${column}=${prefix}${serialize(operator, value)}`);
+        this.filters.push(`${column}=${prefix}${serialize2(operator, value)}`);
         return this;
       }
       /** Match rows where `column` equals `value` (`column=eq.value`). */
@@ -18557,18 +18557,18 @@ var validateAsync = async (schema, value, _ctx) => {
   return result.issues.length === 0;
 };
 var _encode = (_Err) => {
-  const parse3 = _parse(_Err);
+  const parse4 = _parse(_Err);
   const fn = (schema, value, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-    return parse3(schema, value, ctx, finalizeParams(fn, _params));
+    return parse4(schema, value, ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
 var encode = /* @__PURE__ */ _encode($ZodRealError);
 var _decode = (_Err) => {
-  const parse3 = _parse(_Err);
+  const parse4 = _parse(_Err);
   const fn = (schema, value, _ctx, _params) => {
-    return parse3(schema, value, _ctx, finalizeParams(fn, _params));
+    return parse4(schema, value, _ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
@@ -20063,7 +20063,7 @@ function capSize(inst, size) {
   if (!caps.length)
     return;
   const cap = Math.min(...caps.map((c) => c[0]));
-  const parse3 = inst._zod.parse;
+  const parse4 = inst._zod.parse;
   inst._zod.parse = (payload, ctx) => {
     const n = size(payload.value);
     if (n > cap && !ctx?.skipChecks && ctx?.direction !== "backward") {
@@ -20077,7 +20077,7 @@ function capSize(inst, size) {
         }
       }
     }
-    return parse3(payload, ctx);
+    return parse4(payload, ctx);
   };
 }
 var arraySize = (input2) => Array.isArray(input2) ? input2.length : -1;
@@ -36634,6 +36634,22 @@ function renderEmail(key, vars) {
   };
 }
 
+// ../../packages/shared/src/plans.ts
+var whole = "Tam say\u0131 girin";
+var quota = external_exports.number(whole).int(whole).min(0, "Negatif olamaz").max(1e6).nullable();
+var price = (max) => external_exports.number("Fiyat girin, \xF6rn. 89,90").int().min(0, "Fiyat negatif olamaz").max(max);
+var planSchema = external_exports.object({
+  name: external_exports.string().trim().min(3, "Paket ad\u0131 en az 3 karakter olmal\u0131").max(50, "En fazla 50 karakter"),
+  description: external_exports.string().trim().max(500).nullable(),
+  monthlyPrice: price(1e8),
+  yearlyPrice: price(1e9),
+  minSeats: external_exports.number(whole).int(whole).min(1, "En az 1 ki\u015Fi").max(1e5),
+  storageGb: quota,
+  smsPerMonth: quota,
+  voiceMinutesPerMonth: quota,
+  flowLimit: quota
+});
+
 // src/client-ip.ts
 var clientIp = (h) => h("x-forwarded-for")?.split(",")[0]?.trim() || h("x-real-ip") || "unknown";
 
@@ -36762,6 +36778,155 @@ function tenantPublicRoutes(backend, now) {
     const slug = tenantSlugSchema.safeParse(c.req.param("slug"));
     const name = slug.success ? await backend.tenantName(slug.data) : null;
     return name ? c.json({ name }) : c.json({ error: "not_found" }, 404);
+  });
+  return app2;
+}
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/helper/handler/define-middleware.js
+var defineMiddleware = (middleware) => middleware;
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/helper/factory/index.js
+var createMiddleware = defineMiddleware;
+
+// src/polar.ts
+function productName(name, interval) {
+  return `${name} (${interval === "month" ? "Ayl\u0131k" : "Y\u0131ll\u0131k"})`;
+}
+function seatPrice(amount, minSeats) {
+  return {
+    amount_type: "seat_based",
+    price_currency: "try",
+    tiers: { type: "volume", tiers: [{ unit_amount: amount, bound: null }] },
+    minimum_units: minSeats
+  };
+}
+function createPolar(accessToken, server, fetchFn = fetch) {
+  if (!accessToken) return null;
+  const base = server === "sandbox" ? "https://sandbox-api.polar.sh" : "https://api.polar.sh";
+  async function call(method, path, body) {
+    const res = await fetchFn(`${base}${path}`, {
+      method,
+      headers: { authorization: `Bearer ${accessToken}`, "content-type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error(`polar ${method} ${path.split("/")[2]}: ${res.status}`);
+    return await res.json();
+  }
+  return {
+    async createProduct(p) {
+      const product = await call("POST", "/v1/products/", {
+        name: productName(p.name, p.interval),
+        description: p.description,
+        recurring_interval: p.interval,
+        prices: [seatPrice(p.seatPrice, p.minSeats)],
+        metadata: { plan_id: p.planId, interval: p.interval }
+      });
+      return product.id;
+    },
+    async updateProduct(id, p) {
+      await call("PATCH", `/v1/products/${id}`, {
+        ...p.name !== void 0 && { name: p.name },
+        ...p.description !== void 0 && { description: p.description },
+        ...p.price && { prices: [seatPrice(p.price.seatPrice, p.price.minSeats)] },
+        ...p.archived !== void 0 && { is_archived: p.archived }
+      });
+    }
+  };
+}
+
+// src/routes/hq-plans.ts
+var INTERVALS = [
+  ["month", "monthlyPrice", "polarMonthlyProductId"],
+  ["year", "yearlyPrice", "polarYearlyProductId"]
+];
+function hqPlansRoutes(backend, polar) {
+  const app2 = new Hono3();
+  const guard = createMiddleware(async (c, next) => {
+    if (!backend || !polar) return c.json({ error: "unavailable" }, 503);
+    const token = c.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+    if (!token) return c.json({ error: "unauthorized" }, 401);
+    if (!await backend.canManage(token)) return c.json({ error: "forbidden" }, 403);
+    await next();
+  });
+  app2.use("/plans", guard);
+  app2.use("/plans/*", guard);
+  async function parse4(body) {
+    const parsed = planSchema.safeParse(await body.catch(() => null));
+    if (parsed.success) return { plan: parsed.data };
+    const fields = {};
+    for (const issue2 of parsed.error.issues) fields[String(issue2.path[0])] ??= issue2.message;
+    return { fields };
+  }
+  app2.post("/plans", async (c) => {
+    const { plan, fields } = await parse4(c.req.json());
+    if (!plan) return c.json({ error: "validation", fields }, 400);
+    const row = await backend.insert(plan);
+    if ("error" in row) return c.json({ error: "duplicate" }, 409);
+    try {
+      const [monthly, yearly] = await Promise.all(
+        INTERVALS.map(
+          ([interval, price2]) => polar.createProduct({
+            name: plan.name,
+            description: plan.description,
+            interval,
+            seatPrice: plan[price2],
+            minSeats: plan.minSeats,
+            planId: row.id
+          })
+        )
+      );
+      await backend.update(row.id, {
+        polarMonthlyProductId: monthly,
+        polarYearlyProductId: yearly
+      });
+    } catch (err) {
+      await backend.remove(row.id);
+      console.error("hq plans: create failed", err.message);
+      return c.json({ error: "polar" }, 502);
+    }
+    return c.json({ id: row.id }, 201);
+  });
+  app2.put("/plans/:id", async (c) => {
+    const { plan, fields } = await parse4(c.req.json());
+    if (!plan) return c.json({ error: "validation", fields }, 400);
+    const old = await backend.get(c.req.param("id"));
+    if (!old) return c.json({ error: "not_found" }, 404);
+    try {
+      await Promise.all(
+        INTERVALS.map(([interval, price2, productId]) => {
+          const id = old[productId];
+          if (!id) throw new Error("plan has no Polar product");
+          const priceChanged = old[price2] !== plan[price2] || old.minSeats !== plan.minSeats;
+          return polar.updateProduct(id, {
+            name: productName(plan.name, interval),
+            description: plan.description,
+            ...priceChanged && { price: { seatPrice: plan[price2], minSeats: plan.minSeats } }
+          });
+        })
+      );
+    } catch (err) {
+      console.error("hq plans: update failed", err.message);
+      return c.json({ error: "polar" }, 502);
+    }
+    const saved = await backend.update(old.id, plan);
+    if ("error" in saved) return c.json({ error: "duplicate" }, 409);
+    return c.json({ id: old.id });
+  });
+  app2.post("/plans/:id/active", async (c) => {
+    const body = await c.req.json().catch(() => null);
+    if (typeof body?.active !== "boolean") return c.json({ error: "validation" }, 400);
+    const old = await backend.get(c.req.param("id"));
+    if (!old) return c.json({ error: "not_found" }, 404);
+    try {
+      await Promise.all(
+        [old.polarMonthlyProductId, old.polarYearlyProductId].filter((id) => Boolean(id)).map((id) => polar.updateProduct(id, { archived: !body.active }))
+      );
+    } catch (err) {
+      console.error("hq plans: archive failed", err.message);
+      return c.json({ error: "polar" }, 502);
+    }
+    await backend.update(old.id, { isActive: body.active });
+    return c.json({ id: old.id, active: body.active });
   });
   return app2;
 }
@@ -37067,8 +37232,12 @@ function createApp(deps) {
   );
   app2.route("/v1/tenants", tenantPublicRoutes(deps.auth, deps.now));
   app2.route("/v1/tenants", membersRoutes(deps.members, deps.sendMail, deps.panelUrl, deps.now));
-  app2.use("/v1/hq/*", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
+  app2.use(
+    "/v1/hq/*",
+    cors({ origin: deps.allowedOrigins, allowMethods: ["POST", "PUT"], maxAge: 600 })
+  );
   app2.route("/v1/hq", hqStaffRoutes(deps.hqStaff ?? null, deps.sendMail, hqUrl, deps.now));
+  app2.route("/v1/hq", hqPlansRoutes(deps.plans ?? null, deps.polar ?? null));
   app2.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret, deps.sendSms, deps.now));
   return app2;
 }
@@ -45641,11 +45810,87 @@ function createSupabaseHqStaffBackend(url2, publishableKey, secretKey) {
     }
   };
 }
+var PLAN_COLUMNS = "id, name, description, monthly_price, yearly_price, min_seats, storage_gb, sms_per_month, voice_minutes_per_month, flow_limit, is_active, polar_monthly_product_id, polar_yearly_product_id";
+function planColumns(p) {
+  const map2 = {
+    name: "name",
+    description: "description",
+    monthlyPrice: "monthly_price",
+    yearlyPrice: "yearly_price",
+    minSeats: "min_seats",
+    storageGb: "storage_gb",
+    smsPerMonth: "sms_per_month",
+    voiceMinutesPerMonth: "voice_minutes_per_month",
+    flowLimit: "flow_limit",
+    isActive: "is_active",
+    polarMonthlyProductId: "polar_monthly_product_id",
+    polarYearlyProductId: "polar_yearly_product_id"
+  };
+  return Object.fromEntries(
+    Object.entries(p).filter(([k, v]) => k in map2 && v !== void 0).map(([k, v]) => [map2[k], v])
+  );
+}
+function createSupabasePlansBackend(url2, publishableKey, secretKey) {
+  const opts = { auth: { persistSession: false, autoRefreshToken: false } };
+  const admin = createClient(url2, secretKey, opts);
+  return {
+    async canManage(accessToken) {
+      const asUser = createClient(url2, publishableKey, {
+        ...opts,
+        global: { headers: { Authorization: `Bearer ${accessToken}` } }
+      });
+      const { data, error: error62 } = await asUser.rpc("my_hq_permissions");
+      if (error62) return false;
+      return (data ?? []).includes("hq.plans.manage");
+    },
+    async get(id) {
+      const { data, error: error62 } = await admin.from("plans").select(PLAN_COLUMNS).eq("id", id).maybeSingle();
+      if (error62) {
+        if (error62.code === "22P02") return null;
+        throw error62;
+      }
+      if (!data) return null;
+      const r = data;
+      return {
+        id: r.id,
+        name: r.name,
+        description: r.description,
+        monthlyPrice: r.monthly_price,
+        yearlyPrice: r.yearly_price,
+        minSeats: r.min_seats,
+        storageGb: r.storage_gb,
+        smsPerMonth: r.sms_per_month,
+        voiceMinutesPerMonth: r.voice_minutes_per_month,
+        flowLimit: r.flow_limit,
+        isActive: r.is_active,
+        polarMonthlyProductId: r.polar_monthly_product_id,
+        polarYearlyProductId: r.polar_yearly_product_id
+      };
+    },
+    async insert(plan) {
+      const { data, error: error62 } = await admin.from("plans").insert(planColumns(plan)).select("id").single();
+      if (error62?.code === "23505") return { error: "duplicate" };
+      if (error62) throw error62;
+      return { id: data.id };
+    },
+    async update(id, patch) {
+      const { error: error62 } = await admin.from("plans").update({ ...planColumns(patch), updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", id);
+      if (error62?.code === "23505") return { error: "duplicate" };
+      if (error62) throw error62;
+      return { ok: true };
+    },
+    async remove(id) {
+      const { error: error62 } = await admin.from("plans").delete().eq("id", id);
+      if (error62) throw error62;
+    }
+  };
+}
 
 // src/index.ts
 var env = process.env;
 var supabaseReady = env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY && env.SUPABASE_SERVICE_ROLE_KEY;
 if (!supabaseReady) console.warn("Supabase env vars missing: /v1/signup and /v1/auth answer 503");
+if (!env.POLAR_ACCESS_TOKEN) console.warn("POLAR_ACCESS_TOKEN missing: /v1/hq/plans answers 503");
 if (!env.RESEND_API_KEY) console.warn("RESEND_API_KEY missing: login lock e-mails are not sent");
 var app = createApp({
   signup: supabaseReady ? createSupabaseBackend(
@@ -45668,6 +45913,12 @@ var app = createApp({
     env.SUPABASE_PUBLISHABLE_KEY,
     env.SUPABASE_SERVICE_ROLE_KEY
   ) : null,
+  plans: supabaseReady ? createSupabasePlansBackend(
+    env.SUPABASE_URL,
+    env.SUPABASE_PUBLISHABLE_KEY,
+    env.SUPABASE_SERVICE_ROLE_KEY
+  ) : null,
+  polar: createPolar(env.POLAR_ACCESS_TOKEN, env.POLAR_SERVER),
   sendMail: createMailer(env.RESEND_API_KEY),
   sendSms: createSmsSender(env.SMS_PROVIDER),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || void 0,
