@@ -25,7 +25,7 @@ Supabase (Postgres + RLS, Auth, Realtime, Storage) · React + TypeScript + Vite 
 2. **Her tablo için RLS testi:** başka kiracının verisi okunamaz ve yazılamaz. Yetki kontrol testleri ve flow motoru birim testleri zorunlu.
 3. **Gizli anahtarlar:** `.env` depoya girmez. Supabase `service_role` anahtarı yalnızca BFF ve worker'da durur, asla web paketine girmez. Webhook'larda imza doğrulaması zorunlu (Polar, vb.).
 4. **Firmaya özel kural koda yazılmaz.** Davranış parametre ve flow ile yapılandırılır.
-5. **Giriş kuralı:** Web panelleri yalnızca firma yetkilileri için (e-posta + şifre). Personel yalnızca mobilde (telefon + şifre, SMS yalnızca ilk girişte). Yetkisiz kullanıcı web paneline giremez ve HQ adresini görmez.
+5. **Giriş kuralı:** Kişi başına tek kimlik ve tek hesap vardır: personel kartı (`employees.user_id`). Giriş yüzeyi iki tanedir. Firma web paneline yalnızca rolünde `panel.access` yetkisi olan kişi girer (e-posta + şifre). Mobil, personel kartı olan herkes içindir, yetkililer dahil (telefon + şifre, SMS yalnızca ilk girişte). Çalışan olmayan yetkili desteklenmez. `panel.access` yetkisi olmayan kişi web paneline giremez ve HQ adresini görmez. HQ paneli yalnızca Motivera ekibi içindir.
 6. **Backend'de her değişiklikte `docs/mobile/` aynı anda güncellenir.** Mobil API versiyonlu ve geriye uyumludur.
 7. **Git:** `main` korumalı. Özellik dalı → PR → birleştirme. Doğrudan `main`'e push yok. Küçük, odaklı PR'lar.
 8. **İş akışı:** Her görev sırasıyla: migration → sunucu mantığı → arayüz → test → mobil doküman. Test geçmeden görev bitmiş sayılmaz.
