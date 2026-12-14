@@ -79,4 +79,12 @@ Supabase bağlantısı proje, migration, SQL, edge function ve tür üretimi yap
 - Anahtarlar: `service_role` yalnızca sunucuda. Sohbete yazdırma. Web uygulamalarına yalnızca yayınlanabilir (publishable/anon) anahtar girer.
 
 ## Komutlar
-Adım 0'da doldurulacak: kurulum, geliştirme, test, derleme, migration komutları buraya yazılır.
+Node 22 (`.nvmrc`), pnpm 12 (`packageManager`). Yerel Supabase/Docker yok: tek ortam canlı projedir.
+- Kurulum: `pnpm install`
+- Geliştirme: `pnpm dev --filter @motivera/<site|hq|panel|bff>` (site :3000, hq :5174, panel :5175)
+- Kontrol: `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm format:check`
+- Derleme: `pnpm build` (tek uygulama: `pnpm turbo run build --filter=@motivera/<app>`)
+- Yeni migration: `pnpm db:new <ad>` → `supabase/migrations/`
+- RLS testleri (canlı DB, her test `begin … rollback`): `SUPABASE_DB_URL=… pnpm db:test`
+- Migration uygulama: yalnızca onaylı PR birleştikten sonra, `pnpm db:push` veya Supabase aracıyla aynı dosyadan; ardından `get_advisors`.
+- Dağıtım: `main`'e birleşince `.github/workflows/deploy.yml` değişen uygulamayı derleyip `deploy/<app>` dalına iter; Hostinger bu dalı dağıtır. Elle: `scripts/deploy.sh <app>` (derlemeden sonra).
