@@ -28,6 +28,7 @@ import { MapPin, MoreHorizontal, PencilLine, Plus, Trash2 } from "lucide-react";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { type PanelState, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { OrgChart } from "./org-chart/org-chart";
 
 interface Named {
   id: string;
@@ -149,6 +150,7 @@ export function OrganizationView({
   const [naming, setNaming] = useState<NameEdit | null>(null);
   const [positionEdit, setPositionEdit] = useState<Partial<Position> | null>(null);
   const [removing, setRemoving] = useState<Removal | null>(null);
+  const [view, setView] = useState<"chart" | "list">("chart");
 
   const orgs = data?.organizations ?? [];
   const org = orgs.find((o) => o.id === orgId) ?? orgs[0];
@@ -319,7 +321,48 @@ export function OrganizationView({
         </div>
       )}
 
-      {data && departments.length === 0 ? (
+      {data && departments.length > 0 && (
+        <div
+          role="group"
+          aria-label="Görünüm"
+          className="flex w-fit rounded-control border border-border p-0.5"
+        >
+          {(
+            [
+              ["chart", "Şema"],
+              ["list", "Liste"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={view === value}
+              onClick={() => setView(value)}
+              className={cn(
+                "h-8 rounded-[calc(var(--mv-radius-control)-2px)] px-4 text-sm font-medium transition-colors",
+                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                view === value
+                  ? "bg-accent-soft text-on-accent-soft"
+                  : "text-foreground-muted hover:text-foreground",
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {data && org && departments.length > 0 && view === "chart" ? (
+        <OrgChart
+          data={data}
+          organizationId={org.id}
+          canEdit={canEdit}
+          onAddPosition={(id) => setPositionEdit({ department_id: id })}
+          onEditPosition={(p) => setPositionEdit(p)}
+          onRemovePosition={(p) => setRemoving({ kind: "position", id: p.id, name: p.name })}
+          onSaved={panel.refresh}
+        />
+      ) : data && departments.length === 0 ? (
         <div className="rounded-card border border-border/70 bg-surface py-6">
           <EmptyState
             illustration="people"
