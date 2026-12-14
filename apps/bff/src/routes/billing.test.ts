@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../app";
-import type { Polar } from "../polar";
+import { createPolar, type Polar } from "../polar";
 import type { BillingBackend } from "./billing";
 
 const PLAN = "7b1f6c2e-3d4a-4b5c-8d9e-0f1a2b3c4d5e";
@@ -139,5 +139,29 @@ describe("Polar webhook", () => {
     const res = await app.request("/v1/webhooks/polar", signed({ type: "order.paid", data: {} }));
     expect(res.status).toBe(202);
     expect(backend.applySubscription).not.toHaveBeenCalled();
+  });
+});
+
+describe("createPolar checkout", () => {
+  it("opens a Turkish seat-based checkout for the tenant", async () => {
+    const fetchFn = vi.fn(async () => new Response(JSON.stringify({ url: "https://c" })));
+    const polar = createPolar("tok", "sandbox", fetchFn as unknown as typeof fetch)!;
+    await polar.createCheckout({
+      productId: "pm",
+      seats: 5,
+      tenantId: "t1",
+      email: "ayse.kaya@kayatekstil.com.tr",
+      successUrl: "https://s",
+      returnUrl: "https://r",
+    });
+    const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://sandbox-api.polar.sh/v1/checkouts/");
+    expect(JSON.parse(init.body as string)).toMatchObject({
+      products: ["pm"],
+      seats: 5,
+      external_customer_id: "t1",
+      metadata: { tenant_id: "t1" },
+      locale: "tr",
+    });
   });
 });

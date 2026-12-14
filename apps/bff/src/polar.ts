@@ -85,6 +85,8 @@ export function createPolar(
         metadata: { tenant_id: c.tenantId },
         success_url: c.successUrl,
         return_url: c.returnUrl,
+        // Turkish checkout; needs "Localized Checkout" on in the Polar organization settings.
+        locale: "tr",
         ...(c.ip && { customer_ip_address: c.ip }),
       });
       return checkout.url;
