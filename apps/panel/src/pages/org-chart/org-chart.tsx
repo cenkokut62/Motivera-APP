@@ -149,8 +149,8 @@ export function OrgChart({
 
   return (
     <Ctx.Provider value={{ data, canEdit, locationId, onAddPosition }}>
-      <div className="flex flex-col overflow-hidden rounded-card border border-border/70 bg-surface lg:flex-row">
-        <div className="relative h-[62vh] min-h-[26rem] min-w-0 bg-canvas lg:flex-1 lg:h-[72vh]">
+      <div className="flex flex-col overflow-hidden rounded-shell bg-surface shadow-(--shadow-shell) ring-1 ring-border/70 lg:flex-row">
+        <div className="relative h-[62vh] min-h-[26rem] min-w-0 bg-background lg:flex-1 lg:h-[72vh]">
           <ReactFlow
             nodes={nodes}
             edges={edges}
@@ -187,7 +187,7 @@ export function OrgChart({
               >
                 <SelectTrigger
                   aria-label="Lokasyona göre vurgula"
-                  className="h-9 w-auto min-w-44 bg-surface shadow-[var(--shadow-control)]"
+                  className="h-9 w-auto min-w-44 bg-background shadow-[var(--shadow-control)]"
                 >
                   <MapPin className="size-4 text-foreground-muted" />
                   <SelectValue />
@@ -235,7 +235,7 @@ function Zoom() {
   return (
     <Panel
       position="top-right"
-      className="!m-3 flex flex-col divide-y divide-border overflow-hidden rounded-control border border-border bg-surface shadow-[var(--shadow-control)]"
+      className="!m-3 flex flex-col divide-y divide-border overflow-hidden rounded-control border border-border bg-background shadow-[var(--shadow-control)]"
     >
       <button
         type="button"
@@ -270,7 +270,7 @@ function DepartmentNode({ data }: NodeProps<ChartNode>) {
   const dept = org.departments.find((d) => d.id === data.ref);
   const count = org.positions.filter((p) => p.department_id === data.ref).length;
   return (
-    <div className="h-full rounded-card border border-border bg-surface/80">
+    <div className="h-full rounded-card border border-border bg-surface-muted">
       <div className="flex h-[52px] items-center justify-between gap-2 border-b border-border/70 px-4">
         <div className="flex min-w-0 items-baseline gap-2">
           <span className="truncate font-heading text-[15px] font-semibold tracking-[-0.01em]">
@@ -300,7 +300,7 @@ function TeamNode({ data }: NodeProps<ChartNode>) {
   const team = org.teams.find((t) => t.id === data.ref);
   const empty = !org.positions.some((p) => p.team_id === data.ref);
   return (
-    <div className="h-full rounded-control border border-dashed border-border-strong/70 bg-surface-muted/50">
+    <div className="h-full rounded-control border border-dashed border-border-strong/70 bg-surface">
       <div className="flex h-9 items-center px-3 text-xs font-semibold tracking-wide text-foreground-muted uppercase">
         <span className="truncate">{team?.name}</span>
       </div>
@@ -319,7 +319,7 @@ function PositionNode({ data, selected }: NodeProps<ChartNode>) {
   return (
     <div
       className={cn(
-        "flex h-full items-center gap-3 rounded-control border bg-surface px-3 transition-[opacity,border-color,box-shadow] duration-150",
+        "flex h-full items-center gap-3 rounded-control border bg-background px-3 transition-[opacity,border-color,box-shadow] duration-150",
         selected
           ? "border-primary shadow-[0_0_0_3px_var(--accent-soft)]"
           : "border-border shadow-[var(--shadow-control)] hover:border-border-strong",
