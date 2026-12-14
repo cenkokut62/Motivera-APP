@@ -10,9 +10,12 @@ export const RESERVED_TENANT_SLUGS = [
   "m",
   "www",
   "destek",
+  "giris",
+  "kayit",
+  "sifre",
 ] as const;
 
-// shortcut: the reserved list is enforced only in app code, not in the DB; move it to a DB check when tenant signup lands.
+// Also enforced by the tenants_slug_not_reserved check in the DB; sync.test.ts keeps both lists equal.
 export const tenantSlugSchema = z
   .string()
   .regex(/^[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])$/, "Geçersiz firma adresi")

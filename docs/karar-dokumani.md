@@ -350,7 +350,7 @@ Tüm modüller flow motoru üzerinde kurulur.
 | Ad Soyad | Firma Sahibi hesabı |
 | İş e-postası | Resend ile doğrulama linki |
 | Cep telefonu | İlk girişte SMS kodu ile doğrulama, sadece +90 |
-| Şifre | Sızdırılmış şifre kontrolü |
+| Şifre | Sızdırılmış şifre kontrolü (Supabase Pro'ya geçilince açılır; ücretsiz planda kapalı) |
 | Firma adı | Slug önerisi buradan üretilir |
 | Çalışan sayısı aralığı | 1–10 / 11–50 / 51–200 / 201–500 / 500+ |
 | Sektör | Sektöre uygun şablonlar |
@@ -418,9 +418,9 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 - SMS formu Turnstile arkasında
 
 **Giriş**
-- 5 hatalı denemede 15 dakika kilit, tekrarında kademeli artış ve kullanıcıya bildirim
+- 5 hatalı denemede 15 dakika kilit, tekrarında kademeli artış ve kullanıcıya bildirim. Ücretsiz planda Supabase Auth hook'u olmadığı için kilit BFF'te tutulur (giriş BFF üzerinden geçer)
 - Şifre sıfırlamada hız limiti
-- Sızdırılmış şifre kontrolü
+- Sızdırılmış şifre kontrolü: **ertelendi**, Supabase Pro plana geçilince Auth ayarından açılır
 - 2FA: HQ'da zorunlu, firma yöneticilerinde önerilen, firma isterse tüm kullanıcılarda zorunlu
 
 **Uygulama**
