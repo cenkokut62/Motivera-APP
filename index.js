@@ -36649,6 +36649,11 @@ var planSchema = external_exports.object({
   voiceMinutesPerMonth: quota,
   flowLimit: quota
 });
+var checkoutSchema = external_exports.object({
+  planId: external_exports.uuid(),
+  interval: external_exports.enum(["month", "year"]),
+  seats: external_exports.number(whole).int(whole).min(1, "En az 1 ki\u015Fi").max(1e5)
+});
 
 // src/client-ip.ts
 var clientIp = (h) => h("x-forwarded-for")?.split(",")[0]?.trim() || h("x-real-ip") || "unknown";
@@ -36782,6 +36787,116 @@ function tenantPublicRoutes(backend, now) {
   return app2;
 }
 
+// src/webhook-signature.ts
+import { createHmac, timingSafeEqual } from "node:crypto";
+var TOLERANCE_SECONDS = 5 * 60;
+function verifyWebhook(secret, headers, body, nowSeconds = Math.floor(Date.now() / 1e3)) {
+  const { id, timestamp, signature } = headers;
+  if (!id || !timestamp || !signature) return false;
+  const ts = Number(timestamp);
+  if (!Number.isInteger(ts) || Math.abs(nowSeconds - ts) > TOLERANCE_SECONDS) return false;
+  const key = Buffer.from(secret.replace(/^(v1,)?whsec_/, ""), "base64");
+  const expected = createHmac("sha256", key).update(`${id}.${timestamp}.${body}`).digest();
+  return signature.split(" ").some((part) => {
+    const [version4, sig] = part.split(",");
+    if (version4 !== "v1" || !sig) return false;
+    const given = Buffer.from(sig, "base64");
+    return given.length === expected.length && timingSafeEqual(given, expected);
+  });
+}
+
+// src/routes/billing.ts
+function billingRoutes(backend, polar, panelUrl) {
+  const app2 = new Hono3();
+  async function ownerOf(slugParam, auth) {
+    const slug = tenantSlugSchema.safeParse(slugParam);
+    const token = auth?.match(/^Bearer (.+)$/)?.[1];
+    if (!slug.success || !token) return null;
+    const owner = await backend.owner(token, slug.data);
+    return owner && { ...owner, slug: slug.data };
+  }
+  app2.post("/:slug/billing/checkout", async (c) => {
+    if (!backend || !polar) return c.json({ error: "unavailable" }, 503);
+    const owner = await ownerOf(c.req.param("slug"), c.req.header("authorization"));
+    if (!owner) return c.json({ error: "forbidden" }, 403);
+    const parsed = checkoutSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ error: "validation" }, 400);
+    const { planId, interval, seats } = parsed.data;
+    const plan = await backend.plan(planId);
+    if (!plan) return c.json({ error: "not_found" }, 404);
+    if (seats < plan.minSeats) return c.json({ error: "min_seats", minSeats: plan.minSeats }, 400);
+    if (!await backend.canStartCheckout(owner.tenantId))
+      return c.json({ error: "subscribed" }, 409);
+    const page = `${panelUrl}/${owner.slug}/abonelik`;
+    const ip = clientIp((n) => c.req.header(n));
+    try {
+      const url2 = await polar.createCheckout({
+        productId: interval === "month" ? plan.monthlyProductId : plan.yearlyProductId,
+        seats,
+        tenantId: owner.tenantId,
+        email: owner.email,
+        successUrl: `${page}?odeme=tamam`,
+        returnUrl: page,
+        ip: ip === "unknown" ? void 0 : ip
+      });
+      return c.json({ url: url2 }, 201);
+    } catch (err) {
+      console.error("billing: checkout failed", err.message);
+      return c.json({ error: "polar" }, 502);
+    }
+  });
+  app2.post("/:slug/billing/portal", async (c) => {
+    if (!backend || !polar) return c.json({ error: "unavailable" }, 503);
+    const owner = await ownerOf(c.req.param("slug"), c.req.header("authorization"));
+    if (!owner) return c.json({ error: "forbidden" }, 403);
+    try {
+      return c.json({ url: await polar.portalUrl(owner.tenantId) });
+    } catch (err) {
+      console.error("billing: portal failed", err.message);
+      return c.json({ error: "polar" }, 502);
+    }
+  });
+  return app2;
+}
+function polarWebhookRoutes(secret, backend, now) {
+  const app2 = new Hono3();
+  app2.post("/", async (c) => {
+    if (!secret || !backend) return c.json({ error: "unavailable" }, 503);
+    const body = await c.req.text();
+    const ok = verifyWebhook(
+      secret,
+      {
+        id: c.req.header("webhook-id"),
+        timestamp: c.req.header("webhook-timestamp"),
+        signature: c.req.header("webhook-signature")
+      },
+      body,
+      now ? Math.floor(now() / 1e3) : void 0
+    );
+    if (!ok) return c.json({ error: "invalid_signature" }, 401);
+    const event = JSON.parse(body);
+    const d = event.data;
+    if (!event.type?.startsWith("subscription.") || !d) return c.body(null, 202);
+    const tenantId = d.metadata?.tenant_id ?? d.customer?.external_id ?? void 0;
+    if (!tenantId || !d.id || !d.status || !d.product_id) {
+      console.warn("polar webhook: subscription without tenant", event.type);
+      return c.body(null, 202);
+    }
+    await backend.applySubscription({
+      tenantId,
+      subscriptionId: d.id,
+      productId: d.product_id,
+      seats: d.seats ?? null,
+      status: d.status,
+      currentPeriodEnd: d.current_period_end ?? null,
+      cancelAtPeriodEnd: d.cancel_at_period_end ?? false,
+      modifiedAt: d.modified_at ?? d.created_at ?? (/* @__PURE__ */ new Date()).toISOString()
+    });
+    return c.body(null, 202);
+  });
+  return app2;
+}
+
 // ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/helper/handler/define-middleware.js
 var defineMiddleware = (middleware) => middleware;
 
@@ -36813,6 +36928,29 @@ function createPolar(accessToken, server, fetchFn = fetch) {
     return await res.json();
   }
   return {
+    async createCheckout(c) {
+      const checkout = await call("POST", "/v1/checkouts/", {
+        products: [c.productId],
+        seats: c.seats,
+        external_customer_id: c.tenantId,
+        customer_email: c.email,
+        metadata: { tenant_id: c.tenantId },
+        success_url: c.successUrl,
+        return_url: c.returnUrl,
+        ...c.ip && { customer_ip_address: c.ip }
+      });
+      return checkout.url;
+    },
+    async portalUrl(tenantId) {
+      const session = await call(
+        "POST",
+        "/v1/customer-sessions/",
+        {
+          external_customer_id: tenantId
+        }
+      );
+      return session.customer_portal_url;
+    },
     async createProduct(p) {
       const product = await call("POST", "/v1/products/", {
         name: productName(p.name, p.interval),
@@ -37158,24 +37296,6 @@ function signupRoutes(backend, panelUrl, now) {
   return app2;
 }
 
-// src/webhook-signature.ts
-import { createHmac, timingSafeEqual } from "node:crypto";
-var TOLERANCE_SECONDS = 5 * 60;
-function verifyWebhook(secret, headers, body, nowSeconds = Math.floor(Date.now() / 1e3)) {
-  const { id, timestamp, signature } = headers;
-  if (!id || !timestamp || !signature) return false;
-  const ts = Number(timestamp);
-  if (!Number.isInteger(ts) || Math.abs(nowSeconds - ts) > TOLERANCE_SECONDS) return false;
-  const key = Buffer.from(secret.replace(/^v1,whsec_/, ""), "base64");
-  const expected = createHmac("sha256", key).update(`${id}.${timestamp}.${body}`).digest();
-  return signature.split(" ").some((part) => {
-    const [version4, sig] = part.split(",");
-    if (version4 !== "v1" || !sig) return false;
-    const given = Buffer.from(sig, "base64");
-    return given.length === expected.length && timingSafeEqual(given, expected);
-  });
-}
-
 // src/routes/sms-hook.ts
 var hookError = (http_code, message) => ({ error: { http_code, message } });
 function smsHookRoutes(secret, sendSms, now) {
@@ -37232,12 +37352,17 @@ function createApp(deps) {
   );
   app2.route("/v1/tenants", tenantPublicRoutes(deps.auth, deps.now));
   app2.route("/v1/tenants", membersRoutes(deps.members, deps.sendMail, deps.panelUrl, deps.now));
+  app2.route("/v1/tenants", billingRoutes(deps.billing ?? null, deps.polar ?? null, deps.panelUrl));
   app2.use(
     "/v1/hq/*",
     cors({ origin: deps.allowedOrigins, allowMethods: ["POST", "PUT"], maxAge: 600 })
   );
   app2.route("/v1/hq", hqStaffRoutes(deps.hqStaff ?? null, deps.sendMail, hqUrl, deps.now));
   app2.route("/v1/hq", hqPlansRoutes(deps.plans ?? null, deps.polar ?? null));
+  app2.route(
+    "/v1/webhooks/polar",
+    polarWebhookRoutes(deps.polarWebhookSecret, deps.billing ?? null, deps.now)
+  );
   app2.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret, deps.sendSms, deps.now));
   return app2;
 }
@@ -45885,12 +46010,62 @@ function createSupabasePlansBackend(url2, publishableKey, secretKey) {
     }
   };
 }
+var ENDED = ["canceled", "unpaid", "incomplete_expired"];
+function createSupabaseBillingBackend(url2, secretKey) {
+  const admin = createClient(url2, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
+  return {
+    async owner(accessToken, slug) {
+      const { data: auth, error: authError } = await admin.auth.getUser(accessToken);
+      if (authError || !auth.user) return null;
+      const { data, error: error62 } = await admin.from("tenants").select("id").eq("slug", slug).eq("owner_user_id", auth.user.id).maybeSingle();
+      if (error62) throw error62;
+      return data ? { tenantId: data.id, email: auth.user.email ?? "" } : null;
+    },
+    async plan(id) {
+      const { data, error: error62 } = await admin.from("plans").select("polar_monthly_product_id, polar_yearly_product_id, min_seats").eq("id", id).eq("is_active", true).maybeSingle();
+      if (error62) throw error62;
+      if (!data?.polar_monthly_product_id || !data.polar_yearly_product_id) return null;
+      return {
+        monthlyProductId: data.polar_monthly_product_id,
+        yearlyProductId: data.polar_yearly_product_id,
+        minSeats: data.min_seats
+      };
+    },
+    async canStartCheckout(tenantId) {
+      const { data, error: error62 } = await admin.from("tenant_subscriptions").select("status").eq("tenant_id", tenantId).maybeSingle();
+      if (error62) throw error62;
+      return !data || ENDED.includes(data.status);
+    },
+    async applySubscription(s) {
+      const { data, error: error62 } = await admin.rpc("apply_polar_subscription", {
+        p_tenant_id: s.tenantId,
+        p_subscription_id: s.subscriptionId,
+        p_product_id: s.productId,
+        p_seats: s.seats,
+        p_status: s.status,
+        p_current_period_end: s.currentPeriodEnd,
+        p_cancel_at_period_end: s.cancelAtPeriodEnd,
+        p_modified_at: s.modifiedAt
+      });
+      if (error62?.code === "P0002" || error62?.code === "22P02") {
+        console.warn("polar webhook: ignored", error62.message);
+        return false;
+      }
+      if (error62) throw error62;
+      return data;
+    }
+  };
+}
 
 // src/index.ts
 var env = process.env;
 var supabaseReady = env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY && env.SUPABASE_SERVICE_ROLE_KEY;
 if (!supabaseReady) console.warn("Supabase env vars missing: /v1/signup and /v1/auth answer 503");
 if (!env.POLAR_ACCESS_TOKEN) console.warn("POLAR_ACCESS_TOKEN missing: /v1/hq/plans answers 503");
+if (!env.POLAR_WEBHOOK_SECRET)
+  console.warn("POLAR_WEBHOOK_SECRET missing: /v1/webhooks/polar answers 503");
 if (!env.RESEND_API_KEY) console.warn("RESEND_API_KEY missing: login lock e-mails are not sent");
 var app = createApp({
   signup: supabaseReady ? createSupabaseBackend(
@@ -45919,6 +46094,8 @@ var app = createApp({
     env.SUPABASE_SERVICE_ROLE_KEY
   ) : null,
   polar: createPolar(env.POLAR_ACCESS_TOKEN, env.POLAR_SERVER),
+  billing: supabaseReady ? createSupabaseBillingBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
+  polarWebhookSecret: env.POLAR_WEBHOOK_SECRET || void 0,
   sendMail: createMailer(env.RESEND_API_KEY),
   sendSms: createSmsSender(env.SMS_PROVIDER),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || void 0,
