@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type { AuthBackend } from "./routes/auth";
+import type { HqStaffBackend } from "./routes/hq-staff";
 import type { MembersBackend } from "./routes/members";
 import type { SignupBackend } from "./routes/signup";
 
@@ -142,6 +143,16 @@ export function createSupabaseAuthBackend(
       return (data as { tenant_name: string } | null)?.tenant_name ?? null;
     },
 
+    async hqAccess(accessToken) {
+      // RLS: a user reads only their own hq_staff row before 2FA.
+      const { data, error } = await publicClient(accessToken)
+        .from("hq_staff")
+        .select("user_id")
+        .maybeSingle();
+      if (error) throw error;
+      return data !== null;
+    },
+
     async signOut(accessToken) {
       const { error } = await admin.auth.admin.signOut(accessToken, "local");
       if (error) throw error;
@@ -216,6 +227,44 @@ export function createSupabaseMembersBackend(
     async addMember(tenantId, userId, roleIds, actorId) {
       const { data, error } = await admin.rpc("add_invited_member", {
         p_tenant_id: tenantId,
+        p_user_id: userId,
+        p_role_ids: roleIds,
+        p_actor: actorId,
+      });
+      if (error) throw error;
+      return data as boolean;
+    },
+  };
+}
+
+export function createSupabaseHqStaffBackend(
+  url: string,
+  publishableKey: string,
+  secretKey: string,
+): HqStaffBackend {
+  const opts = { auth: { persistSession: false, autoRefreshToken: false } };
+  const admin = createClient(url, secretKey, opts);
+  const members = createSupabaseMembersBackend(url, publishableKey, secretKey);
+
+  return {
+    findUser: members.findUser,
+    inviteUser: members.inviteUser,
+
+    async inviterId(accessToken, roleIds) {
+      const { data: auth, error: authError } = await admin.auth.getUser(accessToken);
+      if (authError || !auth.user) return null;
+      // Runs as the inviter: is_hq() reads the aal claim of their own token.
+      const asUser = createClient(url, publishableKey, {
+        ...opts,
+        global: { headers: { Authorization: `Bearer ${accessToken}` } },
+      });
+      const { data, error } = await asUser.rpc("hq_invite_check", { p_role_ids: roleIds });
+      if (error) throw error;
+      return data === true ? auth.user.id : null;
+    },
+
+    async addStaff(userId, roleIds, actorId) {
+      const { data, error } = await admin.rpc("add_hq_staff", {
         p_user_id: userId,
         p_role_ids: roleIds,
         p_actor: actorId,

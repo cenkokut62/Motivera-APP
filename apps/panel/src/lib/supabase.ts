@@ -8,6 +8,8 @@ export const supabase = createClient(
   { auth: { detectSessionInUrl: false } },
 );
 
+export const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY ?? "";
+
 export const BFF_URL = import.meta.env.VITE_BFF_URL || "https://api.motivera.app";
 
 /** POST to the BFF; network failures come back as { error: "network" }. */

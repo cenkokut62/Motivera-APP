@@ -468,7 +468,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 - **Şablonlar:** Global akış, form, yönetmelik ve departman şablonları (sektör bazlı)
 - **E-posta şablonları:** Sistemin gönderdiği tüm e-postalar; HQ yetkisine bağlı görüntüleme ve düzenleme, canlı önizleme, test gönderimi (bkz. 12)
 - **Mobil:** Desteklenen minimum uygulama sürümü
-- **HQ ekibi:** HQ kullanıcıları, rolleri ve zorunlu 2FA
+- **HQ ekibi:** HQ kullanıcıları, rolleri ve zorunlu 2FA. **Uygulama (PR 1.4):** HQ yetkileri dinamik rollerle verilir (`hq_roles`, yetki anahtarları `packages/shared` `HQ_PERMISSIONS`); her HQ yetkisi ayrıca 2FA (aal2) oturumu ister. Kimse kendi yetkisinden geniş bir rol veremez; `hq.staff.manage` ve `hq.roles.manage` yetkisine sahip en az bir kişi her zaman kalır. Giriş BFF üzerinden panelle aynı kilitle yapılır; HQ ekibinde olmayan hesap "hatalı şifre" ile aynı yanıtı alır. 2FA uygulaması (TOTP) ilk girişte kurulur; kaybedilen cihazın sıfırlanması şimdilik sunucudan yapılır.
 
 ---
 

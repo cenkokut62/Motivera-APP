@@ -5,6 +5,7 @@ import { createSmsSender } from "./sms";
 import {
   createSupabaseAuthBackend,
   createSupabaseBackend,
+  createSupabaseHqStaffBackend,
   createSupabaseMembersBackend,
 } from "./supabase-backend";
 
@@ -36,6 +37,13 @@ const app = createApp({
         env.SUPABASE_SERVICE_ROLE_KEY!,
       )
     : null,
+  hqStaff: supabaseReady
+    ? createSupabaseHqStaffBackend(
+        env.SUPABASE_URL!,
+        env.SUPABASE_PUBLISHABLE_KEY!,
+        env.SUPABASE_SERVICE_ROLE_KEY!,
+      )
+    : null,
   sendMail: createMailer(env.RESEND_API_KEY),
   sendSms: createSmsSender(env.SMS_PROVIDER),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || undefined,
@@ -44,6 +52,7 @@ const app = createApp({
     .map((o) => o.trim())
     .filter(Boolean),
   panelUrl: env.PANEL_URL ?? "https://panel.motivera.app",
+  hqUrl: env.HQ_URL ?? "https://hq.motivera.app",
 });
 
 serve({ fetch: app.fetch, port: Number(env.PORT ?? 3000) });

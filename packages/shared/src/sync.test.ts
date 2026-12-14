@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { PERMISSIONS } from "./permissions";
+import { HQ_PERMISSIONS, PERMISSIONS } from "./permissions";
 import { RESERVED_TENANT_SLUGS } from "./tenant-slug";
 
 // Migrations mark the lists they seed with `-- sync:<name>:start` / `-- sync:<name>:end`.
@@ -23,6 +23,14 @@ describe("shared lists match the database seeds", () => {
       [...b.matchAll(/\('([a-z_]+\.[a-z_.]+)',\s*'([a-z_]+)'\)/g)].map((m) => `${m[1]}|${m[2]}`),
     );
     const expected = Object.entries(PERMISSIONS).map(([k, v]) => `${k}|${v.module}`);
+    expect(keys.sort()).toEqual(expected.sort());
+  });
+
+  it("HQ permission keys", () => {
+    const keys = blocks("hq-permissions").flatMap((b) =>
+      [...b.matchAll(/\('(hq\.[a-z_]+\.[a-z_]+)',\s*'([a-z_]+)'\)/g)].map((m) => `${m[1]}|${m[2]}`),
+    );
+    const expected = Object.entries(HQ_PERMISSIONS).map(([k, v]) => `${k}|${v.module}`);
     expect(keys.sort()).toEqual(expected.sort());
   });
 

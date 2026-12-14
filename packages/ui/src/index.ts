@@ -15,3 +15,4 @@ export * from "./components/popover";
 export * from "./components/select";
 export * from "./components/switch";
 export * from "./components/toast";
+export * from "./components/turnstile";

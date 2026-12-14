@@ -1,10 +1,34 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { App } from "./App";
+import { Navigate, RouterProvider, createBrowserRouter } from "react-router";
+import { AcceptInvitePage, ResetPasswordPage } from "./pages/email-link";
+import { HqHome, HqLayout } from "./pages/layout";
+import { ForgotPasswordPage, LoginPage } from "./pages/login";
+import { RolesPage } from "./pages/roles";
+import { StaffPage } from "./pages/staff";
+import { TwoFactorPage } from "./pages/two-factor";
 import "./index.css";
+
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <HqLayout />,
+    children: [
+      { index: true, element: <HqHome /> },
+      { path: "ekip", element: <StaffPage /> },
+      { path: "roller", element: <RolesPage /> },
+    ],
+  },
+  { path: "/giris", element: <LoginPage /> },
+  { path: "/2fa", element: <TwoFactorPage /> },
+  { path: "/sifremi-unuttum", element: <ForgotPasswordPage /> },
+  { path: "/sifre-yenile", element: <ResetPasswordPage /> },
+  { path: "/davet", element: <AcceptInvitePage /> },
+  { path: "*", element: <Navigate to="/" replace /> },
+]);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <RouterProvider router={router} />
   </StrictMode>,
 );

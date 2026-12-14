@@ -18,6 +18,7 @@ function setup(overrides: Partial<AuthBackend> = {}) {
     recordSuccess: vi.fn(async () => undefined),
     signIn: vi.fn(async () => ({ userId: "u1", accessToken: "at", refreshToken: "rt" })),
     panelAccess: vi.fn(async () => "Kaya Tekstil"),
+    hqAccess: vi.fn(async () => true),
     signOut: vi.fn(async () => undefined),
     recover: vi.fn(async () => "ok" as const),
     ...overrides,
@@ -148,5 +149,56 @@ describe("GET /v1/tenants/:slug/public", () => {
       name: "Kaya Tekstil",
     });
     expect((await app.request("/v1/tenants/yok-boyle/public")).status).toBe(404);
+  });
+});
+
+describe("POST /v1/auth/hq/login", () => {
+  const hqLogin = { email: login.email, password: login.password, turnstileToken: "token" };
+
+  it("returns the session for HQ staff, no tenant", async () => {
+    const { app, backend } = setup();
+    const res = await post(app, "/v1/auth/hq/login", hqLogin);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ session: { access_token: "at", refresh_token: "rt" } });
+    expect(backend.hqAccess).toHaveBeenCalledWith("at");
+  });
+
+  it("answers like a wrong password for a non-HQ account and ends the session", async () => {
+    const { app, backend } = setup({ hqAccess: vi.fn(async () => false) });
+    const res = await post(app, "/v1/auth/hq/login", hqLogin);
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ error: "invalid_credentials" });
+    expect(backend.signOut).toHaveBeenCalledWith("at");
+  });
+
+  it("uses the shared lock and points the lock e-mail at the HQ reset page", async () => {
+    const until = new Date("2026-12-14T12:00:00Z");
+    const { app, sendMail } = setup({
+      signIn: vi.fn(async () => ({ error: "invalid_credentials" as const })),
+      recordFailure: vi.fn(async () => ({ lockedUntil: until, notify: true })),
+    });
+    const res = await post(app, "/v1/auth/hq/login", hqLogin);
+    expect(res.status).toBe(429);
+    expect(sendMail).toHaveBeenCalledWith(
+      "ayse.demir@kayatekstil.com.tr",
+      "login_locked",
+      expect.objectContaining({ resetUrl: "https://hq.motivera.app/sifremi-unuttum" }),
+    );
+  });
+});
+
+describe("POST /v1/auth/hq/recover", () => {
+  it("sends the reset link back to the HQ app", async () => {
+    const { app, backend } = setup();
+    const res = await post(app, "/v1/auth/hq/recover", {
+      email: "hq@motivera.app",
+      turnstileToken: "t",
+    });
+    expect(await res.json()).toEqual({ ok: true });
+    expect(backend.recover).toHaveBeenCalledWith({
+      email: "hq@motivera.app",
+      captchaToken: "t",
+      redirectTo: "https://hq.motivera.app",
+    });
   });
 });

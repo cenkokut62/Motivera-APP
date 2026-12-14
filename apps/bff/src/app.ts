@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import type { SendMail } from "./mail";
 import { type AuthBackend, authRoutes, tenantPublicRoutes } from "./routes/auth";
+import { type HqStaffBackend, hqStaffRoutes } from "./routes/hq-staff";
 import { type MembersBackend, membersRoutes } from "./routes/members";
 import { type SignupBackend, signupRoutes } from "./routes/signup";
 import { smsHookRoutes } from "./routes/sms-hook";
@@ -11,16 +12,19 @@ export interface AppDeps {
   signup: SignupBackend | null;
   auth: AuthBackend | null;
   members: MembersBackend | null;
+  hqStaff?: HqStaffBackend | null;
   sendMail: SendMail | null;
   sendSms: SendSms | null;
   smsHookSecret?: string;
   allowedOrigins: string[];
   panelUrl: string;
+  hqUrl?: string;
   now?: () => number;
 }
 
 export function createApp(deps: AppDeps) {
   const app = new Hono();
+  const hqUrl = deps.hqUrl ?? "https://hq.motivera.app";
 
   app.get("/health", (c) => c.json({ ok: true }));
 
@@ -33,13 +37,15 @@ export function createApp(deps: AppDeps) {
   app.route("/v1/signup", signupRoutes(deps.signup, deps.panelUrl, deps.now));
 
   app.use("/v1/auth/*", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
-  app.route("/v1/auth", authRoutes(deps.auth, deps.sendMail, deps.panelUrl, deps.now));
+  app.route("/v1/auth", authRoutes(deps.auth, deps.sendMail, deps.panelUrl, hqUrl, deps.now));
   app.use(
     "/v1/tenants/*",
     cors({ origin: deps.allowedOrigins, allowMethods: ["GET", "POST"], maxAge: 600 }),
   );
   app.route("/v1/tenants", tenantPublicRoutes(deps.auth, deps.now));
   app.route("/v1/tenants", membersRoutes(deps.members, deps.sendMail, deps.panelUrl, deps.now));
+  app.use("/v1/hq/*", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
+  app.route("/v1/hq", hqStaffRoutes(deps.hqStaff ?? null, deps.sendMail, hqUrl, deps.now));
   app.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret, deps.sendSms, deps.now));
 
   return app;
