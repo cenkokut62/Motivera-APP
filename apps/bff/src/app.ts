@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import type { SendMail } from "./mail";
 import { type AuthBackend, authRoutes, tenantPublicRoutes } from "./routes/auth";
+import type { Polar } from "./polar";
+import { type PlansBackend, hqPlansRoutes } from "./routes/hq-plans";
 import { type HqStaffBackend, hqStaffRoutes } from "./routes/hq-staff";
 import { type MembersBackend, membersRoutes } from "./routes/members";
 import { type SignupBackend, signupRoutes } from "./routes/signup";
@@ -13,6 +15,8 @@ export interface AppDeps {
   auth: AuthBackend | null;
   members: MembersBackend | null;
   hqStaff?: HqStaffBackend | null;
+  plans?: PlansBackend | null;
+  polar?: Polar | null;
   sendMail: SendMail | null;
   sendSms: SendSms | null;
   smsHookSecret?: string;
@@ -44,8 +48,12 @@ export function createApp(deps: AppDeps) {
   );
   app.route("/v1/tenants", tenantPublicRoutes(deps.auth, deps.now));
   app.route("/v1/tenants", membersRoutes(deps.members, deps.sendMail, deps.panelUrl, deps.now));
-  app.use("/v1/hq/*", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
+  app.use(
+    "/v1/hq/*",
+    cors({ origin: deps.allowedOrigins, allowMethods: ["POST", "PUT"], maxAge: 600 }),
+  );
   app.route("/v1/hq", hqStaffRoutes(deps.hqStaff ?? null, deps.sendMail, hqUrl, deps.now));
+  app.route("/v1/hq", hqPlansRoutes(deps.plans ?? null, deps.polar ?? null));
   app.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret, deps.sendSms, deps.now));
 
   return app;

@@ -4,6 +4,7 @@ import { Navigate, RouterProvider, createBrowserRouter } from "react-router";
 import { AcceptInvitePage, ResetPasswordPage } from "./pages/email-link";
 import { HqHome, HqLayout } from "./pages/layout";
 import { ForgotPasswordPage, LoginPage } from "./pages/login";
+import { PlansPage } from "./pages/plans";
 import { RolesPage } from "./pages/roles";
 import { StaffPage } from "./pages/staff";
 import { TenantsPage } from "./pages/tenants";
@@ -17,6 +18,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <HqHome /> },
       { path: "firmalar", element: <TenantsPage /> },
+      { path: "paketler", element: <PlansPage /> },
       { path: "ekip", element: <StaffPage /> },
       { path: "roller", element: <RolesPage /> },
     ],

@@ -34,6 +34,10 @@ export const HQ_PERMISSIONS = {
     module: "tenants",
     label: "Firma durumunu değiştir (deneme uzatma, aktifleştirme, kilit)",
   },
+  "hq.plans.manage": {
+    module: "plans",
+    label: "Paketleri ve fiyatları yönet",
+  },
   "hq.email_templates.edit": { module: "email_templates", label: "E-posta şablonlarını düzenle" },
 } as const satisfies Record<string, { module: string; label: string }>;
 
@@ -43,5 +47,6 @@ export const HQ_MODULE_LABELS: Record<string, string> = {
   staff: "HQ ekibi",
   roles: "HQ rolleri",
   tenants: "Firmalar",
+  plans: "Paketler",
   email_templates: "E-posta şablonları",
 };

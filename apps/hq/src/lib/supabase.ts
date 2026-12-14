@@ -12,15 +12,16 @@ export const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY ?? "";
 
 export const BFF_URL = import.meta.env.VITE_BFF_URL || "https://api.motivera.app";
 
-/** POST to the BFF; network failures come back as { error: "network" }. */
+/** POST (or PUT) to the BFF; network failures come back as { error: "network" }. */
 export async function bffPost<T>(
   path: string,
   body: unknown,
   accessToken?: string,
+  method: "POST" | "PUT" = "POST",
 ): Promise<{ status: number; data: T }> {
   try {
     const res = await fetch(`${BFF_URL}${path}`, {
-      method: "POST",
+      method,
       headers: {
         "content-type": "application/json",
         ...(accessToken ? { authorization: `Bearer ${accessToken}` } : {}),
