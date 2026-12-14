@@ -6,6 +6,8 @@ export interface PanelState {
   slug: string;
   tenantId: string;
   tenantName: string;
+  /** Locked tenant (doc §14.3): only the owner gets in, with no permissions. */
+  locked: boolean;
   userId: string;
   email: string;
   fullName: string;

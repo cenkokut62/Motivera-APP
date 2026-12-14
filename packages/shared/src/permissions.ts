@@ -30,6 +30,10 @@ export const HQ_PERMISSIONS = {
   "hq.staff.manage": { module: "staff", label: "HQ ekibine kişi ekle, rol ata, çıkar" },
   "hq.roles.manage": { module: "roles", label: "HQ rollerini yönet" },
   "hq.tenants.view": { module: "tenants", label: "Firmaları görüntüle" },
+  "hq.tenants.manage": {
+    module: "tenants",
+    label: "Firma durumunu değiştir (deneme uzatma, aktifleştirme, kilit)",
+  },
   "hq.email_templates.edit": { module: "email_templates", label: "E-posta şablonlarını düzenle" },
 } as const satisfies Record<string, { module: string; label: string }>;
 

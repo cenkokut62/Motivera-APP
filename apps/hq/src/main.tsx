@@ -6,6 +6,7 @@ import { HqHome, HqLayout } from "./pages/layout";
 import { ForgotPasswordPage, LoginPage } from "./pages/login";
 import { RolesPage } from "./pages/roles";
 import { StaffPage } from "./pages/staff";
+import { TenantsPage } from "./pages/tenants";
 import { TwoFactorPage } from "./pages/two-factor";
 import "./index.css";
 
@@ -15,6 +16,7 @@ const router = createBrowserRouter([
     element: <HqLayout />,
     children: [
       { index: true, element: <HqHome /> },
+      { path: "firmalar", element: <TenantsPage /> },
       { path: "ekip", element: <StaffPage /> },
       { path: "roller", element: <RolesPage /> },
     ],

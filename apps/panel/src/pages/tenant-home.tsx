@@ -1,5 +1,6 @@
 import type { PermissionKey } from "@motivera/shared";
 import {
+  Alert,
   AppShell,
   Avatar,
   Breadcrumb,
@@ -149,12 +150,16 @@ export function PanelLayout() {
         state: error ? undefined : { notice: "Bu firmanın paneline giriş yetkiniz yok." },
       });
     }
-    const { data: keys } = await supabase.rpc("my_permissions", { p_tenant_id: data.tenant_id });
+    const [{ data: keys }, { data: tenant }] = await Promise.all([
+      supabase.rpc("my_permissions", { p_tenant_id: data.tenant_id }),
+      supabase.from("tenants").select("status").eq("id", data.tenant_id).single(),
+    ]);
     const user = auth.session.user;
     setPanel((prev) => ({
       slug,
       tenantId: data.tenant_id,
       tenantName: data.tenant_name,
+      locked: tenant?.status === "locked",
       userId: user.id,
       email: user.email ?? "",
       fullName: (user.user_metadata?.full_name as string | undefined) ?? "",
@@ -201,7 +206,12 @@ export function TenantHome() {
       title={first ? `Merhaba ${first}` : "Hoş geldiniz"}
       description={`${panel.tenantName} paneli. İzin, avans ve talep modülleri eklendikçe özetleri burada görünecek.`}
     >
-      {null}
+      {panel.locked && (
+        <Alert title="Firma hesabınız kilitli">
+          Ekibiniz panele ve mobil uygulamaya giriş yapamıyor. Erişimi açmak için Motivera ile
+          iletişime geçin; ödeme ve veri dışa aktarma ekranları yakında burada olacak.
+        </Alert>
+      )}
     </Page>
   );
 }
