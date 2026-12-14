@@ -1,4 +1,3 @@
-import { inviteSchema } from "@motivera/shared";
 import {
   Alert,
   Avatar,
@@ -14,17 +13,16 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  Field,
-  Input,
   Page,
   columnHelper,
   facetFilter,
   toast,
 } from "@motivera/ui";
-import { MailPlus, MoreHorizontal, Send, ShieldCheck, UserMinus, UserPlus } from "lucide-react";
+import { IdCard, MoreHorizontal, ShieldCheck, UserMinus, UserPlus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router";
 import { type PanelState, usePanel } from "../lib/panel";
-import { bffPost, supabase } from "../lib/supabase";
+import { supabase } from "../lib/supabase";
 
 export interface Role {
   id: string;
@@ -33,6 +31,8 @@ export interface Role {
   permissionCount: number;
   /** False when the role holds a permission the viewer lacks: they cannot grant or revoke it (doc §5). */
   grantable: boolean;
+  /** Holds panel.access: an invite needs at least one such role. */
+  panelAccess: boolean;
 }
 
 export interface Member {
@@ -43,6 +43,8 @@ export interface Member {
   isOwner: boolean;
   roleIds: string[];
   since: string;
+  /** Personnel card, when the viewer may see cards. */
+  cardId?: string;
 }
 
 const dateFmt = new Intl.DateTimeFormat("tr-TR", {
@@ -68,6 +70,7 @@ export async function loadRoles(
       description: r.description ?? "",
       permissionCount: keys.length,
       grantable: keys.every((k) => permissions.has(k)),
+      panelAccess: keys.includes("panel.access"),
     };
   });
 }
@@ -82,10 +85,13 @@ async function loadMembers(panel: PanelState) {
   ]);
   if (memberRes.error) throw memberRes.error;
   const ids = (memberRes.data ?? []).map((m) => m.user_id);
-  const { data: profiles, error } = await supabase
-    .from("user_profiles")
-    .select("user_id, email, full_name, activated")
-    .in("user_id", ids);
+  const [{ data: profiles, error }, { data: cards }] = await Promise.all([
+    supabase
+      .from("user_profiles")
+      .select("user_id, email, full_name, activated")
+      .in("user_id", ids),
+    supabase.from("employees").select("id, user_id").eq("tenant_id", t).in("user_id", ids),
+  ]);
   if (error) throw error;
   const byId = new Map((profiles ?? []).map((p) => [p.user_id, p]));
   const owner = tenantRes.data?.owner_user_id;
@@ -99,6 +105,7 @@ async function loadMembers(panel: PanelState) {
       isOwner: m.user_id === owner,
       roleIds: (assignRes.data ?? []).filter((a) => a.user_id === m.user_id).map((a) => a.role_id),
       since: m.created_at,
+      cardId: cards?.find((c) => c.user_id === m.user_id)?.id,
     };
   });
   return { members, roles };
@@ -148,7 +155,7 @@ export function MembersView({
   roles: Role[];
   failed?: boolean;
 }) {
-  const [inviteOpen, setInviteOpen] = useState(false);
+  const navigate = useNavigate();
   const [editing, setEditing] = useState<Member | null>(null);
   const [removing, setRemoving] = useState<Member | null>(null);
   const pending = members?.filter((m) => !m.activated).length ?? 0;
@@ -237,9 +244,9 @@ export function MembersView({
           const m = row.original;
           const editable = !m.isOwner && m.roleIds.every((id) => roleById.get(id)?.grantable);
           const canEdit = can("members.edit") && editable;
-          const canResend = can("members.invite") && !m.activated;
+          const cardUrl = m.cardId && `/${panel.slug}/personel/${m.cardId}`;
           const removable = can("members.remove") && editable && m.userId !== panel.userId;
-          if (!canEdit && !canResend && !removable) return null;
+          if (!canEdit && !cardUrl && !removable) return null;
           return (
             <div className="flex justify-end">
               <DropdownMenu>
@@ -255,15 +262,15 @@ export function MembersView({
                       Rolleri düzenle
                     </DropdownMenuItem>
                   )}
-                  {canResend && (
-                    <DropdownMenuItem onSelect={() => void resend(panel.slug, m)}>
-                      <Send />
-                      Daveti yeniden gönder
+                  {cardUrl && (
+                    <DropdownMenuItem onSelect={() => void navigate(cardUrl)}>
+                      <IdCard />
+                      {m.activated ? "Personel kartı" : "Personel kartı · daveti yenile"}
                     </DropdownMenuItem>
                   )}
                   {removable && (
                     <>
-                      {(canEdit || canResend) && <DropdownMenuSeparator />}
+                      {(canEdit || cardUrl) && <DropdownMenuSeparator />}
                       <DropdownMenuItem tone="danger" onSelect={() => setRemoving(m)}>
                         <UserMinus />
                         Firmadan çıkar
@@ -277,12 +284,15 @@ export function MembersView({
         },
       }),
     ];
-  }, [roles, panel]);
+  }, [roles, panel, navigate]);
 
+  // Panel access starts from the personnel card (doc §6).
   const inviteButton = canInvite && (
-    <Button onClick={() => setInviteOpen(true)}>
-      <UserPlus />
-      Yetkili davet et
+    <Button asChild>
+      <Link to={`/${panel.slug}/personel`}>
+        <UserPlus />
+        Personelden yetkili ekle
+      </Link>
     </Button>
   );
 
@@ -291,7 +301,7 @@ export function MembersView({
       title="Yetkililer"
       description={
         members
-          ? `Panele giriş yapabilen ${members.length} kişi${pending ? `; ${pending} davet kabul edilmeyi bekliyor` : ""}. Kim neyi görür, rolüne bağlıdır.`
+          ? `Panele giriş yapabilen ${members.length} kişi${pending ? `; ${pending} davet kabul edilmeyi bekliyor` : ""}. Kim neyi görür, rolüne bağlıdır. Yeni yetkiliyi personel kartından ekleyin.`
           : "Panele giriş yapabilen kişiler ve rolleri."
       }
       actions={inviteButton}
@@ -319,21 +329,11 @@ export function MembersView({
           illustration: "people",
           title: "Henüz yetkili yok",
           description:
-            "Panele erişecek ilk kişiyi davet edin; rolüne göre yalnızca izin verilen bölümleri görür.",
-          action: inviteButton && (
-            <Button variant="secondary" onClick={() => setInviteOpen(true)}>
-              <UserPlus />
-              İlk yetkiliyi davet et
-            </Button>
-          ),
+            "Personel kartında “Panel erişimi ver” ile ilk kişiyi davet edin; rolüne göre yalnızca izin verilen bölümleri görür.",
+          action: inviteButton,
         }}
       />
 
-      <InviteDialog
-        open={inviteOpen}
-        onOpenChange={setInviteOpen}
-        roles={roles.filter((r) => r.grantable)}
-      />
       <RolesDialog member={editing} roles={roles} onClose={() => setEditing(null)} />
       <RemoveDialog member={removing} onClose={() => setRemoving(null)} />
     </Page>
@@ -347,36 +347,7 @@ const STATUS_OPTIONS = [
   { value: "pending", label: "Davet bekliyor" },
 ];
 
-type InviteAnswer = {
-  status?: "invited" | "added" | "resent";
-  error?: string;
-  fields?: Record<string, string>;
-};
-
-async function sendInvite(slug: string, body: unknown) {
-  const { data } = await supabase.auth.getSession();
-  return bffPost<InviteAnswer>(
-    `/v1/tenants/${encodeURIComponent(slug)}/invitations`,
-    body,
-    data.session?.access_token,
-  );
-}
-
-const INVITE_ERRORS: Record<number, string> = {
-  0: "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
-  401: "Oturumunuz sona erdi. Yeniden giriş yapın.",
-  403: "Seçtiğiniz rolleri atama veya davet etme yetkiniz yok.",
-  409: "Bu kişi zaten firmanızda yetkili.",
-  429: "Kısa sürede çok fazla davet gönderildi. Biraz sonra tekrar deneyin.",
-};
-
-async function resend(slug: string, m: Member) {
-  const { status } = await sendInvite(slug, { email: m.email, fullName: m.name, roleIds: [] });
-  if (status === 200) toast.success("Davet yeniden gönderildi", { description: m.email });
-  else toast.error(INVITE_ERRORS[status] ?? "Davet gönderilemedi, tekrar deneyin.");
-}
-
-function RoleChoices({
+export function RoleChoices({
   roles,
   selected,
   onToggle,
@@ -386,11 +357,7 @@ function RoleChoices({
   onToggle: (id: string) => void;
 }) {
   if (roles.length === 0)
-    return (
-      <p className="text-sm text-foreground-muted">
-        Atayabileceğiniz bir rol yok; kişi rolsüz eklenir.
-      </p>
-    );
+    return <p className="text-sm text-foreground-muted">Atayabileceğiniz bir rol yok.</p>;
   return (
     <fieldset className="flex flex-col">
       <legend className="mb-2 text-sm font-medium">Roller</legend>
@@ -430,126 +397,10 @@ function RoleChoices({
   );
 }
 
-function toggle(set: Set<string>, id: string) {
+export function toggle(set: Set<string>, id: string) {
   const next = new Set(set);
   if (!next.delete(id)) next.add(id);
   return next;
-}
-
-function InviteDialog({
-  open,
-  onOpenChange,
-  roles,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  roles: Role[];
-}) {
-  const { slug, refresh } = usePanel();
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [roleIds, setRoleIds] = useState<Set<string>>(new Set());
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [alert, setAlert] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    setFullName("");
-    setEmail("");
-    setRoleIds(new Set());
-    setErrors({});
-    setAlert(null);
-  }, [open]);
-
-  async function submit() {
-    const parsed = inviteSchema.safeParse({ email, fullName, roleIds: [...roleIds] });
-    if (!parsed.success) {
-      const next: Record<string, string> = {};
-      for (const issue of parsed.error.issues) next[String(issue.path[0])] ??= issue.message;
-      return setErrors(next);
-    }
-    setErrors({});
-    setAlert(null);
-    setBusy(true);
-    const { status, data } = await sendInvite(slug, parsed.data);
-    setBusy(false);
-    if (status === 400 && data.fields) return setErrors(data.fields);
-    if (!data.status)
-      return setAlert(INVITE_ERRORS[status] ?? "Davet gönderilemedi, tekrar deneyin.");
-    onOpenChange(false);
-    refresh();
-    if (data.status === "added")
-      toast.success(`${parsed.data.fullName} firmanıza eklendi`, {
-        description: "Zaten Motivera hesabı vardı; e-postayla bilgilendirildi.",
-      });
-    else
-      toast.success("Davet gönderildi", {
-        description: `${parsed.data.email} · Bağlantı 1 saat geçerlidir.`,
-      });
-  }
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        title="Yetkili davet et"
-        description="Davet edilen kişi e-postadaki bağlantıyla şifresini belirler ve panele girer."
-        className="max-w-lg"
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => onOpenChange(false)}>
-              Vazgeç
-            </Button>
-            <Button form="invite-form" type="submit" disabled={busy}>
-              <MailPlus />
-              {busy ? "Gönderiliyor…" : "Davet gönder"}
-            </Button>
-          </>
-        }
-      >
-        <form
-          id="invite-form"
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            void submit();
-          }}
-          className="flex flex-col gap-4"
-        >
-          {alert && <Alert>{alert}</Alert>}
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Ad soyad" error={errors.fullName}>
-              {(p) => (
-                <Input
-                  {...p}
-                  autoComplete="off"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                />
-              )}
-            </Field>
-            <Field label="İş e-postası" error={errors.email}>
-              {(p) => (
-                <Input
-                  {...p}
-                  type="email"
-                  autoComplete="off"
-                  placeholder="ad.soyad@firma.com.tr"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              )}
-            </Field>
-          </div>
-          <RoleChoices
-            roles={roles}
-            selected={roleIds}
-            onToggle={(id) => setRoleIds((s) => toggle(s, id))}
-          />
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
 }
 
 function RolesDialog({

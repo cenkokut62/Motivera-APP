@@ -48,6 +48,7 @@ const roles: Role[] = [
     description: "Personel, izin ve avans süreçlerinin tamamı.",
     permissionCount: 14,
     grantable: true,
+    panelAccess: true,
   },
   {
     id: "r-bord",
@@ -55,6 +56,7 @@ const roles: Role[] = [
     description: "Avans ve bordro kayıtlarını görür, onaylar.",
     permissionCount: 6,
     grantable: true,
+    panelAccess: true,
   },
   {
     id: "r-dep",
@@ -62,6 +64,7 @@ const roles: Role[] = [
     description: "Kendi ekibinin izin ve taleplerini onaylar.",
     permissionCount: 5,
     grantable: true,
+    panelAccess: true,
   },
   {
     id: "r-mali",
@@ -69,6 +72,7 @@ const roles: Role[] = [
     description: "Avans ödemelerini ve raporları görür.",
     permissionCount: 4,
     grantable: true,
+    panelAccess: true,
   },
   {
     id: "r-den",
@@ -76,6 +80,7 @@ const roles: Role[] = [
     description: "Yalnızca okuma; kayıtları ve geçmişi görür.",
     permissionCount: 3,
     grantable: true,
+    panelAccess: true,
   },
 ];
 
@@ -315,6 +320,8 @@ export function PreviewEmployeeCard() {
           leave_reason: null,
           work_email: "elif.demir@kayatekstil.com.tr",
           extension: "2143",
+          user_id: null,
+          hire_date_verified: false,
         },
     personal: {
       mobile_phone: "+905321234567",
@@ -336,6 +343,7 @@ export function PreviewEmployeeCard() {
     })),
     manager: { manager_employee_id: null, source: "ambiguous" },
     org,
+    access: { member: false, activated: false, invitation: null },
   };
   return <EmployeeCardView panel={panel} data={data} />;
 }

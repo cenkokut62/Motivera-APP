@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(20);
+select plan(16);
 
 -- owner (a0), HR with the İK role (b0), plain member (c0), other tenant's owner (d0)
 insert into auth.users (id, email, raw_user_meta_data, email_confirmed_at, encrypted_password) values
@@ -32,12 +32,12 @@ select results_eq(
   $$select activated from public.user_profiles where user_id = '00000000-0000-4000-a000-0000000002c0'$$,
   $$values (false)$$, 'invited user without password is not activated');
 
--- invitations (service_role functions)
-select is(add_invited_member((select a from ids), '00000000-0000-4000-a000-0000000002b0',
-  array[(select hr_role from ids)], '00000000-0000-4000-a000-0000000002a0'), true, 'invite adds member with role');
-select is(add_invited_member((select a from ids), '00000000-0000-4000-a000-0000000002b0',
-  array[(select hr_role from ids)], '00000000-0000-4000-a000-0000000002a0'), false, 'second invite reports existing member');
-select add_invited_member((select a from ids), '00000000-0000-4000-a000-0000000002c0', '{}', '00000000-0000-4000-a000-0000000002a0');
+-- members as the invite path adds them (card_invite.test.sql covers the invite itself; cards are
+-- checked at commit, which this test never reaches)
+insert into public.tenant_members (tenant_id, user_id) select a, u from ids,
+  (values ('00000000-0000-4000-a000-0000000002b0'::uuid), ('00000000-0000-4000-a000-0000000002c0')) v (u);
+insert into public.role_assignments (tenant_id, user_id, role_id)
+select a, '00000000-0000-4000-a000-0000000002b0', hr_role from ids;
 
 -- HR member (members.view/invite/remove via İK role)
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-0000000002b0","role":"authenticated"}', true);
@@ -46,8 +46,6 @@ select results_eq(
   $$select count(*)::int from public.user_profiles$$, $$values (3)$$,
   'HR sees the three profiles of its tenant, not the other tenant');
 select ok('members.invite' in (select my_permissions((select a from ids))), 'my_permissions lists held keys');
-select is(invite_check('mem-a', array[(select hr_role from ids)]), (select a from ids), 'HR may invite with its own role');
-select is(invite_check('mem-b', '{}'), null, 'no invite into another tenant');
 
 -- removal rules
 select throws_ok(
@@ -64,7 +62,7 @@ select results_eq(
 
 -- plain member without members.view sees only own profile
 reset role;
-select add_invited_member((select a from ids), '00000000-0000-4000-a000-0000000002c0', '{}', '00000000-0000-4000-a000-0000000002a0');
+insert into public.tenant_members (tenant_id, user_id) select a, '00000000-0000-4000-a000-0000000002c0' from ids;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-0000000002c0","role":"authenticated"}', true);
 set local role authenticated;
 select results_eq($$select count(*)::int from public.user_profiles$$, $$values (1)$$,
@@ -93,7 +91,7 @@ select results_eq(
 
 -- invitation functions are service_role only
 set local role authenticated;
-select throws_ok($$select add_invited_member((select a from ids), auth.uid(), '{}', auth.uid())$$, '42501', null,
+select throws_ok($$select add_invited_member((select a from ids), auth.uid(), null, '{}', auth.uid())$$, '42501', null,
   'authenticated cannot add members directly');
 reset role;
 
@@ -103,7 +101,9 @@ update auth.users set encrypted_password = 'y' where id = '00000000-0000-4000-a0
 select is(login_locked_until('mem-hr@example.invalid'), null, 'password change clears the lock');
 
 -- realtime: every access table broadcasts; only members may join the tenant topic
-select is((select count(*)::int from pg_trigger where tgname = 'notify_access_change'), 4,
+select is((select count(*)::int from pg_trigger where tgname = 'notify_access_change'
+  and tgrelid in ('public.tenant_members'::regclass, 'public.roles'::regclass,
+    'public.role_permissions'::regclass, 'public.role_assignments'::regclass)), 4,
   'access tables broadcast changes');
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-0000000002a0","role":"authenticated"}', true);
 set local role authenticated;

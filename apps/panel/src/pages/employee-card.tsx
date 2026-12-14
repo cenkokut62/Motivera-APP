@@ -25,6 +25,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  KeyRound,
   FileText,
   Flag,
   Hash,
@@ -50,6 +51,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { type PanelState, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import {
+  type AccessInfo,
   type CardData,
   type Ctx,
   EMPLOYEE_KEYS,
@@ -70,6 +72,7 @@ import {
 } from "./employee-form";
 import { avatarUrls } from "./employees";
 import { loadOrg } from "./organization";
+import { PanelAccessDialog } from "./panel-access";
 
 const SECTION_ICON: Record<string, LucideIcon> = {
   Kimlik: IdCard,
@@ -215,13 +218,53 @@ async function loadCard(panel: PanelState, id: string | undefined): Promise<Card
   if (failed) throw failed.error;
   if (!employee.data) return null;
   const path = employee.data.avatar_path as string | null;
-  const urls = await avatarUrls(path ? [path] : []);
+  const [urls, access] = await Promise.all([
+    avatarUrls(path ? [path] : []),
+    loadAccess(panel, id, employee.data.user_id as string | null),
+  ]);
   return {
     ...base,
     employee: employee.data,
     personal: personal.data,
     manager: manager.data,
     avatarUrl: path ? urls.get(path) : undefined,
+    access,
+  };
+}
+
+async function loadAccess(
+  panel: PanelState,
+  employeeId: string,
+  userId: string | null,
+): Promise<AccessInfo | undefined> {
+  if (!panel.permissions.has("members.view")) return undefined;
+  const [member, profile, invitation] = await Promise.all([
+    userId
+      ? supabase
+          .from("tenant_members")
+          .select("user_id")
+          .eq("tenant_id", panel.tenantId)
+          .eq("user_id", userId)
+          .maybeSingle()
+      : { data: null, error: null },
+    userId
+      ? supabase.from("user_profiles").select("activated").eq("user_id", userId).maybeSingle()
+      : { data: null, error: null },
+    panel.permissions.has("members.invite")
+      ? supabase
+          .from("member_invitations")
+          .select("email, expires_at")
+          .eq("employee_id", employeeId)
+          .gt("expires_at", new Date().toISOString())
+          .maybeSingle()
+      : { data: null, error: null },
+  ]);
+  const failed = [member, profile, invitation].find((x) => x.error);
+  if (failed) throw failed.error;
+  return {
+    member: Boolean(member.data),
+    activated: Boolean(profile.data?.activated),
+    invitation: invitation.data,
   };
 }
 
@@ -271,6 +314,7 @@ export function EmployeeCardView({
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const [accessOpen, setAccessOpen] = useState(false);
   const [step, setStep] = useState(0);
   const [reached, setReached] = useState(0);
 
@@ -331,7 +375,19 @@ export function EmployeeCardView({
   const position = positionOf(ctx);
   const department = data.org.departments.find((d) => d.id === position?.department_id);
   const status = STATUS[form.status];
+  const unverified = !isNew && employee.hire_date_verified === false;
+  const access = accessState(data.access, form.status === "left", can("members.invite"));
   const ambiguous = !isNew && data.manager?.source === "ambiguous" && !form.manager_employee_id;
+
+  async function confirmHireDate() {
+    const { error } = await supabase
+      .from("employees")
+      .update({ hire_date_verified: true })
+      .eq("id", employee!.id);
+    if (error) return toast.error("Kaydedilemedi", { description: "Tekrar deneyin." });
+    toast.success("İşe giriş tarihi doğrulandı");
+    panel.refresh();
+  }
 
   function jump(title: string) {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -630,7 +686,7 @@ export function EmployeeCardView({
         <div className="flex min-w-0 flex-col gap-6">
           {alert && <Alert>{alert}</Alert>}
           {!isNew && (
-            <div className="flex flex-col gap-5 rounded-card border border-border bg-background p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div className="flex flex-col gap-5 rounded-card border border-border bg-background p-5 sm:grid sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
               {photoBlock}
               <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:text-right">
                 <dt className="text-foreground-muted">Sicil no</dt>
@@ -644,7 +700,54 @@ export function EmployeeCardView({
                   {manager ? fullName(manager) : ambiguous ? "Belirsiz" : "Yok"}
                 </dd>
               </dl>
+              {data.access && (
+                <div className="flex flex-col gap-3 border-t border-border pt-4 sm:col-span-full sm:flex-row sm:items-center sm:justify-between">
+                  <p className="flex flex-wrap items-center gap-2 text-sm">
+                    <span className="text-foreground-muted">Panel erişimi</span>
+                    {access.tone ? (
+                      <Badge tone={access.tone} dot>
+                        {access.label}
+                      </Badge>
+                    ) : (
+                      <span>{access.label}</span>
+                    )}
+                    {access.note && <span className="text-foreground-muted">{access.note}</span>}
+                  </p>
+                  {access.action && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setAccessOpen(true)}
+                    >
+                      <KeyRound />
+                      {access.action}
+                    </Button>
+                  )}
+                </div>
+              )}
             </div>
+          )}
+          {unverified && (
+            <Alert tone="info" title="İşe giriş tarihi doğrulanmadı">
+              <span className="flex flex-col gap-3">
+                Kayıt tarihi varsayıldı. İzin hakedişi bu tarihe dayanır: doğruysa onaylayın,
+                değilse İstihdam bölümünde düzeltin.
+                {can("employees.edit") && (
+                  <span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => void confirmHireDate()}
+                    >
+                      <Check />
+                      Tarih doğru
+                    </Button>
+                  </span>
+                )}
+              </span>
+            </Alert>
           )}
 
           {shown.map((section) => {
@@ -740,8 +843,48 @@ export function EmployeeCardView({
           )}
         </div>
       </form>
+      {employee && (
+        <PanelAccessDialog
+          open={accessOpen}
+          onOpenChange={setAccessOpen}
+          employeeId={employee.id}
+          name={name}
+          defaultEmail={
+            data.access?.invitation?.email ||
+            String(employee.work_email ?? "") ||
+            String(data.personal?.personal_email ?? "")
+          }
+        />
+      )}
     </Page>
   );
+}
+
+/** What the card says about panel access, and the action the viewer may take. */
+function accessState(a: AccessInfo | undefined, left: boolean, canInvite: boolean) {
+  const action = (label: string) => (canInvite && !left ? label : undefined);
+  if (!a) return { label: "", action: undefined };
+  if (a.member && a.activated)
+    return { label: "Var", tone: "success" as const, note: "Rolleri Yetkililer'de yönetilir." };
+  if (a.member)
+    return {
+      label: "Şifre bekleniyor",
+      tone: "warning" as const,
+      note: "Davet e-postasındaki bağlantıyla şifresini belirlemedi.",
+      action: action("Daveti yeniden gönder"),
+    };
+  if (a.invitation)
+    return {
+      label: "Kabul bekleniyor",
+      tone: "warning" as const,
+      note: `${a.invitation.email} adresine davet gönderildi.`,
+      action: action("Daveti yeniden gönder"),
+    };
+  return {
+    label: "Yok",
+    note: left ? undefined : "Mobil uygulamaya kartla girer.",
+    action: action("Panel erişimi ver"),
+  };
 }
 
 function renderControl(

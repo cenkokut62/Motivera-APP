@@ -1,7 +1,7 @@
 import { newPasswordSchema } from "@motivera/shared";
 import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
-import { supabase } from "../lib/supabase";
+import { bffPost, supabase } from "../lib/supabase";
 import { useTenantName } from "../lib/tenant";
 import { Button, Input } from "@motivera/ui";
 import { AuthLayout, Field, FormAlert, linkClass } from "../lib/ui";
@@ -170,6 +170,63 @@ function SetPasswordPage({ type }: { type: "recovery" | "invite" }) {
                 : "Şifremi kaydet"}
           </Button>
         </form>
+      )}
+    </AuthLayout>
+  );
+}
+
+const JOIN_ERRORS: Record<number, string> = {
+  0: "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+  404: `${EXPIRED} Firmadan yeniden davet isteyin.`,
+  409: "Davet kabul edilemedi: personel kartı değişmiş. Firmadan yeniden davet isteyin.",
+  429: "Kısa sürede çok fazla deneme yapıldı. Biraz sonra tekrar deneyin.",
+};
+
+/**
+ * /:slug/katil#token — an account that already uses Motivera accepts a tenant's invitation.
+ * The token sits in the fragment (never sent to a server) and is spent only on the click.
+ */
+export function JoinTenantPage() {
+  const { slug } = useParams();
+  const tenantName = useTenantName(slug);
+  const [token] = useState(() => window.location.hash.slice(1));
+  const [alert, setAlert] = useState<string | null>(token ? null : EXPIRED);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+
+  async function accept() {
+    setBusy(true);
+    const { status } = await bffPost(
+      `/v1/tenants/${encodeURIComponent(slug ?? "")}/invitations/accept`,
+      { token },
+    );
+    setBusy(false);
+    if (status === 200) return setDone(true);
+    setAlert(JOIN_ERRORS[status] ?? "Davet kabul edilemedi, tekrar deneyin.");
+  }
+
+  return (
+    <AuthLayout
+      tenantName={tenantName}
+      title={done ? "Davet kabul edildi" : "Firma davetini kabul edin"}
+    >
+      <p className="text-base text-foreground-muted">
+        {done
+          ? "Mevcut Motivera şifrenizle bu firmanın paneline giriş yapabilirsiniz."
+          : `${tenantName ?? "Firma"} sizi Motivera paneline davet etti. Kabul ettiğinizde hesabınız firmadaki personel kartınıza bağlanır.`}
+      </p>
+      {alert && <FormAlert>{alert}</FormAlert>}
+      {done ? (
+        <Button asChild size="lg" className="w-full">
+          <Link to={`/${slug}/giris`}>Panele giriş yap</Link>
+        </Button>
+      ) : (
+        token &&
+        !alert && (
+          <Button type="button" onClick={accept} disabled={busy} size="lg" className="w-full">
+            {busy ? "Kabul ediliyor…" : "Daveti kabul et"}
+          </Button>
+        )
       )}
     </AuthLayout>
   );
