@@ -1,10 +1,12 @@
 # Motivera APP — Karar ve Kurulum Dokümanı
 
-**Sürüm:** 1.6 · **Tarih:** 14.12.2026 · **Durum:** Onaylandı, geliştirmeye hazır
+**Sürüm:** 1.7 · **Tarih:** 14.12.2026 · **Durum:** Onaylandı, geliştirmeye hazır
 
 Bu doküman, Motivera APP için alınan tüm ürün ve teknik kararların tek referansıdır. Geliştirme bu dokümana göre yapılır. Değişen kararlar burada güncellenir.
 
 **1.2 değişiklik özeti:** SMS/OTP için Spechy kullanılmayacak (Spechy yalnızca sesli arama). SMS sağlayıcısı açık karardır, bkz. 2.5. Aşağıdaki 1.1 özeti geçerlidir.
+
+**1.7 değişiklik özeti:** Çelişkiler giderildi: HQ ve Firma Paneli ayrı derlemedir (§2). Marka kimliği kararı kapandı (Açık Karar 5); renklerde logo SVG değerleri esastır. Avans yönetmeliği parametre sayısı 26 olarak düzeltildi. Adım 0 kararları: kodda kiracı adı `tenants` / `tenant_id`, arayüzde "Firma"; dağıtım `deploy/<app>` dalları ile; RLS testleri ilk müşteri verisine kadar canlı veritabanında işlem içinde (rollback); Sentry ilk müşteriden önce eklenir.
 
 **1.6 değişiklik özeti:** Tek ortam kararı: yalnızca canlı Supabase projesi **Motivera SaaS APP** kullanılır, staging yoktur. Yükleme göstergesi konusu dokümandan çıkarıldı.
 
@@ -46,7 +48,8 @@ Motivera APP; izin, talep, avans, duyuru, evrak, zimmet ve organizasyon şeması
 
 ## 2. Teknik Mimari ve İlkeler
 
-- **Tek kod tabanı, tek backend.** HQ ve Firma Paneli aynı web projesinde çalışır (tek derleme, iki adres). Expo uygulaması aynı backend'e bağlanır.
+- **Tek kod tabanı (monorepo), tek backend.** HQ ve Firma Paneli ayrı uygulamalardır, her biri kendi derlemesi ve adresiyle yayınlanır (bkz. 2.3); ortak kodu `packages/shared` ve `packages/ui` üzerinden paylaşır. Expo uygulaması aynı backend'e bağlanır.
+- **Adlandırma:** Kodda ve veritabanında kiracı `tenants` / `tenant_id` olarak adlandırılır (İngilizce). Arayüzde ve dokümanda "Firma" denir; bu dokümandaki `firma_id` ifadeleri kodda `tenant_id` karşılığıdır.
 - **Kiracı izolasyonu:** Tüm veriler `firma_id` ile ayrılır ve veritabanı seviyesinde satır bazlı güvenlikle (RLS) korunur. URL bir güvenlik katmanı değildir.
 - **Gerçek zamanlı (real-time):** HQ'da veya firma içinde yapılan her işlem ilgili ekranlara anında yansır: paket değişikliği, kilitleme, yeni talep, onay, duyuru, yetki değişikliği. Web ve mobil aynı gerçek zamanlı kanalları kullanır. Yetki ve paket değişiklikleri açık oturumlara da anında uygulanır.
 - **Versiyonlu API:** Mobil uygulama için kararlı ve versiyonlu bir API kullanılır. HQ'dan "desteklenen minimum mobil sürüm" ayarlanır, eski sürüme zorunlu güncelleme uyarısı gider.
@@ -91,7 +94,8 @@ Motivera APP; izin, talep, avans, duyuru, evrak, zimmet ve organizasyon şeması
 - **Web yayını (üç ayrı site):** `motivera.app` (tanıtım sitesi), `hq.motivera.app` (HQ paneli) ve `panel.motivera.app` (Firma Paneli) birbirinden bağımsız üç uygulamadır; her biri kendi derlemesi ve Hostinger sitesiyle yayınlanır, ortak kod `packages/shared` ve ortak arayüz paketinden gelir. HQ ile Firma Paneli ayrı olduğu için yetkisiz kullanıcı HQ adresini hiç görmez. `panel.motivera.app/{firma-slug}` yolunun çalışması için tüm yolların `index.html`'e yönlendirilmesi (SPA rewrite kuralı) gerekir.
 - **Hazır olan altyapı:** Hostinger Node.js destekli paket satın alındı ve Claude hesabına bağlandı; GitHub deposu hazır ve Hostinger ile GitHub bağlantısı kuruldu; Resend hazır; Polar entegrasyonu bağlandı.
 - **Node.js (BFF):** Hostinger'ın Node.js uygulaması olarak ayrı bir alt alan adında çalışır (ör. `api.motivera.app`). `api` slug'u zaten ayrılmış listededir.
-- **CI/CD:** GitHub Actions ile test → derleme → Hostinger'a dağıtım (Git entegrasyonu veya SSH/FTP). Geri dönüş (rollback) için önceki derleme saklanır.
+- **CI/CD:** GitHub Actions ile test → derleme → dağıtım. Actions yalnızca değişen uygulamayı derler ve çıktısını o uygulamanın `deploy/<app>` dalına iter; her Hostinger sitesi kendi dalını Git entegrasyonuyla otomatik dağıtır. SSH/FTP anahtarı gerekmez. Geri dönüş (rollback) için `deploy/<app>` dalındaki önceki commit'e dönülür.
+- **RLS testleri:** İlk müşteri verisi girilene kadar canlı veritabanında, her test bir işlem (transaction) içinde çalışıp geri alınarak (rollback) koşar. İlk müşteri verisinden önce yerel Docker ortamına taşınır.
 - **Önemli sınırlar (Hostinger planında doğrulanacak):** Paylaşımlı Node.js barındırmada işlem sayısı, bellek ve süre sınırları vardır, arka planda sürekli çalışan süreçler ve kalıcı WebSocket bağlantıları garanti değildir. Bu yüzden gerçek zamanlı kanallar tarayıcıdan doğrudan Supabase Realtime'a bağlanır, Hostinger üzerinden geçmez. Flow motoru Hostinger paylaşımlı Node.js'e bağımlı kurulmaz (bkz. 2.4).
 - **Büyüme eşiği:** Pilot sonrası yük arttığında BFF ve worker, Hostinger VPS'e veya benzeri bir sunucuya taşınır. Mimari bu taşımayı kod değişikliği gerektirmeden mümkün kılacak şekilde (ortam değişkenleri, konteyner uyumlu) yazılır.
 
@@ -133,12 +137,12 @@ Spechy yalnızca sesli arama altyapısı sunar, SMS/OTP sunmaz. Sağlayıcı se�
 - **Hedef:** Markaya özgü, ince işlenmiş, premium bir arayüz. "Yapay zeka şablonu" görünümü kabul edilmez: ortalanmış hero + üç eş kart, her yerde aynı mor gradyan ve yuvarlak köşe, emoji ikonlar, varsayılan tek yazı tipi, sahte veri ve anlamsız animasyon yasaktır.
 - **Araçlar:** `ui-ux-pro-max` skill'i (tasarım sistemi `design-system/motivera/MASTER.md` olarak kalıcı kaydedilir), shadcn/ui bileşenleri markaya göre özelleştirilir, animate-ui benzeri bileşen kütüphaneleri lisansı uygunsa kullanılabilir.
 - **İlham:** footer.design, navbar.gallery (özellikle Mega Menu, `motivera.app` için), scrolltide.co. Yalnızca ilham kaynağıdır, başka sitenin tasarımı veya kodu kopyalanmaz. Scrolltide şablonları ücretlidir, satın alınmadan kullanılmaz.
-- **Marka:** Lacivert `#06123C`, ana mor `#6956E5`, mor gradyan `#5846C0 → #8A68E8 → #A474E8 → #CA85EA → #DFB0F2`, koyu mor `#3C2B87`. Logo ve amblem SVG'leri `brand/` altındadır, yeniden çizilmez. Renkler design token'dır.
+- **Marka:** Lacivert `#06123C`, ana mor `#6956E5`, mor gradyan `#5846C0 → #8A68E8 → #A474E8 → #CA85EA → #DFB0F2`, koyu mor `#3C2B87`, açık lavanta `#E6C5F6`. Değerler logo SVG'lerinden alınır; `brand/palette.svg` bunlara göre düzeltilmiştir. Logo ve amblem SVG'leri `brand/` altındadır, yeniden çizilmez. Renkler design token'dır.
 - **Mobil:** Aynı tasarım sistemi token'ları kullanılır.
 
 ### 2.7 Referans dosyalar
 
-`docs/referans/` altında: `avans-yonetmeligi-ornek.md` (flow motoru hedef davranışı, 26 parametre) ve `personel-karti-alanlari.csv` (personel kartı şeması, alan bazlı yetki, KVKK notları). Bunlar başlangıç noktasıdır, nihai şema değildir. Çelişkide bu doküman geçerlidir. Özel nitelikli veriler (engellilik, kan grubu, sağlık), TCKN, IBAN ve maaş şifreli saklanır, varsayılan kapalı gelir ve yalnızca açık rıza ile etkinleşir. Seyahat avansının 30. günde maaş avansına dönüşümünde şart/limit kontrolü yapılmaması (`P-26`) onay bekleyen varsayılan karardır.
+`docs/referans/` altında: `avans-yonetmeligi-ornek.md` (flow motoru hedef davranışı, 26 parametre: P-01…P-26) ve `personel-karti-alanlari.csv` (personel kartı şeması, alan bazlı yetki, KVKK notları). Bunlar başlangıç noktasıdır, nihai şema değildir. Çelişkide bu doküman geçerlidir. Özel nitelikli veriler (engellilik, kan grubu, sağlık), TCKN, IBAN ve maaş şifreli saklanır, varsayılan kapalı gelir ve yalnızca açık rıza ile etkinleşir. Seyahat avansının 30. günde maaş avansına dönüşümünde şart/limit kontrolü yapılmaması (`P-26`) onay bekleyen varsayılan karardır.
 
 ### 2.8 Araç kullanım güvenliği (Claude Code)
 
@@ -213,7 +217,7 @@ Personel kartı, flow motorunun okuduğu verinin kaynağıdır.
 - **Parametre seviyesi:** Firma seviyesinde varsayılan değerler tanımlanır. Her organizasyon (A, B, C) bunları devralır ve istediğini değiştirir. Departman seviyesi ileride yapı bozulmadan eklenebilir.
 - **Parametre tipleri:** sayı, gün, saat, yüzde, para, evet/hayır, seçim, çoklu seçim, rol, tarih aralığı.
 - Yönetmelik metni (doküman) ve parametreleri birlikte versiyonlanır. Yeni sürüm çalışanlara duyuru olarak gider ve okundu onayı istenebilir.
-- Referans örnek: `docs/referans/avans-yonetmeligi-ornek.md` (25+1 parametre, onay matrisi, akış karşılığı). İlk uçtan uca test senaryosudur.
+- Referans örnek: `docs/referans/avans-yonetmeligi-ornek.md` (26 parametre, onay matrisi, akış karşılığı). İlk uçtan uca test senaryosudur.
 
 ---
 
@@ -474,7 +478,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 
 | Adım | Kapsam | Sonuç |
 | --- | --- | --- |
-| **0. Kurulum (yeni)** | Monorepo, `CLAUDE.md`, Supabase projesi (Motivera SaaS APP), Hostinger alt alan adları, CI/CD, Sentry, ilk migration ve RLS test iskeleti | Claude Code ile güvenle geliştirme ve yayın yapılabilir |
+| **0. Kurulum (yeni)** | Monorepo, `CLAUDE.md`, Supabase projesi (Motivera SaaS APP), Hostinger alt alan adları, CI/CD, ilk migration ve RLS test iskeleti (Sentry ilk müşteriden önce eklenir) | Claude Code ile güvenle geliştirme ve yayın yapılabilir |
 | **1. Temel** | Çok kiracılı yapı; HQ paneli (firma, yaşam döngüsü temeli); kayıt formu ve bot koruması; organizasyon → departman → pozisyon; dinamik RBAC; personel kartı (özel alanlar, avatar, maaş geçmişi); Excel aktarım; org şeması; gerçek zamanlı altyapı; mobil dokümanının ilk sürümü | Bir firma kayıt olup kendi yapısını, rollerini ve personelini kurabilir |
 | **2. Motor ve editör** | Flow motoru (kuyruk ve çalıştırıcı dahil, bkz. 2.4); görsel akış editörü; form oluşturucu; yönetmelik ve parametre ekranı; istisna; test modu | Avans akışı panelden kodsuz kurulur |
 | **3. Talep deneyimi** | Talep API'si (Expo için); web onay kutusu; bildirimler (Resend, Expo Push); talep zaman çizelgesi; e-postadan onay | Avans uçtan uca çalışır, Expo uygulaması bağlanabilir |
@@ -491,7 +495,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 2. Polar faturası ve Türkiye fatura/e-fatura yükümlülüğü (muhasebeci ile), gerekirse e-fatura entegratörü
 3. Paket isimleri, fiyatlar ve kotalar
 4. KVKK avukatı görüşmesi ve veri konumu değerlendirmesi
-5. Marka kimliği: logo ve renkler
+5. ~~Marka kimliği: logo ve renkler~~ Karar verildi: `brand/` içindeki logo, amblem ve renkler; renklerde logo SVG değerleri esastır (bkz. 2.6)
 6. **Hostinger planının Node.js sınırları** (işlem sayısı, bellek, arka plan süreçleri, SSH/Git dağıtımı) doğrulanacak; yetersizse BFF ve worker için VPS
 7. **Supabase planı** (PITR, kota). Bölge Frankfurt, proje açıldı.
 8. **Flow çalıştırıcısı:** `pg_cron` + Edge Function mı, ayrı Node worker mı (2.4)
@@ -535,5 +539,5 @@ Aşağıdakiler 1.0 dokümanında bulunmayan, geliştirme başlamadan netleşmes
 ---
 
 ## Ekler
-- *Örnek Avans Yönetmeliği (Motivera)*: 25 parametre ve flow karşılığı
+- *Örnek Avans Yönetmeliği (Motivera)*: 26 parametre ve flow karşılığı
 - *Personel Kartı Alan Listesi (Motivera)*: 77 alan, tip, yetki ve KVKK notları

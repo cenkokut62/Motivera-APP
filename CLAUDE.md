@@ -1,9 +1,11 @@
 # CLAUDE.md — Motivera APP
 
-Bu dosya her oturumda okunur. Kısa tutulur; ayrıntı `docs/karar-dokumani.md` içindedir (tek gerçek kaynak, v1.6). Çelişki olursa doküman geçerlidir. Şüphede kal ve sor, varsayım yapma.
+Bu dosya her oturumda okunur. Kısa tutulur; ayrıntı `docs/karar-dokumani.md` içindedir (tek gerçek kaynak, v1.7). Çelişki olursa doküman geçerlidir. Şüphede kal ve sor, varsayım yapma.
 
 ## Ürün
 Motivera: çok kiracılı (multi-tenant) İK ve süreç SaaS'ı (izin, avans, talep, duyuru, belge, zimmet, org şeması, flow motoru). Motivera veri işleyen, firmalar veri sorumlusudur (KVKK). Dil: arayüz ve kullanıcıya dönük metinler Türkçe; kod, değişken ve commit mesajları İngilizce.
+
+**Adlandırma:** Kiracı kodda ve veritabanında `tenants` / `tenant_id`; arayüzde ve dokümanda "Firma". Tablo, sütun, tip ve fonksiyon adları İngilizce. Dokümandaki `firma_id` kodda `tenant_id` demektir.
 
 ## Depo yapısı (monorepo)
 - `apps/site` → motivera.app (tanıtım sitesi)
@@ -35,7 +37,7 @@ Hedef: markaya özgü, ince işlenmiş, premium bir arayüz. Sıradan şablon g�
 
 **Başlamadan önce:** `ui-ux-pro-max` skill'ini kullan. Önce Motivera için tasarım sistemini üret ve `design-system/motivera/MASTER.md` olarak kalıcı kaydet (`--persist`). Sonraki tüm ekranlar buna uyar. Yeni sayfa için önce sayfa yapısını ve hiyerarşisini kısaca yaz, sonra kodla.
 
-**Marka (kaynak: `brand/`):** Lacivert `#06123C` (metin/zemin), ana mor `#6956E5`, mor gradyan aralığı `#5846C0 → #8A68E8 → #A474E8 → #CA85EA → #DFB0F2`, koyu mor `#3C2B87`, açık lavanta `#E6C5F6`. Logo ve amblem SVG'leri `brand/` içindedir; yeniden çizme, olduğu gibi kullan. Renkleri design token olarak tanımla (CSS değişkenleri), koda sabit renk yazma. Açık ve koyu tema desteklenir.
+**Marka (kaynak: `brand/`, renklerde logo SVG değerleri esastır):** Lacivert `#06123C` (metin/zemin), ana mor `#6956E5`, mor gradyan aralığı `#5846C0 → #8A68E8 → #A474E8 → #CA85EA → #DFB0F2`, koyu mor `#3C2B87`, açık lavanta `#E6C5F6`. Logo ve amblem SVG'leri `brand/` içindedir; yeniden çizme, olduğu gibi kullan. Renkleri design token olarak tanımla (CSS değişkenleri), koda sabit renk yazma. Açık ve koyu tema desteklenir.
 
 **Yasak (tipik yapay zeka kalıpları):**
 - Ortalanmış hero + 3 eş kart + gradyan blob'lu şablon sayfa düzeni
@@ -56,7 +58,7 @@ Hedef: markaya özgü, ince işlenmiş, premium bir arayüz. Sıradan şablon g�
 Üç web sitesi ve BFF ayrı Hostinger sitesi/uygulaması olarak GitHub Actions ile yayınlanır; yalnızca değişen uygulama dağıtılır. **Tek ortam** vardır: geliştirme doğrudan Supabase projesi **Motivera SaaS APP** ve canlı alt alan adları üzerinde yapılır. Staging yoktur. Şema değişikliği yine yalnızca migration dosyalarıyla yapılır.
 
 ## Referans dosyalar (`docs/referans/`)
-- `avans-yonetmeligi-ornek.md`: Örnek yönetmelik ve flow motorunun hedef davranışı. 25 parametre (`P-xx`), onay matrisi ve EK-2'deki akış karşılığı. Flow motoru ve parametre sistemi bu dosyayı karşılayacak şekilde tasarlanır; avans akışı **ilk uçtan uca test senaryosu** ve seed verisi olarak kullanılır. Yönetmelik değerleri koda gömülmez, parametre olarak tutulur.
+- `avans-yonetmeligi-ornek.md`: Örnek yönetmelik ve flow motorunun hedef davranışı. 26 parametre (`P-01`…`P-26`), onay matrisi ve EK-2'deki akış karşılığı. Flow motoru ve parametre sistemi bu dosyayı karşılayacak şekilde tasarlanır; avans akışı **ilk uçtan uca test senaryosu** ve seed verisi olarak kullanılır. Yönetmelik değerleri koda gömülmez, parametre olarak tutulur.
 - `personel-karti-alanlari.csv`: Personel kartı alanlarının tam listesi (alan kodu, tip, zorunluluk, kim görür/düzenler, akışta kullanılabilirlik, KVKK notu). Personel kartı şeması, alan bazlı yetki ve "özel alan" altyapısı bu tablodan çıkarılır. `Akışta Kullanılabilir = Evet` olan alanlar flow motorunda seçilebilir değişken olur.
 - Bu dosyalar **örnektir ve başlangıç noktasıdır**, nihai şema değildir. Karar dokümanı ile çelişirse doküman geçerlidir ve çelişkiyi kullanıcıya bildir. CSV'de bu çelişki giderildi. Güncel kural: personel mobilde telefon + şifre ile girer, SMS yalnızca ilk girişte. `P-26` (seyahat avansı dönüşümü) onay bekleyen varsayılan karardır, kullanıcıya hatırlat.
 - Özel nitelikli veriler (engellilik, kan grubu, sağlık muayenesi), TCKN, IBAN ve maaş alanları şifreli/maskeli tutulur, alan bazlı yetkiye bağlıdır, varsayılan olarak kapalı gelir ve yalnızca açık rıza ile etkinleştirilir.
