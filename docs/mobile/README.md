@@ -34,7 +34,7 @@ Kodda kiracı `tenant`, arayüzde "Firma".
 | `locations` (`id`, `tenant_id`, `organization_id`, `name`) | Okuma (firmanın tüm üyeleri) | Şube/ofis; organizasyona bağlı, departmandan bağımsız liste |
 | `departments` (`id`, `tenant_id`, `organization_id`, `name`) | Okuma (firmanın tüm üyeleri) | |
 | `teams` (`id`, `tenant_id`, `department_id`, `name`) | Okuma (firmanın tüm üyeleri) | |
-| `positions` (`id`, `tenant_id`, `organization_id`, `department_id`, `team_id`, `location_id`, `parent_position_id`, `name`) | Okuma (firmanın tüm üyeleri) | Bir pozisyon tek koltuktur, kişiden bağımsızdır. `parent_position_id` bağlı olduğu pozisyondur (yönetici zinciri); `null` en üst pozisyondur. Kişi ataması personel kartıyla gelir |
+| `positions` (`id`, `tenant_id`, `organization_id`, `department_id`, `team_id`, `location_id`, `parent_position_id`, `name`, `headcount`) | Okuma (firmanın tüm üyeleri) | Pozisyon bir unvandır, kişiden bağımsızdır ve birden çok çalışan atanabilir. `headcount` planlanan kadro sayısıdır, `null` sınırsız demektir; aşılması engellemez. `parent_position_id` bağlı olduğu pozisyondur (yönetici zinciri); `null` en üst pozisyondur. Kişi ataması personel kartıyla gelir |
 
 Yetki kontrolü sunucudadır (RLS ve `private.has_permission`); mobil yalnızca arayüzü gizlemek için yetkileri okur. Kullanıcının bir firmadaki yetki anahtarları tek çağrıyla alınır: `rpc('my_permissions', { p_tenant_id })` → `text[]`.
 
@@ -48,6 +48,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-15** — Pozisyon kadrosu: `positions.headcount` (isteğe bağlı, salt okuma). Pozisyon artık tek koltuk değil, birden çok çalışanın atanabildiği bir unvandır. Geriye uyumlu: yeni alan eklendi, mevcut alanlar değişmedi.
 - **2026-12-15** — Organizasyon yapısı (PR 1.8): yeni salt okuma tablolar `organizations`, `locations`, `departments`, `teams`, `positions`. Değişiklikleri aynı `tenant:{id}:access` kanalı duyurur (yük: `{ table }`). Yeni yetki anahtarı `org.edit` (yalnızca web paneli). Geriye uyumlu.
 - **2026-12-14** — Yetkililer ve roller (PR 1.3b): yeni `user_profiles` tablosu (okuma), `rpc('my_permissions')`, firma başına özel Realtime kanalı `tenant:{id}:access`. Şifre değişince giriş kilidi kalkar. Yeni ayrılmış firma adresi: `davet`. Geriye uyumlu; mevcut mobil çağrılar değişmez.
 - **2026-12-14** — Web paneli girişi (PR 1.3a): yeni BFF uçları ve `public.panel_access(slug)`; giriş kilidi tablosu `private.login_failures` istemciden okunmaz. Yeni ayrılmış firma adresleri: `dogrula`, `sifre-yenile`, `sifremi-unuttum`. Mobil sözleşmede değişiklik yok.

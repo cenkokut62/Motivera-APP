@@ -234,19 +234,20 @@ const org: OrgData = {
     { id: "t-ihr", name: "İhracat", department_id: "d-sat" },
   ],
   positions: [
-    ["p-gm", "Genel Müdür", "d-yon", null, "l-ist", null],
-    ["p-sm", "Satış Müdürü", "d-sat", null, "l-ist", "p-gm"],
-    ["p-ks1", "Kurumsal Satış Uzmanı", "d-sat", "t-kur", "l-ist", "p-sm"],
-    ["p-ks2", "Kurumsal Satış Uzmanı", "d-sat", "t-kur", "l-ist", "p-sm"],
-    ["p-ih", "İhracat Sorumlusu", "d-sat", "t-ihr", "l-brs", "p-sm"],
-    ["p-ik", "İK Müdürü", "d-ik", null, "l-ist", "p-gm"],
-  ].map(([id, name, department_id, team_id, location_id, parent_position_id]) => ({
-    id: id!,
-    name: name!,
-    department_id: department_id!,
-    team_id: team_id ?? null,
-    location_id: location_id ?? null,
-    parent_position_id: parent_position_id ?? null,
+    ["p-gm", "Genel Müdür", "d-yon", null, "l-ist", null, 1],
+    ["p-sm", "Satış Müdürü", "d-sat", null, "l-ist", "p-gm", 1],
+    ["p-ks", "Kurumsal Satış Uzmanı", "d-sat", "t-kur", "l-ist", "p-sm", 4],
+    ["p-ss", "Saha Satış Uzmanı", "d-sat", "t-kur", "l-brs", "p-sm", 20],
+    ["p-ih", "İhracat Sorumlusu", "d-sat", "t-ihr", "l-brs", "p-sm", null],
+    ["p-ik", "İK Müdürü", "d-ik", null, "l-ist", "p-gm", 1],
+  ].map(([id, name, department_id, team_id, location_id, parent_position_id, headcount]) => ({
+    id: id as string,
+    name: name as string,
+    department_id: department_id as string,
+    team_id: (team_id as string | null) ?? null,
+    location_id: (location_id as string | null) ?? null,
+    parent_position_id: (parent_position_id as string | null) ?? null,
+    headcount: (headcount as number | null) ?? null,
   })),
 };
 
