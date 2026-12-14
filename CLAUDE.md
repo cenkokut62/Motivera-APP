@@ -74,6 +74,7 @@ Hostinger bağlantısı site oluşturma, alt alan adı, DNS, Node.js derleme/ort
 ## Supabase aracı kullanım kuralları
 Supabase bağlantısı proje, migration, SQL, edge function ve tür üretimi yapabilir. Kurallar:
 - Şema değişikliği önce `supabase/migrations/` altında dosya olarak yazılır, deponun parçası olur. Araçla uygulama yalnızca bu dosyalardan yapılır. Silme, sıfırlama ve tablo/şema silme onay ister.
+- **Migration canlı veritabanına yalnızca kendi PR'ı `main`'e birleştikten sonra, `main`'deki dosyadan uygulanır.** Birleşmemiş veya başka dala birleşmiş PR'daki dosya uygulanmaz. Uygulamadan önce test, işlem içinde rollback ile denenebilir. Uygulama sonrası `list_migrations` sürümü dosya adındaki sürümle aynı olmalı; değilse dosya adı ayrı bir PR'la eşitlenir.
 - `execute_sql` ile üretimde veri silme/güncelleme, tablo/şema silme, proje duraklatma/silme ve dal (branch) silme **onaysız yapılmaz**. Proje oluşturma ücretli olabilir, önce maliyeti ve bölgeyi söyle, onay al (bölge önerisi: Frankfurt, bkz. doküman açık karar).
 - Her migration sonrası `get_advisors` (güvenlik/performans) çalıştır ve RLS uyarılarını düzelt. Tablo RLS'siz bırakılmaz.
 - Anahtarlar: `service_role` yalnızca sunucuda. Sohbete yazdırma. Web uygulamalarına yalnızca yayınlanabilir (publishable/anon) anahtar girer.
