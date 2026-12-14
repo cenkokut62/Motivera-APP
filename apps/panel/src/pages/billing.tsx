@@ -1,4 +1,3 @@
-import { PolarEmbedCheckout } from "@polar-sh/checkout/embed";
 import { Alert, Badge, type BadgeTone, Button, Field, Input, Page, cn } from "@motivera/ui";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
@@ -194,29 +193,42 @@ function CurrentSubscription({ sub }: { sub: Subscription }) {
   );
 }
 
-/** Polar checkout as an overlay on the panel; falls back to a redirect if it cannot open. */
-async function openCheckout(url: string, onPaid: () => void) {
-  try {
-    const checkout = await PolarEmbedCheckout.create(url, {
-      theme: document.documentElement.dataset.theme === "dark" ? "dark" : "light",
-    });
-    checkout.addEventListener("success", (e) => {
-      if (!e.detail.redirect) onPaid();
-    });
-  } catch {
-    window.location.assign(url);
-  }
+const POLAR_ORIGINS = ["https://polar.sh", "https://sandbox.polar.sh"];
+
+/** Polar checkout session in embed mode, shown inside the page (not as an overlay). */
+function embedUrl(url: string) {
+  const u = new URL(url);
+  u.searchParams.set("embed", "true");
+  u.searchParams.set("embed_origin", window.location.origin);
+  u.searchParams.set("theme", document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+  return u.toString();
 }
 
 function PlanPicker({ plans, onPaid }: { plans: Plan[]; onPaid: () => void }) {
-  const { slug } = usePanel();
+  const { slug, email } = usePanel();
   const [interval, setInterval] = useState<"month" | "year">("month");
   const [planId, setPlanId] = useState(plans[0]?.id ?? "");
   const plan = plans.find((p) => p.id === planId);
   const [seats, setSeats] = useState(String(plans[0]?.minSeats ?? 1));
-  const [error, setError] = useState<string | undefined>();
+  const [billingEmail, setBillingEmail] = useState(email);
+  const [errors, setErrors] = useState<{ seats?: string; billingEmail?: string }>({});
   const [alert, setAlert] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+
+  // Messages from the embedded checkout (same protocol as @polar-sh/checkout's overlay).
+  useEffect(() => {
+    if (!checkoutUrl) return;
+    const onMessage = ({ origin, data }: MessageEvent) => {
+      if (!POLAR_ORIGINS.includes(origin) || data?.type !== "POLAR_CHECKOUT") return;
+      if (data.event === "loaded") setLoaded(true);
+      if (data.event === "close") setCheckoutUrl(null);
+      if (data.event === "success") onPaid();
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [checkoutUrl, onPaid]);
 
   if (!plans.length)
     return (
@@ -227,127 +239,205 @@ function PlanPicker({ plans, onPaid }: { plans: Plan[]; onPaid: () => void }) {
 
   const count = Number(seats);
   const unit = plan ? (interval === "month" ? plan.monthlyPrice : plan.yearlyPrice) : 0;
+  const per = interval === "month" ? "ay" : "yıl";
+  const locked = Boolean(checkoutUrl);
 
   async function pay() {
     if (!plan) return;
+    const next: typeof errors = {};
     if (!Number.isInteger(count) || count < plan.minSeats)
-      return setError(`Bu pakette en az ${plan.minSeats} çalışan seçilmeli`);
-    setError(undefined);
+      next.seats = `Bu pakette en az ${plan.minSeats} çalışan seçilmeli`;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(billingEmail.trim()))
+      next.billingEmail = "Geçerli bir e-posta adresi girin";
+    setErrors(next);
+    if (next.seats || next.billingEmail) return;
+    setAlert(null);
     setBusy(true);
     const { status, data } = await post<{ url?: string }>(`/v1/tenants/${slug}/billing/checkout`, {
       planId: plan.id,
       interval,
       seats: count,
+      billingEmail: billingEmail.trim(),
     });
     setBusy(false);
-    if (status === 201 && data.url) return openCheckout(data.url, onPaid);
+    if (status === 201 && data.url) {
+      setLoaded(false);
+      return setCheckoutUrl(data.url);
+    }
     if (status === 400 && data.minSeats)
-      return setError(`Bu pakette en az ${data.minSeats} çalışan seçilmeli`);
+      return setErrors({ seats: `Bu pakette en az ${data.minSeats} çalışan seçilmeli` });
     setAlert(ERRORS[status] ?? "Ödeme sayfası açılamadı, tekrar deneyin.");
   }
 
   return (
-    <section className="flex flex-col gap-5">
-      <div
-        role="radiogroup"
-        aria-label="Ödeme dönemi"
-        className="inline-flex w-fit rounded-full bg-surface-muted p-1"
-      >
-        {(["month", "year"] as const).map((i) => (
-          <button
-            key={i}
-            type="button"
-            role="radio"
-            aria-checked={interval === i}
-            onClick={() => setInterval(i)}
-            className={cn(
-              "h-9 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-              interval === i
-                ? "bg-background text-foreground shadow-(--shadow-control)"
-                : "text-foreground-muted",
-            )}
-          >
-            {i === "month" ? "Aylık" : "Yıllık"}
-          </button>
-        ))}
-      </div>
-
-      <div role="radiogroup" aria-label="Paket" className="grid gap-3 md:grid-cols-3">
-        {plans.map((p) => {
-          const selected = p.id === planId;
-          const price = interval === "month" ? p.monthlyPrice : p.yearlyPrice;
-          return (
+    <section className="grid items-start gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+      <div className="flex flex-col gap-5 lg:sticky lg:top-6">
+        <div
+          role="radiogroup"
+          aria-label="Ödeme dönemi"
+          className="inline-flex w-fit rounded-full bg-surface-muted p-1"
+        >
+          {(["month", "year"] as const).map((i) => (
             <button
-              key={p.id}
+              key={i}
               type="button"
               role="radio"
-              aria-checked={selected}
-              onClick={() => {
-                setPlanId(p.id);
-                if (Number(seats) < p.minSeats) setSeats(String(p.minSeats));
-              }}
+              aria-checked={interval === i}
+              disabled={locked}
+              onClick={() => setInterval(i)}
               className={cn(
-                "flex flex-col gap-2 rounded-card border px-4 py-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-                selected
-                  ? "border-primary bg-accent-soft/40"
-                  : "border-border/70 hover:border-border-strong/60",
+                "h-9 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed",
+                interval === i
+                  ? "bg-background text-foreground shadow-(--shadow-control)"
+                  : "text-foreground-muted",
               )}
             >
-              <span className="font-heading font-semibold">{p.name}</span>
-              <span className="text-sm tabular-nums">
-                <span className="text-lg font-semibold">{money(price)}</span>
-                <span className="text-foreground-muted">
-                  {" "}
-                  / çalışan / {interval === "month" ? "ay" : "yıl"}
-                </span>
-              </span>
-              {p.description && (
-                <span className="text-[13px] text-foreground-muted">{p.description}</span>
-              )}
-              {p.minSeats > 1 && (
-                <span className="text-[12px] text-foreground-muted">
-                  En az {p.minSeats} çalışan
-                </span>
-              )}
+              {i === "month" ? "Aylık" : "Yıllık"}
             </button>
-          );
-        })}
-      </div>
+          ))}
+        </div>
 
-      <div className="flex flex-wrap items-end gap-4">
-        <Field
-          label="Çalışan sayısı"
-          error={error}
-          hint="Personel modülü gelince bu sayı aktif çalışan sayınıza göre güncellenir."
-          className="w-64"
-        >
-          {(p) => (
-            <Input
-              {...p}
-              type="number"
-              min={plan?.minSeats ?? 1}
-              inputMode="numeric"
-              value={seats}
-              onChange={(e) => setSeats(e.target.value)}
-            />
-          )}
-        </Field>
+        <div role="radiogroup" aria-label="Paket" className="flex flex-col gap-2">
+          {plans.map((p) => {
+            const selected = p.id === planId;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                disabled={locked}
+                onClick={() => {
+                  setPlanId(p.id);
+                  if (Number(seats) < p.minSeats) setSeats(String(p.minSeats));
+                }}
+                className={cn(
+                  "flex items-start justify-between gap-4 rounded-card border px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed",
+                  selected
+                    ? "border-primary bg-accent-soft/40"
+                    : "border-border/70 hover:border-border-strong/60",
+                  locked && !selected && "opacity-50",
+                )}
+              >
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="font-heading font-semibold">{p.name}</span>
+                  {p.description && (
+                    <span className="text-[13px] text-foreground-muted">{p.description}</span>
+                  )}
+                  {p.minSeats > 1 && (
+                    <span className="text-[12px] text-foreground-muted">
+                      En az {p.minSeats} çalışan
+                    </span>
+                  )}
+                </span>
+                <span className="shrink-0 text-right text-sm tabular-nums">
+                  <span className="block font-semibold">
+                    {money(interval === "month" ? p.monthlyPrice : p.yearlyPrice)}
+                  </span>
+                  <span className="text-[12px] text-foreground-muted">çalışan / {per}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-[8rem_minmax(0,1fr)]">
+          <Field label="Çalışan sayısı" error={errors.seats}>
+            {(p) => (
+              <Input
+                {...p}
+                type="number"
+                min={plan?.minSeats ?? 1}
+                inputMode="numeric"
+                disabled={locked}
+                value={seats}
+                onChange={(e) => setSeats(e.target.value)}
+              />
+            )}
+          </Field>
+          <Field
+            label="Fatura e-postası"
+            error={errors.billingEmail}
+            hint="Faturalar buraya gider. Birden fazla firmanız varsa her biri için ayrı adres kullanın."
+          >
+            {(p) => (
+              <Input
+                {...p}
+                type="email"
+                autoComplete="email"
+                disabled={locked}
+                value={billingEmail}
+                onChange={(e) => setBillingEmail(e.target.value)}
+              />
+            )}
+          </Field>
+        </div>
+
         {plan && Number.isInteger(count) && count > 0 && (
-          <p className="pb-2 text-sm">
-            Toplam <span className="font-semibold tabular-nums">{money(unit * count)}</span>
-            <span className="text-foreground-muted">
-              {" "}
-              / {interval === "month" ? "ay" : "yıl"}, vergiler ödeme sayfasında eklenir
+          <div className="flex items-baseline justify-between gap-3 border-t border-border/70 pt-4">
+            <span className="text-sm text-foreground-muted">
+              {count} çalışan × {money(unit)}
             </span>
-          </p>
+            <span className="text-right">
+              <span className="font-heading text-xl font-semibold tabular-nums">
+                {money(unit * count)}
+              </span>
+              <span className="text-sm text-foreground-muted"> / {per}</span>
+              <span className="block text-[12px] text-foreground-muted">
+                Vergiler ödeme formunda eklenir
+              </span>
+            </span>
+          </div>
+        )}
+        {alert && <Alert>{alert}</Alert>}
+        {locked ? (
+          <Button variant="secondary" onClick={() => setCheckoutUrl(null)}>
+            Seçimi değiştir
+          </Button>
+        ) : (
+          <Button disabled={busy || !plan} onClick={pay}>
+            {busy ? "Ödeme formu hazırlanıyor…" : "Ödemeye geç"}
+          </Button>
         )}
       </div>
-      {alert && <Alert>{alert}</Alert>}
-      <div>
-        <Button disabled={busy || !plan} onClick={pay}>
-          {busy ? "Ödeme sayfası açılıyor…" : "Ödemeye geç"}
-        </Button>
+
+      <div className="relative min-h-[36rem] overflow-hidden rounded-card border border-border/70 bg-surface lg:h-[calc(100dvh-10rem)]">
+        {checkoutUrl ? (
+          <>
+            {!loaded && (
+              <p className="absolute inset-0 grid place-items-center text-sm text-foreground-muted">
+                Ödeme formu yükleniyor…
+              </p>
+            )}
+            <iframe
+              title="Polar ödeme formu"
+              src={embedUrl(checkoutUrl)}
+              allow="payment 'self' https://polar.sh https://sandbox.polar.sh; publickey-credentials-get 'self' https://polar.sh https://sandbox.polar.sh"
+              className="relative size-full border-0"
+            />
+          </>
+        ) : (
+          <div className="flex h-full min-h-[36rem] flex-col justify-center gap-2 px-8 text-sm text-foreground-muted">
+            <p className="font-heading text-base font-semibold text-foreground">Ödeme formu</p>
+            <p>
+              Paketinizi ve çalışan sayısını seçip “Ödemeye geç”e basın; kart formu burada açılır.
+            </p>
+            <p>Kart bilgileriniz Polar ve Stripe tarafından işlenir, Motivera'ya ulaşmaz.</p>
+          </div>
+        )}
       </div>
+      {checkoutUrl && (
+        <p className="text-[13px] text-foreground-muted lg:col-start-2">
+          Form açılmadıysa{" "}
+          <a
+            href={checkoutUrl}
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            ödemeye Polar sayfasında devam edin
+          </a>
+          .
+        </p>
+      )}
     </section>
   );
 }

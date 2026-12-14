@@ -398,7 +398,7 @@ export function createSupabaseBillingBackend(url: string, secretKey: string): Bi
         .eq("owner_user_id", auth.user.id)
         .maybeSingle();
       if (error) throw error;
-      return data ? { tenantId: data.id as string, email: auth.user.email ?? "" } : null;
+      return data ? { tenantId: data.id as string } : null;
     },
 
     async plan(id) {
