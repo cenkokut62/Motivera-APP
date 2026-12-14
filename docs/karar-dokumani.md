@@ -70,7 +70,7 @@ Motivera APP; izin, talep, avans, duyuru, evrak, zimmet ve organizasyon şeması
 | **Bot koruması** | Cloudflare Turnstile | Bölüm 16 |
 | **Hata izleme** | Sentry (öneri) | Bölüm 22 |
 
-**Supabase projeleri:** Sıfırdan açılır, devralınan mevcut proje yoktur. Ana proje adı **Motivera SaaS APP**; staging için ayrı bir proje açılır (önerilen ad: Motivera SaaS APP Staging). İki proje de aynı bölgede olur. Bölge önerisi Frankfurt (eu-central-1), son karar KVKK değerlendirmesinin parçasıdır (bkz. 17). HQ paneli, firma paneli, BFF ve mobil uygulama aynı Supabase projesini kullanır.
+**Supabase projeleri:** Sıfırdan açılır, devralınan mevcut proje yoktur. Projeler açıldı: **Motivera SaaS APP** (production) ve **Motivera SaaS APP - Staging**. İkisi de Frankfurt bölgesinde. Plan (PITR, kota) kararı açıktır, bölgenin KVKK açısından son değerlendirmesi KVKK değerlendirmesinin parçasıdır (bkz. 17). HQ paneli, firma paneli, BFF ve mobil uygulama aynı Supabase projesini kullanır.
 
 ### 2.2 Geliştirme süreci (Claude Code)
 
