@@ -76,7 +76,7 @@ Motivera APP; izin, talep, avans, duyuru, evrak, zimmet ve organizasyon şeması
 | **Bot koruması** | Cloudflare Turnstile | Bölüm 16 |
 | **Hata izleme** | Sentry (öneri) | Bölüm 22 |
 
-**Supabase projesi:** Sıfırdan açıldı: **Motivera SaaS APP**, Frankfurt bölgesinde. Başlangıçta **ücretsiz plan** kullanılır: otomatik yedek ve PITR yoktur (bkz. 19); Pro'ya geçiş zamanı açık karardır (Açık Karar 7). bölgenin KVKK açısından son değerlendirmesi bkz. 17. HQ paneli, firma paneli, BFF ve mobil uygulama aynı Supabase projesini kullanır.
+**Supabase projesi:** Sıfırdan açıldı: **Motivera SaaS APP**, Frankfurt bölgesinde. Başlangıçta **ücretsiz plan** kullanılır: otomatik yedek ve PITR yoktur (bkz. 19); Pro'ya geçiş zamanı açık karardır (Açık Karar 7). Bölgenin KVKK açısından son değerlendirmesi bkz. 17. HQ paneli, firma paneli, BFF ve mobil uygulama aynı Supabase projesini kullanır.
 
 ### 2.2 Geliştirme süreci (Claude Code)
 
@@ -442,7 +442,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 - Bu ilişkide Motivera **veri işleyen**, firmalar **veri sorumlusu**dur. Her firmayla **veri işleme sözleşmesi** yapılır.
 - Sunucuların yurt dışında olması **yurt dışına veri aktarımı** kapsamındadır. 2024 değişikliğine göre standart sözleşme ve Kurul'a bildirim yükümlülüğü değerlendirilmelidir. **Bir KVKK avukatıyla erken görüşülmesi önerilir.** Supabase bölgesi ve Hostinger sunucu konumu bu değerlendirmeye girdi olarak verilir.
 - **Kayıt verisi (`tenant_signups`):** Firma Sahibi'nin telefonu, e-posta alan adı, form cevapları, kullanım koşulları/KVKK onayının versiyonu ve zamanı, ticari ileti izni ve zamanı. Yalnızca HQ (2FA ile) okur; deneme kötüye kullanımı kontrolü (14.4) için tutulur. Firma anonimleştirilince silinir. Log'a telefon yazılmaz.
-- **Üçüncü taraflar (kayıt):** Cloudflare Turnstile kayıt formunda ziyaretçi IP'sini ve tarayıcı sinyallerini işler. Auth e-postaları (doğrulama, şifre sıfırlama, davet) Resend üzerinden gider; Resend'deki `motivera.app` alan adı **ap-northeast-1 (Tokyo)** bölgesindedir, avukat değerlendirmesine ve veri envanterine girdi olarak eklenmelidir.
+- **Üçüncü taraflar (kayıt):** Cloudflare Turnstile kayıt formunda ziyaretçi IP'sini ve tarayıcı sinyallerini işler. Auth e-postaları (doğrulama, şifre sıfırlama, davet) Resend üzerinden gider; Resend'deki `motivera.app` alan adı **eu-west-1 (İrlanda)** bölgesine taşınıyor (2026-12-14; eski kayıt ap-northeast-1/Tokyo idi, doğrulama sonrası silinir). Konum avukat değerlendirmesine ve veri envanterine girdi olarak eklenir.
 - **Yasal metin engeli:** Kayıt formu (`motivera.app/kayit`) kullanım koşulları ve KVKK aydınlatma metni yayımlanana kadar kapalıdır (`NEXT_PUBLIC_SIGNUP_OPEN`). Onay metni versiyonu `TERMS_VERSION` ile saklanır.
 - **Yedekler:** Manuel veritabanı yedekleri (bkz. 19, 22.2) kişisel veri işleme kapsamındadır; konumu ve saklama süresi veri envanterine yazılır.
 - **Özel nitelikli veriler** (sağlık, kan grubu, engellilik) için açık rıza kaydı tutulur. Bu alanlar sadece yetkili rollere görünür.
@@ -505,6 +505,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 8. **Flow çalıştırıcısı:** `pg_cron` + Edge Function mı, ayrı Node worker mı (2.4)
 9. **SMS/OTP sağlayıcısı seçimi:** Spechy SMS sunmuyor, araştırma sürüyor. Kriterler için bkz. 2.5. Supabase Auth Send SMS Hook ile bağlanma yöntemi ve yedek sağlayıcı da bu kararın parçası
 10. **Dosya zararlı yazılım taraması** yaklaşımı
+11. **Geçici e-posta engeli listesi:** BFF'teki kısa, elle seçilmiş liste (`apps/bff/src/email-domains.ts`) kayıt formu herkese açılmadan önce bakımı yapılan bir listeyle değiştirilecek. Seçenekler: düzenli güncellenen açık kaynak liste (npm paketi veya depoya periyodik kopya) ya da doğrulama servisi (ücret ve KVKK etkisiyle). Karar: kaynak, güncelleme sıklığı ve yanlış pozitifte itiraz yolu
 
 ---
 
