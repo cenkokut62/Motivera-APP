@@ -4,3 +4,41 @@
 
 /* Shared components ship as source; let Tailwind see their classes. */
 @source "../../../packages/ui/src";
+
+/* Org chart (React Flow ships only its layout CSS; the look comes from tokens). */
+.org-chart.react-flow {
+  background: transparent;
+}
+.org-chart .react-flow__edge-path {
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+.org-chart .org-edge-active .react-flow__edge-path,
+.org-chart .react-flow__edge.selected .react-flow__edge-path,
+.org-chart .react-flow__connection-path {
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+.org-chart .react-flow__edge:focus-visible .react-flow__edge-path {
+  stroke: var(--primary);
+  stroke-width: 3;
+}
+.org-handle {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+}
+/* A finger-sized hit area around the small dot. */
+.org-handle::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+.org-handle:hover,
+.org-handle.connectingfrom,
+.org-handle.valid {
+  border-color: var(--primary);
+  background: var(--primary);
+}
