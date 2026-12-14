@@ -36646,7 +36646,6 @@ var planSchema = external_exports.object({
   minSeats: external_exports.number(whole).int(whole).min(1, "En az 1 ki\u015Fi").max(1e5),
   storageGb: quota,
   smsPerMonth: quota,
-  voiceMinutesPerMonth: quota,
   flowLimit: quota
 });
 var checkoutSchema = external_exports.object({
@@ -36921,7 +36920,12 @@ function createPolar(accessToken, server, fetchFn = fetch) {
   async function call(method, path, body) {
     const res = await fetchFn(`${base}${path}`, {
       method,
-      headers: { authorization: `Bearer ${accessToken}`, "content-type": "application/json" },
+      headers: {
+        authorization: `Bearer ${accessToken}`,
+        "content-type": "application/json",
+        // Seat prices use the 2027-01 shape (tiers, minimum_units); older versions expect seat_tiers.
+        "polar-version": "2027-01"
+      },
       body: JSON.stringify(body)
     });
     if (!res.ok) throw new Error(`polar ${method} ${path.split("/")[2]}: ${res.status}`);
@@ -45935,7 +45939,7 @@ function createSupabaseHqStaffBackend(url2, publishableKey, secretKey) {
     }
   };
 }
-var PLAN_COLUMNS = "id, name, description, monthly_price, yearly_price, min_seats, storage_gb, sms_per_month, voice_minutes_per_month, flow_limit, is_active, polar_monthly_product_id, polar_yearly_product_id";
+var PLAN_COLUMNS = "id, name, description, monthly_price, yearly_price, min_seats, storage_gb, sms_per_month, flow_limit, is_active, polar_monthly_product_id, polar_yearly_product_id";
 function planColumns(p) {
   const map2 = {
     name: "name",
@@ -45945,7 +45949,6 @@ function planColumns(p) {
     minSeats: "min_seats",
     storageGb: "storage_gb",
     smsPerMonth: "sms_per_month",
-    voiceMinutesPerMonth: "voice_minutes_per_month",
     flowLimit: "flow_limit",
     isActive: "is_active",
     polarMonthlyProductId: "polar_monthly_product_id",
@@ -45985,7 +45988,6 @@ function createSupabasePlansBackend(url2, publishableKey, secretKey) {
         minSeats: r.min_seats,
         storageGb: r.storage_gb,
         smsPerMonth: r.sms_per_month,
-        voiceMinutesPerMonth: r.voice_minutes_per_month,
         flowLimit: r.flow_limit,
         isActive: r.is_active,
         polarMonthlyProductId: r.polar_monthly_product_id,
