@@ -16,6 +16,20 @@ export const PERMISSIONS = {
     module: "org",
     label: "Organizasyon yapısını düzenle (departman, ekip, lokasyon, pozisyon)",
   },
+  "employees.view": { module: "employees", label: "Personel kartlarını görüntüle" },
+  "employees.create": { module: "employees", label: "Personel ekle" },
+  "employees.edit": {
+    module: "employees",
+    label: "Personel kartını düzenle (pozisyon, istihdam, avatar, ayrılış)",
+  },
+  "employees.personal.view": {
+    module: "employees",
+    label: "Kişisel ve iletişim bilgilerini görüntüle",
+  },
+  "employees.personal.edit": {
+    module: "employees",
+    label: "Kişisel ve iletişim bilgilerini düzenle",
+  },
 } as const satisfies Record<string, { module: string; label: string }>;
 
 export type PermissionKey = keyof typeof PERMISSIONS;
@@ -27,6 +41,7 @@ export const MODULE_LABELS: Record<string, string> = {
   settings: "Firma ayarları",
   audit: "Denetim kaydı",
   org: "Organizasyon",
+  employees: "Personel",
 };
 
 // HQ permission keys (Motivera team, doc §18). Seeded into public.hq_permissions; sync.test.ts keeps both equal.
