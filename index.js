@@ -36470,7 +36470,7 @@ var REFERRAL_SOURCES = {
   ad: "Reklam",
   other: "Di\u011Fer"
 };
-var TERMS_VERSION = "2026-12-taslak";
+var TERMS_VERSION = "1.0";
 var keys = (o) => Object.keys(o);
 function normalizeTrMobile(input2) {
   const digits = input2.replace(/\D/g, "");
