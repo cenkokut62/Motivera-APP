@@ -42,7 +42,7 @@ Motivera APP; izin, talep, avans, duyuru, evrak, zimmet ve organizasyon şeması
 ### Hazır altyapı
 - **Domain ve hosting:** Hazır. Hostinger'da sınırsız web sitesi ve Node.js desteği mevcut. Web uygulamaları ve tanıtım sitesi buradan yayınlanır (bkz. 2.3).
 - **Resend:** Domain doğrulaması yapıldı. Tüm sistem e-postaları buradan gönderilir.
-- **Spechy Voice:** 0850 numara, dahililer ve IVR kuyrukları hazır. Sesli bildirim adımı, IVR self-servis ve destek hattı için kullanılacak. **Spechy SMS/OTP altyapısı sunmaz**, bu yüzden SMS ve OTP için ayrı bir sağlayıcı seçilecek (bkz. 2.5 ve açık kararlar).
+- **Spechy Voice:** 0850 numara, dahililer ve IVR kuyrukları hazır. Yalnızca Motivera'nın kendi operasyonu için (HQ: destek hattı, IVR) kullanılır; firmalara sunulan bir özellik değildir (karar 2026-12-14). **Spechy SMS/OTP altyapısı sunmaz**, bu yüzden SMS ve OTP için ayrı bir sağlayıcı seçilecek (bkz. 2.5 ve açık kararlar).
 
 ---
 
@@ -232,7 +232,7 @@ Personel kartı, flow motorunun okuduğu verinin kaynağıdır.
 | **Koşul / Dallanma** | Eğer-değilse, çoklu dal, VE/VEYA grupları |
 | **İnsan adımı** | Onay, bilgi iste, görev ata. Sıralı/paralel, "biri yeter"/"hepsi" |
 | **Bekle** | Süre, tarih veya bir olay gerçekleşene kadar |
-| **Aksiyon** | Kayıt oluştur/güncelle, belge üret, bildirim (push, e-posta, SMS, Spechy sesli arama), webhook |
+| **Aksiyon** | Kayıt oluştur/güncelle, belge üret, bildirim (push, e-posta, SMS), webhook |
 | **Döngü / Hatırlatma** | Belirli aralıklarla tekrar (ör. 3 günde bir hatırlat) |
 | **Alt akış** | Başka bir akışı çağırma |
 
@@ -311,11 +311,11 @@ Tüm modüller flow motoru üzerinde kurulur.
 
 ## 12. Bildirimler
 
-- **Kanallar:** Mobil push (Expo Push), e-posta (Resend), SMS (sağlayıcı seçilecek), sesli arama (Spechy), uygulama içi bildirim merkezi.
+- **Kanallar:** Mobil push (Expo Push), e-posta (Resend), SMS (sağlayıcı seçilecek), uygulama içi bildirim merkezi.
 - **Bildirim matrisi:** Firma, hangi olayın hangi kanaldan gideceğini belirler. Çalışan izin verilen ölçüde kendi tercihlerini ayarlar.
 - **Sessiz saatler:** Kritik olmayan bildirimler mesai dışında ertelenir.
 - **Deep link:** Push bildirimine dokunulunca mobil uygulama ilgili kaydın ekranında açılır.
-- **Kotalar:** SMS ve sesli arama paket bazlı kotaya tabidir.
+- **Kotalar:** SMS paket bazlı kotaya tabidir.
 - **E-posta teslim edilebilirliği:** SPF, DKIM ve DMARC kayıtları doğrulanır, sistem e-postaları ile ticari e-postalar ayrı gönderim akışlarında tutulur. Resend'de açılma ve tıklama izleme kapalıdır (bağlantılar yeniden yazılmaz). E-postadaki bağlantılar `motivera.app` alanına gider; tek kullanımlık token sayfadaki butona basılınca harcanır, böylece bağlantıyı önceden açan e-posta tarayıcıları (Outlook Safe Links) token'ı tüketmez.
 - **E-posta şablonları (karar 2026-12-14):** Sistemin gönderdiği her e-posta, yer tutucularıyla birlikte `packages/shared/src/email-templates.ts` kayıt defterinde tanımlıdır; yeni e-posta veya değişken önce buraya eklenir. HQ panelinde, HQ yetkisine bağlı bir ekranda tüm şablonlar görüntülenir ve düzenlenir: kod düzenleyici (CodeMirror 6), masaüstü/mobil canlı önizleme, yer tutucu otomatik tamamlama ve bilinmeyen yer tutucu uyarısı, örnek veri ve kendi adresine test gönderimi. Auth e-postaları (doğrulama, şifre sıfırlama, davet) Supabase **Send Email Hook** ile BFF'e gelir, BFF şablonu veritabanından işleyip Resend ile gönderir. Şimdilik yalnızca HQ düzenler (global şablon); firma bazında özelleştirme ayrı bir karardır. Sıra: HQ temeli (PR 1.4) sonrası, PR 1.6.
 
@@ -397,13 +397,13 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 ## 15. Paketler ve Ödeme
 
 - **Model:** Aktif çalışan başı aylık ücret, kademeli paketler (Başlangıç / Profesyonel / Kurumsal).
-- Modüller, özellikler ve kotalar (depolama, SMS, sesli arama, akış sayısı) pakete göre açılır. Paket yönetimi HQ'dan yapılır.
+- Modüller, özellikler ve kotalar (depolama, SMS, akış sayısı) pakete göre açılır. Paket yönetimi HQ'dan yapılır.
 - Aylık ve yıllık ödeme seçeneği; yıllıkta indirim.
 - **Ödeme sağlayıcı: Polar** (hesap kuruldu, entegrasyon bağlandı). Abonelik ve ödeme olayları Polar webhook'ları ile BFF'e gelir (imza doğrulaması zorunlu), paket ve kota durumu HQ'da bu olaylara göre güncellenir.
 - **Açık karar:** Polar'ın düzenlediği fatura ile Türkiye'deki fatura/e-fatura yükümlülüğünün (muhasebeci ile) netleştirilmesi; ek e-fatura entegratörü gerekip gerekmediği.
 - **Karar (2026-12-14):** Faturalanan "aktif çalışan", çıkışı yapılmamış her kayıtlı personeldir. Polar'da koltuk (seat) olarak tutulur. Personel modülü gelene kadar ilk ödemede koltuk sayısını Firma Sahibi seçer; sonra BFF koltuk sayısını aktif personel sayısına göre günceller.
 - **Tanımlanacak:** Ay içi çalışan artış/azalışında ücret hesabı, ödeme başarısızlığında yeniden deneme ve uyarı süreci.
-- **Uygulama (PR 1.6a):** Paketler HQ "Paketler" ekranından yönetilir (`hq.plans.manage`). Her pakette çalışan başı aylık ve yıllık fiyat, en az kişi sayısı ve kotalar bulunur (depolama, SMS, sesli arama, akış); boş kota sınırsızdır. Paket, BFF üzerinden Polar'da iki ürün olarak oluşturulur (aylık ve yıllık, TRY, koltuk bazlı fiyat). Fiyat değişikliği yalnızca yeni ödemelere uygulanır, mevcut abonelikler eski fiyatla sürer. Arşivlenen paket yeni ödemede sunulmaz. Paket isimleri, fiyatlar ve kotalar hâlâ açık karardır (bkz. Açık Kararlar 3); HQ'dan girilir, koda yazılmaz. Modül eşleştirmesi modüller geldikçe eklenir.
+- **Uygulama (PR 1.6a):** Paketler HQ "Paketler" ekranından yönetilir (`hq.plans.manage`). Her pakette çalışan başı aylık ve yıllık fiyat, en az kişi sayısı ve kotalar bulunur (depolama, SMS, akış); boş kota sınırsızdır. Paket, BFF üzerinden Polar'da iki ürün olarak oluşturulur (aylık ve yıllık, TRY, koltuk bazlı fiyat). Fiyat değişikliği yalnızca yeni ödemelere uygulanır, mevcut abonelikler eski fiyatla sürer. Arşivlenen paket yeni ödemede sunulmaz. Paket isimleri, fiyatlar ve kotalar hâlâ açık karardır (bkz. Açık Kararlar 3); HQ'dan girilir, koda yazılmaz. Modül eşleştirmesi modüller geldikçe eklenir.
 - **Uygulama (PR 1.6b):** Abonelik panelde `/{firma-slug}/abonelik` sayfasından yönetilir; bu sayfayı yalnızca Firma Sahibi açar, kilitli firmada da açar. Sahip paketi, ödeme dönemini ve çalışan sayısını seçer. BFF bir Polar ödeme oturumu açar; firma kimliği Polar müşterisinin dış kimliği (`external_customer_id`) olur. Kart, çalışan sayısı, fatura ve iptal işlemleri Polar müşteri portalındadır. Polar webhook'u (`/v1/webhooks/polar`, Standard Webhooks imzası) `tenant_subscriptions` tablosunu günceller. Abonelik aktif, denemede veya ödeme bekliyor durumuna geçince firma aktif olur. Abonelik sona erince (iptal, ödenmedi, süresi doldu) firma kilitlenir. Firma durumu yalnızca abonelik durumu değişince değişir, böylece HQ'nun kilidi çalışan sayısı güncellemesiyle açılmaz. Sırası bozuk gelen eski olaylar yok sayılır. Her değişiklik firma durum geçmişine yazılır.
 
 ---

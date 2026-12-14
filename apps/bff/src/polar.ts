@@ -62,7 +62,12 @@ export function createPolar(
   async function call<T>(method: string, path: string, body: unknown): Promise<T> {
     const res = await fetchFn(`${base}${path}`, {
       method,
-      headers: { authorization: `Bearer ${accessToken}`, "content-type": "application/json" },
+      headers: {
+        authorization: `Bearer ${accessToken}`,
+        "content-type": "application/json",
+        // Seat prices use the 2027-01 shape (tiers, minimum_units); older versions expect seat_tiers.
+        "polar-version": "2027-01",
+      },
       body: JSON.stringify(body),
     });
     // Status only: Polar error bodies can echo request data.

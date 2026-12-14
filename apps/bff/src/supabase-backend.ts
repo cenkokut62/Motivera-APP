@@ -279,7 +279,7 @@ export function createSupabaseHqStaffBackend(
 
 const PLAN_COLUMNS =
   "id, name, description, monthly_price, yearly_price, min_seats, storage_gb, sms_per_month, " +
-  "voice_minutes_per_month, flow_limit, is_active, polar_monthly_product_id, polar_yearly_product_id";
+  "flow_limit, is_active, polar_monthly_product_id, polar_yearly_product_id";
 
 /** camelCase plan fields to columns (only the keys given). */
 function planColumns(p: Partial<PlanRow>) {
@@ -291,7 +291,6 @@ function planColumns(p: Partial<PlanRow>) {
     minSeats: "min_seats",
     storageGb: "storage_gb",
     smsPerMonth: "sms_per_month",
-    voiceMinutesPerMonth: "voice_minutes_per_month",
     flowLimit: "flow_limit",
     isActive: "is_active",
     polarMonthlyProductId: "polar_monthly_product_id",
@@ -345,7 +344,6 @@ export function createSupabasePlansBackend(
         minSeats: r.min_seats,
         storageGb: r.storage_gb,
         smsPerMonth: r.sms_per_month,
-        voiceMinutesPerMonth: r.voice_minutes_per_month,
         flowLimit: r.flow_limit,
         isActive: r.is_active,
         polarMonthlyProductId: r.polar_monthly_product_id,

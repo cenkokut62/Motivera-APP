@@ -35,7 +35,7 @@ async function loadPlans(): Promise<Plan[]> {
   const { data, error } = await supabase
     .from("plans")
     .select(
-      "id, name, description, monthly_price, yearly_price, min_seats, storage_gb, sms_per_month, voice_minutes_per_month, flow_limit, is_active",
+      "id, name, description, monthly_price, yearly_price, min_seats, storage_gb, sms_per_month, flow_limit, is_active",
     )
     .order("monthly_price");
   if (error) throw error;
@@ -48,7 +48,6 @@ async function loadPlans(): Promise<Plan[]> {
     minSeats: p.min_seats,
     storageGb: p.storage_gb,
     smsPerMonth: p.sms_per_month,
-    voiceMinutesPerMonth: p.voice_minutes_per_month,
     flowLimit: p.flow_limit,
     isActive: p.is_active,
   }));
@@ -57,7 +56,6 @@ async function loadPlans(): Promise<Plan[]> {
 const QUOTAS = [
   ["storageGb", "Depolama", "GB"],
   ["smsPerMonth", "SMS", "/ ay"],
-  ["voiceMinutesPerMonth", "Sesli arama", "dk / ay"],
   ["flowLimit", "Akış", "adet"],
 ] as const;
 
@@ -281,7 +279,6 @@ function toForm(p: Plan | null): Form {
     minSeats: String(p?.minSeats ?? 1),
     storageGb: p?.storageGb?.toString() ?? "",
     smsPerMonth: p?.smsPerMonth?.toString() ?? "",
-    voiceMinutesPerMonth: p?.voiceMinutesPerMonth?.toString() ?? "",
     flowLimit: p?.flowLimit?.toString() ?? "",
   };
 }
@@ -313,7 +310,6 @@ function PlanSheet({ plan, onClose }: { plan: Plan | "new" | null; onClose: () =
       minSeats: Number(form.minSeats),
       storageGb: parseQuota(form.storageGb),
       smsPerMonth: parseQuota(form.smsPerMonth),
-      voiceMinutesPerMonth: parseQuota(form.voiceMinutesPerMonth),
       flowLimit: parseQuota(form.flowLimit),
     };
     const parsed = planSchema.safeParse(input);

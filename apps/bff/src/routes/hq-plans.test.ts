@@ -11,7 +11,6 @@ const plan = {
   minSeats: 5,
   storageGb: 50,
   smsPerMonth: 1000,
-  voiceMinutesPerMonth: null,
   flowLimit: null,
 };
 const row: PlanRow = {
@@ -155,6 +154,7 @@ describe("createPolar", () => {
     expect(id).toBe("prod");
     const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://sandbox-api.polar.sh/v1/products/");
+    expect((init.headers as Record<string, string>)["polar-version"]).toBe("2027-01");
     expect(JSON.parse(init.body as string)).toMatchObject({
       name: "Başlangıç (Yıllık)",
       recurring_interval: "year",

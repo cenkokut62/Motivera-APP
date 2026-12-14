@@ -21,7 +21,6 @@ export const planSchema = z.object({
   minSeats: z.number(whole).int(whole).min(1, "En az 1 kişi").max(100_000),
   storageGb: quota,
   smsPerMonth: quota,
-  voiceMinutesPerMonth: quota,
   flowLimit: quota,
 });
 
