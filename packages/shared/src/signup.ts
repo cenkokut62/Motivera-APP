@@ -10,9 +10,12 @@ export const EMPLOYEE_RANGES = {
   "500+": "500+",
 } as const;
 
-// shortcut: starter sector list awaiting product approval; sector-based templates (doc §14.2) key off these codes.
+// Approved 2026-12-14. Sector-based templates (doc §14.2) key off these codes; never rename a code.
 export const SECTORS = {
   manufacturing: "Üretim ve sanayi",
+  food: "Gıda ve içecek",
+  textile: "Tekstil ve hazır giyim",
+  agriculture: "Tarım",
   retail: "Perakende ve mağazacılık",
   logistics: "Lojistik ve taşımacılık",
   construction: "İnşaat",
