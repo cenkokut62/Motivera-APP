@@ -107,7 +107,7 @@
         "transform": "lodash/{{member}}"
       }
     },
-    "outputFileTracingRoot": "/home/runner/work/Motivera-APP/Motivera-APP",
+    "outputFileTracingRoot": "/Users/okuts/Documents/GitHub/Motivera-APP",
     "enablePrerenderSourceMaps": true,
     "cacheComponents": false,
     "cacheLife": {
@@ -183,7 +183,7 @@
       "proxyPrefetch": "flexible",
       "optimisticClientCache": true,
       "manualClientBasePath": false,
-      "cpus": 1,
+      "cpus": 7,
       "memoryBasedWorkersCount": false,
       "imgOptConcurrency": null,
       "imgOptOperationCache": null,
@@ -343,13 +343,13 @@
     "htmlLimitedBots": "[\\w-]-Google|Google-[\\w-]|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight",
     "bundlePagesRouterDependencies": false,
     "configFileName": "next.config.ts",
-    "repoRoot": "/home/runner/work/Motivera-APP/Motivera-APP",
+    "repoRoot": "/Users/okuts/Documents/GitHub/Motivera-APP",
     "turbopack": {
-      "root": "/home/runner/work/Motivera-APP/Motivera-APP"
+      "root": "/Users/okuts/Documents/GitHub/Motivera-APP"
     },
     "distDirRoot": ".next"
   },
-  "appDir": "/home/runner/work/Motivera-APP/Motivera-APP/apps/site",
+  "appDir": "/Users/okuts/Documents/GitHub/Motivera-APP/apps/site",
   "relativeAppDir": "apps/site",
   "files": [
     ".next/package.json",

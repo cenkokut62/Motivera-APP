@@ -1,5 +1,12 @@
 {
   "name": "motivera-site",
   "private": true,
-  "scripts": { "start": "node apps/site/server.js" }
+  "scripts": {
+    "start": "node apps/site/server.js"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
 }
