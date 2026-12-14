@@ -7,23 +7,23 @@ globalThis.__BUILD_MANIFEST = {
     "static/chunks/0cz1d0mv5g_q7.js"
   ],
   "lowPriorityFiles": [
-    "static/a17BTtjOlCJLTrVN1HVxV/_buildManifest.js",
-    "static/a17BTtjOlCJLTrVN1HVxV/_ssgManifest.js",
-    "static/a17BTtjOlCJLTrVN1HVxV/_clientMiddlewareManifest.js"
+    "static/i70gEGvISR2RGc50ewXxB/_buildManifest.js",
+    "static/i70gEGvISR2RGc50ewXxB/_ssgManifest.js",
+    "static/i70gEGvISR2RGc50ewXxB/_clientMiddlewareManifest.js"
   ],
   "rootMainFiles": [
-    "static/chunks/3dqr0uvalrwbn.js",
-    "static/chunks/0gr0m_g-j3-jk.js",
-    "static/chunks/2sagk2zl2ld4a.js",
+    "static/chunks/293hb0y8jxqw-.js",
+    "static/chunks/0-keph1a6qfjm.js",
+    "static/chunks/1nal96m5-xqup.js",
     "static/chunks/turbopack-2lihmh2pdnr2x.js"
   ],
   "rootMainFilesTree": {},
   "pagesChunkGroupBootstrapParams": {
     "/page": {
       "otherChunks": [
-        "static/chunks/3dqr0uvalrwbn.js",
-        "static/chunks/0gr0m_g-j3-jk.js",
-        "static/chunks/2sagk2zl2ld4a.js"
+        "static/chunks/293hb0y8jxqw-.js",
+        "static/chunks/0-keph1a6qfjm.js",
+        "static/chunks/1nal96m5-xqup.js"
       ],
       "runtimeModuleIds": [
         98657
@@ -31,9 +31,9 @@ globalThis.__BUILD_MANIFEST = {
     },
     "/_not-found/page": {
       "otherChunks": [
-        "static/chunks/3dqr0uvalrwbn.js",
-        "static/chunks/0gr0m_g-j3-jk.js",
-        "static/chunks/2sagk2zl2ld4a.js"
+        "static/chunks/293hb0y8jxqw-.js",
+        "static/chunks/0-keph1a6qfjm.js",
+        "static/chunks/1nal96m5-xqup.js"
       ],
       "runtimeModuleIds": [
         98657
@@ -41,9 +41,9 @@ globalThis.__BUILD_MANIFEST = {
     },
     "/_global-error/page": {
       "otherChunks": [
-        "static/chunks/3dqr0uvalrwbn.js",
-        "static/chunks/0gr0m_g-j3-jk.js",
-        "static/chunks/2sagk2zl2ld4a.js"
+        "static/chunks/293hb0y8jxqw-.js",
+        "static/chunks/0-keph1a6qfjm.js",
+        "static/chunks/1nal96m5-xqup.js"
       ],
       "runtimeModuleIds": [
         98657
@@ -51,9 +51,9 @@ globalThis.__BUILD_MANIFEST = {
     },
     "/cerez-politikasi/page": {
       "otherChunks": [
-        "static/chunks/3dqr0uvalrwbn.js",
-        "static/chunks/0gr0m_g-j3-jk.js",
-        "static/chunks/2sagk2zl2ld4a.js"
+        "static/chunks/293hb0y8jxqw-.js",
+        "static/chunks/0-keph1a6qfjm.js",
+        "static/chunks/1nal96m5-xqup.js"
       ],
       "runtimeModuleIds": [
         98657
@@ -61,9 +61,9 @@ globalThis.__BUILD_MANIFEST = {
     },
     "/kayit/page": {
       "otherChunks": [
-        "static/chunks/3dqr0uvalrwbn.js",
-        "static/chunks/0gr0m_g-j3-jk.js",
-        "static/chunks/2sagk2zl2ld4a.js"
+        "static/chunks/293hb0y8jxqw-.js",
+        "static/chunks/0-keph1a6qfjm.js",
+        "static/chunks/1nal96m5-xqup.js"
       ],
       "runtimeModuleIds": [
         98657
@@ -71,9 +71,9 @@ globalThis.__BUILD_MANIFEST = {
     },
     "/kullanim-kosullari/page": {
       "otherChunks": [
-        "static/chunks/3dqr0uvalrwbn.js",
-        "static/chunks/0gr0m_g-j3-jk.js",
-        "static/chunks/2sagk2zl2ld4a.js"
+        "static/chunks/293hb0y8jxqw-.js",
+        "static/chunks/0-keph1a6qfjm.js",
+        "static/chunks/1nal96m5-xqup.js"
       ],
       "runtimeModuleIds": [
         98657
@@ -81,9 +81,9 @@ globalThis.__BUILD_MANIFEST = {
     },
     "/kvkk-aydinlatma/page": {
       "otherChunks": [
-        "static/chunks/3dqr0uvalrwbn.js",
-        "static/chunks/0gr0m_g-j3-jk.js",
-        "static/chunks/2sagk2zl2ld4a.js"
+        "static/chunks/293hb0y8jxqw-.js",
+        "static/chunks/0-keph1a6qfjm.js",
+        "static/chunks/1nal96m5-xqup.js"
       ],
       "runtimeModuleIds": [
         98657
