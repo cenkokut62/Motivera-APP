@@ -36431,7 +36431,8 @@ var RESERVED_TENANT_SLUGS = [
   "sifre",
   "dogrula",
   "sifre-yenile",
-  "sifremi-unuttum"
+  "sifremi-unuttum",
+  "davet"
 ];
 var tenantSlugSchema = external_exports.string().regex(/^[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])$/, "Ge\xE7ersiz firma adresi").refine((s) => !RESERVED_TENANT_SLUGS.includes(s), "Bu adres ayr\u0131lm\u0131\u015F");
 
@@ -36524,6 +36525,11 @@ var newPasswordSchema = external_exports.object({ password: passwordSchema, conf
   path: ["confirm"],
   message: "\u015Eifreler ayn\u0131 de\u011Fil"
 });
+var inviteSchema = external_exports.object({
+  email: emailSchema,
+  fullName: external_exports.string().trim().min(2, "Ad\u0131n\u0131 ve soyad\u0131n\u0131 yaz\u0131n").max(100),
+  roleIds: external_exports.array(external_exports.uuid()).max(20)
+});
 
 // ../../packages/shared/src/email-templates.ts
 var layout = (body) => `<!doctype html>
@@ -36566,6 +36572,29 @@ Hesab\u0131n\u0131za art arda hatal\u0131 \u015Fifreyle giri\u015F denendi. G\xF
 Denemeleri siz yapmad\u0131ysan\u0131z \u015Fifrenizi de\u011Fi\u015Ftirmenizi \xF6neririz: {{resetUrl}}
 
 Bu e-posta bir g\xFCvenlik bildirimidir; yan\u0131tlaman\u0131z gerekmez.`
+  },
+  member_added: {
+    name: "Firmaya eklenme bildirimi",
+    description: "Zaten Motivera hesab\u0131 olan biri bir firman\u0131n paneline yetkili olarak eklenince ona gider.",
+    placeholders: {
+      tenantName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
+      loginUrl: {
+        label: "Firman\u0131n giri\u015F sayfas\u0131",
+        example: "https://panel.motivera.app/kaya-tekstil/giris"
+      }
+    },
+    subject: "{{tenantName}} sizi Motivera paneline ekledi",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">{{tenantName}} paneline eklendiniz</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}} sizi Motivera panelinde yetkili olarak ekledi. Mevcut Motivera \u015Fifrenizle giri\u015F yapabilirsiniz.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{loginUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Panele giri\u015F yap</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu firmay\u0131 tan\u0131m\u0131yorsan\u0131z e-postay\u0131 yok sayabilir veya firmadan sizi \xE7\u0131karmas\u0131n\u0131 isteyebilirsiniz.</td></tr>`),
+    text: `{{tenantName}} paneline eklendiniz
+
+{{tenantName}} sizi Motivera panelinde yetkili olarak ekledi. Mevcut Motivera \u015Fifrenizle giri\u015F yapabilirsiniz: {{loginUrl}}
+
+Bu firmay\u0131 tan\u0131m\u0131yorsan\u0131z e-postay\u0131 yok sayabilir veya firmadan sizi \xE7\u0131karmas\u0131n\u0131 isteyebilirsiniz.`
   }
 };
 var escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -36689,6 +36718,54 @@ function tenantPublicRoutes(backend, now) {
     const slug = tenantSlugSchema.safeParse(c.req.param("slug"));
     const name = slug.success ? await backend.tenantName(slug.data) : null;
     return name ? c.json({ name }) : c.json({ error: "not_found" }, 404);
+  });
+  return app2;
+}
+
+// src/routes/members.ts
+function membersRoutes(backend, sendMail, panelUrl, now) {
+  const app2 = new Hono3();
+  const limit = createRateLimiter(60, 60 * 60 * 1e3, now);
+  app2.post("/:slug/invitations", async (c) => {
+    if (!backend) return c.json({ error: "unavailable" }, 503);
+    if (!limit(clientIp((n) => c.req.header(n)))) return c.json({ error: "rate_limited" }, 429);
+    const token = c.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+    if (!token) return c.json({ error: "unauthorized" }, 401);
+    const slug = tenantSlugSchema.safeParse(c.req.param("slug"));
+    const parsed = inviteSchema.safeParse(await c.req.json().catch(() => null));
+    if (!slug.success || !parsed.success) {
+      const fields = {};
+      for (const issue2 of parsed.error?.issues ?? [])
+        fields[String(issue2.path[0])] ??= issue2.message;
+      return c.json({ error: "validation", fields }, 400);
+    }
+    const { email: email3, fullName, roleIds } = parsed.data;
+    const ctx = await backend.inviteContext(token, slug.data, roleIds);
+    if (!ctx) return c.json({ error: "forbidden" }, 403);
+    const existing = await backend.findUser(email3);
+    let userId = existing?.id;
+    let invited = false;
+    if (!existing?.activated) {
+      const r = await backend.inviteUser({
+        email: email3,
+        fullName,
+        redirectTo: `${panelUrl}/${slug.data}`
+      });
+      if ("userId" in r) {
+        userId = r.userId;
+        invited = true;
+      } else if (r.error === "rate_limited") return c.json({ error: "rate_limited" }, 429);
+    }
+    if (!userId) throw new Error("invite: no user id");
+    const added = await backend.addMember(ctx.tenantId, userId, roleIds, ctx.actorId);
+    if (!added)
+      return invited ? c.json({ status: "resent" }) : c.json({ error: "already_member" }, 409);
+    if (!invited && sendMail)
+      void sendMail(email3, "member_added", {
+        tenantName: ctx.tenantName,
+        loginUrl: `${panelUrl}/${slug.data}/giris`
+      }).catch((err) => console.error("invite: member_added e-mail failed", err.message));
+    return c.json({ status: invited ? "invited" : "added" }, 201);
   });
   return app2;
 }
@@ -36900,9 +36977,10 @@ function createApp(deps) {
   app2.route("/v1/auth", authRoutes(deps.auth, deps.sendMail, deps.panelUrl, deps.now));
   app2.use(
     "/v1/tenants/*",
-    cors({ origin: deps.allowedOrigins, allowMethods: ["GET"], maxAge: 600 })
+    cors({ origin: deps.allowedOrigins, allowMethods: ["GET", "POST"], maxAge: 600 })
   );
   app2.route("/v1/tenants", tenantPublicRoutes(deps.auth, deps.now));
+  app2.route("/v1/tenants", membersRoutes(deps.members, deps.sendMail, deps.panelUrl, deps.now));
   app2.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret, deps.sendSms, deps.now));
   return app2;
 }
@@ -45393,6 +45471,54 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
     }
   };
 }
+function createSupabaseMembersBackend(url2, publishableKey, secretKey) {
+  const opts = { auth: { persistSession: false, autoRefreshToken: false } };
+  const admin = createClient(url2, secretKey, opts);
+  return {
+    async inviteContext(accessToken, slug, roleIds) {
+      const { data: auth, error: authError } = await admin.auth.getUser(accessToken);
+      if (authError || !auth.user) return null;
+      const asUser = createClient(url2, publishableKey, {
+        ...opts,
+        global: { headers: { Authorization: `Bearer ${accessToken}` } }
+      });
+      const { data: tenantId, error: error62 } = await asUser.rpc("invite_check", {
+        p_slug: slug,
+        p_role_ids: roleIds
+      });
+      if (error62) throw error62;
+      if (!tenantId) return null;
+      const { data: tenant, error: tenantError } = await admin.from("tenants").select("name").eq("id", tenantId).single();
+      if (tenantError) throw tenantError;
+      return { tenantId, tenantName: tenant.name, actorId: auth.user.id };
+    },
+    async findUser(email3) {
+      const { data, error: error62 } = await admin.from("user_profiles").select("user_id, activated").eq("email", email3).maybeSingle();
+      if (error62) throw error62;
+      return data ? { id: data.user_id, activated: data.activated } : null;
+    },
+    async inviteUser({ email: email3, fullName, redirectTo }) {
+      const { data, error: error62 } = await admin.auth.admin.inviteUserByEmail(email3, {
+        data: { full_name: fullName },
+        redirectTo
+      });
+      if (!error62) return { userId: data.user.id };
+      if (error62.status === 429) return { error: "rate_limited" };
+      if (error62.code === "email_exists" || error62.status === 422) return { error: "email_exists" };
+      throw error62;
+    },
+    async addMember(tenantId, userId, roleIds, actorId) {
+      const { data, error: error62 } = await admin.rpc("add_invited_member", {
+        p_tenant_id: tenantId,
+        p_user_id: userId,
+        p_role_ids: roleIds,
+        p_actor: actorId
+      });
+      if (error62) throw error62;
+      return data;
+    }
+  };
+}
 
 // src/index.ts
 var env = process.env;
@@ -45406,6 +45532,11 @@ var app = createApp({
     env.SUPABASE_SERVICE_ROLE_KEY
   ) : null,
   auth: supabaseReady ? createSupabaseAuthBackend(
+    env.SUPABASE_URL,
+    env.SUPABASE_PUBLISHABLE_KEY,
+    env.SUPABASE_SERVICE_ROLE_KEY
+  ) : null,
+  members: supabaseReady ? createSupabaseMembersBackend(
     env.SUPABASE_URL,
     env.SUPABASE_PUBLISHABLE_KEY,
     env.SUPABASE_SERVICE_ROLE_KEY
