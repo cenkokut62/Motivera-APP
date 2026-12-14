@@ -25,5 +25,6 @@ Birden fazla `tenants` satırı dönerse firma seçim ekranı gösterilir (karar
 
 ## Değişiklik günlüğü
 
+- **2026-12-14** — RLS okuma politikaları birleştirildi, indeks eklendi. Mobil sözleşmede değişiklik yok.
 - **2026-12-14** — Yetki çekirdeği: `tenants` alanlarına `status`, `owner_user_id`, `trial_ends_at`; yeni `permissions`, `roles`, `role_permissions`, `role_assignments` (salt okuma). Kırıcı değişiklik yok.
 - **2026-12-14** — İlk sürüm: `tenants`, `tenant_members` (salt okuma, RLS). BFF `GET /health`.
