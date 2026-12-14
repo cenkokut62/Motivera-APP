@@ -15,8 +15,11 @@ import {
   formatPhone,
 } from "@motivera/ui";
 import { useState } from "react";
-import { Outlet } from "react-router";
+import { Outlet, useParams } from "react-router";
 import { PanelContext, type PanelState } from "../lib/panel";
+import { EmployeeCardView } from "./employee-card";
+import type { CardData } from "./employee-form";
+import { type EmployeeRow, EmployeesView } from "./employees";
 import { type Member, MembersView, type Role } from "./members";
 import { type OrgData, OrganizationView } from "./organization";
 import { type RoleRow, RolesView } from "./roles";
@@ -249,8 +252,90 @@ const org: OrgData = {
     parent_position_id: (parent_position_id as string | null) ?? null,
     headcount: (headcount as number | null) ?? null,
   })),
+  filled: { "p-gm": 1, "p-sm": 2, "p-ks": 3, "p-ss": 14, "p-ih": 2 },
 };
 
 export function PreviewOrganization() {
   return <OrganizationView panel={panel} data={org} />;
+}
+
+// [no, first, last, position, location, status, manager source]
+const staff: [string, string, string, string, string, string, string][] = [
+  ["S-001", "Ayşe", "Yıldırım", "p-gm", "l-ist", "active", "top"],
+  ["S-002", "Mehmet", "Kaya", "p-sm", "l-ist", "active", "position"],
+  ["S-003", "Zeynep", "Arslan", "p-sm", "l-ist", "on_leave", "position"],
+  ["S-004", "Elif", "Demir", "p-ks", "l-ist", "active", "ambiguous"],
+  ["S-005", "Burak", "Şahin", "p-ss", "l-brs", "active", "ambiguous"],
+  ["S-006", "Can", "Öztürk", "p-ih", "l-brs", "leaving", "ambiguous"],
+  ["S-007", "Deniz", "Aksoy", "p-ik", "l-ist", "left", "position"],
+];
+const employeeRows: EmployeeRow[] = staff.map(([no, first, last, pos, loc, status, source], i) => {
+  const p = org.positions.find((x) => x.id === pos)!;
+  return {
+    id: `e-${i + 1}`,
+    name: `${first} ${last}`,
+    employeeNo: no,
+    title: p.name,
+    department: org.departments.find((d) => d.id === p.department_id)!.name,
+    location: org.locations.find((l) => l.id === loc)!.name,
+    manager: source === "position" ? "Ayşe Yıldırım" : null,
+    managerSource: source as EmployeeRow["managerSource"],
+    status,
+  };
+});
+
+export function PreviewEmployees() {
+  return <EmployeesView panel={panel} rows={employeeRows} />;
+}
+
+export function PreviewEmployeeCard() {
+  const { employeeId } = useParams();
+  const data: CardData = {
+    employee: !employeeId
+      ? null
+      : {
+          id: "e-4",
+          avatar_path: null,
+          first_name: "Elif",
+          last_name: "Demir",
+          employee_no: "S-004",
+          title: null,
+          position_id: "p-ks",
+          location_id: null,
+          manager_employee_id: null,
+          deputy_employee_id: null,
+          hire_date: "2023-09-04",
+          group_seniority_date: null,
+          contract_type: "indefinite",
+          contract_end_date: null,
+          probation_end_date: "2023-11-04",
+          work_mode: "hybrid",
+          status: "active",
+          leave_date: null,
+          leave_reason: null,
+          work_email: "elif.demir@kayatekstil.com.tr",
+          extension: "2143",
+        },
+    personal: {
+      mobile_phone: "+905321234567",
+      personal_email: null,
+      birth_date: "1994-05-17",
+      gender: "female",
+      nationality: "TR",
+      marital_status: "single",
+      children_count: 0,
+      city: "İstanbul",
+      district: "Kadıköy",
+      address: null,
+    },
+    people: staff.map(([, first, last, , , status], i) => ({
+      id: `e-${i + 1}`,
+      first_name: first,
+      last_name: last,
+      status,
+    })),
+    manager: { manager_employee_id: null, source: "ambiguous" },
+    org,
+  };
+  return <EmployeeCardView panel={panel} data={data} />;
 }

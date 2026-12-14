@@ -40,7 +40,29 @@ export function Badge({
 // Avatar colour tokens (MASTER §7); picked from the person's id so it never changes.
 const AVATAR_COLOURS = 6;
 
-export function Avatar({ name, id, size = 32 }: { name: string; id: string; size?: number }) {
+export function Avatar({
+  name,
+  id,
+  size = 32,
+  src,
+}: {
+  name: string;
+  id: string;
+  size?: number;
+  /** Photo URL; initials on the colour token when missing. */
+  src?: string;
+}) {
+  if (src)
+    return (
+      <img
+        src={src}
+        alt=""
+        width={size}
+        height={size}
+        className="shrink-0 rounded-full object-cover ring-2 ring-background"
+        style={{ width: size, height: size }}
+      />
+    );
   let hash = 0;
   for (const ch of id) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
   return (

@@ -1,6 +1,5 @@
 import "@xyflow/react/dist/base.css";
 import {
-  Badge,
   Button,
   Select,
   SelectContent,
@@ -27,7 +26,7 @@ import { MapPin, Maximize, Minus, PencilLine, Plus, Trash2, X } from "lucide-rea
 import { createContext, useContext, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import type { OrgData } from "../organization";
-import { layoutOrg, locationCode } from "./layout";
+import { layoutOrg, locationCode, staffing } from "./layout";
 
 type Position = OrgData["positions"][number];
 
@@ -315,6 +314,7 @@ function PositionNode({ data, selected }: NodeProps<ChartNode>) {
   if (!p) return null;
   const location = org.locations.find((l) => l.id === p.location_id);
   const faded = locationId !== null && p.location_id !== locationId;
+  const staff = staffing(p.headcount, org.filled ? (org.filled[p.id] ?? 0) : null);
   const handle = cn("org-handle", !canEdit && "!invisible");
   return (
     <div
@@ -330,8 +330,14 @@ function PositionNode({ data, selected }: NodeProps<ChartNode>) {
       <Handle type="target" position={Side.Left} id="rail-in" className="org-handle !invisible" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm leading-5 font-medium">{p.name}</p>
-        <p className="text-xs leading-5 text-foreground-muted tabular-nums">
-          {p.headcount ? `Kadro ${p.headcount}` : "Kadro sınırsız"}
+        <p
+          className={cn(
+            "text-xs leading-5 tabular-nums",
+            staff.over ? "font-medium text-warning" : "text-foreground-muted",
+          )}
+        >
+          {staff.text}
+          {staff.over && <span className="sr-only"> (kadro aşıldı)</span>}
         </p>
       </div>
       {location && (
@@ -387,12 +393,13 @@ function Inspector({
   const name = (list: { id: string; name: string }[], id: string | null) =>
     list.find((x) => x.id === id)?.name;
   const manager = data.positions.find((x) => x.id === p.parent_position_id);
+  const staff = staffing(p.headcount, data.filled ? (data.filled[p.id] ?? 0) : null);
   const reports = data.positions.filter((x) => x.parent_position_id === p.id).length;
   const rows: [string, string][] = [
     ["Departman", name(data.departments, p.department_id) ?? ""],
     ["Ekip", name(data.teams, p.team_id) ?? "Ekip yok"],
     ["Lokasyon", name(data.locations, p.location_id) ?? "Belirtilmedi"],
-    ["Kadro", p.headcount ? `${p.headcount} kişi` : "Sınırsız"],
+    ["Kadro", staff.text + (staff.over ? " · kadro aşıldı" : "")],
     ["Bağlı olduğu", manager?.name ?? "En üst pozisyon"],
     ["Doğrudan bağlı", reports ? `${reports} pozisyon` : "Yok"],
   ];
@@ -406,9 +413,6 @@ function Inspector({
           <h3 className="font-heading text-lg leading-6 font-semibold tracking-[-0.01em]">
             {p.name}
           </h3>
-          <Badge tone="accent" className="mt-2">
-            Atama personel kartıyla gelecek
-          </Badge>
         </div>
         <Button
           variant="ghost"
