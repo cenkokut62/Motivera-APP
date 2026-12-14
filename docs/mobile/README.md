@@ -30,10 +30,15 @@ Kodda kiracı `tenant`, arayüzde "Firma".
 | `permissions` (`key`, `module`) | Okuma (tüm katalog) | Anahtarlar İngilizce (`roles.view`); Türkçe etiketler `packages/shared/src/permissions.ts` içinde |
 | `roles`, `role_permissions` | Okuma (kendi rolleri; `roles.view` varsa firmanın tüm rolleri) | Mobilde yazma yok |
 | `role_assignments` (`tenant_id`, `user_id`, `role_id`, `scope_type`) | Okuma (kendi atamaları) | Şimdilik yalnızca `scope_type = 'tenant'` |
+| `organizations` (`id`, `tenant_id`, `name`) | Okuma (firmanın tüm üyeleri) | Her firmada en az bir organizasyon vardır (varsayılanı firma adıyla açılır). Tek organizasyon varsa arayüzde bu katman gösterilmez |
+| `locations` (`id`, `tenant_id`, `organization_id`, `name`) | Okuma (firmanın tüm üyeleri) | Şube/ofis; organizasyona bağlı, departmandan bağımsız liste |
+| `departments` (`id`, `tenant_id`, `organization_id`, `name`) | Okuma (firmanın tüm üyeleri) | |
+| `teams` (`id`, `tenant_id`, `department_id`, `name`) | Okuma (firmanın tüm üyeleri) | |
+| `positions` (`id`, `tenant_id`, `organization_id`, `department_id`, `team_id`, `location_id`, `parent_position_id`, `name`) | Okuma (firmanın tüm üyeleri) | Bir pozisyon tek koltuktur, kişiden bağımsızdır. `parent_position_id` bağlı olduğu pozisyondur (yönetici zinciri); `null` en üst pozisyondur. Kişi ataması personel kartıyla gelir |
 
 Yetki kontrolü sunucudadır (RLS ve `private.has_permission`); mobil yalnızca arayüzü gizlemek için yetkileri okur. Kullanıcının bir firmadaki yetki anahtarları tek çağrıyla alınır: `rpc('my_permissions', { p_tenant_id })` → `text[]`.
 
-**Anlık yetki değişikliği:** Firmada üye, rol veya rol yetkisi değişince `tenant:{tenant_id}:access` özel (private) Realtime broadcast kanalına `changed` olayı gider (yük: `{ table }`). Yalnızca firmanın üyeleri katılabilir. Mobil bu kanala katılıp olay gelince `my_permissions`'ı yeniden okumalıdır; `postgres_changes` kullanılmaz (silme olaylarında RLS uygulanmaz). Kilitli firmada (`status = 'locked'`) personelin hiçbir yetkisi yoksa ekran "Firma hesabı askıda" bilgisini gösterir.
+**Anlık yetki değişikliği:** Firmada üye, rol, rol yetkisi veya organizasyon yapısı değişince `tenant:{tenant_id}:access` özel (private) Realtime broadcast kanalına `changed` olayı gider (yük: `{ table }`). Yalnızca firmanın üyeleri katılabilir. Mobil bu kanala katılıp olay gelince `my_permissions`'ı yeniden okumalıdır; `postgres_changes` kullanılmaz (silme olaylarında RLS uygulanmaz). Kilitli firmada (`status = 'locked'`) personelin hiçbir yetkisi yoksa ekran "Firma hesabı askıda" bilgisini gösterir.
 
 Birden fazla `tenants` satırı dönerse firma seçim ekranı gösterilir (karar dokümanı §13).
 
@@ -43,6 +48,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-15** — Organizasyon yapısı (PR 1.8): yeni salt okuma tablolar `organizations`, `locations`, `departments`, `teams`, `positions`. Değişiklikleri aynı `tenant:{id}:access` kanalı duyurur (yük: `{ table }`). Yeni yetki anahtarı `org.edit` (yalnızca web paneli). Geriye uyumlu.
 - **2026-12-14** — Yetkililer ve roller (PR 1.3b): yeni `user_profiles` tablosu (okuma), `rpc('my_permissions')`, firma başına özel Realtime kanalı `tenant:{id}:access`. Şifre değişince giriş kilidi kalkar. Yeni ayrılmış firma adresi: `davet`. Geriye uyumlu; mevcut mobil çağrılar değişmez.
 - **2026-12-14** — Web paneli girişi (PR 1.3a): yeni BFF uçları ve `public.panel_access(slug)`; giriş kilidi tablosu `private.login_failures` istemciden okunmaz. Yeni ayrılmış firma adresleri: `dogrula`, `sifre-yenile`, `sifremi-unuttum`. Mobil sözleşmede değişiklik yok.
 

@@ -173,6 +173,7 @@ Spechy yalnızca sesli arama altyapısı sunar, SMS/OTP sunmaz. Sağlayıcı se�
 - **Görsel organizasyon şeması:** Avatarlı ve sürükle-bırak ile düzenlenebilir.
 - **Excel ile toplu aktarım:** Organizasyon, departman ve personel için.
 - **Tarihli geçmiş:** Pozisyon, departman, organizasyon (A'dan B'ye transfer dahil) ve maaş değişiklikleri geçerlilik tarihiyle tutulur.
+- **Uygulama (PR 1.8, karar 2026-12-15):** Organizasyon → Departman → Ekip zinciri kurulur; Lokasyon/Şube departmanın üstünde değil, organizasyona bağlı ayrı bir listedir ve pozisyona atanır. Böylece "Satış" departmanı birden çok şubede tek departman olarak kalır. Bir pozisyon tek bir koltuktur (10 satış uzmanı için 10 pozisyon); bağlı olduğu pozisyon seçilir ve bağlı yönetici bu zincirden türetilir. Pozisyon kendi altındaki bir pozisyona bağlanamaz. Her firmaya kayıtta firma adıyla bir varsayılan organizasyon açılır, son organizasyon silinemez; tek organizasyon varken panel bu katmanı göstermez. Yapıyı firmanın tüm üyeleri okur, `org.edit` yetkisi olan düzenler. Departman ve ekip başka bir üst kayda taşınmaz, yalnızca adı değişir; içinde kayıt olan departman, ekip, lokasyon veya organizasyon silinemez. Kişi ataması, tarihli geçmiş, Excel aktarımı ve görsel org şeması personel kartıyla gelir.
 
 ---
 

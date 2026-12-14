@@ -14,7 +14,15 @@ import {
   Toaster,
   TooltipProvider,
 } from "@motivera/ui";
-import { ChevronDown, CreditCard, LayoutDashboard, LogOut, ShieldCheck, Users } from "lucide-react";
+import {
+  ChevronDown,
+  CreditCard,
+  LayoutDashboard,
+  LogOut,
+  Network,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router";
 import emblem from "../../../../brand/motivera-emblem.svg";
@@ -32,6 +40,7 @@ const NAV: {
   group: string;
 }[] = [
   { to: "", label: "Genel bakış", icon: <LayoutDashboard />, group: "" },
+  { to: "organizasyon", label: "Organizasyon", icon: <Network />, group: "Şirket" },
   {
     to: "yetkililer",
     label: "Yetkililer",
