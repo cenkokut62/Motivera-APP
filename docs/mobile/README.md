@@ -25,21 +25,25 @@ Kodda kiracı `tenant`, arayüzde "Firma".
 | Tablo | Mobilden erişim | Not |
 | --- | --- | --- |
 | `tenants` (`id`, `name`, `slug`, `status`, `owner_user_id`, `trial_ends_at`, `created_at`) | Okuma (yalnızca üyesi olunan firmalar) | Yazma yok. `status`: `trial`, `active`, `locked`, `anonymization_ready`, `anonymized` |
-| `tenant_members` (`tenant_id`, `user_id`, `created_at`) | Okuma (yalnızca kendi firmalarının üyelikleri) | Yazma yok |
+| `tenant_members` (`tenant_id`, `user_id`, `created_at`) | Okuma (yalnızca kendi firmalarının üyelikleri) | Mobilde yazma yok (web panelinde `members.remove` ile silinir) |
+| `user_profiles` (`user_id`, `email`, `full_name`, `activated`) | Okuma (kendi profili; `members.view` varsa firmadaki kişiler) | `auth.users`'tan tetikleyiciyle kopyalanır, yazma yok. `activated = false`: davet kabul edilmedi |
 | `permissions` (`key`, `module`) | Okuma (tüm katalog) | Anahtarlar İngilizce (`roles.view`); Türkçe etiketler `packages/shared/src/permissions.ts` içinde |
 | `roles`, `role_permissions` | Okuma (kendi rolleri; `roles.view` varsa firmanın tüm rolleri) | Mobilde yazma yok |
 | `role_assignments` (`tenant_id`, `user_id`, `role_id`, `scope_type`) | Okuma (kendi atamaları) | Şimdilik yalnızca `scope_type = 'tenant'` |
 
-Yetki kontrolü sunucudadır (RLS ve `private.has_permission`); mobil yalnızca arayüzü gizlemek için yetkileri okur. Kilitli firmada (`status = 'locked'`) personelin hiçbir yetkisi yoksa ekran "Firma hesabı askıda" bilgisini gösterir.
+Yetki kontrolü sunucudadır (RLS ve `private.has_permission`); mobil yalnızca arayüzü gizlemek için yetkileri okur. Kullanıcının bir firmadaki yetki anahtarları tek çağrıyla alınır: `rpc('my_permissions', { p_tenant_id })` → `text[]`.
+
+**Anlık yetki değişikliği:** Firmada üye, rol veya rol yetkisi değişince `tenant:{tenant_id}:access` özel (private) Realtime broadcast kanalına `changed` olayı gider (yük: `{ table }`). Yalnızca firmanın üyeleri katılabilir. Mobil bu kanala katılıp olay gelince `my_permissions`'ı yeniden okumalıdır; `postgres_changes` kullanılmaz (silme olaylarında RLS uygulanmaz). Kilitli firmada (`status = 'locked'`) personelin hiçbir yetkisi yoksa ekran "Firma hesabı askıda" bilgisini gösterir.
 
 Birden fazla `tenants` satırı dönerse firma seçim ekranı gösterilir (karar dokümanı §13).
 
 ## Web paneli girişi (mobili etkilemez)
 
-Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde Supabase Auth'a telefon + şifre ile doğrudan bağlanır. `public.panel_access(slug)` fonksiyonu web paneli içindir, mobil kullanmaz. Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
+Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde Supabase Auth'a telefon + şifre ile doğrudan bağlanır. `public.panel_access(slug)` ve `public.invite_check(...)` web paneli içindir, mobil kullanmaz. Yetkili daveti `POST /v1/tenants/{slug}/invitations` (BFF, panel oturumu ile) üzerinden gider; davet e-postası `panel.motivera.app/{slug}/davet` sayfasına gelir. Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
 
+- **2026-12-14** — Yetkililer ve roller (PR 1.3b): yeni `user_profiles` tablosu (okuma), `rpc('my_permissions')`, firma başına özel Realtime kanalı `tenant:{id}:access`. Şifre değişince giriş kilidi kalkar. Yeni ayrılmış firma adresi: `davet`. Geriye uyumlu; mevcut mobil çağrılar değişmez.
 - **2026-12-14** — Web paneli girişi (PR 1.3a): yeni BFF uçları ve `public.panel_access(slug)`; giriş kilidi tablosu `private.login_failures` istemciden okunmaz. Yeni ayrılmış firma adresleri: `dogrula`, `sifre-yenile`, `sifremi-unuttum`. Mobil sözleşmede değişiklik yok.
 
 - **2026-12-14** — Supabase Auth CAPTCHA açıldı: mobil Auth çağrıları Turnstile token'ı göndermeli. SMS hook ucu eklendi (sağlayıcı yok, 503). Yeni tablo `tenant_signups` mobilden okunmaz. Şifre kuralı: en az 10 karakter, büyük/küçük harf ve rakam.

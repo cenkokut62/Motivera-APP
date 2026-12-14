@@ -8,9 +8,9 @@
         <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Motivera'ya davet edildiniz</td></tr>
         <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Firmanızın Motivera paneline yetkili olarak davet edildiniz. Daveti kabul edip şifrenizi belirleyin.</td></tr>
         <tr><td style="padding:24px 32px 0">
-          <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Daveti kabul et</a>
+          <a href="{{ .RedirectTo }}/davet?token_hash={{ .TokenHash }}&amp;type=invite" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Daveti kabul et</a>
         </td></tr>
-        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu daveti beklemiyorsanız e-postayı yok sayabilirsiniz. Davet bağlantısı tek kullanımlıktır.</td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu daveti beklemiyorsanız e-postayı yok sayabilirsiniz. Davet bağlantısı tek kullanımlıktır ve 1 saat geçerlidir; süresi dolarsa firmanızdan daveti yeniden göndermesini isteyin.</td></tr>
       </table>
     </td></tr>
   </table>

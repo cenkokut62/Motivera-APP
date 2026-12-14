@@ -50,6 +50,15 @@ export function ConfirmEmailPage() {
 
 /** /:slug/sifre-yenile — new password from a reset e-mail. */
 export function ResetPasswordPage() {
+  return <SetPasswordPage type="recovery" />;
+}
+
+/** /:slug/davet — an invited member accepts and sets their first password. */
+export function AcceptInvitePage() {
+  return <SetPasswordPage type="invite" />;
+}
+
+function SetPasswordPage({ type }: { type: "recovery" | "invite" }) {
   const { slug } = useParams();
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -74,7 +83,7 @@ export function ResetPasswordPage() {
     setBusy(true);
     // A failed update (e.g. password reused) keeps the verified session, so the token is spent only once.
     if (!verified) {
-      const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
+      const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
       if (error) {
         setBusy(false);
         return setAlert(EXPIRED);
@@ -96,19 +105,33 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <AuthLayout tenantName={tenantName} title="Yeni şifre belirleyin">
+    <AuthLayout
+      tenantName={tenantName}
+      title={type === "invite" ? "Daveti kabul edin" : "Yeni şifre belirleyin"}
+    >
+      {type === "invite" && !alert && (
+        <p className="-mt-2 text-base text-foreground-muted">
+          Panele girmek için kendinize bir şifre belirleyin.
+        </p>
+      )}
       {alert ? (
         <>
           <FormAlert>{alert}</FormAlert>
-          {slug && (
-            <Link to={`/${slug}/sifremi-unuttum`} className={`self-start text-sm ${linkClass}`}>
-              Yeni bağlantı iste
-            </Link>
+          {type === "invite" ? (
+            <p className="text-sm text-foreground-muted">
+              Sizi davet eden yetkiliden daveti yeniden göndermesini isteyin.
+            </p>
+          ) : (
+            slug && (
+              <Link to={`/${slug}/sifremi-unuttum`} className={`self-start text-sm ${linkClass}`}>
+                Yeni bağlantı iste
+              </Link>
+            )
           )}
         </>
       ) : (
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
-          <Field label="Yeni şifre" error={errors.password}>
+          <Field label={type === "invite" ? "Şifre" : "Yeni şifre"} error={errors.password}>
             {(p) => (
               <input
                 {...p}
@@ -123,7 +146,10 @@ export function ResetPasswordPage() {
           <p className="-mt-3 text-sm text-foreground-muted">
             En az 10 karakter; büyük harf, küçük harf ve rakam içersin.
           </p>
-          <Field label="Yeni şifre (tekrar)" error={errors.confirm}>
+          <Field
+            label={type === "invite" ? "Şifre (tekrar)" : "Yeni şifre (tekrar)"}
+            error={errors.confirm}
+          >
             {(p) => (
               <input
                 {...p}
@@ -136,7 +162,11 @@ export function ResetPasswordPage() {
             )}
           </Field>
           <button type="submit" disabled={busy} className={primaryButtonClass}>
-            {busy ? "Kaydediliyor…" : "Şifremi kaydet"}
+            {busy
+              ? "Kaydediliyor…"
+              : type === "invite"
+                ? "Şifremi belirle ve gir"
+                : "Şifremi kaydet"}
           </button>
         </form>
       )}

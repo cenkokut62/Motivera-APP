@@ -33,6 +33,7 @@ function setup(
   const app = createApp({
     signup: backend,
     auth: null,
+    members: null,
     sendMail: null,
     sendSms,
     smsHookSecret: SECRET,
