@@ -18,6 +18,7 @@ import { useState } from "react";
 import { Outlet } from "react-router";
 import { PanelContext, type PanelState } from "../lib/panel";
 import { type Member, MembersView, type Role } from "./members";
+import { type OrgData, OrganizationView } from "./organization";
 import { type RoleRow, RolesView } from "./roles";
 import { PanelFrame } from "./tenant-home";
 
@@ -213,4 +214,42 @@ const roleRows: RoleRow[] = roles.map((r, i) => ({
 
 export function PreviewRoles() {
   return <RolesView panel={panel} roles={roleRows} />;
+}
+
+const o = "o-1";
+const org: OrgData = {
+  organizations: [{ id: o, name: "Kaya Tekstil A.Ş." }],
+  locations: [
+    { id: "l-ist", name: "İstanbul Merkez", organization_id: o },
+    { id: "l-brs", name: "Bursa Fabrika", organization_id: o },
+  ],
+  departments: [
+    { id: "d-yon", name: "Yönetim", organization_id: o },
+    { id: "d-sat", name: "Satış", organization_id: o },
+    { id: "d-ik", name: "İnsan Kaynakları", organization_id: o },
+    { id: "d-ure", name: "Üretim", organization_id: o },
+  ],
+  teams: [
+    { id: "t-kur", name: "Kurumsal Satış", department_id: "d-sat" },
+    { id: "t-ihr", name: "İhracat", department_id: "d-sat" },
+  ],
+  positions: [
+    ["p-gm", "Genel Müdür", "d-yon", null, "l-ist", null],
+    ["p-sm", "Satış Müdürü", "d-sat", null, "l-ist", "p-gm"],
+    ["p-ks1", "Kurumsal Satış Uzmanı", "d-sat", "t-kur", "l-ist", "p-sm"],
+    ["p-ks2", "Kurumsal Satış Uzmanı", "d-sat", "t-kur", "l-ist", "p-sm"],
+    ["p-ih", "İhracat Sorumlusu", "d-sat", "t-ihr", "l-brs", "p-sm"],
+    ["p-ik", "İK Müdürü", "d-ik", null, "l-ist", "p-gm"],
+  ].map(([id, name, department_id, team_id, location_id, parent_position_id]) => ({
+    id: id!,
+    name: name!,
+    department_id: department_id!,
+    team_id: team_id ?? null,
+    location_id: location_id ?? null,
+    parent_position_id: parent_position_id ?? null,
+  })),
+};
+
+export function PreviewOrganization() {
+  return <OrganizationView panel={panel} data={org} />;
 }

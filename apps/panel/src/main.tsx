@@ -7,6 +7,7 @@ import { AcceptInvitePage, ConfirmEmailPage, ResetPasswordPage } from "./pages/e
 import { ForgotPasswordPage } from "./pages/forgot-password";
 import { LoginPage } from "./pages/login";
 import { MembersPage } from "./pages/members";
+import { OrganizationPage } from "./pages/organization";
 import { RolesPage } from "./pages/roles";
 import { PanelLayout, TenantHome } from "./pages/tenant-home";
 import "./index.css";
@@ -24,6 +25,7 @@ const router = createBrowserRouter([
       { index: true, element: <TenantHome /> },
       { path: "yetkililer", element: <MembersPage /> },
       { path: "roller", element: <RolesPage /> },
+      { path: "organizasyon", element: <OrganizationPage /> },
       { path: "abonelik", element: <BillingPage /> },
     ],
   },
@@ -49,6 +51,12 @@ const router = createBrowserRouter([
             {
               path: "roller",
               lazy: async () => ({ Component: (await import("./pages/dev-preview")).PreviewRoles }),
+            },
+            {
+              path: "organizasyon",
+              lazy: async () => ({
+                Component: (await import("./pages/dev-preview")).PreviewOrganization,
+              }),
             },
             {
               path: "bilesenler",
