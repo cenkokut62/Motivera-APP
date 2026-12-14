@@ -36651,7 +36651,9 @@ var planSchema = external_exports.object({
 var checkoutSchema = external_exports.object({
   planId: external_exports.uuid(),
   interval: external_exports.enum(["month", "year"]),
-  seats: external_exports.number(whole).int(whole).min(1, "En az 1 ki\u015Fi").max(1e5)
+  seats: external_exports.number(whole).int(whole).min(1, "En az 1 ki\u015Fi").max(1e5),
+  /** Polar customers are unique by e-mail, so each tenant needs its own billing address. */
+  billingEmail: external_exports.email("Ge\xE7erli bir e-posta adresi girin")
 });
 
 // src/client-ip.ts
@@ -36820,7 +36822,7 @@ function billingRoutes(backend, polar, panelUrl) {
     if (!owner) return c.json({ error: "forbidden" }, 403);
     const parsed = checkoutSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json({ error: "validation" }, 400);
-    const { planId, interval, seats } = parsed.data;
+    const { planId, interval, seats, billingEmail } = parsed.data;
     const plan = await backend.plan(planId);
     if (!plan) return c.json({ error: "not_found" }, 404);
     if (seats < plan.minSeats) return c.json({ error: "min_seats", minSeats: plan.minSeats }, 400);
@@ -36833,7 +36835,7 @@ function billingRoutes(backend, polar, panelUrl) {
         productId: interval === "month" ? plan.monthlyProductId : plan.yearlyProductId,
         seats,
         tenantId: owner.tenantId,
-        email: owner.email,
+        email: billingEmail,
         successUrl: `${page}?odeme=tamam`,
         returnUrl: page,
         embedOrigin: new URL(panelUrl).origin,
@@ -46027,7 +46029,7 @@ function createSupabaseBillingBackend(url2, secretKey) {
       if (authError || !auth.user) return null;
       const { data, error: error62 } = await admin.from("tenants").select("id").eq("slug", slug).eq("owner_user_id", auth.user.id).maybeSingle();
       if (error62) throw error62;
-      return data ? { tenantId: data.id, email: auth.user.email ?? "" } : null;
+      return data ? { tenantId: data.id } : null;
     },
     async plan(id) {
       const { data, error: error62 } = await admin.from("plans").select("polar_monthly_product_id, polar_yearly_product_id, min_seats").eq("id", id).eq("is_active", true).maybeSingle();
