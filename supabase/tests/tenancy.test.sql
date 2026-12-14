@@ -11,9 +11,9 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-00000000000a', 'rls-test-a@example.invalid'),
   ('00000000-0000-4000-a000-00000000000b', 'rls-test-b@example.invalid');
 
-insert into public.tenants (id, name, slug) values
-  ('10000000-0000-4000-a000-00000000000a', 'A Holding', 'rls-test-a'),
-  ('10000000-0000-4000-a000-00000000000b', 'B Lojistik', 'rls-test-b');
+insert into public.tenants (id, name, slug, owner_user_id) values
+  ('10000000-0000-4000-a000-00000000000a', 'A Holding', 'rls-test-a', '00000000-0000-4000-a000-00000000000a'),
+  ('10000000-0000-4000-a000-00000000000b', 'B Lojistik', 'rls-test-b', '00000000-0000-4000-a000-00000000000b');
 
 insert into public.tenant_members (tenant_id, user_id) values
   ('10000000-0000-4000-a000-00000000000a', '00000000-0000-4000-a000-00000000000a'),
@@ -39,7 +39,8 @@ select results_eq(
   'A reads its own membership'
 );
 select throws_ok(
-  $$insert into public.tenants (name, slug) values ('Sahte', 'rls-test-x')$$,
+  $$insert into public.tenants (name, slug, owner_user_id)
+    values ('Sahte', 'rls-test-x', '00000000-0000-4000-a000-00000000000a')$$,
   '42501', null, 'A cannot create tenants'
 );
 select throws_ok(
@@ -47,9 +48,10 @@ select throws_ok(
     values ('10000000-0000-4000-a000-00000000000b', '00000000-0000-4000-a000-00000000000a')$$,
   '42501', null, 'A cannot join tenant B'
 );
-select throws_ok(
-  $$update public.tenants set name = 'ele geçirildi' where id = '10000000-0000-4000-a000-00000000000b'$$,
-  '42501', null, 'A cannot update tenant B'
+select is_empty(
+  $$update public.tenants set name = 'ele geçirildi'
+    where id = '10000000-0000-4000-a000-00000000000b' returning id$$,
+  'A cannot update tenant B'
 );
 select throws_ok(
   $$delete from public.tenant_members where tenant_id = '10000000-0000-4000-a000-00000000000b'$$,
