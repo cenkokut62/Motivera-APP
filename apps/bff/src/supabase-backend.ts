@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import type { AuthBackend } from "./routes/auth";
+import type { MembersBackend } from "./routes/members";
 import type { SignupBackend } from "./routes/signup";
 
 export function createSupabaseBackend(
@@ -155,6 +156,72 @@ export function createSupabaseAuthBackend(
       if (error.code === "captcha_failed") return "captcha_failed";
       if (error.status === 429) return "rate_limited";
       throw error;
+    },
+  };
+}
+
+export function createSupabaseMembersBackend(
+  url: string,
+  publishableKey: string,
+  secretKey: string,
+): MembersBackend {
+  const opts = { auth: { persistSession: false, autoRefreshToken: false } };
+  const admin = createClient(url, secretKey, opts);
+
+  return {
+    async inviteContext(accessToken, slug, roleIds) {
+      const { data: auth, error: authError } = await admin.auth.getUser(accessToken);
+      if (authError || !auth.user) return null;
+      // The check runs as the inviter, so RLS and has_permission see their own permissions.
+      const asUser = createClient(url, publishableKey, {
+        ...opts,
+        global: { headers: { Authorization: `Bearer ${accessToken}` } },
+      });
+      const { data: tenantId, error } = await asUser.rpc("invite_check", {
+        p_slug: slug,
+        p_role_ids: roleIds,
+      });
+      if (error) throw error;
+      if (!tenantId) return null;
+      const { data: tenant, error: tenantError } = await admin
+        .from("tenants")
+        .select("name")
+        .eq("id", tenantId as string)
+        .single();
+      if (tenantError) throw tenantError;
+      return { tenantId: tenantId as string, tenantName: tenant.name, actorId: auth.user.id };
+    },
+
+    async findUser(email) {
+      const { data, error } = await admin
+        .from("user_profiles")
+        .select("user_id, activated")
+        .eq("email", email)
+        .maybeSingle();
+      if (error) throw error;
+      return data ? { id: data.user_id, activated: data.activated } : null;
+    },
+
+    async inviteUser({ email, fullName, redirectTo }) {
+      const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
+        data: { full_name: fullName },
+        redirectTo,
+      });
+      if (!error) return { userId: data.user.id };
+      if (error.status === 429) return { error: "rate_limited" };
+      if (error.code === "email_exists" || error.status === 422) return { error: "email_exists" };
+      throw error;
+    },
+
+    async addMember(tenantId, userId, roleIds, actorId) {
+      const { data, error } = await admin.rpc("add_invited_member", {
+        p_tenant_id: tenantId,
+        p_user_id: userId,
+        p_role_ids: roleIds,
+        p_actor: actorId,
+      });
+      if (error) throw error;
+      return data as boolean;
     },
   };
 }

@@ -31,3 +31,10 @@ export const newPasswordSchema = z
     path: ["confirm"],
     message: "Şifreler aynı değil",
   });
+
+/** Invite a panel member (BFF POST /v1/tenants/:slug/invitations). Roles are granted on the spot. */
+export const inviteSchema = z.object({
+  email: emailSchema,
+  fullName: z.string().trim().min(2, "Adını ve soyadını yazın").max(100),
+  roleIds: z.array(z.uuid()).max(20),
+});

@@ -16,6 +16,7 @@ export const RESERVED_TENANT_SLUGS = [
   "dogrula",
   "sifre-yenile",
   "sifremi-unuttum",
+  "davet",
 ] as const;
 
 // Also enforced by the tenants_slug_not_reserved check in the DB; sync.test.ts keeps both lists equal.

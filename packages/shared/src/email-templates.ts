@@ -62,6 +62,30 @@ Denemeleri siz yapmadıysanız şifrenizi değiştirmenizi öneririz: {{resetUrl
 
 Bu e-posta bir güvenlik bildirimidir; yanıtlamanız gerekmez.`,
   } satisfies EmailTemplate<"lockedUntil" | "resetUrl">,
+  member_added: {
+    name: "Firmaya eklenme bildirimi",
+    description:
+      "Zaten Motivera hesabı olan biri bir firmanın paneline yetkili olarak eklenince ona gider.",
+    placeholders: {
+      tenantName: { label: "Firma adı", example: "Kaya Tekstil" },
+      loginUrl: {
+        label: "Firmanın giriş sayfası",
+        example: "https://panel.motivera.app/kaya-tekstil/giris",
+      },
+    },
+    subject: "{{tenantName}} sizi Motivera paneline ekledi",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">{{tenantName}} paneline eklendiniz</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}} sizi Motivera panelinde yetkili olarak ekledi. Mevcut Motivera şifrenizle giriş yapabilirsiniz.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{loginUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Panele giriş yap</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu firmayı tanımıyorsanız e-postayı yok sayabilir veya firmadan sizi çıkarmasını isteyebilirsiniz.</td></tr>`),
+    text: `{{tenantName}} paneline eklendiniz
+
+{{tenantName}} sizi Motivera panelinde yetkili olarak ekledi. Mevcut Motivera şifrenizle giriş yapabilirsiniz: {{loginUrl}}
+
+Bu firmayı tanımıyorsanız e-postayı yok sayabilir veya firmadan sizi çıkarmasını isteyebilirsiniz.`,
+  } satisfies EmailTemplate<"tenantName" | "loginUrl">,
 } as const;
 
 export type EmailTemplateKey = keyof typeof EMAIL_TEMPLATES;

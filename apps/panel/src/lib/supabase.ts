@@ -14,11 +14,15 @@ export const BFF_URL = import.meta.env.VITE_BFF_URL || "https://api.motivera.app
 export async function bffPost<T>(
   path: string,
   body: unknown,
+  accessToken?: string,
 ): Promise<{ status: number; data: T }> {
   try {
     const res = await fetch(`${BFF_URL}${path}`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        ...(accessToken ? { authorization: `Bearer ${accessToken}` } : {}),
+      },
       body: JSON.stringify(body),
     });
     return { status: res.status, data: (await res.json().catch(() => ({}))) as T };

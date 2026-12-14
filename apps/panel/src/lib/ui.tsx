@@ -86,3 +86,59 @@ export function FormAlert({
     </p>
   );
 }
+
+export const secondaryButtonClass =
+  "h-9 rounded-control border border-border-strong bg-background px-3 text-sm font-medium text-foreground " +
+  "transition-colors duration-(--duration-micro) hover:bg-surface-muted disabled:opacity-60";
+
+export const dangerButtonClass =
+  "h-9 rounded-control bg-danger px-3 text-sm font-semibold text-on-primary " +
+  "transition-opacity duration-(--duration-micro) hover:opacity-90 disabled:opacity-60";
+
+export const compactPrimaryButtonClass =
+  "h-9 rounded-control bg-primary px-3 text-sm font-semibold text-on-primary " +
+  "transition-colors duration-(--duration-micro) hover:bg-primary-hover disabled:opacity-60";
+
+/** Page heading row: title, optional one-line summary, at most one primary action (MASTER §8). */
+export function PageHeader({
+  title,
+  summary,
+  action,
+}: {
+  title: string;
+  summary?: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+      <div className="flex flex-col gap-1">
+        <h1 className="font-heading text-[28px] leading-tight font-semibold tracking-tight">
+          {title}
+        </h1>
+        {summary && <p className="text-sm text-foreground-muted">{summary}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+export function Badge({
+  children,
+  tone = "neutral",
+}: {
+  children: ReactNode;
+  tone?: "neutral" | "accent" | "warning";
+}) {
+  const tones = {
+    neutral: "border border-border text-foreground-muted",
+    accent: "bg-accent-soft text-on-accent-soft",
+    warning: "border border-warning/40 text-warning",
+  };
+  return (
+    <span
+      className={`inline-flex h-6 items-center rounded-full px-2.5 text-xs font-medium whitespace-nowrap ${tones[tone]}`}
+    >
+      {children}
+    </span>
+  );
+}

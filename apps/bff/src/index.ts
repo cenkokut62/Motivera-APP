@@ -2,7 +2,11 @@ import { serve } from "@hono/node-server";
 import { createApp } from "./app";
 import { createMailer } from "./mail";
 import { createSmsSender } from "./sms";
-import { createSupabaseAuthBackend, createSupabaseBackend } from "./supabase-backend";
+import {
+  createSupabaseAuthBackend,
+  createSupabaseBackend,
+  createSupabaseMembersBackend,
+} from "./supabase-backend";
 
 const env = process.env;
 const supabaseReady =
@@ -20,6 +24,13 @@ const app = createApp({
     : null,
   auth: supabaseReady
     ? createSupabaseAuthBackend(
+        env.SUPABASE_URL!,
+        env.SUPABASE_PUBLISHABLE_KEY!,
+        env.SUPABASE_SERVICE_ROLE_KEY!,
+      )
+    : null,
+  members: supabaseReady
+    ? createSupabaseMembersBackend(
         env.SUPABASE_URL!,
         env.SUPABASE_PUBLISHABLE_KEY!,
         env.SUPABASE_SERVICE_ROLE_KEY!,
