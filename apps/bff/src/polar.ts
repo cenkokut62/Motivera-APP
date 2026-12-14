@@ -118,10 +118,19 @@ export function createPolar(
         "GET",
         `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`,
       );
+      // Seat-based purchases make the customer a team; its portal session needs a member, the owner.
+      const owners = await call<{ items: { id: string }[] }>(
+        "GET",
+        `/v1/customers/${encodeURIComponent(sub.customer_id)}/members?role=owner&limit=1`,
+      );
       const session = await call<{ customer_portal_url: string }>(
         "POST",
         "/v1/customer-sessions/",
-        { customer_id: sub.customer_id, return_url: returnUrl },
+        {
+          customer_id: sub.customer_id,
+          ...(owners.items[0] && { member_id: owners.items[0].id }),
+          return_url: returnUrl,
+        },
       );
       return session.customer_portal_url;
     },

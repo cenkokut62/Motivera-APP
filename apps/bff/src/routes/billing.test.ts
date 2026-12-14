@@ -219,16 +219,21 @@ describe("billing portal", () => {
     expect((await portal(app)).status).toBe(404);
   });
 
-  it("uses the subscription's customer, not the external id", async () => {
+  it("opens the session for the subscription's customer and its owner member", async () => {
     const fetchFn = vi
       .fn()
       .mockResolvedValueOnce(new Response(JSON.stringify({ customer_id: "cus_9" })))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ items: [{ id: "mem_1" }] })))
       .mockResolvedValueOnce(new Response(JSON.stringify({ customer_portal_url: "https://p" })));
     const polar = createPolar("tok", "sandbox", fetchFn as unknown as typeof fetch)!;
     expect(await polar.portalUrl("sub_1", "https://r")).toBe("https://p");
     expect(fetchFn.mock.calls[0]![0]).toBe("https://sandbox-api.polar.sh/v1/subscriptions/sub_1");
-    expect(JSON.parse(fetchFn.mock.calls[1]![1].body as string)).toEqual({
+    expect(fetchFn.mock.calls[1]![0]).toBe(
+      "https://sandbox-api.polar.sh/v1/customers/cus_9/members?role=owner&limit=1",
+    );
+    expect(JSON.parse(fetchFn.mock.calls[2]![1].body as string)).toEqual({
       customer_id: "cus_9",
+      member_id: "mem_1",
       return_url: "https://r",
     });
   });
