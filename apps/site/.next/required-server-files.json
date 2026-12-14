@@ -344,7 +344,8 @@
     "bundlePagesRouterDependencies": false,
     "configFileName": "next.config.ts",
     "transpilePackages": [
-      "@motivera/shared"
+      "@motivera/shared",
+      "@motivera/ui"
     ],
     "repoRoot": "/home/runner/work/Motivera-APP/Motivera-APP",
     "turbopack": {
