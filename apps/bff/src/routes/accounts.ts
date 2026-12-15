@@ -60,6 +60,7 @@ export interface AccountsBackend {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PHONE = /^\+[1-9]\d{7,14}$/;
 const BULK = 25;
+const IMPORT = 25;
 
 const str = (v: unknown) => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
 const isObject = (v: unknown): v is Record<string, unknown> =>
@@ -67,6 +68,7 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
 
 /**
  * POST /v1/tenants/:slug/employees: personnel card with its sign-in account (doc §6).
+ * POST /v1/tenants/:slug/employees/import: up to 25 cards from the Excel import, no notice yet.
  * POST /v1/tenants/:slug/employees/:employeeId/temp-code: "Yeni geçici kod gönder".
  * POST /v1/tenants/:slug/account-notices: "Bildirimleri gönder" for cards not yet notified.
  * Bearer: the panel session of the person doing it.
@@ -139,65 +141,95 @@ export function accountsRoutes(
     return notice;
   }
 
-  app.post("/:slug/employees", async (c) => {
-    if (!backend || !tempCodeSecret) return c.json({ error: "unavailable" }, 503);
-    const ctx = await context(c);
-    if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
-    if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
+  type Caller = AccountCaller & { slug: string };
+  type Created =
+    | { status: 201; body: { id: string; account: "created" | "linked"; notice?: Notice | null } }
+    | { status: 400 | 409; body: { error: string; code?: string; message?: string } };
 
-    const body = await c.req.json().catch(() => null);
-    if (!isObject(body) || !isObject(body.employee) || !isObject(body.personal))
-      return c.json({ error: "validation" }, 400);
-    const { employee, personal } = body;
+  /**
+   * One card with its account. With notifyNow false (Excel import) the new account gets no code
+   * yet: "Bildirimleri gönder" sends it later (unnotified_accounts).
+   */
+  async function createOne(ctx: Caller, row: unknown, notifyNow: boolean): Promise<Created> {
+    if (!isObject(row) || !isObject(row.employee) || !isObject(row.personal))
+      return { status: 400, body: { error: "validation" } };
+    const { employee, personal } = row;
     const phone = str(personal.mobile_phone);
-    if (!phone || !PHONE.test(phone)) return c.json({ error: "validation" }, 400);
+    if (!phone || !PHONE.test(phone)) return { status: 400, body: { error: "validation" } };
     // The card's account address: work e-mail, else personal e-mail (doc §6).
     const email = (str(employee.work_email) ?? str(personal.personal_email))?.toLowerCase() ?? null;
 
-    const match = await backend.resolveAccount(email, phone);
+    const match = await backend!.resolveAccount(email, phone);
     // Same answer for every mismatch: never tells which account holds the e-mail or the phone.
-    if (match.result === "conflict") return c.json({ error: "account_conflict" }, 409);
+    if (match.result === "conflict") return { status: 409, body: { error: "account_conflict" } };
     const newAccount = match.result === "new";
     const userId = newAccount
-      ? await backend.createUser({
+      ? await backend!.createUser({
           email,
           phone,
           fullName: [str(employee.first_name), str(employee.last_name)].filter(Boolean).join(" "),
         })
       : match.userId;
-    if (!userId) return c.json({ error: "account_conflict" }, 409);
+    if (!userId) return { status: 409, body: { error: "account_conflict" } };
 
     let card: Awaited<ReturnType<AccountsBackend["createCard"]>>;
     try {
-      card = await backend.createCard({ ...ctx, userId, newAccount, employee, personal });
+      card = await backend!.createCard({ ...ctx, userId, newAccount, employee, personal });
     } catch (err) {
       card = { error: { code: "unknown", message: (err as Error).message } };
     }
     if ("error" in card) {
       // Compensation: an account opened for this card must not outlive it.
       if (newAccount)
-        await backend.deleteUser(userId).catch(() => console.error("account_compensation_failed"));
+        await backend!.deleteUser(userId).catch(() => console.error("account_compensation_failed"));
       const { code, message } = card.error;
       // Database messages for check/not-null/raise are Turkish and safe to show; others are generic.
-      return c.json(
-        { error: "save_failed", code, message: code === "unknown" ? "" : message },
-        400,
-      );
+      return {
+        status: 400,
+        body: { error: "save_failed", code, message: code === "unknown" ? "" : message },
+      };
     }
 
     if (!newAccount) {
+      // An existing account has its own password: no code to defer, so it hears now.
       if (email && sendMail)
         void sendMail(email, "member_added", {
           tenantName: ctx.tenantName,
           loginUrl: `${panelUrl}/${ctx.slug}`,
         }).catch((err: Error) => console.error("member_added_failed", err.message));
-      return c.json({ id: card.id, account: "linked" }, 201);
+      return { status: 201, body: { id: card.id, account: "linked" } };
     }
+    if (!notifyNow) return { status: 201, body: { id: card.id, account: "created" } };
     const notice = await notify(ctx, card.id).catch((err: Error) => {
       console.error("account_notice_failed", err.message);
       return "send_failed" as const;
     });
-    return c.json({ id: card.id, account: "created", notice }, 201);
+    return { status: 201, body: { id: card.id, account: "created", notice } };
+  }
+
+  app.post("/:slug/employees", async (c) => {
+    if (!backend || !tempCodeSecret) return c.json({ error: "unavailable" }, 503);
+    const ctx = await context(c);
+    if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
+    if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
+    const body = await c.req.json().catch(() => null);
+    const r = await createOne(ctx, body, true);
+    return c.json(r.body, r.status);
+  });
+
+  // Excel import (PR 2.3): up to IMPORT rows per call, one after another, no notice sent.
+  app.post("/:slug/employees/import", async (c) => {
+    if (!backend || !tempCodeSecret) return c.json({ error: "unavailable" }, 503);
+    const ctx = await context(c);
+    if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
+    if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
+    const body = await c.req.json().catch(() => null);
+    const rows = isObject(body) && Array.isArray(body.rows) ? body.rows : null;
+    if (!rows || rows.length === 0 || rows.length > IMPORT)
+      return c.json({ error: "validation" }, 400);
+    const results: Created["body"][] = [];
+    for (const row of rows) results.push((await createOne(ctx, row, false)).body);
+    return c.json({ results });
   });
 
   app.post("/:slug/employees/:employeeId/temp-code", async (c) => {

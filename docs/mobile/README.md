@@ -80,6 +80,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-15** — Excel'den personel aktarımı (PR 2.3): yalnızca web paneli için BFF ucu `POST /v1/tenants/:slug/employees/import`. Veri modeli değişmedi; mobil etkilenmez.
 - **2026-12-15** — Firma özel alanları (PR 2.2b-2): yeni salt okuma tablo `custom_fields`; `employees` ve `employee_personal` `custom` (jsonb) sütunu aldı; yeni yetki `employees.fields.manage`. Mobilde yazma yok. Geriye uyumlu.
 - **2026-12-15** — Kartın kalan standart bölümleri (PR 2.2b-1): `employees` ve `employee_personal` yeni sütunlar aldı; yeni salt okuma tablolar `salary_bands`, `cost_centers`, `employee_languages`, `employee_certificates` (yukarıda). Mobilde yazma yok. Geriye uyumlu.
 - **2026-12-15** — Rol kapsamları (PR 2.7): `role_assignments.scope_type`/`scope_id` artık dolu olabilir; `permissions.scopable` sütunu eklendi. `employees`, `employee_personal`, `employee_consents` ve kart RPC'leri (`employee_payroll`, `employee_special`, `employee_account`) kapsama göre süzülür. Geriye uyumlu: mevcut atamalar `tenant` kapsamındadır.

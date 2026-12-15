@@ -13,7 +13,7 @@ import {
   rangeFilter,
   toast,
 } from "@motivera/ui";
-import { ListPlus, Send, UserPlus } from "lucide-react";
+import { FileSpreadsheet, ListPlus, Send, UserPlus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { type PanelState, usePanel } from "../lib/panel";
@@ -32,6 +32,7 @@ import { supabase } from "../lib/supabase";
 import { ACCOUNT_ERRORS, accountPost } from "./account-notice";
 import { type OrgData, loadOrg } from "./organization";
 import { CustomFieldsDialog } from "./custom-fields";
+import { EmployeeImportDialog } from "./employee-import-dialog";
 
 export interface EmployeeRow {
   id: string;
@@ -432,6 +433,10 @@ export function EmployeesView({
   }, [rows, fields, labels]);
 
   const [fieldsOpen, setFieldsOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  // The BFF opens cards with accounts: both rights, as for "Personel ekle" (doc §6).
+  const canImport =
+    panel.permissions.has("employees.create") && panel.permissions.has("members.invite");
   const active = rows?.filter((r) => r.status !== "left").length ?? 0;
   const fieldsButton = panel.permissions.has("employees.fields.manage") && (
     <Button variant="secondary" onClick={() => setFieldsOpen(true)} disabled={!org}>
@@ -460,10 +465,29 @@ export function EmployeesView({
         <>
           <NoticeButton panel={panel} />
           {fieldsButton}
+          {canImport && (
+            <Button
+              variant="secondary"
+              onClick={() => setImportOpen(true)}
+              disabled={!org || !rows}
+            >
+              <FileSpreadsheet />
+              Excel'den aktar
+            </Button>
+          )}
           {addButton}
         </>
       }
     >
+      {org && rows && (
+        <EmployeeImportDialog
+          open={importOpen}
+          onClose={() => setImportOpen(false)}
+          panel={panel}
+          org={org}
+          people={rows}
+        />
+      )}
       <CustomFieldsDialog
         open={fieldsOpen}
         org={org}

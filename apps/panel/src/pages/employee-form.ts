@@ -543,6 +543,39 @@ export function fieldValue(k: Key, raw: string | undefined, spec?: Spec) {
   return v;
 }
 
+/**
+ * What a card save sends: the kept fields of each table, plus that table's whole custom object
+ * (keyed by field id) when one of its custom fields is kept. Used by the card and the Excel import.
+ */
+export function cardPayload(form: Form, org: OrgData, keep: (k: Key) => boolean) {
+  const specs = allSections(org).flatMap((s) => s.fields);
+  const pick = (keys: readonly Key[]) =>
+    Object.fromEntries(keys.filter(keep).map((k) => [k, fieldValue(k, form[k])]));
+  const custom = (personal: boolean) => {
+    const own = org.customFields.filter((x) => x.personal === personal);
+    if (!own.some((x) => keep(customKey(x)))) return {};
+    return {
+      custom: Object.fromEntries(
+        own.map((x) => {
+          const k = customKey(x);
+          return [
+            x.id,
+            fieldValue(
+              k,
+              form[k],
+              specs.find((s) => s.key === k),
+            ),
+          ];
+        }),
+      ),
+    };
+  };
+  return {
+    employee: { ...pick(EMPLOYEE_KEYS), ...custom(false) },
+    personal: { ...pick(PERSONAL_KEYS), ...custom(true) },
+  };
+}
+
 /** Field errors before anything is sent; the database checks the same rules again. */
 export const isRequired = (x: Spec, f: Form) =>
   typeof x.required === "function" ? x.required(f) : Boolean(x.required);
