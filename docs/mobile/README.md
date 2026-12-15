@@ -77,6 +77,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-15** — Koltuk senkronu (PR 1.6c): yalnızca BFF cron ve `seat_drift()` (service_role). Mobil API değişmedi.
+
 - **2026-12-15** — Özel nitelikli veri ve rıza (PR 2.2a-2): yeni mobil uçlar `rpc('give_special_consent')`, `rpc('withdraw_special_consent')` ve okunur tablo `employee_consents` (yukarıda). Web için `rpc('employee_special')`, `set_employee_special`, `record_paper_consent`, `withdraw_employee_consent` ve `tenants.special_data_enabled`. Yeni yetki anahtarları `employees.special.view`, `employees.special.edit`. Geriye uyumlu.
 
 - **2026-12-15** — Ücret ve banka bilgileri (PR 2.2a-1): yeni `rpc('employee_payroll')`, `rpc('reveal_employee_payroll')`, `rpc('set_employee_payroll')`, `rpc('set_employee_salary')`, `rpc('delete_employee_salary')` ve `tenants.payroll_data_enabled`; yalnızca web paneli. Yeni yetki anahtarları `employees.payroll.view`, `employees.payroll.reveal`, `employees.payroll.edit`. Değerler `private` şemasında şifreli; mobil okumaz. Mobil sözleşmede değişiklik yok.

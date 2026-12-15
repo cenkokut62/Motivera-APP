@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../app";
+import type { Polar } from "../polar";
 import type { LifecycleBackend, TenantNotice } from "./cron";
 
 const trial: TenantNotice = {
@@ -21,10 +22,14 @@ const locked: TenantNotice = {
   deadline: "2027-01-13T09:00:00Z",
 };
 
-function setup(sendMail = vi.fn(async () => undefined)) {
+function setup(sendMail = vi.fn(async () => undefined), polar: Polar | null = null) {
   const lifecycle: LifecycleBackend = {
     claim: vi.fn(async () => [trial, locked]),
     release: vi.fn(async () => undefined),
+    seatDrift: vi.fn(async () => [
+      { tenantId: "t1", subscriptionId: "sub_1", seats: 12 },
+      { tenantId: "t3", subscriptionId: "sub_3", seats: 5 },
+    ]),
   };
   const app = createApp({
     signup: null,
@@ -32,6 +37,7 @@ function setup(sendMail = vi.fn(async () => undefined)) {
     lifecycle,
     cronSecret: "cron-test-secret",
     sendMail,
+    polar,
     sendSms: null,
     allowedOrigins: [],
     panelUrl: "https://panel.motivera.app",
@@ -55,7 +61,7 @@ describe("lifecycle cron", () => {
   it("sends trial and locked reminders to the owner", async () => {
     const { run, sendMail } = setup();
     const res = await run("cron-test-secret");
-    expect(await res.json()).toEqual({ sent: 2, failed: 0 });
+    expect(await res.json()).toEqual({ sent: 2, failed: 0, seats: { updated: 0, failed: 0 } });
     expect(sendMail).toHaveBeenCalledWith("ayse.kaya@kayatekstil.com.tr", "trial_reminder", {
       tenantName: "Kaya Tekstil",
       daysLeft: "4",
@@ -71,7 +77,22 @@ describe("lifecycle cron", () => {
 
   it("gives a reminder back when sending fails", async () => {
     const { run, lifecycle } = setup(vi.fn(async () => Promise.reject(new Error("resend 500"))));
-    expect(await (await run("cron-test-secret")).json()).toEqual({ sent: 0, failed: 2 });
+    expect(await (await run("cron-test-secret")).json()).toEqual({
+      sent: 0,
+      failed: 2,
+      seats: { updated: 0, failed: 0 },
+    });
     expect(lifecycle.release).toHaveBeenCalledTimes(2);
+  });
+
+  it("sets the active staff count as Polar seats, one failure does not stop the rest", async () => {
+    const updateSeats = vi.fn(async (id: string) => {
+      if (id === "sub_3") throw new Error("polar PATCH subscriptions: 403");
+    });
+    const { run } = setup(undefined, { updateSeats } as unknown as Polar);
+    const res = await run("cron-test-secret");
+    expect(await res.json()).toMatchObject({ seats: { updated: 1, failed: 1 } });
+    expect(updateSeats).toHaveBeenCalledWith("sub_1", 12);
+    expect(updateSeats).toHaveBeenCalledWith("sub_3", 5);
   });
 });
