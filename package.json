@@ -16,7 +16,9 @@
     "db:new": "supabase migration new",
     "db:push": "supabase db push --db-url \"$SUPABASE_DB_URL\"",
     "db:test": "supabase test db --db-url \"$SUPABASE_DB_URL\"",
-    "db:backup": "scripts/db-backup.sh"
+    "db:backup": "scripts/db-backup.sh",
+    "db:keys-export": "scripts/db-keys-export.sh",
+    "db:keys-import": "scripts/db-keys-import.sh"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

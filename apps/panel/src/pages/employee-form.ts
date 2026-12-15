@@ -88,6 +88,8 @@ export interface CardData {
   /** Roles of the card's account; undefined without members.view or account. */
   roles?: CardRoles;
   account?: AccountInfo;
+  /** New form only: the tenant keeps TCKN, so the form asks for it (doc §6). */
+  payrollOn?: boolean;
 }
 
 /** public.employee_account: the card's sign-in account, no secrets. */
