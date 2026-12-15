@@ -42,6 +42,14 @@ export const PERMISSIONS = {
     module: "employees",
     label: "Ücret ve banka bilgilerini düzenle",
   },
+  "employees.special.view": {
+    module: "employees",
+    label: "Özel nitelikli verileri görüntüle (sağlık, engellilik, kan grubu; her açma kaydedilir)",
+  },
+  "employees.special.edit": {
+    module: "employees",
+    label: "Özel nitelikli verileri ve kâğıt rızayı düzenle",
+  },
 } as const satisfies Record<string, { module: string; label: string }>;
 
 export type PermissionKey = keyof typeof PERMISSIONS;

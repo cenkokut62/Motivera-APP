@@ -56,6 +56,14 @@ const PAYROLL_SAMPLE: Record<string, unknown> = {
       gross: 51900,
     },
   ],
+  employee_special: {
+    enabled: true,
+    consent: { source: "paper", version: "2026-12", given_at: "2026-11-03" },
+    disability: "present",
+    disability_rate: 40,
+    blood_group: "A Rh+",
+    health_check_date: "2026-06-12",
+  },
 };
 const sample = (fn: string) => {
   const result = { data: PAYROLL_SAMPLE[fn] ?? null, error: null };

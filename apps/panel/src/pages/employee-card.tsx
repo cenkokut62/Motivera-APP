@@ -30,6 +30,7 @@ import {
   ChevronLeft,
   ChevronRight,
   KeyRound,
+  HeartPulse,
   Landmark,
   FileText,
   Flag,
@@ -84,6 +85,7 @@ import { loadOrg } from "./organization";
 import { ACCOUNT_ERRORS, NOTICE, type Notice, accountPost } from "./account-notice";
 import { CardRolesDialog, loadCardRoles } from "./card-roles";
 import { PayrollSection } from "./payroll-section";
+import { SpecialSection } from "./special-section";
 import { isValidNationalId } from "@motivera/shared";
 
 const TAB_ICON: Record<string, LucideIcon> = {
@@ -133,6 +135,7 @@ const FIELD_ICON: Partial<Record<Key, LucideIcon>> = {
 const sectionId = (title: string) =>
   `bolum-${title.toLocaleLowerCase("tr-TR").replace(/\s+/g, "-")}`;
 const PAYROLL_TAB = "ucret";
+const SPECIAL_TAB = "saglik";
 const dateFmt = new Intl.DateTimeFormat("tr-TR", {
   day: "numeric",
   month: "long",
@@ -593,7 +596,12 @@ export function EmployeeCardView({
   const groupError = (g: CardGroup) => g.fields.some((x) => errors[x.key]);
   const groupDirty = (g: CardGroup) => !isNew && g.fields.some((x) => form[x.key] !== saved[x.key]);
   const showPayroll = !isNew && can("employees.payroll.view");
-  const tabIds = [...groups.map((g) => g.id), ...(showPayroll ? [PAYROLL_TAB] : [])];
+  const showSpecial = !isNew && can("employees.special.view");
+  const tabIds = [
+    ...groups.map((g) => g.id),
+    ...(showPayroll ? [PAYROLL_TAB] : []),
+    ...(showSpecial ? [SPECIAL_TAB] : []),
+  ];
   const asked = params.get("sekme");
   const tab = asked && tabIds.includes(asked) ? asked : tabIds[0]!;
   function openTab(id: string) {
@@ -915,6 +923,11 @@ export function EmployeeCardView({
                     Ücret ve banka
                   </TabsTrigger>
                 )}
+                {showSpecial && (
+                  <TabsTrigger value={SPECIAL_TAB} icon={<HeartPulse />}>
+                    Sağlık ve özel
+                  </TabsTrigger>
+                )}
               </TabsList>
               {groups.map((g) => (
                 <TabsContent key={g.id} value={g.id}>
@@ -924,6 +937,11 @@ export function EmployeeCardView({
               {showPayroll && (
                 <TabsContent value={PAYROLL_TAB}>
                   <PayrollSection panel={panel} employeeId={employee.id} name={name} />
+                </TabsContent>
+              )}
+              {showSpecial && (
+                <TabsContent value={SPECIAL_TAB}>
+                  <SpecialSection panel={panel} employeeId={employee.id} name={name} />
                 </TabsContent>
               )}
             </Tabs>

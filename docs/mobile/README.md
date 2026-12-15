@@ -62,6 +62,15 @@ Personel kartı açılınca hesap da açılır; kişiye 6 haneli geçici kod gid
 
 Toplam 10 hatalı denemede kod iptal edilir; İK karttan yeni kod gönderir. **Uyarı:** Supabase'de telefonla girişin uçtan uca çalıştığı henüz doğrulanmadı; mobil uygulamayla PR 2.4'te test edilecek.
 
+## Özel nitelikli veri rızası (PR 2.2a-2)
+
+Engellilik, kan grubu ve sağlık muayenesi tarihi için firma ayarı (`tenants.special_data_enabled`) ve çalışanın açık rızası birlikte gerekir. Rıza mobilde, giriş yapmış çalışanın kendi kartı için verilir ve geri alınır:
+
+- `rpc('give_special_consent', { p_tenant_id, p_version })`: `p_version` gösterilen rıza metninin sürümü (1–40 karakter). Aynı anda tek geçerli rıza olur; tekrar çağrı değişiklik yapmaz. Ayrılmış (`left`) kartta `42501 forbidden`.
+- `rpc('withdraw_special_consent', { p_tenant_id })`: rızayı geri alır ve kayıtlı değerleri **kalıcı olarak siler**. Uygulama önce bunu açıkça söyleyip onay almalıdır.
+- `employee_consents` (`id`, `tenant_id`, `employee_id`, `kind`, `version`, `source`, `given_at`, `withdrawn_at`): okuma, yalnızca kendi kayıtları (geçerli rıza `withdrawn_at is null`). `source`: `mobile` veya `paper` (İK'nın kaydettiği imzalı kâğıt rıza). Mobilde doğrudan yazma yok.
+- Değerlerin kendisi mobile verilmez; yalnızca web panelinde yetkili İK görür. Rıza metni ve aydınlatma metni ilk mobil girişte ayrı ayrı gösterilir (karar dokümanı §17).
+
 ## Web paneli girişi (mobili etkilemez)
 
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde Supabase Auth'a telefon + şifre ile doğrudan bağlanır. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
@@ -69,6 +78,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 ## Değişiklik günlüğü
 
 - **2026-12-15** — Koltuk senkronu (PR 1.6c): yalnızca BFF cron ve `seat_drift()` (service_role). Mobil API değişmedi.
+
+- **2026-12-15** — Özel nitelikli veri ve rıza (PR 2.2a-2): yeni mobil uçlar `rpc('give_special_consent')`, `rpc('withdraw_special_consent')` ve okunur tablo `employee_consents` (yukarıda). Web için `rpc('employee_special')`, `set_employee_special`, `record_paper_consent`, `withdraw_employee_consent` ve `tenants.special_data_enabled`. Yeni yetki anahtarları `employees.special.view`, `employees.special.edit`. Geriye uyumlu.
 
 - **2026-12-15** — Ücret ve banka bilgileri (PR 2.2a-1): yeni `rpc('employee_payroll')`, `rpc('reveal_employee_payroll')`, `rpc('set_employee_payroll')`, `rpc('set_employee_salary')`, `rpc('delete_employee_salary')` ve `tenants.payroll_data_enabled`; yalnızca web paneli. Yeni yetki anahtarları `employees.payroll.view`, `employees.payroll.reveal`, `employees.payroll.edit`. Değerler `private` şemasında şifreli; mobil okumaz. Mobil sözleşmede değişiklik yok.
 
