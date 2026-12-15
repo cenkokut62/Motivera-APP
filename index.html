@@ -6,9 +6,19 @@
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Motivera Panel</title>
-    <script type="module" crossorigin src="/assets/index-C6GRYdnH.js"></script>
+    <!-- Theme before first paint (key: motivera-theme, see ThemeToggle); avoids a light flash. -->
+    <script>
+      try {
+        var t = localStorage.getItem("motivera-theme");
+        if (t !== "light" && t !== "dark")
+          t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = t;
+        document.documentElement.style.colorScheme = t;
+      } catch (e) {}
+    </script>
+    <script type="module" crossorigin src="/assets/index-Yh1UbOwB.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-Dl_DZoUm.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-BGOKE9Pt.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-oES6YoU8.css">
   </head>
   <body>
     <div id="root"></div>
