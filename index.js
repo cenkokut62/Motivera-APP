@@ -5936,8 +5936,8 @@ var require_helpers = __commonJS({
     async function sha2563(randomString2) {
       const encoder = new TextEncoder();
       const encodedData = encoder.encode(randomString2);
-      const hash3 = await crypto.subtle.digest("SHA-256", encodedData);
-      const bytes = new Uint8Array(hash3);
+      const hash2 = await crypto.subtle.digest("SHA-256", encodedData);
+      const bytes = new Uint8Array(hash2);
       return Array.from(bytes).map((c) => String.fromCharCode(c)).join("");
     }
     async function generatePKCEChallenge(verifier) {
@@ -36525,11 +36525,6 @@ var newPasswordSchema = external_exports.object({ password: passwordSchema, conf
   path: ["confirm"],
   message: "\u015Eifreler ayn\u0131 de\u011Fil"
 });
-var cardInviteSchema = external_exports.object({
-  email: emailSchema,
-  roleIds: external_exports.array(external_exports.uuid()).min(1, "En az bir rol se\xE7in").max(20)
-});
-var acceptInviteSchema = external_exports.object({ token: external_exports.string().regex(/^[\w-]{43}$/) });
 var setPasswordSchema = external_exports.object({
   ticket: external_exports.string().regex(/^[\w-]{43}$/),
   password: passwordSchema
@@ -36588,31 +36583,6 @@ Hesab\u0131n\u0131za art arda hatal\u0131 \u015Fifreyle giri\u015F denendi. G\xF
 Denemeleri siz yapmad\u0131ysan\u0131z \u015Fifrenizi de\u011Fi\u015Ftirmenizi \xF6neririz: {{resetUrl}}
 
 Bu e-posta bir g\xFCvenlik bildirimidir; yan\u0131tlaman\u0131z gerekmez.`
-  },
-  member_invitation: {
-    name: "Firma paneline davet",
-    description: "Daha \xF6nce Motivera'ya giri\u015F yapm\u0131\u015F birine bir firma panel eri\u015Fimi verince gider. Ki\u015Fi ba\u011Flant\u0131yla kabul edene kadar firmaya eklenmez. Yeni adreslere Supabase davet e-postas\u0131 gider.",
-    placeholders: {
-      tenantName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
-      acceptUrl: {
-        label: "Daveti kabul sayfas\u0131",
-        example: "https://panel.motivera.app/kaya-tekstil/katil#ornek"
-      }
-    },
-    subject: "{{tenantName}} sizi Motivera paneline davet etti",
-    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">{{tenantName}} sizi panele davet etti</td></tr>
-        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}}, personel kart\u0131n\u0131za Motivera panel eri\u015Fimi tan\u0131mlad\u0131. Daveti kabul ederseniz mevcut Motivera \u015Fifrenizle bu firman\u0131n paneline de girebilirsiniz.</td></tr>
-        <tr><td style="padding:24px 32px 0">
-          <a href="{{acceptUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Daveti kabul et</a>
-        </td></tr>
-        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Ba\u011Flant\u0131 7 g\xFCn ge\xE7erlidir. Bu firmay\u0131 tan\u0131m\u0131yorsan\u0131z e-postay\u0131 yok say\u0131n; kabul etmedik\xE7e hesab\u0131n\u0131z firmaya ba\u011Flanmaz.</td></tr>`),
-    text: `{{tenantName}} sizi panele davet etti
-
-{{tenantName}}, personel kart\u0131n\u0131za Motivera panel eri\u015Fimi tan\u0131mlad\u0131. Daveti kabul ederseniz mevcut Motivera \u015Fifrenizle bu firman\u0131n paneline de girebilirsiniz.
-
-Daveti kabul et: {{acceptUrl}}
-
-Ba\u011Flant\u0131 7 g\xFCn ge\xE7erlidir. Bu firmay\u0131 tan\u0131m\u0131yorsan\u0131z e-postay\u0131 yok say\u0131n; kabul etmedik\xE7e hesab\u0131n\u0131z firmaya ba\u011Flanmaz.`
   },
   account_created: {
     name: "Personel hesab\u0131 a\xE7\u0131ld\u0131",
@@ -37515,86 +37485,6 @@ function hqStaffRoutes(backend, sendMail, hqUrl, now) {
   return app2;
 }
 
-// src/routes/members.ts
-import { createHash as createHash2, randomBytes as randomBytes2 } from "node:crypto";
-var hash2 = (token) => createHash2("sha256").update(token).digest("hex");
-var UUID2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-function membersRoutes(backend, sendMail, panelUrl, now) {
-  const app2 = new Hono3();
-  const limit = createRateLimiter(60, 60 * 60 * 1e3, now);
-  const acceptLimit = createRateLimiter(20, 60 * 60 * 1e3, now);
-  app2.post("/:slug/employees/:employeeId/access", async (c) => {
-    if (!backend) return c.json({ error: "unavailable" }, 503);
-    if (!limit(clientIp((n) => c.req.header(n)))) return c.json({ error: "rate_limited" }, 429);
-    const token = c.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
-    if (!token) return c.json({ error: "unauthorized" }, 401);
-    const slug = tenantSlugSchema.safeParse(c.req.param("slug"));
-    const employeeId = c.req.param("employeeId");
-    const parsed = cardInviteSchema.safeParse(await c.req.json().catch(() => null));
-    if (!slug.success || !UUID2.test(employeeId) || !parsed.success) {
-      const fields = {};
-      for (const issue2 of parsed.error?.issues ?? [])
-        fields[String(issue2.path[0])] ??= issue2.message;
-      return c.json({ error: "validation", fields }, 400);
-    }
-    const { email: email3, roleIds } = parsed.data;
-    const ctx = await backend.inviteContext(token, slug.data, employeeId, roleIds);
-    if (!ctx) return c.json({ error: "forbidden" }, 403);
-    const existing = await backend.findUser(email3);
-    if (existing?.activated) {
-      const secret = randomBytes2(32).toString("base64url");
-      const result2 = await backend.createInvitation({
-        tenantId: ctx.tenantId,
-        userId: existing.id,
-        employeeId,
-        roleIds,
-        actorId: ctx.actorId,
-        email: email3,
-        tokenHash: hash2(secret)
-      });
-      if (result2 !== "invited") return c.json({ error: result2 }, 409);
-      if (!sendMail) return c.json({ error: "unavailable" }, 503);
-      try {
-        await sendMail(email3, "member_invitation", {
-          tenantName: ctx.tenantName,
-          // In the fragment: never reaches a server log.
-          acceptUrl: `${panelUrl}/${slug.data}/katil#${secret}`
-        });
-      } catch (err) {
-        console.error("invite: member_invitation e-mail failed", err.message);
-        return c.json({ error: "mail_failed" }, 502);
-      }
-      return c.json({ status: "invitation_sent" }, 201);
-    }
-    const r = await backend.inviteUser({
-      email: email3,
-      fullName: ctx.fullName,
-      redirectTo: `${panelUrl}/${slug.data}`
-    });
-    if ("error" in r && r.error === "rate_limited") return c.json({ error: "rate_limited" }, 429);
-    const userId = "userId" in r ? r.userId : existing?.id;
-    if (!userId) throw new Error("invite: no user id");
-    const result = await backend.addMember(ctx.tenantId, userId, employeeId, roleIds, ctx.actorId);
-    if (result === "added") return c.json({ status: "invited" }, 201);
-    if (result === "already_member" && "userId" in r) return c.json({ status: "resent" });
-    return c.json({ error: result }, 409);
-  });
-  app2.post("/:slug/invitations/accept", async (c) => {
-    if (!backend) return c.json({ error: "unavailable" }, 503);
-    if (!acceptLimit(clientIp((n) => c.req.header(n))))
-      return c.json({ error: "rate_limited" }, 429);
-    const parsed = acceptInviteSchema.safeParse(await c.req.json().catch(() => null));
-    if (!parsed.success) return c.json({ error: "invalid" }, 404);
-    const accepted = await backend.acceptInvitation(hash2(parsed.data.token));
-    if (!accepted || accepted.slug !== c.req.param("slug"))
-      return c.json({ error: "invalid" }, 404);
-    if (accepted.result === "added" || accepted.result === "already_member")
-      return c.json({ status: "accepted" });
-    return c.json({ error: accepted.result }, 409);
-  });
-  return app2;
-}
-
 // src/email-domains.ts
 var PERSONAL = /* @__PURE__ */ new Set([
   "gmail.com",
@@ -37803,7 +37693,6 @@ function createApp(deps) {
       deps.sleep
     )
   );
-  app2.route("/v1/tenants", membersRoutes(deps.members, deps.sendMail, deps.panelUrl, deps.now));
   app2.route("/v1/tenants", billingRoutes(deps.billing ?? null, deps.polar ?? null, deps.panelUrl));
   app2.use(
     "/v1/hq/*",
@@ -37850,7 +37739,7 @@ function createSmsSender(provider) {
 }
 
 // src/supabase-backend.ts
-import { randomBytes as randomBytes3 } from "node:crypto";
+import { randomBytes as randomBytes2 } from "node:crypto";
 
 // ../../node_modules/.pnpm/@supabase+supabase-js@2.120.0/node_modules/@supabase/supabase-js/dist/index.mjs
 var dist_exports = {};
@@ -46343,27 +46232,10 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
     }
   };
 }
-function createSupabaseMembersBackend(url2, publishableKey, secretKey) {
+function createSupabaseHqStaffBackend(url2, publishableKey, secretKey) {
   const opts = { auth: { persistSession: false, autoRefreshToken: false } };
   const admin = createClient(url2, secretKey, opts);
   return {
-    async inviteContext(accessToken, slug, employeeId, roleIds) {
-      const { data: auth, error: authError } = await admin.auth.getUser(accessToken);
-      if (authError || !auth.user) return null;
-      const asUser = createClient(url2, publishableKey, {
-        ...opts,
-        global: { headers: { Authorization: `Bearer ${accessToken}` } }
-      });
-      const { data, error: error62 } = await asUser.rpc("invite_check", { p_slug: slug, p_employee_id: employeeId, p_role_ids: roleIds }).maybeSingle();
-      if (error62) throw error62;
-      if (!data) return null;
-      return {
-        tenantId: data.tenant_id,
-        tenantName: data.tenant_name,
-        fullName: data.full_name,
-        actorId: auth.user.id
-      };
-    },
     async findUser(email3) {
       const { data, error: error62 } = await admin.from("user_profiles").select("user_id, activated").eq("email", email3).maybeSingle();
       if (error62) throw error62;
@@ -46379,44 +46251,6 @@ function createSupabaseMembersBackend(url2, publishableKey, secretKey) {
       if (error62.code === "email_exists" || error62.status === 422) return { error: "email_exists" };
       throw error62;
     },
-    async addMember(tenantId, userId, employeeId, roleIds, actorId) {
-      const { data, error: error62 } = await admin.rpc("add_invited_member", {
-        p_tenant_id: tenantId,
-        p_user_id: userId,
-        p_employee_id: employeeId,
-        p_role_ids: roleIds,
-        p_actor: actorId
-      });
-      if (error62) throw error62;
-      return data;
-    },
-    async createInvitation(i) {
-      const { data, error: error62 } = await admin.rpc("create_member_invitation", {
-        p_tenant_id: i.tenantId,
-        p_user_id: i.userId,
-        p_employee_id: i.employeeId,
-        p_role_ids: i.roleIds,
-        p_actor: i.actorId,
-        p_email: i.email,
-        p_token_hash: i.tokenHash
-      });
-      if (error62) throw error62;
-      return data;
-    },
-    async acceptInvitation(tokenHash) {
-      const { data, error: error62 } = await admin.rpc("accept_member_invitation", { p_token_hash: tokenHash }).maybeSingle();
-      if (error62) throw error62;
-      return data ?? null;
-    }
-  };
-}
-function createSupabaseHqStaffBackend(url2, publishableKey, secretKey) {
-  const opts = { auth: { persistSession: false, autoRefreshToken: false } };
-  const admin = createClient(url2, secretKey, opts);
-  const members2 = createSupabaseMembersBackend(url2, publishableKey, secretKey);
-  return {
-    findUser: members2.findUser,
-    inviteUser: members2.inviteUser,
     async inviterId(accessToken, roleIds) {
       const { data: auth, error: authError } = await admin.auth.getUser(accessToken);
       if (authError || !auth.user) return null;
@@ -46622,7 +46456,7 @@ function createSupabaseAccountsBackend(url2, publishableKey, secretKey) {
         phone,
         phone_confirm: true,
         // Never shown or stored: the person signs in with the temporary code and sets their own.
-        password: randomBytes3(48).toString("base64url"),
+        password: randomBytes2(48).toString("base64url"),
         user_metadata: { full_name: fullName }
       });
       if (!error62) return data.user.id;
@@ -46698,11 +46532,6 @@ var app = createApp({
     env.SUPABASE_SERVICE_ROLE_KEY
   ) : null,
   auth: supabaseReady ? createSupabaseAuthBackend(
-    env.SUPABASE_URL,
-    env.SUPABASE_PUBLISHABLE_KEY,
-    env.SUPABASE_SERVICE_ROLE_KEY
-  ) : null,
-  members: supabaseReady ? createSupabaseMembersBackend(
     env.SUPABASE_URL,
     env.SUPABASE_PUBLISHABLE_KEY,
     env.SUPABASE_SERVICE_ROLE_KEY
