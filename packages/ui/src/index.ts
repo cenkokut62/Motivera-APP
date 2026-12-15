@@ -16,3 +16,4 @@ export * from "./components/select";
 export * from "./components/switch";
 export * from "./components/toast";
 export * from "./components/turnstile";
+export * from "./components/tabs";
