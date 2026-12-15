@@ -58,6 +58,32 @@ const NAV: {
   { to: "abonelik", label: "Abonelik", icon: <CreditCard />, owner: true, group: "Yönetim" },
 ];
 
+/** Photo of the signed-in person's own card in this tenant, if any. */
+function useOwnAvatar(panel: PanelState) {
+  const [src, setSrc] = useState<string>();
+  useEffect(() => {
+    let cancelled = false;
+    // shortcut: read through employees.view until own-card read arrives with the mobile account (PR 2.4).
+    supabase
+      .from("employees")
+      .select("avatar_path")
+      .eq("tenant_id", panel.tenantId)
+      .eq("user_id", panel.userId)
+      .maybeSingle()
+      .then(async ({ data }) => {
+        const path = data?.avatar_path as string | null | undefined;
+        const signed = path
+          ? (await supabase.storage.from("avatars").createSignedUrl(path, 3600)).data
+          : null;
+        if (!cancelled) setSrc(signed?.signedUrl);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [panel.tenantId, panel.userId, panel.revision]);
+  return src;
+}
+
 /** Sidebar, user menu and content area around every signed-in panel page. */
 export function PanelFrame({
   panel,
@@ -99,6 +125,7 @@ export function PanelFrame({
     return current === path || (n.to !== "" && current.startsWith(`${path}/`));
   });
   const name = panel.fullName || panel.email;
+  const avatar = useOwnAvatar(panel);
 
   return (
     <TooltipProvider>
@@ -115,13 +142,13 @@ export function PanelFrame({
         actions={
           <DropdownMenu>
             <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 transition-colors hover:bg-surface-muted">
-              <Avatar name={name} id={panel.userId} size={34} />
+              <Avatar name={name} id={panel.userId} size={34} src={avatar} />
               <span className="hidden max-w-40 truncate text-sm font-medium md:block">{name}</span>
               <ChevronDown className="hidden size-4 text-foreground-muted md:block" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-64">
               <div className="flex items-center gap-3 px-2.5 py-2">
-                <Avatar name={name} id={panel.userId} size={36} />
+                <Avatar name={name} id={panel.userId} size={36} src={avatar} />
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-sm font-semibold">{name}</span>
                   <span className="truncate text-xs text-foreground-muted">{panel.email}</span>
