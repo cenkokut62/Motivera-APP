@@ -29,10 +29,11 @@ select is((select seats from public.seat_drift() where polar_subscription_id = '
 select ok(not exists (select 1 from public.seat_drift() where polar_subscription_id = 'ss-sub-ss-test-b'),
   'a canceling subscription is left alone');
 
-update public.employees set status = 'left'
-where tenant_id = (select id from public.tenants where slug = 'ss-test-a');
-select is((select seats from public.seat_drift() where polar_subscription_id = 'ss-sub-ss-test-a'), 1,
-  'never below one seat');
+insert into public.plans (name, monthly_price, yearly_price, min_seats) values ('SS Test Paketi', 9900, 99000, 10);
+update public.tenant_subscriptions set plan_id = (select id from public.plans where name = 'SS Test Paketi')
+where polar_subscription_id = 'ss-sub-ss-test-a';
+select is((select seats from public.seat_drift() where polar_subscription_id = 'ss-sub-ss-test-a'), 10,
+  'never below the plan minimum');
 
 select * from finish();
 rollback;
