@@ -68,6 +68,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-15** — Ücret ve banka bilgileri (PR 2.2a-1): yeni `rpc('employee_payroll')`, `rpc('reveal_employee_payroll')`, `rpc('set_employee_payroll')`, `rpc('set_employee_salary')`, `rpc('delete_employee_salary')` ve `tenants.payroll_data_enabled`; yalnızca web paneli. Yeni yetki anahtarları `employees.payroll.view`, `employees.payroll.reveal`, `employees.payroll.edit`. Değerler `private` şemasında şifreli; mobil okumaz. Mobil sözleşmede değişiklik yok.
+
 - **2026-12-15** — Panel erişimi yalnızca rol (PR 2.5d): `member_invitations` tablosu, `invite_check`, `add_invited_member`, `create_member_invitation`, `accept_member_invitation` ve BFF `POST /v1/tenants/{slug}/employees/{id}/access`, `POST /v1/tenants/{slug}/invitations/accept` kaldırıldı (mobil hiçbirini kullanmıyordu). Yeni `rpc('panel_employee_ids')` yalnızca web. Mobil sözleşmede kırıcı değişiklik yok.
 
 - **2026-12-15** — Kartla hesap açılışı (PR 2.5c): yeni uçlar `POST /v1/auth/temp-login`, `POST /v1/auth/set-password` (yukarıda). Yeni hesapların `auth.users.phone` alanı kartın cep telefonudur. `private.temp_codes` istemciden okunmaz. Web paneli için `POST /v1/tenants/{slug}/employees`, `.../employees/{id}/temp-code`, `.../account-notices` ve `rpc('employee_account')`, `rpc('unnotified_account_count')`; mobil kullanmaz. Geriye uyumlu.

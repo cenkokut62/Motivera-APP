@@ -30,6 +30,18 @@ export const PERMISSIONS = {
     module: "employees",
     label: "Kişisel ve iletişim bilgilerini düzenle",
   },
+  "employees.payroll.view": {
+    module: "employees",
+    label: "Ücret ve banka bilgilerini maskeli görüntüle (TCKN, IBAN, maaş)",
+  },
+  "employees.payroll.reveal": {
+    module: "employees",
+    label: "Ücret ve banka bilgilerinin açık değerini görüntüle (her açma kaydedilir)",
+  },
+  "employees.payroll.edit": {
+    module: "employees",
+    label: "Ücret ve banka bilgilerini düzenle",
+  },
 } as const satisfies Record<string, { module: string; label: string }>;
 
 export type PermissionKey = keyof typeof PERMISSIONS;

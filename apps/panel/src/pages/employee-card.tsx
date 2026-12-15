@@ -75,6 +75,8 @@ import { avatarUrls } from "./employees";
 import { loadOrg } from "./organization";
 import { ACCOUNT_ERRORS, NOTICE, type Notice, accountPost } from "./account-notice";
 import { CardRolesDialog, loadCardRoles } from "./card-roles";
+import { PayrollSection } from "./payroll-section";
+import { isValidNationalId } from "@motivera/shared";
 
 const SECTION_ICON: Record<string, LucideIcon> = {
   Kimlik: IdCard,
@@ -205,7 +207,12 @@ async function loadCard(panel: PanelState, id: string | undefined): Promise<Card
   ]);
   if (people.error) throw people.error;
   const base = { personal: null, people: people.data ?? [], manager: null, org };
-  if (!id) return { ...base, employee: null };
+  if (!id) {
+    const tenant = panel.permissions.has("employees.payroll.edit")
+      ? await supabase.from("tenants").select("payroll_data_enabled").eq("id", t).maybeSingle()
+      : { data: null };
+    return { ...base, employee: null, payrollOn: tenant.data?.payroll_data_enabled === true };
+  }
   if (!UUID.test(id)) return null;
   const [employee, personal, manager] = await Promise.all([
     supabase.from("employees").select("*").eq("id", id).maybeSingle(),
@@ -289,6 +296,8 @@ export function EmployeeCardView({
   const [sending, setSending] = useState(false);
   const [step, setStep] = useState(0);
   const [reached, setReached] = useState(0);
+  const [nationalId, setNationalId] = useState("");
+  const [nationalIdError, setNationalIdError] = useState<string>();
 
   useEffect(() => {
     setForm(data ? toForm(data) : null);
@@ -441,6 +450,23 @@ export function EmployeeCardView({
             Object.entries(all).filter(([k]) => steps[here]!.fields.some((x) => x.key === k)),
           )
         : all;
+    const askId = isNew && data!.payrollOn;
+    const idError =
+      askId && (here === steps.length - 1 || steps[here]!.title === "Kimlik")
+        ? !nationalId
+          ? "T.C. kimlik numarasını yazın"
+          : !isValidNationalId(nationalId)
+            ? "Geçerli bir T.C. kimlik numarası yazın"
+            : undefined
+        : undefined;
+    setNationalIdError(idError);
+    if (idError && !Object.keys(found).length) {
+      if (isNew) setStep(steps.findIndex((sec) => sec.title === "Kimlik"));
+      requestAnimationFrame(() =>
+        formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
+      );
+      return;
+    }
     setErrors(found);
     if (Object.keys(found).length) {
       const wrong = steps.findIndex((sec) => sec.fields.some((x) => found[x.key]));
@@ -498,6 +524,14 @@ export function EmployeeCardView({
         );
       }
       const id = r.id;
+      if (data!.payrollOn) {
+        const { error } = await supabase.rpc("set_employee_payroll", {
+          p_employee_id: id,
+          p_values: { national_id: nationalId },
+        });
+        if (error)
+          toast.error("T.C. kimlik no kaydedilemedi", { description: "Kartta tekrar girin." });
+      }
       if (photo)
         await saveAvatar(panel.tenantId, id as string, photo.blob, null).catch(() =>
           toast.error("Fotoğraf yüklenemedi", { description: "Kartta tekrar deneyin." }),
@@ -818,6 +852,29 @@ export function EmployeeCardView({
                   <p className="text-sm text-foreground-muted">{SECTION_NOTE[section.title]}</p>
                 </div>
                 {isNew && section.title === "Kimlik" && <div className="mb-5">{photoBlock}</div>}
+                {isNew && section.title === "Kimlik" && data.payrollOn && (
+                  <div className="mb-5 grid sm:grid-cols-2">
+                    <Field
+                      label="T.C. kimlik no"
+                      hint="Şifreli saklanır, kartta maskeli görünür."
+                      error={nationalIdError}
+                    >
+                      {(p) => (
+                        <Input
+                          {...p}
+                          inputMode="numeric"
+                          autoComplete="off"
+                          maxLength={11}
+                          value={nationalId}
+                          onChange={(e) => {
+                            setNationalId(e.target.value.replace(/\D/g, ""));
+                            setNationalIdError(undefined);
+                          }}
+                        />
+                      )}
+                    </Field>
+                  </div>
+                )}
                 {section.title === "Organizasyon" && ambiguous && (
                   <Alert tone="info" title="Yönetici belirsiz" className="mb-5">
                     Bağlı olduğu pozisyonda kimse yok ya da birden çok kişi var. Doğrudan yönetici
@@ -840,6 +897,8 @@ export function EmployeeCardView({
               </section>
             );
           })}
+
+          {!isNew && <PayrollSection panel={panel} employeeId={employee.id} name={name} />}
 
           {isNew ? (
             <div className="flex flex-wrap items-center justify-between gap-2">

@@ -25,6 +25,43 @@ import type { Role } from "./card-roles";
 import { type OrgData, OrganizationView } from "./organization";
 import { type RoleRow, RolesView } from "./roles";
 import { PanelFrame } from "./tenant-home";
+import { supabase } from "../lib/supabase";
+
+// Sample answers for the payroll RPCs; generated check-valid values, not a real person.
+const PAYROLL_SAMPLE: Record<string, unknown> = {
+  employee_payroll: {
+    enabled: true,
+    national_id_masked: "***-***-**46",
+    iban_masked: "TR** **** **** **** **** 4821",
+    bank_code: "00064",
+    salary_valid_from: "2026-01-01",
+    salary_pay_type: "monthly",
+    salary_count: 2,
+  },
+  reveal_employee_payroll: [
+    {
+      id: "s-2",
+      valid_from: "2026-01-01",
+      pay_type: "monthly",
+      currency: "TRY",
+      net: 48250,
+      gross: 64400,
+    },
+    {
+      id: "s-1",
+      valid_from: "2025-03-01",
+      pay_type: "monthly",
+      currency: "TRY",
+      net: 38900,
+      gross: 51900,
+    },
+  ],
+};
+const sample = (fn: string) => {
+  const result = { data: PAYROLL_SAMPLE[fn] ?? null, error: null };
+  return Object.assign(Promise.resolve(result), { maybeSingle: () => Promise.resolve(result) });
+};
+(supabase as unknown as { rpc: typeof sample }).rpc = sample;
 
 const panel: PanelState = {
   slug: "_onizleme",
