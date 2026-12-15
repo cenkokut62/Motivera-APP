@@ -37209,7 +37209,7 @@ function sameSecret(given, secret) {
   const b = Buffer.from(secret);
   return a.length === b.length && timingSafeEqual2(a, b);
 }
-function cronRoutes(secret, backend, sendMail, panelUrl) {
+function cronRoutes(secret, backend, sendMail, panelUrl, polar = null) {
   const app2 = new Hono3();
   app2.post("/lifecycle", async (c) => {
     if (!secret || !backend || !sendMail) return c.json({ error: "unavailable" }, 503);
@@ -37240,7 +37240,18 @@ function cronRoutes(secret, backend, sendMail, panelUrl) {
         await backend.release(n).catch(() => void 0);
       }
     }
-    return c.json({ sent, failed });
+    const seats = { updated: 0, failed: 0 };
+    if (polar)
+      for (const d of await backend.seatDrift()) {
+        try {
+          await polar.updateSeats(d.subscriptionId, d.seats);
+          seats.updated++;
+        } catch (err) {
+          seats.failed++;
+          console.error("cron seats: update failed", err.message);
+        }
+      }
+    return c.json({ sent, failed, seats });
   });
   return app2;
 }
@@ -37325,6 +37336,9 @@ function createPolar(accessToken, server, fetchFn = fetch) {
       const url2 = new URL(session.customer_portal_url);
       url2.searchParams.set("locale", "tr");
       return url2.toString();
+    },
+    async updateSeats(subscriptionId, seats) {
+      await call("PATCH", `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, { seats });
     },
     async createProduct(p) {
       const product = await call("POST", "/v1/products/", {
@@ -37706,7 +37720,13 @@ function createApp(deps) {
   );
   app2.route(
     "/v1/cron",
-    cronRoutes(deps.cronSecret, deps.lifecycle ?? null, deps.sendMail, deps.panelUrl)
+    cronRoutes(
+      deps.cronSecret,
+      deps.lifecycle ?? null,
+      deps.sendMail,
+      deps.panelUrl,
+      deps.polar ?? null
+    )
   );
   app2.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret, deps.sendSms, deps.now));
   return app2;
@@ -46426,6 +46446,15 @@ function createSupabaseLifecycleBackend(url2, secretKey) {
         p_day: n.day
       });
       if (error62) throw error62;
+    },
+    async seatDrift() {
+      const { data, error: error62 } = await admin.rpc("seat_drift");
+      if (error62) throw error62;
+      return (data ?? []).map((r) => ({
+        tenantId: r.tenant_id,
+        subscriptionId: r.polar_subscription_id,
+        seats: r.seats
+      }));
     }
   };
 }
