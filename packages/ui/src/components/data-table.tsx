@@ -27,11 +27,12 @@ import {
   ChevronRight,
   ChevronsUpDown,
   Columns3,
+  ListFilter,
   PlusCircle,
   Search,
   X,
 } from "lucide-react";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { cn } from "../lib";
 import { Button } from "./button";
 import { Checkbox } from "./checkbox";
@@ -77,17 +78,73 @@ export function facetFilter<T extends RowData>(
   return selected.some((s) => values.includes(s));
 }
 
+/** Column filter for text: the cell contains the typed text (Turkish case rules). */
+export function textFilter<T extends RowData>(
+  row: Row<DataTableFeatures, T>,
+  columnId: string,
+  query: unknown,
+) {
+  if (typeof query !== "string" || !query.trim()) return true;
+  return norm(String(row.getValue<CellData>(columnId) ?? "")).includes(norm(query.trim()));
+}
+
+/** Column filter for dates (ISO strings) and numbers: [from, to], either end may be empty. */
+export function rangeFilter<T extends RowData>(
+  row: Row<DataTableFeatures, T>,
+  columnId: string,
+  range: unknown,
+) {
+  if (!Array.isArray(range)) return true;
+  const [lo, hi] = range as [string | undefined, string | undefined];
+  if (!lo && !hi) return true;
+  const v = row.getValue<CellData>(columnId);
+  if (v == null || v === "") return false;
+  const less = (a: unknown, b: unknown) =>
+    typeof v === "number" ? Number(a) < Number(b) : String(a) < String(b);
+  return !(lo && less(v, lo)) && !(hi && less(hi, v));
+}
+
 export interface FacetOption {
   value: string;
   label: string;
 }
 
+export type FilterType = "select" | "text" | "date" | "number";
+
 export interface DataTableFilter {
-  /** Column id whose def uses `filterFn: facetFilter`. */
+  /** Column id; its def uses the matching filterFn (facetFilter, textFilter or rangeFilter). */
   column: string;
   title: string;
-  options: FacetOption[];
+  /** Default select, which needs options. */
+  type?: FilterType;
+  options?: FacetOption[];
 }
+
+/** Column choice and sort saved in the browser; ids no longer in the table are dropped. */
+export function readTableState(raw: string | null, ids: readonly string[]) {
+  const known = new Set(ids);
+  try {
+    const v = JSON.parse(raw ?? "") as { visibility?: unknown; sorting?: unknown };
+    const visibility = Object.fromEntries(
+      Object.entries(v.visibility && typeof v.visibility === "object" ? v.visibility : {}).filter(
+        ([id, on]) => known.has(id) && typeof on === "boolean",
+      ),
+    ) as Record<string, boolean>;
+    const sorting = (Array.isArray(v.sorting) ? v.sorting : [])
+      .filter(
+        (x): x is { id: string; desc: boolean } =>
+          x && known.has(x.id) && typeof x.desc === "boolean",
+      )
+      .map(({ id, desc }) => ({ id, desc }));
+    return { visibility, sorting };
+  } catch {
+    return { visibility: {}, sorting: [] };
+  }
+}
+
+const columnId = (c: object) =>
+  ("id" in c && typeof c.id === "string" ? c.id : undefined) ??
+  ("accessorKey" in c ? String(c.accessorKey) : "");
 
 const PAGE_SIZES = [10, 20, 50, 100];
 const norm = (s: string) => s.toLocaleLowerCase("tr-TR");
@@ -100,6 +157,9 @@ export function DataTable<T extends RowData>({
   loading,
   search,
   filters = [],
+  columnFilters = [],
+  hiddenColumns = [],
+  storageKey,
   initialSort,
   pageSize = 20,
   toolbar,
@@ -113,7 +173,14 @@ export function DataTable<T extends RowData>({
   loading?: boolean;
   /** Text box over the rows: placeholder and the text each row is searched by. */
   search?: { placeholder: string; text: (row: T) => string };
+  /** Facet buttons on the toolbar. */
   filters?: DataTableFilter[];
+  /** Filters in the column headers, one per column. */
+  columnFilters?: DataTableFilter[];
+  /** Columns hidden until the user picks them. */
+  hiddenColumns?: string[];
+  /** localStorage key for the user's column choice and sort (per tenant and user). */
+  storageKey?: string;
   initialSort?: { id: string; desc?: boolean };
   pageSize?: number;
   /** Extra controls on the right of the toolbar (export, view switch). */
@@ -135,6 +202,9 @@ export function DataTable<T extends RowData>({
     return q && search ? data.filter((r) => norm(search.text(r)).includes(q)) : data;
   }, [data, query, search]);
 
+  const [saved] = useState(() =>
+    readTableState(storageKey ? safeRead(storageKey) : null, columns.map(columnId)),
+  );
   const table = useTable({
     features: dataTableFeatures,
     columns,
@@ -142,10 +212,29 @@ export function DataTable<T extends RowData>({
     getRowId,
     initialState: {
       pagination: { pageIndex: 0, pageSize },
-      sorting: initialSort ? [{ id: initialSort.id, desc: initialSort.desc ?? false }] : [],
+      sorting: saved.sorting.length
+        ? saved.sorting
+        : initialSort
+          ? [{ id: initialSort.id, desc: initialSort.desc ?? false }]
+          : [],
+      columnVisibility: {
+        ...Object.fromEntries(hiddenColumns.map((id) => [id, false])),
+        ...saved.visibility,
+      },
     },
     enableSortingRemoval: false,
   });
+
+  const { columnVisibility, sorting } = table.state;
+  useEffect(() => {
+    if (!storageKey) return;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ visibility: columnVisibility, sorting }));
+    } catch {
+      // private mode or full storage: the choice lasts until reload
+    }
+  }, [storageKey, columnVisibility, sorting]);
+  const headerFilter = new Map(columnFilters.map((f) => [f.column, f]));
 
   const filtered = table.getFilteredRowModel().rows.length;
   const filtering = query.trim() !== "" || table.state.columnFilters.length > 0;
@@ -206,7 +295,10 @@ export function DataTable<T extends RowData>({
                   <span className="hidden sm:inline">Sütunlar</span>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              <DropdownMenuContent
+                align="end"
+                className="max-h-(--radix-dropdown-menu-content-available-height) overflow-y-auto"
+              >
                 <DropdownMenuLabel>Gösterilen sütunlar</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {hideable.map((c) => (
@@ -247,24 +339,33 @@ export function DataTable<T extends RowData>({
                       }
                       className="h-11 px-4 text-xs font-medium whitespace-nowrap text-foreground-muted first:pl-5 last:pr-5"
                     >
-                      {header.isPlaceholder ? null : col.getCanSort() ? (
-                        <button
-                          type="button"
-                          onClick={() => col.toggleSorting(sorted === "asc")}
-                          className="-mx-1.5 inline-flex h-7 items-center gap-1 rounded-[5px] px-1.5 hover:bg-surface-muted hover:text-foreground"
-                        >
+                      <span className="inline-flex items-center gap-0.5">
+                        {header.isPlaceholder ? null : col.getCanSort() ? (
+                          <button
+                            type="button"
+                            onClick={() => col.toggleSorting(sorted === "asc")}
+                            className="-mx-1.5 inline-flex h-7 items-center gap-1 rounded-[5px] px-1.5 hover:bg-surface-muted hover:text-foreground"
+                          >
+                            <table.FlexRender header={header} />
+                            {sorted === "asc" ? (
+                              <ArrowUp className="size-3.5 text-foreground" />
+                            ) : sorted === "desc" ? (
+                              <ArrowDown className="size-3.5 text-foreground" />
+                            ) : (
+                              <ChevronsUpDown className="size-3.5 opacity-50" />
+                            )}
+                          </button>
+                        ) : (
                           <table.FlexRender header={header} />
-                          {sorted === "asc" ? (
-                            <ArrowUp className="size-3.5 text-foreground" />
-                          ) : sorted === "desc" ? (
-                            <ArrowDown className="size-3.5 text-foreground" />
-                          ) : (
-                            <ChevronsUpDown className="size-3.5 opacity-50" />
-                          )}
-                        </button>
-                      ) : (
-                        <table.FlexRender header={header} />
-                      )}
+                        )}
+                        {headerFilter.has(col.id) && (
+                          <HeaderFilter
+                            column={col}
+                            filter={headerFilter.get(col.id)!}
+                            rows={data}
+                          />
+                        )}
+                      </span>
                     </th>
                   );
                 })}
@@ -396,6 +497,96 @@ export function DataTable<T extends RowData>({
   );
 }
 
+function safeRead(key: string) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function filterActive(value: unknown) {
+  if (Array.isArray(value)) return value.some(Boolean);
+  return typeof value === "string" && value.trim() !== "";
+}
+
+/** Filter button in a column header; the editor follows the filter type. */
+function HeaderFilter<T extends RowData>({
+  column,
+  filter,
+  rows,
+}: {
+  column: Column<DataTableFeatures, T>;
+  filter: DataTableFilter;
+  rows: T[];
+}) {
+  const value = column.getFilterValue();
+  const active = filterActive(value);
+  const type = filter.type ?? "select";
+  const range = (Array.isArray(value) ? value : ["", ""]) as [string, string];
+  const setRange = (i: 0 | 1, v: string) => {
+    const next: [string, string] = [...range];
+    next[i] = v;
+    column.setFilterValue(next.some(Boolean) ? next : undefined);
+  };
+  const bound = type === "date" ? "date" : "number";
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label={`${filter.title} filtresi${active ? " (açık)" : ""}`}
+          className={cn(
+            "inline-flex size-7 items-center justify-center rounded-[5px] hover:bg-surface-muted hover:text-foreground",
+            active && "text-primary",
+          )}
+        >
+          <ListFilter className="size-3.5" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-64 p-0">
+        {type === "select" ? (
+          <FacetList column={column} filter={filter} rows={rows} />
+        ) : type === "text" ? (
+          <div className="p-2">
+            <Input
+              autoFocus
+              aria-label={`${filter.title} içerir`}
+              placeholder="İçerir…"
+              value={typeof value === "string" ? value : ""}
+              onChange={(e) => column.setFilterValue(e.target.value || undefined)}
+            />
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-2 p-2 text-xs text-foreground-muted">
+            <label className="flex flex-col gap-1">
+              {type === "date" ? "Başlangıç" : "En az"}
+              <Input type={bound} value={range[0]} onChange={(e) => setRange(0, e.target.value)} />
+            </label>
+            <label className="flex flex-col gap-1">
+              {type === "date" ? "Bitiş" : "En çok"}
+              <Input type={bound} value={range[1]} onChange={(e) => setRange(1, e.target.value)} />
+            </label>
+          </div>
+        )}
+        {active && (
+          <div className="border-t border-border p-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full"
+              onClick={() => column.setFilterValue(undefined)}
+            >
+              Filtreyi temizle
+            </Button>
+          </div>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 function FacetFilter<T extends RowData>({
   column,
   filter,
@@ -405,26 +596,11 @@ function FacetFilter<T extends RowData>({
   filter: DataTableFilter;
   rows: T[];
 }) {
-  const [find, setFind] = useState("");
   const selected = new Set((column.getFilterValue() as string[] | undefined) ?? []);
-  // Counts over all rows, so a choice never disappears while another filter is on.
-  const counts = useMemo(() => {
-    const m = new Map<string, number>();
-    const accessor = column.accessorFn;
-    if (!accessor) return m;
-    rows.forEach((r, i) => {
-      const v = accessor(r, i);
-      for (const item of Array.isArray(v) ? v : [v])
-        m.set(String(item), (m.get(String(item)) ?? 0) + 1);
-    });
-    return m;
-  }, [rows, column.accessorFn]);
-  const options = filter.options.filter((o) => norm(o.label).includes(norm(find.trim())));
-  const set = (next: Set<string>) => column.setFilterValue(next.size ? [...next] : undefined);
-  const chosen = filter.options.filter((o) => selected.has(o.value));
+  const chosen = (filter.options ?? []).filter((o) => selected.has(o.value));
 
   return (
-    <Popover onOpenChange={(open) => !open && setFind("")}>
+    <Popover>
       <PopoverTrigger asChild>
         <Button
           variant="secondary"
@@ -448,54 +624,94 @@ function FacetFilter<T extends RowData>({
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-64 p-0">
-        {filter.options.length > 7 && (
-          <div className="border-b border-border p-1.5">
-            <Input
-              autoFocus
-              aria-label={`${filter.title} içinde ara`}
-              placeholder={`${filter.title} ara`}
-              value={find}
-              onChange={(e) => setFind(e.target.value)}
-              className="h-8 border-0 shadow-none focus-visible:shadow-none"
-            />
-          </div>
-        )}
-        <div role="group" aria-label={filter.title} className="max-h-72 overflow-y-auto p-1">
-          {options.length === 0 && (
-            <p className="px-2.5 py-3 text-sm text-foreground-muted">Sonuç yok</p>
-          )}
-          {options.map((o) => {
-            const on = selected.has(o.value);
-            return (
-              <label
-                key={o.value}
-                className="flex h-9 cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 text-sm hover:bg-surface-muted"
-              >
-                <Checkbox
-                  checked={on}
-                  onCheckedChange={() => {
-                    const next = new Set(selected);
-                    if (on) next.delete(o.value);
-                    else next.add(o.value);
-                    set(next);
-                  }}
-                />
-                <span className="flex-1 truncate">{o.label}</span>
-                <span className="font-mono text-xs text-foreground-muted tabular-nums">
-                  {counts.get(o.value) ?? 0}
-                </span>
-              </label>
-            );
-          })}
-        </div>
+        <FacetList column={column} filter={filter} rows={rows} />
         {selected.size > 0 && (
           <div className="border-t border-border p-1">
-            <Button variant="ghost" size="sm" className="w-full" onClick={() => set(new Set())}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full"
+              onClick={() => column.setFilterValue(undefined)}
+            >
               Seçimi temizle
             </Button>
           </div>
         )}
       </PopoverContent>
     </Popover>
+  );
+}
+
+/** The choices of a select filter, with row counts. */
+function FacetList<T extends RowData>({
+  column,
+  filter,
+  rows,
+}: {
+  column: Column<DataTableFeatures, T>;
+  filter: DataTableFilter;
+  rows: T[];
+}) {
+  const [find, setFind] = useState("");
+  const all = filter.options ?? [];
+  const selected = new Set((column.getFilterValue() as string[] | undefined) ?? []);
+  // Counts over all rows, so a choice never disappears while another filter is on.
+  const counts = useMemo(() => {
+    const m = new Map<string, number>();
+    const accessor = column.accessorFn;
+    if (!accessor) return m;
+    rows.forEach((r, i) => {
+      const v = accessor(r, i);
+      for (const item of Array.isArray(v) ? v : [v])
+        m.set(String(item), (m.get(String(item)) ?? 0) + 1);
+    });
+    return m;
+  }, [rows, column.accessorFn]);
+  const options = all.filter((o) => norm(o.label).includes(norm(find.trim())));
+  const set = (next: Set<string>) => column.setFilterValue(next.size ? [...next] : undefined);
+
+  return (
+    <>
+      {all.length > 7 && (
+        <div className="border-b border-border p-1.5">
+          <Input
+            autoFocus
+            aria-label={`${filter.title} içinde ara`}
+            placeholder={`${filter.title} ara`}
+            value={find}
+            onChange={(e) => setFind(e.target.value)}
+            className="h-8 border-0 shadow-none focus-visible:shadow-none"
+          />
+        </div>
+      )}
+      <div role="group" aria-label={filter.title} className="max-h-72 overflow-y-auto p-1">
+        {options.length === 0 && (
+          <p className="px-2.5 py-3 text-sm text-foreground-muted">Sonuç yok</p>
+        )}
+        {options.map((o) => {
+          const on = selected.has(o.value);
+          return (
+            <label
+              key={o.value}
+              className="flex h-9 cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 text-sm hover:bg-surface-muted"
+            >
+              <Checkbox
+                checked={on}
+                onCheckedChange={() => {
+                  const next = new Set(selected);
+                  if (on) next.delete(o.value);
+                  else next.add(o.value);
+                  set(next);
+                }}
+              />
+              <span className="flex-1 truncate">{o.label}</span>
+              <span className="font-mono text-xs text-foreground-muted tabular-nums">
+                {counts.get(o.value) ?? 0}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+    </>
   );
 }
