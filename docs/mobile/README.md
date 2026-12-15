@@ -81,6 +81,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-15** — Organizasyon yapısının Excel'den aktarımı: yeni `rpc('import_org_structure', { p_tenant_id, p_plan })` (yalnızca panel, `org.edit`). Mobil için değişiklik yok; tablolar aynı.
+
 - **2026-12-15** — Disiplin kayıtları: yeni tablo `employee_discipline` (`id`, `tenant_id`, `employee_id`, `kind`, `issued_on`, `ends_on`, `has_note`), `employees.discipline.view` ile okunur; açıklama yalnızca `rpc('discipline_note', { p_id })` ile açılır (denetlenir). Yazma yalnızca `save_discipline_record` / `delete_discipline_record` ile; mobilde yazma yok. Yeni yetkiler `employees.discipline.view/edit`. Geriye uyumlu.
 - **2026-12-15** — Excel'den personel aktarımı (PR 2.3): yalnızca web paneli için BFF ucu `POST /v1/tenants/:slug/employees/import`. Veri modeli değişmedi; mobil etkilenmez.
 - **2026-12-15** — Firma özel alanları (PR 2.2b-2): yeni salt okuma tablo `custom_fields`; `employees` ve `employee_personal` `custom` (jsonb) sütunu aldı; yeni yetki `employees.fields.manage`. Mobilde yazma yok. Geriye uyumlu.

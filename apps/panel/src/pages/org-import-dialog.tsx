@@ -1,0 +1,222 @@
+import { Alert, Badge, Button, Dialog, DialogContent, toast } from "@motivera/ui";
+import { Download, FileSpreadsheet, Upload } from "lucide-react";
+import { useRef, useState } from "react";
+import type { PanelState } from "../lib/panel";
+import { supabase } from "../lib/supabase";
+import type { CellValue } from "./employee-import";
+import { ORG_COLUMNS, type ParsedOrg, parseOrgSheet } from "./org-import";
+import type { OrgData } from "./organization";
+
+const NOUNS = [
+  ["organizations", "organizasyon"],
+  ["departments", "departman"],
+  ["teams", "ekip"],
+  ["locations", "lokasyon"],
+  ["positions", "pozisyon"],
+] as const;
+
+/** Excel import of the structure (doc §4): one transaction, insert only. */
+export function OrgImportDialog({
+  open,
+  onClose,
+  panel,
+  data,
+}: {
+  open: boolean;
+  onClose: () => void;
+  panel: PanelState;
+  data: OrgData;
+}) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [sheet, setSheet] = useState<(ParsedOrg & { file: string }) | null>(null);
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const broken = sheet?.rows.filter((r) => r.errors.length) ?? [];
+  const adds = sheet
+    ? NOUNS.map(([k, noun]) => [sheet.plan[k].length, noun] as const).filter(([n]) => n > 0)
+    : [];
+
+  function reset() {
+    setSheet(null);
+    setError(undefined);
+    if (fileRef.current) fileRef.current.value = "";
+  }
+
+  async function downloadTemplate() {
+    const { default: writeXlsxFile } = await import("write-excel-file/browser");
+    const headers = Object.values(ORG_COLUMNS);
+    const depOf = new Map(data.departments.map((d) => [d.id, d]));
+    const orgName = new Map(data.organizations.map((o) => [o.id, o.name]));
+    const current = data.positions.map((p) => {
+      const d = depOf.get(p.department_id);
+      return [orgName.get(d?.organization_id ?? "") ?? "", d?.name ?? "", p.name];
+    });
+    await writeXlsxFile([
+      {
+        sheet: "Yapı",
+        data: [headers.map((value) => ({ value, fontWeight: "bold" as const }))],
+        columns: headers.map((h) => ({ width: Math.max(16, h.length + 6) })),
+        stickyRowsCount: 1,
+      },
+      {
+        sheet: "Mevcut pozisyonlar",
+        data: [
+          ["Organizasyon", "Departman", "Pozisyon"].map((value) => ({
+            value,
+            fontWeight: "bold" as const,
+          })),
+          ...current.map((r) => r.map((value) => ({ value }))),
+        ],
+        columns: [{ width: 24 }, { width: 24 }, { width: 32 }],
+      },
+    ]).toFile("motivera-organizasyon-sablonu.xlsx");
+  }
+
+  async function read(file: File | undefined) {
+    if (!file) return;
+    reset();
+    try {
+      const { readSheet } = await import("read-excel-file/browser");
+      const parsed = parseOrgSheet((await readSheet(file)) as CellValue[][], data);
+      if (!parsed.missing.length && !parsed.rows.length)
+        return setError("Dosyada satır bulunamadı.");
+      setSheet({ ...parsed, file: file.name });
+    } catch {
+      setError("Dosya okunamadı. Şablondaki gibi bir .xlsx dosyası seçin.");
+    }
+  }
+
+  async function run() {
+    if (!sheet) return;
+    setBusy(true);
+    const { error: e } = await supabase.rpc("import_org_structure", {
+      p_tenant_id: panel.tenantId,
+      p_plan: sheet.plan,
+    });
+    setBusy(false);
+    if (e)
+      return setError(
+        e.code === "P0001"
+          ? `${e.message}. Hiçbir kayıt eklenmedi.`
+          : e.code === "23505"
+            ? "Dosyadaki bir ad firmada başka bir kayıtta kullanılıyor. Hiçbir kayıt eklenmedi."
+            : "Aktarım tamamlanamadı; hiçbir kayıt eklenmedi. Tekrar deneyin.",
+      );
+    toast.success("Organizasyon yapısı aktarıldı", {
+      description: adds.map(([n, noun]) => `${n} ${noun}`).join(", "),
+    });
+    reset();
+    onClose();
+    panel.refresh();
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && !busy && (reset(), onClose())}>
+      <DialogContent
+        title="Excel'den yapı aktar"
+        description="Departman, ekip, lokasyon ve pozisyonları tek dosyayla ekleyin. Var olan kayıtlar adıyla eşleşir ve değişmez; yalnızca yeniler eklenir."
+        className="sm:max-w-3xl"
+      >
+        <div className="flex flex-col gap-4">
+          <ol className="grid gap-3 sm:grid-cols-2">
+            <li className="flex flex-col gap-2 rounded-card border border-border p-4">
+              <span className="text-[13px] font-medium text-foreground-muted">1. Şablon</span>
+              <p className="text-sm">
+                Her satır bir pozisyondur. Yalnızca departman veya lokasyon yazılan satır onu ekler.
+                Bağlı pozisyonun adı aynıysa “Pozisyon · Departman” yazın.
+              </p>
+              <Button variant="secondary" className="self-start" onClick={downloadTemplate}>
+                <Download />
+                Şablonu indir
+              </Button>
+            </li>
+            <li className="flex flex-col gap-2 rounded-card border border-border p-4">
+              <span className="text-[13px] font-medium text-foreground-muted">2. Dosya</span>
+              <p className="text-sm">
+                Aktarım tek seferde yapılır: bir hata olursa hiçbir kayıt eklenmez.
+              </p>
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                className="sr-only"
+                id="yapi-excel"
+                onChange={(e) => read(e.target.files?.[0])}
+                disabled={busy}
+              />
+              <Button asChild variant="secondary" className="self-start" disabled={busy}>
+                <label htmlFor="yapi-excel" className="cursor-pointer">
+                  <Upload />
+                  {sheet ? "Başka dosya seç" : "Dosya seç"}
+                </label>
+              </Button>
+            </li>
+          </ol>
+
+          {error && <Alert>{error}</Alert>}
+
+          {sheet && (
+            <section aria-label="Önizleme" className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <FileSpreadsheet className="size-4 text-foreground-muted" aria-hidden />
+                <span className="font-medium">{sheet.file}</span>
+                {adds.length > 0 ? (
+                  <Badge tone="success" dot>
+                    Yeni: {adds.map(([n, noun]) => `${n} ${noun}`).join(", ")}
+                  </Badge>
+                ) : (
+                  !sheet.missing.length && <Badge tone="neutral">Eklenecek yeni kayıt yok</Badge>
+                )}
+                {broken.length > 0 && (
+                  <Badge tone="danger" dot>
+                    {broken.length} satırda hata
+                  </Badge>
+                )}
+              </div>
+              {sheet.missing.length > 0 && (
+                <Alert title="Zorunlu sütun eksik">
+                  {sheet.missing.join(", ")}. Şablonu indirip sütun başlıklarını aynen kullanın.
+                </Alert>
+              )}
+              {sheet.unknown.length > 0 && (
+                <p className="text-[13px] text-foreground-muted">
+                  Tanınmayan sütunlar okunmadı: {sheet.unknown.join(", ")}.
+                </p>
+              )}
+              {broken.length > 0 && (
+                <div className="flex flex-col gap-1.5">
+                  <h3 className="text-[13px] font-medium text-foreground-muted">
+                    Hatalı satırlar aktarılmaz
+                  </h3>
+                  <ul className="flex max-h-[min(16rem,40dvh)] flex-col divide-y divide-border overflow-y-auto rounded-card border border-border">
+                    {broken.map((r) => (
+                      <li
+                        key={r.line}
+                        className="grid grid-cols-[4.5rem_minmax(0,10rem)_1fr] gap-3 px-3 py-2 text-sm"
+                      >
+                        <span className="text-foreground-muted tabular-nums">Satır {r.line}</span>
+                        <span className="truncate font-medium">{r.label}</span>
+                        <span className="text-danger">{r.errors.join(" · ")}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </section>
+          )}
+
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => (reset(), onClose())} disabled={busy}>
+              Vazgeç
+            </Button>
+            {sheet && (
+              <Button onClick={run} disabled={busy || adds.length === 0}>
+                {busy ? "Aktarılıyor…" : "Yapıyı aktar"}
+              </Button>
+            )}
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

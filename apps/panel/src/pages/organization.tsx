@@ -24,11 +24,20 @@ import {
   columnHelper,
   toast,
 } from "@motivera/ui";
-import { ListChecks, MapPin, MoreHorizontal, PencilLine, Plus, Trash2 } from "lucide-react";
+import {
+  FileSpreadsheet,
+  ListChecks,
+  MapPin,
+  MoreHorizontal,
+  PencilLine,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { type PanelState, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { CardListsDialog } from "./card-lists";
+import { OrgImportDialog } from "./org-import-dialog";
 import { staffing } from "./org-chart/layout";
 import { OrgChart } from "./org-chart/org-chart";
 
@@ -213,6 +222,7 @@ export function OrganizationView({
   const [removing, setRemoving] = useState<Removal | null>(null);
   const [view, setView] = useState<"chart" | "list">("chart");
   const [listsOpen, setListsOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
 
   const orgs = data?.organizations ?? [];
   const org = orgs.find((o) => o.id === orgId) ?? orgs[0];
@@ -328,6 +338,10 @@ export function OrganizationView({
                 <DropdownMenuItem onSelect={() => setListsOpen(true)}>
                   <ListChecks />
                   Maaş bandı ve masraf merkezleri
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setImportOpen(true)}>
+                  <FileSpreadsheet />
+                  Excel'den aktar
                 </DropdownMenuItem>
                 {orgs.length > 1 && (
                   <>
@@ -651,6 +665,14 @@ export function OrganizationView({
         onClose={() => setListsOpen(false)}
         onSaved={panel.refresh}
       />
+      {data && canEdit && (
+        <OrgImportDialog
+          open={importOpen}
+          onClose={() => setImportOpen(false)}
+          panel={panel}
+          data={data}
+        />
+      )}
       <RemoveDialog
         target={removing}
         onClose={() => setRemoving(null)}
