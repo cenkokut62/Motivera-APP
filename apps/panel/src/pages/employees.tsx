@@ -446,6 +446,7 @@ export function EmployeesView({
       )}
       <DataTable
         caption="Personel"
+        fitViewport
         data={rows ?? []}
         columns={columns}
         getRowId={(r) => r.id}

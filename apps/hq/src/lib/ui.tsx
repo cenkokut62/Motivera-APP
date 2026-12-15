@@ -1,6 +1,6 @@
 import { AuthShell } from "@motivera/ui";
 import type { ReactNode } from "react";
-import logo from "../../../../brand/motivera-logo-on-light.svg";
+import { Logo } from "./logo";
 
 export const linkClass = "font-medium text-primary underline-offset-4 hover:underline";
 
@@ -16,7 +16,7 @@ export function AuthLayout({
 }) {
   return (
     <AuthShell
-      logo={<img src={logo} alt="Motivera" className="h-7 w-auto" />}
+      logo={<Logo className="h-7 w-auto" />}
       eyebrow="HQ"
       title={title}
       description={description}

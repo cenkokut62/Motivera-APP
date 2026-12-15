@@ -1,6 +1,6 @@
 import { Alert, AuthShell } from "@motivera/ui";
 import type { ReactNode } from "react";
-import logo from "../../../../brand/motivera-logo-on-light.svg";
+import { Logo } from "./logo";
 
 export { Field } from "@motivera/ui";
 
@@ -20,7 +20,7 @@ export function AuthLayout({
 }) {
   return (
     <AuthShell
-      logo={<img src={logo} alt="Motivera" className="h-7 w-auto" />}
+      logo={<Logo className="h-7 w-auto" />}
       eyebrow={tenantName}
       title={title}
       description={description}
