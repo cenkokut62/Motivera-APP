@@ -37,6 +37,8 @@ const data: OrgData = {
     pos("ss", "sat", "bs", "bayi", "Saha Satış Uzmanı"),
     pos("dp", "lj", "gm", null, "Depo Şefi"),
   ],
+  salaryBands: [],
+  costCenters: [],
   filled: null,
 };
 

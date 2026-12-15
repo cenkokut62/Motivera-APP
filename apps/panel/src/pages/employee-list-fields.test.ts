@@ -22,8 +22,8 @@ describe("personnel list catalog", () => {
     }
     const select = listSelect(fields);
     for (const x of sensitive) {
-      expect(select.employees).not.toContain(x.key);
-      expect(select.personal ?? "").not.toContain(x.key);
+      expect(select.employees.split(", ")).not.toContain(x.key);
+      expect((select.personal ?? "").split(", ")).not.toContain(x.key);
     }
   });
 
