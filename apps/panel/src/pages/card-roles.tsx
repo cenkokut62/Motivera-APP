@@ -1,4 +1,17 @@
-import { Alert, Button, Checkbox, Dialog, DialogContent, toast } from "@motivera/ui";
+import {
+  Alert,
+  Button,
+  Checkbox,
+  Dialog,
+  DialogContent,
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  toast,
+} from "@motivera/ui";
 import { useEffect, useState } from "react";
 import { type PanelState, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -14,11 +27,46 @@ export interface Role {
   panelAccess: boolean;
 }
 
+/** Where a role applies (doc §5): the whole tenant, one unit, or everyone below the holder's card. */
+export type ScopeType = "tenant" | "organization" | "location" | "department" | "team" | "own_team";
+export interface Scope {
+  type: ScopeType;
+  id: string | null;
+}
+/** Units a role can be scoped to, by kind. */
+export type ScopeUnits = Record<
+  "organization" | "location" | "department" | "team",
+  { id: string; name: string }[]
+>;
+
+const TENANT: Scope = { type: "tenant", id: null };
+const UNIT_LABELS = {
+  organization: "Organizasyonlar",
+  location: "Lokasyonlar",
+  department: "Departmanlar",
+  team: "Ekipler",
+} as const;
+const scopeValue = (s: Scope) => (s.id ? `${s.type}:${s.id}` : s.type);
+const parseScope = (v: string): Scope => {
+  const [type, id] = v.split(":");
+  return { type: type as ScopeType, id: id ?? null };
+};
+
+/** "Ege Depo" for a unit, or the scope's own name. */
+export function scopeLabel(s: Scope, units: ScopeUnits) {
+  if (s.type === "tenant") return "Tüm firma";
+  if (s.type === "own_team") return "Kendi ekibi";
+  return units[s.type].find((u) => u.id === s.id)?.name ?? "Silinmiş birim";
+}
+
 /** Roles of the card's account in this tenant (members.view). */
 export interface CardRoles {
   /** Firma Sahibi: every permission, panel always, no role needed. */
   isOwner: boolean;
   assigned: string[];
+  /** One scope per assigned role. shortcut: the DB allows several per role; the card edits the first. */
+  scopes: Record<string, Scope>;
+  units: ScopeUnits;
   options: Role[];
 }
 
@@ -50,19 +98,39 @@ export async function loadCardRoles(
   userId: string | null,
 ): Promise<CardRoles | undefined> {
   if (!userId || !panel.permissions.has("members.view")) return undefined;
-  const [assigned, tenant, options] = await Promise.all([
+  const unit = (table: string) =>
+    supabase.from(table).select("id, name").eq("tenant_id", panel.tenantId).order("name");
+  const [assigned, tenant, options, orgs, locations, departments, teams] = await Promise.all([
     supabase
       .from("role_assignments")
-      .select("role_id")
+      .select("role_id, scope_type, scope_id")
       .eq("tenant_id", panel.tenantId)
       .eq("user_id", userId),
     supabase.from("tenants").select("owner_user_id").eq("id", panel.tenantId).single(),
     loadRoles(panel.tenantId, panel.permissions),
+    unit("organizations"),
+    unit("locations"),
+    unit("departments"),
+    unit("teams"),
   ]);
   if (assigned.error) throw assigned.error;
+  const scopes: Record<string, Scope> = {};
+  for (const a of assigned.data ?? [])
+    scopes[a.role_id as string] ??= {
+      type: a.scope_type as ScopeType,
+      id: a.scope_id as string | null,
+    };
   return {
     isOwner: tenant.data?.owner_user_id === userId,
-    assigned: (assigned.data ?? []).map((a) => a.role_id as string),
+    assigned: Object.keys(scopes),
+    scopes,
+    // A single organization is the tenant itself (doc §4): no point offering it as a scope.
+    units: {
+      organization: (orgs.data?.length ?? 0) > 1 ? (orgs.data ?? []) : [],
+      location: locations.data ?? [],
+      department: departments.data ?? [],
+      team: teams.data ?? [],
+    },
     options,
   };
 }
@@ -71,10 +139,13 @@ export function RoleChoices({
   roles,
   selected,
   onToggle,
+  extra,
 }: {
   roles: Role[];
   selected: Set<string>;
   onToggle: (id: string) => void;
+  /** Rendered under a selected role, outside its label (e.g. the scope picker). */
+  extra?: (role: Role) => React.ReactNode;
 }) {
   if (roles.length === 0)
     return <p className="text-sm text-foreground-muted">Atayabileceğiniz bir rol yok.</p>;
@@ -83,34 +154,36 @@ export function RoleChoices({
       <legend className="mb-2 text-sm font-medium">Roller</legend>
       <div className="flex flex-col overflow-hidden rounded-card border border-border">
         {roles.map((r) => (
-          <label
-            key={r.id}
-            className={
-              "flex cursor-pointer items-start gap-3 border-b border-border px-3.5 py-3 last:border-0 " +
-              "transition-colors duration-(--duration-micro) hover:bg-surface " +
-              "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 has-[[data-state=checked]]:bg-accent-soft/50"
-            }
-          >
-            <Checkbox
-              className="mt-0.5"
-              checked={selected.has(r.id)}
-              disabled={!r.grantable}
-              onCheckedChange={() => onToggle(r.id)}
-            />
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="flex items-center justify-between gap-3 text-sm font-medium">
-                {r.name}
-                <span className="font-mono text-[11px] font-normal text-foreground-muted">
-                  {r.permissionCount} yetki
+          <div key={r.id} className="border-b border-border last:border-0">
+            <label
+              className={
+                "flex cursor-pointer items-start gap-3 px-3.5 py-3 " +
+                "transition-colors duration-(--duration-micro) hover:bg-surface " +
+                "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60 has-[[data-state=checked]]:bg-accent-soft/50"
+              }
+            >
+              <Checkbox
+                className="mt-0.5"
+                checked={selected.has(r.id)}
+                disabled={!r.grantable}
+                onCheckedChange={() => onToggle(r.id)}
+              />
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="flex items-center justify-between gap-3 text-sm font-medium">
+                  {r.name}
+                  <span className="font-mono text-[11px] font-normal text-foreground-muted">
+                    {r.permissionCount} yetki
+                  </span>
                 </span>
+                {(r.description || !r.grantable) && (
+                  <span className="text-[13px] text-foreground-muted">
+                    {r.grantable ? r.description : "Bu rol sizin yetkinizden geniş; atayamazsınız."}
+                  </span>
+                )}
               </span>
-              {(r.description || !r.grantable) && (
-                <span className="text-[13px] text-foreground-muted">
-                  {r.grantable ? r.description : "Bu rol sizin yetkinizden geniş; atayamazsınız."}
-                </span>
-              )}
-            </span>
-          </label>
+            </label>
+            {extra && selected.has(r.id) && extra(r)}
+          </div>
         ))}
       </div>
     </fieldset>
@@ -139,42 +212,50 @@ export function CardRolesDialog({
 }) {
   const { tenantId, userId, refresh } = usePanel();
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [scopes, setScopes] = useState<Record<string, Scope>>({});
   const [alert, setAlert] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     setSelected(new Set(roles.assigned));
+    setScopes(roles.scopes);
     setAlert(null);
-  }, [open, roles.assigned]);
+  }, [open, roles.assigned, roles.scopes]);
 
   async function save() {
     const before = new Set(roles.assigned);
-    const added = [...selected].filter((id) => !before.has(id));
-    const removed = [...before].filter((id) => !selected.has(id));
+    const scopeOf = (id: string) => scopes[id] ?? TENANT;
+    // A changed scope is a revoke plus a grant of the same role.
+    const rescoped = [...selected].filter(
+      (id) => before.has(id) && scopeValue(scopeOf(id)) !== scopeValue(roles.scopes[id] ?? TENANT),
+    );
+    const added = [...selected].filter((id) => !before.has(id)).concat(rescoped);
+    const removed = [...before].filter((id) => !selected.has(id)).concat(rescoped);
     setBusy(true);
-    const results = await Promise.all([
-      added.length
-        ? supabase.from("role_assignments").insert(
+    const del = removed.length
+      ? await supabase
+          .from("role_assignments")
+          .delete()
+          .eq("tenant_id", tenantId)
+          .eq("user_id", memberId)
+          .in("role_id", removed)
+      : null;
+    const ins =
+      !del?.error && added.length
+        ? await supabase.from("role_assignments").insert(
             added.map((role_id) => ({
               tenant_id: tenantId,
               user_id: memberId,
               role_id,
+              scope_type: scopeOf(role_id).type,
+              scope_id: scopeOf(role_id).id,
               created_by: userId,
             })),
           )
-        : null,
-      removed.length
-        ? supabase
-            .from("role_assignments")
-            .delete()
-            .eq("tenant_id", tenantId)
-            .eq("user_id", memberId)
-            .in("role_id", removed)
-        : null,
-    ]);
+        : null;
     setBusy(false);
-    if (results.some((r) => r?.error))
+    if (del?.error || ins?.error)
       return setAlert("Roller kaydedilemedi. Yetkinizi kontrol edip tekrar deneyin.");
     onClose();
     refresh();
@@ -203,8 +284,64 @@ export function CardRolesDialog({
           roles={roles.options}
           selected={selected}
           onToggle={(id) => setSelected((s) => toggle(s, id))}
+          extra={(r) =>
+            r.grantable && (
+              <ScopePicker
+                units={roles.units}
+                value={scopes[r.id] ?? TENANT}
+                onChange={(v) => setScopes((s) => ({ ...s, [r.id]: v }))}
+                label={`${r.name} kapsamı`}
+              />
+            )
+          }
         />
+        <p className="text-[13px] text-foreground-muted">
+          Kapsam yalnızca personel kartı yetkilerini daraltır. Roller, ayarlar, abonelik ve
+          organizasyon yapısı yetkileri yalnızca "Tüm firma" kapsamında geçerlidir.
+        </p>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function ScopePicker({
+  units,
+  value,
+  onChange,
+  label,
+}: {
+  units: ScopeUnits;
+  value: Scope;
+  onChange: (s: Scope) => void;
+  label: string;
+}) {
+  return (
+    <div className="flex items-center gap-3 px-3.5 pb-3 pl-10">
+      <span className="text-[13px] text-foreground-muted">Kapsam</span>
+      <Select value={scopeValue(value)} onValueChange={(v) => onChange(parseScope(v))}>
+        <SelectTrigger aria-label={label} className="h-8 max-w-64 text-[13px]">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="tenant">Tüm firma</SelectItem>
+          <SelectItem value="own_team">Kendi ekibi (bağlı çalışanlar)</SelectItem>
+          {(Object.keys(UNIT_LABELS) as (keyof typeof UNIT_LABELS)[]).map(
+            (k) =>
+              units[k].length > 0 && (
+                <SelectGroup key={k}>
+                  <div className="px-2 pt-2 pb-1 text-[11px] font-medium tracking-wide text-foreground-muted uppercase">
+                    {UNIT_LABELS[k]}
+                  </div>
+                  {units[k].map((u) => (
+                    <SelectItem key={u.id} value={`${k}:${u.id}`}>
+                      {u.name}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              ),
+          )}
+        </SelectContent>
+      </Select>
+    </div>
   );
 }

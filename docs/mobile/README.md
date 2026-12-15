@@ -29,7 +29,7 @@ Kodda kiracı `tenant`, arayüzde "Firma".
 | `user_profiles` (`user_id`, `email`, `full_name`, `activated`) | Okuma (kendi profili; `members.view` varsa firmadaki kişiler) | `auth.users`'tan tetikleyiciyle kopyalanır, yazma yok. `activated = false`: hesap henüz şifre belirlemedi |
 | `permissions` (`key`, `module`) | Okuma (tüm katalog) | Anahtarlar İngilizce (`roles.view`); Türkçe etiketler `packages/shared/src/permissions.ts` içinde |
 | `roles`, `role_permissions` | Okuma (kendi rolleri; `roles.view` varsa firmanın tüm rolleri) | Mobilde yazma yok |
-| `role_assignments` (`tenant_id`, `user_id`, `role_id`, `scope_type`) | Okuma (kendi atamaları) | Şimdilik yalnızca `scope_type = 'tenant'` |
+| `role_assignments` (`tenant_id`, `user_id`, `role_id`, `scope_type`, `scope_id`) | Okuma (kendi atamaları) | `scope_type`: `tenant` (tüm firma), `organization`, `location`, `department`, `team` (`scope_id` o birim) veya `own_team` (yönetici zincirinde kişiye bağlı herkes, tüm kademeler). Kapsam yalnızca `permissions.scopable = true` olan kişiye bağlı yetkileri daraltır (personel kartı anahtarları, `employees.create` hariç); diğerleri yalnızca `tenant` kapsamından gelir. `my_permissions` kapsamlı anahtarları da döner (menü için); hangi kartın görüneceğine RLS karar verir |
 | `organizations` (`id`, `tenant_id`, `name`) | Okuma (firmanın tüm üyeleri) | Her firmada en az bir organizasyon vardır (varsayılanı firma adıyla açılır). Tek organizasyon varsa arayüzde bu katman gösterilmez |
 | `locations` (`id`, `tenant_id`, `organization_id`, `name`) | Okuma (firmanın tüm üyeleri) | Şube/ofis; organizasyona bağlı, departmandan bağımsız liste |
 | `departments` (`id`, `tenant_id`, `organization_id`, `name`) | Okuma (firmanın tüm üyeleri) | |
@@ -76,6 +76,8 @@ Engellilik, kan grubu ve sağlık muayenesi tarihi için firma ayarı (`tenants.
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde Supabase Auth'a telefon + şifre ile doğrudan bağlanır. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-15** — Rol kapsamları (PR 2.7): `role_assignments.scope_type`/`scope_id` artık dolu olabilir; `permissions.scopable` sütunu eklendi. `employees`, `employee_personal`, `employee_consents` ve kart RPC'leri (`employee_payroll`, `employee_special`, `employee_account`) kapsama göre süzülür. Geriye uyumlu: mevcut atamalar `tenant` kapsamındadır.
 
 - **2026-12-15** — Koltuk senkronu (PR 1.6c): yalnızca BFF cron ve `seat_drift()` (service_role). Mobil API değişmedi.
 

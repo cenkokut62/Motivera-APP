@@ -83,7 +83,7 @@ import {
 import { avatarUrls } from "./employees";
 import { loadOrg } from "./organization";
 import { ACCOUNT_ERRORS, NOTICE, type Notice, accountPost } from "./account-notice";
-import { CardRolesDialog, loadCardRoles } from "./card-roles";
+import { CardRolesDialog, loadCardRoles, scopeLabel } from "./card-roles";
 import { PayrollSection } from "./payroll-section";
 import { SpecialSection } from "./special-section";
 import { isValidNationalId } from "@motivera/shared";
@@ -811,7 +811,20 @@ export function EmployeeCardView({
                       ) : (
                         data.roles.options
                           .filter((r) => data.roles!.assigned.includes(r.id))
-                          .map((r) => <Badge key={r.id}>{r.name}</Badge>)
+                          .map((r) => {
+                            const scope = data.roles!.scopes[r.id];
+                            return (
+                              <Badge key={r.id}>
+                                {r.name}
+                                {scope && scope.type !== "tenant" && (
+                                  <span className="text-foreground-muted">
+                                    {" · "}
+                                    {scopeLabel(scope, data.roles!.units)}
+                                  </span>
+                                )}
+                              </Badge>
+                            );
+                          })
                       )}
                       <Badge tone={panelRole ? "success" : undefined} dot>
                         {panelRole ? "Panele girer" : "Yalnızca mobil"}

@@ -368,7 +368,24 @@ export function PreviewEmployeeCard() {
     })),
     manager: { manager_employee_id: null, source: "ambiguous" },
     org,
-    roles: { isOwner: false, assigned: ["r-dep"], options: roles },
+    roles: {
+      isOwner: false,
+      assigned: ["r-dep"],
+      scopes: { "r-dep": { type: "department", id: "d-satis" } },
+      units: {
+        organization: [],
+        location: [
+          { id: "l-izmir", name: "İzmir Merkez" },
+          { id: "l-manisa", name: "Manisa Şube" },
+        ],
+        department: [
+          { id: "d-satis", name: "Satış" },
+          { id: "d-finans", name: "Finans" },
+        ],
+        team: [{ id: "t-kurumsal", name: "Kurumsal Satış" }],
+      },
+      options: roles,
+    },
   };
   return <EmployeeCardView panel={panel} data={data} />;
 }
