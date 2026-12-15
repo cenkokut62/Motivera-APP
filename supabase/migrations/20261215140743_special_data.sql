@@ -48,13 +48,22 @@ revoke all on public.employee_consents from anon, authenticated;
 grant select on public.employee_consents to authenticated;
 
 -- The employee sees their own; HR with employees.special.view sees the tenant's.
+-- The caller's own card; definer because the employee usually cannot read employees (no employees.view).
+create function private.is_own_card(p_employee_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.employees e
+    where e.id = p_employee_id and e.user_id = (select auth.uid()))
+$$;
+revoke all on function private.is_own_card(uuid) from public, anon;
+grant execute on function private.is_own_card(uuid) to authenticated;
+
 create policy employee_consents_select on public.employee_consents for select to authenticated
-using (
-  private.has_permission(tenant_id, 'employees.special.view')
-  or exists (select 1 from public.employees e
-    where e.id = employee_id and e.tenant_id = employee_consents.tenant_id
-      and e.user_id = (select auth.uid()))
-);
+using (private.has_permission(tenant_id, 'employees.special.view') or private.is_own_card(employee_id));
 
 ------------------------------------------------------------------------------
 -- Encrypted values
