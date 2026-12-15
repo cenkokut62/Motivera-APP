@@ -68,7 +68,7 @@ Ayın 20'sinden sonra gelen talepler bir sonraki ayın ödeme takvimine aktarıl
 - Tutar, tahmini masraf tablosuna göre belirlenir. Azami tutar **25.000 TL**'dir. `[P-19] = 25.000 TL`
 - Görev dönüşünden itibaren **15 gün** içinde masraf belgeleriyle kapatılmalıdır. `[P-20] Kapatma süresi = 15 gün`
 - Süresinde kapatılmayan avans için çalışana ve yöneticisine **3 gün arayla** hatırlatma gider. 30. günde bakiye maaş avansına dönüştürülür. `[P-21] Hatırlatma aralığı = 3 gün` `[P-22] Dönüşüm günü = 30`
-- **Dönüşümün kuralları:** Dönüşüm çalışanın talebi değil sistemin işlemidir. Bu nedenle maaş avansı başvuru şartları (madde 4) ve limitleri (madde 5, `[P-06]`–`[P-10]`) **aranmaz**. Dönüşen bakiye "Maaş Avansı" olarak kaydedilir ve geri ödemesi madde 8'e göre yapılır (aylık kesinti `[P-18]` sınırı geçerlidir, kalan tutar sonraki aylara yayılır). Dönüşüm sonrası çalışanın açık avansı olduğundan yeni avans talebi `[P-04]` gereği engellenir. `[P-26] Dönüşümde başvuru şartları/limit kontrolü = Hayır` *(onay bekleyen varsayılan karar)*
+- **Dönüşümün kuralları:** Dönüşüm çalışanın talebi değil sistemin işlemidir. Bu nedenle maaş avansı başvuru şartları (madde 4) ve limitleri (madde 5, `[P-06]`–`[P-10]`) **aranmaz**. Dönüşen bakiye "Maaş Avansı" olarak kaydedilir ve geri ödemesi madde 8'e göre yapılır (aylık kesinti `[P-18]` sınırı geçerlidir, kalan tutar sonraki aylara yayılır). Dönüşüm sonrası çalışanın açık avansı olduğundan yeni avans talebi `[P-04]` gereği engellenir. `[P-26] Dönüşümde başvuru şartları/limit kontrolü = Hayır` *(karar 2026-12-15: dönüşüm engellenmez; limit aşılıyorsa kayıt "limit aşımlı dönüşüm" olarak işaretlenir, çalışanın yöneticisine, İK ve Finans'a bildirim gider)*
 
 ## 10. Acil Durum Avansı
 - Kıdem şartı aranmaz.
@@ -110,7 +110,7 @@ Bu yönetmelik 01.01.2027 tarihinde yürürlüğe girer. Değişiklikler İK Mü
 | P-23 | Acil avans azami | 1 | × net maaş | Limit |
 | P-24 | Sonradan belge süresi | 7 | Gün | Bekle + hatırlatma |
 | P-25 | Acil avans azami taksit | 6 | Adet | Geri ödeme planı |
-| P-26 | Seyahat avansı dönüşümünde şart/limit kontrolü | Hayır | Evet/Hayır | Zamanlanmış aksiyon (onay bekleyen varsayılan) |
+| P-26 | Seyahat avansı dönüşümünde şart/limit kontrolü | Hayır | Evet/Hayır | Zamanlanmış aksiyon; limit aşımı işaret + bildirim (karar 2026-12-15) |
 
 # EK-2: Maaş Avansı Akışının Flow Karşılığı
 

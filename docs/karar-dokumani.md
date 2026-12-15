@@ -140,7 +140,7 @@ Spechy yalnızca sesli arama altyapısı sunar, SMS/OTP sunmaz. Sağlayıcı se�
 
 ### 2.7 Referans dosyalar
 
-`docs/referans/` altında: `avans-yonetmeligi-ornek.md` (flow motoru hedef davranışı, 26 parametre: P-01…P-26) ve `personel-karti-alanlari.csv` (personel kartı şeması, alan bazlı yetki, KVKK notları). Bunlar başlangıç noktasıdır, nihai şema değildir. Çelişkide bu doküman geçerlidir. TCKN, IBAN ve maaş şifreli saklanır ve firma düzeyindeki "Ücret ve banka bilgileri" anahtarıyla açılır (varsayılan kapalı, çalışandan rıza istenmez). Özel nitelikli veriler (engellilik, kan grubu, sağlık) şifreli saklanır; firma anahtarı ve çalışanın açık rızası birlikte gerekir (bkz. §6, §17). Seyahat avansının 30. günde maaş avansına dönüşümünde şart/limit kontrolü yapılmaması (`P-26`) onay bekleyen varsayılan karardır.
+`docs/referans/` altında: `avans-yonetmeligi-ornek.md` (flow motoru hedef davranışı, 26 parametre: P-01…P-26) ve `personel-karti-alanlari.csv` (personel kartı şeması, alan bazlı yetki, KVKK notları). Bunlar başlangıç noktasıdır, nihai şema değildir. Çelişkide bu doküman geçerlidir. TCKN, IBAN ve maaş şifreli saklanır ve firma düzeyindeki "Ücret ve banka bilgileri" anahtarıyla açılır (varsayılan kapalı, çalışandan rıza istenmez). Özel nitelikli veriler (engellilik, kan grubu, sağlık) şifreli saklanır; firma anahtarı ve çalışanın açık rızası birlikte gerekir (bkz. §6, §17). Seyahat avansının 30. günde maaş avansına dönüşümünde şart/limit kontrolü yapılmaz (`P-26`, karar 2026-12-15): dönüşüm engellenmez, geri ödeme `P-18` sınırıyla yayılır; limit aşılıyorsa kayıt "limit aşımlı dönüşüm" olarak işaretlenir ve çalışanın yöneticisine, İK ve Finans'a bildirim gider. Firma parametreyi değiştirebilir.
 
 ### 2.8 Araç kullanım güvenliği (Claude Code)
 
