@@ -18,7 +18,6 @@ function setup(overrides: Partial<HqStaffBackend> = {}) {
   const app = createApp({
     signup: null,
     auth: null,
-    members: null,
     hqStaff: backend,
     sendMail: sendMail as unknown as SendMail,
     sendSms: null,

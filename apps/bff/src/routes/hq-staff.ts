@@ -3,9 +3,14 @@ import { Hono } from "hono";
 import { clientIp } from "../client-ip";
 import type { SendMail } from "../mail";
 import { createRateLimiter } from "../rate-limit";
-import type { MembersBackend } from "./members";
-
-export interface HqStaffBackend extends Pick<MembersBackend, "findUser" | "inviteUser"> {
+export interface HqStaffBackend {
+  findUser(email: string): Promise<{ id: string; activated: boolean } | null>;
+  /** Sends the Supabase invite e-mail; for an unconfirmed address it sends it again. */
+  inviteUser(input: {
+    email: string;
+    fullName: string;
+    redirectTo: string;
+  }): Promise<{ userId: string } | { error: "rate_limited" | "email_exists" }>;
   /** The inviter's user id when the bearer holds hq.staff.manage (2FA session) and may grant every role. */
   inviterId(accessToken: string, roleIds: string[]): Promise<string | null>;
   /** False when the user is already HQ staff. */

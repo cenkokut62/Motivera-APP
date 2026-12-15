@@ -52,7 +52,6 @@ import { Link, useNavigate, useParams } from "react-router";
 import { type PanelState, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import {
-  type AccessInfo,
   type AccountInfo,
   type CardData,
   type Ctx,
@@ -75,7 +74,7 @@ import {
 import { avatarUrls } from "./employees";
 import { loadOrg } from "./organization";
 import { ACCOUNT_ERRORS, NOTICE, type Notice, accountPost } from "./account-notice";
-import { PanelAccessDialog } from "./panel-access";
+import { CardRolesDialog, loadCardRoles } from "./card-roles";
 
 const SECTION_ICON: Record<string, LucideIcon> = {
   Kimlik: IdCard,
@@ -223,9 +222,9 @@ async function loadCard(panel: PanelState, id: string | undefined): Promise<Card
   if (failed) throw failed.error;
   if (!employee.data) return null;
   const path = employee.data.avatar_path as string | null;
-  const [urls, access, account] = await Promise.all([
+  const [urls, roles, account] = await Promise.all([
     avatarUrls(path ? [path] : []),
-    loadAccess(panel, id, employee.data.user_id as string | null),
+    loadCardRoles(panel, employee.data.user_id as string | null),
     supabase.rpc("employee_account", { p_employee_id: id }).maybeSingle<AccountInfo>(),
   ]);
   if (account.error) throw account.error;
@@ -235,44 +234,8 @@ async function loadCard(panel: PanelState, id: string | undefined): Promise<Card
     personal: personal.data,
     manager: manager.data,
     avatarUrl: path ? urls.get(path) : undefined,
-    access,
+    roles,
     account: account.data ?? undefined,
-  };
-}
-
-async function loadAccess(
-  panel: PanelState,
-  employeeId: string,
-  userId: string | null,
-): Promise<AccessInfo | undefined> {
-  if (!panel.permissions.has("members.view")) return undefined;
-  const [member, profile, invitation] = await Promise.all([
-    userId
-      ? supabase
-          .from("tenant_members")
-          .select("user_id")
-          .eq("tenant_id", panel.tenantId)
-          .eq("user_id", userId)
-          .maybeSingle()
-      : { data: null, error: null },
-    userId
-      ? supabase.from("user_profiles").select("activated").eq("user_id", userId).maybeSingle()
-      : { data: null, error: null },
-    panel.permissions.has("members.invite")
-      ? supabase
-          .from("member_invitations")
-          .select("email, expires_at")
-          .eq("employee_id", employeeId)
-          .gt("expires_at", new Date().toISOString())
-          .maybeSingle()
-      : { data: null, error: null },
-  ]);
-  const failed = [member, profile, invitation].find((x) => x.error);
-  if (failed) throw failed.error;
-  return {
-    member: Boolean(member.data),
-    activated: Boolean(profile.data?.activated),
-    invitation: invitation.data,
   };
 }
 
@@ -322,7 +285,7 @@ export function EmployeeCardView({
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  const [accessOpen, setAccessOpen] = useState(false);
+  const [rolesOpen, setRolesOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [step, setStep] = useState(0);
   const [reached, setReached] = useState(0);
@@ -385,8 +348,12 @@ export function EmployeeCardView({
   const department = data.org.departments.find((d) => d.id === position?.department_id);
   const status = STATUS[form.status];
   const unverified = !isNew && employee.hire_date_verified === false;
-  const access = accessState(data.access, form.status === "left", can("members.invite"));
-  const account = accountState(data.account, form.status === "left", can("members.invite"));
+  const left = form.status === "left";
+  const panelRole =
+    data.roles &&
+    (data.roles.isOwner ||
+      data.roles.options.some((r) => r.panelAccess && data.roles!.assigned.includes(r.id)));
+  const account = accountState(data.account, left, can("members.invite"));
   const ambiguous = !isNew && data.manager?.source === "ambiguous" && !form.manager_employee_id;
 
   async function sendCode() {
@@ -773,28 +740,32 @@ export function EmployeeCardView({
                   )}
                 </div>
               )}
-              {data.access && (
+              {data.roles && (
                 <div className="flex flex-col gap-3 border-t border-border pt-4 sm:col-span-full sm:flex-row sm:items-center sm:justify-between">
                   <p className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="text-foreground-muted">Panel erişimi</span>
-                    {access.tone ? (
-                      <Badge tone={access.tone} dot>
-                        {access.label}
-                      </Badge>
+                    <span className="text-foreground-muted">Roller</span>
+                    {data.roles.isOwner ? (
+                      <span>Firma sahibi, tüm yetkiler</span>
+                    ) : data.roles.assigned.length === 0 ? (
+                      <span>Rol yok</span>
                     ) : (
-                      <span>{access.label}</span>
+                      data.roles.options
+                        .filter((r) => data.roles!.assigned.includes(r.id))
+                        .map((r) => <Badge key={r.id}>{r.name}</Badge>)
                     )}
-                    {access.note && <span className="text-foreground-muted">{access.note}</span>}
+                    <Badge tone={panelRole ? "success" : undefined} dot>
+                      {panelRole ? "Panele girer" : "Yalnızca mobil"}
+                    </Badge>
                   </p>
-                  {access.action && (
+                  {can("members.edit") && !left && !data.roles.isOwner && (
                     <Button
                       type="button"
                       variant="secondary"
                       size="sm"
-                      onClick={() => setAccessOpen(true)}
+                      onClick={() => setRolesOpen(true)}
                     >
                       <KeyRound />
-                      {access.action}
+                      Rolleri düzenle
                     </Button>
                   )}
                 </div>
@@ -916,17 +887,13 @@ export function EmployeeCardView({
           )}
         </div>
       </form>
-      {employee && (
-        <PanelAccessDialog
-          open={accessOpen}
-          onOpenChange={setAccessOpen}
-          employeeId={employee.id}
+      {employee?.user_id && data.roles && (
+        <CardRolesDialog
+          open={rolesOpen}
+          onClose={() => setRolesOpen(false)}
+          userId={employee.user_id as string}
           name={name}
-          defaultEmail={
-            data.access?.invitation?.email ||
-            String(employee.work_email ?? "") ||
-            String(data.personal?.personal_email ?? "")
-          }
+          roles={data.roles}
         />
       )}
     </Page>
@@ -952,33 +919,6 @@ function accountState(a: AccountInfo | undefined, left: boolean, canSend: boolea
     tone: "warning" as const,
     note,
     action: canSend && !left ? "Yeni geçici kod gönder" : undefined,
-  };
-}
-
-/** What the card says about panel access, and the action the viewer may take. */
-function accessState(a: AccessInfo | undefined, left: boolean, canInvite: boolean) {
-  const action = (label: string) => (canInvite && !left ? label : undefined);
-  if (!a) return { label: "", action: undefined };
-  if (a.member && a.activated)
-    return { label: "Var", tone: "success" as const, note: "Rolleri Yetkililer'de yönetilir." };
-  if (a.member)
-    return {
-      label: "Şifre bekleniyor",
-      tone: "warning" as const,
-      note: "Davet e-postasındaki bağlantıyla şifresini belirlemedi.",
-      action: action("Daveti yeniden gönder"),
-    };
-  if (a.invitation)
-    return {
-      label: "Kabul bekleniyor",
-      tone: "warning" as const,
-      note: `${a.invitation.email} adresine davet gönderildi.`,
-      action: action("Daveti yeniden gönder"),
-    };
-  return {
-    label: "Yok",
-    note: left ? undefined : "Mobil uygulamaya kartla girer.",
-    action: action("Panel erişimi ver"),
   };
 }
 

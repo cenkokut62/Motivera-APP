@@ -1,10 +1,10 @@
--- Panel members: profiles, member removal, invitations, permission listing, login-lock reset.
+-- Panel members: profiles, member removal, permission listing, login-lock reset.
 -- Runs on the live DB inside one transaction and rolls back (decision doc v1.7).
 begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(16);
+select plan(15);
 
 -- owner (a0), HR with the İK role (b0), plain member (c0), other tenant's owner (d0)
 insert into auth.users (id, email, raw_user_meta_data, email_confirmed_at, encrypted_password) values
@@ -32,8 +32,8 @@ select results_eq(
   $$select activated from public.user_profiles where user_id = '00000000-0000-4000-a000-0000000002c0'$$,
   $$values (false)$$, 'invited user without password is not activated');
 
--- members as the invite path adds them (card_invite.test.sql covers the invite itself; cards are
--- checked at commit, which this test never reaches)
+-- members as card creation adds them (card_accounts.test.sql covers that; cards are checked at
+-- commit, which this test never reaches)
 insert into public.tenant_members (tenant_id, user_id) select a, u from ids,
   (values ('00000000-0000-4000-a000-0000000002b0'::uuid), ('00000000-0000-4000-a000-0000000002c0')) v (u);
 insert into public.role_assignments (tenant_id, user_id, role_id)
@@ -88,12 +88,6 @@ reset role;
 select results_eq(
   $$select count(*)::int from public.tenant_members where user_id = '00000000-0000-4000-a000-0000000002c0'$$,
   $$values (1)$$, 'cannot remove a member holding a wider role');
-
--- invitation functions are service_role only
-set local role authenticated;
-select throws_ok($$select add_invited_member((select a from ids), auth.uid(), null, '{}', auth.uid())$$, '42501', null,
-  'authenticated cannot add members directly');
-reset role;
 
 -- a password change lifts the login lock
 select count(*) from (select login_failed('mem-hr@example.invalid') r from generate_series(1, 5)) s;

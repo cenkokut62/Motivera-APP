@@ -20,7 +20,7 @@ import { PanelContext, type PanelState } from "../lib/panel";
 import { EmployeeCardView } from "./employee-card";
 import type { CardData } from "./employee-form";
 import { type EmployeeRow, EmployeesView } from "./employees";
-import { type Member, MembersView, type Role } from "./members";
+import type { Role } from "./card-roles";
 import { type OrgData, OrganizationView } from "./organization";
 import { type RoleRow, RolesView } from "./roles";
 import { PanelFrame } from "./tenant-home";
@@ -109,16 +109,6 @@ const people: [string, string, string[], boolean, string][] = [
   ["Uğur Çetin", "ugur.cetin", ["r-dep"], true, "2026-11-25"],
 ];
 
-const members: Member[] = people.map(([name, local, roleIds, activated, since], i) => ({
-  userId: `u-${String(i + 1).padStart(2, "0")}`,
-  name,
-  email: `${local}@kayatekstil.com.tr`,
-  activated,
-  isOwner: i === 0,
-  roleIds: i === 0 ? [] : roleIds,
-  since: `${since}T09:00:00Z`,
-}));
-
 export function PreviewLayout() {
   return (
     <PanelContext.Provider value={panel}>
@@ -126,31 +116,6 @@ export function PreviewLayout() {
         <Outlet />
       </PanelFrame>
     </PanelContext.Provider>
-  );
-}
-
-export function PreviewMembers() {
-  const [state, setState] = useState<"data" | "loading" | "empty">("data");
-  return (
-    <>
-      <div className="flex gap-1 border-b border-border bg-surface px-4 py-2 text-xs lg:px-10">
-        {(["data", "loading", "empty"] as const).map((s) => (
-          <Button
-            key={s}
-            size="sm"
-            variant={s === state ? "secondary" : "ghost"}
-            onClick={() => setState(s)}
-          >
-            {s}
-          </Button>
-        ))}
-      </div>
-      <MembersView
-        panel={panel}
-        members={state === "loading" ? undefined : state === "empty" ? [] : members}
-        roles={roles}
-      />
-    </>
   );
 }
 
@@ -217,7 +182,7 @@ const roleRows: RoleRow[] = roles.map((r, i) => ({
     pick("panel", "roles.view"),
     pick("members.view", "roles.view"),
   ][i]!,
-  members: members.filter((m) => m.roleIds.includes(r.id)).length,
+  members: people.filter(([, , roleIds]) => roleIds.includes(r.id)).length,
 }));
 
 export function PreviewRoles() {
@@ -286,6 +251,7 @@ const employeeRows: EmployeeRow[] = staff.map(([no, first, last, pos, loc, statu
     manager: source === "position" ? "Ayşe Yıldırım" : null,
     managerSource: source as EmployeeRow["managerSource"],
     status,
+    panel: i < 2,
   };
 });
 
@@ -320,7 +286,7 @@ export function PreviewEmployeeCard() {
           leave_reason: null,
           work_email: "elif.demir@kayatekstil.com.tr",
           extension: "2143",
-          user_id: null,
+          user_id: "u-04",
           hire_date_verified: false,
         },
     personal: {
@@ -343,7 +309,7 @@ export function PreviewEmployeeCard() {
     })),
     manager: { manager_employee_id: null, source: "ambiguous" },
     org,
-    access: { member: false, activated: false, invitation: null },
+    roles: { isOwner: false, assigned: ["r-dep"], options: roles },
   };
   return <EmployeeCardView panel={panel} data={data} />;
 }

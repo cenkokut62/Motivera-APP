@@ -1,5 +1,6 @@
 import { SGK_LEAVE_REASONS } from "@motivera/shared";
 import type { BadgeTone } from "@motivera/ui";
+import type { CardRoles } from "./card-roles";
 import type { OrgData } from "./organization";
 
 export const STATUS: Record<string, { label: string; tone: BadgeTone }> = {
@@ -84,8 +85,8 @@ export interface CardData {
   manager: { manager_employee_id: string | null; source: ManagerSource } | null;
   org: OrgData;
   avatarUrl?: string;
-  /** Panel access of the card's person; undefined when the viewer lacks members.view. */
-  access?: AccessInfo;
+  /** Roles of the card's account; undefined without members.view or account. */
+  roles?: CardRoles;
   account?: AccountInfo;
 }
 
@@ -96,15 +97,6 @@ export interface AccountInfo {
   code_expires_at: string | null;
   notified_at: string | null;
   notify_error: "no_email" | "send_failed" | null;
-}
-
-export interface AccessInfo {
-  /** Tenant member: may sign in to the panel once the password is set. */
-  member: boolean;
-  /** The member set a password (accepted the Supabase invite). */
-  activated: boolean;
-  /** Open invitation of an account that already uses Motivera (members.invite only). */
-  invitation: { email: string; expires_at: string } | null;
 }
 
 export interface Ctx {

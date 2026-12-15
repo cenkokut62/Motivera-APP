@@ -6,7 +6,6 @@ import type { BillingBackend } from "./routes/billing";
 import type { LifecycleBackend } from "./routes/cron";
 import type { PlanRow, PlansBackend } from "./routes/hq-plans";
 import type { HqStaffBackend } from "./routes/hq-staff";
-import type { JoinResult, MembersBackend } from "./routes/members";
 import type { SignupBackend } from "./routes/signup";
 
 export function createSupabaseBackend(
@@ -206,36 +205,15 @@ export function createSupabaseAuthBackend(
   };
 }
 
-export function createSupabaseMembersBackend(
+export function createSupabaseHqStaffBackend(
   url: string,
   publishableKey: string,
   secretKey: string,
-): MembersBackend {
+): HqStaffBackend {
   const opts = { auth: { persistSession: false, autoRefreshToken: false } };
   const admin = createClient(url, secretKey, opts);
 
   return {
-    async inviteContext(accessToken, slug, employeeId, roleIds) {
-      const { data: auth, error: authError } = await admin.auth.getUser(accessToken);
-      if (authError || !auth.user) return null;
-      // The check runs as the inviter, so RLS and has_permission see their own permissions.
-      const asUser = createClient(url, publishableKey, {
-        ...opts,
-        global: { headers: { Authorization: `Bearer ${accessToken}` } },
-      });
-      const { data, error } = await asUser
-        .rpc("invite_check", { p_slug: slug, p_employee_id: employeeId, p_role_ids: roleIds })
-        .maybeSingle<{ tenant_id: string; tenant_name: string; full_name: string }>();
-      if (error) throw error;
-      if (!data) return null;
-      return {
-        tenantId: data.tenant_id,
-        tenantName: data.tenant_name,
-        fullName: data.full_name,
-        actorId: auth.user.id,
-      };
-    },
-
     async findUser(email) {
       const { data, error } = await admin
         .from("user_profiles")
@@ -256,55 +234,6 @@ export function createSupabaseMembersBackend(
       if (error.code === "email_exists" || error.status === 422) return { error: "email_exists" };
       throw error;
     },
-
-    async addMember(tenantId, userId, employeeId, roleIds, actorId) {
-      const { data, error } = await admin.rpc("add_invited_member", {
-        p_tenant_id: tenantId,
-        p_user_id: userId,
-        p_employee_id: employeeId,
-        p_role_ids: roleIds,
-        p_actor: actorId,
-      });
-      if (error) throw error;
-      return data as JoinResult;
-    },
-
-    async createInvitation(i) {
-      const { data, error } = await admin.rpc("create_member_invitation", {
-        p_tenant_id: i.tenantId,
-        p_user_id: i.userId,
-        p_employee_id: i.employeeId,
-        p_role_ids: i.roleIds,
-        p_actor: i.actorId,
-        p_email: i.email,
-        p_token_hash: i.tokenHash,
-      });
-      if (error) throw error;
-      return data as Exclude<JoinResult, "added"> | "invited";
-    },
-
-    async acceptInvitation(tokenHash) {
-      const { data, error } = await admin
-        .rpc("accept_member_invitation", { p_token_hash: tokenHash })
-        .maybeSingle<{ slug: string; result: JoinResult }>();
-      if (error) throw error;
-      return data ?? null;
-    },
-  };
-}
-
-export function createSupabaseHqStaffBackend(
-  url: string,
-  publishableKey: string,
-  secretKey: string,
-): HqStaffBackend {
-  const opts = { auth: { persistSession: false, autoRefreshToken: false } };
-  const admin = createClient(url, secretKey, opts);
-  const members = createSupabaseMembersBackend(url, publishableKey, secretKey);
-
-  return {
-    findUser: members.findUser,
-    inviteUser: members.inviteUser,
 
     async inviterId(accessToken, roleIds) {
       const { data: auth, error: authError } = await admin.auth.getUser(accessToken);

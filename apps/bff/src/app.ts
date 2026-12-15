@@ -8,7 +8,6 @@ import { type BillingBackend, billingRoutes, polarWebhookRoutes } from "./routes
 import { type LifecycleBackend, cronRoutes } from "./routes/cron";
 import { type PlansBackend, hqPlansRoutes } from "./routes/hq-plans";
 import { type HqStaffBackend, hqStaffRoutes } from "./routes/hq-staff";
-import { type MembersBackend, membersRoutes } from "./routes/members";
 import { type SignupBackend, signupRoutes } from "./routes/signup";
 import { smsHookRoutes } from "./routes/sms-hook";
 import type { SendSms } from "./sms";
@@ -16,7 +15,6 @@ import type { SendSms } from "./sms";
 export interface AppDeps {
   signup: SignupBackend | null;
   auth: AuthBackend | null;
-  members: MembersBackend | null;
   accounts?: AccountsBackend | null;
   /** HMAC key for temporary codes (doc §6); without it card accounts and code sign-in are off. */
   tempCodeSecret?: string;
@@ -74,7 +72,6 @@ export function createApp(deps: AppDeps) {
       deps.sleep,
     ),
   );
-  app.route("/v1/tenants", membersRoutes(deps.members, deps.sendMail, deps.panelUrl, deps.now));
   app.route("/v1/tenants", billingRoutes(deps.billing ?? null, deps.polar ?? null, deps.panelUrl));
   app.use(
     "/v1/hq/*",

@@ -28,6 +28,8 @@ export interface EmployeeRow {
   manager: string | null;
   managerSource: ManagerSource;
   status: string;
+  /** May sign in to this tenant's web panel (owner or a role with panel.access). */
+  panel: boolean;
   avatarUrl?: string;
 }
 
@@ -41,7 +43,7 @@ export async function avatarUrls(paths: string[]): Promise<Map<string, string>> 
 }
 
 async function loadEmployees(tenantId: string): Promise<EmployeeRow[]> {
-  const [people, managers, org] = await Promise.all([
+  const [people, managers, org, panelIds] = await Promise.all([
     supabase
       .from("employees")
       .select("id, first_name, last_name, employee_no, title, position_id, status, avatar_path")
@@ -52,8 +54,11 @@ async function loadEmployees(tenantId: string): Promise<EmployeeRow[]> {
       .select("employee_id, manager_employee_id, source, location_id")
       .eq("tenant_id", tenantId),
     loadOrg(tenantId, false),
+    supabase.rpc("panel_employee_ids", { p_tenant_id: tenantId }),
   ]);
   if (people.error) throw people.error;
+  if (panelIds.error) throw panelIds.error;
+  const inPanel = new Set((panelIds.data as string[] | null) ?? []);
   if (managers.error) throw managers.error;
   const list = people.data ?? [];
   const urls = await avatarUrls(list.flatMap((e) => (e.avatar_path ? [e.avatar_path] : [])));
@@ -73,6 +78,7 @@ async function loadEmployees(tenantId: string): Promise<EmployeeRow[]> {
       manager: boss ? fullName(boss) : null,
       managerSource: (m?.source ?? "top") as ManagerSource,
       status: e.status,
+      panel: inPanel.has(e.id),
       avatarUrl: e.avatar_path ? urls.get(e.avatar_path) : undefined,
     };
   });
@@ -222,6 +228,19 @@ export function EmployeesView({
           return r.manager ?? <span className="text-foreground-muted">Yok</span>;
         },
       }),
+      h.accessor((r) => (r.panel ? "yes" : "no"), {
+        id: "panel",
+        header: "Panel",
+        filterFn: facetFilter,
+        cell: ({ row }) =>
+          row.original.panel ? (
+            <Badge tone="success" dot>
+              Girer
+            </Badge>
+          ) : (
+            <span className="text-foreground-muted">Yalnızca mobil</span>
+          ),
+      }),
       h.accessor("status", {
         header: "Durum",
         filterFn: facetFilter,
@@ -243,6 +262,14 @@ export function EmployeesView({
         column: "status",
         title: "Durum",
         options: Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label })),
+      },
+      {
+        column: "panel",
+        title: "Panel erişimi",
+        options: [
+          { value: "yes", label: "Panele girebilenler" },
+          { value: "no", label: "Yalnızca mobil" },
+        ],
       },
       {
         column: "department",

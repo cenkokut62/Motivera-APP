@@ -32,7 +32,6 @@ function setup(overrides: Partial<AuthBackend> = {}) {
   const app = createApp({
     signup: null,
     auth: backend,
-    members: null,
     sendMail: sendMail as unknown as SendMail,
     sendSms: null,
     allowedOrigins: ["https://panel.motivera.app"],

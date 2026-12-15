@@ -29,7 +29,6 @@ function setup(sendMail = vi.fn(async () => undefined)) {
   const app = createApp({
     signup: null,
     auth: null,
-    members: null,
     lifecycle,
     cronSecret: "cron-test-secret",
     sendMail,
