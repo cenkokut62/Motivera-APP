@@ -156,21 +156,23 @@ export function SpecialSection({
               )
             }
           />
-          <Row
-            label="Engellilik"
-            value={
-              info.disability === "present"
-                ? `Var${info.disability_rate ? ` · %${info.disability_rate}` : ""}`
-                : info.disability === "none"
-                  ? "Yok"
-                  : empty
-            }
-          />
-          <Row label="Kan grubu" value={info.blood_group ?? empty} />
-          <Row
-            label="Periyodik sağlık muayenesi"
-            value={info.health_check_date ? fmtDate(info.health_check_date) : empty}
-          />
+          <div className="grid gap-x-6 sm:grid-cols-3">
+            <Row
+              label="Engellilik"
+              value={
+                info.disability === "present"
+                  ? `Var${info.disability_rate ? ` · %${info.disability_rate}` : ""}`
+                  : info.disability === "none"
+                    ? "Yok"
+                    : empty
+              }
+            />
+            <Row label="Kan grubu" value={info.blood_group ?? empty} />
+            <Row
+              label="Periyodik sağlık muayenesi"
+              value={info.health_check_date ? fmtDate(info.health_check_date) : empty}
+            />
+          </div>
           {canEdit && (
             <div className="pt-4">
               <Button type="button" variant="secondary" size="sm" onClick={() => setDialog("edit")}>
