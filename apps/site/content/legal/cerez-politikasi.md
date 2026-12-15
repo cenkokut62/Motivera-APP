@@ -26,6 +26,7 @@ motivera.app tanıtım sayfaları ve kayıt formu cihazınıza kendi çerezini v
 | Anahtar | Tür | Nerede | Amaç | Süre |
 |---|---|---|---|---|
 | `sb-ldjvptizivbtorntlgio-auth-token` | Yerel depolama | panel.motivera.app, hq.motivera.app | Oturum: yalnızca giriş yaptığınızda oluşur | Çıkış yapana kadar; oturum belirteci düzenli olarak yenilenir |
+| `motivera-theme` | Yerel depolama | panel.motivera.app, hq.motivera.app | Görünüm tercihi: açık veya koyu tema. Yalnızca temayı değiştirdiğinizde oluşur | Siz değiştirene veya tarayıcıdan silene kadar |
 | Cloudflare Turnstile | Cloudflare'in kendi çerçevesi (challenges.cloudflare.com) | Kayıt ve giriş formları | Bot koruması | Cloudflare tarafından belirlenir |
 
 ## 3. Zorunlu çerezler ve rıza
