@@ -6,21 +6,28 @@ import {
   DataTable,
   Page,
   columnHelper,
+  type DataTableFilter,
   facetFilter,
+  formatPhone,
+  textFilter,
+  rangeFilter,
   toast,
 } from "@motivera/ui";
 import { Send, UserPlus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { type PanelState, usePanel } from "../lib/panel";
-import { type ManagerSource, STATUS, fullName } from "./employee-form";
+import { type Ctx, type Key, type ManagerSource, STATUS, fullName } from "./employee-form";
+import { type ListField, listFields, listSelect } from "./employee-list-fields";
 import { supabase } from "../lib/supabase";
 import { ACCOUNT_ERRORS, accountPost } from "./account-notice";
-import { loadOrg } from "./organization";
+import { type OrgData, loadOrg } from "./organization";
 
 export interface EmployeeRow {
   id: string;
   name: string;
+  first_name: string;
+  last_name: string;
   employeeNo: string;
   title: string;
   department: string;
@@ -31,6 +38,8 @@ export interface EmployeeRow {
   /** May sign in to this tenant's web panel (owner or a role with panel.access). */
   panel: boolean;
   avatarUrl?: string;
+  /** Values of the catalog columns (listFields); nothing else is loaded. */
+  fields: Partial<Record<Key, string | number | null>>;
 }
 
 /** Signed links for private avatar paths (bucket avatars), keyed by path. */
@@ -42,46 +51,68 @@ export async function avatarUrls(paths: string[]): Promise<Map<string, string>> 
   );
 }
 
-async function loadEmployees(tenantId: string): Promise<EmployeeRow[]> {
-  const [people, managers, org, panelIds] = await Promise.all([
+type Loaded = Record<string, string | number | null>;
+
+async function loadEmployees(
+  tenantId: string,
+  fields: ListField[],
+): Promise<{ rows: EmployeeRow[]; org: OrgData }> {
+  const select = listSelect(fields);
+  const [people, managers, org, panelIds, personal] = await Promise.all([
     supabase
       .from("employees")
-      .select("id, first_name, last_name, employee_no, title, position_id, status, avatar_path")
+      .select(select.employees)
       .eq("tenant_id", tenantId)
-      .order("first_name"),
+      .order("first_name")
+      .returns<(Loaded & { id: string; first_name: string; last_name: string })[]>(),
     supabase
       .from("employee_managers")
       .select("employee_id, manager_employee_id, source, location_id")
       .eq("tenant_id", tenantId),
     loadOrg(tenantId, false),
     supabase.rpc("panel_employee_ids", { p_tenant_id: tenantId }),
+    select.personal
+      ? supabase
+          .from("employee_personal")
+          .select(select.personal)
+          .eq("tenant_id", tenantId)
+          .returns<(Loaded & { employee_id: string })[]>()
+      : { data: [], error: null },
   ]);
+  if (personal.error) throw personal.error;
+  const personalOf = new Map((personal.data ?? []).map((p) => [p.employee_id, p]));
   if (people.error) throw people.error;
   if (panelIds.error) throw panelIds.error;
   const inPanel = new Set((panelIds.data as string[] | null) ?? []);
   if (managers.error) throw managers.error;
   const list = people.data ?? [];
-  const urls = await avatarUrls(list.flatMap((e) => (e.avatar_path ? [e.avatar_path] : [])));
+  const avatar = (e: Loaded) => (e.avatar_path as string | null) ?? undefined;
+  const urls = await avatarUrls(list.flatMap((e) => avatar(e) ?? []));
   const byId = new Map(list.map((e) => [e.id, e]));
   const managerOf = new Map((managers.data ?? []).map((m) => [m.employee_id, m]));
-  return list.map((e) => {
+  const rows = list.map((e): EmployeeRow => {
     const position = org.positions.find((p) => p.id === e.position_id);
     const m = managerOf.get(e.id);
     const boss = m?.manager_employee_id ? byId.get(m.manager_employee_id) : undefined;
+    const p = personalOf.get(e.id);
     return {
       id: e.id,
       name: fullName(e),
-      employeeNo: e.employee_no,
-      title: e.title ?? position?.name ?? "",
+      first_name: e.first_name,
+      last_name: e.last_name,
+      employeeNo: String(e.employee_no),
+      title: (e.title as string | null) ?? position?.name ?? "",
       department: org.departments.find((d) => d.id === position?.department_id)?.name ?? "",
       location: org.locations.find((l) => l.id === m?.location_id)?.name ?? null,
       manager: boss ? fullName(boss) : null,
       managerSource: (m?.source ?? "top") as ManagerSource,
-      status: e.status,
+      status: String(e.status),
       panel: inPanel.has(e.id),
-      avatarUrl: e.avatar_path ? urls.get(e.avatar_path) : undefined,
+      avatarUrl: avatar(e) && urls.get(avatar(e)!),
+      fields: Object.fromEntries(fields.map((f) => [f.key, (f.personal ? p : e)?.[f.key] ?? null])),
     };
   });
+  return { rows, org };
 }
 
 /** "Bildirimleri gönder": temporary codes for accounts whose notice has not gone out (doc §6). */
@@ -135,15 +166,17 @@ function NoticeButton({ panel }: { panel: PanelState }) {
 /** /:slug/personel — every employee of the tenant (doc §6). */
 export function EmployeesPage() {
   const panel = usePanel();
-  const [rows, setRows] = useState<EmployeeRow[] | undefined>();
+  const [data, setData] = useState<{ rows: EmployeeRow[]; org: OrgData } | undefined>();
   const [failed, setFailed] = useState(false);
+  const canPersonal = panel.permissions.has("employees.personal.view");
+  const fields = useMemo(() => listFields(canPersonal), [canPersonal]);
 
   useEffect(() => {
     let cancelled = false;
-    loadEmployees(panel.tenantId).then(
+    loadEmployees(panel.tenantId, fields).then(
       (r) => {
         if (cancelled) return;
-        setRows(r);
+        setData(r);
         setFailed(false);
       },
       () => !cancelled && setFailed(true),
@@ -152,10 +185,20 @@ export function EmployeesPage() {
       cancelled = true;
     };
     // revision grows on every personnel or structure change in the tenant
-  }, [panel.tenantId, panel.revision]);
+  }, [panel.tenantId, panel.revision, fields]);
 
-  return <EmployeesView panel={panel} rows={rows} failed={failed} />;
+  return (
+    <EmployeesView
+      panel={panel}
+      rows={data?.rows}
+      org={data?.org}
+      fields={fields}
+      failed={failed}
+    />
+  );
 }
+
+const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
 
 const SEARCH = {
   placeholder: "Ad, sicil no veya unvan ara",
@@ -166,20 +209,74 @@ const SEARCH = {
 export function EmployeesView({
   panel,
   rows,
+  org,
+  fields,
   failed,
 }: {
   panel: PanelState;
   rows: EmployeeRow[] | undefined;
+  org: OrgData | undefined;
+  /** Catalog columns (listFields), already cut to the viewer's permissions. */
+  fields: ListField[];
   failed?: boolean;
 }) {
   const base = `/${panel.slug}/personel`;
+  // Choices of the catalog's select fields, as the card labels them.
+  const labels = useMemo(() => {
+    const ctx = {
+      form: {},
+      isNew: false,
+      data: {
+        employee: null,
+        personal: null,
+        manager: null,
+        people: rows ?? [],
+        org: org ?? {
+          organizations: [],
+          locations: [],
+          departments: [],
+          teams: [],
+          positions: [],
+          filled: null,
+        },
+      },
+    } as unknown as Ctx;
+    return new Map(fields.map((f) => [f.key, new Map(f.spec.options?.(ctx) ?? [])]));
+  }, [fields, rows, org]);
+
   const columns = useMemo(() => {
     const h = columnHelper<EmployeeRow>();
+    const catalog = fields.map((f) => {
+      const choices = labels.get(f.key);
+      return h.accessor(
+        (r) => {
+          const v = r.fields[f.key];
+          if (v == null || v === "") return "";
+          return f.type === "select" ? (choices?.get(String(v)) ?? String(v)) : v;
+        },
+        {
+          id: f.key,
+          header: f.label,
+          sortFn:
+            f.type === "date" ? "alphanumeric" : f.type === "number" ? "alphanumeric" : "text",
+          filterFn:
+            f.type === "select" ? facetFilter : f.type === "text" ? textFilter : rangeFilter,
+          cell: ({ getValue }) => {
+            const v = getValue();
+            if (v === "") return <span className="text-foreground-muted">—</span>;
+            if (f.type === "date") return dateFmt.format(new Date(`${v}T00:00:00`));
+            if (f.spec.kind === "phone") return formatPhone(String(v));
+            return String(v);
+          },
+        },
+      );
+    });
     return [
       h.accessor("name", {
         header: "Personel",
         enableHiding: false,
         sortFn: "text",
+        filterFn: textFilter,
         cell: ({ row }) => {
           const e = row.original;
           return (
@@ -210,6 +307,7 @@ export function EmployeesView({
         id: "location",
         header: "Lokasyon",
         sortFn: "text",
+        filterFn: facetFilter,
         cell: ({ row }) =>
           row.original.location ?? <span className="text-foreground-muted">Belirtilmedi</span>,
       }),
@@ -217,6 +315,7 @@ export function EmployeesView({
         id: "manager",
         header: "Yönetici",
         sortFn: "text",
+        filterFn: textFilter,
         cell: ({ row }) => {
           const r = row.original;
           if (r.managerSource === "ambiguous")
@@ -253,34 +352,64 @@ export function EmployeesView({
           ) : null;
         },
       }),
+      ...catalog,
     ];
-  }, [base]);
+  }, [base, fields, labels]);
 
-  const filters = useMemo(
-    () => [
-      {
-        column: "status",
-        title: "Durum",
-        options: Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label })),
-      },
-      {
-        column: "panel",
-        title: "Panel erişimi",
-        options: [
-          { value: "yes", label: "Panele girebilenler" },
-          { value: "no", label: "Yalnızca mobil" },
-        ],
-      },
-      {
-        column: "department",
-        title: "Departman",
-        options: [...new Set((rows ?? []).map((r) => r.department))]
-          .sort((a, b) => a.localeCompare(b, "tr"))
-          .map((d) => ({ value: d, label: d })),
-      },
-    ],
-    [rows],
-  );
+  const filters = useMemo(() => {
+    const facet = (column: string, title: string, values: string[]): DataTableFilter => ({
+      column,
+      title,
+      options: [...new Set(values.filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, "tr"))
+        .map((v) => ({ value: v, label: v })),
+    });
+    const status: DataTableFilter = {
+      column: "status",
+      title: "Durum",
+      options: Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label })),
+    };
+    const panelAccess: DataTableFilter = {
+      column: "panel",
+      title: "Panel erişimi",
+      options: [
+        { value: "yes", label: "Panele girebilenler" },
+        { value: "no", label: "Yalnızca mobil" },
+      ],
+    };
+    const department = facet(
+      "department",
+      "Departman",
+      (rows ?? []).map((r) => r.department),
+    );
+    return {
+      toolbar: [status, panelAccess, department],
+      columns: [
+        { column: "name", title: "Personel", type: "text" as const },
+        department,
+        facet(
+          "location",
+          "Lokasyon",
+          (rows ?? []).map((r) => r.location ?? ""),
+        ),
+        { column: "manager", title: "Yönetici", type: "text" as const },
+        panelAccess,
+        status,
+        ...fields.map((f): DataTableFilter =>
+          f.type === "select"
+            ? {
+                column: f.key,
+                title: f.label,
+                options: [...(labels.get(f.key)?.values() ?? [])].map((l) => ({
+                  value: l,
+                  label: l,
+                })),
+              }
+            : { column: f.key, title: f.label, type: f.type },
+        ),
+      ],
+    };
+  }, [rows, fields, labels]);
 
   const active = rows?.filter((r) => r.status !== "left").length ?? 0;
   const addButton = panel.permissions.has("employees.create") && (
@@ -319,7 +448,10 @@ export function EmployeesView({
         getRowId={(r) => r.id}
         loading={!rows && !failed}
         search={SEARCH}
-        filters={filters}
+        filters={filters.toolbar}
+        columnFilters={filters.columns}
+        hiddenColumns={fields.map((f) => f.key)}
+        storageKey={`motivera:table:${panel.tenantId}:${panel.userId}:personel`}
         initialSort={{ id: "name" }}
         rowClassName={(r) => (r.status === "left" ? "text-foreground-muted" : undefined)}
         empty={{

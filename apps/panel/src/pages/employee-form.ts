@@ -116,6 +116,13 @@ export interface Spec {
   show?: (c: Ctx) => boolean;
   max?: number;
   wide?: boolean;
+  /**
+   * TCKN, IBAN, salary, bank details and special-category data (health, disability, blood group).
+   * Such a field is never listed unless `listable` turns it on (doc §6).
+   */
+  sensitive?: boolean;
+  /** "Listede kullanılabilir": column, filter and sort on the personnel list. Default: !sensitive. */
+  listable?: boolean;
 }
 
 const list = (o: Record<string, string>) => Object.entries(o);

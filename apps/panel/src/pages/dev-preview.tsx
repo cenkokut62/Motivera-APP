@@ -20,6 +20,7 @@ import { PanelContext, type PanelState } from "../lib/panel";
 import { EmployeeCardView } from "./employee-card";
 import type { CardData } from "./employee-form";
 import { type EmployeeRow, EmployeesView } from "./employees";
+import { listFields } from "./employee-list-fields";
 import type { Role } from "./card-roles";
 import { type OrgData, OrganizationView } from "./organization";
 import { type RoleRow, RolesView } from "./roles";
@@ -244,6 +245,8 @@ const employeeRows: EmployeeRow[] = staff.map(([no, first, last, pos, loc, statu
   return {
     id: `e-${i + 1}`,
     name: `${first} ${last}`,
+    first_name: first,
+    last_name: last,
     employeeNo: no,
     title: p.name,
     department: org.departments.find((d) => d.id === p.department_id)!.name,
@@ -252,11 +255,21 @@ const employeeRows: EmployeeRow[] = staff.map(([no, first, last, pos, loc, statu
     managerSource: source as EmployeeRow["managerSource"],
     status,
     panel: i < 2,
+    fields: {
+      employee_no: no,
+      hire_date: `20${18 + i}-0${(i % 9) + 1}-15`,
+      contract_type: i === 5 ? "fixed_term" : "indefinite",
+      work_mode: (["office", "hybrid", "remote", "field"] as const)[i % 4],
+      work_email: `${first.toLocaleLowerCase("tr-TR")}@kayatekstil.com.tr`,
+      mobile_phone: `+90532${String(1234500 + i)}`,
+      children_count: i % 3,
+      city: i % 2 ? "Bursa" : "İstanbul",
+    },
   };
 });
 
 export function PreviewEmployees() {
-  return <EmployeesView panel={panel} rows={employeeRows} />;
+  return <EmployeesView panel={panel} rows={employeeRows} org={org} fields={listFields(true)} />;
 }
 
 export function PreviewEmployeeCard() {
