@@ -312,6 +312,7 @@ export function PreviewEmployees() {
 export function PreviewEmployeeCard() {
   const { employeeId } = useParams();
   const data: CardData = {
+    payrollOn: !employeeId,
     employee: !employeeId
       ? null
       : {

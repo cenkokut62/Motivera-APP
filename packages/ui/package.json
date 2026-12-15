@@ -17,6 +17,7 @@
     "country-flag-icons": "^1.6.20",
     "libphonenumber-js": "^1.13.18",
     "lucide-react": "^1.91.0",
+    "motion": "^15.0.2",
     "radix-ui": "^1.8.4",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3"

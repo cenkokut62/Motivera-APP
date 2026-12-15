@@ -12,6 +12,10 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   cn,
   toast,
 } from "@motivera/ui";
@@ -26,6 +30,7 @@ import {
   ChevronLeft,
   ChevronRight,
   KeyRound,
+  Landmark,
   FileText,
   Flag,
   Hash,
@@ -48,12 +53,15 @@ import {
   UsersRound,
 } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { type PanelState, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import {
   type AccountInfo,
   type CardData,
+  type CardGroup,
+  cardGroups,
+  groupWithError,
   type Ctx,
   EMPLOYEE_KEYS,
   type Form,
@@ -78,12 +86,12 @@ import { CardRolesDialog, loadCardRoles } from "./card-roles";
 import { PayrollSection } from "./payroll-section";
 import { isValidNationalId } from "@motivera/shared";
 
-const SECTION_ICON: Record<string, LucideIcon> = {
-  Kimlik: IdCard,
-  Organizasyon: Network,
-  İstihdam: Briefcase,
-  İletişim: Phone,
-  "Kişisel bilgiler": UserRound,
+const TAB_ICON: Record<string, LucideIcon> = {
+  kimlik: IdCard,
+  organizasyon: Network,
+  istihdam: Briefcase,
+  iletisim: Phone,
+  kisisel: UserRound,
 };
 const SECTION_NOTE: Record<string, string> = {
   Kimlik: "Listelerde ve onay akışlarında görünen ad ve sicil numarası.",
@@ -124,11 +132,21 @@ const FIELD_ICON: Partial<Record<Key, LucideIcon>> = {
 };
 const sectionId = (title: string) =>
   `bolum-${title.toLocaleLowerCase("tr-TR").replace(/\s+/g, "-")}`;
+const PAYROLL_TAB = "ucret";
 const dateFmt = new Intl.DateTimeFormat("tr-TR", {
   day: "numeric",
   month: "long",
   year: "numeric",
 });
+
+/** Small status dot on a tab or step; the label is for screen readers. */
+function Dot({ tone, label }: { tone: "danger" | "primary"; label: string }) {
+  return (
+    <span className={cn("size-2 rounded-full", tone === "danger" ? "bg-danger" : "bg-primary")}>
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
 
 /** Leading field icon: decorative, the label names the field. */
 function withIcon(key: Key, control: ReactNode) {
@@ -296,6 +314,7 @@ export function EmployeeCardView({
   const [sending, setSending] = useState(false);
   const [step, setStep] = useState(0);
   const [reached, setReached] = useState(0);
+  const [params, setParams] = useSearchParams();
   const [nationalId, setNationalId] = useState("");
   const [nationalIdError, setNationalIdError] = useState<string>();
 
@@ -390,11 +409,13 @@ export function EmployeeCardView({
     panel.refresh();
   }
 
-  function jump(title: string) {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document
-      .getElementById(sectionId(title))
-      ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  /** Focus the first wrong field once its tab or step is on screen. */
+  function focusInvalid() {
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() =>
+        formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
+      ),
+    );
   }
 
   function set(k: Key, v: string) {
@@ -441,7 +462,7 @@ export function EmployeeCardView({
     e.preventDefault();
     if (!form) return;
     const all = validate(form, visible);
-    const steps = SECTIONS.filter((sec) => sec.fields.some((x) => visible(x.key)));
+    const steps = cardGroups(visible);
     const here = Math.min(step, steps.length - 1);
     // On the new form each step checks only its own fields; the last step checks everything.
     const found =
@@ -452,7 +473,7 @@ export function EmployeeCardView({
         : all;
     const askId = isNew && data!.payrollOn;
     const idError =
-      askId && (here === steps.length - 1 || steps[here]!.title === "Kimlik")
+      askId && (here === steps.length - 1 || steps[here]!.id === "kimlik")
         ? !nationalId
           ? "T.C. kimlik numarasını yazın"
           : !isValidNationalId(nationalId)
@@ -461,20 +482,15 @@ export function EmployeeCardView({
         : undefined;
     setNationalIdError(idError);
     if (idError && !Object.keys(found).length) {
-      if (isNew) setStep(steps.findIndex((sec) => sec.title === "Kimlik"));
-      requestAnimationFrame(() =>
-        formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
-      );
-      return;
+      setStep(steps.findIndex((g) => g.id === "kimlik"));
+      return focusInvalid();
     }
     setErrors(found);
     if (Object.keys(found).length) {
-      const wrong = steps.findIndex((sec) => sec.fields.some((x) => found[x.key]));
+      const wrong = groupWithError(steps, found);
       if (isNew) setStep(wrong);
-      // The first wrong field may be far below; take the user there.
-      requestAnimationFrame(() =>
-        formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
-      );
+      else openTab(steps[wrong]!.id);
+      focusInvalid();
       return setAlert(isNew ? null : "İşaretli alanları kontrol edin.");
     }
     setAlert(null);
@@ -569,13 +585,27 @@ export function EmployeeCardView({
   const avatarSrc = photo?.url ?? (isNew ? undefined : data.avatarUrl);
   const hasPhoto = Boolean(photo || employee?.avatar_path);
   const canPhoto = isNew || can("employees.edit");
-  const sections = SECTIONS.filter((sec) => sec.fields.some((x) => visible(x.key)));
-  const current = Math.min(step, sections.length - 1);
-  const last = current === sections.length - 1;
-  const shown = isNew ? [sections[current]!] : sections;
-  const dirty = !isNew && JSON.stringify(form) !== JSON.stringify(toForm(data));
-  const hasError = (title: string) =>
-    sections.find((sec) => sec.title === title)?.fields.some((x) => errors[x.key]);
+  const groups = cardGroups(visible);
+  const current = Math.min(step, groups.length - 1);
+  const last = current === groups.length - 1;
+  const saved = toForm(data);
+  const dirty = !isNew && JSON.stringify(form) !== JSON.stringify(saved);
+  const groupError = (g: CardGroup) => g.fields.some((x) => errors[x.key]);
+  const groupDirty = (g: CardGroup) => !isNew && g.fields.some((x) => form[x.key] !== saved[x.key]);
+  const showPayroll = !isNew && can("employees.payroll.view");
+  const tabIds = [...groups.map((g) => g.id), ...(showPayroll ? [PAYROLL_TAB] : [])];
+  const asked = params.get("sekme");
+  const tab = asked && tabIds.includes(asked) ? asked : tabIds[0]!;
+  function openTab(id: string) {
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("sekme", id);
+        return next;
+      },
+      { replace: true },
+    );
+  }
   const manager = data.people.find(
     (p) => p.id === (form.manager_employee_id || data.manager?.manager_employee_id),
   );
@@ -623,13 +653,77 @@ export function EmployeeCardView({
             </Button>
           )}
         </div>
-        <p className="text-[13px] text-foreground-muted">
-          JPEG, PNG veya WebP. Kare olarak kırpılır.
-        </p>
+        {isNew && (
+          <p className="text-[13px] text-foreground-muted">
+            JPEG, PNG veya WebP. Kare olarak kırpılır.
+          </p>
+        )}
       </div>
     </div>
   ) : (
     <Avatar name={name} id={employee?.id ?? "new"} size={64} src={avatarSrc} />
+  );
+
+  const groupBody = (g: CardGroup) => (
+    <div className="flex flex-col divide-y divide-border rounded-card border border-border bg-background">
+      {g.sections.map((section) => (
+        <section
+          key={section.title}
+          aria-labelledby={`${sectionId(section.title)}-title`}
+          className="p-5 sm:p-6"
+        >
+          <div className="mb-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h2
+              id={`${sectionId(section.title)}-title`}
+              className="font-heading text-base font-semibold tracking-[-0.01em]"
+            >
+              {section.title}
+            </h2>
+            <p className="text-[13px] text-foreground-muted">{SECTION_NOTE[section.title]}</p>
+          </div>
+          {isNew && section.title === "Kimlik" && <div className="mb-5">{photoBlock}</div>}
+          {section.title === "Organizasyon" && ambiguous && (
+            <Alert tone="info" title="Yönetici belirsiz" className="mb-5">
+              Bağlı olduğu pozisyonda kimse yok ya da birden çok kişi var. Doğrudan yönetici seçin.
+            </Alert>
+          )}
+          <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {isNew && section.title === "Kimlik" && data.payrollOn && (
+              <Field
+                label="T.C. kimlik no"
+                hint="Şifreli saklanır, kartta maskeli görünür."
+                error={nationalIdError}
+              >
+                {(p) => (
+                  <Input
+                    {...p}
+                    inputMode="numeric"
+                    autoComplete="off"
+                    maxLength={11}
+                    value={nationalId}
+                    onChange={(e) => {
+                      setNationalId(e.target.value.replace(/\D/g, ""));
+                      setNationalIdError(undefined);
+                    }}
+                  />
+                )}
+              </Field>
+            )}
+            {section.fields.map((x) => (
+              <Field
+                key={x.key}
+                label={isRequired(x, form) ? x.label : `${x.label} (isteğe bağlı)`}
+                hint={x.hint}
+                error={errors[x.key]}
+                className={cn(x.wide && "sm:col-span-2")}
+              >
+                {(p) => renderControl(x, p, ctx, set, !editable(x.key))}
+              </Field>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
   );
 
   return (
@@ -652,155 +746,80 @@ export function EmployeeCardView({
       }
       actions={back}
     >
-      <form
-        ref={formRef}
-        onSubmit={submit}
-        noValidate
-        className="grid gap-6 lg:grid-cols-[13.5rem_minmax(0,52rem)] lg:gap-10"
-      >
-        <nav
-          aria-label={isNew ? "Adımlar" : "Bölümler"}
-          className="lg:sticky lg:top-6 lg:self-start"
-        >
-          {isNew && (
-            <div className="flex flex-col gap-2 lg:hidden">
-              <p className="text-sm text-foreground-muted">
-                Adım {current + 1} / {sections.length} ·{" "}
-                <span className="font-medium text-foreground">{sections[current]!.title}</span>
-              </p>
-              <div className="h-1.5 overflow-hidden rounded-full bg-surface-muted">
-                <div
-                  className="h-full rounded-full bg-primary transition-[width] duration-200"
-                  style={{ width: `${((current + 1) / sections.length) * 100}%` }}
-                />
-              </div>
-            </div>
-          )}
-          <ol className="hidden flex-col gap-1 lg:flex">
-            {sections.map((sec, i) => {
-              const Icon = SECTION_ICON[sec.title] ?? FileText;
-              const active = isNew && i === current;
-              const done = isNew && i < current;
-              const reachable = !isNew || i <= reached;
-              return (
-                <li key={sec.title}>
-                  <button
-                    type="button"
-                    disabled={!reachable}
-                    aria-current={active ? "step" : undefined}
-                    onClick={() => (isNew ? setStep(i) : jump(sec.title))}
-                    className={cn(
-                      "flex w-full items-center gap-3 rounded-control px-3 py-2 text-left text-sm transition-colors duration-(--duration-micro)",
-                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      active
-                        ? "bg-accent-soft font-medium text-on-accent-soft"
-                        : "text-foreground-muted hover:bg-surface-muted hover:text-foreground",
-                      !reachable &&
-                        "cursor-not-allowed hover:bg-transparent hover:text-foreground-muted",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "grid size-7 shrink-0 place-items-center rounded-full border text-xs tabular-nums",
-                        active
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : done
-                            ? "border-primary/40 text-primary"
-                            : "border-border bg-background",
-                      )}
-                    >
-                      {done ? (
-                        <Check className="size-3.5" />
-                      ) : isNew ? (
-                        i + 1
-                      ) : (
-                        <Icon className="size-3.5" />
-                      )}
-                    </span>
-                    <span className="flex-1 truncate">{sec.title}</span>
-                    {hasError(sec.title) && (
-                      <span className="size-2 rounded-full bg-danger">
-                        <span className="sr-only">hatalı alan var</span>
-                      </span>
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
-
-        <div className="flex min-w-0 flex-col gap-6">
+      <form ref={formRef} onSubmit={submit} noValidate>
+        <div className="flex min-w-0 flex-col gap-4">
           {alert && <Alert>{alert}</Alert>}
           {!isNew && (
-            <div className="flex flex-col gap-5 rounded-card border border-border bg-background p-5 sm:grid sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
+            <div className="grid gap-4 rounded-card border border-border bg-background p-4 sm:p-5 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-8">
               {photoBlock}
-              <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:text-right">
-                <dt className="text-foreground-muted">Sicil no</dt>
-                <dd className="tabular-nums">{form.employee_no}</dd>
-                <dt className="text-foreground-muted">İşe giriş</dt>
-                <dd className="tabular-nums">
-                  {form.hire_date ? dateFmt.format(new Date(form.hire_date)) : "—"}
-                </dd>
-                <dt className="text-foreground-muted">Yönetici</dt>
-                <dd className="truncate">
-                  {manager ? fullName(manager) : ambiguous ? "Belirsiz" : "Yok"}
-                </dd>
+              <dl className="flex flex-wrap gap-x-8 gap-y-3 text-sm lg:flex-nowrap">
+                {(
+                  [
+                    ["Sicil no", form.employee_no || "—"],
+                    ["İşe giriş", form.hire_date ? dateFmt.format(new Date(form.hire_date)) : "—"],
+                    ["Yönetici", manager ? fullName(manager) : ambiguous ? "Belirsiz" : "Yok"],
+                  ] as const
+                ).map(([k, v]) => (
+                  <div key={k} className="flex min-w-0 flex-col gap-0.5">
+                    <dt className="text-[13px] text-foreground-muted">{k}</dt>
+                    <dd className="truncate font-medium tabular-nums">{v}</dd>
+                  </div>
+                ))}
               </dl>
-              {data.account && (
-                <div className="flex flex-col gap-3 border-t border-border pt-4 sm:col-span-full sm:flex-row sm:items-center sm:justify-between">
-                  <p className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="text-foreground-muted">Hesap</span>
-                    {account.tone ? (
-                      <Badge tone={account.tone} dot>
-                        {account.label}
-                      </Badge>
-                    ) : (
-                      <span>{account.label}</span>
-                    )}
-                    <span className="text-foreground-muted">{account.note}</span>
-                  </p>
-                  {account.action && (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      onClick={sendCode}
-                      disabled={sending}
-                    >
-                      <Send />
-                      {account.action}
-                    </Button>
+              {(data.account || data.roles) && (
+                <div className="flex flex-col gap-2 border-t border-border pt-4 text-sm lg:items-end lg:border-t-0 lg:pt-0">
+                  {data.account && (
+                    <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+                      <span className="text-foreground-muted">Hesap</span>
+                      {account.tone ? (
+                        <Badge tone={account.tone} dot>
+                          {account.label}
+                        </Badge>
+                      ) : (
+                        <span>{account.label}</span>
+                      )}
+                      {account.action && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={sendCode}
+                          disabled={sending}
+                          title={account.note}
+                        >
+                          <Send />
+                          {account.action}
+                        </Button>
+                      )}
+                    </div>
                   )}
-                </div>
-              )}
-              {data.roles && (
-                <div className="flex flex-col gap-3 border-t border-border pt-4 sm:col-span-full sm:flex-row sm:items-center sm:justify-between">
-                  <p className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="text-foreground-muted">Roller</span>
-                    {data.roles.isOwner ? (
-                      <span>Firma sahibi, tüm yetkiler</span>
-                    ) : data.roles.assigned.length === 0 ? (
-                      <span>Rol yok</span>
-                    ) : (
-                      data.roles.options
-                        .filter((r) => data.roles!.assigned.includes(r.id))
-                        .map((r) => <Badge key={r.id}>{r.name}</Badge>)
-                    )}
-                    <Badge tone={panelRole ? "success" : undefined} dot>
-                      {panelRole ? "Panele girer" : "Yalnızca mobil"}
-                    </Badge>
-                  </p>
-                  {can("members.edit") && !left && !data.roles.isOwner && (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => setRolesOpen(true)}
-                    >
-                      <KeyRound />
-                      Rolleri düzenle
-                    </Button>
+                  {data.roles && (
+                    <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+                      <span className="text-foreground-muted">Roller</span>
+                      {data.roles.isOwner ? (
+                        <span>Firma sahibi</span>
+                      ) : data.roles.assigned.length === 0 ? (
+                        <span>Rol yok</span>
+                      ) : (
+                        data.roles.options
+                          .filter((r) => data.roles!.assigned.includes(r.id))
+                          .map((r) => <Badge key={r.id}>{r.name}</Badge>)
+                      )}
+                      <Badge tone={panelRole ? "success" : undefined} dot>
+                        {panelRole ? "Panele girer" : "Yalnızca mobil"}
+                      </Badge>
+                      {can("members.edit") && !left && !data.roles.isOwner && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setRolesOpen(true)}
+                        >
+                          <KeyRound />
+                          Rolleri düzenle
+                        </Button>
+                      )}
+                    </div>
                   )}
                 </div>
               )}
@@ -808,97 +827,107 @@ export function EmployeeCardView({
           )}
           {unverified && (
             <Alert tone="info" title="İşe giriş tarihi doğrulanmadı">
-              <span className="flex flex-col gap-3">
+              <span className="flex flex-wrap items-center justify-between gap-3">
                 Kayıt tarihi varsayıldı. İzin hakedişi bu tarihe dayanır: doğruysa onaylayın,
-                değilse İstihdam bölümünde düzeltin.
+                değilse İstihdam sekmesinde düzeltin.
                 {can("employees.edit") && (
-                  <span>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => void confirmHireDate()}
-                    >
-                      <Check />
-                      Tarih doğru
-                    </Button>
-                  </span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => void confirmHireDate()}
+                  >
+                    <Check />
+                    Tarih doğru
+                  </Button>
                 )}
               </span>
             </Alert>
           )}
 
-          {shown.map((section) => {
-            const fields = section.fields.filter((x) => visible(x.key));
-            return (
-              <section
-                key={section.title}
-                id={sectionId(section.title)}
-                aria-labelledby={`${sectionId(section.title)}-title`}
-                className="scroll-mt-6 rounded-card border border-border bg-background p-5 sm:p-6"
-              >
-                <div className="mb-5 flex flex-col gap-1">
-                  {isNew && (
-                    <p className="hidden text-xs font-medium tracking-wide text-foreground-muted uppercase lg:block">
-                      Adım {current + 1} / {sections.length}
-                    </p>
-                  )}
-                  <h2
-                    id={`${sectionId(section.title)}-title`}
-                    className="font-heading text-lg font-semibold tracking-[-0.01em]"
-                  >
-                    {section.title}
-                  </h2>
-                  <p className="text-sm text-foreground-muted">{SECTION_NOTE[section.title]}</p>
-                </div>
-                {isNew && section.title === "Kimlik" && <div className="mb-5">{photoBlock}</div>}
-                {isNew && section.title === "Kimlik" && data.payrollOn && (
-                  <div className="mb-5 grid sm:grid-cols-2">
-                    <Field
-                      label="T.C. kimlik no"
-                      hint="Şifreli saklanır, kartta maskeli görünür."
-                      error={nationalIdError}
+          {isNew ? (
+            <>
+              <ol aria-label="Adımlar" className="flex items-center gap-2 overflow-x-auto pb-1">
+                {groups.map((g, i) => {
+                  const active = i === current;
+                  const done = i < current;
+                  return (
+                    <li key={g.id} className="flex shrink-0 items-center gap-2">
+                      {i > 0 && <span aria-hidden className="h-px w-6 bg-border-strong" />}
+                      <button
+                        type="button"
+                        disabled={i > reached}
+                        aria-current={active ? "step" : undefined}
+                        onClick={() => setStep(i)}
+                        className={cn(
+                          "flex items-center gap-2 rounded-control px-2 py-1.5 text-sm transition-colors duration-(--duration-micro)",
+                          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          active ? "font-medium text-foreground" : "text-foreground-muted",
+                          i <= reached && !active && "hover:text-foreground",
+                          i > reached && "cursor-not-allowed",
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "grid size-7 shrink-0 place-items-center rounded-full border text-xs tabular-nums",
+                            active
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : done
+                                ? "border-primary/40 text-primary"
+                                : "border-border bg-background",
+                          )}
+                        >
+                          {done ? <Check className="size-3.5" /> : i + 1}
+                        </span>
+                        {g.label}
+                        {groupError(g) && <Dot tone="danger" label="hatalı alan var" />}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+              {groupBody(groups[current]!)}
+            </>
+          ) : (
+            <Tabs value={tab} onValueChange={openTab}>
+              <TabsList aria-label="Kart bölümleri" className="w-fit max-w-full">
+                {groups.map((g) => {
+                  const Icon = TAB_ICON[g.id] ?? FileText;
+                  return (
+                    <TabsTrigger
+                      key={g.id}
+                      value={g.id}
+                      icon={<Icon />}
+                      marker={
+                        groupError(g) ? (
+                          <Dot tone="danger" label="hatalı alan var" />
+                        ) : groupDirty(g) ? (
+                          <Dot tone="primary" label="kaydedilmemiş değişiklik var" />
+                        ) : null
+                      }
                     >
-                      {(p) => (
-                        <Input
-                          {...p}
-                          inputMode="numeric"
-                          autoComplete="off"
-                          maxLength={11}
-                          value={nationalId}
-                          onChange={(e) => {
-                            setNationalId(e.target.value.replace(/\D/g, ""));
-                            setNationalIdError(undefined);
-                          }}
-                        />
-                      )}
-                    </Field>
-                  </div>
+                      {g.label}
+                    </TabsTrigger>
+                  );
+                })}
+                {showPayroll && (
+                  <TabsTrigger value={PAYROLL_TAB} icon={<Landmark />}>
+                    Ücret ve banka
+                  </TabsTrigger>
                 )}
-                {section.title === "Organizasyon" && ambiguous && (
-                  <Alert tone="info" title="Yönetici belirsiz" className="mb-5">
-                    Bağlı olduğu pozisyonda kimse yok ya da birden çok kişi var. Doğrudan yönetici
-                    seçin.
-                  </Alert>
-                )}
-                <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
-                  {fields.map((x) => (
-                    <Field
-                      key={x.key}
-                      label={isRequired(x, form) ? x.label : `${x.label} (isteğe bağlı)`}
-                      hint={x.hint}
-                      error={errors[x.key]}
-                      className={cn(x.wide && "sm:col-span-2")}
-                    >
-                      {(p) => renderControl(x, p, ctx, set, !editable(x.key))}
-                    </Field>
-                  ))}
-                </div>
-              </section>
-            );
-          })}
-
-          {!isNew && <PayrollSection panel={panel} employeeId={employee.id} name={name} />}
+              </TabsList>
+              {groups.map((g) => (
+                <TabsContent key={g.id} value={g.id}>
+                  {groupBody(g)}
+                </TabsContent>
+              ))}
+              {showPayroll && (
+                <TabsContent value={PAYROLL_TAB}>
+                  <PayrollSection panel={panel} employeeId={employee.id} name={name} />
+                </TabsContent>
+              )}
+            </Tabs>
+          )}
 
           {isNew ? (
             <div className="flex flex-wrap items-center justify-between gap-2">

@@ -329,3 +329,34 @@ export function validate(f: Form, visible: (k: Key) => boolean) {
     e.children_count = "0 ile 30 arasında";
   return e;
 }
+
+/** Card tabs (and the steps of the new-card form): each SECTIONS title belongs to exactly one tab. */
+export const CARD_TABS: { id: string; label: string; sections: string[] }[] = [
+  { id: "kimlik", label: "Kimlik", sections: ["Kimlik"] },
+  { id: "organizasyon", label: "Organizasyon", sections: ["Organizasyon"] },
+  { id: "istihdam", label: "İstihdam", sections: ["İstihdam"] },
+  { id: "iletisim", label: "İletişim", sections: ["İletişim"] },
+  { id: "kisisel", label: "Kişisel", sections: ["Kişisel bilgiler"] },
+];
+
+export interface CardGroup {
+  id: string;
+  label: string;
+  sections: { title: string; fields: Spec[] }[];
+  fields: Spec[];
+}
+
+/** Tabs with their visible fields; a tab with nothing visible is left out. */
+export function cardGroups(visible: (k: Key) => boolean, sections = SECTIONS): CardGroup[] {
+  return CARD_TABS.map((t) => {
+    const own = sections
+      .filter((s) => t.sections.includes(s.title))
+      .map((s) => ({ ...s, fields: s.fields.filter((x) => visible(x.key)) }))
+      .filter((s) => s.fields.length);
+    return { id: t.id, label: t.label, sections: own, fields: own.flatMap((s) => s.fields) };
+  }).filter((g) => g.sections.length);
+}
+
+/** Index of the first tab holding an error, or -1. */
+export const groupWithError = (groups: CardGroup[], errors: Partial<Record<Key, string>>) =>
+  groups.findIndex((g) => g.fields.some((x) => errors[x.key]));
