@@ -35,6 +35,7 @@ function setup(overrides: Partial<PlansBackend> = {}, polarOverrides: Partial<Po
     updateProduct: vi.fn(async () => undefined),
     createCheckout: vi.fn(),
     portalUrl: vi.fn(),
+    updateSeats: vi.fn(),
     ...polarOverrides,
   };
   const app = createApp({
