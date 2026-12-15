@@ -26,7 +26,7 @@ import {
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router";
 import emblem from "../../../../brand/motivera-emblem.svg";
-import logo from "../../../../brand/motivera-logo-on-light.svg";
+import { Logo } from "../lib/logo";
 import { PanelContext, type PanelState, useAccessChanges, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 
@@ -103,7 +103,7 @@ export function PanelFrame({
   return (
     <TooltipProvider>
       <AppShell
-        brand={<img src={logo} alt="Motivera" className="h-7 w-auto" />}
+        brand={<Logo className="h-7 w-auto" />}
         mark={<img src={emblem} alt="Motivera" className="size-8" />}
         workspace={{ name: panel.tenantName, detail: `panel.motivera.app/${panel.slug}` }}
         groups={groups}

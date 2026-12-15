@@ -149,7 +149,7 @@ export function OrgChart({
   return (
     <Ctx.Provider value={{ data, canEdit, locationId, onAddPosition }}>
       <div className="flex flex-col overflow-hidden rounded-shell bg-surface shadow-(--shadow-shell) ring-1 ring-border/70 lg:flex-row">
-        <div className="relative h-[62vh] min-h-[26rem] min-w-0 bg-background lg:flex-1 lg:h-[72vh]">
+        <div className="relative h-[62vh] min-h-[26rem] min-w-0 bg-background lg:flex-1 lg:h-[calc(100dvh-25rem)]">
           <ReactFlow
             nodes={nodes}
             edges={edges}

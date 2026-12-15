@@ -637,7 +637,7 @@ export function EmployeeCardView({
   const photoBlock = canPhoto ? (
     <div className="flex items-center gap-4">
       {avatarSrc || !isNew ? (
-        <Avatar name={name} id={employee?.id ?? "new"} size={64} src={avatarSrc} />
+        <Avatar name={name} id={employee?.id ?? "new"} size={isNew ? 64 : 48} src={avatarSrc} />
       ) : (
         <button
           type="button"
@@ -685,10 +685,11 @@ export function EmployeeCardView({
       </div>
     </div>
   ) : (
-    <Avatar name={name} id={employee?.id ?? "new"} size={64} src={avatarSrc} />
+    <Avatar name={name} id={employee?.id ?? "new"} size={isNew ? 64 : 48} src={avatarSrc} />
   );
 
-  const groupBody = (g: CardGroup) => (
+  /** stacked: at most two fields per row, for a tab that shares its width with other blocks. */
+  const groupBody = (g: CardGroup, stacked = false) => (
     <div className="flex flex-col divide-y divide-border rounded-card border border-border bg-background">
       {g.sections.map((section) => (
         <section
@@ -707,11 +708,19 @@ export function EmployeeCardView({
           </div>
           {isNew && section.title === "Kimlik" && <div className="mb-5">{photoBlock}</div>}
           {section.title === "Organizasyon" && ambiguous && (
-            <Alert tone="info" title="Yönetici belirsiz" className="mb-5">
-              Bağlı olduğu pozisyonda kimse yok ya da birden çok kişi var. Doğrudan yönetici seçin.
+            <Alert tone="info" className="mb-4 py-2">
+              <span className="font-semibold text-foreground">Yönetici belirsiz.</span> Bağlı olduğu
+              pozisyonda kimse yok ya da birden çok kişi var. Doğrudan yönetici seçin.
             </Alert>
           )}
-          <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div
+            className={cn(
+              "grid gap-x-4 gap-y-5",
+              stacked
+                ? "grid-flow-row-dense sm:grid-cols-2"
+                : "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
+            )}
+          >
             {isNew && section.title === "Kimlik" && data.payrollOn && (
               <Field
                 label="T.C. kimlik no"
@@ -774,7 +783,7 @@ export function EmployeeCardView({
         <div className="flex min-w-0 flex-col gap-4">
           {alert && <Alert>{alert}</Alert>}
           {!isNew && (
-            <div className="grid gap-4 rounded-card border border-border bg-background p-4 sm:p-5 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-8">
+            <div className="grid gap-4 rounded-card border border-border bg-background p-4 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-8">
               {photoBlock}
               <dl className="flex flex-wrap gap-x-8 gap-y-3 text-sm lg:flex-nowrap">
                 {(
@@ -863,10 +872,15 @@ export function EmployeeCardView({
             </div>
           )}
           {unverified && (
-            <Alert tone="info" title="İşe giriş tarihi doğrulanmadı">
-              <span className="flex flex-wrap items-center justify-between gap-3">
-                Kayıt tarihi varsayıldı. İzin hakedişi bu tarihe dayanır: doğruysa onaylayın,
-                değilse İstihdam sekmesinde düzeltin.
+            <Alert tone="info" className="py-2">
+              <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <span>
+                  <span className="font-semibold text-foreground">
+                    İşe giriş tarihi doğrulanmadı.
+                  </span>{" "}
+                  İzin hakedişi bu tarihe dayanır: doğruysa onaylayın, değilse İstihdam sekmesinde
+                  düzeltin.
+                </span>
                 {can("employees.edit") && (
                   <Button
                     type="button"
@@ -960,16 +974,20 @@ export function EmployeeCardView({
               </TabsList>
               {groups.map((g) => (
                 <TabsContent key={g.id} value={g.id}>
-                  {groupBody(g)}
-                  {g.id === "egitim" && (
-                    <div className="mt-4">
+                  {g.id === "egitim" ? (
+                    // Fields, languages and certificates side by side: the tab fits without scrolling.
+                    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]">
+                      {groupBody(g, true)}
                       <SkillsSection
                         panel={panel}
                         employeeId={employee.id}
                         name={name}
                         initial={data.skills}
+                        className="contents"
                       />
                     </div>
+                  ) : (
+                    groupBody(g)
                   )}
                 </TabsContent>
               ))}

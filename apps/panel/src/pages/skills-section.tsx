@@ -76,12 +76,15 @@ export function SkillsSection({
   employeeId,
   name,
   initial,
+  className = "grid gap-4 lg:grid-cols-2",
 }: {
   panel: PanelState;
   employeeId: string;
   name: string;
   /** Dev preview only: sample rows instead of a load. */
   initial?: { languages: Language[]; certificates: Certificate[] };
+  /** The card lays the two blocks into its own grid with "contents". */
+  className?: string;
 }) {
   const canEdit = panel.permissions.has("employees.edit");
   const [languages, setLanguages] = useState<Language[] | undefined>(initial?.languages);
@@ -136,7 +139,7 @@ export function SkillsSection({
     );
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className={className}>
       <Block
         title="Yabancı diller"
         empty="Dil eklenmedi."
@@ -232,7 +235,7 @@ function Block({
   children: ReactNode[];
 }) {
   return (
-    <section className="flex flex-col gap-2 rounded-card border border-border bg-background p-5">
+    <section className="flex flex-col gap-2 rounded-card border border-border bg-background p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <h3 className="font-heading text-sm font-semibold">{title}</h3>
         {onAdd && (

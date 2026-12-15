@@ -32,7 +32,7 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "../lib";
 import { Button } from "./button";
 import { Checkbox } from "./checkbox";
@@ -166,6 +166,7 @@ export function DataTable<T extends RowData>({
   empty,
   caption,
   rowClassName,
+  fitViewport = false,
 }: {
   data: T[];
   columns: DataTableColumn<T>[];
@@ -195,6 +196,8 @@ export function DataTable<T extends RowData>({
   /** Accessible name of the table. */
   caption: string;
   rowClassName?: (row: T) => string | undefined;
+  /** Keep the page from scrolling: rows scroll inside the table under a sticky header. */
+  fitViewport?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const rows = useMemo(() => {
@@ -243,6 +246,22 @@ export function DataTable<T extends RowData>({
   const to = Math.min(filtered, (pageIndex + 1) * size);
   const hideable = table.getAllLeafColumns().filter((c) => c.getCanHide());
   const visibleCount = table.getVisibleLeafColumns().length;
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [maxBody, setMaxBody] = useState<number>();
+  useLayoutEffect(() => {
+    if (!fitViewport) return;
+    const fit = () => {
+      const el = bodyRef.current;
+      if (!el || window.innerWidth < 1024) return setMaxBody(undefined);
+      // Room below the rows: the pager row and the page's bottom padding.
+      setMaxBody(
+        Math.max(280, window.innerHeight - el.getBoundingClientRect().top - window.scrollY - 104),
+      );
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [fitViewport, loading]);
 
   return (
     <div className="flex min-w-0 flex-col overflow-hidden rounded-shell bg-background shadow-(--shadow-shell) ring-1 ring-border/70">
@@ -317,10 +336,14 @@ export function DataTable<T extends RowData>({
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <div
+        ref={bodyRef}
+        className={cn("overflow-x-auto", maxBody && "overflow-y-auto")}
+        style={maxBody ? { maxHeight: maxBody } : undefined}
+      >
         <table className="w-full border-collapse text-left text-sm">
           <caption className="sr-only">{caption}</caption>
-          <thead className="bg-surface/70">
+          <thead className={maxBody ? "sticky top-0 z-[1] bg-surface" : "bg-surface/70"}>
             {table.getHeaderGroups().map((group) => (
               <tr key={group.id} className="border-b border-border/70">
                 {group.headers.map((header) => {

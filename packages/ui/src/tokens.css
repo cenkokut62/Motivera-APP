@@ -4,6 +4,9 @@
  * Requires Tailwind v4 (`@import "tailwindcss"` before this file).
  */
 
+/* Dark theme follows the root class or data-theme, not the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
 :root {
   /* Primitive: brand (values from brand/ logo SVGs) */
   --mv-navy-950: #06123c;
