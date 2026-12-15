@@ -36779,6 +36779,7 @@ var sha2562 = (v) => createHash("sha256").update(v).digest("hex");
 var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 var PHONE = /^\+[1-9]\d{7,14}$/;
 var BULK = 25;
+var IMPORT = 25;
 var str = (v) => typeof v === "string" && v.trim() !== "" ? v.trim() : null;
 var isObject2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 function accountsRoutes(backend, sendMail, sendSms, panelUrl, tempCodeSecret, now, sleep2 = (ms) => new Promise((r) => setTimeout(r, ms))) {
@@ -36832,27 +36833,22 @@ function accountsRoutes(backend, sendMail, sendSms, panelUrl, tempCodeSecret, no
     await backend.markNotified(issued.userId, notice === "sent" ? null : notice);
     return notice;
   }
-  app2.post("/:slug/employees", async (c) => {
-    if (!backend || !tempCodeSecret) return c.json({ error: "unavailable" }, 503);
-    const ctx = await context(c);
-    if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
-    if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
-    const body = await c.req.json().catch(() => null);
-    if (!isObject2(body) || !isObject2(body.employee) || !isObject2(body.personal))
-      return c.json({ error: "validation" }, 400);
-    const { employee, personal } = body;
+  async function createOne(ctx, row, notifyNow) {
+    if (!isObject2(row) || !isObject2(row.employee) || !isObject2(row.personal))
+      return { status: 400, body: { error: "validation" } };
+    const { employee, personal } = row;
     const phone = str(personal.mobile_phone);
-    if (!phone || !PHONE.test(phone)) return c.json({ error: "validation" }, 400);
+    if (!phone || !PHONE.test(phone)) return { status: 400, body: { error: "validation" } };
     const email3 = (str(employee.work_email) ?? str(personal.personal_email))?.toLowerCase() ?? null;
     const match2 = await backend.resolveAccount(email3, phone);
-    if (match2.result === "conflict") return c.json({ error: "account_conflict" }, 409);
+    if (match2.result === "conflict") return { status: 409, body: { error: "account_conflict" } };
     const newAccount = match2.result === "new";
     const userId = newAccount ? await backend.createUser({
       email: email3,
       phone,
       fullName: [str(employee.first_name), str(employee.last_name)].filter(Boolean).join(" ")
     }) : match2.userId;
-    if (!userId) return c.json({ error: "account_conflict" }, 409);
+    if (!userId) return { status: 409, body: { error: "account_conflict" } };
     let card;
     try {
       card = await backend.createCard({ ...ctx, userId, newAccount, employee, personal });
@@ -36863,10 +36859,10 @@ function accountsRoutes(backend, sendMail, sendSms, panelUrl, tempCodeSecret, no
       if (newAccount)
         await backend.deleteUser(userId).catch(() => console.error("account_compensation_failed"));
       const { code, message } = card.error;
-      return c.json(
-        { error: "save_failed", code, message: code === "unknown" ? "" : message },
-        400
-      );
+      return {
+        status: 400,
+        body: { error: "save_failed", code, message: code === "unknown" ? "" : message }
+      };
     }
     if (!newAccount) {
       if (email3 && sendMail)
@@ -36874,13 +36870,36 @@ function accountsRoutes(backend, sendMail, sendSms, panelUrl, tempCodeSecret, no
           tenantName: ctx.tenantName,
           loginUrl: `${panelUrl}/${ctx.slug}`
         }).catch((err) => console.error("member_added_failed", err.message));
-      return c.json({ id: card.id, account: "linked" }, 201);
+      return { status: 201, body: { id: card.id, account: "linked" } };
     }
+    if (!notifyNow) return { status: 201, body: { id: card.id, account: "created" } };
     const notice = await notify(ctx, card.id).catch((err) => {
       console.error("account_notice_failed", err.message);
       return "send_failed";
     });
-    return c.json({ id: card.id, account: "created", notice }, 201);
+    return { status: 201, body: { id: card.id, account: "created", notice } };
+  }
+  app2.post("/:slug/employees", async (c) => {
+    if (!backend || !tempCodeSecret) return c.json({ error: "unavailable" }, 503);
+    const ctx = await context(c);
+    if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
+    if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
+    const body = await c.req.json().catch(() => null);
+    const r = await createOne(ctx, body, true);
+    return c.json(r.body, r.status);
+  });
+  app2.post("/:slug/employees/import", async (c) => {
+    if (!backend || !tempCodeSecret) return c.json({ error: "unavailable" }, 503);
+    const ctx = await context(c);
+    if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
+    if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
+    const body = await c.req.json().catch(() => null);
+    const rows = isObject2(body) && Array.isArray(body.rows) ? body.rows : null;
+    if (!rows || rows.length === 0 || rows.length > IMPORT)
+      return c.json({ error: "validation" }, 400);
+    const results = [];
+    for (const row of rows) results.push((await createOne(ctx, row, false)).body);
+    return c.json({ results });
   });
   app2.post("/:slug/employees/:employeeId/temp-code", async (c) => {
     if (!backend || !tempCodeSecret) return c.json({ error: "unavailable" }, 503);
