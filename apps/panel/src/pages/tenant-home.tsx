@@ -12,6 +12,7 @@ import {
   type NavGroup,
   Page,
   Toaster,
+  ThemeToggle,
   TooltipProvider,
 } from "@motivera/ui";
 import {
@@ -140,27 +141,32 @@ export function PanelFrame({
           />
         }
         actions={
-          <DropdownMenu>
-            <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 transition-colors hover:bg-surface-muted">
-              <Avatar name={name} id={panel.userId} size={34} src={avatar} />
-              <span className="hidden max-w-40 truncate text-sm font-medium md:block">{name}</span>
-              <ChevronDown className="hidden size-4 text-foreground-muted md:block" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-64">
-              <div className="flex items-center gap-3 px-2.5 py-2">
-                <Avatar name={name} id={panel.userId} size={36} src={avatar} />
-                <span className="flex min-w-0 flex-col">
-                  <span className="truncate text-sm font-semibold">{name}</span>
-                  <span className="truncate text-xs text-foreground-muted">{panel.email}</span>
+          <>
+            <ThemeToggle />
+            <DropdownMenu>
+              <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 transition-colors hover:bg-surface-muted">
+                <Avatar name={name} id={panel.userId} size={34} src={avatar} />
+                <span className="hidden max-w-40 truncate text-sm font-medium md:block">
+                  {name}
                 </span>
-              </div>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={onSignOut}>
-                <LogOut />
-                Çıkış yap
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                <ChevronDown className="hidden size-4 text-foreground-muted md:block" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64">
+                <div className="flex items-center gap-3 px-2.5 py-2">
+                  <Avatar name={name} id={panel.userId} size={36} src={avatar} />
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate text-sm font-semibold">{name}</span>
+                    <span className="truncate text-xs text-foreground-muted">{panel.email}</span>
+                  </span>
+                </div>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={onSignOut}>
+                  <LogOut />
+                  Çıkış yap
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
         }
       >
         <TrialNotice panel={panel} />
