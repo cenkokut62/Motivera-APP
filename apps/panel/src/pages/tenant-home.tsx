@@ -22,7 +22,6 @@ import {
   LogOut,
   Network,
   ShieldCheck,
-  Users,
 } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router";
@@ -49,13 +48,6 @@ const NAV: {
     group: "Şirket",
   },
   { to: "organizasyon", label: "Organizasyon", icon: <Network />, group: "Şirket" },
-  {
-    to: "yetkililer",
-    label: "Yetkililer",
-    icon: <Users />,
-    permission: "members.view",
-    group: "Yönetim",
-  },
   {
     to: "roller",
     label: "Roller ve yetkiler",

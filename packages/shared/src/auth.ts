@@ -32,18 +32,6 @@ export const newPasswordSchema = z
     message: "Şifreler aynı değil",
   });
 
-/**
- * Panel access from a personnel card (BFF POST /v1/tenants/:slug/employees/:employeeId/access).
- * At least one role must hold panel.access; the BFF checks that.
- */
-export const cardInviteSchema = z.object({
-  email: emailSchema,
-  roleIds: z.array(z.uuid()).min(1, "En az bir rol seçin").max(20),
-});
-
-/** Invitation acceptance (BFF POST /v1/tenants/:slug/invitations/accept): the e-mailed token. */
-export const acceptInviteSchema = z.object({ token: z.string().regex(/^[\w-]{43}$/) });
-
 /** First sign-in after a temporary code (BFF POST /v1/auth/set-password): the ticket from login. */
 export const setPasswordSchema = z.object({
   ticket: z.string().regex(/^[\w-]{43}$/),

@@ -27,7 +27,6 @@ function setup(overrides: Partial<BillingBackend> = {}) {
   const app = createApp({
     signup: null,
     auth: null,
-    members: null,
     billing: backend,
     polar,
     polarWebhookSecret: SECRET,

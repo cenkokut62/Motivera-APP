@@ -36,7 +36,6 @@ function setup(overrides: Partial<AccountsBackend> = {}, sms: SendSms | null = n
   const app = createApp({
     signup: null,
     auth: null,
-    members: null,
     accounts: backend,
     tempCodeSecret: "test-secret",
     sendMail: sendMail as unknown as SendMail,

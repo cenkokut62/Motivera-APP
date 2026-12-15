@@ -1,7 +1,7 @@
 import { newPasswordSchema } from "@motivera/shared";
 import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
-import { bffPost, supabase } from "../lib/supabase";
+import { supabase } from "../lib/supabase";
 import { useTenantName } from "../lib/tenant";
 import { Button, Input } from "@motivera/ui";
 import { AuthLayout, Field, FormAlert, linkClass } from "../lib/ui";
@@ -51,15 +51,6 @@ export function ConfirmEmailPage() {
 
 /** /:slug/sifre-yenile — new password from a reset e-mail. */
 export function ResetPasswordPage() {
-  return <SetPasswordPage type="recovery" />;
-}
-
-/** /:slug/davet — an invited member accepts and sets their first password. */
-export function AcceptInvitePage() {
-  return <SetPasswordPage type="invite" />;
-}
-
-function SetPasswordPage({ type }: { type: "recovery" | "invite" }) {
   const { slug } = useParams();
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -84,7 +75,7 @@ function SetPasswordPage({ type }: { type: "recovery" | "invite" }) {
     setBusy(true);
     // A failed update (e.g. password reused) keeps the verified session, so the token is spent only once.
     if (!verified) {
-      const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+      const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
       if (error) {
         setBusy(false);
         return setAlert(EXPIRED);
@@ -106,33 +97,19 @@ function SetPasswordPage({ type }: { type: "recovery" | "invite" }) {
   }
 
   return (
-    <AuthLayout
-      tenantName={tenantName}
-      title={type === "invite" ? "Daveti kabul edin" : "Yeni şifre belirleyin"}
-    >
-      {type === "invite" && !alert && (
-        <p className="-mt-2 text-base text-foreground-muted">
-          Panele girmek için kendinize bir şifre belirleyin.
-        </p>
-      )}
+    <AuthLayout tenantName={tenantName} title="Yeni şifre belirleyin">
       {alert ? (
         <>
           <FormAlert>{alert}</FormAlert>
-          {type === "invite" ? (
-            <p className="text-sm text-foreground-muted">
-              Sizi davet eden yetkiliden daveti yeniden göndermesini isteyin.
-            </p>
-          ) : (
-            slug && (
-              <Link to={`/${slug}/sifremi-unuttum`} className={`self-start text-sm ${linkClass}`}>
-                Yeni bağlantı iste
-              </Link>
-            )
+          {slug && (
+            <Link to={`/${slug}/sifremi-unuttum`} className={`self-start text-sm ${linkClass}`}>
+              Yeni bağlantı iste
+            </Link>
           )}
         </>
       ) : (
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
-          <Field label={type === "invite" ? "Şifre" : "Yeni şifre"} error={errors.password}>
+          <Field label="Yeni şifre" error={errors.password}>
             {(p) => (
               <Input
                 {...p}
@@ -147,10 +124,7 @@ function SetPasswordPage({ type }: { type: "recovery" | "invite" }) {
           <p className="-mt-3 text-sm text-foreground-muted">
             En az 10 karakter; büyük harf, küçük harf ve rakam içersin.
           </p>
-          <Field
-            label={type === "invite" ? "Şifre (tekrar)" : "Yeni şifre (tekrar)"}
-            error={errors.confirm}
-          >
+          <Field label="Yeni şifre (tekrar)" error={errors.confirm}>
             {(p) => (
               <Input
                 {...p}
@@ -163,70 +137,9 @@ function SetPasswordPage({ type }: { type: "recovery" | "invite" }) {
             )}
           </Field>
           <Button type="submit" disabled={busy} size="lg" className="w-full">
-            {busy
-              ? "Kaydediliyor…"
-              : type === "invite"
-                ? "Şifremi belirle ve gir"
-                : "Şifremi kaydet"}
+            {busy ? "Kaydediliyor…" : "Şifremi kaydet"}
           </Button>
         </form>
-      )}
-    </AuthLayout>
-  );
-}
-
-const JOIN_ERRORS: Record<number, string> = {
-  0: "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
-  404: `${EXPIRED} Firmadan yeniden davet isteyin.`,
-  409: "Davet kabul edilemedi: personel kartı değişmiş. Firmadan yeniden davet isteyin.",
-  429: "Kısa sürede çok fazla deneme yapıldı. Biraz sonra tekrar deneyin.",
-};
-
-/**
- * /:slug/katil#token — an account that already uses Motivera accepts a tenant's invitation.
- * The token sits in the fragment (never sent to a server) and is spent only on the click.
- */
-export function JoinTenantPage() {
-  const { slug } = useParams();
-  const tenantName = useTenantName(slug);
-  const [token] = useState(() => window.location.hash.slice(1));
-  const [alert, setAlert] = useState<string | null>(token ? null : EXPIRED);
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
-
-  async function accept() {
-    setBusy(true);
-    const { status } = await bffPost(
-      `/v1/tenants/${encodeURIComponent(slug ?? "")}/invitations/accept`,
-      { token },
-    );
-    setBusy(false);
-    if (status === 200) return setDone(true);
-    setAlert(JOIN_ERRORS[status] ?? "Davet kabul edilemedi, tekrar deneyin.");
-  }
-
-  return (
-    <AuthLayout
-      tenantName={tenantName}
-      title={done ? "Davet kabul edildi" : "Firma davetini kabul edin"}
-    >
-      <p className="text-base text-foreground-muted">
-        {done
-          ? "Mevcut Motivera şifrenizle bu firmanın paneline giriş yapabilirsiniz."
-          : `${tenantName ?? "Firma"} sizi Motivera paneline davet etti. Kabul ettiğinizde hesabınız firmadaki personel kartınıza bağlanır.`}
-      </p>
-      {alert && <FormAlert>{alert}</FormAlert>}
-      {done ? (
-        <Button asChild size="lg" className="w-full">
-          <Link to={`/${slug}/giris`}>Panele giriş yap</Link>
-        </Button>
-      ) : (
-        token &&
-        !alert && (
-          <Button type="button" onClick={accept} disabled={busy} size="lg" className="w-full">
-            {busy ? "Kabul ediliyor…" : "Daveti kabul et"}
-          </Button>
-        )
       )}
     </AuthLayout>
   );

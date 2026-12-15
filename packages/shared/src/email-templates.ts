@@ -62,32 +62,6 @@ Denemeleri siz yapmadıysanız şifrenizi değiştirmenizi öneririz: {{resetUrl
 
 Bu e-posta bir güvenlik bildirimidir; yanıtlamanız gerekmez.`,
   } satisfies EmailTemplate<"lockedUntil" | "resetUrl">,
-  member_invitation: {
-    name: "Firma paneline davet",
-    description:
-      "Daha önce Motivera'ya giriş yapmış birine bir firma panel erişimi verince gider. Kişi bağlantıyla kabul edene kadar firmaya eklenmez. Yeni adreslere Supabase davet e-postası gider.",
-    placeholders: {
-      tenantName: { label: "Firma adı", example: "Kaya Tekstil" },
-      acceptUrl: {
-        label: "Daveti kabul sayfası",
-        example: "https://panel.motivera.app/kaya-tekstil/katil#ornek",
-      },
-    },
-    subject: "{{tenantName}} sizi Motivera paneline davet etti",
-    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">{{tenantName}} sizi panele davet etti</td></tr>
-        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}}, personel kartınıza Motivera panel erişimi tanımladı. Daveti kabul ederseniz mevcut Motivera şifrenizle bu firmanın paneline de girebilirsiniz.</td></tr>
-        <tr><td style="padding:24px 32px 0">
-          <a href="{{acceptUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Daveti kabul et</a>
-        </td></tr>
-        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bağlantı 7 gün geçerlidir. Bu firmayı tanımıyorsanız e-postayı yok sayın; kabul etmedikçe hesabınız firmaya bağlanmaz.</td></tr>`),
-    text: `{{tenantName}} sizi panele davet etti
-
-{{tenantName}}, personel kartınıza Motivera panel erişimi tanımladı. Daveti kabul ederseniz mevcut Motivera şifrenizle bu firmanın paneline de girebilirsiniz.
-
-Daveti kabul et: {{acceptUrl}}
-
-Bağlantı 7 gün geçerlidir. Bu firmayı tanımıyorsanız e-postayı yok sayın; kabul etmedikçe hesabınız firmaya bağlanmaz.`,
-  } satisfies EmailTemplate<"tenantName" | "acceptUrl">,
   account_created: {
     name: "Personel hesabı açıldı",
     description:

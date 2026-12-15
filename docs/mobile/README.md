@@ -26,7 +26,7 @@ Kodda kiracı `tenant`, arayüzde "Firma".
 | --- | --- | --- |
 | `tenants` (`id`, `name`, `slug`, `status`, `owner_user_id`, `trial_ends_at`, `created_at`) | Okuma (yalnızca üyesi olunan firmalar) | Yazma yok. `status`: `trial`, `active`, `locked`, `anonymization_ready`, `anonymized` |
 | `tenant_members` (`tenant_id`, `user_id`, `created_at`) | Okuma (yalnızca kendi firmalarının üyelikleri) | Mobilde yazma yok (web panelinde `members.remove` ile silinir) |
-| `user_profiles` (`user_id`, `email`, `full_name`, `activated`) | Okuma (kendi profili; `members.view` varsa firmadaki kişiler) | `auth.users`'tan tetikleyiciyle kopyalanır, yazma yok. `activated = false`: davet kabul edilmedi |
+| `user_profiles` (`user_id`, `email`, `full_name`, `activated`) | Okuma (kendi profili; `members.view` varsa firmadaki kişiler) | `auth.users`'tan tetikleyiciyle kopyalanır, yazma yok. `activated = false`: hesap henüz şifre belirlemedi |
 | `permissions` (`key`, `module`) | Okuma (tüm katalog) | Anahtarlar İngilizce (`roles.view`); Türkçe etiketler `packages/shared/src/permissions.ts` içinde |
 | `roles`, `role_permissions` | Okuma (kendi rolleri; `roles.view` varsa firmanın tüm rolleri) | Mobilde yazma yok |
 | `role_assignments` (`tenant_id`, `user_id`, `role_id`, `scope_type`) | Okuma (kendi atamaları) | Şimdilik yalnızca `scope_type = 'tenant'` |
@@ -64,9 +64,11 @@ Toplam 10 hatalı denemede kod iptal edilir; İK karttan yeni kod gönderir. **U
 
 ## Web paneli girişi (mobili etkilemez)
 
-Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde Supabase Auth'a telefon + şifre ile doğrudan bağlanır. `public.panel_access(slug)` ve `public.invite_check(...)` web paneli içindir, mobil kullanmaz. Panel erişimi personel kartından verilir: `POST /v1/tenants/{slug}/employees/{employeeId}/access` (BFF, panel oturumu ile). Yeni adrese giden Supabase davet e-postası `panel.motivera.app/{slug}/davet` sayfasına, Motivera'yı zaten kullanan adrese giden kabul bağlantısı `panel.motivera.app/{slug}/katil` sayfasına gelir (`POST /v1/tenants/{slug}/invitations/accept`). `member_invitations` tablosu mobilden okunmaz. Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
+Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde Supabase Auth'a telefon + şifre ile doğrudan bağlanır. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-15** — Panel erişimi yalnızca rol (PR 2.5d): `member_invitations` tablosu, `invite_check`, `add_invited_member`, `create_member_invitation`, `accept_member_invitation` ve BFF `POST /v1/tenants/{slug}/employees/{id}/access`, `POST /v1/tenants/{slug}/invitations/accept` kaldırıldı (mobil hiçbirini kullanmıyordu). Yeni `rpc('panel_employee_ids')` yalnızca web. Mobil sözleşmede kırıcı değişiklik yok.
 
 - **2026-12-15** — Kartla hesap açılışı (PR 2.5c): yeni uçlar `POST /v1/auth/temp-login`, `POST /v1/auth/set-password` (yukarıda). Yeni hesapların `auth.users.phone` alanı kartın cep telefonudur. `private.temp_codes` istemciden okunmaz. Web paneli için `POST /v1/tenants/{slug}/employees`, `.../employees/{id}/temp-code`, `.../account-notices` ve `rpc('employee_account')`, `rpc('unnotified_account_count')`; mobil kullanmaz. Geriye uyumlu.
 

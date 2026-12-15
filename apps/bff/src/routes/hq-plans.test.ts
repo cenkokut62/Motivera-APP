@@ -40,7 +40,6 @@ function setup(overrides: Partial<PlansBackend> = {}, polarOverrides: Partial<Po
   const app = createApp({
     signup: null,
     auth: null,
-    members: null,
     plans: backend,
     polar,
     sendMail: null,
