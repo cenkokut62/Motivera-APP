@@ -5607,19 +5607,19 @@ var require_base64url = __commonJS({
         throw new Error(`Invalid Base64-URL character "${String.fromCharCode(charCode)}"`);
       }
     }
-    function stringToBase64URL(str) {
+    function stringToBase64URL(str2) {
       const base643 = [];
       const emitter = (char) => {
         base643.push(char);
       };
       const state = { queue: 0, queuedBits: 0 };
-      stringToUTF8(str, (byte) => {
+      stringToUTF8(str2, (byte) => {
         byteToBase64URL(byte, state, emitter);
       });
       byteToBase64URL(null, state, emitter);
       return base643.join("");
     }
-    function stringFromBase64URL(str) {
+    function stringFromBase64URL(str2) {
       const conv = [];
       const utf8Emit = (codepoint) => {
         conv.push(String.fromCodePoint(codepoint));
@@ -5632,8 +5632,8 @@ var require_base64url = __commonJS({
       const byteEmit = (byte) => {
         stringFromUTF8(byte, utf8State, utf8Emit);
       };
-      for (let i = 0; i < str.length; i += 1) {
-        byteFromBase64URL(str.charCodeAt(i), b64State, byteEmit);
+      for (let i = 0; i < str2.length; i += 1) {
+        byteFromBase64URL(str2.charCodeAt(i), b64State, byteEmit);
       }
       return conv.join("");
     }
@@ -5659,12 +5659,12 @@ var require_base64url = __commonJS({
       }
       throw new Error(`Unrecognized Unicode codepoint: ${codepoint.toString(16)}`);
     }
-    function stringToUTF8(str, emit) {
-      for (let i = 0; i < str.length; i += 1) {
-        let codepoint = str.charCodeAt(i);
+    function stringToUTF8(str2, emit) {
+      for (let i = 0; i < str2.length; i += 1) {
+        let codepoint = str2.charCodeAt(i);
         if (codepoint > 55295 && codepoint <= 56319) {
           const highSurrogate2 = (codepoint - 55296) * 1024 & 65535;
-          const lowSurrogate = str.charCodeAt(i + 1) - 56320 & 65535;
+          const lowSurrogate = str2.charCodeAt(i + 1) - 56320 & 65535;
           codepoint = (lowSurrogate | highSurrogate2) + 65536;
           i += 1;
         }
@@ -5704,20 +5704,20 @@ var require_base64url = __commonJS({
         }
       }
     }
-    function base64UrlToUint8Array(str) {
+    function base64UrlToUint8Array(str2) {
       const result = [];
       const state = { queue: 0, queuedBits: 0 };
       const onByte = (byte) => {
         result.push(byte);
       };
-      for (let i = 0; i < str.length; i += 1) {
-        byteFromBase64URL(str.charCodeAt(i), state, onByte);
+      for (let i = 0; i < str2.length; i += 1) {
+        byteFromBase64URL(str2.charCodeAt(i), state, onByte);
       }
       return new Uint8Array(result);
     }
-    function stringToUint8Array(str) {
+    function stringToUint8Array(str2) {
       const result = [];
-      stringToUTF8(str, (byte) => result.push(byte));
+      stringToUTF8(str2, (byte) => result.push(byte));
       return new Uint8Array(result);
     }
     function bytesToBase64URL(bytes) {
@@ -5933,7 +5933,7 @@ var require_helpers = __commonJS({
       crypto.getRandomValues(array2);
       return Array.from(array2, dec2hex).join("");
     }
-    async function sha2562(randomString2) {
+    async function sha2563(randomString2) {
       const encoder = new TextEncoder();
       const encodedData = encoder.encode(randomString2);
       const hash3 = await crypto.subtle.digest("SHA-256", encodedData);
@@ -5946,7 +5946,7 @@ var require_helpers = __commonJS({
         console.warn("WebCrypto API is not supported. Code challenge method will default to use plain instead of sha256.");
         return verifier;
       }
-      const hashed = await sha2562(verifier);
+      const hashed = await sha2563(verifier);
       return btoa(hashed).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
     var PKCE_FLOW_ID_PATTERN = /^[a-zA-Z0-9_-]{8,64}$/;
@@ -6090,8 +6090,8 @@ var require_helpers = __commonJS({
       }
     }
     var UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    function validateUUID(str) {
-      if (!UUID_REGEX.test(str)) {
+    function validateUUID(str2) {
+      if (!UUID_REGEX.test(str2)) {
         throw new Error("@supabase/auth-js: Expected parameter to be UUID but is not");
       }
     }
@@ -8192,7 +8192,7 @@ var require_webauthn = __commonJS({
       attestation: "direct"
     };
     function deepMerge(...sources) {
-      const isObject2 = (val) => val !== null && typeof val === "object" && !Array.isArray(val);
+      const isObject3 = (val) => val !== null && typeof val === "object" && !Array.isArray(val);
       const isArrayBufferLike = (val) => val instanceof ArrayBuffer || ArrayBuffer.isView(val);
       const result = {};
       for (const source of sources) {
@@ -8206,9 +8206,9 @@ var require_webauthn = __commonJS({
             result[key] = value;
           } else if (isArrayBufferLike(value)) {
             result[key] = value;
-          } else if (isObject2(value)) {
+          } else if (isObject3(value)) {
             const existing = result[key];
-            if (isObject2(existing)) {
+            if (isObject3(existing)) {
               result[key] = deepMerge(existing, value);
             } else {
               result[key] = deepMerge(value);
@@ -15498,11 +15498,11 @@ var getPattern = (label, next) => {
   }
   return null;
 };
-var tryDecode = (str, decoder) => {
+var tryDecode = (str2, decoder) => {
   try {
-    return decoder(str);
+    return decoder(str2);
   } catch {
-    return str.replace(/(?:%[0-9A-Fa-f]{2})+/g, (match2) => {
+    return str2.replace(/(?:%[0-9A-Fa-f]{2})+/g, (match2) => {
       try {
         return decoder(match2);
       } catch {
@@ -15542,7 +15542,7 @@ var mergePath = (base, sub, ...rest) => {
   if (rest.length) sub = mergePath(sub, ...rest);
   return `${base?.[0] === "/" ? "" : "/"}${base}${sub === "/" ? "" : `${base?.at(-1) === "/" ? "" : "/"}${sub?.[0] === "/" ? sub.slice(1) : sub}`}`;
 };
-var tryDecodeURIComponent = (str) => str.indexOf("%") !== -1 ? tryDecode(str, decodeURIComponent_) : str;
+var tryDecodeURIComponent = (str2) => str2.indexOf("%") !== -1 ? tryDecode(str2, decodeURIComponent_) : str2;
 var _decodeURI = (value) => {
   if (value.indexOf("+") !== -1) value = value.replace(/\+/g, " ");
   return tryDecodeURIComponent(value);
@@ -15710,20 +15710,20 @@ var raw = (value, callbacks) => {
   escapedString.callbacks = callbacks;
   return escapedString;
 };
-var resolveCallback = async (str, phase, preserveCallbacks, context, buffer) => {
-  if (typeof str === "object" && !(str instanceof String)) {
-    if (!(str instanceof Promise)) str = str.toString();
-    if (str instanceof Promise) str = await str;
+var resolveCallback = async (str2, phase, preserveCallbacks, context, buffer) => {
+  if (typeof str2 === "object" && !(str2 instanceof String)) {
+    if (!(str2 instanceof Promise)) str2 = str2.toString();
+    if (str2 instanceof Promise) str2 = await str2;
   }
-  const callbacks = str.callbacks;
-  if (!callbacks?.length) return Promise.resolve(str);
-  if (buffer) buffer[0] += str;
-  else buffer = [str];
+  const callbacks = str2.callbacks;
+  if (!callbacks?.length) return Promise.resolve(str2);
+  if (buffer) buffer[0] += str2;
+  else buffer = [str2];
   const resStr = Promise.all(callbacks.map((c) => c({
     phase,
     buffer,
     context
-  }))).then((res) => Promise.all(res.filter(Boolean).map((str2) => resolveCallback(str2, phase, false, context, buffer))).then(() => buffer[0]));
+  }))).then((res) => Promise.all(res.filter(Boolean).map((str3) => resolveCallback(str3, phase, false, context, buffer))).then(() => buffer[0]));
   if (preserveCallbacks) return raw(await resStr, callbacks);
   else return resStr;
 };
@@ -17534,14 +17534,14 @@ function promiseAllObject(promisesObj) {
 }
 function randomString(length = 10) {
   const chars = "abcdefghijklmnopqrstuvwxyz";
-  let str = "";
+  let str2 = "";
   for (let i = 0; i < length; i++) {
-    str += chars[Math.floor(Math.random() * chars.length)];
+    str2 += chars[Math.floor(Math.random() * chars.length)];
   }
-  return str;
+  return str2;
 }
-function esc(str) {
-  return JSON.stringify(str);
+function esc(str2) {
+  return JSON.stringify(str2);
 }
 function slugify(input2) {
   return input2.toLowerCase().trim().replace(/[^\w\s-]/g, "").replace(/[\s_-]+/g, "-").replace(/^-+|-+$/g, "");
@@ -17655,8 +17655,8 @@ var primitiveTypes = /* @__PURE__ */ new Set([
   "symbol",
   "undefined"
 ]);
-function escapeRegex(str) {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function escapeRegex(str2) {
+  return str2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 function clone(inst, def, params) {
   const cl = new inst._zod.constr(def ?? inst._zod.def);
@@ -17922,13 +17922,13 @@ function getSizableOrigin(input2) {
   return "unknown";
 }
 var highSurrogate = /[\uD800-\uDBFF]/;
-function codePointLength(str) {
-  const units = str.length;
-  if (!highSurrogate.test(str))
+function codePointLength(str2) {
+  const units = str2.length;
+  if (!highSurrogate.test(str2))
     return units;
   let count = units;
   for (let i = 0; i < units - 1; i++) {
-    if ((str.charCodeAt(i) & 64512) === 55296 && (str.charCodeAt(i + 1) & 64512) === 56320) {
+    if ((str2.charCodeAt(i) & 64512) === 55296 && (str2.charCodeAt(i + 1) & 64512) === 56320) {
       count--;
       i++;
     }
@@ -20261,7 +20261,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     }
     return propValues;
   });
-  const isObject2 = isObject;
+  const isObject3 = isObject;
   const catchall = def.catchall;
   let value;
   const memo2 = globalConfig.memoizer;
@@ -20269,7 +20269,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   inst._zod.parse = (payload, ctx) => {
     value ?? (value = _normalized.value);
     const input2 = payload.value;
-    if (!isObject2(input2)) {
+    if (!isObject3(input2)) {
       payload.issues.push({
         expected: "object",
         code: "invalid_type",
@@ -20405,7 +20405,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     return doc.compile();
   };
   let fastpass;
-  const isObject2 = isObject;
+  const isObject3 = isObject;
   const jit = !globalConfig.jitless;
   const allowsEval2 = allowsEval;
   const fastEnabled = jit && allowsEval2.value;
@@ -20414,7 +20414,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
   inst._zod.parse = (payload, ctx) => {
     value ?? (value = _normalized.value);
     const input2 = payload.value;
-    if (!isObject2(input2)) {
+    if (!isObject3(input2)) {
       payload.issues.push({
         expected: "object",
         code: "invalid_type",
@@ -36530,6 +36530,15 @@ var cardInviteSchema = external_exports.object({
   roleIds: external_exports.array(external_exports.uuid()).min(1, "En az bir rol se\xE7in").max(20)
 });
 var acceptInviteSchema = external_exports.object({ token: external_exports.string().regex(/^[\w-]{43}$/) });
+var setPasswordSchema = external_exports.object({
+  ticket: external_exports.string().regex(/^[\w-]{43}$/),
+  password: passwordSchema
+});
+var tempLoginSchema = external_exports.object({
+  phone: external_exports.string().regex(/^\+[1-9]\d{7,14}$/, "Ge\xE7erli bir telefon numaras\u0131 yaz\u0131n"),
+  code: external_exports.string().regex(/^\d{6}$/, "6 haneli kodu yaz\u0131n"),
+  turnstileToken: external_exports.string().min(1, "G\xFCvenlik do\u011Frulamas\u0131n\u0131 tamamlay\u0131n")
+});
 var inviteSchema = external_exports.object({
   email: emailSchema,
   fullName: external_exports.string().trim().min(2, "Ad\u0131n\u0131 ve soyad\u0131n\u0131 yaz\u0131n").max(100),
@@ -36604,6 +36613,51 @@ Bu e-posta bir g\xFCvenlik bildirimidir; yan\u0131tlaman\u0131z gerekmez.`
 Daveti kabul et: {{acceptUrl}}
 
 Ba\u011Flant\u0131 7 g\xFCn ge\xE7erlidir. Bu firmay\u0131 tan\u0131m\u0131yorsan\u0131z e-postay\u0131 yok say\u0131n; kabul etmedik\xE7e hesab\u0131n\u0131z firmaya ba\u011Flanmaz.`
+  },
+  account_created: {
+    name: "Personel hesab\u0131 a\xE7\u0131ld\u0131",
+    description: "Personel kart\u0131 a\xE7\u0131l\u0131nca yeni hesaba ge\xE7ici kodla gider (doc \xA76). Kod 7 g\xFCn ge\xE7erlidir; ilk giri\u015Fte yeni \u015Fifre istenir. Kartta e-posta yoksa gitmez.",
+    placeholders: {
+      tenantName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
+      code: { label: "Ge\xE7ici kod (6 hane)", example: "482913" },
+      loginUrl: { label: "Giri\u015F sayfas\u0131", example: "https://panel.motivera.app/kaya-tekstil" }
+    },
+    subject: "{{tenantName}} personel hesab\u0131n\u0131z a\xE7\u0131ld\u0131",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Personel hesab\u0131n\u0131z a\xE7\u0131ld\u0131</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}} firmas\u0131nda personel hesab\u0131n\u0131z a\xE7\u0131ld\u0131. Ge\xE7ici kodunuz 7 g\xFCn ge\xE7erlidir:</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:28px;font-weight:600;letter-spacing:0.2em;font-family:'IBM Plex Mono',Menlo,monospace">{{code}}</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Motivera mobil uygulamas\u0131nda telefon numaran\u0131zla ya da a\u015Fa\u011F\u0131daki sayfada e-posta adresinizle, \u015Fifre yerine bu kodu yazarak girin. \u0130lk giri\u015Fte yeni \u015Fifre belirlemeniz istenecek.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{loginUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Giri\u015F sayfas\u0131n\u0131 a\xE7</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Kodu kimseyle payla\u015Fmay\u0131n. Motivera ve firman\u0131z kodu hi\xE7bir zaman sizden istemez.</td></tr>`),
+    text: `Personel hesab\u0131n\u0131z a\xE7\u0131ld\u0131
+
+{{tenantName}} firmas\u0131nda personel hesab\u0131n\u0131z a\xE7\u0131ld\u0131. Ge\xE7ici kodunuz: {{code}} (7 g\xFCn ge\xE7erli).
+
+Motivera mobil uygulamas\u0131nda telefon numaran\u0131zla ya da {{loginUrl}} adresinde e-posta adresinizle, \u015Fifre yerine bu kodu yazarak girin. \u0130lk giri\u015Fte yeni \u015Fifre belirlemeniz istenecek.
+
+Kodu kimseyle payla\u015Fmay\u0131n. Motivera ve firman\u0131z kodu hi\xE7bir zaman sizden istemez.`
+  },
+  member_added: {
+    name: "Firmaya eklenme bildirimi",
+    description: "Motivera hesab\u0131 olan birine yeni bir firmada personel kart\u0131 a\xE7\u0131l\u0131nca gider (e-posta ve telefon ayn\u0131 hesaba ait). Kod g\xF6nderilmez; mevcut \u015Fifre ge\xE7erlidir.",
+    placeholders: {
+      tenantName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
+      loginUrl: { label: "Giri\u015F sayfas\u0131", example: "https://panel.motivera.app/kaya-tekstil" }
+    },
+    subject: "{{tenantName}} firmas\u0131na eklendiniz",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">{{tenantName}} firmas\u0131na eklendiniz</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}}, mevcut Motivera hesab\u0131n\u0131za bir personel kart\u0131 ba\u011Flad\u0131. Mevcut \u015Fifrenizle giri\u015F yapabilirsiniz.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{loginUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Giri\u015F sayfas\u0131n\u0131 a\xE7</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu firmada \xE7al\u0131\u015Fm\u0131yorsan\u0131z firman\u0131n \u0130K birimine bildirin.</td></tr>`),
+    text: `{{tenantName}} firmas\u0131na eklendiniz
+
+{{tenantName}}, mevcut Motivera hesab\u0131n\u0131za bir personel kart\u0131 ba\u011Flad\u0131. Mevcut \u015Fifrenizle giri\u015F yapabilirsiniz: {{loginUrl}}
+
+Bu firmada \xE7al\u0131\u015Fm\u0131yorsan\u0131z firman\u0131n \u0130K birimine bildirin.`
   },
   hq_staff_added: {
     name: "HQ ekibine eklenme bildirimi",
@@ -36744,6 +36798,148 @@ function createRateLimiter(limit, windowMs, now = Date.now) {
   };
 }
 
+// src/temp-code.ts
+import { createHash, createHmac, randomBytes, randomInt } from "node:crypto";
+var newTempCode = () => String(randomInt(0, 1e6)).padStart(6, "0");
+var tempCodeHash = (secret, code) => createHmac("sha256", secret).update(code).digest("hex");
+var newTicket = () => randomBytes(32).toString("base64url");
+var sha2562 = (v) => createHash("sha256").update(v).digest("hex");
+
+// src/routes/accounts.ts
+var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var PHONE = /^\+[1-9]\d{7,14}$/;
+var BULK = 25;
+var str = (v) => typeof v === "string" && v.trim() !== "" ? v.trim() : null;
+var isObject2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
+function accountsRoutes(backend, sendMail, sendSms, panelUrl, tempCodeSecret, now, sleep2 = (ms) => new Promise((r) => setTimeout(r, ms))) {
+  const app2 = new Hono3();
+  const limit = createRateLimiter(120, 60 * 60 * 1e3, now);
+  async function context(c) {
+    if (!limit(clientIp((n) => c.req.header(n)))) return "rate_limited";
+    const token = c.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+    const slug = tenantSlugSchema.safeParse(c.req.param("slug"));
+    if (!token || !slug.success) return "forbidden";
+    const caller = await backend.caller(token, slug.data);
+    return caller ? { ...caller, slug: slug.data } : "forbidden";
+  }
+  async function notify(ctx, employeeId) {
+    const code = newTempCode();
+    const issued = await backend.issueCode(
+      ctx.actorId,
+      ctx.tenantId,
+      employeeId,
+      tempCodeHash(tempCodeSecret, code)
+    );
+    if (!issued) return null;
+    let sent = false;
+    let failed = false;
+    if (issued.email && sendMail) {
+      try {
+        await sendMail(issued.email, "account_created", {
+          tenantName: issued.tenantName,
+          code,
+          loginUrl: `${panelUrl}/${ctx.slug}`
+        });
+        sent = true;
+      } catch (err) {
+        failed = true;
+        console.error("account_notice_failed", err.message);
+      }
+    } else if (issued.email) failed = true;
+    if (issued.phone && sendSms) {
+      try {
+        await sendSms(
+          `+${issued.phone.replace(/^\+/, "")}`,
+          `${issued.tenantName} firmas\u0131nda personel hesab\u0131n\u0131z a\xE7\u0131ld\u0131. Ge\xE7ici kodunuz: ${code} (7 g\xFCn ge\xE7erli). \u0130lk giri\u015Fte yeni \u015Fifre belirlemeniz istenecek.`
+        );
+        sent = true;
+      } catch (err) {
+        failed = true;
+        console.error("account_sms_failed", err.message);
+      }
+    }
+    const notice = sent ? "sent" : failed ? "send_failed" : "no_email";
+    await backend.markNotified(issued.userId, notice === "sent" ? null : notice);
+    return notice;
+  }
+  app2.post("/:slug/employees", async (c) => {
+    if (!backend || !tempCodeSecret) return c.json({ error: "unavailable" }, 503);
+    const ctx = await context(c);
+    if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
+    if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
+    const body = await c.req.json().catch(() => null);
+    if (!isObject2(body) || !isObject2(body.employee) || !isObject2(body.personal))
+      return c.json({ error: "validation" }, 400);
+    const { employee, personal } = body;
+    const phone = str(personal.mobile_phone);
+    if (!phone || !PHONE.test(phone)) return c.json({ error: "validation" }, 400);
+    const email3 = (str(employee.work_email) ?? str(personal.personal_email))?.toLowerCase() ?? null;
+    const match2 = await backend.resolveAccount(email3, phone);
+    if (match2.result === "conflict") return c.json({ error: "account_conflict" }, 409);
+    const newAccount = match2.result === "new";
+    const userId = newAccount ? await backend.createUser({
+      email: email3,
+      phone,
+      fullName: [str(employee.first_name), str(employee.last_name)].filter(Boolean).join(" ")
+    }) : match2.userId;
+    if (!userId) return c.json({ error: "account_conflict" }, 409);
+    let card;
+    try {
+      card = await backend.createCard({ ...ctx, userId, newAccount, employee, personal });
+    } catch (err) {
+      card = { error: { code: "unknown", message: err.message } };
+    }
+    if ("error" in card) {
+      if (newAccount)
+        await backend.deleteUser(userId).catch(() => console.error("account_compensation_failed"));
+      const { code, message } = card.error;
+      return c.json(
+        { error: "save_failed", code, message: code === "unknown" ? "" : message },
+        400
+      );
+    }
+    if (!newAccount) {
+      if (email3 && sendMail)
+        void sendMail(email3, "member_added", {
+          tenantName: ctx.tenantName,
+          loginUrl: `${panelUrl}/${ctx.slug}`
+        }).catch((err) => console.error("member_added_failed", err.message));
+      return c.json({ id: card.id, account: "linked" }, 201);
+    }
+    const notice = await notify(ctx, card.id).catch((err) => {
+      console.error("account_notice_failed", err.message);
+      return "send_failed";
+    });
+    return c.json({ id: card.id, account: "created", notice }, 201);
+  });
+  app2.post("/:slug/employees/:employeeId/temp-code", async (c) => {
+    if (!backend || !tempCodeSecret) return c.json({ error: "unavailable" }, 503);
+    const ctx = await context(c);
+    if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
+    if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
+    const employeeId = c.req.param("employeeId");
+    if (!UUID.test(employeeId)) return c.json({ error: "not_found" }, 404);
+    const notice = await notify(ctx, employeeId);
+    if (!notice) return c.json({ error: "not_found" }, 404);
+    return c.json({ notice });
+  });
+  app2.post("/:slug/account-notices", async (c) => {
+    if (!backend || !tempCodeSecret) return c.json({ error: "unavailable" }, 503);
+    const ctx = await context(c);
+    if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
+    if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
+    const ids = await backend.unnotified(ctx.actorId, ctx.tenantId);
+    const counts = { sent: 0, no_email: 0, send_failed: 0 };
+    for (const [i, id] of ids.slice(0, BULK).entries()) {
+      if (i > 0) await sleep2(600);
+      const n = await notify(ctx, id).catch(() => "send_failed");
+      if (n) counts[n]++;
+    }
+    return c.json({ ...counts, remaining: Math.max(ids.length - BULK, 0) });
+  });
+  return app2;
+}
+
 // src/routes/auth.ts
 var CAPTCHA_FIELD = {
   error: "validation",
@@ -36754,8 +36950,9 @@ var fmt = new Intl.DateTimeFormat("tr-TR", {
   dateStyle: "short",
   timeStyle: "short"
 });
-function authRoutes(backend, sendMail, panelUrl, hqUrl, now) {
+function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret) {
   const app2 = new Hono3();
+  const setPasswordLimit = createRateLimiter(20, 15 * 60 * 1e3, now);
   const loginLimit = createRateLimiter(30, 15 * 60 * 1e3, now);
   const recoverIpLimit = createRateLimiter(5, 60 * 60 * 1e3, now);
   const recoverEmailLimit = createRateLimiter(3, 60 * 60 * 1e3, now);
@@ -36768,20 +36965,37 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now) {
     for (const issue2 of issues) fields[String(issue2.path[0])] ??= issue2.message;
     return { error: "validation", fields };
   };
-  async function signInWithLock(c, input2, resetUrl) {
+  async function signInWithLock(c, input2, resetUrl, allowCode = false) {
     if (!loginLimit(clientIp((n) => c.req.header(n))))
       return c.json({ error: "rate_limited" }, 429);
-    const { email: email3, password, turnstileToken } = input2;
-    const lockedUntil = await backend.lockedUntil(email3);
+    const { email: email3, phone, password, turnstileToken } = input2;
+    const key = email3 ?? phone;
+    const lockedUntil = await backend.lockedUntil(key);
     if (lockedUntil) return c.json({ error: "locked", until: lockedUntil.toISOString() }, 429);
-    const result = await backend.signIn({ email: email3, password, captchaToken: turnstileToken });
+    const result = await backend.signIn({ email: email3, phone, password, captchaToken: turnstileToken });
     if ("error" in result) {
       if (result.error === "captcha_failed") return c.json(CAPTCHA_FIELD, 400);
       if (result.error === "rate_limited") return c.json({ error: "rate_limited" }, 429);
       if (result.error === "email_not_confirmed")
         return c.json({ error: "email_not_confirmed" }, 403);
-      const failure2 = await backend.recordFailure(email3);
-      if (failure2.notify && failure2.lockedUntil && sendMail)
+      if (allowCode && tempCodeSecret && /^\d{6}$/.test(password)) {
+        const ticket = newTicket();
+        const r = await backend.verifyTempCode({
+          email: email3,
+          phone,
+          codeHash: tempCodeHash(tempCodeSecret, password),
+          ticketHash: sha2562(ticket)
+        });
+        if (r === "ok") {
+          await backend.recordSuccess(key);
+          return { ticket };
+        }
+        console.info(r === "revoked" ? "temp_code_revoked" : "temp_code_fail");
+      }
+      const failure2 = await backend.recordFailure(key);
+      if (failure2.lockedUntil && allowCode && /^\d{6}$/.test(password))
+        console.info("temp_code_locked");
+      if (failure2.notify && failure2.lockedUntil && sendMail && email3)
         void sendMail(email3, "login_locked", {
           lockedUntil: fmt.format(failure2.lockedUntil),
           resetUrl
@@ -36790,15 +37004,21 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now) {
         return c.json({ error: "locked", until: failure2.lockedUntil.toISOString() }, 429);
       return c.json({ error: "invalid_credentials" }, 401);
     }
-    await backend.recordSuccess(email3);
+    await backend.recordSuccess(key);
     return result;
   }
   app2.post("/login", async (c) => {
     const parsed = loginSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
     const { slug } = parsed.data;
-    const result = await signInWithLock(c, parsed.data, `${panelUrl}/${slug}/sifremi-unuttum`);
+    const result = await signInWithLock(
+      c,
+      parsed.data,
+      `${panelUrl}/${slug}/sifremi-unuttum`,
+      true
+    );
     if (result instanceof Response) return result;
+    if ("ticket" in result) return c.json({ status: "set_password", ticket: result.ticket });
     const tenantName = await backend.panelAccess(result.accessToken, slug);
     if (!tenantName) {
       await backend.signOut(result.accessToken).catch(() => void 0);
@@ -36814,6 +37034,7 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now) {
     if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
     const result = await signInWithLock(c, parsed.data, `${hqUrl}/sifremi-unuttum`);
     if (result instanceof Response) return result;
+    if ("ticket" in result) throw new Error("hq login: unexpected ticket");
     if (!await backend.hqAccess(result.accessToken)) {
       await backend.signOut(result.accessToken).catch(() => void 0);
       return c.json({ error: "invalid_credentials" }, 401);
@@ -36821,6 +37042,41 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now) {
     return c.json({
       session: { access_token: result.accessToken, refresh_token: result.refreshToken }
     });
+  });
+  app2.post("/temp-login", async (c) => {
+    const parsed = tempLoginSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
+    const { phone, code, turnstileToken } = parsed.data;
+    const result = await signInWithLock(
+      c,
+      { phone, password: code, turnstileToken },
+      `${panelUrl}`,
+      true
+    );
+    if (result instanceof Response) return result;
+    if ("ticket" in result) return c.json({ status: "set_password", ticket: result.ticket });
+    await backend.signOut(result.accessToken).catch(() => void 0);
+    return c.json({ error: "invalid_credentials" }, 401);
+  });
+  app2.post("/set-password", async (c) => {
+    if (!setPasswordLimit(clientIp((n) => c.req.header(n))))
+      return c.json({ error: "rate_limited" }, 429);
+    const parsed = setPasswordSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) {
+      const v = validationError(parsed.error.issues);
+      return v.fields.ticket ? c.json({ error: "invalid_ticket" }, 400) : c.json(v, 400);
+    }
+    const userId = await backend.ticketUser(sha2562(parsed.data.ticket));
+    if (!userId) return c.json({ error: "invalid_ticket" }, 400);
+    if (await backend.setPassword(userId, parsed.data.password) === "weak_password")
+      return c.json(
+        validationError([
+          { path: ["password"], message: "Bu \u015Fifre kabul edilmedi, ba\u015Fka bir \u015Fifre se\xE7in" }
+        ]),
+        400
+      );
+    await backend.finishTempCode(userId);
+    return c.json({ ok: true });
   });
   async function recover(c, input2, redirectTo) {
     const { email: email3, turnstileToken } = input2;
@@ -36856,7 +37112,7 @@ function tenantPublicRoutes(backend, now) {
 }
 
 // src/webhook-signature.ts
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac as createHmac2, timingSafeEqual } from "node:crypto";
 var TOLERANCE_SECONDS = 5 * 60;
 function verifyWebhook(secret, headers, body, nowSeconds = Math.floor(Date.now() / 1e3)) {
   const { id, timestamp, signature } = headers;
@@ -36864,7 +37120,7 @@ function verifyWebhook(secret, headers, body, nowSeconds = Math.floor(Date.now()
   const ts = Number(timestamp);
   if (!Number.isInteger(ts) || Math.abs(nowSeconds - ts) > TOLERANCE_SECONDS) return false;
   const key = Buffer.from(secret.replace(/^(v1,)?whsec_/, ""), "base64");
-  const expected = createHmac("sha256", key).update(`${id}.${timestamp}.${body}`).digest();
+  const expected = createHmac2("sha256", key).update(`${id}.${timestamp}.${body}`).digest();
   return signature.split(" ").some((part) => {
     const [version4, sig] = part.split(",");
     if (version4 !== "v1" || !sig) return false;
@@ -37260,9 +37516,9 @@ function hqStaffRoutes(backend, sendMail, hqUrl, now) {
 }
 
 // src/routes/members.ts
-import { createHash, randomBytes } from "node:crypto";
-var hash2 = (token) => createHash("sha256").update(token).digest("hex");
-var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { createHash as createHash2, randomBytes as randomBytes2 } from "node:crypto";
+var hash2 = (token) => createHash2("sha256").update(token).digest("hex");
+var UUID2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function membersRoutes(backend, sendMail, panelUrl, now) {
   const app2 = new Hono3();
   const limit = createRateLimiter(60, 60 * 60 * 1e3, now);
@@ -37275,7 +37531,7 @@ function membersRoutes(backend, sendMail, panelUrl, now) {
     const slug = tenantSlugSchema.safeParse(c.req.param("slug"));
     const employeeId = c.req.param("employeeId");
     const parsed = cardInviteSchema.safeParse(await c.req.json().catch(() => null));
-    if (!slug.success || !UUID.test(employeeId) || !parsed.success) {
+    if (!slug.success || !UUID2.test(employeeId) || !parsed.success) {
       const fields = {};
       for (const issue2 of parsed.error?.issues ?? [])
         fields[String(issue2.path[0])] ??= issue2.message;
@@ -37286,7 +37542,7 @@ function membersRoutes(backend, sendMail, panelUrl, now) {
     if (!ctx) return c.json({ error: "forbidden" }, 403);
     const existing = await backend.findUser(email3);
     if (existing?.activated) {
-      const secret = randomBytes(32).toString("base64url");
+      const secret = randomBytes2(32).toString("base64url");
       const result2 = await backend.createInvitation({
         tenantId: ctx.tenantId,
         userId: existing.id,
@@ -37526,12 +37782,27 @@ function createApp(deps) {
   app2.use("/v1/signup", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
   app2.route("/v1/signup", signupRoutes(deps.signup, deps.panelUrl, deps.now));
   app2.use("/v1/auth/*", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
-  app2.route("/v1/auth", authRoutes(deps.auth, deps.sendMail, deps.panelUrl, hqUrl, deps.now));
+  app2.route(
+    "/v1/auth",
+    authRoutes(deps.auth, deps.sendMail, deps.panelUrl, hqUrl, deps.now, deps.tempCodeSecret)
+  );
   app2.use(
     "/v1/tenants/*",
     cors({ origin: deps.allowedOrigins, allowMethods: ["GET", "POST"], maxAge: 600 })
   );
   app2.route("/v1/tenants", tenantPublicRoutes(deps.auth, deps.now));
+  app2.route(
+    "/v1/tenants",
+    accountsRoutes(
+      deps.accounts ?? null,
+      deps.sendMail,
+      deps.sendSms,
+      deps.panelUrl,
+      deps.tempCodeSecret,
+      deps.now,
+      deps.sleep
+    )
+  );
   app2.route("/v1/tenants", membersRoutes(deps.members, deps.sendMail, deps.panelUrl, deps.now));
   app2.route("/v1/tenants", billingRoutes(deps.billing ?? null, deps.polar ?? null, deps.panelUrl));
   app2.use(
@@ -37577,6 +37848,9 @@ function createSmsSender(provider) {
       throw new Error(`Unknown SMS_PROVIDER: ${provider}`);
   }
 }
+
+// src/supabase-backend.ts
+import { randomBytes as randomBytes3 } from "node:crypto";
 
 // ../../node_modules/.pnpm/@supabase+supabase-js@2.120.0/node_modules/@supabase/supabase-js/dist/index.mjs
 var dist_exports = {};
@@ -45998,12 +46272,11 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
       const { error: error62 } = await admin.rpc("login_succeeded", { p_email: email3 });
       if (error62) throw error62;
     },
-    async signIn({ email: email3, password, captchaToken }) {
-      const { data, error: error62 } = await publicClient().auth.signInWithPassword({
-        email: email3,
-        password,
-        options: { captchaToken }
-      });
+    async signIn({ email: email3, phone, password, captchaToken }) {
+      const options = { captchaToken };
+      const { data, error: error62 } = await publicClient().auth.signInWithPassword(
+        email3 ? { email: email3, password, options } : { phone, password, options }
+      );
       if (error62) {
         if (error62.code === "captcha_failed") return { error: "captcha_failed" };
         if (error62.code === "email_not_confirmed") return { error: "email_not_confirmed" };
@@ -46016,6 +46289,33 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
         accessToken: data.session.access_token,
         refreshToken: data.session.refresh_token
       };
+    },
+    async verifyTempCode({ email: email3, phone, codeHash, ticketHash }) {
+      const { data, error: error62 } = await admin.rpc("verify_temp_code", {
+        p_email: email3 ?? null,
+        p_phone: phone ?? null,
+        p_code_hash: codeHash,
+        p_ticket_hash: ticketHash
+      });
+      if (error62) throw error62;
+      return data;
+    },
+    async ticketUser(ticketHash) {
+      const { data, error: error62 } = await admin.rpc("temp_code_ticket_user", {
+        p_ticket_hash: ticketHash
+      });
+      if (error62) throw error62;
+      return data ?? null;
+    },
+    async setPassword(userId, password) {
+      const { error: error62 } = await admin.auth.admin.updateUserById(userId, { password });
+      if (!error62) return "ok";
+      if (error62.code === "weak_password" || error62.status === 422) return "weak_password";
+      throw error62;
+    },
+    async finishTempCode(userId) {
+      const { error: error62 } = await admin.rpc("finish_temp_code", { p_user_id: userId });
+      if (error62) throw error62;
     },
     async panelAccess(accessToken, slug) {
       const { data, error: error62 } = await publicClient(accessToken).rpc("panel_access", { p_slug: slug }).maybeSingle();
@@ -46295,6 +46595,90 @@ function createSupabaseLifecycleBackend(url2, secretKey) {
     }
   };
 }
+function createSupabaseAccountsBackend(url2, publishableKey, secretKey) {
+  const opts = { auth: { persistSession: false, autoRefreshToken: false } };
+  const admin = createClient(url2, secretKey, opts);
+  return {
+    async caller(accessToken, slug) {
+      const { data: auth, error: authError } = await admin.auth.getUser(accessToken);
+      if (authError || !auth.user) return null;
+      const asUser = createClient(url2, publishableKey, {
+        ...opts,
+        global: { headers: { Authorization: `Bearer ${accessToken}` } }
+      });
+      const { data, error: error62 } = await asUser.rpc("account_check", { p_slug: slug }).maybeSingle();
+      if (error62) throw error62;
+      if (!data) return null;
+      return { actorId: auth.user.id, tenantId: data.tenant_id, tenantName: data.tenant_name };
+    },
+    async resolveAccount(email3, phone) {
+      const { data, error: error62 } = await admin.rpc("resolve_account", { p_email: email3, p_phone: phone }).single();
+      if (error62) throw error62;
+      return { result: data.result, userId: data.user_id };
+    },
+    async createUser({ email: email3, phone, fullName }) {
+      const { data, error: error62 } = await admin.auth.admin.createUser({
+        ...email3 ? { email: email3, email_confirm: true } : {},
+        phone,
+        phone_confirm: true,
+        // Never shown or stored: the person signs in with the temporary code and sets their own.
+        password: randomBytes3(48).toString("base64url"),
+        user_metadata: { full_name: fullName }
+      });
+      if (!error62) return data.user.id;
+      if (error62.code === "email_exists" || error62.code === "phone_exists" || error62.status === 422)
+        return null;
+      throw error62;
+    },
+    async deleteUser(userId) {
+      const { error: error62 } = await admin.auth.admin.deleteUser(userId);
+      if (error62) throw error62;
+    },
+    async createCard(i) {
+      const { data, error: error62 } = await admin.rpc("create_employee_account", {
+        p_actor: i.actorId,
+        p_tenant_id: i.tenantId,
+        p_user_id: i.userId,
+        p_new_account: i.newAccount,
+        p_employee: i.employee,
+        p_personal: i.personal
+      });
+      if (error62) return { error: { code: error62.code ?? "unknown", message: error62.message } };
+      return { id: data };
+    },
+    async issueCode(actorId, tenantId, employeeId, codeHash) {
+      const { data, error: error62 } = await admin.rpc("issue_temp_code", {
+        p_actor: actorId,
+        p_tenant_id: tenantId,
+        p_employee_id: employeeId,
+        p_code_hash: codeHash
+      }).maybeSingle();
+      if (error62) throw error62;
+      if (!data) return null;
+      return {
+        userId: data.user_id,
+        email: data.email,
+        phone: data.phone,
+        tenantName: data.tenant_name
+      };
+    },
+    async markNotified(userId, err) {
+      const { error: error62 } = await admin.rpc("mark_temp_code_notified", {
+        p_user_id: userId,
+        p_error: err
+      });
+      if (error62) throw error62;
+    },
+    async unnotified(actorId, tenantId) {
+      const { data, error: error62 } = await admin.rpc("unnotified_accounts", {
+        p_actor: actorId,
+        p_tenant_id: tenantId
+      });
+      if (error62) throw error62;
+      return data ?? [];
+    }
+  };
+}
 
 // src/index.ts
 var env = process.env;
@@ -46304,6 +46688,8 @@ if (!env.POLAR_ACCESS_TOKEN) console.warn("POLAR_ACCESS_TOKEN missing: /v1/hq/pl
 if (!env.POLAR_WEBHOOK_SECRET)
   console.warn("POLAR_WEBHOOK_SECRET missing: /v1/webhooks/polar answers 503");
 if (!env.CRON_SECRET) console.warn("CRON_SECRET missing: /v1/cron/lifecycle answers 503");
+if (!env.TEMP_CODE_SECRET)
+  console.warn("TEMP_CODE_SECRET missing: card accounts and temporary-code sign-in answer 503");
 if (!env.RESEND_API_KEY) console.warn("RESEND_API_KEY missing: login lock e-mails are not sent");
 var app = createApp({
   signup: supabaseReady ? createSupabaseBackend(
@@ -46336,6 +46722,12 @@ var app = createApp({
   polarWebhookSecret: env.POLAR_WEBHOOK_SECRET || void 0,
   lifecycle: supabaseReady ? createSupabaseLifecycleBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
   cronSecret: env.CRON_SECRET || void 0,
+  accounts: supabaseReady ? createSupabaseAccountsBackend(
+    env.SUPABASE_URL,
+    env.SUPABASE_PUBLISHABLE_KEY,
+    env.SUPABASE_SERVICE_ROLE_KEY
+  ) : null,
+  tempCodeSecret: env.TEMP_CODE_SECRET || void 0,
   sendMail: createMailer(env.RESEND_API_KEY),
   sendSms: createSmsSender(env.SMS_PROVIDER),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || void 0,
