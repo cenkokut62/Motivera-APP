@@ -7,13 +7,15 @@ import {
   Page,
   columnHelper,
   facetFilter,
+  toast,
 } from "@motivera/ui";
-import { UserPlus } from "lucide-react";
+import { Send, UserPlus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { type PanelState, usePanel } from "../lib/panel";
 import { type ManagerSource, STATUS, fullName } from "./employee-form";
 import { supabase } from "../lib/supabase";
+import { ACCOUNT_ERRORS, accountPost } from "./account-notice";
 import { loadOrg } from "./organization";
 
 export interface EmployeeRow {
@@ -74,6 +76,54 @@ async function loadEmployees(tenantId: string): Promise<EmployeeRow[]> {
       avatarUrl: e.avatar_path ? urls.get(e.avatar_path) : undefined,
     };
   });
+}
+
+/** "Bildirimleri gönder": temporary codes for accounts whose notice has not gone out (doc §6). */
+function NoticeButton({ panel }: { panel: PanelState }) {
+  const [count, setCount] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const allowed = panel.permissions.has("members.invite");
+
+  useEffect(() => {
+    if (!allowed) return;
+    let cancelled = false;
+    supabase
+      .rpc("unnotified_account_count", { p_tenant_id: panel.tenantId })
+      .then(({ data }) => !cancelled && setCount((data as number | null) ?? 0));
+    return () => {
+      cancelled = true;
+    };
+  }, [allowed, panel.tenantId, panel.revision]);
+
+  if (!allowed || count === 0) return null;
+
+  async function send() {
+    setBusy(true);
+    const { status, data } = await accountPost<{
+      sent?: number;
+      send_failed?: number;
+      remaining?: number;
+    }>(`/v1/tenants/${encodeURIComponent(panel.slug)}/account-notices`);
+    setBusy(false);
+    if (data.sent === undefined)
+      return toast.error("Bildirimler gönderilemedi", {
+        description: ACCOUNT_ERRORS[String(status)] ?? "Tekrar deneyin.",
+      });
+    const parts = [`${data.sent} kişiye geçici kod gönderildi.`];
+    if (data.send_failed) parts.push(`${data.send_failed} gönderim başarısız.`);
+    if (data.remaining) parts.push(`${data.remaining} kişi kaldı; tekrar gönderin.`);
+    (data.send_failed ? toast.error : toast.success)("Bildirimler gönderildi", {
+      description: parts.join(" "),
+    });
+    panel.refresh();
+  }
+
+  return (
+    <Button variant="secondary" onClick={send} disabled={busy}>
+      <Send />
+      Bildirimleri gönder ({count})
+    </Button>
+  );
 }
 
 /** /:slug/personel — every employee of the tenant (doc §6). */
@@ -223,7 +273,12 @@ export function EmployeesView({
           ? `${active} çalışan${rows.length > active ? `; ${rows.length - active} kişi ayrıldı` : ""}. Departman ve ekip pozisyondan gelir.`
           : "Firmanızdaki çalışanlar, pozisyonları ve yöneticileri."
       }
-      actions={addButton}
+      actions={
+        <>
+          <NoticeButton panel={panel} />
+          {addButton}
+        </>
+      }
     >
       {failed && (
         <Alert title="Personel listesi yüklenemedi">

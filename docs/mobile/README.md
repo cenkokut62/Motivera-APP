@@ -45,11 +45,30 @@ Yetki kontrolü sunucudadır (RLS ve `private.has_permission`); mobil yalnızca 
 
 Birden fazla `tenants` satırı dönerse firma seçim ekranı gösterilir (karar dokümanı §13).
 
+## İlk giriş: geçici kod (PR 2.5c)
+
+Personel kartı açılınca hesap da açılır; kişiye 6 haneli geçici kod gider (7 gün, tek kullanımlık). Hesabın şifresi rastgeledir; kişi kodla girip kendi şifresini belirler.
+
+1. `POST /v1/auth/temp-login` gövde `{ "phone": "+905321234567", "code": "482913", "turnstileToken": "..." }`.
+   - `200 { "status": "set_password", "ticket": "<43 karakter>" }`: kod doğru. Oturum verilmez.
+   - `401 { "error": "invalid_credentials" }`: kod yanlış, süresi dolmuş, iptal edilmiş veya numara kayıtlı değil (hepsi aynı cevap).
+   - `429 { "error": "locked", "until": "<ISO>" }`: 5 hatalı denemede 15 dakika kilit. `429 { "error": "rate_limited" }`: IP sınırı.
+   - `400 { "error": "validation", "fields": {...} }`: biçim hatası veya Turnstile başarısız.
+2. `POST /v1/auth/set-password` gövde `{ "ticket": "...", "password": "..." }` (bilet 10 dakika geçerli). Şifre kuralı: en az 10 karakter, büyük/küçük harf ve rakam.
+   - `200 { "ok": true }`: şifre belirlendi, kod ve bilet silindi.
+   - `400 { "error": "invalid_ticket" }`: bilet yok veya süresi doldu; kodla yeniden başlanır.
+   - `400 { "error": "validation", "fields": { "password": "..." } }`.
+3. Sonra normal giriş: Supabase `signInWithPassword({ phone, password, options: { captchaToken } })`.
+
+Toplam 10 hatalı denemede kod iptal edilir; İK karttan yeni kod gönderir. **Uyarı:** Supabase'de telefonla girişin uçtan uca çalıştığı henüz doğrulanmadı; mobil uygulamayla PR 2.4'te test edilecek.
+
 ## Web paneli girişi (mobili etkilemez)
 
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde Supabase Auth'a telefon + şifre ile doğrudan bağlanır. `public.panel_access(slug)` ve `public.invite_check(...)` web paneli içindir, mobil kullanmaz. Panel erişimi personel kartından verilir: `POST /v1/tenants/{slug}/employees/{employeeId}/access` (BFF, panel oturumu ile). Yeni adrese giden Supabase davet e-postası `panel.motivera.app/{slug}/davet` sayfasına, Motivera'yı zaten kullanan adrese giden kabul bağlantısı `panel.motivera.app/{slug}/katil` sayfasına gelir (`POST /v1/tenants/{slug}/invitations/accept`). `member_invitations` tablosu mobilden okunmaz. Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-15** — Kartla hesap açılışı (PR 2.5c): yeni uçlar `POST /v1/auth/temp-login`, `POST /v1/auth/set-password` (yukarıda). Yeni hesapların `auth.users.phone` alanı kartın cep telefonudur. `private.temp_codes` istemciden okunmaz. Web paneli için `POST /v1/tenants/{slug}/employees`, `.../employees/{id}/temp-code`, `.../account-notices` ve `rpc('employee_account')`, `rpc('unnotified_account_count')`; mobil kullanmaz. Geriye uyumlu.
 
 - **2026-12-15** — Karttan panel daveti (PR 2.5b): eski `POST /v1/tenants/{slug}/invitations` kaldırıldı, yerine kart temelli uç geldi. Her firma üyesinin bir personel kartı vardır. Yeni web tablosu `member_invitations` (mobil okumaz). Mobil sözleşmede kırıcı değişiklik yok.
 

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../app";
 import type { SendMail } from "../mail";
+import { sha256, tempCodeHash } from "../temp-code";
 import type { AuthBackend } from "./auth";
 
 const login = {
@@ -21,6 +22,10 @@ function setup(overrides: Partial<AuthBackend> = {}) {
     hqAccess: vi.fn(async () => true),
     signOut: vi.fn(async () => undefined),
     recover: vi.fn(async () => "ok" as const),
+    verifyTempCode: vi.fn(async () => "invalid" as const),
+    ticketUser: vi.fn(async () => null),
+    setPassword: vi.fn(async () => "ok" as const),
+    finishTempCode: vi.fn(async () => undefined),
     ...overrides,
   };
   const sendMail = vi.fn(async () => undefined);
@@ -32,6 +37,7 @@ function setup(overrides: Partial<AuthBackend> = {}) {
     sendSms: null,
     allowedOrigins: ["https://panel.motivera.app"],
     panelUrl: "https://panel.motivera.app",
+    tempCodeSecret: "test-secret",
   });
   return { app, backend, sendMail };
 }
@@ -200,5 +206,119 @@ describe("POST /v1/auth/hq/recover", () => {
       captchaToken: "t",
       redirectTo: "https://hq.motivera.app",
     });
+  });
+});
+
+describe("temporary code sign-in (doc §6)", () => {
+  const wrong = { signIn: vi.fn(async () => ({ error: "invalid_credentials" as const })) };
+  const codeLogin = { ...login, password: "482913" };
+
+  it("a correct code returns a set-password ticket, no session", async () => {
+    const { app, backend } = setup({ ...wrong, verifyTempCode: vi.fn(async () => "ok" as const) });
+    const res = await post(app, "/v1/auth/login", codeLogin);
+    expect(res.status).toBe(200);
+    const json = (await res.json()) as { status: string; ticket: string; session?: unknown };
+    expect(json.status).toBe("set_password");
+    expect(json.session).toBeUndefined();
+    expect(json.ticket).toMatch(/^[\w-]{43}$/);
+    expect(backend.verifyTempCode).toHaveBeenCalledWith({
+      email: "ayse.demir@kayatekstil.com.tr",
+      phone: undefined,
+      codeHash: tempCodeHash("test-secret", "482913"),
+      ticketHash: sha256(json.ticket),
+    });
+    expect(backend.panelAccess).not.toHaveBeenCalled();
+  });
+
+  it("a wrong code answers like a wrong password and counts toward the lock", async () => {
+    const { app, backend } = setup(wrong);
+    const res = await post(app, "/v1/auth/login", codeLogin);
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ error: "invalid_credentials" });
+    expect(backend.recordFailure).toHaveBeenCalledOnce();
+  });
+
+  it("a revoked code answers the same way and logs only the event name", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    const { app } = setup({ ...wrong, verifyTempCode: vi.fn(async () => "revoked" as const) });
+    const res = await post(app, "/v1/auth/login", codeLogin);
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ error: "invalid_credentials" });
+    expect(info).toHaveBeenCalledWith("temp_code_revoked");
+    expect(JSON.stringify(info.mock.calls)).not.toContain("482913");
+    info.mockRestore();
+  });
+
+  it("a locked identifier is refused before any code check", async () => {
+    const { app, backend } = setup({
+      ...wrong,
+      lockedUntil: vi.fn(async () => new Date("2026-12-15T12:00:00Z")),
+    });
+    const res = await post(app, "/v1/auth/login", codeLogin);
+    expect(res.status).toBe(429);
+    expect(backend.verifyTempCode).not.toHaveBeenCalled();
+  });
+
+  it("other passwords never reach the code check", async () => {
+    const { app, backend } = setup(wrong);
+    await post(app, "/v1/auth/login", login);
+    expect(backend.verifyTempCode).not.toHaveBeenCalled();
+  });
+
+  it("HQ sign-in does not accept codes", async () => {
+    const { app, backend } = setup(wrong);
+    const res = await post(app, "/v1/auth/hq/login", {
+      email: codeLogin.email,
+      password: codeLogin.password,
+      turnstileToken: "token",
+    });
+    expect(res.status).toBe(401);
+    expect(backend.verifyTempCode).not.toHaveBeenCalled();
+  });
+
+  it("mobile: phone and code give a ticket; the lock is keyed by the phone", async () => {
+    const { app, backend } = setup({ ...wrong, verifyTempCode: vi.fn(async () => "ok" as const) });
+    const res = await post(app, "/v1/auth/temp-login", {
+      phone: "+905321234567",
+      code: "482913",
+      turnstileToken: "token",
+    });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { status: string }).status).toBe("set_password");
+    expect(backend.signIn).toHaveBeenCalledWith({
+      email: undefined,
+      phone: "+905321234567",
+      password: "482913",
+      captchaToken: "token",
+    });
+    expect(backend.lockedUntil).toHaveBeenCalledWith("+905321234567");
+  });
+});
+
+describe("POST /v1/auth/set-password", () => {
+  const ticket = "a".repeat(43);
+
+  it("sets the password for the ticket's account, then removes the code", async () => {
+    const { app, backend } = setup({ ticketUser: vi.fn(async () => "u9") });
+    const res = await post(app, "/v1/auth/set-password", { ticket, password: "YeniSifre2026" });
+    expect(res.status).toBe(200);
+    expect(backend.ticketUser).toHaveBeenCalledWith(sha256(ticket));
+    expect(backend.setPassword).toHaveBeenCalledWith("u9", "YeniSifre2026");
+    expect(backend.finishTempCode).toHaveBeenCalledWith("u9");
+  });
+
+  it("an unknown or expired ticket is refused", async () => {
+    const { app, backend } = setup();
+    const res = await post(app, "/v1/auth/set-password", { ticket, password: "YeniSifre2026" });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "invalid_ticket" });
+    expect(backend.setPassword).not.toHaveBeenCalled();
+  });
+
+  it("the password policy applies (10+, upper, lower, digit); the code stays", async () => {
+    const { app, backend } = setup({ ticketUser: vi.fn(async () => "u9") });
+    const res = await post(app, "/v1/auth/set-password", { ticket, password: "123456" });
+    expect(res.status).toBe(400);
+    expect(backend.finishTempCode).not.toHaveBeenCalled();
   });
 });

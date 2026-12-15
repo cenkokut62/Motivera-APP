@@ -39,6 +39,7 @@ import {
   MapPin,
   Network,
   Phone,
+  Send,
   Tag,
   Trash2,
   UserCheck,
@@ -52,6 +53,7 @@ import { type PanelState, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import {
   type AccessInfo,
+  type AccountInfo,
   type CardData,
   type Ctx,
   EMPLOYEE_KEYS,
@@ -72,6 +74,7 @@ import {
 } from "./employee-form";
 import { avatarUrls } from "./employees";
 import { loadOrg } from "./organization";
+import { ACCOUNT_ERRORS, NOTICE, type Notice, accountPost } from "./account-notice";
 import { PanelAccessDialog } from "./panel-access";
 
 const SECTION_ICON: Record<string, LucideIcon> = {
@@ -142,6 +145,8 @@ function withIcon(key: Key, control: ReactNode) {
 }
 
 function saveError(error: { code?: string; message: string }) {
+  if (error.code === "23505" && /employees_user_idx|tenant_members_pkey/.test(error.message))
+    return "Bu kişinin bu firmada zaten bir personel kartı var.";
   if (error.code === "23505")
     return error.message.includes("phone")
       ? "Bu cep telefonu başka bir personelde kayıtlı."
@@ -218,10 +223,12 @@ async function loadCard(panel: PanelState, id: string | undefined): Promise<Card
   if (failed) throw failed.error;
   if (!employee.data) return null;
   const path = employee.data.avatar_path as string | null;
-  const [urls, access] = await Promise.all([
+  const [urls, access, account] = await Promise.all([
     avatarUrls(path ? [path] : []),
     loadAccess(panel, id, employee.data.user_id as string | null),
+    supabase.rpc("employee_account", { p_employee_id: id }).maybeSingle<AccountInfo>(),
   ]);
+  if (account.error) throw account.error;
   return {
     ...base,
     employee: employee.data,
@@ -229,6 +236,7 @@ async function loadCard(panel: PanelState, id: string | undefined): Promise<Card
     manager: manager.data,
     avatarUrl: path ? urls.get(path) : undefined,
     access,
+    account: account.data ?? undefined,
   };
 }
 
@@ -315,6 +323,7 @@ export function EmployeeCardView({
   const fileRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const [accessOpen, setAccessOpen] = useState(false);
+  const [sending, setSending] = useState(false);
   const [step, setStep] = useState(0);
   const [reached, setReached] = useState(0);
 
@@ -377,7 +386,23 @@ export function EmployeeCardView({
   const status = STATUS[form.status];
   const unverified = !isNew && employee.hire_date_verified === false;
   const access = accessState(data.access, form.status === "left", can("members.invite"));
+  const account = accountState(data.account, form.status === "left", can("members.invite"));
   const ambiguous = !isNew && data.manager?.source === "ambiguous" && !form.manager_employee_id;
+
+  async function sendCode() {
+    setSending(true);
+    const { status, data: r } = await accountPost<{ notice?: Notice }>(
+      `/v1/tenants/${encodeURIComponent(panel.slug)}/employees/${employee!.id}/temp-code`,
+    );
+    setSending(false);
+    if (!r.notice)
+      return toast.error("Kod gönderilemedi", {
+        description: ACCOUNT_ERRORS[String(status)] ?? "Tekrar deneyin.",
+      });
+    const n = NOTICE[r.notice];
+    (n.ok ? toast.success : toast.error)(n.title, { description: n.description });
+    panel.refresh();
+  }
 
   async function confirmHireDate() {
     const { error } = await supabase
@@ -484,20 +509,41 @@ export function EmployeeCardView({
     setBusy(true);
     setAlert(null);
     if (isNew) {
-      const { data: id, error } = await supabase.rpc("create_employee", {
-        p_employee: pick(EMPLOYEE_KEYS),
-        p_personal: pick(PERSONAL_KEYS),
+      // The BFF opens the sign-in account with the card (doc §6).
+      const { status, data: r } = await accountPost<{
+        id?: string;
+        account?: "created" | "linked";
+        notice?: Notice;
+        code?: string;
+        message?: string;
+      }>(`/v1/tenants/${encodeURIComponent(panel.slug)}/employees`, {
+        employee: pick(EMPLOYEE_KEYS),
+        personal: pick(PERSONAL_KEYS),
       });
-      if (error) {
+      if (!r.id) {
         setBusy(false);
-        return setAlert(saveError(error));
+        return setAlert(
+          r.error === "save_failed"
+            ? saveError({ code: r.code, message: r.message ?? "" })
+            : (ACCOUNT_ERRORS[r.error ?? ""] ??
+                ACCOUNT_ERRORS[String(status)] ??
+                "Kaydedilemedi. Tekrar deneyin."),
+        );
       }
+      const id = r.id;
       if (photo)
         await saveAvatar(panel.tenantId, id as string, photo.blob, null).catch(() =>
           toast.error("Fotoğraf yüklenemedi", { description: "Kartta tekrar deneyin." }),
         );
       setBusy(false);
-      toast.success("Personel eklendi", { description: name });
+      toast.success("Personel eklendi", {
+        description:
+          r.account === "linked"
+            ? `${name} · Mevcut Motivera hesabına bağlandı, eklendiği bildirildi.`
+            : `${name} · Hesap açıldı.`,
+      });
+      if (r.notice && r.notice !== "sent")
+        toast.error(NOTICE[r.notice].title, { description: NOTICE[r.notice].description });
       panel.refresh();
       return navigate(`${listUrl}/${id as string}`, { replace: true });
     }
@@ -700,6 +746,33 @@ export function EmployeeCardView({
                   {manager ? fullName(manager) : ambiguous ? "Belirsiz" : "Yok"}
                 </dd>
               </dl>
+              {data.account && (
+                <div className="flex flex-col gap-3 border-t border-border pt-4 sm:col-span-full sm:flex-row sm:items-center sm:justify-between">
+                  <p className="flex flex-wrap items-center gap-2 text-sm">
+                    <span className="text-foreground-muted">Hesap</span>
+                    {account.tone ? (
+                      <Badge tone={account.tone} dot>
+                        {account.label}
+                      </Badge>
+                    ) : (
+                      <span>{account.label}</span>
+                    )}
+                    <span className="text-foreground-muted">{account.note}</span>
+                  </p>
+                  {account.action && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={sendCode}
+                      disabled={sending}
+                    >
+                      <Send />
+                      {account.action}
+                    </Button>
+                  )}
+                </div>
+              )}
               {data.access && (
                 <div className="flex flex-col gap-3 border-t border-border pt-4 sm:col-span-full sm:flex-row sm:items-center sm:justify-between">
                   <p className="flex flex-wrap items-center gap-2 text-sm">
@@ -858,6 +931,28 @@ export function EmployeeCardView({
       )}
     </Page>
   );
+}
+
+/** What the card says about the sign-in account (doc §6), and whether a new code may be sent. */
+function accountState(a: AccountInfo | undefined, left: boolean, canSend: boolean) {
+  if (!a?.has_account) return { label: "Yok", note: "Kart hesap açılışından önce oluşturuldu." };
+  if (a.password_set)
+    return { label: "Açık", tone: "success" as const, note: "Şifresini belirledi." };
+  const expired = !a.code_expires_at || new Date(a.code_expires_at) < new Date();
+  const note =
+    a.notify_error === "no_email"
+      ? "Bildirim gönderilemedi: e-posta yok."
+      : a.notify_error === "send_failed"
+        ? "Bildirim gönderilemedi."
+        : !a.notified_at || expired
+          ? "Geçerli bir geçici kodu yok."
+          : `Geçici kod ${dateFmt.format(new Date(a.code_expires_at!))} tarihine kadar geçerli.`;
+  return {
+    label: "Şifre bekleniyor",
+    tone: "warning" as const,
+    note,
+    action: canSend && !left ? "Yeni geçici kod gönder" : undefined,
+  };
 }
 
 /** What the card says about panel access, and the action the viewer may take. */

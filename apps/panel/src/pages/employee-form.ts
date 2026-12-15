@@ -86,6 +86,16 @@ export interface CardData {
   avatarUrl?: string;
   /** Panel access of the card's person; undefined when the viewer lacks members.view. */
   access?: AccessInfo;
+  account?: AccountInfo;
+}
+
+/** public.employee_account: the card's sign-in account, no secrets. */
+export interface AccountInfo {
+  has_account: boolean;
+  password_set: boolean;
+  code_expires_at: string | null;
+  notified_at: string | null;
+  notify_error: "no_email" | "send_failed" | null;
 }
 
 export interface AccessInfo {
