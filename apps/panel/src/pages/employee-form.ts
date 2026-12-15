@@ -3,6 +3,7 @@ import type { BadgeTone } from "@motivera/ui";
 import type { CardRoles } from "./card-roles";
 import type { CustomField, OrgData } from "./organization";
 import type { Certificate, Language } from "./skills-section";
+import type { DisciplineRecord } from "./discipline";
 
 export const STATUS: Record<string, { label: string; tone: BadgeTone }> = {
   active: { label: "Aktif", tone: "success" },
@@ -158,6 +159,8 @@ export interface CardData {
   account?: AccountInfo;
   /** Dev preview only: languages and certificates instead of a load. */
   skills?: { languages: Language[]; certificates: Certificate[] };
+  /** Dev preview only: discipline records instead of a load. */
+  discipline?: DisciplineRecord[];
   /** New form only: the tenant keeps TCKN, so the form asks for it (doc §6). */
   payrollOn?: boolean;
 }

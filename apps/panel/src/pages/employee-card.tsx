@@ -30,6 +30,7 @@ import {
   ChevronLeft,
   ChevronRight,
   KeyRound,
+  Gavel,
   HeartPulse,
   Landmark,
   FileText,
@@ -89,6 +90,7 @@ import { loadOrg } from "./organization";
 import { ACCOUNT_ERRORS, NOTICE, type Notice, accountPost } from "./account-notice";
 import { CardRolesDialog, loadCardRoles, scopeLabel } from "./card-roles";
 import { SkillsSection } from "./skills-section";
+import { DisciplineSection } from "./discipline-section";
 import { PayrollSection } from "./payroll-section";
 import { SpecialSection } from "./special-section";
 import { isValidNationalId } from "@motivera/shared";
@@ -157,6 +159,7 @@ const sectionId = (title: string) =>
   `bolum-${title.toLocaleLowerCase("tr-TR").replace(/\s+/g, "-")}`;
 const PAYROLL_TAB = "ucret";
 const SPECIAL_TAB = "saglik";
+const DISCIPLINE_TAB = "disiplin";
 const dateFmt = new Intl.DateTimeFormat("tr-TR", {
   day: "numeric",
   month: "long",
@@ -616,10 +619,12 @@ export function EmployeeCardView({
   const groupDirty = (g: CardGroup) => !isNew && g.fields.some((x) => form[x.key] !== saved[x.key]);
   const showPayroll = !isNew && can("employees.payroll.view");
   const showSpecial = !isNew && can("employees.special.view");
+  const showDiscipline = !isNew && can("employees.discipline.view");
   const tabIds = [
     ...groups.map((g) => g.id),
     ...(showPayroll ? [PAYROLL_TAB] : []),
     ...(showSpecial ? [SPECIAL_TAB] : []),
+    ...(showDiscipline ? [DISCIPLINE_TAB] : []),
   ];
   const asked = params.get("sekme");
   const tab = asked && tabIds.includes(asked) ? asked : tabIds[0]!;
@@ -969,12 +974,17 @@ export function EmployeeCardView({
                 })}
                 {showPayroll && (
                   <TabsTrigger value={PAYROLL_TAB} icon={<Landmark />}>
-                    Ücret ve banka
+                    Ücret
                   </TabsTrigger>
                 )}
                 {showSpecial && (
                   <TabsTrigger value={SPECIAL_TAB} icon={<HeartPulse />}>
-                    Sağlık ve özel
+                    Sağlık
+                  </TabsTrigger>
+                )}
+                {showDiscipline && (
+                  <TabsTrigger value={DISCIPLINE_TAB} icon={<Gavel />}>
+                    Disiplin
                   </TabsTrigger>
                 )}
               </TabsList>
@@ -1005,6 +1015,16 @@ export function EmployeeCardView({
               {showSpecial && (
                 <TabsContent value={SPECIAL_TAB}>
                   <SpecialSection panel={panel} employeeId={employee.id} name={name} />
+                </TabsContent>
+              )}
+              {showDiscipline && (
+                <TabsContent value={DISCIPLINE_TAB}>
+                  <DisciplineSection
+                    panel={panel}
+                    employeeId={employee.id}
+                    name={name}
+                    initial={data.discipline}
+                  />
                 </TabsContent>
               )}
             </Tabs>

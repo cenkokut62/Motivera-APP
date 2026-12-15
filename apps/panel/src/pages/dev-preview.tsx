@@ -410,6 +410,22 @@ export function PreviewEmployeeCard() {
       emergency_relation: "parent",
       emergency_phone: "+905359876543",
     },
+    discipline: [
+      {
+        id: "dc-1",
+        kind: "written_warning",
+        issued_on: "2026-11-04",
+        ends_on: "2027-11-04",
+        has_note: true,
+      },
+      {
+        id: "dc-2",
+        kind: "verbal_warning",
+        issued_on: "2024-03-18",
+        ends_on: "2024-09-18",
+        has_note: false,
+      },
+    ],
     skills: {
       languages: [
         { id: "lg-1", language: "en", level: "B2" },

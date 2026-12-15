@@ -51,6 +51,14 @@ export const PERMISSIONS = {
     module: "employees",
     label: "Özel nitelikli verileri ve kâğıt rızayı düzenle",
   },
+  "employees.discipline.view": {
+    module: "employees",
+    label: "Disiplin kayıtlarını görüntüle (açıklamanın her açılışı kaydedilir)",
+  },
+  "employees.discipline.edit": {
+    module: "employees",
+    label: "Disiplin kayıtlarını ekle, düzenle ve sil",
+  },
   "employees.fields.manage": {
     module: "employees",
     label: "Personel kartı alanlarını yönet (firmaya özel alanlar)",
