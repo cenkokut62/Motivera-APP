@@ -28,6 +28,8 @@ export interface Polar {
    * already known, so that customer may carry another tenant's external id or none.
    */
   portalUrl(subscriptionId: string, returnUrl: string): Promise<string>;
+  /** Sets the seat count of a seat-based subscription; proration follows the organization setting. */
+  updateSeats(subscriptionId: string, seats: number): Promise<void>;
   /** Returns the new product id. */
   createProduct(p: PolarProduct): Promise<string>;
   /** name: the full product name (productName). price replaces the price; subscriptions keep theirs. */
@@ -136,6 +138,10 @@ export function createPolar(
       const url = new URL(session.customer_portal_url);
       url.searchParams.set("locale", "tr");
       return url.toString();
+    },
+
+    async updateSeats(subscriptionId, seats) {
+      await call("PATCH", `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, { seats });
     },
 
     async createProduct(p) {

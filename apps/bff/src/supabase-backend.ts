@@ -481,6 +481,17 @@ export function createSupabaseLifecycleBackend(url: string, secretKey: string): 
       });
       if (error) throw error;
     },
+    async seatDrift() {
+      const { data, error } = await admin.rpc("seat_drift");
+      if (error) throw error;
+      return (
+        (data ?? []) as { tenant_id: string; polar_subscription_id: string; seats: number }[]
+      ).map((r) => ({
+        tenantId: r.tenant_id,
+        subscriptionId: r.polar_subscription_id,
+        seats: r.seats,
+      }));
+    },
   };
 }
 

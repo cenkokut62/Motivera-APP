@@ -85,7 +85,13 @@ export function createApp(deps: AppDeps) {
   );
   app.route(
     "/v1/cron",
-    cronRoutes(deps.cronSecret, deps.lifecycle ?? null, deps.sendMail, deps.panelUrl),
+    cronRoutes(
+      deps.cronSecret,
+      deps.lifecycle ?? null,
+      deps.sendMail,
+      deps.panelUrl,
+      deps.polar ?? null,
+    ),
   );
   app.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret, deps.sendSms, deps.now));
 

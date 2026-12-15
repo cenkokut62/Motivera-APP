@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { Hono } from "hono";
 import type { SendMail } from "../mail";
+import type { Polar } from "../polar";
 
 export interface TenantNotice {
   tenantId: string;
@@ -19,6 +20,8 @@ export interface LifecycleBackend {
   claim(): Promise<TenantNotice[]>;
   /** Gives a reminder back when sending failed, so the next run retries it. */
   release(n: TenantNotice): Promise<void>;
+  /** Subscriptions whose seat count differs from the active staff count (seat_drift). */
+  seatDrift(): Promise<{ tenantId: string; subscriptionId: string; seats: number }[]>;
 }
 
 const day = new Intl.DateTimeFormat("tr-TR", {
@@ -40,6 +43,7 @@ export function cronRoutes(
   backend: LifecycleBackend | null,
   sendMail: SendMail | null,
   panelUrl: string,
+  polar: Polar | null = null,
 ) {
   const app = new Hono();
 
@@ -73,7 +77,19 @@ export function cronRoutes(
         await backend.release(n).catch(() => undefined);
       }
     }
-    return c.json({ sent, failed });
+    // Active staff changed since the last run: Polar bills the new count (doc §15).
+    const seats = { updated: 0, failed: 0 };
+    if (polar)
+      for (const d of await backend.seatDrift()) {
+        try {
+          await polar.updateSeats(d.subscriptionId, d.seats);
+          seats.updated++;
+        } catch (err) {
+          seats.failed++;
+          console.error("cron seats: update failed", (err as Error).message);
+        }
+      }
+    return c.json({ sent, failed, seats });
   });
 
   return app;
