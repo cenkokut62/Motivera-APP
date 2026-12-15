@@ -296,7 +296,15 @@ export function PayrollSection({
   );
 }
 
-function Row({ label, value, action }: { label: string; value: ReactNode; action?: ReactNode }) {
+export function Row({
+  label,
+  value,
+  action,
+}: {
+  label: string;
+  value: ReactNode;
+  action?: ReactNode;
+}) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0">
       <div className="flex min-w-0 flex-col gap-0.5 text-sm">
@@ -309,7 +317,7 @@ function Row({ label, value, action }: { label: string; value: ReactNode; action
 }
 
 /** Forms in a dialog: the card around them is a form too, so the submit stays here. */
-const own = (handler: () => void) => (e: FormEvent) => {
+export const own = (handler: () => void) => (e: FormEvent) => {
   e.preventDefault();
   e.stopPropagation();
   handler();
@@ -530,36 +538,42 @@ function SalaryDialog({
 }
 
 /** Tenant switch "Ücret ve banka bilgileri" (settings.edit). Off keeps the data but closes it. */
-function SwitchDialog({
+export function SwitchDialog({
   on,
   open,
   onClose,
   tenantId,
   onSaved,
+  column = "payroll_data_enabled",
+  title = "Ücret ve banka bilgileri",
+  onText = "Tüm personel kartlarında TCKN, IBAN ve maaş tutulabilir. Değerler şifreli saklanır, yalnızca yetkili rollere maskeli görünür; açık değeri görmek denetim kaydına yazılır. Dayanak iş sözleşmesi ve kanuni yükümlülük olduğundan çalışandan ayrıca rıza istenmez. Açıkken her kartta TCKN zorunludur.",
 }: {
   on: boolean;
   open: boolean;
   onClose: () => void;
   tenantId: string;
   onSaved: () => void;
+  column?: "payroll_data_enabled" | "special_data_enabled";
+  title?: string;
+  onText?: string;
 }) {
   const [busy, setBusy] = useState(false);
   async function save() {
     setBusy(true);
     const { error } = await supabase
       .from("tenants")
-      .update({ payroll_data_enabled: on })
+      .update({ [column]: on })
       .eq("id", tenantId);
     setBusy(false);
     if (error) return toast.error("Kaydedilemedi", { description: "Tekrar deneyin." });
     onClose();
-    toast.success(on ? "Ücret ve banka bilgileri açıldı" : "Ücret ve banka bilgileri kapatıldı");
+    toast.success(on ? `${title} açıldı` : `${title} kapatıldı`);
     onSaved();
   }
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
-        title={on ? "Ücret ve banka bilgilerini aç" : "Ücret ve banka bilgilerini kapat"}
+        title={on ? `${title}: aç` : `${title}: kapat`}
         className="max-w-md"
         footer={
           <>
@@ -574,7 +588,7 @@ function SwitchDialog({
       >
         <p className="text-sm text-foreground-muted">
           {on
-            ? "Tüm personel kartlarında TCKN, IBAN ve maaş tutulabilir. Değerler şifreli saklanır, yalnızca yetkili rollere maskeli görünür; açık değeri görmek denetim kaydına yazılır. Dayanak iş sözleşmesi ve kanuni yükümlülük olduğundan çalışandan ayrıca rıza istenmez. Açıkken her kartta TCKN zorunludur."
+            ? onText
             : "Kayıtlı değerler silinmez ama kimse göremez ve değiştiremez. Yeniden açınca geri gelir."}
         </p>
       </DialogContent>
