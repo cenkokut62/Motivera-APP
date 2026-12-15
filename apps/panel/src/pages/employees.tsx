@@ -237,6 +237,8 @@ export function EmployeesView({
           departments: [],
           teams: [],
           positions: [],
+          salaryBands: [],
+          costCenters: [],
           filled: null,
         },
       },
@@ -252,6 +254,7 @@ export function EmployeesView({
         (r) => {
           const v = r.fields[f.key];
           if (v == null || v === "") return "";
+          if (Array.isArray(v)) return v.join(", ");
           return f.type === "select" ? (choices?.get(String(v)) ?? String(v)) : v;
         },
         {

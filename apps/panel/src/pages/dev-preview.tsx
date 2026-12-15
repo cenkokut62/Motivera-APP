@@ -268,6 +268,15 @@ const org: OrgData = {
     parent_position_id: (parent_position_id as string | null) ?? null,
     headcount: (headcount as number | null) ?? null,
   })),
+  salaryBands: [
+    { id: "sb-1", name: "B1 Uzman" },
+    { id: "sb-2", name: "B2 Kıdemli uzman" },
+    { id: "sb-3", name: "B3 Yönetici" },
+  ],
+  costCenters: [
+    { id: "cc-1", name: "770.01 Genel yönetim" },
+    { id: "cc-2", name: "760.01 Satış ve pazarlama" },
+  ],
   filled: { "p-gm": 1, "p-sm": 2, "p-ks": 3, "p-ss": 14, "p-ih": 2 },
 };
 
@@ -347,6 +356,12 @@ export function PreviewEmployeeCard() {
           extension: "2143",
           user_id: "u-04",
           hire_date_verified: false,
+          driving_licences: ["B"],
+          licence_expiry_date: "2031-05-17",
+          osh_training_date: "2026-03-12",
+          education_level: "bachelor",
+          salary_band_id: "sb-2",
+          cost_center_id: "cc-2",
         },
     personal: {
       mobile_phone: "+905321234567",
@@ -359,6 +374,33 @@ export function PreviewEmployeeCard() {
       city: "İstanbul",
       district: "Kadıköy",
       address: null,
+      sgk_no: "34567812345",
+      retired: false,
+      military_status: "not_applicable",
+      school: "Marmara Üniversitesi, İşletme",
+      emergency_name: "Ayten Demir",
+      emergency_relation: "parent",
+      emergency_phone: "+905359876543",
+    },
+    skills: {
+      languages: [
+        { id: "lg-1", language: "en", level: "B2" },
+        { id: "lg-2", language: "de", level: "A2" },
+      ],
+      certificates: [
+        {
+          id: "ct-1",
+          name: "Satış yönetimi sertifikası",
+          issuer: "Boğaziçi Üniversitesi",
+          expires_on: null,
+        },
+        {
+          id: "ct-2",
+          name: "Temel ilk yardım",
+          issuer: "Sağlık Bakanlığı",
+          expires_on: "2027-01-20",
+        },
+      ],
     },
     people: staff.map(([, first, last, , , status], i) => ({
       id: `e-${i + 1}`,

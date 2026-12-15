@@ -34,6 +34,8 @@ import {
   Landmark,
   FileText,
   Flag,
+  GraduationCap,
+  Layers,
   Hash,
   House,
   IdCard,
@@ -45,6 +47,7 @@ import {
   MapPin,
   Network,
   Phone,
+  Scale,
   Send,
   Tag,
   Trash2,
@@ -52,6 +55,7 @@ import {
   UserRound,
   Users,
   UsersRound,
+  Wallet,
 } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
@@ -79,11 +83,13 @@ import {
   positionOf,
   toForm,
   validate,
+  fieldValue,
 } from "./employee-form";
 import { avatarUrls } from "./employees";
 import { loadOrg } from "./organization";
 import { ACCOUNT_ERRORS, NOTICE, type Notice, accountPost } from "./account-notice";
 import { CardRolesDialog, loadCardRoles, scopeLabel } from "./card-roles";
+import { SkillsSection } from "./skills-section";
 import { PayrollSection } from "./payroll-section";
 import { SpecialSection } from "./special-section";
 import { isValidNationalId } from "@motivera/shared";
@@ -94,6 +100,8 @@ const TAB_ICON: Record<string, LucideIcon> = {
   istihdam: Briefcase,
   iletisim: Phone,
   kisisel: UserRound,
+  yasal: Scale,
+  egitim: GraduationCap,
 };
 const SECTION_NOTE: Record<string, string> = {
   Kimlik: "Listelerde ve onay akışlarında görünen ad ve sicil numarası.",
@@ -101,6 +109,9 @@ const SECTION_NOTE: Record<string, string> = {
   İstihdam: "Sözleşme ve çalışma bilgileri. İzin hakedişi işe giriş tarihine dayanır.",
   İletişim: "Cep telefonu personelin mobil uygulamaya giriş numarasıdır.",
   "Kişisel bilgiler": "Yalnızca kişisel bilgi yetkisi olanlar görür.",
+  "Acil durum": "Yakınının bilgisi üçüncü kişi verisidir; yalnızca acil durumda kullanılır.",
+  Yasal: "SGK, emeklilik, askerlik ve ehliyet. Ehliyet araç zimmeti koşulunda kullanılır.",
+  "Eğitim ve İSG": "Öğrenim durumu ve iş sağlığı ve güvenliği eğitimi.",
 };
 const FIELD_ICON: Partial<Record<Key, LucideIcon>> = {
   first_name: UserRound,
@@ -131,6 +142,14 @@ const FIELD_ICON: Partial<Record<Key, LucideIcon>> = {
   city: MapIcon,
   district: MapIcon,
   address: House,
+  sgk_no: Hash,
+  licence_expiry_date: CalendarDays,
+  osh_training_date: CalendarDays,
+  education_level: GraduationCap,
+  school: GraduationCap,
+  salary_band_id: Layers,
+  cost_center_id: Wallet,
+  emergency_name: UserRound,
 };
 const sectionId = (title: string) =>
   `bolum-${title.toLocaleLowerCase("tr-TR").replace(/\s+/g, "-")}`;
@@ -508,10 +527,7 @@ export function EmployeeCardView({
       return;
     }
     const initial = toForm(data!);
-    const value = (k: Key) => {
-      const v = form[k].trim();
-      return v === "" ? null : k === "children_count" ? Number(v) : v;
-    };
+    const value = (k: Key) => fieldValue(k, form[k]);
     const pick = (keys: readonly Key[]) =>
       Object.fromEntries(
         keys
@@ -945,6 +961,16 @@ export function EmployeeCardView({
               {groups.map((g) => (
                 <TabsContent key={g.id} value={g.id}>
                   {groupBody(g)}
+                  {g.id === "egitim" && (
+                    <div className="mt-4">
+                      <SkillsSection
+                        panel={panel}
+                        employeeId={employee.id}
+                        name={name}
+                        initial={data.skills}
+                      />
+                    </div>
+                  )}
                 </TabsContent>
               ))}
               {showPayroll && (
@@ -1049,6 +1075,49 @@ function renderControl(
   disabled: boolean,
 ) {
   const value = c.form[x.key];
+  if (x.kind === "multi") {
+    const chosen = value ? value.split(",") : [];
+    const options = x.options?.(c) ?? [];
+    return (
+      <div
+        role="group"
+        id={p.id}
+        aria-label={x.label}
+        aria-describedby={p["aria-describedby"]}
+        className="flex flex-wrap gap-1.5"
+      >
+        {options.map(([v, label]) => {
+          const on = chosen.includes(v);
+          return (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={on}
+              disabled={disabled}
+              onClick={() =>
+                set(
+                  x.key,
+                  options
+                    .map(([o]) => o)
+                    .filter((o) => (o === v ? !on : chosen.includes(o)))
+                    .join(","),
+                )
+              }
+              className={cn(
+                "h-8 min-w-10 rounded-control border px-2.5 text-[13px] font-medium tabular-nums transition-colors duration-(--duration-micro)",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
+                on
+                  ? "border-primary bg-accent-soft text-on-accent-soft"
+                  : "border-border text-foreground-muted hover:bg-surface-muted hover:text-foreground",
+              )}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
   if (x.kind === "phone")
     return <PhoneInput {...p} disabled={disabled} value={value} onChange={(v) => set(x.key, v)} />;
   const pad = FIELD_ICON[x.key] ? "pl-9" : undefined;

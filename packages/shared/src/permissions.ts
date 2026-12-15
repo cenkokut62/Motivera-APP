@@ -14,7 +14,8 @@ export const PERMISSIONS = {
   "audit.view": { module: "audit", label: "Denetim kaydını görüntüle" },
   "org.edit": {
     module: "org",
-    label: "Organizasyon yapısını düzenle (departman, ekip, lokasyon, pozisyon)",
+    label:
+      "Organizasyon yapısını düzenle (departman, ekip, lokasyon, pozisyon, maaş bandı, masraf merkezi)",
   },
   "employees.view": { module: "employees", label: "Personel kartlarını görüntüle" },
   "employees.create": { module: "employees", label: "Personel ekle" },

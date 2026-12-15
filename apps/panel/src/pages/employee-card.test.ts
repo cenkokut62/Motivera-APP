@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validate } from "./employee-form";
+import { fieldValue, validate } from "./employee-form";
 
 const base = {
   first_name: "Elif",
@@ -31,6 +31,19 @@ const base = {
   city: "",
   district: "",
   address: "",
+  driving_licences: "",
+  licence_expiry_date: "",
+  osh_training_date: "",
+  education_level: "",
+  salary_band_id: "",
+  cost_center_id: "",
+  sgk_no: "",
+  retired: "",
+  military_status: "",
+  school: "",
+  emergency_name: "",
+  emergency_relation: "",
+  emergency_phone: "",
 };
 const all = () => true;
 
@@ -56,5 +69,18 @@ describe("validate", () => {
       "leave_reason",
       "probation_end_date",
     ]);
+  });
+  it("accepts only digits as SGK no", () => {
+    expect(validate({ ...base, sgk_no: "12-34" }, all)).toEqual({ sgk_no: "Yalnızca rakam" });
+  });
+});
+
+describe("fieldValue", () => {
+  it("types each field for the database", () => {
+    expect(fieldValue("first_name", "  ")).toBeNull();
+    expect(fieldValue("children_count", "2")).toBe(2);
+    expect(fieldValue("driving_licences", "B,C")).toEqual(["B", "C"]);
+    expect(fieldValue("retired", "false")).toBe(false);
+    expect(fieldValue("title", " Uzman ")).toBe("Uzman");
   });
 });

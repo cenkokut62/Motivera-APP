@@ -24,10 +24,11 @@ import {
   columnHelper,
   toast,
 } from "@motivera/ui";
-import { MapPin, MoreHorizontal, PencilLine, Plus, Trash2 } from "lucide-react";
+import { ListChecks, MapPin, MoreHorizontal, PencilLine, Plus, Trash2 } from "lucide-react";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { type PanelState, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { CardListsDialog } from "./card-lists";
 import { staffing } from "./org-chart/layout";
 import { OrgChart } from "./org-chart/org-chart";
 
@@ -41,6 +42,9 @@ export interface OrgData {
   departments: (Named & { organization_id: string })[];
   teams: (Named & { department_id: string })[];
   positions: Position[];
+  /** Tenant lists the card picks from (PR 2.2b-1). */
+  salaryBands: Named[];
+  costCenters: Named[];
   /** People holding each position (not left); null when the viewer lacks employees.view. */
   filled: Record<string, number> | null;
 }
@@ -102,10 +106,13 @@ export async function loadOrg(tenantId: string, withStaff: boolean): Promise<Org
     q("departments", "id, name, organization_id"),
     q("teams", "id, name, department_id"),
     q("positions", "id, name, department_id, team_id, location_id, parent_position_id, headcount"),
+    q("salary_bands", "id, name"),
+    q("cost_centers", "id, name"),
   ]);
   const failed = res.find((r) => r.error);
   if (failed) throw failed.error;
-  const [organizations, locations, departments, teams, positions] = res.map((r) => r.data ?? []);
+  const [organizations, locations, departments, teams, positions, salaryBands, costCenters] =
+    res.map((r) => r.data ?? []);
   let filled: Record<string, number> | null = null;
   if (withStaff) {
     const staff = await supabase
@@ -123,6 +130,8 @@ export async function loadOrg(tenantId: string, withStaff: boolean): Promise<Org
     departments,
     teams,
     positions,
+    salaryBands,
+    costCenters,
     filled,
   } as unknown as OrgData;
 }
@@ -172,6 +181,7 @@ export function OrganizationView({
   const [positionEdit, setPositionEdit] = useState<Partial<Position> | null>(null);
   const [removing, setRemoving] = useState<Removal | null>(null);
   const [view, setView] = useState<"chart" | "list">("chart");
+  const [listsOpen, setListsOpen] = useState(false);
 
   const orgs = data?.organizations ?? [];
   const org = orgs.find((o) => o.id === orgId) ?? orgs[0];
@@ -283,6 +293,10 @@ export function OrganizationView({
                 <DropdownMenuItem onSelect={() => setNaming({ kind: "organization", name: "" })}>
                   <Plus />
                   Organizasyon ekle
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setListsOpen(true)}>
+                  <ListChecks />
+                  Maaş bandı ve masraf merkezleri
                 </DropdownMenuItem>
                 {orgs.length > 1 && (
                   <>
@@ -598,6 +612,13 @@ export function OrganizationView({
           setPositionEdit(null);
           panel.refresh();
         }}
+      />
+      <CardListsDialog
+        open={listsOpen}
+        data={data}
+        tenantId={panel.tenantId}
+        onClose={() => setListsOpen(false)}
+        onSaved={panel.refresh}
       />
       <RemoveDialog
         target={removing}

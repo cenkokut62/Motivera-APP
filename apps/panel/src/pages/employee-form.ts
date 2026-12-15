@@ -2,6 +2,7 @@ import { SGK_LEAVE_REASONS } from "@motivera/shared";
 import type { BadgeTone } from "@motivera/ui";
 import type { CardRoles } from "./card-roles";
 import type { OrgData } from "./organization";
+import type { Certificate, Language } from "./skills-section";
 
 export const STATUS: Record<string, { label: string; tone: BadgeTone }> = {
   active: { label: "Aktif", tone: "success" },
@@ -38,6 +39,12 @@ export const EMPLOYEE_KEYS = [
   "leave_reason",
   "work_email",
   "extension",
+  "driving_licences",
+  "licence_expiry_date",
+  "osh_training_date",
+  "education_level",
+  "salary_band_id",
+  "cost_center_id",
 ] as const;
 export const PERSONAL_KEYS = [
   "mobile_phone",
@@ -50,6 +57,13 @@ export const PERSONAL_KEYS = [
   "city",
   "district",
   "address",
+  "sgk_no",
+  "retired",
+  "military_status",
+  "school",
+  "emergency_name",
+  "emergency_relation",
+  "emergency_phone",
 ] as const;
 export type Key = (typeof EMPLOYEE_KEYS)[number] | (typeof PERSONAL_KEYS)[number];
 export type Form = Record<Key, string>;
@@ -65,11 +79,59 @@ const CONTRACT = {
 const WORK_MODE = { office: "Ofiste", hybrid: "Hibrit", remote: "Uzaktan", field: "Sahada" };
 const GENDER = { female: "Kadın", male: "Erkek", unspecified: "Belirtmek istemiyor" };
 const MARITAL = { single: "Bekâr", married: "Evli", divorced: "Boşanmış", widowed: "Dul" };
+const YES_NO = { true: "Evet", false: "Hayır" };
+const MILITARY = {
+  done: "Yapıldı",
+  exempt: "Muaf",
+  postponed: "Tecilli",
+  not_applicable: "Kapsam dışı",
+};
+const EDUCATION = {
+  primary: "İlkokul",
+  secondary: "Ortaokul",
+  high_school: "Lise",
+  associate: "Ön lisans",
+  bachelor: "Lisans",
+  master: "Yüksek lisans",
+  doctorate: "Doktora",
+};
+const RELATION = {
+  spouse: "Eşi",
+  parent: "Annesi / babası",
+  child: "Çocuğu",
+  sibling: "Kardeşi",
+  relative: "Akrabası",
+  friend: "Arkadaşı",
+  other: "Diğer",
+};
+/** Turkish driving licence classes (Karayolları Trafik Yönetmeliği). */
+export const LICENCE_CLASSES = [
+  "M",
+  "A1",
+  "A2",
+  "A",
+  "B1",
+  "B",
+  "BE",
+  "C1",
+  "C1E",
+  "C",
+  "CE",
+  "D1",
+  "D1E",
+  "D",
+  "DE",
+  "F",
+  "G",
+] as const;
+/** Fields stored as arrays (comma-joined in the form) and as booleans ("true"/"false"). */
+export const ARRAY_KEYS: readonly Key[] = ["driving_licences"];
+export const BOOLEAN_KEYS: readonly Key[] = ["retired"];
 export const NONE = "none";
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-type Row = Record<string, string | number | boolean | null>;
+type Row = Record<string, string | number | boolean | string[] | null>;
 interface Person {
   id: string;
   first_name: string;
@@ -88,6 +150,8 @@ export interface CardData {
   /** Roles of the card's account; undefined without members.view or account. */
   roles?: CardRoles;
   account?: AccountInfo;
+  /** Dev preview only: languages and certificates instead of a load. */
+  skills?: { languages: Language[]; certificates: Certificate[] };
   /** New form only: the tenant keeps TCKN, so the form asks for it (doc §6). */
   payrollOn?: boolean;
 }
@@ -109,7 +173,8 @@ export interface Ctx {
 export interface Spec {
   key: Key;
   label: string;
-  kind?: "date" | "email" | "phone" | "select" | "number";
+  /** multi: several of `options` (stored as an array). */
+  kind?: "date" | "email" | "phone" | "select" | "number" | "multi";
   options?: (c: Ctx) => [string, string][];
   /** Label of the empty choice; a select without it always needs a value. */
   none?: (c: Ctx) => string;
@@ -134,6 +199,8 @@ const others = (c: Ctx): [string, string][] =>
     .filter((p) => p.id !== c.data.employee?.id && p.status !== "left")
     .map((p) => [p.id, fullName(p)]);
 const leaving = (c: Ctx) => !c.isNew && ["leaving", "left"].includes(c.form.status);
+const named = (l: { id: string; name: string }[]): [string, string][] =>
+  l.map((x) => [x.id, x.name]);
 
 function managerLabel(c: Ctx) {
   const m = c.data.manager;
@@ -227,6 +294,22 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
       },
       { key: "probation_end_date", label: "Deneme süresi bitişi", kind: "date" },
       {
+        key: "salary_band_id",
+        label: "Maaş bandı",
+        kind: "select",
+        options: (c) => named(c.data.org.salaryBands),
+        none: () => "Belirtilmedi",
+        show: (c) => c.data.org.salaryBands.length > 0 || Boolean(c.form.salary_band_id),
+      },
+      {
+        key: "cost_center_id",
+        label: "Masraf merkezi",
+        kind: "select",
+        options: (c) => named(c.data.org.costCenters),
+        none: () => "Belirtilmedi",
+        show: (c) => c.data.org.costCenters.length > 0 || Boolean(c.form.cost_center_id),
+      },
+      {
         key: "work_mode",
         label: "Çalışma şekli",
         kind: "select",
@@ -270,6 +353,20 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
     ],
   },
   {
+    title: "Acil durum",
+    fields: [
+      { key: "emergency_name", label: "Acil durumda aranacak kişi", max: 200 },
+      {
+        key: "emergency_relation",
+        label: "Yakınlığı",
+        kind: "select",
+        options: () => list(RELATION),
+        none: () => "Belirtilmedi",
+      },
+      { key: "emergency_phone", label: "Telefonu", kind: "phone" },
+    ],
+  },
+  {
     title: "Kişisel bilgiler",
     fields: [
       { key: "birth_date", label: "Doğum tarihi", kind: "date" },
@@ -294,19 +391,76 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
       { key: "address", label: "Adres", max: 500, wide: true },
     ],
   },
+  {
+    title: "Yasal",
+    fields: [
+      { key: "sgk_no", label: "SGK sicil no", max: 26, hint: "Yalnızca rakam" },
+      {
+        key: "retired",
+        label: "Emekli",
+        kind: "select",
+        options: () => list(YES_NO),
+        none: () => "Belirtilmedi",
+      },
+      {
+        key: "military_status",
+        label: "Askerlik durumu",
+        kind: "select",
+        options: () => list(MILITARY),
+        none: () => "Belirtilmedi",
+      },
+      {
+        key: "licence_expiry_date",
+        label: "Ehliyet geçerlilik bitişi",
+        kind: "date",
+        show: (c) => Boolean(c.form.driving_licences),
+      },
+      {
+        key: "driving_licences",
+        label: "Ehliyet sınıfları",
+        kind: "multi",
+        wide: true,
+        options: () => LICENCE_CLASSES.map((k) => [k, k]),
+      },
+    ],
+  },
+  {
+    title: "Eğitim ve İSG",
+    fields: [
+      {
+        key: "education_level",
+        label: "Öğrenim durumu",
+        kind: "select",
+        options: () => list(EDUCATION),
+        none: () => "Belirtilmedi",
+      },
+      { key: "school", label: "Okul ve bölüm", max: 200, wide: true },
+      { key: "osh_training_date", label: "Son İSG eğitimi", kind: "date" },
+    ],
+  },
 ];
 
 export function toForm(d: CardData): Form {
   const f = {} as Form;
   for (const k of [...EMPLOYEE_KEYS, ...PERSONAL_KEYS]) {
     const v = isPersonal(k) ? d.personal?.[k] : d.employee?.[k];
-    f[k] = v == null ? "" : String(v);
+    f[k] = v == null ? "" : Array.isArray(v) ? v.join(",") : String(v);
   }
   if (!d.employee) {
     f.contract_type = "indefinite";
     f.status = "active";
   }
   return f;
+}
+
+/** The database value of a form field: null when empty, else typed by the field. */
+export function fieldValue(k: Key, raw: string) {
+  const v = raw.trim();
+  if (v === "") return null;
+  if (k === "children_count") return Number(v);
+  if (ARRAY_KEYS.includes(k)) return v.split(",");
+  if (BOOLEAN_KEYS.includes(k)) return v === "true";
+  return v;
 }
 
 /** Field errors before anything is sent; the database checks the same rules again. */
@@ -327,6 +481,7 @@ export function validate(f: Form, visible: (k: Key) => boolean) {
   if (f.nationality && !/^[A-Z]{2}$/.test(f.nationality)) e.nationality = "İki harfli ülke kodu";
   if (f.children_count && !(Number(f.children_count) >= 0 && Number(f.children_count) <= 30))
     e.children_count = "0 ile 30 arasında";
+  if (f.sgk_no && !/^[0-9]{1,26}$/.test(f.sgk_no)) e.sgk_no = "Yalnızca rakam";
   return e;
 }
 
@@ -335,8 +490,10 @@ export const CARD_TABS: { id: string; label: string; sections: string[] }[] = [
   { id: "kimlik", label: "Kimlik", sections: ["Kimlik"] },
   { id: "organizasyon", label: "Organizasyon", sections: ["Organizasyon"] },
   { id: "istihdam", label: "İstihdam", sections: ["İstihdam"] },
-  { id: "iletisim", label: "İletişim", sections: ["İletişim"] },
+  { id: "iletisim", label: "İletişim", sections: ["İletişim", "Acil durum"] },
   { id: "kisisel", label: "Kişisel", sections: ["Kişisel bilgiler"] },
+  { id: "yasal", label: "Yasal", sections: ["Yasal"] },
+  { id: "egitim", label: "Eğitim", sections: ["Eğitim ve İSG"] },
 ];
 
 export interface CardGroup {
