@@ -88,6 +88,53 @@ Daveti kabul et: {{acceptUrl}}
 
 Bağlantı 7 gün geçerlidir. Bu firmayı tanımıyorsanız e-postayı yok sayın; kabul etmedikçe hesabınız firmaya bağlanmaz.`,
   } satisfies EmailTemplate<"tenantName" | "acceptUrl">,
+  account_created: {
+    name: "Personel hesabı açıldı",
+    description:
+      "Personel kartı açılınca yeni hesaba geçici kodla gider (doc §6). Kod 7 gün geçerlidir; ilk girişte yeni şifre istenir. Kartta e-posta yoksa gitmez.",
+    placeholders: {
+      tenantName: { label: "Firma adı", example: "Kaya Tekstil" },
+      code: { label: "Geçici kod (6 hane)", example: "482913" },
+      loginUrl: { label: "Giriş sayfası", example: "https://panel.motivera.app/kaya-tekstil" },
+    },
+    subject: "{{tenantName}} personel hesabınız açıldı",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Personel hesabınız açıldı</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}} firmasında personel hesabınız açıldı. Geçici kodunuz 7 gün geçerlidir:</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:28px;font-weight:600;letter-spacing:0.2em;font-family:'IBM Plex Mono',Menlo,monospace">{{code}}</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Motivera mobil uygulamasında telefon numaranızla ya da aşağıdaki sayfada e-posta adresinizle, şifre yerine bu kodu yazarak girin. İlk girişte yeni şifre belirlemeniz istenecek.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{loginUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Giriş sayfasını aç</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Kodu kimseyle paylaşmayın. Motivera ve firmanız kodu hiçbir zaman sizden istemez.</td></tr>`),
+    text: `Personel hesabınız açıldı
+
+{{tenantName}} firmasında personel hesabınız açıldı. Geçici kodunuz: {{code}} (7 gün geçerli).
+
+Motivera mobil uygulamasında telefon numaranızla ya da {{loginUrl}} adresinde e-posta adresinizle, şifre yerine bu kodu yazarak girin. İlk girişte yeni şifre belirlemeniz istenecek.
+
+Kodu kimseyle paylaşmayın. Motivera ve firmanız kodu hiçbir zaman sizden istemez.`,
+  } satisfies EmailTemplate<"tenantName" | "code" | "loginUrl">,
+  member_added: {
+    name: "Firmaya eklenme bildirimi",
+    description:
+      "Motivera hesabı olan birine yeni bir firmada personel kartı açılınca gider (e-posta ve telefon aynı hesaba ait). Kod gönderilmez; mevcut şifre geçerlidir.",
+    placeholders: {
+      tenantName: { label: "Firma adı", example: "Kaya Tekstil" },
+      loginUrl: { label: "Giriş sayfası", example: "https://panel.motivera.app/kaya-tekstil" },
+    },
+    subject: "{{tenantName}} firmasına eklendiniz",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">{{tenantName}} firmasına eklendiniz</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}}, mevcut Motivera hesabınıza bir personel kartı bağladı. Mevcut şifrenizle giriş yapabilirsiniz.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{loginUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Giriş sayfasını aç</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu firmada çalışmıyorsanız firmanın İK birimine bildirin.</td></tr>`),
+    text: `{{tenantName}} firmasına eklendiniz
+
+{{tenantName}}, mevcut Motivera hesabınıza bir personel kartı bağladı. Mevcut şifrenizle giriş yapabilirsiniz: {{loginUrl}}
+
+Bu firmada çalışmıyorsanız firmanın İK birimine bildirin.`,
+  } satisfies EmailTemplate<"tenantName" | "loginUrl">,
   hq_staff_added: {
     name: "HQ ekibine eklenme bildirimi",
     description:

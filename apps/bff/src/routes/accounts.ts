@@ -1,0 +1,232 @@
+import { tenantSlugSchema } from "@motivera/shared";
+import { Hono } from "hono";
+import { clientIp } from "../client-ip";
+import type { SendMail } from "../mail";
+import { createRateLimiter } from "../rate-limit";
+import type { SendSms } from "../sms";
+import { newTempCode, tempCodeHash } from "../temp-code";
+
+export interface AccountCaller {
+  actorId: string;
+  tenantId: string;
+  tenantName: string;
+}
+
+export interface IssuedCode {
+  userId: string;
+  email: string | null;
+  phone: string | null;
+  tenantName: string;
+}
+
+export type Notice = "sent" | "no_email" | "send_failed";
+
+export interface AccountsBackend {
+  /** Null unless the bearer holds employees.create and members.invite in this tenant (checked as the user). */
+  caller(accessToken: string, slug: string): Promise<AccountCaller | null>;
+  /** existing only when the e-mail and the phone both belong to that one account (doc §6). */
+  resolveAccount(
+    email: string | null,
+    phone: string,
+  ): Promise<{ result: "new" | "existing" | "conflict"; userId: string | null }>;
+  /** New account with a random password nobody sees; null when the e-mail or phone was taken meanwhile. */
+  createUser(input: {
+    email: string | null;
+    phone: string;
+    fullName: string;
+  }): Promise<string | null>;
+  deleteUser(userId: string): Promise<void>;
+  /** Card, account link and membership in one transaction; the database checks the actor again. */
+  createCard(input: {
+    actorId: string;
+    tenantId: string;
+    userId: string;
+    newAccount: boolean;
+    employee: Record<string, unknown>;
+    personal: Record<string, unknown>;
+  }): Promise<{ id: string } | { error: { code: string; message: string } }>;
+  /** Stores a new code hash (the old one stops working); null when not allowed or no pending account. */
+  issueCode(
+    actorId: string,
+    tenantId: string,
+    employeeId: string,
+    codeHash: string,
+  ): Promise<IssuedCode | null>;
+  markNotified(userId: string, error: Exclude<Notice, "sent"> | null): Promise<void>;
+  /** Cards of this tenant whose notice has not gone out. */
+  unnotified(actorId: string, tenantId: string): Promise<string[]>;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PHONE = /^\+[1-9]\d{7,14}$/;
+const BULK = 25;
+
+const str = (v: unknown) => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
+/**
+ * POST /v1/tenants/:slug/employees: personnel card with its sign-in account (doc §6).
+ * POST /v1/tenants/:slug/employees/:employeeId/temp-code: "Yeni geçici kod gönder".
+ * POST /v1/tenants/:slug/account-notices: "Bildirimleri gönder" for cards not yet notified.
+ * Bearer: the panel session of the person doing it.
+ */
+export function accountsRoutes(
+  backend: AccountsBackend | null,
+  sendMail: SendMail | null,
+  sendSms: SendSms | null,
+  panelUrl: string,
+  tempCodeSecret: string | undefined,
+  now?: () => number,
+  sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
+) {
+  const app = new Hono();
+  const limit = createRateLimiter(120, 60 * 60 * 1000, now);
+
+  async function context(c: {
+    req: { header(n: string): string | undefined; param(n: string): string };
+  }) {
+    if (!limit(clientIp((n) => c.req.header(n)))) return "rate_limited" as const;
+    const token = c.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+    const slug = tenantSlugSchema.safeParse(c.req.param("slug"));
+    if (!token || !slug.success) return "forbidden" as const;
+    const caller = await backend!.caller(token, slug.data);
+    return caller ? { ...caller, slug: slug.data } : ("forbidden" as const);
+  }
+
+  /** A new code to the person's e-mail (and phone once an SMS provider exists). Never throws. */
+  async function notify(
+    ctx: AccountCaller & { slug: string },
+    employeeId: string,
+  ): Promise<Notice | null> {
+    const code = newTempCode();
+    const issued = await backend!.issueCode(
+      ctx.actorId,
+      ctx.tenantId,
+      employeeId,
+      tempCodeHash(tempCodeSecret!, code),
+    );
+    if (!issued) return null;
+    let sent = false;
+    let failed = false;
+    if (issued.email && sendMail) {
+      try {
+        await sendMail(issued.email, "account_created", {
+          tenantName: issued.tenantName,
+          code,
+          loginUrl: `${panelUrl}/${ctx.slug}`,
+        });
+        sent = true;
+      } catch (err) {
+        failed = true;
+        console.error("account_notice_failed", (err as Error).message);
+      }
+    } else if (issued.email) failed = true;
+    if (issued.phone && sendSms) {
+      try {
+        await sendSms(
+          `+${issued.phone.replace(/^\+/, "")}`,
+          `${issued.tenantName} firmasında personel hesabınız açıldı. Geçici kodunuz: ${code} (7 gün geçerli). İlk girişte yeni şifre belirlemeniz istenecek.`,
+        );
+        sent = true;
+      } catch (err) {
+        failed = true;
+        console.error("account_sms_failed", (err as Error).message);
+      }
+    }
+    const notice: Notice = sent ? "sent" : failed ? "send_failed" : "no_email";
+    await backend!.markNotified(issued.userId, notice === "sent" ? null : notice);
+    return notice;
+  }
+
+  app.post("/:slug/employees", async (c) => {
+    if (!backend || !tempCodeSecret) return c.json({ error: "unavailable" }, 503);
+    const ctx = await context(c);
+    if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
+    if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
+
+    const body = await c.req.json().catch(() => null);
+    if (!isObject(body) || !isObject(body.employee) || !isObject(body.personal))
+      return c.json({ error: "validation" }, 400);
+    const { employee, personal } = body;
+    const phone = str(personal.mobile_phone);
+    if (!phone || !PHONE.test(phone)) return c.json({ error: "validation" }, 400);
+    // The card's account address: work e-mail, else personal e-mail (doc §6).
+    const email = (str(employee.work_email) ?? str(personal.personal_email))?.toLowerCase() ?? null;
+
+    const match = await backend.resolveAccount(email, phone);
+    // Same answer for every mismatch: never tells which account holds the e-mail or the phone.
+    if (match.result === "conflict") return c.json({ error: "account_conflict" }, 409);
+    const newAccount = match.result === "new";
+    const userId = newAccount
+      ? await backend.createUser({
+          email,
+          phone,
+          fullName: [str(employee.first_name), str(employee.last_name)].filter(Boolean).join(" "),
+        })
+      : match.userId;
+    if (!userId) return c.json({ error: "account_conflict" }, 409);
+
+    let card: Awaited<ReturnType<AccountsBackend["createCard"]>>;
+    try {
+      card = await backend.createCard({ ...ctx, userId, newAccount, employee, personal });
+    } catch (err) {
+      card = { error: { code: "unknown", message: (err as Error).message } };
+    }
+    if ("error" in card) {
+      // Compensation: an account opened for this card must not outlive it.
+      if (newAccount)
+        await backend.deleteUser(userId).catch(() => console.error("account_compensation_failed"));
+      const { code, message } = card.error;
+      // Database messages for check/not-null/raise are Turkish and safe to show; others are generic.
+      return c.json(
+        { error: "save_failed", code, message: code === "unknown" ? "" : message },
+        400,
+      );
+    }
+
+    if (!newAccount) {
+      if (email && sendMail)
+        void sendMail(email, "member_added", {
+          tenantName: ctx.tenantName,
+          loginUrl: `${panelUrl}/${ctx.slug}`,
+        }).catch((err: Error) => console.error("member_added_failed", err.message));
+      return c.json({ id: card.id, account: "linked" }, 201);
+    }
+    const notice = await notify(ctx, card.id).catch((err: Error) => {
+      console.error("account_notice_failed", err.message);
+      return "send_failed" as const;
+    });
+    return c.json({ id: card.id, account: "created", notice }, 201);
+  });
+
+  app.post("/:slug/employees/:employeeId/temp-code", async (c) => {
+    if (!backend || !tempCodeSecret) return c.json({ error: "unavailable" }, 503);
+    const ctx = await context(c);
+    if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
+    if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
+    const employeeId = c.req.param("employeeId");
+    if (!UUID.test(employeeId)) return c.json({ error: "not_found" }, 404);
+    const notice = await notify(ctx, employeeId);
+    if (!notice) return c.json({ error: "not_found" }, 404);
+    return c.json({ notice });
+  });
+
+  app.post("/:slug/account-notices", async (c) => {
+    if (!backend || !tempCodeSecret) return c.json({ error: "unavailable" }, 503);
+    const ctx = await context(c);
+    if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
+    if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
+    const ids = await backend.unnotified(ctx.actorId, ctx.tenantId);
+    const counts: Record<Notice, number> = { sent: 0, no_email: 0, send_failed: 0 };
+    // shortcut: 25 per click, spaced for the Resend free-tier rate (2/s); a queue when imports grow.
+    for (const [i, id] of ids.slice(0, BULK).entries()) {
+      if (i > 0) await sleep(600);
+      const n = await notify(ctx, id).catch(() => "send_failed" as const);
+      if (n) counts[n]++;
+    }
+    return c.json({ ...counts, remaining: Math.max(ids.length - BULK, 0) });
+  });
+
+  return app;
+}

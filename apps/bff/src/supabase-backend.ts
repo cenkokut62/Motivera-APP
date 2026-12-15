@@ -1,4 +1,6 @@
+import { randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
+import type { AccountsBackend, IssuedCode } from "./routes/accounts";
 import type { AuthBackend } from "./routes/auth";
 import type { BillingBackend } from "./routes/billing";
 import type { LifecycleBackend } from "./routes/cron";
@@ -118,12 +120,11 @@ export function createSupabaseAuthBackend(
       if (error) throw error;
     },
 
-    async signIn({ email, password, captchaToken }) {
-      const { data, error } = await publicClient().auth.signInWithPassword({
-        email,
-        password,
-        options: { captchaToken },
-      });
+    async signIn({ email, phone, password, captchaToken }) {
+      const options = { captchaToken };
+      const { data, error } = await publicClient().auth.signInWithPassword(
+        email ? { email, password, options } : { phone: phone!, password, options },
+      );
       if (error) {
         if (error.code === "captcha_failed") return { error: "captcha_failed" };
         if (error.code === "email_not_confirmed") return { error: "email_not_confirmed" };
@@ -136,6 +137,37 @@ export function createSupabaseAuthBackend(
         accessToken: data.session.access_token,
         refreshToken: data.session.refresh_token,
       };
+    },
+
+    async verifyTempCode({ email, phone, codeHash, ticketHash }) {
+      const { data, error } = await admin.rpc("verify_temp_code", {
+        p_email: email ?? null,
+        p_phone: phone ?? null,
+        p_code_hash: codeHash,
+        p_ticket_hash: ticketHash,
+      });
+      if (error) throw error;
+      return data as "ok" | "invalid" | "revoked";
+    },
+
+    async ticketUser(ticketHash) {
+      const { data, error } = await admin.rpc("temp_code_ticket_user", {
+        p_ticket_hash: ticketHash,
+      });
+      if (error) throw error;
+      return (data as string | null) ?? null;
+    },
+
+    async setPassword(userId, password) {
+      const { error } = await admin.auth.admin.updateUserById(userId, { password });
+      if (!error) return "ok";
+      if (error.code === "weak_password" || error.status === 422) return "weak_password";
+      throw error;
+    },
+
+    async finishTempCode(userId) {
+      const { error } = await admin.rpc("finish_temp_code", { p_user_id: userId });
+      if (error) throw error;
     },
 
     async panelAccess(accessToken, slug) {
@@ -519,6 +551,115 @@ export function createSupabaseLifecycleBackend(url: string, secretKey: string): 
         p_day: n.day,
       });
       if (error) throw error;
+    },
+  };
+}
+
+export function createSupabaseAccountsBackend(
+  url: string,
+  publishableKey: string,
+  secretKey: string,
+): AccountsBackend {
+  const opts = { auth: { persistSession: false, autoRefreshToken: false } };
+  const admin = createClient(url, secretKey, opts);
+
+  return {
+    async caller(accessToken, slug) {
+      const { data: auth, error: authError } = await admin.auth.getUser(accessToken);
+      if (authError || !auth.user) return null;
+      // Runs as the user: has_permission sees their own roles in this tenant only.
+      const asUser = createClient(url, publishableKey, {
+        ...opts,
+        global: { headers: { Authorization: `Bearer ${accessToken}` } },
+      });
+      const { data, error } = await asUser
+        .rpc("account_check", { p_slug: slug })
+        .maybeSingle<{ tenant_id: string; tenant_name: string }>();
+      if (error) throw error;
+      if (!data) return null;
+      return { actorId: auth.user.id, tenantId: data.tenant_id, tenantName: data.tenant_name };
+    },
+
+    async resolveAccount(email, phone) {
+      const { data, error } = await admin
+        .rpc("resolve_account", { p_email: email, p_phone: phone })
+        .single<{ result: "new" | "existing" | "conflict"; user_id: string | null }>();
+      if (error) throw error;
+      return { result: data.result, userId: data.user_id };
+    },
+
+    async createUser({ email, phone, fullName }) {
+      const { data, error } = await admin.auth.admin.createUser({
+        ...(email ? { email, email_confirm: true } : {}),
+        phone,
+        phone_confirm: true,
+        // Never shown or stored: the person signs in with the temporary code and sets their own.
+        password: randomBytes(48).toString("base64url"),
+        user_metadata: { full_name: fullName },
+      });
+      if (!error) return data.user.id;
+      if (error.code === "email_exists" || error.code === "phone_exists" || error.status === 422)
+        return null;
+      throw error;
+    },
+
+    async deleteUser(userId) {
+      const { error } = await admin.auth.admin.deleteUser(userId);
+      if (error) throw error;
+    },
+
+    async createCard(i) {
+      const { data, error } = await admin.rpc("create_employee_account", {
+        p_actor: i.actorId,
+        p_tenant_id: i.tenantId,
+        p_user_id: i.userId,
+        p_new_account: i.newAccount,
+        p_employee: i.employee,
+        p_personal: i.personal,
+      });
+      if (error) return { error: { code: error.code ?? "unknown", message: error.message } };
+      return { id: data as string };
+    },
+
+    async issueCode(actorId, tenantId, employeeId, codeHash) {
+      const { data, error } = await admin
+        .rpc("issue_temp_code", {
+          p_actor: actorId,
+          p_tenant_id: tenantId,
+          p_employee_id: employeeId,
+          p_code_hash: codeHash,
+        })
+        .maybeSingle<{
+          user_id: string;
+          email: string | null;
+          phone: string | null;
+          tenant_name: string;
+        }>();
+      if (error) throw error;
+      if (!data) return null;
+      return {
+        userId: data.user_id,
+        email: data.email,
+        phone: data.phone,
+        tenantName: data.tenant_name,
+      } satisfies IssuedCode;
+    },
+
+    async markNotified(userId, err) {
+      const { error } = await admin.rpc("mark_temp_code_notified", {
+        p_user_id: userId,
+        p_error: err,
+      });
+      if (error) throw error;
+    },
+
+    async unnotified(actorId, tenantId) {
+      const { data, error } = await admin.rpc("unnotified_accounts", {
+        p_actor: actorId,
+        p_tenant_id: tenantId,
+      });
+      if (error) throw error;
+      return (data as string[] | null) ?? [];
     },
   };
 }

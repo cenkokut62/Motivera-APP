@@ -4,6 +4,7 @@ import { createMailer } from "./mail";
 import { createPolar } from "./polar";
 import { createSmsSender } from "./sms";
 import {
+  createSupabaseAccountsBackend,
   createSupabaseAuthBackend,
   createSupabaseBackend,
   createSupabaseBillingBackend,
@@ -21,6 +22,8 @@ if (!env.POLAR_ACCESS_TOKEN) console.warn("POLAR_ACCESS_TOKEN missing: /v1/hq/pl
 if (!env.POLAR_WEBHOOK_SECRET)
   console.warn("POLAR_WEBHOOK_SECRET missing: /v1/webhooks/polar answers 503");
 if (!env.CRON_SECRET) console.warn("CRON_SECRET missing: /v1/cron/lifecycle answers 503");
+if (!env.TEMP_CODE_SECRET)
+  console.warn("TEMP_CODE_SECRET missing: card accounts and temporary-code sign-in answer 503");
 if (!env.RESEND_API_KEY) console.warn("RESEND_API_KEY missing: login lock e-mails are not sent");
 
 const app = createApp({
@@ -68,6 +71,14 @@ const app = createApp({
     ? createSupabaseLifecycleBackend(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!)
     : null,
   cronSecret: env.CRON_SECRET || undefined,
+  accounts: supabaseReady
+    ? createSupabaseAccountsBackend(
+        env.SUPABASE_URL!,
+        env.SUPABASE_PUBLISHABLE_KEY!,
+        env.SUPABASE_SERVICE_ROLE_KEY!,
+      )
+    : null,
+  tempCodeSecret: env.TEMP_CODE_SECRET || undefined,
   sendMail: createMailer(env.RESEND_API_KEY),
   sendSms: createSmsSender(env.SMS_PROVIDER),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || undefined,

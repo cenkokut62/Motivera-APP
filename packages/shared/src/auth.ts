@@ -44,6 +44,19 @@ export const cardInviteSchema = z.object({
 /** Invitation acceptance (BFF POST /v1/tenants/:slug/invitations/accept): the e-mailed token. */
 export const acceptInviteSchema = z.object({ token: z.string().regex(/^[\w-]{43}$/) });
 
+/** First sign-in after a temporary code (BFF POST /v1/auth/set-password): the ticket from login. */
+export const setPasswordSchema = z.object({
+  ticket: z.string().regex(/^[\w-]{43}$/),
+  password: passwordSchema,
+});
+
+/** Mobile sign-in with the temporary code (BFF POST /v1/auth/temp-login). */
+export const tempLoginSchema = z.object({
+  phone: z.string().regex(/^\+[1-9]\d{7,14}$/, "Geçerli bir telefon numarası yazın"),
+  code: z.string().regex(/^\d{6}$/, "6 haneli kodu yazın"),
+  turnstileToken: z.string().min(1, "Güvenlik doğrulamasını tamamlayın"),
+});
+
 /** HQ staff invite (BFF POST /v1/hq/staff/invitations). */
 export const inviteSchema = z.object({
   email: emailSchema,

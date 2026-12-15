@@ -3,12 +3,15 @@ import {
   hqRecoverSchema,
   loginSchema,
   recoverSchema,
+  setPasswordSchema,
+  tempLoginSchema,
   tenantSlugSchema,
 } from "@motivera/shared";
 import { type Context, Hono } from "hono";
 import { clientIp } from "../client-ip";
 import type { SendMail } from "../mail";
 import { createRateLimiter } from "../rate-limit";
+import { newTicket, sha256, tempCodeHash } from "../temp-code";
 
 export type SignInResult =
   | { userId: string; accessToken: string; refreshToken: string }
@@ -20,7 +23,25 @@ export interface AuthBackend {
   lockedUntil(email: string): Promise<Date | null>;
   recordFailure(email: string): Promise<{ lockedUntil: Date | null; notify: boolean }>;
   recordSuccess(email: string): Promise<void>;
-  signIn(input: { email: string; password: string; captchaToken: string }): Promise<SignInResult>;
+  /** One of email or phone (E.164). */
+  signIn(input: {
+    email?: string;
+    phone?: string;
+    password: string;
+    captchaToken: string;
+  }): Promise<SignInResult>;
+  /** Temporary code check (doc §6); "ok" stores the set-password ticket. */
+  verifyTempCode(input: {
+    email?: string;
+    phone?: string;
+    codeHash: string;
+    ticketHash: string;
+  }): Promise<"ok" | "invalid" | "revoked">;
+  /** The account behind a live set-password ticket, else null. */
+  ticketUser(ticketHash: string): Promise<string | null>;
+  setPassword(userId: string, password: string): Promise<"ok" | "weak_password">;
+  /** Password set: the code and the ticket go. */
+  finishTempCode(userId: string): Promise<void>;
   /** The tenant name when this session has panel.access in the tenant, else null. */
   panelAccess(accessToken: string, slug: string): Promise<string | null>;
   /** Whether this session's user is HQ staff (2FA comes after, in the HQ app). */
@@ -50,8 +71,10 @@ export function authRoutes(
   panelUrl: string,
   hqUrl: string,
   now?: () => number,
+  tempCodeSecret?: string,
 ) {
   const app = new Hono();
+  const setPasswordLimit = createRateLimiter(20, 15 * 60 * 1000, now);
   const loginLimit = createRateLimiter(30, 15 * 60 * 1000, now); // per IP, on top of the per-address lock
   const recoverIpLimit = createRateLimiter(5, 60 * 60 * 1000, now);
   const recoverEmailLimit = createRateLimiter(3, 60 * 60 * 1000, now);
@@ -67,29 +90,55 @@ export function authRoutes(
     return { error: "validation", fields };
   };
 
-  /** Lock, captcha and credential checks shared by panel and HQ sign-in; a Response means stop. */
+  /**
+   * Lock, captcha and credential checks shared by every sign-in; a Response means stop.
+   * With allowCode, six digits that are not the password are tried as the temporary code
+   * (no real password is six digits: the policy asks for 10+). A wrong code answers exactly
+   * like a wrong password and counts toward the same lock.
+   */
   async function signInWithLock(
     c: Context,
-    input: { email: string; password: string; turnstileToken: string },
+    input: { email?: string; phone?: string; password: string; turnstileToken: string },
     resetUrl: string,
+    allowCode = false,
   ) {
     if (!loginLimit(clientIp((n) => c.req.header(n))))
       return c.json({ error: "rate_limited" }, 429);
-    const { email, password, turnstileToken } = input;
+    const { email, phone, password, turnstileToken } = input;
+    // The lock counter is keyed by the identifier the person typed (hashed in the database).
+    const key = (email ?? phone)!;
 
-    const lockedUntil = await backend!.lockedUntil(email);
+    const lockedUntil = await backend!.lockedUntil(key);
     if (lockedUntil) return c.json({ error: "locked", until: lockedUntil.toISOString() }, 429);
 
-    const result = await backend!.signIn({ email, password, captchaToken: turnstileToken });
+    const result = await backend!.signIn({ email, phone, password, captchaToken: turnstileToken });
     if ("error" in result) {
       if (result.error === "captcha_failed") return c.json(CAPTCHA_FIELD, 400);
       if (result.error === "rate_limited") return c.json({ error: "rate_limited" }, 429);
       if (result.error === "email_not_confirmed")
         return c.json({ error: "email_not_confirmed" }, 403);
 
-      const failure = await backend!.recordFailure(email);
+      if (allowCode && tempCodeSecret && /^\d{6}$/.test(password)) {
+        const ticket = newTicket();
+        const r = await backend!.verifyTempCode({
+          email,
+          phone,
+          codeHash: tempCodeHash(tempCodeSecret, password),
+          ticketHash: sha256(ticket),
+        });
+        if (r === "ok") {
+          await backend!.recordSuccess(key);
+          return { ticket };
+        }
+        // Event names only, no identifier (CLAUDE.md rule 10).
+        console.info(r === "revoked" ? "temp_code_revoked" : "temp_code_fail");
+      }
+
+      const failure = await backend!.recordFailure(key);
+      if (failure.lockedUntil && allowCode && /^\d{6}$/.test(password))
+        console.info("temp_code_locked");
       // Not awaited: the answer must not take longer when the address has an account.
-      if (failure.notify && failure.lockedUntil && sendMail)
+      if (failure.notify && failure.lockedUntil && sendMail && email)
         void sendMail(email, "login_locked", {
           lockedUntil: fmt.format(failure.lockedUntil),
           resetUrl,
@@ -99,7 +148,7 @@ export function authRoutes(
       return c.json({ error: "invalid_credentials" }, 401);
     }
 
-    await backend!.recordSuccess(email);
+    await backend!.recordSuccess(key);
     return result;
   }
 
@@ -107,8 +156,15 @@ export function authRoutes(
     const parsed = loginSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
     const { slug } = parsed.data;
-    const result = await signInWithLock(c, parsed.data, `${panelUrl}/${slug}/sifremi-unuttum`);
+    const result = await signInWithLock(
+      c,
+      parsed.data,
+      `${panelUrl}/${slug}/sifremi-unuttum`,
+      true,
+    );
     if (result instanceof Response) return result;
+    // Correct temporary code: no session until the person sets their own password.
+    if ("ticket" in result) return c.json({ status: "set_password", ticket: result.ticket });
 
     const tenantName = await backend!.panelAccess(result.accessToken, slug);
     if (!tenantName) {
@@ -128,6 +184,7 @@ export function authRoutes(
     if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
     const result = await signInWithLock(c, parsed.data, `${hqUrl}/sifremi-unuttum`);
     if (result instanceof Response) return result;
+    if ("ticket" in result) throw new Error("hq login: unexpected ticket");
 
     if (!(await backend!.hqAccess(result.accessToken))) {
       await backend!.signOut(result.accessToken).catch(() => undefined);
@@ -137,6 +194,46 @@ export function authRoutes(
     return c.json({
       session: { access_token: result.accessToken, refresh_token: result.refreshToken },
     });
+  });
+
+  // Mobile first sign-in by phone. The session comes only after set-password and a normal login.
+  // shortcut: untested with a real phone account until the mobile app (PR 2.4) exists.
+  app.post("/temp-login", async (c) => {
+    const parsed = tempLoginSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
+    const { phone, code, turnstileToken } = parsed.data;
+    const result = await signInWithLock(
+      c,
+      { phone, password: code, turnstileToken },
+      `${panelUrl}`,
+      true,
+    );
+    if (result instanceof Response) return result;
+    if ("ticket" in result) return c.json({ status: "set_password", ticket: result.ticket });
+    // A six-digit real password cannot exist; never hand out a session from this endpoint.
+    await backend!.signOut(result.accessToken).catch(() => undefined);
+    return c.json({ error: "invalid_credentials" }, 401);
+  });
+
+  app.post("/set-password", async (c) => {
+    if (!setPasswordLimit(clientIp((n) => c.req.header(n))))
+      return c.json({ error: "rate_limited" }, 429);
+    const parsed = setPasswordSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) {
+      const v = validationError(parsed.error.issues);
+      return v.fields.ticket ? c.json({ error: "invalid_ticket" }, 400) : c.json(v, 400);
+    }
+    const userId = await backend!.ticketUser(sha256(parsed.data.ticket));
+    if (!userId) return c.json({ error: "invalid_ticket" }, 400);
+    if ((await backend!.setPassword(userId, parsed.data.password)) === "weak_password")
+      return c.json(
+        validationError([
+          { path: ["password"], message: "Bu şifre kabul edilmedi, başka bir şifre seçin" },
+        ]),
+        400,
+      );
+    await backend!.finishTempCode(userId);
+    return c.json({ ok: true });
   });
 
   // Always answers ok (unless the captcha fails), so it never tells whether an address has an account.

@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import type { SendMail } from "./mail";
+import { type AccountsBackend, accountsRoutes } from "./routes/accounts";
 import { type AuthBackend, authRoutes, tenantPublicRoutes } from "./routes/auth";
 import type { Polar } from "./polar";
 import { type BillingBackend, billingRoutes, polarWebhookRoutes } from "./routes/billing";
@@ -16,6 +17,9 @@ export interface AppDeps {
   signup: SignupBackend | null;
   auth: AuthBackend | null;
   members: MembersBackend | null;
+  accounts?: AccountsBackend | null;
+  /** HMAC key for temporary codes (doc §6); without it card accounts and code sign-in are off. */
+  tempCodeSecret?: string;
   hqStaff?: HqStaffBackend | null;
   plans?: PlansBackend | null;
   polar?: Polar | null;
@@ -30,6 +34,8 @@ export interface AppDeps {
   panelUrl: string;
   hqUrl?: string;
   now?: () => number;
+  /** Tests skip the pause between bulk e-mails. */
+  sleep?: (ms: number) => Promise<void>;
 }
 
 export function createApp(deps: AppDeps) {
@@ -47,12 +53,27 @@ export function createApp(deps: AppDeps) {
   app.route("/v1/signup", signupRoutes(deps.signup, deps.panelUrl, deps.now));
 
   app.use("/v1/auth/*", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
-  app.route("/v1/auth", authRoutes(deps.auth, deps.sendMail, deps.panelUrl, hqUrl, deps.now));
+  app.route(
+    "/v1/auth",
+    authRoutes(deps.auth, deps.sendMail, deps.panelUrl, hqUrl, deps.now, deps.tempCodeSecret),
+  );
   app.use(
     "/v1/tenants/*",
     cors({ origin: deps.allowedOrigins, allowMethods: ["GET", "POST"], maxAge: 600 }),
   );
   app.route("/v1/tenants", tenantPublicRoutes(deps.auth, deps.now));
+  app.route(
+    "/v1/tenants",
+    accountsRoutes(
+      deps.accounts ?? null,
+      deps.sendMail,
+      deps.sendSms,
+      deps.panelUrl,
+      deps.tempCodeSecret,
+      deps.now,
+      deps.sleep,
+    ),
+  );
   app.route("/v1/tenants", membersRoutes(deps.members, deps.sendMail, deps.panelUrl, deps.now));
   app.route("/v1/tenants", billingRoutes(deps.billing ?? null, deps.polar ?? null, deps.panelUrl));
   app.use(
