@@ -1,7 +1,7 @@
 import { SGK_LEAVE_REASONS } from "@motivera/shared";
 import type { BadgeTone } from "@motivera/ui";
 import type { CardRoles } from "./card-roles";
-import type { OrgData } from "./organization";
+import type { CustomField, OrgData } from "./organization";
 import type { Certificate, Language } from "./skills-section";
 
 export const STATUS: Record<string, { label: string; tone: BadgeTone }> = {
@@ -65,9 +65,15 @@ export const PERSONAL_KEYS = [
   "emergency_relation",
   "emergency_phone",
 ] as const;
-export type Key = (typeof EMPLOYEE_KEYS)[number] | (typeof PERSONAL_KEYS)[number];
+/** A tenant custom field (PR 2.2b-2): cw.<id> lives in employees.custom, cp.<id> in employee_personal.custom. */
+export type CustomKey = `cw.${string}` | `cp.${string}`;
+export type Key = (typeof EMPLOYEE_KEYS)[number] | (typeof PERSONAL_KEYS)[number] | CustomKey;
 export type Form = Record<Key, string>;
-export const isPersonal = (k: Key) => (PERSONAL_KEYS as readonly string[]).includes(k);
+export const isCustom = (k: Key): k is CustomKey => k.startsWith("cw.") || k.startsWith("cp.");
+export const isPersonal = (k: Key) =>
+  k.startsWith("cp.") || (PERSONAL_KEYS as readonly string[]).includes(k);
+export const customKey = (f: Pick<CustomField, "id" | "personal">): CustomKey =>
+  `${f.personal ? "cp" : "cw"}.${f.id}`;
 
 const CONTRACT = {
   indefinite: "Belirsiz süreli",
@@ -190,6 +196,8 @@ export interface Spec {
   sensitive?: boolean;
   /** "Listede kullanılabilir": column, filter and sort on the personnel list. Default: !sensitive. */
   listable?: boolean;
+  /** Set on a tenant custom field: its type in custom_fields. */
+  custom?: CustomField["kind"];
 }
 
 const list = (o: Record<string, string>) => Object.entries(o);
@@ -440,11 +448,79 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
   },
 ];
 
+/** Where a custom field shows on the card: its department, or any department of its organization. */
+function customShown(x: CustomField, c: Ctx) {
+  if (!x.department_id && !x.organization_id) return true;
+  const department = c.data.org.departments.find((d) => d.id === positionOf(c)?.department_id);
+  return x.department_id
+    ? department?.id === x.department_id
+    : department?.organization_id === x.organization_id;
+}
+
+/** Choices typed one per line (or comma separated): trimmed, unique, non-empty. */
+export function parseOptions(raw: string) {
+  return [
+    ...new Set(
+      raw
+        .split(/[\n,]/)
+        .map((o) => o.trim())
+        .filter(Boolean),
+    ),
+  ];
+}
+
+export const CUSTOM_SECTION = "Ek alanlar";
+const NOT_SET = () => "Seçilmedi";
+
+/** The tenant's custom fields as one card section; empty when there are none. */
+export function customSections(fields: CustomField[]): { title: string; fields: Spec[] }[] {
+  if (!fields.length) return [];
+  const spec = (x: CustomField): Spec => {
+    const base = {
+      key: customKey(x),
+      label: x.label,
+      custom: x.kind,
+      listable: x.listable,
+      show: (c: Ctx) => customShown(x, c),
+    };
+    const choices = (): [string, string][] => (x.options ?? []).map((o) => [o, o]);
+    switch (x.kind) {
+      case "select":
+        return { ...base, kind: "select", options: choices, none: NOT_SET };
+      case "multi":
+        return { ...base, kind: "multi", options: choices, wide: true };
+      case "boolean":
+        return { ...base, kind: "select", options: () => list(YES_NO), none: NOT_SET };
+      case "person":
+        return { ...base, kind: "select", options: others, none: NOT_SET };
+      case "number":
+      case "date":
+        return { ...base, kind: x.kind };
+      default:
+        return { ...base, max: 500 };
+    }
+  };
+  return [{ title: CUSTOM_SECTION, fields: fields.map(spec) }];
+}
+
+/** Built-in sections plus the tenant's custom ones. */
+export const allSections = (org: OrgData) => [...SECTIONS, ...customSections(org.customFields)];
+
+/** The value of a custom key in a row's custom object (keyed by field id). */
+export function customValue(row: Row | null | undefined, k: CustomKey) {
+  const custom = row?.custom as unknown as Record<string, unknown> | null | undefined;
+  return (custom?.[k.slice(3)] ?? null) as string | number | boolean | string[] | null;
+}
+
 export function toForm(d: CardData): Form {
   const f = {} as Form;
+  const text = (v: unknown) => (v == null ? "" : Array.isArray(v) ? v.join(",") : String(v));
   for (const k of [...EMPLOYEE_KEYS, ...PERSONAL_KEYS]) {
-    const v = isPersonal(k) ? d.personal?.[k] : d.employee?.[k];
-    f[k] = v == null ? "" : Array.isArray(v) ? v.join(",") : String(v);
+    f[k] = text(isPersonal(k) ? d.personal?.[k] : d.employee?.[k]);
+  }
+  for (const x of d.org.customFields) {
+    const k = customKey(x);
+    f[k] = text(customValue(x.personal ? d.personal : d.employee, k));
   }
   if (!d.employee) {
     f.contract_type = "indefinite";
@@ -454,9 +530,13 @@ export function toForm(d: CardData): Form {
 }
 
 /** The database value of a form field: null when empty, else typed by the field. */
-export function fieldValue(k: Key, raw: string) {
-  const v = raw.trim();
+export function fieldValue(k: Key, raw: string | undefined, spec?: Spec) {
+  const v = (raw ?? "").trim();
   if (v === "") return null;
+  if (spec?.custom === "number") return Number(v.replace(",", "."));
+  if (spec?.custom === "multi") return v.split(",");
+  if (spec?.custom === "boolean") return v === "true";
+  if (spec?.custom) return v;
   if (k === "children_count") return Number(v);
   if (ARRAY_KEYS.includes(k)) return v.split(",");
   if (BOOLEAN_KEYS.includes(k)) return v === "true";
@@ -467,10 +547,10 @@ export function fieldValue(k: Key, raw: string) {
 export const isRequired = (x: Spec, f: Form) =>
   typeof x.required === "function" ? x.required(f) : Boolean(x.required);
 
-export function validate(f: Form, visible: (k: Key) => boolean) {
+export function validate(f: Form, visible: (k: Key) => boolean, custom: Spec[] = []) {
   const e: Partial<Record<Key, string>> = {};
   const need = (k: Key, msg = "Zorunlu alan") => {
-    if (visible(k) && !f[k].trim()) e[k] = msg;
+    if (visible(k) && !f[k]?.trim()) e[k] = msg;
   };
   for (const s of SECTIONS) for (const x of s.fields) if (isRequired(x, f)) need(x.key);
   if (visible("mobile_phone") && !f.mobile_phone) e.mobile_phone = "Geçerli bir cep telefonu yazın";
@@ -482,6 +562,11 @@ export function validate(f: Form, visible: (k: Key) => boolean) {
   if (f.children_count && !(Number(f.children_count) >= 0 && Number(f.children_count) <= 30))
     e.children_count = "0 ile 30 arasında";
   if (f.sgk_no && !/^[0-9]{1,26}$/.test(f.sgk_no)) e.sgk_no = "Yalnızca rakam";
+  for (const x of custom) {
+    const v = f[x.key];
+    if (x.custom === "number" && v && !Number.isFinite(Number(v.replace(",", "."))))
+      e[x.key] = "Yalnızca sayı";
+  }
   return e;
 }
 
@@ -494,6 +579,7 @@ export const CARD_TABS: { id: string; label: string; sections: string[] }[] = [
   { id: "kisisel", label: "Kişisel", sections: ["Kişisel bilgiler"] },
   { id: "yasal", label: "Yasal", sections: ["Yasal"] },
   { id: "egitim", label: "Eğitim", sections: ["Eğitim ve İSG"] },
+  { id: "ek", label: "Ek alanlar", sections: [CUSTOM_SECTION] },
 ];
 
 export interface CardGroup {

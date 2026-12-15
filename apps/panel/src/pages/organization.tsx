@@ -45,8 +45,22 @@ export interface OrgData {
   /** Tenant lists the card picks from (PR 2.2b-1). */
   salaryBands: Named[];
   costCenters: Named[];
+  /** The tenant's own card fields (PR 2.2b-2), in display order. */
+  customFields: CustomField[];
   /** People holding each position (not left); null when the viewer lacks employees.view. */
   filled: Record<string, number> | null;
+}
+export interface CustomField {
+  id: string;
+  label: string;
+  kind: "text" | "number" | "date" | "select" | "multi" | "boolean" | "person";
+  options: string[] | null;
+  /** Stored with personal data (employees.personal.*), else with work data. */
+  personal: boolean;
+  organization_id: string | null;
+  department_id: string | null;
+  listable: boolean;
+  position: number;
 }
 export interface Position extends Named {
   department_id: string;
@@ -108,11 +122,27 @@ export async function loadOrg(tenantId: string, withStaff: boolean): Promise<Org
     q("positions", "id, name, department_id, team_id, location_id, parent_position_id, headcount"),
     q("salary_bands", "id, name"),
     q("cost_centers", "id, name"),
+    supabase
+      .from("custom_fields")
+      .select(
+        "id, label, kind, options, personal, organization_id, department_id, listable, position",
+      )
+      .eq("tenant_id", tenantId)
+      .order("position")
+      .order("created_at"),
   ]);
   const failed = res.find((r) => r.error);
   if (failed) throw failed.error;
-  const [organizations, locations, departments, teams, positions, salaryBands, costCenters] =
-    res.map((r) => r.data ?? []);
+  const [
+    organizations,
+    locations,
+    departments,
+    teams,
+    positions,
+    salaryBands,
+    costCenters,
+    customFields,
+  ] = res.map((r) => r.data ?? []);
   let filled: Record<string, number> | null = null;
   if (withStaff) {
     const staff = await supabase
@@ -132,6 +162,7 @@ export async function loadOrg(tenantId: string, withStaff: boolean): Promise<Org
     positions,
     salaryBands,
     costCenters,
+    customFields,
     filled,
   } as unknown as OrgData;
 }
