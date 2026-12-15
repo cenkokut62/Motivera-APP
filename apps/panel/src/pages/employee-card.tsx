@@ -69,14 +69,11 @@ import {
   cardGroups,
   groupWithError,
   type Ctx,
-  EMPLOYEE_KEYS,
   type Form,
   type Key,
   NONE,
-  PERSONAL_KEYS,
   STATUS,
   allSections,
-  customKey,
   type Spec,
   UUID,
   fullName,
@@ -85,7 +82,7 @@ import {
   positionOf,
   toForm,
   validate,
-  fieldValue,
+  cardPayload,
 } from "./employee-form";
 import { avatarUrls } from "./employees";
 import { loadOrg } from "./organization";
@@ -535,32 +532,11 @@ export function EmployeeCardView({
       return;
     }
     const initial = toForm(data!);
-    const value = (k: Key) => fieldValue(k, form[k]);
-    const pick = (keys: readonly Key[]) =>
-      Object.fromEntries(
-        keys
-          .filter((k) => visible(k) && (isNew || form[k] !== initial[k]))
-          .map((k) => [k, value(k)]),
-      );
-    // Custom values go as one object per table (keyed by field id), only when one of them changed.
-    const custom = (personal: boolean) => {
-      const own = data!.org.customFields.filter((x) => x.personal === personal);
-      const keys = own.map(customKey);
-      if (!keys.length || (!isNew && keys.every((k) => form[k] === initial[k]))) return {};
-      if (personal && !isNew && !can("employees.personal.view")) return {};
-      return {
-        custom: Object.fromEntries(
-          own.map((x) => [
-            x.id,
-            fieldValue(
-              customKey(x),
-              form[customKey(x)],
-              specs.find((s) => s.key === customKey(x)),
-            ),
-          ]),
-        ),
-      };
-    };
+    const payload = cardPayload(
+      form,
+      data!.org,
+      (k) => visible(k) && (isNew || form[k] !== initial[k]),
+    );
     setBusy(true);
     setAlert(null);
     if (isNew) {
@@ -572,8 +548,8 @@ export function EmployeeCardView({
         code?: string;
         message?: string;
       }>(`/v1/tenants/${encodeURIComponent(panel.slug)}/employees`, {
-        employee: { ...pick(EMPLOYEE_KEYS), ...custom(false) },
-        personal: { ...pick(PERSONAL_KEYS), ...custom(true) },
+        employee: payload.employee,
+        personal: payload.personal,
       });
       if (!r.id) {
         setBusy(false);
@@ -610,10 +586,8 @@ export function EmployeeCardView({
       panel.refresh();
       return navigate(`${listUrl}/${id as string}`, { replace: true });
     }
-    const work = can("employees.edit") ? { ...pick(EMPLOYEE_KEYS), ...custom(false) } : {};
-    const personal = can("employees.personal.edit")
-      ? { ...pick(PERSONAL_KEYS), ...custom(true) }
-      : {};
+    const work = can("employees.edit") ? payload.employee : {};
+    const personal = can("employees.personal.edit") ? payload.personal : {};
     for (const [table, fields, key] of [
       ["employees", work, "id"],
       ["employee_personal", personal, "employee_id"],

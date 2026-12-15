@@ -241,3 +241,40 @@ describe("temporary code resend and bulk notices", () => {
     expect(backend.issueCode).toHaveBeenCalledTimes(25);
   });
 });
+
+describe("POST /v1/tenants/:slug/employees/import", () => {
+  const importRows = (app: ReturnType<typeof createApp>, rows: unknown, token = "at") =>
+    post(app, "/v1/tenants/kaya-tekstil/employees/import", { rows }, token);
+
+  it("opens each card and account without sending a code, row by row", async () => {
+    const { app, backend, sendMail } = setup({
+      createCard: vi
+        .fn()
+        .mockResolvedValueOnce({ id: CARD })
+        .mockResolvedValueOnce({ error: { code: "23505", message: "Sicil no kullanılıyor" } }),
+    });
+    const res = await importRows(app, [card, card, { employee: {}, personal: {} }]);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      results: [
+        { id: CARD, account: "created" },
+        { error: "save_failed", code: "23505", message: "Sicil no kullanılıyor" },
+        { error: "validation" },
+      ],
+    });
+    expect(backend.issueCode).not.toHaveBeenCalled();
+    expect(sendMail).not.toHaveBeenCalled();
+    // The failed row's new account is removed again.
+    expect(backend.deleteUser).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes 1 to 25 rows and only from a caller who may open cards", async () => {
+    const { app } = setup();
+    expect((await importRows(app, [])).status).toBe(400);
+    expect((await importRows(app, Array(26).fill(card))).status).toBe(400);
+    expect((await importRows(app, "x")).status).toBe(400);
+    const denied = setup({ caller: vi.fn(async () => null) });
+    expect((await importRows(denied.app, [card])).status).toBe(403);
+    expect(denied.backend.createCard).not.toHaveBeenCalled();
+  });
+});
