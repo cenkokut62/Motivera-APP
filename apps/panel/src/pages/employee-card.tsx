@@ -36,6 +36,7 @@ import {
   Flag,
   GraduationCap,
   Layers,
+  ListPlus,
   Hash,
   House,
   IdCard,
@@ -73,8 +74,9 @@ import {
   type Key,
   NONE,
   PERSONAL_KEYS,
-  SECTIONS,
   STATUS,
+  allSections,
+  customKey,
   type Spec,
   UUID,
   fullName,
@@ -102,6 +104,7 @@ const TAB_ICON: Record<string, LucideIcon> = {
   kisisel: UserRound,
   yasal: Scale,
   egitim: GraduationCap,
+  ek: ListPlus,
 };
 const SECTION_NOTE: Record<string, string> = {
   Kimlik: "Listelerde ve onay akışlarında görünen ad ve sicil numarası.",
@@ -112,6 +115,8 @@ const SECTION_NOTE: Record<string, string> = {
   "Acil durum": "Yakınının bilgisi üçüncü kişi verisidir; yalnızca acil durumda kullanılır.",
   Yasal: "SGK, emeklilik, askerlik ve ehliyet. Ehliyet araç zimmeti koşulunda kullanılır.",
   "Eğitim ve İSG": "Öğrenim durumu ve iş sağlığı ve güvenliği eğitimi.",
+  "Ek alanlar":
+    "Firmanızın tanımladığı alanlar. Personel sayfasındaki Kart alanları'ndan yönetilir.",
 };
 const FIELD_ICON: Partial<Record<Key, LucideIcon>> = {
   first_name: UserRound,
@@ -385,8 +390,11 @@ export function EmployeeCardView({
         <Alert tone="info">Personel eklemek için yetkiniz yok.</Alert>
       </Page>
     );
+  const sections = allSections(data.org);
+  const specs = sections.flatMap((s) => s.fields);
+  const customSpecs = specs.filter((x) => x.custom);
   const visible = (k: Key) => {
-    const spec = SECTIONS.flatMap((s) => s.fields).find((x) => x.key === k);
+    const spec = specs.find((x) => x.key === k);
     if (spec?.show && !spec.show(ctx)) return false;
     return !isPersonal(k) || isNew || can("employees.personal.view");
   };
@@ -483,8 +491,8 @@ export function EmployeeCardView({
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!form) return;
-    const all = validate(form, visible);
-    const steps = cardGroups(visible);
+    const all = validate(form, visible, customSpecs);
+    const steps = cardGroups(visible, sections);
     const here = Math.min(step, steps.length - 1);
     // On the new form each step checks only its own fields; the last step checks everything.
     const found =
@@ -534,6 +542,25 @@ export function EmployeeCardView({
           .filter((k) => visible(k) && (isNew || form[k] !== initial[k]))
           .map((k) => [k, value(k)]),
       );
+    // Custom values go as one object per table (keyed by field id), only when one of them changed.
+    const custom = (personal: boolean) => {
+      const own = data!.org.customFields.filter((x) => x.personal === personal);
+      const keys = own.map(customKey);
+      if (!keys.length || (!isNew && keys.every((k) => form[k] === initial[k]))) return {};
+      if (personal && !isNew && !can("employees.personal.view")) return {};
+      return {
+        custom: Object.fromEntries(
+          own.map((x) => [
+            x.id,
+            fieldValue(
+              customKey(x),
+              form[customKey(x)],
+              specs.find((s) => s.key === customKey(x)),
+            ),
+          ]),
+        ),
+      };
+    };
     setBusy(true);
     setAlert(null);
     if (isNew) {
@@ -545,8 +572,8 @@ export function EmployeeCardView({
         code?: string;
         message?: string;
       }>(`/v1/tenants/${encodeURIComponent(panel.slug)}/employees`, {
-        employee: pick(EMPLOYEE_KEYS),
-        personal: pick(PERSONAL_KEYS),
+        employee: { ...pick(EMPLOYEE_KEYS), ...custom(false) },
+        personal: { ...pick(PERSONAL_KEYS), ...custom(true) },
       });
       if (!r.id) {
         setBusy(false);
@@ -583,8 +610,10 @@ export function EmployeeCardView({
       panel.refresh();
       return navigate(`${listUrl}/${id as string}`, { replace: true });
     }
-    const work = can("employees.edit") ? pick(EMPLOYEE_KEYS) : {};
-    const personal = can("employees.personal.edit") ? pick(PERSONAL_KEYS) : {};
+    const work = can("employees.edit") ? { ...pick(EMPLOYEE_KEYS), ...custom(false) } : {};
+    const personal = can("employees.personal.edit")
+      ? { ...pick(PERSONAL_KEYS), ...custom(true) }
+      : {};
     for (const [table, fields, key] of [
       ["employees", work, "id"],
       ["employee_personal", personal, "employee_id"],
@@ -604,7 +633,7 @@ export function EmployeeCardView({
   const avatarSrc = photo?.url ?? (isNew ? undefined : data.avatarUrl);
   const hasPhoto = Boolean(photo || employee?.avatar_path);
   const canPhoto = isNew || can("employees.edit");
-  const groups = cardGroups(visible);
+  const groups = cardGroups(visible, sections);
   const current = Math.min(step, groups.length - 1);
   const last = current === groups.length - 1;
   const saved = toForm(data);
@@ -941,7 +970,10 @@ export function EmployeeCardView({
             </>
           ) : (
             <Tabs value={tab} onValueChange={openTab}>
-              <TabsList aria-label="Kart bölümleri" className="w-fit max-w-full">
+              <TabsList
+                aria-label="Kart bölümleri"
+                className="w-fit max-w-full [&>[role=tab]]:px-2.5"
+              >
                 {groups.map((g) => {
                   const Icon = TAB_ICON[g.id] ?? FileText;
                   return (
@@ -1092,7 +1124,7 @@ function renderControl(
   set: (k: Key, v: string) => void,
   disabled: boolean,
 ) {
-  const value = c.form[x.key];
+  const value = c.form[x.key] ?? "";
   if (x.kind === "multi") {
     const chosen = value ? value.split(",") : [];
     const options = x.options?.(c) ?? [];

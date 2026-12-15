@@ -1,5 +1,5 @@
 import type { FilterType } from "@motivera/ui";
-import { type Key, type Spec, SECTIONS, isPersonal } from "./employee-form";
+import { type Key, type Spec, SECTIONS, isCustom, isPersonal } from "./employee-form";
 
 /** Fields the list shows through its own columns (name, title, department, location, manager, status). */
 const OWN = new Set<string>([
@@ -46,12 +46,16 @@ export function listFields(
 
 const BASE = ["id", "first_name", "last_name", "employee_no", "title", "position_id", "status"];
 
-/** Only the catalog's columns are read: an unlisted (e.g. sensitive) field never reaches the list. */
+/**
+ * Only the catalog's columns are read: an unlisted (e.g. sensitive) field never reaches the list.
+ * Custom fields come from the custom column, whose definitions are known only after the load.
+ */
 export function listSelect(fields: ListField[]) {
-  const own = fields.filter((f) => !f.personal).map((f) => f.key);
-  const personal = fields.filter((f) => f.personal).map((f) => f.key);
+  const columns = (personal: boolean) =>
+    fields.filter((f) => f.personal === personal && !isCustom(f.key)).map((f) => f.key);
+  const personal = columns(true);
   return {
-    employees: [...new Set([...BASE, "avatar_path", ...own])].join(", "),
-    personal: personal.length ? ["employee_id", ...personal].join(", ") : null,
+    employees: [...new Set([...BASE, "avatar_path", "custom", ...columns(false)])].join(", "),
+    personal: personal.length ? ["employee_id", "custom", ...personal].join(", ") : null,
   };
 }

@@ -13,15 +13,25 @@ import {
   rangeFilter,
   toast,
 } from "@motivera/ui";
-import { Send, UserPlus } from "lucide-react";
+import { ListPlus, Send, UserPlus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { type PanelState, usePanel } from "../lib/panel";
-import { type Ctx, type Key, type ManagerSource, STATUS, fullName } from "./employee-form";
+import {
+  type Ctx,
+  type Key,
+  type ManagerSource,
+  STATUS,
+  allSections,
+  customValue,
+  fullName,
+  isCustom,
+} from "./employee-form";
 import { type ListField, listFields, listSelect } from "./employee-list-fields";
 import { supabase } from "../lib/supabase";
 import { ACCOUNT_ERRORS, accountPost } from "./account-notice";
 import { type OrgData, loadOrg } from "./organization";
+import { CustomFieldsDialog } from "./custom-fields";
 
 export interface EmployeeRow {
   id: string;
@@ -39,7 +49,7 @@ export interface EmployeeRow {
   panel: boolean;
   avatarUrl?: string;
   /** Values of the catalog columns (listFields); nothing else is loaded. */
-  fields: Partial<Record<Key, string | number | null>>;
+  fields: Partial<Record<Key, string | number | boolean | string[] | null>>;
 }
 
 /** Signed links for private avatar paths (bucket avatars), keyed by path. */
@@ -55,9 +65,9 @@ type Loaded = Record<string, string | number | null>;
 
 async function loadEmployees(
   tenantId: string,
-  fields: ListField[],
-): Promise<{ rows: EmployeeRow[]; org: OrgData }> {
-  const select = listSelect(fields);
+  canPersonal: boolean,
+): Promise<{ rows: EmployeeRow[]; org: OrgData; fields: ListField[] }> {
+  const select = listSelect(listFields(canPersonal));
   const [people, managers, org, panelIds, personal] = await Promise.all([
     supabase
       .from("employees")
@@ -90,6 +100,10 @@ async function loadEmployees(
   const urls = await avatarUrls(list.flatMap((e) => avatar(e) ?? []));
   const byId = new Map(list.map((e) => [e.id, e]));
   const managerOf = new Map((managers.data ?? []).map((m) => [m.employee_id, m]));
+  // Columns now include the tenant's custom fields, known once the organization data is in.
+  const fields = listFields(canPersonal, allSections(org));
+  const read = (row: Loaded | undefined, k: Key) =>
+    isCustom(k) ? customValue(row as never, k) : (row?.[k] ?? null);
   const rows = list.map((e): EmployeeRow => {
     const position = org.positions.find((p) => p.id === e.position_id);
     const m = managerOf.get(e.id);
@@ -109,10 +123,10 @@ async function loadEmployees(
       status: String(e.status),
       panel: inPanel.has(e.id),
       avatarUrl: avatar(e) && urls.get(avatar(e)!),
-      fields: Object.fromEntries(fields.map((f) => [f.key, (f.personal ? p : e)?.[f.key] ?? null])),
+      fields: Object.fromEntries(fields.map((f) => [f.key, read(f.personal ? p : e, f.key)])),
     };
   });
-  return { rows, org };
+  return { rows, org, fields };
 }
 
 /** "Bildirimleri gönder": temporary codes for accounts whose notice has not gone out (doc §6). */
@@ -166,14 +180,16 @@ function NoticeButton({ panel }: { panel: PanelState }) {
 /** /:slug/personel — every employee of the tenant (doc §6). */
 export function EmployeesPage() {
   const panel = usePanel();
-  const [data, setData] = useState<{ rows: EmployeeRow[]; org: OrgData } | undefined>();
+  const [data, setData] = useState<
+    { rows: EmployeeRow[]; org: OrgData; fields: ListField[] } | undefined
+  >();
   const [failed, setFailed] = useState(false);
   const canPersonal = panel.permissions.has("employees.personal.view");
-  const fields = useMemo(() => listFields(canPersonal), [canPersonal]);
+  const fields = useMemo(() => data?.fields ?? listFields(canPersonal), [data, canPersonal]);
 
   useEffect(() => {
     let cancelled = false;
-    loadEmployees(panel.tenantId, fields).then(
+    loadEmployees(panel.tenantId, canPersonal).then(
       (r) => {
         if (cancelled) return;
         setData(r);
@@ -185,7 +201,7 @@ export function EmployeesPage() {
       cancelled = true;
     };
     // revision grows on every personnel or structure change in the tenant
-  }, [panel.tenantId, panel.revision, fields]);
+  }, [panel.tenantId, panel.revision, canPersonal]);
 
   return (
     <EmployeesView
@@ -239,6 +255,7 @@ export function EmployeesView({
           positions: [],
           salaryBands: [],
           costCenters: [],
+          customFields: [],
           filled: null,
         },
       },
@@ -414,7 +431,14 @@ export function EmployeesView({
     };
   }, [rows, fields, labels]);
 
+  const [fieldsOpen, setFieldsOpen] = useState(false);
   const active = rows?.filter((r) => r.status !== "left").length ?? 0;
+  const fieldsButton = panel.permissions.has("employees.fields.manage") && (
+    <Button variant="secondary" onClick={() => setFieldsOpen(true)} disabled={!org}>
+      <ListPlus />
+      Kart alanları
+    </Button>
+  );
   const addButton = panel.permissions.has("employees.create") && (
     <Button asChild>
       <Link to={`${base}/yeni`}>
@@ -435,10 +459,18 @@ export function EmployeesView({
       actions={
         <>
           <NoticeButton panel={panel} />
+          {fieldsButton}
           {addButton}
         </>
       }
     >
+      <CustomFieldsDialog
+        open={fieldsOpen}
+        org={org}
+        tenantId={panel.tenantId}
+        onClose={() => setFieldsOpen(false)}
+        onSaved={panel.refresh}
+      />
       {failed && (
         <Alert title="Personel listesi yüklenemedi">
           Bağlantınızı kontrol edip sayfayı yenileyin.

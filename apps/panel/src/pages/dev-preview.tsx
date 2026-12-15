@@ -18,11 +18,11 @@ import { useState } from "react";
 import { Outlet, useParams } from "react-router";
 import { PanelContext, type PanelState } from "../lib/panel";
 import { EmployeeCardView } from "./employee-card";
-import type { CardData } from "./employee-form";
+import { type CardData, allSections } from "./employee-form";
 import { type EmployeeRow, EmployeesView } from "./employees";
 import { listFields } from "./employee-list-fields";
 import type { Role } from "./card-roles";
-import { type OrgData, OrganizationView } from "./organization";
+import { type CustomField, type OrgData, OrganizationView } from "./organization";
 import { type RoleRow, RolesView } from "./roles";
 import { PanelFrame } from "./tenant-home";
 import { supabase } from "../lib/supabase";
@@ -273,6 +273,23 @@ const org: OrgData = {
     { id: "sb-2", name: "B2 Kıdemli uzman" },
     { id: "sb-3", name: "B3 Yönetici" },
   ],
+  customFields: [
+    ["cf-1", "Servis güzergâhı", "select", ["Kadıköy", "Bostancı", "Mecidiyeköy"], false, null],
+    ["cf-2", "İş kıyafeti bedeni", "multi", ["S", "M", "L", "XL"], true, null],
+    ["cf-3", "Mentor", "person", null, false, null],
+    ["cf-4", "Satış hedefi (adet)", "number", null, false, "d-sat"],
+    ["cf-5", "Saha aracı kullanır", "boolean", null, false, "d-sat"],
+  ].map(([id, label, kind, options, personal, department_id], i) => ({
+    id: id as string,
+    label: label as string,
+    kind: kind as CustomField["kind"],
+    options: options as string[] | null,
+    personal: personal as boolean,
+    organization_id: null,
+    department_id: department_id as string | null,
+    listable: true,
+    position: i,
+  })),
   costCenters: [
     { id: "cc-1", name: "770.01 Genel yönetim" },
     { id: "cc-2", name: "760.01 Satış ve pazarlama" },
@@ -318,12 +335,21 @@ const employeeRows: EmployeeRow[] = staff.map(([no, first, last, pos, loc, statu
       mobile_phone: `+90532${String(1234500 + i)}`,
       children_count: i % 3,
       city: i % 2 ? "Bursa" : "İstanbul",
+      "cw.cf-1": ["Kadıköy", "Bostancı", "Mecidiyeköy"][i % 3]!,
+      "cp.cf-2": i % 2 ? ["M", "L"] : ["S"],
     },
   };
 });
 
 export function PreviewEmployees() {
-  return <EmployeesView panel={panel} rows={employeeRows} org={org} fields={listFields(true)} />;
+  return (
+    <EmployeesView
+      panel={panel}
+      rows={employeeRows}
+      org={org}
+      fields={listFields(true, allSections(org))}
+    />
+  );
 }
 
 export function PreviewEmployeeCard() {
@@ -362,6 +388,7 @@ export function PreviewEmployeeCard() {
           education_level: "bachelor",
           salary_band_id: "sb-2",
           cost_center_id: "cc-2",
+          custom: { "cf-1": "Bostancı", "cf-3": "e-2", "cf-4": 120 } as never,
         },
     personal: {
       mobile_phone: "+905321234567",
@@ -376,6 +403,7 @@ export function PreviewEmployeeCard() {
       address: null,
       sgk_no: "34567812345",
       retired: false,
+      custom: { "cf-2": ["M"] } as never,
       military_status: "not_applicable",
       school: "Marmara Üniversitesi, İşletme",
       emergency_name: "Ayten Demir",

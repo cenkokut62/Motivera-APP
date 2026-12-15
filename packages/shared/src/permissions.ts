@@ -51,6 +51,10 @@ export const PERMISSIONS = {
     module: "employees",
     label: "Özel nitelikli verileri ve kâğıt rızayı düzenle",
   },
+  "employees.fields.manage": {
+    module: "employees",
+    label: "Personel kartı alanlarını yönet (firmaya özel alanlar)",
+  },
 } as const satisfies Record<string, { module: string; label: string }>;
 
 export type PermissionKey = keyof typeof PERMISSIONS;
