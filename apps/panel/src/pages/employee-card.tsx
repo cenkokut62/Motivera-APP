@@ -190,12 +190,14 @@ function withIcon(key: Key, control: ReactNode) {
   );
 }
 
+const PHONE_TAKEN = "Bu telefon numarası daha önce kaydedilmiş. Numarayı kontrol edin.";
+
 function saveError(error: { code?: string; message: string }) {
   if (error.code === "23505" && /employees_user_idx|tenant_members_pkey/.test(error.message))
     return "Bu kişinin bu firmada zaten bir personel kartı var.";
   if (error.code === "23505")
     return error.message.includes("phone")
-      ? "Bu cep telefonu başka bir personelde kayıtlı."
+      ? PHONE_TAKEN
       : "Bu sicil numarası başka bir personelde kayıtlı.";
   if (error.code === "23503") return "Seçilen lokasyon pozisyonun organizasyonunda değil.";
   if (error.code === "P0001" || error.code === "23502") return error.message;
@@ -522,6 +524,27 @@ export function EmployeeCardView({
       else openTab(steps[wrong]!.id);
       focusInvalid();
       return setAlert(isNew ? null : "İşaretli alanları kontrol edin.");
+    }
+    // One number, one person: catch a wrong number before an account (and its SMS) goes to it.
+    const phoneStep =
+      isNew &&
+      (here === steps.length - 1 || steps[here]!.fields.some((x) => x.key === "mobile_phone"));
+    const phoneChanged = !isNew && form.mobile_phone !== toForm(data!).mobile_phone;
+    if (visible("mobile_phone") && form.mobile_phone && (phoneStep || phoneChanged)) {
+      const { data: taken } = await supabase.rpc("phone_in_use", {
+        p_tenant_id: panel.tenantId,
+        p_phone: form.mobile_phone,
+        p_employee_id: employee?.id ?? null,
+        p_email: form.work_email || null,
+      });
+      if (taken) {
+        const phoneError = { mobile_phone: PHONE_TAKEN };
+        setErrors(phoneError);
+        const wrong = groupWithError(steps, phoneError);
+        if (isNew) setStep(wrong);
+        else openTab(steps[wrong]!.id);
+        return focusInvalid();
+      }
     }
     setAlert(null);
     if (isNew && here < steps.length - 1) {
