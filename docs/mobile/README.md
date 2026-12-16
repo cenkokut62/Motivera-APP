@@ -2,6 +2,21 @@
 
 Expo uygulaması (`motivera-mobile` deposu) için backend sözleşmesi. Backend'deki her değişiklik bu klasörü aynı PR'da günceller (CLAUDE.md kural 6).
 
+## Mobil uygulamaya başlarken (2026-12-16)
+
+Bu bölüm `motivera-mobile` deposunu açacak oturum içindir. Ayrıntı bu dosyanın kalanında ve karar dokümanındadır; çelişkide karar dokümanı geçerlidir.
+
+- **Kimin için:** Personel kartı olan herkes, yetkililer dahil (CLAUDE.md kural 5). Kişi başına tek hesap; giriş telefon + şifre, SMS yalnızca ilk girişte ve şifre unutulunca.
+- **Teknoloji:** Expo (React Native, TypeScript), `@supabase/supabase-js` yalnızca yayınlanabilir anahtarla. `service_role` ve diğer gizli anahtarlar mobile asla girmez. Oturumun cihazın güvenli deposunda tutulması önerilir (ör. `expo-secure-store`); kütüphane seçimi mobil depoda onaylanır.
+- **Arayüz:** Metinler Türkçe, kod İngilizce. Renk ve yazı tipleri `brand/` ve `design-system/motivera/MASTER.md`'den gelir; açık ve koyu tema, `prefers-reduced-motion` karşılığı (Reduce Motion) desteklenir. CLAUDE.md'deki "yapay zeka tasarımı" yasakları mobil için de geçerlidir.
+- **Hazır olan backend:** giriş, ilk giriş kodu ve şifre belirleme, kodu tekrar gönderme (aşağıda "Giriş"); firma seçimi (`tenants`), yetkiler (`my_permissions`) ve anlık yetki kanalı; özel nitelikli veri rızası.
+- **Henüz olmayan backend (mobil bunları bekler):**
+  - PR 2.4b: kişinin kendi kartını yetkisiz okuması (bugün `employees` okuması `employees.view` ister) ve kendi acil durum kişisi, yabancı dilleri, sertifikalarını düzenlemesi.
+  - PR 2.4c: mobilde "Şifremi unuttum" (SMS kodu).
+  - İzin, avans, talep, duyuru, belge modülleri ve flow motoru (karar dokümanı yol haritası).
+- **İlk ekranlar için öneri sırası:** açılış ve Turnstile WebView → telefon + şifre/kod girişi → şifre belirleme → firma seçimi (birden çok firma varsa) → aydınlatma ve rıza metinleri → boş ana sayfa (yetkiye göre menü).
+- **Kural:** Backend'de mobili etkileyen her değişiklik bu dosyayı aynı PR'da günceller; mobil API sürümlü ve geriye uyumludur (CLAUDE.md kural 6).
+
 ## Bağlantı
 
 - Supabase URL: `https://ldjvptizivbtorntlgio.supabase.co`, yalnızca yayınlanabilir (publishable) anahtar. `service_role` mobilde asla bulunmaz.
@@ -16,7 +31,7 @@ Supabase Auth CAPTCHA (Cloudflare Turnstile) açıktır. Doğrudan Auth çağrı
 
 ## SMS
 
-SMS kodları Supabase Auth'un **Send SMS hook**'u ile BFF'e (`POST /v1/hooks/send-sms`) gelir; BFF `sendSms()` arayüzüyle sağlayıcıya iletir. Kurallar: yalnızca +90 cep numaraları, numara başına saatte en fazla 3 kod. SMS sağlayıcısı seçilene kadar uç `503` döner, yani personelin ilk SMS doğrulaması henüz çalışmaz.
+SMS kodları Supabase Auth'un **Send SMS hook**'u ile BFF'e (`POST /v1/hooks/send-sms`) gelir; BFF `sendSms()` arayüzüyle sağlayıcıya iletir. Kurallar: yalnızca +90 cep numaraları, numara başına saatte en fazla 3 kod. Sağlayıcı İleti Merkezi'dir (karar 2026-12-16). Gönderici adı (başlık) onaylanana kadar gerçek SMS gönderimi denenmemiştir; geliştirmede kodlar SMS'le gelmeyebilir.
 
 ## Veri modeli
 
@@ -68,7 +83,7 @@ Mobil giriş **BFF üzerinden** yapılır; mobil Supabase Auth'a doğrudan şifr
    - `200 { "ok": true }` her zaman (numaranın hesabı olsun olmasın). Kod yalnızca şifresini henüz belirlememiş hesaba SMS'le gider; eski kod geçersiz olur. Numara başına saatte en fazla 3 SMS.
    - `400` Turnstile başarısız, `503` sunucuda SMS veya Turnstile ayarı yok.
 
-Toplam 10 hatalı denemede kod iptal edilir; kişi "Kodu tekrar gönder" ile veya İK karttan yeni kod alır. Giriş numarası kartın cep telefonudur; şifre belirlendikten sonra kart numarası değişirse İK "Giriş numarasını güncelle" ile taşır, o zamana kadar eski numara geçerlidir. Mobilde şifre sıfırlama henüz yoktur. Eski `POST /v1/auth/temp-login` geriye uyumluluk için durur; yeni istemci kullanmaz.
+Toplam 10 hatalı denemede kod iptal edilir; kişi "Kodu tekrar gönder" ile veya İK karttan yeni kod alır. Giriş numarası kartın cep telefonudur; şifre belirlendikten sonra kart numarası değişirse İK "Giriş numarasını güncelle" ile taşır, o zamana kadar eski numara geçerlidir. Mobilde "Şifremi unuttum" SMS koduyla çalışacaktır (karar 2026-12-16); uç PR 2.4c'de gelir, o zamana kadar ekran yalnızca tasarlanır. Eski `POST /v1/auth/temp-login` geriye uyumluluk için durur; yeni istemci kullanmaz.
 
 ## Özel nitelikli veri rızası (PR 2.2a-2)
 
@@ -84,6 +99,8 @@ Engellilik, kan grubu ve sağlık muayenesi tarihi için firma ayarı (`tenants.
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-16** — Doküman: "Mobil uygulamaya başlarken" bölümü eklendi. Karar: mobilde şifremi unuttum SMS koduyla (uç PR 2.4c'de). API değişmedi.
 
 - **2026-12-16** — Mobil giriş BFF üzerinden (PR 2.4a): yeni `POST /v1/auth/mobile/login`, `POST /v1/auth/mobile/resend-code` (yukarıda). Mobil artık `signInWithPassword` çağırmaz; BFF'in verdiği oturumu `setSession` ile kullanır. `rpc('employee_account')` sonuna `login_phone_differs` eklendi (yalnızca web). Web için `POST /v1/tenants/{slug}/employees/{id}/login-phone`. `temp-login` kalır. Geriye uyumlu.
 
