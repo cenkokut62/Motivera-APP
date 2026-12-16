@@ -46379,11 +46379,6 @@ function createSupabaseBackend(url2, publishableKey, secretKey) {
       return { userId: data.user.id };
     },
     async createTenant(t) {
-      const phone = await admin.auth.admin.updateUserById(t.userId, {
-        phone: t.phone,
-        phone_confirm: true
-      });
-      if (phone.error) throw Object.assign(phone.error, { code: "23505" });
       const { error: error62 } = await admin.rpc("create_tenant_signup", {
         p_owner_user_id: t.userId,
         p_company_name: t.companyName,
