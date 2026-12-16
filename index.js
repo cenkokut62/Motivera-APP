@@ -36525,6 +36525,15 @@ var newPasswordSchema = external_exports.object({ password: passwordSchema, conf
   path: ["confirm"],
   message: "\u015Eifreler ayn\u0131 de\u011Fil"
 });
+var changePasswordSchema = external_exports.object({
+  currentPassword: external_exports.string().min(1, "Mevcut \u015Fifrenizi yaz\u0131n").max(128),
+  password: passwordSchema,
+  confirm: external_exports.string(),
+  turnstileToken: external_exports.string().min(1, "G\xFCvenlik do\u011Frulamas\u0131n\u0131 tamamlay\u0131n")
+}).refine((v) => v.password === v.confirm, { path: ["confirm"], message: "\u015Eifreler ayn\u0131 de\u011Fil" }).refine((v) => v.password !== v.currentPassword, {
+  path: ["password"],
+  message: "Yeni \u015Fifre mevcut \u015Fifreden farkl\u0131 olmal\u0131"
+});
 var setPasswordSchema = external_exports.object({
   ticket: external_exports.string().regex(/^[\w-]{43}$/),
   password: passwordSchema
@@ -37155,6 +37164,36 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
         400
       );
     await backend.finishTempCode(userId);
+    return c.json({ ok: true });
+  });
+  app2.post("/change-password", async (c) => {
+    const token = c.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+    const me = token ? await backend.sessionUser(token) : null;
+    if (!me) return c.json({ error: "unauthorized" }, 401);
+    const parsed = changePasswordSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
+    const { currentPassword, password, turnstileToken } = parsed.data;
+    const result = await signInWithLock(
+      c,
+      me.email ? { email: me.email, password: currentPassword, turnstileToken } : { phone: `+${me.phone}`, password: currentPassword, turnstileToken },
+      `${panelUrl}`
+    );
+    if (result instanceof Response) {
+      if (result.status !== 401) return result;
+      return c.json(
+        validationError([{ path: ["currentPassword"], message: "Mevcut \u015Fifre yanl\u0131\u015F" }]),
+        400
+      );
+    }
+    if ("ticket" in result) throw new Error("change-password: unexpected ticket");
+    await backend.signOut(result.accessToken).catch(() => void 0);
+    if (await backend.setPassword(me.userId, password) === "weak_password")
+      return c.json(
+        validationError([
+          { path: ["password"], message: "Bu \u015Fifre kabul edilmedi, ba\u015Fka bir \u015Fifre se\xE7in" }
+        ]),
+        400
+      );
     return c.json({ ok: true });
   });
   async function recover(c, input2, redirectTo) {
@@ -46433,6 +46472,15 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
       const { data, error: error62 } = await publicClient(accessToken).from("hq_staff").select("user_id").maybeSingle();
       if (error62) throw error62;
       return data !== null;
+    },
+    async sessionUser(accessToken) {
+      const { data, error: error62 } = await admin.auth.getUser(accessToken);
+      if (error62 || !data.user) return null;
+      return {
+        userId: data.user.id,
+        email: data.user.email ?? null,
+        phone: data.user.phone || null
+      };
     },
     async signOut(accessToken) {
       const { error: error62 } = await admin.auth.admin.signOut(accessToken, "local");
