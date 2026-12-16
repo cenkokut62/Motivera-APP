@@ -105,10 +105,19 @@ Kart sahibi hiçbir rolü olmadan kendi kartını okur; ayrılmış (`left`) kar
 
 Engellilik, kan grubu ve sağlık muayenesi tarihi için firma ayarı (`tenants.special_data_enabled`) ve çalışanın açık rızası birlikte gerekir. Rıza mobilde, giriş yapmış çalışanın kendi kartı için verilir ve geri alınır:
 
-- `rpc('give_special_consent', { p_tenant_id, p_version })`: `p_version` gösterilen rıza metninin sürümü (1–40 karakter). Aynı anda tek geçerli rıza olur; tekrar çağrı değişiklik yapmaz. Ayrılmış (`left`) kartta `42501 forbidden`.
+- `rpc('give_special_consent', { p_tenant_id, p_version })`: `p_version` gösterilen rıza metninin sürümü (1–40 karakter); metin aşağıdaki `tenant_legal_texts`'ten `kind = 'special_consent'` son sürümdür. Aynı anda tek geçerli rıza olur; tekrar çağrı değişiklik yapmaz. Ayrılmış (`left`) kartta `42501 forbidden`.
 - `rpc('withdraw_special_consent', { p_tenant_id })`: rızayı geri alır ve kayıtlı değerleri **kalıcı olarak siler**. Uygulama önce bunu açıkça söyleyip onay almalıdır.
 - `employee_consents` (`id`, `tenant_id`, `employee_id`, `kind`, `version`, `source`, `given_at`, `withdrawn_at`): okuma, yalnızca kendi kayıtları (geçerli rıza `withdrawn_at is null`). `source`: `mobile` veya `paper` (İK'nın kaydettiği imzalı kâğıt rıza). Mobilde doğrudan yazma yok.
 - Değerlerin kendisi mobile verilmez; yalnızca web panelinde yetkili İK görür. Rıza metni ve aydınlatma metni ilk mobil girişte ayrı ayrı gösterilir (karar dokümanı §17).
+
+## Aydınlatma metni (PR 2.4e)
+
+Metinler firmanındır (veri sorumlusu firma). Firma yetkilisi panelde yayınlar; mobil yalnızca okur ve onaylar.
+
+- `tenant_legal_texts` (`tenant_id`, `kind`, `version`, `body`, `published_at`): okuma, ayrılmamış kartı olan firmanın metinleri. `kind`: `privacy_notice` (aydınlatma) veya `special_consent` (özel veri rıza metni). Güncel metin en büyük `version`'dır. `body` düz metindir (satır sonları korunur).
+- Giriş ve firma seçiminden sonra: güncel `privacy_notice` sürümünü, kişinin `employee_consents` içindeki geçerli `privacy_notice` kaydının `version`'ıyla karşılaştır. Farklıysa veya kayıt yoksa metni tam ekran göster, kişi onaylayınca:
+- `rpc('accept_privacy_notice', { p_tenant_id, p_version })`: `p_version` sayıdır (gösterilen sürüm). Güncel sürüm değilse `22023` ("Aydınlatma metninin güncel sürümü onaylanmalı."): metni yeniden yükle. Kartı olmayan veya ayrılmış kişi `42501`. Tekrar çağrı değişiklik yapmaz.
+- Firma metin yayınlamadıysa (satır yok) bu adım atlanır.
 
 ## Web paneli girişi (mobili etkilemez)
 
@@ -116,6 +125,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-16** — Aydınlatma metni (PR 2.4e): yeni tablo `tenant_legal_texts`, yeni `rpc('accept_privacy_notice')`, `employee_consents.kind` artık `privacy_notice` da olabilir (yukarıda). Özel veri rıza metni de aynı tablodan okunur. Geriye uyumlu.
 - **2026-12-16** — Mobil Turnstile sayfası: `https://motivera.app/mobil/dogrulama` (yukarıda, "Güvenlik doğrulaması"). Kod isteğinde IP sınırı saatte 10 olarak netleşti (karar §16). API değişmedi.
 - **2026-12-16** — Şifremi değiştir (PR 2.4d): yeni `POST /v1/auth/change-password` (Giriş, 5. adım). Geriye uyumlu.
 - **2026-12-16** — Şifremi unuttum (PR 2.4c): yeni `POST /v1/auth/mobile/forgot-password` (yukarıda, 4. adım). Kod girişi ve şifre belirleme ilk girişle aynı uçlardır. Geriye uyumlu.

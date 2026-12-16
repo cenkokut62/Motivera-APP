@@ -19,6 +19,7 @@ import {
 import {
   ChevronDown,
   CreditCard,
+  FileText,
   IdCard,
   LayoutDashboard,
   LogOut,
@@ -63,6 +64,13 @@ const NAV: NavEntry[] = [
     label: "Roller ve yetkiler",
     icon: <ShieldCheck />,
     permission: "roles.view",
+    group: "Yönetim",
+  },
+  {
+    to: "yasal-metinler",
+    label: "Yasal metinler",
+    icon: <FileText />,
+    permission: "settings.edit",
     group: "Yönetim",
   },
   { to: "abonelik", label: "Abonelik", icon: <CreditCard />, owner: true, group: "Yönetim" },

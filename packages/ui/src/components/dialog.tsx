@@ -77,6 +77,7 @@ export function ConfirmDialog({
   busy,
   onConfirm,
   children,
+  tone = "danger",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -86,6 +87,8 @@ export function ConfirmDialog({
   busy?: boolean;
   onConfirm: () => void;
   children?: ReactNode;
+  /** primary: an action that cannot be undone but is not a loss (e.g. publishing). */
+  tone?: "danger" | "primary";
 }) {
   return (
     <Alert.Root open={open} onOpenChange={onOpenChange}>
@@ -106,7 +109,7 @@ export function ConfirmDialog({
               <Button variant="secondary">Vazgeç</Button>
             </Alert.Cancel>
             <Button
-              variant="danger"
+              variant={tone}
               disabled={busy}
               onClick={(e) => {
                 e.preventDefault();

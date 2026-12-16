@@ -1,5 +1,6 @@
 // Dev-only: signed-in screens with sample data, for design review without a session.
 // Never bundled in production (see main.tsx).
+import { LegalTextsPage } from "./legal-texts";
 import { ProfilePage } from "./profile";
 import { PERMISSIONS, type PermissionKey } from "@motivera/shared";
 import {
@@ -516,4 +517,8 @@ export function PreviewProfile() {
       }}
     />
   );
+}
+
+export function PreviewLegalTexts() {
+  return <LegalTextsPage initial={null} />;
 }
