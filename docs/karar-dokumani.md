@@ -287,6 +287,10 @@ Personel kartı, flow motorunun okuduğu verinin kaynağıdır.
   - Akış bir yönetmeliğe bağlanır (`flows.policy_id`). Akış başlarken yayındaki sürümün değerleri, çalışanın organizasyonundaki değişiklikle birlikte `context.params`'a kopyalanır; hangi sürümün kullanıldığı `flow_runs.policy_version_id`'de durur. Yayında sürümü olmayan yönetmeliğe bağlı akış başlamaz. Akışta kullanılan yönetmelik silinemez.
   - Yetkiler: `policies.view`, `policies.manage`. Çalışanın yönetmelik metnini görmesi ve yeni sürümün duyurusu sonraki PR'larla gelir.
   - **Panel ekranı (PR F2.2b):** `/{firma}/yonetmelikler`, menüde Şirket altında; `policies.view` veya `policies.manage` olan görür. Solda yönetmelik listesi, sağda seçili yönetmeliğin parametre tablosu (kod, ad, firma değeri, organizasyona özel değerler) ve metni. Taslakta parametre eklenir, düzenlenir, silinir; organizasyona özel değer aynı pencerede verilir. "Yeni sürüm hazırla" yayındaki sürümü taslağa kopyalar, "Taslağı yayınla" onay ister. Taslak ile yayındaki sürüm arasında geçiş yapılabilir.
+  - **Şablonlar ve kural cümleleri (karar 2026-12-17, PR U2a):** Motivera hazır yönetmelik şablonları tutar (`policy_templates`, `policy_template_parameters`; yalnızca migration yazar, herkes okur). İlk şablon Avans Yönetmeliği'dir (26 kural, `avans-yonetmeligi-ornek.md`).
+    - Firma yönetmeliği şablondan başlatır (`create_policy_from_template`) ya da boş başlatıp kendi kurallarını ekler.
+    - Her kuralın bir konusu (ör. "Kimler avans isteyebilir"), değer yeri `{value}` olan bir cümlesi (ör. "Tek seferde istenen tutar net maaşın {value} oranını geçemez.") ve açıklaması vardır. Seçim kurallarında saklanan değerin görünen adı tutulur (`option_labels`; ör. `indefinite` → "Belirsiz süreli").
+    - Arayüz kuralları konu başlıklarıyla ve cümle içinde değerle gösterir; kod kullanıcıya gösterilmez (PR U2b).
 
 ---
 
