@@ -37104,33 +37104,39 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
       session: { access_token: result.accessToken, refresh_token: result.refreshToken }
     });
   });
-  app2.post("/mobile/resend-code", async (c) => {
-    if (!turnstileSecret || !tempCodeSecret || !sendSms)
-      return c.json({ error: "unavailable" }, 503);
-    const parsed = resendCodeSchema.safeParse(await c.req.json().catch(() => null));
-    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
-    const ip = clientIp((n) => c.req.header(n));
-    if (!await verifyTurnstile(turnstileSecret, parsed.data.turnstileToken, ip))
-      return c.json(CAPTCHA_FIELD, 400);
-    const { phone } = parsed.data;
-    if (!resendIpLimit(ip) || !resendPhoneLimit(phone)) return c.json({ ok: true });
-    void (async () => {
-      const code = newTempCode();
-      const issued = await backend.resendTempCode(phone, tempCodeHash(tempCodeSecret, code));
-      if (!issued) return;
-      try {
-        const orderId = await sendSms(
-          `+${issued.phone.replace(/^\+/, "")}`,
-          `${issued.tenantName} personel hesab\u0131n\u0131z i\xE7in yeni ge\xE7ici kodunuz: ${code} (7 g\xFCn ge\xE7erli). Kodu kimseyle payla\u015Fmay\u0131n.`
-        );
-        await backend.markNotified(issued.userId, null, orderId);
-      } catch (err) {
-        console.error("account_sms_failed", err.message);
-        await backend.markNotified(issued.userId, "send_failed");
-      }
-    })().catch((err) => console.error("resend_code_failed", err.message));
-    return c.json({ ok: true });
-  });
+  function smsCodeRoute(reset) {
+    return async (c) => {
+      if (!turnstileSecret || !tempCodeSecret || !sendSms)
+        return c.json({ error: "unavailable" }, 503);
+      const parsed = resendCodeSchema.safeParse(await c.req.json().catch(() => null));
+      if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
+      const ip = clientIp((n) => c.req.header(n));
+      if (!await verifyTurnstile(turnstileSecret, parsed.data.turnstileToken, ip))
+        return c.json(CAPTCHA_FIELD, 400);
+      const { phone } = parsed.data;
+      if (!resendIpLimit(ip) || !resendPhoneLimit(phone)) return c.json({ ok: true });
+      void (async () => {
+        const code = newTempCode();
+        const hash2 = tempCodeHash(tempCodeSecret, code);
+        const resetFor = reset ? await backend.resetPasswordCode(phone, hash2) : null;
+        const issued = resetFor ?? await backend.resendTempCode(phone, hash2);
+        if (!issued) return;
+        try {
+          const orderId = await sendSms(
+            `+${issued.phone.replace(/^\+/, "")}`,
+            resetFor ? `${issued.tenantName} personel hesab\u0131n\u0131z i\xE7in \u015Fifre yenileme kodunuz: ${code} (30 dakika ge\xE7erli). Kodu kimseyle payla\u015Fmay\u0131n.` : `${issued.tenantName} personel hesab\u0131n\u0131z i\xE7in yeni ge\xE7ici kodunuz: ${code} (7 g\xFCn ge\xE7erli). Kodu kimseyle payla\u015Fmay\u0131n.`
+          );
+          await backend.markNotified(issued.userId, null, orderId);
+        } catch (err) {
+          console.error("account_sms_failed", err.message);
+          await backend.markNotified(issued.userId, "send_failed");
+        }
+      })().catch((err) => console.error("sms_code_failed", err.message));
+      return c.json({ ok: true });
+    };
+  }
+  app2.post("/mobile/resend-code", smsCodeRoute(false));
+  app2.post("/mobile/forgot-password", smsCodeRoute(true));
   app2.post("/set-password", async (c) => {
     if (!setPasswordLimit(clientIp((n) => c.req.header(n))))
       return c.json({ error: "rate_limited" }, 429);
@@ -46395,6 +46401,11 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
       const { data, error: error62 } = await admin.from("employees").select("id").eq("user_id", userId).neq("status", "left").limit(1);
       if (error62) throw error62;
       return data.length > 0;
+    },
+    async resetPasswordCode(phone, codeHash) {
+      const { data, error: error62 } = await admin.rpc("reset_code_by_phone", { p_phone: phone, p_code_hash: codeHash }).maybeSingle();
+      if (error62) throw error62;
+      return data ? { userId: data.user_id, phone: data.phone, tenantName: data.tenant_name } : null;
     },
     async resendTempCode(phone, codeHash) {
       const { data, error: error62 } = await admin.rpc("resend_temp_code", { p_phone: phone, p_code_hash: codeHash }).maybeSingle();
