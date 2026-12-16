@@ -38,7 +38,13 @@ export function mobileRoutes(backend: MobileBackend | null, now: () => number = 
 
     let hit = cache.get(platform);
     if (!hit || now() - hit.at > 60_000) {
-      hit = { at: now(), value: await backend.versions(platform) };
+      try {
+        hit = { at: now(), value: await backend.versions(platform) };
+      } catch (err) {
+        // The documented answer is 503, on which the app keeps opening; never a bare 500.
+        console.error("mobile_config_failed", (err as Error).message);
+        return c.json({ error: "unavailable" }, 503);
+      }
       cache.set(platform, hit);
     }
     const v = hit.value;
