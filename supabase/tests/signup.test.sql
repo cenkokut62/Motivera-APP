@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(12);
+select plan(13);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000000a0', 'signup-a@example.invalid'),
@@ -15,7 +15,10 @@ insert into public.hq_staff (user_id) values ('00000000-0000-4000-a000-000000000
 insert into public.hq_role_assignments (user_id, role_id)
 select '00000000-0000-4000-a000-0000000000c0', id from public.hq_roles where name = 'Yönetici';
 
--- 1-2: happy path
+-- 1-3: happy path. The confirmation token GoTrue made at signUp must survive (bug of PR #70).
+insert into auth.one_time_tokens (id, user_id, token_type, token_hash, relates_to)
+values (gen_random_uuid(), '00000000-0000-4000-a000-0000000000a0', 'confirmation_token', 'h-signup-a',
+  'signup-a@example.invalid');
 select lives_ok(
   $$select create_tenant_signup('00000000-0000-4000-a000-0000000000a0', 'Demir Lojistik A.Ş.', 'signup-a',
     '+905321234567', 'demirlojistik.example', false, '51-200', 'logistics', 'hr', null, '2026-12-taslak', true)$$,
@@ -27,8 +30,15 @@ select results_eq(
   $$values (true, 'Firma Sahibi')$$,
   'consent time stored, only the owner role is created'
 );
+select results_eq(
+  $$select u.phone, u.phone_confirmed_at is not null,
+      exists (select 1 from auth.one_time_tokens o where o.user_id = u.id and o.token_type = 'confirmation_token')
+    from auth.users u where u.id = '00000000-0000-4000-a000-0000000000a0'$$,
+  $$values ('905321234567'::text, true, true)$$,
+  'the owner phone is on the account for mobile sign-in, and the e-mail confirmation token is kept'
+);
 
--- 3-5: conflicts
+-- 4-6: conflicts
 select results_eq(
   $$select signup_conflicts('signup-a', '+905321234567', 'demirlojistik.example')$$,
   $$values (array['slug', 'phone', 'email_domain'])$$,
@@ -45,7 +55,7 @@ select throws_ok(
   '23505', null, 'same corporate domain cannot open a second trial'
 );
 
--- 6-7: personal domains are allowed twice, failed signup leaves nothing behind
+-- 7-8: personal domains are allowed twice, failed signup leaves nothing behind
 select lives_ok(
   $$select create_tenant_signup('00000000-0000-4000-a000-0000000000b0', 'Başka Firma', 'signup-b',
     '+905339876543', 'gmail.com', true, '1-10', 'retail', 'owner', null, '2026-12-taslak', false)$$,
@@ -57,7 +67,7 @@ select results_eq(
   'failed signups rolled back their tenant'
 );
 
--- 8: callable only by service_role
+-- 9: callable only by service_role
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-0000000000a0","role":"authenticated"}', true);
 set local role authenticated;
 select throws_ok(
@@ -65,7 +75,7 @@ select throws_ok(
   '42501', null, 'authenticated cannot call signup functions'
 );
 
--- 9-10: tenant owner cannot read signup records, HQ needs 2FA
+-- 10-11: tenant owner cannot read signup records, HQ needs 2FA
 select is_empty($$select 1 from public.tenant_signups$$, 'owner cannot read signup records');
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-4000-a000-0000000000c0","role":"authenticated","aal":"aal1"}', true);
@@ -79,7 +89,7 @@ select results_eq(
   'HQ with 2FA reads signup records'
 );
 
--- 12: anon
+-- 13: anon
 reset role;
 set local role anon;
 select throws_ok($$select 1 from public.tenant_signups$$, '42501', null, 'anon cannot read signup records');
