@@ -1,6 +1,6 @@
-:HL["/_next/static/chunks/2e4yknavc08d_.css","style"]
+:HL["/_next/static/chunks/11srfjsy39inj.css","style"]
 :HC["/",""]
 :HL["/motivera-logo-on-light.svg","image"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"kvkk-aydinlatma","h":96,"c":"$Q2"}]]
-0:{"b":"Sbwekg5dxeGqwdBMZaXDA","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"8AL_BErlWySfLw2rAqfq_","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
