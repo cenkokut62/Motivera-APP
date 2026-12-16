@@ -25,6 +25,8 @@ import { type EmployeeRow, EmployeesView } from "./employees";
 import { listFields } from "./employee-list-fields";
 import type { Role } from "./card-roles";
 import { type CustomField, type OrgData, OrganizationView } from "./organization";
+import { type PoliciesData, PoliciesView } from "./policies";
+import type { PolicyParameter } from "./policy-values";
 import { type RoleRow, RolesView } from "./roles";
 import { PanelFrame } from "./tenant-home";
 import { supabase } from "../lib/supabase";
@@ -526,4 +528,88 @@ export function PreviewProfile() {
 
 export function PreviewLegalTexts() {
   return <LegalTextsPage initial={null} />;
+}
+
+const policyParams = (version: "v1" | "draft") =>
+  [
+    ["P-02", "Asgari çalışma süresi", "number", "gün", null, 90, []],
+    ["P-05", "Disiplin kontrolü süresi", "number", "ay", null, 12, []],
+    ["P-06", "Azami tutar oranı", "number", "%", null, 50, []],
+    ["P-10", "Talep penceresi", "range", "ayın günü", null, { min: 1, max: 20 }, []],
+    ["P-11", "Otomatik onay eşiği", "number", "%", null, version === "draft" ? 30 : 25, []],
+    [
+      "P-12",
+      "Müdür onay eşiği",
+      "number",
+      "TL",
+      null,
+      10000,
+      [{ organization_id: "o-brs", value: 5000 }],
+    ],
+    ["P-14", "Eskalasyon rolü", "role", null, null, "r-ik", []],
+    [
+      "P-01",
+      "Kapsamdaki sözleşme tipleri",
+      "multi_choice",
+      null,
+      ["Belirsiz süreli", "Belirli süreli", "Stajyer"],
+      ["Belirsiz süreli", "Belirli süreli"],
+      [],
+    ],
+    ["P-03", "Deneme süresi kontrolü", "boolean", null, null, true, []],
+  ].map(([code, label, type, unit, options, value, overrides], i) => ({
+    id: `${version}-${code}`,
+    code,
+    label,
+    type,
+    unit,
+    options,
+    value,
+    sort: i,
+    overrides,
+  })) as PolicyParameter[];
+
+const policiesData: PoliciesData = {
+  orgs: [
+    { id: "o-ist", name: "İstanbul Merkez" },
+    { id: "o-brs", name: "Bursa Fabrika" },
+  ],
+  roles: [
+    { id: "r-ik", name: "İnsan Kaynakları" },
+    { id: "r-fin", name: "Finans" },
+  ],
+  policies: [
+    {
+      id: "pol-avans",
+      name: "Avans Yönetmeliği",
+      published: {
+        id: "v-1",
+        status: "published",
+        version: 1,
+        body: "1. Amaç\nBu yönetmelik, çalışanların maaş avansı taleplerinin koşullarını belirler.\n\n2. Başvuru koşulları\nİşe girişinden itibaren en az [P-02] gün çalışmış olmak.",
+        published_at: "2026-12-10T09:30:00Z",
+        params: policyParams("v1"),
+      },
+      draft: {
+        id: "v-draft",
+        status: "draft",
+        version: null,
+        body: "1. Amaç\nBu yönetmelik, çalışanların maaş avansı taleplerinin koşullarını belirler.",
+        published_at: null,
+        params: policyParams("draft"),
+      },
+    },
+    { id: "pol-izin", name: "İzin Yönetmeliği" },
+  ],
+};
+
+export function PreviewPolicies() {
+  const empty = new URLSearchParams(location.search).has("bos");
+  return (
+    <PoliciesView
+      panel={panel}
+      data={empty ? { ...policiesData, policies: [] } : policiesData}
+      onChanged={() => undefined}
+    />
+  );
 }
