@@ -7,9 +7,9 @@
     "static/chunks/0cz1d0mv5g_q7.js"
   ],
   "lowPriorityFiles": [
-    "static/vsZbDU2t6ysTB81aaAGjU/_buildManifest.js",
-    "static/vsZbDU2t6ysTB81aaAGjU/_ssgManifest.js",
-    "static/vsZbDU2t6ysTB81aaAGjU/_clientMiddlewareManifest.js"
+    "static/PZBq9C2YM01WHLdZwvARB/_buildManifest.js",
+    "static/PZBq9C2YM01WHLdZwvARB/_ssgManifest.js",
+    "static/PZBq9C2YM01WHLdZwvARB/_clientMiddlewareManifest.js"
   ],
   "rootMainFiles": [
     "static/chunks/293hb0y8jxqw-.js",
@@ -80,6 +80,16 @@
       ]
     },
     "/kvkk-aydinlatma/page": {
+      "otherChunks": [
+        "static/chunks/293hb0y8jxqw-.js",
+        "static/chunks/0-keph1a6qfjm.js",
+        "static/chunks/1nal96m5-xqup.js"
+      ],
+      "runtimeModuleIds": [
+        98657
+      ]
+    },
+    "/mobil/dogrulama/page": {
       "otherChunks": [
         "static/chunks/293hb0y8jxqw-.js",
         "static/chunks/0-keph1a6qfjm.js",

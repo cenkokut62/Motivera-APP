@@ -6,5 +6,6 @@
   "/kayit/page": "app/kayit/page.js",
   "/kullanim-kosullari/page": "app/kullanim-kosullari/page.js",
   "/kvkk-aydinlatma/page": "app/kvkk-aydinlatma/page.js",
+  "/mobil/dogrulama/page": "app/mobil/dogrulama/page.js",
   "/page": "app/page.js"
 }

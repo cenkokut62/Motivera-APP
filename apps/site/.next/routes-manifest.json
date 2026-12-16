@@ -70,6 +70,12 @@
       "regex": "^/kvkk\\-aydinlatma(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/kvkk\\-aydinlatma(?:/)?$"
+    },
+    {
+      "page": "/mobil/dogrulama",
+      "regex": "^/mobil/dogrulama(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/mobil/dogrulama(?:/)?$"
     }
   ],
   "dataRoutes": [],
