@@ -10,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   type NavGroup,
+  type NavItem,
   Page,
   Toaster,
   ThemeToggle,
@@ -23,6 +24,7 @@ import {
   LogOut,
   Network,
   ShieldCheck,
+  UserRound,
 } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router";
@@ -31,7 +33,7 @@ import { Logo } from "../lib/logo";
 import { PanelContext, type PanelState, useAccessChanges, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 
-const NAV: {
+type NavEntry = {
   to: string;
   label: string;
   icon: ReactNode;
@@ -39,7 +41,14 @@ const NAV: {
   /** Owner-only page (billing, doc §14.3). */
   owner?: boolean;
   group: string;
-}[] = [
+};
+
+/** Bottom of the sidebar, for everyone: the person's own pages. */
+const FOOTER_NAV: NavEntry[] = [
+  { to: "profil", label: "Profilim", icon: <UserRound />, group: "" },
+];
+
+const NAV: NavEntry[] = [
   { to: "", label: "Genel bakış", icon: <LayoutDashboard />, group: "" },
   {
     to: "personel",
@@ -64,7 +73,7 @@ function useOwnAvatar(panel: PanelState) {
   const [src, setSrc] = useState<string>();
   useEffect(() => {
     let cancelled = false;
-    // shortcut: read through employees.view until own-card read arrives with the mobile account (PR 2.4).
+    // Own card is readable without employees.view (PR 2.4b).
     supabase
       .from("employees")
       .select("avatar_path")
@@ -99,28 +108,27 @@ export function PanelFrame({
   const visible = NAV.filter(
     (n) => (!n.permission || panel.permissions.has(n.permission)) && (!n.owner || panel.isOwner),
   );
+  const toItem = (n: NavEntry): NavItem => ({
+    key: n.to,
+    label: n.label,
+    icon: n.icon,
+    render: ({ className, children: inner, onNavigate }) => (
+      <NavLink
+        to={`/${panel.slug}${n.to ? `/${n.to}` : ""}`}
+        end={!n.to}
+        onClick={onNavigate}
+        className={({ isActive }) => className(isActive)}
+      >
+        {inner}
+      </NavLink>
+    ),
+  });
   const groups: NavGroup[] = [...new Set(visible.map((n) => n.group))].map((g) => ({
     label: g || undefined,
-    items: visible
-      .filter((n) => n.group === g)
-      .map((n) => ({
-        key: n.to,
-        label: n.label,
-        icon: n.icon,
-        render: ({ className, children: inner, onNavigate }) => (
-          <NavLink
-            to={`/${panel.slug}${n.to ? `/${n.to}` : ""}`}
-            end={!n.to}
-            onClick={onNavigate}
-            className={({ isActive }) => className(isActive)}
-          >
-            {inner}
-          </NavLink>
-        ),
-      })),
+    items: visible.filter((n) => n.group === g).map(toItem),
   }));
 
-  const here = NAV.find((n) => {
+  const here = [...NAV, ...FOOTER_NAV].find((n) => {
     const path = `/${panel.slug}${n.to ? `/${n.to}` : ""}`;
     const current = location.pathname.replace(/\/$/, "");
     return current === path || (n.to !== "" && current.startsWith(`${path}/`));
@@ -135,6 +143,7 @@ export function PanelFrame({
         mark={<img src={emblem} alt="Motivera" className="size-8" />}
         workspace={{ name: panel.tenantName, detail: `panel.motivera.app/${panel.slug}` }}
         groups={groups}
+        footer={FOOTER_NAV.map(toItem)}
         topbar={
           <Breadcrumb
             items={[panel.tenantName, ...(here?.group ? [here.group] : []), here?.label ?? ""]}
@@ -160,6 +169,12 @@ export function PanelFrame({
                   </span>
                 </div>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to={`/${panel.slug}/profil`}>
+                    <UserRound />
+                    Profilim
+                  </Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem onSelect={onSignOut}>
                   <LogOut />
                   Çıkış yap

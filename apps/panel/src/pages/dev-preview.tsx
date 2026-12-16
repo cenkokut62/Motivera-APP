@@ -1,5 +1,6 @@
 // Dev-only: signed-in screens with sample data, for design review without a session.
 // Never bundled in production (see main.tsx).
+import { ProfilePage } from "./profile";
 import { PERMISSIONS, type PermissionKey } from "@motivera/shared";
 import {
   Button,
@@ -483,4 +484,36 @@ export function PreviewEmployeeCard() {
     },
   };
   return <EmployeeCardView panel={panel} data={data} />;
+}
+
+export function PreviewProfile() {
+  return (
+    <ProfilePage
+      initial={{
+        card: {
+          id: "e-1",
+          first_name: "Ayşe",
+          last_name: "Demir",
+          employee_no: "KT-0142",
+          hire_date: "2021-09-13",
+          avatar_path: null,
+          position: { name: "İnsan Kaynakları Uzmanı" },
+          employee_personal: {
+            emergency_name: "Murat Demir",
+            emergency_relation: "spouse",
+            emergency_phone: "+905324417728",
+          },
+        },
+        languages: [{ id: "lg-1", language: "en", level: "B2" }],
+        certificates: [
+          {
+            id: "ct-1",
+            name: "Temel ilk yardım",
+            issuer: "Sağlık Bakanlığı",
+            expires_on: "2027-01-20",
+          },
+        ],
+      }}
+    />
+  );
 }

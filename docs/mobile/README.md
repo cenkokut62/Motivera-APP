@@ -83,6 +83,10 @@ Mobil giriş **BFF üzerinden** yapılır; mobil Supabase Auth'a doğrudan şifr
 4. "Şifremi unuttum" (PR 2.4c): `POST /v1/auth/mobile/forgot-password` gövde `{ "phone", "turnstileToken" }`. Cevaplar ve sınırlar 3. adımla aynıdır (sınır iki uç arasında ortaktır).
    - Şifresi olan hesaba 30 dakika geçerli şifre yenileme kodu SMS'le gider; şifresini henüz belirlememiş hesaba ilk giriş kodu yeniden gider.
    - Kişi kodu 1. adımda `password` alanına yazar, `set_password` biletini alır ve 2. adımla yeni şifresini belirler. Eski şifre, yeni şifre belirlenene kadar çalışmaya devam eder.
+5. "Şifremi değiştir" (PR 2.4d, oturum açıkken): `POST /v1/auth/change-password`, başlık `Authorization: Bearer <access_token>`, gövde `{ "currentPassword", "password", "confirm", "turnstileToken" }`.
+   - `200 { "ok": true }`. Oturum açık kalır.
+   - `400 { "error": "validation", "fields": { "currentPassword": "Mevcut şifre yanlış" } }`; yanlış şifre girişteki kilide sayılır (`429 { "error": "locked", "until" }`).
+   - `401` oturum yok veya geçersiz.
 
 Toplam 10 hatalı denemede kod iptal edilir; kişi "Kodu tekrar gönder" ile veya İK karttan yeni kod alır. Giriş numarası kartın cep telefonudur; şifre belirlendikten sonra kart numarası değişirse İK "Giriş numarasını güncelle" ile taşır, o zamana kadar eski numara geçerlidir. Eski `POST /v1/auth/temp-login` geriye uyumluluk için durur; yeni istemci kullanmaz.
 
@@ -110,6 +114,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-16** — Şifremi değiştir (PR 2.4d): yeni `POST /v1/auth/change-password` (Giriş, 5. adım). Geriye uyumlu.
 - **2026-12-16** — Şifremi unuttum (PR 2.4c): yeni `POST /v1/auth/mobile/forgot-password` (yukarıda, 4. adım). Kod girişi ve şifre belirleme ilk girişle aynı uçlardır. Geriye uyumlu.
 
 - **2026-12-16** — Kendi kartım (PR 2.4b): kart sahibi rolsüz kendi `employees`, `employee_personal`, `employee_languages`, `employee_certificates` satırlarını ve fotoğrafını okur; dil ve sertifikalarını düzenler; yeni `rpc('set_my_emergency_contact')`. Geriye uyumlu.

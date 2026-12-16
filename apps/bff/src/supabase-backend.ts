@@ -227,6 +227,16 @@ export function createSupabaseAuthBackend(
       return data !== null;
     },
 
+    async sessionUser(accessToken) {
+      const { data, error } = await admin.auth.getUser(accessToken);
+      if (error || !data.user) return null;
+      return {
+        userId: data.user.id,
+        email: data.user.email ?? null,
+        phone: data.user.phone || null,
+      };
+    },
+
     async signOut(accessToken) {
       const { error } = await admin.auth.admin.signOut(accessToken, "local");
       if (error) throw error;
