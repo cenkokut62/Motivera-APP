@@ -1,5 +1,6 @@
 // Provider-agnostic SMS sending (decision doc §2.5): callers only see sendSms(); the provider sits behind it.
-export type SendSms = (to: string, text: string) => Promise<void>;
+// Resolves to the provider's order id, which its delivery reports name.
+export type SendSms = (to: string, text: string) => Promise<string | undefined>;
 
 export interface SmsEnv {
   SMS_PROVIDER?: string;
@@ -40,11 +41,13 @@ export function iletiMerkeziSender(
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     const body = (await res.json().catch(() => null)) as {
-      response?: { status?: { code?: string | number } };
+      response?: { status?: { code?: string | number }; order?: { id?: string | number } };
     } | null;
     // The code comes as a string or a number depending on the endpoint; the HTTP status mirrors it.
     const code = String(body?.response?.status?.code ?? res.status);
     if (!res.ok || code !== "200") throw new Error(`iletimerkezi ${code}`);
+    const id = body?.response?.order?.id;
+    return id == null ? undefined : String(id);
   };
 }
 

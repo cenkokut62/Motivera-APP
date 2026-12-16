@@ -29,6 +29,7 @@ function setup(overrides: Partial<AccountsBackend> = {}, sms: SendSms | null = n
       tenantName: "Kaya Tekstil",
     })),
     markNotified: vi.fn(async () => undefined),
+    recordSmsDelivery: vi.fn(async () => undefined),
     unnotified: vi.fn(async () => []),
     ...overrides,
   };
@@ -88,7 +89,7 @@ describe("POST /v1/tenants/:slug/employees", () => {
     const hash = (backend.issueCode as ReturnType<typeof vi.fn>).mock.calls[0]![3];
     expect(hash).toBe(tempCodeHash("test-secret", vars.code));
     expect(hash).not.toContain(vars.code);
-    expect(backend.markNotified).toHaveBeenCalledWith("u2", null);
+    expect(backend.markNotified).toHaveBeenCalledWith("u2", null, undefined);
   });
 
   it("refuses a caller without employees.create + members.invite in this firm (another firm's session)", async () => {
@@ -176,7 +177,7 @@ describe("POST /v1/tenants/:slug/employees", () => {
     expect(res.status).toBe(201);
     expect(await res.json()).toEqual({ id: CARD, account: "created", notice: "send_failed" });
     expect(backend.deleteUser).not.toHaveBeenCalled();
-    expect(backend.markNotified).toHaveBeenCalledWith("u2", "send_failed");
+    expect(backend.markNotified).toHaveBeenCalledWith("u2", "send_failed", undefined);
   });
 
   it("no e-mail: the account is still created and the card shows no_email", async () => {
@@ -193,13 +194,14 @@ describe("POST /v1/tenants/:slug/employees", () => {
     expect(await res.json()).toEqual({ id: CARD, account: "created", notice: "no_email" });
     expect(backend.createUser).toHaveBeenCalledWith(expect.objectContaining({ email: null }));
     expect(sendMail).not.toHaveBeenCalled();
-    expect(backend.markNotified).toHaveBeenCalledWith("u2", "no_email");
+    expect(backend.markNotified).toHaveBeenCalledWith("u2", "no_email", undefined);
   });
 
   it("sends the SMS text through sendSms when a provider exists", async () => {
-    const sms = vi.fn(async () => undefined);
-    const { app } = setup({}, sms);
+    const sms = vi.fn(async () => "104525848");
+    const { app, backend } = setup({}, sms);
     await create(app);
+    expect(backend.markNotified).toHaveBeenCalledWith("u2", null, "104525848");
     expect(sms).toHaveBeenCalledWith(
       "+905321234567",
       expect.stringMatching(

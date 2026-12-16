@@ -81,6 +81,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-16** — SMS teslim raporu: `rpc('employee_account')` sonuna `sms_status` sütunu eklendi (`accepted`, `delivered`, `undelivered` veya boş; yalnızca web paneli kullanır). Yeni sunucu uçları `POST /v1/hooks/iletimerkezi/{token}` (İleti Merkezi'nden gelir, mobil kullanmaz). Geriye uyumlu.
+
 - **2026-12-16** — SMS sağlayıcısı İleti Merkezi (BFF `sendSms()`): Supabase Auth Send SMS hook'u ve hesap bildirimi artık SMS gönderebilir. Mobil API değişmedi.
 
 - **2026-12-15** — Organizasyon yapısının Excel'den aktarımı: yeni `rpc('import_org_structure', { p_tenant_id, p_plan })` (yalnızca panel, `org.edit`). Mobil için değişiklik yok; tablolar aynı.

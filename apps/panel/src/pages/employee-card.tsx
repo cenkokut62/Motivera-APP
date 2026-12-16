@@ -1095,7 +1095,7 @@ function accountState(a: AccountInfo | undefined, left: boolean, canSend: boolea
   if (a.password_set)
     return { label: "Açık", tone: "success" as const, note: "Şifresini belirledi." };
   const expired = !a.code_expires_at || new Date(a.code_expires_at) < new Date();
-  const note =
+  const base =
     a.notify_error === "no_email"
       ? "Bildirim gönderilemedi: e-posta yok."
       : a.notify_error === "send_failed"
@@ -1103,10 +1103,11 @@ function accountState(a: AccountInfo | undefined, left: boolean, canSend: boolea
         : !a.notified_at || expired
           ? "Geçerli bir geçici kodu yok."
           : `Geçici kod ${dateFmt.format(new Date(a.code_expires_at!))} tarihine kadar geçerli.`;
+  const undelivered = a.sms_status === "undelivered";
   return {
-    label: "Şifre bekleniyor",
-    tone: "warning" as const,
-    note,
+    label: undelivered ? "SMS ulaşmadı" : "Şifre bekleniyor",
+    tone: undelivered ? ("danger" as const) : ("warning" as const),
+    note: undelivered ? `${base} Cep telefonunu kontrol edip yeni kod gönderin.` : base,
     action: canSend && !left ? "Yeni geçici kod gönder" : undefined,
   };
 }

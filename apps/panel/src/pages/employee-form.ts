@@ -172,6 +172,8 @@ export interface AccountInfo {
   code_expires_at: string | null;
   notified_at: string | null;
   notify_error: "no_email" | "send_failed" | null;
+  /** Delivery report of the notice SMS (İleti Merkezi), null when no SMS went out. */
+  sms_status: "accepted" | "delivered" | "undelivered" | null;
 }
 
 export interface Ctx {

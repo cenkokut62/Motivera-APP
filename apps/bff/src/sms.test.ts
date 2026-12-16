@@ -22,6 +22,14 @@ describe("İleti Merkezi sender", () => {
     });
   });
 
+  it("returns the order id that delivery reports name", async () => {
+    const res = new Response(
+      JSON.stringify({ response: { status: { code: "200" }, order: { id: "12323232" } } }),
+    );
+    const send = iletiMerkeziSender("k", "h", "S", vi.fn().mockResolvedValue(res));
+    await expect(send("+905321234567", "x")).resolves.toBe("12323232");
+  });
+
   it("accepts a numeric success code", async () => {
     const send = iletiMerkeziSender("k", "h", "S", vi.fn().mockResolvedValue(reply(200, 200)));
     await expect(send("+905321234567", "x")).resolves.toBeUndefined();
