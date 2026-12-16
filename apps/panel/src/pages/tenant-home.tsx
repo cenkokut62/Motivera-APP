@@ -21,6 +21,7 @@ import {
   CreditCard,
   FileText,
   IdCard,
+  Scale,
   LayoutDashboard,
   LogOut,
   Network,
@@ -38,7 +39,8 @@ type NavEntry = {
   to: string;
   label: string;
   icon: ReactNode;
-  permission?: PermissionKey;
+  /** Shown when the person holds any of these. */
+  permission?: PermissionKey | PermissionKey[];
   /** Owner-only page (billing, doc §14.3). */
   owner?: boolean;
   group: string;
@@ -59,6 +61,13 @@ const NAV: NavEntry[] = [
     group: "Şirket",
   },
   { to: "organizasyon", label: "Organizasyon", icon: <Network />, group: "Şirket" },
+  {
+    to: "yonetmelikler",
+    label: "Yönetmelikler",
+    icon: <Scale />,
+    permission: ["policies.view", "policies.manage"],
+    group: "Şirket",
+  },
   {
     to: "roller",
     label: "Roller ve yetkiler",
@@ -114,7 +123,9 @@ export function PanelFrame({
 }) {
   const location = useLocation();
   const visible = NAV.filter(
-    (n) => (!n.permission || panel.permissions.has(n.permission)) && (!n.owner || panel.isOwner),
+    (n) =>
+      (!n.permission || [n.permission].flat().some((k) => panel.permissions.has(k))) &&
+      (!n.owner || panel.isOwner),
   );
   const toItem = (n: NavEntry): NavItem => ({
     key: n.to,

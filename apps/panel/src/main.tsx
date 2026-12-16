@@ -1,4 +1,5 @@
 import { LegalTextsPage } from "./pages/legal-texts";
+import { PoliciesPage } from "./pages/policies";
 import { ProfilePage } from "./pages/profile";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -33,6 +34,7 @@ const router = createBrowserRouter([
       { path: "abonelik", element: <BillingPage /> },
       { path: "profil", element: <ProfilePage /> },
       { path: "yasal-metinler", element: <LegalTextsPage /> },
+      { path: "yonetmelikler", element: <PoliciesPage /> },
     ],
   },
   { path: "/:slug/giris", element: <LoginPage /> },
@@ -79,6 +81,12 @@ const router = createBrowserRouter([
               path: "yasal-metinler",
               lazy: async () => ({
                 Component: (await import("./pages/dev-preview")).PreviewLegalTexts,
+              }),
+            },
+            {
+              path: "yonetmelikler",
+              lazy: async () => ({
+                Component: (await import("./pages/dev-preview")).PreviewPolicies,
               }),
             },
             {
