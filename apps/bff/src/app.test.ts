@@ -193,42 +193,16 @@ describe("POST /v1/hooks/send-sms", () => {
     expect(res.status).toBe(401);
   });
 
-  it("answers 503 while no SMS provider is configured", async () => {
-    const body = hookBody("905321234567");
-    const res = await setup().app.request("/v1/hooks/send-sms", {
-      method: "POST",
-      headers: signed(body),
-      body,
-    });
-    expect(res.status).toBe(503);
-  });
-
-  it("refuses non-Turkish numbers (SMS pumping)", async () => {
+  it("refuses every SMS: Supabase Auth sends none (decision 2026-12-17)", async () => {
     const send = vi.fn(async () => undefined);
-    const body = hookBody("447700900123");
+    const body = hookBody("905321234567");
     const res = await setup({}, send).app.request("/v1/hooks/send-sms", {
       method: "POST",
       headers: signed(body),
       body,
     });
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(403);
     expect(send).not.toHaveBeenCalled();
-  });
-
-  it("sends the code and limits 3 per number per hour", async () => {
-    const send = vi.fn(async () => undefined);
-    const { app } = setup({}, send);
-    const body = hookBody("905321234567");
-    for (let i = 0; i < 3; i++)
-      expect(
-        (await app.request("/v1/hooks/send-sms", { method: "POST", headers: signed(body), body }))
-          .status,
-      ).toBe(200);
-    expect(
-      (await app.request("/v1/hooks/send-sms", { method: "POST", headers: signed(body), body }))
-        .status,
-    ).toBe(429);
-    expect(send).toHaveBeenCalledWith("+905321234567", expect.stringContaining("123456"));
   });
 });
 
