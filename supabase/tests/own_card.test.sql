@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(12);
+select plan(15);
 
 insert into auth.users (id, email, phone) values
   ('00000000-0000-4000-a000-000000000fa1', 'oc-owner@example.invalid', null),
@@ -64,7 +64,18 @@ select results_eq($$select emergency_name, emergency_relation from public.employ
 select throws_ok($$select public.set_my_emergency_contact((select peer from cards), 'X', 'friend',
     '+905359876502')$$, '42501', null, 'not on a colleague''s card');
 
--- 12: a card that has left is not own any more
+-- 12-14: a locked tenant closes the own card too
+reset role;
+update public.tenants set status = 'locked' where id = (select tenant_a from ids);
+set local role authenticated;
+select is_empty($$select * from public.employees$$, 'locked tenant: own card is not readable');
+select is_empty($$select * from public.employee_personal$$, 'locked tenant: nor own personal fields');
+select throws_ok($$select public.set_my_emergency_contact((select own from cards), 'Ayşe Kara', 'spouse',
+    '+905359876501')$$, '42501', null, 'locked tenant: no emergency contact change');
+reset role;
+update public.tenants set status = 'trial' where id = (select tenant_a from ids);
+
+-- 15: a card that has left is not own any more
 reset role;
 update public.employees set status = 'left', leave_date = current_date, leave_reason = '04'
   where id = (select own from cards);

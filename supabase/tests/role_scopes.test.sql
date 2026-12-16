@@ -85,6 +85,7 @@ language sql as $$
   insert into public.role_assignments (tenant_id, user_id, role_id, scope_type, scope_id)
   select ta, '00000000-0000-4000-a000-000000000fc0', p_role, p_type, p_scope from ids;
 $$;
+-- Mehmet always reads his own card (own_card, PR 2.4b), so S-002 is in every list below.
 create function pg_temp.seen() returns text[] language sql as $$
   select coalesce(array_agg(employee_no order by employee_no), '{}') from public.employees
 $$;
@@ -103,14 +104,14 @@ select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-4000-a000-000000000fc0","role":"authenticated","aal":"aal1"}', true);
 
 reset role; select pg_temp.assign((select r_view from ids), 'location', (select loc_depo from ids)); set local role authenticated;
-select is(pg_temp.seen(), array['D-001'], 'location scope: only the cards at Aliağa');
+select is(pg_temp.seen(), array['D-001', 'S-002'], 'location scope: only the cards at Aliağa');
 select ok('employees.view' in (select public.my_permissions((select ta from ids))),
   'my_permissions lists a scoped key, so the menu shows');
 select ok(not private.has_permission((select ta from ids), 'employees.view'),
   'a scoped key is not a whole-tenant permission');
 
 reset role; select pg_temp.assign((select r_view from ids), 'organization', (select org_depo from ids)); set local role authenticated;
-select is(pg_temp.seen(), array['D-001'], 'organization scope: only Ege Depo');
+select is(pg_temp.seen(), array['D-001', 'S-002'], 'organization scope: only Ege Depo');
 
 reset role; select pg_temp.assign((select r_view from ids), 'department', (select dep_sales from ids)); set local role authenticated;
 select is(pg_temp.seen(), array['S-001', 'S-002', 'S-003', 'S-004'], 'department scope: all of Satış');
@@ -120,7 +121,7 @@ select ok(not ('roles.view' in (select public.my_permissions((select ta from ids
   and (select count(*)::int from public.roles) = 1, 'a scope never opens a tenant-wide key (only his own role shows)');
 
 reset role; select pg_temp.assign((select r_team from ids), 'own_team', null); set local role authenticated;
-select is(pg_temp.seen(), array['S-003', 'S-004'], 'own team: the cards below his own, not above or beside');
+select is(pg_temp.seen(), array['S-002', 'S-003', 'S-004'], 'own team: the cards below his own (and his own card), not above or beside');
 update public.employees set title = 'Kıdemli Satış Uzmanı' where employee_no in ('S-003', 'S-001');
 reset role;
 select results_eq($$select employee_no, title from public.employees where employee_no in ('S-001', 'S-003')

@@ -11,6 +11,9 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000000b0', 'signup-b@example.invalid'),
   ('00000000-0000-4000-a000-0000000000c0', 'signup-hq@example.invalid');
 insert into public.hq_staff (user_id) values ('00000000-0000-4000-a000-0000000000c0');
+-- HQ reads tenants through hq.tenants.view (PR 1.4), so the staff member needs a role holding it.
+insert into public.hq_role_assignments (user_id, role_id)
+select '00000000-0000-4000-a000-0000000000c0', id from public.hq_roles where name = 'Yönetici';
 
 -- 1-2: happy path
 select lives_ok(
