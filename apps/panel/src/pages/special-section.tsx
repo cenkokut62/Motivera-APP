@@ -2,6 +2,7 @@ import {
   Alert,
   Badge,
   Button,
+  ConfirmDialog,
   Dialog,
   DialogContent,
   Field,
@@ -213,7 +214,12 @@ export function SpecialSection({
         onSaved={saved}
         column="special_data_enabled"
         title="Özel nitelikli veriler"
-        onText="Personel kartlarında engellilik, kan grubu ve sağlık muayenesi tarihi tutulabilir. Bunlar KVKK'da özel nitelikli veridir: her çalışan için ayrıca açık rıza gerekir (mobilde ya da imzalı kâğıtla). Değerler şifreli saklanır, her görüntüleme denetim kaydına yazılır."
+        onPoints={[
+          "Personel kartlarında engellilik, kan grubu ve sağlık muayenesi tarihi tutulabilir.",
+          "Her çalışan için ayrıca açık rıza gerekir: mobilde ya da imzalı kâğıtla.",
+          "Değerler şifreli saklanır; her görüntüleme denetim kaydına yazılır.",
+        ]}
+        onNote="Bu bilgiler KVKK'da özel nitelikli veridir. Rıza vermeyen çalışanın kartına girilemez."
       />
     </section>
   );
@@ -436,26 +442,19 @@ function WithdrawDialog({ open, onClose, employeeId, name, onSaved }: DialogProp
     onSaved();
   }
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent
-        title="Rıza geri alındı"
-        className="max-w-md"
-        footer={
-          <>
-            <Button variant="secondary" onClick={onClose}>
-              Vazgeç
-            </Button>
-            <Button variant="danger" disabled={busy} onClick={save}>
-              {busy ? "Kaydediliyor…" : "Geri al ve sil"}
-            </Button>
-          </>
-        }
-      >
-        <p className="text-sm text-foreground-muted">
-          {name} için kayıtlı engellilik, kan grubu ve sağlık muayenesi bilgileri kalıcı olarak
-          silinir. Bu işlem geri alınamaz; yeni rızayla yeniden girilmesi gerekir.
-        </p>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={(o) => !o && onClose()}
+      title={`${name} için rıza geri alınsın mı?`}
+      points={[
+        "Kayıtlı engellilik, kan grubu ve sağlık muayenesi bilgileri kalıcı olarak silinir.",
+        "Bu bilgiler ancak yeni bir rızayla yeniden girilebilir.",
+        "Bu işlem geri alınamaz.",
+      ]}
+      acknowledge="Bilgilerin kalıcı olarak silineceğini anladım"
+      confirmLabel="Rızayı geri al ve sil"
+      busy={busy}
+      onConfirm={save}
+    />
   );
 }

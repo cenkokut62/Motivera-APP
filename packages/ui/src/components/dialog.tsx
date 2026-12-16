@@ -1,10 +1,11 @@
 "use client";
 
-import { X } from "lucide-react";
+import { CircleCheck, TriangleAlert, X } from "lucide-react";
 import { AlertDialog as Alert, Dialog as D } from "radix-ui";
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useState } from "react";
 import { cn } from "../lib";
 import { Button } from "./button";
+import { Checkbox } from "./checkbox";
 
 const overlay = "mv-fade fixed inset-0 z-50 bg-[rgb(6_18_60/0.42)] backdrop-blur-[2px]";
 const content =
@@ -67,12 +68,19 @@ export function DialogContent({
   );
 }
 
-/** Confirmation for destructive actions: says what happens, asks once. */
+/**
+ * A decision the user confirms (MASTER §8): a question as title, "what happens" points, an optional
+ * note, and for sensitive actions an "I understand" box that must be ticked before the action runs.
+ */
 export function ConfirmDialog({
   open,
   onOpenChange,
   title,
   description,
+  points,
+  note,
+  acknowledge,
+  icon,
   confirmLabel,
   busy,
   onConfirm,
@@ -81,8 +89,16 @@ export function ConfirmDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** A question: "Rol silinsin mi?" */
   title: ReactNode;
-  description: ReactNode;
+  description?: ReactNode;
+  /** What happens, one short sentence each. */
+  points?: ReactNode[];
+  note?: ReactNode;
+  /** Label of the box to tick before confirming, e.g. "Okudum, anladım". */
+  acknowledge?: string;
+  icon?: ReactNode;
+  /** A verb: "Rolü sil", "Bilgileri aç". */
   confirmLabel: string;
   busy?: boolean;
   onConfirm: () => void;
@@ -90,27 +106,83 @@ export function ConfirmDialog({
   /** primary: an action that cannot be undone but is not a loss (e.g. publishing). */
   tone?: "danger" | "primary";
 }) {
+  const [ack, setAck] = useState(false);
+  useEffect(() => {
+    if (open) setAck(false);
+  }, [open]);
+  const blocked = busy || (acknowledge !== undefined && !ack);
   return (
     <Alert.Root open={open} onOpenChange={onOpenChange}>
       <Alert.Portal>
         <Alert.Overlay className={overlay} />
-        <Alert.Content className={cn(content, "gap-0")}>
-          <div className="flex flex-col gap-2 px-6 pt-5 pb-5">
-            <Alert.Title className="font-heading text-lg font-semibold tracking-[-0.01em]">
-              {title}
-            </Alert.Title>
-            <Alert.Description className="text-sm text-foreground-muted">
-              {description}
-            </Alert.Description>
+        <Alert.Content className={cn(content, "max-w-lg gap-0")}>
+          <div className="flex flex-col gap-5 overflow-y-auto px-6 pt-6 pb-6">
+            <div className="flex items-start gap-4">
+              <span
+                aria-hidden
+                className={cn(
+                  "grid size-11 shrink-0 place-items-center rounded-full [&_svg]:size-5",
+                  tone === "danger"
+                    ? "bg-danger/10 text-danger ring-1 ring-danger/15"
+                    : "bg-accent-soft text-on-accent-soft ring-1 ring-primary/15",
+                )}
+              >
+                {icon ?? (tone === "danger" ? <TriangleAlert /> : <CircleCheck />)}
+              </span>
+              <div className="flex min-w-0 flex-col gap-1.5 pt-0.5">
+                <Alert.Title className="font-heading text-lg leading-snug font-semibold tracking-[-0.01em] text-balance">
+                  {title}
+                </Alert.Title>
+                <Alert.Description
+                  className={
+                    description ? "text-sm leading-relaxed text-foreground-muted" : "sr-only"
+                  }
+                >
+                  {description ?? (typeof title === "string" ? title : "")}
+                </Alert.Description>
+              </div>
+            </div>
+            {points?.length ? (
+              <div className="flex flex-col gap-2.5 rounded-card border border-border bg-surface px-4 py-3.5">
+                <p className="text-xs font-semibold tracking-[0.06em] text-foreground-muted uppercase">
+                  Ne olacak
+                </p>
+                <ul className="flex flex-col gap-2">
+                  {points.map((p, i) => (
+                    <li key={i} className="flex gap-2.5 text-sm leading-relaxed">
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "mt-[0.55em] size-1.5 shrink-0 rounded-full",
+                          tone === "danger" ? "bg-danger/70" : "bg-primary",
+                        )}
+                      />
+                      <span>{p}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {note ? (
+              <p className="border-l-2 border-border-strong pl-3 text-sm leading-relaxed text-foreground-muted">
+                {note}
+              </p>
+            ) : null}
             {children}
+            {acknowledge !== undefined ? (
+              <label className="flex cursor-pointer items-center gap-3 rounded-control px-1 py-1 text-sm font-medium">
+                <Checkbox checked={ack} onCheckedChange={(v) => setAck(v === true)} />
+                {acknowledge}
+              </label>
+            ) : null}
           </div>
-          <div className="flex justify-end gap-2 border-t border-border bg-surface px-6 py-3.5">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-border bg-surface px-6 py-3.5">
             <Alert.Cancel asChild>
               <Button variant="secondary">Vazgeç</Button>
             </Alert.Cancel>
             <Button
               variant={tone}
-              disabled={busy}
+              disabled={blocked}
               onClick={(e) => {
                 e.preventDefault();
                 onConfirm();

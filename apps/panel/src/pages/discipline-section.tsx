@@ -183,7 +183,12 @@ export function DisciplineSection({
         open={Boolean(removing)}
         onOpenChange={(o) => !o && setRemoving(undefined)}
         title="Disiplin kaydı silinsin mi?"
-        description={`${name} kartındaki ${removing ? (DISCIPLINE_KINDS[removing.kind] ?? "") : ""} kaydı açıklamasıyla birlikte silinir. Bu işlem geri alınamaz.`}
+        description={`${name} · ${removing ? (DISCIPLINE_KINDS[removing.kind] ?? "") : ""}`}
+        points={[
+          "Kayıt açıklamasıyla birlikte karttan silinir.",
+          "Bu kayda bakan akış kuralları onu artık saymaz.",
+          "Bu işlem geri alınamaz.",
+        ]}
         confirmLabel="Kaydı sil"
         onConfirm={remove}
       />

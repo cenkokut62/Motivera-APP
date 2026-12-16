@@ -1,10 +1,12 @@
 // Dev-only: signed-in screens with sample data, for design review without a session.
 // Never bundled in production (see main.tsx).
 import { LegalTextsPage } from "./legal-texts";
+import { SwitchDialog } from "./payroll-section";
 import { ProfilePage } from "./profile";
 import { PERMISSIONS, type PermissionKey } from "@motivera/shared";
 import {
   Button,
+  ConfirmDialog,
   Field,
   Input,
   Page,
@@ -172,6 +174,7 @@ export function PreviewLayout() {
 export function PreviewComponents() {
   const [phone, setPhone] = useState("+905321234567");
   const [phone2, setPhone2] = useState("");
+  const [dialog, setDialog] = useState<"on" | "off" | "delete" | null>(null);
   return (
     <Page title="Bileşenler" description="Form alanları ve düğmeler." width="narrow">
       <div className="grid gap-5 rounded-card border border-border p-6 sm:grid-cols-2">
@@ -210,6 +213,37 @@ export function PreviewComponents() {
         <Button variant="danger">Sil</Button>
         <Button disabled>Devre dışı</Button>
       </div>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="secondary" onClick={() => setDialog("on")}>
+          Onay: bilgileri aç
+        </Button>
+        <Button variant="secondary" onClick={() => setDialog("off")}>
+          Onay: bilgileri kapat
+        </Button>
+        <Button variant="secondary" onClick={() => setDialog("delete")}>
+          Onay: silme
+        </Button>
+      </div>
+      <SwitchDialog
+        on={dialog === "on"}
+        open={dialog === "on" || dialog === "off"}
+        onClose={() => setDialog(null)}
+        tenantId=""
+        onSaved={() => undefined}
+      />
+      <ConfirmDialog
+        open={dialog === "delete"}
+        onOpenChange={(o) => !o && setDialog(null)}
+        title="“Saha aracı kullanır” alanı silinsin mi?"
+        points={[
+          "Alan bütün personel kartlarından kaldırılır.",
+          "Kartlara girilmiş değerler de silinir.",
+          "Bu işlem geri alınamaz.",
+        ]}
+        acknowledge="Değerlerin silineceğini anladım"
+        confirmLabel="Alanı sil"
+        onConfirm={() => setDialog(null)}
+      />
     </Page>
   );
 }

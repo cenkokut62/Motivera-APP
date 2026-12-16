@@ -634,16 +634,12 @@ function RemoveDialog({ member, onClose }: { member: Member | null; onClose: () 
     <ConfirmDialog
       open={member !== null}
       onOpenChange={(o) => !o && onClose()}
-      title="HQ ekibinden çıkar"
-      description={
-        member && (
-          <>
-            <strong className="font-semibold text-foreground">{member.name}</strong> artık HQ'ya
-            giremez ve tüm HQ rolleri kaldırılır. Hesabı silinmez; firma panellerindeki erişimi
-            sürer.
-          </>
-        )
-      }
+      title={member ? `${member.name} HQ ekibinden çıkarılsın mı?` : ""}
+      points={[
+        "Artık HQ paneline giremez.",
+        "Tüm HQ rolleri kaldırılır.",
+        "Hesabı silinmez; firma panellerindeki erişimi sürer.",
+      ]}
       confirmLabel="Ekipten çıkar"
       busy={busy}
       onConfirm={remove}

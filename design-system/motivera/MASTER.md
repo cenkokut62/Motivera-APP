@@ -104,6 +104,7 @@ Kurallar:
 
 - shadcn bileşenleri varsayılan haliyle bırakılmaz: renk, köşe, yoğunluk bu dosyadaki token'lara bağlanır.
 - Birincil buton sayfada en fazla bir tane. İkincil: kenarlıklı nötr. Tehlikeli eylem: `--danger` + onay diyaloğu.
+- **Onay diyaloğu (`ConfirmDialog`, karar 2026-12-17):** Başlık bir sorudur ("… silinsin mi?", "… açılsın mı?"). Sonuçlar "Ne olacak" altında kısa maddelerle yazılır, paragraf yazılmaz. Gerekçe veya hukuki dayanak ayrı bir not satırıdır. Kişisel veriyi açan, veri silen veya personele gösterilecek metni yayınlayan işlemlerde "Okudum, anladım" kutusu işaretlenmeden düğme çalışmaz. Düğme fiil söyler ("Alanı sil", "Firmada aç"); "Tamam", "Evet" kullanılmaz.
 - Tablo: yapışkan başlık, satır üzerine gelince `--surface-muted`, seçili satır `--accent-soft`, sayılar sağa hizalı.
 - Boş durum: `EmptyState` bileşeni. Token renkli marka SVG illüstrasyonu (people, search, roles, inbox; yenisi aynı dille çizilir), kısa başlık, bir açıklama cümlesi, en fazla bir eylem (sayfada zaten ana düğme varsa ikincil). İllüstrasyonun bir katmanı yavaşça süzülür; `prefers-reduced-motion` açıkken durur.
 - Örnek veri gerçekçi Türkçe: "Ayşe Demir — Kurumsal Satış, İstanbul Merkez", "Maaş avansı · 7.500,00 ₺ · Yönetici onayında".

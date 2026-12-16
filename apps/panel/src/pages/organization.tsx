@@ -1046,10 +1046,15 @@ function RemoveDialog({
       open
       onOpenChange={(o) => !o && onClose()}
       title={`${noun} silinsin mi?`}
-      description={
+      description={`“${target.name}”`}
+      points={
         target.kind === "position"
-          ? `“${target.name}” pozisyonu silinir. Ona bağlı pozisyonlar en üst pozisyon olur.`
-          : `“${target.name}” silinir. Bu işlem geri alınamaz.`
+          ? [
+              "Pozisyon şemadan silinir.",
+              "Ona bağlı pozisyonlar en üst pozisyon olur; yöneticilerini yeniden seçmeniz gerekir.",
+              "Bu işlem geri alınamaz.",
+            ]
+          : [`${noun} silinir.`, "Bu işlem geri alınamaz."]
       }
       confirmLabel={DELETE_LABEL[target.kind]}
       busy={busy}

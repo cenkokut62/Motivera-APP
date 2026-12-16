@@ -10,6 +10,7 @@ import {
   Alert,
   Badge,
   Button,
+  ConfirmDialog,
   Dialog,
   DialogContent,
   Field,
@@ -21,7 +22,7 @@ import {
   SelectValue,
   toast,
 } from "@motivera/ui";
-import { Eye, EyeOff, Plus, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Lock, LockOpen, Plus, Trash2 } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -546,7 +547,13 @@ export function SwitchDialog({
   onSaved,
   column = "payroll_data_enabled",
   title = "Ücret ve banka bilgileri",
-  onText = "Tüm personel kartlarında TCKN, IBAN ve maaş tutulabilir. Değerler şifreli saklanır, yalnızca yetkili rollere maskeli görünür; açık değeri görmek denetim kaydına yazılır. Dayanak iş sözleşmesi ve kanuni yükümlülük olduğundan çalışandan ayrıca rıza istenmez. Açıkken her kartta TCKN zorunludur.",
+  onPoints = [
+    "Tüm personel kartlarında TCKN, IBAN ve maaş tutulabilir.",
+    "Değerler şifreli saklanır; yetkili rollere maskeli görünür.",
+    "Açık değeri görmek denetim kaydına yazılır.",
+    "Her kartta TCKN zorunlu olur.",
+  ],
+  onNote = "Dayanak iş sözleşmesi ve kanuni yükümlülüktür; çalışandan ayrıca rıza istenmez.",
 }: {
   on: boolean;
   open: boolean;
@@ -555,7 +562,8 @@ export function SwitchDialog({
   onSaved: () => void;
   column?: "payroll_data_enabled" | "special_data_enabled";
   title?: string;
-  onText?: string;
+  onPoints?: string[];
+  onNote?: string;
 }) {
   const [busy, setBusy] = useState(false);
   async function save() {
@@ -571,27 +579,27 @@ export function SwitchDialog({
     onSaved();
   }
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent
-        title={on ? `${title}: aç` : `${title}: kapat`}
-        className="max-w-md"
-        footer={
-          <>
-            <Button variant="secondary" onClick={onClose}>
-              Vazgeç
-            </Button>
-            <Button disabled={busy} onClick={save}>
-              {busy ? "Kaydediliyor…" : on ? "Aç" : "Kapat"}
-            </Button>
-          </>
-        }
-      >
-        <p className="text-sm text-foreground-muted">
-          {on
-            ? onText
-            : "Kayıtlı değerler silinmez ama kimse göremez ve değiştiremez. Yeniden açınca geri gelir."}
-        </p>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={(o) => !o && onClose()}
+      tone={on ? "primary" : "danger"}
+      icon={on ? <LockOpen /> : <Lock />}
+      title={on ? `${title} açılsın mı?` : `${title} kapatılsın mı?`}
+      description="Bu ayar firmadaki tüm personel kartlarını etkiler."
+      points={
+        on
+          ? onPoints
+          : [
+              "Kayıtlı değerler silinmez.",
+              "Kartlarda kimse bu bilgileri göremez ve değiştiremez.",
+              "Yeniden açtığınızda değerler geri gelir.",
+            ]
+      }
+      note={on ? onNote : undefined}
+      acknowledge={on ? "Okudum, anladım" : undefined}
+      confirmLabel={on ? "Firmada aç" : "Firmada kapat"}
+      busy={busy}
+      onConfirm={save}
+    />
   );
 }
