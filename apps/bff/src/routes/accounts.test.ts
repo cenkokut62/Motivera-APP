@@ -30,6 +30,7 @@ function setup(overrides: Partial<AccountsBackend> = {}, sms: SendSms | null = n
     })),
     markNotified: vi.fn(async () => undefined),
     recordSmsDelivery: vi.fn(async () => undefined),
+    setLoginPhone: vi.fn(async () => "ok" as const),
     unnotified: vi.fn(async () => []),
     ...overrides,
   };
@@ -278,5 +279,18 @@ describe("POST /v1/tenants/:slug/employees/import", () => {
     const denied = setup({ caller: vi.fn(async () => null) });
     expect((await importRows(denied.app, [card])).status).toBe(403);
     expect(denied.backend.createCard).not.toHaveBeenCalled();
+  });
+});
+
+describe("Giriş numarasını güncelle", () => {
+  it("moves the sign-in phone and reports a taken number", async () => {
+    const { app, backend } = setup();
+    const path = `/v1/tenants/kaya-tekstil/employees/${CARD}/login-phone`;
+    expect((await post(app, path)).status).toBe(200);
+    expect(backend.setLoginPhone).toHaveBeenCalledWith("a1", "t1", CARD);
+    vi.mocked(backend.setLoginPhone).mockResolvedValueOnce("taken");
+    const res = await post(app, path);
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: "phone_taken" });
   });
 });

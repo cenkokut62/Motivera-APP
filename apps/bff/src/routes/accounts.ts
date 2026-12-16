@@ -59,6 +59,12 @@ export interface AccountsBackend {
   ): Promise<void>;
   /** İleti Merkezi delivery report for an order (doc §2.5). */
   recordSmsDelivery(orderId: string, status: string): Promise<void>;
+  /** "Giriş numarasını güncelle": the account's phone becomes the card's (members.invite). */
+  setLoginPhone(
+    actorId: string,
+    tenantId: string,
+    employeeId: string,
+  ): Promise<"ok" | "taken" | "not_found">;
   /** Cards of this tenant whose notice has not gone out. */
   unnotified(actorId: string, tenantId: string): Promise<string[]>;
 }
@@ -76,6 +82,7 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
  * POST /v1/tenants/:slug/employees: personnel card with its sign-in account (doc §6).
  * POST /v1/tenants/:slug/employees/import: up to 25 cards from the Excel import, no notice yet.
  * POST /v1/tenants/:slug/employees/:employeeId/temp-code: "Yeni geçici kod gönder".
+ * POST /v1/tenants/:slug/employees/:employeeId/login-phone: "Giriş numarasını güncelle".
  * POST /v1/tenants/:slug/account-notices: "Bildirimleri gönder" for cards not yet notified.
  * Bearer: the panel session of the person doing it.
  */
@@ -249,6 +256,19 @@ export function accountsRoutes(
     const notice = await notify(ctx, employeeId);
     if (!notice) return c.json({ error: "not_found" }, 404);
     return c.json({ notice });
+  });
+
+  app.post("/:slug/employees/:employeeId/login-phone", async (c) => {
+    if (!backend) return c.json({ error: "unavailable" }, 503);
+    const ctx = await context(c);
+    if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
+    if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
+    const employeeId = c.req.param("employeeId");
+    if (!UUID.test(employeeId)) return c.json({ error: "not_found" }, 404);
+    const r = await backend.setLoginPhone(ctx.actorId, ctx.tenantId, employeeId);
+    if (r === "taken") return c.json({ error: "phone_taken" }, 409);
+    if (r === "not_found") return c.json({ error: "not_found" }, 404);
+    return c.json({ ok: true });
   });
 
   app.post("/:slug/account-notices", async (c) => {

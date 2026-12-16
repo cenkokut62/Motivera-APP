@@ -2,7 +2,9 @@ import {
   hqLoginSchema,
   hqRecoverSchema,
   loginSchema,
+  mobileLoginSchema,
   recoverSchema,
+  resendCodeSchema,
   setPasswordSchema,
   tempLoginSchema,
   tenantSlugSchema,
@@ -11,7 +13,9 @@ import { type Context, Hono } from "hono";
 import { clientIp } from "../client-ip";
 import type { SendMail } from "../mail";
 import { createRateLimiter } from "../rate-limit";
-import { newTicket, sha256, tempCodeHash } from "../temp-code";
+import type { SendSms } from "../sms";
+import { newTempCode, newTicket, sha256, tempCodeHash } from "../temp-code";
+import { verifyTurnstile } from "../turnstile";
 
 export type SignInResult =
   | { userId: string; accessToken: string; refreshToken: string }
@@ -42,6 +46,14 @@ export interface AuthBackend {
   setPassword(userId: string, password: string): Promise<"ok" | "weak_password">;
   /** Password set: the code and the ticket go. */
   finishTempCode(userId: string): Promise<void>;
+  /** Whether the account has a personnel card that has not left: mobile is for card holders. */
+  hasMobileCard(userId: string): Promise<boolean>;
+  /** New code for the account still waiting for its password behind this phone, else null. */
+  resendTempCode(
+    phone: string,
+    codeHash: string,
+  ): Promise<{ userId: string; phone: string; tenantName: string } | null>;
+  markNotified(userId: string, error: "send_failed" | null, smsOrderId?: string): Promise<void>;
   /** The tenant name when this session has panel.access in the tenant, else null. */
   panelAccess(accessToken: string, slug: string): Promise<string | null>;
   /** Whether this session's user is HQ staff (2FA comes after, in the HQ app). */
@@ -72,8 +84,12 @@ export function authRoutes(
   hqUrl: string,
   now?: () => number,
   tempCodeSecret?: string,
+  sendSms: SendSms | null = null,
+  turnstileSecret?: string,
 ) {
   const app = new Hono();
+  const resendIpLimit = createRateLimiter(10, 60 * 60 * 1000, now);
+  const resendPhoneLimit = createRateLimiter(3, 60 * 60 * 1000, now); // decision 2026-12-16
   const setPasswordLimit = createRateLimiter(20, 15 * 60 * 1000, now);
   const loginLimit = createRateLimiter(30, 15 * 60 * 1000, now); // per IP, on top of the per-address lock
   const recoverIpLimit = createRateLimiter(5, 60 * 60 * 1000, now);
@@ -213,6 +229,52 @@ export function authRoutes(
     // A six-digit real password cannot exist; never hand out a session from this endpoint.
     await backend!.signOut(result.accessToken).catch(() => undefined);
     return c.json({ error: "invalid_credentials" }, 401);
+  });
+
+  // Mobile sign-in (PR 2.4a): phone + password, or phone + the temporary code in the same field.
+  app.post("/mobile/login", async (c) => {
+    const parsed = mobileLoginSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
+    const result = await signInWithLock(c, parsed.data, panelUrl, true);
+    if (result instanceof Response) return result;
+    if ("ticket" in result) return c.json({ status: "set_password", ticket: result.ticket });
+    if (!(await backend!.hasMobileCard(result.userId))) {
+      await backend!.signOut(result.accessToken).catch(() => undefined);
+      return c.json({ error: "no_card" }, 403);
+    }
+    return c.json({
+      session: { access_token: result.accessToken, refresh_token: result.refreshToken },
+    });
+  });
+
+  // "Kodu tekrar gönder": only accounts still waiting for their password. Always ok, so it never
+  // tells whether a number has an account; the SMS goes out after the answer.
+  app.post("/mobile/resend-code", async (c) => {
+    if (!turnstileSecret || !tempCodeSecret || !sendSms)
+      return c.json({ error: "unavailable" }, 503);
+    const parsed = resendCodeSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
+    const ip = clientIp((n) => c.req.header(n));
+    if (!(await verifyTurnstile(turnstileSecret, parsed.data.turnstileToken, ip)))
+      return c.json(CAPTCHA_FIELD, 400);
+    const { phone } = parsed.data;
+    if (!resendIpLimit(ip) || !resendPhoneLimit(phone)) return c.json({ ok: true });
+    void (async () => {
+      const code = newTempCode();
+      const issued = await backend!.resendTempCode(phone, tempCodeHash(tempCodeSecret, code));
+      if (!issued) return;
+      try {
+        const orderId = await sendSms(
+          `+${issued.phone.replace(/^\+/, "")}`,
+          `${issued.tenantName} personel hesabınız için yeni geçici kodunuz: ${code} (7 gün geçerli). Kodu kimseyle paylaşmayın.`,
+        );
+        await backend!.markNotified(issued.userId, null, orderId);
+      } catch (err) {
+        console.error("account_sms_failed", (err as Error).message);
+        await backend!.markNotified(issued.userId, "send_failed");
+      }
+    })().catch((err: Error) => console.error("resend_code_failed", err.message));
+    return c.json({ ok: true });
   });
 
   app.post("/set-password", async (c) => {

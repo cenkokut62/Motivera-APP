@@ -412,11 +412,12 @@ export function PreviewEmployeeCard() {
     },
     account: {
       has_account: true,
-      password_set: false,
-      code_expires_at: "2026-12-22T10:00:00Z",
-      notified_at: "2026-12-15T10:00:00Z",
+      password_set: true,
+      code_expires_at: null,
+      notified_at: null,
       notify_error: null,
-      sms_status: "undelivered",
+      sms_status: null,
+      login_phone_differs: true,
     },
     discipline: [
       {

@@ -174,6 +174,8 @@ export interface AccountInfo {
   notify_error: "no_email" | "send_failed" | null;
   /** Delivery report of the notice SMS (İleti Merkezi), null when no SMS went out. */
   sms_status: "accepted" | "delivered" | "undelivered" | null;
+  /** The account signs in with another number than the card's (only HR can move it). */
+  login_phone_differs: boolean;
 }
 
 export interface Ctx {
