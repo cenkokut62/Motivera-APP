@@ -137,7 +137,14 @@ export function authRoutes(
     const lockedUntil = await backend!.lockedUntil(key);
     if (lockedUntil) return c.json({ error: "locked", until: lockedUntil.toISOString() }, 429);
 
-    const result = await backend!.signIn({ email, phone, password, captchaToken: turnstileToken });
+    const result = await backend!
+      .signIn({ email, phone, password, captchaToken: turnstileToken })
+      .catch(() => null);
+    if (!result) {
+      // An Auth error we do not map (outage, config): the person can retry, nothing is wrong with them.
+      console.error("sign_in_failed");
+      return c.json({ error: "unavailable" }, 503);
+    }
     if ("error" in result) {
       if (result.error === "captcha_failed") return c.json(CAPTCHA_FIELD, 400);
       if (result.error === "rate_limited") return c.json({ error: "rate_limited" }, 429);
