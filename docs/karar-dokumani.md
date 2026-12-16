@@ -106,7 +106,12 @@ Flow'lar günlerce bekleyebilir (onay, süre, tarih), bu yüzden motor, web sunu
 - **Durum Postgres'te:** Her flow çalışması, adım durumu, bekleme zamanı ve "sıradaki çalışma zamanı" veritabanında saklanır. Sunucu yeniden başlasa kayıp olmaz.
 - **İş kuyruğu:** Veritabanı tabanlı kuyruk (ör. `pgmq` veya `FOR UPDATE SKIP LOCKED` ile kendi kuyruk tablosu). Aynı adım iki kez çalışmaz (idempotent adım kimliği).
 - **Tetikleme:** Zamanlayıcı (`pg_cron`) kuyruğa vadesi gelen işleri düşürür. İşleri Supabase Edge Function'lar veya ayrı bir Node worker işler.
-- **Karar:** Başlangıçta Supabase `pg_cron` + Edge Function. Gerekirse sürekli çalışan Node worker, Hostinger VPS ya da küçük bir bulut sunucuda koşar.
+- **Karar (2026-12-16, Açık Karar 8): motor Postgres'in içinde çalışır; akış yarıda kalamaz.**
+  - **Adım geçişi tek işlemdir:** Bir adımın sonucu, akışın yeni durumu ve sıradaki işin kuyruğa yazılması aynı veritabanı işleminde (transaction) olur. İşlem ya tamamen olur ya hiç olmaz; "onay verildi ama sonraki adım başlamadı" durumu oluşamaz.
+  - **Çalıştıran:** Onay, ret, form gönderme gibi kullanıcı işlemleri ilk adımı kendi RPC işleminde hemen yürütür. Vadesi gelen işleri (süre, tarih, SLA, eskalasyon) `pg_cron` her dakika SQL fonksiyonuyla işler. Ağ çağrısı yoktur, yani yarıda kesilecek bir HTTP isteği de yoktur. Edge Function ve sürekli çalışan Node worker motorun parçası değildir.
+  - **Kilit ve kurtarma:** İşler `FOR UPDATE SKIP LOCKED` ve süreli kilitle (`locked_until`) alınır. Yarıda kesilen işlemin kilidi süresi dolunca kendiliğinden düşer, iş yeniden alınır. Her işin benzersiz adım kimliği vardır; aynı adım iki kez sonuç üretmez.
+  - **Dış işler outbox'tan gider:** E-posta, SMS, push ve webhook gibi dış işler adımla aynı işlemde `outbox` tablosuna yazılır. BFF bunları gönderir (cron ucu, `pg_cron` + `pg_net` veya Hostinger cron tetikler) ve tekrar gönderimde aynı anahtarı kullanır (idempotency). Gönderim hatası akışın durumunu geri almaz, yalnızca gönderim yeniden denenir.
+  - **Sürüm sabitleme:** Başlayan akış, başladığı andaki flow ve parametre sürümüyle biter; editörde yapılan değişiklik yalnızca yeni akışlara uygulanır.
 - **Yeniden deneme:** Başarısız adım üstel geri çekilmeyle yeniden denenir, kalıcı hatada akış durdurulur ve yöneticiye bildirilir (bkz. 8.4).
 - **SLA/eskalasyon sayaçları** aynı kuyruktan işler, iş saati hesabı çalışma takvimi ve resmi tatillerle yapılır.
 
@@ -568,7 +573,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 5. ~~Marka kimliği: logo ve renkler~~ Karar verildi: `brand/` içindeki logo, amblem ve renkler; renklerde logo SVG değerleri esastır (bkz. 2.6)
 6. **Hostinger planının Node.js sınırları** (işlem sayısı, bellek, arka plan süreçleri, SSH/Git dağıtımı) doğrulanacak; yetersizse BFF ve worker için VPS
 7. **Supabase planı** (PITR, kota). Bölge Frankfurt, proje açıldı.
-8. **Flow çalıştırıcısı:** `pg_cron` + Edge Function mı, ayrı Node worker mı (2.4)
+8. ~~Flow çalıştırıcısı~~ Karar verildi (2026-12-16): motor Postgres içinde, adım geçişi tek işlem, vadesi gelen işler `pg_cron`, dış işler outbox üzerinden BFF (bkz. 2.4)
 9. ~~SMS/OTP sağlayıcısı seçimi~~ Karar verildi (2026-12-16): İleti Merkezi, BFF'teki `sendSms()` arkasında; Supabase Auth Send SMS Hook aynı arayüze bağlıdır (bkz. 2.5). Açık kalan: yedek sağlayıcı (failover)
 10. **Dosya zararlı yazılım taraması** yaklaşımı
 11. **Geçici e-posta engeli listesi:** BFF'teki kısa, elle seçilmiş liste (`apps/bff/src/email-domains.ts`) kayıt formu herkese açılmadan önce bakımı yapılan bir listeyle değiştirilecek. Seçenekler: düzenli güncellenen açık kaynak liste (npm paketi veya depoya periyodik kopya) ya da doğrulama servisi (ücret ve KVKK etkisiyle). Karar: kaynak, güncelleme sıklığı ve yanlış pozitifte itiraz yolu
