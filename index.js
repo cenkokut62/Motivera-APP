@@ -37666,7 +37666,12 @@ function mobileRoutes(backend, now = Date.now) {
       return c.json({ error: "validation" }, 400);
     let hit = cache.get(platform);
     if (!hit || now() - hit.at > 6e4) {
-      hit = { at: now(), value: await backend.versions(platform) };
+      try {
+        hit = { at: now(), value: await backend.versions(platform) };
+      } catch (err) {
+        console.error("mobile_config_failed", err.message);
+        return c.json({ error: "unavailable" }, 503);
+      }
       cache.set(platform, hit);
     }
     const v = hit.value;
