@@ -37647,6 +37647,37 @@ function hqStaffRoutes(backend, sendMail, hqUrl, now) {
   return app2;
 }
 
+// src/routes/mobile.ts
+var SEMVER = /^(\d{1,4})\.(\d{1,4})\.(\d{1,4})$/;
+function compareVersions(a, b) {
+  const x = SEMVER.exec(a).slice(1).map(Number);
+  const y = SEMVER.exec(b).slice(1).map(Number);
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
+  return 0;
+}
+function mobileRoutes(backend, now = Date.now) {
+  const app2 = new Hono3();
+  const cache = /* @__PURE__ */ new Map();
+  app2.get("/config", async (c) => {
+    if (!backend) return c.json({ error: "unavailable" }, 503);
+    const platform = c.req.query("platform");
+    const version4 = c.req.query("version") ?? "";
+    if (platform !== "ios" && platform !== "android" || !SEMVER.test(version4))
+      return c.json({ error: "validation" }, 400);
+    let hit = cache.get(platform);
+    if (!hit || now() - hit.at > 6e4) {
+      hit = { at: now(), value: await backend.versions(platform) };
+      cache.set(platform, hit);
+    }
+    const v = hit.value;
+    if (!v) return c.json({ error: "unavailable" }, 503);
+    const update = compareVersions(version4, v.minVersion) < 0 ? "required" : compareVersions(version4, v.latestVersion) < 0 ? "available" : "none";
+    c.header("cache-control", "public, max-age=60");
+    return c.json({ platform, ...v, update });
+  });
+  return app2;
+}
+
 // src/email-domains.ts
 var PERSONAL = /* @__PURE__ */ new Set([
   "gmail.com",
@@ -37906,6 +37937,7 @@ function createApp(deps) {
       deps.polar ?? null
     )
   );
+  app2.route("/v1/mobile", mobileRoutes(deps.mobile ?? null, deps.now));
   app2.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret, deps.sendSms, deps.now));
   app2.route("/v1/hooks/iletimerkezi", smsReportRoutes(deps.smsReportToken, deps.accounts ?? null));
   return app2;
@@ -46805,6 +46837,22 @@ function createSupabaseAccountsBackend(url2, publishableKey, secretKey) {
     }
   };
 }
+function createSupabaseMobileBackend(url2, secretKey) {
+  const admin = createClient(url2, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
+  return {
+    async versions(platform) {
+      const { data, error: error62 } = await admin.from("mobile_app_versions").select("min_version, latest_version, store_url").eq("platform", platform).maybeSingle();
+      if (error62) throw error62;
+      return data ? {
+        minVersion: data.min_version,
+        latestVersion: data.latest_version,
+        storeUrl: data.store_url
+      } : null;
+    }
+  };
+}
 
 // src/index.ts
 var env = process.env;
@@ -46843,6 +46891,7 @@ var app = createApp({
   polarWebhookSecret: env.POLAR_WEBHOOK_SECRET || void 0,
   lifecycle: supabaseReady ? createSupabaseLifecycleBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
   cronSecret: env.CRON_SECRET || void 0,
+  mobile: supabaseReady ? createSupabaseMobileBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
   accounts: supabaseReady ? createSupabaseAccountsBackend(
     env.SUPABASE_URL,
     env.SUPABASE_PUBLISHABLE_KEY,
