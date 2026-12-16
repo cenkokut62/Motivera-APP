@@ -53,9 +53,10 @@ select is_empty(
     where id = '10000000-0000-4000-a000-00000000000b' returning id$$,
   'A cannot update tenant B'
 );
-select throws_ok(
-  $$delete from public.tenant_members where tenant_id = '10000000-0000-4000-a000-00000000000b'$$,
-  '42501', null, 'A cannot delete B memberships'
+-- Members may delete memberships of their own tenant (panel_members), so RLS filters B's rows out.
+select is_empty(
+  $$delete from public.tenant_members where tenant_id = '10000000-0000-4000-a000-00000000000b' returning 1$$,
+  'A cannot delete B memberships'
 );
 
 -- Anonymous visitor sees nothing.

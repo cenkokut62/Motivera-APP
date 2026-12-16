@@ -106,7 +106,7 @@ Toplam 10 hatalı denemede kod iptal edilir; kişi "Kodu tekrar gönder" ile vey
 
 ## Kendi kartım (PR 2.4b)
 
-Kart sahibi hiçbir rolü olmadan kendi kartını okur; ayrılmış (`left`) kart artık "kendi" sayılmaz.
+Kart sahibi hiçbir rolü olmadan kendi kartını okur; ayrılmış (`left`) kart artık "kendi" sayılmaz. Firma kilitliyken (`locked`, `anonymization_ready`) kendi kart da okunamaz ve `set_my_emergency_contact` `42501` döner; ekran "Firma hesabı askıda" bilgisini gösterir.
 
 - Okuma: `employees` ve `employee_personal` satırı (`employees.user_id = auth.uid()`), `employee_languages`, `employee_certificates` ve `avatars` alanındaki kendi fotoğrafı (`avatar_path` ile imzalı bağlantı). Disiplin, ücret, özel nitelikli veri ve diğer çalışanlar görünmez.
 - Yabancı dil ve sertifika: kendi kartı için doğrudan `insert`, `update`, `delete` (`employee_languages`: `employee_id`, `language`, `level`; `employee_certificates`: `employee_id`, `name`, `issuer`, `expires_on`). `tenant_id` sunucuda doldurulur.

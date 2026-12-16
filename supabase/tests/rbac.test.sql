@@ -46,6 +46,9 @@ from public.roles r join public.tenants t on t.id = r.tenant_id
 where t.slug = 'rbac-a' and r.name = 'Ayarlar';
 
 insert into public.hq_staff (user_id) values ('00000000-0000-4000-a000-0000000000c0');
+-- HQ reads tenants through hq.tenants.view (PR 1.4), so the staff member needs a role holding it.
+insert into public.hq_role_assignments (user_id, role_id)
+select '00000000-0000-4000-a000-0000000000c0', id from public.hq_roles where name = 'Yönetici';
 
 -- 1-3: setup rules (as postgres)
 select results_eq(
