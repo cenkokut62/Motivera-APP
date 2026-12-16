@@ -23,8 +23,9 @@ select id, '00000000-0000-4000-a000-0000000008c0' from public.tenants where slug
 
 select results_eq($$select o.name from public.organizations o join public.tenants t on t.id = o.tenant_id
   where t.slug = 'org-test-a'$$, $$values ('Anadolu Gıda')$$, 'new tenant gets a default organization');
-select ok(not exists (select 1 from public.tenants t where not exists (
-  select 1 from public.organizations o where o.tenant_id = t.id)), 'every tenant has an organization');
+-- Since 2026-12-16 signup opens no organization, so only this test's tenants are checked.
+select ok(not exists (select 1 from public.tenants t where t.slug like 'org-test-%' and not exists (
+  select 1 from public.organizations o where o.tenant_id = t.id)), 'every test tenant has an organization');
 select ok((select 'org.edit' = any (permission_keys) from public.role_templates where name = 'İK'),
   'İK template edits the structure');
 
