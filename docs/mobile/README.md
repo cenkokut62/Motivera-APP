@@ -138,6 +138,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-17** — Çalışma takvimi (PR F2.3): yeni tablolar `holidays` (Türkiye resmi tatilleri, herkes okur), `work_calendars`, `calendar_exceptions` (firma üyeleri okur), `employees.work_calendar_id`, yetki `calendars.manage`. İzin ve talep formlarında iş günü göstermek için okunabilir; mevcut uçlarda değişiklik yok.
 - **2026-12-17** — Yönetmelik ekranı (PR F2.2b): yalnızca web paneli. `policy_parameters` ve `policy_parameter_overrides` yazma kuralları eyleme göre ayrıldı (davranış aynı). Mobilde değişiklik yok.
 - **2026-12-17** — Giriş uçları (`/v1/auth/mobile/login`, `/v1/auth/login`) tanınmayan bir Supabase Auth hatasında artık `500` yerine `503 { "error": "unavailable" }` döner. Supabase Auth SMS göndermez: doğrudan `signUp({ phone })` veya `signInWithOtp({ phone })` reddedilir (mobil bunları kullanmaz). Geriye uyumlu.
 - **2026-12-17** — Yönetmelik ve parametreler (PR F2.2a): yeni tablolar `policies`, `policy_versions`, `policy_parameters`, `policy_parameter_overrides`, yetkiler `policies.view`, `policies.manage`. Şimdilik yalnızca web paneli içindir. Mobilde değişiklik yok.
