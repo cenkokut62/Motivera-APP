@@ -36804,6 +36804,7 @@ function accountsRoutes(backend, sendMail, sendSms, panelUrl, tempCodeSecret, no
     if (!issued) return null;
     let sent = false;
     let failed = false;
+    let smsOrderId;
     if (issued.email && sendMail) {
       try {
         await sendMail(issued.email, "account_created", {
@@ -36819,7 +36820,7 @@ function accountsRoutes(backend, sendMail, sendSms, panelUrl, tempCodeSecret, no
     } else if (issued.email) failed = true;
     if (issued.phone && sendSms) {
       try {
-        await sendSms(
+        smsOrderId = await sendSms(
           `+${issued.phone.replace(/^\+/, "")}`,
           `${issued.tenantName} firmas\u0131nda personel hesab\u0131n\u0131z a\xE7\u0131ld\u0131. Ge\xE7ici kodunuz: ${code} (7 g\xFCn ge\xE7erli). \u0130lk giri\u015Fte yeni \u015Fifre belirlemeniz istenecek.`
         );
@@ -36830,7 +36831,7 @@ function accountsRoutes(backend, sendMail, sendSms, panelUrl, tempCodeSecret, no
       }
     }
     const notice = sent ? "sent" : failed ? "send_failed" : "no_email";
-    await backend.markNotified(issued.userId, notice === "sent" ? null : notice);
+    await backend.markNotified(issued.userId, notice === "sent" ? null : notice, smsOrderId);
     return notice;
   }
   async function createOne(ctx, row, notifyNow) {
@@ -37693,6 +37694,27 @@ function smsHookRoutes(secret, sendSms, now) {
   return app2;
 }
 
+// src/routes/sms-report.ts
+function smsReportRoutes(token, backend) {
+  const app2 = new Hono3();
+  app2.post("/:token", async (c) => {
+    if (!token || !backend) return c.json({ error: "not_configured" }, 503);
+    if (!sameSecret(c.req.param("token"), token)) return c.json({ error: "forbidden" }, 403);
+    const body = await c.req.json().catch(() => null);
+    const orderId = body?.report?.packet_id;
+    const status = body?.report?.status;
+    if (orderId == null || typeof status !== "string") return c.json({ error: "invalid" }, 400);
+    try {
+      await backend.recordSmsDelivery(String(orderId), status);
+    } catch (err) {
+      console.error("sms_report_failed", err.message);
+      return c.json({ error: "failed" }, 500);
+    }
+    return c.json({ ok: true });
+  });
+  return app2;
+}
+
 // src/app.ts
 function createApp(deps) {
   const app2 = new Hono3();
@@ -37748,6 +37770,7 @@ function createApp(deps) {
     )
   );
   app2.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret, deps.sendSms, deps.now));
+  app2.route("/v1/hooks/iletimerkezi", smsReportRoutes(deps.smsReportToken, deps.accounts ?? null));
   return app2;
 }
 
@@ -37789,6 +37812,8 @@ function iletiMerkeziSender(key, hash2, sender, fetchImpl = fetch) {
     const body = await res.json().catch(() => null);
     const code = String(body?.response?.status?.code ?? res.status);
     if (!res.ok || code !== "200") throw new Error(`iletimerkezi ${code}`);
+    const id = body?.response?.order?.id;
+    return id == null ? void 0 : String(id);
   };
 }
 function createSmsSender(env2) {
@@ -46577,10 +46602,18 @@ function createSupabaseAccountsBackend(url2, publishableKey, secretKey) {
         tenantName: data.tenant_name
       };
     },
-    async markNotified(userId, err) {
+    async markNotified(userId, err, smsOrderId) {
       const { error: error62 } = await admin.rpc("mark_temp_code_notified", {
         p_user_id: userId,
-        p_error: err
+        p_error: err,
+        p_sms_order_id: smsOrderId ?? null
+      });
+      if (error62) throw error62;
+    },
+    async recordSmsDelivery(orderId, status) {
+      const { error: error62 } = await admin.rpc("record_sms_delivery", {
+        p_order_id: orderId,
+        p_status: status
       });
       if (error62) throw error62;
     },
@@ -46641,6 +46674,7 @@ var app = createApp({
   sendMail: createMailer(env.RESEND_API_KEY),
   sendSms: createSmsSender(env),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || void 0,
+  smsReportToken: env.ILETIMERKEZI_WEBHOOK_TOKEN || void 0,
   allowedOrigins: (env.ALLOWED_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean),
   panelUrl: env.PANEL_URL ?? "https://panel.motivera.app",
   hqUrl: env.HQ_URL ?? "https://hq.motivera.app"
