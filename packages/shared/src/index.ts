@@ -6,3 +6,4 @@ export * from "./email-templates";
 export * from "./plans";
 export * from "./sgk";
 export * from "./payroll";
+export * from "./legal-templates";
