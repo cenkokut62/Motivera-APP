@@ -49,12 +49,6 @@ export function createSupabaseBackend(
     },
 
     async createTenant(t) {
-      // The owner signs in on mobile with this number and the signup password, like any card.
-      const phone = await admin.auth.admin.updateUserById(t.userId, {
-        phone: t.phone,
-        phone_confirm: true,
-      });
-      if (phone.error) throw Object.assign(phone.error, { code: "23505" });
       const { error } = await admin.rpc("create_tenant_signup", {
         p_owner_user_id: t.userId,
         p_company_name: t.companyName,
