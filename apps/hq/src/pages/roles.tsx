@@ -597,12 +597,16 @@ function DeleteRoleDialog({
     <ConfirmDialog
       open={role !== null}
       onOpenChange={(o) => !o && onClose()}
-      title="Rolü sil"
-      description={
-        role &&
-        (role.members > 0
-          ? `“${role.name}” rolü ${role.members} kişiden kaldırılacak. Bu işlem geri alınamaz.`
-          : `“${role.name}” rolü silinecek. Bu işlem geri alınamaz.`)
+      title={role ? `“${role.name}” rolü silinsin mi?` : ""}
+      points={
+        role
+          ? [
+              role.members > 0
+                ? `Rol ${role.members} kişiden kaldırılır; bu kişiler rolün verdiği yetkileri kaybeder.`
+                : "Rol henüz kimseye verilmemiş.",
+              "Bu işlem geri alınamaz.",
+            ]
+          : undefined
       }
       confirmLabel="Rolü sil"
       busy={busy}

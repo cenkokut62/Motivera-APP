@@ -343,7 +343,11 @@ function PolicyPanel({
         onOpenChange={(o) => !o && setConfirm(undefined)}
         tone="primary"
         title={`${policy.name} yayınlansın mı?`}
-        description="Yeni talepler bu değerlerle başlar. Başlamış talepler, başladıkları sürümün değerleriyle devam eder. Yayınlanan sürüm değiştirilemez; değişiklik için yeni sürüm hazırlanır."
+        points={[
+          "Bundan sonra başlayan talepler bu değerlerle işler.",
+          "Başlamış talepler, başladıkları sürümün değerleriyle devam eder.",
+          "Yayınlanan sürüm değiştirilemez; değişiklik için yeni sürüm hazırlanır.",
+        ]}
         confirmLabel="Yayınla"
         busy={busy}
         onConfirm={publish}
@@ -352,7 +356,7 @@ function PolicyPanel({
         open={confirm === "discard"}
         onOpenChange={(o) => !o && setConfirm(undefined)}
         title="Taslak silinsin mi?"
-        description="Taslaktaki değişiklikler kaybolur. Yayındaki sürüm olduğu gibi kalır."
+        points={["Taslaktaki değişiklikler kaybolur.", "Yayındaki sürüm olduğu gibi kalır."]}
         confirmLabel="Taslağı sil"
         busy={busy}
         onConfirm={discard}
@@ -512,7 +516,10 @@ function ParameterTable({
         open={Boolean(removing)}
         onOpenChange={(o) => !o && setRemoving(undefined)}
         title={`${removing?.code ?? ""} parametresi silinsin mi?`}
-        description="Parametre ve organizasyona özel değerleri taslaktan kaldırılır. Bu parametreyi okuyan akışlar, yayından sonra başlatıldığında hata verir."
+        points={[
+          "Kural ve organizasyona özel değerleri taslaktan kaldırılır.",
+          "Bu kuralı kullanan akışlar, taslak yayınlandıktan sonra yeni talepte hata verir.",
+        ]}
         confirmLabel="Parametreyi sil"
         busy={busy}
         onConfirm={remove}

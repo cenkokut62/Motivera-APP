@@ -163,11 +163,14 @@ function LegalTextEditor({ kind, initial }: { kind: LegalTextKind; initial?: nul
         onOpenChange={setConfirming}
         tone="primary"
         title={`${LEGAL_TEXT_LABELS[kind]} yayınlansın mı?`}
-        description={
+        points={[
+          `Metin sürüm ${current ? current.version + 1 : 1} olarak yayınlanır.`,
           current
-            ? `Sürüm ${current.version + 1} olarak yayınlanır. Yayınlanan sürüm değiştirilemez; personel yeni sürümü mobilde yeniden onaylar.`
-            : "Sürüm 1 olarak yayınlanır. Yayınlanan sürüm değiştirilemez; değişiklik için yeni sürüm yayınlanır."
-        }
+            ? "Personel yeni sürümü mobil uygulamaya ilk girişinde yeniden onaylar."
+            : "Personel metni mobil uygulamaya ilk girişinde okur ve onaylar.",
+          "Yayınlanan sürüm değiştirilemez; değişiklik için yeni sürüm yayınlanır.",
+        ]}
+        acknowledge="Metni kontrol ettim, firmamız adına yayınlanabilir"
         confirmLabel="Yayınla"
         busy={busy}
         onConfirm={publish}

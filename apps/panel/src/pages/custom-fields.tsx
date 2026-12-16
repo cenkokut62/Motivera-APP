@@ -344,7 +344,12 @@ export function CustomFieldsDialog({
           open={Boolean(removing)}
           onOpenChange={(o) => !o && setRemoving(undefined)}
           title={`${removing?.label ?? ""} alanı silinsin mi?`}
-          description="Alan bütün personel kartlarından, değerleriyle birlikte kaldırılır. Bu işlem geri alınamaz."
+          points={[
+            "Alan bütün personel kartlarından kaldırılır.",
+            "Kartlara girilmiş değerler de silinir.",
+            "Bu işlem geri alınamaz.",
+          ]}
+          acknowledge="Değerlerin silineceğini anladım"
           confirmLabel="Alanı sil"
           busy={busy}
           onConfirm={remove}
