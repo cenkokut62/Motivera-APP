@@ -125,6 +125,18 @@ describe("POST /v1/auth/login", () => {
     expect(backend.recordFailure).not.toHaveBeenCalled();
   });
 
+  it("an unmapped Auth error answers 503 and is not counted", async () => {
+    const { app, backend } = setup({
+      signIn: vi.fn(async () => {
+        throw new Error("upstream");
+      }),
+    });
+    const res = await post(app, "/v1/auth/login", login);
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: "unavailable" });
+    expect(backend.recordFailure).not.toHaveBeenCalled();
+  });
+
   it("rejects an invalid body", async () => {
     const { app } = setup();
     const res = await post(app, "/v1/auth/login", { email: "x" });

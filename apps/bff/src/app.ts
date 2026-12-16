@@ -110,7 +110,7 @@ export function createApp(deps: AppDeps) {
     ),
   );
   app.route("/v1/mobile", mobileRoutes(deps.mobile ?? null, deps.now));
-  app.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret, deps.sendSms, deps.now));
+  app.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret));
   app.route("/v1/hooks/iletimerkezi", smsReportRoutes(deps.smsReportToken, deps.accounts ?? null));
 
   return app;
