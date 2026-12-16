@@ -24,7 +24,9 @@ Bu bölüm `motivera-mobile` deposunu açacak oturum içindir. Ayrıntı bu dosy
 
 Supabase Auth CAPTCHA (Cloudflare Turnstile) açıktır. Doğrudan Auth çağrıları (`signInWithOtp`, `verifyOtp`, şifre sıfırlama) `options.captchaToken` ister; token olmadan `captcha_failed` hatası döner. Mobil giriş ve kod isteği BFF'e `turnstileToken` alanıyla gider.
 
-- Mobil uygulama Turnstile'ı bir WebView içinde gösterir (site key: GitHub değişkeni `TURNSTILE_SITE_KEY` ile aynı) ve dönen token'ı Auth çağrısına ekler.
+- Mobil uygulama Turnstile'ı WebView'de `https://motivera.app/mobil/dogrulama` adresini açarak gösterir. Site key yalnızca Motivera alan adlarında çalıştığından widget bu sayfadan yüklenir; uygulama site key tutmaz.
+  - Sayfa sonucu `window.ReactNativeWebView.postMessage` ile JSON olarak verir: `{ "type": "token", "token" }`, `{ "type": "expired" }` (token'ı at, yenisini bekle) veya `{ "type": "error", "code" }`.
+  - Koyu tema için `?tema=koyu` eklenir. Sayfa yalnızca widget'ı gösterir, arama motorlarına kapalıdır.
 - Token tek kullanımlıktır ve yaklaşık 5 dakika geçerlidir; her denemede yenilenir.
 
 ## SMS
@@ -124,6 +126,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 ## Değişiklik günlüğü
 
 - **2026-12-16** — Aydınlatma metni (PR 2.4e): yeni tablo `tenant_legal_texts`, yeni `rpc('accept_privacy_notice')`, `employee_consents.kind` artık `privacy_notice` da olabilir (yukarıda). Özel veri rıza metni de aynı tablodan okunur. Geriye uyumlu.
+- **2026-12-16** — Mobil Turnstile sayfası: `https://motivera.app/mobil/dogrulama` (yukarıda, "Güvenlik doğrulaması"). Kod isteğinde IP sınırı saatte 10 olarak netleşti (karar §16). API değişmedi.
 - **2026-12-16** — Şifremi değiştir (PR 2.4d): yeni `POST /v1/auth/change-password` (Giriş, 5. adım). Geriye uyumlu.
 - **2026-12-16** — Şifremi unuttum (PR 2.4c): yeni `POST /v1/auth/mobile/forgot-password` (yukarıda, 4. adım). Kod girişi ve şifre belirleme ilk girişle aynı uçlardır. Geriye uyumlu.
 

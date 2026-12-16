@@ -466,7 +466,8 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 
 **SMS koruması (SMS pumping'e karşı)**
 - Sadece +90 numaralar
-- Numara başı saatte en fazla 3, IP başı saatte en fazla 5 kod
+- Numara başı saatte en fazla 3, IP başı saatte en fazla 10 kod (karar 2026-12-16: bir firmanın çalışanları ilk gün aynı ofis ağından kod isteyebilir)
+- Mobil uygulama Turnstile'ı WebView'de `motivera.app/mobil/dogrulama` sayfasından yükler; site key yalnızca Motivera alan adlarında geçerlidir
 - SMS formu Turnstile arkasında
 
 **Giriş**
