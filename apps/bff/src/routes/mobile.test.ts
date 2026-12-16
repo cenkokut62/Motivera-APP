@@ -48,6 +48,16 @@ describe("GET /v1/mobile/config (PR 2.4f)", () => {
     expect(backend.versions).toHaveBeenCalledTimes(2);
   });
 
+  it("answers 503 when the database fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const app = mobileRoutes({
+      versions: vi.fn(async () => {
+        throw new Error("relation does not exist");
+      }),
+    });
+    expect((await app.request("/config?platform=ios&version=1.0.0")).status).toBe(503);
+  });
+
   it("answers 503 without a backend", async () => {
     expect((await mobileRoutes(null).request("/config?platform=ios&version=1.0.0")).status).toBe(
       503,
