@@ -36529,6 +36529,16 @@ var setPasswordSchema = external_exports.object({
   ticket: external_exports.string().regex(/^[\w-]{43}$/),
   password: passwordSchema
 });
+var mobilePhone = external_exports.string().regex(/^\+[1-9]\d{7,14}$/, "Ge\xE7erli bir telefon numaras\u0131 yaz\u0131n");
+var mobileLoginSchema = external_exports.object({
+  phone: mobilePhone,
+  password: external_exports.string().min(1, "\u015Eifrenizi yaz\u0131n").max(128),
+  turnstileToken: external_exports.string().min(1, "G\xFCvenlik do\u011Frulamas\u0131n\u0131 tamamlay\u0131n")
+});
+var resendCodeSchema = external_exports.object({
+  phone: mobilePhone,
+  turnstileToken: external_exports.string().min(1, "G\xFCvenlik do\u011Frulamas\u0131n\u0131 tamamlay\u0131n")
+});
 var tempLoginSchema = external_exports.object({
   phone: external_exports.string().regex(/^\+[1-9]\d{7,14}$/, "Ge\xE7erli bir telefon numaras\u0131 yaz\u0131n"),
   code: external_exports.string().regex(/^\d{6}$/, "6 haneli kodu yaz\u0131n"),
@@ -36913,6 +36923,18 @@ function accountsRoutes(backend, sendMail, sendSms, panelUrl, tempCodeSecret, no
     if (!notice) return c.json({ error: "not_found" }, 404);
     return c.json({ notice });
   });
+  app2.post("/:slug/employees/:employeeId/login-phone", async (c) => {
+    if (!backend) return c.json({ error: "unavailable" }, 503);
+    const ctx = await context(c);
+    if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
+    if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
+    const employeeId = c.req.param("employeeId");
+    if (!UUID.test(employeeId)) return c.json({ error: "not_found" }, 404);
+    const r = await backend.setLoginPhone(ctx.actorId, ctx.tenantId, employeeId);
+    if (r === "taken") return c.json({ error: "phone_taken" }, 409);
+    if (r === "not_found") return c.json({ error: "not_found" }, 404);
+    return c.json({ ok: true });
+  });
   app2.post("/:slug/account-notices", async (c) => {
     if (!backend || !tempCodeSecret) return c.json({ error: "unavailable" }, 503);
     const ctx = await context(c);
@@ -36930,6 +36952,24 @@ function accountsRoutes(backend, sendMail, sendSms, panelUrl, tempCodeSecret, no
   return app2;
 }
 
+// src/turnstile.ts
+var SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+async function verifyTurnstile(secret, token, ip, fetchImpl = fetch) {
+  const body = new URLSearchParams({ secret, response: token });
+  if (ip) body.set("remoteip", ip);
+  try {
+    const res = await fetchImpl(SITEVERIFY, {
+      method: "POST",
+      body,
+      signal: AbortSignal.timeout(5e3)
+    });
+    const data = await res.json().catch(() => null);
+    return data?.success === true;
+  } catch {
+    return false;
+  }
+}
+
 // src/routes/auth.ts
 var CAPTCHA_FIELD = {
   error: "validation",
@@ -36940,8 +36980,10 @@ var fmt = new Intl.DateTimeFormat("tr-TR", {
   dateStyle: "short",
   timeStyle: "short"
 });
-function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret) {
+function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sendSms = null, turnstileSecret) {
   const app2 = new Hono3();
+  const resendIpLimit = createRateLimiter(10, 60 * 60 * 1e3, now);
+  const resendPhoneLimit = createRateLimiter(3, 60 * 60 * 1e3, now);
   const setPasswordLimit = createRateLimiter(20, 15 * 60 * 1e3, now);
   const loginLimit = createRateLimiter(30, 15 * 60 * 1e3, now);
   const recoverIpLimit = createRateLimiter(5, 60 * 60 * 1e3, now);
@@ -37047,6 +37089,47 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret) {
     if ("ticket" in result) return c.json({ status: "set_password", ticket: result.ticket });
     await backend.signOut(result.accessToken).catch(() => void 0);
     return c.json({ error: "invalid_credentials" }, 401);
+  });
+  app2.post("/mobile/login", async (c) => {
+    const parsed = mobileLoginSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
+    const result = await signInWithLock(c, parsed.data, panelUrl, true);
+    if (result instanceof Response) return result;
+    if ("ticket" in result) return c.json({ status: "set_password", ticket: result.ticket });
+    if (!await backend.hasMobileCard(result.userId)) {
+      await backend.signOut(result.accessToken).catch(() => void 0);
+      return c.json({ error: "no_card" }, 403);
+    }
+    return c.json({
+      session: { access_token: result.accessToken, refresh_token: result.refreshToken }
+    });
+  });
+  app2.post("/mobile/resend-code", async (c) => {
+    if (!turnstileSecret || !tempCodeSecret || !sendSms)
+      return c.json({ error: "unavailable" }, 503);
+    const parsed = resendCodeSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
+    const ip = clientIp((n) => c.req.header(n));
+    if (!await verifyTurnstile(turnstileSecret, parsed.data.turnstileToken, ip))
+      return c.json(CAPTCHA_FIELD, 400);
+    const { phone } = parsed.data;
+    if (!resendIpLimit(ip) || !resendPhoneLimit(phone)) return c.json({ ok: true });
+    void (async () => {
+      const code = newTempCode();
+      const issued = await backend.resendTempCode(phone, tempCodeHash(tempCodeSecret, code));
+      if (!issued) return;
+      try {
+        const orderId = await sendSms(
+          `+${issued.phone.replace(/^\+/, "")}`,
+          `${issued.tenantName} personel hesab\u0131n\u0131z i\xE7in yeni ge\xE7ici kodunuz: ${code} (7 g\xFCn ge\xE7erli). Kodu kimseyle payla\u015Fmay\u0131n.`
+        );
+        await backend.markNotified(issued.userId, null, orderId);
+      } catch (err) {
+        console.error("account_sms_failed", err.message);
+        await backend.markNotified(issued.userId, "send_failed");
+      }
+    })().catch((err) => console.error("resend_code_failed", err.message));
+    return c.json({ ok: true });
   });
   app2.post("/set-password", async (c) => {
     if (!setPasswordLimit(clientIp((n) => c.req.header(n))))
@@ -37729,7 +37812,16 @@ function createApp(deps) {
   app2.use("/v1/auth/*", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
   app2.route(
     "/v1/auth",
-    authRoutes(deps.auth, deps.sendMail, deps.panelUrl, hqUrl, deps.now, deps.tempCodeSecret)
+    authRoutes(
+      deps.auth,
+      deps.sendMail,
+      deps.panelUrl,
+      hqUrl,
+      deps.now,
+      deps.tempCodeSecret,
+      deps.sendSms,
+      deps.turnstileSecret
+    )
   );
   app2.use(
     "/v1/tenants/*",
@@ -46299,6 +46391,24 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
       if (error62.code === "weak_password" || error62.status === 422) return "weak_password";
       throw error62;
     },
+    async hasMobileCard(userId) {
+      const { data, error: error62 } = await admin.from("employees").select("id").eq("user_id", userId).neq("status", "left").limit(1);
+      if (error62) throw error62;
+      return data.length > 0;
+    },
+    async resendTempCode(phone, codeHash) {
+      const { data, error: error62 } = await admin.rpc("resend_temp_code", { p_phone: phone, p_code_hash: codeHash }).maybeSingle();
+      if (error62) throw error62;
+      return data ? { userId: data.user_id, phone: data.phone, tenantName: data.tenant_name } : null;
+    },
+    async markNotified(userId, err, smsOrderId) {
+      const { error: error62 } = await admin.rpc("mark_temp_code_notified", {
+        p_user_id: userId,
+        p_error: err,
+        p_sms_order_id: smsOrderId ?? null
+      });
+      if (error62) throw error62;
+    },
     async finishTempCode(userId) {
       const { error: error62 } = await admin.rpc("finish_temp_code", { p_user_id: userId });
       if (error62) throw error62;
@@ -46610,6 +46720,15 @@ function createSupabaseAccountsBackend(url2, publishableKey, secretKey) {
       });
       if (error62) throw error62;
     },
+    async setLoginPhone(actorId, tenantId, employeeId) {
+      const { data, error: error62 } = await admin.rpc("set_login_phone", {
+        p_actor: actorId,
+        p_tenant_id: tenantId,
+        p_employee_id: employeeId
+      });
+      if (error62) throw error62;
+      return data;
+    },
     async recordSmsDelivery(orderId, status) {
       const { error: error62 } = await admin.rpc("record_sms_delivery", {
         p_order_id: orderId,
@@ -46674,6 +46793,7 @@ var app = createApp({
   sendMail: createMailer(env.RESEND_API_KEY),
   sendSms: createSmsSender(env),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || void 0,
+  turnstileSecret: env.TURNSTILE_SECRET_KEY || void 0,
   smsReportToken: env.ILETIMERKEZI_WEBHOOK_TOKEN || void 0,
   allowedOrigins: (env.ALLOWED_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean),
   panelUrl: env.PANEL_URL ?? "https://panel.motivera.app",
