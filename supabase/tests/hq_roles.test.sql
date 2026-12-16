@@ -13,6 +13,9 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000003c0', 'hq-tenant@example.invalid'),
   ('00000000-0000-4000-a000-0000000003d0', 'hq-new@example.invalid');
 select create_tenant_with_owner('Kaya Tekstil', 'hq-test-a', '00000000-0000-4000-a000-0000000003c0');
+-- Signup seeds no roles or organization since 2026-12-16; this test keeps the old starting point.
+select private.seed_tenant_roles(id) from public.tenants where slug = 'hq-test-a';
+insert into public.organizations (tenant_id, name) select id, name from public.tenants where slug = 'hq-test-a';
 
 -- Only test users hold HQ roles here, so the last-admin guard can be tested on the live DB.
 delete from public.hq_role_assignments where user_id::text not like '00000000-0000-4000-a000-0000000003%';

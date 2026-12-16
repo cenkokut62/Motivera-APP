@@ -11,7 +11,13 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000008b0', 'org-owner-b@example.invalid'),
   ('00000000-0000-4000-a000-0000000008c0', 'org-member-a@example.invalid');
 select create_tenant_with_owner('Anadolu Gıda', 'org-test-a', '00000000-0000-4000-a000-0000000008a0');
+-- Signup seeds no roles or organization since 2026-12-16; this test keeps the old starting point.
+select private.seed_tenant_roles(id) from public.tenants where slug = 'org-test-a';
+insert into public.organizations (tenant_id, name) select id, name from public.tenants where slug = 'org-test-a';
 select create_tenant_with_owner('Bursa Makine', 'org-test-b', '00000000-0000-4000-a000-0000000008b0');
+-- Signup seeds no roles or organization since 2026-12-16; this test keeps the old starting point.
+select private.seed_tenant_roles(id) from public.tenants where slug = 'org-test-b';
+insert into public.organizations (tenant_id, name) select id, name from public.tenants where slug = 'org-test-b';
 insert into public.tenant_members (tenant_id, user_id)
 select id, '00000000-0000-4000-a000-0000000008c0' from public.tenants where slug = 'org-test-a';
 

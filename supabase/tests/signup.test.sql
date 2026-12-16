@@ -19,10 +19,10 @@ select lives_ok(
   'signup creates tenant and signup record'
 );
 select results_eq(
-  $$select s.marketing_consent_at is not null, (select count(*)::int from public.roles r where r.tenant_id = t.id)
+  $$select s.marketing_consent_at is not null, (select string_agg(r.name, ',') from public.roles r where r.tenant_id = t.id)
     from public.tenant_signups s join public.tenants t on t.id = s.tenant_id where t.slug = 'signup-a'$$,
-  $$values (true, 4)$$,
-  'consent time stored, template roles seeded'
+  $$values (true, 'Firma Sahibi')$$,
+  'consent time stored, only the owner role is created'
 );
 
 -- 3-5: conflicts

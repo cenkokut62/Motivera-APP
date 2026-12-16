@@ -200,7 +200,7 @@ Roller tamamen firmaya bırakılır. Firmalar kendi rollerini ve yetkilerini olu
 - **Güvenlik önlemleri:**
   - Her firmada silinemeyen tek bir **Firma Sahibi** hesabı bulunur. Firmanın kendini panelden kilitleyerek dışarıda kalmasını önler.
   - Kullanıcı kendi yetkisinden daha geniş bir rolü başkasına atayamaz.
-  - Firma kurulurken **düzenlenebilir hazır rol şablonları** önerilir (İK, Finans, Yönetici, Çalışan). Firma bunları silebilir veya değiştirebilir.
+  - **Roller tamamen firmanındır (karar 2026-12-16):** Kayıtta hazır rol şablonu (İK, Finans, Yönetici, Çalışan) açılmaz. Kayıtta yalnızca tüm yetkileri taşıyan **"Firma Sahibi"** rolü açılır ve firma sahibine atanır; diğer rolleri firma kendisi oluşturur. Sahip yetkileri ayrıca sahiplikten de gelir, bu yüzden rol düzenlense de sahip dışarıda kalmaz.
   - Rol ve yetki değişiklikleri denetim kaydına yazılır ve açık oturumlara anında yansır.
 - **Uygulama notu:** Yetki kontrolü hem RLS politikalarında hem sunucu mantığında yapılır. Yetki anahtarları `packages/shared` içinde tek yerde tanımlanır, web, BFF ve mobil doküman aynı listeye bakar.
 
@@ -235,7 +235,7 @@ Personel kartı, flow motorunun okuduğu verinin kaynağıdır.
   - **Firma web paneli:** Bir rol yetkisidir (`panel.access`). Bu yetkisi olmayan kişi panele giremez, paneli ve HQ adresini görmez. E-posta + şifre ile girilir. HQ paneli yalnızca Motivera ekibi içindir.
   - Çalışan olmayan yetkili desteklenmez. **Panel erişimi yalnızca roldür (karar 2026-12-15, PR 2.5d):** Kişinin rollerinden birinde `panel.access` varsa panele girer. Roller personel kartındaki "Roller" satırından atanır (`members.edit` ve "kendi yetkinden geniş rol atanamaz" kuralı). Ayrı bir yetkili daveti, kabul bağlantısı ve "Yetkililer" ekranı yoktur; personel listesindeki "Panel erişimi" filtresi panele girebilenleri gösterir. Bir firma üyeliğinden çıkarma, kartı "Ayrıldı" yapmakla olur.
   - Her firma üyesinin o firmada bir personel kartı olmalıdır; veritabanı bunu işlem sonunda denetler (PR 2.5b).
-  - Firma sahibinin kartı kayıtta oluşur: "Yönetim" departmanı, kayıttaki unvan adıyla pozisyon, belirsiz süreli sözleşme, kayıttaki telefon. İşe giriş tarihi kayıt tarihidir ve "doğrulanmadı" işaretlidir (`hire_date_verified`); izin hakedişi bu tarihe dayandığı için kurulum sihirbazı sahibine sorar. Tarih değişince veya olduğu gibi onaylanınca doğrulanmış sayılır.
+  - Firma sahibinin kartı kayıtta oluşur: belirsiz süreli sözleşme, kayıttaki telefon. **Kayıt organizasyon, departman veya pozisyon açmaz (karar 2026-12-16);** sahibin kartı hiçbir organizasyonda ve şemada yer almaz, istenirse sonradan bir pozisyona atanır. Pozisyonsuz kart yalnızca firma sahibine izinlidir, diğer her kartta pozisyon zorunludur. Kayıttaki telefon giriş hesabına da yazılır; sahip mobilde bu numara ve kayıt şifresiyle girer. İşe giriş tarihi kayıt tarihidir ve "doğrulanmadı" işaretlidir (`hire_date_verified`); izin hakedişi bu tarihe dayandığı için kurulum sihirbazı sahibine sorar. Tarih değişince veya olduğu gibi onaylanınca doğrulanmış sayılır.
   - Personel "Ayrıldı" olunca firmadaki üyeliği ve rolleri kalkar, kart ve hesap bağı geçmiş olarak kalır. Firma sahibi ayrıldı olarak işaretlenemez.
   - Mevcut yetkililer e-posta eşleşmesiyle (iş, sonra kişisel e-posta; yalnızca tek eşleşme) kartlarına bağlanır. PR 2.5b uygulandığında canlı veritabanında kartsız üye yoktu (test firmaları silinmişti), bu yüzden "personel kartı yok" işareti ve elle bağlama ekranı yapılmadı.
   - **Hesap kartla açılır (karar 2026-12-15, PR 2.5c):** Personel kartı açılınca (BFF, `employees.create` ve `members.invite` yetkisiyle, kullanıcının oturumu ve firma kapsamıyla denetlenir) giriş hesabı da açılır ve kişi firmaya üye olur; kart, hesap ve üyelik tek işlemdir. Hesabın e-postası kartın iş e-postasıdır, yoksa kişisel e-postası; telefonu kartın cep telefonudur. Veritabanı adımı başarısız olursa yeni açılan hesap geri silinir.
@@ -410,9 +410,9 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 
 ### 14.2 Kurulum sihirbazı (ilk giriş, atlanabilir adımlar)
 1. Logo, marka rengi, slug; firma sahibinin işe giriş tarihinin doğrulanması (izin hakedişi bu tarihe dayanır)
-2. Yapı tipi: tek organizasyon / çoklu organizasyon
+2. Yapı tipi: tek organizasyon / çoklu organizasyon (kayıt organizasyon açmaz, ilk organizasyon burada açılır)
 3. Departmanlar (sektöre göre öneri)
-4. Rol şablonları (düzenlenebilir)
+4. Roller (firma kendi rollerini oluşturur; hazır şablon yoktur)
 5. Çalışma takvimi ve resmi tatiller
 6. Personel aktarımı (Excel şablonu veya tek tek ekleme)
 7. İlk akış şablonları (avans, izin)

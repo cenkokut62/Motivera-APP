@@ -10,7 +10,13 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-000000000db0', 'cf-owner-b@example.invalid'),
   ('00000000-0000-4000-a000-000000000dc0', 'cf-member-a@example.invalid');
 select create_tenant_with_owner('Ege Lojistik', 'cf-test-a', '00000000-0000-4000-a000-000000000da0');
+-- Signup seeds no roles or organization since 2026-12-16; this test keeps the old starting point.
+select private.seed_tenant_roles(id) from public.tenants where slug = 'cf-test-a';
+insert into public.organizations (tenant_id, name) select id, name from public.tenants where slug = 'cf-test-a';
 select create_tenant_with_owner('Trakya Tekstil', 'cf-test-b', '00000000-0000-4000-a000-000000000db0');
+-- Signup seeds no roles or organization since 2026-12-16; this test keeps the old starting point.
+select private.seed_tenant_roles(id) from public.tenants where slug = 'cf-test-b';
+insert into public.organizations (tenant_id, name) select id, name from public.tenants where slug = 'cf-test-b';
 insert into public.tenant_members (tenant_id, user_id)
 select id, '00000000-0000-4000-a000-000000000dc0' from public.tenants where slug = 'cf-test-a';
 create temp table ta as select id from public.tenants where slug = 'cf-test-a';

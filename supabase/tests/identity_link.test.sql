@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(14);
+select plan(15);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-a000-000000000ba0', 'id-owner-a@example.invalid', '{"full_name":"Selin Ayşe Koç"}'),
@@ -19,35 +19,44 @@ select create_tenant_signup('00000000-0000-4000-a000-000000000bb0', 'Tarık Tica
 -- 1-4: owner card from signup
 select results_eq(
   $$select e.first_name, e.last_name, e.employee_no, e.contract_type, e.hire_date = current_date,
-      e.hire_date_verified, p.name, d.name, x.mobile_phone
+      e.hire_date_verified, e.position_id is null and e.organization_id is null, x.mobile_phone,
+      (select count(*)::int from public.organizations o where o.tenant_id = t.id)
     from public.employees e
     join public.tenants t on t.id = e.tenant_id and t.owner_user_id = e.user_id
-    join public.positions p on p.id = e.position_id
-    join public.departments d on d.id = p.department_id
     join public.employee_personal x on x.employee_id = e.id
     where t.slug = 'id-test-a'$$,
-  $$values ('Selin Ayşe', 'Koç', '1', 'indefinite', true, false, 'Sahip', 'Yönetim', '+905321119001')$$,
-  'signup creates the owner card: Yönetim, title position, today unverified, signup phone'
+  $$values ('Selin Ayşe', 'Koç', '1', 'indefinite', true, false, true, '+905321119001', 0)$$,
+  'signup creates the owner card outside any organization: today unverified, signup phone'
 );
 select results_eq(
-  $$select e.first_name, e.last_name, p.name from public.employees e
-    join public.positions p on p.id = e.position_id
-    join public.tenants t on t.id = e.tenant_id where t.slug = 'id-test-b'$$,
-  $$values ('Tarık', '-', 'Firma Yetkilisi')$$,
-  'one-word name and title "other" still give a valid card'
+  $$select e.first_name, e.last_name, r.name,
+      (select count(*)::int from public.role_permissions rp where rp.role_id = r.id)
+        = (select count(*)::int from public.permissions),
+      (select count(*)::int from public.roles x where x.tenant_id = t.id)
+    from public.employees e join public.tenants t on t.id = e.tenant_id
+    join public.role_assignments ra on ra.tenant_id = t.id and ra.user_id = e.user_id
+    join public.roles r on r.id = ra.role_id
+    where t.slug = 'id-test-b'$$,
+  $$values ('Tarık', '-', 'Firma Sahibi', true, 1)$$,
+  'one-word name gives a valid card; the owner holds the only role, Firma Sahibi, with every key'
 );
 select throws_ok(
-  $$insert into public.employees (position_id, user_id, employee_no, first_name, last_name, hire_date, contract_type)
-    select e.position_id, e.user_id, '2', 'Selin', 'Koç', current_date, 'indefinite'
+  $$insert into public.employees (tenant_id, user_id, employee_no, first_name, last_name, hire_date, contract_type)
+    select e.tenant_id, e.user_id, '2', 'Selin', 'Koç', current_date, 'indefinite'
     from public.employees e join public.tenants t on t.id = e.tenant_id where t.slug = 'id-test-a'$$,
   '23505', null, 'one card per account in a tenant'
+);
+select throws_ok(
+  $$insert into public.employees (tenant_id, user_id, employee_no, first_name, last_name, hire_date, contract_type)
+    select id, null, '9', 'Can', 'Öz', current_date, 'indefinite' from public.tenants where slug = 'id-test-a'$$,
+  '23502', 'Pozisyon zorunludur', 'only the owner card may have no position'
 );
 select ok(not has_column_privilege('authenticated', 'public.employees', 'user_id', 'INSERT')
   and not has_column_privilege('authenticated', 'public.employees', 'user_id', 'UPDATE')
   and not has_column_privilege('authenticated', 'public.employees', 'hire_date_verified', 'INSERT'),
   'the panel cannot link accounts or insert a verified flag');
 
--- 5-7: hire date confirmation, as owner A
+-- 6-8: hire date confirmation, as owner A
 set local role authenticated;
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-4000-a000-000000000ba0","role":"authenticated","aal":"aal1"}', true);
@@ -69,17 +78,22 @@ reset role;
 select ok((select hire_date_verified from public.employees e join public.tenants t on t.id = e.tenant_id
   where t.slug = 'id-test-a'), 'another tenant cannot touch the card');
 
--- 8-11: leaving ends access (member linked by the service path), never for the owner
+-- 9-12: leaving ends access (member linked by the service path), never for the owner
 insert into public.tenant_members (tenant_id, user_id)
 select id, '00000000-0000-4000-a000-000000000bc0' from public.tenants where slug = 'id-test-a';
 insert into public.role_assignments (tenant_id, user_id, role_id)
 select r.tenant_id, '00000000-0000-4000-a000-000000000bc0', r.id
-from public.roles r join public.tenants t on t.id = r.tenant_id where t.slug = 'id-test-a' and r.name = 'İK';
+from public.roles r join public.tenants t on t.id = r.tenant_id where t.slug = 'id-test-a' and r.name = 'Firma Sahibi';
+insert into public.organizations (tenant_id, name) select id, name from public.tenants where slug = 'id-test-a';
+insert into public.departments (organization_id, name)
+select o.id, 'Satış' from public.organizations o join public.tenants t on t.id = o.tenant_id where t.slug = 'id-test-a';
+insert into public.positions (department_id, name)
+select d.id, 'Satış Uzmanı' from public.departments d join public.tenants t on t.id = d.tenant_id where t.slug = 'id-test-a';
 select public.create_employee(
-  jsonb_build_object('position_id', e.position_id, 'employee_no', '2', 'first_name', 'Can', 'last_name', 'Öz',
+  jsonb_build_object('position_id', p.id, 'employee_no', '2', 'first_name', 'Can', 'last_name', 'Öz',
     'hire_date', '2024-03-01', 'contract_type', 'indefinite'),
   '{"mobile_phone":"+905321119003"}'::jsonb)
-from public.employees e join public.tenants t on t.id = e.tenant_id where t.slug = 'id-test-a';
+from public.positions p join public.tenants t on t.id = p.tenant_id where t.slug = 'id-test-a';
 update public.employees set user_id = '00000000-0000-4000-a000-000000000bc0' where employee_no = '2';
 update public.employees set status = 'left', leave_date = current_date, leave_reason = '03'
 where employee_no = '2';
@@ -95,7 +109,7 @@ select throws_ok(
   'P0001', null, 'the owner cannot be marked as left'
 );
 
--- 12-14: account deletion, migration helper idempotence, other tenants
+-- 13-15: account deletion, migration helper idempotence, other tenants
 delete from auth.users where id = '00000000-0000-4000-a000-000000000bc0';
 select is((select user_id from public.employees where employee_no = '2'), null::uuid,
   'deleting the account keeps the card');

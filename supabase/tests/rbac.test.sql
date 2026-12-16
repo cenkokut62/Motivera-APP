@@ -15,6 +15,9 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000000c0', 'rbac-hq@example.invalid');
 
 select create_tenant_with_owner('A Holding', 'rbac-a', '00000000-0000-4000-a000-0000000000a0');
+-- Signup seeds no roles or organization since 2026-12-16; this test keeps the old starting point.
+select private.seed_tenant_roles(id) from public.tenants where slug = 'rbac-a';
+insert into public.organizations (tenant_id, name) select id, name from public.tenants where slug = 'rbac-a';
 -- B with a fixed id so tests can target it directly.
 insert into public.tenants (id, name, slug, owner_user_id)
 values ('10000000-0000-4000-a000-0000000000b0', 'B Lojistik', 'rbac-b', '00000000-0000-4000-a000-0000000000b0');
@@ -47,9 +50,9 @@ insert into public.hq_staff (user_id) values ('00000000-0000-4000-a000-000000000
 -- 1-3: setup rules (as postgres)
 select results_eq(
   $$select count(*)::int from public.roles r join public.tenants t on t.id = r.tenant_id
-    where t.slug = 'rbac-a' and r.name in ('İK', 'Finans', 'Yönetici', 'Çalışan')$$,
-  $$values (4)$$,
-  'signup seeds the four template roles'
+    where t.slug = 'rbac-a' and r.name = 'Firma Sahibi'$$,
+  $$values (1)$$,
+  'tenant creation gives the owner the Firma Sahibi role'
 );
 select throws_ok(
   $$select create_tenant_with_owner('Sahte', 'kayit', '00000000-0000-4000-a000-0000000000b0')$$,
@@ -82,8 +85,8 @@ select is_empty(
 );
 select results_eq(
   $$select count(*)::int from public.roles$$,
-  $$values (5)$$,
-  'HR reads all five roles of A'
+  $$values (6)$$,
+  'HR reads all six roles of A (Firma Sahibi, four fixtures, Ayarlar)'
 );
 select lives_ok(
   $$insert into public.roles (tenant_id, name)

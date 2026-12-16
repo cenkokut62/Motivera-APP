@@ -11,6 +11,9 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000005a0', 'plans-admin@example.invalid'),
   ('00000000-0000-4000-a000-0000000005c0', 'plans-owner@example.invalid');
 select create_tenant_with_owner('Toros Gıda', 'plans-test-a', '00000000-0000-4000-a000-0000000005c0');
+-- Signup seeds no roles or organization since 2026-12-16; this test keeps the old starting point.
+select private.seed_tenant_roles(id) from public.tenants where slug = 'plans-test-a';
+insert into public.organizations (tenant_id, name) select id, name from public.tenants where slug = 'plans-test-a';
 select add_hq_staff('00000000-0000-4000-a000-0000000005a0',
   array[(select id from public.hq_roles where name = 'Yönetici')], null);
 

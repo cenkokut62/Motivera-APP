@@ -13,6 +13,9 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000004c0', 'hqt-owner@example.invalid'),
   ('00000000-0000-4000-a000-0000000004e0', 'hqt-staff@example.invalid');
 select create_tenant_with_owner('Ege Lojistik', 'hqt-test-a', '00000000-0000-4000-a000-0000000004c0');
+-- Signup seeds no roles or organization since 2026-12-16; this test keeps the old starting point.
+select private.seed_tenant_roles(id) from public.tenants where slug = 'hqt-test-a';
+insert into public.organizations (tenant_id, name) select id, name from public.tenants where slug = 'hqt-test-a';
 
 insert into public.hq_roles (id, name) values
   ('20000000-0000-4000-a000-0000000004b0', 'Firma izleme'),

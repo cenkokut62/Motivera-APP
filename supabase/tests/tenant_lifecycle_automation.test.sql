@@ -12,8 +12,17 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000007b0', 'life-owner-b@example.invalid'),
   ('00000000-0000-4000-a000-0000000007c0', 'life-owner-c@example.invalid');
 select create_tenant_with_owner('Anadolu Gıda', 'life-test-a', '00000000-0000-4000-a000-0000000007a0');
+-- Signup seeds no roles or organization since 2026-12-16; this test keeps the old starting point.
+select private.seed_tenant_roles(id) from public.tenants where slug = 'life-test-a';
+insert into public.organizations (tenant_id, name) select id, name from public.tenants where slug = 'life-test-a';
 select create_tenant_with_owner('Bursa Makine', 'life-test-b', '00000000-0000-4000-a000-0000000007b0');
+-- Signup seeds no roles or organization since 2026-12-16; this test keeps the old starting point.
+select private.seed_tenant_roles(id) from public.tenants where slug = 'life-test-b';
+insert into public.organizations (tenant_id, name) select id, name from public.tenants where slug = 'life-test-b';
 select create_tenant_with_owner('Çukurova Tarım', 'life-test-c', '00000000-0000-4000-a000-0000000007c0');
+-- Signup seeds no roles or organization since 2026-12-16; this test keeps the old starting point.
+select private.seed_tenant_roles(id) from public.tenants where slug = 'life-test-c';
+insert into public.organizations (tenant_id, name) select id, name from public.tenants where slug = 'life-test-c';
 
 -- a: trial ended an hour ago. b: locked 31 days ago. c: trial with 7.5 days left (day 7 of 14).
 update public.tenants set trial_ends_at = now() - interval '1 hour' where slug = 'life-test-a';
