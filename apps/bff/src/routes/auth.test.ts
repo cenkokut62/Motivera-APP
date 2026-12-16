@@ -28,6 +28,7 @@ function setup(overrides: Partial<AuthBackend> = {}) {
     finishTempCode: vi.fn(async () => undefined),
     hasMobileCard: vi.fn(async () => true),
     resendTempCode: vi.fn(async () => null),
+    resetPasswordCode: vi.fn(async () => null),
     markNotified: vi.fn(async () => undefined),
     ...overrides,
   };
@@ -410,6 +411,60 @@ describe("POST /v1/auth/mobile/resend-code", () => {
     const { app, resendTempCode } = resendSetup(false);
     expect((await post(app, "/v1/auth/mobile/resend-code", body)).status).toBe(400);
     expect(resendTempCode).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("POST /v1/auth/mobile/forgot-password (PR 2.4c)", () => {
+  const body = { phone: "+905321234567", turnstileToken: "token" };
+  const person = (userId: string) => ({
+    userId,
+    phone: "905321234567",
+    tenantName: "Kaya Tekstil",
+  });
+
+  function forgotSetup(reset: boolean) {
+    const sms = vi.fn(async () => "556");
+    const auth = {
+      resetPasswordCode: vi.fn(async () => (reset ? person("u3") : null)),
+      resendTempCode: vi.fn(async () => person("u4")),
+      markNotified: vi.fn(async () => undefined),
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ success: true }))),
+    );
+    const app = createApp({
+      signup: null,
+      auth: auth as unknown as AuthBackend,
+      sendMail: null,
+      sendSms: sms,
+      turnstileSecret: "ts",
+      tempCodeSecret: "test-secret",
+      allowedOrigins: [],
+      panelUrl: "https://panel.motivera.app",
+    });
+    return { app, sms, auth };
+  }
+
+  it("sends a 30-minute reset code to an account with a password", async () => {
+    const { app, sms, auth } = forgotSetup(true);
+    expect((await post(app, "/v1/auth/mobile/forgot-password", body)).status).toBe(200);
+    await vi.waitFor(() => expect(auth.markNotified).toHaveBeenCalledWith("u3", null, "556"));
+    expect(sms).toHaveBeenCalledWith(
+      "+905321234567",
+      expect.stringMatching(/şifre yenileme kodunuz: \d{6} \(30 dakika geçerli\)/),
+    );
+    expect(auth.resendTempCode).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it("an account still waiting for its password gets its first-login code", async () => {
+    const { app, sms } = forgotSetup(false);
+    expect((await post(app, "/v1/auth/mobile/forgot-password", body)).status).toBe(200);
+    await vi.waitFor(() =>
+      expect(sms).toHaveBeenCalledWith("+905321234567", expect.stringMatching(/geçici kodunuz/)),
+    );
     vi.unstubAllGlobals();
   });
 });

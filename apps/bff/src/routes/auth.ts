@@ -53,6 +53,11 @@ export interface AuthBackend {
     phone: string,
     codeHash: string,
   ): Promise<{ userId: string; phone: string; tenantName: string } | null>;
+  /** 30-minute reset code for an account that has a password and a card, else null (PR 2.4c). */
+  resetPasswordCode(
+    phone: string,
+    codeHash: string,
+  ): Promise<{ userId: string; phone: string; tenantName: string } | null>;
   markNotified(userId: string, error: "send_failed" | null, smsOrderId?: string): Promise<void>;
   /** The tenant name when this session has panel.access in the tenant, else null. */
   panelAccess(accessToken: string, slug: string): Promise<string | null>;
@@ -247,35 +252,48 @@ export function authRoutes(
     });
   });
 
-  // "Kodu tekrar gönder": only accounts still waiting for their password. Always ok, so it never
-  // tells whether a number has an account; the SMS goes out after the answer.
-  app.post("/mobile/resend-code", async (c) => {
-    if (!turnstileSecret || !tempCodeSecret || !sendSms)
-      return c.json({ error: "unavailable" }, 503);
-    const parsed = resendCodeSchema.safeParse(await c.req.json().catch(() => null));
-    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
-    const ip = clientIp((n) => c.req.header(n));
-    if (!(await verifyTurnstile(turnstileSecret, parsed.data.turnstileToken, ip)))
-      return c.json(CAPTCHA_FIELD, 400);
-    const { phone } = parsed.data;
-    if (!resendIpLimit(ip) || !resendPhoneLimit(phone)) return c.json({ ok: true });
-    void (async () => {
-      const code = newTempCode();
-      const issued = await backend!.resendTempCode(phone, tempCodeHash(tempCodeSecret, code));
-      if (!issued) return;
-      try {
-        const orderId = await sendSms(
-          `+${issued.phone.replace(/^\+/, "")}`,
-          `${issued.tenantName} personel hesabınız için yeni geçici kodunuz: ${code} (7 gün geçerli). Kodu kimseyle paylaşmayın.`,
-        );
-        await backend!.markNotified(issued.userId, null, orderId);
-      } catch (err) {
-        console.error("account_sms_failed", (err as Error).message);
-        await backend!.markNotified(issued.userId, "send_failed");
-      }
-    })().catch((err: Error) => console.error("resend_code_failed", err.message));
-    return c.json({ ok: true });
-  });
+  /**
+   * "Kodu tekrar gönder" and "Şifremi unuttum" (PR 2.4a, 2.4c): a code by SMS, signed in with
+   * /mobile/login like the first-login code. Both share the limits (3 per number, 10 per IP an
+   * hour) and always answer ok, so they never tell whether a number has an account; the SMS goes
+   * out after the answer. With reset, an account without a password gets its first-login code.
+   */
+  function smsCodeRoute(reset: boolean) {
+    return async (c: Context) => {
+      if (!turnstileSecret || !tempCodeSecret || !sendSms)
+        return c.json({ error: "unavailable" }, 503);
+      const parsed = resendCodeSchema.safeParse(await c.req.json().catch(() => null));
+      if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
+      const ip = clientIp((n) => c.req.header(n));
+      if (!(await verifyTurnstile(turnstileSecret, parsed.data.turnstileToken, ip)))
+        return c.json(CAPTCHA_FIELD, 400);
+      const { phone } = parsed.data;
+      if (!resendIpLimit(ip) || !resendPhoneLimit(phone)) return c.json({ ok: true });
+      void (async () => {
+        const code = newTempCode();
+        const hash = tempCodeHash(tempCodeSecret, code);
+        const resetFor = reset ? await backend!.resetPasswordCode(phone, hash) : null;
+        const issued = resetFor ?? (await backend!.resendTempCode(phone, hash));
+        if (!issued) return;
+        try {
+          const orderId = await sendSms(
+            `+${issued.phone.replace(/^\+/, "")}`,
+            resetFor
+              ? `${issued.tenantName} personel hesabınız için şifre yenileme kodunuz: ${code} (30 dakika geçerli). Kodu kimseyle paylaşmayın.`
+              : `${issued.tenantName} personel hesabınız için yeni geçici kodunuz: ${code} (7 gün geçerli). Kodu kimseyle paylaşmayın.`,
+          );
+          await backend!.markNotified(issued.userId, null, orderId);
+        } catch (err) {
+          console.error("account_sms_failed", (err as Error).message);
+          await backend!.markNotified(issued.userId, "send_failed");
+        }
+      })().catch((err: Error) => console.error("sms_code_failed", err.message));
+      return c.json({ ok: true });
+    };
+  }
+
+  app.post("/mobile/resend-code", smsCodeRoute(false));
+  app.post("/mobile/forgot-password", smsCodeRoute(true));
 
   app.post("/set-password", async (c) => {
     if (!setPasswordLimit(clientIp((n) => c.req.header(n))))

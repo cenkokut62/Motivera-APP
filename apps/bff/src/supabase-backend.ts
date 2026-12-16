@@ -175,6 +175,16 @@ export function createSupabaseAuthBackend(
       return data.length > 0;
     },
 
+    async resetPasswordCode(phone, codeHash) {
+      const { data, error } = await admin
+        .rpc("reset_code_by_phone", { p_phone: phone, p_code_hash: codeHash })
+        .maybeSingle<{ user_id: string; phone: string; tenant_name: string }>();
+      if (error) throw error;
+      return data
+        ? { userId: data.user_id, phone: data.phone, tenantName: data.tenant_name }
+        : null;
+    },
+
     async resendTempCode(phone, codeHash) {
       const { data, error } = await admin
         .rpc("resend_temp_code", { p_phone: phone, p_code_hash: codeHash })

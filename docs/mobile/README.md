@@ -9,9 +9,8 @@ Bu bölüm `motivera-mobile` deposunu açacak oturum içindir. Ayrıntı bu dosy
 - **Kimin için:** Personel kartı olan herkes, yetkililer dahil (CLAUDE.md kural 5). Kişi başına tek hesap; giriş telefon + şifre, SMS yalnızca ilk girişte ve şifre unutulunca.
 - **Teknoloji:** Expo (React Native, TypeScript), `@supabase/supabase-js` yalnızca yayınlanabilir anahtarla. `service_role` ve diğer gizli anahtarlar mobile asla girmez. Oturumun cihazın güvenli deposunda tutulması önerilir (ör. `expo-secure-store`); kütüphane seçimi mobil depoda onaylanır.
 - **Arayüz:** Metinler Türkçe, kod İngilizce. Renk ve yazı tipleri `brand/` ve `design-system/motivera/MASTER.md`'den gelir; açık ve koyu tema, `prefers-reduced-motion` karşılığı (Reduce Motion) desteklenir. CLAUDE.md'deki "yapay zeka tasarımı" yasakları mobil için de geçerlidir.
-- **Hazır olan backend:** giriş, ilk giriş kodu ve şifre belirleme, kodu tekrar gönderme (aşağıda "Giriş"); firma seçimi (`tenants`), yetkiler (`my_permissions`) ve anlık yetki kanalı; özel nitelikli veri rızası.
+- **Hazır olan backend:** giriş, ilk giriş kodu ve şifre belirleme, kodu tekrar gönderme, şifremi unuttum (aşağıda "Giriş"); kendi kartını görme ve acil durum kişisi, dil, sertifika düzenleme ("Kendi kartım"); firma seçimi (`tenants`), yetkiler (`my_permissions`) ve anlık yetki kanalı; özel nitelikli veri rızası.
 - **Henüz olmayan backend (mobil bunları bekler):**
-  - PR 2.4c: mobilde "Şifremi unuttum" (SMS kodu).
   - İzin, avans, talep, duyuru, belge modülleri ve flow motoru (karar dokümanı yol haritası).
 - **İlk ekranlar için öneri sırası:** açılış ve Turnstile WebView → telefon + şifre/kod girişi → şifre belirleme → firma seçimi (birden çok firma varsa) → aydınlatma ve rıza metinleri → boş ana sayfa (yetkiye göre menü).
 - **Kural:** Backend'de mobili etkileyen her değişiklik bu dosyayı aynı PR'da günceller; mobil API sürümlü ve geriye uyumludur (CLAUDE.md kural 6).
@@ -81,8 +80,11 @@ Mobil giriş **BFF üzerinden** yapılır; mobil Supabase Auth'a doğrudan şifr
 3. "Kodu tekrar gönder": `POST /v1/auth/mobile/resend-code` gövde `{ "phone", "turnstileToken" }`.
    - `200 { "ok": true }` her zaman (numaranın hesabı olsun olmasın). Kod yalnızca şifresini henüz belirlememiş hesaba SMS'le gider; eski kod geçersiz olur. Numara başına saatte en fazla 3 SMS.
    - `400` Turnstile başarısız, `503` sunucuda SMS veya Turnstile ayarı yok.
+4. "Şifremi unuttum" (PR 2.4c): `POST /v1/auth/mobile/forgot-password` gövde `{ "phone", "turnstileToken" }`. Cevaplar ve sınırlar 3. adımla aynıdır (sınır iki uç arasında ortaktır).
+   - Şifresi olan hesaba 30 dakika geçerli şifre yenileme kodu SMS'le gider; şifresini henüz belirlememiş hesaba ilk giriş kodu yeniden gider.
+   - Kişi kodu 1. adımda `password` alanına yazar, `set_password` biletini alır ve 2. adımla yeni şifresini belirler. Eski şifre, yeni şifre belirlenene kadar çalışmaya devam eder.
 
-Toplam 10 hatalı denemede kod iptal edilir; kişi "Kodu tekrar gönder" ile veya İK karttan yeni kod alır. Giriş numarası kartın cep telefonudur; şifre belirlendikten sonra kart numarası değişirse İK "Giriş numarasını güncelle" ile taşır, o zamana kadar eski numara geçerlidir. Mobilde "Şifremi unuttum" SMS koduyla çalışacaktır (karar 2026-12-16); uç PR 2.4c'de gelir, o zamana kadar ekran yalnızca tasarlanır. Eski `POST /v1/auth/temp-login` geriye uyumluluk için durur; yeni istemci kullanmaz.
+Toplam 10 hatalı denemede kod iptal edilir; kişi "Kodu tekrar gönder" ile veya İK karttan yeni kod alır. Giriş numarası kartın cep telefonudur; şifre belirlendikten sonra kart numarası değişirse İK "Giriş numarasını güncelle" ile taşır, o zamana kadar eski numara geçerlidir. Eski `POST /v1/auth/temp-login` geriye uyumluluk için durur; yeni istemci kullanmaz.
 
 ## Kendi kartım (PR 2.4b)
 
@@ -107,6 +109,8 @@ Engellilik, kan grubu ve sağlık muayenesi tarihi için firma ayarı (`tenants.
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-16** — Şifremi unuttum (PR 2.4c): yeni `POST /v1/auth/mobile/forgot-password` (yukarıda, 4. adım). Kod girişi ve şifre belirleme ilk girişle aynı uçlardır. Geriye uyumlu.
 
 - **2026-12-16** — Kendi kartım (PR 2.4b): kart sahibi rolsüz kendi `employees`, `employee_personal`, `employee_languages`, `employee_certificates` satırlarını ve fotoğrafını okur; dil ve sertifikalarını düzenler; yeni `rpc('set_my_emergency_contact')`. Geriye uyumlu.
 
