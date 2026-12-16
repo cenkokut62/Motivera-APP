@@ -29,6 +29,8 @@ export interface AppDeps {
   sendMail: SendMail | null;
   sendSms: SendSms | null;
   smsHookSecret?: string;
+  /** Cloudflare Turnstile secret, for calls Supabase Auth does not check (mobile code resend). */
+  turnstileSecret?: string;
   /** Secret path segment of the İleti Merkezi delivery-report webhook. */
   smsReportToken?: string;
   allowedOrigins: string[];
@@ -56,7 +58,16 @@ export function createApp(deps: AppDeps) {
   app.use("/v1/auth/*", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
   app.route(
     "/v1/auth",
-    authRoutes(deps.auth, deps.sendMail, deps.panelUrl, hqUrl, deps.now, deps.tempCodeSecret),
+    authRoutes(
+      deps.auth,
+      deps.sendMail,
+      deps.panelUrl,
+      hqUrl,
+      deps.now,
+      deps.tempCodeSecret,
+      deps.sendSms,
+      deps.turnstileSecret,
+    ),
   );
   app.use(
     "/v1/tenants/*",

@@ -23,6 +23,7 @@ export const ACCOUNT_ERRORS: Record<string, string> = {
   "429": "Kısa sürede çok fazla istek gönderildi. Biraz sonra tekrar deneyin.",
   "503": "Hesap işlemleri şu an kullanılamıyor. Biraz sonra tekrar deneyin.",
   account_conflict: "Bu e-posta veya telefon başka bir hesaba ait.",
+  phone_taken: "Karttaki numara başka bir hesapta kayıtlı. Numarayı kontrol edin.",
 };
 
 /** POST to the BFF with the panel session. */

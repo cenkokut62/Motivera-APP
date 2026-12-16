@@ -431,6 +431,22 @@ export function EmployeeCardView({
     panel.refresh();
   }
 
+  async function updateLoginPhone() {
+    setSending(true);
+    const { status, data: r } = await accountPost<{ ok?: boolean; error?: string }>(
+      `/v1/tenants/${encodeURIComponent(panel.slug)}/employees/${employee!.id}/login-phone`,
+    );
+    setSending(false);
+    if (!r.ok)
+      return toast.error("Giriş numarası güncellenemedi", {
+        description: ACCOUNT_ERRORS[r.error ?? String(status)] ?? "Tekrar deneyin.",
+      });
+    toast.success("Giriş numarası güncellendi", {
+      description: "Kişi mobilde artık karttaki numarayla girer.",
+    });
+    panel.refresh();
+  }
+
   async function confirmHireDate() {
     const { error } = await supabase
       .from("employees")
@@ -847,7 +863,7 @@ export function EmployeeCardView({
                           type="button"
                           variant="ghost"
                           size="sm"
-                          onClick={sendCode}
+                          onClick={"phone" in account ? updateLoginPhone : sendCode}
                           disabled={sending}
                           title={account.note}
                         >
@@ -1116,7 +1132,15 @@ export function EmployeeCardView({
 function accountState(a: AccountInfo | undefined, left: boolean, canSend: boolean) {
   if (!a?.has_account) return { label: "Yok", note: "Kart hesap açılışından önce oluşturuldu." };
   if (a.password_set)
-    return { label: "Açık", tone: "success" as const, note: "Şifresini belirledi." };
+    return a.login_phone_differs
+      ? {
+          label: "Açık",
+          tone: "warning" as const,
+          note: "Giriş numarası karttaki cep telefonundan farklı. Kişi mobilde eski numarayla girer.",
+          action: canSend && !left ? "Giriş numarasını güncelle" : undefined,
+          phone: true,
+        }
+      : { label: "Açık", tone: "success" as const, note: "Şifresini belirledi." };
   const expired = !a.code_expires_at || new Date(a.code_expires_at) < new Date();
   const base =
     a.notify_error === "no_email"

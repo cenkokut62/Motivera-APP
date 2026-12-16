@@ -9,7 +9,7 @@ Expo uygulaması (`motivera-mobile` deposu) için backend sözleşmesi. Backend'
 
 ## Güvenlik doğrulaması (CAPTCHA)
 
-Supabase Auth CAPTCHA (Cloudflare Turnstile) açıktır. **Mobil dahil her Auth çağrısı** (`signInWithPassword`, `signInWithOtp`, `verifyOtp`, şifre sıfırlama) `options.captchaToken` ister; token olmadan `captcha_failed` hatası döner.
+Supabase Auth CAPTCHA (Cloudflare Turnstile) açıktır. Doğrudan Auth çağrıları (`signInWithOtp`, `verifyOtp`, şifre sıfırlama) `options.captchaToken` ister; token olmadan `captcha_failed` hatası döner. Mobil giriş ve kod isteği BFF'e `turnstileToken` alanıyla gider.
 
 - Mobil uygulama Turnstile'ı bir WebView içinde gösterir (site key: GitHub değişkeni `TURNSTILE_SITE_KEY` ile aynı) ve dönen token'ı Auth çağrısına ekler.
 - Token tek kullanımlıktır ve yaklaşık 5 dakika geçerlidir; her denemede yenilenir.
@@ -49,22 +49,26 @@ Yetki kontrolü sunucudadır (RLS ve `private.has_permission`); mobil yalnızca 
 
 Birden fazla `tenants` satırı dönerse firma seçim ekranı gösterilir (karar dokümanı §13).
 
-## İlk giriş: geçici kod (PR 2.5c)
+## Giriş (PR 2.4a)
 
-Personel kartı açılınca hesap da açılır; kişiye 6 haneli geçici kod gider (7 gün, tek kullanımlık). Hesabın şifresi rastgeledir; kişi kodla girip kendi şifresini belirler.
+Mobil giriş **BFF üzerinden** yapılır; mobil Supabase Auth'a doğrudan şifreyle bağlanmaz. Oturum alındıktan sonra `supabase.auth.setSession({ access_token, refresh_token })` ile Supabase istemcisine verilir; yenileme Supabase istemcisindedir.
 
-1. `POST /v1/auth/temp-login` gövde `{ "phone": "+905321234567", "code": "482913", "turnstileToken": "..." }`.
-   - `200 { "status": "set_password", "ticket": "<43 karakter>" }`: kod doğru. Oturum verilmez.
-   - `401 { "error": "invalid_credentials" }`: kod yanlış, süresi dolmuş, iptal edilmiş veya numara kayıtlı değil (hepsi aynı cevap).
+1. `POST /v1/auth/mobile/login` gövde `{ "phone": "+905321234567", "password": "...", "turnstileToken": "..." }`. İlk girişte `password` alanına SMS'le gelen 6 haneli geçici kod yazılır.
+   - `200 { "session": { "access_token", "refresh_token" } }`: şifre doğru ve kişinin ayrılmamış bir personel kartı var.
+   - `200 { "status": "set_password", "ticket": "<43 karakter>" }`: geçici kod doğru. Oturum verilmez; 2. adıma geçilir.
+   - `401 { "error": "invalid_credentials" }`: şifre veya kod yanlış, süresi dolmuş, iptal edilmiş ya da numara kayıtlı değil (hepsi aynı cevap).
+   - `403 { "error": "no_card" }`: hesap var ama personel kartı yok veya kart ayrıldı. Açılan oturum kapatılır.
    - `429 { "error": "locked", "until": "<ISO>" }`: 5 hatalı denemede 15 dakika kilit. `429 { "error": "rate_limited" }`: IP sınırı.
    - `400 { "error": "validation", "fields": {...} }`: biçim hatası veya Turnstile başarısız.
 2. `POST /v1/auth/set-password` gövde `{ "ticket": "...", "password": "..." }` (bilet 10 dakika geçerli). Şifre kuralı: en az 10 karakter, büyük/küçük harf ve rakam.
-   - `200 { "ok": true }`: şifre belirlendi, kod ve bilet silindi.
+   - `200 { "ok": true }`: şifre belirlendi, kod ve bilet silindi. Ardından 1. adım yeni şifreyle tekrarlanır.
    - `400 { "error": "invalid_ticket" }`: bilet yok veya süresi doldu; kodla yeniden başlanır.
    - `400 { "error": "validation", "fields": { "password": "..." } }`.
-3. Sonra normal giriş: Supabase `signInWithPassword({ phone, password, options: { captchaToken } })`.
+3. "Kodu tekrar gönder": `POST /v1/auth/mobile/resend-code` gövde `{ "phone", "turnstileToken" }`.
+   - `200 { "ok": true }` her zaman (numaranın hesabı olsun olmasın). Kod yalnızca şifresini henüz belirlememiş hesaba SMS'le gider; eski kod geçersiz olur. Numara başına saatte en fazla 3 SMS.
+   - `400` Turnstile başarısız, `503` sunucuda SMS veya Turnstile ayarı yok.
 
-Toplam 10 hatalı denemede kod iptal edilir; İK karttan yeni kod gönderir. **Uyarı:** Supabase'de telefonla girişin uçtan uca çalıştığı henüz doğrulanmadı; mobil uygulamayla PR 2.4'te test edilecek.
+Toplam 10 hatalı denemede kod iptal edilir; kişi "Kodu tekrar gönder" ile veya İK karttan yeni kod alır. Giriş numarası kartın cep telefonudur; şifre belirlendikten sonra kart numarası değişirse İK "Giriş numarasını güncelle" ile taşır, o zamana kadar eski numara geçerlidir. Mobilde şifre sıfırlama henüz yoktur. Eski `POST /v1/auth/temp-login` geriye uyumluluk için durur; yeni istemci kullanmaz.
 
 ## Özel nitelikli veri rızası (PR 2.2a-2)
 
@@ -77,9 +81,11 @@ Engellilik, kan grubu ve sağlık muayenesi tarihi için firma ayarı (`tenants.
 
 ## Web paneli girişi (mobili etkilemez)
 
-Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde Supabase Auth'a telefon + şifre ile doğrudan bağlanır. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
+Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-16** — Mobil giriş BFF üzerinden (PR 2.4a): yeni `POST /v1/auth/mobile/login`, `POST /v1/auth/mobile/resend-code` (yukarıda). Mobil artık `signInWithPassword` çağırmaz; BFF'in verdiği oturumu `setSession` ile kullanır. `rpc('employee_account')` sonuna `login_phone_differs` eklendi (yalnızca web). Web için `POST /v1/tenants/{slug}/employees/{id}/login-phone`. `temp-login` kalır. Geriye uyumlu.
 
 - **2026-12-16** — Bir numara, bir kişi: yeni `rpc('phone_in_use', {p_tenant_id, p_phone, p_employee_id?, p_email?})` (yalnızca web paneli kart formu). Şifresi belirlenmemiş hesapta karttaki numara değişince `auth.users.phone` da değişir; mobil telefonla girişte kartın güncel numarası geçerlidir. Mobil ilk girişte ek doğrulama sorusu yoktur. Geriye uyumlu.
 

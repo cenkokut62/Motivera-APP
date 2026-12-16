@@ -38,6 +38,21 @@ export const setPasswordSchema = z.object({
   password: passwordSchema,
 });
 
+const mobilePhone = z.string().regex(/^\+[1-9]\d{7,14}$/, "Geçerli bir telefon numarası yazın");
+
+/** Mobile sign-in (BFF POST /v1/auth/mobile/login): the password, or the 6-digit temporary code. */
+export const mobileLoginSchema = z.object({
+  phone: mobilePhone,
+  password: z.string().min(1, "Şifrenizi yazın").max(128),
+  turnstileToken: z.string().min(1, "Güvenlik doğrulamasını tamamlayın"),
+});
+
+/** "Kodu tekrar gönder" on mobile (BFF POST /v1/auth/mobile/resend-code). */
+export const resendCodeSchema = z.object({
+  phone: mobilePhone,
+  turnstileToken: z.string().min(1, "Güvenlik doğrulamasını tamamlayın"),
+});
+
 /** Mobile sign-in with the temporary code (BFF POST /v1/auth/temp-login). */
 export const tempLoginSchema = z.object({
   phone: z.string().regex(/^\+[1-9]\d{7,14}$/, "Geçerli bir telefon numarası yazın"),

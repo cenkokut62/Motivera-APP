@@ -26,6 +26,9 @@ function setup(overrides: Partial<AuthBackend> = {}) {
     ticketUser: vi.fn(async () => null),
     setPassword: vi.fn(async () => "ok" as const),
     finishTempCode: vi.fn(async () => undefined),
+    hasMobileCard: vi.fn(async () => true),
+    resendTempCode: vi.fn(async () => null),
+    markNotified: vi.fn(async () => undefined),
     ...overrides,
   };
   const sendMail = vi.fn(async () => undefined);
@@ -319,5 +322,94 @@ describe("POST /v1/auth/set-password", () => {
     const res = await post(app, "/v1/auth/set-password", { ticket, password: "123456" });
     expect(res.status).toBe(400);
     expect(backend.finishTempCode).not.toHaveBeenCalled();
+  });
+});
+
+describe("mobile sign-in (PR 2.4a)", () => {
+  const mobile = { phone: "+905321234567", password: "Guvenli2026Sifre", turnstileToken: "token" };
+
+  it("returns a session for a card holder", async () => {
+    const { app, backend } = setup();
+    const res = await post(app, "/v1/auth/mobile/login", mobile);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ session: { access_token: "at", refresh_token: "rt" } });
+    expect(backend.signIn).toHaveBeenCalledWith({
+      phone: mobile.phone,
+      password: mobile.password,
+      captchaToken: "token",
+    });
+  });
+
+  it("an account without a card gets no session", async () => {
+    const { app, backend } = setup({ hasMobileCard: vi.fn(async () => false) });
+    const res = await post(app, "/v1/auth/mobile/login", mobile);
+    expect(res.status).toBe(403);
+    expect(backend.signOut).toHaveBeenCalledWith("at");
+  });
+
+  it("the temporary code in the password field asks for a new password", async () => {
+    const { app } = setup({
+      signIn: vi.fn(async () => ({ error: "invalid_credentials" as const })),
+      verifyTempCode: vi.fn(async () => "ok" as const),
+    });
+    const res = await post(app, "/v1/auth/mobile/login", { ...mobile, password: "482913" });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ status: "set_password" });
+  });
+});
+
+describe("POST /v1/auth/mobile/resend-code", () => {
+  const body = { phone: "+905321234567", turnstileToken: "token" };
+
+  function resendSetup(captcha = true) {
+    const sms = vi.fn(async () => "555");
+    const resendTempCode = vi.fn(async () => ({
+      userId: "u2",
+      phone: "905321234567",
+      tenantName: "Kaya Tekstil",
+    }));
+    const markNotified = vi.fn(async () => undefined);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ success: captcha }))),
+    );
+    const app = createApp({
+      signup: null,
+      auth: { resendTempCode, markNotified } as unknown as AuthBackend,
+      sendMail: null,
+      sendSms: sms,
+      turnstileSecret: "ts",
+      tempCodeSecret: "test-secret",
+      allowedOrigins: [],
+      panelUrl: "https://panel.motivera.app",
+    });
+    return { app, sms, resendTempCode, markNotified };
+  }
+
+  it("sends a new code by SMS and stores its order id", async () => {
+    const { app, sms, markNotified } = resendSetup();
+    const res = await post(app, "/v1/auth/mobile/resend-code", body);
+    expect(res.status).toBe(200);
+    await vi.waitFor(() => expect(markNotified).toHaveBeenCalledWith("u2", null, "555"));
+    expect(sms).toHaveBeenCalledWith(
+      "+905321234567",
+      expect.stringMatching(/^Kaya Tekstil personel hesabınız için yeni geçici kodunuz: \d{6} /),
+    );
+    vi.unstubAllGlobals();
+  });
+
+  it("a fourth request in an hour sends nothing but still answers ok", async () => {
+    const { app, resendTempCode } = resendSetup();
+    for (let i = 0; i < 4; i++)
+      expect((await post(app, "/v1/auth/mobile/resend-code", body)).status).toBe(200);
+    await vi.waitFor(() => expect(resendTempCode).toHaveBeenCalledTimes(3));
+    vi.unstubAllGlobals();
+  });
+
+  it("a failed captcha is refused before anything is issued", async () => {
+    const { app, resendTempCode } = resendSetup(false);
+    expect((await post(app, "/v1/auth/mobile/resend-code", body)).status).toBe(400);
+    expect(resendTempCode).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 });

@@ -74,6 +74,7 @@ const app = createApp({
   sendMail: createMailer(env.RESEND_API_KEY),
   sendSms: createSmsSender(env),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || undefined,
+  turnstileSecret: env.TURNSTILE_SECRET_KEY || undefined,
   smsReportToken: env.ILETIMERKEZI_WEBHOOK_TOKEN || undefined,
   allowedOrigins: (env.ALLOWED_ORIGINS ?? "")
     .split(",")

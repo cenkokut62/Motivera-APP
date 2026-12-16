@@ -164,6 +164,36 @@ export function createSupabaseAuthBackend(
       throw error;
     },
 
+    async hasMobileCard(userId) {
+      const { data, error } = await admin
+        .from("employees")
+        .select("id")
+        .eq("user_id", userId)
+        .neq("status", "left")
+        .limit(1);
+      if (error) throw error;
+      return data.length > 0;
+    },
+
+    async resendTempCode(phone, codeHash) {
+      const { data, error } = await admin
+        .rpc("resend_temp_code", { p_phone: phone, p_code_hash: codeHash })
+        .maybeSingle<{ user_id: string; phone: string; tenant_name: string }>();
+      if (error) throw error;
+      return data
+        ? { userId: data.user_id, phone: data.phone, tenantName: data.tenant_name }
+        : null;
+    },
+
+    async markNotified(userId, err, smsOrderId) {
+      const { error } = await admin.rpc("mark_temp_code_notified", {
+        p_user_id: userId,
+        p_error: err,
+        p_sms_order_id: smsOrderId ?? null,
+      });
+      if (error) throw error;
+    },
+
     async finishTempCode(userId) {
       const { error } = await admin.rpc("finish_temp_code", { p_user_id: userId });
       if (error) throw error;
@@ -592,6 +622,16 @@ export function createSupabaseAccountsBackend(
         p_sms_order_id: smsOrderId ?? null,
       });
       if (error) throw error;
+    },
+
+    async setLoginPhone(actorId, tenantId, employeeId) {
+      const { data, error } = await admin.rpc("set_login_phone", {
+        p_actor: actorId,
+        p_tenant_id: tenantId,
+        p_employee_id: employeeId,
+      });
+      if (error) throw error;
+      return data as "ok" | "taken" | "not_found";
     },
 
     async recordSmsDelivery(orderId, status) {
