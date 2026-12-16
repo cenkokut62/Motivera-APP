@@ -22,6 +22,7 @@ import {
   LogOut,
   ShieldCheck,
   Users,
+  Smartphone,
 } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
@@ -51,6 +52,13 @@ const NAV: {
     icon: <Package />,
     permission: "hq.plans.manage",
     group: "Müşteriler",
+  },
+  {
+    to: "/mobil",
+    label: "Mobil uygulama",
+    icon: <Smartphone />,
+    permission: "hq.mobile.manage",
+    group: "Ürün",
   },
   { to: "/ekip", label: "HQ ekibi", icon: <Users />, permission: "hq.staff.view", group: "Ekip" },
   { to: "/roller", label: "Roller ve yetkiler", icon: <ShieldCheck />, group: "Ekip" },

@@ -8,6 +8,7 @@ import { type BillingBackend, billingRoutes, polarWebhookRoutes } from "./routes
 import { type LifecycleBackend, cronRoutes } from "./routes/cron";
 import { type PlansBackend, hqPlansRoutes } from "./routes/hq-plans";
 import { type HqStaffBackend, hqStaffRoutes } from "./routes/hq-staff";
+import { type MobileBackend, mobileRoutes } from "./routes/mobile";
 import { type SignupBackend, signupRoutes } from "./routes/signup";
 import { smsHookRoutes } from "./routes/sms-hook";
 import { smsReportRoutes } from "./routes/sms-report";
@@ -26,6 +27,7 @@ export interface AppDeps {
   polarWebhookSecret?: string;
   lifecycle?: LifecycleBackend | null;
   cronSecret?: string;
+  mobile?: MobileBackend | null;
   sendMail: SendMail | null;
   sendSms: SendSms | null;
   smsHookSecret?: string;
@@ -107,6 +109,7 @@ export function createApp(deps: AppDeps) {
       deps.polar ?? null,
     ),
   );
+  app.route("/v1/mobile", mobileRoutes(deps.mobile ?? null, deps.now));
   app.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret, deps.sendSms, deps.now));
   app.route("/v1/hooks/iletimerkezi", smsReportRoutes(deps.smsReportToken, deps.accounts ?? null));
 

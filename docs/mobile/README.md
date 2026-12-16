@@ -20,6 +20,18 @@ Bu bölüm `motivera-mobile` deposunu açacak oturum içindir. Ayrıntı bu dosy
 - Supabase URL: `https://ldjvptizivbtorntlgio.supabase.co`, yalnızca yayınlanabilir (publishable) anahtar. `service_role` mobilde asla bulunmaz.
 - BFF: `https://api.motivera.app/v1/...`. Sağlık kontrolü: `GET /health` → `{ "ok": true }`.
 
+## Sürüm kontrolü (PR 2.4f)
+
+Uygulama her açılışta, girişten önce sorar. Oturum ve Turnstile gerekmez.
+
+- `GET /v1/mobile/config?platform=ios&version=1.2.3` (`platform`: `ios` veya `android`; `version`: uygulamanın `x.y.z` sürümü).
+- `200 { "platform", "minVersion", "latestVersion", "storeUrl", "update" }`. `storeUrl` boş olabilir.
+  - `update: "required"`: sürüm minimumun altında. Uygulama kullanılmaz; tam ekran "Güncelleme gerekli" gösterilir, düğme `storeUrl`'e gider.
+  - `update: "available"`: son sürüm daha yeni. Kapatılabilir bir öneri gösterilir.
+  - `update: "none"`: bir şey gösterilmez.
+- `400 { "error": "validation" }` platform veya sürüm biçimi hatalı; `503` sunucu hazır değil. Ağ hatası veya `503`'te uygulama açılmaya devam eder (kullanıcı kilitlenmez).
+- Cevap 60 saniye önbelleğe alınır. HQ minimumu yükseltince en geç bir dakika içinde geçerli olur.
+
 ## Güvenlik doğrulaması (CAPTCHA)
 
 Supabase Auth CAPTCHA (Cloudflare Turnstile) açıktır. Doğrudan Auth çağrıları (`signInWithOtp`, `verifyOtp`, şifre sıfırlama) `options.captchaToken` ister; token olmadan `captcha_failed` hatası döner. Mobil giriş ve kod isteği BFF'e `turnstileToken` alanıyla gider.
@@ -116,6 +128,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-16** — Sürüm kontrolü (PR 2.4f): yeni `GET /v1/mobile/config` (yukarıda, "Sürüm kontrolü"). Geriye uyumlu.
 - **2026-12-16** — Mobil Turnstile sayfası: `https://motivera.app/mobil/dogrulama` (yukarıda, "Güvenlik doğrulaması"). Kod isteğinde IP sınırı saatte 10 olarak netleşti (karar §16). API değişmedi.
 - **2026-12-16** — Şifremi değiştir (PR 2.4d): yeni `POST /v1/auth/change-password` (Giriş, 5. adım). Geriye uyumlu.
 - **2026-12-16** — Şifremi unuttum (PR 2.4c): yeni `POST /v1/auth/mobile/forgot-password` (yukarıda, 4. adım). Kod girişi ve şifre belirleme ilk girişle aynı uçlardır. Geriye uyumlu.

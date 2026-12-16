@@ -9,6 +9,7 @@ import {
   createSupabaseBackend,
   createSupabaseBillingBackend,
   createSupabaseLifecycleBackend,
+  createSupabaseMobileBackend,
   createSupabaseHqStaffBackend,
   createSupabasePlansBackend,
 } from "./supabase-backend";
@@ -63,6 +64,9 @@ const app = createApp({
     ? createSupabaseLifecycleBackend(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!)
     : null,
   cronSecret: env.CRON_SECRET || undefined,
+  mobile: supabaseReady
+    ? createSupabaseMobileBackend(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!)
+    : null,
   accounts: supabaseReady
     ? createSupabaseAccountsBackend(
         env.SUPABASE_URL!,

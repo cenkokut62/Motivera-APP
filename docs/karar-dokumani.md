@@ -378,7 +378,7 @@ Tüm modüller flow motoru üzerinde kurulur.
   - Gerçek zamanlı kanallar
   - Push bildirim kaydı ve deep link şeması
   - Dinamik form tanımının mobilde çizimi
-  - Sürüm uyumu ve zorunlu güncelleme
+  - Sürüm uyumu ve zorunlu güncelleme. **PR 2.4f:** HQ "Mobil uygulama" sayfasında (`hq.mobile.manage`) iOS ve Android için minimum ve son sürümü ve mağaza adresini ayarlar (`mobile_app_versions`). Uygulama açılışta `GET /v1/mobile/config` sorar; minimumun altındaysa durur ve mağazaya yönlendirir, son sürümün altındaysa güncelleme önerir. Başlangıç değeri `0.0.0`'dır, yani HQ ayarlayana kadar hiçbir sürüm engellenmez.
   - Değişiklik günlüğü (her API değişikliği tarihli)
 - **Kural:** Backend'de yapılan her değişiklikte mobil doküman aynı anda güncellenir. Bu kural `CLAUDE.md` dosyasına kalıcı talimat olarak yazılır.
 - **Firma tespiti:** Kullanıcı telefonunu veya e-postasını girer, sistem firmasını bulur. Birden fazla firmada kaydı varsa seçim ekranı çıkar.
