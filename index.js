@@ -37013,7 +37013,11 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
     const key = email3 ?? phone;
     const lockedUntil = await backend.lockedUntil(key);
     if (lockedUntil) return c.json({ error: "locked", until: lockedUntil.toISOString() }, 429);
-    const result = await backend.signIn({ email: email3, phone, password, captchaToken: turnstileToken });
+    const result = await backend.signIn({ email: email3, phone, password, captchaToken: turnstileToken }).catch(() => null);
+    if (!result) {
+      console.error("sign_in_failed");
+      return c.json({ error: "unavailable" }, 503);
+    }
     if ("error" in result) {
       if (result.error === "captcha_failed") return c.json(CAPTCHA_FIELD, 400);
       if (result.error === "rate_limited") return c.json({ error: "rate_limited" }, 429);
@@ -37823,9 +37827,8 @@ function signupRoutes(backend, panelUrl, now) {
 
 // src/routes/sms-hook.ts
 var hookError = (http_code, message) => ({ error: { http_code, message } });
-function smsHookRoutes(secret, sendSms, now) {
+function smsHookRoutes(secret) {
   const app2 = new Hono3();
-  const perNumber = createRateLimiter(3, 60 * 60 * 1e3, now);
   app2.post("/", async (c) => {
     if (!secret) return c.json(hookError(503, "Hook is not configured"), 503);
     const body = await c.req.text();
@@ -37839,21 +37842,8 @@ function smsHookRoutes(secret, sendSms, now) {
       body
     );
     if (!ok) return c.json(hookError(401, "Invalid signature"), 401);
-    const payload = JSON.parse(body);
-    const phone = normalizeTrMobile(payload.user?.phone ?? "");
-    const otp = payload.sms?.otp;
-    if (!phone || !otp)
-      return c.json(hookError(400, "Yaln\u0131zca T\xFCrkiye cep telefonlar\u0131na SMS g\xF6nderilir."), 400);
-    if (!perNumber(phone))
-      return c.json(hookError(429, "\xC7ok fazla kod istendi, bir saat sonra tekrar deneyin."), 429);
-    if (!sendSms) return c.json(hookError(503, "SMS servisi hen\xFCz etkin de\u011Fil."), 503);
-    try {
-      await sendSms(phone, `Motivera do\u011Frulama kodunuz: ${otp}. Kodu kimseyle payla\u015Fmay\u0131n.`);
-    } catch {
-      console.error("sms-hook: provider send failed");
-      return c.json(hookError(502, "SMS g\xF6nderilemedi, tekrar deneyin."), 502);
-    }
-    return c.json({}, 200);
+    console.info("sms_hook_refused");
+    return c.json(hookError(403, "Bu i\u015Flem SMS ile yap\u0131lamaz."), 403);
   });
   return app2;
 }
@@ -37943,7 +37933,7 @@ function createApp(deps) {
     )
   );
   app2.route("/v1/mobile", mobileRoutes(deps.mobile ?? null, deps.now));
-  app2.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret, deps.sendSms, deps.now));
+  app2.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret));
   app2.route("/v1/hooks/iletimerkezi", smsReportRoutes(deps.smsReportToken, deps.accounts ?? null));
   return app2;
 }
