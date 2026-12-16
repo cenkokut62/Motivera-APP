@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "./app";
 import type { SignupBackend } from "./routes/signup";
+import type { SendSms } from "./sms";
 import { verifyWebhook } from "./webhook-signature";
 
 const valid = {
@@ -19,10 +20,7 @@ const valid = {
   turnstileToken: "token",
 };
 
-function setup(
-  overrides: Partial<SignupBackend> = {},
-  sendSms: ((to: string, text: string) => Promise<void>) | null = null,
-) {
+function setup(overrides: Partial<SignupBackend> = {}, sendSms: SendSms | null = null) {
   const backend: SignupBackend = {
     conflicts: vi.fn(async () => []),
     signUp: vi.fn(async () => ({ userId: "u1" })),

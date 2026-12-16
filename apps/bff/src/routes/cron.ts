@@ -31,7 +31,7 @@ const day = new Intl.DateTimeFormat("tr-TR", {
   timeZone: "Europe/Istanbul",
 });
 
-function sameSecret(given: string | undefined, secret: string) {
+export function sameSecret(given: string | undefined, secret: string) {
   const a = Buffer.from(given ?? "");
   const b = Buffer.from(secret);
   return a.length === b.length && timingSafeEqual(a, b);

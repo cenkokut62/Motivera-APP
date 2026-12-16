@@ -10,6 +10,7 @@ import { type PlansBackend, hqPlansRoutes } from "./routes/hq-plans";
 import { type HqStaffBackend, hqStaffRoutes } from "./routes/hq-staff";
 import { type SignupBackend, signupRoutes } from "./routes/signup";
 import { smsHookRoutes } from "./routes/sms-hook";
+import { smsReportRoutes } from "./routes/sms-report";
 import type { SendSms } from "./sms";
 
 export interface AppDeps {
@@ -28,6 +29,8 @@ export interface AppDeps {
   sendMail: SendMail | null;
   sendSms: SendSms | null;
   smsHookSecret?: string;
+  /** Secret path segment of the İleti Merkezi delivery-report webhook. */
+  smsReportToken?: string;
   allowedOrigins: string[];
   panelUrl: string;
   hqUrl?: string;
@@ -94,6 +97,7 @@ export function createApp(deps: AppDeps) {
     ),
   );
   app.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret, deps.sendSms, deps.now));
+  app.route("/v1/hooks/iletimerkezi", smsReportRoutes(deps.smsReportToken, deps.accounts ?? null));
 
   return app;
 }

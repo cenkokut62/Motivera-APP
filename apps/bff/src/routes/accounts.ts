@@ -52,7 +52,13 @@ export interface AccountsBackend {
     employeeId: string,
     codeHash: string,
   ): Promise<IssuedCode | null>;
-  markNotified(userId: string, error: Exclude<Notice, "sent"> | null): Promise<void>;
+  markNotified(
+    userId: string,
+    error: Exclude<Notice, "sent"> | null,
+    smsOrderId?: string,
+  ): Promise<void>;
+  /** İleti Merkezi delivery report for an order (doc §2.5). */
+  recordSmsDelivery(orderId: string, status: string): Promise<void>;
   /** Cards of this tenant whose notice has not gone out. */
   unnotified(actorId: string, tenantId: string): Promise<string[]>;
 }
@@ -111,6 +117,7 @@ export function accountsRoutes(
     if (!issued) return null;
     let sent = false;
     let failed = false;
+    let smsOrderId: string | undefined;
     if (issued.email && sendMail) {
       try {
         await sendMail(issued.email, "account_created", {
@@ -126,7 +133,7 @@ export function accountsRoutes(
     } else if (issued.email) failed = true;
     if (issued.phone && sendSms) {
       try {
-        await sendSms(
+        smsOrderId = await sendSms(
           `+${issued.phone.replace(/^\+/, "")}`,
           `${issued.tenantName} firmasında personel hesabınız açıldı. Geçici kodunuz: ${code} (7 gün geçerli). İlk girişte yeni şifre belirlemeniz istenecek.`,
         );
@@ -137,7 +144,7 @@ export function accountsRoutes(
       }
     }
     const notice: Notice = sent ? "sent" : failed ? "send_failed" : "no_email";
-    await backend!.markNotified(issued.userId, notice === "sent" ? null : notice);
+    await backend!.markNotified(issued.userId, notice === "sent" ? null : notice, smsOrderId);
     return notice;
   }
 

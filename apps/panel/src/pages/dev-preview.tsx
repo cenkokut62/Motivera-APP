@@ -410,6 +410,14 @@ export function PreviewEmployeeCard() {
       emergency_relation: "parent",
       emergency_phone: "+905359876543",
     },
+    account: {
+      has_account: true,
+      password_set: false,
+      code_expires_at: "2026-12-22T10:00:00Z",
+      notified_at: "2026-12-15T10:00:00Z",
+      notify_error: null,
+      sms_status: "undelivered",
+    },
     discipline: [
       {
         id: "dc-1",

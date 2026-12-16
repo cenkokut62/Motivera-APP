@@ -585,10 +585,19 @@ export function createSupabaseAccountsBackend(
       } satisfies IssuedCode;
     },
 
-    async markNotified(userId, err) {
+    async markNotified(userId, err, smsOrderId) {
       const { error } = await admin.rpc("mark_temp_code_notified", {
         p_user_id: userId,
         p_error: err,
+        p_sms_order_id: smsOrderId ?? null,
+      });
+      if (error) throw error;
+    },
+
+    async recordSmsDelivery(orderId, status) {
+      const { error } = await admin.rpc("record_sms_delivery", {
+        p_order_id: orderId,
+        p_status: status,
       });
       if (error) throw error;
     },
