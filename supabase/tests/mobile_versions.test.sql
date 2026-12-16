@@ -10,6 +10,9 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000011b0', 'mv-support@example.invalid'),
   ('00000000-0000-4000-a000-0000000011c0', 'mv-tenant@example.invalid');
 select create_tenant_with_owner('Kaya Tekstil', 'mv-test-a', '00000000-0000-4000-a000-0000000011c0');
+-- Signup seeds no roles or organization since 2026-12-16; this test keeps the old starting point.
+select private.seed_tenant_roles(id) from public.tenants where slug = 'mv-test-a';
+insert into public.organizations (tenant_id, name) select id, name from public.tenants where slug = 'mv-test-a';
 insert into public.hq_roles (id, name) values ('20000000-0000-4000-a000-0000000011b0', 'Destek MV');
 insert into public.hq_role_permissions (role_id, permission_key) values
   ('20000000-0000-4000-a000-0000000011b0', 'hq.tenants.view');

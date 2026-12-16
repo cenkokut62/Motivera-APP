@@ -13,9 +13,15 @@ select create_tenant_signup('00000000-0000-4000-a000-0000000010a1', 'Ege Lojisti
   '+905321119811', 'ege.example', false, '11-50', 'logistics', 'hr', null, '2026-12-taslak', false);
 select create_tenant_signup('00000000-0000-4000-a000-0000000010c1', 'Marmara Yapı', 'pn-test-b',
   '+905321119812', 'marmara.example', false, '11-50', 'construction', 'hr', null, '2026-12-taslak', false);
+-- Signup builds no structure (2026-12-16): one position per test firm.
+insert into public.organizations (tenant_id, name) select id, name from public.tenants where slug in ('pn-test-a');
+insert into public.departments (organization_id, name)
+select o.id, 'Yönetim' from public.organizations o join public.tenants t on t.id = o.tenant_id where t.slug in ('pn-test-a');
+insert into public.positions (department_id, name)
+select d.id, 'Yönetici' from public.departments d join public.tenants t on t.id = d.tenant_id where t.slug in ('pn-test-a');
 create temp table ids on commit drop as
 select (select id from public.tenants where slug = 'pn-test-a') as tenant_a,
-  (select e.position_id from public.employees e join public.tenants t on t.id = e.tenant_id
+  (select p.id from public.positions p join public.tenants t on t.id = p.tenant_id
     where t.slug = 'pn-test-a') as pos_a;
 grant select on ids to public;
 select public.create_employee_account('00000000-0000-4000-a000-0000000010a1', (select tenant_a from ids),

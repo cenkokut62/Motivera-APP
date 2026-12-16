@@ -300,7 +300,12 @@ const org: OrgData = {
 };
 
 export function PreviewOrganization() {
-  return <OrganizationView panel={panel} data={org} />;
+  // ?bos: a firm right after signup, with no structure yet.
+  const empty = new URLSearchParams(window.location.search).has("bos");
+  const data = empty
+    ? { ...org, organizations: [], locations: [], departments: [], teams: [], positions: [] }
+    : org;
+  return <OrganizationView panel={panel} data={data} />;
 }
 
 // [no, first, last, position, location, status, manager source]

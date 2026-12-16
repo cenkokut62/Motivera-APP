@@ -13,7 +13,13 @@ insert into auth.users (id, email, raw_user_meta_data, email_confirmed_at, encry
   ('00000000-0000-4000-a000-0000000002c0', 'mem-staff@example.invalid', '{}', null, null),
   ('00000000-0000-4000-a000-0000000002d0', 'mem-other@example.invalid', '{}', now(), 'x');
 select create_tenant_with_owner('Kaya Tekstil', 'mem-a', '00000000-0000-4000-a000-0000000002a0');
+-- Signup seeds no roles or organization since 2026-12-16; this test keeps the old starting point.
+select private.seed_tenant_roles(id) from public.tenants where slug = 'mem-a';
+insert into public.organizations (tenant_id, name) select id, name from public.tenants where slug = 'mem-a';
 select create_tenant_with_owner('Ege Gıda', 'mem-b', '00000000-0000-4000-a000-0000000002d0');
+-- Signup seeds no roles or organization since 2026-12-16; this test keeps the old starting point.
+select private.seed_tenant_roles(id) from public.tenants where slug = 'mem-b';
+insert into public.organizations (tenant_id, name) select id, name from public.tenants where slug = 'mem-b';
 create temp table ids as
   select (select id from public.tenants where slug = 'mem-a') a,
          (select id from public.tenants where slug = 'mem-b') b,
@@ -48,9 +54,12 @@ select results_eq(
 select ok('members.invite' in (select my_permissions((select a from ids))), 'my_permissions lists held keys');
 
 -- removal rules
-select throws_ok(
-  $$delete from public.tenant_members where tenant_id = (select a from ids) and user_id = '00000000-0000-4000-a000-0000000002a0'$$,
-  'P0001', null, 'owner cannot be removed');
+-- The owner holds Firma Sahibi, wider than HR, so HR cannot even reach the row.
+delete from public.tenant_members where tenant_id = (select a from ids) and user_id = '00000000-0000-4000-a000-0000000002a0';
+reset role;
+select ok(exists (select 1 from public.tenant_members where tenant_id = (select a from ids)
+  and user_id = '00000000-0000-4000-a000-0000000002a0'), 'owner cannot be removed');
+set local role authenticated;
 delete from public.tenant_members where tenant_id = (select a from ids) and user_id = '00000000-0000-4000-a000-0000000002b0';
 select results_eq(
   $$select count(*)::int from public.tenant_members where user_id = '00000000-0000-4000-a000-0000000002b0'$$,

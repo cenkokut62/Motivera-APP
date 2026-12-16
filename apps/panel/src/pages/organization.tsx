@@ -446,6 +446,26 @@ export function OrganizationView({
           onRemovePosition={(p) => setRemoving({ kind: "position", id: p.id, name: p.name })}
           onSaved={panel.refresh}
         />
+      ) : data && !org ? (
+        // Signup builds no structure (2026-12-16): the firm opens its first organization here.
+        <div className="rounded-card border border-border/70 bg-surface py-6">
+          <EmptyState
+            illustration="people"
+            title="Henüz organizasyon yok"
+            description="Önce organizasyonu ekleyin; departman, ekip ve pozisyonlar onun altında tanımlanır."
+            action={
+              canEdit && (
+                <Button
+                  variant="secondary"
+                  onClick={() => setNaming({ kind: "organization", name: "" })}
+                >
+                  <Plus />
+                  İlk organizasyonu ekle
+                </Button>
+              )
+            }
+          />
+        </div>
       ) : data && departments.length === 0 ? (
         <div className="rounded-card border border-border/70 bg-surface py-6">
           <EmptyState

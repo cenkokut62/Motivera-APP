@@ -10,9 +10,15 @@ insert into auth.users (id, email, phone) values
   ('00000000-0000-4000-a000-000000000bb0', 'sd-new@example.invalid', '905321119301');
 select create_tenant_signup('00000000-0000-4000-a000-000000000ba0', 'Deniz Lojistik', 'sd-test-a',
   '+905321119311', 'deniz.example', false, '11-50', 'logistics', 'hr', null, '2026-12-taslak', false);
+-- Signup builds no structure (2026-12-16): one position per test firm.
+insert into public.organizations (tenant_id, name) select id, name from public.tenants where slug in ('sd-test-a');
+insert into public.departments (organization_id, name)
+select o.id, 'Yönetim' from public.organizations o join public.tenants t on t.id = o.tenant_id where t.slug in ('sd-test-a');
+insert into public.positions (department_id, name)
+select d.id, 'Yönetici' from public.departments d join public.tenants t on t.id = d.tenant_id where t.slug in ('sd-test-a');
 create temp table ids on commit drop as
 select (select id from public.tenants where slug = 'sd-test-a') as tenant_a,
-  (select e.position_id from public.employees e join public.tenants t on t.id = e.tenant_id
+  (select p.id from public.positions p join public.tenants t on t.id = p.tenant_id
     where t.slug = 'sd-test-a') as pos_a;
 grant select on ids to public;
 

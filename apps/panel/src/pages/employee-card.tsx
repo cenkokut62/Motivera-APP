@@ -385,6 +385,9 @@ export function EmployeeCardView({
   const can = (k: Parameters<typeof panel.permissions.has>[0]) => panel.permissions.has(k);
   const employee = data.employee;
   const isNew = !employee;
+  // Only the owner's card may stay outside the org chart; the database allows no other (2026-12-16).
+  const ownerCard = !!employee && !employee.position_id;
+  const required = (x: Spec) => isRequired(x, form) && !(ownerCard && x.key === "position_id");
   const ctx: Ctx = { form, data, isNew };
   if (isNew && !can("employees.create"))
     return (
@@ -510,6 +513,7 @@ export function EmployeeCardView({
     e.preventDefault();
     if (!form) return;
     const all = validate(form, visible, customSpecs);
+    if (ownerCard) delete all.position_id;
     const steps = cardGroups(visible, sections);
     const here = Math.min(step, steps.length - 1);
     // On the new form each step checks only its own fields; the last step checks everything.
@@ -792,7 +796,7 @@ export function EmployeeCardView({
             {section.fields.map((x) => (
               <Field
                 key={x.key}
-                label={isRequired(x, form) ? x.label : `${x.label} (isteğe bağlı)`}
+                label={required(x) ? x.label : `${x.label} (isteğe bağlı)`}
                 hint={x.hint}
                 error={errors[x.key]}
                 className={cn(x.wide && "sm:col-span-2")}
