@@ -42,7 +42,7 @@ Motivera APP; izin, talep, avans, duyuru, evrak, zimmet ve organizasyon şeması
 ### Hazır altyapı
 - **Domain ve hosting:** Hazır. Hostinger'da sınırsız web sitesi ve Node.js desteği mevcut. Web uygulamaları ve tanıtım sitesi buradan yayınlanır (bkz. 2.3).
 - **Resend:** Domain doğrulaması yapıldı. Tüm sistem e-postaları buradan gönderilir.
-- **Spechy Voice:** 0850 numara, dahililer ve IVR kuyrukları hazır. Yalnızca Motivera'nın kendi operasyonu için (HQ: destek hattı, IVR) kullanılır; firmalara sunulan bir özellik değildir (karar 2026-12-14). **Spechy SMS/OTP altyapısı sunmaz**, bu yüzden SMS ve OTP için ayrı bir sağlayıcı seçilecek (bkz. 2.5 ve açık kararlar).
+- **Spechy Voice:** 0850 numara, dahililer ve IVR kuyrukları hazır. Yalnızca Motivera'nın kendi operasyonu için (HQ: destek hattı, IVR) kullanılır; firmalara sunulan bir özellik değildir (karar 2026-12-14). **Spechy SMS/OTP altyapısı sunmaz**, bu yüzden SMS ve OTP için İleti Merkezi kullanılır (karar 2026-12-16, bkz. 2.5).
 
 ---
 
@@ -63,7 +63,7 @@ Motivera APP; izin, talep, avans, duyuru, evrak, zimmet ve organizasyon şeması
 | Katman | Karar | Not |
 | --- | --- | --- |
 | **Veritabanı** | Supabase Postgres | RLS, tarihli geçmiş tabloları, denetim kaydı |
-| **Kimlik doğrulama** | Supabase Auth | Kişi başına tek hesap, personel kartına bağlı (bkz. §6). Mobil: personel kartı olan herkes, telefon + şifre, SMS kodu yalnızca ilk girişte (sağlayıcı henüz seçilmedi, bkz. 2.5). Firma Paneli: `panel.access` yetkisi olanlar, e-posta + şifre. HQ: yalnızca Motivera ekibi, e-posta + şifre |
+| **Kimlik doğrulama** | Supabase Auth | Kişi başına tek hesap, personel kartına bağlı (bkz. §6). Mobil: personel kartı olan herkes, telefon + şifre, SMS kodu yalnızca ilk girişte (İleti Merkezi, bkz. 2.5). Firma Paneli: `panel.access` yetkisi olanlar, e-posta + şifre. HQ: yalnızca Motivera ekibi, e-posta + şifre |
 | **Gerçek zamanlı** | Supabase Realtime | Web ve mobil aynı kanallar |
 | **Dosya depolama** | Supabase Storage | Avatar, evrak, ekler. Kiracı bazlı klasör ve politika |
 | **Web ön yüz** | React + TypeScript + Vite, Tailwind, shadcn/ui | Sıfırdan, Claude Code ile geliştirilir |
@@ -71,7 +71,7 @@ Motivera APP; izin, talep, avans, duyuru, evrak, zimmet ve organizasyon şeması
 | **Flow motoru çalıştırıcısı** | Bkz. 2.4 | Kalıcı çalışma gerektirir, paylaşımlı hosting'e güvenilmez |
 | **Mobil** | Expo (React Native), EAS Build / EAS Update | Ayrı depo |
 | **E-posta** | Resend | Hazır |
-| **SMS / OTP** | Sağlayıcı seçilecek | Açık karar, bkz. 2.5 |
+| **SMS / OTP** | İleti Merkezi | Karar 2026-12-16, bkz. 2.5 |
 | **Sesli arama** | Spechy Voice | Hazır |
 | **Bot koruması** | Cloudflare Turnstile | Bölüm 16 |
 | **Hata izleme** | Sentry: organizasyon AB veri bölgesinde (Frankfurt), session replay kapalı | Bölüm 22 |
@@ -112,9 +112,11 @@ Flow'lar günlerce bekleyebilir (onay, süre, tarih), bu yüzden motor, web sunu
 
 ---
 
-### 2.5 SMS / OTP altyapısı (sağlayıcı seçilmedi)
+### 2.5 SMS / OTP altyapısı
 
-Spechy yalnızca sesli arama altyapısı sunar, SMS/OTP sunmaz. Sağlayıcı seçimi araştırma aşamasındadır. Uygulama, sağlayıcıdan bağımsız kurulur: Supabase Auth **Send SMS Hook** BFF'deki tek bir `sendSms()` arayüzüne bağlanır, sağlayıcı bu arayüzün arkasında değiştirilebilir.
+**Karar (2026-12-16):** SMS sağlayıcısı **İleti Merkezi**'dir. BFF onu `SMS_PROVIDER=iletimerkezi` ile `sendSms()` arkasında kullanır (`POST https://api.iletimerkezi.com/v1/send-sms/json`). Panelden alınan API anahtarı ve API hash'i yalnızca BFF ortam değişkenlerindedir. Gönderilen SMS'ler yalnızca işlemseldir (doğrulama kodu, hesap bildirimi); ticari ileti gönderilmez, bu yüzden İYS kontrolü kapalıdır (`iys=0`). Gönderici başlığı İleti Merkezi'nde onaylanır ve ortam değişkeniyle verilir (en çok 11 karakter, Türkçe harf yok). Sağlayıcı hata verirse yalnızca durum kodu loglanır (ör. `iletimerkezi 402`: bakiye yetersiz), numara ve metin loglanmaz. Teslim raporu webhook'u (ulaştı/ulaşmadı) ayrı adımda bağlanır; İleti Merkezi webhook'u imzalamadığından adres gizli bir anahtarla korunur. Yedek sağlayıcı açık karardır.
+
+Spechy yalnızca sesli arama altyapısı sunar, SMS/OTP sunmaz. Uygulama, sağlayıcıdan bağımsız kurulur: Supabase Auth **Send SMS Hook** BFF'deki tek bir `sendSms()` arayüzüne bağlanır, sağlayıcı bu arayüzün arkasında değiştirilebilir.
 
 **Değerlendirme kriterleri:**
 - +90 numaralara yerel operatör rotası ve OTP teslim oranı
@@ -126,7 +128,6 @@ Spechy yalnızca sesli arama altyapısı sunar, SMS/OTP sunmaz. Sağlayıcı se�
 - Veri işleme: sağlayıcının konumu, KVKK yurt dışı aktarım durumu, DPA
 - SMS pumping/abuse korumaları (bkz. 16)
 
-**Düşünülen aday:** İleti Merkezi (henüz karar verilmedi, fiyat/teslim oranı/BTK uyumu doğrulanacak).
 
 **Aday kategoriler (henüz doğrulanmadı, öneri değildir):** yerel SMS ağ geçitleri (ör. NetGSM, İleti Merkezi, Mutlucell, Verimor, Vatansms) ve global sağlayıcılar (ör. Twilio, Vonage). Seçim öncesi fiyat, teslim oranı ve sözleşme şartları karşılaştırılmalıdır.
 
@@ -234,7 +235,7 @@ Personel kartı, flow motorunun okuduğu verinin kaynağıdır.
   - Mevcut yetkililer e-posta eşleşmesiyle (iş, sonra kişisel e-posta; yalnızca tek eşleşme) kartlarına bağlanır. PR 2.5b uygulandığında canlı veritabanında kartsız üye yoktu (test firmaları silinmişti), bu yüzden "personel kartı yok" işareti ve elle bağlama ekranı yapılmadı.
   - **Hesap kartla açılır (karar 2026-12-15, PR 2.5c):** Personel kartı açılınca (BFF, `employees.create` ve `members.invite` yetkisiyle, kullanıcının oturumu ve firma kapsamıyla denetlenir) giriş hesabı da açılır ve kişi firmaya üye olur; kart, hesap ve üyelik tek işlemdir. Hesabın e-postası kartın iş e-postasıdır, yoksa kişisel e-postası; telefonu kartın cep telefonudur. Veritabanı adımı başarısız olursa yeni açılan hesap geri silinir.
     - **Mevcut hesap:** Karttaki e-posta ve telefon **ikisi birden aynı mevcut hesaba** aitse kart o hesaba bağlanır, kod gönderilmez, kişiye "X firmasına eklendiniz" bildirimi gider. Yalnızca biri eşleşirse, ikisi farklı hesaplara aitse veya kartta tek tanımlayıcı varsa ve o başka hesaba aitse kart açılmaz; hangi hesap olduğu söylenmeden "Bu e-posta veya telefon başka bir hesaba ait" hatası döner.
-    - **Geçici kod:** Yeni hesabın şifresi rastgeledir, gösterilmez ve saklanmaz. Kişiye 6 haneli, kriptografik rastgele bir geçici kod gider: "X firmasında personel hesabınız açıldı. Geçici kodunuz: ...... (7 gün geçerli). İlk girişte yeni şifre belirlemeniz istenecek." Kod e-postayla gider; SMS sağlayıcısı seçilince aynı metin `sendSms()` ile de gider. Kartta e-posta yoksa hesap yine açılır, kart "Bildirim gönderilemedi: e-posta yok" der. E-posta gönderilemezse kart ve hesap silinmez, hata kartta görünür.
+    - **Geçici kod:** Yeni hesabın şifresi rastgeledir, gösterilmez ve saklanmaz. Kişiye 6 haneli, kriptografik rastgele bir geçici kod gider: "X firmasında personel hesabınız açıldı. Geçici kodunuz: ...... (7 gün geçerli). İlk girişte yeni şifre belirlemeniz istenecek." Kod e-postayla gider; kartta cep telefonu varsa aynı metin `sendSms()` ile SMS olarak da gider (İleti Merkezi, bkz. 2.5). Kartta e-posta yoksa hesap yine açılır, kart "Bildirim gönderilemedi: e-posta yok" der. E-posta gönderilemezse kart ve hesap silinmez, hata kartta görünür.
     - **Kod kuralları:** 7 gün geçerli, tek kullanımlık. Kod yalnızca `TEMP_CODE_SECRET` anahtarlı HMAC-SHA256 özetiyle saklanır (6 hane düz özetle tahmin edilebilir); düz kod log'a, hata mesajına ve veritabanına yazılmaz. Giriş ekranı aynıdır: kod şifre alanına yazılır (gerçek şifre en az 10 karakter olduğundan 6 rakam yalnızca kod olabilir). Turnstile açıktır. Hesap başına 5 hatalı denemede 15 dakika kilit (genel giriş kilidiyle aynı sayaç), toplam 10 hatalı denemede kod iptal edilir. Hatalı kod, iptal edilmiş kod ve olmayan hesap aynı "E-posta veya şifre hatalı" cevabını alır. Deneme, kilit ve iptal yalnızca olay adıyla log'lanır (`temp_code_fail`, `temp_code_locked`, `temp_code_revoked`).
     - **Yeni şifre:** Doğru kod oturum açmaz; 10 dakikalık, tek hesaplık bir "yeni şifre belirle" bileti verir (sunucu tarafında zorunlu). Şifre kuralı aynıdır (en az 10 karakter, büyük/küçük harf, rakam; Supabase politikası gevşetilmez). Şifre belirlenince kod ve bilet silinir, kişi yeni şifresiyle normal girer.
     - Karttaki "Yeni geçici kod gönder" eski kodu geçersiz kılar. Personel listesindeki "Bildirimleri gönder" bildirimi gitmemiş hesaplara (ör. Excel aktarımı bildirimsiz hesap açar, 2.3) kod gönderir; tıklama başına 25 kişi.
@@ -346,7 +347,7 @@ Tüm modüller flow motoru üzerinde kurulur.
 
 ## 12. Bildirimler
 
-- **Kanallar:** Mobil push (Expo Push), e-posta (Resend), SMS (sağlayıcı seçilecek), uygulama içi bildirim merkezi.
+- **Kanallar:** Mobil push (Expo Push), e-posta (Resend), SMS (İleti Merkezi), uygulama içi bildirim merkezi.
 - **Bildirim matrisi:** Firma, hangi olayın hangi kanaldan gideceğini belirler. Çalışan izin verilen ölçüde kendi tercihlerini ayarlar.
 - **Sessiz saatler:** Kritik olmayan bildirimler mesai dışında ertelenir.
 - **Deep link:** Push bildirimine dokunulunca mobil uygulama ilgili kaydın ekranında açılır.
@@ -490,7 +491,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 - **Yaşam döngüsü hatırlatmaları (`private.tenant_notices`, PR 1.7):** Hangi firmaya hangi hatırlatmanın gittiği tutulur: firma kimliği, tür, gün ve gönderim zamanı. Kişisel veri içermez. E-posta adresi gönderim anında `auth.users` tablosundan okunur ve log'a yazılmaz. Firma silinince satırlar da silinir.
 - **Kullanıcı profilleri (`public.user_profiles`, PR 1.3b):** Panelde gösterilen ad soyad ve e-posta, `auth.users`'tan tetikleyiciyle kopyalanır (istemci `auth.users`'ı okuyamaz). Amaç sözleşmenin ifası (m.5/2-c): firma, panelini kimin kullandığını görür. Yalnızca kişinin kendisi ve üyesi olduğu firmada `members.view` yetkisi olanlar okur. Hesap silinince satır silinir. HQ ekip daveti Supabase Auth (Resend SMTP) ile gider.
 - **Bekleyen davetler (`public.member_invitations`, PR 2.5b):** PR 2.5d ile tablo ve verisi silindi (kaldırıldığında canlıda açık davet yoktu).
-- **Geçici giriş kodları (`private.temp_codes`, PR 2.5c):** Şifresini henüz belirlememiş hesap için kodun anahtarlı özeti (HMAC-SHA256), geçerlilik sonu, hatalı deneme sayısı, bildirim zamanı ve bildirim hatası (`no_email`, `send_failed`), yeni şifre biletinin özeti. Düz kod hiçbir yerde saklanmaz. Amaç hesabın ilk girişi (sözleşmenin ifası, m.5/2-c). Kişi şifresini belirleyince satır silinir; hesap, kart veya firma silinince de silinir. Süresi dolan veya iptal edilen kod ve biletin özeti her gece silinir (`expired-temp-codes` cron işi); satır, İK yeni kod gönderebilsin diye kalır. İstemciden okunamaz; kart yalnızca durumu görür (`employee_account`). Kod e-postası Resend, SMS'i seçilecek sağlayıcı üzerinden gider.
+- **Geçici giriş kodları (`private.temp_codes`, PR 2.5c):** Şifresini henüz belirlememiş hesap için kodun anahtarlı özeti (HMAC-SHA256), geçerlilik sonu, hatalı deneme sayısı, bildirim zamanı ve bildirim hatası (`no_email`, `send_failed`), yeni şifre biletinin özeti. Düz kod hiçbir yerde saklanmaz. Amaç hesabın ilk girişi (sözleşmenin ifası, m.5/2-c). Kişi şifresini belirleyince satır silinir; hesap, kart veya firma silinince de silinir. Süresi dolan veya iptal edilen kod ve biletin özeti her gece silinir (`expired-temp-codes` cron işi); satır, İK yeni kod gönderebilsin diye kalır. İstemciden okunamaz; kart yalnızca durumu görür (`employee_account`). Kod e-postası Resend, SMS'i İleti Merkezi üzerinden gider.
 - **Yedekler:** Manuel veritabanı yedekleri (bkz. 19, 22.2) kişisel veri işleme kapsamındadır; konumu ve saklama süresi veri envanterine yazılır.
 - **Özel nitelikli veriler** (sağlık, kan grubu, engellilik) için açık rıza kaydı tutulur. Bu alanlar sadece yetkili rollere görünür.
 - **Ücret ve banka bilgileri ile özel nitelikli veri ayrımı (karar 2026-12-15):** TCKN, IBAN ve maaş özel nitelikli veri değildir; işleme dayanağı iş sözleşmesinin ifası ve kanuni yükümlülüktür. Bu alanlar firma düzeyindeki "Ücret ve banka bilgileri" anahtarıyla açılır (varsayılan kapalı), çalışandan açık rıza alınmaz. Özel nitelikli veriler (sağlık, kan grubu, engellilik) için firma anahtarı ve çalışanın açık rızası birlikte gerekir. Bu ayrım KVKK avukatı görüşmesine (Açık Karar 4) girdi olarak götürülür.
@@ -501,6 +502,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 - **Excel aktarım dosyası (PR 2.3):** Yüklenen dosya yalnızca kullanıcının tarayıcısında okunur; sunucuya ve depolamaya gitmez, saklanmaz. Sunucuya yalnızca doğrulanmış kart alanları gider ve tek tek kart açmayla aynı şekilde işlenir.
 - **Özel nitelikli veri ve rıza (`private.employee_special`, `public.employee_consents`, PR 2.2a-2):** Engellilik ve oranı, kan grubu, sağlık muayenesi tarihi; dayanak çalışanın açık rızasıdır (m.6). Rıza kaydında kaynak (mobil veya imzalı kâğıt), metin sürümü, tarih ve geri alma zamanı tutulur; rıza kayıtları geçmiş olarak saklanır, kart silinince silinir. Rıza geri alınınca değerler hemen silinir. Firma anonimleştirilince değerler ve anahtar silinir. Değer log'a ve denetim kaydına yazılmaz (test: `supabase/tests/special_data.test.sql`).
 - **Veri anahtarı yedeği:** Veritabanı yedeği (`pnpm db:backup`) anahtarları içermez; başka projeye geri yüklenen yedek, anahtar yedeği olmadan çözülemez. Anahtarlar `pnpm db:keys-export` ile parola korumalı (AES-256, PBKDF2) bir dosyaya alınır; varsayılan konum `~/motivera-key-backups`, veritabanı yedeklerinden ayrı tutulur. Parola parola yöneticisinde saklanır, dosyanın yanına konmaz. Her veritabanı yedeğiyle birlikte alınır (yeni firma ilk değeri girdiğinde yeni anahtar oluşur). Geri yükleme `pnpm db:keys-import <dosya>` ile yapılır. Anahtar yedeği, onu gerektiren en eski veritabanı yedeği kadar saklanır; firma kripto imha edildiyse o firmanın eski anahtarı yedekten de çıkar (sonraki dışa aktarmada yer almaz, eski dosyalar saklama süresi dolunca silinir).
+- **SMS (İleti Merkezi, karar 2026-12-16):** Doğrulama kodu ve hesap bildirimi için İleti Merkezi'ne alıcının cep telefonu ve ileti metni (geçici kod veya doğrulama kodu, firma adı) gönderilir. İleti Merkezi, Motivera adına SMS ileten hizmet sağlayıcıdır (alt veri işleyen); veri konumu ve veri işleme sözleşmesi KVKK değerlendirmesine girdi olarak verilir (Açık Karar 4). Motivera gönderilen metni saklamaz; log'a numara ve metin yazılmaz.
 - **Personel verisi (`employees`, `employee_personal`, PR 2.1a):** Kimlik, organizasyon, istihdam, iletişim ve kişisel bilgiler. Firma veri sorumlusu, Motivera veri işleyendir. Yalnızca ilgili yetkisi olan firma yetkilileri okur; kilitli firmada kimse okuyamaz. Denetim kaydına değer yazılmaz, yalnızca değişen sütun adı yazılır. Log'a kişisel veri yazılmaz. Firma silinince satırlar silinir.
 - **Avatar (`avatars` Storage alanı, PR 2.1a):** Çalışan fotoğrafı, isteğe bağlı. Özel alan, süreli imzalı bağlantıyla gösterilir.
 - **Ayrılan personelin saklama süresi:** Firma ayarıdır (`tenants.employee_retention_years`), varsayılan 10 yıl. Süre dolunca personel kaydı anonimleştirilir (kişisel alanlar boşaltılır, avatar ve şifreli alanlar silinir). Alt sınır KVKK avukatına sorulacak (Açık Karar 4'e girdi); şimdilik en az 1, en çok 50 yıl girilebilir.
@@ -562,7 +564,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 6. **Hostinger planının Node.js sınırları** (işlem sayısı, bellek, arka plan süreçleri, SSH/Git dağıtımı) doğrulanacak; yetersizse BFF ve worker için VPS
 7. **Supabase planı** (PITR, kota). Bölge Frankfurt, proje açıldı.
 8. **Flow çalıştırıcısı:** `pg_cron` + Edge Function mı, ayrı Node worker mı (2.4)
-9. **SMS/OTP sağlayıcısı seçimi:** Spechy SMS sunmuyor, araştırma sürüyor. Kriterler için bkz. 2.5. Supabase Auth Send SMS Hook ile bağlanma yöntemi ve yedek sağlayıcı da bu kararın parçası
+9. ~~SMS/OTP sağlayıcısı seçimi~~ Karar verildi (2026-12-16): İleti Merkezi, BFF'teki `sendSms()` arkasında; Supabase Auth Send SMS Hook aynı arayüze bağlıdır (bkz. 2.5). Açık kalan: yedek sağlayıcı (failover)
 10. **Dosya zararlı yazılım taraması** yaklaşımı
 11. **Geçici e-posta engeli listesi:** BFF'teki kısa, elle seçilmiş liste (`apps/bff/src/email-domains.ts`) kayıt formu herkese açılmadan önce bakımı yapılan bir listeyle değiştirilecek. Seçenekler: düzenli güncellenen açık kaynak liste (npm paketi veya depoya periyodik kopya) ya da doğrulama servisi (ücret ve KVKK etkisiyle). Karar: kaynak, güncelleme sıklığı ve yanlış pozitifte itiraz yolu
 

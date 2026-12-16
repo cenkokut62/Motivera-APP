@@ -72,7 +72,7 @@ const app = createApp({
     : null,
   tempCodeSecret: env.TEMP_CODE_SECRET || undefined,
   sendMail: createMailer(env.RESEND_API_KEY),
-  sendSms: createSmsSender(env.SMS_PROVIDER),
+  sendSms: createSmsSender(env),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || undefined,
   allowedOrigins: (env.ALLOWED_ORIGINS ?? "")
     .split(",")

@@ -81,6 +81,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-16** — SMS sağlayıcısı İleti Merkezi (BFF `sendSms()`): Supabase Auth Send SMS hook'u ve hesap bildirimi artık SMS gönderebilir. Mobil API değişmedi.
+
 - **2026-12-15** — Organizasyon yapısının Excel'den aktarımı: yeni `rpc('import_org_structure', { p_tenant_id, p_plan })` (yalnızca panel, `org.edit`). Mobil için değişiklik yok; tablolar aynı.
 
 - **2026-12-15** — Disiplin kayıtları: yeni tablo `employee_discipline` (`id`, `tenant_id`, `employee_id`, `kind`, `issued_on`, `ends_on`, `has_note`), `employees.discipline.view` ile okunur; açıklama yalnızca `rpc('discipline_note', { p_id })` ile açılır (denetlenir). Yazma yalnızca `save_discipline_record` / `delete_discipline_record` ile; mobilde yazma yok. Yeni yetkiler `employees.discipline.view/edit`. Geriye uyumlu.
