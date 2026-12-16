@@ -92,6 +92,10 @@ export const HQ_PERMISSIONS = {
     label: "Paketleri ve fiyatları yönet",
   },
   "hq.email_templates.edit": { module: "email_templates", label: "E-posta şablonlarını düzenle" },
+  "hq.mobile.manage": {
+    module: "mobile",
+    label: "Mobil uygulamanın desteklenen sürümlerini yönet (zorunlu güncelleme)",
+  },
 } as const satisfies Record<string, { module: string; label: string }>;
 
 export type HqPermissionKey = keyof typeof HQ_PERMISSIONS;
@@ -102,4 +106,5 @@ export const HQ_MODULE_LABELS: Record<string, string> = {
   tenants: "Firmalar",
   plans: "Paketler",
   email_templates: "E-posta şablonları",
+  mobile: "Mobil uygulama",
 };

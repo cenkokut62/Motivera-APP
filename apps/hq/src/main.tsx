@@ -1,3 +1,4 @@
+import { MobilePage } from "./pages/mobile";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Navigate, RouterProvider, createBrowserRouter } from "react-router";
@@ -19,6 +20,7 @@ const router = createBrowserRouter([
       { index: true, element: <HqHome /> },
       { path: "firmalar", element: <TenantsPage /> },
       { path: "paketler", element: <PlansPage /> },
+      { path: "mobil", element: <MobilePage /> },
       { path: "ekip", element: <StaffPage /> },
       { path: "roller", element: <RolesPage /> },
     ],

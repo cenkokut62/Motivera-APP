@@ -6,6 +6,7 @@ import type { BillingBackend } from "./routes/billing";
 import type { LifecycleBackend } from "./routes/cron";
 import type { PlanRow, PlansBackend } from "./routes/hq-plans";
 import type { HqStaffBackend } from "./routes/hq-staff";
+import type { MobileBackend } from "./routes/mobile";
 import type { SignupBackend } from "./routes/signup";
 
 export function createSupabaseBackend(
@@ -669,6 +670,29 @@ export function createSupabaseAccountsBackend(
       });
       if (error) throw error;
       return (data as string[] | null) ?? [];
+    },
+  };
+}
+
+export function createSupabaseMobileBackend(url: string, secretKey: string): MobileBackend {
+  const admin = createClient(url, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  return {
+    async versions(platform) {
+      const { data, error } = await admin
+        .from("mobile_app_versions")
+        .select("min_version, latest_version, store_url")
+        .eq("platform", platform)
+        .maybeSingle();
+      if (error) throw error;
+      return data
+        ? {
+            minVersion: data.min_version,
+            latestVersion: data.latest_version,
+            storeUrl: data.store_url,
+          }
+        : null;
     },
   };
 }
