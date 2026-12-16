@@ -137,6 +137,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-17** — Flow motoru çekirdeği (PR F2.1): yeni tablolar `flows`, `flow_versions`, `flow_runs`, `flow_run_steps` ve yetkiler `flows.view`, `flows.manage`. Şimdilik yalnızca web paneli içindir; mobilin talep açma ve onay uçları F2.4 ve F2.5 ile gelecek. Mobilde değişiklik yok.
 - **2026-12-16** — Kayıt yapı açmaz: firma sahibinin kartında `position_id`, `organization_id` boş olabilir (yukarıda `employees`). Firma sahibi mobilde kayıttaki telefon ve kayıt şifresiyle girer (ilk giriş kodu gerekmez). Kayıtta yalnızca "Firma Sahibi" rolü açılır. Geriye uyumlu: boş değer okumaya hazır olun.
 - **2026-12-16** — Sürüm kontrolü (PR 2.4f): yeni `GET /v1/mobile/config` (yukarıda, "Sürüm kontrolü"). Geriye uyumlu.
 - **2026-12-16** — Aydınlatma metni (PR 2.4e): yeni tablo `tenant_legal_texts`, yeni `rpc('accept_privacy_notice')`, `employee_consents.kind` artık `privacy_notice` da olabilir (yukarıda). Özel veri rıza metni de aynı tablodan okunur. Geriye uyumlu.
