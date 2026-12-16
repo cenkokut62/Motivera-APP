@@ -32,6 +32,20 @@ export const newPasswordSchema = z
     message: "Şifreler aynı değil",
   });
 
+/** "Şifremi değiştir" on Profilim (BFF POST /v1/auth/change-password, PR 2.4d). */
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Mevcut şifrenizi yazın").max(128),
+    password: passwordSchema,
+    confirm: z.string(),
+    turnstileToken: z.string().min(1, "Güvenlik doğrulamasını tamamlayın"),
+  })
+  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "Şifreler aynı değil" })
+  .refine((v) => v.password !== v.currentPassword, {
+    path: ["password"],
+    message: "Yeni şifre mevcut şifreden farklı olmalı",
+  });
+
 /** First sign-in after a temporary code (BFF POST /v1/auth/set-password): the ticket from login. */
 export const setPasswordSchema = z.object({
   ticket: z.string().regex(/^[\w-]{43}$/),

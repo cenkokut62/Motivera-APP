@@ -1,3 +1,4 @@
+import { ProfilePage } from "./pages/profile";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Navigate, RouterProvider, createBrowserRouter } from "react-router";
@@ -29,6 +30,7 @@ const router = createBrowserRouter([
       { path: "personel/:employeeId", element: <EmployeeCardPage /> },
       { path: "organizasyon", element: <OrganizationPage /> },
       { path: "abonelik", element: <BillingPage /> },
+      { path: "profil", element: <ProfilePage /> },
     ],
   },
   { path: "/:slug/giris", element: <LoginPage /> },
@@ -69,6 +71,12 @@ const router = createBrowserRouter([
               path: "personel/:employeeId",
               lazy: async () => ({
                 Component: (await import("./pages/dev-preview")).PreviewEmployeeCard,
+              }),
+            },
+            {
+              path: "profil",
+              lazy: async () => ({
+                Component: (await import("./pages/dev-preview")).PreviewProfile,
               }),
             },
             {

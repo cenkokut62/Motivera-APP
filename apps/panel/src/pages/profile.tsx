@@ -1,0 +1,311 @@
+import { changePasswordSchema } from "@motivera/shared";
+import {
+  Avatar,
+  Button,
+  Input,
+  Page,
+  PhoneInput,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Turnstile,
+  type TurnstileHandle,
+  toast,
+} from "@motivera/ui";
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { usePanel } from "../lib/panel";
+import { TURNSTILE_SITE_KEY, bffPost, supabase } from "../lib/supabase";
+import { Field, FormAlert } from "../lib/ui";
+import { RELATION, fullName } from "./employee-form";
+import { type Certificate, type Language, SkillsSection } from "./skills-section";
+
+export interface OwnCard {
+  id: string;
+  first_name: string;
+  last_name: string;
+  employee_no: string;
+  hire_date: string;
+  avatar_path: string | null;
+  position: { name: string } | null;
+  employee_personal: {
+    emergency_name: string | null;
+    emergency_relation: string | null;
+    emergency_phone: string | null;
+  } | null;
+}
+
+const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
+
+function Panel({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-4 rounded-card border border-border bg-background p-5 sm:p-6">
+      <div className="flex flex-col gap-1">
+        <h2 className="font-heading text-base font-semibold">{title}</h2>
+        {note && <p className="text-sm text-foreground-muted">{note}</p>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** /:slug/profil — the signed-in person's own card, password and emergency contact (PR 2.4d). */
+export function ProfilePage({
+  initial,
+}: {
+  /** Dev preview only: a sample card instead of a load. */
+  initial?: { card: OwnCard; languages: Language[]; certificates: Certificate[] };
+}) {
+  const panel = usePanel();
+  const [card, setCard] = useState<OwnCard | null | undefined>(initial?.card);
+  const [avatar, setAvatar] = useState<string>();
+
+  useEffect(() => {
+    if (initial) return;
+    let cancelled = false;
+    supabase
+      .from("employees")
+      .select(
+        "id, first_name, last_name, employee_no, hire_date, avatar_path, position:positions(name), employee_personal(emergency_name, emergency_relation, emergency_phone)",
+      )
+      .eq("tenant_id", panel.tenantId)
+      .eq("user_id", panel.userId)
+      .neq("status", "left")
+      .maybeSingle<OwnCard>()
+      .then(async ({ data, error }) => {
+        if (cancelled) return;
+        if (error) toast.error("Kart bilgileri yüklenemedi");
+        setCard(data ?? null);
+        if (data?.avatar_path) {
+          const signed = await supabase.storage
+            .from("avatars")
+            .createSignedUrl(data.avatar_path, 3600);
+          if (!cancelled) setAvatar(signed.data?.signedUrl);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [initial, panel.tenantId, panel.userId, panel.revision]);
+
+  const name = card ? fullName(card) : panel.fullName || panel.email;
+
+  return (
+    <Page title="Profilim" description="Kendi bilgileriniz ve hesabınız.">
+      <div className="grid items-start gap-4 xl:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-4">
+          <section className="flex items-center gap-4 rounded-card border border-border bg-background p-5 sm:p-6">
+            <Avatar name={name} id={card?.id ?? panel.userId} size={64} src={avatar} />
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <p className="truncate font-heading text-lg font-semibold">{name}</p>
+              <p className="truncate text-sm text-foreground-muted">
+                {[card?.position?.name, panel.email].filter(Boolean).join(" · ")}
+              </p>
+              {card && (
+                <p className="text-sm text-foreground-muted">
+                  Sicil {card.employee_no} · İşe giriş{" "}
+                  {dateFmt.format(new Date(`${card.hire_date}T00:00:00`))}
+                </p>
+              )}
+            </div>
+          </section>
+          <PasswordForm />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          {card === null && (
+            <FormAlert>
+              Bu firmada personel kartınız yok. Kart bilgileriniz için İK ile görüşün.
+            </FormAlert>
+          )}
+          {card && <EmergencyForm card={card} />}
+          {card && (
+            <SkillsSection
+              panel={panel}
+              employeeId={card.id}
+              name={name}
+              own
+              initial={initial}
+              className="grid grid-cols-1 gap-4"
+            />
+          )}
+        </div>
+      </div>
+    </Page>
+  );
+}
+
+function PasswordForm() {
+  const turnstile = useRef<TurnstileHandle>(null);
+  const [form, setForm] = useState({ currentPassword: "", password: "", confirm: "" });
+  const [token, setToken] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [alert, setAlert] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const set = (k: keyof typeof form) => (e: { target: { value: string } }) =>
+    setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setAlert(null);
+    const parsed = changePasswordSchema.safeParse({ ...form, turnstileToken: token });
+    if (!parsed.success) {
+      const next: Record<string, string> = {};
+      for (const i of parsed.error.issues) next[String(i.path[0])] ??= i.message;
+      return setErrors(next);
+    }
+    setErrors({});
+    setBusy(true);
+    const { data: auth } = await supabase.auth.getSession();
+    const { status, data } = await bffPost<{
+      error?: string;
+      fields?: Record<string, string>;
+      until?: string;
+    }>("/v1/auth/change-password", parsed.data, auth.session?.access_token);
+    setBusy(false);
+    turnstile.current?.reset();
+    setToken("");
+    if (status === 200) {
+      setForm({ currentPassword: "", password: "", confirm: "" });
+      return toast.success("Şifreniz değiştirildi");
+    }
+    if (data.fields) return setErrors(data.fields);
+    setAlert(
+      data.error === "locked"
+        ? "Çok fazla hatalı deneme. Bir süre sonra tekrar deneyin."
+        : "Şifre değiştirilemedi. Tekrar deneyin.",
+    );
+  }
+
+  return (
+    <Panel title="Şifremi değiştir" note="Panel ve mobil uygulamada aynı şifreyi kullanırsınız.">
+      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
+        {alert && <FormAlert>{alert}</FormAlert>}
+        <Field label="Mevcut şifre" error={errors.currentPassword}>
+          {(p) => (
+            <Input
+              {...p}
+              type="password"
+              autoComplete="current-password"
+              value={form.currentPassword}
+              onChange={set("currentPassword")}
+            />
+          )}
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            label="Yeni şifre"
+            hint="En az 10 karakter; büyük, küçük harf ve rakam."
+            error={errors.password}
+          >
+            {(p) => (
+              <Input
+                {...p}
+                type="password"
+                autoComplete="new-password"
+                value={form.password}
+                onChange={set("password")}
+              />
+            )}
+          </Field>
+          <Field label="Yeni şifre (tekrar)" error={errors.confirm}>
+            {(p) => (
+              <Input
+                {...p}
+                type="password"
+                autoComplete="new-password"
+                value={form.confirm}
+                onChange={set("confirm")}
+              />
+            )}
+          </Field>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-col gap-1.5">
+            <Turnstile ref={turnstile} siteKey={TURNSTILE_SITE_KEY} onToken={setToken} />
+            {errors.turnstileToken && (
+              <p className="text-sm text-danger">{errors.turnstileToken}</p>
+            )}
+          </div>
+          <Button type="submit" disabled={busy}>
+            {busy ? "Kaydediliyor…" : "Şifremi değiştir"}
+          </Button>
+        </div>
+      </form>
+    </Panel>
+  );
+}
+
+const NONE = "none";
+
+function EmergencyForm({ card }: { card: OwnCard }) {
+  const p = card.employee_personal;
+  const [name, setName] = useState(p?.emergency_name ?? "");
+  const [relation, setRelation] = useState(p?.emergency_relation ?? NONE);
+  const [phone, setPhone] = useState(p?.emergency_phone ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+    const { error: err } = await supabase.rpc("set_my_emergency_contact", {
+      p_employee_id: card.id,
+      p_name: name.trim() || null,
+      p_relation: relation === NONE ? null : relation,
+      p_phone: phone || null,
+    });
+    setBusy(false);
+    if (err)
+      return setError(
+        err.code === "P0001" ? err.message : "Acil durum kişisi kaydedilemedi. Tekrar deneyin.",
+      );
+    toast.success("Acil durum kişisi kaydedildi");
+  }
+
+  return (
+    <Panel title="Acil durum kişisi" note="Adı, yakınlığı ve telefonu birlikte girilir.">
+      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
+        {error && <FormAlert>{error}</FormAlert>}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Adı soyadı">
+            {(f) => (
+              <Input
+                {...f}
+                value={name}
+                maxLength={200}
+                onChange={(e) => setName(e.target.value)}
+              />
+            )}
+          </Field>
+          <Field label="Yakınlığı">
+            {(f) => (
+              <Select value={relation} onValueChange={setRelation}>
+                <SelectTrigger {...f}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NONE}>Belirtilmedi</SelectItem>
+                  {Object.entries(RELATION).map(([k, v]) => (
+                    <SelectItem key={k} value={k}>
+                      {v}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </Field>
+        </div>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <Field label="Telefonu" className="min-w-60 flex-1">
+            {(f) => <PhoneInput {...f} value={phone} onChange={setPhone} />}
+          </Field>
+          <Button type="submit" variant="secondary" disabled={busy}>
+            {busy ? "Kaydediliyor…" : "Kaydet"}
+          </Button>
+        </div>
+      </form>
+    </Panel>
+  );
+}

@@ -5,6 +5,7 @@ import {
   mobileLoginSchema,
   recoverSchema,
   resendCodeSchema,
+  changePasswordSchema,
   setPasswordSchema,
   tempLoginSchema,
   tenantSlugSchema,
@@ -63,6 +64,10 @@ export interface AuthBackend {
   panelAccess(accessToken: string, slug: string): Promise<string | null>;
   /** Whether this session's user is HQ staff (2FA comes after, in the HQ app). */
   hqAccess(accessToken: string): Promise<boolean>;
+  /** The signed-in account behind a session token (e-mail, or phone without "+"), else null. */
+  sessionUser(
+    accessToken: string,
+  ): Promise<{ userId: string; email: string | null; phone: string | null } | null>;
   signOut(accessToken: string): Promise<void>;
   recover(input: {
     email: string;
@@ -313,6 +318,43 @@ export function authRoutes(
         400,
       );
     await backend!.finishTempCode(userId);
+    return c.json({ ok: true });
+  });
+
+  /**
+   * "Şifremi değiştir" (Profilim, PR 2.4d). The current password is checked through the same
+   * sign-in, lock and captcha as login; the session it opens is closed at once.
+   */
+  app.post("/change-password", async (c) => {
+    const token = c.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+    const me = token ? await backend!.sessionUser(token) : null;
+    if (!me) return c.json({ error: "unauthorized" }, 401);
+    const parsed = changePasswordSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
+    const { currentPassword, password, turnstileToken } = parsed.data;
+    const result = await signInWithLock(
+      c,
+      me.email
+        ? { email: me.email, password: currentPassword, turnstileToken }
+        : { phone: `+${me.phone}`, password: currentPassword, turnstileToken },
+      `${panelUrl}`,
+    );
+    if (result instanceof Response) {
+      if (result.status !== 401) return result;
+      return c.json(
+        validationError([{ path: ["currentPassword"], message: "Mevcut şifre yanlış" }]),
+        400,
+      );
+    }
+    if ("ticket" in result) throw new Error("change-password: unexpected ticket");
+    await backend!.signOut(result.accessToken).catch(() => undefined);
+    if ((await backend!.setPassword(me.userId, password)) === "weak_password")
+      return c.json(
+        validationError([
+          { path: ["password"], message: "Bu şifre kabul edilmedi, başka bir şifre seçin" },
+        ]),
+        400,
+      );
     return c.json({ ok: true });
   });
 

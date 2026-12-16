@@ -58,6 +58,7 @@ function Sidebar({
   mark,
   workspace,
   groups,
+  footer = [],
   collapsed,
   onNavigate,
   bottom,
@@ -66,11 +67,32 @@ function Sidebar({
   mark: ReactNode;
   workspace: Workspace;
   groups: NavGroup[];
+  footer?: NavItem[];
   collapsed: boolean;
   onNavigate: () => void;
   bottom?: ReactNode;
 }) {
   const cls = itemClass(collapsed);
+  const renderItem = (item: NavItem) => {
+    const link = item.render({
+      className: cls,
+      onNavigate,
+      children: (
+        <>
+          {item.icon}
+          <span className={cn("truncate", collapsed && "sr-only")}>{item.label}</span>
+        </>
+      ),
+    });
+    return collapsed ? (
+      // Wrapper: Slot would merge into the router link's className function.
+      <Tooltip key={item.key} content={item.label} side="right">
+        <div>{link}</div>
+      </Tooltip>
+    ) : (
+      <div key={item.key}>{link}</div>
+    );
+  };
   return (
     <div className="flex h-full flex-col">
       <div className={cn("flex h-16 shrink-0 items-center", collapsed ? "justify-center" : "px-5")}>
@@ -106,31 +128,21 @@ function Sidebar({
                   {g.label}
                 </p>
               ))}
-            {g.items.map((item) => {
-              const link = item.render({
-                className: cls,
-                onNavigate,
-                children: (
-                  <>
-                    {item.icon}
-                    <span className={cn("truncate", collapsed && "sr-only")}>{item.label}</span>
-                  </>
-                ),
-              });
-              return collapsed ? (
-                // Wrapper: Slot would merge into the router link's className function.
-                <Tooltip key={item.key} content={item.label} side="right">
-                  <div>{link}</div>
-                </Tooltip>
-              ) : (
-                <div key={item.key}>{link}</div>
-              );
-            })}
+            {g.items.map(renderItem)}
           </div>
         ))}
       </nav>
 
-      {bottom && <div className="shrink-0 border-t border-border/70 p-3">{bottom}</div>}
+      {(footer.length > 0 || bottom) && (
+        <div className="flex shrink-0 flex-col gap-1 border-t border-border/70 p-3">
+          {footer.length > 0 && (
+            <nav aria-label="Hesap" className="flex flex-col gap-1">
+              {footer.map(renderItem)}
+            </nav>
+          )}
+          {bottom}
+        </div>
+      )}
     </div>
   );
 }
@@ -144,6 +156,7 @@ export function AppShell({
   mark,
   workspace,
   groups,
+  footer,
   topbar,
   actions,
   children,
@@ -154,6 +167,8 @@ export function AppShell({
   mark: ReactNode;
   workspace: Workspace;
   groups: NavGroup[];
+  /** Bottom of the sidebar, above "Menüyü daralt": the person's own pages (Profilim, …). */
+  footer?: NavItem[];
   /** Left side of the top bar: where the user is (breadcrumb). */
   topbar: ReactNode;
   /** Right side of the top bar: user menu. */
@@ -177,6 +192,7 @@ export function AppShell({
           mark={mark}
           workspace={workspace}
           groups={groups}
+          footer={footer}
           collapsed={collapsed}
           onNavigate={() => {}}
           bottom={
@@ -239,6 +255,7 @@ export function AppShell({
                 mark={mark}
                 workspace={workspace}
                 groups={groups}
+                footer={footer}
                 collapsed={false}
                 onNavigate={() => setOpen(false)}
               />

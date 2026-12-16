@@ -21,6 +21,11 @@ function setup(overrides: Partial<AuthBackend> = {}) {
     panelAccess: vi.fn(async () => "Kaya Tekstil"),
     hqAccess: vi.fn(async () => true),
     signOut: vi.fn(async () => undefined),
+    sessionUser: vi.fn(async () => ({
+      userId: "u1",
+      email: "ayse.demir@kayatekstil.com.tr",
+      phone: null,
+    })),
     recover: vi.fn(async () => "ok" as const),
     verifyTempCode: vi.fn(async () => "invalid" as const),
     ticketUser: vi.fn(async () => null),
@@ -466,5 +471,65 @@ describe("POST /v1/auth/mobile/forgot-password (PR 2.4c)", () => {
       expect(sms).toHaveBeenCalledWith("+905321234567", expect.stringMatching(/geçici kodunuz/)),
     );
     vi.unstubAllGlobals();
+  });
+});
+
+describe("POST /v1/auth/change-password (PR 2.4d)", () => {
+  const body = {
+    currentPassword: "EskiSifre2025",
+    password: "YeniSifre2026",
+    confirm: "YeniSifre2026",
+    turnstileToken: "token",
+  };
+  const send = (app: ReturnType<typeof setup>["app"], b: object, token = "at0") =>
+    app.request("/v1/auth/change-password", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        origin: "https://panel.motivera.app",
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(b),
+    });
+
+  it("checks the current password, closes that session, sets the new one", async () => {
+    const { app, backend } = setup();
+    const res = await send(app, body);
+    expect(res.status).toBe(200);
+    expect(backend.signIn).toHaveBeenCalledWith({
+      email: "ayse.demir@kayatekstil.com.tr",
+      phone: undefined,
+      password: "EskiSifre2025",
+      captchaToken: "token",
+    });
+    expect(backend.signOut).toHaveBeenCalledWith("at");
+    expect(backend.setPassword).toHaveBeenCalledWith("u1", "YeniSifre2026");
+  });
+
+  it("a wrong current password is a field error and counts toward the lock", async () => {
+    const { app, backend } = setup({
+      signIn: vi.fn(async () => ({ error: "invalid_credentials" as const })),
+    });
+    const res = await send(app, body);
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({
+      error: "validation",
+      fields: { currentPassword: "Mevcut şifre yanlış" },
+    });
+    expect(backend.recordFailure).toHaveBeenCalledOnce();
+    expect(backend.setPassword).not.toHaveBeenCalled();
+  });
+
+  it("needs a session", async () => {
+    const { app } = setup({ sessionUser: vi.fn(async () => null) });
+    expect((await send(app, body, "")).status).toBe(401);
+  });
+
+  it("a phone-only account is checked by phone", async () => {
+    const { app, backend } = setup({
+      sessionUser: vi.fn(async () => ({ userId: "u2", email: null, phone: "905321234567" })),
+    });
+    expect((await send(app, body)).status).toBe(200);
+    expect(backend.lockedUntil).toHaveBeenCalledWith("+905321234567");
   });
 });

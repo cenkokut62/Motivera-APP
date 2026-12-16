@@ -77,6 +77,7 @@ export function SkillsSection({
   name,
   initial,
   className = "grid gap-4 lg:grid-cols-2",
+  own = false,
 }: {
   panel: PanelState;
   employeeId: string;
@@ -85,8 +86,10 @@ export function SkillsSection({
   initial?: { languages: Language[]; certificates: Certificate[] };
   /** The card lays the two blocks into its own grid with "contents". */
   className?: string;
+  /** Profilim: the person edits their own rows (PR 2.4b). */
+  own?: boolean;
 }) {
-  const canEdit = panel.permissions.has("employees.edit");
+  const canEdit = own || panel.permissions.has("employees.edit");
   const [languages, setLanguages] = useState<Language[] | undefined>(initial?.languages);
   const [certificates, setCertificates] = useState<Certificate[] | undefined>(
     initial?.certificates,

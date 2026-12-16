@@ -102,7 +102,7 @@ const EDUCATION = {
   master: "Yüksek lisans",
   doctorate: "Doktora",
 };
-const RELATION = {
+export const RELATION = {
   spouse: "Eşi",
   parent: "Annesi / babası",
   child: "Çocuğu",
