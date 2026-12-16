@@ -37767,13 +37767,46 @@ function createMailer(apiKey) {
 }
 
 // src/sms.ts
-function createSmsSender(provider) {
-  switch (provider ?? "") {
+var ILETIMERKEZI_URL = "https://api.iletimerkezi.com/v1/send-sms/json";
+var TIMEOUT_MS = 5e3;
+function iletiMerkeziSender(key, hash2, sender, fetchImpl = fetch) {
+  return async (to, text) => {
+    const res = await fetchImpl(ILETIMERKEZI_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({
+        request: {
+          authentication: { key, hash: hash2 },
+          order: {
+            sender,
+            iys: "0",
+            message: { text, receipents: { number: [to.replace(/^\+/, "")] } }
+          }
+        }
+      }),
+      signal: AbortSignal.timeout(TIMEOUT_MS)
+    });
+    const body = await res.json().catch(() => null);
+    const code = String(body?.response?.status?.code ?? res.status);
+    if (!res.ok || code !== "200") throw new Error(`iletimerkezi ${code}`);
+  };
+}
+function createSmsSender(env2) {
+  switch (env2.SMS_PROVIDER ?? "") {
     case "":
     case "none":
       return null;
+    case "iletimerkezi": {
+      const { ILETIMERKEZI_API_KEY: key, ILETIMERKEZI_API_HASH: hash2 } = env2;
+      const sender = env2.ILETIMERKEZI_SENDER;
+      if (!key || !hash2 || !sender) {
+        console.warn("\u0130leti Merkezi credentials or sender missing: SMS is off");
+        return null;
+      }
+      return iletiMerkeziSender(key, hash2, sender);
+    }
     default:
-      throw new Error(`Unknown SMS_PROVIDER: ${provider}`);
+      throw new Error(`Unknown SMS_PROVIDER: ${env2.SMS_PROVIDER}`);
   }
 }
 
@@ -46606,7 +46639,7 @@ var app = createApp({
   ) : null,
   tempCodeSecret: env.TEMP_CODE_SECRET || void 0,
   sendMail: createMailer(env.RESEND_API_KEY),
-  sendSms: createSmsSender(env.SMS_PROVIDER),
+  sendSms: createSmsSender(env),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || void 0,
   allowedOrigins: (env.ALLOWED_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean),
   panelUrl: env.PANEL_URL ?? "https://panel.motivera.app",
