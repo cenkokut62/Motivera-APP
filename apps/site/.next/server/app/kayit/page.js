@@ -4,7 +4,7 @@ R.c("server/chunks/ssr/1lor_next_dist_esm_build_templates_app-page_0d2vw9i_1zc8e
 R.c("server/chunks/ssr/[root-of-the-server]__0rvilerdhb4_8._.js")
 R.c("server/chunks/ssr/[root-of-the-server]__1cutbn9htqdaw._.js")
 R.c("server/chunks/ssr/1lor_next_dist_1hfd2cqv2h1d-._.js")
-R.c("server/chunks/ssr/_0d61dbd8tilyp._.js")
+R.c("server/chunks/ssr/_1qwmnar2sgkf8._.js")
 R.c("server/chunks/ssr/[root-of-the-server]__0uj-ug9c5qr65._.js")
 R.c("server/chunks/ssr/1lor_next_dist_client_components_builtin_not-found_0lp3j_sdbmbzy.js")
 R.c("server/chunks/ssr/1lor_next_dist_client_components_1tkycoleyfozp._.js")
