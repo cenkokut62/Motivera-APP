@@ -37610,6 +37610,37 @@ function hqPlansRoutes(backend, polar) {
   return app2;
 }
 
+// src/routes/hq-sms.ts
+var PHONE2 = /^\+[1-9]\d{7,14}$/;
+var TEST_SMS_TEXT = "Motivera SMS denemesi: bu mesaj HQ panelinden g\xF6nderildi. Yan\u0131t vermenize gerek yok.";
+function hqSmsRoutes(can, sendSms, now = Date.now) {
+  const app2 = new Hono3();
+  const sent = /* @__PURE__ */ new Map();
+  app2.post("/sms/test", async (c) => {
+    if (!can) return c.json({ error: "unavailable" }, 503);
+    const token = c.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+    if (!token) return c.json({ error: "unauthorized" }, 401);
+    if (!await can(token, "hq.mobile.manage")) return c.json({ error: "forbidden" }, 403);
+    if (!sendSms) return c.json({ error: "sms_off" }, 503);
+    const body = await c.req.json().catch(() => null);
+    const phone = typeof body?.phone === "string" ? body.phone : "";
+    if (!PHONE2.test(phone)) return c.json({ error: "validation" }, 400);
+    const key = token.slice(-32);
+    const recent = (sent.get(key) ?? []).filter((t) => now() - t < 60 * 60 * 1e3);
+    if (recent.length >= 5) return c.json({ error: "rate_limited" }, 429);
+    sent.set(key, [...recent, now()]);
+    try {
+      const orderId = await sendSms(phone, TEST_SMS_TEXT);
+      return c.json({ ok: true, orderId: orderId ?? null });
+    } catch (err) {
+      const message = err.message;
+      console.error("hq_test_sms_failed", message);
+      return c.json({ error: "send_failed", provider: message.replace(/^iletimerkezi /, "") }, 502);
+    }
+  });
+  return app2;
+}
+
 // src/routes/hq-staff.ts
 function hqStaffRoutes(backend, sendMail, hqUrl, now) {
   const app2 = new Hono3();
@@ -37918,6 +37949,7 @@ function createApp(deps) {
   );
   app2.route("/v1/hq", hqStaffRoutes(deps.hqStaff ?? null, deps.sendMail, hqUrl, deps.now));
   app2.route("/v1/hq", hqPlansRoutes(deps.plans ?? null, deps.polar ?? null));
+  app2.route("/v1/hq", hqSmsRoutes(deps.hqPermission ?? null, deps.sendSms, deps.now));
   app2.route(
     "/v1/webhooks/polar",
     polarWebhookRoutes(deps.polarWebhookSecret, deps.billing ?? null, deps.now)
@@ -46585,6 +46617,16 @@ function planColumns(p) {
     Object.entries(p).filter(([k, v]) => k in map2 && v !== void 0).map(([k, v]) => [map2[k], v])
   );
 }
+function createSupabaseHqPermissionCheck(url2, publishableKey) {
+  return async (accessToken, key) => {
+    const asUser = createClient(url2, publishableKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: `Bearer ${accessToken}` } }
+    });
+    const { data, error: error62 } = await asUser.rpc("my_hq_permissions");
+    return !error62 && (data ?? []).includes(key);
+  };
+}
 function createSupabasePlansBackend(url2, publishableKey, secretKey) {
   const opts = { auth: { persistSession: false, autoRefreshToken: false } };
   const admin = createClient(url2, secretKey, opts);
@@ -46881,6 +46923,7 @@ var app = createApp({
     env.SUPABASE_PUBLISHABLE_KEY,
     env.SUPABASE_SERVICE_ROLE_KEY
   ) : null,
+  hqPermission: supabaseReady ? createSupabaseHqPermissionCheck(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY) : null,
   polar: createPolar(env.POLAR_ACCESS_TOKEN, env.POLAR_SERVER),
   billing: supabaseReady ? createSupabaseBillingBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
   polarWebhookSecret: env.POLAR_WEBHOOK_SECRET || void 0,
