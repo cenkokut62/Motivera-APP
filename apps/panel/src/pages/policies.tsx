@@ -14,14 +14,15 @@ import {
   TabsList,
   TabsTrigger,
   Textarea,
+  cn,
   toast,
 } from "@motivera/ui";
-import { Pencil, Plus, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowRight, Check, FilePlus2, Pencil, Plus, Trash2 } from "lucide-react";
+import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { type PanelState, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { own } from "./payroll-section";
-import { type Named, PolicyParameterDialog } from "./policy-parameter-dialog";
+import { AddRuleDialog, type Named, RuleEditDialog, RuleSentence } from "./policy-rule-dialogs";
 import { formatValue, type PolicyParameter } from "./policy-values";
 
 export interface PolicyVersion {
@@ -36,17 +37,28 @@ export interface PolicyVersion {
 export interface Policy {
   id: string;
   name: string;
+  template_key: string | null;
   draft?: PolicyVersion;
   published?: PolicyVersion;
 }
 
+export interface PolicyTemplate {
+  key: string;
+  name: string;
+  summary: string;
+  rules: number;
+  topics: string[];
+}
+
 export interface PoliciesData {
   policies: Policy[];
+  templates: PolicyTemplate[];
   orgs: Named[];
   roles: Named[];
 }
 
 const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
+const OTHER_TOPIC = "Diğer kurallar";
 
 interface VersionRow {
   id: string;
@@ -60,15 +72,19 @@ interface VersionRow {
 }
 
 async function loadPolicies(tenantId: string): Promise<PoliciesData | null> {
-  const [p, o, r] = await Promise.all([
+  const [p, t, o, r] = await Promise.all([
     supabase
       .from("policies")
       .select(
-        "id, name, policy_versions(id, status, version, body, published_at, policy_parameters(id, code, label, type, unit, options, value, sort, policy_parameter_overrides(organization_id, value)))",
+        "id, name, template_key, policy_versions(id, status, version, body, published_at, policy_parameters(id, code, label, topic, sentence, help, type, unit, options, option_labels, value, sort, policy_parameter_overrides(organization_id, value)))",
       )
       .eq("tenant_id", tenantId)
       .in("policy_versions.status", ["draft", "published"])
       .order("name"),
+    supabase
+      .from("policy_templates")
+      .select("key, name, summary, policy_template_parameters(topic)")
+      .order("sort"),
     supabase.from("organizations").select("id, name").eq("tenant_id", tenantId).order("name"),
     supabase.from("roles").select("id, name").eq("tenant_id", tenantId).order("name"),
   ]);
@@ -86,24 +102,36 @@ async function loadPolicies(tenantId: string): Promise<PoliciesData | null> {
       }))
       .sort((a, b) => a.sort - b.sort || a.code.localeCompare(b.code, "tr")),
   });
+  type Row = Named & { template_key: string | null; policy_versions: VersionRow[] };
+  type TemplateRow = Omit<PolicyTemplate, "rules" | "topics"> & {
+    policy_template_parameters: { topic: string }[];
+  };
   return {
-    policies: (p.data as unknown as (Named & { policy_versions: VersionRow[] })[]).map((x) => {
+    policies: (p.data as unknown as Row[]).map((x) => {
       const draft = x.policy_versions.find((v) => v.status === "draft");
       const published = x.policy_versions.find((v) => v.status === "published");
       return {
         id: x.id,
         name: x.name,
+        template_key: x.template_key,
         draft: draft && toVersion(draft),
         published: published && toVersion(published),
       };
     }),
+    templates: ((t.data ?? []) as unknown as TemplateRow[]).map(
+      ({ policy_template_parameters: rules, ...x }) => ({
+        ...x,
+        rules: rules.length,
+        topics: [...new Set(rules.map((r) => r.topic))],
+      }),
+    ),
     orgs: o.data,
     // Roles are listed only with roles.view; without it a role value shows as "Silinmiş rol".
     roles: r.data ?? [],
   };
 }
 
-/** /:slug/yonetmelikler — policies and their parameters (doc §7, PR F2.2b). */
+/** /:slug/yonetmelikler — the firm's policies, read as rules in sentences (doc §7, PR U2b). */
 export function PoliciesPage() {
   const panel = usePanel();
   const [data, setData] = useState<PoliciesData | null>();
@@ -114,10 +142,14 @@ export function PoliciesPage() {
   return <PoliciesView panel={panel} data={data} onChanged={reload} />;
 }
 
-function statusLine(p: Policy) {
-  if (p.published && p.draft) return `Sürüm ${p.published.version} yayında · taslak var`;
-  if (p.published) return `Sürüm ${p.published.version} yayında`;
-  return "Taslak, henüz yayınlanmadı";
+function PolicyStatus({ policy }: { policy: Policy }) {
+  if (!policy.published) return <Badge tone="warning">Taslak</Badge>;
+  return (
+    <span className="flex flex-wrap items-center gap-1.5">
+      <Badge tone="success">Yayında · Sürüm {policy.published.version}</Badge>
+      {policy.draft && <Badge tone="warning">Taslak var</Badge>}
+    </span>
+  );
 }
 
 export function PoliciesView({
@@ -132,18 +164,18 @@ export function PoliciesView({
 }) {
   const canManage = panel.permissions.has("policies.manage");
   const [selectedId, setSelectedId] = useState<string>();
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState<string | null>();
   const policies = data?.policies ?? [];
   const selected = policies.find((p) => p.id === selectedId) ?? policies[0];
 
   return (
     <Page
       title="Yönetmelikler"
-      description="Akışlar sayı taşımaz; kuralları buradaki parametrelerden okur. Başlamış bir talep, başladığı andaki değerlerle biter."
+      description="Firmanızın kurallarını burada yazarsınız. Onay akışları değerleri buradan okur; yayınladığınız değer yeni taleplerde geçerli olur."
       actions={
         canManage &&
         policies.length > 0 && (
-          <Button variant="secondary" onClick={() => setCreating(true)}>
+          <Button variant="secondary" onClick={() => setCreating(null)}>
             <Plus />
             Yönetmelik oluştur
           </Button>
@@ -156,26 +188,32 @@ export function PoliciesView({
         </Alert>
       )}
       {data === undefined && <p className="text-sm text-foreground-muted">Yükleniyor…</p>}
-      {data && policies.length === 0 && (
+      {data && policies.length === 0 && canManage && (
+        <section aria-labelledby="start" className="flex flex-col gap-5">
+          <div className="flex flex-col gap-1.5">
+            <h2 id="start" className="font-heading text-xl font-semibold tracking-[-0.01em]">
+              Hazır bir şablonla başlayın
+            </h2>
+            <p className="max-w-2xl text-sm leading-relaxed text-foreground-muted">
+              Şablondaki kurallar yaygın uygulamaya göre doldurulmuştur. Değerleri firmanıza göre
+              değiştirir, isterseniz kendi kurallarınızı ekler, sonra yayınlarsınız.
+            </p>
+          </div>
+          <TemplateCards templates={data.templates} onPick={(key) => setCreating(key)} />
+        </section>
+      )}
+      {data && policies.length === 0 && !canManage && (
         <EmptyState
           illustration="inbox"
           title="Henüz yönetmelik yok"
-          description="Avans, izin gibi kuralları yönetmelik olarak tanımlayın; akışlar değerleri buradan okur."
-          action={
-            canManage && (
-              <Button onClick={() => setCreating(true)}>
-                <Plus />
-                İlk yönetmeliği oluştur
-              </Button>
-            )
-          }
+          description="Firmanızın yetkilileri yönetmelik yayınladığında burada görünür."
         />
       )}
       {data && selected && (
-        <div className="grid items-start gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
+        <div className="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
           <nav
             aria-label="Yönetmelik listesi"
-            className="flex flex-col gap-1 rounded-card border border-border bg-background p-2 shadow-shell"
+            className="flex flex-col gap-1 rounded-card border border-border bg-background p-2 shadow-shell lg:sticky lg:top-6"
           >
             {policies.map((p) => (
               <button
@@ -183,10 +221,10 @@ export function PoliciesView({
                 type="button"
                 aria-current={p.id === selected.id || undefined}
                 onClick={() => setSelectedId(p.id)}
-                className="flex flex-col gap-0.5 rounded-[10px] px-3 py-2.5 text-left transition-colors duration-120 hover:bg-surface-muted aria-[current]:bg-accent-soft"
+                className="flex flex-col items-start gap-1.5 rounded-[10px] px-3 py-2.5 text-left transition-colors duration-120 hover:bg-surface-muted aria-[current]:bg-accent-soft"
               >
                 <span className="truncate text-sm font-medium">{p.name}</span>
-                <span className="truncate text-[13px] text-foreground-muted">{statusLine(p)}</span>
+                <PolicyStatus policy={p} />
               </button>
             ))}
           </nav>
@@ -200,17 +238,80 @@ export function PoliciesView({
           />
         </div>
       )}
-      <CreatePolicyDialog
-        open={creating}
-        tenantId={panel.tenantId}
-        onClose={() => setCreating(false)}
-        onCreated={(id) => {
-          setCreating(false);
-          setSelectedId(id);
-          onChanged();
-        }}
-      />
+      {data && (
+        <CreatePolicyDialog
+          open={creating !== undefined}
+          initial={creating ?? null}
+          templates={data.templates}
+          names={policies.map((p) => p.name)}
+          tenantId={panel.tenantId}
+          onClose={() => setCreating(undefined)}
+          onCreated={(id) => {
+            setCreating(undefined);
+            setSelectedId(id);
+            onChanged();
+          }}
+        />
+      )}
     </Page>
+  );
+}
+
+function TemplateCards({
+  templates,
+  picked,
+  onPick,
+}: {
+  templates: PolicyTemplate[];
+  picked?: string | null;
+  onPick: (key: string | null) => void;
+}) {
+  const card = (key: string | null, title: string, body: ReactNode, meta: ReactNode) => {
+    const on = picked === key;
+    return (
+      <button
+        key={key ?? "blank"}
+        type="button"
+        aria-pressed={picked === undefined ? undefined : on}
+        onClick={() => onPick(key)}
+        className={cn(
+          "group flex flex-col gap-3 rounded-card border bg-background p-5 text-left shadow-shell transition-[border-color,box-shadow] duration-150",
+          "hover:border-border-strong focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+          on ? "border-primary ring-1 ring-primary" : "border-border",
+        )}
+      >
+        <span className="flex items-start justify-between gap-3">
+          <span className="font-heading text-base font-semibold">{title}</span>
+          {picked === undefined ? (
+            <ArrowRight className="size-4 shrink-0 text-foreground-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+          ) : (
+            on && <Check className="size-4 shrink-0 text-primary" strokeWidth={2.5} />
+          )}
+        </span>
+        <span className="text-sm leading-relaxed text-foreground-muted">{body}</span>
+        <span className="mt-auto text-[13px] font-medium text-foreground-muted">{meta}</span>
+      </button>
+    );
+  };
+  return (
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {templates.map((t) =>
+        card(
+          t.key,
+          t.name,
+          t.summary,
+          <>
+            <span className="text-foreground">{t.rules} kural</span> · {t.topics.join(", ")}
+          </>,
+        ),
+      )}
+      {card(
+        null,
+        "Boş yönetmelik",
+        "Kuralları kendiniz yazarsınız. Her kuralı adım adım, örneklerle eklersiniz.",
+        "Kural yok, siz eklersiniz",
+      )}
+    </div>
   );
 }
 
@@ -233,6 +334,7 @@ function PolicyPanel({
   const editable = canManage && shown?.status === "draft";
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<"publish" | "discard">();
+  const template = data.templates.find((t) => t.key === policy.template_key);
 
   async function openDraft() {
     setBusy(true);
@@ -273,58 +375,84 @@ function PolicyPanel({
   return (
     <section
       aria-label={policy.name}
-      className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-background p-4 shadow-shell sm:p-5"
+      className="flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-background shadow-shell"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h2 className="truncate font-heading text-lg font-semibold">{policy.name}</h2>
-          <p className="text-[13px] text-foreground-muted">
-            {policy.published?.published_at
-              ? `Sürüm ${policy.published.version}, ${dateFmt.format(new Date(policy.published.published_at))} tarihinde yayınlandı.`
-              : "Henüz yayınlanmadı; bağlı akışlar yayınlanana kadar başlamaz."}
-          </p>
-        </div>
-        {canManage && (
-          <div className="flex flex-wrap gap-2">
-            {policy.draft ? (
-              <>
-                {policy.published && (
-                  <Button variant="ghost" disabled={busy} onClick={() => setConfirm("discard")}>
-                    Taslağı sil
-                  </Button>
-                )}
-                <Button disabled={busy} onClick={() => setConfirm("publish")}>
-                  Taslağı yayınla
-                </Button>
-              </>
-            ) : (
-              <Button variant="secondary" disabled={busy} onClick={openDraft}>
-                <Pencil />
-                Yeni sürüm hazırla
-              </Button>
+      <header className="flex flex-col gap-4 px-5 pt-5 pb-4 sm:px-7 sm:pt-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-1.5">
+            {template && (
+              <span className="text-xs font-semibold tracking-[0.06em] text-primary uppercase">
+                Motivera şablonu
+              </span>
             )}
+            <h2 className="font-heading text-[22px] leading-tight font-semibold tracking-[-0.015em]">
+              {policy.name}
+            </h2>
+            <p className="text-sm text-foreground-muted">
+              {policy.published?.published_at
+                ? `Sürüm ${policy.published.version}, ${dateFmt.format(new Date(policy.published.published_at))} tarihinde yayınlandı.`
+                : "Henüz yayınlanmadı. Yayınlayana kadar onay akışları bu kuralları kullanamaz."}
+            </p>
           </div>
+          {canManage && (
+            <div className="flex flex-wrap gap-2">
+              {policy.draft ? (
+                <>
+                  {policy.published && (
+                    <Button variant="ghost" disabled={busy} onClick={() => setConfirm("discard")}>
+                      Taslağı sil
+                    </Button>
+                  )}
+                  <Button
+                    disabled={busy || policy.draft.params.length === 0}
+                    title={
+                      policy.draft.params.length === 0 ? "Önce en az bir kural ekleyin" : undefined
+                    }
+                    onClick={() => setConfirm("publish")}
+                  >
+                    Taslağı yayınla
+                  </Button>
+                </>
+              ) : (
+                <Button variant="secondary" disabled={busy} onClick={openDraft}>
+                  <Pencil />
+                  Değişiklik yap
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+        {shown?.status === "draft" && canManage && (
+          <p className="flex items-start gap-2.5 rounded-[10px] bg-warning/[0.08] px-3.5 py-2.5 text-[13px] leading-relaxed ring-1 ring-warning/20">
+            <span aria-hidden className="mt-[0.45em] size-1.5 shrink-0 rounded-full bg-warning" />
+            <span>
+              <strong className="font-semibold">Taslak üzerinde çalışıyorsunuz.</strong>{" "}
+              Değişiklikler siz yayınlayana kadar talepleri etkilemez; başlamış talepler kendi
+              değerleriyle biter.
+            </span>
+          </p>
         )}
-      </div>
+      </header>
 
       {shown && (
-        <Tabs defaultValue="params" className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <Tabs defaultValue="rules" className="flex flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-y border-border bg-surface px-5 py-2.5 sm:px-7">
             <TabsList className="w-auto">
-              <TabsTrigger value="params">Parametreler ({shown.params.length})</TabsTrigger>
+              <TabsTrigger value="rules">Kurallar ({shown.params.length})</TabsTrigger>
               <TabsTrigger value="text">Yönetmelik metni</TabsTrigger>
             </TabsList>
             {policy.draft && policy.published && (
               <Tabs value={view} onValueChange={(v) => setView(v as typeof view)}>
                 <TabsList aria-label="Gösterilen sürüm" className="w-auto">
                   <TabsTrigger value="draft">Taslak</TabsTrigger>
-                  <TabsTrigger value="published">Sürüm {policy.published.version}</TabsTrigger>
+                  <TabsTrigger value="published">Yayındaki sürüm</TabsTrigger>
                 </TabsList>
               </Tabs>
             )}
           </div>
-          <TabsContent value="params">
-            <ParameterTable
+          <TabsContent value="rules" className="px-5 py-6 sm:px-7">
+            <RuleList
+              key={shown.id}
               version={shown}
               data={data}
               tenantId={panel.tenantId}
@@ -332,7 +460,7 @@ function PolicyPanel({
               onChanged={onChanged}
             />
           </TabsContent>
-          <TabsContent value="text">
+          <TabsContent value="text" className="px-5 py-6 sm:px-7">
             <PolicyText key={shown.id} version={shown} editable={editable} onChanged={onChanged} />
           </TabsContent>
         </Tabs>
@@ -346,7 +474,7 @@ function PolicyPanel({
         points={[
           "Bundan sonra başlayan talepler bu değerlerle işler.",
           "Başlamış talepler, başladıkları sürümün değerleriyle devam eder.",
-          "Yayınlanan sürüm değiştirilemez; değişiklik için yeni sürüm hazırlanır.",
+          "Yayınlanan sürüm değiştirilemez; değişiklik için yeni taslak açılır.",
         ]}
         confirmLabel="Yayınla"
         busy={busy}
@@ -365,7 +493,7 @@ function PolicyPanel({
   );
 }
 
-function ParameterTable({
+function RuleList({
   version,
   data,
   tenantId,
@@ -378,12 +506,21 @@ function ParameterTable({
   editable: boolean;
   onChanged: () => void;
 }) {
-  const [editing, setEditing] = useState<PolicyParameter | "new">();
+  const [editing, setEditing] = useState<PolicyParameter>();
+  const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<PolicyParameter>();
   const [busy, setBusy] = useState(false);
   const roleNames = useMemo(() => new Map(data.roles.map((r) => [r.id, r.name])), [data.roles]);
   const orgNames = useMemo(() => new Map(data.orgs.map((o) => [o.id, o.name])), [data.orgs]);
-  const codes = useMemo(() => version.params.map((p) => p.code), [version.params]);
+  const groups = useMemo(() => {
+    const m = new Map<string, PolicyParameter[]>();
+    for (const p of version.params) {
+      const t = p.topic ?? OTHER_TOPIC;
+      m.set(t, [...(m.get(t) ?? []), p]);
+    }
+    return [...m];
+  }, [version.params]);
+  const topics = groups.map(([t]) => t).filter((t) => t !== OTHER_TOPIC);
 
   async function remove() {
     if (!removing) return;
@@ -391,139 +528,206 @@ function ParameterTable({
     const { error } = await supabase.from("policy_parameters").delete().eq("id", removing.id);
     setBusy(false);
     if (error) return toast.error("Silinemedi. Tekrar deneyin.");
-    toast.success("Parametre silindi", { description: `${removing.code} · ${removing.label}` });
+    toast.success("Kural silindi", { description: removing.label });
     setRemoving(undefined);
     onChanged();
   }
 
+  const addButton = editable && (
+    <Button variant="secondary" onClick={() => setAdding(true)}>
+      <FilePlus2 />
+      Kendi kuralınızı ekleyin
+    </Button>
+  );
+
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-8">
       {version.params.length === 0 ? (
-        <p className="text-sm text-foreground-muted">
-          {editable
-            ? "Henüz parametre yok. Örneğin asgari çalışma süresi (gün) veya otomatik onay eşiği (%)."
-            : "Bu sürümde parametre yok."}
-        </p>
+        <div className="flex flex-col items-start gap-4 rounded-card border border-dashed border-border-strong px-6 py-8">
+          <div className="flex flex-col gap-1.5">
+            <h3 className="font-heading text-base font-semibold">Henüz kural yok</h3>
+            <p className="max-w-xl text-sm leading-relaxed text-foreground-muted">
+              {editable
+                ? "Her kural tek bir cümledir ve bir değer taşır. Örneğin “Bir avans en az 1.000 TL olabilir.” Adım adım ekleyebilirsiniz."
+                : "Bu sürümde kural yok."}
+            </p>
+          </div>
+          {addButton}
+        </div>
       ) : (
-        <div className="max-h-[max(16rem,calc(100dvh-26rem))] overflow-auto rounded-[10px] border border-border">
-          <table className="w-full text-sm">
-            <caption className="sr-only">Parametreler</caption>
-            <thead className="sticky top-0 z-10 bg-surface-muted text-left text-[13px] text-foreground-muted">
-              <tr>
-                <th scope="col" className="w-24 px-3 py-2 font-medium">
-                  Kod
-                </th>
-                <th scope="col" className="px-3 py-2 font-medium">
-                  Parametre
-                </th>
-                <th scope="col" className="px-3 py-2 font-medium">
-                  Firma değeri
-                </th>
-                <th scope="col" className="px-3 py-2 font-medium">
-                  Organizasyona özel
-                </th>
-                {editable && (
-                  <th scope="col" className="w-20 px-3 py-2">
-                    <span className="sr-only">İşlemler</span>
-                  </th>
-                )}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {version.params.map((p) => (
-                <tr key={p.id} className="hover:bg-surface-muted">
-                  <td className="px-3 py-2 font-mono text-[13px] whitespace-nowrap text-foreground-muted">
-                    {p.code}
-                  </td>
-                  <td className="min-w-44 px-3 py-2 font-medium">{p.label}</td>
-                  <td className="px-3 py-2 whitespace-nowrap tabular-nums">
-                    {formatValue(p, p.value, roleNames)}
-                  </td>
-                  <td className="px-3 py-2">
-                    {p.overrides.length === 0 ? (
-                      <span className="text-[13px] text-foreground-muted">—</span>
-                    ) : (
-                      <ul className="flex flex-wrap gap-1.5">
-                        {p.overrides.slice(0, 2).map((o) => (
-                          <li key={o.organization_id}>
-                            <Badge tone="accent">
-                              {orgNames.get(o.organization_id) ?? "Organizasyon"}:{" "}
-                              {formatValue(p, o.value, roleNames)}
-                            </Badge>
-                          </li>
-                        ))}
-                        {p.overrides.length > 2 && (
-                          <li>
-                            <Badge>+{p.overrides.length - 2}</Badge>
-                          </li>
-                        )}
-                      </ul>
-                    )}
-                  </td>
-                  {editable && (
-                    <td className="px-2 py-1">
-                      <div className="flex justify-end">
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label={`${p.code} parametresini düzenle`}
-                          onClick={() => setEditing(p)}
+        <>
+          {groups.length > 2 && (
+            <nav aria-label="Konular" className="flex flex-wrap gap-1.5">
+              {groups.map(([t, rules], i) => (
+                <a
+                  key={t}
+                  href={`#konu-${i}`}
+                  className="rounded-full border border-border px-3 py-1 text-[13px] text-foreground-muted transition-colors hover:border-border-strong hover:text-foreground"
+                >
+                  {t} <span className="tabular-nums">· {rules.length}</span>
+                </a>
+              ))}
+            </nav>
+          )}
+          {groups.map(([topic, rules], i) => (
+            <section
+              key={topic}
+              id={`konu-${i}`}
+              aria-labelledby={`konu-${i}-h`}
+              className="scroll-mt-6"
+            >
+              <h3
+                id={`konu-${i}-h`}
+                className="mb-3 flex items-baseline gap-2 font-heading text-base font-semibold"
+              >
+                {topic}
+                <span className="text-[13px] font-normal text-foreground-muted tabular-nums">
+                  {rules.length} kural
+                </span>
+              </h3>
+              <ul className="flex flex-col divide-y divide-border rounded-card border border-border">
+                {rules.map((p) => (
+                  <li
+                    key={p.id}
+                    className="group flex flex-col gap-3 px-4 py-4 transition-colors sm:flex-row sm:items-start sm:gap-6 sm:px-5"
+                  >
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                      <RuleSentence rule={p} value={p.value} roles={roleNames} />
+                      {p.help && (
+                        <p className="text-[13px] leading-relaxed text-foreground-muted">
+                          {p.help}
+                        </p>
+                      )}
+                      {p.overrides.length > 0 && (
+                        <ul
+                          className="mt-1 flex flex-wrap gap-1.5"
+                          aria-label="Organizasyona göre farklı değerler"
                         >
+                          {p.overrides.map((o) => (
+                            <li key={o.organization_id}>
+                              <Badge tone="accent">
+                                {orgNames.get(o.organization_id) ?? "Organizasyon"}:{" "}
+                                {formatValue(p, o.value, roleNames)}
+                              </Badge>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                    {editable && (
+                      <div className="flex shrink-0 gap-1 sm:opacity-70 sm:transition-opacity sm:group-hover:opacity-100 sm:focus-within:opacity-100">
+                        <Button variant="ghost" size="sm" onClick={() => setEditing(p)}>
                           <Pencil />
+                          Düzenle
                         </Button>
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          aria-label={`${p.code} parametresini sil`}
+                          aria-label={`${p.label} kuralını sil`}
                           onClick={() => setRemoving(p)}
                         >
                           <Trash2 />
                         </Button>
                       </div>
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          {addButton && <div>{addButton}</div>}
+        </>
       )}
       {editable && (
-        <div>
-          <Button variant="secondary" size="sm" onClick={() => setEditing("new")}>
-            <Plus />
-            Parametre ekle
-          </Button>
-        </div>
-      )}
-      {editable && (
-        <PolicyParameterDialog
-          open={editing !== undefined}
-          param={editing === "new" ? undefined : editing}
-          codes={codes}
-          versionId={version.id}
-          tenantId={tenantId}
-          orgs={data.orgs}
-          roles={data.roles}
-          onClose={() => setEditing(undefined)}
-          onSaved={() => {
-            setEditing(undefined);
-            onChanged();
-          }}
-        />
+        <>
+          <RuleEditDialog
+            open={editing !== undefined}
+            rule={editing}
+            tenantId={tenantId}
+            orgs={data.orgs}
+            roles={data.roles}
+            onClose={() => setEditing(undefined)}
+            onSaved={() => {
+              setEditing(undefined);
+              onChanged();
+            }}
+          />
+          <AddRuleDialog
+            open={adding}
+            versionId={version.id}
+            tenantId={tenantId}
+            codes={version.params.map((p) => p.code)}
+            topics={topics}
+            sort={Math.max(0, ...version.params.map((p) => p.sort)) + 1}
+            roles={data.roles}
+            onClose={() => setAdding(false)}
+            onSaved={() => {
+              setAdding(false);
+              onChanged();
+            }}
+          />
+        </>
       )}
       <ConfirmDialog
         open={Boolean(removing)}
         onOpenChange={(o) => !o && setRemoving(undefined)}
-        title={`${removing?.code ?? ""} parametresi silinsin mi?`}
+        title={`“${removing?.label ?? ""}” kuralı silinsin mi?`}
         points={[
-          "Kural ve organizasyona özel değerleri taslaktan kaldırılır.",
-          "Bu kuralı kullanan akışlar, taslak yayınlandıktan sonra yeni talepte hata verir.",
+          "Kural ve organizasyona göre farklı değerleri taslaktan kaldırılır.",
+          "Bu kuralı kullanan onay akışları, taslak yayınlandıktan sonra yeni talepte hata verir.",
         ]}
-        confirmLabel="Parametreyi sil"
+        confirmLabel="Kuralı sil"
         busy={busy}
         onConfirm={remove}
       />
+    </div>
+  );
+}
+
+/** "**bold**" inside a line of policy text. */
+function inline(text: string) {
+  return text.split(/\*\*(.+?)\*\*/g).map((part, i) =>
+    i % 2 ? (
+      <strong key={i} className="font-semibold">
+        {part}
+      </strong>
+    ) : (
+      <Fragment key={i}>{part}</Fragment>
+    ),
+  );
+}
+
+/** Policy text as written: "## " headings, "- " lists and paragraphs. */
+function PolicyBody({ body }: { body: string }) {
+  return (
+    <div className="flex max-w-3xl flex-col gap-4 text-[15px] leading-relaxed">
+      {body
+        .trim()
+        .split(/\n\s*\n/)
+        .map((block, i) => {
+          const lines = block.split("\n");
+          if (block.startsWith("## "))
+            return (
+              <div key={i} className="flex flex-col gap-2 pt-2 first:pt-0">
+                <h3 className="font-heading text-base font-semibold">
+                  {block.slice(3).split("\n")[0]}
+                </h3>
+                {lines.slice(1).length > 0 && <p>{inline(lines.slice(1).join(" "))}</p>}
+              </div>
+            );
+          if (lines.every((l) => l.startsWith("- ")))
+            return (
+              <ul
+                key={i}
+                className="flex list-disc flex-col gap-1.5 pl-5 marker:text-foreground-muted"
+              >
+                {lines.map((l, j) => (
+                  <li key={j}>{inline(l.slice(2))}</li>
+                ))}
+              </ul>
+            );
+          return <p key={i}>{inline(lines.join(" "))}</p>;
+        })}
     </div>
   );
 }
@@ -551,22 +755,25 @@ function PolicyText({
 
   if (!editable)
     return version.body ? (
-      <div className="max-h-[max(16rem,calc(100dvh-26rem))] overflow-auto text-sm leading-relaxed whitespace-pre-wrap">
-        {version.body}
-      </div>
+      <PolicyBody body={version.body} />
     ) : (
       <p className="text-sm text-foreground-muted">Bu sürümde metin yok.</p>
     );
 
   return (
     <div className="flex flex-col gap-3">
+      <p className="text-sm text-foreground-muted">
+        Çalışanların okuyacağı metin. Başlık için satırı <span className="font-mono">##</span> ile,
+        madde için <span className="font-mono">-</span> ile başlatın. Değerleri buraya yazmayın;
+        kurallar güncel değerleriyle ayrıca gösterilir.
+      </p>
       <Textarea
         aria-label="Yönetmelik metni"
         value={body}
         maxLength={100000}
-        placeholder="Amaç, kapsam, başvuru koşulları… Parametrelere kodlarıyla atıf yapabilirsiniz, örneğin [P-02]."
+        placeholder={"## 1. Amaç\nBu yönetmelik…"}
         onChange={(e) => setBody(e.target.value)}
-        className="h-[max(14rem,calc(100dvh-30rem))] resize-none text-sm leading-relaxed"
+        className="min-h-80 font-mono text-[13px] leading-relaxed"
       />
       <div className="flex justify-end">
         <Button variant="secondary" disabled={busy || body === version.body} onClick={save}>
@@ -579,65 +786,107 @@ function PolicyText({
 
 function CreatePolicyDialog({
   open,
+  initial,
+  templates,
+  names,
   tenantId,
   onClose,
   onCreated,
 }: {
   open: boolean;
+  /** The template picked before opening; null for a blank policy. */
+  initial: string | null;
+  templates: PolicyTemplate[];
+  names: string[];
   tenantId: string;
   onClose: () => void;
   onCreated: (id: string) => void;
 }) {
+  const [template, setTemplate] = useState<string | null>(initial);
   const [name, setName] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const nameFor = (key: string | null) => {
+    const base = templates.find((t) => t.key === key)?.name ?? "";
+    return base && names.includes(base) ? `${base} 2` : base;
+  };
   useEffect(() => {
     if (open) {
-      setName("");
+      setTemplate(initial);
+      setName(nameFor(initial));
       setError(undefined);
     }
-  }, [open]);
+  }, [open, initial]);
 
   async function create() {
     const n = name.trim();
     if (!n) return setError("Yönetmeliğin adını yazın");
+    if (names.includes(n)) return setError("Bu adla bir yönetmelik var");
     setBusy(true);
-    const ins = await supabase
-      .from("policies")
-      .insert({ tenant_id: tenantId, name: n })
-      .select("id")
-      .single();
-    const draft =
-      ins.error || !ins.data
-        ? null
-        : await supabase.rpc("create_policy_draft", { p_policy_id: ins.data.id });
+    let id: string | undefined;
+    let code: string | undefined;
+    if (template) {
+      const r = await supabase.rpc("create_policy_from_template", {
+        p_tenant_id: tenantId,
+        p_template: template,
+        p_name: n,
+      });
+      id = r.data as string | undefined;
+      code = r.error?.code;
+    } else {
+      const ins = await supabase
+        .from("policies")
+        .insert({ tenant_id: tenantId, name: n })
+        .select("id")
+        .single();
+      id = ins.data?.id as string | undefined;
+      code = ins.error?.code;
+      if (id) await supabase.rpc("create_policy_draft", { p_policy_id: id });
+    }
     setBusy(false);
-    if (ins.error)
+    if (!id)
       return setError(
-        ins.error.code === "23505"
-          ? "Bu adla bir yönetmelik var"
-          : "Oluşturulamadı. Tekrar deneyin.",
+        code === "23505" ? "Bu adla bir yönetmelik var" : "Oluşturulamadı. Tekrar deneyin.",
       );
-    if (draft?.error) toast.error("Taslak açılamadı; Yeni sürüm hazırla ile tekrar deneyin.");
-    toast.success("Yönetmelik oluşturuldu", { description: n });
-    onCreated(ins.data.id as string);
+    toast.success("Yönetmelik taslağı hazır", {
+      description: template ? "Değerleri gözden geçirip yayınlayın." : "Kurallarınızı ekleyin.",
+    });
+    onCreated(id);
   }
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         title="Yönetmelik oluştur"
-        description="Önce adını verin; parametreleri ve metni taslakta eklersiniz."
-        className="sm:max-w-md"
+        description="Bir şablon seçin ya da boş başlayın. Yönetmelik önce taslak olarak açılır."
+        className="sm:max-w-3xl"
+        footer={
+          <>
+            <Button variant="secondary" onClick={onClose}>
+              Vazgeç
+            </Button>
+            <Button type="submit" form="policy-create" disabled={busy}>
+              {busy ? "Oluşturuluyor…" : "Taslağı oluştur"}
+            </Button>
+          </>
+        }
       >
-        <form noValidate onSubmit={own(create)} className="flex flex-col gap-4">
+        <form id="policy-create" noValidate onSubmit={own(create)} className="flex flex-col gap-5">
+          <TemplateCards
+            templates={templates}
+            picked={template}
+            onPick={(key) => {
+              setTemplate(key);
+              setName(nameFor(key));
+              setError(undefined);
+            }}
+          />
           <Field label="Yönetmelik adı" error={error}>
             {(p) => (
               <Input
                 {...p}
-                autoFocus
                 maxLength={100}
-                placeholder="Avans Yönetmeliği"
+                placeholder="Örnek: Yemek Kartı Yönetmeliği"
                 value={name}
                 onChange={(e) => {
                   setName(e.target.value);
@@ -646,14 +895,6 @@ function CreatePolicyDialog({
               />
             )}
           </Field>
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="secondary" onClick={onClose}>
-              Vazgeç
-            </Button>
-            <Button type="submit" disabled={busy}>
-              {busy ? "Oluşturuluyor…" : "Oluştur"}
-            </Button>
-          </div>
         </form>
       </DialogContent>
     </Dialog>

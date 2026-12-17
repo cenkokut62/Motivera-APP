@@ -4,15 +4,20 @@
 export type ParamType =
   "number" | "boolean" | "choice" | "multi_choice" | "role" | "range" | "date_range";
 
-export const PARAM_TYPE_LABEL: Record<ParamType, string> = {
-  number: "Sayı (gün, saat, yüzde, tutar…)",
-  boolean: "Evet / Hayır",
-  choice: "Seçim",
-  multi_choice: "Çoklu seçim",
-  role: "Rol",
-  range: "Aralık",
-  date_range: "Tarih aralığı",
+/** Answer kinds, in the words of the "add your own rule" guide (decision 2026-12-17). */
+export const PARAM_TYPE_LABEL: Record<ParamType, { name: string; example: string }> = {
+  number: { name: "Sayı veya tutar", example: "90 gün, %50, 1.000 TL" },
+  boolean: { name: "Evet / Hayır", example: "Deneme süresi bitmeden istenebilir mi?" },
+  choice: { name: "Listeden bir seçenek", example: "Süre dolunca: İK veya Genel müdür" },
+  multi_choice: { name: "Listeden birkaç seçenek", example: "Belirsiz süreli, Belirli süreli" },
+  range: { name: "Aralık", example: "Ayın 1–20 günleri" },
+  date_range: { name: "Tarih aralığı", example: "1 Haziran – 31 Ağustos" },
+  role: { name: "Rol", example: "İnsan Kaynakları" },
 };
+
+/** Where the value sits in a rule sentence; the guide shows it as [değer]. */
+export const VALUE_SLOT = "{value}";
+export const VALUE_SLOT_TEXT = "[değer]";
 
 export type ParamValue = unknown;
 
@@ -25,8 +30,25 @@ export interface PolicyParameter {
   options: string[] | null;
   value: ParamValue;
   sort: number;
+  topic: string | null;
+  sentence: string | null;
+  help: string | null;
+  /** Display names of stored choice values, e.g. indefinite → "Belirsiz süreli". */
+  option_labels: Record<string, string> | null;
   overrides: { organization_id: string; value: ParamValue }[];
 }
+
+/** The rule as a sentence split around its value: ["Bir avans en az ", " olabilir."]. */
+export function sentenceParts(p: Pick<PolicyParameter, "label" | "sentence">): [string, string] {
+  const s = p.sentence?.trim() || `${p.label}: ${VALUE_SLOT}`;
+  const i = s.indexOf(VALUE_SLOT);
+  if (i < 0) return [`${s} `, ""];
+  return [s.slice(0, i), s.slice(i + VALUE_SLOT.length)];
+}
+
+/** The display name of a choice value. */
+export const optionLabel = (p: Pick<PolicyParameter, "option_labels">, o: string) =>
+  p.option_labels?.[o] ?? o;
 
 const num = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 });
 const day = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
@@ -41,7 +63,7 @@ function withUnit(n: string, unit: string | null) {
 
 /** Short display of a value: "%25", "10.000 TL", "1–20 ayın günü", "Evet". */
 export function formatValue(
-  p: Pick<PolicyParameter, "type" | "unit">,
+  p: Pick<PolicyParameter, "type" | "unit"> & Partial<Pick<PolicyParameter, "option_labels">>,
   v: ParamValue,
   roles: ReadonlyMap<string, string> = new Map(),
 ): string {
@@ -51,9 +73,15 @@ export function formatValue(
     case "boolean":
       return v === true ? "Evet" : v === false ? "Hayır" : "—";
     case "choice":
-      return typeof v === "string" ? v : "—";
+      return typeof v === "string"
+        ? optionLabel({ option_labels: p.option_labels ?? null }, v)
+        : "—";
     case "multi_choice":
-      return Array.isArray(v) && v.length ? v.join(", ") : "—";
+      return Array.isArray(v) && v.length
+        ? (v as string[])
+            .map((o) => optionLabel({ option_labels: p.option_labels ?? null }, o))
+            .join(", ")
+        : "—";
     case "role":
       return typeof v === "string" ? (roles.get(v) ?? "Silinmiş rol") : "—";
     case "range": {
