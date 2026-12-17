@@ -48,7 +48,10 @@ const router = createBrowserRouter([
           path: "/_onizleme",
           lazy: async () => ({ Component: (await import("./pages/dev-preview")).PreviewLayout }),
           children: [
-            { index: true, element: <TenantHome /> },
+            {
+              index: true,
+              lazy: async () => ({ Component: (await import("./pages/dev-preview")).PreviewHome }),
+            },
             {
               path: "roller",
               lazy: async () => ({ Component: (await import("./pages/dev-preview")).PreviewRoles }),

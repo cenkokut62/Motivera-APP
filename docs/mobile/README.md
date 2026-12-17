@@ -138,6 +138,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-17** — Kurulum listesi (PR U3): `tenants.setup_hidden_at`, RPC'ler `setup_steps`, `set_setup_hidden`, `hq_setup_progress`. Yalnızca web paneli ve HQ; mobilde değişiklik yok.
 - **2026-12-17** — HQ deneme SMS'i (`POST /v1/hq/sms/test`, yalnızca HQ) ve HQ iki adımlı doğrulamada kutulu kod girişi. Mobil uçlarda değişiklik yok.
 - **2026-12-17** — Yönetmelik ekranı yenilendi (PR U2b): yalnızca web paneli. Kurallar konu başlıkları altında cümle olarak gösterilir; seçenekler `option_labels` adlarıyla yazılır. Mobil bir yönetmelik gösterirse aynı yolu izlemeli: `sentence` içindeki `{value}` yerine biçimlenmiş değer. Uçlarda değişiklik yok.
 - **2026-12-17** — Yönetmelik şablonları (PR U2a): `policy_parameters`'a `topic`, `sentence`, `help`, `option_labels`; `policies.template_key`; yeni tablolar `policy_templates`, `policy_template_parameters`; RPC `create_policy_from_template`. Şimdilik yalnızca web paneli; çalışana yönetmelik gösterilince kural cümleleri kullanılabilir.

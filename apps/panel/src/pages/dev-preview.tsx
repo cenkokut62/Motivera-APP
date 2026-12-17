@@ -31,7 +31,7 @@ import { type CustomField, type OrgData, OrganizationView } from "./organization
 import { type PoliciesData, PoliciesView } from "./policies";
 import type { PolicyParameter } from "./policy-values";
 import { type RoleRow, RolesView } from "./roles";
-import { PanelFrame } from "./tenant-home";
+import { HomeView, PanelFrame } from "./tenant-home";
 import { supabase } from "../lib/supabase";
 
 // Sample answers for the payroll RPCs; generated check-valid values, not a real person.
@@ -818,6 +818,32 @@ export function PreviewPolicies() {
       panel={panel}
       data={empty ? { ...policiesData, policies: [] } : policiesData}
       onChanged={() => undefined}
+    />
+  );
+}
+
+/** Genel bakış with the setup list; ?bitti = all done, ?gizli = hidden by the owner. */
+export function PreviewHome() {
+  const q = new URLSearchParams(location.search);
+  const [hidden, setHidden] = useState(q.has("gizli"));
+  const all = q.has("bitti");
+  return (
+    <HomeView
+      panel={panel}
+      setup={{
+        done: {
+          organization: true,
+          roles: true,
+          employees: all,
+          legal_texts: all,
+          policies: all,
+        },
+        hiddenAt: hidden ? "2026-12-17T10:00:00Z" : null,
+      }}
+      onSetHidden={async (h) => {
+        setHidden(h);
+        return true;
+      }}
     />
   );
 }
