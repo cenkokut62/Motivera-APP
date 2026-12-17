@@ -7,6 +7,7 @@ import type { Polar } from "./polar";
 import { type BillingBackend, billingRoutes, polarWebhookRoutes } from "./routes/billing";
 import { type LifecycleBackend, cronRoutes } from "./routes/cron";
 import { type PlansBackend, hqPlansRoutes } from "./routes/hq-plans";
+import { type HqPermissionCheck, hqSmsRoutes } from "./routes/hq-sms";
 import { type HqStaffBackend, hqStaffRoutes } from "./routes/hq-staff";
 import { type MobileBackend, mobileRoutes } from "./routes/mobile";
 import { type SignupBackend, signupRoutes } from "./routes/signup";
@@ -22,6 +23,7 @@ export interface AppDeps {
   tempCodeSecret?: string;
   hqStaff?: HqStaffBackend | null;
   plans?: PlansBackend | null;
+  hqPermission?: HqPermissionCheck | null;
   polar?: Polar | null;
   billing?: BillingBackend | null;
   polarWebhookSecret?: string;
@@ -95,6 +97,7 @@ export function createApp(deps: AppDeps) {
   );
   app.route("/v1/hq", hqStaffRoutes(deps.hqStaff ?? null, deps.sendMail, hqUrl, deps.now));
   app.route("/v1/hq", hqPlansRoutes(deps.plans ?? null, deps.polar ?? null));
+  app.route("/v1/hq", hqSmsRoutes(deps.hqPermission ?? null, deps.sendSms, deps.now));
   app.route(
     "/v1/webhooks/polar",
     polarWebhookRoutes(deps.polarWebhookSecret, deps.billing ?? null, deps.now),

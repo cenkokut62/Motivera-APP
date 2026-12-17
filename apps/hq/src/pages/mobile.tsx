@@ -1,7 +1,7 @@
-import { Alert, Button, Field, Input, Page, toast } from "@motivera/ui";
+import { Alert, Button, Field, Input, Page, PhoneInput, toast } from "@motivera/ui";
 import { type FormEvent, useEffect, useState } from "react";
 import { useHq } from "../lib/hq";
-import { supabase } from "../lib/supabase";
+import { bffPost, supabase } from "../lib/supabase";
 
 type Platform = "ios" | "android";
 
@@ -53,6 +53,7 @@ export function MobilePage() {
           <PlatformForm key={r.platform} row={r} />
         ))}
       </div>
+      <TestSmsForm />
     </Page>
   );
 }
@@ -140,6 +141,85 @@ function PlatformForm({ row }: { row: Row }) {
       <Button type="submit" disabled={busy} className="self-end">
         {busy ? "Kaydediliyor…" : "Kaydet"}
       </Button>
+    </form>
+  );
+}
+
+const SMS_ERRORS: Record<number, string> = {
+  0: "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+  400: "Numarayı kontrol edin.",
+  401: "Oturumunuz sona erdi. Yeniden giriş yapın.",
+  403: "SMS denemesi için Mobil uygulama yetkisi gerekir.",
+  429: "Bir saatte en çok 5 deneme yapılabilir. Biraz sonra tekrar deneyin.",
+};
+
+/** One fixed SMS to a number, to check the provider, sender name and balance (BFF /v1/hq/sms/test). */
+function TestSmsForm() {
+  const [phone, setPhone] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!phone) return setError("Numarayı yazın");
+    setBusy(true);
+    const { data: session } = await supabase.auth.getSession();
+    const { status, data } = await bffPost<{
+      error?: string;
+      provider?: string;
+      orderId?: string | null;
+    }>("/v1/hq/sms/test", { phone }, session.session?.access_token);
+    setBusy(false);
+    if (status === 200)
+      return toast.success("Deneme SMS'i gönderildi", {
+        description: data.orderId
+          ? `İleti Merkezi sipariş no: ${data.orderId}. Telefonunuza birkaç saniye içinde ulaşır.`
+          : "Telefonunuza birkaç saniye içinde ulaşır.",
+      });
+    if (status === 502)
+      return setError(
+        `İleti Merkezi gönderimi reddetti (hata kodu ${data.provider ?? "?"}). Kodun anlamı İleti Merkezi API belgelerinde yazar.`,
+      );
+    if (status === 503)
+      return setError(
+        data.error === "sms_off"
+          ? "SMS kapalı: sunucuda SMS_PROVIDER veya İleti Merkezi bilgileri eksik."
+          : "Sunucu şu an hazır değil. Biraz sonra tekrar deneyin.",
+      );
+    setError(SMS_ERRORS[status] ?? "Gönderilemedi. Tekrar deneyin.");
+  }
+
+  return (
+    <form
+      noValidate
+      onSubmit={onSubmit}
+      className="flex flex-col gap-4 rounded-card border border-border bg-background p-5 sm:p-6"
+    >
+      <div className="flex flex-col gap-1">
+        <h2 className="font-heading text-base font-semibold">SMS gönderimini dene</h2>
+        <p className="text-sm text-foreground-muted">
+          Yazdığınız numaraya sabit bir deneme mesajı gider. Gönderici adını, API bilgilerini ve
+          bakiyeyi birlikte sınar. Her gönderim İleti Merkezi bakiyesinden düşer.
+        </p>
+      </div>
+      <div className="flex flex-wrap items-end gap-3">
+        <Field label="Alıcı numarası" error={error} className="min-w-64 flex-1">
+          {(p) => (
+            <PhoneInput
+              {...p}
+              countries={["TR"]}
+              value={phone}
+              onChange={(v) => {
+                setPhone(v);
+                setError(undefined);
+              }}
+            />
+          )}
+        </Field>
+        <Button type="submit" disabled={busy}>
+          {busy ? "Gönderiliyor…" : "Deneme SMS'i gönder"}
+        </Button>
+      </div>
     </form>
   );
 }

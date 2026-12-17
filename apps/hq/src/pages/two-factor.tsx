@@ -1,4 +1,4 @@
-import { Alert, Button, Field, Input } from "@motivera/ui";
+import { Alert, Button, CodeInput, Field } from "@motivera/ui";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { supabase } from "../lib/supabase";
@@ -57,9 +57,8 @@ export function TwoFactorPage() {
     };
   }, [navigate]);
 
-  async function onSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    if (step.kind !== "verify" && step.kind !== "enroll") return;
+  async function verify(code: string) {
+    if (busy || (step.kind !== "verify" && step.kind !== "enroll")) return;
     if (!/^\d{6}$/.test(code)) return setError("Uygulamadaki 6 haneli kodu yazın");
     setBusy(true);
     const { error: verifyError } = await supabase.auth.mfa.challengeAndVerify({
@@ -83,22 +82,22 @@ export function TwoFactorPage() {
     navigate("/giris", { replace: true });
   }
 
+  // The sixth digit submits by itself; the button stays for keyboard users and retries.
   const codeField = (
     <Field label="Doğrulama kodu" error={error ?? undefined}>
       {(p) => (
-        <Input
-          {...p}
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={6}
-          placeholder="000000"
-          className="font-mono tracking-[0.3em]"
+        <CodeInput
+          id={p.id}
+          aria-describedby={p["aria-describedby"]}
+          invalid={Boolean(error)}
+          disabled={busy}
+          autoFocus
           value={code}
-          onChange={(e) => {
-            setCode(e.target.value.replace(/\D/g, ""));
+          onChange={(v) => {
+            setCode(v);
             setError(null);
           }}
-          size="lg"
+          onComplete={(v) => void verify(v)}
         />
       )}
     </Field>
@@ -124,7 +123,14 @@ export function TwoFactorPage() {
         <Alert>Doğrulama hazırlanamadı. Sayfayı yenileyin veya yeniden giriş yapın.</Alert>
       )}
       {(step.kind === "verify" || step.kind === "enroll") && (
-        <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
+        <form
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            void verify(code);
+          }}
+          className="flex flex-col gap-5"
+        >
           {step.kind === "enroll" && (
             <ol className="flex flex-col gap-4 text-sm">
               <li className="flex flex-col gap-3">

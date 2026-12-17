@@ -11,6 +11,7 @@ import {
   createSupabaseLifecycleBackend,
   createSupabaseMobileBackend,
   createSupabaseHqStaffBackend,
+  createSupabaseHqPermissionCheck,
   createSupabasePlansBackend,
 } from "./supabase-backend";
 
@@ -54,6 +55,9 @@ const app = createApp({
         env.SUPABASE_PUBLISHABLE_KEY!,
         env.SUPABASE_SERVICE_ROLE_KEY!,
       )
+    : null,
+  hqPermission: supabaseReady
+    ? createSupabaseHqPermissionCheck(env.SUPABASE_URL!, env.SUPABASE_PUBLISHABLE_KEY!)
     : null,
   polar: createPolar(env.POLAR_ACCESS_TOKEN, env.POLAR_SERVER),
   billing: supabaseReady
