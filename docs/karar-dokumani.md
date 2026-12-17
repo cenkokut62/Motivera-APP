@@ -449,6 +449,8 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 
 İlerleme durumu HQ'da görünür. Kurulumu yarım kalan firmalar satış ekibi tarafından takip edilir.
 
+**İlk sürüm (PR U3, 2026-12-17):** Sihirbaz yerine Genel bakışta bir kurulum listesi vardır. Adımlar: organizasyon, roller, personel, aydınlatma metni, ilk yönetmelik. Her adımın bitip bitmediği firmanın verisinden okunur, ayrıca saklanmaz (`setup_steps`). Bir adımın "Başla" düğmesini yalnızca o işin yetkisi olan görür. Listeyi yalnızca firma sahibi gizler ve yeniden açar (`tenants.setup_hidden_at`). HQ, Firmalar listesinde her firmanın ilerlemesini görür (`hq_setup_progress`, `hq.tenants.view`). Logo ve marka rengi, sahibin işe giriş tarihinin doğrulanması, çalışma takvimi ve akış şablonları kendi ekranları geldikçe listeye eklenir.
+
 ### 14.3 Yaşam döngüsü
 | Durum | Süre | Davranış |
 | --- | --- | --- |

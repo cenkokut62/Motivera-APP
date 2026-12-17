@@ -2,6 +2,7 @@ import { EMPLOYEE_RANGES, SECTORS } from "@motivera/shared";
 import {
   Alert,
   Badge,
+  cn,
   type BadgeTone,
   Button,
   DataTable,
@@ -35,6 +36,10 @@ interface Tenant {
   ownerName: string;
   ownerEmail: string;
   members: number;
+  /** Panel setup checklist (PR U3): steps done, of total; hidden by the owner. */
+  setupDone: number;
+  setupTotal: number;
+  setupHidden: boolean;
   emailDomain: string | null;
   personalEmail: boolean;
   employeeRange: string | null;
@@ -76,7 +81,7 @@ function trialLeft(endsAt: string | null) {
 }
 
 async function loadTenants(): Promise<Tenant[]> {
-  const [tenants, signups, members] = await Promise.all([
+  const [tenants, signups, members, setup] = await Promise.all([
     supabase
       .from("tenants")
       .select("id, name, slug, status, trial_ends_at, created_at, owner_user_id"),
@@ -85,6 +90,7 @@ async function loadTenants(): Promise<Tenant[]> {
       .from("tenant_signups")
       .select("tenant_id, email_domain, is_personal_email, employee_range, sector"),
     supabase.from("tenant_members").select("tenant_id"),
+    supabase.rpc("hq_setup_progress"),
   ]);
   if (tenants.error) throw tenants.error;
   const ownerIds = [...new Set((tenants.data ?? []).map((t) => t.owner_user_id as string))];
@@ -97,6 +103,8 @@ async function loadTenants(): Promise<Tenant[]> {
   if (error) throw error;
   const profileById = new Map((profiles ?? []).map((p) => [p.user_id, p]));
   const signupById = new Map((signups.data ?? []).map((s) => [s.tenant_id, s]));
+  type Setup = { tenant_id: string; done: number; total: number; hidden_at: string | null };
+  const setupById = new Map(((setup.data ?? []) as Setup[]).map((s) => [s.tenant_id, s]));
   const memberCount = new Map<string, number>();
   for (const m of members.data ?? [])
     memberCount.set(m.tenant_id, (memberCount.get(m.tenant_id) ?? 0) + 1);
@@ -113,6 +121,9 @@ async function loadTenants(): Promise<Tenant[]> {
       ownerName: owner?.full_name ?? owner?.email ?? "Bilinmiyor",
       ownerEmail: owner?.email ?? "",
       members: memberCount.get(t.id) ?? 0,
+      setupDone: setupById.get(t.id)?.done ?? 0,
+      setupTotal: setupById.get(t.id)?.total ?? 5,
+      setupHidden: Boolean(setupById.get(t.id)?.hidden_at),
       emailDomain: signup?.email_domain ?? null,
       personalEmail: signup?.is_personal_email ?? false,
       employeeRange: signup?.employee_range ?? null,
@@ -185,6 +196,34 @@ export function TenantsPage() {
                 {t.personalEmail && <Badge tone="warning">Kişisel e-posta</Badge>}
               </span>
             </div>
+          );
+        },
+      }),
+      h.accessor("setupDone", {
+        header: "Kurulum",
+        cell: ({ row }) => {
+          const t = row.original;
+          return (
+            <span
+              className="flex items-center gap-2 whitespace-nowrap"
+              title={t.setupHidden ? "Firma sahibi kurulum listesini gizledi" : undefined}
+            >
+              <span aria-hidden className="flex gap-0.5">
+                {Array.from({ length: t.setupTotal }, (_, i) => (
+                  <span
+                    key={i}
+                    className={cn(
+                      "h-1.5 w-3 rounded-full",
+                      i < t.setupDone ? "bg-primary" : "bg-border",
+                    )}
+                  />
+                ))}
+              </span>
+              <span className="text-[13px] text-foreground-muted tabular-nums">
+                {t.setupDone}/{t.setupTotal}
+                {t.setupHidden && " · gizli"}
+              </span>
+            </span>
           );
         },
       }),

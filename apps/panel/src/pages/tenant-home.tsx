@@ -34,6 +34,7 @@ import emblem from "../../../../brand/motivera-emblem.svg";
 import { Logo } from "../lib/logo";
 import { PanelContext, type PanelState, useAccessChanges, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { SetupChecklist, type SetupState, useSetupState } from "./setup-checklist";
 
 type NavEntry = {
   to: string;
@@ -308,9 +309,23 @@ function TrialNotice({ panel }: { panel: PanelState }) {
   );
 }
 
-/** /:slug — start page until the dashboard modules arrive. */
+/** /:slug — start page: the setup checklist until the dashboard modules arrive (PR U3). */
 export function TenantHome() {
   const panel = usePanel();
+  const { state, setHidden } = useSetupState(panel);
+  return <HomeView panel={panel} setup={state} onSetHidden={setHidden} />;
+}
+
+export function HomeView({
+  panel,
+  setup,
+  onSetHidden,
+}: {
+  panel: PanelState;
+  /** null while loading or for people who cannot read the steps. */
+  setup: SetupState | null;
+  onSetHidden: (hidden: boolean) => Promise<boolean>;
+}) {
   const first = panel.fullName.split(" ")[0];
   return (
     <Page
@@ -325,6 +340,9 @@ export function TenantHome() {
           </Link>{" "}
           veya Motivera ile iletişime geçin.
         </Alert>
+      )}
+      {setup && !panel.locked && (
+        <SetupChecklist panel={panel} state={setup} onSetHidden={onSetHidden} />
       )}
     </Page>
   );
