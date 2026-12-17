@@ -564,44 +564,179 @@ export function PreviewLegalTexts() {
   return <LegalTextsPage initial={null} />;
 }
 
+type Rule = [
+  code: string,
+  label: string,
+  topic: string,
+  sentence: string,
+  help: string | null,
+  type: PolicyParameter["type"],
+  unit: string | null,
+  options: string[] | null,
+  value: unknown,
+  overrides?: PolicyParameter["overrides"],
+];
+
+const contractLabels = {
+  indefinite: "Belirsiz süreli",
+  fixed_term: "Belirli süreli",
+  part_time: "Kısmi süreli",
+  intern: "Stajyer",
+};
+const escalation = {
+  manager_of_approver: "Onaylayıcının bir üst yöneticisi",
+  hr: "İnsan Kaynakları",
+  general_manager: "Genel müdür",
+};
+
 const policyParams = (version: "v1" | "draft") =>
-  [
-    ["P-02", "Asgari çalışma süresi", "number", "gün", null, 90, []],
-    ["P-05", "Disiplin kontrolü süresi", "number", "ay", null, 12, []],
-    ["P-06", "Azami tutar oranı", "number", "%", null, 50, []],
-    ["P-10", "Talep penceresi", "range", "ayın günü", null, { min: 1, max: 20 }, []],
-    ["P-11", "Otomatik onay eşiği", "number", "%", null, version === "draft" ? 30 : 25, []],
+  (
     [
-      "P-12",
-      "Müdür onay eşiği",
-      "number",
-      "TL",
-      null,
-      10000,
-      [{ organization_id: "o-brs", value: 5000 }],
-    ],
-    ["P-14", "Eskalasyon rolü", "role", null, null, "r-ik", []],
-    [
-      "P-01",
-      "Kapsamdaki sözleşme tipleri",
-      "multi_choice",
-      null,
-      ["Belirsiz süreli", "Belirli süreli", "Stajyer"],
-      ["Belirsiz süreli", "Belirli süreli"],
-      [],
-    ],
-    ["P-03", "Deneme süresi kontrolü", "boolean", null, null, true, []],
-  ].map(([code, label, type, unit, options, value, overrides], i) => ({
+      [
+        "P-01",
+        "Kapsamdaki sözleşme türleri",
+        "Kimler avans isteyebilir",
+        "Avans isteyebilecek sözleşme türleri: {value}.",
+        "Personel kartındaki sözleşme türüne bakılır.",
+        "multi_choice",
+        null,
+        Object.keys(contractLabels),
+        ["indefinite", "fixed_term"],
+      ],
+      [
+        "P-02",
+        "Asgari çalışma süresi",
+        "Kimler avans isteyebilir",
+        "İşe girişten bu yana en az {value} geçmiş olmalı.",
+        "İşe giriş tarihinden bugüne geçen takvim günü sayılır.",
+        "number",
+        "gün",
+        null,
+        90,
+      ],
+      [
+        "P-03",
+        "Deneme süresi kontrolü",
+        "Kimler avans isteyebilir",
+        "Deneme süresi bitmemiş çalışan avans isteyemesin: {value}.",
+        null,
+        "boolean",
+        null,
+        null,
+        true,
+      ],
+      [
+        "P-05",
+        "Disiplin kontrolü süresi",
+        "Kimler avans isteyebilir",
+        "Son {value} içinde disiplin cezası alan çalışan avans isteyemez.",
+        null,
+        "number",
+        "ay",
+        null,
+        12,
+      ],
+      [
+        "P-06",
+        "Azami tutar oranı",
+        "Tutar ve sıklık",
+        "Tek seferde istenen tutar net maaşın {value} oranını geçemez.",
+        "Net maaş, Ücret bölümündeki geçerli maaştır.",
+        "number",
+        "%",
+        null,
+        50,
+      ],
+      [
+        "P-09",
+        "Asgari tutar",
+        "Tutar ve sıklık",
+        "Bir avans en az {value} olabilir.",
+        null,
+        "number",
+        "TL",
+        null,
+        1000,
+      ],
+      [
+        "P-10",
+        "Talep penceresi",
+        "Tutar ve sıklık",
+        "Avans, ayın {value} arasında istenebilir.",
+        "Pencere dışında gelen talep bir sonraki ayın ödeme takvimine aktarılır.",
+        "range",
+        "günleri",
+        null,
+        { min: 1, max: 20 },
+      ],
+      [
+        "P-11",
+        "Otomatik onay eşiği",
+        "Onay",
+        "Net maaşın {value} oranına kadar olan talepler, şartlar sağlanıyorsa kendiliğinden onaylanır.",
+        null,
+        "number",
+        "%",
+        null,
+        version === "draft" ? 30 : 25,
+      ],
+      [
+        "P-12",
+        "Müdür onay eşiği",
+        "Onay",
+        "{value} üzerindeki taleplerde yöneticiden sonra departman müdürü de onaylar.",
+        null,
+        "number",
+        "TL",
+        null,
+        10000,
+        [{ organization_id: "o-brs", value: 5000 }],
+      ],
+      [
+        "P-14",
+        "Süre dolunca aktarılacak kişi",
+        "Onay",
+        "Onay süresi dolarsa talep şuna aktarılır: {value}.",
+        "Onaylayıcı izindeyse sistemde tanımlı vekili onaylar.",
+        "choice",
+        null,
+        Object.keys(escalation),
+        "manager_of_approver",
+      ],
+      [
+        "P-16",
+        "Ödeme süresi",
+        "Ödeme ve geri ödeme",
+        "Onaylanan avans {value} içinde ödenir.",
+        "Firmanın çalışma takvimi ve resmi tatiller dikkate alınır.",
+        "number",
+        "iş günü",
+        null,
+        5,
+      ],
+    ] as Rule[]
+  ).map(([code, label, topic, sentence, help, type, unit, options, value, overrides = []], i) => ({
     id: `${version}-${code}`,
     code,
     label,
+    topic,
+    sentence,
+    help,
     type,
     unit,
     options,
+    option_labels: code === "P-01" ? contractLabels : code === "P-14" ? escalation : null,
     value,
     sort: i,
     overrides,
-  })) as PolicyParameter[];
+  }));
+
+const policyBody = `## 1. Amaç
+Bu yönetmelik, çalışanların maaş avansı, iş/seyahat avansı ve acil durum avansı taleplerinin hangi şartlarla karşılanacağını belirler.
+
+## 2. Avans türleri
+- **Maaş avansı:** Hak edilmiş veya edilecek net ücretten peşin ödeme.
+- **Acil durum avansı:** Sağlık, vefat, doğal afet gibi olağanüstü durumlarda verilen avans.`;
 
 const policiesData: PoliciesData = {
   orgs: [
@@ -612,15 +747,33 @@ const policiesData: PoliciesData = {
     { id: "r-ik", name: "İnsan Kaynakları" },
     { id: "r-fin", name: "Finans" },
   ],
+  templates: [
+    {
+      key: "advance",
+      name: "Avans Yönetmeliği",
+      summary:
+        "Maaş, iş/seyahat ve acil durum avansının şartları, limitleri, onay ve geri ödeme kuralları. 26 kural.",
+      rules: 26,
+      topics: [
+        "Kimler avans isteyebilir",
+        "Tutar ve sıklık",
+        "Onay",
+        "Ödeme ve geri ödeme",
+        "İş / seyahat avansı",
+        "Acil durum avansı",
+      ],
+    },
+  ],
   policies: [
     {
       id: "pol-avans",
       name: "Avans Yönetmeliği",
+      template_key: "advance",
       published: {
         id: "v-1",
         status: "published",
         version: 1,
-        body: "1. Amaç\nBu yönetmelik, çalışanların maaş avansı taleplerinin koşullarını belirler.\n\n2. Başvuru koşulları\nİşe girişinden itibaren en az [P-02] gün çalışmış olmak.",
+        body: policyBody,
         published_at: "2026-12-10T09:30:00Z",
         params: policyParams("v1"),
       },
@@ -628,12 +781,24 @@ const policiesData: PoliciesData = {
         id: "v-draft",
         status: "draft",
         version: null,
-        body: "1. Amaç\nBu yönetmelik, çalışanların maaş avansı taleplerinin koşullarını belirler.",
+        body: policyBody,
         published_at: null,
         params: policyParams("draft"),
       },
     },
-    { id: "pol-izin", name: "İzin Yönetmeliği" },
+    {
+      id: "pol-yemek",
+      name: "Yemek Kartı Yönetmeliği",
+      template_key: null,
+      draft: {
+        id: "v-y",
+        status: "draft",
+        version: null,
+        body: "",
+        published_at: null,
+        params: [],
+      },
+    },
   ],
 };
 
