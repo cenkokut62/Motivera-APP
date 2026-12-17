@@ -4,6 +4,7 @@ export * from "./components/auth-shell";
 export * from "./components/badge";
 export * from "./components/button";
 export * from "./components/checkbox";
+export * from "./components/code-input";
 export * from "./components/data-table";
 export * from "./components/dialog";
 export * from "./components/empty-state";

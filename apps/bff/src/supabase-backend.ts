@@ -5,6 +5,7 @@ import type { AuthBackend } from "./routes/auth";
 import type { BillingBackend } from "./routes/billing";
 import type { LifecycleBackend } from "./routes/cron";
 import type { PlanRow, PlansBackend } from "./routes/hq-plans";
+import type { HqPermissionCheck } from "./routes/hq-sms";
 import type { HqStaffBackend } from "./routes/hq-staff";
 import type { MobileBackend } from "./routes/mobile";
 import type { SignupBackend } from "./routes/signup";
@@ -335,6 +336,21 @@ function planColumns(p: Partial<PlanRow>) {
       .filter(([k, v]) => k in map && v !== undefined)
       .map(([k, v]) => [map[k], v]),
   );
+}
+
+export function createSupabaseHqPermissionCheck(
+  url: string,
+  publishableKey: string,
+): HqPermissionCheck {
+  return async (accessToken, key) => {
+    // Runs as the caller: my_hq_permissions reads the aal claim of their own token.
+    const asUser = createClient(url, publishableKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: `Bearer ${accessToken}` } },
+    });
+    const { data, error } = await asUser.rpc("my_hq_permissions");
+    return !error && ((data ?? []) as string[]).includes(key);
+  };
 }
 
 export function createSupabasePlansBackend(

@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
   formatPhone,
+  CodeInput,
 } from "@motivera/ui";
 import { useState } from "react";
 import { Outlet, useParams } from "react-router";
@@ -174,6 +175,7 @@ export function PreviewLayout() {
 export function PreviewComponents() {
   const [phone, setPhone] = useState("+905321234567");
   const [phone2, setPhone2] = useState("");
+  const [code, setCode] = useState("");
   const [dialog, setDialog] = useState<"on" | "off" | "delete" | null>(null);
   return (
     <Page title="Bileşenler" description="Form alanları ve düğmeler." width="narrow">
@@ -186,6 +188,13 @@ export function PreviewComponents() {
         </Field>
         <Field label="Yalnızca Türkiye" hint={phone2 || "Boş / eksik"}>
           {(p) => <PhoneInput {...p} value={phone2} onChange={setPhone2} countries={["TR"]} />}
+        </Field>
+        <Field
+          label="Doğrulama kodu"
+          hint={code ? `Değer: ${code}` : "Altı hane"}
+          className="sm:col-span-2"
+        >
+          {(p) => <CodeInput id={p.id} value={code} onChange={setCode} />}
         </Field>
         <Field label="Ad soyad" error="Ad soyad en az 2 karakter olmalı.">
           {(p) => <Input {...p} defaultValue="A" />}

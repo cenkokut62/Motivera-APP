@@ -43,7 +43,7 @@ Supabase Auth CAPTCHA (Cloudflare Turnstile) açıktır. Doğrudan Auth çağrı
 
 ## SMS
 
-SMS kodları Supabase Auth'un **Send SMS hook**'u ile BFF'e (`POST /v1/hooks/send-sms`) gelir; BFF `sendSms()` arayüzüyle sağlayıcıya iletir. Kurallar: yalnızca +90 cep numaraları, numara başına saatte en fazla 3 kod. Sağlayıcı İleti Merkezi'dir (karar 2026-12-16). Gönderici adı (başlık) onaylanana kadar gerçek SMS gönderimi denenmemiştir; geliştirmede kodlar SMS'le gelmeyebilir.
+SMS kodları Supabase Auth'un **Send SMS hook**'u ile BFF'e (`POST /v1/hooks/send-sms`) gelir; BFF `sendSms()` arayüzüyle sağlayıcıya iletir. Kurallar: yalnızca +90 cep numaraları, numara başına saatte en fazla 3 kod. Sağlayıcı İleti Merkezi'dir (karar 2026-12-16). Gönderici adı (başlık) 2026-12-17'de onaylandı. HQ, Mobil uygulama sayfasından deneme SMS'i gönderebilir.
 
 ## Veri modeli
 
@@ -138,6 +138,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-17** — HQ deneme SMS'i (`POST /v1/hq/sms/test`, yalnızca HQ) ve HQ iki adımlı doğrulamada kutulu kod girişi. Mobil uçlarda değişiklik yok.
 - **2026-12-17** — Yönetmelik şablonları (PR U2a): `policy_parameters`'a `topic`, `sentence`, `help`, `option_labels`; `policies.template_key`; yeni tablolar `policy_templates`, `policy_template_parameters`; RPC `create_policy_from_template`. Şimdilik yalnızca web paneli; çalışana yönetmelik gösterilince kural cümleleri kullanılabilir.
 - **2026-12-17** — Onay diyalogları (PR U1): yalnızca web panelleri. Mobil uygulamada aynı kural önerilir: soru başlığı, "Ne olacak" maddeleri, hassas işlemde onay kutusu. Uçlarda değişiklik yok.
 - **2026-12-17** — Çalışma takvimi (PR F2.3): yeni tablolar `holidays` (Türkiye resmi tatilleri, herkes okur), `work_calendars`, `calendar_exceptions` (firma üyeleri okur), `employees.work_calendar_id`, yetki `calendars.manage`. İzin ve talep formlarında iş günü göstermek için okunabilir; mevcut uçlarda değişiklik yok.
