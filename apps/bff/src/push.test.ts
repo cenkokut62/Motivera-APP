@@ -18,6 +18,7 @@ describe("push", () => {
       "Talebiniz reddedildi",
       "Avans talebi",
     ]);
+    expect(pushText("test", "x", {})?.[0]).toBe("Deneme bildirimi");
     expect(pushText("nope", "x", {})).toBeNull();
   });
 
