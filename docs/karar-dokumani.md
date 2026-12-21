@@ -384,6 +384,8 @@ Tüm modüller flow motoru üzerinde kurulur.
 | Motivasyon (kudos, doğum günü, yıl dönümü, anonim öneri) | Sonra |
 | Vardiya / PDKS, İSG, eğitim takibi | Sonra |
 
+**İzin, ilk parça (F4.1, karar 2026-12-22):** Yıllık izin hakedişi hesaplanır, saklanmaz: işe giriş tarihinin her yıl dönümünde 1–5. yıl (5 dahil) 14, 6–14. yıl 20, 15. yıl ve sonrası 26 gün (İş Kanunu md. 53); on sekiz yaşından küçük ve elli yaşından büyük çalışana (yıl dönümündeki yaş) en az 20 gün. Sayılar "Yıllık İzin Yönetmeliği" şablonunun L-01…L-04 parametreleridir (firma kanuni alt sınırın üstüne çıkarabilir; yönetmelik yoksa kanuni değerler geçerlidir). Kullanılmayan izin süresiz devreder. Bakiye defteri `leave_entries`: `opening` (go-live günündeki bakiye, kişi başına bir; öncesindeki hakediş ve kayıtlar sayılmaz), `adjust` (İK düzeltmesi, işaretli) ve `used` (akış motoru yazar, F4.2). Yetkiler `employees.leave.view` ve `employees.leave.edit` (kişiye bağlı, rol kapsamı uygulanır); çalışan kendi iznini okur. Personel kartında "İzin" sekmesi. Sınır: parametre değişince geçmiş hakediş yeniden hesaplanır. İzin talebi akışı, yarım gün ve iş günü sayımı F4.2'dedir.
+
 ---
 
 ## 11. Bordro Yaklaşımı

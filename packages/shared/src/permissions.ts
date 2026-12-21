@@ -61,6 +61,8 @@ export const PERMISSIONS = {
   },
   "employees.documents.view": { module: "employees", label: "Personel belgelerini görüntüle" },
   "employees.documents.edit": { module: "employees", label: "Personel belgesi yükle ve sil" },
+  "employees.leave.view": { module: "employees", label: "Yıllık izin bakiyesini görüntüle" },
+  "employees.leave.edit": { module: "employees", label: "Yıllık izin bakiyesini düzelt" },
   "employees.fields.manage": {
     module: "employees",
     label: "Personel kartı alanlarını yönet (firmaya özel alanlar)",
