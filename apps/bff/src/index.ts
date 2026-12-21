@@ -9,6 +9,7 @@ import {
   createSupabaseBackend,
   createSupabaseBillingBackend,
   createSupabaseLifecycleBackend,
+  createSupabaseOutboxBackend,
   createSupabaseMobileBackend,
   createSupabaseHqStaffBackend,
   createSupabaseHqPermissionCheck,
@@ -64,6 +65,9 @@ const app = createApp({
     ? createSupabaseBillingBackend(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!)
     : null,
   polarWebhookSecret: env.POLAR_WEBHOOK_SECRET || undefined,
+  outbox: supabaseReady
+    ? createSupabaseOutboxBackend(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!)
+    : null,
   lifecycle: supabaseReady
     ? createSupabaseLifecycleBackend(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!)
     : null,

@@ -5,6 +5,7 @@ import type { AuthBackend } from "./routes/auth";
 import type { BillingBackend } from "./routes/billing";
 import type { LifecycleBackend } from "./routes/cron";
 import type { PlanRow, PlansBackend } from "./routes/hq-plans";
+import type { OutboxBackend } from "./routes/outbox";
 import type { HqPermissionCheck } from "./routes/hq-sms";
 import type { HqStaffBackend } from "./routes/hq-staff";
 import type { MobileBackend } from "./routes/mobile";
@@ -709,6 +710,51 @@ export function createSupabaseMobileBackend(url: string, secretKey: string): Mob
             storeUrl: data.store_url,
           }
         : null;
+    },
+  };
+}
+
+export function createSupabaseOutboxBackend(url: string, secretKey: string): OutboxBackend {
+  const admin = createClient(url, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  return {
+    async claim(limit) {
+      const { data, error } = await admin.rpc("claim_outbox", { p_limit: limit });
+      if (error) throw error;
+      return (
+        (data ?? []) as {
+          id: string;
+          channel: "email" | "sms";
+          template: string;
+          attempts: number;
+          to_email: string | null;
+          to_phone: string | null;
+          to_name: string | null;
+          tenant_slug: string;
+          flow_name: string | null;
+          subject_name: string | null;
+        }[]
+      ).map((r) => ({
+        id: r.id,
+        channel: r.channel,
+        template: r.template,
+        attempts: r.attempts,
+        toEmail: r.to_email,
+        toPhone: r.to_phone,
+        toName: r.to_name,
+        tenantSlug: r.tenant_slug,
+        flowName: r.flow_name,
+        subjectName: r.subject_name,
+      }));
+    },
+    async finish(id, error, final) {
+      const { error: e } = await admin.rpc("finish_outbox", {
+        p_id: id,
+        p_error: error ?? null,
+        p_final: final ?? false,
+      });
+      if (e) throw e;
     },
   };
 }
