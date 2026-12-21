@@ -248,6 +248,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-22** — İzin takvimi (F4.3): yeni RPC `leave_calendar(p_tenant_id, p_from, p_to)` (en çok 93 gün; satırlar: `employee_id`, `full_name`, `from_date`, `to_date`, `half`, `pending`, `run_id`; yalnızca görebildiğin kişiler, çalışan kendi iznini görür). İzin talebi şablonuna çakışma kuralı eklendi: aynı tarihlere başka açık ya da onaylı talep varsa talep reddedilir (`request_timeline` `rules_failed` içinde "Aynı tarihlerde başka izin talebi yok"). Geriye uyumlu.
+
 - **2026-12-22** — Push deneme araçları: yeni `send_test_notification`, `my_push_devices`, `my_last_push` RPC'leri ve `notifications.kind = 'test'` (yukarıda, "Telefonda deneme"). Geriye uyumlu.
 
 - **2026-12-22** — Yıllık izin talebi (PR F4.2): yeni akış şablonu `annual_leave` ve yönetmelik şablonu, talep formu alanları (yukarıda, "Yıllık izin bakiyesi"). Yeni RPC yok; `request_flows` ve `start_request` aynı. Geriye uyumlu.
