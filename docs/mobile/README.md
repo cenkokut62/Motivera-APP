@@ -121,7 +121,7 @@ Kart sahibi hiçbir rolü olmadan kendi kartını okur; ayrılmış (`left`) kar
 
 Engellilik, kan grubu ve sağlık muayenesi tarihi için firma ayarı (`tenants.special_data_enabled`) ve çalışanın açık rızası birlikte gerekir. Rıza mobilde, giriş yapmış çalışanın kendi kartı için verilir ve geri alınır:
 
-- `rpc('give_special_consent', { p_tenant_id, p_version })`: `p_version` gösterilen rıza metninin sürümü (1–40 karakter); metin aşağıdaki `tenant_legal_texts`'ten `kind = 'special_consent'` son sürümdür. Aynı anda tek geçerli rıza olur; tekrar çağrı değişiklik yapmaz. Ayrılmış (`left`) kartta `42501 forbidden`.
+- `rpc('give_special_consent', { p_tenant_id, p_version })`: `p_version` gösterilen rıza metninin sürümü (1–40 karakter); metin aşağıdaki `tenant_legal_texts`'ten `kind = 'special_consent'` son sürümdür. Aynı anda tek geçerli rıza olur; tekrar çağrı değişiklik yapmaz. **Sürüm davranışı (bilinen sınır, 2026-12-22):** firma yeni bir rıza metni yayınlasa bile eski sürüme verilmiş rıza geçerli kalır; `employee_consents.version` eski sürümde kalır ve yeni sürümle `give_special_consent` çağrılırsa kayıt güncellenmez. Mobil bu yüzden yeni sürüm için rıza **istememeli**. Yeni metinde yeniden rıza gerekip gerekmediği KVKK danışmanına sorulacaktır; gerekirse sunucu davranışı değişir ve bu doküman güncellenir. (Aydınlatma metni farklıdır: `accept_privacy_notice` yeni sürümü ister, yukarıya bakın.) Ayrılmış (`left`) kartta `42501 forbidden`.
 - `rpc('withdraw_special_consent', { p_tenant_id })`: rızayı geri alır ve kayıtlı değerleri **kalıcı olarak siler**. Uygulama önce bunu açıkça söyleyip onay almalıdır.
 - `employee_consents` (`id`, `tenant_id`, `employee_id`, `kind`, `version`, `source`, `given_at`, `withdrawn_at`): okuma, yalnızca kendi kayıtları (geçerli rıza `withdrawn_at is null`). `source`: `mobile` veya `paper` (İK'nın kaydettiği imzalı kâğıt rıza). Mobilde doğrudan yazma yok.
 - Değerlerin kendisi mobile verilmez; yalnızca web panelinde yetkili İK görür. Rıza metni ve aydınlatma metni ilk mobil girişte ayrı ayrı gösterilir (karar dokümanı §17).
@@ -232,6 +232,8 @@ Taleplerim (`my_requests`, her satırda `request_timeline` geçmişi), Yeni tale
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-22** — Özel veri rızasında sürüm davranışı açıklığa kavuştu (yukarıda): yeni rıza metni eski rızayı geçersiz kılmaz. API değişmedi.
 
 - **2026-12-22** — Expo push (PR F3): yeni `rpc('register_push_token', { p_token, p_platform })` ve `rpc('remove_push_token', { p_token })` (yukarıda, "Push bildirimi"). Geriye uyumlu, yeni uçlar.
 
