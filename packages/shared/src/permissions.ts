@@ -59,6 +59,8 @@ export const PERMISSIONS = {
     module: "employees",
     label: "Disiplin kayıtlarını ekle, düzenle ve sil",
   },
+  "employees.documents.view": { module: "employees", label: "Personel belgelerini görüntüle" },
+  "employees.documents.edit": { module: "employees", label: "Personel belgesi yükle ve sil" },
   "employees.fields.manage": {
     module: "employees",
     label: "Personel kartı alanlarını yönet (firmaya özel alanlar)",
