@@ -354,6 +354,7 @@ Kod bilmeyen bir İK kullanıcısı, Avans yönetmeliğini ve akışını paneld
 - Alanlar personel kartından ön doldurulabilir. Koşullu alanlar desteklenir ("Tür = Seyahat ise göster").
 - Form doğrulama kuralları yönetmelik parametrelerine bağlanabilir (ör. asgari tutar = P-09).
 - Formlar hem web panelde hem mobilde aynı tanımdan çizilir.
+- **Uygulama (F2.5a, karar 2026-12-21):** Form akış sürümünün parçasıdır (`definition.form`): sürümle birlikte yayınlanır ve sabitlenir. Bu PR'daki alan tipleri: metin, sayı, para, tarih, tarih aralığı, liste, kişi seçimi. Dosya/fotoğraf ve imza ayrı PR'dadır (F2.5b, belge modülüyle). Her alanda `required`, `show_if`, `min`/`max` (ifade; `{"param": "P-09"}` yönetmelik değerine bağlar) ve `prefill` (yalnızca akışta kullanılabilir kart alanları) vardır. Doğrulama sunucuda yapılır; istemci yalnızca gizli alanları saklar. Talebi başlatan kişi kendi kartı adına açar (başkası adına talep ve iptal sonraki PR). Talep başlatma korumaları (§8.5): aynı akış 10 dakika içinde tekrar gönderilemez, kişi başına saatte en çok 10 talep, ret sonrası bekleme kapalı; hepsi formda `duplicate_minutes`, `limit_per_hour`, `reject_cooldown` ile firma tarafından değiştirilir. Form tasarım ekranı akış editörüyle (F2.8) gelir; o zamana kadar form tanımı akış tanımında yazılır.
 
 ---
 

@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest";
+import { type FormField, cleanValues, isVisible } from "./request-form";
+
+const city: FormField = {
+  key: "sehir",
+  label: "Şehir",
+  type: "text",
+  show_if: { op: "eq", args: [{ var: "input.tur" }, "Seyahat"] },
+};
+
+describe("request form", () => {
+  it("shows a conditional field only when its condition holds", () => {
+    expect(isVisible(city, { tur: "Seyahat" })).toBe(true);
+    expect(isVisible(city, { tur: "Genel" })).toBe(false);
+  });
+  it("shows a field whose condition it cannot read", () => {
+    expect(isVisible({ ...city, show_if: { op: "gt", args: [1, 2] } }, {})).toBe(true);
+  });
+  it("drops hidden and empty values and turns numbers into numbers", () => {
+    const fields: FormField[] = [
+      { key: "tutar", label: "Tutar", type: "money" },
+      { key: "tur", label: "Tür", type: "list" },
+      city,
+    ];
+    expect(cleanValues(fields, { tutar: "250.5", tur: "Genel", sehir: "Ankara" })).toEqual({
+      tutar: 250.5,
+      tur: "Genel",
+    });
+    expect(cleanValues(fields, { tutar: "", tur: "Seyahat", sehir: "Ankara" })).toEqual({
+      tur: "Seyahat",
+      sehir: "Ankara",
+    });
+  });
+});
