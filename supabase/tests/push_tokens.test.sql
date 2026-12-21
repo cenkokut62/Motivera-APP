@@ -58,26 +58,26 @@ select pg_temp.as_user('00000000-0000-4000-a000-0000000031a3');
 select lives_ok($$select public.register_push_token('ExponentPushToken[abcdefghij123]', 'ios')$$, 'a person registers a device');
 select throws_ok($$select public.register_push_token('not-a-token', 'ios')$$, '23514', null, 'a malformed token is refused');
 reset role;
-select is((select count(*)::int from private.push_tokens), 1, 'one token stored');
+select is((select count(*)::int from private.push_tokens where token = 'ExponentPushToken[abcdefghij123]'), 1, 'one token stored');
 
 -- someone else cannot remove it
 set local role authenticated;
 select pg_temp.as_user('00000000-0000-4000-a000-0000000031a2');
 select public.remove_push_token('ExponentPushToken[abcdefghij123]');
 reset role;
-select is((select count(*)::int from private.push_tokens), 1, 'another person cannot remove the token');
+select is((select count(*)::int from private.push_tokens where token = 'ExponentPushToken[abcdefghij123]'), 1, 'another person cannot remove the token');
 
 -- a notification for the person with a token queues a push; for one without, nothing
 insert into public.notifications (tenant_id, employee_id, kind, data) values
   (pg_temp.tid('pt-test-a'), pg_temp.emp('ST'), 'approval_decided', '{"decision": "approved"}'),
   (pg_temp.tid('pt-test-a'), pg_temp.emp('MD'), 'approval_decided', '{}');
-select is((select count(*)::int from private.outbox where channel = 'push'), 1, 'only the person with a token gets a push');
+select is((select count(*)::int from private.outbox where channel = 'push' and tenant_id = pg_temp.tid('pt-test-a')), 1, 'only the person with a token gets a push');
 
-select is((select tokens[1] from public.claim_push(10)), 'ExponentPushToken[abcdefghij123]', 'the sender gets the token');
-select is((select count(*)::int from public.claim_push(10)), 0, 'a leased push is not handed out twice');
+select is((select tokens[1] from public.claim_push(100) where tenant_slug = 'pt-test-a'), 'ExponentPushToken[abcdefghij123]', 'the sender gets the token');
+select is((select count(*)::int from public.claim_push(100) where tenant_slug = 'pt-test-a'), 0, 'a leased push is not handed out twice');
 
 select public.drop_push_token('ExponentPushToken[abcdefghij123]');
-select is((select count(*)::int from private.push_tokens), 0, 'a dead token is dropped');
+select is((select count(*)::int from private.push_tokens where token = 'ExponentPushToken[abcdefghij123]'), 0, 'a dead token is dropped');
 
 set local role authenticated;
 select throws_ok($$select * from public.claim_push(1)$$, '42501', null, 'signed-in users cannot claim pushes');
