@@ -11,6 +11,8 @@ const TYPES: [string, string][] = [
   ["date_range", "Tarih aralığı"],
   ["list", "Liste (seçenekli)"],
   ["person", "Kişi seçimi"],
+  ["file", "Dosya / fotoğraf (PDF, görsel)"],
+  ["consent", "Onay kutusu (okudum, onaylıyorum)"],
 ];
 
 /** Prefill needs a field a flow may read; kept to the plain ones a requester expects. */

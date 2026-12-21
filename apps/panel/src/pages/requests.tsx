@@ -10,6 +10,7 @@ import {
   Page,
   Textarea,
   Select,
+  Switch,
   SelectContent,
   SelectItem,
   SelectTrigger,
@@ -20,6 +21,7 @@ import { Plus } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { docPath, fileProblem } from "./documents";
 import { type FormField, cleanValues, isVisible } from "./request-form";
 import { own } from "./payroll-section";
 
@@ -212,7 +214,30 @@ function RequestDialog({
   const [people, setPeople] = useState<{ id: string; name: string }[]>([]);
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const [fileNames, setFileNames] = useState<Record<string, string>>({});
   const set = (key: string, v: unknown) => setValues((all) => ({ ...all, [key]: v }));
+
+  /** Uploads the chosen file at once; the form carries only its storage path. */
+  async function pick(key: string, file: File | undefined) {
+    if (!file) return;
+    const problem = fileProblem(file);
+    if (problem) return setError(problem);
+    setError(undefined);
+    const { data: me } = await supabase
+      .from("employees")
+      .select("id")
+      .eq("tenant_id", panel.tenantId)
+      .eq("user_id", panel.userId)
+      .single();
+    if (!me) return setError("Dosya yüklenemedi. Tekrar deneyin.");
+    const path = docPath(panel.tenantId, me.id, file.type);
+    const up = await supabase.storage
+      .from("request-files")
+      .upload(path, file, { contentType: file.type });
+    if (up.error) return setError("Dosya yüklenemedi. Tekrar deneyin.");
+    setFileNames((n) => ({ ...n, [key]: file.name }));
+    set(key, path);
+  }
 
   useEffect(() => {
     if (!flow.form.fields.some((f) => f.type === "person")) return;
@@ -263,7 +288,10 @@ function RequestDialog({
           {flow.form.fields
             .filter((f) => isVisible(f, values))
             .map((f) => (
-              <Field key={f.key} label={f.label + (f.required ? "" : " (isteğe bağlı)")}>
+              <Field
+                key={f.key}
+                label={f.label + (f.required || f.type === "consent" ? "" : " (isteğe bağlı)")}
+              >
                 {(p) => {
                   const v = values[f.key];
                   if (f.type === "list" || f.type === "person") {
@@ -284,6 +312,32 @@ function RequestDialog({
                           ))}
                         </SelectContent>
                       </Select>
+                    );
+                  }
+                  if (f.type === "consent") {
+                    return (
+                      <Switch
+                        id={p.id}
+                        checked={v === true}
+                        onCheckedChange={(c) => set(f.key, c)}
+                      />
+                    );
+                  }
+                  if (f.type === "file") {
+                    return (
+                      <>
+                        <Input
+                          {...p}
+                          type="file"
+                          accept="application/pdf,image/jpeg,image/png,image/webp"
+                          onChange={(e) => void pick(f.key, e.target.files?.[0])}
+                        />
+                        {fileNames[f.key] && (
+                          <span className="text-[13px] text-foreground-muted">
+                            Yüklendi: {fileNames[f.key]}
+                          </span>
+                        )}
+                      </>
                     );
                   }
                   if (f.type === "date_range") {

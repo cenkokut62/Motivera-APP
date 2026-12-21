@@ -25,7 +25,26 @@ interface Approval {
 
 const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short" });
 
+const FILE_PATH = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(pdf|jpg|png|webp)$/;
+
+async function openFile(path: string) {
+  const { data, error } = await supabase.storage.from("request-files").createSignedUrl(path, 120);
+  if (error || !data) return toast.error("Dosya açılamadı");
+  window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+}
+
 function show(v: unknown) {
+  if (v === true) return "Onaylandı";
+  if (typeof v === "string" && FILE_PATH.test(v))
+    return (
+      <button
+        type="button"
+        className="text-accent underline underline-offset-2"
+        onClick={() => void openFile(v)}
+      >
+        Dosyayı aç
+      </button>
+    );
   if (v === null || v === undefined || v === "") return "—";
   return typeof v === "object" ? JSON.stringify(v) : String(v);
 }
