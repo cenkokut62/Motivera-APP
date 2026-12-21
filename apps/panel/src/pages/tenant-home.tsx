@@ -36,6 +36,7 @@ import emblem from "../../../../brand/motivera-emblem.svg";
 import { Logo } from "../lib/logo";
 import { PanelContext, type PanelState, useAccessChanges, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { NotificationBell } from "./notification-bell";
 import { SetupChecklist, type SetupState, useSetupState } from "./setup-checklist";
 
 type NavEntry = {
@@ -181,6 +182,7 @@ export function PanelFrame({
         }
         actions={
           <>
+            {!panel.locked && <NotificationBell />}
             <ThemeToggle />
             <DropdownMenu>
               <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 transition-colors hover:bg-surface-muted">
