@@ -1,5 +1,6 @@
 import { LegalTextsPage } from "./pages/legal-texts";
 import { ApprovalsPage } from "./pages/approvals";
+import { RequestsPage } from "./pages/requests";
 import { CalendarsPage } from "./pages/calendars";
 import { PoliciesPage } from "./pages/policies";
 import { ProfilePage } from "./pages/profile";
@@ -39,6 +40,7 @@ const router = createBrowserRouter([
       { path: "yonetmelikler", element: <PoliciesPage /> },
       { path: "takvim", element: <CalendarsPage /> },
       { path: "onaylar", element: <ApprovalsPage /> },
+      { path: "talepler", element: <RequestsPage /> },
     ],
   },
   { path: "/:slug/giris", element: <LoginPage /> },

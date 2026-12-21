@@ -1,0 +1,261 @@
+import {
+  Alert,
+  Badge,
+  Button,
+  Dialog,
+  DialogContent,
+  EmptyState,
+  Field,
+  Input,
+  Page,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  toast,
+} from "@motivera/ui";
+import { Plus } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { usePanel } from "../lib/panel";
+import { supabase } from "../lib/supabase";
+import { type FormField, cleanValues, isVisible } from "./request-form";
+import { own } from "./payroll-section";
+
+interface RequestFlow {
+  flow_id: string;
+  name: string;
+  form: { fields: FormField[] };
+  defaults: Record<string, unknown>;
+}
+interface MyRequest {
+  id: string;
+  flow_name: string;
+  status: string;
+  outcome: string | null;
+  started_at: string;
+}
+
+const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short" });
+
+function state(r: MyRequest): {
+  label: string;
+  tone: "neutral" | "success" | "danger" | "warning";
+} {
+  if (r.outcome === "approved") return { label: "Onaylandı", tone: "success" };
+  if (r.outcome === "rejected") return { label: "Reddedildi", tone: "danger" };
+  if (r.status === "failed") return { label: "Durdu", tone: "warning" };
+  if (r.status === "cancelled") return { label: "İptal edildi", tone: "neutral" };
+  return { label: "Süreçte", tone: "neutral" };
+}
+
+/** /:slug/talepler — the signed-in person's own requests and the form to open one (doc §9, PR F2.5a). */
+export function RequestsPage() {
+  const panel = usePanel();
+  const [flows, setFlows] = useState<RequestFlow[]>([]);
+  const [items, setItems] = useState<MyRequest[] | null>();
+  const [picked, setPicked] = useState<RequestFlow>();
+  const reload = useCallback(() => {
+    supabase.rpc("my_requests", { p_tenant_id: panel.tenantId }).then(({ data, error }) => {
+      setItems(error ? null : (data as unknown as MyRequest[]));
+    });
+  }, [panel.tenantId]);
+  useEffect(() => {
+    reload();
+    supabase
+      .rpc("request_flows", { p_tenant_id: panel.tenantId })
+      .then(({ data }) => setFlows((data as unknown as RequestFlow[]) ?? []));
+  }, [reload, panel.tenantId]);
+
+  return (
+    <Page
+      title="Taleplerim"
+      description="Açtığınız talepler ve durumları."
+      actions={
+        flows.length > 0 && (
+          <Select value="" onValueChange={(id) => setPicked(flows.find((f) => f.flow_id === id))}>
+            <SelectTrigger className="w-56">
+              <Plus className="size-4" />
+              <SelectValue placeholder="Yeni talep" />
+            </SelectTrigger>
+            <SelectContent>
+              {flows.map((f) => (
+                <SelectItem key={f.flow_id} value={f.flow_id}>
+                  {f.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )
+      }
+    >
+      {items === null && (
+        <Alert title="Talepler yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
+      )}
+      {items === undefined && <p className="text-sm text-foreground-muted">Yükleniyor…</p>}
+      {items?.length === 0 && (
+        <EmptyState
+          illustration="inbox"
+          title="Henüz talebiniz yok"
+          description={
+            flows.length > 0
+              ? "Sağ üstteki listeden yeni bir talep açabilirsiniz."
+              : "Firmanız henüz bir talep türü yayınlamamış."
+          }
+        />
+      )}
+      {items && items.length > 0 && (
+        <ul className="divide-y divide-border rounded-card border border-border bg-surface">
+          {items.map((r) => {
+            const s = state(r);
+            return (
+              <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
+                <span className="min-w-0 flex-1 font-medium">{r.flow_name}</span>
+                <span className="text-sm text-foreground-muted">
+                  {dateFmt.format(new Date(r.started_at))}
+                </span>
+                <Badge tone={s.tone}>{s.label}</Badge>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {picked && (
+        <RequestDialog
+          flow={picked}
+          onClose={() => setPicked(undefined)}
+          onDone={() => {
+            setPicked(undefined);
+            reload();
+          }}
+        />
+      )}
+    </Page>
+  );
+}
+
+function RequestDialog({
+  flow,
+  onClose,
+  onDone,
+}: {
+  flow: RequestFlow;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const panel = usePanel();
+  const [values, setValues] = useState<Record<string, unknown>>(flow.defaults);
+  const [people, setPeople] = useState<{ id: string; name: string }[]>([]);
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const set = (key: string, v: unknown) => setValues((all) => ({ ...all, [key]: v }));
+
+  useEffect(() => {
+    if (!flow.form.fields.some((f) => f.type === "person")) return;
+    supabase
+      .from("employees")
+      .select("id, first_name, last_name")
+      .eq("tenant_id", panel.tenantId)
+      .neq("status", "left")
+      .order("first_name")
+      .limit(500)
+      .then(({ data }) =>
+        setPeople((data ?? []).map((p) => ({ id: p.id, name: `${p.first_name} ${p.last_name}` }))),
+      );
+  }, [flow, panel.tenantId]);
+
+  async function send() {
+    setBusy(true);
+    setError(undefined);
+    const { error: e } = await supabase.rpc("start_request", {
+      p_tenant_id: panel.tenantId,
+      p_flow_id: flow.flow_id,
+      p_input: cleanValues(flow.form.fields, values) as never,
+    });
+    setBusy(false);
+    if (e) return setError(e.message);
+    toast.success("Talebiniz gönderildi");
+    onDone();
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent
+        title={flow.name}
+        description="Alanları doldurup gönderin. Talebiniz onaya gider."
+        footer={
+          <>
+            <Button variant="ghost" onClick={onClose}>
+              Vazgeç
+            </Button>
+            <Button onClick={send} disabled={busy}>
+              {busy ? "Gönderiliyor…" : "Gönder"}
+            </Button>
+          </>
+        }
+      >
+        <form onSubmit={own(send)} className="flex flex-col gap-4">
+          {error && <Alert title="Talep gönderilemedi">{error}</Alert>}
+          {flow.form.fields
+            .filter((f) => isVisible(f, values))
+            .map((f) => (
+              <Field key={f.key} label={f.label + (f.required ? "" : " (isteğe bağlı)")}>
+                {(p) => {
+                  const v = values[f.key];
+                  if (f.type === "list" || f.type === "person") {
+                    const opts =
+                      f.type === "list"
+                        ? (f.options ?? []).map((o) => ({ id: o, name: o }))
+                        : people;
+                    return (
+                      <Select value={(v as string) ?? ""} onValueChange={(x) => set(f.key, x)}>
+                        <SelectTrigger id={p.id}>
+                          <SelectValue placeholder="Seçin" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {opts.map((o) => (
+                            <SelectItem key={o.id} value={o.id}>
+                              {o.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    );
+                  }
+                  if (f.type === "date_range") {
+                    const r = (v as { from?: string; to?: string } | undefined) ?? {};
+                    return (
+                      <div className="grid grid-cols-2 gap-2">
+                        <Input
+                          {...p}
+                          type="date"
+                          aria-label={`${f.label}, başlangıç`}
+                          value={r.from ?? ""}
+                          onChange={(e) => set(f.key, { ...r, from: e.target.value })}
+                        />
+                        <Input
+                          type="date"
+                          aria-label={`${f.label}, bitiş`}
+                          value={r.to ?? ""}
+                          onChange={(e) => set(f.key, { ...r, to: e.target.value })}
+                        />
+                      </div>
+                    );
+                  }
+                  return (
+                    <Input
+                      {...p}
+                      type={f.type === "text" ? "text" : f.type === "date" ? "date" : "number"}
+                      step={f.type === "money" ? "0.01" : undefined}
+                      value={(v as string | number | undefined) ?? ""}
+                      onChange={(e) => set(f.key, e.target.value)}
+                    />
+                  );
+                }}
+              </Field>
+            ))}
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
