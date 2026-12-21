@@ -191,6 +191,77 @@ Aboneliği başlatın: {{billingUrl}}
 
 Bu e-postayı firmanın sahibi olduğunuz için aldınız. Sorunuz varsa destek@motivera.app adresine yazın.`,
   } satisfies EmailTemplate<"tenantName" | "queueDate" | "billingUrl">,
+  approval_requested: {
+    name: "Onay bekleyen talep",
+    description: "Bir talep onaylayıcının kararını beklerken, onaylayıcıya gider (flow motoru).",
+    placeholders: {
+      recipientName: { label: "Alıcının adı", example: "Selin" },
+      flowName: { label: "Talep türü", example: "Avans talebi" },
+      subjectName: { label: "Talep eden", example: "Burak Yıldız" },
+      actionUrl: {
+        label: "Panelde açılacak sayfa",
+        example: "https://panel.motivera.app/kaya-tekstil/onaylar",
+      },
+    },
+    subject: "Onayınızı bekleyen talep: {{flowName}}",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Onayınızı bekleyen bir talep var</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, {{subjectName}} adlı çalışanın "{{flowName}}" talebi kararınızı bekliyor.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Talebi aç</a>
+        </td></tr>`),
+    text: `Onayınızı bekleyen bir talep var
+
+Merhaba {{recipientName}}, {{subjectName}} adlı çalışanın "{{flowName}}" talebi kararınızı bekliyor.
+
+Talebi aç: {{actionUrl}}`,
+  } satisfies EmailTemplate<"recipientName" | "flowName" | "subjectName" | "actionUrl">,
+  approval_reminder: {
+    name: "Onay hatırlatması",
+    description: "Onay süresi dolmak üzereyken onaylayıcıya gider (flow motoru).",
+    placeholders: {
+      recipientName: { label: "Alıcının adı", example: "Selin" },
+      flowName: { label: "Talep türü", example: "Avans talebi" },
+      subjectName: { label: "Talep eden", example: "Burak Yıldız" },
+      actionUrl: {
+        label: "Panelde açılacak sayfa",
+        example: "https://panel.motivera.app/kaya-tekstil/onaylar",
+      },
+    },
+    subject: "Hatırlatma: {{flowName}} talebi bekliyor",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Talep için süre doluyor</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, {{subjectName}} adlı çalışanın "{{flowName}}" talebi için yanıt süresi doluyor.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Talebi aç</a>
+        </td></tr>`),
+    text: `Talep için süre doluyor
+
+Merhaba {{recipientName}}, {{subjectName}} adlı çalışanın "{{flowName}}" talebi için yanıt süresi doluyor.
+
+Talebi aç: {{actionUrl}}`,
+  } satisfies EmailTemplate<"recipientName" | "flowName" | "subjectName" | "actionUrl">,
+  flow_failed: {
+    name: "Akış durdu",
+    description: "Bir akış kalıcı hatayla durduğunda firma sahibine gider (flow motoru).",
+    placeholders: {
+      recipientName: { label: "Alıcının adı", example: "Selin" },
+      flowName: { label: "Talep türü", example: "Avans talebi" },
+      actionUrl: {
+        label: "Panelde açılacak sayfa",
+        example: "https://panel.motivera.app/kaya-tekstil/onaylar",
+      },
+    },
+    subject: "Akış durdu: {{flowName}}",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Bir akış durdu</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, "{{flowName}}" akışının bir çalışması hata nedeniyle durdu. Kontrol etmeniz gerekiyor.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Paneli aç</a>
+        </td></tr>`),
+    text: `Bir akış durdu
+
+Merhaba {{recipientName}}, "{{flowName}}" akışının bir çalışması hata nedeniyle durdu. Kontrol etmeniz gerekiyor.
+
+Paneli aç: {{actionUrl}}`,
+  } satisfies EmailTemplate<"recipientName" | "flowName" | "actionUrl">,
 } as const;
 
 export type EmailTemplateKey = keyof typeof EMAIL_TEMPLATES;
