@@ -21,6 +21,8 @@ export interface OutboxBackend {
   claim(limit: number): Promise<OutboxRow[]>;
   /** error undefined = sent; final = never retry. The error is a short code, never personal data. */
   finish(id: string, error?: string, final?: boolean): Promise<void>;
+  /** One-time approval-page token for an approval mail; null when no approval is pending (mail then links the panel). */
+  link(id: string): Promise<string | null>;
 }
 
 /** Page each flow message opens in the panel. */
@@ -41,15 +43,25 @@ export type Delivery = { ok: true } | { ok: false; error: string; final: boolean
 
 export async function deliver(
   row: OutboxRow,
-  deps: { sendMail: SendMail | null; sendSms: SendSms | null; panelUrl: string },
+  deps: {
+    sendMail: SendMail | null;
+    sendSms: SendSms | null;
+    panelUrl: string;
+    apiUrl?: string;
+    link?: (id: string) => Promise<string | null>;
+  },
 ): Promise<Delivery> {
   const page = PAGES[row.template];
   if (page === undefined) return { ok: false, error: "unknown_template", final: true };
-  const url = `${deps.panelUrl}/${row.tenantSlug}/${page}`;
+  let url = `${deps.panelUrl}/${row.tenantSlug}/${page}`;
   try {
     if (row.channel === "email") {
       if (!row.toEmail) return { ok: false, error: "no_address", final: true };
       if (!deps.sendMail) return { ok: false, error: "mail_off", final: false };
+      if (deps.link && deps.apiUrl && row.template.startsWith("approval_")) {
+        const token = await deps.link(row.id);
+        if (token) url = `${deps.apiUrl}/v1/approval/${token}`;
+      }
       await deps.sendMail(row.toEmail, row.template as "approval_requested", {
         recipientName: row.toName ?? "",
         flowName: row.flowName ?? "Talep",
@@ -77,6 +89,7 @@ export function outboxRoutes(
   sendMail: SendMail | null,
   sendSms: SendSms | null,
   panelUrl: string,
+  apiUrl: string,
 ) {
   const app = new Hono();
   app.post("/outbox", async (c) => {
@@ -86,7 +99,7 @@ export function outboxRoutes(
     let sent = 0;
     let failed = 0;
     for (const row of await backend.claim(25)) {
-      const d = await deliver(row, { sendMail, sendSms, panelUrl });
+      const d = await deliver(row, { sendMail, sendSms, panelUrl, apiUrl, link: backend.link });
       if (d.ok) {
         sent++;
         await backend.finish(row.id);

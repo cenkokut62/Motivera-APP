@@ -1,10 +1,11 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import type { AccountsBackend, IssuedCode } from "./routes/accounts";
 import type { AuthBackend } from "./routes/auth";
 import type { BillingBackend } from "./routes/billing";
 import type { LifecycleBackend } from "./routes/cron";
 import type { PlanRow, PlansBackend } from "./routes/hq-plans";
+import type { ApprovalLinkBackend } from "./routes/approval-link";
 import type { OutboxBackend } from "./routes/outbox";
 import type { HqPermissionCheck } from "./routes/hq-sms";
 import type { HqStaffBackend } from "./routes/hq-staff";
@@ -755,6 +756,52 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
         p_final: final ?? false,
       });
       if (e) throw e;
+    },
+    async link(id) {
+      const token = randomBytes(32).toString("base64url");
+      const { data, error } = await admin.rpc("create_approval_link", {
+        p_outbox_id: id,
+        p_hash: sha256(token),
+      });
+      if (error) throw error;
+      return data ? token : null;
+    },
+  };
+}
+
+const sha256 = (v: string) => createHash("sha256").update(v).digest("hex");
+
+export function createSupabaseApprovalLinkBackend(
+  url: string,
+  secretKey: string,
+): ApprovalLinkBackend {
+  const admin = createClient(url, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  return {
+    async show(token) {
+      const { data, error } = await admin.rpc("approval_link_show", { p_hash: sha256(token) });
+      if (error) throw error;
+      const r = (data as Record<string, unknown>[] | null)?.[0];
+      if (!r) return null;
+      return {
+        state: r.state as "open" | "closed",
+        flowName: r.flow_name as string,
+        subjectName: (r.subject_name as string | null) ?? null,
+        approverName: (r.approver_name as string | null) ?? null,
+        fields: (r.fields as { label: string; value: unknown }[]) ?? [],
+      };
+    },
+    async decide(token, approve, comment) {
+      const { error } = await admin.rpc("approval_link_decide", {
+        p_hash: sha256(token),
+        p_approve: approve,
+        p_comment: comment || null,
+      });
+      if (!error) return;
+      if (error.code === "42501") throw { code: "forbidden" };
+      if (error.code === "22023") throw { message: error.message };
+      throw error;
     },
   };
 }

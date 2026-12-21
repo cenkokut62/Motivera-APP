@@ -220,6 +220,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-22** — E-postadan onay (PR F3): onay e-postası artık `https://api.motivera.app/v1/approval/{kod}` sayfasına bağlanır (tek kullanımlık, 3 gün). Yeni service_role RPC'leri `create_approval_link`, `approval_link_show`, `approval_link_decide` yalnızca BFF içindir. Mobil API değişmedi; mobil onay kararı yine `decide_approval` ile verilir.
+
 - **2026-12-22** — Talep geçmişi (PR F3): yeni `rpc('request_timeline', { p_run_id })` (yukarıda, "Talep geçmişi"). Geriye uyumlu, yeni uç.
 
 - **2026-12-22** — Mobil doküman eksiksiz hale getirildi: yeni bölüm "Talepler, onaylar, istisnalar ve bildirimler (Faz 2)" (uç tablosu, form alan tipleri ve `p_input` biçimleri, dosya yükleme adımları, bildirim türleri). Veri modeli tablosuna `notifications` ve `flow_templates` eklendi. API değişmedi.
