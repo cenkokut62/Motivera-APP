@@ -68,6 +68,8 @@ Kodda kiracı `tenant`, arayüzde "Firma".
 | `employee_languages` (`id`, `tenant_id`, `employee_id`, `language`, `level`), `employee_certificates` (`id`, `tenant_id`, `employee_id`, `name`, `issuer`, `expires_on`) | Okuma (`employees.view`, rol kapsamına göre, veya kendi kartı) | `language` ISO 639-1; `level`: `A1`…`C2`, `native`. Kart sahibi kendi kayıtlarını ekler, değiştirir, siler ("Kendi kartım") |
 | `employee_documents` (`id`, `tenant_id`, `employee_id`, `kind`, `title`, `file_path`, `mime_type`, `size_bytes`, `valid_until`, `created_at`) | Okuma: `employees.documents.view` (rol kapsamına göre) ya da çalışanın kendi belgeleri | Dosya özel `documents` Storage alanında, yol `{tenant}/{employee}/{uuid}.{pdf\|jpg\|png\|webp}`; `supabase.storage.from('documents').createSignedUrl(file_path, 120)` ile açılır. Yazma panelden (`employees.documents.edit`); mobilde yükleme yok |
 | `employee_discipline` (`id`, `tenant_id`, `employee_id`, `kind`, `issued_on`, `ends_on`, `has_note`) | Okuma (`employees.discipline.view`, rol kapsamına göre) | `kind`: `verbal_warning`, `written_warning`, `reprimand`, `pay_cut`, `other`. `ends_on` boşsa süresiz. Açıklama sütunu seçilemez; `rpc('discipline_note', { p_id })` açar ve denetim kaydına yazar |
+| `notifications` (`id`, `tenant_id`, `employee_id`, `kind`, `run_id`, `data`, `created_at`, `read_at`) | Okuma ve yalnızca `read_at` güncelleme (kendi satırları) | Ayrıntı: "Talepler, onaylar, istisnalar ve bildirimler" |
+| `flow_templates` (`key`, `name`, `summary`, `policy_template_key`, `definition`, `sort`) | Okuma (tüm giriş yapmışlar) | Web paneli şablon kütüphanesi; mobil kullanmaz |
 | `employee_managers` görünümü (`employee_id`, `tenant_id`, `manager_employee_id`, `source`, `location_id`) | Okuma (`employees.view`) | Bağlı yönetici ve geçerli lokasyon. `source`: `direct` (doğrudan yönetici), `position` (bağlı pozisyondaki tek kişi), `top` (en üst pozisyon), `ambiguous` (bağlı pozisyon boş veya birden çok kişi) |
 | `positions` (`id`, `tenant_id`, `organization_id`, `department_id`, `team_id`, `location_id`, `parent_position_id`, `name`, `headcount`) | Okuma (firmanın tüm üyeleri) | Pozisyon bir unvandır, kişiden bağımsızdır ve birden çok çalışan atanabilir. `headcount` planlanan kadro sayısıdır, `null` sınırsız demektir; aşılması engellemez. `parent_position_id` bağlı olduğu pozisyondur (yönetici zinciri); `null` en üst pozisyondur. Kişi ataması personel kartıyla gelir |
 
@@ -133,11 +135,87 @@ Metinler firmanındır (veri sorumlusu firma). Firma yetkilisi panelde yayınlar
 - `rpc('accept_privacy_notice', { p_tenant_id, p_version })`: `p_version` sayıdır (gösterilen sürüm). Güncel sürüm değilse `22023` ("Aydınlatma metninin güncel sürümü onaylanmalı."): metni yeniden yükle. Kartı olmayan veya ayrılmış kişi `42501`. Tekrar çağrı değişiklik yapmaz.
 - Firma metin yayınlamadıysa (satır yok) bu adım atlanır.
 
+## Talepler, onaylar, istisnalar ve bildirimler (Faz 2)
+
+Akış motoru tabloları (`flows`, `flow_versions`, `flow_runs`, `flow_run_steps`, `flow_approvals`, `flow_exceptions`, `flow_run_files`, `flow_templates`) web paneli içindir; mobil bunlara **doğrudan erişmez**, yalnızca aşağıdaki RPC'leri, `notifications` tablosunu ve Storage alanlarını kullanır. Hepsi `supabase.rpc(...)` ile çağrılır, yetki ve kiracı kontrolü sunucudadır. Hata `message` alanında Türkçe gelir (doğrudan kullanıcıya gösterilebilir); `code` alanı türü söyler.
+
+### Uçlar
+
+| RPC | Girdi | Döner | Hata kodları |
+| --- | --- | --- | --- |
+| `request_flows` | `p_tenant_id` | Talep açılabilir akışlar: `flow_id`, `name`, `form`, `defaults` | — |
+| `start_request` | `p_tenant_id`, `p_flow_id`, `p_input` (jsonb) | Çalışma (talep) id'si, `uuid` | `42501` yetkisiz/kartı yok, `22023` doğrulama ya da talep açılamıyor, `23505` aynı talep kısa süre önce gönderildi, `53400` saatlik sınır ya da ret sonrası bekleme |
+| `my_requests` | `p_tenant_id` | Kişinin son 100 talebi: `id`, `flow_name`, `status`, `outcome`, `started_at`, `ended_at` | — |
+| `my_approvals` | `p_tenant_id` | Karar bekleyen onaylar: `id`, `run_id`, `flow_name`, `subject_name`, `requested_at`, `input` (form verisi; istisna gerekçesi `input.exception_reason`) | — |
+| `decide_approval` | `p_approval_id`, `p_approve` (bool), `p_comment` (en fazla 500 karakter, isteğe bağlı) | `approved`, `rejected` ya da `pending` (hepsi onaylamalı akışta diğerleri bekleniyor) | `42501` başkasının onayı, `22023` "Bu onay zaten verildi" / "Bu talep artık onay beklemiyor" |
+| `my_exceptions` | `p_tenant_id` | Karar bekleyen istisna teklifleri: `id`, `run_id`, `flow_name`, `violations[]` (`{id, label, detail}`), `due_at` | — |
+| `answer_exception` | `p_id`, `p_request` (bool), `p_reason` (5–500 karakter) | — | `42501` başkasının teklifi, `22023` gerekçe ya da durum hatası |
+
+`status` (talep): `running`, `waiting`, `completed`, `failed`, `cancelled`. `outcome` (bitince): `approved`, `rejected`, `completed`. `failed` talepte kullanıcıya ayrıntı gösterme, "Bir sorun oluştu, firma yetkilisine iletildi" yeterlidir.
+
+### Talep formu
+
+`form.fields[]` her alan için `key`, `label`, `type`, `required` (varsayılan hayır), `options` (yalnızca `list`), `show_if`, `prefill` taşır. Doğrulama sunucudadır; istemci yalnızca gizli alanları saklar ve boş alanı göndermez. `defaults`, `prefill` alanlarının kişinin kartındaki değerleridir (formu önceden doldur). `p_input` bir nesnedir, anahtarlar `key` değerleridir:
+
+| `type` | `p_input` değeri | Not |
+| --- | --- | --- |
+| `text` | string | En çok 2000 karakter |
+| `number`, `money` | sayı (string değil) | `money` en çok 2 ondalık, negatif olamaz; `min`/`max` sunucuda kontrol edilir (yönetmelik değerine bağlı olabilir) |
+| `date` | `"YYYY-MM-DD"` | |
+| `date_range` | `{ "from": "YYYY-MM-DD", "to": "YYYY-MM-DD" }` | `from` ≤ `to` |
+| `list` | string, `options` içinden | |
+| `person` | çalışan `id` (uuid) | Aynı firmanın ayrılmamış çalışanı |
+| `file` | Storage yolu (string) | Aşağıdaki "Dosya alanı" |
+| `consent` | `true` | İşaretlenmediyse alanı **hiç gönderme**; `required` ise sunucu "onaylamanız gerekir" der |
+
+`show_if` yalnızca `{ "op": "eq" ya da "ne", "args": [{ "var": "input.<alan>" }, değer] }` biçiminde istemcide çözülür; başka bir ifade gelirse alanı göster, karar sunucudadır. Aynı talep tekrar gönderilemez (varsayılan 10 dakika), kişi başına saatte en çok 10 talep açılır; bu değerler akış başına değişebilir, hata mesajı kullanıcıya gösterilir.
+
+### Dosya alanı (`file`)
+
+1. Dosya PDF, JPEG, PNG ya da WebP olmalı, en fazla 10 MB (istemcide de kontrol et).
+2. Yol: `{tenant_id}/{kendi_employee_id}/{uuid}.{pdf|jpg|png|webp}` (`uuid` yeni üretilir, uzantı türe göre). Başka kişinin klasörüne yükleme reddedilir.
+3. `supabase.storage.from('request-files').upload(yol, dosya, { contentType })`, ardından `p_input[key] = yol`.
+4. Sunucu dosyanın var olduğunu ve çağıranın olduğunu doğrular (yoksa `22023` "dosya bulunamadı, yeniden yükleyin"). Talep başlayınca dosya talebe bağlanır ve silinemez; talep hiç gönderilmezse dosya sahipsiz kalabilir (temizlik sonra gelecek).
+5. Açmak için `createSignedUrl(yol, 120)`: yalnızca talep eden, talebin onaylayıcıları ve web panelde `flows.view` sahipleri açabilir. `my_approvals.input` içinde dosya alanı bu yolu taşır; onay ekranı "Dosyayı aç" düğmesine çevirmeli.
+
+### Bildirimler
+
+`notifications` (`id`, `tenant_id`, `employee_id`, `kind`, `run_id`, `data`, `created_at`, `read_at`): kişi yalnızca kendi satırlarını okur ve yalnızca `read_at` alanını günceller (`update({ read_at: new Date().toISOString() }).eq('id', id)`). Liste `created_at desc`; okunmamış sayısı `read_at is null`; canlı güncelleme Supabase Realtime `postgres_changes` (tablo `notifications`). Satırlar 90 gün sonra, okunmuşlar 30 gün sonra silinir. Her satırın `data` alanında `flow_name` ve `subject_name` (talep eden) bulunur; metni istemci üretir:
+
+| `kind` | Ne zaman | `data` |
+| --- | --- | --- |
+| `approval_requested` | Onaylayıcıya yeni onay açıldı (`my_approvals` listesini yenile) | `flow_name`, `subject_name` |
+| `approval_reminder` | Onay süresi doluyor, hatırlatma | `flow_name`, `subject_name` |
+| `approval_escalated` | Onay süresinde karar verilmedi, üst onaylayıcıya geçti | `flow_name`, `subject_name` |
+| `approval_decided` | Talep eden için karar çıktı | `decision` (`approved` ya da `rejected`), `auto` (süre dolunca sistem karar verdiyse `true`) |
+| `exception_offered` | Şartlar sağlanmadı, istisna isteyebilir ya da vazgeçebilir (`my_exceptions` listesini yenile) | `violations` (`[{id, label, detail}]`) |
+| `rules_rejected` | Şartlar sağlanmadığı için talep reddedildi | `violations`, süre dolduysa `expired: true` |
+| `flow_failed` | Akış hata verdi (yalnızca firma sahibine) | `flow_name`, `subject_name` |
+
+E-posta ve SMS bildirimleri sunucudan kendiliğinden gider (BFF giden kutusu göndericisi, her dakika); mobilde ek iş yoktur. **Henüz yok:** push bildirimi (cihaz anahtarı kaydı mobil uygulama ile birlikte tasarlanacak) ve webhook; bu kanallara düşen satırlar bekler, mobil bir şey yapmaz.
+
+### Mobil için ekran önerisi
+
+Taleplerim (`my_requests`), Yeni talep (`request_flows` + form), Onay kutusu (`my_approvals`, onayla/reddet + açıklama), İstisna teklifleri (`my_exceptions`, gerekçeli iste ya da vazgeç), Bildirimler. Onay ve istisna listelerini `notifications` Realtime olayı geldiğinde yenile.
+
 ## Web paneli girişi (mobili etkilemez)
 
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-22** — Mobil doküman eksiksiz hale getirildi: yeni bölüm "Talepler, onaylar, istisnalar ve bildirimler (Faz 2)" (uç tablosu, form alan tipleri ve `p_input` biçimleri, dosya yükleme adımları, bildirim türleri). Veri modeli tablosuna `notifications` ve `flow_templates` eklendi. API değişmedi.
+- **2026-12-22** — Yeni yetki anahtarları firma sahibinin "Firma Sahibi" rolüne tetikleyiciyle kendiliğinden eklenir (sahip zaten tüm yetkilere sahiptir). Mobil `rpc('my_permissions')` sonucunda yeni anahtarlar görünür. Geriye uyumlu.
+- **2026-12-22** — Akış şablonları ve test modu (PR F2.9): yeni tablo `flow_templates`, RPC'ler `create_flow_from_template`, `test_flow`, `check_flow_definition`. Yalnızca web paneli (`flows.manage`); mobilde değişiklik yok. `test_flow` hiçbir kayıt, bildirim ya da mesaj bırakmaz.
+- **2026-12-21** — Akış editörü (PR F2.8): veritabanı değişikliği yalnızca `check_flow_definition` (web paneli). `definition.editor.positions` düzen verisidir, motor yok sayar; mobil akış tanımını okumaz. Mobilde değişiklik yok.
+- **2026-12-21** — Giden kutusu göndericisi (PR F2.7): `claim_outbox`, `finish_outbox` (yalnızca service_role) ve BFF `POST /v1/cron/outbox` (Hostinger cron, her dakika). E-posta ve SMS bildirimleri gönderilir; push ve webhook bekler. Mobilde değişiklik yok.
+- **2026-12-22** — Talep formunda yeni alan tipleri `file` ve `consent`. `file`: özel `request-files` Storage alanına `{tenant}/{employee}/{uuid}.{pdf|jpg|png|webp}` yoluna yükle (en fazla 10 MB), `start_request` girdisine yolu yaz. `consent`: `true` gönder (işaretsiz alanı hiç gönderme). Yeni tablo `flow_run_files` (yalnızca sunucu). Geriye uyumlu: mevcut formlar etkilenmez.
+- **2026-12-22** — Personel belgeleri: yeni tablo `employee_documents` ve özel `documents` Storage alanı (PDF/JPEG/PNG/WebP, en fazla 10 MB). Çalışan kendi belgelerini okur. Yeni yetkiler `employees.documents.view/edit`. Geriye uyumlu.
+- **2026-12-21** — İstisna talebi: `rpc my_exceptions(p_tenant_id)` kişinin karar bekleyen istisna tekliflerini döner (`id`, `run_id`, `flow_name`, `violations[]` = `{id, label, detail}`, `due_at`). `rpc answer_exception(p_id, p_request, p_reason)`: `p_request=true` ve 5–500 karakter gerekçe ile istisna ister, `false` ile vazgeçer (`42501` başkasının teklifi, `22023` gerekçe/durum hatası). `notifications.kind` yeni değerler: `exception_offered`, `rules_rejected` (`data.violations`, süre dolduysa `data.expired`). `rpc my_approvals` girdisine istisna gerekçesi `input.exception_reason` olarak eklenir.
+- **2026-12-21** — Talep başlatma: `rpc request_flows(p_tenant_id)` talep açılabilir akışları döner (`flow_id`, `name`, `form`, `defaults`); `form.fields[]` her alan için `key`, `label`, `type` (`text`, `number`, `money`, `date`, `date_range`, `list`, `person`), `required`, `options`, `show_if`, `prefill`. `rpc start_request(p_tenant_id, p_flow_id, p_input)` talebi açar ve çalışma id'sini döner; sunucu doğrular, hata `message` alanında Türkçe gelir (`22023` doğrulama, `23505` mükerrer, `53400` sınır/bekleme, `42501` yetkisiz). `rpc my_requests(p_tenant_id)` kişinin son 100 talebini ve durumunu döner. `show_if` yalnızca `{op: eq|ne, args: [{var: "input.<alan>"}, değer]}` biçiminde istemcide çözülür; diğerleri her zaman gösterilir, karar sunucudadır.
+- **2026-12-21** — Uygulama içi bildirimler: yeni tablo `notifications` (`id`, `tenant_id`, `employee_id`, `kind`, `run_id`, `data`, `created_at`, `read_at`). Kişi yalnızca kendi satırlarını `select` edebilir ve yalnızca `read_at` alanını `update` edebilir (RLS). Mobil, listeyi `created_at desc` ile okur, okunmamış sayısı için `read_at is null` sayar ve Supabase Realtime (`postgres_changes`, tablo `notifications`) ile canlı alır. `kind` değerleri: `approval_requested`, `approval_reminder`, `approval_escalated`, `approval_decided`, `flow_failed`; metni istemci üretir. 90 gün sonra silinir. Mobilde ekran F2.5 ile gelir.
+- **2026-12-21** — Onay süreleri (PR F2.4b): `flow_approvals` tablosuna `due_at`, `level`, `auto` eklendi; `status` artık `escalated` de olabilir (süre aşımında üst onaylayıcıya geçti). `my_approvals` yalnızca bekleyen onayları döner, değişmedi. Mobilde değişiklik yok.
+- **2026-12-21** — Onay adımı (PR F2.4a): yeni tablo `flow_approvals`, `departments.manager_employee_id` ve RPC'ler `my_approvals(p_tenant_id)` (bekleyen onaylar: akış adı, talep eden, form verisi) ile `decide_approval(p_approval_id, p_approve, p_comment)` (`approved`, `rejected` ya da `pending` döner). Şimdilik yalnızca web paneli içindir; mobilin onay ekranı F2.5 ile gelir. Mobilde değişiklik yok.
 
 - **2026-12-17** — Kurulum listesi (PR U3): `tenants.setup_hidden_at`, RPC'ler `setup_steps`, `set_setup_hidden`, `hq_setup_progress`. Yalnızca web paneli ve HQ; mobilde değişiklik yok.
 - **2026-12-17** — HQ deneme SMS'i (`POST /v1/hq/sms/test`, yalnızca HQ) ve HQ iki adımlı doğrulamada kutulu kod girişi. Mobil uçlarda değişiklik yok.
@@ -200,10 +278,3 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 - **2026-12-14** — RLS okuma politikaları birleştirildi, indeks eklendi. Mobil sözleşmede değişiklik yok.
 - **2026-12-14** — Yetki çekirdeği: `tenants` alanlarına `status`, `owner_user_id`, `trial_ends_at`; yeni `permissions`, `roles`, `role_permissions`, `role_assignments` (salt okuma). Kırıcı değişiklik yok.
 - **2026-12-14** — İlk sürüm: `tenants`, `tenant_members` (salt okuma, RLS). BFF `GET /health`.
-- **2026-12-21** — Onay adımı (PR F2.4a): yeni tablo `flow_approvals`, `departments.manager_employee_id` ve RPC'ler `my_approvals(p_tenant_id)` (bekleyen onaylar: akış adı, talep eden, form verisi) ile `decide_approval(p_approval_id, p_approve, p_comment)` (`approved`, `rejected` ya da `pending` döner). Şimdilik yalnızca web paneli içindir; mobilin onay ekranı F2.5 ile gelir. Mobilde değişiklik yok.
-- **2026-12-21** — Onay süreleri (PR F2.4b): `flow_approvals` tablosuna `due_at`, `level`, `auto` eklendi; `status` artık `escalated` de olabilir (süre aşımında üst onaylayıcıya geçti). `my_approvals` yalnızca bekleyen onayları döner, değişmedi. Mobilde değişiklik yok.
-- **2026-12-21** — Uygulama içi bildirimler: yeni tablo `notifications` (`id`, `tenant_id`, `employee_id`, `kind`, `run_id`, `data`, `created_at`, `read_at`). Kişi yalnızca kendi satırlarını `select` edebilir ve yalnızca `read_at` alanını `update` edebilir (RLS). Mobil, listeyi `created_at desc` ile okur, okunmamış sayısı için `read_at is null` sayar ve Supabase Realtime (`postgres_changes`, tablo `notifications`) ile canlı alır. `kind` değerleri: `approval_requested`, `approval_reminder`, `approval_escalated`, `approval_decided`, `flow_failed`; metni istemci üretir. 90 gün sonra silinir. Mobilde ekran F2.5 ile gelir.
-- **2026-12-21** — Talep başlatma: `rpc request_flows(p_tenant_id)` talep açılabilir akışları döner (`flow_id`, `name`, `form`, `defaults`); `form.fields[]` her alan için `key`, `label`, `type` (`text`, `number`, `money`, `date`, `date_range`, `list`, `person`), `required`, `options`, `show_if`, `prefill`. `rpc start_request(p_tenant_id, p_flow_id, p_input)` talebi açar ve çalışma id'sini döner; sunucu doğrular, hata `message` alanında Türkçe gelir (`22023` doğrulama, `23505` mükerrer, `53400` sınır/bekleme, `42501` yetkisiz). `rpc my_requests(p_tenant_id)` kişinin son 100 talebini ve durumunu döner. `show_if` yalnızca `{op: eq|ne, args: [{var: "input.<alan>"}, değer]}` biçiminde istemcide çözülür; diğerleri her zaman gösterilir, karar sunucudadır.
-- **2026-12-21** — İstisna talebi: `rpc my_exceptions(p_tenant_id)` kişinin karar bekleyen istisna tekliflerini döner (`id`, `run_id`, `flow_name`, `violations[]` = `{id, label, detail}`, `due_at`). `rpc answer_exception(p_id, p_request, p_reason)`: `p_request=true` ve 5–500 karakter gerekçe ile istisna ister, `false` ile vazgeçer (`42501` başkasının teklifi, `22023` gerekçe/durum hatası). `notifications.kind` yeni değerler: `exception_offered`, `rules_rejected` (`data.violations`, süre dolduysa `data.expired`). `rpc my_approvals` girdisine istisna gerekçesi `input.exception_reason` olarak eklenir.
-- **2026-12-22** — Personel belgeleri: yeni tablo `employee_documents` ve özel `documents` Storage alanı (PDF/JPEG/PNG/WebP, en fazla 10 MB). Çalışan kendi belgelerini okur. Yeni yetkiler `employees.documents.view/edit`. Geriye uyumlu.
-- **2026-12-22** — Talep formunda yeni alan tipleri `file` ve `consent`. `file`: özel `request-files` Storage alanına `{tenant}/{employee}/{uuid}.{pdf|jpg|png|webp}` yoluna yükle (en fazla 10 MB), `start_request` girdisine yolu yaz. `consent`: `true` gönder (işaretsiz alanı hiç gönderme). Yeni tablo `flow_run_files` (yalnızca sunucu). Geriye uyumlu: mevcut formlar etkilenmez.
