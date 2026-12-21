@@ -18,6 +18,7 @@ import {
 } from "@motivera/ui";
 import {
   CalendarDays,
+  CheckCheck,
   ChevronDown,
   CreditCard,
   FileText,
@@ -55,6 +56,7 @@ const FOOTER_NAV: NavEntry[] = [
 
 const NAV: NavEntry[] = [
   { to: "", label: "Genel bakış", icon: <LayoutDashboard />, group: "" },
+  { to: "onaylar", label: "Onay kutusu", icon: <CheckCheck />, group: "" },
   {
     to: "personel",
     label: "Personel",

@@ -40,6 +40,7 @@ const data: OrgData = {
   salaryBands: [],
   costCenters: [],
   workCalendars: [],
+  people: [],
   customFields: [],
   filled: null,
 };

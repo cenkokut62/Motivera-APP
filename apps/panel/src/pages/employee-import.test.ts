@@ -18,6 +18,7 @@ const org = {
   salaryBands: [],
   costCenters: [],
   workCalendars: [],
+  people: [],
   customFields: [
     {
       id: "route",
