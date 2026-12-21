@@ -153,6 +153,7 @@ const FIELD_ICON: Partial<Record<Key, LucideIcon>> = {
   school: GraduationCap,
   salary_band_id: Layers,
   cost_center_id: Wallet,
+  work_calendar_id: CalendarDays,
   emergency_name: UserRound,
 };
 const sectionId = (title: string) =>

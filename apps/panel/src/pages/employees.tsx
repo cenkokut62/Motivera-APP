@@ -256,6 +256,7 @@ export function EmployeesView({
           positions: [],
           salaryBands: [],
           costCenters: [],
+          workCalendars: [],
           customFields: [],
           filled: null,
         },

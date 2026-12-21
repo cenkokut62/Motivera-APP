@@ -1,0 +1,93 @@
+// A calendar's week is {"1": [["09:00","18:00"]], …} (ISO weekday → intervals; a missing day is off).
+// The form edits one span per day plus one shared lunch break, which becomes two intervals.
+export type Interval = [string, string];
+export type Week = Record<string, Interval[]>;
+export interface DayForm {
+  /** ISO weekday "1"–"7". */
+  d: string;
+  label: string;
+  short: string;
+  on: boolean;
+  from: string;
+  to: string;
+}
+export interface WeekForm {
+  days: DayForm[];
+  breakFrom: string;
+  breakTo: string;
+}
+
+const NAMES = [
+  ["Pazartesi", "Pzt"],
+  ["Salı", "Sal"],
+  ["Çarşamba", "Çar"],
+  ["Perşembe", "Per"],
+  ["Cuma", "Cum"],
+  ["Cumartesi", "Cmt"],
+  ["Pazar", "Paz"],
+] as const;
+
+export function weekToForm(week: Week): WeekForm {
+  let breakFrom = "";
+  let breakTo = "";
+  const days = NAMES.map(([label, short], i): DayForm => {
+    const iv = week[String(i + 1)] ?? [];
+    const first = iv[0];
+    const last = iv[iv.length - 1];
+    // shortcut: more than two intervals in a day collapse to one span, when to upgrade: a firm needs split shifts.
+    if (iv.length === 2 && !breakFrom && first && last) [breakFrom, breakTo] = [first[1], last[0]];
+    const d = String(i + 1);
+    return first && last
+      ? { d, label, short, on: true, from: first[0], to: last[1] }
+      : { d, label, short, on: false, from: "09:00", to: "18:00" };
+  });
+  return { days, breakFrom, breakTo };
+}
+
+export function formToWeek({ days, breakFrom, breakTo }: WeekForm): Week {
+  const week: Week = {};
+  for (const x of days) {
+    if (!x.on) continue;
+    // A break outside the day's hours (a short Saturday) does not apply to that day.
+    const split = breakFrom && breakTo && x.from < breakFrom && breakTo < x.to;
+    week[x.d] = split
+      ? [
+          [x.from, breakFrom],
+          [breakTo, x.to],
+        ]
+      : [[x.from, x.to]];
+  }
+  return week;
+}
+
+export function weekError({ days, breakFrom, breakTo }: WeekForm): string | null {
+  if (!days.some((x) => x.on)) return "En az bir çalışma günü seçin";
+  for (const x of days) {
+    if (x.on && !(x.from && x.to && x.from < x.to))
+      return `${x.label}: bitiş saati başlangıçtan sonra olmalı`;
+  }
+  if (!breakFrom !== !breakTo) return "Öğle arasının başlangıç ve bitişini birlikte girin";
+  if (breakFrom && breakFrom >= breakTo) return "Öğle arası bitişi başlangıçtan sonra olmalı";
+  return null;
+}
+
+/** "Pzt–Cum 09:00–18:00 · Cmt 09:00–13:00": consecutive days with the same hours are grouped. */
+export function summarize(week: Week): string {
+  const groups: { from: string; to: string; hours: string }[] = [];
+  let prev = "";
+  NAMES.forEach(([, short], i) => {
+    const iv = week[String(i + 1)];
+    if (!iv?.length) {
+      prev = "";
+      return;
+    }
+    const hours = iv.map(([a, b]) => `${a}–${b}`).join(", ");
+    const last = groups[groups.length - 1];
+    if (last && prev === hours) last.to = short;
+    else groups.push({ from: short, to: short, hours });
+    prev = hours;
+  });
+  return groups.length
+    ? groups.map((g) => `${g.from === g.to ? g.from : `${g.from}–${g.to}`} ${g.hours}`).join(" · ")
+    : "Çalışma günü yok";
+}

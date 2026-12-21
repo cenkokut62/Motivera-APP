@@ -46,6 +46,7 @@ export const EMPLOYEE_KEYS = [
   "education_level",
   "salary_band_id",
   "cost_center_id",
+  "work_calendar_id",
 ] as const;
 export const PERSONAL_KEYS = [
   "mobile_phone",
@@ -323,6 +324,14 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
         options: (c) => named(c.data.org.costCenters),
         none: () => "Belirtilmedi",
         show: (c) => c.data.org.costCenters.length > 0 || Boolean(c.form.cost_center_id),
+      },
+      {
+        key: "work_calendar_id",
+        label: "Çalışma takvimi",
+        kind: "select",
+        options: (c) => named(c.data.org.workCalendars),
+        none: () => "Firmanın varsayılan takvimi",
+        show: (c) => c.data.org.workCalendars.length > 0 || Boolean(c.form.work_calendar_id),
       },
       {
         key: "work_mode",

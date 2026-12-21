@@ -17,6 +17,7 @@ import {
   TooltipProvider,
 } from "@motivera/ui";
 import {
+  CalendarDays,
   ChevronDown,
   CreditCard,
   FileText,
@@ -67,6 +68,13 @@ const NAV: NavEntry[] = [
     label: "Yönetmelikler",
     icon: <Scale />,
     permission: ["policies.view", "policies.manage"],
+    group: "Şirket",
+  },
+  {
+    to: "takvim",
+    label: "Çalışma takvimi",
+    icon: <CalendarDays />,
+    permission: "calendars.manage",
     group: "Şirket",
   },
   {
