@@ -17,6 +17,7 @@ import { Link, useNavigate } from "react-router";
 import { usePanel } from "../../lib/panel";
 import { supabase } from "../../lib/supabase";
 import { own } from "../payroll-section";
+import { Pick } from "./node-forms";
 
 interface FlowRow {
   id: string;
@@ -124,7 +125,27 @@ function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: stri
   const [name, setName] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const [templates, setTemplates] = useState<{ key: string; name: string; summary: string }[]>([]);
+  const [tpl, setTpl] = useState("none");
+  useEffect(() => {
+    void supabase
+      .from("flow_templates")
+      .select("key,name,summary")
+      .order("sort")
+      .then(({ data }) => setTemplates(data ?? []));
+  }, []);
   async function create() {
+    if (tpl !== "none") {
+      setBusy(true);
+      const { data, error: e } = await supabase.rpc("create_flow_from_template", {
+        p_tenant_id: panel.tenantId,
+        p_template: tpl,
+        p_name: name.trim(),
+      });
+      setBusy(false);
+      if (e) return setError(e.message);
+      return onDone(data as string);
+    }
     if (!name.trim()) return setError("Akışa bir ad verin");
     setBusy(true);
     const { data, error: e } = await supabase
@@ -153,8 +174,31 @@ function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: stri
           </>
         }
       >
-        <form onSubmit={own(create)}>
-          <Field label="Akışın adı" error={error}>
+        <form onSubmit={own(create)} className="flex flex-col gap-4">
+          {templates.length > 0 && (
+            <>
+              <Pick
+                label="Başlangıç"
+                value={tpl}
+                options={[
+                  ["none", "Boş akış"],
+                  ...templates.map((t): [string, string] => [t.key, t.name]),
+                ]}
+                onChange={setTpl}
+              />
+              {tpl !== "none" && (
+                <p className="text-sm text-foreground-muted">
+                  {templates.find((t) => t.key === tpl)?.summary} Şablon, firmanızın yayındaki
+                  yönetmeliğine bağlanır.
+                </p>
+              )}
+            </>
+          )}
+          <Field
+            label="Akışın adı"
+            error={error}
+            hint={tpl !== "none" ? "Boşsa şablonun adı kullanılır" : undefined}
+          >
             {(p) => (
               <Input
                 {...p}
