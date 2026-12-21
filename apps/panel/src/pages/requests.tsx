@@ -8,6 +8,7 @@ import {
   Field,
   Input,
   Page,
+  Textarea,
   Select,
   SelectContent,
   SelectItem,
@@ -27,6 +28,12 @@ interface RequestFlow {
   name: string;
   form: { fields: FormField[] };
   defaults: Record<string, unknown>;
+}
+interface Exception {
+  id: string;
+  flow_name: string;
+  violations: { id: string; label: string; detail?: unknown }[];
+  due_at: string;
 }
 interface MyRequest {
   id: string;
@@ -55,6 +62,8 @@ export function RequestsPage() {
   const [flows, setFlows] = useState<RequestFlow[]>([]);
   const [items, setItems] = useState<MyRequest[] | null>();
   const [picked, setPicked] = useState<RequestFlow>();
+  const [exceptions, setExceptions] = useState<Exception[]>([]);
+  const [answering, setAnswering] = useState<Exception>();
   const reload = useCallback(() => {
     supabase.rpc("my_requests", { p_tenant_id: panel.tenantId }).then(({ data, error }) => {
       setItems(error ? null : (data as unknown as MyRequest[]));
@@ -62,6 +71,9 @@ export function RequestsPage() {
   }, [panel.tenantId]);
   useEffect(() => {
     reload();
+    supabase
+      .rpc("my_exceptions", { p_tenant_id: panel.tenantId })
+      .then(({ data }) => setExceptions((data as unknown as Exception[]) ?? []));
     supabase
       .rpc("request_flows", { p_tenant_id: panel.tenantId })
       .then(({ data }) => setFlows((data as unknown as RequestFlow[]) ?? []));
@@ -89,6 +101,48 @@ export function RequestsPage() {
         )
       }
     >
+      {exceptions.map((x) => (
+        <div
+          key={x.id}
+          className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4"
+        >
+          <div className="flex flex-col gap-0.5">
+            <span className="font-heading text-base font-semibold">
+              {x.flow_name}: şartlar sağlanmıyor
+            </span>
+            <span className="text-sm text-foreground-muted">
+              {dateFmt.format(new Date(x.due_at))} tarihine kadar karar vermezseniz talep
+              reddedilir.
+            </span>
+          </div>
+          <ul className="flex flex-col gap-1 text-sm">
+            {x.violations.map((v) => (
+              <li key={v.id}>
+                {v.label}
+                {v.detail !== undefined && v.detail !== null && (
+                  <span className="text-foreground-muted"> (değeriniz: {String(v.detail)})</span>
+                )}
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => setAnswering(x)}>Gerekçemle istisna iste</Button>
+            <Button
+              variant="secondary"
+              onClick={async () => {
+                const { error } = await supabase.rpc("answer_exception", {
+                  p_id: x.id,
+                  p_request: false,
+                });
+                if (error) toast.error(error.message);
+                else reload();
+              }}
+            >
+              Vazgeç
+            </Button>
+          </div>
+        </div>
+      ))}
       {items === null && (
         <Alert title="Talepler yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
       )}
@@ -119,6 +173,16 @@ export function RequestsPage() {
             );
           })}
         </ul>
+      )}
+      {answering && (
+        <ExceptionDialog
+          item={answering}
+          onClose={() => setAnswering(undefined)}
+          onDone={() => {
+            setAnswering(undefined);
+            reload();
+          }}
+        />
       )}
       {picked && (
         <RequestDialog
@@ -254,6 +318,67 @@ function RequestDialog({
                 }}
               </Field>
             ))}
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ExceptionDialog({
+  item,
+  onClose,
+  onDone,
+}: {
+  item: Exception;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+
+  async function send() {
+    setBusy(true);
+    const { error: e } = await supabase.rpc("answer_exception", {
+      p_id: item.id,
+      p_request: true,
+      p_reason: reason,
+    });
+    setBusy(false);
+    if (e) return setError(e.message);
+    toast.success("İstisna talebiniz onaya gönderildi");
+    onDone();
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent
+        title="İstisna talebi"
+        description="Gerekçeniz onaylayıcılara gösterilir."
+        footer={
+          <>
+            <Button variant="ghost" onClick={onClose}>
+              Vazgeç
+            </Button>
+            <Button onClick={send} disabled={busy}>
+              {busy ? "Gönderiliyor…" : "Gönder"}
+            </Button>
+          </>
+        }
+      >
+        <form onSubmit={own(send)} className="flex flex-col gap-4">
+          {error && <Alert title="Gönderilemedi">{error}</Alert>}
+          <Field label="Gerekçe">
+            {(p) => (
+              <Textarea
+                {...p}
+                rows={4}
+                maxLength={500}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
+            )}
+          </Field>
         </form>
       </DialogContent>
     </Dialog>
