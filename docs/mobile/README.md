@@ -68,6 +68,7 @@ Kodda kiracı `tenant`, arayüzde "Firma".
 | `employee_languages` (`id`, `tenant_id`, `employee_id`, `language`, `level`), `employee_certificates` (`id`, `tenant_id`, `employee_id`, `name`, `issuer`, `expires_on`) | Okuma (`employees.view`, rol kapsamına göre, veya kendi kartı) | `language` ISO 639-1; `level`: `A1`…`C2`, `native`. Kart sahibi kendi kayıtlarını ekler, değiştirir, siler ("Kendi kartım") |
 | `employee_documents` (`id`, `tenant_id`, `employee_id`, `kind`, `title`, `file_path`, `mime_type`, `size_bytes`, `valid_until`, `created_at`) | Okuma: `employees.documents.view` (rol kapsamına göre) ya da çalışanın kendi belgeleri | Dosya özel `documents` Storage alanında, yol `{tenant}/{employee}/{uuid}.{pdf\|jpg\|png\|webp}`; `supabase.storage.from('documents').createSignedUrl(file_path, 120)` ile açılır. Yazma panelden (`employees.documents.edit`); mobilde yükleme yok |
 | `employee_discipline` (`id`, `tenant_id`, `employee_id`, `kind`, `issued_on`, `ends_on`, `has_note`) | Okuma (`employees.discipline.view`, rol kapsamına göre) | `kind`: `verbal_warning`, `written_warning`, `reprimand`, `pay_cut`, `other`. `ends_on` boşsa süresiz. Açıklama sütunu seçilemez; `rpc('discipline_note', { p_id })` açar ve denetim kaydına yazar |
+| `leave_entries` (`id`, `tenant_id`, `employee_id`, `kind`, `days`, `on_date`, `run_id`, `note`, `created_at`) | Okuma: `employees.leave.view` (rol kapsamına göre) ve kişinin kendi kayıtları | `kind`: `opening` (başlangıç bakiyesi), `adjust` (İK düzeltmesi), `used` (izin kullanımı, `days` negatif). Mobilde yazma yok. Bakiye için `rpc('employee_leave')` kullan, kayıtları kendin toplama. |
 | `notifications` (`id`, `tenant_id`, `employee_id`, `kind`, `run_id`, `data`, `created_at`, `read_at`) | Okuma ve yalnızca `read_at` güncelleme (kendi satırları) | Ayrıntı: "Talepler, onaylar, istisnalar ve bildirimler" |
 | `flow_templates` (`key`, `name`, `summary`, `policy_template_key`, `definition`, `sort`) | Okuma (tüm giriş yapmışlar) | Web paneli şablon kütüphanesi; mobil kullanmaz |
 | `employee_managers` görünümü (`employee_id`, `tenant_id`, `manager_employee_id`, `source`, `location_id`) | Okuma (`employees.view`) | Bağlı yönetici ve geçerli lokasyon. `source`: `direct` (doğrudan yönetici), `position` (bağlı pozisyondaki tek kişi), `top` (en üst pozisyon), `ambiguous` (bağlı pozisyon boş veya birden çok kişi) |
@@ -194,6 +195,10 @@ Akış motoru tabloları (`flows`, `flow_versions`, `flow_runs`, `flow_run_steps
 
 Onay yorumları geçmişte yoktur (yalnızca onaylayıcılar ve `flows.view` sahipleri görür, karar §8.2); form değerleri ve ücret bilgisi de yer almaz.
 
+### Yıllık izin bakiyesi
+
+`rpc('employee_leave', { p_employee_id })` kişinin izin durumunu tek satır döner (kendi kartı ya da `employees.leave.view` yetkisi; aksi `42501`): `balance` (kalan gün), `accrued` (hak edilen), `adjusted` (başlangıç ve düzeltmeler), `used` (kullanılan), `annual_days` (bir sonraki yıl dönümünde kazanılacak gün), `next_accrual_on`, `hire_date`. Gün sayıları ondalıklı olabilir (yarım gün: 0,5). `hire_date` boşsa hakediş hesaplanmaz, `accrued` 0 gelir; uygulama "işe giriş tarihi girilmemiş" demeli. Hesap kuralı: karar dokümanı §10. İzin talebi (tarih aralığı, yarım gün) bir sonraki sürümde `request_flows` içinde gelir; şimdilik yalnızca bakiye gösterilir. Kayıt geçmişi için `leave_entries` okunur (yukarıdaki tablo).
+
 ### Bildirimler
 
 `notifications` (`id`, `tenant_id`, `employee_id`, `kind`, `run_id`, `data`, `created_at`, `read_at`): kişi yalnızca kendi satırlarını okur ve yalnızca `read_at` alanını günceller (`update({ read_at: new Date().toISOString() }).eq('id', id)`). Liste `created_at desc`; okunmamış sayısı `read_at is null`; canlı güncelleme Supabase Realtime `postgres_changes` (tablo `notifications`). Satırlar 90 gün sonra, okunmuşlar 30 gün sonra silinir. Her satırın `data` alanında `flow_name` ve `subject_name` (talep eden) bulunur; metni istemci üretir:
@@ -232,6 +237,8 @@ Taleplerim (`my_requests`, her satırda `request_timeline` geçmişi), Yeni tale
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-22** — Yıllık izin, ilk parça (PR F4.1): yeni tablo `leave_entries`, `rpc('employee_leave', { p_employee_id })` (yukarıda, "Yıllık izin bakiyesi"), yetkiler `employees.leave.view` ve `employees.leave.edit`, politika şablonu `annual_leave` (L-01…L-05). Geriye uyumlu, yeni uç.
 
 - **2026-12-22** — Özel veri rızasında sürüm davranışı açıklığa kavuştu (yukarıda): yeni rıza metni eski rızayı geçersiz kılmaz. API değişmedi.
 

@@ -92,6 +92,7 @@ import { CardRolesDialog, loadCardRoles, scopeLabel } from "./card-roles";
 import { SkillsSection } from "./skills-section";
 import { DisciplineSection } from "./discipline-section";
 import { DocumentsSection } from "./documents-section";
+import { LeaveSection } from "./leave-section";
 import { PayrollSection } from "./payroll-section";
 import { SpecialSection } from "./special-section";
 import { isValidNationalId } from "@motivera/shared";
@@ -163,6 +164,7 @@ const PAYROLL_TAB = "ucret";
 const SPECIAL_TAB = "saglik";
 const DISCIPLINE_TAB = "disiplin";
 const DOCUMENTS_TAB = "belgeler";
+const LEAVE_TAB = "izin";
 const dateFmt = new Intl.DateTimeFormat("tr-TR", {
   day: "numeric",
   month: "long",
@@ -668,12 +670,14 @@ export function EmployeeCardView({
   const showDiscipline = !isNew && can("employees.discipline.view");
   const showDocuments =
     !isNew && (can("employees.documents.view") || can("employees.documents.edit"));
+  const showLeave = !isNew && (can("employees.leave.view") || can("employees.leave.edit"));
   const tabIds = [
     ...groups.map((g) => g.id),
     ...(showPayroll ? [PAYROLL_TAB] : []),
     ...(showSpecial ? [SPECIAL_TAB] : []),
     ...(showDiscipline ? [DISCIPLINE_TAB] : []),
     ...(showDocuments ? [DOCUMENTS_TAB] : []),
+    ...(showLeave ? [LEAVE_TAB] : []),
   ];
   const asked = params.get("sekme");
   const tab = asked && tabIds.includes(asked) ? asked : tabIds[0]!;
@@ -1041,6 +1045,11 @@ export function EmployeeCardView({
                     Belgeler
                   </TabsTrigger>
                 )}
+                {showLeave && (
+                  <TabsTrigger value={LEAVE_TAB} icon={<CalendarDays />}>
+                    İzin
+                  </TabsTrigger>
+                )}
               </TabsList>
               {groups.map((g) => (
                 <TabsContent key={g.id} value={g.id}>
@@ -1074,6 +1083,11 @@ export function EmployeeCardView({
               {showDocuments && (
                 <TabsContent value={DOCUMENTS_TAB}>
                   <DocumentsSection panel={panel} employeeId={employee.id} name={name} />
+                </TabsContent>
+              )}
+              {showLeave && (
+                <TabsContent value={LEAVE_TAB}>
+                  <LeaveSection panel={panel} employeeId={employee.id} />
                 </TabsContent>
               )}
               {showDiscipline && (
