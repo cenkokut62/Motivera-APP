@@ -54,6 +54,7 @@ export interface OrgData {
   /** Tenant lists the card picks from (PR 2.2b-1). */
   salaryBands: Named[];
   costCenters: Named[];
+  workCalendars: Named[];
   /** The tenant's own card fields (PR 2.2b-2), in display order. */
   customFields: CustomField[];
   /** People holding each position (not left); null when the viewer lacks employees.view. */
@@ -131,6 +132,7 @@ export async function loadOrg(tenantId: string, withStaff: boolean): Promise<Org
     q("positions", "id, name, department_id, team_id, location_id, parent_position_id, headcount"),
     q("salary_bands", "id, name"),
     q("cost_centers", "id, name"),
+    q("work_calendars", "id, name"),
     supabase
       .from("custom_fields")
       .select(
@@ -150,6 +152,7 @@ export async function loadOrg(tenantId: string, withStaff: boolean): Promise<Org
     positions,
     salaryBands,
     costCenters,
+    workCalendars,
     customFields,
   ] = res.map((r) => r.data ?? []);
   let filled: Record<string, number> | null = null;
@@ -171,6 +174,7 @@ export async function loadOrg(tenantId: string, withStaff: boolean): Promise<Org
     positions,
     salaryBands,
     costCenters,
+    workCalendars,
     customFields,
     filled,
   } as unknown as OrgData;

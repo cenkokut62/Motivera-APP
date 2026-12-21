@@ -37,6 +37,7 @@ const base = {
   education_level: "",
   salary_band_id: "",
   cost_center_id: "",
+  work_calendar_id: "",
   sgk_no: "",
   retired: "",
   military_status: "",

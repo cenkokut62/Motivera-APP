@@ -1,4 +1,5 @@
 import { LegalTextsPage } from "./pages/legal-texts";
+import { CalendarsPage } from "./pages/calendars";
 import { PoliciesPage } from "./pages/policies";
 import { ProfilePage } from "./pages/profile";
 import { StrictMode } from "react";
@@ -35,6 +36,7 @@ const router = createBrowserRouter([
       { path: "profil", element: <ProfilePage /> },
       { path: "yasal-metinler", element: <LegalTextsPage /> },
       { path: "yonetmelikler", element: <PoliciesPage /> },
+      { path: "takvim", element: <CalendarsPage /> },
     ],
   },
   { path: "/:slug/giris", element: <LoginPage /> },
