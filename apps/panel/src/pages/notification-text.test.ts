@@ -23,3 +23,14 @@ suite("notification text", () => {
     ).toContain("otomatik");
   });
 });
+
+suite("exception notifications", () => {
+  it("offers an exception and explains an expired one", () => {
+    expect(describe({ kind: "exception_offered", data: { flow_name: "Avans" } }).to).toBe(
+      "talepler",
+    );
+    expect(
+      describe({ kind: "rules_rejected", data: { flow_name: "Avans", expired: true } }).title,
+    ).toContain("istisna kararı verilmediği");
+  });
+});

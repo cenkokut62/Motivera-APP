@@ -3,12 +3,20 @@ export type NotificationKind =
   | "approval_reminder"
   | "approval_escalated"
   | "approval_decided"
-  | "flow_failed";
+  | "flow_failed"
+  | "exception_offered"
+  | "rules_rejected";
 
 export interface Notification {
   id: string;
   kind: NotificationKind;
-  data: { flow_name?: string; subject_name?: string | null; decision?: string; auto?: boolean };
+  data: {
+    expired?: boolean;
+    flow_name?: string;
+    subject_name?: string | null;
+    decision?: string;
+    auto?: boolean;
+  };
   created_at: string;
   read_at: string | null;
 }
@@ -28,6 +36,18 @@ export function describe(n: Pick<Notification, "kind" | "data">): { title: strin
       return {
         title: `${flow} talebiniz ${n.data.decision === "approved" ? "onaylandı" : "reddedildi"}${n.data.auto ? " (süre dolduğu için otomatik)" : ""}`,
         to: "",
+      };
+    case "exception_offered":
+      return {
+        title: `Şartları sağlamıyorsunuz: ${flow}. İstisna isteyebilirsiniz`,
+        to: "talepler",
+      };
+    case "rules_rejected":
+      return {
+        title: n.data.expired
+          ? `${flow} talebiniz, istisna kararı verilmediği için reddedildi`
+          : `${flow} talebiniz şartları sağlamadığı için reddedildi`,
+        to: "talepler",
       };
     case "flow_failed":
       return { title: `Akış durdu: ${flow}. Kontrol etmeniz gerekiyor`, to: "" };
