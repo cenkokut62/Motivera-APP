@@ -36726,6 +36726,77 @@ Hesap {{queueDate}} tarihine kadar a\xE7\u0131lmazsa verileriniz anonimle\u015Ft
 Aboneli\u011Fi ba\u015Flat\u0131n: {{billingUrl}}
 
 Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z. Sorunuz varsa destek@motivera.app adresine yaz\u0131n.`
+  },
+  approval_requested: {
+    name: "Onay bekleyen talep",
+    description: "Bir talep onaylay\u0131c\u0131n\u0131n karar\u0131n\u0131 beklerken, onaylay\u0131c\u0131ya gider (flow motoru).",
+    placeholders: {
+      recipientName: { label: "Al\u0131c\u0131n\u0131n ad\u0131", example: "Selin" },
+      flowName: { label: "Talep t\xFCr\xFC", example: "Avans talebi" },
+      subjectName: { label: "Talep eden", example: "Burak Y\u0131ld\u0131z" },
+      actionUrl: {
+        label: "Panelde a\xE7\u0131lacak sayfa",
+        example: "https://panel.motivera.app/kaya-tekstil/onaylar"
+      }
+    },
+    subject: "Onay\u0131n\u0131z\u0131 bekleyen talep: {{flowName}}",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Onay\u0131n\u0131z\u0131 bekleyen bir talep var</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, {{subjectName}} adl\u0131 \xE7al\u0131\u015Fan\u0131n "{{flowName}}" talebi karar\u0131n\u0131z\u0131 bekliyor.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Talebi a\xE7</a>
+        </td></tr>`),
+    text: `Onay\u0131n\u0131z\u0131 bekleyen bir talep var
+
+Merhaba {{recipientName}}, {{subjectName}} adl\u0131 \xE7al\u0131\u015Fan\u0131n "{{flowName}}" talebi karar\u0131n\u0131z\u0131 bekliyor.
+
+Talebi a\xE7: {{actionUrl}}`
+  },
+  approval_reminder: {
+    name: "Onay hat\u0131rlatmas\u0131",
+    description: "Onay s\xFCresi dolmak \xFCzereyken onaylay\u0131c\u0131ya gider (flow motoru).",
+    placeholders: {
+      recipientName: { label: "Al\u0131c\u0131n\u0131n ad\u0131", example: "Selin" },
+      flowName: { label: "Talep t\xFCr\xFC", example: "Avans talebi" },
+      subjectName: { label: "Talep eden", example: "Burak Y\u0131ld\u0131z" },
+      actionUrl: {
+        label: "Panelde a\xE7\u0131lacak sayfa",
+        example: "https://panel.motivera.app/kaya-tekstil/onaylar"
+      }
+    },
+    subject: "Hat\u0131rlatma: {{flowName}} talebi bekliyor",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Talep i\xE7in s\xFCre doluyor</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, {{subjectName}} adl\u0131 \xE7al\u0131\u015Fan\u0131n "{{flowName}}" talebi i\xE7in yan\u0131t s\xFCresi doluyor.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Talebi a\xE7</a>
+        </td></tr>`),
+    text: `Talep i\xE7in s\xFCre doluyor
+
+Merhaba {{recipientName}}, {{subjectName}} adl\u0131 \xE7al\u0131\u015Fan\u0131n "{{flowName}}" talebi i\xE7in yan\u0131t s\xFCresi doluyor.
+
+Talebi a\xE7: {{actionUrl}}`
+  },
+  flow_failed: {
+    name: "Ak\u0131\u015F durdu",
+    description: "Bir ak\u0131\u015F kal\u0131c\u0131 hatayla durdu\u011Funda firma sahibine gider (flow motoru).",
+    placeholders: {
+      recipientName: { label: "Al\u0131c\u0131n\u0131n ad\u0131", example: "Selin" },
+      flowName: { label: "Talep t\xFCr\xFC", example: "Avans talebi" },
+      actionUrl: {
+        label: "Panelde a\xE7\u0131lacak sayfa",
+        example: "https://panel.motivera.app/kaya-tekstil/onaylar"
+      }
+    },
+    subject: "Ak\u0131\u015F durdu: {{flowName}}",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Bir ak\u0131\u015F durdu</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, "{{flowName}}" ak\u0131\u015F\u0131n\u0131n bir \xE7al\u0131\u015Fmas\u0131 hata nedeniyle durdu. Kontrol etmeniz gerekiyor.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Paneli a\xE7</a>
+        </td></tr>`),
+    text: `Bir ak\u0131\u015F durdu
+
+Merhaba {{recipientName}}, "{{flowName}}" ak\u0131\u015F\u0131n\u0131n bir \xE7al\u0131\u015Fmas\u0131 hata nedeniyle durdu. Kontrol etmeniz gerekiyor.
+
+Paneli a\xE7: {{actionUrl}}`
   }
 };
 var escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -37610,6 +37681,66 @@ function hqPlansRoutes(backend, polar) {
   return app2;
 }
 
+// src/routes/outbox.ts
+var PAGES = {
+  approval_requested: "onaylar",
+  approval_reminder: "onaylar",
+  flow_failed: ""
+};
+var SMS_TEXT = {
+  approval_requested: (r, url2) => `Motivera: ${r.subjectName ?? "Bir \xE7al\u0131\u015Fan"} i\xE7in "${r.flowName ?? "talep"}" onay\u0131n\u0131z\u0131 bekliyor. ${url2}`,
+  approval_reminder: (r, url2) => `Motivera: "${r.flowName ?? "talep"}" i\xE7in yan\u0131t s\xFCresi doluyor. ${url2}`
+};
+async function deliver(row, deps) {
+  const page = PAGES[row.template];
+  if (page === void 0) return { ok: false, error: "unknown_template", final: true };
+  const url2 = `${deps.panelUrl}/${row.tenantSlug}/${page}`;
+  try {
+    if (row.channel === "email") {
+      if (!row.toEmail) return { ok: false, error: "no_address", final: true };
+      if (!deps.sendMail) return { ok: false, error: "mail_off", final: false };
+      await deps.sendMail(row.toEmail, row.template, {
+        recipientName: row.toName ?? "",
+        flowName: row.flowName ?? "Talep",
+        subjectName: row.subjectName ?? "",
+        actionUrl: url2
+      });
+    } else {
+      if (!row.toPhone) return { ok: false, error: "no_number", final: true };
+      const text = SMS_TEXT[row.template]?.(row, url2);
+      if (!text) return { ok: false, error: "no_sms_text", final: true };
+      if (!deps.sendSms) return { ok: false, error: "sms_off", final: false };
+      await deps.sendSms(row.toPhone, text);
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err.message.slice(0, 100), final: false };
+  }
+}
+function outboxRoutes(secret, backend, sendMail, sendSms, panelUrl) {
+  const app2 = new Hono3();
+  app2.post("/outbox", async (c) => {
+    if (!secret || !backend) return c.json({ error: "unavailable" }, 503);
+    if (!sameSecret(c.req.header("authorization")?.replace(/^Bearer /, ""), secret))
+      return c.json({ error: "unauthorized" }, 401);
+    let sent = 0;
+    let failed = 0;
+    for (const row of await backend.claim(25)) {
+      const d = await deliver(row, { sendMail, sendSms, panelUrl });
+      if (d.ok) {
+        sent++;
+        await backend.finish(row.id);
+      } else {
+        failed++;
+        console.error("cron outbox: send failed", row.template, row.channel, d.error);
+        await backend.finish(row.id, d.error, d.final);
+      }
+    }
+    return c.json({ sent, failed });
+  });
+  return app2;
+}
+
 // src/routes/hq-sms.ts
 var PHONE2 = /^\+[1-9]\d{7,14}$/;
 var TEST_SMS_TEXT = "Motivera SMS denemesi: bu mesaj HQ panelinden g\xF6nderildi. Yan\u0131t vermenize gerek yok.";
@@ -37963,6 +38094,10 @@ function createApp(deps) {
       deps.panelUrl,
       deps.polar ?? null
     )
+  );
+  app2.route(
+    "/v1/cron",
+    outboxRoutes(deps.cronSecret, deps.outbox ?? null, deps.sendMail, deps.sendSms, deps.panelUrl)
   );
   app2.route("/v1/mobile", mobileRoutes(deps.mobile ?? null, deps.now));
   app2.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret));
@@ -46890,6 +47025,37 @@ function createSupabaseMobileBackend(url2, secretKey) {
     }
   };
 }
+function createSupabaseOutboxBackend(url2, secretKey) {
+  const admin = createClient(url2, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
+  return {
+    async claim(limit) {
+      const { data, error: error62 } = await admin.rpc("claim_outbox", { p_limit: limit });
+      if (error62) throw error62;
+      return (data ?? []).map((r) => ({
+        id: r.id,
+        channel: r.channel,
+        template: r.template,
+        attempts: r.attempts,
+        toEmail: r.to_email,
+        toPhone: r.to_phone,
+        toName: r.to_name,
+        tenantSlug: r.tenant_slug,
+        flowName: r.flow_name,
+        subjectName: r.subject_name
+      }));
+    },
+    async finish(id, error62, final) {
+      const { error: e } = await admin.rpc("finish_outbox", {
+        p_id: id,
+        p_error: error62 ?? null,
+        p_final: final ?? false
+      });
+      if (e) throw e;
+    }
+  };
+}
 
 // src/index.ts
 var env = process.env;
@@ -46927,6 +47093,7 @@ var app = createApp({
   polar: createPolar(env.POLAR_ACCESS_TOKEN, env.POLAR_SERVER),
   billing: supabaseReady ? createSupabaseBillingBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
   polarWebhookSecret: env.POLAR_WEBHOOK_SECRET || void 0,
+  outbox: supabaseReady ? createSupabaseOutboxBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
   lifecycle: supabaseReady ? createSupabaseLifecycleBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
   cronSecret: env.CRON_SECRET || void 0,
   mobile: supabaseReady ? createSupabaseMobileBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
