@@ -1,0 +1,35 @@
+export type NotificationKind =
+  | "approval_requested"
+  | "approval_reminder"
+  | "approval_escalated"
+  | "approval_decided"
+  | "flow_failed";
+
+export interface Notification {
+  id: string;
+  kind: NotificationKind;
+  data: { flow_name?: string; subject_name?: string | null; decision?: string; auto?: boolean };
+  created_at: string;
+  read_at: string | null;
+}
+
+/** Title and the panel path a notification opens (doc §12); wording lives here, not in the database. */
+export function describe(n: Pick<Notification, "kind" | "data">): { title: string; to: string } {
+  const flow = n.data.flow_name ?? "Talep";
+  const who = n.data.subject_name ? ` · ${n.data.subject_name}` : "";
+  switch (n.kind) {
+    case "approval_requested":
+      return { title: `Onayınızı bekliyor: ${flow}${who}`, to: "onaylar" };
+    case "approval_reminder":
+      return { title: `Hatırlatma, süresi doluyor: ${flow}${who}`, to: "onaylar" };
+    case "approval_escalated":
+      return { title: `Süresi doldu, üst onaylayıcıya geçti: ${flow}${who}`, to: "" };
+    case "approval_decided":
+      return {
+        title: `${flow} talebiniz ${n.data.decision === "approved" ? "onaylandı" : "reddedildi"}${n.data.auto ? " (süre dolduğu için otomatik)" : ""}`,
+        to: "",
+      };
+    case "flow_failed":
+      return { title: `Akış durdu: ${flow}. Kontrol etmeniz gerekiyor`, to: "" };
+  }
+}
