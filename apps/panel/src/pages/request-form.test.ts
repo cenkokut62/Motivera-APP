@@ -31,4 +31,15 @@ describe("request form", () => {
       sehir: "Ankara",
     });
   });
+
+  it("sends a consent only when ticked", () => {
+    const consent: FormField = {
+      key: "onay",
+      label: "Okudum, onaylıyorum",
+      type: "consent",
+      required: true,
+    };
+    expect(cleanValues([consent], { onay: true })).toEqual({ onay: true });
+    expect(cleanValues([consent], { onay: false })).toEqual({});
+  });
 });

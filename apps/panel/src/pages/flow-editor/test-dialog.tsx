@@ -33,7 +33,7 @@ export function TestDialog({
   onClose: () => void;
 }) {
   const fields = ((def.form as FormDef | undefined)?.fields ?? []).filter(
-    (f) => f.type !== "person",
+    (f) => f.type !== "person" && f.type !== "file",
   );
   const [who, setWho] = useState(people[0]?.id ?? "");
   const [values, setValues] = useState<Record<string, string>>({});
@@ -54,8 +54,10 @@ export function TestDialog({
         f.type === "number" || f.type === "money"
           ? Number(v)
           : f.type === "date_range"
-            ? v.split("/")
-            : v;
+            ? { from: v.split("/")[0], to: v.split("/")[1] }
+            : f.type === "consent"
+              ? v === "true"
+              : v;
     }
     const { data, error } = await supabase.rpc("test_flow", {
       p_flow_id: flowId,
@@ -104,13 +106,21 @@ export function TestDialog({
                     : undefined
               }
             >
-              {(p) => (
-                <Input
-                  {...p}
-                  value={values[f.key] ?? ""}
-                  onChange={(e) => setValues({ ...values, [f.key]: e.target.value })}
-                />
-              )}
+              {(p) =>
+                f.type === "consent" ? (
+                  <Switch
+                    id={p.id}
+                    checked={values[f.key] === "true"}
+                    onCheckedChange={(c) => setValues({ ...values, [f.key]: c ? "true" : "" })}
+                  />
+                ) : (
+                  <Input
+                    {...p}
+                    value={values[f.key] ?? ""}
+                    onChange={(e) => setValues({ ...values, [f.key]: e.target.value })}
+                  />
+                )
+              }
             </Field>
           ))}
           {deciders.map(([id, n]) => (

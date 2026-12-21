@@ -1,7 +1,8 @@
 export interface FormFieldDef {
   key: string;
   label: string;
-  type: "text" | "number" | "money" | "date" | "date_range" | "list" | "person";
+  type:
+    "text" | "number" | "money" | "date" | "date_range" | "list" | "person" | "file" | "consent";
   required?: boolean;
   options?: string[];
   min?: unknown;

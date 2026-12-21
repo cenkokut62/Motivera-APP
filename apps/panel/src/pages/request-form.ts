@@ -1,4 +1,5 @@
-export type FieldType = "text" | "number" | "money" | "date" | "date_range" | "list" | "person";
+export type FieldType =
+  "text" | "number" | "money" | "date" | "date_range" | "list" | "person" | "file" | "consent";
 
 export interface FormField {
   key: string;
@@ -30,6 +31,8 @@ export function cleanValues(fields: FormField[], values: Values): Values {
   for (const f of fields) {
     const v = values[f.key];
     if (!isVisible(f, values) || v === undefined || v === "") continue;
+    // An unticked consent is "not given": left out, so "required" is the server's call.
+    if (f.type === "consent" && v !== true) continue;
     if (f.type === "number" || f.type === "money") out[f.key] = Number(v);
     else out[f.key] = v;
   }
