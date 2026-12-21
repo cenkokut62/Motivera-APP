@@ -64,12 +64,14 @@ export const READ_FIELDS: Record<string, string[]> = {
   salary: ["net", "gross", "currency", "pay_type", "valid_from"],
   discipline: ["count", "last_issued_on"],
   runs: ["count", "last_started_at"],
+  leave: ["balance", "pending", "days", "single"],
 };
 const SOURCES: [string, string][] = [
   ["employee", "Personel kartı"],
   ["salary", "Maaş (yalnızca hesapta kullanılır)"],
   ["discipline", "Disiplin kayıtları"],
   ["runs", "Geçmiş talepler"],
+  ["leave", "İzin bakiyesi ve gün sayımı (izin şablonundan gelir)"],
 ];
 const CHANNELS: [string, string][] = [
   ["email", "E-posta"],
