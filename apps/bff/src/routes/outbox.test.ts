@@ -31,6 +31,20 @@ describe("outbox delivery", () => {
     });
   });
 
+  it("links the approval page when a token exists, the panel otherwise", async () => {
+    const calls: unknown[][] = [];
+    const sendMail = async (...a: unknown[]) => void calls.push(a);
+    const base = { sendMail, sendSms: null, panelUrl: "https://p.test", apiUrl: "https://a.test" };
+    await deliver(row, { ...base, link: async () => "tok123" });
+    expect(calls[0]?.[2]).toMatchObject({
+      actionUrl: "https://a.test/v1/approval/tok123",
+    });
+    await deliver(row, { ...base, link: async () => null });
+    expect(calls[1]?.[2]).toMatchObject({
+      actionUrl: "https://p.test/kaya-tekstil/onaylar",
+    });
+  });
+
   it("sends the SMS text", async () => {
     const sendSms = vi.fn(async () => undefined);
     await deliver(

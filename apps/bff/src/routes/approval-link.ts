@@ -1,0 +1,102 @@
+import { Hono } from "hono";
+
+export interface ApprovalLinkView {
+  state: "open" | "closed";
+  flowName: string;
+  subjectName: string | null;
+  approverName: string | null;
+  fields: { label: string; value: unknown }[];
+}
+
+export interface ApprovalLinkBackend {
+  /** null: unknown link. */
+  show(token: string): Promise<ApprovalLinkView | null>;
+  /** Throws { code: "forbidden" } for an unknown or expired link, { message } (Turkish) for engine refusals. */
+  decide(token: string, approve: boolean, comment: string): Promise<void>;
+}
+
+const esc = (v: unknown) =>
+  String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+const FILE_PATH = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(pdf|jpg|png|webp)$/;
+
+function show(v: unknown): string {
+  if (v === true) return "Onaylandı";
+  if (typeof v === "string" && FILE_PATH.test(v)) return "Ek dosya var (panelde açılır)";
+  if (v === null || v === undefined || v === "") return "—";
+  return typeof v === "object" ? JSON.stringify(v) : String(v);
+}
+
+const STYLE = `body{font:16px/1.5 system-ui,sans-serif;color:#06123c;background:#f6f4fc;margin:0;padding:24px}
+main{max-width:480px;margin:0 auto;background:#fff;border-radius:12px;padding:24px}
+h1{font-size:20px;margin:0 0 4px}p{margin:0 0 12px}dl{margin:16px 0}dt{font-size:13px;color:#555}dd{margin:0 0 10px}
+textarea{width:100%;box-sizing:border-box;min-height:72px;font:inherit;padding:8px;border:1px solid #bbb;border-radius:8px}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 20px;cursor:pointer;margin:8px 8px 0 0}
+.ok{background:#6956e5;color:#fff}.no{background:#fff;color:#06123c;border:1px solid #06123c}`;
+
+function page(body: string): string {
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Motivera · Onay</title><style>${STYLE}</style></head><body><main>${body}</main></body></html>`;
+}
+
+const closed = page(
+  "<h1>Bu bağlantı artık geçerli değil</h1><p>Karar verilmiş, süresi dolmuş ya da talep onay beklemiyor olabilir. Bekleyen onaylarınızı Motivera panelindeki Onay kutusunda görebilirsiniz.</p>",
+);
+
+/** Public approval page opened from the approval e-mail: GET shows it, only POST decides (scanners only GET). */
+export function approvalLinkRoutes(backend: ApprovalLinkBackend | null) {
+  const app = new Hono();
+  app.use("*", async (c, next) => {
+    await next();
+    c.header("cache-control", "no-store");
+    c.header("referrer-policy", "no-referrer");
+    c.header("x-robots-tag", "noindex");
+    c.header(
+      "content-security-policy",
+      "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'",
+    );
+  });
+  app.get("/:token", async (c) => {
+    if (!backend) return c.html(closed, 503);
+    const v = await backend.show(c.req.param("token"));
+    if (!v || v.state === "closed") return c.html(closed, 404);
+    const rows = v.fields
+      .map((f) => `<dt>${esc(f.label)}</dt><dd>${esc(show(f.value))}</dd>`)
+      .join("");
+    return c.html(
+      page(`<h1>${esc(v.flowName)}</h1>
+<p>${esc(v.subjectName ?? "Bir çalışan")} için kararınızı bekliyor${v.approverName ? `, ${esc(v.approverName)}` : ""}.</p>
+<dl>${rows}</dl>
+<form method="post"><label for="c">Açıklama (isteğe bağlı)</label>
+<textarea id="c" name="comment" maxlength="500"></textarea>
+<button class="ok" name="decision" value="approve">Onayla</button>
+<button class="no" name="decision" value="reject">Reddet</button></form>`),
+    );
+  });
+  app.post("/:token", async (c) => {
+    if (!backend) return c.html(closed, 503);
+    const form = await c.req.parseBody();
+    const decision = form.decision;
+    if (decision !== "approve" && decision !== "reject") return c.html(closed, 400);
+    const comment = typeof form.comment === "string" ? form.comment.slice(0, 500) : "";
+    try {
+      await backend.decide(c.req.param("token"), decision === "approve", comment);
+    } catch (err) {
+      const e = err as { code?: string; message?: string };
+      if (e.code === "forbidden") return c.html(closed, 404);
+      return c.html(
+        page(`<h1>Karar verilemedi</h1><p>${esc(e.message ?? "Bir sorun oluştu")}</p>`),
+        409,
+      );
+    }
+    return c.html(
+      page(
+        `<h1>${decision === "approve" ? "Onayladınız" : "Reddettiniz"}</h1><p>Kararınız kaydedildi. Bu sayfayı kapatabilirsiniz.</p>`,
+      ),
+    );
+  });
+  return app;
+}

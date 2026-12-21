@@ -199,7 +199,7 @@ Bu e-postayı firmanın sahibi olduğunuz için aldınız. Sorunuz varsa destek@
       flowName: { label: "Talep türü", example: "Avans talebi" },
       subjectName: { label: "Talep eden", example: "Burak Yıldız" },
       actionUrl: {
-        label: "Panelde açılacak sayfa",
+        label: "Açılacak sayfa (onay sayfası)",
         example: "https://panel.motivera.app/kaya-tekstil/onaylar",
       },
     },
@@ -223,7 +223,7 @@ Talebi aç: {{actionUrl}}`,
       flowName: { label: "Talep türü", example: "Avans talebi" },
       subjectName: { label: "Talep eden", example: "Burak Yıldız" },
       actionUrl: {
-        label: "Panelde açılacak sayfa",
+        label: "Açılacak sayfa (onay sayfası)",
         example: "https://panel.motivera.app/kaya-tekstil/onaylar",
       },
     },

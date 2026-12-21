@@ -9,6 +9,7 @@ import {
   createSupabaseBackend,
   createSupabaseBillingBackend,
   createSupabaseLifecycleBackend,
+  createSupabaseApprovalLinkBackend,
   createSupabaseOutboxBackend,
   createSupabaseMobileBackend,
   createSupabaseHqStaffBackend,
@@ -68,6 +69,10 @@ const app = createApp({
   outbox: supabaseReady
     ? createSupabaseOutboxBackend(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!)
     : null,
+  approvalLinks: supabaseReady
+    ? createSupabaseApprovalLinkBackend(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!)
+    : null,
+  apiUrl: env.API_URL ?? "https://api.motivera.app",
   lifecycle: supabaseReady
     ? createSupabaseLifecycleBackend(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!)
     : null,
