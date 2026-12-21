@@ -221,7 +221,7 @@ Roller tamamen firmaya bırakılır. Firmalar kendi rollerini ve yetkilerini olu
 - **Güvenlik önlemleri:**
   - Her firmada silinemeyen tek bir **Firma Sahibi** hesabı bulunur. Firmanın kendini panelden kilitleyerek dışarıda kalmasını önler.
   - Kullanıcı kendi yetkisinden daha geniş bir rolü başkasına atayamaz.
-  - **Roller tamamen firmanındır (karar 2026-12-16):** Kayıtta hazır rol şablonu (İK, Finans, Yönetici, Çalışan) açılmaz. Kayıtta yalnızca tüm yetkileri taşıyan **"Firma Sahibi"** rolü açılır ve firma sahibine atanır; diğer rolleri firma kendisi oluşturur. Sahip yetkileri ayrıca sahiplikten de gelir, bu yüzden rol düzenlense de sahip dışarıda kalmaz.
+  - **Roller tamamen firmanındır (karar 2026-12-16):** Kayıtta hazır rol şablonu (İK, Finans, Yönetici, Çalışan) açılmaz. Kayıtta yalnızca tüm yetkileri taşıyan **"Firma Sahibi"** rolü açılır ve firma sahibine atanır; diğer rolleri firma kendisi oluşturur. Sahip yetkileri ayrıca sahiplikten de gelir, bu yüzden rol düzenlense de sahip dışarıda kalmaz. **Yeni yetki anahtarları (karar 2026-12-22):** Sonradan eklenen her yetki anahtarı, firma sahibine atanmış "Firma Sahibi" rolünün listesine bir tetikleyiciyle kendiliğinden eklenir (sahip veritabanında zaten tüm yetkilere sahiptir; bu, rolün kendi listesini güncel tutar). Diğer roller kendiliğinden yeni yetki almaz.
   - Rol ve yetki değişiklikleri denetim kaydına yazılır ve açık oturumlara anında yansır.
 - **Uygulama notu:** Yetki kontrolü hem RLS politikalarında hem sunucu mantığında yapılır. Yetki anahtarları `packages/shared` içinde tek yerde tanımlanır, web, BFF ve mobil doküman aynı listeye bakar.
 
