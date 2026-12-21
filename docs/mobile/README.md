@@ -208,7 +208,20 @@ Onay yorumları geçmişte yoktur (yalnızca onaylayıcılar ve `flows.view` sah
 | `rules_rejected` | Şartlar sağlanmadığı için talep reddedildi | `violations`, süre dolduysa `expired: true` |
 | `flow_failed` | Akış hata verdi (yalnızca firma sahibine) | `flow_name`, `subject_name` |
 
-E-posta ve SMS bildirimleri sunucudan kendiliğinden gider (BFF giden kutusu göndericisi, her dakika); mobilde ek iş yoktur. **Henüz yok:** push bildirimi (cihaz anahtarı kaydı mobil uygulama ile birlikte tasarlanacak) ve webhook; bu kanallara düşen satırlar bekler, mobil bir şey yapmaz.
+E-posta ve SMS bildirimleri sunucudan kendiliğinden gider (BFF giden kutusu göndericisi, her dakika); mobilde ek iş yoktur. **Henüz yok:** webhook; o kanala düşen satırlar bekler.
+
+### Push bildirimi (Expo)
+
+Mobil, giriş yaptıktan sonra Expo push anahtarını kaydeder, çıkışta siler:
+
+| RPC | Girdi | Not |
+| --- | --- | --- |
+| `register_push_token` | `p_token` (`ExponentPushToken[...]`), `p_platform` (`ios` ya da `android`) | Aynı anahtar başka hesapla gelirse o hesaba taşınır. Biçim yanlışsa `23514`. Giriş şart (`42501`). |
+| `remove_push_token` | `p_token` | Yalnızca kendi anahtarını siler. Çıkışta çağır. |
+
+Her uygulama içi bildirim (`notifications` satırı, türleri yukarıda) için kişinin anahtarı varsa bir push gönderilir (BFF, dakikada bir). Başlık bildirim türüne göre sunucuda yazılır; gövde yalnızca talep türünün adıdır, talep eden kişinin adı ya da form değeri kilit ekranına gitmez. `data` alanı: `{ kind, runId, tenant }` (`tenant` = firma slug'ı); uygulama dokunulunca ilgili ekrana (`approval_*` → Onay kutusu, `exception_offered` → İstisna teklifleri, `approval_decided`, `rules_rejected` → Taleplerim) gitmek için kullanır. Expo'nun "DeviceNotRegistered" dediği anahtarlar sunucuda silinir; uygulama her açılışta `register_push_token` çağırırsa kendini onarır. Bildirim izni verilmediyse anahtar kaydetme.
+
+
 
 ### Mobil için ekran önerisi
 
@@ -219,6 +232,8 @@ Taleplerim (`my_requests`, her satırda `request_timeline` geçmişi), Yeni tale
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-22** — Expo push (PR F3): yeni `rpc('register_push_token', { p_token, p_platform })` ve `rpc('remove_push_token', { p_token })` (yukarıda, "Push bildirimi"). Geriye uyumlu, yeni uçlar.
 
 - **2026-12-22** — E-postadan onay (PR F3): onay e-postası artık `https://api.motivera.app/v1/approval/{kod}` sayfasına bağlanır (tek kullanımlık, 3 gün). Yeni service_role RPC'leri `create_approval_link`, `approval_link_show`, `approval_link_decide` yalnızca BFF içindir. Mobil API değişmedi; mobil onay kararı yine `decide_approval` ile verilir.
 

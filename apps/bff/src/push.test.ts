@@ -1,0 +1,42 @@
+import { describe, expect, it, vi } from "vitest";
+import { pushText } from "./push";
+import { type PushRow, deliverPush } from "./routes/outbox";
+
+const row: PushRow = {
+  id: "p1",
+  kind: "approval_decided",
+  decision: "approved",
+  tokens: ["ExponentPushToken[aaaaaaaaaa]", "ExponentPushToken[bbbbbbbbbb]"],
+  tenantSlug: "kaya-tekstil",
+  runId: "r1",
+  flowName: "Avans talebi",
+};
+
+describe("push", () => {
+  it("words the lock screen without a person or a value", () => {
+    expect(pushText("approval_decided", "Avans talebi", { decision: "rejected" })).toEqual([
+      "Talebiniz reddedildi",
+      "Avans talebi",
+    ]);
+    expect(pushText("nope", "x", {})).toBeNull();
+  });
+
+  it("sends to every device and drops dead tokens", async () => {
+    const sendPush = vi.fn(async () => ["ok", "dead"]);
+    const dropToken = vi.fn(async () => undefined);
+    expect(await deliverPush(row, { sendPush, dropToken })).toEqual({ ok: true });
+    expect(dropToken).toHaveBeenCalledWith("ExponentPushToken[bbbbbbbbbb]");
+  });
+
+  it("retries on another error, finishes when there is no device", async () => {
+    const dropToken = vi.fn(async () => undefined);
+    const bad = await deliverPush(row, {
+      sendPush: async () => ["MessageRateExceeded", "ok"],
+      dropToken,
+    });
+    expect(bad).toEqual({ ok: false, error: "MessageRateExceeded", final: false });
+    expect(await deliverPush({ ...row, tokens: [] }, { sendPush: null, dropToken })).toEqual({
+      ok: true,
+    });
+  });
+});

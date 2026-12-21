@@ -1,5 +1,6 @@
 import { serve } from "@hono/node-server";
 import { createApp } from "./app";
+import { createPusher } from "./push";
 import { createMailer } from "./mail";
 import { createPolar } from "./polar";
 import { createSmsSender } from "./sms";
@@ -90,6 +91,7 @@ const app = createApp({
   tempCodeSecret: env.TEMP_CODE_SECRET || undefined,
   sendMail: createMailer(env.RESEND_API_KEY),
   sendSms: createSmsSender(env),
+  sendPush: createPusher(env.EXPO_ACCESS_TOKEN || undefined),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || undefined,
   turnstileSecret: env.TURNSTILE_SECRET_KEY || undefined,
   smsReportToken: env.ILETIMERKEZI_WEBHOOK_TOKEN || undefined,

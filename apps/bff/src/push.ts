@@ -1,0 +1,55 @@
+export interface PushMessage {
+  to: string;
+  title: string;
+  body: string;
+  data: Record<string, unknown>;
+}
+
+/** Result per message, in order: ok, or the token is dead (drop it), or a short error code. */
+export type SendPush = (messages: PushMessage[]) => Promise<("ok" | "dead" | string)[]>;
+
+/** Expo push API; null when disabled. EXPO_ACCESS_TOKEN is optional (needed only if the Expo project enforces it). */
+export function createPusher(accessToken: string | undefined, enabled = true): SendPush | null {
+  if (!enabled) return null;
+  return async (messages) => {
+    const res = await fetch("https://exp.host/--/api/v2/push/send", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json",
+        ...(accessToken ? { authorization: `Bearer ${accessToken}` } : {}),
+      },
+      body: JSON.stringify(messages.map((m) => ({ ...m, sound: "default" }))),
+    });
+    // Never log tokens or texts (CLAUDE.md rule 10).
+    if (!res.ok) throw new Error(`expo push: HTTP ${res.status}`);
+    const body = (await res.json()) as {
+      data?: { status: string; details?: { error?: string } }[];
+    };
+    return messages.map((_, i) => {
+      const t = body.data?.[i];
+      if (t?.status === "ok") return "ok";
+      return t?.details?.error === "DeviceNotRegistered"
+        ? "dead"
+        : (t?.details?.error ?? "no_ticket");
+    });
+  };
+}
+
+/** Lock-screen text per notification kind: the firm's flow name at most, never a person or a form value. */
+const TEXT: Record<string, (flow: string, d: { decision?: string }) => [string, string]> = {
+  approval_requested: (f) => ["Onayınızı bekleyen talep", f],
+  approval_reminder: (f) => ["Onay süreniz dolmak üzere", f],
+  approval_escalated: (f) => ["Size devredilen onay", f],
+  approval_decided: (f, d) => [
+    d.decision === "approved" ? "Talebiniz onaylandı" : "Talebiniz reddedildi",
+    f,
+  ],
+  exception_offered: (f) => ["İstisna isteyebilirsiniz", f],
+  rules_rejected: (f) => ["Talebiniz şartlar nedeniyle reddedildi", f],
+  flow_failed: (f) => ["Bir akış durdu", f],
+};
+
+export function pushText(kind: string, flowName: string, data: { decision?: string }) {
+  return TEXT[kind]?.(flowName, data) ?? null;
+}
