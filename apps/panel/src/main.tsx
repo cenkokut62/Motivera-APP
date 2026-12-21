@@ -1,5 +1,7 @@
 import { LegalTextsPage } from "./pages/legal-texts";
 import { ApprovalsPage } from "./pages/approvals";
+import { FlowEditorPage } from "./pages/flow-editor/flow-editor";
+import { FlowsPage } from "./pages/flow-editor/flows";
 import { RequestsPage } from "./pages/requests";
 import { CalendarsPage } from "./pages/calendars";
 import { PoliciesPage } from "./pages/policies";
@@ -41,6 +43,8 @@ const router = createBrowserRouter([
       { path: "takvim", element: <CalendarsPage /> },
       { path: "onaylar", element: <ApprovalsPage /> },
       { path: "talepler", element: <RequestsPage /> },
+      { path: "akislar", element: <FlowsPage /> },
+      { path: "akislar/:flowId", element: <FlowEditorPage /> },
     ],
   },
   { path: "/:slug/giris", element: <LoginPage /> },
@@ -96,6 +100,12 @@ const router = createBrowserRouter([
               path: "yonetmelikler",
               lazy: async () => ({
                 Component: (await import("./pages/dev-preview")).PreviewPolicies,
+              }),
+            },
+            {
+              path: "akis-editoru",
+              lazy: async () => ({
+                Component: (await import("./pages/dev-preview")).PreviewFlowEditor,
               }),
             },
             {

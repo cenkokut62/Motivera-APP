@@ -1,5 +1,9 @@
 // Dev-only: signed-in screens with sample data, for design review without a session.
 // Never bundled in production (see main.tsx).
+import { ReactFlowProvider } from "@xyflow/react";
+import { FlowCanvasInner } from "./flow-editor/flow-canvas";
+import type { FlowDef } from "./flow-editor/flow-model";
+import { NodeForm } from "./flow-editor/node-forms";
 import { LegalTextsPage } from "./legal-texts";
 import { SwitchDialog } from "./payroll-section";
 import { ProfilePage } from "./profile";
@@ -847,5 +851,73 @@ export function PreviewHome() {
         return true;
       }}
     />
+  );
+}
+
+const SAMPLE_FLOW: FlowDef = {
+  start: "oku",
+  form: { fields: [{ key: "tutar", label: "Tutar", type: "money" }] },
+  nodes: {
+    oku: { type: "read", source: "employee", fields: { ise_giris: "hire_date" }, next: "kural" },
+    kural: {
+      type: "rules",
+      checks: [
+        {
+          id: "P-01",
+          label: "Asgari tutar",
+          ok: { op: "gte", args: [{ var: "input.tutar" }, { param: "P-09" }] },
+          exception: true,
+        },
+      ],
+      pass: "onay",
+      reject: "ret",
+      exception: "onay",
+    },
+    onay: {
+      type: "approval",
+      approvers: [{ kind: "manager" }],
+      quorum: "any",
+      sla: { hours: 48, mode: "business" },
+      on_timeout: "escalate",
+      approved: "tamam",
+      rejected: "ret",
+    },
+    tamam: { type: "end", outcome: "approved" },
+    ret: { type: "end", outcome: "rejected" },
+  },
+};
+
+export function PreviewFlowEditor() {
+  const [def, setDef] = useState<FlowDef>(SAMPLE_FLOW);
+  const [sel, setSel] = useState<string | null>("kural");
+  const node = sel ? def.nodes[sel] : undefined;
+  const ctx = { inputKeys: ["tutar"], vars: ["ise_giris"] };
+  return (
+    <Page title="Avans talebi" description="Akış düzenleyici önizlemesi">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="h-[600px] overflow-hidden rounded-card border border-border bg-surface-muted">
+          <ReactFlowProvider>
+            <FlowCanvasInner
+              def={def}
+              onDef={setDef}
+              selected={sel}
+              onSelect={setSel}
+              problem={null}
+              handle={{ current: null }}
+            />
+          </ReactFlowProvider>
+        </div>
+        <aside className="flex flex-col gap-4 rounded-card border border-border bg-surface p-4">
+          {node && sel && (
+            <NodeForm
+              node={node}
+              ctx={ctx}
+              lookups={{ roles: [], positions: [], people: [] }}
+              onChange={(n) => setDef({ ...def, nodes: { ...def.nodes, [sel]: n } })}
+            />
+          )}
+        </aside>
+      </div>
+    </Page>
   );
 }

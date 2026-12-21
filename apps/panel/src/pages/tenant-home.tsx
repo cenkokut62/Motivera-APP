@@ -30,6 +30,7 @@ import {
   Network,
   ShieldCheck,
   UserRound,
+  Workflow,
 } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router";
@@ -73,6 +74,13 @@ const NAV: NavEntry[] = [
     label: "Yönetmelikler",
     icon: <Scale />,
     permission: ["policies.view", "policies.manage"],
+    group: "Şirket",
+  },
+  {
+    to: "akislar",
+    label: "Akışlar",
+    icon: <Workflow />,
+    permission: ["flows.view", "flows.manage"],
     group: "Şirket",
   },
   {
