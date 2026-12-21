@@ -3,6 +3,8 @@
 import { ReactFlowProvider } from "@xyflow/react";
 import { FlowCanvasInner } from "./flow-editor/flow-canvas";
 import type { FlowDef } from "./flow-editor/flow-model";
+import { FormDialog } from "./flow-editor/form-editor";
+import type { FormDef } from "./flow-editor/form-model";
 import { NodeForm } from "./flow-editor/node-forms";
 import { LegalTextsPage } from "./legal-texts";
 import { SwitchDialog } from "./payroll-section";
@@ -856,7 +858,19 @@ export function PreviewHome() {
 
 const SAMPLE_FLOW: FlowDef = {
   start: "oku",
-  form: { fields: [{ key: "tutar", label: "Tutar", type: "money" }] },
+  form: {
+    fields: [
+      { key: "tutar", label: "Tutar", type: "money", required: true, min: { param: "P-09" } },
+      {
+        key: "tur",
+        label: "Avans türü",
+        type: "list",
+        options: ["Maaş avansı", "Seyahat avansı"],
+        required: true,
+      },
+    ],
+    limit_per_hour: 5,
+  },
   nodes: {
     oku: { type: "read", source: "employee", fields: { ise_giris: "hire_date" }, next: "kural" },
     kural: {
@@ -890,10 +904,28 @@ const SAMPLE_FLOW: FlowDef = {
 export function PreviewFlowEditor() {
   const [def, setDef] = useState<FlowDef>(SAMPLE_FLOW);
   const [sel, setSel] = useState<string | null>("kural");
+  const [formOpen, setFormOpen] = useState(true);
   const node = sel ? def.nodes[sel] : undefined;
   const ctx = { inputKeys: ["tutar"], vars: ["ise_giris"] };
   return (
-    <Page title="Avans talebi" description="Akış düzenleyici önizlemesi">
+    <Page
+      title="Avans talebi"
+      description="Akış düzenleyici önizlemesi"
+      actions={
+        <Button variant="secondary" onClick={() => setFormOpen(true)}>
+          Talep formu
+        </Button>
+      }
+    >
+      {formOpen && (
+        <FormDialog
+          form={def.form as FormDef}
+          ctx={ctx}
+          canEdit
+          onClose={() => setFormOpen(false)}
+          onChange={(form) => setDef({ ...def, form })}
+        />
+      )}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="h-[600px] overflow-hidden rounded-card border border-border bg-surface-muted">
           <ReactFlowProvider>

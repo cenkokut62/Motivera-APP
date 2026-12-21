@@ -85,7 +85,7 @@ const KINDS: [string, string][] = [
   ["person", "Belirli bir kişi"],
 ];
 
-function Pick({
+export function Pick({
   label,
   value,
   options,
@@ -118,7 +118,7 @@ function Pick({
   );
 }
 
-function Num({
+export function Num({
   label,
   value,
   onChange,
@@ -143,7 +143,7 @@ function Num({
   );
 }
 
-function Rows<T>({
+export function Rows<T>({
   items,
   onChange,
   blank,

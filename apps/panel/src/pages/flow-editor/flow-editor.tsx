@@ -22,9 +22,12 @@ import {
   NODE_LABEL,
   type NodeType,
   addNode,
+  omit,
   removeNode,
   unreachable,
 } from "./flow-model";
+import { FormDialog } from "./form-editor";
+import type { FormDef } from "./form-model";
 import { type Lookups, NodeForm } from "./node-forms";
 
 const EMPTY: FlowDef = { start: null, nodes: {} };
@@ -44,6 +47,7 @@ export function FlowEditorPage() {
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
   const [lookups, setLookups] = useState<Lookups>({ roles: [], positions: [], people: [] });
   const canEdit = panel.permissions.has("flows.manage");
   const dirty = JSON.stringify(def) !== saved;
@@ -205,6 +209,9 @@ export function FlowEditorPage() {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
+            <Button variant="secondary" onClick={() => setFormOpen(true)}>
+              Talep formu
+            </Button>
             <Button
               variant="secondary"
               disabled={!dirty || busy}
@@ -298,6 +305,18 @@ export function FlowEditorPage() {
           )}
         </aside>
       </div>
+      {formOpen && (
+        <FormDialog
+          form={def.form as FormDef | undefined}
+          ctx={ctx}
+          canEdit={canEdit}
+          onClose={() => setFormOpen(false)}
+          onChange={(form) => {
+            const rest = omit(def, "form") as FlowDef;
+            setDef(form ? { ...rest, form } : rest);
+          }}
+        />
+      )}
       <ConfirmDialog
         open={confirm}
         onOpenChange={setConfirm}
