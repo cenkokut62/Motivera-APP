@@ -24,6 +24,7 @@ import { supabase } from "../lib/supabase";
 import { docPath, fileProblem } from "./documents";
 import { type FormField, cleanValues, isVisible } from "./request-form";
 import { own } from "./payroll-section";
+import { type TimelineEvent, timelineText } from "./request-timeline";
 
 interface RequestFlow {
   flow_id: string;
@@ -58,6 +59,35 @@ function state(r: MyRequest): {
   return { label: "Süreçte", tone: "neutral" };
 }
 
+function TimelineDialog({ item, onClose }: { item: MyRequest; onClose: () => void }) {
+  const [events, setEvents] = useState<TimelineEvent[] | null>();
+  useEffect(() => {
+    supabase.rpc("request_timeline", { p_run_id: item.id }).then(({ data, error }) => {
+      setEvents(error ? null : (data as unknown as TimelineEvent[]));
+    });
+  }, [item.id]);
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent title={item.flow_name} description="Talebin şu ana kadarki yolu">
+        {events === undefined && <p className="text-sm text-foreground-muted">Yükleniyor…</p>}
+        {events === null && <Alert title="Geçmiş yüklenemedi">Daha sonra tekrar deneyin.</Alert>}
+        {events && (
+          <ol className="flex flex-col gap-3">
+            {events.map((e, i) => (
+              <li key={i} className="flex flex-col">
+                <span className="text-sm">{timelineText(e)}</span>
+                <span className="text-xs text-foreground-muted">
+                  {dateFmt.format(new Date(e.at))}
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 /** /:slug/talepler — the signed-in person's own requests and the form to open one (doc §9, PR F2.5a). */
 export function RequestsPage() {
   const panel = usePanel();
@@ -66,6 +96,7 @@ export function RequestsPage() {
   const [picked, setPicked] = useState<RequestFlow>();
   const [exceptions, setExceptions] = useState<Exception[]>([]);
   const [answering, setAnswering] = useState<Exception>();
+  const [history, setHistory] = useState<MyRequest>();
   const reload = useCallback(() => {
     supabase.rpc("my_requests", { p_tenant_id: panel.tenantId }).then(({ data, error }) => {
       setItems(error ? null : (data as unknown as MyRequest[]));
@@ -171,11 +202,15 @@ export function RequestsPage() {
                   {dateFmt.format(new Date(r.started_at))}
                 </span>
                 <Badge tone={s.tone}>{s.label}</Badge>
+                <Button variant="ghost" size="sm" onClick={() => setHistory(r)}>
+                  Geçmiş
+                </Button>
               </li>
             );
           })}
         </ul>
       )}
+      {history && <TimelineDialog item={history} onClose={() => setHistory(undefined)} />}
       {answering && (
         <ExceptionDialog
           item={answering}
