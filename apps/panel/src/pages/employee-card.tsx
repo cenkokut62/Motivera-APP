@@ -91,6 +91,7 @@ import { ACCOUNT_ERRORS, NOTICE, type Notice, accountPost } from "./account-noti
 import { CardRolesDialog, loadCardRoles, scopeLabel } from "./card-roles";
 import { SkillsSection } from "./skills-section";
 import { DisciplineSection } from "./discipline-section";
+import { DocumentsSection } from "./documents-section";
 import { PayrollSection } from "./payroll-section";
 import { SpecialSection } from "./special-section";
 import { isValidNationalId } from "@motivera/shared";
@@ -161,6 +162,7 @@ const sectionId = (title: string) =>
 const PAYROLL_TAB = "ucret";
 const SPECIAL_TAB = "saglik";
 const DISCIPLINE_TAB = "disiplin";
+const DOCUMENTS_TAB = "belgeler";
 const dateFmt = new Intl.DateTimeFormat("tr-TR", {
   day: "numeric",
   month: "long",
@@ -664,11 +666,14 @@ export function EmployeeCardView({
   const showPayroll = !isNew && can("employees.payroll.view");
   const showSpecial = !isNew && can("employees.special.view");
   const showDiscipline = !isNew && can("employees.discipline.view");
+  const showDocuments =
+    !isNew && (can("employees.documents.view") || can("employees.documents.edit"));
   const tabIds = [
     ...groups.map((g) => g.id),
     ...(showPayroll ? [PAYROLL_TAB] : []),
     ...(showSpecial ? [SPECIAL_TAB] : []),
     ...(showDiscipline ? [DISCIPLINE_TAB] : []),
+    ...(showDocuments ? [DOCUMENTS_TAB] : []),
   ];
   const asked = params.get("sekme");
   const tab = asked && tabIds.includes(asked) ? asked : tabIds[0]!;
@@ -1031,6 +1036,11 @@ export function EmployeeCardView({
                     Disiplin
                   </TabsTrigger>
                 )}
+                {showDocuments && (
+                  <TabsTrigger value={DOCUMENTS_TAB} icon={<FileText />}>
+                    Belgeler
+                  </TabsTrigger>
+                )}
               </TabsList>
               {groups.map((g) => (
                 <TabsContent key={g.id} value={g.id}>
@@ -1059,6 +1069,11 @@ export function EmployeeCardView({
               {showSpecial && (
                 <TabsContent value={SPECIAL_TAB}>
                   <SpecialSection panel={panel} employeeId={employee.id} name={name} />
+                </TabsContent>
+              )}
+              {showDocuments && (
+                <TabsContent value={DOCUMENTS_TAB}>
+                  <DocumentsSection panel={panel} employeeId={employee.id} name={name} />
                 </TabsContent>
               )}
               {showDiscipline && (
