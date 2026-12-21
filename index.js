@@ -37681,7 +37681,66 @@ function hqPlansRoutes(backend, polar) {
   return app2;
 }
 
+// src/push.ts
+function createPusher(accessToken, enabled = true) {
+  if (!enabled) return null;
+  return async (messages) => {
+    const res = await fetch("https://exp.host/--/api/v2/push/send", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json",
+        ...accessToken ? { authorization: `Bearer ${accessToken}` } : {}
+      },
+      body: JSON.stringify(messages.map((m) => ({ ...m, sound: "default" })))
+    });
+    if (!res.ok) throw new Error(`expo push: HTTP ${res.status}`);
+    const body = await res.json();
+    return messages.map((_, i) => {
+      const t = body.data?.[i];
+      if (t?.status === "ok") return "ok";
+      return t?.details?.error === "DeviceNotRegistered" ? "dead" : t?.details?.error ?? "no_ticket";
+    });
+  };
+}
+var TEXT = {
+  approval_requested: (f) => ["Onay\u0131n\u0131z\u0131 bekleyen talep", f],
+  approval_reminder: (f) => ["Onay s\xFCreniz dolmak \xFCzere", f],
+  approval_escalated: (f) => ["Size devredilen onay", f],
+  approval_decided: (f, d) => [
+    d.decision === "approved" ? "Talebiniz onayland\u0131" : "Talebiniz reddedildi",
+    f
+  ],
+  exception_offered: (f) => ["\u0130stisna isteyebilirsiniz", f],
+  rules_rejected: (f) => ["Talebiniz \u015Fartlar nedeniyle reddedildi", f],
+  flow_failed: (f) => ["Bir ak\u0131\u015F durdu", f]
+};
+function pushText(kind, flowName, data) {
+  return TEXT[kind]?.(flowName, data) ?? null;
+}
+
 // src/routes/outbox.ts
+async function deliverPush(row, deps) {
+  const text = pushText(row.kind, row.flowName ?? "Talep", { decision: row.decision });
+  if (!text) return { ok: false, error: "unknown_kind", final: true };
+  if (row.tokens.length === 0) return { ok: true };
+  if (!deps.sendPush) return { ok: false, error: "push_off", final: false };
+  try {
+    const results = await deps.sendPush(
+      row.tokens.map((to) => ({
+        to,
+        title: text[0],
+        body: text[1],
+        data: { kind: row.kind, runId: row.runId, tenant: row.tenantSlug }
+      }))
+    );
+    for (const [i, r] of results.entries()) if (r === "dead") await deps.dropToken(row.tokens[i]);
+    const bad = results.find((r) => r !== "ok" && r !== "dead");
+    return bad ? { ok: false, error: bad.slice(0, 100), final: false } : { ok: true };
+  } catch (err) {
+    return { ok: false, error: err.message.slice(0, 100), final: false };
+  }
+}
 var PAGES = {
   approval_requested: "onaylar",
   approval_reminder: "onaylar",
@@ -37721,7 +37780,7 @@ async function deliver(row, deps) {
     return { ok: false, error: err.message.slice(0, 100), final: false };
   }
 }
-function outboxRoutes(secret, backend, sendMail, sendSms, panelUrl, apiUrl) {
+function outboxRoutes(secret, backend, sendMail, sendSms, panelUrl, apiUrl, sendPush = null) {
   const app2 = new Hono3();
   app2.post("/outbox", async (c) => {
     if (!secret || !backend) return c.json({ error: "unavailable" }, 503);
@@ -37737,6 +37796,17 @@ function outboxRoutes(secret, backend, sendMail, sendSms, panelUrl, apiUrl) {
       } else {
         failed++;
         console.error("cron outbox: send failed", row.template, row.channel, d.error);
+        await backend.finish(row.id, d.error, d.final);
+      }
+    }
+    for (const row of await backend.claimPush(25)) {
+      const d = await deliverPush(row, { sendPush, dropToken: backend.dropToken });
+      if (d.ok) {
+        sent++;
+        await backend.finish(row.id);
+      } else {
+        failed++;
+        console.error("cron outbox: push failed", row.kind, d.error);
         await backend.finish(row.id, d.error, d.final);
       }
     }
@@ -38180,7 +38250,8 @@ function createApp(deps) {
       deps.sendMail,
       deps.sendSms,
       deps.panelUrl,
-      deps.apiUrl ?? "https://api.motivera.app"
+      deps.apiUrl ?? "https://api.motivera.app",
+      deps.sendPush ?? null
     )
   );
   app2.route("/v1/approval", approvalLinkRoutes(deps.approvalLinks ?? null));
@@ -47147,6 +47218,23 @@ function createSupabaseOutboxBackend(url2, secretKey) {
       });
       if (error62) throw error62;
       return data ? token : null;
+    },
+    async claimPush(limit) {
+      const { data, error: error62 } = await admin.rpc("claim_push", { p_limit: limit });
+      if (error62) throw error62;
+      return (data ?? []).map((r) => ({
+        id: r.id,
+        kind: r.kind,
+        decision: r.data?.decision,
+        tokens: r.tokens,
+        tenantSlug: r.tenant_slug,
+        runId: r.run_id,
+        flowName: r.flow_name
+      }));
+    },
+    async dropToken(token) {
+      const { error: error62 } = await admin.rpc("drop_push_token", { p_token: token });
+      if (error62) throw error62;
     }
   };
 }
@@ -47233,6 +47321,7 @@ var app = createApp({
   tempCodeSecret: env.TEMP_CODE_SECRET || void 0,
   sendMail: createMailer(env.RESEND_API_KEY),
   sendSms: createSmsSender(env),
+  sendPush: createPusher(env.EXPO_ACCESS_TOKEN || void 0),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || void 0,
   turnstileSecret: env.TURNSTILE_SECRET_KEY || void 0,
   smsReportToken: env.ILETIMERKEZI_WEBHOOK_TOKEN || void 0,
