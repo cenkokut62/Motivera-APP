@@ -27,6 +27,7 @@ import {
   unreachable,
 } from "./flow-model";
 import { FormDialog } from "./form-editor";
+import { TestDialog } from "./test-dialog";
 import type { FormDef } from "./form-model";
 import { type Lookups, NodeForm } from "./node-forms";
 
@@ -48,6 +49,7 @@ export function FlowEditorPage() {
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
+  const [testOpen, setTestOpen] = useState(false);
   const [lookups, setLookups] = useState<Lookups>({ roles: [], positions: [], people: [] });
   const canEdit = panel.permissions.has("flows.manage");
   const dirty = JSON.stringify(def) !== saved;
@@ -209,6 +211,9 @@ export function FlowEditorPage() {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
+            <Button variant="secondary" onClick={() => setTestOpen(true)}>
+              Dene
+            </Button>
             <Button variant="secondary" onClick={() => setFormOpen(true)}>
               Talep formu
             </Button>
@@ -305,6 +310,14 @@ export function FlowEditorPage() {
           )}
         </aside>
       </div>
+      {testOpen && flowId && (
+        <TestDialog
+          flowId={flowId}
+          def={def}
+          people={lookups.people}
+          onClose={() => setTestOpen(false)}
+        />
+      )}
       {formOpen && (
         <FormDialog
           form={def.form as FormDef | undefined}
