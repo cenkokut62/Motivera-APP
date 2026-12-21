@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import type { SendMail } from "../mail";
+import { type SendPush, pushText } from "../push";
 import type { SendSms } from "../sms";
 import { sameSecret } from "./cron";
 
@@ -23,6 +24,46 @@ export interface OutboxBackend {
   finish(id: string, error?: string, final?: boolean): Promise<void>;
   /** One-time approval-page token for an approval mail; null when no approval is pending (mail then links the panel). */
   link(id: string): Promise<string | null>;
+  /** Due pushes (claim_push), leased like claim. */
+  claimPush(limit: number): Promise<PushRow[]>;
+  /** The push service said the device token is dead. */
+  dropToken(token: string): Promise<void>;
+}
+
+export interface PushRow {
+  id: string;
+  kind: string;
+  decision?: string;
+  tokens: string[];
+  tenantSlug: string;
+  runId: string | null;
+  flowName: string | null;
+}
+
+/** Sends one push row to all of the person's devices; dead tokens are dropped. */
+export async function deliverPush(
+  row: PushRow,
+  deps: { sendPush: SendPush | null; dropToken: (t: string) => Promise<void> },
+): Promise<Delivery> {
+  const text = pushText(row.kind, row.flowName ?? "Talep", { decision: row.decision });
+  if (!text) return { ok: false, error: "unknown_kind", final: true };
+  if (row.tokens.length === 0) return { ok: true };
+  if (!deps.sendPush) return { ok: false, error: "push_off", final: false };
+  try {
+    const results = await deps.sendPush(
+      row.tokens.map((to) => ({
+        to,
+        title: text[0],
+        body: text[1],
+        data: { kind: row.kind, runId: row.runId, tenant: row.tenantSlug },
+      })),
+    );
+    for (const [i, r] of results.entries()) if (r === "dead") await deps.dropToken(row.tokens[i]!);
+    const bad = results.find((r) => r !== "ok" && r !== "dead");
+    return bad ? { ok: false, error: bad.slice(0, 100), final: false } : { ok: true };
+  } catch (err) {
+    return { ok: false, error: (err as Error).message.slice(0, 100), final: false };
+  }
 }
 
 /** Page each flow message opens in the panel. */
@@ -90,6 +131,7 @@ export function outboxRoutes(
   sendSms: SendSms | null,
   panelUrl: string,
   apiUrl: string,
+  sendPush: SendPush | null = null,
 ) {
   const app = new Hono();
   app.post("/outbox", async (c) => {
@@ -106,6 +148,17 @@ export function outboxRoutes(
       } else {
         failed++;
         console.error("cron outbox: send failed", row.template, row.channel, d.error);
+        await backend.finish(row.id, d.error, d.final);
+      }
+    }
+    for (const row of await backend.claimPush(25)) {
+      const d = await deliverPush(row, { sendPush, dropToken: backend.dropToken });
+      if (d.ok) {
+        sent++;
+        await backend.finish(row.id);
+      } else {
+        failed++;
+        console.error("cron outbox: push failed", row.kind, d.error);
         await backend.finish(row.id, d.error, d.final);
       }
     }

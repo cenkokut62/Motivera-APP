@@ -766,6 +766,33 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
       if (error) throw error;
       return data ? token : null;
     },
+    async claimPush(limit) {
+      const { data, error } = await admin.rpc("claim_push", { p_limit: limit });
+      if (error) throw error;
+      return (
+        (data ?? []) as {
+          id: string;
+          kind: string;
+          data: { decision?: string } | null;
+          tokens: string[];
+          tenant_slug: string;
+          run_id: string | null;
+          flow_name: string | null;
+        }[]
+      ).map((r) => ({
+        id: r.id,
+        kind: r.kind,
+        decision: r.data?.decision,
+        tokens: r.tokens,
+        tenantSlug: r.tenant_slug,
+        runId: r.run_id,
+        flowName: r.flow_name,
+      }));
+    },
+    async dropToken(token) {
+      const { error } = await admin.rpc("drop_push_token", { p_token: token });
+      if (error) throw error;
+    },
   };
 }
 

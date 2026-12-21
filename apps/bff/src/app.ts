@@ -7,6 +7,7 @@ import type { Polar } from "./polar";
 import { type BillingBackend, billingRoutes, polarWebhookRoutes } from "./routes/billing";
 import { type LifecycleBackend, cronRoutes } from "./routes/cron";
 import { type PlansBackend, hqPlansRoutes } from "./routes/hq-plans";
+import type { SendPush } from "./push";
 import { type OutboxBackend, outboxRoutes } from "./routes/outbox";
 import { type ApprovalLinkBackend, approvalLinkRoutes } from "./routes/approval-link";
 import { type HqPermissionCheck, hqSmsRoutes } from "./routes/hq-sms";
@@ -33,6 +34,7 @@ export interface AppDeps {
   outbox?: OutboxBackend | null;
   approvalLinks?: ApprovalLinkBackend | null;
   apiUrl?: string;
+  sendPush?: SendPush | null;
   cronSecret?: string;
   mobile?: MobileBackend | null;
   sendMail: SendMail | null;
@@ -126,6 +128,7 @@ export function createApp(deps: AppDeps) {
       deps.sendSms,
       deps.panelUrl,
       deps.apiUrl ?? "https://api.motivera.app",
+      deps.sendPush ?? null,
     ),
   );
   app.route("/v1/approval", approvalLinkRoutes(deps.approvalLinks ?? null));
