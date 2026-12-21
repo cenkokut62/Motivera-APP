@@ -19,6 +19,7 @@ import { usePanel } from "../lib/panel";
 import { TURNSTILE_SITE_KEY, bffPost, supabase } from "../lib/supabase";
 import { Field, FormAlert } from "../lib/ui";
 import { RELATION, fullName } from "./employee-form";
+import { PushTestCard } from "./push-test-card";
 import { type Certificate, type Language, SkillsSection } from "./skills-section";
 
 export interface OwnCard {
@@ -119,6 +120,7 @@ export function ProfilePage({
             </FormAlert>
           )}
           {card && <EmergencyForm card={card} />}
+          {card && <PushTestCard />}
           {card && (
             <SkillsSection
               panel={panel}

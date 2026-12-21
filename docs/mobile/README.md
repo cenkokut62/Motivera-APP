@@ -228,6 +228,16 @@ Her uygulama içi bildirim (`notifications` satırı, türleri yukarıda) için 
 
 
 
+**Telefonda deneme (gerçek talep açmadan):**
+
+1. Telefonda giriş yap ve bildirim iznini ver; uygulama `register_push_token` çağırır.
+2. Web panelinde Profilim sayfasındaki "Mobil bildirim denemesi" kartını aç: cihaz listede görünmeli (platform ve son görülme). Görünmüyorsa kayıt çağrısı başarısız olmuştur.
+3. Uygulamayı arka plana al, kartta "Deneme bildirimi gönder"e bas. Push 1–2 dakika içinde gelmeli (BFF dakikada bir gönderir). Kart son bildirimin durumunu gösterir: "Gönderim bekliyor", "Gönderildi" ya da "Gönderilemedi" ve kısa hata kodu (`DeviceNotRegistered`, `InvalidCredentials`…).
+4. Bildirime dokun: Bildirimler ekranı açılmalı (`kind = 'test'`, `data` içinde `runId` yoktur).
+5. Çıkış yap (`remove_push_token`), kartı yenile: cihaz listeden kalkmalı. Yeniden deneme bildirimi gönder: push gelmemeli ve kart "Kayıtlı cihaz yok" demeli.
+
+Aynı işlemler RPC ile de yapılır: `rpc('send_test_notification', { p_tenant_id })` (20 saniyede bir; `53400`), `rpc('my_push_devices')` (kendi cihazların: `platform`, `updated_at`; anahtarın kendisi dönmez) ve `rpc('my_last_push', { p_tenant_id })` (son push: `status`, `attempts`, `last_error`, `created_at`, `kind`). `notifications.kind` yeni değer: `test` (başlık: "Deneme bildirimi").
+
 ### Mobil için ekran önerisi
 
 Taleplerim (`my_requests`, her satırda `request_timeline` geçmişi), Yeni talep (`request_flows` + form), Onay kutusu (`my_approvals`, onayla/reddet + açıklama), İstisna teklifleri (`my_exceptions`, gerekçeli iste ya da vazgeç), Bildirimler. Onay ve istisna listelerini `notifications` Realtime olayı geldiğinde yenile.
@@ -237,6 +247,8 @@ Taleplerim (`my_requests`, her satırda `request_timeline` geçmişi), Yeni tale
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-22** — Push deneme araçları: yeni `send_test_notification`, `my_push_devices`, `my_last_push` RPC'leri ve `notifications.kind = 'test'` (yukarıda, "Telefonda deneme"). Geriye uyumlu.
 
 - **2026-12-22** — Yıllık izin talebi (PR F4.2): yeni akış şablonu `annual_leave` ve yönetmelik şablonu, talep formu alanları (yukarıda, "Yıllık izin bakiyesi"). Yeni RPC yok; `request_flows` ve `start_request` aynı. Geriye uyumlu.
 

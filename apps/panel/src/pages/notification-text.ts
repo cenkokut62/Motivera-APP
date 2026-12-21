@@ -5,7 +5,8 @@ export type NotificationKind =
   | "approval_decided"
   | "flow_failed"
   | "exception_offered"
-  | "rules_rejected";
+  | "rules_rejected"
+  | "test";
 
 export interface Notification {
   id: string;
@@ -49,6 +50,8 @@ export function describe(n: Pick<Notification, "kind" | "data">): { title: strin
           : `${flow} talebiniz şartları sağlamadığı için reddedildi`,
         to: "talepler",
       };
+    case "test":
+      return { title: "Deneme bildirimi: bildirimler çalışıyor", to: "" };
     case "flow_failed":
       return { title: `Akış durdu: ${flow}. Kontrol etmeniz gerekiyor`, to: "" };
   }
