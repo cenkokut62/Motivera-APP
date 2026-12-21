@@ -150,6 +150,7 @@ Akış motoru tabloları (`flows`, `flow_versions`, `flow_runs`, `flow_run_steps
 | `decide_approval` | `p_approval_id`, `p_approve` (bool), `p_comment` (en fazla 500 karakter, isteğe bağlı) | `approved`, `rejected` ya da `pending` (hepsi onaylamalı akışta diğerleri bekleniyor) | `42501` başkasının onayı, `22023` "Bu onay zaten verildi" / "Bu talep artık onay beklemiyor" |
 | `my_exceptions` | `p_tenant_id` | Karar bekleyen istisna teklifleri: `id`, `run_id`, `flow_name`, `violations[]` (`{id, label, detail}`), `due_at` | — |
 | `answer_exception` | `p_id`, `p_request` (bool), `p_reason` (5–500 karakter) | — | `42501` başkasının teklifi, `22023` gerekçe ya da durum hatası |
+| `request_timeline` | `p_run_id` | Talebin geçmişi, zaman sırasıyla: `at`, `kind`, `actor_name`, `detail` | `42501` talebi eden, onaylayıcılar ve `flows.view` sahibi dışındakiler |
 
 `status` (talep): `running`, `waiting`, `completed`, `failed`, `cancelled`. `outcome` (bitince): `approved`, `rejected`, `completed`. `failed` talepte kullanıcıya ayrıntı gösterme, "Bir sorun oluştu, firma yetkilisine iletildi" yeterlidir.
 
@@ -178,6 +179,21 @@ Akış motoru tabloları (`flows`, `flow_versions`, `flow_runs`, `flow_run_steps
 4. Sunucu dosyanın var olduğunu ve çağıranın olduğunu doğrular (yoksa `22023` "dosya bulunamadı, yeniden yükleyin"). Talep başlayınca dosya talebe bağlanır ve silinemez; talep hiç gönderilmezse dosya sahipsiz kalabilir (temizlik sonra gelecek).
 5. Açmak için `createSignedUrl(yol, 120)`: yalnızca talep eden, talebin onaylayıcıları ve web panelde `flows.view` sahipleri açabilir. `my_approvals.input` içinde dosya alanı bu yolu taşır; onay ekranı "Dosyayı aç" düğmesine çevirmeli.
 
+### Talep geçmişi
+
+`rpc('request_timeline', { p_run_id })` talebin yolunu zaman sırasıyla döner; metni istemci üretir (web paneli `apps/panel/src/pages/request-timeline.ts` ile aynı cümleleri kullanır). `kind` değerleri ve `detail`:
+
+| `kind` | Anlamı | `actor_name` / `detail` |
+| --- | --- | --- |
+| `started` | Talep gönderildi | talep eden |
+| `rules_passed`, `rules_failed` | Yönetmelik şartları kontrol edildi | `detail.violations[]` = `{id, label, detail}` |
+| `exception_offered`, `exception_requested`, `exception_declined`, `exception_expired` | İstisna süreci | `detail.due_at` (teklifte) |
+| `approval_requested` | Onay bekleniyor | onaylayıcı adı, `detail.level` |
+| `approval_approved`, `approval_rejected`, `approval_escalated` | Onaylayıcının kararı ya da süre aşımı | onaylayıcı adı, `detail.auto` (süre dolunca sistem karar verdiyse `true`) |
+| `finished` | Talep bitti | `detail.status`, `detail.outcome` |
+
+Onay yorumları geçmişte yoktur (yalnızca onaylayıcılar ve `flows.view` sahipleri görür, karar §8.2); form değerleri ve ücret bilgisi de yer almaz.
+
 ### Bildirimler
 
 `notifications` (`id`, `tenant_id`, `employee_id`, `kind`, `run_id`, `data`, `created_at`, `read_at`): kişi yalnızca kendi satırlarını okur ve yalnızca `read_at` alanını günceller (`update({ read_at: new Date().toISOString() }).eq('id', id)`). Liste `created_at desc`; okunmamış sayısı `read_at is null`; canlı güncelleme Supabase Realtime `postgres_changes` (tablo `notifications`). Satırlar 90 gün sonra, okunmuşlar 30 gün sonra silinir. Her satırın `data` alanında `flow_name` ve `subject_name` (talep eden) bulunur; metni istemci üretir:
@@ -196,13 +212,15 @@ E-posta ve SMS bildirimleri sunucudan kendiliğinden gider (BFF giden kutusu gö
 
 ### Mobil için ekran önerisi
 
-Taleplerim (`my_requests`), Yeni talep (`request_flows` + form), Onay kutusu (`my_approvals`, onayla/reddet + açıklama), İstisna teklifleri (`my_exceptions`, gerekçeli iste ya da vazgeç), Bildirimler. Onay ve istisna listelerini `notifications` Realtime olayı geldiğinde yenile.
+Taleplerim (`my_requests`, her satırda `request_timeline` geçmişi), Yeni talep (`request_flows` + form), Onay kutusu (`my_approvals`, onayla/reddet + açıklama), İstisna teklifleri (`my_exceptions`, gerekçeli iste ya da vazgeç), Bildirimler. Onay ve istisna listelerini `notifications` Realtime olayı geldiğinde yenile.
 
 ## Web paneli girişi (mobili etkilemez)
 
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-22** — Talep geçmişi (PR F3): yeni `rpc('request_timeline', { p_run_id })` (yukarıda, "Talep geçmişi"). Geriye uyumlu, yeni uç.
 
 - **2026-12-22** — Mobil doküman eksiksiz hale getirildi: yeni bölüm "Talepler, onaylar, istisnalar ve bildirimler (Faz 2)" (uç tablosu, form alan tipleri ve `p_input` biçimleri, dosya yükleme adımları, bildirim türleri). Veri modeli tablosuna `notifications` ve `flow_templates` eklendi. API değişmedi.
 - **2026-12-22** — Yeni yetki anahtarları firma sahibinin "Firma Sahibi" rolüne tetikleyiciyle kendiliğinden eklenir (sahip zaten tüm yetkilere sahiptir). Mobil `rpc('my_permissions')` sonucunda yeni anahtarlar görünür. Geriye uyumlu.
