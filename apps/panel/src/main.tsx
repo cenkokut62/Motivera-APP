@@ -1,4 +1,5 @@
 import { LegalTextsPage } from "./pages/legal-texts";
+import { LeaveCalendarPage } from "./pages/leave-calendar-page";
 import { ApprovalsPage } from "./pages/approvals";
 import { FlowEditorPage } from "./pages/flow-editor/flow-editor";
 import { FlowsPage } from "./pages/flow-editor/flows";
@@ -42,6 +43,7 @@ const router = createBrowserRouter([
       { path: "yonetmelikler", element: <PoliciesPage /> },
       { path: "takvim", element: <CalendarsPage /> },
       { path: "onaylar", element: <ApprovalsPage /> },
+      { path: "izin-takvimi", element: <LeaveCalendarPage /> },
       { path: "talepler", element: <RequestsPage /> },
       { path: "akislar", element: <FlowsPage /> },
       { path: "akislar/:flowId", element: <FlowEditorPage /> },

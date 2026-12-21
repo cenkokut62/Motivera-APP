@@ -18,6 +18,7 @@ import {
 } from "@motivera/ui";
 import {
   CalendarDays,
+  CalendarRange,
   CheckCheck,
   ClipboardList,
   ChevronDown,
@@ -69,6 +70,13 @@ const NAV: NavEntry[] = [
     group: "Şirket",
   },
   { to: "organizasyon", label: "Organizasyon", icon: <Network />, group: "Şirket" },
+  {
+    to: "izin-takvimi",
+    label: "İzin takvimi",
+    icon: <CalendarRange />,
+    permission: "employees.leave.view",
+    group: "Şirket",
+  },
   {
     to: "yonetmelikler",
     label: "Yönetmelikler",
