@@ -1,4 +1,5 @@
 import { LegalTextsPage } from "./pages/legal-texts";
+import { ApprovalsPage } from "./pages/approvals";
 import { CalendarsPage } from "./pages/calendars";
 import { PoliciesPage } from "./pages/policies";
 import { ProfilePage } from "./pages/profile";
@@ -37,6 +38,7 @@ const router = createBrowserRouter([
       { path: "yasal-metinler", element: <LegalTextsPage /> },
       { path: "yonetmelikler", element: <PoliciesPage /> },
       { path: "takvim", element: <CalendarsPage /> },
+      { path: "onaylar", element: <ApprovalsPage /> },
     ],
   },
   { path: "/:slug/giris", element: <LoginPage /> },

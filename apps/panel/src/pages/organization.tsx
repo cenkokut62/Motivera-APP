@@ -48,7 +48,9 @@ interface Named {
 export interface OrgData {
   organizations: Named[];
   locations: (Named & { organization_id: string })[];
-  departments: (Named & { organization_id: string })[];
+  departments: (Named & { organization_id: string; manager_employee_id?: string | null })[];
+  /** Cards the department head is picked from; empty when the viewer lacks employees.view. */
+  people: Named[];
   teams: (Named & { department_id: string })[];
   positions: Position[];
   /** Tenant lists the card picks from (PR 2.2b-1). */
@@ -127,7 +129,7 @@ export async function loadOrg(tenantId: string, withStaff: boolean): Promise<Org
   const res = await Promise.all([
     q("organizations", "id, name"),
     q("locations", "id, name, organization_id"),
-    q("departments", "id, name, organization_id"),
+    q("departments", "id, name, organization_id, manager_employee_id"),
     q("teams", "id, name, department_id"),
     q("positions", "id, name, department_id, team_id, location_id, parent_position_id, headcount"),
     q("salary_bands", "id, name"),
@@ -156,15 +158,17 @@ export async function loadOrg(tenantId: string, withStaff: boolean): Promise<Org
     customFields,
   ] = res.map((r) => r.data ?? []);
   let filled: Record<string, number> | null = null;
+  let people: Named[] = [];
   if (withStaff) {
     const staff = await supabase
       .from("employees")
-      .select("position_id")
+      .select("id, first_name, last_name, position_id")
       .eq("tenant_id", tenantId)
       .neq("status", "left");
     if (staff.error) throw staff.error;
     filled = {};
     for (const e of staff.data ?? []) filled[e.position_id] = (filled[e.position_id] ?? 0) + 1;
+    people = (staff.data ?? []).map((e) => ({ id: e.id, name: `${e.first_name} ${e.last_name}` }));
   }
   return {
     organizations,
@@ -176,6 +180,7 @@ export async function loadOrg(tenantId: string, withStaff: boolean): Promise<Org
     costCenters,
     workCalendars,
     customFields,
+    people,
     filled,
   } as unknown as OrgData;
 }
@@ -205,7 +210,14 @@ export function OrganizationPage() {
   return <OrganizationView panel={panel} data={data} failed={failed} />;
 }
 
-type NameEdit = { kind: Exclude<Kind, "position">; id?: string; parentId?: string; name: string };
+type NameEdit = {
+  kind: Exclude<Kind, "position">;
+  id?: string;
+  parentId?: string;
+  name: string;
+  /** Department only: the head, edited next to the name. */
+  managerId?: string | null;
+};
 type Removal = { kind: Kind; id: string; name: string };
 
 /** The structure screen itself; the dev preview renders it with sample data. */
@@ -567,7 +579,12 @@ export function OrganizationView({
                       <RowMenu
                         label={dept.name}
                         onEdit={() =>
-                          setNaming({ kind: "department", id: dept.id, name: dept.name })
+                          setNaming({
+                            kind: "department",
+                            id: dept.id,
+                            name: dept.name,
+                            managerId: dept.manager_employee_id,
+                          })
                         }
                         onDelete={() =>
                           setRemoving({ kind: "department", id: dept.id, name: dept.name })
@@ -664,6 +681,7 @@ export function OrganizationView({
 
       <NameDialog
         edit={naming}
+        people={data?.people ?? []}
         tenantId={panel.tenantId}
         onClose={() => setNaming(null)}
         onSaved={(kind, id) => {
@@ -753,20 +771,24 @@ const PARENT_COLUMN = {
 
 function NameDialog({
   edit,
+  people,
   tenantId,
   onClose,
   onSaved,
 }: {
   edit: NameEdit | null;
+  people: Named[];
   tenantId: string;
   onClose: () => void;
   onSaved: (kind: NameEdit["kind"], id: string) => void;
 }) {
   const [name, setName] = useState("");
+  const [manager, setManager] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     setName(edit?.name ?? "");
+    setManager(edit?.managerId ?? "");
     setError(null);
   }, [edit]);
   if (!edit) return null;
@@ -781,7 +803,16 @@ function NameDialog({
     setBusy(true);
     const table = supabase.from(TABLE[edit.kind]);
     const res = edit.id
-      ? await table.update({ name: value }).eq("id", edit.id).select("id").single()
+      ? await table
+          .update(
+            // The head is only written when the select was shown (people loaded).
+            edit.kind === "department" && people.length > 0
+              ? { name: value, manager_employee_id: manager || null }
+              : { name: value },
+          )
+          .eq("id", edit.id)
+          .select("id")
+          .single()
       : await table
           .insert({
             name: value,
@@ -826,6 +857,31 @@ function NameDialog({
               />
             )}
           </Field>
+          {edit.kind === "department" && edit.id && people.length > 0 && (
+            <Field
+              label="Departman müdürü"
+              hint="Onay akışlarında “departman müdürü” seçildiğinde talep ona gider."
+            >
+              {(p) => (
+                <Select
+                  value={manager || "none"}
+                  onValueChange={(v) => setManager(v === "none" ? "" : v)}
+                >
+                  <SelectTrigger id={p.id}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">Belirtilmedi</SelectItem>
+                    {people.map((x) => (
+                      <SelectItem key={x.id} value={x.id}>
+                        {x.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </Field>
+          )}
         </form>
       </DialogContent>
     </Dialog>

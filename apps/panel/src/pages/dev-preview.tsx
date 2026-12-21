@@ -342,6 +342,7 @@ const org: OrgData = {
     { id: "cc-2", name: "760.01 Satış ve pazarlama" },
   ],
   workCalendars: [{ id: "wc-1", name: "Merkez ofis" }],
+  people: [],
   filled: { "p-gm": 1, "p-sm": 2, "p-ks": 3, "p-ss": 14, "p-ih": 2 },
 };
 
