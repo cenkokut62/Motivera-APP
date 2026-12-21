@@ -5933,7 +5933,7 @@ var require_helpers = __commonJS({
       crypto.getRandomValues(array2);
       return Array.from(array2, dec2hex).join("");
     }
-    async function sha2563(randomString2) {
+    async function sha2564(randomString2) {
       const encoder = new TextEncoder();
       const encodedData = encoder.encode(randomString2);
       const hash2 = await crypto.subtle.digest("SHA-256", encodedData);
@@ -5946,7 +5946,7 @@ var require_helpers = __commonJS({
         console.warn("WebCrypto API is not supported. Code challenge method will default to use plain instead of sha256.");
         return verifier;
       }
-      const hashed = await sha2563(verifier);
+      const hashed = await sha2564(verifier);
       return btoa(hashed).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
     var PKCE_FLOW_ID_PATTERN = /^[a-zA-Z0-9_-]{8,64}$/;
@@ -6793,9 +6793,9 @@ var require_GoTrueAdminApi = __commonJS({
           const links = (_g = (_f = response.headers.get("link")) === null || _f === void 0 ? void 0 : _f.split(",")) !== null && _g !== void 0 ? _g : [];
           if (links.length > 0) {
             links.forEach((link) => {
-              const page = parseInt(link.split(";")[0].split("=")[1].substring(0, 1));
+              const page2 = parseInt(link.split(";")[0].split("=")[1].substring(0, 1));
               const rel = JSON.parse(link.split(";")[1].split("=")[1]);
-              pagination[`${rel}Page`] = page;
+              pagination[`${rel}Page`] = page2;
             });
             pagination.total = parseInt(total);
           }
@@ -7163,9 +7163,9 @@ var require_GoTrueAdminApi = __commonJS({
           const links = (_g = (_f = response.headers.get("link")) === null || _f === void 0 ? void 0 : _f.split(",")) !== null && _g !== void 0 ? _g : [];
           if (links.length > 0) {
             links.forEach((link) => {
-              const page = parseInt(link.split(";")[0].split("=")[1].substring(0, 1));
+              const page2 = parseInt(link.split(";")[0].split("=")[1].substring(0, 1));
               const rel = JSON.parse(link.split(";")[1].split("=")[1]);
-              pagination[`${rel}Page`] = page;
+              pagination[`${rel}Page`] = page2;
             });
             pagination.total = parseInt(total);
           }
@@ -19259,11 +19259,11 @@ var $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (ins
 
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/doc.js
 var Doc = class {
-  constructor(args = [], closed = {}) {
+  constructor(args = [], closed2 = {}) {
     this.content = [];
     this.indent = 0;
     this.args = args;
-    this.closed = closed;
+    this.closed = closed2;
   }
   // the compiler catches a child's throw and keeps writing into this doc, so the indent has to unwind with it
   indented(fn) {
@@ -36735,7 +36735,7 @@ Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z.
       flowName: { label: "Talep t\xFCr\xFC", example: "Avans talebi" },
       subjectName: { label: "Talep eden", example: "Burak Y\u0131ld\u0131z" },
       actionUrl: {
-        label: "Panelde a\xE7\u0131lacak sayfa",
+        label: "A\xE7\u0131lacak sayfa (onay sayfas\u0131)",
         example: "https://panel.motivera.app/kaya-tekstil/onaylar"
       }
     },
@@ -36759,7 +36759,7 @@ Talebi a\xE7: {{actionUrl}}`
       flowName: { label: "Talep t\xFCr\xFC", example: "Avans talebi" },
       subjectName: { label: "Talep eden", example: "Burak Y\u0131ld\u0131z" },
       actionUrl: {
-        label: "Panelde a\xE7\u0131lacak sayfa",
+        label: "A\xE7\u0131lacak sayfa (onay sayfas\u0131)",
         example: "https://panel.motivera.app/kaya-tekstil/onaylar"
       }
     },
@@ -36802,11 +36802,11 @@ Paneli a\xE7: {{actionUrl}}`
 var escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 function renderEmail(key, vars) {
   const t = EMAIL_TEMPLATES[key];
-  const fill = (src, esc2) => src.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, name) => {
+  const fill = (src, esc3) => src.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, name) => {
     const v = vars[name];
     if (v === void 0 || !(name in t.placeholders))
       throw new Error(`email ${key}: unknown placeholder ${name}`);
-    return esc2(v);
+    return esc3(v);
   });
   return {
     subject: fill(t.subject, (s) => s),
@@ -37344,7 +37344,7 @@ function billingRoutes(backend, polar, panelUrl) {
     if (seats < plan.minSeats) return c.json({ error: "min_seats", minSeats: plan.minSeats }, 400);
     if (!await backend.canStartCheckout(owner.tenantId))
       return c.json({ error: "subscribed" }, 409);
-    const page = `${panelUrl}/${owner.slug}/abonelik`;
+    const page2 = `${panelUrl}/${owner.slug}/abonelik`;
     const ip = clientIp((n) => c.req.header(n));
     try {
       const url2 = await polar.createCheckout({
@@ -37352,8 +37352,8 @@ function billingRoutes(backend, polar, panelUrl) {
         seats,
         tenantId: owner.tenantId,
         email: billingEmail,
-        successUrl: `${page}?odeme=tamam`,
-        returnUrl: page,
+        successUrl: `${page2}?odeme=tamam`,
+        returnUrl: page2,
         embedOrigin: new URL(panelUrl).origin,
         ip: ip === "unknown" ? void 0 : ip
       });
@@ -37692,13 +37692,17 @@ var SMS_TEXT = {
   approval_reminder: (r, url2) => `Motivera: "${r.flowName ?? "talep"}" i\xE7in yan\u0131t s\xFCresi doluyor. ${url2}`
 };
 async function deliver(row, deps) {
-  const page = PAGES[row.template];
-  if (page === void 0) return { ok: false, error: "unknown_template", final: true };
-  const url2 = `${deps.panelUrl}/${row.tenantSlug}/${page}`;
+  const page2 = PAGES[row.template];
+  if (page2 === void 0) return { ok: false, error: "unknown_template", final: true };
+  let url2 = `${deps.panelUrl}/${row.tenantSlug}/${page2}`;
   try {
     if (row.channel === "email") {
       if (!row.toEmail) return { ok: false, error: "no_address", final: true };
       if (!deps.sendMail) return { ok: false, error: "mail_off", final: false };
+      if (deps.link && deps.apiUrl && row.template.startsWith("approval_")) {
+        const token = await deps.link(row.id);
+        if (token) url2 = `${deps.apiUrl}/v1/approval/${token}`;
+      }
       await deps.sendMail(row.toEmail, row.template, {
         recipientName: row.toName ?? "",
         flowName: row.flowName ?? "Talep",
@@ -37717,7 +37721,7 @@ async function deliver(row, deps) {
     return { ok: false, error: err.message.slice(0, 100), final: false };
   }
 }
-function outboxRoutes(secret, backend, sendMail, sendSms, panelUrl) {
+function outboxRoutes(secret, backend, sendMail, sendSms, panelUrl, apiUrl) {
   const app2 = new Hono3();
   app2.post("/outbox", async (c) => {
     if (!secret || !backend) return c.json({ error: "unavailable" }, 503);
@@ -37726,7 +37730,7 @@ function outboxRoutes(secret, backend, sendMail, sendSms, panelUrl) {
     let sent = 0;
     let failed = 0;
     for (const row of await backend.claim(25)) {
-      const d = await deliver(row, { sendMail, sendSms, panelUrl });
+      const d = await deliver(row, { sendMail, sendSms, panelUrl, apiUrl, link: backend.link });
       if (d.ok) {
         sent++;
         await backend.finish(row.id);
@@ -37737,6 +37741,79 @@ function outboxRoutes(secret, backend, sendMail, sendSms, panelUrl) {
       }
     }
     return c.json({ sent, failed });
+  });
+  return app2;
+}
+
+// src/routes/approval-link.ts
+var esc2 = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+var FILE_PATH = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(pdf|jpg|png|webp)$/;
+function show(v) {
+  if (v === true) return "Onayland\u0131";
+  if (typeof v === "string" && FILE_PATH.test(v)) return "Ek dosya var (panelde a\xE7\u0131l\u0131r)";
+  if (v === null || v === void 0 || v === "") return "\u2014";
+  return typeof v === "object" ? JSON.stringify(v) : String(v);
+}
+var STYLE = `body{font:16px/1.5 system-ui,sans-serif;color:#06123c;background:#f6f4fc;margin:0;padding:24px}
+main{max-width:480px;margin:0 auto;background:#fff;border-radius:12px;padding:24px}
+h1{font-size:20px;margin:0 0 4px}p{margin:0 0 12px}dl{margin:16px 0}dt{font-size:13px;color:#555}dd{margin:0 0 10px}
+textarea{width:100%;box-sizing:border-box;min-height:72px;font:inherit;padding:8px;border:1px solid #bbb;border-radius:8px}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 20px;cursor:pointer;margin:8px 8px 0 0}
+.ok{background:#6956e5;color:#fff}.no{background:#fff;color:#06123c;border:1px solid #06123c}`;
+function page(body) {
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Motivera \xB7 Onay</title><style>${STYLE}</style></head><body><main>${body}</main></body></html>`;
+}
+var closed = page(
+  "<h1>Bu ba\u011Flant\u0131 art\u0131k ge\xE7erli de\u011Fil</h1><p>Karar verilmi\u015F, s\xFCresi dolmu\u015F ya da talep onay beklemiyor olabilir. Bekleyen onaylar\u0131n\u0131z\u0131 Motivera panelindeki Onay kutusunda g\xF6rebilirsiniz.</p>"
+);
+function approvalLinkRoutes(backend) {
+  const app2 = new Hono3();
+  app2.use("*", async (c, next) => {
+    await next();
+    c.header("cache-control", "no-store");
+    c.header("referrer-policy", "no-referrer");
+    c.header("x-robots-tag", "noindex");
+    c.header(
+      "content-security-policy",
+      "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'"
+    );
+  });
+  app2.get("/:token", async (c) => {
+    if (!backend) return c.html(closed, 503);
+    const v = await backend.show(c.req.param("token"));
+    if (!v || v.state === "closed") return c.html(closed, 404);
+    const rows = v.fields.map((f) => `<dt>${esc2(f.label)}</dt><dd>${esc2(show(f.value))}</dd>`).join("");
+    return c.html(
+      page(`<h1>${esc2(v.flowName)}</h1>
+<p>${esc2(v.subjectName ?? "Bir \xE7al\u0131\u015Fan")} i\xE7in karar\u0131n\u0131z\u0131 bekliyor${v.approverName ? `, ${esc2(v.approverName)}` : ""}.</p>
+<dl>${rows}</dl>
+<form method="post"><label for="c">A\xE7\u0131klama (iste\u011Fe ba\u011Fl\u0131)</label>
+<textarea id="c" name="comment" maxlength="500"></textarea>
+<button class="ok" name="decision" value="approve">Onayla</button>
+<button class="no" name="decision" value="reject">Reddet</button></form>`)
+    );
+  });
+  app2.post("/:token", async (c) => {
+    if (!backend) return c.html(closed, 503);
+    const form = await c.req.parseBody();
+    const decision = form.decision;
+    if (decision !== "approve" && decision !== "reject") return c.html(closed, 400);
+    const comment = typeof form.comment === "string" ? form.comment.slice(0, 500) : "";
+    try {
+      await backend.decide(c.req.param("token"), decision === "approve", comment);
+    } catch (err) {
+      const e = err;
+      if (e.code === "forbidden") return c.html(closed, 404);
+      return c.html(
+        page(`<h1>Karar verilemedi</h1><p>${esc2(e.message ?? "Bir sorun olu\u015Ftu")}</p>`),
+        409
+      );
+    }
+    return c.html(
+      page(
+        `<h1>${decision === "approve" ? "Onaylad\u0131n\u0131z" : "Reddettiniz"}</h1><p>Karar\u0131n\u0131z kaydedildi. Bu sayfay\u0131 kapatabilirsiniz.</p>`
+      )
+    );
   });
   return app2;
 }
@@ -38097,8 +38174,16 @@ function createApp(deps) {
   );
   app2.route(
     "/v1/cron",
-    outboxRoutes(deps.cronSecret, deps.outbox ?? null, deps.sendMail, deps.sendSms, deps.panelUrl)
+    outboxRoutes(
+      deps.cronSecret,
+      deps.outbox ?? null,
+      deps.sendMail,
+      deps.sendSms,
+      deps.panelUrl,
+      deps.apiUrl ?? "https://api.motivera.app"
+    )
   );
+  app2.route("/v1/approval", approvalLinkRoutes(deps.approvalLinks ?? null));
   app2.route("/v1/mobile", mobileRoutes(deps.mobile ?? null, deps.now));
   app2.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret));
   app2.route("/v1/hooks/iletimerkezi", smsReportRoutes(deps.smsReportToken, deps.accounts ?? null));
@@ -38167,7 +38252,7 @@ function createSmsSender(env2) {
 }
 
 // src/supabase-backend.ts
-import { randomBytes as randomBytes2 } from "node:crypto";
+import { createHash as createHash2, randomBytes as randomBytes2 } from "node:crypto";
 
 // ../../node_modules/.pnpm/@supabase+supabase-js@2.120.0/node_modules/@supabase/supabase-js/dist/index.mjs
 var dist_exports = {};
@@ -47053,6 +47138,47 @@ function createSupabaseOutboxBackend(url2, secretKey) {
         p_final: final ?? false
       });
       if (e) throw e;
+    },
+    async link(id) {
+      const token = randomBytes2(32).toString("base64url");
+      const { data, error: error62 } = await admin.rpc("create_approval_link", {
+        p_outbox_id: id,
+        p_hash: sha2563(token)
+      });
+      if (error62) throw error62;
+      return data ? token : null;
+    }
+  };
+}
+var sha2563 = (v) => createHash2("sha256").update(v).digest("hex");
+function createSupabaseApprovalLinkBackend(url2, secretKey) {
+  const admin = createClient(url2, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
+  return {
+    async show(token) {
+      const { data, error: error62 } = await admin.rpc("approval_link_show", { p_hash: sha2563(token) });
+      if (error62) throw error62;
+      const r = data?.[0];
+      if (!r) return null;
+      return {
+        state: r.state,
+        flowName: r.flow_name,
+        subjectName: r.subject_name ?? null,
+        approverName: r.approver_name ?? null,
+        fields: r.fields ?? []
+      };
+    },
+    async decide(token, approve, comment) {
+      const { error: error62 } = await admin.rpc("approval_link_decide", {
+        p_hash: sha2563(token),
+        p_approve: approve,
+        p_comment: comment || null
+      });
+      if (!error62) return;
+      if (error62.code === "42501") throw { code: "forbidden" };
+      if (error62.code === "22023") throw { message: error62.message };
+      throw error62;
     }
   };
 }
@@ -47094,6 +47220,8 @@ var app = createApp({
   billing: supabaseReady ? createSupabaseBillingBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
   polarWebhookSecret: env.POLAR_WEBHOOK_SECRET || void 0,
   outbox: supabaseReady ? createSupabaseOutboxBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
+  approvalLinks: supabaseReady ? createSupabaseApprovalLinkBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
+  apiUrl: env.API_URL ?? "https://api.motivera.app",
   lifecycle: supabaseReady ? createSupabaseLifecycleBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
   cronSecret: env.CRON_SECRET || void 0,
   mobile: supabaseReady ? createSupabaseMobileBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
