@@ -37713,7 +37713,8 @@ var TEXT = {
   ],
   exception_offered: (f) => ["\u0130stisna isteyebilirsiniz", f],
   rules_rejected: (f) => ["Talebiniz \u015Fartlar nedeniyle reddedildi", f],
-  flow_failed: (f) => ["Bir ak\u0131\u015F durdu", f]
+  flow_failed: (f) => ["Bir ak\u0131\u015F durdu", f],
+  test: () => ["Deneme bildirimi", "Motivera bildirimleri bu cihazda \xE7al\u0131\u015F\u0131yor"]
 };
 function pushText(kind, flowName, data) {
   return TEXT[kind]?.(flowName, data) ?? null;
