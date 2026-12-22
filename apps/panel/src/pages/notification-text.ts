@@ -15,6 +15,7 @@ export type NotificationKind =
   | "checklist_task"
   | "checklist_overdue"
   | "checklist_comment"
+  | "report_ready"
   | "document_expiring"
   | "document_reminder";
 
@@ -37,6 +38,7 @@ export interface Notification {
     auto?: boolean;
     run_id?: string;
     task_id?: string;
+    report_id?: string;
   };
   created_at: string;
   read_at: string | null;
@@ -87,6 +89,11 @@ export function describe(n: Pick<Notification, "kind" | "data">): { title: strin
       return {
         title: "Bir süreç görevine yorum yazıldı",
         to: `surecler?gorev=${n.data.task_id ?? ""}&liste=${n.data.run_id ?? ""}`,
+      };
+    case "report_ready":
+      return {
+        title: `Raporunuz hazır: ${n.data.title ?? ""}`,
+        to: `raporlar?kayit=${n.data.report_id ?? ""}`,
       };
     case "document_ack":
       return { title: `Okumanız gereken evrak: ${n.data.title ?? ""}`, to: "evrak" };

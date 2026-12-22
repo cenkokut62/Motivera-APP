@@ -54,6 +54,8 @@ const TEXT: Record<string, (flow: string, d: { decision?: string }) => [string, 
   checklist_task: (t) => ["Size yeni görev atandı", t],
   checklist_overdue: (t) => ["Geciken görevleriniz var", t],
   checklist_comment: (t) => ["Bir süreç görevine yorum yazıldı", t],
+  // The name is the person's own text, so it stays out of the push.
+  report_ready: () => ["Raporunuz hazır", "Panelde Raporlar sayfasından açabilirsiniz"],
   document_ack: (t) => ["Okumanız gereken evrak", t],
   asset_assigned: (t) => ["Size zimmet verildi", t],
   announcement_reminder: (t) => ["Duyuru hatırlatması", t],

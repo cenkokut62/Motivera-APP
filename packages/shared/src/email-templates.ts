@@ -262,6 +262,33 @@ Merhaba {{recipientName}}, "{{flowName}}" akışının bir çalışması hata ne
 
 Paneli aç: {{actionUrl}}`,
   } satisfies EmailTemplate<"recipientName" | "flowName" | "actionUrl">,
+  report_ready: {
+    name: "Zamanlanmış rapor",
+    description:
+      "Kayıtlı raporuna hatırlatma koyan kişiye, seçtiği gün gider. Dosya içermez, panel bağlantısı taşır.",
+    placeholders: {
+      recipientName: { label: "Alıcının adı", example: "Selin" },
+      reportName: { label: "Raporun adı", example: "Aylık masraflar" },
+      actionUrl: {
+        label: "Raporu açan sayfa",
+        example: "https://panel.motivera.app/kaya-tekstil/raporlar",
+      },
+    },
+    subject: "Raporunuz hazır: {{reportName}}",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Raporunuz hazır</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, "{{reportName}}" raporunuzu güncel verilerle panelde açabilirsiniz.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Raporu aç</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu hatırlatmayı Raporlar sayfasındaki "Kayıtlı raporlarım" bölümünden kapatabilirsiniz.</td></tr>`),
+    text: `Raporunuz hazır
+
+Merhaba {{recipientName}}, "{{reportName}}" raporunuzu güncel verilerle panelde açabilirsiniz.
+
+Raporu aç: {{actionUrl}}
+
+Bu hatırlatmayı Raporlar sayfasındaki "Kayıtlı raporlarım" bölümünden kapatabilirsiniz.`,
+  } satisfies EmailTemplate<"recipientName" | "reportName" | "actionUrl">,
 } as const;
 
 export type EmailTemplateKey = keyof typeof EMAIL_TEMPLATES;
