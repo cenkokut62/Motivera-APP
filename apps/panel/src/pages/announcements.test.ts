@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { asKind, defaultAck, draftProblem, readSummary } from "./announcements";
+import { BODY_MAX, asKind, defaultAck, draftProblem, readSummary, safeUrl } from "./announcements";
 
 describe("announcements", () => {
   it("summarises reads and confirmations", () => {
@@ -26,5 +26,24 @@ describe("announcements", () => {
     expect(asKind(undefined)).toBe("general");
     expect(defaultAck("policy")).toBe(true);
     expect(defaultAck("birthday")).toBe(false);
+  });
+  it("allows only web and mail links", () => {
+    expect(safeUrl("motivera.app")).toBe("https://motivera.app");
+    expect(safeUrl("http://a.co/x?y=1")).toBe("http://a.co/x?y=1");
+    expect(safeUrl("mailto:ik@firma.com")).toBe("mailto:ik@firma.com");
+    expect(safeUrl("javascript:alert(1)")).toBeNull();
+    expect(safeUrl("data:text/html,x")).toBeNull();
+    expect(safeUrl("bir iki")).toBeNull();
+    expect(safeUrl("  ")).toBeNull();
+  });
+  it("limits the text length", () => {
+    const d = {
+      title: "A",
+      body: "x".repeat(BODY_MAX + 1),
+      audience: "all" as const,
+      departments: [],
+      employees: [],
+    };
+    expect(draftProblem(d)).toContain("5000");
   });
 });

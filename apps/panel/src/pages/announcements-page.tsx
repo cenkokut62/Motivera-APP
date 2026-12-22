@@ -2,6 +2,8 @@ import {
   Alert,
   Badge,
   Button,
+  ConfirmDialog,
+  cn,
   Dialog,
   DialogContent,
   EmptyState,
@@ -14,7 +16,6 @@ import {
   SelectTrigger,
   SelectValue,
   Switch,
-  Textarea,
   toast,
 } from "@motivera/ui";
 import { Plus } from "lucide-react";
@@ -22,6 +23,9 @@ import { useCallback, useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { AnnouncementCover } from "./announcement-cover";
+import { AnnouncementIcon } from "./announcement-icon";
+import { AnnouncementPreview } from "./announcement-preview";
+import { RichEditor, RichText } from "./rich-editor";
 import {
   type Audience,
   AUDIENCE_LABEL,
@@ -79,6 +83,8 @@ export function AnnouncementsPage() {
   const [opened, setOpened] = useState<Opened>();
   const [editing, setEditing] = useState<{ id?: string } | null>(null);
   const [report, setReport] = useState<Managed>();
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [publishing, setPublishing] = useState(false);
 
   const load = useCallback(() => {
     supabase
@@ -187,12 +193,7 @@ export function AnnouncementsPage() {
                         >
                           Düzenle
                         </Button>
-                        <Button
-                          size="sm"
-                          onClick={() =>
-                            void act("publish_announcement", a.id, "Duyuru yayınlandı")
-                          }
-                        >
+                        <Button size="sm" onClick={() => setConfirmId(a.id)}>
                           Yayınla
                         </Button>
                       </>
@@ -241,13 +242,36 @@ export function AnnouncementsPage() {
       {editing && (
         <EditDialog
           id={editing.id}
-          onClose={(saved) => {
+          onClose={(saved, publishId) => {
             setEditing(null);
             if (saved) load();
+            if (publishId) setConfirmId(publishId);
           }}
         />
       )}
       {report && <ReportDialog a={report} onClose={() => setReport(undefined)} />}
+      <ConfirmDialog
+        open={confirmId !== null}
+        onOpenChange={(o) => !o && setConfirmId(null)}
+        tone="primary"
+        title="Duyuru yayınlansın mı?"
+        points={[
+          "Seçilen kitledeki herkese bildirim gider.",
+          "Yayınlandıktan sonra metin değiştirilemez, yalnızca arşivlenebilir.",
+          "Alıcı listesi bu andaki çalışanlarla sabitlenir.",
+        ]}
+        confirmLabel="Yayınla"
+        busy={publishing}
+        onConfirm={() => {
+          const target = confirmId;
+          if (!target) return;
+          setPublishing(true);
+          void act("publish_announcement", target, "Duyuru yayınlandı").finally(() => {
+            setPublishing(false);
+            setConfirmId(null);
+          });
+        }}
+      />
     </Page>
   );
 }
@@ -269,8 +293,11 @@ function ReadDialog({ a, onClose, onAck }: { a: Opened; onClose: () => void; onA
         }
       >
         <AnnouncementCover kind={a.kind} className="rounded-card" />
-        <p className="text-xs font-medium text-foreground-muted">{KIND_LABEL[asKind(a.kind)]}</p>
-        <p className="whitespace-pre-wrap text-sm">{a.body}</p>
+        <p className="flex items-center gap-1.5 text-xs font-medium text-foreground-muted">
+          <AnnouncementIcon kind={a.kind} className="size-5" />
+          {KIND_LABEL[asKind(a.kind)]}
+        </p>
+        <RichText markdown={a.body} />
         {a.acked_at && (
           <p className="text-xs text-foreground-muted">
             {dateFmt.format(new Date(a.acked_at))} tarihinde onayladınız.
@@ -314,7 +341,13 @@ function ReportDialog({ a, onClose }: { a: Managed; onClose: () => void }) {
   );
 }
 
-function EditDialog({ id, onClose }: { id?: string; onClose: (saved: boolean) => void }) {
+function EditDialog({
+  id,
+  onClose,
+}: {
+  id?: string;
+  onClose: (saved: boolean, publishId?: string) => void;
+}) {
   const panel = usePanel();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -344,10 +377,7 @@ function EditDialog({ id, onClose }: { id?: string; onClose: (saved: boolean) =>
       .then(({ data }) =>
         setPeople(
           ((data as { id: string; first_name: string; last_name: string }[] | null) ?? []).map(
-            (e) => ({
-              id: e.id,
-              name: `${e.first_name} ${e.last_name}`,
-            }),
+            (e) => ({ id: e.id, name: `${e.first_name} ${e.last_name}` }),
           ),
         ),
       );
@@ -378,10 +408,10 @@ function EditDialog({ id, onClose }: { id?: string; onClose: (saved: boolean) =>
   }, [id, panel.tenantId]);
 
   const problem = draftProblem({ title, body, audience, departments, employees });
-  async function save() {
+  async function save(thenPublish: boolean) {
     if (problem) return toast.error(problem);
     setBusy(true);
-    const { error } = await supabase.rpc("save_announcement", {
+    const { data, error } = await supabase.rpc("save_announcement", {
       p_tenant_id: panel.tenantId,
       p_id: id ?? null,
       p_title: title.trim(),
@@ -394,6 +424,7 @@ function EditDialog({ id, onClose }: { id?: string; onClose: (saved: boolean) =>
     });
     setBusy(false);
     if (error) return toast.error(error.message);
+    if (thenPublish) return onClose(true, data as string);
     toast.success("Taslak kaydedildi", { description: "Listeden yayınlayabilirsiniz." });
     onClose(true);
   }
@@ -406,6 +437,7 @@ function EditDialog({ id, onClose }: { id?: string; onClose: (saved: boolean) =>
   return (
     <Dialog open onOpenChange={(o) => !o && onClose(false)}>
       <DialogContent
+        className="max-w-5xl"
         title={id ? "Duyuruyu düzenle" : "Yeni duyuru"}
         description="Yayınlandıktan sonra metin değiştirilemez."
         footer={
@@ -413,118 +445,134 @@ function EditDialog({ id, onClose }: { id?: string; onClose: (saved: boolean) =>
             <Button variant="ghost" onClick={() => onClose(false)}>
               Vazgeç
             </Button>
-            <Button onClick={() => void save()} disabled={busy}>
-              {busy ? "Kaydediliyor…" : "Taslak olarak kaydet"}
+            <Button variant="secondary" onClick={() => void save(false)} disabled={busy}>
+              Taslak olarak kaydet
+            </Button>
+            <Button onClick={() => void save(true)} disabled={busy || problem !== null}>
+              Kaydet ve yayınla
             </Button>
           </>
         }
       >
-        <form noValidate onSubmit={own(() => void save())} className="flex flex-col gap-4">
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 text-sm font-medium">
-              Duyuru türü (kapak türe göre seçilir)
-            </legend>
-            <div
-              role="radiogroup"
-              aria-label="Duyuru türü"
-              className="grid grid-cols-2 gap-2 sm:grid-cols-3"
-            >
-              {KINDS.map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  role="radio"
-                  aria-checked={kind === k}
-                  onClick={() => {
-                    setKind(k);
-                    if (!id) setAck(defaultAck(k));
-                  }}
-                  className={`flex flex-col gap-1 rounded-card border p-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${kind === k ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-border hover:bg-surface"}`}
-                >
-                  <AnnouncementCover kind={k} className="rounded-md" />
-                  <span className="px-0.5 text-[12px] leading-tight">{KIND_LABEL[k]}</span>
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <Field label="Başlık">
-            {(p) => (
-              <Input
-                {...p}
-                maxLength={150}
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            )}
-          </Field>
-          <Field label="Metin">
-            {(p) => (
-              <Textarea
-                {...p}
-                rows={6}
-                maxLength={5000}
-                value={body}
-                onChange={(e) => setBody(e.target.value)}
-              />
-            )}
-          </Field>
-          <Field label="Kime">
-            {(p) => (
-              <Select value={audience} onValueChange={(v) => setAudience(v as Audience)}>
-                <SelectTrigger id={p.id}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {(Object.keys(AUDIENCE_LABEL) as Audience[]).map((k) => (
-                    <SelectItem key={k} value={k}>
-                      {AUDIENCE_LABEL[k]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </Field>
-          {audience === "departments" && (
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <form
+            noValidate
+            onSubmit={own(() => void save(false))}
+            className="flex min-w-0 flex-col gap-5"
+          >
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1 text-sm font-medium">Duyuru türü</legend>
+              <div
+                role="radiogroup"
+                aria-label="Duyuru türü"
+                className="grid grid-cols-2 gap-2 sm:grid-cols-5"
+              >
+                {KINDS.map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    role="radio"
+                    aria-checked={kind === k}
+                    onClick={() => {
+                      setKind(k);
+                      if (!id) setAck(defaultAck(k));
+                    }}
+                    className={cn(
+                      "flex flex-col items-center gap-1.5 rounded-card border px-1.5 py-2.5 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                      kind === k
+                        ? "border-primary bg-primary/5 ring-1 ring-primary"
+                        : "border-border hover:bg-surface",
+                    )}
+                  >
+                    <AnnouncementIcon kind={k} className="size-9" />
+                    <span className="text-[11.5px] leading-tight">{KIND_LABEL[k]}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-foreground-muted">
+                Kapak görseli türe göre otomatik seçilir.
+              </p>
+            </fieldset>
+            <Field label="Başlık">
+              {(p) => (
+                <Input
+                  {...p}
+                  maxLength={150}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
+              )}
+            </Field>
             <div className="flex flex-col gap-1.5">
-              {depts.map((d) => (
-                <label key={d.id} className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={departments.includes(d.id)}
-                    onChange={() => toggle(departments, setDepartments, d.id)}
-                  />
-                  {d.name}
-                </label>
-              ))}
-            </div>
-          )}
-          {audience === "employees" && (
-            <div className="flex flex-col gap-2">
-              <Input
-                placeholder="Kişi ara"
-                value={filter}
-                onChange={(e) => setFilter(e.target.value)}
+              <span className="text-sm font-medium">Metin</span>
+              <RichEditor
+                value={body}
+                onChange={setBody}
+                placeholder="Duyuru metnini yazın. Başlık, liste ve bağlantı ekleyebilirsiniz."
               />
-              <div className="flex max-h-48 flex-col gap-1.5 overflow-y-auto">
-                {shown.map((p) => (
-                  <label key={p.id} className="flex items-center gap-2 text-sm">
+            </div>
+            <Field label="Kime">
+              {(p) => (
+                <Select value={audience} onValueChange={(v) => setAudience(v as Audience)}>
+                  <SelectTrigger id={p.id}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(Object.keys(AUDIENCE_LABEL) as Audience[]).map((k) => (
+                      <SelectItem key={k} value={k}>
+                        {AUDIENCE_LABEL[k]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </Field>
+            {audience === "departments" && (
+              <div className="flex flex-col gap-1.5">
+                {depts.map((d) => (
+                  <label key={d.id} className="flex items-center gap-2 text-sm">
                     <input
                       type="checkbox"
-                      checked={employees.includes(p.id)}
-                      onChange={() => toggle(employees, setEmployees, p.id)}
+                      checked={departments.includes(d.id)}
+                      onChange={() => toggle(departments, setDepartments, d.id)}
                     />
-                    {p.name}
+                    {d.name}
                   </label>
                 ))}
               </div>
-              <span className="text-xs text-foreground-muted">{employees.length} kişi seçili</span>
-            </div>
-          )}
-          <label className="flex items-center justify-between gap-3 text-sm">
-            <span>Okundu onayı iste (alıcı "Okudum, anladım" der)</span>
-            <Switch checked={ack} onCheckedChange={setAck} />
-          </label>
-        </form>
+            )}
+            {audience === "employees" && (
+              <div className="flex flex-col gap-2">
+                <Input
+                  placeholder="Kişi ara"
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                />
+                <div className="flex max-h-48 flex-col gap-1.5 overflow-y-auto">
+                  {shown.map((p) => (
+                    <label key={p.id} className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={employees.includes(p.id)}
+                        onChange={() => toggle(employees, setEmployees, p.id)}
+                      />
+                      {p.name}
+                    </label>
+                  ))}
+                </div>
+                <span className="text-xs text-foreground-muted">
+                  {employees.length} kişi seçili
+                </span>
+              </div>
+            )}
+            <label className="flex items-center justify-between gap-3 text-sm">
+              <span>Okundu onayı iste (alıcı "Okudum, anladım" der)</span>
+              <Switch checked={ack} onCheckedChange={setAck} />
+            </label>
+          </form>
+
+          <AnnouncementPreview kind={kind} title={title} body={body} ack={ack} />
+        </div>
       </DialogContent>
     </Dialog>
   );
