@@ -32,7 +32,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - Kalanlar: paneli kapalı olan kişiye haber gitmez (e-posta ya da push yok), çevrimiçi durumu, @anma, tepki, mobil sohbet. Arama dizinsizdir; çok mesajı olan firmada yavaşlarsa dizin eklenir.
 
 **3. Sıra: destek sistemi** (kullanıcı isteği 2026-12-22)
-1. Destek kaydı, otomatik atama ve anlık yazışma (yapıldı). Kalanlar: hazır yanıtlar, bilgi tabanı, çözülen kaydın kendiliğinden kapanması, HQ için rapor (yanıt süresi, puan ortalaması), mobil. HQ listesi bütün kayıtları tek seferde getirir; kayıt sayısı binleri bulursa sayfalanır.
+1. Destek kaydı, otomatik atama ve anlık yazışma (yapıldı). Kalanlar: hazır yanıtlar, bilgi tabanı, çözülen kaydın kendiliğinden kapanması, HQ için rapor (yanıt süresi, puan ortalaması), mobil. Liste en çok 500 kayıt getirir (önce devam edenler, sonra en yeniler); buna yaklaşınca sayfalanır.
 2. HQ'nun firma paneline girip müdahale etmesi (sırada):
    - Firma önce Ayarlar'dan "Motivera destek erişimi"ni açar; süreyi firma seçer (1, 7 veya 30 gün), süre dolunca kendiliğinden kapanır, firma daha erken kapatabilir (karar 2026-12-22).
    - HQ ayrı yetkiyle, gerekçe yazarak, yeni sekmede girer. Oturum en çok 1 saattir ve kendiliğinden kapanır; sürdürmek yeni gerekçe ister (karar 2026-12-22).

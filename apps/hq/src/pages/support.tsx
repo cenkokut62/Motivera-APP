@@ -132,7 +132,7 @@ export function SupportPage() {
               onChange={(e) => setQuery(e.target.value)}
             />
             <Select value={String(finished)} onValueChange={(v) => setFinished(v === "true")}>
-              <SelectTrigger size="sm" aria-label="Durum">
+              <SelectTrigger size="sm" aria-label="Gösterilen kayıtlar">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

@@ -314,8 +314,8 @@ interface Pending {
   failed: string | null;
 }
 
-/** Text written but not sent, by ticket, while the app stays open. */
-const drafts = new Map<string, string>();
+/** Text written but not sent, by ticket, while the app stays open. A note stays a note. */
+const drafts = new Map<string, { text: string; internal: boolean }>();
 
 /** The conversation of one ticket. Mount with key={ticket.id}. */
 export function SupportThread({
@@ -765,9 +765,10 @@ function Composer({
   const { client, hq } = support;
   // A closed ticket only takes notes of the team.
   const closed = ticket.status === "closed";
-  const [chosen, setInternal] = useState(false);
-  const internal = hq && (chosen || closed);
-  const [text, setText] = useState(() => drafts.get(ticket.id) ?? "");
+  const [internal, setInternal] = useState(() => drafts.get(ticket.id)?.internal ?? false);
+  // Stays a note when the ticket is opened again, so a half-written one never becomes an answer.
+  if (hq && closed && !internal) setInternal(true);
+  const [text, setText] = useState(() => drafts.get(ticket.id)?.text ?? "");
   const [files, setFiles] = useState<{ id: string; file: File; done: MessageFile | null }[]>([]);
   const [dragging, setDragging] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -785,7 +786,7 @@ function Composer({
 
   function change(value: string) {
     setText(value);
-    if (value) drafts.set(ticket.id, value);
+    if (value) drafts.set(ticket.id, { text: value, internal });
     else drafts.delete(ticket.id);
     // The firm does not hear that a note is being written.
     if (!internal && value.trim() && Date.now() - typedAt.current > 3000) {
@@ -868,7 +869,10 @@ function Composer({
               type="button"
               aria-pressed={internal === v}
               disabled={closed && !v}
-              onClick={() => setInternal(v)}
+              onClick={() => {
+                setInternal(v);
+                if (text) drafts.set(ticket.id, { text, internal: v });
+              }}
               className={cn(
                 "h-8 rounded-full px-3 text-xs font-medium transition-colors duration-(--duration-micro) disabled:opacity-40",
                 internal !== v
