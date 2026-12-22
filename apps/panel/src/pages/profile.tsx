@@ -37,6 +37,13 @@ export interface OwnCard {
   } | null;
 }
 
+type OwnCardRow = Omit<OwnCard, "employee_personal"> & {
+  employee_personal: OwnCard["employee_personal"] | NonNullable<OwnCard["employee_personal"]>[];
+};
+
+/** PostgREST returns this embed as an array (its foreign key also holds tenant_id) and would as an object once it is unique. */
+const firstOf = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
+
 const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
 
 function Panel({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
@@ -73,11 +80,11 @@ export function ProfilePage({
       .eq("tenant_id", panel.tenantId)
       .eq("user_id", panel.userId)
       .neq("status", "left")
-      .maybeSingle<OwnCard>()
+      .maybeSingle<OwnCardRow>()
       .then(async ({ data, error }) => {
         if (cancelled) return;
         if (error) toast.error("Kart bilgileri yüklenemedi");
-        setCard(data ?? null);
+        setCard(data ? { ...data, employee_personal: firstOf(data.employee_personal) } : null);
         if (data?.avatar_path) {
           const signed = await supabase.storage
             .from("avatars")
