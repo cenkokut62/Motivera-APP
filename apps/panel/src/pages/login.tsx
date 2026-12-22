@@ -1,8 +1,8 @@
 import { loginSchema, newPasswordSchema } from "@motivera/shared";
-import { useRef, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
 import { TURNSTILE_SITE_KEY, bffPost, supabase } from "../lib/supabase";
-import { useTenantName } from "../lib/tenant";
+import { type PanelTenant, myPanels } from "../lib/tenant";
 import { Button, Input, Turnstile, type TurnstileHandle } from "@motivera/ui";
 import { AuthLayout, Field, FormAlert, linkClass } from "../lib/ui";
 
@@ -18,14 +18,21 @@ type LoginResponse = {
 
 const timeFmt = new Intl.DateTimeFormat("tr-TR", { timeStyle: "short" });
 
+const OFFLINE = "Bağlantı kurulamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.";
+const NO_PANEL =
+  "Bu hesabın web paneline giriş yetkisi yok. Personel işlemleri için Motivera mobil uygulamasını kullanın.";
+
+/** / — the common sign-in page. The tenant is found after sign-in, so nobody has to know an address. */
 export function LoginPage() {
-  const { slug = "" } = useParams();
   const navigate = useNavigate();
-  const routeNotice = (useLocation().state as { notice?: string } | null)?.notice;
+  const state = useLocation().state as { notice?: string; from?: string } | null;
+  const routeNotice = state?.notice;
+  // Several tenants: the person picks one.
+  const [panels, setPanels] = useState<PanelTenant[] | null>(null);
+  const [checking, setChecking] = useState(true);
   const [ticket, setTicket] = useState<string | null>(null);
   const [passwordSet, setPasswordSet] = useState(false);
   const notice = passwordSet ? "Şifreniz belirlendi. Yeni şifrenizle giriş yapın." : routeNotice;
-  const tenantName = useTenantName(slug);
   const turnstile = useRef<TurnstileHandle>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -34,10 +41,34 @@ export function LoginPage() {
   const [alert, setAlert] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  /** Signed in: open the page asked for, the only panel, or the choice. */
+  async function openPanel() {
+    const list = await myPanels();
+    if (!list) return setAlert(OFFLINE);
+    if (!list.length) {
+      await supabase.auth.signOut({ scope: "local" });
+      return setAlert(NO_PANEL);
+    }
+    const from = state?.from;
+    if (from && list.some((t) => t.slug === from.split(/[/?]/)[1]))
+      return navigate(from, { replace: true });
+    if (list.length === 1) return navigate(`/${list[0]!.slug}`, { replace: true });
+    setPanels(list);
+  }
+
+  useEffect(() => {
+    void (async () => {
+      const { data } = await supabase.auth.getSession();
+      if (data.session) await openPanel();
+      setChecking(false);
+    })();
+    // Once: an open session skips the form.
+  }, []);
+
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setAlert(null);
-    const parsed = loginSchema.safeParse({ email, password, slug, turnstileToken: token });
+    const parsed = loginSchema.safeParse({ email, password, turnstileToken: token });
     if (!parsed.success) {
       const next: Record<string, string> = {};
       for (const issue of parsed.error.issues) next[String(issue.path[0])] ??= issue.message;
@@ -55,9 +86,9 @@ export function LoginPage() {
     }
     if (status === 200 && data.session) {
       const { error } = await supabase.auth.setSession(data.session);
-      setBusy(false);
-      if (error) return setAlert("Oturum açılamadı. Sayfayı yenileyip tekrar deneyin.");
-      return navigate(`/${slug}`, { replace: true });
+      if (error) setAlert("Oturum açılamadı. Sayfayı yenileyip tekrar deneyin.");
+      else await openPanel();
+      return setBusy(false);
     }
     setBusy(false);
     setPassword("");
@@ -70,18 +101,55 @@ export function LoginPage() {
           : data.error === "email_not_confirmed"
             ? "E-posta adresiniz henüz doğrulanmadı. Gelen kutunuzdaki doğrulama bağlantısına tıklayın."
             : data.error === "no_access"
-              ? "Bu hesapla bu firmanın paneline giriş yetkiniz yok."
+              ? NO_PANEL
               : data.error === "rate_limited"
                 ? "Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar deneyin."
-                : "Bağlantı kurulamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+                : OFFLINE,
     );
   }
 
-  if (tenantName === null) return <UnknownTenant />;
+  if (checking)
+    return (
+      <p role="status" className="sr-only">
+        Yükleniyor
+      </p>
+    );
+  if (panels)
+    return (
+      <AuthLayout
+        title="Firma seçin"
+        description="Hesabınız birden fazla firmanın panelini açıyor."
+      >
+        <ul className="flex flex-col gap-2">
+          {panels.map((t) => (
+            <li key={t.slug}>
+              <Link
+                to={`/${t.slug}`}
+                className="flex flex-col rounded-card bg-surface px-4 py-3 ring-1 ring-border/70 hover:ring-primary/50 focus-visible:ring-2 focus-visible:ring-primary/70 focus-visible:outline-none"
+              >
+                <span className="font-medium">{t.name}</span>
+                <span className="font-mono text-xs text-foreground-muted">
+                  panel.motivera.app/{t.slug}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          className={`self-start text-sm ${linkClass}`}
+          onClick={async () => {
+            await supabase.auth.signOut();
+            setPanels(null);
+          }}
+        >
+          Çıkış yap
+        </button>
+      </AuthLayout>
+    );
   if (ticket)
     return (
       <SetPasswordForm
-        tenantName={tenantName}
         ticket={ticket}
         onDone={(ok) => {
           setTicket(null);
@@ -92,7 +160,7 @@ export function LoginPage() {
     );
 
   return (
-    <AuthLayout tenantName={tenantName} title="Panele giriş">
+    <AuthLayout title="Panele giriş">
       {notice && <FormAlert tone="success">{notice}</FormAlert>}
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
         <Field label="E-posta" error={errors.email}>
@@ -133,23 +201,21 @@ export function LoginPage() {
           {busy ? "Giriş yapılıyor…" : "Giriş yap"}
         </Button>
       </form>
-      <Link to={`/${slug}/sifremi-unuttum`} className={`self-start text-sm ${linkClass}`}>
+      <Link to="/sifremi-unuttum" className={`self-start text-sm ${linkClass}`}>
         Şifremi unuttum
       </Link>
+      <p className="border-t border-border pt-5 text-sm text-foreground-muted">
+        Firmanız henüz Motivera kullanmıyor mu?{" "}
+        <Link to="/kayit" className={linkClass}>
+          14 gün ücretsiz deneyin
+        </Link>
+      </p>
     </AuthLayout>
   );
 }
 
 /** First sign-in: the temporary code was right; the session comes after a normal login. */
-function SetPasswordForm({
-  tenantName,
-  ticket,
-  onDone,
-}: {
-  tenantName: string | undefined;
-  ticket: string;
-  onDone: (ok: boolean) => void;
-}) {
+function SetPasswordForm({ ticket, onDone }: { ticket: string; onDone: (ok: boolean) => void }) {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -184,7 +250,7 @@ function SetPasswordForm({
   }
 
   return (
-    <AuthLayout tenantName={tenantName} title="Yeni şifre belirleyin">
+    <AuthLayout title="Yeni şifre belirleyin">
       <p className="text-base text-foreground-muted">
         Geçici kodunuz doğrulandı. Devam etmek için kendi şifrenizi belirleyin: en az 10 karakter,
         büyük harf, küçük harf ve rakam.
@@ -220,16 +286,6 @@ function SetPasswordForm({
           {busy ? "Kaydediliyor…" : "Şifreyi kaydet"}
         </Button>
       </form>
-    </AuthLayout>
-  );
-}
-
-export function UnknownTenant() {
-  return (
-    <AuthLayout title="Firma bulunamadı">
-      <p className="text-base text-foreground-muted">
-        Bu adreste bir firma paneli yok. Adresi firmanızdan aldığınız bağlantıyla karşılaştırın.
-      </p>
     </AuthLayout>
   );
 }

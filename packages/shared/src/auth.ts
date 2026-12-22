@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { passwordSchema } from "./signup";
-import { tenantSlugSchema } from "./tenant-slug";
 
 const emailSchema = z
   .string()
@@ -9,18 +8,16 @@ const emailSchema = z
   .max(254)
   .pipe(z.email("Geçerli bir e-posta adresi yazın"));
 
-/** Panel sign-in (BFF POST /v1/auth/login). The password is not re-validated: old passwords may predate the rules. */
+/** Panel and HQ sign-in (BFF POST /v1/auth/login, /v1/auth/hq/login). The password is not re-validated: old passwords may predate the rules. */
 export const loginSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, "Şifrenizi yazın").max(72),
-  slug: tenantSlugSchema,
   turnstileToken: z.string().min(1, "Güvenlik doğrulamasını tamamlayın"),
 });
 
-/** Password reset request (BFF POST /v1/auth/recover). */
+/** Password reset request (BFF POST /v1/auth/recover, /v1/auth/hq/recover). */
 export const recoverSchema = z.object({
   email: emailSchema,
-  slug: tenantSlugSchema,
   turnstileToken: z.string().min(1, "Güvenlik doğrulamasını tamamlayın"),
 });
 
@@ -80,9 +77,3 @@ export const inviteSchema = z.object({
   fullName: z.string().trim().min(2, "Adını ve soyadını yazın").max(100),
   roleIds: z.array(z.uuid()).max(20),
 });
-
-/** HQ sign-in (BFF POST /v1/auth/hq/login): same rules, no tenant. */
-export const hqLoginSchema = loginSchema.omit({ slug: true });
-
-/** HQ password reset request (BFF POST /v1/auth/hq/recover). */
-export const hqRecoverSchema = recoverSchema.omit({ slug: true });

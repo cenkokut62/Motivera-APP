@@ -284,16 +284,18 @@ export function PanelLayout() {
   const [panel, setPanel] = useState<PanelState | null>(null);
 
   const load = useCallback(async () => {
+    // The common sign-in page brings the person back here.
+    const from = window.location.pathname + window.location.search;
     const { data: auth } = await supabase.auth.getSession();
-    if (!auth.session) return navigate(`/${slug}/giris`, { replace: true });
+    if (!auth.session) return navigate("/", { replace: true, state: { from } });
     const { data, error } = await supabase
       .rpc("panel_access", { p_slug: slug })
       .maybeSingle<{ tenant_id: string; tenant_name: string }>();
     if (error || !data) {
       if (!error) await supabase.auth.signOut();
-      return navigate(`/${slug}/giris`, {
+      return navigate("/", {
         replace: true,
-        state: error ? undefined : { notice: "Bu firmanın paneline giriş yetkiniz yok." },
+        state: error ? { from } : { notice: "Bu firmanın paneline giriş yetkiniz yok." },
       });
     }
     const [{ data: keys }, { data: tenant }] = await Promise.all([
@@ -330,7 +332,7 @@ export function PanelLayout() {
 
   async function signOut() {
     await supabase.auth.signOut();
-    navigate(`/${slug}/giris`, { replace: true, state: { notice: "Çıkış yaptınız." } });
+    navigate("/", { replace: true, state: { notice: "Çıkış yaptınız." } });
   }
 
   if (!panel)

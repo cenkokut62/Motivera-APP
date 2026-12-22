@@ -9,8 +9,13 @@ import { PoliciesPage } from "./pages/policies";
 import { ProfilePage } from "./pages/profile";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { Navigate, RouterProvider, createBrowserRouter, useRouteError } from "react-router";
-import { App } from "./App";
+import {
+  Navigate,
+  RouterProvider,
+  createBrowserRouter,
+  useParams,
+  useRouteError,
+} from "react-router";
 import { BillingPage } from "./pages/billing";
 import { EmployeeCardPage } from "./pages/employee-card";
 import { ConfirmEmailPage, ResetPasswordPage } from "./pages/email-link";
@@ -59,8 +64,21 @@ function RouteError() {
   );
 }
 
+/** Sign-in moved to the common page; sent e-mails and bookmarks still carry the old addresses. */
+function OldLogin() {
+  const { slug } = useParams();
+  return <Navigate to="/" replace state={{ from: `/${slug}` }} />;
+}
+
 const router = createBrowserRouter([
-  { path: "/", element: <App /> },
+  { path: "/", element: <LoginPage /> },
+  { path: "/giris", element: <Navigate to="/" replace /> },
+  { path: "/sifremi-unuttum", element: <ForgotPasswordPage /> },
+  {
+    path: "/kayit",
+    errorElement: <RouteError />,
+    lazy: async () => ({ Component: (await import("./pages/signup")).SignupPage }),
+  },
   { path: "/dogrula", element: <ConfirmEmailPage /> },
   { path: "/sifre-yenile", element: <ResetPasswordPage /> },
   {
@@ -122,8 +140,8 @@ const router = createBrowserRouter([
       { path: "akislar/:flowId", element: <FlowEditorPage /> },
     ],
   },
-  { path: "/:slug/giris", element: <LoginPage /> },
-  { path: "/:slug/sifremi-unuttum", element: <ForgotPasswordPage /> },
+  { path: "/:slug/giris", element: <OldLogin /> },
+  { path: "/:slug/sifremi-unuttum", element: <Navigate to="/sifremi-unuttum" replace /> },
   { path: "/:slug/dogrula", element: <ConfirmEmailPage /> },
   { path: "/:slug/sifre-yenile", element: <ResetPasswordPage /> },
   // Dev-only design preview with sample data; the branch is dropped from production builds.

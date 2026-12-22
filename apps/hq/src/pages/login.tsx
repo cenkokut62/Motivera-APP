@@ -1,4 +1,4 @@
-import { hqLoginSchema, hqRecoverSchema } from "@motivera/shared";
+import { loginSchema, recoverSchema } from "@motivera/shared";
 import { Alert, Button, Field, Input, Turnstile, type TurnstileHandle } from "@motivera/ui";
 import { useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
@@ -29,7 +29,7 @@ export function LoginPage() {
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setAlert(null);
-    const parsed = hqLoginSchema.safeParse({ email, password, turnstileToken: token });
+    const parsed = loginSchema.safeParse({ email, password, turnstileToken: token });
     if (!parsed.success) return setErrors(fieldErrors(parsed.error.issues));
     setErrors({});
     setBusy(true);
@@ -116,7 +116,7 @@ export function ForgotPasswordPage() {
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setAlert(null);
-    const parsed = hqRecoverSchema.safeParse({ email, turnstileToken: token });
+    const parsed = recoverSchema.safeParse({ email, turnstileToken: token });
     if (!parsed.success) return setErrors(fieldErrors(parsed.error.issues));
     setErrors({});
     setBusy(true);

@@ -7,7 +7,6 @@ import type { AuthBackend } from "./auth";
 const login = {
   email: "Ayse.Demir@KayaTekstil.com.tr ",
   password: "Guvenli2026Sifre",
-  slug: "kaya-tekstil",
   turnstileToken: "token",
 };
 
@@ -18,7 +17,7 @@ function setup(overrides: Partial<AuthBackend> = {}) {
     recordFailure: vi.fn(async () => ({ lockedUntil: null, notify: false })),
     recordSuccess: vi.fn(async () => undefined),
     signIn: vi.fn(async () => ({ userId: "u1", accessToken: "at", refreshToken: "rt" })),
-    panelAccess: vi.fn(async () => "Kaya Tekstil"),
+    hasPanel: vi.fn(async () => true),
     hqAccess: vi.fn(async () => true),
     signOut: vi.fn(async () => undefined),
     sessionUser: vi.fn(async () => ({
@@ -59,14 +58,12 @@ const post = (app: ReturnType<typeof createApp>, path: string, body: unknown, ip
   });
 
 describe("POST /v1/auth/login", () => {
-  it("returns the session and tenant for a panel user, address normalised", async () => {
+  it("returns the session for a panel user, address normalised", async () => {
     const { app, backend } = setup();
     const res = await post(app, "/v1/auth/login", login);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({
-      session: { access_token: "at", refresh_token: "rt" },
-      tenant: { name: "Kaya Tekstil" },
-    });
+    expect(await res.json()).toEqual({ session: { access_token: "at", refresh_token: "rt" } });
+    expect(backend.hasPanel).toHaveBeenCalledWith("at");
     expect(backend.signIn).toHaveBeenCalledWith({
       email: "ayse.demir@kayatekstil.com.tr",
       password: login.password,
@@ -96,7 +93,7 @@ describe("POST /v1/auth/login", () => {
     expect(await res.json()).toEqual({ error: "locked", until: until.toISOString() });
     expect(sendMail).toHaveBeenCalledWith("ayse.demir@kayatekstil.com.tr", "login_locked", {
       lockedUntil: "14.12.2026 15:30",
-      resetUrl: "https://panel.motivera.app/kaya-tekstil/sifremi-unuttum",
+      resetUrl: "https://panel.motivera.app/sifremi-unuttum",
     });
   });
 
@@ -110,7 +107,7 @@ describe("POST /v1/auth/login", () => {
   });
 
   it("a user without panel access is signed out", async () => {
-    const { app, backend } = setup({ panelAccess: vi.fn(async () => null) });
+    const { app, backend } = setup({ hasPanel: vi.fn(async () => false) });
     const res = await post(app, "/v1/auth/login", login);
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({ error: "no_access" });
@@ -138,26 +135,32 @@ describe("POST /v1/auth/login", () => {
     expect(backend.recordFailure).not.toHaveBeenCalled();
   });
 
+  it("still accepts the slug an open tab of the old panel sends", async () => {
+    const { app } = setup();
+    const res = await post(app, "/v1/auth/login", { ...login, slug: "kaya-tekstil" });
+    expect(res.status).toBe(200);
+  });
+
   it("rejects an invalid body", async () => {
     const { app } = setup();
     const res = await post(app, "/v1/auth/login", { email: "x" });
     expect(res.status).toBe(400);
     const body = (await res.json()) as { fields: Record<string, string> };
     expect(Object.keys(body.fields)).toEqual(
-      expect.arrayContaining(["email", "password", "slug", "turnstileToken"]),
+      expect.arrayContaining(["email", "password", "turnstileToken"]),
     );
   });
 });
 
 describe("POST /v1/auth/recover", () => {
-  it("asks Supabase with the tenant redirect and answers ok", async () => {
+  it("asks Supabase with the panel redirect and answers ok", async () => {
     const { app, backend } = setup();
     const res = await post(app, "/v1/auth/recover", { ...login, password: undefined });
     expect(res.status).toBe(200);
     expect(backend.recover).toHaveBeenCalledWith({
       email: "ayse.demir@kayatekstil.com.tr",
       captchaToken: "token",
-      redirectTo: "https://panel.motivera.app/kaya-tekstil",
+      redirectTo: "https://panel.motivera.app",
     });
   });
 
@@ -248,7 +251,7 @@ describe("temporary code sign-in (doc §6)", () => {
       codeHash: tempCodeHash("test-secret", "482913"),
       ticketHash: sha256(json.ticket),
     });
-    expect(backend.panelAccess).not.toHaveBeenCalled();
+    expect(backend.hasPanel).not.toHaveBeenCalled();
   });
 
   it("a wrong code answers like a wrong password and counts toward the lock", async () => {

@@ -1,27 +1,26 @@
 import { AuthShell } from "@motivera/ui";
-import type { Metadata } from "next";
+import { Link } from "react-router";
+import { Logo } from "../lib/logo";
+import { SITE_URL } from "../lib/supabase";
+import { linkClass } from "../lib/ui";
 import { SignupForm } from "./signup-form";
 
-export const metadata: Metadata = {
-  title: "14 gün ücretsiz deneyin · Motivera",
-  description: "Firmanız için Motivera hesabı açın. Kredi kartı gerekmez.",
-};
-
-const open = process.env.NEXT_PUBLIC_SIGNUP_OPEN === "true";
+const open = import.meta.env.VITE_SIGNUP_OPEN === "true";
 
 const STEPS = [
   "E-posta adresinize bir doğrulama bağlantısı gönderiyoruz.",
-  "Doğruladıktan sonra firmanıza özel panel adresinden giriş yapıyorsunuz.",
+  "Doğruladıktan sonra firmanızın paneli açılıyor. Sonraki girişlerde panel.motivera.app adresi yeterli.",
   "Kurulum sihirbazı logo, departman ve rolleri birlikte tanımlamanıza yardım ediyor.",
 ];
 
-export default function SignupPage() {
+/** /kayit — opens a trial tenant (doc §14.1). */
+export function SignupPage() {
   return (
     <AuthShell
       wide
       logo={
-        <a href="/" className="inline-block">
-          <img src="/motivera-logo-on-light.svg" alt="Motivera ana sayfa" className="h-7 w-auto" />
+        <a href={SITE_URL} aria-label="Motivera ana sayfa" className="inline-block">
+          <Logo className="h-7 w-auto" />
         </a>
       }
       eyebrow="14 gün ücretsiz · Kredi kartı gerekmez"
@@ -30,11 +29,11 @@ export default function SignupPage() {
       footer={
         <>
           © {new Date().getFullYear()} Motivera ·{" "}
-          <a href="/kvkk-aydinlatma" className="hover:text-foreground">
+          <a href={`${SITE_URL}/kvkk-aydinlatma`} className="hover:text-foreground">
             KVKK
           </a>{" "}
           ·{" "}
-          <a href="/kullanim-kosullari" className="hover:text-foreground">
+          <a href={`${SITE_URL}/kullanim-kosullari`} className="hover:text-foreground">
             Kullanım koşulları
           </a>
         </>
@@ -58,6 +57,12 @@ export default function SignupPage() {
             adresine yazabilirsiniz.
           </p>
         )}
+        <p className="text-sm text-foreground-muted">
+          Zaten hesabınız var mı?{" "}
+          <Link to="/" className={linkClass}>
+            Giriş yapın
+          </Link>
+        </p>
         <div className="flex flex-col gap-3 rounded-card bg-surface p-5 ring-1 ring-border/70">
           <h3 className="text-sm font-semibold">Sonra ne olacak?</h3>
           <ol className="flex flex-col gap-2.5">
