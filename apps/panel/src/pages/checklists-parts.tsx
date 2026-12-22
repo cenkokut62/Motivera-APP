@@ -1,0 +1,394 @@
+import {
+  Badge,
+  Button,
+  Dialog,
+  DialogContent,
+  EmptyState,
+  Field,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  toast,
+} from "@motivera/ui";
+import { useCallback, useEffect, useState } from "react";
+import { usePanel } from "../lib/panel";
+import { supabase } from "../lib/supabase";
+
+export type Kind = "onboarding" | "offboarding";
+export const KIND_LABEL: Record<Kind, string> = {
+  onboarding: "İşe giriş",
+  offboarding: "İşten çıkış",
+};
+export const WHO_LABEL = { hr: "İK", manager: "Yöneticisi", person: "Kişinin kendisi" } as const;
+export const SYSTEM_LABEL = {
+  assets_returned: "Zimmetler iade edilince kendiliğinden tamamlanır",
+  documents_confirmed: "Evraklar onaylanınca kendiliğinden tamamlanır",
+} as const;
+const dateFmt = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long" });
+export const fmtDay = (iso: string) => dateFmt.format(new Date(`${iso.slice(0, 10)}T00:00:00`));
+
+export interface Run {
+  id: string;
+  kind: Kind;
+  anchor_on: string;
+  status: "open" | "closed";
+  total: number;
+  done: number;
+  overdue: number;
+}
+export interface TaskRow {
+  id: string;
+  title: string;
+  who: keyof typeof WHO_LABEL;
+  assignee_name: string | null;
+  due_on: string;
+  done: boolean;
+  auto: boolean;
+}
+
+export function Progress({ run }: { run: Run }) {
+  return (
+    <span className="flex items-center gap-2 text-xs text-foreground-muted">
+      <span aria-hidden className="h-1.5 w-20 overflow-hidden rounded-full bg-border">
+        <span
+          className="block h-full rounded-full bg-primary"
+          style={{ width: `${run.total ? (run.done / run.total) * 100 : 0}%` }}
+        />
+      </span>
+      {run.done}/{run.total} tamam
+      {run.overdue > 0 && <Badge>{run.overdue} gecikmiş</Badge>}
+    </span>
+  );
+}
+
+/** One person's list: tasks with ticks; HR closes it. */
+export function RunDialog({
+  run,
+  title,
+  onClose,
+}: {
+  run: Run;
+  title: string;
+  onClose: (changed: boolean) => void;
+}) {
+  const [rows, setRows] = useState<TaskRow[]>();
+  const [changed, setChanged] = useState(false);
+  const load = useCallback(() => {
+    supabase.rpc("checklist_tasks_of", { p_run_id: run.id }).then(({ data }) => {
+      setRows((data as TaskRow[] | null) ?? []);
+    });
+  }, [run.id]);
+  useEffect(load, [load]);
+
+  async function tick(t: TaskRow) {
+    const { error } = await supabase.rpc("complete_checklist_task", {
+      p_task_id: t.id,
+      p_done: !t.done,
+    });
+    if (error) return toast.error(error.message);
+    setChanged(true);
+    load();
+  }
+  async function close() {
+    const { error } = await supabase.rpc("close_checklist", { p_run_id: run.id });
+    if (error) return toast.error(error.message);
+    toast.success("Liste kapatıldı");
+    onClose(true);
+  }
+  const allDone = rows !== undefined && rows.length > 0 && rows.every((r) => r.done);
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose(changed)}>
+      <DialogContent
+        title={title}
+        description={`${KIND_LABEL[run.kind]} listesi · ${fmtDay(run.anchor_on)} tarihine göre`}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => onClose(changed)}>
+              Kapat
+            </Button>
+            {run.status === "open" && (
+              <Button onClick={() => void close()} variant={allDone ? "primary" : "secondary"}>
+                {allDone ? "Listeyi bitir" : "Listeyi kapat"}
+              </Button>
+            )}
+          </>
+        }
+      >
+        {rows === undefined ? (
+          <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+        ) : (
+          <ul className="flex max-h-96 flex-col divide-y divide-border overflow-auto">
+            {rows.map((t) => (
+              <li key={t.id} className="flex items-start gap-3 py-2.5">
+                <input
+                  type="checkbox"
+                  className="mt-1 size-4"
+                  aria-label={t.title}
+                  checked={t.done}
+                  disabled={t.auto || run.status === "closed"}
+                  onChange={() => void tick(t)}
+                />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span
+                    className={t.done ? "text-sm text-foreground-muted line-through" : "text-sm"}
+                  >
+                    {t.title}
+                  </span>
+                  <span className="text-xs text-foreground-muted">
+                    {t.assignee_name ?? WHO_LABEL[t.who]} · son gün {fmtDay(t.due_on)}
+                    {t.auto ? " · kendiliğinden izlenir" : ""}
+                  </span>
+                </span>
+                {!t.done && t.due_on < new Date().toISOString().slice(0, 10) && (
+                  <Badge>Gecikmiş</Badge>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Start a list: pick the person (or fixed), the kind and the date; a one-line preview says what happens. */
+export function StartDialog({
+  employeeId,
+  defaultKind,
+  onClose,
+}: {
+  employeeId?: string;
+  defaultKind?: Kind;
+  onClose: (started: boolean) => void;
+}) {
+  const panel = usePanel();
+  const [people, setPeople] = useState<{ id: string; name: string; hire: string | null }[]>([]);
+  const [who, setWho] = useState(employeeId ?? "");
+  const [kind, setKind] = useState<Kind>(defaultKind ?? "onboarding");
+  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [count, setCount] = useState<Record<string, number>>({});
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    supabase
+      .from("employees")
+      .select("id, first_name, last_name, hire_date")
+      .eq("tenant_id", panel.tenantId)
+      .order("first_name")
+      .then(({ data }) =>
+        setPeople(
+          (
+            (data as
+              | { id: string; first_name: string; last_name: string; hire_date: string | null }[]
+              | null) ?? []
+          ).map((e) => ({
+            id: e.id,
+            name: `${e.first_name} ${e.last_name}`,
+            hire: e.hire_date,
+          })),
+        ),
+      );
+    supabase.rpc("list_checklist_templates", { p_tenant_id: panel.tenantId }).then(({ data }) => {
+      const m: Record<string, number> = {};
+      for (const t of (data as { kind: string; items: unknown[] }[] | null) ?? [])
+        m[t.kind] = t.items.length;
+      setCount(m);
+    });
+  }, [panel.tenantId]);
+
+  function pickKind(k: Kind) {
+    setKind(k);
+    const p = people.find((x) => x.id === who);
+    if (k === "onboarding" && p?.hire) setDate(p.hire);
+  }
+  function pickPerson(id: string) {
+    setWho(id);
+    const p = people.find((x) => x.id === id);
+    if (kind === "onboarding" && p?.hire) setDate(p.hire);
+  }
+
+  async function start() {
+    setBusy(true);
+    const { error } = await supabase.rpc("start_checklist", {
+      p_employee_id: who,
+      p_kind: kind,
+      p_anchor: date,
+    });
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    toast.success("Liste başlatıldı, görev sahiplerine bildirim gitti");
+    onClose(true);
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose(false)}>
+      <DialogContent
+        title="Süreç başlat"
+        description="Seçtiğiniz liste kişi için görevlere dönüşür; her görevin sahibi ve son günü otomatik belirlenir."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => onClose(false)}>
+              Vazgeç
+            </Button>
+            <Button onClick={() => void start()} disabled={busy || !who}>
+              Başlat
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          {!employeeId && (
+            <Field label="Kişi">
+              {(p) => (
+                <Select value={who} onValueChange={pickPerson}>
+                  <SelectTrigger id={p.id}>
+                    <SelectValue placeholder="Kişi seçin" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {people.map((e) => (
+                      <SelectItem key={e.id} value={e.id}>
+                        {e.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </Field>
+          )}
+          <Field label="Hangi liste?">
+            {(p) => (
+              <Select value={kind} onValueChange={(v) => pickKind(v as Kind)}>
+                <SelectTrigger id={p.id}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(Object.keys(KIND_LABEL) as Kind[]).map((k) => (
+                    <SelectItem key={k} value={k}>
+                      {KIND_LABEL[k]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </Field>
+          <Field label={kind === "onboarding" ? "İşe başlama tarihi" : "Son çalışma günü"}>
+            {(p) => (
+              <Input {...p} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            )}
+          </Field>
+          <p className="text-sm text-foreground-muted">
+            {count[kind] ?? "…"} görev oluşturulur. Son günler bu tarihe göre hesaplanır.
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** The "Süreçler" tab of the personnel card. */
+export function ChecklistSection({ employeeId, name }: { employeeId: string; name: string }) {
+  const [runs, setRuns] = useState<Run[]>();
+  const [starting, setStarting] = useState<Kind | null>(null);
+  const [open, setOpen] = useState<Run | null>(null);
+  const load = useCallback(() => {
+    supabase.rpc("employee_checklist_runs", { p_employee_id: employeeId }).then(({ data }) => {
+      setRuns((data as Run[] | null) ?? []);
+    });
+  }, [employeeId]);
+  useEffect(load, [load]);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-foreground-muted">
+        Bu kişi için işe giriş ya da işten çıkış görevlerini tek listede başlatın ve izleyin.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="secondary" onClick={() => setStarting("onboarding")}>
+          İşe giriş listesi başlat
+        </Button>
+        <Button variant="secondary" onClick={() => setStarting("offboarding")}>
+          İşten çıkış listesi başlat
+        </Button>
+      </div>
+      {runs === undefined ? (
+        <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+      ) : runs.length === 0 ? (
+        <EmptyState title="Bu kişi için başlatılmış liste yok" />
+      ) : (
+        <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-background">
+          {runs.map((r) => (
+            <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+              <span className="flex flex-col gap-1">
+                <span className="text-sm font-medium">
+                  {KIND_LABEL[r.kind]} · {fmtDay(r.anchor_on)}
+                  {r.status === "closed" ? " · kapandı" : ""}
+                </span>
+                <Progress run={r} />
+              </span>
+              <Button size="sm" variant="secondary" onClick={() => setOpen(r)}>
+                Görevleri aç
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {starting && (
+        <StartDialog
+          employeeId={employeeId}
+          defaultKind={starting}
+          onClose={(s) => {
+            setStarting(null);
+            if (s) load();
+          }}
+        />
+      )}
+      {open && (
+        <RunDialog
+          run={open}
+          title={name}
+          onClose={(c) => {
+            setOpen(null);
+            if (c) load();
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+/** On the card of a person who left: remind HR to start the exit list when none exists. */
+export function LeaverChecklistNotice({
+  employeeId,
+  onOpen,
+}: {
+  employeeId: string;
+  onOpen: () => void;
+}) {
+  const [missing, setMissing] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    supabase.rpc("employee_checklist_runs", { p_employee_id: employeeId }).then(({ data }) => {
+      if (!cancelled)
+        setMissing(!((data as Run[] | null) ?? []).some((r) => r.kind === "offboarding"));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [employeeId]);
+  if (!missing) return null;
+  return (
+    <p
+      role="status"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-border bg-background px-4 py-3 text-sm"
+    >
+      Bu kişi için işten çıkış listesi başlatılmadı.
+      <Button size="sm" variant="secondary" onClick={onOpen}>
+        Süreçler sekmesini aç
+      </Button>
+    </p>
+  );
+}

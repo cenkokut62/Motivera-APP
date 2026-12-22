@@ -25,6 +25,7 @@ import {
   Baby,
   Briefcase,
   CalendarDays,
+  ListChecks,
   Camera,
   Check,
   ChevronLeft,
@@ -93,6 +94,7 @@ import { SkillsSection } from "./skills-section";
 import { DisciplineSection } from "./discipline-section";
 import { DocumentsSection } from "./documents-section";
 import { AssetsSection, OpenAssetsNotice } from "./assets-section";
+import { ChecklistSection, LeaverChecklistNotice } from "./checklists-parts";
 import { LeaveSection } from "./leave-section";
 import { PayrollSection } from "./payroll-section";
 import { SpecialSection } from "./special-section";
@@ -167,6 +169,7 @@ const DISCIPLINE_TAB = "disiplin";
 const DOCUMENTS_TAB = "belgeler";
 const LEAVE_TAB = "izin";
 const ASSETS_TAB = "zimmet";
+const CHECKLIST_TAB = "surecler";
 const dateFmt = new Intl.DateTimeFormat("tr-TR", {
   day: "numeric",
   month: "long",
@@ -674,6 +677,7 @@ export function EmployeeCardView({
     !isNew && (can("employees.documents.view") || can("employees.documents.edit"));
   const showLeave = !isNew && (can("employees.leave.view") || can("employees.leave.edit"));
   const showAssets = !isNew && can("assets.manage");
+  const showChecklists = !isNew && can("checklists.manage");
   const tabIds = [
     ...groups.map((g) => g.id),
     ...(showPayroll ? [PAYROLL_TAB] : []),
@@ -682,6 +686,7 @@ export function EmployeeCardView({
     ...(showDocuments ? [DOCUMENTS_TAB] : []),
     ...(showLeave ? [LEAVE_TAB] : []),
     ...(showAssets ? [ASSETS_TAB] : []),
+    ...(showChecklists ? [CHECKLIST_TAB] : []),
   ];
   const asked = params.get("sekme");
   const tab = asked && tabIds.includes(asked) ? asked : tabIds[0]!;
@@ -848,6 +853,9 @@ export function EmployeeCardView({
         <div className="flex min-w-0 flex-col gap-4">
           {alert && <Alert>{alert}</Alert>}
           {showAssets && left && <OpenAssetsNotice employeeId={employee.id} />}
+          {showChecklists && left && (
+            <LeaverChecklistNotice employeeId={employee.id} onOpen={() => openTab(CHECKLIST_TAB)} />
+          )}
           {!isNew && (
             <div className="grid gap-4 rounded-card border border-border bg-background p-4 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-8">
               {photoBlock}
@@ -1060,6 +1068,11 @@ export function EmployeeCardView({
                     Zimmet
                   </TabsTrigger>
                 )}
+                {showChecklists && (
+                  <TabsTrigger value={CHECKLIST_TAB} icon={<ListChecks />}>
+                    Süreçler
+                  </TabsTrigger>
+                )}
               </TabsList>
               {groups.map((g) => (
                 <TabsContent key={g.id} value={g.id}>
@@ -1103,6 +1116,11 @@ export function EmployeeCardView({
               {showAssets && (
                 <TabsContent value={ASSETS_TAB}>
                   <AssetsSection employeeId={employee.id} />
+                </TabsContent>
+              )}
+              {showChecklists && (
+                <TabsContent value={CHECKLIST_TAB}>
+                  <ChecklistSection employeeId={employee.id} name={name} />
                 </TabsContent>
               )}
               {showDiscipline && (

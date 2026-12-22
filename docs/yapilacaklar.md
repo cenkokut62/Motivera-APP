@@ -31,6 +31,7 @@ Bu dosya geliştirme sırasında bilerek ertelenen, denenmeden bırakılan ve ka
 - Oturumlu panelde: duyuru oluşturma penceresi ve canlı önizleme, "Otomatik kutlamalar" kartı, "Zamanla" penceresi ve "Hatırlat", izin takvimi, mazeret ve ücretsiz izin şablonlarının seçicideki görünüşü, Profilim'de acil durum kişisi.
 - Zimmet sayfası ve çalışan kartı Zimmet sekmesi oturumlu panelde; `asset_assigned` push'u cihazda.
 - Evrak sayfası (yükleme, sürüm, rapor, onay, PDF açma) oturumlu panelde; `document_ack` push'u cihazda.
+- Süreçler sayfası (hazır listeler, düzenleme, başlatma, görev işaretleme, kart sekmesi) oturumlu panelde; `checklist_task` push'u cihazda.
 - Gerçek cihazda: zamanlı yayın push'u, hatırlatma push'u, kutlama push'u ve avatarları, `announcementId` ile açılış.
 - Şifre değiştirme: kişinin kendi oturumuyla değişim canlı Auth'ta oturumu açık bırakıyor mu, projede "yakın zamanda giriş" şartı açık mı (mobil ekip doğrulayacak; yanıtta `sessionEnded` yedek yolu gösterir).
 - Expo teslim makbuzları (push'un cihaza gerçekten ulaştığı) izlenmiyor.
@@ -52,5 +53,5 @@ Bu dosya geliştirme sırasında bilerek ertelenen, denenmeden bırakılan ve ka
 - Evrak kütüphanesi ilk parça yapıldı. Kalanlar: bölüm/kişi hedefleme, arşivdeki dosyaların silinmesi (saklama süresi KVKK kararı), zararlı yazılım taraması ve kota (kişi belgeleriyle ortak), DOCX desteği, sürüm karşılaştırma.
 - Evrak okundu/onay kayıtlarının saklama süresi (kişisel veri) KVKK avukatına sorulacak.
 - Masraf ilk parça yapıldı (şablon). Kalanlar: tür başına limit ve bütçe, KDV ayrımı, çoklu fiş, döviz, ödeme görevi (firma akışa ekler), muhasebe ya da bordro dışa aktarma, harcama kart/avans mahsubu.
-- İşe giriş/çıkış, raporlar, bordro dışa aktarma, org şeması geliştirmeleri.
+- Süreçler (işe giriş/çıkış listeleri) ilk parça yapıldı. Kalanlar: geciken görevlere hatırlatma, görev yorumu, kişi başına madde ekleme, dış sistem adımları (hesap kapatma, bordro bildirimi), ayrılırken ya da işe girerken kendiliğinden başlatma, mobilde Görevlerim ekranı, ayrılan kişide yönetici görevlerinin devri.
 - Ürün turu (driver.js): kararlı `data-tour` bağlantı noktaları korunmalı.

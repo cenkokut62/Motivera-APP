@@ -50,6 +50,12 @@ const router = createBrowserRouter([
         }),
       },
       {
+        path: "surecler",
+        lazy: async () => ({
+          Component: (await import("./pages/checklists-page")).ChecklistsPage,
+        }),
+      },
+      {
         path: "evrak",
         lazy: async () => ({ Component: (await import("./pages/library-page")).LibraryPage }),
       },
