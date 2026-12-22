@@ -57,6 +57,7 @@ export function AssetsPage() {
   const [mine, setMine] = useState<Mine[]>();
   const [items, setItems] = useState<Item[]>([]);
   const [editing, setEditing] = useState<Partial<Item> | null>(null);
+  const [importing, setImporting] = useState(false);
   const [assigning, setAssigning] = useState<Item | null>(null);
   const [returning, setReturning] = useState<Item | null>(null);
   const [retiring, setRetiring] = useState<Item | null>(null);
@@ -85,10 +86,15 @@ export function AssetsPage() {
       description="Üzerinize zimmetli eşyalar ve firmanın zimmet kalemleri."
       actions={
         manage && (
-          <Button onClick={() => setEditing({})}>
-            <Plus className="size-4" />
-            Yeni kalem
-          </Button>
+          <span className="flex gap-2">
+            <Button variant="secondary" onClick={() => setImporting(true)}>
+              Toplu ekle
+            </Button>
+            <Button onClick={() => setEditing({})}>
+              <Plus className="size-4" />
+              Yeni kalem
+            </Button>
+          </span>
         )
       }
     >
@@ -179,9 +185,18 @@ export function AssetsPage() {
       {editing && (
         <ItemDialog
           item={editing}
+          categories={[...new Set(items.map((a) => a.category).filter((c): c is string => !!c))]}
           onClose={(saved) => {
             setEditing(null);
             if (saved) load();
+          }}
+        />
+      )}
+      {importing && (
+        <ImportDialog
+          onClose={(done) => {
+            setImporting(false);
+            if (done) load();
           }}
         />
       )}
@@ -225,7 +240,15 @@ export function AssetsPage() {
   );
 }
 
-function ItemDialog({ item, onClose }: { item: Partial<Item>; onClose: (saved: boolean) => void }) {
+function ItemDialog({
+  item,
+  categories,
+  onClose,
+}: {
+  item: Partial<Item>;
+  categories: string[];
+  onClose: (saved: boolean) => void;
+}) {
   const panel = usePanel();
   const [tag, setTag] = useState(item.tag ?? "");
   const [name, setName] = useState(item.name ?? "");
@@ -285,13 +308,21 @@ function ItemDialog({ item, onClose }: { item: Partial<Item>; onClose: (saved: b
           </Field>
           <Field label="Kategori (isteğe bağlı)">
             {(p) => (
-              <Input
-                {...p}
-                value={category}
-                maxLength={60}
-                placeholder="Bilgisayar, telefon, araç…"
-                onChange={(e) => setCategory(e.target.value)}
-              />
+              <>
+                <Input
+                  {...p}
+                  value={category}
+                  maxLength={60}
+                  list="asset-categories"
+                  placeholder="Bilgisayar, telefon, araç…"
+                  onChange={(e) => setCategory(e.target.value)}
+                />
+                <datalist id="asset-categories">
+                  {categories.map((c) => (
+                    <option key={c} value={c} />
+                  ))}
+                </datalist>
+              </>
             )}
           </Field>
           <Field label="Seri numarası (isteğe bağlı)">
@@ -449,6 +480,84 @@ function ReturnDialog({ item, onClose }: { item: Item; onClose: (done: boolean) 
             />
           )}
         </Field>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** One item per line: zimmet no; ad; kategori; seri no (the last two optional). Pasted from a spreadsheet works too (tab). */
+function ImportDialog({ onClose }: { onClose: (done: boolean) => void }) {
+  const panel = usePanel();
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
+
+  async function run() {
+    const lines = text
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean);
+    if (lines.length === 0) return;
+    if (lines.length > 200) return toast.error("Tek seferde en çok 200 satır eklenir");
+    setBusy(true);
+    const failed: string[] = [];
+    let added = 0;
+    for (const [i, line] of lines.entries()) {
+      const [tag = "", name = "", category = "", serial = ""] = line
+        .split(/[;\t]/)
+        .map((x) => x.trim());
+      const { error } = await supabase.rpc("save_asset", {
+        p_tenant_id: panel.tenantId,
+        p_id: null,
+        p_tag: tag,
+        p_name: name,
+        p_category: category,
+        p_serial_no: serial,
+        p_note: "",
+      });
+      if (error) failed.push(`Satır ${i + 1}: ${error.message}`);
+      else added += 1;
+    }
+    setBusy(false);
+    setErrors(failed);
+    if (added) toast.success(`${added} kalem eklendi`);
+    if (failed.length === 0) onClose(true);
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose(errors.length > 0)}>
+      <DialogContent
+        title="Toplu kalem ekle"
+        description="Her satıra bir kalem: zimmet numarası; ad; kategori; seri no. Kategori ve seri no boş bırakılabilir. Tablodan kopyalayıp yapıştırabilirsiniz."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => onClose(errors.length > 0)}>
+              Kapat
+            </Button>
+            <Button onClick={() => void run()} disabled={busy || !text.trim()}>
+              Ekle
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <textarea
+            aria-label="Kalem listesi"
+            className="min-h-40 w-full rounded-md border border-border bg-background p-2 font-mono text-sm"
+            placeholder={
+              "Z-0101; Dizüstü bilgisayar; Bilgisayar; SN12345\nZ-0102; İş telefonu; Telefon;"
+            }
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+          {errors.length > 0 && (
+            <ul className="text-sm text-danger">
+              {errors.map((e) => (
+                <li key={e}>{e}</li>
+              ))}
+            </ul>
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   );
