@@ -1,7 +1,7 @@
 ---
 title: KVKK Aydınlatma Metni
-version: 1.0
-updated: 14 Aralık 2026
+version: 1.1
+updated: 22 Aralık 2026
 ---
 
 Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi ve Aydınlatma Yükümlülüğünün Yerine Getirilmesinde Uyulacak Usul ve Esaslar Hakkında Tebliğ uyarınca, Motivera'ya kayıt olan veya motivera.app'i ziyaret eden kişileri bilgilendirmek amacıyla hazırlanmıştır.
@@ -35,6 +35,8 @@ Firmaların personeline ait veriler (izin, avans, talep, belge vb.) farklıdır.
 
 Kimlik numarası (TCKN), IBAN, sağlık verisi gibi özel nitelikli veya hassas veriler kayıt sırasında istenmez.
 
+Bu metin yalnızca bilgilendirme amaçlıdır; bir onay veya rıza beyanı değildir. Kullanım Koşulları'nın kabulü ve ticari elektronik ileti izni ayrı ayrı alınır; hiçbiri bu metnin okunmasına veya kabulüne bağlı değildir.
+
 ## 4. Verilerin toplanma yöntemi
 
 Verileriniz; kayıt formu, web paneli kullanımı, e-posta ve destek yazışmaları, çerezler ve benzeri teknolojiler yoluyla elektronik ortamda toplanır. Çerezler ve benzeri teknolojiler için [Çerez Politikamıza](/cerez-politikasi) bakınız.
@@ -47,7 +49,7 @@ Verileriniz, yukarıdaki amaçlarla sınırlı olarak şu alıcı gruplarına ak
 - **Yetkili kamu kurum ve kuruluşları, yargı mercileri:** mevzuattan doğan yükümlülükler çerçevesinde.
 - **Profesyonel danışmanlar:** hukuk, mali müşavirlik, denetim gibi hizmet alınan kişiler; gizlilik yükümlülüğü altında.
 
-Yukarıdaki hizmet sağlayıcıların bir kısmı verileri Türkiye dışında işleyebilir. Yurt dışına aktarım, KVKK m.9 uyarınca yeterlilik kararı, uygun güvenceler (standart sözleşme vb.) veya diğer yasal şartlardan birine dayanılarak yapılır.
+Yukarıdaki hizmet sağlayıcıların bir kısmı verileri Türkiye dışında işleyebilir. Yurt dışına aktarım, 6698 sayılı Kanun'un 9. maddesine (2 Mart 2024 tarihli 7499 sayılı Kanun ile değişik hali) uygun olarak yapılır: önce yeterlilik kararına; bu yoksa Kurulca ilan edilen standart sözleşme, bağlayıcı şirket kuralları veya yazılı taahhütname gibi uygun güvencelere; bunlar da yoksa yalnızca arızi nitelikteki, kanunda sayılan hallere dayanılır. Standart sözleşmeye dayanılması halinde sözleşme, imzalanmasından itibaren beş iş günü içinde Kişisel Verileri Koruma Kurumu'na bildirilir.
 
 ## 6. Saklama süresi
 
@@ -80,4 +82,4 @@ Taleplerinizi, Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ'e u
 - Yazılı olarak: Patlangıç Mah. 334/1 (PTL) Sk. Kaya Suit Sitesi B Blok No: 13B İç Kapı No: 2 Fethiye / Muğla
 - E-posta ile: kvkk@motivera.app (kimliğinizi doğrulamamıza yardımcı olacak bilgileri ekleyiniz)
 
-Başvurunuz, talebin niteliğine göre en geç otuz gün içinde sonuçlandırılır. İşlemin ayrıca bir maliyet gerektirmesi halinde Kurul tarafından belirlenen tarifedeki ücret talep edilebilir. Yanıttan memnun kalmamanız halinde, yanıtı öğrendiğiniz tarihten itibaren otuz gün içinde Kişisel Verileri Koruma Kurumu'na şikâyette bulunma hakkınız saklıdır.
+Başvurunuz, talebin niteliğine göre en geç otuz gün içinde sonuçlandırılır. İşlemin ayrıca bir maliyet gerektirmesi halinde Kurul tarafından belirlenen tarifedeki ücret talep edilebilir. Başvurunuza verilen yanıtı yetersiz bulmanız, süresinde yanıt verilmemesi veya başvurunuzun reddedilmesi halinde; yanıtı öğrendiğiniz tarihten itibaren otuz gün içinde ve her halde başvuru tarihinden itibaren altmış gün içinde Kişisel Verileri Koruma Kurumu'na şikâyette bulunma hakkınız saklıdır (6698 sayılı Kanun m.14).

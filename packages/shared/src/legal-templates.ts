@@ -10,43 +10,58 @@ export const LEGAL_TEXT_LABELS: Record<LegalTextKind, string> = {
 
 const PRIVACY_NOTICE = `{{firma}} ÇALIŞAN KİŞİSEL VERİLERİNİN İŞLENMESİNE İLİŞKİN AYDINLATMA METNİ
 
-Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi uyarınca, veri sorumlusu sıfatıyla {{firma}} ("Şirket") tarafından çalışanlarımızı bilgilendirmek için hazırlanmıştır.
+Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi ve Aydınlatma Yükümlülüğünün Yerine Getirilmesinde Uyulacak Usul ve Esaslar Hakkında Tebliğ uyarınca, veri sorumlusu sıfatıyla {{firma}} ("Şirket") tarafından çalışanlarımızı bilgilendirmek için hazırlanmıştır. Bu metin yalnızca bilgilendirme amaçlıdır; bir onay veya rıza beyanı değildir. İşlemelerin hiçbiri bu metnin kabulüne bağlı değildir.
 
 1. Veri sorumlusu
 {{firma}}
 Adres: [Şirket adresi]
-İletişim: [KVKK başvuruları için e-posta adresi]
+KVKK başvuruları için iletişim: [KVKK başvuruları için e-posta adresi]
 
 2. İşlenen kişisel veriler
-Kimlik (ad, soyad, T.C. kimlik numarası, doğum tarihi), iletişim (telefon, e-posta, adres), özlük (sicil numarası, pozisyon, departman, işe giriş tarihi, sözleşme türü), eğitim ve yetkinlik (öğrenim, yabancı dil, sertifika), finans (ücret, banka hesap bilgisi; yalnızca bordro ve ödeme işlemleri için), acil durumda aranacak kişi bilgileri, izin, avans ve talep kayıtları, mobil uygulama ve panel kullanım kayıtları (giriş zamanı, IP adresi).
+Kimlik (ad, soyad, T.C. kimlik numarası, doğum tarihi), iletişim (telefon, e-posta, adres), özlük ve istihdam (sicil numarası, pozisyon, departman, işe giriş tarihi, sözleşme türü), eğitim ve yetkinlik (öğrenim, yabancı dil, sertifika), finans (ücret, banka hesap bilgisi; yalnızca bordro ve ödeme işlemleri için), acil durumda aranacak kişi bilgileri, izin, avans, talep, zimmet ve belge kayıtları, mobil uygulama ve panel kullanım kayıtları (giriş zamanı, IP adresi).
+Şirket'in bu özellikleri etkinleştirmesi halinde özel nitelikli kişisel verileriniz de (engellilik durumu, kan grubu, sağlık muayenesi tarihi) işlenebilir; bunlar 5. bölümde ayrıca açıklanmıştır.
 
 3. İşleme amaçları
-İş sözleşmesinin kurulması ve ifası; ücret, izin, avans ve diğer özlük işlemlerinin yürütülmesi; iş sağlığı ve güvenliği, SGK ve vergi mevzuatından doğan yükümlülüklerin yerine getirilmesi; şirket içi onay ve iletişim süreçlerinin yürütülmesi; bilgi güvenliğinin sağlanması; yetkili kurumların taleplerinin karşılanması.
+İş sözleşmesinin kurulması ve ifası; ücret, izin, avans ve diğer özlük işlemlerinin yürütülmesi; iş sağlığı ve güvenliği, SGK ve vergi mevzuatından doğan yükümlülüklerin yerine getirilmesi; şirket içi onay, talep ve iletişim süreçlerinin yürütülmesi; zimmet ve belge yönetimi; bilgi güvenliğinin sağlanması; yetkili kurumların taleplerinin karşılanması.
 
 4. Hukuki sebepler
-Verileriniz KVKK m.5/2 kapsamında; kanunlarda açıkça öngörülmesi (a), iş sözleşmesinin kurulması ve ifası (c), Şirket'in hukuki yükümlülüğünü yerine getirmesi (ç), bir hakkın tesisi, kullanılması veya korunması (e) ve meşru menfaat (f) sebeplerine dayanılarak işlenir. Sağlık ve engellilik gibi özel nitelikli verileriniz yalnızca ayrıca vereceğiniz açık rızayla veya kanunda öngörülen hallerde işlenir.
+Kişisel verileriniz KVKK m.5/2 kapsamında; kanunlarda açıkça öngörülmesi (a), iş sözleşmesinin kurulması veya ifasıyla doğrudan ilgili olması (c), Şirket'in hukuki yükümlülüğünü yerine getirmesi (ç), bir hakkın tesisi, kullanılması veya korunması (e) ve ilgili kişinin temel hak ve özgürlüklerine zarar vermemek kaydıyla Şirket'in meşru menfaati (f) sebeplerine dayanılarak işlenir.
 
-5. Aktarım
-Verileriniz, amaçlarla sınırlı olarak; yasal yükümlülükler kapsamında SGK, Gelir İdaresi Başkanlığı ve diğer yetkili kamu kurumlarına, ücret ödemeleri için bankalara, iş sağlığı ve güvenliği hizmeti alınan kuruluşlara ve İK süreçlerini yürüttüğümüz Motivera yazılım hizmetini sağlayan Cera Bilgi ve İletişim Hizmetleri Ltd. Şti.'ne (veri işleyen sıfatıyla) aktarılabilir. [Yurt dışına aktarım varsa burada belirtin.]
+5. Özel nitelikli kişisel veriler
+Sağlık ve engellilik gibi özel nitelikli verilerinizin işlenmesi KVKK m.6 uyarınca kural olarak yasaktır. Bu veriler yalnızca; kanunlarda açıkça öngörülmesi, istihdam ve iş sağlığı ve güvenliği ile sosyal güvenlik alanlarındaki hukuki yükümlülüklerin yerine getirilmesi için zorunlu olması veya ayrıca vereceğiniz açık rıza hallerinde işlenir. Her durumda Kişisel Verileri Koruma Kurulu'nun belirlediği yeterli önlemler alınır: bu veriler şifreli saklanır ve yalnızca yetkili kişilerce görülebilir. Açık rıza ayrı bir metinle ve bu aydınlatmadan bağımsız olarak istenir; rıza vermemeniz iş ilişkinizi etkilemez.
 
-6. Toplama yöntemi
-Verileriniz işe giriş sürecinde sizden, Şirket'in İK birimi tarafından ve Motivera mobil uygulaması ile panel üzerinden elektronik olarak toplanır.
+6. Aktarım
+Verileriniz, amaçlarla sınırlı olarak; yasal yükümlülükler kapsamında SGK, Gelir İdaresi Başkanlığı ve diğer yetkili kamu kurumlarına, ücret ödemeleri için bankalara, iş sağlığı ve güvenliği hizmeti alınan kuruluşlara ve İK süreçlerini yürüttüğümüz Motivera yazılım hizmetini sağlayan Cera Bilgi ve İletişim Hizmetleri Limited Şirketi'ne (veri işleyen sıfatıyla) aktarılabilir. [Başka alıcılar varsa burada belirtin.]
+Motivera hizmetinin altyapısı Almanya'da (Frankfurt) bulunan sunucularda işlenir ve bazı alt hizmet sağlayıcıları Türkiye dışındadır; yurt dışına aktarım KVKK m.9 hükümlerine (yeterlilik kararı, uygun güvenceler veya kanunda sayılan diğer haller) uygun olarak yapılır. [Şirket'in kendi yurt dışı aktarımı varsa burada belirtin.]
 
-7. Saklama süresi
-Verileriniz iş ilişkisi süresince ve sona ermesinden sonra ilgili mevzuatta öngörülen süreler boyunca saklanır, sürenin dolmasıyla silinir, yok edilir veya anonim hale getirilir.
+7. Toplama yöntemi
+Verileriniz işe giriş sürecinde sizden, Şirket'in İK birimi tarafından ve Motivera mobil uygulaması ile panel üzerinden elektronik ortamda ve gerektiğinde yazılı olarak toplanır. Toplamanın hukuki sebepleri 4. ve 5. bölümlerde belirtilmiştir.
 
-8. Haklarınız
-KVKK m.11 uyarınca; verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, işlenme amacını ve amaca uygun kullanılıp kullanılmadığını öğrenme, aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini, şartları oluştuğunda silinmesini veya yok edilmesini isteme, bu işlemlerin aktarılan üçüncü kişilere bildirilmesini isteme, münhasıran otomatik sistemlerle analiz sonucu aleyhinize bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zarara uğramanız halinde zararın giderilmesini talep etme haklarına sahipsiniz. Başvurularınızı [başvuru yöntemi: e-posta adresi veya yazılı başvuru adresi] üzerinden iletebilirsiniz.`;
+8. Saklama süresi
+Verileriniz iş ilişkisi süresince ve sona ermesinden sonra ilgili mevzuatta öngörülen süreler boyunca saklanır, sürenin dolmasıyla silinir, yok edilir veya anonim hale getirilir. [Şirket'in belirlediği saklama süresi varsa burada belirtin.]
+
+9. Haklarınız ve başvuru
+KVKK m.11 uyarınca; verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, işlenme amacını ve amaca uygun kullanılıp kullanılmadığını öğrenme, yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini isteme, KVKK m.7 çerçevesinde silinmesini veya yok edilmesini isteme, bu işlemlerin aktarılan üçüncü kişilere bildirilmesini isteme, münhasıran otomatik sistemlerle analiz sonucu aleyhinize bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zarara uğramanız halinde zararın giderilmesini talep etme haklarına sahipsiniz.
+Başvurularınızı Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ'e uygun olarak yazılı veya [başvuru yöntemi: e-posta adresi veya yazılı başvuru adresi] üzerinden iletebilirsiniz. Başvurunuz en geç otuz gün içinde sonuçlandırılır. Yanıtı yetersiz bulmanız, süresinde yanıt verilmemesi veya başvurunuzun reddedilmesi halinde, yanıtı öğrendiğiniz tarihten itibaren otuz gün içinde ve her halde başvuru tarihinden itibaren altmış gün içinde Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsiniz (KVKK m.14).`;
 
 const SPECIAL_CONSENT = `{{firma}} ÖZEL NİTELİKLİ KİŞİSEL VERİLER İÇİN AÇIK RIZA METNİ
 
-Çalışan aydınlatma metnini okudum. Aşağıdaki özel nitelikli kişisel verilerimin, {{firma}} tarafından belirtilen amaçlarla işlenmesine açık rızam ile onay veriyorum.
+Bu metin, çalışan aydınlatma metninden ayrıdır ve 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") m.6 kapsamında {{firma}} ("Şirket") tarafından açık rızanızı almak için hazırlanmıştır. Aydınlatma metnini ayrıca okuduğunuzu ve bu rızayı belirli bir konuya ilişkin, bilgilendirilmiş olarak ve özgür iradenizle verdiğinizi kabul edersiniz.
 
-İşlenecek veriler: engellilik durumu ve oranı, kan grubu, periyodik sağlık muayenesi tarihi.
+1. Rıza verdiğiniz veriler
+Engellilik durumu ve oranı, kan grubu, periyodik sağlık muayenesi tarihi.
 
-Amaç: iş sağlığı ve güvenliği önlemlerinin alınması, acil durumlarda sağlık hizmetine hızlı erişim, engelli çalışanlara yönelik yasal hak ve düzenlemelerin uygulanması. [Gerekirse ek amaç]
+2. Amaç
+İş sağlığı ve güvenliği önlemlerinin alınması, acil durumlarda sağlık hizmetine hızlı erişim, engelli çalışanlara yönelik yasal hak ve düzenlemelerin uygulanması. [Gerekirse ek amaç]
 
-Bu veriler şifreli saklanır ve yalnızca yetkili İK çalışanları tarafından görülebilir. Rıza vermemeniz iş ilişkinizi etkilemez. Rızanızı dilediğiniz zaman mobil uygulamadan geri alabilirsiniz; geri aldığınızda kayıtlı değerler silinir.`;
+3. Verilerin korunması ve aktarımı
+Bu veriler şifreli saklanır ve yalnızca yetkili İK çalışanları tarafından, gerektiği ölçüde görülebilir. Yukarıdaki amaçlar dışında kullanılmaz; yasal bir zorunluluk veya izniniz olmadıkça üçüncü kişilere aktarılmaz.
+
+4. Rızanızın sonuçları ve geri alma
+Rıza vermemeniz veya sonradan geri almanız iş ilişkinizi, haklarınızı ve sizinle ilgili kararları etkilemez. Rızanızı dilediğiniz zaman mobil uygulamadan geri alabilirsiniz; geri aldığınızda kayıtlı değerler silinir. Geri alma, geri alma anına kadar yapılan işlemelerin hukuka uygunluğunu etkilemez.
+
+5. Rıza beyanı
+Yukarıda belirtilen özel nitelikli kişisel verilerimin, belirtilen amaçlarla {{firma}} tarafından işlenmesine açık rızam ile onay veriyorum.`;
 
 const TEMPLATES: Record<LegalTextKind, string> = {
   privacy_notice: PRIVACY_NOTICE,
