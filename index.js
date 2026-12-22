@@ -37851,6 +37851,7 @@ var TEXT = {
   document_expiring: (t) => ["Evrak ge\xE7erlilik s\xFCresi", t],
   document_reminder: (t) => ["Okuman\u0131z gereken evrak (hat\u0131rlatma)", t],
   checklist_task: (t) => ["Size yeni g\xF6rev atand\u0131", t],
+  checklist_overdue: (t) => ["Geciken g\xF6revleriniz var", t],
   document_ack: (t) => ["Okuman\u0131z gereken evrak", t],
   asset_assigned: (t) => ["Size zimmet verildi", t],
   announcement_reminder: (t) => ["Duyuru hat\u0131rlatmas\u0131", t],
