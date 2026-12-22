@@ -199,7 +199,14 @@ Onay yorumları geçmişte yoktur (yalnızca onaylayıcılar ve `flows.view` sah
 
 `rpc('employee_leave', { p_employee_id })` kişinin izin durumunu tek satır döner (kendi kartı ya da `employees.leave.view` yetkisi; aksi `42501`): `balance` (kalan gün), `accrued` (hak edilen), `adjusted` (başlangıç ve düzeltmeler), `used` (kullanılan), `annual_days` (bir sonraki yıl dönümünde kazanılacak gün), `next_accrual_on`, `hire_date`. Gün sayıları ondalıklı olabilir (yarım gün: 0,5). `hire_date` boşsa hakediş hesaplanmaz, `accrued` 0 gelir; uygulama "işe giriş tarihi girilmemiş" demeli. Hesap kuralı: karar dokümanı §10. İzin talebi `request_flows` içinde "Yıllık izin talebi" akışıyla gelir (firma şablonu kopyalayıp yayınladıysa): form alanları `tarih` (`date_range`, `{from, to}`), `sure` (`list`: `"Tam gün"` ya da `"Yarım gün"`) ve isteğe bağlı `aciklama`. Yarım gün tek bir tarih ister. Sunucu doğrular, kural ihlalinde talep reddedilir (`my_requests` → Reddedildi; nedeni `request_timeline` içindeki `rules_failed` olayının `violations` listesinde: "Kalan izin yeterli", "Seçilen tarihlerde iş günü var" gibi). Gün sayımı ve bakiye sunucudadır; mobil yalnızca önizleme için `employee_leave` bakiyesini gösterebilir. Onaylanınca `leave_entries` içine `used` satırı düşer ve `employee_leave.balance` azalır. Kayıt geçmişi için `leave_entries` okunur (yukarıdaki tablo).
 
-### Evrak (2026-12-22)
+### Süreçler: görevlerim (2026-12-22)
+
+- `rpc('my_checklist_tasks', {p_tenant_id})`: bana atanan açık görevler (ve İK yetkisi varsa ortak İK görevleri): `id, title, due_on, kind ('onboarding'|'offboarding'), person_name, overdue, shared`. Yönetici maddesi yöneticisi olmayan kişide İK'ya düşer.
+- `rpc('complete_checklist_task', {p_task_id, p_done})`: görevi işaretler ya da geri alır (`42501`: görev sizin değil; `22023`: kendiliğinden izlenen madde ya da kapalı liste).
+- Bildirim `kind: 'checklist_task'`, `data: {title: 'N görev', run_id}`; push başlığı "Size yeni görev atandı", gövde "N görev". Dokunulunca Görevlerim ekranını açın. Liste kapanınca bildirim okundu olur.
+- Listeleri hazırlama, başlatma ve izleme yalnızca web panelindedir.
+
+## Evrak (2026-12-22)
 
 - `rpc('my_documents', {p_tenant_id})`: etkin evraklar: `id, title, category, description, requires_ack, valid_until, version, file_path, file_name, size_bytes, updated_at, acked_at`. Onay isteyen ve `acked_at` boş olanlar önde gelir. Hesabı olmayan ya da ayrılmış kişide `42501`.
 - Dosya: özel `library` Storage alanı, `supabase.storage.from('library').createSignedUrl(file_path, 120)` (kişinin kendi oturumuyla; yalnızca kendi firmasının dosyası okunur). Yalnızca PDF.
@@ -282,6 +289,8 @@ Taleplerim (`my_requests`, her satırda `request_timeline` geçmişi), Yeni tale
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-22** — Süreçler: `rpc('my_checklist_tasks')`, `rpc('complete_checklist_task')`, bildirim türü `checklist_task`. Geriye uyumlu.
 
 - **2026-12-22** — Masraf: yeni akış şablonu "Masraf talebi" mevcut talep formunu kullanır (liste, tarih, tutar, dosya, metin alanları); mobilde ek iş yok, fatura fotoğrafı mevcut dosya alanıyla yüklenir. Geriye uyumlu.
 

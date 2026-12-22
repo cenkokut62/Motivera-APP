@@ -71,6 +71,10 @@ export const PERMISSIONS = {
     module: "documents",
     label: "Evrak kütüphanesini yönet ve onay raporunu gör",
   },
+  "checklists.manage": {
+    module: "checklists",
+    label: "İşe giriş ve işten çıkış listelerini hazırla, başlat ve izle",
+  },
   "assets.manage": { module: "assets", label: "Zimmet kalemlerini yönet, zimmet ver ve iade al" },
   "employees.fields.manage": {
     module: "employees",
