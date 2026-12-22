@@ -37738,7 +37738,14 @@ async function deliverPush(row, deps) {
         to,
         title: text[0],
         body: text[1],
-        data: { kind: row.kind, runId: row.runId, tenant: row.tenantSlug }
+        data: {
+          kind: row.kind,
+          runId: row.runId,
+          tenant: row.tenantSlug,
+          // announcement: opens that announcement; celebration: birthday | hire | anniversary
+          ...row.announcementId ? { announcementId: row.announcementId } : {},
+          ...row.celebration ? { celebration: row.celebration } : {}
+        }
       }))
     );
     for (const [i, r] of results.entries()) if (r === "dead") await deps.dropToken(row.tokens[i]);
@@ -47233,6 +47240,8 @@ function createSupabaseOutboxBackend(url2, secretKey) {
         id: r.id,
         kind: r.kind,
         decision: r.data?.decision,
+        announcementId: r.data?.announcement_id,
+        celebration: r.data?.celebration,
         tokens: r.tokens,
         tenantSlug: r.tenant_slug,
         runId: r.run_id,
