@@ -1272,11 +1272,11 @@ var require_serializer = __commonJS({
         var _a3;
         return buffer instanceof ArrayBuffer || ((_a3 = buffer === null || buffer === void 0 ? void 0 : buffer.constructor) === null || _a3 === void 0 ? void 0 : _a3.name) === "ArrayBuffer";
       }
-      _pick(obj, keys2) {
+      _pick(obj, keys3) {
         if (!obj || typeof obj !== "object") {
           return {};
         }
-        return Object.fromEntries(Object.entries(obj).filter(([key]) => keys2.includes(key)));
+        return Object.fromEntries(Object.entries(obj).filter(([key]) => keys3.includes(key)));
       }
     };
     Serializer.DEFAULT_METADATA_KEYS = ["persist"];
@@ -3664,20 +3664,20 @@ var require_RealtimePostgresFilterBuilder = __commonJS({
         return this.add(column, "in", values);
       }
       /** Match rows where `column` matches the case-sensitive `pattern` (`column=like.pattern`). */
-      like(column, pattern) {
-        return this.add(column, "like", pattern);
+      like(column, pattern2) {
+        return this.add(column, "like", pattern2);
       }
       /** Match rows where `column` matches the case-insensitive `pattern` (`column=ilike.pattern`). */
-      ilike(column, pattern) {
-        return this.add(column, "ilike", pattern);
+      ilike(column, pattern2) {
+        return this.add(column, "ilike", pattern2);
       }
       /** Match rows where `column` matches the POSIX regex `pattern` (`column=match.pattern`). */
-      match(column, pattern) {
-        return this.add(column, "match", pattern);
+      match(column, pattern2) {
+        return this.add(column, "match", pattern2);
       }
       /** Match rows where `column` matches the case-insensitive POSIX regex `pattern` (`column=imatch.pattern`). */
-      imatch(column, pattern) {
-        return this.add(column, "imatch", pattern);
+      imatch(column, pattern2) {
+        return this.add(column, "imatch", pattern2);
       }
       /**
        * Match rows where `column` `IS` the given value (`column=is.null`).
@@ -15422,10 +15422,10 @@ var handleParsingAllValues = (form, key, value) => {
 var handleParsingNestedValues = (form, key, value, state) => {
   if (/(?:^|\.)(?:__proto__|constructor\.prototype)\./.test(key)) return;
   let nestedForm = form;
-  const keys2 = key.split(".", 34);
-  if (keys2.length > 33) throwNestingLimitExceeded();
-  keys2.forEach((key2, index) => {
-    if (index === keys2.length - 1) nestedForm[key2] = value;
+  const keys3 = key.split(".", 34);
+  if (keys3.length > 33) throwNestingLimitExceeded();
+  keys3.forEach((key2, index) => {
+    if (index === keys3.length - 1) nestedForm[key2] = value;
     else {
       if (!nestedForm[key2] || typeof nestedForm[key2] !== "object" || Array.isArray(nestedForm[key2]) || nestedForm[key2] instanceof File) {
         if (state.count++ >= MAX_NESTED_OBJECTS) throwNestingLimitExceeded();
@@ -15626,8 +15626,8 @@ var HonoRequest = class {
   }
   #getAllDecodedParams() {
     const decoded = {};
-    const keys2 = Object.keys(this.#matchResult[0][this.routeIndex]?.[1] ?? {});
-    for (const key of keys2) {
+    const keys3 = Object.keys(this.#matchResult[0][this.routeIndex]?.[1] ?? {});
+    for (const key of keys3) {
       const value = this.#getParamValue(this.#matchResult[0][this.routeIndex][1][key]);
       if (value !== void 0) decoded[key] = tryDecodeURIComponent(value);
     }
@@ -15659,12 +15659,12 @@ var HonoRequest = class {
     if (cached2) return cached2;
     const contentType2 = raw2.headers.get("content-type");
     if (key === "text") return bodyCache.text ??= !bodyCache.arrayBuffer && contentType2 && utf8TextRegex.test(contentType2) ? raw2.text() : this.#cachedBody("arrayBuffer").then((buffer) => new TextDecoder().decode(buffer));
-    const bytes = bodyCache.arrayBuffer ??= bodyCache.text ? bodyCache.text.then((text) => new TextEncoder().encode(text).buffer) : raw2.arrayBuffer();
+    const bytes = bodyCache.arrayBuffer ??= bodyCache.text ? bodyCache.text.then((text2) => new TextEncoder().encode(text2).buffer) : raw2.arrayBuffer();
     if (key === "arrayBuffer") return bytes;
     return bodyCache[key] ??= bytes.then((buffer) => new Response(buffer, { headers: contentType2 ? { "Content-Type": contentType2 } : void 0 })[key]());
   };
   json() {
-    return this.#cachedBody("text").then((text) => JSON.parse(text));
+    return this.#cachedBody("text").then((text2) => JSON.parse(text2));
   }
   text() {
     return this.#cachedBody("text");
@@ -15878,8 +15878,8 @@ var Context = class {
     return (data, arg, headers) => this.#newResponse(data, arg, headers);
   }
   get text() {
-    return (text, arg, headers) => {
-      return !this.#preparedHeaders && !this.#status && !arg && !headers && !this.finalized ? new Response(text) : this.#newResponse(text, arg, setDefaultContentType(TEXT_PLAIN, headers));
+    return (text2, arg, headers) => {
+      return !this.#preparedHeaders && !this.#status && !arg && !headers && !this.finalized ? new Response(text2) : this.#newResponse(text2, arg, setDefaultContentType(TEXT_PLAIN, headers));
     };
   }
   get json() {
@@ -16202,11 +16202,11 @@ var Node = class Node2 {
   #index;
   #varIndex;
   #children = createNullObject();
-  insert(tokens, index, paramMap, context, keys2) {
+  insert(tokens, index, paramMap, context, keys3) {
     let node2 = this;
     for (let i = 0, len = tokens.length; i < len; i++) {
       const token = tokens[i];
-      const pattern = token.length === 1 ? token === "*" ? i === len - 1 ? [
+      const pattern2 = token.length === 1 ? token === "*" ? i === len - 1 ? [
         "",
         "",
         ONLY_WILDCARD_REG_EXP_STR
@@ -16224,17 +16224,17 @@ var Node = class Node2 {
         TAIL_WILDCARD_REG_EXP_STR
       ] : token.match(/^\:([^\{\}]+)(?:\{(.+)\})?$/);
       let nextNode;
-      if (pattern) {
-        const name = pattern[1];
-        let regexpStr = pattern[2] || "[^/]+";
-        if (name && pattern[2]) {
+      if (pattern2) {
+        const name = pattern2[1];
+        let regexpStr = pattern2[2] || "[^/]+";
+        if (name && pattern2[2]) {
           if (regexpStr.startsWith("^")) throw PATH_ERROR;
           if (new RegExp(regexpStr).test("")) throw PATH_ERROR;
           regexpStr = regexpStr.replace(/^\((?!\?)(?=[^)]+\)$)/, "(?:");
           if (/\((?!\?:)/.test(regexpStr)) throw PATH_ERROR;
           if (regexpStr.length === 1 && regExpMetaChars.has(regexpStr)) throw PATH_ERROR;
         }
-        keys2.push(regexpStr);
+        keys3.push(regexpStr);
         nextNode = node2.#children[regexpStr];
         if (!nextNode) {
           if (regexpStr !== "[^]*" && (regexpStr !== "(?:|/[^]*)" || node2.#children["[^/]*"])) {
@@ -16247,7 +16247,7 @@ var Node = class Node2 {
           paramMap.push([name, nextNode.#varIndex]);
         }
       } else {
-        keys2.push(token);
+        keys3.push(token);
         nextNode = node2.#children[token];
         if (!nextNode) {
           for (const k in node2.#children) if (k.length > 1 && k !== "[^]*" && k !== "(?:|/[^]*)") throw PATH_ERROR;
@@ -16279,13 +16279,13 @@ var Trie = class {
   #index = 0;
   paths = createNullObject();
   insert(path, isStatic) {
-    const keys2 = [];
+    const keys3 = [];
     if (isStatic) {
-      this.#root.insert(path.split(""), -1, [], this.#context, keys2);
+      this.#root.insert(path.split(""), -1, [], this.#context, keys3);
       this.paths[path] = [
         -1,
         [],
-        keys2
+        keys3
       ];
       return;
     }
@@ -16311,11 +16311,11 @@ var Trie = class {
         break;
       }
     }
-    this.#root.insert(tokens, this.#index, paramAssoc, this.#context, keys2);
+    this.#root.insert(tokens, this.#index, paramAssoc, this.#context, keys3);
     this.paths[path] = [
       this.#index++,
       paramAssoc,
-      keys2
+      keys3
     ];
   }
   buildRegExp() {
@@ -16348,8 +16348,8 @@ var Trie = class {
 };
 
 // ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/router/reg-exp-router/router.js
-function endsWithWildcard(keys2) {
-  const tail = keys2[keys2.length - 1];
+function endsWithWildcard(keys3) {
+  const tail = keys3[keys3.length - 1];
   return tail === "[^]*" || tail === "(?:|/[^]*)";
 }
 function covers(wildcard, target) {
@@ -16413,9 +16413,9 @@ var RegExpRouter = class {
     });
     const wildcards = Object.keys(own2).filter((p) => endsWithWildcard(trie.paths[p][2]));
     for (const path in trie.paths) {
-      const [index, , keys2] = trie.paths[path];
+      const [index, , keys3] = trie.paths[path];
       const indexes = [...own2[path]];
-      for (const p of wildcards) if (p !== path && covers(trie.paths[p][2], keys2)) indexes.push(...own2[p]);
+      for (const p of wildcards) if (p !== path && covers(trie.paths[p][2], keys3)) indexes.push(...own2[p]);
       const data = indexes.sort((a, b) => a - b).map((i) => entries[i]);
       if (index === -1) {
         const last = Math.max(-1, ...data.flatMap(([, map2]) => Object.values(map2)));
@@ -16493,16 +16493,16 @@ var Node3 = class Node4 {
     let i = 0;
     for (const p of parts) {
       const nextP = parts[++i];
-      const pattern = getPattern(p, nextP) || (p && p.indexOf("*") === p.length - 1 ? p : null);
-      const isParam = Array.isArray(pattern);
-      const key = isParam ? pattern[0] : pattern || p;
+      const pattern2 = getPattern(p, nextP) || (p && p.indexOf("*") === p.length - 1 ? p : null);
+      const isParam = Array.isArray(pattern2);
+      const key = isParam ? pattern2[0] : pattern2 || p;
       const child = curNode.#children[key] ||= new Node4();
-      if (pattern && !child.#pattern) {
-        child.#pattern = pattern;
+      if (pattern2 && !child.#pattern) {
+        child.#pattern = pattern2;
         curNode.#patterns.push(child);
       }
       curNode = child;
-      if (isParam) possibleKeys.add(pattern[1]);
+      if (isParam) possibleKeys.add(pattern2[1]);
     }
     const methodMap = createNullObject();
     methodMap[method] = {
@@ -16549,12 +16549,12 @@ var Node3 = class Node4 {
           } else tempNodes.push(nextNode);
         }
         for (const child of node2.#patterns) {
-          const pattern = child.#pattern;
+          const pattern2 = child.#pattern;
           const params = node2.#params === emptyParams ? {} : { ...node2.#params };
-          if (typeof pattern === "string") {
-            if (pattern === "*" || part.startsWith(pattern.slice(0, -1))) {
+          if (typeof pattern2 === "string") {
+            if (pattern2 === "*" || part.startsWith(pattern2.slice(0, -1))) {
               this.#pushHandlerSets(handlerSets, child, method, node2.#params);
-              if (pattern !== "*" || part !== "") {
+              if (pattern2 !== "*" || part !== "") {
                 if (isLast && child.#children["*"]) this.#pushHandlerSets(handlerSets, child.#children["*"], method, node2.#params);
                 child.#params = params;
                 tempNodes.push(child);
@@ -16562,7 +16562,7 @@ var Node3 = class Node4 {
             }
             continue;
           }
-          const [, name, matcher] = pattern;
+          const [, name, matcher] = pattern2;
           if (!part && matcher === true) continue;
           if (matcher !== true) {
             if (!partOffsets) {
@@ -17599,9 +17599,9 @@ function putProp(target, key, value) {
   else
     target[key] = value;
 }
-function mirrorShape(target, source, keys2, wrap) {
+function mirrorShape(target, source, keys3, wrap) {
   const raw2 = sourceShape(source);
-  for (const key of keys2) {
+  for (const key of keys3) {
     const desc = Object.getOwnPropertyDescriptor(raw2, key);
     if (!desc.enumerable)
       continue;
@@ -17642,12 +17642,12 @@ function getElementAtPath(obj, path) {
   return path.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
-  const keys2 = Object.keys(promisesObj);
-  const promises = keys2.map((key) => promisesObj[key]);
+  const keys3 = Object.keys(promisesObj);
+  const promises = keys3.map((key) => promisesObj[key]);
   return Promise.all(promises).then((results) => {
     const resolvedObj = {};
-    for (let i = 0; i < keys2.length; i++) {
-      resolvedObj[keys2[i]] = results[i];
+    for (let i = 0; i < keys3.length; i++) {
+      resolvedObj[keys3[i]] = results[i];
     }
     return resolvedObj;
   });
@@ -17869,15 +17869,15 @@ function pick(schema, mask) {
 }
 function maskedKeys(schema, mask) {
   const raw2 = sourceShape(schema);
-  const keys2 = [];
+  const keys3 = [];
   for (const key of Reflect.ownKeys(mask)) {
     if (!Object.getOwnPropertyDescriptor(raw2, key)?.enumerable) {
       throw new Error(`Unrecognized key: "${String(key)}"`);
     }
     if (mask[key])
-      keys2.push(key);
+      keys3.push(key);
   }
-  return keys2;
+  return keys3;
 }
 function omit(schema, mask) {
   const currDef = schema._zod.def;
@@ -19256,8 +19256,8 @@ var $ZodCheckUpperCase = /* @__PURE__ */ $constructor("$ZodCheckUpperCase", (ins
 var $ZodCheckIncludes = /* @__PURE__ */ $constructor("$ZodCheckIncludes", (inst, def) => {
   $ZodCheck.init(inst, def);
   const escapedRegex = escapeRegex(def.includes);
-  const pattern = new RegExp(typeof def.position === "number" ? `^.{${def.position},}${escapedRegex}` : escapedRegex);
-  def.pattern = pattern;
+  const pattern2 = new RegExp(typeof def.position === "number" ? `^.{${def.position},}${escapedRegex}` : escapedRegex);
+  def.pattern = pattern2;
   inst._zod.check = (payload) => {
     if (payload.value.includes(def.includes, def.position))
       return;
@@ -19274,8 +19274,8 @@ var $ZodCheckIncludes = /* @__PURE__ */ $constructor("$ZodCheckIncludes", (inst,
 });
 var $ZodCheckStartsWith = /* @__PURE__ */ $constructor("$ZodCheckStartsWith", (inst, def) => {
   $ZodCheck.init(inst, def);
-  const pattern = new RegExp(`^${escapeRegex(def.prefix)}.*`);
-  def.pattern ?? (def.pattern = pattern);
+  const pattern2 = new RegExp(`^${escapeRegex(def.prefix)}.*`);
+  def.pattern ?? (def.pattern = pattern2);
   inst._zod.check = (payload) => {
     if (payload.value.startsWith(def.prefix))
       return;
@@ -19292,8 +19292,8 @@ var $ZodCheckStartsWith = /* @__PURE__ */ $constructor("$ZodCheckStartsWith", (i
 });
 var $ZodCheckEndsWith = /* @__PURE__ */ $constructor("$ZodCheckEndsWith", (inst, def) => {
   $ZodCheck.init(inst, def);
-  const pattern = new RegExp(`.*${escapeRegex(def.suffix)}$`);
-  def.pattern ?? (def.pattern = pattern);
+  const pattern2 = new RegExp(`.*${escapeRegex(def.suffix)}$`);
+  def.pattern ?? (def.pattern = pattern2);
   inst._zod.check = (payload) => {
     if (payload.value.endsWith(def.suffix))
       return;
@@ -19885,12 +19885,12 @@ var $ZodE164 = /* @__PURE__ */ $constructor("$ZodE164", (inst, def) => {
   $ZodStringFormat.init(inst, def);
 });
 var CC_SANITIZE = /[- ]/g;
-function isLuhnAlgo(digits) {
-  let length = digits.length;
+function isLuhnAlgo(digits2) {
+  let length = digits2.length;
   let bit = 1;
   let sum = 0;
   while (length) {
-    const value = digits.charCodeAt(--length) - 48;
+    const value = digits2.charCodeAt(--length) - 48;
     bit ^= 1;
     sum += bit ? [0, 2, 4, 6, 8, 1, 3, 5, 7, 9][value] : value;
   }
@@ -20281,10 +20281,10 @@ function handlePropertyResult(result, final, key, input2, optin, optout) {
 }
 var NO_SYMBOL_KEYS = [];
 function normalizeDef(def) {
-  const keys2 = Object.keys(def.shape);
+  const keys3 = Object.keys(def.shape);
   const ownSymbols = Object.getOwnPropertySymbols(def.shape);
   const symbolKeys = ownSymbols.length ? ownSymbols : NO_SYMBOL_KEYS;
-  const allKeys = symbolKeys.length ? [...keys2, ...symbolKeys] : keys2;
+  const allKeys = symbolKeys.length ? [...keys3, ...symbolKeys] : keys3;
   for (const k of allKeys) {
     if (!def.shape?.[k]?._zod?.traits?.has("$ZodType")) {
       throw new Error(`Invalid element at key "${String(k)}": expected a Zod schema`);
@@ -20296,8 +20296,8 @@ function normalizeDef(def) {
     allKeys,
     symbolKeys,
     // string-only: handleCatchall matches it against `for...in`, which never yields a symbol
-    keySet: new Set(keys2),
-    numKeys: keys2.length,
+    keySet: new Set(keys3),
+    numKeys: keys3.length,
     optionalKeys: new Set(okeys)
   };
 }
@@ -20840,19 +20840,19 @@ function handleIntersectionResults(result, left, right) {
   let unrecIssue;
   const keyIssues = /* @__PURE__ */ new Map();
   const collect = (iss, side) => {
-    let keys2;
+    let keys3;
     if (iss.code === "unrecognized_keys" && !iss.path?.length) {
       unrecIssue ?? (unrecIssue = iss);
-      keys2 = iss.keys;
+      keys3 = iss.keys;
     } else if (iss.code === "invalid_key" && iss.origin === "record" && iss.path?.length === 1) {
       const k = String(iss.path[0]);
       if (!keyIssues.has(k))
         keyIssues.set(k, iss);
-      keys2 = [k];
+      keys3 = [k];
     } else {
       return false;
     }
-    for (const k of keys2) {
+    for (const k of keys3) {
       if (!unrecKeys.has(k))
         unrecKeys.set(k, {});
       unrecKeys.get(k)[side] = true;
@@ -21374,8 +21374,8 @@ var $ZodOptional = /* @__PURE__ */ $constructor("$ZodOptional", (inst, def) => {
     return values ? /* @__PURE__ */ new Set([...values, void 0]) : void 0;
   });
   defineLazyInternal(inst, "pattern", (zod) => {
-    const pattern = zod.def.innerType._zod.pattern;
-    return pattern ? new RegExp(`^(${cleanRegex(pattern.source)})?$`) : void 0;
+    const pattern2 = zod.def.innerType._zod.pattern;
+    return pattern2 ? new RegExp(`^(${cleanRegex(pattern2.source)})?$`) : void 0;
   });
   inst._zod.parse = (payload, ctx) => {
     if (payload.value === void 0) {
@@ -21402,8 +21402,8 @@ var $ZodNullable = /* @__PURE__ */ $constructor("$ZodNullable", (inst, def) => {
   defineLazyInternal(inst, "optin", (zod) => zod.def.innerType._zod.optin);
   defineLazyInternal(inst, "optout", (zod) => zod.def.innerType._zod.optout);
   defineLazyInternal(inst, "pattern", (zod) => {
-    const pattern = zod.def.innerType._zod.pattern;
-    return pattern ? new RegExp(`^(${cleanRegex(pattern.source)}|null)$`) : void 0;
+    const pattern2 = zod.def.innerType._zod.pattern;
+    return pattern2 ? new RegExp(`^(${cleanRegex(pattern2.source)}|null)$`) : void 0;
   });
   defineLazyInternal(inst, "values", (zod) => {
     return zod.def.innerType._zod.values ? /* @__PURE__ */ new Set([...zod.def.innerType._zod.values, null]) : void 0;
@@ -21648,14 +21648,14 @@ function handleReadonlyResult(payload) {
 }
 function leafPattern(schema) {
   const def = schema._zod.def;
-  let pattern = def.pattern;
+  let pattern2 = def.pattern;
   let isInt = !!def.format?.includes("int");
   let minimum;
   let maximum;
   for (const ch of def.checks ?? []) {
     const d = ch._zod.def;
     if (d.pattern)
-      pattern = d.pattern;
+      pattern2 = d.pattern;
     isInt || (isInt = !!d.format?.includes("int"));
     const lo = d.minimum ?? d.length;
     const hi = d.maximum ?? d.length;
@@ -21664,8 +21664,8 @@ function leafPattern(schema) {
     if (hi !== void 0 && (maximum === void 0 || hi < maximum))
       maximum = hi;
   }
-  if (pattern)
-    return pattern.source;
+  if (pattern2)
+    return pattern2.source;
   if (minimum !== void 0 && maximum !== void 0 && minimum > maximum)
     return "(?!)";
   if (minimum !== void 0 || maximum !== void 0)
@@ -26169,8 +26169,8 @@ function ko_default() {
 }
 
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/lt.js
-var capitalizeFirstCharacter = (text) => {
-  return text.charAt(0).toUpperCase() + text.slice(1);
+var capitalizeFirstCharacter = (text2) => {
+  return text2.charAt(0).toUpperCase() + text2.slice(1);
 };
 function getUnitTypeFromNumber(number4) {
   const abs = Math.abs(number4);
@@ -30521,13 +30521,13 @@ function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
   const def = schema._zod.def;
   doc.write(`if (typeof ${accessor} !== "object" || ${accessor} === null || Array.isArray(${accessor})) return INVALID;`);
   const shape = def.shape;
-  const keys2 = Object.keys(shape);
+  const keys3 = Object.keys(shape);
   const symbolKeys = Object.getOwnPropertySymbols(shape);
-  const allKeys = symbolKeys.length ? [...keys2, ...symbolKeys] : keys2;
+  const allKeys = symbolKeys.length ? [...keys3, ...symbolKeys] : keys3;
   const keyExpr = (k) => typeof k === "symbol" ? addConstant(ctx, k) : esc(k);
   const propKey = (k) => typeof k === "symbol" ? `[${keyExpr(k)}]` : esc(k);
   const propShape = shape;
-  if (keys2.includes("__proto__")) {
+  if (keys3.includes("__proto__")) {
     throw new ZodCompileUnsupportedError('object shape key "__proto__"');
   }
   const propOutputs = /* @__PURE__ */ new Map();
@@ -30569,7 +30569,7 @@ function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
   if (catchall) {
     const catchallType = catchall._zod.def.type;
     if (catchallType === "never") {
-      const condition = keys2.map((k) => `k !== ${esc(k)}`).join(" && ") || "true";
+      const condition = keys3.map((k) => `k !== ${esc(k)}`).join(" && ") || "true";
       doc.write(`for (const k in ${accessor}) {`);
       doc.indented((d) => {
         d.write(`if (${condition}) return INVALID;`);
@@ -30585,7 +30585,7 @@ function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
   const hasConditionalKeys = allKeys.some((k) => mayOmitUndefined(propShape[k]) || dropsWhenAbsent(propShape[k]));
   if (!buildsValue) {
     if (unknownKeysMode === "schema") {
-      const knownSet = keys2.length > 0 ? addConstant(ctx, new Set(keys2)) : null;
+      const knownSet = keys3.length > 0 ? addConstant(ctx, new Set(keys3)) : null;
       doc.write(`for (const k in ${accessor}) {`);
       doc.indented((d) => {
         d.write(`if (k === "__proto__") continue;`);
@@ -30617,7 +30617,7 @@ function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
     }
   }
   if (unknownKeysMode !== "none") {
-    const knownSet = keys2.length > 0 ? addConstant(ctx, new Set(keys2)) : null;
+    const knownSet = keys3.length > 0 ? addConstant(ctx, new Set(keys3)) : null;
     doc.write(`for (const k in ${accessor}) {`);
     doc.indented((d) => {
       d.write(`if (k === "__proto__") continue;`);
@@ -31244,9 +31244,9 @@ function generateFileCheck(doc, accessor) {
 }
 function generateTemplateLiteralCheck(doc, ctx, schema, accessor) {
   doc.write(`if (typeof ${accessor} !== "string") return INVALID;`);
-  const pattern = schema._zod.pattern;
-  if (pattern) {
-    const patternConst = addConstant(ctx, pattern);
+  const pattern2 = schema._zod.pattern;
+  if (pattern2) {
+    const patternConst = addConstant(ctx, pattern2);
     doc.write(`${patternConst}.lastIndex = 0;`);
     doc.write(`if (!${patternConst}.test(${accessor})) return INVALID;`);
   }
@@ -31972,12 +31972,12 @@ function _length(length, params) {
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _regex(pattern, params) {
+function _regex(pattern2, params) {
   return new $ZodCheckRegex({
     check: "string_format",
     format: "regex",
     ...normalizeParams(params),
-    pattern
+    pattern: pattern2
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -32636,8 +32636,8 @@ function compactTypeUnion(schema) {
     if (!option || typeof option !== "object")
       return;
     compactTypeUnion(option);
-    const keys2 = Object.keys(option);
-    if (keys2.length !== 1 || keys2[0] !== "type")
+    const keys3 = Object.keys(option);
+    if (keys3.length !== 1 || keys3[0] !== "type")
       return;
     const type = option.type;
     for (const member of Array.isArray(type) ? type : [type]) {
@@ -32978,9 +32978,9 @@ var addDivisor = (agg, value) => {
   if (!agg.multipleOf.includes(value))
     agg.multipleOf.push(value);
 };
-var addPattern = (agg, pattern) => {
+var addPattern = (agg, pattern2) => {
   agg.patterns ?? (agg.patterns = /* @__PURE__ */ new Set());
-  agg.patterns.add(pattern);
+  agg.patterns.add(pattern2);
 };
 var intersectMime = (agg, mime) => {
   agg.mime = agg.mime ? agg.mime.filter((m) => mime.includes(m)) : [...mime];
@@ -33045,8 +33045,8 @@ function aggregateChecks(schema) {
   }
   if (bag.mime)
     intersectMime(agg, bag.mime);
-  for (const pattern of bag.patterns ?? [])
-    addPattern(agg, pattern);
+  for (const pattern2 of bag.patterns ?? [])
+    addPattern(agg, pattern2);
   return agg;
 }
 var formatMap = {
@@ -33228,11 +33228,11 @@ var nanProcessor = (schema, ctx, json3, params) => {
 };
 var templateLiteralProcessor = (schema, _ctx, json3, _params) => {
   const _json = json3;
-  const pattern = schema._zod.pattern;
-  if (!pattern)
+  const pattern2 = schema._zod.pattern;
+  if (!pattern2)
     throw new Error("Pattern not found in template literal");
   _json.type = "string";
-  _json.pattern = pattern.source;
+  _json.pattern = pattern2.source;
 };
 var fileProcessor = (schema, _ctx, json3, _params) => {
   const _json = json3;
@@ -33503,8 +33503,8 @@ var recordProcessor = (schema, ctx, _json, params) => {
       path: [...params.path, "patternProperties", "*"]
     });
     json3.patternProperties = {};
-    for (const pattern of patterns) {
-      assignProp(json3.patternProperties, exactPattern(pattern).source, valueSchema);
+    for (const pattern2 of patterns) {
+      assignProp(json3.patternProperties, exactPattern(pattern2).source, valueSchema);
     }
   } else {
     if (ctx.target === "draft-07" || ctx.target === "draft-2020-12") {
@@ -35120,11 +35120,11 @@ var ZodEnum = /* @__PURE__ */ $constructor("ZodEnum", (inst, def) => {
   inst._zod.processJSONSchema = (ctx, json3, params) => enumProcessor(inst, ctx, json3, params);
   inst.enum = def.entries;
   inst.options = [...inst._zod.values];
-  const keys2 = new Set(Object.keys(def.entries));
+  const keys3 = new Set(Object.keys(def.entries));
   inst.extract = (values, params) => {
     const newEntries = {};
     for (const value of values) {
-      if (keys2.has(value)) {
+      if (keys3.has(value)) {
         newEntries[value] = def.entries[value];
       } else
         throw new Error(`Key ${value} not found in enum`);
@@ -35139,7 +35139,7 @@ var ZodEnum = /* @__PURE__ */ $constructor("ZodEnum", (inst, def) => {
   inst.exclude = (values, params) => {
     const newEntries = { ...def.entries };
     for (const value of values) {
-      if (keys2.has(value)) {
+      if (keys3.has(value)) {
         delete newEntries[value];
       } else
         throw new Error(`Key ${value} not found in enum`);
@@ -35700,8 +35700,8 @@ function checkObjectGuards(objectSchema, guards) {
     const value = payload.value;
     if (typeof value !== "object" || value === null || Array.isArray(value))
       return;
-    const keys2 = Object.getOwnPropertyNames(value);
-    if (guards.minProperties !== void 0 && keys2.length < guards.minProperties) {
+    const keys3 = Object.getOwnPropertyNames(value);
+    if (guards.minProperties !== void 0 && keys3.length < guards.minProperties) {
       payload.issues.push({
         origin: "object",
         code: "too_small",
@@ -35713,7 +35713,7 @@ function checkObjectGuards(objectSchema, guards) {
         continue: true
       });
     }
-    if (guards.maxProperties !== void 0 && keys2.length > guards.maxProperties) {
+    if (guards.maxProperties !== void 0 && keys3.length > guards.maxProperties) {
       payload.issues.push({
         origin: "object",
         code: "too_big",
@@ -35726,7 +35726,7 @@ function checkObjectGuards(objectSchema, guards) {
       });
     }
     if (guards.keySchema) {
-      for (const key of keys2) {
+      for (const key of keys3) {
         const result = guards.keySchema.safeParse(key);
         if (result.success)
           continue;
@@ -35767,9 +35767,9 @@ function canonicalKey(value, seen) {
       }
       return `a${parts2.length}:[${parts2.join(",")}]`;
     }
-    const keys2 = Object.keys(value).sort();
+    const keys3 = Object.keys(value).sort();
     const parts = [];
-    for (const k of keys2) {
+    for (const k of keys3) {
       const key = canonicalKey(value[k], seen);
       if (key === null)
         return null;
@@ -36084,9 +36084,9 @@ function convertBaseSchema(schema, ctx) {
         const patternProps = schema.patternProperties;
         const patternKeys = Object.keys(patternProps);
         const looseRecords = [];
-        for (const pattern of patternKeys) {
-          const patternValue = convertSchema(patternProps[pattern], ctx);
-          const keySchema = z.string().regex(new RegExp(pattern));
+        for (const pattern2 of patternKeys) {
+          const patternValue = convertSchema(patternProps[pattern2], ctx);
+          const keySchema = z.string().regex(new RegExp(pattern2));
           looseRecords.push(z.looseRecord(keySchema, patternValue));
         }
         const schemasToIntersect = [];
@@ -36344,10 +36344,10 @@ function visit(schema, fnOrHandlers) {
     switch (kind) {
       case "object": {
         const oldShape = def.shape;
-        const keys2 = Object.keys(oldShape);
+        const keys3 = Object.keys(oldShape);
         let changed = false;
         const newShape = {};
-        for (const k of keys2) {
+        for (const k of keys3) {
           const mapped = run(oldShape[k]);
           if (mapped !== oldShape[k])
             changed = true;
@@ -36597,8 +36597,8 @@ var REFERRAL_SOURCES = {
 var TERMS_VERSION = "1.3";
 var keys = (o) => Object.keys(o);
 function normalizeTrMobile(input2) {
-  const digits = input2.replace(/\D/g, "");
-  const local = digits.startsWith("90") ? digits.slice(2) : digits.startsWith("0") ? digits.slice(1) : digits;
+  const digits2 = input2.replace(/\D/g, "");
+  const local = digits2.startsWith("90") ? digits2.slice(2) : digits2.startsWith("0") ? digits2.slice(1) : digits2;
   return /^5\d{9}$/.test(local) ? `+90${local}` : null;
 }
 var passwordSchema = external_exports.string().min(10, "\u015Eifre en az 10 karakter olmal\u0131").max(72, "\u015Eifre en fazla 72 karakter olabilir").regex(/[a-z]/, "\u015Eifrede en az bir k\xFC\xE7\xFCk harf olmal\u0131").regex(/[A-Z]/, "\u015Eifrede en az bir b\xFCy\xFCk harf olmal\u0131").regex(/\d/, "\u015Eifrede en az bir rakam olmal\u0131");
@@ -36627,6 +36627,104 @@ var signupSchema = external_exports.object({
   // Honeypot (doc §16): hidden from people, bots fill it.
   website: external_exports.string().optional()
 });
+
+// ../../packages/shared/src/tenant-profile.ts
+var COMPANY_TYPES = {
+  joint_stock: "Anonim \u015Firket",
+  limited: "Limited \u015Firket",
+  sole: "\u015Eah\u0131s firmas\u0131",
+  partnership: "Adi, kollektif veya komandit ortakl\u0131k",
+  cooperative: "Kooperatif",
+  nonprofit: "Dernek veya vak\u0131f",
+  public: "Kamu kurumu",
+  branch: "\u015Eube veya irtibat b\xFCrosu",
+  other: "Di\u011Fer"
+};
+var HAZARD_CLASSES = {
+  low: "Az tehlikeli",
+  medium: "Tehlikeli",
+  high: "\xC7ok tehlikeli"
+};
+var PROVINCES = "Adana,Ad\u0131yaman,Afyonkarahisar,A\u011Fr\u0131,Aksaray,Amasya,Ankara,Antalya,Ardahan,Artvin,Ayd\u0131n,Bal\u0131kesir,Bart\u0131n,Batman,Bayburt,Bilecik,Bing\xF6l,Bitlis,Bolu,Burdur,Bursa,\xC7anakkale,\xC7ank\u0131r\u0131,\xC7orum,Denizli,Diyarbak\u0131r,D\xFCzce,Edirne,Elaz\u0131\u011F,Erzincan,Erzurum,Eski\u015Fehir,Gaziantep,Giresun,G\xFCm\xFC\u015Fhane,Hakk\xE2ri,Hatay,I\u011Fd\u0131r,Isparta,\u0130stanbul,\u0130zmir,Kahramanmara\u015F,Karab\xFCk,Karaman,Kars,Kastamonu,Kayseri,K\u0131r\u0131kkale,K\u0131rklareli,K\u0131r\u015Fehir,Kilis,Kocaeli,Konya,K\xFCtahya,Malatya,Manisa,Mardin,Mersin,Mu\u011Fla,Mu\u015F,Nev\u015Fehir,Ni\u011Fde,Ordu,Osmaniye,Rize,Sakarya,Samsun,Siirt,Sinop,Sivas,\u015Eanl\u0131urfa,\u015E\u0131rnak,Tekirda\u011F,Tokat,Trabzon,Tunceli,U\u015Fak,Van,Yalova,Yozgat,Zonguldak".split(",");
+var keys2 = (o) => Object.keys(o);
+var text = (max) => external_exports.string().trim().max(max, `En \xE7ok ${max} karakter`).transform((v) => v || null);
+var pattern = (clean, re, message) => external_exports.string().transform((v) => clean(v.trim())).refine((v) => !v || re.test(v), message).transform((v) => v || null);
+var digits = (n, message = `${n} rakam yaz\u0131n`) => pattern((v) => v.replace(/[\s.-]/g, ""), new RegExp(`^\\d{${n}}$`), message);
+var mail = pattern(
+  (v) => v,
+  /^(?=.{1,254}$)[^@\s]+@[^@\s]+\.[^@\s]+$/,
+  "Ge\xE7erli bir adres yaz\u0131n"
+);
+var choice = (o) => external_exports.union([external_exports.enum(keys2(o)), external_exports.literal("").transform(() => null)]);
+var tenantProfileSchema = external_exports.object({
+  about: text(500),
+  sector: choice(SECTORS),
+  founded_year: external_exports.string().trim().refine(
+    (v) => !v || /^\d{4}$/.test(v) && +v >= 1800 && +v <= (/* @__PURE__ */ new Date()).getFullYear(),
+    "Y\u0131l\u0131 d\xF6rt rakamla yaz\u0131n"
+  ).transform((v) => v ? Number(v) : null),
+  website: pattern(
+    (v) => !v || /^https?:\/\//i.test(v) ? v.replace(/^https?/i, (p) => p.toLowerCase()) : `https://${v}`,
+    /^(?=.{1,200}$)https?:\/\/[^\s/]+\.[^\s]+$/,
+    "Adresi firmaniz.com bi\xE7iminde yaz\u0131n"
+  ),
+  legal_name: text(250).refine((v) => !v || v.length >= 2, "En az 2 karakter"),
+  company_type: choice(COMPANY_TYPES),
+  tax_office: text(100),
+  tax_no: digits(10, "Vergi kimlik numaras\u0131 10 rakamd\u0131r. TCKN yazmay\u0131n"),
+  mersis_no: digits(16),
+  trade_registry_office: text(100),
+  trade_registry_no: text(30),
+  kep_address: mail,
+  phone: external_exports.string().transform((v) => v || null),
+  email: mail,
+  address: text(300),
+  province: text(40),
+  district: text(60),
+  postal_code: digits(5),
+  sgk_workplace_no: digits(26),
+  nace_code: pattern(
+    (v) => v.replace(/^(\d{2})\.?(\d{2})\.?(\d{2})$/, "$1.$2.$3"),
+    /^\d{2}\.\d{2}\.\d{2}$/,
+    "Kodu 62.01.01 bi\xE7iminde yaz\u0131n"
+  ),
+  hazard_class: choice(HAZARD_CLASSES)
+});
+var TENANT_PROFILE_SECTIONS = [
+  {
+    id: "genel",
+    title: "Genel",
+    note: "Firman\u0131z\u0131 tan\u0131tan bilgiler.",
+    fields: ["sector", "founded_year", "website", "about"]
+  },
+  {
+    id: "ticari",
+    title: "Ticari bilgiler",
+    note: "Ticaret sicilindeki ve vergi levhan\u0131zdaki haliyle yaz\u0131n.",
+    fields: [
+      "legal_name",
+      "company_type",
+      "tax_office",
+      "tax_no",
+      "mersis_no",
+      "trade_registry_office",
+      "trade_registry_no"
+    ]
+  },
+  {
+    id: "iletisim",
+    title: "\u0130leti\u015Fim ve adres",
+    note: "Merkez adresiniz ve firmaya ula\u015F\u0131lan kanallar.",
+    fields: ["phone", "email", "kep_address", "postal_code", "province", "district", "address"]
+  },
+  {
+    id: "isyeri",
+    title: "SGK ve i\u015F g\xFCvenli\u011Fi",
+    note: "Merkez i\u015Fyerinin SGK tescilindeki bilgiler.",
+    fields: ["sgk_workplace_no", "nace_code", "hazard_class"]
+  }
+];
+var TENANT_PROFILE_FIELDS = TENANT_PROFILE_SECTIONS.flatMap((s) => s.fields);
 
 // ../../packages/shared/src/auth.ts
 var emailSchema = external_exports.string().trim().toLowerCase().max(254).pipe(external_exports.email("Ge\xE7erli bir e-posta adresi yaz\u0131n"));
@@ -37934,16 +38032,16 @@ function pushText(kind, flowName, data) {
 
 // src/routes/outbox.ts
 async function deliverPush(row, deps) {
-  const text = pushText(row.kind, row.flowName ?? "Talep", { decision: row.decision });
-  if (!text) return { ok: false, error: "unknown_kind", final: true };
+  const text2 = pushText(row.kind, row.flowName ?? "Talep", { decision: row.decision });
+  if (!text2) return { ok: false, error: "unknown_kind", final: true };
   if (row.tokens.length === 0) return { ok: true };
   if (!deps.sendPush) return { ok: false, error: "push_off", final: false };
   try {
     const results = await deps.sendPush(
       row.tokens.map((to) => ({
         to,
-        title: text[0],
-        body: text[1],
+        title: text2[0],
+        body: text2[1],
         data: {
           kind: row.kind,
           runId: row.runId,
@@ -38000,10 +38098,10 @@ async function deliver(row, deps) {
       });
     } else {
       if (!row.toPhone) return { ok: false, error: "no_number", final: true };
-      const text = SMS_TEXT[row.template]?.(row, url2);
-      if (!text) return { ok: false, error: "no_sms_text", final: true };
+      const text2 = SMS_TEXT[row.template]?.(row, url2);
+      if (!text2) return { ok: false, error: "no_sms_text", final: true };
       if (!deps.sendSms) return { ok: false, error: "sms_off", final: false };
-      await deps.sendSms(row.toPhone, text);
+      await deps.sendSms(row.toPhone, text2);
     }
     return { ok: true };
   } catch (err) {
@@ -38524,11 +38622,11 @@ var FROM = "Motivera <no-reply@motivera.app>";
 function createMailer(apiKey) {
   if (!apiKey) return null;
   return async (to, key, vars) => {
-    const { subject, html, text } = renderEmail(key, vars);
+    const { subject, html, text: text2 } = renderEmail(key, vars);
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
-      body: JSON.stringify({ from: FROM, to: [to], subject, html, text })
+      body: JSON.stringify({ from: FROM, to: [to], subject, html, text: text2 })
     });
     if (!res.ok) throw new Error(`resend ${key}: HTTP ${res.status}`);
   };
@@ -38538,7 +38636,7 @@ function createMailer(apiKey) {
 var ILETIMERKEZI_URL = "https://api.iletimerkezi.com/v1/send-sms/json";
 var TIMEOUT_MS = 5e3;
 function iletiMerkeziSender(key, hash2, sender, fetchImpl = fetch) {
-  return async (to, text) => {
+  return async (to, text2) => {
     const res = await fetchImpl(ILETIMERKEZI_URL, {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json" },
@@ -38548,7 +38646,7 @@ function iletiMerkeziSender(key, hash2, sender, fetchImpl = fetch) {
           order: {
             sender,
             iys: "0",
-            message: { text, receipents: { number: [to.replace(/^\+/, "")] } }
+            message: { text: text2, receipents: { number: [to.replace(/^\+/, "")] } }
           }
         }
       }),
@@ -40134,8 +40232,8 @@ var PostgrestFilterBuilder = class extends PostgrestTransformBuilder {
     this.url.searchParams.append(column, `lte.${value}`);
     return this;
   }
-  like(column, pattern) {
-    this.url.searchParams.append(column, `like.${pattern}`);
+  like(column, pattern2) {
+    this.url.searchParams.append(column, `like.${pattern2}`);
     return this;
   }
   likeAllOf(column, patterns) {
@@ -40146,8 +40244,8 @@ var PostgrestFilterBuilder = class extends PostgrestTransformBuilder {
     this.url.searchParams.append(column, `like(any).{${patterns.join(",")}}`);
     return this;
   }
-  ilike(column, pattern) {
-    this.url.searchParams.append(column, `ilike.${pattern}`);
+  ilike(column, pattern2) {
+    this.url.searchParams.append(column, `ilike.${pattern2}`);
     return this;
   }
   ilikeAllOf(column, patterns) {
@@ -40158,12 +40256,12 @@ var PostgrestFilterBuilder = class extends PostgrestTransformBuilder {
     this.url.searchParams.append(column, `ilike(any).{${patterns.join(",")}}`);
     return this;
   }
-  regexMatch(column, pattern) {
-    this.url.searchParams.append(column, `match.${pattern}`);
+  regexMatch(column, pattern2) {
+    this.url.searchParams.append(column, `match.${pattern2}`);
     return this;
   }
-  regexIMatch(column, pattern) {
-    this.url.searchParams.append(column, `imatch.${pattern}`);
+  regexIMatch(column, pattern2) {
+    this.url.searchParams.append(column, `imatch.${pattern2}`);
     return this;
   }
   is(column, value) {
@@ -42606,9 +42704,9 @@ function createFetchClient(options) {
         },
         body: body ? JSON.stringify(body) : void 0
       });
-      const text = await res.text();
+      const text2 = await res.text();
       const isJson = (res.headers.get("content-type") || "").includes("application/json");
-      const data = isJson && text ? JSON.parse(text) : text;
+      const data = isJson && text2 ? JSON.parse(text2) : text2;
       if (!res.ok) {
         const errBody = isJson ? data : void 0;
         const errorDetail = errBody?.error;
@@ -46360,12 +46458,12 @@ function encodeClientInfoValue(value) {
   });
 }
 function clientInfoKeys(header) {
-  const keys2 = /* @__PURE__ */ new Set();
+  const keys3 = /* @__PURE__ */ new Set();
   for (const segment of header.split(";").slice(1)) {
     const key = segment.split("=")[0].trim().toLowerCase();
-    if (key) keys2.add(key);
+    if (key) keys3.add(key);
   }
-  return keys2;
+  return keys3;
 }
 function appendClientInfo(headers, callerHeaders, clientInfo) {
   var _ref, _ref2;
@@ -46983,7 +47081,11 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
     async tenantName(slug) {
       const { data, error: error62 } = await admin.from("tenants").select("name").eq("slug", slug).not("status", "in", "(anonymization_ready,anonymized)").maybeSingle();
       if (error62) throw error62;
-      return data?.name ?? null;
+      if (data) return data.name;
+      const old = await admin.from("tenant_old_slugs").select("tenant:tenants!inner(name, status)").eq("slug", slug).gt("redirects_until", (/* @__PURE__ */ new Date()).toISOString()).maybeSingle();
+      if (old.error) throw old.error;
+      const tenant = old.data?.tenant;
+      return tenant && !["anonymization_ready", "anonymized"].includes(tenant.status) ? tenant.name : null;
     },
     async lockedUntil(email3) {
       const { data, error: error62 } = await admin.rpc("login_locked_until", { p_email: email3 });
