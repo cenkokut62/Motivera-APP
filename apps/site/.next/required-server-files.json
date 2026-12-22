@@ -22,7 +22,7 @@
     ],
     "instrumentationClientInject": [],
     "instrumentationInject": [],
-    "poweredByHeader": true,
+    "poweredByHeader": false,
     "compress": true,
     "images": {
       "deviceSizes": [
