@@ -36474,7 +36474,7 @@ var REFERRAL_SOURCES = {
   ad: "Reklam",
   other: "Di\u011Fer"
 };
-var TERMS_VERSION = "1.1";
+var TERMS_VERSION = "1.2";
 var keys = (o) => Object.keys(o);
 function normalizeTrMobile(input2) {
   const digits = input2.replace(/\D/g, "");
@@ -36834,7 +36834,9 @@ var checkoutSchema = external_exports.object({
   interval: external_exports.enum(["month", "year"]),
   seats: external_exports.number(whole).int(whole).min(1, "En az 1 ki\u015Fi").max(1e5),
   /** Polar customers are unique by e-mail, so each tenant needs its own billing address. */
-  billingEmail: external_exports.email("Ge\xE7erli bir e-posta adresi girin")
+  billingEmail: external_exports.email("Ge\xE7erli bir e-posta adresi girin"),
+  /** The buyer accepted the distance sales contract and the refund terms (TERMS_VERSION). */
+  acceptTerms: external_exports.literal(true)
 });
 
 // src/client-ip.ts
@@ -37534,7 +37536,8 @@ function createPolar(accessToken, server, fetchFn = fetch) {
         seats: c.seats,
         external_customer_id: c.tenantId,
         customer_email: c.email,
-        metadata: { tenant_id: c.tenantId },
+        // Copied to the order and subscription: proof of the accepted sales contract version.
+        metadata: { tenant_id: c.tenantId, terms_version: TERMS_VERSION },
         success_url: c.successUrl,
         return_url: c.returnUrl,
         // Turkish checkout; needs "Localized Checkout" on in the Polar organization settings.
