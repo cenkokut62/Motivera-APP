@@ -36,6 +36,20 @@
       }
     }
   },
+  "/gizlilik-politikasi": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 160,
+            "slots": null
+          }
+        }
+      }
+    }
+  },
   "/kayit": {
     "hints": 64,
     "slots": {
@@ -103,6 +117,20 @@
       "children": {
         "hints": 160,
         "slots": null
+      }
+    }
+  },
+  "/veri-isleme-sozlesmesi": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 160,
+            "slots": null
+          }
+        }
       }
     }
   }

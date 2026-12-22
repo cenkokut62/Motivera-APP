@@ -48,6 +48,12 @@
       "namedRegex": "^/cerez\\-politikasi(?:/)?$"
     },
     {
+      "page": "/gizlilik-politikasi",
+      "regex": "^/gizlilik\\-politikasi(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/gizlilik\\-politikasi(?:/)?$"
+    },
+    {
       "page": "/icon.svg",
       "regex": "^/icon\\.svg(?:/)?$",
       "routeKeys": {},
@@ -76,6 +82,12 @@
       "regex": "^/mobil/dogrulama(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/mobil/dogrulama(?:/)?$"
+    },
+    {
+      "page": "/veri-isleme-sozlesmesi",
+      "regex": "^/veri\\-isleme\\-sozlesmesi(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/veri\\-isleme\\-sozlesmesi(?:/)?$"
     }
   ],
   "dataRoutes": [],

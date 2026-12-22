@@ -2,11 +2,13 @@
   "app": {
     "[project]/apps/site/src/app/_not-found/page": [],
     "[project]/apps/site/src/app/cerez-politikasi/page": [],
+    "[project]/apps/site/src/app/gizlilik-politikasi/page": [],
     "[project]/apps/site/src/app/kayit/page": [],
     "[project]/apps/site/src/app/kullanim-kosullari/page": [],
     "[project]/apps/site/src/app/kvkk-aydinlatma/page": [],
     "[project]/apps/site/src/app/mobil/dogrulama/page": [],
-    "[project]/apps/site/src/app/page": []
+    "[project]/apps/site/src/app/page": [],
+    "[project]/apps/site/src/app/veri-isleme-sozlesmesi/page": []
   },
   "appUsingSizeAdjust": true,
   "pages": {},

@@ -2,10 +2,12 @@
   "/_global-error/page": "app/_global-error/page.js",
   "/_not-found/page": "app/_not-found/page.js",
   "/cerez-politikasi/page": "app/cerez-politikasi/page.js",
+  "/gizlilik-politikasi/page": "app/gizlilik-politikasi/page.js",
   "/icon.svg/route": "app/icon.svg/route.js",
   "/kayit/page": "app/kayit/page.js",
   "/kullanim-kosullari/page": "app/kullanim-kosullari/page.js",
   "/kvkk-aydinlatma/page": "app/kvkk-aydinlatma/page.js",
   "/mobil/dogrulama/page": "app/mobil/dogrulama/page.js",
-  "/page": "app/page.js"
+  "/page": "app/page.js",
+  "/veri-isleme-sozlesmesi/page": "app/veri-isleme-sozlesmesi/page.js"
 }

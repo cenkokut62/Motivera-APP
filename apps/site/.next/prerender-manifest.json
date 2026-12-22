@@ -5,7 +5,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 8355,
+      "htmlSize": 8809,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -62,7 +62,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 9684,
+      "htmlSize": 10138,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -90,7 +90,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 21910,
+      "htmlSize": 23243,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -105,6 +105,34 @@
       "initialRevalidateSeconds": false,
       "srcRoute": "/cerez-politikasi",
       "dataRoute": "/cerez-politikasi.rsc",
+      "allowHeader": [
+        "host",
+        "x-matched-path",
+        "x-prerender-revalidate",
+        "x-prerender-revalidate-if-generated",
+        "x-next-revalidated-tags",
+        "x-next-revalidate-tag-token"
+      ]
+    },
+    "/gizlilik-politikasi": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 18497,
+      "experimentalBypassFor": [
+        {
+          "type": "header",
+          "key": "next-action"
+        },
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "multipart/form-data;.*"
+        }
+      ],
+      "initialRevalidateSeconds": false,
+      "srcRoute": "/gizlilik-politikasi",
+      "dataRoute": "/gizlilik-politikasi.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -150,7 +178,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 47365,
+      "htmlSize": 48114,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -178,7 +206,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 42236,
+      "htmlSize": 43605,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -206,7 +234,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 31346,
+      "htmlSize": 33480,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -234,7 +262,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 8742,
+      "htmlSize": 9196,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -257,13 +285,41 @@
         "x-next-revalidated-tags",
         "x-next-revalidate-tag-token"
       ]
+    },
+    "/veri-isleme-sozlesmesi": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 33310,
+      "experimentalBypassFor": [
+        {
+          "type": "header",
+          "key": "next-action"
+        },
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "multipart/form-data;.*"
+        }
+      ],
+      "initialRevalidateSeconds": false,
+      "srcRoute": "/veri-isleme-sozlesmesi",
+      "dataRoute": "/veri-isleme-sozlesmesi.rsc",
+      "allowHeader": [
+        "host",
+        "x-matched-path",
+        "x-prerender-revalidate",
+        "x-prerender-revalidate-if-generated",
+        "x-next-revalidated-tags",
+        "x-next-revalidate-tag-token"
+      ]
     }
   },
   "dynamicRoutes": {},
   "notFoundRoutes": [],
   "preview": {
-    "previewModeId": "7d5dfbba373700af51efea3677ba4cad",
-    "previewModeSigningKey": "556c67fac129dfe760ea7881c6f0018f9f4f2a2d9f19a221df81e9b7c653692e",
-    "previewModeEncryptionKey": "c784eb41993bf58acb13c191daf3fd2bab0a90f5c46e45244259c30c90bdfbff"
+    "previewModeId": "e480096d3f95faa54ebc30cfa50525ee",
+    "previewModeSigningKey": "b226124e3c0683398eb5663a1deee83d9b5536e4600918d69a6f8f143be9b679",
+    "previewModeEncryptionKey": "0664d11cd3d0b8635ac6bf9d51684fc9b914e254aaedbcd1e56583acda407551"
   }
 }

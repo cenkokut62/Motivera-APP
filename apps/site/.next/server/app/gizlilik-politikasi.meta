@@ -1,0 +1,33 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/gizlilik-politikasi/layout,_N_T_/gizlilik-politikasi/page,_N_T_/gizlilik-politikasi"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/gizlilik-politikasi/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 160,
+            "slots": null
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/340ef5140b2796fb120babe548ea242e43c1194fd34a8a6bcf6655d1fb013fcc/$/gizlilik-politikasi",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/gizlilik-politikasi/page"
+    },
+    "isFallback": false
+  }
+}

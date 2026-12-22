@@ -2,10 +2,12 @@
   "/_global-error/page": "/_global-error",
   "/_not-found/page": "/_not-found",
   "/cerez-politikasi/page": "/cerez-politikasi",
+  "/gizlilik-politikasi/page": "/gizlilik-politikasi",
   "/icon.svg/route": "/icon.svg",
   "/kayit/page": "/kayit",
   "/kullanim-kosullari/page": "/kullanim-kosullari",
   "/kvkk-aydinlatma/page": "/kvkk-aydinlatma",
   "/mobil/dogrulama/page": "/mobil/dogrulama",
-  "/page": "/"
+  "/page": "/",
+  "/veri-isleme-sozlesmesi/page": "/veri-isleme-sozlesmesi"
 }
