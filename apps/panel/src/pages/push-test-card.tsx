@@ -28,9 +28,14 @@ export function PushTestCard() {
   const [devices, setDevices] = useState<Device[]>();
   const [last, setLast] = useState<LastPush | null>();
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const load = useCallback(() => {
-    supabase.rpc("my_push_devices").then(({ data }) => setDevices((data as Device[] | null) ?? []));
+    setFailed(false);
+    supabase.rpc("my_push_devices").then(({ data, error }) => {
+      if (error) setFailed(true);
+      setDevices((data as Device[] | null) ?? []);
+    });
     supabase
       .rpc("my_last_push", { p_tenant_id: panel.tenantId })
       .then(({ data }) => setLast(((data as LastPush[] | null) ?? [])[0] ?? null));
@@ -58,6 +63,10 @@ export function PushTestCard() {
       </div>
       {devices === undefined ? (
         <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+      ) : failed ? (
+        <p className="text-sm text-danger">
+          Cihaz listesi yüklenemedi (cihaz yok anlamına gelmez). Sayfayı yenileyip tekrar deneyin.
+        </p>
       ) : devices.length === 0 ? (
         <p className="text-sm">Kayıtlı cihaz yok. Telefonda giriş yapıp bildirim iznini verin.</p>
       ) : (
