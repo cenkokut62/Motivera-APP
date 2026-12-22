@@ -73,7 +73,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - **Ayrılan personelin saklama süresi:** `tenants.employee_retention_years` ayarı var, süre dolunca anonimleştiren görev yok.
 - **Yedek:** Otomatik yedek yok, son elle alınan yedek 2026-12-14 tarihli. Düzenli yedek, 14 günü geçen yedeğin silinmesi ve geri yükleme denemesi gerekli.
 - **Yurt dışı aktarım:** Supabase, Hostinger, Resend, Cloudflare, Expo ve Polar için sözleşme ve KVKK m.9 dayanağı belgelenmeli.
-- **Content-Security-Policy:** Güvenlik başlıkları dört canlı adreste ölçüldü (2026-12-22). Betik kaynaklarını sınırlayan CSP yok; Turnstile, Polar ve Supabase adresleriyle ayrı çalışma ister.
+- **Content-Security-Policy:** Panel ve HQ'da betikler yalnızca kendi adresimizden ve Turnstile'dan çalışır (`apps/{hq,panel}/public/.htaccess`). Dağıtımdan sonra canlıda bakılacak: başlığın geldiği, giriş, Excel içe aktarma ve Polar ödeme penceresi. Kalan: tanıtım sitesi (Next.js satır içi betik üretir, nonce ister) ve bağlantı/çerçeve adreslerinin sınırlanması.
 - **`security.txt`** 2027-12-01'de sona erer, tarih yenilenmeli; ilk dağıtımdan sonra canlı adreste açıldığı kontrol edilmeli.
 
 ## İzin
