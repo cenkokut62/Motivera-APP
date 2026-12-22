@@ -42,8 +42,8 @@ export function TenantAuditPage() {
       title={name ? `${name}: denetim kayıtları` : "Denetim kayıtları"}
       description="Firmada kimin ne zaman ne yaptığı. İşlem yapılan verinin içeriği burada gösterilmez."
     >
-      <Link to="/firmalar" className={linkClass}>
-        Firmalara dön
+      <Link to={`/firmalar/${tenantId}`} className={linkClass}>
+        Firma profiline dön
       </Link>
       <AuditLog load={load} loadPeople={loadPeople} />
     </Page>

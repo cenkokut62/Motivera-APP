@@ -17,6 +17,7 @@ import {
   TooltipProvider,
 } from "@motivera/ui";
 import {
+  Building2,
   CalendarDays,
   CalendarRange,
   FileSpreadsheet,
@@ -45,6 +46,7 @@ import emblem from "../../../../brand/motivera-emblem.svg";
 import { Logo } from "../lib/logo";
 import { PanelContext, type PanelState, useAccessChanges, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { logoUrl, movedPath } from "../lib/tenant";
 import { NotificationBell } from "./notification-bell";
 import { Overview } from "./overview";
 import { SetupChecklist, type SetupState, useSetupState } from "./setup-checklist";
@@ -116,6 +118,7 @@ const NAV: NavEntry[] = [
     permission: "calendars.manage",
     group: "Şirket",
   },
+  { to: "firma", label: "Firma profili", icon: <Building2 />, group: "Yönetim" },
   {
     to: "roller",
     label: "Roller ve yetkiler",
@@ -173,6 +176,27 @@ function useOwnAvatar(panel: PanelState) {
   return src;
 }
 
+/** The firm's logo for the sidebar. */
+function useTenantLogo(panel: PanelState) {
+  const [src, setSrc] = useState<string>();
+  useEffect(() => {
+    let cancelled = false;
+    supabase
+      .from("tenant_profiles")
+      .select("logo_path")
+      .eq("tenant_id", panel.tenantId)
+      .maybeSingle()
+      .then(async ({ data }) => {
+        const url = await logoUrl(data?.logo_path);
+        if (!cancelled) setSrc(url);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [panel.tenantId, panel.revision]);
+  return src;
+}
+
 /** Sidebar, user menu and content area around every signed-in panel page. */
 export function PanelFrame({
   panel,
@@ -216,13 +240,14 @@ export function PanelFrame({
   });
   const name = panel.fullName || panel.email;
   const avatar = useOwnAvatar(panel);
+  const logo = useTenantLogo(panel);
 
   return (
     <TooltipProvider>
       <AppShell
         brand={<Logo className="h-7 w-auto" />}
         mark={<img src={emblem} alt="Motivera" className="size-8" />}
-        workspace={{ name: panel.tenantName, detail: `panel.motivera.app/${panel.slug}` }}
+        workspace={{ name: panel.tenantName, detail: `panel.motivera.app/${panel.slug}`, logo }}
         groups={groups}
         footer={FOOTER_NAV.map(toItem)}
         topbar={
@@ -285,17 +310,21 @@ export function PanelLayout() {
 
   const load = useCallback(async () => {
     // The common sign-in page brings the person back here.
-    const from = window.location.pathname + window.location.search;
+    const from = window.location.pathname + window.location.search + window.location.hash;
     const { data: auth } = await supabase.auth.getSession();
     if (!auth.session) return navigate("/", { replace: true, state: { from } });
     const { data, error } = await supabase
       .rpc("panel_access", { p_slug: slug })
       .maybeSingle<{ tenant_id: string; tenant_name: string }>();
     if (error || !data) {
-      if (!error) await supabase.auth.signOut();
+      // The firm may have changed its address: open the same page there.
+      const moved = error ? undefined : await movedPath(from);
+      if (moved) return navigate(moved, { replace: true });
+      const failed = moved === undefined;
+      if (!failed) await supabase.auth.signOut();
       return navigate("/", {
         replace: true,
-        state: error ? { from } : { notice: "Bu firmanın paneline giriş yetkiniz yok." },
+        state: failed ? { from } : { notice: "Bu firmanın paneline giriş yetkiniz yok." },
       });
     }
     const [{ data: keys }, { data: tenant }] = await Promise.all([

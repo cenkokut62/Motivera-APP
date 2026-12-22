@@ -38,7 +38,7 @@ set local role authenticated;
 -- 1: a new firm has nothing done (the owner's own card and Firma Sahibi do not count)
 select pg_temp.as_user('00000000-0000-4000-a000-0000000016a0');
 select is(pg_temp.done('sc-test-a'), null, 'a new firm starts with no step done');
-select is((select count(*) from public.setup_steps(pg_temp.tid('sc-test-a'))), 5::bigint, 'five steps');
+select is((select count(*) from public.setup_steps(pg_temp.tid('sc-test-a'))), 6::bigint, 'six steps');
 
 -- 3: every step turns done from the firm's own data
 reset role;
@@ -59,7 +59,8 @@ select pg_temp.as_user('00000000-0000-4000-a000-0000000016a0');
 select set_config('sc.policy', public.create_policy_from_template(pg_temp.tid('sc-test-a'), 'advance', null)::text, true);
 select public.publish_policy_version((select v.id from public.policy_versions v
   where v.policy_id = current_setting('sc.policy')::uuid));
-select is(pg_temp.done('sc-test-a'), 'employees,legal_texts,organization,policies,roles',
+update public.tenant_profiles set legal_name = 'Deneme Gıda A.Ş.' where tenant_id = pg_temp.tid('sc-test-a');
+select is(pg_temp.done('sc-test-a'), 'employees,legal_texts,organization,policies,profile,roles',
   'every step is done from the data');
 
 -- 4: the other firm is untouched
@@ -86,7 +87,7 @@ select is((select setup_hidden_at from public.tenants where slug = 'sc-test-a'),
 select throws_ok($$select * from public.hq_setup_progress()$$, '42501', null, 'firms cannot read HQ progress');
 select pg_temp.as_user('00000000-0000-4000-a000-0000000016c0', 'aal2');
 select results_eq($$select done, total from public.hq_setup_progress() where tenant_id = pg_temp.tid('sc-test-a')$$,
-  $$values (5, 5)$$, 'HQ sees a finished firm');
+  $$values (6, 6)$$, 'HQ sees a finished firm');
 select results_eq($$select done from public.hq_setup_progress() where tenant_id = pg_temp.tid('sc-test-b')$$,
   $$values (0)$$, 'HQ sees a firm that has not started');
 

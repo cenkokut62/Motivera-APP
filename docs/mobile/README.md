@@ -315,6 +315,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-22** — Firma profili: firma panel adresini (`tenants.slug`) ve adını değiştirebilir. `slug` kalıcı bir kimlik değildir: saklanan veride `tenants.id` kullanın. Push verisindeki `tenant` alanı gönderim anındaki slug'dır; eşleşmezse firma listesini yenileyip bir kez daha bakın. Yeni `logos` depolama alanı üyelere açıktır, ancak logo yolunu veren `tenant_profiles` yalnızca panel yetkililerine açıktır; mobilde logo gösterilecekse ayrıca istenir. Zorunlu mobil iş yok.
 - **2026-12-22** — Yeni bildirim türü `report_ready` (panelde rapor hatırlatması koyan yetkiliye): `data: {title, report_id}`, push "Raporunuz hazır". Raporlar yalnızca paneldedir; dokununca bir ekran açmayın, "Panelde Raporlar sayfasından açabilirsiniz" gösterin. Geriye uyumlu.
 
 - **2026-12-22** — Süreçler: görev yorumları (`checklist_comments_of`, `add_checklist_comment`, `remove_checklist_comment`), `my_checklist_tasks` dönüşüne `comments` ve `run_id`, yeni bildirim türü `checklist_comment`. Geriye uyumlu.

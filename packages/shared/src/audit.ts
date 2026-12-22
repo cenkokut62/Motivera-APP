@@ -48,6 +48,7 @@ export const AUDIT_ACTIONS: Record<string, string> = {
 
 export const AUDIT_TABLES: Record<string, string> = {
   tenants: "Firma ayarları",
+  tenant_profiles: "Firma profili",
   tenant_members: "Panel yetkilisi",
   tenant_subscriptions: "Abonelik",
   tenant_legal_texts: "Yasal metin",

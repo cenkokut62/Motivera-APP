@@ -29,7 +29,7 @@ import { linkClass } from "../lib/ui";
 
 type Status = "trial" | "active" | "locked" | "anonymization_ready" | "anonymized";
 
-interface Tenant {
+export interface Tenant {
   id: string;
   name: string;
   slug: string;
@@ -59,7 +59,7 @@ interface LifecycleEvent {
   at: string;
 }
 
-const STATUS: Record<Status, { label: string; tone: BadgeTone }> = {
+export const STATUS: Record<Status, { label: string; tone: BadgeTone }> = {
   trial: { label: "Deneme", tone: "accent" },
   active: { label: "Aktif", tone: "success" },
   locked: { label: "Kilitli", tone: "danger" },
@@ -67,7 +67,7 @@ const STATUS: Record<Status, { label: string; tone: BadgeTone }> = {
   anonymized: { label: "Anonimleştirildi", tone: "neutral" },
 };
 
-const PANEL_HOST = "panel.motivera.app";
+export const PANEL_HOST = "panel.motivera.app";
 const DAY = 86_400_000;
 const dateFmt = new Intl.DateTimeFormat("tr-TR", {
   day: "numeric",
@@ -83,17 +83,21 @@ function trialLeft(endsAt: string | null) {
   return days > 0 ? `${days} gün kaldı` : "Süresi doldu";
 }
 
-async function loadTenants(): Promise<Tenant[]> {
-  const [tenants, signups, members, setup] = await Promise.all([
-    supabase
-      .from("tenants")
-      .select("id, name, slug, status, trial_ends_at, created_at, owner_user_id"),
+/** Every tenant, or the one with this id. */
+export async function loadTenants(id?: string): Promise<Tenant[]> {
+  const list = supabase
+    .from("tenants")
+    .select("id, name, slug, status, trial_ends_at, created_at, owner_user_id");
+  const [tenants, signups, members, setup, companies] = await Promise.all([
+    id ? list.eq("id", id) : list,
     // Phone stays out: the list needs only the domain flag (doc §14.4).
     supabase
       .from("tenant_signups")
       .select("tenant_id, email_domain, is_personal_email, employee_range, sector"),
     supabase.from("tenant_members").select("tenant_id"),
     supabase.rpc("hq_setup_progress"),
+    // The firm keeps its sector current in the profile; the signup answer is the fallback.
+    supabase.from("tenant_profiles").select("tenant_id, sector"),
   ]);
   if (tenants.error) throw tenants.error;
   const ownerIds = [
@@ -108,6 +112,7 @@ async function loadTenants(): Promise<Tenant[]> {
   if (error) throw error;
   const profileById = new Map((profiles ?? []).map((p) => [p.user_id, p]));
   const signupById = new Map((signups.data ?? []).map((s) => [s.tenant_id, s]));
+  const sectorById = new Map((companies.data ?? []).map((c) => [c.tenant_id, c.sector]));
   type Setup = { tenant_id: string; done: number; total: number; hidden_at: string | null };
   const setupById = new Map(((setup.data ?? []) as Setup[]).map((s) => [s.tenant_id, s]));
   const memberCount = new Map<string, number>();
@@ -128,12 +133,12 @@ async function loadTenants(): Promise<Tenant[]> {
       ownerEmail: owner?.email ?? "",
       members: memberCount.get(t.id) ?? 0,
       setupDone: setupById.get(t.id)?.done ?? 0,
-      setupTotal: setupById.get(t.id)?.total ?? 5,
+      setupTotal: setupById.get(t.id)?.total ?? 6,
       setupHidden: Boolean(setupById.get(t.id)?.hidden_at),
       emailDomain: signup?.email_domain ?? null,
       personalEmail: signup?.is_personal_email ?? false,
       employeeRange: signup?.employee_range ?? null,
-      sector: signup?.sector ?? null,
+      sector: sectorById.get(t.id) ?? signup?.sector ?? null,
     };
   });
 }
@@ -406,9 +411,14 @@ function TenantSheet({
             <Detail label="Panel yetkilisi">{tenant.members} kişi</Detail>
             <Detail label="Kayıt">{dateFmt.format(new Date(tenant.createdAt))}</Detail>
           </dl>
-          <Link to={`/firmalar/${tenant.id}/denetim`} className={`${linkClass} self-start text-sm`}>
-            Denetim kayıtlarını aç
-          </Link>
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            <Link to={`/firmalar/${tenant.id}`} className={linkClass}>
+              Firma profilini aç
+            </Link>
+            <Link to={`/firmalar/${tenant.id}/denetim`} className={linkClass}>
+              Denetim kayıtlarını aç
+            </Link>
+          </div>
 
           {hq.permissions.has("hq.tenants.manage") && tenant.status !== "anonymized" && (
             <StatusForm tenant={tenant} />
