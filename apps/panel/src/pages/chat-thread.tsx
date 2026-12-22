@@ -281,9 +281,14 @@ export function ChatThread({
         return void toast("Mesaj çok eski ya da silinmiş, buradan gösterilemiyor");
       atBottom.current = false;
       setHighlight(id);
-      requestAnimationFrame(() =>
-        document.getElementById(`mesaj-${id}`)?.scrollIntoView({ block: "center" }),
-      );
+      requestAnimationFrame(() => {
+        document.getElementById(`mesaj-${id}`)?.scrollIntoView({ block: "center" });
+        // No scroll event comes when the message was already in view.
+        const el = scroller.current;
+        if (!el) return;
+        atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+        setAway(!atBottom.current);
+      });
       setTimeout(() => setHighlight(null), 2000);
     },
     [older],
@@ -543,18 +548,30 @@ export function ChatThread({
           gönderemezsiniz.
         </p>
       ) : (
-        <Composer
-          key={editing?.id ?? "new"}
-          chat={chat}
-          replyTo={replyTo}
-          editing={editing}
-          onCancel={() => {
-            setReplyTo(null);
-            setEditing(null);
-          }}
-          onSend={send}
-          onSave={saveEdit}
-        />
+        <>
+          {editing && (
+            <Composer
+              key={editing.id}
+              chat={chat}
+              replyTo={null}
+              editing={editing}
+              onCancel={() => setEditing(null)}
+              onSend={send}
+              onSave={saveEdit}
+            />
+          )}
+          {/* Stays mounted while editing: attached files are not lost. */}
+          <div hidden={editing !== null}>
+            <Composer
+              chat={chat}
+              replyTo={replyTo}
+              editing={null}
+              onCancel={() => setReplyTo(null)}
+              onSend={send}
+              onSave={saveEdit}
+            />
+          </div>
+        </>
       )}
 
       <ChatInfo chat={chat} open={info} onOpenChange={setInfo} onLeft={onLeft} />

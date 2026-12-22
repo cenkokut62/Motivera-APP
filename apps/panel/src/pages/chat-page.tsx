@@ -24,7 +24,7 @@ export function ChatPage() {
   const { conversationId } = useParams();
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const { conversations, failed } = useChat();
+  const { conversations, failed, reload } = useChat();
   const [starting, setStarting] = useState(false);
   const base = `/${panel.slug}/sohbet`;
   const chat = conversations?.find((c) => c.id === conversationId);
@@ -68,8 +68,23 @@ export function ChatPage() {
                 </Button>
               }
             />
+          ) : conversationId ? (
+            <div className="m-auto flex flex-col items-center gap-3 p-6 text-sm text-foreground-muted">
+              {failed ? (
+                <>
+                  <p role="alert">Sohbet yüklenemedi.</p>
+                  <Button variant="secondary" onClick={() => void reload()}>
+                    Yeniden dene
+                  </Button>
+                  <Button asChild variant="link">
+                    <Link to={base}>Sohbetlere dön</Link>
+                  </Button>
+                </>
+              ) : (
+                "Yükleniyor…"
+              )}
+            </div>
           ) : (
-            !conversationId &&
             !failed && (
               <EmptyState
                 className="m-auto"
