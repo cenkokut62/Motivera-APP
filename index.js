@@ -37482,7 +37482,11 @@ function cronRoutes(secret, backend, sendMail, panelUrl, polar = null) {
           console.error("cron seats: update failed", err.message);
         }
       }
-    return c.json({ sent, failed, seats });
+    const filesRemoved = await backend.removeAnonymizedFiles().catch((err) => {
+      console.error("cron files: delete failed", err.message);
+      return null;
+    });
+    return c.json({ sent, failed, seats, filesRemoved });
   });
   return app2;
 }
@@ -47099,6 +47103,23 @@ function createSupabaseLifecycleBackend(url2, secretKey) {
         p_day: n.day
       });
       if (error62) throw error62;
+    },
+    async removeAnonymizedFiles() {
+      let removed = 0;
+      for (let round = 0; round < 20; round++) {
+        const { data, error: error62 } = await admin.rpc("anonymized_tenant_files");
+        if (error62) throw error62;
+        const files = data ?? [];
+        if (files.length === 0) break;
+        for (const bucket of new Set(files.map((f) => f.bucket_id))) {
+          const names = files.filter((f) => f.bucket_id === bucket).map((f) => f.name);
+          const res = await admin.storage.from(bucket).remove(names);
+          if (res.error) throw res.error;
+          if (res.data.length === 0) throw new Error(`nothing removed from ${bucket}`);
+          removed += res.data.length;
+        }
+      }
+      return removed;
     },
     async seatDrift() {
       const { data, error: error62 } = await admin.rpc("seat_drift");
