@@ -1,23 +1,9 @@
-import { SUPPORT_AUTO_FIELDS, SUPPORT_TEAM, supportAutoText } from "@motivera/shared";
-import {
-  Alert,
-  Badge,
-  Button,
-  ConfirmDialog,
-  Dialog,
-  DialogContent,
-  EmptyState,
-  Field,
-  Page,
-  Switch,
-  Textarea,
-  toast,
-} from "@motivera/ui";
+import { Alert, Badge, Button, ConfirmDialog, EmptyState, Page, Switch, toast } from "@motivera/ui";
 import { ArrowDown, ArrowLeft, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
-import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
-import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
+import { Bubble, TextEditor, useSupportTexts } from "./support-texts";
 
 interface Row {
   id: string;
@@ -26,42 +12,17 @@ interface Row {
   position: number;
 }
 const TABLE = "support_auto_messages";
-const MAX = 1000;
-const SAVE_FAILED = "Kaydedilemedi, yeniden deneyin";
 
 /** /destek/otomatik-mesajlar — what a firm reads right after it opens a ticket. */
 export function SupportAutoMessagesPage() {
-  const hq = useHq();
-  const canManage = hq.permissions.has("hq.support.manage");
-  const canView = canManage || hq.permissions.has("hq.support.view");
-  const [rows, setRows] = useState<Row[]>();
-  const [failed, setFailed] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const { rows, failed, busy, load, save, canManage, canView } = useSupportTexts<Row>(
+    TABLE,
+    "id, body, enabled, position",
+    "position",
+  );
   const [editing, setEditing] = useState<Row | "new" | null>(null);
   const [deleting, setDeleting] = useState<Row | null>(null);
 
-  const load = useCallback(async () => {
-    const { data, error } = await supabase
-      .from(TABLE)
-      .select("id, body, enabled, position")
-      .order("position")
-      .order("id");
-    setFailed(!!error);
-    if (!error) setRows(data as Row[]);
-  }, []);
-  useEffect(() => {
-    if (canView) void load();
-  }, [load, canView, hq.revision]);
-
-  /** Runs the writes and shows what is stored, also when one failed. A write that RLS drops returns no row. */
-  async function save(writes: PromiseLike<{ data: unknown[] | null; error: unknown }>[]) {
-    setBusy(true);
-    const ok = (await Promise.all(writes)).every((r) => !r.error && r.data?.length);
-    await load();
-    setBusy(false);
-    if (!ok) toast.error(SAVE_FAILED);
-    return ok;
-  }
   const change = (id: string, values: Partial<Row>) =>
     supabase.from(TABLE).update(values).eq("id", id).select("id");
   function move(from: number, to: number) {
@@ -177,8 +138,11 @@ export function SupportAutoMessagesPage() {
       )}
 
       {editing && (
-        <Editor
-          row={editing === "new" ? null : editing}
+        <TextEditor
+          heading={editing === "new" ? "Otomatik mesaj ekle" : "Mesajı düzenle"}
+          initial={{ body: editing === "new" ? "" : editing.body }}
+          max={1000}
+          hint="Alanlar kayıt açılırken doldurulur."
           busy={busy}
           onClose={() => setEditing(null)}
           onSave={async (body) => {
@@ -218,108 +182,5 @@ export function SupportAutoMessagesPage() {
         />
       )}
     </Page>
-  );
-}
-
-/** As the firm reads it, with sample values. */
-function Bubble({ body }: { body: string }) {
-  return (
-    <div className="flex flex-col items-start gap-1">
-      <span className="text-xs font-medium text-foreground-muted">{SUPPORT_TEAM}</span>
-      <p className="max-w-full rounded-card bg-surface-muted px-3.5 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap">
-        {supportAutoText(body)}
-      </p>
-    </div>
-  );
-}
-
-function Editor({
-  row,
-  busy,
-  onClose,
-  onSave,
-}: {
-  row: Row | null;
-  busy: boolean;
-  onClose: () => void;
-  onSave: (body: string) => void;
-}) {
-  const [body, setBody] = useState(row?.body ?? "");
-  const [error, setError] = useState<string>();
-  const box = useRef<HTMLTextAreaElement>(null);
-
-  function insert(field: string) {
-    const el = box.current!;
-    const at = el.selectionStart;
-    if (body.length + field.length > MAX) return;
-    setBody(body.slice(0, at) + field + body.slice(el.selectionEnd));
-    setError(undefined);
-    requestAnimationFrame(() => {
-      el.focus();
-      el.setSelectionRange(at + field.length, at + field.length);
-    });
-  }
-  function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    const text = body.trim();
-    if (!text) return setError("Mesajı yazın");
-    const unknown = text.match(/\{\{.*?\}\}/g)?.find((f) => !(f in SUPPORT_AUTO_FIELDS));
-    if (unknown) return setError(`${unknown} bilinen bir alan değil`);
-    onSave(text);
-  }
-
-  return (
-    <Dialog open onOpenChange={(o) => !o && !busy && onClose()}>
-      <DialogContent
-        title={row ? "Mesajı düzenle" : "Otomatik mesaj ekle"}
-        footer={
-          <>
-            <Button variant="secondary" disabled={busy} onClick={onClose}>
-              Vazgeç
-            </Button>
-            <Button type="submit" form="auto-message" disabled={busy}>
-              {busy ? "Kaydediliyor…" : "Kaydet"}
-            </Button>
-          </>
-        }
-      >
-        <form id="auto-message" noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-          <Field
-            label="Mesaj"
-            error={error}
-            hint={`${body.length}/${MAX} karakter. Alanlar kayıt açılırken doldurulur.`}
-          >
-            {(p) => (
-              <Textarea
-                {...p}
-                ref={box}
-                rows={5}
-                maxLength={MAX}
-                value={body}
-                onChange={(e) => {
-                  setBody(e.target.value);
-                  setError(undefined);
-                }}
-              />
-            )}
-          </Field>
-          <div role="group" aria-label="Alan ekle" className="flex flex-wrap gap-2">
-            {Object.entries(SUPPORT_AUTO_FIELDS).map(([field, f]) => (
-              <Button
-                key={field}
-                type="button"
-                size="sm"
-                variant="secondary"
-                onClick={() => insert(field)}
-              >
-                <Plus />
-                {f.label}
-              </Button>
-            ))}
-          </div>
-          {body.trim() && <Bubble body={body} />}
-        </form>
-      </DialogContent>
-    </Dialog>
   );
 }

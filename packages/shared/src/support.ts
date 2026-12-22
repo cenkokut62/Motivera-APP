@@ -70,16 +70,45 @@ export const SUPPORT_STATUS: Record<SupportStatus, { firm: string; hq: string }>
 };
 export const SUPPORT_TEAM = "Motivera Destek";
 
-/** What HQ may put into an automatic message; private.support_auto_text fills them in. */
-export const SUPPORT_AUTO_FIELDS: Record<string, { label: string; sample: string }> = {
+/**
+ * What HQ may put into an automatic message (filled in by private.support_auto_text) and into a reply template
+ * (filled in here).
+ */
+export const SUPPORT_TEXT_FIELDS: Record<string, { label: string; sample: string }> = {
   "{{ad}}": { label: "Kişinin adı", sample: "Selin" },
   "{{numara}}": { label: "Kayıt numarası", sample: "1042" },
   "{{konu}}": { label: "Konu", sample: "İzin bakiyesi yanlış görünüyor" },
   "{{firma}}": { label: "Firma adı", sample: "Ege Gıda" },
 };
-/** An automatic message with sample values, for the preview. */
-export const supportAutoText = (body: string) =>
-  body.replace(/\{\{.*?\}\}/g, (f) => SUPPORT_AUTO_FIELDS[f]?.sample ?? f);
+/** The text with the values of a ticket, or with sample values. */
+export function supportText(
+  body: string,
+  t?: Pick<SupportTicket, "opener_name" | "number" | "subject" | "tenant_name">,
+): string {
+  const values: Record<string, string> | undefined = t && {
+    // Everything but the surname.
+    "{{ad}}": t.opener_name?.split(" ").slice(0, -1).join(" ") || "değerli kullanıcımız",
+    "{{numara}}": String(t.number),
+    "{{konu}}": t.subject,
+    "{{firma}}": t.tenant_name,
+  };
+  return body.replace(
+    /\{\{.*?\}\}/g,
+    (f) => (values ? values[f] : SUPPORT_TEXT_FIELDS[f]?.sample) ?? f,
+  );
+}
+
+/** A text of the team for answers, chosen with "/". */
+export interface SupportTemplate {
+  id: string;
+  title: string;
+  body: string;
+}
+/** "/" at the start of a word and what is typed after it, right before the caret. */
+export function slashQuery(before: string): { at: number; query: string } | null {
+  const m = /(?:^|\s)\/((?! )[^\n/]{0,60})$/.exec(before);
+  return m && { at: before.length - m[1]!.length - 1, query: m[1]! };
+}
 
 export function supportEventText(m: SupportMessage): string {
   const by = m.author_name ?? (m.hq ? SUPPORT_TEAM : "Eski kullanıcı");

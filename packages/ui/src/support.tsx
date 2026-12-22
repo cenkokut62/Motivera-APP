@@ -9,6 +9,7 @@ import {
   SUPPORT_STATUS,
   SUPPORT_TEAM,
   type SupportMessage,
+  type SupportTemplate,
   type SupportTicket,
   clock,
   dayLabel,
@@ -19,10 +20,20 @@ import {
   listTime,
   mergeLatest,
   micros,
+  slashQuery,
   supportEventText,
+  supportText,
 } from "@motivera/shared";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ArrowDown, FileText, LockKeyhole, Paperclip, SendHorizontal, X } from "lucide-react";
+import {
+  ArrowDown,
+  FileText,
+  LockKeyhole,
+  MessageSquareText,
+  Paperclip,
+  SendHorizontal,
+  X,
+} from "lucide-react";
 import {
   type ClipboardEvent,
   type DragEvent,
@@ -32,6 +43,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -322,11 +334,14 @@ const drafts = new Map<string, { text: string; internal: boolean }>();
 export function SupportThread({
   support,
   ticket,
+  templates,
   readOnly,
   children,
 }: {
   support: SupportState;
   ticket: SupportTicket;
+  /** The team's texts for "/"; left out in the panel. */
+  templates?: SupportTemplate[];
   /** Why the person cannot write here, instead of the writing box. */
   readOnly?: ReactNode;
   /** Between the messages and the writing box, for example the rating. */
@@ -629,6 +644,7 @@ export function SupportThread({
         <Composer
           support={support}
           ticket={ticket}
+          templates={templates}
           onSend={(body, files, internal) => {
             atBottom.current = true;
             void deliver({ id: crypto.randomUUID(), body, files, internal, failed: null });
@@ -760,10 +776,12 @@ function Row({
 function Composer({
   support,
   ticket,
+  templates,
   onSend,
 }: {
   support: SupportState;
   ticket: SupportTicket;
+  templates?: SupportTemplate[];
   onSend: (body: string, files: MessageFile[], internal: boolean) => void;
 }) {
   const { client, hq } = support;
@@ -778,6 +796,40 @@ function Composer({
   const box = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const typedAt = useRef(0);
+  const [slash, setSlash] = useState<{ at: number; query: string } | null>(null);
+  const [active, setActive] = useState(0);
+  const menuId = useId();
+  const low = (s: string) => s.toLocaleLowerCase("tr-TR");
+  const found =
+    slash && templates ? templates.filter((t) => low(t.title).includes(low(slash.query))) : [];
+  const picked = found[Math.min(active, found.length - 1)];
+  // What is typed after "/" decides; the arrow keys then move in the list.
+  function look() {
+    const el = box.current;
+    if (!el || !templates) return;
+    const next =
+      el.selectionStart === el.selectionEnd
+        ? slashQuery(el.value.slice(0, el.selectionStart))
+        : null;
+    if (next?.at === slash?.at && next?.query === slash?.query) return;
+    setSlash(next);
+    setActive(0);
+  }
+  /** Puts the text in place of from..caret; the caret goes behind it. */
+  function put(value: string, from: number) {
+    const el = box.current!;
+    const end = from + value.length;
+    change(el.value.slice(0, from) + value + el.value.slice(el.selectionEnd));
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(end, end);
+      look();
+    });
+  }
+  function choose(t: SupportTemplate) {
+    put(supportText(t.body, ticket), slash!.at);
+    setSlash(null);
+  }
   const canSend = files.every((f) => f.done) && (text.trim() !== "" || files.length > 0);
 
   // Grows with the text up to about eight lines.
@@ -833,6 +885,16 @@ function Composer({
     box.current?.focus();
   }
   function onKeyDown(e: KeyboardEvent) {
+    if (picked && !e.nativeEvent.isComposing) {
+      const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+      if (step) setActive((found.indexOf(picked) + step + found.length) % found.length);
+      else if (!e.shiftKey && (e.key === "Enter" || e.key === "Tab")) choose(picked);
+      else if (e.key === "Escape") setSlash(null);
+      if (step || ["Enter", "Tab", "Escape"].includes(e.key)) {
+        if (!e.shiftKey) e.preventDefault();
+        return;
+      }
+    }
     // On a touch keyboard Enter makes a new line; the button sends.
     if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
     if (window.matchMedia("(pointer: coarse)").matches) return;
@@ -853,7 +915,10 @@ function Composer({
 
   return (
     <form
-      className={cn("shrink-0 border-t border-border p-3 sm:px-5", dragging && "bg-accent-soft/50")}
+      className={cn(
+        "relative shrink-0 border-t border-border p-3 sm:px-5",
+        dragging && "bg-accent-soft/50",
+      )}
       onSubmit={(e) => {
         e.preventDefault();
         submit();
@@ -865,6 +930,35 @@ function Composer({
       onDragLeave={() => setDragging(false)}
       onDrop={onDrop}
     >
+      {picked && (
+        <ul
+          id={menuId}
+          role="listbox"
+          aria-label="Şablon yanıtlar"
+          className="absolute inset-x-3 bottom-full z-10 mb-2 max-h-72 overflow-y-auto rounded-card border border-border bg-background p-1.5 shadow-(--shadow-pop) sm:inset-x-5"
+        >
+          {found.map((t) => (
+            <li
+              key={t.id}
+              id={`${menuId}-${t.id}`}
+              role="option"
+              aria-selected={t === picked}
+              ref={t === picked ? (el) => el?.scrollIntoView({ block: "nearest" }) : undefined}
+              // The writing box keeps the focus.
+              onMouseDown={(e) => e.preventDefault()}
+              onMouseMove={() => setActive(found.indexOf(t))}
+              onClick={() => choose(t)}
+              className={cn(
+                "flex cursor-pointer flex-col gap-0.5 rounded-control px-3 py-2",
+                t === picked && "bg-accent-soft text-on-accent-soft",
+              )}
+            >
+              <span className="truncate text-sm font-medium">{t.title}</span>
+              <span className="truncate text-xs opacity-80">{supportText(t.body, ticket)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       {hq && (
         <div role="group" aria-label="Kime yazıyorsunuz" className="mb-2 flex gap-1">
           {[false, true].map((v) => (
@@ -930,6 +1024,22 @@ function Composer({
         >
           <Paperclip />
         </Button>
+        {templates && templates.length > 0 && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Şablon yanıt seç"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              if (slash) return setSlash(null);
+              const at = box.current!.selectionStart;
+              put(at === 0 || /\s/.test(text[at - 1]!) ? "/" : " /", at);
+            }}
+          >
+            <MessageSquareText />
+          </Button>
+        )}
         <input
           ref={picker}
           type="file"
@@ -948,9 +1058,23 @@ function Composer({
           maxLength={4000}
           aria-label={internal ? "İç not" : "Mesaj"}
           placeholder={
-            dragging ? "Dosyayı bırakın" : internal ? "Yalnızca ekip görür" : "Mesaj yazın"
+            dragging
+              ? "Dosyayı bırakın"
+              : internal
+                ? "Yalnızca ekip görür"
+                : templates?.length
+                  ? "Mesaj yazın, şablon için /"
+                  : "Mesaj yazın"
           }
-          onChange={(e) => change(e.target.value)}
+          aria-autocomplete={templates && "list"}
+          aria-controls={picked && menuId}
+          aria-activedescendant={picked && `${menuId}-${picked.id}`}
+          onChange={(e) => {
+            change(e.target.value);
+            look();
+          }}
+          onSelect={look}
+          onBlur={() => setSlash(null)}
           onKeyDown={onKeyDown}
           onPaste={onPaste}
           className="max-h-[200px] min-h-10 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm leading-5 outline-none placeholder:text-foreground-muted/70 pointer-coarse:text-base"
