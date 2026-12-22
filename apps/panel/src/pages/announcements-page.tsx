@@ -65,6 +65,8 @@ interface Managed {
   recipients: number;
   read: number;
   acked: number;
+  publish_at: string | null;
+  last_reminded_at: string | null;
 }
 interface Row {
   employee_id: string;
@@ -86,6 +88,8 @@ export function AnnouncementsPage() {
   const [report, setReport] = useState<Managed>();
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
+  const [scheduling, setScheduling] = useState<Managed | null>(null);
+  const [remindId, setRemindId] = useState<string | null>(null);
 
   const load = useCallback(() => {
     supabase
@@ -106,7 +110,11 @@ export function AnnouncementsPage() {
     load();
   }
 
-  async function act(fn: "publish_announcement" | "archive_announcement", id: string, ok: string) {
+  async function act(
+    fn: "publish_announcement" | "archive_announcement" | "unschedule_announcement",
+    id: string,
+    ok: string,
+  ) {
     const { error } = await supabase.rpc(fn, { p_id: id });
     if (error) return toast.error(error.message);
     toast.success(ok);
@@ -181,6 +189,7 @@ export function AnnouncementsPage() {
                         {KIND_LABEL[asKind(a.kind)]} · {STATUS_LABEL[a.status]} ·{" "}
                         {AUDIENCE_LABEL[a.audience]}
                         {a.require_ack ? " · okundu onayı ister" : ""}
+                        {a.publish_at ? ` · ${dateFmt.format(new Date(a.publish_at))}` : ""}
                         {readSummary(a) ? ` · ${readSummary(a)}` : ""}
                       </span>
                     </span>
@@ -195,15 +204,40 @@ export function AnnouncementsPage() {
                         >
                           Düzenle
                         </Button>
+                        <Button size="sm" variant="secondary" onClick={() => setScheduling(a)}>
+                          Zamanla
+                        </Button>
                         <Button size="sm" onClick={() => setConfirmId(a.id)}>
                           Yayınla
                         </Button>
                       </>
                     )}
-                    {a.status === "published" && (
-                      <Button size="sm" variant="secondary" onClick={() => setReport(a)}>
-                        Kim okudu
+                    {a.status === "scheduled" && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() =>
+                          void act(
+                            "unschedule_announcement",
+                            a.id,
+                            "Zamanlama kaldırıldı, duyuru taslakta",
+                          )
+                        }
+                      >
+                        Zamanlamayı kaldır
                       </Button>
+                    )}
+                    {a.status === "published" && (
+                      <>
+                        <Button size="sm" variant="secondary" onClick={() => setReport(a)}>
+                          Kim okudu
+                        </Button>
+                        {a.read < a.recipients || (a.require_ack && a.acked < a.recipients) ? (
+                          <Button size="sm" variant="secondary" onClick={() => setRemindId(a.id)}>
+                            Hatırlat
+                          </Button>
+                        ) : null}
+                      </>
                     )}
                     {a.status !== "archived" && (
                       <Button
@@ -213,11 +247,11 @@ export function AnnouncementsPage() {
                           void act(
                             "archive_announcement",
                             a.id,
-                            a.status === "draft" ? "Taslak silindi" : "Duyuru arşivlendi",
+                            a.status === "published" ? "Duyuru arşivlendi" : "Taslak silindi",
                           )
                         }
                       >
-                        {a.status === "draft" ? "Sil" : "Arşivle"}
+                        {a.status === "published" ? "Arşivle" : "Sil"}
                       </Button>
                     )}
                   </span>
@@ -228,6 +262,33 @@ export function AnnouncementsPage() {
         </section>
       )}
 
+      {scheduling && (
+        <ScheduleDialog
+          a={scheduling}
+          onClose={(done) => {
+            setScheduling(null);
+            if (done) load();
+          }}
+        />
+      )}
+      <ConfirmDialog
+        open={remindId !== null}
+        onOpenChange={(o) => !o && setRemindId(null)}
+        title="Hatırlatma gönderilsin mi?"
+        description="Duyuruyu henüz okumayanlara (okundu onayı isteniyorsa onaylamayanlara) bildirim gider."
+        points={["Aynı duyuru için günde en fazla bir kez gönderilebilir."]}
+        confirmLabel="Hatırlat"
+        tone="primary"
+        onConfirm={async () => {
+          const id = remindId;
+          setRemindId(null);
+          if (!id) return;
+          const { data, error } = await supabase.rpc("remind_announcement", { p_id: id });
+          if (error) return toast.error(error.message);
+          toast.success(`${data as number} kişiye hatırlatma gitti`);
+          load();
+        }}
+      />
       {opened && (
         <ReadDialog
           a={opened}
@@ -575,6 +636,52 @@ function EditDialog({
 
           <AnnouncementPreview kind={kind} title={title} body={body} ack={ack} />
         </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Local date-time picker: the person picks a time in their own time zone; the server checks it is in the future. */
+function ScheduleDialog({ a, onClose }: { a: Managed; onClose: (done: boolean) => void }) {
+  const soon = new Date(Date.now() + 3600_000);
+  soon.setMinutes(0, 0, 0);
+  const [at, setAt] = useState(
+    new Date(soon.getTime() - soon.getTimezoneOffset() * 60_000).toISOString().slice(0, 16),
+  );
+  const [busy, setBusy] = useState(false);
+
+  async function save() {
+    setBusy(true);
+    const { error } = await supabase.rpc("schedule_announcement", {
+      p_id: a.id,
+      p_at: new Date(at).toISOString(),
+    });
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    toast.success("Duyuru zamanlandı");
+    onClose(true);
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose(false)}>
+      <DialogContent
+        title="Yayın zamanı"
+        description={`"${a.title}" seçtiğiniz zamanda otomatik yayınlanır. Zamanlanan duyuru değiştirilemez; değiştirmek için zamanlamayı kaldırın.`}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => onClose(false)}>
+              Vazgeç
+            </Button>
+            <Button onClick={() => void save()} disabled={busy || !at}>
+              Zamanla
+            </Button>
+          </>
+        }
+      >
+        <label className="flex flex-col gap-1.5 text-sm font-medium">
+          Tarih ve saat
+          <Input type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} />
+        </label>
       </DialogContent>
     </Dialog>
   );

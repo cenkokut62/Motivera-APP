@@ -8,7 +8,8 @@ export type NotificationKind =
   | "rules_rejected"
   | "test"
   | "announcement"
-  | "celebration";
+  | "celebration"
+  | "announcement_reminder";
 
 const CELEBRATION_TEXT: Record<string, string> = {
   birthday: "Bugün doğum günü olan çalışma arkadaşlarınız var",
@@ -62,6 +63,8 @@ export function describe(n: Pick<Notification, "kind" | "data">): { title: strin
       };
     case "announcement":
       return { title: `Yeni duyuru: ${n.data.title ?? ""}`, to: "duyurular" };
+    case "announcement_reminder":
+      return { title: `Duyuru hatırlatması: ${n.data.title ?? ""}`, to: "duyurular" };
     case "celebration":
       return {
         title: CELEBRATION_TEXT[n.data.celebration ?? ""] ?? "Bugün kutlama var",
