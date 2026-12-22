@@ -37721,6 +37721,7 @@ var TEXT = {
   rules_rejected: (f) => ["Talebiniz \u015Fartlar nedeniyle reddedildi", f],
   flow_failed: (f) => ["Bir ak\u0131\u015F durdu", f],
   announcement: (t) => ["Yeni duyuru", t],
+  asset_assigned: (t) => ["Size zimmet verildi", t],
   announcement_reminder: (t) => ["Duyuru hat\u0131rlatmas\u0131", t],
   // data.title carries the kind (birthday | hire | anniversary); texts hold no names.
   celebration: (k) => [
