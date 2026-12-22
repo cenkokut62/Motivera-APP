@@ -1,0 +1,545 @@
+import {
+  Badge,
+  Button,
+  ConfirmDialog,
+  Dialog,
+  DialogContent,
+  EmptyState,
+  Field,
+  Input,
+  Page,
+  Switch,
+  toast,
+} from "@motivera/ui";
+import { Plus } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { usePanel } from "../lib/panel";
+import { supabase } from "../lib/supabase";
+import { DOC_MAX_BYTES, daysLeft } from "./documents";
+import { own } from "./payroll-section";
+
+interface Mine {
+  id: string;
+  title: string;
+  category: string | null;
+  description: string | null;
+  requires_ack: boolean;
+  valid_until: string | null;
+  version: number;
+  file_path: string;
+  file_name: string;
+  updated_at: string;
+  acked_at: string | null;
+}
+interface Doc extends Omit<Mine, "acked_at"> {
+  status: "active" | "archived";
+  acked: number;
+  people: number;
+}
+interface Version {
+  version: number;
+  file_path: string;
+  file_name: string;
+  note: string | null;
+  created_at: string;
+}
+const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
+const CATEGORIES = ["Yönetmelik", "El kitabı", "Prosedür", "Form", "Sözleşme örneği"];
+
+async function openFile(bucketPath: string) {
+  const { data, error } = await supabase.storage.from("library").createSignedUrl(bucketPath, 120);
+  if (error || !data) return toast.error("Dosya açılamadı");
+  window.open(data.signedUrl, "_blank", "noopener");
+}
+
+function validity(validUntil: string | null) {
+  const left = daysLeft(validUntil);
+  if (left === null) return null;
+  if (left < 0) return <Badge>Süresi doldu</Badge>;
+  if (left <= 30) return <Badge>{left} gün kaldı</Badge>;
+  return null;
+}
+
+/** Evrak: the firm's library. Everyone reads and confirms; people with documents.manage upload, version and see the report. */
+export function LibraryPage() {
+  const panel = usePanel();
+  const manage = panel.permissions.has("documents.manage");
+  const [mine, setMine] = useState<Mine[]>();
+  const [docs, setDocs] = useState<Doc[]>([]);
+  const [editing, setEditing] = useState<Doc | "new" | null>(null);
+  const [versioning, setVersioning] = useState<Doc | null>(null);
+  const [report, setReport] = useState<Doc | null>(null);
+  const [history, setHistory] = useState<Doc | null>(null);
+  const [archiving, setArchiving] = useState<Doc | null>(null);
+
+  const load = useCallback(() => {
+    supabase.rpc("my_documents", { p_tenant_id: panel.tenantId }).then(({ data }) => {
+      setMine((data as Mine[] | null) ?? []);
+    });
+    if (manage)
+      supabase
+        .rpc("list_documents", { p_tenant_id: panel.tenantId })
+        .then(({ data }) => setDocs((data as Doc[] | null) ?? []));
+  }, [panel.tenantId, manage]);
+  useEffect(load, [load]);
+
+  async function confirm(m: Mine) {
+    const { error } = await supabase.rpc("ack_document", { p_document_id: m.id });
+    if (error) return toast.error("Onay kaydedilemedi");
+    toast.success("Okuduğunuz kaydedildi");
+    load();
+  }
+
+  return (
+    <Page
+      title="Evrak"
+      description="Firmanın yönetmelik, el kitabı ve formları. Onay istenen evrakı okuyup onaylayın."
+      actions={
+        manage && (
+          <Button onClick={() => setEditing("new")}>
+            <Plus className="size-4" />
+            Yeni evrak
+          </Button>
+        )
+      }
+    >
+      <section className="flex flex-col gap-3">
+        {mine === undefined ? (
+          <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+        ) : mine.length === 0 ? (
+          <EmptyState title="Henüz evrak yok" />
+        ) : (
+          <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-background">
+            {mine.map((m) => (
+              <li key={m.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-sm font-medium">{m.title}</span>
+                  <span className="text-xs text-foreground-muted">
+                    {m.category ? `${m.category} · ` : ""}sürüm {m.version} ·{" "}
+                    {dateFmt.format(new Date(m.updated_at))}
+                    {m.description ? ` · ${m.description}` : ""}
+                  </span>
+                </span>
+                {validity(m.valid_until)}
+                <Button size="sm" variant="secondary" onClick={() => void openFile(m.file_path)}>
+                  Aç
+                </Button>
+                {m.requires_ack &&
+                  (m.acked_at ? (
+                    <Badge>Onayladınız</Badge>
+                  ) : (
+                    <Button size="sm" onClick={() => void confirm(m)}>
+                      Okudum, onayladım
+                    </Button>
+                  ))}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {manage && (
+        <section className="flex flex-col gap-3">
+          <h2 className="font-heading text-base font-semibold">Evrak yönetimi</h2>
+          {docs.length === 0 ? (
+            <p className="text-sm text-foreground-muted">Henüz evrak eklenmedi.</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-background">
+              {docs.map((d) => (
+                <li
+                  key={d.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                >
+                  <span className="flex min-w-0 flex-col">
+                    <span className="text-sm font-medium">
+                      {d.title}{" "}
+                      <span className="text-foreground-muted">
+                        · sürüm {d.version}
+                        {d.status === "archived" ? " · arşivde" : ""}
+                      </span>
+                    </span>
+                    <span className="text-xs text-foreground-muted">
+                      {d.requires_ack ? `${d.acked}/${d.people} kişi onayladı` : "Onay istenmiyor"}
+                      {d.valid_until
+                        ? ` · geçerlilik ${dateFmt.format(new Date(`${d.valid_until}T00:00:00`))}`
+                        : ""}
+                    </span>
+                  </span>
+                  <span className="flex flex-wrap gap-2">
+                    {validity(d.valid_until)}
+                    {d.requires_ack && (
+                      <Button size="sm" variant="secondary" onClick={() => setReport(d)}>
+                        Rapor
+                      </Button>
+                    )}
+                    <Button size="sm" variant="ghost" onClick={() => setHistory(d)}>
+                      Sürümler
+                    </Button>
+                    {d.status === "active" && (
+                      <>
+                        <Button size="sm" variant="secondary" onClick={() => setVersioning(d)}>
+                          Yeni sürüm
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => setEditing(d)}>
+                          Düzenle
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => setArchiving(d)}>
+                          Arşivle
+                        </Button>
+                      </>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {editing && (
+        <DocDialog
+          doc={editing === "new" ? null : editing}
+          onClose={(saved) => {
+            setEditing(null);
+            if (saved) load();
+          }}
+        />
+      )}
+      {versioning && (
+        <VersionDialog
+          doc={versioning}
+          onClose={(saved) => {
+            setVersioning(null);
+            if (saved) load();
+          }}
+        />
+      )}
+      {report && <ReportDialog doc={report} onClose={() => setReport(null)} />}
+      {history && <HistoryDialog doc={history} onClose={() => setHistory(null)} />}
+      <ConfirmDialog
+        open={archiving !== null}
+        onOpenChange={(o) => !o && setArchiving(null)}
+        title="Evrak arşive alınsın mı?"
+        description={archiving ? `${archiving.title} kütüphaneden kalkar.` : ""}
+        points={[
+          "Kimse onay vermek zorunda kalmaz.",
+          "Dosyalar ve onay kayıtları silinmez, yönetim listesinde görünür.",
+          "Arşivden geri alınamaz; gerekirse yeni evrak olarak ekleyin.",
+        ]}
+        confirmLabel="Arşive al"
+        tone="danger"
+        onConfirm={async () => {
+          const d = archiving;
+          setArchiving(null);
+          if (!d) return;
+          const { error } = await supabase.rpc("archive_document", { p_document_id: d.id });
+          if (error) return toast.error(error.message);
+          toast.success("Evrak arşive alındı");
+          load();
+        }}
+      />
+    </Page>
+  );
+}
+
+function pickProblem(f: File | null): string | null {
+  if (!f) return "Bir PDF dosyası seçin";
+  if (f.type !== "application/pdf") return "Yalnızca PDF yüklenebilir";
+  if (f.size === 0) return "Dosya boş";
+  if (f.size > DOC_MAX_BYTES) return "Dosya en fazla 10 MB olabilir";
+  return null;
+}
+
+/** Uploads first, then registers; a failed register removes the file again. */
+async function uploadThen(
+  tenantId: string,
+  file: File,
+  register: (path: string) => PromiseLike<{ error: { message: string } | null }>,
+) {
+  const path = `${tenantId}/${crypto.randomUUID()}.pdf`;
+  const up = await supabase.storage
+    .from("library")
+    .upload(path, file, { contentType: "application/pdf" });
+  if (up.error) return "Dosya yüklenemedi";
+  const { error } = await register(path);
+  if (error) {
+    await supabase.storage.from("library").remove([path]);
+    return error.message;
+  }
+  return null;
+}
+
+function DocDialog({ doc, onClose }: { doc: Doc | null; onClose: (saved: boolean) => void }) {
+  const panel = usePanel();
+  const [title, setTitle] = useState(doc?.title ?? "");
+  const [category, setCategory] = useState(doc?.category ?? "");
+  const [description, setDescription] = useState(doc?.description ?? "");
+  const [ack, setAck] = useState(doc?.requires_ack ?? false);
+  const [until, setUntil] = useState(doc?.valid_until ?? "");
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function save() {
+    if (!title.trim()) return toast.error("Başlık gerekli");
+    const problem = doc ? null : pickProblem(file);
+    if (problem) return toast.error(problem);
+    setBusy(true);
+    let message: string | null;
+    if (doc) {
+      const { error } = await supabase.rpc("update_document", {
+        p_document_id: doc.id,
+        p_title: title,
+        p_category: category,
+        p_description: description,
+        p_requires_ack: ack,
+        p_valid_until: until || null,
+      });
+      message = error?.message ?? null;
+    } else {
+      message = await uploadThen(panel.tenantId, file!, (path) =>
+        supabase.rpc("add_document", {
+          p_tenant_id: panel.tenantId,
+          p_title: title,
+          p_category: category,
+          p_description: description,
+          p_requires_ack: ack,
+          p_valid_until: until || null,
+          p_file_path: path,
+          p_file_name: file!.name.slice(0, 200),
+          p_size: file!.size,
+        }),
+      );
+    }
+    setBusy(false);
+    if (message) return toast.error(message);
+    toast.success(
+      doc ? "Evrak güncellendi" : ack ? "Evrak eklendi, herkese bildirim gitti" : "Evrak eklendi",
+    );
+    onClose(true);
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose(false)}>
+      <DialogContent
+        title={doc ? "Evrakı düzenle" : "Yeni evrak"}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => onClose(false)}>
+              Vazgeç
+            </Button>
+            <Button onClick={() => void save()} disabled={busy}>
+              Kaydet
+            </Button>
+          </>
+        }
+      >
+        <form className="flex flex-col gap-3" onSubmit={own(save)}>
+          <Field label="Başlık">
+            {(p) => (
+              <Input
+                {...p}
+                value={title}
+                maxLength={200}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            )}
+          </Field>
+          <Field label="Kategori (isteğe bağlı)">
+            {(p) => (
+              <>
+                <Input
+                  {...p}
+                  value={category}
+                  maxLength={60}
+                  list="library-categories"
+                  onChange={(e) => setCategory(e.target.value)}
+                />
+                <datalist id="library-categories">
+                  {CATEGORIES.map((c) => (
+                    <option key={c} value={c} />
+                  ))}
+                </datalist>
+              </>
+            )}
+          </Field>
+          <Field label="Kısa açıklama (isteğe bağlı)">
+            {(p) => (
+              <Input
+                {...p}
+                value={description}
+                maxLength={1000}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            )}
+          </Field>
+          <Field label="Geçerlilik bitişi (isteğe bağlı)">
+            {(p) => (
+              <Input {...p} type="date" value={until} onChange={(e) => setUntil(e.target.value)} />
+            )}
+          </Field>
+          <label className="flex items-center gap-3 text-sm">
+            <Switch checked={ack} onCheckedChange={setAck} />
+            Herkesten “okudum, onayladım” iste
+          </label>
+          {!doc && (
+            <Field label="PDF dosyası (en fazla 10 MB)">
+              {(p) => (
+                <input
+                  id={p.id}
+                  type="file"
+                  accept="application/pdf"
+                  className="text-sm"
+                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                />
+              )}
+            </Field>
+          )}
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function VersionDialog({ doc, onClose }: { doc: Doc; onClose: (saved: boolean) => void }) {
+  const panel = usePanel();
+  const [file, setFile] = useState<File | null>(null);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function save() {
+    const problem = pickProblem(file);
+    if (problem) return toast.error(problem);
+    setBusy(true);
+    const message = await uploadThen(panel.tenantId, file!, (path) =>
+      supabase.rpc("add_document_version", {
+        p_document_id: doc.id,
+        p_file_path: path,
+        p_file_name: file!.name.slice(0, 200),
+        p_size: file!.size,
+        p_note: note,
+      }),
+    );
+    setBusy(false);
+    if (message) return toast.error(message);
+    toast.success(
+      doc.requires_ack
+        ? "Yeni sürüm yayında, herkesten yeniden onay istendi"
+        : "Yeni sürüm yayında",
+    );
+    onClose(true);
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose(false)}>
+      <DialogContent
+        title="Yeni sürüm"
+        description={
+          doc.requires_ack
+            ? `${doc.title}: bu evrak onay istiyor, yeni sürümde herkes yeniden onaylar.`
+            : doc.title
+        }
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => onClose(false)}>
+              Vazgeç
+            </Button>
+            <Button onClick={() => void save()} disabled={busy}>
+              Yayınla
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <Field label="PDF dosyası (en fazla 10 MB)">
+            {(p) => (
+              <input
+                id={p.id}
+                type="file"
+                accept="application/pdf"
+                className="text-sm"
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              />
+            )}
+          </Field>
+          <Field label="Ne değişti? (isteğe bağlı)">
+            {(p) => (
+              <Input
+                {...p}
+                value={note}
+                maxLength={300}
+                onChange={(e) => setNote(e.target.value)}
+              />
+            )}
+          </Field>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ReportDialog({ doc, onClose }: { doc: Doc; onClose: () => void }) {
+  const [rows, setRows] =
+    useState<{ employee_id: string; full_name: string; acked_at: string | null }[]>();
+  useEffect(() => {
+    supabase
+      .rpc("document_report", { p_document_id: doc.id })
+      .then(({ data }) => setRows(data ?? []));
+  }, [doc.id]);
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent title={`Onay raporu: ${doc.title}`} description={`Sürüm ${doc.version}`}>
+        {rows === undefined ? (
+          <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+        ) : (
+          <ul className="flex max-h-96 flex-col divide-y divide-border overflow-auto text-sm">
+            {rows.map((r) => (
+              <li key={r.employee_id} className="flex justify-between gap-3 py-2">
+                <span>{r.full_name}</span>
+                <span className="text-foreground-muted">
+                  {r.acked_at ? dateFmt.format(new Date(r.acked_at)) : "Bekliyor"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function HistoryDialog({ doc, onClose }: { doc: Doc; onClose: () => void }) {
+  const [rows, setRows] = useState<Version[]>();
+  useEffect(() => {
+    supabase
+      .rpc("document_versions_of", { p_document_id: doc.id })
+      .then(({ data }) => setRows(data ?? []));
+  }, [doc.id]);
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent title={`Sürümler: ${doc.title}`}>
+        {rows === undefined ? (
+          <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+        ) : (
+          <ul className="flex max-h-96 flex-col divide-y divide-border overflow-auto text-sm">
+            {rows.map((v) => (
+              <li key={v.version} className="flex items-center justify-between gap-3 py-2">
+                <span className="flex min-w-0 flex-col">
+                  <span>
+                    Sürüm {v.version} · {dateFmt.format(new Date(v.created_at))}
+                  </span>
+                  <span className="truncate text-xs text-foreground-muted">
+                    {v.file_name}
+                    {v.note ? ` · ${v.note}` : ""}
+                  </span>
+                </span>
+                <Button size="sm" variant="secondary" onClick={() => void openFile(v.file_path)}>
+                  Aç
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}

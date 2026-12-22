@@ -49,6 +49,7 @@ const TEXT: Record<string, (flow: string, d: { decision?: string }) => [string, 
   rules_rejected: (f) => ["Talebiniz şartlar nedeniyle reddedildi", f],
   flow_failed: (f) => ["Bir akış durdu", f],
   announcement: (t) => ["Yeni duyuru", t],
+  document_ack: (t) => ["Okumanız gereken evrak", t],
   asset_assigned: (t) => ["Size zimmet verildi", t],
   announcement_reminder: (t) => ["Duyuru hatırlatması", t],
   // data.title carries the kind (birthday | hire | anniversary); texts hold no names.
