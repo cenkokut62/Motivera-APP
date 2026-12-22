@@ -1,6 +1,8 @@
 import { Alert, Badge, Button, Dialog, DialogContent, Field, Input, Switch } from "@motivera/ui";
 import { useState } from "react";
 import { supabase } from "../../lib/supabase";
+import { ExpenseLinesInput } from "../expense-lines";
+import { type ExpenseLine, cleanValues } from "../request-form";
 import type { FlowDef } from "./flow-model";
 import type { FormDef } from "./form-model";
 import { Pick } from "./node-forms";
@@ -37,6 +39,7 @@ export function TestDialog({
   );
   const [who, setWho] = useState(people[0]?.id ?? "");
   const [values, setValues] = useState<Record<string, string>>({});
+  const [lines, setLines] = useState<Record<string, ExpenseLine[]>>({});
   const [dec, setDec] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<Result | null>(null);
@@ -47,6 +50,13 @@ export function TestDialog({
   async function run() {
     setBusy(true);
     const input: Record<string, unknown> = {};
+    Object.assign(
+      input,
+      cleanValues(
+        fields.filter((f) => f.type === "expense_lines"),
+        lines,
+      ),
+    );
     for (const f of fields) {
       const v = values[f.key];
       if (v === undefined || v === "") continue;
@@ -94,35 +104,44 @@ export function TestDialog({
             options={people.map((p): [string, string] => [p.id, p.name])}
             onChange={setWho}
           />
-          {fields.map((f) => (
-            <Field
-              key={f.key}
-              label={f.label}
-              hint={
-                f.type === "date_range"
-                  ? "2026-01-05/2026-01-09"
-                  : f.type === "date"
-                    ? "2026-01-05"
-                    : undefined
-              }
-            >
-              {(p) =>
-                f.type === "consent" ? (
-                  <Switch
-                    id={p.id}
-                    checked={values[f.key] === "true"}
-                    onCheckedChange={(c) => setValues({ ...values, [f.key]: c ? "true" : "" })}
-                  />
-                ) : (
-                  <Input
-                    {...p}
-                    value={values[f.key] ?? ""}
-                    onChange={(e) => setValues({ ...values, [f.key]: e.target.value })}
-                  />
-                )
-              }
-            </Field>
-          ))}
+          {fields.map((f) =>
+            f.type === "expense_lines" ? (
+              <ExpenseLinesInput
+                key={f.key}
+                field={f}
+                value={lines[f.key]}
+                onChange={(update) => setLines((all) => ({ ...all, [f.key]: update(all[f.key]) }))}
+              />
+            ) : (
+              <Field
+                key={f.key}
+                label={f.label}
+                hint={
+                  f.type === "date_range"
+                    ? "2026-01-05/2026-01-09"
+                    : f.type === "date"
+                      ? "2026-01-05"
+                      : undefined
+                }
+              >
+                {(p) =>
+                  f.type === "consent" ? (
+                    <Switch
+                      id={p.id}
+                      checked={values[f.key] === "true"}
+                      onCheckedChange={(c) => setValues({ ...values, [f.key]: c ? "true" : "" })}
+                    />
+                  ) : (
+                    <Input
+                      {...p}
+                      value={values[f.key] ?? ""}
+                      onChange={(e) => setValues({ ...values, [f.key]: e.target.value })}
+                    />
+                  )
+                }
+              </Field>
+            ),
+          )}
           {deciders.map(([id, n]) => (
             <label key={id} className="flex items-center gap-2 text-sm">
               <Switch

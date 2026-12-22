@@ -22,7 +22,8 @@ import { useCallback, useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { docPath, fileProblem } from "./documents";
-import { type FormField, cleanValues, isVisible } from "./request-form";
+import { ExpenseLinesInput } from "./expense-lines";
+import { type FormField, cleanValues, isVisible, type ExpenseLine } from "./request-form";
 import { own } from "./payroll-section";
 import { type TimelineEvent, timelineText } from "./request-timeline";
 
@@ -235,6 +236,9 @@ export function RequestsPage() {
   );
 }
 
+/** The message is above the fields; a long claim is scrolled down when it is sent. */
+const showError = (el: HTMLElement | null) => el?.scrollIntoView({ block: "nearest" });
+
 function RequestDialog({
   flow,
   onClose,
@@ -252,11 +256,15 @@ function RequestDialog({
   const [fileNames, setFileNames] = useState<Record<string, string>>({});
   const set = (key: string, v: unknown) => setValues((all) => ({ ...all, [key]: v }));
 
-  /** Uploads the chosen file at once; the form carries only its storage path. */
-  async function pick(key: string, file: File | undefined) {
-    if (!file) return;
+  function fail(message: string) {
+    setError(message);
+    return null;
+  }
+
+  /** Uploads the chosen file at once and gives its storage path; the form carries only that. */
+  async function upload(file: File): Promise<string | null> {
     const problem = fileProblem(file);
-    if (problem) return setError(problem);
+    if (problem) return fail(problem);
     setError(undefined);
     const { data: me } = await supabase
       .from("employees")
@@ -264,12 +272,17 @@ function RequestDialog({
       .eq("tenant_id", panel.tenantId)
       .eq("user_id", panel.userId)
       .single();
-    if (!me) return setError("Dosya yüklenemedi. Tekrar deneyin.");
+    if (!me) return fail("Dosya yüklenemedi. Tekrar deneyin.");
     const path = docPath(panel.tenantId, me.id, file.type);
     const up = await supabase.storage
       .from("request-files")
       .upload(path, file, { contentType: file.type });
-    if (up.error) return setError("Dosya yüklenemedi. Tekrar deneyin.");
+    return up.error ? fail("Dosya yüklenemedi. Tekrar deneyin.") : path;
+  }
+
+  async function pick(key: string, file: File | undefined) {
+    const path = file && (await upload(file));
+    if (!path) return;
     setFileNames((n) => ({ ...n, [key]: file.name }));
     set(key, path);
   }
@@ -319,94 +332,113 @@ function RequestDialog({
         }
       >
         <form onSubmit={own(send)} className="flex flex-col gap-4">
-          {error && <Alert title="Talep gönderilemedi">{error}</Alert>}
+          {error && (
+            <div ref={showError}>
+              <Alert title="Talep gönderilemedi">{error}</Alert>
+            </div>
+          )}
           {flow.form.fields
             .filter((f) => isVisible(f, values))
-            .map((f) => (
-              <Field
-                key={f.key}
-                label={f.label + (f.required || f.type === "consent" ? "" : " (isteğe bağlı)")}
-              >
-                {(p) => {
-                  const v = values[f.key];
-                  if (f.type === "list" || f.type === "person") {
-                    const opts =
-                      f.type === "list"
-                        ? (f.options ?? []).map((o) => ({ id: o, name: o }))
-                        : people;
-                    return (
-                      <Select value={(v as string) ?? ""} onValueChange={(x) => set(f.key, x)}>
-                        <SelectTrigger id={p.id}>
-                          <SelectValue placeholder="Seçin" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {opts.map((o) => (
-                            <SelectItem key={o.id} value={o.id}>
-                              {o.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    );
+            .map((f) =>
+              f.type === "expense_lines" ? (
+                <ExpenseLinesInput
+                  key={f.key}
+                  field={f}
+                  value={values[f.key] as ExpenseLine[] | undefined}
+                  onChange={(update) =>
+                    setValues((all) => ({
+                      ...all,
+                      [f.key]: update(all[f.key] as ExpenseLine[] | undefined),
+                    }))
                   }
-                  if (f.type === "consent") {
+                  upload={upload}
+                />
+              ) : (
+                <Field
+                  key={f.key}
+                  label={f.label + (f.required || f.type === "consent" ? "" : " (isteğe bağlı)")}
+                >
+                  {(p) => {
+                    const v = values[f.key];
+                    if (f.type === "list" || f.type === "person") {
+                      const opts =
+                        f.type === "list"
+                          ? (f.options ?? []).map((o) => ({ id: o, name: o }))
+                          : people;
+                      return (
+                        <Select value={(v as string) ?? ""} onValueChange={(x) => set(f.key, x)}>
+                          <SelectTrigger id={p.id}>
+                            <SelectValue placeholder="Seçin" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {opts.map((o) => (
+                              <SelectItem key={o.id} value={o.id}>
+                                {o.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      );
+                    }
+                    if (f.type === "consent") {
+                      return (
+                        <Switch
+                          id={p.id}
+                          checked={v === true}
+                          onCheckedChange={(c) => set(f.key, c)}
+                        />
+                      );
+                    }
+                    if (f.type === "file") {
+                      return (
+                        <>
+                          <Input
+                            {...p}
+                            type="file"
+                            accept="application/pdf,image/jpeg,image/png,image/webp"
+                            onChange={(e) => void pick(f.key, e.target.files?.[0])}
+                          />
+                          {fileNames[f.key] && (
+                            <span className="text-[13px] text-foreground-muted">
+                              Yüklendi: {fileNames[f.key]}
+                            </span>
+                          )}
+                        </>
+                      );
+                    }
+                    if (f.type === "date_range") {
+                      const r = (v as { from?: string; to?: string } | undefined) ?? {};
+                      return (
+                        <div className="grid grid-cols-2 gap-2">
+                          <Input
+                            {...p}
+                            type="date"
+                            aria-label={`${f.label}, başlangıç`}
+                            value={r.from ?? ""}
+                            onChange={(e) => set(f.key, { ...r, from: e.target.value })}
+                          />
+                          <Input
+                            type="date"
+                            aria-label={`${f.label}, bitiş`}
+                            value={r.to ?? ""}
+                            onChange={(e) => set(f.key, { ...r, to: e.target.value })}
+                          />
+                        </div>
+                      );
+                    }
                     return (
-                      <Switch
-                        id={p.id}
-                        checked={v === true}
-                        onCheckedChange={(c) => set(f.key, c)}
+                      <Input
+                        {...p}
+                        type={f.type === "text" ? "text" : f.type === "date" ? "date" : "number"}
+                        step={f.type === "money" ? "0.01" : undefined}
+                        value={(v as string | number | undefined) ?? ""}
+                        onChange={(e) => set(f.key, e.target.value)}
                       />
                     );
-                  }
-                  if (f.type === "file") {
-                    return (
-                      <>
-                        <Input
-                          {...p}
-                          type="file"
-                          accept="application/pdf,image/jpeg,image/png,image/webp"
-                          onChange={(e) => void pick(f.key, e.target.files?.[0])}
-                        />
-                        {fileNames[f.key] && (
-                          <span className="text-[13px] text-foreground-muted">
-                            Yüklendi: {fileNames[f.key]}
-                          </span>
-                        )}
-                      </>
-                    );
-                  }
-                  if (f.type === "date_range") {
-                    const r = (v as { from?: string; to?: string } | undefined) ?? {};
-                    return (
-                      <div className="grid grid-cols-2 gap-2">
-                        <Input
-                          {...p}
-                          type="date"
-                          aria-label={`${f.label}, başlangıç`}
-                          value={r.from ?? ""}
-                          onChange={(e) => set(f.key, { ...r, from: e.target.value })}
-                        />
-                        <Input
-                          type="date"
-                          aria-label={`${f.label}, bitiş`}
-                          value={r.to ?? ""}
-                          onChange={(e) => set(f.key, { ...r, to: e.target.value })}
-                        />
-                      </div>
-                    );
-                  }
-                  return (
-                    <Input
-                      {...p}
-                      type={f.type === "text" ? "text" : f.type === "date" ? "date" : "number"}
-                      step={f.type === "money" ? "0.01" : undefined}
-                      value={(v as string | number | undefined) ?? ""}
-                      onChange={(e) => set(f.key, e.target.value)}
-                    />
-                  );
-                }}
-              </Field>
-            ))}
+                  }}
+                </Field>
+              ),
+            )}
         </form>
       </DialogContent>
     </Dialog>

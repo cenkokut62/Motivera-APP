@@ -2,9 +2,22 @@ export interface FormFieldDef {
   key: string;
   label: string;
   type:
-    "text" | "number" | "money" | "date" | "date_range" | "list" | "person" | "file" | "consent";
+    | "text"
+    | "number"
+    | "money"
+    | "date"
+    | "date_range"
+    | "list"
+    | "person"
+    | "file"
+    | "consent"
+    | "expense_lines";
   required?: boolean;
   options?: string[];
+  /** expense_lines: offered currencies, the TL limit of one receipt per type, and whether a receipt is needed. */
+  currencies?: string[];
+  limits?: Record<string, unknown>;
+  receipt_required?: boolean;
   min?: unknown;
   max?: unknown;
   show_if?: unknown;
@@ -16,6 +29,15 @@ export interface FormDef {
   duplicate_minutes?: number;
   limit_per_hour?: number;
   reject_cooldown?: { count: number; hours: number };
+}
+
+/** What an expression can read of the form: an expense field gives its totals, not the field itself. */
+export function inputKeys(form: FormDef | undefined): string[] {
+  return (form?.fields ?? []).flatMap((f) =>
+    f.type === "expense_lines"
+      ? ["total", "over", "first_date", "last_date"].map((k) => `${f.key}.${k}`)
+      : [f.key],
+  );
 }
 
 const TR: Record<string, string> = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u" };

@@ -169,8 +169,25 @@ Akış motoru tabloları (`flows`, `flow_versions`, `flow_runs`, `flow_run_steps
 | `person` | çalışan `id` (uuid) | Aynı firmanın ayrılmamış çalışanı |
 | `file` | Storage yolu (string) | Aşağıdaki "Dosya alanı" |
 | `consent` | `true` | İşaretlenmediyse alanı **hiç gönderme**; `required` ise sunucu "onaylamanız gerekir" der |
+| `expense_lines` | Satır dizisi | Aşağıdaki "Masraf satırları" |
 
 `show_if` yalnızca `{ "op": "eq" ya da "ne", "args": [{ "var": "input.<alan>" }, değer] }` biçiminde istemcide çözülür; başka bir ifade gelirse alanı göster, karar sunucudadır. Aynı talep tekrar gönderilemez (varsayılan 10 dakika), kişi başına saatte en çok 10 talep açılır; bu değerler akış başına değişebilir, hata mesajı kullanıcıya gösterilir.
+
+### Masraf satırları (`expense_lines`)
+
+Alan ayrıca `options` (türler), `currencies` (yoksa yalnızca `TRY`) ve `receipt_required` (yoksa `true`) taşır. `limits` sunucunundur, istemci yok sayar. Girdi 1–20 satırlık dizidir:
+
+```json
+[{ "category": "Yemek", "date": "2026-12-20", "amount": 120.5, "currency": "TRY", "file": "<yol>", "note": "isteğe bağlı, en çok 200 karakter" }]
+```
+
+`amount` sayıdır (0'dan büyük, en çok 2 ondalık). `file`, "Dosya alanı" bölümündeki gibi yüklenir; aynı yol iki satırda kullanılamaz. Hatalar `22023` ile ve satır numarasıyla gelir ("Masraflar, 2. satır: …"); mesajı kullanıcıya göster.
+
+TL karşılığını önceden göstermek için `rpc('exchange_rate', { p_currency, p_day })`: en çok bir satır, `rate` (1 birimin TL değeri) ve `rate_date` (kullanılan bülten günü). Boş dönerse o tarih için kur yoktur ve talep de reddedilir. Asıl tutarı sunucu hesaplar.
+
+`my_approvals` içindeki `input` değeri hesaplanmış biçimdedir: `{ "items": [{ category, date, amount, currency, rate, rate_date, total, over, file, note }], "total", "over", "first_date", "last_date" }`. `total` TL'dir; satırdaki `over` tür limitinin aşıldığını, üstteki `over` aşan satır sayısını verir. `file` ve `note` yoksa anahtar da yoktur.
+
+Uygulama bu tipi tanımıyorsa formu açma, "Bu talep web panelinden açılabilir" gibi bir mesaj göster.
 
 ### Dosya alanı (`file`)
 
@@ -295,6 +312,8 @@ Taleplerim (`my_requests`, her satırda `request_timeline` geçmişi), Yeni tale
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. 2026-12-22'den beri giriş ortaktır: `login` ve `recover` gövdesinde `slug` yoktur, `login` yanıtında `tenant` yoktur; firma girişten sonra bulunur. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama e-postasındaki bağlantı `panel.motivera.app/{slug}/dogrula`, şifre sıfırlama e-postasındaki bağlantı `panel.motivera.app/sifre-yenile` sayfasına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-22** — Masraf satırları: yeni alan tipi `expense_lines` ve `rpc('exchange_rate')` (yukarıda "Masraf satırları"). **Mobilde iş var:** "Masraf talebi" şablonunun formu artık tek satırlık alanlar yerine bu tipi kullanır; tip eklenene kadar bu form telefonda doldurulamaz. Onay ekranında bu alanın değeri nesnedir. Diğer formlar ve uçlar değişmedi.
 
 - **2026-12-22** — Saatlik mazeret ve analık izni. `leave_calendar` satırlarına `start_time` ve `end_time` eklendi (`"10:00"` biçiminde metin; yalnızca saatlik izinde dolu, yoksa `null`; bitiş `"24:00"` olabilir). Mazeret izni formunda `tur` seçenekleri `Kişisel mazeret (tam gün)`, `(yarım gün)`, `(saatlik)` ile genişledi; `baslangic` ve `bitis` `list` alanlarıdır, `show_if` ile yalnızca saatlikte görünür ve zorunludur. Yeni akış şablonu `maternity_leave` (tek alan: `tarih`). Yeni alan tipi yok, geriye uyumlu.
 

@@ -10,9 +10,10 @@ import {
   toast,
 } from "@motivera/ui";
 import { Check, X } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { ExpenseLinesView, isExpenseValue } from "./expense-lines";
 import { own } from "./payroll-section";
 
 interface Approval {
@@ -33,7 +34,7 @@ async function openFile(path: string) {
   window.open(data.signedUrl, "_blank", "noopener,noreferrer");
 }
 
-function show(v: unknown) {
+function show(v: unknown): ReactNode {
   if (v === true) return "Onaylandı";
   if (typeof v === "string" && FILE_PATH.test(v))
     return (
@@ -45,6 +46,7 @@ function show(v: unknown) {
         Dosyayı aç
       </button>
     );
+  if (isExpenseValue(v)) return <ExpenseLinesView value={v} file={show} />;
   if (v === null || v === undefined || v === "") return "—";
   return typeof v === "object" ? JSON.stringify(v) : String(v);
 }
@@ -109,7 +111,7 @@ export function ApprovalsPage() {
               {a.input && Object.keys(a.input).length > 0 && (
                 <dl className="grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
                   {Object.entries(a.input).map(([k, v]) => (
-                    <div key={k} className="flex gap-2">
+                    <div key={k} className={isExpenseValue(v) ? "sm:col-span-2" : "flex gap-2"}>
                       <dt className="text-foreground-muted">{k}:</dt>
                       <dd className="min-w-0 break-words">{show(v)}</dd>
                     </div>

@@ -12,6 +12,7 @@ const TYPES: [string, string][] = [
   ["list", "Liste (seçenekli)"],
   ["person", "Kişi seçimi"],
   ["file", "Dosya / fotoğraf (PDF, görsel)"],
+  ["expense_lines", "Masraf satırları (tür, tutar, fiş)"],
   ["consent", "Onay kutusu (okudum, onaylıyorum)"],
 ];
 
@@ -119,14 +120,19 @@ export function FormDialog({
                       )}
                     </Field>
                   </div>
-                  {x.type === "list" && (
-                    <Field label="Seçenekler" hint="Her satıra bir seçenek">
+                  {(x.type === "list" || x.type === "expense_lines") && (
+                    <Field
+                      label={x.type === "list" ? "Seçenekler" : "Masraf türleri"}
+                      hint="Her satıra bir seçenek"
+                    >
                       {(p) => (
                         <textarea
                           {...p}
                           rows={3}
                           className="rounded-control border border-border-input bg-background px-3 py-2 text-sm"
-                          value={(x.options ?? []).join("\n")}
+                          key={x.key}
+                          defaultValue={(x.options ?? []).join("\n")}
+                          // Uncontrolled: trimming the shown text while typing would eat spaces and new lines.
                           onChange={(e) =>
                             put({
                               ...x,
@@ -136,9 +142,15 @@ export function FormDialog({
                                 .filter(Boolean),
                             })
                           }
+                          onBlur={() =>
+                            x.limits && put({ ...x, limits: pickKeys(x.limits, x.options ?? []) })
+                          }
                         />
                       )}
                     </Field>
+                  )}
+                  {x.type === "expense_lines" && (
+                    <ExpenseOptions field={x} ctx={ctx} onChange={put} />
                   )}
                   <label className="flex items-center gap-2 text-sm">
                     <Switch
@@ -238,6 +250,74 @@ function withKey(x: FormFieldDef, k: keyof FormFieldDef, v: unknown): FormFieldD
   if (v === undefined) delete o[k];
   else o[k] = v;
   return o as unknown as FormFieldDef;
+}
+
+/** A limit of a type that was renamed or removed goes with it. */
+const pickKeys = (o: Record<string, unknown>, keys: string[]) =>
+  Object.fromEntries(Object.entries(o).filter(([k]) => keys.includes(k)));
+
+/** Currencies, the limit of one receipt per type, and whether a receipt is needed. */
+function ExpenseOptions({
+  field,
+  onChange,
+  ctx,
+}: {
+  field: FormFieldDef;
+  onChange: (f: FormFieldDef) => void;
+  ctx: ExprContext;
+}) {
+  const limits = field.limits ?? {};
+  return (
+    <>
+      <Field label="Para birimleri" hint="Virgülle ayırın: TRY, USD, EUR. Kur TCMB'den alınır.">
+        {(p) => (
+          <Input
+            {...p}
+            key={field.key}
+            defaultValue={(field.currencies ?? ["TRY"]).join(", ")}
+            onChange={(e) =>
+              onChange({
+                ...field,
+                currencies: e.target.value.toUpperCase().match(/[A-Z]{3}/g) ?? ["TRY"],
+              })
+            }
+            onBlur={(e) => {
+              e.target.value = (field.currencies ?? ["TRY"]).join(", ");
+            }}
+          />
+        )}
+      </Field>
+      <label className="flex items-center gap-2 text-sm">
+        <Switch
+          checked={field.receipt_required !== false}
+          onCheckedChange={(c) =>
+            onChange(withKey(field, "receipt_required", c ? undefined : false))
+          }
+        />
+        Her harcamada fiş zorunlu
+      </label>
+      {(field.options ?? []).map((t) => (
+        <OptionalExpr
+          key={t}
+          label={`${t}: tek fiş limiti (TL)`}
+          value={limits[t]}
+          ctx={ctx}
+          onChange={(v) =>
+            onChange({
+              ...field,
+              limits:
+                v === undefined
+                  ? pickKeys(
+                      limits,
+                      Object.keys(limits).filter((k) => k !== t),
+                    )
+                  : { ...limits, [t]: v },
+            })
+          }
+        />
+      ))}
+    </>
+  );
 }
 
 /** An expression that may be absent: a switch turns it on. */

@@ -28,7 +28,7 @@ import {
 } from "./flow-model";
 import { FormDialog } from "./form-editor";
 import { TestDialog } from "./test-dialog";
-import type { FormDef } from "./form-model";
+import { type FormDef, inputKeys } from "./form-model";
 import { type Lookups, NodeForm } from "./node-forms";
 
 const EMPTY: FlowDef = { start: null, nodes: {} };
@@ -121,16 +121,13 @@ export function FlowEditorPage() {
     : null;
 
   const ctx = useMemo(() => {
-    const fields = ((def.form as { fields?: { key: string }[] } | undefined)?.fields ?? []).map(
-      (f) => f.key,
-    );
     const vars = Object.values(def.nodes).flatMap((n) =>
       Object.keys(
         ((n as Record<string, unknown>)[n.type === "compute" ? "assign" : "fields"] as object) ??
           {},
       ),
     );
-    return { inputKeys: fields, vars: [...new Set(vars)] };
+    return { inputKeys: inputKeys(def.form as FormDef | undefined), vars: [...new Set(vars)] };
   }, [def]);
 
   async function save(): Promise<boolean> {
