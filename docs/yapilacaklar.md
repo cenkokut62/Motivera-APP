@@ -15,7 +15,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 **1. Sıra: mevcut işi doğrula ve sağlamlaştır** (kod yazmadan risk azaltır)
 - Oturumlu panelde ve gerçek cihazda "Doğrulanmamış" listesini gez; bulunan hataları küçük PR'larla düzelt. Duyuru, zimmet, evrak, Süreçler, Raporlar ve masraf seçicisi en çok bekleyenler.
 - Her dağıtım sonrası açık sekmeler için sayfa yenileme düzeltmesi (PR #130) HQ ve site için de gerekip gerekmediğine bak.
-- Mobil ekiple ortak: devredilenler listesi (aşağıda) ve yeni bildirim türleri (`asset_assigned`, `document_*`, `checklist_task`).
+- Mobil ekiple ortak: devredilenler listesi (aşağıda) ve yeni bildirim türleri (`asset_assigned`, `document_*`, `checklist_task`, `checklist_overdue`).
 
 **2. Sıra: Faz 5'i kapat (satışa hazırlık; çoğu dış cevap ister)**
 - Paket isimleri ve fiyatlar (açık karar 3).
@@ -24,7 +24,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - Hostinger planı sınırları (açık karar 6), Sentry kurulumu ve izleme, demo firma, ilk müşteriden önce yedek geri yükleme denemesi, tanıtım sitesi ve Spechy sesli hat durumu (bu oturumda doğrulanmadı).
 
 **3. Sıra: Faz 6'yı tamamla (yalnızca bordro dışı)**
-- Süreçler: geciken görev hatırlatması, kişiye özel madde, ayrılırken ya da girerken kendiliğinden başlatma, yönetici görevlerinin devri.
+- Süreçler: kişiye özel madde, ayrılırken ya da girerken kendiliğinden başlatma, yönetici görevlerinin devri.
 - Evrak ve duyuru: bölüm ve kişi hedefleme, ek dosya, zararlı yazılım taraması ve kota (kişi belgeleriyle ortak, saklama süresi kararı gerekir), duyuruda anket.
 - Zimmet: etiket boyutu ayarı, imzalı tutanağı Belgeler'e kaydetme.
 - Masraf: tür başına limit ve bütçe, çoklu fiş, döviz. Raporlar: filtre, kayıtlı ve zamanlanmış rapor, izin kullanımı, avans ve masraf raporları.
@@ -48,7 +48,6 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 ## İlk müşteri verisinden önce (metinlerin verdiği sözler)
 - **Firma verisinin kopyası, denenmeyen:** Gerçek oturumla canlı indirme (Firma Sahibi, şifre ve Turnstile ile) denenmedi. ZIP tarayıcı belleğinde oluşur; bir firmanın dosyaları 1 GB'a yaklaşırsa sunucu görevine taşınmalı.
 - **HQ denetim ekranı:** Yapıldı (`/firmalar/{id}/denetim`), oturumlu HQ'da görülmedi. Kalanlar: tarih ve kişi filtresi, CSV, HQ'nun kendi kayıtları (`tenant_id` boş), firma panelinde `audit.view` için aynı ekran, denetim kaydının saklama süresi.
-- **`audit_log` tablo yetkileri:** `anon` ve `authenticated` rollerinde Supabase varsayılanı TRUNCATE, TRIGGER ve REFERENCES yetkileri duruyor (API üzerinden kullanılamaz); bir sonraki migration'da kaldırılmalı.
 - **Anonimleştirme, eski kayıtlar:** Anonimleştirme eski veritabanı yedeklerindeki ad ve iletişim bilgisini silmez (şifreli alanlar anahtar silindiği için açılamaz); 14 günü geçen yedekler silinmeli. Durum geçmişindeki eski HQ gerekçeleri de serbest metin olarak kalır.
 - **Anonimleştirme, denenmeyen:** Storage API ile gerçek dosya silme ve HQ düğmesi canlıda denenmedi (canlıda "Anonimleştirmeye hazır" firma yok).
 - **Ayrılan personelin saklama süresi:** `tenants.employee_retention_years` ayarı var, süre dolunca anonimleştiren görev yok.
@@ -83,7 +82,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Özet ekranı (ana sayfa) oturumlu panelde görsel olarak doğrulanmadı; geçmiş/trend ve bölüm kırılımı yok.
 - Raporlar sayfası (önizleme, CSV indirme, Excel'de açılış) oturumlu panelde görülmedi.
 - Raporlar kalanları: bordro dışa aktarma (bordro programı bilgisi bekleniyor), filtre ve kayıtlı rapor, zamanlanmış e-posta, izin kullanım/devamsızlık, avans ve masraf raporları.
-- Süreçler sayfası (hazır listeler, düzenleme, başlatma, görev işaretleme, kart sekmesi) oturumlu panelde; `checklist_task` push'u cihazda.
+- Süreçler sayfası (hazır listeler, düzenleme, başlatma, görev işaretleme, kart sekmesi) oturumlu panelde; `checklist_task` ve `checklist_overdue` push'u cihazda.
 - Gerçek cihazda: zamanlı yayın push'u, hatırlatma push'u, kutlama push'u ve avatarları, `announcementId` ile açılış.
 - Şifre değiştirme: kişinin kendi oturumuyla değişim canlı Auth'ta oturumu açık bırakıyor mu, projede "yakın zamanda giriş" şartı açık mı (mobil ekip doğrulayacak; yanıtta `sessionEnded` yedek yolu gösterir).
 - Expo teslim makbuzları (push'un cihaza gerçekten ulaştığı) izlenmiyor.
@@ -105,5 +104,5 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Evrak kütüphanesi ilk parça yapıldı. Kalanlar: bölüm/kişi hedefleme, arşivdeki dosyaların silinmesi (saklama süresi KVKK kararı), zararlı yazılım taraması ve kota (kişi belgeleriyle ortak), DOCX desteği, sürüm karşılaştırma.
 - Evrak okundu/onay kayıtlarının saklama süresi (kişisel veri) KVKK avukatına sorulacak.
 - Masraf ilk parça yapıldı (şablon). Kalanlar: tür başına limit ve bütçe, KDV ayrımı, çoklu fiş, döviz, ödeme görevi (firma akışa ekler), muhasebe ya da bordro dışa aktarma, harcama kart/avans mahsubu.
-- Süreçler (işe giriş/çıkış listeleri) ilk parça yapıldı. Kalanlar: geciken görevlere hatırlatma, görev yorumu, kişi başına madde ekleme, dış sistem adımları (hesap kapatma, bordro bildirimi), ayrılırken ya da işe girerken kendiliğinden başlatma, mobilde Görevlerim ekranı, ayrılan kişide yönetici görevlerinin devri.
+- Süreçler (işe giriş/çıkış listeleri) ilk parça yapıldı. Kalanlar: görev yorumu, kişi başına madde ekleme, dış sistem adımları (hesap kapatma, bordro bildirimi), ayrılırken ya da işe girerken kendiliğinden başlatma, mobilde Görevlerim ekranı, ayrılan kişide yönetici görevlerinin devri.
 - Ürün turu (driver.js): kararlı `data-tour` bağlantı noktaları korunmalı.

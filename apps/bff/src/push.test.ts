@@ -33,6 +33,10 @@ describe("push", () => {
       "Size yeni görev atandı",
       "3 görev",
     ]);
+    expect(pushText("checklist_overdue", "2 görev", {})).toEqual([
+      "Geciken görevleriniz var",
+      "2 görev",
+    ]);
     expect(pushText("document_ack", "El Kitabı", {})).toEqual([
       "Okumanız gereken evrak",
       "El Kitabı",

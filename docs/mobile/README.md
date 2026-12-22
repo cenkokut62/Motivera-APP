@@ -204,6 +204,7 @@ Onay yorumları geçmişte yoktur (yalnızca onaylayıcılar ve `flows.view` sah
 - `rpc('my_checklist_tasks', {p_tenant_id})`: bana atanan açık görevler (ve İK yetkisi varsa ortak İK görevleri): `id, title, due_on, kind ('onboarding'|'offboarding'), person_name, overdue, shared`. Yönetici maddesi yöneticisi olmayan kişide İK'ya düşer.
 - `rpc('complete_checklist_task', {p_task_id, p_done})`: görevi işaretler ya da geri alır (`42501`: görev sizin değil; `22023`: kendiliğinden izlenen madde ya da kapalı liste).
 - Bildirim `kind: 'checklist_task'`, `data: {title: 'N görev', run_id}`; push başlığı "Size yeni görev atandı", gövde "N görev". Dokunulunca Görevlerim ekranını açın. Liste kapanınca bildirim okundu olur.
+- Geciken görev: `kind: 'checklist_overdue'`, `data: {title: 'N görev'}` (kişinin bütün geciken görevleri; `run_id` yok); push başlığı "Geciken görevleriniz var". Görevlerim ekranını açın.
 - Listeleri hazırlama, başlatma ve izleme yalnızca web panelindedir.
 
 ## Evrak (2026-12-22)
@@ -289,6 +290,8 @@ Taleplerim (`my_requests`, her satırda `request_timeline` geçmişi), Yeni tale
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-22** — Süreçler: geciken görev hatırlatması, yeni bildirim türü `checklist_overdue`. Geriye uyumlu.
 
 - **2026-12-22** — Firma verisinin kopyası: `rpc('export_tenant_data', {p_tenant_id, p_sensitive})` yalnızca Firma Sahibi ve web paneli içindir (son 15 dakikada şifreyle giriş ister, `28000`). Mobilde ekran önerilmez. Yasal metin sürümü 1.3. Geriye uyumlu.
 
