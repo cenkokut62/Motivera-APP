@@ -13,6 +13,7 @@ export type NotificationKind =
   | "asset_assigned"
   | "document_ack"
   | "checklist_task"
+  | "checklist_overdue"
   | "document_expiring"
   | "document_reminder";
 
@@ -77,6 +78,8 @@ export function describe(n: Pick<Notification, "kind" | "data">): { title: strin
       return { title: `Evrak hatırlatması: ${n.data.title ?? ""}`, to: "evrak" };
     case "checklist_task":
       return { title: `Size yeni görev atandı: ${n.data.title ?? ""}`, to: "surecler" };
+    case "checklist_overdue":
+      return { title: `Geciken görevleriniz var: ${n.data.title ?? ""}`, to: "surecler" };
     case "document_ack":
       return { title: `Okumanız gereken evrak: ${n.data.title ?? ""}`, to: "evrak" };
     case "asset_assigned":
