@@ -15,6 +15,7 @@ import { Alert, Field } from "./components/field";
 import { Input } from "./components/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./components/select";
 import { toast } from "./components/toast";
+import { downloadCsv } from "./csv";
 
 const PAGE = 200;
 const CSV_PAGE = 1000;
@@ -45,12 +46,9 @@ function dayStart(day: string, add = 0): string | undefined {
 export function AuditLog({
   load,
   loadPeople,
-  onCsv,
 }: {
   load: (filter: AuditFilter, before: number | null, limit: number) => Promise<AuditRow[] | null>;
   loadPeople: () => Promise<AuditPerson[] | null>;
-  /** Shows "CSV indir" and gets every row that matches the filters. */
-  onCsv?: (header: string[], rows: string[][]) => void;
 }) {
   const [kind, setKind] = useState("all");
   const [who, setWho] = useState("all");
@@ -129,7 +127,7 @@ export function AuditLog({
     } while (page?.length === CSV_PAGE && all.length < CSV_LIMIT);
     setExporting(false);
     if (!page) return toast.error("Dosya hazırlanamadı, tekrar deneyin.");
-    onCsv?.(HEADER, foldAudit(all).map(cells));
+    downloadCsv("denetim-kayitlari.csv", HEADER, foldAudit(all).map(cells));
     if (page.length === CSV_PAGE)
       toast.info(
         `Dosyada en yeni ${CSV_LIMIT.toLocaleString("tr-TR")} kayıt var. Eskiler için tarih aralığı seçin.`,
@@ -217,16 +215,14 @@ export function AuditLog({
             Temizle
           </Button>
         )}
-        {onCsv && (
-          <Button
-            variant="secondary"
-            className="sm:ml-auto"
-            disabled={exporting || !entries.length}
-            onClick={() => void csv()}
-          >
-            {exporting ? "Hazırlanıyor…" : "CSV indir"}
-          </Button>
-        )}
+        <Button
+          variant="secondary"
+          className="sm:ml-auto"
+          disabled={exporting || !entries.length}
+          onClick={() => void csv()}
+        >
+          {exporting ? "Hazırlanıyor…" : "CSV indir"}
+        </Button>
       </div>
       {failed && (
         <Alert title="Kayıtlar yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>

@@ -13,7 +13,7 @@ import { type Zippable, strToU8 } from "fflate";
 import { KIND_LABEL, STATUS_LABEL } from "./announcements";
 import { AUDIENCES } from "./audience";
 import { KIND_LABEL as CHECKLIST_KIND, WHO_LABEL } from "./checklists-parts";
-import { toCsv } from "./csv";
+import { toCsv } from "@motivera/ui/csv";
 import { DISCIPLINE_KINDS } from "./discipline";
 import {
   CONTRACT,

@@ -4,7 +4,6 @@ import { AuditLog } from "@motivera/ui/audit-log";
 import { useCallback } from "react";
 import { loadAudit, loadAuditPeople } from "../lib/audit";
 import { usePanel } from "../lib/panel";
-import { downloadCsv } from "./csv";
 
 /** /:slug/denetim — who did what in the firm (audit.view); field names and counts, never values. */
 export function AuditPage() {
@@ -21,11 +20,7 @@ export function AuditPage() {
       description="Firmanızda kimin ne zaman ne yaptığı. İşlem yapılan verinin içeriği burada gösterilmez."
     >
       {permissions.has("audit.view") ? (
-        <AuditLog
-          load={load}
-          loadPeople={loadPeople}
-          onCsv={(header, rows) => downloadCsv("denetim-kayitlari.csv", header, rows)}
-        />
+        <AuditLog load={load} loadPeople={loadPeople} />
       ) : (
         <p className="text-sm text-foreground-muted">Denetim kayıtlarını görme yetkiniz yok.</p>
       )}

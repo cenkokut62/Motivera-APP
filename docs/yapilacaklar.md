@@ -39,9 +39,8 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - Yeni yedek: son yedek 2026-12-14 tarihli, metinlerdeki 14 günlük sınır 2026-12-28'de dolar (sıra beklemez). Kullanıcı terminalde `pnpm db:backup` çalıştırır. Ardından geri yükleme denemesi.
 - "Doğrulanmamış" listesini oturumlu panelde ve gerçek cihazda gez; bulunan hatalar küçük PR'larla düzelir.
 - Tanıtım sitesi: ana sayfa hâlâ "Motivera hazırlanıyor" yer tutucusu; ürün, özellik, fiyat ve iletişim sayfaları yok. Fiyat bölümü açık karar 3'ü bekler.
-- Hata izleme (Sentry; hesabı ve DSN'i kullanıcı açar), betik kaynaklarını sınırlayan CSP, HQ denetim kayıtlarında CSV.
+- Hata izleme (Sentry; hesabı ve DSN'i kullanıcı açar), betik kaynaklarını sınırlayan CSP.
 - Demo firma ve ürün turu (driver.js).
-- Yeni sürüm sonrası açık sekmede sayfa yenileme (PR #130) HQ için de gerekli mi, bak.
 
 **Dış cevap bekleyenler** (cevap gelince sıraya girer)
 - KVKK avukatı: saklama süreleri ve süresi dolanı anonimleştiren görev, özel nitelikli veri yeniden rızası, aydınlatma metni, raporlu izin, dosya eklerinin saklanması.
@@ -68,7 +67,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 
 ## İlk müşteri verisinden önce (metinlerin verdiği sözler)
 - **Firma verisinin kopyası, denenmeyen:** Gerçek oturumla canlı indirme (Firma Sahibi, şifre ve Turnstile ile) denenmedi. ZIP tarayıcı belleğinde oluşur; bir firmanın dosyaları 1 GB'a yaklaşırsa sunucu görevine taşınmalı.
-- **Denetim ekranları:** HQ (`/firmalar/{id}/denetim` ve HQ'nun kendi kayıtları `/denetim`) ve firma paneli (`/{firma}/denetim`) yapıldı; hiçbiri oturumlu görülmedi. Kalanlar: HQ'da CSV, denetim kaydının saklama süresi.
+- **Denetim ekranları:** HQ (`/firmalar/{id}/denetim` ve HQ'nun kendi kayıtları `/denetim`) ve firma paneli (`/{firma}/denetim`) yapıldı; üçünde de CSV var. Firma paneli oturumlu görüldü; HQ ekranları ve CSV indirme oturumlu denenmedi. Kalan: denetim kaydının saklama süresi.
 - **Anonimleştirme, eski kayıtlar:** Anonimleştirme eski veritabanı yedeklerindeki ad ve iletişim bilgisini silmez (şifreli alanlar anahtar silindiği için açılamaz); 14 günü geçen yedekler silinmeli. Durum geçmişindeki eski HQ gerekçeleri de serbest metin olarak kalır.
 - **Anonimleştirme, denenmeyen:** Storage API ile gerçek dosya silme ve HQ düğmesi canlıda denenmedi (canlıda "Anonimleştirmeye hazır" firma yok).
 - **Ayrılan personelin saklama süresi:** `tenants.employee_retention_years` ayarı var, süre dolunca anonimleştiren görev yok.
