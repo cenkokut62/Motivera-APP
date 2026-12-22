@@ -65,6 +65,7 @@ export const READ_FIELDS: Record<string, string[]> = {
   discipline: ["count", "last_issued_on"],
   runs: ["count", "last_started_at"],
   leave: ["balance", "pending", "days", "single", "overlap", "span", "hours", "month_hours"],
+  expense: ["budget", "spent", "over"],
 };
 const SOURCES: [string, string][] = [
   ["employee", "Personel kartı"],
@@ -72,6 +73,7 @@ const SOURCES: [string, string][] = [
   ["discipline", "Disiplin kayıtları"],
   ["runs", "Geçmiş talepler"],
   ["leave", "İzin bakiyesi ve gün sayımı (izin şablonundan gelir)"],
+  ["expense", "Bölümün aylık masraf bütçesi"],
 ];
 const CHANNELS: [string, string][] = [
   ["email", "E-posta"],

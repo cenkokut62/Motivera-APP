@@ -784,12 +784,32 @@ function NameDialog({
 }) {
   const [name, setName] = useState("");
   const [manager, setManager] = useState("");
+  /** Monthly expense budget as typed; undefined until read, and then it is not shown or written. */
+  const [budget, setBudget] = useState<string>();
+  const [savedBudget, setSavedBudget] = useState("");
+  const [budgetError, setBudgetError] = useState<string>();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     setName(edit?.name ?? "");
     setManager(edit?.managerId ?? "");
     setError(null);
+    setBudget(undefined);
+    if (edit?.kind !== "department" || !edit.id) return;
+    let live = true;
+    supabase
+      .from("department_budgets")
+      .select("amount")
+      .eq("department_id", edit.id)
+      .maybeSingle()
+      .then(({ data, error: e }) => {
+        if (!live || e) return;
+        setSavedBudget(data ? String(data.amount) : "");
+        setBudget(data ? String(data.amount) : "");
+      });
+    return () => {
+      live = false;
+    };
   }, [edit]);
   if (!edit) return null;
   const noun = NOUN[edit.kind];
@@ -800,6 +820,9 @@ function NameDialog({
     const value = name.trim();
     if (!value) return setError(`${noun} adını yazın`);
     if (value.length > 100) return setError("En fazla 100 karakter");
+    const amount = Number(budget || 0);
+    if (budget && !(amount > 0 && amount < 1e12))
+      return setBudgetError("0'dan büyük bir tutar yazın ya da boş bırakın");
     setBusy(true);
     const table = supabase.from(TABLE[edit.kind]);
     const res = edit.id
@@ -820,6 +843,19 @@ function NameDialog({
           })
           .select("id")
           .single();
+    if (!res.error && budget !== undefined && budget !== savedBudget) {
+      const budgets = supabase.from("department_budgets");
+      const { error: e } = budget
+        ? await budgets.upsert(
+            { tenant_id: tenantId, department_id: res.data.id, amount },
+            { onConflict: "department_id,tenant_id" },
+          )
+        : await budgets.delete().eq("department_id", res.data.id);
+      if (e) {
+        setBusy(false);
+        return setBudgetError("Bütçe kaydedilemedi. Tekrar deneyin.");
+      }
+    }
     setBusy(false);
     if (res.error) return setError(writeError(edit.kind, res.error));
     toast.success(edit.id ? `${noun} kaydedildi` : `${noun} eklendi`, { description: value });
@@ -829,7 +865,13 @@ function NameDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
-        title={edit.id ? `${noun} adını değiştir` : `${noun} ekle`}
+        title={
+          !edit.id
+            ? `${noun} ekle`
+            : edit.kind === "department"
+              ? "Departmanı düzenle"
+              : `${noun} adını değiştir`
+        }
         footer={
           <>
             <Button variant="secondary" onClick={onClose}>
@@ -841,7 +883,7 @@ function NameDialog({
           </>
         }
       >
-        <form id="org-name-form" onSubmit={submit} noValidate>
+        <form id="org-name-form" onSubmit={submit} noValidate className="flex flex-col gap-4">
           <Field label={`${noun} adı`} error={error ?? undefined}>
             {(p) => (
               <Input
@@ -879,6 +921,28 @@ function NameDialog({
                     ))}
                   </SelectContent>
                 </Select>
+              )}
+            </Field>
+          )}
+          {budget !== undefined && (
+            <Field
+              label="Aylık masraf bütçesi (TL)"
+              hint="O ay açılan bekleyen ve onaylanan masraf talepleri bu tutarı aşarsa departman müdürü de onaylar. Boşsa sınır yoktur."
+              error={budgetError}
+            >
+              {(p) => (
+                <Input
+                  {...p}
+                  type="number"
+                  inputMode="decimal"
+                  min="0.01"
+                  step="0.01"
+                  value={budget}
+                  onChange={(e) => {
+                    setBudget(e.target.value);
+                    setBudgetError(undefined);
+                  }}
+                />
               )}
             </Field>
           )}

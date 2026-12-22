@@ -313,6 +313,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-22** — Bölüm masraf bütçesi: `my_approvals` satırının `input` değerinde, talep bölümün aylık bütçesini aşıyorsa `"Bölüm bütçesi aşılıyor"` anahtarı gelir (değeri gösterilecek hazır metin). `exception_reason` artık yalnızca doluysa döner, eskiden boşken `null` geliyordu. Uygulama anahtarı adıyla gösteriyorsa ek iş yok.
+
 - **2026-12-22** — Masraf satırları: yeni alan tipi `expense_lines` ve `rpc('exchange_rate')` (yukarıda "Masraf satırları"). **Mobilde iş var:** "Masraf talebi" şablonunun formu artık tek satırlık alanlar yerine bu tipi kullanır; tip eklenene kadar bu form telefonda doldurulamaz. Onay ekranında bu alanın değeri nesnedir. Diğer formlar ve uçlar değişmedi.
 
 - **2026-12-22** — Saatlik mazeret ve analık izni. `leave_calendar` satırlarına `start_time` ve `end_time` eklendi (`"10:00"` biçiminde metin; yalnızca saatlik izinde dolu, yoksa `null`; bitiş `"24:00"` olabilir). Mazeret izni formunda `tur` seçenekleri `Kişisel mazeret (tam gün)`, `(yarım gün)`, `(saatlik)` ile genişledi; `baslangic` ve `bitis` `list` alanlarıdır, `show_if` ile yalnızca saatlikte görünür ve zorunludur. Yeni akış şablonu `maternity_leave` (tek alan: `tarih`). Yeni alan tipi yok, geriye uyumlu.

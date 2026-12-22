@@ -338,7 +338,7 @@ export function DataTable<T extends RowData>({
 
       <div
         ref={bodyRef}
-        className={cn("overflow-x-auto", maxBody && "overflow-y-auto")}
+        className={cn("relative overflow-x-auto", maxBody && "overflow-y-auto")}
         style={maxBody ? { maxHeight: maxBody } : undefined}
       >
         <table className="w-full border-collapse text-left text-sm">
