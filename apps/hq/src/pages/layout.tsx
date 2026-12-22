@@ -136,7 +136,8 @@ export function HqLayout() {
         ),
       })),
   }));
-  const here = NAV.find((n) => n.to === (location.pathname.replace(/\/$/, "") || "/"));
+  const path = location.pathname.replace(/\/$/, "") || "/";
+  const here = NAV.find((n) => path === n.to || (n.to !== "/" && path.startsWith(`${n.to}/`)));
   const name = hq.fullName || hq.email;
 
   return (

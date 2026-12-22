@@ -47,13 +47,14 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 
 ## İlk müşteri verisinden önce (metinlerin verdiği sözler)
 - **Firma verisinin kopyası, denenmeyen:** Gerçek oturumla canlı indirme (Firma Sahibi, şifre ve Turnstile ile) denenmedi. ZIP tarayıcı belleğinde oluşur; bir firmanın dosyaları 1 GB'a yaklaşırsa sunucu görevine taşınmalı.
-- **HQ denetim ekranı:** Denetim kayıtları (`audit_log`: değişiklik, görüntüleme, veri kopyası) firma bazında HQ'ya açık, ekranı yok.
+- **HQ denetim ekranı:** Yapıldı (`/firmalar/{id}/denetim`), oturumlu HQ'da görülmedi. Kalanlar: tarih ve kişi filtresi, CSV, HQ'nun kendi kayıtları (`tenant_id` boş), firma panelinde `audit.view` için aynı ekran, denetim kaydının saklama süresi.
+- **`audit_log` tablo yetkileri:** `anon` ve `authenticated` rollerinde Supabase varsayılanı TRUNCATE, TRIGGER ve REFERENCES yetkileri duruyor (API üzerinden kullanılamaz); bir sonraki migration'da kaldırılmalı.
 - **Anonimleştirme, eski kayıtlar:** Anonimleştirme eski veritabanı yedeklerindeki ad ve iletişim bilgisini silmez (şifreli alanlar anahtar silindiği için açılamaz); 14 günü geçen yedekler silinmeli. Durum geçmişindeki eski HQ gerekçeleri de serbest metin olarak kalır.
 - **Anonimleştirme, denenmeyen:** Storage API ile gerçek dosya silme ve HQ düğmesi canlıda denenmedi (canlıda "Anonimleştirmeye hazır" firma yok).
 - **Ayrılan personelin saklama süresi:** `tenants.employee_retention_years` ayarı var, süre dolunca anonimleştiren görev yok.
 - **Yedek:** Otomatik yedek yok, son elle alınan yedek 2026-12-14 tarihli. Düzenli yedek, 14 günü geçen yedeğin silinmesi ve geri yükleme denemesi gerekli.
 - **Yurt dışı aktarım:** Supabase, Hostinger, Resend, Cloudflare, Expo ve Polar için sözleşme ve KVKK m.9 dayanağı belgelenmeli.
-- **Güvenlik başlıkları:** HSTS, X-Content-Type-Options, X-Frame-Options ve Referrer-Policy eklendi (2026-12-22); dağıtımdan sonra dört canlı adreste ölçülmeli. Betik kaynaklarını sınırlayan Content-Security-Policy yok (Turnstile, Polar ve Supabase adresleriyle ayrı çalışma ister).
+- **Content-Security-Policy:** Güvenlik başlıkları dört canlı adreste ölçüldü (2026-12-22). Betik kaynaklarını sınırlayan CSP yok; Turnstile, Polar ve Supabase adresleriyle ayrı çalışma ister.
 - **`security.txt`** 2027-12-01'de sona erer, tarih yenilenmeli; ilk dağıtımdan sonra canlı adreste açıldığı kontrol edilmeli.
 
 ## İzin

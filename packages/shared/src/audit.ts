@@ -1,0 +1,110 @@
+/** One audit_log row as a screen reads it: never old_data or whole rows, which can hold names. */
+export interface AuditRow {
+  id: number;
+  created_at: string;
+  actor_user_id: string | null;
+  action: string;
+  table_name: string;
+  /** new_data -> 'field' (reveal), 'changed' (redacted changes), 'sensitive' and 'files' (export). */
+  field?: string | string[] | null;
+  changed?: string[] | null;
+  sensitive?: boolean | null;
+  files?: number | null;
+}
+
+export interface AuditEntry extends AuditRow {
+  /** Rows written by the same action in one transaction. */
+  count: number;
+}
+
+export const AUDIT_ACTIONS: Record<string, string> = {
+  insert: "Eklendi",
+  update: "Değiştirildi",
+  delete: "Silindi",
+  reveal: "Görüntülendi",
+  export: "Veri kopyası indirildi",
+};
+
+export const AUDIT_TABLES: Record<string, string> = {
+  tenants: "Firma ayarları",
+  tenant_members: "Panel yetkilisi",
+  tenant_subscriptions: "Abonelik",
+  tenant_legal_texts: "Yasal metin",
+  roles: "Rol",
+  role_permissions: "Rol yetkisi",
+  role_assignments: "Rol ataması",
+  organizations: "Organizasyon",
+  locations: "Lokasyon",
+  departments: "Bölüm",
+  teams: "Ekip",
+  positions: "Pozisyon",
+  employees: "Personel kartı",
+  employee_personal: "Kişisel bilgiler",
+  employee_secure: "Kimlik ve banka bilgisi",
+  employee_salaries: "Maaş",
+  employee_special: "Sağlık ve özel bilgiler",
+  employee_consents: "Rıza ve onay kaydı",
+  employee_discipline: "Disiplin kaydı",
+  employee_languages: "Dil bilgisi",
+  employee_certificates: "Sertifika",
+  employee_documents: "Personel belgesi",
+  custom_fields: "Özel alan",
+  flows: "Akış",
+  flow_versions: "Akış sürümü",
+  policies: "Yönetmelik",
+  policy_versions: "Yönetmelik sürümü",
+  policy_parameters: "Yönetmelik parametresi",
+  policy_parameter_overrides: "Organizasyona özel parametre",
+  work_calendars: "Çalışma takvimi",
+  calendar_exceptions: "Takvim istisnası",
+  leave_entries: "İzin hareketi",
+  company_documents: "Evrak",
+  document_versions: "Evrak sürümü",
+  document_acks: "Evrak onayı",
+  assets: "Zimmet kalemi",
+  asset_assignments: "Zimmet kaydı",
+  checklist_template_items: "Süreç şablonu maddesi",
+  checklist_runs: "Süreç",
+  checklist_tasks: "Süreç görevi",
+};
+
+const FIELDS: Record<string, string> = {
+  national_id: "TCKN",
+  iban: "IBAN",
+  salary: "Maaş geçmişi",
+  special: "Sağlık ve özel bilgiler",
+  discipline: "Açıklama",
+};
+
+/** Extra line under a row; empty when there is nothing to add. */
+export function auditDetail(r: AuditEntry): string {
+  if (r.action === "export")
+    return `${r.sensitive ? "Hassas bilgiler dahil" : "Hassas bilgiler hariç"}, ${r.files ?? 0} dosya`;
+  if (r.action === "reveal")
+    return [r.field ?? []]
+      .flat()
+      .map((f) => FIELDS[f] ?? f)
+      .join(", ");
+  if (r.count > 1) return `${r.count} kayıt`;
+  return r.changed?.length ? `${r.changed.length} alan` : "";
+}
+
+/** Rows of one transaction (same time, person, action and table) become one entry; order is kept. */
+export function foldAudit(rows: AuditRow[]): AuditEntry[] {
+  const out: AuditEntry[] = [];
+  for (const r of rows) {
+    const p = out.at(-1);
+    if (
+      p &&
+      r.action !== "export" &&
+      r.action !== "reveal" &&
+      p.created_at === r.created_at &&
+      p.actor_user_id === r.actor_user_id &&
+      p.action === r.action &&
+      p.table_name === r.table_name
+    )
+      p.count++;
+    else out.push({ ...r, count: 1 });
+  }
+  return out;
+}
