@@ -2,6 +2,7 @@ import {
   SUPPORT_CATEGORIES,
   SUPPORT_PRIORITIES,
   SUPPORT_STATUS,
+  type SupportTemplate,
   type SupportTicket,
   listTime,
 } from "@motivera/shared";
@@ -140,12 +141,14 @@ export function SupportPage() {
                 <SelectItem value="true">Çözülen ve kapatılan kayıtlar</SelectItem>
               </SelectContent>
             </Select>
-            <Link
-              to="/destek/otomatik-mesajlar"
-              className={cn(linkClass, "self-start text-[13px]")}
-            >
-              Otomatik mesajlar
-            </Link>
+            <p className="flex gap-4 text-[13px]">
+              <Link to="/destek/sablon-yanitlar" className={linkClass}>
+                Şablon yanıtlar
+              </Link>
+              <Link to="/destek/otomatik-mesajlar" className={linkClass}>
+                Otomatik mesajlar
+              </Link>
+            </p>
           </div>
           <nav aria-label="Destek kayıtları" className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
             {failed && !tickets && (
@@ -222,12 +225,20 @@ function Ticket({ ticket, canManage }: { ticket: SupportTicket; canManage: boole
   const hq = useHq();
   const support = useSupportState();
   const [staff, setStaff] = useState<Staff[]>([]);
+  const [templates, setTemplates] = useState<SupportTemplate[]>([]);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let live = true;
     void supabase.rpc("hq_support_staff").then(({ data }) => {
       if (live && data) setStaff(data as Staff[]);
     });
+    void supabase
+      .from("support_reply_templates")
+      .select("id, title, body")
+      .order("title")
+      .then(({ data }) => {
+        if (live && data) setTemplates(data as SupportTemplate[]);
+      });
     return () => {
       live = false;
     };
@@ -320,6 +331,7 @@ function Ticket({ ticket, canManage }: { ticket: SupportTicket; canManage: boole
       <SupportThread
         support={support}
         ticket={ticket}
+        templates={templates}
         readOnly={!canManage && "Bu kaydı okuyabilirsiniz, yanıt yazma yetkiniz yok."}
       />
     </section>
