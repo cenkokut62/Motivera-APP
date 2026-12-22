@@ -103,7 +103,7 @@ Mobil giriş **BFF üzerinden** yapılır; mobil Supabase Auth'a doğrudan şifr
    - Şifresi olan hesaba 30 dakika geçerli şifre yenileme kodu SMS'le gider; şifresini henüz belirlememiş hesaba ilk giriş kodu yeniden gider.
    - Kişi kodu 1. adımda `password` alanına yazar, `set_password` biletini alır ve 2. adımla yeni şifresini belirler. Eski şifre, yeni şifre belirlenene kadar çalışmaya devam eder.
 5. "Şifremi değiştir" (PR 2.4d, oturum açıkken): `POST /v1/auth/change-password`, başlık `Authorization: Bearer <access_token>`, gövde `{ "currentPassword", "password", "confirm", "turnstileToken" }`.
-   - `200 { "ok": true }`. Oturum açık kalır.
+   - `200 { "ok": true }`. Oturum açık kalır: şifre, isteği yapan kişinin kendi oturumuyla değiştirilir (Supabase Auth yönetici yoluyla değiştirmek kişinin tüm oturumlarını siler). Sunucu projesi "yakın zamanda giriş" isterse yönetici yoluna düşer ve yanıt `200 { "ok": true, "sessionEnded": true }` olur: bu durumda tüm oturumlar kapanmıştır, kişiyi "Şifreniz değişti, yeniden giriş yapın" mesajıyla giriş ekranına yönlendirin. Başka cihazlardaki oturumlar şifre değişince kapanabilir.
    - `400 { "error": "validation", "fields": { "currentPassword": "Mevcut şifre yanlış" } }`; yanlış şifre girişteki kilide sayılır (`429 { "error": "locked", "until" }`).
    - `401` oturum yok veya geçersiz.
 
@@ -266,6 +266,8 @@ Taleplerim (`my_requests`, her satırda `request_timeline` geçmişi), Yeni tale
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-22** — `POST /v1/auth/change-password`: şifre artık kişinin kendi oturumuyla değiştirilir, oturum açık kalır; gerekirse yanıtta `sessionEnded: true` gelir (Giriş, 5. adım). Geriye uyumlu.
 
 - **2026-12-22** — Bildirim türü `announcement_reminder` eklendi (duyuru hatırlatması). Zamanlı yayın mobilde değişiklik gerektirmez.
 

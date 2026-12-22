@@ -168,6 +168,26 @@ export function createSupabaseAuthBackend(
       throw error;
     },
 
+    async setOwnPassword(accessToken, password) {
+      // Raw call: supabase-js updateUser needs a stored session, and this is a one-off token.
+      const res = await fetch(`${url}/auth/v1/user`, {
+        method: "PUT",
+        headers: {
+          apikey: publishableKey,
+          authorization: `Bearer ${accessToken}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ password }),
+      });
+      if (res.ok) return "ok";
+      const err = (await res.json().catch(() => ({}))) as { error_code?: string; code?: string };
+      const code = err.error_code ?? err.code;
+      if (code === "reauthentication_needed") return "reauth_needed";
+      if (code === "weak_password" || code === "same_password" || res.status === 422)
+        return "weak_password";
+      throw new Error(`change password: HTTP ${res.status}`);
+    },
+
     async hasMobileCard(userId) {
       const { data, error } = await admin
         .from("employees")
