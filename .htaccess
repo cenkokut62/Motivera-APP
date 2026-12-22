@@ -5,6 +5,8 @@
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # Scripts only from here and Turnstile, none inline.
+  Header always set Content-Security-Policy "script-src 'self' https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'"
 </IfModule>
 
 # SPA rewrite: every path (e.g. /{firma-slug}/...) serves index.html (doc §2.3).
