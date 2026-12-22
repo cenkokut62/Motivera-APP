@@ -36913,6 +36913,32 @@ Talebi a\xE7: {{actionUrl}}`
 Merhaba {{recipientName}}, "{{flowName}}" ak\u0131\u015F\u0131n\u0131n bir \xE7al\u0131\u015Fmas\u0131 hata nedeniyle durdu. Kontrol etmeniz gerekiyor.
 
 Paneli a\xE7: {{actionUrl}}`
+  },
+  report_ready: {
+    name: "Zamanlanm\u0131\u015F rapor",
+    description: "Kay\u0131tl\u0131 raporuna hat\u0131rlatma koyan ki\u015Fiye, se\xE7ti\u011Fi g\xFCn gider. Dosya i\xE7ermez, panel ba\u011Flant\u0131s\u0131 ta\u015F\u0131r.",
+    placeholders: {
+      recipientName: { label: "Al\u0131c\u0131n\u0131n ad\u0131", example: "Selin" },
+      reportName: { label: "Raporun ad\u0131", example: "Ayl\u0131k masraflar" },
+      actionUrl: {
+        label: "Raporu a\xE7an sayfa",
+        example: "https://panel.motivera.app/kaya-tekstil/raporlar"
+      }
+    },
+    subject: "Raporunuz haz\u0131r: {{reportName}}",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Raporunuz haz\u0131r</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, "{{reportName}}" raporunuzu g\xFCncel verilerle panelde a\xE7abilirsiniz.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Raporu a\xE7</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu hat\u0131rlatmay\u0131 Raporlar sayfas\u0131ndaki "Kay\u0131tl\u0131 raporlar\u0131m" b\xF6l\xFCm\xFCnden kapatabilirsiniz.</td></tr>`),
+    text: `Raporunuz haz\u0131r
+
+Merhaba {{recipientName}}, "{{reportName}}" raporunuzu g\xFCncel verilerle panelde a\xE7abilirsiniz.
+
+Raporu a\xE7: {{actionUrl}}
+
+Bu hat\u0131rlatmay\u0131 Raporlar sayfas\u0131ndaki "Kay\u0131tl\u0131 raporlar\u0131m" b\xF6l\xFCm\xFCnden kapatabilirsiniz.`
   }
 };
 var escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -37890,6 +37916,8 @@ var TEXT = {
   checklist_task: (t) => ["Size yeni g\xF6rev atand\u0131", t],
   checklist_overdue: (t) => ["Geciken g\xF6revleriniz var", t],
   checklist_comment: (t) => ["Bir s\xFCre\xE7 g\xF6revine yorum yaz\u0131ld\u0131", t],
+  // The name is the person's own text, so it stays out of the push.
+  report_ready: () => ["Raporunuz haz\u0131r", "Panelde Raporlar sayfas\u0131ndan a\xE7abilirsiniz"],
   document_ack: (t) => ["Okuman\u0131z gereken evrak", t],
   asset_assigned: (t) => ["Size zimmet verildi", t],
   announcement_reminder: (t) => ["Duyuru hat\u0131rlatmas\u0131", t],
@@ -37936,7 +37964,8 @@ async function deliverPush(row, deps) {
 var PAGES = {
   approval_requested: "onaylar",
   approval_reminder: "onaylar",
-  flow_failed: ""
+  flow_failed: "",
+  report_ready: "raporlar"
 };
 var SMS_TEXT = {
   approval_requested: (r, url2) => `Motivera: ${r.subjectName ?? "Bir \xE7al\u0131\u015Fan"} i\xE7in "${r.flowName ?? "talep"}" onay\u0131n\u0131z\u0131 bekliyor. ${url2}`,
@@ -37950,6 +37979,15 @@ async function deliver(row, deps) {
     if (row.channel === "email") {
       if (!row.toEmail) return { ok: false, error: "no_address", final: true };
       if (!deps.sendMail) return { ok: false, error: "mail_off", final: false };
+      if (row.template === "report_ready") {
+        if (!row.report) return { ok: false, error: "no_report", final: true };
+        await deps.sendMail(row.toEmail, "report_ready", {
+          recipientName: row.toName ?? "",
+          reportName: row.report.name,
+          actionUrl: `${url2}?kayit=${row.report.id}`
+        });
+        return { ok: true };
+      }
       if (deps.link && deps.apiUrl && row.template.startsWith("approval_")) {
         const token = await deps.link(row.id);
         if (token) url2 = `${deps.apiUrl}/v1/approval/${token}`;
@@ -47468,7 +47506,10 @@ function createSupabaseOutboxBackend(url2, secretKey) {
         toName: r.to_name,
         tenantSlug: r.tenant_slug,
         flowName: r.flow_name,
-        subjectName: r.subject_name
+        subjectName: r.subject_name,
+        ...r.data?.report_id && {
+          report: { id: r.data.report_id, name: r.data.title ?? "Rapor" }
+        }
       }));
     },
     async finish(id, error62, final) {
