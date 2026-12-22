@@ -37542,8 +37542,8 @@ import { timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 var WINDOW_DAYS = 120;
 var PER_RUN = 10;
 var istanbulDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" });
-function parseBulletin(xml, day2) {
-  const [y, m, d] = day2.split("-");
+function parseBulletin(xml, day3) {
+  const [y, m, d] = day3.split("-");
   if (!new RegExp(`<Tarih_Date[^>]*\\sTarih="${d}\\.${m}\\.${y}"`).test(xml)) return null;
   const rates = {};
   for (const [, code, body] of xml.matchAll(
@@ -37563,18 +37563,18 @@ async function refreshRates(backend, now = /* @__PURE__ */ new Date(), fetchFn =
   ).filter((d) => ![0, 6].includes(new Date(d).getUTCDay()));
   const known = new Set(await backend.rateDays(days.at(-1)));
   let saved = 0;
-  for (const day2 of days.filter((d) => !known.has(d)).slice(0, PER_RUN)) {
-    const [y, m, d] = day2.split("-");
+  for (const day3 of days.filter((d) => !known.has(d)).slice(0, PER_RUN)) {
+    const [y, m, d] = day3.split("-");
     const res = await fetchFn(`https://www.tcmb.gov.tr/kurlar/${y}${m}/${d}${m}${y}.xml`, {
       signal: AbortSignal.timeout(1e4)
     });
     if (res.status === 404) {
-      if (day2 === today) continue;
-      await backend.saveRates(day2, {});
+      if (day3 === today) continue;
+      await backend.saveRates(day3, {});
     } else {
-      const rates = res.ok ? parseBulletin(await res.text(), day2) : null;
-      if (!rates) throw new Error(`tcmb ${day2}: ${res.status}`);
-      await backend.saveRates(day2, rates);
+      const rates = res.ok ? parseBulletin(await res.text(), day3) : null;
+      if (!rates) throw new Error(`tcmb ${day3}: ${res.status}`);
+      await backend.saveRates(day3, rates);
     }
     saved++;
   }
@@ -38009,15 +38009,35 @@ function outboxRoutes(secret, backend, sendMail, sendSms, panelUrl, apiUrl, send
 // src/routes/approval-link.ts
 var esc2 = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 var FILE_PATH = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(pdf|jpg|png|webp)$/;
+var day2 = (iso) => String(iso).split("-").reverse().join(".");
+var money = (n, currency = "TRY") => `${Number(n).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency === "TRY" ? "TL" : currency}`;
 function show(v) {
   if (v === true) return "Onayland\u0131";
   if (typeof v === "string" && FILE_PATH.test(v)) return "Ek dosya var (panelde a\xE7\u0131l\u0131r)";
   if (v === null || v === void 0 || v === "") return "\u2014";
-  return typeof v === "object" ? JSON.stringify(v) : String(v);
+  if (typeof v === "object") {
+    const o = v;
+    if (o.from && o.to) return o.from === o.to ? day2(o.from) : `${day2(o.from)} \u2013 ${day2(o.to)}`;
+    if (Array.isArray(o.items) && "total" in o)
+      return [
+        ...o.items.map(
+          (l) => [
+            l.category,
+            day2(l.date),
+            l.currency === "TRY" ? money(l.total) : `${money(l.total)} (${money(l.amount, String(l.currency))})`,
+            l.over && "limit \xFCst\xFC",
+            l.note
+          ].filter(Boolean).join(" \xB7 ")
+        ),
+        `Toplam: ${money(o.total)}`
+      ].join("\n");
+    return JSON.stringify(v);
+  }
+  return String(v);
 }
 var STYLE = `body{font:16px/1.5 system-ui,sans-serif;color:#06123c;background:#f6f4fc;margin:0;padding:24px}
 main{max-width:480px;margin:0 auto;background:#fff;border-radius:12px;padding:24px}
-h1{font-size:20px;margin:0 0 4px}p{margin:0 0 12px}dl{margin:16px 0}dt{font-size:13px;color:#555}dd{margin:0 0 10px}
+h1{font-size:20px;margin:0 0 4px}p{margin:0 0 12px}dl{margin:16px 0}dt{font-size:13px;color:#555}dd{margin:0 0 10px;white-space:pre-line;overflow-wrap:anywhere}
 textarea{width:100%;box-sizing:border-box;min-height:72px;font:inherit;padding:8px;border:1px solid #bbb;border-radius:8px}
 button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 20px;cursor:pointer;margin:8px 8px 0 0}
 .ok{background:#6956e5;color:#fff}.no{background:#fff;color:#06123c;border:1px solid #06123c}`;
@@ -47306,8 +47326,8 @@ function createSupabaseLifecycleBackend(url2, secretKey) {
       if (error62) throw error62;
       return (data ?? []).map((r) => r.day);
     },
-    async saveRates(day2, rates) {
-      const { error: error62 } = await admin.from("exchange_rates").upsert({ day: day2, rates });
+    async saveRates(day3, rates) {
+      const { error: error62 } = await admin.from("exchange_rates").upsert({ day: day3, rates });
       if (error62) throw error62;
     }
   };
