@@ -67,17 +67,33 @@ export function safeUrl(url: string): string | null {
   }
 }
 
+export interface PollDraft {
+  question: string;
+  options: string[];
+  multiple: boolean;
+  anonymous: boolean;
+}
+export const percent = (n: number, total: number) => (total ? Math.round((n / total) * 100) : 0);
+export function pollProblem(p: PollDraft): string | null {
+  const options = p.options.map((o) => o.trim());
+  if (!p.question.trim()) return "Anket sorusunu yazın";
+  if (options.some((o) => !o)) return "Boş anket seçeneğini doldurun ya da silin";
+  if (new Set(options).size < options.length) return "Anket seçenekleri birbirinden farklı olmalı";
+  return null;
+}
+
 /** Why the draft cannot be saved yet, or null. */
 export function draftProblem(d: {
   title: string;
   body: string;
   audience: Audience;
   targets: string[];
+  poll?: PollDraft | null;
 }): string | null {
   if (!d.title.trim()) return "Başlık yazın";
   if (!d.body.trim()) return "Duyuru metnini yazın";
   if (d.body.length > BODY_MAX) return `Metin en çok ${BODY_MAX} karakter olabilir`;
   if (d.audience !== "all" && d.targets.length === 0)
     return `En az bir ${AUDIENCES[d.audience].unit} seçin`;
-  return null;
+  return d.poll ? pollProblem(d.poll) : null;
 }
