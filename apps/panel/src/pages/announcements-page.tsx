@@ -19,6 +19,7 @@ import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { AnnouncementCover } from "./announcement-cover";
 import { AnnouncementIcon } from "./announcement-icon";
+import { PollBox, PollEditor } from "./announcement-poll";
 import { AnnouncementPreview } from "./announcement-preview";
 import { type Audience, AUDIENCES } from "./audience";
 import { AudiencePicker } from "./audience-picker";
@@ -27,6 +28,7 @@ import {
   MANUAL_KINDS,
   KIND_LABEL,
   type Kind,
+  type PollDraft,
   STATUS_LABEL,
   asKind,
   defaultAck,
@@ -358,6 +360,7 @@ function ReadDialog({ a, onClose, onAck }: { a: Opened; onClose: () => void; onA
           {KIND_LABEL[asKind(a.kind)]}
         </p>
         <RichText markdown={a.body} />
+        <PollBox id={a.id} />
         {a.acked_at && (
           <p className="text-xs text-foreground-muted">
             {dateFmt.format(new Date(a.acked_at))} tarihinde onayladınız.
@@ -378,6 +381,7 @@ function ReportDialog({ a, onClose }: { a: Managed; onClose: () => void }) {
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent title={a.title} description={readSummary(a) || "Henüz alıcı yok"}>
+        <PollBox id={a.id} report />
         {rows === undefined && <p className="text-sm text-foreground-muted">Yükleniyor…</p>}
         {rows === null && <Alert title="Rapor yüklenemedi">Daha sonra tekrar deneyin.</Alert>}
         {rows && (
@@ -416,6 +420,7 @@ function EditDialog({
   const [kind, setKind] = useState<Kind>("general");
   const [targets, setTargets] = useState<string[]>([]);
   const [remind, setRemind] = useState(false);
+  const [poll, setPoll] = useState<PollDraft | null | undefined>(id ? undefined : null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -442,9 +447,15 @@ function EditDialog({
         const rows = (data as Record<string, string | null>[] | null) ?? [];
         setTargets(rows.flatMap((t) => t.department_id ?? t.location_id ?? t.employee_id ?? []));
       });
+    supabase
+      .from("announcement_polls")
+      .select("question, options, multiple, anonymous")
+      .eq("announcement_id", id)
+      .maybeSingle()
+      .then(({ data, error }) => !error && setPoll(data as PollDraft | null));
   }, [id]);
 
-  const problem = draftProblem({ title, body, audience, targets });
+  const problem = draftProblem({ title, body, audience, targets, poll });
   async function save(thenPublish: boolean) {
     if (problem) return toast.error(problem);
     setBusy(true);
@@ -460,6 +471,7 @@ function EditDialog({
       p_require_ack: ack,
       p_kind: kind,
       p_auto_remind: remind,
+      p_poll: poll === undefined ? null : (poll ?? {}),
     });
     setBusy(false);
     if (error) return toast.error(error.message);
@@ -566,6 +578,7 @@ function EditDialog({
               </span>
               <Switch checked={remind} onCheckedChange={setRemind} />
             </label>
+            <PollEditor poll={poll} onChange={setPoll} />
           </form>
 
           <AnnouncementPreview kind={kind} title={title} body={body} ack={ack} />

@@ -18,7 +18,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 **1. Sıra: firma modüllerinin eksik adımları** (kullanıcı kararı 2026-12-22; dış cevap beklemez, her satır ayrı PR)
 1. Raporlar: bölüm ve kişi filtresi (yapıldı).
 2. Evrak: bölüm, lokasyon ve kişi hedefleme (yapıldı).
-3. Duyuru: anket (mobil ekranı mobil ekipte). Lokasyon hedefleme ve otomatik hatırlatma yapıldı.
+3. Duyuru: lokasyon hedefleme, otomatik hatırlatma ve anket (yapıldı).
 4. İzin: saatlik ve yarım gün mazeret, anne doğum izni.
 5. Masraf: tür başına limit ve bütçe, çoklu fiş, döviz.
 6. Zimmet: etiket boyutu, tutanağı Belgeler'e kaydetme.
@@ -86,7 +86,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 ## Duyuru
 - Ek dosya (zararlı yazılım taraması, saklama süresi kararı gerekir).
 - Ekip hedefleme (önce "ekip" tanımı gerekir).
-- Anket (mobilde yeni ekran gerekir).
+- Anket: mobil ekranı mobil ekipte (mobil dokümanda yazılı). Panelde gerçek oturumla denenmedi. Firma verisi kopyasında anket ve oylar yok. İsimli oylama firmanın aydınlatma metnine eklenmeli mi, KVKK avukatına sorulacak.
 - Push'ta kapak görseli (herkese açık bir JPG adresi gerekir).
 - Duyuru listesinde `summary` (önizleme) panelde kullanılmıyor; mobil kullanıyor.
 - Lokasyon seçimi ve "Okumayana otomatik hatırlat" oturumlu panelde denenmedi.

@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { BODY_MAX, asKind, defaultAck, draftProblem, readSummary, safeUrl } from "./announcements";
+import {
+  BODY_MAX,
+  asKind,
+  defaultAck,
+  draftProblem,
+  percent,
+  readSummary,
+  safeUrl,
+} from "./announcements";
 
 describe("announcements", () => {
   it("summarises reads and confirmations", () => {
@@ -18,6 +26,23 @@ describe("announcements", () => {
     expect(draftProblem(d)).toBe("En az bir bölüm seçin");
     expect(draftProblem({ ...d, audience: "all" })).toBeNull();
     expect(draftProblem({ ...d, title: " " })).toBe("Başlık yazın");
+  });
+  it("asks for a complete poll", () => {
+    const d = { title: "A", body: "B", audience: "all" as const, targets: [] };
+    const poll = {
+      question: "Hangi gün?",
+      options: ["Salı", "Cuma"],
+      multiple: false,
+      anonymous: true,
+    };
+    expect(draftProblem({ ...d, poll })).toBeNull();
+    expect(draftProblem({ ...d, poll: { ...poll, question: " " } })).toBe("Anket sorusunu yazın");
+    expect(draftProblem({ ...d, poll: { ...poll, options: ["Salı", " "] } })).toContain("Boş");
+    expect(draftProblem({ ...d, poll: { ...poll, options: ["Salı", "Salı "] } })).toContain(
+      "farklı",
+    );
+    expect(percent(1, 3)).toBe(33);
+    expect(percent(0, 0)).toBe(0);
   });
   it("falls back to the general cover and asks confirmation for policy and urgent notices", () => {
     expect(asKind("urgent")).toBe("urgent");
