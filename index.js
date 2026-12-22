@@ -36594,7 +36594,7 @@ var REFERRAL_SOURCES = {
   ad: "Reklam",
   other: "Di\u011Fer"
 };
-var TERMS_VERSION = "1.3";
+var TERMS_VERSION = "1.4";
 var keys = (o) => Object.keys(o);
 function normalizeTrMobile(input2) {
   const digits2 = input2.replace(/\D/g, "");
@@ -38089,6 +38089,10 @@ var TEXT = {
   checklist_comment: (t) => ["Bir s\xFCre\xE7 g\xF6revine yorum yaz\u0131ld\u0131", t],
   // The name is the person's own text, so it stays out of the push.
   report_ready: () => ["Raporunuz haz\u0131r", "Panelde Raporlar sayfas\u0131ndan a\xE7abilirsiniz"],
+  support_session: () => [
+    "Destek ekibi panelinize girdi",
+    "Ne yap\u0131ld\u0131\u011F\u0131n\u0131 panelde Destek eri\u015Fimi sayfas\u0131ndan g\xF6rebilirsiniz"
+  ],
   document_ack: (t) => ["Okuman\u0131z gereken evrak", t],
   asset_assigned: (t) => ["Size zimmet verildi", t],
   announcement_reminder: (t) => ["Duyuru hat\u0131rlatmas\u0131", t],
