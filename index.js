@@ -5888,9 +5888,9 @@ var require_helpers = __commonJS({
       };
       return data;
     }
-    async function sleep2(time3) {
+    async function sleep2(time4) {
       return await new Promise((accept) => {
-        setTimeout(() => accept(null), time3);
+        setTimeout(() => accept(null), time4);
       });
     }
     function retryable(fn, isRetryable) {
@@ -37037,6 +37037,68 @@ Merhaba {{recipientName}}, "{{reportName}}" raporunuzu g\xFCncel verilerle panel
 Raporu a\xE7: {{actionUrl}}
 
 Bu hat\u0131rlatmay\u0131 Raporlar sayfas\u0131ndaki "Kay\u0131tl\u0131 raporlar\u0131m" b\xF6l\xFCm\xFCnden kapatabilirsiniz.`
+  },
+  support_assigned: {
+    name: "Destek kayd\u0131 atand\u0131",
+    description: "Yeni ya da devredilen destek kayd\u0131 bir HQ \xE7al\u0131\u015Fan\u0131na atan\u0131nca ona gider. Konu ve mesaj metni i\xE7ermez.",
+    placeholders: {
+      ticketNumber: { label: "Kay\u0131t numaras\u0131", example: "1042" },
+      tenantName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
+      actionUrl: { label: "Kayd\u0131 a\xE7an HQ sayfas\u0131", example: "https://hq.motivera.app/destek/1f0c" }
+    },
+    subject: "Destek kayd\u0131 size atand\u0131: #{{ticketNumber}}",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Bir destek kayd\u0131 size atand\u0131</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba, {{tenantName}} firmas\u0131n\u0131n #{{ticketNumber}} numaral\u0131 destek kayd\u0131 sizi bekliyor.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Kayd\u0131 a\xE7</a>
+        </td></tr>`),
+    text: `Bir destek kayd\u0131 size atand\u0131
+
+Merhaba, {{tenantName}} firmas\u0131n\u0131n #{{ticketNumber}} numaral\u0131 destek kayd\u0131 sizi bekliyor.
+
+Kayd\u0131 a\xE7: {{actionUrl}}`
+  },
+  support_message: {
+    name: "Destek kayd\u0131na firma yazd\u0131",
+    description: "Firma, atanm\u0131\u015F bir destek kayd\u0131na yazd\u0131\u011F\u0131nda ve mesaj be\u015F dakika okunmad\u0131\u011F\u0131nda sorumlu ki\u015Fiye gider. Mesaj metni i\xE7ermez.",
+    placeholders: {
+      ticketNumber: { label: "Kay\u0131t numaras\u0131", example: "1042" },
+      tenantName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
+      actionUrl: { label: "Kayd\u0131 a\xE7an HQ sayfas\u0131", example: "https://hq.motivera.app/destek/1f0c" }
+    },
+    subject: "Yeni mesaj: destek kayd\u0131 #{{ticketNumber}}",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Firma yan\u0131t yazd\u0131</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba, {{tenantName}} firmas\u0131 #{{ticketNumber}} numaral\u0131 destek kayd\u0131na yazd\u0131.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Mesaj\u0131 oku</a>
+        </td></tr>`),
+    text: `Firma yan\u0131t yazd\u0131
+
+Merhaba, {{tenantName}} firmas\u0131 #{{ticketNumber}} numaral\u0131 destek kayd\u0131na yazd\u0131.
+
+Mesaj\u0131 oku: {{actionUrl}}`
+  },
+  support_reply: {
+    name: "Destek yan\u0131t\u0131",
+    description: "Motivera destek ekibi yan\u0131t yazd\u0131\u011F\u0131nda ve mesaj be\u015F dakika okunmad\u0131\u011F\u0131nda kayd\u0131 a\xE7an ki\u015Fiye gider. Mesaj metni i\xE7ermez.",
+    placeholders: {
+      ticketNumber: { label: "Kay\u0131t numaras\u0131", example: "1042" },
+      actionUrl: {
+        label: "Kayd\u0131 a\xE7an panel sayfas\u0131",
+        example: "https://panel.motivera.app/kaya-tekstil/destek/1f0c"
+      }
+    },
+    subject: "Destek kayd\u0131n\u0131za yan\u0131t geldi: #{{ticketNumber}}",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Destek kayd\u0131n\u0131za yan\u0131t geldi</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba, Motivera destek ekibi #{{ticketNumber}} numaral\u0131 kayd\u0131n\u0131za yan\u0131t yazd\u0131.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Yan\u0131t\u0131 oku</a>
+        </td></tr>`),
+    text: `Destek kayd\u0131n\u0131za yan\u0131t geldi
+
+Merhaba, Motivera destek ekibi #{{ticketNumber}} numaral\u0131 kayd\u0131n\u0131za yan\u0131t yazd\u0131.
+
+Yan\u0131t\u0131 oku: {{actionUrl}}`
   }
 };
 var escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -37078,6 +37140,17 @@ var checkoutSchema = external_exports.object({
   /** The buyer accepted the distance sales contract and the refund terms (TERMS_VERSION). */
   acceptTerms: external_exports.literal(true)
 });
+
+// ../../packages/shared/src/messages.ts
+var MAX_FILE_BYTES = 20 * 1024 * 1024;
+var time3 = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" });
+var shortDay = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short" });
+var longDay = new Intl.DateTimeFormat("tr-TR", {
+  day: "numeric",
+  month: "long",
+  weekday: "long"
+});
+var longDayYear = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
 
 // src/client-ip.ts
 var clientIp = (h) => h("x-forwarded-for")?.split(",")[0]?.trim() || h("x-real-ip") || "unknown";
@@ -38063,7 +38136,10 @@ var PAGES = {
   approval_requested: "onaylar",
   approval_reminder: "onaylar",
   flow_failed: "",
-  report_ready: "raporlar"
+  report_ready: "raporlar",
+  support_assigned: "destek",
+  support_message: "destek",
+  support_reply: "destek"
 };
 var SMS_TEXT = {
   approval_requested: (r, url2) => `Motivera: ${r.subjectName ?? "Bir \xE7al\u0131\u015Fan"} i\xE7in "${r.flowName ?? "talep"}" onay\u0131n\u0131z\u0131 bekliyor. ${url2}`,
@@ -38084,6 +38160,23 @@ async function deliver(row, deps) {
           reportName: row.report.name,
           actionUrl: `${url2}?kayit=${row.report.id}`
         });
+        return { ok: true };
+      }
+      if (row.template.startsWith("support_")) {
+        if (!row.ticket) return { ok: false, error: "no_ticket", final: true };
+        const { id, number: number4, tenantName } = row.ticket;
+        const ticketNumber = String(number4);
+        if (row.template === "support_reply")
+          await deps.sendMail(row.toEmail, "support_reply", {
+            ticketNumber,
+            actionUrl: `${url2}/${id}`
+          });
+        else
+          await deps.sendMail(row.toEmail, row.template, {
+            ticketNumber,
+            tenantName,
+            actionUrl: `${deps.hqUrl}/destek/${id}`
+          });
         return { ok: true };
       }
       if (deps.link && deps.apiUrl && row.template.startsWith("approval_")) {
@@ -38108,7 +38201,7 @@ async function deliver(row, deps) {
     return { ok: false, error: err.message.slice(0, 100), final: false };
   }
 }
-function outboxRoutes(secret, backend, sendMail, sendSms, panelUrl, apiUrl, sendPush = null) {
+function outboxRoutes(secret, backend, sendMail, sendSms, panelUrl, apiUrl, hqUrl, sendPush = null) {
   const app2 = new Hono3();
   app2.post("/outbox", async (c) => {
     if (!secret || !backend) return c.json({ error: "unavailable" }, 503);
@@ -38117,7 +38210,14 @@ function outboxRoutes(secret, backend, sendMail, sendSms, panelUrl, apiUrl, send
     let sent = 0;
     let failed = 0;
     for (const row of await backend.claim(25)) {
-      const d = await deliver(row, { sendMail, sendSms, panelUrl, apiUrl, link: backend.link });
+      const d = await deliver(row, {
+        sendMail,
+        sendSms,
+        panelUrl,
+        hqUrl,
+        apiUrl,
+        link: backend.link
+      });
       if (d.ok) {
         sent++;
         await backend.finish(row.id);
@@ -38607,6 +38707,7 @@ function createApp(deps) {
       deps.sendSms,
       deps.panelUrl,
       deps.apiUrl ?? "https://api.motivera.app",
+      hqUrl,
       deps.sendPush ?? null
     )
   );
@@ -47611,6 +47712,13 @@ function createSupabaseOutboxBackend(url2, secretKey) {
         subjectName: r.subject_name,
         ...r.data?.report_id && {
           report: { id: r.data.report_id, name: r.data.title ?? "Rapor" }
+        },
+        ...r.data?.ticket_id && {
+          ticket: {
+            id: r.data.ticket_id,
+            number: r.data.number ?? 0,
+            tenantName: r.data.tenant_name ?? ""
+          }
         }
       }));
     },
