@@ -5,6 +5,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./audit-log": "./src/audit-log.tsx",
+    "./csv": "./src/csv.ts",
     "./support": "./src/support.tsx",
     "./support-access": "./src/support-access.tsx",
     "./tenant-profile": "./src/tenant-profile.tsx",

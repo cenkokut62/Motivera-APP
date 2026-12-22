@@ -14,7 +14,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
-import { downloadCsv } from "./csv";
+import { downloadCsv } from "@motivera/ui/csv";
 import { type ReportRow as Row, departmentsOf, filterReport } from "./report-filter";
 import { PERIOD_LABEL, type Period, periodRange } from "./report-period";
 import { SAVED_COLUMNS, type SavedReport, SaveReportDialog, SavedReports } from "./saved-reports";

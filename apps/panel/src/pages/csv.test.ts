@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { csvCell, toCsv } from "./csv";
+import { csvCell, toCsv } from "@motivera/ui/csv";
 
 describe("csv", () => {
   it("quotes separators, quotes and line breaks", () => {
