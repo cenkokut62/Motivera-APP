@@ -30,6 +30,7 @@ function setup(sendMail = vi.fn(async () => undefined), polar: Polar | null = nu
       { tenantId: "t1", subscriptionId: "sub_1", seats: 12 },
       { tenantId: "t3", subscriptionId: "sub_3", seats: 5 },
     ]),
+    removeAnonymizedFiles: vi.fn(async () => 3),
   };
   const app = createApp({
     signup: null,
@@ -61,7 +62,12 @@ describe("lifecycle cron", () => {
   it("sends trial and locked reminders to the owner", async () => {
     const { run, sendMail } = setup();
     const res = await run("cron-test-secret");
-    expect(await res.json()).toEqual({ sent: 2, failed: 0, seats: { updated: 0, failed: 0 } });
+    expect(await res.json()).toEqual({
+      sent: 2,
+      failed: 0,
+      seats: { updated: 0, failed: 0 },
+      filesRemoved: 3,
+    });
     expect(sendMail).toHaveBeenCalledWith("ayse.kaya@kayatekstil.com.tr", "trial_reminder", {
       tenantName: "Kaya Tekstil",
       daysLeft: "4",
@@ -81,8 +87,17 @@ describe("lifecycle cron", () => {
       sent: 0,
       failed: 2,
       seats: { updated: 0, failed: 0 },
+      filesRemoved: 3,
     });
     expect(lifecycle.release).toHaveBeenCalledTimes(2);
+  });
+
+  it("still answers when deleting files fails", async () => {
+    const { run, lifecycle } = setup();
+    vi.mocked(lifecycle.removeAnonymizedFiles).mockRejectedValue(new Error("storage 500"));
+    const res = await run("cron-test-secret");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ sent: 2, filesRemoved: null });
   });
 
   it("sets the active staff count as Polar seats, one failure does not stop the rest", async () => {

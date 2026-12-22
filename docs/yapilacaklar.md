@@ -47,7 +47,8 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 
 ## İlk müşteri verisinden önce (metinlerin verdiği sözler)
 - **Firma verisinin kopyası:** Metinler kilitli dönemde istenen kopyanın verileceğini söylüyor; dışa aktarma aracı yok, şimdilik elle hazırlanır.
-- **Anonimleştirme:** Firma "anonimleştirildi" durumuna geçince şifreli alanlar, disiplin kayıtları ve anahtar siliniyor; ad, iletişim, talep, dosya ve kayıt (`tenant_signups`) verisini temizleyen adım ve HQ'daki onay düğmesi yazılmadı. Güven Merkezi bunu açıkça söyler; iş bitince sayfa güncellenmeli.
+- **Anonimleştirme, eski kayıtlar:** Anonimleştirme eski veritabanı yedeklerindeki ad ve iletişim bilgisini silmez (şifreli alanlar anahtar silindiği için açılamaz); 14 günü geçen yedekler silinmeli. Durum geçmişindeki eski HQ gerekçeleri de serbest metin olarak kalır.
+- **Anonimleştirme, denenmeyen:** Storage API ile gerçek dosya silme ve HQ düğmesi canlıda denenmedi (canlıda "Anonimleştirmeye hazır" firma yok).
 - **Ayrılan personelin saklama süresi:** `tenants.employee_retention_years` ayarı var, süre dolunca anonimleştiren görev yok.
 - **Yedek:** Otomatik yedek yok, son elle alınan yedek 2026-12-14 tarihli. Düzenli yedek, 14 günü geçen yedeğin silinmesi ve geri yükleme denemesi gerekli.
 - **Yurt dışı aktarım:** Supabase, Hostinger, Resend, Cloudflare, Expo ve Polar için sözleşme ve KVKK m.9 dayanağı belgelenmeli.

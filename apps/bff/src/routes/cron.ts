@@ -22,6 +22,8 @@ export interface LifecycleBackend {
   release(n: TenantNotice): Promise<void>;
   /** Subscriptions whose seat count differs from the active staff count (seat_drift). */
   seatDrift(): Promise<{ tenantId: string; subscriptionId: string; seats: number }[]>;
+  /** Deletes Storage files of anonymized tenants (doc §14.3); returns how many. */
+  removeAnonymizedFiles(): Promise<number>;
 }
 
 const day = new Intl.DateTimeFormat("tr-TR", {
@@ -89,7 +91,12 @@ export function cronRoutes(
           console.error("cron seats: update failed", (err as Error).message);
         }
       }
-    return c.json({ sent, failed, seats });
+    // null: failed, the next run starts over with what is left.
+    const filesRemoved = await backend.removeAnonymizedFiles().catch((err: Error) => {
+      console.error("cron files: delete failed", err.message);
+      return null;
+    });
+    return c.json({ sent, failed, seats, filesRemoved });
   });
 
   return app;

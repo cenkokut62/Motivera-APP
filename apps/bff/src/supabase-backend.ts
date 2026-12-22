@@ -570,6 +570,25 @@ export function createSupabaseLifecycleBackend(url: string, secretKey: string): 
       });
       if (error) throw error;
     },
+    async removeAnonymizedFiles() {
+      let removed = 0;
+      // shortcut: at most 20,000 files a run, the rest waits for the next hour.
+      for (let round = 0; round < 20; round++) {
+        const { data, error } = await admin.rpc("anonymized_tenant_files");
+        if (error) throw error;
+        const files = (data ?? []) as { bucket_id: string; name: string }[];
+        if (files.length === 0) break;
+        for (const bucket of new Set(files.map((f) => f.bucket_id))) {
+          const names = files.filter((f) => f.bucket_id === bucket).map((f) => f.name);
+          const res = await admin.storage.from(bucket).remove(names);
+          if (res.error) throw res.error;
+          // An empty answer means nothing was deleted: stop instead of asking for the same files again.
+          if (res.data.length === 0) throw new Error(`nothing removed from ${bucket}`);
+          removed += res.data.length;
+        }
+      }
+      return removed;
+    },
     async seatDrift() {
       const { data, error } = await admin.rpc("seat_drift");
       if (error) throw error;
