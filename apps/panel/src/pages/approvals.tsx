@@ -48,6 +48,10 @@ function show(v: unknown): ReactNode {
     );
   if (isExpenseValue(v)) return <ExpenseLinesView value={v} file={show} />;
   if (v === null || v === undefined || v === "") return "—";
+  if (typeof v === "object" && "from" in v && "to" in v) {
+    const [from, to] = [v.from, v.to].map((d) => String(d).split("-").reverse().join("."));
+    return from === to ? from : `${from} – ${to}`;
+  }
   return typeof v === "object" ? JSON.stringify(v) : String(v);
 }
 
