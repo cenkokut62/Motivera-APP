@@ -45,6 +45,14 @@ export interface AuthBackend {
   /** The account behind a live set-password ticket, else null. */
   ticketUser(ticketHash: string): Promise<string | null>;
   setPassword(userId: string, password: string): Promise<"ok" | "weak_password">;
+  /**
+   * The person changes their own password with their own session: that session stays open (an admin
+   * update would close every session of the person). "reauth_needed" when the project asks for a recent sign-in.
+   */
+  setOwnPassword(
+    accessToken: string,
+    password: string,
+  ): Promise<"ok" | "weak_password" | "reauth_needed">;
   /** Password set: the code and the ticket go. */
   finishTempCode(userId: string): Promise<void>;
   /** Whether the account has a personnel card that has not left: mobile is for card holders. */
@@ -354,15 +362,23 @@ export function authRoutes(
       );
     }
     if ("ticket" in result) throw new Error("change-password: unexpected ticket");
+    // The sign-in above only proved the current password (and used the captcha); its session goes.
     await backend!.signOut(result.accessToken).catch(() => undefined);
-    if ((await backend!.setPassword(me.userId, password)) === "weak_password")
+    let changed = await backend!.setOwnPassword(token!, password);
+    let sessionEnded = false;
+    if (changed === "reauth_needed") {
+      // The project wants a recent sign-in for own changes: the admin path works but closes every session.
+      changed = await backend!.setPassword(me.userId, password);
+      sessionEnded = true;
+    }
+    if (changed === "weak_password")
       return c.json(
         validationError([
           { path: ["password"], message: "Bu şifre kabul edilmedi, başka bir şifre seçin" },
         ]),
         400,
       );
-    return c.json({ ok: true });
+    return c.json(sessionEnded ? { ok: true, sessionEnded: true } : { ok: true });
   });
 
   // Always answers ok (unless the captcha fails), so it never tells whether an address has an account.

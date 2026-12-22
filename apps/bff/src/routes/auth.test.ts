@@ -30,6 +30,7 @@ function setup(overrides: Partial<AuthBackend> = {}) {
     verifyTempCode: vi.fn(async () => "invalid" as const),
     ticketUser: vi.fn(async () => null),
     setPassword: vi.fn(async () => "ok" as const),
+    setOwnPassword: vi.fn(async () => "ok" as const),
     finishTempCode: vi.fn(async () => undefined),
     hasMobileCard: vi.fn(async () => true),
     resendTempCode: vi.fn(async () => null),
@@ -515,7 +516,18 @@ describe("POST /v1/auth/change-password (PR 2.4d)", () => {
       captchaToken: "token",
     });
     expect(backend.signOut).toHaveBeenCalledWith("at");
+    // own session ("at0" is the caller's token): it is not closed by the change
+    expect(backend.setOwnPassword).toHaveBeenCalledWith("at0", "YeniSifre2026");
+    expect(backend.setPassword).not.toHaveBeenCalled();
+    expect(await res.json()).toEqual({ ok: true });
+  });
+
+  it("falls back to the admin path and says the session ended when re-authentication is required", async () => {
+    const { app, backend } = setup({ setOwnPassword: vi.fn(async () => "reauth_needed" as const) });
+    const res = await send(app, body);
+    expect(res.status).toBe(200);
     expect(backend.setPassword).toHaveBeenCalledWith("u1", "YeniSifre2026");
+    expect(await res.json()).toEqual({ ok: true, sessionEnded: true });
   });
 
   it("a wrong current password is a field error and counts toward the lock", async () => {
@@ -529,7 +541,7 @@ describe("POST /v1/auth/change-password (PR 2.4d)", () => {
       fields: { currentPassword: "Mevcut şifre yanlış" },
     });
     expect(backend.recordFailure).toHaveBeenCalledOnce();
-    expect(backend.setPassword).not.toHaveBeenCalled();
+    expect(backend.setOwnPassword).not.toHaveBeenCalled();
   });
 
   it("needs a session", async () => {
