@@ -8,7 +8,6 @@
   "/icon.svg/route": "app/icon.svg/route.js",
   "/iletisim/page": "app/iletisim/page.js",
   "/islem-rehberi/page": "app/islem-rehberi/page.js",
-  "/kayit/page": "app/kayit/page.js",
   "/kullanim-kosullari/page": "app/kullanim-kosullari/page.js",
   "/kvkk-aydinlatma/page": "app/kvkk-aydinlatma/page.js",
   "/mesafeli-satis-sozlesmesi/page": "app/mesafeli-satis-sozlesmesi/page.js",

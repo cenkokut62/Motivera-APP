@@ -5,7 +5,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 11352,
+      "htmlSize": 13183,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -286,34 +286,6 @@
         "x-next-revalidate-tag-token"
       ]
     },
-    "/kayit": {
-      "routeType": "page",
-      "response": "complete",
-      "compute": "static",
-      "htmlSize": 50462,
-      "experimentalBypassFor": [
-        {
-          "type": "header",
-          "key": "next-action"
-        },
-        {
-          "type": "header",
-          "key": "content-type",
-          "value": "multipart/form-data;.*"
-        }
-      ],
-      "initialRevalidateSeconds": false,
-      "srcRoute": "/kayit",
-      "dataRoute": "/kayit.rsc",
-      "allowHeader": [
-        "host",
-        "x-matched-path",
-        "x-prerender-revalidate",
-        "x-prerender-revalidate-if-generated",
-        "x-next-revalidated-tags",
-        "x-next-revalidate-tag-token"
-      ]
-    },
     "/kullanim-kosullari": {
       "routeType": "page",
       "response": "complete",
@@ -486,8 +458,8 @@
   "dynamicRoutes": {},
   "notFoundRoutes": [],
   "preview": {
-    "previewModeId": "7f76f0e6f05a2daaa7c0a41de1f1a591",
-    "previewModeSigningKey": "90ac91b56226336221c11cb6c0cca4aa61ee3de917befd6880654d92e467a44d",
-    "previewModeEncryptionKey": "b314e3121e072a513e47921b4aee13aea4bdf19480a3859f4f18ddb6b55bda10"
+    "previewModeId": "80561279904e166d11281d91910d490f",
+    "previewModeSigningKey": "93d124c316c898c042e08729f717fa920ab7100ca48bade839e5cabe2a60cf78",
+    "previewModeEncryptionKey": "b2b0814b7bb6a72237eb1723e143b7bbbdd60ca327cba9de960914641753f2b6"
   }
 }

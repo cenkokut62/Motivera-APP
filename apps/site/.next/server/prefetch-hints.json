@@ -106,20 +106,6 @@
       }
     }
   },
-  "/kayit": {
-    "hints": 64,
-    "slots": {
-      "children": {
-        "hints": 96,
-        "slots": {
-          "children": {
-            "hints": 160,
-            "slots": null
-          }
-        }
-      }
-    }
-  },
   "/kullanim-kosullari": {
     "hints": 64,
     "slots": {

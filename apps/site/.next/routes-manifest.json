@@ -12,6 +12,18 @@
       "priority": true,
       "statusCode": 308,
       "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
+    },
+    {
+      "source": "/kayit",
+      "destination": "https://panel.motivera.app/kayit",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/kayit(?:/)?$"
+    },
+    {
+      "source": "/giris",
+      "destination": "https://panel.motivera.app",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/giris(?:/)?$"
     }
   ],
   "headers": [
@@ -105,12 +117,6 @@
       "regex": "^/islem\\-rehberi(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/islem\\-rehberi(?:/)?$"
-    },
-    {
-      "page": "/kayit",
-      "regex": "^/kayit(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/kayit(?:/)?$"
     },
     {
       "page": "/kullanim-kosullari",
