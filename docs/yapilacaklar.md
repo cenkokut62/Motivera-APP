@@ -21,7 +21,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 3. Duyuru: lokasyon hedefleme, otomatik hatırlatma ve anket (yapıldı).
 4. İzin: saatlik ve yarım gün mazeret, analık izni (yapıldı).
 5. Masraf: tür başına limit, çoklu fiş, döviz, bölüm başına aylık bütçe (yapıldı).
-6. Zimmet: etiket boyutu, tutanağı Belgeler'e kaydetme.
+6. Zimmet: etiket boyutu, tutanağı Belgeler'e kaydetme (yapıldı).
 7. Süreçler: görev yorumu.
 8. Raporlar: kayıtlı ve zamanlanmış rapor.
 9. Firma profili: panel adresini (slug) değiştirme ve eski adresten yönlendirme, firma logosu. Kayıt formu adresin "daha sonra değiştirilebileceğini" söylüyor ama ekranı yok.
@@ -100,7 +100,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Yasal metinler sayfasının yeni tasarımı yalnızca geliştirme önizlemesinde görüldü; canlıda oturumlu panelde (yayınlama, sürüm geçmişi) denenmedi.
 - Abonelik sayfasındaki sözleşme onayı yalnızca örnek veriyle yerel önizlemede görüldü; canlıda gerçek Polar ödeme oturumuyla denenmedi.
 - Oturumlu panelde: duyuru oluşturma penceresi ve canlı önizleme, "Otomatik kutlamalar" kartı, "Zamanla" penceresi ve "Hatırlat", izin takvimi, mazeret ve ücretsiz izin şablonlarının seçicideki görünüşü, Profilim'de acil durum kişisi.
-- Zimmet sayfası ve çalışan kartı Zimmet sekmesi oturumlu panelde; `asset_assigned` push'u cihazda.
+- Zimmet sayfası (tutanağı Belgeler'e kaydetme dahil) ve çalışan kartı Zimmet sekmesi oturumlu panelde; etiketler gerçek etiket yazıcısında; `asset_assigned` push'u cihazda.
 - Evrak sayfası (yükleme, sürüm, rapor, onay, PDF açma) oturumlu panelde; `document_ack` push'u cihazda.
 - Özet ekranı (ana sayfa) oturumlu panelde görsel olarak doğrulanmadı; geçmiş/trend ve bölüm kırılımı yok.
 - Raporlar sayfası (önizleme, CSV indirme, Excel'de açılış) oturumlu panelde görülmedi.
@@ -124,7 +124,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Yeni akış şablonları (mazeret izni, saat alanlarıyla; analık izni; ücretsiz izin) mevcut talep formuyla çalışır; ek iş yok, yalnızca denenmeli.
 
 ## Sonraki modüller (karar dokümanı §20)
-- Zimmet tamamlandı: kalem, zimmet, teslim onayı, iade, kart sekmesi, ayrılan uyarısı, toplu ekleme (yapıştır ya da CSV, tek istekte hep ya da hiç), kategori önerisi, QR etiket sayfası ve teslim tutanağı (yazdırma penceresinden PDF kaydedilir). Kalanlar: etiketin boyutu firmaya göre ayarlanmıyor (2 sütun A4), QR yalnızca zimmet numarasını taşır (mobilde okutup kalemi açma yok), tutanak imzalı belge olarak Belgeler'e kaydedilmiyor.
+- Zimmet tamamlandı: kalem, zimmet, teslim onayı, iade, kart sekmesi, ayrılan uyarısı, toplu ekleme (yapıştır ya da CSV, tek istekte hep ya da hiç), kategori önerisi, QR etiket sayfası (A4 ya da etiket yazıcısı ölçüsünde), teslim tutanağı (yazdırma penceresinden PDF kaydedilir) ve onaylanan tutanağı Belgeler'e kaydetme. Kalanlar: QR yalnızca zimmet numarasını taşır (mobilde okutup kalemi açma yok), etiket basılacak kalemler seçilemiyor (hepsi basılır).
 - Evrak kütüphanesi ilk parça yapıldı. Bölüm, lokasyon ve kişi hedefleme yapıldı (canlıda; oturumlu panelde denenmedi). Firma verisi kopyasında evrakın kimlere gösterildiği yok. Kalanlar: arşivdeki dosyaların silinmesi (saklama süresi KVKK kararı), zararlı yazılım taraması ve kota (kişi belgeleriyle ortak), DOCX desteği, sürüm karşılaştırma.
 - Evrak okundu/onay kayıtlarının saklama süresi (kişisel veri) KVKK avukatına sorulacak.
 - Masraf satırları, tür limiti, döviz ve bölüm bütçesi yapıldı. Kalanlar: bütçenin ne kadarının kullanıldığını gösteren rapor, firma verisi kopyasında bölüm bütçeleri, KDV ayrımı, ödeme görevi (firma akışa ekler), muhasebe ya da bordro dışa aktarma, harcama kart/avans mahsubu.

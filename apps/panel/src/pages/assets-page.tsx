@@ -19,7 +19,15 @@ import { Plus } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
-import { printHandover, printLabels } from "./assets-print";
+import {
+  type Handover,
+  handoverImage,
+  type LabelSize,
+  labelSizeProblem,
+  printHandover,
+  printLabels,
+} from "./assets-print";
+import { docPath } from "./documents";
 import { own } from "./payroll-section";
 
 interface Mine {
@@ -41,6 +49,7 @@ interface Item {
   note: string | null;
   status: "in_stock" | "assigned" | "retired";
   assignment_id: string | null;
+  holder_id: string | null;
   holder_name: string | null;
   assigned_at: string | null;
   confirmed_at: string | null;
@@ -50,6 +59,7 @@ const STATUS: Record<Item["status"], string> = {
   assigned: "Zimmetli",
   retired: "Kullanım dışı",
 };
+const POPUP_BLOCKED = "Yazdırma penceresi açılamadı, açılır pencerelere izin verin";
 const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
 
 /** Zimmet: everyone sees and confirms their own items; people with assets.manage manage items and handovers. */
@@ -60,6 +70,8 @@ export function AssetsPage() {
   const [items, setItems] = useState<Item[]>([]);
   const [editing, setEditing] = useState<Partial<Item> | null>(null);
   const [importing, setImporting] = useState(false);
+  const [labels, setLabels] = useState(false);
+  const [saving, setSaving] = useState<string>();
   const [assigning, setAssigning] = useState<Item | null>(null);
   const [returning, setReturning] = useState<Item | null>(null);
   const [retiring, setRetiring] = useState<Item | null>(null);
@@ -82,28 +94,67 @@ export function AssetsPage() {
     load();
   }
 
+  /** The open handover of an item, with the note written when it was given; null after an error toast. */
+  async function handover(a: Item): Promise<Handover | null> {
+    const { data, error } = await supabase.rpc("employee_assets", { p_employee_id: a.holder_id });
+    const row = (data as Mine[] | null)?.find((r) => r.assignment_id === a.assignment_id);
+    if (error || !row) {
+      toast.error("Tutanak hazırlanamadı. Sayfayı yenileyip tekrar deneyin.");
+      return null;
+    }
+    return { ...row, firm: panel.tenantName, person: a.holder_name ?? "" };
+  }
+
+  async function print(a: Item) {
+    const h = await handover(a);
+    if (h && !printHandover(h)) toast.error(POPUP_BLOCKED);
+  }
+
+  async function saveRecord(a: Item) {
+    const h = await handover(a);
+    if (!h?.confirmed_at || !a.holder_id) return;
+    const doc = {
+      tenant_id: panel.tenantId,
+      employee_id: a.holder_id,
+      kind: "Zimmet tutanağı",
+      title: `${h.tag} · ${h.name} · ${new Date(h.assigned_at).toLocaleDateString("tr-TR")}`,
+    };
+    const { data: same } = await supabase
+      .from("employee_documents")
+      .select("id")
+      .match(doc)
+      .limit(1);
+    if (same?.length) return toast.info("Bu tutanak kişinin belgelerinde zaten var");
+    const image = await handoverImage({ ...h, confirmed_at: h.confirmed_at });
+    if (!image) return toast.error("Tutanak hazırlanamadı. Tekrar deneyin.");
+    const path = docPath(panel.tenantId, a.holder_id, image.type);
+    const files = supabase.storage.from("documents");
+    const up = await files.upload(path, image, { contentType: image.type });
+    if (up.error) return toast.error("Tutanak yüklenemedi. Tekrar deneyin.");
+    const { error } = await supabase
+      .from("employee_documents")
+      .insert({ ...doc, file_path: path, mime_type: image.type, size_bytes: image.size });
+    if (error) {
+      await files.remove([path]);
+      return toast.error("Tutanak kaydedilemedi. Tekrar deneyin.");
+    }
+    toast.success(`Tutanak ${h.person} adlı kişinin belgelerine kaydedildi`);
+  }
+
   return (
     <Page
       title="Zimmet"
       description="Üzerinize zimmetli eşyalar ve firmanın zimmet kalemleri."
       actions={
         manage && (
-          <span className="flex gap-2">
+          <span className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={() => setImporting(true)}>
               Toplu ekle
             </Button>
             <Button
               variant="secondary"
-              onClick={() =>
-                void printLabels(
-                  panel.tenantName,
-                  items.filter((a) => a.status !== "retired"),
-                ).then(
-                  (ok) =>
-                    ok ||
-                    toast.error("Yazdırma penceresi açılamadı, açılır pencerelere izin verin"),
-                )
-              }
+              disabled={items.every((a) => a.status === "retired")}
+              onClick={() => setLabels(true)}
             >
               Etiketleri yazdır
             </Button>
@@ -172,7 +223,7 @@ export function AssetsPage() {
                       {a.serial_no ? ` · seri no ${a.serial_no}` : ""}
                     </span>
                   </span>
-                  <span className="flex gap-2">
+                  <span className="flex flex-wrap gap-2">
                     {a.status === "in_stock" && (
                       <>
                         <Button size="sm" onClick={() => setAssigning(a)}>
@@ -188,24 +239,22 @@ export function AssetsPage() {
                     )}
                     {a.status === "assigned" && (
                       <>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() =>
-                            printHandover({
-                              firm: panel.tenantName,
-                              person: a.holder_name ?? "",
-                              tag: a.tag,
-                              name: a.name,
-                              serial_no: a.serial_no,
-                              assigned_at: a.assigned_at ?? new Date().toISOString(),
-                              confirmed_at: a.confirmed_at,
-                              note: null,
-                            })
-                          }
-                        >
-                          Tutanak
+                        <Button size="sm" variant="ghost" onClick={() => void print(a)}>
+                          Tutanağı yazdır
                         </Button>
+                        {a.confirmed_at && panel.permissions.has("employees.documents.edit") && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            disabled={saving !== undefined}
+                            onClick={() => {
+                              setSaving(a.id);
+                              void saveRecord(a).finally(() => setSaving(undefined));
+                            }}
+                          >
+                            {saving === a.id ? "Kaydediliyor…" : "Belgelere kaydet"}
+                          </Button>
+                        )}
                         <Button size="sm" variant="secondary" onClick={() => setReturning(a)}>
                           İade al
                         </Button>
@@ -235,6 +284,12 @@ export function AssetsPage() {
             setImporting(false);
             if (done) load();
           }}
+        />
+      )}
+      {labels && (
+        <LabelsDialog
+          items={items.filter((a) => a.status !== "retired")}
+          onClose={() => setLabels(false)}
         />
       )}
       {assigning && (
@@ -274,6 +329,102 @@ export function AssetsPage() {
         }}
       />
     </Page>
+  );
+}
+
+/** Label size, remembered in this browser per firm: it belongs to the printer next to it. */
+function LabelsDialog({ items, onClose }: { items: Item[]; onClose: () => void }) {
+  const panel = usePanel();
+  const key = `motivera:labels:${panel.tenantId}`;
+  const [size, setSize] = useState<{ printer: string; width: string; height: string }>(() => {
+    const start = { printer: "a4", width: "50", height: "30" };
+    try {
+      return { ...start, ...JSON.parse(localStorage.getItem(key) ?? "{}") };
+    } catch {
+      return start;
+    }
+  });
+  const [error, setError] = useState<string>();
+
+  async function print() {
+    const chosen: LabelSize =
+      size.printer === "a4" ? "a4" : { width: Number(size.width), height: Number(size.height) };
+    const problem = labelSizeProblem(chosen);
+    if (problem) return setError(problem);
+    try {
+      localStorage.setItem(key, JSON.stringify(size));
+    } catch {
+      // Storage is off: the size is asked again next time.
+    }
+    if (await printLabels(panel.tenantName, items, chosen)) onClose();
+    else toast.error(POPUP_BLOCKED);
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent
+        title="Etiketleri yazdır"
+        description={`Kullanım dışı olmayan ${items.length} kalemin etiketi hazırlanır.`}
+        footer={
+          <>
+            <Button variant="ghost" onClick={onClose}>
+              Vazgeç
+            </Button>
+            <Button onClick={() => void print()}>Yazdır</Button>
+          </>
+        }
+      >
+        <form className="flex flex-col gap-4" onSubmit={own(print)}>
+          <Field label="Kağıt">
+            {(p) => (
+              <Select
+                value={size.printer}
+                onValueChange={(printer) => setSize({ ...size, printer })}
+              >
+                <SelectTrigger {...p}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="a4">A4 kağıt, 2 sütun</SelectItem>
+                  <SelectItem value="label">Etiket yazıcısı</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          </Field>
+          {size.printer === "label" && (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                {(["width", "height"] as const).map((k) => (
+                  <Field key={k} label={k === "width" ? "En (mm)" : "Boy (mm)"}>
+                    {(p) => (
+                      <Input
+                        {...p}
+                        type="number"
+                        inputMode="numeric"
+                        value={size[k]}
+                        onChange={(e) => {
+                          setSize({ ...size, [k]: e.target.value });
+                          setError(undefined);
+                        }}
+                      />
+                    )}
+                  </Field>
+                ))}
+              </div>
+              {error && (
+                <p role="alert" className="text-sm text-danger">
+                  {error}
+                </p>
+              )}
+              <p className="text-sm text-foreground-muted">
+                Her etiket ayrı sayfaya basılır. Yazdırma penceresinde aynı kağıt boyutunu seçin.
+                Ölçü bu tarayıcıda hatırlanır.
+              </p>
+            </>
+          )}
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 
