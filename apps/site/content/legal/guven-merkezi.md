@@ -24,6 +24,7 @@ Motivera'yı Cera Bilgi ve İletişim Hizmetleri Limited Şirketi işletir. Şir
 | Motivera ekibi | Motivera'nın yönetim paneline iki adımlı doğrulama olmadan erişilemez. |
 | Bildirimler | Motivera, telefon bildirimlerine kişi adı veya form değeri eklemez. Firmanın yazdığı duyuru, evrak ve görev başlıkları olduğu gibi görünür. |
 | Kayıtlar | Uygulama kayıtlarına kişisel veri yazılmaması kuraldır. |
+| Silme | Kilitli dönem bitince firma verisinin silinmesini Motivera ekibi onaylar. Kayıtlar, şifreleme anahtarı ve yalnızca o firmaya ait giriş hesapları tek işlemde silinir, yüklenen dosyalar ardından saatlik çalışan görevle temizlenir. Eski veritabanı yedekleri kendi saklama süreleri dolunca silinir. |
 
 ## 3. Veriler nerede?
 
@@ -44,7 +45,6 @@ Karar verirken bilmeniz gerektiğini düşündüğümüz konular:
 - Bağımsız bir sızma testi henüz yaptırılmadı.
 - Veritabanı yedekleri şu an elle alınır; otomatik ve sürekli yedekleme planlanıyor.
 - Yurt dışındaki sağlayıcılar için aktarım dayanağının (standart sözleşme gibi) belgelenmesi sağlayıcı bazında değerlendiriliyor.
-- Firma hesabının anonimleştirilmesi bugün kendiliğinden işleyen bir adım değildir. Şifreli alanların ve firma anahtarının silinmesi hazırdır; diğer kişisel verilerin temizlenmesi geliştiriliyor. Bu tamamlanana kadar silme talepleri elle yürütülür.
 - Yüklenen dosyalarda zararlı yazılım taraması yoktur.
 - Belirli bir erişilebilirlik oranı (SLA) taahhüt edilmez.
 
