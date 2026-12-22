@@ -28,6 +28,7 @@ Bu dosya geliştirme sırasında bilerek ertelenen, denenmeden bırakılan ve ka
 
 ## Doğrulanmamış (tarayıcıda ya da cihazda denenmedi)
 - Oturumlu panelde: duyuru oluşturma penceresi ve canlı önizleme, "Otomatik kutlamalar" kartı, "Zamanla" penceresi ve "Hatırlat", izin takvimi, mazeret ve ücretsiz izin şablonlarının seçicideki görünüşü, Profilim'de acil durum kişisi.
+- Zimmet sayfası ve çalışan kartı Zimmet sekmesi oturumlu panelde; `asset_assigned` push'u cihazda.
 - Gerçek cihazda: zamanlı yayın push'u, hatırlatma push'u, kutlama push'u ve avatarları, `announcementId` ile açılış.
 - Şifre değiştirme: kişinin kendi oturumuyla değişim canlı Auth'ta oturumu açık bırakıyor mu, projede "yakın zamanda giriş" şartı açık mı (mobil ekip doğrulayacak; yanıtta `sessionEnded` yedek yolu gösterir).
 - Expo teslim makbuzları (push'un cihaza gerçekten ulaştığı) izlenmiyor.
@@ -45,7 +46,7 @@ Bu dosya geliştirme sırasında bilerek ertelenen, denenmeden bırakılan ve ka
 - Yeni akış şablonları (mazeret izni, ücretsiz izin) mevcut talep formuyla çalışır; ek iş yok, yalnızca denenmeli.
 
 ## Sonraki modüller (karar dokümanı §20)
-- Zimmet (QR etiket, dijital teslim tutanağı, çıkışta iade) başladı; bkz. PR'lar.
+- Zimmet: kalem, zimmet, teslim onayı, iade ve çalışan kartı sekmesi yapıldı. Kalanlar: QR etiket, çıkışta (işten ayrılırken) açık zimmet uyarısı, toplu içe aktarma, kategori listesi, teslim tutanağı PDF'i.
 - Belgeler genişlemesi: zararlı yazılım taraması, kota, saklama süresi.
 - Masraf, işe giriş/çıkış, raporlar, bordro dışa aktarma, org şeması geliştirmeleri.
 - Ürün turu (driver.js): kararlı `data-tour` bağlantı noktaları korunmalı.
