@@ -46,7 +46,7 @@ Bu dosya geliştirme sırasında bilerek ertelenen, denenmeden bırakılan ve ka
 - Yeni akış şablonları (mazeret izni, ücretsiz izin) mevcut talep formuyla çalışır; ek iş yok, yalnızca denenmeli.
 
 ## Sonraki modüller (karar dokümanı §20)
-- Zimmet: kalem, zimmet, teslim onayı, iade ve çalışan kartı sekmesi yapıldı. Ayrılan kişide açık zimmet uyarısı, toplu ekleme (satır satır) ve kategori önerisi yapıldı. Kalanlar: QR etiket (QR kütüphanesi ve etiket boyutu kararı gerekir), teslim tutanağı PDF'i, toplu eklemede dosya (CSV) yükleme ve tek istekle işlem (şimdi satır satır çağrı).
+- Zimmet tamamlandı: kalem, zimmet, teslim onayı, iade, kart sekmesi, ayrılan uyarısı, toplu ekleme (yapıştır ya da CSV, tek istekte hep ya da hiç), kategori önerisi, QR etiket sayfası ve teslim tutanağı (yazdırma penceresinden PDF kaydedilir). Kalanlar: etiketin boyutu firmaya göre ayarlanmıyor (2 sütun A4), QR yalnızca zimmet numarasını taşır (mobilde okutup kalemi açma yok), tutanak imzalı belge olarak Belgeler'e kaydedilmiyor.
 - Belgeler genişlemesi: zararlı yazılım taraması, kota, saklama süresi.
 - Masraf, işe giriş/çıkış, raporlar, bordro dışa aktarma, org şeması geliştirmeleri.
 - Ürün turu (driver.js): kararlı `data-tour` bağlantı noktaları korunmalı.
