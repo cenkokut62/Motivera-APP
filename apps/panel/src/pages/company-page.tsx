@@ -746,7 +746,7 @@ function ProfileForm({
         </section>
       ))}
       {dirty && (
-        <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-card bg-background px-5 py-3 shadow-(--shadow-pop) ring-1 ring-border">
+        <div className="sticky bottom-[calc(0.75rem+var(--support-bar,0px))] z-10 flex flex-wrap items-center justify-between gap-3 rounded-card bg-background px-5 py-3 shadow-(--shadow-pop) ring-1 ring-border">
           <p role="status" className="text-sm font-medium">
             Kaydedilmemiş değişiklikler var
           </p>

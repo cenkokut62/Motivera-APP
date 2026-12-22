@@ -1155,7 +1155,7 @@ export function EmployeeCardView({
             </div>
           ) : (
             canSave && (
-              <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-background/95 px-4 py-3 shadow-(--shadow-pop) backdrop-blur">
+              <div className="sticky bottom-[calc(1rem+var(--support-bar,0px))] z-10 flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-background/95 px-4 py-3 shadow-(--shadow-pop) backdrop-blur">
                 <p className="text-sm text-foreground-muted" aria-live="polite">
                   {dirty ? "Kaydedilmemiş değişiklikler var" : "Tüm değişiklikler kaydedildi"}
                 </p>

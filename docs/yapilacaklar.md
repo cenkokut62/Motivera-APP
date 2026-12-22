@@ -97,7 +97,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Lokasyon seçimi ve "Okumayana otomatik hatırlat" oturumlu panelde denenmedi.
 
 ## Doğrulanmamış (tarayıcıda ya da cihazda denenmedi)
-- Destek erişimi: firmanın 1 günlük erişim açması ve HQ firma sayfasında görünmesi canlıda denendi (2026-12-23). Kalan: HQ'dan yeni sekmede giriş (sekmeler arası devir), oturumda değişiklik ve kaydı, firmanın kapatınca oturumun anında bitmesi, bildirim ve push. Destek oturumunda firma profili, denetim kayıtları, yönetmelikler, takvimler ve çalışan kartı sayfaları hiç açılmadı.
+- Destek erişimi canlıda uçtan uca denendi (2026-12-23): açma, HQ'dan yeni sekmede giriş, değişiklik ve kaydı, firmadaki bildirim, kapatınca oturumun anında bitmesi. Kalan: `support_session` push'u cihazda; kaydetme çubuğunun destek çubuğunun üstünde durması (düzeltildi, canlı oturumda görülmedi).
 - Ortak giriş ve kayıt yalnızca örnek oturumla yerel önizlemede görüldü. Canlıda denenecek: gerçek hesapla giriş, şifre sıfırlama e-postasındaki bağlantının `panel.motivera.app/sifre-yenile` adresine gitmesi, kayıt ve doğrulama e-postası.
 - Masraf: gerçek oturumla çok satırlı ve dövizli talep, onay ekranı, fişi açma. Saatlik görevin canlıda kurları doldurduğu. Departman bütçesini kaydetme ve aşan talebin onay ekranı.
 - Yasal metinler sayfası canlı oturumda açıldı; yayınlama ve sürüm geçmişi denenmedi.
@@ -106,7 +106,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Zimmet sayfası canlıda yalnızca boş görüldü. Kalan: kalem ekleme, zimmetleme, tutanağı Belgeler'e kaydetme ve çalışan kartı Zimmet sekmesi oturumlu panelde; etiketler gerçek etiket yazıcısında; `asset_assigned` push'u cihazda.
 - Evrak sayfası canlıda yalnızca boş görüldü. Kalan: yükleme, sürüm, rapor, onay ve PDF açma oturumlu panelde; `document_ack` push'u cihazda.
 - Özet ekranı canlıda tek çalışanlı firmayla görüldü; dolu veriyle görülmedi. Geçmiş/trend ve bölüm kırılımı yok.
-- Firma profili ve HQ firma sayfası canlı oturumda açıldı. Kalan: kaydetme, adres değişikliği, açık ikinci sekmenin yeni adrese geçmesi, eski e-posta bağlantısı.
+- Firma profili ve HQ firma sayfası canlı oturumda açıldı. Kaydetme destek oturumunda denendi. Kalan: adres değişikliği, açık ikinci sekmenin yeni adrese geçmesi, eski e-posta bağlantısı.
 - Ekip içi sohbet canlı oturumda yalnızca boş açıldı (deneme firmasında tek kişi var). İkinci bir panel kullanıcısıyla denenecek: anlık mesaj ve okundu bilgisi, dosya yükleme ve indirme, "yazıyor" göstergesi, bağlantı kopup gelince eksik mesajların tamamlanması, gece silme görevi.
 - Destek kayıtları canlıda denendi (2026-12-23): kayıt açma, otomatik mesajlar, otomatik atama, "/" ile şablon yanıt, iki yönlü anlık mesaj, "yazıyor" ve okundu bilgisi, iç notun firmada görünmemesi, çözüldü işaretleme; `support_assigned` e-postası gönderildi. Kalan: HQ'da otomatik mesaj ve şablon düzenleme, dosya yükleme ve indirme, kilitli firmada kayıt açma, `support_message` ve `support_reply` e-postaları (mesaj bir süre okunmayınca gider).
 - Raporlar sayfasının önizlemesi canlıda görüldü. Kalan: CSV indirme, Excel'de açılış, kayıtlı rapor; `report_ready` e-postası ve push'u gerçek gönderimde.
