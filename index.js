@@ -36633,12 +36633,10 @@ var emailSchema = external_exports.string().trim().toLowerCase().max(254).pipe(e
 var loginSchema = external_exports.object({
   email: emailSchema,
   password: external_exports.string().min(1, "\u015Eifrenizi yaz\u0131n").max(72),
-  slug: tenantSlugSchema,
   turnstileToken: external_exports.string().min(1, "G\xFCvenlik do\u011Frulamas\u0131n\u0131 tamamlay\u0131n")
 });
 var recoverSchema = external_exports.object({
   email: emailSchema,
-  slug: tenantSlugSchema,
   turnstileToken: external_exports.string().min(1, "G\xFCvenlik do\u011Frulamas\u0131n\u0131 tamamlay\u0131n")
 });
 var newPasswordSchema = external_exports.object({ password: passwordSchema, confirm: external_exports.string() }).refine((v) => v.password === v.confirm, {
@@ -36678,8 +36676,6 @@ var inviteSchema = external_exports.object({
   fullName: external_exports.string().trim().min(2, "Ad\u0131n\u0131 ve soyad\u0131n\u0131 yaz\u0131n").max(100),
   roleIds: external_exports.array(external_exports.uuid()).max(20)
 });
-var hqLoginSchema = loginSchema.omit({ slug: true });
-var hqRecoverSchema = recoverSchema.omit({ slug: true });
 
 // ../../packages/shared/src/email-templates.ts
 var layout = (body) => `<!doctype html>
@@ -36704,7 +36700,7 @@ var EMAIL_TEMPLATES = {
       lockedUntil: { label: "Kilidin a\xE7\u0131laca\u011F\u0131 zaman", example: "14.12.2026 15:30" },
       resetUrl: {
         label: "\u015Eifre s\u0131f\u0131rlama sayfas\u0131",
-        example: "https://panel.motivera.app/kaya-tekstil/sifremi-unuttum"
+        example: "https://panel.motivera.app/sifremi-unuttum"
       }
     },
     subject: "Motivera hesab\u0131n\u0131zda hatal\u0131 giri\u015F denemeleri",
@@ -37248,27 +37244,19 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
   app2.post("/login", async (c) => {
     const parsed = loginSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
-    const { slug } = parsed.data;
-    const result = await signInWithLock(
-      c,
-      parsed.data,
-      `${panelUrl}/${slug}/sifremi-unuttum`,
-      true
-    );
+    const result = await signInWithLock(c, parsed.data, `${panelUrl}/sifremi-unuttum`, true);
     if (result instanceof Response) return result;
     if ("ticket" in result) return c.json({ status: "set_password", ticket: result.ticket });
-    const tenantName = await backend.panelAccess(result.accessToken, slug);
-    if (!tenantName) {
+    if (!await backend.hasPanel(result.accessToken)) {
       await backend.signOut(result.accessToken).catch(() => void 0);
       return c.json({ error: "no_access" }, 403);
     }
     return c.json({
-      session: { access_token: result.accessToken, refresh_token: result.refreshToken },
-      tenant: { name: tenantName }
+      session: { access_token: result.accessToken, refresh_token: result.refreshToken }
     });
   });
   app2.post("/hq/login", async (c) => {
-    const parsed = hqLoginSchema.safeParse(await c.req.json().catch(() => null));
+    const parsed = loginSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
     const result = await signInWithLock(c, parsed.data, `${hqUrl}/sifremi-unuttum`);
     if (result instanceof Response) return result;
@@ -37410,10 +37398,10 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
   app2.post("/recover", async (c) => {
     const parsed = recoverSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
-    return recover(c, parsed.data, `${panelUrl}/${parsed.data.slug}`);
+    return recover(c, parsed.data, panelUrl);
   });
   app2.post("/hq/recover", async (c) => {
-    const parsed = hqRecoverSchema.safeParse(await c.req.json().catch(() => null));
+    const parsed = recoverSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
     return recover(c, parsed.data, hqUrl);
   });
@@ -46992,10 +46980,15 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
       const { error: error62 } = await admin.rpc("finish_temp_code", { p_user_id: userId });
       if (error62) throw error62;
     },
-    async panelAccess(accessToken, slug) {
-      const { data, error: error62 } = await publicClient(accessToken).rpc("panel_access", { p_slug: slug }).maybeSingle();
+    async hasPanel(accessToken) {
+      const client = publicClient(accessToken);
+      const { data, error: error62 } = await client.from("tenants").select("slug");
       if (error62) throw error62;
-      return data?.tenant_name ?? null;
+      const checks = await Promise.all(
+        data.map((t) => client.rpc("panel_access", { p_slug: t.slug }).maybeSingle())
+      );
+      for (const c of checks) if (c.error) throw c.error;
+      return checks.some((c) => c.data);
     },
     async hqAccess(accessToken) {
       const { data, error: error62 } = await publicClient(accessToken).from("hq_staff").select("user_id").maybeSingle();
