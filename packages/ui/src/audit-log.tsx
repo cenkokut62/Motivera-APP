@@ -38,7 +38,7 @@ function dayStart(day: string, add = 0): string | undefined {
 }
 
 /**
- * A firm's audit log, newest first, with filters: field names and counts, never values. Both callbacks must be stable
+ * The audit log of a firm or of HQ, newest first, with filters: field names and counts, never values. Both callbacks must be stable
  * (useCallback) and return null on failure; load returns rows with an id below `before`.
  */
 export function AuditLog({
@@ -234,7 +234,7 @@ export function AuditLog({
         !failed && <p className="text-sm text-foreground-muted">Yükleniyor…</p>
       ) : entries.length === 0 ? (
         <p className="rounded-card border border-border bg-background px-4 py-6 text-sm text-foreground-muted">
-          {filtered ? "Bu seçime uyan kayıt yok." : "Bu firmada henüz kayıt yok."}
+          {filtered ? "Bu seçime uyan kayıt yok." : "Henüz kayıt yok."}
         </p>
       ) : (
         <div

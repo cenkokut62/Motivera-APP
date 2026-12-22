@@ -3,6 +3,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Navigate, RouterProvider, createBrowserRouter } from "react-router";
 import { AcceptInvitePage, ResetPasswordPage } from "./pages/email-link";
+import { HqAuditPage } from "./pages/hq-audit";
 import { HqHome, HqLayout } from "./pages/layout";
 import { ForgotPasswordPage, LoginPage } from "./pages/login";
 import { PlansPage } from "./pages/plans";
@@ -25,6 +26,7 @@ const router = createBrowserRouter([
       { path: "mobil", element: <MobilePage /> },
       { path: "ekip", element: <StaffPage /> },
       { path: "roller", element: <RolesPage /> },
+      { path: "denetim", element: <HqAuditPage /> },
     ],
   },
   { path: "/giris", element: <LoginPage /> },
