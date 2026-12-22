@@ -41,6 +41,7 @@ import { Avatar, Badge, type BadgeTone } from "./components/badge";
 import { Button } from "./components/button";
 import { Alert } from "./components/field";
 import { toast } from "./components/toast";
+import { TypingLine } from "./components/typing";
 import { cn } from "./lib";
 
 // Support tickets for both apps: the panel acts for a firm, HQ for the Motivera team.
@@ -533,7 +534,7 @@ export function SupportThread({
             const newDay = !prev || dayLabel(prev.created_at) !== dayLabel(m.created_at);
             const starts =
               newDay ||
-              !!prev.event ||
+              isLine(prev) ||
               prev.hq !== m.hq ||
               prev.author_name !== m.author_name ||
               prev.internal !== m.internal ||
@@ -545,7 +546,7 @@ export function SupportThread({
                     {dayLabel(m.created_at)}
                   </p>
                 )}
-                {m.event ? (
+                {isLine(m) ? (
                   <p className="my-2 text-center text-xs text-foreground-muted">
                     {supportEventText(m)} · {clock(m.created_at)}
                   </p>
@@ -557,11 +558,13 @@ export function SupportThread({
                     urls={urls}
                     onDownload={(f) => void download(f)}
                     receipt={
-                      m.id === lastMine?.id
-                        ? ticket.read_at && micros(ticket.read_at) >= micros(m.created_at)
-                          ? "Okundu"
-                          : "Gönderildi"
-                        : undefined
+                      m.event === "auto"
+                        ? "Otomatik mesaj"
+                        : m.id === lastMine?.id
+                          ? ticket.read_at && micros(ticket.read_at) >= micros(m.created_at)
+                            ? "Okundu"
+                            : "Gönderildi"
+                          : undefined
                     }
                   />
                 )}
@@ -618,9 +621,7 @@ export function SupportThread({
           </Button>
         )}
       </div>
-      <p aria-live="polite" className="h-5 shrink-0 truncate px-5 text-xs text-foreground-muted">
-        {typingAt ? `${hq ? ticket.tenant_name : SUPPORT_TEAM} yazıyor…` : ""}
-      </p>
+      <TypingLine text={typingAt ? `${hq ? ticket.tenant_name : SUPPORT_TEAM} yazıyor…` : ""} />
       {children}
       {readOnly ? (
         <p className="border-t border-border px-5 py-4 text-sm text-foreground-muted">{readOnly}</p>
@@ -637,6 +638,9 @@ export function SupportThread({
     </>
   );
 }
+
+/** A line about the ticket; an automatic message is shown as a message. */
+const isLine = (m: SupportMessage) => m.event !== null && m.event !== "auto";
 
 const internalBubble = "border border-dashed border-warning/50 bg-warning/[0.08] text-foreground";
 

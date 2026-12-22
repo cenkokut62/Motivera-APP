@@ -42,8 +42,8 @@ export interface SupportMessage {
   author_name: string | null;
   internal: boolean;
   body: string | null;
-  /** A line about the ticket; body holds the new status or priority. */
-  event: "status" | "priority" | "assigned" | null;
+  /** A line about the ticket; body holds the new status or priority. "auto": an automatic message, body is its text. */
+  event: "status" | "priority" | "assigned" | "auto" | null;
   event_name: string | null;
   created_at: string;
   files: { path: string; name: string; mime: string; size: number }[] | null;
@@ -69,6 +69,17 @@ export const SUPPORT_STATUS: Record<SupportStatus, { firm: string; hq: string }>
   closed: { firm: "Kapatıldı", hq: "Kapatıldı" },
 };
 export const SUPPORT_TEAM = "Motivera Destek";
+
+/** What HQ may put into an automatic message; private.support_auto_text fills them in. */
+export const SUPPORT_AUTO_FIELDS: Record<string, { label: string; sample: string }> = {
+  "{{ad}}": { label: "Kişinin adı", sample: "Selin" },
+  "{{numara}}": { label: "Kayıt numarası", sample: "1042" },
+  "{{konu}}": { label: "Konu", sample: "İzin bakiyesi yanlış görünüyor" },
+  "{{firma}}": { label: "Firma adı", sample: "Ege Gıda" },
+};
+/** An automatic message with sample values, for the preview. */
+export const supportAutoText = (body: string) =>
+  body.replace(/\{\{.*?\}\}/g, (f) => SUPPORT_AUTO_FIELDS[f]?.sample ?? f);
 
 export function supportEventText(m: SupportMessage): string {
   const by = m.author_name ?? (m.hq ? SUPPORT_TEAM : "Eski kullanıcı");
