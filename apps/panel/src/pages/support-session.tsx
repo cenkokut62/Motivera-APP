@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router";
 import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
-import { type SupportMode, pageOf } from "../lib/support-mode";
+import { CLOSED_IN_SUPPORT, type SupportMode, pageOf } from "../lib/support-mode";
 
 /** Always on screen during a support session: whose panel this is, how long it stays open, and the way out. */
 export function SupportBar({
@@ -32,6 +32,8 @@ export function SupportBar({
 
   useEffect(() => {
     const { page, record } = pageOf(pathname);
+    // Nothing was opened there, and the firm must not read that it was.
+    if (CLOSED_IN_SUPPORT.has(page)) return;
     void supabase
       .rpc("support_page_view", { p_tenant_id: panel.tenantId, p_page: page, p_record_id: record })
       .then(({ error }) => {

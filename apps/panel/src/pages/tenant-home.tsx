@@ -465,7 +465,8 @@ export function PanelLayout() {
   if (supportMode)
     return (
       <PanelContext.Provider value={panel}>
-        <div className="pb-24">
+        {/* --support-bar: sticky save bars stay above the session bar. */}
+        <div className="pb-24 [--support-bar:8rem] sm:[--support-bar:5rem]">
           <PanelFrame panel={panel} onSignOut={end}>
             {CLOSED_IN_SUPPORT.has(pageOf(pathname).page) ? (
               <Page title="Bu sayfa destek oturumunda kapalı">
