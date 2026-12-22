@@ -17,9 +17,11 @@ import {
 } from "@motivera/ui";
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import {
+  CommentsButton,
   KIND_LABEL,
   type Kind,
   Progress,
@@ -27,6 +29,7 @@ import {
   RunDialog,
   StartDialog,
   SYSTEM_LABEL,
+  TaskComments,
   WHO_LABEL,
   fmtDay,
 } from "./checklists-parts";
@@ -39,10 +42,12 @@ interface MyTask {
   person_name: string;
   overdue: boolean;
   shared: boolean;
+  comments: number;
 }
 interface RunRow extends Run {
   employee_id: string;
   full_name: string;
+  openTask?: string;
 }
 interface Item {
   title: string;
@@ -77,6 +82,11 @@ export function ChecklistsPage() {
   const [templates, setTemplates] = useState<Partial<Record<Kind, Template>>>({});
   const [starting, setStarting] = useState(false);
   const [open, setOpen] = useState<RunRow | null>(null);
+  const [talking, setTalking] = useState<string | null>(null);
+  // A comment notification opens /surecler?gorev=<task>&liste=<run>.
+  const [query, setQuery] = useSearchParams();
+  const askedTask = query.get("gorev");
+  const askedRun = query.get("liste");
 
   const load = useCallback(() => {
     supabase.rpc("my_checklist_tasks", { p_tenant_id: panel.tenantId }).then(({ data }) => {
@@ -93,6 +103,15 @@ export function ChecklistsPage() {
     });
   }, [panel.tenantId, manage]);
   useEffect(load, [load]);
+
+  useEffect(() => {
+    if (!askedTask || !mine) return;
+    const run = runs.find((r) => r.id === askedRun);
+    if (mine.some((t) => t.id === askedTask)) setTalking(askedTask);
+    else if (run) setOpen({ ...run, openTask: askedTask });
+    else return;
+    setQuery({}, { replace: true });
+  }, [askedTask, askedRun, mine, runs, setQuery]);
 
   async function tick(t: MyTask) {
     const { error } = await supabase.rpc("complete_checklist_task", {
@@ -156,7 +175,7 @@ export function ChecklistsPage() {
           ) : (
             <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-background">
               {mine.map((t) => (
-                <li key={t.id} className="flex items-start gap-3 px-4 py-3">
+                <li key={t.id} className="flex flex-wrap items-start gap-3 px-4 py-3">
                   <input
                     type="checkbox"
                     className="mt-1 size-4"
@@ -164,7 +183,7 @@ export function ChecklistsPage() {
                     checked={false}
                     onChange={() => void tick(t)}
                   />
-                  <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="flex min-w-0 flex-1 basis-56 flex-col">
                     <span className="text-sm font-medium">{t.title}</span>
                     <span className="text-xs text-foreground-muted">
                       {t.person_name} · {KIND_LABEL[t.kind]} · son gün {fmtDay(t.due_on)}
@@ -172,6 +191,21 @@ export function ChecklistsPage() {
                     </span>
                   </span>
                   {t.overdue && <Badge>Gecikmiş</Badge>}
+                  <CommentsButton
+                    title={t.title}
+                    count={t.comments ?? 0}
+                    open={talking === t.id}
+                    onClick={() => setTalking(talking === t.id ? null : t.id)}
+                  />
+                  {talking === t.id && (
+                    <TaskComments
+                      taskId={t.id}
+                      canWrite
+                      onCount={(n) =>
+                        setMine((xs) => xs?.map((x) => (x.id === t.id ? { ...x, comments: n } : x)))
+                      }
+                    />
+                  )}
                 </li>
               ))}
             </ul>
@@ -231,6 +265,7 @@ export function ChecklistsPage() {
         <RunDialog
           run={open}
           title={open.full_name}
+          openTask={open.openTask}
           onClose={(c) => {
             setOpen(null);
             if (c) load();

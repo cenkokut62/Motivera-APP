@@ -22,7 +22,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 4. İzin: saatlik ve yarım gün mazeret, analık izni (yapıldı).
 5. Masraf: tür başına limit, çoklu fiş, döviz, bölüm başına aylık bütçe (yapıldı).
 6. Zimmet: etiket boyutu, tutanağı Belgeler'e kaydetme (yapıldı).
-7. Süreçler: görev yorumu.
+7. Süreçler: görev yorumu (yapıldı).
 8. Raporlar: kayıtlı ve zamanlanmış rapor.
 9. Firma profili: panel adresini (slug) değiştirme ve eski adresten yönlendirme, firma logosu. Kayıt formu adresin "daha sonra değiştirilebileceğini" söylüyor ama ekranı yok.
 
@@ -47,7 +47,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - KVKK avukatı: saklama süreleri ve süresi dolanı anonimleştiren görev, özel nitelikli veri yeniden rızası, aydınlatma metni, raporlu izin, dosya eklerinin saklanması.
 - Ticari kararlar: paket isimleri ve fiyatlar (açık karar 3), Hostinger planı (açık karar 6), SLA.
 - Resmî işler: ETBİS ve İYS kayıtları, yurt dışı aktarım sözleşmeleri.
-- Mobil ekip: devredilenler listesi ve yeni bildirim türleri (`asset_assigned`, `document_*`, `checklist_task`, `checklist_overdue`).
+- Mobil ekip: devredilenler listesi ve yeni bildirim türleri (`asset_assigned`, `document_*`, `checklist_task`, `checklist_overdue`, `checklist_comment`).
 
 **Sonra: Faz 7 (başlamadı)**
 Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış kurma, white-label. Bordro uzun vadeli beklemede.
@@ -105,7 +105,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Özet ekranı (ana sayfa) oturumlu panelde görsel olarak doğrulanmadı; geçmiş/trend ve bölüm kırılımı yok.
 - Raporlar sayfası (önizleme, CSV indirme, Excel'de açılış) oturumlu panelde görülmedi.
 - Raporlar kalanları: bordro dışa aktarma (bordro programı bilgisi bekleniyor), 2000 satırı aşan firmada filtre yalnızca gelen satırlarda arar, kayıtlı rapor, zamanlanmış e-posta, devamsızlık.
-- Süreçler sayfası (hazır listeler, düzenleme, başlatma, görev işaretleme, görev ekleme/devretme/silme, kendiliğinden başlatma anahtarı, kart sekmesi) oturumlu panelde; `checklist_task` ve `checklist_overdue` push'u cihazda.
+- Süreçler sayfası (hazır listeler, düzenleme, başlatma, görev işaretleme, görev ekleme/devretme/silme, kendiliğinden başlatma anahtarı, görev yorumları, kart sekmesi) oturumlu panelde; `checklist_task`, `checklist_overdue` ve `checklist_comment` push'u cihazda.
 - Gerçek cihazda: zamanlı yayın push'u, hatırlatma push'u, kutlama push'u ve avatarları, `announcementId` ile açılış.
 - Şifre değiştirme: kişinin kendi oturumuyla değişim canlı Auth'ta oturumu açık bırakıyor mu, projede "yakın zamanda giriş" şartı açık mı (mobil ekip doğrulayacak; yanıtta `sessionEnded` yedek yolu gösterir).
 - Expo teslim makbuzları (push'un cihaza gerçekten ulaştığı) izlenmiyor.
@@ -128,5 +128,5 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Evrak kütüphanesi ilk parça yapıldı. Bölüm, lokasyon ve kişi hedefleme yapıldı (canlıda; oturumlu panelde denenmedi). Firma verisi kopyasında evrakın kimlere gösterildiği yok. Kalanlar: arşivdeki dosyaların silinmesi (saklama süresi KVKK kararı), zararlı yazılım taraması ve kota (kişi belgeleriyle ortak), DOCX desteği, sürüm karşılaştırma.
 - Evrak okundu/onay kayıtlarının saklama süresi (kişisel veri) KVKK avukatına sorulacak.
 - Masraf satırları, tür limiti, döviz ve bölüm bütçesi yapıldı. Kalanlar: bütçenin ne kadarının kullanıldığını gösteren rapor, firma verisi kopyasında bölüm bütçeleri, KDV ayrımı, ödeme görevi (firma akışa ekler), muhasebe ya da bordro dışa aktarma, harcama kart/avans mahsubu.
-- Süreçler (işe giriş/çıkış listeleri) ilk parça yapıldı. Kalanlar: görev yorumu, dış sistem adımları (hesap kapatma, bordro bildirimi), mobilde Görevlerim ekranı.
+- Süreçler (işe giriş/çıkış listeleri) ilk parça yapıldı. Kalanlar: firma verisi kopyasında görev yorumları, dış sistem adımları (hesap kapatma, bordro bildirimi), mobilde Görevlerim ekranı.
 - Ürün turu (driver.js): kararlı `data-tour` bağlantı noktaları korunmalı.

@@ -14,6 +14,7 @@ export type NotificationKind =
   | "document_ack"
   | "checklist_task"
   | "checklist_overdue"
+  | "checklist_comment"
   | "document_expiring"
   | "document_reminder";
 
@@ -34,6 +35,8 @@ export interface Notification {
     subject_name?: string | null;
     decision?: string;
     auto?: boolean;
+    run_id?: string;
+    task_id?: string;
   };
   created_at: string;
   read_at: string | null;
@@ -80,6 +83,11 @@ export function describe(n: Pick<Notification, "kind" | "data">): { title: strin
       return { title: `Size yeni görev atandı: ${n.data.title ?? ""}`, to: "surecler" };
     case "checklist_overdue":
       return { title: `Geciken görevleriniz var: ${n.data.title ?? ""}`, to: "surecler" };
+    case "checklist_comment":
+      return {
+        title: "Bir süreç görevine yorum yazıldı",
+        to: `surecler?gorev=${n.data.task_id ?? ""}&liste=${n.data.run_id ?? ""}`,
+      };
     case "document_ack":
       return { title: `Okumanız gereken evrak: ${n.data.title ?? ""}`, to: "evrak" };
     case "asset_assigned":

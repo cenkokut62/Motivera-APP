@@ -218,8 +218,10 @@ Onay yorumları geçmişte yoktur (yalnızca onaylayıcılar ve `flows.view` sah
 
 ### Süreçler: görevlerim (2026-12-22)
 
-- `rpc('my_checklist_tasks', {p_tenant_id})`: bana atanan açık görevler (ve İK yetkisi varsa ortak İK görevleri): `id, title, due_on, kind ('onboarding'|'offboarding'), person_name, overdue, shared`. Yönetici maddesi yöneticisi olmayan kişide İK'ya düşer.
+- `rpc('my_checklist_tasks', {p_tenant_id})`: bana atanan açık görevler (ve İK yetkisi varsa ortak İK görevleri): `id, title, due_on, kind ('onboarding'|'offboarding'), person_name, overdue, shared, comments, run_id` (`comments`: yorum sayısı). Yönetici maddesi yöneticisi olmayan kişide İK'ya düşer.
 - `rpc('complete_checklist_task', {p_task_id, p_done})`: görevi işaretler ya da geri alır (`42501`: görev sizin değil; `22023`: kendiliğinden izlenen madde ya da kapalı liste).
+- Görev yorumları: `rpc('checklist_comments_of', {p_task_id})` → `id, author_name (null olabilir), body, created_at, mine, removable`, eskiden yeniye; çağrı o görevin yorum bildirimini okundu yapar. `rpc('add_checklist_comment', {p_task_id, p_body})` (1–1000 karakter), `rpc('remove_checklist_comment', {p_comment_id})` (`removable` ise). Hatalar: `42501` görev artık sizin değil, `22023` boş/uzun yorum ya da kapalı liste. Yazma alanında "İK ve görevin sorumlusu görür" notunu gösterin.
+- Yorum bildirimi: `kind: 'checklist_comment'`, `data: {title: 'Yeni yorum', run_id, task_id}`; push başlığı "Bir süreç görevine yorum yazıldı". `task_id` Görevlerim listesindeyse o görevin yorumlarını açın, değilse Görevlerim ekranını.
 - Bildirim `kind: 'checklist_task'`, `data: {title: 'N görev', run_id}`; push başlığı "Size yeni görev atandı", gövde "N görev". Dokunulunca Görevlerim ekranını açın. Liste kapanınca bildirim okundu olur.
 - Geciken görev: `kind: 'checklist_overdue'`, `data: {title: 'N görev'}` (kişinin bütün geciken görevleri; `run_id` yok); push başlığı "Geciken görevleriniz var". Görevlerim ekranını açın.
 - İK başlamış listeye görev ekleyebilir, görevi devredebilir ya da silebilir: açık görev listeden kaybolabilir (`complete_checklist_task` o zaman `42501` döner, listeyi yenileyin). Yeni sorumluya `checklist_task` bildirimi `title: '1 görev'` ile gider.
@@ -312,6 +314,8 @@ Taleplerim (`my_requests`, her satırda `request_timeline` geçmişi), Yeni tale
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. 2026-12-22'den beri giriş ortaktır: `login` ve `recover` gövdesinde `slug` yoktur, `login` yanıtında `tenant` yoktur; firma girişten sonra bulunur. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama e-postasındaki bağlantı `panel.motivera.app/{slug}/dogrula`, şifre sıfırlama e-postasındaki bağlantı `panel.motivera.app/sifre-yenile` sayfasına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-22** — Süreçler: görev yorumları (`checklist_comments_of`, `add_checklist_comment`, `remove_checklist_comment`), `my_checklist_tasks` dönüşüne `comments` ve `run_id`, yeni bildirim türü `checklist_comment`. Geriye uyumlu.
 
 - **2026-12-22** — Bölüm masraf bütçesi: `my_approvals` satırının `input` değerinde, talep bölümün aylık bütçesini aşıyorsa `"Bölüm bütçesi aşılıyor"` anahtarı gelir (değeri gösterilecek hazır metin). `exception_reason` artık yalnızca doluysa döner, eskiden boşken `null` geliyordu. Uygulama anahtarı adıyla gösteriyorsa ek iş yok.
 

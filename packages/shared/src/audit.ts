@@ -95,6 +95,7 @@ export const AUDIT_TABLES: Record<string, string> = {
   checklist_template_items: "Süreç şablonu maddesi",
   checklist_runs: "Süreç",
   checklist_tasks: "Süreç görevi",
+  checklist_task_comments: "Süreç görevi yorumu",
 };
 
 const FIELDS: Record<string, string> = {
