@@ -1,6 +1,7 @@
 import {
   Badge,
   Button,
+  ConfirmDialog,
   Dialog,
   DialogContent,
   EmptyState,
@@ -64,7 +65,100 @@ export function Progress({ run }: { run: Run }) {
   );
 }
 
-/** One person's list: tasks with ticks; HR closes it. */
+const HR = "hr";
+
+/** Who does a task: HR (shared) or an active colleague with an account. */
+function OwnerSelect({
+  id,
+  label,
+  value,
+  onChange,
+}: {
+  id?: string;
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const panel = usePanel();
+  const [people, setPeople] = useState<{ id: string; first_name: string; last_name: string }[]>([]);
+  useEffect(() => {
+    supabase
+      .from("employees")
+      .select("id, first_name, last_name")
+      .eq("tenant_id", panel.tenantId)
+      .neq("status", "left")
+      .not("user_id", "is", null)
+      .order("first_name")
+      .then(({ data }) => setPeople(data ?? []));
+  }, [panel.tenantId]);
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger id={id} aria-label={label}>
+        <SelectValue placeholder="Yeni sorumluyu seçin" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={HR}>İK (ortak görev)</SelectItem>
+        {people.map((p) => (
+          <SelectItem key={p.id} value={p.id}>
+            {p.first_name} {p.last_name}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+/** An extra task for this person only; the firm's list does not change. */
+function AddTask({ runId, onAdded }: { runId: string; onAdded: () => void }) {
+  const [title, setTitle] = useState("");
+  const [owner, setOwner] = useState(HR);
+  const [due, setDue] = useState(new Date().toISOString().slice(0, 10));
+  const [busy, setBusy] = useState(false);
+  async function add() {
+    setBusy(true);
+    const { error } = await supabase.rpc("add_checklist_task", {
+      p_run_id: runId,
+      p_title: title,
+      p_assignee_id: owner === HR ? null : owner,
+      p_due_on: due,
+    });
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    toast.success("Görev eklendi");
+    onAdded();
+  }
+  return (
+    <form
+      className="grid gap-3 rounded-card border border-border p-3 sm:grid-cols-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void add();
+      }}
+    >
+      <Field label="Görev" className="sm:col-span-2">
+        {(p) => (
+          <Input {...p} value={title} maxLength={150} onChange={(e) => setTitle(e.target.value)} />
+        )}
+      </Field>
+      <Field label="Kim yapar">
+        {(p) => <OwnerSelect id={p.id} label="Kim yapar" value={owner} onChange={setOwner} />}
+      </Field>
+      <Field label="Son gün">
+        {(p) => <Input {...p} type="date" value={due} onChange={(e) => setDue(e.target.value)} />}
+      </Field>
+      <Button
+        type="submit"
+        size="sm"
+        className="justify-self-start"
+        disabled={busy || !title.trim() || !due}
+      >
+        Görevi ekle
+      </Button>
+    </form>
+  );
+}
+
+/** One person's list: tasks with ticks; HR adds, hands over or removes tasks and closes it. */
 export function RunDialog({
   run,
   title,
@@ -76,6 +170,9 @@ export function RunDialog({
 }) {
   const [rows, setRows] = useState<TaskRow[]>();
   const [changed, setChanged] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<TaskRow | null>(null);
   const load = useCallback(() => {
     supabase.rpc("checklist_tasks_of", { p_run_id: run.id }).then(({ data }) => {
       setRows((data as TaskRow[] | null) ?? []);
@@ -89,8 +186,29 @@ export function RunDialog({
       p_done: !t.done,
     });
     if (error) return toast.error(error.message);
+    refresh();
+  }
+  function refresh() {
     setChanged(true);
+    setAdding(false);
+    setEditing(null);
     load();
+  }
+  async function reassign(t: TaskRow, owner: string) {
+    const { error } = await supabase.rpc("reassign_checklist_task", {
+      p_task_id: t.id,
+      p_assignee_id: owner === HR ? null : owner,
+    });
+    if (error) return toast.error(error.message);
+    toast.success("Görev devredildi");
+    refresh();
+  }
+  async function remove(t: TaskRow) {
+    setRemoving(null);
+    const { error } = await supabase.rpc("remove_checklist_task", { p_task_id: t.id });
+    if (error) return toast.error(error.message);
+    toast.success("Görev silindi");
+    refresh();
   }
   async function close() {
     const { error } = await supabase.rpc("close_checklist", { p_run_id: run.id });
@@ -123,7 +241,7 @@ export function RunDialog({
         ) : (
           <ul className="flex max-h-96 flex-col divide-y divide-border overflow-auto">
             {rows.map((t) => (
-              <li key={t.id} className="flex items-start gap-3 py-2.5">
+              <li key={t.id} className="flex flex-wrap items-start gap-3 py-2.5">
                 <input
                   type="checkbox"
                   className="mt-1 size-4"
@@ -146,10 +264,59 @@ export function RunDialog({
                 {!t.done && t.due_on < new Date().toISOString().slice(0, 10) && (
                   <Badge>Gecikmiş</Badge>
                 )}
+                {run.status === "open" && !t.done && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    aria-label={`${t.title}: düzenle`}
+                    aria-expanded={editing === t.id}
+                    onClick={() => setEditing(editing === t.id ? null : t.id)}
+                  >
+                    Düzenle
+                  </Button>
+                )}
+                {editing === t.id && (
+                  <div className="flex w-full flex-wrap items-center gap-2 pl-7">
+                    {!t.auto && (
+                      <span className="min-w-52 flex-1">
+                        <OwnerSelect
+                          label={`${t.title}: yeni sorumlu`}
+                          value=""
+                          onChange={(v) => void reassign(t, v)}
+                        />
+                      </span>
+                    )}
+                    <Button size="sm" variant="secondary" onClick={() => setRemoving(t)}>
+                      Görevi sil
+                    </Button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>
         )}
+        {run.status === "open" &&
+          (adding ? (
+            <AddTask runId={run.id} onAdded={refresh} />
+          ) : (
+            <Button
+              size="sm"
+              variant="secondary"
+              className="self-start"
+              onClick={() => setAdding(true)}
+            >
+              Bu kişiye görev ekle
+            </Button>
+          ))}
+        <ConfirmDialog
+          open={removing !== null}
+          onOpenChange={(o) => !o && setRemoving(null)}
+          title="Görev silinsin mi?"
+          description={removing?.title}
+          points={["Yalnızca bu kişinin listesinden silinir.", "Firmanın hazır listesi değişmez."]}
+          confirmLabel="Görevi sil"
+          onConfirm={() => removing && void remove(removing)}
+        />
       </DialogContent>
     </Dialog>
   );

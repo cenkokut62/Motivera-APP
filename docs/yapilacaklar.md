@@ -24,7 +24,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - Hostinger planı sınırları (açık karar 6), Sentry kurulumu ve izleme, demo firma, ilk müşteriden önce yedek geri yükleme denemesi, tanıtım sitesi ve Spechy sesli hat durumu (bu oturumda doğrulanmadı).
 
 **3. Sıra: Faz 6'yı tamamla (yalnızca bordro dışı)**
-- Süreçler: kişiye özel madde, ayrılırken ya da girerken kendiliğinden başlatma, yönetici görevlerinin devri.
+- Süreçler: ayrılırken ya da girerken kendiliğinden başlatma, yönetici ayrılınca görevlerinin toplu devri.
 - Evrak ve duyuru: bölüm ve kişi hedefleme, ek dosya, zararlı yazılım taraması ve kota (kişi belgeleriyle ortak, saklama süresi kararı gerekir), duyuruda anket.
 - Zimmet: etiket boyutu ayarı, imzalı tutanağı Belgeler'e kaydetme.
 - Masraf: tür başına limit ve bütçe, çoklu fiş, döviz. Raporlar: filtre, kayıtlı ve zamanlanmış rapor, izin kullanımı, avans ve masraf raporları.
@@ -82,7 +82,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Özet ekranı (ana sayfa) oturumlu panelde görsel olarak doğrulanmadı; geçmiş/trend ve bölüm kırılımı yok.
 - Raporlar sayfası (önizleme, CSV indirme, Excel'de açılış) oturumlu panelde görülmedi.
 - Raporlar kalanları: bordro dışa aktarma (bordro programı bilgisi bekleniyor), filtre ve kayıtlı rapor, zamanlanmış e-posta, izin kullanım/devamsızlık, avans ve masraf raporları.
-- Süreçler sayfası (hazır listeler, düzenleme, başlatma, görev işaretleme, kart sekmesi) oturumlu panelde; `checklist_task` ve `checklist_overdue` push'u cihazda.
+- Süreçler sayfası (hazır listeler, düzenleme, başlatma, görev işaretleme, görev ekleme/devretme/silme, kart sekmesi) oturumlu panelde; `checklist_task` ve `checklist_overdue` push'u cihazda.
 - Gerçek cihazda: zamanlı yayın push'u, hatırlatma push'u, kutlama push'u ve avatarları, `announcementId` ile açılış.
 - Şifre değiştirme: kişinin kendi oturumuyla değişim canlı Auth'ta oturumu açık bırakıyor mu, projede "yakın zamanda giriş" şartı açık mı (mobil ekip doğrulayacak; yanıtta `sessionEnded` yedek yolu gösterir).
 - Expo teslim makbuzları (push'un cihaza gerçekten ulaştığı) izlenmiyor.
@@ -104,5 +104,5 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Evrak kütüphanesi ilk parça yapıldı. Kalanlar: bölüm/kişi hedefleme, arşivdeki dosyaların silinmesi (saklama süresi KVKK kararı), zararlı yazılım taraması ve kota (kişi belgeleriyle ortak), DOCX desteği, sürüm karşılaştırma.
 - Evrak okundu/onay kayıtlarının saklama süresi (kişisel veri) KVKK avukatına sorulacak.
 - Masraf ilk parça yapıldı (şablon). Kalanlar: tür başına limit ve bütçe, KDV ayrımı, çoklu fiş, döviz, ödeme görevi (firma akışa ekler), muhasebe ya da bordro dışa aktarma, harcama kart/avans mahsubu.
-- Süreçler (işe giriş/çıkış listeleri) ilk parça yapıldı. Kalanlar: görev yorumu, kişi başına madde ekleme, dış sistem adımları (hesap kapatma, bordro bildirimi), ayrılırken ya da işe girerken kendiliğinden başlatma, mobilde Görevlerim ekranı, ayrılan kişide yönetici görevlerinin devri.
+- Süreçler (işe giriş/çıkış listeleri) ilk parça yapıldı. Kalanlar: görev yorumu, dış sistem adımları (hesap kapatma, bordro bildirimi), ayrılırken ya da işe girerken kendiliğinden başlatma, mobilde Görevlerim ekranı, ayrılan yöneticinin görevlerinin toplu devri (tek tek devir var).
 - Ürün turu (driver.js): kararlı `data-tour` bağlantı noktaları korunmalı.
