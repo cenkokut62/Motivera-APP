@@ -15,26 +15,35 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - Faz 6'ya eklenenler: Süreçler'de tarihe göre kayan görevler, izin kullanımı ve para talebi raporları (tarih aralıklı), firma ve HQ denetim ekranları, firma verisinin kopyası, anonimleştirme.
 - Ortak giriş ve kayıt (`panel.motivera.app`, `/kayit`): firma adresi bilmeden giriş.
 
-**1. Sıra: doğrula ve koru** (yeni özellikten önce)
-- Yeni yedek: son yedek 2026-12-14 tarihli, metinlerdeki 14 günlük sınır 2026-12-28'de dolar. Kullanıcı terminalde `pnpm db:backup` çalıştırır. Ardından geri yükleme denemesi.
-- Ortak girişi canlıda dene: giriş, şifre sıfırlama e-postası, yeni kayıt ve doğrulama e-postası.
+**1. Sıra: firma modüllerinin eksik adımları** (kullanıcı kararı 2026-12-22; dış cevap beklemez, her satır ayrı PR)
+1. Raporlar: bölüm ve kişi filtresi (yapıldı).
+2. Evrak: bölüm, lokasyon ve kişi hedefleme.
+3. Duyuru: lokasyon hedefleme, okunmayana otomatik hatırlatma, anket (anketin mobil ekranı mobil ekipte).
+4. İzin: saatlik ve yarım gün mazeret, anne doğum izni.
+5. Masraf: tür başına limit ve bütçe, çoklu fiş, döviz.
+6. Zimmet: etiket boyutu, tutanağı Belgeler'e kaydetme.
+7. Süreçler: görev yorumu.
+8. Raporlar: kayıtlı ve zamanlanmış rapor.
+9. Firma profili: panel adresini (slug) değiştirme ve eski adresten yönlendirme, firma logosu. Kayıt formu adresin "daha sonra değiştirilebileceğini" söylüyor ama ekranı yok.
+
+**2. Sıra: ekip içi sohbet** (kullanıcı isteği 2026-12-22)
+- Aynı firmanın panel kullanıcıları arasında (`panel.access`), gerçek zamanlı: birebir ve grup konuşması, okundu bilgisi, dosya ekleme, arama, bildirim. Mobil kapsam dışı.
+- Başlamadan karar gerekir: mesajların saklama süresi ve firma sahibinin konuşmalara erişip erişemeyeceği (KVKK, çalışan yazışması).
+
+**3. Sıra: destek sistemi** (kullanıcı isteği 2026-12-22)
+- Firma panelden destek kaydı açar; HQ'da yetkili role düşer, otomatik atanan kişiye bildirim gider; firma ile anlık yazışma ve dosya ekleme; öncelik ve durum.
+- HQ'nun firma paneline girip müdahale etmesi: firma önce Ayarlar'dan "Motivera destek erişimi"ni açar; HQ ayrı yetkiyle, gerekçe yazarak, süreli oturumla yeni sekmede girer; her işlem HQ kişisinin adıyla ayrı denetim kaydına yazılır ve firma görür (karar dokümanı §22 ile uyumlu).
+- Başlamadan karar gerekir: şifreli alanlar (maaş, TCKN, IBAN, sağlık) destek oturumunda açık mı, oturum süresi ve yanıt süresi hedefi. Aydınlatma metni ve Veri İşleme Sözleşmesi güncellenir.
+
+**4. Sıra: doğrula, koru ve satışa hazırlan**
+- Yeni yedek: son yedek 2026-12-14 tarihli, metinlerdeki 14 günlük sınır 2026-12-28'de dolar (sıra beklemez). Kullanıcı terminalde `pnpm db:backup` çalıştırır. Ardından geri yükleme denemesi.
 - "Doğrulanmamış" listesini oturumlu panelde ve gerçek cihazda gez; bulunan hatalar küçük PR'larla düzelir.
+- Tanıtım sitesi: ana sayfa hâlâ "Motivera hazırlanıyor" yer tutucusu; ürün, özellik, fiyat ve iletişim sayfaları yok. Fiyat bölümü açık karar 3'ü bekler.
+- Hata izleme (Sentry; hesabı ve DSN'i kullanıcı açar), betik kaynaklarını sınırlayan CSP, HQ denetim kayıtlarında CSV.
+- Demo firma ve ürün turu (driver.js).
 - Yeni sürüm sonrası açık sekmede sayfa yenileme (PR #130) HQ için de gerekli mi, bak.
 
-**2. Sıra: satışa hazırlık, dış cevap beklemeyen kod**
-- Tanıtım sitesi: ana sayfa hâlâ "Motivera hazırlanıyor" yer tutucusu; ürün, özellik, fiyat ve iletişim sayfaları yok. Fiyat bölümü açık karar 3'ü bekler.
-- Firma profili: panel adresini (slug) değiştirme ve eski adresten yönlendirme, firma logosu. Kayıt formu adresin "daha sonra değiştirilebileceğini" söylüyor ama ekranı yok.
-- Hata izleme (Sentry; hesabı ve DSN'i kullanıcı açar) ve betik kaynaklarını sınırlayan CSP.
-- Demo firma ve ürün turu (driver.js).
-- HQ denetim kayıtlarında CSV.
-
-**3. Sıra: Faz 6 kalanları (bordro dışı), dış cevap beklemez**
-- Raporlar: bölüm ve kişi filtresi; sonra kayıtlı ve zamanlanmış rapor.
-- Duyuru ve evrak: ekip, lokasyon, bölüm ve kişi hedefleme; okunmayana otomatik hatırlatma; anket.
-- İzin: saatlik ve yarım gün mazeret, anne doğum izni.
-- Masraf: tür başına limit ve bütçe, çoklu fiş, döviz. Zimmet: etiket boyutu, tutanağı Belgeler'e kaydetme.
-
-**Dış cevap bekleyenler** (cevap gelince 2. sıraya girer)
+**Dış cevap bekleyenler** (cevap gelince sıraya girer)
 - KVKK avukatı: saklama süreleri ve süresi dolanı anonimleştiren görev, özel nitelikli veri yeniden rızası, aydınlatma metni, raporlu izin, dosya eklerinin saklanması.
 - Ticari kararlar: paket isimleri ve fiyatlar (açık karar 3), Hostinger planı (açık karar 6), SLA.
 - Resmî işler: ETBİS ve İYS kayıtları, yurt dışı aktarım sözleşmeleri.
@@ -92,7 +101,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Evrak sayfası (yükleme, sürüm, rapor, onay, PDF açma) oturumlu panelde; `document_ack` push'u cihazda.
 - Özet ekranı (ana sayfa) oturumlu panelde görsel olarak doğrulanmadı; geçmiş/trend ve bölüm kırılımı yok.
 - Raporlar sayfası (önizleme, CSV indirme, Excel'de açılış) oturumlu panelde görülmedi.
-- Raporlar kalanları: bordro dışa aktarma (bordro programı bilgisi bekleniyor), bölüm ve kişi filtresi, kayıtlı rapor, zamanlanmış e-posta, devamsızlık.
+- Raporlar kalanları: bordro dışa aktarma (bordro programı bilgisi bekleniyor), 2000 satırı aşan firmada filtre yalnızca gelen satırlarda arar, kayıtlı rapor, zamanlanmış e-posta, devamsızlık.
 - Süreçler sayfası (hazır listeler, düzenleme, başlatma, görev işaretleme, görev ekleme/devretme/silme, kendiliğinden başlatma anahtarı, kart sekmesi) oturumlu panelde; `checklist_task` ve `checklist_overdue` push'u cihazda.
 - Gerçek cihazda: zamanlı yayın push'u, hatırlatma push'u, kutlama push'u ve avatarları, `announcementId` ile açılış.
 - Şifre değiştirme: kişinin kendi oturumuyla değişim canlı Auth'ta oturumu açık bırakıyor mu, projede "yakın zamanda giriş" şartı açık mı (mobil ekip doğrulayacak; yanıtta `sessionEnded` yedek yolu gösterir).

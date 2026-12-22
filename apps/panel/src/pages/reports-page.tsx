@@ -1,11 +1,21 @@
-import { Button, Field, Input, Page } from "@motivera/ui";
+import {
+  Button,
+  Field,
+  Input,
+  Page,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@motivera/ui";
 import type { PermissionKey } from "@motivera/shared";
 import { useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { downloadCsv } from "./csv";
+import { type ReportRow as Row, departmentsOf, filterReport } from "./report-filter";
 
-type Row = Record<string, unknown>;
 interface Report {
   id: string;
   title: string;
@@ -175,6 +185,8 @@ const REPORTS: Report[] = [
 ];
 
 const LIMIT = 2000;
+// Radix items cannot carry "".
+const ALL = "__all";
 
 /** Raporlar: ready tables with CSV download; each one appears only for people who may read that data. */
 export function ReportsPage() {
@@ -207,6 +219,8 @@ function ReportCard({ report }: { report: Report }) {
   const year = new Date().getFullYear();
   const [from, setFrom] = useState(`${year}-01-01`);
   const [to, setTo] = useState(`${year}-12-31`);
+  const [department, setDepartment] = useState("");
+  const [person, setPerson] = useState("");
   const badRange = report.range && !(from && to && from <= to);
   useEffect(() => {
     setRows(undefined);
@@ -229,6 +243,12 @@ function ReportCard({ report }: { report: Report }) {
     };
   }, [report, panel.tenantId, from, to, badRange]);
 
+  const hasDepartment = report.columns.some((c) => c[0] === "department");
+  const departments = rows ? departmentsOf(rows) : [];
+  // A chosen department stays in the list when a new date range has no row for it.
+  if (department && !departments.includes(department)) departments.unshift(department);
+  const shown = rows && filterReport(rows, department, person);
+
   const cell = (row: Row, c: Report["columns"][number]) =>
     c[2] ? c[2](row[c[0]]) : (row[c[0]] ?? "");
 
@@ -241,43 +261,82 @@ function ReportCard({ report }: { report: Report }) {
         </div>
         <Button
           variant="secondary"
-          disabled={!rows?.length}
+          disabled={!shown?.length}
           onClick={() =>
-            rows &&
+            shown &&
             downloadCsv(
               report.file,
               report.columns.map((c) => c[1]),
-              rows.map((r) => report.columns.map((c) => cell(r, c))),
+              shown.map((r) => report.columns.map((c) => cell(r, c))),
             )
           }
         >
           CSV indir
         </Button>
       </div>
-      {report.range && (
-        <div className="flex flex-wrap gap-3">
-          <Field label="Başlangıç" className="w-[calc(50%-0.375rem)] sm:w-40">
+      <div className="flex flex-wrap gap-3">
+        {report.range && (
+          <>
+            <Field label="Başlangıç" className="w-[calc(50%-0.375rem)] sm:w-40">
+              {(p) => (
+                <Input {...p} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+              )}
+            </Field>
+            <Field label="Bitiş" className="w-[calc(50%-0.375rem)] sm:w-40">
+              {(p) => (
+                <Input {...p} type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+              )}
+            </Field>
+          </>
+        )}
+        {hasDepartment && (
+          <Field label="Bölüm" className="w-full sm:w-52">
             {(p) => (
-              <Input {...p} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+              <Select
+                value={department || ALL}
+                onValueChange={(v) => setDepartment(v === ALL ? "" : v)}
+              >
+                <SelectTrigger {...p}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL}>Tüm bölümler</SelectItem>
+                  {departments.map((d) => (
+                    <SelectItem key={d} value={d}>
+                      {d}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             )}
           </Field>
-          <Field label="Bitiş" className="w-[calc(50%-0.375rem)] sm:w-40">
-            {(p) => <Input {...p} type="date" value={to} onChange={(e) => setTo(e.target.value)} />}
-          </Field>
-        </div>
-      )}
+        )}
+        <Field label="Kişi" className="w-full sm:w-52">
+          {(p) => (
+            <Input
+              {...p}
+              type="search"
+              placeholder={report.id === "zimmet" ? "Ad soyad" : "Ad soyad ya da sicil"}
+              value={person}
+              onChange={(e) => setPerson(e.target.value)}
+            />
+          )}
+        </Field>
+      </div>
       {badRange ? (
         <p className="text-sm text-foreground-muted">
           Başlangıç ve bitiş tarihini seçin; bitiş, başlangıçtan önce olamaz.
         </p>
       ) : failed ? (
         <p className="text-sm text-foreground-muted">Rapor yüklenemedi. Sayfayı yenileyin.</p>
-      ) : rows === undefined ? (
+      ) : rows === undefined || shown === undefined ? (
         <p className="text-sm text-foreground-muted">Yükleniyor…</p>
       ) : rows.length === 0 ? (
         <p className="text-sm text-foreground-muted">
           {report.range ? "Bu tarihlerde kayıt yok." : "Bu raporda henüz satır yok."}
         </p>
+      ) : shown.length === 0 ? (
+        <p className="text-sm text-foreground-muted">Bu filtreye uyan satır yok.</p>
       ) : (
         <>
           <div className="overflow-auto rounded-card border border-border">
@@ -292,7 +351,7 @@ function ReportCard({ report }: { report: Report }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {rows.slice(0, 8).map((r, i) => (
+                {shown.slice(0, 8).map((r, i) => (
                   <tr key={i}>
                     {report.columns.map((c) => (
                       <td key={c[0]} className="whitespace-nowrap px-3 py-2">
@@ -305,8 +364,11 @@ function ReportCard({ report }: { report: Report }) {
             </table>
           </div>
           <p className="text-xs text-foreground-muted">
-            {rows.length} satır{rows.length > 8 ? ", ilk 8 tanesi gösteriliyor; tamamı CSV'de" : ""}
-            {rows.length >= LIMIT ? `. En çok ${LIMIT} satır listelenir.` : "."}
+            {shown.length} satır
+            {shown.length > 8 ? ", ilk 8 tanesi gösteriliyor; tamamı CSV'de" : ""}
+            {rows.length >= LIMIT
+              ? `. En çok ${LIMIT} satır listelenir, filtre bu satırlarda arar.`
+              : "."}
           </p>
         </>
       )}
