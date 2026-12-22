@@ -26,7 +26,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 **3. Sıra: Faz 6'yı tamamla (yalnızca bordro dışı)**
 - Evrak ve duyuru: bölüm ve kişi hedefleme, ek dosya, zararlı yazılım taraması ve kota (kişi belgeleriyle ortak, saklama süresi kararı gerekir), duyuruda anket.
 - Zimmet: etiket boyutu ayarı, imzalı tutanağı Belgeler'e kaydetme.
-- Masraf: tür başına limit ve bütçe, çoklu fiş, döviz. Raporlar: filtre, kayıtlı ve zamanlanmış rapor, izin kullanımı, avans ve masraf raporları.
+- Masraf: tür başına limit ve bütçe, çoklu fiş, döviz. Raporlar: bölüm ve kişi filtresi, kayıtlı ve zamanlanmış rapor.
 - İzin: saatlik ve yarım gün mazeret, anne doğum izni, raporlu izin (KVKK kararından sonra).
 
 **4. Sıra: Faz 7 (büyüme, henüz başlamadı)**
@@ -80,7 +80,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Evrak sayfası (yükleme, sürüm, rapor, onay, PDF açma) oturumlu panelde; `document_ack` push'u cihazda.
 - Özet ekranı (ana sayfa) oturumlu panelde görsel olarak doğrulanmadı; geçmiş/trend ve bölüm kırılımı yok.
 - Raporlar sayfası (önizleme, CSV indirme, Excel'de açılış) oturumlu panelde görülmedi.
-- Raporlar kalanları: bordro dışa aktarma (bordro programı bilgisi bekleniyor), filtre ve kayıtlı rapor, zamanlanmış e-posta, izin kullanım/devamsızlık, avans ve masraf raporları.
+- Raporlar kalanları: bordro dışa aktarma (bordro programı bilgisi bekleniyor), bölüm ve kişi filtresi, kayıtlı rapor, zamanlanmış e-posta, devamsızlık.
 - Süreçler sayfası (hazır listeler, düzenleme, başlatma, görev işaretleme, görev ekleme/devretme/silme, kendiliğinden başlatma anahtarı, kart sekmesi) oturumlu panelde; `checklist_task` ve `checklist_overdue` push'u cihazda.
 - Gerçek cihazda: zamanlı yayın push'u, hatırlatma push'u, kutlama push'u ve avatarları, `announcementId` ile açılış.
 - Şifre değiştirme: kişinin kendi oturumuyla değişim canlı Auth'ta oturumu açık bırakıyor mu, projede "yakın zamanda giriş" şartı açık mı (mobil ekip doğrulayacak; yanıtta `sessionEnded` yedek yolu gösterir).

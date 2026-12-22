@@ -1,4 +1,4 @@
-import { Button, Page } from "@motivera/ui";
+import { Button, Field, Input, Page } from "@motivera/ui";
 import type { PermissionKey } from "@motivera/shared";
 import { useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
@@ -13,12 +13,23 @@ interface Report {
   permission: PermissionKey;
   rpc: string;
   file: string;
+  /** Takes a date range (p_from, p_to). */
+  range?: true;
   columns: [key: string, label: string, map?: (v: unknown) => unknown][];
 }
 
 const dateFmt = new Intl.DateTimeFormat("tr-TR");
+// A plain date as it is, a time as the day it falls on here.
 const date = (v: unknown) =>
-  v ? dateFmt.format(new Date(`${String(v).slice(0, 10)}T00:00:00`)) : "";
+  v ? dateFmt.format(new Date(String(v).length > 10 ? String(v) : `${String(v)}T00:00:00`)) : "";
+const RESULT: Record<string, string> = {
+  waiting: "Bekliyor",
+  approved: "Onaylandı",
+  rejected: "Reddedildi",
+  completed: "Tamamlandı",
+  cancelled: "İptal edildi",
+  failed: "Hata",
+};
 const STATUS: Record<string, string> = {
   active: "Çalışıyor",
   on_leave: "İzinde",
@@ -81,6 +92,47 @@ const REPORTS: Report[] = [
       ["used", "Kullanılan", num],
       ["balance", "Kalan", num],
       ["next_accrual_on", "Sonraki hak", date],
+    ],
+  },
+  {
+    id: "izin-kullanim",
+    title: "İzin kullanımı",
+    about:
+      "Seçilen tarihlere denk gelen onaylanmış izinler: yıllık, mazeret, ücretsiz ve firmanızın diğer izin akışları. Gün sayısı talebin tamamı içindir.",
+    permission: "employees.leave.view",
+    rpc: "leave_usage_report",
+    range: true,
+    file: "izin-kullanimi.csv",
+    columns: [
+      ["employee_no", "Sicil"],
+      ["full_name", "Ad soyad"],
+      ["department", "Bölüm"],
+      ["flow_name", "İzin"],
+      ["from_date", "Başlangıç", date],
+      ["to_date", "Bitiş", date],
+      ["days", "İş günü", num],
+      ["approved_at", "Onay tarihi", date],
+    ],
+  },
+  {
+    id: "tutar",
+    title: "Avans ve masraf talepleri",
+    about: "Seçilen tarihlerde açılan, formunda tutar olan bütün talepler ve sonuçları.",
+    permission: "flows.view",
+    rpc: "money_request_report",
+    range: true,
+    file: "avans-masraf-talepleri.csv",
+    columns: [
+      ["started_at", "Talep tarihi", date],
+      ["employee_no", "Sicil"],
+      ["full_name", "Ad soyad"],
+      ["department", "Bölüm"],
+      ["flow_name", "Talep"],
+      ["detail", "Tür"],
+      ["field_label", "Tutar alanı"],
+      ["amount", "Tutar (TL)", num],
+      ["state", "Sonuç", lookup(RESULT)],
+      ["ended_at", "Sonuç tarihi", date],
     ],
   },
   {
@@ -152,12 +204,30 @@ function ReportCard({ report }: { report: Report }) {
   const panel = usePanel();
   const [rows, setRows] = useState<Row[]>();
   const [failed, setFailed] = useState(false);
+  const year = new Date().getFullYear();
+  const [from, setFrom] = useState(`${year}-01-01`);
+  const [to, setTo] = useState(`${year}-12-31`);
+  const badRange = report.range && !(from && to && from <= to);
   useEffect(() => {
-    supabase.rpc(report.rpc, { p_tenant_id: panel.tenantId }).then(({ data, error }) => {
-      if (error) setFailed(true);
-      else setRows((data as Row[] | null) ?? []);
-    });
-  }, [report.rpc, panel.tenantId]);
+    setRows(undefined);
+    setFailed(false);
+    if (badRange) return;
+    // Only the newest request may write: the range can change while one is on its way.
+    let current = true;
+    void supabase
+      .rpc(report.rpc, {
+        p_tenant_id: panel.tenantId,
+        ...(report.range && { p_from: from, p_to: to }),
+      })
+      .then(({ data, error }) => {
+        if (!current) return;
+        if (error) setFailed(true);
+        else setRows((data as Row[] | null) ?? []);
+      });
+    return () => {
+      current = false;
+    };
+  }, [report, panel.tenantId, from, to, badRange]);
 
   const cell = (row: Row, c: Report["columns"][number]) =>
     c[2] ? c[2](row[c[0]]) : (row[c[0]] ?? "");
@@ -184,12 +254,30 @@ function ReportCard({ report }: { report: Report }) {
           CSV indir
         </Button>
       </div>
-      {failed ? (
+      {report.range && (
+        <div className="flex flex-wrap gap-3">
+          <Field label="Başlangıç" className="w-[calc(50%-0.375rem)] sm:w-40">
+            {(p) => (
+              <Input {...p} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+            )}
+          </Field>
+          <Field label="Bitiş" className="w-[calc(50%-0.375rem)] sm:w-40">
+            {(p) => <Input {...p} type="date" value={to} onChange={(e) => setTo(e.target.value)} />}
+          </Field>
+        </div>
+      )}
+      {badRange ? (
+        <p className="text-sm text-foreground-muted">
+          Başlangıç ve bitiş tarihini seçin; bitiş, başlangıçtan önce olamaz.
+        </p>
+      ) : failed ? (
         <p className="text-sm text-foreground-muted">Rapor yüklenemedi. Sayfayı yenileyin.</p>
       ) : rows === undefined ? (
         <p className="text-sm text-foreground-muted">Yükleniyor…</p>
       ) : rows.length === 0 ? (
-        <p className="text-sm text-foreground-muted">Bu raporda henüz satır yok.</p>
+        <p className="text-sm text-foreground-muted">
+          {report.range ? "Bu tarihlerde kayıt yok." : "Bu raporda henüz satır yok."}
+        </p>
       ) : (
         <>
           <div className="overflow-auto rounded-card border border-border">
