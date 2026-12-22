@@ -11,7 +11,9 @@ export type NotificationKind =
   | "celebration"
   | "announcement_reminder"
   | "asset_assigned"
-  | "document_ack";
+  | "document_ack"
+  | "document_expiring"
+  | "document_reminder";
 
 const CELEBRATION_TEXT: Record<string, string> = {
   birthday: "Bugün doğum günü olan çalışma arkadaşlarınız var",
@@ -65,6 +67,13 @@ export function describe(n: Pick<Notification, "kind" | "data">): { title: strin
       };
     case "announcement":
       return { title: `Yeni duyuru: ${n.data.title ?? ""}`, to: "duyurular" };
+    case "document_expiring":
+      return {
+        title: `${n.data.expired ? "Evrakın süresi doldu" : "Evrakın süresi dolmak üzere"}: ${n.data.title ?? ""}`,
+        to: "evrak",
+      };
+    case "document_reminder":
+      return { title: `Evrak hatırlatması: ${n.data.title ?? ""}`, to: "evrak" };
     case "document_ack":
       return { title: `Okumanız gereken evrak: ${n.data.title ?? ""}`, to: "evrak" };
     case "asset_assigned":

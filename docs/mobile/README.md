@@ -205,6 +205,7 @@ Onay yorumları geçmişte yoktur (yalnızca onaylayıcılar ve `flows.view` sah
 - Dosya: özel `library` Storage alanı, `supabase.storage.from('library').createSignedUrl(file_path, 120)` (kişinin kendi oturumuyla; yalnızca kendi firmasının dosyası okunur). Yalnızca PDF.
 - `rpc('ack_document', {p_document_id})`: güncel sürümü "okudum, onayladım" diye kaydeder (tekrar çağrı zararsız). Onay istemeyen ya da arşivdeki evrakta hata. İlgili `document_ack` bildirimi okundu olur.
 - Bildirim `kind: 'document_ack'`, `data: {title, document_id, version}`; push başlığı "Okumanız gereken evrak", gövde evrak başlığı. Dokunulunca Evrak ekranını açın. Bildirim metni: "Okumanız gereken evrak: {title}".
+- Hatırlatma: onay vermeyene `kind: 'document_reminder'` (`data: {title, document_id, version}`, push "Okumanız gereken evrak (hatırlatma)"); `ack_document` hatırlatma bildirimini de okundu yapar. Yönetici için `kind: 'document_expiring'` (`data: {title, document_id, expired}`), Evrak ekranına açılır.
 - Yönetim (yükleme, sürüm, arşiv, rapor) yalnızca web panelindedir.
 
 ## Zimmet (2026-12-22)
@@ -281,6 +282,8 @@ Taleplerim (`my_requests`, her satırda `request_timeline` geçmişi), Yeni tale
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-22** — Evrak hatırlatmaları: bildirim türleri `document_reminder` ve `document_expiring`. Geriye uyumlu.
 
 - **2026-12-22** — Evrak: `rpc('my_documents')`, `rpc('ack_document')`, `library` Storage alanı, bildirim türü `document_ack`. Geriye uyumlu.
 
