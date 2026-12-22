@@ -288,11 +288,22 @@ function TemplateEditor({
         Gün sayısı {kind === "onboarding" ? "işe başlama" : "son çalışma"} gününe göredir; eksi
         değer öncesini gösterir (−3 = 3 gün önce).
       </p>
+      {items.length > 0 && (
+        <div
+          aria-hidden
+          className="hidden gap-2 px-[calc(0.75rem+1px)] text-xs font-medium text-foreground-muted md:grid md:grid-cols-[minmax(0,1fr)_9rem_6rem_6.5rem]"
+        >
+          <span>Ne yapılacak</span>
+          <span>Kim yapar</span>
+          <span>Kaç gün</span>
+          <span />
+        </div>
+      )}
       <ul className="flex flex-col gap-2">
         {items.map((it, i) => (
           <li
             key={i}
-            className="grid items-center gap-2 rounded-card border border-border bg-background p-3 md:grid-cols-[minmax(0,1fr)_9rem_6rem_auto]"
+            className="grid items-center gap-2 rounded-card border border-border bg-background p-3 md:grid-cols-[minmax(0,1fr)_9rem_6rem_6.5rem]"
           >
             <span className="flex min-w-0 flex-col gap-1">
               <Input
