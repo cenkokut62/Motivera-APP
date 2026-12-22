@@ -8,6 +8,7 @@ import { ForgotPasswordPage, LoginPage } from "./pages/login";
 import { PlansPage } from "./pages/plans";
 import { RolesPage } from "./pages/roles";
 import { StaffPage } from "./pages/staff";
+import { TenantAuditPage } from "./pages/tenant-audit";
 import { TenantsPage } from "./pages/tenants";
 import { TwoFactorPage } from "./pages/two-factor";
 import "./index.css";
@@ -19,6 +20,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <HqHome /> },
       { path: "firmalar", element: <TenantsPage /> },
+      { path: "firmalar/:tenantId/denetim", element: <TenantAuditPage /> },
       { path: "paketler", element: <PlansPage /> },
       { path: "mobil", element: <MobilePage /> },
       { path: "ekip", element: <StaffPage /> },

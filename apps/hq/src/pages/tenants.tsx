@@ -22,8 +22,10 @@ import {
   toast,
 } from "@motivera/ui";
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router";
 import { type HqState, useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
+import { linkClass } from "../lib/ui";
 
 type Status = "trial" | "active" | "locked" | "anonymization_ready" | "anonymized";
 
@@ -404,6 +406,9 @@ function TenantSheet({
             <Detail label="Panel yetkilisi">{tenant.members} kişi</Detail>
             <Detail label="Kayıt">{dateFmt.format(new Date(tenant.createdAt))}</Detail>
           </dl>
+          <Link to={`/firmalar/${tenant.id}/denetim`} className={`${linkClass} self-start text-sm`}>
+            Denetim kayıtlarını aç
+          </Link>
 
           {hq.permissions.has("hq.tenants.manage") && tenant.status !== "anonymized" && (
             <StatusForm tenant={tenant} />
