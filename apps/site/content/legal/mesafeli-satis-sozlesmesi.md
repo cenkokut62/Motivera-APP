@@ -1,7 +1,7 @@
 ---
 title: Mesafeli Satış Sözleşmesi ve Ön Bilgilendirme
-version: 1.3
-updated: 22 Aralık 2026
+version: 1.4
+updated: 23 Aralık 2026
 ---
 
 Bu sayfa, Motivera aboneliğini internet üzerinden satın alan firmanın ödeme yapmadan önce bilmesi gerekenleri ve satın almanın koşullarını bir arada sunar. 2 ile 8 arasındaki bölümler ön bilgilendirmedir, 9 ile 16 arasındaki bölümler sözleşmedir. Seçtiğiniz paket, çalışan sayısı, ödeme dönemi ve toplam tutar ödeme ekranında gösterilir ve bu sözleşmenin parçasıdır.

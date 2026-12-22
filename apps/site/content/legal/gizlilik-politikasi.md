@@ -1,7 +1,7 @@
 ---
 title: Gizlilik Politikası
-version: 1.3
-updated: 22 Aralık 2026
+version: 1.4
+updated: 23 Aralık 2026
 ---
 
 Bu politika; motivera.app, panel.motivera.app ve hq.motivera.app sitelerinde ve Motivera mobil uygulamasında kişisel verilerin nasıl kullanıldığını sade bir dille anlatır. Siteleri ve uygulamayı Cera Bilgi ve İletişim Hizmetleri Limited Şirketi ("Motivera") işletir. Hukuki sebepler ve başvuru usulü [KVKK Aydınlatma Metni](/kvkk-aydinlatma)'nde, çerezler [Çerez Politikası](/cerez-politikasi)'ndadır.

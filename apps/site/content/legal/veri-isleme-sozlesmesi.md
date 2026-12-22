@@ -1,7 +1,7 @@
 ---
 title: Veri İşleme Sözleşmesi
-version: 1.3
-updated: 22 Aralık 2026
+version: 1.4
+updated: 23 Aralık 2026
 ---
 
 Bu sözleşme, Motivera hizmetini kullanan firma ("Firma") ile Cera Bilgi ve İletişim Hizmetleri Limited Şirketi ("Motivera") arasında, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") kapsamında Firma adına yapılan kişisel veri işleme faaliyetlerini düzenler. [Kullanım Koşulları](/kullanim-kosullari)'nın ayrılmaz parçasıdır ve Firma'nın kayıt sırasında Kullanım Koşulları'nı kabul etmesiyle yürürlüğe girer.
@@ -36,6 +36,7 @@ Motivera:
 
 - Kişisel verileri yalnızca Firma'nın yazılı talimatları (Hizmet'in panel ve arayüz üzerinden yapılandırılması dahil) ve hukuki yükümlülükleri doğrultusunda işler; bir talimatın hukuka aykırı olduğunu düşünürse Firma'yı bilgilendirir,
 - Verilere erişimi görevi gereği erişmesi gereken personelle sınırlar ve bu personele gizlilik yükümlülüğü getirir; bu yükümlülük görev sona erdikten sonra da sürer (KVKK m.12/4),
+- Destek ekibini Firma'nın paneline yalnızca Firma "Destek erişimi" sayfasından süreli izin verdiğinde sokar. Bu izin yazılı talimat sayılır; Firma izni dilediği an kapatabilir. Her giriş gerekçe ister ve en çok 1 saat sürer. TCKN, IBAN, maaş, sağlık ve disiplin bilgileri, kişisel bilgiler, personel belgeleri ve taleplere eklenen dosyalar bu girişte kapalıdır,
 - Verileri Firma adına işlediği amaç dışında kullanmaz, kendi amaçları için birleştirmez veya satmaz,
 - Firma'nın ilgili kişi başvurularını KVKK m.13 uyarınca süresinde yanıtlayabilmesi için makul ölçüde yardımcı olur; kendisine doğrudan gelen başvuruları gecikmeden Firma'ya iletir,
 - Firma'nın talebi üzerine, bu sözleşmedeki yükümlülüklere uyumu gösteren bilgileri sağlar ve makul bir önceden bildirimle, hizmetin güvenliğini ve diğer firmaların verisini tehlikeye atmayacak biçimde Firma'nın veya görevlendirdiği bağımsız denetçinin denetimine katlanır.
@@ -47,6 +48,7 @@ Motivera:
 - Firma bazlı veri izolasyonu (satır düzeyi güvenlik), rol ve alan bazlı yetkilendirme, yetkisiz erişimi önleyen oturum ve giriş denetimleri, bot ve kaba kuvvet koruması,
 - İletim sırasında şifreleme; TCKN, IBAN, maaş ve özel nitelikli verilerin firma başına ayrı anahtarla şifreli saklanması ve yalnızca yetkili rollere, kayıt altına alınarak gösterilmesi,
 - Değişikliklerin denetim kaydına yazılması (kayıtlara değer yerine yalnızca değişen alan adı yazılır), log'lara kişisel veri yazılmaması,
+- Destek ekibinin Firma paneline girişlerinde kişi adının, gerekçenin, sürenin, açılan sayfaların ve yapılan işlemlerin kaydedilmesi ve Firma'ya gösterilmesi,
 - Erişimi kısıtlı ortamda tutulan ve en fazla 14 gün saklanan veritabanı yedekleri; şifreleme anahtarlarının yedeklerden ayrı tutulması,
 - Geliştirme ve yayın süreçlerinde gizli anahtarların kod deposundan ayrı tutulması, değişikliklerin incelenerek yayınlanması.
 

@@ -1,7 +1,7 @@
 ---
 title: Kullanım Koşulları
-version: 1.3
-updated: 22 Aralık 2026
+version: 1.4
+updated: 23 Aralık 2026
 ---
 
 Bu koşullar, Motivera hizmetini kullanan firmalar ("Firma") ile Motivera'yı işleten Cera Bilgi ve İletişim Hizmetleri Limited Şirketi ("Motivera") arasındaki ilişkiyi düzenler. Kayıt sırasında bu koşulları kabul ettiğinizde, Firma adına hareket etmeye yetkili olduğunuzu da beyan edersiniz.

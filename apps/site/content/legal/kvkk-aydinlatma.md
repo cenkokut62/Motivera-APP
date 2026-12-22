@@ -1,7 +1,7 @@
 ---
 title: KVKK Aydınlatma Metni
-version: 1.3
-updated: 22 Aralık 2026
+version: 1.4
+updated: 23 Aralık 2026
 ---
 
 Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi ve Aydınlatma Yükümlülüğünün Yerine Getirilmesinde Uyulacak Usul ve Esaslar Hakkında Tebliğ uyarınca, Motivera'ya kayıt olan veya motivera.app'i ziyaret eden kişileri bilgilendirmek amacıyla hazırlanmıştır.
@@ -32,6 +32,7 @@ Firmaların personeline ait veriler (izin, avans, masraf, talep, belge, zimmet, 
 | Pazarlama (isteğe bağlı) | "Bizi nereden duydunuz" yanıtı | Tanıtım kanallarının etkinliğinin ölçülmesi | Meşru menfaat (m.5/2-f); yanıt vermek zorunlu değildir. |
 | Ticari elektronik ileti (isteğe bağlı) | E-posta adresi, izin verdiğiniz tarih | Ürün, kampanya ve duyuru iletileri | 6563 sayılı Kanun kapsamında onayınız; istediğiniz zaman geri alabilirsiniz |
 | Yazışma | Destek, KVKK başvurusu, güvenlik bildirimi ve iade taleplerinizdeki bilgiler | Talebin yanıtlanması ve kaydı | Sözleşmenin ifası (m.5/2-c), kanuni yükümlülük (m.5/2-ç), meşru menfaat (m.5/2-f) |
+| Destek erişimi | Firmanız izin verdiğinde destek ekibinin panelde açtığı sayfalar ve yaptığı işlemler; bu sırada paneldeki kullanıcı ve organizasyon bilgileri | Destek talebinin yerinde çözülmesi, erişimin denetlenmesi | Sözleşmenin ifası (m.5/2-c), meşru menfaat (m.5/2-f) |
 | Kayıt kontrolü | Telefon numarası, e-posta alan adı, form cevapları | Aynı firmanın ikinci kez deneme açmasının önlenmesi | Meşru menfaat (m.5/2-f) |
 
 Kayıt sırasında kimlik numarası (TCKN), IBAN veya sağlık verisi istenmez. Kart bilgisi Motivera'ya ulaşmaz; ödeme formunu Polar sunar.

@@ -1,7 +1,7 @@
 ---
 title: Güven Merkezi
-version: 1.3
-updated: 22 Aralık 2026
+version: 1.4
+updated: 23 Aralık 2026
 ---
 
 Bu sayfa, Motivera'nın verileri nasıl koruduğunu ve henüz tamamlamadığı işleri açıkça gösterir. Buradaki bilgiler 22 Aralık 2026 itibarıyla ürünün gerçek durumudur; planlanan işler ayrıca işaretlenir.
@@ -19,6 +19,7 @@ Motivera'yı Cera Bilgi ve İletişim Hizmetleri Limited Şirketi işletir. Şir
 | Hassas alanlar | TCKN, IBAN, maaş, özel nitelikli veriler ve disiplin açıklamaları firma başına ayrı anahtarla şifreli (AES-256) saklanır. |
 | Görüntüleme kaydı | Şifreli bir ücret veya banka alanının açılması, değeri yazılmadan denetim kaydına geçer. |
 | Veri kopyası | Firma verisinin kopyasını yalnızca Firma Sahibi, şifresini yeniden yazarak indirebilir. Hassas alanlar ayrıca seçilmedikçe eklenmez; her indirme denetim kaydına geçer. |
+| Destek erişimi | Destek ekibi firmanın paneline yalnızca firma süreli izin verirse girer. Her giriş gerekçe ister ve en çok 1 saat sürer; kimlik, ücret, sağlık ve disiplin bilgileri kapalıdır. Firma kimin girdiğini ve ne yaptığını panelinde görür. |
 | İletim | Web sitesi, paneller ve API şifreli bağlantı (TLS) üzerinden çalışır. |
 | Giriş güvenliği | Tekrarlanan hatalı girişte hesap geçici olarak kilitlenir. Giriş ve kayıt formlarında bot koruması vardır. |
 | Geçici kodlar | İlk giriş ve şifre yenileme kodlarının kendisi değil, anahtarlı özeti saklanır; kodların süresi sınırlıdır. |
