@@ -1,3 +1,5 @@
+import { type Audience, AUDIENCES } from "./audience";
+
 export const KINDS = [
   "general",
   "hr",
@@ -31,12 +33,6 @@ export const asKind = (k: unknown): Kind =>
 /** Policies and urgent notices usually need a confirmation; the form starts with it on (the person can change it). */
 export const defaultAck = (k: Kind) => k === "policy" || k === "urgent";
 
-export type Audience = "all" | "departments" | "employees";
-export const AUDIENCE_LABEL: Record<Audience, string> = {
-  all: "Tüm firma",
-  departments: "Seçilen bölümler",
-  employees: "Seçilen kişiler",
-};
 export const STATUS_LABEL: Record<string, string> = {
   draft: "Taslak",
   scheduled: "Zamanlandı",
@@ -76,13 +72,12 @@ export function draftProblem(d: {
   title: string;
   body: string;
   audience: Audience;
-  departments: string[];
-  employees: string[];
+  targets: string[];
 }): string | null {
   if (!d.title.trim()) return "Başlık yazın";
   if (!d.body.trim()) return "Duyuru metnini yazın";
   if (d.body.length > BODY_MAX) return `Metin en çok ${BODY_MAX} karakter olabilir`;
-  if (d.audience === "departments" && d.departments.length === 0) return "En az bir bölüm seçin";
-  if (d.audience === "employees" && d.employees.length === 0) return "En az bir kişi seçin";
+  if (d.audience !== "all" && d.targets.length === 0)
+    return `En az bir ${AUDIENCES[d.audience].unit} seçin`;
   return null;
 }

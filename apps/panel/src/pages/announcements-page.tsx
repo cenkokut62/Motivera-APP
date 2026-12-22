@@ -10,11 +10,6 @@ import {
   Field,
   Input,
   Page,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Switch,
   toast,
 } from "@motivera/ui";
@@ -25,10 +20,10 @@ import { supabase } from "../lib/supabase";
 import { AnnouncementCover } from "./announcement-cover";
 import { AnnouncementIcon } from "./announcement-icon";
 import { AnnouncementPreview } from "./announcement-preview";
+import { type Audience, AUDIENCES } from "./audience";
+import { AudiencePicker } from "./audience-picker";
 import { RichEditor, RichText } from "./rich-editor";
 import {
-  type Audience,
-  AUDIENCE_LABEL,
   MANUAL_KINDS,
   KIND_LABEL,
   type Kind,
@@ -67,6 +62,7 @@ interface Managed {
   acked: number;
   publish_at: string | null;
   last_reminded_at: string | null;
+  auto_remind: boolean;
 }
 interface Row {
   employee_id: string;
@@ -187,8 +183,9 @@ export function AnnouncementsPage() {
                       <span className="text-sm font-medium">{a.title}</span>
                       <span className="text-xs text-foreground-muted">
                         {KIND_LABEL[asKind(a.kind)]} · {STATUS_LABEL[a.status]} ·{" "}
-                        {AUDIENCE_LABEL[a.audience]}
+                        {AUDIENCES[a.audience].label}
                         {a.require_ack ? " · okundu onayı ister" : ""}
+                        {a.auto_remind ? " · otomatik hatırlatır" : ""}
                         {a.publish_at ? ` · ${dateFmt.format(new Date(a.publish_at))}` : ""}
                         {readSummary(a) ? ` · ${readSummary(a)}` : ""}
                       </span>
@@ -417,37 +414,15 @@ function EditDialog({
   const [audience, setAudience] = useState<Audience>("all");
   const [ack, setAck] = useState(false);
   const [kind, setKind] = useState<Kind>("general");
-  const [departments, setDepartments] = useState<string[]>([]);
-  const [employees, setEmployees] = useState<string[]>([]);
-  const [depts, setDepts] = useState<{ id: string; name: string }[]>([]);
-  const [people, setPeople] = useState<{ id: string; name: string }[]>([]);
-  const [filter, setFilter] = useState("");
+  const [targets, setTargets] = useState<string[]>([]);
+  const [remind, setRemind] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    supabase
-      .from("departments")
-      .select("id, name")
-      .eq("tenant_id", panel.tenantId)
-      .order("name")
-      .then(({ data }) => setDepts((data as { id: string; name: string }[] | null) ?? []));
-    supabase
-      .from("employees")
-      .select("id, first_name, last_name")
-      .eq("tenant_id", panel.tenantId)
-      .neq("status", "left")
-      .order("first_name")
-      .then(({ data }) =>
-        setPeople(
-          ((data as { id: string; first_name: string; last_name: string }[] | null) ?? []).map(
-            (e) => ({ id: e.id, name: `${e.first_name} ${e.last_name}` }),
-          ),
-        ),
-      );
     if (!id) return;
     supabase
       .from("announcements")
-      .select("title, body, audience, require_ack, kind")
+      .select("title, body, audience, require_ack, kind, auto_remind")
       .eq("id", id)
       .single()
       .then(({ data }) => {
@@ -457,20 +432,19 @@ function EditDialog({
         setAudience(data.audience as Audience);
         setAck(data.require_ack as boolean);
         setKind(asKind(data.kind));
+        setRemind(data.auto_remind as boolean);
       });
     supabase
       .from("announcement_targets")
-      .select("department_id, employee_id")
+      .select("department_id, location_id, employee_id")
       .eq("announcement_id", id)
       .then(({ data }) => {
-        const t =
-          (data as { department_id: string | null; employee_id: string | null }[] | null) ?? [];
-        setDepartments(t.flatMap((x) => (x.department_id ? [x.department_id] : [])));
-        setEmployees(t.flatMap((x) => (x.employee_id ? [x.employee_id] : [])));
+        const rows = (data as Record<string, string | null>[] | null) ?? [];
+        setTargets(rows.flatMap((t) => t.department_id ?? t.location_id ?? t.employee_id ?? []));
       });
-  }, [id, panel.tenantId]);
+  }, [id]);
 
-  const problem = draftProblem({ title, body, audience, departments, employees });
+  const problem = draftProblem({ title, body, audience, targets });
   async function save(thenPublish: boolean) {
     if (problem) return toast.error(problem);
     setBusy(true);
@@ -480,10 +454,12 @@ function EditDialog({
       p_title: title.trim(),
       p_body: body.trim(),
       p_audience: audience,
-      p_departments: audience === "departments" ? departments : null,
-      p_employees: audience === "employees" ? employees : null,
+      p_departments: audience === "departments" ? targets : null,
+      p_locations: audience === "locations" ? targets : null,
+      p_employees: audience === "employees" ? targets : null,
       p_require_ack: ack,
       p_kind: kind,
+      p_auto_remind: remind,
     });
     setBusy(false);
     if (error) return toast.error(error.message);
@@ -491,11 +467,6 @@ function EditDialog({
     toast.success("Taslak kaydedildi", { description: "Listeden yayınlayabilirsiniz." });
     onClose(true);
   }
-  const toggle = (list: string[], set: (v: string[]) => void, x: string) =>
-    set(list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
-  const shown = people.filter((p) =>
-    p.name.toLocaleLowerCase("tr").includes(filter.toLocaleLowerCase("tr")),
-  );
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose(false)}>
@@ -574,63 +545,26 @@ function EditDialog({
                 placeholder="Duyuru metnini yazın. Başlık, liste ve bağlantı ekleyebilirsiniz."
               />
             </div>
-            <Field label="Kime">
-              {(p) => (
-                <Select value={audience} onValueChange={(v) => setAudience(v as Audience)}>
-                  <SelectTrigger id={p.id}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(Object.keys(AUDIENCE_LABEL) as Audience[]).map((k) => (
-                      <SelectItem key={k} value={k}>
-                        {AUDIENCE_LABEL[k]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            </Field>
-            {audience === "departments" && (
-              <div className="flex flex-col gap-1.5">
-                {depts.map((d) => (
-                  <label key={d.id} className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={departments.includes(d.id)}
-                      onChange={() => toggle(departments, setDepartments, d.id)}
-                    />
-                    {d.name}
-                  </label>
-                ))}
-              </div>
-            )}
-            {audience === "employees" && (
-              <div className="flex flex-col gap-2">
-                <Input
-                  placeholder="Kişi ara"
-                  value={filter}
-                  onChange={(e) => setFilter(e.target.value)}
-                />
-                <div className="flex max-h-48 flex-col gap-1.5 overflow-y-auto">
-                  {shown.map((p) => (
-                    <label key={p.id} className="flex items-center gap-2 text-sm">
-                      <input
-                        type="checkbox"
-                        checked={employees.includes(p.id)}
-                        onChange={() => toggle(employees, setEmployees, p.id)}
-                      />
-                      {p.name}
-                    </label>
-                  ))}
-                </div>
-                <span className="text-xs text-foreground-muted">
-                  {employees.length} kişi seçili
-                </span>
-              </div>
-            )}
+            <AudiencePicker
+              audience={audience}
+              targets={targets}
+              onChange={(a, t) => {
+                setAudience(a);
+                setTargets(t);
+              }}
+            />
             <label className="flex items-center justify-between gap-3 text-sm">
               <span>Okundu onayı iste (alıcı "Okudum, anladım" der)</span>
               <Switch checked={ack} onCheckedChange={setAck} />
+            </label>
+            <label className="flex items-center justify-between gap-3 text-sm">
+              <span>
+                Okumayana otomatik hatırlat
+                <span className="block text-xs text-foreground-muted">
+                  Yayından 3 gün sonra, sonra haftada bir; en çok 3 kez.
+                </span>
+              </span>
+              <Switch checked={remind} onCheckedChange={setRemind} />
             </label>
           </form>
 

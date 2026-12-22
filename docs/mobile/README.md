@@ -303,6 +303,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 - **2026-12-22** — Süreçler: başlamış listeye görev ekleme, devretme ve silme (yalnızca web: `add_checklist_task`, `reassign_checklist_task`, `remove_checklist_task`). Mobilde ek iş yok, geriye uyumlu.
 
+- **2026-12-22** — Duyuru: lokasyona göre hedefleme ve otomatik hatırlatma. Mobilde değişiklik gerekmez; `announcement_reminder` artık yönetici göndermeden de gelebilir. Geriye uyumlu.
+
 - **2026-12-22** — Evrak hedefleme: `my_documents` yalnızca kişiye gösterilen evrakları döndürür; hedef dışındaki evrakta `ack_document` `42501` verir ve dosya bağlantısı açılmaz. Hedef değişince eski `document_ack` bildirimi silinebilir. Alanlar aynı, geriye uyumlu.
 
 - **2026-12-22** — Süreçler: geciken görev hatırlatması, yeni bildirim türü `checklist_overdue`. Geriye uyumlu.
