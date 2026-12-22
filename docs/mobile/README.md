@@ -290,6 +290,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-22** — `rpc('overview', {p_tenant_id})`: ana sayfa özeti (`me`: onay, görev, evrak, zimmet sayıları; `firm`: yetkiye göre alanlar). Mobil ana ekran için kullanılabilir, geriye uyumlu, yalnızca okuma.
+
 - **2026-12-22** — Süreçler: `rpc('my_checklist_tasks')`, `rpc('complete_checklist_task')`, bildirim türü `checklist_task`. Geriye uyumlu.
 
 - **2026-12-22** — Masraf: yeni akış şablonu "Masraf talebi" mevcut talep formunu kullanır (liste, tarih, tutar, dosya, metin alanları); mobilde ek iş yok, fatura fotoğrafı mevcut dosya alanıyla yüklenir. Geriye uyumlu.

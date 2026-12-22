@@ -43,6 +43,7 @@ import { Logo } from "../lib/logo";
 import { PanelContext, type PanelState, useAccessChanges, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { NotificationBell } from "./notification-bell";
+import { Overview } from "./overview";
 import { SetupChecklist, type SetupState, useSetupState } from "./setup-checklist";
 
 type NavEntry = {
@@ -350,24 +351,30 @@ function TrialNotice({ panel }: { panel: PanelState }) {
 export function TenantHome() {
   const panel = usePanel();
   const { state, setHidden } = useSetupState(panel);
-  return <HomeView panel={panel} setup={state} onSetHidden={setHidden} />;
+  return (
+    <HomeView panel={panel} setup={state} onSetHidden={setHidden}>
+      {!panel.locked && <Overview />}
+    </HomeView>
+  );
 }
 
 export function HomeView({
   panel,
   setup,
   onSetHidden,
+  children,
 }: {
   panel: PanelState;
   /** null while loading or for people who cannot read the steps. */
   setup: SetupState | null;
   onSetHidden: (hidden: boolean) => Promise<boolean>;
+  children?: ReactNode;
 }) {
   const first = panel.fullName.split(" ")[0];
   return (
     <Page
       title={first ? `Merhaba ${first}` : "Hoş geldiniz"}
-      description={`${panel.tenantName} paneli. İzin, avans ve talep modülleri eklendikçe özetleri burada görünecek.`}
+      description={`${panel.tenantName} paneli. Sizi bekleyenler ve firmanın bugünkü durumu burada.`}
     >
       {panel.locked && (
         <Alert title="Firma hesabınız kilitli">
@@ -381,6 +388,7 @@ export function HomeView({
       {setup && !panel.locked && (
         <SetupChecklist panel={panel} state={setup} onSetHidden={onSetHidden} />
       )}
+      {children}
     </Page>
   );
 }
