@@ -267,6 +267,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-22** — Yeni akış şablonu "Ücretsiz izin talebi" (`unpaid_leave`): form alanları `tarih` (tarih aralığı), `aciklama`; mevcut talep formu olduğu gibi çizer, API değişmedi.
+
 - **2026-12-22** — Yeni akış şablonu "Mazeret izni talebi" (`excuse_leave`): form alanları `tur` (liste), `tarih` (tarih aralığı), `aciklama`; mobilde mevcut talep formu bunu olduğu gibi çizer, API değişmedi.
 
 - **2026-12-22** — `POST /v1/auth/change-password`: şifre artık kişinin kendi oturumuyla değiştirilir, oturum açık kalır; gerekirse yanıtta `sessionEnded: true` gelir (Giriş, 5. adım). Geriye uyumlu.
