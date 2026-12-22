@@ -1,6 +1,6 @@
 ---
 title: Veri İşleme Sözleşmesi
-version: 1.1
+version: 1.2
 updated: 22 Aralık 2026
 ---
 
@@ -16,7 +16,7 @@ Bu sözleşme, Motivera hizmetini kullanan firma ("Firma") ile Cera Bilgi ve İl
 
 ## 2. Konu, süre ve işleme amacı
 
-2.1. **Konu ve amaç:** Motivera'nın izin, avans, talep, duyuru, belge, zimmet, süreç, organizasyon şeması ve akış yönetimi hizmetlerinin Firma'ya sunulması.
+2.1. **Konu ve amaç:** Motivera'nın izin, avans, masraf, talep, duyuru, belge, zimmet, süreç, organizasyon şeması ve akış yönetimi hizmetlerinin Firma'ya sunulması.
 
 2.2. **İşleme türleri:** Kaydetme, depolama, düzenleme, görüntüleme, iletme (bildirim, e-posta, SMS), raporlama, yedekleme, silme ve anonimleştirme.
 
@@ -26,7 +26,7 @@ Bu sözleşme, Motivera hizmetini kullanan firma ("Firma") ile Cera Bilgi ve İl
 
 3.1. **İlgili kişiler:** Firma personeli (çalışanlar, ayrılanlar) ve Firma yetkilileri; acil durum kişisi olarak girilen yakınlar.
 
-3.2. **Veri kategorileri:** Kimlik, iletişim, özlük ve istihdam, eğitim ve yetkinlik, izin ve talep kayıtları, zimmet ve belge kayıtları, işlem güvenliği (giriş kayıtları, IP adresi); Firma'nın etkinleştirmesi halinde TCKN, IBAN ve maaş bilgileri ile özel nitelikli veriler (engellilik, kan grubu, sağlık muayenesi tarihi).
+3.2. **Veri kategorileri:** Kimlik, iletişim, özlük ve istihdam, disiplin, eğitim ve yetkinlik, izin, avans, masraf ve talep kayıtları (yüklenen dosyalar dahil), zimmet ve belge kayıtları, duyuru ve evrak okundu kayıtları, mobil cihaz bildirim kimliği, işlem güvenliği (giriş kayıtları, IP adresi); Firma'nın etkinleştirmesi halinde TCKN, IBAN ve maaş bilgileri ile özel nitelikli veriler (engellilik, kan grubu, sağlık muayenesi tarihi).
 
 3.3. Firma, Hizmet'e yalnızca işleme amacı ve hukuki sebebi bulunan verileri girer. Veri girişinin hukuka uygunluğu, aydınlatma yükümlülüğü ve gerekli açık rızalar Firma'nın sorumluluğundadır.
 
@@ -47,28 +47,28 @@ Motivera:
 - Firma bazlı veri izolasyonu (satır düzeyi güvenlik), rol ve alan bazlı yetkilendirme, yetkisiz erişimi önleyen oturum ve giriş denetimleri, bot ve kaba kuvvet koruması,
 - İletim sırasında şifreleme; TCKN, IBAN, maaş ve özel nitelikli verilerin firma başına ayrı anahtarla şifreli saklanması ve yalnızca yetkili rollere, kayıt altına alınarak gösterilmesi,
 - Değişikliklerin denetim kaydına yazılması (kayıtlara değer yerine yalnızca değişen alan adı yazılır), log'lara kişisel veri yazılmaması,
-- Düzenli veritabanı yedekleri ve yetkisiz erişime karşı korunan yedek anahtarları,
+- Erişimi kısıtlı ortamda tutulan ve en fazla 14 gün saklanan veritabanı yedekleri; şifreleme anahtarlarının yedeklerden ayrı tutulması,
 - Geliştirme ve yayın süreçlerinde gizli anahtarların kod deposundan ayrı tutulması, değişikliklerin incelenerek yayınlanması.
 
 5.2. Motivera tedbirleri, teknolojik gelişmelere ve riskin niteliğine göre günceller; tedbir düzeyini Firma'ya bildirimde bulunmaksızın düşürmez.
 
 ## 6. Veri ihlali bildirimi
 
-Motivera, Firma Verisi'ne ilişkin bir kişisel veri ihlalini öğrendiğinde bunu **gecikmeden** Firma Sahibi'nin kayıtlı e-posta adresine bildirir. Bildirim, bilinen olay özetini, etkilenen veri ve ilgili kişi kategorilerini, alınan ve alınacak önlemleri ve iletişim noktasını içerir; bilgiler tamamlandıkça güncellenir. KVKK m.12/5 uyarınca ilgili kişilere ve Kurul'a bildirim, veri sorumlusu olarak Firma'ya aittir; Motivera bu bildirimler için gereken bilgi ve desteği sağlar.
+Motivera, Firma Verisi'ne ilişkin bir kişisel veri ihlalini öğrendiğinde bunu **gecikmeden** Firma Sahibi'nin kayıtlı e-posta adresine bildirir. Bildirim, bilinen olay özetini, etkilenen veri ve ilgili kişi kategorilerini, alınan ve alınacak önlemleri ve iletişim noktasını içerir; bilgiler tamamlandıkça güncellenir. KVKK m.12/5 uyarınca ilgili kişilere ve Kurul'a bildirim, veri sorumlusu olarak Firma'ya aittir (Kurul'a bildirim için kabul edilen süre, ihlalin öğrenilmesinden itibaren en geç 72 saattir); Motivera bu bildirimler için gereken bilgi ve desteği sağlar.
 
 ## 7. Alt işleyenler ve yurt dışına aktarım
 
 7.1. Firma, Motivera'nın Kullanım Koşulları 5.4. maddesindeki tabloda yer alan alt işleyenleri kullanmasına genel olarak izin verir. Motivera, alt işleyenlere bu sözleşmedeki yükümlülüklerle uyumlu yükümlülükler getirir ve alt işleyenin eylemlerinden Firma'ya karşı sorumludur.
 
-7.2. Listeye yeni bir alt işleyen eklenmeden veya mevcut biri değiştirilmeden önce Motivera, Firma Sahibi'ni e-posta veya panel bildirimiyle bilgilendirir. Firma, makul gerekçeyle itiraz edebilir; itirazın giderilememesi halinde Firma, abonelikten cayarak sözleşmeyi feshedebilir.
+7.2. Listeye yeni bir alt işleyen eklenmeden veya mevcut biri değiştirilmeden önce Motivera, Firma Sahibi'ni e-posta veya panel bildirimiyle bilgilendirir. Firma, makul gerekçeyle itiraz edebilir; itirazın giderilememesi halinde Firma, aboneliğini sonlandırarak sözleşmeyi feshedebilir.
 
 7.3. Alt işleyen listesindeki bazı hizmetlerin Türkiye dışında verilerin işlenmesi **yurt dışına aktarım** kapsamındadır. Taraflar, KVKK m.9'a (7499 sayılı Kanun ile değişik hali) ve Yurt Dışına Kişisel Veri Aktarılmasına İlişkin Usul ve Esaslar Hakkında Yönetmelik'e uygun hareket eder: aktarım yeterlilik kararına, bu yoksa uygun güvencelere (standart sözleşme dahil) dayandırılır. Standart sözleşme yapılması gerekiyorsa sözleşmenin imzalanmasından itibaren beş iş günü içinde Kurum'a bildirimi yapılır; bildirimi hangi tarafın yapacağı taraflarca ayrıca belirlenmemişse veri aktaran taraf yapar.
 
 ## 8. Sona erme: iade, silme ve anonimleştirme
 
-8.1. Sözleşme sona erdiğinde veya abonelik sonlandığında Kullanım Koşulları 5.5. maddesindeki kilitli dönem uygulanır: bu sürede Firma Sahibi verisini dışa aktarabilir.
+8.1. Sözleşme sona erdiğinde veya abonelik sonlandığında Kullanım Koşulları 5.5. maddesindeki kilitli dönem uygulanır: bu sürede Firma Sahibi, verisinin bir kopyasını Kullanım Koşulları 5.5'teki yolla isteyebilir.
 
-8.2. Kilitli dönemin sonunda kişisel veriler geri alınamaz biçimde anonimleştirilir; Firma talep ederse veri, aynı dönem içinde Firma'ya iade edilir. Firma'nın hukuki saklama yükümlülükleri (ör. özlük, SGK ve vergi mevzuatı) Firma'nın kendi sorumluluğundadır; Firma, bu kayıtları kendi ortamında da saklamakla yükümlüdür.
+8.2. Kilitli dönemin bitiminden sonra kişisel veriler geri alınamaz biçimde anonimleştirilir. Firma'nın kilitli dönem içinde istediği kopya, anonimleştirmeden önce teslim edilir. Firma'nın hukuki saklama yükümlülükleri (ör. özlük, SGK ve vergi mevzuatı) Firma'nın kendi sorumluluğundadır; Firma, bu kayıtları kendi ortamında da saklamakla yükümlüdür.
 
 8.3. Motivera'nın fatura ve ödeme kayıtları gibi kendi hukuki yükümlülükleri nedeniyle sakladığı veriler bu maddenin dışındadır.
 

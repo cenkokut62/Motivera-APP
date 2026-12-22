@@ -1,3 +1,4 @@
+import { TERMS_VERSION } from "@motivera/shared";
 import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../app";
@@ -72,6 +73,7 @@ describe("billing checkout", () => {
           interval: "month",
           seats: 5,
           billingEmail: "muhasebe@kayatekstil.com.tr",
+          acceptTerms: true,
         })
       ).status,
     ).toBe(403);
@@ -83,6 +85,7 @@ describe("billing checkout", () => {
       interval: "month",
       seats: 3,
       billingEmail: "muhasebe@kayatekstil.com.tr",
+      acceptTerms: true,
     });
     expect(low.status).toBe(400);
     expect(await low.json()).toEqual({ error: "min_seats", minSeats: 5 });
@@ -94,9 +97,22 @@ describe("billing checkout", () => {
           interval: "month",
           seats: 5,
           billingEmail: "muhasebe@kayatekstil.com.tr",
+          acceptTerms: true,
         })
       ).status,
     ).toBe(409);
+  });
+
+  it("needs the sales contract to be accepted", async () => {
+    const { app, polar } = setup();
+    const res = await checkout(app, {
+      planId: PLAN,
+      interval: "month",
+      seats: 5,
+      billingEmail: "muhasebe@kayatekstil.com.tr",
+    });
+    expect(res.status).toBe(400);
+    expect(polar.createCheckout).not.toHaveBeenCalled();
   });
 
   it("opens a Polar checkout for the chosen interval and seats", async () => {
@@ -106,6 +122,7 @@ describe("billing checkout", () => {
       interval: "year",
       seats: 12,
       billingEmail: "muhasebe@kayatekstil.com.tr",
+      acceptTerms: true,
     });
     expect(res.status).toBe(201);
     expect(await res.json()).toEqual({ url: "https://sandbox.polar.sh/checkout/x" });
@@ -190,7 +207,7 @@ describe("createPolar checkout", () => {
       products: ["pm"],
       seats: 5,
       external_customer_id: "t1",
-      metadata: { tenant_id: "t1" },
+      metadata: { tenant_id: "t1", terms_version: TERMS_VERSION },
       locale: "tr",
       embed_origin: "https://panel.motivera.app",
     });

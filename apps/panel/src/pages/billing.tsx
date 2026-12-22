@@ -1,5 +1,15 @@
-import { Alert, Badge, type BadgeTone, Button, Field, Input, Page, cn } from "@motivera/ui";
-import { useEffect, useState } from "react";
+import {
+  Alert,
+  Badge,
+  type BadgeTone,
+  Button,
+  Checkbox,
+  Field,
+  Input,
+  Page,
+  cn,
+} from "@motivera/ui";
+import { type ReactNode, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { usePanel } from "../lib/panel";
 import { bffPost, supabase } from "../lib/supabase";
@@ -210,6 +220,19 @@ function embedUrl(url: string) {
   return u.toString();
 }
 
+function LegalLink({ slug, children }: { slug: string; children: ReactNode }) {
+  return (
+    <a
+      href={`https://motivera.app/${slug}`}
+      target="_blank"
+      rel="noreferrer"
+      className="font-medium text-primary underline underline-offset-4"
+    >
+      {children}
+    </a>
+  );
+}
+
 function PlanPicker({ plans, onPaid }: { plans: Plan[]; onPaid: () => void }) {
   const { slug, email } = usePanel();
   const [interval, setInterval] = useState<"month" | "year">("month");
@@ -217,7 +240,12 @@ function PlanPicker({ plans, onPaid }: { plans: Plan[]; onPaid: () => void }) {
   const plan = plans.find((p) => p.id === planId);
   const [seats, setSeats] = useState(String(plans[0]?.minSeats ?? 1));
   const [billingEmail, setBillingEmail] = useState(email);
-  const [errors, setErrors] = useState<{ seats?: string; billingEmail?: string }>({});
+  const [errors, setErrors] = useState<{
+    seats?: string;
+    billingEmail?: string;
+    accepted?: string;
+  }>({});
+  const [accepted, setAccepted] = useState(false);
   const [alert, setAlert] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
@@ -255,8 +283,9 @@ function PlanPicker({ plans, onPaid }: { plans: Plan[]; onPaid: () => void }) {
       next.seats = `Bu pakette en az ${plan.minSeats} çalışan seçilmeli`;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(billingEmail.trim()))
       next.billingEmail = "Geçerli bir e-posta adresi girin";
+    if (!accepted) next.accepted = "Devam etmek için sözleşmeyi ve iade koşullarını onaylayın";
     setErrors(next);
-    if (next.seats || next.billingEmail) return;
+    if (next.seats || next.billingEmail || next.accepted) return;
     setAlert(null);
     setBusy(true);
     const { status, data } = await post<{ url?: string }>(`/v1/tenants/${slug}/billing/checkout`, {
@@ -264,6 +293,7 @@ function PlanPicker({ plans, onPaid }: { plans: Plan[]; onPaid: () => void }) {
       interval,
       seats: count,
       billingEmail: billingEmail.trim(),
+      acceptTerms: true,
     });
     setBusy(false);
     if (status === 201 && data.url) {
@@ -390,11 +420,40 @@ function PlanPicker({ plans, onPaid }: { plans: Plan[]; onPaid: () => void }) {
               </span>
               <span className="text-sm text-foreground-muted"> / {per}</span>
               <span className="block text-[12px] text-foreground-muted">
-                Vergiler ödeme formunda eklenir
+                Türkiye’de vergiler dahil, dökümü ödeme formunda
               </span>
             </span>
           </div>
         )}
+        <div className="flex flex-col gap-1">
+          <div className="flex items-start gap-3">
+            <Checkbox
+              id="accept-terms"
+              checked={accepted}
+              disabled={locked}
+              onCheckedChange={(v) => setAccepted(v === true)}
+              aria-invalid={Boolean(errors.accepted)}
+              aria-describedby={errors.accepted ? "accept-terms-error" : undefined}
+              className="mt-0.5"
+            />
+            <label htmlFor="accept-terms" className="text-sm leading-normal">
+              <LegalLink slug="mesafeli-satis-sozlesmesi">
+                Ön bilgilendirmeyi ve Mesafeli Satış Sözleşmesi
+              </LegalLink>
+              ’ni, <LegalLink slug="teslimat-iade">Teslimat ve İade Koşulları</LegalLink>’nı okudum
+              ve kabul ediyorum.
+            </label>
+          </div>
+          {errors.accepted && (
+            <p id="accept-terms-error" className="pl-[30px] text-[13px] font-medium text-danger">
+              {errors.accepted}
+            </p>
+          )}
+        </div>
+        <p className="text-[13px] text-foreground-muted">
+          Ödeme formunda siparişi onaylamanız ödeme yükümlülüğü doğurur. Abonelik, iptal edilene
+          kadar her {per} sonunda yenilenir.
+        </p>
         {alert && <Alert>{alert}</Alert>}
         {locked ? (
           <Button variant="secondary" onClick={() => setCheckoutUrl(null)}>
