@@ -283,6 +283,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-22** — Masraf: yeni akış şablonu "Masraf talebi" mevcut talep formunu kullanır (liste, tarih, tutar, dosya, metin alanları); mobilde ek iş yok, fatura fotoğrafı mevcut dosya alanıyla yüklenir. Geriye uyumlu.
+
 - **2026-12-22** — Evrak hatırlatmaları: bildirim türleri `document_reminder` ve `document_expiring`. Geriye uyumlu.
 
 - **2026-12-22** — Evrak: `rpc('my_documents')`, `rpc('ack_document')`, `library` Storage alanı, bildirim türü `document_ack`. Geriye uyumlu.
