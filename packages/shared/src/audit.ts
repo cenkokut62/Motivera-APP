@@ -1,11 +1,11 @@
-/** One audit_log row as a screen reads it: never old_data or whole rows, which can hold names. */
+/** One audit_log row as a screen reads it. The values (old_data, new_data) are closed to clients. */
 export interface AuditRow {
   id: number;
   created_at: string;
   actor_user_id: string | null;
   action: string;
   table_name: string;
-  /** new_data -> 'field' (reveal), 'changed' (redacted changes), 'sensitive' and 'files' (export). */
+  /** detail -> 'field' (reveal), 'changed' (redacted changes), 'sensitive' and 'files' (export). */
   field?: string | string[] | null;
   changed?: string[] | null;
   sensitive?: boolean | null;
@@ -14,7 +14,7 @@ export interface AuditRow {
 
 /** The columns of an AuditRow, for the query on audit_log. */
 export const AUDIT_COLUMNS =
-  "id, created_at, actor_user_id, action, table_name, field:new_data->field, changed:new_data->changed, sensitive:new_data->sensitive, files:new_data->files";
+  "id, created_at, actor_user_id, action, table_name, field:detail->field, changed:detail->changed, sensitive:detail->sensitive, files:detail->files";
 
 /** What a screen asks for; empty parts do not narrow. */
 export interface AuditFilter {
