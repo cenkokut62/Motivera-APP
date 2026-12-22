@@ -32,14 +32,28 @@ describe("leave calendar", () => {
           half: true,
           pending: false,
         },
+        ...["09:00", "16:00"].map((start_time) => ({
+          employee_id: "b",
+          full_name: "Burak Yıldız",
+          from_date: "2027-02-11",
+          to_date: "2027-02-11",
+          half: false,
+          pending: start_time === "16:00",
+          start_time,
+          end_time: "17:00",
+        })),
       ],
       2027,
       1,
     );
     expect(rows.map((r) => r.name)).toEqual(["Ayşe Kaya", "Burak Yıldız"]);
-    expect(rows[0]!.days[25]).toBe("approved");
-    expect(rows[0]!.days[26]).toBe("approved"); // approved wins over a waiting one
+    expect(rows[0]!.days[25]?.kind).toBe("approved");
+    expect(rows[0]!.days[26]?.kind).toBe("approved"); // approved wins over a waiting one
     expect(rows[0]!.days[24]).toBeNull();
-    expect(rows[1]!.days[9]).toBe("half");
+    expect(rows[1]!.days[9]).toEqual({ kind: "part", title: "Yarım gün" });
+    expect(rows[1]!.days[10]).toEqual({
+      kind: "part",
+      title: "09:00–17:00, Onay bekliyor · 16:00–17:00",
+    });
   });
 });

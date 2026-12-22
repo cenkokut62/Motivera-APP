@@ -78,7 +78,7 @@ update ctx set r1 = public.start_request(pg_temp.tid('ex-test-a'), (select flow 
 -- four days of marriage: over the limit
 update ctx set r2 = public.start_request(pg_temp.tid('ex-test-a'), (select flow from ctx),
   '{"tur": "Evlilik", "tarih": {"from": "2027-03-22", "to": "2027-03-25"}}');
--- five days of fatherhood leave: at the limit
+-- five days of fatherhood leave: under the limit (10)
 update ctx set r3 = public.start_request(pg_temp.tid('ex-test-a'), (select flow from ctx),
   '{"tur": "Babalık izni", "tarih": {"from": "2027-03-15", "to": "2027-03-19"}}');
 -- touches the first request
@@ -91,7 +91,7 @@ reset role;
 
 select is((select status from public.flow_runs where id = (select r1 from ctx)), 'waiting', 'three days of marriage leave wait for the manager');
 select is((select outcome from public.flow_runs where id = (select r2 from ctx)), 'rejected', 'four days of marriage leave are over the limit');
-select is((select status from public.flow_runs where id = (select r3 from ctx)), 'waiting', 'five days of fatherhood leave are at the limit');
+select is((select status from public.flow_runs where id = (select r3 from ctx)), 'waiting', 'five days of fatherhood leave are under the limit');
 select is((select outcome from public.flow_runs where id = (select r4 from ctx)), 'rejected', 'overlapping excuse requests are refused');
 select is((select outcome from public.flow_runs where id = (select r5 from ctx)), 'rejected', 'a weekend is not leave');
 

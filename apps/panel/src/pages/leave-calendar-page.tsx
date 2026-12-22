@@ -5,14 +5,14 @@ import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { type CalendarRow, type DayMark, buildRows, monthRange } from "./leave-calendar";
 
-const MARK: Record<DayMark, string> = {
+const MARK: Record<DayMark["kind"], string> = {
   approved: "bg-primary",
-  half: "bg-primary/50",
+  part: "bg-primary/50",
   pending: "border border-dashed border-primary bg-primary/10",
 };
 const monthFmt = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric" });
 
-/** Who is on leave this month: approved (solid), half day (light) and still waiting (dashed). */
+/** Who is on leave this month: approved (solid), half day or hours (light) and still waiting (dashed). */
 export function LeaveCalendarPage() {
   const panel = usePanel();
   const now = new Date();
@@ -91,18 +91,7 @@ export function LeaveCalendarPage() {
                   </th>
                   {p.days.map((d, i) => (
                     <td key={i} className="p-0.5">
-                      <div
-                        className={`h-5 rounded-sm ${d ? MARK[d] : ""}`}
-                        title={
-                          d === "pending"
-                            ? "Onay bekliyor"
-                            : d === "half"
-                              ? "Yarım gün"
-                              : d
-                                ? "İzinli"
-                                : undefined
-                        }
-                      />
+                      <div className={`h-5 rounded-sm ${d ? MARK[d.kind] : ""}`} title={d?.title} />
                     </td>
                   ))}
                 </tr>
@@ -112,7 +101,7 @@ export function LeaveCalendarPage() {
         </div>
       )}
       <p className="text-[12px] text-foreground-muted">
-        Dolu: onaylı izin · açık renk: yarım gün · kesik çizgili: onay bekliyor.
+        Dolu: onaylı izin · açık renk: yarım gün ya da saatlik · kesik çizgili: onay bekliyor.
       </p>
     </Page>
   );

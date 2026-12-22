@@ -64,7 +64,7 @@ export const READ_FIELDS: Record<string, string[]> = {
   salary: ["net", "gross", "currency", "pay_type", "valid_from"],
   discipline: ["count", "last_issued_on"],
   runs: ["count", "last_started_at"],
-  leave: ["balance", "pending", "days", "single"],
+  leave: ["balance", "pending", "days", "single", "overlap", "span", "hours", "month_hours"],
 };
 const SOURCES: [string, string][] = [
   ["employee", "Personel kartı"],
