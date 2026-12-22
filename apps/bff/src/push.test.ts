@@ -21,6 +21,10 @@ describe("push", () => {
     ]);
     expect(pushText("test", "x", {})?.[0]).toBe("Deneme bildirimi");
     expect(pushText("announcement", "Toplantı", {})).toEqual(["Yeni duyuru", "Toplantı"]);
+    expect(pushText("announcement_reminder", "Toplantı", {})).toEqual([
+      "Duyuru hatırlatması",
+      "Toplantı",
+    ]);
     expect(pushText("celebration", "hire", {})?.[1]).toBe(
       "Aramıza yeni katılan çalışma arkadaşlarınız var",
     );

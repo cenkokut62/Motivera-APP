@@ -39,6 +39,7 @@ export const AUDIENCE_LABEL: Record<Audience, string> = {
 };
 export const STATUS_LABEL: Record<string, string> = {
   draft: "Taslak",
+  scheduled: "Zamanlandı",
   published: "Yayında",
   archived: "Arşivde",
 };
