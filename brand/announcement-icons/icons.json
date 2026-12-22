@@ -1,0 +1,82 @@
+{
+  "general": {
+    "label": "Genel / Şirket İçi",
+    "svg": "svg/motivera-ikon-general.svg",
+    "png": "png/motivera-ikon-general.png",
+    "png2x": "png/motivera-ikon-general@2x.png",
+    "png3x": "png/motivera-ikon-general@3x.png",
+    "png1024": "png/motivera-ikon-general-1024.png"
+  },
+  "hr": {
+    "label": "İnsan Kaynakları",
+    "svg": "svg/motivera-ikon-hr.svg",
+    "png": "png/motivera-ikon-hr.png",
+    "png2x": "png/motivera-ikon-hr@2x.png",
+    "png3x": "png/motivera-ikon-hr@3x.png",
+    "png1024": "png/motivera-ikon-hr-1024.png"
+  },
+  "operations": {
+    "label": "Operasyon",
+    "svg": "svg/motivera-ikon-operations.svg",
+    "png": "png/motivera-ikon-operations.png",
+    "png2x": "png/motivera-ikon-operations@2x.png",
+    "png3x": "png/motivera-ikon-operations@3x.png",
+    "png1024": "png/motivera-ikon-operations-1024.png"
+  },
+  "policy": {
+    "label": "Politika ve Prosedür",
+    "svg": "svg/motivera-ikon-policy.svg",
+    "png": "png/motivera-ikon-policy.png",
+    "png2x": "png/motivera-ikon-policy@2x.png",
+    "png3x": "png/motivera-ikon-policy@3x.png",
+    "png1024": "png/motivera-ikon-policy-1024.png"
+  },
+  "urgent": {
+    "label": "Acil / Önemli",
+    "svg": "svg/motivera-ikon-urgent.svg",
+    "png": "png/motivera-ikon-urgent.png",
+    "png2x": "png/motivera-ikon-urgent@2x.png",
+    "png3x": "png/motivera-ikon-urgent@3x.png",
+    "png1024": "png/motivera-ikon-urgent-1024.png"
+  },
+  "training": {
+    "label": "Eğitim",
+    "svg": "svg/motivera-ikon-training.svg",
+    "png": "png/motivera-ikon-training.png",
+    "png2x": "png/motivera-ikon-training@2x.png",
+    "png3x": "png/motivera-ikon-training@3x.png",
+    "png1024": "png/motivera-ikon-training-1024.png"
+  },
+  "event": {
+    "label": "Etkinlik",
+    "svg": "svg/motivera-ikon-event.svg",
+    "png": "png/motivera-ikon-event.png",
+    "png2x": "png/motivera-ikon-event@2x.png",
+    "png3x": "png/motivera-ikon-event@3x.png",
+    "png1024": "png/motivera-ikon-event-1024.png"
+  },
+  "birthday": {
+    "label": "Doğum Günü",
+    "svg": "svg/motivera-ikon-birthday.svg",
+    "png": "png/motivera-ikon-birthday.png",
+    "png2x": "png/motivera-ikon-birthday@2x.png",
+    "png3x": "png/motivera-ikon-birthday@3x.png",
+    "png1024": "png/motivera-ikon-birthday-1024.png"
+  },
+  "hire": {
+    "label": "Aramıza Yeni Katılan",
+    "svg": "svg/motivera-ikon-hire.svg",
+    "png": "png/motivera-ikon-hire.png",
+    "png2x": "png/motivera-ikon-hire@2x.png",
+    "png3x": "png/motivera-ikon-hire@3x.png",
+    "png1024": "png/motivera-ikon-hire-1024.png"
+  },
+  "anniversary": {
+    "label": "Çalışma Yıl Dönümü",
+    "svg": "svg/motivera-ikon-anniversary.svg",
+    "png": "png/motivera-ikon-anniversary.png",
+    "png2x": "png/motivera-ikon-anniversary@2x.png",
+    "png3x": "png/motivera-ikon-anniversary@3x.png",
+    "png1024": "png/motivera-ikon-anniversary-1024.png"
+  }
+}

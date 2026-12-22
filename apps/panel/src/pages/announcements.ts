@@ -53,6 +53,21 @@ export function readSummary(a: {
   return a.require_ack ? `${base} · ${a.acked} onayladı` : base;
 }
 
+export const BODY_MAX = 5000;
+
+/** Links in announcements: web pages and mail only (never javascript: or data:). Null when not allowed. */
+export function safeUrl(url: string): string | null {
+  const u = url.trim();
+  if (!u || /\s/.test(u)) return null;
+  const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(u) ? u : `https://${u}`;
+  try {
+    const parsed = new URL(withScheme);
+    return ["http:", "https:", "mailto:"].includes(parsed.protocol) ? withScheme : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Why the draft cannot be saved yet, or null. */
 export function draftProblem(d: {
   title: string;
@@ -63,6 +78,7 @@ export function draftProblem(d: {
 }): string | null {
   if (!d.title.trim()) return "Başlık yazın";
   if (!d.body.trim()) return "Duyuru metnini yazın";
+  if (d.body.length > BODY_MAX) return `Metin en çok ${BODY_MAX} karakter olabilir`;
   if (d.audience === "departments" && d.departments.length === 0) return "En az bir bölüm seçin";
   if (d.audience === "employees" && d.employees.length === 0) return "En az bir kişi seçin";
   return null;

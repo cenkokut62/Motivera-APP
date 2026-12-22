@@ -1,6 +1,5 @@
 import { LegalTextsPage } from "./pages/legal-texts";
 import { LeaveCalendarPage } from "./pages/leave-calendar-page";
-import { AnnouncementsPage } from "./pages/announcements-page";
 import { ApprovalsPage } from "./pages/approvals";
 import { FlowEditorPage } from "./pages/flow-editor/flow-editor";
 import { FlowsPage } from "./pages/flow-editor/flows";
@@ -44,7 +43,12 @@ const router = createBrowserRouter([
       { path: "yonetmelikler", element: <PoliciesPage /> },
       { path: "takvim", element: <CalendarsPage /> },
       { path: "onaylar", element: <ApprovalsPage /> },
-      { path: "duyurular", element: <AnnouncementsPage /> },
+      {
+        path: "duyurular",
+        lazy: async () => ({
+          Component: (await import("./pages/announcements-page")).AnnouncementsPage,
+        }),
+      },
       { path: "izin-takvimi", element: <LeaveCalendarPage /> },
       { path: "talepler", element: <RequestsPage /> },
       { path: "akislar", element: <FlowsPage /> },
@@ -92,6 +96,12 @@ const router = createBrowserRouter([
               path: "personel/:employeeId",
               lazy: async () => ({
                 Component: (await import("./pages/dev-preview")).PreviewEmployeeCard,
+              }),
+            },
+            {
+              path: "duyuru-editoru",
+              lazy: async () => ({
+                Component: (await import("./pages/dev-preview")).PreviewAnnouncementEditor,
               }),
             },
             {

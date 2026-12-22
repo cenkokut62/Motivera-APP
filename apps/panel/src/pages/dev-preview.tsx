@@ -1,5 +1,7 @@
 // Dev-only: signed-in screens with sample data, for design review without a session.
 // Never bundled in production (see main.tsx).
+import { AnnouncementPreview } from "./announcement-preview";
+import { RichEditor } from "./rich-editor";
 import { ReactFlowProvider } from "@xyflow/react";
 import { FlowCanvasInner } from "./flow-editor/flow-canvas";
 import type { FlowDef } from "./flow-editor/flow-model";
@@ -951,5 +953,17 @@ export function PreviewFlowEditor() {
         </aside>
       </div>
     </Page>
+  );
+}
+
+export function PreviewAnnouncementEditor() {
+  const [body, setBody] = useState(
+    "## Yeni izin düzeni\n\nCuma günleri **yarım gün** çalışılacak.\n\n- Bölüm müdürleri listeyi paylaşır\n- İzin talepleri [panelden](https://motivera.app) açılır\n\n> Sorularınız için İK ile görüşün.",
+  );
+  return (
+    <div className="mx-auto grid max-w-5xl gap-6 p-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <RichEditor value={body} onChange={setBody} placeholder="Duyuru metnini yazın." />
+      <AnnouncementPreview kind="policy" title="Haftalık çalışma düzeni" body={body} ack />
+    </div>
   );
 }
