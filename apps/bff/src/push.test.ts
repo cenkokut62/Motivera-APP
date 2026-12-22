@@ -25,6 +25,7 @@ describe("push", () => {
       "Duyuru hatırlatması",
       "Toplantı",
     ]);
+    expect(pushText("asset_assigned", "Dizüstü", {})).toEqual(["Size zimmet verildi", "Dizüstü"]);
     expect(pushText("celebration", "hire", {})?.[1]).toBe(
       "Aramıza yeni katılan çalışma arkadaşlarınız var",
     );
