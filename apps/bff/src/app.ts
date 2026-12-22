@@ -6,6 +6,7 @@ import { type AccountsBackend, accountsRoutes } from "./routes/accounts";
 import { type AuthBackend, authRoutes, tenantPublicRoutes } from "./routes/auth";
 import type { Polar } from "./polar";
 import { type BillingBackend, billingRoutes, polarWebhookRoutes } from "./routes/billing";
+import type { refreshRates } from "./exchange-rates";
 import { type LifecycleBackend, cronRoutes } from "./routes/cron";
 import { type PlansBackend, hqPlansRoutes } from "./routes/hq-plans";
 import type { SendPush } from "./push";
@@ -32,6 +33,7 @@ export interface AppDeps {
   billing?: BillingBackend | null;
   polarWebhookSecret?: string;
   lifecycle?: LifecycleBackend | null;
+  updateRates?: typeof refreshRates;
   outbox?: OutboxBackend | null;
   approvalLinks?: ApprovalLinkBackend | null;
   apiUrl?: string;
@@ -126,6 +128,7 @@ export function createApp(deps: AppDeps) {
       deps.sendMail,
       deps.panelUrl,
       deps.polar ?? null,
+      deps.updateRates,
     ),
   );
   app.route(

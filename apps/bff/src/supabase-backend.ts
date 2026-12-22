@@ -604,6 +604,15 @@ export function createSupabaseLifecycleBackend(url: string, secretKey: string): 
         seats: r.seats,
       }));
     },
+    async rateDays(since) {
+      const { data, error } = await admin.from("exchange_rates").select("day").gte("day", since);
+      if (error) throw error;
+      return (data ?? []).map((r) => r.day as string);
+    },
+    async saveRates(day, rates) {
+      const { error } = await admin.from("exchange_rates").upsert({ day, rates });
+      if (error) throw error;
+    },
   };
 }
 

@@ -32,6 +32,33 @@ describe("request form", () => {
     });
   });
 
+  it("sends the filled expense lines without the file name", () => {
+    const f: FormField = { key: "masraflar", label: "Masraflar", type: "expense_lines" };
+    const lines = [
+      {
+        category: "Yemek",
+        date: "2026-12-20",
+        amount: "120.5",
+        currency: "TRY",
+        file: "a/b/c.pdf",
+        fileName: "fiş.pdf",
+      },
+      { currency: "USD" },
+    ];
+    expect(cleanValues([f], { masraflar: lines })).toEqual({
+      masraflar: [
+        {
+          category: "Yemek",
+          date: "2026-12-20",
+          amount: 120.5,
+          currency: "TRY",
+          file: "a/b/c.pdf",
+        },
+      ],
+    });
+    expect(cleanValues([f], { masraflar: [{ currency: "TRY" }] })).toEqual({});
+  });
+
   it("sends a consent only when ticked", () => {
     const consent: FormField = {
       key: "onay",

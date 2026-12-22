@@ -31,11 +31,15 @@ function setup(sendMail = vi.fn(async () => undefined), polar: Polar | null = nu
       { tenantId: "t3", subscriptionId: "sub_3", seats: 5 },
     ]),
     removeAnonymizedFiles: vi.fn(async () => 3),
+    rateDays: vi.fn(async () => []),
+    saveRates: vi.fn(async () => undefined),
   };
+  const updateRates = vi.fn(async () => 2);
   const app = createApp({
     signup: null,
     auth: null,
     lifecycle,
+    updateRates,
     cronSecret: "cron-test-secret",
     sendMail,
     polar,
@@ -48,7 +52,7 @@ function setup(sendMail = vi.fn(async () => undefined), polar: Polar | null = nu
       method: "POST",
       headers: token ? { authorization: `Bearer ${token}` } : {},
     });
-  return { run, lifecycle, sendMail };
+  return { run, lifecycle, sendMail, updateRates };
 }
 
 describe("lifecycle cron", () => {
@@ -67,6 +71,7 @@ describe("lifecycle cron", () => {
       failed: 0,
       seats: { updated: 0, failed: 0 },
       filesRemoved: 3,
+      rateDays: 2,
     });
     expect(sendMail).toHaveBeenCalledWith("ayse.kaya@kayatekstil.com.tr", "trial_reminder", {
       tenantName: "Kaya Tekstil",
@@ -88,6 +93,7 @@ describe("lifecycle cron", () => {
       failed: 2,
       seats: { updated: 0, failed: 0 },
       filesRemoved: 3,
+      rateDays: 2,
     });
     expect(lifecycle.release).toHaveBeenCalledTimes(2);
   });
@@ -98,6 +104,15 @@ describe("lifecycle cron", () => {
     const res = await run("cron-test-secret");
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ sent: 2, filesRemoved: null });
+  });
+
+  it("still answers when the exchange rates cannot be read", async () => {
+    const { run, updateRates } = setup();
+    updateRates.mockRejectedValue(new Error("tcmb 2026-12-22: 503"));
+    expect(await (await run("cron-test-secret")).json()).toMatchObject({
+      sent: 2,
+      rateDays: null,
+    });
   });
 
   it("sets the active staff count as Polar seats, one failure does not stop the rest", async () => {

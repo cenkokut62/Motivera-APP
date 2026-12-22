@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { Hono } from "hono";
+import { type RatesBackend, refreshRates } from "../exchange-rates";
 import type { SendMail } from "../mail";
 import type { Polar } from "../polar";
 
@@ -15,7 +16,7 @@ export interface TenantNotice {
   deadline: string;
 }
 
-export interface LifecycleBackend {
+export interface LifecycleBackend extends RatesBackend {
   /** Due reminders, each handed out once (claim_tenant_notices). */
   claim(): Promise<TenantNotice[]>;
   /** Gives a reminder back when sending failed, so the next run retries it. */
@@ -46,6 +47,7 @@ export function cronRoutes(
   sendMail: SendMail | null,
   panelUrl: string,
   polar: Polar | null = null,
+  updateRates: typeof refreshRates = refreshRates,
 ) {
   const app = new Hono();
 
@@ -96,7 +98,12 @@ export function cronRoutes(
       console.error("cron files: delete failed", err.message);
       return null;
     });
-    return c.json({ sent, failed, seats, filesRemoved });
+    // TCMB bulletins for expense claims; null: failed, the next run retries the missing days.
+    const rateDays = await updateRates(backend).catch((err: Error) => {
+      console.error("cron rates: update failed", err.message);
+      return null;
+    });
+    return c.json({ sent, failed, seats, filesRemoved, rateDays });
   });
 
   return app;
