@@ -99,6 +99,10 @@ const router = createBrowserRouter([
         }),
       },
       {
+        path: "denetim",
+        lazy: async () => ({ Component: (await import("./pages/audit-page")).AuditPage }),
+      },
+      {
         path: "surecler",
         lazy: async () => ({
           Component: (await import("./pages/checklists-page")).ChecklistsPage,

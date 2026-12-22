@@ -12,6 +12,27 @@ export interface AuditRow {
   files?: number | null;
 }
 
+/** The columns of an AuditRow, for the query on audit_log. */
+export const AUDIT_COLUMNS =
+  "id, created_at, actor_user_id, action, table_name, field:new_data->field, changed:new_data->changed, sensitive:new_data->sensitive, files:new_data->files";
+
+/** What a screen asks for; empty parts do not narrow. */
+export interface AuditFilter {
+  actions?: readonly string[];
+  /** User ids, or null for rows written by the system. */
+  actors?: readonly string[] | null;
+  /** ISO times: from included, until not. */
+  from?: string;
+  until?: string;
+}
+
+/** One row of rpc audit_people: name is null for Motivera staff when a firm asks. */
+export interface AuditPerson {
+  user_id: string;
+  name: string | null;
+  hq: boolean;
+}
+
 export interface AuditEntry extends AuditRow {
   /** Rows written by the same action in one transaction. */
   count: number;
