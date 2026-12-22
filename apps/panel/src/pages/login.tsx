@@ -2,7 +2,7 @@ import { loginSchema, newPasswordSchema } from "@motivera/shared";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { TURNSTILE_SITE_KEY, bffPost, supabase } from "../lib/supabase";
-import { type PanelTenant, myPanels } from "../lib/tenant";
+import { type PanelTenant, movedPath, myPanels } from "../lib/tenant";
 import { Button, Input, Turnstile, type TurnstileHandle } from "@motivera/ui";
 import { AuthLayout, Field, FormAlert, linkClass } from "../lib/ui";
 
@@ -50,8 +50,11 @@ export function LoginPage() {
       return setAlert(NO_PANEL);
     }
     const from = state?.from;
-    if (from && list.some((t) => t.slug === from.split(/[/?]/)[1]))
-      return navigate(from, { replace: true });
+    if (from) {
+      const open = (path: string) => list.some((t) => t.slug === path.split(/[/?#]/)[1]);
+      const target = open(from) ? from : await movedPath(from);
+      if (target && open(target)) return navigate(target, { replace: true });
+    }
     if (list.length === 1) return navigate(`/${list[0]!.slug}`, { replace: true });
     setPanels(list);
   }

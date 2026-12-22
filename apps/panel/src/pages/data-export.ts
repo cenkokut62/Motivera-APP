@@ -1,4 +1,14 @@
-import { LEGAL_TEXT_LABELS, PAY_TYPES, SGK_LEAVE_REASONS } from "@motivera/shared";
+import {
+  COMPANY_TYPES,
+  HAZARD_CLASSES,
+  LEGAL_TEXT_LABELS,
+  PAY_TYPES,
+  SECTORS,
+  SGK_LEAVE_REASONS,
+  TENANT_PROFILE_FIELDS,
+  TENANT_PROFILE_LABELS,
+  type TenantProfileField,
+} from "@motivera/shared";
 import { type Zippable, strToU8 } from "fflate";
 import { KIND_LABEL, STATUS_LABEL } from "./announcements";
 import { AUDIENCES } from "./audience";
@@ -34,8 +44,23 @@ const asText = (v: string) => `'${v}`;
 const decimal = (v: string) => v.replace(".", ",");
 const NO: Column = ["employee_no", "Sicil"];
 const NAME: Column = ["name", "Ad soyad"];
+const PROFILE_FORMAT: Partial<Record<TenantProfileField, Column[2]>> = {
+  sector: SECTORS,
+  company_type: COMPANY_TYPES,
+  hazard_class: HAZARD_CLASSES,
+  tax_no: asText,
+  mersis_no: asText,
+  postal_code: asText,
+  sgk_workplace_no: asText,
+  nace_code: asText,
+};
 
 export const SHEETS: [key: string, file: string, columns: Column[]][] = [
+  [
+    "tenant_profile",
+    "firma-profili",
+    TENANT_PROFILE_FIELDS.map((f): Column => [f, TENANT_PROFILE_LABELS[f], PROFILE_FORMAT[f]]),
+  ],
   [
     "employees",
     "personel",

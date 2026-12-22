@@ -24,7 +24,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 6. Zimmet: etiket boyutu, tutanağı Belgeler'e kaydetme (yapıldı).
 7. Süreçler: görev yorumu (yapıldı).
 8. Raporlar: kayıtlı ve zamanlanmış rapor (yapıldı).
-9. Firma profili: panel adresini (slug) değiştirme ve eski adresten yönlendirme, firma logosu. Kayıt formu adresin "daha sonra değiştirilebileceğini" söylüyor ama ekranı yok.
+9. Firma profili: şirket bilgileri, logo, panel adresini değiştirme ve eski adresten yönlendirme, HQ görünümü (yapıldı).
 
 **2. Sıra: ekip içi sohbet** (kullanıcı isteği 2026-12-22)
 - Aynı firmanın panel kullanıcıları arasında (`panel.access`), gerçek zamanlı: birebir ve grup konuşması, okundu bilgisi, dosya ekleme, arama, bildirim. Mobil kapsam dışı.
@@ -103,6 +103,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Zimmet sayfası (tutanağı Belgeler'e kaydetme dahil) ve çalışan kartı Zimmet sekmesi oturumlu panelde; etiketler gerçek etiket yazıcısında; `asset_assigned` push'u cihazda.
 - Evrak sayfası (yükleme, sürüm, rapor, onay, PDF açma) oturumlu panelde; `document_ack` push'u cihazda.
 - Özet ekranı (ana sayfa) oturumlu panelde görsel olarak doğrulanmadı; geçmiş/trend ve bölüm kırılımı yok.
+- Firma profili (kaydetme, logo yükleme, adres değişikliği, açık ikinci sekmenin yeni adrese geçmesi, eski e-posta bağlantısı) ve HQ firma sayfası gerçek oturumla denenmedi; örnek veriyle denendi.
 - Raporlar sayfası (önizleme, CSV indirme, Excel'de açılış, kayıtlı rapor) oturumlu panelde görülmedi; `report_ready` e-postası ve push'u gerçek gönderimde denenmedi.
 - Raporlar kalanları: bordro dışa aktarma (bordro programı bilgisi bekleniyor), 2000 satırı aşan firmada filtre yalnızca gelen satırlarda arar, kayıtlı raporu ekipteki başkasıyla paylaşma, devamsızlık.
 - Süreçler sayfası (hazır listeler, düzenleme, başlatma, görev işaretleme, görev ekleme/devretme/silme, kendiliğinden başlatma anahtarı, görev yorumları, kart sekmesi) oturumlu panelde; `checklist_task`, `checklist_overdue` ve `checklist_comment` push'u cihazda.
@@ -129,4 +130,5 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Evrak okundu/onay kayıtlarının saklama süresi (kişisel veri) KVKK avukatına sorulacak.
 - Masraf satırları, tür limiti, döviz ve bölüm bütçesi yapıldı. Kalanlar: bütçenin ne kadarının kullanıldığını gösteren rapor, firma verisi kopyasında bölüm bütçeleri, KDV ayrımı, ödeme görevi (firma akışa ekler), muhasebe ya da bordro dışa aktarma, harcama kart/avans mahsubu.
 - Süreçler (işe giriş/çıkış listeleri) ilk parça yapıldı. Kalanlar: firma verisi kopyasında görev yorumları, dış sistem adımları (hesap kapatma, bordro bildirimi), mobilde Görevlerim ekranı.
+- Firma profili kalanları: marka rengi (kullanılacağı yer belli olunca), logonun PDF/yazdırma çıktılarında, e-postalarda ve mobilde gösterimi, veri kopyasında logo dosyası, kaydedilmemiş değişiklik varken panel içinde sayfa değiştirme uyarısı (şu an yalnızca sekme kapatılırken uyarır). Müşteri aydınlatma metninin firma profili alanlarını (telefon, KEP, adres) kapsayıp kapsamadığı bir sonraki metin sürümünde denetlenir.
 - Ürün turu (driver.js): kararlı `data-tour` bağlantı noktaları korunmalı.

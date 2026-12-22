@@ -99,7 +99,19 @@ export function createSupabaseAuthBackend(
         .not("status", "in", "(anonymization_ready,anonymized)")
         .maybeSingle();
       if (error) throw error;
-      return data?.name ?? null;
+      if (data) return data.name;
+      // Sent e-mails may still carry an address the firm has given up.
+      const old = await admin
+        .from("tenant_old_slugs")
+        .select("tenant:tenants!inner(name, status)")
+        .eq("slug", slug)
+        .gt("redirects_until", new Date().toISOString())
+        .maybeSingle<{ tenant: { name: string; status: string } }>();
+      if (old.error) throw old.error;
+      const tenant = old.data?.tenant;
+      return tenant && !["anonymization_ready", "anonymized"].includes(tenant.status)
+        ? tenant.name
+        : null;
     },
 
     async lockedUntil(email) {

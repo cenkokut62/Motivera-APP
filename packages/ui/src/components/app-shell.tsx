@@ -27,6 +27,8 @@ export interface NavGroup {
 export interface Workspace {
   name: string;
   detail: string;
+  /** Signed URL of the firm's logo. */
+  logo?: string;
 }
 
 const card = "rounded-shell bg-background shadow-(--shadow-shell) ring-1 ring-border/70";
@@ -42,7 +44,15 @@ function itemClass(collapsed: boolean) {
     );
 }
 
-function WorkspaceMark({ name }: { name: string }) {
+function WorkspaceMark({ name, logo }: { name: string; logo?: string }) {
+  if (logo)
+    return (
+      <img
+        src={logo}
+        alt=""
+        className="size-9 shrink-0 rounded-[11px] bg-white object-contain p-1 ring-1 ring-border"
+      />
+    );
   return (
     <span
       aria-hidden
@@ -103,12 +113,12 @@ function Sidebar({
         {collapsed ? (
           <Tooltip content={workspace.name} side="right">
             <span tabIndex={0} className="rounded-[11px]">
-              <WorkspaceMark name={workspace.name} />
+              <WorkspaceMark name={workspace.name} logo={workspace.logo} />
             </span>
           </Tooltip>
         ) : (
           <div className="flex items-center gap-3 rounded-[14px] bg-surface-muted/70 p-2">
-            <WorkspaceMark name={workspace.name} />
+            <WorkspaceMark name={workspace.name} logo={workspace.logo} />
             <span className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-semibold">{workspace.name}</span>
               <span className="truncate text-xs text-foreground-muted">{workspace.detail}</span>

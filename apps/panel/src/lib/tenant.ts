@@ -18,6 +18,24 @@ export function useTenantName(slug: string | undefined) {
   return name;
 }
 
+/**
+ * Same page under the firm's current address when it moved (docs §3): null when it did not, undefined when the
+ * lookup failed. `path` starts with the old address: "/eski-adres/onaylar?kayit=1".
+ */
+export async function movedPath(path: string): Promise<string | null | undefined> {
+  const old = path.split(/[/?#]/)[1] ?? "";
+  const { data, error } = await supabase.rpc("moved_panel", { p_slug: old });
+  if (error) return undefined;
+  return data ? `/${data as string}${path.slice(old.length + 1)}` : null;
+}
+
+/** Signed URL of a firm logo; undefined without one. */
+export async function logoUrl(path: string | null | undefined) {
+  if (!path) return undefined;
+  const { data } = await supabase.storage.from("logos").createSignedUrl(path, 3600);
+  return data?.signedUrl;
+}
+
 export type PanelTenant = { slug: string; name: string };
 
 /** Tenants whose panel the signed-in person may open; null when the lookup failed. */

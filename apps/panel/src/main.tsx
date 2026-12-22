@@ -100,6 +100,10 @@ const router = createBrowserRouter([
         }),
       },
       { path: "profil", element: <ProfilePage /> },
+      {
+        path: "firma",
+        lazy: async () => ({ Component: (await import("./pages/company-page")).CompanyPage }),
+      },
       { path: "yasal-metinler", element: <LegalTextsPage /> },
       { path: "yonetmelikler", element: <PoliciesPage /> },
       { path: "takvim", element: <CalendarsPage /> },

@@ -6,7 +6,8 @@ import { Link } from "react-router";
 import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 
-export type SetupStepKey = "organization" | "roles" | "employees" | "legal_texts" | "policies";
+export type SetupStepKey =
+  "profile" | "organization" | "roles" | "employees" | "legal_texts" | "policies";
 
 /** Each step's done flag comes from the firm's data (setup_steps, PR U3). */
 export interface SetupState {
@@ -22,6 +23,13 @@ const STEPS: {
   /** Who can do the step; others see who does it. */
   permission: PermissionKey;
 }[] = [
+  {
+    key: "profile",
+    title: "Firma profilinizi doldurun",
+    body: "Logonuzu yükleyin; unvan, vergi ve iletişim bilgilerinizi girin. Unvan girilince adım tamamlanır.",
+    to: "firma",
+    permission: "settings.edit",
+  },
   {
     key: "organization",
     title: "Organizasyonu kurun",
@@ -160,7 +168,7 @@ export function SetupChecklist({
             aria-valuemin={0}
             aria-valuemax={STEPS.length}
             aria-valuenow={doneCount}
-            className="grid flex-1 grid-cols-5 gap-1.5"
+            className="grid flex-1 grid-cols-6 gap-1.5"
           >
             {STEPS.map((s) => (
               <span

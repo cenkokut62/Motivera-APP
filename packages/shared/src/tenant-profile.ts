@@ -1,0 +1,184 @@
+import { z } from "zod";
+import { SECTORS } from "./signup";
+
+export const COMPANY_TYPES = {
+  joint_stock: "Anonim şirket",
+  limited: "Limited şirket",
+  sole: "Şahıs firması",
+  partnership: "Adi, kollektif veya komandit ortaklık",
+  cooperative: "Kooperatif",
+  nonprofit: "Dernek veya vakıf",
+  public: "Kamu kurumu",
+  branch: "Şube veya irtibat bürosu",
+  other: "Diğer",
+} as const;
+
+export const HAZARD_CLASSES = {
+  low: "Az tehlikeli",
+  medium: "Tehlikeli",
+  high: "Çok tehlikeli",
+} as const;
+
+export const PROVINCES = (
+  "Adana,Adıyaman,Afyonkarahisar,Ağrı,Aksaray,Amasya,Ankara,Antalya,Ardahan,Artvin,Aydın,Balıkesir,Bartın,Batman," +
+  "Bayburt,Bilecik,Bingöl,Bitlis,Bolu,Burdur,Bursa,Çanakkale,Çankırı,Çorum,Denizli,Diyarbakır,Düzce,Edirne,Elazığ," +
+  "Erzincan,Erzurum,Eskişehir,Gaziantep,Giresun,Gümüşhane,Hakkâri,Hatay,Iğdır,Isparta,İstanbul,İzmir,Kahramanmaraş," +
+  "Karabük,Karaman,Kars,Kastamonu,Kayseri,Kırıkkale,Kırklareli,Kırşehir,Kilis,Kocaeli,Konya,Kütahya,Malatya,Manisa," +
+  "Mardin,Mersin,Muğla,Muş,Nevşehir,Niğde,Ordu,Osmaniye,Rize,Sakarya,Samsun,Siirt,Sinop,Sivas,Şanlıurfa,Şırnak," +
+  "Tekirdağ,Tokat,Trabzon,Tunceli,Uşak,Van,Yalova,Yozgat,Zonguldak"
+).split(",");
+
+const keys = <T extends Record<string, string>>(o: T) =>
+  Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];
+
+/** Optional text: blank is stored as null (the database checks refuse empty strings). */
+const text = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `En çok ${max} karakter`)
+    .transform((v) => v || null);
+const pattern = (clean: (v: string) => string, re: RegExp, message: string) =>
+  z
+    .string()
+    .transform((v) => clean(v.trim()))
+    .refine((v) => !v || re.test(v), message)
+    .transform((v) => v || null);
+const digits = (n: number, message = `${n} rakam yazın`) =>
+  pattern((v) => v.replace(/[\s.-]/g, ""), new RegExp(`^\\d{${n}}$`), message);
+const mail = pattern(
+  (v) => v,
+  /^(?=.{1,254}$)[^@\s]+@[^@\s]+\.[^@\s]+$/,
+  "Geçerli bir adres yazın",
+);
+const choice = <T extends Record<string, string>>(o: T) =>
+  z.union([z.enum(keys(o)), z.literal("").transform(() => null)]);
+
+/** The profile form (table tenant_profiles). Every field is optional; blanks become null. */
+export const tenantProfileSchema = z.object({
+  about: text(500),
+  sector: choice(SECTORS),
+  founded_year: z
+    .string()
+    .trim()
+    .refine(
+      (v) => !v || (/^\d{4}$/.test(v) && +v >= 1800 && +v <= new Date().getFullYear()),
+      "Yılı dört rakamla yazın",
+    )
+    .transform((v) => (v ? Number(v) : null)),
+  website: pattern(
+    (v) =>
+      !v || /^https?:\/\//i.test(v)
+        ? v.replace(/^https?/i, (p) => p.toLowerCase())
+        : `https://${v}`,
+    /^(?=.{1,200}$)https?:\/\/[^\s/]+\.[^\s]+$/,
+    "Adresi firmaniz.com biçiminde yazın",
+  ),
+  legal_name: text(250).refine((v) => !v || v.length >= 2, "En az 2 karakter"),
+  company_type: choice(COMPANY_TYPES),
+  tax_office: text(100),
+  tax_no: digits(10, "Vergi kimlik numarası 10 rakamdır. TCKN yazmayın"),
+  mersis_no: digits(16),
+  trade_registry_office: text(100),
+  trade_registry_no: text(30),
+  kep_address: mail,
+  phone: z.string().transform((v) => v || null),
+  email: mail,
+  address: text(300),
+  province: text(40),
+  district: text(60),
+  postal_code: digits(5),
+  sgk_workplace_no: digits(26),
+  nace_code: pattern(
+    (v) => v.replace(/^(\d{2})\.?(\d{2})\.?(\d{2})$/, "$1.$2.$3"),
+    /^\d{2}\.\d{2}\.\d{2}$/,
+    "Kodu 62.01.01 biçiminde yazın",
+  ),
+  hazard_class: choice(HAZARD_CLASSES),
+});
+
+export type TenantProfileFields = z.output<typeof tenantProfileSchema>;
+export type TenantProfileField = keyof TenantProfileFields;
+/** A tenant_profiles row as the panel and HQ read it. */
+export type TenantProfile = TenantProfileFields & { logo_path: string | null; updated_at: string };
+
+export const TENANT_PROFILE_LABELS: Record<TenantProfileField, string> = {
+  about: "Kısa tanıtım",
+  sector: "Sektör",
+  founded_year: "Kuruluş yılı",
+  website: "Web sitesi",
+  legal_name: "Ticari unvan",
+  company_type: "Şirket türü",
+  tax_office: "Vergi dairesi",
+  tax_no: "Vergi kimlik no",
+  mersis_no: "MERSİS no",
+  trade_registry_office: "Ticaret sicil müdürlüğü",
+  trade_registry_no: "Ticaret sicil no",
+  kep_address: "KEP adresi",
+  phone: "Telefon",
+  email: "E-posta",
+  address: "Açık adres",
+  province: "İl",
+  district: "İlçe",
+  postal_code: "Posta kodu",
+  sgk_workplace_no: "SGK işyeri sicil no",
+  nace_code: "NACE kodu",
+  hazard_class: "Tehlike sınıfı",
+};
+
+export const TENANT_PROFILE_SECTIONS: {
+  id: string;
+  title: string;
+  note: string;
+  fields: TenantProfileField[];
+}[] = [
+  {
+    id: "genel",
+    title: "Genel",
+    note: "Firmanızı tanıtan bilgiler.",
+    fields: ["sector", "founded_year", "website", "about"],
+  },
+  {
+    id: "ticari",
+    title: "Ticari bilgiler",
+    note: "Ticaret sicilindeki ve vergi levhanızdaki haliyle yazın.",
+    fields: [
+      "legal_name",
+      "company_type",
+      "tax_office",
+      "tax_no",
+      "mersis_no",
+      "trade_registry_office",
+      "trade_registry_no",
+    ],
+  },
+  {
+    id: "iletisim",
+    title: "İletişim ve adres",
+    note: "Merkez adresiniz ve firmaya ulaşılan kanallar.",
+    fields: ["phone", "email", "kep_address", "postal_code", "province", "district", "address"],
+  },
+  {
+    id: "isyeri",
+    title: "SGK ve iş güvenliği",
+    note: "Merkez işyerinin SGK tescilindeki bilgiler.",
+    fields: ["sgk_workplace_no", "nace_code", "hazard_class"],
+  },
+];
+
+export const TENANT_PROFILE_FIELDS = TENANT_PROFILE_SECTIONS.flatMap((s) => s.fields);
+
+/** What a screen shows for a stored value; null when the field is empty. */
+export function tenantProfileText(
+  field: TenantProfileField,
+  p: TenantProfileFields,
+): string | null {
+  const v = p[field];
+  if (v === null || v === undefined || v === "") return null;
+  const map: Partial<Record<TenantProfileField, Record<string, string>>> = {
+    sector: SECTORS,
+    company_type: COMPANY_TYPES,
+    hazard_class: HAZARD_CLASSES,
+  };
+  return map[field]?.[String(v)] ?? String(v);
+}

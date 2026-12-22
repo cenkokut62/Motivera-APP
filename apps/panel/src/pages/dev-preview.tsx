@@ -842,6 +842,7 @@ export function PreviewHome() {
       panel={panel}
       setup={{
         done: {
+          profile: true,
           organization: true,
           roles: true,
           employees: all,
