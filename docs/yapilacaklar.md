@@ -20,7 +20,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 2. Evrak: bölüm, lokasyon ve kişi hedefleme (yapıldı).
 3. Duyuru: lokasyon hedefleme, otomatik hatırlatma ve anket (yapıldı).
 4. İzin: saatlik ve yarım gün mazeret, analık izni (yapıldı).
-5. Masraf: tür başına limit, çoklu fiş, döviz (yapıldı). Bölüm başına aylık bütçe sırada: aşan talep reddedilmez, departman müdürüne gider.
+5. Masraf: tür başına limit, çoklu fiş, döviz, bölüm başına aylık bütçe (yapıldı).
 6. Zimmet: etiket boyutu, tutanağı Belgeler'e kaydetme.
 7. Süreçler: görev yorumu.
 8. Raporlar: kayıtlı ve zamanlanmış rapor.
@@ -96,7 +96,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 
 ## Doğrulanmamış (tarayıcıda ya da cihazda denenmedi)
 - Ortak giriş ve kayıt yalnızca örnek oturumla yerel önizlemede görüldü. Canlıda denenecek: gerçek hesapla giriş, şifre sıfırlama e-postasındaki bağlantının `panel.motivera.app/sifre-yenile` adresine gitmesi, kayıt ve doğrulama e-postası.
-- Masraf: şablonun seçicideki görünüşü, gerçek oturumla çok satırlı ve dövizli talep, onay ekranı, fişi açma. Saatlik görevin canlıda kurları doldurduğu.
+- Masraf: şablonun seçicideki görünüşü, gerçek oturumla çok satırlı ve dövizli talep, onay ekranı, fişi açma. Saatlik görevin canlıda kurları doldurduğu. Departman bütçesini kaydetme ve aşan talebin onay ekranı.
 - Yasal metinler sayfasının yeni tasarımı yalnızca geliştirme önizlemesinde görüldü; canlıda oturumlu panelde (yayınlama, sürüm geçmişi) denenmedi.
 - Abonelik sayfasındaki sözleşme onayı yalnızca örnek veriyle yerel önizlemede görüldü; canlıda gerçek Polar ödeme oturumuyla denenmedi.
 - Oturumlu panelde: duyuru oluşturma penceresi ve canlı önizleme, "Otomatik kutlamalar" kartı, "Zamanla" penceresi ve "Hatırlat", izin takvimi, mazeret ve ücretsiz izin şablonlarının seçicideki görünüşü, Profilim'de acil durum kişisi.
@@ -127,6 +127,6 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Zimmet tamamlandı: kalem, zimmet, teslim onayı, iade, kart sekmesi, ayrılan uyarısı, toplu ekleme (yapıştır ya da CSV, tek istekte hep ya da hiç), kategori önerisi, QR etiket sayfası ve teslim tutanağı (yazdırma penceresinden PDF kaydedilir). Kalanlar: etiketin boyutu firmaya göre ayarlanmıyor (2 sütun A4), QR yalnızca zimmet numarasını taşır (mobilde okutup kalemi açma yok), tutanak imzalı belge olarak Belgeler'e kaydedilmiyor.
 - Evrak kütüphanesi ilk parça yapıldı. Bölüm, lokasyon ve kişi hedefleme yapıldı (canlıda; oturumlu panelde denenmedi). Firma verisi kopyasında evrakın kimlere gösterildiği yok. Kalanlar: arşivdeki dosyaların silinmesi (saklama süresi KVKK kararı), zararlı yazılım taraması ve kota (kişi belgeleriyle ortak), DOCX desteği, sürüm karşılaştırma.
 - Evrak okundu/onay kayıtlarının saklama süresi (kişisel veri) KVKK avukatına sorulacak.
-- Masraf satırları, tür limiti ve döviz yapıldı. Kalanlar: bölüm bütçesi, KDV ayrımı, ödeme görevi (firma akışa ekler), muhasebe ya da bordro dışa aktarma, harcama kart/avans mahsubu.
+- Masraf satırları, tür limiti, döviz ve bölüm bütçesi yapıldı. Kalanlar: bütçenin ne kadarının kullanıldığını gösteren rapor, firma verisi kopyasında bölüm bütçeleri, KDV ayrımı, ödeme görevi (firma akışa ekler), muhasebe ya da bordro dışa aktarma, harcama kart/avans mahsubu.
 - Süreçler (işe giriş/çıkış listeleri) ilk parça yapıldı. Kalanlar: görev yorumu, dış sistem adımları (hesap kapatma, bordro bildirimi), mobilde Görevlerim ekranı.
 - Ürün turu (driver.js): kararlı `data-tour` bağlantı noktaları korunmalı.

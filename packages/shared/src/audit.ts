@@ -57,6 +57,7 @@ export const AUDIT_TABLES: Record<string, string> = {
   organizations: "Organizasyon",
   locations: "Lokasyon",
   departments: "Bölüm",
+  department_budgets: "Bölüm masraf bütçesi",
   teams: "Ekip",
   positions: "Pozisyon",
   employees: "Personel kartı",
