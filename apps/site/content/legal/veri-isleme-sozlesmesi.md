@@ -1,6 +1,6 @@
 ---
 title: Veri İşleme Sözleşmesi
-version: 1.2
+version: 1.3
 updated: 22 Aralık 2026
 ---
 
@@ -66,7 +66,7 @@ Motivera, Firma Verisi'ne ilişkin bir kişisel veri ihlalini öğrendiğinde bu
 
 ## 8. Sona erme: iade, silme ve anonimleştirme
 
-8.1. Sözleşme sona erdiğinde veya abonelik sonlandığında Kullanım Koşulları 5.5. maddesindeki kilitli dönem uygulanır: bu sürede Firma Sahibi, verisinin bir kopyasını Kullanım Koşulları 5.5'teki yolla isteyebilir.
+8.1. Sözleşme sona erdiğinde veya abonelik sonlandığında Kullanım Koşulları 5.5. maddesindeki kilitli dönem uygulanır: bu sürede Firma Sahibi, verisinin bir kopyasını Kullanım Koşulları 5.5'teki yolla alabilir.
 
 8.2. Kilitli dönemin bitiminden sonra kişisel veriler geri alınamaz biçimde anonimleştirilir. Firma'nın kilitli dönem içinde istediği kopya, anonimleştirmeden önce teslim edilir. Firma'nın hukuki saklama yükümlülükleri (ör. özlük, SGK ve vergi mevzuatı) Firma'nın kendi sorumluluğundadır; Firma, bu kayıtları kendi ortamında da saklamakla yükümlüdür.
 
