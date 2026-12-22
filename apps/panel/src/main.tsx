@@ -9,7 +9,7 @@ import { PoliciesPage } from "./pages/policies";
 import { ProfilePage } from "./pages/profile";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { Navigate, RouterProvider, createBrowserRouter } from "react-router";
+import { Navigate, RouterProvider, createBrowserRouter, useRouteError } from "react-router";
 import { App } from "./App";
 import { BillingPage } from "./pages/billing";
 import { EmployeeCardPage } from "./pages/employee-card";
@@ -22,7 +22,43 @@ import { RolesPage } from "./pages/roles";
 import { PanelLayout, TenantHome } from "./pages/tenant-home";
 import "./index.css";
 
+// After a deploy an open tab still points at old chunk names, which no longer exist (the server answers with
+// index.html). Reload once to pick up the new build; the flag stops a reload loop if the failure is something else.
+window.addEventListener("vite:preloadError", (e) => {
+  if (sessionStorage.getItem("chunk-reload")) return;
+  sessionStorage.setItem("chunk-reload", "1");
+  e.preventDefault();
+  window.location.reload();
+});
+window.addEventListener("load", () =>
+  setTimeout(() => sessionStorage.removeItem("chunk-reload"), 10_000),
+);
+
 // Slugless /dogrula and /sifre-yenile catch e-mail links whose redirect fell back to the site URL.
+/** A page chunk that no longer exists (new deploy) reloads once; any other error gets a plain message. */
+function RouteError() {
+  const err = useRouteError();
+  const stale =
+    err instanceof TypeError &&
+    /dynamically imported module|Importing a module script/i.test(err.message);
+  if (stale && !sessionStorage.getItem("chunk-reload")) {
+    sessionStorage.setItem("chunk-reload", "1");
+    window.location.reload();
+    return null;
+  }
+  return (
+    <main className="mx-auto flex max-w-md flex-col gap-2 p-10">
+      <h1 className="font-heading text-lg font-semibold">Sayfa yüklenemedi</h1>
+      <p className="text-sm text-foreground-muted">
+        Uygulama güncellenmiş olabilir. Sayfayı yenileyin; sorun sürerse bize bildirin.
+      </p>
+      <button className="self-start text-sm underline" onClick={() => window.location.reload()}>
+        Yenile
+      </button>
+    </main>
+  );
+}
+
 const router = createBrowserRouter([
   { path: "/", element: <App /> },
   { path: "/dogrula", element: <ConfirmEmailPage /> },
@@ -30,6 +66,7 @@ const router = createBrowserRouter([
   {
     path: "/:slug",
     element: <PanelLayout />,
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <TenantHome /> },
       { path: "roller", element: <RolesPage /> },
