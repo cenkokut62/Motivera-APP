@@ -5,8 +5,14 @@ export interface CalendarRow {
   to_date: string;
   half: boolean;
   pending: boolean;
+  /** Hours of an hourly leave, otherwise null. */
+  start_time?: string | null;
+  end_time?: string | null;
 }
-export type DayMark = "approved" | "pending" | "half";
+export interface DayMark {
+  kind: "approved" | "pending" | "part";
+  title: string;
+}
 export interface PersonRow {
   id: string;
   name: string;
@@ -38,8 +44,20 @@ export function buildRows(rows: CalendarRow[], year: number, month: number): Per
     for (let d = 1; d <= last; d++) {
       const iso = from.slice(0, 8) + String(d).padStart(2, "0");
       if (iso < r.from_date || iso > r.to_date) continue;
-      const mark: DayMark = r.pending ? "pending" : r.half ? "half" : "approved";
-      if (p.days[d - 1] !== "approved") p.days[d - 1] = mark;
+      const part = r.start_time ? `${r.start_time}–${r.end_time}` : r.half ? "Yarım gün" : "";
+      const mark: DayMark = r.pending
+        ? { kind: "pending", title: part ? `Onay bekliyor · ${part}` : "Onay bekliyor" }
+        : { kind: part ? "part" : "approved", title: part || "İzinli" };
+      const old = p.days[d - 1];
+      // Several hourly leaves can share a day: the title lists them all.
+      if (old?.kind === "approved") continue;
+      p.days[d - 1] =
+        old && mark.kind !== "approved"
+          ? {
+              kind: old.kind === "part" || mark.kind === "part" ? "part" : "pending",
+              title: `${old.title}, ${mark.title}`,
+            }
+          : mark;
     }
   }
   return [...by.values()].sort((a, b) => a.name.localeCompare(b.name, "tr"));

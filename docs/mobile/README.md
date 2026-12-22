@@ -296,6 +296,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-22** — Saatlik mazeret ve analık izni. `leave_calendar` satırlarına `start_time` ve `end_time` eklendi (`"10:00"` biçiminde metin; yalnızca saatlik izinde dolu, yoksa `null`; bitiş `"24:00"` olabilir). Mazeret izni formunda `tur` seçenekleri `Kişisel mazeret (tam gün)`, `(yarım gün)`, `(saatlik)` ile genişledi; `baslangic` ve `bitis` `list` alanlarıdır, `show_if` ile yalnızca saatlikte görünür ve zorunludur. Yeni akış şablonu `maternity_leave` (tek alan: `tarih`). Yeni alan tipi yok, geriye uyumlu.
+
 - **2026-12-22** — Web paneli girişi ve kaydı ortak adrese taşındı (`panel.motivera.app`, `/kayit`). `/v1/auth/login` ve `/v1/auth/recover` artık `slug` istemez. Mobil uçlar değişmedi, mobilde ek iş yok.
 
 - **2026-12-22** — Süreçler: işe giriş ya da ayrılış tarihi değişince bitmemiş görevlerin `due_on` değeri kayar. Uç ve alan değişmedi, mobilde ek iş yok.

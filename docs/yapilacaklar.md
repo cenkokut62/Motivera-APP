@@ -19,7 +19,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 1. Raporlar: bölüm ve kişi filtresi (yapıldı).
 2. Evrak: bölüm, lokasyon ve kişi hedefleme (yapıldı).
 3. Duyuru: lokasyon hedefleme, otomatik hatırlatma ve anket (yapıldı).
-4. İzin: saatlik ve yarım gün mazeret, anne doğum izni.
+4. İzin: saatlik ve yarım gün mazeret, analık izni (yapıldı).
 5. Masraf: tür başına limit ve bütçe, çoklu fiş, döviz.
 6. Zimmet: etiket boyutu, tutanağı Belgeler'e kaydetme.
 7. Süreçler: görev yorumu.
@@ -76,7 +76,10 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - **`security.txt`** 2027-12-01'de sona erer, tarih yenilenmeli; ilk dağıtımdan sonra canlı adreste açıldığı kontrol edilmeli.
 
 ## İzin
-- Saatlik ve yarım gün mazeret izni, anne doğum izni (hafta bazlı), raporlu izin.
+- Raporlu izin (KVKK kararı bekliyor). Evlat edinme (8 hafta), koruyucu aile ve engelli çocuk izinleri şablonda yok.
+- Analık izninde erken doğum ya da tarih değişikliği için uzatma akışı yok; onaylı talep değiştirilemez, ek süre yeni talep ister ve sınır her talepte ayrı hesaplanır.
+- Analık izni türünün yöneticiye ve izin yetkililerine görünmesi, aydınlatma metnine eklenmesi KVKK avukatına sorulacak.
+- Saatlik mazeret ve analık izni gerçek oturumla denenmedi. Ay sonunu aşan kişisel mazeretin tamamı başladığı aya yazılır.
 - Ücretsiz izinde ücret kesintisi hesaplanmıyor ve bordroya aktarılmıyor (bordro dışa aktarma fazı).
 - Şablonları daha önce kopyalayan firmalar "aynı tarihlerde başka talep yok" kuralından yoksun (şablon sonradan güncellendi). Mevcut akışlara kural eklemek için bir yardımcı ya da duyuru gerekir.
 - İzin yönetmeliği parametresi değişince geçmiş hakediş yeniden hesaplanır (hakediş saklanmıyor). Firmalar geçmiş görmek isterse hakediş satırları saklanmalı.
@@ -117,7 +120,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - "Bugün" kutlama bölümü (`celebrations`) ve kutlama bildirimi; `announcement_reminder` bildirimi; push `announcementId` ile doğrudan duyuruyu açmak.
 - `employee_personal` ilişkisini dizi ve nesne olarak okumak.
 - Şifre değiştirmede `sessionEnded` gelirse giriş ekranına yönlendirmek.
-- Yeni akış şablonları (mazeret izni, ücretsiz izin) mevcut talep formuyla çalışır; ek iş yok, yalnızca denenmeli.
+- Yeni akış şablonları (mazeret izni, saat alanlarıyla; analık izni; ücretsiz izin) mevcut talep formuyla çalışır; ek iş yok, yalnızca denenmeli.
 
 ## Sonraki modüller (karar dokümanı §20)
 - Zimmet tamamlandı: kalem, zimmet, teslim onayı, iade, kart sekmesi, ayrılan uyarısı, toplu ekleme (yapıştır ya da CSV, tek istekte hep ya da hiç), kategori önerisi, QR etiket sayfası ve teslim tutanağı (yazdırma penceresinden PDF kaydedilir). Kalanlar: etiketin boyutu firmaya göre ayarlanmıyor (2 sütun A4), QR yalnızca zimmet numarasını taşır (mobilde okutup kalemi açma yok), tutanak imzalı belge olarak Belgeler'e kaydedilmiyor.
