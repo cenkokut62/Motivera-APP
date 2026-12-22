@@ -773,7 +773,7 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
         (data ?? []) as {
           id: string;
           kind: string;
-          data: { decision?: string } | null;
+          data: { decision?: string; announcement_id?: string; celebration?: string } | null;
           tokens: string[];
           tenant_slug: string;
           run_id: string | null;
@@ -783,6 +783,8 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
         id: r.id,
         kind: r.kind,
         decision: r.data?.decision,
+        announcementId: r.data?.announcement_id,
+        celebration: r.data?.celebration,
         tokens: r.tokens,
         tenantSlug: r.tenant_slug,
         runId: r.run_id,

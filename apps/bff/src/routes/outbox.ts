@@ -34,6 +34,8 @@ export interface PushRow {
   id: string;
   kind: string;
   decision?: string;
+  announcementId?: string;
+  celebration?: string;
   tokens: string[];
   tenantSlug: string;
   runId: string | null;
@@ -55,7 +57,14 @@ export async function deliverPush(
         to,
         title: text[0],
         body: text[1],
-        data: { kind: row.kind, runId: row.runId, tenant: row.tenantSlug },
+        data: {
+          kind: row.kind,
+          runId: row.runId,
+          tenant: row.tenantSlug,
+          // announcement: opens that announcement; celebration: birthday | hire | anniversary
+          ...(row.announcementId ? { announcementId: row.announcementId } : {}),
+          ...(row.celebration ? { celebration: row.celebration } : {}),
+        },
       })),
     );
     for (const [i, r] of results.entries()) if (r === "dead") await deps.dropToken(row.tokens[i]!);
