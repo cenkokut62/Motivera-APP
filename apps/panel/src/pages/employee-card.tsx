@@ -92,6 +92,7 @@ import { CardRolesDialog, loadCardRoles, scopeLabel } from "./card-roles";
 import { SkillsSection } from "./skills-section";
 import { DisciplineSection } from "./discipline-section";
 import { DocumentsSection } from "./documents-section";
+import { AssetsSection } from "./assets-section";
 import { LeaveSection } from "./leave-section";
 import { PayrollSection } from "./payroll-section";
 import { SpecialSection } from "./special-section";
@@ -165,6 +166,7 @@ const SPECIAL_TAB = "saglik";
 const DISCIPLINE_TAB = "disiplin";
 const DOCUMENTS_TAB = "belgeler";
 const LEAVE_TAB = "izin";
+const ASSETS_TAB = "zimmet";
 const dateFmt = new Intl.DateTimeFormat("tr-TR", {
   day: "numeric",
   month: "long",
@@ -671,6 +673,7 @@ export function EmployeeCardView({
   const showDocuments =
     !isNew && (can("employees.documents.view") || can("employees.documents.edit"));
   const showLeave = !isNew && (can("employees.leave.view") || can("employees.leave.edit"));
+  const showAssets = !isNew && can("assets.manage");
   const tabIds = [
     ...groups.map((g) => g.id),
     ...(showPayroll ? [PAYROLL_TAB] : []),
@@ -678,6 +681,7 @@ export function EmployeeCardView({
     ...(showDiscipline ? [DISCIPLINE_TAB] : []),
     ...(showDocuments ? [DOCUMENTS_TAB] : []),
     ...(showLeave ? [LEAVE_TAB] : []),
+    ...(showAssets ? [ASSETS_TAB] : []),
   ];
   const asked = params.get("sekme");
   const tab = asked && tabIds.includes(asked) ? asked : tabIds[0]!;
@@ -1050,6 +1054,11 @@ export function EmployeeCardView({
                     İzin
                   </TabsTrigger>
                 )}
+                {showAssets && (
+                  <TabsTrigger value={ASSETS_TAB} icon={<Laptop />}>
+                    Zimmet
+                  </TabsTrigger>
+                )}
               </TabsList>
               {groups.map((g) => (
                 <TabsContent key={g.id} value={g.id}>
@@ -1088,6 +1097,11 @@ export function EmployeeCardView({
               {showLeave && (
                 <TabsContent value={LEAVE_TAB}>
                   <LeaveSection panel={panel} employeeId={employee.id} />
+                </TabsContent>
+              )}
+              {showAssets && (
+                <TabsContent value={ASSETS_TAB}>
+                  <AssetsSection employeeId={employee.id} />
                 </TabsContent>
               )}
               {showDiscipline && (
