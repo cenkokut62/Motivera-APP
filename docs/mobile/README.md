@@ -289,9 +289,11 @@ Taleplerim (`my_requests`, her satırda `request_timeline` geçmişi), Yeni tale
 
 ## Web paneli girişi (mobili etkilemez)
 
-Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
+Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. 2026-12-22'den beri giriş ortaktır: `login` ve `recover` gövdesinde `slug` yoktur, `login` yanıtında `tenant` yoktur; firma girişten sonra bulunur. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama e-postasındaki bağlantı `panel.motivera.app/{slug}/dogrula`, şifre sıfırlama e-postasındaki bağlantı `panel.motivera.app/sifre-yenile` sayfasına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-22** — Web paneli girişi ve kaydı ortak adrese taşındı (`panel.motivera.app`, `/kayit`). `/v1/auth/login` ve `/v1/auth/recover` artık `slug` istemez. Mobil uçlar değişmedi, mobilde ek iş yok.
 
 - **2026-12-22** — Süreçler: işe giriş ya da ayrılış tarihi değişince bitmemiş görevlerin `due_on` değeri kayar. Uç ve alan değişmedi, mobilde ek iş yok.
 

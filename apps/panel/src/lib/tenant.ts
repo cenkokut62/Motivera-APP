@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { BFF_URL } from "./supabase";
+import { BFF_URL, supabase } from "./supabase";
 
-/** Tenant name for the sign-in pages: string, null (no such tenant) or undefined (loading / offline). */
+/** Tenant name for the e-mail link pages: string, null (no such tenant) or undefined (loading / offline). */
 export function useTenantName(slug: string | undefined) {
   const [name, setName] = useState<string | null | undefined>(undefined);
   useEffect(() => {
@@ -16,4 +16,22 @@ export function useTenantName(slug: string | undefined) {
     return () => ctrl.abort();
   }, [slug]);
   return name;
+}
+
+export type PanelTenant = { slug: string; name: string };
+
+/** Tenants whose panel the signed-in person may open; null when the lookup failed. */
+export async function myPanels(): Promise<PanelTenant[] | null> {
+  const { data, error } = await supabase
+    .from("tenants")
+    .select("slug, name")
+    .order("name")
+    .returns<PanelTenant[]>();
+  if (error) return null;
+  // RLS lists every membership; only those with panel.access open (CLAUDE.md rule 5).
+  const checks = await Promise.all(
+    data.map((t) => supabase.rpc("panel_access", { p_slug: t.slug }).maybeSingle()),
+  );
+  if (checks.some((c) => c.error)) return null;
+  return data.filter((_, i) => checks[i]!.data);
 }

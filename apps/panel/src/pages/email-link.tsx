@@ -40,11 +40,9 @@ export function ConfirmEmailPage() {
           {busy ? "Doğrulanıyor…" : "E-postamı doğrula"}
         </Button>
       )}
-      {slug && (
-        <Link to={`/${slug}/giris`} className={`self-start text-sm ${linkClass}`}>
-          Girişe git
-        </Link>
-      )}
+      <Link to="/" className={`self-start text-sm ${linkClass}`}>
+        Girişe git
+      </Link>
     </AuthLayout>
   );
 }
@@ -101,11 +99,9 @@ export function ResetPasswordPage() {
       {alert ? (
         <>
           <FormAlert>{alert}</FormAlert>
-          {slug && (
-            <Link to={`/${slug}/sifremi-unuttum`} className={`self-start text-sm ${linkClass}`}>
-              Yeni bağlantı iste
-            </Link>
-          )}
+          <Link to="/sifremi-unuttum" className={`self-start text-sm ${linkClass}`}>
+            Yeni bağlantı iste
+          </Link>
         </>
       ) : (
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">

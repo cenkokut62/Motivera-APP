@@ -1,5 +1,3 @@
-"use client";
-
 import {
   EMPLOYEE_RANGES,
   REFERRAL_SOURCES,
@@ -22,21 +20,11 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Turnstile,
+  type TurnstileHandle,
 } from "@motivera/ui";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
-
-const BFF_URL = process.env.NEXT_PUBLIC_BFF_URL ?? "https://api.motivera.app";
-const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
-
-type Turnstile = {
-  render: (el: HTMLElement, opts: Record<string, unknown>) => string;
-  reset: (id: string) => void;
-};
-declare global {
-  interface Window {
-    turnstile?: Turnstile;
-  }
-}
+import { BFF_URL, SITE_URL, TURNSTILE_SITE_KEY } from "../lib/supabase";
 
 type Form = Omit<
   SignupInput,
@@ -74,8 +62,7 @@ export function SignupForm() {
   const [slugStatus, setSlugStatus] = useState<"idle" | "checking" | "free" | "taken">("idle");
   const [submitting, setSubmitting] = useState(false);
   const [doneEmail, setDoneEmail] = useState<string | null>(null);
-  const turnstileRef = useRef<HTMLDivElement>(null);
-  const widgetId = useRef<string | null>(null);
+  const turnstile = useRef<TurnstileHandle>(null);
   // Bumped after a failed submit: move to the first error once it has rendered.
   const [focusTick, setFocusTick] = useState(0);
   useEffect(() => {
@@ -90,24 +77,11 @@ export function SignupForm() {
     setErrors((e) => ({ ...e, [key]: undefined, form: undefined }));
   };
 
-  // Turnstile (doc §16). Loaded only on this page; Cloudflare sees the visitor IP (KVKK note in doc §17).
-  useEffect(() => {
-    const render = () => {
-      if (!window.turnstile || !turnstileRef.current || widgetId.current) return;
-      widgetId.current = window.turnstile.render(turnstileRef.current, {
-        sitekey: TURNSTILE_SITE_KEY,
-        language: "tr",
-        callback: (token: string) => set("turnstileToken", token),
-        "expired-callback": () => set("turnstileToken", ""),
-      });
-    };
-    if (window.turnstile) return render();
-    const script = document.createElement("script");
-    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-    script.async = true;
-    script.onload = render;
-    document.head.appendChild(script);
-  }, []);
+  // Not set(): the reset after a failed submit would clear the server's message.
+  const onToken = (token: string) => {
+    setForm((f) => ({ ...f, turnstileToken: token }));
+    if (token) setErrors((e) => ({ ...e, turnstileToken: undefined }));
+  };
 
   // Slug follows the company name until the user edits it, then availability is checked.
   useEffect(() => {
@@ -176,10 +150,7 @@ export function SignupForm() {
       });
     } finally {
       setSubmitting(false);
-      // Turnstile tokens are single-use.
-      if (widgetId.current) window.turnstile?.reset(widgetId.current);
-      // Not set(): that clears errors, and the server's message must stay visible.
-      setForm((f) => ({ ...f, turnstileToken: "" }));
+      turnstile.current?.reset();
       setFocusTick((t) => t + 1);
     }
   }
@@ -371,7 +342,7 @@ export function SignupForm() {
             error={errors.acceptTerms}
           >
             <a
-              href="/kullanim-kosullari"
+              href={`${SITE_URL}/kullanim-kosullari`}
               target="_blank"
               className="font-medium text-primary underline underline-offset-4"
             >
@@ -379,7 +350,7 @@ export function SignupForm() {
             </a>
             &apos;nı okudum, kabul ediyorum. Kullanım Koşulları,{" "}
             <a
-              href="/veri-isleme-sozlesmesi"
+              href={`${SITE_URL}/veri-isleme-sozlesmesi`}
               target="_blank"
               className="font-medium text-primary underline underline-offset-4"
             >
@@ -391,7 +362,7 @@ export function SignupForm() {
           <p className="text-sm text-foreground-muted">
             Kişisel verilerinizin nasıl işlendiği{" "}
             <a
-              href="/kvkk-aydinlatma"
+              href={`${SITE_URL}/kvkk-aydinlatma`}
               target="_blank"
               className="font-medium text-primary underline underline-offset-4"
             >
@@ -399,7 +370,7 @@ export function SignupForm() {
             </a>
             &apos;nde, çerez kullanımı{" "}
             <a
-              href="/cerez-politikasi"
+              href={`${SITE_URL}/cerez-politikasi`}
               target="_blank"
               className="font-medium text-primary underline underline-offset-4"
             >
@@ -427,7 +398,7 @@ export function SignupForm() {
         </div>
 
         <div className="flex flex-col gap-2 sm:col-span-2">
-          <div ref={turnstileRef} className="min-h-[65px]" />
+          <Turnstile ref={turnstile} siteKey={TURNSTILE_SITE_KEY} onToken={onToken} />
           {errors.turnstileToken && (
             <p role="alert" className="text-sm text-danger">
               {errors.turnstileToken}
@@ -446,9 +417,6 @@ export function SignupForm() {
         >
           {submitting ? "Hesabınız açılıyor…" : "Ücretsiz denemeyi başlat"}
         </Button>
-        <p className="text-sm text-foreground-muted">
-          Zaten hesabınız var mı? Firmanızın panel adresinden giriş yapın.
-        </p>
       </div>
     </form>
   );

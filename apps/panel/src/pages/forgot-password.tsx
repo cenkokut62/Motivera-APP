@@ -1,15 +1,11 @@
 import { recoverSchema } from "@motivera/shared";
 import { useRef, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link } from "react-router";
 import { TURNSTILE_SITE_KEY, bffPost } from "../lib/supabase";
-import { useTenantName } from "../lib/tenant";
 import { Button, Input, Turnstile, type TurnstileHandle } from "@motivera/ui";
 import { AuthLayout, Field, FormAlert, linkClass } from "../lib/ui";
-import { UnknownTenant } from "./login";
 
 export function ForgotPasswordPage() {
-  const { slug = "" } = useParams();
-  const tenantName = useTenantName(slug);
   const turnstile = useRef<TurnstileHandle>(null);
   const [email, setEmail] = useState("");
   const [token, setToken] = useState("");
@@ -21,7 +17,7 @@ export function ForgotPasswordPage() {
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setAlert(null);
-    const parsed = recoverSchema.safeParse({ email, slug, turnstileToken: token });
+    const parsed = recoverSchema.safeParse({ email, turnstileToken: token });
     if (!parsed.success) {
       const next: Record<string, string> = {};
       for (const issue of parsed.error.issues) next[String(issue.path[0])] ??= issue.message;
@@ -40,10 +36,8 @@ export function ForgotPasswordPage() {
     setAlert("Bağlantı kurulamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.");
   }
 
-  if (tenantName === null) return <UnknownTenant />;
-
   return (
-    <AuthLayout tenantName={tenantName} title="Şifremi unuttum">
+    <AuthLayout title="Şifremi unuttum">
       {sentTo ? (
         <FormAlert tone="success">
           <span className="font-medium">{sentTo}</span> adresine kayıtlı bir hesap varsa şifre
@@ -80,7 +74,7 @@ export function ForgotPasswordPage() {
           </Button>
         </form>
       )}
-      <Link to={`/${slug}/giris`} className={`self-start text-sm ${linkClass}`}>
+      <Link to="/" className={`self-start text-sm ${linkClass}`}>
         Girişe dön
       </Link>
     </AuthLayout>

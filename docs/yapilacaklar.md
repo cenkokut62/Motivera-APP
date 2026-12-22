@@ -1,6 +1,6 @@
 # Yapılacaklar defteri
 
-Bu dosya geliştirme sırasında bilerek ertelenen, denenmeden bırakılan ve karar bekleyen işlerin tek listesidir. Karar dokümanı (`karar-dokumani.md`) geçerli kaynaktır; burada karar yoktur, yalnızca iş listesi vardır. "Açık Kararlar" bölümüne dokunulmaz. Bir iş yapılınca satır silinir ya da "Yapıldı" bölümüne taşınır. Son güncelleme: 2026-12-22 (yol haritası eklendi).
+Bu dosya geliştirme sırasında bilerek ertelenen, denenmeden bırakılan ve karar bekleyen işlerin tek listesidir. Karar dokümanı (`karar-dokumani.md`) geçerli kaynaktır; burada karar yoktur, yalnızca iş listesi vardır. "Açık Kararlar" bölümüne dokunulmaz. Bir iş yapılınca satır silinir ya da "Yapıldı" bölümüne taşınır. Son güncelleme: 2026-12-22 (yol haritası ortak girişle birlikte yenilendi).
 
 ## Yol haritası (2026-12-22)
 Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olandır; tarayıcı ve cihaz doğrulaması aşağıdaki "Doğrulanmamış" bölümünde ayrı izlenir. Bordro (dışa aktarma, ücret kesintisi, bordro bildirimi) uzun vadeli beklemeye alındı; hiçbir sıraya girmez.
@@ -12,25 +12,36 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - Faz 5 (kısmen): paketler ve Polar aboneliği, koltuk senkronu, SMS sağlayıcısı (İleti Merkezi), kurulum sihirbazı, yasal metinlerin tam seti (1.2), faturanın Polar üzerinden kesilmesi (muhasebeci teyitli).
 - Faz 6 (kısmen): disiplin, zimmet, evrak kütüphanesi, masraf, işe giriş/çıkış listeleri (Süreçler), Özet ekranı, Raporlar (CSV). Bordro hariç.
 
-**1. Sıra: mevcut işi doğrula ve sağlamlaştır** (kod yazmadan risk azaltır)
-- Oturumlu panelde ve gerçek cihazda "Doğrulanmamış" listesini gez; bulunan hataları küçük PR'larla düzelt. Duyuru, zimmet, evrak, Süreçler, Raporlar ve masraf seçicisi en çok bekleyenler.
-- Her dağıtım sonrası açık sekmeler için sayfa yenileme düzeltmesi (PR #130) HQ ve site için de gerekip gerekmediğine bak.
-- Mobil ekiple ortak: devredilenler listesi (aşağıda) ve yeni bildirim türleri (`asset_assigned`, `document_*`, `checklist_task`, `checklist_overdue`).
+- Faz 6'ya eklenenler: Süreçler'de tarihe göre kayan görevler, izin kullanımı ve para talebi raporları (tarih aralıklı), firma ve HQ denetim ekranları, firma verisinin kopyası, anonimleştirme.
+- Ortak giriş ve kayıt (`panel.motivera.app`, `/kayit`): firma adresi bilmeden giriş.
 
-**2. Sıra: Faz 5'i kapat (satışa hazırlık; çoğu dış cevap ister)**
-- Paket isimleri ve fiyatlar (açık karar 3).
-- Aşağıdaki "İlk müşteri verisinden önce" listesi.
-- KVKK avukatı görüşmesi (açık karar 4): saklama süreleri (duyuru okundu, evrak onayı, bildirim, kutlama), özel nitelikli veri yeniden rızası, aydınlatma metni güncellemesi, raporlu izin.
-- Hostinger planı sınırları (açık karar 6), Sentry kurulumu ve izleme, demo firma, ilk müşteriden önce yedek geri yükleme denemesi, tanıtım sitesi ve Spechy sesli hat durumu (bu oturumda doğrulanmadı).
+**1. Sıra: doğrula ve koru** (yeni özellikten önce)
+- Yeni yedek: son yedek 2026-12-14 tarihli, metinlerdeki 14 günlük sınır 2026-12-28'de dolar. Kullanıcı terminalde `pnpm db:backup` çalıştırır. Ardından geri yükleme denemesi.
+- Ortak girişi canlıda dene: giriş, şifre sıfırlama e-postası, yeni kayıt ve doğrulama e-postası.
+- "Doğrulanmamış" listesini oturumlu panelde ve gerçek cihazda gez; bulunan hatalar küçük PR'larla düzelir.
+- Yeni sürüm sonrası açık sekmede sayfa yenileme (PR #130) HQ için de gerekli mi, bak.
 
-**3. Sıra: Faz 6'yı tamamla (yalnızca bordro dışı)**
-- Evrak ve duyuru: bölüm ve kişi hedefleme, ek dosya, zararlı yazılım taraması ve kota (kişi belgeleriyle ortak, saklama süresi kararı gerekir), duyuruda anket.
-- Zimmet: etiket boyutu ayarı, imzalı tutanağı Belgeler'e kaydetme.
-- Masraf: tür başına limit ve bütçe, çoklu fiş, döviz. Raporlar: bölüm ve kişi filtresi, kayıtlı ve zamanlanmış rapor.
-- İzin: saatlik ve yarım gün mazeret, anne doğum izni, raporlu izin (KVKK kararından sonra).
+**2. Sıra: satışa hazırlık, dış cevap beklemeyen kod**
+- Tanıtım sitesi: ana sayfa hâlâ "Motivera hazırlanıyor" yer tutucusu; ürün, özellik, fiyat ve iletişim sayfaları yok. Fiyat bölümü açık karar 3'ü bekler.
+- Firma profili: panel adresini (slug) değiştirme ve eski adresten yönlendirme, firma logosu. Kayıt formu adresin "daha sonra değiştirilebileceğini" söylüyor ama ekranı yok.
+- Hata izleme (Sentry; hesabı ve DSN'i kullanıcı açar) ve betik kaynaklarını sınırlayan CSP.
+- Demo firma ve ürün turu (driver.js).
+- HQ denetim kayıtlarında CSV.
 
-**4. Sıra: Faz 7 (büyüme, henüz başlamadı)**
-Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış kurma, white-label. Önce 2. sıradaki ticari engeller çözülmeli.
+**3. Sıra: Faz 6 kalanları (bordro dışı), dış cevap beklemez**
+- Raporlar: bölüm ve kişi filtresi; sonra kayıtlı ve zamanlanmış rapor.
+- Duyuru ve evrak: ekip, lokasyon, bölüm ve kişi hedefleme; okunmayana otomatik hatırlatma; anket.
+- İzin: saatlik ve yarım gün mazeret, anne doğum izni.
+- Masraf: tür başına limit ve bütçe, çoklu fiş, döviz. Zimmet: etiket boyutu, tutanağı Belgeler'e kaydetme.
+
+**Dış cevap bekleyenler** (cevap gelince 2. sıraya girer)
+- KVKK avukatı: saklama süreleri ve süresi dolanı anonimleştiren görev, özel nitelikli veri yeniden rızası, aydınlatma metni, raporlu izin, dosya eklerinin saklanması.
+- Ticari kararlar: paket isimleri ve fiyatlar (açık karar 3), Hostinger planı (açık karar 6), SLA.
+- Resmî işler: ETBİS ve İYS kayıtları, yurt dışı aktarım sözleşmeleri.
+- Mobil ekip: devredilenler listesi ve yeni bildirim türleri (`asset_assigned`, `document_*`, `checklist_task`, `checklist_overdue`).
+
+**Sonra: Faz 7 (başlamadı)**
+Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış kurma, white-label. Bordro uzun vadeli beklemede.
 
 ## Karar veya dış cevap bekleyenler
 - **Yasal metinlerin avukat onayı (2026-12-22):** Sürüm 1.2 (11 sayfa) ve firma şablonları hukuk danışmanı gözden geçirmeden nihai değildir. Sorulacaklar: (1) yurt dışı aktarım dayanağı ve standart sözleşme bildiriminin kimde olduğu, (2) mesafeli satışta Polar satıcı, Motivera hizmet sağlayıcı kurgusu ve tüketici istisnaları, (3) çalışanın mobilde aydınlatma metnini "kabul etmesi" yerine okundu kaydı mı tutulmalı, (4) özel nitelikli veride açık rıza yerine m.6/3 istihdam bendi, (5) VERBİS yükümlülüğü (eşikler yalnızca ikincil kaynaktan görüldü), (6) saklama süreleri, (7) `/guvenlik` 6. bölümdeki iyi niyetli araştırma beyanı, (8) 5651 sayılı Kanun bakımından Motivera'nın konumu.
@@ -72,6 +83,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Okunmayanlara otomatik hatırlatma (şimdi yalnızca yöneticinin elle hatırlatması var).
 
 ## Doğrulanmamış (tarayıcıda ya da cihazda denenmedi)
+- Ortak giriş ve kayıt yalnızca örnek oturumla yerel önizlemede görüldü. Canlıda denenecek: gerçek hesapla giriş, şifre sıfırlama e-postasındaki bağlantının `panel.motivera.app/sifre-yenile` adresine gitmesi, kayıt ve doğrulama e-postası.
 - Masraf şablonlarının seçicideki görünüşü ve telefondan fatura yükleyerek talep.
 - Yasal metinler sayfasının yeni tasarımı yalnızca geliştirme önizlemesinde görüldü; canlıda oturumlu panelde (yayınlama, sürüm geçmişi) denenmedi.
 - Abonelik sayfasındaki sözleşme onayı yalnızca örnek veriyle yerel önizlemede görüldü; canlıda gerçek Polar ödeme oturumuyla denenmedi.

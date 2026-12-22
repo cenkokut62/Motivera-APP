@@ -8,6 +8,11 @@ const config: NextConfig = {
   // Workspace package ships TypeScript source.
   transpilePackages: ["@motivera/shared", "@motivera/ui"],
   poweredByHeader: false,
+  // Signup and sign-in live on the panel.
+  redirects: async () => [
+    { source: "/kayit", destination: "https://panel.motivera.app/kayit", permanent: true },
+    { source: "/giris", destination: "https://panel.motivera.app", permanent: true },
+  ],
   headers: async () => [
     {
       source: "/:path*",

@@ -43,7 +43,7 @@ export const EMAIL_TEMPLATES = {
       lockedUntil: { label: "Kilidin açılacağı zaman", example: "14.12.2026 15:30" },
       resetUrl: {
         label: "Şifre sıfırlama sayfası",
-        example: "https://panel.motivera.app/kaya-tekstil/sifremi-unuttum",
+        example: "https://panel.motivera.app/sifremi-unuttum",
       },
     },
     subject: "Motivera hesabınızda hatalı giriş denemeleri",

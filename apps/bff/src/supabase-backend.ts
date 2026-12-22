@@ -233,12 +233,16 @@ export function createSupabaseAuthBackend(
       if (error) throw error;
     },
 
-    async panelAccess(accessToken, slug) {
-      const { data, error } = await publicClient(accessToken)
-        .rpc("panel_access", { p_slug: slug })
-        .maybeSingle();
+    async hasPanel(accessToken) {
+      const client = publicClient(accessToken);
+      // RLS: the person's own tenants; panel_access then checks panel.access in each.
+      const { data, error } = await client.from("tenants").select("slug");
       if (error) throw error;
-      return (data as { tenant_name: string } | null)?.tenant_name ?? null;
+      const checks = await Promise.all(
+        data.map((t) => client.rpc("panel_access", { p_slug: t.slug }).maybeSingle()),
+      );
+      for (const c of checks) if (c.error) throw c.error;
+      return checks.some((c) => c.data);
     },
 
     async hqAccess(accessToken) {

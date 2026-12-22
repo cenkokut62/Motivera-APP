@@ -1,6 +1,4 @@
 import {
-  hqLoginSchema,
-  hqRecoverSchema,
   loginSchema,
   mobileLoginSchema,
   recoverSchema,
@@ -68,8 +66,8 @@ export interface AuthBackend {
     codeHash: string,
   ): Promise<{ userId: string; phone: string; tenantName: string } | null>;
   markNotified(userId: string, error: "send_failed" | null, smsOrderId?: string): Promise<void>;
-  /** The tenant name when this session has panel.access in the tenant, else null. */
-  panelAccess(accessToken: string, slug: string): Promise<string | null>;
+  /** Whether this session has panel.access in at least one tenant. */
+  hasPanel(accessToken: string): Promise<boolean>;
   /** Whether this session's user is HQ staff (2FA comes after, in the HQ app). */
   hqAccess(accessToken: string): Promise<boolean>;
   /** The signed-in account behind a session token (e-mail, or phone without "+"), else null. */
@@ -196,32 +194,24 @@ export function authRoutes(
   app.post("/login", async (c) => {
     const parsed = loginSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
-    const { slug } = parsed.data;
-    const result = await signInWithLock(
-      c,
-      parsed.data,
-      `${panelUrl}/${slug}/sifremi-unuttum`,
-      true,
-    );
+    const result = await signInWithLock(c, parsed.data, `${panelUrl}/sifremi-unuttum`, true);
     if (result instanceof Response) return result;
     // Correct temporary code: no session until the person sets their own password.
     if ("ticket" in result) return c.json({ status: "set_password", ticket: result.ticket });
 
-    const tenantName = await backend!.panelAccess(result.accessToken, slug);
-    if (!tenantName) {
-      // Valid account, but not a panel user of this tenant: end the session we just opened.
+    if (!(await backend!.hasPanel(result.accessToken))) {
+      // Valid account, but not a panel user of any tenant: end the session we just opened.
       await backend!.signOut(result.accessToken).catch(() => undefined);
       return c.json({ error: "no_access" }, 403);
     }
     return c.json({
       session: { access_token: result.accessToken, refresh_token: result.refreshToken },
-      tenant: { name: tenantName },
     });
   });
 
   // HQ: the session is aal1 here; the HQ app asks for the TOTP code before anything loads.
   app.post("/hq/login", async (c) => {
-    const parsed = hqLoginSchema.safeParse(await c.req.json().catch(() => null));
+    const parsed = loginSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
     const result = await signInWithLock(c, parsed.data, `${hqUrl}/sifremi-unuttum`);
     if (result instanceof Response) return result;
@@ -398,11 +388,11 @@ export function authRoutes(
   app.post("/recover", async (c) => {
     const parsed = recoverSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
-    return recover(c, parsed.data, `${panelUrl}/${parsed.data.slug}`);
+    return recover(c, parsed.data, panelUrl);
   });
 
   app.post("/hq/recover", async (c) => {
-    const parsed = hqRecoverSchema.safeParse(await c.req.json().catch(() => null));
+    const parsed = recoverSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
     return recover(c, parsed.data, hqUrl);
   });

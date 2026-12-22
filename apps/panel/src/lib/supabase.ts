@@ -10,6 +10,9 @@ export const supabase = createClient(
 
 export const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY ?? "";
 
+/** Legal texts live on the public site. */
+export const SITE_URL = "https://motivera.app";
+
 export const BFF_URL = import.meta.env.VITE_BFF_URL || "https://api.motivera.app";
 
 /** POST to the BFF; network failures come back as { error: "network" }. */
