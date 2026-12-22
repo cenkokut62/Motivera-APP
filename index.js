@@ -37537,6 +37537,51 @@ function polarWebhookRoutes(secret, backend, now) {
 
 // src/routes/cron.ts
 import { timingSafeEqual as timingSafeEqual2 } from "node:crypto";
+
+// src/exchange-rates.ts
+var WINDOW_DAYS = 120;
+var PER_RUN = 10;
+var istanbulDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" });
+function parseBulletin(xml, day2) {
+  const [y, m, d] = day2.split("-");
+  if (!new RegExp(`<Tarih_Date[^>]*\\sTarih="${d}\\.${m}\\.${y}"`).test(xml)) return null;
+  const rates = {};
+  for (const [, code, body] of xml.matchAll(
+    /<Currency\s[^>]*CurrencyCode="([A-Z]{3})"[^>]*>([\s\S]*?)<\/Currency>/g
+  )) {
+    const unit = Number(/<Unit>\s*([\d.]+)\s*<\/Unit>/.exec(body)?.[1]);
+    const selling = Number(/<ForexSelling>\s*([\d.]+)\s*<\/ForexSelling>/.exec(body)?.[1]);
+    if (unit > 0 && selling > 0) rates[code] = Number((selling / unit).toFixed(6));
+  }
+  return rates.USD ? rates : null;
+}
+async function refreshRates(backend, now = /* @__PURE__ */ new Date(), fetchFn = fetch) {
+  const today = istanbulDay.format(now);
+  const days = Array.from(
+    { length: WINDOW_DAYS },
+    (_, i) => new Date(Date.parse(today) - i * 864e5).toISOString().slice(0, 10)
+  ).filter((d) => ![0, 6].includes(new Date(d).getUTCDay()));
+  const known = new Set(await backend.rateDays(days.at(-1)));
+  let saved = 0;
+  for (const day2 of days.filter((d) => !known.has(d)).slice(0, PER_RUN)) {
+    const [y, m, d] = day2.split("-");
+    const res = await fetchFn(`https://www.tcmb.gov.tr/kurlar/${y}${m}/${d}${m}${y}.xml`, {
+      signal: AbortSignal.timeout(1e4)
+    });
+    if (res.status === 404) {
+      if (day2 === today) continue;
+      await backend.saveRates(day2, {});
+    } else {
+      const rates = res.ok ? parseBulletin(await res.text(), day2) : null;
+      if (!rates) throw new Error(`tcmb ${day2}: ${res.status}`);
+      await backend.saveRates(day2, rates);
+    }
+    saved++;
+  }
+  return saved;
+}
+
+// src/routes/cron.ts
 var day = new Intl.DateTimeFormat("tr-TR", {
   day: "numeric",
   month: "long",
@@ -37548,7 +37593,7 @@ function sameSecret(given, secret) {
   const b = Buffer.from(secret);
   return a.length === b.length && timingSafeEqual2(a, b);
 }
-function cronRoutes(secret, backend, sendMail, panelUrl, polar = null) {
+function cronRoutes(secret, backend, sendMail, panelUrl, polar = null, updateRates = refreshRates) {
   const app2 = new Hono3();
   app2.post("/lifecycle", async (c) => {
     if (!secret || !backend || !sendMail) return c.json({ error: "unavailable" }, 503);
@@ -37594,7 +37639,11 @@ function cronRoutes(secret, backend, sendMail, panelUrl, polar = null) {
       console.error("cron files: delete failed", err.message);
       return null;
     });
-    return c.json({ sent, failed, seats, filesRemoved });
+    const rateDays = await updateRates(backend).catch((err) => {
+      console.error("cron rates: update failed", err.message);
+      return null;
+    });
+    return c.json({ sent, failed, seats, filesRemoved, rateDays });
   });
   return app2;
 }
@@ -38388,7 +38437,8 @@ function createApp(deps) {
       deps.lifecycle ?? null,
       deps.sendMail,
       deps.panelUrl,
-      deps.polar ?? null
+      deps.polar ?? null,
+      deps.updateRates
     )
   );
   app2.route(
@@ -47250,6 +47300,15 @@ function createSupabaseLifecycleBackend(url2, secretKey) {
         subscriptionId: r.polar_subscription_id,
         seats: r.seats
       }));
+    },
+    async rateDays(since) {
+      const { data, error: error62 } = await admin.from("exchange_rates").select("day").gte("day", since);
+      if (error62) throw error62;
+      return (data ?? []).map((r) => r.day);
+    },
+    async saveRates(day2, rates) {
+      const { error: error62 } = await admin.from("exchange_rates").upsert({ day: day2, rates });
+      if (error62) throw error62;
     }
   };
 }
