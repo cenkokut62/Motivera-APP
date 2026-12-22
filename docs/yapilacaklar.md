@@ -3,6 +3,8 @@
 Bu dosya geliştirme sırasında bilerek ertelenen, denenmeden bırakılan ve karar bekleyen işlerin tek listesidir. Karar dokümanı (`karar-dokumani.md`) geçerli kaynaktır; burada karar yoktur, yalnızca iş listesi vardır. "Açık Kararlar" bölümüne dokunulmaz. Bir iş yapılınca satır silinir ya da "Yapıldı" bölümüne taşınır. Son güncelleme: 2026-12-22.
 
 ## Karar veya dış cevap bekleyenler
+- **Yasal metinlerin avukat onayı (2026-12-22):** Site metinleri (sürüm 1.1), veri işleme sözleşmesi ve firma şablonları hazırlandı; hukuk danışmanı gözden geçirmeden nihai değildir. Özellikle: (1) yurt dışı aktarım mekanizması ve standart sözleşme bildiriminin kimde olduğu (veri işleme sözleşmesi 7.3), (2) kullanım koşulları 12. maddede "Aydın Mahkemeleri" yazıyor, şirket Fethiye/Muğla'da; yetki yeri teyit edilmeli, (3) çalışanın mobilde aydınlatma metnini "kabul etmesi" Tebliğ'e göre aydınlatmanın onaya bağlanmaması ilkesiyle uyumlu mu (okundu kaydı mı tutulmalı), (4) özel nitelikli veride açık rıza yerine m.6/3 istihdam bendi, (5) VERBİS kayıt yükümlülüğü Motivera için güncel eşiklerle (arama kaynakları 100 milyon TL ve 50 çalışan eşiğini 2024'e kadar gösteriyor; Aralık 2026 durumu doğrulanmadı), (6) saklama süreleri (5510, 4857, 6331, vergi mevzuatı) doğrulanmadığı için metinlerde sayı yok, "ilgili mevzuattaki süre" deniyor.
+- **SLA:** Erişilebilirlik oranı, destek saatleri ve tazminat ticari karardır; verilmeden SLA metni yazılmayacak.
 - **Özel nitelikli veri rızası:** Yeni bir rıza metninin yeniden rıza gerektirip gerektirmediği KVKK avukatına sorulacak. Cevap gelene kadar arka uçta rıza davranışı değişmez.
 - **Duyuru okundu kayıtlarının saklama süresi:** Kimin ne zaman okuduğu kişisel veridir; süre hukuki karardır. Karar dokümanı §20 saklama listesine girecek.
 - **Kutlama bildirimlerinin saklaması:** Şimdilik diğer bildirimlerle aynı (90 gün); KVKK değerlendirmesine girdi olarak verilecek. Doğum tarihi yalnızca gün ve ay olarak kullanılıyor.
@@ -28,6 +30,7 @@ Bu dosya geliştirme sırasında bilerek ertelenen, denenmeden bırakılan ve ka
 
 ## Doğrulanmamış (tarayıcıda ya da cihazda denenmedi)
 - Masraf şablonlarının seçicideki görünüşü ve telefondan fatura yükleyerek talep.
+- Yasal metinler sayfasının yeni tasarımı yalnızca geliştirme önizlemesinde görüldü; canlıda oturumlu panelde (yayınlama, sürüm geçmişi) denenmedi.
 - Oturumlu panelde: duyuru oluşturma penceresi ve canlı önizleme, "Otomatik kutlamalar" kartı, "Zamanla" penceresi ve "Hatırlat", izin takvimi, mazeret ve ücretsiz izin şablonlarının seçicideki görünüşü, Profilim'de acil durum kişisi.
 - Zimmet sayfası ve çalışan kartı Zimmet sekmesi oturumlu panelde; `asset_assigned` push'u cihazda.
 - Evrak sayfası (yükleme, sürüm, rapor, onay, PDF açma) oturumlu panelde; `document_ack` push'u cihazda.

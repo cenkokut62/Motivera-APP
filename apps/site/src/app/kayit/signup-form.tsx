@@ -377,7 +377,15 @@ export function SignupForm() {
             >
               Kullanım Koşulları
             </a>
-            &apos;nı okudum, kabul ediyorum.
+            &apos;nı okudum, kabul ediyorum. Kullanım Koşulları,{" "}
+            <a
+              href="/veri-isleme-sozlesmesi"
+              target="_blank"
+              className="font-medium text-primary underline underline-offset-4"
+            >
+              Veri İşleme Sözleşmesi
+            </a>
+            &apos;ni de kapsar.
           </Check>
           {/* KVKK notice is informational only: never bundled into an "accept" checkbox. */}
           <p className="text-sm text-foreground-muted">

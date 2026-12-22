@@ -1,7 +1,7 @@
 ---
 title: Kullanım Koşulları
-version: 1.0
-updated: 14 Aralık 2026
+version: 1.1
+updated: 22 Aralık 2026
 ---
 
 Bu koşullar, Motivera hizmetini kullanan firmalar ("Firma") ile Motivera'yı işleten Cera Bilgi ve İletişim Hizmetleri Limited Şirketi ("Motivera") arasındaki ilişkiyi düzenler. Kayıt sırasında bu koşulları kabul ettiğinizde, Firma adına hareket etmeye yetkili olduğunuzu da beyan edersiniz.
@@ -76,7 +76,9 @@ Alt işleyen listesi değiştiğinde güncel liste bu sayfada yayımlanır. Yurt
 
 5.5. **Saklama, dışa aktarma ve silme.** Firma Verisi, abonelik süresince saklanır. Abonelik sona erdiğinde veya ödeme alınamadığında hesap **30 gün** boyunca kilitli kalır; bu sürede Personel giriş yapamaz, Firma Sahibi yalnızca ödeme yapmak ve verisini dışa aktarmak için giriş yapabilir. Kilitli dönemin sonunda kişisel veriler anonimleştirilir; bu işlem geri alınamaz. Fatura ve ödeme kayıtları ilgili vergi ve ticaret mevzuatı gereği yasal süre boyunca saklanır. Veritabanı yedekleri sınırlı bir süre (şu an en fazla 14 gün) tutulur ve sürenin sonunda silinir.
 
-5.6. **Gizlilik.** Her iki taraf, diğer tarafın ticari ve teknik bilgilerini gizli tutar ve yalnızca sözleşmenin ifası için kullanır.
+5.6. **Veri İşleme Sözleşmesi.** Firma Verisi içindeki kişisel verilerin işlenmesine ilişkin ayrıntılı hükümler [Veri İşleme Sözleşmesi](/veri-isleme-sozlesmesi)'nde yer alır. Bu sözleşme, kayıtla birlikte bu koşulların ayrılmaz parçası olarak kabul edilir; çelişki halinde kişisel verilerin işlenmesi konusunda Veri İşleme Sözleşmesi geçerlidir.
+
+5.7. **Gizlilik.** Her iki taraf, diğer tarafın ticari ve teknik bilgilerini gizli tutar ve yalnızca sözleşmenin ifası için kullanır.
 
 ## 6. Ücretler ve ödeme
 

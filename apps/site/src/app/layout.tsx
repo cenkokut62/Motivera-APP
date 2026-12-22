@@ -25,6 +25,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <a href="/cerez-politikasi" className="hover:text-foreground">
                 Çerez Politikası
               </a>
+              <a href="/gizlilik-politikasi" className="hover:text-foreground">
+                Gizlilik Politikası
+              </a>
+              <a href="/veri-isleme-sozlesmesi" className="hover:text-foreground">
+                Veri İşleme Sözleşmesi
+              </a>
             </nav>
           </div>
         </footer>

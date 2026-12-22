@@ -1,7 +1,7 @@
 ---
 title: Çerez Politikası
-version: 1.0
-updated: 14 Aralık 2026
+version: 1.1
+updated: 22 Aralık 2026
 ---
 
 Bu politika, Cera Bilgi ve İletişim Hizmetleri Limited Şirketi'nin ("Motivera") işlettiği motivera.app, panel.motivera.app ve hq.motivera.app sitelerinde çerez ve benzeri teknolojilerin nasıl kullanıldığını açıklar. Kişisel verilerinizin işlenmesi için [KVKK Aydınlatma Metni](/kvkk-aydinlatma)'ne bakınız.
@@ -31,11 +31,11 @@ motivera.app tanıtım sayfaları ve kayıt formu cihazınıza kendi çerezini v
 
 ## 3. Zorunlu çerezler ve rıza
 
-Zorunlu çerezler, talep ettiğiniz hizmetin sunulması için gereklidir. Bu nedenle ayrıca rıza almadan kullanılır. Bunları tarayıcınızdan engellerseniz giriş yapamayabilir veya formları gönderemeyebilirsiniz.
+Zorunlu çerezler, talep ettiğiniz hizmetin sunulması için gereklidir. Kişisel Verileri Koruma Kurumu'nun Çerez Uygulamaları Hakkında Rehberi'ne göre bu çerezler için ayrıca rıza aranmaz; biz de bunları yalnızca hizmetin sunulması için kullanır, pazarlama veya profil çıkarma amacıyla kullanmayız. Bunları tarayıcınızdan engellerseniz giriş yapamayabilir veya formları gönderemeyebilirsiniz.
 
 ## 4. İleride analiz veya benzeri çerezler eklenirse
 
-Zorunlu olmayan bir çerez (ör. ziyaret istatistiği) eklemeden önce bu politikayı güncelleriz ve sizden önceden onay alırız. Onayınızı istediğiniz zaman geri alabilirsiniz.
+Zorunlu olmayan bir çerez (ör. ziyaret istatistiği) eklemeden önce bu politikayı güncelleriz ve sizden önceden, açık bir eylemle onay alırız. Siteye girmeniz onay sayılmaz; zorunlu olmayan çerezler siz onay verene kadar kapalı kalır, "Kabul ediyorum" ve "Reddediyorum" seçenekleri eşit görünürlükte sunulur ve onayınızı istediğiniz zaman geri alabilirsiniz.
 
 ## 5. Çerezleri nasıl yönetirsiniz?
 
