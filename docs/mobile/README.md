@@ -293,6 +293,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-22** — Denetim kayıtları firma panelinde (`rpc('audit_people')`, yalnızca web). Mobilde ek iş yok.
+
 - **2026-12-22** — Süreçler: kendiliğinden başlatma ve ayrılanın görevlerinin İK'ya geçmesi; `checklist_task` bildiriminde `run_id` artık isteğe bağlı.
 
 - **2026-12-22** — Süreçler: başlamış listeye görev ekleme, devretme ve silme (yalnızca web: `add_checklist_task`, `reassign_checklist_task`, `remove_checklist_task`). Mobilde ek iş yok, geriye uyumlu.
