@@ -203,10 +203,11 @@ Onay yorumları geçmişte yoktur (yalnızca onaylayıcılar ve `flows.view` sah
 
 Firma duyurusu (yayınla + okundu onayı). Tümü RPC; tablolara doğrudan erişim yok (yönetici dışında).
 
-- `rpc('my_announcements', { p_tenant_id })` → benim duyurularım (yayında olanlar, yeniden eskiye, en çok 100): `id`, `title`, `published_at`, `require_ack`, `read_at`, `acked_at`. Metin yok.
+- `rpc('my_announcements', { p_tenant_id })` → benim duyurularım (yayında olanlar, yeniden eskiye, en çok 100): `id`, `title`, `published_at`, `require_ack`, `kind`, `read_at`, `acked_at`. Metin yok.
 - `rpc('open_announcement', { p_id })` → tek satır: liste alanları + `body`. Çağrı duyuruyu okundu yapar (`read_at`) ve ilgili bildirimi okundu işaretler. Alıcı değilsen `42501`.
 - `rpc('ack_announcement', { p_id })` → "Okudum, anladım". Yalnızca `require_ack = true` duyurularda; değilse `42501`. Tekrar çağrı zararsızdır.
 - Bildirim: `notifications.kind = 'announcement'`, `data: { title, announcement_id }`. Push başlığı "Yeni duyuru", gövdesi duyuru başlığıdır; `data.kind = 'announcement'` gelir, `runId` null'dır. Dokununca duyuru listesi/ilgili duyuru açılmalı (`announcement_id` bildirim satırındadır).
+- **Tür ve kapak:** her duyurunun `kind` alanı vardır; kapak türden otomatik seçilir. Değerler: `general` (Genel / Şirket İçi), `hr` (İnsan Kaynakları), `operations` (Operasyon), `policy` (Politika ve Prosedür), `urgent` (Acil / Önemli), `training` (Eğitim), `event` (Etkinlik), `birthday` (Doğum Günü), `hire` (Aramıza Yeni Katılan), `anniversary` (Çalışma Yıl Dönümü). Bilinmeyen değerde `general` kapağı gösterin. Görseller bu depoda `brand/announcement-covers/` altındadır (`svg/motivera-kapak-<kind>.svg`, `jpg/motivera-kapak-<kind>.jpg`, eşleşme `covers.json`): mobil uygulamaya paketleyin. Oran 16:9 (1600x900), görselde yazı yoktur (başlığı uygulama yazar), ana simge ortadaki 900x900 karededir (1:1 ve 4:3 orta kırpmada korunur). Germeyin: React Native `react-native-svg` ile `preserveAspectRatio="xMidYMid slice"`, `aspectRatio: 16/9`. SVG desteklenmeyen yerde (anlık bildirim görseli) JPG kullanın.
 - Yönetici işlemleri (`announcements.manage`): `save_announcement`, `publish_announcement`, `archive_announcement`, `list_announcements`, `announcement_report`; mobil gerektirmez, web panelindedir.
 
 ### Bildirimler
@@ -257,6 +258,8 @@ Taleplerim (`my_requests`, her satırda `request_timeline` geçmişi), Yeni tale
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-22** — Duyuru türü ve kapak: `my_announcements` ve `open_announcement` yanıtlarına `kind` alanı eklendi (yukarıda, "Duyurular"); kapak görselleri `brand/announcement-covers/`. Geriye uyumlu (yeni alan; eski duyurular `general`).
 
 - **2026-12-22** — Duyurular (ilk parça): `my_announcements`, `open_announcement`, `ack_announcement` RPC'leri, `notifications.kind = 'announcement'` ve push (yukarıda, "Duyurular"). Geriye uyumlu.
 

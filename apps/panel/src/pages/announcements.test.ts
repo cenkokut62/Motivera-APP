@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { draftProblem, readSummary } from "./announcements";
+import { asKind, defaultAck, draftProblem, readSummary } from "./announcements";
 
 describe("announcements", () => {
   it("summarises reads and confirmations", () => {
@@ -19,5 +19,12 @@ describe("announcements", () => {
     expect(draftProblem(d)).toBe("En az bir bölüm seçin");
     expect(draftProblem({ ...d, audience: "all" })).toBeNull();
     expect(draftProblem({ ...d, title: " " })).toBe("Başlık yazın");
+  });
+  it("falls back to the general cover and asks confirmation for policy and urgent notices", () => {
+    expect(asKind("urgent")).toBe("urgent");
+    expect(asKind("nope")).toBe("general");
+    expect(asKind(undefined)).toBe("general");
+    expect(defaultAck("policy")).toBe(true);
+    expect(defaultAck("birthday")).toBe(false);
   });
 });

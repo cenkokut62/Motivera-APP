@@ -1,0 +1,52 @@
+{
+  "general": {
+    "label": "Genel / Şirket İçi",
+    "svg": "svg/motivera-kapak-general.svg",
+    "jpg": "jpg/motivera-kapak-general.jpg"
+  },
+  "hr": {
+    "label": "İnsan Kaynakları",
+    "svg": "svg/motivera-kapak-hr.svg",
+    "jpg": "jpg/motivera-kapak-hr.jpg"
+  },
+  "operations": {
+    "label": "Operasyon",
+    "svg": "svg/motivera-kapak-operations.svg",
+    "jpg": "jpg/motivera-kapak-operations.jpg"
+  },
+  "policy": {
+    "label": "Politika ve Prosedür",
+    "svg": "svg/motivera-kapak-policy.svg",
+    "jpg": "jpg/motivera-kapak-policy.jpg"
+  },
+  "urgent": {
+    "label": "Acil / Önemli",
+    "svg": "svg/motivera-kapak-urgent.svg",
+    "jpg": "jpg/motivera-kapak-urgent.jpg"
+  },
+  "training": {
+    "label": "Eğitim",
+    "svg": "svg/motivera-kapak-training.svg",
+    "jpg": "jpg/motivera-kapak-training.jpg"
+  },
+  "event": {
+    "label": "Etkinlik",
+    "svg": "svg/motivera-kapak-event.svg",
+    "jpg": "jpg/motivera-kapak-event.jpg"
+  },
+  "birthday": {
+    "label": "Doğum Günü",
+    "svg": "svg/motivera-kapak-birthday.svg",
+    "jpg": "jpg/motivera-kapak-birthday.jpg"
+  },
+  "hire": {
+    "label": "Aramıza Yeni Katılan",
+    "svg": "svg/motivera-kapak-hire.svg",
+    "jpg": "jpg/motivera-kapak-hire.jpg"
+  },
+  "anniversary": {
+    "label": "Çalışma Yıl Dönümü",
+    "svg": "svg/motivera-kapak-anniversary.svg",
+    "jpg": "jpg/motivera-kapak-anniversary.jpg"
+  }
+}
