@@ -37262,14 +37262,20 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
     }
     if ("ticket" in result) throw new Error("change-password: unexpected ticket");
     await backend.signOut(result.accessToken).catch(() => void 0);
-    if (await backend.setPassword(me.userId, password) === "weak_password")
+    let changed = await backend.setOwnPassword(token, password);
+    let sessionEnded = false;
+    if (changed === "reauth_needed") {
+      changed = await backend.setPassword(me.userId, password);
+      sessionEnded = true;
+    }
+    if (changed === "weak_password")
       return c.json(
         validationError([
           { path: ["password"], message: "Bu \u015Fifre kabul edilmedi, ba\u015Fka bir \u015Fifre se\xE7in" }
         ]),
         400
       );
-    return c.json({ ok: true });
+    return c.json(sessionEnded ? { ok: true, sessionEnded: true } : { ok: true });
   });
   async function recover(c, input2, redirectTo) {
     const { email: email3, turnstileToken } = input2;
@@ -46800,6 +46806,24 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
       if (!error62) return "ok";
       if (error62.code === "weak_password" || error62.status === 422) return "weak_password";
       throw error62;
+    },
+    async setOwnPassword(accessToken, password) {
+      const res = await fetch(`${url2}/auth/v1/user`, {
+        method: "PUT",
+        headers: {
+          apikey: publishableKey,
+          authorization: `Bearer ${accessToken}`,
+          "content-type": "application/json"
+        },
+        body: JSON.stringify({ password })
+      });
+      if (res.ok) return "ok";
+      const err = await res.json().catch(() => ({}));
+      const code = err.error_code ?? err.code;
+      if (code === "reauthentication_needed") return "reauth_needed";
+      if (code === "weak_password" || code === "same_password" || res.status === 422)
+        return "weak_password";
+      throw new Error(`change password: HTTP ${res.status}`);
     },
     async hasMobileCard(userId) {
       const { data, error: error62 } = await admin.from("employees").select("id").eq("user_id", userId).neq("status", "left").limit(1);
