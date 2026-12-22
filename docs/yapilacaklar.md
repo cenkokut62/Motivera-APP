@@ -33,12 +33,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 
 **3. Sıra: destek sistemi** (kullanıcı isteği 2026-12-22)
 1. Destek kaydı, otomatik atama ve anlık yazışma (yapıldı). Kalanlar: hazır yanıtlar, bilgi tabanı, çözülen kaydın kendiliğinden kapanması, HQ için rapor (yanıt süresi, puan ortalaması), mobil. Liste en çok 500 kayıt getirir (önce devam edenler, sonra en yeniler); buna yaklaşınca sayfalanır.
-2. HQ'nun firma paneline girip müdahale etmesi (sırada):
-   - Firma önce Ayarlar'dan "Motivera destek erişimi"ni açar; süreyi firma seçer (1, 7 veya 30 gün), süre dolunca kendiliğinden kapanır, firma daha erken kapatabilir (karar 2026-12-22).
-   - HQ ayrı yetkiyle, gerekçe yazarak, yeni sekmede girer. Oturum en çok 1 saattir ve kendiliğinden kapanır; sürdürmek yeni gerekçe ister (karar 2026-12-22).
-   - Şifreli alanlar (TCKN, IBAN, ücret, sağlık verileri, disiplin açıklaması) destek oturumunda her zaman kapalıdır, firma da açamaz (karar 2026-12-22). Ekip içi sohbet de kapalıdır.
-   - Her işlem HQ kişisinin adıyla ayrı denetim kaydına yazılır ve firma görür (karar dokümanı §22 ile uyumlu).
-   - Aydınlatma metni ve Veri İşleme Sözleşmesi güncellenir.
+2. HQ'nun firma paneline girip müdahale etmesi (yapıldı; kurallar karar dokümanı §18). Kalanlar: destek kaydından doğrudan "erişim iste", HQ'da bütün firmaların girişlerini tek listede görme.
 
 **4. Sıra: doğrula, koru ve satışa hazırlan**
 - Yeni yedek: son yedek 2026-12-14 tarihli, metinlerdeki 14 günlük sınır 2026-12-28'de dolar (sıra beklemez). Kullanıcı terminalde `pnpm db:backup` çalıştırır. Ardından geri yükleme denemesi.
@@ -102,6 +97,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Lokasyon seçimi ve "Okumayana otomatik hatırlat" oturumlu panelde denenmedi.
 
 ## Doğrulanmamış (tarayıcıda ya da cihazda denenmedi)
+- Destek erişimi yalnızca örnek veriyle yerel önizlemede görüldü. Canlıda denenecek: firmanın erişimi açması, HQ'dan yeni sekmede giriş (sekmeler arası devir), oturumda değişiklik ve kaydı, firmanın kapatınca oturumun anında bitmesi, bildirim ve push.
 - Ortak giriş ve kayıt yalnızca örnek oturumla yerel önizlemede görüldü. Canlıda denenecek: gerçek hesapla giriş, şifre sıfırlama e-postasındaki bağlantının `panel.motivera.app/sifre-yenile` adresine gitmesi, kayıt ve doğrulama e-postası.
 - Masraf: şablonun seçicideki görünüşü, gerçek oturumla çok satırlı ve dövizli talep, onay ekranı, fişi açma. Saatlik görevin canlıda kurları doldurduğu. Departman bütçesini kaydetme ve aşan talebin onay ekranı.
 - Yasal metinler sayfasının yeni tasarımı yalnızca geliştirme önizlemesinde görüldü; canlıda oturumlu panelde (yayınlama, sürüm geçmişi) denenmedi.

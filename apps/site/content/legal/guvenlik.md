@@ -1,7 +1,7 @@
 ---
 title: Güvenlik Açığı Bildirimi
-version: 1.3
-updated: 22 Aralık 2026
+version: 1.4
+updated: 23 Aralık 2026
 ---
 
 Motivera'da bir güvenlik açığı bulduysanız bize haber vermenizi isteriz. Bu sayfa neyi, nasıl bildirebileceğinizi ve hangi sınırlar içinde test yapabileceğinizi anlatır. Aldığımız önlemler [Güven Merkezi](/guven-merkezi)'ndedir.

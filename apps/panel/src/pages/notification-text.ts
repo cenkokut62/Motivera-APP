@@ -17,7 +17,8 @@ export type NotificationKind =
   | "checklist_comment"
   | "report_ready"
   | "document_expiring"
-  | "document_reminder";
+  | "document_reminder"
+  | "support_session";
 
 const CELEBRATION_TEXT: Record<string, string> = {
   birthday: "Bugün doğum günü olan çalışma arkadaşlarınız var",
@@ -106,6 +107,8 @@ export function describe(n: Pick<Notification, "kind" | "data">): { title: strin
         title: CELEBRATION_TEXT[n.data.celebration ?? ""] ?? "Bugün kutlama var",
         to: "duyurular",
       };
+    case "support_session":
+      return { title: "Motivera destek ekibi panelinize girdi", to: "destek-erisimi" };
     case "test":
       return { title: "Deneme bildirimi: bildirimler çalışıyor", to: "" };
     case "flow_failed":

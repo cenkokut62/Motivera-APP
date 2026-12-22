@@ -24,6 +24,7 @@ const KINDS: Record<string, { label: string; actions?: string[] }> = {
   export: { label: "Veri kopyaları", actions: ["export"] },
   reveal: { label: "Hassas bilgi görüntüleme", actions: ["reveal"] },
   change: { label: "Değişiklikler", actions: ["insert", "update", "delete"] },
+  view: { label: "Destek ekibinin açtığı sayfalar", actions: ["view"] },
 };
 const TONE: Record<string, BadgeTone> = { export: "warning", reveal: "accent", delete: "danger" };
 const HEADER = ["Zaman", "Kişi", "İşlem", "Konu", "Ayrıntı"];

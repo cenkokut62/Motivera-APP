@@ -2,6 +2,7 @@ import { loginSchema, newPasswordSchema } from "@motivera/shared";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { TURNSTILE_SITE_KEY, bffPost, supabase } from "../lib/supabase";
+import { supportMode } from "../lib/support-mode";
 import { type PanelTenant, movedPath, myPanels } from "../lib/tenant";
 import { Button, Input, Turnstile, type TurnstileHandle } from "@motivera/ui";
 import { AuthLayout, Field, FormAlert, linkClass } from "../lib/ui";
@@ -60,6 +61,8 @@ export function LoginPage() {
   }
 
   useEffect(() => {
+    // An unknown address inside a support session leads here: go back into the panel.
+    if (supportMode) return window.location.replace(`/${supportMode.slug}`);
     void (async () => {
       const { data } = await supabase.auth.getSession();
       if (data.session) await openPanel();

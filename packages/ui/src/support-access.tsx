@@ -1,0 +1,126 @@
+import {
+  AUDIT_ACTIONS,
+  AUDIT_TABLES,
+  type AuditRow,
+  type SupportSessionInfo,
+  auditDetail,
+  foldAudit,
+} from "@motivera/shared";
+import { ChevronDown } from "lucide-react";
+import { useState } from "react";
+import { Badge } from "./components/badge";
+import { cn } from "./lib";
+
+const dayFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
+const timeFmt = new Intl.DateTimeFormat("tr-TR", { timeStyle: "short" });
+
+/** Visits of the Motivera team to a firm's panel, newest first; one opens to what was done. Used by the firm and HQ. */
+export function SupportSessions({
+  sessions,
+  loadEntries,
+}: {
+  sessions: SupportSessionInfo[];
+  /** null: could not be loaded. */
+  loadEntries: (id: string) => Promise<AuditRow[] | null>;
+}) {
+  if (sessions.length === 0)
+    return <p className="text-sm text-foreground-muted">Destek ekibi bu panele henüz girmedi.</p>;
+  return (
+    <ul className="divide-y divide-border">
+      {sessions.map((s) => (
+        <Session key={s.id} session={s} loadEntries={loadEntries} />
+      ))}
+    </ul>
+  );
+}
+
+function Session({
+  session: s,
+  loadEntries,
+}: {
+  session: SupportSessionInfo;
+  loadEntries: (id: string) => Promise<AuditRow[] | null>;
+}) {
+  const [open, setOpen] = useState(false);
+  const [rows, setRows] = useState<AuditRow[] | null>();
+  const start = new Date(s.started_at);
+
+  async function toggle() {
+    setOpen(!open);
+    if (open) return;
+    setRows(undefined);
+    setRows(await loadEntries(s.id));
+  }
+
+  return (
+    <li className="py-1">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => void toggle()}
+        className="flex w-full items-start gap-3 rounded-control px-2 py-3 text-left transition-colors duration-(--duration-micro) hover:bg-surface-muted"
+      >
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium">
+            {s.name}
+            {s.open && (
+              <Badge tone="warning" dot>
+                Şu an içeride
+              </Badge>
+            )}
+          </span>
+          <span className="text-sm [overflow-wrap:anywhere]">{s.reason}</span>
+          <span className="text-[13px] text-foreground-muted">
+            {dayFmt.format(start)}, {timeFmt.format(start)}
+            {s.open
+              ? `, en geç ${timeFmt.format(new Date(s.ends_at))}`
+              : `–${timeFmt.format(new Date(s.ends_at))}`}
+            {" · "}
+            {s.actions} işlem, {s.views} sayfa
+          </span>
+        </span>
+        <ChevronDown
+          aria-hidden
+          className={cn(
+            "mt-1 size-4 shrink-0 text-foreground-muted transition-transform duration-(--duration-micro)",
+            open && "rotate-180",
+          )}
+        />
+      </button>
+      {open && (
+        <div className="px-2 pb-3">
+          {rows === undefined ? (
+            <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+          ) : rows === null ? (
+            <p role="alert" className="text-sm text-danger">
+              Kayıtlar yüklenemedi, tekrar açın.
+            </p>
+          ) : rows.length === 0 ? (
+            <p className="text-sm text-foreground-muted">Bu oturumda kayıt yok.</p>
+          ) : (
+            <ol className="flex flex-col gap-2 border-l border-border pl-4">
+              {foldAudit(rows).map((e) => (
+                <li key={e.id} className="flex gap-3 text-sm">
+                  <time
+                    dateTime={e.created_at}
+                    className="shrink-0 text-foreground-muted tabular-nums"
+                  >
+                    {timeFmt.format(new Date(e.created_at))}
+                  </time>
+                  <span className="min-w-0">
+                    {AUDIT_ACTIONS[e.action] ?? e.action}:{" "}
+                    {e.action === "view"
+                      ? auditDetail(e)
+                      : [AUDIT_TABLES[e.table_name] ?? e.table_name, auditDetail(e)]
+                          .filter(Boolean)
+                          .join(", ")}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}

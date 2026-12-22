@@ -6,6 +6,7 @@
     ".": "./src/index.ts",
     "./audit-log": "./src/audit-log.tsx",
     "./support": "./src/support.tsx",
+    "./support-access": "./src/support-access.tsx",
     "./tenant-profile": "./src/tenant-profile.tsx",
     "./tokens.css": "./src/tokens.css",
     "./fonts.css": "./src/fonts.css"

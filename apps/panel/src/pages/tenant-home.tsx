@@ -38,6 +38,7 @@ import {
   Scale,
   LayoutDashboard,
   LifeBuoy,
+  LockKeyholeOpen,
   LogOut,
   Network,
   ShieldCheck,
@@ -51,10 +52,12 @@ import emblem from "../../../../brand/motivera-emblem.svg";
 import { ChatProvider, useChat } from "../lib/chat";
 import { Logo } from "../lib/logo";
 import { PanelContext, type PanelState, useAccessChanges, usePanel } from "../lib/panel";
-import { supabase } from "../lib/supabase";
+import { currentSession, supabase } from "../lib/supabase";
+import { CLOSED_IN_SUPPORT, clearSupportMode, pageOf, supportMode } from "../lib/support-mode";
 import { logoUrl, movedPath } from "../lib/tenant";
 import { NotificationBell } from "./notification-bell";
 import { Overview } from "./overview";
+import { SupportBar, SupportEnded } from "./support-session";
 import { SetupChecklist, type SetupState, useSetupState } from "./setup-checklist";
 
 type NavEntry = {
@@ -146,6 +149,13 @@ const NAV: NavEntry[] = [
     label: "Denetim kayıtları",
     icon: <History />,
     permission: "audit.view",
+    group: "Yönetim",
+  },
+  {
+    to: "destek-erisimi",
+    label: "Destek erişimi",
+    icon: <LockKeyholeOpen />,
+    permission: ["settings.edit", "audit.view"],
     group: "Yönetim",
   },
   { to: "abonelik", label: "Abonelik", icon: <CreditCard />, owner: true, group: "Yönetim" },
@@ -276,7 +286,8 @@ export function PanelFrame({
   const visible = NAV.filter(
     (n) =>
       (!n.permission || [n.permission].flat().some((k) => panel.permissions.has(k))) &&
-      (!n.owner || panel.isOwner),
+      (!n.owner || panel.isOwner) &&
+      !(supportMode && CLOSED_IN_SUPPORT.has(n.to)),
   );
   const toItem = (n: NavEntry): NavItem => ({
     key: n.to,
@@ -314,7 +325,7 @@ export function PanelFrame({
         mark={<img src={emblem} alt="Motivera" className="size-8" />}
         workspace={{ name: panel.tenantName, detail: `panel.motivera.app/${panel.slug}`, logo }}
         groups={groups}
-        footer={FOOTER_NAV.map(toItem)}
+        footer={supportMode ? [] : FOOTER_NAV.map(toItem)}
         topbar={
           <Breadcrumb
             items={[panel.tenantName, ...(here?.group ? [here.group] : []), here?.label ?? ""]}
@@ -323,38 +334,40 @@ export function PanelFrame({
         actions={
           <>
             <SupportButton slug={panel.slug} />
-            {!panel.locked && <ChatButton slug={panel.slug} />}
-            {!panel.locked && <NotificationBell />}
+            {!panel.locked && !supportMode && <ChatButton slug={panel.slug} />}
+            {!panel.locked && !supportMode && <NotificationBell />}
             <ThemeToggle />
-            <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full py-1 transition sm:pr-2 sm:pl-1-colors hover:bg-surface-muted">
-                <Avatar name={name} id={panel.userId} size={34} src={avatar} />
-                <span className="hidden max-w-40 truncate text-sm font-medium md:block">
-                  {name}
-                </span>
-                <ChevronDown className="hidden size-4 text-foreground-muted md:block" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-64">
-                <div className="flex items-center gap-3 px-2.5 py-2">
-                  <Avatar name={name} id={panel.userId} size={36} src={avatar} />
-                  <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-sm font-semibold">{name}</span>
-                    <span className="truncate text-xs text-foreground-muted">{panel.email}</span>
+            {!supportMode && (
+              <DropdownMenu>
+                <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full py-1 transition sm:pr-2 sm:pl-1-colors hover:bg-surface-muted">
+                  <Avatar name={name} id={panel.userId} size={34} src={avatar} />
+                  <span className="hidden max-w-40 truncate text-sm font-medium md:block">
+                    {name}
                   </span>
-                </div>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link to={`/${panel.slug}/profil`}>
-                    <UserRound />
-                    Profilim
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={onSignOut}>
-                  <LogOut />
-                  Çıkış yap
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                  <ChevronDown className="hidden size-4 text-foreground-muted md:block" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-64">
+                  <div className="flex items-center gap-3 px-2.5 py-2">
+                    <Avatar name={name} id={panel.userId} size={36} src={avatar} />
+                    <span className="flex min-w-0 flex-col">
+                      <span className="truncate text-sm font-semibold">{name}</span>
+                      <span className="truncate text-xs text-foreground-muted">{panel.email}</span>
+                    </span>
+                  </div>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link to={`/${panel.slug}/profil`}>
+                      <UserRound />
+                      Profilim
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={onSignOut}>
+                    <LogOut />
+                    Çıkış yap
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
           </>
         }
       >
@@ -374,16 +387,25 @@ export function PanelLayout() {
   const { slug = "" } = useParams();
   const navigate = useNavigate();
   const [panel, setPanel] = useState<PanelState | null>(null);
+  const [ended, setEnded] = useState(false);
+  const end = useCallback(() => {
+    clearSupportMode();
+    setEnded(true);
+  }, []);
+  const { pathname } = useLocation();
+  const loadedRef = useRef(false);
 
   const load = useCallback(async () => {
     // The common sign-in page brings the person back here.
     const from = window.location.pathname + window.location.search + window.location.hash;
-    const { data: auth } = await supabase.auth.getSession();
-    if (!auth.session) return navigate("/", { replace: true, state: { from } });
+    const session = await currentSession();
+    if (!session) return navigate("/", { replace: true, state: { from } });
     const { data, error } = await supabase
       .rpc("panel_access", { p_slug: slug })
       .maybeSingle<{ tenant_id: string; tenant_name: string }>();
     if (error || !data) {
+      // Not a sign-out: that would also end the person's HQ login. A lost connection does not end the session.
+      if (supportMode) return error && loadedRef.current ? undefined : end();
       // The firm may have changed its address: open the same page there.
       const moved = error ? undefined : await movedPath(from);
       if (moved) return navigate(moved, { replace: true });
@@ -402,14 +424,15 @@ export function PanelLayout() {
         .eq("id", data.tenant_id)
         .single(),
     ]);
-    const user = auth.session.user;
+    loadedRef.current = true;
+    const user = session.user;
     setPanel((prev) => ({
       slug,
       tenantId: data.tenant_id,
       tenantName: data.tenant_name,
       locked: tenant?.status === "locked" || tenant?.status === "anonymization_ready",
       trialEndsAt: tenant?.status === "trial" ? tenant.trial_ends_at : null,
-      isOwner: tenant?.owner_user_id === auth.session.user.id,
+      isOwner: !supportMode && tenant?.owner_user_id === user.id,
       userId: user.id,
       email: user.email ?? "",
       fullName: (user.user_metadata?.full_name as string | undefined) ?? "",
@@ -417,7 +440,7 @@ export function PanelLayout() {
       revision: (prev?.revision ?? 0) + 1,
       refresh: () => void loadRef.current(),
     }));
-  }, [slug, navigate]);
+  }, [slug, navigate, end]);
   const loadRef = useRef(load);
   loadRef.current = load;
 
@@ -431,11 +454,32 @@ export function PanelLayout() {
     navigate("/", { replace: true, state: { notice: "Çıkış yaptınız." } });
   }
 
+  if (ended) return <SupportEnded />;
   if (!panel)
     return (
       <p role="status" className="sr-only">
         Yükleniyor
       </p>
+    );
+
+  if (supportMode)
+    return (
+      <PanelContext.Provider value={panel}>
+        <div className="pb-24">
+          <PanelFrame panel={panel} onSignOut={end}>
+            {CLOSED_IN_SUPPORT.has(pageOf(pathname).page) ? (
+              <Page title="Bu sayfa destek oturumunda kapalı">
+                <p className="text-sm text-foreground-muted">
+                  Yalnızca firmanın kendi yetkilileri açabilir.
+                </p>
+              </Page>
+            ) : (
+              <Outlet />
+            )}
+          </PanelFrame>
+        </div>
+        <SupportBar mode={supportMode} panel={panel} onEnd={end} />
+      </PanelContext.Provider>
     );
 
   return (

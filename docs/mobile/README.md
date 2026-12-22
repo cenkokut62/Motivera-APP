@@ -315,6 +315,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-23** — Yeni bildirim türü `support_session` (firma ayarlarını yönetebilen kişiye): `data` boş, push "Destek ekibi panelinize girdi". Ekranı yok; mobilde yalnızca metni göstermek yeter. Mobil API değişmedi.
 - **2026-12-22** — Firma profili: firma panel adresini (`tenants.slug`) ve adını değiştirebilir. `slug` kalıcı bir kimlik değildir: saklanan veride `tenants.id` kullanın. Push verisindeki `tenant` alanı gönderim anındaki slug'dır; eşleşmezse firma listesini yenileyip bir kez daha bakın. Yeni `logos` depolama alanı üyelere açıktır, ancak logo yolunu veren `tenant_profiles` yalnızca panel yetkililerine açıktır; mobilde logo gösterilecekse ayrıca istenir. Zorunlu mobil iş yok.
 - **2026-12-22** — Yeni bildirim türü `report_ready` (panelde rapor hatırlatması koyan yetkiliye): `data: {title, report_id}`, push "Raporunuz hazır". Raporlar yalnızca paneldedir; dokununca bir ekran açmayın, "Panelde Raporlar sayfasından açabilirsiniz" gösterin. Geriye uyumlu.
 

@@ -1,7 +1,7 @@
 ---
 title: Çerez Politikası
-version: 1.3
-updated: 22 Aralık 2026
+version: 1.4
+updated: 23 Aralık 2026
 ---
 
 Bu politika, Cera Bilgi ve İletişim Hizmetleri Limited Şirketi'nin ("Motivera") işlettiği motivera.app, panel.motivera.app ve hq.motivera.app sitelerinde çerez ve benzeri teknolojilerin nasıl kullanıldığını açıklar. Kişisel verilerinizin işlenmesi için [KVKK Aydınlatma Metni](/kvkk-aydinlatma)'ne bakınız.
@@ -31,6 +31,7 @@ motivera.app sayfaları ve kayıt formu cihazınıza kendi çerezini veya depola
 | `motivera-theme` | Yerel depolama | panel.motivera.app, hq.motivera.app | Görünüm tercihi: açık veya koyu tema. Yalnızca temayı değiştirdiğinizde oluşur | Siz değiştirene veya tarayıcıdan silene kadar |
 | `motivera:table:…` | Yerel depolama | panel.motivera.app | Personel tablosunda seçtiğiniz sütunlar ve sıralama. Anahtar adında firma ve kullanıcı kimliği bulunur | Tarayıcıdan silene kadar |
 | `chunk-reload` | Oturum depolaması | panel.motivera.app | Yeni sürüm yayınlandığında sayfanın yalnızca bir kez yenilenmesini sağlamak | Yaklaşık 10 saniye; en geç sekme kapanınca |
+| `support-session` | Oturum depolaması | panel.motivera.app | Yalnızca Motivera destek ekibinin cihazında: firmanın izniyle açılan destek oturumu | En çok 1 saat; en geç sekme kapanınca |
 | Polar ödeme formu | Polar'ın kendi çerçevesi (polar.sh) ve ödeme altyapısı | panel.motivera.app, Abonelik sayfası | Ödeme, dolandırıcılık önleme | Polar tarafından belirlenir |
 | Cloudflare Turnstile | Cloudflare'in kendi çerçevesi (challenges.cloudflare.com) | Kayıt ve giriş formları, mobil uygulamadaki doğrulama sayfası | Bot koruması | Cloudflare tarafından belirlenir |
 

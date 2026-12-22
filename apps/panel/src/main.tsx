@@ -79,6 +79,12 @@ const router = createBrowserRouter([
     errorElement: <RouteError />,
     lazy: async () => ({ Component: (await import("./pages/signup")).SignupPage }),
   },
+  // "_": no firm address starts with it. Opened by HQ only (support session).
+  {
+    path: "/_destek",
+    errorElement: <RouteError />,
+    lazy: async () => ({ Component: (await import("./pages/support-entry")).SupportEntryPage }),
+  },
   { path: "/dogrula", element: <ConfirmEmailPage /> },
   { path: "/sifre-yenile", element: <ResetPasswordPage /> },
   {
@@ -123,6 +129,12 @@ const router = createBrowserRouter([
       {
         path: "denetim",
         lazy: async () => ({ Component: (await import("./pages/audit-page")).AuditPage }),
+      },
+      {
+        path: "destek-erisimi",
+        lazy: async () => ({
+          Component: (await import("./pages/support-access-page")).SupportAccessPage,
+        }),
       },
       ...["destek", "destek/:ticketId"].map((path) => ({
         path,

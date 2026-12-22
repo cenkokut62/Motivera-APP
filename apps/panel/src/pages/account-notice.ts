@@ -1,4 +1,4 @@
-import { bffPost, supabase } from "../lib/supabase";
+import { bffPost, currentSession } from "../lib/supabase";
 
 export type Notice = "sent" | "no_email" | "send_failed";
 
@@ -28,6 +28,5 @@ export const ACCOUNT_ERRORS: Record<string, string> = {
 
 /** POST to the BFF with the panel session. */
 export async function accountPost<T>(path: string, body: unknown = {}) {
-  const { data: session } = await supabase.auth.getSession();
-  return bffPost<T & { error?: string }>(path, body, session.session?.access_token);
+  return bffPost<T & { error?: string }>(path, body, (await currentSession())?.access_token);
 }

@@ -44,6 +44,7 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   delete: "Silindi",
   reveal: "Görüntülendi",
   export: "Veri kopyası indirildi",
+  view: "Sayfa açıldı",
 };
 
 export const AUDIT_TABLES: Record<string, string> = {
@@ -98,7 +99,55 @@ export const AUDIT_TABLES: Record<string, string> = {
   checklist_tasks: "Süreç görevi",
   checklist_task_comments: "Süreç görevi yorumu",
   saved_reports: "Kayıtlı rapor",
+  announcements: "Duyuru",
+  announcement_polls: "Duyuru anketi",
+  announcement_targets: "Duyuru hedefi",
+  celebration_settings: "Kutlama ayarları",
+  cost_centers: "Masraf merkezi",
+  salary_bands: "Ücret bandı",
+  document_targets: "Evrak hedefi",
+  panel_page: "Panel sayfası",
 };
+
+/** Pages of the firm panel by address, as support_page_view stores them. */
+const PANEL_PAGES: Record<string, string> = {
+  "genel-bakis": "Genel bakış",
+  talepler: "Talepler",
+  onaylar: "Onay kutusu",
+  duyurular: "Duyurular",
+  surecler: "Süreçler",
+  evrak: "Evrak",
+  zimmet: "Zimmet",
+  personel: "Personel",
+  organizasyon: "Organizasyon",
+  "izin-takvimi": "İzin takvimi",
+  raporlar: "Raporlar",
+  yonetmelikler: "Yönetmelikler",
+  akislar: "Akışlar",
+  takvim: "Çalışma takvimi",
+  firma: "Firma profili",
+  roller: "Roller ve yetkiler",
+  "yasal-metinler": "Yasal metinler",
+  denetim: "Denetim kayıtları",
+};
+
+/** A visit of the Motivera team to a firm's panel (rpc support_access). */
+export interface SupportSessionInfo {
+  id: string;
+  name: string;
+  reason: string;
+  started_at: string;
+  /** When it ended, or when it ends at the latest. */
+  ends_at: string;
+  open: boolean;
+  actions: number;
+  views: number;
+}
+export interface SupportAccess {
+  /** Until when the firm lets the team in; null: closed. */
+  until: string | null;
+  sessions: SupportSessionInfo[];
+}
 
 const FIELDS: Record<string, string> = {
   national_id: "TCKN",
@@ -116,6 +165,11 @@ export function auditDetail(r: AuditEntry): string {
     return [r.field ?? []]
       .flat()
       .map((f) => FIELDS[f] ?? f)
+      .join(", ");
+  if (r.action === "view")
+    return [r.field ?? []]
+      .flat()
+      .map((f) => PANEL_PAGES[f] ?? f)
       .join(", ");
   if (r.count > 1) return `${r.count} kayıt`;
   return r.changed?.length ? `${r.changed.length} alan` : "";
