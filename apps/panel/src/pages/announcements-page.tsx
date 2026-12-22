@@ -21,10 +21,16 @@ import { Plus } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { AnnouncementCover } from "./announcement-cover";
 import {
   type Audience,
   AUDIENCE_LABEL,
+  KINDS,
+  KIND_LABEL,
+  type Kind,
   STATUS_LABEL,
+  asKind,
+  defaultAck,
   draftProblem,
   readSummary,
 } from "./announcements";
@@ -35,6 +41,7 @@ interface Mine {
   title: string;
   published_at: string;
   require_ack: boolean;
+  kind: string;
   read_at: string | null;
   acked_at: string | null;
 }
@@ -46,6 +53,7 @@ interface Managed {
   title: string;
   status: string;
   audience: Audience;
+  kind: string;
   require_ack: boolean;
   created_at: string;
   published_at: string | null;
@@ -122,9 +130,13 @@ export function AnnouncementsPage() {
               <button
                 type="button"
                 onClick={() => void open(a)}
-                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-surface"
+                className="flex w-full items-center gap-4 px-4 py-3 text-left hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
               >
-                <span className="flex min-w-0 flex-col">
+                <AnnouncementCover kind={a.kind} className="w-28 shrink-0 rounded-md sm:w-36" />
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="text-xs font-medium text-foreground-muted">
+                    {KIND_LABEL[asKind(a.kind)]}
+                  </span>
                   <span className={a.read_at ? "text-sm" : "text-sm font-semibold"}>{a.title}</span>
                   <span className="text-xs text-foreground-muted">
                     {dateFmt.format(new Date(a.published_at))}
@@ -153,12 +165,16 @@ export function AnnouncementsPage() {
                   key={a.id}
                   className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
                 >
-                  <span className="flex min-w-0 flex-col">
-                    <span className="text-sm font-medium">{a.title}</span>
-                    <span className="text-xs text-foreground-muted">
-                      {STATUS_LABEL[a.status]} · {AUDIENCE_LABEL[a.audience]}
-                      {a.require_ack ? " · okundu onayı ister" : ""}
-                      {readSummary(a) ? ` · ${readSummary(a)}` : ""}
+                  <span className="flex min-w-0 items-center gap-3">
+                    <AnnouncementCover kind={a.kind} className="w-20 shrink-0 rounded-md" />
+                    <span className="flex min-w-0 flex-col">
+                      <span className="text-sm font-medium">{a.title}</span>
+                      <span className="text-xs text-foreground-muted">
+                        {KIND_LABEL[asKind(a.kind)]} · {STATUS_LABEL[a.status]} ·{" "}
+                        {AUDIENCE_LABEL[a.audience]}
+                        {a.require_ack ? " · okundu onayı ister" : ""}
+                        {readSummary(a) ? ` · ${readSummary(a)}` : ""}
+                      </span>
                     </span>
                   </span>
                   <span className="flex gap-2">
@@ -252,6 +268,8 @@ function ReadDialog({ a, onClose, onAck }: { a: Opened; onClose: () => void; onA
           )
         }
       >
+        <AnnouncementCover kind={a.kind} className="rounded-card" />
+        <p className="text-xs font-medium text-foreground-muted">{KIND_LABEL[asKind(a.kind)]}</p>
         <p className="whitespace-pre-wrap text-sm">{a.body}</p>
         {a.acked_at && (
           <p className="text-xs text-foreground-muted">
@@ -302,6 +320,7 @@ function EditDialog({ id, onClose }: { id?: string; onClose: (saved: boolean) =>
   const [body, setBody] = useState("");
   const [audience, setAudience] = useState<Audience>("all");
   const [ack, setAck] = useState(false);
+  const [kind, setKind] = useState<Kind>("general");
   const [departments, setDepartments] = useState<string[]>([]);
   const [employees, setEmployees] = useState<string[]>([]);
   const [depts, setDepts] = useState<{ id: string; name: string }[]>([]);
@@ -335,7 +354,7 @@ function EditDialog({ id, onClose }: { id?: string; onClose: (saved: boolean) =>
     if (!id) return;
     supabase
       .from("announcements")
-      .select("title, body, audience, require_ack")
+      .select("title, body, audience, require_ack, kind")
       .eq("id", id)
       .single()
       .then(({ data }) => {
@@ -344,6 +363,7 @@ function EditDialog({ id, onClose }: { id?: string; onClose: (saved: boolean) =>
         setBody(data.body as string);
         setAudience(data.audience as Audience);
         setAck(data.require_ack as boolean);
+        setKind(asKind(data.kind));
       });
     supabase
       .from("announcement_targets")
@@ -370,6 +390,7 @@ function EditDialog({ id, onClose }: { id?: string; onClose: (saved: boolean) =>
       p_departments: audience === "departments" ? departments : null,
       p_employees: audience === "employees" ? employees : null,
       p_require_ack: ack,
+      p_kind: kind,
     });
     setBusy(false);
     if (error) return toast.error(error.message);
@@ -399,6 +420,33 @@ function EditDialog({ id, onClose }: { id?: string; onClose: (saved: boolean) =>
         }
       >
         <form noValidate onSubmit={own(() => void save())} className="flex flex-col gap-4">
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1 text-sm font-medium">
+              Duyuru türü (kapak türe göre seçilir)
+            </legend>
+            <div
+              role="radiogroup"
+              aria-label="Duyuru türü"
+              className="grid grid-cols-2 gap-2 sm:grid-cols-3"
+            >
+              {KINDS.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="radio"
+                  aria-checked={kind === k}
+                  onClick={() => {
+                    setKind(k);
+                    if (!id) setAck(defaultAck(k));
+                  }}
+                  className={`flex flex-col gap-1 rounded-card border p-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${kind === k ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-border hover:bg-surface"}`}
+                >
+                  <AnnouncementCover kind={k} className="rounded-md" />
+                  <span className="px-0.5 text-[12px] leading-tight">{KIND_LABEL[k]}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
           <Field label="Başlık">
             {(p) => (
               <Input

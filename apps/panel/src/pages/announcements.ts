@@ -1,3 +1,34 @@
+export const KINDS = [
+  "general",
+  "hr",
+  "operations",
+  "policy",
+  "urgent",
+  "training",
+  "event",
+  "birthday",
+  "hire",
+  "anniversary",
+] as const;
+export type Kind = (typeof KINDS)[number];
+export const KIND_LABEL: Record<Kind, string> = {
+  general: "Genel / Şirket İçi",
+  hr: "İnsan Kaynakları",
+  operations: "Operasyon",
+  policy: "Politika ve Prosedür",
+  urgent: "Acil / Önemli",
+  training: "Eğitim",
+  event: "Etkinlik",
+  birthday: "Doğum Günü",
+  hire: "Aramıza Yeni Katılan",
+  anniversary: "Çalışma Yıl Dönümü",
+};
+/** An unknown or missing type shows the general cover. */
+export const asKind = (k: unknown): Kind =>
+  (KINDS as readonly unknown[]).includes(k) ? (k as Kind) : "general";
+/** Policies and urgent notices usually need a confirmation; the form starts with it on (the person can change it). */
+export const defaultAck = (k: Kind) => k === "policy" || k === "urgent";
+
 export type Audience = "all" | "departments" | "employees";
 export const AUDIENCE_LABEL: Record<Audience, string> = {
   all: "Tüm firma",

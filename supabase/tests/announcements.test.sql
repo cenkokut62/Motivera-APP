@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(14);
+select plan(16);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000036a0', 'an-owner-a@example.invalid'),
@@ -69,18 +69,19 @@ update ctx set dept = (select id from public.departments where tenant_id = pg_te
 
 set local role authenticated;
 select pg_temp.as_user('00000000-0000-4000-a000-0000000036a3');
-select throws_ok($$select public.save_announcement(pg_temp.tid('an-test-a'), null, 'Merhaba', 'Metin', 'all', null, null, false)$$, '42501', null, 'staff cannot write announcements');
+select throws_ok($$select public.save_announcement(pg_temp.tid('an-test-a'), null, 'Merhaba', 'Metin', 'all', null, null, false, 'general')$$, '42501', null, 'staff cannot write announcements');
 
 select pg_temp.as_user('00000000-0000-4000-a000-0000000036a0');
-update ctx set a1 = public.save_announcement(pg_temp.tid('an-test-a'), null, 'Satış toplantısı', 'Cuma 10:00, toplantı odası.', 'departments', array[(select dept from ctx)], null, false);
+update ctx set a1 = public.save_announcement(pg_temp.tid('an-test-a'), null, 'Satış toplantısı', 'Cuma 10:00, toplantı odası.', 'departments', array[(select dept from ctx)], null, false, 'event');
 update ctx set n = public.publish_announcement((select a1 from ctx));
+select is((select kind from public.list_announcements(pg_temp.tid('an-test-a')) where id = (select a1 from ctx)), 'event', 'the type is stored');
 select is((select n from ctx), 3, 'a department announcement reaches that department only (3 of 4)');
-select throws_ok($$select public.save_announcement(pg_temp.tid('an-test-a'), (select a1 from ctx), 'X', 'Y', 'all', null, null, false)$$, '22023', null, 'a published announcement is frozen');
+select throws_ok($$select public.save_announcement(pg_temp.tid('an-test-a'), (select a1 from ctx), 'X', 'Y', 'all', null, null, false, 'general')$$, '22023', null, 'a published announcement is frozen');
 
 select pg_temp.as_user('00000000-0000-4000-a000-0000000036a3');
 select is((select count(*)::int from public.my_announcements(pg_temp.tid('an-test-a'))), 1, 'the recipient sees it');
 select is((select count(*)::int from public.notifications where kind = 'announcement' and read_at is null and data ->> 'title' = 'Satış toplantısı'), 1, 'with an unread notification');
-select is((select body from public.open_announcement((select a1 from ctx))), 'Cuma 10:00, toplantı odası.', 'opening gives the text');
+select is((select body || '/' || kind from public.open_announcement((select a1 from ctx))), 'Cuma 10:00, toplantı odası./event', 'opening gives the text and the type');
 select is((select count(*)::int from public.notifications where kind = 'announcement' and read_at is null), 0, 'and reads the notification');
 select throws_ok($$select public.ack_announcement((select a1 from ctx))$$, '42501', null, 'no confirmation where none is asked');
 
@@ -88,13 +89,14 @@ select pg_temp.as_user('00000000-0000-4000-a000-0000000036a4');
 select throws_ok($$select * from public.open_announcement((select a1 from ctx))$$, '42501', null, 'outside the audience it cannot be opened');
 
 select pg_temp.as_user('00000000-0000-4000-a000-0000000036a0');
-update ctx set a2 = public.save_announcement(pg_temp.tid('an-test-a'), null, 'Yeni yönetmelik', 'Lütfen okuyun.', 'all', null, null, true);
+update ctx set a2 = public.save_announcement(pg_temp.tid('an-test-a'), null, 'Yeni yönetmelik', 'Lütfen okuyun.', 'all', null, null, true, 'urgent');
 select is(public.publish_announcement((select a2 from ctx)), 4, 'a whole-firm announcement reaches everyone');
 
 select pg_temp.as_user('00000000-0000-4000-a000-0000000036a3');
 select lives_ok($$select public.ack_announcement((select a2 from ctx))$$, 'a required confirmation is given');
 
 select pg_temp.as_user('00000000-0000-4000-a000-0000000036a0');
+select throws_ok($$select public.save_announcement(pg_temp.tid('an-test-a'), null, 'A', 'B', 'all', null, null, false, 'nope')$$, '23514', null, 'an unknown type is refused');
 select is((select acked from public.list_announcements(pg_temp.tid('an-test-a')) where id = (select a2 from ctx)), 1, 'the report counts it');
 select is((select count(*)::int from public.announcement_report((select a1 from ctx)) where read_at is not null), 1, 'who read the first one is listed');
 select public.archive_announcement((select a1 from ctx));
