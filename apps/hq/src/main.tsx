@@ -10,6 +10,7 @@ import { PlansPage } from "./pages/plans";
 import { RolesPage } from "./pages/roles";
 import { StaffPage } from "./pages/staff";
 import { SupportPage } from "./pages/support";
+import { SupportAutoMessagesPage } from "./pages/support-auto-messages";
 import { TenantAuditPage } from "./pages/tenant-audit";
 import { TenantDetailPage } from "./pages/tenant-detail";
 import { TenantsPage } from "./pages/tenants";
@@ -26,6 +27,7 @@ const router = createBrowserRouter([
       { path: "firmalar/:tenantId", element: <TenantDetailPage /> },
       { path: "firmalar/:tenantId/denetim", element: <TenantAuditPage /> },
       { path: "destek", element: <SupportPage /> },
+      { path: "destek/otomatik-mesajlar", element: <SupportAutoMessagesPage /> },
       { path: "destek/:ticketId", element: <SupportPage /> },
       { path: "paketler", element: <PlansPage /> },
       { path: "mobil", element: <MobilePage /> },

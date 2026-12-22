@@ -140,6 +140,12 @@ export function SupportPage() {
                 <SelectItem value="true">Çözülen ve kapatılan kayıtlar</SelectItem>
               </SelectContent>
             </Select>
+            <Link
+              to="/destek/otomatik-mesajlar"
+              className={cn(linkClass, "self-start text-[13px]")}
+            >
+              Otomatik mesajlar
+            </Link>
           </div>
           <nav aria-label="Destek kayıtları" className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
             {failed && !tickets && (

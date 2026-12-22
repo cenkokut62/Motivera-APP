@@ -92,6 +92,7 @@ export const AUDIT_TABLES: Record<string, string> = {
   hq_role_permissions: "HQ rol yetkisi",
   hq_role_assignments: "HQ rol ataması",
   plans: "Paket",
+  support_auto_messages: "Otomatik destek mesajı",
   role_templates: "Hazır rol şablonu",
   checklist_templates: "Süreç listesi ayarı",
   checklist_template_items: "Süreç şablonu maddesi",

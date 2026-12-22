@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
   cn,
   toast,
+  TypingLine,
 } from "@motivera/ui";
 import {
   ArrowDown,
@@ -535,13 +536,15 @@ export function ChatThread({
         )}
       </div>
 
-      <p aria-live="polite" className="h-5 shrink-0 truncate px-5 text-xs text-foreground-muted">
-        {writing.length === 1
-          ? `${writing[0]!.name ?? UNKNOWN_PERSON} yazıyor…`
-          : writing.length > 1
-            ? `${writing.length} kişi yazıyor…`
-            : ""}
-      </p>
+      <TypingLine
+        text={
+          writing.length === 1
+            ? `${writing[0]!.name ?? UNKNOWN_PERSON} yazıyor…`
+            : writing.length > 1
+              ? `${writing.length} kişi yazıyor…`
+              : ""
+        }
+      />
       {closed ? (
         <p className="border-t border-border px-5 py-4 text-sm text-foreground-muted">
           Bu kişinin artık panel erişimi yok. Eski mesajları okuyabilirsiniz, yeni mesaj

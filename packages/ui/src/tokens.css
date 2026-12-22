@@ -205,6 +205,18 @@
     transform: translateY(-5px);
   }
 }
+@keyframes mv-typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
 @keyframes mv-pop-in {
   from {
     opacity: 0;

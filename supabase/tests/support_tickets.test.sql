@@ -53,6 +53,7 @@ create function pg_temp.mails(p_template text, uid text) returns int language sq
 $$;
 create function pg_temp.events(p_topic text, p_type text) returns int language sql security definer as $$
   select count(*)::int from realtime.messages where topic = p_topic and payload ->> 'type' = p_type
+    and payload ->> 'ticket' like '57000000-%' -- the live team has events of its own
 $$;
 
 set local role authenticated;
@@ -120,7 +121,7 @@ select public.support_send(pg_temp.t(1), true, '57000000-0000-4000-b000-00000000
 select pg_temp.as_user('a1');
 select is((select unread from public.support_list(pg_temp.tid('st-test-a')) where id = pg_temp.t(1)), 2, 'an internal note is not counted for the firm');
 select is((select last ->> 'body' from public.support_list(pg_temp.tid('st-test-a')) where id = pg_temp.t(1)), 'Düzelttik', 'nor previewed');
-select is((select count(*)::int from public.support_messages_of(pg_temp.t(1), false) where internal or event is not null), 0, 'nor listed, like the assignment');
+select is((select count(*)::int from public.support_messages_of(pg_temp.t(1), false) where internal or event <> 'auto'), 0, 'nor listed, like the assignment');
 select is((select count(*)::int from public.support_messages_of(pg_temp.t(1), false) where hq and author_name is not null), 0, 'the firm sees no names of the team');
 select is((select count(*)::int from public.support_list(pg_temp.tid('st-test-a')) where assignee_id is not null or assignee_name is not null or waiting_since is not null), 0, 'nor who has the ticket');
 select is(pg_temp.events('tenant:' || pg_temp.tid('st-test-a') || ':support:00000000-0000-4000-a000-0000000057a1', 'message'), 5, 'the firm hears of two tickets, one message and two answers, not of the note');

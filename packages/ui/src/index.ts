@@ -19,3 +19,4 @@ export * from "./components/toast";
 export * from "./components/turnstile";
 export * from "./components/tabs";
 export * from "./components/theme-toggle";
+export * from "./components/typing";
