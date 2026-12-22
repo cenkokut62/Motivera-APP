@@ -12,6 +12,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Textarea,
   toast,
 } from "@motivera/ui";
 import { useCallback, useEffect, useState } from "react";
@@ -48,6 +49,7 @@ export interface TaskRow {
   due_on: string;
   done: boolean;
   auto: boolean;
+  comments: number;
 }
 
 export function Progress({ run }: { run: Run }) {
@@ -108,6 +110,160 @@ function OwnerSelect({
   );
 }
 
+interface Comment {
+  id: string;
+  author_name: string | null;
+  body: string;
+  created_at: string;
+  mine: boolean;
+  removable: boolean;
+}
+const commentTime = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeStyle: "short" });
+
+/** Opens a task's comments; the count is part of its name. */
+export function CommentsButton({
+  title,
+  count,
+  open,
+  onClick,
+}: {
+  title: string;
+  count: number;
+  open: boolean;
+  onClick: () => void;
+}) {
+  const label = count > 0 ? `Yorumlar (${count})` : "Yorum yap";
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      aria-label={`${title}: ${label}`}
+      aria-expanded={open}
+      onClick={onClick}
+    >
+      {label}
+    </Button>
+  );
+}
+
+/** Comments of one task, for its owner and HR; reading them marks the notification read. */
+export function TaskComments({
+  taskId,
+  canWrite,
+  onCount,
+}: {
+  taskId: string;
+  canWrite: boolean;
+  onCount: (n: number) => void;
+}) {
+  const [rows, setRows] = useState<Comment[]>();
+  const [failed, setFailed] = useState(false);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [removing, setRemoving] = useState<Comment | null>(null);
+
+  const load = useCallback(async () => {
+    const { data, error } = await supabase.rpc("checklist_comments_of", { p_task_id: taskId });
+    setFailed(!!error);
+    if (!error) setRows(data as Comment[]);
+    return error ? null : (data as Comment[]).length;
+  }, [taskId]);
+  useEffect(() => void load(), [load]);
+
+  async function reload() {
+    const n = await load();
+    if (n !== null) onCount(n);
+  }
+  async function add() {
+    setBusy(true);
+    const { error } = await supabase.rpc("add_checklist_comment", {
+      p_task_id: taskId,
+      p_body: text,
+    });
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    setText("");
+    await reload();
+  }
+  async function remove(c: Comment) {
+    setRemoving(null);
+    const { error } = await supabase.rpc("remove_checklist_comment", { p_comment_id: c.id });
+    if (error) return toast.error("Yorum silinemedi");
+    await reload();
+  }
+
+  if (failed) return <p className="text-sm text-foreground-muted">Yorumlar yüklenemedi.</p>;
+  if (rows === undefined) return <p className="text-sm text-foreground-muted">Yükleniyor…</p>;
+  return (
+    <div className="flex w-full flex-col gap-3 rounded-card border border-border p-3">
+      {rows.length > 0 && (
+        <ul className="flex flex-col gap-3">
+          {rows.map((c) => (
+            <li key={c.id} className="flex items-start justify-between gap-2">
+              <span className="flex min-w-0 flex-col">
+                <span className="text-xs text-foreground-muted">
+                  {c.mine ? "Siz" : (c.author_name ?? "Firma yetkilisi")} ·{" "}
+                  {commentTime.format(new Date(c.created_at))}
+                </span>
+                <span className="text-sm break-words whitespace-pre-line">{c.body}</span>
+              </span>
+              {c.removable && (
+                <Button size="sm" variant="ghost" onClick={() => setRemoving(c)}>
+                  Sil
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {canWrite ? (
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void add();
+          }}
+        >
+          <Field
+            label="Yorum"
+            hint="İK ve görevin sorumlusu görür. Görev devredilirse yeni sorumlu da okur."
+          >
+            {(p) => (
+              <Textarea
+                {...p}
+                rows={2}
+                value={text}
+                maxLength={1000}
+                onChange={(e) => setText(e.target.value)}
+              />
+            )}
+          </Field>
+          <Button
+            type="submit"
+            size="sm"
+            className="self-start"
+            disabled={busy || text.trim() === ""}
+          >
+            Gönder
+          </Button>
+        </form>
+      ) : (
+        rows.length === 0 && <p className="text-sm text-foreground-muted">Yorum yok.</p>
+      )}
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(o) => !o && setRemoving(null)}
+        title="Yorum silinsin mi?"
+        description={removing?.body}
+        points={["Yorum herkes için silinir.", "Bu işlem geri alınamaz."]}
+        confirmLabel="Yorumu sil"
+        tone="danger"
+        onConfirm={() => removing && void remove(removing)}
+      />
+    </div>
+  );
+}
+
 /** An extra task for this person only; the firm's list does not change. */
 function AddTask({ runId, onAdded }: { runId: string; onAdded: () => void }) {
   const [title, setTitle] = useState("");
@@ -162,10 +318,13 @@ function AddTask({ runId, onAdded }: { runId: string; onAdded: () => void }) {
 export function RunDialog({
   run,
   title,
+  openTask,
   onClose,
 }: {
   run: Run;
   title: string;
+  /** Task whose comments are shown at once (from a notification). */
+  openTask?: string;
   onClose: (changed: boolean) => void;
 }) {
   const [rows, setRows] = useState<TaskRow[]>();
@@ -173,6 +332,7 @@ export function RunDialog({
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [removing, setRemoving] = useState<TaskRow | null>(null);
+  const [talking, setTalking] = useState<string | null>(openTask ?? null);
   const load = useCallback(() => {
     supabase.rpc("checklist_tasks_of", { p_run_id: run.id }).then(({ data }) => {
       setRows((data as TaskRow[] | null) ?? []);
@@ -250,7 +410,7 @@ export function RunDialog({
                   disabled={t.auto || run.status === "closed"}
                   onChange={() => void tick(t)}
                 />
-                <span className="flex min-w-0 flex-1 flex-col">
+                <span className="flex min-w-0 flex-1 basis-56 flex-col">
                   <span
                     className={t.done ? "text-sm text-foreground-muted line-through" : "text-sm"}
                   >
@@ -264,6 +424,12 @@ export function RunDialog({
                 {!t.done && t.due_on < new Date().toISOString().slice(0, 10) && (
                   <Badge>Gecikmiş</Badge>
                 )}
+                <CommentsButton
+                  title={t.title}
+                  count={t.comments ?? 0}
+                  open={talking === t.id}
+                  onClick={() => setTalking(talking === t.id ? null : t.id)}
+                />
                 {run.status === "open" && !t.done && (
                   <Button
                     size="sm"
@@ -290,6 +456,15 @@ export function RunDialog({
                       Görevi sil
                     </Button>
                   </div>
+                )}
+                {talking === t.id && (
+                  <TaskComments
+                    taskId={t.id}
+                    canWrite={run.status === "open"}
+                    onCount={(n) =>
+                      setRows((xs) => xs?.map((x) => (x.id === t.id ? { ...x, comments: n } : x)))
+                    }
+                  />
                 )}
               </li>
             ))}

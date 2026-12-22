@@ -37,6 +37,10 @@ describe("push", () => {
       "Geciken görevleriniz var",
       "2 görev",
     ]);
+    expect(pushText("checklist_comment", "Yeni yorum", {})).toEqual([
+      "Bir süreç görevine yorum yazıldı",
+      "Yeni yorum",
+    ]);
     expect(pushText("document_ack", "El Kitabı", {})).toEqual([
       "Okumanız gereken evrak",
       "El Kitabı",
