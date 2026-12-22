@@ -1,0 +1,205 @@
+import { Button, Checkbox, Input, Page, Turnstile, type TurnstileHandle, cn } from "@motivera/ui";
+import { strToU8, zipSync } from "fflate";
+import { type FormEvent, useRef, useState } from "react";
+import { usePanel } from "../lib/panel";
+import { TURNSTILE_SITE_KEY, bffPost, supabase } from "../lib/supabase";
+import { Field, FormAlert } from "../lib/ui";
+import { type ExportData, exportTables, zipPaths } from "./data-export";
+
+const CONTENTS = [
+  ["Personel", "Kartlar, özel alanlar, diller, sertifikalar, onam kayıtları, disiplin"],
+  ["Organizasyon", "Bölümler, pozisyonlar, lokasyonlar"],
+  ["İzin ve talepler", "Bakiyeler, izin hareketleri, talepler, form bilgileri, onaylar"],
+  ["Duyuru ve evrak", "Duyurular, okunma kayıtları, evrak sürümleri ve dosyaları"],
+  ["Zimmet ve süreçler", "Kalemler, teslim ve iadeler, işe giriş ve çıkış görevleri"],
+  ["Kurallar", "Yönetmelikler, parametreler, yasal metinler"],
+];
+
+const LOGIN_ERRORS: Record<string, string> = {
+  invalid_credentials: "Şifre hatalı.",
+  locked: "Çok fazla hatalı deneme. Bir süre sonra tekrar deneyin.",
+  rate_limited: "Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar deneyin.",
+};
+
+/** /:slug/veri-kopyasi — the owner downloads the firm's data as one ZIP; works while the firm is locked. */
+export function DataExportPage() {
+  const panel = usePanel();
+  const turnstile = useRef<TurnstileHandle>(null);
+  const [sensitive, setSensitive] = useState(false);
+  const [password, setPassword] = useState("");
+  const [token, setToken] = useState("");
+  const [errors, setErrors] = useState<{ password?: string; token?: string }>({});
+  const [alert, setAlert] = useState<string | null>(null);
+  const [progress, setProgress] = useState<string | null>(null);
+  const [done, setDone] = useState<{ files: number; missing: string[] } | null>(null);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setAlert(null);
+    setDone(null);
+    const next = {
+      password: password ? undefined : "Şifrenizi yazın",
+      token: token ? undefined : "Güvenlik doğrulamasını tamamlayın",
+    };
+    setErrors(next);
+    if (next.password || next.token) return;
+    try {
+      setProgress("Şifreniz doğrulanıyor…");
+      const { data: login } = await bffPost<{
+        error?: string;
+        session?: { access_token: string; refresh_token: string };
+      }>("/v1/auth/login", {
+        email: panel.email,
+        password,
+        slug: panel.slug,
+        turnstileToken: token,
+      });
+      turnstile.current?.reset();
+      setToken("");
+      setPassword("");
+      // The server accepts an export only from a session with a fresh password entry.
+      if (!login.session || (await supabase.auth.setSession(login.session)).error)
+        return setAlert(LOGIN_ERRORS[login.error ?? ""] ?? "Şifre doğrulanamadı. Tekrar deneyin.");
+
+      setProgress("Tablolar hazırlanıyor…");
+      const { data, error } = await supabase.rpc("export_tenant_data", {
+        p_tenant_id: panel.tenantId,
+        p_sensitive: sensitive,
+      });
+      if (error) return setAlert("Veriler hazırlanamadı. Tekrar deneyin.");
+      const result = data as ExportData;
+      const zip = exportTables(result);
+
+      // shortcut: the ZIP is built in the browser's memory, move it to a server job when a firm's files pass about 1 GB.
+      const paths = zipPaths(result.files);
+      const missing: string[] = [];
+      for (const [i, f] of result.files.entries()) {
+        setProgress(`Dosyalar indiriliyor: ${i + 1} / ${result.files.length}`);
+        const { data: blob } = await supabase.storage.from(f.bucket).download(f.path);
+        // Photos and PDFs are already compressed.
+        if (blob) zip[paths[i]!] = [new Uint8Array(await blob.arrayBuffer()), { level: 0 }];
+        else missing.push(paths[i]!);
+      }
+      zip["OKUBENI.txt"] = strToU8(
+        [
+          `${panel.tenantName}, firma verisi kopyası`,
+          `Hazırlanma: ${new Date().toLocaleString("tr-TR")}`,
+          `Hassas bilgiler: ${sensitive ? "dahil" : "dahil değil"}`,
+          "Tablolar Excel'de açılır. Kaydı olmayan bölümün tablosu yoktur.",
+          ...(missing.length ? ["", "İndirilemeyen dosyalar:", ...missing] : []),
+          "",
+        ].join("\r\n"),
+      );
+      setProgress("ZIP hazırlanıyor…");
+      const url = URL.createObjectURL(
+        new Blob([zipSync(zip) as Uint8Array<ArrayBuffer>], { type: "application/zip" }),
+      );
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `motivera-${panel.slug}-${new Date().toLocaleDateString("sv-SE")}.zip`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      setDone({ files: result.files.length - missing.length, missing });
+    } catch {
+      setAlert("Kopya hazırlanamadı. Bağlantınızı kontrol edip tekrar deneyin.");
+    } finally {
+      setProgress(null);
+    }
+  }
+
+  if (!panel.isOwner)
+    return (
+      <Page title="Veri kopyası">
+        <p className="text-sm text-foreground-muted">
+          Firma verisinin kopyasını yalnızca Firma Sahibi indirebilir.
+        </p>
+      </Page>
+    );
+
+  return (
+    <Page
+      title="Veri kopyası"
+      description="Firmanızın Motivera'daki kayıtlarını tek bir ZIP dosyası olarak indirin."
+    >
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+        <section className="flex flex-col gap-4">
+          <h2 className="font-heading text-base font-semibold">Dosyada neler var</h2>
+          <dl className="divide-y divide-border border-y border-border text-sm">
+            {CONTENTS.map(([title, text]) => (
+              <div key={title} className="grid gap-1 py-3 sm:grid-cols-[11rem_1fr] sm:gap-4">
+                <dt className="font-medium">{title}</dt>
+                <dd className="text-foreground-muted">{text}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-sm text-foreground-muted">
+            Tablolar Excel&apos;de açılan CSV biçimindedir. Her indirme, kimin ne zaman ve hangi
+            kapsamda indirdiğiyle denetim kaydına yazılır.
+          </p>
+        </section>
+
+        <form
+          noValidate
+          onSubmit={onSubmit}
+          className="flex flex-col gap-5 rounded-card border border-border bg-background p-5 sm:p-6"
+        >
+          {alert && <FormAlert>{alert}</FormAlert>}
+          {done && (
+            <FormAlert tone={done.missing.length ? "danger" : "success"}>
+              {done.missing.length
+                ? `Kopya indirildi, ancak ${done.missing.length} dosya alınamadı. Listesi ZIP içindeki OKUBENI.txt dosyasında. Tekrar deneyebilirsiniz.`
+                : `Kopya indirildi. Tabloların yanında ${done.files} dosya var.`}
+            </FormAlert>
+          )}
+          <label
+            htmlFor="export-sensitive"
+            className={cn(
+              "flex cursor-pointer items-start gap-3 rounded-control border border-border p-3.5 text-sm",
+              sensitive && "border-primary",
+            )}
+          >
+            <Checkbox
+              id="export-sensitive"
+              checked={sensitive}
+              disabled={progress !== null}
+              onCheckedChange={(v) => setSensitive(v === true)}
+              className="mt-0.5"
+            />
+            <span className="flex flex-col gap-1">
+              <span className="font-medium">Hassas bilgileri de ekle</span>
+              <span className="text-foreground-muted">
+                TCKN, SGK sicil no, IBAN, maaş, sağlık bilgisi, disiplin açıklamaları, personel
+                belgeleri ve taleplere eklenen dosyalar. Dosyayı şifreli bir yerde saklayın.
+              </span>
+            </span>
+          </label>
+          <Field
+            label="Şifreniz"
+            hint="Güvenlik için panel şifrenizi yeniden yazın."
+            error={errors.password}
+          >
+            {(p) => (
+              <Input
+                {...p}
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            )}
+          </Field>
+          <div className="flex flex-col gap-1.5">
+            <Turnstile ref={turnstile} siteKey={TURNSTILE_SITE_KEY} onToken={setToken} />
+            {errors.token && <p className="text-sm text-danger">{errors.token}</p>}
+          </div>
+          <Button type="submit" disabled={progress !== null}>
+            {progress ? "Hazırlanıyor…" : "Kopyayı indir"}
+          </Button>
+          <p aria-live="polite" className="text-sm text-foreground-muted empty:hidden">
+            {progress && `${progress} Bu sayfayı kapatmayın.`}
+          </p>
+        </form>
+      </div>
+    </Page>
+  );
+}

@@ -28,6 +28,7 @@ import {
   ChevronDown,
   CreditCard,
   FileText,
+  FolderDown,
   IdCard,
   Scale,
   LayoutDashboard,
@@ -129,6 +130,13 @@ const NAV: NavEntry[] = [
     group: "Yönetim",
   },
   { to: "abonelik", label: "Abonelik", icon: <CreditCard />, owner: true, group: "Yönetim" },
+  {
+    to: "veri-kopyasi",
+    label: "Veri kopyası",
+    icon: <FolderDown />,
+    owner: true,
+    group: "Yönetim",
+  },
 ];
 
 /** Photo of the signed-in person's own card in this tenant, if any. */
@@ -391,6 +399,19 @@ export function HomeView({
             aboneliğinizi başlatın
           </Link>{" "}
           veya Motivera ile iletişime geçin.
+          {panel.isOwner && (
+            <>
+              {" "}
+              Verilerinize ihtiyacınız varsa{" "}
+              <Link
+                to={`/${panel.slug}/veri-kopyasi`}
+                className="font-medium underline underline-offset-4"
+              >
+                kopyasını indirin
+              </Link>
+              .
+            </>
+          )}
         </Alert>
       )}
       {setup && !panel.locked && (

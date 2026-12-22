@@ -75,6 +75,12 @@ const router = createBrowserRouter([
       { path: "personel/:employeeId", element: <EmployeeCardPage /> },
       { path: "organizasyon", element: <OrganizationPage /> },
       { path: "abonelik", element: <BillingPage /> },
+      {
+        path: "veri-kopyasi",
+        lazy: async () => ({
+          Component: (await import("./pages/data-export-page")).DataExportPage,
+        }),
+      },
       { path: "profil", element: <ProfilePage /> },
       { path: "yasal-metinler", element: <LegalTextsPage /> },
       { path: "yonetmelikler", element: <PoliciesPage /> },
@@ -183,6 +189,12 @@ const router = createBrowserRouter([
               path: "profil",
               lazy: async () => ({
                 Component: (await import("./pages/dev-preview")).PreviewProfile,
+              }),
+            },
+            {
+              path: "veri-kopyasi",
+              lazy: async () => ({
+                Component: (await import("./pages/data-export-page")).DataExportPage,
               }),
             },
             {

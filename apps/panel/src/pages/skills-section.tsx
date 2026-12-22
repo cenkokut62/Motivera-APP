@@ -38,7 +38,7 @@ export const LANGUAGES: Record<string, string> = {
   ku: "Kürtçe",
   tr: "Türkçe",
 };
-const LEVELS: Record<string, string> = {
+export const LEVELS: Record<string, string> = {
   A1: "A1 Başlangıç",
   A2: "A2 Temel",
   B1: "B1 Orta",

@@ -1,6 +1,6 @@
 ---
 title: Kullanım Koşulları
-version: 1.2
+version: 1.3
 updated: 22 Aralık 2026
 ---
 
@@ -79,7 +79,7 @@ Bu kuralların ihlali halinde Motivera, hesabı askıya alabilir veya sona erdir
 
 Polar, satıcı sıfatıyla yürüttüğü satış ve fatura işlemlerinde kendi yükümlülükleri bakımından ayrıca sorumludur. Listeye yeni bir sağlayıcı eklenmeden önce [Veri İşleme Sözleşmesi](/veri-isleme-sozlesmesi) 7.2'deki bildirim yapılır. Yurt dışına aktarımlar KVKK m.9 hükümlerine tabidir; Firma, kendi sorumluluğundaki gerekli bildirim ve taahhütleri yerine getirir.
 
-5.5. **Saklama, verinin kopyası ve silme.** Firma Verisi, abonelik süresince saklanır. Deneme veya abonelik sona erdiğinde ya da ödeme alınamadığı için abonelik kapandığında hesap **30 gün** boyunca kilitli kalır; bu sürede Personel giriş yapamaz, Firma Sahibi yalnızca aboneliği başlatmak için panele girebilir. Firma Sahibi bu süre içinde hello@motivera.app adresine yazarak Firma Verisi'nin yaygın kullanılan elektronik bir biçimde bir kopyasını isteyebilir. Kilitli dönemin bitiminden sonra Firma'nın kişisel verileri anonimleştirilir; bu işlem geri alınamaz. Fatura ve ödeme kayıtları ilgili vergi ve ticaret mevzuatı gereği yasal süre boyunca saklanır. Veritabanı yedekleri en fazla 14 gün tutulur ve sürenin sonunda silinir.
+5.5. **Saklama, verinin kopyası ve silme.** Firma Verisi, abonelik süresince saklanır. Deneme veya abonelik sona erdiğinde ya da ödeme alınamadığı için abonelik kapandığında hesap **30 gün** boyunca kilitli kalır; bu sürede Personel giriş yapamaz, Firma Sahibi yalnızca aboneliği başlatmak ve verisinin kopyasını almak için panele girebilir. Firma Sahibi, abonelik süresince ve bu 30 gün içinde Firma Verisi'nin kopyasını paneldeki **Veri kopyası** sayfasından ZIP dosyası (CSV tablolar ve yüklenen dosyalar) olarak indirebilir; panele erişemiyorsa hello@motivera.app adresine yazarak isteyebilir. İndirilen kopyanın saklanması ve korunması Firma'nın sorumluluğundadır. Kilitli dönemin bitiminden sonra Firma'nın kişisel verileri anonimleştirilir; bu işlem geri alınamaz. Fatura ve ödeme kayıtları ilgili vergi ve ticaret mevzuatı gereği yasal süre boyunca saklanır. Veritabanı yedekleri en fazla 14 gün tutulur ve sürenin sonunda silinir.
 
 5.6. **Veri İşleme Sözleşmesi.** Firma Verisi içindeki kişisel verilerin işlenmesine ilişkin ayrıntılı hükümler [Veri İşleme Sözleşmesi](/veri-isleme-sozlesmesi)'nde yer alır. Bu sözleşme, kayıtla birlikte bu koşulların ayrılmaz parçası olarak kabul edilir; çelişki halinde kişisel verilerin işlenmesi konusunda Veri İşleme Sözleşmesi geçerlidir.
 

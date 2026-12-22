@@ -290,6 +290,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-22** — Firma verisinin kopyası: `rpc('export_tenant_data', {p_tenant_id, p_sensitive})` yalnızca Firma Sahibi ve web paneli içindir (son 15 dakikada şifreyle giriş ister, `28000`). Mobilde ekran önerilmez. Yasal metin sürümü 1.3. Geriye uyumlu.
+
 - **2026-12-22** — Firma anonimleştirme: `tenants.owner_user_id` artık boş olabilir (yalnızca `status = 'anonymized'`). Anonimleştirilen firmanın üyelikleri silinir, yalnızca o firmaya bağlı hesaplar kapanır; mobil bu durumda oturumu kapatıp giriş ekranına dönmeli. Geriye uyumlu.
 
 - **2026-12-22** — Raporlar: `rpc('employee_report')`, `rpc('leave_report')`, `rpc('document_ack_report')` (hepsi `{p_tenant_id}`; yetki gerekir, yalnızca okuma). Mobilde ekran önerilmez. Geriye uyumlu.
