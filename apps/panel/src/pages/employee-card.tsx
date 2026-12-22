@@ -92,7 +92,7 @@ import { CardRolesDialog, loadCardRoles, scopeLabel } from "./card-roles";
 import { SkillsSection } from "./skills-section";
 import { DisciplineSection } from "./discipline-section";
 import { DocumentsSection } from "./documents-section";
-import { AssetsSection } from "./assets-section";
+import { AssetsSection, OpenAssetsNotice } from "./assets-section";
 import { LeaveSection } from "./leave-section";
 import { PayrollSection } from "./payroll-section";
 import { SpecialSection } from "./special-section";
@@ -847,6 +847,7 @@ export function EmployeeCardView({
       <form ref={formRef} onSubmit={submit} noValidate>
         <div className="flex min-w-0 flex-col gap-4">
           {alert && <Alert>{alert}</Alert>}
+          {showAssets && left && <OpenAssetsNotice employeeId={employee.id} />}
           {!isNew && (
             <div className="grid gap-4 rounded-card border border-border bg-background p-4 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-8">
               {photoBlock}
