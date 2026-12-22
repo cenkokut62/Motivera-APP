@@ -29,7 +29,7 @@ import { RichEditor, RichText } from "./rich-editor";
 import {
   type Audience,
   AUDIENCE_LABEL,
-  KINDS,
+  MANUAL_KINDS,
   KIND_LABEL,
   type Kind,
   STATUS_LABEL,
@@ -38,6 +38,7 @@ import {
   draftProblem,
   readSummary,
 } from "./announcements";
+import { CelebrationSettings } from "./celebration-settings";
 import { own } from "./payroll-section";
 
 interface Mine {
@@ -125,6 +126,7 @@ export function AnnouncementsPage() {
         )
       }
     >
+      {manage && <CelebrationSettings tenantId={panel.tenantId} />}
       {mine === undefined ? (
         <p className="text-sm text-foreground-muted">Yükleniyor…</p>
       ) : mine.length === 0 ? (
@@ -467,7 +469,7 @@ function EditDialog({
                 aria-label="Duyuru türü"
                 className="grid grid-cols-2 gap-2 sm:grid-cols-5"
               >
-                {KINDS.map((k) => (
+                {MANUAL_KINDS.map((k) => (
                   <button
                     key={k}
                     type="button"
