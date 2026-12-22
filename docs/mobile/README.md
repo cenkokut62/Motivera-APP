@@ -199,7 +199,14 @@ Onay yorumları geçmişte yoktur (yalnızca onaylayıcılar ve `flows.view` sah
 
 `rpc('employee_leave', { p_employee_id })` kişinin izin durumunu tek satır döner (kendi kartı ya da `employees.leave.view` yetkisi; aksi `42501`): `balance` (kalan gün), `accrued` (hak edilen), `adjusted` (başlangıç ve düzeltmeler), `used` (kullanılan), `annual_days` (bir sonraki yıl dönümünde kazanılacak gün), `next_accrual_on`, `hire_date`. Gün sayıları ondalıklı olabilir (yarım gün: 0,5). `hire_date` boşsa hakediş hesaplanmaz, `accrued` 0 gelir; uygulama "işe giriş tarihi girilmemiş" demeli. Hesap kuralı: karar dokümanı §10. İzin talebi `request_flows` içinde "Yıllık izin talebi" akışıyla gelir (firma şablonu kopyalayıp yayınladıysa): form alanları `tarih` (`date_range`, `{from, to}`), `sure` (`list`: `"Tam gün"` ya da `"Yarım gün"`) ve isteğe bağlı `aciklama`. Yarım gün tek bir tarih ister. Sunucu doğrular, kural ihlalinde talep reddedilir (`my_requests` → Reddedildi; nedeni `request_timeline` içindeki `rules_failed` olayının `violations` listesinde: "Kalan izin yeterli", "Seçilen tarihlerde iş günü var" gibi). Gün sayımı ve bakiye sunucudadır; mobil yalnızca önizleme için `employee_leave` bakiyesini gösterebilir. Onaylanınca `leave_entries` içine `used` satırı düşer ve `employee_leave.balance` azalır. Kayıt geçmişi için `leave_entries` okunur (yukarıdaki tablo).
 
-### Duyurular
+### Zimmet (2026-12-22)
+
+- `rpc('my_assets', {p_tenant_id})`: üzerimdeki açık zimmetler: `assignment_id, asset_id, tag, name, category, serial_no, assigned_at, confirmed_at, note`. Liste ekranı: ad, zimmet numarası, seri no, veriliş tarihi; `confirmed_at` boşsa "Teslim aldım" düğmesi.
+- `rpc('confirm_asset', {p_assignment_id})`: dijital teslim onayı; yalnızca zimmetin sahibi çağırabilir (`42501` değilse), iade edilmiş zimmette `22023`. Onay, ilgili `asset_assigned` bildirimini de okundu yapar.
+- Bildirim `kind: 'asset_assigned'`, `data: {title: <kalem adı>, assignment_id}`; push başlığı "Size zimmet verildi", gövde kalem adı. Dokunulunca Zimmet ekranını açın. Bildirimler ekranı metni: "Size zimmet verildi: {title}".
+- Yönetici işlemleri (kalem ekleme, zimmet verme, iade) yalnızca web panelindedir.
+
+## Duyurular
 
 Firma duyurusu (yayınla + okundu onayı). Tümü RPC; tablolara doğrudan erişim yok (yönetici dışında).
 
@@ -266,6 +273,8 @@ Taleplerim (`my_requests`, her satırda `request_timeline` geçmişi), Yeni tale
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-22** — Zimmet: `rpc('my_assets')`, `rpc('confirm_asset')`, bildirim türü `asset_assigned` (yukarıda, "Zimmet"). Geriye uyumlu.
 
 - **2026-12-22** — Yeni akış şablonu "Ücretsiz izin talebi" (`unpaid_leave`): form alanları `tarih` (tarih aralığı), `aciklama`; mevcut talep formu olduğu gibi çizer, API değişmedi.
 
