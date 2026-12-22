@@ -67,6 +67,7 @@ export const PERMISSIONS = {
     module: "announcements",
     label: "Duyuruları yönet ve okundu raporunu gör",
   },
+  "documents.manage": { module: "documents", label: "Evrak kütüphanesini yönet ve onay raporunu gör" },
   "assets.manage": { module: "assets", label: "Zimmet kalemlerini yönet, zimmet ver ve iade al" },
   "employees.fields.manage": {
     module: "employees",
