@@ -1,0 +1,5 @@
+Contact: mailto:hello@motivera.app
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: tr, en
+Canonical: https://motivera.app/.well-known/security.txt
+Policy: https://motivera.app/guvenlik

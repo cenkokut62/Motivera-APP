@@ -9,7 +9,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - Faz 0 ve 1: monorepo, CI/CD, çok kiracılı yapı, HQ paneli, kayıt ve bot koruması, organizasyon, dinamik RBAC, personel kartı (özel alanlar, maaş geçmişi, özel nitelikli veri), Excel aktarımı, org şeması.
 - Faz 2 ve 3: akış motoru, akış editörü, form oluşturucu, yönetmelik ve parametreler, istisna, test modu, talep deneyimi, onay kutusu, bildirimler, push, e-postadan onay.
 - Faz 4: yıllık, mazeret ve ücretsiz izin, izin takvimi, şablon kütüphanesi, duyuru (tür, kapak, zamanlama, hatırlatma, otomatik kutlama).
-- Faz 5 (kısmen): paketler ve Polar aboneliği, koltuk senkronu, SMS sağlayıcısı (İleti Merkezi), kurulum sihirbazı, yasal metinler.
+- Faz 5 (kısmen): paketler ve Polar aboneliği, koltuk senkronu, SMS sağlayıcısı (İleti Merkezi), kurulum sihirbazı, yasal metinlerin tam seti (1.2), faturanın Polar üzerinden kesilmesi (muhasebeci teyitli).
 - Faz 6 (kısmen): disiplin, zimmet, evrak kütüphanesi, masraf, işe giriş/çıkış listeleri (Süreçler), Özet ekranı, Raporlar (CSV). Bordro hariç.
 
 **1. Sıra: mevcut işi doğrula ve sağlamlaştır** (kod yazmadan risk azaltır)
@@ -18,7 +18,8 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - Mobil ekiple ortak: devredilenler listesi (aşağıda) ve yeni bildirim türleri (`asset_assigned`, `document_*`, `checklist_task`).
 
 **2. Sıra: Faz 5'i kapat (satışa hazırlık; çoğu dış cevap ister)**
-- E-fatura ve Türkiye fatura yükümlülüğü (açık karar 2, muhasebeci), paket isimleri ve fiyatlar (açık karar 3).
+- Paket isimleri ve fiyatlar (açık karar 3).
+- Aşağıdaki "İlk müşteri verisinden önce" listesi.
 - KVKK avukatı görüşmesi (açık karar 4): saklama süreleri (duyuru okundu, evrak onayı, bildirim, kutlama), özel nitelikli veri yeniden rızası, aydınlatma metni güncellemesi, raporlu izin.
 - Hostinger planı sınırları (açık karar 6), Sentry kurulumu ve izleme, demo firma, ilk müşteriden önce yedek geri yükleme denemesi, tanıtım sitesi ve Spechy sesli hat durumu (bu oturumda doğrulanmadı).
 
@@ -33,7 +34,9 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış kurma, white-label. Önce 2. sıradaki ticari engeller çözülmeli.
 
 ## Karar veya dış cevap bekleyenler
-- **Yasal metinlerin avukat onayı (2026-12-22):** Site metinleri (sürüm 1.1), veri işleme sözleşmesi ve firma şablonları hazırlandı; hukuk danışmanı gözden geçirmeden nihai değildir. Özellikle: (1) yurt dışı aktarım mekanizması ve standart sözleşme bildiriminin kimde olduğu (veri işleme sözleşmesi 7.3), (2) kullanım koşulları 12. maddede "Aydın Mahkemeleri" yazıyor, şirket Fethiye/Muğla'da; yetki yeri teyit edilmeli, (3) çalışanın mobilde aydınlatma metnini "kabul etmesi" Tebliğ'e göre aydınlatmanın onaya bağlanmaması ilkesiyle uyumlu mu (okundu kaydı mı tutulmalı), (4) özel nitelikli veride açık rıza yerine m.6/3 istihdam bendi, (5) VERBİS kayıt yükümlülüğü Motivera için güncel eşiklerle (arama kaynakları 100 milyon TL ve 50 çalışan eşiğini 2024'e kadar gösteriyor; Aralık 2026 durumu doğrulanmadı), (6) saklama süreleri (5510, 4857, 6331, vergi mevzuatı) doğrulanmadığı için metinlerde sayı yok, "ilgili mevzuattaki süre" deniyor.
+- **Yasal metinlerin avukat onayı (2026-12-22):** Sürüm 1.2 (11 sayfa) ve firma şablonları hukuk danışmanı gözden geçirmeden nihai değildir. Sorulacaklar: (1) yurt dışı aktarım dayanağı ve standart sözleşme bildiriminin kimde olduğu, (2) mesafeli satışta Polar satıcı, Motivera hizmet sağlayıcı kurgusu ve tüketici istisnaları, (3) çalışanın mobilde aydınlatma metnini "kabul etmesi" yerine okundu kaydı mı tutulmalı, (4) özel nitelikli veride açık rıza yerine m.6/3 istihdam bendi, (5) VERBİS yükümlülüğü (eşikler yalnızca ikincil kaynaktan görüldü), (6) saklama süreleri, (7) `/guvenlik` 6. bölümdeki iyi niyetli araştırma beyanı, (8) 5651 sayılı Kanun bakımından Motivera'nın konumu.
+- **ETBİS kaydı ve İYS:** ETBİS kaydının gerekip gerekmediği ve yapılıp yapılmadığı bilinmiyor. Ticari ileti göndermeden önce İYS kaydı ve onayların aktarımı gerekir; şu an gönderim yok.
+- **Havale ile ödeme:** HQ manuel aktifleştirmede Polar devrede değildir; bu durumda faturayı kimin keseceği muhasebeciye sorulmalı.
 - **SLA:** Erişilebilirlik oranı, destek saatleri ve tazminat ticari karardır; verilmeden SLA metni yazılmayacak.
 - **Özel nitelikli veri rızası:** Yeni bir rıza metninin yeniden rıza gerektirip gerektirmediği KVKK avukatına sorulacak. Cevap gelene kadar arka uçta rıza davranışı değişmez.
 - **Duyuru okundu kayıtlarının saklama süresi:** Kimin ne zaman okuduğu kişisel veridir; süre hukuki karardır. Karar dokümanı §20 saklama listesine girecek.
@@ -41,6 +44,15 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - **Aydınlatma metni:** Duyuru okundu kayıtları ve otomatik kutlamalar metne eklenmeli (içerik avukat onayıyla).
 - **Push'ta isim:** Kutlama push metni isim içermiyor (kişisel veri kuralı). İsim istenirse ayrı karar gerekir.
 - **Raporlu izin:** Sağlık verisi olduğu için rapor belgesi şifreli ve alan yetkisine bağlı olmalı; açık rıza ve KVKK kararı bekliyor.
+
+## İlk müşteri verisinden önce (metinlerin verdiği sözler)
+- **Firma verisinin kopyası:** Metinler kilitli dönemde istenen kopyanın verileceğini söylüyor; dışa aktarma aracı yok, şimdilik elle hazırlanır.
+- **Anonimleştirme:** Firma "anonimleştirildi" durumuna geçince şifreli alanlar, disiplin kayıtları ve anahtar siliniyor; ad, iletişim, talep, dosya ve kayıt (`tenant_signups`) verisini temizleyen adım ve HQ'daki onay düğmesi yazılmadı. Güven Merkezi bunu açıkça söyler; iş bitince sayfa güncellenmeli.
+- **Ayrılan personelin saklama süresi:** `tenants.employee_retention_years` ayarı var, süre dolunca anonimleştiren görev yok.
+- **Yedek:** Otomatik yedek yok, son elle alınan yedek 2026-12-14 tarihli. Düzenli yedek, 14 günü geçen yedeğin silinmesi ve geri yükleme denemesi gerekli.
+- **Yurt dışı aktarım:** Supabase, Hostinger, Resend, Cloudflare, Expo ve Polar için sözleşme ve KVKK m.9 dayanağı belgelenmeli.
+- **Güvenlik başlıkları:** Canlı sitelerde HSTS, X-Frame-Options, X-Content-Type-Options ve Referrer-Policy yok (2026-12-22'de ölçüldü).
+- **`security.txt`** 2027-12-01'de sona erer, tarih yenilenmeli; ilk dağıtımdan sonra canlı adreste açıldığı kontrol edilmeli.
 
 ## İzin
 - Saatlik ve yarım gün mazeret izni, anne doğum izni (hafta bazlı), raporlu izin.
@@ -61,6 +73,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 ## Doğrulanmamış (tarayıcıda ya da cihazda denenmedi)
 - Masraf şablonlarının seçicideki görünüşü ve telefondan fatura yükleyerek talep.
 - Yasal metinler sayfasının yeni tasarımı yalnızca geliştirme önizlemesinde görüldü; canlıda oturumlu panelde (yayınlama, sürüm geçmişi) denenmedi.
+- Abonelik sayfasındaki sözleşme onayı yalnızca örnek veriyle yerel önizlemede görüldü; canlıda gerçek Polar ödeme oturumuyla denenmedi.
 - Oturumlu panelde: duyuru oluşturma penceresi ve canlı önizleme, "Otomatik kutlamalar" kartı, "Zamanla" penceresi ve "Hatırlat", izin takvimi, mazeret ve ücretsiz izin şablonlarının seçicideki görünüşü, Profilim'de acil durum kişisi.
 - Zimmet sayfası ve çalışan kartı Zimmet sekmesi oturumlu panelde; `asset_assigned` push'u cihazda.
 - Evrak sayfası (yükleme, sürüm, rapor, onay, PDF açma) oturumlu panelde; `document_ack` push'u cihazda.

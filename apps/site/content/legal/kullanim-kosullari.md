@@ -1,6 +1,6 @@
 ---
 title: Kullanım Koşulları
-version: 1.1
+version: 1.2
 updated: 22 Aralık 2026
 ---
 
@@ -8,11 +8,12 @@ Bu koşullar, Motivera hizmetini kullanan firmalar ("Firma") ile Motivera'yı i�
 
 ## 1. Taraflar ve tanımlar
 
-- **Motivera:** Cera Bilgi ve İletişim Hizmetleri Limited Şirketi. Adres: Patlangıç Mah. 334/1 (PTL) Sk. Kaya Suit Sitesi B Blok No: 13B İç Kapı No: 2 Fethiye / Muğla. MERSİS No: 0206158059200001. Vergi Dairesi/No: Fethiye Vergi Dairesi / 2061580592. Ticaret Sicil No: 15406 (Fethiye Ticaret Sicili Müdürlüğü). Elektronik Tebligat Adresi: 25848-39770-49198.
+- **Motivera:** Cera Bilgi ve İletişim Hizmetleri Limited Şirketi. Adres: Patlangıç Mah. 334/1 (PTL) Sk. Kaya Suit Sitesi B Blok No: 13B İç Kapı No: 2 Fethiye / Muğla. MERSİS No: 0206158059200001. Vergi Dairesi/No: Fethiye Vergi Dairesi / 2061580592. Ticaret Sicil No: 15406 (Fethiye Ticaret Sicili Müdürlüğü). Elektronik Tebligat Adresi: 25848-39770-49198. KEP: cerabilgiveiletisim@hs01.kep.tr. Telefon: +90 850 450 0712.
 - **Firma:** Motivera'ya kayıt olan tüzel kişi veya işletme.
-- **Firma Yetkilisi:** Firma adına web panelini kullanan kişi.
-- **Personel:** Firma'nın çalışanı olup yalnızca mobil uygulamayı kullanan kişi.
-- **Hizmet:** Motivera'nın izin, avans, talep, duyuru, belge, zimmet, organizasyon şeması ve akış (flow) yönetimi gibi İK ve süreç modüllerini sunan bulut yazılımı; web panelleri, mobil uygulama ve ilgili arayüzler dahil.
+- **Firma Sahibi:** Firma hesabını açan veya bu yetkiyi devralan, aboneliği yöneten kişi.
+- **Firma Yetkilisi:** Firma'nın web panele erişim yetkisi verdiği kişi.
+- **Personel:** Firma'da personel kartı bulunan ve mobil uygulamayı kullanabilen kişi. Firma Yetkilileri de Personel olabilir.
+- **Hizmet:** Motivera'nın izin, avans, masraf, talep, duyuru, belge, zimmet, organizasyon şeması ve akış (flow) yönetimi gibi İK ve süreç modüllerini sunan bulut yazılımı; web panelleri, mobil uygulama ve ilgili arayüzler dahil.
 - **Firma Verisi:** Firma'nın veya Personeli'nin Hizmet'e girdiği her türlü veri, personel kişisel verileri dahil.
 
 ## 2. Hizmetin kapsamı
@@ -25,13 +26,15 @@ Bu koşullar, Motivera hizmetini kullanan firmalar ("Firma") ile Motivera'yı i�
 
 ## 3. Hesap ve kayıt
 
-3.1. Web paneli yalnızca Firma Yetkilileri içindir. Personel, Hizmet'i yalnızca mobil uygulama üzerinden kullanır.
+3.1. Web panelini yalnızca Firma'nın erişim yetkisi verdiği kişiler kullanır. Mobil uygulama, personel kartı olan herkes içindir. Kimin hangi veriyi göreceğini ve hangi işlemi yapacağını Firma, rol ve yetki ayarlarıyla belirler; bu ayarların doğruluğundan Firma sorumludur.
 
 3.2. Kayıt olan kişi 18 yaşını doldurmuş olmalı ve Firma'yı bağlama yetkisine sahip olmalıdır. Kayıtta verilen bilgilerin doğru ve güncel olması gerekir.
 
 3.3. Hesap bilgilerinin (e-posta, şifre, telefon, doğrulama kodları) gizliliğinden Firma ve Firma Yetkilileri sorumludur. Hesabın yetkisiz kullanıldığından şüphelenilirse Motivera'ya gecikmeden bildirilmelidir.
 
 3.4. Motivera, güvenlik gerekçesiyle hesaba erişimi geçici olarak kısıtlayabilir; örneğin tekrarlanan hatalı girişlerde hesabı geçici kilitleyebilir.
+
+3.5. Bir hesap tek kişiye aittir ve paylaşılamaz. İşten ayrılan veya yetkisi sona eren kişinin erişimini kapatmak Firma'nın sorumluluğundadır.
 
 ## 4. Kullanım kuralları
 
@@ -43,6 +46,8 @@ Firma ve kullanıcıları şunları yapmamayı kabul eder:
 - Otomatik araçlarla Hizmet'e aşırı yük bindirmek,
 - Zararlı yazılım yüklemek veya yaymak,
 - Hukuka aykırı veya hakkı olmadığı verileri Hizmet'e girmek.
+
+[Güvenlik Açığı Bildirimi](/guvenlik) sayfasındaki kurallara uygun, iyi niyetli güvenlik araştırması bu maddenin ihlali sayılmaz.
 
 Bu kuralların ihlali halinde Motivera, hesabı askıya alabilir veya sona erdirebilir.
 
@@ -60,21 +65,21 @@ Bu kuralların ihlali halinde Motivera, hesabı askıya alabilir veya sona erdir
 - Firma'nın ilgili kişi başvurularını yanıtlamasına makul ölçüde yardımcı olur,
 - Sözleşme sona erdiğinde, Firma'nın talebi üzerine veriyi iade eder veya siler; hukuki saklama yükümlülükleri saklıdır.
 
-5.4. **Alt işleyenler ve yurt dışına aktarım.** Hizmet; altyapı, e-posta, ödeme, bot koruması ve hata izleme gibi alanlarda aşağıdaki alt işleyenlerin hizmetlerinden yararlanır:
+5.4. **Alt işleyenler ve yurt dışına aktarım.** Hizmet'in sunulmasında aşağıdaki sağlayıcılardan yararlanılır. Güncel ve tek liste budur; diğer metinler bu listeye atıf yapar.
 
-| Alt işleyen | Amaç | Konum |
-|---|---|---|
-| Supabase | Veritabanı, kimlik doğrulama, dosya depolama | Frankfurt, Almanya |
-| Hostinger | Web ve API barındırma | Almanya (içerik dağıtım ağı üzerinden) |
-| Resend | İşlemsel e-posta gönderimi | AB bölgesi |
-| Polar | Ödeme, abonelik ve fatura yönetimi | ABD (Polar'ın alt işleyenleri ağırlıklı olarak ABD'dedir) |
-| Cloudflare | Bot koruması (Turnstile) | Küresel |
-| Sentry | Hata izleme | AB veri bölgesi (Frankfurt, Almanya); hesap ve üst veriler ABD'de tutulabilir |
-| Spechy | Sesli arama | İstanbul, Türkiye |
+| Sağlayıcı | Amaç | İşlenen veriler | Konum |
+|---|---|---|---|
+| Supabase | Veritabanı, kimlik doğrulama, dosya depolama | Hizmet'e girilen veriler, hesap ve oturum bilgileri | Frankfurt, Almanya |
+| Hostinger | Web ve API barındırma | İletilen istekler, IP adresi | Almanya (içerik dağıtım ağı üzerinden) |
+| Resend | İşlemsel e-posta gönderimi | Alıcı adı, e-posta adresi, ileti içeriği | Gönderim bölgesi İrlanda (AB) |
+| İleti Merkezi | Doğrulama kodu ve hesap SMS'i | Cep telefonu numarası, ileti metni | Türkiye merkezli sağlayıcı |
+| Expo (650 Industries) | Mobil bildirimlerin iletilmesi; Apple ve Google bildirim servisleri üzerinden | Cihaz bildirim kimliği, bildirim başlığı ve metni | ABD |
+| Cloudflare | Bot koruması (Turnstile) | IP adresi, tarayıcı sinyalleri | Küresel |
+| Polar | Ödeme, abonelik ve fatura; kart işlemleri Polar'ın ödeme altyapısında (Stripe) yapılır | Fatura e-postası, fatura ve ödeme bilgileri, IP adresi, firma kimliği. Personel verisi gönderilmez | ABD |
 
-Alt işleyen listesi değiştiğinde güncel liste bu sayfada yayımlanır. Yurt dışına aktarımlar KVKK m.9 hükümlerine uygun yapılır; Firma, kendi sorumluluğundaki gerekli bildirim ve taahhütleri yerine getirir.
+Polar, satıcı sıfatıyla yürüttüğü satış ve fatura işlemlerinde kendi yükümlülükleri bakımından ayrıca sorumludur. Listeye yeni bir sağlayıcı eklenmeden önce [Veri İşleme Sözleşmesi](/veri-isleme-sozlesmesi) 7.2'deki bildirim yapılır. Yurt dışına aktarımlar KVKK m.9 hükümlerine tabidir; Firma, kendi sorumluluğundaki gerekli bildirim ve taahhütleri yerine getirir.
 
-5.5. **Saklama, dışa aktarma ve silme.** Firma Verisi, abonelik süresince saklanır. Abonelik sona erdiğinde veya ödeme alınamadığında hesap **30 gün** boyunca kilitli kalır; bu sürede Personel giriş yapamaz, Firma Sahibi yalnızca ödeme yapmak ve verisini dışa aktarmak için giriş yapabilir. Kilitli dönemin sonunda kişisel veriler anonimleştirilir; bu işlem geri alınamaz. Fatura ve ödeme kayıtları ilgili vergi ve ticaret mevzuatı gereği yasal süre boyunca saklanır. Veritabanı yedekleri sınırlı bir süre (şu an en fazla 14 gün) tutulur ve sürenin sonunda silinir.
+5.5. **Saklama, verinin kopyası ve silme.** Firma Verisi, abonelik süresince saklanır. Deneme veya abonelik sona erdiğinde ya da ödeme alınamadığı için abonelik kapandığında hesap **30 gün** boyunca kilitli kalır; bu sürede Personel giriş yapamaz, Firma Sahibi yalnızca aboneliği başlatmak için panele girebilir. Firma Sahibi bu süre içinde hello@motivera.app adresine yazarak Firma Verisi'nin yaygın kullanılan elektronik bir biçimde bir kopyasını isteyebilir. Kilitli dönemin bitiminden sonra Firma'nın kişisel verileri anonimleştirilir; bu işlem geri alınamaz. Fatura ve ödeme kayıtları ilgili vergi ve ticaret mevzuatı gereği yasal süre boyunca saklanır. Veritabanı yedekleri en fazla 14 gün tutulur ve sürenin sonunda silinir.
 
 5.6. **Veri İşleme Sözleşmesi.** Firma Verisi içindeki kişisel verilerin işlenmesine ilişkin ayrıntılı hükümler [Veri İşleme Sözleşmesi](/veri-isleme-sozlesmesi)'nde yer alır. Bu sözleşme, kayıtla birlikte bu koşulların ayrılmaz parçası olarak kabul edilir; çelişki halinde kişisel verilerin işlenmesi konusunda Veri İşleme Sözleşmesi geçerlidir.
 
@@ -82,13 +87,17 @@ Alt işleyen listesi değiştiğinde güncel liste bu sayfada yayımlanır. Yurt
 
 ## 6. Ücretler ve ödeme
 
-6.1. Yeni firmalara **14 gün ücretsiz deneme** sunulur; deneme süresince tüm özelliklere erişim vardır. Deneme süresi sonunda ücretli plana geçilmezse hesap 5.5'teki kilitli döneme alınır. Aynı telefon numarası veya aynı kurumsal e-posta alan adı ile ikinci bir deneme açılamaz. Ücretli planların fiyatları ve özellikleri kayıt veya abonelik sırasında gösterilir. Ödemeler Polar aracılığıyla alınır; Polar ödeme sürecinde satıcı veya ödeme aracısı rolünü üstlenebilir ve ödeme bilgileri doğrudan Polar tarafından işlenir. Motivera kart bilgilerini saklamaz.
+6.1. Yeni firmalara **14 gün ücretsiz deneme** sunulur; deneme süresince tüm özelliklere erişim vardır. Deneme süresi sonunda ücretli plana geçilmezse hesap 5.5'teki kilitli döneme alınır. Aynı telefon numarası veya aynı kurumsal e-posta alan adı ile ikinci bir deneme açılamaz. Ücretli planların fiyatları ve özellikleri kayıt veya abonelik sırasında gösterilir. Deneme için kart bilgisi istenmez ve deneme bitince kendiliğinden ücret alınmaz. Ödemeleri, aboneliğin yetkili satıcısı (merchant of record) sıfatıyla Polar Software, Inc. alır; kart bilgileri doğrudan Polar'ın ödeme altyapısında işlenir. Motivera kart bilgilerini görmez ve saklamaz. Satın almaya [Mesafeli Satış Sözleşmesi](/mesafeli-satis-sozlesmesi) ile [Teslimat ve İade Koşulları](/teslimat-iade) da uygulanır.
 
 6.2. Abonelik, iptal edilmediği sürece dönem sonunda yenilenir (aylık veya yıllık). İptal, içinde bulunulan dönemin sonunda geçerli olur ve Firma o döneme kadar Hizmet'i kullanmaya devam eder. Hizmet firmalara yöneliktir ve ücretsiz deneme sunulduğundan, ödenmiş dönem ücretleri kural olarak iade edilmez. Hizmetin Motivera'dan kaynaklanan ciddi bir kusur nedeniyle kullanılamaması halinde, Firma'nın talebi üzerine ilgili dönem ücretinin bir kısmı veya tamamı iade edilebilir.
 
 6.3. Faturalar ödeme sağlayıcı Polar tarafından düzenlenir ve Firma'ya iletilir. Vergiler, Polar tarafından ödeme sırasında fatura adresine göre hesaplanır; Türkiye dahil çoğu ülkede gösterilen fiyata vergi dahildir.
 
 6.4. Fiyat değişiklikleri en az 30 gün önceden bildirilir ve yalnızca bir sonraki yenileme döneminde geçerli olur.
+
+6.5. Ücret, aktif çalışan sayısına göre hesaplanır. Aktif çalışan, Firma'nın hesabında kayıtlı olan ve çıkışı yapılmamış her personeldir. Bu sayı değiştiğinde abonelikteki çalışan sayısı kendiliğinden güncellenir; paketin en az çalışan sayısının altına inmez. Dönem içindeki artış kalan süre oranında ücretlendirilir, azalış kullanılmayan süre oranında alacak olarak yansıtılır.
+
+6.6. Ödeme alınamazsa Polar tahsilatı yeniden deneyebilir. Ödeme sonunda alınamaz ve abonelik kapanırsa 5.5'teki kilitli dönem başlar.
 
 ## 7. Hizmet düzeyi
 
@@ -106,7 +115,7 @@ Hizmet'e, yazılıma, tasarıma, marka ve logolara ilişkin tüm haklar Motivera
 
 9.1. Emredici hukuk hükümleri saklı kalmak üzere Motivera; dolaylı zararlar, kâr kaybı, itibar kaybı, iş kesintisi ve veri kaybından kaynaklanan sonuç zararlarından sorumlu değildir.
 
-9.2. Motivera'nın bu sözleşmeden doğan toplam sorumluluğu, hukuken geçerli olduğu ölçüde, zararın doğduğu tarihten önceki 12 ayda Firma'nın Motivera'ya ödediği ücretle sınırlıdır.
+9.2. Motivera'nın bu sözleşmeden doğan toplam sorumluluğu, hukuken geçerli olduğu ölçüde, zararın doğduğu tarihten önceki 12 ayda Firma'nın Hizmet için ödediği ücretle sınırlıdır.
 
 9.3. Ağır kusur ve kasıt halleri bu sınırlamanın dışındadır.
 
@@ -122,12 +131,42 @@ Hizmet'e, yazılıma, tasarıma, marka ve logolara ilişkin tüm haklar Motivera
 
 ## 11. Değişiklikler
 
-Motivera bu koşulları güncelleyebilir. Önemli değişiklikler, yürürlüğe girmeden önce e-posta veya panel bildirimi ile duyurulur. Değişiklikten sonra Hizmet'i kullanmaya devam etmek, güncel koşulların kabulü anlamına gelir. Her kayıt, kabul edilen koşulların sürümüyle birlikte saklanır.
+Motivera bu koşulları güncelleyebilir. Önemli değişiklikler, yürürlüğe girmeden önce e-posta veya panel bildirimi ile duyurulur. Değişikliği kabul etmeyen Firma, yürürlük tarihinden önce aboneliğini iptal edebilir. Değişiklikten sonra Hizmet'i kullanmaya devam etmek, güncel koşulların kabulü anlamına gelir. Her kayıt, kabul edilen koşulların sürümüyle birlikte saklanır.
 
 ## 12. Uygulanacak hukuk ve uyuşmazlıklar
 
 Bu koşullara Türk hukuku uygulanır. Uyuşmazlıklarda Aydın Mahkemeleri ve İcra Daireleri yetkilidir.
 
-## 13. İletişim
+## 13. Bildirimler ve ticari iletiler
 
-Sorularınız için: hello@motivera.app · Kişisel verilerle ilgili talepler için: kvkk@motivera.app · Resmi bildirimler için Elektronik Tebligat Adresi: 25848-39770-49198
+13.1. Hizmet'e ilişkin bildirimler (güvenlik, abonelik, bakım, koşul değişikliği) Firma Sahibi'nin kayıtlı e-posta adresine veya panele gönderilir. Firma, bu adresi güncel tutmakla yükümlüdür. Bu bildirimler ticari ileti değildir.
+
+13.2. Tanıtım ve kampanya içerikli ticari elektronik iletiler yalnızca kayıtta ayrıca verilen izinle gönderilir ve 6563 sayılı Kanun ile İleti Yönetim Sistemi (İYS) kurallarına tabidir. İzin verilmemesi Hizmet'in kullanımını etkilemez. İzin her zaman, gerekçe gösterilmeden ve ücretsiz olarak geri alınabilir.
+
+13.3. Kanunun belirli bir şekil aradığı ihtar ve fesih bildirimlerinde o şekil uygulanır.
+
+## 14. Mücbir sebep
+
+Deprem, sel, yangın, salgın, savaş, resmî makam kararı, genel internet veya elektrik kesintisi ve tarafların makul özenle önleyemeyeceği benzeri olaylar süresince etkilenen yükümlülükler askıya alınır. Etkilenen taraf diğerine gecikmeden bilgi verir. Olay 30 günden uzun sürerse taraflardan her biri sözleşmeyi feshedebilir. Kanundan doğan iade hakları saklıdır.
+
+## 15. Kayıtlar ve delil
+
+Taraflar arasındaki uyuşmazlıklarda Motivera'nın elektronik kayıtları, işlem ve denetim kayıtları ile tarafların e-posta yazışmaları delil olarak kullanılabilir. Bu madde, tarafların aksini ispat etmesini ve kanunen geçerli diğer delillere başvurmasını engellemez.
+
+## 16. Devir
+
+Firma, bu sözleşmeyi Motivera'nın yazılı onayı olmadan devredemez. Motivera, Hizmet'in devri, birleşme veya bölünme halinde sözleşmeyi Firma'nın haklarını azaltmadan devredebilir ve bunu önceden bildirir.
+
+## 17. Genel hükümler
+
+17.1. Bir hükmün geçersiz sayılması diğer hükümleri etkilemez.
+
+17.2. Bir hakkın kullanılmaması veya geç kullanılması o haktan vazgeçildiği anlamına gelmez.
+
+17.3. Bu koşullar, Veri İşleme Sözleşmesi, Mesafeli Satış Sözleşmesi ve Teslimat ve İade Koşulları birlikte tarafların Hizmet'e ilişkin anlaşmasını oluşturur. Taraflar arasında imzalı ayrı bir sözleşme varsa çelişen konularda o sözleşme geçerlidir.
+
+17.4. Hizmet ticari ve mesleki kullanım içindir. Kanunen tüketici sayılan bir alıcı bulunması halinde tüketici mevzuatının emredici hükümleri saklıdır.
+
+## 18. İletişim
+
+Sorularınız için: hello@motivera.app · Kişisel verilerle ilgili talepler için: kvkk@motivera.app · Tüm şirket bilgileri: [İletişim](/iletisim)

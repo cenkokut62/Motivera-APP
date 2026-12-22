@@ -33,4 +33,6 @@ export const checkoutSchema = z.object({
   seats: z.number(whole).int(whole).min(1, "En az 1 kişi").max(100_000),
   /** Polar customers are unique by e-mail, so each tenant needs its own billing address. */
   billingEmail: z.email("Geçerli bir e-posta adresi girin"),
+  /** The buyer accepted the distance sales contract and the refund terms (TERMS_VERSION). */
+  acceptTerms: z.literal(true),
 });

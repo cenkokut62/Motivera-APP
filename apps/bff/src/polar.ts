@@ -1,3 +1,5 @@
+import { TERMS_VERSION } from "@motivera/shared";
+
 /** One Polar product of a package: one billing interval, one seat-based price in TRY. */
 export interface PolarProduct {
   name: string;
@@ -104,7 +106,8 @@ export function createPolar(
         seats: c.seats,
         external_customer_id: c.tenantId,
         customer_email: c.email,
-        metadata: { tenant_id: c.tenantId },
+        // Copied to the order and subscription: proof of the accepted sales contract version.
+        metadata: { tenant_id: c.tenantId, terms_version: TERMS_VERSION },
         success_url: c.successUrl,
         return_url: c.returnUrl,
         // Turkish checkout; needs "Localized Checkout" on in the Polar organization settings.
