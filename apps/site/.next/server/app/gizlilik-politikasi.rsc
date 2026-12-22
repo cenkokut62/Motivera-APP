@@ -2,44 +2,93 @@
 2:"/_next/static/chunks/31gfgj5c61icv.js"
 3:I[97542,["$2"],"default"]
 4:I[56782,["$2"],"default"]
-c:"ViewportBoundary"
+9:"ViewportBoundary"
+a:I[2629,["$2"],"$9"]
+c:"MetadataBoundary"
 d:I[2629,["$2"],"$c"]
-f:"MetadataBoundary"
-10:I[2629,["$2"],"$f"]
-11:"$Sreact.suspense"
-13:I[43320,["$2"],"default",1]
-:HL["/_next/static/chunks/24-g2z3s82jva.css","style"]
+e:"$Sreact.suspense"
+10:I[43320,["$2"],"default",1]
+:HL["/_next/static/chunks/0fk76mvs1pk4i.css","style"]
 :HC["/",""]
-:HL["/motivera-logo-on-light.svg","image"]
 6:X
-7:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","main",null,{"className":"mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 py-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] lg:gap-16 lg:py-20","children":[["$","aside",null,{"className":"flex flex-col gap-6 lg:sticky lg:top-20 lg:self-start","children":[["$","a",null,{"href":"/","className":"self-start","children":["$","img",null,{"src":"/motivera-logo-on-light.svg","alt":"Motivera ana sayfa","className":"h-7 w-auto"}]}],["$","nav",null,{"aria-label":"İçindekiler","className":"hidden flex-col gap-2 border-t border-border pt-6 lg:flex","children":[["$","p",null,{"className":"text-sm font-semibold uppercase tracking-wide text-foreground-muted","children":"İçindekiler"}],[["$","a","1. Temel ilkelerimiz",{"href":"#1-temel-ilkelerimiz","className":"text-sm text-foreground-muted hover:text-foreground","children":"1. Temel ilkelerimiz"}],["$","a","2. Hangi rolde veri işleriz?",{"href":"#2-hangi-rolde-veri-isleriz","className":"text-sm text-foreground-muted hover:text-foreground","children":"2. Hangi rolde veri işleriz?"}],["$","a","3. Verilerinizi kimlerle paylaşırız?",{"href":"#3-verilerinizi-kimlerle-paylasiriz","className":"text-sm text-foreground-muted hover:text-foreground","children":"3. Verilerinizi kimlerle paylaşırız?"}],["$","a","4. Çocuklar",{"href":"#4-cocuklar","className":"text-sm text-foreground-muted hover:text-foreground","children":"4. Çocuklar"}],"$L8","$L9"]]}]]}],"$La"]}],null,"$Lb"]}],"p":false,"v":null}}]]
+7:[["children",{"s":"__PAGE__","h":512,"d":{"r":"$L8","p":false,"v":null}}]]
 5:[["children",{"s":"gizlilik-politikasi","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$6"},"c":"$Q7"}]]
-0:{"P":null,"c":["","gizlilik-politikasi"],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/24-g2z3s82jva.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/31gfgj5c61icv.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"tr","children":["$","body",null,{"children":[["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}],["$","footer",null,{"className":"border-t border-border","children":["$","div",null,{"className":"mx-auto flex max-w-6xl flex-col gap-4 px-6 py-8 text-sm text-foreground-muted sm:flex-row sm:items-center sm:justify-between","children":[["$","p",null,{"children":"© 2026 Cera Bilgi ve İletişim Hizmetleri Ltd. Şti."}],["$","nav",null,{"aria-label":"Yasal","className":"flex flex-wrap gap-x-6 gap-y-2","children":[["$","a",null,{"href":"/kullanim-kosullari","className":"hover:text-foreground","children":"Kullanım Koşulları"}],["$","a",null,{"href":"/kvkk-aydinlatma","className":"hover:text-foreground","children":"KVKK Aydınlatma Metni"}],["$","a",null,{"href":"/cerez-politikasi","className":"hover:text-foreground","children":"Çerez Politikası"}],["$","a",null,{"href":"/gizlilik-politikasi","className":"hover:text-foreground","children":"Gizlilik Politikası"}],["$","a",null,{"href":"/veri-isleme-sozlesmesi","className":"hover:text-foreground","children":"Veri İşleme Sözleşmesi"}]]}]]}]}]]}]}]]}],"p":false,"v":null},"c":"$Q5"},"h":{"r":["$","$1","h",{"children":[null,["$","$Ld",null,{"children":"$Le"}],["$","$L10",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$11",null,{"name":"Next.Metadata","children":"$L12"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$13",[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/24-g2z3s82jva.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"fLja4CH7RjQCX8S3ErJ7r"}
-15:I[2629,["$2"],"OutletBoundary"]
+0:{"P":null,"c":["","gizlilik-politikasi"],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0fk76mvs1pk4i.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/31gfgj5c61icv.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"tr","children":["$","body",null,{"children":[["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}],["$","footer",null,{"className":"border-t border-border","children":["$","div",null,{"className":"mx-auto grid max-w-6xl gap-10 px-6 py-12 text-sm text-foreground-muted sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]","children":[["$","p",null,{"children":"© 2026 Cera Bilgi ve İletişim Hizmetleri Ltd. Şti."}],[["$","nav","Kişisel veriler",{"aria-label":"Kişisel veriler","className":"flex flex-col gap-1","children":[["$","p",null,{"className":"mb-1 font-semibold text-foreground","children":"Kişisel veriler"}],[["$","a","/kvkk-aydinlatma",{"href":"/kvkk-aydinlatma","className":"py-1 hover:text-foreground","children":"KVKK Aydınlatma Metni"}],["$","a","/gizlilik-politikasi",{"href":"/gizlilik-politikasi","className":"py-1 hover:text-foreground","children":"Gizlilik Politikası"}],["$","a","/cerez-politikasi",{"href":"/cerez-politikasi","className":"py-1 hover:text-foreground","children":"Çerez Politikası"}],["$","a","/veri-isleme-sozlesmesi",{"href":"/veri-isleme-sozlesmesi","className":"py-1 hover:text-foreground","children":"Veri İşleme Sözleşmesi"}]]]}],["$","nav","Koşullar",{"aria-label":"Koşullar","className":"flex flex-col gap-1","children":[["$","p",null,{"className":"mb-1 font-semibold text-foreground","children":"Koşullar"}],[["$","a","/kullanim-kosullari",{"href":"/kullanim-kosullari","className":"py-1 hover:text-foreground","children":"Kullanım Koşulları"}],["$","a","/mesafeli-satis-sozlesmesi",{"href":"/mesafeli-satis-sozlesmesi","className":"py-1 hover:text-foreground","children":"Mesafeli Satış Sözleşmesi"}],["$","a","/teslimat-iade",{"href":"/teslimat-iade","className":"py-1 hover:text-foreground","children":"Teslimat ve İade"}],["$","a","/islem-rehberi",{"href":"/islem-rehberi","className":"py-1 hover:text-foreground","children":"İşlem Rehberi"}]]]}],["$","nav","Şirket ve güven",{"aria-label":"Şirket ve güven","className":"flex flex-col gap-1","children":[["$","p",null,{"className":"mb-1 font-semibold text-foreground","children":"Şirket ve güven"}],[["$","a","/iletisim",{"href":"/iletisim","className":"py-1 hover:text-foreground","children":"İletişim"}],["$","a","/guven-merkezi",{"href":"/guven-merkezi","className":"py-1 hover:text-foreground","children":"Güven Merkezi"}],["$","a","/guvenlik",{"href":"/guvenlik","className":"py-1 hover:text-foreground","children":"Güvenlik Açığı Bildirimi"}]]]}]]]}]}]]}]}]]}],"p":false,"v":null},"c":"$Q5"},"h":{"r":["$","$1","h",{"children":[null,["$","$La",null,{"children":"$Lb"}],["$","$Ld",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$e",null,{"name":"Next.Metadata","children":"$Lf"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$10",[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0fk76mvs1pk4i.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"5DKHE0QTbUyYl_g1GUA_C"}
+:HL["/motivera-logo-on-light.svg","image"]
 6:C
-8:["$","a","5. Haklarınız ve iletişim",{"href":"#5-haklariniz-ve-iletisim","className":"text-sm text-foreground-muted hover:text-foreground","children":"5. Haklarınız ve iletişim"}]
-9:["$","a","6. Değişiklikler",{"href":"#6-degisiklikler","className":"text-sm text-foreground-muted hover:text-foreground","children":"6. Değişiklikler"}]
-14:Ta1e,<p>Bu politika, Cera Bilgi ve İletişim Hizmetleri Limited Şirketi&#39;nin (&quot;Motivera&quot;) motivera.app, panel.motivera.app ve hq.motivera.app sitelerinde ve mobil uygulamada kişisel verilere yaklaşımını kısaca anlatır. Hukuki ayrıntılar için <a href="/kvkk-aydinlatma">KVKK Aydınlatma Metni</a>, çerezler için <a href="/cerez-politikasi">Çerez Politikası</a> geçerlidir.</p>
-<h2 id="1-temel-ilkelerimiz">1. Temel ilkelerimiz</h2>
+11:T1931,<p>Bu politika; motivera.app, panel.motivera.app ve hq.motivera.app sitelerinde ve Motivera mobil uygulamasında kişisel verilerin nasıl kullanıldığını sade bir dille anlatır. Siteleri ve uygulamayı Cera Bilgi ve İletişim Hizmetleri Limited Şirketi (&quot;Motivera&quot;) işletir. Hukuki sebepler ve başvuru usulü <a href="/kvkk-aydinlatma">KVKK Aydınlatma Metni</a>&#39;nde, çerezler <a href="/cerez-politikasi">Çerez Politikası</a>&#39;ndadır.</p>
+<h2 id="1-kisaca">1. Kısaca</h2>
 <ul>
-<li><strong>Az veri:</strong> Hizmet için gerekenin ötesinde veri istemeyiz. Kayıtta kimlik numarası, IBAN veya sağlık verisi istenmez.</li>
-<li><strong>Amaç sınırı:</strong> Verileri yalnızca söylediğimiz amaçla kullanırız; satmayız, reklam için paylaşmayız.</li>
-<li><strong>Şeffaflık:</strong> Hangi verinin neden işlendiğini aydınlatma metinlerinde yazarız.</li>
-<li><strong>Güvenlik:</strong> Firmaların verileri birbirinden yalnızca teknik olarak değil, yetki düzeyinde de ayrılır; hassas alanlar şifreli saklanır.</li>
+<li>Verilerinizi satmayız, reklam için paylaşmayız, reklam veya izleme çerezi kullanmayız.</li>
+<li>Çalıştığınız firmanın girdiği verilere firma karar verir; biz bu verileri firma adına işleriz.</li>
+<li>TCKN, IBAN, maaş ve sağlıkla ilgili alanlar şifreli saklanır.</li>
+<li>Kart bilgileriniz bize ulaşmaz.</li>
 </ul>
-<h2 id="2-hangi-rolde-veri-isleriz">2. Hangi rolde veri işleriz?</h2>
-<p>Web sitesi ziyaretçileri, kayıt formunu dolduranlar ve panel yetkilileri için veri sorumlusu Motivera&#39;dır. Firmaların personeline ait veriler için veri sorumlusu ilgili firmadır; Motivera firma adına işleyen taraftır. Çalışansanız ve verilerinizle ilgili talebiniz varsa önce çalıştığınız firmaya başvurun; kendisine ulaşan başvuruları Motivera ilgili firmaya iletir.</p>
-<h2 id="3-verilerinizi-kimlerle-paylasiriz">3. Verilerinizi kimlerle paylaşırız?</h2>
-<p>Altyapı, e-posta, ödeme, bot koruması, hata izleme ve sesli arama hizmeti alan alt işleyenlerle yalnızca hizmetin gerektirdiği ölçüde; mevzuat gereği yetkili kamu kurumlarıyla ve danışmanlarımızla gizlilik yükümlülüğü altında. Güncel alt işleyen listesi <a href="/kullanim-kosullari">Kullanım Koşulları</a> 5.4. maddesindedir.</p>
-<h2 id="4-cocuklar">4. Çocuklar</h2>
-<p>Hizmet firmalara yöneliktir; 18 yaşından küçüklerin kayıt olmasına izin verilmez.</p>
-<h2 id="5-haklariniz-ve-iletisim">5. Haklarınız ve iletişim</h2>
-<p>Kişisel Verilerin Korunması Kanunu m.11 kapsamındaki haklarınızı ve başvuru yolunu KVKK Aydınlatma Metni&#39;nde bulabilirsiniz. Sorularınız için: <a href="mailto:kvkk@motivera.app">kvkk@motivera.app</a></p>
-<h2 id="6-degisiklikler">6. Değişiklikler</h2>
-<p>Bu politika güncellendiğinde sürüm ve tarih bilgisi değişir; önemli değişiklikler kayıtlı e-posta adresinize veya panel bildirimiyle duyurulur.</p>
-a:["$","article",null,{"className":"flex max-w-prose flex-col gap-8","children":[["$","header",null,{"className":"flex flex-col gap-3 border-b border-border pb-8","children":[["$","h1",null,{"className":"font-heading text-4xl font-semibold leading-tight tracking-tight sm:text-5xl","children":"Gizlilik Politikası"}],["$","p",null,{"className":"font-mono text-sm text-foreground-muted","children":["Sürüm ","1.1"," · Son güncelleme ","22 Aralık 2026"]}]]}],["$","div",null,{"className":"legal-prose","dangerouslySetInnerHTML":{"__html":"$14"}}]]}]
-b:["$","$L15",null,{"children":["$","$11",null,{"name":"Next.MetadataOutlet","children":"$@16"}]}]
-e:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
-17:I[84267,["$2"],"IconMark"]
-12:[["$","title","0",{"children":"Gizlilik Politikası · Motivera"}],["$","meta","1",{"name":"description","content":"İzin, avans, talep ve onay süreçlerini kâğıttan kurtaran İK platformu."}],["$","link","2",{"rel":"icon","href":"/icon.svg?icon.05jcdx6q_imwn.svg","sizes":"any","type":"image/svg+xml"}],["$","$L17","3",{}]]
-16:null
+<h2 id="2-kim-sorumlu">2. Kim sorumlu?</h2>
+<table>
+<thead>
+<tr>
+<th>Siz kimsiniz?</th>
+<th>Veri sorumlusu</th>
+<th>Kime başvurursunuz?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Site ziyaretçisi, kayıt olan kişi, abonelik satın alan</td>
+<td>Motivera</td>
+<td><a href="mailto:kvkk@motivera.app">kvkk@motivera.app</a></td>
+</tr>
+<tr>
+<td>Panel yetkilisi (hesap ve giriş bilgileri)</td>
+<td>Motivera</td>
+<td><a href="mailto:kvkk@motivera.app">kvkk@motivera.app</a></td>
+</tr>
+<tr>
+<td>Bir firmanın personeli veya personelin bildirdiği yakını</td>
+<td>İlgili firma</td>
+<td>Çalıştığınız firma</td>
+</tr>
+</tbody></table>
+<p>Personel verisiyle ilgili bir başvuru bize gelirse ilgili firmaya iletiriz.</p>
+<h2 id="3-hangi-verileri-isleriz">3. Hangi verileri işleriz?</h2>
+<p><strong>Site ve kayıt:</strong> Ad soyad, e-posta, telefon, firma adı, sektör, unvan, form yanıtları, kabul ettiğiniz metnin sürümü ve ticari ileti tercihiniz.</p>
+<p><strong>Panel hesabı:</strong> Giriş kayıtları, IP adresi, cihaz ve tarayıcı bilgisi, yaptığınız işlemlerin denetim kaydı.</p>
+<p><strong>Abonelik:</strong> Paket, dönem, çalışan sayısı, abonelik durumu ve fatura e-postası. Kart ve fatura bilgilerini Polar toplar.</p>
+<p><strong>Firmanın personeli için girdiği veriler:</strong> Kimlik ve iletişim, özlük, izin, avans, masraf ve talepler, belgeler ve yüklenen dosyalar, zimmet, disiplin, acil durum kişisi. Firma ayrıca açarsa TCKN, IBAN ve maaş; firma açar ve çalışan açık rıza verirse engellilik, kan grubu ve sağlık muayenesi tarihi.</p>
+<h2 id="4-mobil-uygulama">4. Mobil uygulama</h2>
+<ul>
+<li>Uygulamayı yalnızca firmasında personel kartı olanlar kullanır.</li>
+<li>Uygulama; talebinize ek koymak için <strong>yalnızca sizin seçtiğiniz</strong> dosya ve fotoğrafı alır.</li>
+<li>Bildirimlere izin verirseniz cihazınıza ait bir bildirim kimliği kaydedilir ve bildirim, Expo ile Apple veya Google üzerinden iletilir. Motivera bildirim metnine kişi adı veya form değeri eklemez; firmanın yazdığı duyuru, evrak ve görev başlıkları olduğu gibi görünür.</li>
+<li>Konumunuzu, rehberinizi ve diğer uygulamalardaki verilerinizi istemeyiz.</li>
+<li>Oturum bilgisi telefonun güvenli depolama alanında tutulur.</li>
+<li>Uygulamayı silmek hesabınızı ve firmanın tuttuğu kayıtları silmez. Hesabınızın kapatılması ve verilerinizin silinmesi için firmanıza, sonuç alamazsanız bilgi için <a href="mailto:kvkk@motivera.app">kvkk@motivera.app</a> adresine yazın.</li>
+</ul>
+<h2 id="5-verileri-neden-kullaniriz">5. Verileri neden kullanırız?</h2>
+<p>Hizmeti sunmak, hesabınızı korumak, talepleri doğru kişiye iletmek, destek vermek, aboneliği yürütmek ve kanuni yükümlülükleri yerine getirmek için. Ticari ileti göndermek için ayrıca izin isteriz; izin vermemeniz hizmeti etkilemez. Firmaların personel verisini kendi amaçlarımız için kullanmayız.</p>
+<h2 id="6-kimlerle-paylasiriz">6. Kimlerle paylaşırız?</h2>
+<ul>
+<li>Hizmeti çalıştırmak için kullandığımız sağlayıcılarla, yalnızca işin gerektirdiği ölçüde. Güncel liste <a href="/kullanim-kosullari">Kullanım Koşulları</a> 5.4&#39;tedir.</li>
+<li>Kanunen yetkili kurumlarla, usulüne uygun talep halinde.</li>
+<li>Gizlilik yükümlülüğü altındaki hukuk ve mali danışmanlarla.</li>
+</ul>
+<p>Firma içinde kimin hangi veriyi göreceğini firma, rol ve yetki ayarlarıyla belirler.</p>
+<h2 id="7-verilerin-yurt-disinda-islenmesi">7. Verilerin yurt dışında işlenmesi</h2>
+<p>Veritabanı ve dosyalar Almanya&#39;da (Frankfurt) tutulur. Bazı sağlayıcılar Avrupa Birliği&#39;nde veya ABD&#39;de bulunur; bu, KVKK bakımından yurt dışına aktarımdır ve Kanun&#39;un 9. maddesine tabidir. Ayrıntı KVKK Aydınlatma Metni&#39;nin 5. bölümündedir.</p>
+<h2 id="8-ne-kadar-saklariz">8. Ne kadar saklarız?</h2>
+<p>Verileri amaç için gereken süre ve kanuni süreler boyunca saklarız. Abonelik biten firmanın hesabı 30 gün kilitli kalır, ardından firma verisi geri alınamaz biçimde anonimleştirilir. Personelin ayrılmasından sonraki saklama süresini firma belirler. Süre tablosu KVKK Aydınlatma Metni&#39;nin 6. bölümündedir.</p>
+<h2 id="9-nasil-koruruz">9. Nasıl koruruz?</h2>
+<p>Firmaların verileri birbirinden ayrılır, yetkiler alan düzeyinde verilir, hassas alanlar firma başına ayrı anahtarla şifrelenir ve bu alanların görüntülenmesi kayda geçer. Önlemlerin tamamı ve henüz tamamlamadıklarımız <a href="/guven-merkezi">Güven Merkezi</a>&#39;ndedir. Hiçbir sistem mutlak güvenli değildir; bir açık fark ederseniz <a href="/guvenlik">bize bildirin</a>.</p>
+<h2 id="10-haklariniz">10. Haklarınız</h2>
+<p>Verilerinize ilişkin bilgi alma, düzeltme, silme, itiraz ve zararın giderilmesini isteme haklarınız vardır (KVKK m.11). Başvurunuz en geç 30 gün içinde sonuçlandırılır. Usul KVKK Aydınlatma Metni&#39;nin 8. bölümündedir.</p>
+<h2 id="11-cocuklar">11. Çocuklar</h2>
+<p>Hizmet firmalara yöneliktir; 18 yaşından küçükler firma hesabı açamaz. Bir firma kanuna uygun biçimde genç çalışan istihdam ediyorsa o kişinin verisinden firma sorumludur.</p>
+<h2 id="12-degisiklikler-ve-iletisim">12. Değişiklikler ve iletişim</h2>
+<p>Politika güncellendiğinde sürüm ve tarih değişir; önemli değişiklikler kayıtlı e-posta adresinize veya panele bildirilir. Sorularınız için: <a href="mailto:kvkk@motivera.app">kvkk@motivera.app</a>. Şirket bilgileri <a href="/iletisim">İletişim</a> sayfasındadır.</p>
+8:["$","$1","c",{"children":[["$","main",null,{"className":"mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 py-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] lg:gap-16 lg:py-20","children":[["$","aside",null,{"className":"flex flex-col gap-6 lg:sticky lg:top-20 lg:self-start","children":[["$","a",null,{"href":"/","className":"self-start","children":["$","img",null,{"src":"/motivera-logo-on-light.svg","alt":"Motivera ana sayfa","className":"h-7 w-auto"}]}],["$","nav",null,{"aria-label":"İçindekiler","className":"hidden flex-col gap-2 border-t border-border pt-6 lg:flex","children":[["$","p",null,{"className":"text-sm font-semibold uppercase tracking-wide text-foreground-muted","children":"İçindekiler"}],[["$","a","1. Kısaca",{"href":"#1-kisaca","className":"text-sm text-foreground-muted hover:text-foreground","children":"1. Kısaca"}],["$","a","2. Kim sorumlu?",{"href":"#2-kim-sorumlu","className":"text-sm text-foreground-muted hover:text-foreground","children":"2. Kim sorumlu?"}],["$","a","3. Hangi verileri işleriz?",{"href":"#3-hangi-verileri-isleriz","className":"text-sm text-foreground-muted hover:text-foreground","children":"3. Hangi verileri işleriz?"}],["$","a","4. Mobil uygulama",{"href":"#4-mobil-uygulama","className":"text-sm text-foreground-muted hover:text-foreground","children":"4. Mobil uygulama"}],["$","a","5. Verileri neden kullanırız?",{"href":"#5-verileri-neden-kullaniriz","className":"text-sm text-foreground-muted hover:text-foreground","children":"5. Verileri neden kullanırız?"}],["$","a","6. Kimlerle paylaşırız?",{"href":"#6-kimlerle-paylasiriz","className":"text-sm text-foreground-muted hover:text-foreground","children":"6. Kimlerle paylaşırız?"}],["$","a","7. Verilerin yurt dışında işlenmesi",{"href":"#7-verilerin-yurt-disinda-islenmesi","className":"text-sm text-foreground-muted hover:text-foreground","children":"7. Verilerin yurt dışında işlenmesi"}],["$","a","8. Ne kadar saklarız?",{"href":"#8-ne-kadar-saklariz","className":"text-sm text-foreground-muted hover:text-foreground","children":"8. Ne kadar saklarız?"}],["$","a","9. Nasıl koruruz?",{"href":"#9-nasil-koruruz","className":"text-sm text-foreground-muted hover:text-foreground","children":"9. Nasıl koruruz?"}],["$","a","10. Haklarınız",{"href":"#10-haklariniz","className":"text-sm text-foreground-muted hover:text-foreground","children":"10. Haklarınız"}],["$","a","11. Çocuklar",{"href":"#11-cocuklar","className":"text-sm text-foreground-muted hover:text-foreground","children":"11. Çocuklar"}],["$","a","12. Değişiklikler ve iletişim",{"href":"#12-degisiklikler-ve-iletisim","className":"text-sm text-foreground-muted hover:text-foreground","children":"12. Değişiklikler ve iletişim"}]]]}]]}],["$","article",null,{"className":"flex max-w-prose flex-col gap-8","children":[["$","header",null,{"className":"flex flex-col gap-3 border-b border-border pb-8","children":[["$","h1",null,{"className":"font-heading text-4xl font-semibold leading-tight tracking-tight sm:text-5xl","children":"Gizlilik Politikası"}],["$","p",null,{"className":"font-mono text-sm text-foreground-muted","children":["Sürüm ","1.2"," · Son güncelleme ","22 Aralık 2026"]}]]}],["$","div",null,{"className":"legal-prose","dangerouslySetInnerHTML":{"__html":"$11"}}]]}]]}],null,"$L12"]}]
+13:I[2629,["$2"],"OutletBoundary"]
+12:["$","$L13",null,{"children":["$","$e",null,{"name":"Next.MetadataOutlet","children":"$@14"}]}]
+b:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+15:I[84267,["$2"],"IconMark"]
+f:[["$","title","0",{"children":"Gizlilik Politikası · Motivera"}],["$","meta","1",{"name":"description","content":"İzin, avans, talep ve onay süreçlerini kâğıttan kurtaran İK platformu."}],["$","link","2",{"rel":"icon","href":"/icon.svg?icon.05jcdx6q_imwn.svg","sizes":"any","type":"image/svg+xml"}],["$","$L15","3",{}]]
+14:null

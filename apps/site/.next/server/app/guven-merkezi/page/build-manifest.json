@@ -1,0 +1,21 @@
+{
+  "devFiles": [],
+  "ampDevFiles": [],
+  "polyfillFiles": [
+    "static/chunks/0cz1d0mv5g_q7.js"
+  ],
+  "lowPriorityFiles": [],
+  "rootMainFiles": [
+    "static/chunks/293hb0y8jxqw-.js",
+    "static/chunks/0-keph1a6qfjm.js",
+    "static/chunks/1nal96m5-xqup.js",
+    "static/chunks/turbopack-2lihmh2pdnr2x.js"
+  ],
+  "pages": {},
+  "ampFirstPages": [],
+  "rootMainFilesTree": {},
+  "pagesChunkGroupBootstrapParams": {
+    "/guven-merkezi/page": {"otherChunks":["static/chunks/293hb0y8jxqw-.js","static/chunks/0-keph1a6qfjm.js","static/chunks/1nal96m5-xqup.js"],"runtimeModuleIds":[98657]}
+  },
+  "chunkLoadingGlobal": "TURBOPACK"
+}

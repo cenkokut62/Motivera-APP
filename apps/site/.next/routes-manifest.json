@@ -54,10 +54,34 @@
       "namedRegex": "^/gizlilik\\-politikasi(?:/)?$"
     },
     {
+      "page": "/guven-merkezi",
+      "regex": "^/guven\\-merkezi(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/guven\\-merkezi(?:/)?$"
+    },
+    {
+      "page": "/guvenlik",
+      "regex": "^/guvenlik(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/guvenlik(?:/)?$"
+    },
+    {
       "page": "/icon.svg",
       "regex": "^/icon\\.svg(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/icon\\.svg(?:/)?$"
+    },
+    {
+      "page": "/iletisim",
+      "regex": "^/iletisim(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/iletisim(?:/)?$"
+    },
+    {
+      "page": "/islem-rehberi",
+      "regex": "^/islem\\-rehberi(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/islem\\-rehberi(?:/)?$"
     },
     {
       "page": "/kayit",
@@ -78,10 +102,22 @@
       "namedRegex": "^/kvkk\\-aydinlatma(?:/)?$"
     },
     {
+      "page": "/mesafeli-satis-sozlesmesi",
+      "regex": "^/mesafeli\\-satis\\-sozlesmesi(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/mesafeli\\-satis\\-sozlesmesi(?:/)?$"
+    },
+    {
       "page": "/mobil/dogrulama",
       "regex": "^/mobil/dogrulama(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/mobil/dogrulama(?:/)?$"
+    },
+    {
+      "page": "/teslimat-iade",
+      "regex": "^/teslimat\\-iade(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/teslimat\\-iade(?:/)?$"
     },
     {
       "page": "/veri-isleme-sozlesmesi",

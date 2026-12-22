@@ -1,0 +1,33 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/teslimat-iade/layout,_N_T_/teslimat-iade/page,_N_T_/teslimat-iade"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/teslimat-iade/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 160,
+            "slots": null
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/803808e5af07613ef362fa0a45b6e0c8c6ab2416035500c81519d3887676be70/$/teslimat-iade",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/teslimat-iade/page"
+    },
+    "isFallback": false
+  }
+}

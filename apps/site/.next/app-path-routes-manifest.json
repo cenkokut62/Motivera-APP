@@ -3,11 +3,17 @@
   "/_not-found/page": "/_not-found",
   "/cerez-politikasi/page": "/cerez-politikasi",
   "/gizlilik-politikasi/page": "/gizlilik-politikasi",
+  "/guven-merkezi/page": "/guven-merkezi",
+  "/guvenlik/page": "/guvenlik",
   "/icon.svg/route": "/icon.svg",
+  "/iletisim/page": "/iletisim",
+  "/islem-rehberi/page": "/islem-rehberi",
   "/kayit/page": "/kayit",
   "/kullanim-kosullari/page": "/kullanim-kosullari",
   "/kvkk-aydinlatma/page": "/kvkk-aydinlatma",
+  "/mesafeli-satis-sozlesmesi/page": "/mesafeli-satis-sozlesmesi",
   "/mobil/dogrulama/page": "/mobil/dogrulama",
   "/page": "/",
+  "/teslimat-iade/page": "/teslimat-iade",
   "/veri-isleme-sozlesmesi/page": "/veri-isleme-sozlesmesi"
 }

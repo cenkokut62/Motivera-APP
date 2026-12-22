@@ -7,9 +7,9 @@ globalThis.__BUILD_MANIFEST = {
     "static/chunks/0cz1d0mv5g_q7.js"
   ],
   "lowPriorityFiles": [
-    "static/fLja4CH7RjQCX8S3ErJ7r/_buildManifest.js",
-    "static/fLja4CH7RjQCX8S3ErJ7r/_ssgManifest.js",
-    "static/fLja4CH7RjQCX8S3ErJ7r/_clientMiddlewareManifest.js"
+    "static/5DKHE0QTbUyYl_g1GUA_C/_buildManifest.js",
+    "static/5DKHE0QTbUyYl_g1GUA_C/_ssgManifest.js",
+    "static/5DKHE0QTbUyYl_g1GUA_C/_clientMiddlewareManifest.js"
   ],
   "rootMainFiles": [
     "static/chunks/293hb0y8jxqw-.js",
@@ -69,6 +69,46 @@ globalThis.__BUILD_MANIFEST = {
         98657
       ]
     },
+    "/guven-merkezi/page": {
+      "otherChunks": [
+        "static/chunks/293hb0y8jxqw-.js",
+        "static/chunks/0-keph1a6qfjm.js",
+        "static/chunks/1nal96m5-xqup.js"
+      ],
+      "runtimeModuleIds": [
+        98657
+      ]
+    },
+    "/guvenlik/page": {
+      "otherChunks": [
+        "static/chunks/293hb0y8jxqw-.js",
+        "static/chunks/0-keph1a6qfjm.js",
+        "static/chunks/1nal96m5-xqup.js"
+      ],
+      "runtimeModuleIds": [
+        98657
+      ]
+    },
+    "/iletisim/page": {
+      "otherChunks": [
+        "static/chunks/293hb0y8jxqw-.js",
+        "static/chunks/0-keph1a6qfjm.js",
+        "static/chunks/1nal96m5-xqup.js"
+      ],
+      "runtimeModuleIds": [
+        98657
+      ]
+    },
+    "/islem-rehberi/page": {
+      "otherChunks": [
+        "static/chunks/293hb0y8jxqw-.js",
+        "static/chunks/0-keph1a6qfjm.js",
+        "static/chunks/1nal96m5-xqup.js"
+      ],
+      "runtimeModuleIds": [
+        98657
+      ]
+    },
     "/kayit/page": {
       "otherChunks": [
         "static/chunks/293hb0y8jxqw-.js",
@@ -99,7 +139,27 @@ globalThis.__BUILD_MANIFEST = {
         98657
       ]
     },
+    "/mesafeli-satis-sozlesmesi/page": {
+      "otherChunks": [
+        "static/chunks/293hb0y8jxqw-.js",
+        "static/chunks/0-keph1a6qfjm.js",
+        "static/chunks/1nal96m5-xqup.js"
+      ],
+      "runtimeModuleIds": [
+        98657
+      ]
+    },
     "/mobil/dogrulama/page": {
+      "otherChunks": [
+        "static/chunks/293hb0y8jxqw-.js",
+        "static/chunks/0-keph1a6qfjm.js",
+        "static/chunks/1nal96m5-xqup.js"
+      ],
+      "runtimeModuleIds": [
+        98657
+      ]
+    },
+    "/teslimat-iade/page": {
       "otherChunks": [
         "static/chunks/293hb0y8jxqw-.js",
         "static/chunks/0-keph1a6qfjm.js",

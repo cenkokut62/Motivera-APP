@@ -1,6 +1,6 @@
 ---
 title: Çerez Politikası
-version: 1.1
+version: 1.2
 updated: 22 Aralık 2026
 ---
 
@@ -18,16 +18,21 @@ Motivera yalnızca **siteyi çalıştırmak için zorunlu** çerezleri kullanır
 |---|---|---|---|
 | Oturum (kimlik doğrulama) | Giriş yaptığınızda oturumunuzu açık tutmak, yetkinizi doğrulamak | Oturum süresi kadar (yenilenebilir) | Hayır, zorunlu |
 | Güvenlik ve bot koruması | Giriş ve kayıt formlarını otomatik saldırılardan korumak (Cloudflare Turnstile) | Oturum veya kısa süre | Hayır, zorunlu |
+| Görünüm tercihi | Seçtiğiniz temayı ve tablo düzenini hatırlamak | Siz değiştirene veya silene kadar | Hayır, sizin istediğiniz ayar |
+| Ödeme | Polar ödeme formunu göstermek; yalnızca Abonelik sayfasında formu açtığınızda | Polar tarafından belirlenir | Hayır, istediğiniz ödeme için gerekli |
 
 ### Cihazınıza yazılan anahtarlar
 
-motivera.app tanıtım sayfaları ve kayıt formu cihazınıza kendi çerezini veya depolama anahtarını yazmaz.
+motivera.app sayfaları ve kayıt formu cihazınıza kendi çerezini veya depolama anahtarını yazmaz.
 
 | Anahtar | Tür | Nerede | Amaç | Süre |
 |---|---|---|---|---|
 | `sb-ldjvptizivbtorntlgio-auth-token` | Yerel depolama | panel.motivera.app, hq.motivera.app | Oturum: yalnızca giriş yaptığınızda oluşur | Çıkış yapana kadar; oturum belirteci düzenli olarak yenilenir |
 | `motivera-theme` | Yerel depolama | panel.motivera.app, hq.motivera.app | Görünüm tercihi: açık veya koyu tema. Yalnızca temayı değiştirdiğinizde oluşur | Siz değiştirene veya tarayıcıdan silene kadar |
-| Cloudflare Turnstile | Cloudflare'in kendi çerçevesi (challenges.cloudflare.com) | Kayıt ve giriş formları | Bot koruması | Cloudflare tarafından belirlenir |
+| `motivera:table:…` | Yerel depolama | panel.motivera.app | Personel tablosunda seçtiğiniz sütunlar ve sıralama. Anahtar adında firma ve kullanıcı kimliği bulunur | Tarayıcıdan silene kadar |
+| `chunk-reload` | Oturum depolaması | panel.motivera.app | Yeni sürüm yayınlandığında sayfanın yalnızca bir kez yenilenmesini sağlamak | Yaklaşık 10 saniye; en geç sekme kapanınca |
+| Polar ödeme formu | Polar'ın kendi çerçevesi (polar.sh) ve ödeme altyapısı | panel.motivera.app, Abonelik sayfası | Ödeme, dolandırıcılık önleme | Polar tarafından belirlenir |
+| Cloudflare Turnstile | Cloudflare'in kendi çerçevesi (challenges.cloudflare.com) | Kayıt ve giriş formları, mobil uygulamadaki doğrulama sayfası | Bot koruması | Cloudflare tarafından belirlenir |
 
 ## 3. Zorunlu çerezler ve rıza
 
@@ -39,12 +44,23 @@ Zorunlu olmayan bir çerez (ör. ziyaret istatistiği) eklemeden önce bu politi
 
 ## 5. Çerezleri nasıl yönetirsiniz?
 
-Tarayıcınızın ayarlarından çerezleri silebilir veya engelleyebilirsiniz. Ayar yolu tarayıcıya göre değişir (Chrome, Safari, Firefox ve Edge için ilgili tarayıcının yardım sayfasına bakabilirsiniz).
+Tarayıcınızın ayarlarından çerezleri silebilir veya engelleyebilirsiniz. Yaygın tarayıcılarda yol şöyledir:
+
+- **Chrome:** Ayarlar, Gizlilik ve güvenlik
+- **Safari:** Ayarlar, Gizlilik
+- **Firefox:** Ayarlar, Gizlilik ve Güvenlik
+- **Edge:** Ayarlar, Gizlilik, arama ve hizmetler
+
+Site verilerini sildiğinizde oturumunuz kapanır, tema ve tablo tercihleriniz sıfırlanır. Oturumu panelden çıkış yaparak da kapatabilirsiniz.
 
 ## 6. Üçüncü taraflar
 
-Bot koruması için Cloudflare Turnstile kullanılır. Bu hizmet, güvenlik amacıyla IP adresi ve tarayıcı sinyallerini işler. Ayrıntı için [KVKK Aydınlatma Metni](/kvkk-aydinlatma)'ne bakınız.
+Bot koruması için Cloudflare Turnstile kullanılır. Bu hizmet, güvenlik amacıyla IP adresi ve tarayıcı sinyallerini işler. Ödeme formunu Polar sunar; form açıldığında Polar kendi [gizlilik politikasına](https://polar.sh/legal/privacy) göre veri işler. Ayrıntı için [KVKK Aydınlatma Metni](/kvkk-aydinlatma)'ne bakınız.
 
-## 7. İletişim
+## 7. Mobil uygulama
+
+Mobil uygulama reklam veya izleme çerezi kullanmaz. Giriş sırasında bot koruması için motivera.app üzerindeki doğrulama sayfasını uygulama içinde açar; bu sayfada Cloudflare Turnstile çalışır. Oturum bilgisi telefonun güvenli depolama alanında tutulur. Bildirimlere izin verirseniz cihazınıza ait bir bildirim kimliği oluşturulur; izni telefonun ayarlarından kapatabilirsiniz.
+
+## 8. İletişim
 
 Sorularınız için: kvkk@motivera.app

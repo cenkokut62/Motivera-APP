@@ -1,0 +1,70 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/31gfgj5c61icv.js"
+3:I[97542,["$2"],"default"]
+4:I[56782,["$2"],"default"]
+f:"ViewportBoundary"
+10:I[2629,["$2"],"$f"]
+11:"MetadataBoundary"
+12:I[2629,["$2"],"$11"]
+13:"$Sreact.suspense"
+:HL["/_next/static/chunks/0fk76mvs1pk4i.css","style"]
+6:X
+9:X
+9:C
+a:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","main",null,{"className":"mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 py-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] lg:gap-16 lg:py-20","children":["$Lb","$Lc"]}],null,"$Ld"]}],"p":"$@e","v":null,"s":"$6"}}]]
+7:[["children",{"s":"teslimat-iade","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@8","v":"$9","s":"$6"},"c":"$Qa"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0fk76mvs1pk4i.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/31gfgj5c61icv.js","async":true}]],["$","html",null,{"lang":"tr","children":["$","body",null,{"children":[["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}],["$","footer",null,{"className":"border-t border-border","children":["$","div",null,{"className":"mx-auto grid max-w-6xl gap-10 px-6 py-12 text-sm text-foreground-muted sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]","children":[["$","p",null,{"children":"© 2026 Cera Bilgi ve İletişim Hizmetleri Ltd. Şti."}],[["$","nav","Kişisel veriler",{"aria-label":"Kişisel veriler","className":"flex flex-col gap-1","children":[["$","p",null,{"className":"mb-1 font-semibold text-foreground","children":"Kişisel veriler"}],[["$","a","/kvkk-aydinlatma",{"href":"/kvkk-aydinlatma","className":"py-1 hover:text-foreground","children":"KVKK Aydınlatma Metni"}],["$","a","/gizlilik-politikasi",{"href":"/gizlilik-politikasi","className":"py-1 hover:text-foreground","children":"Gizlilik Politikası"}],["$","a","/cerez-politikasi",{"href":"/cerez-politikasi","className":"py-1 hover:text-foreground","children":"Çerez Politikası"}],["$","a","/veri-isleme-sozlesmesi",{"href":"/veri-isleme-sozlesmesi","className":"py-1 hover:text-foreground","children":"Veri İşleme Sözleşmesi"}]]]}],["$","nav","Koşullar",{"aria-label":"Koşullar","className":"flex flex-col gap-1","children":[["$","p",null,{"className":"mb-1 font-semibold text-foreground","children":"Koşullar"}],[["$","a","/kullanim-kosullari",{"href":"/kullanim-kosullari","className":"py-1 hover:text-foreground","children":"Kullanım Koşulları"}],["$","a","/mesafeli-satis-sozlesmesi",{"href":"/mesafeli-satis-sozlesmesi","className":"py-1 hover:text-foreground","children":"Mesafeli Satış Sözleşmesi"}],["$","a","/teslimat-iade",{"href":"/teslimat-iade","className":"py-1 hover:text-foreground","children":"Teslimat ve İade"}],["$","a","/islem-rehberi",{"href":"/islem-rehberi","className":"py-1 hover:text-foreground","children":"İşlem Rehberi"}]]]}],["$","nav","Şirket ve güven",{"aria-label":"Şirket ve güven","className":"flex flex-col gap-1","children":[["$","p",null,{"className":"mb-1 font-semibold text-foreground","children":"Şirket ve güven"}],[["$","a","/iletisim",{"href":"/iletisim","className":"py-1 hover:text-foreground","children":"İletişim"}],["$","a","/guven-merkezi",{"href":"/guven-merkezi","className":"py-1 hover:text-foreground","children":"Güven Merkezi"}],["$","a","/guvenlik",{"href":"/guvenlik","className":"py-1 hover:text-foreground","children":"Güvenlik Açığı Bildirimi"}]]]}]]]}]}]]}]}]]}],"p":"$@5","v":null,"s":"$6"},"c":"$Q7"},"h":{"r":["$","$1","h",{"children":[null,["$","$L10",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L12",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$13",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Teslimat ve İade Koşulları · Motivera"}],["$","meta","1",{"name":"description","content":"İzin, avans, talep ve onay süreçlerini kâğıttan kurtaran İK platformu."}],"$L14","$L15"]}]}],null]}],"$L16"]}],"p":"$@17","v":null,"s":"$6"}},"u":"$@18","b":"5DKHE0QTbUyYl_g1GUA_C"}
+1a:I[2629,["$2"],"OutletBoundary"]
+1c:I[84267,["$2"],"IconMark"]
+:HL["/motivera-logo-on-light.svg","image"]
+b:["$","aside",null,{"className":"flex flex-col gap-6 lg:sticky lg:top-20 lg:self-start","children":[["$","a",null,{"href":"/","className":"self-start","children":["$","img",null,{"src":"/motivera-logo-on-light.svg","alt":"Motivera ana sayfa","className":"h-7 w-auto"}]}],["$","nav",null,{"aria-label":"İçindekiler","className":"hidden flex-col gap-2 border-t border-border pt-6 lg:flex","children":[["$","p",null,{"className":"text-sm font-semibold uppercase tracking-wide text-foreground-muted","children":"İçindekiler"}],[["$","a","1. Teslimat",{"href":"#1-teslimat","className":"text-sm text-foreground-muted hover:text-foreground","children":"1. Teslimat"}],["$","a","2. Ücretsiz deneme",{"href":"#2-ucretsiz-deneme","className":"text-sm text-foreground-muted hover:text-foreground","children":"2. Ücretsiz deneme"}],["$","a","3. Aboneliğin iptali",{"href":"#3-aboneligin-iptali","className":"text-sm text-foreground-muted hover:text-foreground","children":"3. Aboneliğin iptali"}],["$","a","4. İade",{"href":"#4-iade","className":"text-sm text-foreground-muted hover:text-foreground","children":"4. İade"}],["$","a","5. İade talebi nasıl yapılır?",{"href":"#5-iade-talebi-nasil-yapilir","className":"text-sm text-foreground-muted hover:text-foreground","children":"5. İade talebi nasıl yapılır?"}],["$","a","6. Tüketici sayılan alıcılar için cayma hakkı",{"href":"#6-tuketici-sayilan-alicilar-icin-cayma-hakki","className":"text-sm text-foreground-muted hover:text-foreground","children":"6. Tüketici sayılan alıcılar için cayma hakkı"}],["$","a","7. Uyuşmazlık",{"href":"#7-uyusmazlik","className":"text-sm text-foreground-muted hover:text-foreground","children":"7. Uyuşmazlık"}]]]}]]}]
+19:T1291,<p>Bu sayfa, Motivera aboneliğinin nasıl teslim edildiğini, nasıl iptal edildiğini ve hangi durumda iade yapıldığını açıklar. Satın almanın tüm koşulları <a href="/mesafeli-satis-sozlesmesi">Mesafeli Satış Sözleşmesi</a>&#39;ndedir.</p>
+<h2 id="1-teslimat">1. Teslimat</h2>
+<p>1.1. Motivera bir bulut yazılımıdır. Kargo ile gönderilen bir ürün, teslimat adresi ve teslimat ücreti yoktur.</p>
+<p>1.2. <strong>Ücretsiz deneme</strong>, kayıt ve e-posta doğrulaması tamamlandığında başlar. Panel adresi firmanıza özeldir ve hemen kullanılabilir.</p>
+<p>1.3. <strong>Ücretli abonelik</strong>, ödeme onaylandığında firma hesabınıza tanımlanır. Bu işlem olağan koşullarda birkaç dakika içinde tamamlanır. Sipariş onayı ve fatura, ödeme sırasında verdiğiniz fatura e-postasına Polar tarafından gönderilir.</p>
+<p>1.4. Ödeme yaptığınız halde aboneliğiniz panelde görünmüyorsa <a href="mailto:hello@motivera.app">hello@motivera.app</a> adresine firma adınızı ve sipariş e-postasını yazın. Kart numarası göndermeyin.</p>
+<h2 id="2-ucretsiz-deneme">2. Ücretsiz deneme</h2>
+<p>Yeni firmalar 14 gün boyunca ücretsiz deneme yapabilir. Deneme için kart bilgisi istenmez ve deneme bittiğinde kendiliğinden ücret alınmaz. Deneme sonunda ücretli plana geçilmezse hesap kilitlenir; süreç <a href="/kullanim-kosullari">Kullanım Koşulları</a> 5.5&#39;te anlatılır.</p>
+<h2 id="3-aboneligin-iptali">3. Aboneliğin iptali</h2>
+<p>3.1. Firma Sahibi aboneliği dilediği zaman panelde <strong>Abonelik</strong> sayfasındaki yönetim bağlantısından iptal edebilir. Panele erişemiyorsanız <a href="mailto:hello@motivera.app">hello@motivera.app</a> veya <a href="mailto:support@polar.sh">support@polar.sh</a> adresine yazabilirsiniz.</p>
+<p>3.2. İptal, ödenmiş dönemin sonunda geçerli olur. O güne kadar tüm özellikleri kullanırsınız; sonraki dönem için ücret alınmaz.</p>
+<p>3.3. Yenilemenin yapılmaması için iptalin yenileme tarihinden önce tamamlanması gerekir. Yenileme tarihi Abonelik sayfasında yazar.</p>
+<p>3.4. Mobil uygulamayı telefondan silmek veya panele girmemek aboneliği iptal etmez.</p>
+<p>3.5. Abonelik sona erince hesap 30 gün kilitli kalır. Verilerinizin bir kopyasını bu süre içinde istemenizi öneririz.</p>
+<h2 id="4-iade">4. İade</h2>
+<p>4.1. Hizmet firmalara yönelik olduğundan ve ücretsiz deneme sunulduğundan ödenmiş dönem ücretleri <strong>kural olarak iade edilmez</strong>. Dönem ortasında iptal edilen abonelikte kalan günler için iade yapılmaz.</p>
+<p>4.2. Hizmet, Motivera&#39;dan kaynaklanan ciddi bir kusur nedeniyle kullanılamadıysa ilgili dönem ücretinin bir kısmı veya tamamı talebiniz üzerine iade edilebilir.</p>
+<p>4.3. Aynı dönem için birden fazla tahsilat yapılması gibi hatalı ödemeler incelenir ve doğrulanan fazla tutar iade edilir.</p>
+<p>4.4. Dönem içinde çalışan sayısı azalırsa fark, nakit iade yerine aboneliğinize alacak olarak yansıtılır.</p>
+<p>4.5. Kanundan doğan iade hakları saklıdır.</p>
+<h2 id="5-iade-talebi-nasil-yapilir">5. İade talebi nasıl yapılır?</h2>
+<p><a href="mailto:hello@motivera.app">hello@motivera.app</a> adresine şu bilgilerle yazın:</p>
+<ul>
+<li>Firma adı ve panel adresi</li>
+<li>Fatura e-postası ve varsa sipariş veya fatura numarası</li>
+<li>Ödeme tarihi ve talebin nedeni</li>
+</ul>
+<p>Ödemeyi Polar aldığı için onaylanan iade Polar üzerinden, ödemenin yapıldığı yönteme gönderilir. Tutarın hesabınıza yansıma süresi bankanıza bağlıdır.</p>
+<h2 id="6-tuketici-sayilan-alicilar-icin-cayma-hakki">6. Tüketici sayılan alıcılar için cayma hakkı</h2>
+<p>6.1. Ticari veya mesleki olmayan amaçla hareket eden alıcı, sözleşmenin kurulduğu günden itibaren 14 gün içinde gerekçe göstermeden cayabilir. Mesafeli Sözleşmeler Yönetmeliği&#39;nin 15. maddesindeki istisnalar saklıdır.</p>
+<p>6.2. Geçerli bir cayma bildirimi ulaştığında ödenen tutar, bildirimin ulaşmasından itibaren en geç 14 gün içinde, ödemede kullanılan araca uygun biçimde, masraf yansıtılmadan ve tek seferde iade edilir.</p>
+<p>6.3. Bildirim için aşağıdaki metni kullanabilirsiniz; bu metni kullanmak zorunlu değildir:</p>
+<blockquote>
+<p>Motivera aboneliğime ilişkin sözleşmeden cayma hakkımı kullanıyorum.<br>Sipariş tarihi:<br>Sipariş veya fatura numarası:<br>Fatura e-postası:<br>Ad soyad ve adres:<br>Tarih:</p>
+</blockquote>
+<h2 id="7-uyusmazlik">7. Uyuşmazlık</h2>
+<p>Önce bize yazmanızı rica ederiz: <a href="mailto:hello@motivera.app">hello@motivera.app</a>. Çözülemeyen uyuşmazlıklarda Mesafeli Satış Sözleşmesi&#39;nin 15. maddesi uygulanır.</p>
+c:["$","article",null,{"className":"flex max-w-prose flex-col gap-8","children":[["$","header",null,{"className":"flex flex-col gap-3 border-b border-border pb-8","children":[["$","h1",null,{"className":"font-heading text-4xl font-semibold leading-tight tracking-tight sm:text-5xl","children":"Teslimat ve İade Koşulları"}],["$","p",null,{"className":"font-mono text-sm text-foreground-muted","children":["Sürüm ","1.2"," · Son güncelleme ","22 Aralık 2026"]}]]}],["$","div",null,{"className":"legal-prose","dangerouslySetInnerHTML":{"__html":"$19"}}]]}]
+d:["$","$L1a",null,{"children":["$","$13",null,{"name":"Next.MetadataOutlet","children":"$@1b"}]}]
+14:["$","link","2",{"rel":"icon","href":"/icon.svg?icon.05jcdx6q_imwn.svg","sizes":"any","type":"image/svg+xml"}]
+15:["$","$L1c","3",{}]
+16:["$","meta",null,{"name":"next-size-adjust","content":""}]
+6:300
+1b:null
+18:true
+6:C
+8:"$undefined"
+5:"$undefined"
+17:"$undefined"
+e:"$undefined"

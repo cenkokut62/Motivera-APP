@@ -5,7 +5,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 8809,
+      "htmlSize": 11352,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -62,7 +62,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 10138,
+      "htmlSize": 12668,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -90,7 +90,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 23243,
+      "htmlSize": 31039,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -118,7 +118,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 18497,
+      "htmlSize": 31504,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -133,6 +133,62 @@
       "initialRevalidateSeconds": false,
       "srcRoute": "/gizlilik-politikasi",
       "dataRoute": "/gizlilik-politikasi.rsc",
+      "allowHeader": [
+        "host",
+        "x-matched-path",
+        "x-prerender-revalidate",
+        "x-prerender-revalidate-if-generated",
+        "x-next-revalidated-tags",
+        "x-next-revalidate-tag-token"
+      ]
+    },
+    "/guven-merkezi": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 27390,
+      "experimentalBypassFor": [
+        {
+          "type": "header",
+          "key": "next-action"
+        },
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "multipart/form-data;.*"
+        }
+      ],
+      "initialRevalidateSeconds": false,
+      "srcRoute": "/guven-merkezi",
+      "dataRoute": "/guven-merkezi.rsc",
+      "allowHeader": [
+        "host",
+        "x-matched-path",
+        "x-prerender-revalidate",
+        "x-prerender-revalidate-if-generated",
+        "x-next-revalidated-tags",
+        "x-next-revalidate-tag-token"
+      ]
+    },
+    "/guvenlik": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 23646,
+      "experimentalBypassFor": [
+        {
+          "type": "header",
+          "key": "next-action"
+        },
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "multipart/form-data;.*"
+        }
+      ],
+      "initialRevalidateSeconds": false,
+      "srcRoute": "/guvenlik",
+      "dataRoute": "/guvenlik.rsc",
       "allowHeader": [
         "host",
         "x-matched-path",
@@ -174,11 +230,67 @@
         "x-next-revalidate-tag-token"
       ]
     },
+    "/iletisim": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 20998,
+      "experimentalBypassFor": [
+        {
+          "type": "header",
+          "key": "next-action"
+        },
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "multipart/form-data;.*"
+        }
+      ],
+      "initialRevalidateSeconds": false,
+      "srcRoute": "/iletisim",
+      "dataRoute": "/iletisim.rsc",
+      "allowHeader": [
+        "host",
+        "x-matched-path",
+        "x-prerender-revalidate",
+        "x-prerender-revalidate-if-generated",
+        "x-next-revalidated-tags",
+        "x-next-revalidate-tag-token"
+      ]
+    },
+    "/islem-rehberi": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 21758,
+      "experimentalBypassFor": [
+        {
+          "type": "header",
+          "key": "next-action"
+        },
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "multipart/form-data;.*"
+        }
+      ],
+      "initialRevalidateSeconds": false,
+      "srcRoute": "/islem-rehberi",
+      "dataRoute": "/islem-rehberi.rsc",
+      "allowHeader": [
+        "host",
+        "x-matched-path",
+        "x-prerender-revalidate",
+        "x-prerender-revalidate-if-generated",
+        "x-next-revalidated-tags",
+        "x-next-revalidate-tag-token"
+      ]
+    },
     "/kayit": {
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 48114,
+      "htmlSize": 50462,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -206,7 +318,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 43605,
+      "htmlSize": 58769,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -234,7 +346,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 33480,
+      "htmlSize": 44100,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -258,11 +370,39 @@
         "x-next-revalidate-tag-token"
       ]
     },
+    "/mesafeli-satis-sozlesmesi": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 43758,
+      "experimentalBypassFor": [
+        {
+          "type": "header",
+          "key": "next-action"
+        },
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "multipart/form-data;.*"
+        }
+      ],
+      "initialRevalidateSeconds": false,
+      "srcRoute": "/mesafeli-satis-sozlesmesi",
+      "dataRoute": "/mesafeli-satis-sozlesmesi.rsc",
+      "allowHeader": [
+        "host",
+        "x-matched-path",
+        "x-prerender-revalidate",
+        "x-prerender-revalidate-if-generated",
+        "x-next-revalidated-tags",
+        "x-next-revalidate-tag-token"
+      ]
+    },
     "/mobil/dogrulama": {
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 9196,
+      "htmlSize": 11727,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -286,11 +426,39 @@
         "x-next-revalidate-tag-token"
       ]
     },
+    "/teslimat-iade": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 25986,
+      "experimentalBypassFor": [
+        {
+          "type": "header",
+          "key": "next-action"
+        },
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "multipart/form-data;.*"
+        }
+      ],
+      "initialRevalidateSeconds": false,
+      "srcRoute": "/teslimat-iade",
+      "dataRoute": "/teslimat-iade.rsc",
+      "allowHeader": [
+        "host",
+        "x-matched-path",
+        "x-prerender-revalidate",
+        "x-prerender-revalidate-if-generated",
+        "x-next-revalidated-tags",
+        "x-next-revalidate-tag-token"
+      ]
+    },
     "/veri-isleme-sozlesmesi": {
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 33310,
+      "htmlSize": 36536,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -318,8 +486,8 @@
   "dynamicRoutes": {},
   "notFoundRoutes": [],
   "preview": {
-    "previewModeId": "e480096d3f95faa54ebc30cfa50525ee",
-    "previewModeSigningKey": "b226124e3c0683398eb5663a1deee83d9b5536e4600918d69a6f8f143be9b679",
-    "previewModeEncryptionKey": "0664d11cd3d0b8635ac6bf9d51684fc9b914e254aaedbcd1e56583acda407551"
+    "previewModeId": "258c4b1e8af11d0895b094eedcb7c2af",
+    "previewModeSigningKey": "c84a370eebdb1aa226b34b8495e13483013700efa0d91597832871c7af08aeab",
+    "previewModeEncryptionKey": "554f3178c1ec4b52d6ab99e69c464b95c604dccee9470c22f9d61ff4b51c5671"
   }
 }

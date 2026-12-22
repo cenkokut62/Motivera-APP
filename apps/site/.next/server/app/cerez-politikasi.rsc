@@ -2,25 +2,21 @@
 2:"/_next/static/chunks/31gfgj5c61icv.js"
 3:I[97542,["$2"],"default"]
 4:I[56782,["$2"],"default"]
-d:"ViewportBoundary"
-e:I[2629,["$2"],"$d"]
-10:"MetadataBoundary"
-11:I[2629,["$2"],"$10"]
-12:"$Sreact.suspense"
-14:I[43320,["$2"],"default",1]
-:HL["/_next/static/chunks/24-g2z3s82jva.css","style"]
+9:"ViewportBoundary"
+a:I[2629,["$2"],"$9"]
+c:"MetadataBoundary"
+d:I[2629,["$2"],"$c"]
+e:"$Sreact.suspense"
+10:I[43320,["$2"],"default",1]
+:HL["/_next/static/chunks/0fk76mvs1pk4i.css","style"]
 :HC["/",""]
-:HL["/motivera-logo-on-light.svg","image"]
 6:X
-7:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","main",null,{"className":"mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 py-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] lg:gap-16 lg:py-20","children":[["$","aside",null,{"className":"flex flex-col gap-6 lg:sticky lg:top-20 lg:self-start","children":[["$","a",null,{"href":"/","className":"self-start","children":["$","img",null,{"src":"/motivera-logo-on-light.svg","alt":"Motivera ana sayfa","className":"h-7 w-auto"}]}],["$","nav",null,{"aria-label":"İçindekiler","className":"hidden flex-col gap-2 border-t border-border pt-6 lg:flex","children":[["$","p",null,{"className":"text-sm font-semibold uppercase tracking-wide text-foreground-muted","children":"İçindekiler"}],[["$","a","1. Çerez nedir?",{"href":"#1-cerez-nedir","className":"text-sm text-foreground-muted hover:text-foreground","children":"1. Çerez nedir?"}],["$","a","2. Hangi çerezleri kullanıyoruz?",{"href":"#2-hangi-cerezleri-kullaniyoruz","className":"text-sm text-foreground-muted hover:text-foreground","children":"2. Hangi çerezleri kullanıyoruz?"}],["$","a","3. Zorunlu çerezler ve rıza",{"href":"#3-zorunlu-cerezler-ve-riza","className":"text-sm text-foreground-muted hover:text-foreground","children":"3. Zorunlu çerezler ve rıza"}],["$","a","4. İleride analiz veya benzeri çerezler eklenirse",{"href":"#4-ileride-analiz-veya-benzeri-cerezler-eklenirse","className":"text-sm text-foreground-muted hover:text-foreground","children":"4. İleride analiz veya benzeri çerezler eklenirse"}],"$L8","$L9","$La"]]}]]}],"$Lb"]}],null,"$Lc"]}],"p":false,"v":null}}]]
+7:[["children",{"s":"__PAGE__","h":512,"d":{"r":"$L8","p":false,"v":null}}]]
 5:[["children",{"s":"cerez-politikasi","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$6"},"c":"$Q7"}]]
-0:{"P":null,"c":["","cerez-politikasi"],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/24-g2z3s82jva.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/31gfgj5c61icv.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"tr","children":["$","body",null,{"children":[["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}],["$","footer",null,{"className":"border-t border-border","children":["$","div",null,{"className":"mx-auto flex max-w-6xl flex-col gap-4 px-6 py-8 text-sm text-foreground-muted sm:flex-row sm:items-center sm:justify-between","children":[["$","p",null,{"children":"© 2026 Cera Bilgi ve İletişim Hizmetleri Ltd. Şti."}],["$","nav",null,{"aria-label":"Yasal","className":"flex flex-wrap gap-x-6 gap-y-2","children":[["$","a",null,{"href":"/kullanim-kosullari","className":"hover:text-foreground","children":"Kullanım Koşulları"}],["$","a",null,{"href":"/kvkk-aydinlatma","className":"hover:text-foreground","children":"KVKK Aydınlatma Metni"}],["$","a",null,{"href":"/cerez-politikasi","className":"hover:text-foreground","children":"Çerez Politikası"}],["$","a",null,{"href":"/gizlilik-politikasi","className":"hover:text-foreground","children":"Gizlilik Politikası"}],["$","a",null,{"href":"/veri-isleme-sozlesmesi","className":"hover:text-foreground","children":"Veri İşleme Sözleşmesi"}]]}]]}]}]]}]}]]}],"p":false,"v":null},"c":"$Q5"},"h":{"r":["$","$1","h",{"children":[null,["$","$Le",null,{"children":"$Lf"}],["$","$L11",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$12",null,{"name":"Next.Metadata","children":"$L13"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$14",[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/24-g2z3s82jva.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"fLja4CH7RjQCX8S3ErJ7r"}
-16:I[2629,["$2"],"OutletBoundary"]
+0:{"P":null,"c":["","cerez-politikasi"],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0fk76mvs1pk4i.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/31gfgj5c61icv.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"tr","children":["$","body",null,{"children":[["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}],["$","footer",null,{"className":"border-t border-border","children":["$","div",null,{"className":"mx-auto grid max-w-6xl gap-10 px-6 py-12 text-sm text-foreground-muted sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]","children":[["$","p",null,{"children":"© 2026 Cera Bilgi ve İletişim Hizmetleri Ltd. Şti."}],[["$","nav","Kişisel veriler",{"aria-label":"Kişisel veriler","className":"flex flex-col gap-1","children":[["$","p",null,{"className":"mb-1 font-semibold text-foreground","children":"Kişisel veriler"}],[["$","a","/kvkk-aydinlatma",{"href":"/kvkk-aydinlatma","className":"py-1 hover:text-foreground","children":"KVKK Aydınlatma Metni"}],["$","a","/gizlilik-politikasi",{"href":"/gizlilik-politikasi","className":"py-1 hover:text-foreground","children":"Gizlilik Politikası"}],["$","a","/cerez-politikasi",{"href":"/cerez-politikasi","className":"py-1 hover:text-foreground","children":"Çerez Politikası"}],["$","a","/veri-isleme-sozlesmesi",{"href":"/veri-isleme-sozlesmesi","className":"py-1 hover:text-foreground","children":"Veri İşleme Sözleşmesi"}]]]}],["$","nav","Koşullar",{"aria-label":"Koşullar","className":"flex flex-col gap-1","children":[["$","p",null,{"className":"mb-1 font-semibold text-foreground","children":"Koşullar"}],[["$","a","/kullanim-kosullari",{"href":"/kullanim-kosullari","className":"py-1 hover:text-foreground","children":"Kullanım Koşulları"}],["$","a","/mesafeli-satis-sozlesmesi",{"href":"/mesafeli-satis-sozlesmesi","className":"py-1 hover:text-foreground","children":"Mesafeli Satış Sözleşmesi"}],["$","a","/teslimat-iade",{"href":"/teslimat-iade","className":"py-1 hover:text-foreground","children":"Teslimat ve İade"}],["$","a","/islem-rehberi",{"href":"/islem-rehberi","className":"py-1 hover:text-foreground","children":"İşlem Rehberi"}]]]}],["$","nav","Şirket ve güven",{"aria-label":"Şirket ve güven","className":"flex flex-col gap-1","children":[["$","p",null,{"className":"mb-1 font-semibold text-foreground","children":"Şirket ve güven"}],[["$","a","/iletisim",{"href":"/iletisim","className":"py-1 hover:text-foreground","children":"İletişim"}],["$","a","/guven-merkezi",{"href":"/guven-merkezi","className":"py-1 hover:text-foreground","children":"Güven Merkezi"}],["$","a","/guvenlik",{"href":"/guvenlik","className":"py-1 hover:text-foreground","children":"Güvenlik Açığı Bildirimi"}]]]}]]]}]}]]}]}]]}],"p":false,"v":null},"c":"$Q5"},"h":{"r":["$","$1","h",{"children":[null,["$","$La",null,{"children":"$Lb"}],["$","$Ld",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$e",null,{"name":"Next.Metadata","children":"$Lf"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$10",[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/0fk76mvs1pk4i.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"5DKHE0QTbUyYl_g1GUA_C"}
+:HL["/motivera-logo-on-light.svg","image"]
 6:C
-8:["$","a","5. Çerezleri nasıl yönetirsiniz?",{"href":"#5-cerezleri-nasil-yonetirsiniz","className":"text-sm text-foreground-muted hover:text-foreground","children":"5. Çerezleri nasıl yönetirsiniz?"}]
-9:["$","a","6. Üçüncü taraflar",{"href":"#6-ucuncu-taraflar","className":"text-sm text-foreground-muted hover:text-foreground","children":"6. Üçüncü taraflar"}]
-a:["$","a","7. İletişim",{"href":"#7-iletisim","className":"text-sm text-foreground-muted hover:text-foreground","children":"7. İletişim"}]
-15:T1097,<p>Bu politika, Cera Bilgi ve İletişim Hizmetleri Limited Şirketi&#39;nin (&quot;Motivera&quot;) işlettiği motivera.app, panel.motivera.app ve hq.motivera.app sitelerinde çerez ve benzeri teknolojilerin nasıl kullanıldığını açıklar. Kişisel verilerinizin işlenmesi için <a href="/kvkk-aydinlatma">KVKK Aydınlatma Metni</a>&#39;ne bakınız.</p>
+11:T18d7,<p>Bu politika, Cera Bilgi ve İletişim Hizmetleri Limited Şirketi&#39;nin (&quot;Motivera&quot;) işlettiği motivera.app, panel.motivera.app ve hq.motivera.app sitelerinde çerez ve benzeri teknolojilerin nasıl kullanıldığını açıklar. Kişisel verilerinizin işlenmesi için <a href="/kvkk-aydinlatma">KVKK Aydınlatma Metni</a>&#39;ne bakınız.</p>
 <h2 id="1-cerez-nedir">1. Çerez nedir?</h2>
 <p>Çerezler ve tarayıcı depolaması (yerel depolama gibi), bir siteyi ziyaret ettiğinizde cihazınıza kaydedilen küçük veri parçalarıdır. Bu politikada ikisine birlikte &quot;çerez&quot; diyoruz.</p>
 <h2 id="2-hangi-cerezleri-kullaniyoruz">2. Hangi çerezleri kullanıyoruz?</h2>
@@ -46,9 +42,21 @@ a:["$","a","7. İletişim",{"href":"#7-iletisim","className":"text-sm text-foreg
 <td>Oturum veya kısa süre</td>
 <td>Hayır, zorunlu</td>
 </tr>
+<tr>
+<td>Görünüm tercihi</td>
+<td>Seçtiğiniz temayı ve tablo düzenini hatırlamak</td>
+<td>Siz değiştirene veya silene kadar</td>
+<td>Hayır, sizin istediğiniz ayar</td>
+</tr>
+<tr>
+<td>Ödeme</td>
+<td>Polar ödeme formunu göstermek; yalnızca Abonelik sayfasında formu açtığınızda</td>
+<td>Polar tarafından belirlenir</td>
+<td>Hayır, istediğiniz ödeme için gerekli</td>
+</tr>
 </tbody></table>
 <h3>Cihazınıza yazılan anahtarlar</h3>
-<p>motivera.app tanıtım sayfaları ve kayıt formu cihazınıza kendi çerezini veya depolama anahtarını yazmaz.</p>
+<p>motivera.app sayfaları ve kayıt formu cihazınıza kendi çerezini veya depolama anahtarını yazmaz.</p>
 <table>
 <thead>
 <tr>
@@ -74,9 +82,30 @@ a:["$","a","7. İletişim",{"href":"#7-iletisim","className":"text-sm text-foreg
 <td>Siz değiştirene veya tarayıcıdan silene kadar</td>
 </tr>
 <tr>
+<td><code>motivera:table:…</code></td>
+<td>Yerel depolama</td>
+<td>panel.motivera.app</td>
+<td>Personel tablosunda seçtiğiniz sütunlar ve sıralama. Anahtar adında firma ve kullanıcı kimliği bulunur</td>
+<td>Tarayıcıdan silene kadar</td>
+</tr>
+<tr>
+<td><code>chunk-reload</code></td>
+<td>Oturum depolaması</td>
+<td>panel.motivera.app</td>
+<td>Yeni sürüm yayınlandığında sayfanın yalnızca bir kez yenilenmesini sağlamak</td>
+<td>Yaklaşık 10 saniye; en geç sekme kapanınca</td>
+</tr>
+<tr>
+<td>Polar ödeme formu</td>
+<td>Polar&#39;ın kendi çerçevesi (polar.sh) ve ödeme altyapısı</td>
+<td>panel.motivera.app, Abonelik sayfası</td>
+<td>Ödeme, dolandırıcılık önleme</td>
+<td>Polar tarafından belirlenir</td>
+</tr>
+<tr>
 <td>Cloudflare Turnstile</td>
 <td>Cloudflare&#39;in kendi çerçevesi (challenges.cloudflare.com)</td>
-<td>Kayıt ve giriş formları</td>
+<td>Kayıt ve giriş formları, mobil uygulamadaki doğrulama sayfası</td>
 <td>Bot koruması</td>
 <td>Cloudflare tarafından belirlenir</td>
 </tr>
@@ -86,14 +115,24 @@ a:["$","a","7. İletişim",{"href":"#7-iletisim","className":"text-sm text-foreg
 <h2 id="4-ileride-analiz-veya-benzeri-cerezler-eklenirse">4. İleride analiz veya benzeri çerezler eklenirse</h2>
 <p>Zorunlu olmayan bir çerez (ör. ziyaret istatistiği) eklemeden önce bu politikayı güncelleriz ve sizden önceden, açık bir eylemle onay alırız. Siteye girmeniz onay sayılmaz; zorunlu olmayan çerezler siz onay verene kadar kapalı kalır, &quot;Kabul ediyorum&quot; ve &quot;Reddediyorum&quot; seçenekleri eşit görünürlükte sunulur ve onayınızı istediğiniz zaman geri alabilirsiniz.</p>
 <h2 id="5-cerezleri-nasil-yonetirsiniz">5. Çerezleri nasıl yönetirsiniz?</h2>
-<p>Tarayıcınızın ayarlarından çerezleri silebilir veya engelleyebilirsiniz. Ayar yolu tarayıcıya göre değişir (Chrome, Safari, Firefox ve Edge için ilgili tarayıcının yardım sayfasına bakabilirsiniz).</p>
+<p>Tarayıcınızın ayarlarından çerezleri silebilir veya engelleyebilirsiniz. Yaygın tarayıcılarda yol şöyledir:</p>
+<ul>
+<li><strong>Chrome:</strong> Ayarlar, Gizlilik ve güvenlik</li>
+<li><strong>Safari:</strong> Ayarlar, Gizlilik</li>
+<li><strong>Firefox:</strong> Ayarlar, Gizlilik ve Güvenlik</li>
+<li><strong>Edge:</strong> Ayarlar, Gizlilik, arama ve hizmetler</li>
+</ul>
+<p>Site verilerini sildiğinizde oturumunuz kapanır, tema ve tablo tercihleriniz sıfırlanır. Oturumu panelden çıkış yaparak da kapatabilirsiniz.</p>
 <h2 id="6-ucuncu-taraflar">6. Üçüncü taraflar</h2>
-<p>Bot koruması için Cloudflare Turnstile kullanılır. Bu hizmet, güvenlik amacıyla IP adresi ve tarayıcı sinyallerini işler. Ayrıntı için <a href="/kvkk-aydinlatma">KVKK Aydınlatma Metni</a>&#39;ne bakınız.</p>
-<h2 id="7-iletisim">7. İletişim</h2>
+<p>Bot koruması için Cloudflare Turnstile kullanılır. Bu hizmet, güvenlik amacıyla IP adresi ve tarayıcı sinyallerini işler. Ödeme formunu Polar sunar; form açıldığında Polar kendi <a href="https://polar.sh/legal/privacy">gizlilik politikasına</a> göre veri işler. Ayrıntı için <a href="/kvkk-aydinlatma">KVKK Aydınlatma Metni</a>&#39;ne bakınız.</p>
+<h2 id="7-mobil-uygulama">7. Mobil uygulama</h2>
+<p>Mobil uygulama reklam veya izleme çerezi kullanmaz. Giriş sırasında bot koruması için motivera.app üzerindeki doğrulama sayfasını uygulama içinde açar; bu sayfada Cloudflare Turnstile çalışır. Oturum bilgisi telefonun güvenli depolama alanında tutulur. Bildirimlere izin verirseniz cihazınıza ait bir bildirim kimliği oluşturulur; izni telefonun ayarlarından kapatabilirsiniz.</p>
+<h2 id="8-iletisim">8. İletişim</h2>
 <p>Sorularınız için: <a href="mailto:kvkk@motivera.app">kvkk@motivera.app</a></p>
-b:["$","article",null,{"className":"flex max-w-prose flex-col gap-8","children":[["$","header",null,{"className":"flex flex-col gap-3 border-b border-border pb-8","children":[["$","h1",null,{"className":"font-heading text-4xl font-semibold leading-tight tracking-tight sm:text-5xl","children":"Çerez Politikası"}],["$","p",null,{"className":"font-mono text-sm text-foreground-muted","children":["Sürüm ","1.1"," · Son güncelleme ","22 Aralık 2026"]}]]}],["$","div",null,{"className":"legal-prose","dangerouslySetInnerHTML":{"__html":"$15"}}]]}]
-c:["$","$L16",null,{"children":["$","$12",null,{"name":"Next.MetadataOutlet","children":"$@17"}]}]
-f:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
-18:I[84267,["$2"],"IconMark"]
-13:[["$","title","0",{"children":"Çerez Politikası · Motivera"}],["$","meta","1",{"name":"description","content":"İzin, avans, talep ve onay süreçlerini kâğıttan kurtaran İK platformu."}],["$","link","2",{"rel":"icon","href":"/icon.svg?icon.05jcdx6q_imwn.svg","sizes":"any","type":"image/svg+xml"}],["$","$L18","3",{}]]
-17:null
+8:["$","$1","c",{"children":[["$","main",null,{"className":"mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 py-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] lg:gap-16 lg:py-20","children":[["$","aside",null,{"className":"flex flex-col gap-6 lg:sticky lg:top-20 lg:self-start","children":[["$","a",null,{"href":"/","className":"self-start","children":["$","img",null,{"src":"/motivera-logo-on-light.svg","alt":"Motivera ana sayfa","className":"h-7 w-auto"}]}],["$","nav",null,{"aria-label":"İçindekiler","className":"hidden flex-col gap-2 border-t border-border pt-6 lg:flex","children":[["$","p",null,{"className":"text-sm font-semibold uppercase tracking-wide text-foreground-muted","children":"İçindekiler"}],[["$","a","1. Çerez nedir?",{"href":"#1-cerez-nedir","className":"text-sm text-foreground-muted hover:text-foreground","children":"1. Çerez nedir?"}],["$","a","2. Hangi çerezleri kullanıyoruz?",{"href":"#2-hangi-cerezleri-kullaniyoruz","className":"text-sm text-foreground-muted hover:text-foreground","children":"2. Hangi çerezleri kullanıyoruz?"}],["$","a","3. Zorunlu çerezler ve rıza",{"href":"#3-zorunlu-cerezler-ve-riza","className":"text-sm text-foreground-muted hover:text-foreground","children":"3. Zorunlu çerezler ve rıza"}],["$","a","4. İleride analiz veya benzeri çerezler eklenirse",{"href":"#4-ileride-analiz-veya-benzeri-cerezler-eklenirse","className":"text-sm text-foreground-muted hover:text-foreground","children":"4. İleride analiz veya benzeri çerezler eklenirse"}],["$","a","5. Çerezleri nasıl yönetirsiniz?",{"href":"#5-cerezleri-nasil-yonetirsiniz","className":"text-sm text-foreground-muted hover:text-foreground","children":"5. Çerezleri nasıl yönetirsiniz?"}],["$","a","6. Üçüncü taraflar",{"href":"#6-ucuncu-taraflar","className":"text-sm text-foreground-muted hover:text-foreground","children":"6. Üçüncü taraflar"}],["$","a","7. Mobil uygulama",{"href":"#7-mobil-uygulama","className":"text-sm text-foreground-muted hover:text-foreground","children":"7. Mobil uygulama"}],["$","a","8. İletişim",{"href":"#8-iletisim","className":"text-sm text-foreground-muted hover:text-foreground","children":"8. İletişim"}]]]}]]}],["$","article",null,{"className":"flex max-w-prose flex-col gap-8","children":[["$","header",null,{"className":"flex flex-col gap-3 border-b border-border pb-8","children":[["$","h1",null,{"className":"font-heading text-4xl font-semibold leading-tight tracking-tight sm:text-5xl","children":"Çerez Politikası"}],["$","p",null,{"className":"font-mono text-sm text-foreground-muted","children":["Sürüm ","1.2"," · Son güncelleme ","22 Aralık 2026"]}]]}],["$","div",null,{"className":"legal-prose","dangerouslySetInnerHTML":{"__html":"$11"}}]]}]]}],null,"$L12"]}]
+13:I[2629,["$2"],"OutletBoundary"]
+12:["$","$L13",null,{"children":["$","$e",null,{"name":"Next.MetadataOutlet","children":"$@14"}]}]
+b:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+15:I[84267,["$2"],"IconMark"]
+f:[["$","title","0",{"children":"Çerez Politikası · Motivera"}],["$","meta","1",{"name":"description","content":"İzin, avans, talep ve onay süreçlerini kâğıttan kurtaran İK platformu."}],["$","link","2",{"rel":"icon","href":"/icon.svg?icon.05jcdx6q_imwn.svg","sizes":"any","type":"image/svg+xml"}],["$","$L15","3",{}]]
+14:null
