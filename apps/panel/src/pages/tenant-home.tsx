@@ -19,6 +19,7 @@ import {
 import {
   CalendarDays,
   CalendarRange,
+  FileSpreadsheet,
   Laptop,
   ListChecks,
   Megaphone,
@@ -83,6 +84,13 @@ const NAV: NavEntry[] = [
     label: "İzin takvimi",
     icon: <CalendarRange />,
     permission: "employees.leave.view",
+    group: "Şirket",
+  },
+  {
+    to: "raporlar",
+    label: "Raporlar",
+    icon: <FileSpreadsheet />,
+    permission: ["employees.view", "employees.leave.view", "assets.manage", "documents.manage"],
     group: "Şirket",
   },
   {

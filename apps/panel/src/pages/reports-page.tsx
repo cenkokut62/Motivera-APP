@@ -1,0 +1,227 @@
+import { Button, Page } from "@motivera/ui";
+import type { PermissionKey } from "@motivera/shared";
+import { useEffect, useState } from "react";
+import { usePanel } from "../lib/panel";
+import { supabase } from "../lib/supabase";
+import { downloadCsv } from "./csv";
+
+type Row = Record<string, unknown>;
+interface Report {
+  id: string;
+  title: string;
+  about: string;
+  permission: PermissionKey;
+  rpc: string;
+  file: string;
+  columns: [key: string, label: string, map?: (v: unknown) => unknown][];
+}
+
+const dateFmt = new Intl.DateTimeFormat("tr-TR");
+const date = (v: unknown) =>
+  v ? dateFmt.format(new Date(`${String(v).slice(0, 10)}T00:00:00`)) : "";
+const STATUS: Record<string, string> = {
+  active: "Çalışıyor",
+  on_leave: "İzinde",
+  suspended: "Askıda",
+  leaving: "Ayrılıyor",
+  left: "Ayrıldı",
+};
+const CONTRACT: Record<string, string> = {
+  indefinite: "Belirsiz süreli",
+  fixed_term: "Belirli süreli",
+  part_time: "Kısmi süreli",
+  intern: "Stajyer",
+  consultant: "Danışman",
+};
+const WORK: Record<string, string> = {
+  office: "Ofis",
+  hybrid: "Hibrit",
+  remote: "Uzaktan",
+  field: "Saha",
+};
+const lookup = (m: Record<string, string>) => (v: unknown) => m[String(v)] ?? "";
+const num = (v: unknown) => (v === null || v === undefined ? "" : String(v).replace(".", ","));
+
+const REPORTS: Report[] = [
+  {
+    id: "personel",
+    title: "Personel listesi",
+    about:
+      "Herkes tek tabloda: bölüm, pozisyon, yönetici, durum ve tarihler. Maaş, banka ve kimlik bilgisi yoktur.",
+    permission: "employees.view",
+    rpc: "employee_report",
+    file: "personel-listesi.csv",
+    columns: [
+      ["employee_no", "Sicil"],
+      ["full_name", "Ad soyad"],
+      ["department", "Bölüm"],
+      ["position_name", "Pozisyon"],
+      ["manager_name", "Yönetici"],
+      ["status", "Durum", lookup(STATUS)],
+      ["hire_date", "İşe giriş", date],
+      ["leave_date", "Ayrılış", date],
+      ["contract_type", "Sözleşme", lookup(CONTRACT)],
+      ["work_mode", "Çalışma şekli", lookup(WORK)],
+    ],
+  },
+  {
+    id: "izin",
+    title: "Yıllık izin bakiyeleri",
+    about: "Çalışanların kazandığı, kullandığı ve kalan yıllık izin günleri.",
+    permission: "employees.leave.view",
+    rpc: "leave_report",
+    file: "izin-bakiyeleri.csv",
+    columns: [
+      ["employee_no", "Sicil"],
+      ["full_name", "Ad soyad"],
+      ["department", "Bölüm"],
+      ["hire_date", "İşe giriş", date],
+      ["accrued", "Hak edilen", num],
+      ["adjusted", "Düzeltme", num],
+      ["used", "Kullanılan", num],
+      ["balance", "Kalan", num],
+      ["next_accrual_on", "Sonraki hak", date],
+    ],
+  },
+  {
+    id: "zimmet",
+    title: "Zimmet durumu",
+    about: "Her kalem, kimin üzerinde olduğu ve teslim onayı.",
+    permission: "assets.manage",
+    rpc: "list_assets",
+    file: "zimmet-durumu.csv",
+    columns: [
+      ["tag", "Zimmet no"],
+      ["name", "Kalem"],
+      ["category", "Kategori"],
+      ["serial_no", "Seri no"],
+      [
+        "status",
+        "Durum",
+        lookup({ in_stock: "Depoda", assigned: "Zimmetli", retired: "Kullanım dışı" }),
+      ],
+      ["holder_name", "Kimde"],
+      ["assigned_at", "Veriliş", date],
+      ["confirmed_at", "Teslim onayı", date],
+    ],
+  },
+  {
+    id: "evrak",
+    title: "Evrak onayları",
+    about: "Onay isteyen her evrak için kimin onayladığı, kimin onaylamadığı.",
+    permission: "documents.manage",
+    rpc: "document_ack_report",
+    file: "evrak-onaylari.csv",
+    columns: [
+      ["title", "Evrak"],
+      ["version", "Sürüm"],
+      ["employee_no", "Sicil"],
+      ["full_name", "Ad soyad"],
+      ["acked_at", "Onay tarihi", date],
+    ],
+  },
+];
+
+const LIMIT = 2000;
+
+/** Raporlar: ready tables with CSV download; each one appears only for people who may read that data. */
+export function ReportsPage() {
+  const panel = usePanel();
+  const mine = REPORTS.filter((r) => panel.permissions.has(r.permission));
+  return (
+    <Page
+      title="Raporlar"
+      description="Hazır tablolar. Ekranda önizleyin, Excel'de açılan CSV olarak indirin."
+    >
+      {mine.length === 0 ? (
+        <p className="rounded-card border border-border bg-background px-4 py-6 text-sm text-foreground-muted">
+          Görebileceğiniz bir rapor yok. Raporlar, ilgili bilgiyi görme yetkisi olanlara açılır.
+        </p>
+      ) : (
+        <div className="flex flex-col gap-6">
+          {mine.map((r) => (
+            <ReportCard key={r.id} report={r} />
+          ))}
+        </div>
+      )}
+    </Page>
+  );
+}
+
+function ReportCard({ report }: { report: Report }) {
+  const panel = usePanel();
+  const [rows, setRows] = useState<Row[]>();
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    supabase.rpc(report.rpc, { p_tenant_id: panel.tenantId }).then(({ data, error }) => {
+      if (error) setFailed(true);
+      else setRows((data as Row[] | null) ?? []);
+    });
+  }, [report.rpc, panel.tenantId]);
+
+  const cell = (row: Row, c: Report["columns"][number]) =>
+    c[2] ? c[2](row[c[0]]) : (row[c[0]] ?? "");
+
+  return (
+    <section className="flex flex-col gap-3 rounded-card border border-border bg-background p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex max-w-xl flex-col gap-0.5">
+          <h2 className="font-heading text-base font-semibold">{report.title}</h2>
+          <p className="text-sm text-foreground-muted">{report.about}</p>
+        </div>
+        <Button
+          variant="secondary"
+          disabled={!rows?.length}
+          onClick={() =>
+            rows &&
+            downloadCsv(
+              report.file,
+              report.columns.map((c) => c[1]),
+              rows.map((r) => report.columns.map((c) => cell(r, c))),
+            )
+          }
+        >
+          CSV indir
+        </Button>
+      </div>
+      {failed ? (
+        <p className="text-sm text-foreground-muted">Rapor yüklenemedi. Sayfayı yenileyin.</p>
+      ) : rows === undefined ? (
+        <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-foreground-muted">Bu raporda henüz satır yok.</p>
+      ) : (
+        <>
+          <div className="overflow-auto rounded-card border border-border">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-surface text-xs text-foreground-muted">
+                <tr>
+                  {report.columns.map((c) => (
+                    <th key={c[0]} className="whitespace-nowrap px-3 py-2 font-medium">
+                      {c[1]}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {rows.slice(0, 8).map((r, i) => (
+                  <tr key={i}>
+                    {report.columns.map((c) => (
+                      <td key={c[0]} className="whitespace-nowrap px-3 py-2">
+                        {String(cell(r, c))}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-foreground-muted">
+            {rows.length} satır{rows.length > 8 ? ", ilk 8 tanesi gösteriliyor; tamamı CSV'de" : ""}
+            {rows.length >= LIMIT ? `. En çok ${LIMIT} satır listelenir.` : "."}
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
