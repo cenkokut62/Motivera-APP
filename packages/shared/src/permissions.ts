@@ -127,6 +127,11 @@ export const HQ_PERMISSIONS = {
     module: "mobile",
     label: "Mobil uygulamanın desteklenen sürümlerini yönet (zorunlu güncelleme)",
   },
+  "hq.support.view": { module: "support", label: "Destek kayıtlarını görüntüle" },
+  "hq.support.manage": {
+    module: "support",
+    label: "Destek kayıtlarını yanıtla ve ata (yeni kayıtlar bu yetkideki kişilere dağıtılır)",
+  },
 } as const satisfies Record<string, { module: string; label: string }>;
 
 export type HqPermissionKey = keyof typeof HQ_PERMISSIONS;
@@ -138,4 +143,5 @@ export const HQ_MODULE_LABELS: Record<string, string> = {
   plans: "Paketler",
   email_templates: "E-posta şablonları",
   mobile: "Mobil uygulama",
+  support: "Destek",
 };

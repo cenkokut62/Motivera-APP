@@ -140,6 +140,7 @@ export function createApp(deps: AppDeps) {
       deps.sendSms,
       deps.panelUrl,
       deps.apiUrl ?? "https://api.motivera.app",
+      hqUrl,
       deps.sendPush ?? null,
     ),
   );

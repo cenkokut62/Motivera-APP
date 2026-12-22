@@ -1,0 +1,91 @@
+/** One row of rpc support_list. Fields marked HQ are null in the firm panel. */
+export interface SupportTicket {
+  id: string;
+  number: number;
+  tenant_id: string;
+  tenant_name: string;
+  /** HQ */
+  tenant_status: string | null;
+  subject: string;
+  category: SupportCategory;
+  priority: SupportPriority;
+  status: SupportStatus;
+  /** Opened by the person who asks (firm panel). */
+  mine: boolean;
+  opener_name: string | null;
+  /** HQ; null when nobody who may answer has the ticket. */
+  assignee_id: string | null;
+  /** HQ */
+  assignee_name: string | null;
+  /** HQ: since when the firm waits for an answer. */
+  waiting_since: string | null;
+  rating: number | null;
+  created_at: string;
+  last_message_at: string;
+  last: { hq: boolean; body: string | null; files: number } | null;
+  /** Messages of the other side the person has not read; stops at 100. */
+  unread: number;
+  /** How far the other side has read. */
+  read_at: string | null;
+}
+export type SupportCategory = keyof typeof SUPPORT_CATEGORIES;
+export type SupportPriority = keyof typeof SUPPORT_PRIORITIES;
+export type SupportStatus = "open" | "waiting" | "resolved" | "closed";
+
+/** One row of rpc support_messages_of. */
+export interface SupportMessage {
+  id: string;
+  mine: boolean;
+  /** Written by the Motivera team. */
+  hq: boolean;
+  /** null in the firm panel for the team. */
+  author_name: string | null;
+  internal: boolean;
+  body: string | null;
+  /** A line about the ticket; body holds the new status or priority. */
+  event: "status" | "priority" | "assigned" | null;
+  event_name: string | null;
+  created_at: string;
+  files: { path: string; name: string; mime: string; size: number }[] | null;
+}
+
+export const SUPPORT_CATEGORIES = {
+  question: "Soru",
+  problem: "Sorun bildirimi",
+  billing: "Abonelik ve ödeme",
+  request: "Öneri veya istek",
+};
+export const SUPPORT_PRIORITIES = {
+  low: "Düşük",
+  normal: "Normal",
+  high: "Yüksek",
+  urgent: "Acil",
+};
+/** The same status read from each side. */
+export const SUPPORT_STATUS: Record<SupportStatus, { firm: string; hq: string }> = {
+  open: { firm: "Yanıt bekleniyor", hq: "Yanıt bekliyor" },
+  waiting: { firm: "Yanıtlandı", hq: "Firma bekleniyor" },
+  resolved: { firm: "Çözüldü", hq: "Çözüldü" },
+  closed: { firm: "Kapatıldı", hq: "Kapatıldı" },
+};
+export const SUPPORT_TEAM = "Motivera Destek";
+
+export function supportEventText(m: SupportMessage): string {
+  const by = m.author_name ?? (m.hq ? SUPPORT_TEAM : "Eski kullanıcı");
+  if (m.event === "assigned")
+    return m.author_name
+      ? `${by} kaydı atadı: ${m.event_name ?? "Eski kullanıcı"}`
+      : `Otomatik atandı: ${m.event_name ?? "Eski kullanıcı"}`;
+  if (m.event === "priority")
+    return `${by} önceliği değiştirdi: ${SUPPORT_PRIORITIES[m.body as SupportPriority] ?? m.body}`;
+  switch (m.body) {
+    case "resolved":
+      return `${by} kaydı çözüldü olarak işaretledi`;
+    case "closed":
+      return `${by} kaydı kapattı`;
+    case "waiting":
+      return `${by} kaydı firma yanıtı bekleniyor olarak işaretledi`;
+    default:
+      return `${by} kaydı yeniden açtı`;
+  }
+}

@@ -17,6 +17,8 @@ export interface OutboxRow {
   subjectName: string | null;
   /** report_ready: the saved report to open. */
   report?: { id: string; name: string };
+  /** support_*: the ticket to open. */
+  ticket?: { id: string; number: number; tenantName: string };
 }
 
 export interface OutboxBackend {
@@ -83,6 +85,9 @@ const PAGES: Record<string, string> = {
   approval_reminder: "onaylar",
   flow_failed: "",
   report_ready: "raporlar",
+  support_assigned: "destek",
+  support_message: "destek",
+  support_reply: "destek",
 };
 
 const SMS_TEXT: Record<string, (r: OutboxRow, url: string) => string> = {
@@ -100,6 +105,7 @@ export async function deliver(
     sendMail: SendMail | null;
     sendSms: SendSms | null;
     panelUrl: string;
+    hqUrl?: string;
     apiUrl?: string;
     link?: (id: string) => Promise<string | null>;
   },
@@ -118,6 +124,23 @@ export async function deliver(
           reportName: row.report.name,
           actionUrl: `${url}?kayit=${row.report.id}`,
         });
+        return { ok: true };
+      }
+      if (row.template.startsWith("support_")) {
+        if (!row.ticket) return { ok: false, error: "no_ticket", final: true };
+        const { id, number, tenantName } = row.ticket;
+        const ticketNumber = String(number);
+        if (row.template === "support_reply")
+          await deps.sendMail(row.toEmail, "support_reply", {
+            ticketNumber,
+            actionUrl: `${url}/${id}`,
+          });
+        else
+          await deps.sendMail(row.toEmail, row.template as "support_assigned", {
+            ticketNumber,
+            tenantName,
+            actionUrl: `${deps.hqUrl}/destek/${id}`,
+          });
         return { ok: true };
       }
       if (deps.link && deps.apiUrl && row.template.startsWith("approval_")) {
@@ -152,6 +175,7 @@ export function outboxRoutes(
   sendSms: SendSms | null,
   panelUrl: string,
   apiUrl: string,
+  hqUrl: string,
   sendPush: SendPush | null = null,
 ) {
   const app = new Hono();
@@ -162,7 +186,14 @@ export function outboxRoutes(
     let sent = 0;
     let failed = 0;
     for (const row of await backend.claim(25)) {
-      const d = await deliver(row, { sendMail, sendSms, panelUrl, apiUrl, link: backend.link });
+      const d = await deliver(row, {
+        sendMail,
+        sendSms,
+        panelUrl,
+        hqUrl,
+        apiUrl,
+        link: backend.link,
+      });
       if (d.ok) {
         sent++;
         await backend.finish(row.id);

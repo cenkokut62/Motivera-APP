@@ -32,10 +32,13 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - Kalanlar: paneli kapalı olan kişiye haber gitmez (e-posta ya da push yok), çevrimiçi durumu, @anma, tepki, mobil sohbet. Arama dizinsizdir; çok mesajı olan firmada yavaşlarsa dizin eklenir.
 
 **3. Sıra: destek sistemi** (kullanıcı isteği 2026-12-22)
-- Firma panelden destek kaydı açar; HQ'da yetkili role düşer, otomatik atanan kişiye bildirim gider; firma ile anlık yazışma ve dosya ekleme; öncelik ve durum.
-- Destek oturumunda ekip içi sohbet kapalı kalmalı (karar 2026-12-22: Motivera ekibi konuşmaları okuyamaz).
-- HQ'nun firma paneline girip müdahale etmesi: firma önce Ayarlar'dan "Motivera destek erişimi"ni açar; HQ ayrı yetkiyle, gerekçe yazarak, süreli oturumla yeni sekmede girer; her işlem HQ kişisinin adıyla ayrı denetim kaydına yazılır ve firma görür (karar dokümanı §22 ile uyumlu).
-- Başlamadan karar gerekir: şifreli alanlar (maaş, TCKN, IBAN, sağlık) destek oturumunda açık mı, oturum süresi ve yanıt süresi hedefi. Aydınlatma metni ve Veri İşleme Sözleşmesi güncellenir.
+1. Destek kaydı, otomatik atama ve anlık yazışma (yapıldı). Kalanlar: hazır yanıtlar, bilgi tabanı, çözülen kaydın kendiliğinden kapanması, HQ için rapor (yanıt süresi, puan ortalaması), mobil. Liste en çok 500 kayıt getirir (önce devam edenler, sonra en yeniler); buna yaklaşınca sayfalanır.
+2. HQ'nun firma paneline girip müdahale etmesi (sırada):
+   - Firma önce Ayarlar'dan "Motivera destek erişimi"ni açar; süreyi firma seçer (1, 7 veya 30 gün), süre dolunca kendiliğinden kapanır, firma daha erken kapatabilir (karar 2026-12-22).
+   - HQ ayrı yetkiyle, gerekçe yazarak, yeni sekmede girer. Oturum en çok 1 saattir ve kendiliğinden kapanır; sürdürmek yeni gerekçe ister (karar 2026-12-22).
+   - Şifreli alanlar (TCKN, IBAN, ücret, sağlık verileri, disiplin açıklaması) destek oturumunda her zaman kapalıdır, firma da açamaz (karar 2026-12-22). Ekip içi sohbet de kapalıdır.
+   - Her işlem HQ kişisinin adıyla ayrı denetim kaydına yazılır ve firma görür (karar dokümanı §22 ile uyumlu).
+   - Aydınlatma metni ve Veri İşleme Sözleşmesi güncellenir.
 
 **4. Sıra: doğrula, koru ve satışa hazırlan**
 - Yeni yedek: son yedek 2026-12-14 tarihli, metinlerdeki 14 günlük sınır 2026-12-28'de dolar (sıra beklemez). Kullanıcı terminalde `pnpm db:backup` çalıştırır. Ardından geri yükleme denemesi.
@@ -64,6 +67,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - **Kutlama bildirimlerinin saklaması:** Şimdilik diğer bildirimlerle aynı (90 gün); KVKK değerlendirmesine girdi olarak verilecek. Doğum tarihi yalnızca gün ve ay olarak kullanılıyor.
 - **Aydınlatma metni:** Duyuru okundu kayıtları ve otomatik kutlamalar metne eklenmeli (içerik avukat onayıyla).
 - **Ekip içi sohbet ve KVKK:** Çalışan aydınlatma metni şablonuna sohbet (mesaj, dosya, okuma zamanı, saklama süresi) eklenmeli mi ve firmaya önerilecek süre var mı, KVKK avukatına sorulacak.
+- **Destek kayıtları ve KVKK:** Destek kayıtlarının (yazışma, dosya, değerlendirme) saklama süresi belirlenmedi; süre verilene kadar firma anonimleştirilince silinir. Aydınlatma metnine ve Veri İşleme Sözleşmesi'ne nasıl yazılacağı KVKK avukatına sorulacak.
 - **Push'ta isim:** Kutlama push metni isim içermiyor (kişisel veri kuralı). İsim istenirse ayrı karar gerekir.
 - **Raporlu izin:** Sağlık verisi olduğu için rapor belgesi şifreli ve alan yetkisine bağlı olmalı; açık rıza ve KVKK kararı bekliyor.
 
@@ -108,6 +112,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Özet ekranı (ana sayfa) oturumlu panelde görsel olarak doğrulanmadı; geçmiş/trend ve bölüm kırılımı yok.
 - Firma profili (kaydetme, logo yükleme, adres değişikliği, açık ikinci sekmenin yeni adrese geçmesi, eski e-posta bağlantısı) ve HQ firma sayfası gerçek oturumla denenmedi; örnek veriyle denendi.
 - Ekip içi sohbet yalnızca örnek veriyle yerel önizlemede ve geri alınan veritabanı denemesinde sınandı. Gerçek oturumla denenecek: iki kişi arasında anlık mesaj ve okundu bilgisi, dosya yükleme ve indirme, bağlantı kopup gelince eksik mesajların tamamlanması, gece silme görevi.
+- Destek kayıtları yalnızca örnek veriyle yerel önizlemede ve geri alınan veritabanı denemesinde sınandı. Gerçek oturumla denenecek: firmanın kayıt açması, HQ'da otomatik atama, iki yönlü anlık mesaj, dosya yükleme ve indirme, iç notun firmada görünmemesi, kilitli firmada kayıt açma ve üç e-posta (`support_assigned`, `support_message`, `support_reply`).
 - Raporlar sayfası (önizleme, CSV indirme, Excel'de açılış, kayıtlı rapor) oturumlu panelde görülmedi; `report_ready` e-postası ve push'u gerçek gönderimde denenmedi.
 - Raporlar kalanları: bordro dışa aktarma (bordro programı bilgisi bekleniyor), 2000 satırı aşan firmada filtre yalnızca gelen satırlarda arar, kayıtlı raporu ekipteki başkasıyla paylaşma, devamsızlık.
 - Süreçler sayfası (hazır listeler, düzenleme, başlatma, görev işaretleme, görev ekleme/devretme/silme, kendiliğinden başlatma anahtarı, görev yorumları, kart sekmesi) oturumlu panelde; `checklist_task`, `checklist_overdue` ve `checklist_comment` push'u cihazda.

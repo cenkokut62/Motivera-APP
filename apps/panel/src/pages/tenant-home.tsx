@@ -14,6 +14,7 @@ import {
   type NavItem,
   Page,
   Toaster,
+  toast,
   ThemeToggle,
   TooltipProvider,
 } from "@motivera/ui";
@@ -36,14 +37,16 @@ import {
   IdCard,
   Scale,
   LayoutDashboard,
+  LifeBuoy,
   LogOut,
   Network,
   ShieldCheck,
   UserRound,
   Workflow,
 } from "lucide-react";
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router";
+import { SupportContext, useSupport } from "@motivera/ui/support";
 import emblem from "../../../../brand/motivera-emblem.svg";
 import { ChatProvider, useChat } from "../lib/chat";
 import { Logo } from "../lib/logo";
@@ -65,8 +68,9 @@ type NavEntry = {
   group: string;
 };
 
-/** Bottom of the sidebar, for everyone: the person's own pages. */
+/** Bottom of the sidebar, for everyone. */
 const FOOTER_NAV: NavEntry[] = [
+  { to: "destek", label: "Destek", icon: <LifeBuoy />, group: "" },
   { to: "profil", label: "Profilim", icon: <UserRound />, group: "" },
 ];
 
@@ -218,6 +222,46 @@ function ChatButton({ slug }: { slug: string }) {
   );
 }
 
+/** Only while an answer of the Motivera team waits. */
+function SupportButton({ slug }: { slug: string }) {
+  const unread = (useContext(SupportContext)?.tickets ?? []).filter((t) => t.unread > 0);
+  if (unread.length === 0) return null;
+  return (
+    <Button asChild variant="ghost" size="icon" className="relative">
+      <Link
+        to={`/${slug}/destek${unread.length === 1 ? `/${unread[0]!.id}` : ""}`}
+        aria-label={`Destek, ${unread.length} kayıtta yeni yanıt`}
+      >
+        <LifeBuoy />
+        <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-on-primary">
+          {unread.length > 9 ? "9+" : unread.length}
+        </span>
+      </Link>
+    </Button>
+  );
+}
+
+/** Support tickets for every page; also for a locked firm, whose owner may need help most. */
+function SupportProvider({ panel, children }: { panel: PanelState; children: ReactNode }) {
+  const navigate = useNavigate();
+  const support = useSupport({
+    client: supabase,
+    tenantId: panel.tenantId,
+    userId: panel.userId,
+    onMessage: (t) => {
+      const base = `/${panel.slug}/destek`;
+      if (document.visibilityState === "visible" && window.location.pathname.startsWith(base))
+        return;
+      toast("Destek kaydınıza yanıt geldi", {
+        id: `support-${t.id}`,
+        description: t.subject,
+        action: { label: "Aç", onClick: () => navigate(`${base}/${t.id}`) },
+      });
+    },
+  });
+  return <SupportContext.Provider value={support}>{children}</SupportContext.Provider>;
+}
+
 /** Sidebar, user menu and content area around every signed-in panel page. */
 export function PanelFrame({
   panel,
@@ -278,11 +322,12 @@ export function PanelFrame({
         }
         actions={
           <>
+            <SupportButton slug={panel.slug} />
             {!panel.locked && <ChatButton slug={panel.slug} />}
             {!panel.locked && <NotificationBell />}
             <ThemeToggle />
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 transition-colors hover:bg-surface-muted">
+              <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full py-1 transition sm:pr-2 sm:pl-1-colors hover:bg-surface-muted">
                 <Avatar name={name} id={panel.userId} size={34} src={avatar} />
                 <span className="hidden max-w-40 truncate text-sm font-medium md:block">
                   {name}
@@ -396,9 +441,11 @@ export function PanelLayout() {
   return (
     <PanelContext.Provider value={panel}>
       <ChatProvider panel={panel}>
-        <PanelFrame panel={panel} onSignOut={signOut}>
-          <Outlet />
-        </PanelFrame>
+        <SupportProvider panel={panel}>
+          <PanelFrame panel={panel} onSignOut={signOut}>
+            <Outlet />
+          </PanelFrame>
+        </SupportProvider>
       </ChatProvider>
     </PanelContext.Provider>
   );
@@ -461,7 +508,11 @@ export function HomeView({
           <Link to={`/${panel.slug}/abonelik`} className="font-medium underline underline-offset-4">
             aboneliğinizi başlatın
           </Link>{" "}
-          veya Motivera ile iletişime geçin.
+          veya{" "}
+          <Link to={`/${panel.slug}/destek`} className="font-medium underline underline-offset-4">
+            destek kaydı açın
+          </Link>
+          .
           {panel.isOwner && (
             <>
               {" "}

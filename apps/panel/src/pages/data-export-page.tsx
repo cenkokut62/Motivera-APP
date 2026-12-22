@@ -135,7 +135,8 @@ export function DataExportPage() {
           <p className="text-sm text-foreground-muted">
             Tablolar Excel&apos;de açılan CSV biçimindedir. Her indirme, kimin ne zaman ve hangi
             kapsamda indirdiğiyle denetim kaydına yazılır. Ekip içi sohbet mesajları kopyada yer
-            almaz; onları yalnızca konuşmanın içindeki kişiler okur.
+            almaz; onları yalnızca konuşmanın içindeki kişiler okur. Motivera destek kayıtları da
+            kopyada yer almaz.
           </p>
         </section>
 
