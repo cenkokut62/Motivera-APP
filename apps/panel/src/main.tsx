@@ -124,6 +124,10 @@ const router = createBrowserRouter([
         path: "denetim",
         lazy: async () => ({ Component: (await import("./pages/audit-page")).AuditPage }),
       },
+      ...["sohbet", "sohbet/:conversationId"].map((path) => ({
+        path,
+        lazy: async () => ({ Component: (await import("./pages/chat-page")).ChatPage }),
+      })),
       {
         path: "surecler",
         lazy: async () => ({

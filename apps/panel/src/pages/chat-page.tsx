@@ -1,0 +1,293 @@
+import { Alert, Button, EmptyState, Input, cn } from "@motivera/ui";
+import { BellOff, SquarePen } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { type Conversation, conversationName, useChat, useSignedUrls } from "../lib/chat";
+import { usePanel } from "../lib/panel";
+import { supabase } from "../lib/supabase";
+import { matches } from "./audience";
+import { NewChatDialog, RetentionNote } from "./chat-dialogs";
+import { UNKNOWN_PERSON, listTime, previewText } from "./chat-format";
+import { ChatIcon, ChatThread } from "./chat-thread";
+
+interface Hit {
+  id: string;
+  conversation_id: string;
+  author_name: string | null;
+  body: string;
+  created_at: string;
+}
+
+/** /:slug/sohbet/:conversationId? — conversations on the left, the open one on the right; one at a time on a phone. */
+export function ChatPage() {
+  const panel = usePanel();
+  const { conversationId } = useParams();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const { conversations, failed, reload } = useChat();
+  const [starting, setStarting] = useState(false);
+  const base = `/${panel.slug}/sohbet`;
+  const chat = conversations?.find((c) => c.id === conversationId);
+
+  if (panel.locked)
+    return (
+      <div className="p-6">
+        <Alert title="Sohbet kapalı">Firma hesabı kilitliyken sohbet kullanılamaz.</Alert>
+      </div>
+    );
+  return (
+    <div className="mx-auto h-[calc(100dvh-76px)] min-h-96 w-full max-w-[1440px] p-3">
+      <h1 className="sr-only">Sohbet</h1>
+      <div className="flex h-full overflow-hidden rounded-shell bg-background shadow-(--shadow-shell) ring-1 ring-border/70">
+        <div
+          className={cn(
+            "min-h-0 w-full shrink-0 flex-col border-border lg:flex lg:w-[340px] lg:border-r",
+            conversationId ? "hidden" : "flex",
+          )}
+        >
+          <ConversationList base={base} openId={conversationId} onNew={() => setStarting(true)} />
+          <RetentionNote />
+        </div>
+        <div className={cn("min-w-0 flex-1", conversationId ? "flex" : "hidden lg:flex")}>
+          {chat ? (
+            <ChatThread
+              key={chat.id}
+              chat={chat}
+              target={params.get("mesaj")}
+              onLeft={() => navigate(base, { replace: true })}
+            />
+          ) : conversationId && conversations ? (
+            <EmptyState
+              className="m-auto"
+              illustration="search"
+              title="Bu sohbet açılamıyor"
+              description="Gruptan çıkarılmış olabilirsiniz ya da sohbet silinmiştir."
+              action={
+                <Button asChild variant="secondary">
+                  <Link to={base}>Sohbetlere dön</Link>
+                </Button>
+              }
+            />
+          ) : conversationId ? (
+            <div className="m-auto flex flex-col items-center gap-3 p-6 text-sm text-foreground-muted">
+              {failed ? (
+                <>
+                  <p role="alert">Sohbet yüklenemedi.</p>
+                  <Button variant="secondary" onClick={() => void reload()}>
+                    Yeniden dene
+                  </Button>
+                  <Button asChild variant="link">
+                    <Link to={base}>Sohbetlere dön</Link>
+                  </Button>
+                </>
+              ) : (
+                "Yükleniyor…"
+              )}
+            </div>
+          ) : (
+            !failed && (
+              <EmptyState
+                className="m-auto"
+                illustration="people"
+                title="Bir sohbet seçin"
+                description="Soldan bir konuşma açın ya da ekibinizden birine yazın."
+              />
+            )
+          )}
+        </div>
+      </div>
+      <NewChatDialog
+        open={starting}
+        onOpenChange={setStarting}
+        onStarted={(id) => navigate(`${base}/${id}`)}
+      />
+    </div>
+  );
+}
+
+function ConversationList({
+  base,
+  openId,
+  onNew,
+}: {
+  base: string;
+  openId?: string;
+  onNew: () => void;
+}) {
+  const panel = usePanel();
+  const { conversations, failed, reload } = useChat();
+  const [query, setQuery] = useState("");
+  const [hits, setHits] = useState<{ query: string; rows: Hit[] | null }>();
+  const url = useSignedUrls(
+    "avatars",
+    (conversations ?? []).flatMap((c) =>
+      c.direct ? c.members.filter((m) => m.user_id !== panel.userId).map((m) => m.avatar_path) : [],
+    ),
+  );
+  const q = query.trim();
+  const searching = q.length >= 2;
+  useEffect(() => {
+    if (!searching) return;
+    let live = true;
+    const t = setTimeout(async () => {
+      const { data, error } = await supabase.rpc("chat_search", {
+        p_tenant_id: panel.tenantId,
+        p_query: q,
+      });
+      if (live) setHits({ query: q, rows: error ? null : (data as Hit[]) });
+    }, 300);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [q, searching, panel.tenantId]);
+
+  const name = (c: Conversation) => conversationName(c, panel.userId);
+  const shown = (conversations ?? []).filter(
+    (c) => !q || matches(`${name(c)} ${c.members.map((m) => m.name ?? "").join(" ")}`, q),
+  );
+  const found = hits?.query === q ? hits.rows : undefined;
+
+  return (
+    <>
+      <div className="flex h-16 shrink-0 items-center justify-between gap-2 pr-3 pl-4">
+        <p aria-hidden className="font-heading text-lg font-semibold tracking-[-0.01em]">
+          Sohbet
+        </p>
+        <Button size="sm" onClick={onNew}>
+          <SquarePen />
+          Yeni sohbet
+        </Button>
+      </div>
+      <div className="px-3 pb-3">
+        <Input
+          type="search"
+          aria-label="Kişi, grup veya mesaj ara"
+          placeholder="Kişi, grup veya mesaj ara"
+          value={query}
+          maxLength={100}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
+      <nav aria-label="Sohbetler" className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
+        {failed && !conversations && (
+          <Alert title="Sohbetler yüklenemedi" className="mx-1">
+            <button type="button" className="underline" onClick={() => void reload()}>
+              Yeniden dene
+            </button>
+          </Alert>
+        )}
+        {!conversations && !failed && (
+          <p className="px-2 py-3 text-sm text-foreground-muted">Yükleniyor…</p>
+        )}
+        {conversations?.length === 0 && (
+          <p className="px-2 py-3 text-sm leading-relaxed text-foreground-muted">
+            Henüz sohbetiniz yok. &quot;Yeni sohbet&quot; ile panel kullanan bir çalışma
+            arkadaşınıza yazın ya da grup kurun.
+          </p>
+        )}
+        <ul className="flex flex-col gap-0.5">
+          {shown.map((c) => {
+            const unread = c.unread > 0;
+            return (
+              <li key={c.id}>
+                <Link
+                  to={`${base}/${c.id}`}
+                  aria-current={c.id === openId ? "page" : undefined}
+                  className={cn(
+                    "flex items-center gap-3 rounded-[12px] px-2 py-2.5 transition-colors duration-(--duration-micro)",
+                    c.id === openId ? "bg-accent-soft" : "hover:bg-surface-muted",
+                  )}
+                >
+                  <ChatIcon chat={c} me={panel.userId} url={url} />
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="flex items-baseline justify-between gap-2">
+                      <span
+                        className={cn("truncate text-sm", unread ? "font-semibold" : "font-medium")}
+                      >
+                        {name(c)}
+                      </span>
+                      <span className="shrink-0 text-[11px] text-foreground-muted">
+                        {listTime(c.last_message_at)}
+                      </span>
+                    </span>
+                    <span className="flex items-center justify-between gap-2">
+                      <span
+                        className={cn(
+                          "truncate text-xs",
+                          unread ? "text-foreground" : "text-foreground-muted",
+                        )}
+                      >
+                        {c.last ? previewText(c.last, c.direct) : "Henüz mesaj yok"}
+                      </span>
+                      {c.muted && (
+                        <BellOff
+                          aria-label="Sessizde"
+                          className="size-3.5 shrink-0 text-foreground-muted"
+                        />
+                      )}
+                      {unread && (
+                        <span
+                          className={cn(
+                            "grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full px-1 text-[11px] font-semibold tabular-nums",
+                            c.muted ? "bg-border text-foreground" : "bg-primary text-on-primary",
+                          )}
+                        >
+                          {c.unread > 99 ? "99+" : c.unread}
+                          <span className="sr-only"> okunmamış mesaj</span>
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        {searching && (
+          <section aria-label="Mesajlar" className="mt-3">
+            <p className="px-2 pb-1 text-xs font-medium text-foreground-muted">
+              {found === undefined
+                ? "Mesajlar aranıyor…"
+                : found === null
+                  ? "Mesajlarda arama yapılamadı"
+                  : found.length === 0
+                    ? "Eşleşen mesaj yok"
+                    : found.length === 50
+                      ? "Mesajlar (en yeni 50)"
+                      : `Mesajlar (${found.length})`}
+            </p>
+            <ul className="flex flex-col gap-0.5">
+              {found?.map((h) => {
+                const c = conversations?.find((x) => x.id === h.conversation_id);
+                return (
+                  <li key={h.id}>
+                    <Link
+                      to={`${base}/${h.conversation_id}?mesaj=${h.id}`}
+                      className="flex flex-col gap-0.5 rounded-[12px] px-2 py-2 hover:bg-surface-muted"
+                    >
+                      <span className="flex justify-between gap-2 text-xs text-foreground-muted">
+                        <span className="truncate">
+                          {h.author_name ?? UNKNOWN_PERSON}
+                          {c && !c.direct ? ` · ${name(c)}` : ""}
+                        </span>
+                        <span className="shrink-0">{listTime(h.created_at)}</span>
+                      </span>
+                      <span className="line-clamp-2 text-sm break-words">{excerpt(h.body, q)}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+      </nav>
+    </>
+  );
+}
+
+/** The part of a long message around the first match. */
+function excerpt(body: string, q: string) {
+  const at = body.toLocaleLowerCase("tr").indexOf(q.toLocaleLowerCase("tr"));
+  return at > 60 ? `…${body.slice(at - 30)}` : body;
+}

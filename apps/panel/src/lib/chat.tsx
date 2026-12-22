@@ -1,0 +1,209 @@
+import { toast } from "@motivera/ui";
+import {
+  type ReactNode,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useNavigate } from "react-router";
+import { previewText } from "../pages/chat-format";
+import type { PanelState } from "./panel";
+import { supabase } from "./supabase";
+
+export interface ChatMember {
+  user_id: string;
+  name: string | null;
+  avatar_path: string | null;
+  manager: boolean;
+  /** Still has panel access. */
+  active: boolean;
+  last_read_at: string;
+}
+export interface Conversation {
+  id: string;
+  title: string | null;
+  direct: boolean;
+  last_message_at: string;
+  last: {
+    id: string;
+    mine: boolean;
+    author: string | null;
+    body: string | null;
+    deleted: boolean;
+    created_at: string;
+    files: number;
+  } | null;
+  unread: number;
+  muted: boolean;
+  manageable: boolean;
+  members: ChatMember[];
+}
+/** Broadcast from the database: ids only. "resync" is local, after a (re)connect. */
+export interface ChatEvent {
+  type: "message" | "edit" | "read" | "typing" | "change" | "resync";
+  conversation?: string;
+  message?: string;
+  user?: string;
+  at?: string;
+}
+
+interface ChatState {
+  /** undefined until loaded. */
+  conversations?: Conversation[];
+  failed: boolean;
+  unread: number;
+  reload: () => Promise<void>;
+  listen: (fn: (e: ChatEvent) => void) => () => void;
+  /** The conversation on screen: its waiting toast goes away. */
+  dismiss: (id: string) => void;
+}
+
+const ChatContext = createContext<ChatState>({
+  failed: false,
+  unread: 0,
+  reload: async () => {},
+  listen: () => () => {},
+  dismiss: () => {},
+});
+export const useChat = () => useContext(ChatContext);
+
+export function conversationName(c: Conversation, me: string): string {
+  if (!c.direct) return c.title ?? "";
+  return c.members.find((m) => m.user_id !== me)?.name ?? "Eski kullanıcı";
+}
+
+/** Conversations, unread count and the one realtime channel of the chat, for every page of the panel. */
+export function ChatProvider({ panel, children }: { panel: PanelState; children: ReactNode }) {
+  const { tenantId, userId, slug, locked, revision } = panel;
+  const navigate = useNavigate();
+  const [conversations, setConversations] = useState<Conversation[]>();
+  const [failed, setFailed] = useState(false);
+  const listeners = useRef(new Set<(e: ChatEvent) => void>());
+  const announce = useRef(new Set<string>());
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const reload = useCallback(async () => {
+    if (locked) return;
+    const { data, error } = await supabase.rpc("chat_list", { p_tenant_id: tenantId });
+    // Silent on other pages; the chat page says it.
+    setFailed(!!error);
+    if (error) return;
+    const list = data as Conversation[];
+    setConversations(list);
+    // The chat page shows new messages in its list; a toast would cover the writing box.
+    const onPage =
+      document.visibilityState === "visible" &&
+      window.location.pathname.startsWith(`/${slug}/sohbet`);
+    for (const id of announce.current) {
+      const c = list.find((x) => x.id === id);
+      if (!c?.last || c.muted || c.unread === 0 || onPage) continue;
+      toast(conversationName(c, userId), {
+        id: `chat-${id}`,
+        description: previewText(c.last, c.direct),
+        action: { label: "Aç", onClick: () => navigate(`/${slug}/sohbet/${id}`) },
+      });
+    }
+    announce.current.clear();
+  }, [tenantId, userId, slug, locked, navigate]);
+
+  useEffect(() => {
+    void reload();
+  }, [reload, revision]);
+
+  const latest = useRef(reload);
+  latest.current = reload;
+  useEffect(() => {
+    if (locked) return;
+    const emit = (e: ChatEvent) => listeners.current.forEach((fn) => fn(e));
+    // A burst of events asks for the list once.
+    const soon = () => {
+      timer.current ??= setTimeout(() => {
+        timer.current = undefined;
+        void latest.current();
+      }, 250);
+    };
+    const resync = () => {
+      emit({ type: "resync" });
+      soon();
+    };
+    const visible = () => document.visibilityState === "visible" && resync();
+    let live = true;
+    const channel = supabase.channel(`tenant:${tenantId}:chat:${userId}`, {
+      config: { private: true },
+    });
+    void supabase.realtime.setAuth().then(() => {
+      if (!live) return;
+      channel
+        .on("broadcast", { event: "chat" }, ({ payload }) => {
+          const e = payload as ChatEvent;
+          emit(e);
+          if (e.type === "typing") return;
+          if (e.type === "message" && e.user !== userId && e.conversation)
+            announce.current.add(e.conversation);
+          soon();
+        })
+        // Broadcasts sent while the connection was down are lost.
+        .subscribe((status) => status === "SUBSCRIBED" && resync());
+    });
+    document.addEventListener("visibilitychange", visible);
+    return () => {
+      live = false;
+      document.removeEventListener("visibilitychange", visible);
+      clearTimeout(timer.current);
+      timer.current = undefined;
+      void supabase.removeChannel(channel);
+    };
+  }, [tenantId, userId, locked]);
+
+  const listen = useCallback((fn: (e: ChatEvent) => void) => {
+    listeners.current.add(fn);
+    return () => void listeners.current.delete(fn);
+  }, []);
+  const dismiss = useCallback((id: string) => void toast.dismiss(`chat-${id}`), []);
+  const value = useMemo(
+    () => ({
+      conversations,
+      failed,
+      unread: (conversations ?? []).reduce((n, c) => n + (c.muted ? 0 : c.unread), 0),
+      reload,
+      listen,
+      dismiss,
+    }),
+    [conversations, failed, reload, listen, dismiss],
+  );
+  return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;
+}
+
+const signed = new Map<string, { url: string; until: number }>();
+
+/** Signed URLs by path, shared between screens; paths the person may not read are left out. */
+export function useSignedUrls(bucket: string, paths: (string | null | undefined)[]) {
+  const key = [...new Set(paths.filter(Boolean))].sort().join("|");
+  const [, redraw] = useState(0);
+  useEffect(() => {
+    const now = Date.now();
+    const missing = key
+      .split("|")
+      .filter((p) => p && (signed.get(`${bucket}/${p}`)?.until ?? 0) < now);
+    if (missing.length === 0) return;
+    let live = true;
+    void supabase.storage
+      .from(bucket)
+      .createSignedUrls(missing, 3600)
+      .then(({ data }) => {
+        for (const d of data ?? [])
+          if (d.path && d.signedUrl)
+            signed.set(`${bucket}/${d.path}`, { url: d.signedUrl, until: now + 50 * 60_000 });
+        if (live) redraw((n) => n + 1);
+      });
+    return () => {
+      live = false;
+    };
+  }, [bucket, key]);
+  return (path: string | null | undefined) =>
+    path ? signed.get(`${bucket}/${path}`)?.url : undefined;
+}
