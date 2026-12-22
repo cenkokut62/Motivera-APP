@@ -77,24 +77,24 @@ export const isPersonal = (k: Key) =>
 export const customKey = (f: Pick<CustomField, "id" | "personal">): CustomKey =>
   `${f.personal ? "cp" : "cw"}.${f.id}`;
 
-const CONTRACT = {
+export const CONTRACT = {
   indefinite: "Belirsiz süreli",
   fixed_term: "Belirli süreli",
   part_time: "Kısmi süreli",
   intern: "Stajyer",
   consultant: "Danışman",
 };
-const WORK_MODE = { office: "Ofiste", hybrid: "Hibrit", remote: "Uzaktan", field: "Sahada" };
-const GENDER = { female: "Kadın", male: "Erkek", unspecified: "Belirtmek istemiyor" };
-const MARITAL = { single: "Bekâr", married: "Evli", divorced: "Boşanmış", widowed: "Dul" };
+export const WORK_MODE = { office: "Ofiste", hybrid: "Hibrit", remote: "Uzaktan", field: "Sahada" };
+export const GENDER = { female: "Kadın", male: "Erkek", unspecified: "Belirtmek istemiyor" };
+export const MARITAL = { single: "Bekâr", married: "Evli", divorced: "Boşanmış", widowed: "Dul" };
 const YES_NO = { true: "Evet", false: "Hayır" };
-const MILITARY = {
+export const MILITARY = {
   done: "Yapıldı",
   exempt: "Muaf",
   postponed: "Tecilli",
   not_applicable: "Kapsam dışı",
 };
-const EDUCATION = {
+export const EDUCATION = {
   primary: "İlkokul",
   secondary: "Ortaokul",
   high_school: "Lise",

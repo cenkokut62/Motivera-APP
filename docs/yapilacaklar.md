@@ -46,7 +46,8 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - **Raporlu izin:** Sağlık verisi olduğu için rapor belgesi şifreli ve alan yetkisine bağlı olmalı; açık rıza ve KVKK kararı bekliyor.
 
 ## İlk müşteri verisinden önce (metinlerin verdiği sözler)
-- **Firma verisinin kopyası:** Metinler kilitli dönemde istenen kopyanın verileceğini söylüyor; dışa aktarma aracı yok, şimdilik elle hazırlanır.
+- **Firma verisinin kopyası, denenmeyen:** Gerçek oturumla canlı indirme (Firma Sahibi, şifre ve Turnstile ile) denenmedi. ZIP tarayıcı belleğinde oluşur; bir firmanın dosyaları 1 GB'a yaklaşırsa sunucu görevine taşınmalı.
+- **HQ denetim ekranı:** Denetim kayıtları (`audit_log`: değişiklik, görüntüleme, veri kopyası) firma bazında HQ'ya açık, ekranı yok.
 - **Anonimleştirme, eski kayıtlar:** Anonimleştirme eski veritabanı yedeklerindeki ad ve iletişim bilgisini silmez (şifreli alanlar anahtar silindiği için açılamaz); 14 günü geçen yedekler silinmeli. Durum geçmişindeki eski HQ gerekçeleri de serbest metin olarak kalır.
 - **Anonimleştirme, denenmeyen:** Storage API ile gerçek dosya silme ve HQ düğmesi canlıda denenmedi (canlıda "Anonimleştirmeye hazır" firma yok).
 - **Ayrılan personelin saklama süresi:** `tenants.employee_retention_years` ayarı var, süre dolunca anonimleştiren görev yok.

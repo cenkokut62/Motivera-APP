@@ -1,6 +1,6 @@
 ---
 title: Teslimat ve İade Koşulları
-version: 1.2
+version: 1.3
 updated: 22 Aralık 2026
 ---
 
@@ -30,7 +30,7 @@ Yeni firmalar 14 gün boyunca ücretsiz deneme yapabilir. Deneme için kart bilg
 
 3.4. Mobil uygulamayı telefondan silmek veya panele girmemek aboneliği iptal etmez.
 
-3.5. Abonelik sona erince hesap 30 gün kilitli kalır. Verilerinizin bir kopyasını bu süre içinde istemenizi öneririz.
+3.5. Abonelik sona erince hesap 30 gün kilitli kalır. Verilerinizin bir kopyasını bu süre içinde paneldeki **Veri kopyası** sayfasından indirmenizi öneririz.
 
 ## 4. İade
 
