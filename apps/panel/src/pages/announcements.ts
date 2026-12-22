@@ -11,6 +11,8 @@ export const KINDS = [
   "anniversary",
 ] as const;
 export type Kind = (typeof KINDS)[number];
+/** Birthday, new hire and anniversary come from the staff cards (celebrations); nobody writes them by hand. */
+export const MANUAL_KINDS = KINDS.slice(0, 7);
 export const KIND_LABEL: Record<Kind, string> = {
   general: "Genel / Şirket İçi",
   hr: "İnsan Kaynakları",

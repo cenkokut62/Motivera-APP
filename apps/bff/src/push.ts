@@ -49,6 +49,15 @@ const TEXT: Record<string, (flow: string, d: { decision?: string }) => [string, 
   rules_rejected: (f) => ["Talebiniz şartlar nedeniyle reddedildi", f],
   flow_failed: (f) => ["Bir akış durdu", f],
   announcement: (t) => ["Yeni duyuru", t],
+  // data.title carries the kind (birthday | hire | anniversary); texts hold no names.
+  celebration: (k) => [
+    "Bugün kutlama var",
+    k === "birthday"
+      ? "Bugün doğum günü olan çalışma arkadaşlarınız var"
+      : k === "hire"
+        ? "Aramıza yeni katılan çalışma arkadaşlarınız var"
+        : "Bugün çalışma yıl dönümü olan arkadaşlarınız var",
+  ],
   test: () => ["Deneme bildirimi", "Motivera bildirimleri bu cihazda çalışıyor"],
 };
 

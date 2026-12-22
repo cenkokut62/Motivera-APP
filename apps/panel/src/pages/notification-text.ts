@@ -7,7 +7,14 @@ export type NotificationKind =
   | "exception_offered"
   | "rules_rejected"
   | "test"
-  | "announcement";
+  | "announcement"
+  | "celebration";
+
+const CELEBRATION_TEXT: Record<string, string> = {
+  birthday: "Bugün doğum günü olan çalışma arkadaşlarınız var",
+  hire: "Aramıza yeni katılan çalışma arkadaşlarınız var",
+  anniversary: "Bugün çalışma yıl dönümü olan arkadaşlarınız var",
+};
 
 export interface Notification {
   id: string;
@@ -16,6 +23,7 @@ export interface Notification {
     expired?: boolean;
     flow_name?: string;
     title?: string;
+    celebration?: string;
     subject_name?: string | null;
     decision?: string;
     auto?: boolean;
@@ -54,6 +62,11 @@ export function describe(n: Pick<Notification, "kind" | "data">): { title: strin
       };
     case "announcement":
       return { title: `Yeni duyuru: ${n.data.title ?? ""}`, to: "duyurular" };
+    case "celebration":
+      return {
+        title: CELEBRATION_TEXT[n.data.celebration ?? ""] ?? "Bugün kutlama var",
+        to: "duyurular",
+      };
     case "test":
       return { title: "Deneme bildirimi: bildirimler çalışıyor", to: "" };
     case "flow_failed":
