@@ -97,21 +97,21 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Lokasyon seçimi ve "Okumayana otomatik hatırlat" oturumlu panelde denenmedi.
 
 ## Doğrulanmamış (tarayıcıda ya da cihazda denenmedi)
-- Destek erişimi yalnızca örnek veriyle yerel önizlemede görüldü. Canlıda denenecek: firmanın erişimi açması, HQ'dan yeni sekmede giriş (sekmeler arası devir), oturumda değişiklik ve kaydı, firmanın kapatınca oturumun anında bitmesi, bildirim ve push. Destek oturumunda firma profili, denetim kayıtları, yönetmelikler, takvimler ve çalışan kartı sayfaları hiç açılmadı.
+- Destek erişimi: firmanın 1 günlük erişim açması ve HQ firma sayfasında görünmesi canlıda denendi (2026-12-23). Kalan: HQ'dan yeni sekmede giriş (sekmeler arası devir), oturumda değişiklik ve kaydı, firmanın kapatınca oturumun anında bitmesi, bildirim ve push. Destek oturumunda firma profili, denetim kayıtları, yönetmelikler, takvimler ve çalışan kartı sayfaları hiç açılmadı.
 - Ortak giriş ve kayıt yalnızca örnek oturumla yerel önizlemede görüldü. Canlıda denenecek: gerçek hesapla giriş, şifre sıfırlama e-postasındaki bağlantının `panel.motivera.app/sifre-yenile` adresine gitmesi, kayıt ve doğrulama e-postası.
-- Masraf: şablonun seçicideki görünüşü, gerçek oturumla çok satırlı ve dövizli talep, onay ekranı, fişi açma. Saatlik görevin canlıda kurları doldurduğu. Departman bütçesini kaydetme ve aşan talebin onay ekranı.
-- Yasal metinler sayfasının yeni tasarımı yalnızca geliştirme önizlemesinde görüldü; canlıda oturumlu panelde (yayınlama, sürüm geçmişi) denenmedi.
-- Abonelik sayfasındaki sözleşme onayı yalnızca örnek veriyle yerel önizlemede görüldü; canlıda gerçek Polar ödeme oturumuyla denenmedi.
-- Oturumlu panelde: duyuru oluşturma penceresi ve canlı önizleme, "Otomatik kutlamalar" kartı, "Zamanla" penceresi ve "Hatırlat", izin takvimi, mazeret ve ücretsiz izin şablonlarının seçicideki görünüşü, Profilim'de acil durum kişisi.
-- Zimmet sayfası (tutanağı Belgeler'e kaydetme dahil) ve çalışan kartı Zimmet sekmesi oturumlu panelde; etiketler gerçek etiket yazıcısında; `asset_assigned` push'u cihazda.
-- Evrak sayfası (yükleme, sürüm, rapor, onay, PDF açma) oturumlu panelde; `document_ack` push'u cihazda.
-- Özet ekranı (ana sayfa) oturumlu panelde görsel olarak doğrulanmadı; geçmiş/trend ve bölüm kırılımı yok.
-- Firma profili (kaydetme, logo yükleme, adres değişikliği, açık ikinci sekmenin yeni adrese geçmesi, eski e-posta bağlantısı) ve HQ firma sayfası gerçek oturumla denenmedi; örnek veriyle denendi.
-- Ekip içi sohbet yalnızca örnek veriyle yerel önizlemede ve geri alınan veritabanı denemesinde sınandı. Gerçek oturumla denenecek: iki kişi arasında anlık mesaj ve okundu bilgisi, dosya yükleme ve indirme, "yazıyor" göstergesi, bağlantı kopup gelince eksik mesajların tamamlanması, gece silme görevi.
-- Destek kayıtları yalnızca örnek veriyle yerel önizlemede ve geri alınan veritabanı denemesinde sınandı. Gerçek oturumla denenecek: firmanın kayıt açması, otomatik mesajların gelmesi ve HQ'da düzenlenmesi, şablon yanıtlar, HQ'da otomatik atama, iki yönlü anlık mesaj ve "yazıyor" göstergesi, dosya yükleme ve indirme, iç notun firmada görünmemesi, kilitli firmada kayıt açma ve üç e-posta (`support_assigned`, `support_message`, `support_reply`).
-- Raporlar sayfası (önizleme, CSV indirme, Excel'de açılış, kayıtlı rapor) oturumlu panelde görülmedi; `report_ready` e-postası ve push'u gerçek gönderimde denenmedi.
+- Masraf: gerçek oturumla çok satırlı ve dövizli talep, onay ekranı, fişi açma. Saatlik görevin canlıda kurları doldurduğu. Departman bütçesini kaydetme ve aşan talebin onay ekranı.
+- Yasal metinler sayfası canlı oturumda açıldı; yayınlama ve sürüm geçmişi denenmedi.
+- Abonelik sayfası canlı oturumda açıldı; sözleşme onayı gerçek Polar ödeme oturumuyla denenmedi.
+- Oturumlu panelde: duyuru kaydetme ve yayınlama, "Zamanla" penceresi ve "Hatırlat", dolu izin takvimi, acil durum kişisini kaydetme. Duyuru penceresi, "Otomatik kutlamalar" kartı, boş izin takvimi ve akış şablonu seçicisi canlıda görüldü.
+- Zimmet sayfası canlıda yalnızca boş görüldü. Kalan: kalem ekleme, zimmetleme, tutanağı Belgeler'e kaydetme ve çalışan kartı Zimmet sekmesi oturumlu panelde; etiketler gerçek etiket yazıcısında; `asset_assigned` push'u cihazda.
+- Evrak sayfası canlıda yalnızca boş görüldü. Kalan: yükleme, sürüm, rapor, onay ve PDF açma oturumlu panelde; `document_ack` push'u cihazda.
+- Özet ekranı canlıda tek çalışanlı firmayla görüldü; dolu veriyle görülmedi. Geçmiş/trend ve bölüm kırılımı yok.
+- Firma profili ve HQ firma sayfası canlı oturumda açıldı. Kalan: kaydetme, adres değişikliği, açık ikinci sekmenin yeni adrese geçmesi, eski e-posta bağlantısı.
+- Ekip içi sohbet canlı oturumda yalnızca boş açıldı (deneme firmasında tek kişi var). İkinci bir panel kullanıcısıyla denenecek: anlık mesaj ve okundu bilgisi, dosya yükleme ve indirme, "yazıyor" göstergesi, bağlantı kopup gelince eksik mesajların tamamlanması, gece silme görevi.
+- Destek kayıtları canlıda denendi (2026-12-23): kayıt açma, otomatik mesajlar, otomatik atama, "/" ile şablon yanıt, iki yönlü anlık mesaj, "yazıyor" ve okundu bilgisi, iç notun firmada görünmemesi, çözüldü işaretleme; `support_assigned` e-postası gönderildi. Kalan: HQ'da otomatik mesaj ve şablon düzenleme, dosya yükleme ve indirme, kilitli firmada kayıt açma, `support_message` ve `support_reply` e-postaları (mesaj bir süre okunmayınca gider).
+- Raporlar sayfasının önizlemesi canlıda görüldü. Kalan: CSV indirme, Excel'de açılış, kayıtlı rapor; `report_ready` e-postası ve push'u gerçek gönderimde.
 - Raporlar kalanları: bordro dışa aktarma (bordro programı bilgisi bekleniyor), 2000 satırı aşan firmada filtre yalnızca gelen satırlarda arar, kayıtlı raporu ekipteki başkasıyla paylaşma, devamsızlık.
-- Süreçler sayfası (hazır listeler, düzenleme, başlatma, görev işaretleme, görev ekleme/devretme/silme, kendiliğinden başlatma anahtarı, görev yorumları, kart sekmesi) oturumlu panelde; `checklist_task`, `checklist_overdue` ve `checklist_comment` push'u cihazda.
+- Süreçler sayfası canlıda açıldı, görev yoktu. Kalan: listeleri düzenleme, başlatma, görev işaretleme, görev ekleme/devretme/silme, kendiliğinden başlatma anahtarı, görev yorumları ve kart sekmesi oturumlu panelde; `checklist_task`, `checklist_overdue` ve `checklist_comment` push'u cihazda.
 - Gerçek cihazda: zamanlı yayın push'u, hatırlatma push'u, kutlama push'u ve avatarları, `announcementId` ile açılış.
 - Şifre değiştirme: kişinin kendi oturumuyla değişim canlı Auth'ta oturumu açık bırakıyor mu, projede "yakın zamanda giriş" şartı açık mı (mobil ekip doğrulayacak; yanıtta `sessionEnded` yedek yolu gösterir).
 - Expo teslim makbuzları (push'un cihaza gerçekten ulaştığı) izlenmiyor.
