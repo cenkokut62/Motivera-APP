@@ -1,6 +1,36 @@
 # Yapılacaklar defteri
 
-Bu dosya geliştirme sırasında bilerek ertelenen, denenmeden bırakılan ve karar bekleyen işlerin tek listesidir. Karar dokümanı (`karar-dokumani.md`) geçerli kaynaktır; burada karar yoktur, yalnızca iş listesi vardır. "Açık Kararlar" bölümüne dokunulmaz. Bir iş yapılınca satır silinir ya da "Yapıldı" bölümüne taşınır. Son güncelleme: 2026-12-22.
+Bu dosya geliştirme sırasında bilerek ertelenen, denenmeden bırakılan ve karar bekleyen işlerin tek listesidir. Karar dokümanı (`karar-dokumani.md`) geçerli kaynaktır; burada karar yoktur, yalnızca iş listesi vardır. "Açık Kararlar" bölümüne dokunulmaz. Bir iş yapılınca satır silinir ya da "Yapıldı" bölümüne taşınır. Son güncelleme: 2026-12-22 (yol haritası eklendi).
+
+## Yol haritası (2026-12-22)
+Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olandır; tarayıcı ve cihaz doğrulaması aşağıdaki "Doğrulanmamış" bölümünde ayrı izlenir. Bordro (dışa aktarma, ücret kesintisi, bordro bildirimi) uzun vadeli beklemeye alındı; hiçbir sıraya girmez.
+
+**Yapıldı**
+- Faz 0 ve 1: monorepo, CI/CD, çok kiracılı yapı, HQ paneli, kayıt ve bot koruması, organizasyon, dinamik RBAC, personel kartı (özel alanlar, maaş geçmişi, özel nitelikli veri), Excel aktarımı, org şeması.
+- Faz 2 ve 3: akış motoru, akış editörü, form oluşturucu, yönetmelik ve parametreler, istisna, test modu, talep deneyimi, onay kutusu, bildirimler, push, e-postadan onay.
+- Faz 4: yıllık, mazeret ve ücretsiz izin, izin takvimi, şablon kütüphanesi, duyuru (tür, kapak, zamanlama, hatırlatma, otomatik kutlama).
+- Faz 5 (kısmen): paketler ve Polar aboneliği, koltuk senkronu, SMS sağlayıcısı (İleti Merkezi), kurulum sihirbazı, yasal metinler.
+- Faz 6 (kısmen): disiplin, zimmet, evrak kütüphanesi, masraf, işe giriş/çıkış listeleri (Süreçler), Özet ekranı, Raporlar (CSV). Bordro hariç.
+
+**1. Sıra: mevcut işi doğrula ve sağlamlaştır** (kod yazmadan risk azaltır)
+- Oturumlu panelde ve gerçek cihazda "Doğrulanmamış" listesini gez; bulunan hataları küçük PR'larla düzelt. Duyuru, zimmet, evrak, Süreçler, Raporlar ve masraf seçicisi en çok bekleyenler.
+- Her dağıtım sonrası açık sekmeler için sayfa yenileme düzeltmesi (PR #130) HQ ve site için de gerekip gerekmediğine bak.
+- Mobil ekiple ortak: devredilenler listesi (aşağıda) ve yeni bildirim türleri (`asset_assigned`, `document_*`, `checklist_task`).
+
+**2. Sıra: Faz 5'i kapat (satışa hazırlık; çoğu dış cevap ister)**
+- E-fatura ve Türkiye fatura yükümlülüğü (açık karar 2, muhasebeci), paket isimleri ve fiyatlar (açık karar 3).
+- KVKK avukatı görüşmesi (açık karar 4): saklama süreleri (duyuru okundu, evrak onayı, bildirim, kutlama), özel nitelikli veri yeniden rızası, aydınlatma metni güncellemesi, raporlu izin.
+- Hostinger planı sınırları (açık karar 6), Sentry kurulumu ve izleme, demo firma, ilk müşteriden önce yedek geri yükleme denemesi, tanıtım sitesi ve Spechy sesli hat durumu (bu oturumda doğrulanmadı).
+
+**3. Sıra: Faz 6'yı tamamla (yalnızca bordro dışı)**
+- Süreçler: geciken görev hatırlatması, kişiye özel madde, ayrılırken ya da girerken kendiliğinden başlatma, yönetici görevlerinin devri.
+- Evrak ve duyuru: bölüm ve kişi hedefleme, ek dosya, zararlı yazılım taraması ve kota (kişi belgeleriyle ortak, saklama süresi kararı gerekir), duyuruda anket.
+- Zimmet: etiket boyutu ayarı, imzalı tutanağı Belgeler'e kaydetme.
+- Masraf: tür başına limit ve bütçe, çoklu fiş, döviz. Raporlar: filtre, kayıtlı ve zamanlanmış rapor, izin kullanımı, avans ve masraf raporları.
+- İzin: saatlik ve yarım gün mazeret, anne doğum izni, raporlu izin (KVKK kararından sonra).
+
+**4. Sıra: Faz 7 (büyüme, henüz başlamadı)**
+Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış kurma, white-label. Önce 2. sıradaki ticari engeller çözülmeli.
 
 ## Karar veya dış cevap bekleyenler
 - **Özel nitelikli veri rızası:** Yeni bir rıza metninin yeniden rıza gerektirip gerektirmediği KVKK avukatına sorulacak. Cevap gelene kadar arka uçta rıza davranışı değişmez.
