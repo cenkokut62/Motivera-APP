@@ -315,6 +315,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-22** — Yeni bildirim türü `report_ready` (panelde rapor hatırlatması koyan yetkiliye): `data: {title, report_id}`, push "Raporunuz hazır". Raporlar yalnızca paneldedir; dokununca bir ekran açmayın, "Panelde Raporlar sayfasından açabilirsiniz" gösterin. Geriye uyumlu.
+
 - **2026-12-22** — Süreçler: görev yorumları (`checklist_comments_of`, `add_checklist_comment`, `remove_checklist_comment`), `my_checklist_tasks` dönüşüne `comments` ve `run_id`, yeni bildirim türü `checklist_comment`. Geriye uyumlu.
 
 - **2026-12-22** — Bölüm masraf bütçesi: `my_approvals` satırının `input` değerinde, talep bölümün aylık bütçesini aşıyorsa `"Bölüm bütçesi aşılıyor"` anahtarı gelir (değeri gösterilecek hazır metin). `exception_reason` artık yalnızca doluysa döner, eskiden boşken `null` geliyordu. Uygulama anahtarı adıyla gösteriyorsa ek iş yok.

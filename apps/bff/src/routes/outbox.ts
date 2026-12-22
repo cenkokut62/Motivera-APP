@@ -15,6 +15,8 @@ export interface OutboxRow {
   tenantSlug: string;
   flowName: string | null;
   subjectName: string | null;
+  /** report_ready: the saved report to open. */
+  report?: { id: string; name: string };
 }
 
 export interface OutboxBackend {
@@ -80,6 +82,7 @@ const PAGES: Record<string, string> = {
   approval_requested: "onaylar",
   approval_reminder: "onaylar",
   flow_failed: "",
+  report_ready: "raporlar",
 };
 
 const SMS_TEXT: Record<string, (r: OutboxRow, url: string) => string> = {
@@ -108,6 +111,15 @@ export async function deliver(
     if (row.channel === "email") {
       if (!row.toEmail) return { ok: false, error: "no_address", final: true };
       if (!deps.sendMail) return { ok: false, error: "mail_off", final: false };
+      if (row.template === "report_ready") {
+        if (!row.report) return { ok: false, error: "no_report", final: true };
+        await deps.sendMail(row.toEmail, "report_ready", {
+          recipientName: row.toName ?? "",
+          reportName: row.report.name,
+          actionUrl: `${url}?kayit=${row.report.id}`,
+        });
+        return { ok: true };
+      }
       if (deps.link && deps.apiUrl && row.template.startsWith("approval_")) {
         const token = await deps.link(row.id);
         if (token) url = `${deps.apiUrl}/v1/approval/${token}`;

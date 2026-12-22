@@ -45,6 +45,18 @@ describe("outbox delivery", () => {
     });
   });
 
+  it("links the saved report", async () => {
+    const sendMail = vi.fn(async () => undefined);
+    const report = { ...row, template: "report_ready", report: { id: "r1", name: "Aylık masraf" } };
+    const deps = { sendMail, sendSms: null, panelUrl: "https://p.test" };
+    expect(await deliver(report, deps)).toEqual({ ok: true });
+    expect(sendMail).toHaveBeenCalledWith("selin@kayatekstil.com.tr", "report_ready", {
+      recipientName: "Selin",
+      reportName: "Aylık masraf",
+      actionUrl: "https://p.test/kaya-tekstil/raporlar?kayit=r1",
+    });
+  });
+
   it("sends the SMS text", async () => {
     const sendSms = vi.fn(async () => undefined);
     await deliver(

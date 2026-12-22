@@ -24,6 +24,20 @@ suite("notification text", () => {
   });
 });
 
+suite("notifications that open one item", () => {
+  it("links the saved report and the checklist task", () => {
+    expect(
+      describe({ kind: "report_ready", data: { title: "Aylık masraf", report_id: "r1" } }),
+    ).toEqual({
+      title: "Raporunuz hazır: Aylık masraf",
+      to: "raporlar?kayit=r1",
+    });
+    expect(describe({ kind: "checklist_comment", data: { run_id: "a", task_id: "b" } }).to).toBe(
+      "surecler?gorev=b&liste=a",
+    );
+  });
+});
+
 suite("exception notifications", () => {
   it("offers an exception and explains an expired one", () => {
     expect(describe({ kind: "exception_offered", data: { flow_name: "Avans" } }).to).toBe(

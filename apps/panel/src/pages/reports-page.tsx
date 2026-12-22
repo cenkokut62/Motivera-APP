@@ -10,11 +10,14 @@ import {
   SelectValue,
 } from "@motivera/ui";
 import type { PermissionKey } from "@motivera/shared";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { downloadCsv } from "./csv";
 import { type ReportRow as Row, departmentsOf, filterReport } from "./report-filter";
+import { PERIOD_LABEL, type Period, periodRange } from "./report-period";
+import { SAVED_COLUMNS, type SavedReport, SaveReportDialog, SavedReports } from "./saved-reports";
 
 interface Report {
   id: string;
@@ -192,6 +195,33 @@ const ALL = "__all";
 export function ReportsPage() {
   const panel = usePanel();
   const mine = REPORTS.filter((r) => panel.permissions.has(r.permission));
+  const [saved, setSaved] = useState<SavedReport[]>([]);
+  // Opening a saved report starts its card again with those filters.
+  const [opened, setOpened] = useState<{ view: SavedReport; nonce: number }>();
+  // A report_ready message opens /raporlar?kayit=<id>.
+  const [query, setQuery] = useSearchParams();
+  const asked = query.get("kayit");
+
+  const load = useCallback(
+    () =>
+      void supabase
+        .from("saved_reports")
+        .select(SAVED_COLUMNS)
+        .eq("tenant_id", panel.tenantId)
+        .order("created_at")
+        .then(({ data }) => setSaved((data as SavedReport[] | null) ?? [])),
+    [panel.tenantId],
+  );
+  useEffect(load, [load]);
+  const open = (view: SavedReport) => setOpened((o) => ({ view, nonce: (o?.nonce ?? 0) + 1 }));
+  useEffect(() => {
+    const view = asked && saved.find((s) => s.id === asked);
+    if (!view) return;
+    open(view);
+    setQuery({}, { replace: true });
+  }, [asked, saved, setQuery]);
+
+  const readable = saved.filter((s) => mine.some((r) => r.id === s.report));
   return (
     <Page
       title="Raporlar"
@@ -203,24 +233,57 @@ export function ReportsPage() {
         </p>
       ) : (
         <div className="flex flex-col gap-6">
-          {mine.map((r) => (
-            <ReportCard key={r.id} report={r} />
-          ))}
+          {readable.length > 0 && (
+            <SavedReports
+              items={readable}
+              titleOf={(id) => mine.find((r) => r.id === id)?.title ?? ""}
+              onOpen={open}
+              onChanged={load}
+            />
+          )}
+          {mine.map((r) => {
+            const view = opened?.view.report === r.id ? opened.view : undefined;
+            return (
+              <ReportCard
+                key={view ? `${r.id}:${opened?.nonce}` : r.id}
+                report={r}
+                view={view}
+                onSaved={load}
+              />
+            );
+          })}
         </div>
       )}
     </Page>
   );
 }
 
-function ReportCard({ report }: { report: Report }) {
+function ReportCard({
+  report,
+  view,
+  onSaved,
+}: {
+  report: Report;
+  view?: SavedReport;
+  onSaved: () => void;
+}) {
   const panel = usePanel();
+  const card = useRef<HTMLElement>(null);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    if (view) card.current?.scrollIntoView({ block: "start" });
+  }, [view]);
   const [rows, setRows] = useState<Row[]>();
   const [failed, setFailed] = useState(false);
-  const year = new Date().getFullYear();
-  const [from, setFrom] = useState(`${year}-01-01`);
-  const [to, setTo] = useState(`${year}-12-31`);
-  const [department, setDepartment] = useState("");
-  const [person, setPerson] = useState("");
+  const [period, setPeriod] = useState<Period>(view?.period ?? "this_year");
+  const [range, setRange] = useState(() =>
+    view?.from_on && view.to_on
+      ? { from: view.from_on, to: view.to_on }
+      : periodRange(period === "custom" ? "this_year" : period),
+  );
+  const { from, to } = range;
+  const [department, setDepartment] = useState(view?.department ?? "");
+  const [person, setPerson] = useState(view?.person ?? "");
   const badRange = report.range && !(from && to && from <= to);
   useEffect(() => {
     setRows(undefined);
@@ -253,38 +316,83 @@ function ReportCard({ report }: { report: Report }) {
     c[2] ? c[2](row[c[0]]) : (row[c[0]] ?? "");
 
   return (
-    <section className="flex flex-col gap-3 rounded-card border border-border bg-background p-4">
+    <section
+      ref={card}
+      className="flex scroll-mt-20 flex-col gap-3 rounded-card border border-border bg-background p-4"
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex max-w-xl flex-col gap-0.5">
-          <h2 className="font-heading text-base font-semibold">{report.title}</h2>
+          <h2 className="font-heading text-base font-semibold">
+            {report.title}
+            {view && <span className="font-normal text-foreground-muted"> · {view.name}</span>}
+          </h2>
           <p className="text-sm text-foreground-muted">{report.about}</p>
         </div>
-        <Button
-          variant="secondary"
-          disabled={!shown?.length}
-          onClick={() =>
-            shown &&
-            downloadCsv(
-              report.file,
-              report.columns.map((c) => c[1]),
-              shown.map((r) => report.columns.map((c) => cell(r, c))),
-            )
-          }
-        >
-          CSV indir
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="ghost" disabled={badRange} onClick={() => setSaving(true)}>
+            Kaydet
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={!shown?.length}
+            onClick={() =>
+              shown &&
+              downloadCsv(
+                report.file,
+                report.columns.map((c) => c[1]),
+                shown.map((r) => report.columns.map((c) => cell(r, c))),
+              )
+            }
+          >
+            CSV indir
+          </Button>
+        </div>
       </div>
       <div className="flex flex-wrap gap-3">
         {report.range && (
+          <Field label="Dönem" className="w-full sm:w-40">
+            {(p) => (
+              <Select
+                value={period}
+                onValueChange={(v) => {
+                  setPeriod(v as Period);
+                  if (v !== "custom") setRange(periodRange(v as Exclude<Period, "custom">));
+                }}
+              >
+                <SelectTrigger {...p}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(PERIOD_LABEL).map(([k, label]) => (
+                    <SelectItem key={k} value={k}>
+                      {label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </Field>
+        )}
+        {report.range && period === "custom" && (
           <>
             <Field label="Başlangıç" className="w-[calc(50%-0.375rem)] sm:w-40">
               {(p) => (
-                <Input {...p} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+                <Input
+                  {...p}
+                  type="date"
+                  value={from}
+                  onChange={(e) => setRange({ from: e.target.value, to })}
+                />
               )}
             </Field>
             <Field label="Bitiş" className="w-[calc(50%-0.375rem)] sm:w-40">
               {(p) => (
-                <Input {...p} type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+                <Input
+                  {...p}
+                  type="date"
+                  value={to}
+                  onChange={(e) => setRange({ from, to: e.target.value })}
+                />
               )}
             </Field>
           </>
@@ -318,6 +426,7 @@ function ReportCard({ report }: { report: Report }) {
               type="search"
               placeholder={report.id === "zimmet" ? "Ad soyad" : "Ad soyad ya da sicil"}
               value={person}
+              maxLength={100}
               onChange={(e) => setPerson(e.target.value)}
             />
           )}
@@ -371,6 +480,23 @@ function ReportCard({ report }: { report: Report }) {
               : "."}
           </p>
         </>
+      )}
+      {saving && (
+        <SaveReportDialog
+          title={report.title}
+          view={{
+            report: report.id,
+            department,
+            person: person.trim(),
+            period: report.range ? period : null,
+            from_on: report.range && period === "custom" ? from : null,
+            to_on: report.range && period === "custom" ? to : null,
+          }}
+          onClose={(done) => {
+            setSaving(false);
+            if (done) onSaved();
+          }}
+        />
       )}
     </section>
   );

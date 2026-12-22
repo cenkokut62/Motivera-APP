@@ -37,6 +37,7 @@ describe("push", () => {
       "Geciken görevleriniz var",
       "2 görev",
     ]);
+    expect(pushText("report_ready", "Burak Yıldız masrafları", {})?.join()).not.toContain("Burak");
     expect(pushText("checklist_comment", "Yeni yorum", {})).toEqual([
       "Bir süreç görevine yorum yazıldı",
       "Yeni yorum",
