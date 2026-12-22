@@ -35,7 +35,6 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 
 ## Karar veya dış cevap bekleyenler
 - **Yasal metinlerin avukat onayı (2026-12-22):** Sürüm 1.2 (11 sayfa) ve firma şablonları hukuk danışmanı gözden geçirmeden nihai değildir. Sorulacaklar: (1) yurt dışı aktarım dayanağı ve standart sözleşme bildiriminin kimde olduğu, (2) mesafeli satışta Polar satıcı, Motivera hizmet sağlayıcı kurgusu ve tüketici istisnaları, (3) çalışanın mobilde aydınlatma metnini "kabul etmesi" yerine okundu kaydı mı tutulmalı, (4) özel nitelikli veride açık rıza yerine m.6/3 istihdam bendi, (5) VERBİS yükümlülüğü (eşikler yalnızca ikincil kaynaktan görüldü), (6) saklama süreleri, (7) `/guvenlik` 6. bölümdeki iyi niyetli araştırma beyanı, (8) 5651 sayılı Kanun bakımından Motivera'nın konumu.
-- **İletişim sayfasında eksik zorunlu bilgiler:** E-ticaret yönetmeliği m.5 telefon numarası, KEP adresi ve mensubu olunan meslek odasını da ister. Bilgi gelince `iletisim.md` ve `mesafeli-satis-sozlesmesi.md` tamamlanacak. Yayındaki 25848-39770-49198 numarası elektronik tebligat adresidir, KEP değildir.
 - **ETBİS kaydı ve İYS:** ETBİS kaydının gerekip gerekmediği ve yapılıp yapılmadığı bilinmiyor. Ticari ileti göndermeden önce İYS kaydı ve onayların aktarımı gerekir; şu an gönderim yok.
 - **Havale ile ödeme:** HQ manuel aktifleştirmede Polar devrede değildir; bu durumda faturayı kimin keseceği muhasebeciye sorulmalı.
 - **SLA:** Erişilebilirlik oranı, destek saatleri ve tazminat ticari karardır; verilmeden SLA metni yazılmayacak.

@@ -25,7 +25,9 @@ Bu sayfa, Motivera aboneliğini internet üzerinden satın alan firmanın ödeme
 | MERSİS No | 0206158059200001 |
 | Vergi dairesi ve no | Fethiye Vergi Dairesi / 2061580592 |
 | Ticaret sicil no | 15406 (Fethiye Ticaret Sicili Müdürlüğü) |
+| Telefon | [+90 850 450 0712](tel:+908504500712) |
 | E-posta | hello@motivera.app |
+| KEP adresi | cerabilgiveiletisim@hs01.kep.tr |
 
 **Satıcı ve ödeme alan (Polar)**
 

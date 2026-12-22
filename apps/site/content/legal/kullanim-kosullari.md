@@ -8,7 +8,7 @@ Bu koşullar, Motivera hizmetini kullanan firmalar ("Firma") ile Motivera'yı i�
 
 ## 1. Taraflar ve tanımlar
 
-- **Motivera:** Cera Bilgi ve İletişim Hizmetleri Limited Şirketi. Adres: Patlangıç Mah. 334/1 (PTL) Sk. Kaya Suit Sitesi B Blok No: 13B İç Kapı No: 2 Fethiye / Muğla. MERSİS No: 0206158059200001. Vergi Dairesi/No: Fethiye Vergi Dairesi / 2061580592. Ticaret Sicil No: 15406 (Fethiye Ticaret Sicili Müdürlüğü). Elektronik Tebligat Adresi: 25848-39770-49198.
+- **Motivera:** Cera Bilgi ve İletişim Hizmetleri Limited Şirketi. Adres: Patlangıç Mah. 334/1 (PTL) Sk. Kaya Suit Sitesi B Blok No: 13B İç Kapı No: 2 Fethiye / Muğla. MERSİS No: 0206158059200001. Vergi Dairesi/No: Fethiye Vergi Dairesi / 2061580592. Ticaret Sicil No: 15406 (Fethiye Ticaret Sicili Müdürlüğü). Elektronik Tebligat Adresi: 25848-39770-49198. KEP: cerabilgiveiletisim@hs01.kep.tr. Telefon: +90 850 450 0712.
 - **Firma:** Motivera'ya kayıt olan tüzel kişi veya işletme.
 - **Firma Sahibi:** Firma hesabını açan veya bu yetkiyi devralan, aboneliği yöneten kişi.
 - **Firma Yetkilisi:** Firma'nın web panele erişim yetkisi verdiği kişi.

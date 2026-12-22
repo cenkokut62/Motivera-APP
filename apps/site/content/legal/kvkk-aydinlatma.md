@@ -11,7 +11,7 @@ Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. ma
 **Cera Bilgi ve İletişim Hizmetleri Limited Şirketi** ("Motivera")
 Adres: Patlangıç Mah. 334/1 (PTL) Sk. Kaya Suit Sitesi B Blok No: 13B İç Kapı No: 2 Fethiye / Muğla
 MERSİS No: 0206158059200001 · Vergi Dairesi/No: Fethiye Vergi Dairesi / 2061580592 · Ticaret Sicil No: 15406
-Elektronik Tebligat Adresi: 25848-39770-49198 · KVKK başvuruları: kvkk@motivera.app
+Elektronik Tebligat Adresi: 25848-39770-49198 · KEP: cerabilgiveiletisim@hs01.kep.tr · Telefon: +90 850 450 0712 · KVKK başvuruları: kvkk@motivera.app
 
 ## 2. Bu metnin kapsamı
 
@@ -90,9 +90,10 @@ Taleplerinizi, Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ'e u
 
 - Yazılı ve ıslak imzalı olarak: Patlangıç Mah. 334/1 (PTL) Sk. Kaya Suit Sitesi B Blok No: 13B İç Kapı No: 2 Fethiye / Muğla
 - E-posta ile: kvkk@motivera.app (bize daha önce bildirdiğiniz ve sistemimizde kayıtlı e-posta adresinizden)
+- KEP ile: kendi KEP adresinizden cerabilgiveiletisim@hs01.kep.tr adresine
 - Güvenli elektronik imza veya mobil imza ile imzalayarak: kvkk@motivera.app
 
-Kayıtlı bir e-posta adresiniz yoksa yazılı veya elektronik imzalı başvuru yolunu kullanın. Başvurular Türkçe yapılır.
+Kayıtlı bir e-posta adresiniz yoksa yazılı, KEP veya elektronik imzalı başvuru yolunu kullanın. Başvurular Türkçe yapılır.
 
 Tebliğ uyarınca başvuruda ad soyad, yazılı başvuruda imza, T.C. kimlik numarası (yabancılar için uyruk ve pasaport veya kimlik numarası), tebligata esas adres, varsa bildirime esas e-posta ve telefon ile talep konusu bulunur. Talebinizle ilgisi olmayan kişisel veri veya kimlik fotokopisi göndermeyin.
 
