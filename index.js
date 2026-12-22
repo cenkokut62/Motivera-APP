@@ -37715,6 +37715,11 @@ var TEXT = {
   rules_rejected: (f) => ["Talebiniz \u015Fartlar nedeniyle reddedildi", f],
   flow_failed: (f) => ["Bir ak\u0131\u015F durdu", f],
   announcement: (t) => ["Yeni duyuru", t],
+  // data.title carries the kind (birthday | hire | anniversary); texts hold no names.
+  celebration: (k) => [
+    "Bug\xFCn kutlama var",
+    k === "birthday" ? "Bug\xFCn do\u011Fum g\xFCn\xFC olan \xE7al\u0131\u015Fma arkada\u015Flar\u0131n\u0131z var" : k === "hire" ? "Aram\u0131za yeni kat\u0131lan \xE7al\u0131\u015Fma arkada\u015Flar\u0131n\u0131z var" : "Bug\xFCn \xE7al\u0131\u015Fma y\u0131l d\xF6n\xFCm\xFC olan arkada\u015Flar\u0131n\u0131z var"
+  ],
   test: () => ["Deneme bildirimi", "Motivera bildirimleri bu cihazda \xE7al\u0131\u015F\u0131yor"]
 };
 function pushText(kind, flowName, data) {
