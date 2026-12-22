@@ -15,6 +15,8 @@ import { Plus } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { type Audience, audienceText } from "./audience";
+import { AudiencePicker } from "./audience-picker";
 import { DOC_MAX_BYTES, daysLeft } from "./documents";
 import { own } from "./payroll-section";
 
@@ -35,6 +37,8 @@ interface Doc extends Omit<Mine, "acked_at"> {
   status: "active" | "archived";
   acked: number;
   people: number;
+  audience: Audience;
+  target_ids: string[];
 }
 interface Version {
   version: number;
@@ -60,7 +64,7 @@ function validity(validUntil: string | null) {
   return null;
 }
 
-/** Evrak: the firm's library. Everyone reads and confirms; people with documents.manage upload, version and see the report. */
+/** Evrak: the firm's library. The audience reads and confirms; people with documents.manage upload, version and see the report. */
 export function LibraryPage() {
   const panel = usePanel();
   const manage = panel.permissions.has("documents.manage");
@@ -159,6 +163,8 @@ export function LibraryPage() {
                       </span>
                     </span>
                     <span className="text-xs text-foreground-muted">
+                      {audienceText(d.audience, d.target_ids.length)}
+                      {" · "}
                       {d.requires_ack ? `${d.acked}/${d.people} kişi onayladı` : "Onay istenmiyor"}
                       {d.valid_until
                         ? ` · geçerlilik ${dateFmt.format(new Date(`${d.valid_until}T00:00:00`))}`
@@ -276,11 +282,15 @@ function DocDialog({ doc, onClose }: { doc: Doc | null; onClose: (saved: boolean
   const [description, setDescription] = useState(doc?.description ?? "");
   const [ack, setAck] = useState(doc?.requires_ack ?? false);
   const [until, setUntil] = useState(doc?.valid_until ?? "");
+  const [audience, setAudience] = useState<Audience>(doc?.audience ?? "all");
+  const [targets, setTargets] = useState<string[]>(doc?.target_ids ?? []);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function save() {
     if (!title.trim()) return toast.error("Başlık gerekli");
+    if (audience !== "all" && targets.length === 0)
+      return toast.error("Evrakı kimlerin göreceğini seçin");
     const problem = doc ? null : pickProblem(file);
     if (problem) return toast.error(problem);
     setBusy(true);
@@ -293,6 +303,8 @@ function DocDialog({ doc, onClose }: { doc: Doc | null; onClose: (saved: boolean
         p_description: description,
         p_requires_ack: ack,
         p_valid_until: until || null,
+        p_audience: audience,
+        p_targets: audience === "all" ? null : targets,
       });
       message = error?.message ?? null;
     } else {
@@ -307,13 +319,19 @@ function DocDialog({ doc, onClose }: { doc: Doc | null; onClose: (saved: boolean
           p_file_path: path,
           p_file_name: file!.name.slice(0, 200),
           p_size: file!.size,
+          p_audience: audience,
+          p_targets: audience === "all" ? null : targets,
         }),
       );
     }
     setBusy(false);
     if (message) return toast.error(message);
     toast.success(
-      doc ? "Evrak güncellendi" : ack ? "Evrak eklendi, herkese bildirim gitti" : "Evrak eklendi",
+      doc
+        ? "Evrak güncellendi"
+        : ack
+          ? "Evrak eklendi, ilgili kişilere bildirim gitti"
+          : "Evrak eklendi",
     );
     onClose(true);
   }
@@ -377,9 +395,17 @@ function DocDialog({ doc, onClose }: { doc: Doc | null; onClose: (saved: boolean
               <Input {...p} type="date" value={until} onChange={(e) => setUntil(e.target.value)} />
             )}
           </Field>
+          <AudiencePicker
+            audience={audience}
+            targets={targets}
+            onChange={(a, t) => {
+              setAudience(a);
+              setTargets(t);
+            }}
+          />
           <label className="flex items-center gap-3 text-sm">
             <Switch checked={ack} onCheckedChange={setAck} />
-            Herkesten “okudum, onayladım” iste
+            Görenlerden “okudum, onayladım” iste
           </label>
           {!doc && (
             <Field label="PDF dosyası (en fazla 10 MB)">
@@ -422,9 +448,7 @@ function VersionDialog({ doc, onClose }: { doc: Doc; onClose: (saved: boolean) =
     setBusy(false);
     if (message) return toast.error(message);
     toast.success(
-      doc.requires_ack
-        ? "Yeni sürüm yayında, herkesten yeniden onay istendi"
-        : "Yeni sürüm yayında",
+      doc.requires_ack ? "Yeni sürüm yayında, yeniden onay istendi" : "Yeni sürüm yayında",
     );
     onClose(true);
   }
@@ -435,7 +459,7 @@ function VersionDialog({ doc, onClose }: { doc: Doc; onClose: (saved: boolean) =
         title="Yeni sürüm"
         description={
           doc.requires_ack
-            ? `${doc.title}: bu evrak onay istiyor, yeni sürümde herkes yeniden onaylar.`
+            ? `${doc.title}: bu evrak onay istiyor, görenler yeni sürümü yeniden onaylar.`
             : doc.title
         }
         footer={

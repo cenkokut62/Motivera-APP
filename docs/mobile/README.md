@@ -211,7 +211,7 @@ Onay yorumları geçmişte yoktur (yalnızca onaylayıcılar ve `flows.view` sah
 
 ## Evrak (2026-12-22)
 
-- `rpc('my_documents', {p_tenant_id})`: etkin evraklar: `id, title, category, description, requires_ack, valid_until, version, file_path, file_name, size_bytes, updated_at, acked_at`. Onay isteyen ve `acked_at` boş olanlar önde gelir. Hesabı olmayan ya da ayrılmış kişide `42501`.
+- `rpc('my_documents', {p_tenant_id})`: kişiye gösterilen etkin evraklar (tüm firma ya da kişinin bölümü, lokasyonu veya kendisi seçilmişse): `id, title, category, description, requires_ack, valid_until, version, file_path, file_name, size_bytes, updated_at, acked_at`. Onay isteyen ve `acked_at` boş olanlar önde gelir. Hesabı olmayan ya da ayrılmış kişide `42501`.
 - Dosya: özel `library` Storage alanı, `supabase.storage.from('library').createSignedUrl(file_path, 120)` (kişinin kendi oturumuyla; yalnızca kendi firmasının dosyası okunur). Yalnızca PDF.
 - `rpc('ack_document', {p_document_id})`: güncel sürümü "okudum, onayladım" diye kaydeder (tekrar çağrı zararsız). Onay istemeyen ya da arşivdeki evrakta hata. İlgili `document_ack` bildirimi okundu olur.
 - Bildirim `kind: 'document_ack'`, `data: {title, document_id, version}`; push başlığı "Okumanız gereken evrak", gövde evrak başlığı. Dokunulunca Evrak ekranını açın. Bildirim metni: "Okumanız gereken evrak: {title}".
@@ -302,6 +302,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 - **2026-12-22** — Süreçler: kendiliğinden başlatma ve ayrılanın görevlerinin İK'ya geçmesi; `checklist_task` bildiriminde `run_id` artık isteğe bağlı.
 
 - **2026-12-22** — Süreçler: başlamış listeye görev ekleme, devretme ve silme (yalnızca web: `add_checklist_task`, `reassign_checklist_task`, `remove_checklist_task`). Mobilde ek iş yok, geriye uyumlu.
+
+- **2026-12-22** — Evrak hedefleme: `my_documents` yalnızca kişiye gösterilen evrakları döndürür; hedef dışındaki evrakta `ack_document` `42501` verir ve dosya bağlantısı açılmaz. Hedef değişince eski `document_ack` bildirimi silinebilir. Alanlar aynı, geriye uyumlu.
 
 - **2026-12-22** — Süreçler: geciken görev hatırlatması, yeni bildirim türü `checklist_overdue`. Geriye uyumlu.
 
