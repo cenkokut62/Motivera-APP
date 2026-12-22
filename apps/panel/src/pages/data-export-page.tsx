@@ -134,7 +134,8 @@ export function DataExportPage() {
           </dl>
           <p className="text-sm text-foreground-muted">
             Tablolar Excel&apos;de açılan CSV biçimindedir. Her indirme, kimin ne zaman ve hangi
-            kapsamda indirdiğiyle denetim kaydına yazılır.
+            kapsamda indirdiğiyle denetim kaydına yazılır. Ekip içi sohbet mesajları kopyada yer
+            almaz; onları yalnızca konuşmanın içindeki kişiler okur.
           </p>
         </section>
 

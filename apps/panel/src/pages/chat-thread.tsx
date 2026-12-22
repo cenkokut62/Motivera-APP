@@ -1,0 +1,996 @@
+import {
+  Alert,
+  Avatar,
+  Button,
+  ConfirmDialog,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  cn,
+  toast,
+} from "@motivera/ui";
+import {
+  ArrowDown,
+  ArrowLeft,
+  BellOff,
+  Copy,
+  EllipsisVertical,
+  FileText,
+  Info,
+  Paperclip,
+  Pencil,
+  Reply,
+  SendHorizontal,
+  Trash2,
+  UsersRound,
+  X,
+} from "lucide-react";
+import {
+  type ClipboardEvent,
+  type DragEvent,
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { Link } from "react-router";
+import { type Conversation, conversationName, useChat, useSignedUrls } from "../lib/chat";
+import { usePanel } from "../lib/panel";
+import { supabase } from "../lib/supabase";
+import { ChatInfo } from "./chat-dialogs";
+import {
+  type ChatFile,
+  type ChatMessage,
+  FILE_TYPES,
+  MAX_FILES,
+  UNKNOWN_PERSON,
+  clock,
+  dayLabel,
+  eventText,
+  extension,
+  fileProblem,
+  fileSize,
+  linkParts,
+  mergeLatest,
+  micros,
+} from "./chat-format";
+
+const PAGE = 50;
+const MAX_PAGE = 200;
+/** Messages of one person within five minutes read as one block. */
+const BLOCK = 5 * 60 * 1e6;
+
+/** Sent from this tab and not confirmed yet. */
+interface Pending {
+  id: string;
+  body: string;
+  replyTo: ChatMessage | null;
+  files: ChatFile[];
+  failed: string | null;
+}
+interface Attachment {
+  id: string;
+  file: File;
+  path: string | null;
+}
+
+/** Text written but not sent, by conversation, while the panel stays open. */
+const drafts = new Map<string, string>();
+
+export function ChatIcon({
+  chat,
+  me,
+  url,
+  size = 40,
+}: {
+  chat: Conversation;
+  me: string;
+  url: (path: string | null | undefined) => string | undefined;
+  size?: number;
+}) {
+  const other = chat.direct ? chat.members.find((m) => m.user_id !== me) : undefined;
+  if (chat.direct)
+    return (
+      <Avatar
+        name={conversationName(chat, me)}
+        id={other?.user_id ?? chat.id}
+        size={size}
+        src={url(other?.avatar_path)}
+      />
+    );
+  return (
+    <span
+      aria-hidden
+      className="grid shrink-0 place-items-center rounded-full bg-accent-soft text-on-accent-soft [&_svg]:size-[18px]"
+      style={{ width: size, height: size }}
+    >
+      <UsersRound />
+    </span>
+  );
+}
+
+/** One open conversation. Mount with key={chat.id}. */
+export function ChatThread({
+  chat,
+  target,
+  onLeft,
+}: {
+  chat: Conversation;
+  /** A message to show, from the search. */
+  target: string | null;
+  onLeft: () => void;
+}) {
+  const panel = usePanel();
+  const { listen, dismiss, reload } = useChat();
+  const me = panel.userId;
+  const [messages, setMessages] = useState<ChatMessage[]>();
+  const [failed, setFailed] = useState(false);
+  const [more, setMore] = useState(false);
+  const [pending, setPending] = useState<Pending[]>([]);
+  const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
+  const [editing, setEditing] = useState<ChatMessage | null>(null);
+  const [deleting, setDeleting] = useState<ChatMessage | null>(null);
+  const [info, setInfo] = useState(false);
+  const [typing, setTyping] = useState<Record<string, number>>({});
+  const [away, setAway] = useState(false);
+  const [highlight, setHighlight] = useState<string | null>(null);
+  // Where the person had stopped reading when the conversation was opened.
+  const [readUntil] = useState(() =>
+    chat.unread > 0
+      ? micros(chat.members.find((m) => m.user_id === me)?.last_read_at ?? chat.last_message_at)
+      : null,
+  );
+  const scroller = useRef<HTMLDivElement>(null);
+  const atBottom = useRef(true);
+  const heightBefore = useRef<number | null>(null);
+  const loaded = useRef<ChatMessage[]>([]);
+  const loadingOlder = useRef(false);
+  const marked = useRef<string | null>(null);
+  const asked = useRef(0);
+
+  const show = useCallback((list: ChatMessage[]) => {
+    loaded.current = list;
+    setMessages(list);
+    setPending((p) => p.filter((x) => !list.some((m) => m.id === x.id)));
+  }, []);
+  const fetchPage = useCallback(
+    async (limit: number, before: string | null) => {
+      const { data, error } = await supabase.rpc("chat_messages_of", {
+        p_conversation_id: chat.id,
+        p_before: before,
+        p_limit: limit,
+      });
+      return error ? null : (data as ChatMessage[]);
+    },
+    [chat.id],
+  );
+
+  /** The newest messages again, as many as are on screen (at most one large page). */
+  const refresh = useCallback(async () => {
+    const limit = Math.min(MAX_PAGE, Math.max(PAGE, loaded.current.length));
+    const turn = ++asked.current;
+    const page = await fetchPage(limit, null);
+    // A later request already brought newer messages.
+    if (turn !== asked.current) return;
+    if (!page) return setFailed(loaded.current.length === 0);
+    setFailed(false);
+    if (loaded.current.length === 0) setMore(page.length === limit);
+    const next = mergeLatest(loaded.current, page, limit);
+    if (next.length < loaded.current.length) setMore(true);
+    show(next);
+  }, [fetchPage, show]);
+
+  const older = useCallback(
+    async (limit = PAGE) => {
+      const first = loaded.current[0];
+      if (!first || loadingOlder.current) return false;
+      loadingOlder.current = true;
+      const page = await fetchPage(limit, first.created_at);
+      loadingOlder.current = false;
+      if (!page) return false;
+      heightBefore.current = scroller.current?.scrollHeight ?? null;
+      setMore(page.length === limit);
+      show([...page.reverse(), ...loaded.current]);
+      return page.length === limit;
+    },
+    [fetchPage, show],
+  );
+
+  useEffect(() => void refresh(), [refresh]);
+
+  useEffect(() => dismiss(chat.id), [chat.id, dismiss]);
+
+  useEffect(
+    () =>
+      listen((e) => {
+        if (e.type === "resync") return void refresh();
+        if (e.conversation !== chat.id) return;
+        if (e.type === "message" || e.type === "edit" || e.type === "change") void refresh();
+        if (e.type === "typing" && e.user && e.user !== me)
+          setTyping((t) => ({ ...t, [e.user!]: Date.now() }));
+        if (e.type === "message" && e.user) setTyping((t) => ({ ...t, [e.user!]: 0 }));
+      }),
+    [listen, refresh, chat.id, me],
+  );
+  // A typing sign goes away on its own.
+  useEffect(() => {
+    if (!Object.values(typing).some(Boolean)) return;
+    const t = setTimeout(
+      () =>
+        setTyping((all) =>
+          Object.fromEntries(Object.entries(all).filter(([, at]) => Date.now() - at < 4500)),
+        ),
+      1500,
+    );
+    return () => clearTimeout(t);
+  }, [typing]);
+
+  // Stay at the newest message; keep the place when older ones are put on top.
+  // The browser's own scroll anchoring is off: it would move the list a second time (Safari has none).
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    if (heightBefore.current !== null) {
+      el.scrollTop += el.scrollHeight - heightBefore.current;
+      heightBefore.current = null;
+    } else if (atBottom.current) el.scrollTop = el.scrollHeight;
+  }, [messages, pending, typing]);
+
+  // Read once the newest message is really on screen.
+  const newest = messages?.at(-1);
+  const markRead = useCallback(async () => {
+    const last = loaded.current.at(-1);
+    if (!last || !atBottom.current || document.visibilityState !== "visible") return;
+    if (marked.current === last.id) return;
+    marked.current = last.id;
+    const { error } = await supabase.rpc("chat_mark_read", {
+      p_conversation_id: chat.id,
+      p_at: last.created_at,
+    });
+    if (error) marked.current = null;
+  }, [chat.id]);
+  useEffect(() => void markRead(), [markRead, newest?.id]);
+  useEffect(() => {
+    const again = () => void markRead();
+    document.addEventListener("visibilitychange", again);
+    return () => document.removeEventListener("visibilitychange", again);
+  }, [markRead]);
+
+  function onScroll() {
+    const el = scroller.current;
+    if (!el) return;
+    atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+    setAway(!atBottom.current);
+    if (atBottom.current) void markRead();
+    if (el.scrollTop < 120 && more) void older();
+  }
+  function toBottom() {
+    atBottom.current = true;
+    scroller.current?.scrollTo({ top: scroller.current.scrollHeight });
+  }
+
+  const jump = useCallback(
+    async (id: string) => {
+      // shortcut: looks back at most 2,000 messages.
+      for (let i = 0; i < 10 && !loaded.current.some((m) => m.id === id); i++)
+        if (!(await older(MAX_PAGE))) break;
+      if (!loaded.current.some((m) => m.id === id))
+        return void toast("Mesaj çok eski ya da silinmiş, buradan gösterilemiyor");
+      atBottom.current = false;
+      setHighlight(id);
+      requestAnimationFrame(() =>
+        document.getElementById(`mesaj-${id}`)?.scrollIntoView({ block: "center" }),
+      );
+      setTimeout(() => setHighlight(null), 2000);
+    },
+    [older],
+  );
+  const ready = messages !== undefined;
+  useEffect(() => {
+    if (ready && target) void jump(target);
+  }, [ready, target, jump]);
+
+  async function deliver(p: Pending) {
+    setPending((all) => [...all.filter((x) => x.id !== p.id), { ...p, failed: null }]);
+    const { error } = await supabase.rpc("chat_send", {
+      p_conversation_id: chat.id,
+      p_id: p.id,
+      p_body: p.body,
+      p_reply_to: p.replyTo?.id ?? null,
+      p_files: p.files.map((f) => ({ path: f.path, name: f.name })),
+    });
+    if (error)
+      return setPending((all) =>
+        all.map((x) =>
+          x.id === p.id
+            ? { ...x, failed: error.code === "22023" ? error.message : "Gönderilemedi" }
+            : x,
+        ),
+      );
+    await refresh();
+    void reload();
+  }
+  function send(body: string, files: ChatFile[]) {
+    atBottom.current = true;
+    void deliver({ id: crypto.randomUUID(), body, replyTo, files, failed: null });
+    setReplyTo(null);
+  }
+  async function saveEdit(body: string) {
+    if (!editing) return true;
+    const { error } = await supabase.rpc("chat_edit", { p_message_id: editing.id, p_body: body });
+    if (error) {
+      toast.error(error.code === "22023" ? error.message : "Mesaj değiştirilemedi");
+      return false;
+    }
+    setEditing(null);
+    await refresh();
+    return true;
+  }
+  async function remove(m: ChatMessage) {
+    setDeleting(null);
+    const { error } = await supabase.rpc("chat_delete", { p_message_id: m.id });
+    if (error) return toast.error("Mesaj silinemedi, yeniden deneyin");
+    if (replyTo?.id === m.id) setReplyTo(null);
+    if (editing?.id === m.id) setEditing(null);
+    await refresh();
+    void reload();
+  }
+
+  const avatar = useSignedUrls(
+    "avatars",
+    chat.members.map((m) => m.avatar_path),
+  );
+  const fileUrl = useSignedUrls(
+    "chat-files",
+    (messages ?? []).flatMap((m) =>
+      (m.files ?? []).filter((f) => f.mime.startsWith("image/")).map((f) => f.path),
+    ),
+  );
+  const others = chat.members.filter((m) => m.user_id !== me);
+  const name = conversationName(chat, me);
+  const closed = chat.direct && !others.some((m) => m.active);
+  const writing = others.filter((m) => Date.now() - (typing[m.user_id] ?? 0) < 4500);
+  const lastMine = messages?.findLast((m) => m.author_id === me && !m.event && !m.deleted);
+  const divider =
+    readUntil === null
+      ? undefined
+      : messages?.find((m) => m.author_id !== me && !m.event && micros(m.created_at) > readUntil);
+
+  function receipt(m: ChatMessage) {
+    const readers = others.filter((o) => micros(o.last_read_at) >= micros(m.created_at));
+    if (readers.length === 0) return "Gönderildi";
+    if (chat.direct) return "Okundu";
+    return readers.length === others.length ? "Herkes okudu" : `${readers.length} kişi okudu`;
+  }
+
+  return (
+    <section aria-label={name} className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-3 sm:px-5">
+        <Button asChild variant="ghost" size="icon" className="lg:hidden">
+          <Link to={`/${panel.slug}/sohbet`} aria-label="Sohbetlere dön">
+            <ArrowLeft />
+          </Link>
+        </Button>
+        <ChatIcon chat={chat} me={me} url={avatar} size={38} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <h2 className="flex items-center gap-2 font-heading text-[15px] font-semibold tracking-[-0.01em]">
+            <span className="truncate">{name}</span>
+            {chat.muted && (
+              <BellOff aria-label="Sessizde" className="size-3.5 shrink-0 text-foreground-muted" />
+            )}
+          </h2>
+          {(!chat.direct || closed) && (
+            <p className="truncate text-xs text-foreground-muted">
+              {closed
+                ? "Panel erişimi yok"
+                : others.length === 0
+                  ? "Yalnızca siz"
+                  : `Siz, ${others.map((m) => m.name ?? UNKNOWN_PERSON).join(", ")}`}
+            </p>
+          )}
+        </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={chat.direct ? "Sohbet bilgisi" : "Grup bilgisi"}
+          onClick={() => setInfo(true)}
+        >
+          <Info />
+        </Button>
+      </header>
+
+      <div className="relative min-h-0 flex-1">
+        <div
+          ref={scroller}
+          onScroll={onScroll}
+          tabIndex={0}
+          role="log"
+          aria-label="Mesajlar"
+          className="flex h-full flex-col [overflow-anchor:none] overflow-y-auto overscroll-contain px-3 py-4 focus-visible:-outline-offset-2 sm:px-5"
+        >
+          {failed && (
+            <Alert title="Mesajlar yüklenemedi">
+              <button type="button" className="underline" onClick={() => void refresh()}>
+                Yeniden dene
+              </button>
+            </Alert>
+          )}
+          {!messages && !failed && (
+            <p className="m-auto text-sm text-foreground-muted">Yükleniyor…</p>
+          )}
+          {more && (
+            <Button size="sm" variant="ghost" className="mx-auto mb-2" onClick={() => void older()}>
+              Önceki mesajlar
+            </Button>
+          )}
+          {messages?.length === 0 && pending.length === 0 && (
+            <p className="m-auto max-w-xs text-center text-sm leading-relaxed text-foreground-muted">
+              Henüz mesaj yok. İlk mesajı siz yazın.
+            </p>
+          )}
+          {/* Short conversations sit above the writing box. */}
+          <div className="mt-auto" />
+          {messages?.map((m, i) => {
+            const prev = messages[i - 1];
+            const newDay = !prev || dayLabel(prev.created_at) !== dayLabel(m.created_at);
+            const mine = m.author_id === me;
+            const starts =
+              newDay ||
+              divider?.id === m.id ||
+              !!prev?.event ||
+              prev?.author_id !== m.author_id ||
+              micros(m.created_at) - micros(prev.created_at) > BLOCK;
+            return (
+              <div key={m.id} className="flex flex-col">
+                {newDay && (
+                  <p className="my-4 text-center text-xs font-medium text-foreground-muted">
+                    {dayLabel(m.created_at)}
+                  </p>
+                )}
+                {divider?.id === m.id && (
+                  <p className="my-3 flex items-center gap-3 text-xs font-medium text-primary before:h-px before:flex-1 before:bg-primary/30 after:h-px after:flex-1 after:bg-primary/30">
+                    Yeni mesajlar
+                  </p>
+                )}
+                {m.event ? (
+                  <p className="my-2 text-center text-xs text-foreground-muted">
+                    {eventText(m, mine)}
+                  </p>
+                ) : (
+                  <MessageRow
+                    m={m}
+                    mine={mine}
+                    starts={starts}
+                    showAuthor={!chat.direct}
+                    avatar={avatar(
+                      chat.members.find((x) => x.user_id === m.author_id)?.avatar_path,
+                    )}
+                    fileUrl={fileUrl}
+                    highlighted={highlight === m.id}
+                    receipt={m.id === lastMine?.id ? receipt(m) : undefined}
+                    canWrite={!closed}
+                    onReply={() => {
+                      setEditing(null);
+                      setReplyTo(m);
+                    }}
+                    onEdit={() => {
+                      setReplyTo(null);
+                      setEditing(m);
+                    }}
+                    onDelete={() => setDeleting(m)}
+                    onJump={(id) => void jump(id)}
+                  />
+                )}
+              </div>
+            );
+          })}
+          {pending.map((p) => (
+            <div key={p.id} className="mt-1 flex flex-col items-end">
+              <div className="max-w-[min(36rem,85%)] rounded-card bg-accent-soft px-3.5 py-2 text-sm text-on-accent-soft opacity-70">
+                {p.body && <p className="break-words whitespace-pre-wrap">{p.body}</p>}
+                {p.files.map((f) => (
+                  <p key={f.path} className="truncate">
+                    {f.name}
+                  </p>
+                ))}
+              </div>
+              {p.failed === null ? (
+                <p className="mt-1 text-xs text-foreground-muted">Gönderiliyor…</p>
+              ) : (
+                <p role="alert" className="mt-1 flex gap-3 text-xs text-danger">
+                  {p.failed}
+                  <button type="button" className="underline" onClick={() => void deliver(p)}>
+                    Yeniden gönder
+                  </button>
+                  <button
+                    type="button"
+                    className="underline"
+                    onClick={() => setPending((all) => all.filter((x) => x.id !== p.id))}
+                  >
+                    Vazgeç
+                  </button>
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+        {away && (
+          <Button
+            variant="secondary"
+            size="sm"
+            className="absolute right-5 bottom-3 rounded-full shadow-(--shadow-pop)"
+            onClick={toBottom}
+          >
+            <ArrowDown />
+            {chat.unread > 0 ? `${chat.unread} yeni mesaj` : "En yeni"}
+          </Button>
+        )}
+      </div>
+
+      <p aria-live="polite" className="h-5 shrink-0 truncate px-5 text-xs text-foreground-muted">
+        {writing.length === 1
+          ? `${writing[0]!.name ?? UNKNOWN_PERSON} yazıyor…`
+          : writing.length > 1
+            ? `${writing.length} kişi yazıyor…`
+            : ""}
+      </p>
+      {closed ? (
+        <p className="border-t border-border px-5 py-4 text-sm text-foreground-muted">
+          Bu kişinin artık panel erişimi yok. Eski mesajları okuyabilirsiniz, yeni mesaj
+          gönderemezsiniz.
+        </p>
+      ) : (
+        <Composer
+          key={editing?.id ?? "new"}
+          chat={chat}
+          replyTo={replyTo}
+          editing={editing}
+          onCancel={() => {
+            setReplyTo(null);
+            setEditing(null);
+          }}
+          onSend={send}
+          onSave={saveEdit}
+        />
+      )}
+
+      <ChatInfo chat={chat} open={info} onOpenChange={setInfo} onLeft={onLeft} />
+      <ConfirmDialog
+        open={deleting !== null}
+        onOpenChange={(o) => !o && setDeleting(null)}
+        title="Mesaj silinsin mi?"
+        points={[
+          "Mesaj ve dosyaları sohbetteki herkes için silinir.",
+          'Yerinde "Bu mesaj silindi" yazar.',
+          "Bu işlem geri alınamaz.",
+        ]}
+        confirmLabel="Mesajı sil"
+        onConfirm={() => deleting && void remove(deleting)}
+      />
+    </section>
+  );
+}
+
+function MessageRow({
+  m,
+  mine,
+  starts,
+  showAuthor,
+  avatar,
+  fileUrl,
+  highlighted,
+  receipt,
+  canWrite,
+  onReply,
+  onEdit,
+  onDelete,
+  onJump,
+}: {
+  m: ChatMessage;
+  mine: boolean;
+  /** First of a block: carries the name, the photo and more space above. */
+  starts: boolean;
+  showAuthor: boolean;
+  avatar?: string;
+  fileUrl: (path: string) => string | undefined;
+  highlighted: boolean;
+  receipt?: string;
+  canWrite: boolean;
+  onReply: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+  onJump: (id: string) => void;
+}) {
+  const author = m.author_name ?? UNKNOWN_PERSON;
+  return (
+    <div
+      id={`mesaj-${m.id}`}
+      className={cn(
+        "group flex items-end gap-2",
+        mine ? "flex-row-reverse" : "flex-row",
+        starts ? "mt-3" : "mt-1",
+      )}
+    >
+      {showAuthor && !mine && (
+        <span className="w-8 shrink-0 self-start">
+          {starts && <Avatar name={author} id={m.author_id ?? m.id} size={32} src={avatar} />}
+        </span>
+      )}
+      <div
+        className={cn(
+          "flex max-w-[min(36rem,82%)] min-w-0 flex-col gap-1",
+          mine ? "items-end" : "items-start",
+        )}
+      >
+        {showAuthor && !mine && starts && (
+          <span className="text-xs font-medium text-foreground-muted">{author}</span>
+        )}
+        <div
+          className={cn(
+            "flex max-w-full min-w-0 flex-col gap-1.5 rounded-card px-3.5 py-2 text-sm transition-shadow duration-(--duration-panel)",
+            mine ? "bg-accent-soft text-on-accent-soft" : "bg-surface-muted text-foreground",
+            highlighted && "ring-2 ring-primary",
+          )}
+        >
+          {m.reply && !m.deleted && (
+            <button
+              type="button"
+              onClick={() => onJump(m.reply!.id)}
+              className="flex max-w-full min-w-0 flex-col border-l-2 border-primary/60 pl-2.5 text-left text-xs opacity-85 hover:opacity-100"
+            >
+              <span className="font-medium">{m.reply.author ?? UNKNOWN_PERSON}</span>
+              <span className="line-clamp-2 break-words">
+                {m.reply.deleted ? "Bu mesaj silindi" : (m.reply.body ?? "Dosya")}
+              </span>
+            </button>
+          )}
+          {m.deleted ? (
+            <p className="italic opacity-75">Bu mesaj silindi</p>
+          ) : (
+            m.body && (
+              <p className="leading-relaxed break-words whitespace-pre-wrap">
+                {linkParts(m.body).map((p, i) =>
+                  p.href ? (
+                    <a
+                      key={i}
+                      href={p.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="break-all underline underline-offset-2"
+                    >
+                      {p.text}
+                    </a>
+                  ) : (
+                    p.text
+                  ),
+                )}
+              </p>
+            )
+          )}
+          {m.files?.map((f) => (
+            <FileItem key={f.path} file={f} url={fileUrl(f.path)} />
+          ))}
+        </div>
+        <span className="flex gap-1.5 text-[11px] text-foreground-muted">
+          <time dateTime={m.created_at}>{clock(m.created_at)}</time>
+          {m.edited_at && <span>· düzenlendi</span>}
+          {receipt && <span>· {receipt}</span>}
+        </span>
+      </div>
+      {!m.deleted && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`${mine ? "Mesajınız" : author}, ${clock(m.created_at)}: seçenekler`}
+              className="self-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-60"
+            >
+              <EllipsisVertical />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align={mine ? "end" : "start"}>
+            {canWrite && (
+              <DropdownMenuItem onSelect={onReply}>
+                <Reply />
+                Yanıtla
+              </DropdownMenuItem>
+            )}
+            {m.body && (
+              <DropdownMenuItem
+                onSelect={() =>
+                  void navigator.clipboard.writeText(m.body!).then(
+                    () => toast.success("Kopyalandı"),
+                    () => toast.error("Kopyalanamadı"),
+                  )
+                }
+              >
+                <Copy />
+                Metni kopyala
+              </DropdownMenuItem>
+            )}
+            {mine && m.body && canWrite && (
+              <DropdownMenuItem onSelect={onEdit}>
+                <Pencil />
+                Düzenle
+              </DropdownMenuItem>
+            )}
+            {mine && (
+              <DropdownMenuItem tone="danger" onSelect={onDelete}>
+                <Trash2 />
+                Sil
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+    </div>
+  );
+}
+
+function FileItem({ file, url }: { file: ChatFile; url?: string }) {
+  if (file.mime.startsWith("image/"))
+    return (
+      <a href={url} target="_blank" rel="noopener noreferrer" className="block">
+        {/* Fixed box: the list does not move while the picture loads. */}
+        <span className="grid h-48 w-64 max-w-full place-items-center overflow-hidden rounded-control bg-background/60">
+          {url && <img src={url} alt={file.name} className="size-full object-contain" />}
+        </span>
+      </a>
+    );
+  async function download() {
+    const { data, error } = await supabase.storage
+      .from("chat-files")
+      .createSignedUrl(file.path, 60, { download: file.name });
+    if (error) return toast.error("Dosya açılamadı");
+    const a = document.createElement("a");
+    a.href = data.signedUrl;
+    a.click();
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => void download()}
+      className="flex max-w-full min-w-0 items-center gap-2.5 rounded-control bg-background/60 px-3 py-2 text-left hover:bg-background"
+    >
+      <FileText aria-hidden className="size-5 shrink-0" />
+      <span className="flex min-w-0 flex-col">
+        <span className="truncate font-medium">{file.name}</span>
+        <span className="text-xs opacity-75">{fileSize(file.size)} · indir</span>
+      </span>
+    </button>
+  );
+}
+
+function Composer({
+  chat,
+  replyTo,
+  editing,
+  onCancel,
+  onSend,
+  onSave,
+}: {
+  chat: Conversation;
+  replyTo: ChatMessage | null;
+  editing: ChatMessage | null;
+  onCancel: () => void;
+  onSend: (body: string, files: ChatFile[]) => void;
+  onSave: (body: string) => Promise<boolean>;
+}) {
+  const panel = usePanel();
+  const [text, setText] = useState(() => editing?.body ?? drafts.get(chat.id) ?? "");
+  const [files, setFiles] = useState<Attachment[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const box = useRef<HTMLTextAreaElement>(null);
+  const picker = useRef<HTMLInputElement>(null);
+  const typedAt = useRef(0);
+  const uploading = files.some((f) => !f.path);
+  const canSend = !busy && !uploading && (text.trim() !== "" || (!editing && files.length > 0));
+
+  // Grows with the text up to about eight lines.
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
+  }, [text]);
+  useEffect(() => {
+    if (replyTo || editing) box.current?.focus();
+  }, [replyTo, editing]);
+
+  function change(value: string) {
+    setText(value);
+    if (editing) return;
+    if (value) drafts.set(chat.id, value);
+    else drafts.delete(chat.id);
+    if (value.trim() && Date.now() - typedAt.current > 3000) {
+      typedAt.current = Date.now();
+      void supabase.rpc("chat_typing", { p_conversation_id: chat.id }).then(() => {});
+    }
+  }
+  async function attach(list: File[]) {
+    if (editing || list.length === 0) return;
+    const good = list.filter((f) => {
+      const problem = fileProblem(f);
+      if (problem) toast.error(problem);
+      return !problem;
+    });
+    const room = MAX_FILES - files.length;
+    if (good.length > room) toast.error(`Bir mesaja en çok ${MAX_FILES} dosya eklenebilir`);
+    await Promise.all(
+      good.slice(0, room).map(async (file) => {
+        const id = crypto.randomUUID();
+        setFiles((all) => [...all, { id, file, path: null }]);
+        const ext = extension(file.name);
+        const path = `${panel.tenantId}/${chat.id}/${id}.${ext}`;
+        const { error } = await supabase.storage
+          .from("chat-files")
+          .upload(path, file, { contentType: FILE_TYPES[ext] });
+        if (error) toast.error(`${file.name} yüklenemedi`);
+        setFiles((all) =>
+          error
+            ? all.filter((f) => f.id !== id)
+            : all.map((f) => (f.id === id ? { ...f, path } : f)),
+        );
+      }),
+    );
+  }
+  async function submit() {
+    if (!canSend) return;
+    if (editing) {
+      setBusy(true);
+      if (!(await onSave(text))) setBusy(false);
+      return;
+    }
+    onSend(
+      text.trim(),
+      files.map(({ file, path }) => ({
+        path: path!,
+        name: file.name,
+        mime: file.type,
+        size: file.size,
+      })),
+    );
+    setFiles([]);
+    change("");
+    typedAt.current = 0;
+    box.current?.focus();
+  }
+  function onKeyDown(e: KeyboardEvent) {
+    if (e.key === "Escape" && (editing || replyTo)) {
+      e.preventDefault();
+      return onCancel();
+    }
+    // On a touch keyboard Enter makes a new line; the button sends.
+    if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+    e.preventDefault();
+    void submit();
+  }
+  function onPaste(e: ClipboardEvent) {
+    const pasted = [...e.clipboardData.files];
+    if (pasted.length === 0) return;
+    e.preventDefault();
+    void attach(pasted);
+  }
+  function onDrop(e: DragEvent) {
+    e.preventDefault();
+    setDragging(false);
+    void attach([...e.dataTransfer.files]);
+  }
+
+  const about = editing ?? replyTo;
+  return (
+    <form
+      className={cn("shrink-0 border-t border-border p-3 sm:px-5", dragging && "bg-accent-soft/50")}
+      onSubmit={(e) => {
+        e.preventDefault();
+        void submit();
+      }}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={onDrop}
+    >
+      {about && (
+        <div className="mb-2 flex items-center gap-3 border-l-2 border-primary pl-3 text-xs">
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="font-medium text-primary">
+              {editing
+                ? "Mesajı düzenliyorsunuz"
+                : `Yanıt: ${about.author_id === panel.userId ? "Siz" : (about.author_name ?? UNKNOWN_PERSON)}`}
+            </span>
+            <span className="truncate text-foreground-muted">{about.body ?? "Dosya"}</span>
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Vazgeç"
+            onClick={onCancel}
+          >
+            <X />
+          </Button>
+        </div>
+      )}
+      {files.length > 0 && (
+        <ul className="mb-2 flex flex-wrap gap-2" aria-label="Eklenen dosyalar">
+          {files.map((f) => (
+            <li
+              key={f.id}
+              className="flex max-w-60 items-center gap-2 rounded-control border border-border bg-surface py-1 pr-1 pl-3 text-xs"
+            >
+              <span className="truncate">{f.file.name}</span>
+              <span className="shrink-0 text-foreground-muted">
+                {f.path ? fileSize(f.file.size) : "Yükleniyor…"}
+              </span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`${f.file.name}: kaldır`}
+                onClick={() => setFiles((all) => all.filter((x) => x.id !== f.id))}
+              >
+                <X />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="flex items-end gap-1.5 rounded-card bg-background p-1.5 shadow-(--shadow-control) ring-1 ring-border-input ring-inset focus-within:ring-2 focus-within:ring-primary/70">
+        {!editing && (
+          <>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Dosya ekle"
+              onClick={() => picker.current?.click()}
+            >
+              <Paperclip />
+            </Button>
+            <input
+              ref={picker}
+              type="file"
+              multiple
+              hidden
+              accept={Object.keys(FILE_TYPES)
+                .map((e) => `.${e}`)
+                .join(",")}
+              onChange={(e) => {
+                void attach([...(e.target.files ?? [])]);
+                e.target.value = "";
+              }}
+            />
+          </>
+        )}
+        <textarea
+          ref={box}
+          rows={1}
+          value={text}
+          maxLength={4000}
+          aria-label="Mesaj"
+          placeholder={dragging ? "Dosyayı bırakın" : "Mesaj yazın"}
+          onChange={(e) => change(e.target.value)}
+          onKeyDown={onKeyDown}
+          onPaste={onPaste}
+          className="max-h-[200px] min-h-10 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm leading-5 outline-none placeholder:text-foreground-muted/70 pointer-coarse:text-base"
+        />
+        <Button
+          type="submit"
+          size="icon"
+          disabled={!canSend}
+          aria-label={editing ? "Kaydet" : "Gönder"}
+        >
+          <SendHorizontal />
+        </Button>
+      </div>
+    </form>
+  );
+}

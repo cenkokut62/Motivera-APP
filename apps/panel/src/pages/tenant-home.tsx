@@ -4,6 +4,7 @@ import {
   AppShell,
   Avatar,
   Breadcrumb,
+  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -24,6 +25,7 @@ import {
   Laptop,
   ListChecks,
   Megaphone,
+  MessagesSquare,
   CheckCheck,
   ClipboardList,
   ChevronDown,
@@ -43,6 +45,7 @@ import {
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router";
 import emblem from "../../../../brand/motivera-emblem.svg";
+import { ChatProvider, useChat } from "../lib/chat";
 import { Logo } from "../lib/logo";
 import { PanelContext, type PanelState, useAccessChanges, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -71,6 +74,7 @@ const NAV: NavEntry[] = [
   { to: "", label: "Genel bakış", icon: <LayoutDashboard />, group: "" },
   { to: "talepler", label: "Taleplerim", icon: <ClipboardList />, group: "" },
   { to: "onaylar", label: "Onay kutusu", icon: <CheckCheck />, group: "" },
+  { to: "sohbet", label: "Sohbet", icon: <MessagesSquare />, group: "" },
   { to: "duyurular", label: "Duyurular", icon: <Megaphone />, group: "" },
   { to: "surecler", label: "Süreçler", icon: <ListChecks />, group: "" },
   { to: "evrak", label: "Evrak", icon: <FileText />, group: "" },
@@ -197,6 +201,23 @@ function useTenantLogo(panel: PanelState) {
   return src;
 }
 
+/** Opens the chat from any page and shows how many messages wait. */
+function ChatButton({ slug }: { slug: string }) {
+  const { unread } = useChat();
+  return (
+    <Button asChild variant="ghost" size="icon" className="relative">
+      <Link to={`/${slug}/sohbet`} aria-label={unread ? `Sohbet, ${unread} okunmamış` : "Sohbet"}>
+        <MessagesSquare />
+        {unread > 0 && (
+          <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-on-primary">
+            {unread > 9 ? "9+" : unread}
+          </span>
+        )}
+      </Link>
+    </Button>
+  );
+}
+
 /** Sidebar, user menu and content area around every signed-in panel page. */
 export function PanelFrame({
   panel,
@@ -257,6 +278,7 @@ export function PanelFrame({
         }
         actions={
           <>
+            {!panel.locked && <ChatButton slug={panel.slug} />}
             {!panel.locked && <NotificationBell />}
             <ThemeToggle />
             <DropdownMenu>
@@ -373,9 +395,11 @@ export function PanelLayout() {
 
   return (
     <PanelContext.Provider value={panel}>
-      <PanelFrame panel={panel} onSignOut={signOut}>
-        <Outlet />
-      </PanelFrame>
+      <ChatProvider panel={panel}>
+        <PanelFrame panel={panel} onSignOut={signOut}>
+          <Outlet />
+        </PanelFrame>
+      </ChatProvider>
     </PanelContext.Provider>
   );
 }
