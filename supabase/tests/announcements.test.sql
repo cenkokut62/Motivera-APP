@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(16);
+select plan(17);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000036a0', 'an-owner-a@example.invalid'),
@@ -81,6 +81,7 @@ select throws_ok($$select public.save_announcement(pg_temp.tid('an-test-a'), (se
 select pg_temp.as_user('00000000-0000-4000-a000-0000000036a3');
 select is((select count(*)::int from public.my_announcements(pg_temp.tid('an-test-a'))), 1, 'the recipient sees it');
 select is((select count(*)::int from public.notifications where kind = 'announcement' and read_at is null and data ->> 'title' = 'Satış toplantısı'), 1, 'with an unread notification');
+select is((select summary from public.my_announcements(pg_temp.tid('an-test-a'))), 'Cuma 10:00, toplantı odası.', 'the list carries a plain summary');
 select is((select body || '/' || kind from public.open_announcement((select a1 from ctx))), 'Cuma 10:00, toplantı odası./event', 'opening gives the text and the type');
 select is((select count(*)::int from public.notifications where kind = 'announcement' and read_at is null), 0, 'and reads the notification');
 select throws_ok($$select public.ack_announcement((select a1 from ctx))$$, '42501', null, 'no confirmation where none is asked');

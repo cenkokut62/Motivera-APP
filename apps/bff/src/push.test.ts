@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { pushText } from "./push";
+import type { SendPush } from "./push";
 import { type PushRow, deliverPush } from "./routes/outbox";
 
 const row: PushRow = {
@@ -31,6 +32,15 @@ describe("push", () => {
     const dropToken = vi.fn(async () => undefined);
     expect(await deliverPush(row, { sendPush, dropToken })).toEqual({ ok: true });
     expect(dropToken).toHaveBeenCalledWith("ExponentPushToken[bbbbbbbbbb]");
+  });
+
+  it("tells the app which announcement a push opens", async () => {
+    const sendPush = vi.fn<SendPush>(async () => ["ok", "ok"]);
+    await deliverPush(
+      { ...row, kind: "announcement", announcementId: "a-1" },
+      { sendPush, dropToken: vi.fn() },
+    );
+    expect(sendPush.mock.calls[0]?.[0][0]?.data).toMatchObject({ announcementId: "a-1" });
   });
 
   it("retries on another error, finishes when there is no device", async () => {
