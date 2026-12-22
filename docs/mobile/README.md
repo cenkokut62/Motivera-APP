@@ -206,6 +206,7 @@ Onay yorumları geçmişte yoktur (yalnızca onaylayıcılar ve `flows.view` sah
 - Bildirim `kind: 'checklist_task'`, `data: {title: 'N görev', run_id}`; push başlığı "Size yeni görev atandı", gövde "N görev". Dokunulunca Görevlerim ekranını açın. Liste kapanınca bildirim okundu olur.
 - Geciken görev: `kind: 'checklist_overdue'`, `data: {title: 'N görev'}` (kişinin bütün geciken görevleri; `run_id` yok); push başlığı "Geciken görevleriniz var". Görevlerim ekranını açın.
 - İK başlamış listeye görev ekleyebilir, görevi devredebilir ya da silebilir: açık görev listeden kaybolabilir (`complete_checklist_task` o zaman `42501` döner, listeyi yenileyin). Yeni sorumluya `checklist_task` bildirimi `title: '1 görev'` ile gider.
+- Liste, personel kartı eklenince ya da ayrılış girilince kendiliğinden de başlayabilir (firma ayarı); bildirim aynıdır. Biri ayrılınca bitmemiş görevleri İK'ya geçer: İK'ya giden `checklist_task` bildiriminde `run_id` olmayabilir, Görevlerim ekranını açın.
 - Listeleri hazırlama, başlatma, düzenleme ve izleme yalnızca web panelindedir.
 
 ## Evrak (2026-12-22)
@@ -291,6 +292,8 @@ Taleplerim (`my_requests`, her satırda `request_timeline` geçmişi), Yeni tale
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-22** — Süreçler: kendiliğinden başlatma ve ayrılanın görevlerinin İK'ya geçmesi; `checklist_task` bildiriminde `run_id` artık isteğe bağlı.
 
 - **2026-12-22** — Süreçler: başlamış listeye görev ekleme, devretme ve silme (yalnızca web: `add_checklist_task`, `reassign_checklist_task`, `remove_checklist_task`). Mobilde ek iş yok, geriye uyumlu.
 

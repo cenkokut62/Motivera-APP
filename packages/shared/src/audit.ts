@@ -63,6 +63,7 @@ export const AUDIT_TABLES: Record<string, string> = {
   document_acks: "Evrak onayı",
   assets: "Zimmet kalemi",
   asset_assignments: "Zimmet kaydı",
+  checklist_templates: "Süreç listesi ayarı",
   checklist_template_items: "Süreç şablonu maddesi",
   checklist_runs: "Süreç",
   checklist_tasks: "Süreç görevi",

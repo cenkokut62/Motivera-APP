@@ -8,6 +8,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Switch,
   Tabs,
   TabsContent,
   TabsList,
@@ -50,13 +51,30 @@ interface Item {
   system_check: keyof typeof SYSTEM_LABEL | null;
 }
 
+interface Template {
+  kind: Kind;
+  items: Item[];
+  auto_start: boolean;
+}
+
+const AUTO_START: Record<Kind, { label: string; hint: string }> = {
+  onboarding: {
+    label: "Yeni personel eklenince kendiliğinden başlat",
+    hint: "İşe giriş tarihi en çok 7 gün önce ya da ileride olan kişilerde başlar; Excel aktarımı da buna dahildir.",
+  },
+  offboarding: {
+    label: "Ayrılış girilince kendiliğinden başlat",
+    hint: "Personel kartında durum “Ayrılış sürecinde” ya da “Ayrıldı” olup ayrılış tarihi girilince başlar.",
+  },
+};
+
 /** Süreçler: onboarding / offboarding lists. Everyone ticks their own tasks; HR prepares the lists and follows progress. */
 export function ChecklistsPage() {
   const panel = usePanel();
   const manage = panel.permissions.has("checklists.manage");
   const [mine, setMine] = useState<MyTask[]>();
   const [runs, setRuns] = useState<RunRow[]>([]);
-  const [templates, setTemplates] = useState<Record<string, Item[]>>({});
+  const [templates, setTemplates] = useState<Partial<Record<Kind, Template>>>({});
   const [starting, setStarting] = useState(false);
   const [open, setOpen] = useState<RunRow | null>(null);
 
@@ -69,8 +87,8 @@ export function ChecklistsPage() {
       .rpc("list_checklist_runs", { p_tenant_id: panel.tenantId })
       .then(({ data }) => setRuns((data as RunRow[] | null) ?? []));
     supabase.rpc("list_checklist_templates", { p_tenant_id: panel.tenantId }).then(({ data }) => {
-      const m: Record<string, Item[]> = {};
-      for (const t of (data as { kind: string; items: Item[] }[] | null) ?? []) m[t.kind] = t.items;
+      const m: Partial<Record<Kind, Template>> = {};
+      for (const t of (data as Template[] | null) ?? []) m[t.kind] = t;
       setTemplates(m);
     });
   }, [panel.tenantId, manage]);
@@ -194,7 +212,7 @@ export function ChecklistsPage() {
           <TabsContent value="listeler">
             <div className="flex flex-col gap-8">
               {(Object.keys(KIND_LABEL) as Kind[]).map((k) => (
-                <TemplateEditor key={k} kind={k} initial={templates[k]} onSaved={load} />
+                <TemplateEditor key={k} kind={k} template={templates[k]} onSaved={load} />
               ))}
             </div>
           </TabsContent>
@@ -225,19 +243,37 @@ export function ChecklistsPage() {
 
 function TemplateEditor({
   kind,
-  initial,
+  template,
   onSaved,
 }: {
   kind: Kind;
-  initial: Item[] | undefined;
+  template: Template | undefined;
   onSaved: () => void;
 }) {
   const panel = usePanel();
   const [items, setItems] = useState<Item[]>([]);
+  const [auto, setAuto] = useState(false);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    if (initial) setItems(initial);
-  }, [initial]);
+    if (!template) return;
+    setItems(template.items);
+    setAuto(template.auto_start);
+  }, [template]);
+
+  // Saved at once and without a reload: unsaved items below must survive.
+  async function switchAuto(on: boolean) {
+    setAuto(on);
+    const { error } = await supabase.rpc("set_checklist_auto_start", {
+      p_tenant_id: panel.tenantId,
+      p_kind: kind,
+      p_on: on,
+    });
+    if (error) {
+      setAuto(!on);
+      return toast.error(error.message);
+    }
+    toast.success(on ? "Liste kendiliğinden başlayacak" : "Liste yalnızca elle başlatılacak");
+  }
 
   const set = (i: number, patch: Partial<Item>) =>
     setItems((xs) => xs.map((x, j) => (j === i ? { ...x, ...patch } : x)));
@@ -284,6 +320,18 @@ function TemplateEditor({
           </Button>
         </span>
       </div>
+      <label className="flex items-start gap-3 rounded-card border border-border bg-background p-3 text-sm">
+        <Switch
+          checked={auto}
+          disabled={!template}
+          onCheckedChange={(on) => void switchAuto(on)}
+          aria-label={AUTO_START[kind].label}
+        />
+        <span className="flex flex-col gap-0.5">
+          <span className="font-medium">{AUTO_START[kind].label}</span>
+          <span className="text-xs text-foreground-muted">{AUTO_START[kind].hint}</span>
+        </span>
+      </label>
       <p className="text-xs text-foreground-muted">
         Gün sayısı {kind === "onboarding" ? "işe başlama" : "son çalışma"} gününe göredir; eksi
         değer öncesini gösterir (−3 = 3 gün önce).
