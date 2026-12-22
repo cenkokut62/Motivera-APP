@@ -25,6 +25,10 @@ describe("push", () => {
       "Duyuru hatırlatması",
       "Toplantı",
     ]);
+    expect(pushText("document_reminder", "El Kitabı", {})).toEqual([
+      "Okumanız gereken evrak (hatırlatma)",
+      "El Kitabı",
+    ]);
     expect(pushText("document_ack", "El Kitabı", {})).toEqual([
       "Okumanız gereken evrak",
       "El Kitabı",

@@ -48,7 +48,7 @@ Bu dosya geliştirme sırasında bilerek ertelenen, denenmeden bırakılan ve ka
 
 ## Sonraki modüller (karar dokümanı §20)
 - Zimmet tamamlandı: kalem, zimmet, teslim onayı, iade, kart sekmesi, ayrılan uyarısı, toplu ekleme (yapıştır ya da CSV, tek istekte hep ya da hiç), kategori önerisi, QR etiket sayfası ve teslim tutanağı (yazdırma penceresinden PDF kaydedilir). Kalanlar: etiketin boyutu firmaya göre ayarlanmıyor (2 sütun A4), QR yalnızca zimmet numarasını taşır (mobilde okutup kalemi açma yok), tutanak imzalı belge olarak Belgeler'e kaydedilmiyor.
-- Evrak kütüphanesi ilk parça yapıldı. Kalanlar: bölüm/kişi hedefleme, yöneticiye geçerlilik bitişi hatırlatması, okunmayanlara otomatik hatırlatma, arşivdeki dosyaların silinmesi (saklama süresi KVKK kararı), zararlı yazılım taraması ve kota (kişi belgeleriyle ortak), DOCX desteği, sürüm karşılaştırma.
+- Evrak kütüphanesi ilk parça yapıldı. Kalanlar: bölüm/kişi hedefleme, arşivdeki dosyaların silinmesi (saklama süresi KVKK kararı), zararlı yazılım taraması ve kota (kişi belgeleriyle ortak), DOCX desteği, sürüm karşılaştırma.
 - Evrak okundu/onay kayıtlarının saklama süresi (kişisel veri) KVKK avukatına sorulacak.
 - Masraf, işe giriş/çıkış, raporlar, bordro dışa aktarma, org şeması geliştirmeleri.
 - Ürün turu (driver.js): kararlı `data-tour` bağlantı noktaları korunmalı.
