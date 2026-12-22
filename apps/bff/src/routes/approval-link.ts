@@ -24,16 +24,43 @@ const esc = (v: unknown) =>
 
 const FILE_PATH = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(pdf|jpg|png|webp)$/;
 
-function show(v: unknown): string {
+const day = (iso: unknown) => String(iso).split("-").reverse().join(".");
+const money = (n: unknown, currency = "TRY") =>
+  `${Number(n).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency === "TRY" ? "TL" : currency}`;
+
+/** A form value as plain text, one line per expense receipt; the caller escapes it. */
+export function show(v: unknown): string {
   if (v === true) return "Onaylandı";
   if (typeof v === "string" && FILE_PATH.test(v)) return "Ek dosya var (panelde açılır)";
   if (v === null || v === undefined || v === "") return "—";
-  return typeof v === "object" ? JSON.stringify(v) : String(v);
+  if (typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    if (o.from && o.to) return o.from === o.to ? day(o.from) : `${day(o.from)} – ${day(o.to)}`;
+    if (Array.isArray(o.items) && "total" in o)
+      return [
+        ...(o.items as Record<string, unknown>[]).map((l) =>
+          [
+            l.category,
+            day(l.date),
+            l.currency === "TRY"
+              ? money(l.total)
+              : `${money(l.total)} (${money(l.amount, String(l.currency))})`,
+            l.over && "limit üstü",
+            l.note,
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        ),
+        `Toplam: ${money(o.total)}`,
+      ].join("\n");
+    return JSON.stringify(v);
+  }
+  return String(v);
 }
 
 const STYLE = `body{font:16px/1.5 system-ui,sans-serif;color:#06123c;background:#f6f4fc;margin:0;padding:24px}
 main{max-width:480px;margin:0 auto;background:#fff;border-radius:12px;padding:24px}
-h1{font-size:20px;margin:0 0 4px}p{margin:0 0 12px}dl{margin:16px 0}dt{font-size:13px;color:#555}dd{margin:0 0 10px}
+h1{font-size:20px;margin:0 0 4px}p{margin:0 0 12px}dl{margin:16px 0}dt{font-size:13px;color:#555}dd{margin:0 0 10px;white-space:pre-line;overflow-wrap:anywhere}
 textarea{width:100%;box-sizing:border-box;min-height:72px;font:inherit;padding:8px;border:1px solid #bbb;border-radius:8px}
 button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 20px;cursor:pointer;margin:8px 8px 0 0}
 .ok{background:#6956e5;color:#fff}.no{background:#fff;color:#06123c;border:1px solid #06123c}`;
