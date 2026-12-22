@@ -8512,7 +8512,7 @@ var require_GoTrueClient = __commonJS({
     var ethereum_1 = require_ethereum();
     var webauthn_1 = require_webauthn();
     (0, polyfills_1.polyfillGlobalThis)();
-    var DEFAULT_OPTIONS = {
+    var DEFAULT_OPTIONS2 = {
       url: constants_1.GOTRUE_URL,
       storageKey: constants_1.STORAGE_KEY,
       autoRefreshToken: true,
@@ -8591,7 +8591,7 @@ var require_GoTrueClient = __commonJS({
         this.pendingInLock = [];
         this.broadcastChannel = null;
         this.logger = console.log;
-        const settings = Object.assign(Object.assign({}, DEFAULT_OPTIONS), options);
+        const settings = Object.assign(Object.assign({}, DEFAULT_OPTIONS2), options);
         this.storageKey = settings.storageKey;
         this.instanceID = (_a3 = _GoTrueClient.nextInstanceID[this.storageKey]) !== null && _a3 !== void 0 ? _a3 : 0;
         _GoTrueClient.nextInstanceID[this.storageKey] = this.instanceID + 1;
@@ -16698,6 +16698,126 @@ var cors = (options) => {
     if (opts.origin !== "*") c.header("Vary", "Origin", { append: true });
   };
 };
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/middleware/secure-headers/secure-headers.js
+var HEADERS_MAP = {
+  crossOriginEmbedderPolicy: ["Cross-Origin-Embedder-Policy", "require-corp"],
+  crossOriginResourcePolicy: ["Cross-Origin-Resource-Policy", "same-origin"],
+  crossOriginOpenerPolicy: ["Cross-Origin-Opener-Policy", "same-origin"],
+  originAgentCluster: ["Origin-Agent-Cluster", "?1"],
+  referrerPolicy: ["Referrer-Policy", "no-referrer"],
+  strictTransportSecurity: ["Strict-Transport-Security", "max-age=15552000; includeSubDomains"],
+  xContentTypeOptions: ["X-Content-Type-Options", "nosniff"],
+  xDnsPrefetchControl: ["X-DNS-Prefetch-Control", "off"],
+  xDownloadOptions: ["X-Download-Options", "noopen"],
+  xFrameOptions: ["X-Frame-Options", "SAMEORIGIN"],
+  xPermittedCrossDomainPolicies: ["X-Permitted-Cross-Domain-Policies", "none"],
+  xXssProtection: ["X-XSS-Protection", "0"]
+};
+var DEFAULT_OPTIONS = {
+  crossOriginEmbedderPolicy: false,
+  crossOriginResourcePolicy: true,
+  crossOriginOpenerPolicy: true,
+  originAgentCluster: true,
+  referrerPolicy: true,
+  strictTransportSecurity: true,
+  xContentTypeOptions: true,
+  xDnsPrefetchControl: true,
+  xDownloadOptions: true,
+  xFrameOptions: true,
+  xPermittedCrossDomainPolicies: true,
+  xXssProtection: true,
+  removePoweredBy: true,
+  permissionsPolicy: {},
+  overwrite: true
+};
+var secureHeaders = (customOptions) => {
+  const options = {
+    ...DEFAULT_OPTIONS,
+    ...customOptions
+  };
+  const headersToSet = getFilteredHeaders(options);
+  const callbacks = [];
+  if (options.contentSecurityPolicy) {
+    const [callback, value] = getCSPDirectives(options.contentSecurityPolicy, "Content-Security-Policy");
+    if (callback) callbacks.push(callback);
+    headersToSet.push(["Content-Security-Policy", value]);
+  }
+  if (options.contentSecurityPolicyReportOnly) {
+    const [callback, value] = getCSPDirectives(options.contentSecurityPolicyReportOnly, "Content-Security-Policy-Report-Only");
+    if (callback) callbacks.push(callback);
+    headersToSet.push(["Content-Security-Policy-Report-Only", value]);
+  }
+  if (options.permissionsPolicy && Object.keys(options.permissionsPolicy).length > 0) headersToSet.push(["Permissions-Policy", getPermissionsPolicyDirectives(options.permissionsPolicy)]);
+  if (options.reportingEndpoints) headersToSet.push(["Reporting-Endpoints", getReportingEndpoints(options.reportingEndpoints)]);
+  if (options.reportTo) headersToSet.push(["Report-To", getReportToOptions(options.reportTo)]);
+  return async function secureHeaders2(ctx, next) {
+    const headersToSetForReq = callbacks.length === 0 ? headersToSet : callbacks.reduce((acc, cb) => cb(ctx, acc), headersToSet);
+    await next();
+    setHeaders(ctx, headersToSetForReq, options.overwrite !== false);
+    if (options?.removePoweredBy) ctx.res.headers.delete("X-Powered-By");
+  };
+};
+function getFilteredHeaders(options) {
+  return Object.entries(HEADERS_MAP).filter(([key]) => options[key]).map(([key, defaultValue]) => {
+    const overrideValue = options[key];
+    return typeof overrideValue === "string" ? [defaultValue[0], overrideValue] : defaultValue;
+  });
+}
+function getCSPDirectives(contentSecurityPolicy, headerName) {
+  const callbacks = [];
+  const resultValues = [];
+  for (const [directive, value] of Object.entries(contentSecurityPolicy)) {
+    const valueArray = Array.isArray(value) ? value : [value];
+    valueArray.forEach((value2, i) => {
+      if (typeof value2 === "function") {
+        const index = i * 2 + 2 + resultValues.length;
+        callbacks.push((ctx, values) => {
+          values[index] = value2(ctx, directive);
+        });
+      }
+    });
+    resultValues.push(directive.replace(/[A-Z]+(?![a-z])|[A-Z]/g, (match2, offset) => offset ? "-" + match2.toLowerCase() : match2.toLowerCase()), ...valueArray.flatMap((value2) => [" ", value2]), "; ");
+  }
+  resultValues.pop();
+  return callbacks.length === 0 ? [void 0, resultValues.join("")] : [(ctx, headersToSet) => headersToSet.map((values) => {
+    if (values[0] === headerName) {
+      const clone2 = values[1].slice();
+      callbacks.forEach((cb) => {
+        cb(ctx, clone2);
+      });
+      return [values[0], clone2.join("")];
+    } else return values;
+  }), resultValues];
+}
+function getPermissionsPolicyDirectives(policy) {
+  return Object.entries(policy).map(([directive, value]) => {
+    const kebabDirective = camelToKebab(directive);
+    if (typeof value === "boolean") return `${kebabDirective}=${value ? "*" : "()"}`;
+    if (Array.isArray(value)) {
+      if (value.length === 0) return `${kebabDirective}=()`;
+      if (value.length === 1 && value[0] === "*") return `${kebabDirective}=*`;
+      if (value.length === 1 && value[0] === "none") return `${kebabDirective}=()`;
+      return `${kebabDirective}=(${value.map((item) => ["self", "src"].includes(item) ? item : `"${item}"`).join(" ")})`;
+    }
+    return "";
+  }).filter(Boolean).join(", ");
+}
+function camelToKebab(str2) {
+  return str2.replace(/([a-z\d])([A-Z])/g, "$1-$2").toLowerCase();
+}
+function getReportingEndpoints(reportingEndpoints = []) {
+  return reportingEndpoints.map((endpoint) => `${endpoint.name}="${endpoint.url}"`).join(", ");
+}
+function getReportToOptions(reportTo = []) {
+  return reportTo.map((option) => JSON.stringify(option)).join(", ");
+}
+function setHeaders(ctx, headersToSet, overwrite) {
+  headersToSet.forEach(([header, value]) => {
+    if (!overwrite && ctx.res.headers.has(header)) return;
+    ctx.res.headers.set(header, value);
+  });
+}
 
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -38215,6 +38335,13 @@ function smsReportRoutes(token, backend) {
 function createApp(deps) {
   const app2 = new Hono3();
   const hqUrl = deps.hqUrl ?? "https://hq.motivera.app";
+  app2.use(
+    secureHeaders({
+      strictTransportSecurity: "max-age=31536000",
+      // The approval link page sets its own no-referrer (token in the URL); a value here would replace it.
+      referrerPolicy: false
+    })
+  );
   app2.get("/health", (c) => c.json({ ok: true }));
   app2.use(
     "/v1/signup/*",
