@@ -1,6 +1,7 @@
 import { LEGAL_TEXT_LABELS, PAY_TYPES, SGK_LEAVE_REASONS } from "@motivera/shared";
 import { type Zippable, strToU8 } from "fflate";
-import { AUDIENCE_LABEL, KIND_LABEL, STATUS_LABEL } from "./announcements";
+import { KIND_LABEL, STATUS_LABEL } from "./announcements";
+import { AUDIENCES } from "./audience";
 import { KIND_LABEL as CHECKLIST_KIND, WHO_LABEL } from "./checklists-parts";
 import { toCsv } from "./csv";
 import { DISCIPLINE_KINDS } from "./discipline";
@@ -295,7 +296,11 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
       ["title", "Başlık"],
       ["kind", "Tür", KIND_LABEL],
       ["status", "Durum", STATUS_LABEL],
-      ["audience", "Kime", AUDIENCE_LABEL],
+      [
+        "audience",
+        "Kime",
+        Object.fromEntries(Object.entries(AUDIENCES).map(([k, v]) => [k, v.label])),
+      ],
       ["published_at", "Yayın"],
       ["body", "Metin"],
     ],

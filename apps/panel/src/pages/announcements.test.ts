@@ -13,8 +13,7 @@ describe("announcements", () => {
       title: "A",
       body: "B",
       audience: "departments" as const,
-      departments: [],
-      employees: [],
+      targets: [],
     };
     expect(draftProblem(d)).toBe("En az bir bölüm seçin");
     expect(draftProblem({ ...d, audience: "all" })).toBeNull();
@@ -41,8 +40,7 @@ describe("announcements", () => {
       title: "A",
       body: "x".repeat(BODY_MAX + 1),
       audience: "all" as const,
-      departments: [],
-      employees: [],
+      targets: [],
     };
     expect(draftProblem(d)).toContain("5000");
   });

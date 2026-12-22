@@ -17,8 +17,8 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 
 **1. Sıra: firma modüllerinin eksik adımları** (kullanıcı kararı 2026-12-22; dış cevap beklemez, her satır ayrı PR)
 1. Raporlar: bölüm ve kişi filtresi (yapıldı).
-2. Evrak: bölüm, lokasyon ve kişi hedefleme.
-3. Duyuru: lokasyon hedefleme, okunmayana otomatik hatırlatma, anket (anketin mobil ekranı mobil ekipte).
+2. Evrak: bölüm, lokasyon ve kişi hedefleme (yapıldı).
+3. Duyuru: anket (mobil ekranı mobil ekipte). Lokasyon hedefleme ve otomatik hatırlatma yapıldı.
 4. İzin: saatlik ve yarım gün mazeret, anne doğum izni.
 5. Masraf: tür başına limit ve bütçe, çoklu fiş, döviz.
 6. Zimmet: etiket boyutu, tutanağı Belgeler'e kaydetme.
@@ -85,11 +85,11 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 
 ## Duyuru
 - Ek dosya (zararlı yazılım taraması, saklama süresi kararı gerekir).
-- Ekip ve lokasyon hedefleme.
+- Ekip hedefleme (önce "ekip" tanımı gerekir).
 - Anket (mobilde yeni ekran gerekir).
 - Push'ta kapak görseli (herkese açık bir JPG adresi gerekir).
 - Duyuru listesinde `summary` (önizleme) panelde kullanılmıyor; mobil kullanıyor.
-- Okunmayanlara otomatik hatırlatma (şimdi yalnızca yöneticinin elle hatırlatması var).
+- Lokasyon seçimi ve "Okumayana otomatik hatırlat" oturumlu panelde denenmedi.
 
 ## Doğrulanmamış (tarayıcıda ya da cihazda denenmedi)
 - Ortak giriş ve kayıt yalnızca örnek oturumla yerel önizlemede görüldü. Canlıda denenecek: gerçek hesapla giriş, şifre sıfırlama e-postasındaki bağlantının `panel.motivera.app/sifre-yenile` adresine gitmesi, kayıt ve doğrulama e-postası.
@@ -121,7 +121,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 
 ## Sonraki modüller (karar dokümanı §20)
 - Zimmet tamamlandı: kalem, zimmet, teslim onayı, iade, kart sekmesi, ayrılan uyarısı, toplu ekleme (yapıştır ya da CSV, tek istekte hep ya da hiç), kategori önerisi, QR etiket sayfası ve teslim tutanağı (yazdırma penceresinden PDF kaydedilir). Kalanlar: etiketin boyutu firmaya göre ayarlanmıyor (2 sütun A4), QR yalnızca zimmet numarasını taşır (mobilde okutup kalemi açma yok), tutanak imzalı belge olarak Belgeler'e kaydedilmiyor.
-- Evrak kütüphanesi ilk parça yapıldı. Bölüm, lokasyon ve kişi hedefleme yapıldı (PR birleşince migration uygulanır; oturumlu panelde denenmedi). Kalanlar: arşivdeki dosyaların silinmesi (saklama süresi KVKK kararı), zararlı yazılım taraması ve kota (kişi belgeleriyle ortak), DOCX desteği, sürüm karşılaştırma.
+- Evrak kütüphanesi ilk parça yapıldı. Bölüm, lokasyon ve kişi hedefleme yapıldı (canlıda; oturumlu panelde denenmedi). Firma verisi kopyasında evrakın kimlere gösterildiği yok. Kalanlar: arşivdeki dosyaların silinmesi (saklama süresi KVKK kararı), zararlı yazılım taraması ve kota (kişi belgeleriyle ortak), DOCX desteği, sürüm karşılaştırma.
 - Evrak okundu/onay kayıtlarının saklama süresi (kişisel veri) KVKK avukatına sorulacak.
 - Masraf ilk parça yapıldı (şablon). Kalanlar: tür başına limit ve bütçe, KDV ayrımı, çoklu fiş, döviz, ödeme görevi (firma akışa ekler), muhasebe ya da bordro dışa aktarma, harcama kart/avans mahsubu.
 - Süreçler (işe giriş/çıkış listeleri) ilk parça yapıldı. Kalanlar: görev yorumu, dış sistem adımları (hesap kapatma, bordro bildirimi), mobilde Görevlerim ekranı.
