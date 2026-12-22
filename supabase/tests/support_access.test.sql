@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(66);
+select plan(68);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-a000-0000000058a0', 'sa-owner-a@example.invalid', '{"full_name":"Selin Aydın"}'),
@@ -50,11 +50,11 @@ insert into public.employee_personal (employee_id, mobile_phone, city)
   on conflict (employee_id) do update set city = excluded.city;
 insert into public.flows (tenant_id, name) values (pg_temp.tid('sa-test-a'), 'Avans'), (pg_temp.tid('sa-test-a'), 'Malzeme');
 insert into public.flow_versions (tenant_id, flow_id, status, version, definition)
-  select tenant_id, id, 'published', 1, case name when 'Avans' then '{"nodes":{"m":{"type":"read","source":"salary","fields":{"n":"net"}}}}'
-    else '{"nodes":{"m":{"type":"read","source":"employee","fields":{"n":"title"}}}}' end::jsonb
+  select tenant_id, id, 'published', 1, case name when 'Avans' then '{"form":{"fields":[{"key":"amt","type":"money","label":"Tutar"}]},"nodes":{"m":{"type":"read","source":"salary","fields":{"n":"net"}}}}'
+    else '{"form":{"fields":[{"key":"amt","type":"money","label":"Tutar"}]},"nodes":{"m":{"type":"read","source":"employee","fields":{"n":"title"}}}}' end::jsonb
   from public.flows where tenant_id = pg_temp.tid('sa-test-a');
 insert into public.flow_runs (tenant_id, flow_version_id, subject_employee_id, status, context)
-  select v.tenant_id, v.id, e.id, 'completed', '{"vars":{"half":15000}}' from public.flow_versions v
+  select v.tenant_id, v.id, e.id, 'completed', '{"input":{"amt":100},"vars":{"half":15000}}' from public.flow_versions v
   join public.employees e on e.tenant_id = v.tenant_id and e.employee_no = '2' where v.tenant_id = pg_temp.tid('sa-test-a');
 insert into public.flow_run_steps (tenant_id, run_id, seq, node_id, node_type, output)
   select tenant_id, id, 1, 'm', 'read', '{}' from public.flow_runs where tenant_id = pg_temp.tid('sa-test-a');
@@ -159,6 +159,7 @@ select throws_ok($$insert into public.role_assignments (tenant_id, user_id, role
 select is((select count(*)::int from public.flow_runs), 1, 'a request that read the salary is hidden');
 select is((select count(*)::int from public.flow_run_steps), 1, 'and its steps');
 select throws_ok($$select * from public.request_timeline(pg_temp.salary_run())$$, '42501', null, 'and its story');
+select is((select string_agg(flow_name, ',' order by flow_name) from public.money_request_report(pg_temp.tid('sa-test-a'), current_date - 2, current_date + 2)), 'Malzeme', 'the report of money requests leaves it out too');
 select matches(private.flow_simulate(pg_temp.flow('Avans'),
   '{"start":"m","nodes":{"m":{"type":"read","source":"salary","fields":{"n":"net"},"next":"e"},"e":{"type":"end","outcome":"completed"}}}', pg_temp.emp(), '{}', '{}') ->> 'error',
   'destek oturumunda', 'the test mode does not read a salary');
@@ -238,6 +239,14 @@ insert into auth.sessions (id, user_id, aal) values
 update public.tenants set owner_user_id = '00000000-0000-4000-a000-0000000058c1' where slug = 'sa-test-a';
 set local role authenticated;
 select ok(pg_temp.has('panel.access') and not pg_temp.has('employees.payroll.reveal'), 'a session closes what the person could see alone');
+reset role;
+insert into public.tenant_members (tenant_id, user_id) values (pg_temp.tid('sa-test-a'), '00000000-0000-4000-a000-0000000058c1') on conflict do nothing;
+insert into public.role_assignments (tenant_id, user_id, role_id, scope_type, scope_id)
+  select r.tenant_id, '00000000-0000-4000-a000-0000000058c1', r.id, 'department', d.id
+  from public.roles r join public.departments d on d.tenant_id = r.tenant_id
+  where r.tenant_id = pg_temp.tid('sa-test-a') and r.name = 'Bordro';
+set local role authenticated;
+select is_empty($$select * from public.employee_payroll(pg_temp.emp())$$, 'a scoped role of their own opens nothing more');
 
 select * from finish();
 rollback;

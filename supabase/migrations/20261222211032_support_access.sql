@@ -42,21 +42,35 @@ create unique index support_sessions_one_open on private.support_sessions (user_
 /** The caller's open support session (in this firm, or in any), else null. Checked on every call, so nothing has to expire it. */
 create function private.support_session_id(p_tenant_id uuid default null)
 returns uuid
-language sql stable security definer
+-- plpgsql: called per row, and its plans are kept between calls.
+language plpgsql stable security definer
 set search_path = ''
 as $$
-  select s.id
+declare
+  v_id uuid;
+begin
+  -- Most HQ requests have no open session: they stop here.
+  if auth.jwt() ->> 'aal' is distinct from 'aal2' or not exists (
+    select 1 from private.support_sessions s
+    where s.user_id = auth.uid() and s.ended_at is null and s.ends_at > now()
+      and (p_tenant_id is null or s.tenant_id = p_tenant_id)) then
+    return null;
+  end if;
+  select s.id into v_id
   from private.support_sessions s
   join public.tenants t on t.id = s.tenant_id
-  where (select auth.jwt() ->> 'aal') = 'aal2'
-    and s.user_id = (select auth.uid())
-    and s.auth_session_id::text = (select auth.jwt() ->> 'session_id')
+  where s.user_id = auth.uid()
+    and s.auth_session_id::text = auth.jwt() ->> 'session_id'
     and s.ended_at is null and s.ends_at > now()
     and (p_tenant_id is null or s.tenant_id = p_tenant_id)
     and t.status in ('trial', 'active') and t.support_access_until > now()
-    and private.hq_has_permission('hq.tenants.access')
     -- Signing out of HQ ends it too.
-    and exists (select 1 from auth.sessions a where a.id = s.auth_session_id)
+    and exists (select 1 from auth.sessions a where a.id = s.auth_session_id);
+  if v_id is null or not private.hq_has_permission('hq.tenants.access') then
+    return null;
+  end if;
+  return v_id;
+end
 $$;
 
 create or replace function private.has_permission(p_tenant_id uuid, p_key text)
@@ -89,6 +103,37 @@ as $$
         )
     )
   end
+$$;
+
+/** Unchanged but for the session line: a scoped role of the HQ person's own opens nothing more. */
+create or replace function private.scoped_access(p_employee_id uuid, p_key text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.employees e
+    join public.tenants t on t.id = e.tenant_id and t.status in ('trial', 'active')
+    join public.positions p on p.id = e.position_id
+    left join public.teams tm on tm.id = p.team_id
+    join public.permissions pk on pk.key = p_key and pk.scopable
+    join public.role_assignments ra on ra.tenant_id = e.tenant_id and ra.user_id = (select auth.uid())
+      and ra.scope_type <> 'tenant'
+    join public.role_permissions rp on rp.role_id = ra.role_id and rp.permission_key = p_key
+    where e.id = p_employee_id
+      and ((select auth.jwt() ->> 'aal') is distinct from 'aal2' or private.support_session_id(e.tenant_id) is null)
+      and case ra.scope_type
+        when 'organization' then e.organization_id = ra.scope_id
+        when 'location' then coalesce(e.location_id, p.location_id) = ra.scope_id
+        when 'department' then ra.scope_id in (p.department_id, tm.department_id)
+        when 'team' then p.team_id = ra.scope_id
+        when 'own_team' then e.id in (select private.subordinates(e.tenant_id))
+        else false
+      end
+  )
 $$;
 
 create or replace function private.user_tenant_ids()
@@ -269,6 +314,54 @@ set search_path = ''
 as $$
   select exists (select 1 from public.flow_runs r join public.flow_versions v on v.id = r.flow_version_id
     where r.id = p_run_id and private.flow_reads_closed(v.definition))
+$$;
+
+/** Unchanged but for the session line: the outcome of a hidden run could give the closed value away. */
+create or replace function private.money_request_report(p_tenant_id uuid, p_from date, p_to date)
+returns table (employee_no text, full_name text, department text, flow_name text, detail text, field_label text,
+  amount numeric, state text, started_at timestamptz, ended_at timestamptz)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+begin
+  if not private.has_permission(p_tenant_id, 'flows.view') then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  return query
+  select e.employee_no, e.first_name || ' ' || e.last_name, d.name, f.name,
+    x.detail, m.v ->> 'label', x.amount,
+    case when r.status = 'completed' then r.outcome when r.status = 'running' then 'waiting' else r.status end,
+    r.started_at, r.ended_at
+  from public.flow_runs r
+  join public.flow_versions v on v.id = r.flow_version_id
+  join public.flows f on f.id = v.flow_id
+  cross join lateral jsonb_array_elements(v.definition -> 'form' -> 'fields') m(v)
+  cross join lateral (
+    -- Choices made in the form, such as the expense type.
+    select (select string_agg(r.context -> 'input' ->> (l.v ->> 'key'), ', ')
+        from jsonb_array_elements(v.definition -> 'form' -> 'fields') l(v) where l.v ->> 'type' = 'list') as detail,
+      (r.context -> 'input' ->> (m.v ->> 'key'))::numeric as amount
+    where m.v ->> 'type' = 'money' and jsonb_typeof(r.context -> 'input' -> (m.v ->> 'key')) = 'number'
+    union all
+    -- One row per expense line, in TL; a foreign amount is named next to the type.
+    select (i ->> 'category') || case when i ->> 'currency' = 'TRY' then ''
+        else ' (' || (i ->> 'amount') || ' ' || (i ->> 'currency') || ')' end, (i ->> 'total')::numeric
+    from jsonb_array_elements(case when m.v ->> 'type' = 'expense_lines'
+      then coalesce(r.context #> array['input', m.v ->> 'key', 'items'], '[]') else '[]' end) i
+  ) x
+  left join public.employees e on e.id = r.subject_employee_id
+  left join public.positions p on p.id = e.position_id
+  left join public.departments d on d.id = p.department_id
+  where r.tenant_id = p_tenant_id
+    and (private.support_session_id(p_tenant_id) is null or not private.support_hides_run(r.id))
+    and r.started_at >= p_from::timestamp at time zone 'Europe/Istanbul'
+    and r.started_at < (p_to + 1)::timestamp at time zone 'Europe/Istanbul'
+  order by r.started_at desc
+  limit 2000;
+end
 $$;
 
 create policy "support sees no run that read closed data" on public.flow_runs as restrictive for select to authenticated

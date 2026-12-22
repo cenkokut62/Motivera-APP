@@ -97,7 +97,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Lokasyon seçimi ve "Okumayana otomatik hatırlat" oturumlu panelde denenmedi.
 
 ## Doğrulanmamış (tarayıcıda ya da cihazda denenmedi)
-- Destek erişimi yalnızca örnek veriyle yerel önizlemede görüldü. Canlıda denenecek: firmanın erişimi açması, HQ'dan yeni sekmede giriş (sekmeler arası devir), oturumda değişiklik ve kaydı, firmanın kapatınca oturumun anında bitmesi, bildirim ve push.
+- Destek erişimi yalnızca örnek veriyle yerel önizlemede görüldü. Canlıda denenecek: firmanın erişimi açması, HQ'dan yeni sekmede giriş (sekmeler arası devir), oturumda değişiklik ve kaydı, firmanın kapatınca oturumun anında bitmesi, bildirim ve push. Destek oturumunda firma profili, denetim kayıtları, yönetmelikler, takvimler ve çalışan kartı sayfaları hiç açılmadı.
 - Ortak giriş ve kayıt yalnızca örnek oturumla yerel önizlemede görüldü. Canlıda denenecek: gerçek hesapla giriş, şifre sıfırlama e-postasındaki bağlantının `panel.motivera.app/sifre-yenile` adresine gitmesi, kayıt ve doğrulama e-postası.
 - Masraf: şablonun seçicideki görünüşü, gerçek oturumla çok satırlı ve dövizli talep, onay ekranı, fişi açma. Saatlik görevin canlıda kurları doldurduğu. Departman bütçesini kaydetme ve aşan talebin onay ekranı.
 - Yasal metinler sayfasının yeni tasarımı yalnızca geliştirme önizlemesinde görüldü; canlıda oturumlu panelde (yayınlama, sürüm geçmişi) denenmedi.
