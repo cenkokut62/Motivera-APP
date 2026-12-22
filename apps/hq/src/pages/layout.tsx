@@ -17,6 +17,7 @@ import {
 import {
   Building2,
   ChevronDown,
+  History,
   Package,
   LayoutDashboard,
   LogOut,
@@ -62,6 +63,13 @@ const NAV: {
   },
   { to: "/ekip", label: "HQ ekibi", icon: <Users />, permission: "hq.staff.view", group: "Ekip" },
   { to: "/roller", label: "Roller ve yetkiler", icon: <ShieldCheck />, group: "Ekip" },
+  {
+    to: "/denetim",
+    label: "Denetim kayıtları",
+    icon: <History />,
+    permission: "hq.staff.view",
+    group: "Ekip",
+  },
 ];
 
 /**
