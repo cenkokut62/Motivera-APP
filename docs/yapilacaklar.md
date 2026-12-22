@@ -46,7 +46,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 
 ## İlk müşteri verisinden önce (metinlerin verdiği sözler)
 - **Firma verisinin kopyası, denenmeyen:** Gerçek oturumla canlı indirme (Firma Sahibi, şifre ve Turnstile ile) denenmedi. ZIP tarayıcı belleğinde oluşur; bir firmanın dosyaları 1 GB'a yaklaşırsa sunucu görevine taşınmalı.
-- **Denetim ekranları:** HQ (`/firmalar/{id}/denetim`) ve firma paneli (`/{firma}/denetim`) yapıldı; ikisi de oturumlu görülmedi. Kalanlar: HQ'nun kendi kayıtları (`tenant_id` boş), HQ'da CSV, denetim kaydının saklama süresi. `audit.view` sahibi bazı tablolarda (rol, organizasyon, firma ayarı gibi) eski ve yeni değeri API'den okuyabilir; ekran istemez, sütun düzeyinde kapatmak değerlendirilmeli.
+- **Denetim ekranları:** HQ (`/firmalar/{id}/denetim`) ve firma paneli (`/{firma}/denetim`) yapıldı; ikisi de oturumlu görülmedi. Kalanlar: HQ'nun kendi kayıtları (`tenant_id` boş), HQ'da CSV, denetim kaydının saklama süresi. HQ ekibinden herkes, `hq.tenants.view` yetkisi olmasa da kayıt satırlarını (değerler hariç) API'den okuyabilir; HQ'nun kendi kayıtları ekranıyla birlikte daraltılmalı.
 - **Anonimleştirme, eski kayıtlar:** Anonimleştirme eski veritabanı yedeklerindeki ad ve iletişim bilgisini silmez (şifreli alanlar anahtar silindiği için açılamaz); 14 günü geçen yedekler silinmeli. Durum geçmişindeki eski HQ gerekçeleri de serbest metin olarak kalır.
 - **Anonimleştirme, denenmeyen:** Storage API ile gerçek dosya silme ve HQ düğmesi canlıda denenmedi (canlıda "Anonimleştirmeye hazır" firma yok).
 - **Ayrılan personelin saklama süresi:** `tenants.employee_retention_years` ayarı var, süre dolunca anonimleştiren görev yok.

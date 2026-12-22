@@ -62,7 +62,7 @@ Motivera APP; izin, talep, avans, duyuru, evrak, zimmet ve organizasyon şeması
   - Personel kartında takvim seçilebilir (`employees.work_calendar_id`); seçilmezse firmanın varsayılanı, firma hiç takvim tanımlamadıysa Pazartesi–Cuma 09:00–18:00 geçerlidir.
   - Firma kendi günlerini ekler veya resmi bir tatili çalışılan güne çevirir (`calendar_exceptions`; tüm takvimlere ya da tek takvime). Öncelik: takvimin kendi istisnası, firma geneli istisna, resmi tatil, haftalık program.
   - Sunucu fonksiyonları: `add_work_time` (iş saati SLA'ları için, §8.2) ve `add_work_days` (ör. P-16 "5 iş günü"). Yetki: `calendars.manage`; takvimleri firmanın tüm üyeleri okur.
-- **Denetim kaydı:** Kritik her işlem için kim, ne, ne zaman, eski ve yeni değer kaydedilir.
+- **Denetim kaydı:** Kritik her işlem için kim, ne, ne zaman, eski ve yeni değer kaydedilir. Personel verisi taşıyan tablolarda değer değil, yalnızca değişen alan adları yazılır. Eski ve yeni değerler API'den okunamaz (2026-12-22): ekranlar yalnızca alan adlarını ve kapsamı taşıyan `detail` sütununu görür, değerlere yalnızca veritabanı yöneticisi ulaşır.
 
 ### 2.1 Teknoloji yığını
 
