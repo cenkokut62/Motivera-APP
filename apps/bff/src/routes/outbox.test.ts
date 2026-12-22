@@ -57,6 +57,26 @@ describe("outbox delivery", () => {
     });
   });
 
+  it("links a ticket in HQ for the team and in the panel for the firm", async () => {
+    const calls: unknown[][] = [];
+    const sendMail = async (...a: unknown[]) => void calls.push(a);
+    const deps = { sendMail, sendSms: null, panelUrl: "https://p.test", hqUrl: "https://hq.test" };
+    const ticket = { id: "t1", number: 1042, tenantName: "Kaya Tekstil" };
+    for (const template of ["support_assigned", "support_reply"])
+      expect(await deliver({ ...row, template, ticket }, deps)).toEqual({ ok: true });
+    expect(calls.map((c) => c[2])).toEqual([
+      {
+        ticketNumber: "1042",
+        tenantName: "Kaya Tekstil",
+        actionUrl: "https://hq.test/destek/t1",
+      },
+      { ticketNumber: "1042", actionUrl: "https://p.test/kaya-tekstil/destek/t1" },
+    ]);
+    expect(await deliver({ ...row, template: "support_reply" }, deps)).toMatchObject({
+      final: true,
+    });
+  });
+
   it("sends the SMS text", async () => {
     const sendSms = vi.fn(async () => undefined);
     await deliver(

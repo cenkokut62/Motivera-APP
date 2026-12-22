@@ -228,7 +228,7 @@ export function AppShell({
           <header
             className={cn(
               card,
-              "sticky top-3 z-30 mx-3 mt-3 flex h-16 items-center gap-3 bg-background/85 px-3 backdrop-blur-md sm:px-4",
+              "sticky top-3 z-30 mx-3 mt-3 flex h-16 items-center gap-2 bg-background/85 px-3 backdrop-blur-md sm:gap-3 sm:px-4",
             )}
           >
             <D.Trigger asChild>
@@ -238,7 +238,7 @@ export function AppShell({
             </D.Trigger>
             <span className="lg:hidden">{mark}</span>
             <div className="hidden min-w-0 flex-1 sm:block">{topbar}</div>
-            <div className="ml-auto flex items-center gap-2">{actions}</div>
+            <div className="ml-auto flex items-center gap-1 sm:gap-2">{actions}</div>
           </header>
           <D.Portal>
             <D.Overlay className="mv-fade fixed inset-0 z-40 bg-[rgb(6_18_60/0.35)] backdrop-blur-[2px] lg:hidden" />

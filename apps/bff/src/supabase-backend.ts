@@ -792,7 +792,13 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
           id: string;
           channel: "email" | "sms";
           template: string;
-          data: { title?: string; report_id?: string } | null;
+          data: {
+            title?: string;
+            report_id?: string;
+            ticket_id?: string;
+            number?: number;
+            tenant_name?: string;
+          } | null;
           attempts: number;
           to_email: string | null;
           to_phone: string | null;
@@ -814,6 +820,13 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
         subjectName: r.subject_name,
         ...(r.data?.report_id && {
           report: { id: r.data.report_id, name: r.data.title ?? "Rapor" },
+        }),
+        ...(r.data?.ticket_id && {
+          ticket: {
+            id: r.data.ticket_id,
+            number: r.data.number ?? 0,
+            tenantName: r.data.tenant_name ?? "",
+          },
         }),
       }));
     },

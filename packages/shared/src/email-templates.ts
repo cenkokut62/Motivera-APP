@@ -289,6 +289,71 @@ Raporu aç: {{actionUrl}}
 
 Bu hatırlatmayı Raporlar sayfasındaki "Kayıtlı raporlarım" bölümünden kapatabilirsiniz.`,
   } satisfies EmailTemplate<"recipientName" | "reportName" | "actionUrl">,
+  support_assigned: {
+    name: "Destek kaydı atandı",
+    description:
+      "Yeni ya da devredilen destek kaydı bir HQ çalışanına atanınca ona gider. Konu ve mesaj metni içermez.",
+    placeholders: {
+      ticketNumber: { label: "Kayıt numarası", example: "1042" },
+      tenantName: { label: "Firma adı", example: "Kaya Tekstil" },
+      actionUrl: { label: "Kaydı açan HQ sayfası", example: "https://hq.motivera.app/destek/1f0c" },
+    },
+    subject: "Destek kaydı size atandı: #{{ticketNumber}}",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Bir destek kaydı size atandı</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba, {{tenantName}} firmasının #{{ticketNumber}} numaralı destek kaydı sizi bekliyor.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Kaydı aç</a>
+        </td></tr>`),
+    text: `Bir destek kaydı size atandı
+
+Merhaba, {{tenantName}} firmasının #{{ticketNumber}} numaralı destek kaydı sizi bekliyor.
+
+Kaydı aç: {{actionUrl}}`,
+  } satisfies EmailTemplate<"ticketNumber" | "tenantName" | "actionUrl">,
+  support_message: {
+    name: "Destek kaydına firma yazdı",
+    description:
+      "Firma, atanmış bir destek kaydına yazdığında ve mesaj beş dakika okunmadığında sorumlu kişiye gider. Mesaj metni içermez.",
+    placeholders: {
+      ticketNumber: { label: "Kayıt numarası", example: "1042" },
+      tenantName: { label: "Firma adı", example: "Kaya Tekstil" },
+      actionUrl: { label: "Kaydı açan HQ sayfası", example: "https://hq.motivera.app/destek/1f0c" },
+    },
+    subject: "Yeni mesaj: destek kaydı #{{ticketNumber}}",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Firma yanıt yazdı</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba, {{tenantName}} firması #{{ticketNumber}} numaralı destek kaydına yazdı.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Mesajı oku</a>
+        </td></tr>`),
+    text: `Firma yanıt yazdı
+
+Merhaba, {{tenantName}} firması #{{ticketNumber}} numaralı destek kaydına yazdı.
+
+Mesajı oku: {{actionUrl}}`,
+  } satisfies EmailTemplate<"ticketNumber" | "tenantName" | "actionUrl">,
+  support_reply: {
+    name: "Destek yanıtı",
+    description:
+      "Motivera destek ekibi yanıt yazdığında ve mesaj beş dakika okunmadığında kaydı açan kişiye gider. Mesaj metni içermez.",
+    placeholders: {
+      ticketNumber: { label: "Kayıt numarası", example: "1042" },
+      actionUrl: {
+        label: "Kaydı açan panel sayfası",
+        example: "https://panel.motivera.app/kaya-tekstil/destek/1f0c",
+      },
+    },
+    subject: "Destek kaydınıza yanıt geldi: #{{ticketNumber}}",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Destek kaydınıza yanıt geldi</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba, Motivera destek ekibi #{{ticketNumber}} numaralı kaydınıza yanıt yazdı.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Yanıtı oku</a>
+        </td></tr>`),
+    text: `Destek kaydınıza yanıt geldi
+
+Merhaba, Motivera destek ekibi #{{ticketNumber}} numaralı kaydınıza yanıt yazdı.
+
+Yanıtı oku: {{actionUrl}}`,
+  } satisfies EmailTemplate<"ticketNumber" | "actionUrl">,
 } as const;
 
 export type EmailTemplateKey = keyof typeof EMAIL_TEMPLATES;
