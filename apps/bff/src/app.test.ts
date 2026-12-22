@@ -53,6 +53,16 @@ it("GET /health returns ok", async () => {
   expect(await res.json()).toEqual({ ok: true });
 });
 
+it("sends the security headers and keeps the approval page's own referrer policy", async () => {
+  const { app } = setup();
+  const res = await app.request("/health");
+  expect(res.headers.get("strict-transport-security")).toBe("max-age=31536000");
+  expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+  expect(res.headers.get("x-frame-options")).toBe("SAMEORIGIN");
+  const page = await app.request("/v1/approval/some-token");
+  expect(page.headers.get("referrer-policy")).toBe("no-referrer");
+});
+
 describe("POST /v1/signup", () => {
   it("creates the user and tenant with normalized data", async () => {
     const { app, backend } = setup();

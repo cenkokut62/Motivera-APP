@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { secureHeaders } from "hono/secure-headers";
 import type { SendMail } from "./mail";
 import { type AccountsBackend, accountsRoutes } from "./routes/accounts";
 import { type AuthBackend, authRoutes, tenantPublicRoutes } from "./routes/auth";
@@ -55,6 +56,14 @@ export interface AppDeps {
 export function createApp(deps: AppDeps) {
   const app = new Hono();
   const hqUrl = deps.hqUrl ?? "https://hq.motivera.app";
+
+  app.use(
+    secureHeaders({
+      strictTransportSecurity: "max-age=31536000",
+      // The approval link page sets its own no-referrer (token in the URL); a value here would replace it.
+      referrerPolicy: false,
+    }),
+  );
 
   app.get("/health", (c) => c.json({ ok: true }));
 

@@ -53,7 +53,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - **Ayrılan personelin saklama süresi:** `tenants.employee_retention_years` ayarı var, süre dolunca anonimleştiren görev yok.
 - **Yedek:** Otomatik yedek yok, son elle alınan yedek 2026-12-14 tarihli. Düzenli yedek, 14 günü geçen yedeğin silinmesi ve geri yükleme denemesi gerekli.
 - **Yurt dışı aktarım:** Supabase, Hostinger, Resend, Cloudflare, Expo ve Polar için sözleşme ve KVKK m.9 dayanağı belgelenmeli.
-- **Güvenlik başlıkları:** Canlı sitelerde HSTS, X-Frame-Options, X-Content-Type-Options ve Referrer-Policy yok (2026-12-22'de ölçüldü).
+- **Güvenlik başlıkları:** HSTS, X-Content-Type-Options, X-Frame-Options ve Referrer-Policy eklendi (2026-12-22); dağıtımdan sonra dört canlı adreste ölçülmeli. Betik kaynaklarını sınırlayan Content-Security-Policy yok (Turnstile, Polar ve Supabase adresleriyle ayrı çalışma ister).
 - **`security.txt`** 2027-12-01'de sona erer, tarih yenilenmeli; ilk dağıtımdan sonra canlı adreste açıldığı kontrol edilmeli.
 
 ## İzin
