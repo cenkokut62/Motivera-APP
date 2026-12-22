@@ -12,6 +12,7 @@ import { Link, useParams } from "react-router";
 import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 import { linkClass } from "../lib/ui";
+import { SupportAccessCard } from "./support-access";
 import { PANEL_HOST, STATUS, type Tenant, loadTenants } from "./tenants";
 
 interface OldSlug {
@@ -52,7 +53,7 @@ async function load(id: string): Promise<Data | null> {
   return { tenant, profile: profile.data, oldSlugs: old.data, logo: signed?.signedUrl };
 }
 
-/** /firmalar/:tenantId — everything HQ knows about one firm, read only. Status changes stay in the list's side panel. */
+/** /firmalar/:tenantId — everything HQ knows about one firm, read only, and the way into its panel. Status changes stay in the list's side panel. */
 export function TenantDetailPage() {
   const hq = useHq();
   const { tenantId = "" } = useParams();
@@ -167,6 +168,9 @@ function Detail({ tenant, profile, oldSlugs, logo }: Data) {
           </Item>
         </dl>
       </section>
+      {(tenant.status === "trial" || tenant.status === "active") && (
+        <SupportAccessCard tenantId={tenant.id} tenantName={tenant.name} />
+      )}
       {oldSlugs.length > 0 && (
         <section
           aria-labelledby="eski-adresler"

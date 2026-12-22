@@ -118,6 +118,10 @@ export const HQ_PERMISSIONS = {
     module: "tenants",
     label: "Firma durumunu değiştir (deneme uzatma, aktifleştirme, kilit)",
   },
+  "hq.tenants.access": {
+    module: "tenants",
+    label: "Firmanın paneline gir (firma destek erişimini açtıysa, gerekçeyle, kayıt altında)",
+  },
   "hq.plans.manage": {
     module: "plans",
     label: "Paketleri ve fiyatları yönet",

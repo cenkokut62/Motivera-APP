@@ -1,7 +1,7 @@
 ---
 title: Teslimat ve İade Koşulları
-version: 1.3
-updated: 22 Aralık 2026
+version: 1.4
+updated: 23 Aralık 2026
 ---
 
 Bu sayfa, Motivera aboneliğinin nasıl teslim edildiğini, nasıl iptal edildiğini ve hangi durumda iade yapıldığını açıklar. Satın almanın tüm koşulları [Mesafeli Satış Sözleşmesi](/mesafeli-satis-sozlesmesi)'ndedir.

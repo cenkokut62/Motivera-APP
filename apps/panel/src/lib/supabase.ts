@@ -1,12 +1,25 @@
-import { createClient } from "@supabase/supabase-js";
+import { type Session, type User, createClient } from "@supabase/supabase-js";
+import { supportMode } from "./support-mode";
 
 // Publishable key only (CLAUDE.md rule 3). The session lives in localStorage (cookie policy lists the key).
 export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-  // E-mail links carry a token_hash that a page verifies on a click, never a session in the URL.
-  { auth: { detectSessionInUrl: false } },
+  supportMode
+    ? // The handed-over token alone: no refresh token, and supabase.auth is closed (use currentSession).
+      { accessToken: () => Promise.resolve(supportMode!.token) }
+    : // E-mail links carry a token_hash that a page verifies on a click, never a session in the URL.
+      { auth: { detectSessionInUrl: false } },
 );
+
+/** The signed-in person and their token; in a support session both come from the handed-over token. */
+export async function currentSession(): Promise<Pick<Session, "access_token" | "user"> | null> {
+  if (!supportMode) return (await supabase.auth.getSession()).data.session;
+  const body = supportMode.token.split(".")[1]!.replace(/-/g, "+").replace(/_/g, "/");
+  const bytes = Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
+  const claims = JSON.parse(new TextDecoder().decode(bytes)) as User & { sub: string };
+  return { access_token: supportMode.token, user: { ...claims, id: claims.sub } };
+}
 
 export const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY ?? "";
 

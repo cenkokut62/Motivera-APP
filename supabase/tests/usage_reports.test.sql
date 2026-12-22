@@ -48,8 +48,8 @@ from (values
   ('70000000-0000-4000-a000-0000000053a1', 'completed', 'approved', '{"input": {"tarih": {"from": "2026-03-30", "to": "2026-04-03"}}, "params": {}, "vars": {"gun": 5, "cakisma": 0}}', '2026-03-20 09:00+03', '2026-03-21 09:00+03'),
   ('70000000-0000-4000-a000-0000000053a1', 'completed', 'rejected', '{"input": {"tarih": {"from": "2026-04-06", "to": "2026-04-07"}}, "params": {}, "vars": {"gun": 2, "cakisma": 0}}', '2026-03-20 09:00+03', '2026-03-21 09:00+03'),
   ('70000000-0000-4000-a000-0000000053a1', 'waiting', null, '{"input": {"tarih": {"from": "2026-04-08", "to": "2026-04-08"}}, "params": {}, "vars": {"gun": 1, "cakisma": 0}}', '2026-03-20 09:00+03', null),
-  ('70000000-0000-4000-a000-0000000053a2', 'completed', 'approved', '{"input": {"tur": "Yemek", "tarih": "2026-03-31", "tutar": 450.5}, "params": {}, "vars": {}}', '2026-04-01 00:30+03', '2026-04-02 09:00+03'),
-  ('70000000-0000-4000-a000-0000000053a2', 'waiting', null, '{"input": {"tur": "Ulaşım", "tarih": "2026-04-02", "tutar": 90}, "params": {}, "vars": {}}', '2026-04-30 23:30+03', null)
+  ('70000000-0000-4000-a000-0000000053a2', 'completed', 'approved', '{"input": {"masraflar": {"items": [{"category": "Yemek", "currency": "TRY", "amount": 450.5, "total": 450.5}]}}, "params": {}, "vars": {}}', '2026-04-01 00:30+03', '2026-04-02 09:00+03'),
+  ('70000000-0000-4000-a000-0000000053a2', 'waiting', null, '{"input": {"masraflar": {"items": [{"category": "Ulaşım", "currency": "TRY", "amount": 90, "total": 90}]}}, "params": {}, "vars": {}}', '2026-04-30 23:30+03', null)
 ) r(ver, status, outcome, ctx, started, ended);
 
 set local role authenticated;
@@ -69,7 +69,7 @@ select throws_ok($$select * from public.money_request_report(pg_temp.tid('ur-tes
 
 select pg_temp.as_user('00000000-0000-4000-a000-0000000053a0');
 select results_eq($$select detail, field_label, amount, state from public.money_request_report(pg_temp.tid('ur-test-a'), '2026-04-01', '2026-04-30')$$,
-  $$values ('Ulaşım', 'Tutar', 90::numeric, 'waiting'), ('Yemek', 'Tutar', 450.5, 'approved')$$,
+  $$values ('Ulaşım', 'Masraflar', 90::numeric, 'waiting'), ('Yemek', 'Masraflar', 450.5, 'approved')$$,
   'money requests with type, amount and state; both ends of the range in Istanbul time');
 select is_empty($$select 1 from public.money_request_report(pg_temp.tid('ur-test-a'), '2026-05-01', '2026-05-31')$$, 'none in another month');
 

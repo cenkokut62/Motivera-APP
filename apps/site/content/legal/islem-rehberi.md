@@ -1,7 +1,7 @@
 ---
 title: İşlem Rehberi
-version: 1.3
-updated: 22 Aralık 2026
+version: 1.4
+updated: 23 Aralık 2026
 ---
 
 Bu rehber, Motivera'ya kayıt olurken ve abonelik satın alırken hangi adımlardan geçtiğinizi ve sözleşmenin nasıl saklandığını açıklar.

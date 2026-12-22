@@ -10,6 +10,13 @@ const row = (over: Partial<AuditRow>): AuditRow => ({
   ...over,
 });
 
+describe("auditDetail", () => {
+  it("names the page a support session opened", () => {
+    const [e] = foldAudit([row({ action: "view", table_name: "panel_page", field: "roller" })]);
+    expect(auditDetail(e!)).toBe("Roller ve yetkiler");
+  });
+});
+
 describe("foldAudit", () => {
   it("joins the rows of one transaction only", () => {
     const out = foldAudit([
