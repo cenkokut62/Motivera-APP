@@ -5,6 +5,7 @@ import {
   cn,
   type BadgeTone,
   Button,
+  ConfirmDialog,
   DataTable,
   Field,
   Input,
@@ -93,7 +94,9 @@ async function loadTenants(): Promise<Tenant[]> {
     supabase.rpc("hq_setup_progress"),
   ]);
   if (tenants.error) throw tenants.error;
-  const ownerIds = [...new Set((tenants.data ?? []).map((t) => t.owner_user_id as string))];
+  const ownerIds = [
+    ...new Set((tenants.data ?? []).flatMap((t) => t.owner_user_id ?? [])),
+  ] as string[];
   const { data: profiles, error } = ownerIds.length
     ? await supabase
         .from("user_profiles")
@@ -118,7 +121,8 @@ async function loadTenants(): Promise<Tenant[]> {
       status: t.status as Status,
       trialEndsAt: t.trial_ends_at,
       createdAt: t.created_at,
-      ownerName: owner?.full_name ?? owner?.email ?? "Bilinmiyor",
+      ownerName:
+        t.status === "anonymized" ? "Silindi" : (owner?.full_name ?? owner?.email ?? "Bilinmiyor"),
       ownerEmail: owner?.email ?? "",
       members: memberCount.get(t.id) ?? 0,
       setupDone: setupById.get(t.id)?.done ?? 0,
@@ -404,6 +408,9 @@ function TenantSheet({
           {hq.permissions.has("hq.tenants.manage") && tenant.status !== "anonymized" && (
             <StatusForm tenant={tenant} />
           )}
+          {hq.permissions.has("hq.tenants.manage") && tenant.status === "anonymization_ready" && (
+            <AnonymizeSection tenant={tenant} />
+          )}
 
           <section className="flex flex-col gap-3">
             <h3 className="font-heading text-sm font-semibold">Durum geçmişi</h3>
@@ -438,6 +445,120 @@ function TenantSheet({
         </>
       )}
     </Sheet>
+  );
+}
+
+const ANONYMIZE_ERRORS: Record<string, string> = {
+  "42501": "Bu işlem için yetkiniz yok.",
+  "22023": "Firmanın durumu veya adı değişmiş. Sayfayı yenileyip tekrar deneyin.",
+  "55000": "Firmanın Polar aboneliği sürüyor. Önce aboneliği Polar'da sonlandırın.",
+};
+
+/** Deletes the firm's data for good (doc §14.3); offered only after 30 locked days. */
+function AnonymizeSection({ tenant }: { tenant: Tenant }) {
+  const { refresh } = useHq();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [reason, setReason] = useState("");
+  const [errors, setErrors] = useState<{ name?: string; reason?: string }>({});
+  const [alert, setAlert] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  function show() {
+    setName("");
+    setReason("");
+    setErrors({});
+    setAlert(null);
+    setOpen(true);
+  }
+
+  async function submit() {
+    const next = {
+      name: name.trim() === tenant.name.trim() ? undefined : "Firma adını aynen yazın",
+      reason: reason.trim().length < 3 ? "Gerekçe yazın (en az 3 karakter)" : undefined,
+    };
+    setErrors(next);
+    if (next.name || next.reason) return;
+    setBusy(true);
+    const { error } = await supabase.rpc("hq_anonymize_tenant", {
+      p_tenant_id: tenant.id,
+      p_confirm_name: name.trim(),
+      p_reason: reason.trim(),
+    });
+    setBusy(false);
+    if (error)
+      return setAlert(
+        ANONYMIZE_ERRORS[error.code] ?? "Firma anonimleştirilemedi, hiçbir veri silinmedi.",
+      );
+    setOpen(false);
+    refresh();
+    toast.success("Firma anonimleştirildi");
+  }
+
+  return (
+    <section className="flex flex-col gap-4 rounded-card border border-danger/30 px-4 py-4">
+      <div>
+        <h3 className="font-heading text-sm font-semibold">Firmayı anonimleştir</h3>
+        <p className="text-[13px] text-foreground-muted">
+          30 günlük kilitli dönem doldu. Firmanın verisi kalıcı olarak silinir.
+        </p>
+      </div>
+      <div className="flex justify-end">
+        <Button variant="danger" onClick={show}>
+          Anonimleştir…
+        </Button>
+      </div>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={(o) => !busy && setOpen(o)}
+        title={`${tenant.name} anonimleştirilsin mi?`}
+        description="Bu işlem geri alınamaz."
+        points={[
+          "Personel, talepler, izinler, duyurular, evraklar ve kayıt bilgileri silinir.",
+          "Başka firması olmayan kişilerin giriş hesapları silinir.",
+          "Yüklenen dosyalar bir sonraki saatlik çalışmada silinir.",
+          "Durum geçmişi ve ödeme bağlantısı kalır; firma adı ve adresi de kaldırılır.",
+        ]}
+        acknowledge="Firmanın istediği veri kopyası teslim edildi veya kopya istenmedi"
+        confirmLabel="Kalıcı olarak anonimleştir"
+        busy={busy}
+        onConfirm={submit}
+      >
+        <div className="flex flex-col gap-4">
+          {alert && <Alert>{alert}</Alert>}
+          <Field
+            label="Firma adı"
+            error={errors.name}
+            hint={`Onaylamak için "${tenant.name}" yazın.`}
+          >
+            {(p) => (
+              <Input
+                {...p}
+                autoComplete="off"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            )}
+          </Field>
+          <Field
+            label="Gerekçe"
+            error={errors.reason}
+            hint="Geçmişte kalır. Kişi veya firma adı yazmayın."
+          >
+            {(p) => (
+              <Textarea
+                {...p}
+                rows={2}
+                maxLength={500}
+                placeholder="Örn. 30 günlük süre doldu, ödeme gelmedi"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
+            )}
+          </Field>
+        </div>
+      </ConfirmDialog>
+    </section>
   );
 }
 

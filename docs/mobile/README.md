@@ -51,7 +51,7 @@ Kodda kiracı `tenant`, arayüzde "Firma".
 
 | Tablo | Mobilden erişim | Not |
 | --- | --- | --- |
-| `tenants` (`id`, `name`, `slug`, `status`, `owner_user_id`, `trial_ends_at`, `created_at`) | Okuma (yalnızca üyesi olunan firmalar) | Yazma yok. `status`: `trial`, `active`, `locked`, `anonymization_ready`, `anonymized` |
+| `tenants` (`id`, `name`, `slug`, `status`, `owner_user_id`, `trial_ends_at`, `created_at`) | Okuma (yalnızca üyesi olunan firmalar) | Yazma yok. `status`: `trial`, `active`, `locked`, `anonymization_ready`, `anonymized`. `owner_user_id` yalnızca `anonymized` firmada boştur |
 | `tenant_members` (`tenant_id`, `user_id`, `created_at`) | Okuma (yalnızca kendi firmalarının üyelikleri) | Mobilde yazma yok (web panelinde `members.remove` ile silinir) |
 | `user_profiles` (`user_id`, `email`, `full_name`, `activated`) | Okuma (kendi profili; `members.view` varsa firmadaki kişiler) | `auth.users`'tan tetikleyiciyle kopyalanır, yazma yok. `activated = false`: hesap henüz şifre belirlemedi |
 | `permissions` (`key`, `module`) | Okuma (tüm katalog) | Anahtarlar İngilizce (`roles.view`); Türkçe etiketler `packages/shared/src/permissions.ts` içinde |
@@ -289,6 +289,8 @@ Taleplerim (`my_requests`, her satırda `request_timeline` geçmişi), Yeni tale
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-22** — Firma anonimleştirme: `tenants.owner_user_id` artık boş olabilir (yalnızca `status = 'anonymized'`). Anonimleştirilen firmanın üyelikleri silinir, yalnızca o firmaya bağlı hesaplar kapanır; mobil bu durumda oturumu kapatıp giriş ekranına dönmeli. Geriye uyumlu.
 
 - **2026-12-22** — Raporlar: `rpc('employee_report')`, `rpc('leave_report')`, `rpc('document_ack_report')` (hepsi `{p_tenant_id}`; yetki gerekir, yalnızca okuma). Mobilde ekran önerilmez. Geriye uyumlu.
 
