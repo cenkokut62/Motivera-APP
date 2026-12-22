@@ -199,6 +199,16 @@ Onay yorumları geçmişte yoktur (yalnızca onaylayıcılar ve `flows.view` sah
 
 `rpc('employee_leave', { p_employee_id })` kişinin izin durumunu tek satır döner (kendi kartı ya da `employees.leave.view` yetkisi; aksi `42501`): `balance` (kalan gün), `accrued` (hak edilen), `adjusted` (başlangıç ve düzeltmeler), `used` (kullanılan), `annual_days` (bir sonraki yıl dönümünde kazanılacak gün), `next_accrual_on`, `hire_date`. Gün sayıları ondalıklı olabilir (yarım gün: 0,5). `hire_date` boşsa hakediş hesaplanmaz, `accrued` 0 gelir; uygulama "işe giriş tarihi girilmemiş" demeli. Hesap kuralı: karar dokümanı §10. İzin talebi `request_flows` içinde "Yıllık izin talebi" akışıyla gelir (firma şablonu kopyalayıp yayınladıysa): form alanları `tarih` (`date_range`, `{from, to}`), `sure` (`list`: `"Tam gün"` ya da `"Yarım gün"`) ve isteğe bağlı `aciklama`. Yarım gün tek bir tarih ister. Sunucu doğrular, kural ihlalinde talep reddedilir (`my_requests` → Reddedildi; nedeni `request_timeline` içindeki `rules_failed` olayının `violations` listesinde: "Kalan izin yeterli", "Seçilen tarihlerde iş günü var" gibi). Gün sayımı ve bakiye sunucudadır; mobil yalnızca önizleme için `employee_leave` bakiyesini gösterebilir. Onaylanınca `leave_entries` içine `used` satırı düşer ve `employee_leave.balance` azalır. Kayıt geçmişi için `leave_entries` okunur (yukarıdaki tablo).
 
+### Duyurular
+
+Firma duyurusu (yayınla + okundu onayı). Tümü RPC; tablolara doğrudan erişim yok (yönetici dışında).
+
+- `rpc('my_announcements', { p_tenant_id })` → benim duyurularım (yayında olanlar, yeniden eskiye, en çok 100): `id`, `title`, `published_at`, `require_ack`, `read_at`, `acked_at`. Metin yok.
+- `rpc('open_announcement', { p_id })` → tek satır: liste alanları + `body`. Çağrı duyuruyu okundu yapar (`read_at`) ve ilgili bildirimi okundu işaretler. Alıcı değilsen `42501`.
+- `rpc('ack_announcement', { p_id })` → "Okudum, anladım". Yalnızca `require_ack = true` duyurularda; değilse `42501`. Tekrar çağrı zararsızdır.
+- Bildirim: `notifications.kind = 'announcement'`, `data: { title, announcement_id }`. Push başlığı "Yeni duyuru", gövdesi duyuru başlığıdır; `data.kind = 'announcement'` gelir, `runId` null'dır. Dokununca duyuru listesi/ilgili duyuru açılmalı (`announcement_id` bildirim satırındadır).
+- Yönetici işlemleri (`announcements.manage`): `save_announcement`, `publish_announcement`, `archive_announcement`, `list_announcements`, `announcement_report`; mobil gerektirmez, web panelindedir.
+
 ### Bildirimler
 
 `notifications` (`id`, `tenant_id`, `employee_id`, `kind`, `run_id`, `data`, `created_at`, `read_at`): kişi yalnızca kendi satırlarını okur ve yalnızca `read_at` alanını günceller (`update({ read_at: new Date().toISOString() }).eq('id', id)`). Liste `created_at desc`; okunmamış sayısı `read_at is null`; canlı güncelleme Supabase Realtime `postgres_changes` (tablo `notifications`). Satırlar 90 gün sonra, okunmuşlar 30 gün sonra silinir. Her satırın `data` alanında `flow_name` ve `subject_name` (talep eden) bulunur; metni istemci üretir:
@@ -247,6 +257,8 @@ Taleplerim (`my_requests`, her satırda `request_timeline` geçmişi), Yeni tale
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama ve şifre sıfırlama e-postalarındaki bağlantılar `panel.motivera.app/{slug}/dogrula` ve `/sifre-yenile` sayfalarına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-22** — Duyurular (ilk parça): `my_announcements`, `open_announcement`, `ack_announcement` RPC'leri, `notifications.kind = 'announcement'` ve push (yukarıda, "Duyurular"). Geriye uyumlu.
 
 - **2026-12-22** — İzin takvimi (F4.3): yeni RPC `leave_calendar(p_tenant_id, p_from, p_to)` (en çok 93 gün; satırlar: `employee_id`, `full_name`, `from_date`, `to_date`, `half`, `pending`, `run_id`; yalnızca görebildiğin kişiler, çalışan kendi iznini görür). İzin talebi şablonuna çakışma kuralı eklendi: aynı tarihlere başka açık ya da onaylı talep varsa talep reddedilir (`request_timeline` `rules_failed` içinde "Aynı tarihlerde başka izin talebi yok"). Geriye uyumlu.
 

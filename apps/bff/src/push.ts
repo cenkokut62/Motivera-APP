@@ -48,6 +48,7 @@ const TEXT: Record<string, (flow: string, d: { decision?: string }) => [string, 
   exception_offered: (f) => ["İstisna isteyebilirsiniz", f],
   rules_rejected: (f) => ["Talebiniz şartlar nedeniyle reddedildi", f],
   flow_failed: (f) => ["Bir akış durdu", f],
+  announcement: (t) => ["Yeni duyuru", t],
   test: () => ["Deneme bildirimi", "Motivera bildirimleri bu cihazda çalışıyor"],
 };
 

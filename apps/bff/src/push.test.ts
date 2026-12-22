@@ -19,6 +19,7 @@ describe("push", () => {
       "Avans talebi",
     ]);
     expect(pushText("test", "x", {})?.[0]).toBe("Deneme bildirimi");
+    expect(pushText("announcement", "Toplantı", {})).toEqual(["Yeni duyuru", "Toplantı"]);
     expect(pushText("nope", "x", {})).toBeNull();
   });
 

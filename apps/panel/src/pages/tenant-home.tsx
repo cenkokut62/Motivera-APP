@@ -19,6 +19,7 @@ import {
 import {
   CalendarDays,
   CalendarRange,
+  Megaphone,
   CheckCheck,
   ClipboardList,
   ChevronDown,
@@ -62,6 +63,7 @@ const NAV: NavEntry[] = [
   { to: "", label: "Genel bakış", icon: <LayoutDashboard />, group: "" },
   { to: "talepler", label: "Taleplerim", icon: <ClipboardList />, group: "" },
   { to: "onaylar", label: "Onay kutusu", icon: <CheckCheck />, group: "" },
+  { to: "duyurular", label: "Duyurular", icon: <Megaphone />, group: "" },
   {
     to: "personel",
     label: "Personel",
