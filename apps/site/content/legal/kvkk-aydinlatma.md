@@ -42,7 +42,7 @@ Bu metin yalnızca bilgilendirme amaçlıdır; bir onay veya rıza beyanı deği
 
 ## 4. Verilerin toplanma yöntemi
 
-Verileriniz; kayıt formu, web paneli kullanımı, e-posta ve destek yazışmaları, çerezler ve benzeri teknolojiler yoluyla elektronik ortamda toplanır. Çerezler ve benzeri teknolojiler için [Çerez Politikamıza](/cerez-politikasi) bakınız.
+Verileriniz; kayıt formu, web paneli kullanımı, e-posta ve destek yazışmaları, çerezler ve benzeri teknolojiler yoluyla elektronik ortamda, tamamen veya kısmen otomatik yollarla toplanır. Çerezler ve benzeri teknolojiler için [Çerez Politikamıza](/cerez-politikasi) bakınız.
 
 ## 5. Verilerin aktarılması
 
@@ -53,7 +53,7 @@ Verileriniz, yukarıdaki amaçlarla sınırlı olarak şu alıcı gruplarına ak
 - **Yetkili kamu kurum ve kuruluşları, yargı mercileri:** mevzuattan doğan yükümlülükler çerçevesinde.
 - **Profesyonel danışmanlar:** hukuk, mali müşavirlik, denetim gibi hizmet alınan kişiler; gizlilik yükümlülüğü altında.
 
-Yukarıdaki hizmet sağlayıcıların bir kısmı verileri Türkiye dışında işleyebilir. Yurt dışına aktarım, 6698 sayılı Kanun'un 9. maddesine (2 Mart 2024 tarihli 7499 sayılı Kanun ile değişik hali) uygun olarak yapılır: önce yeterlilik kararına; bu yoksa Kurulca ilan edilen standart sözleşme, bağlayıcı şirket kuralları veya yazılı taahhütname gibi uygun güvencelere; bunlar da yoksa yalnızca arızi nitelikteki, kanunda sayılan hallere dayanılır. Hangi sağlayıcı için hangi dayanağın kullanıldığını kvkk@motivera.app adresinden öğrenebilirsiniz. Standart sözleşmeye dayanılması halinde sözleşme, imzalanmasından itibaren beş iş günü içinde Kişisel Verileri Koruma Kurumu'na bildirilir.
+Yukarıdaki hizmet sağlayıcıların bir kısmı verileri Türkiye dışında işleyebilir. Yurt dışına aktarım, 6698 sayılı Kanun'un 9. maddesine (2 Mart 2024 tarihli 7499 sayılı Kanun ile değişik hali) tabidir. Kanuna göre aktarım önce yeterlilik kararına; bu yoksa Kurulca ilan edilen standart sözleşme, bağlayıcı şirket kuralları veya yazılı taahhütname gibi uygun güvencelere; bunlar da yoksa yalnızca arızi nitelikteki, kanunda sayılan hallere dayanılır. Sağlayıcı bazında dayanağın belgelenmesi sürmektedir; güncel durum [Güven Merkezi](/guven-merkezi)'nde yazılıdır. Standart sözleşmeye dayanılması halinde sözleşme, imzalanmasından itibaren beş iş günü içinde Kişisel Verileri Koruma Kurumu'na bildirilir.
 
 ## 6. Saklama süresi
 
@@ -61,7 +61,7 @@ Verileriniz, işleme amacının gerektirdiği süre boyunca ve yasal saklama sü
 
 | Veri | Süre |
 |---|---|
-| Hesap ve kayıt verileri | Hesap açık olduğu sürece. Abonelik veya deneme sona erince 30 günlük kilitli dönem uygulanır, ardından firma verisi anonimleştirilir; kayıt kontrolü verileri bu sırada silinir |
+| Hesap ve kayıt verileri | Hesap açık olduğu sürece. Abonelik veya deneme sona erince 30 günlük kilitli dönem uygulanır, ardından firma verisi anonimleştirilir; kayıt kontrolü verileri de bu kapsamda silinir |
 | Hatalı giriş sayacı | Başarılı girişte hemen, aksi halde 30 gün hareketsizlikten sonra silinir |
 | Geçici giriş ve şifre yenileme kodları | Kodun kendisi saklanmaz; özeti kullanıldığında veya süresi dolduktan sonra günlük temizlikte silinir |
 | Panel ve uygulama bildirimleri | 90 gün; okunduysa 30 gün |
@@ -89,7 +89,10 @@ haklarına sahipsiniz.
 Taleplerinizi, Veri Sorumlusuna Başvuru Usul ve Esasları Hakkında Tebliğ'e uygun olarak şu yollardan iletebilirsiniz:
 
 - Yazılı ve ıslak imzalı olarak: Patlangıç Mah. 334/1 (PTL) Sk. Kaya Suit Sitesi B Blok No: 13B İç Kapı No: 2 Fethiye / Muğla
-- E-posta ile: kvkk@motivera.app (hesabınızda kayıtlı e-posta adresinizden yazmanız kimliğinizi doğrulamayı kolaylaştırır)
+- E-posta ile: kvkk@motivera.app (bize daha önce bildirdiğiniz ve sistemimizde kayıtlı e-posta adresinizden)
+- Güvenli elektronik imza veya mobil imza ile imzalayarak: kvkk@motivera.app
+
+Kayıtlı bir e-posta adresiniz yoksa yazılı veya elektronik imzalı başvuru yolunu kullanın. Başvurular Türkçe yapılır.
 
 Tebliğ uyarınca başvuruda ad soyad, yazılı başvuruda imza, T.C. kimlik numarası (yabancılar için uyruk ve pasaport veya kimlik numarası), tebligata esas adres, varsa bildirime esas e-posta ve telefon ile talep konusu bulunur. Talebinizle ilgisi olmayan kişisel veri veya kimlik fotokopisi göndermeyin.
 

@@ -22,9 +22,8 @@ Motivera'yı Cera Bilgi ve İletişim Hizmetleri Limited Şirketi işletir. Şir
 | Giriş güvenliği | Tekrarlanan hatalı girişte hesap geçici olarak kilitlenir. Giriş ve kayıt formlarında bot koruması vardır. |
 | Geçici kodlar | İlk giriş ve şifre yenileme kodlarının kendisi değil, anahtarlı özeti saklanır; kodların süresi sınırlıdır. |
 | Motivera ekibi | Motivera'nın yönetim paneline iki adımlı doğrulama olmadan erişilemez. |
-| Bildirimler | Telefon bildirimlerinin metninde kişi adı ve form değeri yer almaz. |
+| Bildirimler | Motivera, telefon bildirimlerine kişi adı veya form değeri eklemez. Firmanın yazdığı duyuru, evrak ve görev başlıkları olduğu gibi görünür. |
 | Kayıtlar | Uygulama kayıtlarına kişisel veri yazılmaması kuraldır. |
-| Silme | Firma anonimleştirildiğinde şifreleme anahtarı silinir; şifreli alanlar bir daha açılamaz. |
 
 ## 3. Veriler nerede?
 
@@ -45,6 +44,7 @@ Karar verirken bilmeniz gerektiğini düşündüğümüz konular:
 - Bağımsız bir sızma testi henüz yaptırılmadı.
 - Veritabanı yedekleri şu an elle alınır; otomatik ve sürekli yedekleme planlanıyor.
 - Yurt dışındaki sağlayıcılar için aktarım dayanağının (standart sözleşme gibi) belgelenmesi sağlayıcı bazında değerlendiriliyor.
+- Firma hesabının anonimleştirilmesi bugün kendiliğinden işleyen bir adım değildir. Şifreli alanların ve firma anahtarının silinmesi hazırdır; diğer kişisel verilerin temizlenmesi geliştiriliyor. Bu tamamlanana kadar silme talepleri elle yürütülür.
 - Yüklenen dosyalarda zararlı yazılım taraması yoktur.
 - Belirli bir erişilebilirlik oranı (SLA) taahhüt edilmez.
 

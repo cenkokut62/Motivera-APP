@@ -58,7 +58,7 @@ Motivera, Firma Verisi'ne ilişkin bir kişisel veri ihlalini öğrendiğinde bu
 
 ## 7. Alt işleyenler ve yurt dışına aktarım
 
-7.1. Firma, Motivera'nın Kullanım Koşulları 5.4. maddesindeki tabloda yer alan alt işleyenleri kullanmasına genel olarak izin verir. Motivera, alt işleyenlere bu sözleşmedeki yükümlülüklerle uyumlu yükümlülükler getirir ve alt işleyenin eylemlerinden Firma'ya karşı sorumludur.
+7.1. Firma, Motivera'nın Kullanım Koşulları 5.4. maddesindeki tabloda yer alan alt işleyenleri kullanmasına genel olarak izin verir. Alt işleyenlerle ilişkide sağlayıcının veri işleme koşulları uygulanır; Motivera, bu koşulların bu sözleşmedeki yükümlülüklerle uyumunu gözetir ve alt işleyenin eylemlerinden Firma'ya karşı sorumludur.
 
 7.2. Listeye yeni bir alt işleyen eklenmeden veya mevcut biri değiştirilmeden önce Motivera, Firma Sahibi'ni e-posta veya panel bildirimiyle bilgilendirir. Firma, makul gerekçeyle itiraz edebilir; itirazın giderilememesi halinde Firma, aboneliğini sonlandırarak sözleşmeyi feshedebilir.
 

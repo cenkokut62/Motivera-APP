@@ -32,7 +32,7 @@ motivera.app sayfaları ve kayıt formu cihazınıza kendi çerezini veya depola
 | `motivera:table:…` | Yerel depolama | panel.motivera.app | Personel tablosunda seçtiğiniz sütunlar ve sıralama. Anahtar adında firma ve kullanıcı kimliği bulunur | Tarayıcıdan silene kadar |
 | `chunk-reload` | Oturum depolaması | panel.motivera.app | Yeni sürüm yayınlandığında sayfanın yalnızca bir kez yenilenmesini sağlamak | Yaklaşık 10 saniye; en geç sekme kapanınca |
 | Polar ödeme formu | Polar'ın kendi çerçevesi (polar.sh) ve ödeme altyapısı | panel.motivera.app, Abonelik sayfası | Ödeme, dolandırıcılık önleme | Polar tarafından belirlenir |
-| Cloudflare Turnstile | Cloudflare'in kendi çerçevesi (challenges.cloudflare.com) | Kayıt ve giriş formları | Bot koruması | Cloudflare tarafından belirlenir |
+| Cloudflare Turnstile | Cloudflare'in kendi çerçevesi (challenges.cloudflare.com) | Kayıt ve giriş formları, mobil uygulamadaki doğrulama sayfası | Bot koruması | Cloudflare tarafından belirlenir |
 
 ## 3. Zorunlu çerezler ve rıza
 
@@ -59,7 +59,7 @@ Bot koruması için Cloudflare Turnstile kullanılır. Bu hizmet, güvenlik amac
 
 ## 7. Mobil uygulama
 
-Mobil uygulama çerez kullanmaz. Oturum bilgisi telefonun güvenli depolama alanında tutulur. Bildirimlere izin verirseniz cihazınıza ait bir bildirim kimliği oluşturulur; izni telefonun ayarlarından kapatabilirsiniz.
+Mobil uygulama reklam veya izleme çerezi kullanmaz. Giriş sırasında bot koruması için motivera.app üzerindeki doğrulama sayfasını uygulama içinde açar; bu sayfada Cloudflare Turnstile çalışır. Oturum bilgisi telefonun güvenli depolama alanında tutulur. Bildirimlere izin verirseniz cihazınıza ait bir bildirim kimliği oluşturulur; izni telefonun ayarlarından kapatabilirsiniz.
 
 ## 8. İletişim
 

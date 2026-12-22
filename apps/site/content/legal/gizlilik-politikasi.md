@@ -37,7 +37,7 @@ Personel verisiyle ilgili bir başvuru bize gelirse ilgili firmaya iletiriz.
 
 - Uygulamayı yalnızca firmasında personel kartı olanlar kullanır.
 - Uygulama; talebinize ek koymak için **yalnızca sizin seçtiğiniz** dosya ve fotoğrafı alır.
-- Bildirimlere izin verirseniz cihazınıza ait bir bildirim kimliği kaydedilir ve bildirim, Expo ile Apple veya Google üzerinden iletilir. Bildirim metninde kişi adı ve form değeri yer almaz.
+- Bildirimlere izin verirseniz cihazınıza ait bir bildirim kimliği kaydedilir ve bildirim, Expo ile Apple veya Google üzerinden iletilir. Motivera bildirim metnine kişi adı veya form değeri eklemez; firmanın yazdığı duyuru, evrak ve görev başlıkları olduğu gibi görünür.
 - Konumunuzu, rehberinizi ve diğer uygulamalardaki verilerinizi istemeyiz.
 - Oturum bilgisi telefonun güvenli depolama alanında tutulur.
 - Uygulamayı silmek hesabınızı ve firmanın tuttuğu kayıtları silmez. Hesabınızın kapatılması ve verilerinizin silinmesi için firmanıza, sonuç alamazsanız bilgi için kvkk@motivera.app adresine yazın.
