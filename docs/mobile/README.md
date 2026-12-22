@@ -293,6 +293,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-22** — Süreçler: işe giriş ya da ayrılış tarihi değişince bitmemiş görevlerin `due_on` değeri kayar. Uç ve alan değişmedi, mobilde ek iş yok.
+
 - **2026-12-22** — Denetim kayıtları firma panelinde (`rpc('audit_people')`, yalnızca web). Mobilde ek iş yok.
 
 - **2026-12-22** — Süreçler: kendiliğinden başlatma ve ayrılanın görevlerinin İK'ya geçmesi; `checklist_task` bildiriminde `run_id` artık isteğe bağlı.

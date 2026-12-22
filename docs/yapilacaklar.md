@@ -103,5 +103,5 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Evrak kütüphanesi ilk parça yapıldı. Kalanlar: bölüm/kişi hedefleme, arşivdeki dosyaların silinmesi (saklama süresi KVKK kararı), zararlı yazılım taraması ve kota (kişi belgeleriyle ortak), DOCX desteği, sürüm karşılaştırma.
 - Evrak okundu/onay kayıtlarının saklama süresi (kişisel veri) KVKK avukatına sorulacak.
 - Masraf ilk parça yapıldı (şablon). Kalanlar: tür başına limit ve bütçe, KDV ayrımı, çoklu fiş, döviz, ödeme görevi (firma akışa ekler), muhasebe ya da bordro dışa aktarma, harcama kart/avans mahsubu.
-- Süreçler (işe giriş/çıkış listeleri) ilk parça yapıldı. Kalanlar: görev yorumu, dış sistem adımları (hesap kapatma, bordro bildirimi), mobilde Görevlerim ekranı, ayrılış tarihi değişince başlamış listenin son günlerini kaydırma.
+- Süreçler (işe giriş/çıkış listeleri) ilk parça yapıldı. Kalanlar: görev yorumu, dış sistem adımları (hesap kapatma, bordro bildirimi), mobilde Görevlerim ekranı.
 - Ürün turu (driver.js): kararlı `data-tour` bağlantı noktaları korunmalı.
