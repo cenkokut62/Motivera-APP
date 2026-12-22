@@ -19,6 +19,7 @@ import { Plus } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { printHandover, printLabels } from "./assets-print";
 import { own } from "./payroll-section";
 
 interface Mine {
@@ -41,6 +42,7 @@ interface Item {
   status: "in_stock" | "assigned" | "retired";
   assignment_id: string | null;
   holder_name: string | null;
+  assigned_at: string | null;
   confirmed_at: string | null;
 }
 const STATUS: Record<Item["status"], string> = {
@@ -89,6 +91,21 @@ export function AssetsPage() {
           <span className="flex gap-2">
             <Button variant="secondary" onClick={() => setImporting(true)}>
               Toplu ekle
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() =>
+                void printLabels(
+                  panel.tenantName,
+                  items.filter((a) => a.status !== "retired"),
+                ).then(
+                  (ok) =>
+                    ok ||
+                    toast.error("Yazdırma penceresi açılamadı, açılır pencerelere izin verin"),
+                )
+              }
+            >
+              Etiketleri yazdır
             </Button>
             <Button onClick={() => setEditing({})}>
               <Plus className="size-4" />
@@ -170,9 +187,29 @@ export function AssetsPage() {
                       </>
                     )}
                     {a.status === "assigned" && (
-                      <Button size="sm" variant="secondary" onClick={() => setReturning(a)}>
-                        İade al
-                      </Button>
+                      <>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() =>
+                            printHandover({
+                              firm: panel.tenantName,
+                              person: a.holder_name ?? "",
+                              tag: a.tag,
+                              name: a.name,
+                              serial_no: a.serial_no,
+                              assigned_at: a.assigned_at ?? new Date().toISOString(),
+                              confirmed_at: a.confirmed_at,
+                              note: null,
+                            })
+                          }
+                        >
+                          Tutanak
+                        </Button>
+                        <Button size="sm" variant="secondary" onClick={() => setReturning(a)}>
+                          İade al
+                        </Button>
+                      </>
                     )}
                   </span>
                 </li>
@@ -500,38 +537,37 @@ function ImportDialog({ onClose }: { onClose: (done: boolean) => void }) {
     if (lines.length === 0) return;
     if (lines.length > 200) return toast.error("Tek seferde en çok 200 satır eklenir");
     setBusy(true);
-    const failed: string[] = [];
-    let added = 0;
-    for (const [i, line] of lines.entries()) {
-      const [tag = "", name = "", category = "", serial = ""] = line
+    const rows = lines.map((line) => {
+      const [tag = "", name = "", category = "", serial_no = ""] = line
         .split(/[;\t]/)
         .map((x) => x.trim());
-      const { error } = await supabase.rpc("save_asset", {
-        p_tenant_id: panel.tenantId,
-        p_id: null,
-        p_tag: tag,
-        p_name: name,
-        p_category: category,
-        p_serial_no: serial,
-        p_note: "",
-      });
-      if (error) failed.push(`Satır ${i + 1}: ${error.message}`);
-      else added += 1;
-    }
+      return { tag, name, category, serial_no };
+    });
+    setBusy(true);
+    const { data, error } = await supabase.rpc("import_assets", {
+      p_tenant_id: panel.tenantId,
+      p_rows: rows,
+    });
     setBusy(false);
-    setErrors(failed);
-    if (added) toast.success(`${added} kalem eklendi`);
-    if (failed.length === 0) onClose(true);
+    if (error) return setErrors([error.message]);
+    toast.success(`${data as number} kalem eklendi`);
+    onClose(true);
+  }
+
+  async function readFile(file: File | undefined) {
+    if (!file) return;
+    if (file.size > 200_000) return toast.error("Dosya çok büyük");
+    setText(await file.text());
   }
 
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose(errors.length > 0)}>
+    <Dialog open onOpenChange={(o) => !o && onClose(false)}>
       <DialogContent
         title="Toplu kalem ekle"
-        description="Her satıra bir kalem: zimmet numarası; ad; kategori; seri no. Kategori ve seri no boş bırakılabilir. Tablodan kopyalayıp yapıştırabilirsiniz."
+        description="Her satıra bir kalem: zimmet numarası; ad; kategori; seri no. Kategori ve seri no boş bırakılabilir. Tablodan kopyalayıp yapıştırabilir ya da CSV dosyası seçebilirsiniz. Bir satır hatalıysa hiçbiri eklenmez."
         footer={
           <>
-            <Button variant="ghost" onClick={() => onClose(errors.length > 0)}>
+            <Button variant="ghost" onClick={() => onClose(false)}>
               Kapat
             </Button>
             <Button onClick={() => void run()} disabled={busy || !text.trim()}>
@@ -541,6 +577,13 @@ function ImportDialog({ onClose }: { onClose: (done: boolean) => void }) {
         }
       >
         <div className="flex flex-col gap-3">
+          <input
+            type="file"
+            accept=".csv,.txt,text/csv,text/plain"
+            aria-label="CSV dosyası seç"
+            className="text-sm"
+            onChange={(e) => void readFile(e.target.files?.[0])}
+          />
           <textarea
             aria-label="Kalem listesi"
             className="min-h-40 w-full rounded-md border border-border bg-background p-2 font-mono text-sm"
