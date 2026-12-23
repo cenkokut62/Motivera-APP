@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(13);
+select plan(17);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000043a0', 'as-owner-a@example.invalid'),
@@ -91,6 +91,13 @@ select pg_temp.as_user('00000000-0000-4000-a000-0000000043a0');
 select public.add_document_version((select d1 from ctx), (select p2 from ctx), 'el-kitabi-v2.pdf', 3000, 'Madde 4 güncellendi');
 select is((select acked::int from public.list_documents(pg_temp.tid('dc-test-a')) where id = (select d1 from ctx)), 0, 'a new version needs a new confirmation');
 select is((select count(*)::int from public.document_report((select d1 from ctx)) where acked_at is null), 4, 'the report lists who has not confirmed');
+select pg_temp.as_user('00000000-0000-4000-a000-0000000043a3');
+select throws_ok($$select public.ack_document((select d1 from ctx), 1)$$, '55000', null, 'the version read is no longer current: refused');
+select is((select count(*)::int from public.my_documents(pg_temp.tid('dc-test-a')) where acked_at is not null), 0, 'and nothing is recorded');
+select public.ack_document((select d1 from ctx), 2);
+select is((select count(*)::int from public.my_documents(pg_temp.tid('dc-test-a')) where acked_at is not null), 1, 'the current version is confirmed');
+select pg_temp.as_user('00000000-0000-4000-a000-0000000043b0');
+select throws_ok($$select public.ack_document((select d1 from ctx), 2)$$, '42501', null, 'another firm cannot confirm it');
 select pg_temp.as_user('00000000-0000-4000-a000-0000000043b0');
 select throws_ok($$select * from public.list_documents(pg_temp.tid('dc-test-a'))$$, '42501', null, 'another firm sees nothing');
 select pg_temp.as_user('00000000-0000-4000-a000-0000000043a0');
