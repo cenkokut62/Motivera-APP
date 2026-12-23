@@ -584,6 +584,10 @@ export function createSupabaseLifecycleBackend(url: string, secretKey: string): 
       });
       if (error) throw error;
     },
+    async ran(result) {
+      const { error } = await admin.rpc("worker_ran", { p_name: "lifecycle", p_result: result });
+      if (error) throw error;
+    },
     async removeAnonymizedFiles() {
       let removed = 0;
       // shortcut: at most 20,000 files a run, the rest waits for the next hour.
@@ -869,6 +873,10 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
         runId: r.run_id,
         flowName: r.flow_name,
       }));
+    },
+    async ran(result) {
+      const { error } = await admin.rpc("worker_ran", { p_name: "outbox", p_result: result });
+      if (error) throw error;
     },
     async dropToken(token) {
       const { error } = await admin.rpc("drop_push_token", { p_token: token });

@@ -30,6 +30,8 @@ export interface OutboxBackend {
   link(id: string): Promise<string | null>;
   /** Due pushes (claim_push), leased like claim. */
   claimPush(limit: number): Promise<PushRow[]>;
+  /** Tells HQ "Sistem izleme" that a run finished (worker_ran). */
+  ran(result: object): Promise<void>;
   /** The push service said the device token is dead. */
   dropToken(token: string): Promise<void>;
 }
@@ -214,6 +216,8 @@ export function outboxRoutes(
         await backend.finish(row.id, d.error, d.final);
       }
     }
+    // Monitoring only. Silent: a lost report already shows in HQ as a late job.
+    await backend.ran({ sent, failed }).catch(() => undefined);
     return c.json({ sent, failed });
   });
   return app;

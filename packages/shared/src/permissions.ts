@@ -140,6 +140,7 @@ export const HQ_PERMISSIONS = {
     module: "support",
     label: "Destek kayıtlarını yanıtla ve ata (yeni kayıtlar bu yetkideki kişilere dağıtılır)",
   },
+  "hq.system.view": { module: "system", label: "Sistem izlemeyi görüntüle" },
 } as const satisfies Record<string, { module: string; label: string }>;
 
 export type HqPermissionKey = keyof typeof HQ_PERMISSIONS;
@@ -152,4 +153,5 @@ export const HQ_MODULE_LABELS: Record<string, string> = {
   email_templates: "E-posta şablonları",
   mobile: "Mobil uygulama",
   support: "Destek",
+  system: "Sistem",
 };
