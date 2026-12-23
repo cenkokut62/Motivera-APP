@@ -1,0 +1,45 @@
+import { usePolled } from "@motivera/ui";
+import { useCallback, useEffect, useState } from "react";
+import type { PanelState } from "./panel";
+import { supabase } from "./supabase";
+
+interface Waiting {
+  tenantId: string;
+  /** Absent for a person without a card in this firm. */
+  approvals?: number;
+  tasks?: number;
+  documents?: number;
+  assets?: number;
+}
+
+const CHANGED = "motivera:waiting";
+/** Call after the person finished something that waited for them: the menu counts again at once. */
+export const waitingChanged = () => void window.dispatchEvent(new Event(CHANGED));
+
+/** What waits for the person, by page. Empty until loaded and when the server does not answer. */
+export function useWaiting(
+  panel: PanelState,
+  enabled: boolean,
+): Record<string, number | undefined> {
+  const { tenantId } = panel;
+  const [asked, ask] = useState(0);
+  useEffect(() => {
+    const again = () => ask((n) => n + 1);
+    window.addEventListener(CHANGED, again);
+    return () => window.removeEventListener(CHANGED, again);
+  }, []);
+  const load = useCallback(async () => {
+    const { data, error } = await supabase.rpc("my_waiting", { p_tenant_id: tenantId });
+    return { data: { ...data, tenantId }, error };
+    // asked: a new function makes usePolled load again.
+  }, [tenantId, asked]);
+  const { data } = usePolled<Waiting>(enabled ? load : null);
+  // After a switch to another firm the old counts stay until the new ones arrive.
+  if (!enabled || data?.tenantId !== tenantId) return {};
+  return {
+    onaylar: data.approvals,
+    surecler: data.tasks,
+    evrak: data.documents,
+    zimmet: data.assets,
+  };
+}

@@ -56,6 +56,8 @@ import { PanelContext, type PanelState, useAccessChanges, usePanel } from "../li
 import { currentSession, supabase } from "../lib/supabase";
 import { CLOSED_IN_SUPPORT, clearSupportMode, pageOf, supportMode } from "../lib/support-mode";
 import { logoUrl, movedPath } from "../lib/tenant";
+import { useWaiting } from "../lib/waiting";
+import { StorageMenuItem } from "./storage-menu-item";
 import { NotificationBell } from "./notification-bell";
 import { Overview } from "./overview";
 import { PanelSearch } from "./panel-search";
@@ -379,6 +381,8 @@ export function PanelFrame({
   children: ReactNode;
 }) {
   const location = useLocation();
+  const waiting = useWaiting(panel, !panel.locked && !supportMode);
+  const answers = (useContext(SupportContext)?.tickets ?? []).filter((t) => t.unread > 0).length;
   const visible = NAV.filter(
     (n) =>
       !pageClosed(panel, n.to) &&
@@ -391,6 +395,7 @@ export function PanelFrame({
     label: n.label,
     icon: n.icon,
     group: n.group,
+    count: n.to === "destek" ? answers : waiting[n.to],
     link: <Link to={`/${panel.slug}${n.to ? `/${n.to}` : ""}`} />,
   }));
   const pages: GlobalSearchItem[] = [
@@ -432,6 +437,7 @@ export function PanelFrame({
           logo,
           menu: (
             <>
+              {panel.isOwner && !supportMode && <StorageMenuItem panel={panel} />}
               <DropdownMenuItem asChild>
                 <Link to={`/${panel.slug}/firma`}>
                   <House />

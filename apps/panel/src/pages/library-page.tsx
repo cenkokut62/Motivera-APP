@@ -39,6 +39,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { waitingChanged } from "../lib/waiting";
 import { type Audience, audienceText } from "./audience";
 import { AudiencePicker } from "./audience-picker";
 import { DOC_MAX_BYTES, daysLeft } from "./documents";
@@ -252,6 +253,7 @@ export function LibraryPage() {
     }
     if (error) return toast.error("Onay kaydedilemedi");
     toast.success("Okuduğunuz kaydedildi");
+    waitingChanged();
     load();
   }
 

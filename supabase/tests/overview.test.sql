@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(9);
+select plan(17);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000047a0', 'as-owner-a@example.invalid'),
@@ -89,6 +89,8 @@ select pg_temp.as_user('00000000-0000-4000-a000-0000000047a3');
 update ctx set j = public.overview(pg_temp.tid('ov-test-a'));
 select is((select (j -> 'me' ->> 'documents')::int from ctx), 1, 'the person sees one document to confirm');
 select is((select (j -> 'me' ->> 'assets')::int from ctx), 1, 'and one asset to confirm');
+select is(public.my_waiting(pg_temp.tid('ov-test-a')), (select j -> 'me' from ctx), 'the menu counts are those of the overview');
+select throws_ok($$select public.tenant_storage(pg_temp.tid('ov-test-a'))$$, '42501', null, 'staff cannot read the storage use');
 select is((select j -> 'firm' ? 'checklists_open' from ctx), false, 'a person without the permission gets no HR numbers');
 select is((select j -> 'firm' ? 'on_leave' from ctx), true, 'but sees who is on leave');
 select pg_temp.as_user('00000000-0000-4000-a000-0000000047a1');
@@ -99,6 +101,31 @@ select is((select (j -> 'firm' ->> 'assets_out')::int from ctx), 1, 'an asset ma
 select is((select (j -> 'firm' ->> 'assets_unconfirmed')::int from ctx), 1, 'and receipts waiting');
 select pg_temp.as_user('00000000-0000-4000-a000-0000000047b0');
 select throws_ok($$select public.overview(pg_temp.tid('ov-test-a'))$$, '42501', null, 'another firm sees nothing');
+select is(public.my_waiting(pg_temp.tid('ov-test-a')), null, 'and has nothing waiting there');
+select throws_ok($$select public.tenant_storage(pg_temp.tid('ov-test-a'))$$, '42501', null, 'nor its storage use');
+reset role;
+
+-- Storage: own files only, support files left out, the limit only from a live subscription.
+insert into storage.objects (bucket_id, name, metadata)
+select b, pg_temp.tid(s)::text || '/' || gen_random_uuid(), jsonb_build_object('size', n)
+from (values ('library', 'ov-test-a', 700), ('avatars', 'ov-test-a', 300), ('support-files', 'ov-test-a', 5000),
+  ('library', 'ov-test-b', 9000)) x (b, s, n);
+insert into public.plans (name, monthly_price, yearly_price, storage_gb, polar_monthly_product_id, polar_yearly_product_id)
+  values ('Ov Test Paket', 8900, 89000, 5, 'ov-prod-m', 'ov-prod-y');
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-4000-a000-0000000047a0');
+select is(public.tenant_storage(pg_temp.tid('ov-test-a')), '{"used_bytes": 1000, "limit_gb": null}'::jsonb,
+  'the owner sees the size of the firm''s own files, without a limit before a subscription');
+reset role;
+select apply_polar_subscription(pg_temp.tid('ov-test-a'), 'ov-sub', 'ov-prod-m', 5, 'active', now() + interval '1 month', false, now() - interval '2 minutes');
+set local role authenticated;
+select is((public.tenant_storage(pg_temp.tid('ov-test-a')) ->> 'limit_gb')::int, 5, 'the limit comes from the package');
+reset role;
+select apply_polar_subscription(pg_temp.tid('ov-test-a'), 'ov-sub', 'ov-prod-m', 5, 'canceled', null, false, now() - interval '1 minute');
+set local role authenticated;
+select is(public.tenant_storage(pg_temp.tid('ov-test-a')) ->> 'limit_gb', null, 'an ended subscription gives no limit');
+set local role anon;
+select throws_ok($$select public.my_waiting(pg_temp.tid('ov-test-a'))$$, '42501', null, 'signed-out visitors cannot ask');
 reset role;
 
 select * from finish();

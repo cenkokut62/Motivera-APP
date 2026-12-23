@@ -45,6 +45,8 @@ export interface NavItem {
   icon: ReactNode;
   /** Accordion the page sits in. A group with one visible page is shown as that page. */
   group?: string;
+  /** Work that waits for the person on this page; 0 shows nothing. */
+  count?: number;
   /** The app's router link, without content: <Link to="…" />. */
   link: ReactElement<{ children?: ReactNode; "aria-current"?: "page" }>;
 }
@@ -150,6 +152,37 @@ function BlockMenu({
   );
 }
 
+const withCount = (label: string, n: number) => (n > 0 ? `${label}, ${n} bekliyor` : label);
+
+function Count({ n, active }: { n: number; active?: boolean }) {
+  if (n === 0) return null;
+  return (
+    <span
+      className={cn(
+        "h-5 min-w-5 shrink-0 rounded-full px-1.5 text-center text-xs leading-5 font-medium tabular-nums",
+        active ? "bg-on-ink/20" : "bg-foreground/10",
+      )}
+    >
+      <span aria-hidden>{n > 99 ? "99+" : n}</span>
+      <span className="sr-only">, {n} bekliyor</span>
+    </span>
+  );
+}
+
+/** The icon rail has no room for the number. Outside the row: the collapse motion fades everything in it. */
+function RailDot({ n, active }: { n: number; active: boolean }) {
+  if (n === 0) return null;
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "pointer-events-none absolute top-1 right-1 hidden size-2 rounded-full group-data-[collapsible=icon]:block",
+        active ? "bg-on-ink" : "bg-foreground",
+      )}
+    />
+  );
+}
+
 /** Ungrouped pages and groups, in the order the pages come. */
 function sections(items: NavItem[]) {
   const out: { group?: string; items: NavItem[] }[] = [];
@@ -203,7 +236,8 @@ function MenuContent({
       item.link,
       { "aria-current": item.key === activeKey ? "page" : undefined },
       item.icon,
-      <span>{item.label}</span>,
+      <span className="min-w-0 flex-1 truncate">{item.label}</span>,
+      <Count n={item.count ?? 0} active={item.key === activeKey} />,
     );
 
   return (
@@ -257,15 +291,17 @@ function MenuContent({
                     <SidebarMenuButton
                       asChild
                       isActive={page.key === activeKey}
-                      tooltip={page.label}
+                      tooltip={withCount(page.label, page.count ?? 0)}
                     >
                       {link(page)}
                     </SidebarMenuButton>
+                    <RailDot n={page.count ?? 0} active={page.key === activeKey} />
                   </SidebarMenuItem>
                 );
               }
               const expanded = open === group;
               const here = group === activeGroup;
+              const waiting = pages.reduce((n, p) => n + (p.count ?? 0), 0);
               return (
                 <Collapsible
                   key={group}
@@ -280,13 +316,15 @@ function MenuContent({
                   <SidebarMenuItem>
                     <CollapsibleTrigger asChild>
                       <SidebarMenuButton
-                        tooltip={group}
+                        tooltip={withCount(group, waiting)}
                         // The rail shows the group of the current page in place of the page.
                         isActive={collapsed && here}
                         className={cn(here && "font-semibold")}
                       >
                         {groupIcons[group]}
-                        <span className="flex-1 truncate">{group}</span>
+                        <span className="min-w-0 flex-1 truncate">{group}</span>
+                        {/* Open: each page shows its own. */}
+                        {!expanded && <Count n={waiting} />}
                         <ChevronRight
                           aria-hidden
                           className={cn(
@@ -296,6 +334,7 @@ function MenuContent({
                         />
                       </SidebarMenuButton>
                     </CollapsibleTrigger>
+                    <RailDot n={waiting} active={here} />
                     <CollapsibleContent>
                       <SidebarMenuSub>
                         {pages.map((p) => (

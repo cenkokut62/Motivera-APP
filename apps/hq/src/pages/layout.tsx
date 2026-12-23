@@ -121,12 +121,16 @@ function SupportProvider({ hq, children }: { hq: HqState; children: ReactNode })
 }
 
 /** Tickets that wait for this person, or for anybody when nobody has them. */
-function SupportButton() {
+function useWaitingTickets() {
   const hq = useHq();
   const { tickets } = useSupportState();
-  const waiting = (tickets ?? []).filter(
+  return (tickets ?? []).filter(
     (t) => t.status === "open" && (!t.assignee_id || t.assignee_id === hq.userId),
   ).length;
+}
+
+function SupportButton() {
+  const waiting = useWaitingTickets();
   return (
     <Button asChild variant="secondary" size="icon" className="relative rounded-full">
       <Link
@@ -150,7 +154,6 @@ function SupportButton() {
  */
 export function HqLayout() {
   const navigate = useNavigate();
-  const location = useLocation();
   const [hq, setHq] = useState<HqState | null>(null);
 
   const load = useCallback(async () => {
@@ -195,6 +198,19 @@ export function HqLayout() {
       </p>
     );
 
+  return (
+    <HqContext.Provider value={hq}>
+      <SupportProvider hq={hq}>
+        <HqFrame onSignOut={signOut} />
+      </SupportProvider>
+    </HqContext.Provider>
+  );
+}
+
+function HqFrame({ onSignOut }: { onSignOut: () => void }) {
+  const hq = useHq();
+  const location = useLocation();
+  const waiting = useWaitingTickets();
   const visible = NAV.filter(
     (n) => !n.permission || [n.permission].flat().some((k) => hq.permissions.has(k)),
   );
@@ -203,6 +219,7 @@ export function HqLayout() {
     label: n.label,
     icon: n.icon,
     group: n.group,
+    count: n.to === "/destek" ? waiting : undefined,
     link: <Link to={n.to} />,
   }));
   const pages: GlobalSearchItem[] = visible.map((n) => ({
@@ -218,43 +235,39 @@ export function HqLayout() {
   const name = hq.fullName || hq.email;
 
   return (
-    <HqContext.Provider value={hq}>
-      <SupportProvider hq={hq}>
-        <TooltipProvider>
-          <AppShell
-            brand={<Logo className="h-7 w-auto" />}
-            mark={<img src={emblem} alt="Motivera" className="size-8" />}
-            workspace={{ name: "Motivera HQ", detail: "hq.motivera.app" }}
-            items={items}
-            groupIcons={GROUP_ICONS}
-            activeKey={here?.to}
-            path={location.pathname}
-            user={{
-              id: hq.userId,
-              name,
-              email: hq.email,
-              detail: "Motivera HQ",
-              menu: (
-                <DropdownMenuItem onSelect={signOut}>
-                  <LogOut />
-                  Çıkış yap
-                </DropdownMenuItem>
-              ),
-            }}
-            topbar={<Breadcrumb items={[here?.group ?? "Motivera HQ", here?.label ?? ""]} />}
-            search={<HqSearch hq={hq} pages={pages} />}
-            actions={
-              <>
-                {SUPPORT_KEYS.some((k) => hq.permissions.has(k)) && <SupportButton />}
-                <ThemeToggle />
-              </>
-            }
-          >
-            <Outlet />
-          </AppShell>
-          <Toaster />
-        </TooltipProvider>
-      </SupportProvider>
-    </HqContext.Provider>
+    <TooltipProvider>
+      <AppShell
+        brand={<Logo className="h-7 w-auto" />}
+        mark={<img src={emblem} alt="Motivera" className="size-8" />}
+        workspace={{ name: "Motivera HQ", detail: "hq.motivera.app" }}
+        items={items}
+        groupIcons={GROUP_ICONS}
+        activeKey={here?.to}
+        path={location.pathname}
+        user={{
+          id: hq.userId,
+          name,
+          email: hq.email,
+          detail: "Motivera HQ",
+          menu: (
+            <DropdownMenuItem onSelect={onSignOut}>
+              <LogOut />
+              Çıkış yap
+            </DropdownMenuItem>
+          ),
+        }}
+        topbar={<Breadcrumb items={[here?.group ?? "Motivera HQ", here?.label ?? ""]} />}
+        search={<HqSearch hq={hq} pages={pages} />}
+        actions={
+          <>
+            {SUPPORT_KEYS.some((k) => hq.permissions.has(k)) && <SupportButton />}
+            <ThemeToggle />
+          </>
+        }
+      >
+        <Outlet />
+      </AppShell>
+      <Toaster />
+    </TooltipProvider>
   );
 }
