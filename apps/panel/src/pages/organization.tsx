@@ -10,8 +10,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   EmptyState,
-  Figure,
-  Figures,
   IconTile,
   Input,
   OverviewSkeleton,
@@ -26,7 +24,6 @@ import {
 } from "@motivera/ui";
 import {
   Ellipsis,
-  Flag,
   Layers,
   List,
   MapPin,
@@ -35,7 +32,6 @@ import {
   Route,
   Search,
   Trash2,
-  TriangleAlert,
   Upload,
   UserRound,
   UsersRound,
@@ -54,7 +50,8 @@ import {
   type Removal,
   RemoveDialog,
 } from "./org-dialogs";
-import { type OrgIssue, managerLabel, orgFigures, orgIssues } from "./org-health";
+import { OrgGaps } from "./org-gaps";
+import { managerLabel } from "./org-health";
 import { OrgImportDialog } from "./org-import-dialog";
 
 export interface Named {
@@ -224,22 +221,10 @@ export function OrganizationView({
   const org = orgs.find((o) => o.id === orgId) ?? orgs[0];
   const departments = data?.departments.filter((d) => d.organization_id === org?.id) ?? [];
   const locations = data?.locations.filter((l) => l.organization_id === org?.id) ?? [];
-  const figures = useMemo(() => data && org && orgFigures(data, org.id), [data, org]);
-  const issues = useMemo(
-    () => (data && org && canEdit ? orgIssues(data, org.id) : []),
-    [data, org, canEdit],
-  );
-
   const editDepartment = (id: string) => {
     const d = departments.find((x) => x.id === id);
     if (d) setNaming({ kind: "department", id, name: d.name, managerId: d.manager_employee_id });
   };
-  const fix = (issue: OrgIssue) => {
-    if (issue.kind === "head") editDepartment(issue.id);
-    else if (issue.kind === "empty") setPositionEdit({ department_id: issue.id });
-    else setPositionEdit(data?.positions.find((p) => p.id === issue.id) ?? null);
-  };
-
   return (
     <Page
       width="wide"
@@ -363,53 +348,36 @@ export function OrganizationView({
         </div>
       )}
 
-      {data && org && figures && departments.length > 0 && (
+      {data && org && departments.length > 0 && (
         <>
-          <Figures>
-            <Figure
-              icon={Layers}
-              label="Departman"
-              value={figures.departments}
-              note={figures.teams ? `${figures.teams} ekip` : "Ekip tanımlanmadı"}
-            />
-            <Figure
-              icon={UserRound}
-              label="Pozisyon"
-              value={figures.positions}
-              note="Şirketteki farklı görevler"
-            />
-            {data.filled && (
-              <Figure
-                icon={UsersRound}
-                label="Çalışan"
-                value={figures.people}
-                note="Bir görevde çalışan kişiler"
-              />
-            )}
-            {data.filled && (
-              <Figure
-                icon={Flag}
-                label="Açık kadro"
-                value={figures.open}
-                note={figures.open ? "Doldurulmayı bekleyen yer" : "Planlanan yerler dolu"}
-              />
-            )}
-          </Figures>
-
-          {issues.length > 0 && <Issues issues={issues} onFix={fix} />}
-
           <Tabs defaultValue="chart">
-            <TabsList className="w-fit max-w-full">
-              <TabsTrigger value="chart" icon={<Route />}>
-                Şema
-              </TabsTrigger>
-              <TabsTrigger value="departments" icon={<Layers />}>
-                Departmanlar
-              </TabsTrigger>
-              <TabsTrigger value="locations" icon={<MapPin />}>
-                Lokasyonlar
-              </TabsTrigger>
-            </TabsList>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <TabsList className="w-fit max-w-full">
+                <TabsTrigger value="chart" icon={<Route />}>
+                  Şema
+                </TabsTrigger>
+                <TabsTrigger value="departments" icon={<Layers />}>
+                  Departmanlar
+                </TabsTrigger>
+                <TabsTrigger value="locations" icon={<MapPin />}>
+                  Lokasyonlar
+                </TabsTrigger>
+              </TabsList>
+              {canEdit && (
+                <OrgGaps
+                  data={data}
+                  organizationId={org.id}
+                  onDialog={(i) =>
+                    setPositionEdit(
+                      i.kind === "empty"
+                        ? { department_id: i.id }
+                        : (data.positions.find((p) => p.id === i.id) ?? null),
+                    )
+                  }
+                  onSaved={panel.refresh}
+                />
+              )}
+            </div>
             <TabsContent value="chart">
               <OrgChart
                 data={data}
@@ -505,57 +473,6 @@ export function OrganizationView({
     </Page>
   );
 }
-
-const FIX: Record<OrgIssue["kind"], string> = {
-  manager: "Yöneticisini seç",
-  head: "Müdür seç",
-  empty: "Pozisyon ekle",
-  over: "Sayıyı düzelt",
-};
-/** One line until opened, so the chart stays in sight. */
-function Issues({ issues, onFix }: { issues: OrgIssue[]; onFix: (i: OrgIssue) => void }) {
-  const [open, setOpen] = useState(false);
-  const title = `Yapınızda ${issues.length} eksik var`;
-  const note = "Tamamlanmazsa bazı talepler doğru kişiye ulaşmayabilir.";
-  if (!open)
-    return (
-      <Rows framed>
-        <Row lead={<IconTile icon={TriangleAlert} tone="warning" />} title={title} detail={note}>
-          <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
-            Tek tek tamamla
-          </Button>
-        </Row>
-      </Rows>
-    );
-  return (
-    <Block
-      title={title}
-      icon={TriangleAlert}
-      note={note}
-      action={
-        <Button variant="secondary" size="sm" onClick={() => setOpen(false)}>
-          Kapat
-        </Button>
-      }
-    >
-      <Rows className="max-h-96 overflow-y-auto">
-        {issues.map((i) => (
-          <Row
-            key={`${i.kind}-${i.id}`}
-            lead={<IconTile icon={ISSUE_ICON[i.kind]} />}
-            title={i.title}
-            detail={i.detail}
-          >
-            <Button variant="secondary" size="sm" onClick={() => onFix(i)}>
-              {FIX[i.kind]}
-            </Button>
-          </Row>
-        ))}
-      </Rows>
-    </Block>
-  );
-}
-const ISSUE_ICON = { manager: Route, head: UserRound, empty: Layers, over: UsersRound } as const;
 
 const fold = (s: string) => s.toLocaleLowerCase("tr-TR");
 

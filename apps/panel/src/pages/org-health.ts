@@ -23,19 +23,17 @@ export function managerLabel(data: OrgData, p: Position) {
   return people.length === 1 ? `${p.name} (${people[0]!.name})` : p.name;
 }
 
-/** Positions, people and open places of an organization. */
-export function orgFigures(data: OrgData, organizationId: string) {
-  const departments = data.departments.filter((d) => d.organization_id === organizationId);
-  const ids = new Set(departments.map((d) => d.id));
+/** How many answers a complete structure has; the missing ones are orgIssues. */
+export function orgChecks(data: OrgData, organizationId: string) {
+  const ids = new Set(
+    data.departments.filter((d) => d.organization_id === organizationId).map((d) => d.id),
+  );
   const positions = data.positions.filter((p) => ids.has(p.department_id));
-  const count = (p: Position) => data.filled?.[p.id] ?? 0;
-  return {
-    departments: departments.length,
-    teams: data.teams.filter((t) => ids.has(t.department_id)).length,
-    positions: positions.length,
-    people: positions.reduce((n, p) => n + count(p), 0),
-    open: positions.reduce((n, p) => n + Math.max((p.headcount ?? 0) - count(p), 0), 0),
-  };
+  return (
+    ids.size * (data.people.length ? 2 : 1) +
+    positions.length +
+    positions.filter((p) => p.headcount !== null).length
+  );
 }
 
 export interface OrgIssue {
@@ -62,18 +60,18 @@ export function orgIssues(data: OrgData, organizationId: string): OrgIssue[] {
     ...tops.map(({ p }): OrgIssue => ({
       kind: "manager",
       id: p.id,
-      title: `${p.name}: kime bağlı olduğu seçilmemiş`,
-      detail: `${deptName.get(p.department_id)}. Bu görevdeki kişinin yöneticisi belli değil.`,
+      title: `${p.name} kime bağlı?`,
+      detail: `${deptName.get(p.department_id)} departmanında. Seçtiğiniz görevdeki kişi onun yöneticisi olur.`,
     })),
-    // Without the staff list the head cannot be picked either.
-    ...(data.filled
+    // Without people there is nobody to pick yet.
+    ...(data.people.length
       ? departments
           .filter((d) => !d.manager_employee_id)
           .map((d): OrgIssue => ({
             kind: "head",
             id: d.id,
-            title: `${d.name}: departman müdürü seçilmemiş`,
-            detail: "Departman müdürünün onayladığı talepler bu kişiye gider.",
+            title: `${d.name} departmanının müdürü kim?`,
+            detail: "Departman müdürünün onaylayacağı talepler bu kişiye gider.",
           }))
       : []),
     ...departments
@@ -81,15 +79,16 @@ export function orgIssues(data: OrgData, organizationId: string): OrgIssue[] {
       .map((d): OrgIssue => ({
         kind: "empty",
         id: d.id,
-        title: `${d.name}: henüz pozisyon yok`,
-        detail: "Personel eklerken bu departmanda seçilecek bir görev olmalı.",
+        title: `${d.name} departmanında hangi görevler var?`,
+        detail:
+          "Henüz pozisyon yok. Bu departmana personel ekleyebilmek için en az bir pozisyon gerekir.",
       })),
     ...positions
       .filter((p) => p.headcount !== null && (data.filled?.[p.id] ?? 0) > p.headcount)
       .map((p): OrgIssue => ({
         kind: "over",
         id: p.id,
-        title: `${p.name}: planlanandan fazla kişi var`,
+        title: `${p.name} görevinde kaç kişi olmalı?`,
         detail: `${p.headcount} kişi planlandı, ${data.filled![p.id]} kişi çalışıyor.`,
       })),
   ];

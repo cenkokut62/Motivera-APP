@@ -53,7 +53,7 @@ const DELETE_LABEL: Record<Kind, string> = {
 };
 const NONE = "none";
 
-function writeError(kind: Kind, error: { code?: string; message: string }) {
+export function writeError(kind: Kind, error: { code?: string; message: string }) {
   if (error.code === "23505")
     return `Bu adla bir ${NOUN[kind].toLocaleLowerCase("tr-TR")} zaten var.`;
   if (error.code === "23503") return IN_USE[kind];

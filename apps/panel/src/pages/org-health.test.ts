@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { managerLabel, orgFigures, orgIssues, positionsBelow } from "./org-health";
+import { managerLabel, orgChecks, orgIssues, positionsBelow } from "./org-health";
 import type { OrgData } from "./organization";
 
 const pos = (id: string, parent: string | null, headcount: number | null = null, dept = "sat") => ({
@@ -51,14 +51,8 @@ describe("orgIssues", () => {
   });
 });
 
-it("counts people and open places", () => {
-  expect(orgFigures(data, "o1")).toEqual({
-    departments: 2,
-    teams: 0,
-    positions: 4,
-    people: 4,
-    open: 3,
-  });
+it("counts the answers a complete structure has, never fewer than are missing", () => {
+  expect(orgChecks(data, "o1")).toBe(2 * 2 + 4 + 3);
 });
 
 it("finds everyone below, also in a cycle the database should never hold", () => {
