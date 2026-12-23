@@ -45,6 +45,19 @@ export interface AccountsBackend {
     employee: Record<string, unknown>;
     personal: Record<string, unknown>;
   }): Promise<{ id: string } | { error: { code: string; message: string } }>;
+  /** An active card with no account (its owner deleted it); null when not allowed or it has one. */
+  cardWithoutAccount(
+    actorId: string,
+    tenantId: string,
+    employeeId: string,
+  ): Promise<{ email: string | null; phone: string | null; fullName: string } | null>;
+  linkAccount(input: {
+    actorId: string;
+    tenantId: string;
+    employeeId: string;
+    userId: string;
+    newAccount: boolean;
+  }): Promise<"ok" | "taken" | "not_found">;
   /** Stores a new code hash (the old one stops working); null when not allowed or no pending account. */
   issueCode(
     actorId: string,
@@ -82,6 +95,7 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
  * POST /v1/tenants/:slug/employees: personnel card with its sign-in account (doc §6).
  * POST /v1/tenants/:slug/employees/import: up to 25 cards from the Excel import, no notice yet.
  * POST /v1/tenants/:slug/employees/:employeeId/temp-code: "Yeni geçici kod gönder".
+ * POST /v1/tenants/:slug/employees/:employeeId/account: "Hesap aç" on a card without an account.
  * POST /v1/tenants/:slug/employees/:employeeId/login-phone: "Giriş numarasını güncelle".
  * POST /v1/tenants/:slug/account-notices: "Bildirimleri gönder" for cards not yet notified.
  * Bearer: the panel session of the person doing it.
@@ -155,6 +169,14 @@ export function accountsRoutes(
     return notice;
   }
 
+  function tellAdded(ctx: AccountCaller & { slug: string }, email: string | null) {
+    if (email && sendMail)
+      void sendMail(email, "member_added", {
+        tenantName: ctx.tenantName,
+        loginUrl: `${panelUrl}/${ctx.slug}`,
+      }).catch((err: Error) => console.error("member_added_failed", err.message));
+  }
+
   type Caller = AccountCaller & { slug: string };
   type Created =
     | { status: 201; body: { id: string; account: "created" | "linked"; notice?: Notice | null } }
@@ -206,11 +228,7 @@ export function accountsRoutes(
 
     if (!newAccount) {
       // An existing account has its own password: no code to defer, so it hears now.
-      if (email && sendMail)
-        void sendMail(email, "member_added", {
-          tenantName: ctx.tenantName,
-          loginUrl: `${panelUrl}/${ctx.slug}`,
-        }).catch((err: Error) => console.error("member_added_failed", err.message));
+      tellAdded(ctx, email);
       return { status: 201, body: { id: card.id, account: "linked" } };
     }
     if (!notifyNow) return { status: 201, body: { id: card.id, account: "created" } };
@@ -256,6 +274,48 @@ export function accountsRoutes(
     const notice = await notify(ctx, employeeId);
     if (!notice) return c.json({ error: "not_found" }, 404);
     return c.json({ notice });
+  });
+
+  app.post("/:slug/employees/:employeeId/account", async (c) => {
+    if (!backend || !tempCodeSecret) return c.json({ error: "unavailable" }, 503);
+    const ctx = await context(c);
+    if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
+    if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
+    const employeeId = c.req.param("employeeId");
+    const card = UUID.test(employeeId)
+      ? await backend.cardWithoutAccount(ctx.actorId, ctx.tenantId, employeeId)
+      : null;
+    if (!card) return c.json({ error: "not_found" }, 404);
+    const { email, phone, fullName } = card;
+    if (!phone || !PHONE.test(phone)) return c.json({ error: "phone_missing" }, 400);
+
+    const match = await backend.resolveAccount(email, phone);
+    const newAccount = match.result === "new";
+    const userId = newAccount
+      ? await backend.createUser({ email, phone, fullName })
+      : match.result === "existing"
+        ? match.userId
+        : null;
+    if (!userId) return c.json({ error: "account_conflict" }, 409);
+    let linked: Awaited<ReturnType<AccountsBackend["linkAccount"]>> | null = null;
+    try {
+      linked = await backend.linkAccount({ ...ctx, employeeId, userId, newAccount });
+    } finally {
+      // Compensation: an account opened for this card must not outlive it.
+      if (newAccount && linked !== "ok")
+        await backend.deleteUser(userId).catch(() => console.error("account_compensation_failed"));
+    }
+    if (linked === "taken") return c.json({ error: "account_conflict" }, 409);
+    if (linked === "not_found") return c.json({ error: "not_found" }, 404);
+    if (!newAccount) {
+      tellAdded(ctx, email);
+      return c.json({ account: "linked" }, 201);
+    }
+    const notice = await notify(ctx, employeeId).catch((err: Error) => {
+      console.error("account_notice_failed", err.message);
+      return "send_failed" as const;
+    });
+    return c.json({ account: "created", notice }, 201);
   });
 
   app.post("/:slug/employees/:employeeId/login-phone", async (c) => {

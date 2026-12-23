@@ -23,6 +23,7 @@ const locked: TenantNotice = {
 };
 
 function setup(sendMail = vi.fn(async () => undefined), polar: Polar | null = null) {
+  const sendSms = vi.fn(async () => undefined);
   const lifecycle: LifecycleBackend = {
     claim: vi.fn(async () => [trial, locked]),
     release: vi.fn(async () => undefined),
@@ -46,7 +47,7 @@ function setup(sendMail = vi.fn(async () => undefined), polar: Polar | null = nu
     cronSecret: "cron-test-secret",
     sendMail,
     polar,
-    sendSms: null,
+    sendSms,
     allowedOrigins: [],
     panelUrl: "https://panel.motivera.app",
   });
@@ -55,7 +56,7 @@ function setup(sendMail = vi.fn(async () => undefined), polar: Polar | null = nu
       method: "POST",
       headers: token ? { authorization: `Bearer ${token}` } : {},
     });
-  return { run, lifecycle, sendMail, updateRates };
+  return { run, lifecycle, sendMail, sendSms, updateRates };
 }
 
 describe("lifecycle cron", () => {
@@ -111,13 +112,18 @@ describe("lifecycle cron", () => {
     expect(lifecycle.ran).toHaveBeenCalledWith(await res.json());
   });
 
-  it("deletes due accounts and tells the people with an e-mail; one failure stops nothing else", async () => {
-    const { run, lifecycle, sendMail } = setup();
-    const a = { userId: "u1", email: "burak@kayatekstil.com.tr", avatars: ["t1/e1.webp"] };
+  it("deletes due accounts and tells the people, by SMS without an e-mail; one failure stops nothing else", async () => {
+    const { run, lifecycle, sendMail, sendSms } = setup();
+    const a = {
+      userId: "u1",
+      email: "burak@kayatekstil.com.tr",
+      phone: "905321112233",
+      avatars: ["t1/e1.webp"],
+    };
     vi.mocked(lifecycle.dueAccounts).mockResolvedValue([
       { ...a, userId: "u0", email: "selin@kayatekstil.com.tr" },
       a,
-      { userId: "u2", email: null, avatars: [] },
+      { userId: "u2", email: null, phone: "905321234567", avatars: [] },
     ]);
     vi.mocked(lifecycle.deleteAccount).mockRejectedValueOnce(new Error("auth 500"));
     expect(await (await run("cron-test-secret")).json()).toMatchObject({
@@ -126,6 +132,8 @@ describe("lifecycle cron", () => {
     });
     const mails = vi.mocked(sendMail).mock.calls as unknown as [string, string][];
     expect(mails.filter((m) => m[1] === "account_deleted").map((m) => m[0])).toEqual([a.email]);
+    const texts = vi.mocked(sendSms).mock.calls as unknown as [string, string][];
+    expect(texts.map((t) => t[0])).toEqual(["+905321234567"]);
   });
 
   it("still answers when the due accounts cannot be read", async () => {

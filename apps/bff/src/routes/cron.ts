@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { Hono } from "hono";
 import { type RatesBackend, refreshRates } from "../exchange-rates";
 import type { SendMail } from "../mail";
+import type { SendSms } from "../sms";
 import type { Polar } from "../polar";
 
 export interface TenantNotice {
@@ -19,6 +20,7 @@ export interface TenantNotice {
 export interface DueAccount {
   userId: string;
   email: string | null;
+  phone: string | null;
   avatars: string[];
 }
 
@@ -60,6 +62,7 @@ export function cronRoutes(
   panelUrl: string,
   polar: Polar | null = null,
   updateRates: typeof refreshRates = refreshRates,
+  sendSms: SendSms | null = null,
 ) {
   const app = new Hono();
 
@@ -126,11 +129,16 @@ export function cronRoutes(
         console.error("cron accounts: delete failed", (err as Error).message);
         continue;
       }
-      // The account is gone, so this mail cannot be retried; the app told the date beforehand.
+      // The account is gone, so this notice cannot be retried; the app told the date beforehand.
       if (a.email)
         await sendMail(a.email, "account_deleted", {
           privacyUrl: "https://motivera.app/kvkk-aydinlatma",
         }).catch((err: Error) => console.error("cron accounts: mail failed", err.message));
+      else if (a.phone && sendSms)
+        await sendSms(
+          `+${a.phone.replace(/^\+/, "")}`,
+          "Motivera hesabınız talebiniz üzerine silindi. Personel kaydınız firmanızda kalır.",
+        ).catch((err: Error) => console.error("cron accounts: sms failed", err.message));
     }
     // TCMB bulletins for expense claims; null: failed, the next run retries the missing days.
     const rateDays = await updateRates(backend).catch((err: Error) => {

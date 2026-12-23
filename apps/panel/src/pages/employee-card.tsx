@@ -445,6 +445,28 @@ export function EmployeeCardView({
     panel.refresh();
   }
 
+  async function openAccount() {
+    setSending(true);
+    const { status, data: r } = await accountPost<{ account?: string; notice?: Notice }>(
+      `/v1/tenants/${encodeURIComponent(panel.slug)}/employees/${employee!.id}/account`,
+    );
+    setSending(false);
+    if (!r.account)
+      return toast.error("Hesap açılamadı", {
+        description:
+          ACCOUNT_ERRORS[r.error ?? ""] ?? ACCOUNT_ERRORS[String(status)] ?? "Tekrar deneyin.",
+      });
+    if (r.account === "linked")
+      toast.success("Hesap açıldı", { description: "Kişi mevcut Motivera şifresiyle girer." });
+    else {
+      const n = NOTICE[r.notice ?? "send_failed"];
+      (n.ok ? toast.success : toast.error)(n.ok ? "Hesap açıldı, geçici kod gönderildi" : n.title, {
+        description: n.description,
+      });
+    }
+    panel.refresh();
+  }
+
   async function updateLoginPhone() {
     setSending(true);
     const { status, data: r } = await accountPost<{ ok?: boolean; error?: string }>(
@@ -884,7 +906,11 @@ export function EmployeeCardView({
                           type="button"
                           variant="ghost"
                           size="sm"
-                          onClick={"phone" in account ? updateLoginPhone : sendCode}
+                          onClick={
+                            { open: openAccount, phone: updateLoginPhone, code: sendCode }[
+                              ("run" in account && account.run) || "code"
+                            ]
+                          }
                           disabled={sending}
                           title={account.note}
                         >
@@ -1191,7 +1217,13 @@ export function EmployeeCardView({
 
 /** What the card says about the sign-in account (doc §6), and whether a new code may be sent. */
 function accountState(a: AccountInfo | undefined, left: boolean, canSend: boolean) {
-  if (!a?.has_account) return { label: "Yok", note: "Bu kartın giriş hesabı yok." };
+  if (!a?.has_account)
+    return {
+      label: "Yok",
+      note: "Bu kartın giriş hesabı yok. Açınca kişiye geçici kod gider.",
+      action: a && canSend && !left ? "Hesap aç" : undefined,
+      run: "open" as const,
+    };
   if (a.delete_after)
     return {
       label: `${dateFmt.format(new Date(a.delete_after))} tarihinde silinecek`,
@@ -1205,7 +1237,7 @@ function accountState(a: AccountInfo | undefined, left: boolean, canSend: boolea
           tone: "warning" as const,
           note: "Giriş numarası karttaki cep telefonundan farklı. Kişi mobilde eski numarayla girer.",
           action: canSend && !left ? "Giriş numarasını güncelle" : undefined,
-          phone: true,
+          run: "phone" as const,
         }
       : { label: "Açık", tone: "success" as const, note: "Şifresini belirledi." };
   const expired = !a.code_expires_at || new Date(a.code_expires_at) < new Date();

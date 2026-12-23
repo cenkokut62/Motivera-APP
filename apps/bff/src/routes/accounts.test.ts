@@ -22,6 +22,12 @@ function setup(overrides: Partial<AccountsBackend> = {}, sms: SendSms | null = n
     createUser: vi.fn(async () => "u2"),
     deleteUser: vi.fn(async () => undefined),
     createCard: vi.fn(async () => ({ id: CARD })),
+    cardWithoutAccount: vi.fn(async () => ({
+      email: "mehmet.kaya@kayatekstil.com.tr",
+      phone: "+905321234567",
+      fullName: "Mehmet Kaya",
+    })),
+    linkAccount: vi.fn(async () => "ok" as const),
     issueCode: vi.fn(async () => ({
       userId: "u2",
       email: "mehmet.kaya@kayatekstil.com.tr",
@@ -292,5 +298,58 @@ describe("Giriş numarasını güncelle", () => {
     const res = await post(app, path);
     expect(res.status).toBe(409);
     expect(await res.json()).toEqual({ error: "phone_taken" });
+  });
+});
+
+describe("POST /v1/tenants/:slug/employees/:employeeId/account", () => {
+  const path = `/v1/tenants/kaya-tekstil/employees/${CARD}/account`;
+
+  it("opens a new account for a card without one and sends the first code", async () => {
+    const { app, backend, sendMail } = setup();
+    const res = await post(app, path);
+    expect(res.status).toBe(201);
+    expect(await res.json()).toEqual({ account: "created", notice: "sent" });
+    expect(backend.linkAccount).toHaveBeenCalledWith(
+      expect.objectContaining({ employeeId: CARD, userId: "u2", newAccount: true }),
+    );
+    expect(sendMail).toHaveBeenCalledOnce();
+  });
+
+  it("links the person's own account without a code", async () => {
+    const { app, backend } = setup({
+      resolveAccount: vi.fn(async () => ({ result: "existing" as const, userId: "u9" })),
+    });
+    expect(await (await post(app, path)).json()).toEqual({ account: "linked" });
+    expect(backend.createUser).not.toHaveBeenCalled();
+    expect(backend.issueCode).not.toHaveBeenCalled();
+  });
+
+  it("removes the new account when the card cannot take it", async () => {
+    const { app, backend } = setup({ linkAccount: vi.fn(async () => "not_found" as const) });
+    expect((await post(app, path)).status).toBe(404);
+    expect(backend.deleteUser).toHaveBeenCalledWith("u2");
+  });
+
+  it("never deletes an existing account that is already on another card", async () => {
+    const { app, backend } = setup({
+      resolveAccount: vi.fn(async () => ({ result: "existing" as const, userId: "u9" })),
+      linkAccount: vi.fn(async () => "taken" as const),
+    });
+    expect((await post(app, path)).status).toBe(409);
+    expect(backend.deleteUser).not.toHaveBeenCalled();
+  });
+
+  it("asks for a phone first, and hides cards the caller cannot open", async () => {
+    const none = setup({
+      cardWithoutAccount: vi.fn(async () => ({
+        email: null,
+        phone: null,
+        fullName: "Mehmet Kaya",
+      })),
+    });
+    expect((await post(none.app, path)).status).toBe(400);
+    const hidden = setup({ cardWithoutAccount: vi.fn(async () => null) });
+    expect((await post(hidden.app, path)).status).toBe(404);
+    expect(hidden.backend.createUser).not.toHaveBeenCalled();
   });
 });

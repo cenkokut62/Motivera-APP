@@ -133,7 +133,7 @@ Apple uygulama içinden hesap silme ister. Üç RPC vardır, girdi almaz, oturum
 - **Yer:** "Kartım" ya da ayarlar içinde "Hesabımı sil". Bulması kolay olmalı; e-posta ya da telefonla başvuruya yönlendirmeyin.
 - **Onay ekranı şunları söylemeli:** Hesap 7 gün sonra silinir, o güne kadar vazgeçilebilir. Giriş hesabı, bildirimler ve profil fotoğrafı silinir. Personel kartı ve talepler firmada, firmanın saklama süresi boyunca kalır. Hesap bütün firmalar için silinir.
 - **Bekleme süresinde** uygulama normal çalışır; ana sayfada tarih ve "Vazgeç" görünür.
-- **Silinince** oturum yenilenemez: `401` ya da yenileme hatasında cihazdaki veriyi silip giriş ekranına dönün. E-postası olana "hesabınız silindi" e-postası gider; olmayana sunucudan bildirim gitmez, bu yüzden tarihi onay ekranında açıkça gösterin.
+- **Silinince** oturum yenilenemez: `401` ya da yenileme hatasında cihazdaki veriyi silip giriş ekranına dönün. Silme bitince kişiye "hesabınız silindi" e-postası, e-postası yoksa SMS gider.
 
 ## Çevrimdışı davranış (karar 2026-12-23)
 
@@ -342,6 +342,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-23** — Hesabı silinen ya da işten ayrılan kişinin bekleyen onayları vekiline veya yöneticisine geçer; yeni onaylayıcı bilinen `approval_requested` bildirimini alır. Mobilde ek iş yoktur.
 - **2026-12-23** — Hesap silme: `my_account_deletion`, `request_account_deletion`, `cancel_account_deletion` (yukarıda, "Hesap silme"). Yeni bildirim türü `account_deletion`. Çevrimdışı davranış kararı yazıldı. Geriye uyumlu, yeni uçlar.
 - **2026-12-23** — `approval_decided` artık yalnızca talep sonuçlanınca, bir kez gelir. Önceden birden çok onaylı talepte her onaydan sonra geliyordu. Alanlar aynı, uygulamada değişiklik gerekmez.
 - **2026-12-23** — Soru yanıtı: modül kapalıyken `employee_leave` kişinin kendi izin bakiyesini, `employee_documents` kendi belgelerini bilinçli olarak döndürür. Uygulama `leave` ve `hr_documents` kapalıyken de kişinin kendi bakiyesini ve belgelerini göstermelidir. Sunucuda değişiklik yok.

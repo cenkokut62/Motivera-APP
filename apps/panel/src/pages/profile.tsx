@@ -23,6 +23,7 @@ import { usePanel } from "../lib/panel";
 import { TURNSTILE_SITE_KEY, bffPost, supabase } from "../lib/supabase";
 import { Field, FormAlert } from "../lib/ui";
 import { RELATION, fullName } from "./employee-form";
+import { DeleteAccountCard } from "./delete-account-card";
 import { PushTestCard } from "./push-test-card";
 import { type Certificate, type Language, SkillsSection } from "./skills-section";
 
@@ -129,6 +130,7 @@ export function ProfilePage({
             </div>
           </section>
           <PasswordForm />
+          <DeleteAccountCard />
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           {card === null && (
