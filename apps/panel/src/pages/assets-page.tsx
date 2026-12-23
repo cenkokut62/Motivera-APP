@@ -24,6 +24,7 @@ import { useCallback, useEffect, useState } from "react";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { waitingChanged } from "../lib/waiting";
 import {
   type Handover,
   handoverImage,
@@ -96,6 +97,7 @@ export function AssetsPage() {
     const { error } = await supabase.rpc("confirm_asset", { p_assignment_id: m.assignment_id });
     if (error) return toast.error("Teslim onayı kaydedilemedi");
     toast.success("Teslim aldığınız kaydedildi");
+    waitingChanged();
     load();
   }
 

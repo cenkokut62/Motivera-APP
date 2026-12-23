@@ -1,4 +1,4 @@
-import { EMAIL_TEMPLATES } from "@motivera/shared";
+import { EMAIL_TEMPLATES, fileSize } from "@motivera/shared";
 import {
   Alert,
   Badge,
@@ -128,14 +128,6 @@ function ago(at: string) {
   return min < 60 ? `${min} dakika önce` : timeFmt.format(new Date(at));
 }
 
-const size = (bytes: number) => {
-  const mb = bytes / 1024 ** 2;
-  if (mb < 1) return `${Math.ceil(bytes / 1024)} KB`;
-  return mb < 1024
-    ? `${mb.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} MB`
-    : `${(mb / 1024).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} GB`;
-};
-
 /** What went wrong inside the last run; the run itself finished. */
 function workerProblem({ result: r }: Worker) {
   if (!r) return null;
@@ -255,8 +247,8 @@ export function SystemPage() {
             <Block title="Depolama" icon={HardDrive}>
               <Facts
                 rows={[
-                  [Database, "Veritabanı", size(data.database_bytes)],
-                  [Paperclip, "Yüklenen dosyalar", size(data.storage_bytes)],
+                  [Database, "Veritabanı", fileSize(data.database_bytes)],
+                  [Paperclip, "Yüklenen dosyalar", fileSize(data.storage_bytes)],
                 ]}
               />
             </Block>

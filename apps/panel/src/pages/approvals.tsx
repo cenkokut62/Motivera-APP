@@ -15,6 +15,7 @@ import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { waitingChanged } from "../lib/waiting";
 import { ExpenseLinesView, isExpenseValue } from "./expense-lines";
 import { own } from "./payroll-section";
 
@@ -165,6 +166,7 @@ function DecideDialog({
       p_comment: comment.trim() || undefined,
     });
     setBusy(false);
+    waitingChanged();
     if (e) {
       // 22023: already decided or the request moved on; the list reloads either way.
       if (e.code === "22023") {

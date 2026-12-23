@@ -317,6 +317,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-23** — Yeni `rpc('my_waiting', { p_tenant_id })`: `{approvals, tasks, tasks_overdue, documents, assets}`, `overview` cevabındaki `me` ile aynı sayılar; kartı olmayan kişide `null`. Ana ekranın tamamı gerekmeden sekme rozetleri için kullanılabilir. `tenant_storage` yalnızca paneldeki Firma Sahibi içindir. Geriye uyumlu, zorunlu mobil iş yok.
 - **2026-12-23** — HQ Sistem izleme (`hq_system`, `worker_ran` RPC'leri): yalnızca HQ ve sunucu. Mobilde değişiklik yok. Geriye uyumlu.
 - **2026-12-23** — HQ Genel bakış (`hq_overview` RPC'si): yalnızca HQ. Mobilde değişiklik yok. Geriye uyumlu.
 - **2026-12-23** — Paketler modüllere göre açılır: yeni `rpc('my_features', { p_tenant_id })`. Pakette olmayan modülün listeleri boş döner. Bütün mevcut paketler bütün modülleri içerdiği için bugün bir fark görünmez. Geriye uyumlu; eski sürümler boş liste gösterir. Mobilde yapılacak: kapalı modülün ekranını gizlemek.

@@ -26,6 +26,7 @@ import { useSearchParams } from "react-router";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { waitingChanged } from "../lib/waiting";
 import {
   CommentsButton,
   KIND_LABEL,
@@ -125,6 +126,7 @@ export function ChecklistsPage() {
       p_done: true,
     });
     if (error) return toast.error(error.message);
+    waitingChanged();
     load();
   }
 

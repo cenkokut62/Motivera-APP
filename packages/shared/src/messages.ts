@@ -38,9 +38,10 @@ export function fileProblem(file: Pick<File, "name" | "size">): string | null {
 
 export function fileSize(bytes: number): string {
   const mb = bytes / 1024 / 1024;
-  return mb >= 1
+  if (mb < 1) return `${Math.ceil(bytes / 1024)} KB`;
+  return mb < 1024
     ? `${mb.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} MB`
-    : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    : `${(mb / 1024).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} GB`;
 }
 
 /** Microseconds of a server timestamp: two messages can share a millisecond. */
