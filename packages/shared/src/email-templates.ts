@@ -354,6 +354,29 @@ Merhaba, Motivera destek ekibi #{{ticketNumber}} numaralı kaydınıza yanıt ya
 
 Yanıtı oku: {{actionUrl}}`,
   } satisfies EmailTemplate<"ticketNumber" | "actionUrl">,
+  account_deleted: {
+    name: "Hesap silindi",
+    description:
+      "Kişinin istediği hesap silme işlemi tamamlanınca, silinmeden önceki e-posta adresine gider (doc §13).",
+    placeholders: {
+      privacyUrl: {
+        label: "KVKK aydınlatma metni",
+        example: "https://motivera.app/kvkk-aydinlatma",
+      },
+    },
+    subject: "Motivera hesabınız silindi",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Hesabınız silindi</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Talebiniz üzerine Motivera giriş hesabınızı, kayıtlı telefonlarınızı, bildirimlerinizi ve profil fotoğrafınızı sildik. Bu hesapla artık giriş yapılamaz.</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Personel kartınız ve talepleriniz çalıştığınız firmada, firmanın saklama süresi boyunca kalır. Bu kayıtlarla ilgili sorularınızı firmanızın İK birimine iletebilirsiniz.</td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Kişisel verileriniz hakkında bilgi: <a href="{{privacyUrl}}" style="color:#6956E5">{{privacyUrl}}</a></td></tr>`),
+    text: `Hesabınız silindi
+
+Talebiniz üzerine Motivera giriş hesabınızı, kayıtlı telefonlarınızı, bildirimlerinizi ve profil fotoğrafınızı sildik. Bu hesapla artık giriş yapılamaz.
+
+Personel kartınız ve talepleriniz çalıştığınız firmada, firmanın saklama süresi boyunca kalır. Bu kayıtlarla ilgili sorularınızı firmanızın İK birimine iletebilirsiniz.
+
+Kişisel verileriniz hakkında bilgi: {{privacyUrl}}`,
+  } satisfies EmailTemplate<"privacyUrl">,
 } as const;
 
 export type EmailTemplateKey = keyof typeof EMAIL_TEMPLATES;

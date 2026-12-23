@@ -45,6 +45,7 @@ interface Worker extends Job {
     seats?: { failed: number };
     filesRemoved?: number | null;
     rateDays?: number | null;
+    accounts?: { failed: number };
   } | null;
 }
 interface Stuck {
@@ -75,7 +76,7 @@ interface System {
 /** A job missing here shows its database name. */
 const JOBS: Record<string, string> = {
   outbox: "E-posta, SMS ve mobil bildirim gönderimi",
-  lifecycle: "Deneme hatırlatmaları, koltuk sayısı, dosya silme ve döviz kurları",
+  lifecycle: "Deneme hatırlatmaları, koltuk sayısı, dosya ve hesap silme, döviz kurları",
   "tenant-lifecycle": "Deneme bitişi ve hesap kilidi",
   "flow-tick": "Akış adımları",
   "flow-approval-tick": "Onay süreleri ve hatırlatmaları",
@@ -134,6 +135,7 @@ function workerProblem({ result: r }: Worker) {
   const parts = [
     r.failed ? `${r.failed} gönderim başarısız` : null,
     r.seats?.failed ? `${r.seats.failed} koltuk güncellemesi başarısız` : null,
+    r.accounts?.failed ? `${r.accounts.failed} hesap silinemedi` : null,
     r.filesRemoved === null ? "dosyalar silinemedi" : null,
     r.rateDays === null ? "döviz kurları alınamadı" : null,
   ].filter(Boolean);

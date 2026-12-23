@@ -1191,7 +1191,13 @@ export function EmployeeCardView({
 
 /** What the card says about the sign-in account (doc §6), and whether a new code may be sent. */
 function accountState(a: AccountInfo | undefined, left: boolean, canSend: boolean) {
-  if (!a?.has_account) return { label: "Yok", note: "Kart hesap açılışından önce oluşturuldu." };
+  if (!a?.has_account) return { label: "Yok", note: "Bu kartın giriş hesabı yok." };
+  if (a.delete_after)
+    return {
+      label: `${dateFmt.format(new Date(a.delete_after))} tarihinde silinecek`,
+      tone: "danger" as const,
+      note: "Kişi hesabını silmek istedi. O tarihe kadar uygulamadan vazgeçebilir.",
+    };
   if (a.password_set)
     return a.login_phone_differs
       ? {

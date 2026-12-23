@@ -607,6 +607,27 @@ export function createSupabaseLifecycleBackend(url: string, secretKey: string): 
       }
       return removed;
     },
+    async dueAccounts() {
+      const { data, error } = await admin.rpc("due_account_deletions");
+      if (error) throw error;
+      return ((data ?? []) as { user_id: string; email: string | null; avatars: string[] }[]).map(
+        (r) => ({ userId: r.user_id, email: r.email, avatars: r.avatars }),
+      );
+    },
+    async deleteAccount(a) {
+      if (a.avatars.length > 0) {
+        const { error } = await admin.storage.from("avatars").remove(a.avatars);
+        if (error) throw error;
+      }
+      const { data: cleared, error } = await admin.rpc("clear_account_data", {
+        p_user_id: a.userId,
+      });
+      if (error) throw error;
+      // Cancelled since the list was read.
+      if (!cleared) throw new Error("no longer due");
+      const { error: deleteError } = await admin.auth.admin.deleteUser(a.userId);
+      if (deleteError) throw deleteError;
+    },
     async seatDrift() {
       const { data, error } = await admin.rpc("seat_drift");
       if (error) throw error;

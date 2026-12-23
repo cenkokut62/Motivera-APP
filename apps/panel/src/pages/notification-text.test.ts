@@ -56,4 +56,18 @@ suite("exception notifications", () => {
       describe({ kind: "rules_rejected", data: { flow_name: "Avans", expired: true } }).title,
     ).toContain("istisna kararı verilmediği");
   });
+
+  it("tells who is deleting their account, until when, and opens the card", () => {
+    const n = describe({
+      kind: "account_deletion",
+      data: {
+        subject_name: "Burak Yıldız",
+        subject_id: "e1",
+        delete_after: "2026-12-30T12:00:00Z",
+      },
+    });
+    expect(n.title).toBe("Hesabını siliyor: Burak Yıldız");
+    expect(n.text).toContain("30 Aralık");
+    expect(n.to).toBe("personel/e1");
+  });
 });

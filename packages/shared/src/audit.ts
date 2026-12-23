@@ -63,6 +63,7 @@ export const AUDIT_TABLES: Record<string, string> = {
   teams: "Ekip",
   positions: "Pozisyon",
   employees: "Personel kartı",
+  account_deletions: "Hesap silme talebi",
   employee_personal: "Kişisel bilgiler",
   employee_secure: "Kimlik ve banka bilgisi",
   employee_salaries: "Maaş",

@@ -177,6 +177,8 @@ export interface AccountInfo {
   sms_status: "accepted" | "delivered" | "undelivered" | null;
   /** The account signs in with another number than the card's (only HR can move it). */
   login_phone_differs: boolean;
+  /** The person asked for their account to be deleted; it goes at this time unless they change their mind. */
+  delete_after?: string | null;
 }
 
 export interface Ctx {

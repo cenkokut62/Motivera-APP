@@ -16,6 +16,12 @@ export interface TenantNotice {
   deadline: string;
 }
 
+export interface DueAccount {
+  userId: string;
+  email: string | null;
+  avatars: string[];
+}
+
 export interface LifecycleBackend extends RatesBackend {
   /** Due reminders, each handed out once (claim_tenant_notices). */
   claim(): Promise<TenantNotice[]>;
@@ -27,6 +33,10 @@ export interface LifecycleBackend extends RatesBackend {
   ran(result: object): Promise<void>;
   /** Deletes Storage files of anonymized tenants (doc §14.3); returns how many. */
   removeAnonymizedFiles(): Promise<number>;
+  /** Accounts whose owner asked for deletion and whose seven days are over (due_account_deletions). */
+  dueAccounts(): Promise<DueAccount[]>;
+  /** Photo files, then the account's data, then the account itself. Safe to repeat after a failure. */
+  deleteAccount(a: DueAccount): Promise<void>;
 }
 
 const day = new Intl.DateTimeFormat("tr-TR", {
@@ -100,12 +110,34 @@ export function cronRoutes(
       console.error("cron files: delete failed", err.message);
       return null;
     });
+    // Deletions people asked for themselves (doc §13). One failure waits for the next hour, the others go on.
+    const accounts = { deleted: 0, failed: 0 };
+    const due = await backend.dueAccounts().catch((err: Error) => {
+      accounts.failed++;
+      console.error("cron accounts: list failed", err.message);
+      return [];
+    });
+    for (const a of due) {
+      try {
+        await backend.deleteAccount(a);
+        accounts.deleted++;
+      } catch (err) {
+        accounts.failed++;
+        console.error("cron accounts: delete failed", (err as Error).message);
+        continue;
+      }
+      // The account is gone, so this mail cannot be retried; the app told the date beforehand.
+      if (a.email)
+        await sendMail(a.email, "account_deleted", {
+          privacyUrl: "https://motivera.app/kvkk-aydinlatma",
+        }).catch((err: Error) => console.error("cron accounts: mail failed", err.message));
+    }
     // TCMB bulletins for expense claims; null: failed, the next run retries the missing days.
     const rateDays = await updateRates(backend).catch((err: Error) => {
       console.error("cron rates: update failed", err.message);
       return null;
     });
-    const result = { sent, failed, seats, filesRemoved, rateDays };
+    const result = { sent, failed, seats, filesRemoved, accounts, rateDays };
     // Monitoring only. Silent: a lost report already shows in HQ as a late job.
     await backend.ran(result).catch(() => undefined);
     return c.json(result);

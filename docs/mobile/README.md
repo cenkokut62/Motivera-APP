@@ -120,6 +120,28 @@ Kart sahibi hiçbir rolü olmadan kendi kartını okur; ayrılmış (`left`) kar
 - Acil durum kişisi: yalnızca `rpc('set_my_emergency_contact', { p_employee_id, p_name, p_relation, p_phone })`. Üçü birlikte girilir; hepsi boş (`null`) gönderilirse kişi silinir. Başka kartta `42501`, eksik alanda `P0001` (Türkçe mesaj).
 - Diğer alanlar (telefon dahil) mobilden değişmez; İK panelden düzenler.
 
+## Hesap silme (2026-12-23)
+
+Apple uygulama içinden hesap silme ister. Üç RPC vardır, girdi almaz, oturum şarttır:
+
+| RPC | Döner | Not |
+| --- | --- | --- |
+| `my_account_deletion` | `timestamptz` ya da `null` | Bekleyen talep varsa hesabın silineceği zaman |
+| `request_account_deletion` | `timestamptz` | Talebi açar, silinme zamanını döner (7 gün sonra). İkinci çağrı aynı tarihi döner. Firma Sahibi ve Motivera ekibi silemez: `P0001`, Türkçe mesaj; mesajı olduğu gibi gösterin |
+| `cancel_account_deletion` | yok | "Vazgeç". Talep yoksa hata vermez |
+
+- **Yer:** "Kartım" ya da ayarlar içinde "Hesabımı sil". Bulması kolay olmalı; e-posta ya da telefonla başvuruya yönlendirmeyin.
+- **Onay ekranı şunları söylemeli:** Hesap 7 gün sonra silinir, o güne kadar vazgeçilebilir. Giriş hesabı, bildirimler ve profil fotoğrafı silinir. Personel kartı ve talepler firmada, firmanın saklama süresi boyunca kalır. Hesap bütün firmalar için silinir.
+- **Bekleme süresinde** uygulama normal çalışır; ana sayfada tarih ve "Vazgeç" görünür.
+- **Silinince** oturum yenilenemez: `401` ya da yenileme hatasında cihazdaki veriyi silip giriş ekranına dönün. E-postası olana "hesabınız silindi" e-postası gider; olmayana sunucudan bildirim gitmez, bu yüzden tarihi onay ekranında açıkça gösterin.
+
+## Çevrimdışı davranış (karar 2026-12-23)
+
+- Son görülen listeler salt okunur açılır, son güncelleme zamanı görünür.
+- Yarım kalan talep cihazda taslak kalır. Bağlantı gelince kendiliğinden göndermeyin; kişi gönderir.
+- Onay, oy ve evrak onayı bağlantı ister.
+- Çıkışta ve hesap silinince cihazdaki veri silinir. Ücret, TCKN, IBAN ve özel nitelikli veri cihazda saklanmaz.
+
 ## Özel nitelikli veri rızası (PR 2.2a-2)
 
 Engellilik, kan grubu ve sağlık muayenesi tarihi için firma ayarı (`tenants.special_data_enabled`) ve çalışanın açık rızası birlikte gerekir. Rıza mobilde, giriş yapmış çalışanın kendi kartı için verilir ve geri alınır:
@@ -282,6 +304,7 @@ Firma duyurusu (yayınla + okundu onayı). Tümü RPC; tablolara doğrudan eriş
 | `rules_rejected` | Şartlar sağlanmadığı için talep reddedildi | `violations`, süre dolduysa `expired: true` |
 | `flow_message` | Firmanın akışa koyduğu mesaj | `heading` (başlık), varsa `text` (mesaj), talep edenin kendisindeyse `own: true`; `subject_name` talep edendir |
 | `request_completed` | Talep onay ya da ret olmadan tamamlandı (talep edene) | `flow_name`, `subject_name` |
+| `account_deletion` | Bir çalışan hesabını silmek istedi (`members.invite` yetkisi olanlara; vazgeçilirse satır silinir) | `subject_name`, `subject_id` (personel kartı), `delete_after` |
 | `flow_failed` | Akış hata verdi (yalnızca firma sahibine) | `flow_name`, `subject_name` |
 
 E-posta ve SMS bildirimleri sunucudan kendiliğinden gider (BFF giden kutusu göndericisi, her dakika); mobilde ek iş yoktur. **Henüz yok:** webhook; o kanala düşen satırlar bekler.
@@ -319,6 +342,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-23** — Hesap silme: `my_account_deletion`, `request_account_deletion`, `cancel_account_deletion` (yukarıda, "Hesap silme"). Yeni bildirim türü `account_deletion`. Çevrimdışı davranış kararı yazıldı. Geriye uyumlu, yeni uçlar.
 - **2026-12-23** — `approval_decided` artık yalnızca talep sonuçlanınca, bir kez gelir. Önceden birden çok onaylı talepte her onaydan sonra geliyordu. Alanlar aynı, uygulamada değişiklik gerekmez.
 - **2026-12-23** — Soru yanıtı: modül kapalıyken `employee_leave` kişinin kendi izin bakiyesini, `employee_documents` kendi belgelerini bilinçli olarak döndürür. Uygulama `leave` ve `hr_documents` kapalıyken de kişinin kendi bakiyesini ve belgelerini göstermelidir. Sunucuda değişiklik yok.
 - **2026-12-23** — İki yeni bildirim türü: `flow_message` (firmanın yazdığı mesaj; `data.heading` başlık, `data.text` metin olarak gösterilir) ve `request_completed` ("… talebiniz tamamlandı"). Dokununca: `own: true` ise ve `request_completed` için Taleplerim, diğerlerinde Bildirimler. Push'ta mesajın kendisi yoktur, yalnızca talep türünün adı gelir. `approval_decided` artık onay adımı olmayan taleplerde de gelir. Geriye uyumlu: eski sürüm iki yeni türü genel metinle gösterir.
