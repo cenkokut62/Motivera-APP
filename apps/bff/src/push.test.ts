@@ -51,6 +51,10 @@ describe("push", () => {
     expect(pushText("celebration", "hire", {})?.[1]).toBe(
       "Aramıza yeni katılan çalışma arkadaşlarınız var",
     );
+    expect(pushText("flow_message", "Avans talebi", {})).toEqual([
+      "Yeni bildiriminiz var",
+      "Avans talebi",
+    ]);
     expect(pushText("nope", "x", {})).toBeNull();
   });
 

@@ -10,6 +10,15 @@ suite("notification text", () => {
       }),
     ).toEqual({ title: "Onayınızı bekliyor: Avans · Burak Yıldız", to: "onaylar" });
   });
+  it("shows the firm's own words, and whose request it was to others", () => {
+    const data = { flow_name: "Avans", subject_name: "Burak Yıldız", heading: "Ödeme cuma günü" };
+    expect(
+      describe({ kind: "flow_message", data: { ...data, text: "Hesabınıza.", own: true } }),
+    ).toEqual({ title: "Ödeme cuma günü (Avans)", text: "Hesabınıza.", to: "talepler" });
+    expect(describe({ kind: "flow_message", data }).title).toBe(
+      "Ödeme cuma günü (Avans · Burak Yıldız)",
+    );
+  });
   it("tells the requester the decision, and when the system made it", () => {
     expect(
       describe({ kind: "approval_decided", data: { flow_name: "Avans", decision: "rejected" } })

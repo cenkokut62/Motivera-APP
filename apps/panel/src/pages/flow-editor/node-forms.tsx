@@ -1,4 +1,13 @@
-import { type AnimatedIcon, Button, Checkbox, Field, IconTile, Input, Switch } from "@motivera/ui";
+import {
+  type AnimatedIcon,
+  Button,
+  Checkbox,
+  Field,
+  IconTile,
+  Input,
+  Switch,
+  Textarea,
+} from "@motivera/ui";
 import { ArrowUp, Plus, Trash2 } from "@motivera/ui/icons";
 import { type ReactNode, useState } from "react";
 import { AtomInput, editorContext } from "./condition-editor";
@@ -60,12 +69,7 @@ export function NodeForm(props: NodeFormProps) {
       {node.type === "compute" && <ComputeForm {...p} />}
       {node.type === "condition" && <BranchForm {...p} />}
       {node.type === "wait" && <WaitForm {...p} />}
-      {node.type === "notify" && (
-        <p className="text-sm text-foreground-muted">
-          Kanal: {CHANNEL[String(node.channel)] ?? "seçilmemiş"}. Onay istekleri, hatırlatmalar ve
-          sonuçlar zaten kendiliğinden bildirilir; bu adıma gerek yoksa silebilirsiniz.
-        </p>
-      )}
+      {node.type === "notify" && <NotifyForm {...p} />}
       {node.type === "read" && <ReadForm {...p} />}
       {node.type === "approval" && <ApprovalForm {...p} />}
       {node.type === "rules" && <RulesForm {...p} />}
@@ -560,41 +564,115 @@ function SourceCard({
   );
 }
 
-function ApprovalForm({ def, id, onDef, lookups, node, n, set }: FormProps) {
-  const approvers = (n.approvers as Obj[] | undefined) ?? [];
-  const sla = n.sla as { hours: number; mode?: string } | undefined;
+/** Who: a relation to the requester, a role, a position or one person. */
+function PeopleRows({
+  items,
+  kinds,
+  ask,
+  add,
+  lookups,
+  onChange,
+}: {
+  items: Obj[];
+  kinds: Option[];
+  ask: string;
+  add: string;
+  lookups: Lookups;
+  onChange: (l: Obj[]) => void;
+}) {
   const lists: Record<string, { id: string; name: string }[]> = {
     role: lookups.roles,
     position: lookups.positions,
     person: lookups.people,
   };
   return (
-    <>
-      <Rows
-        items={approvers}
-        blank={{ kind: "manager" } as Obj}
-        add="Onaylayan ekle"
-        onChange={(l) => set({ approvers: l })}
-      >
-        {(a, put) => (
-          <>
+    <Rows items={items} blank={{ kind: kinds[0]![0] } as Obj} add={add} onChange={onChange}>
+      {(a, put) => (
+        <>
+          <Pick
+            label={ask}
+            value={String(a.kind)}
+            options={kinds}
+            onChange={(kind) => put({ kind })}
+          />
+          {lists[String(a.kind)] && (
             <Pick
-              label="Kim onaylasın"
-              value={String(a.kind)}
-              options={KINDS}
-              onChange={(kind) => put({ kind })}
+              label={a.kind === "role" ? "Rol" : a.kind === "position" ? "Pozisyon" : "Kişi"}
+              value={String(a.id ?? "")}
+              options={lists[String(a.kind)]!.map((x) => [x.id, x.name])}
+              onChange={(v) => put({ ...a, id: v })}
             />
-            {lists[String(a.kind)] && (
-              <Pick
-                label={a.kind === "role" ? "Rol" : a.kind === "position" ? "Pozisyon" : "Kişi"}
-                value={String(a.id ?? "")}
-                options={lists[String(a.kind)]!.map((x) => [x.id, x.name])}
-                onChange={(v) => put({ ...a, id: v })}
-              />
-            )}
-          </>
+          )}
+        </>
+      )}
+    </Rows>
+  );
+}
+
+/** Who hears about it, and the firm's own words. Steps from before this form have no recipients and are only shown. */
+function NotifyForm({ lookups, n, set }: FormProps) {
+  if (n.channel !== "app")
+    return (
+      <p className="text-sm text-foreground-muted">
+        Kanal: {CHANNEL[String(n.channel)] ?? "seçilmemiş"}. Bu eski bir bildirim adımı; silip
+        yerine yenisini ekleyebilirsiniz.
+      </p>
+    );
+  return (
+    <>
+      <PeopleRows
+        items={(n.recipients as Obj[] | undefined) ?? []}
+        kinds={[["subject", "Talep eden kişi"], ...KINDS]}
+        ask="Kime gitsin"
+        add="Alıcı ekle"
+        lookups={lookups}
+        onChange={(recipients) => set({ recipients })}
+      />
+      <Field label="Başlık">
+        {(p) => (
+          <Input
+            {...p}
+            maxLength={80}
+            placeholder="Örnek: Avansınız cuma günü yatacak"
+            value={String(n.title ?? "")}
+            onChange={(e) => set({ title: e.target.value })}
+          />
         )}
-      </Rows>
+      </Field>
+      <Field
+        label="Mesaj (isteğe bağlı)"
+        hint="Uygulamada okunur. Telefonun kilit ekranında yalnızca talep türünün adı görünür."
+      >
+        {(p) => (
+          <Textarea
+            {...p}
+            rows={3}
+            maxLength={300}
+            value={String(n.text ?? "")}
+            onChange={(e) => set({ text: e.target.value })}
+          />
+        )}
+      </Field>
+      <p className="text-[0.8125rem] text-foreground-muted">
+        Onay istekleri ve talebin sonucu zaten kendiliğinden bildirilir.
+      </p>
+    </>
+  );
+}
+
+function ApprovalForm({ def, id, onDef, lookups, node, n, set }: FormProps) {
+  const approvers = (n.approvers as Obj[] | undefined) ?? [];
+  const sla = n.sla as { hours: number; mode?: string } | undefined;
+  return (
+    <>
+      <PeopleRows
+        items={approvers}
+        kinds={KINDS}
+        ask="Kim onaylasın"
+        add="Onaylayan ekle"
+        lookups={lookups}
+        onChange={(l) => set({ approvers: l })}
+      />
       {(approvers.length > 1 || approvers.some((a) => a.kind === "role")) && (
         <Segment
           label="Kaç kişinin onayı gerekli"

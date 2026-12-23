@@ -18,7 +18,9 @@ export type NotificationKind =
   | "report_ready"
   | "document_expiring"
   | "document_reminder"
-  | "support_session";
+  | "support_session"
+  | "flow_message"
+  | "request_completed";
 
 const CELEBRATION_TEXT: Record<string, string> = {
   birthday: "Bugün doğum günü olan çalışma arkadaşlarınız var",
@@ -40,13 +42,20 @@ export interface Notification {
     run_id?: string;
     task_id?: string;
     report_id?: string;
+    heading?: string;
+    text?: string;
+    own?: boolean;
   };
   created_at: string;
   read_at: string | null;
 }
 
 /** Title and the panel path a notification opens (doc §12); wording lives here, not in the database. */
-export function describe(n: Pick<Notification, "kind" | "data">): { title: string; to: string } {
+export function describe(n: Pick<Notification, "kind" | "data">): {
+  title: string;
+  text?: string;
+  to: string;
+} {
   const flow = n.data.flow_name ?? "Talep";
   const who = n.data.subject_name ? ` · ${n.data.subject_name}` : "";
   switch (n.kind) {
@@ -111,7 +120,18 @@ export function describe(n: Pick<Notification, "kind" | "data">): { title: strin
       return { title: "Motivera destek ekibi panelinize girdi", to: "destek-erisimi" };
     case "test":
       return { title: "Deneme bildirimi: bildirimler çalışıyor", to: "" };
+    case "flow_message":
+      return {
+        title: `${n.data.heading ?? "Yeni mesaj"} (${flow}${n.data.own ? "" : who})`,
+        text: n.data.text,
+        to: n.data.own ? "talepler" : "",
+      };
+    case "request_completed":
+      return { title: `${flow} talebiniz tamamlandı`, to: "talepler" };
     case "flow_failed":
       return { title: `Akış durdu: ${flow}. Kontrol etmeniz gerekiyor`, to: "" };
+    default:
+      // A kind added on the server after this page was opened.
+      return { title: `Yeni bildirim: ${flow}`, to: "" };
   }
 }

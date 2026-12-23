@@ -16,6 +16,7 @@ interface Result {
   outcome?: string | null;
   steps?: { node: string; type: string }[];
   messages?: { channel: string; template: string }[];
+  notifications?: string[];
 }
 
 const STATUS: Record<string, string> = {
@@ -29,6 +30,11 @@ const MESSAGE: Record<string, string> = {
   approval_requested: "onay isteği",
   approval_reminder: "onay hatırlatması",
   flow_failed: "akış durdu uyarısı",
+  approval_decided: "talebin sonucu",
+  rules_rejected: "talebin sonucu",
+  request_completed: "talebin sonucu",
+  exception_offered: "istisna teklifi",
+  flow_message: "sizin yazdığınız mesaj",
 };
 
 /** Dry run of the open draft with a sample person and form values (doc §8.4). Nothing is saved or sent. */
@@ -73,9 +79,11 @@ export function TestDialog({
 
   const messages = [
     ...new Set(
-      (res?.messages ?? []).map(
-        (m) => `${CHANNEL[m.channel] ?? "Mesaj"}: ${MESSAGE[m.template] ?? "bilgilendirme"}`,
-      ),
+      // A push repeats the in-app notification, so it is not listed twice.
+      [
+        ...(res?.messages ?? []).filter((m) => m.channel !== "push"),
+        ...(res?.notifications ?? []).map((template) => ({ channel: "app", template })),
+      ].map((m) => `${CHANNEL[m.channel] ?? "Mesaj"}: ${MESSAGE[m.template] ?? "bilgilendirme"}`),
     ),
   ];
   return (

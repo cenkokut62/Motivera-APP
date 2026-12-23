@@ -277,9 +277,11 @@ Firma duyurusu (yayınla + okundu onayı). Tümü RPC; tablolara doğrudan eriş
 | `approval_requested` | Onaylayıcıya yeni onay açıldı (`my_approvals` listesini yenile) | `flow_name`, `subject_name` |
 | `approval_reminder` | Onay süresi doluyor, hatırlatma | `flow_name`, `subject_name` |
 | `approval_escalated` | Onay süresinde karar verilmedi, üst onaylayıcıya geçti | `flow_name`, `subject_name` |
-| `approval_decided` | Talep eden için karar çıktı | `decision` (`approved` ya da `rejected`), `auto` (süre dolunca sistem karar verdiyse `true`) |
+| `approval_decided` | Talep eden için karar çıktı ya da talep onay adımı olmadan sonuçlandı | `decision` (`approved` ya da `rejected`), `auto` (süre dolunca sistem karar verdiyse `true`) |
 | `exception_offered` | Şartlar sağlanmadı, istisna isteyebilir ya da vazgeçebilir (`my_exceptions` listesini yenile) | `violations` (`[{id, label, detail}]`) |
 | `rules_rejected` | Şartlar sağlanmadığı için talep reddedildi | `violations`, süre dolduysa `expired: true` |
+| `flow_message` | Firmanın akışa koyduğu mesaj | `heading` (başlık), varsa `text` (mesaj), talep edenin kendisindeyse `own: true`; `subject_name` talep edendir |
+| `request_completed` | Talep onay ya da ret olmadan tamamlandı (talep edene) | `flow_name`, `subject_name` |
 | `flow_failed` | Akış hata verdi (yalnızca firma sahibine) | `flow_name`, `subject_name` |
 
 E-posta ve SMS bildirimleri sunucudan kendiliğinden gider (BFF giden kutusu göndericisi, her dakika); mobilde ek iş yoktur. **Henüz yok:** webhook; o kanala düşen satırlar bekler.
@@ -317,6 +319,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-23** — İki yeni bildirim türü: `flow_message` (firmanın yazdığı mesaj; `data.heading` başlık, `data.text` metin olarak gösterilir) ve `request_completed` ("… talebiniz tamamlandı"). Dokununca: `own: true` ise ve `request_completed` için Taleplerim, diğerlerinde Bildirimler. Push'ta mesajın kendisi yoktur, yalnızca talep türünün adı gelir. `approval_decided` artık onay adımı olmayan taleplerde de gelir. Geriye uyumlu: eski sürüm iki yeni türü genel metinle gösterir.
 - **2026-12-23** — Bütün push'ların `data` alanına `tenantId` (`tenants.id`, uuid) eklendi. Firmayı bununla bulun; slug (`tenant`) firma adresini değiştirince değişir ve yalnızca eski sürümler için kalır. Geriye uyumlu; `tenantId` yoksa `tenant` kullanın.
 - **2026-12-23** — `checklist_comment` push'unun `data` alanına `taskId` (görev kimliği, uuid) eklendi: dokununca `target()` çağrısına dördüncü değer olarak `data.taskId` verin. Aynı düzeltmeyle, 2026-12-22'de yazılan ama push'a ulaşmayan `announcementId` ve `celebration` da artık geliyor. Geriye uyumlu; alan yoksa liste açılır.
 - **2026-12-23** — Yeni `rpc('my_waiting', { p_tenant_id })`: `{approvals, tasks, tasks_overdue, documents, assets}`, `overview` cevabındaki `me` ile aynı sayılar; kartı olmayan kişide `null`. Ana ekranın tamamı gerekmeden sekme rozetleri için kullanılabilir. `tenant_storage` yalnızca paneldeki Firma Sahibi içindir. Geriye uyumlu, zorunlu mobil iş yok.
