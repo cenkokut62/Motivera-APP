@@ -1,5 +1,6 @@
 import {
   Badge,
+  Block,
   Button,
   ConfirmDialog,
   Dialog,
@@ -14,9 +15,12 @@ import {
   SelectValue,
   Textarea,
   toast,
+  IconTile,
+  Row,
   Rows,
 } from "@motivera/ui";
 import { useCallback, useEffect, useState } from "react";
+import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 
@@ -645,37 +649,39 @@ export function ChecklistSection({ employeeId, name }: { employeeId: string; nam
   useEffect(load, [load]);
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm text-foreground-muted">
-        Bu kişi için işe giriş ya da işten çıkış görevlerini tek listede başlatın ve izleyin.
-      </p>
-      <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" onClick={() => setStarting("onboarding")}>
-          İşe giriş listesi başlat
-        </Button>
-        <Button variant="secondary" onClick={() => setStarting("offboarding")}>
-          İşten çıkış listesi başlat
-        </Button>
-      </div>
+    <Block
+      title="Süreçler"
+      icon={MODULE_ICONS.surecler}
+      note="İşe giriş ya da işten çıkış görevlerini tek listede başlatın ve izleyin."
+      action={
+        <>
+          <Button variant="secondary" onClick={() => setStarting("onboarding")}>
+            İşe giriş listesi başlat
+          </Button>
+          <Button variant="secondary" onClick={() => setStarting("offboarding")}>
+            İşten çıkış listesi başlat
+          </Button>
+        </>
+      }
+    >
       {runs === undefined ? (
-        <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+        <p className="p-3 text-sm text-foreground-muted">Yükleniyor…</p>
       ) : runs.length === 0 ? (
         <EmptyState title="Bu kişi için başlatılmış liste yok" />
       ) : (
-        <Rows framed>
+        <Rows>
           {runs.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-              <span className="flex flex-col gap-1">
-                <span className="text-sm font-medium">
-                  {KIND_LABEL[r.kind]} · {fmtDay(r.anchor_on)}
-                  {r.status === "closed" ? " · kapandı" : ""}
-                </span>
-                <Progress run={r} />
-              </span>
+            <Row
+              key={r.id}
+              lead={<IconTile icon={MODULE_ICONS.surecler} />}
+              title={KIND_LABEL[r.kind]}
+              detail={`${fmtDay(r.anchor_on)}${r.status === "closed" ? " · kapandı" : ""}`}
+            >
+              <Progress run={r} />
               <Button size="sm" variant="secondary" onClick={() => setOpen(r)}>
                 Görevleri aç
               </Button>
-            </li>
+            </Row>
           ))}
         </Rows>
       )}
@@ -699,7 +705,7 @@ export function ChecklistSection({ employeeId, name }: { employeeId: string; nam
           }}
         />
       )}
-    </div>
+    </Block>
   );
 }
 

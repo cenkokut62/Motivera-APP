@@ -15,11 +15,12 @@ import {
   TabsTrigger,
   toast,
   Block,
+  blockBodyClass,
   IconTile,
   Row,
   Rows,
 } from "@motivera/ui";
-import { ArrowDown, ArrowUp, Plus, X } from "@motivera/ui/icons";
+import { ArrowDown, ArrowUp, ClipboardList, Plus, X } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { MODULE_ICONS } from "../lib/module-icons";
@@ -251,7 +252,7 @@ export function ChecklistsPage() {
 
         {manage && (
           <TabsContent value="listeler">
-            <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-4">
               {(Object.keys(KIND_LABEL) as Kind[]).map((k) => (
                 <TemplateEditor key={k} kind={k} template={templates[k]} onSaved={load} />
               ))}
@@ -343,10 +344,12 @@ function TemplateEditor({
   }
 
   return (
-    <section className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-heading text-base font-semibold">{KIND_LABEL[kind]} listesi</h2>
-        <span className="flex gap-2">
+    <Block
+      title={`${KIND_LABEL[kind]} listesi`}
+      icon={ClipboardList}
+      bodyClassName={blockBodyClass}
+      action={
+        <>
           <Button
             size="sm"
             variant="secondary"
@@ -360,8 +363,9 @@ function TemplateEditor({
           <Button size="sm" onClick={() => void save()} disabled={busy}>
             Kaydet
           </Button>
-        </span>
-      </div>
+        </>
+      }
+    >
       <label className="flex items-start gap-3 rounded-card border border-border bg-background p-3 text-sm">
         <Switch
           checked={auto}
@@ -447,6 +451,6 @@ function TemplateEditor({
           </li>
         ))}
       </ul>
-    </section>
+    </Block>
   );
 }

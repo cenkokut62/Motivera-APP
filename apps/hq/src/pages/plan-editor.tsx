@@ -675,25 +675,27 @@ function Highlights({
         )}
       </Field>
       {items.length > 0 && (
-        <Rows framed>
-          {items.map((t) => (
-            <li
-              key={t}
-              className="flex items-center justify-between gap-3 py-1.5 pr-2 pl-4 text-sm"
-            >
-              <span className="min-w-0 break-words">{t}</span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={`${t} maddesini sil`}
-                onClick={() => onChange(items.filter((i) => i !== t))}
+        <div className="rounded-control border border-border p-1">
+          <Rows>
+            {items.map((t) => (
+              <li
+                key={t}
+                className="flex items-center justify-between gap-3 py-1.5 pr-2 pl-4 text-sm"
               >
-                <X />
-              </Button>
-            </li>
-          ))}
-        </Rows>
+                <span className="min-w-0 break-words">{t}</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`${t} maddesini sil`}
+                  onClick={() => onChange(items.filter((i) => i !== t))}
+                >
+                  <X />
+                </Button>
+              </li>
+            ))}
+          </Rows>
+        </div>
       )}
       {!full && SUGGESTIONS.some((s) => !items.includes(s)) && (
         <div className="flex flex-wrap gap-2">

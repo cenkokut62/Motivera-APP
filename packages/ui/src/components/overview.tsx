@@ -98,7 +98,9 @@ export function Block({
               <div className="max-w-prose text-[0.8125rem] text-foreground-muted">{note}</div>
             )}
           </div>
-          {action && <div className="flex shrink-0 flex-wrap items-center gap-2">{action}</div>}
+          {action && (
+            <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">{action}</div>
+          )}
         </div>
       </AnimateIcon>
       <div
