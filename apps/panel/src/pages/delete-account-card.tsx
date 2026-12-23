@@ -1,8 +1,10 @@
 import { Block, Button, ConfirmDialog, blockBodyClass, toast } from "@motivera/ui";
 import { Trash2 } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { linkClass } from "../lib/ui";
 
 const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
 /** Database messages with this code are Turkish and written for the person. */
@@ -54,7 +56,13 @@ export function DeleteAccountCard() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="min-w-0 flex-1 basis-60 text-sm text-foreground-muted">
           {panel.isOwner ? (
-            "Firma sahibi hesabını silemez. Önce sahipliği başka bir çalışana devredin."
+            <>
+              Firma sahibi hesabını silemez. Önce{" "}
+              <Link to={`/${panel.slug}/firma`} className={linkClass}>
+                Firma profili
+              </Link>{" "}
+              sayfasından sahipliği devredin.
+            </>
           ) : after ? (
             <>
               Hesabınız{" "}

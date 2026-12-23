@@ -52,6 +52,12 @@ const TEXT: Record<string, (flow: string, d: { decision?: string }) => [string, 
   request_completed: (f) => ["Talebiniz tamamlandı", f],
   // Who it is stays out of the lock screen.
   account_deletion: () => ["Hesap silme talebi", "Bir çalışan Motivera hesabını siliyor"],
+  owner_offer: () => [
+    "Firma sahipliği size devredilmek isteniyor",
+    "Web panelinde Firma profili sayfasından yanıtlayabilirsiniz",
+  ],
+  owner_declined: () => ["Sahiplik devri kabul edilmedi", "Firmanın sahibi sizsiniz"],
+  owner_changed: () => ["Firma sahibi değişti", "Sahiplik devri tamamlandı"],
   flow_failed: (f) => ["Bir akış durdu", f],
   announcement: (t) => ["Yeni duyuru", t],
   document_expiring: (t) => ["Evrak geçerlilik süresi", t],

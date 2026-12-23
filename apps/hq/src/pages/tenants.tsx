@@ -1,4 +1,4 @@
-import { SlidersHorizontal, EyeOff, House } from "@motivera/ui/icons";
+import { SlidersHorizontal, EyeOff, House, ShieldCheck } from "@motivera/ui/icons";
 import { EMPLOYEE_RANGES, SECTORS } from "@motivera/shared";
 import {
   Alert,
@@ -54,6 +54,8 @@ export interface Tenant {
 
 interface LifecycleEvent {
   id: number;
+  /** owner: HQ moved the ownership, the status did not change. */
+  event: "status" | "owner";
   from: Status;
   to: Status;
   trialEndsAt: string | null;
@@ -344,7 +346,9 @@ function TenantSheet({
     void (async () => {
       const { data } = await supabase
         .from("tenant_lifecycle_events")
-        .select("id, from_status, to_status, trial_ends_at, reason, actor_user_id, created_at")
+        .select(
+          "id, event, from_status, to_status, trial_ends_at, reason, actor_user_id, created_at",
+        )
         .eq("tenant_id", tenantId)
         .order("created_at", { ascending: false });
       const actorIds = [...new Set((data ?? []).map((e) => e.actor_user_id).filter(Boolean))];
@@ -359,6 +363,7 @@ function TenantSheet({
       setEvents(
         (data ?? []).map((e) => ({
           id: e.id,
+          event: e.event,
           from: e.from_status,
           to: e.to_status,
           trialEndsAt: e.trial_ends_at,
@@ -431,6 +436,9 @@ function TenantSheet({
           {hq.permissions.has("hq.tenants.manage") && tenant.status !== "anonymized" && (
             <StatusForm tenant={tenant} />
           )}
+          {hq.permissions.has("hq.tenants.transfer") && tenant.status !== "anonymized" && (
+            <OwnerSection tenant={tenant} />
+          )}
           {hq.permissions.has("hq.tenants.manage") && tenant.status === "anonymization_ready" && (
             <AnonymizeSection tenant={tenant} />
           )}
@@ -448,7 +456,9 @@ function TenantSheet({
                 {events.map((e) => (
                   <li key={e.id} className="rounded-card border border-border/70 px-4 py-3">
                     <p className="text-sm font-medium">
-                      {STATUS[e.from].label} → {STATUS[e.to].label}
+                      {e.event === "owner"
+                        ? "Firma sahibi değişti"
+                        : `${STATUS[e.from].label} → ${STATUS[e.to].label}`}
                       {e.trialEndsAt && (
                         <span className="font-normal text-foreground-muted">
                           {" "}
@@ -468,6 +478,132 @@ function TenantSheet({
         </>
       )}
     </Sheet>
+  );
+}
+
+interface Candidate {
+  employee_id: string;
+  full_name: string;
+  email: string;
+}
+
+/** Moves the firm to another employee when its owner cannot be reached (doc §5). */
+function OwnerSection({ tenant }: { tenant: Tenant }) {
+  const { refresh } = useHq();
+  const [open, setOpen] = useState(false);
+  const [people, setPeople] = useState<Candidate[]>();
+  const [employeeId, setEmployeeId] = useState("");
+  const [reason, setReason] = useState("");
+  const [errors, setErrors] = useState<{ employee?: string; reason?: string }>({});
+  const [alert, setAlert] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function show() {
+    setEmployeeId("");
+    setReason("");
+    setErrors({});
+    setAlert(null);
+    setPeople(undefined);
+    setOpen(true);
+    const { data, error } = await supabase.rpc("hq_owner_candidates", { p_tenant_id: tenant.id });
+    if (error) return setAlert("Çalışanlar yüklenemedi. Pencereyi kapatıp tekrar açın.");
+    setPeople(data as Candidate[]);
+  }
+
+  async function submit() {
+    const next = {
+      employee: employeeId ? undefined : "Yeni sahibi seçin",
+      reason: reason.trim().length < 3 ? "Gerekçe yazın (en az 3 karakter)" : undefined,
+    };
+    setErrors(next);
+    if (next.employee || next.reason) return;
+    setBusy(true);
+    const { error } = await supabase.rpc("hq_transfer_owner", {
+      p_tenant_id: tenant.id,
+      p_employee_id: employeeId,
+      p_reason: reason.trim(),
+    });
+    setBusy(false);
+    if (error)
+      return setAlert(
+        error.code === "P0001"
+          ? error.message
+          : error.code === "42501"
+            ? "Bu işlem için yetkiniz yok."
+            : "Sahiplik devredilemedi. Tekrar deneyin.",
+      );
+    setOpen(false);
+    refresh();
+    toast.success("Firma sahibi değişti");
+  }
+
+  return (
+    <Block
+      title="Firma sahipliği"
+      icon={ShieldCheck}
+      note="Sahibe ulaşılamıyorsa kullanın. Normalde sahip, panelindeki Firma profili sayfasından kendisi devreder."
+      bodyClassName={blockBodyClass}
+    >
+      <div className="flex justify-end">
+        <Button variant="secondary" onClick={() => void show()}>
+          Sahipliği devret
+        </Button>
+      </div>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={(o) => !busy && setOpen(o)}
+        title={`${tenant.name} firmasının sahibi değiştirilsin mi?`}
+        points={[
+          "Değişiklik hemen olur, yeni sahibin onayı beklenmez.",
+          "“Firma Sahibi” rolü yeni sahibe geçer. Eski sahibin kartı ve diğer rolleri kalır.",
+          "İkisine de e-posta gider. Gerekçe firmanın geçmişinde kalır.",
+        ]}
+        acknowledge="Talebin firmadan geldiğini doğruladım"
+        confirmLabel="Sahipliği devret"
+        busy={busy}
+        onConfirm={() => void submit()}
+      >
+        <div className="flex flex-col gap-4">
+          {alert && <Alert>{alert}</Alert>}
+          <Field
+            label="Yeni sahip"
+            error={errors.employee}
+            hint={
+              people?.length === 0
+                ? "Uygun kimse yok. Yeni sahibin aktif kartı ve e-postalı hesabı olmalı."
+                : "Aktif kartı ve e-postalı hesabı olan çalışanlar listelenir."
+            }
+          >
+            {(p) => (
+              <Select value={employeeId} onValueChange={setEmployeeId} disabled={!people?.length}>
+                <SelectTrigger {...p}>
+                  <SelectValue placeholder="Bir çalışan seçin" />
+                </SelectTrigger>
+                <SelectContent>
+                  {people?.map((c) => (
+                    <SelectItem key={c.employee_id} value={c.employee_id}>
+                      {c.full_name} ({c.email})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </Field>
+          <Field label="Gerekçe" error={errors.reason} hint="Geçmişte kalır. Kişi adı yazmayın.">
+            {(p) => (
+              <Textarea
+                {...p}
+                rows={2}
+                maxLength={500}
+                placeholder="Örn. sahip işten ayrıldı, talep imzalı yazıyla geldi"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
+            )}
+          </Field>
+        </div>
+      </ConfirmDialog>
+    </Block>
   );
 }
 

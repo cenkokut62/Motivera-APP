@@ -21,7 +21,10 @@ export type NotificationKind =
   | "support_session"
   | "flow_message"
   | "request_completed"
-  | "account_deletion";
+  | "account_deletion"
+  | "owner_offer"
+  | "owner_declined"
+  | "owner_changed";
 
 const CELEBRATION_TEXT: Record<string, string> = {
   birthday: "Bugün doğum günü olan çalışma arkadaşlarınız var",
@@ -136,6 +139,21 @@ export function describe(n: Pick<Notification, "kind" | "data">): {
         title: `Hesabını siliyor: ${n.data.subject_name ?? "Bir çalışan"}`,
         text: `Giriş hesabı ${n.data.delete_after ? new Date(n.data.delete_after).toLocaleDateString("tr-TR", { day: "numeric", month: "long" }) + " tarihinde" : "7 gün içinde"} silinecek. Personel kartı ve talepleri sizde kalır.`,
         to: `personel/${n.data.subject_id ?? ""}`,
+      };
+    case "owner_offer":
+      return {
+        title: "Firma sahipliği size devredilmek isteniyor",
+        text: "Kabul etmek ya da reddetmek için Firma profili sayfasını açın.",
+        to: "firma",
+      };
+    case "owner_declined":
+      return { title: "Sahiplik devri kabul edilmedi, firmanın sahibi sizsiniz", to: "firma" };
+    case "owner_changed":
+      return {
+        title: n.data.own
+          ? "Artık firmanın sahibi sizsiniz"
+          : `Firma sahipliği devredildi: ${n.data.subject_name ?? "yeni sahip"}`,
+        to: "firma",
       };
     case "flow_failed":
       return { title: `Akış durdu: ${flow}. Kontrol etmeniz gerekiyor`, to: "" };

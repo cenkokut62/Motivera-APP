@@ -20,6 +20,7 @@ function setup(overrides: Partial<AuthBackend> = {}) {
     hasPanel: vi.fn(async () => true),
     hqAccess: vi.fn(async () => true),
     signOut: vi.fn(async () => undefined),
+    startOwnerTransfer: vi.fn(async () => ({ until: "2026-12-31T09:00:00Z" })),
     sessionUser: vi.fn(async () => ({
       userId: "u1",
       email: "ayse.demir@kayatekstil.com.tr",
@@ -558,5 +559,54 @@ describe("POST /v1/auth/change-password (PR 2.4d)", () => {
     });
     expect((await send(app, body)).status).toBe(200);
     expect(backend.lockedUntil).toHaveBeenCalledWith("+905321234567");
+  });
+});
+
+describe("POST /v1/auth/owner-transfer", () => {
+  const body = {
+    slug: "kaya-tekstil",
+    employeeId: "50000000-0000-4000-a000-000000000001",
+    password: "EskiSifre2025",
+    turnstileToken: "token",
+  };
+  const send = (app: ReturnType<typeof setup>["app"], token = "at0") =>
+    app.request("/v1/auth/owner-transfer", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(body),
+    });
+
+  it("checks the password, closes that session, asks the new owner", async () => {
+    const { app, backend } = setup();
+    const res = await send(app);
+    expect(res.status).toBe(200);
+    expect(backend.signOut).toHaveBeenCalledWith("at");
+    expect(backend.startOwnerTransfer).toHaveBeenCalledWith("u1", body.slug, body.employeeId);
+  });
+
+  it("starts nothing without a session or with a wrong password", async () => {
+    const wrong = setup({ signIn: vi.fn(async () => ({ error: "invalid_credentials" as const })) });
+    expect((await send(wrong.app, "")).status).toBe(401);
+    const res = await send(wrong.app);
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ fields: { password: "Şifre yanlış" } });
+    expect(wrong.backend.startOwnerTransfer).not.toHaveBeenCalled();
+  });
+
+  it("passes on why a person cannot take over, and refuses someone who is not the owner", async () => {
+    const message = "Bu kişinin giriş hesabı yok. Önce kartından hesap açın.";
+    const refused = setup({
+      startOwnerTransfer: vi.fn(async () => ({ error: "refused" as const, message })),
+    });
+    expect(await (await send(refused.app)).json()).toMatchObject({
+      fields: { employeeId: message },
+    });
+    const other = setup({
+      startOwnerTransfer: vi.fn(async () => ({ error: "forbidden" as const })),
+    });
+    expect((await send(other.app)).status).toBe(403);
   });
 });

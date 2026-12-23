@@ -278,6 +278,19 @@ export function createSupabaseAuthBackend(
       };
     },
 
+    async startOwnerTransfer(userId, slug, employeeId) {
+      const { data, error } = await admin.rpc("start_owner_transfer", {
+        p_actor: userId,
+        p_slug: slug,
+        p_employee_id: employeeId,
+      });
+      if (error?.code === "42501") return { error: "forbidden" };
+      // P0001 texts are Turkish and written for the person.
+      if (error?.code === "P0001") return { error: "refused", message: error.message };
+      if (error) throw error;
+      return { until: data as string };
+    },
+
     async signOut(accessToken) {
       const { error } = await admin.auth.admin.signOut(accessToken, "local");
       if (error) throw error;
@@ -880,6 +893,7 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
             tenantName: r.data.tenant_name ?? "",
           },
         }),
+        ...(r.data?.tenant_name && { tenantName: r.data.tenant_name }),
       }));
     },
     async finish(id, error, final) {
