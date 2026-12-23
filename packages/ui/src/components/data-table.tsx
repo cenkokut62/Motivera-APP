@@ -35,7 +35,15 @@ import {
   SlidersHorizontal as Columns3,
   X,
 } from "../icons";
-import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  type MouseEvent,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "../lib";
 import { Button } from "./button";
 import { Checkbox } from "./checkbox";
@@ -181,6 +189,7 @@ export function DataTable<T extends RowData>({
   title,
   note,
   rowClassName,
+  onRowClick,
   fitViewport = false,
 }: {
   data: T[];
@@ -214,6 +223,8 @@ export function DataTable<T extends RowData>({
   /** Accessible name of the table. */
   caption: string;
   rowClassName?: (row: T) => string | undefined;
+  /** Mouse shortcut for the link in the row; that link stays the way in for keyboard and screen reader. */
+  onRowClick?: (row: T, event: MouseEvent) => void;
   /** Keep the page from scrolling: rows scroll inside the table under a sticky header. */
   fitViewport?: boolean;
 }) {
@@ -483,8 +494,18 @@ export function DataTable<T extends RowData>({
                       <tr
                         className={cn(
                           "[&:not(:last-child)>td]:border-b [&>td]:border-border/60",
+                          onRowClick && "cursor-pointer",
                           rowClassName?.(row.original),
                         )}
+                        onClick={
+                          onRowClick &&
+                          ((e) => {
+                            // A control in the row does its own work; selecting text is not a click.
+                            if ((e.target as Element).closest("a, button, input, label")) return;
+                            if (window.getSelection()?.toString()) return;
+                            onRowClick(row.original, e);
+                          })
+                        }
                       >
                         {row.getVisibleCells().map((cell) => (
                           <td key={cell.id} className="h-16 px-4 align-middle">

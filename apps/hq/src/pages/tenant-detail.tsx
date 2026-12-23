@@ -1,19 +1,61 @@
-import { EMPLOYEE_RANGES, type TenantProfile } from "@motivera/shared";
-import { Alert, Badge, Button, Page, Block, blockBodyClass } from "@motivera/ui";
+import {
+  EMPLOYEE_RANGES,
+  SECTORS,
+  SUBSCRIPTION_STATUS,
+  type TenantProfile,
+} from "@motivera/shared";
+import {
+  Alert,
+  type AnimatedIcon,
+  Badge,
+  Block,
+  Button,
+  Fact,
+  Facts,
+  type IconTone,
+  OverviewSkeleton,
+  Page,
+  Row,
+  Rows,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  blockBodyClass,
+} from "@motivera/ui";
 import {
   CopyButton,
   TenantLogo,
   TenantProfileDetails,
   profileProgress,
 } from "@motivera/ui/tenant-profile";
-import { ExternalLink, Link2 } from "@motivera/ui/icons";
+import {
+  ArrowLeft,
+  CircleUserRound,
+  ClipboardList,
+  CreditCard,
+  ExternalLink,
+  EyeOff,
+  FileClock,
+  Hourglass,
+  House,
+  LayoutDashboard,
+  Link2,
+  Lock,
+  LockKeyholeOpen,
+  Users,
+} from "@motivera/ui/icons";
 import { type ReactNode, useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 import { linkClass } from "../lib/ui";
 import { SupportAccessCard } from "./support-access";
-import { PANEL_HOST, STATUS, type Tenant, loadTenants } from "./tenants";
+import { StatusButton, TenantActions, TenantHistory } from "./tenant-actions";
+import { DAY, PANEL_HOST, STATUS, type Tenant, loadTenants } from "./tenants";
+
+/** Polar states after which nothing is paid any more. */
+const ENDED = ["canceled", "unpaid", "incomplete_expired"];
 
 interface OldSlug {
   slug: string;
@@ -25,6 +67,7 @@ interface Data {
   /** null: an anonymized firm has no profile. */
   profile: TenantProfile | null;
   oldSlugs: OldSlug[];
+  subscription: Subscription | null;
   logo?: string;
 }
 
@@ -32,7 +75,7 @@ const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
 const dateTimeFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short" });
 
 async function load(id: string): Promise<Data | null> {
-  const [tenants, profile, old] = await Promise.all([
+  const [tenants, profile, old, sub] = await Promise.all([
     loadTenants(id),
     supabase.from("tenant_profiles").select("*").eq("tenant_id", id).maybeSingle<TenantProfile>(),
     supabase
@@ -41,25 +84,55 @@ async function load(id: string): Promise<Data | null> {
       .eq("tenant_id", id)
       .order("retired_at", { ascending: false })
       .returns<OldSlug[]>(),
+    supabase
+      .from("tenant_subscriptions")
+      .select(
+        "billing_interval, seats, status, current_period_end, cancel_at_period_end, plans(name)",
+      )
+      .eq("tenant_id", id)
+      .maybeSingle<Subscription>(),
   ]);
   const tenant = tenants[0];
   if (!tenant) return null;
   if (profile.error) throw profile.error;
   if (old.error) throw old.error;
+  if (sub.error) throw sub.error;
   const path = profile.data?.logo_path;
   const signed = path
     ? (await supabase.storage.from("logos").createSignedUrl(path, 3600)).data
     : null;
-  return { tenant, profile: profile.data, oldSlugs: old.data, logo: signed?.signedUrl };
+  return {
+    tenant,
+    profile: profile.data,
+    oldSlugs: old.data,
+    subscription: sub.data,
+    logo: signed?.signedUrl,
+  };
 }
 
-/** /firmalar/:tenantId — everything HQ knows about one firm, read only, and the way into its panel. Status changes stay in the list's side panel. */
+interface Subscription {
+  billing_interval: "month" | "year";
+  seats: number;
+  status: string;
+  current_period_end: string | null;
+  cancel_at_period_end: boolean;
+  /** null: a package that is no longer sold, hidden from people without hq.plans.manage. */
+  plans: { name: string } | null;
+}
+
+/** /firmalar/:tenantId — everything HQ knows about one firm and may do to it, and the way into its panel. */
 export function TenantDetailPage() {
-  const hq = useHq();
   const { tenantId = "" } = useParams();
+  // A new firm starts empty, so the actions never point at the one before it.
+  return <Firm key={tenantId} tenantId={tenantId} />;
+}
+
+function Firm({ tenantId }: { tenantId: string }) {
+  const hq = useHq();
   const allowed = hq.permissions.has("hq.tenants.view");
   const [data, setData] = useState<Data | null>();
   const [failed, setFailed] = useState(false);
+  const name = data?.tenant.name;
 
   useEffect(() => {
     if (!allowed) return;
@@ -77,134 +150,345 @@ export function TenantDetailPage() {
     };
   }, [allowed, tenantId, hq.revision]);
 
+  useEffect(() => {
+    if (!name) return;
+    const before = document.title;
+    document.title = `${name} | ${before}`;
+    return () => {
+      document.title = before;
+    };
+  }, [name]);
+
+  const back = (
+    <Button asChild variant="ghost" size="sm">
+      <Link to="/firmalar">
+        <ArrowLeft />
+        Firmalar
+      </Link>
+    </Button>
+  );
   if (!allowed)
     return (
-      <Page title="Firma profili">
+      <Page title="Firma">
         <p className="text-sm text-foreground-muted">Firmaları görüntüleme yetkiniz yok.</p>
       </Page>
     );
+  if (!data)
+    return (
+      <Page title="Firma" actions={back}>
+        {failed ? (
+          <Alert title="Firma yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
+        ) : data === null ? (
+          <Alert title="Firma bulunamadı">Bağlantı eski veya hatalı olabilir.</Alert>
+        ) : (
+          <OverviewSkeleton />
+        )}
+      </Page>
+    );
 
-  return (
-    <Page
-      title="Firma profili"
-      description="Firmanın kendi girdiği bilgiler ve hesap durumu. Bilgileri yalnızca firma değiştirir."
-      actions={
-        data && (
-          <Button asChild variant="secondary" size="sm">
-            <Link to={`/firmalar/${tenantId}/denetim`}>Denetim kayıtları</Link>
-          </Button>
-        )
-      }
-    >
-      <Link to="/firmalar" className={`${linkClass} self-start text-sm`}>
-        Firmalara dön
-      </Link>
-      {failed && (
-        <Alert title="Firma yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
-      )}
-      {data === null && <Alert title="Firma bulunamadı">Bağlantı eski veya hatalı olabilir.</Alert>}
-      {data && <Detail {...data} />}
-    </Page>
-  );
-}
-
-function Detail({ tenant, profile, oldSlugs, logo }: Data) {
+  const { tenant, profile, logo } = data;
   const status = STATUS[tenant.status];
-  const progress = profile && profileProgress(profile);
   const url = `https://${PANEL_HOST}/${tenant.slug}`;
   return (
-    <>
-      <section aria-label="Hesap" className="flex flex-col gap-6 framed p-5 sm:p-7">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-          <TenantLogo name={tenant.name} src={logo} className="size-24" />
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-              <h2 className="font-heading text-[1.375rem] leading-tight font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]">
-                {tenant.name}
-              </h2>
-              <Badge tone={status.tone} dot>
-                {status.label}
-              </Badge>
-            </div>
-            {profile?.legal_name && (
-              <p className="text-sm text-foreground-muted">{profile.legal_name}</p>
-            )}
-            <p className="flex min-w-0 items-center gap-1 font-mono text-[0.8125rem]">
-              <span className="min-w-0 [overflow-wrap:anywhere]">
+    <Page
+      title={tenant.name}
+      lead={<TenantLogo name={tenant.name} src={logo} className="size-12 sm:size-20" />}
+      badge={
+        <Badge tone={status.tone} dot>
+          {status.label}
+        </Badge>
+      }
+      description={
+        <>
+          {profile?.legal_name && <p>{profile.legal_name}</p>}
+          {tenant.status !== "anonymized" && (
+            <div className="flex min-w-0 items-center gap-1 text-[0.8125rem]">
+              <span className="min-w-0 font-mono [overflow-wrap:anywhere]">
                 {PANEL_HOST}/{tenant.slug}
               </span>
               <CopyButton value={url} label="Panel adresini" />
               <Button asChild variant="ghost" size="icon-sm">
                 <a href={url} target="_blank" rel="noreferrer" aria-label="Paneli yeni sekmede aç">
-                  <ExternalLink className="size-4" />
+                  <ExternalLink />
                 </a>
               </Button>
-            </p>
-          </div>
-        </div>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border pt-5 lg:grid-cols-4">
-          <Item label="Firma sahibi" note={tenant.ownerEmail}>
-            {tenant.ownerName}
+            </div>
+          )}
+        </>
+      }
+      actions={
+        <>
+          {back}
+          <Button asChild variant="secondary" size="sm">
+            <Link to={`/firmalar/${tenant.id}/denetim`}>Denetim kayıtları</Link>
+          </Button>
+          {hq.permissions.has("hq.tenants.manage") && tenant.status !== "anonymized" && (
+            <StatusButton tenant={tenant} />
+          )}
+        </>
+      }
+    >
+      {failed && (
+        <Alert title="Son bilgiler alınamadı">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
+      )}
+      <Summary {...data} />
+      <Sections {...data} />
+    </Page>
+  );
+}
+
+function days(until: string) {
+  return Math.ceil((new Date(until).getTime() - Date.now()) / DAY);
+}
+
+/** Where the firm stands today, in one strip. */
+function Summary({ tenant, profile, subscription: sub }: Data) {
+  const progress = profile && profileProgress(profile);
+  const range = EMPLOYEE_RANGES[tenant.employeeRange as keyof typeof EMPLOYEE_RANGES] as
+    string | undefined;
+  const left = tenant.trialEndsAt ? days(tenant.trialEndsAt) : 0;
+  const plan = sub && !ENDED.includes(sub.status) ? sub : null;
+  const account: {
+    icon: AnimatedIcon;
+    tone?: IconTone;
+    label: string;
+    value: string;
+    note: string;
+  } =
+    tenant.status === "trial"
+      ? {
+          icon: Hourglass,
+          tone: left <= 7 ? "warning" : "neutral",
+          label: "Deneme",
+          value: left > 0 ? `${left} gün kaldı` : "Süresi doldu",
+          note: tenant.trialEndsAt ? `Bitiş ${dateFmt.format(new Date(tenant.trialEndsAt))}` : "",
+        }
+      : tenant.status === "active"
+        ? {
+            icon: CreditCard,
+            tone: plan?.status === "past_due" ? "warning" : "neutral",
+            label: "Abonelik",
+            value: plan ? (plan.plans?.name ?? "Eski paket") : "Elle aktifleştirildi",
+            note: plan
+              ? plan.status === "past_due"
+                ? "Ödeme bekleniyor"
+                : `${plan.seats} çalışan için`
+              : "Havale ile ödeme",
+          }
+        : {
+            icon: tenant.status === "anonymized" ? EyeOff : Lock,
+            tone: tenant.status === "anonymized" ? "neutral" : "danger",
+            label: "Hesap",
+            value: STATUS[tenant.status].label,
+            note:
+              tenant.status === "locked"
+                ? "Yalnızca firma sahibi girebilir"
+                : tenant.status === "anonymization_ready"
+                  ? "30 günlük kilitli dönem doldu"
+                  : "Firma verisi silindi",
+          };
+  return (
+    <Facts label="Firma özeti">
+      <Fact {...account} />
+      <Fact
+        icon={Users}
+        label="Panel yetkilisi"
+        value={`${tenant.members} kişi`}
+        note={range ? `Kayıtta ${range} çalışan` : "Çalışan sayısı bilinmiyor"}
+      />
+      <Fact
+        icon={ClipboardList}
+        label="Kurulum"
+        value={`${tenant.setupDone} / ${tenant.setupTotal} adım`}
+        note={
+          tenant.setupDone >= tenant.setupTotal
+            ? "Tamamlandı"
+            : tenant.setupHidden
+              ? "Sahibi listeyi gizledi"
+              : `${tenant.setupTotal - tenant.setupDone} adım kaldı`
+        }
+        part={tenant.setupDone / tenant.setupTotal}
+      />
+      <Fact
+        icon={House}
+        label="Firma profili"
+        value={progress ? `${progress.done} / ${progress.total} bilgi` : "Yok"}
+        note={
+          !progress
+            ? "Profil bulunmuyor"
+            : progress.done >= progress.total
+              ? "Tamamlandı"
+              : `${progress.total - progress.done} bilgi girilmedi`
+        }
+        part={progress ? progress.done / progress.total : undefined}
+      />
+    </Facts>
+  );
+}
+
+const TABS = ["genel", "bilgiler", "destek", "gecmis"] as const;
+
+/** The open section stays in the address (?bolum=), so a link and the back button keep it. */
+function Sections(data: Data) {
+  const { tenant, profile, oldSlugs } = data;
+  const [query, setQuery] = useSearchParams();
+  // A locked firm's panel lets nobody in; an anonymized one has no profile.
+  const live = tenant.status === "trial" || tenant.status === "active";
+  const tabs = TABS.filter((t) => (t === "destek" ? live : t === "bilgiler" ? profile : true));
+  const tab = tabs.find((t) => t === query.get("bolum")) ?? "genel";
+  return (
+    <Tabs
+      value={tab}
+      onValueChange={(t) => setQuery(t === "genel" ? {} : { bolum: t }, { replace: true })}
+    >
+      <TabsList aria-label="Firma bölümleri">
+        <TabsTrigger value="genel" icon={<LayoutDashboard />}>
+          Genel
+        </TabsTrigger>
+        {profile && (
+          <TabsTrigger value="bilgiler" icon={<House />}>
+            Firma bilgileri
+          </TabsTrigger>
+        )}
+        {live && (
+          <TabsTrigger value="destek" icon={<LockKeyholeOpen />}>
+            Destek erişimi
+          </TabsTrigger>
+        )}
+        <TabsTrigger value="gecmis" icon={<FileClock />}>
+          Durum geçmişi
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value="genel">
+        <General {...data} />
+      </TabsContent>
+      {profile && (
+        <TabsContent value="bilgiler" className="flex flex-col gap-4">
+          <p className="text-sm text-foreground-muted">
+            Bu bilgileri firma kendi panelinde girer ve yalnızca firma değiştirir. Son güncelleme:{" "}
+            {dateTimeFmt.format(new Date(profile.updated_at))}
+          </p>
+          <TenantProfileDetails profile={profile} />
+          {oldSlugs.length > 0 && <OldSlugs slugs={oldSlugs} />}
+        </TabsContent>
+      )}
+      {live && (
+        <TabsContent value="destek">
+          <SupportAccessCard tenantId={tenant.id} tenantName={tenant.name} />
+        </TabsContent>
+      )}
+      <TabsContent value="gecmis">
+        <TenantHistory tenant={tenant} />
+      </TabsContent>
+    </Tabs>
+  );
+}
+
+function General({ tenant, subscription: sub }: Data) {
+  const canManage = useHq().permissions.has("hq.tenants.manage");
+  const state = sub && SUBSCRIPTION_STATUS[sub.status];
+  return (
+    <div className="grid items-start gap-4 lg:grid-cols-2">
+      <Block title="Hesap" icon={CircleUserRound} bodyClassName={blockBodyClass}>
+        <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+          <Item label="Firma sahibi">{tenant.ownerName}</Item>
+          <Item label="Sahibin e-postası">
+            {tenant.ownerEmail ? (
+              <a href={`mailto:${tenant.ownerEmail}`} className={linkClass}>
+                {tenant.ownerEmail}
+              </a>
+            ) : (
+              "Yok"
+            )}
+            {tenant.personalEmail && (
+              <span className="block text-[0.8125rem] font-normal text-warning">
+                Kişisel e-posta ile kayıt
+              </span>
+            )}
           </Item>
+          <Item label="Sektör">
+            {tenant.sector
+              ? (SECTORS[tenant.sector as keyof typeof SECTORS] ?? tenant.sector)
+              : "Bilinmiyor"}
+          </Item>
+          <Item label="E-posta alan adı">{tenant.emailDomain ?? "Bilinmiyor"}</Item>
           <Item label="Kayıt tarihi">{dateFmt.format(new Date(tenant.createdAt))}</Item>
           <Item label="Deneme bitişi">
             {tenant.trialEndsAt ? dateFmt.format(new Date(tenant.trialEndsAt)) : "Yok"}
           </Item>
-          <Item label="Panel üyeleri">{tenant.members} kişi</Item>
-          <Item label="Kayıttaki çalışan sayısı">
-            {EMPLOYEE_RANGES[tenant.employeeRange as keyof typeof EMPLOYEE_RANGES] ?? "Bilinmiyor"}
-          </Item>
-          <Item label="Kurulum">
-            {tenant.setupDone}/{tenant.setupTotal} adım
-          </Item>
-          <Item label="Profil doluluğu">
-            {progress ? `${progress.done}/${progress.total} bilgi` : "Profil yok"}
-          </Item>
-          <Item label="Son güncelleme">
-            {profile ? dateTimeFmt.format(new Date(profile.updated_at)) : "Yok"}
-          </Item>
         </dl>
-      </section>
-      {(tenant.status === "trial" || tenant.status === "active") && (
-        <SupportAccessCard tenantId={tenant.id} tenantName={tenant.name} />
-      )}
-      {oldSlugs.length > 0 && (
-        <Block title="Eski panel adresleri" icon={Link2} bodyClassName={blockBodyClass}>
-          <ul className="flex flex-col gap-2">
-            {oldSlugs.map((o) => {
-              const live = new Date(o.redirects_until).getTime() > Date.now();
-              return (
-                <li key={o.slug} className="flex flex-wrap justify-between gap-x-4 text-sm">
-                  <span className="font-mono text-[0.8125rem] [overflow-wrap:anywhere]">
-                    {o.slug}
+      </Block>
+      <div className="flex min-w-0 flex-col gap-4">
+        <Block
+          title="Abonelik"
+          icon={CreditCard}
+          action={
+            state && (
+              <Badge tone={state.tone} dot>
+                {state.label}
+              </Badge>
+            )
+          }
+          bodyClassName={blockBodyClass}
+        >
+          {sub ? (
+            <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+              <Item label="Paket">{sub.plans?.name ?? "Artık satılmayan bir paket"}</Item>
+              <Item label="Çalışan hakkı">{sub.seats} kişi</Item>
+              <Item label="Ödeme dönemi">
+                {sub.billing_interval === "year" ? "Yıllık" : "Aylık"}
+              </Item>
+              <Item label={sub.cancel_at_period_end ? "Bitiş" : "Dönem sonu"}>
+                {sub.current_period_end
+                  ? dateFmt.format(new Date(sub.current_period_end))
+                  : "Bilinmiyor"}
+                {sub.cancel_at_period_end && !ENDED.includes(sub.status) && (
+                  <span className="block text-[0.8125rem] font-normal text-warning">
+                    Firma iptal etti, bu tarihte sona erer
                   </span>
-                  <span className="text-[0.8125rem] text-foreground-muted">
-                    {dateFmt.format(new Date(o.retired_at))} tarihinde bırakıldı,{" "}
-                    {live
-                      ? `${dateFmt.format(new Date(o.redirects_until))} tarihine kadar yönlenir`
-                      : "yönlendirme bitti"}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+                )}
+              </Item>
+            </dl>
+          ) : (
+            <p className="text-sm text-foreground-muted">
+              Firma paket satın almadı.
+              {canManage &&
+                (tenant.status === "trial" || tenant.status === "locked") &&
+                " Havale ile öderse hesabı “Durumu değiştir” ile aktifleştirebilirsiniz."}
+            </p>
+          )}
         </Block>
-      )}
-      {profile && <TenantProfileDetails profile={profile} />}
-    </>
+        <TenantActions tenant={tenant} />
+      </div>
+    </div>
   );
 }
 
-function Item({ label, note, children }: { label: string; note?: string; children: ReactNode }) {
+function OldSlugs({ slugs }: { slugs: OldSlug[] }) {
+  return (
+    <Block title="Eski panel adresleri" icon={Link2}>
+      <Rows>
+        {slugs.map((o) => (
+          <Row
+            key={o.slug}
+            title={<span className="font-mono text-[0.8125rem]">{o.slug}</span>}
+            detail={`${dateFmt.format(new Date(o.retired_at))} tarihinde bırakıldı, ${
+              new Date(o.redirects_until).getTime() > Date.now()
+                ? `${dateFmt.format(new Date(o.redirects_until))} tarihine kadar yönlenir`
+                : "yönlendirme bitti"
+            }`}
+          />
+        ))}
+      </Rows>
+    </Block>
+  );
+}
+
+function Item({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       <dt className="text-[0.8125rem] text-foreground-muted">{label}</dt>
-      <dd className="text-sm font-medium [overflow-wrap:anywhere]">
-        {children}
-        {note && (
-          <span className="block text-[0.8125rem] font-normal text-foreground-muted">{note}</span>
-        )}
-      </dd>
+      <dd className="text-sm font-medium [overflow-wrap:anywhere]">{children}</dd>
     </div>
   );
 }

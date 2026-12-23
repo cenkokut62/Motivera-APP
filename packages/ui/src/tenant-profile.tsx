@@ -65,6 +65,9 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
       }
     >
       {copied ? <Check className="size-4 text-success" /> : <Copy className="size-4" />}
+      <span role="status" className="sr-only">
+        {copied && "Kopyalandı"}
+      </span>
     </Button>
   );
 }

@@ -116,3 +116,17 @@ export function parseTl(text: string) {
 }
 export const tlText = (kurus: number) =>
   (kurus / 100).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** Polar's subscription status in words, with the badge colour. */
+export const SUBSCRIPTION_STATUS: Record<
+  string,
+  { label: string; tone: "success" | "accent" | "warning" | "danger" | "neutral" }
+> = {
+  active: { label: "Aktif", tone: "success" },
+  trialing: { label: "Deneme", tone: "accent" },
+  past_due: { label: "Ödeme bekleniyor", tone: "warning" },
+  incomplete: { label: "Ödeme tamamlanmadı", tone: "warning" },
+  canceled: { label: "Sona erdi", tone: "neutral" },
+  unpaid: { label: "Ödenmedi", tone: "danger" },
+  incomplete_expired: { label: "Süresi doldu", tone: "neutral" },
+};

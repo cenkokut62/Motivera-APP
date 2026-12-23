@@ -247,6 +247,64 @@ export function Figure({
   );
 }
 
+/** One strip of short facts about a record (firm, person); Figures is for the big numbers of a start page. */
+export function Facts({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <section aria-label={label} className="framed min-w-0">
+      <dl className="grid gap-px overflow-hidden rounded-card bg-border/70 sm:grid-cols-2 xl:grid-cols-4">
+        {children}
+      </dl>
+    </section>
+  );
+}
+
+export function Fact({
+  icon,
+  tone = "neutral",
+  label,
+  value,
+  note,
+  part,
+}: {
+  icon: AnimatedIcon;
+  tone?: IconTone;
+  label: string;
+  value: string;
+  note: string;
+  /** 0 to 1: a bar under the text, which says the same. */
+  part?: number;
+}) {
+  return (
+    <AnimateIcon animateOnHover asChild>
+      <div className="relative flex min-w-0 flex-col bg-background py-4 pr-4 pl-[4.25rem]">
+        <dt className="text-[0.8125rem] text-foreground-muted">
+          <span className="absolute top-4 left-4">
+            <IconTile icon={icon} tone={tone} size="md" />
+          </span>
+          {label}
+        </dt>
+        <dd className="font-heading text-lg leading-snug font-semibold tracking-[-0.01em] tabular-nums [overflow-wrap:anywhere]">
+          {value}
+        </dd>
+        <dd className="text-[0.8125rem] text-foreground-muted">
+          {note}
+          {part !== undefined && (
+            <span
+              aria-hidden
+              className="mt-2.5 block h-1 overflow-hidden rounded-full bg-surface-muted"
+            >
+              <span
+                className="block h-full rounded-full bg-foreground"
+                style={{ width: `${part * 100}%` }}
+              />
+            </span>
+          )}
+        </dd>
+      </div>
+    </AnimateIcon>
+  );
+}
+
 /** Frame of a plain table (reports, audit log); DataTable has its own. */
 export function TableFrame({
   label,

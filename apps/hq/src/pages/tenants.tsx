@@ -1,34 +1,17 @@
-import { SlidersHorizontal, EyeOff, House, ShieldCheck } from "@motivera/ui/icons";
-import { EMPLOYEE_RANGES, SECTORS } from "@motivera/shared";
 import {
   Alert,
   Badge,
   cn,
   type BadgeTone,
-  Button,
-  ConfirmDialog,
   DataTable,
-  Field,
-  Input,
   Page,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Sheet,
-  Textarea,
   columnHelper,
   facetFilter,
-  toast,
-  Block,
-  blockBodyClass,
 } from "@motivera/ui";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router";
-import { type HqState, useHq } from "../lib/hq";
+import { Link, useNavigate } from "react-router";
+import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
-import { linkClass } from "../lib/ui";
 
 type Status = "trial" | "active" | "locked" | "anonymization_ready" | "anonymized";
 
@@ -52,18 +35,6 @@ export interface Tenant {
   sector: string | null;
 }
 
-interface LifecycleEvent {
-  id: number;
-  /** owner: HQ moved the ownership, the status did not change. */
-  event: "status" | "owner";
-  from: Status;
-  to: Status;
-  trialEndsAt: string | null;
-  reason: string;
-  actor: string;
-  at: string;
-}
-
 export const STATUS: Record<Status, { label: string; tone: BadgeTone }> = {
   trial: { label: "Deneme", tone: "accent" },
   active: { label: "Aktif", tone: "success" },
@@ -73,13 +44,12 @@ export const STATUS: Record<Status, { label: string; tone: BadgeTone }> = {
 };
 
 export const PANEL_HOST = "panel.motivera.app";
-const DAY = 86_400_000;
+export const DAY = 86_400_000;
 const dateFmt = new Intl.DateTimeFormat("tr-TR", {
   day: "numeric",
   month: "short",
   year: "numeric",
 });
-const dateTimeFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeStyle: "short" });
 
 /** "9 gün kaldı" / "Süresi doldu"; whole days, rounded up. */
 function trialLeft(endsAt: string | null) {
@@ -148,12 +118,12 @@ export async function loadTenants(id?: string): Promise<Tenant[]> {
   });
 }
 
-/** /firmalar — every tenant with its lifecycle status; HQ changes the status from the side panel. */
+/** /firmalar — every tenant with its lifecycle status; a row opens the firm. */
 export function TenantsPage() {
   const hq = useHq();
   const [tenants, setTenants] = useState<Tenant[] | undefined>();
   const [failed, setFailed] = useState(false);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     let cancelled = false;
@@ -181,16 +151,15 @@ export function TenantsPage() {
         cell: ({ row }) => {
           const t = row.original;
           return (
-            <button
-              type="button"
-              onClick={() => setOpenId(t.id)}
-              className="flex min-w-56 flex-col rounded-[6px] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            <Link
+              to={`/firmalar/${t.id}`}
+              className="flex max-w-80 min-w-56 flex-col rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <span className="truncate font-medium text-foreground hover:underline">{t.name}</span>
               <span className="truncate text-[0.8125rem] text-foreground-muted">
                 {PANEL_HOST}/{t.slug}
               </span>
-            </button>
+            </Link>
           );
         },
       }),
@@ -260,7 +229,6 @@ export function TenantsPage() {
     ];
   }, []);
 
-  const open = tenants?.find((t) => t.id === openId) ?? null;
   const counts = tenants && {
     trial: tenants.filter((t) => t.status === "trial").length,
     locked: tenants.filter((t) => t.status === "locked").length,
@@ -285,6 +253,11 @@ export function TenantsPage() {
         columns={columns}
         getRowId={(t) => t.id}
         initialSort={{ id: "createdAt", desc: true }}
+        onRowClick={(t, e) => {
+          const to = `/firmalar/${t.id}`;
+          if (e.metaKey || e.ctrlKey) window.open(to, "_blank");
+          else void navigate(to);
+        }}
         search={SEARCH}
         filters={[{ column: "status", title: "Durum", options: STATUS_OPTIONS }]}
         empty={{
@@ -293,7 +266,6 @@ export function TenantsPage() {
           description: "Tanıtım sitesinden kayıt olan firmalar burada listelenir.",
         }}
       />
-      <TenantSheet hq={hq} tenant={open} onClose={() => setOpenId(null)} />
     </Page>
   );
 }
@@ -315,542 +287,5 @@ function StatusCell({ tenant }: { tenant: Tenant }) {
       </Badge>
       {left && <span className="text-[0.75rem] text-foreground-muted tabular-nums">{left}</span>}
     </div>
-  );
-}
-
-function Detail({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-[0.8125rem] text-foreground-muted">{label}</dt>
-      <dd className="text-sm text-foreground">{children}</dd>
-    </div>
-  );
-}
-
-function TenantSheet({
-  hq,
-  tenant,
-  onClose,
-}: {
-  hq: HqState;
-  tenant: Tenant | null;
-  onClose: () => void;
-}) {
-  const [events, setEvents] = useState<LifecycleEvent[] | null>(null);
-  const tenantId = tenant?.id;
-
-  useEffect(() => {
-    if (!tenantId) return;
-    let cancelled = false;
-    setEvents(null);
-    void (async () => {
-      const { data } = await supabase
-        .from("tenant_lifecycle_events")
-        .select(
-          "id, event, from_status, to_status, trial_ends_at, reason, actor_user_id, created_at",
-        )
-        .eq("tenant_id", tenantId)
-        .order("created_at", { ascending: false });
-      const actorIds = [...new Set((data ?? []).map((e) => e.actor_user_id).filter(Boolean))];
-      const { data: actors } = actorIds.length
-        ? await supabase
-            .from("user_profiles")
-            .select("user_id, email, full_name")
-            .in("user_id", actorIds)
-        : { data: [] };
-      const byId = new Map((actors ?? []).map((a) => [a.user_id, a.full_name ?? a.email]));
-      if (cancelled) return;
-      setEvents(
-        (data ?? []).map((e) => ({
-          id: e.id,
-          event: e.event,
-          from: e.from_status,
-          to: e.to_status,
-          trialEndsAt: e.trial_ends_at,
-          reason: e.reason,
-          actor: byId.get(e.actor_user_id) ?? "Silinmiş kullanıcı",
-          at: e.created_at,
-        })),
-      );
-    })();
-    return () => {
-      cancelled = true;
-    };
-    // reload history after every change (revision)
-  }, [tenantId, hq.revision]);
-
-  return (
-    <Sheet
-      icon={House}
-      open={tenant !== null}
-      onOpenChange={(o) => !o && onClose()}
-      title={tenant?.name ?? ""}
-      description={tenant ? `${PANEL_HOST}/${tenant.slug}` : undefined}
-    >
-      {tenant && (
-        <>
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-4">
-            <Detail label="Durum">
-              <StatusCell tenant={tenant} />
-            </Detail>
-            <Detail label="Deneme bitişi">
-              {tenant.trialEndsAt ? dateFmt.format(new Date(tenant.trialEndsAt)) : "—"}
-            </Detail>
-            <Detail label="Firma sahibi">
-              {tenant.ownerName}
-              <span className="block text-[0.8125rem] text-foreground-muted">
-                {tenant.ownerEmail}
-              </span>
-            </Detail>
-            <Detail label="E-posta alan adı">
-              {tenant.emailDomain ?? "—"}
-              {tenant.personalEmail && (
-                <span className="block text-[0.8125rem] text-warning">
-                  Kişisel e-posta ile kayıt
-                </span>
-              )}
-            </Detail>
-            <Detail label="Sektör">
-              {tenant.sector
-                ? (SECTORS[tenant.sector as keyof typeof SECTORS] ?? tenant.sector)
-                : "—"}
-            </Detail>
-            <Detail label="Çalışan sayısı">
-              {tenant.employeeRange
-                ? (EMPLOYEE_RANGES[tenant.employeeRange as keyof typeof EMPLOYEE_RANGES] ??
-                  tenant.employeeRange)
-                : "—"}
-            </Detail>
-            <Detail label="Panel yetkilisi">{tenant.members} kişi</Detail>
-            <Detail label="Kayıt">{dateFmt.format(new Date(tenant.createdAt))}</Detail>
-          </dl>
-          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            <Link to={`/firmalar/${tenant.id}`} className={linkClass}>
-              Firma profilini aç
-            </Link>
-            <Link to={`/firmalar/${tenant.id}/denetim`} className={linkClass}>
-              Denetim kayıtlarını aç
-            </Link>
-          </div>
-
-          {hq.permissions.has("hq.tenants.manage") && tenant.status !== "anonymized" && (
-            <StatusForm tenant={tenant} />
-          )}
-          {hq.permissions.has("hq.tenants.transfer") && tenant.status !== "anonymized" && (
-            <OwnerSection tenant={tenant} />
-          )}
-          {hq.permissions.has("hq.tenants.manage") && tenant.status === "anonymization_ready" && (
-            <AnonymizeSection tenant={tenant} />
-          )}
-
-          <section className="flex flex-col gap-3">
-            <h3 className="font-heading text-sm font-semibold">Durum geçmişi</h3>
-            {events === null ? (
-              <p className="text-sm text-foreground-muted">Yükleniyor…</p>
-            ) : events.length === 0 ? (
-              <p className="text-sm text-foreground-muted">
-                Kayıttan bu yana durum elle değiştirilmedi.
-              </p>
-            ) : (
-              <ol className="flex flex-col gap-3">
-                {events.map((e) => (
-                  <li key={e.id} className="rounded-card border border-border/70 px-4 py-3">
-                    <p className="text-sm font-medium">
-                      {e.event === "owner"
-                        ? "Firma sahibi değişti"
-                        : `${STATUS[e.from].label} → ${STATUS[e.to].label}`}
-                      {e.trialEndsAt && (
-                        <span className="font-normal text-foreground-muted">
-                          {" "}
-                          · {dateFmt.format(new Date(e.trialEndsAt))} tarihine kadar
-                        </span>
-                      )}
-                    </p>
-                    <p className="mt-1 text-sm text-foreground">{e.reason}</p>
-                    <p className="mt-1 text-[0.8125rem] text-foreground-muted">
-                      {e.actor} · {dateTimeFmt.format(new Date(e.at))}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </section>
-        </>
-      )}
-    </Sheet>
-  );
-}
-
-interface Candidate {
-  employee_id: string;
-  full_name: string;
-  email: string;
-}
-
-/** Moves the firm to another employee when its owner cannot be reached (doc §5). */
-function OwnerSection({ tenant }: { tenant: Tenant }) {
-  const { refresh } = useHq();
-  const [open, setOpen] = useState(false);
-  const [people, setPeople] = useState<Candidate[]>();
-  const [employeeId, setEmployeeId] = useState("");
-  const [reason, setReason] = useState("");
-  const [errors, setErrors] = useState<{ employee?: string; reason?: string }>({});
-  const [alert, setAlert] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  async function show() {
-    setEmployeeId("");
-    setReason("");
-    setErrors({});
-    setAlert(null);
-    setPeople(undefined);
-    setOpen(true);
-    const { data, error } = await supabase.rpc("hq_owner_candidates", { p_tenant_id: tenant.id });
-    if (error) return setAlert("Çalışanlar yüklenemedi. Pencereyi kapatıp tekrar açın.");
-    setPeople(data as Candidate[]);
-  }
-
-  async function submit() {
-    const next = {
-      employee: employeeId ? undefined : "Yeni sahibi seçin",
-      reason: reason.trim().length < 3 ? "Gerekçe yazın (en az 3 karakter)" : undefined,
-    };
-    setErrors(next);
-    if (next.employee || next.reason) return;
-    setBusy(true);
-    const { error } = await supabase.rpc("hq_transfer_owner", {
-      p_tenant_id: tenant.id,
-      p_employee_id: employeeId,
-      p_reason: reason.trim(),
-    });
-    setBusy(false);
-    if (error)
-      return setAlert(
-        error.code === "P0001"
-          ? error.message
-          : error.code === "42501"
-            ? "Bu işlem için yetkiniz yok."
-            : "Sahiplik devredilemedi. Tekrar deneyin.",
-      );
-    setOpen(false);
-    refresh();
-    toast.success("Firma sahibi değişti");
-  }
-
-  return (
-    <Block
-      title="Firma sahipliği"
-      icon={ShieldCheck}
-      note="Sahibe ulaşılamıyorsa kullanın. Normalde sahip, panelindeki Firma profili sayfasından kendisi devreder."
-      bodyClassName={blockBodyClass}
-    >
-      <div className="flex justify-end">
-        <Button variant="secondary" onClick={() => void show()}>
-          Sahipliği devret
-        </Button>
-      </div>
-      <ConfirmDialog
-        open={open}
-        onOpenChange={(o) => !busy && setOpen(o)}
-        title={`${tenant.name} firmasının sahibi değiştirilsin mi?`}
-        points={[
-          "Değişiklik hemen olur, yeni sahibin onayı beklenmez.",
-          "“Firma Sahibi” rolü yeni sahibe geçer. Eski sahibin kartı ve diğer rolleri kalır.",
-          "İkisine de e-posta gider. Gerekçe firmanın geçmişinde kalır.",
-        ]}
-        acknowledge="Talebin firmadan geldiğini doğruladım"
-        confirmLabel="Sahipliği devret"
-        busy={busy}
-        onConfirm={() => void submit()}
-      >
-        <div className="flex flex-col gap-4">
-          {alert && <Alert>{alert}</Alert>}
-          <Field
-            label="Yeni sahip"
-            error={errors.employee}
-            hint={
-              people?.length === 0
-                ? "Uygun kimse yok. Yeni sahibin aktif kartı ve e-postalı hesabı olmalı."
-                : "Aktif kartı ve e-postalı hesabı olan çalışanlar listelenir."
-            }
-          >
-            {(p) => (
-              <Select value={employeeId} onValueChange={setEmployeeId} disabled={!people?.length}>
-                <SelectTrigger {...p}>
-                  <SelectValue placeholder="Bir çalışan seçin" />
-                </SelectTrigger>
-                <SelectContent>
-                  {people?.map((c) => (
-                    <SelectItem key={c.employee_id} value={c.employee_id}>
-                      {c.full_name} ({c.email})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </Field>
-          <Field label="Gerekçe" error={errors.reason} hint="Geçmişte kalır. Kişi adı yazmayın.">
-            {(p) => (
-              <Textarea
-                {...p}
-                rows={2}
-                maxLength={500}
-                placeholder="Örn. sahip işten ayrıldı, talep imzalı yazıyla geldi"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-              />
-            )}
-          </Field>
-        </div>
-      </ConfirmDialog>
-    </Block>
-  );
-}
-
-const ANONYMIZE_ERRORS: Record<string, string> = {
-  "42501": "Bu işlem için yetkiniz yok.",
-  "22023": "Firmanın durumu veya adı değişmiş. Sayfayı yenileyip tekrar deneyin.",
-  "55000": "Firmanın Polar aboneliği sürüyor. Önce aboneliği Polar'da sonlandırın.",
-};
-
-/** Deletes the firm's data for good (doc §14.3); offered only after 30 locked days. */
-function AnonymizeSection({ tenant }: { tenant: Tenant }) {
-  const { refresh } = useHq();
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState("");
-  const [reason, setReason] = useState("");
-  const [errors, setErrors] = useState<{ name?: string; reason?: string }>({});
-  const [alert, setAlert] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  function show() {
-    setName("");
-    setReason("");
-    setErrors({});
-    setAlert(null);
-    setOpen(true);
-  }
-
-  async function submit() {
-    const next = {
-      name: name.trim() === tenant.name.trim() ? undefined : "Firma adını aynen yazın",
-      reason: reason.trim().length < 3 ? "Gerekçe yazın (en az 3 karakter)" : undefined,
-    };
-    setErrors(next);
-    if (next.name || next.reason) return;
-    setBusy(true);
-    const { error } = await supabase.rpc("hq_anonymize_tenant", {
-      p_tenant_id: tenant.id,
-      p_confirm_name: name.trim(),
-      p_reason: reason.trim(),
-    });
-    setBusy(false);
-    if (error)
-      return setAlert(
-        ANONYMIZE_ERRORS[error.code] ?? "Firma anonimleştirilemedi, hiçbir veri silinmedi.",
-      );
-    setOpen(false);
-    refresh();
-    toast.success("Firma anonimleştirildi");
-  }
-
-  return (
-    <section className="flex flex-col gap-4 rounded-card border border-danger/30 px-4 py-4">
-      <div>
-        <h3 className="font-heading text-sm font-semibold">Firmayı anonimleştir</h3>
-        <p className="text-[0.8125rem] text-foreground-muted">
-          30 günlük kilitli dönem doldu. Firmanın verisi kalıcı olarak silinir.
-        </p>
-      </div>
-      <div className="flex justify-end">
-        <Button variant="danger" onClick={show}>
-          Anonimleştir…
-        </Button>
-      </div>
-      <ConfirmDialog
-        icon={<EyeOff />}
-        open={open}
-        onOpenChange={(o) => !busy && setOpen(o)}
-        title={`${tenant.name} anonimleştirilsin mi?`}
-        description="Bu işlem geri alınamaz."
-        points={[
-          "Personel, talepler, izinler, duyurular, evraklar ve kayıt bilgileri silinir.",
-          "Başka firması olmayan kişilerin giriş hesapları silinir.",
-          "Yüklenen dosyalar bir sonraki saatlik çalışmada silinir.",
-          "Durum geçmişi ve ödeme bağlantısı kalır; firma adı ve adresi de kaldırılır.",
-        ]}
-        acknowledge="Firmanın istediği veri kopyası teslim edildi veya kopya istenmedi"
-        confirmLabel="Kalıcı olarak anonimleştir"
-        busy={busy}
-        onConfirm={submit}
-      >
-        <div className="flex flex-col gap-4">
-          {alert && <Alert>{alert}</Alert>}
-          <Field
-            label="Firma adı"
-            error={errors.name}
-            hint={`Onaylamak için "${tenant.name}" yazın.`}
-          >
-            {(p) => (
-              <Input
-                {...p}
-                autoComplete="off"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            )}
-          </Field>
-          <Field
-            label="Gerekçe"
-            error={errors.reason}
-            hint="Geçmişte kalır. Kişi veya firma adı yazmayın."
-          >
-            {(p) => (
-              <Textarea
-                {...p}
-                rows={2}
-                maxLength={500}
-                placeholder="Örn. 30 günlük süre doldu, ödeme gelmedi"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-              />
-            )}
-          </Field>
-        </div>
-      </ConfirmDialog>
-    </section>
-  );
-}
-
-type Action = "trial" | "active" | "locked";
-const ACTIONS: Record<Action, string> = {
-  trial: "Deneme süresini uzat",
-  active: "Aktifleştir (havale ile ödeme)",
-  locked: "Kilitle",
-};
-
-/** yyyy-mm-dd for <input type="date">, in local time. */
-function isoDay(d: Date) {
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
-}
-
-function StatusForm({ tenant }: { tenant: Tenant }) {
-  const { refresh } = useHq();
-  // Unlock = extend the trial or activate; the current status is never offered again (except trial).
-  const choices = (Object.keys(ACTIONS) as Action[]).filter(
-    (a) => a === "trial" || a !== tenant.status,
-  );
-  const [action, setAction] = useState<Action | "">("");
-  const [until, setUntil] = useState(() => isoDay(new Date(Date.now() + 7 * DAY)));
-  const [reason, setReason] = useState("");
-  const [errors, setErrors] = useState<{ until?: string; reason?: string }>({});
-  const [alert, setAlert] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    setAction("");
-    setReason("");
-    setErrors({});
-    setAlert(null);
-  }, [tenant.id, tenant.status]);
-
-  async function submit() {
-    if (!action) return;
-    // End of the chosen day, local time.
-    const ends = action === "trial" ? new Date(`${until}T23:59:59`) : null;
-    const next = {
-      until:
-        ends && !(ends.getTime() > Date.now()) ? "Bugünden sonraki bir tarih seçin" : undefined,
-      reason: reason.trim().length < 3 ? "Gerekçe yazın (en az 3 karakter)" : undefined,
-    };
-    setErrors(next);
-    if (next.until || next.reason) return;
-    setBusy(true);
-    const { error } = await supabase.rpc("hq_set_tenant_status", {
-      p_tenant_id: tenant.id,
-      p_status: action,
-      p_reason: reason.trim(),
-      p_trial_ends_at: ends?.toISOString() ?? null,
-    });
-    setBusy(false);
-    if (error)
-      return setAlert(
-        error.code === "42501"
-          ? "Bu işlem için yetkiniz yok."
-          : "Durum değiştirilemedi. Sayfayı yenileyip tekrar deneyin.",
-      );
-    refresh();
-    toast.success(`${tenant.name}: ${STATUS[action].label}`);
-  }
-
-  return (
-    <Block
-      title="Durumu değiştir"
-      icon={SlidersHorizontal}
-      note="Değişiklik firmanın açık oturumlarına hemen uygulanır ve geçmişe gerekçesiyle yazılır."
-      bodyClassName={blockBodyClass}
-    >
-      {alert && <Alert>{alert}</Alert>}
-      <Field label="İşlem">
-        {(p) => (
-          <Select value={action} onValueChange={(v) => setAction(v as Action)}>
-            <SelectTrigger {...p}>
-              <SelectValue placeholder="Bir işlem seçin" />
-            </SelectTrigger>
-            <SelectContent>
-              {choices.map((a) => (
-                <SelectItem key={a} value={a}>
-                  {ACTIONS[a]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-      </Field>
-      {action === "trial" && (
-        <Field label="Deneme bitişi" error={errors.until} hint="Seçilen günün sonunda biter.">
-          {(p) => (
-            <Input
-              {...p}
-              type="date"
-              min={isoDay(new Date())}
-              value={until}
-              onChange={(e) => setUntil(e.target.value)}
-            />
-          )}
-        </Field>
-      )}
-      {action && (
-        <>
-          <Field label="Gerekçe" error={errors.reason}>
-            {(p) => (
-              <Textarea
-                {...p}
-                rows={3}
-                maxLength={500}
-                placeholder={
-                  action === "active"
-                    ? "Örn. 12 Aralık tarihli havale alındı, dekont no 4821"
-                    : action === "locked"
-                      ? "Örn. iki ödeme hatırlatmasına yanıt yok"
-                      : "Örn. satın alma onayı bekleniyor, bir hafta ek süre"
-                }
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-              />
-            )}
-          </Field>
-          <div className="flex justify-end">
-            <Button
-              variant={action === "locked" ? "danger" : "primary"}
-              disabled={busy}
-              onClick={submit}
-            >
-              {busy ? "Kaydediliyor…" : ACTIONS[action]}
-            </Button>
-          </div>
-        </>
-      )}
-    </Block>
   );
 }

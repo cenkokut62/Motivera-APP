@@ -613,11 +613,17 @@ export function Page({
   title,
   description,
   actions,
+  lead,
+  badge,
   illustration,
   children,
   width = "wide",
 }: {
   title: string;
+  /** Page of one record: its logo or photo; the heading becomes a card. */
+  lead?: ReactNode;
+  /** Status beside the title. */
+  badge?: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
   /** Start pages only: the heading becomes a welcome card with this drawing (MASTER §7). */
@@ -638,16 +644,31 @@ export function Page({
           "flex justify-between gap-x-6 gap-y-4",
           illustration
             ? "items-center rounded-shell border border-border bg-card px-5 py-4 shadow-shell sm:px-8"
-            : "flex-wrap items-end",
+            : lead
+              ? "flex-wrap items-center rounded-shell border border-border bg-card p-4 shadow-shell sm:p-5"
+              : "flex-wrap items-end",
         )}
       >
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <h1 className="font-heading text-2xl leading-tight font-medium tracking-[-0.02em] sm:text-[1.6875rem]">
-            {title}
-          </h1>
-          {description && (
-            <p className="max-w-2xl text-sm leading-relaxed text-foreground-muted">{description}</p>
+        <div
+          className={cn(
+            "flex min-w-0 gap-4 sm:gap-5",
+            lead && "flex-1 basis-80 items-start sm:items-center",
           )}
+        >
+          {lead}
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <h1 className="font-heading text-2xl leading-tight font-medium tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-[1.6875rem]">
+                {title}
+              </h1>
+              {badge}
+            </div>
+            {description && (
+              <div className="max-w-2xl text-sm leading-relaxed text-foreground-muted">
+                {description}
+              </div>
+            )}
+          </div>
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         {illustration && (
