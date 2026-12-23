@@ -389,11 +389,10 @@ export function PanelFrame({
     label: n.label,
     icon: n.icon,
     group: n.group,
-    render: ({ className, children: inner, title }) => (
+    render: ({ className, children: inner }) => (
       <NavLink
         to={`/${panel.slug}${n.to ? `/${n.to}` : ""}`}
         end={!n.to}
-        title={title}
         className={({ isActive }) => className(isActive)}
       >
         {inner}

@@ -8,6 +8,7 @@ import { Avatar } from "./badge";
 import { Button } from "./button";
 import { Illustration, type IllustrationName } from "./empty-state";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "./menu";
+import { Tooltip } from "./popover";
 
 export interface NavItem {
   key: string;
@@ -16,11 +17,7 @@ export interface NavItem {
   /** Accordion the page sits in. A group with one visible page is shown as that page. */
   group?: string;
   /** Render function so the app's router link (with active state) stays in the app. */
-  render: (props: {
-    className: (active: boolean) => string;
-    children: ReactNode;
-    title?: string;
-  }) => ReactNode;
+  render: (props: { className: (active: boolean) => string; children: ReactNode }) => ReactNode;
 }
 
 export interface Workspace {
@@ -154,6 +151,16 @@ function Sidebar({
   // A page reached from anywhere shows its own group.
   useEffect(() => setOpen(activeGroup), [activeKey, activeGroup]);
 
+  const nav = useRef<HTMLElement>(null);
+  // After the group has finished opening: on a short screen the current page may lie below the fold.
+  useEffect(() => {
+    const t = setTimeout(
+      () => nav.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" }),
+      250,
+    );
+    return () => clearTimeout(t);
+  }, [activeKey]);
+
   // One highlight glides between the rows; rows below it stay plain elements.
   const glide = useRef<HTMLSpanElement>(null);
   const moveGlide = (target: EventTarget | null) => {
@@ -164,21 +171,29 @@ function Sidebar({
       el.style.opacity = "0";
       return;
     }
-    const nav = el.parentElement!;
-    const from = nav.getBoundingClientRect();
+    const list = el.parentElement!;
+    const from = list.getBoundingClientRect();
     const box = to.getBoundingClientRect();
     // Coming from outside the menu it appears in place instead of flying in.
     el.style.transitionProperty = el.style.opacity === "1" ? "" : "opacity";
-    el.style.transform = `translate(${box.left - from.left}px, ${box.top - from.top + nav.scrollTop}px)`;
+    el.style.transform = `translate(${box.left - from.left}px, ${box.top - from.top + list.scrollTop}px)`;
     el.style.width = `${box.width}px`;
     el.style.height = `${box.height}px`;
     el.style.opacity = "1";
   };
 
+  const hint = (label: string, row: ReactNode) =>
+    collapsed ? (
+      // Wrapper: Slot would merge into the router link's className function.
+      <Tooltip content={label} side="right">
+        <div>{row}</div>
+      </Tooltip>
+    ) : (
+      row
+    );
   const link = (item: NavItem, sub: boolean) =>
     item.render({
       className: linkClass(sub),
-      title: collapsed ? item.label : undefined,
       children: (
         <>
           {item.icon}
@@ -212,8 +227,9 @@ function Sidebar({
       )}
 
       <nav
+        ref={nav}
         aria-label="Ana menü"
-        className="relative flex flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto py-1 [scrollbar-width:none] *:shrink-0"
+        className="relative flex flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto py-1 [scrollbar-width:thin] *:shrink-0"
         onPointerOver={(e) => moveGlide(e.target)}
         onPointerLeave={() => moveGlide(null)}
         onFocus={(e) => e.target.matches(":focus-visible") && moveGlide(e.target)}
@@ -226,42 +242,44 @@ function Sidebar({
         />
         {sections(items).map(({ group, items: pages }) => {
           if (!group || pages.length === 1)
-            return <div key={pages[0]!.key}>{link(pages[0]!, false)}</div>;
+            return <div key={pages[0]!.key}>{hint(pages[0]!.label, link(pages[0]!, false))}</div>;
           const expanded = !collapsed && open === group;
           const here = group === activeGroup;
           const panelId = `${id}-${pages[0]!.key}`;
           return (
             <div key={group}>
-              <button
-                type="button"
-                aria-expanded={expanded}
-                aria-controls={panelId}
-                title={collapsed ? group : undefined}
-                onClick={() => {
-                  // The rows are about to move or grow under it.
-                  moveGlide(null);
-                  if (collapsed) onExpand?.();
-                  setOpen(expanded ? undefined : group);
-                }}
-                className={cn(
-                  row,
-                  "h-10",
-                  here && "font-semibold [&>svg:first-child]:text-primary",
-                  here && collapsed && "bg-accent-soft",
-                )}
-              >
-                {groupIcons[group]}
-                <span className={cn("flex-1 truncate", collapsed && "sr-only")}>{group}</span>
-                {!collapsed && (
-                  <ChevronRight
-                    aria-hidden
-                    className={cn(
-                      "size-4! text-foreground-muted transition-transform duration-(--duration-panel)",
-                      expanded && "rotate-90",
-                    )}
-                  />
-                )}
-              </button>
+              {hint(
+                group,
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  aria-controls={panelId}
+                  onClick={() => {
+                    // The rows are about to move or grow under it.
+                    moveGlide(null);
+                    if (collapsed) onExpand?.();
+                    setOpen(expanded ? undefined : group);
+                  }}
+                  className={cn(
+                    row,
+                    "h-10",
+                    here && "font-semibold [&>svg:first-child]:text-primary",
+                    here && collapsed && "bg-accent-soft",
+                  )}
+                >
+                  {groupIcons[group]}
+                  <span className={cn("flex-1 truncate", collapsed && "sr-only")}>{group}</span>
+                  {!collapsed && (
+                    <ChevronRight
+                      aria-hidden
+                      className={cn(
+                        "size-4! text-foreground-muted transition-transform duration-(--duration-panel)",
+                        expanded && "rotate-90",
+                      )}
+                    />
+                  )}
+                </button>,
+              )}
               {/* visibility keeps closed pages out of the tab order and the accessibility tree. */}
               <div
                 id={panelId}
@@ -334,9 +352,15 @@ export function AppShell({
   const [collapsed, setCollapsed] = useState(false);
   const main = useRef<HTMLElement>(null);
   // Layout effect: a page that scrolls to one of its own fields on mount does it after this.
+  const shown = useRef(path);
   useLayoutEffect(() => {
+    if (shown.current === path) return;
+    shown.current = path;
     main.current?.scrollTo(0, 0);
     window.scrollTo(0, 0);
+    // The page scrolls inside main, so the keyboard scrolls it only when the focus is in there.
+    if (!main.current?.contains(document.activeElement))
+      main.current?.focus({ preventScroll: true });
   }, [path]);
   const menu = { brand, mark, workspace, items, groupIcons, activeKey, user };
 
@@ -396,7 +420,8 @@ export function AppShell({
         <main
           ref={main}
           id="icerik"
-          className="relative flex min-w-0 flex-1 flex-col lg:min-h-0 lg:overflow-y-auto lg:[scrollbar-width:thin]"
+          tabIndex={-1}
+          className="relative flex min-w-0 flex-1 flex-col outline-none lg:min-h-0 lg:overflow-y-auto lg:[scrollbar-width:thin]"
         >
           {children}
           {/* Room for the bar of a support session. */}

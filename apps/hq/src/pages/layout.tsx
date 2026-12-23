@@ -203,13 +203,8 @@ export function HqLayout() {
     label: n.label,
     icon: n.icon,
     group: n.group,
-    render: ({ className, children, title }) => (
-      <NavLink
-        to={n.to}
-        end={n.to === "/"}
-        title={title}
-        className={({ isActive }) => className(isActive)}
-      >
+    render: ({ className, children }) => (
+      <NavLink to={n.to} end={n.to === "/"} className={({ isActive }) => className(isActive)}>
         {children}
       </NavLink>
     ),
