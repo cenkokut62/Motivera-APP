@@ -8,14 +8,14 @@
   "rootMainFiles": [
     "static/chunks/3dqr0uvalrwbn.js",
     "static/chunks/0gr0m_g-j3-jk.js",
-    "static/chunks/2sagk2zl2ld4a.js",
+    "static/chunks/1td3hzhyzalkg.js",
     "static/chunks/turbopack-2lihmh2pdnr2x.js"
   ],
   "pages": {},
   "ampFirstPages": [],
   "rootMainFilesTree": {},
   "pagesChunkGroupBootstrapParams": {
-    "/gizlilik-politikasi/page": {"otherChunks":["static/chunks/3dqr0uvalrwbn.js","static/chunks/0gr0m_g-j3-jk.js","static/chunks/2sagk2zl2ld4a.js"],"runtimeModuleIds":[98657]}
+    "/gizlilik-politikasi/page": {"otherChunks":["static/chunks/3dqr0uvalrwbn.js","static/chunks/0gr0m_g-j3-jk.js","static/chunks/1td3hzhyzalkg.js"],"runtimeModuleIds":[98657]}
   },
   "chunkLoadingGlobal": "TURBOPACK"
 }

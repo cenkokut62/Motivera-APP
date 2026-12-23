@@ -12,5 +12,5 @@ R.c("server/chunks/ssr/1lor_next_dist_client_components_builtin_forbidden_0e-b9y
 R.c("server/chunks/ssr/1lor_next_dist_client_components_builtin_unauthorized_1baqs342n7hdw.js")
 R.c("server/chunks/ssr/1lor_next_dist_0t6_mp6jgux7q._.js")
 R.c("server/chunks/ssr/apps_site__next-internal_server_app_guven-merkezi_page_actions_mjs_08ttqu1e0c21c._.js")
-R.m(55532)
-module.exports=R.m(55532).exports
+R.m(19665)
+module.exports=R.m(19665).exports
