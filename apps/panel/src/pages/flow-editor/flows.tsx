@@ -121,6 +121,7 @@ export function FlowsPage() {
       )}
       {adding && <AddDialog onClose={() => setAdding(false)} onDone={(id) => navigate(id)} />}
       <ConfirmDialog
+        icon={<Trash2 />}
         open={!!removing}
         onOpenChange={(o) => !o && setRemoving(undefined)}
         title={`"${removing?.name}" akışı silinsin mi?`}

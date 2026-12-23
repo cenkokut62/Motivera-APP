@@ -188,6 +188,7 @@ export function DisciplineSection({
         />
       )}
       <ConfirmDialog
+        icon={<Trash2 />}
         open={Boolean(removing)}
         onOpenChange={(o) => !o && setRemoving(undefined)}
         title="Disiplin kaydı silinsin mi?"
@@ -259,7 +260,10 @@ function RecordDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent title={record ? "Disiplin kaydını düzenle" : "Disiplin kaydı ekle"}>
+      <DialogContent
+        icon={OctagonAlert}
+        title={record ? "Disiplin kaydını düzenle" : "Disiplin kaydı ekle"}
+      >
         <form noValidate onSubmit={own(save)} className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Tür" className="sm:col-span-2">

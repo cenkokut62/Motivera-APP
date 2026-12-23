@@ -15,7 +15,7 @@ import {
   Textarea,
   toast,
 } from "@motivera/ui";
-import { Pencil, Plus, Trash2 } from "@motivera/ui/icons";
+import { Pencil, Plus, Trash2, SlidersHorizontal } from "@motivera/ui/icons";
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 import { parseOptions } from "./employee-form";
@@ -156,6 +156,7 @@ export function CustomFieldsDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={SlidersHorizontal}
         title="Kart alanları"
         description="Firmanıza özel personel kartı alanları. Kartta Ek alanlar sekmesinde, personel listesinde sütun olarak görünür."
         className="sm:max-w-4xl"
@@ -341,6 +342,7 @@ export function CustomFieldsDialog({
           </form>
         </div>
         <ConfirmDialog
+          icon={<Trash2 />}
           open={Boolean(removing)}
           onOpenChange={(o) => !o && setRemoving(undefined)}
           title={`${removing?.label ?? ""} alanı silinsin mi?`}

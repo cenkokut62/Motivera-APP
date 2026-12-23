@@ -25,7 +25,7 @@ import {
   Block,
   blockBodyClass,
 } from "@motivera/ui";
-import { Eye, EyeOff, Lock, LockOpen, Plus, Trash2 } from "@motivera/ui/icons";
+import { Eye, EyeOff, Lock, LockOpen, Plus, Trash2, Wallet } from "@motivera/ui/icons";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -370,6 +370,7 @@ function IdsDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={Landmark}
         title="TCKN ve IBAN"
         description={`${name} · Yalnızca değiştirmek istediğiniz alanı doldurun; boş alan olduğu gibi kalır.`}
         className="max-w-md"
@@ -468,6 +469,7 @@ function SalaryDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={Wallet}
         title="Maaş ekle"
         description={`${name} · Aynı tarihte kayıt varsa düzeltilir. Akışlar talep tarihindeki maaşı kullanır.`}
         className="max-w-md"

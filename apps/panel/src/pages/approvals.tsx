@@ -184,6 +184,7 @@ function DecideDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={approve ? Check : X}
         title={approve ? "Bu talebi onaylıyor musunuz?" : "Bu talebi reddediyor musunuz?"}
         description={`${item.flow_name}${item.subject_name ? ` · ${item.subject_name}` : ""}`}
         footer={

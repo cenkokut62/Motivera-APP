@@ -171,6 +171,7 @@ export function DocumentsSection({
         />
       )}
       <ConfirmDialog
+        icon={<Trash2 />}
         open={Boolean(removing)}
         onOpenChange={(o) => !o && setRemoving(undefined)}
         title="Bu belge silinsin mi?"
@@ -241,6 +242,7 @@ function AddDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={FileText}
         title="Belge yükle"
         description="PDF, JPEG, PNG veya WebP; en fazla 10 MB."
         footer={

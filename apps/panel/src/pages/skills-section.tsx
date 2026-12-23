@@ -305,7 +305,7 @@ function LanguageDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent title="Dil ekle">
+      <DialogContent icon={MessageSquareText} title="Dil ekle">
         <form noValidate onSubmit={own(save)} className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Dil" error={error}>
@@ -398,7 +398,7 @@ function CertificateDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent title="Sertifika ekle">
+      <DialogContent icon={GraduationCap} title="Sertifika ekle">
         <form noValidate onSubmit={own(save)} className="flex flex-col gap-4">
           <Field label="Sertifika adı" error={error}>
             {(p) => (

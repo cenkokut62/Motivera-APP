@@ -17,6 +17,7 @@ import {
   Block,
   blockBodyClass,
 } from "@motivera/ui";
+import { FileText, Trash2 } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
 import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -273,6 +274,7 @@ function EditDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={HeartPulse}
         title="Sağlık ve özel nitelikli veriler"
         description={name}
         className="max-w-md"
@@ -379,6 +381,7 @@ function PaperDialog({ open, onClose, employeeId, name, onSaved }: DialogProps) 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={FileText}
         title="Kâğıt rızayı kaydet"
         description={`${name} · İmzalı açık rıza metnini firmanızda saklayın; burada tarihi ve sürümü kaydedilir.`}
         className="max-w-md"
@@ -436,6 +439,7 @@ function WithdrawDialog({ open, onClose, employeeId, name, onSaved }: DialogProp
   }
   return (
     <ConfirmDialog
+      icon={<Trash2 />}
       open={open}
       onOpenChange={(o) => !o && onClose()}
       title={`${name} için rıza geri alınsın mı?`}

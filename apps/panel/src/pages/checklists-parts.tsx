@@ -19,6 +19,7 @@ import {
   Row,
   Rows,
 } from "@motivera/ui";
+import { Trash2 } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
@@ -257,6 +258,7 @@ export function TaskComments({
         rows.length === 0 && <p className="text-sm text-foreground-muted">Yorum yok.</p>
       )}
       <ConfirmDialog
+        icon={<Trash2 />}
         open={removing !== null}
         onOpenChange={(o) => !o && setRemoving(null)}
         title="Yorum silinsin mi?"
@@ -389,6 +391,7 @@ export function RunDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose(changed)}>
       <DialogContent
+        icon={MODULE_ICONS.surecler}
         title={title}
         description={`${KIND_LABEL[run.kind]} listesi · ${fmtDay(run.anchor_on)} tarihine göre`}
         footer={
@@ -492,6 +495,7 @@ export function RunDialog({
             </Button>
           ))}
         <ConfirmDialog
+          icon={<Trash2 />}
           open={removing !== null}
           onOpenChange={(o) => !o && setRemoving(null)}
           title="Görev silinsin mi?"
@@ -577,6 +581,7 @@ export function StartDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose(false)}>
       <DialogContent
+        icon={MODULE_ICONS.surecler}
         title="Süreç başlat"
         description="Seçtiğiniz liste kişi için görevlere dönüşür; her görevin sahibi ve son günü otomatik belirlenir."
         footer={

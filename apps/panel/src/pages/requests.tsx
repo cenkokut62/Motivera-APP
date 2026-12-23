@@ -73,7 +73,11 @@ function TimelineDialog({ item, onClose }: { item: MyRequest; onClose: () => voi
   }, [item.id]);
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent title={item.flow_name} description="Talebin şu ana kadarki yolu">
+      <DialogContent
+        icon={MODULE_ICONS.talepler}
+        title={item.flow_name}
+        description="Talebin şu ana kadarki yolu"
+      >
         {events === undefined && <p className="text-sm text-foreground-muted">Yükleniyor…</p>}
         {events === null && <Alert title="Geçmiş yüklenemedi">Daha sonra tekrar deneyin.</Alert>}
         {events && (
@@ -319,6 +323,7 @@ function RequestDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={MODULE_ICONS.talepler}
         title={flow.name}
         description="Alanları doldurup gönderin. Talebiniz onaya gider."
         footer={
@@ -382,6 +387,7 @@ function ExceptionDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={TriangleAlert}
         title="İstisna talebi"
         description="Gerekçeniz onaylayıcılara gösterilir."
         footer={

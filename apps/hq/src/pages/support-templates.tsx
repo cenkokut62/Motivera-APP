@@ -134,6 +134,7 @@ export function SupportTemplatesPage() {
       )}
       {deleting && (
         <ConfirmDialog
+          icon={<Trash2 />}
           open
           onOpenChange={(o) => !o && setDeleting(null)}
           title="Şablon yanıt silinsin mi?"

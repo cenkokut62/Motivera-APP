@@ -1,4 +1,4 @@
-import { SlidersHorizontal } from "@motivera/ui/icons";
+import { SlidersHorizontal, EyeOff, House } from "@motivera/ui/icons";
 import { EMPLOYEE_RANGES, SECTORS } from "@motivera/shared";
 import {
   Alert,
@@ -376,6 +376,7 @@ function TenantSheet({
 
   return (
     <Sheet
+      icon={House}
       open={tenant !== null}
       onOpenChange={(o) => !o && onClose()}
       title={tenant?.name ?? ""}
@@ -531,6 +532,7 @@ function AnonymizeSection({ tenant }: { tenant: Tenant }) {
         </Button>
       </div>
       <ConfirmDialog
+        icon={<EyeOff />}
         open={open}
         onOpenChange={(o) => !busy && setOpen(o)}
         title={`${tenant.name} anonimleştirilsin mi?`}

@@ -368,6 +368,7 @@ export function LibraryPage() {
       {report && <ReportDialog doc={report} onClose={() => setReport(null)} />}
       {history && <HistoryDialog doc={history} onClose={() => setHistory(null)} />}
       <ConfirmDialog
+        icon={<Archive />}
         open={archiving !== null}
         onOpenChange={(o) => !o && setArchiving(null)}
         title="Evrak arşive alınsın mı?"
@@ -484,6 +485,7 @@ function DocDialog({ doc, onClose }: { doc: Doc | null; onClose: (saved: boolean
   return (
     <Dialog open onOpenChange={(o) => !o && onClose(false)}>
       <DialogContent
+        icon={FileText}
         title={doc ? "Evrakı düzenle" : "Yeni evrak"}
         footer={
           <>
@@ -601,6 +603,7 @@ function VersionDialog({ doc, onClose }: { doc: Doc; onClose: (saved: boolean) =
   return (
     <Dialog open onOpenChange={(o) => !o && onClose(false)}>
       <DialogContent
+        icon={Upload}
         title="Yeni sürüm"
         description={
           doc.requires_ack
@@ -656,7 +659,11 @@ function ReportDialog({ doc, onClose }: { doc: Doc; onClose: () => void }) {
   }, [doc.id]);
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent title={`Onay raporu: ${doc.title}`} description={`Sürüm ${doc.version}`}>
+      <DialogContent
+        icon={ChartColumn}
+        title={`Onay raporu: ${doc.title}`}
+        description={`Sürüm ${doc.version}`}
+      >
         {rows === undefined ? (
           <p className="text-sm text-foreground-muted">Yükleniyor…</p>
         ) : (
@@ -685,7 +692,7 @@ function HistoryDialog({ doc, onClose }: { doc: Doc; onClose: () => void }) {
   }, [doc.id]);
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent title={`Sürümler: ${doc.title}`}>
+      <DialogContent icon={FileClock} title={`Sürümler: ${doc.title}`}>
         {rows === undefined ? (
           <p className="text-sm text-foreground-muted">Yükleniyor…</p>
         ) : (

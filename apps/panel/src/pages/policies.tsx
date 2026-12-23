@@ -20,7 +20,7 @@ import {
   Rows,
 } from "@motivera/ui";
 import { FilePlus2 } from "lucide-react";
-import { ArrowRight, Check, Pencil, Plus, Trash2 } from "@motivera/ui/icons";
+import { ArrowRight, Check, Pencil, Plus, Trash2, Gavel } from "@motivera/ui/icons";
 import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { type PanelState, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -472,6 +472,7 @@ function PolicyPanel({
       )}
 
       <ConfirmDialog
+        illustration="publish"
         open={confirm === "publish"}
         onOpenChange={(o) => !o && setConfirm(undefined)}
         tone="primary"
@@ -486,6 +487,7 @@ function PolicyPanel({
         onConfirm={publish}
       />
       <ConfirmDialog
+        icon={<Trash2 />}
         open={confirm === "discard"}
         onOpenChange={(o) => !o && setConfirm(undefined)}
         title="Taslak silinsin mi?"
@@ -676,6 +678,7 @@ function RuleList({
         </>
       )}
       <ConfirmDialog
+        icon={<Trash2 />}
         open={Boolean(removing)}
         onOpenChange={(o) => !o && setRemoving(undefined)}
         title={`“${removing?.label ?? ""}” kuralı silinsin mi?`}
@@ -864,6 +867,7 @@ function CreatePolicyDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={Gavel}
         title="Yönetmelik oluştur"
         description="Bir şablon seçin ya da boş başlayın. Yönetmelik önce taslak olarak açılır."
         className="sm:max-w-3xl"

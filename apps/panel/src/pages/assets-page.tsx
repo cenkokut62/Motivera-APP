@@ -19,7 +19,7 @@ import {
   Row,
   Rows,
 } from "@motivera/ui";
-import { ClipboardList, Plus } from "@motivera/ui/icons";
+import { ClipboardList, Plus, Archive, Layers, Send, Undo2 } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
@@ -325,6 +325,7 @@ export function AssetsPage() {
         />
       )}
       <ConfirmDialog
+        icon={<Archive />}
         open={retiring !== null}
         onOpenChange={(o) => !o && setRetiring(null)}
         title="Kalem kullanım dışı bırakılsın mı?"
@@ -377,6 +378,7 @@ function LabelsDialog({ items, onClose }: { items: Item[]; onClose: () => void }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={MODULE_ICONS.zimmet}
         title="Etiketleri yazdır"
         description={`Kullanım dışı olmayan ${items.length} kalemin etiketi hazırlanır.`}
         footer={
@@ -480,6 +482,7 @@ function ItemDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose(false)}>
       <DialogContent
+        icon={MODULE_ICONS.zimmet}
         title={item.id ? "Kalemi düzenle" : "Yeni zimmet kalemi"}
         footer={
           <>
@@ -592,6 +595,7 @@ function AssignDialog({ item, onClose }: { item: Item; onClose: (done: boolean) 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose(false)}>
       <DialogContent
+        icon={Send}
         title="Zimmet ver"
         description={`${item.name} (${item.tag}) kime verilsin? Kişi teslim aldığını uygulamadan onaylar.`}
         footer={
@@ -658,6 +662,7 @@ function ReturnDialog({ item, onClose }: { item: Item; onClose: (done: boolean) 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose(false)}>
       <DialogContent
+        icon={Undo2}
         title="İade al"
         description={`${item.name} (${item.tag}) ${item.holder_name ?? ""} üzerinden depoya alınır.`}
         footer={
@@ -728,6 +733,7 @@ function ImportDialog({ onClose }: { onClose: (done: boolean) => void }) {
   return (
     <Dialog open onOpenChange={(o) => !o && onClose(false)}>
       <DialogContent
+        icon={Layers}
         title="Toplu kalem ekle"
         description="Her satıra bir kalem: zimmet numarası; ad; kategori; seri no. Kategori ve seri no boş bırakılabilir. Tablodan kopyalayıp yapıştırabilir ya da CSV dosyası seçebilirsiniz. Bir satır hatalıysa hiçbiri eklenmez."
         footer={

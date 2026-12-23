@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "../lib";
 
 export type IllustrationName =
-  "people" | "search" | "roles" | "inbox" | "clear" | "firms" | "day" | "flow" | "form";
+  "people" | "search" | "roles" | "inbox" | "clear" | "firms" | "day" | "flow" | "form" | "publish";
 
 // Slow float for one layer of each scene: it shows the area is alive, nothing more (MASTER §5).
 // Foreground layers lift off the backdrop with the brand-tinted shadow.
@@ -132,6 +132,57 @@ const scenes: Record<IllustrationName, ReactNode> = {
         <rect x="120" y="70" width="72" height="22" rx="8" className="fill-tint" />
         <circle cx="133" cy="81" r="5" className="fill-primary" />
         <rect x="144" y="78.5" width="36" height="5" rx="2.5" className="fill-foreground/60" />
+      </g>
+    </>
+  ),
+  // A text going out: the page on the left reaches the people on the right.
+  publish: (
+    <>
+      <Backdrop />
+      <g className={float}>
+        <rect
+          x="58"
+          y="20"
+          width="76"
+          height="96"
+          rx="12"
+          className="fill-background stroke-border/80"
+          strokeWidth="1"
+        />
+        <rect x="71" y="34" width="34" height="6" rx="3" className="fill-foreground/70" />
+        <rect x="71" y="50" width="50" height="4" rx="2" className="fill-border-strong/35" />
+        <rect x="71" y="60" width="44" height="4" rx="2" className="fill-border-strong/35" />
+        <rect x="71" y="70" width="50" height="4" rx="2" className="fill-border-strong/35" />
+        <rect x="71" y="90" width="28" height="12" rx="6" className="fill-tint" />
+      </g>
+      <path
+        d="M140 68h14"
+        className="stroke-border-strong/50"
+        strokeWidth="2"
+        strokeDasharray="4 4"
+        strokeLinecap="round"
+      />
+      <g className={floatLate}>
+        {[34, 68, 102].map((y) => (
+          <g key={y}>
+            <circle
+              cx="172"
+              cy={y}
+              r="13"
+              className={y === 68 ? "fill-primary" : "fill-background stroke-border/80"}
+            />
+            <circle
+              cx="172"
+              cy={y - 3}
+              r="4"
+              className={y === 68 ? "fill-on-primary" : "fill-foreground/70"}
+            />
+            <path
+              d={`M165 ${y + 8}a7 6 0 0 1 14 0z`}
+              className={y === 68 ? "fill-on-primary" : "fill-foreground/70"}
+            />
+          </g>
+        ))}
       </g>
     </>
   ),

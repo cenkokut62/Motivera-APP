@@ -1,6 +1,6 @@
 // Flow expressions as people read them (doc §8.4). The stored shapes stay the engine's (private.flow_eval);
 // this turns them into editable conditions and Turkish sentences. Nothing here ever shows a code or JSON.
-import { type PolicyParameter, formatValue, optionLabel } from "../policy-values";
+import { type PolicyParameter, formatValue } from "../policy-values";
 
 export type ValueKind = "text" | "number" | "money" | "date" | "choice" | "bool";
 
@@ -473,7 +473,3 @@ export function renameOption<T>(x: T, ref: string, from: string, to: string): T 
     Object.entries(x).map(([k, v]) => [k, renameOption(v, ref, from, to)]),
   ) as T;
 }
-
-/** The options a rule offers as an answer list (multi choice rules hold several). */
-export const ruleOptions = (r: Rule): [string, string][] =>
-  (r.options ?? []).map((o) => [o, optionLabel(r, o)]);

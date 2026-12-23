@@ -16,7 +16,7 @@ import {
   Row,
   Rows,
 } from "@motivera/ui";
-import { ChartColumn } from "@motivera/ui/icons";
+import { ChartColumn, Trash2 } from "@motivera/ui/icons";
 import { useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -119,6 +119,7 @@ export function SaveReportDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose(false)}>
       <DialogContent
+        icon={ChartColumn}
         title="Raporu kaydet"
         description={filters ? `${title}: ${filters}` : title}
         footer={
@@ -228,6 +229,7 @@ export function SavedReports({
         </Rows>
       </Block>
       <ConfirmDialog
+        icon={<Trash2 />}
         open={removing !== null}
         onOpenChange={(o) => !o && setRemoving(null)}
         title="Kayıtlı rapor silinsin mi?"

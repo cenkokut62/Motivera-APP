@@ -32,7 +32,7 @@ import {
   uploadSupportFile,
   useSupportState,
 } from "@motivera/ui/support";
-import { ArrowLeft, Paperclip, Plus, X } from "@motivera/ui/icons";
+import { ArrowLeft, Paperclip, Plus, X, Headphones } from "@motivera/ui/icons";
 import { type FormEvent, type ReactNode, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { usePanel } from "../lib/panel";
@@ -370,6 +370,7 @@ function NewTicketDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
       <DialogContent
+        icon={Headphones}
         title="Destek kaydı aç"
         description="Motivera destek ekibine iletilir. Yanıt gelince burada ve e-postayla haber veririz."
         className="max-w-lg"

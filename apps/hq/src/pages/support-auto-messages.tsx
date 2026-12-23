@@ -183,6 +183,7 @@ export function SupportAutoMessagesPage() {
       )}
       {deleting && (
         <ConfirmDialog
+          icon={<Trash2 />}
           open
           onOpenChange={(o) => !o && setDeleting(null)}
           title="Otomatik mesaj silinsin mi?"
