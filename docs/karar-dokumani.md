@@ -636,6 +636,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 
 ## 18. HQ Paneli Kapsamı
 
+- **Genel bakış, uygulama (2026-12-23):** HQ'nun açılış sayfası. `hq.tenants.view` yetkisi olan aylık geliri, firma sayılarını, ilgilenilecek firmaları (ödemesi alınamayan, anonimleştirme onayı bekleyen, denemesi 7 gün içinde biten, aboneliği sona erecek, kilitli), son katılanları ve arka plan işlerini görür; destek yetkisi olan destek özetini görür. Aylık gelir, süren aboneliklerin bugünkü paket fiyatıyla hesabıdır (yıllık fiyat 12'ye bölünür); Polar'da tahsil edilen tutar değildir. Veri `hq_overview` ile gelir, kişisel veri içermez.
 - **Firmalar:** Liste, detay, durum (deneme/aktif/kilitli/anonimleştirme), kurulum ilerlemesi, kullanım istatistikleri
 - **Yaşam döngüsü işlemleri:** Deneme uzatma, manuel aktifleştirme, kilitleme/açma, anonimleştirme kuyruğu **Uygulama (PR 1.5):** HQ "Firmalar" ekranı liste, detay ve durum değiştirmeyi içerir (`hq.tenants.view`, `hq.tenants.manage`). Kilidi açmak, denemeyi uzatmak veya aktifleştirmek demektir. Her değişiklik gerekçe ister ve `tenant_lifecycle_events` tablosuna yazılır. Durum değişikliği firmanın açık panellerine gerçek zamanlı ulaşır. Deneme süresinin kendiliğinden bitmesi ve hatırlatma e-postaları PR 1.7'dedir (bkz. 14.3); anonimleştirme 14.3'te anlatılır.
 - **Paketler:** Paket ve fiyat tanımı, modül/özellik/kota eşleştirmesi
