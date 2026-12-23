@@ -1,6 +1,6 @@
 ---
 title: Gizlilik Politikası
-version: 1.5
+version: 1.6
 updated: 23 Aralık 2026
 ---
 
@@ -42,7 +42,7 @@ Personel verisiyle ilgili bir başvuru bize gelirse ilgili firmaya iletiriz.
 - Bildirimlere izin verirseniz cihazınıza ait bir bildirim kimliği kaydedilir ve bildirim, Expo ile Apple veya Google üzerinden iletilir. Motivera bildirim metnine kişi adı veya form değeri eklemez; firmanın yazdığı duyuru, evrak ve görev başlıkları olduğu gibi görünür.
 - Konumunuzu, rehberinizi ve diğer uygulamalardaki verilerinizi istemeyiz.
 - Oturum bilgisi telefonun güvenli depolama alanında tutulur.
-- Uygulamayı silmek hesabınızı ve firmanın tuttuğu kayıtları silmez. Hesabınızın kapatılması ve verilerinizin silinmesi için firmanıza, sonuç alamazsanız bilgi için kvkk@motivera.app adresine yazın.
+- Uygulamayı silmek hesabınızı ve firmanın tuttuğu kayıtları silmez. Giriş hesabınızı uygulamadan veya panelden kendiniz silebilirsiniz; adımlar, silinen ve kalan veriler [Hesap Silme](/hesap-silme) sayfasındadır. Firmanın tuttuğu kayıtların silinmesi için firmanıza başvurun.
 
 ## 5. Verileri neden kullanırız?
 

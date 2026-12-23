@@ -1,0 +1,33 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/hesap-silme/layout,_N_T_/hesap-silme/page,_N_T_/hesap-silme"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/hesap-silme/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 160,
+            "slots": null
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/fc5f3a6e91442d6a0faef7d311a355709e8004de3592979b0c99bda574f5da46/$/hesap-silme",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/hesap-silme/page"
+    },
+    "isFallback": false
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "devFiles": [],
+  "ampDevFiles": [],
+  "polyfillFiles": [
+    "static/chunks/0cz1d0mv5g_q7.js"
+  ],
+  "lowPriorityFiles": [],
+  "rootMainFiles": [
+    "static/chunks/3dqr0uvalrwbn.js",
+    "static/chunks/0gr0m_g-j3-jk.js",
+    "static/chunks/1td3hzhyzalkg.js",
+    "static/chunks/turbopack-2lihmh2pdnr2x.js"
+  ],
+  "pages": {},
+  "ampFirstPages": [],
+  "rootMainFilesTree": {},
+  "pagesChunkGroupBootstrapParams": {
+    "/hesap-silme/page": {"otherChunks":["static/chunks/3dqr0uvalrwbn.js","static/chunks/0gr0m_g-j3-jk.js","static/chunks/1td3hzhyzalkg.js"],"runtimeModuleIds":[98657]}
+  },
+  "chunkLoadingGlobal": "TURBOPACK"
+}

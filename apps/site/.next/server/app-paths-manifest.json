@@ -5,6 +5,7 @@
   "/gizlilik-politikasi/page": "app/gizlilik-politikasi/page.js",
   "/guven-merkezi/page": "app/guven-merkezi/page.js",
   "/guvenlik/page": "app/guvenlik/page.js",
+  "/hesap-silme/page": "app/hesap-silme/page.js",
   "/icon.svg/route": "app/icon.svg/route.js",
   "/iletisim/page": "app/iletisim/page.js",
   "/islem-rehberi/page": "app/islem-rehberi/page.js",

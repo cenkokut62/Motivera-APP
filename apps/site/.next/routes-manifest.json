@@ -101,6 +101,12 @@
       "namedRegex": "^/guvenlik(?:/)?$"
     },
     {
+      "page": "/hesap-silme",
+      "regex": "^/hesap\\-silme(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/hesap\\-silme(?:/)?$"
+    },
+    {
       "page": "/icon.svg",
       "regex": "^/icon\\.svg(?:/)?$",
       "routeKeys": {},

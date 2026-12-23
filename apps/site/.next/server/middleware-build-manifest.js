@@ -7,9 +7,9 @@ globalThis.__BUILD_MANIFEST = {
     "static/chunks/0cz1d0mv5g_q7.js"
   ],
   "lowPriorityFiles": [
-    "static/4TROYM_KiUITVJX1u57Bn/_buildManifest.js",
-    "static/4TROYM_KiUITVJX1u57Bn/_ssgManifest.js",
-    "static/4TROYM_KiUITVJX1u57Bn/_clientMiddlewareManifest.js"
+    "static/w6MmV9fzKU5x2mtKnngrj/_buildManifest.js",
+    "static/w6MmV9fzKU5x2mtKnngrj/_ssgManifest.js",
+    "static/w6MmV9fzKU5x2mtKnngrj/_clientMiddlewareManifest.js"
   ],
   "rootMainFiles": [
     "static/chunks/3dqr0uvalrwbn.js",
@@ -80,6 +80,16 @@ globalThis.__BUILD_MANIFEST = {
       ]
     },
     "/guvenlik/page": {
+      "otherChunks": [
+        "static/chunks/3dqr0uvalrwbn.js",
+        "static/chunks/0gr0m_g-j3-jk.js",
+        "static/chunks/1td3hzhyzalkg.js"
+      ],
+      "runtimeModuleIds": [
+        98657
+      ]
+    },
+    "/hesap-silme/page": {
       "otherChunks": [
         "static/chunks/3dqr0uvalrwbn.js",
         "static/chunks/0gr0m_g-j3-jk.js",
