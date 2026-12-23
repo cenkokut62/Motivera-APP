@@ -1,3 +1,4 @@
+import { type PlanRecord, planFromRecord } from "@motivera/shared";
 import {
   Alert,
   Badge,
@@ -7,21 +8,14 @@ import {
   Field,
   Input,
   Page,
+  PlanContents,
   cn,
+  formatKurus,
 } from "@motivera/ui";
 import { type ReactNode, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { usePanel } from "../lib/panel";
 import { bffPost, supabase } from "../lib/supabase";
-
-interface Plan {
-  id: string;
-  name: string;
-  description: string | null;
-  monthlyPrice: number;
-  yearlyPrice: number;
-  minSeats: number;
-}
 
 interface Subscription {
   planName: string;
@@ -32,8 +26,6 @@ interface Subscription {
   cancelAtPeriodEnd: boolean;
 }
 
-const tl = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" });
-const money = (kurus: number) => tl.format(kurus / 100);
 const dateFmt = new Intl.DateTimeFormat("tr-TR", {
   day: "numeric",
   month: "long",
@@ -49,6 +41,8 @@ const STATUS: Record<string, { label: string; tone: BadgeTone }> = {
   unpaid: { label: "Ödenmedi", tone: "danger" },
   incomplete_expired: { label: "Süresi doldu", tone: "neutral" },
 };
+type Plan = ReturnType<typeof planFromRecord>;
+
 const ENDED = ["canceled", "unpaid", "incomplete_expired"];
 
 const ERRORS: Record<number, string> = {
@@ -78,10 +72,8 @@ export function BillingPage() {
     let cancelled = false;
     void (async () => {
       const [p, s] = await Promise.all([
-        supabase
-          .from("plans")
-          .select("id, name, description, monthly_price, yearly_price, min_seats")
-          .order("monthly_price"),
+        // "*": this page must also open in the minutes between a deploy and its migration.
+        supabase.from("plans").select("*").order("monthly_price"),
         supabase
           .from("tenant_subscriptions")
           .select(
@@ -93,14 +85,9 @@ export function BillingPage() {
       if (cancelled) return;
       if (p.error || s.error) return setFailed(true);
       setPlans(
-        (p.data ?? []).map((r) => ({
-          id: r.id,
-          name: r.name,
-          description: r.description,
-          monthlyPrice: r.monthly_price,
-          yearlyPrice: r.yearly_price,
-          minSeats: r.min_seats,
-        })),
+        ((p.data ?? []) as PlanRecord[])
+          .map(planFromRecord)
+          .sort((a, b) => a.sortOrder - b.sortOrder),
       );
       const row = s.data as unknown as {
         billing_interval: "month" | "year";
@@ -236,9 +223,10 @@ function LegalLink({ slug, children }: { slug: string; children: ReactNode }) {
 function PlanPicker({ plans, onPaid }: { plans: Plan[]; onPaid: () => void }) {
   const { slug, email } = usePanel();
   const [interval, setInterval] = useState<"month" | "year">("month");
-  const [planId, setPlanId] = useState(plans[0]?.id ?? "");
+  const first = plans.find((p) => p.isFeatured) ?? plans[0];
+  const [planId, setPlanId] = useState(first?.id ?? "");
   const plan = plans.find((p) => p.id === planId);
-  const [seats, setSeats] = useState(String(plans[0]?.minSeats ?? 1));
+  const [seats, setSeats] = useState(String(first?.minSeats ?? 1));
   const [billingEmail, setBillingEmail] = useState(email);
   const [errors, setErrors] = useState<{
     seats?: string;
@@ -356,9 +344,14 @@ function PlanPicker({ plans, onPaid }: { plans: Plan[]; onPaid: () => void }) {
                 )}
               >
                 <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className="font-heading font-semibold">{p.name}</span>
-                  {p.description && (
-                    <span className="text-[13px] text-foreground-muted">{p.description}</span>
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="font-heading font-semibold">{p.name}</span>
+                    {p.badge && <Badge tone="accent">{p.badge}</Badge>}
+                  </span>
+                  {(p.tagline || p.description) && (
+                    <span className="text-[13px] text-foreground-muted">
+                      {p.tagline || p.description}
+                    </span>
                   )}
                   {p.minSeats > 1 && (
                     <span className="text-[12px] text-foreground-muted">
@@ -368,7 +361,7 @@ function PlanPicker({ plans, onPaid }: { plans: Plan[]; onPaid: () => void }) {
                 </span>
                 <span className="shrink-0 text-right text-sm tabular-nums">
                   <span className="block font-semibold">
-                    {money(interval === "month" ? p.monthlyPrice : p.yearlyPrice)}
+                    {formatKurus(interval === "month" ? p.monthlyPrice : p.yearlyPrice)}
                   </span>
                   <span className="text-[12px] text-foreground-muted">çalışan / {per}</span>
                 </span>
@@ -376,6 +369,15 @@ function PlanPicker({ plans, onPaid }: { plans: Plan[]; onPaid: () => void }) {
             );
           })}
         </div>
+
+        {plan && !locked && (
+          <details className="rounded-card ring-1 ring-border">
+            <summary className="cursor-pointer rounded-card px-4 py-3 text-sm font-medium">
+              {plan.name} paketinde neler var
+            </summary>
+            <PlanContents plan={plan} className="px-4 pt-1 pb-4" />
+          </details>
+        )}
 
         <div className="grid gap-4 sm:grid-cols-[8rem_minmax(0,1fr)]">
           <Field label="Çalışan sayısı" error={errors.seats}>
@@ -412,11 +414,11 @@ function PlanPicker({ plans, onPaid }: { plans: Plan[]; onPaid: () => void }) {
         {plan && Number.isInteger(count) && count > 0 && (
           <div className="flex items-baseline justify-between gap-3 border-t border-border/70 pt-4">
             <span className="text-sm text-foreground-muted">
-              {count} çalışan × {money(unit)}
+              {count} çalışan × {formatKurus(unit)}
             </span>
             <span className="text-right">
               <span className="font-heading text-xl font-semibold tabular-nums">
-                {money(unit * count)}
+                {formatKurus(unit * count)}
               </span>
               <span className="text-sm text-foreground-muted"> / {per}</span>
               <span className="block text-[12px] text-foreground-muted">

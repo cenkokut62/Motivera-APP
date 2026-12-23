@@ -1,3 +1,4 @@
+import { templateFeature } from "@motivera/shared";
 import {
   Alert,
   Badge,
@@ -139,7 +140,12 @@ export function PoliciesPage() {
   useEffect(() => {
     void reload();
   }, [reload]);
-  return <PoliciesView panel={panel} data={data} onChanged={reload} />;
+  // Templates of modules the package lacks are not offered; policies made earlier stay.
+  const offered = data && {
+    ...data,
+    templates: data.templates.filter((t) => panel.features.has(templateFeature(t.key))),
+  };
+  return <PoliciesView panel={panel} data={offered} onChanged={reload} />;
 }
 
 function PolicyStatus({ policy }: { policy: Policy }) {

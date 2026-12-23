@@ -782,6 +782,7 @@ function NameDialog({
   onClose: () => void;
   onSaved: (kind: NameEdit["kind"], id: string) => void;
 }) {
+  const hasExpense = usePanel().features.has("expense");
   const [name, setName] = useState("");
   const [manager, setManager] = useState("");
   /** Monthly expense budget as typed; undefined until read, and then it is not shown or written. */
@@ -795,7 +796,7 @@ function NameDialog({
     setManager(edit?.managerId ?? "");
     setError(null);
     setBudget(undefined);
-    if (edit?.kind !== "department" || !edit.id) return;
+    if (edit?.kind !== "department" || !edit.id || !hasExpense) return;
     let live = true;
     supabase
       .from("department_budgets")
@@ -810,7 +811,7 @@ function NameDialog({
     return () => {
       live = false;
     };
-  }, [edit]);
+  }, [edit, hasExpense]);
   if (!edit) return null;
   const noun = NOUN[edit.kind];
 

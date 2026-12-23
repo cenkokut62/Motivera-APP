@@ -1,4 +1,4 @@
-import type { PermissionKey } from "@motivera/shared";
+import { type FeatureKey, type PermissionKey, permissionFeature } from "@motivera/shared";
 import { createContext, useContext, useEffect, useRef } from "react";
 import { supabase } from "./supabase";
 
@@ -16,11 +16,26 @@ export interface PanelState {
   email: string;
   fullName: string;
   permissions: ReadonlySet<PermissionKey>;
+  /** What the firm's package contains; everything without a subscription. */
+  features: ReadonlySet<FeatureKey>;
   /** Grows on every access change in the tenant; pages reload their data when it changes. */
   revision: number;
   /** Reloads permissions and bumps revision; call after a change, in case the broadcast is late. */
   refresh: () => void;
 }
+
+/** The permission belongs to a module the firm's package lacks: nobody can use it, but roles keep it. */
+export function closedByPackage(panel: PanelState, key: PermissionKey) {
+  const feature = permissionFeature(key);
+  return feature !== undefined && !panel.features.has(feature);
+}
+
+/**
+ * May hand out a role with this key. A key closed by the package cannot be checked here; the database still asks
+ * whether the person's own role has it.
+ */
+export const mayGrant = (panel: PanelState, key: PermissionKey) =>
+  panel.permissions.has(key) || closedByPackage(panel, key);
 
 export const PanelContext = createContext<PanelState | null>(null);
 

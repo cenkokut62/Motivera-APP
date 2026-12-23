@@ -1,4 +1,10 @@
-import type { PermissionKey } from "@motivera/shared";
+import {
+  FEATURE_KEYS,
+  FEATURE_PAGES,
+  type FeatureKey,
+  type PermissionKey,
+  pageFeature,
+} from "@motivera/shared";
 import {
   Alert,
   AppShell,
@@ -79,13 +85,13 @@ const FOOTER_NAV: NavEntry[] = [
 
 const NAV: NavEntry[] = [
   { to: "", label: "Genel bakış", icon: <LayoutDashboard />, group: "" },
-  { to: "talepler", label: "Taleplerim", icon: <ClipboardList />, group: "" },
-  { to: "onaylar", label: "Onay kutusu", icon: <CheckCheck />, group: "" },
-  { to: "sohbet", label: "Sohbet", icon: <MessagesSquare />, group: "" },
-  { to: "duyurular", label: "Duyurular", icon: <Megaphone />, group: "" },
-  { to: "surecler", label: "Süreçler", icon: <ListChecks />, group: "" },
-  { to: "evrak", label: "Evrak", icon: <FileText />, group: "" },
-  { to: "zimmet", label: "Zimmet", icon: <Laptop />, group: "" },
+  { to: "talepler", label: FEATURE_PAGES.talepler.label, icon: <ClipboardList />, group: "" },
+  { to: "onaylar", label: FEATURE_PAGES.onaylar.label, icon: <CheckCheck />, group: "" },
+  { to: "sohbet", label: FEATURE_PAGES.sohbet.label, icon: <MessagesSquare />, group: "" },
+  { to: "duyurular", label: FEATURE_PAGES.duyurular.label, icon: <Megaphone />, group: "" },
+  { to: "surecler", label: FEATURE_PAGES.surecler.label, icon: <ListChecks />, group: "" },
+  { to: "evrak", label: FEATURE_PAGES.evrak.label, icon: <FileText />, group: "" },
+  { to: "zimmet", label: FEATURE_PAGES.zimmet.label, icon: <Laptop />, group: "" },
   {
     to: "personel",
     label: "Personel",
@@ -96,35 +102,35 @@ const NAV: NavEntry[] = [
   { to: "organizasyon", label: "Organizasyon", icon: <Network />, group: "Şirket" },
   {
     to: "izin-takvimi",
-    label: "İzin takvimi",
+    label: FEATURE_PAGES["izin-takvimi"].label,
     icon: <CalendarRange />,
     permission: "employees.leave.view",
     group: "Şirket",
   },
   {
     to: "raporlar",
-    label: "Raporlar",
+    label: FEATURE_PAGES.raporlar.label,
     icon: <FileSpreadsheet />,
     permission: ["employees.view", "employees.leave.view", "assets.manage", "documents.manage"],
     group: "Şirket",
   },
   {
     to: "yonetmelikler",
-    label: "Yönetmelikler",
+    label: FEATURE_PAGES.yonetmelikler.label,
     icon: <Scale />,
     permission: ["policies.view", "policies.manage"],
     group: "Şirket",
   },
   {
     to: "akislar",
-    label: "Akışlar",
+    label: FEATURE_PAGES.akislar.label,
     icon: <Workflow />,
     permission: ["flows.view", "flows.manage"],
     group: "Şirket",
   },
   {
     to: "takvim",
-    label: "Çalışma takvimi",
+    label: FEATURE_PAGES.takvim.label,
     icon: <CalendarDays />,
     permission: "calendars.manage",
     group: "Şirket",
@@ -167,6 +173,36 @@ const NAV: NavEntry[] = [
     group: "Yönetim",
   },
 ];
+
+/** The firm's package does not contain this page. */
+const pageClosed = (panel: PanelState, page: string) => {
+  const feature = pageFeature(page);
+  return feature !== undefined && !panel.features.has(feature);
+};
+/** Off the menu when the package lacks them, but still open by address: running requests must finish. */
+const ALWAYS_OPEN = new Set(["talepler", "onaylar"]);
+
+/** The page, or why the package keeps it closed. */
+function PackagePage({ panel }: { panel: PanelState }) {
+  const { page } = pageOf(useLocation().pathname);
+  if (!pageClosed(panel, page) || ALWAYS_OPEN.has(page)) return <Outlet />;
+  return (
+    <Page title={FEATURE_PAGES[page as keyof typeof FEATURE_PAGES].label}>
+      <div className="flex max-w-xl flex-col items-start gap-4">
+        <p className="text-sm text-foreground-muted">
+          Bu modül firmanızın paketinde yok. Daha önce girilen bilgiler silinmedi; modül pakete
+          eklenince kaldığı yerden devam eder.
+          {!panel.isOwner && " Paketi Firma Sahibi yönetir."}
+        </p>
+        {panel.isOwner && !supportMode && (
+          <Button asChild>
+            <Link to={`/${panel.slug}/abonelik`}>Aboneliği görüntüle</Link>
+          </Button>
+        )}
+      </div>
+    </Page>
+  );
+}
 
 /** Photo of the signed-in person's own card in this tenant, if any. */
 function useOwnAvatar(panel: PanelState) {
@@ -285,6 +321,7 @@ export function PanelFrame({
   const location = useLocation();
   const visible = NAV.filter(
     (n) =>
+      !pageClosed(panel, n.to) &&
       (!n.permission || [n.permission].flat().some((k) => panel.permissions.has(k))) &&
       (!n.owner || panel.isOwner) &&
       !(supportMode && CLOSED_IN_SUPPORT.has(n.to)),
@@ -334,7 +371,9 @@ export function PanelFrame({
         actions={
           <>
             <SupportButton slug={panel.slug} />
-            {!panel.locked && !supportMode && <ChatButton slug={panel.slug} />}
+            {!panel.locked && !supportMode && panel.features.has("chat") && (
+              <ChatButton slug={panel.slug} />
+            )}
             {!panel.locked && !supportMode && <NotificationBell />}
             <ThemeToggle />
             {!supportMode && (
@@ -416,13 +455,14 @@ export function PanelLayout() {
         state: failed ? { from } : { notice: "Bu firmanın paneline giriş yetkiniz yok." },
       });
     }
-    const [{ data: keys }, { data: tenant }] = await Promise.all([
+    const [{ data: keys }, { data: tenant }, { data: features }] = await Promise.all([
       supabase.rpc("my_permissions", { p_tenant_id: data.tenant_id }),
       supabase
         .from("tenants")
         .select("status, owner_user_id, trial_ends_at")
         .eq("id", data.tenant_id)
         .single(),
+      supabase.rpc("my_features", { p_tenant_id: data.tenant_id }),
     ]);
     loadedRef.current = true;
     const user = session.user;
@@ -437,6 +477,8 @@ export function PanelLayout() {
       email: user.email ?? "",
       fullName: (user.user_metadata?.full_name as string | undefined) ?? "",
       permissions: new Set((keys ?? []) as PermissionKey[]),
+      // The database enforces the package; when it does not answer, the menu hides nothing.
+      features: new Set((features ?? FEATURE_KEYS) as FeatureKey[]),
       revision: (prev?.revision ?? 0) + 1,
       refresh: () => void loadRef.current(),
     }));
@@ -475,7 +517,7 @@ export function PanelLayout() {
                 </p>
               </Page>
             ) : (
-              <Outlet />
+              <PackagePage panel={panel} />
             )}
           </PanelFrame>
         </div>
@@ -488,7 +530,7 @@ export function PanelLayout() {
       <ChatProvider panel={panel}>
         <SupportProvider panel={panel}>
           <PanelFrame panel={panel} onSignOut={signOut}>
-            <Outlet />
+            <PackagePage panel={panel} />
           </PanelFrame>
         </SupportProvider>
       </ChatProvider>

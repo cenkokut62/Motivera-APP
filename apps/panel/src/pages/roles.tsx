@@ -24,7 +24,7 @@ import {
 } from "@motivera/ui";
 import { MoreHorizontal, PencilLine, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { type PanelState, usePanel } from "../lib/panel";
+import { type PanelState, closedByPackage, mayGrant, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 
 export interface RoleRow {
@@ -109,7 +109,7 @@ export function RolesView({
   const showMembers = panel.permissions.has("members.view");
   const canCreate = panel.permissions.has("roles.create");
   // Holding a permission the viewer lacks blocks deleting the role and changing that permission.
-  const grantable = (r: RoleRow) => [...r.permissions].every((k) => panel.permissions.has(k));
+  const grantable = (r: RoleRow) => [...r.permissions].every((k) => mayGrant(panel, k));
   const canDelete = (r: RoleRow) => panel.permissions.has("roles.delete") && grantable(r);
 
   const columns = useMemo(() => {
@@ -454,7 +454,11 @@ function RoleSheet({
                   >
                     <span className={held ? "" : "text-foreground-muted"}>
                       {PERMISSIONS[key].label}
-                      {canEdit && !held && <span className="ml-1.5 text-xs">(sizde yok)</span>}
+                      {closedByPackage(panel, key) ? (
+                        <span className="ml-1.5 text-xs">(paketinizde yok)</span>
+                      ) : (
+                        canEdit && !held && <span className="ml-1.5 text-xs">(sizde yok)</span>
+                      )}
                     </span>
                     <Switch
                       checked={role.permissions.has(key)}

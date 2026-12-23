@@ -11,6 +11,7 @@ import {
   Page,
   toast,
 } from "@motivera/ui";
+import { templateFeature } from "@motivera/shared";
 import { Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
@@ -130,10 +131,14 @@ function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: stri
   useEffect(() => {
     void supabase
       .from("flow_templates")
-      .select("key,name,summary")
+      .select("key,name,summary,policy_template_key")
       .order("sort")
-      .then(({ data }) => setTemplates(data ?? []));
-  }, []);
+      .then(({ data }) =>
+        setTemplates(
+          (data ?? []).filter((t) => panel.features.has(templateFeature(t.policy_template_key))),
+        ),
+      );
+  }, [panel.features]);
   async function create() {
     if (tpl !== "none") {
       setBusy(true);

@@ -1,3 +1,4 @@
+import { type PlanRecord, planFromRecord } from "@motivera/shared";
 import { createHash, randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import type { AccountsBackend, IssuedCode } from "./routes/accounts";
@@ -350,10 +351,6 @@ export function createSupabaseHqStaffBackend(
   };
 }
 
-const PLAN_COLUMNS =
-  "id, name, description, monthly_price, yearly_price, min_seats, storage_gb, sms_per_month, " +
-  "flow_limit, is_active, polar_monthly_product_id, polar_yearly_product_id";
-
 /** camelCase plan fields to columns (only the keys given). */
 function planColumns(p: Partial<PlanRow>) {
   const map: Record<string, string> = {
@@ -366,6 +363,12 @@ function planColumns(p: Partial<PlanRow>) {
     smsPerMonth: "sms_per_month",
     flowLimit: "flow_limit",
     isActive: "is_active",
+    features: "features",
+    tagline: "tagline",
+    badge: "badge",
+    isFeatured: "is_featured",
+    sortOrder: "sort_order",
+    highlights: "highlights",
     polarMonthlyProductId: "polar_monthly_product_id",
     polarYearlyProductId: "polar_yearly_product_id",
   };
@@ -414,7 +417,8 @@ export function createSupabasePlansBackend(
     async get(id) {
       const { data, error } = await admin
         .from("plans")
-        .select(PLAN_COLUMNS)
+        // "*": checkout must also work in the minutes between a deploy and its migration.
+        .select("*")
         .eq("id", id)
         .maybeSingle();
       if (error) {
@@ -422,18 +426,12 @@ export function createSupabasePlansBackend(
         throw error;
       }
       if (!data) return null;
-      const r = data as unknown as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+      const r = data as unknown as PlanRecord & {
+        polar_monthly_product_id: string | null;
+        polar_yearly_product_id: string | null;
+      };
       return {
-        id: r.id,
-        name: r.name,
-        description: r.description,
-        monthlyPrice: r.monthly_price,
-        yearlyPrice: r.yearly_price,
-        minSeats: r.min_seats,
-        storageGb: r.storage_gb,
-        smsPerMonth: r.sms_per_month,
-        flowLimit: r.flow_limit,
-        isActive: r.is_active,
+        ...planFromRecord(r),
         polarMonthlyProductId: r.polar_monthly_product_id,
         polarYearlyProductId: r.polar_yearly_product_id,
       };

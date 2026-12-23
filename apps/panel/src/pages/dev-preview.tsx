@@ -11,7 +11,7 @@ import { NodeForm } from "./flow-editor/node-forms";
 import { LegalTextsPage } from "./legal-texts";
 import { SwitchDialog } from "./payroll-section";
 import { ProfilePage } from "./profile";
-import { PERMISSIONS, type PermissionKey } from "@motivera/shared";
+import { FEATURE_KEYS, PERMISSIONS, type PermissionKey } from "@motivera/shared";
 import {
   Button,
   ConfirmDialog,
@@ -98,6 +98,7 @@ const panel: PanelState = {
   email: "elif.kaya@kayatekstil.com.tr",
   fullName: "Elif Kaya",
   permissions: new Set(Object.keys(PERMISSIONS) as PermissionKey[]),
+  features: new Set(FEATURE_KEYS),
   revision: 1,
   refresh: () => {},
 };
