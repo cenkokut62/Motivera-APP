@@ -15,7 +15,7 @@ import {
   cn,
   toast,
 } from "@motivera/ui";
-import { Check, ChevronDown, Plus, X } from "@motivera/ui/icons";
+import { Check, ChevronDown, Plus, X, PencilLine } from "@motivera/ui/icons";
 import { type ReactNode, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { parseOptions } from "./employee-form";
@@ -187,6 +187,7 @@ export function RuleEditDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={PencilLine}
         title={rule.label}
         description={rule.topic ?? undefined}
         className="sm:max-w-2xl"
@@ -328,8 +329,7 @@ export function RuleEditDialog({
                   )}
                 </Field>
                 <p className="text-[0.8125rem] text-foreground-muted">
-                  Akışlar bu kuralı <span className="font-mono">{rule.code}</span> koduyla okur; kod
-                  değişmez.
+                  Bu kuralı kullanan akışlar yeni adı ve değeri kendiliğinden gösterir.
                 </p>
               </div>
             )}
@@ -452,6 +452,7 @@ export function AddRuleDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={Plus}
         title="Kendi kuralınızı ekleyin"
         description="Üç adımda: kuralı yazın, cevabın türünü seçin, değeri girin."
         className="sm:max-w-2xl"

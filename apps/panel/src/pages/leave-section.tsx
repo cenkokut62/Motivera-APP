@@ -206,6 +206,7 @@ function EntryDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={CalendarDays}
         title={kind === "opening" ? "Başlangıç bakiyesi" : "İzin düzeltmesi"}
         description={
           kind === "opening"

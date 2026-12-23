@@ -1,6 +1,6 @@
 import { SUPPORT_TEAM, SUPPORT_TEXT_FIELDS, supportText } from "@motivera/shared";
 import { Button, Dialog, DialogContent, Field, Input, Textarea, toast } from "@motivera/ui";
-import { Plus } from "@motivera/ui/icons";
+import { Plus, MessageSquareText } from "@motivera/ui/icons";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
@@ -103,6 +103,7 @@ export function TextEditor({
   return (
     <Dialog open onOpenChange={(o) => !o && !busy && onClose()}>
       <DialogContent
+        icon={MessageSquareText}
         title={heading}
         footer={
           <>

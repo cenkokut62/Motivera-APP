@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   type FlowDef,
+  STARTER,
   addNode,
+  dominates,
   layout,
   linksOf,
   portsOf,
@@ -50,20 +52,44 @@ describe("flow model", () => {
   });
 
   it("makes the first node the start and removes a node with the links to it", () => {
-    const { def, id } = addNode({ start: null, nodes: {} }, "end", { x: 0, y: 0 });
+    const { def, id } = addNode({ start: null, nodes: {} }, "end", null);
     expect(def.start).toBe(id);
     const cut = removeNode(base, "no");
     expect(cut.nodes.no).toBeUndefined();
     expect(cut.nodes.r!.reject).toBeUndefined();
     expect(cut.nodes.c!.else).toBeUndefined();
-    expect(removeNode(base, "r").start).toBeNull();
+    // What followed the removed step takes its place.
+    expect(removeNode(base, "r").start).toBe("a");
+    expect(removeNode(base, "a").nodes.r!.pass).toBe("yes");
+  });
+
+  it("adds a step connected: after the picked one, checks first, approvals last", () => {
+    const after = addNode(base, "approval", "a");
+    expect(after.def.nodes.a!.approved).toBe(after.id);
+    expect(after.def.nodes[after.id]).toMatchObject({ approved: "yes", rejected: "no" });
+    const check = addNode(STARTER, "rules", null);
+    expect(check.def.start).toBe(check.id);
+    expect(check.def.nodes[check.id]).toMatchObject({ pass: "approval_1", reject: "end_2" });
+    const wait = addNode(STARTER, "wait", null);
+    expect(wait.def.nodes.approval_1!.approved).toBe(wait.id);
+    expect(unreachable(wait.def)).toEqual([]);
+    expect(addNode(STARTER, "end", null).def.nodes.approval_1).toEqual(STARTER.nodes.approval_1);
+  });
+
+  it("knows which steps every path passes", () => {
+    expect(dominates(base, "r", "yes")).toBe(true);
+    expect(dominates(base, "a", "yes")).toBe(true);
+    expect(dominates(base, "a", "no")).toBe(false);
   });
 
   it("finds nodes the start cannot reach and lays them out", () => {
     expect(unreachable(base)).toEqual(["c", "lonely"]);
     const pos = layout(base);
-    expect(pos.r).toEqual({ x: 0, y: 0 });
-    expect(pos.a!.x).toBe(340);
+    expect(pos.r!.y).toBe(0);
+    // Each step sits below what leads to it; the rejected end keeps to the right.
+    expect(pos.a!.y).toBeGreaterThan(pos.r!.y);
+    expect(pos.yes!.y).toBeGreaterThan(pos.a!.y);
+    expect(pos.no!.x).toBeGreaterThan(pos.yes!.x);
     expect(Object.keys(pos)).toHaveLength(6);
   });
 });

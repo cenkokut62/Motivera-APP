@@ -579,6 +579,7 @@ export function ChatThread({
 
       <ChatInfo chat={chat} open={info} onOpenChange={setInfo} onLeft={onLeft} />
       <ConfirmDialog
+        icon={<Trash2 />}
         open={deleting !== null}
         onOpenChange={(o) => !o && setDeleting(null)}
         title="Mesaj silinsin mi?"

@@ -1,0 +1,208 @@
+// The words of a flow: what each step is called, what it does, and what is still missing (doc §8.4).
+import { type ExprContext, codesIn, describe, findRule, refsIn } from "./expr";
+import { type FlowDef, type FlowNode, type Port, portsOf, targetOf } from "./flow-model";
+import { type Lookups, SOURCE_TITLE, isKnown } from "./flow-values";
+import type { FormDef } from "./form-model";
+
+type Obj = Record<string, unknown>;
+
+export const OUTCOME: Record<string, string> = {
+  approved: "Onaylandı",
+  rejected: "Reddedildi",
+  completed: "Tamamlandı",
+};
+export const CHANNEL: Record<string, string> = {
+  email: "E-posta",
+  sms: "SMS",
+  push: "Mobil bildirim",
+  webhook: "Başka sisteme bildirim",
+};
+
+/** 172800 → "2 gün", 5400 → "1,5 saat". */
+export function duration(seconds: number): string {
+  const n = (x: number) => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 }).format(x);
+  if (seconds >= 86400 && seconds % 86400 === 0) return `${n(seconds / 86400)} gün`;
+  return seconds < 3600 ? `${n(seconds / 60)} dakika` : `${n(seconds / 3600)} saat`;
+}
+
+function approver(a: Obj, l: Lookups): string {
+  const name = (list: { id: string; name: string }[]) => list.find((x) => x.id === a.id)?.name;
+  switch (a.kind) {
+    case "manager":
+      return "Yönetici";
+    case "department_head":
+      return "Departman müdürü";
+    case "role":
+      return name(l.roles) ?? "Seçilmemiş rol";
+    case "position":
+      return name(l.positions) ?? "Seçilmemiş pozisyon";
+    default:
+      return name(l.people) ?? "Seçilmemiş kişi";
+  }
+}
+
+function autoTitle(n: FlowNode, l: Lookups): string {
+  switch (n.type) {
+    case "approval": {
+      const list = (n.approvers as Obj[] | undefined) ?? [];
+      return list.length === 1 ? `${approver(list[0]!, l)} onayı` : "Birlikte onay";
+    }
+    case "rules":
+      return "Şartları kontrol et";
+    case "condition":
+      return "Duruma göre ayır";
+    case "read":
+      return SOURCE_TITLE[String(n.source)] ?? "Bilgi al";
+    case "compute":
+      return "Hesapla";
+    case "wait":
+      return typeof n.seconds === "number" ? `${duration(n.seconds)} bekle` : "Tarihe kadar bekle";
+    case "notify":
+      return "Bildirim";
+    case "end":
+      return OUTCOME[String(n.outcome)] ?? "Bitiş";
+  }
+}
+
+/** A name for every step: the one typed, else what it does; equal names get a number. */
+export function titlesOf(def: FlowDef, l: Lookups): Record<string, string> {
+  const seen: Record<string, number> = {};
+  return Object.fromEntries(
+    Object.entries(def.nodes).map(([id, n]) => {
+      const t = def.editor?.names?.[id]?.trim() || autoTitle(n, l);
+      seen[t] = (seen[t] ?? 0) + 1;
+      return [id, seen[t] > 1 ? `${t} (${seen[t]})` : t];
+    }),
+  );
+}
+
+/** One line under the title on the canvas. */
+export function summaryOf(n: FlowNode, ctx: ExprContext, l: Lookups): string {
+  const names = (refs: string[]) =>
+    refs.map((r) => ctx.values.find((v) => v.ref === r)?.label ?? "").filter(Boolean);
+  switch (n.type) {
+    case "rules": {
+      const list = (n.checks as { label: string }[] | undefined) ?? [];
+      return list.length
+        ? list.length === 1
+          ? list[0]!.label
+          : `${list.length} şart: ${list[0]!.label}…`
+        : "Henüz şart yok";
+    }
+    case "condition":
+      return `${((n.branches as unknown[]) ?? []).length + 1} yoldan biri seçilir`;
+    case "read":
+    case "compute": {
+      const keys = Object.keys(((n.type === "read" ? n.fields : n.assign) as Obj) ?? {});
+      const list = names(keys.map((k) => `${n.source === "salary" ? "secret" : "vars"}.${k}`));
+      return list.join(", ") || "Henüz bilgi seçilmedi";
+    }
+    case "approval": {
+      const who = ((n.approvers as Obj[]) ?? []).map((a) => approver(a, l));
+      const sla = n.sla as { hours?: number; mode?: string } | undefined;
+      const time = sla?.hours
+        ? `${sla.hours} ${sla.mode === "calendar" ? "saat" : "iş saati"} içinde`
+        : "Süre sınırı yok";
+      return who.length > 1 ? `${who.join(", ")} · ${time}` : time;
+    }
+    case "wait":
+      return typeof n.seconds === "number"
+        ? "Sonra devam eder"
+        : describe(n.seconds ?? n.until, ctx);
+    case "notify":
+      return CHANNEL[String(n.channel)] ?? "";
+    case "end":
+      return n.effect ? "Günler izin bakiyesinden düşer" : "Talep burada biter";
+  }
+}
+
+/** The exits of a step, a branch by the case it stands for. */
+export function exitsOf(n: FlowNode, ctx: ExprContext): (Port & { detail?: string })[] {
+  return portsOf(n).map((p) => {
+    if (!p.id.startsWith("branch:")) return p;
+    const b = (n.branches as { when: unknown }[])[Number(p.id.slice(7))];
+    return { ...p, detail: b?.when === true ? "Durum seçilmedi" : describe(b?.when, ctx) };
+  });
+}
+
+export interface Problem {
+  /** The step to open, or "form". */
+  at: string;
+  text: string;
+}
+
+/** What is missing, in the user's words. The database still has the last word (flow_validate). */
+export function problemsOf(
+  def: FlowDef,
+  ctx: ExprContext,
+  titles: Record<string, string>,
+): Problem[] {
+  const out: Problem[] = [];
+  const say = (at: string, text: string) => out.push({ at, text });
+  for (const f of (def.form as FormDef | undefined)?.fields ?? []) {
+    if (!f.label.trim()) say("form", "Talep formunda adı yazılmamış bir alan var.");
+    if ((f.type === "list" || f.type === "expense_lines") && !f.options?.some((o) => o.trim()))
+      say("form", `Talep formunda "${f.label}" alanının seçenekleri boş.`);
+  }
+  for (const [id, n] of Object.entries(def.nodes)) {
+    const t = `"${titles[id]}"`;
+    if (n.type === "rules") {
+      const checks = (n.checks as { label: string; ok: unknown }[]) ?? [];
+      if (!checks.length) say(id, `${t} adımına en az bir şart ekleyin.`);
+    }
+    if (
+      n.type === "condition" &&
+      ((n.branches as { when: unknown }[]) ?? []).some((b) => b.when === true)
+    )
+      say(id, `${t} adımında durumu seçilmemiş bir yol var.`);
+    if (n.type === "read" && !Object.keys((n.fields as Obj) ?? {}).length)
+      say(id, `${t} adımında alınacak bilgiyi seçin.`);
+    if (n.type === "compute" && !Object.keys((n.assign as Obj) ?? {}).length)
+      say(id, `${t} adımına bir hesap ekleyin.`);
+    if (n.type === "approval") {
+      const list = (n.approvers as Obj[]) ?? [];
+      if (
+        !list.length ||
+        list.some((a) => a.kind !== "manager" && a.kind !== "department_head" && !a.id)
+      )
+        say(id, `${t} adımında kimin onaylayacağını seçin.`);
+    }
+    for (const p of portsOf(n))
+      if (p.id !== "exception" && !def.nodes[targetOf(n, p.id) ?? ""])
+        say(id, `${t} adımının "${p.label}" yolu bir adıma bağlı değil.`);
+    if (n.type === "read") continue;
+    for (const ref of refsIn(n))
+      if (
+        !isKnown(def, ref, id) &&
+        !(n.type === "compute" && ref.slice(5) in ((n.assign as Obj) ?? {}))
+      ) {
+        const v = ctx.values.find((x) => x.ref === ref);
+        say(
+          id,
+          v
+            ? `${t} adımı "${v.label}" bilgisini kullanıyor, ama bu bilgi daha önce alınmıyor.`
+            : `${t} adımı silinmiş bir bilgiyi kullanıyor; şartı yeniden seçin.`,
+        );
+      }
+    if (ctx.rules.length)
+      for (const c of codesIn(n))
+        if (!findRule(c, ctx))
+          say(id, `${t} adımı bağlı yönetmelikte olmayan bir kuralı kullanıyor.`);
+  }
+  return out;
+}
+
+/** The database's message with step and field names in place of their ids. */
+export function humanize(message: string, titles: Record<string, string>, form?: FormDef): string {
+  const fields = Object.fromEntries((form?.fields ?? []).map((f) => [f.key, f.label]));
+  return message
+    .replace(/"([^"]+)"/g, (all, id: string) => {
+      const name = titles[id] ?? fields[id];
+      return name ? `"${name}"` : all;
+    })
+    .replace(
+      /\bdüğüm(\p{L}*)/gu,
+      (_, end: string) => `adım${end.replace(/ü/g, "ı").replace(/e/g, "a")}`,
+    )
+    .replace(/\bAkışta düğüm yok/g, "Akışta adım yok");
+}

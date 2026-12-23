@@ -377,6 +377,7 @@ function RoleSheet({
 
   return (
     <Sheet
+      icon={ShieldCheck}
       open
       onOpenChange={(o) => !o && onClose()}
       title={role.name}
@@ -516,6 +517,7 @@ function CreateRoleDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        icon={ShieldCheck}
         title="Rol oluştur"
         description="Rol yetkisiz oluşur; yetkileri bir sonraki adımda seçersiniz."
         footer={
@@ -595,6 +597,7 @@ function DeleteRoleDialog({
 
   return (
     <ConfirmDialog
+      icon={<Trash2 />}
       open={role !== null}
       onOpenChange={(o) => !o && onClose()}
       title={role ? `“${role.name}” rolü silinsin mi?` : ""}

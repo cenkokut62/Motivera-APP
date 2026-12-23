@@ -15,7 +15,14 @@ import {
   toast,
   Rows,
 } from "@motivera/ui";
-import { Megaphone, Plus, Settings } from "@motivera/ui/icons";
+import {
+  Megaphone,
+  Plus,
+  Settings,
+  BellRing,
+  CalendarClock,
+  ChartColumn,
+} from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -286,6 +293,7 @@ export function AnnouncementsPage() {
         />
       )}
       <ConfirmDialog
+        icon={<BellRing />}
         open={remindId !== null}
         onOpenChange={(o) => !o && setRemindId(null)}
         title="Hatırlatma gönderilsin mi?"
@@ -328,6 +336,7 @@ export function AnnouncementsPage() {
       )}
       {report && <ReportDialog a={report} onClose={() => setReport(undefined)} />}
       <ConfirmDialog
+        illustration="publish"
         open={confirmId !== null}
         onOpenChange={(o) => !o && setConfirmId(null)}
         tone="primary"
@@ -357,6 +366,7 @@ function ReadDialog({ a, onClose, onAck }: { a: Opened; onClose: () => void; onA
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={Megaphone}
         title={a.title}
         description={dateFmt.format(new Date(a.published_at))}
         footer={
@@ -395,7 +405,11 @@ function ReportDialog({ a, onClose }: { a: Managed; onClose: () => void }) {
   }, [a.id]);
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent title={a.title} description={readSummary(a) || "Henüz alıcı yok"}>
+      <DialogContent
+        icon={ChartColumn}
+        title={a.title}
+        description={readSummary(a) || "Henüz alıcı yok"}
+      >
         <PollBox id={a.id} report />
         {rows === undefined && <p className="text-sm text-foreground-muted">Yükleniyor…</p>}
         {rows === null && <Alert title="Rapor yüklenemedi">Daha sonra tekrar deneyin.</Alert>}
@@ -498,6 +512,7 @@ function EditDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose(false)}>
       <DialogContent
+        icon={Megaphone}
         className="max-w-5xl"
         title={id ? "Duyuruyu düzenle" : "Yeni duyuru"}
         description="Yayınlandıktan sonra metin değiştirilemez."
@@ -627,6 +642,7 @@ function ScheduleDialog({ a, onClose }: { a: Managed; onClose: (done: boolean) =
   return (
     <Dialog open onOpenChange={(o) => !o && onClose(false)}>
       <DialogContent
+        icon={CalendarClock}
         title="Yayın zamanı"
         description={`"${a.title}" seçtiğiniz zamanda otomatik yayınlanır. Zamanlanan duyuru değiştirilemez; değiştirmek için zamanlamayı kaldırın.`}
         footer={

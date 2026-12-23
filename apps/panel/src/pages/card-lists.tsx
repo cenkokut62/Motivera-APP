@@ -1,5 +1,5 @@
 import { Button, Dialog, DialogContent, Input, toast } from "@motivera/ui";
-import { Plus, Trash2 } from "@motivera/ui/icons";
+import { Plus, Trash2, List } from "@motivera/ui/icons";
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 import type { OrgData } from "./organization";
@@ -39,6 +39,7 @@ export function CardListsDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={List}
         title="Kart listeleri"
         description="Personel kartında seçilen maaş bandı ve masraf merkezi. Silinen kayıt kartlardan da kaldırılır."
         className="sm:max-w-3xl"

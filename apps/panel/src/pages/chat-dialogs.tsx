@@ -17,6 +17,7 @@ import {
   Switch,
   toast,
 } from "@motivera/ui";
+import { Clock, Info, LogOut, MessageSquareText, Trash2, UsersRound, X } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
 import { type ChatMember, type Conversation, useChat, useSignedUrls } from "../lib/chat";
 import { usePanel } from "../lib/panel";
@@ -153,6 +154,7 @@ export function NewChatDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        icon={MessageSquareText}
         title="Yeni sohbet"
         description="Bir kişi seçerseniz birebir, birden çok kişi seçerseniz grup sohbeti açılır."
         footer={
@@ -226,6 +228,7 @@ export function ChatInfo({
   return (
     <>
       <Sheet
+        icon={chat.direct ? Info : UsersRound}
         open={open}
         onOpenChange={onOpenChange}
         title={chat.direct ? "Sohbet bilgisi" : "Grup bilgisi"}
@@ -366,6 +369,7 @@ export function ChatInfo({
         </section>
       </Sheet>
       <ConfirmDialog
+        icon={leaving ? <LogOut /> : <X />}
         open={removing !== null}
         onOpenChange={(o) => !o && setRemoving(null)}
         title={
@@ -477,6 +481,7 @@ export function RetentionNote() {
       )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
+          icon={Clock}
           title="Mesajların saklama süresi"
           description="Firmadaki bütün konuşmalar için geçerlidir. Süreyi veri sorumlusu olarak firmanız belirler."
           footer={
@@ -507,6 +512,7 @@ export function RetentionNote() {
         </DialogContent>
       </Dialog>
       <ConfirmDialog
+        icon={<Trash2 />}
         open={confirm}
         onOpenChange={setConfirm}
         title={`${periodName(next)}dan eski mesajlar silinsin mi?`}

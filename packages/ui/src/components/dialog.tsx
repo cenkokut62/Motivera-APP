@@ -6,6 +6,8 @@ import { type ComponentProps, type ReactNode, useEffect, useState } from "react"
 import { cn } from "../lib";
 import { Button } from "./button";
 import { Checkbox } from "./checkbox";
+import { Illustration, type IllustrationName } from "./empty-state";
+import { type AnimatedIcon, IconTile } from "./overview";
 
 const overlay = "mv-fade fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px]";
 const content =
@@ -16,8 +18,9 @@ export const Dialog = D.Root;
 export const DialogTrigger = D.Trigger;
 export const DialogClose = D.Close;
 
-/** Modal with title, optional description, scrollable body and a footer row (MASTER §8). */
+/** Modal with icon, title, optional description, scrollable body and a footer row (MASTER §8). */
 export function DialogContent({
+  icon,
   title,
   description,
   footer,
@@ -25,6 +28,8 @@ export function DialogContent({
   children,
   ...props
 }: Omit<ComponentProps<typeof D.Content>, "title"> & {
+  /** The icon of the module or the action, the same one the page shows (MASTER §7). */
+  icon?: AnimatedIcon;
   title: ReactNode;
   description?: ReactNode;
   footer?: ReactNode;
@@ -33,8 +38,9 @@ export function DialogContent({
     <D.Portal>
       <D.Overlay className={overlay} />
       <D.Content className={cn(content, className)} {...props}>
-        <div className="flex items-start justify-between gap-4 px-6 pt-5">
-          <div className="flex flex-col gap-1">
+        <div className="flex items-start gap-3.5 px-6 pt-5">
+          {icon && <IconTile icon={icon} tone="accent" size="md" />}
+          <div className={cn("flex min-w-0 flex-1 flex-col gap-1", icon && "pt-0.5")}>
             <D.Title className="font-heading text-lg leading-snug font-semibold tracking-[-0.01em]">
               {title}
             </D.Title>
@@ -81,6 +87,7 @@ export function ConfirmDialog({
   note,
   acknowledge,
   icon,
+  illustration,
   confirmLabel,
   busy,
   onConfirm,
@@ -98,6 +105,8 @@ export function ConfirmDialog({
   /** Label of the box to tick before confirming, e.g. "Okudum, anladım". */
   acknowledge?: string;
   icon?: ReactNode;
+  /** A drawing above the question, for a moment worth marking (publishing); takes the icon's place. */
+  illustration?: IllustrationName;
   /** A verb: "Rolü sil", "Bilgileri aç". */
   confirmLabel: string;
   busy?: boolean;
@@ -117,18 +126,21 @@ export function ConfirmDialog({
         <Alert.Overlay className={overlay} />
         <Alert.Content className={cn(content, "max-w-lg gap-0")}>
           <div className="flex flex-col gap-5 overflow-y-auto px-6 pt-6 pb-6">
+            {illustration && <Illustration name={illustration} className="mx-auto w-52" />}
             <div className="flex items-start gap-4">
-              <span
-                aria-hidden
-                className={cn(
-                  "grid size-11 shrink-0 place-items-center rounded-full [&_svg]:size-5",
-                  tone === "danger"
-                    ? "bg-danger/10 text-danger ring-1 ring-danger/15"
-                    : "bg-accent-soft text-on-accent-soft ring-1 ring-primary/15",
-                )}
-              >
-                {icon ?? (tone === "danger" ? <TriangleAlert /> : <CircleCheck />)}
-              </span>
+              {!illustration && (
+                <span
+                  aria-hidden
+                  className={cn(
+                    "grid size-11 shrink-0 place-items-center rounded-full [&_svg]:size-5",
+                    tone === "danger"
+                      ? "bg-danger/10 text-danger ring-1 ring-danger/15"
+                      : "bg-background text-foreground shadow-(--shadow-control) ring-1 ring-border",
+                  )}
+                >
+                  {icon ?? (tone === "danger" ? <TriangleAlert /> : <CircleCheck />)}
+                </span>
+              )}
               <div className="flex min-w-0 flex-col gap-1.5 pt-0.5">
                 <Alert.Title className="font-heading text-lg leading-snug font-semibold tracking-[-0.01em] text-balance">
                   {title}
@@ -201,6 +213,7 @@ export function ConfirmDialog({
 export function Sheet({
   open,
   onOpenChange,
+  icon,
   title,
   description,
   footer,
@@ -208,6 +221,7 @@ export function Sheet({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  icon?: AnimatedIcon;
   title: ReactNode;
   description?: ReactNode;
   footer?: ReactNode;
@@ -223,8 +237,9 @@ export function Sheet({
             "rounded-shell bg-background text-foreground shadow-(--shadow-dialog) ring-1 ring-border/70"
           }
         >
-          <div className="flex items-start justify-between gap-4 border-b border-border/70 px-6 py-5">
-            <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex items-start gap-3.5 border-b border-border/70 px-6 py-5">
+            {icon && <IconTile icon={icon} tone="accent" size="md" />}
+            <div className={cn("flex min-w-0 flex-1 flex-col gap-1", icon && "pt-0.5")}>
               <D.Title className="truncate font-heading text-lg font-semibold tracking-[-0.01em]">
                 {title}
               </D.Title>

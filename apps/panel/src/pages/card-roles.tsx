@@ -13,6 +13,7 @@ import {
   SelectValue,
   toast,
 } from "@motivera/ui";
+import { ShieldCheck } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
 import { type PanelState, mayGrant, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -264,6 +265,7 @@ export function CardRolesDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={ShieldCheck}
         title="Rolleri düzenle"
         description={`${name} · Panele giriş, rollerden birinde "Firma paneline giriş" yetkisi olmasına bağlıdır.`}
         className="max-w-lg"

@@ -1,7 +1,7 @@
 import type { AuditRow, SupportAccess } from "@motivera/shared";
 import { Alert, Button, ConfirmDialog, Page, cn, toast, Block, blockBodyClass } from "@motivera/ui";
 import { SupportSessions } from "@motivera/ui/support-access";
-import { FileClock, Headphones, LockKeyholeOpen } from "@motivera/ui/icons";
+import { FileClock, Headphones, LockKeyholeOpen, Lock } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -139,6 +139,7 @@ export function SupportAccessPage() {
             onConfirm={() => void save(days)}
           />
           <ConfirmDialog
+            icon={<Lock />}
             open={ask === "close"}
             onOpenChange={(o) => !o && setAsk(null)}
             title="Destek erişimi kapatılsın mı?"

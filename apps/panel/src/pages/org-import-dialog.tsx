@@ -113,6 +113,7 @@ export function OrgImportDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => !o && !busy && (reset(), onClose())}>
       <DialogContent
+        icon={Upload}
         title="Excel'den yapı aktar"
         description="Departman, ekip, lokasyon ve pozisyonları tek dosyayla ekleyin. Var olan kayıtlar adıyla eşleşir ve değişmez; yalnızca yeniler eklenir."
         className="sm:max-w-3xl"

@@ -859,6 +859,7 @@ function NameDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={edit.id ? PencilLine : Plus}
         title={
           !edit.id
             ? `${noun} ekle`
@@ -1020,6 +1021,7 @@ function PositionDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={edit.id ? PencilLine : Plus}
         title={edit.id ? "Pozisyonu düzenle" : "Pozisyon ekle"}
         description={dept?.name}
         footer={
@@ -1161,6 +1163,7 @@ function RemoveDialog({
 
   return (
     <ConfirmDialog
+      icon={<Trash2 />}
       open
       onOpenChange={(o) => !o && onClose()}
       title={`${noun} silinsin mi?`}

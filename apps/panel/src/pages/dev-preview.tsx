@@ -6,7 +6,7 @@ import { ReactFlowProvider } from "@xyflow/react";
 import { FlowCanvasInner } from "./flow-editor/flow-canvas";
 import type { FlowDef } from "./flow-editor/flow-model";
 import { FormDialog } from "./flow-editor/form-editor";
-import type { FormDef } from "./flow-editor/form-model";
+import { NO_LOOKUPS, namesOf } from "./flow-editor/flow-values";
 import { NodeForm } from "./flow-editor/node-forms";
 import { LegalTextsPage } from "./legal-texts";
 import { SwitchDialog } from "./payroll-section";
@@ -886,8 +886,7 @@ export function PreviewFlowEditor() {
   const [def, setDef] = useState<FlowDef>(SAMPLE_FLOW);
   const [sel, setSel] = useState<string | null>("kural");
   const [formOpen, setFormOpen] = useState(true);
-  const node = sel ? def.nodes[sel] : undefined;
-  const ctx = { inputKeys: ["tutar"], vars: ["ise_giris"] };
+  const names = namesOf(def, []);
   return (
     <Page
       title="Avans talebi"
@@ -900,11 +899,12 @@ export function PreviewFlowEditor() {
     >
       {formOpen && (
         <FormDialog
-          form={def.form as FormDef}
-          ctx={ctx}
+          def={def}
+          onDef={setDef}
+          names={names}
+          lookups={NO_LOOKUPS}
           canEdit
           onClose={() => setFormOpen(false)}
-          onChange={(form) => setDef({ ...def, form })}
         />
       )}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -915,19 +915,15 @@ export function PreviewFlowEditor() {
               onDef={setDef}
               selected={sel}
               onSelect={setSel}
-              problem={null}
-              handle={{ current: null }}
+              names={names}
+              lookups={NO_LOOKUPS}
+              problems={new Set()}
             />
           </ReactFlowProvider>
         </div>
         <aside className="flex flex-col gap-4 rounded-card border border-border bg-surface p-4">
-          {node && sel && (
-            <NodeForm
-              node={node}
-              ctx={ctx}
-              lookups={{ roles: [], positions: [], people: [] }}
-              onChange={(n) => setDef({ ...def, nodes: { ...def.nodes, [sel]: n } })}
-            />
+          {sel && def.nodes[sel] && (
+            <NodeForm def={def} id={sel} onDef={setDef} names={names} lookups={NO_LOOKUPS} />
           )}
         </aside>
       </div>

@@ -7,41 +7,67 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  Field,
+  IconTile,
+  Input,
   Page,
   toast,
 } from "@motivera/ui";
 import { ReactFlowProvider } from "@xyflow/react";
-import { ArrowLeft, Plus, Trash2 } from "@motivera/ui/icons";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  CircleCheck,
+  ClipboardList,
+  Eye,
+  Plus,
+  Trash2,
+  TriangleAlert,
+} from "@motivera/ui/icons";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { usePanel } from "../../lib/panel";
 import { supabase } from "../../lib/supabase";
-import { type CanvasHandle, FlowCanvasInner } from "./flow-canvas";
+import { fetchAll } from "./lookups";
+import { Pick } from "./controls";
+import { type Rule, codesIn } from "./expr";
+import { FlowCanvasInner } from "./flow-canvas";
 import {
   type FlowDef,
   NODE_LABEL,
   type NodeType,
+  STARTER,
   addNode,
-  omit,
   removeNode,
   unreachable,
 } from "./flow-model";
+import { type Problem, humanize, problemsOf, titlesOf } from "./flow-text";
+import { type Lookups, NO_LOOKUPS, namesOf } from "./flow-values";
 import { FormDialog } from "./form-editor";
+import type { FormDef } from "./form-model";
+import { NodeForm, StepName } from "./node-forms";
+import { stepIcon } from "./step-icons";
 import { TestDialog } from "./test-dialog";
-import { type FormDef, inputKeys } from "./form-model";
-import { type Lookups, NodeForm } from "./node-forms";
 
-const EMPTY: FlowDef = { start: null, nodes: {} };
+/** What can be added, in the order people think of it. Notifications go out on their own. */
+const ADDABLE: [NodeType, string][] = [
+  ["approval", "Bir kişinin ya da rolün onayı beklenir"],
+  ["rules", "Şartlar sağlanmıyorsa talep reddedilir"],
+  ["condition", "Tutara ya da türe göre yol değişir"],
+  ["wait", "Bir süre ya da tarihe kadar durur"],
+  ["read", "Personel kartı, maaş, izin gibi bilgiler"],
+  ["compute", "İki bilgiden yeni bir değer çıkarır"],
+  ["end", "Talep burada sonuçlanır"],
+];
+const NO_POLICY = "none";
 
 /** /:slug/akislar/:flowId — draw and publish a flow (doc §8.1, PR F2.8a). */
 export function FlowEditorPage() {
   const panel = usePanel();
   const { flowId } = useParams();
-  const canvas = useRef<CanvasHandle>(null);
   const [name, setName] = useState("");
   const [versionId, setVersionId] = useState<string>();
-  const [def, setDef] = useState<FlowDef>(EMPTY);
-  const [saved, setSaved] = useState<string>(JSON.stringify(EMPTY));
+  const [def, setDef] = useState<FlowDef>(STARTER);
+  const [saved, setSaved] = useState<string>(JSON.stringify(STARTER));
   const [published, setPublished] = useState<number | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -50,7 +76,9 @@ export function FlowEditorPage() {
   const [confirm, setConfirm] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [testOpen, setTestOpen] = useState(false);
-  const [lookups, setLookups] = useState<Lookups>({ roles: [], positions: [], people: [] });
+  const [lookups, setLookups] = useState<Lookups>(NO_LOOKUPS);
+  const [policies, setPolicies] = useState<{ id: string; name: string; rules: Rule[] }[]>([]);
+  const [policyId, setPolicyId] = useState<string | null>(null);
   const canEdit = panel.permissions.has("flows.manage");
   const dirty = JSON.stringify(def) !== saved;
 
@@ -58,7 +86,7 @@ export function FlowEditorPage() {
     if (!flowId) return;
     (async () => {
       const [f, v] = await Promise.all([
-        supabase.from("flows").select("name").eq("id", flowId).single(),
+        supabase.from("flows").select("name, policy_id").eq("id", flowId).single(),
         supabase
           .from("flow_versions")
           .select("id, status, version, definition")
@@ -66,6 +94,7 @@ export function FlowEditorPage() {
       ]);
       if (f.error || v.error) return setError("Akış yüklenemedi");
       setName(f.data.name);
+      setPolicyId(f.data.policy_id);
       const pub = v.data.find((x) => x.status === "published");
       setPublished(pub?.version ?? null);
       let draft = v.data.find((x) => x.status === "draft");
@@ -76,34 +105,22 @@ export function FlowEditorPage() {
           .insert({
             tenant_id: panel.tenantId,
             flow_id: flowId,
-            definition: (pub?.definition ?? EMPTY) as never,
+            definition: (pub?.definition ?? STARTER) as never,
           })
           .select("id, status, version, definition")
           .single();
         if (ins.error) return setError("Taslak açılamadı");
         draft = ins.data;
       }
-      const d = (draft?.definition ?? pub?.definition ?? EMPTY) as unknown as FlowDef;
+      const d = (draft?.definition ?? pub?.definition ?? STARTER) as unknown as FlowDef;
       setVersionId(draft?.id);
       setDef(d);
       setSaved(JSON.stringify(d));
     })();
-    Promise.all([
-      supabase.from("roles").select("id, name").eq("tenant_id", panel.tenantId).limit(200),
-      supabase.from("positions").select("id, name").limit(500),
-      supabase
-        .from("employees")
-        .select("id, first_name, last_name")
-        .eq("tenant_id", panel.tenantId)
-        .neq("status", "left")
-        .limit(500),
-    ]).then(([r, p, e]) =>
-      setLookups({
-        roles: r.data ?? [],
-        positions: p.data ?? [],
-        people: (e.data ?? []).map((x) => ({ id: x.id, name: `${x.first_name} ${x.last_name}` })),
-      }),
-    );
+    void fetchAll(panel).then((r) => {
+      setLookups(r.lookups);
+      setPolicies(r.policies);
+    });
   }, [flowId, panel.tenantId, canEdit]);
 
   // Live check: the database is the judge (flow_validate); the message names the node when it can.
@@ -116,19 +133,51 @@ export function FlowEditorPage() {
     }, 400);
     return () => clearTimeout(t);
   }, [def, versionId]);
-  const problemNode = problem
-    ? (Object.keys(def.nodes).find((id) => problem.includes(`"${id}"`)) ?? null)
-    : null;
 
-  const ctx = useMemo(() => {
-    const vars = Object.values(def.nodes).flatMap((n) =>
-      Object.keys(
-        ((n as Record<string, unknown>)[n.type === "compute" ? "assign" : "fields"] as object) ??
-          {},
-      ),
-    );
-    return { inputKeys: inputKeys(def.form as FormDef | undefined), vars: [...new Set(vars)] };
-  }, [def]);
+  const policy = policies.find((p) => p.id === policyId);
+  const names = useMemo(() => namesOf(def, policy?.rules ?? [], lookups), [def, policy, lookups]);
+  const titles = useMemo(() => titlesOf(def, lookups), [def, lookups]);
+  const form = def.form as FormDef | undefined;
+  const problems = useMemo((): Problem[] => {
+    const list = problemsOf(def, names, titles);
+    if (!policyId && codesIn(def).size > 0)
+      list.push({
+        at: "policy",
+        text: "Akış bir yönetmelik kuralı kullanıyor; yönetmeliği seçin.",
+      });
+    // The database's own finding matters only when nothing above explains it already.
+    if (!list.length && problem) {
+      const at = Object.keys(def.nodes).find((id) => problem.includes(`"${id}"`));
+      list.push({ at: at ?? "form", text: humanize(problem, titles, form) });
+    }
+    return list;
+  }, [def, names, titles, policyId, problem, form]);
+  const broken = useMemo(() => new Set(problems.map((p) => p.at)), [problems]);
+
+  function show(p: Problem) {
+    if (p.at === "form") setFormOpen(true);
+    else setSelected(p.at === "policy" ? null : p.at);
+  }
+
+  async function renameFlow(next: string) {
+    if (!next || next === name) return;
+    const { error: e } = await supabase.from("flows").update({ name: next }).eq("id", flowId!);
+    if (e)
+      return toast.error(
+        e.code === "23505" ? "Bu adla bir akış zaten var" : "Ad değiştirilemedi. Tekrar deneyin.",
+      );
+    setName(next);
+    toast.success("Akışın adı değişti");
+  }
+
+  async function linkPolicy(id: string | null) {
+    const before = policyId;
+    setPolicyId(id);
+    const { error: e } = await supabase.from("flows").update({ policy_id: id }).eq("id", flowId!);
+    if (!e) return toast.success(id ? "Yönetmelik bağlandı" : "Yönetmelik bağı kaldırıldı");
+    setPolicyId(before);
+    toast.error("Yönetmelik bağlanamadı. Tekrar deneyin.");
+  }
 
   async function save(): Promise<boolean> {
     if (!versionId) return false;
@@ -150,7 +199,7 @@ export function FlowEditorPage() {
       const { data, error: e } = await supabase.rpc("publish_flow_version", {
         p_version_id: versionId!,
       });
-      if (e) toast.error(e.message);
+      if (e) toast.error(humanize(e.message, titles, form));
       else {
         toast.success(`Akış yayınlandı (sürüm ${data})`);
         setPublished(data);
@@ -185,7 +234,7 @@ export function FlowEditorPage() {
       }
       actions={
         canEdit && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="secondary">
@@ -193,26 +242,33 @@ export function FlowEditorPage() {
                   Adım ekle
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {(Object.keys(NODE_LABEL) as NodeType[]).map((t) => (
+              <DropdownMenuContent align="end" className="w-80">
+                {ADDABLE.map(([type, hint]) => (
                   <DropdownMenuItem
-                    key={t}
+                    key={type}
+                    className="h-auto items-center gap-3 py-2"
                     onSelect={() => {
-                      const r = addNode(def, t, canvas.current?.center() ?? { x: 0, y: 0 });
+                      const r = addNode(def, type, selected);
                       setDef(r.def);
                       setSelected(r.id);
                     }}
                   >
-                    {NODE_LABEL[t]}
+                    <IconTile icon={stepIcon({ type })} />
+                    <span className="flex min-w-0 flex-col">
+                      <span className="font-medium">{NODE_LABEL[type]}</span>
+                      <span className="text-[0.8125rem] text-foreground-muted">{hint}</span>
+                    </span>
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button variant="secondary" onClick={() => setTestOpen(true)}>
-              Dene
-            </Button>
             <Button variant="secondary" onClick={() => setFormOpen(true)}>
+              <ClipboardList />
               Talep formu
+            </Button>
+            <Button variant="secondary" onClick={() => setTestOpen(true)}>
+              <Eye />
+              Dene
             </Button>
             <Button
               variant="secondary"
@@ -222,7 +278,7 @@ export function FlowEditorPage() {
               Kaydet
             </Button>
             <Button
-              disabled={busy || !versionId || problem !== null}
+              disabled={busy || !versionId || problems.length > 0}
               onClick={() => setConfirm(true)}
             >
               Yayınla
@@ -232,40 +288,39 @@ export function FlowEditorPage() {
       }
     >
       {error && <Alert title={error}>Sayfayı yenileyip tekrar deneyin.</Alert>}
-      {problem && (
-        <Alert tone="info" title="Yayınlamadan önce düzeltin">
-          {problem}
-        </Alert>
-      )}
-      {!problem && lost > 0 && Object.keys(def.nodes).length > 0 && (
-        <Alert tone="info" title="Bağlanmamış adım var">
-          {lost} adıma başlangıçtan ulaşılamıyor; bu adımlar hiç çalışmaz.
-        </Alert>
-      )}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="h-[40rem] overflow-hidden rounded-card border border-border bg-surface-muted">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="h-[clamp(28rem,calc(100vh-13rem),52rem)] overflow-hidden rounded-card border border-border bg-surface-muted">
           <ReactFlowProvider>
             <FlowCanvasInner
               def={def}
               onDef={(d) => canEdit && setDef(d)}
               selected={selected}
               onSelect={setSelected}
-              problem={problemNode}
-              handle={canvas}
+              names={names}
+              lookups={lookups}
+              problems={broken}
+              canEdit={canEdit}
             />
           </ReactFlowProvider>
         </div>
         <aside
-          className="flex flex-col gap-4 rounded-card border border-border bg-surface p-4"
-          aria-label="Adım ayarları"
+          className="flex min-w-0 flex-col gap-4 overflow-y-auto rounded-card border border-border bg-surface p-4 lg:max-h-[clamp(28rem,calc(100vh-13rem),52rem)]"
+          aria-label={node ? "Adım ayarları" : "Akışın durumu"}
         >
           {node && selected ? (
             <>
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-heading text-base font-semibold">
-                  {NODE_LABEL[node.type]}{" "}
-                  <span className="font-normal text-foreground-muted">· {selected}</span>
-                </h2>
+              <div className="flex items-center gap-3">
+                <IconTile icon={stepIcon(node)} size="md" />
+                <div className="min-w-0 flex-1">
+                  <h2 className="font-heading text-base leading-snug font-semibold">
+                    {titles[selected]}
+                  </h2>
+                  {titles[selected] !== NODE_LABEL[node.type] && (
+                    <p className="text-[0.8125rem] text-foreground-muted">
+                      {NODE_LABEL[node.type]}
+                    </p>
+                  )}
+                </div>
                 {canEdit && (
                   <Button
                     variant="ghost"
@@ -280,30 +335,110 @@ export function FlowEditorPage() {
                   </Button>
                 )}
               </div>
-              {canEdit && def.start !== selected && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="self-start"
-                  onClick={() => setDef({ ...def, start: selected })}
-                >
-                  Başlangıç adımı yap
-                </Button>
-              )}
-              <fieldset disabled={!canEdit} className="flex flex-col gap-4">
-                <NodeForm
-                  node={node}
-                  ctx={ctx}
-                  lookups={lookups}
-                  onChange={(n) => setDef({ ...def, nodes: { ...def.nodes, [selected]: n } })}
-                />
+              {problems
+                .filter((p) => p.at === selected)
+                .map((p) => (
+                  <Alert key={p.text} tone="info" title={p.text} />
+                ))}
+              <fieldset key={selected} disabled={!canEdit} className="flex min-w-0 flex-col gap-4">
+                <NodeForm def={def} id={selected} names={names} lookups={lookups} onDef={setDef} />
+                <div className="flex flex-col gap-4 border-t border-border pt-4">
+                  <StepName def={def} id={selected} title={titles[selected]!} onDef={setDef} />
+                  {def.start !== selected && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      className="self-start"
+                      onClick={() => setDef({ ...def, start: selected })}
+                    >
+                      Talep bu adımdan başlasın
+                    </Button>
+                  )}
+                </div>
               </fieldset>
             </>
           ) : (
-            <p className="text-sm text-foreground-muted">
-              Bir adıma tıklayarak ayarlarını açın. Adımları bağlamak için bir adımın sağındaki
-              noktayı başka bir adıma sürükleyin; bağlantıyı silmek için seçip Delete tuşuna basın.
-            </p>
+            <>
+              <div className="flex items-center gap-3">
+                <IconTile
+                  icon={problems.length || !form ? TriangleAlert : CircleCheck}
+                  tone={problems.length || !form ? "warning" : "success"}
+                  size="md"
+                />
+                <h2 className="font-heading text-base leading-snug font-semibold">
+                  {problems.length
+                    ? `${problems.length} eksik var`
+                    : form
+                      ? "Akış yayına hazır"
+                      : "Talep formu boş"}
+                </h2>
+              </div>
+              {problems.length > 0 && (
+                <ul className="flex flex-col gap-1.5">
+                  {problems.map((p) => (
+                    <li key={p.at + p.text}>
+                      <button
+                        type="button"
+                        onClick={() => show(p)}
+                        className="w-full rounded-control border border-border bg-background px-3 py-2 text-left text-sm hover:border-border-strong/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      >
+                        {p.text}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {lost > 0 && (
+                <p className="text-sm text-foreground-muted">
+                  {lost} adıma giden yol yok; bu adımlar hiç çalışmaz.
+                </p>
+              )}
+              {!form && (
+                <div className="flex flex-col items-start gap-3">
+                  <p className="text-sm text-foreground-muted">
+                    Form eklenmeden çalışanlar bu akıştan talep açamaz.
+                  </p>
+                  {canEdit && (
+                    <Button variant="secondary" size="sm" onClick={() => setFormOpen(true)}>
+                      <ClipboardList />
+                      Talep formunu kur
+                    </Button>
+                  )}
+                </div>
+              )}
+              <p className="text-sm text-foreground-muted">
+                Bir adıma tıklayınca ayarları burada açılır. Yeni adım, seçili adımın arkasına
+                eklenir.
+              </p>
+              {canEdit && (
+                <Field label="Akışın adı">
+                  {(p) => (
+                    <Input
+                      {...p}
+                      key={name}
+                      maxLength={100}
+                      defaultValue={name}
+                      onBlur={(e) => void renameFlow(e.target.value.trim())}
+                    />
+                  )}
+                </Field>
+              )}
+              {(policies.length > 0 || policyId) && (
+                <fieldset disabled={!canEdit}>
+                  <Pick
+                    label="Bağlı yönetmelik"
+                    hint="Şartlarda bu yönetmeliğin değerlerini kullanabilirsiniz. Yönetmelik değişince akış da güncel değeri kullanır."
+                    value={policyId ?? NO_POLICY}
+                    options={[
+                      [NO_POLICY, "Yönetmelik yok"],
+                      ...policies.map((p): [string, string] => [p.id, p.name]),
+                    ]}
+                    onChange={(v) => void linkPolicy(v === NO_POLICY ? null : v)}
+                  />
+                </fieldset>
+              )}
+            </>
           )}
         </aside>
       </div>
@@ -312,24 +447,24 @@ export function FlowEditorPage() {
           flowId={flowId}
           def={def}
           people={lookups.people}
+          titles={titles}
           onClose={() => setTestOpen(false)}
         />
       )}
       {formOpen && (
         <FormDialog
-          form={def.form as FormDef | undefined}
-          ctx={ctx}
+          def={def}
+          onDef={setDef}
+          names={names}
+          lookups={lookups}
           canEdit={canEdit}
           onClose={() => setFormOpen(false)}
-          onChange={(form) => {
-            const rest = omit(def, "form") as FlowDef;
-            setDef(form ? { ...rest, form } : rest);
-          }}
         />
       )}
       <ConfirmDialog
         open={confirm}
         onOpenChange={setConfirm}
+        illustration="flow"
         title="Akış yayınlansın mı?"
         points={[
           "Yeni talepler bu sürümle başlar.",

@@ -184,6 +184,7 @@ function EnterDialog({
 
   return (
     <DialogContent
+      icon={LockKeyholeOpen}
       title={`${tenantName} paneline girilsin mi?`}
       description="Panel yeni sekmede açılır ve en çok 1 saat açık kalır. Daha uzun sürerse yeni bir gerekçeyle girersiniz."
       footer={

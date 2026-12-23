@@ -237,6 +237,7 @@ function Calendars({ data, canManage, tenantId, onChanged }: Section) {
         />
       )}
       <ConfirmDialog
+        icon={<Trash2 />}
         open={!!deleting}
         onOpenChange={(o) => !o && setDeleting(undefined)}
         title={`${deleting?.name ?? ""} takvimi silinsin mi?`}
@@ -312,6 +313,7 @@ function CalendarDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={CalendarDays}
         title={calendar ? "Takvimi düzenle" : "Çalışma takvimi ekle"}
         description="Hangi günler, hangi saatlerde çalışıldığını seçin."
         className="sm:max-w-xl"
@@ -496,6 +498,7 @@ function Exceptions({ data, canManage, tenantId, onChanged }: Section) {
         />
       )}
       <ConfirmDialog
+        icon={<Trash2 />}
         open={!!deleting}
         onOpenChange={(o) => !o && setDeleting(undefined)}
         title="Özel gün silinsin mi?"
@@ -551,6 +554,7 @@ function ExceptionDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={PartyPopper}
         title="Özel gün ekle"
         description="Haftalık düzenden ya da resmi tatilden farklı bir gün."
         footer={

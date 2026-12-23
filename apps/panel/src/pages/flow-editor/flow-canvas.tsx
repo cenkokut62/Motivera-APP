@@ -1,103 +1,114 @@
 import "@xyflow/react/dist/base.css";
-import { cn } from "@motivera/ui";
+import { Button, IconTile, cn } from "@motivera/ui";
+import { Minus, Plus } from "@motivera/ui/icons";
 import {
   Background,
   BackgroundVariant,
   type Connection,
   type Edge,
   Handle,
+  MarkerType,
   type Node,
   type NodeProps,
+  Panel,
   Position as Side,
   ReactFlow,
   useReactFlow,
 } from "@xyflow/react";
-import { useImperativeHandle, useMemo, type Ref } from "react";
+import { LayoutGrid, Maximize } from "lucide-react";
+import { useEffect, useMemo, useRef } from "react";
 import { useRemScale } from "../../lib/rem-scale";
+import type { ExprContext } from "./expr";
 import {
   type FlowDef,
   type FlowNode,
-  NODE_LABEL,
+  type Port,
+  cardWidth,
   layout,
   linksOf,
   portsOf,
   setLink,
+  targetOf,
   unreachable,
 } from "./flow-model";
+import { exitsOf, summaryOf, titlesOf } from "./flow-text";
+import type { Lookups } from "./flow-values";
+import { stepIcon } from "./step-icons";
 
-type CardData = { id: string; node: FlowNode; start: boolean; lost: boolean; broken: boolean };
+type CardData = {
+  node: FlowNode;
+  title: string;
+  summary: string;
+  exits: (Port & { detail?: string; ends?: boolean })[];
+  start: boolean;
+  lost: boolean;
+  broken: boolean;
+};
 type CardNode = Node<CardData, "card">;
 
-function summary(n: FlowNode): string {
-  const o = n as Record<string, unknown>;
-  const len = (k: string) =>
-    Array.isArray(o[k]) ? (o[k] as unknown[]).length : Object.keys((o[k] as object) ?? {}).length;
-  switch (n.type) {
-    case "compute":
-      return `${len("assign")} değer hesaplanır`;
-    case "condition":
-      return `${len("branches")} koşul`;
-    case "wait":
-      return "seconds" in o ? "Süre bekler" : "Tarihe kadar bekler";
-    case "notify":
-      return `${String(o.channel)} · ${String(o.template || "şablon seçilmedi")}`;
-    case "read":
-      return `${String(o.source)} okunur`;
-    case "approval":
-      return `${len("approvers")} onaylayıcı`;
-    case "rules":
-      return `${len("checks")} kural`;
-    case "end":
-      return (
-        (
-          { approved: "Onaylandı", rejected: "Reddedildi", completed: "Tamamlandı" } as Record<
-            string,
-            string
-          >
-        )[String(o.outcome)] ?? ""
-      );
-  }
-}
+const HANDLE = "!size-3 !rounded-full !border-2 !border-surface !bg-ink";
 
 function Card({ data, selected }: NodeProps<CardNode>) {
-  const ports = portsOf(data.node);
+  const { node } = data;
+  const tone =
+    node.type !== "end"
+      ? "neutral"
+      : node.outcome === "approved"
+        ? "success"
+        : node.outcome === "rejected"
+          ? "danger"
+          : "neutral";
   return (
     <div
+      // Saved positions and widths are for a 16px root.
+      style={{ width: `${cardWidth(node) / 16}rem` }}
       className={cn(
-        "w-60 rounded-card border bg-surface text-sm shadow-(--shadow-card,none)",
-        selected ? "border-primary ring-2 ring-primary/30" : "border-border",
-        data.broken && "border-danger",
+        "cursor-pointer rounded-card border bg-surface text-sm shadow-(--shadow-control)",
+        selected ? "border-ink ring-1 ring-ink" : "border-border hover:border-border-strong/60",
+        data.broken && !selected && "border-danger",
       )}
     >
-      <Handle
-        type="target"
-        position={Side.Left}
-        className="!size-3 !border-2 !border-surface !bg-primary"
-      />
-      <div className="flex flex-col gap-0.5 px-3 pt-2.5 pb-2">
-        <span className="text-[0.6875rem] font-semibold tracking-wide text-foreground-muted uppercase">
-          {NODE_LABEL[data.node.type]}
-          {data.start && " · başlangıç"}
-        </span>
-        <span className="truncate font-medium">{data.id}</span>
-        <span className="truncate text-foreground-muted">{summary(data.node)}</span>
-        {data.lost && (
-          <span className="text-[0.75rem] text-warning">Başlangıçtan bu adıma ulaşılamıyor</span>
-        )}
+      <Handle type="target" position={Side.Top} className={HANDLE} />
+      <div className="flex items-start gap-2.5 p-3">
+        <IconTile icon={stepIcon(node)} tone={tone} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          {data.start && (
+            <span className="text-xs text-foreground-muted">Talep buradan başlar</span>
+          )}
+          <span className="leading-snug font-medium">{data.title}</span>
+          <span className="line-clamp-2 text-[0.8125rem] text-foreground-muted">
+            {data.summary}
+          </span>
+          {data.lost && <span className="text-xs text-warning">Bu adıma giden yol yok</span>}
+          {data.broken && <span className="text-xs text-danger">Eksik var</span>}
+        </div>
       </div>
-      {ports.length > 0 && (
-        <ul className="border-t border-border">
-          {ports.map((p) => (
+      {data.exits.length === 1 && (
+        <Handle
+          id={data.exits[0]!.id}
+          type="source"
+          position={Side.Bottom}
+          className={HANDLE}
+          aria-label={data.exits[0]!.label}
+        />
+      )}
+      {data.exits.length > 1 && (
+        <ul className="flex divide-x divide-border border-t border-border">
+          {data.exits.map((p) => (
             <li
               key={p.id}
-              className="relative px-3 py-1.5 text-right text-[0.8125rem] text-foreground-muted"
+              title={p.detail}
+              className="relative flex min-w-0 flex-1 basis-0 items-start justify-center px-2 pt-1.5 pb-2.5 text-center text-xs text-foreground-muted"
             >
-              {p.label}
+              <span className="flex flex-col">
+                <span className="line-clamp-4">{p.detail ?? p.label}</span>
+                {p.ends && <span className="text-danger">Talep reddedilir</span>}
+              </span>
               <Handle
                 id={p.id}
                 type="source"
-                position={Side.Right}
-                className="!size-3 !border-2 !border-surface !bg-primary"
+                position={Side.Bottom}
+                className={cn(HANDLE, p.ends && "!bg-danger")}
               />
             </li>
           ))}
@@ -108,71 +119,126 @@ function Card({ data, selected }: NodeProps<CardNode>) {
 }
 
 const NODE_TYPES = { card: Card };
-
-export interface CanvasHandle {
-  /** Flow coordinates at the middle of the visible canvas. */
-  center(): { x: number; y: number };
-}
+const FIT = { padding: 0.06, minZoom: 0.3, maxZoom: 1 };
+const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function Inner({
   def,
   onDef,
   selected,
   onSelect,
-  problem,
-  handle,
+  names,
+  lookups,
+  problems,
+  canEdit = true,
 }: {
   def: FlowDef;
   onDef: (d: FlowDef) => void;
   selected: string | null;
   onSelect: (id: string | null) => void;
-  /** Id of the node the database complained about, if the message names one. */
-  problem: string | null;
-  handle: Ref<CanvasHandle>;
+  names: ExprContext;
+  lookups: Lookups;
+  /** Steps with something missing. */
+  problems: ReadonlySet<string>;
+  canEdit?: boolean;
 }) {
   const rf = useReactFlow();
   // Saved positions are for a 16px root.
   const rem = useRemScale();
   const scaled = (p: { x: number; y: number }, by: number) => ({ x: p.x * by, y: p.y * by });
-  useImperativeHandle(handle, () => ({
-    center: () => {
-      const el = document.querySelector(".flow-canvas")?.getBoundingClientRect();
-      const at = rf.screenToFlowPosition({
-        x: (el?.left ?? 0) + (el?.width ?? 600) / 2,
-        y: (el?.top ?? 0) + (el?.height ?? 400) / 2,
-      });
-      return scaled(at, 1 / rem);
-    },
-  }));
   const pos = useMemo(() => layout(def), [def]);
   const lost = useMemo(() => new Set(unreachable(def)), [def]);
+  const titles = useMemo(() => titlesOf(def, lookups), [def, lookups]);
+  /** Ways out that reject the request say so on the card; drawing them all would bury the real path. */
+  const rejects = (from: string, port: string) => {
+    const n = def.nodes[from]!;
+    const to = def.nodes[targetOf(n, port) ?? ""];
+    return portsOf(n).length > 1 && to?.type === "end" && to.outcome === "rejected";
+  };
+  // Scrolling stops at the edge of the flow instead of leaving an empty canvas.
+  const extent = useMemo((): [[number, number], [number, number]] => {
+    const xs = Object.values(pos).map((p) => p.x * rem);
+    const ys = Object.values(pos).map((p) => p.y * rem);
+    return [
+      [Math.min(0, ...xs) - 500, Math.min(0, ...ys) - 60],
+      [Math.max(0, ...xs) + 900, Math.max(0, ...ys) + 700],
+    ];
+  }, [pos, rem]);
   const nodes: CardNode[] = Object.entries(def.nodes).map(([id, node]) => ({
     id,
     type: "card",
     position: scaled(pos[id]!, rem),
     selected: id === selected,
-    data: { id, node, start: def.start === id, lost: lost.has(id), broken: id === problem },
+    data: {
+      node,
+      title: titles[id]!,
+      summary: summaryOf(node, names, lookups),
+      exits: exitsOf(node, names).map((p) => ({ ...p, ends: rejects(id, p.id) })),
+      start: def.start === id,
+      lost: lost.has(id),
+      broken: problems.has(id),
+    },
   }));
-  const labels = new Map(Object.entries(def.nodes).map(([id, n]) => [id, portsOf(n)]));
   const edges: Edge[] = linksOf(def).map((l) => ({
     id: `${l.from}:${l.port}`,
     source: l.from,
     sourceHandle: l.port,
     target: l.to,
-    label: labels.get(l.from)?.find((p) => p.id === l.port)?.label,
-    labelBgPadding: [6, 3],
-    labelBgBorderRadius: 4,
-    labelBgStyle: { fill: "var(--color-surface)" },
-    labelStyle: { fontSize: "0.75rem", fill: "var(--color-foreground-muted)" },
-    style: { strokeWidth: 1.6 },
+    hidden: rejects(l.from, l.port) && selected !== l.from && selected !== l.to,
+    type: "smoothstep",
+    pathOptions: { borderRadius: 14 },
+    markerEnd: { type: MarkerType.ArrowClosed, color: "var(--color-border-strong)" },
+    style: { strokeWidth: 1.5, stroke: "var(--color-border-strong)" },
   }));
+
+  const box = useRef<HTMLDivElement>(null);
+  const glide = () => (calm() ? 0 : 300);
+  const fit = () => void rf.fitView({ ...FIT, duration: glide() });
+  /** Opens at the first step in a readable size; a long flow is scrolled, not shrunk. */
+  const top = () => {
+    const all = rf.getNodesBounds(rf.getNodes());
+    const width = box.current?.clientWidth ?? 800;
+    const zoom = Math.min(1, Math.max(0.8, (width - 48) / Math.max(all.width, 1)));
+    // Too wide even so: start from the first step instead of the middle.
+    const first = rf.getNode(def.start ?? "");
+    const wide = all.width * zoom > width;
+    const mid =
+      wide && first ? first.position.x + (first.measured?.width ?? 264) / 2 : all.x + all.width / 2;
+    void rf.setViewport({ x: width / 2 - mid * zoom, y: 24 - all.y * zoom, zoom });
+  };
+  // A step that was just added must be in sight.
+  const count = nodes.length;
+  const last = useRef(count);
+  useEffect(() => {
+    const grew = count > last.current;
+    last.current = count;
+    if (!grew || !selected) return;
+    const t = setTimeout(
+      () =>
+        void rf.fitView({
+          nodes: [{ id: selected }],
+          minZoom: rf.getZoom(),
+          maxZoom: rf.getZoom(),
+          duration: glide(),
+        }),
+      60,
+    );
+    return () => clearTimeout(t);
+  });
+
   const connect = (c: Connection) => {
-    if (c.source && c.sourceHandle && c.target)
+    if (c.source && c.sourceHandle && c.target && c.source !== c.target)
       onDef(setLink(def, c.source, c.sourceHandle, c.target));
   };
+  const tools = [
+    { label: "Yakınlaştır", icon: <Plus />, run: () => void rf.zoomIn() },
+    { label: "Uzaklaştır", icon: <Minus />, run: () => void rf.zoomOut() },
+    { label: "Tümünü göster", icon: <Maximize />, run: fit },
+  ];
   return (
     <ReactFlow
-      className="flow-canvas"
+      ref={box}
+      onInit={() => requestAnimationFrame(top)}
       nodes={nodes}
       edges={edges}
       nodeTypes={NODE_TYPES}
@@ -180,7 +246,10 @@ function Inner({
       onNodeClick={(_, n) => onSelect(n.id)}
       onPaneClick={() => onSelect(null)}
       onNodeDragStop={(_, n) =>
-        onDef({ ...def, editor: { positions: { ...pos, [n.id]: scaled(n.position, 1 / rem) } } })
+        onDef({
+          ...def,
+          editor: { ...def.editor, positions: { ...pos, [n.id]: scaled(n.position, 1 / rem) } },
+        })
       }
       onEdgesDelete={(list) => {
         let d = def;
@@ -188,14 +257,45 @@ function Inner({
         onDef(d);
       }}
       deleteKeyCode={["Backspace", "Delete"]}
-      nodesDraggable
+      // Steps are removed with their own button, which reconnects the path; the key is for lines only.
+      onBeforeDelete={async ({ nodes: n, edges: e }) => ({ nodes: [], edges: n.length ? [] : e })}
+      nodesDraggable={canEdit}
+      nodesConnectable={canEdit}
+      // The wheel moves along the flow; ctrl or pinch zooms.
+      panOnScroll
+      elevateNodesOnSelect={false}
+      translateExtent={extent}
       maxZoom={1.5}
-      fitView
-      fitViewOptions={{ padding: 0.2, minZoom: 0.6, maxZoom: 1 }}
-      minZoom={0.3}
+      minZoom={0.2}
       proOptions={{ hideAttribution: true }}
     >
       <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} />
+      <Panel position="bottom-left" className="flex gap-1.5">
+        {tools.map((t) => (
+          <Button
+            key={t.label}
+            variant="secondary"
+            size="icon-sm"
+            aria-label={t.label}
+            onClick={t.run}
+          >
+            {t.icon}
+          </Button>
+        ))}
+        {canEdit && (
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              onDef({ ...def, editor: { ...def.editor, positions: {} } });
+              setTimeout(top, 60);
+            }}
+          >
+            <LayoutGrid />
+            Düzenle
+          </Button>
+        )}
+      </Panel>
     </ReactFlow>
   );
 }

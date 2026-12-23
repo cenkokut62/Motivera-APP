@@ -353,6 +353,7 @@ function Workspace({
       </div>
 
       <ConfirmDialog
+        illustration="publish"
         open={confirming}
         onOpenChange={setConfirming}
         tone="primary"

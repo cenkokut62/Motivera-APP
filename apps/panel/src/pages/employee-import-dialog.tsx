@@ -141,6 +141,7 @@ export function EmployeeImportDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => !o && !busy && (reset(), onClose())}>
       <DialogContent
+        icon={Upload}
         title="Excel'den personel aktar"
         description="Her satır bir personel kartı ve giriş hesabı açar. Aktarımda bildirim gönderilmez; sonra Bildirimleri gönder ile geçici kodları gönderin."
         className="sm:max-w-3xl"

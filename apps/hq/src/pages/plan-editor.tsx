@@ -43,6 +43,7 @@ import {
   Plus,
   Wallet,
   X,
+  Lock,
 } from "@motivera/ui/icons";
 import { type ReactNode, useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
@@ -421,6 +422,7 @@ function Editor({ existing, start }: { existing: Plan | null; start: Form }) {
       </form>
 
       <ConfirmDialog
+        icon={<Lock />}
         open={confirming}
         onOpenChange={setConfirming}
         title="Bu özellikler firmalara kapatılsın mı?"

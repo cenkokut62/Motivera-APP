@@ -468,6 +468,7 @@ function InviteDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        icon={UserPlus}
         title="HQ ekibine kişi ekle"
         description="Davet edilen kişi e-postadaki bağlantıyla şifresini belirler, sonra iki adımlı doğrulamayı kurar."
         className="max-w-lg"
@@ -583,6 +584,7 @@ function RolesDialog({
   return (
     <Dialog open={member !== null} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={ShieldCheck}
         title="Rolleri düzenle"
         description={member ? `${member.name} · ${member.email}` : undefined}
         className="max-w-lg"
@@ -633,6 +635,7 @@ function RemoveDialog({ member, onClose }: { member: Member | null; onClose: () 
 
   return (
     <ConfirmDialog
+      icon={<UserMinus />}
       open={member !== null}
       onOpenChange={(o) => !o && onClose()}
       title={member ? `${member.name} HQ ekibinden çıkarılsın mı?` : ""}

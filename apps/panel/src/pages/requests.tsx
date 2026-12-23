@@ -6,11 +6,9 @@ import {
   DialogContent,
   EmptyState,
   Field,
-  Input,
   Page,
   Textarea,
   Select,
-  Switch,
   SelectContent,
   SelectItem,
   SelectTrigger,
@@ -28,8 +26,8 @@ import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { docPath, fileProblem } from "./documents";
-import { ExpenseLinesInput } from "./expense-lines";
-import { type FormField, cleanValues, isVisible, type ExpenseLine } from "./request-form";
+import { RequestFields } from "./request-fields";
+import { type FormField, cleanValues } from "./request-form";
 import { own } from "./payroll-section";
 import { type TimelineEvent, timelineText } from "./request-timeline";
 
@@ -75,7 +73,11 @@ function TimelineDialog({ item, onClose }: { item: MyRequest; onClose: () => voi
   }, [item.id]);
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent title={item.flow_name} description="Talebin şu ana kadarki yolu">
+      <DialogContent
+        icon={MODULE_ICONS.talepler}
+        title={item.flow_name}
+        description="Talebin şu ana kadarki yolu"
+      >
         {events === undefined && <p className="text-sm text-foreground-muted">Yükleniyor…</p>}
         {events === null && <Alert title="Geçmiş yüklenemedi">Daha sonra tekrar deneyin.</Alert>}
         {events && (
@@ -321,6 +323,7 @@ function RequestDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={MODULE_ICONS.talepler}
         title={flow.name}
         description="Alanları doldurup gönderin. Talebiniz onaya gider."
         footer={
@@ -340,108 +343,15 @@ function RequestDialog({
               <Alert title="Talep gönderilemedi">{error}</Alert>
             </div>
           )}
-          {flow.form.fields
-            .filter((f) => isVisible(f, values))
-            .map((f) =>
-              f.type === "expense_lines" ? (
-                <ExpenseLinesInput
-                  key={f.key}
-                  field={f}
-                  value={values[f.key] as ExpenseLine[] | undefined}
-                  onChange={(update) =>
-                    setValues((all) => ({
-                      ...all,
-                      [f.key]: update(all[f.key] as ExpenseLine[] | undefined),
-                    }))
-                  }
-                  upload={upload}
-                />
-              ) : (
-                <Field
-                  key={f.key}
-                  label={f.label + (f.required || f.type === "consent" ? "" : " (isteğe bağlı)")}
-                >
-                  {(p) => {
-                    const v = values[f.key];
-                    if (f.type === "list" || f.type === "person") {
-                      const opts =
-                        f.type === "list"
-                          ? (f.options ?? []).map((o) => ({ id: o, name: o }))
-                          : people;
-                      return (
-                        <Select value={(v as string) ?? ""} onValueChange={(x) => set(f.key, x)}>
-                          <SelectTrigger id={p.id}>
-                            <SelectValue placeholder="Seçin" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {opts.map((o) => (
-                              <SelectItem key={o.id} value={o.id}>
-                                {o.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      );
-                    }
-                    if (f.type === "consent") {
-                      return (
-                        <Switch
-                          id={p.id}
-                          checked={v === true}
-                          onCheckedChange={(c) => set(f.key, c)}
-                        />
-                      );
-                    }
-                    if (f.type === "file") {
-                      return (
-                        <>
-                          <Input
-                            {...p}
-                            type="file"
-                            accept="application/pdf,image/jpeg,image/png,image/webp"
-                            onChange={(e) => void pick(f.key, e.target.files?.[0])}
-                          />
-                          {fileNames[f.key] && (
-                            <span className="text-[0.8125rem] text-foreground-muted">
-                              Yüklendi: {fileNames[f.key]}
-                            </span>
-                          )}
-                        </>
-                      );
-                    }
-                    if (f.type === "date_range") {
-                      const r = (v as { from?: string; to?: string } | undefined) ?? {};
-                      return (
-                        <div className="grid grid-cols-2 gap-2">
-                          <Input
-                            {...p}
-                            type="date"
-                            aria-label={`${f.label}, başlangıç`}
-                            value={r.from ?? ""}
-                            onChange={(e) => set(f.key, { ...r, from: e.target.value })}
-                          />
-                          <Input
-                            type="date"
-                            aria-label={`${f.label}, bitiş`}
-                            value={r.to ?? ""}
-                            onChange={(e) => set(f.key, { ...r, to: e.target.value })}
-                          />
-                        </div>
-                      );
-                    }
-                    return (
-                      <Input
-                        {...p}
-                        type={f.type === "text" ? "text" : f.type === "date" ? "date" : "number"}
-                        step={f.type === "money" ? "0.01" : undefined}
-                        value={(v as string | number | undefined) ?? ""}
-                        onChange={(e) => set(f.key, e.target.value)}
-                      />
-                    );
-                  }}
-                </Field>
-              ),
-            )}
+          <RequestFields
+            fields={flow.form.fields}
+            values={values}
+            onChange={setValues}
+            people={people}
+            upload={upload}
+            onFile={(key, file) => void pick(key, file)}
+            fileNames={fileNames}
+          />
         </form>
       </DialogContent>
     </Dialog>
@@ -477,6 +387,7 @@ function ExceptionDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={TriangleAlert}
         title="İstisna talebi"
         description="Gerekçeniz onaylayıcılara gösterilir."
         footer={

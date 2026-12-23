@@ -13,15 +13,25 @@ import {
   Page,
   toast,
   Rows,
+  cn,
+  type AnimatedIcon,
 } from "@motivera/ui";
 import { templateFeature } from "@motivera/shared";
-import { Plus, Route, Trash2 } from "@motivera/ui/icons";
+import {
+  CalendarDays,
+  CreditCard,
+  FileText,
+  Plus,
+  Route,
+  Trash2,
+  Umbrella,
+  Wallet,
+} from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { usePanel } from "../../lib/panel";
 import { supabase } from "../../lib/supabase";
 import { own } from "../payroll-section";
-import { Pick } from "./node-forms";
 
 interface FlowRow {
   id: string;
@@ -62,7 +72,7 @@ export function FlowsPage() {
   return (
     <Page
       title="Akışlar"
-      description="Taleplerin izleyeceği adımlar: form, kural kontrolü, onay ve bildirimler."
+      description="Bir talebin formu, şartları ve kimin onaylayacağı."
       actions={
         canEdit && (
           <Button onClick={() => setAdding(true)}>
@@ -78,9 +88,9 @@ export function FlowsPage() {
       {rows === undefined && <p className="text-sm text-foreground-muted">Yükleniyor…</p>}
       {rows?.length === 0 && (
         <EmptyState
-          illustration="inbox"
+          illustration="flow"
           title="Henüz akış yok"
-          description="İlk akışı oluşturup adımlarını çizin."
+          description="Hazır bir akışla başlayın; formunu ve şartlarını firmanıza göre değiştirin."
         />
       )}
       {rows && rows.length > 0 && (
@@ -111,6 +121,7 @@ export function FlowsPage() {
       )}
       {adding && <AddDialog onClose={() => setAdding(false)} onDone={(id) => navigate(id)} />}
       <ConfirmDialog
+        icon={<Trash2 />}
         open={!!removing}
         onOpenChange={(o) => !o && setRemoving(undefined)}
         title={`"${removing?.name}" akışı silinsin mi?`}
@@ -127,12 +138,23 @@ export function FlowsPage() {
   );
 }
 
+/** One icon per kind of request, by the package module it belongs to (MASTER §7). */
+const FEATURE_ICON: Record<string, AnimatedIcon> = {
+  advance: Wallet,
+  leave: Umbrella,
+  expense: CreditCard,
+};
+/** Template texts name their rules by code; people do not need the codes. */
+const plain = (text: string) => text.replace(/\s*\([A-Z]-\d\d[^)]*\)/g, "");
+
 function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: string) => void }) {
   const panel = usePanel();
   const [name, setName] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
-  const [templates, setTemplates] = useState<{ key: string; name: string; summary: string }[]>([]);
+  const [templates, setTemplates] = useState<
+    { key: string; name: string; summary: string; policy_template_key: string }[]
+  >([]);
   const [tpl, setTpl] = useState("none");
   useEffect(() => {
     void supabase
@@ -172,38 +194,63 @@ function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: stri
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        icon={Route}
+        className="sm:max-w-2xl"
         title="Yeni akış"
-        description="Adı sonradan değiştirebilirsiniz."
+        description="Hazır akışların formu, şartları ve onayları kurulu gelir; hepsini değiştirebilirsiniz."
         footer={
           <>
-            <Button variant="ghost" onClick={onClose}>
+            <Button variant="secondary" onClick={onClose}>
               Vazgeç
             </Button>
             <Button onClick={create} disabled={busy}>
-              Oluştur
+              {busy ? "Oluşturuluyor…" : "Oluştur"}
             </Button>
           </>
         }
       >
-        <form onSubmit={own(create)} className="flex flex-col gap-4">
-          {templates.length > 0 && (
-            <>
-              <Pick
-                label="Başlangıç"
-                value={tpl}
-                options={[
-                  ["none", "Boş akış"],
-                  ...templates.map((t): [string, string] => [t.key, t.name]),
-                ]}
-                onChange={setTpl}
-              />
-              {tpl !== "none" && (
-                <p className="text-sm text-foreground-muted">
-                  {templates.find((t) => t.key === tpl)?.summary} Şablon, firmanızın yayındaki
-                  yönetmeliğine bağlanır.
-                </p>
-              )}
-            </>
+        <form onSubmit={own(create)} className="flex flex-col gap-5">
+          <div role="radiogroup" aria-label="Nasıl başlansın" className="grid gap-2 sm:grid-cols-2">
+            {[
+              {
+                key: "none",
+                name: "Boş akış",
+                summary: "Yönetici onayıyla başlar; form ve şartları siz eklersiniz.",
+                icon: FileText,
+              },
+              ...templates.map((t) => ({
+                ...t,
+                icon: FEATURE_ICON[templateFeature(t.policy_template_key)] ?? CalendarDays,
+              })),
+            ].map((t) => (
+              <label
+                key={t.key}
+                className={cn(
+                  "flex cursor-pointer items-start gap-3 rounded-card border bg-background p-3 has-focus-visible:ring-2 has-focus-visible:ring-ring",
+                  tpl === t.key
+                    ? "border-ink ring-1 ring-ink"
+                    : "border-border hover:border-border-strong/60",
+                )}
+              >
+                <input
+                  type="radio"
+                  name="flow-template"
+                  className="sr-only"
+                  checked={tpl === t.key}
+                  onChange={() => setTpl(t.key)}
+                />
+                <IconTile icon={t.icon} />
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="text-sm font-medium">{t.name}</span>
+                  <span className="text-[0.8125rem] text-foreground-muted">{plain(t.summary)}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+          {tpl !== "none" && (
+            <p className="text-sm text-foreground-muted">
+              Bu akış, firmanızın yayındaki yönetmeliğine bağlanır.
+            </p>
           )}
           <Field
             label="Akışın adı"
