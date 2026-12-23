@@ -33,6 +33,7 @@ import { Link, useParams } from "react-router";
 import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 import { linkClass } from "../lib/ui";
+import { TicketAccess } from "./support-access";
 import { STATUS, type Tenant } from "./tenants";
 
 type View = "mine" | "unassigned" | "all";
@@ -141,13 +142,18 @@ export function SupportPage() {
                 <SelectItem value="true">Çözülen ve kapatılan kayıtlar</SelectItem>
               </SelectContent>
             </Select>
-            <p className="flex gap-4 text-[0.8125rem]">
+            <p className="flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem]">
               <Link to="/destek/sablon-yanitlar" className={linkClass}>
                 Şablon yanıtlar
               </Link>
               <Link to="/destek/otomatik-mesajlar" className={linkClass}>
                 Otomatik mesajlar
               </Link>
+              {hq.permissions.has("hq.tenants.view") && (
+                <Link to="/destek/firma-girisleri" className={linkClass}>
+                  Firma girişleri
+                </Link>
+              )}
             </p>
           </div>
           <nav aria-label="Destek kayıtları" className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
@@ -327,6 +333,7 @@ function Ticket({ ticket, canManage }: { ticket: SupportTicket; canManage: boole
             (v) => void run("support_set_status", { p_hq: true, p_status: v }),
           )}
         </div>
+        <TicketAccess ticket={ticket} canManage={canManage} />
       </header>
       <SupportThread
         support={support}

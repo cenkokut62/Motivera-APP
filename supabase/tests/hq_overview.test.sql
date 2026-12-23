@@ -104,7 +104,7 @@ select is(pg_temp.diff('{system,failed_messages}'), 1::numeric, 'a failed messag
 select is(pg_temp.diff('{system,late_messages}'), 2::numeric, 'overdue messages count, a locked firm only with its support e-mail');
 select is(pg_temp.diff('{system,late_steps}'), 1::numeric, 'only the overdue open step counts as late');
 select is(pg_temp.diff('{system,failed_flows}'), 1::numeric, 'a failed flow is counted');
-select is(public.hq_overview() -> 'recent' -> 0 ->> 'setup_done' is not null, true, 'new firms come with their setup progress');
+select is((public.hq_overview() -> 'recent' -> 0 ->> 'setup_total')::int between 5 and 6, true, 'new firms come with their setup progress');
 
 select * from finish();
 rollback;

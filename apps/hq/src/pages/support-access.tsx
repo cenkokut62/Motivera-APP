@@ -1,5 +1,10 @@
-import { LockKeyholeOpen } from "@motivera/ui/icons";
-import type { AuditRow, SupportAccess } from "@motivera/shared";
+import { Lock, LockKeyholeOpen } from "@motivera/ui/icons";
+import {
+  type AuditRow,
+  SUPPORT_ACCESS_REQUEST,
+  type SupportAccess,
+  type SupportTicket,
+} from "@motivera/shared";
 import {
   Alert,
   Button,
@@ -13,6 +18,7 @@ import {
   Block,
   blockBodyClass,
 } from "@motivera/ui";
+import { supportError, useSupportState } from "@motivera/ui/support";
 import { SupportSessions } from "@motivera/ui/support-access";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useHq } from "../lib/hq";
@@ -22,7 +28,7 @@ import { PANEL_HOST } from "./tenants";
 const PANEL_ORIGIN = import.meta.env.DEV ? "http://localhost:5175" : `https://${PANEL_HOST}`;
 const untilFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short" });
 
-async function loadEntries(id: string): Promise<AuditRow[] | null> {
+export async function loadEntries(id: string): Promise<AuditRow[] | null> {
   const { data, error } = await supabase.rpc("support_session_entries", { p_session_id: id });
   if (error) return null;
   return (data as (AuditRow & { detail: object | null })[]).map((r) => ({ ...r, ...r.detail }));
@@ -107,17 +113,161 @@ export function SupportAccessCard({
   );
 }
 
+/**
+ * In a support ticket: the way into the firm's panel, or a message that asks the firm to open it. Shows nothing until
+ * the state is known, and for a locked firm, whose panel nobody can enter.
+ */
+export function TicketAccess({ ticket, canManage }: { ticket: SupportTicket; canManage: boolean }) {
+  const hq = useHq();
+  const [door, setDoor] = useState<{ slug: string; until: string | null }>();
+  const [dialog, setDialog] = useState<"enter" | "ask" | null>(null);
+  const live = ticket.tenant_status === "trial" || ticket.tenant_status === "active";
+  // The firm opens the door in its own panel: look again when it writes and when the person comes back to this tab.
+  useEffect(() => {
+    if (!live) return;
+    let current = true;
+    const look = () => {
+      if (document.visibilityState !== "visible") return;
+      void supabase
+        .rpc("hq_support_door", { p_tenant_id: ticket.tenant_id })
+        .maybeSingle<{ slug: string; until: string | null }>()
+        .then(({ data }) => {
+          if (current && data) setDoor(data);
+        });
+    };
+    look();
+    document.addEventListener("visibilitychange", look);
+    return () => {
+      current = false;
+      document.removeEventListener("visibilitychange", look);
+    };
+  }, [live, ticket.tenant_id, ticket.last_message_at]);
+
+  if (!live || !door) return null;
+  const open = door.until !== null && new Date(door.until).getTime() > Date.now();
+  const mayEnter = hq.permissions.has("hq.tenants.access");
+  const mayAsk = canManage && ticket.status !== "closed";
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span className="flex items-center gap-2 text-[0.8125rem] text-foreground-muted">
+        {open ? (
+          <LockKeyholeOpen aria-hidden className="size-4 text-success" />
+        ) : (
+          <Lock aria-hidden className="size-4" />
+        )}
+        {open
+          ? `Firma paneli ${untilFmt.format(new Date(door.until!))} tarihine kadar açık`
+          : "Firma paneli destek ekibine kapalı"}
+      </span>
+      {open && mayEnter && (
+        <Button size="sm" variant="secondary" onClick={() => setDialog("enter")}>
+          Panele gir
+        </Button>
+      )}
+      {!open && mayAsk && (
+        <Button size="sm" variant="secondary" onClick={() => setDialog("ask")}>
+          Erişim iste
+        </Button>
+      )}
+      <Dialog open={dialog !== null} onOpenChange={(o) => !o && setDialog(null)}>
+        {dialog === "enter" && (
+          <EnterDialog
+            tenantId={ticket.tenant_id}
+            tenantName={ticket.tenant_name}
+            initialReason={`#${ticket.number} numaralı destek kaydındaki sorunu inceleme`}
+            onDone={() => setDialog(null)}
+          />
+        )}
+        {dialog === "ask" && (
+          <AskDialog ticket={ticket} slug={door.slug} onDone={() => setDialog(null)} />
+        )}
+      </Dialog>
+    </div>
+  );
+}
+
+/** Sends the request as an ordinary answer, so the firm gets it like any other message (e-mail included). */
+function AskDialog({
+  ticket,
+  slug,
+  onDone,
+}: {
+  ticket: SupportTicket;
+  slug: string;
+  onDone: () => void;
+}) {
+  const { reload } = useSupportState();
+  const [text, setText] = useState(
+    SUPPORT_ACCESS_REQUEST(`https://${PANEL_HOST}/${slug}/destek-erisimi`),
+  );
+  const [busy, setBusy] = useState(false);
+  const [alert, setAlert] = useState<string>();
+  // The same id on a second try: the database writes the message once.
+  const [id] = useState(() => crypto.randomUUID());
+
+  async function send() {
+    setBusy(true);
+    setAlert(undefined);
+    const { error } = await supabase.rpc("support_send", {
+      p_ticket_id: ticket.id,
+      p_hq: true,
+      p_id: id,
+      p_body: text,
+      p_internal: false,
+      p_files: [],
+    });
+    setBusy(false);
+    if (error) return setAlert(supportError(error, "Mesaj gönderilemedi, tekrar deneyin."));
+    toast.success("Erişim isteği gönderildi");
+    void reload();
+    onDone();
+  }
+
+  return (
+    <DialogContent
+      icon={LockKeyholeOpen}
+      title="Firmadan panel erişimi istensin mi?"
+      description={`Bu mesaj destek kaydına yanıt olarak ${ticket.tenant_name} firmasına gider. Firma erişimi açınca bu kayıtta "Panele gir" düğmesi görünür.`}
+      footer={
+        <>
+          <DialogClose asChild>
+            <Button variant="secondary">Vazgeç</Button>
+          </DialogClose>
+          <Button disabled={busy || !text.trim()} onClick={() => void send()}>
+            {busy ? "Gönderiliyor…" : "Mesajı gönder"}
+          </Button>
+        </>
+      }
+    >
+      {alert && <Alert>{alert}</Alert>}
+      <Field label="Mesaj">
+        {(p) => (
+          <Textarea
+            {...p}
+            rows={8}
+            maxLength={4000}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+        )}
+      </Field>
+    </DialogContent>
+  );
+}
+
 function EnterDialog({
   tenantId,
   tenantName,
+  initialReason = "",
   onDone,
 }: {
   tenantId: string;
   tenantName: string;
+  initialReason?: string;
   onDone: () => void;
 }) {
   const hq = useHq();
-  const [reason, setReason] = useState("");
+  const [reason, setReason] = useState(initialReason);
   const [name, setName] = useState("");
   const [errors, setErrors] = useState<{ reason?: string; name?: string }>({});
   const [alert, setAlert] = useState<string>();

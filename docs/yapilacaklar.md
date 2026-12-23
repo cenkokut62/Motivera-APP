@@ -33,7 +33,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 
 **3. Sıra: destek sistemi** (kullanıcı isteği 2026-12-22)
 1. Destek kaydı, otomatik atama, anlık yazışma, HQ'dan yönetilen otomatik mesajlar ve "/" ile seçilen şablon yanıtlar (yapıldı). Otomatik mesajlar konuya ya da mesai saatine göre ayrılmaz. Kalanlar: bilgi tabanı, çözülen kaydın kendiliğinden kapanması, HQ için rapor (yanıt süresi, puan ortalaması), mobil. Liste en çok 500 kayıt getirir (önce devam edenler, sonra en yeniler); buna yaklaşınca sayfalanır.
-2. HQ'nun firma paneline girip müdahale etmesi (yapıldı; kurallar karar dokümanı §18). Kalanlar: destek kaydından doğrudan "erişim iste", HQ'da bütün firmaların girişlerini tek listede görme.
+2. HQ'nun firma paneline girip müdahale etmesi (yapıldı; kurallar karar dokümanı §18). Destek kaydından "Erişim iste" ve "Panele gir", bütün firmaların girişlerinin tek listesi de yapıldı (2026-12-24, örnek veriyle gezildi; canlı oturumda denenmedi).
 
 **4. Sıra: doğrula, koru ve satışa hazırlan**
 - Yeni yedek: son yedek 2026-12-14 tarihli, metinlerdeki 14 günlük sınır 2026-12-28'de dolar (sıra beklemez). Kullanıcı terminalde `pnpm db:backup` çalıştırır. Ardından geri yükleme denemesi.
@@ -45,7 +45,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - **Firma sahipliği devri** panelde ve HQ'da hazır (2026-12-24). Kalan: canlıda gerçek iki hesapla denenmedi
 - **Bildirim tercihleri** sunucuda ve panelde hazır (2026-12-24). Kalan: mobil ekran (mobil ekip)
 - **Sade akış kurulumu ve talep formu** yapıldı (2026-12-23), örnek veriyle gezildi. Kalan: canlı oturumda görülmedi; dokunmatik telefonda akış tuvali denenmedi. Pencerelerin tamamına ikon eklendi, tek tek açılıp bakılmadı.
-- HQ Genel bakış yapıldı (2026-12-23). Kalan: canlı oturumda görülmedi; gelir geçmişi ve grafik yok; kurulum çubuğu hep 6 adım sayar, paketinde modülü eksik firmada (adım listelenmez) hiç dolmaz (`hq_overview` toplam adımı da döndürmeli).
+- HQ Genel bakış yapıldı (2026-12-23). Kalan: canlı oturumda görülmedi; gelir geçmişi ve grafik yok.
 - **İkon ve illüstrasyon kuralı** (MASTER §7) HQ ve firma panelinin Genel bakış sayfaları ile Sistem izlemede uygulandı; ikon kısmı iki panelin bütün kartlarında tamamlandı (2026-12-23). Kalan: boş durumların bir kısmında illüstrasyon yok.
 - HQ Sistem izleme yapıldı (2026-12-23). Kalan: canlı oturumda görülmedi; sorun olunca kimseye haber gitmez (gönderim durduğunda uyarı kendi kuyruğumuzdan gidemez, dışarıdan bir servis gerekir); sitelerin ve API'nin dışarıdan çalışma süresi ölçümü yok; başarısız bildirim ekrandan yeniden gönderilemez.
 - **Yeni panel görünümü** (nötr renkler, animate-ui kenar menüsü, üst çubukta profil ve canlı arama, büyük ekran ölçüsü) iki panelde yapıldı (2026-12-23). Menüde bekleyen iş sayıları ve firma menüsünde depolama kullanımı da eklendi. Kalan: canlı oturumda görülmedi; sayılar dakikada bir ve kişinin kendi işleminden sonra yenilenir, başkasının işlemiyle anında değişmez; yanıt bekleyen istisna soruları (Taleplerim) sayılmaz; paket adını yalnızca Firma Sahibi görür (aboneliği başkası okuyamaz).

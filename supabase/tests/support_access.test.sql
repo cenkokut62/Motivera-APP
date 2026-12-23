@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(68);
+select plan(75);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-a000-0000000058a0', 'sa-owner-a@example.invalid', '{"full_name":"Selin Aydın"}'),
@@ -115,6 +115,13 @@ select throws_ok($$select public.set_support_access(pg_temp.tid('sa-test-a'), 5)
 select throws_ok($$update public.tenants set support_access_until = now() + interval '1 year'$$, '42501', null, 'the date is not writable');
 select lives_ok($$select public.set_support_access(pg_temp.tid('sa-test-a'), 7)$$, 'the owner opens it');
 select is(((public.support_access(pg_temp.tid('sa-test-a')) ->> 'until')::timestamptz), now() + interval '7 days', 'for seven days');
+select throws_ok($$select * from public.hq_support_door(pg_temp.tid('sa-test-a'))$$, '42501', null, 'a firm does not ask the HQ door');
+select throws_ok($$select * from public.hq_support_visits()$$, '42501', null, 'nor read the visits to all firms');
+select pg_temp.as_user('c1', 'c1');
+select results_eq($$select * from public.hq_support_door(pg_temp.tid('sa-test-a'))$$,
+  $$values ('sa-test-a', now() + interval '7 days')$$, 'HQ sees that the door is open');
+select is((select until from public.hq_support_door(pg_temp.tid('sa-test-b'))), null, 'and that the other one is closed');
+select throws_ok($$select * from public.hq_support_visits()$$, '42501', null, 'the list needs hq.tenants.view');
 
 -- Who starts a session
 select pg_temp.as_user('c0', 'c0');
@@ -173,6 +180,12 @@ select pg_temp.as_user('a0');
 select results_eq($$select action, table_name from public.support_session_entries(
     (public.support_access(pg_temp.tid('sa-test-a')) #>> '{sessions,0,id}')::uuid) order by id$$,
   $$values ('insert', 'cost_centers'), ('update', 'departments'), ('view', 'panel_page')$$, 'the firm reads what was done');
+select pg_temp.as_user('c0', 'c0');
+select is((select array[tenant_name, name, open::text] from public.hq_support_visits(null, 100) where tenant_id = pg_temp.tid('sa-test-a') limit 1),
+  array['Deneme Gıda', 'Bora Kaya', 'true'], 'HQ finds the visit in the list of all firms');
+select is_empty($$select 1 from public.hq_support_visits((select min(started_at) from public.hq_support_visits(null, 100)), 100) v
+  join public.hq_support_visits(null, 100) w on w.id = v.id$$, 'the next page repeats nothing');
+select pg_temp.as_user('a0');
 select is((select x - 'id' - 'started_at' - 'ends_at' from (select public.support_access(pg_temp.tid('sa-test-a')) #> '{sessions,0}') s(x)),
   '{"name":"Bora Kaya","reason":"Rol ekranındaki hatayı inceleme","open":true,"actions":2,"views":1}', 'who, why and how much');
 select is((select name from public.audit_people(pg_temp.tid('sa-test-a')) where user_id = '00000000-0000-4000-a000-0000000058c1'),
