@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(33);
+select plan(37);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000061a0', 'pm-owner-a@example.invalid'),
@@ -146,6 +146,26 @@ select throws_ok($$insert into public.plans (name, monthly_price, yearly_price, 
   '23514', null, 'an unknown feature is refused');
 select throws_ok($$insert into public.plans (name, monthly_price, yearly_price, features) values ('Test Eksik', 1, 1, array['leave'])$$,
   '23514', null, 'leave needs flows');
+reset role;
+
+-- A person keeps their own data when the module closes (doc §15); the firm's side does not.
+insert into public.employee_documents (tenant_id, employee_id, kind, file_path, mime_type, size_bytes)
+select pg_temp.tid('pm-test-a'), '60000000-0000-4000-a000-0000000061a2', 'Diploma',
+  pg_temp.tid('pm-test-a') || '/60000000-0000-4000-a000-0000000061a2/a0000000-0000-4000-a000-0000000061d1.pdf', 'application/pdf', 100;
+update public.plans set features = array['flows'] where id = 'a0000000-0000-4000-a000-0000000061a1';
+update public.tenant_subscriptions set status = 'active' where tenant_id = pg_temp.tid('pm-test-a');
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-4000-a000-0000000061a2');
+select is((select count(*)::int from public.employee_documents), 1, 'own documents stay readable');
+select is((select count(*)::int from public.employee_leave('60000000-0000-4000-a000-0000000061a2')), 1, 'and the own leave balance');
+select pg_temp.as_user('00000000-0000-4000-a000-0000000061a1');
+select is((select count(*)::int from public.employee_documents), 0, 'HR reads no documents of a closed module');
+reset role;
+update public.role_assignments set scope_type = 'organization',
+  scope_id = (select id from public.organizations where tenant_id = pg_temp.tid('pm-test-a'))
+where user_id = '00000000-0000-4000-a000-0000000061a1';
+set local role authenticated;
+select is((select count(*)::int from public.employee_documents), 0, 'nor through a role for one organization');
 reset role;
 
 select * from finish();

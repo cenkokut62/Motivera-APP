@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(16);
+select plan(19);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000033a0', 'fm-owner-a@example.invalid'),
@@ -97,8 +97,17 @@ select private.flow_apply_decision((select id from public.flow_approvals where r
 select is(pg_temp.told(current_setting('fm.r6')::uuid), 'MD:approval_requested,ST:approval_decided:approved', 'an approval is told once');
 select set_config('fm.r7', pg_temp.mk(7, '{"start": "o", "nodes": {"o": {"type": "approval", "approvers": [{"kind": "manager"}], "approved": "r", "rejected": "r"}, "r": {"type": "end", "outcome": "rejected"}}}')::text, true);
 select private.flow_apply_decision((select id from public.flow_approvals where run_id = current_setting('fm.r7')::uuid), true, null, false);
-select is(pg_temp.told(current_setting('fm.r7')::uuid), 'MD:approval_requested,ST:approval_decided:approved,ST:approval_decided:rejected',
-  'approved first, rejected in the end: the end is told');
+select is(pg_temp.told(current_setting('fm.r7')::uuid), 'MD:approval_requested,ST:approval_decided:rejected',
+  'approved first, rejected in the end: only the end is told');
+select set_config('fm.r8', pg_temp.mk(8, '{"start": "o", "nodes": {"o": {"type": "approval", "approvers": [{"kind": "manager"}], "approved": "p", "rejected": "r"}, "p": {"type": "approval", "approvers": [{"kind": "manager"}], "approved": "e", "rejected": "r"}, "e": {"type": "end", "outcome": "approved"}, "r": {"type": "end", "outcome": "rejected"}}}')::text, true);
+select private.flow_apply_decision((select id from public.flow_approvals where run_id = current_setting('fm.r8')::uuid), true, null, false);
+select is(pg_temp.told(current_setting('fm.r8')::uuid), 'MD:approval_requested,MD:approval_requested', 'nothing is told between two approvals');
+select private.flow_apply_decision((select id from public.flow_approvals where run_id = current_setting('fm.r8')::uuid and status = 'pending'), false, null, true);
+select is((select jsonb_agg(data - 'flow_name' - 'subject_name') from public.notifications where run_id = current_setting('fm.r8')::uuid and employee_id = pg_temp.emp('ST')),
+  '[{"decision": "rejected", "auto": true}]'::jsonb, 'the second approval says no: told once, with who decided');
+select set_config('fm.r9', pg_temp.mk(9, '{"start": "o", "nodes": {"o": {"type": "approval", "approvers": [{"kind": "manager"}], "approved": "e", "rejected": "e"}, "e": {"type": "end", "outcome": "completed"}}}')::text, true);
+select private.flow_apply_decision((select id from public.flow_approvals where run_id = current_setting('fm.r9')::uuid), false, null, false);
+select is(pg_temp.told(current_setting('fm.r9')::uuid), 'MD:approval_requested,ST:approval_decided:rejected', 'a neutral end still tells the answer');
 
 update public.employees set status = 'left', leave_date = current_date, leave_reason = '03' where id = pg_temp.emp('MD');
 select is(pg_temp.told(pg_temp.mk(3, pg_temp.msg('{"recipients": [{"kind": "manager"}]}'))),
