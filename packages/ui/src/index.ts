@@ -11,6 +11,7 @@ export * from "./components/empty-state";
 export * from "./components/field";
 export * from "./components/input";
 export * from "./components/menu";
+export * from "./components/overview";
 export * from "./components/phone";
 export * from "./components/plan-card";
 export * from "./components/popover";

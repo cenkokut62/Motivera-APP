@@ -86,6 +86,8 @@
   --accent-soft: #2a1f5c;
   --on-accent-soft: var(--mv-lavender-100);
   --ring: var(--mv-orchid-300);
+  /* Navy disappears on the dark surfaces. */
+  --avatar-1: #2a3560;
   --danger: #f97066;
   --success: #47cd89;
   --warning: #fdb022;

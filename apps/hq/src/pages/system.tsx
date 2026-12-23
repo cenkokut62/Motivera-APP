@@ -1,11 +1,34 @@
 import { EMAIL_TEMPLATES } from "@motivera/shared";
-import { Alert, Badge, Page } from "@motivera/ui";
-import { type ReactNode, useEffect, useState } from "react";
+import {
+  Alert,
+  Badge,
+  Block,
+  EmptyState,
+  IconTile,
+  OverviewSkeleton,
+  Page,
+  usePolled,
+} from "@motivera/ui";
+import {
+  CalendarClock,
+  CircleCheck,
+  CircleX,
+  Clock,
+  Database,
+  HardDrive,
+  type LucideIcon,
+  MailWarning,
+  Paperclip,
+  TimerReset,
+  TriangleAlert,
+  Workflow,
+} from "lucide-react";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 import { linkClass } from "../lib/ui";
-import { Block, Empty, Facts } from "./overview";
+import { Facts } from "./overview";
 
 interface Job {
   name: string;
@@ -127,30 +150,13 @@ function workerProblem({ result: r }: Worker) {
   return parts.length ? parts.join(", ") : null;
 }
 
+const loadSystem = () => supabase.rpc("hq_system");
+
 /** /sistem — do the scheduled jobs run, and which messages and flows got stuck (doc §18, §19). */
 export function SystemPage() {
   const hq = useHq();
   const allowed = hq.permissions.has("hq.system.view");
-  const [data, setData] = useState<System | null>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    if (!allowed) return;
-    let on = true;
-    const load = () =>
-      supabase.rpc("hq_system").then(({ data: d, error }) => {
-        if (!on) return;
-        setFailed(Boolean(error));
-        if (!error) setData(d as System);
-      });
-    void load();
-    const timer = setInterval(() => {
-      if (document.visibilityState === "visible") void load();
-    }, 60_000);
-    return () => {
-      on = false;
-      clearInterval(timer);
-    };
-  }, [allowed]);
+  const { data, failed } = usePolled<System>(allowed ? loadSystem : null);
 
   const jobs = data && [
     ...data.workers.map((w) => ({
@@ -189,16 +195,21 @@ export function SystemPage() {
           {data ? " Aşağıdaki bilgi eski olabilir." : " Sayfayı yenileyin."}
         </Alert>
       )}
+      {allowed && !data && !failed && <OverviewSkeleton />}
       {data && jobs && (
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[3fr_2fr]">
-          <Block title="Zamanlanmış işler">
-            <p className="text-sm text-foreground-muted">
-              {broken ? `${broken} iş ilgilenmenizi bekliyor.` : "Bütün işler zamanında çalışıyor."}
-            </p>
-            <ul className="mt-2 divide-y divide-border">
+          <Block
+            title="Zamanlanmış işler"
+            icon={CalendarClock}
+            note={
+              broken ? `${broken} iş ilgilenmenizi bekliyor.` : "Bütün işler zamanında çalışıyor."
+            }
+          >
+            <ul className="divide-y divide-border">
               {jobs.map((j) => (
-                <li key={j.name} className="flex items-center justify-between gap-4 py-2.5 text-sm">
-                  <span className="min-w-0">
+                <li key={j.name} className="flex items-center gap-3 py-2.5 text-sm">
+                  <JobIcon {...j} />
+                  <span className="min-w-0 flex-1">
                     <span className="block font-medium">{JOBS[j.name] ?? j.name}</span>
                     <span className="block text-foreground-muted">
                       {every(j.schedule)},{" "}
@@ -213,31 +224,41 @@ export function SystemPage() {
           </Block>
           <div className="flex flex-col gap-6">
             {!stuck && (
-              <Block title="Takılan işler">
-                <Empty>Gönderilemeyen bildirim veya takılan akış yok.</Empty>
+              <Block title="Takılan işler" icon={CircleCheck}>
+                <EmptyState
+                  illustration="clear"
+                  title="Takılan iş yok"
+                  description="Bütün bildirimler gönderildi, akışlar ilerliyor."
+                />
               </Block>
             )}
             <StuckList
               title="Gönderilemeyen bildirimler"
+              icon={MailWarning}
               note="Son 7 gün"
               rows={data.failed_messages}
             >
               {(m) => `${message(m)}: ${reason(m.code ?? "")}`}
             </StuckList>
-            <StuckList title="Geciken bildirimler" rows={data.late_messages}>
+            <StuckList title="Geciken bildirimler" icon={TimerReset} rows={data.late_messages}>
               {message}
             </StuckList>
-            <StuckList title="Hata veren akışlar" note="Son 7 gün" rows={data.failed_flows}>
+            <StuckList
+              title="Hata veren akışlar"
+              icon={TriangleAlert}
+              note="Son 7 gün"
+              rows={data.failed_flows}
+            >
               {(f) => f.flow}
             </StuckList>
-            <StuckList title="Geciken akış adımları" rows={data.late_steps}>
+            <StuckList title="Geciken akış adımları" icon={Workflow} rows={data.late_steps}>
               {(f) => f.flow}
             </StuckList>
-            <Block title="Depolama">
+            <Block title="Depolama" icon={HardDrive}>
               <Facts
                 rows={[
-                  ["Veritabanı", size(data.database_bytes)],
-                  ["Yüklenen dosyalar", size(data.storage_bytes)],
+                  [Database, "Veritabanı", size(data.database_bytes)],
+                  [Paperclip, "Yüklenen dosyalar", size(data.storage_bytes)],
                 ]}
               />
             </Block>
@@ -257,6 +278,12 @@ const message = (m: Message) => {
   return template ? `${channel}, ${template}` : channel;
 };
 
+function JobIcon(p: { bad: boolean; problem: string | null; last: string | null }) {
+  if (p.bad) return <IconTile icon={CircleX} tone="danger" />;
+  if (p.problem) return <IconTile icon={TriangleAlert} tone="warning" />;
+  return p.last ? <IconTile icon={CircleCheck} tone="success" /> : <IconTile icon={Clock} />;
+}
+
 function JobBadge(p: {
   bad: boolean;
   badText: string;
@@ -270,11 +297,13 @@ function JobBadge(p: {
 
 function StuckList<T extends Stuck>({
   title,
+  icon,
   note,
   rows,
   children,
 }: {
   title: string;
+  icon: LucideIcon;
   note?: string;
   rows: T[];
   children: (row: T) => ReactNode;
@@ -282,9 +311,8 @@ function StuckList<T extends Stuck>({
   const openFirm = useHq().permissions.has("hq.tenants.view");
   if (rows.length === 0) return null;
   return (
-    <Block title={title}>
-      {note && <p className="text-xs text-foreground-muted">{note}</p>}
-      <ul className="mt-1 divide-y divide-border">
+    <Block title={title} icon={icon} note={note}>
+      <ul className="divide-y divide-border">
         {rows.map((r, i) => (
           <li key={i} className="flex items-start justify-between gap-4 py-2.5 text-sm">
             <span className="min-w-0">
