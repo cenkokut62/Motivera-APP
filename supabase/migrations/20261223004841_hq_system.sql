@@ -65,9 +65,10 @@ begin
           count(*) filter (where d.status = 'failed' and d.start_time > now() - interval '24 hours') failures
         from cron.job_run_details d group by d.jobid
       ) r on r.jobid = j.jobid),
+    -- Never reported counts as late: these two always run.
     'workers', (
       select jsonb_agg(jsonb_build_object('name', w.name, 'schedule', w.schedule, 'last', r.last_run_at,
-        'result', r.result, 'late', coalesce(private.job_late(w.schedule, r.last_run_at, now()), false)) order by w.name desc)
+        'result', r.result, 'late', coalesce(private.job_late(w.schedule, r.last_run_at, now()), true)) order by w.name desc)
       from (values ('outbox', '* * * * *'), ('lifecycle', '0 * * * *')) w (name, schedule)
       left join private.worker_runs r on r.name = w.name),
     'failed_messages', (

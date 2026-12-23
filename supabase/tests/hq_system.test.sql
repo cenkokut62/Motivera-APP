@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(26);
+select plan(28);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000062a0', 'sy-owner@example.invalid'),
@@ -58,9 +58,11 @@ select lives_ok($$select public.worker_ran('outbox', '{"sent": 1, "failed": 0}')
 select lives_ok($$select public.worker_ran('outbox', '{"sent": 2, "failed": 0}')$$, 'and the next one');
 select throws_ok($$select public.worker_ran('baska', '{}')$$, '23514', null, 'only known workers');
 reset role;
+delete from private.worker_runs where name = 'lifecycle';
 
 set local role authenticated;
 select pg_temp.as_user('a0');
+select throws_ok('select * from private.worker_runs', '42501', null, 'the runs are not readable directly');
 select throws_ok('select public.hq_system()', '42501', null, 'a firm owner may not read it');
 select throws_ok($$select public.worker_ran('outbox', '{}')$$, '42501', null, 'nor report a run');
 select pg_temp.as_user('c0');
@@ -72,6 +74,7 @@ select pg_temp.as_user('c1');
 select ok(jsonb_array_length(public.hq_system() -> 'jobs') >= 15, 'every scheduled job is listed');
 select is((select w -> 'result' ->> 'sent' from jsonb_array_elements(public.hq_system() -> 'workers') w where w ->> 'name' = 'outbox'), '2', 'the last run of a worker');
 select is((select w ->> 'late' from jsonb_array_elements(public.hq_system() -> 'workers') w where w ->> 'name' = 'outbox'), 'false', 'which is not late');
+select is((select w ->> 'late' from jsonb_array_elements(public.hq_system() -> 'workers') w where w ->> 'name' = 'lifecycle'), 'true', 'a worker that never reported is late');
 select is((select array_agg((m ->> 'code') || ' ' || (m ->> 'n') order by m ->> 'code') from jsonb_array_elements(pg_temp.part('failed_messages')) m),
   array['http_422 2', 'no_number 1', 'other 1'], 'failed messages by reason, other texts stay hidden');
 select is((select array_agg(m ->> 'channel') from jsonb_array_elements(pg_temp.part('late_messages')) m), array['push'], 'late messages without webhook');
