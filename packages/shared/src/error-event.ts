@@ -12,7 +12,7 @@ interface Frame {
 interface ErrorValue {
   type?: string;
   value?: string;
-  mechanism?: { type: string; handled?: boolean };
+  mechanism?: { type: string; handled?: boolean; synthetic?: boolean };
   stacktrace?: { frames?: Frame[] };
 }
 export interface ErrorEvent {
@@ -33,15 +33,19 @@ export interface ErrorEvent {
 /** Removes the parts of an error message that can carry a value someone typed. */
 // shortcut: a name written into a message without quotes stays; do not put names in thrown messages.
 export function redactMessage(text: string): string {
-  return text
-    .replace(/=\(.*\)/gs, "=(…)")
-    .replace(/"[^"]*"?/g, '"…"')
-    .replace(/[?#][^\s)]*=[^\s)]*/g, "")
-    .replace(/[^\s@<>()]+@[^\s@<>()]+/g, "[e-posta]")
-    .replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi, "[kimlik]")
-    .replace(/eyJ[\w-]+(\.[\w-]+)*/g, "[anahtar]")
-    .replace(/\+?\d(?:[ ()-]*\d){5,}/g, "[sayı]")
-    .slice(0, 300);
+  return (
+    text
+      .replace(/=\(.*\)/gs, "=(…)")
+      .replace(/(https?:\/\/[^\s/'"]+)[^\s'")]*/g, "$1/…")
+      // Greedy: quoted text can hold quotes of its own (a JSON parse error shows the JSON).
+      .replace(/".*"|"[^"]*$/gs, '"…"')
+      .replace(/[?#][^\s)]*=[^\s)]*/g, "")
+      .replace(/[^\s@<>()]+@[^\s@<>()]+/g, "[e-posta]")
+      .replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi, "[kimlik]")
+      .replace(/eyJ[\w-]+(\.[\w-]+)*/g, "[anahtar]")
+      .replace(/\+?\d(?:[ ()-]*\d){5,}/g, "[sayı]")
+      .slice(0, 300)
+  );
 }
 
 /** Only the script name: a page address holds the firm, record ids and sometimes a sign-in token. */
@@ -51,6 +55,8 @@ function scriptName(filename: string | undefined) {
 }
 
 function errorText(e: ErrorValue, fromConsole: boolean, logged: unknown) {
+  // Something other than an Error was thrown, e.g. a database reply: its text is data.
+  if (!fromConsole && e.mechanism?.synthetic) return undefined;
   // A logged text has no error type and its value joins every argument.
   const text = fromConsole && !e.type ? logged : e.value;
   // Database messages quote the row they are about.

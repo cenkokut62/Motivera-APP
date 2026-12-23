@@ -1,3 +1,4 @@
+import { captureException } from "@sentry/node";
 import { Hono } from "hono";
 import { afterEach, expect, test, vi } from "vitest";
 import { startErrorTracking } from "./error-tracking";
@@ -24,7 +25,8 @@ test("logged errors are sent without what the provider said", async () => {
     throw new Error('invalid input "Ayse Yılmaz" for 0532 123 45 67');
   });
   expect((await app.request("/v1/x/a1b2c3d4?token=gizli")).status).toBe(500);
-  await vi.waitFor(() => expect(sent).toHaveLength(2));
+  captureException({ code: "23505", message: "Ayse Yılmaz", details: "(ayse@ornek.com)" });
+  await vi.waitFor(() => expect(sent).toHaveLength(3));
 
   const all = sent.join("\n");
   expect(all).toContain("billing: checkout failed");

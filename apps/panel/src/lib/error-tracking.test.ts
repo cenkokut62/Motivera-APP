@@ -32,9 +32,11 @@ test("what leaves the browser carries no personal data", async () => {
       "GET https://panel.motivera.app/sifre-yenile#access_token=eyJhbGciOi.x failed for 0532 123 45 67, 12345678901",
     ),
   );
+  captureError(new Error('Unexpected token, "{"ad":"Ayse","a":x}" is not valid JSON'));
+  captureError(new Error("GET https://panel.motivera.app/ornek-firma/personel/9 failed"));
   captureError({ code: "23505", message: "Ayse Yılmaz", details: "(ayse@ornek.com)" });
   captureError(Object.assign(new Error("Ayse Yılmaz var"), { name: "PostgrestError" }));
-  await vi.waitFor(() => expect(sent).toHaveLength(4));
+  await vi.waitFor(() => expect(sent).toHaveLength(6));
 
   const all = sent.join("\n");
   expect(all).not.toMatch(SECRETS);
