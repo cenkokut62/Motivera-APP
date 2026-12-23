@@ -36594,7 +36594,7 @@ var REFERRAL_SOURCES = {
   ad: "Reklam",
   other: "Di\u011Fer"
 };
-var TERMS_VERSION = "1.5";
+var TERMS_VERSION = "1.6";
 var keys = (o) => Object.keys(o);
 function normalizeTrMobile(input2) {
   const digits2 = input2.replace(/\D/g, "");
@@ -37433,6 +37433,13 @@ function accountsRoutes(backend, sendMail, sendSms, panelUrl, tempCodeSecret, no
     await backend.markNotified(issued.userId, notice === "sent" ? null : notice, smsOrderId);
     return notice;
   }
+  function tellAdded(ctx, email3) {
+    if (email3 && sendMail)
+      void sendMail(email3, "member_added", {
+        tenantName: ctx.tenantName,
+        loginUrl: `${panelUrl}/${ctx.slug}`
+      }).catch((err) => console.error("member_added_failed", err.message));
+  }
   async function createOne(ctx, row, notifyNow) {
     if (!isObject2(row) || !isObject2(row.employee) || !isObject2(row.personal))
       return { status: 400, body: { error: "validation" } };
@@ -37465,11 +37472,7 @@ function accountsRoutes(backend, sendMail, sendSms, panelUrl, tempCodeSecret, no
       };
     }
     if (!newAccount) {
-      if (email3 && sendMail)
-        void sendMail(email3, "member_added", {
-          tenantName: ctx.tenantName,
-          loginUrl: `${panelUrl}/${ctx.slug}`
-        }).catch((err) => console.error("member_added_failed", err.message));
+      tellAdded(ctx, email3);
       return { status: 201, body: { id: card.id, account: "linked" } };
     }
     if (!notifyNow) return { status: 201, body: { id: card.id, account: "created" } };
@@ -37511,6 +37514,39 @@ function accountsRoutes(backend, sendMail, sendSms, panelUrl, tempCodeSecret, no
     const notice = await notify(ctx, employeeId);
     if (!notice) return c5.json({ error: "not_found" }, 404);
     return c5.json({ notice });
+  });
+  app2.post("/:slug/employees/:employeeId/account", async (c5) => {
+    if (!backend || !tempCodeSecret) return c5.json({ error: "unavailable" }, 503);
+    const ctx = await context2(c5);
+    if (ctx === "rate_limited") return c5.json({ error: "rate_limited" }, 429);
+    if (ctx === "forbidden") return c5.json({ error: "forbidden" }, 403);
+    const employeeId = c5.req.param("employeeId");
+    const card = UUID.test(employeeId) ? await backend.cardWithoutAccount(ctx.actorId, ctx.tenantId, employeeId) : null;
+    if (!card) return c5.json({ error: "not_found" }, 404);
+    const { email: email3, phone, fullName } = card;
+    if (!phone || !PHONE.test(phone)) return c5.json({ error: "phone_missing" }, 400);
+    const match2 = await backend.resolveAccount(email3, phone);
+    const newAccount = match2.result === "new";
+    const userId = newAccount ? await backend.createUser({ email: email3, phone, fullName }) : match2.result === "existing" ? match2.userId : null;
+    if (!userId) return c5.json({ error: "account_conflict" }, 409);
+    let linked = null;
+    try {
+      linked = await backend.linkAccount({ ...ctx, employeeId, userId, newAccount });
+    } finally {
+      if (newAccount && linked !== "ok")
+        await backend.deleteUser(userId).catch(() => console.error("account_compensation_failed"));
+    }
+    if (linked === "taken") return c5.json({ error: "account_conflict" }, 409);
+    if (linked === "not_found") return c5.json({ error: "not_found" }, 404);
+    if (!newAccount) {
+      tellAdded(ctx, email3);
+      return c5.json({ account: "linked" }, 201);
+    }
+    const notice = await notify(ctx, employeeId).catch((err) => {
+      console.error("account_notice_failed", err.message);
+      return "send_failed";
+    });
+    return c5.json({ account: "created", notice }, 201);
   });
   app2.post("/:slug/employees/:employeeId/login-phone", async (c5) => {
     if (!backend) return c5.json({ error: "unavailable" }, 503);
@@ -37984,7 +38020,7 @@ function sameSecret(given, secret) {
   const b2 = Buffer.from(secret);
   return a.length === b2.length && timingSafeEqual2(a, b2);
 }
-function cronRoutes(secret, backend, sendMail, panelUrl, polar = null, updateRates = refreshRates) {
+function cronRoutes(secret, backend, sendMail, panelUrl, polar = null, updateRates = refreshRates, sendSms = null) {
   const app2 = new Hono3();
   app2.post("/lifecycle", async (c5) => {
     if (!secret || !backend || !sendMail) return c5.json({ error: "unavailable" }, 503);
@@ -38049,6 +38085,11 @@ function cronRoutes(secret, backend, sendMail, panelUrl, polar = null, updateRat
         await sendMail(a.email, "account_deleted", {
           privacyUrl: "https://motivera.app/kvkk-aydinlatma"
         }).catch((err) => console.error("cron accounts: mail failed", err.message));
+      else if (a.phone && sendSms)
+        await sendSms(
+          `+${a.phone.replace(/^\+/, "")}`,
+          "Motivera hesab\u0131n\u0131z talebiniz \xFCzerine silindi. Personel kayd\u0131n\u0131z firman\u0131zda kal\u0131r."
+        ).catch((err) => console.error("cron accounts: sms failed", err.message));
     }
     const rateDays = await updateRates(backend).catch((err) => {
       console.error("cron rates: update failed", err.message);
@@ -38925,7 +38966,8 @@ function createApp(deps) {
       deps.sendMail,
       deps.panelUrl,
       deps.polar ?? null,
-      deps.updateRates
+      deps.updateRates,
+      deps.sendSms
     )
   );
   app2.route(
@@ -59765,9 +59807,7 @@ function createSupabaseLifecycleBackend(url2, secretKey) {
     async dueAccounts() {
       const { data, error: error63 } = await admin.rpc("due_account_deletions");
       if (error63) throw error63;
-      return (data ?? []).map(
-        (r) => ({ userId: r.user_id, email: r.email, avatars: r.avatars })
-      );
+      return (data ?? []).map((r) => ({ userId: r.user_id, email: r.email, phone: r.phone, avatars: r.avatars }));
     },
     async deleteAccount(a) {
       if (a.avatars.length > 0) {
@@ -59852,6 +59892,26 @@ function createSupabaseAccountsBackend(url2, publishableKey, secretKey) {
       });
       if (error63) return { error: { code: error63.code ?? "unknown", message: error63.message } };
       return { id: data };
+    },
+    async cardWithoutAccount(actorId, tenantId, employeeId) {
+      const { data, error: error63 } = await admin.rpc("card_without_account", {
+        p_actor: actorId,
+        p_tenant_id: tenantId,
+        p_employee_id: employeeId
+      }).maybeSingle();
+      if (error63) throw error63;
+      return data && { email: data.email, phone: data.phone, fullName: data.full_name };
+    },
+    async linkAccount(i) {
+      const { data, error: error63 } = await admin.rpc("link_employee_account", {
+        p_actor: i.actorId,
+        p_tenant_id: i.tenantId,
+        p_employee_id: i.employeeId,
+        p_user_id: i.userId,
+        p_new_account: i.newAccount
+      });
+      if (error63) throw error63;
+      return data;
     },
     async issueCode(actorId, tenantId, employeeId, codeHash) {
       const { data, error: error63 } = await admin.rpc("issue_temp_code", {
