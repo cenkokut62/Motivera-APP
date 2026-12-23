@@ -300,7 +300,7 @@ const org: OrgData = {
   ],
   departments: [
     { id: "d-yon", name: "Yönetim", organization_id: o },
-    { id: "d-sat", name: "Satış", organization_id: o },
+    { id: "d-sat", name: "Satış", organization_id: o, manager_employee_id: "op-2" },
     { id: "d-ik", name: "İnsan Kaynakları", organization_id: o },
     { id: "d-ure", name: "Üretim", organization_id: o },
   ],
@@ -351,8 +351,25 @@ const org: OrgData = {
     { id: "cc-2", name: "760.01 Satış ve pazarlama" },
   ],
   workCalendars: [{ id: "wc-1", name: "Merkez ofis" }],
-  people: [],
-  filled: { "p-gm": 1, "p-sm": 2, "p-ks": 3, "p-ss": 14, "p-ih": 2 },
+  people: [
+    ["Ayşe Yıldırım", "p-gm"],
+    ["Mehmet Kaya", "p-sm"],
+    ["Zeynep Arslan", "p-sm"],
+    ["Elif Demir", "p-ks"],
+    ["Onur Çetin", "p-ks"],
+    ["Selin Koç", "p-ks"],
+    ["Can Öztürk", "p-ih"],
+    ["Deniz Aksoy", "p-ik"],
+    ["Burak Şahin", "p-ss"],
+    ["Hande Güneş", "p-ss"],
+    ["Emre Polat", "p-ss"],
+    ["Gizem Aydın", "p-ss"],
+  ].map(([name, position_id], i) => ({
+    id: `op-${i + 1}`,
+    name: name!,
+    position_id: position_id!,
+  })),
+  filled: { "p-gm": 1, "p-sm": 2, "p-ks": 3, "p-ih": 1, "p-ik": 1, "p-ss": 4 },
 };
 
 export function PreviewOrganization() {

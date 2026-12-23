@@ -99,12 +99,12 @@ describe("locationCode", () => {
 
 describe("staffing", () => {
   it("shows the plan when people are not visible", () => {
-    expect(staffing(3, null)).toEqual({ text: "Kadro 3", over: false });
-    expect(staffing(null, null)).toEqual({ text: "Kadro sınırsız", over: false });
+    expect(staffing(3, null)).toEqual({ text: "3 kişilik", over: false });
+    expect(staffing(null, null)).toEqual({ text: "", over: false });
   });
   it("counts holders and flags a position over its headcount", () => {
-    expect(staffing(2, 2)).toEqual({ text: "2 / 2 dolu", over: false });
-    expect(staffing(2, 3)).toEqual({ text: "3 / 2 dolu", over: true });
-    expect(staffing(null, 5)).toEqual({ text: "5 kişi · kadro sınırsız", over: false });
+    expect(staffing(2, 2)).toEqual({ text: "2 / 2 kişi", over: false });
+    expect(staffing(2, 3)).toEqual({ text: "3 / 2 kişi", over: true });
+    expect(staffing(null, 5)).toEqual({ text: "5 kişi", over: false });
   });
 });
