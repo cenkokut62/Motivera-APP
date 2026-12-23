@@ -37117,6 +37117,80 @@ function renderEmail(key, vars) {
   };
 }
 
+// ../../packages/shared/src/features.ts
+var FEATURES = {
+  hr_documents: {
+    label: "Personel belgeleri",
+    description: "S\xF6zle\u015Fme, diploma ve di\u011Fer belgeler kartta saklan\u0131r, s\xFCresi dolanlar g\xF6r\xFCn\xFCr"
+  },
+  hr_checklists: {
+    label: "\u0130\u015Fe giri\u015F ve \xE7\u0131k\u0131\u015F listeleri",
+    description: "G\xF6revler ki\u015Filere da\u011F\u0131t\u0131l\u0131r, gecikenler hat\u0131rlat\u0131l\u0131r"
+  },
+  hr_payroll: {
+    label: "\xDCcret ve banka bilgileri",
+    description: "Maa\u015F ge\xE7mi\u015Fi, IBAN ve TCKN \u015Fifreli ve maskeli tutulur"
+  },
+  hr_fields: {
+    label: "Firmaya \xF6zel alanlar",
+    description: "Personel kart\u0131na kendi alanlar\u0131n\u0131z\u0131 ekleyin"
+  },
+  hr_discipline: {
+    label: "Disiplin kay\u0131tlar\u0131",
+    description: "Uyar\u0131 ve k\u0131namalar \u015Fifreli tutulur, her a\xE7\u0131l\u0131\u015F kaydedilir"
+  },
+  hr_special: {
+    label: "\xD6zel nitelikli veriler",
+    description: "Sa\u011Fl\u0131k ve engellilik bilgileri, \xE7al\u0131\u015Fan\u0131n a\xE7\u0131k r\u0131zas\u0131yla"
+  },
+  flows: {
+    label: "Talep ve onay ak\u0131\u015Flar\u0131",
+    description: "Form ve onay ad\u0131mlar\u0131n\u0131 kendiniz tasarlay\u0131n, y\xF6netmelik de\u011Ferlerine ba\u011Flay\u0131n"
+  },
+  leave: {
+    label: "\u0130zin y\xF6netimi",
+    description: "Y\u0131ll\u0131k, mazeret ve \xFCcretsiz izin; bakiye, takvim ve resm\xEE tatiller",
+    needs: ["flows"]
+  },
+  advance: {
+    label: "Avans talepleri",
+    description: "Tutar ve \u015Fartlar y\xF6netmeli\u011Finize g\xF6re kendili\u011Finden kontrol edilir",
+    needs: ["flows"]
+  },
+  expense: {
+    label: "Masraf talepleri",
+    description: "Fi\u015Fli, d\xF6vizli masraf sat\u0131rlar\u0131 ve b\xF6l\xFCm b\xFCt\xE7esi",
+    needs: ["flows"]
+  },
+  announcements: {
+    label: "Duyuru ve anket",
+    description: "Hedef kitleye zamanl\u0131 duyuru, okundu raporu, kutlamalar"
+  },
+  chat: {
+    label: "Ekip i\xE7i sohbet",
+    description: "Panel kullan\u0131c\u0131lar\u0131 aras\u0131nda birebir ve grup konu\u015Fmas\u0131"
+  },
+  documents: {
+    label: "Evrak k\xFCt\xFCphanesi",
+    description: "S\xFCr\xFCml\xFC firma evrak\u0131, okuma onay\u0131 ve hat\u0131rlatma"
+  },
+  assets: {
+    label: "Zimmet takibi",
+    description: "Etiketli demirba\u015F, teslim onay\u0131 ve tutanak"
+  },
+  reports: {
+    label: "Raporlar",
+    description: "Haz\u0131r tablolar, CSV indirme, kay\u0131tl\u0131 ve zamanlanm\u0131\u015F rapor"
+  }
+};
+var FEATURE_KEYS = Object.keys(FEATURES);
+var featureNeeds = (key) => FEATURES[key].needs ?? [];
+function withNeeds(features) {
+  const all = new Set(features);
+  for (const f of all) for (const n of featureNeeds(f)) all.add(n);
+  return FEATURE_KEYS.filter((f) => all.has(f));
+}
+
 // ../../packages/shared/src/plans.ts
 var whole = "Tam say\u0131 girin";
 var quota = external_exports.number(whole).int(whole).min(0, "Negatif olamaz").max(1e6).nullable();
@@ -37129,7 +37203,18 @@ var planSchema = external_exports.object({
   minSeats: external_exports.number(whole).int(whole).min(1, "En az 1 ki\u015Fi").max(1e5),
   storageGb: quota,
   smsPerMonth: quota,
-  flowLimit: quota
+  flowLimit: quota,
+  /** What the package contains; the rest is closed for its firms. */
+  features: external_exports.array(external_exports.enum(FEATURE_KEYS)).min(1, "En az bir mod\xFCl se\xE7in").refine(
+    (f) => withNeeds(f).length === new Set(f).size,
+    "Se\xE7ilen mod\xFCl\xFCn ba\u011Fl\u0131 oldu\u011Fu mod\xFCl eksik"
+  ),
+  // How the price card presents it (panel, marketing site).
+  tagline: external_exports.string().trim().max(80, "En fazla 80 karakter").nullable(),
+  badge: external_exports.string().trim().max(24, "En fazla 24 karakter").nullable(),
+  isFeatured: external_exports.boolean(),
+  sortOrder: external_exports.number(whole).int(whole).min(0, "Negatif olamaz").max(999, "En fazla 999"),
+  highlights: external_exports.array(external_exports.string().trim().min(1).max(80, "Her madde en fazla 80 karakter")).max(8, "En fazla 8 madde")
 });
 var checkoutSchema = external_exports.object({
   planId: external_exports.uuid(),
@@ -37140,6 +37225,27 @@ var checkoutSchema = external_exports.object({
   /** The buyer accepted the distance sales contract and the refund terms (TERMS_VERSION). */
   acceptTerms: external_exports.literal(true)
 });
+function planFromRecord(r) {
+  const known = new Set(r.features ?? FEATURE_KEYS);
+  return {
+    id: r.id,
+    name: r.name,
+    description: r.description,
+    monthlyPrice: r.monthly_price,
+    yearlyPrice: r.yearly_price,
+    minSeats: r.min_seats,
+    storageGb: r.storage_gb,
+    smsPerMonth: r.sms_per_month,
+    flowLimit: r.flow_limit,
+    isActive: r.is_active,
+    features: FEATURE_KEYS.filter((f) => known.has(f)),
+    tagline: r.tagline ?? null,
+    badge: r.badge ?? null,
+    isFeatured: r.is_featured ?? false,
+    sortOrder: r.sort_order ?? 0,
+    highlights: r.highlights ?? []
+  };
+}
 
 // ../../packages/shared/src/messages.ts
 var MAX_FILE_BYTES = 20 * 1024 * 1024;
@@ -47377,7 +47483,6 @@ function createSupabaseHqStaffBackend(url2, publishableKey, secretKey) {
     }
   };
 }
-var PLAN_COLUMNS = "id, name, description, monthly_price, yearly_price, min_seats, storage_gb, sms_per_month, flow_limit, is_active, polar_monthly_product_id, polar_yearly_product_id";
 function planColumns(p) {
   const map2 = {
     name: "name",
@@ -47389,6 +47494,12 @@ function planColumns(p) {
     smsPerMonth: "sms_per_month",
     flowLimit: "flow_limit",
     isActive: "is_active",
+    features: "features",
+    tagline: "tagline",
+    badge: "badge",
+    isFeatured: "is_featured",
+    sortOrder: "sort_order",
+    highlights: "highlights",
     polarMonthlyProductId: "polar_monthly_product_id",
     polarYearlyProductId: "polar_yearly_product_id"
   };
@@ -47420,7 +47531,7 @@ function createSupabasePlansBackend(url2, publishableKey, secretKey) {
       return (data ?? []).includes("hq.plans.manage");
     },
     async get(id) {
-      const { data, error: error62 } = await admin.from("plans").select(PLAN_COLUMNS).eq("id", id).maybeSingle();
+      const { data, error: error62 } = await admin.from("plans").select("*").eq("id", id).maybeSingle();
       if (error62) {
         if (error62.code === "22P02") return null;
         throw error62;
@@ -47428,16 +47539,7 @@ function createSupabasePlansBackend(url2, publishableKey, secretKey) {
       if (!data) return null;
       const r = data;
       return {
-        id: r.id,
-        name: r.name,
-        description: r.description,
-        monthlyPrice: r.monthly_price,
-        yearlyPrice: r.yearly_price,
-        minSeats: r.min_seats,
-        storageGb: r.storage_gb,
-        smsPerMonth: r.sms_per_month,
-        flowLimit: r.flow_limit,
-        isActive: r.is_active,
+        ...planFromRecord(r),
         polarMonthlyProductId: r.polar_monthly_product_id,
         polarYearlyProductId: r.polar_yearly_product_id
       };
