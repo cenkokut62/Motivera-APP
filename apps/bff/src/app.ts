@@ -129,6 +129,7 @@ export function createApp(deps: AppDeps) {
       deps.panelUrl,
       deps.polar ?? null,
       deps.updateRates,
+      deps.sendSms,
     ),
   );
   app.route(

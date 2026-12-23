@@ -1,6 +1,6 @@
 ---
 title: KVKK Aydınlatma Metni
-version: 1.5
+version: 1.6
 updated: 23 Aralık 2026
 ---
 
@@ -63,6 +63,7 @@ Verileriniz, işleme amacının gerektirdiği süre boyunca ve yasal saklama sü
 | Veri | Süre |
 |---|---|
 | Hesap ve kayıt verileri | Hesap açık olduğu sürece. Abonelik veya deneme sona erince 30 günlük kilitli dönem uygulanır, ardından firma verisi anonimleştirilir; kayıt kontrolü verileri de bu kapsamda silinir |
+| Kişinin silmek istediği giriş hesabı | Talepten 7 gün sonra silinir; bu süre içinde vazgeçilebilir. Personel kaydı firmada kalır |
 | Hatalı giriş sayacı | Başarılı girişte hemen, aksi halde 30 gün hareketsizlikten sonra silinir |
 | Geçici giriş ve şifre yenileme kodları | Kodun kendisi saklanmaz; özeti kullanıldığında veya süresi dolduktan sonra günlük temizlikte silinir |
 | Panel ve uygulama bildirimleri | 90 gün; okunduysa 30 gün |

@@ -17,6 +17,7 @@ const FOOTER: { title: string; links: [href: string, label: string][] }[] = [
       ["/gizlilik-politikasi", "Gizlilik Politikası"],
       ["/cerez-politikasi", "Çerez Politikası"],
       ["/veri-isleme-sozlesmesi", "Veri İşleme Sözleşmesi"],
+      ["/hesap-silme", "Hesap Silme"],
     ],
   },
   {

@@ -469,7 +469,9 @@ Tüm modüller flow motoru üzerinde kurulur.
   - **Silinen:** giriş hesabı, panel üyeliği ve rolleri, push anahtarları, uygulama içi bildirimler, kayıtlı raporlar, profil fotoğrafı.
   - **Kalan:** personel kartı, talepler, belgeler ve onay kayıtları, firmanın saklama süresince. Uygulama bunu onaydan önce söyler.
   - **Silemeyenler:** Firma Sahibi (önce sahiplik devredilir) ve Motivera ekibi.
-  - **Uygulama:** `private.account_deletions`; saatlik BFF görevi (`/v1/cron/lifecycle`) fotoğraf dosyasını, verileri ve hesabı siler, e-postası olana "hesabınız silindi" gönderir. Talep ve vazgeçme denetim kaydına yazılır.
+  - **Nereden:** Mobil uygulama ve panelde "Profilim". Google Play'in istediği web sayfası: `motivera.app/hesap-silme`.
+  - **Sonrası:** Karttaki "Hesap aç" düğmesi kişiye yeni hesap açar (`members.invite`); roller yeniden atanır. Hesabı olmayan kişi onaylayıcı seçilmez. Hesabı silinen ya da işten ayrılan kişinin bekleyen onayları vekiline, yoksa yöneticisine geçer; geçecek kimse yoksa talep durur ve Firma Sahibi bilgilendirilir.
+  - **Uygulama:** `private.account_deletions`; saatlik BFF görevi (`/v1/cron/lifecycle`) fotoğraf dosyasını, verileri ve hesabı siler, "hesabınız silindi" e-postası, e-postası olmayana tek SMS gönderir (karar 2026-12-23). Talep ve vazgeçme denetim kaydına yazılır.
 - **Mobil API yolu:** Mobil uygulama veriye Supabase üzerinden (RLS korumalı) ve gerekli yerlerde BFF'teki versiyonlu uçlar (`/v1/...`) üzerinden erişir. Hangi işlemin hangi yoldan gittiği `docs/mobile/` içinde belirtilir.
 
 ---
@@ -640,6 +642,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 - **Yasal metinler, sürüm 1.3 (2026-12-22):** Kullanım Koşulları 5.5, Veri İşleme Sözleşmesi 8.1, Teslimat ve İade 3.5 ve Güven Merkezi, verinin kopyasının panelden indirildiğini anlatır; e-posta yolu yedek olarak kalır.
 - **Yasal metinler, sürüm 1.4 (2026-12-23):** Veri İşleme Sözleşmesi 4 ve 5.1, KVKK Aydınlatma Metni 3 ve Güven Merkezi destek erişimini anlatır.
 - **Yasal metinler, sürüm 1.5 (2026-12-23):** Sentry alt işleyen listesine (Kullanım Koşulları 5.4) ve ilgili metinlere eklendi. Kayıtlı tek firma Motivera'nın kendi test firması olduğu için 7.2 bildirimi gönderilmedi.
+- **Yasal metinler, sürüm 1.6 (2026-12-23):** "Hesap Silme" sayfası eklendi; Gizlilik Politikası 4 ve KVKK Aydınlatma Metni 6 buna göre güncellendi.
 - **Satın alma onayı:** Panelde ödeme formu, Mesafeli Satış Sözleşmesi ile Teslimat ve İade Koşulları onaylanmadan açılmaz (`checkoutSchema.acceptTerms`). Onaylanan sürüm (`TERMS_VERSION`) Polar ödeme oturumunun `terms_version` üst verisine yazılır; Polar bunu sipariş ve aboneliğe kopyalar. Migration gerekmez.
 
 ---

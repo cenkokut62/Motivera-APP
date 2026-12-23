@@ -610,9 +610,14 @@ export function createSupabaseLifecycleBackend(url: string, secretKey: string): 
     async dueAccounts() {
       const { data, error } = await admin.rpc("due_account_deletions");
       if (error) throw error;
-      return ((data ?? []) as { user_id: string; email: string | null; avatars: string[] }[]).map(
-        (r) => ({ userId: r.user_id, email: r.email, avatars: r.avatars }),
-      );
+      return (
+        (data ?? []) as {
+          user_id: string;
+          email: string | null;
+          phone: string | null;
+          avatars: string[];
+        }[]
+      ).map((r) => ({ userId: r.user_id, email: r.email, phone: r.phone, avatars: r.avatars }));
     },
     async deleteAccount(a) {
       if (a.avatars.length > 0) {
@@ -715,6 +720,30 @@ export function createSupabaseAccountsBackend(
       });
       if (error) return { error: { code: error.code ?? "unknown", message: error.message } };
       return { id: data as string };
+    },
+
+    async cardWithoutAccount(actorId, tenantId, employeeId) {
+      const { data, error } = await admin
+        .rpc("card_without_account", {
+          p_actor: actorId,
+          p_tenant_id: tenantId,
+          p_employee_id: employeeId,
+        })
+        .maybeSingle<{ email: string | null; phone: string | null; full_name: string }>();
+      if (error) throw error;
+      return data && { email: data.email, phone: data.phone, fullName: data.full_name };
+    },
+
+    async linkAccount(i) {
+      const { data, error } = await admin.rpc("link_employee_account", {
+        p_actor: i.actorId,
+        p_tenant_id: i.tenantId,
+        p_employee_id: i.employeeId,
+        p_user_id: i.userId,
+        p_new_account: i.newAccount,
+      });
+      if (error) throw error;
+      return data as "ok" | "taken" | "not_found";
     },
 
     async issueCode(actorId, tenantId, employeeId, codeHash) {
