@@ -1,5 +1,6 @@
 import {
   Alert,
+  Block,
   Button,
   Dialog,
   DialogContent,
@@ -9,8 +10,9 @@ import {
   Textarea,
   toast,
 } from "@motivera/ui";
-import { Check, X } from "lucide-react";
+import { Check, X } from "@motivera/ui/icons";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { ExpenseLinesView, isExpenseValue } from "./expense-lines";
@@ -84,21 +86,16 @@ export function ApprovalsPage() {
         />
       )}
       {items && items.length > 0 && (
-        <ul className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           {items.map((a) => (
-            <li
+            <Block
               key={a.id}
-              className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4"
-            >
-              <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="font-heading text-base font-semibold">{a.flow_name}</span>
-                  <span className="text-sm text-foreground-muted">
-                    {a.subject_name ?? "Talep eden belirtilmemiş"} ·{" "}
-                    {dateFmt.format(new Date(a.requested_at))}
-                  </span>
-                </div>
-                <div className="flex gap-2">
+              icon={MODULE_ICONS.talepler}
+              title={a.flow_name}
+              note={`${a.subject_name ?? "Talep eden belirtilmemiş"} · ${dateFmt.format(new Date(a.requested_at))}`}
+              bodyClassName="px-4 py-3"
+              action={
+                <>
                   <Button
                     variant="secondary"
                     onClick={() => setDeciding({ item: a, approve: false })}
@@ -110,9 +107,10 @@ export function ApprovalsPage() {
                     <Check />
                     Onayla
                   </Button>
-                </div>
-              </div>
-              {a.input && Object.keys(a.input).length > 0 && (
+                </>
+              }
+            >
+              {a.input && Object.keys(a.input).length > 0 ? (
                 <dl className="grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
                   {Object.entries(a.input).map(([k, v]) => (
                     <div key={k} className={isExpenseValue(v) ? "sm:col-span-2" : "flex gap-2"}>
@@ -121,10 +119,12 @@ export function ApprovalsPage() {
                     </div>
                   ))}
                 </dl>
+              ) : (
+                <p className="text-sm text-foreground-muted">Bu talebin formu boş.</p>
               )}
-            </li>
+            </Block>
           ))}
-        </ul>
+        </div>
       )}
       {deciding && (
         <DecideDialog

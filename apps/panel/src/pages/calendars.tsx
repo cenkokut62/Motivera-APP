@@ -20,8 +20,9 @@ import {
   TabsList,
   TabsTrigger,
   toast,
+  Rows,
 } from "@motivera/ui";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -183,7 +184,7 @@ function Calendars({ data, canManage, tenantId, onChanged }: Section) {
         />
       )}
       {data.calendars.length > 0 && (
-        <ul className="divide-y divide-border rounded-card border border-border bg-surface">
+        <Rows framed>
           {data.calendars.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
               <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -211,7 +212,7 @@ function Calendars({ data, canManage, tenantId, onChanged }: Section) {
               )}
             </li>
           ))}
-        </ul>
+        </Rows>
       )}
       {canManage && data.calendars.length > 0 && (
         <div>
@@ -447,7 +448,7 @@ function Exceptions({ data, canManage, tenantId, onChanged }: Section) {
           description="Resmi tatiller kendiliğinden geçerlidir; yalnızca farklı bir günü eklemeniz yeterli."
         />
       ) : (
-        <ul className="divide-y divide-border rounded-card border border-border bg-surface">
+        <Rows framed>
           {data.exceptions.map((x) => (
             <li key={x.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4">
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -472,7 +473,7 @@ function Exceptions({ data, canManage, tenantId, onChanged }: Section) {
               )}
             </li>
           ))}
-        </ul>
+        </Rows>
       )}
       {canManage && (
         <div>
@@ -642,7 +643,7 @@ function Holidays({ holidays }: { holidays: Holiday[] }) {
       {holidays.length === 0 ? (
         <EmptyState illustration="inbox" title="Kayıtlı resmi tatil yok" description="" />
       ) : (
-        <ul className="divide-y divide-border rounded-card border border-border bg-surface">
+        <Rows framed>
           {holidays.map((h) => (
             <li key={h.day} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4">
               <span className="min-w-0 flex-1 font-medium">{h.name}</span>
@@ -650,7 +651,7 @@ function Holidays({ holidays }: { holidays: Holiday[] }) {
               {h.half_day && <Badge tone="warning">Yarım gün</Badge>}
             </li>
           ))}
-        </ul>
+        </Rows>
       )}
     </section>
   );

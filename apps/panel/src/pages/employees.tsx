@@ -13,7 +13,8 @@ import {
   rangeFilter,
   toast,
 } from "@motivera/ui";
-import { FileSpreadsheet, ListPlus, Send, UserPlus } from "lucide-react";
+import { ListPlus, UserPlus } from "lucide-react";
+import { Send, Upload } from "@motivera/ui/icons";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { type PanelState, usePanel } from "../lib/panel";
@@ -307,19 +308,23 @@ export function EmployeesView({
               to={`${base}/${e.id}`}
               className="group flex min-w-56 items-center gap-3 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Avatar name={e.name} id={e.id} size={34} src={e.avatarUrl} />
+              <Avatar name={e.name} id={e.id} size={38} src={e.avatarUrl} />
               <span className="flex min-w-0 flex-col">
                 <span className="truncate font-medium text-foreground group-hover:underline">
                   {e.name}
                 </span>
-                <span className="truncate text-[0.8125rem] text-foreground-muted tabular-nums">
-                  {e.employeeNo}
-                  {e.title && ` · ${e.title}`}
-                </span>
+                {e.title && (
+                  <span className="truncate text-[0.8125rem] text-foreground-muted">{e.title}</span>
+                )}
               </span>
             </Link>
           );
         },
+      }),
+      h.accessor("employeeNo", {
+        header: "Sicil no",
+        sortFn: "alphanumeric",
+        cell: ({ getValue }) => <span className="tabular-nums">{getValue()}</span>,
       }),
       h.accessor("department", {
         header: "Departman",
@@ -473,7 +478,7 @@ export function EmployeesView({
               onClick={() => setImportOpen(true)}
               disabled={!org || !rows}
             >
-              <FileSpreadsheet />
+              <Upload />
               Excel'den aktar
             </Button>
           )}

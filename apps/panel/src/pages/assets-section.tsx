@@ -1,4 +1,4 @@
-import { Badge, EmptyState } from "@motivera/ui";
+import { Badge, EmptyState, Rows } from "@motivera/ui";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 
@@ -32,7 +32,7 @@ export function AssetsSection({ employeeId }: { employeeId: string }) {
   if (rows === undefined) return <p className="text-sm text-foreground-muted">Yükleniyor…</p>;
   if (rows.length === 0) return <EmptyState title="Bu kişiye zimmetlenmiş eşya yok" />;
   return (
-    <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-background">
+    <Rows framed>
       {rows.map((r) => (
         <li
           key={r.assignment_id}
@@ -58,7 +58,7 @@ export function AssetsSection({ employeeId }: { employeeId: string }) {
           )}
         </li>
       ))}
-    </ul>
+    </Rows>
   );
 }
 
@@ -76,7 +76,7 @@ export function OpenAssetsNotice({ employeeId }: { employeeId: string }) {
   }, [employeeId]);
   if (open === 0) return null;
   return (
-    <p role="status" className="rounded-card border border-border bg-background px-4 py-3 text-sm">
+    <p role="status" className="framed px-4 py-3 text-sm">
       Bu kişi ayrıldı ama üzerinde {open} zimmetli eşya var. Zimmet sekmesinden iade alın.
     </p>
   );

@@ -11,7 +11,12 @@ import {
   SelectTrigger,
   SelectValue,
   toast,
+  Block,
+  IconTile,
+  Row,
+  Rows,
 } from "@motivera/ui";
+import { ChartColumn } from "@motivera/ui/icons";
 import { useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -184,44 +189,44 @@ export function SavedReports({
   }
 
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="font-heading text-base font-semibold">Kayıtlı raporlarım</h2>
-      <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-background">
-        {items.map((r) => (
-          <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-            <span className="flex min-w-0 flex-1 basis-56 flex-col">
-              <span className="text-sm font-medium break-words">{r.name}</span>
-              <span className="text-xs text-foreground-muted">
-                {[titleOf(r.report), filterText(r)].filter(Boolean).join(" · ")}
+    <>
+      <Block title="Kayıtlı raporlarım" icon={ChartColumn}>
+        <Rows>
+          {items.map((r) => (
+            <Row
+              key={r.id}
+              lead={<IconTile icon={ChartColumn} />}
+              title={r.name}
+              detail={[titleOf(r.report), filterText(r)].filter(Boolean).join(" · ")}
+            >
+              <span className="w-44">
+                <ScheduleSelect
+                  aria-label={`${r.name}: hatırlatma`}
+                  value={r.schedule}
+                  disabled={r.period === "custom"}
+                  onChange={(s) => void reschedule(r, s)}
+                />
               </span>
-            </span>
-            <span className="w-44">
-              <ScheduleSelect
-                aria-label={`${r.name}: hatırlatma`}
-                value={r.schedule}
-                disabled={r.period === "custom"}
-                onChange={(s) => void reschedule(r, s)}
-              />
-            </span>
-            <Button
-              size="sm"
-              variant="secondary"
-              aria-label={`${r.name}: aç`}
-              onClick={() => onOpen(r)}
-            >
-              Aç
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              aria-label={`${r.name}: sil`}
-              onClick={() => setRemoving(r)}
-            >
-              Sil
-            </Button>
-          </li>
-        ))}
-      </ul>
+              <Button
+                size="sm"
+                variant="secondary"
+                aria-label={`${r.name}: aç`}
+                onClick={() => onOpen(r)}
+              >
+                Aç
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-label={`${r.name}: sil`}
+                onClick={() => setRemoving(r)}
+              >
+                Sil
+              </Button>
+            </Row>
+          ))}
+        </Rows>
+      </Block>
       <ConfirmDialog
         open={removing !== null}
         onOpenChange={(o) => !o && setRemoving(null)}
@@ -232,6 +237,6 @@ export function SavedReports({
         tone="danger"
         onConfirm={() => removing && void remove(removing)}
       />
-    </section>
+    </>
   );
 }

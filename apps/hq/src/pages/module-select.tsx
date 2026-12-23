@@ -17,8 +17,9 @@ import {
   cn,
   controlClass,
   toast,
+  Rows,
 } from "@motivera/ui";
-import { ChevronDown, X } from "lucide-react";
+import { ChevronDown, X } from "@motivera/ui/icons";
 import { type KeyboardEvent, useId, useMemo, useRef, useState } from "react";
 
 const fold = (s: string) => s.toLocaleLowerCase("tr-TR");
@@ -201,7 +202,7 @@ export function ModuleSelect({
       )}
 
       {chosen.length > 0 && (
-        <ul className="flex flex-col divide-y divide-border/70 rounded-card ring-1 ring-border">
+        <Rows framed>
           {chosen.map((m) => {
             const on = m.features.filter((f) => value.includes(f));
             return (
@@ -246,7 +247,7 @@ export function ModuleSelect({
               </li>
             );
           })}
-        </ul>
+        </Rows>
       )}
     </div>
   );

@@ -1,5 +1,6 @@
 import { changePasswordSchema } from "@motivera/shared";
 import {
+  type AnimatedIcon,
   Avatar,
   Button,
   Input,
@@ -13,7 +14,10 @@ import {
   Turnstile,
   type TurnstileHandle,
   toast,
+  Block,
+  blockBodyClass,
 } from "@motivera/ui";
+import { KeyRound, Phone } from "@motivera/ui/icons";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { TURNSTILE_SITE_KEY, bffPost, supabase } from "../lib/supabase";
@@ -46,15 +50,21 @@ const firstOf = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?
 
 const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
 
-function Panel({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+function Panel({
+  title,
+  note,
+  icon,
+  children,
+}: {
+  title: string;
+  note?: string;
+  icon: AnimatedIcon;
+  children: ReactNode;
+}) {
   return (
-    <section className="flex flex-col gap-4 rounded-card border border-border bg-background p-5 sm:p-6">
-      <div className="flex flex-col gap-1">
-        <h2 className="font-heading text-base font-semibold">{title}</h2>
-        {note && <p className="text-sm text-foreground-muted">{note}</p>}
-      </div>
+    <Block title={title} note={note} icon={icon} bodyClassName={blockBodyClass}>
       {children}
-    </section>
+    </Block>
   );
 }
 
@@ -103,7 +113,7 @@ export function ProfilePage({
     <Page title="Profilim" description="Kendi bilgileriniz ve hesabınız.">
       <div className="grid items-start gap-4 xl:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-4">
-          <section className="flex items-center gap-4 rounded-card border border-border bg-background p-5 sm:p-6">
+          <section className="flex items-center gap-4 framed p-5 sm:p-6">
             <Avatar name={name} id={card?.id ?? panel.userId} size={64} src={avatar} />
             <div className="flex min-w-0 flex-col gap-0.5">
               <p className="truncate font-heading text-lg font-semibold">{name}</p>
@@ -187,7 +197,11 @@ function PasswordForm() {
   }
 
   return (
-    <Panel title="Şifremi değiştir" note="Panel ve mobil uygulamada aynı şifreyi kullanırsınız.">
+    <Panel
+      icon={KeyRound}
+      title="Şifremi değiştir"
+      note="Panel ve mobil uygulamada aynı şifreyi kullanırsınız."
+    >
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
         {alert && <FormAlert>{alert}</FormAlert>}
         <Field label="Mevcut şifre" error={errors.currentPassword}>
@@ -274,7 +288,11 @@ function EmergencyForm({ card }: { card: OwnCard }) {
   }
 
   return (
-    <Panel title="Acil durum kişisi" note="Adı, yakınlığı ve telefonu birlikte girilir.">
+    <Panel
+      icon={Phone}
+      title="Acil durum kişisi"
+      note="Adı, yakınlığı ve telefonu birlikte girilir."
+    >
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
         {error && <FormAlert>{error}</FormAlert>}
         <div className="grid gap-4 sm:grid-cols-2">

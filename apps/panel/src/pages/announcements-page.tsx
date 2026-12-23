@@ -1,6 +1,7 @@
 import {
   Alert,
   Badge,
+  Block,
   Button,
   ConfirmDialog,
   cn,
@@ -12,8 +13,9 @@ import {
   Page,
   Switch,
   toast,
+  Rows,
 } from "@motivera/ui";
-import { Plus } from "lucide-react";
+import { Megaphone, Plus, Settings } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -119,6 +121,8 @@ export function AnnouncementsPage() {
     load();
   }
 
+  const unread = mine?.filter((a) => !a.read_at).length ?? 0;
+
   return (
     <Page
       title="Duyurular"
@@ -138,46 +142,57 @@ export function AnnouncementsPage() {
       ) : mine.length === 0 ? (
         <EmptyState title="Henüz duyuru yok" />
       ) : (
-        <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-background">
-          {mine.map((a) => (
-            <li key={a.id}>
-              <button
-                type="button"
-                onClick={() => void open(a)}
-                className="flex w-full items-center gap-4 px-4 py-3 text-left hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
-              >
-                <AnnouncementCover kind={a.kind} className="w-28 shrink-0 rounded-md sm:w-36" />
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="text-xs font-medium text-foreground-muted">
-                    {KIND_LABEL[asKind(a.kind)]}
+        <Block
+          title="Size gönderilenler"
+          icon={Megaphone}
+          note={unread > 0 ? `${unread} yeni duyuru` : undefined}
+        >
+          <Rows>
+            {mine.map((a) => (
+              <li key={a.id}>
+                <button
+                  type="button"
+                  onClick={() => void open(a)}
+                  className="flex w-full items-center gap-4 rounded-control p-2.5 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                >
+                  <AnnouncementCover kind={a.kind} className="w-28 shrink-0 rounded-md sm:w-36" />
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="text-xs font-medium text-foreground-muted">
+                      {KIND_LABEL[asKind(a.kind)]}
+                    </span>
+                    <span className={a.read_at ? "text-sm" : "text-sm font-semibold"}>
+                      {a.title}
+                    </span>
+                    <span className="text-xs text-foreground-muted">
+                      {dateFmt.format(new Date(a.published_at))}
+                    </span>
                   </span>
-                  <span className={a.read_at ? "text-sm" : "text-sm font-semibold"}>{a.title}</span>
-                  <span className="text-xs text-foreground-muted">
-                    {dateFmt.format(new Date(a.published_at))}
-                  </span>
-                </span>
-                {a.require_ack && !a.acked_at ? (
-                  <Badge>Onayınız bekleniyor</Badge>
-                ) : !a.read_at ? (
-                  <Badge>Yeni</Badge>
-                ) : null}
-              </button>
-            </li>
-          ))}
-        </ul>
+                  {a.require_ack && !a.acked_at ? (
+                    <Badge>Onayınız bekleniyor</Badge>
+                  ) : !a.read_at ? (
+                    <Badge>Yeni</Badge>
+                  ) : null}
+                </button>
+              </li>
+            ))}
+          </Rows>
+        </Block>
       )}
 
       {manage && (
-        <section className="flex flex-col gap-3">
-          <h2 className="font-heading text-base font-semibold">Yönetim</h2>
+        <Block
+          title="Duyuru yönetimi"
+          icon={Settings}
+          note="Taslaklar, zamanlananlar ve kimin okuduğu"
+        >
           {managed.length === 0 ? (
-            <p className="text-sm text-foreground-muted">Henüz duyuru hazırlamadınız.</p>
+            <p className="p-3 text-sm text-foreground-muted">Henüz duyuru hazırlamadınız.</p>
           ) : (
-            <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-background">
+            <Rows>
               {managed.map((a) => (
                 <li
                   key={a.id}
-                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                  className="flex flex-wrap items-center justify-between gap-3 px-2.5 py-2.5"
                 >
                   <span className="flex min-w-0 items-center gap-3">
                     <AnnouncementCover kind={a.kind} className="w-20 shrink-0 rounded-md" />
@@ -256,9 +271,9 @@ export function AnnouncementsPage() {
                   </span>
                 </li>
               ))}
-            </ul>
+            </Rows>
           )}
-        </section>
+        </Block>
       )}
 
       {scheduling && (

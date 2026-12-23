@@ -175,8 +175,8 @@
       font-size: 21px;
     }
   }
-  /* Lucide's default weight only; an icon with its own strokeWidth keeps it. */
-  .lucide[stroke-width="2"] {
+  /* The icon sets' default weight only; an icon with its own strokeWidth keeps it. */
+  svg[stroke-width="2"] {
     stroke-width: 1.75;
   }
   :focus-visible {
@@ -222,6 +222,16 @@
   .mv-sheet[data-state="closed"] {
     animation: mv-sheet-out calc(var(--duration-panel) * 0.7) ease-in forwards;
   }
+}
+
+/* Grey frame around a white body, for a card without a header of its own (Block has one). */
+@utility framed {
+  border: 0.5rem solid var(--card);
+  border-radius: var(--radius-shell);
+  background: var(--background) padding-box;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent),
+    0 0 0 1px var(--border);
 }
 
 @keyframes mv-wave {

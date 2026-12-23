@@ -9,7 +9,7 @@ import {
   parsePhoneNumberFromString,
 } from "libphonenumber-js/min";
 import TR_FLAG from "country-flag-icons/string/3x2/TR";
-import { Check, ChevronDown, Search } from "lucide-react";
+import { Check, ChevronDown, Search } from "../icons";
 import { type ComponentProps, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "../lib";
 import { Input } from "./input";

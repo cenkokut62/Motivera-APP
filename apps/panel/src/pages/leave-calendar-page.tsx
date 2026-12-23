@@ -1,5 +1,5 @@
-import { Button, EmptyState, Page } from "@motivera/ui";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Block, Button, EmptyState, Page } from "@motivera/ui";
+import { CalendarDays, ChevronLeft, ChevronRight } from "@motivera/ui/icons";
 import { useEffect, useMemo, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -45,25 +45,30 @@ export function LeaveCalendarPage() {
 
   return (
     <Page title="İzin takvimi" description="Görebildiğiniz çalışanların izinleri.">
-      <div className="flex items-center gap-2">
-        <Button size="sm" variant="secondary" aria-label="Önceki ay" onClick={() => step(-1)}>
-          <ChevronLeft />
-        </Button>
-        <span className="min-w-36 text-center text-sm font-medium capitalize">
-          {monthFmt.format(new Date(cur.y, cur.m, 1))}
-        </span>
-        <Button size="sm" variant="secondary" aria-label="Sonraki ay" onClick={() => step(1)}>
-          <ChevronRight />
-        </Button>
-      </div>
-      {error ? (
-        <p className="text-sm text-danger">İzin takvimi yüklenemedi.</p>
-      ) : rows === undefined ? (
-        <p className="text-sm text-foreground-muted">Yükleniyor…</p>
-      ) : people.length === 0 ? (
-        <EmptyState title="Bu ay izinde kimse yok" />
-      ) : (
-        <div className="overflow-x-auto rounded-card border border-border bg-background">
+      <Block
+        title={<span className="capitalize">{monthFmt.format(new Date(cur.y, cur.m, 1))}</span>}
+        icon={CalendarDays}
+        note="Dolu: onaylı izin · açık renk: yarım gün ya da saatlik · kesik çizgili: onay bekliyor"
+        action={
+          <>
+            {" "}
+            <Button size="sm" variant="secondary" aria-label="Önceki ay" onClick={() => step(-1)}>
+              <ChevronLeft />
+            </Button>
+            <Button size="sm" variant="secondary" aria-label="Sonraki ay" onClick={() => step(1)}>
+              <ChevronRight />
+            </Button>
+          </>
+        }
+        bodyClassName="overflow-x-auto [scrollbar-width:thin]"
+      >
+        {error ? (
+          <p className="p-3 text-sm text-danger">İzin takvimi yüklenemedi.</p>
+        ) : rows === undefined ? (
+          <p className="p-3 text-sm text-foreground-muted">Yükleniyor…</p>
+        ) : people.length === 0 ? (
+          <EmptyState title="Bu ay izinde kimse yok" />
+        ) : (
           <table className="w-full border-collapse text-[0.75rem]">
             <thead>
               <tr>
@@ -98,11 +103,8 @@ export function LeaveCalendarPage() {
               ))}
             </tbody>
           </table>
-        </div>
-      )}
-      <p className="text-[0.75rem] text-foreground-muted">
-        Dolu: onaylı izin · açık renk: yarım gün ya da saatlik · kesik çizgili: onay bekliyor.
-      </p>
+        )}
+      </Block>
     </Page>
   );
 }

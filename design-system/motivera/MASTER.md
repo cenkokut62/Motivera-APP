@@ -108,7 +108,7 @@ Kurallar:
 
 ## 7. İkon ve görsel
 
-- Tek ikon seti (lucide), çizgi stili, 1.75px kalınlık, 18/20px. Emoji ikon, "Sparkles" ve anlam taşımayan süs ikonu yasak.
+- **Tek ikon seti (karar 2026-12-23):** animate-ui'nin hareketli lucide ikonları, `@motivera/ui/icons`. Yeni ikon `https://animate-ui.com/r/icons-lucide-<ad>.json` kaynağından olduğu gibi alınır, elle çizilmez. Sette karşılığı olmayan ikon `lucide-react`'ten alınır. Çizgi stili, 1.75px kalınlık, 18/20px. İkon yalnızca üzerine gelinen düğme, satır, sekme ya da kart başlığında bir kez oynar; hareket `AnimateIcon` ile gelir ve hareketi azalt ayarında durur. Emoji ikon, "Sparkles" ve anlam taşımayan süs ikonu yasak.
 - **İkon kullanımı (karar 2026-12-23):** Panellerde her modülün, göstergenin ve durumun ikonu vardır; blok başlığı, gösterge ve liste satırı ikonuyla gösterilir. Bir modülün ikonu tektir: menüde neyse her sayfada odur (panel: `apps/panel/src/lib/module-icons.ts`). İkon metnin yanında durur, onun yerine geçmez ve `aria-hidden` olur.
 - İkon zemini `IconTile` ile çizilir. Yuvarlak ve beyazdır, ikon siyahtır. Ton anlam taşır: `accent` blok başlığı ve gösterge, `neutral` sıradan satır, `success` / `warning` / `danger` yalnızca durum.
 - **İllüstrasyon (karar 2026-12-23):** Karşılama alanında (`Page` bileşeninin `illustration` özelliği, yalnızca başlangıç sayfaları) ve boş ya da "her şey yolunda" durumlarında kullanılır. Bir blokta en fazla bir tane; dolu listenin yanına konmaz. Karşılama kartı sıradan karttır: mor zemin ve gradyan yok, telefonda çizim gizlenir.
@@ -121,7 +121,8 @@ Kurallar:
 - shadcn bileşenleri varsayılan haliyle bırakılmaz: renk, köşe, yoğunluk bu dosyadaki token'lara bağlanır.
 - Birincil buton sayfada en fazla bir tane. İkincil: kenarlıklı nötr. Tehlikeli eylem: `--danger` + onay diyaloğu.
 - **Onay diyaloğu (`ConfirmDialog`, karar 2026-12-17):** Başlık bir sorudur ("… silinsin mi?", "… açılsın mı?"). Sonuçlar "Ne olacak" altında kısa maddelerle yazılır, paragraf yazılmaz. Gerekçe veya hukuki dayanak ayrı bir not satırıdır. Kişisel veriyi açan, veri silen veya personele gösterilecek metni yayınlayan işlemlerde "Okudum, anladım" kutusu işaretlenmeden düğme çalışmaz. Düğme fiil söyler ("Alanı sil", "Firmada aç"); "Tamam", "Evet" kullanılmaz.
-- Tablo: yapışkan başlık, satır üzerine gelince `--surface-muted`, seçili satır `--accent-soft`, sayılar sağa hizalı.
+- **Kart (`Block`, karar 2026-12-23):** Gri çerçeve içinde beyaz gövde. Başlık satırında ikon, başlık, kısa açıklama ve işlem düğmeleri durur; gövdede satırlar, form ya da metin. Bölüm başlığı kartın dışına yazılmaz. Satırlar `Rows` + `Row` ile çizilir: çizgi yok, üzerine gelinen satıra zemin kayarak gelir. Başlığı olmayan tek kart `framed` sınıfını alır; kart içindeki küçük kutular düz kenarlıklıdır.
+- **Tablo:** Liste ve süzme gereken yerde `DataTable`, düz raporda `TableFrame`. Gri çerçeve, beyaz gövde, gri ve yuvarlak köşeli başlık satırı, ince satır çizgisi; başlık yapışkan, satır üzerine gelince `--surface-muted`, seçili satır `--accent-soft`, sayılar sağa hizalı.
 - Boş durum: `EmptyState` bileşeni. Token renkli marka SVG illüstrasyonu (people, search, roles, inbox, clear, firms, day; yenisi aynı dille çizilir), kısa başlık, bir açıklama cümlesi, en fazla bir eylem (sayfada zaten ana düğme varsa ikincil). İllüstrasyonun bir katmanı yavaşça süzülür; `prefers-reduced-motion` açıkken durur.
 - Örnek veri gerçekçi Türkçe: "Ayşe Demir — Kurumsal Satış, İstanbul Merkez", "Maaş avansı · 7.500,00 ₺ · Yönetici onayında".
 

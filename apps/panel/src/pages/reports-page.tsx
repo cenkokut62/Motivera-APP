@@ -8,7 +8,11 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Block,
+  blockBodyClass,
+  TableFrame,
 } from "@motivera/ui";
+import { ChartColumn } from "@motivera/ui/icons";
 import type { PermissionKey } from "@motivera/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
@@ -228,7 +232,7 @@ export function ReportsPage() {
       description="Hazır tablolar. Ekranda önizleyin, Excel'de açılan CSV olarak indirin."
     >
       {mine.length === 0 ? (
-        <p className="rounded-card border border-border bg-background px-4 py-6 text-sm text-foreground-muted">
+        <p className="framed px-4 py-6 text-sm text-foreground-muted">
           Görebileceğiniz bir rapor yok. Raporlar, ilgili bilgiyi görme yetkisi olanlara açılır.
         </p>
       ) : (
@@ -316,38 +320,42 @@ function ReportCard({
     c[2] ? c[2](row[c[0]]) : (row[c[0]] ?? "");
 
   return (
-    <section
+    <Block
       ref={card}
-      className="flex scroll-mt-20 flex-col gap-3 rounded-card border border-border bg-background p-4"
+      icon={ChartColumn}
+      title={
+        <>
+          {report.title}
+          {view && <span className="font-normal text-foreground-muted"> · {view.name}</span>}
+        </>
+      }
+      note={report.about}
+      action={
+        <>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="ghost" disabled={badRange} onClick={() => setSaving(true)}>
+              Kaydet
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={!shown?.length}
+              onClick={() =>
+                shown &&
+                downloadCsv(
+                  report.file,
+                  report.columns.map((c) => c[1]),
+                  shown.map((r) => report.columns.map((c) => cell(r, c))),
+                )
+              }
+            >
+              CSV indir
+            </Button>
+          </div>
+        </>
+      }
+      className="scroll-mt-20"
+      bodyClassName={blockBodyClass}
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex max-w-xl flex-col gap-0.5">
-          <h2 className="font-heading text-base font-semibold">
-            {report.title}
-            {view && <span className="font-normal text-foreground-muted"> · {view.name}</span>}
-          </h2>
-          <p className="text-sm text-foreground-muted">{report.about}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="ghost" disabled={badRange} onClick={() => setSaving(true)}>
-            Kaydet
-          </Button>
-          <Button
-            variant="secondary"
-            disabled={!shown?.length}
-            onClick={() =>
-              shown &&
-              downloadCsv(
-                report.file,
-                report.columns.map((c) => c[1]),
-                shown.map((r) => report.columns.map((c) => cell(r, c))),
-              )
-            }
-          >
-            CSV indir
-          </Button>
-        </div>
-      </div>
       <div className="flex flex-wrap gap-3">
         {report.range && (
           <Field label="Dönem" className="w-full sm:w-40">
@@ -448,30 +456,26 @@ function ReportCard({
         <p className="text-sm text-foreground-muted">Bu filtreye uyan satır yok.</p>
       ) : (
         <>
-          <div className="overflow-auto rounded-card border border-border">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-surface text-xs text-foreground-muted">
-                <tr>
+          <TableFrame label={`${report.title} tablosu`} caption={report.title}>
+            <thead>
+              <tr>
+                {report.columns.map((c) => (
+                  <th key={c[0]} scope="col">
+                    {c[1]}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {shown.slice(0, 8).map((r, i) => (
+                <tr key={i}>
                   {report.columns.map((c) => (
-                    <th key={c[0]} className="whitespace-nowrap px-3 py-2 font-medium">
-                      {c[1]}
-                    </th>
+                    <td key={c[0]}>{String(cell(r, c))}</td>
                   ))}
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {shown.slice(0, 8).map((r, i) => (
-                  <tr key={i}>
-                    {report.columns.map((c) => (
-                      <td key={c[0]} className="whitespace-nowrap px-3 py-2">
-                        {String(cell(r, c))}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </TableFrame>
           <p className="text-xs text-foreground-muted">
             {shown.length} satır
             {shown.length > 8 ? ", ilk 8 tanesi gösteriliyor; tamamı CSV'de" : ""}
@@ -498,6 +502,6 @@ function ReportCard({
           }}
         />
       )}
-    </section>
+    </Block>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 
-import { Check } from "lucide-react";
-import { DropdownMenu as Menu } from "radix-ui";
+import { Check } from "../icons";
+import { AnimateIcon } from "@animate-ui/react/icons";
+import { DropdownMenu as Menu } from "@animate-ui/react/primitives/radix-ui/dropdown-menu";
 import type { ComponentProps } from "react";
 import { cn } from "../lib";
 
@@ -10,7 +11,7 @@ export const DropdownMenuTrigger = Menu.Trigger;
 export const DropdownMenuGroup = Menu.Group;
 
 const panel =
-  "mv-pop z-50 min-w-48 overflow-hidden rounded-card border border-border bg-background p-1 text-foreground shadow-(--shadow-pop)";
+  "z-50 min-w-48 overflow-hidden rounded-card border border-border bg-background p-1 text-foreground shadow-(--shadow-pop)";
 
 export function DropdownMenuContent({
   className,
@@ -34,14 +35,17 @@ export function DropdownMenuItem({
   ...props
 }: ComponentProps<typeof Menu.Item> & { tone?: "danger" }) {
   return (
-    <Menu.Item
-      className={cn(
-        item,
-        tone === "danger" && "text-danger data-[highlighted]:bg-danger/[0.07] [&_svg]:text-danger",
-        className,
-      )}
-      {...props}
-    />
+    <AnimateIcon animateOnHover asChild>
+      <Menu.Item
+        className={cn(
+          item,
+          tone === "danger" &&
+            "text-danger data-[highlighted]:bg-danger/[0.07] [&_svg]:text-danger",
+          className,
+        )}
+        {...props}
+      />
+    </AnimateIcon>
   );
 }
 

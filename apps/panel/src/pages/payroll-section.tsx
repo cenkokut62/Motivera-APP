@@ -1,3 +1,4 @@
+import { Landmark } from "lucide-react";
 import {
   PAY_TYPES,
   type PayType,
@@ -21,8 +22,10 @@ import {
   SelectTrigger,
   SelectValue,
   toast,
+  Block,
+  blockBodyClass,
 } from "@motivera/ui";
-import { Eye, EyeOff, Lock, LockOpen, Plus, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Lock, LockOpen, Plus, Trash2 } from "@motivera/ui/icons";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -130,30 +133,22 @@ export function PayrollSection({
     );
 
   return (
-    <section
+    <Block
       id="ucret-ve-banka"
-      aria-labelledby="ucret-ve-banka-title"
-      className="scroll-mt-6 rounded-card border border-border bg-background p-5 sm:p-6"
-    >
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h2
-            id="ucret-ve-banka-title"
-            className="font-heading text-lg font-semibold tracking-[-0.01em]"
-          >
-            Ücret ve banka
-          </h2>
-          <p className="text-sm text-foreground-muted">
-            Şifreli saklanır, maskeli görünür. Açık değeri görmek denetim kaydına yazılır.
-          </p>
-        </div>
-        {info.enabled && canSwitch && (
+      title="Ücret ve banka"
+      icon={Landmark}
+      note="Şifreli saklanır, maskeli görünür. Açık değeri görmek denetim kaydına yazılır."
+      action={
+        info.enabled &&
+        canSwitch && (
           <Button type="button" variant="ghost" size="sm" onClick={() => setDialog("off")}>
             Firmada kapat
           </Button>
-        )}
-      </div>
-
+        )
+      }
+      className="scroll-mt-6"
+      bodyClassName={blockBodyClass}
+    >
       {!info.enabled ? (
         <Alert tone="info" title="Bu firmada kapalı">
           <span className="flex flex-col items-start gap-3">
@@ -293,7 +288,7 @@ export function PayrollSection({
         tenantId={panel.tenantId}
         onSaved={() => panel.refresh()}
       />
-    </section>
+    </Block>
   );
 }
 

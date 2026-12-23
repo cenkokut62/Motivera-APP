@@ -1,3 +1,4 @@
+import { LockKeyholeOpen } from "@motivera/ui/icons";
 import type { AuditRow, SupportAccess } from "@motivera/shared";
 import {
   Alert,
@@ -9,6 +10,8 @@ import {
   Input,
   Textarea,
   toast,
+  Block,
+  blockBodyClass,
 } from "@motivera/ui";
 import { SupportSessions } from "@motivera/ui/support-access";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -63,29 +66,25 @@ export function SupportAccessCard({
   }, [load, hq.revision]);
 
   return (
-    <section
-      aria-labelledby="destek-erisimi"
-      className="flex flex-col gap-4 rounded-card border border-border bg-background p-5 sm:p-6"
-    >
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <div className="flex flex-col gap-1">
-          <h2 id="destek-erisimi" className="font-heading text-base font-semibold">
-            Destek erişimi
-          </h2>
-          {data && (
-            <p className="text-sm text-foreground-muted">
-              {data.until
-                ? `Firma erişimi açtı, ${untilFmt.format(new Date(data.until))} tarihine kadar girilebilir.`
-                : "Firma erişimi açmamış. Panelinde Yönetim > Destek erişimi sayfasından açabilir."}
-            </p>
-          )}
-        </div>
-        {data?.until && hq.permissions.has("hq.tenants.access") && (
+    <Block
+      title="Destek erişimi"
+      icon={LockKeyholeOpen}
+      note={
+        data &&
+        (data.until
+          ? `Firma erişimi açtı, ${untilFmt.format(new Date(data.until))} tarihine kadar girilebilir.`
+          : "Firma erişimi açmamış. Panelinde Yönetim > Destek erişimi sayfasından açabilir.")
+      }
+      action={
+        data?.until &&
+        hq.permissions.has("hq.tenants.access") && (
           <Button size="sm" onClick={() => setAsking(true)}>
             Panele gir
           </Button>
-        )}
-      </div>
+        )
+      }
+      bodyClassName={blockBodyClass}
+    >
       {data === null && (
         <Alert title="Destek erişimi yüklenemedi">
           Bağlantınızı kontrol edip sayfayı yenileyin.
@@ -104,7 +103,7 @@ export function SupportAccessCard({
           />
         )}
       </Dialog>
-    </section>
+    </Block>
   );
 }
 

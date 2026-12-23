@@ -1,6 +1,6 @@
 import { GlobalSearch, type GlobalSearchItem, useSearchRecords } from "@motivera/ui";
 import { SupportContext } from "@motivera/ui/support";
-import { LifeBuoy, Workflow } from "lucide-react";
+import { Headphones, Zap } from "@motivera/ui/icons";
 import { useCallback, useContext, useMemo } from "react";
 import { useNavigate } from "react-router";
 import { MODULE_ICONS } from "../lib/module-icons";
@@ -46,7 +46,7 @@ async function loadFlows(panel: PanelState): Promise<GlobalSearchItem[]> {
     key: `flow-${f.id}`,
     group: "Akışlar",
     label: f.name as string,
-    icon: <Workflow />,
+    icon: <Zap />,
     to: `/${panel.slug}/akislar/${f.id}`,
   }));
 }
@@ -77,7 +77,7 @@ export function PanelSearch({ panel, pages }: { panel: PanelState; pages: Global
         group: "Destek kayıtları",
         label: t.subject,
         detail: `#${t.number}`,
-        icon: <LifeBuoy />,
+        icon: <Headphones />,
         to: `/${panel.slug}/destek/${t.id}`,
       })),
     ],

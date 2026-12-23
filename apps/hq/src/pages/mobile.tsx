@@ -1,4 +1,15 @@
-import { Alert, Button, Field, Input, Page, PhoneInput, toast } from "@motivera/ui";
+import { Send, Smartphone } from "@motivera/ui/icons";
+import {
+  Alert,
+  Button,
+  Field,
+  Input,
+  Page,
+  PhoneInput,
+  toast,
+  Block,
+  blockBodyClass,
+} from "@motivera/ui";
 import { type FormEvent, useEffect, useState } from "react";
 import { useHq } from "../lib/hq";
 import { bffPost, supabase } from "../lib/supabase";
@@ -93,17 +104,15 @@ function PlatformForm({ row }: { row: Row }) {
   }
 
   return (
-    <form
+    <Block
+      as="form"
       noValidate
       onSubmit={onSubmit}
-      className="flex flex-col gap-4 rounded-card border border-border bg-background p-5 sm:p-6"
+      title={LABEL[row.platform]}
+      icon={Smartphone}
+      note={<>Son değişiklik {dateFmt.format(new Date(updatedAt))}</>}
+      bodyClassName={blockBodyClass}
     >
-      <div className="flex flex-col gap-1">
-        <h2 className="font-heading text-base font-semibold">{LABEL[row.platform]}</h2>
-        <p className="text-sm text-foreground-muted">
-          Son değişiklik {dateFmt.format(new Date(updatedAt))}
-        </p>
-      </div>
       {errors.form && <Alert>{errors.form}</Alert>}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Minimum sürüm" hint="Altı açılmaz" error={errors.min}>
@@ -141,7 +150,7 @@ function PlatformForm({ row }: { row: Row }) {
       <Button type="submit" disabled={busy} className="self-end">
         {busy ? "Kaydediliyor…" : "Kaydet"}
       </Button>
-    </form>
+    </Block>
   );
 }
 
@@ -190,18 +199,15 @@ function TestSmsForm() {
   }
 
   return (
-    <form
+    <Block
+      as="form"
       noValidate
       onSubmit={onSubmit}
-      className="flex flex-col gap-4 rounded-card border border-border bg-background p-5 sm:p-6"
+      title="SMS gönderimini dene"
+      icon={Send}
+      note="Yazdığınız numaraya sabit bir deneme mesajı gider. Gönderici adını, API bilgilerini ve bakiyeyi birlikte sınar. Her gönderim İleti Merkezi bakiyesinden düşer."
+      bodyClassName={blockBodyClass}
     >
-      <div className="flex flex-col gap-1">
-        <h2 className="font-heading text-base font-semibold">SMS gönderimini dene</h2>
-        <p className="text-sm text-foreground-muted">
-          Yazdığınız numaraya sabit bir deneme mesajı gider. Gönderici adını, API bilgilerini ve
-          bakiyeyi birlikte sınar. Her gönderim İleti Merkezi bakiyesinden düşer.
-        </p>
-      </div>
       <div className="flex flex-wrap items-end gap-3">
         <Field label="Alıcı numarası" error={error} className="min-w-64 flex-1">
           {(p) => (
@@ -220,6 +226,6 @@ function TestSmsForm() {
           {busy ? "Gönderiliyor…" : "Deneme SMS'i gönder"}
         </Button>
       </div>
-    </form>
+    </Block>
   );
 }

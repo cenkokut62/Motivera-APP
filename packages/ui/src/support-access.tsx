@@ -6,9 +6,10 @@ import {
   auditDetail,
   foldAudit,
 } from "@motivera/shared";
-import { ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { ChevronDown } from "./icons";
+import { type ComponentProps, useState } from "react";
 import { Badge } from "./components/badge";
+import { Rows } from "./components/overview";
 import { cn } from "./lib";
 
 const dayFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
@@ -26,18 +27,19 @@ export function SupportSessions({
   if (sessions.length === 0)
     return <p className="text-sm text-foreground-muted">Destek ekibi bu panele henüz girmedi.</p>;
   return (
-    <ul className="divide-y divide-border">
+    <Rows>
       {sessions.map((s) => (
         <Session key={s.id} session={s} loadEntries={loadEntries} />
       ))}
-    </ul>
+    </Rows>
   );
 }
 
 function Session({
   session: s,
   loadEntries,
-}: {
+  ...row
+}: ComponentProps<"li"> & {
   session: SupportSessionInfo;
   loadEntries: (id: string) => Promise<AuditRow[] | null>;
 }) {
@@ -53,12 +55,12 @@ function Session({
   }
 
   return (
-    <li className="py-1">
+    <li {...row} className="relative py-1">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => void toggle()}
-        className="flex w-full items-start gap-3 rounded-control px-2 py-3 text-left transition-colors duration-(--duration-micro) hover:bg-surface-muted"
+        className="flex w-full items-start gap-3 rounded-control px-2 py-3 text-left"
       >
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium">

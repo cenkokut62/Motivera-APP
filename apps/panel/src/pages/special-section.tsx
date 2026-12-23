@@ -1,3 +1,4 @@
+import { HeartPulse } from "lucide-react";
 import {
   Alert,
   Badge,
@@ -13,6 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
   toast,
+  Block,
+  blockBodyClass,
 } from "@motivera/ui";
 import { useEffect, useState } from "react";
 import type { PanelState } from "../lib/panel";
@@ -80,30 +83,20 @@ export function SpecialSection({
   const empty = <span className="text-foreground-muted">Girilmedi</span>;
 
   return (
-    <section
-      aria-labelledby="ozel-veri-title"
-      className="rounded-card border border-border bg-background p-5 sm:p-6"
-    >
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h2
-            id="ozel-veri-title"
-            className="font-heading text-base font-semibold tracking-[-0.01em]"
-          >
-            Sağlık ve özel nitelikli veriler
-          </h2>
-          <p className="text-[0.8125rem] text-foreground-muted">
-            Firma ayarı ve çalışanın açık rızası birlikte gerekir. Şifreli saklanır, her görüntüleme
-            denetim kaydına yazılır.
-          </p>
-        </div>
-        {info.enabled && canSwitch && (
+    <Block
+      title="Sağlık ve özel nitelikli veriler"
+      icon={HeartPulse}
+      note="Firma ayarı ve çalışanın açık rızası birlikte gerekir. Şifreli saklanır, her görüntüleme denetim kaydına yazılır."
+      action={
+        info.enabled &&
+        canSwitch && (
           <Button type="button" variant="ghost" size="sm" onClick={() => setDialog("off")}>
             Firmada kapat
           </Button>
-        )}
-      </div>
-
+        )
+      }
+      bodyClassName={blockBodyClass}
+    >
       {!info.enabled ? (
         <Alert tone="info" title="Bu firmada kapalı">
           <span className="flex flex-col items-start gap-3">
@@ -221,7 +214,7 @@ export function SpecialSection({
         ]}
         onNote="Bu bilgiler KVKK'da özel nitelikli veridir. Rıza vermeyen çalışanın kartına girilemez."
       />
-    </section>
+    </Block>
   );
 }
 

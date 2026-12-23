@@ -1,6 +1,15 @@
 import type { SupportTemplate } from "@motivera/shared";
-import { Alert, Button, ConfirmDialog, EmptyState, Page, toast } from "@motivera/ui";
-import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  Alert,
+  Block,
+  blockBodyClass,
+  Button,
+  ConfirmDialog,
+  EmptyState,
+  Page,
+  toast,
+} from "@motivera/ui";
+import { ArrowLeft, MessageSquareText, Pencil, Plus, Trash2 } from "@motivera/ui/icons";
 import { useState } from "react";
 import { Link } from "react-router";
 import { supabase } from "../lib/supabase";
@@ -60,18 +69,16 @@ export function SupportTemplatesPage() {
       )}
       {rows && rows.length > 0 && (
         <>
-          <ul className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             {rows.map((r) => (
-              <li
+              <Block
                 key={r.id}
-                className="flex flex-col gap-3 rounded-card border border-border bg-background p-5"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="min-w-0 font-heading text-[0.9375rem] font-semibold [overflow-wrap:anywhere]">
-                    {r.title}
-                  </h2>
-                  {canManage && (
-                    <span className="flex gap-1">
+                title={r.title}
+                icon={MessageSquareText}
+                bodyClassName={blockBodyClass}
+                action={
+                  canManage && (
+                    <>
                       <Button
                         size="sm"
                         variant="ghost"
@@ -90,13 +97,14 @@ export function SupportTemplatesPage() {
                         <Pencil />
                         Düzenle
                       </Button>
-                    </span>
-                  )}
-                </div>
+                    </>
+                  )
+                }
+              >
                 <Bubble body={r.body} />
-              </li>
+              </Block>
             ))}
-          </ul>
+          </div>
           <p className="text-[0.8125rem] text-foreground-muted">
             Metinler örnek bilgilerle gösterilir.
           </p>

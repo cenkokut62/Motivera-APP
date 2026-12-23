@@ -13,32 +13,29 @@ import {
   cn,
   formatKurus,
   usePolled,
+  Button,
+  Row,
+  Rows,
 } from "@motivera/ui";
+import { CalendarX, MailWarning, MessageCircleReply, TimerReset, UserRoundX } from "lucide-react";
 import {
   Activity,
   BellRing,
-  Building2,
-  CalendarX,
-  ChevronRight,
   CreditCard,
   EyeOff,
+  Headphones,
   Hourglass,
-  LifeBuoy,
+  House,
   Lock,
-  type LucideIcon,
-  MailWarning,
-  MessageCircleReply,
-  TimerReset,
   TriangleAlert,
-  UserRoundX,
   Wallet,
-  Workflow,
-} from "lucide-react";
+  Zap,
+} from "@motivera/ui/icons";
+import type { AnimatedIcon } from "@motivera/ui";
 import { type ReactNode, useCallback } from "react";
 import { Link } from "react-router";
 import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
-import { linkClass } from "../lib/ui";
 import { STATUS, type Tenant } from "./tenants";
 
 type Kind = "past_due" | "anonymization_ready" | "trial_ending" | "canceling" | "locked";
@@ -76,7 +73,7 @@ const day = (at: string | null) => (at ? dayFmt.format(new Date(at)) : null);
 
 const REASON: Record<
   Kind,
-  { icon: LucideIcon; tone: IconTone; text: (at: string | null) => string }
+  { icon: AnimatedIcon; tone: IconTone; text: (at: string | null) => string }
 > = {
   past_due: { icon: CreditCard, tone: "danger", text: () => "Ödemesi alınamadı" },
   anonymization_ready: {
@@ -137,7 +134,7 @@ export function OverviewPage() {
       )}
       {!data && !failed && <OverviewSkeleton />}
       {data && (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4">
           {(firms || support) && (
             <Figures>
               {income && (
@@ -149,24 +146,24 @@ export function OverviewPage() {
                 />
               )}
               {firms && (
-                <>
-                  <Figure
-                    icon={Building2}
-                    label="Aktif firma"
-                    value={firms.active}
-                    note={firms.locked ? `${firms.locked} firma kilitli` : "Kilitli firma yok"}
-                  />
-                  <Figure
-                    icon={Hourglass}
-                    label="Denemedeki firma"
-                    value={firms.trial}
-                    note={`Son 30 günde ${firms.new} yeni kayıt`}
-                  />
-                </>
+                <Figure
+                  icon={House}
+                  label="Aktif firma"
+                  value={firms.active}
+                  note={firms.locked ? `${firms.locked} firma kilitli` : "Kilitli firma yok"}
+                />
+              )}
+              {firms && (
+                <Figure
+                  icon={Hourglass}
+                  label="Denemedeki firma"
+                  value={firms.trial}
+                  note={`Son 30 günde ${firms.new} yeni kayıt`}
+                />
               )}
               {support && (
                 <Figure
-                  icon={LifeBuoy}
+                  icon={Headphones}
                   label="Yanıt bekleyen destek kaydı"
                   value={support.waiting}
                   note={
@@ -181,12 +178,12 @@ export function OverviewPage() {
 
           <div
             className={cn(
-              "grid grid-cols-1 items-start gap-6",
+              "grid grid-cols-1 items-start gap-4",
               firmLists && (support || system) && "xl:grid-cols-[3fr_2fr]",
             )}
           >
             {firmLists && (
-              <div className="flex min-w-0 flex-col gap-6">
+              <div className="flex min-w-0 flex-col gap-4">
                 {attention && (
                   <Block
                     title="İlgilenilecek firmalar"
@@ -200,61 +197,60 @@ export function OverviewPage() {
                         description="Ödemesi geciken, denemesi biten veya kilitli firma yok."
                       />
                     ) : (
-                      <ul className="divide-y divide-border">
+                      <Rows>
                         {attention.map((a) => {
                           const { icon, tone, text } = REASON[a.kind];
                           return (
-                            <li key={a.id + a.kind}>
-                              <Row
-                                to={`/firmalar/${a.id}`}
-                                lead={<IconTile icon={icon} tone={tone} />}
-                                name={a.name}
-                                detail={text(a.at)}
-                              />
-                            </li>
+                            <Row
+                              key={a.id + a.kind}
+                              lead={<IconTile icon={icon} tone={tone} size="md" />}
+                              title={a.name}
+                              detail={text(a.at)}
+                            >
+                              <Open to={`/firmalar/${a.id}`} name={a.name} />
+                            </Row>
                           );
                         })}
-                      </ul>
+                      </Rows>
                     )}
                   </Block>
                 )}
                 {recent && (
-                  <Block title="Son katılan firmalar" icon={Building2}>
+                  <Block title="Son katılan firmalar" icon={House}>
                     {recent.length === 0 ? (
                       <Empty>Henüz kayıtlı firma yok.</Empty>
                     ) : (
-                      <ul className="divide-y divide-border">
+                      <Rows>
                         {recent.map((r) => (
-                          <li key={r.id}>
-                            <Row
-                              to={`/firmalar/${r.id}`}
-                              lead={<Avatar name={r.name} id={r.id} />}
-                              name={r.name}
-                              detail={`Katılım ${day(r.created_at)}, kurulum ${r.setup_done}/${SETUP_STEPS}`}
-                            >
-                              <span className="flex items-center justify-end gap-4">
-                                <SetupProgress done={r.setup_done} />
-                                <Badge tone={STATUS[r.status].tone}>{STATUS[r.status].label}</Badge>
-                              </span>
-                            </Row>
-                          </li>
+                          <Row
+                            key={r.id}
+                            lead={<Avatar name={r.name} id={r.id} size={40} />}
+                            title={r.name}
+                            detail={`Katılım ${day(r.created_at)}, kurulum ${r.setup_done}/${SETUP_STEPS}`}
+                          >
+                            <SetupProgress done={r.setup_done} />
+                            <Badge tone={STATUS[r.status].tone} dot>
+                              {STATUS[r.status].label}
+                            </Badge>
+                            <Open to={`/firmalar/${r.id}`} name={r.name} />
+                          </Row>
                         ))}
-                      </ul>
+                      </Rows>
                     )}
                   </Block>
                 )}
               </div>
             )}
-            <div className="flex flex-col gap-6 empty:hidden">
+            <div className="flex flex-col gap-4 empty:hidden">
               {support && (
                 <Block
                   title="Destek"
-                  icon={LifeBuoy}
+                  icon={Headphones}
                   action={<More to="/destek">Destek kayıtları</More>}
                 >
                   <Facts
                     rows={[
-                      [LifeBuoy, "Açık kayıt", support.open],
+                      [Headphones, "Açık kayıt", support.open],
                       [MessageCircleReply, "Sizden yanıt bekleyen", support.mine],
                       [UserRoundX, "Kimseye atanmamış", support.unassigned, support.unassigned > 0],
                     ]}
@@ -277,7 +273,7 @@ export function OverviewPage() {
                         system.late_messages,
                         system.late_messages > 0,
                       ],
-                      [Workflow, "Geciken akış adımı", system.late_steps, system.late_steps > 0],
+                      [Zap, "Geciken akış adımı", system.late_steps, system.late_steps > 0],
                       [
                         MailWarning,
                         "Gönderilemeyen bildirim (7 gün)",
@@ -308,42 +304,19 @@ export function OverviewPage() {
 
 function More({ to, children }: { to: string; children: string }) {
   return (
-    <Link to={to} className={linkClass}>
-      {children}
-    </Link>
+    <Button asChild size="sm" variant="secondary">
+      <Link to={to}>{children}</Link>
+    </Button>
   );
 }
 
-function Row({
-  to,
-  lead,
-  name,
-  detail,
-  children,
-}: {
-  to: string;
-  lead: ReactNode;
-  name: string;
-  detail: string;
-  children?: ReactNode;
-}) {
+function Open({ to, name }: { to: string; name: string }) {
   return (
-    <Link
-      to={to}
-      className="-mx-2 flex min-h-13 items-center gap-3 rounded-control px-2 py-2 text-sm hover:bg-surface"
-    >
-      {lead}
-      <span className="min-w-0 flex-1">
-        <span className="block truncate font-medium">{name}</span>
-        <span className="block text-foreground-muted">{detail}</span>
-      </span>
-      {children && <span className="shrink-0 text-foreground-muted">{children}</span>}
-      <ChevronRight
-        aria-hidden
-        strokeWidth={1.5}
-        className="size-4 shrink-0 text-foreground-muted"
-      />
-    </Link>
+    <Button asChild size="sm" variant="secondary">
+      <Link to={to} aria-label={`${name}: aç`}>
+        Aç
+      </Link>
+    </Button>
   );
 }
 
@@ -363,26 +336,28 @@ function SetupProgress({ done }: { done: number }) {
 export function Facts({
   rows,
 }: {
-  rows: [icon: LucideIcon, label: string, value: ReactNode, warn?: boolean][];
+  rows: [icon: AnimatedIcon, label: string, value: ReactNode, warn?: boolean][];
 }) {
   return (
-    <dl className="divide-y divide-border text-sm">
+    <Rows>
       {rows.map(([icon, label, value, warn]) => (
-        <div key={label} className="flex min-h-12 items-center justify-between gap-4 py-2">
-          <dt className="flex min-w-0 items-center gap-3 text-foreground-muted">
-            <IconTile icon={icon} tone={warn ? "warning" : "neutral"} />
-            {label}
-          </dt>
-          <dd className="flex items-center gap-2 font-medium tabular-nums">
-            {warn && <Badge tone="warning">Dikkat</Badge>}
-            {value}
-          </dd>
-        </div>
+        <Row
+          key={label}
+          lead={<IconTile icon={icon} tone={warn ? "warning" : "neutral"} />}
+          title={label}
+        >
+          {warn && (
+            <Badge tone="warning" dot>
+              Dikkat
+            </Badge>
+          )}
+          <span className="text-sm font-medium tabular-nums">{value}</span>
+        </Row>
       ))}
-    </dl>
+    </Rows>
   );
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <p className="py-2 text-sm text-foreground-muted">{children}</p>;
+  return <p className="p-2.5 text-sm text-foreground-muted">{children}</p>;
 }

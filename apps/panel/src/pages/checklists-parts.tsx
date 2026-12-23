@@ -14,6 +14,7 @@ import {
   SelectValue,
   Textarea,
   toast,
+  Rows,
 } from "@motivera/ui";
 import { useCallback, useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
@@ -661,7 +662,7 @@ export function ChecklistSection({ employeeId, name }: { employeeId: string; nam
       ) : runs.length === 0 ? (
         <EmptyState title="Bu kişi için başlatılmış liste yok" />
       ) : (
-        <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-background">
+        <Rows framed>
           {runs.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <span className="flex flex-col gap-1">
@@ -676,7 +677,7 @@ export function ChecklistSection({ employeeId, name }: { employeeId: string; nam
               </Button>
             </li>
           ))}
-        </ul>
+        </Rows>
       )}
       {starting && (
         <StartDialog

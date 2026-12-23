@@ -1,3 +1,4 @@
+import { TableFrame } from "./components/overview";
 import {
   AUDIT_ACTIONS,
   AUDIT_TABLES,
@@ -230,44 +231,38 @@ export function AuditLog({
       {rows === undefined ? (
         !failed && <p className="text-sm text-foreground-muted">Yükleniyor…</p>
       ) : entries.length === 0 ? (
-        <p className="rounded-card border border-border bg-background px-4 py-6 text-sm text-foreground-muted">
+        <p className="framed px-4 py-6 text-sm text-foreground-muted">
           {filtered ? "Bu seçime uyan kayıt yok." : "Henüz kayıt yok."}
         </p>
       ) : (
-        <div
-          role="region"
-          aria-label="Denetim kayıtları tablosu"
-          tabIndex={0}
-          className="overflow-x-auto rounded-card border border-border bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
-          <table className="w-full text-left text-sm">
-            <caption className="sr-only">Denetim kayıtları, yeniden eskiye</caption>
-            <thead className="bg-surface text-xs text-foreground-muted">
+        <div className="rounded-shell border border-border bg-card p-2 shadow-shell">
+          <TableFrame label="Denetim kayıtları tablosu" caption="Denetim kayıtları, yeniden eskiye">
+            <thead>
               <tr>
                 {HEADER.map((h) => (
-                  <th key={h} scope="col" className="px-4 py-2.5 font-medium whitespace-nowrap">
+                  <th key={h} scope="col">
                     {h}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody>
               {entries.map((e) => {
                 const [time, person, action, subject, detail] = cells(e);
                 return (
-                  <tr key={e.id} className="whitespace-nowrap">
-                    <td className="px-4 py-2.5 text-foreground-muted tabular-nums">{time}</td>
-                    <td className="px-4 py-2.5">{person}</td>
-                    <td className="px-4 py-2.5">
+                  <tr key={e.id}>
+                    <td className="text-foreground-muted tabular-nums">{time}</td>
+                    <td>{person}</td>
+                    <td>
                       <Badge tone={TONE[e.action] ?? "neutral"}>{action}</Badge>
                     </td>
-                    <td className="px-4 py-2.5">{subject}</td>
-                    <td className="px-4 py-2.5 text-foreground-muted">{detail}</td>
+                    <td>{subject}</td>
+                    <td className="text-foreground-muted">{detail}</td>
                   </tr>
                 );
               })}
             </tbody>
-          </table>
+          </TableFrame>
         </div>
       )}
       {rows && more && (

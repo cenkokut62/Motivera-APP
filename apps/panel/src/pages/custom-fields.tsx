@@ -15,7 +15,7 @@ import {
   Textarea,
   toast,
 } from "@motivera/ui";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "@motivera/ui/icons";
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 import { parseOptions } from "./employee-form";

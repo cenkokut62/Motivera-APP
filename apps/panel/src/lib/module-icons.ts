@@ -1,19 +1,19 @@
 import {
   CheckCheck,
+  CircleUserRound,
   ClipboardList,
   FileText,
-  IdCard,
-  Laptop,
-  ListChecks,
-  type LucideIcon,
-} from "lucide-react";
+  SquareKanban,
+  Tag,
+} from "@motivera/ui/icons";
+import type { AnimatedIcon } from "@motivera/ui";
 
 /** One icon per module, the same in the menu and on every page (MASTER §7). */
 export const MODULE_ICONS = {
   talepler: ClipboardList,
   onaylar: CheckCheck,
-  surecler: ListChecks,
+  surecler: SquareKanban,
   evrak: FileText,
-  zimmet: Laptop,
-  personel: IdCard,
-} satisfies Record<string, LucideIcon>;
+  zimmet: Tag,
+  personel: CircleUserRound,
+} satisfies Record<string, AnimatedIcon>;

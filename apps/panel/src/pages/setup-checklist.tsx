@@ -1,6 +1,6 @@
 import type { PermissionKey } from "@motivera/shared";
 import { Button, cn, toast } from "@motivera/ui";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { PanelState } from "../lib/panel";
@@ -137,10 +137,7 @@ export function SetupChecklist({
     ) : null;
 
   return (
-    <section
-      aria-labelledby="setup-title"
-      className="overflow-hidden rounded-card border border-border bg-background shadow-shell"
-    >
+    <section aria-labelledby="setup-title" className="overflow-hidden framed">
       <header className="flex flex-col gap-3 border-b border-border bg-surface px-5 py-5 sm:px-7">
         <div className="flex w-full items-start justify-between gap-4">
           <h2 id="setup-title" className="font-heading text-xl font-semibold tracking-[-0.01em]">

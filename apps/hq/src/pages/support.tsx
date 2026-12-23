@@ -27,7 +27,7 @@ import {
   supportError,
   useSupportState,
 } from "@motivera/ui/support";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@motivera/ui/icons";
 import { type ReactNode, useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useHq } from "../lib/hq";

@@ -1,7 +1,8 @@
 "use client";
 
 import { type SearchItem, searchItems } from "@motivera/shared";
-import { CornerDownLeft, LoaderCircle, Search } from "lucide-react";
+import { CornerDownLeft } from "lucide-react";
+import { LoaderCircle, Search } from "../icons";
 import { Dialog as D } from "radix-ui";
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "../lib";

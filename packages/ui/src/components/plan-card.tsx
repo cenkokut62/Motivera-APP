@@ -7,7 +7,7 @@ import {
   type PlanInput,
   discountOf,
 } from "@motivera/shared";
-import { Check } from "lucide-react";
+import { Check } from "../icons";
 import type { ReactNode } from "react";
 import { cn } from "../lib";
 import { Badge } from "./badge";

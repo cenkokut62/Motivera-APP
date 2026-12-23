@@ -33,7 +33,7 @@ import {
   Paperclip,
   SendHorizontal,
   X,
-} from "lucide-react";
+} from "./icons";
 import {
   type ClipboardEvent,
   type DragEvent,

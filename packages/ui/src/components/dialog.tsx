@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck, TriangleAlert, X } from "lucide-react";
+import { CircleCheck, TriangleAlert, X } from "../icons";
 import { AlertDialog as Alert, Dialog as D } from "radix-ui";
 import { type ComponentProps, type ReactNode, useEffect, useState } from "react";
 import { cn } from "../lib";

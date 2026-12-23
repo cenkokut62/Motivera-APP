@@ -9,8 +9,11 @@ import {
   Textarea,
   cn,
   toast,
+  Block,
+  blockBodyClass,
+  Rows,
 } from "@motivera/ui";
-import { Check, History, PencilLine } from "lucide-react";
+import { BookText, Check, FileClock, House, PencilLine } from "@motivera/ui/icons";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -203,8 +206,7 @@ function Workspace({
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-3 rounded-card border border-border bg-background p-4">
-            <h2 className="font-heading text-sm font-semibold">Firmanıza özel bilgiler</h2>
+          <Block title="Firmanıza özel bilgiler" icon={House} bodyClassName={blockBodyClass}>
             {fields.length === 0 ? (
               <p className="text-sm text-foreground-muted">
                 Doldurulacak alan kalmadı. Metni sağdan okuyabilir, gerekirse elle
@@ -227,16 +229,21 @@ function Workspace({
             <p className="text-xs text-foreground-muted">
               Metni yayınlamadan önce hukuk danışmanınıza kontrol ettirmenizi öneririz.
             </p>
-          </div>
+          </Block>
 
-          <div className="flex flex-col gap-3 rounded-card border border-border bg-background p-4">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-heading text-sm font-semibold">Metni elle düzenle</h2>
-              <Button size="sm" variant="ghost" onClick={() => setEditing((e) => !e)}>
-                <PencilLine className="size-4" />
-                {editing ? "Gizle" : "Aç"}
-              </Button>
-            </div>
+          <Block
+            title="Metni elle düzenle"
+            icon={PencilLine}
+            action={
+              <>
+                <Button size="sm" variant="ghost" onClick={() => setEditing((e) => !e)}>
+                  <PencilLine className="size-4" />
+                  {editing ? "Gizle" : "Aç"}
+                </Button>
+              </>
+            }
+            bodyClassName={blockBodyClass}
+          >
             {editing && (
               <>
                 <Textarea
@@ -263,19 +270,15 @@ function Workspace({
                 </Button>
               </>
             )}
-          </div>
+          </Block>
 
           {history.length > 0 && (
-            <div className="flex flex-col gap-2 rounded-card border border-border bg-background p-4">
-              <h2 className="flex items-center gap-2 font-heading text-sm font-semibold">
-                <History className="size-4" aria-hidden />
-                Yayın geçmişi
-              </h2>
-              <ul className="flex flex-col divide-y divide-border">
+            <Block icon={FileClock} title="Yayın geçmişi">
+              <Rows>
                 {history.map((h) => (
                   <li
                     key={h.version}
-                    className="flex flex-wrap items-center justify-between gap-2 py-2"
+                    className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2"
                   >
                     <span className="text-sm">
                       Sürüm {h.version}
@@ -303,24 +306,28 @@ function Workspace({
                     </span>
                   </li>
                 ))}
-              </ul>
-            </div>
+              </Rows>
+            </Block>
           )}
         </div>
 
-        <div className="flex flex-col gap-3 rounded-card border border-border bg-background p-5 sm:p-6 lg:sticky lg:top-6 lg:self-start">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-heading text-sm font-semibold">
-              {viewing
-                ? `Sürüm ${viewing.version} görüntüleniyor`
-                : "Önizleme: çalışanın göreceği metin"}
-            </h2>
-            {viewing && (
+        <Block
+          title={
+            viewing
+              ? `Sürüm ${viewing.version} görüntüleniyor`
+              : "Önizleme: çalışanın göreceği metin"
+          }
+          icon={BookText}
+          action={
+            viewing && (
               <Button size="sm" variant="secondary" onClick={() => setViewing(null)}>
                 Taslağa dön
               </Button>
-            )}
-          </div>
+            )
+          }
+          className="lg:sticky lg:top-6 lg:self-start"
+          bodyClassName={blockBodyClass}
+        >
           <div className="max-h-[calc(100dvh-22rem)] min-h-64 overflow-auto pr-1">
             <Preview text={shown} />
           </div>
@@ -342,7 +349,7 @@ function Workspace({
               {current ? "Yeni sürüm olarak yayınla" : "Yayınla"}
             </Button>
           </div>
-        </div>
+        </Block>
       </div>
 
       <ConfirmDialog

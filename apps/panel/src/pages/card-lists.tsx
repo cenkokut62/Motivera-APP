@@ -1,5 +1,5 @@
 import { Button, Dialog, DialogContent, Input, toast } from "@motivera/ui";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "@motivera/ui/icons";
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
 import type { OrgData } from "./organization";

@@ -6,6 +6,7 @@
     ".": "./src/index.ts",
     "./audit-log": "./src/audit-log.tsx",
     "./csv": "./src/csv.ts",
+    "./icons": "./src/icons/index.ts",
     "./error-tracking": "./src/error-tracking.ts",
     "./support": "./src/support.tsx",
     "./support-access": "./src/support-access.tsx",

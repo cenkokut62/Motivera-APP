@@ -1,12 +1,12 @@
 import { EMPLOYEE_RANGES, type TenantProfile } from "@motivera/shared";
-import { Alert, Badge, Button, Page } from "@motivera/ui";
+import { Alert, Badge, Button, Page, Block, blockBodyClass } from "@motivera/ui";
 import {
   CopyButton,
   TenantLogo,
   TenantProfileDetails,
   profileProgress,
 } from "@motivera/ui/tenant-profile";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Link2 } from "@motivera/ui/icons";
 import { type ReactNode, useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useHq } from "../lib/hq";
@@ -114,10 +114,7 @@ function Detail({ tenant, profile, oldSlugs, logo }: Data) {
   const url = `https://${PANEL_HOST}/${tenant.slug}`;
   return (
     <>
-      <section
-        aria-label="Hesap"
-        className="flex flex-col gap-6 rounded-card border border-border bg-background p-5 shadow-shell sm:p-7"
-      >
+      <section aria-label="Hesap" className="flex flex-col gap-6 framed p-5 sm:p-7">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
           <TenantLogo name={tenant.name} src={logo} className="size-24" />
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -172,13 +169,7 @@ function Detail({ tenant, profile, oldSlugs, logo }: Data) {
         <SupportAccessCard tenantId={tenant.id} tenantName={tenant.name} />
       )}
       {oldSlugs.length > 0 && (
-        <section
-          aria-labelledby="eski-adresler"
-          className="flex flex-col gap-3 rounded-card border border-border bg-background p-5 sm:p-6"
-        >
-          <h2 id="eski-adresler" className="font-heading text-base font-semibold">
-            Eski panel adresleri
-          </h2>
+        <Block title="Eski panel adresleri" icon={Link2} bodyClassName={blockBodyClass}>
           <ul className="flex flex-col gap-2">
             {oldSlugs.map((o) => {
               const live = new Date(o.redirects_until).getTime() > Date.now();
@@ -197,7 +188,7 @@ function Detail({ tenant, profile, oldSlugs, logo }: Data) {
               );
             })}
           </ul>
-        </section>
+        </Block>
       )}
       {profile && <TenantProfileDetails profile={profile} />}
     </>

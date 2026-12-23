@@ -7,8 +7,11 @@ import {
   Field,
   Input,
   toast,
+  Block,
+  blockBodyClass,
+  Rows,
 } from "@motivera/ui";
-import { ExternalLink, Plus, Trash2 } from "lucide-react";
+import { ExternalLink, FileText, Plus, Trash2 } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
 import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -86,71 +89,74 @@ export function DocumentsSection({
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-card border border-border bg-background p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-col gap-0.5">
-          <h3 className="font-heading text-sm font-semibold">Belgeler</h3>
-          <p className="text-[0.8125rem] text-foreground-muted">
-            PDF ve görseller, dosya başına en fazla 10 MB. Dosyalar özeldir, bağlantı kısa süre
-            geçerlidir.
-          </p>
-        </div>
-        {canEdit && (
+    <Block
+      title="Belgeler"
+      icon={FileText}
+      note="PDF ve görseller, dosya başına en fazla 10 MB. Dosyalar özeldir, bağlantı kısa süre geçerlidir."
+      action={
+        canEdit && (
           <Button size="sm" variant="secondary" onClick={() => setAdding(true)}>
             <Plus />
             Belge yükle
           </Button>
-        )}
-      </div>
+        )
+      }
+      bodyClassName={blockBodyClass}
+    >
       {!docs ? (
         <p className="text-sm text-foreground-muted">Yükleniyor…</p>
       ) : docs.length === 0 ? (
         <p className="text-sm text-foreground-muted">Henüz belge yok.</p>
       ) : (
-        <ul className="flex max-h-[min(26rem,50dvh)] flex-col divide-y divide-border overflow-y-auto">
-          {docs.map((d) => {
-            const left = daysLeft(d.valid_until);
-            return (
-              <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <span className="flex min-w-0 flex-col text-sm">
-                  <span className="truncate font-medium">{d.title || d.kind}</span>
-                  <span className="text-[0.8125rem] text-foreground-muted">
-                    {d.title ? `${d.kind} · ` : ""}Yüklendi {fmt(d.created_at)}
-                  </span>
-                </span>
-                <span className="flex items-center gap-1.5">
-                  {left !== null && left < 0 && <Badge tone="danger">Süresi doldu</Badge>}
-                  {left !== null && left >= 0 && left <= 30 && (
-                    <Badge tone="warning">{left} gün kaldı</Badge>
-                  )}
-                  {left !== null && left > 30 && d.valid_until && (
+        <div className="-mx-2.5 max-h-[min(26rem,50dvh)] overflow-y-auto">
+          <Rows>
+            {docs.map((d) => {
+              const left = daysLeft(d.valid_until);
+              return (
+                <li
+                  key={d.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-2.5 py-3"
+                >
+                  <span className="flex min-w-0 flex-col text-sm">
+                    <span className="truncate font-medium">{d.title || d.kind}</span>
                     <span className="text-[0.8125rem] text-foreground-muted">
-                      Geçerlilik {fmt(d.valid_until)}
+                      {d.title ? `${d.kind} · ` : ""}Yüklendi {fmt(d.created_at)}
                     </span>
-                  )}
-                  <Button
-                    size="icon-sm"
-                    variant="ghost"
-                    aria-label="Belgeyi aç"
-                    onClick={() => void open(d)}
-                  >
-                    <ExternalLink />
-                  </Button>
-                  {canEdit && (
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    {left !== null && left < 0 && <Badge tone="danger">Süresi doldu</Badge>}
+                    {left !== null && left >= 0 && left <= 30 && (
+                      <Badge tone="warning">{left} gün kaldı</Badge>
+                    )}
+                    {left !== null && left > 30 && d.valid_until && (
+                      <span className="text-[0.8125rem] text-foreground-muted">
+                        Geçerlilik {fmt(d.valid_until)}
+                      </span>
+                    )}
                     <Button
                       size="icon-sm"
                       variant="ghost"
-                      aria-label="Belgeyi sil"
-                      onClick={() => setRemoving(d)}
+                      aria-label="Belgeyi aç"
+                      onClick={() => void open(d)}
                     >
-                      <Trash2 />
+                      <ExternalLink />
                     </Button>
-                  )}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+                    {canEdit && (
+                      <Button
+                        size="icon-sm"
+                        variant="ghost"
+                        aria-label="Belgeyi sil"
+                        onClick={() => setRemoving(d)}
+                      >
+                        <Trash2 />
+                      </Button>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </Rows>
+        </div>
       )}
       {adding && (
         <AddDialog
@@ -175,7 +181,7 @@ export function DocumentsSection({
         tone="danger"
         onConfirm={() => void remove()}
       />
-    </section>
+    </Block>
   );
 }
 

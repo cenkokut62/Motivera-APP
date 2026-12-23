@@ -1,5 +1,5 @@
 import { Alert, Button, Field, Input, Switch, toast } from "@motivera/ui";
-import { Plus, X } from "lucide-react";
+import { Plus, X } from "@motivera/ui/icons";
 import { useEffect, useId, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { type PollDraft, percent } from "./announcements";

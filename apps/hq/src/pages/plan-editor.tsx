@@ -11,7 +11,10 @@ import {
 } from "@motivera/shared";
 import {
   Alert,
+  type AnimatedIcon,
   Badge,
+  Block,
+  blockBodyClass,
   Button,
   ConfirmDialog,
   Field,
@@ -27,8 +30,20 @@ import {
   cn,
   formatKurus,
   toast,
+  Rows,
 } from "@motivera/ui";
-import { ArrowLeft, Check, Minus, Plus, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Blocks,
+  ChartColumn,
+  Check,
+  Eye,
+  Layers,
+  Minus,
+  Plus,
+  Wallet,
+  X,
+} from "@motivera/ui/icons";
 import { type ReactNode, useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useHq } from "../lib/hq";
@@ -255,7 +270,11 @@ function Editor({ existing, start }: { existing: Plan | null; start: Form }) {
         className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]"
       >
         <div className="flex min-w-0 flex-col gap-10">
-          <Section title="Paket" about="Alıcının ilk gördüğü ad ve kime uygun olduğu.">
+          <Section
+            icon={Layers}
+            title="Paket"
+            about="Alıcının ilk gördüğü ad ve kime uygun olduğu."
+          >
             <Field label="Paket adı" error={errors.name}>
               {(p) => <Input {...p} placeholder="Profesyonel" maxLength={50} {...text("name")} />}
             </Field>
@@ -283,6 +302,7 @@ function Editor({ existing, start }: { existing: Plan | null; start: Form }) {
           </Section>
 
           <Section
+            icon={Blocks}
             title="Modüller"
             about="Seçmediğiniz modül firmanın panelinde ve mobil uygulamada kapalı olur. Kapanan modülün verisi silinmez; modül yeniden açılınca kaldığı yerden devam eder."
           >
@@ -297,11 +317,12 @@ function Editor({ existing, start }: { existing: Plan | null; start: Form }) {
             </p>
           </Section>
 
-          <Section title="Fiyat" about="Çalışan başına, vergiler dahil.">
+          <Section icon={Wallet} title="Fiyat" about="Çalışan başına, vergiler dahil.">
             <Pricing form={form} patch={patch} errors={errors} text={text} />
           </Section>
 
           <Section
+            icon={ChartColumn}
             title="Kotalar"
             about="Boş bırakılan kota sınırsızdır. Kotalar fiyat kartında görünür; aşımı sistem henüz kendiliğinden durdurmuyor."
           >
@@ -323,7 +344,7 @@ function Editor({ existing, start }: { existing: Plan | null; start: Form }) {
             </div>
           </Section>
 
-          <Section title="Sunum" about="Paketin fiyat kartında nasıl öne çıktığı.">
+          <Section icon={Eye} title="Sunum" about="Paketin fiyat kartında nasıl öne çıktığı.">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Rozet" error={errors.badge} hint="Boşsa görünmez.">
                 {(p) => (
@@ -422,20 +443,18 @@ function Editor({ existing, start }: { existing: Plan | null; start: Form }) {
 function Section({
   title,
   about,
+  icon,
   children,
 }: {
+  icon: AnimatedIcon;
   title: string;
   about: string;
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h2 className="font-heading text-lg font-semibold">{title}</h2>
-        <p className="max-w-[70ch] text-sm text-foreground-muted">{about}</p>
-      </div>
+    <Block title={title} note={about} icon={icon} bodyClassName={blockBodyClass}>
       {children}
-    </section>
+    </Block>
   );
 }
 
@@ -656,7 +675,7 @@ function Highlights({
         )}
       </Field>
       {items.length > 0 && (
-        <ul className="flex flex-col divide-y divide-border/70 rounded-card ring-1 ring-border">
+        <Rows framed>
           {items.map((t) => (
             <li
               key={t}
@@ -674,7 +693,7 @@ function Highlights({
               </Button>
             </li>
           ))}
-        </ul>
+        </Rows>
       )}
       {!full && SUGGESTIONS.some((s) => !items.includes(s)) && (
         <div className="flex flex-wrap gap-2">

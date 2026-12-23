@@ -22,7 +22,7 @@ import {
   facetFilter,
   toast,
 } from "@motivera/ui";
-import { MoreHorizontal, PencilLine, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { Ellipsis, PencilLine, Plus, ShieldCheck, Trash2 } from "@motivera/ui/icons";
 import { useEffect, useMemo, useState } from "react";
 import { type PanelState, closedByPackage, mayGrant, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -211,7 +211,7 @@ export function RolesView({
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon-sm" aria-label={`${r.name} için işlemler`}>
-                    <MoreHorizontal />
+                    <Ellipsis />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">

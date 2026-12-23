@@ -1,4 +1,15 @@
-import { Button, Checkbox, Input, Page, Turnstile, type TurnstileHandle, cn } from "@motivera/ui";
+import {
+  Block,
+  blockBodyClass,
+  Button,
+  Checkbox,
+  Input,
+  Page,
+  Turnstile,
+  type TurnstileHandle,
+  cn,
+} from "@motivera/ui";
+import { Archive, CloudDownload } from "@motivera/ui/icons";
 import { strToU8, zipSync } from "fflate";
 import { type FormEvent, useRef, useState } from "react";
 import { usePanel } from "../lib/panel";
@@ -122,9 +133,8 @@ export function DataExportPage() {
       description="Firmanızın Motivera'daki kayıtlarını tek bir ZIP dosyası olarak indirin."
     >
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
-        <section className="flex flex-col gap-4">
-          <h2 className="font-heading text-base font-semibold">Dosyada neler var</h2>
-          <dl className="divide-y divide-border border-y border-border text-sm">
+        <Block title="Dosyada neler var" icon={Archive} bodyClassName={blockBodyClass}>
+          <dl className="divide-y divide-border text-sm">
             {CONTENTS.map(([title, text]) => (
               <div key={title} className="grid gap-1 py-3 sm:grid-cols-[11rem_1fr] sm:gap-4">
                 <dt className="font-medium">{title}</dt>
@@ -138,12 +148,15 @@ export function DataExportPage() {
             almaz; onları yalnızca konuşmanın içindeki kişiler okur. Motivera destek kayıtları da
             kopyada yer almaz.
           </p>
-        </section>
+        </Block>
 
-        <form
+        <Block
+          as="form"
+          title="Kopyayı indirin"
+          icon={CloudDownload}
           noValidate
           onSubmit={onSubmit}
-          className="flex flex-col gap-5 rounded-card border border-border bg-background p-5 sm:p-6"
+          bodyClassName={blockBodyClass}
         >
           {alert && <FormAlert>{alert}</FormAlert>}
           {done && (
@@ -200,7 +213,7 @@ export function DataExportPage() {
           <p aria-live="polite" className="text-sm text-foreground-muted empty:hidden">
             {progress && `${progress} Bu sayfayı kapatmayın.`}
           </p>
-        </form>
+        </Block>
       </div>
     </Page>
   );

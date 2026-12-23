@@ -11,21 +11,19 @@ import {
   ThemeToggle,
   TooltipProvider,
 } from "@motivera/ui";
+import { Contact, Handshake, ServerCog } from "lucide-react";
 import {
   Activity,
-  Building2,
-  Contact,
-  Handshake,
-  History,
-  Package,
-  ServerCog,
+  FileClock,
+  Headphones,
+  House,
+  Layers,
   LayoutDashboard,
-  LifeBuoy,
   LogOut,
   ShieldCheck,
-  Users,
   Smartphone,
-} from "lucide-react";
+  Users,
+} from "@motivera/ui/icons";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router";
 import { SupportContext, useSupport, useSupportState } from "@motivera/ui/support";
@@ -49,21 +47,21 @@ const NAV: {
   {
     to: "/firmalar",
     label: "Firmalar",
-    icon: <Building2 />,
+    icon: <House />,
     permission: "hq.tenants.view",
     group: "Müşteriler",
   },
   {
     to: "/destek",
     label: "Destek",
-    icon: <LifeBuoy />,
+    icon: <Headphones />,
     permission: SUPPORT_KEYS,
     group: "Müşteriler",
   },
   {
     to: "/paketler",
     label: "Paketler",
-    icon: <Package />,
+    icon: <Layers />,
     permission: "hq.plans.manage",
     group: "Gelir",
   },
@@ -84,7 +82,7 @@ const NAV: {
   {
     to: "/denetim",
     label: "Denetim kayıtları",
-    icon: <History />,
+    icon: <FileClock />,
     permission: "hq.staff.view",
     group: "Sistem",
   },
@@ -135,7 +133,7 @@ function SupportButton() {
         to="/destek"
         aria-label={waiting ? `Destek, ${waiting} kayıt yanıt bekliyor` : "Destek"}
       >
-        <LifeBuoy />
+        <Headphones />
         {waiting > 0 && (
           <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[0.625rem] font-semibold text-on-primary">
             {waiting > 9 ? "9+" : waiting}

@@ -1,3 +1,4 @@
+import { SlidersHorizontal } from "@motivera/ui/icons";
 import { EMPLOYEE_RANGES, SECTORS } from "@motivera/shared";
 import {
   Alert,
@@ -20,6 +21,8 @@ import {
   columnHelper,
   facetFilter,
   toast,
+  Block,
+  blockBodyClass,
 } from "@motivera/ui";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
@@ -643,13 +646,12 @@ function StatusForm({ tenant }: { tenant: Tenant }) {
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-card border border-border/70 bg-surface px-4 py-4">
-      <div>
-        <h3 className="font-heading text-sm font-semibold">Durumu değiştir</h3>
-        <p className="text-[0.8125rem] text-foreground-muted">
-          Değişiklik firmanın açık oturumlarına hemen uygulanır ve geçmişe gerekçesiyle yazılır.
-        </p>
-      </div>
+    <Block
+      title="Durumu değiştir"
+      icon={SlidersHorizontal}
+      note="Değişiklik firmanın açık oturumlarına hemen uygulanır ve geçmişe gerekçesiyle yazılır."
+      bodyClassName={blockBodyClass}
+    >
       {alert && <Alert>{alert}</Alert>}
       <Field label="İşlem">
         {(p) => (
@@ -711,6 +713,6 @@ function StatusForm({ tenant }: { tenant: Tenant }) {
           </div>
         </>
       )}
-    </section>
+    </Block>
   );
 }

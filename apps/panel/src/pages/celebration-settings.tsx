@@ -1,4 +1,5 @@
-import { Avatar, Switch, toast } from "@motivera/ui";
+import { Avatar, Block, Switch, toast } from "@motivera/ui";
+import { PartyPopper } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 
@@ -67,15 +68,13 @@ export function CelebrationSettings({ tenantId }: { tenantId: string }) {
 
   if (!s) return null;
   return (
-    <section className="mb-6 grid gap-6 rounded-card border border-border bg-background p-5 md:grid-cols-2">
+    <Block
+      title="Otomatik kutlamalar"
+      icon={PartyPopper}
+      note="Doğum günü, yeni katılım ve yıl dönümü personel kartlarından otomatik gelir ve uygulamada her gün görünür. Hangilerinde bildirim de gitsin?"
+      bodyClassName="grid gap-6 p-4 sm:p-5 md:grid-cols-2"
+    >
       <div className="flex flex-col gap-3">
-        <div>
-          <h2 className="font-heading text-sm font-semibold">Otomatik kutlamalar</h2>
-          <p className="text-sm text-foreground-muted">
-            Doğum günü, yeni katılım ve yıl dönümü personel kartlarından otomatik gelir ve
-            uygulamada her gün görünür. Hangilerinde bildirim de gitsin?
-          </p>
-        </div>
         {ROWS.map((r) => (
           <label key={r.key} className="flex items-center justify-between gap-3 text-sm">
             {r.label}
@@ -105,6 +104,6 @@ export function CelebrationSettings({ tenantId }: { tenantId: string }) {
           </ul>
         )}
       </div>
-    </section>
+    </Block>
   );
 }

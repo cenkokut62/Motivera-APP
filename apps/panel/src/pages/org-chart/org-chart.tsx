@@ -22,7 +22,7 @@ import {
   ReactFlow,
   useReactFlow,
 } from "@xyflow/react";
-import { MapPin, Maximize, Minus, PencilLine, Plus, Trash2, X } from "lucide-react";
+import { MapPin, Maximize, Minus, PencilLine, Plus, Trash2, X } from "@motivera/ui/icons";
 import { createContext, useContext, useMemo, useState } from "react";
 import { useRemScale } from "../../lib/rem-scale";
 import { supabase } from "../../lib/supabase";

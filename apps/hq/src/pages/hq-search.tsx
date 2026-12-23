@@ -1,6 +1,6 @@
 import { GlobalSearch, type GlobalSearchItem, useSearchRecords } from "@motivera/ui";
 import { useSupportState } from "@motivera/ui/support";
-import { Building2, LifeBuoy, Package } from "lucide-react";
+import { Headphones, House, Layers } from "@motivera/ui/icons";
 import { useCallback, useMemo } from "react";
 import { useNavigate } from "react-router";
 import type { HqState } from "../lib/hq";
@@ -26,7 +26,7 @@ async function loadFirms(): Promise<GlobalSearchItem[]> {
         group: "Firmalar",
         label: t.name,
         detail: `panel.motivera.app/${t.slug}`,
-        icon: <Building2 />,
+        icon: <House />,
         to: `/firmalar/${t.id}`,
       });
     if (data.length < PAGE_ROWS) return out;
@@ -48,7 +48,7 @@ export function HqSearch({ hq, pages }: { hq: HqState; pages: GlobalSearchItem[]
         key: `plan-${p.id}`,
         group: "Paketler",
         label: p.name,
-        icon: <Package />,
+        icon: <Layers />,
         to: `/paketler/${p.id}`,
       })),
     ];
@@ -63,7 +63,7 @@ export function HqSearch({ hq, pages }: { hq: HqState; pages: GlobalSearchItem[]
         group: "Destek kayıtları",
         label: t.subject,
         detail: `#${t.number}, ${t.tenant_name}`,
-        icon: <LifeBuoy />,
+        icon: <Headphones />,
         to: `/destek/${t.id}`,
       })),
     ],
