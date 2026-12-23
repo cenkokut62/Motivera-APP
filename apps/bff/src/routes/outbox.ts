@@ -42,6 +42,7 @@ export interface PushRow {
   decision?: string;
   announcementId?: string;
   celebration?: string;
+  taskId?: string;
   tokens: string[];
   tenantSlug: string;
   runId: string | null;
@@ -67,9 +68,11 @@ export async function deliverPush(
           kind: row.kind,
           runId: row.runId,
           tenant: row.tenantSlug,
-          // announcement: opens that announcement; celebration: birthday | hire | anniversary
+          // announcement: opens that announcement; celebration: birthday | hire | anniversary;
+          // checklist_comment: opens that task
           ...(row.announcementId ? { announcementId: row.announcementId } : {}),
           ...(row.celebration ? { celebration: row.celebration } : {}),
+          ...(row.taskId ? { taskId: row.taskId } : {}),
         },
       })),
     );

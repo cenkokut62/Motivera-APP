@@ -48,7 +48,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - **Kart, tablo ve hareketli ikonlar** iki panelin tüm sayfalarında yenilendi (2026-12-23, örnek veriyle gezildi). Kalan: canlı oturumda görülmedi; sohbet, destek yazışması, akış tuvali, organizasyon şeması, pencereler ve giriş ekranları kendi düzenini korur, yalnızca ikonları değişti; animate-ui'de karşılığı olmayan 35 kadar ikon (metin düzenleyici, Ücret, Sağlık vb.) sabit kaldı.
 - **Evrak onayında sürüm** (2026-12-23): sunucu ve web hazır. Kalan: mobil uygulama `ack_document` çağrısına `p_version` eklemeli ve `55000` hatasında listeyi yenilemeli (`motivera-mobile/src/lib/library.ts`); eklenene kadar mobil onay güncel sürüme yazılır.
 - **Aramada olmayanlar:** talepler, zimmet, evrak, duyuru ve sohbet mesajları. Personel listesi tarayıcıya yüklenip orada aranır; birkaç bin çalışanı olan firmada sunucuda aramaya geçilmeli.
-- **Sahipsiz fotoğraf (2026-12-23):** `avatars` alanında 15 Aralık'ta yüklenmiş bir dosya artık var olmayan bir firmaya ait. Silmek için kullanıcı onayı bekler.
+- **Görev yorumu push'u** (2026-12-23): sunucu `data.taskId` gönderir. Kalan: mobil ekip `PushTaps.tsx` içinde `target()` çağrısına `data?.taskId` eklemeli; duyuru, kutlama ve yorum push'u cihazda denenmedi.
 - Çerez politikasında zimmet etiket boyutu (yerel depolama, `assets-page.tsx`) yazmıyor; bir sonraki sürüme eklenmeli.
 - Demo firma ve ürün turu (driver.js).
 - **Polar canlıya geçiş:** Canlı ürünler açıldı ve paket bağlandı. Kalan: Hostinger'da `POLAR_SERVER` değerini `production` yapmak (kullanıcı), ardından paketi HQ'da bir kez kaydedip canlı anahtarı doğrulamak, gerçek fiyatlar, Polar'da "Submit for review", gerçek ödeme denemesi.

@@ -70,6 +70,15 @@ describe("push", () => {
     expect(sendPush.mock.calls[0]?.[0][0]?.data).toMatchObject({ announcementId: "a-1" });
   });
 
+  it("tells the app which task a comment push opens", async () => {
+    const sendPush = vi.fn<SendPush>(async () => ["ok", "ok"]);
+    await deliverPush(
+      { ...row, kind: "checklist_comment", taskId: "t-1" },
+      { sendPush, dropToken: vi.fn() },
+    );
+    expect(sendPush.mock.calls[0]?.[0][0]?.data).toMatchObject({ taskId: "t-1" });
+  });
+
   it("retries on another error, finishes when there is no device", async () => {
     const dropToken = vi.fn(async () => undefined);
     const bad = await deliverPush(row, {
