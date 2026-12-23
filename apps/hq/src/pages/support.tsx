@@ -149,6 +149,9 @@ export function SupportPage() {
               <Link to="/destek/otomatik-mesajlar" className={linkClass}>
                 Otomatik mesajlar
               </Link>
+              <Link to="/destek/rapor" className={linkClass}>
+                Rapor
+              </Link>
               {hq.permissions.has("hq.tenants.view") && (
                 <Link to="/destek/firma-girisleri" className={linkClass}>
                   Firma girişleri

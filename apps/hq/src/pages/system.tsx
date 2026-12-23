@@ -91,6 +91,7 @@ const JOBS: Record<string, string> = {
   "push-outbox-cleanup": "Eski mobil bildirimlerin silinmesi",
   "expired-temp-codes": "Süresi dolan kodların silinmesi",
   "chat-cleanup": "Saklama süresi dolan sohbetlerin silinmesi",
+  "support-auto-close": "Çözülen destek kayıtlarının kapanması",
   "cron-history-cleanup": "Eski çalışma kayıtlarının silinmesi",
 };
 

@@ -33,7 +33,7 @@ import {
   useSupportState,
 } from "@motivera/ui/support";
 import { ArrowLeft, Paperclip, Plus, X, Headphones } from "@motivera/ui/icons";
-import { type FormEvent, type ReactNode, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -183,6 +183,18 @@ function Ticket({
   const [busy, setBusy] = useState(false);
   const closed = ticket.status === "closed";
   const done = closed || ticket.status === "resolved";
+  const solved = ticket.status === "resolved";
+  const [closeDays, setCloseDays] = useState<number | null>(null);
+  useEffect(() => {
+    if (!solved) return;
+    let live = true;
+    void supabase.rpc("support_auto_close_days").then(({ data }) => {
+      if (live) setCloseDays(data as number | null);
+    });
+    return () => {
+      live = false;
+    };
+  }, [solved]);
 
   async function run(call: PromiseLike<{ error: { code?: string; message: string } | null }>) {
     setBusy(true);
@@ -244,6 +256,12 @@ function Ticket({
           )
         }
       >
+        {solved && closeDays !== null && (
+          <p className="border-t border-border px-5 py-3 text-[0.8125rem] text-foreground-muted">
+            Sorun sürüyorsa buraya yazın, kayıt yeniden açılır. Çözüldükten sonra {closeDays} gün
+            içinde yazmazsanız kayıt kendiliğinden kapanır.
+          </p>
+        )}
         {done && ticket.mine && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border px-5 py-3 text-sm">
             <span id="support-rating" className="font-medium">
