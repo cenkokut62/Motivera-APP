@@ -239,6 +239,24 @@ const router = createBrowserRouter([
               }),
             },
             {
+              path: "talepler",
+              lazy: async () => ({ Component: (await import("./pages/requests")).RequestsPage }),
+            },
+            {
+              path: "zimmet",
+              lazy: async () => ({ Component: (await import("./pages/assets-page")).AssetsPage }),
+            },
+            {
+              path: "evrak",
+              lazy: async () => ({ Component: (await import("./pages/library-page")).LibraryPage }),
+            },
+            {
+              path: "duyurular",
+              lazy: async () => ({
+                Component: (await import("./pages/announcements-page")).AnnouncementsPage,
+              }),
+            },
+            {
               path: "veri-kopyasi",
               lazy: async () => ({
                 Component: (await import("./pages/data-export-page")).DataExportPage,

@@ -38,6 +38,7 @@ import {
 } from "@motivera/ui/icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePanel } from "../lib/panel";
+import { useAskedRecord } from "../lib/asked-record";
 import { supabase } from "../lib/supabase";
 import { waitingChanged } from "../lib/waiting";
 import { type Audience, audienceText } from "./audience";
@@ -131,6 +132,15 @@ export function LibraryPage() {
         .then(({ data }) => setDocs((data as Doc[] | null) ?? []));
   }, [panel.tenantId, manage]);
   useEffect(load, [load]);
+  // Read by the person: its row. Only managed: its versions, where the file opens.
+  useAskedRecord(
+    mine &&
+      ((id) => {
+        const doc = mine.some((m) => m.id === id) ? undefined : docs?.find((d) => d.id === id);
+        if (doc) setHistory(doc);
+        return doc !== undefined;
+      }),
+  );
 
   const waiting = (mine ?? []).filter((m) => m.requires_ack && !m.acked_at).length;
   const columns = useMemo(() => {
@@ -287,6 +297,7 @@ export function LibraryPage() {
               {mine.map((m) => (
                 <Row
                   key={m.id}
+                  data-record={m.id}
                   lead={
                     <IconTile icon={FileText} tone={m.acked_at ? "success" : "neutral"} size="md" />
                   }

@@ -24,7 +24,9 @@ import { Plus, TriangleAlert } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
+import { useAskedRecord } from "../lib/asked-record";
 import { supabase } from "../lib/supabase";
+import { type MyRequest, requestState } from "./request-state";
 import { docPath, fileProblem } from "./documents";
 import { RequestFields } from "./request-fields";
 import { type FormField, cleanValues } from "./request-form";
@@ -43,26 +45,7 @@ interface Exception {
   violations: { id: string; label: string; detail?: unknown }[];
   due_at: string;
 }
-interface MyRequest {
-  id: string;
-  flow_name: string;
-  status: string;
-  outcome: string | null;
-  started_at: string;
-}
-
 const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short" });
-
-function state(r: MyRequest): {
-  label: string;
-  tone: "neutral" | "success" | "danger" | "warning";
-} {
-  if (r.outcome === "approved") return { label: "Onaylandı", tone: "success" };
-  if (r.outcome === "rejected") return { label: "Reddedildi", tone: "danger" };
-  if (r.status === "failed") return { label: "Durdu", tone: "warning" };
-  if (r.status === "cancelled") return { label: "İptal edildi", tone: "neutral" };
-  return { label: "Süreçte", tone: "neutral" };
-}
 
 function TimelineDialog({ item, onClose }: { item: MyRequest; onClose: () => void }) {
   const [events, setEvents] = useState<TimelineEvent[] | null>();
@@ -120,6 +103,15 @@ export function RequestsPage() {
       .rpc("request_flows", { p_tenant_id: panel.tenantId })
       .then(({ data }) => setFlows((data as unknown as RequestFlow[]) ?? []));
   }, [reload, panel.tenantId]);
+  useAskedRecord(
+    items
+      ? (id) => {
+          const asked = items.find((r) => r.id === id);
+          setHistory(asked);
+          return asked !== undefined;
+        }
+      : undefined,
+  );
 
   return (
     <Page
@@ -198,7 +190,7 @@ export function RequestsPage() {
         <Block title="Açtığınız talepler" icon={MODULE_ICONS.talepler}>
           <Rows>
             {items.map((r) => {
-              const s = state(r);
+              const s = requestState(r);
               return (
                 <Row
                   key={r.id}

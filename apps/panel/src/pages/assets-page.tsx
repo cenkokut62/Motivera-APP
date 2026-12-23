@@ -23,6 +23,7 @@ import { ClipboardList, Plus, Archive, Layers, Send, Undo2 } from "@motivera/ui/
 import { useCallback, useEffect, useState } from "react";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
+import { useAskedRecord } from "../lib/asked-record";
 import { supabase } from "../lib/supabase";
 import { waitingChanged } from "../lib/waiting";
 import {
@@ -38,6 +39,7 @@ import { own } from "./payroll-section";
 
 interface Mine {
   assignment_id: string;
+  asset_id: string;
   tag: string;
   name: string;
   category: string | null;
@@ -92,6 +94,7 @@ export function AssetsPage() {
         .then(({ data }) => setItems((data as Item[] | null) ?? []));
   }, [panel.tenantId, manage]);
   useEffect(load, [load]);
+  useAskedRecord(mine && (() => false));
 
   async function confirm(m: Mine) {
     const { error } = await supabase.rpc("confirm_asset", { p_assignment_id: m.assignment_id });
@@ -189,6 +192,7 @@ export function AssetsPage() {
             {mine.map((m) => (
               <Row
                 key={m.assignment_id}
+                data-record={m.asset_id}
                 lead={
                   <IconTile
                     icon={MODULE_ICONS.zimmet}
@@ -224,6 +228,7 @@ export function AssetsPage() {
               {items.map((a) => (
                 <Row
                   key={a.id}
+                  data-record={a.id}
                   lead={<IconTile icon={MODULE_ICONS.zimmet} />}
                   title={a.name}
                   detail={[
