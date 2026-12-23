@@ -48,11 +48,12 @@ import { NodeForm, StepName } from "./node-forms";
 import { stepIcon } from "./step-icons";
 import { TestDialog } from "./test-dialog";
 
-/** What can be added, in the order people think of it. Notifications go out on their own. */
+/** What can be added, in the order people think of it. */
 const ADDABLE: [NodeType, string][] = [
   ["approval", "Bir kişinin ya da rolün onayı beklenir"],
   ["rules", "Şartlar sağlanmıyorsa talep reddedilir"],
   ["condition", "Tutara ya da türe göre yol değişir"],
+  ["notify", "Seçtiğiniz kişiye mesajınız gider"],
   ["wait", "Bir süre ya da tarihe kadar durur"],
   ["read", "Personel kartı, maaş, izin gibi bilgiler"],
   ["compute", "İki bilgiden yeni bir değer çıkarır"],

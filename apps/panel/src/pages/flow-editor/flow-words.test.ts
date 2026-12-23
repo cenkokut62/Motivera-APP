@@ -189,6 +189,31 @@ describe("flow in words", () => {
     expect(problems({ ...d, start: "c" }).some((p) => p.at === "c")).toBe(true);
   });
 
+  it("asks a new message step for its words and names who gets it", () => {
+    const { def, id } = addNode(
+      {
+        start: "s",
+        nodes: {
+          s: { type: "wait", seconds: 3600, next: "e" },
+          e: { type: "end", outcome: "approved" },
+        },
+      },
+      "notify",
+      "s",
+    );
+    const at = (x: FlowDef) =>
+      problemsOf(x, namesOf(x, []), titlesOf(x, NO_LOOKUPS)).map((p) => p.at);
+    expect(at(def)).toEqual([id]);
+    const put = (patch: object): FlowDef => ({
+      ...def,
+      nodes: { ...def.nodes, [id]: { ...def.nodes[id]!, ...patch } },
+    });
+    const ready = put({ title: "Ödeme cuma günü" });
+    expect(at(ready)).toEqual([]);
+    expect(summaryOf(ready.nodes[id]!, namesOf(ready, []), NO_LOOKUPS)).toBe("Kime: Talep eden");
+    expect(at(put({ title: "Bilgi", recipients: [{ kind: "role" }] }))).toEqual([id]);
+  });
+
   it("flags a value that is not there yet, a missing link and an empty step", () => {
     const d: FlowDef = {
       start: "c",

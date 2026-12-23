@@ -12,6 +12,7 @@ export const OUTCOME: Record<string, string> = {
   completed: "Tamamlandı",
 };
 export const CHANNEL: Record<string, string> = {
+  app: "Uygulama bildirimi",
   email: "E-posta",
   sms: "SMS",
   push: "Mobil bildirim",
@@ -25,9 +26,11 @@ export function duration(seconds: number): string {
   return seconds < 3600 ? `${n(seconds / 60)} dakika` : `${n(seconds / 3600)} saat`;
 }
 
-function approver(a: Obj, l: Lookups): string {
+function person(a: Obj, l: Lookups): string {
   const name = (list: { id: string; name: string }[]) => list.find((x) => x.id === a.id)?.name;
   switch (a.kind) {
+    case "subject":
+      return "Talep eden";
     case "manager":
       return "Yönetici";
     case "department_head":
@@ -45,7 +48,7 @@ function autoTitle(n: FlowNode, l: Lookups): string {
   switch (n.type) {
     case "approval": {
       const list = (n.approvers as Obj[] | undefined) ?? [];
-      return list.length === 1 ? `${approver(list[0]!, l)} onayı` : "Birlikte onay";
+      return list.length === 1 ? `${person(list[0]!, l)} onayı` : "Birlikte onay";
     }
     case "rules":
       return "Şartları kontrol et";
@@ -58,7 +61,7 @@ function autoTitle(n: FlowNode, l: Lookups): string {
     case "wait":
       return typeof n.seconds === "number" ? `${duration(n.seconds)} bekle` : "Tarihe kadar bekle";
     case "notify":
-      return "Bildirim";
+      return String(n.title ?? "").trim() || "Bildirim gönder";
     case "end":
       return OUTCOME[String(n.outcome)] ?? "Bitiş";
   }
@@ -98,7 +101,7 @@ export function summaryOf(n: FlowNode, ctx: ExprContext, l: Lookups): string {
       return list.join(", ") || "Henüz bilgi seçilmedi";
     }
     case "approval": {
-      const who = ((n.approvers as Obj[]) ?? []).map((a) => approver(a, l));
+      const who = ((n.approvers as Obj[]) ?? []).map((a) => person(a, l));
       const sla = n.sla as { hours?: number; mode?: string } | undefined;
       const time = sla?.hours
         ? `${sla.hours} ${sla.mode === "calendar" ? "saat" : "iş saati"} içinde`
@@ -110,7 +113,9 @@ export function summaryOf(n: FlowNode, ctx: ExprContext, l: Lookups): string {
         ? "Sonra devam eder"
         : describe(n.seconds ?? n.until, ctx);
     case "notify":
-      return CHANNEL[String(n.channel)] ?? "";
+      return n.channel === "app"
+        ? `Kime: ${((n.recipients as Obj[]) ?? []).map((a) => person(a, l)).join(", ") || "seçilmedi"}`
+        : (CHANNEL[String(n.channel)] ?? "");
     case "end":
       return n.effect ? "Günler izin bakiyesinden düşer" : "Talep burada biter";
   }
@@ -130,6 +135,11 @@ export interface Problem {
   at: string;
   text: string;
 }
+
+/** No one chosen, or a role, position or person still to be picked. */
+const unpicked = (list: unknown) =>
+  !(list as Obj[] | undefined)?.length ||
+  (list as Obj[]).some((a) => ["role", "position", "person"].includes(String(a.kind)) && !a.id);
 
 /** What is missing, in the user's words. The database still has the last word (flow_validate). */
 export function problemsOf(
@@ -159,13 +169,12 @@ export function problemsOf(
       say(id, `${t} adımında alınacak bilgiyi seçin.`);
     if (n.type === "compute" && !Object.keys((n.assign as Obj) ?? {}).length)
       say(id, `${t} adımına bir hesap ekleyin.`);
+    if (n.type === "notify" && n.channel === "app") {
+      if (unpicked(n.recipients)) say(id, `${t} adımında kime gideceğini seçin.`);
+      if (!String(n.title ?? "").trim()) say(id, `${t} adımına bir başlık yazın.`);
+    }
     if (n.type === "approval") {
-      const list = (n.approvers as Obj[]) ?? [];
-      if (
-        !list.length ||
-        list.some((a) => a.kind !== "manager" && a.kind !== "department_head" && !a.id)
-      )
-        say(id, `${t} adımında kimin onaylayacağını seçin.`);
+      if (unpicked(n.approvers)) say(id, `${t} adımında kimin onaylayacağını seçin.`);
     }
     for (const p of portsOf(n))
       if (p.id !== "exception" && !def.nodes[targetOf(n, p.id) ?? ""])

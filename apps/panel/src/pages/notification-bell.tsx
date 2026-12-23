@@ -115,6 +115,9 @@ export function NotificationBell() {
                     />
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className={cn(!n.read_at && "font-medium")}>{d.title}</span>
+                      {d.text && (
+                        <span className="whitespace-pre-line text-foreground-muted">{d.text}</span>
+                      )}
                       <span className="text-xs text-foreground-muted">{ago(n.created_at)}</span>
                     </span>
                   </button>
