@@ -293,7 +293,7 @@ Mobil, giriş yaptıktan sonra Expo push anahtarını kaydeder, çıkışta sile
 | `register_push_token` | `p_token` (`ExponentPushToken[...]`), `p_platform` (`ios` ya da `android`) | Aynı anahtar başka hesapla gelirse o hesaba taşınır. Biçim yanlışsa `23514`. Giriş şart (`42501`). |
 | `remove_push_token` | `p_token` | Yalnızca kendi anahtarını siler. Çıkışta çağır. |
 
-Her uygulama içi bildirim (`notifications` satırı, türleri yukarıda) için kişinin anahtarı varsa bir push gönderilir (BFF, dakikada bir). Başlık bildirim türüne göre sunucuda yazılır; gövde yalnızca talep türünün adıdır, talep eden kişinin adı ya da form değeri kilit ekranına gitmez. `data` alanı: `{ kind, runId, tenant }` (`tenant` = firma slug'ı); duyuruda ayrıca `announcementId`, kutlamada `celebration`, görev yorumunda `taskId`; uygulama dokunulunca ilgili ekrana (`approval_*` → Onay kutusu, `exception_offered` → İstisna teklifleri, `approval_decided`, `rules_rejected` → Taleplerim) gitmek için kullanır. Expo'nun "DeviceNotRegistered" dediği anahtarlar sunucuda silinir; uygulama her açılışta `register_push_token` çağırırsa kendini onarır. Bildirim izni verilmediyse anahtar kaydetme.
+Her uygulama içi bildirim (`notifications` satırı, türleri yukarıda) için kişinin anahtarı varsa bir push gönderilir (BFF, dakikada bir). Başlık bildirim türüne göre sunucuda yazılır; gövde yalnızca talep türünün adıdır, talep eden kişinin adı ya da form değeri kilit ekranına gitmez. `data` alanı: `{ kind, runId, tenantId, tenant }` (`tenantId` = firmanın kalıcı kimliği, `tenants.id`, uuid; `tenant` = firma slug'ı, değişebilir, yalnızca eski sürümler için); duyuruda ayrıca `announcementId`, kutlamada `celebration`, görev yorumunda `taskId`; uygulama dokunulunca ilgili ekrana (`approval_*` → Onay kutusu, `exception_offered` → İstisna teklifleri, `approval_decided`, `rules_rejected` → Taleplerim) gitmek için kullanır. Expo'nun "DeviceNotRegistered" dediği anahtarlar sunucuda silinir; uygulama her açılışta `register_push_token` çağırırsa kendini onarır. Bildirim izni verilmediyse anahtar kaydetme.
 
 
 
@@ -317,6 +317,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-23** — Bütün push'ların `data` alanına `tenantId` (`tenants.id`, uuid) eklendi. Firmayı bununla bulun; slug (`tenant`) firma adresini değiştirince değişir ve yalnızca eski sürümler için kalır. Geriye uyumlu; `tenantId` yoksa `tenant` kullanın.
 - **2026-12-23** — `checklist_comment` push'unun `data` alanına `taskId` (görev kimliği, uuid) eklendi: dokununca `target()` çağrısına dördüncü değer olarak `data.taskId` verin. Aynı düzeltmeyle, 2026-12-22'de yazılan ama push'a ulaşmayan `announcementId` ve `celebration` da artık geliyor. Geriye uyumlu; alan yoksa liste açılır.
 - **2026-12-23** — Yeni `rpc('my_waiting', { p_tenant_id })`: `{approvals, tasks, tasks_overdue, documents, assets}`, `overview` cevabındaki `me` ile aynı sayılar; kartı olmayan kişide `null`. Ana ekranın tamamı gerekmeden sekme rozetleri için kullanılabilir. `tenant_storage` yalnızca paneldeki Firma Sahibi içindir. Geriye uyumlu, zorunlu mobil iş yok.
 - **2026-12-23** — HQ Sistem izleme (`hq_system`, `worker_ran` RPC'leri): yalnızca HQ ve sunucu. Mobilde değişiklik yok. Geriye uyumlu.
