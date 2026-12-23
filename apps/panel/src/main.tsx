@@ -7,6 +7,7 @@ import { RequestsPage } from "./pages/requests";
 import { CalendarsPage } from "./pages/calendars";
 import { PoliciesPage } from "./pages/policies";
 import { ProfilePage } from "./pages/profile";
+import { captureError, startErrorTracking } from "@motivera/ui/error-tracking";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -256,8 +257,14 @@ const router = createBrowserRouter([
   { path: "*", element: <Navigate to="/" replace /> },
 ]);
 
+startErrorTracking({
+  dsn: import.meta.env.VITE_SENTRY_DSN,
+  release: import.meta.env.VITE_RELEASE,
+  route: () => router.state.matches.map((m) => m.route.path ?? "").join("/"),
+});
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <RouterProvider router={router} onError={captureError} />
   </StrictMode>,
 );

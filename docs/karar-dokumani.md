@@ -654,7 +654,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 
 - **Yedekleme ve kurtarma:** Ücretsiz planda otomatik yedek ve PITR olmadığı için yedek elle alınır: `scripts/db-backup.sh` (`pg_dump`, `public`, `private`, `auth` ve migration geçmişi; Storage dosyaları dahil değildir). Her migration uygulamasından önce ve ilk müşteri verisinden sonra düzenli olarak çalıştırılır; geri yükleme ilk müşteri verisinden önce yerel Docker ortamında denenir. Pro plana geçilince Supabase otomatik yedekleri ve PITR devreye alınır. Felaket kurtarma planı ve firma bazlı geri yükleme ihtiyacı değerlendirilir. Hostinger'daki web dosyaları depodan yeniden derlenerek geri getirilebildiği için ayrıca yedeklenmesi gerekmez, ancak ortam değişkenleri güvenli bir yerde yedeklenir.
 - **Demo firma:** Geliştirme, test, satış demoları ve mağaza incelemesi için
-- **İzleme:** Hata takibi (Sentry; organizasyon AB veri bölgesinde (Frankfurt) açılır, session replay açılmaz, olaylara kişisel veri yazılmaz), akış hataları, performans, çalışma süresi izleme (uptime) ve flow kuyruğu gecikme uyarısı
+- **İzleme:** Hata takibi (Sentry; organizasyon AB veri bölgesinde (Frankfurt) açılır, session replay açılmaz, olaylara kişisel veri yazılmaz; giden alanlar izin listesiyle sınırlıdır: hata türü, temizlenmiş mesaj, kod satırları, sayfa kalıbı; `packages/shared/src/error-event.ts`), akış hataları, performans, çalışma süresi izleme (uptime) ve flow kuyruğu gecikme uyarısı
 - **Destek hattı:** Spechy 0850 ve IVR kuyrukları
 - **Yayın disiplini:** Üretime çıkışta bakım penceresi duyurusu ve geri dönüş planı (bkz. 2.3).
 

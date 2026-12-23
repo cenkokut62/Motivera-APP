@@ -1,4 +1,5 @@
 import { MobilePage } from "./pages/mobile";
+import { captureError, startErrorTracking } from "@motivera/ui/error-tracking";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Navigate, RouterProvider, createBrowserRouter } from "react-router";
@@ -48,8 +49,14 @@ const router = createBrowserRouter([
   { path: "*", element: <Navigate to="/" replace /> },
 ]);
 
+startErrorTracking({
+  dsn: import.meta.env.VITE_SENTRY_DSN,
+  release: import.meta.env.VITE_RELEASE,
+  route: () => router.state.matches.map((m) => m.route.path ?? "").join("/"),
+});
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <RouterProvider router={router} onError={captureError} />
   </StrictMode>,
 );
