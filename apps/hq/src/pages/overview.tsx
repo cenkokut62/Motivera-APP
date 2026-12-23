@@ -10,6 +10,7 @@ import {
   type IconTone,
   OverviewSkeleton,
   Page,
+  cn,
   formatKurus,
   usePolled,
 } from "@motivera/ui";
@@ -121,6 +122,7 @@ export function OverviewPage() {
 
   const first = hq.fullName.split(" ")[0];
   const { firms, income, attention, recent, system, support } = data ?? {};
+  const firmLists = Boolean(attention || recent);
   return (
     <Page
       title={first ? `Merhaba ${first}` : "Genel bakış"}
@@ -177,66 +179,73 @@ export function OverviewPage() {
             </Figures>
           )}
 
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[3fr_2fr]">
-            <div className="flex min-w-0 flex-col gap-6">
-              {attention && (
-                <Block
-                  title="İlgilenilecek firmalar"
-                  icon={BellRing}
-                  action={<More to="/firmalar">Tüm firmalar</More>}
-                >
-                  {attention.length === 0 ? (
-                    <EmptyState
-                      illustration="clear"
-                      title="Her şey yolunda"
-                      description="Ödemesi geciken, denemesi biten veya kilitli firma yok."
-                    />
-                  ) : (
-                    <ul className="divide-y divide-border">
-                      {attention.map((a) => {
-                        const { icon, tone, text } = REASON[a.kind];
-                        return (
-                          <li key={a.id + a.kind}>
+          <div
+            className={cn(
+              "grid grid-cols-1 items-start gap-6",
+              firmLists && (support || system) && "xl:grid-cols-[3fr_2fr]",
+            )}
+          >
+            {firmLists && (
+              <div className="flex min-w-0 flex-col gap-6">
+                {attention && (
+                  <Block
+                    title="İlgilenilecek firmalar"
+                    icon={BellRing}
+                    action={<More to="/firmalar">Tüm firmalar</More>}
+                  >
+                    {attention.length === 0 ? (
+                      <EmptyState
+                        illustration="clear"
+                        title="Her şey yolunda"
+                        description="Ödemesi geciken, denemesi biten veya kilitli firma yok."
+                      />
+                    ) : (
+                      <ul className="divide-y divide-border">
+                        {attention.map((a) => {
+                          const { icon, tone, text } = REASON[a.kind];
+                          return (
+                            <li key={a.id + a.kind}>
+                              <Row
+                                to={`/firmalar/${a.id}`}
+                                lead={<IconTile icon={icon} tone={tone} />}
+                                name={a.name}
+                                detail={text(a.at)}
+                              />
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </Block>
+                )}
+                {recent && (
+                  <Block title="Son katılan firmalar" icon={Building2}>
+                    {recent.length === 0 ? (
+                      <Empty>Henüz kayıtlı firma yok.</Empty>
+                    ) : (
+                      <ul className="divide-y divide-border">
+                        {recent.map((r) => (
+                          <li key={r.id}>
                             <Row
-                              to={`/firmalar/${a.id}`}
-                              lead={<IconTile icon={icon} tone={tone} />}
-                              name={a.name}
-                              detail={text(a.at)}
-                            />
+                              to={`/firmalar/${r.id}`}
+                              lead={<Avatar name={r.name} id={r.id} />}
+                              name={r.name}
+                              detail={`Katılım ${day(r.created_at)}, kurulum ${r.setup_done}/${SETUP_STEPS}`}
+                            >
+                              <span className="flex items-center justify-end gap-4">
+                                <SetupProgress done={r.setup_done} />
+                                <Badge tone={STATUS[r.status].tone}>{STATUS[r.status].label}</Badge>
+                              </span>
+                            </Row>
                           </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </Block>
-              )}
-              {recent && (
-                <Block title="Son katılan firmalar" icon={Building2}>
-                  {recent.length === 0 ? (
-                    <Empty>Henüz kayıtlı firma yok.</Empty>
-                  ) : (
-                    <ul className="divide-y divide-border">
-                      {recent.map((r) => (
-                        <li key={r.id}>
-                          <Row
-                            to={`/firmalar/${r.id}`}
-                            lead={<Avatar name={r.name} id={r.id} />}
-                            name={r.name}
-                            detail={`Katılım ${day(r.created_at)}`}
-                          >
-                            <span className="flex items-center justify-end gap-4">
-                              <SetupProgress done={r.setup_done} />
-                              <Badge tone={STATUS[r.status].tone}>{STATUS[r.status].label}</Badge>
-                            </span>
-                          </Row>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </Block>
-              )}
-            </div>
-            <div className="flex flex-col gap-6">
+                        ))}
+                      </ul>
+                    )}
+                  </Block>
+                )}
+              </div>
+            )}
+            <div className="flex flex-col gap-6 empty:hidden">
               {support && (
                 <Block
                   title="Destek"
@@ -338,16 +347,14 @@ function Row({
   );
 }
 
+/** The row's text says the same number. */
 function SetupProgress({ done }: { done: number }) {
   return (
-    <span className="hidden items-center gap-2 text-xs tabular-nums sm:flex">
-      Kurulum {done}/{SETUP_STEPS}
-      <span aria-hidden className="h-1.5 w-16 overflow-hidden rounded-full bg-border">
-        <span
-          className="block h-full rounded-full bg-primary"
-          style={{ width: `${(done / SETUP_STEPS) * 100}%` }}
-        />
-      </span>
+    <span aria-hidden className="hidden h-1.5 w-16 overflow-hidden rounded-full bg-border sm:block">
+      <span
+        className="block h-full rounded-full bg-primary"
+        style={{ width: `${(done / SETUP_STEPS) * 100}%` }}
+      />
     </span>
   );
 }

@@ -224,7 +224,7 @@ export function SystemPage() {
           </Block>
           <div className="flex flex-col gap-6">
             {!stuck && (
-              <Block title="Takılan işler" icon={TriangleAlert}>
+              <Block title="Takılan işler" icon={CircleCheck}>
                 <EmptyState
                   illustration="clear"
                   title="Takılan iş yok"
@@ -245,13 +245,13 @@ export function SystemPage() {
             </StuckList>
             <StuckList
               title="Hata veren akışlar"
-              icon={Workflow}
+              icon={TriangleAlert}
               note="Son 7 gün"
               rows={data.failed_flows}
             >
               {(f) => f.flow}
             </StuckList>
-            <StuckList title="Geciken akış adımları" icon={TimerReset} rows={data.late_steps}>
+            <StuckList title="Geciken akış adımları" icon={Workflow} rows={data.late_steps}>
               {(f) => f.flow}
             </StuckList>
             <Block title="Depolama" icon={HardDrive}>
