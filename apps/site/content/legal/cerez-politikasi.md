@@ -1,6 +1,6 @@
 ---
 title: Çerez Politikası
-version: 1.4
+version: 1.5
 updated: 23 Aralık 2026
 ---
 
@@ -56,7 +56,7 @@ Site verilerini sildiğinizde oturumunuz kapanır, tema ve tablo tercihleriniz s
 
 ## 6. Üçüncü taraflar
 
-Bot koruması için Cloudflare Turnstile kullanılır. Bu hizmet, güvenlik amacıyla IP adresi ve tarayıcı sinyallerini işler. Ödeme formunu Polar sunar; form açıldığında Polar kendi [gizlilik politikasına](https://polar.sh/legal/privacy) göre veri işler. Ayrıntı için [KVKK Aydınlatma Metni](/kvkk-aydinlatma)'ne bakınız.
+Bot koruması için Cloudflare Turnstile kullanılır. Bu hizmet, güvenlik amacıyla IP adresi ve tarayıcı sinyallerini işler. Ödeme formunu Polar sunar; form açıldığında Polar kendi [gizlilik politikasına](https://polar.sh/legal/privacy) göre veri işler. Yazılım hatalarını izleyen Sentry çerez veya tarayıcı depolaması kullanmaz. Ayrıntı için [KVKK Aydınlatma Metni](/kvkk-aydinlatma)'ne bakınız.
 
 ## 7. Mobil uygulama
 

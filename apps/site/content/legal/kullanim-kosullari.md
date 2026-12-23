@@ -1,6 +1,6 @@
 ---
 title: Kullanım Koşulları
-version: 1.4
+version: 1.5
 updated: 23 Aralık 2026
 ---
 
@@ -75,6 +75,7 @@ Bu kuralların ihlali halinde Motivera, hesabı askıya alabilir veya sona erdir
 | İleti Merkezi | Doğrulama kodu ve hesap SMS'i | Cep telefonu numarası, ileti metni | Türkiye merkezli sağlayıcı |
 | Expo (650 Industries) | Mobil bildirimlerin iletilmesi; Apple ve Google bildirim servisleri üzerinden | Cihaz bildirim kimliği, bildirim başlığı ve metni | ABD |
 | Cloudflare | Bot koruması (Turnstile) | IP adresi, tarayıcı sinyalleri | Küresel |
+| Sentry (Functional Software, Inc.) | Panel ve API'deki yazılım hatalarının bulunup giderilmesi | Hata türü, temizlenmiş hata mesajı, kod satırları, sayfa türü; bağlantı sırasında IP adresi. Form değerleri, firma adresi ve hesap bilgisi gönderilmez | Frankfurt, Almanya; şirket merkezi ABD |
 | Polar | Ödeme, abonelik ve fatura; kart işlemleri Polar'ın ödeme altyapısında (Stripe) yapılır | Fatura e-postası, fatura ve ödeme bilgileri, IP adresi, firma kimliği. Personel verisi gönderilmez | ABD |
 
 Polar, satıcı sıfatıyla yürüttüğü satış ve fatura işlemlerinde kendi yükümlülükleri bakımından ayrıca sorumludur. Listeye yeni bir sağlayıcı eklenmeden önce [Veri İşleme Sözleşmesi](/veri-isleme-sozlesmesi) 7.2'deki bildirim yapılır. Yurt dışına aktarımlar KVKK m.9 hükümlerine tabidir; Firma, kendi sorumluluğundaki gerekli bildirim ve taahhütleri yerine getirir.

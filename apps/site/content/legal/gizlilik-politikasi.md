@@ -1,6 +1,6 @@
 ---
 title: Gizlilik Politikası
-version: 1.4
+version: 1.5
 updated: 23 Aralık 2026
 ---
 
@@ -28,6 +28,8 @@ Personel verisiyle ilgili bir başvuru bize gelirse ilgili firmaya iletiriz.
 **Site ve kayıt:** Ad soyad, e-posta, telefon, firma adı, sektör, unvan, form yanıtları, kabul ettiğiniz metnin sürümü ve ticari ileti tercihiniz.
 
 **Panel hesabı:** Giriş kayıtları, IP adresi, cihaz ve tarayıcı bilgisi, yaptığınız işlemlerin denetim kaydı.
+
+**Hata kayıtları:** Panelde bir yazılım hatası oluşursa hatanın teknik ayrıntısı Sentry'ye iletilir. Kayda hesap bilgisi, form değeri veya firma adresi eklenmez, ekran kaydı alınmaz; bağlantı sırasında IP adresiniz Sentry sunucusuna ulaşır.
 
 **Abonelik:** Paket, dönem, çalışan sayısı, abonelik durumu ve fatura e-postası. Kart ve fatura bilgilerini Polar toplar.
 
