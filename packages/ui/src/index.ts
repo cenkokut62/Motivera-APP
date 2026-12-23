@@ -12,6 +12,7 @@ export * from "./components/field";
 export * from "./components/input";
 export * from "./components/menu";
 export * from "./components/phone";
+export * from "./components/plan-card";
 export * from "./components/popover";
 export * from "./components/select";
 export * from "./components/switch";

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FEATURE_KEYS, withNeeds } from "./features";
 
 const whole = "Tam sayı girin";
 const quota = z.number(whole).int(whole).min(0, "Negatif olamaz").max(1_000_000).nullable();
@@ -22,6 +23,22 @@ export const planSchema = z.object({
   storageGb: quota,
   smsPerMonth: quota,
   flowLimit: quota,
+  /** What the package contains; the rest is closed for its firms. */
+  features: z
+    .array(z.enum(FEATURE_KEYS))
+    .min(1, "En az bir modül seçin")
+    .refine(
+      (f) => withNeeds(f).length === new Set(f).size,
+      "Seçilen modülün bağlı olduğu modül eksik",
+    ),
+  // How the price card presents it (panel, marketing site).
+  tagline: z.string().trim().max(80, "En fazla 80 karakter").nullable(),
+  badge: z.string().trim().max(24, "En fazla 24 karakter").nullable(),
+  isFeatured: z.boolean(),
+  sortOrder: z.number(whole).int(whole).min(0, "Negatif olamaz").max(999, "En fazla 999"),
+  highlights: z
+    .array(z.string().trim().min(1).max(80, "Her madde en fazla 80 karakter"))
+    .max(8, "En fazla 8 madde"),
 });
 
 export type PlanInput = z.infer<typeof planSchema>;
@@ -36,3 +53,66 @@ export const checkoutSchema = z.object({
   /** The buyer accepted the distance sales contract and the refund terms (TERMS_VERSION). */
   acceptTerms: z.literal(true),
 });
+
+/** Yearly price from the monthly one and a discount in percent, both per employee, in kuruş. */
+export const yearlyFrom = (monthly: number, discount: number) =>
+  Math.round(monthly * 12 * (1 - discount / 100));
+
+/** The discount a yearly price means against twelve monthly ones, in percent with one decimal; negative when dearer. */
+export const discountOf = (monthly: number, yearly: number) =>
+  monthly > 0 ? Math.round((1 - yearly / (monthly * 12)) * 1000) / 10 : 0;
+
+/** What a firm pays in one period; a package has a smallest billed headcount. */
+export const periodTotal = (unitPrice: number, employees: number, minSeats: number) =>
+  unitPrice * Math.max(employees, minSeats, 1);
+
+/** Columns of public.plans, as a client reads them. */
+export interface PlanRecord {
+  id: string;
+  name: string;
+  description: string | null;
+  monthly_price: number;
+  yearly_price: number;
+  min_seats: number;
+  storage_gb: number | null;
+  sms_per_month: number | null;
+  flow_limit: number | null;
+  is_active: boolean;
+  features?: string[];
+  tagline?: string | null;
+  badge?: string | null;
+  is_featured?: boolean;
+  sort_order?: number;
+  highlights?: string[];
+}
+
+/** Defaults cover the minutes between a deploy and its migration. */
+export function planFromRecord(r: PlanRecord): PlanInput & { id: string; isActive: boolean } {
+  const known = new Set<string>(r.features ?? FEATURE_KEYS);
+  return {
+    id: r.id,
+    name: r.name,
+    description: r.description,
+    monthlyPrice: r.monthly_price,
+    yearlyPrice: r.yearly_price,
+    minSeats: r.min_seats,
+    storageGb: r.storage_gb,
+    smsPerMonth: r.sms_per_month,
+    flowLimit: r.flow_limit,
+    isActive: r.is_active,
+    features: FEATURE_KEYS.filter((f) => known.has(f)),
+    tagline: r.tagline ?? null,
+    badge: r.badge ?? null,
+    isFeatured: r.is_featured ?? false,
+    sortOrder: r.sort_order ?? 0,
+    highlights: r.highlights ?? [],
+  };
+}
+
+/** "89,90" / "1.250" → kuruş; NaN when not a number. */
+export function parseTl(text: string) {
+  const n = Number(text.trim().replace(/\./g, "").replace(",", "."));
+  return text.trim() === "" ? NaN : Math.round(n * 100);
+}
+export const tlText = (kurus: number) =>
+  (kurus / 100).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });

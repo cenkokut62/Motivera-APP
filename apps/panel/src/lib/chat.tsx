@@ -78,7 +78,8 @@ export function conversationName(c: Conversation, me: string): string {
 
 /** Conversations, unread count and the one realtime channel of the chat, for every page of the panel. */
 export function ChatProvider({ panel, children }: { panel: PanelState; children: ReactNode }) {
-  const { tenantId, userId, slug, locked, revision } = panel;
+  const { tenantId, userId, slug, revision } = panel;
+  const locked = panel.locked || !panel.features.has("chat");
   const navigate = useNavigate();
   const [conversations, setConversations] = useState<Conversation[]>();
   const [failed, setFailed] = useState(false);

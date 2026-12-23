@@ -39,14 +39,22 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - Yeni yedek: son yedek 2026-12-14 tarihli, metinlerdeki 14 günlük sınır 2026-12-28'de dolar (sıra beklemez). Kullanıcı terminalde `pnpm db:backup` çalıştırır. Ardından geri yükleme denemesi.
 - "Doğrulanmamış" listesini oturumlu panelde ve gerçek cihazda gez; bulunan hatalar küçük PR'larla düzelir.
 - Tanıtım sitesi: ana sayfa hâlâ "Motivera hazırlanıyor" yer tutucusu; ürün, özellik, fiyat ve iletişim sayfaları yok. Fiyat bölümü açık karar 3'ü bekler.
-- Hata izleme (Sentry; hesabı ve DSN'i kullanıcı açar), betik kaynaklarını sınırlayan CSP.
+- Hata izleme (Sentry; hesap açıldı, proje ve DSN bekliyor).
 - Demo firma ve ürün turu (driver.js).
+- **Polar canlıya geçiş:** Canlı ürünler açıldı ve paket bağlandı. Kalan: Hostinger'da `POLAR_SERVER` değerini `production` yapmak (kullanıcı), ardından paketi HQ'da bir kez kaydedip canlı anahtarı doğrulamak, gerçek fiyatlar, Polar'da "Submit for review", gerçek ödeme denemesi.
+
+**Paketlerde kalanlar** (modüle göre paket ve HQ düzenleyicisi yapıldı 2026-12-23)
+- Kotalar (depolama, SMS, akış sayısı) fiyat kartında görünür ama aşımı sistem durdurmaz.
+- HQ, Polar aboneliği olmayan firmaya paket atayamaz (havale ile ödeme); böyle firmada bütün modüller açıktır.
+- "Teklif alın" türünde, fiyatsız paket yok.
+- Tanıtım sitesinin fiyat bölümü için paketleri oturumsuz okuyan bir BFF ucu gerekir; `PlanCard` hazır.
+- HQ düzenleyicisi canlıda oturumlu denenmedi; ilk paket değişikliğinde firma menüsünün anında değiştiğine bakılacak.
 
 **Dış cevap bekleyenler** (cevap gelince sıraya girer)
 - KVKK avukatı: saklama süreleri ve süresi dolanı anonimleştiren görev, özel nitelikli veri yeniden rızası, aydınlatma metni, raporlu izin, dosya eklerinin saklanması.
 - Ticari kararlar: paket isimleri ve fiyatlar (açık karar 3), Hostinger planı (açık karar 6), SLA.
 - Resmî işler: ETBİS ve İYS kayıtları, yurt dışı aktarım sözleşmeleri.
-- Mobil ekip: devredilenler listesi ve yeni bildirim türleri (`asset_assigned`, `document_*`, `checklist_task`, `checklist_overdue`, `checklist_comment`, `report_ready`).
+- Mobil ekip: pakette olmayan modülün ekranını gizlemek (`my_features`), devredilenler listesi ve yeni bildirim türleri (`asset_assigned`, `document_*`, `checklist_task`, `checklist_overdue`, `checklist_comment`, `report_ready`).
 
 **Sonra: Faz 7 (başlamadı)**
 Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış kurma, white-label. Bordro uzun vadeli beklemede.

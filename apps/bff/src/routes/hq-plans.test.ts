@@ -1,3 +1,4 @@
+import type { FeatureKey } from "@motivera/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createApp } from "../app";
 import { type Polar, createPolar } from "../polar";
@@ -12,6 +13,12 @@ const plan = {
   storageGb: 50,
   smsPerMonth: 1000,
   flowLimit: null,
+  features: ["flows", "leave"] as FeatureKey[],
+  tagline: "50 kişiye kadar",
+  badge: null,
+  isFeatured: false,
+  sortOrder: 1,
+  highlights: ["Öncelikli destek"],
 };
 const row: PlanRow = {
   ...plan,
@@ -98,6 +105,18 @@ describe("HQ plans", () => {
     ).toBeTruthy();
     const { app } = setup({ insert: vi.fn(async () => ({ error: "duplicate" as const })) });
     expect((await send(app, "/plans", "POST", plan)).status).toBe(409);
+  });
+
+  it("rejects unknown modules and a module without the one it stands on", async () => {
+    for (const features of [[], ["bordro"], ["leave"]]) {
+      const { app, polar } = setup();
+      const res = await send(app, "/plans/p1", "PUT", { ...plan, features });
+      expect(res.status).toBe(400);
+      expect(
+        ((await res.json()) as { fields: Record<string, string> }).fields.features,
+      ).toBeTruthy();
+      expect(polar.updateProduct).not.toHaveBeenCalled();
+    }
   });
 
   it("removes the package when Polar fails", async () => {

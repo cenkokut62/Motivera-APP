@@ -111,9 +111,11 @@ export function SetupChecklist({
   onSetHidden: (hidden: boolean) => Promise<boolean>;
 }) {
   const [busy, setBusy] = useState(false);
-  const doneCount = STEPS.filter((s) => state.done[s.key]).length;
-  const next = STEPS.find((s) => !state.done[s.key] && panel.permissions.has(s.permission));
-  const finished = doneCount === STEPS.length;
+  // The database leaves out steps of modules the package lacks.
+  const steps = STEPS.filter((s) => s.key in state.done);
+  const doneCount = steps.filter((s) => state.done[s.key]).length;
+  const next = steps.find((s) => !state.done[s.key] && panel.permissions.has(s.permission));
+  const finished = doneCount === steps.length;
 
   async function setHidden(hidden: boolean) {
     setBusy(true);
@@ -130,7 +132,7 @@ export function SetupChecklist({
         onClick={() => setHidden(false)}
         className="self-start rounded-control text-sm text-foreground-muted underline-offset-4 hover:text-foreground hover:underline"
       >
-        Kurulum listesini göster ({doneCount}/{STEPS.length})
+        Kurulum listesini göster ({doneCount}/{steps.length})
       </button>
     ) : null;
 
@@ -166,11 +168,11 @@ export function SetupChecklist({
             role="progressbar"
             aria-label="Kurulum ilerlemesi"
             aria-valuemin={0}
-            aria-valuemax={STEPS.length}
+            aria-valuemax={steps.length}
             aria-valuenow={doneCount}
             className="grid flex-1 grid-cols-6 gap-1.5"
           >
-            {STEPS.map((s) => (
+            {steps.map((s) => (
               <span
                 key={s.key}
                 className={cn(
@@ -181,12 +183,12 @@ export function SetupChecklist({
             ))}
           </div>
           <span className="shrink-0 text-[13px] font-medium text-foreground-muted tabular-nums">
-            {doneCount}/{STEPS.length} adım
+            {doneCount}/{steps.length} adım
           </span>
         </div>
       </header>
       <ol className="flex flex-col divide-y divide-border">
-        {STEPS.map((s, i) => {
+        {steps.map((s, i) => {
           const done = state.done[s.key];
           const can = panel.permissions.has(s.permission);
           const current = s === next;

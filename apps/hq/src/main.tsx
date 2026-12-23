@@ -6,6 +6,7 @@ import { AcceptInvitePage, ResetPasswordPage } from "./pages/email-link";
 import { HqAuditPage } from "./pages/hq-audit";
 import { HqHome, HqLayout } from "./pages/layout";
 import { ForgotPasswordPage, LoginPage } from "./pages/login";
+import { PlanEditorPage } from "./pages/plan-editor";
 import { PlansPage } from "./pages/plans";
 import { RolesPage } from "./pages/roles";
 import { StaffPage } from "./pages/staff";
@@ -32,6 +33,7 @@ const router = createBrowserRouter([
       { path: "destek/sablon-yanitlar", element: <SupportTemplatesPage /> },
       { path: "destek/:ticketId", element: <SupportPage /> },
       { path: "paketler", element: <PlansPage /> },
+      { path: "paketler/:planId", element: <PlanEditorPage /> },
       { path: "mobil", element: <MobilePage /> },
       { path: "ekip", element: <StaffPage /> },
       { path: "roller", element: <RolesPage /> },

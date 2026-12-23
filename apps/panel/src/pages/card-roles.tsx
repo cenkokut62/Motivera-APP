@@ -1,3 +1,4 @@
+import type { PermissionKey } from "@motivera/shared";
 import {
   Alert,
   Button,
@@ -13,7 +14,7 @@ import {
   toast,
 } from "@motivera/ui";
 import { useEffect, useState } from "react";
-import { type PanelState, usePanel } from "../lib/panel";
+import { type PanelState, mayGrant, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 
 export interface Role {
@@ -71,10 +72,8 @@ export interface CardRoles {
 }
 
 /** Roles visible to the viewer, each marked whether the viewer may grant it. */
-export async function loadRoles(
-  tenantId: string,
-  permissions: ReadonlySet<string>,
-): Promise<Role[]> {
+export async function loadRoles(panel: PanelState): Promise<Role[]> {
+  const { tenantId } = panel;
   const [{ data: roles }, { data: grants }] = await Promise.all([
     supabase.from("roles").select("id, name, description").eq("tenant_id", tenantId).order("name"),
     supabase.from("role_permissions").select("role_id, permission_key").eq("tenant_id", tenantId),
@@ -86,7 +85,7 @@ export async function loadRoles(
       name: r.name,
       description: r.description ?? "",
       permissionCount: keys.length,
-      grantable: keys.every((k) => permissions.has(k)),
+      grantable: keys.every((k) => mayGrant(panel, k as PermissionKey)),
       panelAccess: keys.includes("panel.access"),
     };
   });
@@ -107,7 +106,7 @@ export async function loadCardRoles(
       .eq("tenant_id", panel.tenantId)
       .eq("user_id", userId),
     supabase.from("tenants").select("owner_user_id").eq("id", panel.tenantId).single(),
-    loadRoles(panel.tenantId, panel.permissions),
+    loadRoles(panel),
     unit("organizations"),
     unit("locations"),
     unit("departments"),
