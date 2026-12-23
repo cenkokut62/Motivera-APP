@@ -36750,6 +36750,12 @@ var changePasswordSchema = external_exports.object({
   path: ["password"],
   message: "Yeni \u015Fifre mevcut \u015Fifreden farkl\u0131 olmal\u0131"
 });
+var ownerTransferSchema = external_exports.object({
+  slug: external_exports.string().min(1).max(100),
+  employeeId: external_exports.uuid("Yeni sahibi se\xE7in"),
+  password: external_exports.string().min(1, "\u015Eifrenizi yaz\u0131n").max(128),
+  turnstileToken: external_exports.string().min(1, "G\xFCvenlik do\u011Frulamas\u0131n\u0131 tamamlay\u0131n")
+});
 var setPasswordSchema = external_exports.object({
   ticket: external_exports.string().regex(/^[\w-]{43}$/),
   password: passwordSchema
@@ -36930,7 +36936,7 @@ Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z.
         <tr><td style="padding:24px 32px 0">
           <a href="{{billingUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Aboneli\u011Fi ba\u015Flat</a>
         </td></tr>
-        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z. Sorunuz varsa destek@motivera.app adresine yaz\u0131n.</td></tr>`),
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z. Sorunuz varsa hello@motivera.app adresine yaz\u0131n.</td></tr>`),
     text: `Motivera hesab\u0131n\u0131z kilitli
 
 {{tenantName}} hesab\u0131 kilitli; ekibiniz panele ve mobil uygulamaya giri\u015F yapam\u0131yor. Firma sahibi olarak giri\u015F yap\u0131p aboneli\u011Fi ba\u015Flatabilir veya verilerinizi d\u0131\u015Fa aktarabilirsiniz.
@@ -36939,7 +36945,7 @@ Hesap {{queueDate}} tarihine kadar a\xE7\u0131lmazsa verileriniz anonimle\u015Ft
 
 Aboneli\u011Fi ba\u015Flat\u0131n: {{billingUrl}}
 
-Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z. Sorunuz varsa destek@motivera.app adresine yaz\u0131n.`
+Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z. Sorunuz varsa hello@motivera.app adresine yaz\u0131n.`
   },
   approval_requested: {
     name: "Onay bekleyen talep",
@@ -37121,6 +37127,56 @@ Talebiniz \xFCzerine Motivera giri\u015F hesab\u0131n\u0131z\u0131, kay\u0131tl\
 Personel kart\u0131n\u0131z ve talepleriniz \xE7al\u0131\u015Ft\u0131\u011F\u0131n\u0131z firmada, firman\u0131n saklama s\xFCresi boyunca kal\u0131r. Bu kay\u0131tlarla ilgili sorular\u0131n\u0131z\u0131 firman\u0131z\u0131n \u0130K birimine iletebilirsiniz.
 
 Ki\u015Fisel verileriniz hakk\u0131nda bilgi: {{privacyUrl}}`
+  },
+  owner_offer: {
+    name: "Firma sahipli\u011Fi teklifi",
+    description: "Firma sahibi, sahipli\u011Fi devretmek istedi\u011Fi ki\u015Fiyi se\xE7ince o ki\u015Fiye gider (doc \xA75).",
+    placeholders: {
+      tenantName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
+      actionUrl: {
+        label: "Paneldeki Firma profili sayfas\u0131",
+        example: "https://panel.motivera.app/kaya-tekstil/firma"
+      }
+    },
+    subject: "{{tenantName}} firmas\u0131n\u0131n sahipli\u011Fi size devredilmek isteniyor",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Firma sahipli\u011Fi size devredilmek isteniyor</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}} firmas\u0131n\u0131n sahibi, sahipli\u011Fi size devretmek istiyor. Kabul ederseniz panelin b\xFCt\xFCn yetkileri, abonelik ve veri kopyas\u0131 sizin sorumlulu\u011Funuza ge\xE7er.</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Panele girip 7 g\xFCn i\xE7inde kabul edebilir ya da reddedebilirsiniz. Yan\u0131t vermezseniz istek kendili\u011Finden d\xFC\u015Fer.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Teklifi incele</a>
+        </td></tr>`),
+    text: `Firma sahipli\u011Fi size devredilmek isteniyor
+
+{{tenantName}} firmas\u0131n\u0131n sahibi, sahipli\u011Fi size devretmek istiyor. Kabul ederseniz panelin b\xFCt\xFCn yetkileri, abonelik ve veri kopyas\u0131 sizin sorumlulu\u011Funuza ge\xE7er.
+
+Panele girip 7 g\xFCn i\xE7inde kabul edebilir ya da reddedebilirsiniz. Yan\u0131t vermezseniz istek kendili\u011Finden d\xFC\u015Fer.
+
+Teklifi incele: {{actionUrl}}`
+  },
+  owner_changed: {
+    name: "Firma sahibi de\u011Fi\u015Fti",
+    description: "Sahiplik devri tamamlan\u0131nca eski ve yeni firma sahibine gider (doc \xA75).",
+    placeholders: {
+      tenantName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
+      actionUrl: {
+        label: "Paneldeki Firma profili sayfas\u0131",
+        example: "https://panel.motivera.app/kaya-tekstil/firma"
+      }
+    },
+    subject: "{{tenantName}} firmas\u0131n\u0131n sahibi de\u011Fi\u015Fti",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Firma sahibi de\u011Fi\u015Fti</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}} firmas\u0131n\u0131n sahipli\u011Fi devredildi. Bu e-posta eski ve yeni sahibe g\xF6nderilir.</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Bu de\u011Fi\u015Fiklikten haberiniz yoksa hello@motivera.app adresine yaz\u0131n.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Paneli a\xE7</a>
+        </td></tr>`),
+    text: `Firma sahibi de\u011Fi\u015Fti
+
+{{tenantName}} firmas\u0131n\u0131n sahipli\u011Fi devredildi. Bu e-posta eski ve yeni sahibe g\xF6nderilir.
+
+Bu de\u011Fi\u015Fiklikten haberiniz yoksa hello@motivera.app adresine yaz\u0131n.
+
+Paneli a\xE7: {{actionUrl}}`
   }
 };
 var escapeHtml = (s) => s.replace(/[&<>"']/g, (c5) => `&#${c5.charCodeAt(0)};`);
@@ -37814,6 +37870,25 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
       );
     return c5.json(sessionEnded ? { ok: true, sessionEnded: true } : { ok: true });
   });
+  app2.post("/owner-transfer", async (c5) => {
+    const token = c5.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+    const me = token ? await backend.sessionUser(token) : null;
+    if (!me?.email) return c5.json({ error: "unauthorized" }, 401);
+    const parsed = ownerTransferSchema.safeParse(await c5.req.json().catch(() => null));
+    if (!parsed.success) return c5.json(validationError(parsed.error.issues), 400);
+    const { slug, employeeId, password, turnstileToken } = parsed.data;
+    const result = await signInWithLock(c5, { email: me.email, password, turnstileToken }, panelUrl);
+    if (result instanceof Response) {
+      if (result.status !== 401) return result;
+      return c5.json(validationError([{ path: ["password"], message: "\u015Eifre yanl\u0131\u015F" }]), 400);
+    }
+    if ("ticket" in result) throw new Error("owner-transfer: unexpected ticket");
+    await backend.signOut(result.accessToken).catch(() => void 0);
+    const started = await backend.startOwnerTransfer(me.userId, slug, employeeId);
+    if ("until" in started) return c5.json(started);
+    if (started.error === "forbidden") return c5.json({ error: "forbidden" }, 403);
+    return c5.json(validationError([{ path: ["employeeId"], message: started.message }]), 400);
+  });
   async function recover2(c5, input2, redirectTo) {
     const { email: email3, turnstileToken } = input2;
     if (!recoverIpLimit(clientIp((n) => c5.req.header(n))) || !recoverEmailLimit(email3))
@@ -38342,6 +38417,12 @@ var TEXT = {
   request_completed: (f) => ["Talebiniz tamamland\u0131", f],
   // Who it is stays out of the lock screen.
   account_deletion: () => ["Hesap silme talebi", "Bir \xE7al\u0131\u015Fan Motivera hesab\u0131n\u0131 siliyor"],
+  owner_offer: () => [
+    "Firma sahipli\u011Fi size devredilmek isteniyor",
+    "Web panelinde Firma profili sayfas\u0131ndan yan\u0131tlayabilirsiniz"
+  ],
+  owner_declined: () => ["Sahiplik devri kabul edilmedi", "Firman\u0131n sahibi sizsiniz"],
+  owner_changed: () => ["Firma sahibi de\u011Fi\u015Fti", "Sahiplik devri tamamland\u0131"],
   flow_failed: (f) => ["Bir ak\u0131\u015F durdu", f],
   announcement: (t) => ["Yeni duyuru", t],
   document_expiring: (t) => ["Evrak ge\xE7erlilik s\xFCresi", t],
@@ -38409,7 +38490,9 @@ var PAGES = {
   report_ready: "raporlar",
   support_assigned: "destek",
   support_message: "destek",
-  support_reply: "destek"
+  support_reply: "destek",
+  owner_offer: "firma",
+  owner_changed: "firma"
 };
 var SMS_TEXT = {
   approval_requested: (r, url2) => `Motivera: ${r.subjectName ?? "Bir \xE7al\u0131\u015Fan"} i\xE7in "${r.flowName ?? "talep"}" onay\u0131n\u0131z\u0131 bekliyor. ${url2}`,
@@ -38429,6 +38512,13 @@ async function deliver(row, deps) {
           recipientName: row.toName ?? "",
           reportName: row.report.name,
           actionUrl: `${url2}?kayit=${row.report.id}`
+        });
+        return { ok: true };
+      }
+      if (row.template.startsWith("owner_")) {
+        await deps.sendMail(row.toEmail, row.template, {
+          tenantName: row.tenantName ?? "Firman\u0131z",
+          actionUrl: url2
         });
         return { ok: true };
       }
@@ -59566,6 +59656,17 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
         phone: data.user.phone || null
       };
     },
+    async startOwnerTransfer(userId, slug, employeeId) {
+      const { data, error: error63 } = await admin.rpc("start_owner_transfer", {
+        p_actor: userId,
+        p_slug: slug,
+        p_employee_id: employeeId
+      });
+      if (error63?.code === "42501") return { error: "forbidden" };
+      if (error63?.code === "P0001") return { error: "refused", message: error63.message };
+      if (error63) throw error63;
+      return { until: data };
+    },
     async signOut(accessToken) {
       const { error: error63 } = await admin.auth.admin.signOut(accessToken, "local");
       if (error63) throw error63;
@@ -60007,7 +60108,8 @@ function createSupabaseOutboxBackend(url2, secretKey) {
             number: r.data.number ?? 0,
             tenantName: r.data.tenant_name ?? ""
           }
-        }
+        },
+        ...r.data?.tenant_name && { tenantName: r.data.tenant_name }
       }));
     },
     async finish(id, error63, final) {
