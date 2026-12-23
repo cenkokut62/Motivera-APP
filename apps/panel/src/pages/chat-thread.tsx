@@ -105,7 +105,7 @@ export function ChatIcon({
   return (
     <span
       aria-hidden
-      className="grid shrink-0 place-items-center rounded-full bg-accent-soft text-on-accent-soft [&_svg]:size-[18px]"
+      className="grid shrink-0 place-items-center rounded-full bg-accent-soft text-on-accent-soft [&_svg]:size-[1.125rem]"
       style={{ width: size, height: size }}
     >
       <UsersRound />
@@ -1000,7 +1000,7 @@ function Composer({
           onChange={(e) => change(e.target.value)}
           onKeyDown={onKeyDown}
           onPaste={onPaste}
-          className="max-h-[200px] min-h-10 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm leading-5 outline-none placeholder:text-foreground-muted/70 pointer-coarse:text-base"
+          className="max-h-[12.5rem] min-h-10 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm leading-5 outline-none placeholder:text-foreground-muted/70 pointer-coarse:text-base"
         />
         <Button
           type="submit"

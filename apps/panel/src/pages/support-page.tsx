@@ -70,7 +70,7 @@ export function SupportPage() {
       <div className="flex h-full overflow-hidden rounded-shell bg-background shadow-(--shadow-shell) ring-1 ring-border/70">
         <div
           className={cn(
-            "min-h-0 w-full shrink-0 flex-col border-border lg:flex lg:w-[340px] lg:border-r",
+            "min-h-0 w-full shrink-0 flex-col border-border lg:flex lg:w-[21.25rem] lg:border-r",
             ticketId ? "hidden" : "flex",
           )}
         >

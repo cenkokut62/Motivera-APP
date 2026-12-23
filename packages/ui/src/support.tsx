@@ -270,7 +270,7 @@ export function SupportList({
                       {text}
                     </span>
                     {unread && (
-                      <span className="grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full bg-primary px-1 text-[0.6875rem] font-semibold text-on-primary tabular-nums">
+                      <span className="grid h-[1.125rem] min-w-[1.125rem] shrink-0 place-items-center rounded-full bg-primary px-1 text-[0.6875rem] font-semibold text-on-primary tabular-nums">
                         {t.unread > 99 ? "99+" : t.unread}
                         <span className="sr-only"> okunmamış mesaj</span>
                       </span>
@@ -1077,7 +1077,7 @@ function Composer({
           onBlur={() => setSlash(null)}
           onKeyDown={onKeyDown}
           onPaste={onPaste}
-          className="max-h-[200px] min-h-10 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm leading-5 outline-none placeholder:text-foreground-muted/70 pointer-coarse:text-base"
+          className="max-h-[12.5rem] min-h-10 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm leading-5 outline-none placeholder:text-foreground-muted/70 pointer-coarse:text-base"
         />
         <Button type="submit" size="icon" disabled={!canSend} aria-label="Gönder">
           <SendHorizontal />

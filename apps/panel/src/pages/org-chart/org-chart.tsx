@@ -24,6 +24,7 @@ import {
 } from "@xyflow/react";
 import { MapPin, Maximize, Minus, PencilLine, Plus, Trash2, X } from "lucide-react";
 import { createContext, useContext, useMemo, useState } from "react";
+import { useRemScale } from "../../lib/rem-scale";
 import { supabase } from "../../lib/supabase";
 import type { OrgData } from "../organization";
 import { layoutOrg, locationCode, staffing } from "./layout";
@@ -73,6 +74,7 @@ export function OrgChart({
   const byId = useMemo(() => new Map(data.positions.map((p) => [p.id, p])), [data]);
   const selected = selectedId ? byId.get(selectedId) : undefined;
 
+  const rem = useRemScale();
   const { nodes, edges } = useMemo(() => {
     const laid = layoutOrg(data, organizationId);
     return {
@@ -80,9 +82,9 @@ export function OrgChart({
         id: n.id,
         type: n.type,
         parentId: n.parentId,
-        position: n.position,
-        width: n.width,
-        height: n.height,
+        position: { x: n.position.x * rem, y: n.position.y * rem },
+        width: n.width * rem,
+        height: n.height * rem,
         data: { ref: n.ref },
         selectable: n.type === "position",
         connectable: canEdit && n.type === "position",
@@ -105,7 +107,7 @@ export function OrgChart({
         ariaLabel: `${byId.get(e.target)?.name} → ${byId.get(e.source)?.name}`,
       })),
     };
-  }, [data, organizationId, canEdit, selectedId, byId]);
+  }, [data, organizationId, canEdit, selectedId, byId, rem]);
 
   /** True when `ancestorId` is up the reporting chain of `id` (or is `id`). */
   const reportsTo = (id: string, ancestorId: string) => {
@@ -270,7 +272,7 @@ function DepartmentNode({ data }: NodeProps<ChartNode>) {
   const count = org.positions.filter((p) => p.department_id === data.ref).length;
   return (
     <div className="h-full rounded-card border border-border bg-surface-muted">
-      <div className="flex h-[52px] items-center justify-between gap-2 border-b border-border/70 px-4">
+      <div className="flex h-[3.25rem] items-center justify-between gap-2 border-b border-border/70 px-4">
         <div className="flex min-w-0 items-baseline gap-2">
           <span className="truncate font-heading text-[0.9375rem] font-semibold tracking-[-0.01em]">
             {dept?.name}

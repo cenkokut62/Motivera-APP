@@ -128,7 +128,7 @@ export function RolesView({
               className="group flex min-w-64 items-center gap-3 rounded-[10px] text-left"
             >
               <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-accent-soft text-primary">
-                <ShieldCheck className="size-[18px]" />
+                <ShieldCheck className="size-[1.125rem]" />
               </span>
               <span className="flex min-w-0 flex-col">
                 <span className="truncate font-medium text-foreground group-hover:text-primary">

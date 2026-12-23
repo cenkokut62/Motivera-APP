@@ -563,7 +563,7 @@ export function AddRuleDialog({
                       <span
                         aria-hidden
                         className={cn(
-                          "mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full border",
+                          "mt-0.5 grid size-[1.125rem] shrink-0 place-items-center rounded-full border",
                           type === t
                             ? "border-primary bg-primary text-on-primary"
                             : "border-border-input",

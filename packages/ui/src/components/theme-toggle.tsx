@@ -85,7 +85,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       title={dark ? "Açık temaya geç" : "Koyu temaya geç"}
       onClick={toggle}
       className={cn(
-        "group relative inline-flex h-8 w-[60px] shrink-0 items-center rounded-full border border-border p-[3px] " +
+        "group relative inline-flex h-8 w-[3.75rem] shrink-0 items-center rounded-full border border-border p-[0.1875rem] " +
           "bg-surface-muted transition-colors duration-(--duration-panel) hover:border-border-input " +
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
         className,
@@ -95,14 +95,14 @@ export function ThemeToggle({ className }: { className?: string }) {
       <Sun
         aria-hidden
         className={cn(
-          "absolute left-[9px] size-3.5 text-foreground-muted transition-opacity duration-(--duration-panel)",
+          "absolute left-[0.5625rem] size-3.5 text-foreground-muted transition-opacity duration-(--duration-panel)",
           dark ? "opacity-60" : "opacity-0",
         )}
       />
       <Moon
         aria-hidden
         className={cn(
-          "absolute right-[9px] size-3.5 text-foreground-muted transition-opacity duration-(--duration-panel)",
+          "absolute right-[0.5625rem] size-3.5 text-foreground-muted transition-opacity duration-(--duration-panel)",
           dark ? "opacity-0" : "opacity-60",
         )}
       />

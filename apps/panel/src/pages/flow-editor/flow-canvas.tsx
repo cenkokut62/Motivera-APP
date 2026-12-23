@@ -13,6 +13,7 @@ import {
   useReactFlow,
 } from "@xyflow/react";
 import { useImperativeHandle, useMemo, type Ref } from "react";
+import { useRemScale } from "../../lib/rem-scale";
 import {
   type FlowDef,
   type FlowNode,
@@ -130,13 +131,17 @@ function Inner({
   handle: Ref<CanvasHandle>;
 }) {
   const rf = useReactFlow();
+  // Saved positions are for a 16px root.
+  const rem = useRemScale();
+  const scaled = (p: { x: number; y: number }, by: number) => ({ x: p.x * by, y: p.y * by });
   useImperativeHandle(handle, () => ({
     center: () => {
       const el = document.querySelector(".flow-canvas")?.getBoundingClientRect();
-      return rf.screenToFlowPosition({
+      const at = rf.screenToFlowPosition({
         x: (el?.left ?? 0) + (el?.width ?? 600) / 2,
         y: (el?.top ?? 0) + (el?.height ?? 400) / 2,
       });
+      return scaled(at, 1 / rem);
     },
   }));
   const pos = useMemo(() => layout(def), [def]);
@@ -144,7 +149,7 @@ function Inner({
   const nodes: CardNode[] = Object.entries(def.nodes).map(([id, node]) => ({
     id,
     type: "card",
-    position: pos[id]!,
+    position: scaled(pos[id]!, rem),
     selected: id === selected,
     data: { id, node, start: def.start === id, lost: lost.has(id), broken: id === problem },
   }));
@@ -158,7 +163,7 @@ function Inner({
     labelBgPadding: [6, 3],
     labelBgBorderRadius: 4,
     labelBgStyle: { fill: "var(--color-surface)" },
-    labelStyle: { fontSize: 12, fill: "var(--color-foreground-muted)" },
+    labelStyle: { fontSize: "0.75rem", fill: "var(--color-foreground-muted)" },
     style: { strokeWidth: 1.6 },
   }));
   const connect = (c: Connection) => {
@@ -175,7 +180,7 @@ function Inner({
       onNodeClick={(_, n) => onSelect(n.id)}
       onPaneClick={() => onSelect(null)}
       onNodeDragStop={(_, n) =>
-        onDef({ ...def, editor: { positions: { ...pos, [n.id]: n.position } } })
+        onDef({ ...def, editor: { positions: { ...pos, [n.id]: scaled(n.position, 1 / rem) } } })
       }
       onEdgesDelete={(list) => {
         let d = def;

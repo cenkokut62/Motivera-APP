@@ -493,7 +493,7 @@ function Check({
         </label>
       </div>
       {error && (
-        <p id={`${id}-error`} className="pl-[30px] text-[0.8125rem] font-medium text-danger">
+        <p id={`${id}-error`} className="pl-[1.875rem] text-[0.8125rem] font-medium text-danger">
           {error}
         </p>
       )}

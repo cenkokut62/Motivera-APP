@@ -55,16 +55,16 @@ const glass =
 /** Product-shaped illustration: what a manager sees in Motivera on a normal day. */
 function Scene() {
   return (
-    <div aria-hidden className="relative mx-auto h-[300px] w-full max-w-[420px] text-left">
+    <div aria-hidden className="relative mx-auto h-[18.75rem] w-full max-w-[26.25rem] text-left">
       <div
         className={cn(
           glass,
-          "absolute top-0 left-0 w-[320px] p-4 motion-safe:animate-[mv-float_7s_ease-in-out_infinite]",
+          "absolute top-0 left-0 w-[20rem] p-4 motion-safe:animate-[mv-float_7s_ease-in-out_infinite]",
         )}
       >
         <div className="flex items-center gap-3">
           <span className="grid size-9 place-items-center rounded-[10px] bg-accent-soft text-primary">
-            <CalendarCheck2 className="size-[18px]" />
+            <CalendarCheck2 className="size-[1.125rem]" />
           </span>
           <div className="flex min-w-0 flex-col">
             <span className="text-[0.8125rem] font-semibold">Yıllık izin talebi</span>
@@ -86,12 +86,12 @@ function Scene() {
       <div
         className={cn(
           glass,
-          "absolute top-[118px] right-0 w-[290px] p-4 motion-safe:animate-[mv-float_7s_ease-in-out_-3.5s_infinite]",
+          "absolute top-[7.375rem] right-0 w-[18.125rem] p-4 motion-safe:animate-[mv-float_7s_ease-in-out_-3.5s_infinite]",
         )}
       >
         <div className="flex items-center gap-3">
           <span className="grid size-9 place-items-center rounded-[10px] bg-accent-soft text-primary">
-            <Wallet className="size-[18px]" />
+            <Wallet className="size-[1.125rem]" />
           </span>
           <div className="flex flex-col">
             <span className="text-[0.8125rem] font-semibold">Avans talebi</span>
@@ -110,7 +110,7 @@ function Scene() {
       <div
         className={cn(
           glass,
-          "absolute top-[236px] left-6 flex items-center gap-3 py-2.5 pr-4 pl-2.5 motion-safe:animate-[mv-float_7s_ease-in-out_-1.5s_infinite]",
+          "absolute top-[14.75rem] left-6 flex items-center gap-3 py-2.5 pr-4 pl-2.5 motion-safe:animate-[mv-float_7s_ease-in-out_-1.5s_infinite]",
         )}
       >
         <span className="flex -space-x-1.5">
@@ -163,7 +163,7 @@ export function AuthShell({
         <div
           className={cn(
             "mx-auto flex w-full flex-1 flex-col justify-center py-10",
-            wide ? "max-w-xl" : "max-w-[400px]",
+            wide ? "max-w-xl" : "max-w-[25rem]",
           )}
         >
           <div className="mb-8 flex flex-col gap-2">
@@ -187,7 +187,7 @@ export function AuthShell({
         className="relative hidden overflow-hidden rounded-shell bg-mv-navy lg:sticky lg:top-3 lg:flex lg:h-[calc(100dvh-1.5rem)] lg:flex-col lg:justify-center"
       >
         <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_85%_10%,color-mix(in_oklab,var(--mv-violet-500)_40%,transparent),transparent_70%),radial-gradient(60%_50%_at_10%_90%,color-mix(in_oklab,var(--tint)_22%,transparent),transparent_70%)]" />
-        <div className="relative z-10 mx-auto flex w-full max-w-[460px] flex-col gap-12 px-10 pb-40">
+        <div className="relative z-10 mx-auto flex w-full max-w-[28.75rem] flex-col gap-12 px-10 pb-40">
           <Scene />
           <div className="flex flex-col gap-3 text-white">
             <p className="font-heading text-[1.75rem] leading-tight font-semibold tracking-[-0.02em]">

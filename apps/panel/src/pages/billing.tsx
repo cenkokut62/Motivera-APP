@@ -449,7 +449,7 @@ function PlanPicker({ plans, onPaid }: { plans: Plan[]; onPaid: () => void }) {
           {errors.accepted && (
             <p
               id="accept-terms-error"
-              className="pl-[30px] text-[0.8125rem] font-medium text-danger"
+              className="pl-[1.875rem] text-[0.8125rem] font-medium text-danger"
             >
               {errors.accepted}
             </p>
