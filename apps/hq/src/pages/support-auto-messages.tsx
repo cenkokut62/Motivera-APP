@@ -7,6 +7,11 @@ import {
   ConfirmDialog,
   EmptyState,
   Page,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Switch,
   toast,
 } from "@motivera/ui";
@@ -14,12 +19,13 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowUp,
+  Lock,
   MessageSquareMore,
   Pencil,
   Plus,
   Trash2,
 } from "@motivera/ui/icons";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { supabase } from "../lib/supabase";
 import { Bubble, TextEditor, useSupportTexts } from "./support-texts";
@@ -157,6 +163,8 @@ export function SupportAutoMessagesPage() {
         </>
       )}
 
+      {canView && <AutoClose canManage={canManage} />}
+
       {editing && (
         <TextEditor
           heading={editing === "new" ? "Otomatik mesaj ekle" : "Mesajı düzenle"}
@@ -203,5 +211,77 @@ export function SupportAutoMessagesPage() {
         />
       )}
     </Page>
+  );
+}
+
+const DAYS = [3, 7, 14, 30];
+
+/** After how many days a solved ticket closes by itself. */
+function AutoClose({ canManage }: { canManage: boolean }) {
+  // undefined: not loaded, null: off.
+  const [days, setDays] = useState<number | null>();
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void supabase
+      .from("support_settings")
+      .select("auto_close_days")
+      .single()
+      .then(({ data, error }) => {
+        if (!live) return;
+        setFailed(!!error);
+        if (data) setDays(data.auto_close_days as number | null);
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  async function change(next: number | null) {
+    setBusy(true);
+    // A write that RLS drops returns no row.
+    const { data, error } = await supabase
+      .from("support_settings")
+      .update({ auto_close_days: next })
+      .eq("id", true)
+      .select("auto_close_days");
+    setBusy(false);
+    if (error || !data.length) return toast.error("Kaydedilemedi, yeniden deneyin");
+    setDays(next);
+    toast.success(
+      next ? `Çözülen kayıtlar ${next} gün sonra kapanacak` : "Otomatik kapanma kapatıldı",
+    );
+  }
+
+  return (
+    <Block
+      title="Çözülen kayıtların kapanması"
+      note="Çözüldü işaretlenen kayda bu süre içinde firma yazmazsa kayıt kendiliğinden kapanır. Firma yazarsa kayıt yeniden açılır ve süre baştan başlar."
+      icon={Lock}
+      bodyClassName={blockBodyClass}
+    >
+      {failed ? (
+        <Alert>Ayar yüklenemedi, sayfayı yenileyin.</Alert>
+      ) : (
+        <Select
+          value={days === undefined ? "" : String(days ?? "off")}
+          disabled={!canManage || busy || days === undefined}
+          onValueChange={(v) => void change(v === "off" ? null : Number(v))}
+        >
+          <SelectTrigger className="sm:max-w-64" aria-label="Çözülen kayıt ne zaman kapansın">
+            <SelectValue placeholder="Yükleniyor…" />
+          </SelectTrigger>
+          <SelectContent>
+            {DAYS.map((d) => (
+              <SelectItem key={d} value={String(d)}>
+                {d} gün sonra
+              </SelectItem>
+            ))}
+            <SelectItem value="off">Kendiliğinden kapanmasın</SelectItem>
+          </SelectContent>
+        </Select>
+      )}
+    </Block>
   );
 }

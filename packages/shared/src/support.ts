@@ -98,6 +98,20 @@ export function supportText(
   );
 }
 
+/** A length of time in the largest unit that says it: "25 dk", "3 sa 10 dk", "2 gün 4 sa". */
+export function supportDuration(seconds: number | null): string {
+  if (seconds === null) return "–";
+  const min = Math.round(seconds / 60);
+  if (min < 1) return "1 dk'dan az";
+  const [big, small, unit, sub] =
+    min < 60
+      ? [min, 0, "dk", ""]
+      : min < 1440
+        ? [Math.floor(min / 60), min % 60, "sa", "dk"]
+        : [Math.floor(min / 1440), Math.floor((min % 1440) / 60), "gün", "sa"];
+  return small ? `${big} ${unit} ${small} ${sub}` : `${big} ${unit}`;
+}
+
 /** The answer that asks a firm to open its panel to the team; the person can change it before sending. */
 export const SUPPORT_ACCESS_REQUEST = (address: string) =>
   `Merhaba, sorunu yerinde inceleyebilmemiz için panelinize girmemize izin vermeniz gerekiyor.
@@ -132,6 +146,8 @@ export function supportEventText(m: SupportMessage): string {
       return `${by} kaydı çözüldü olarak işaretledi`;
     case "closed":
       return `${by} kaydı kapattı`;
+    case "auto_closed":
+      return "Yeni mesaj yazılmadığı için kayıt kendiliğinden kapandı";
     case "waiting":
       return `${by} kaydı firma yanıtı bekleniyor olarak işaretledi`;
     default:

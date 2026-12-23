@@ -32,7 +32,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - Kalanlar: paneli kapalı olan kişiye haber gitmez (e-posta ya da push yok), çevrimiçi durumu, @anma, tepki, mobil sohbet. Arama dizinsizdir; çok mesajı olan firmada yavaşlarsa dizin eklenir.
 
 **3. Sıra: destek sistemi** (kullanıcı isteği 2026-12-22)
-1. Destek kaydı, otomatik atama, anlık yazışma, HQ'dan yönetilen otomatik mesajlar ve "/" ile seçilen şablon yanıtlar (yapıldı). Otomatik mesajlar konuya ya da mesai saatine göre ayrılmaz. Kalanlar: bilgi tabanı, çözülen kaydın kendiliğinden kapanması, HQ için rapor (yanıt süresi, puan ortalaması), mobil. Liste en çok 500 kayıt getirir (önce devam edenler, sonra en yeniler); buna yaklaşınca sayfalanır.
+1. Destek kaydı, otomatik atama, anlık yazışma, HQ'dan yönetilen otomatik mesajlar ve "/" ile seçilen şablon yanıtlar (yapıldı). Otomatik mesajlar konuya ya da mesai saatine göre ayrılmaz. Çözülen kaydın kendiliğinden kapanması ve HQ destek raporu da yapıldı (2026-12-24, rapor örnek veriyle gezildi; canlı oturumda denenmedi). Kalanlar: bilgi tabanı, mobil. Liste en çok 500 kayıt getirir (önce devam edenler, sonra en yeniler); buna yaklaşınca sayfalanır.
 2. HQ'nun firma paneline girip müdahale etmesi (yapıldı; kurallar karar dokümanı §18). Destek kaydından "Erişim iste" ve "Panele gir", bütün firmaların girişlerinin tek listesi de yapıldı (2026-12-24, örnek veriyle gezildi; canlı oturumda denenmedi).
 
 **4. Sıra: doğrula, koru ve satışa hazırlan**
