@@ -351,11 +351,6 @@ export function createSupabaseHqStaffBackend(
   };
 }
 
-const PLAN_COLUMNS =
-  "id, name, description, monthly_price, yearly_price, min_seats, storage_gb, sms_per_month, " +
-  "flow_limit, is_active, features, tagline, badge, is_featured, sort_order, highlights, " +
-  "polar_monthly_product_id, polar_yearly_product_id";
-
 /** camelCase plan fields to columns (only the keys given). */
 function planColumns(p: Partial<PlanRow>) {
   const map: Record<string, string> = {
@@ -422,7 +417,8 @@ export function createSupabasePlansBackend(
     async get(id) {
       const { data, error } = await admin
         .from("plans")
-        .select(PLAN_COLUMNS)
+        // "*": checkout must also work in the minutes between a deploy and its migration.
+        .select("*")
         .eq("id", id)
         .maybeSingle();
       if (error) {
