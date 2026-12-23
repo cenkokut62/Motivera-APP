@@ -37099,6 +37099,28 @@ Mesaj\u0131 oku: {{actionUrl}}`
 Merhaba, Motivera destek ekibi #{{ticketNumber}} numaral\u0131 kayd\u0131n\u0131za yan\u0131t yazd\u0131.
 
 Yan\u0131t\u0131 oku: {{actionUrl}}`
+  },
+  account_deleted: {
+    name: "Hesap silindi",
+    description: "Ki\u015Finin istedi\u011Fi hesap silme i\u015Flemi tamamlan\u0131nca, silinmeden \xF6nceki e-posta adresine gider (doc \xA713).",
+    placeholders: {
+      privacyUrl: {
+        label: "KVKK ayd\u0131nlatma metni",
+        example: "https://motivera.app/kvkk-aydinlatma"
+      }
+    },
+    subject: "Motivera hesab\u0131n\u0131z silindi",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Hesab\u0131n\u0131z silindi</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Talebiniz \xFCzerine Motivera giri\u015F hesab\u0131n\u0131z\u0131, kay\u0131tl\u0131 telefonlar\u0131n\u0131z\u0131, bildirimlerinizi ve profil foto\u011Fraf\u0131n\u0131z\u0131 sildik. Bu hesapla art\u0131k giri\u015F yap\u0131lamaz.</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Personel kart\u0131n\u0131z ve talepleriniz \xE7al\u0131\u015Ft\u0131\u011F\u0131n\u0131z firmada, firman\u0131n saklama s\xFCresi boyunca kal\u0131r. Bu kay\u0131tlarla ilgili sorular\u0131n\u0131z\u0131 firman\u0131z\u0131n \u0130K birimine iletebilirsiniz.</td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Ki\u015Fisel verileriniz hakk\u0131nda bilgi: <a href="{{privacyUrl}}" style="color:#6956E5">{{privacyUrl}}</a></td></tr>`),
+    text: `Hesab\u0131n\u0131z silindi
+
+Talebiniz \xFCzerine Motivera giri\u015F hesab\u0131n\u0131z\u0131, kay\u0131tl\u0131 telefonlar\u0131n\u0131z\u0131, bildirimlerinizi ve profil foto\u011Fraf\u0131n\u0131z\u0131 sildik. Bu hesapla art\u0131k giri\u015F yap\u0131lamaz.
+
+Personel kart\u0131n\u0131z ve talepleriniz \xE7al\u0131\u015Ft\u0131\u011F\u0131n\u0131z firmada, firman\u0131n saklama s\xFCresi boyunca kal\u0131r. Bu kay\u0131tlarla ilgili sorular\u0131n\u0131z\u0131 firman\u0131z\u0131n \u0130K birimine iletebilirsiniz.
+
+Ki\u015Fisel verileriniz hakk\u0131nda bilgi: {{privacyUrl}}`
   }
 };
 var escapeHtml = (s) => s.replace(/[&<>"']/g, (c5) => `&#${c5.charCodeAt(0)};`);
@@ -38008,11 +38030,31 @@ function cronRoutes(secret, backend, sendMail, panelUrl, polar = null, updateRat
       console.error("cron files: delete failed", err.message);
       return null;
     });
+    const accounts = { deleted: 0, failed: 0 };
+    const due = await backend.dueAccounts().catch((err) => {
+      accounts.failed++;
+      console.error("cron accounts: list failed", err.message);
+      return [];
+    });
+    for (const a of due) {
+      try {
+        await backend.deleteAccount(a);
+        accounts.deleted++;
+      } catch (err) {
+        accounts.failed++;
+        console.error("cron accounts: delete failed", err.message);
+        continue;
+      }
+      if (a.email)
+        await sendMail(a.email, "account_deleted", {
+          privacyUrl: "https://motivera.app/kvkk-aydinlatma"
+        }).catch((err) => console.error("cron accounts: mail failed", err.message));
+    }
     const rateDays = await updateRates(backend).catch((err) => {
       console.error("cron rates: update failed", err.message);
       return null;
     });
-    const result = { sent, failed, seats, filesRemoved, rateDays };
+    const result = { sent, failed, seats, filesRemoved, accounts, rateDays };
     await backend.ran(result).catch(() => void 0);
     return c5.json(result);
   });
@@ -38257,6 +38299,8 @@ var TEXT = {
   // The firm's own words may hold personal data: they are read in the app, not on the lock screen.
   flow_message: (f) => ["Yeni bildiriminiz var", f],
   request_completed: (f) => ["Talebiniz tamamland\u0131", f],
+  // Who it is stays out of the lock screen.
+  account_deletion: () => ["Hesap silme talebi", "Bir \xE7al\u0131\u015Fan Motivera hesab\u0131n\u0131 siliyor"],
   flow_failed: (f) => ["Bir ak\u0131\u015F durdu", f],
   announcement: (t) => ["Yeni duyuru", t],
   document_expiring: (t) => ["Evrak ge\xE7erlilik s\xFCresi", t],
@@ -59717,6 +59761,26 @@ function createSupabaseLifecycleBackend(url2, secretKey) {
         }
       }
       return removed;
+    },
+    async dueAccounts() {
+      const { data, error: error63 } = await admin.rpc("due_account_deletions");
+      if (error63) throw error63;
+      return (data ?? []).map(
+        (r) => ({ userId: r.user_id, email: r.email, avatars: r.avatars })
+      );
+    },
+    async deleteAccount(a) {
+      if (a.avatars.length > 0) {
+        const { error: error64 } = await admin.storage.from("avatars").remove(a.avatars);
+        if (error64) throw error64;
+      }
+      const { data: cleared, error: error63 } = await admin.rpc("clear_account_data", {
+        p_user_id: a.userId
+      });
+      if (error63) throw error63;
+      if (!cleared) throw new Error("no longer due");
+      const { error: deleteError } = await admin.auth.admin.deleteUser(a.userId);
+      if (deleteError) throw deleteError;
     },
     async seatDrift() {
       const { data, error: error63 } = await admin.rpc("seat_drift");
