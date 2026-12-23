@@ -11,7 +11,6 @@ import {
   DropdownMenuTrigger,
   type NavGroup,
   toast,
-  Page,
   Toaster,
   ThemeToggle,
   TooltipProvider,
@@ -259,19 +258,5 @@ export function HqLayout() {
         </TooltipProvider>
       </SupportProvider>
     </HqContext.Provider>
-  );
-}
-
-/** / — start page until the dashboard arrives. */
-export function HqHome() {
-  const hq = useHq();
-  const first = hq.fullName.split(" ")[0];
-  return (
-    <Page
-      title={first ? `Merhaba ${first}` : "Hoş geldiniz"}
-      description="Motivera HQ. Firmaları ve paketleri sol menüden yönetin; e-posta şablonları eklendikçe burada görünecek."
-    >
-      {null}
-    </Page>
   );
 }

@@ -5,8 +5,9 @@ import { createRoot } from "react-dom/client";
 import { Navigate, RouterProvider, createBrowserRouter } from "react-router";
 import { AcceptInvitePage, ResetPasswordPage } from "./pages/email-link";
 import { HqAuditPage } from "./pages/hq-audit";
-import { HqHome, HqLayout } from "./pages/layout";
+import { HqLayout } from "./pages/layout";
 import { ForgotPasswordPage, LoginPage } from "./pages/login";
+import { OverviewPage } from "./pages/overview";
 import { PlanEditorPage } from "./pages/plan-editor";
 import { PlansPage } from "./pages/plans";
 import { RolesPage } from "./pages/roles";
@@ -25,7 +26,7 @@ const router = createBrowserRouter([
     path: "/",
     element: <HqLayout />,
     children: [
-      { index: true, element: <HqHome /> },
+      { index: true, element: <OverviewPage /> },
       { path: "firmalar", element: <TenantsPage /> },
       { path: "firmalar/:tenantId", element: <TenantDetailPage /> },
       { path: "firmalar/:tenantId/denetim", element: <TenantAuditPage /> },
