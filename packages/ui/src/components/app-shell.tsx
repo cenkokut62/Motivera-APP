@@ -21,6 +21,7 @@ import { Avatar } from "./badge";
 import { Button } from "./button";
 import { Illustration, type IllustrationName } from "./empty-state";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "./menu";
+import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import {
   Sidebar,
   SidebarBody,
@@ -152,6 +153,57 @@ function BlockMenu({
   );
 }
 
+/** A block above the person that opens a panel beside the menu (the setup steps). */
+export function SidebarPanel({
+  title,
+  detail,
+  mark,
+  open,
+  onOpenChange,
+  children,
+}: {
+  title: string;
+  detail: string;
+  /** 36 px; all that stays in the icon rail. */
+  mark: ReactNode;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  children: ReactNode;
+}) {
+  const { isMobile } = useSidebar();
+  return (
+    <SidebarMenu>
+      <SidebarMenuItem>
+        {/* modal: inside the phone sheet a list outside the sheet would not scroll otherwise. */}
+        <Popover modal open={open} onOpenChange={onOpenChange}>
+          <PopoverTrigger asChild>
+            <SidebarMenuButton
+              size="lg"
+              tooltip={`${title}, ${detail}`}
+              className="aria-expanded:bg-foreground/[0.06]"
+            >
+              <span data-slot="avatar" className="shrink-0">
+                {mark}
+              </span>
+              <TwoLines title={title} detail={detail} />
+              <ChevronRight aria-hidden className="mr-1 size-4 text-foreground-muted" />
+            </SidebarMenuButton>
+          </PopoverTrigger>
+          <PopoverContent
+            side={isMobile ? "top" : "right"}
+            align={isMobile ? "start" : "end"}
+            collisionPadding={12}
+            aria-label={title}
+            className="max-h-(--radix-popover-content-available-height) w-[min(24rem,calc(100vw-1.5rem))] overflow-y-auto [scrollbar-width:thin]"
+          >
+            {children}
+          </PopoverContent>
+        </Popover>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  );
+}
+
 const withCount = (label: string, n: number) => (n > 0 ? `${label}, ${n} bekliyor` : label);
 
 function Count({ n, active }: { n: number; active?: boolean }) {
@@ -201,6 +253,8 @@ interface MenuProps {
   items: NavItem[];
   groupIcons: Record<string, ReactNode>;
   activeKey?: string;
+  /** Above the person: a SidebarPanel. */
+  bottom?: ReactNode;
   user?: ShellUser;
 }
 
@@ -211,6 +265,7 @@ function MenuContent({
   items,
   groupIcons,
   activeKey,
+  bottom,
   user,
   onNavigate,
 }: MenuProps & { onNavigate?: () => void }) {
@@ -354,19 +409,22 @@ function MenuContent({
         </SidebarGroup>
       </nav>
 
-      {user && (
+      {(bottom || user) && (
         <SidebarFooter>
-          <BlockMenu
-            title={user.name}
-            detail={user.email}
-            mark={
-              <span data-slot="avatar" className="shrink-0">
-                <Avatar name={user.name} id={user.id} size={36} src={user.avatar} />
-              </span>
-            }
-            side="top"
-            menu={user.menu}
-          />
+          {bottom}
+          {user && (
+            <BlockMenu
+              title={user.name}
+              detail={user.email}
+              mark={
+                <span data-slot="avatar" className="shrink-0">
+                  <Avatar name={user.name} id={user.id} size={36} src={user.avatar} />
+                </span>
+              }
+              side="top"
+              menu={user.menu}
+            />
+          )}
         </SidebarFooter>
       )}
     </div>

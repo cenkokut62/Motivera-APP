@@ -833,31 +833,8 @@ export function PreviewPolicies() {
   );
 }
 
-/** Genel bakış with the setup list; ?bitti = all done, ?gizli = hidden by the owner. */
 export function PreviewHome() {
-  const q = new URLSearchParams(location.search);
-  const [hidden, setHidden] = useState(q.has("gizli"));
-  const all = q.has("bitti");
-  return (
-    <HomeView
-      panel={panel}
-      setup={{
-        done: {
-          profile: true,
-          organization: true,
-          roles: true,
-          employees: all,
-          legal_texts: all,
-          policies: all,
-        },
-        hiddenAt: hidden ? "2026-12-17T10:00:00Z" : null,
-      }}
-      onSetHidden={async (h) => {
-        setHidden(h);
-        return true;
-      }}
-    />
-  );
+  return <HomeView panel={panel} />;
 }
 
 const SAMPLE_FLOW: FlowDef = {

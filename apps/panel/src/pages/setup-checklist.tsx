@@ -1,7 +1,7 @@
 import type { PermissionKey } from "@motivera/shared";
-import { Button, cn, toast } from "@motivera/ui";
-import { ArrowRight, Check } from "@motivera/ui/icons";
-import { useCallback, useEffect, useState } from "react";
+import { Button, SidebarPanel, buttonVariants, cn, toast } from "@motivera/ui";
+import { ArrowRight, Check, ChevronRight } from "@motivera/ui/icons";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -10,9 +10,13 @@ export type SetupStepKey =
   "profile" | "organization" | "roles" | "employees" | "legal_texts" | "policies";
 
 /** Each step's done flag comes from the firm's data (setup_steps, PR U3). */
-export interface SetupState {
-  done: Partial<Record<SetupStepKey, boolean>>;
-  hiddenAt: string | null;
+export interface Setup {
+  steps: { key: SetupStepKey; done: boolean }[];
+  doneCount: number;
+  /** The owner put the list away. */
+  hidden: boolean;
+  reload: () => Promise<void>;
+  setHidden: (hidden: boolean) => Promise<void>;
 }
 
 const STEPS: {
@@ -67,190 +71,192 @@ const STEPS: {
   },
 ];
 
-/** Loads the steps; null while loading or when the person cannot read them. */
-export function useSetupState(panel: PanelState) {
-  const [state, setState] = useState<SetupState | null>(null);
+/**
+ * The firm's setup while steps are left; null when it is finished, still loading or cannot be read.
+ * Read again on every page change: most steps are finished on their own page.
+ */
+export function useSetup(panel: PanelState, path: string): Setup | null {
+  const { tenantId, revision } = panel;
+  const [state, setState] = useState<{
+    tenantId: string;
+    done: Partial<Record<SetupStepKey, boolean>>;
+    hidden: boolean;
+  }>();
+  const finishedFor = useRef("");
   const load = useCallback(async () => {
     const [steps, tenant] = await Promise.all([
-      supabase.rpc("setup_steps", { p_tenant_id: panel.tenantId }),
-      supabase.from("tenants").select("setup_hidden_at").eq("id", panel.tenantId).single(),
+      supabase.rpc("setup_steps", { p_tenant_id: tenantId }),
+      supabase.from("tenants").select("setup_hidden_at").eq("id", tenantId).single(),
     ]);
-    if (steps.error || tenant.error) return setState(null);
+    // A lost connection keeps the last answer.
+    if (steps.error || tenant.error) return;
+    const rows = steps.data as { step: SetupStepKey; done: boolean }[];
+    if (rows.every((s) => s.done)) finishedFor.current = `${tenantId}:${revision}`;
     setState({
-      done: Object.fromEntries(
-        (steps.data as { step: SetupStepKey; done: boolean }[]).map((s) => [s.step, s.done]),
-      ),
-      hiddenAt: tenant.data.setup_hidden_at as string | null,
+      tenantId,
+      done: Object.fromEntries(rows.map((s) => [s.step, s.done])),
+      hidden: tenant.data.setup_hidden_at !== null,
     });
-  }, [panel.tenantId]);
+  }, [tenantId, revision]);
   useEffect(() => {
-    void load();
-  }, [load, panel.revision]);
+    if (finishedFor.current !== `${tenantId}:${revision}`) void load();
+  }, [load, tenantId, revision, path]);
   const setHidden = useCallback(
     async (hidden: boolean) => {
       const { error } = await supabase.rpc("set_setup_hidden", {
-        p_tenant_id: panel.tenantId,
+        p_tenant_id: tenantId,
         p_hidden: hidden,
       });
-      if (!error) await load();
-      return !error;
+      if (error) toast.error("Değiştirilemedi. Tekrar deneyin.");
+      else await load();
     },
-    [panel.tenantId, load],
+    [tenantId, load],
   );
-  return { state, setHidden };
+
+  if (panel.locked || state?.tenantId !== tenantId) return null;
+  // The database leaves out steps of modules the package lacks.
+  const steps = STEPS.filter((s) => s.key in state.done).map((s) => ({
+    key: s.key,
+    done: state.done[s.key] === true,
+  }));
+  const doneCount = steps.filter((s) => s.done).length;
+  if (doneCount === steps.length) return null;
+  return { steps, doneCount, hidden: state.hidden, reload: load, setHidden };
 }
 
-export function SetupChecklist({
-  panel,
-  state,
-  onSetHidden,
-}: {
-  panel: PanelState;
-  state: SetupState;
-  /** Owner only; resolves false when saving failed. */
-  onSetHidden: (hidden: boolean) => Promise<boolean>;
-}) {
-  const [busy, setBusy] = useState(false);
-  // The database leaves out steps of modules the package lacks.
-  const steps = STEPS.filter((s) => s.key in state.done);
-  const doneCount = steps.filter((s) => state.done[s.key]).length;
-  const next = steps.find((s) => !state.done[s.key] && panel.permissions.has(s.permission));
-  const finished = doneCount === steps.length;
+function Ring({ value, max }: { value: number; max: number }) {
+  return (
+    <span aria-hidden className="relative grid size-9 place-items-center">
+      <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90" fill="none" strokeWidth={3}>
+        <circle cx={18} cy={18} r={16} className="stroke-foreground/12" />
+        {value > 0 && (
+          <circle
+            cx={18}
+            cy={18}
+            r={16}
+            pathLength={max}
+            strokeDasharray={`${value} ${max}`}
+            className="stroke-ink transition-[stroke-dasharray] duration-300"
+          />
+        )}
+      </svg>
+      <span className="text-[0.6875rem] font-semibold tabular-nums">
+        {value}/{max}
+      </span>
+    </span>
+  );
+}
 
-  async function setHidden(hidden: boolean) {
+/** "Firmanızı kurun" at the bottom of the menu; the steps open beside it. */
+export function SetupPanel({ panel, setup }: { panel: PanelState; setup: Setup }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const { steps, doneCount } = setup;
+  const rows = STEPS.flatMap((s) => {
+    const step = steps.find((x) => x.key === s.key);
+    return step ? [{ ...s, done: step.done, can: panel.permissions.has(s.permission) }] : [];
+  });
+  const next = rows.find((s) => !s.done && s.can);
+
+  async function hide() {
     setBusy(true);
-    const ok = await onSetHidden(hidden);
+    await setup.setHidden(true);
     setBusy(false);
-    if (!ok) toast.error("Değiştirilemedi. Tekrar deneyin.");
   }
 
-  if (state.hiddenAt)
-    return panel.isOwner && !finished ? (
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => setHidden(false)}
-        className="self-start rounded-control text-sm text-foreground-muted underline-offset-4 hover:text-foreground hover:underline"
-      >
-        Kurulum listesini göster ({doneCount}/{steps.length})
-      </button>
-    ) : null;
-
   return (
-    <section aria-labelledby="setup-title" className="overflow-hidden framed">
-      <header className="flex flex-col gap-3 border-b border-border bg-surface px-5 py-5 sm:px-7">
-        <div className="flex w-full items-start justify-between gap-4">
-          <h2 id="setup-title" className="font-heading text-xl font-semibold tracking-[-0.01em]">
-            {finished ? "Kurulum tamamlandı" : "Firmanızı kurun"}
-          </h2>
-          {panel.isOwner && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="-my-1 shrink-0"
-              disabled={busy}
-              onClick={() => setHidden(true)}
-            >
-              Listeyi gizle
-            </Button>
-          )}
-        </div>
-        <p className="max-w-2xl text-sm leading-relaxed text-foreground-muted">
-          {finished
-            ? "Temel adımların hepsi bitti. Ekibiniz mobil uygulamayı kullanmaya hazır."
-            : "Bu adımlar bittiğinde paneliniz ve ekibinizin mobil uygulaması kullanıma hazır olur. Sırayla gitmeniz önerilir, ama istediğiniz adımdan başlayabilirsiniz."}
-        </p>
-        <div className="flex w-full items-center gap-3">
-          <div
-            role="progressbar"
-            aria-label="Kurulum ilerlemesi"
-            aria-valuemin={0}
-            aria-valuemax={steps.length}
-            aria-valuenow={doneCount}
-            className="grid flex-1 grid-cols-6 gap-1.5"
-          >
-            {steps.map((s) => (
-              <span
-                key={s.key}
-                className={cn(
-                  "h-1.5 rounded-full transition-colors duration-300",
-                  state.done[s.key] ? "bg-primary" : "bg-border",
-                )}
-              />
-            ))}
-          </div>
-          <span className="shrink-0 text-[0.8125rem] font-medium text-foreground-muted tabular-nums">
+    <SidebarPanel
+      title="Firmanızı kurun"
+      detail={`${steps.length - doneCount} adım kaldı`}
+      mark={<Ring value={doneCount} max={steps.length} />}
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o);
+        if (o) void setup.reload();
+      }}
+    >
+      <div className="flex flex-col gap-1 border-b border-border px-4 pt-4 pb-3.5">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="font-heading text-base font-semibold">Firmanızı kurun</h2>
+          <span className="text-[0.8125rem] text-foreground-muted tabular-nums">
             {doneCount}/{steps.length} adım
           </span>
         </div>
-      </header>
-      <ol className="flex flex-col divide-y divide-border">
-        {steps.map((s, i) => {
-          const done = state.done[s.key];
-          const can = panel.permissions.has(s.permission);
+        <p className="text-[0.8125rem] leading-relaxed text-foreground-muted">
+          Adımlar bitince paneliniz ve ekibinizin mobil uygulaması kullanıma hazır olur.
+        </p>
+      </div>
+      <ol className="flex flex-col p-1.5">
+        {rows.map((s, i) => {
           const current = s === next;
-          const href = `/${panel.slug}/${s.to}`;
+          const inner = (
+            <>
+              <span
+                aria-hidden
+                className={cn(
+                  "grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold tabular-nums",
+                  s.done
+                    ? "bg-ink text-on-ink"
+                    : current
+                      ? "ring-2 ring-ink"
+                      : "text-foreground-muted ring-1 ring-border-strong",
+                )}
+              >
+                {s.done ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className={cn("text-sm font-medium", s.done && "text-foreground-muted")}>
+                  {s.title}
+                  {s.done && <span className="sr-only"> (tamamlandı)</span>}
+                </span>
+                {!s.done && (
+                  <span className="text-[0.8125rem] leading-snug text-foreground-muted">
+                    {s.can ? s.body : "Bu adımı yetkili kişi yapar."}
+                  </span>
+                )}
+                {current && (
+                  <span className={cn(buttonVariants({ size: "sm" }), "mt-2 self-start")}>
+                    Başla
+                    <ArrowRight />
+                  </span>
+                )}
+              </span>
+              {s.can && !current && (
+                <ChevronRight aria-hidden className="mt-1 size-4 shrink-0 text-foreground-muted" />
+              )}
+            </>
+          );
+          const row = "flex items-start gap-3 rounded-control px-2.5 py-2.5";
           return (
-            <li
-              key={s.key}
-              aria-current={current ? "step" : undefined}
-              className={cn(
-                "relative flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:gap-5 sm:px-7",
-                current && "bg-accent-soft/40",
-              )}
-            >
-              {current && (
-                <span aria-hidden className="absolute inset-y-0 left-0 w-0.5 bg-primary" />
-              )}
-              <div className="flex min-w-0 flex-1 items-start gap-4">
-                <span
-                  aria-hidden
+            <li key={s.key} aria-current={current ? "step" : undefined}>
+              {s.can ? (
+                <Link
+                  to={`/${panel.slug}/${s.to}`}
+                  onClick={() => setOpen(false)}
                   className={cn(
-                    "mt-0.5 grid size-7 shrink-0 place-items-center rounded-full text-[0.8125rem] font-semibold tabular-nums",
-                    done
-                      ? "bg-primary text-on-primary"
-                      : current
-                        ? "bg-background text-primary ring-2 ring-primary"
-                        : "bg-surface-muted text-foreground-muted ring-1 ring-border",
+                    row,
+                    "transition-colors duration-(--duration-micro) hover:bg-foreground/[0.05]",
                   )}
                 >
-                  {done ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
-                </span>
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <h3
-                    className={cn(
-                      "text-[0.9375rem] font-semibold",
-                      done && "text-foreground-muted line-through decoration-border-strong",
-                    )}
-                  >
-                    {s.title}
-                    {done && <span className="sr-only"> (tamamlandı)</span>}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-foreground-muted">{s.body}</p>
-                </div>
-              </div>
-              <div className="flex shrink-0 pl-11 sm:pl-0">
-                {done ? (
-                  can && (
-                    <Button asChild variant="ghost" size="sm">
-                      <Link to={href}>Aç</Link>
-                    </Button>
-                  )
-                ) : can ? (
-                  <Button asChild variant={current ? "primary" : "secondary"} size="sm">
-                    <Link to={href}>
-                      Başla
-                      <ArrowRight />
-                    </Link>
-                  </Button>
-                ) : (
-                  <span className="text-[0.8125rem] text-foreground-muted">Yetkili kişi yapar</span>
-                )}
-              </div>
+                  {inner}
+                </Link>
+              ) : (
+                <div className={row}>{inner}</div>
+              )}
             </li>
           );
         })}
       </ol>
-    </section>
+      {panel.isOwner && (
+        <div className="flex items-center justify-between gap-3 border-t border-border py-2 pr-2 pl-4">
+          <span className="text-xs text-foreground-muted">
+            Firma menüsünden yeniden açabilirsiniz.
+          </span>
+          <Button variant="ghost" size="sm" className="shrink-0" disabled={busy} onClick={hide}>
+            Listeyi gizle
+          </Button>
+        </div>
+      )}
+    </SidebarPanel>
   );
 }

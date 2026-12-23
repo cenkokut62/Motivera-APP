@@ -25,6 +25,7 @@ import {
   CalendarCheck,
   CalendarDays,
   ChartColumn,
+  ClipboardList,
   CloudDownload,
   CreditCard,
   FileClock,
@@ -62,7 +63,7 @@ import { NotificationBell } from "./notification-bell";
 import { Overview } from "./overview";
 import { PanelSearch } from "./panel-search";
 import { SupportBar, SupportEnded } from "./support-session";
-import { SetupChecklist, type SetupState, useSetupState } from "./setup-checklist";
+import { SetupPanel, useSetup } from "./setup-checklist";
 
 type NavEntry = {
   to: string;
@@ -382,6 +383,7 @@ export function PanelFrame({
 }) {
   const location = useLocation();
   const waiting = useWaiting(panel, !panel.locked && !supportMode);
+  const setup = useSetup(panel, location.pathname);
   const answers = (useContext(SupportContext)?.tickets ?? []).filter((t) => t.unread > 0).length;
   const visible = NAV.filter(
     (n) =>
@@ -452,6 +454,12 @@ export function PanelFrame({
                   </Link>
                 </DropdownMenuItem>
               )}
+              {panel.isOwner && setup?.hidden && (
+                <DropdownMenuItem onSelect={() => void setup.setHidden(false)}>
+                  <ClipboardList />
+                  Kurulum adımlarını göster
+                </DropdownMenuItem>
+              )}
             </>
           ),
         }}
@@ -459,6 +467,7 @@ export function PanelFrame({
         groupIcons={GROUP_ICONS}
         activeKey={here?.to}
         path={location.pathname}
+        bottom={setup && !setup.hidden && <SetupPanel panel={panel} setup={setup} />}
         user={
           supportMode
             ? undefined
@@ -646,29 +655,13 @@ function TrialNotice({ panel }: { panel: PanelState }) {
   );
 }
 
-/** /:slug — start page: the setup checklist until the dashboard modules arrive (PR U3). */
+/** /:slug — start page. */
 export function TenantHome() {
   const panel = usePanel();
-  const { state, setHidden } = useSetupState(panel);
-  return (
-    <HomeView panel={panel} setup={state} onSetHidden={setHidden}>
-      {!panel.locked && <Overview key={panel.tenantId} />}
-    </HomeView>
-  );
+  return <HomeView panel={panel}>{!panel.locked && <Overview key={panel.tenantId} />}</HomeView>;
 }
 
-export function HomeView({
-  panel,
-  setup,
-  onSetHidden,
-  children,
-}: {
-  panel: PanelState;
-  /** null while loading or for people who cannot read the steps. */
-  setup: SetupState | null;
-  onSetHidden: (hidden: boolean) => Promise<boolean>;
-  children?: ReactNode;
-}) {
+export function HomeView({ panel, children }: { panel: PanelState; children?: ReactNode }) {
   const first = panel.fullName.split(" ")[0];
   return (
     <Page
@@ -701,9 +694,6 @@ export function HomeView({
             </>
           )}
         </Alert>
-      )}
-      {setup && !panel.locked && (
-        <SetupChecklist panel={panel} state={setup} onSetHidden={onSetHidden} />
       )}
       {children}
     </Page>
