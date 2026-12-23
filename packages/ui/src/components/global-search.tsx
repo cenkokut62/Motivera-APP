@@ -20,7 +20,7 @@ interface Props {
   suggestions: GlobalSearchItem[];
   placeholder: string;
   loading: boolean;
-  /** Records could not be loaded; the pages are still searched. */
+  /** Some records could not be loaded; the rest is still searched. */
   failed: boolean;
   /** The person opened the search: load the records now. */
   onOpen: () => void;
@@ -273,7 +273,7 @@ function SearchBox({
             )}
           >
             {failed
-              ? "Kayıtlar yüklenemedi, yalnızca sayfalar aranıyor."
+              ? "Kayıtların bir kısmı yüklenemedi, sonuçlar eksik olabilir."
               : !typed
                 ? ""
                 : results.length
@@ -288,8 +288,11 @@ function SearchBox({
   );
 }
 
-/** Loads the records when the search opens, again after a minute. `load` must be stable. */
-export function useSearchRecords(load: () => Promise<GlobalSearchItem[]>) {
+/**
+ * Loads the records when the search opens, again after a minute. `load` starts every list and must be stable.
+ * A list that fails does not hide the others. A record in two lists appears once, as the later list has it.
+ */
+export function useSearchRecords(load: () => Promise<GlobalSearchItem[]>[]) {
   const [records, setRecords] = useState<GlobalSearchItem[]>([]);
   const [state, setState] = useState<"idle" | "loading" | "failed">("idle");
   const last = useRef({ load, at: 0 });
@@ -298,18 +301,14 @@ export function useSearchRecords(load: () => Promise<GlobalSearchItem[]>) {
     const run = { load, at: Date.now() };
     last.current = run;
     setState("loading");
-    load().then(
-      (r) => {
-        if (last.current !== run) return;
-        setRecords(r);
-        setState("idle");
-      },
-      () => {
-        if (last.current !== run) return;
-        run.at = 0;
-        setState("failed");
-      },
-    );
+    void Promise.allSettled(load()).then((lists) => {
+      if (last.current !== run) return;
+      const found = lists.flatMap((l) => (l.status === "fulfilled" ? l.value : []));
+      setRecords([...new Map(found.map((i) => [i.key, i])).values()]);
+      const failed = lists.some((l) => l.status === "rejected");
+      if (failed) run.at = 0;
+      setState(failed ? "failed" : "idle");
+    });
   };
   return { records, loading: state === "loading", failed: state === "failed", onOpen };
 }

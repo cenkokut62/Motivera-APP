@@ -37,21 +37,22 @@ async function loadFirms(): Promise<GlobalSearchItem[]> {
 export function HqSearch({ hq, pages }: { hq: HqState; pages: GlobalSearchItem[] }) {
   const navigate = useNavigate();
   const { tickets } = useSupportState();
-  const load = useCallback(async () => {
-    const [firms, plans] = await Promise.all([
-      hq.permissions.has("hq.tenants.view") ? loadFirms() : [],
-      hq.permissions.has("hq.plans.manage") ? loadPlans() : [],
-    ]);
-    return [
-      ...firms,
-      ...plans.map((p): GlobalSearchItem => ({
-        key: `plan-${p.id}`,
-        group: "Paketler",
-        label: p.name,
-        icon: <Layers />,
-        to: `/paketler/${p.id}`,
-      })),
-    ];
+  const load = useCallback(() => {
+    const lists: Promise<GlobalSearchItem[]>[] = [];
+    if (hq.permissions.has("hq.tenants.view")) lists.push(loadFirms());
+    if (hq.permissions.has("hq.plans.manage"))
+      lists.push(
+        loadPlans().then((plans) =>
+          plans.map((p) => ({
+            key: `plan-${p.id}`,
+            group: "Paketler",
+            label: p.name,
+            icon: <Layers />,
+            to: `/paketler/${p.id}`,
+          })),
+        ),
+      );
+    return lists;
   }, [hq]);
   const { records, ...state } = useSearchRecords(load);
   const items = useMemo(

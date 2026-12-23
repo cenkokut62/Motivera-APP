@@ -25,6 +25,7 @@ import {
 } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
+import { useAskedRecord } from "../lib/asked-record";
 import { supabase } from "../lib/supabase";
 import { AnnouncementCover } from "./announcement-cover";
 import { AnnouncementIcon } from "./announcement-icon";
@@ -128,6 +129,16 @@ export function AnnouncementsPage() {
     load();
   }
 
+  // Sent to the person: opens it. Only managed: its row.
+  useAskedRecord(
+    mine &&
+      ((id) => {
+        const asked = mine.find((a) => a.id === id);
+        if (asked) void open(asked);
+        return asked !== undefined;
+      }),
+  );
+
   const unread = mine?.filter((a) => !a.read_at).length ?? 0;
 
   return (
@@ -199,6 +210,7 @@ export function AnnouncementsPage() {
               {managed.map((a) => (
                 <li
                   key={a.id}
+                  data-record={a.id}
                   className="flex flex-wrap items-center justify-between gap-3 px-2.5 py-2.5"
                 >
                   <span className="flex min-w-0 items-center gap-3">

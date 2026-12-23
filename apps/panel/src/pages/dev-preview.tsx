@@ -80,8 +80,120 @@ const PAYROLL_SAMPLE: Record<string, unknown> = {
     health_check_date: "2026-06-12",
   },
 };
+const LIST_SAMPLE: Record<string, unknown[]> = {
+  my_requests: ["İzin talebi", "Maaş avansı", "Masraf talebi"].map((flow_name, i) => ({
+    id: `req-${i}`,
+    flow_name,
+    status: i ? "completed" : "running",
+    outcome: [null, "approved", "rejected"][i],
+    started_at: `2026-12-${22 - i * 5}T09:30:00Z`,
+  })),
+  my_assets: [
+    {
+      assignment_id: "as-0",
+      asset_id: "item-0",
+      tag: "ZMT-001",
+      name: "Dizüstü bilgisayar",
+      category: "Bilgisayar",
+      serial_no: "PF3K9A21",
+      assigned_at: "2026-11-02T08:00:00Z",
+      confirmed_at: null,
+      note: null,
+    },
+  ],
+  list_assets: Array.from({ length: 24 }, (_, i) => ({
+    id: `item-${i}`,
+    tag: `ZMT-${String(i + 1).padStart(3, "0")}`,
+    name: ["Dizüstü bilgisayar", "Monitör", "Cep telefonu", "Forklift anahtarı"][i % 4],
+    category: ["Bilgisayar", "Bilgisayar", "Telefon", "Depo"][i % 4],
+    serial_no: null,
+    note: null,
+    status: i % 3 ? "in_stock" : "assigned",
+    assignment_id: i % 3 ? null : `as-${i}`,
+    holder_id: i % 3 ? null : `e-${i}`,
+    holder_name: i % 3 ? null : ["Elif Kaya", "Murat Aydın", "Zeynep Şahin"][(i / 3) % 3],
+    assigned_at: null,
+    confirmed_at: null,
+  })),
+  my_documents: ["Avans yönetmeliği", "Çalışan el kitabı"].map((title, i) => ({
+    id: `doc-${i}`,
+    title,
+    category: ["Yönetmelik", "El kitabı"][i],
+    description: null,
+    requires_ack: i === 0,
+    valid_until: null,
+    version: 2,
+    file_path: "",
+    file_name: "evrak.pdf",
+    updated_at: "2026-12-01T08:00:00Z",
+    acked_at: null,
+  })),
+  list_documents: [
+    {
+      id: "doc-9",
+      title: "Ziyaretçi prosedürü",
+      category: "Prosedür",
+      description: null,
+      requires_ack: false,
+      valid_until: null,
+      version: 1,
+      file_path: "",
+      file_name: "ziyaretci.pdf",
+      updated_at: "2026-10-01T08:00:00Z",
+      status: "archived",
+      acked: 0,
+      people: 42,
+      audience: "all",
+      target_ids: [],
+    },
+  ],
+  document_versions_of: [
+    { version: 1, file_path: "", file_name: "ziyaretci.pdf", note: null, created_at: "2026-10-01" },
+  ],
+  my_announcements: [
+    {
+      id: "ann-0",
+      title: "Yılbaşı mesai düzeni",
+      published_at: "2026-12-22T08:00:00Z",
+      require_ack: false,
+      kind: "general",
+      read_at: null,
+      acked_at: null,
+    },
+  ],
+  open_announcement: [
+    {
+      id: "ann-0",
+      title: "Yılbaşı mesai düzeni",
+      body: "31 Aralık Perşembe günü mesai 13.00'te biter.",
+      published_at: "2026-12-22T08:00:00Z",
+      require_ack: false,
+      kind: "general",
+      read_at: null,
+      acked_at: null,
+    },
+  ],
+  list_announcements: [
+    {
+      id: "ann-1",
+      title: "Ocak ayı iş güvenliği eğitimi",
+      status: "draft",
+      audience: "all",
+      kind: "training",
+      require_ack: true,
+      created_at: "2026-12-23T08:00:00Z",
+      published_at: null,
+      recipients: 0,
+      read: 0,
+      acked: 0,
+      publish_at: null,
+      last_reminded_at: null,
+      auto_remind: false,
+    },
+  ],
+};
 const sample = (fn: string) => {
-  const result = { data: PAYROLL_SAMPLE[fn] ?? null, error: null };
+  const result = { data: LIST_SAMPLE[fn] ?? PAYROLL_SAMPLE[fn] ?? null, error: null };
   return Object.assign(Promise.resolve(result), { maybeSingle: () => Promise.resolve(result) });
 };
 (supabase as unknown as { rpc: typeof sample }).rpc = sample;
