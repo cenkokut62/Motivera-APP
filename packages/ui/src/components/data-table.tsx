@@ -253,9 +253,10 @@ export function DataTable<T extends RowData>({
     const fit = () => {
       const el = bodyRef.current;
       if (!el || window.innerWidth < 1024) return setMaxBody(undefined);
+      const scrolled = window.scrollY + (el.closest("main")?.scrollTop ?? 0);
       // Room below the rows: the pager row and the page's bottom padding.
       setMaxBody(
-        Math.max(280, window.innerHeight - el.getBoundingClientRect().top - window.scrollY - 104),
+        Math.max(280, window.innerHeight - el.getBoundingClientRect().top - scrolled - 107),
       );
     };
     fit();

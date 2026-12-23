@@ -1,15 +1,10 @@
 import type { HqPermissionKey } from "@motivera/shared";
 import {
   AppShell,
-  Avatar,
   Button,
   Breadcrumb,
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  type NavGroup,
+  type NavItem,
   toast,
   Toaster,
   ThemeToggle,
@@ -18,9 +13,11 @@ import {
 import {
   Activity,
   Building2,
-  ChevronDown,
+  Contact,
+  Handshake,
   History,
   Package,
+  ServerCog,
   LayoutDashboard,
   LifeBuoy,
   LogOut,
@@ -44,9 +41,9 @@ const NAV: {
   icon: ReactNode;
   /** Shown when the person holds any of these. */
   permission?: HqPermissionKey | HqPermissionKey[];
-  group: string;
+  group?: string;
 }[] = [
-  { to: "/", label: "Genel bakış", icon: <LayoutDashboard />, group: "" },
+  { to: "/", label: "Genel bakış", icon: <LayoutDashboard /> },
   {
     to: "/firmalar",
     label: "Firmalar",
@@ -66,7 +63,7 @@ const NAV: {
     label: "Paketler",
     icon: <Package />,
     permission: "hq.plans.manage",
-    group: "Müşteriler",
+    group: "Gelir",
   },
   {
     to: "/mobil",
@@ -82,16 +79,23 @@ const NAV: {
     permission: "hq.system.view",
     group: "Sistem",
   },
-  { to: "/ekip", label: "HQ ekibi", icon: <Users />, permission: "hq.staff.view", group: "Ekip" },
-  { to: "/roller", label: "Roller ve yetkiler", icon: <ShieldCheck />, group: "Ekip" },
   {
     to: "/denetim",
     label: "Denetim kayıtları",
     icon: <History />,
     permission: "hq.staff.view",
-    group: "Ekip",
+    group: "Sistem",
   },
+  { to: "/ekip", label: "HQ ekibi", icon: <Users />, permission: "hq.staff.view", group: "Ekip" },
+  { to: "/roller", label: "Roller ve yetkiler", icon: <ShieldCheck />, group: "Ekip" },
 ];
+
+/** Groups with one page show that page itself, so "Gelir" and "Ürün" need an icon with their second page. */
+const GROUP_ICONS = {
+  Müşteriler: <Handshake />,
+  Sistem: <ServerCog />,
+  Ekip: <Contact />,
+};
 
 /** Tickets for every page; loads nothing without the permission. */
 function SupportProvider({ hq, children }: { hq: HqState; children: ReactNode }) {
@@ -194,25 +198,16 @@ export function HqLayout() {
   const visible = NAV.filter(
     (n) => !n.permission || [n.permission].flat().some((k) => hq.permissions.has(k)),
   );
-  const groups: NavGroup[] = [...new Set(visible.map((n) => n.group))].map((g) => ({
-    label: g || undefined,
-    items: visible
-      .filter((n) => n.group === g)
-      .map((n) => ({
-        key: n.to,
-        label: n.label,
-        icon: n.icon,
-        render: ({ className, children, onNavigate }) => (
-          <NavLink
-            to={n.to}
-            end={n.to === "/"}
-            onClick={onNavigate}
-            className={({ isActive }) => className(isActive)}
-          >
-            {children}
-          </NavLink>
-        ),
-      })),
+  const items: NavItem[] = visible.map((n) => ({
+    key: n.to,
+    label: n.label,
+    icon: n.icon,
+    group: n.group,
+    render: ({ className, children }) => (
+      <NavLink to={n.to} end={n.to === "/"} className={({ isActive }) => className(isActive)}>
+        {children}
+      </NavLink>
+    ),
   }));
   const path = location.pathname.replace(/\/$/, "") || "/";
   const here = NAV.find((n) => path === n.to || (n.to !== "/" && path.startsWith(`${n.to}/`)));
@@ -226,37 +221,26 @@ export function HqLayout() {
             brand={<Logo className="h-7 w-auto" />}
             mark={<img src={emblem} alt="Motivera" className="size-8" />}
             workspace={{ name: "Motivera HQ", detail: "hq.motivera.app" }}
-            groups={groups}
-            topbar={
-              <Breadcrumb items={["HQ", ...(here?.group ? [here.group] : []), here?.label ?? ""]} />
-            }
+            items={items}
+            groupIcons={GROUP_ICONS}
+            activeKey={here?.to}
+            path={location.pathname}
+            user={{
+              id: hq.userId,
+              name,
+              email: hq.email,
+              menu: (
+                <DropdownMenuItem onSelect={signOut}>
+                  <LogOut />
+                  Çıkış yap
+                </DropdownMenuItem>
+              ),
+            }}
+            topbar={<Breadcrumb items={[here?.group ?? "Motivera HQ", here?.label ?? ""]} />}
             actions={
               <>
                 {SUPPORT_KEYS.some((k) => hq.permissions.has(k)) && <SupportButton />}
                 <ThemeToggle />
-                <DropdownMenu>
-                  <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 transition-colors hover:bg-surface-muted">
-                    <Avatar name={name} id={hq.userId} size={34} />
-                    <span className="hidden max-w-40 truncate text-sm font-medium md:block">
-                      {name}
-                    </span>
-                    <ChevronDown className="hidden size-4 text-foreground-muted md:block" />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-64">
-                    <div className="flex items-center gap-3 px-2.5 py-2">
-                      <Avatar name={name} id={hq.userId} size={36} />
-                      <span className="flex min-w-0 flex-col">
-                        <span className="truncate text-sm font-semibold">{name}</span>
-                        <span className="truncate text-xs text-foreground-muted">{hq.email}</span>
-                      </span>
-                    </div>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onSelect={signOut}>
-                      <LogOut />
-                      Çıkış yap
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
               </>
             }
           >

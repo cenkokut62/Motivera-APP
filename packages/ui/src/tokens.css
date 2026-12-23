@@ -20,7 +20,7 @@
   --mv-lavender-100: #e6c5f6;
 
   /* Semantic: light */
-  --canvas: #f3f2f8;
+  --canvas: #eeedf4;
   --background: #ffffff;
   --surface: #faf9fd;
   --surface-muted: #f4f3f9;
@@ -43,6 +43,7 @@
   --mv-radius-card: 14px;
   --mv-radius-dialog: 18px;
   --mv-radius-shell: 18px;
+  --mv-radius-frame: 22px;
 
   --duration-micro: 120ms;
   --duration-panel: 200ms;
@@ -135,6 +136,7 @@
   --radius-card: var(--mv-radius-card);
   --radius-dialog: var(--mv-radius-dialog);
   --radius-shell: var(--mv-radius-shell);
+  --radius-frame: var(--mv-radius-frame);
 
   --font-heading: "Bricolage Grotesque Variable", ui-sans-serif, sans-serif;
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;

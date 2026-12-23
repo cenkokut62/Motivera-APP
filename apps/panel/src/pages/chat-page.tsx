@@ -36,7 +36,7 @@ export function ChatPage() {
       </div>
     );
   return (
-    <div className="mx-auto h-[calc(100dvh-76px)] min-h-96 w-full max-w-[1440px] p-3">
+    <div className="mx-auto h-[calc(100dvh-3.5rem)] min-h-96 w-full max-w-[1440px] p-3 lg:h-auto lg:flex-1">
       <h1 className="sr-only">Sohbet</h1>
       <div className="flex h-full overflow-hidden rounded-shell bg-background shadow-(--shadow-shell) ring-1 ring-border/70">
         <div
