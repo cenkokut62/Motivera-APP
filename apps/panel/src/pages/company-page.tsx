@@ -47,6 +47,7 @@ import { useNavigate } from "react-router";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { logoUrl } from "../lib/tenant";
+import { OwnerCard } from "./owner-card";
 
 const HOST = "panel.motivera.app";
 const NONE = "none";
@@ -121,6 +122,7 @@ export function CompanyPage() {
       {data && (
         <>
           <Identity data={data} canEdit={canEdit} onChange={load} />
+          <OwnerCard />
           <AddressCard data={data} />
           {canEdit ? (
             <ProfileForm profile={data.profile} onSaved={load} />

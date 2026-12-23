@@ -19,6 +19,8 @@ export interface OutboxRow {
   report?: { id: string; name: string };
   /** support_*: the ticket to open. */
   ticket?: { id: string; number: number; tenantName: string };
+  /** owner_*: the firm whose ownership moves. */
+  tenantName?: string;
 }
 
 export interface OutboxBackend {
@@ -96,6 +98,8 @@ const PAGES: Record<string, string> = {
   support_assigned: "destek",
   support_message: "destek",
   support_reply: "destek",
+  owner_offer: "firma",
+  owner_changed: "firma",
 };
 
 const SMS_TEXT: Record<string, (r: OutboxRow, url: string) => string> = {
@@ -131,6 +135,13 @@ export async function deliver(
           recipientName: row.toName ?? "",
           reportName: row.report.name,
           actionUrl: `${url}?kayit=${row.report.id}`,
+        });
+        return { ok: true };
+      }
+      if (row.template.startsWith("owner_")) {
+        await deps.sendMail(row.toEmail, row.template as "owner_offer", {
+          tenantName: row.tenantName ?? "Firmanız",
+          actionUrl: url,
         });
         return { ok: true };
       }

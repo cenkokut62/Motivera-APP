@@ -4,6 +4,7 @@ import {
   recoverSchema,
   resendCodeSchema,
   changePasswordSchema,
+  ownerTransferSchema,
   setPasswordSchema,
   tempLoginSchema,
   tenantSlugSchema,
@@ -75,6 +76,12 @@ export interface AuthBackend {
     accessToken: string,
   ): Promise<{ userId: string; email: string | null; phone: string | null } | null>;
   signOut(accessToken: string): Promise<void>;
+  /** Asks a colleague to take over the firm (start_owner_transfer); the database checks the owner and the person. */
+  startOwnerTransfer(
+    userId: string,
+    slug: string,
+    employeeId: string,
+  ): Promise<{ until: string } | { error: "forbidden" } | { error: "refused"; message: string }>;
   recover(input: {
     email: string;
     captchaToken: string;
@@ -369,6 +376,28 @@ export function authRoutes(
         400,
       );
     return c.json(sessionEnded ? { ok: true, sessionEnded: true } : { ok: true });
+  });
+
+  /** "Sahipliği devret" (Firma profili, doc §5): the owner's password again, then the request to the new owner. */
+  app.post("/owner-transfer", async (c) => {
+    const token = c.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+    const me = token ? await backend!.sessionUser(token) : null;
+    if (!me?.email) return c.json({ error: "unauthorized" }, 401);
+    const parsed = ownerTransferSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
+    const { slug, employeeId, password, turnstileToken } = parsed.data;
+    const result = await signInWithLock(c, { email: me.email, password, turnstileToken }, panelUrl);
+    if (result instanceof Response) {
+      if (result.status !== 401) return result;
+      return c.json(validationError([{ path: ["password"], message: "Şifre yanlış" }]), 400);
+    }
+    if ("ticket" in result) throw new Error("owner-transfer: unexpected ticket");
+    // The sign-in only proved the password; its session goes.
+    await backend!.signOut(result.accessToken).catch(() => undefined);
+    const started = await backend!.startOwnerTransfer(me.userId, slug, employeeId);
+    if ("until" in started) return c.json(started);
+    if (started.error === "forbidden") return c.json({ error: "forbidden" }, 403);
+    return c.json(validationError([{ path: ["employeeId"], message: started.message }]), 400);
   });
 
   // Always answers ok (unless the captcha fails), so it never tells whether an address has an account.

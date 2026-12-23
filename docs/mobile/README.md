@@ -305,6 +305,9 @@ Firma duyurusu (yayınla + okundu onayı). Tümü RPC; tablolara doğrudan eriş
 | `flow_message` | Firmanın akışa koyduğu mesaj | `heading` (başlık), varsa `text` (mesaj), talep edenin kendisindeyse `own: true`; `subject_name` talep edendir |
 | `request_completed` | Talep onay ya da ret olmadan tamamlandı (talep edene) | `flow_name`, `subject_name` |
 | `account_deletion` | Bir çalışan hesabını silmek istedi (`members.invite` yetkisi olanlara; vazgeçilirse satır silinir) | `subject_name`, `subject_id` (personel kartı), `delete_after` |
+| `owner_offer` | Firma sahipliği size devredilmek isteniyor; yanıt yalnızca web panelinden verilir | yok |
+| `owner_declined` | Yeni sahip devri kabul etmedi (firma sahibine) | yok |
+| `owner_changed` | Firma sahibi değişti (eski ve yeni sahibe) | `own` (yeni sahipseniz `true`), `subject_name` (yeni sahip) |
 | `flow_failed` | Akış hata verdi (yalnızca firma sahibine) | `flow_name`, `subject_name` |
 
 E-posta ve SMS bildirimleri sunucudan kendiliğinden gider (BFF giden kutusu göndericisi, her dakika); mobilde ek iş yoktur. **Henüz yok:** webhook; o kanala düşen satırlar bekler.
@@ -343,6 +346,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 ## Değişiklik günlüğü
 
 - **2026-12-23** — Hesabı silinen ya da işten ayrılan kişinin bekleyen onayları vekiline veya yöneticisine geçer; yeni onaylayıcı bilinen `approval_requested` bildirimini alır. Mobilde ek iş yoktur.
+- **2026-12-24** — Firma sahipliği devri: yeni bildirim türleri `owner_offer`, `owner_declined`, `owner_changed` (yukarıda). Devir yalnızca web panelindedir; mobilde ekran gerekmez, bildirimi göstermek yeterli. Geriye uyumlu.
 - **2026-12-23** — Hesap silme: `my_account_deletion`, `request_account_deletion`, `cancel_account_deletion` (yukarıda, "Hesap silme"). Yeni bildirim türü `account_deletion`. Çevrimdışı davranış kararı yazıldı. Geriye uyumlu, yeni uçlar.
 - **2026-12-23** — `approval_decided` artık yalnızca talep sonuçlanınca, bir kez gelir. Önceden birden çok onaylı talepte her onaydan sonra geliyordu. Alanlar aynı, uygulamada değişiklik gerekmez.
 - **2026-12-23** — Soru yanıtı: modül kapalıyken `employee_leave` kişinin kendi izin bakiyesini, `employee_documents` kendi belgelerini bilinçli olarak döndürür. Uygulama `leave` ve `hr_documents` kapalıyken de kişinin kendi bakiyesini ve belgelerini göstermelidir. Sunucuda değişiklik yok.

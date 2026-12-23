@@ -43,6 +43,14 @@ export const changePasswordSchema = z
     message: "Yeni şifre mevcut şifreden farklı olmalı",
   });
 
+/** "Sahipliği devret" (BFF POST /v1/auth/owner-transfer): the owner's own password, checked like a sign-in. */
+export const ownerTransferSchema = z.object({
+  slug: z.string().min(1).max(100),
+  employeeId: z.uuid("Yeni sahibi seçin"),
+  password: z.string().min(1, "Şifrenizi yazın").max(128),
+  turnstileToken: z.string().min(1, "Güvenlik doğrulamasını tamamlayın"),
+});
+
 /** First sign-in after a temporary code (BFF POST /v1/auth/set-password): the ticket from login. */
 export const setPasswordSchema = z.object({
   ticket: z.string().regex(/^[\w-]{43}$/),

@@ -126,6 +126,10 @@ export const HQ_PERMISSIONS = {
     module: "tenants",
     label: "Firmanın paneline gir (firma destek erişimini açtıysa, gerekçeyle, kayıt altında)",
   },
+  "hq.tenants.transfer": {
+    module: "tenants",
+    label: "Firma sahipliğini başka bir çalışana devret (gerekçeyle, sahibe ulaşılamadığında)",
+  },
   "hq.plans.manage": {
     module: "plans",
     label: "Paketleri ve fiyatları yönet",

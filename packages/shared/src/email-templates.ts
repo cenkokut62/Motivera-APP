@@ -180,7 +180,7 @@ Bu e-postayı firmanın sahibi olduğunuz için aldınız.`,
         <tr><td style="padding:24px 32px 0">
           <a href="{{billingUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Aboneliği başlat</a>
         </td></tr>
-        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu e-postayı firmanın sahibi olduğunuz için aldınız. Sorunuz varsa destek@motivera.app adresine yazın.</td></tr>`),
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu e-postayı firmanın sahibi olduğunuz için aldınız. Sorunuz varsa hello@motivera.app adresine yazın.</td></tr>`),
     text: `Motivera hesabınız kilitli
 
 {{tenantName}} hesabı kilitli; ekibiniz panele ve mobil uygulamaya giriş yapamıyor. Firma sahibi olarak giriş yapıp aboneliği başlatabilir veya verilerinizi dışa aktarabilirsiniz.
@@ -189,7 +189,7 @@ Hesap {{queueDate}} tarihine kadar açılmazsa verileriniz anonimleştirme sıra
 
 Aboneliği başlatın: {{billingUrl}}
 
-Bu e-postayı firmanın sahibi olduğunuz için aldınız. Sorunuz varsa destek@motivera.app adresine yazın.`,
+Bu e-postayı firmanın sahibi olduğunuz için aldınız. Sorunuz varsa hello@motivera.app adresine yazın.`,
   } satisfies EmailTemplate<"tenantName" | "queueDate" | "billingUrl">,
   approval_requested: {
     name: "Onay bekleyen talep",
@@ -377,6 +377,57 @@ Personel kartınız ve talepleriniz çalıştığınız firmada, firmanın sakla
 
 Kişisel verileriniz hakkında bilgi: {{privacyUrl}}`,
   } satisfies EmailTemplate<"privacyUrl">,
+  owner_offer: {
+    name: "Firma sahipliği teklifi",
+    description:
+      "Firma sahibi, sahipliği devretmek istediği kişiyi seçince o kişiye gider (doc §5).",
+    placeholders: {
+      tenantName: { label: "Firma adı", example: "Kaya Tekstil" },
+      actionUrl: {
+        label: "Paneldeki Firma profili sayfası",
+        example: "https://panel.motivera.app/kaya-tekstil/firma",
+      },
+    },
+    subject: "{{tenantName}} firmasının sahipliği size devredilmek isteniyor",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Firma sahipliği size devredilmek isteniyor</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}} firmasının sahibi, sahipliği size devretmek istiyor. Kabul ederseniz panelin bütün yetkileri, abonelik ve veri kopyası sizin sorumluluğunuza geçer.</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Panele girip 7 gün içinde kabul edebilir ya da reddedebilirsiniz. Yanıt vermezseniz istek kendiliğinden düşer.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Teklifi incele</a>
+        </td></tr>`),
+    text: `Firma sahipliği size devredilmek isteniyor
+
+{{tenantName}} firmasının sahibi, sahipliği size devretmek istiyor. Kabul ederseniz panelin bütün yetkileri, abonelik ve veri kopyası sizin sorumluluğunuza geçer.
+
+Panele girip 7 gün içinde kabul edebilir ya da reddedebilirsiniz. Yanıt vermezseniz istek kendiliğinden düşer.
+
+Teklifi incele: {{actionUrl}}`,
+  } satisfies EmailTemplate<"tenantName" | "actionUrl">,
+  owner_changed: {
+    name: "Firma sahibi değişti",
+    description: "Sahiplik devri tamamlanınca eski ve yeni firma sahibine gider (doc §5).",
+    placeholders: {
+      tenantName: { label: "Firma adı", example: "Kaya Tekstil" },
+      actionUrl: {
+        label: "Paneldeki Firma profili sayfası",
+        example: "https://panel.motivera.app/kaya-tekstil/firma",
+      },
+    },
+    subject: "{{tenantName}} firmasının sahibi değişti",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Firma sahibi değişti</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}} firmasının sahipliği devredildi. Bu e-posta eski ve yeni sahibe gönderilir.</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Bu değişiklikten haberiniz yoksa hello@motivera.app adresine yazın.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Paneli aç</a>
+        </td></tr>`),
+    text: `Firma sahibi değişti
+
+{{tenantName}} firmasının sahipliği devredildi. Bu e-posta eski ve yeni sahibe gönderilir.
+
+Bu değişiklikten haberiniz yoksa hello@motivera.app adresine yazın.
+
+Paneli aç: {{actionUrl}}`,
+  } satisfies EmailTemplate<"tenantName" | "actionUrl">,
 } as const;
 
 export type EmailTemplateKey = keyof typeof EMAIL_TEMPLATES;
