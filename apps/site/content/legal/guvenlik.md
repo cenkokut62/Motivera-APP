@@ -1,6 +1,6 @@
 ---
 title: Güvenlik Açığı Bildirimi
-version: 1.4
+version: 1.5
 updated: 23 Aralık 2026
 ---
 
@@ -20,7 +20,7 @@ Motivera'da bir güvenlik açığı bulduysanız bize haber vermenizi isteriz. B
 
 ## 2. Kapsam dışı
 
-- Supabase, Hostinger, Cloudflare, Polar, Resend, Expo gibi sağlayıcıların kendi sistemleri; bunları ilgili sağlayıcıya bildirin
+- Supabase, Hostinger, Cloudflare, Polar, Resend, Expo, Sentry gibi sağlayıcıların kendi sistemleri; bunları ilgili sağlayıcıya bildirin
 - Hizmet dışı bırakma, yük testi ve toplu istek gönderme
 - Oltalama ve sosyal mühendislik, fiziksel erişim denemeleri
 - Etkisi gösterilmeyen otomatik tarama çıktıları ve yalnızca sürüm bilgisi veren bulgular

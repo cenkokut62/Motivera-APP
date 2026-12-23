@@ -1,6 +1,6 @@
 ---
 title: Güven Merkezi
-version: 1.4
+version: 1.5
 updated: 23 Aralık 2026
 ---
 
@@ -25,7 +25,7 @@ Motivera'yı Cera Bilgi ve İletişim Hizmetleri Limited Şirketi işletir. Şir
 | Geçici kodlar | İlk giriş ve şifre yenileme kodlarının kendisi değil, anahtarlı özeti saklanır; kodların süresi sınırlıdır. |
 | Motivera ekibi | Motivera'nın yönetim paneline iki adımlı doğrulama olmadan erişilemez. |
 | Bildirimler | Motivera, telefon bildirimlerine kişi adı veya form değeri eklemez. Firmanın yazdığı duyuru, evrak ve görev başlıkları olduğu gibi görünür. |
-| Kayıtlar | Uygulama kayıtlarına kişisel veri yazılmaması kuraldır. |
+| Kayıtlar | Uygulama kayıtlarına kişisel veri yazılmaması kuraldır. Yazılım hataları Sentry ile izlenir; giden alanlar izin listesiyle sınırlıdır, ekran kaydı alınmaz. |
 | Silme | Kilitli dönem bitince firma verisinin silinmesini Motivera ekibi onaylar. Kayıtlar, şifreleme anahtarı ve yalnızca o firmaya ait giriş hesapları tek işlemde silinir, yüklenen dosyalar ardından saatlik çalışan görevle temizlenir. Eski veritabanı yedekleri kendi saklama süreleri dolunca silinir. |
 
 ## 3. Veriler nerede?
@@ -38,6 +38,7 @@ Veritabanı ve dosyalar Almanya'da (Frankfurt) tutulur. Kullanılan tüm sağlay
 - [Cloudflare](https://www.cloudflare.com/trust-hub/)
 - [Polar](https://polar.sh/legal/privacy)
 - [Expo](https://expo.dev/privacy)
+- [Sentry](https://sentry.io/trust/)
 
 ## 4. Henüz olmayanlar
 
