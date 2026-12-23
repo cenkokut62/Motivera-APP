@@ -52,6 +52,7 @@ Kodda kiracı `tenant`, arayüzde "Firma".
 | Tablo | Mobilden erişim | Not |
 | --- | --- | --- |
 | `tenants` (`id`, `name`, `slug`, `status`, `owner_user_id`, `trial_ends_at`, `created_at`) | Okuma (yalnızca üyesi olunan firmalar) | Yazma yok. `status`: `trial`, `active`, `locked`, `anonymization_ready`, `anonymized`. `owner_user_id` yalnızca `anonymized` firmada boştur |
+| `rpc('my_tenant_logos')` | Üyesi olunan firmaların logosu: `tenant_id`, `logo_path` | Logosu olmayan firma için satır gelmez, baş harfleri gösterin. Dosya `logos` bucket'ındadır, `createSignedUrl` ile okuyun (webp ya da png). Logo değişince `logo_path` da değişir, görseli bu yolla önbelleğe alın |
 | `tenant_members` (`tenant_id`, `user_id`, `created_at`) | Okuma (yalnızca kendi firmalarının üyelikleri) | Mobilde yazma yok (web panelinde `members.remove` ile silinir) |
 | `user_profiles` (`user_id`, `email`, `full_name`, `activated`) | Okuma (kendi profili; `members.view` varsa firmadaki kişiler) | `auth.users`'tan tetikleyiciyle kopyalanır, yazma yok. `activated = false`: hesap henüz şifre belirlemedi |
 | `permissions` (`key`, `module`) | Okuma (tüm katalog) | Anahtarlar İngilizce (`roles.view`); Türkçe etiketler `packages/shared/src/permissions.ts` içinde |
@@ -362,6 +363,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-24** — Firma logosu: `my_tenant_logos` (yukarıda, "Veri modeli"). Panele giremeyen üyeler de logoyu okur. Geriye uyumlu, yeni uç.
 - **2026-12-23** — Hesabı silinen ya da işten ayrılan kişinin bekleyen onayları vekiline veya yöneticisine geçer; yeni onaylayıcı bilinen `approval_requested` bildirimini alır. Mobilde ek iş yoktur.
 - **2026-12-24** — Bildirim tercihleri: `my_push_topics`, `set_push_topic` (yukarıda, "Push bildirimi"). Geriye uyumlu, yeni uçlar.
 - **2026-12-24** — Firma sahipliği devri: yeni bildirim türleri `owner_offer`, `owner_declined`, `owner_changed` (yukarıda). Devir yalnızca web panelindedir; mobilde ekran gerekmez, bildirimi göstermek yeterli. Geriye uyumlu.

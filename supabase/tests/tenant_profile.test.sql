@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(28);
+select plan(32);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000055a0', 'tp-owner-a@example.invalid'),
@@ -57,6 +57,16 @@ select is((select count(*)::int from public.tenant_old_slugs), 1, 'and shows the
 select pg_temp.as_user('00000000-0000-4000-a000-0000000055a2');
 select is((select count(*)::int from public.tenant_profiles) + (select count(*)::int from public.tenant_old_slugs), 0,
   'a member without panel.access reads neither the profile nor the old addresses');
+select is((select count(*)::int from public.my_tenant_logos()), 0, 'a firm without a logo gives no row');
+reset role;
+update public.tenant_profiles set logo_path = tenant_id || '/00000000-0000-4000-a000-000000000001.webp'
+where tenant_id in (select id from ids);
+set local role authenticated;
+select is((select array_agg(tenant_id) from public.my_tenant_logos()), array[pg_temp.tid('tp-test-a')],
+  'every member gets the logo of their own firm only');
+select set_config('request.jwt.claims', '{"role": "authenticated"}', true);
+select is((select count(*)::int from public.my_tenant_logos()), 0, 'without an account there is none');
+select ok(not has_function_privilege('anon', 'public.my_tenant_logos()', 'execute'), 'anon cannot call it');
 select pg_temp.as_user('00000000-0000-4000-a000-0000000055b0');
 select is(public.moved_panel('tp-test-a'), null, 'and tells others nothing');
 select throws_ok($$select public.change_tenant_slug(pg_temp.tid('tp-test-b'), 'tp-test-a')$$, '23505', null, 'another firm cannot take it');
