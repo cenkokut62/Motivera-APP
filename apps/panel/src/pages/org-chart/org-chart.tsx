@@ -1,6 +1,8 @@
 import "@xyflow/react/dist/base.css";
 import {
+  Avatar,
   Button,
+  IconTile,
   Select,
   SelectContent,
   SelectItem,
@@ -20,12 +22,23 @@ import {
   Panel,
   Position as Side,
   ReactFlow,
+  type ReactFlowInstance,
   useReactFlow,
 } from "@xyflow/react";
-import { MapPin, Maximize, Minus, PencilLine, Plus, Trash2, X } from "@motivera/ui/icons";
+import {
+  MapPin,
+  Maximize,
+  Minus,
+  PencilLine,
+  Plus,
+  Trash2,
+  UserRound,
+  X,
+} from "@motivera/ui/icons";
 import { createContext, useContext, useMemo, useState } from "react";
 import { useRemScale } from "../../lib/rem-scale";
 import { supabase } from "../../lib/supabase";
+import { holders, managerLabel } from "../org-health";
 import type { OrgData } from "../organization";
 import { layoutOrg, locationCode, staffing } from "./layout";
 
@@ -50,6 +63,12 @@ const FIT = {
   minZoom: 0.7,
   maxZoom: 1,
 } as const;
+
+/** Fits the chart and starts it under the toolbar, so the top manager is never cut off. */
+async function showTop(flow: ReactFlowInstance<ChartNode, Edge>) {
+  await flow.fitView(FIT);
+  await flow.setViewport({ ...flow.getViewport(), y: 72 });
+}
 
 export function OrgChart({
   data,
@@ -132,10 +151,10 @@ export function OrgChart({
       });
       return;
     }
-    toast.success(managerId ? "Bağlı olduğu pozisyon değişti" : "Bağlantı kaldırıldı", {
+    toast.success(managerId ? "Yönetici değişti" : "Bağlantı kaldırıldı", {
       description: managerId
-        ? `${position.name} → ${byId.get(managerId)?.name}`
-        : `${position.name} artık en üst pozisyon`,
+        ? `${position.name} artık ${byId.get(managerId)?.name} yönetiminde`
+        : `${position.name} artık kimseye bağlı değil`,
     });
     onSaved();
   }
@@ -151,7 +170,7 @@ export function OrgChart({
   return (
     <Ctx.Provider value={{ data, canEdit, locationId, onAddPosition }}>
       <div className="flex flex-col overflow-hidden rounded-shell bg-surface shadow-(--shadow-shell) ring-1 ring-border/70 lg:flex-row">
-        <div className="relative h-[62vh] min-h-[26rem] min-w-0 bg-background lg:flex-1 lg:h-[calc(100dvh-25rem)]">
+        <div className="relative h-[62vh] min-h-[26rem] min-w-0 bg-background lg:flex-1 lg:h-[calc(100dvh-14rem)]">
           <ReactFlow
             nodes={nodes}
             edges={edges}
@@ -168,8 +187,7 @@ export function OrgChart({
             connectionRadius={36}
             minZoom={0.2}
             maxZoom={1.75}
-            fitView
-            fitViewOptions={FIT}
+            onInit={(flow) => void showTop(flow)}
             proOptions={{ hideAttribution: true }}
             ariaLabelConfig={ARIA}
             className="org-chart"
@@ -214,7 +232,6 @@ export function OrgChart({
           onClose={() => setSelectedId(null)}
           onEdit={onEditPosition}
           onRemove={onRemovePosition}
-          onDetach={(p) => void setManager(p.id, null)}
         />
       </div>
     </Ctx.Provider>
@@ -230,7 +247,7 @@ const ARIA = {
 };
 
 function Zoom() {
-  const flow = useReactFlow();
+  const flow = useReactFlow<ChartNode, Edge>();
   const button =
     "grid size-9 place-items-center text-foreground-muted transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary";
   return (
@@ -258,7 +275,7 @@ function Zoom() {
         type="button"
         className={button}
         aria-label="Şemayı ekrana sığdır"
-        onClick={() => flow.fitView({ ...FIT, duration: 200 })}
+        onClick={() => void showTop(flow)}
       >
         <Maximize className="size-4" />
       </button>
@@ -269,7 +286,11 @@ function Zoom() {
 function DepartmentNode({ data }: NodeProps<ChartNode>) {
   const { data: org, canEdit, onAddPosition } = useChart();
   const dept = org.departments.find((d) => d.id === data.ref);
-  const count = org.positions.filter((p) => p.department_id === data.ref).length;
+  const positions = org.positions.filter((p) => p.department_id === data.ref);
+  const count = positions.length;
+  const inColumn =
+    org.teams.some((t) => t.department_id === data.ref) ||
+    positions.some((p) => org.positions.some((x) => x.id === p.parent_position_id));
   return (
     <div className="h-full rounded-card border border-border bg-surface-muted">
       <div className="flex h-[3.25rem] items-center justify-between gap-2 border-b border-border/70 px-4">
@@ -291,7 +312,11 @@ function DepartmentNode({ data }: NodeProps<ChartNode>) {
           </Button>
         )}
       </div>
-      {count === 0 && <p className="px-4 pt-3 text-sm text-foreground-muted">Henüz pozisyon yok</p>}
+      {!inColumn && (
+        <p className="px-4 pt-3 text-sm text-foreground-muted">
+          {count ? "Görevleri en üst satırda" : "Henüz pozisyon yok"}
+        </p>
+      )}
     </div>
   );
 }
@@ -317,6 +342,8 @@ function PositionNode({ data, selected }: NodeProps<ChartNode>) {
   const location = org.locations.find((l) => l.id === p.location_id);
   const faded = locationId !== null && p.location_id !== locationId;
   const staff = staffing(p.headcount, org.filled ? (org.filled[p.id] ?? 0) : null);
+  const people = holders(org, p.id);
+  const only = people.length === 1 ? people[0] : undefined;
   const handle = cn("org-handle", !canEdit && "!invisible");
   return (
     <div
@@ -330,16 +357,17 @@ function PositionNode({ data, selected }: NodeProps<ChartNode>) {
     >
       <Handle type="target" position={Side.Top} id="in" className={handle} />
       <Handle type="target" position={Side.Left} id="rail-in" className="org-handle !invisible" />
+      {only && <Avatar name={only.name} id={only.id} size={30} />}
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm leading-5 font-medium">{p.name}</p>
         <p
           className={cn(
-            "text-xs leading-5 tabular-nums",
+            "truncate text-xs leading-5 tabular-nums",
             staff.over ? "font-medium text-warning" : "text-foreground-muted",
           )}
         >
-          {staff.text}
-          {staff.over && <span className="sr-only"> (kadro aşıldı)</span>}
+          {only ? only.name : staff.text}
+          {staff.over && <span className="sr-only"> (planlanandan fazla)</span>}
         </p>
       </div>
       {location && (
@@ -355,7 +383,7 @@ function PositionNode({ data, selected }: NodeProps<ChartNode>) {
         position={Side.Bottom}
         id="out"
         className={handle}
-        title={canEdit ? "Sürükleyip bağlı pozisyona bırakın" : undefined}
+        title={canEdit ? "Sürükleyip ona bağlı göreve bırakın" : undefined}
       />
       <Handle type="source" position={Side.Left} id="rail-out" className="org-handle !invisible" />
     </div>
@@ -371,7 +399,6 @@ function Inspector({
   onClose,
   onEdit,
   onRemove,
-  onDetach,
 }: {
   position: Position | undefined;
   data: OrgData;
@@ -379,60 +406,88 @@ function Inspector({
   onClose: () => void;
   onEdit: (p: Position) => void;
   onRemove: (p: Position) => void;
-  onDetach: (p: Position) => void;
 }) {
   if (!p)
     return (
-      <aside className="flex flex-col gap-2 border-t border-border/70 p-5 text-sm text-foreground-muted lg:w-80 lg:border-t-0 lg:border-l">
-        <p className="font-medium text-foreground">Bir pozisyon seçin</p>
-        <p>
-          Ayrıntıları burada görürsünüz.
-          {canEdit &&
-            " Bir kartın alt noktasından çizgi çekip başka bir karta bırakırsanız, bıraktığınız pozisyon çizgiyi çektiğiniz pozisyona bağlanır."}
-        </p>
+      <aside className="flex flex-col gap-4 border-t border-border/70 p-5 text-sm text-foreground-muted lg:w-80 lg:border-t-0 lg:border-l">
+        <div className="flex flex-col gap-1">
+          <p className="font-medium text-foreground">Bir karta tıklayın</p>
+          <p>O görevde kimler var, kime bağlı, burada görürsünüz.</p>
+        </div>
+        {canEdit && (
+          <div className="flex flex-col gap-1">
+            <p className="font-medium text-foreground">Yöneticiyi değiştirmek için</p>
+            <p>
+              Yöneticinin kartının altındaki noktayı tutun, ona bağlanacak karta kadar çekip
+              bırakın.
+            </p>
+          </div>
+        )}
       </aside>
     );
   const name = (list: { id: string; name: string }[], id: string | null) =>
     list.find((x) => x.id === id)?.name;
   const manager = data.positions.find((x) => x.id === p.parent_position_id);
-  const staff = staffing(p.headcount, data.filled ? (data.filled[p.id] ?? 0) : null);
-  const reports = data.positions.filter((x) => x.parent_position_id === p.id).length;
-  const rows: [string, string][] = [
-    ["Departman", name(data.departments, p.department_id) ?? ""],
-    ["Ekip", name(data.teams, p.team_id) ?? "Ekip yok"],
-    ["Lokasyon", name(data.locations, p.location_id) ?? "Belirtilmedi"],
-    ["Kadro", staff.text + (staff.over ? " · kadro aşıldı" : "")],
-    ["Bağlı olduğu", manager?.name ?? "En üst pozisyon"],
-    ["Doğrudan bağlı", reports ? `${reports} pozisyon` : "Yok"],
+  const people = holders(data, p.id);
+  const reports = data.positions.filter((x) => x.parent_position_id === p.id);
+  const open = data.filled ? (p.headcount ?? 0) - people.length : 0;
+  const rows: [string, string | undefined][] = [
+    ["Kime bağlı?", manager ? managerLabel(data, manager) : "Kimseye, en üstte"],
+    ["Ona bağlı", reports.map((x) => x.name).join(", ") || "Kimse yok"],
+    ["Departman", name(data.departments, p.department_id)],
+    ["Ekip", name(data.teams, p.team_id)],
+    ["Nerede?", name(data.locations, p.location_id)],
+    ["Planlanan", p.headcount ? `${p.headcount} kişi` : "Sınır yok"],
   ];
   return (
     <aside
       aria-label={`${p.name} ayrıntıları`}
-      className="flex flex-col gap-5 border-t border-border/70 p-5 lg:w-80 lg:border-t-0 lg:border-l"
+      className="flex flex-col gap-5 border-t border-border/70 p-5 lg:max-h-[calc(100dvh-14rem)] lg:w-80 lg:overflow-y-auto lg:border-t-0 lg:border-l"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="font-heading text-lg leading-6 font-semibold tracking-[-0.01em]">
-            {p.name}
-          </h3>
-        </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="-mt-2 -mr-2"
-          aria-label="Kapat"
-          onClick={onClose}
-        >
+      <div className="flex items-start gap-3">
+        <IconTile icon={UserRound} tone="accent" size="md" />
+        <h3 className="min-w-0 flex-1 self-center font-heading text-lg leading-6 font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]">
+          {p.name}
+        </h3>
+        <Button variant="ghost" size="icon" className="-mr-2" aria-label="Kapat" onClick={onClose}>
           <X />
         </Button>
       </div>
-      <dl className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-sm">
-        {rows.map(([k, v]) => (
-          <div key={k} className="contents">
-            <dt className="text-foreground-muted">{k}</dt>
-            <dd className="truncate">{v}</dd>
-          </div>
-        ))}
+      {data.filled && (
+        <div className="flex flex-col gap-2">
+          <p className="text-[0.8125rem] font-medium text-foreground-muted">
+            Bu görevde çalışanlar
+          </p>
+          {people.length === 0 && <p className="text-sm">Henüz kimse yok</p>}
+          <ul className="flex flex-col gap-2">
+            {people.slice(0, SHOWN_PEOPLE).map((x) => (
+              <li key={x.id} className="flex items-center gap-2.5 text-sm">
+                <Avatar name={x.name} id={x.id} size={26} />
+                <span className="truncate">{x.name}</span>
+              </li>
+            ))}
+          </ul>
+          {people.length > SHOWN_PEOPLE && (
+            <p className="text-sm text-foreground-muted">
+              ve {people.length - SHOWN_PEOPLE} kişi daha
+            </p>
+          )}
+          {open > 0 && <p className="text-sm text-foreground-muted">{open} yer boş</p>}
+          {p.headcount !== null && open < 0 && (
+            <p className="text-sm font-medium text-warning">Planlanandan {-open} kişi fazla</p>
+          )}
+        </div>
+      )}
+      <dl className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-sm">
+        {rows.map(
+          ([k, v]) =>
+            v && (
+              <div key={k} className="contents">
+                <dt className="text-foreground-muted">{k}</dt>
+                <dd className="[overflow-wrap:anywhere]">{v}</dd>
+              </div>
+            ),
+        )}
       </dl>
       {canEdit && (
         <div className="flex flex-wrap gap-2">
@@ -440,11 +495,6 @@ function Inspector({
             <PencilLine />
             Düzenle
           </Button>
-          {manager && (
-            <Button variant="ghost" size="sm" onClick={() => onDetach(p)}>
-              Bağlantıyı kaldır
-            </Button>
-          )}
           <Button variant="ghost" size="sm" className="text-danger" onClick={() => onRemove(p)}>
             <Trash2 />
             Sil
@@ -454,3 +504,4 @@ function Inspector({
     </aside>
   );
 }
+const SHOWN_PEOPLE = 6;

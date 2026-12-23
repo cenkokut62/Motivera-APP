@@ -161,12 +161,11 @@ export function locationCode(name: string) {
   return name.trim().split(/\s+/)[0]!.slice(0, 3).toLocaleUpperCase("tr-TR");
 }
 
-/** Staffing line of a position: planned headcount, and people holding it when known. */
+/** Staffing line of a position: people holding it when known, and the planned number. */
 export function staffing(headcount: number | null, filled: number | null) {
-  if (filled === null)
-    return { text: headcount ? `Kadro ${headcount}` : "Kadro sınırsız", over: false };
+  if (filled === null) return { text: headcount ? `${headcount} kişilik` : "", over: false };
   return {
-    text: headcount ? `${filled} / ${headcount} dolu` : `${filled} kişi · kadro sınırsız`,
+    text: headcount ? `${filled} / ${headcount} kişi` : filled ? `${filled} kişi` : "Kimse yok",
     over: headcount !== null && filled > headcount,
   };
 }

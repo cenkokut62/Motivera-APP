@@ -124,9 +124,22 @@ export function useSetup(panel: PanelState, path: string): Setup | null {
   return { steps, doneCount, hidden: state.hidden, reload: load, setHidden };
 }
 
-function Ring({ value, max }: { value: number; max: number }) {
+/** Share done as a ring; `label` stands in the middle. Decorative. */
+export function Ring({
+  value,
+  max,
+  label = `${value}/${max}`,
+  className = "size-9",
+  stroke = "stroke-ink",
+}: {
+  value: number;
+  max: number;
+  label?: string;
+  className?: string;
+  stroke?: string;
+}) {
   return (
-    <span aria-hidden className="relative grid size-9 place-items-center">
+    <span aria-hidden className={cn("relative grid shrink-0 place-items-center", className)}>
       <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90" fill="none" strokeWidth={3}>
         <circle cx={18} cy={18} r={16} className="stroke-foreground/12" />
         {value > 0 && (
@@ -136,13 +149,11 @@ function Ring({ value, max }: { value: number; max: number }) {
             r={16}
             pathLength={max}
             strokeDasharray={`${value} ${max}`}
-            className="stroke-ink transition-[stroke-dasharray] duration-300"
+            className={cn("transition-[stroke-dasharray] duration-300", stroke)}
           />
         )}
       </svg>
-      <span className="text-[0.6875rem] font-semibold tabular-nums">
-        {value}/{max}
-      </span>
+      <span className="text-[0.6875rem] font-semibold tabular-nums">{label}</span>
     </span>
   );
 }
