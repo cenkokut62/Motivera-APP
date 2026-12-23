@@ -1,6 +1,7 @@
 import {
   Alert,
   Badge,
+  Block,
   Button,
   ConfirmDialog,
   Dialog,
@@ -20,8 +21,9 @@ import {
   TabsList,
   TabsTrigger,
   toast,
+  Rows,
 } from "@motivera/ui";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { CalendarClock, CalendarDays, PartyPopper, Pencil, Plus, Trash2 } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -162,11 +164,20 @@ function Calendars({ data, canManage, tenantId, onChanged }: Section) {
   }
 
   return (
-    <section className="flex flex-col gap-4">
-      <p className="max-w-2xl text-sm leading-relaxed text-foreground-muted">
-        Personel kartında takvim seçilmediyse varsayılan takvim geçerlidir. Hiç takvim yoksa hafta
-        içi 09:00–18:00 kabul edilir.
-      </p>
+    <Block
+      title="Çalışma düzeni"
+      icon={CalendarDays}
+      note="Personel kartında takvim seçilmediyse varsayılan takvim geçerlidir. Hiç takvim yoksa hafta içi 09:00–18:00 kabul edilir."
+      action={
+        canManage &&
+        data.calendars.length > 0 && (
+          <Button variant="secondary" onClick={() => setEditing("new")}>
+            <Plus />
+            Takvim ekle
+          </Button>
+        )
+      }
+    >
       {data.calendars.length === 0 && (
         <EmptyState
           illustration="inbox"
@@ -183,9 +194,9 @@ function Calendars({ data, canManage, tenantId, onChanged }: Section) {
         />
       )}
       {data.calendars.length > 0 && (
-        <ul className="divide-y divide-border rounded-card border border-border bg-surface">
+        <Rows>
           {data.calendars.map((c) => (
-            <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
+            <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-2.5 py-2.5">
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="flex flex-wrap items-center gap-2 font-medium">
                   {c.name}
@@ -211,15 +222,7 @@ function Calendars({ data, canManage, tenantId, onChanged }: Section) {
               )}
             </li>
           ))}
-        </ul>
-      )}
-      {canManage && data.calendars.length > 0 && (
-        <div>
-          <Button variant="secondary" onClick={() => setEditing("new")}>
-            <Plus />
-            Takvim ekle
-          </Button>
-        </div>
+        </Rows>
       )}
       {editing && (
         <CalendarDialog
@@ -245,7 +248,7 @@ function Calendars({ data, canManage, tenantId, onChanged }: Section) {
         busy={busy}
         onConfirm={remove}
       />
-    </section>
+    </Block>
   );
 }
 
@@ -434,12 +437,19 @@ function Exceptions({ data, canManage, tenantId, onChanged }: Section) {
   }
 
   return (
-    <section className="flex flex-col gap-4">
-      <p className="max-w-2xl text-sm leading-relaxed text-foreground-muted">
-        Resmi tatile eklemek istediğiniz köprü günü, şirket yıl dönümü ya da tatil gününde çalışma
-        gibi farklı günleri burada belirtin. Takvime özel kayıt, tüm takvimlere yazılanı geçersiz
-        kılar.
-      </p>
+    <Block
+      title="Özel günler"
+      icon={CalendarClock}
+      note="Resmi tatile eklemek istediğiniz köprü günü, şirket yıl dönümü ya da tatil gününde çalışma gibi farklı günleri burada belirtin. Takvime özel kayıt, tüm takvimlere yazılanı geçersiz kılar."
+      action={
+        canManage && (
+          <Button variant="secondary" onClick={() => setAdding(true)}>
+            <Plus />
+            Özel gün ekle
+          </Button>
+        )
+      }
+    >
       {data.exceptions.length === 0 ? (
         <EmptyState
           illustration="inbox"
@@ -447,9 +457,9 @@ function Exceptions({ data, canManage, tenantId, onChanged }: Section) {
           description="Resmi tatiller kendiliğinden geçerlidir; yalnızca farklı bir günü eklemeniz yeterli."
         />
       ) : (
-        <ul className="divide-y divide-border rounded-card border border-border bg-surface">
+        <Rows>
           {data.exceptions.map((x) => (
-            <li key={x.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4">
+            <li key={x.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-2.5 py-2.5">
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="font-medium">{x.name}</span>
                 <span className="text-sm text-foreground-muted">
@@ -472,15 +482,7 @@ function Exceptions({ data, canManage, tenantId, onChanged }: Section) {
               )}
             </li>
           ))}
-        </ul>
-      )}
-      {canManage && (
-        <div>
-          <Button variant="secondary" onClick={() => setAdding(true)}>
-            <Plus />
-            Özel gün ekle
-          </Button>
-        </div>
+        </Rows>
       )}
       {adding && (
         <ExceptionDialog
@@ -502,7 +504,7 @@ function Exceptions({ data, canManage, tenantId, onChanged }: Section) {
         busy={busy}
         onConfirm={remove}
       />
-    </section>
+    </Block>
   );
 }
 
@@ -634,24 +636,24 @@ function ExceptionDialog({
 
 function Holidays({ holidays }: { holidays: Holiday[] }) {
   return (
-    <section className="flex flex-col gap-4">
-      <p className="max-w-2xl text-sm leading-relaxed text-foreground-muted">
-        Türkiye resmi tatillerini Motivera tutar; tüm firmalar için kendiliğinden geçerlidir. Arife
-        günlerinde çalışma 13:00'te biter.
-      </p>
+    <Block
+      title="Resmi tatiller"
+      icon={PartyPopper}
+      note="Türkiye resmi tatillerini Motivera tutar; tüm firmalar için kendiliğinden geçerlidir. Arife günlerinde çalışma 13:00'te biter."
+    >
       {holidays.length === 0 ? (
         <EmptyState illustration="inbox" title="Kayıtlı resmi tatil yok" description="" />
       ) : (
-        <ul className="divide-y divide-border rounded-card border border-border bg-surface">
+        <Rows>
           {holidays.map((h) => (
-            <li key={h.day} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4">
+            <li key={h.day} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-2.5 py-2.5">
               <span className="min-w-0 flex-1 font-medium">{h.name}</span>
               <span className="text-sm text-foreground-muted">{fullFmt.format(at(h.day))}</span>
               {h.half_day && <Badge tone="warning">Yarım gün</Badge>}
             </li>
           ))}
-        </ul>
+        </Rows>
       )}
-    </section>
+    </Block>
   );
 }

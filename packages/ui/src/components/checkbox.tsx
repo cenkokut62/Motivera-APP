@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Minus } from "lucide-react";
-import { Checkbox as CheckboxPrimitive } from "radix-ui";
+import { Checkbox as CheckboxPrimitive } from "@animate-ui/react/primitives/radix-ui/checkbox";
 import type { ComponentProps } from "react";
 import { cn } from "../lib";
 

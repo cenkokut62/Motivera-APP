@@ -1,4 +1,5 @@
-import { CalendarCheck2, Check, Clock3, Wallet } from "lucide-react";
+import { CalendarCheck2 } from "lucide-react";
+import { Check, Clock3, Wallet } from "../icons";
 import type { ReactNode } from "react";
 import { cn } from "../lib";
 

@@ -14,7 +14,8 @@ import {
   formatKurus,
   toast,
 } from "@motivera/ui";
-import { Archive, ArchiveRestore, Copy, MoreHorizontal, Pencil, Plus } from "lucide-react";
+import { ArchiveRestore } from "lucide-react";
+import { Archive, Copy, Ellipsis, Pencil, Plus } from "@motivera/ui/icons";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useHq } from "../lib/hq";
@@ -137,7 +138,7 @@ export function PlansPage() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon-sm" aria-label={`${p.name} için işlemler`}>
-                    <MoreHorizontal />
+                    <Ellipsis />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">

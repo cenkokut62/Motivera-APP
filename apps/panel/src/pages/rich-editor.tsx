@@ -3,20 +3,8 @@ import { Markdown } from "@tiptap/markdown";
 import Placeholder from "@tiptap/extension-placeholder";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import {
-  Bold,
-  Heading2,
-  Heading3,
-  Italic,
-  Link2,
-  List,
-  ListOrdered,
-  Minus,
-  Quote,
-  Redo2,
-  Strikethrough,
-  Undo2,
-} from "lucide-react";
+import { Bold, Heading2, Heading3, Italic, ListOrdered, Quote, Strikethrough } from "lucide-react";
+import { Link2, List, Minus, Redo2, Undo2 } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
 import { BODY_MAX, safeUrl } from "./announcements";
 

@@ -1,7 +1,7 @@
 import type { AuditRow, SupportAccess } from "@motivera/shared";
-import { Alert, Button, ConfirmDialog, Page, cn, toast } from "@motivera/ui";
+import { Alert, Button, ConfirmDialog, Page, cn, toast, Block, blockBodyClass } from "@motivera/ui";
 import { SupportSessions } from "@motivera/ui/support-access";
-import { LifeBuoy } from "lucide-react";
+import { FileClock, Headphones, LockKeyholeOpen } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -64,20 +64,16 @@ export function SupportAccessPage() {
         <p className="text-sm text-foreground-muted">Yükleniyor…</p>
       ) : (
         <>
-          <section
-            aria-labelledby="erisim-durumu"
-            className="flex flex-col gap-5 rounded-card border border-border bg-background p-5 sm:p-6"
+          <Block
+            title={data.until ? "Erişim açık" : "Erişim kapalı"}
+            icon={LockKeyholeOpen}
+            note={
+              data.until
+                ? `${untilFmt.format(new Date(data.until))} tarihinde kendiliğinden kapanır.`
+                : "Destek ekibi şu an panelinize giremez."
+            }
+            bodyClassName={blockBodyClass}
           >
-            <div className="flex flex-col gap-1">
-              <h2 id="erisim-durumu" className="font-heading text-lg font-semibold">
-                {data.until ? "Erişim açık" : "Erişim kapalı"}
-              </h2>
-              <p className="text-sm text-foreground-muted">
-                {data.until
-                  ? `${untilFmt.format(new Date(data.until))} tarihinde kendiliğinden kapanır.`
-                  : "Destek ekibi şu an panelinize giremez."}
-              </p>
-            </div>
             {canEdit &&
               (data.until ? (
                 <Button variant="secondary" className="self-start" onClick={() => setAsk("close")}>
@@ -123,21 +119,15 @@ export function SupportAccessPage() {
               </li>
               <li>Ekip sohbetinize, aboneliğinize ve veri kopyasına girilemez.</li>
             </ul>
-          </section>
-          <section
-            aria-labelledby="girisler"
-            className="flex flex-col gap-2 rounded-card border border-border bg-background p-5 sm:p-6"
-          >
-            <h2 id="girisler" className="font-heading text-lg font-semibold">
-              Panelinize yapılan girişler
-            </h2>
+          </Block>
+          <Block title="Panelinize yapılan girişler" icon={FileClock} bodyClassName="p-3">
             <SupportSessions sessions={data.sessions} loadEntries={loadEntries} />
-          </section>
+          </Block>
           <ConfirmDialog
             open={ask === "open"}
             onOpenChange={(o) => !o && setAsk(null)}
             tone="primary"
-            icon={<LifeBuoy />}
+            icon={<Headphones />}
             title={`Destek erişimi ${DAYS[days]} açılsın mı?`}
             points={[
               "Motivera destek ekibi gerekçe yazarak panelinize girebilir ve ayarlarınızı değiştirebilir.",

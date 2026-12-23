@@ -26,7 +26,7 @@ import {
   Trash2,
   UsersRound,
   X,
-} from "lucide-react";
+} from "@motivera/ui/icons";
 import {
   type ClipboardEvent,
   type DragEvent,

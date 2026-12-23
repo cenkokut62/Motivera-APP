@@ -1,5 +1,24 @@
-import { Alert, Badge, Button, ConfirmDialog, EmptyState, Page, Switch, toast } from "@motivera/ui";
-import { ArrowDown, ArrowLeft, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  Alert,
+  Badge,
+  Block,
+  blockBodyClass,
+  Button,
+  ConfirmDialog,
+  EmptyState,
+  Page,
+  Switch,
+  toast,
+} from "@motivera/ui";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  MessageSquareMore,
+  Pencil,
+  Plus,
+  Trash2,
+} from "@motivera/ui/icons";
 import { useState } from "react";
 import { Link } from "react-router";
 import { supabase } from "../lib/supabase";
@@ -77,24 +96,25 @@ export function SupportAutoMessagesPage() {
       )}
       {rows && rows.length > 0 && (
         <>
-          <ol className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             {rows.map((r, i) => (
-              <li
+              <Block
                 key={r.id}
-                className="flex flex-col gap-4 rounded-card border border-border bg-background p-5"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <span className="flex items-center gap-2 text-sm font-medium">
-                    {i + 1}. mesaj
+                title={`${i + 1}. mesaj`}
+                icon={MessageSquareMore}
+                bodyClassName={blockBodyClass}
+                action={
+                  <>
                     {!r.enabled && <Badge tone="neutral">Kapalı</Badge>}
-                  </span>
-                  <Switch
-                    aria-label={`${i + 1}. mesaj gönderilsin`}
-                    checked={r.enabled}
-                    disabled={!canManage || busy}
-                    onCheckedChange={(enabled) => void save([change(r.id, { enabled })])}
-                  />
-                </div>
+                    <Switch
+                      aria-label={`${i + 1}. mesaj gönderilsin`}
+                      checked={r.enabled}
+                      disabled={!canManage || busy}
+                      onCheckedChange={(enabled) => void save([change(r.id, { enabled })])}
+                    />
+                  </>
+                }
+              >
                 <Bubble body={r.body} />
                 {canManage && (
                   <div className="flex items-center gap-1">
@@ -127,9 +147,9 @@ export function SupportAutoMessagesPage() {
                     </Button>
                   </div>
                 )}
-              </li>
+              </Block>
             ))}
-          </ol>
+          </div>
           <p className="text-[0.8125rem] leading-relaxed text-foreground-muted">
             Metinler örnek bilgilerle gösterilir. Otomatik mesaj yanıt sayılmaz: kayıt ekibin
             yanıtını beklemeye devam eder ve firmaya e-posta gitmez.

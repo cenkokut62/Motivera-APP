@@ -11,8 +11,11 @@ import {
   SelectTrigger,
   SelectValue,
   toast,
+  Block,
+  Rows,
+  type AnimatedIcon,
 } from "@motivera/ui";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, MessageSquareText, GraduationCap } from "@motivera/ui/icons";
 import { type ReactNode, useEffect, useState } from "react";
 import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -143,7 +146,8 @@ export function SkillsSection({
 
   return (
     <div className={className}>
-      <Block
+      <Skills
+        icon={MessageSquareText}
         title="Yabancı diller"
         empty="Dil eklenmedi."
         loading={!languages}
@@ -159,7 +163,7 @@ export function SkillsSection({
           .map((l) => {
             const label = LANGUAGES[l.language] ?? l.language;
             return (
-              <li key={l.id} className="flex items-center justify-between gap-3 py-2.5">
+              <li key={l.id} className="flex items-center justify-between gap-3 px-2.5 py-2.5">
                 <span className="text-sm">{label}</span>
                 <span className="flex items-center gap-2">
                   <Badge tone="neutral">{LEVELS[l.level] ?? l.level}</Badge>
@@ -168,8 +172,9 @@ export function SkillsSection({
               </li>
             );
           })}
-      </Block>
-      <Block
+      </Skills>
+      <Skills
+        icon={GraduationCap}
         title="Sertifikalar"
         empty="Sertifika eklenmedi."
         loading={!certificates}
@@ -178,7 +183,7 @@ export function SkillsSection({
         {(certificates ?? []).map((c) => {
           const left = c.expires_on ? daysLeft(c.expires_on) : null;
           return (
-            <li key={c.id} className="flex items-center justify-between gap-3 py-2.5">
+            <li key={c.id} className="flex items-center justify-between gap-3 px-2.5 py-2.5">
               <span className="flex min-w-0 flex-col text-sm">
                 <span className="truncate">{c.name}</span>
                 <span className="truncate text-[0.8125rem] text-foreground-muted">
@@ -200,7 +205,7 @@ export function SkillsSection({
             </li>
           );
         })}
-      </Block>
+      </Skills>
       <LanguageDialog
         open={adding === "language"}
         employeeId={employeeId}
@@ -224,38 +229,40 @@ export function SkillsSection({
   );
 }
 
-function Block({
+function Skills({
   title,
+  icon,
   empty,
   loading,
   onAdd,
   children,
 }: {
   title: string;
+  icon: AnimatedIcon;
   empty: string;
   loading: boolean;
   onAdd?: () => void;
   children: ReactNode[];
 }) {
   return (
-    <section className="flex flex-col gap-2 rounded-card border border-border bg-background p-5 sm:p-6">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="font-heading text-sm font-semibold">{title}</h3>
-        {onAdd && (
+    <Block
+      title={title}
+      icon={icon}
+      action={
+        onAdd && (
           <Button type="button" variant="secondary" size="sm" onClick={onAdd}>
             <Plus />
             Ekle
           </Button>
-        )}
-      </div>
-      {loading ? (
-        <p className="text-sm text-foreground-muted">Yükleniyor…</p>
-      ) : children.length === 0 ? (
-        <p className="text-sm text-foreground-muted">{empty}</p>
+        )
+      }
+    >
+      {loading || children.length === 0 ? (
+        <p className="p-2.5 text-sm text-foreground-muted">{loading ? "Yükleniyor…" : empty}</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-border">{children}</ul>
+        <Rows>{children}</Rows>
       )}
-    </section>
+    </Block>
   );
 }
 

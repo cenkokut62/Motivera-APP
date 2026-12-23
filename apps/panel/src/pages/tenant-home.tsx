@@ -20,31 +20,31 @@ import {
   TooltipProvider,
 } from "@motivera/ui";
 import {
+  Blocks,
   BookText,
-  Building2,
+  CalendarCheck,
   CalendarDays,
-  CalendarRange,
-  FileSpreadsheet,
-  Megaphone,
-  MessagesSquare,
+  ChartColumn,
+  CloudDownload,
   CreditCard,
-  FolderDown,
-  History,
-  Scale,
+  FileClock,
+  Gavel,
+  Headphones,
+  House,
   LayoutDashboard,
-  LifeBuoy,
-  ListTodo,
+  List,
   LockKeyholeOpen,
   LogOut,
-  Network,
+  Megaphone,
+  MessageSquareMore,
   Route,
   Send,
   Settings,
   ShieldCheck,
   UserRound,
   UsersRound,
-  Workflow,
-} from "lucide-react";
+  Zap,
+} from "@motivera/ui/icons";
 import { type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate, useParams } from "react-router";
 import { SupportContext, useSupport } from "@motivera/ui/support";
@@ -94,7 +94,7 @@ const NAV: NavEntry[] = [
     permission: "employees.view",
     group: "İnsan kaynakları",
   },
-  { to: "organizasyon", label: "Organizasyon", icon: <Network />, group: "İnsan kaynakları" },
+  { to: "organizasyon", label: "Organizasyon", icon: <Blocks />, group: "İnsan kaynakları" },
   {
     to: "surecler",
     label: FEATURE_PAGES.surecler.label,
@@ -104,7 +104,7 @@ const NAV: NavEntry[] = [
   {
     to: "izin-takvimi",
     label: FEATURE_PAGES["izin-takvimi"].label,
-    icon: <CalendarRange />,
+    icon: <CalendarCheck />,
     permission: "employees.leave.view",
     group: "İnsan kaynakları",
   },
@@ -136,24 +136,24 @@ const NAV: NavEntry[] = [
   {
     to: "akislar",
     label: FEATURE_PAGES.akislar.label,
-    icon: <Workflow />,
+    icon: <Zap />,
     permission: ["flows.view", "flows.manage"],
     group: "Onay kuralları",
   },
   {
     to: "yonetmelikler",
     label: FEATURE_PAGES.yonetmelikler.label,
-    icon: <Scale />,
+    icon: <Gavel />,
     permission: ["policies.view", "policies.manage"],
     group: "Onay kuralları",
   },
   {
     to: "raporlar",
     label: FEATURE_PAGES.raporlar.label,
-    icon: <FileSpreadsheet />,
+    icon: <ChartColumn />,
     permission: ["employees.view", "employees.leave.view", "assets.manage", "documents.manage"],
   },
-  { to: "firma", label: "Firma profili", icon: <Building2 />, group: "Yönetim" },
+  { to: "firma", label: "Firma profili", icon: <House />, group: "Yönetim" },
   {
     to: "roller",
     label: "Roller ve yetkiler",
@@ -172,7 +172,7 @@ const NAV: NavEntry[] = [
   {
     to: "denetim",
     label: "Denetim kayıtları",
-    icon: <History />,
+    icon: <FileClock />,
     permission: "audit.view",
     group: "Yönetim",
   },
@@ -186,21 +186,21 @@ const NAV: NavEntry[] = [
   {
     to: "veri-kopyasi",
     label: "Veri kopyası",
-    icon: <FolderDown />,
+    icon: <CloudDownload />,
     owner: true,
     group: "Yönetim",
   },
-  { to: "destek", label: "Destek", icon: <LifeBuoy /> },
+  { to: "destek", label: "Destek", icon: <Headphones /> },
 ];
 
 /** Pages opened from the top bar and the account menu; only their name is needed here. */
 const OFF_MENU: { to: string; label: string; icon: ReactNode; group?: string }[] = [
-  { to: "sohbet", label: FEATURE_PAGES.sohbet.label, icon: <MessagesSquare /> },
+  { to: "sohbet", label: FEATURE_PAGES.sohbet.label, icon: <MessageSquareMore /> },
   { to: "profil", label: "Profilim", icon: <UserRound /> },
 ];
 
 const GROUP_ICONS = {
-  İşlerim: <ListTodo />,
+  İşlerim: <List />,
   "İnsan kaynakları": <UsersRound />,
   İletişim: <Send />,
   "Onay kuralları": <Route />,
@@ -317,7 +317,7 @@ function ChatButton({ slug }: { slug: string }) {
   return (
     <Button asChild variant="secondary" size="icon" className="relative rounded-full">
       <Link to={`/${slug}/sohbet`} aria-label={unread ? `Sohbet, ${unread} okunmamış` : "Sohbet"}>
-        <MessagesSquare />
+        <MessageSquareMore />
         {unread > 0 && (
           <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[0.625rem] font-semibold text-on-primary">
             {unread > 9 ? "9+" : unread}
@@ -338,7 +338,7 @@ function SupportButton({ slug }: { slug: string }) {
         to={`/${slug}/destek${unread.length === 1 ? `/${unread[0]!.id}` : ""}`}
         aria-label={`Destek, ${unread.length} kayıtta yeni yanıt`}
       >
-        <LifeBuoy />
+        <Headphones />
         <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[0.625rem] font-semibold text-on-primary">
           {unread.length > 9 ? "9+" : unread.length}
         </span>
@@ -434,7 +434,7 @@ export function PanelFrame({
             <>
               <DropdownMenuItem asChild>
                 <Link to={`/${panel.slug}/firma`}>
-                  <Building2 />
+                  <House />
                   Firma profili
                 </Link>
               </DropdownMenuItem>

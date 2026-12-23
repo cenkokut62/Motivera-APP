@@ -4,7 +4,8 @@
 // only the parts the panels use, on our tokens. The gliding highlight and the collapse motion come from the
 // primitive, which finds the rows by their data-sidebar attributes: keep those names.
 import * as SidebarPrimitive from "@animate-ui/react/primitives/sidebar";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "../icons";
+import { AnimateIcon } from "@animate-ui/react/icons";
 import { Slot } from "radix-ui";
 import {
   type CSSProperties,
@@ -168,6 +169,7 @@ export function SidebarMenuButton({
   size = "default",
   tooltip,
   className,
+  children,
   ...props
 }: ComponentProps<"button"> & {
   asChild?: boolean;
@@ -180,7 +182,10 @@ export function SidebarMenuButton({
   const Comp = asChild ? Slot.Root : "button";
   const { isMobile, state } = useSidebar();
   const button = (
-    <Comp
+    // Handlers go to AnimateIcon, not to the child: it would call the child's a second time.
+    <AnimateIcon
+      animateOnHover
+      asChild
       data-slot="sidebar-menu-button"
       data-sidebar="menu-button"
       data-size={size}
@@ -194,8 +199,10 @@ export function SidebarMenuButton({
         paint(isActive),
         className,
       )}
-      {...props}
-    />
+      {...(props as object)}
+    >
+      <Comp>{children}</Comp>
+    </AnimateIcon>
   );
   return state === "collapsed" && !isMobile ? (
     <Tooltip content={tooltip} side="right">
@@ -235,10 +242,13 @@ export function SidebarMenuSubItem({ className, ...props }: ComponentProps<"li">
 export function SidebarMenuSubButton({
   isActive = false,
   className,
+  children,
   ...props
 }: ComponentProps<"a"> & { isActive?: boolean }) {
   return (
-    <Slot.Root
+    <AnimateIcon
+      animateOnHover
+      asChild
       data-slot="sidebar-menu-sub-button"
       data-sidebar="menu-sub-button"
       data-active={isActive}
@@ -248,7 +258,9 @@ export function SidebarMenuSubButton({
         paint(isActive),
         className,
       )}
-      {...props}
-    />
+      {...(props as object)}
+    >
+      <Slot.Root>{children}</Slot.Root>
+    </AnimateIcon>
   );
 }

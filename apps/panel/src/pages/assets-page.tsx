@@ -1,5 +1,6 @@
 import {
   Badge,
+  Block,
   Button,
   ConfirmDialog,
   Dialog,
@@ -14,9 +15,13 @@ import {
   SelectTrigger,
   SelectValue,
   toast,
+  IconTile,
+  Row,
+  Rows,
 } from "@motivera/ui";
-import { Plus } from "lucide-react";
+import { ClipboardList, Plus } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
+import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import {
@@ -141,6 +146,8 @@ export function AssetsPage() {
     toast.success(`Tutanak ${h.person} adlı kişinin belgelerine kaydedildi`);
   }
 
+  const unconfirmed = mine?.filter((m) => !m.confirmed_at).length ?? 0;
+
   return (
     <Page
       title="Zimmet"
@@ -166,106 +173,111 @@ export function AssetsPage() {
         )
       }
     >
-      <section className="flex flex-col gap-3">
-        <h2 className="font-heading text-base font-semibold">Zimmetlerim</h2>
+      <Block
+        title="Zimmetlerim"
+        icon={MODULE_ICONS.zimmet}
+        note={unconfirmed > 0 ? `${unconfirmed} eşya teslim onayınızı bekliyor` : undefined}
+      >
         {mine === undefined ? (
-          <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+          <p className="p-3 text-sm text-foreground-muted">Yükleniyor…</p>
         ) : mine.length === 0 ? (
           <EmptyState title="Üzerinize zimmetli eşya yok" />
         ) : (
-          <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-background">
+          <Rows>
             {mine.map((m) => (
-              <li key={m.assignment_id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-sm font-medium">{m.name}</span>
-                  <span className="text-xs text-foreground-muted">
-                    {m.tag}
-                    {m.serial_no ? ` · seri no ${m.serial_no}` : ""} ·{" "}
-                    {dateFmt.format(new Date(m.assigned_at))} tarihinde verildi
-                  </span>
-                </span>
+              <Row
+                key={m.assignment_id}
+                lead={
+                  <IconTile
+                    icon={MODULE_ICONS.zimmet}
+                    tone={m.confirmed_at ? "success" : "neutral"}
+                  />
+                }
+                title={m.name}
+                detail={`${m.tag}${m.serial_no ? ` · seri no ${m.serial_no}` : ""} · ${dateFmt.format(new Date(m.assigned_at))} tarihinde verildi`}
+              >
                 {m.confirmed_at ? (
-                  <Badge>Teslim aldınız</Badge>
+                  <Badge tone="success">Teslim aldınız</Badge>
                 ) : (
                   <Button size="sm" onClick={() => void confirm(m)}>
                     Teslim aldım
                   </Button>
                 )}
-              </li>
+              </Row>
             ))}
-          </ul>
+          </Rows>
         )}
-      </section>
+      </Block>
 
       {manage && (
-        <section className="flex flex-col gap-3">
-          <h2 className="font-heading text-base font-semibold">Zimmet kalemleri</h2>
+        <Block
+          title="Zimmet kalemleri"
+          icon={ClipboardList}
+          note="Firmanın eşyaları ve kimde oldukları"
+        >
           {items.length === 0 ? (
-            <p className="text-sm text-foreground-muted">Henüz kalem eklenmedi.</p>
+            <p className="p-3 text-sm text-foreground-muted">Henüz kalem eklenmedi.</p>
           ) : (
-            <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-background">
+            <Rows>
               {items.map((a) => (
-                <li
+                <Row
                   key={a.id}
-                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                  lead={<IconTile icon={MODULE_ICONS.zimmet} />}
+                  title={a.name}
+                  detail={[
+                    a.tag,
+                    a.holder_name,
+                    a.status === "assigned" && !a.confirmed_at && "teslim onayı bekleniyor",
+                    a.category,
+                    a.serial_no && `seri no ${a.serial_no}`,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 >
-                  <span className="flex min-w-0 flex-col">
-                    <span className="text-sm font-medium">
-                      {a.name} <span className="text-foreground-muted">· {a.tag}</span>
-                    </span>
-                    <span className="text-xs text-foreground-muted">
-                      {STATUS[a.status]}
-                      {a.holder_name ? ` · ${a.holder_name}` : ""}
-                      {a.status === "assigned" && !a.confirmed_at
-                        ? " · teslim onayı bekleniyor"
-                        : ""}
-                      {a.category ? ` · ${a.category}` : ""}
-                      {a.serial_no ? ` · seri no ${a.serial_no}` : ""}
-                    </span>
-                  </span>
-                  <span className="flex flex-wrap gap-2">
-                    {a.status === "in_stock" && (
-                      <>
-                        <Button size="sm" onClick={() => setAssigning(a)}>
-                          Ver
+                  <Badge tone={a.status === "in_stock" ? "success" : "neutral"}>
+                    {STATUS[a.status]}
+                  </Badge>
+                  {a.status === "in_stock" && (
+                    <>
+                      <Button size="sm" onClick={() => setAssigning(a)}>
+                        Ver
+                      </Button>
+                      <Button size="sm" variant="secondary" onClick={() => setEditing(a)}>
+                        Düzenle
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => setRetiring(a)}>
+                        Kullanım dışı
+                      </Button>
+                    </>
+                  )}
+                  {a.status === "assigned" && (
+                    <>
+                      <Button size="sm" variant="ghost" onClick={() => void print(a)}>
+                        Tutanağı yazdır
+                      </Button>
+                      {a.confirmed_at && panel.permissions.has("employees.documents.edit") && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          disabled={saving !== undefined}
+                          onClick={() => {
+                            setSaving(a.id);
+                            void saveRecord(a).finally(() => setSaving(undefined));
+                          }}
+                        >
+                          {saving === a.id ? "Kaydediliyor…" : "Belgelere kaydet"}
                         </Button>
-                        <Button size="sm" variant="secondary" onClick={() => setEditing(a)}>
-                          Düzenle
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={() => setRetiring(a)}>
-                          Kullanım dışı
-                        </Button>
-                      </>
-                    )}
-                    {a.status === "assigned" && (
-                      <>
-                        <Button size="sm" variant="ghost" onClick={() => void print(a)}>
-                          Tutanağı yazdır
-                        </Button>
-                        {a.confirmed_at && panel.permissions.has("employees.documents.edit") && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            disabled={saving !== undefined}
-                            onClick={() => {
-                              setSaving(a.id);
-                              void saveRecord(a).finally(() => setSaving(undefined));
-                            }}
-                          >
-                            {saving === a.id ? "Kaydediliyor…" : "Belgelere kaydet"}
-                          </Button>
-                        )}
-                        <Button size="sm" variant="secondary" onClick={() => setReturning(a)}>
-                          İade al
-                        </Button>
-                      </>
-                    )}
-                  </span>
-                </li>
+                      )}
+                      <Button size="sm" variant="secondary" onClick={() => setReturning(a)}>
+                        İade al
+                      </Button>
+                    </>
+                  )}
+                </Row>
               ))}
-            </ul>
+            </Rows>
           )}
-        </section>
+        </Block>
       )}
 
       {editing && (

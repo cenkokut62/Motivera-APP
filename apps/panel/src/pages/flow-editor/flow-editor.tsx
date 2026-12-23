@@ -11,7 +11,7 @@ import {
   toast,
 } from "@motivera/ui";
 import { ReactFlowProvider } from "@xyflow/react";
-import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Plus, Trash2 } from "@motivera/ui/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { usePanel } from "../../lib/panel";

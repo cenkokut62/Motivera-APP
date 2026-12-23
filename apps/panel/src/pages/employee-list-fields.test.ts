@@ -1,4 +1,4 @@
-import { readTableState } from "@motivera/ui";
+import { pageList, readTableState } from "@motivera/ui";
 import { describe, expect, it } from "vitest";
 import { type Key, SECTIONS, type Spec } from "./employee-form";
 import { listFields, listSelect, listable } from "./employee-list-fields";
@@ -78,5 +78,16 @@ describe("saved table state", () => {
     expect(readTableState("{bozuk", ids)).toEqual({ visibility: {}, sorting: [] });
     expect(readTableState("null", ids)).toEqual({ visibility: {}, sorting: [] });
     expect(readTableState(null, ids)).toEqual({ visibility: {}, sorting: [] });
+  });
+});
+
+describe("pageList", () => {
+  it("keeps the ends and the neighbours, and never hides a single page behind a gap", () => {
+    expect(pageList(0, 1)).toEqual([0]);
+    expect(pageList(0, 3)).toEqual([0, 1, 2]);
+    expect(pageList(0, 9)).toEqual([0, 1, "gap", 8]);
+    expect(pageList(3, 9)).toEqual([0, 1, 2, 3, 4, "gap", 8]);
+    expect(pageList(4, 9)).toEqual([0, "gap", 3, 4, 5, "gap", 8]);
+    expect(pageList(8, 9)).toEqual([0, "gap", 7, 8]);
   });
 });

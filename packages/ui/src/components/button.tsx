@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimateIcon } from "@animate-ui/react/icons";
 import { type VariantProps, cva } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import type { ComponentProps } from "react";
@@ -38,7 +39,18 @@ export interface ButtonProps extends ComponentProps<"button">, VariantProps<type
   asChild?: boolean;
 }
 
-export function Button({ className, variant, size, asChild, ...props }: ButtonProps) {
+/** An animated icon inside plays while the pointer is on the button. */
+export function Button({ className, variant, size, asChild, children, ...props }: ButtonProps) {
   const Comp = asChild ? Slot.Root : "button";
-  return <Comp className={cn(buttonVariants({ variant, size }), className)} {...props} />;
+  return (
+    // Handlers go to AnimateIcon, not to the child: it would call the child's a second time.
+    <AnimateIcon
+      animateOnHover
+      asChild
+      className={cn(buttonVariants({ variant, size }), className)}
+      {...(props as object)}
+    >
+      <Comp>{children}</Comp>
+    </AnimateIcon>
+  );
 }

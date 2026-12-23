@@ -1,4 +1,5 @@
-import { Button, toast } from "@motivera/ui";
+import { Smartphone } from "@motivera/ui/icons";
+import { Button, toast, Block, blockBodyClass } from "@motivera/ui";
 import { useCallback, useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -54,13 +55,12 @@ export function PushTestCard() {
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-card border border-border bg-background p-5 sm:p-6">
-      <div className="flex flex-col gap-0.5">
-        <h3 className="font-heading text-sm font-semibold">Mobil bildirim denemesi</h3>
-        <p className="text-[0.8125rem] text-foreground-muted">
-          Telefonda giriş yapıp bildirim izni verdikten sonra cihazınız burada görünür.
-        </p>
-      </div>
+    <Block
+      title="Mobil bildirim denemesi"
+      icon={Smartphone}
+      note="Telefonda giriş yapıp bildirim izni verdikten sonra cihazınız burada görünür."
+      bodyClassName={blockBodyClass}
+    >
       {devices === undefined ? (
         <p className="text-sm text-foreground-muted">Yükleniyor…</p>
       ) : failed ? (
@@ -91,6 +91,6 @@ export function PushTestCard() {
           Deneme bildirimi gönder
         </Button>
       </div>
-    </section>
+    </Block>
   );
 }

@@ -1,3 +1,4 @@
+import { CreditCard } from "@motivera/ui/icons";
 import { type PlanRecord, planFromRecord } from "@motivera/shared";
 import {
   Alert,
@@ -11,6 +12,8 @@ import {
   PlanContents,
   cn,
   formatKurus,
+  Block,
+  blockBodyClass,
 } from "@motivera/ui";
 import { type ReactNode, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
@@ -164,18 +167,23 @@ function CurrentSubscription({ sub }: { sub: Subscription }) {
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-card border border-border/70 bg-surface px-5 py-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h2 className="font-heading text-lg font-semibold">{sub.planName}</h2>
-          <p className="text-sm text-foreground-muted">
-            {sub.interval === "month" ? "Aylık" : "Yıllık"} ödeme · {sub.seats} çalışan
-          </p>
-        </div>
-        <Badge tone={s.tone} dot>
-          {s.label}
-        </Badge>
-      </div>
+    <Block
+      title={sub.planName}
+      icon={CreditCard}
+      note={
+        <>
+          {sub.interval === "month" ? "Aylık" : "Yıllık"} ödeme · {sub.seats} çalışan
+        </>
+      }
+      action={
+        <>
+          <Badge tone={s.tone} dot>
+            {s.label}
+          </Badge>
+        </>
+      }
+      bodyClassName={blockBodyClass}
+    >
       {sub.periodEnd && !ENDED.includes(sub.status) && (
         <p className="text-sm">
           {sub.cancelAtPeriodEnd
@@ -192,7 +200,7 @@ function CurrentSubscription({ sub }: { sub: Subscription }) {
           Kart bilgisi, çalışan sayısı, faturalar ve iptal Polar sayfasında yönetilir.
         </p>
       </div>
-    </section>
+    </Block>
   );
 }
 

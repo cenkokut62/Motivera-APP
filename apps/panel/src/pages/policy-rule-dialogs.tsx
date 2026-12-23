@@ -15,7 +15,7 @@ import {
   cn,
   toast,
 } from "@motivera/ui";
-import { Check, ChevronDown, Plus, X } from "lucide-react";
+import { Check, ChevronDown, Plus, X } from "@motivera/ui/icons";
 import { type ReactNode, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { parseOptions } from "./employee-form";
@@ -712,7 +712,7 @@ function Steps({ current }: { current: number }) {
 
 function Preview({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1.5 rounded-card border border-border bg-surface px-4 py-3.5">
+    <div className="flex flex-col gap-1.5 rounded-card border border-border bg-background px-4 py-3.5">
       <span className="text-xs font-semibold tracking-[0.06em] text-foreground-muted uppercase">
         Önizleme
       </span>

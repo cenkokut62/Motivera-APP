@@ -17,8 +17,10 @@ import {
   Textarea,
   cn,
   toast,
+  Rows,
 } from "@motivera/ui";
-import { ArrowRight, Check, FilePlus2, Pencil, Plus, Trash2 } from "lucide-react";
+import { FilePlus2 } from "lucide-react";
+import { ArrowRight, Check, Pencil, Plus, Trash2 } from "@motivera/ui/icons";
 import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { type PanelState, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -379,10 +381,7 @@ function PolicyPanel({
   }
 
   return (
-    <section
-      aria-label={policy.name}
-      className="flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-background shadow-shell"
-    >
+    <section aria-label={policy.name} className="framed flex min-w-0 flex-col overflow-hidden">
       <header className="flex flex-col gap-4 px-5 pt-5 pb-4 sm:px-7 sm:pt-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-1.5">
@@ -591,54 +590,56 @@ function RuleList({
                   {rules.length} kural
                 </span>
               </h3>
-              <ul className="flex flex-col divide-y divide-border rounded-card border border-border">
-                {rules.map((p) => (
-                  <li
-                    key={p.id}
-                    className="group flex flex-col gap-3 px-4 py-4 transition-colors sm:flex-row sm:items-start sm:gap-6 sm:px-5"
-                  >
-                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                      <RuleSentence rule={p} value={p.value} roles={roleNames} />
-                      {p.help && (
-                        <p className="text-[0.8125rem] leading-relaxed text-foreground-muted">
-                          {p.help}
-                        </p>
-                      )}
-                      {p.overrides.length > 0 && (
-                        <ul
-                          className="mt-1 flex flex-wrap gap-1.5"
-                          aria-label="Organizasyona göre farklı değerler"
-                        >
-                          {p.overrides.map((o) => (
-                            <li key={o.organization_id}>
-                              <Badge tone="accent">
-                                {orgNames.get(o.organization_id) ?? "Organizasyon"}:{" "}
-                                {formatValue(p, o.value, roleNames)}
-                              </Badge>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                    {editable && (
-                      <div className="flex shrink-0 gap-1 sm:opacity-70 sm:transition-opacity sm:group-hover:opacity-100 sm:focus-within:opacity-100">
-                        <Button variant="ghost" size="sm" onClick={() => setEditing(p)}>
-                          <Pencil />
-                          Düzenle
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label={`${p.label} kuralını sil`}
-                          onClick={() => setRemoving(p)}
-                        >
-                          <Trash2 />
-                        </Button>
+              <div className="rounded-card border border-border p-1.5">
+                <Rows>
+                  {rules.map((p) => (
+                    <li
+                      key={p.id}
+                      className="group relative flex flex-col gap-3 px-4 py-4 transition-colors sm:flex-row sm:items-start sm:gap-6 sm:px-5"
+                    >
+                      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                        <RuleSentence rule={p} value={p.value} roles={roleNames} />
+                        {p.help && (
+                          <p className="text-[0.8125rem] leading-relaxed text-foreground-muted">
+                            {p.help}
+                          </p>
+                        )}
+                        {p.overrides.length > 0 && (
+                          <ul
+                            className="mt-1 flex flex-wrap gap-1.5"
+                            aria-label="Organizasyona göre farklı değerler"
+                          >
+                            {p.overrides.map((o) => (
+                              <li key={o.organization_id}>
+                                <Badge tone="accent">
+                                  {orgNames.get(o.organization_id) ?? "Organizasyon"}:{" "}
+                                  {formatValue(p, o.value, roleNames)}
+                                </Badge>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
-                    )}
-                  </li>
-                ))}
-              </ul>
+                      {editable && (
+                        <div className="flex shrink-0 gap-1 sm:opacity-70 sm:transition-opacity sm:group-hover:opacity-100 sm:focus-within:opacity-100">
+                          <Button variant="ghost" size="sm" onClick={() => setEditing(p)}>
+                            <Pencil />
+                            Düzenle
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={`${p.label} kuralını sil`}
+                            onClick={() => setRemoving(p)}
+                          >
+                            <Trash2 />
+                          </Button>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </Rows>
+              </div>
             </section>
           ))}
           {addButton && <div>{addButton}</div>}

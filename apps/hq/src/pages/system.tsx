@@ -8,21 +8,19 @@ import {
   OverviewSkeleton,
   Page,
   usePolled,
+  Rows,
 } from "@motivera/ui";
+import { Database, HardDrive, MailWarning, TimerReset } from "lucide-react";
 import {
   CalendarClock,
   CircleCheck,
   CircleX,
   Clock,
-  Database,
-  HardDrive,
-  type LucideIcon,
-  MailWarning,
   Paperclip,
-  TimerReset,
   TriangleAlert,
-  Workflow,
-} from "lucide-react";
+  Zap,
+} from "@motivera/ui/icons";
+import type { AnimatedIcon } from "@motivera/ui";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { useHq } from "../lib/hq";
@@ -197,7 +195,7 @@ export function SystemPage() {
       )}
       {allowed && !data && !failed && <OverviewSkeleton />}
       {data && jobs && (
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[3fr_2fr]">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[3fr_2fr]">
           <Block
             title="Zamanlanmış işler"
             icon={CalendarClock}
@@ -205,9 +203,9 @@ export function SystemPage() {
               broken ? `${broken} iş ilgilenmenizi bekliyor.` : "Bütün işler zamanında çalışıyor."
             }
           >
-            <ul className="divide-y divide-border">
+            <Rows>
               {jobs.map((j) => (
-                <li key={j.name} className="flex items-center gap-3 py-2.5 text-sm">
+                <li key={j.name} className="flex items-center gap-3 px-2.5 py-2.5 text-sm">
                   <JobIcon {...j} />
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium">{JOBS[j.name] ?? j.name}</span>
@@ -220,9 +218,9 @@ export function SystemPage() {
                   <JobBadge bad={j.bad} badText={j.badText} problem={j.problem} last={j.last} />
                 </li>
               ))}
-            </ul>
+            </Rows>
           </Block>
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-4">
             {!stuck && (
               <Block title="Takılan işler" icon={CircleCheck}>
                 <EmptyState
@@ -251,7 +249,7 @@ export function SystemPage() {
             >
               {(f) => f.flow}
             </StuckList>
-            <StuckList title="Geciken akış adımları" icon={Workflow} rows={data.late_steps}>
+            <StuckList title="Geciken akış adımları" icon={Zap} rows={data.late_steps}>
               {(f) => f.flow}
             </StuckList>
             <Block title="Depolama" icon={HardDrive}>
@@ -303,7 +301,7 @@ function StuckList<T extends Stuck>({
   children,
 }: {
   title: string;
-  icon: LucideIcon;
+  icon: AnimatedIcon;
   note?: string;
   rows: T[];
   children: (row: T) => ReactNode;
@@ -312,9 +310,9 @@ function StuckList<T extends Stuck>({
   if (rows.length === 0) return null;
   return (
     <Block title={title} icon={icon} note={note}>
-      <ul className="divide-y divide-border">
+      <Rows>
         {rows.map((r, i) => (
-          <li key={i} className="flex items-start justify-between gap-4 py-2.5 text-sm">
+          <li key={i} className="flex items-start justify-between gap-4 px-2.5 py-2.5 text-sm">
             <span className="min-w-0">
               {openFirm ? (
                 <Link to={`/firmalar/${r.tenant_id}`} className={linkClass}>
@@ -329,7 +327,7 @@ function StuckList<T extends Stuck>({
             <span className="font-medium tabular-nums">{r.n}</span>
           </li>
         ))}
-      </ul>
+      </Rows>
     </Block>
   );
 }

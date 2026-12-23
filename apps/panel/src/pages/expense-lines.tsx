@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@motivera/ui";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "@motivera/ui/icons";
 import { type ReactNode, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { type ExpenseLine, type FormField, MAX_EXPENSE_LINES } from "./request-form";

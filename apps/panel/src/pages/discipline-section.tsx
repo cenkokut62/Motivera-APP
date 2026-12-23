@@ -13,8 +13,11 @@ import {
   SelectValue,
   Textarea,
   toast,
+  Block,
+  blockBodyClass,
+  Rows,
 } from "@motivera/ui";
-import { Eye, Lock, Pencil, Plus, Trash2 } from "lucide-react";
+import { Eye, Lock, OctagonAlert, Pencil, Plus, Trash2 } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
 import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -77,95 +80,100 @@ export function DisciplineSection({
   const active = (records ?? []).filter((r) => inForce(r)).length;
 
   return (
-    <section className="flex flex-col gap-3 rounded-card border border-border bg-background p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-col gap-0.5">
-          <h3 className="font-heading text-sm font-semibold">Disiplin kayıtları</h3>
-          <p className="text-[0.8125rem] text-foreground-muted">
-            Tarih ve tür onay akışlarında kullanılır. Açıklama şifreli saklanır; her açılışı
-            kaydedilir.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          {active > 0 && (
-            <Badge tone="warning" dot>
-              {active} yürürlükte
-            </Badge>
-          )}
-          {canEdit && (
-            <Button size="sm" variant="secondary" onClick={() => setEditing("new")}>
-              <Plus />
-              Kayıt ekle
-            </Button>
-          )}
-        </div>
-      </div>
+    <Block
+      title="Disiplin kayıtları"
+      icon={OctagonAlert}
+      note="Tarih ve tür onay akışlarında kullanılır. Açıklama şifreli saklanır; her açılışı kaydedilir."
+      action={
+        <>
+          <div className="flex items-center gap-2">
+            {active > 0 && (
+              <Badge tone="warning" dot>
+                {active} yürürlükte
+              </Badge>
+            )}
+            {canEdit && (
+              <Button size="sm" variant="secondary" onClick={() => setEditing("new")}>
+                <Plus />
+                Kayıt ekle
+              </Button>
+            )}
+          </div>
+        </>
+      }
+      bodyClassName={blockBodyClass}
+    >
       {!records ? (
         <p className="text-sm text-foreground-muted">Yükleniyor…</p>
       ) : records.length === 0 ? (
         <p className="text-sm text-foreground-muted">Disiplin kaydı yok.</p>
       ) : (
-        <ul className="flex max-h-[min(26rem,50dvh)] flex-col divide-y divide-border overflow-y-auto">
-          {records.map((r) => {
-            const label = DISCIPLINE_KINDS[r.kind] ?? r.kind;
-            return (
-              <li key={r.id} className="flex flex-col gap-2 py-3">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="flex min-w-0 flex-col text-sm">
-                    <span className="font-medium">{label}</span>
-                    <span className="text-[0.8125rem] text-foreground-muted">
-                      {fmt(r.issued_on)} · {r.ends_on ? `Bitiş ${fmt(r.ends_on)}` : "Bitiş yok"}
+        <div className="-mx-2.5 max-h-[min(26rem,50dvh)] overflow-y-auto">
+          <Rows>
+            {records.map((r) => {
+              const label = DISCIPLINE_KINDS[r.kind] ?? r.kind;
+              return (
+                <li key={r.id} className="flex flex-col gap-2 px-2.5 py-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="flex min-w-0 flex-col text-sm">
+                      <span className="font-medium">{label}</span>
+                      <span className="text-[0.8125rem] text-foreground-muted">
+                        {fmt(r.issued_on)} · {r.ends_on ? `Bitiş ${fmt(r.ends_on)}` : "Bitiş yok"}
+                      </span>
                     </span>
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    {inForce(r) ? (
-                      <Badge tone="warning">Yürürlükte</Badge>
-                    ) : (
-                      <Badge tone="neutral">Sona erdi</Badge>
-                    )}
-                    {r.has_note && notes[r.id] === undefined && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => reveal(r)}
-                        aria-label={`${label} açıklamasını göster`}
-                      >
-                        <Eye />
-                        Açıklama
-                      </Button>
-                    )}
-                    {canEdit && (
-                      <>
+                    <span className="flex items-center gap-1.5">
+                      {inForce(r) ? (
+                        <Badge tone="warning">Yürürlükte</Badge>
+                      ) : (
+                        <Badge tone="neutral">Sona erdi</Badge>
+                      )}
+                      {r.has_note && notes[r.id] === undefined && (
                         <Button
-                          size="icon-sm"
+                          size="sm"
                           variant="ghost"
-                          aria-label={`${label} kaydını düzenle`}
-                          onClick={() => setEditing(r)}
+                          onClick={() => reveal(r)}
+                          aria-label={`${label} açıklamasını göster`}
                         >
-                          <Pencil />
+                          <Eye />
+                          Açıklama
                         </Button>
-                        <Button
-                          size="icon-sm"
-                          variant="ghost"
-                          aria-label={`${label} kaydını sil`}
-                          onClick={() => setRemoving(r)}
-                        >
-                          <Trash2 />
-                        </Button>
-                      </>
-                    )}
-                  </span>
-                </div>
-                {notes[r.id] !== undefined && (
-                  <p className="flex gap-2 rounded-control bg-surface-muted px-3 py-2 text-sm whitespace-pre-line">
-                    <Lock className="mt-0.5 size-3.5 shrink-0 text-foreground-muted" aria-hidden />
-                    {notes[r.id] || "Açıklama yok."}
-                  </p>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+                      )}
+                      {canEdit && (
+                        <>
+                          <Button
+                            size="icon-sm"
+                            variant="ghost"
+                            aria-label={`${label} kaydını düzenle`}
+                            onClick={() => setEditing(r)}
+                          >
+                            <Pencil />
+                          </Button>
+                          <Button
+                            size="icon-sm"
+                            variant="ghost"
+                            aria-label={`${label} kaydını sil`}
+                            onClick={() => setRemoving(r)}
+                          >
+                            <Trash2 />
+                          </Button>
+                        </>
+                      )}
+                    </span>
+                  </div>
+                  {notes[r.id] !== undefined && (
+                    <p className="flex gap-2 rounded-control bg-surface-muted px-3 py-2 text-sm whitespace-pre-line">
+                      <Lock
+                        className="mt-0.5 size-3.5 shrink-0 text-foreground-muted"
+                        aria-hidden
+                      />
+                      {notes[r.id] || "Açıklama yok."}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </Rows>
+        </div>
       )}
       {editing && (
         <RecordDialog
@@ -192,7 +200,7 @@ export function DisciplineSection({
         confirmLabel="Kaydı sil"
         onConfirm={remove}
       />
-    </section>
+    </Block>
   );
 }
 

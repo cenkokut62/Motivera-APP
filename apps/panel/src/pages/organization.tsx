@@ -24,15 +24,8 @@ import {
   columnHelper,
   toast,
 } from "@motivera/ui";
-import {
-  FileSpreadsheet,
-  ListChecks,
-  MapPin,
-  MoreHorizontal,
-  PencilLine,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { ListChecks } from "lucide-react";
+import { Ellipsis, MapPin, PencilLine, Plus, Trash2, Upload } from "@motivera/ui/icons";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { type PanelState, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -356,7 +349,7 @@ export function OrganizationView({
                   Maaş bandı ve masraf merkezleri
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => setImportOpen(true)}>
-                  <FileSpreadsheet />
+                  <Upload />
                   Excel'den aktar
                 </DropdownMenuItem>
                 {orgs.length > 1 && (
@@ -464,7 +457,7 @@ export function OrganizationView({
         />
       ) : data && !org ? (
         // Signup builds no structure (2026-12-16): the firm opens its first organization here.
-        <div className="rounded-card border border-border/70 bg-surface py-6">
+        <div className="framed py-6">
           <EmptyState
             illustration="people"
             title="Henüz organizasyon yok"
@@ -483,7 +476,7 @@ export function OrganizationView({
           />
         </div>
       ) : data && departments.length === 0 ? (
-        <div className="rounded-card border border-border/70 bg-surface py-6">
+        <div className="framed py-6">
           <EmptyState
             illustration="people"
             title="Henüz departman yok"
@@ -743,7 +736,7 @@ function RowMenu({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon-sm" aria-label={`${label} için işlemler`}>
-            <MoreHorizontal />
+            <Ellipsis />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">

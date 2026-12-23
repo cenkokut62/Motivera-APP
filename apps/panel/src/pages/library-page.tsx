@@ -10,9 +10,33 @@ import {
   Page,
   Switch,
   toast,
+  Rows,
+  Block,
+  DataTable,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  IconTile,
+  Progress,
+  Row,
+  columnHelper,
+  facetFilter,
 } from "@motivera/ui";
-import { Plus } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import {
+  Plus,
+  Archive,
+  Check,
+  ChartColumn,
+  Ellipsis,
+  Eye,
+  FileClock,
+  FileText,
+  Pencil,
+  Upload,
+} from "@motivera/ui/icons";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { type Audience, audienceText } from "./audience";
@@ -59,17 +83,37 @@ async function openFile(bucketPath: string) {
 function validity(validUntil: string | null) {
   const left = daysLeft(validUntil);
   if (left === null) return null;
-  if (left < 0) return <Badge>Süresi doldu</Badge>;
-  if (left <= 30) return <Badge>{left} gün kaldı</Badge>;
+  if (left < 0)
+    return (
+      <Badge tone="danger" dot>
+        Süresi doldu
+      </Badge>
+    );
+  if (left <= 30)
+    return (
+      <Badge tone="warning" dot>
+        {left} gün kaldı
+      </Badge>
+    );
   return null;
 }
+
+const NO_DOCS: Doc[] = [];
+const SEARCH = {
+  placeholder: "Evrak veya kategori ara",
+  text: (d: Doc) => `${d.title} ${d.category ?? ""}`,
+};
+const STATUS_OPTIONS = [
+  { value: "active", label: "Yayında" },
+  { value: "archived", label: "Arşivde" },
+];
 
 /** Evrak: the firm's library. The audience reads and confirms; people with documents.manage upload, version and see the report. */
 export function LibraryPage() {
   const panel = usePanel();
   const manage = panel.permissions.has("documents.manage");
   const [mine, setMine] = useState<Mine[]>();
-  const [docs, setDocs] = useState<Doc[]>([]);
+  const [docs, setDocs] = useState<Doc[]>();
   const [editing, setEditing] = useState<Doc | "new" | null>(null);
   const [versioning, setVersioning] = useState<Doc | null>(null);
   const [report, setReport] = useState<Doc | null>(null);
@@ -87,8 +131,125 @@ export function LibraryPage() {
   }, [panel.tenantId, manage]);
   useEffect(load, [load]);
 
+  const waiting = (mine ?? []).filter((m) => m.requires_ack && !m.acked_at).length;
+  const columns = useMemo(() => {
+    const h = columnHelper<Doc>();
+    return [
+      h.accessor("title", {
+        header: "Evrak",
+        enableHiding: false,
+        sortFn: "text",
+        cell: ({ row: { original: d } }) => (
+          <span className="flex min-w-64 items-center gap-3">
+            <IconTile icon={FileText} />
+            <span className="flex min-w-0 flex-col">
+              <span className="font-medium">{d.title}</span>
+              <span className="text-[0.8125rem] text-foreground-muted">
+                {d.category ? `${d.category}, ` : ""}sürüm {d.version}
+              </span>
+            </span>
+          </span>
+        ),
+      }),
+      h.accessor((d) => audienceText(d.audience, d.target_ids.length), {
+        id: "audience",
+        header: "Kimler görür",
+        sortFn: "text",
+      }),
+      h.accessor((d) => (d.requires_ack ? d.acked / Math.max(d.people, 1) : -1), {
+        id: "ack",
+        header: "Onay",
+        sortFn: "alphanumeric",
+        cell: ({ row: { original: d } }) =>
+          d.requires_ack ? (
+            <Progress value={d.acked} max={d.people} label={`${d.title}: onaylayanlar`} />
+          ) : (
+            <span className="text-foreground-muted">İstenmiyor</span>
+          ),
+      }),
+      h.accessor((d) => d.valid_until ?? "", {
+        id: "valid_until",
+        header: "Geçerlilik",
+        sortFn: "alphanumeric",
+        cell: ({ row: { original: d } }) =>
+          d.valid_until ? (
+            <span className="flex items-center gap-2 whitespace-nowrap">
+              {dateFmt.format(new Date(`${d.valid_until}T00:00:00`))}
+              {d.status === "active" && validity(d.valid_until)}
+            </span>
+          ) : (
+            <span className="text-foreground-muted">Süresiz</span>
+          ),
+      }),
+      h.accessor("status", {
+        header: "Durum",
+        filterFn: facetFilter,
+        cell: ({ getValue }) =>
+          getValue() === "active" ? (
+            <Badge tone="success" dot>
+              Yayında
+            </Badge>
+          ) : (
+            <Badge>Arşivde</Badge>
+          ),
+      }),
+      h.display({
+        id: "actions",
+        header: () => <span className="sr-only">İşlemler</span>,
+        enableHiding: false,
+        cell: ({ row: { original: d } }) => (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon-sm" aria-label={`${d.title}: işlemler`}>
+                <Ellipsis />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {d.requires_ack && (
+                <DropdownMenuItem onSelect={() => setReport(d)}>
+                  <ChartColumn />
+                  Onay raporu
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onSelect={() => setHistory(d)}>
+                <FileClock />
+                Sürümler
+              </DropdownMenuItem>
+              {d.status === "active" && (
+                <>
+                  <DropdownMenuItem onSelect={() => setVersioning(d)}>
+                    <Upload />
+                    Yeni sürüm yükle
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setEditing(d)}>
+                    <Pencil />
+                    Düzenle
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem tone="danger" onSelect={() => setArchiving(d)}>
+                    <Archive />
+                    Arşivle
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ),
+      }),
+    ];
+  }, []);
+
   async function confirm(m: Mine) {
-    const { error } = await supabase.rpc("ack_document", { p_document_id: m.id });
+    const { error } = await supabase.rpc("ack_document", {
+      p_document_id: m.id,
+      p_version: m.version,
+    });
+    if (error?.code === "55000") {
+      load();
+      return toast.error("Bu evrakın yeni sürümü yayınlandı", {
+        description: "Yeni sürümü açıp okuduktan sonra onaylayın.",
+      });
+    }
     if (error) return toast.error("Onay kaydedilemedi");
     toast.success("Okuduğunuz kaydedildi");
     load();
@@ -101,105 +262,87 @@ export function LibraryPage() {
       actions={
         manage && (
           <Button onClick={() => setEditing("new")}>
-            <Plus className="size-4" />
+            <Plus />
             Yeni evrak
           </Button>
         )
       }
     >
-      <section className="flex flex-col gap-3">
-        {mine === undefined ? (
-          <p className="text-sm text-foreground-muted">Yükleniyor…</p>
-        ) : mine.length === 0 ? (
-          <EmptyState title="Henüz evrak yok" />
-        ) : (
-          <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-background">
-            {mine.map((m) => (
-              <li key={m.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-sm font-medium">{m.title}</span>
-                  <span className="text-xs text-foreground-muted">
-                    {m.category ? `${m.category} · ` : ""}sürüm {m.version} ·{" "}
-                    {dateFmt.format(new Date(m.updated_at))}
-                    {m.description ? ` · ${m.description}` : ""}
-                  </span>
-                </span>
-                {validity(m.valid_until)}
-                <Button size="sm" variant="secondary" onClick={() => void openFile(m.file_path)}>
-                  Aç
-                </Button>
-                {m.requires_ack &&
-                  (m.acked_at ? (
-                    <Badge>Onayladınız</Badge>
-                  ) : (
-                    <Button size="sm" onClick={() => void confirm(m)}>
-                      Okudum, onayladım
-                    </Button>
-                  ))}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {mine === undefined ? (
+        <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+      ) : mine.length === 0 && !manage ? (
+        <EmptyState title="Henüz evrak yok" />
+      ) : (
+        <Block
+          title="Size gönderilenler"
+          note={waiting ? `${waiting} evrak onayınızı bekliyor` : "Onayınızı bekleyen evrak yok"}
+          icon={FileText}
+        >
+          {mine.length === 0 ? (
+            <p className="p-2.5 text-sm text-foreground-muted">Size gönderilen evrak yok.</p>
+          ) : (
+            <Rows>
+              {mine.map((m) => (
+                <Row
+                  key={m.id}
+                  lead={
+                    <IconTile icon={FileText} tone={m.acked_at ? "success" : "neutral"} size="md" />
+                  }
+                  title={m.title}
+                  detail={
+                    <>
+                      {m.category ? `${m.category}, ` : ""}sürüm {m.version},{" "}
+                      {dateFmt.format(new Date(m.updated_at))}
+                      {m.description && <span className="block">{m.description}</span>}
+                    </>
+                  }
+                >
+                  {validity(m.valid_until)}
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    aria-label={`${m.title}: aç`}
+                    onClick={() => void openFile(m.file_path)}
+                  >
+                    <Eye />
+                    Aç
+                  </Button>
+                  {m.requires_ack &&
+                    (m.acked_at ? (
+                      <Badge tone="success" dot>
+                        Onayladınız
+                      </Badge>
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        aria-label={`${m.title}: okudum, onayladım`}
+                        onClick={() => void confirm(m)}
+                      >
+                        <Check />
+                        Okudum, onayladım
+                      </Button>
+                    ))}
+                </Row>
+              ))}
+            </Rows>
+          )}
+        </Block>
+      )}
 
       {manage && (
-        <section className="flex flex-col gap-3">
-          <h2 className="font-heading text-base font-semibold">Evrak yönetimi</h2>
-          {docs.length === 0 ? (
-            <p className="text-sm text-foreground-muted">Henüz evrak eklenmedi.</p>
-          ) : (
-            <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-background">
-              {docs.map((d) => (
-                <li
-                  key={d.id}
-                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-                >
-                  <span className="flex min-w-0 flex-col">
-                    <span className="text-sm font-medium">
-                      {d.title}{" "}
-                      <span className="text-foreground-muted">
-                        · sürüm {d.version}
-                        {d.status === "archived" ? " · arşivde" : ""}
-                      </span>
-                    </span>
-                    <span className="text-xs text-foreground-muted">
-                      {audienceText(d.audience, d.target_ids.length)}
-                      {" · "}
-                      {d.requires_ack ? `${d.acked}/${d.people} kişi onayladı` : "Onay istenmiyor"}
-                      {d.valid_until
-                        ? ` · geçerlilik ${dateFmt.format(new Date(`${d.valid_until}T00:00:00`))}`
-                        : ""}
-                    </span>
-                  </span>
-                  <span className="flex flex-wrap gap-2">
-                    {validity(d.valid_until)}
-                    {d.requires_ack && (
-                      <Button size="sm" variant="secondary" onClick={() => setReport(d)}>
-                        Rapor
-                      </Button>
-                    )}
-                    <Button size="sm" variant="ghost" onClick={() => setHistory(d)}>
-                      Sürümler
-                    </Button>
-                    {d.status === "active" && (
-                      <>
-                        <Button size="sm" variant="secondary" onClick={() => setVersioning(d)}>
-                          Yeni sürüm
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={() => setEditing(d)}>
-                          Düzenle
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={() => setArchiving(d)}>
-                          Arşivle
-                        </Button>
-                      </>
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <DataTable
+          caption="Evrak yönetimi"
+          title="Evrak yönetimi"
+          note="Yüklenen evrak, kimlerin gördüğü ve onay durumu"
+          data={docs ?? NO_DOCS}
+          loading={!docs}
+          columns={columns}
+          getRowId={(d) => d.id}
+          search={SEARCH}
+          filters={[{ column: "status", title: "Durum", options: STATUS_OPTIONS }]}
+          empty={{ title: "Henüz evrak eklenmedi" }}
+        />
       )}
 
       {editing && (

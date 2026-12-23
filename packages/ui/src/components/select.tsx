@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, ChevronDown } from "lucide-react";
-import { Select as SelectPrimitive } from "radix-ui";
+import { Select as SelectPrimitive } from "@animate-ui/react/primitives/radix-ui/select";
 import type { ComponentProps } from "react";
 import { cn } from "../lib";
 import { controlClass } from "./input";
@@ -50,7 +50,7 @@ export function SelectContent({
         position={position}
         sideOffset={6}
         className={cn(
-          "mv-pop relative z-50 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) overflow-hidden " +
+          "relative z-50 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) overflow-hidden " +
             "rounded-card border border-border bg-background text-foreground shadow-(--shadow-pop)",
           className,
         )}

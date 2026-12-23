@@ -14,10 +14,16 @@ import {
   TabsList,
   TabsTrigger,
   toast,
+  Block,
+  blockBodyClass,
+  IconTile,
+  Row,
+  Rows,
 } from "@motivera/ui";
-import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ClipboardList, Plus, X } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
+import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import {
@@ -129,7 +135,7 @@ export function ChecklistsPage() {
       actions={manage && <Button onClick={() => setStarting(true)}>Süreç başlat</Button>}
     >
       {manage && (
-        <ol className="grid gap-3 rounded-card border border-border bg-background p-4 text-sm sm:grid-cols-3">
+        <ol className="grid gap-3 framed p-4 text-sm sm:grid-cols-3">
           {[
             [
               "Listeyi hazırlayın",
@@ -169,82 +175,84 @@ export function ChecklistsPage() {
           {mine === undefined ? (
             <p className="text-sm text-foreground-muted">Yükleniyor…</p>
           ) : mine.length === 0 ? (
-            <p className="rounded-card border border-border bg-background px-4 py-6 text-sm text-foreground-muted">
+            <p className="framed px-4 py-6 text-sm text-foreground-muted">
               Sizi bekleyen görev yok. Size bir görev atandığında burada ve bildirimlerde görünür.
             </p>
           ) : (
-            <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-background">
-              {mine.map((t) => (
-                <li key={t.id} className="flex flex-wrap items-start gap-3 px-4 py-3">
-                  <input
-                    type="checkbox"
-                    className="mt-1 size-4"
-                    aria-label={`${t.title} tamamlandı`}
-                    checked={false}
-                    onChange={() => void tick(t)}
-                  />
-                  <span className="flex min-w-0 flex-1 basis-56 flex-col">
-                    <span className="text-sm font-medium">{t.title}</span>
-                    <span className="text-xs text-foreground-muted">
-                      {t.person_name} · {KIND_LABEL[t.kind]} · son gün {fmtDay(t.due_on)}
-                      {t.shared ? " · İK ortak görevi" : ""}
-                    </span>
-                  </span>
-                  {t.overdue && <Badge>Gecikmiş</Badge>}
-                  <CommentsButton
-                    title={t.title}
-                    count={t.comments ?? 0}
-                    open={talking === t.id}
-                    onClick={() => setTalking(talking === t.id ? null : t.id)}
-                  />
-                  {talking === t.id && (
-                    <TaskComments
-                      taskId={t.id}
-                      canWrite
-                      onCount={(n) =>
-                        setMine((xs) => xs?.map((x) => (x.id === t.id ? { ...x, comments: n } : x)))
-                      }
+            <Block title="Sizi bekleyen görevler" icon={MODULE_ICONS.surecler}>
+              <Rows>
+                {mine.map((t) => (
+                  <li key={t.id} className="flex flex-wrap items-start gap-3 px-2.5 py-2.5">
+                    <input
+                      type="checkbox"
+                      className="mt-1 size-4"
+                      aria-label={`${t.title} tamamlandı`}
+                      checked={false}
+                      onChange={() => void tick(t)}
                     />
-                  )}
-                </li>
-              ))}
-            </ul>
+                    <span className="flex min-w-0 flex-1 basis-56 flex-col">
+                      <span className="text-sm font-medium">{t.title}</span>
+                      <span className="text-xs text-foreground-muted">
+                        {t.person_name} · {KIND_LABEL[t.kind]} · son gün {fmtDay(t.due_on)}
+                        {t.shared ? " · İK ortak görevi" : ""}
+                      </span>
+                    </span>
+                    {t.overdue && <Badge tone="danger">Gecikmiş</Badge>}
+                    <CommentsButton
+                      title={t.title}
+                      count={t.comments ?? 0}
+                      open={talking === t.id}
+                      onClick={() => setTalking(talking === t.id ? null : t.id)}
+                    />
+                    {talking === t.id && (
+                      <TaskComments
+                        taskId={t.id}
+                        canWrite
+                        onCount={(n) =>
+                          setMine((xs) =>
+                            xs?.map((x) => (x.id === t.id ? { ...x, comments: n } : x)),
+                          )
+                        }
+                      />
+                    )}
+                  </li>
+                ))}
+              </Rows>
+            </Block>
           )}
         </TabsContent>
 
         {manage && (
           <TabsContent value="takip">
             {runs.length === 0 ? (
-              <p className="rounded-card border border-border bg-background px-4 py-6 text-sm text-foreground-muted">
+              <p className="framed px-4 py-6 text-sm text-foreground-muted">
                 Henüz başlatılmış liste yok. Sağ üstteki “Süreç başlat” ile ilk listeyi açın.
               </p>
             ) : (
-              <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-background">
-                {runs.map((r) => (
-                  <li
-                    key={r.id}
-                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-                  >
-                    <span className="flex flex-col gap-1">
-                      <span className="text-sm font-medium">
-                        {r.full_name} · {KIND_LABEL[r.kind]} · {fmtDay(r.anchor_on)}
-                        {r.status === "closed" ? " · kapandı" : ""}
-                      </span>
+              <Block title="Başlatılan listeler" icon={MODULE_ICONS.surecler}>
+                <Rows>
+                  {runs.map((r) => (
+                    <Row
+                      key={r.id}
+                      lead={<IconTile icon={MODULE_ICONS.surecler} />}
+                      title={r.full_name}
+                      detail={`${KIND_LABEL[r.kind]} · ${fmtDay(r.anchor_on)}${r.status === "closed" ? " · kapandı" : ""}`}
+                    >
                       <Progress run={r} />
-                    </span>
-                    <Button size="sm" variant="secondary" onClick={() => setOpen(r)}>
-                      Görevleri aç
-                    </Button>
-                  </li>
-                ))}
-              </ul>
+                      <Button size="sm" variant="secondary" onClick={() => setOpen(r)}>
+                        Görevleri aç
+                      </Button>
+                    </Row>
+                  ))}
+                </Rows>
+              </Block>
             )}
           </TabsContent>
         )}
 
         {manage && (
           <TabsContent value="listeler">
-            <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-4">
               {(Object.keys(KIND_LABEL) as Kind[]).map((k) => (
                 <TemplateEditor key={k} kind={k} template={templates[k]} onSaved={load} />
               ))}
@@ -336,10 +344,12 @@ function TemplateEditor({
   }
 
   return (
-    <section className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-heading text-base font-semibold">{KIND_LABEL[kind]} listesi</h2>
-        <span className="flex gap-2">
+    <Block
+      title={`${KIND_LABEL[kind]} listesi`}
+      icon={ClipboardList}
+      bodyClassName={blockBodyClass}
+      action={
+        <>
           <Button
             size="sm"
             variant="secondary"
@@ -353,8 +363,9 @@ function TemplateEditor({
           <Button size="sm" onClick={() => void save()} disabled={busy}>
             Kaydet
           </Button>
-        </span>
-      </div>
+        </>
+      }
+    >
       <label className="flex items-start gap-3 rounded-card border border-border bg-background p-3 text-sm">
         <Switch
           checked={auto}
@@ -440,6 +451,6 @@ function TemplateEditor({
           </li>
         ))}
       </ul>
-    </section>
+    </Block>
   );
 }

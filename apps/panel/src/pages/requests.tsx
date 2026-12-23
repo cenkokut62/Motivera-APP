@@ -16,9 +16,15 @@ import {
   SelectTrigger,
   SelectValue,
   toast,
+  Block,
+  blockBodyClass,
+  IconTile,
+  Row,
+  Rows,
 } from "@motivera/ui";
-import { Plus } from "lucide-react";
+import { Plus, TriangleAlert } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
+import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { docPath, fileProblem } from "./documents";
@@ -136,19 +142,13 @@ export function RequestsPage() {
       }
     >
       {exceptions.map((x) => (
-        <div
+        <Block
           key={x.id}
-          className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4"
+          icon={TriangleAlert}
+          title={`${x.flow_name}: şartlar sağlanmıyor`}
+          note={`${dateFmt.format(new Date(x.due_at))} tarihine kadar karar vermezseniz talep reddedilir.`}
+          bodyClassName={blockBodyClass}
         >
-          <div className="flex flex-col gap-0.5">
-            <span className="font-heading text-base font-semibold">
-              {x.flow_name}: şartlar sağlanmıyor
-            </span>
-            <span className="text-sm text-foreground-muted">
-              {dateFmt.format(new Date(x.due_at))} tarihine kadar karar vermezseniz talep
-              reddedilir.
-            </span>
-          </div>
           <ul className="flex flex-col gap-1 text-sm">
             {x.violations.map((v) => (
               <li key={v.id}>
@@ -175,7 +175,7 @@ export function RequestsPage() {
               Vazgeç
             </Button>
           </div>
-        </div>
+        </Block>
       ))}
       {items === null && (
         <Alert title="Talepler yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
@@ -193,23 +193,26 @@ export function RequestsPage() {
         />
       )}
       {items && items.length > 0 && (
-        <ul className="divide-y divide-border rounded-card border border-border bg-surface">
-          {items.map((r) => {
-            const s = state(r);
-            return (
-              <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
-                <span className="min-w-0 flex-1 font-medium">{r.flow_name}</span>
-                <span className="text-sm text-foreground-muted">
-                  {dateFmt.format(new Date(r.started_at))}
-                </span>
-                <Badge tone={s.tone}>{s.label}</Badge>
-                <Button variant="ghost" size="sm" onClick={() => setHistory(r)}>
-                  Geçmiş
-                </Button>
-              </li>
-            );
-          })}
-        </ul>
+        <Block title="Açtığınız talepler" icon={MODULE_ICONS.talepler}>
+          <Rows>
+            {items.map((r) => {
+              const s = state(r);
+              return (
+                <Row
+                  key={r.id}
+                  lead={<IconTile icon={MODULE_ICONS.talepler} tone={s.tone} />}
+                  title={r.flow_name}
+                  detail={dateFmt.format(new Date(r.started_at))}
+                >
+                  <Badge tone={s.tone}>{s.label}</Badge>
+                  <Button variant="ghost" size="sm" onClick={() => setHistory(r)}>
+                    Geçmiş
+                  </Button>
+                </Row>
+              );
+            })}
+          </Rows>
+        </Block>
       )}
       {history && <TimelineDialog item={history} onClose={() => setHistory(undefined)} />}
       {answering && (

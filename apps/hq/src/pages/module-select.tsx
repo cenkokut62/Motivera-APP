@@ -17,8 +17,9 @@ import {
   cn,
   controlClass,
   toast,
+  Rows,
 } from "@motivera/ui";
-import { ChevronDown, X } from "lucide-react";
+import { ChevronDown, X } from "@motivera/ui/icons";
 import { type KeyboardEvent, useId, useMemo, useRef, useState } from "react";
 
 const fold = (s: string) => s.toLocaleLowerCase("tr-TR");
@@ -201,52 +202,54 @@ export function ModuleSelect({
       )}
 
       {chosen.length > 0 && (
-        <ul className="flex flex-col divide-y divide-border/70 rounded-card ring-1 ring-border">
-          {chosen.map((m) => {
-            const on = m.features.filter((f) => value.includes(f));
-            return (
-              <li key={m.key} className="flex flex-col gap-2 px-4 py-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 flex-col">
-                    <span className="text-sm font-semibold">{m.label}</span>
-                    <span className="text-[0.8125rem] text-foreground-muted">
-                      {m.features.length > 1
-                        ? `${m.features.length} özellikten ${on.length} tanesi açık`
-                        : FEATURES[m.features[0]!].description}
-                    </span>
-                  </div>
-                  <Tooltip content="Paketten çıkar">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`${m.label} modülünü paketten çıkar`}
-                      onClick={() => remove(on)}
-                    >
-                      <X />
-                    </Button>
-                  </Tooltip>
-                </div>
-                {m.features.length > 1 && (
-                  <div className="grid gap-x-6 sm:grid-cols-2">
-                    {m.features.map((f) => (
-                      <label
-                        key={f}
-                        className="flex min-h-10 cursor-pointer items-center justify-between gap-3 text-sm"
+        <div className="rounded-control border border-border p-1">
+          <Rows>
+            {chosen.map((m) => {
+              const on = m.features.filter((f) => value.includes(f));
+              return (
+                <li key={m.key} className="flex flex-col gap-2 px-3 py-2.5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 flex-col">
+                      <span className="text-sm font-semibold">{m.label}</span>
+                      <span className="text-[0.8125rem] text-foreground-muted">
+                        {m.features.length > 1
+                          ? `${m.features.length} özellikten ${on.length} tanesi açık`
+                          : FEATURES[m.features[0]!].description}
+                      </span>
+                    </div>
+                    <Tooltip content="Paketten çıkar">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`${m.label} modülünü paketten çıkar`}
+                        onClick={() => remove(on)}
                       >
-                        {FEATURES[f].label}
-                        <Switch
-                          checked={value.includes(f)}
-                          onCheckedChange={(c) => (c ? add([f]) : remove([f]))}
-                        />
-                      </label>
-                    ))}
+                        <X />
+                      </Button>
+                    </Tooltip>
                   </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+                  {m.features.length > 1 && (
+                    <div className="grid gap-x-6 sm:grid-cols-2">
+                      {m.features.map((f) => (
+                        <label
+                          key={f}
+                          className="flex min-h-10 cursor-pointer items-center justify-between gap-3 text-sm"
+                        >
+                          {FEATURES[f].label}
+                          <Switch
+                            checked={value.includes(f)}
+                            onCheckedChange={(c) => (c ? add([f]) : remove([f]))}
+                          />
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </Rows>
+        </div>
       )}
     </div>
   );

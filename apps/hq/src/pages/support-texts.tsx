@@ -1,6 +1,6 @@
 import { SUPPORT_TEAM, SUPPORT_TEXT_FIELDS, supportText } from "@motivera/shared";
 import { Button, Dialog, DialogContent, Field, Input, Textarea, toast } from "@motivera/ui";
-import { Plus } from "lucide-react";
+import { Plus } from "@motivera/ui/icons";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";

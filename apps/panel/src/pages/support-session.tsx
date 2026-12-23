@@ -1,5 +1,5 @@
 import { Button, toast } from "@motivera/ui";
-import { LifeBuoy } from "lucide-react";
+import { Headphones } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router";
 import type { PanelState } from "../lib/panel";
@@ -55,7 +55,7 @@ export function SupportBar({
       aria-label="Destek oturumu"
       className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-2xl items-center gap-3 rounded-shell border border-warning/40 bg-background py-2.5 pr-2.5 pl-4 shadow-(--shadow-dialog)"
     >
-      <LifeBuoy aria-hidden className="size-5 shrink-0 text-primary" />
+      <Headphones aria-hidden className="size-5 shrink-0 text-primary" />
       <p className="min-w-0 flex-1 text-sm">
         <span className="font-semibold">Destek oturumu: {panel.tenantName}</span>
         <span className="block text-[0.8125rem] text-foreground-muted">

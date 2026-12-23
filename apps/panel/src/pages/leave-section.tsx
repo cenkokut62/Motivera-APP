@@ -1,5 +1,16 @@
-import { Button, Dialog, DialogContent, Field, Input, Textarea, toast } from "@motivera/ui";
-import { Plus } from "lucide-react";
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  Field,
+  Input,
+  Textarea,
+  toast,
+  Block,
+  blockBodyClass,
+  Rows,
+} from "@motivera/ui";
+import { CalendarDays, Plus } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
 import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -60,15 +71,12 @@ export function LeaveSection({ panel, employeeId }: { panel: PanelState; employe
   const hasOpening = entries?.some((e) => e.kind === "opening") ?? false;
 
   return (
-    <section className="flex flex-col gap-4 rounded-card border border-border bg-background p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-col gap-0.5">
-          <h3 className="font-heading text-sm font-semibold">Yıllık izin</h3>
-          <p className="text-[0.8125rem] text-foreground-muted">
-            Hakediş işe giriş tarihinin her yıl dönümünde yönetmeliğe göre eklenir.
-          </p>
-        </div>
-        {canEdit && (
+    <Block
+      title="Yıllık izin"
+      icon={CalendarDays}
+      note="Hakediş işe giriş tarihinin her yıl dönümünde yönetmeliğe göre eklenir."
+      action={
+        canEdit && (
           <div className="flex gap-2">
             {!hasOpening && (
               <Button size="sm" variant="secondary" onClick={() => setEditing("opening")}>
@@ -80,8 +88,10 @@ export function LeaveSection({ panel, employeeId }: { panel: PanelState; employe
               Düzeltme
             </Button>
           </div>
-        )}
-      </div>
+        )
+      }
+      bodyClassName={blockBodyClass}
+    >
       {leave === undefined && <p className="text-sm text-foreground-muted">Yükleniyor…</p>}
       {leave === null && <p className="text-sm text-foreground-muted">İzin bilgisi alınamadı.</p>}
       {leave && (
@@ -107,20 +117,25 @@ export function LeaveSection({ panel, employeeId }: { panel: PanelState; employe
         </>
       )}
       {entries && entries.length > 0 && (
-        <ul className="flex max-h-[min(20rem,45dvh)] flex-col divide-y divide-border overflow-y-auto">
-          {entries.map((e) => (
-            <li key={e.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-              <span className="flex min-w-0 flex-col">
-                <span className="truncate">{entryLabel(e)}</span>
-                <span className="text-[0.8125rem] text-foreground-muted">{fmt(e.on_date)}</span>
-              </span>
-              <span className="font-medium tabular-nums">
-                {e.days > 0 ? "+" : ""}
-                {fmtDays(e.days)} gün
-              </span>
-            </li>
-          ))}
-        </ul>
+        <div className="-mx-2.5 max-h-[min(20rem,45dvh)] overflow-y-auto">
+          <Rows>
+            {entries.map((e) => (
+              <li
+                key={e.id}
+                className="flex items-center justify-between gap-3 px-2.5 py-2.5 text-sm"
+              >
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate">{entryLabel(e)}</span>
+                  <span className="text-[0.8125rem] text-foreground-muted">{fmt(e.on_date)}</span>
+                </span>
+                <span className="font-medium tabular-nums">
+                  {e.days > 0 ? "+" : ""}
+                  {fmtDays(e.days)} gün
+                </span>
+              </li>
+            ))}
+          </Rows>
+        </div>
       )}
       {editing && (
         <EntryDialog
@@ -134,7 +149,7 @@ export function LeaveSection({ panel, employeeId }: { panel: PanelState; employe
           }}
         />
       )}
-    </section>
+    </Block>
   );
 }
 

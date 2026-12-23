@@ -18,48 +18,51 @@ import {
   TabsTrigger,
   cn,
   toast,
+  Block,
+  blockBodyClass,
 } from "@motivera/ui";
+import {
+  Baby,
+  Briefcase,
+  HeartPulse,
+  Landmark,
+  ListPlus,
+  Hash,
+  Map as MapIcon,
+  UserCheck,
+} from "lucide-react";
 import {
   Activity,
   ArrowLeft,
-  Baby,
-  Briefcase,
+  Blocks,
   CalendarDays,
-  ListChecks,
   Camera,
   Check,
   ChevronLeft,
   ChevronRight,
-  KeyRound,
-  Gavel,
-  HeartPulse,
-  Landmark,
+  CircleUserRound,
   FileText,
   Flag,
+  Gavel,
   GraduationCap,
-  Layers,
-  ListPlus,
-  Hash,
   House,
-  IdCard,
-  Laptop,
+  KeyRound,
+  Layers,
   LogOut,
-  type LucideIcon,
   Mail,
-  Map as MapIcon,
   MapPin,
-  Network,
+  OctagonAlert,
   Phone,
-  Scale,
   Send,
+  SquareKanban,
   Tag,
   Trash2,
-  UserCheck,
   UserRound,
   Users,
   UsersRound,
   Wallet,
-} from "lucide-react";
+} from "@motivera/ui/icons";
+import type { AnimatedIcon } from "@motivera/ui";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { type PanelState, usePanel } from "../lib/panel";
@@ -100,13 +103,13 @@ import { PayrollSection } from "./payroll-section";
 import { SpecialSection } from "./special-section";
 import { isValidNationalId } from "@motivera/shared";
 
-const TAB_ICON: Record<string, LucideIcon> = {
-  kimlik: IdCard,
-  organizasyon: Network,
+const TAB_ICON: Record<string, AnimatedIcon> = {
+  kimlik: CircleUserRound,
+  organizasyon: Blocks,
   istihdam: Briefcase,
   iletisim: Phone,
   kisisel: UserRound,
-  yasal: Scale,
+  yasal: Gavel,
   egitim: GraduationCap,
   ek: ListPlus,
 };
@@ -122,7 +125,7 @@ const SECTION_NOTE: Record<string, string> = {
   "Ek alanlar":
     "Firmanızın tanımladığı alanlar. Personel sayfasındaki Kart alanları'ndan yönetilir.",
 };
-const FIELD_ICON: Partial<Record<Key, LucideIcon>> = {
+const FIELD_ICON: Partial<Record<Key, AnimatedIcon>> = {
   first_name: UserRound,
   last_name: UserRound,
   employee_no: Hash,
@@ -136,7 +139,7 @@ const FIELD_ICON: Partial<Record<Key, LucideIcon>> = {
   contract_type: FileText,
   contract_end_date: CalendarDays,
   probation_end_date: CalendarDays,
-  work_mode: Laptop,
+  work_mode: Tag,
   status: Activity,
   leave_date: CalendarDays,
   leave_reason: LogOut,
@@ -161,8 +164,6 @@ const FIELD_ICON: Partial<Record<Key, LucideIcon>> = {
   work_calendar_id: CalendarDays,
   emergency_name: UserRound,
 };
-const sectionId = (title: string) =>
-  `bolum-${title.toLocaleLowerCase("tr-TR").replace(/\s+/g, "-")}`;
 const PAYROLL_TAB = "ucret";
 const SPECIAL_TAB = "saglik";
 const DISCIPLINE_TAB = "disiplin";
@@ -760,25 +761,18 @@ export function EmployeeCardView({
 
   /** stacked: at most two fields per row, for a tab that shares its width with other blocks. */
   const groupBody = (g: CardGroup, stacked = false) => (
-    <div className="flex flex-col divide-y divide-border rounded-card border border-border bg-background">
+    <div className="flex flex-col gap-4">
       {g.sections.map((section) => (
-        <section
+        <Block
           key={section.title}
-          aria-labelledby={`${sectionId(section.title)}-title`}
-          className="p-5 sm:p-6"
+          title={section.title}
+          note={SECTION_NOTE[section.title]}
+          icon={section.title === "Acil durum" ? Phone : TAB_ICON[g.id]}
+          bodyClassName={blockBodyClass}
         >
-          <div className="mb-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2
-              id={`${sectionId(section.title)}-title`}
-              className="font-heading text-base font-semibold tracking-[-0.01em]"
-            >
-              {section.title}
-            </h2>
-            <p className="text-[0.8125rem] text-foreground-muted">{SECTION_NOTE[section.title]}</p>
-          </div>
-          {isNew && section.title === "Kimlik" && <div className="mb-5">{photoBlock}</div>}
+          {isNew && section.title === "Kimlik" && photoBlock}
           {section.title === "Organizasyon" && ambiguous && (
-            <Alert tone="info" className="mb-4 py-2">
+            <Alert tone="info" className="py-2">
               <span className="font-semibold text-foreground">Yönetici belirsiz.</span> Bağlı olduğu
               pozisyonda kimse yok ya da birden çok kişi var. Doğrudan yönetici seçin.
             </Alert>
@@ -824,7 +818,7 @@ export function EmployeeCardView({
               </Field>
             ))}
           </div>
-        </section>
+        </Block>
       ))}
     </div>
   );
@@ -857,7 +851,7 @@ export function EmployeeCardView({
             <LeaverChecklistNotice employeeId={employee.id} onOpen={() => openTab(CHECKLIST_TAB)} />
           )}
           {!isNew && (
-            <div className="grid gap-4 rounded-card border border-border bg-background p-4 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-8">
+            <div className="grid gap-4 framed p-4 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-8">
               {photoBlock}
               <dl className="flex flex-wrap gap-x-8 gap-y-3 text-sm lg:flex-nowrap">
                 {(
@@ -1049,7 +1043,7 @@ export function EmployeeCardView({
                   </TabsTrigger>
                 )}
                 {showDiscipline && (
-                  <TabsTrigger value={DISCIPLINE_TAB} icon={<Gavel />}>
+                  <TabsTrigger value={DISCIPLINE_TAB} icon={<OctagonAlert />}>
                     Disiplin
                   </TabsTrigger>
                 )}
@@ -1064,12 +1058,12 @@ export function EmployeeCardView({
                   </TabsTrigger>
                 )}
                 {showAssets && (
-                  <TabsTrigger value={ASSETS_TAB} icon={<Laptop />}>
+                  <TabsTrigger value={ASSETS_TAB} icon={<Tag />}>
                     Zimmet
                   </TabsTrigger>
                 )}
                 {showChecklists && (
-                  <TabsTrigger value={CHECKLIST_TAB} icon={<ListChecks />}>
+                  <TabsTrigger value={CHECKLIST_TAB} icon={<SquareKanban />}>
                     Süreçler
                   </TabsTrigger>
                 )}

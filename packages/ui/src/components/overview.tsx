@@ -1,8 +1,24 @@
 "use client";
 
-import type { LucideIcon } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { AnimateIcon } from "@animate-ui/react/icons";
+import { Highlight, HighlightItem } from "@animate-ui/react/primitives/effects/highlight";
+import { SlidingNumber } from "@animate-ui/react/primitives/texts/sliding-number";
+import {
+  Children,
+  type ComponentProps,
+  type ComponentType,
+  type FormEventHandler,
+  type ReactElement,
+  type ReactNode,
+  isValidElement,
+  useEffect,
+  useId,
+  useState,
+} from "react";
 import { cn } from "../lib";
+
+/** Any icon of the animate-ui set. */
+export type AnimatedIcon = ComponentType<{ className?: string }>;
 
 export type IconTone = "neutral" | "accent" | "success" | "warning" | "danger";
 
@@ -20,7 +36,7 @@ export function IconTile({
   tone = "neutral",
   size = "sm",
 }: {
-  icon: LucideIcon;
+  icon: AnimatedIcon;
   tone?: IconTone;
   size?: "sm" | "md";
 }) {
@@ -38,44 +54,159 @@ export function IconTile({
   );
 }
 
-/** Titled card of a start page. */
+/** Titled card: grey frame with the heading, white body. */
 export function Block({
   title,
-  icon,
   note,
+  icon,
   action,
+  as: Tag = "section",
+  className,
+  bodyClassName,
   children,
-}: {
-  title: string;
-  icon?: LucideIcon;
+  ...props
+}: Omit<ComponentProps<"section">, "title" | "onSubmit"> & {
+  title: ReactNode;
   note?: ReactNode;
+  icon?: AnimatedIcon;
   action?: ReactNode;
-  children: ReactNode;
+  as?: "section" | "form";
+  noValidate?: boolean;
+  onSubmit?: FormEventHandler<HTMLFormElement>;
+  /** The body holds rows by default; a form or text passes its own padding (blockBodyClass). */
+  bodyClassName?: string;
 }) {
+  const id = useId();
+  const Comp = Tag as "section";
   return (
-    <section className="rounded-shell border border-border bg-card p-3 shadow-shell sm:p-4">
-      <div className="mb-3 flex items-center gap-3 px-1">
-        {icon && <IconTile icon={icon} tone="accent" />}
-        <div className="min-w-0 flex-1">
-          <h2 className="font-heading text-base font-semibold">{title}</h2>
-          {note && <p className="text-xs text-foreground-muted">{note}</p>}
+    <Comp
+      aria-labelledby={id}
+      className={cn(
+        "flex min-w-0 flex-col rounded-shell border border-border bg-card p-2 shadow-shell",
+        className,
+      )}
+      {...(props as ComponentProps<"section">)}
+    >
+      <AnimateIcon animateOnHover asChild>
+        <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 px-2.5 pt-1 pb-2.5">
+          {icon && <IconTile icon={icon} tone="accent" size="md" />}
+          <div className="min-w-0 flex-1 basis-48">
+            <h2 id={id} className="font-heading text-base leading-snug font-semibold">
+              {title}
+            </h2>
+            {note && (
+              <div className="max-w-prose text-[0.8125rem] text-foreground-muted">{note}</div>
+            )}
+          </div>
+          {action && (
+            <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">{action}</div>
+          )}
         </div>
-        {action && <div className="shrink-0 text-sm">{action}</div>}
-      </div>
-      <div className="rounded-card border border-border/70 bg-background px-3.5 py-2 sm:px-4">
+      </AnimateIcon>
+      <div
+        className={cn(
+          "min-w-0 flex-1 rounded-card border border-border/70 bg-background p-1.5",
+          bodyClassName,
+        )}
+      >
         {children}
       </div>
-    </section>
+    </Comp>
   );
 }
 
-/** A row of figure cards. */
+/** Body of a Block that holds a form or text instead of rows. */
+export const blockBodyClass = "flex flex-col gap-4 p-4 sm:p-5";
+
+/**
+ * Rows of a card; one surface glides to the row under the pointer (animate-ui Highlight).
+ * Children are <li> or <Row>. `framed` draws the grey frame for a list outside a Block.
+ */
+export function Rows({
+  children,
+  framed,
+  className,
+}: {
+  children: ReactNode;
+  framed?: boolean;
+  className?: string;
+}) {
+  const list = (
+    <Highlight
+      mode="parent"
+      controlledItems
+      hover
+      className="rounded-control bg-surface-muted"
+      containerClassName="min-w-0"
+    >
+      <ul className={cn("relative z-[1] flex flex-col", className)}>
+        {Children.map(children, (c, i) =>
+          isValidElement<{ children?: ReactNode }>(c) ? (
+            <HighlightItem asChild value={`r${i}`}>
+              {c}
+            </HighlightItem>
+          ) : (
+            c
+          ),
+        )}
+      </ul>
+    </Highlight>
+  );
+  return framed ? <div className="framed min-w-0 p-1.5">{list}</div> : list;
+}
+
+export function Row({
+  lead,
+  title,
+  detail,
+  children,
+  ...rest
+}: Omit<ComponentProps<"li">, "title"> & {
+  lead?: ReactNode;
+  title: ReactNode;
+  detail?: ReactNode;
+}) {
+  return (
+    <AnimateIcon animateOnHover asChild {...(rest as object)}>
+      <li className="relative flex flex-wrap items-center gap-x-3 gap-y-2 px-2.5 py-2.5">
+        {lead}
+        <span className="flex min-w-0 flex-1 basis-40 flex-col">
+          <span className="text-sm font-medium [overflow-wrap:anywhere]">{title}</span>
+          {detail && <span className="text-[0.8125rem] text-foreground-muted">{detail}</span>}
+        </span>
+        {children && (
+          <span className="flex max-w-full flex-wrap items-center gap-2">{children}</span>
+        )}
+      </li>
+    </AnimateIcon>
+  );
+}
+
+/** Figure cards; the tinted surface glides from card to card. */
 export function Figures({ children }: { children: ReactNode }) {
-  return <dl className="flex flex-wrap gap-3 sm:gap-4">{children}</dl>;
+  return (
+    <Highlight
+      controlledItems
+      hover
+      className="inset-0 rounded-shell border border-tint bg-linear-to-br from-card from-35% to-tint/60"
+    >
+      <dl className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+        {Children.toArray(children).map((c, i) => (
+          <HighlightItem
+            key={i}
+            value={`f${i}`}
+            className="flex min-w-0 rounded-shell border border-border bg-card shadow-shell"
+          >
+            {c as ReactElement<{ className?: string }>}
+          </HighlightItem>
+        ))}
+      </dl>
+    </Highlight>
+  );
 }
 
 /** A link in `label` covers the whole cell when it carries `figureLinkClass`. */
-export const figureLinkClass = "after:absolute after:inset-0 hover:underline underline-offset-4";
+export const figureLinkClass = "after:absolute after:inset-0";
 
 export function Figure({
   icon,
@@ -83,29 +214,73 @@ export function Figure({
   label,
   value,
   note,
+  className,
+  ...rest
 }: {
-  icon: LucideIcon;
+  icon: AnimatedIcon;
   tone?: IconTone;
   label: ReactNode;
-  value: string | number;
+  /** A number rolls to its new value; text (money) is shown as it is. */
+  value: number | string;
   note: string;
+  className?: string;
 }) {
   return (
-    <div className="group relative flex grow basis-[45%] flex-col gap-3 rounded-shell border border-border bg-card p-3 shadow-shell transition-colors duration-(--duration-panel) has-[a:hover]:border-tint has-[a:hover]:bg-linear-to-br has-[a:hover]:from-card has-[a:hover]:from-40% has-[a:hover]:to-tint/60 sm:p-4 lg:basis-0">
-      <dt className="flex items-center gap-3 text-sm font-medium">
-        <IconTile icon={icon} tone={tone} size="md" />
-        {label}
-      </dt>
-      {/* The key replays the entrance when a refresh brings a new value. */}
-      <dd
-        key={value}
-        className="animate-[mv-pop-in_var(--duration-panel)_var(--ease-enter)] px-1 font-heading text-[1.625rem] leading-tight font-medium tracking-[-0.02em] tabular-nums sm:text-[2rem]"
+    <AnimateIcon animateOnHover asChild>
+      <div {...rest} className={cn("flex w-full flex-col gap-3 p-3 sm:p-3.5", className)}>
+        <dt className="flex items-center gap-3 text-sm font-medium">
+          <IconTile icon={icon} tone={tone} size="md" />
+          {label}
+        </dt>
+        <dd className="px-1 font-heading text-[1.75rem] leading-tight font-medium tracking-[-0.02em] tabular-nums sm:text-[2.125rem]">
+          {typeof value === "number" ? (
+            <SlidingNumber number={value} thousandSeparator="." decimalSeparator="," />
+          ) : (
+            value
+          )}
+        </dd>
+        <dd className="mt-auto rounded-control bg-foreground/[0.045] px-3 py-2 text-[0.8125rem] text-foreground-muted">
+          {note}
+        </dd>
+      </div>
+    </AnimateIcon>
+  );
+}
+
+/** Frame of a plain table (reports, audit log); DataTable has its own. */
+export function TableFrame({
+  label,
+  caption,
+  className,
+  children,
+}: {
+  /** Name of the scrolling region. */
+  label: string;
+  caption?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+      className={cn(
+        "min-w-0 overflow-auto rounded-card border border-border/70 bg-background p-1.5 [scrollbar-width:thin]",
+        className,
+      )}
+    >
+      <table
+        className={cn(
+          "w-full border-separate border-spacing-0 text-left text-sm whitespace-nowrap",
+          "[&_thead_th]:h-10 [&_thead_th]:bg-surface-muted [&_thead_th]:px-4 [&_thead_th]:text-[0.8125rem] [&_thead_th]:font-medium [&_thead_th]:text-foreground-muted",
+          "[&_thead_th:first-child]:rounded-l-control [&_thead_th:last-child]:rounded-r-control",
+          "[&_td]:h-12 [&_td]:border-border/60 [&_td]:px-4 [&_tbody_tr:hover]:bg-surface-muted/60 [&_tbody_tr:not(:last-child)>td]:border-b",
+        )}
       >
-        {value}
-      </dd>
-      <dd className="mt-auto rounded-control bg-foreground/[0.045] px-3 py-2 text-xs text-foreground-muted">
-        {note}
-      </dd>
+        {caption && <caption className="sr-only">{caption}</caption>}
+        {children}
+      </table>
     </div>
   );
 }

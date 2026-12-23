@@ -1,6 +1,7 @@
 "use client";
 
-import { Popover as P, Tooltip as T } from "radix-ui";
+import { Popover as P } from "@animate-ui/react/primitives/radix-ui/popover";
+import { Tooltip as T } from "@animate-ui/react/primitives/radix-ui/tooltip";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../lib";
 
@@ -20,7 +21,7 @@ export function PopoverContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          "mv-pop z-50 rounded-card border border-border bg-background text-foreground shadow-(--shadow-pop) outline-none",
+          "z-50 rounded-card border border-border bg-background text-foreground shadow-(--shadow-pop) outline-none",
           className,
         )}
         {...props}
@@ -48,7 +49,7 @@ export function Tooltip({
         <T.Content
           side={side}
           sideOffset={8}
-          className="mv-pop z-50 max-w-64 rounded-[6px] bg-foreground px-2.5 py-1.5 text-xs text-background shadow-(--shadow-pop)"
+          className="z-50 max-w-64 rounded-[6px] bg-foreground px-2.5 py-1.5 text-xs text-background shadow-(--shadow-pop)"
         >
           {content}
         </T.Content>

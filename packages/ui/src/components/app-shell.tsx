@@ -5,7 +5,7 @@ import {
   CollapsibleTrigger,
   Root as Collapsible,
 } from "@animate-ui/react/primitives/radix-ui/collapsible";
-import { ChevronDown, ChevronRight, ChevronsUpDown, Menu, X } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUpDown, Menu, X } from "../icons";
 import { Dialog as D } from "radix-ui";
 import {
   type ReactElement,
@@ -129,7 +129,7 @@ function BlockMenu({
             <DropdownMenuTrigger asChild>
               <SidebarMenuButton size="lg" tooltip={title}>
                 {inner}
-                <ChevronsUpDown aria-hidden className="mr-1 size-4 text-foreground-muted" />
+                <ChevronUpDown aria-hidden className="mr-1 size-4 text-foreground-muted" />
               </SidebarMenuButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent

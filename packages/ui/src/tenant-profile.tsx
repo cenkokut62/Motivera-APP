@@ -1,3 +1,4 @@
+import { type AnimatedIcon, Block, blockBodyClass } from "./components/overview";
 import {
   TENANT_PROFILE_FIELDS,
   TENANT_PROFILE_LABELS,
@@ -6,7 +7,7 @@ import {
   type TenantProfileField,
   tenantProfileText,
 } from "@motivera/shared";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, FileText, House, MapPin, ShieldCheck } from "./icons";
 import { useState } from "react";
 import { Button } from "./components/button";
 import { formatPhone } from "./components/phone";
@@ -133,19 +134,20 @@ function Value({ field, profile }: { field: TenantProfileField; profile: TenantP
   );
 }
 
+/** Icon of each profile section, by its id. */
+export const SECTION_ICONS: Record<string, AnimatedIcon> = {
+  genel: House,
+  ticari: FileText,
+  iletisim: MapPin,
+  isyeri: ShieldCheck,
+};
+
 /** Every profile field, read only: HQ, and panel users without settings.edit. */
 export function TenantProfileDetails({ profile }: { profile: TenantProfile }) {
   return (
     <div className="grid items-start gap-4 lg:grid-cols-2">
       {TENANT_PROFILE_SECTIONS.map((s) => (
-        <section
-          key={s.id}
-          aria-labelledby={`profile-${s.id}`}
-          className="flex flex-col gap-4 rounded-card border border-border bg-background p-5 sm:p-6"
-        >
-          <h2 id={`profile-${s.id}`} className="font-heading text-base font-semibold">
-            {s.title}
-          </h2>
+        <Block key={s.id} title={s.title} icon={SECTION_ICONS[s.id]} bodyClassName={blockBodyClass}>
           <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
             {s.fields.map((f) => (
               <div
@@ -165,7 +167,7 @@ export function TenantProfileDetails({ profile }: { profile: TenantProfile }) {
               </div>
             ))}
           </dl>
-        </section>
+        </Block>
       ))}
     </div>
   );

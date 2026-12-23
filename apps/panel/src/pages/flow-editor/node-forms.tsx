@@ -9,7 +9,7 @@ import {
   SelectValue,
   Switch,
 } from "@motivera/ui";
-import { Plus, X } from "lucide-react";
+import { Plus, X } from "@motivera/ui/icons";
 import { type ExprContext, ExprField } from "./expr";
 import { type FlowNode, omit } from "./flow-model";
 

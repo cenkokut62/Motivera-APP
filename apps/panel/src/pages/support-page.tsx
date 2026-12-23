@@ -32,7 +32,7 @@ import {
   uploadSupportFile,
   useSupportState,
 } from "@motivera/ui/support";
-import { ArrowLeft, Paperclip, Plus, X } from "lucide-react";
+import { ArrowLeft, Paperclip, Plus, X } from "@motivera/ui/icons";
 import { type FormEvent, type ReactNode, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { usePanel } from "../lib/panel";

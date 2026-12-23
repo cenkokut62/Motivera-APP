@@ -1,5 +1,6 @@
 import { Alert, Button, EmptyState, Input, cn } from "@motivera/ui";
-import { BellOff, SquarePen } from "lucide-react";
+import { SquarePen } from "lucide-react";
+import { BellOff } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { type Conversation, conversationName, useChat, useSignedUrls } from "../lib/chat";

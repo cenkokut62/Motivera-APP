@@ -20,18 +20,21 @@ import {
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
+import { AnimateIcon } from "@animate-ui/react/icons";
+import { Highlight, HighlightItem } from "@animate-ui/react/primitives/effects/highlight";
+import { Root as Pagination } from "@animate-ui/react/primitives/pagination";
 import {
   ArrowDown,
   ArrowUp,
   ChevronLeft,
   ChevronRight,
-  ChevronsUpDown,
-  Columns3,
+  ChevronUpDown as ChevronsUpDown,
+  CirclePlus as PlusCircle,
   ListFilter,
-  PlusCircle,
   Search,
+  SlidersHorizontal as Columns3,
   X,
-} from "lucide-react";
+} from "../icons";
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "../lib";
 import { Button } from "./button";
@@ -147,6 +150,16 @@ const columnId = (c: object) =>
   ("accessorKey" in c ? String(c.accessorKey) : "");
 
 const PAGE_SIZES = [10, 20, 50, 100];
+/** 1 2 3 … 9: first, last and the neighbours of the current page. */
+export function pageList(current: number, count: number): (number | "gap")[] {
+  const near = [0, current - 1, current, current + 1, count - 1];
+  const shown = [...new Set(near.filter((p) => p >= 0 && p < count))];
+  return shown.flatMap((p, i) => {
+    const before = shown[i - 1];
+    if (before === undefined || p - before === 1) return [p];
+    return p - before === 2 ? [p - 1, p] : ["gap" as const, p];
+  });
+}
 const norm = (s: string) => s.toLocaleLowerCase("tr-TR");
 const countFmt = new Intl.NumberFormat("tr-TR");
 
@@ -165,6 +178,8 @@ export function DataTable<T extends RowData>({
   toolbar,
   empty,
   caption,
+  title,
+  note,
   rowClassName,
   fitViewport = false,
 }: {
@@ -193,6 +208,9 @@ export function DataTable<T extends RowData>({
     illustration?: IllustrationName;
     action?: ReactNode;
   };
+  /** Heading in the frame, for a table that shares the page. */
+  title?: string;
+  note?: ReactNode;
   /** Accessible name of the table. */
   caption: string;
   rowClassName?: (row: T) => string | undefined;
@@ -272,7 +290,13 @@ export function DataTable<T extends RowData>({
 
   return (
     <div className="flex min-w-0 flex-col overflow-hidden rounded-shell border border-border bg-card shadow-(--shadow-shell)">
-      <div className="flex flex-wrap items-center gap-2 p-3">
+      {title && (
+        <div className="px-4.5 pt-3.5">
+          <h2 className="font-heading text-base leading-snug font-semibold">{title}</h2>
+          {note && <p className="text-[0.8125rem] text-foreground-muted">{note}</p>}
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-2 p-2.5">
         {search && (
           <div className="relative w-full sm:w-72">
             <Search
@@ -346,124 +370,135 @@ export function DataTable<T extends RowData>({
       <div
         ref={bodyRef}
         className={cn(
-          "relative mx-2 overflow-x-auto rounded-card border border-border/70 bg-background [scrollbar-width:thin]",
+          "relative mx-2 overflow-x-auto rounded-card border border-border/70 bg-background p-1.5 pt-0 [scrollbar-width:thin]",
           maxBody && "overflow-y-auto",
         )}
         style={maxBody ? { maxHeight: maxBody } : undefined}
       >
-        <table className="w-full border-collapse text-left text-sm">
-          <caption className="sr-only">{caption}</caption>
-          <thead className={maxBody ? "sticky top-0 z-[1] bg-surface-muted" : "bg-surface-muted"}>
-            {table.getHeaderGroups().map((group) => (
-              <tr key={group.id} className="border-b border-border/70">
-                {group.headers.map((header) => {
-                  const col = header.column;
-                  const sorted = col.getIsSorted();
-                  return (
-                    <th
-                      key={header.id}
-                      scope="col"
-                      aria-sort={
-                        sorted === "asc"
-                          ? "ascending"
-                          : sorted === "desc"
-                            ? "descending"
-                            : undefined
-                      }
-                      className="h-11 px-4 text-xs font-medium whitespace-nowrap text-foreground-muted first:pl-5 last:pr-5"
-                    >
-                      <span className="inline-flex items-center gap-0.5">
-                        {header.isPlaceholder ? null : col.getCanSort() ? (
-                          <button
-                            type="button"
-                            onClick={() => col.toggleSorting(sorted === "asc")}
-                            className="-mx-1.5 inline-flex h-7 items-center gap-1 rounded-[5px] px-1.5 hover:bg-surface-muted hover:text-foreground"
-                          >
+        <Highlight
+          mode="parent"
+          controlledItems
+          hover
+          className="rounded-control bg-surface-muted/80"
+          containerClassName="min-w-full w-max"
+        >
+          <table className="relative z-[1] w-full border-separate border-spacing-0 text-left text-sm">
+            <caption className="sr-only">{caption}</caption>
+            <thead className={cn("z-[2] bg-background", maxBody && "sticky top-0")}>
+              {table.getHeaderGroups().map((group) => (
+                <tr key={group.id}>
+                  {group.headers.map((header) => {
+                    const col = header.column;
+                    const sorted = col.getIsSorted();
+                    return (
+                      <th
+                        key={header.id}
+                        scope="col"
+                        aria-sort={
+                          sorted === "asc"
+                            ? "ascending"
+                            : sorted === "desc"
+                              ? "descending"
+                              : undefined
+                        }
+                        className="h-[3.125rem] pt-1.5 text-[0.8125rem] font-medium whitespace-nowrap text-foreground-muted [&>span]:flex [&>span]:h-11 [&>span]:items-center [&>span]:bg-surface-muted [&>span]:px-4 first:[&>span]:rounded-l-control last:[&>span]:rounded-r-control"
+                      >
+                        <span className="gap-0.5">
+                          {header.isPlaceholder ? null : col.getCanSort() ? (
+                            <button
+                              type="button"
+                              onClick={() => col.toggleSorting(sorted === "asc")}
+                              className="-mx-1.5 inline-flex h-7 items-center gap-1 rounded-[5px] px-1.5 hover:bg-foreground/[0.06] hover:text-foreground"
+                            >
+                              <table.FlexRender header={header} />
+                              {sorted === "asc" ? (
+                                <ArrowUp className="size-3.5 text-foreground" />
+                              ) : sorted === "desc" ? (
+                                <ArrowDown className="size-3.5 text-foreground" />
+                              ) : (
+                                <ChevronsUpDown className="size-3.5 opacity-50" />
+                              )}
+                            </button>
+                          ) : (
                             <table.FlexRender header={header} />
-                            {sorted === "asc" ? (
-                              <ArrowUp className="size-3.5 text-foreground" />
-                            ) : sorted === "desc" ? (
-                              <ArrowDown className="size-3.5 text-foreground" />
-                            ) : (
-                              <ChevronsUpDown className="size-3.5 opacity-50" />
-                            )}
-                          </button>
-                        ) : (
-                          <table.FlexRender header={header} />
-                        )}
-                        {headerFilter.has(col.id) && (
-                          <HeaderFilter
-                            column={col}
-                            filter={headerFilter.get(col.id)!}
-                            rows={data}
-                          />
-                        )}
-                      </span>
-                    </th>
-                  );
-                })}
-              </tr>
-            ))}
-          </thead>
-          <tbody>
-            {loading ? (
-              Array.from({ length: 5 }, (_, i) => (
-                <tr key={i} className="border-b border-border last:border-0">
-                  {Array.from({ length: visibleCount }, (_, j) => (
-                    <td key={j} className="h-16 px-4 first:pl-5 last:pr-5">
-                      <span
-                        className="block h-3 animate-pulse rounded-full bg-surface-muted motion-reduce:animate-none"
-                        style={{ width: `${45 + ((i * 7 + j * 13) % 40)}%` }}
+                          )}
+                          {headerFilter.has(col.id) && (
+                            <HeaderFilter
+                              column={col}
+                              filter={headerFilter.get(col.id)!}
+                              rows={data}
+                            />
+                          )}
+                        </span>
+                      </th>
+                    );
+                  })}
+                </tr>
+              ))}
+            </thead>
+            <tbody>
+              {loading ? (
+                Array.from({ length: 5 }, (_, i) => (
+                  <tr key={i} className="border-b border-border last:border-0">
+                    {Array.from({ length: visibleCount }, (_, j) => (
+                      <td key={j} className="h-16 px-4 first:pl-5 last:pr-5">
+                        <span
+                          className="block h-3 animate-pulse rounded-full bg-surface-muted motion-reduce:animate-none"
+                          style={{ width: `${45 + ((i * 7 + j * 13) % 40)}%` }}
+                        />
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              ) : table.getRowModel().rows.length === 0 ? (
+                <tr>
+                  <td colSpan={visibleCount} className="px-5 py-8">
+                    {data.length === 0 ? (
+                      <EmptyState {...empty} />
+                    ) : (
+                      <EmptyState
+                        illustration="search"
+                        title="Aramanıza uyan kayıt yok"
+                        description="Farklı bir kelime deneyin ya da filtreleri kaldırın."
+                        action={
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => {
+                              setQuery("");
+                              table.resetColumnFilters();
+                            }}
+                          >
+                            Filtreleri temizle
+                          </Button>
+                        }
                       />
-                    </td>
-                  ))}
+                    )}
+                  </td>
                 </tr>
-              ))
-            ) : table.getRowModel().rows.length === 0 ? (
-              <tr>
-                <td colSpan={visibleCount} className="px-5 py-8">
-                  {data.length === 0 ? (
-                    <EmptyState {...empty} />
-                  ) : (
-                    <EmptyState
-                      illustration="search"
-                      title="Aramanıza uyan kayıt yok"
-                      description="Farklı bir kelime deneyin ya da filtreleri kaldırın."
-                      action={
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => {
-                            setQuery("");
-                            table.resetColumnFilters();
-                          }}
-                        >
-                          Filtreleri temizle
-                        </Button>
-                      }
-                    />
-                  )}
-                </td>
-              </tr>
-            ) : (
-              table.getRowModel().rows.map((row) => (
-                <tr
-                  key={row.id}
-                  className={cn(
-                    "border-b border-border/70 transition-colors duration-(--duration-micro) last:border-0 hover:bg-surface/80",
-                    rowClassName?.(row.original),
-                  )}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className="h-16 px-4 align-middle first:pl-5 last:pr-5">
-                      <table.FlexRender cell={cell} />
-                    </td>
-                  ))}
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                table.getRowModel().rows.map((row) => (
+                  <HighlightItem key={row.id} asChild value={row.id}>
+                    <AnimateIcon animateOnHover asChild>
+                      <tr
+                        className={cn(
+                          "[&:not(:last-child)>td]:border-b [&>td]:border-border/60",
+                          rowClassName?.(row.original),
+                        )}
+                      >
+                        {row.getVisibleCells().map((cell) => (
+                          <td key={cell.id} className="h-16 px-4 align-middle">
+                            <table.FlexRender cell={cell} />
+                          </td>
+                        ))}
+                      </tr>
+                    </AnimateIcon>
+                  </HighlightItem>
+                ))
+              )}
+            </tbody>
+          </table>
+        </Highlight>
       </div>
 
       {!loading && filtered > 0 && (
@@ -500,33 +535,76 @@ export function DataTable<T extends RowData>({
                 </SelectContent>
               </Select>
             </label>
-            <div className="flex items-center gap-1">
-              <span className="mr-2 tabular-nums">
-                Sayfa {pageIndex + 1} / {Math.max(1, table.getPageCount())}
-              </span>
-              <Button
-                variant="secondary"
-                size="icon-sm"
-                aria-label="Önceki sayfa"
-                disabled={!table.getCanPreviousPage()}
-                onClick={() => table.previousPage()}
-              >
-                <ChevronLeft />
-              </Button>
-              <Button
-                variant="secondary"
-                size="icon-sm"
-                aria-label="Sonraki sayfa"
-                disabled={!table.getCanNextPage()}
-                onClick={() => table.nextPage()}
-              >
-                <ChevronRight />
-              </Button>
-            </div>
+            {table.getPageCount() > 1 && (
+              <Pagination aria-label="Sayfalar" className="relative flex items-center gap-1">
+                <PageStep
+                  label="Önceki sayfa"
+                  disabled={!table.getCanPreviousPage()}
+                  onClick={() => table.previousPage()}
+                >
+                  <ChevronLeft />
+                </PageStep>
+                {pageList(pageIndex, table.getPageCount()).map((p, i) =>
+                  p === "gap" ? (
+                    <span
+                      key={`gap-${i}`}
+                      data-slot="pagination-ellipsis"
+                      aria-hidden
+                      className="w-6 text-center"
+                    >
+                      …
+                    </span>
+                  ) : (
+                    <button
+                      key={p}
+                      type="button"
+                      data-slot="pagination-link"
+                      aria-label={`Sayfa ${p + 1}`}
+                      aria-current={p === pageIndex ? "page" : undefined}
+                      onClick={() => table.setPageIndex(p)}
+                      className={cn(
+                        "h-8 min-w-8 rounded-[8px] border px-2 tabular-nums",
+                        p === pageIndex
+                          ? "border-border-input bg-background font-medium text-foreground shadow-(--shadow-control)"
+                          : "border-transparent hover:bg-surface-muted hover:text-foreground",
+                      )}
+                    >
+                      {p + 1}
+                    </button>
+                  ),
+                )}
+                <PageStep
+                  label="Sonraki sayfa"
+                  disabled={!table.getCanNextPage()}
+                  onClick={() => table.nextPage()}
+                >
+                  <ChevronRight />
+                </PageStep>
+              </Pagination>
+            )}
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+function PageStep({
+  label,
+  children,
+  ...props
+}: {
+  label: string;
+  disabled: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <AnimateIcon animateOnHover asChild>
+      <Button variant="secondary" size="icon-sm" aria-label={label} {...props}>
+        {children}
+      </Button>
+    </AnimateIcon>
   );
 }
 

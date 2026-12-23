@@ -1,5 +1,5 @@
 import { Button, Popover, PopoverContent, PopoverTrigger, cn } from "@motivera/ui";
-import { Bell } from "lucide-react";
+import { Bell } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { usePanel } from "../lib/panel";

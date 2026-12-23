@@ -1,8 +1,9 @@
-import { Badge, EmptyState } from "@motivera/ui";
+import { Badge, Block, EmptyState, IconTile, Row, Rows } from "@motivera/ui";
 import { useEffect, useState } from "react";
+import { MODULE_ICONS } from "../lib/module-icons";
 import { supabase } from "../lib/supabase";
 
-interface Row {
+interface Assignment {
   assignment_id: string;
   tag: string;
   name: string;
@@ -17,12 +18,12 @@ const fmt = (iso: string) => dateFmt.format(new Date(iso));
 
 /** A person's items on the personnel card: open ones first, then the returned history. */
 export function AssetsSection({ employeeId }: { employeeId: string }) {
-  const [rows, setRows] = useState<Row[]>();
+  const [rows, setRows] = useState<Assignment[]>();
 
   useEffect(() => {
     let cancelled = false;
     supabase.rpc("employee_assets", { p_employee_id: employeeId }).then(({ data }) => {
-      if (!cancelled) setRows((data as Row[] | null) ?? []);
+      if (!cancelled) setRows((data as Assignment[] | null) ?? []);
     });
     return () => {
       cancelled = true;
@@ -32,33 +33,33 @@ export function AssetsSection({ employeeId }: { employeeId: string }) {
   if (rows === undefined) return <p className="text-sm text-foreground-muted">Yükleniyor…</p>;
   if (rows.length === 0) return <EmptyState title="Bu kişiye zimmetlenmiş eşya yok" />;
   return (
-    <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-background">
-      {rows.map((r) => (
-        <li
-          key={r.assignment_id}
-          className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-        >
-          <span className="flex min-w-0 flex-col">
-            <span className="text-sm font-medium">
-              {r.name} <span className="text-foreground-muted">· {r.tag}</span>
-            </span>
-            <span className="text-xs text-foreground-muted">
-              {fmt(r.assigned_at)} tarihinde verildi
-              {r.serial_no ? ` · seri no ${r.serial_no}` : ""}
-              {r.returned_at ? ` · ${fmt(r.returned_at)} tarihinde iade edildi` : ""}
-              {r.return_note ? ` (${r.return_note})` : ""}
-            </span>
-          </span>
-          {r.returned_at ? (
-            <Badge>İade edildi</Badge>
-          ) : r.confirmed_at ? (
-            <Badge>Teslim alındı</Badge>
-          ) : (
-            <Badge>Onay bekliyor</Badge>
-          )}
-        </li>
-      ))}
-    </ul>
+    <Block title="Zimmet" icon={MODULE_ICONS.zimmet} note="Üzerindeki eşyalar ve iade geçmişi">
+      <Rows>
+        {rows.map((r) => (
+          <Row
+            key={r.assignment_id}
+            lead={<IconTile icon={MODULE_ICONS.zimmet} />}
+            title={r.name}
+            detail={
+              <>
+                {r.tag} · {fmt(r.assigned_at)} tarihinde verildi
+                {r.serial_no ? ` · seri no ${r.serial_no}` : ""}
+                {r.returned_at ? ` · ${fmt(r.returned_at)} tarihinde iade edildi` : ""}
+                {r.return_note ? ` (${r.return_note})` : ""}
+              </>
+            }
+          >
+            {r.returned_at ? (
+              <Badge>İade edildi</Badge>
+            ) : r.confirmed_at ? (
+              <Badge tone="success">Teslim alındı</Badge>
+            ) : (
+              <Badge tone="warning">Onay bekliyor</Badge>
+            )}
+          </Row>
+        ))}
+      </Rows>
+    </Block>
   );
 }
 
@@ -68,7 +69,8 @@ export function OpenAssetsNotice({ employeeId }: { employeeId: string }) {
   useEffect(() => {
     let cancelled = false;
     supabase.rpc("employee_assets", { p_employee_id: employeeId }).then(({ data }) => {
-      if (!cancelled) setOpen(((data as Row[] | null) ?? []).filter((r) => !r.returned_at).length);
+      if (!cancelled)
+        setOpen(((data as Assignment[] | null) ?? []).filter((r) => !r.returned_at).length);
     });
     return () => {
       cancelled = true;
@@ -76,7 +78,7 @@ export function OpenAssetsNotice({ employeeId }: { employeeId: string }) {
   }, [employeeId]);
   if (open === 0) return null;
   return (
-    <p role="status" className="rounded-card border border-border bg-background px-4 py-3 text-sm">
+    <p role="status" className="framed px-4 py-3 text-sm">
       Bu kişi ayrıldı ama üzerinde {open} zimmetli eşya var. Zimmet sekmesinden iade alın.
     </p>
   );

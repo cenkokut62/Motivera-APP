@@ -16,6 +16,8 @@ import {
 import {
   Alert,
   Badge,
+  Block,
+  blockBodyClass,
   Button,
   ConfirmDialog,
   Field,
@@ -33,11 +35,13 @@ import {
 } from "@motivera/ui";
 import {
   CopyButton,
+  SECTION_ICONS,
   TenantLogo,
   TenantProfileDetails,
   profileProgress,
 } from "@motivera/ui/tenant-profile";
-import { ImageUp, Link2, Trash2 } from "lucide-react";
+import { ImageUp } from "lucide-react";
+import { Link2, Trash2 } from "@motivera/ui/icons";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { usePanel } from "../lib/panel";
@@ -195,10 +199,7 @@ function Identity({
   }
 
   return (
-    <section
-      aria-label="Firma kimliği"
-      className="flex flex-col gap-6 rounded-card border border-border bg-background p-5 shadow-shell sm:p-7"
-    >
+    <section aria-label="Firma kimliği" className="flex flex-col gap-6 framed p-5 sm:p-7">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <TenantLogo name={panel.tenantName} src={logo} className="size-24" />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -315,32 +316,28 @@ function AddressCard({ data }: { data: Loaded }) {
   const panel = usePanel();
   const [open, setOpen] = useState(false);
   return (
-    <section
-      aria-labelledby="panel-address"
-      className="flex flex-col gap-4 rounded-card border border-border bg-background p-5 sm:p-7"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h2 id="panel-address" className="font-heading text-base font-semibold">
-            Panel adresi
-          </h2>
-          <p className="flex min-w-0 items-center gap-1 font-mono text-sm">
-            <span className="min-w-0 [overflow-wrap:anywhere]">
-              <span className="text-foreground-muted">{HOST}/</span>
-              <span className="font-semibold">{panel.slug}</span>
-            </span>
-            <CopyButton value={`https://${HOST}/${panel.slug}`} label="Panel adresini" />
-          </p>
-        </div>
-        {panel.isOwner && !panel.locked ? (
+    <Block
+      title="Panel adresi"
+      icon={Link2}
+      bodyClassName={blockBodyClass}
+      action={
+        panel.isOwner && !panel.locked ? (
           <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
             <Link2 />
             Adresi değiştir
           </Button>
         ) : (
           <p className="text-[0.8125rem] text-foreground-muted">Adresi firma sahibi değiştirir.</p>
-        )}
-      </div>
+        )
+      }
+    >
+      <p className="flex min-w-0 items-center gap-1 font-mono text-sm">
+        <span className="min-w-0 [overflow-wrap:anywhere]">
+          <span className="text-foreground-muted">{HOST}/</span>
+          <span className="font-semibold">{panel.slug}</span>
+        </span>
+        <CopyButton value={`https://${HOST}/${panel.slug}`} label="Panel adresini" />
+      </p>
       {data.oldSlugs.length > 0 && (
         <div className="flex flex-col gap-2 border-t border-border pt-4">
           <h3 className="text-[0.8125rem] font-medium text-foreground-muted">
@@ -361,7 +358,7 @@ function AddressCard({ data }: { data: Loaded }) {
         </div>
       )}
       <AddressDialog open={open} onOpenChange={setOpen} />
-    </section>
+    </Block>
   );
 }
 
@@ -711,39 +708,33 @@ function ProfileForm({
   return (
     <form ref={form} noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
       {TENANT_PROFILE_SECTIONS.map((s) => (
-        <section
+        <Block
           key={s.id}
-          aria-labelledby={`firma-${s.id}`}
-          className="grid gap-5 rounded-card border border-border bg-background p-5 sm:p-7 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:gap-10"
+          title={s.title}
+          note={s.note}
+          icon={SECTION_ICONS[s.id]}
+          bodyClassName="grid gap-4 p-4 sm:grid-cols-2 sm:p-5"
         >
-          <div className="flex flex-col gap-1">
-            <h2 id={`firma-${s.id}`} className="font-heading text-base font-semibold">
-              {s.title}
-            </h2>
-            <p className="text-sm leading-relaxed text-foreground-muted">{s.note}</p>
-          </div>
-          <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-            {s.id === "genel" && (
-              <Field
-                label="Firma adı"
-                hint="Panelde, mobil uygulamada ve e-postalarda görünen ad."
-                error={errors.name}
-                className="sm:col-span-2"
-              >
-                {(p) => (
-                  <Input
-                    {...p}
-                    data-field="name"
-                    maxLength={200}
-                    value={draft.name}
-                    onChange={(e) => set("name", e.target.value)}
-                  />
-                )}
-              </Field>
-            )}
-            {s.fields.map(control)}
-          </div>
-        </section>
+          {s.id === "genel" && (
+            <Field
+              label="Firma adı"
+              hint="Panelde, mobil uygulamada ve e-postalarda görünen ad."
+              error={errors.name}
+              className="sm:col-span-2"
+            >
+              {(p) => (
+                <Input
+                  {...p}
+                  data-field="name"
+                  maxLength={200}
+                  value={draft.name}
+                  onChange={(e) => set("name", e.target.value)}
+                />
+              )}
+            </Field>
+          )}
+          {s.fields.map(control)}
+        </Block>
       ))}
       {dirty && (
         <div className="sticky bottom-[calc(0.75rem+var(--support-bar,0px))] z-10 flex flex-wrap items-center justify-between gap-3 rounded-card bg-background px-5 py-3 shadow-(--shadow-pop) ring-1 ring-border">

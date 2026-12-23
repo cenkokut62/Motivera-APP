@@ -21,7 +21,8 @@ import {
   facetFilter,
   toast,
 } from "@motivera/ui";
-import { MailPlus, MoreHorizontal, Send, ShieldCheck, UserMinus, UserPlus } from "lucide-react";
+import { MailPlus, UserMinus, UserPlus } from "lucide-react";
+import { Ellipsis, Send, ShieldCheck } from "@motivera/ui/icons";
 import { useEffect, useMemo, useState } from "react";
 import { type HqState, useHq } from "../lib/hq";
 import { bffPost, supabase } from "../lib/supabase";
@@ -229,7 +230,7 @@ function MembersView({
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon-sm" aria-label={`${m.name} için işlemler`}>
-                    <MoreHorizontal />
+                    <Ellipsis />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">

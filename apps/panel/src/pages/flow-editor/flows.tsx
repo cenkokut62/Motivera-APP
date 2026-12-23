@@ -1,6 +1,8 @@
 import {
   Alert,
   Badge,
+  Block,
+  IconTile,
   Button,
   ConfirmDialog,
   Dialog,
@@ -10,9 +12,10 @@ import {
   Input,
   Page,
   toast,
+  Rows,
 } from "@motivera/ui";
 import { templateFeature } from "@motivera/shared";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Route, Trash2 } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { usePanel } from "../../lib/panel";
@@ -81,27 +84,30 @@ export function FlowsPage() {
         />
       )}
       {rows && rows.length > 0 && (
-        <ul className="divide-y divide-border rounded-card border border-border bg-surface">
-          {rows.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-              <Link to={r.id} className="min-w-0 flex-1 font-medium hover:text-primary">
-                {r.name}
-              </Link>
-              {r.published !== null && <Badge tone="success">Yayında: sürüm {r.published}</Badge>}
-              {r.draft && <Badge tone="warning">Taslak var</Badge>}
-              {canEdit && (
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={`${r.name} akışını sil`}
-                  onClick={() => setRemoving(r)}
-                >
-                  <Trash2 />
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
+        <Block title="Akışlar" icon={Route}>
+          <Rows>
+            {rows.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-2.5 py-2.5">
+                <IconTile icon={Route} />
+                <Link to={r.id} className="min-w-0 flex-1 font-medium hover:text-primary">
+                  {r.name}
+                </Link>
+                {r.published !== null && <Badge tone="success">Yayında: sürüm {r.published}</Badge>}
+                {r.draft && <Badge tone="warning">Taslak var</Badge>}
+                {canEdit && (
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`${r.name} akışını sil`}
+                    onClick={() => setRemoving(r)}
+                  >
+                    <Trash2 />
+                  </Button>
+                )}
+              </li>
+            ))}
+          </Rows>
+        </Block>
       )}
       {adding && <AddDialog onClose={() => setAdding(false)} onDone={(id) => navigate(id)} />}
       <ConfirmDialog

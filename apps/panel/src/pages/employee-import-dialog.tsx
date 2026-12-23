@@ -1,5 +1,5 @@
 import { Alert, Badge, Button, Dialog, DialogContent, toast } from "@motivera/ui";
-import { Download, FileSpreadsheet, Upload } from "lucide-react";
+import { Download, FileText, Upload } from "@motivera/ui/icons";
 import { useRef, useState } from "react";
 import type { PanelState } from "../lib/panel";
 import { ACCOUNT_ERRORS, accountPost } from "./account-notice";
@@ -186,7 +186,7 @@ export function EmployeeImportDialog({
           {sheet && (
             <section aria-label="Önizleme" className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center gap-2 text-sm">
-                <FileSpreadsheet className="size-4 text-foreground-muted" aria-hidden />
+                <FileText className="size-4 text-foreground-muted" aria-hidden />
                 <span className="font-medium">{sheet.file}</span>
                 <Badge tone="success" dot>
                   {ready.length} satır hazır
