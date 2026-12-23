@@ -38254,6 +38254,9 @@ var TEXT = {
   ],
   exception_offered: (f) => ["\u0130stisna isteyebilirsiniz", f],
   rules_rejected: (f) => ["Talebiniz \u015Fartlar nedeniyle reddedildi", f],
+  // The firm's own words may hold personal data: they are read in the app, not on the lock screen.
+  flow_message: (f) => ["Yeni bildiriminiz var", f],
+  request_completed: (f) => ["Talebiniz tamamland\u0131", f],
   flow_failed: (f) => ["Bir ak\u0131\u015F durdu", f],
   announcement: (t) => ["Yeni duyuru", t],
   document_expiring: (t) => ["Evrak ge\xE7erlilik s\xFCresi", t],
