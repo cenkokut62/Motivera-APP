@@ -12,7 +12,7 @@ var __esm = (fn, res, err) => function __init() {
     throw err = [e], e;
   }
 };
-var __commonJS = (cb, mod) => function __require() {
+var __commonJS = (cb, mod) => function __require2() {
   try {
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   } catch (e) {
@@ -79,31 +79,31 @@ __export(tslib_es6_exports, {
   __values: () => __values,
   default: () => tslib_es6_default
 });
-function __extends(d, b) {
-  if (typeof b !== "function" && b !== null)
-    throw new TypeError("Class extends value " + String(b) + " is not a constructor or null");
-  extendStatics(d, b);
+function __extends(d2, b2) {
+  if (typeof b2 !== "function" && b2 !== null)
+    throw new TypeError("Class extends value " + String(b2) + " is not a constructor or null");
+  extendStatics(d2, b2);
   function __() {
-    this.constructor = d;
+    this.constructor = d2;
   }
-  d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+  d2.prototype = b2 === null ? Object.create(b2) : (__.prototype = b2.prototype, new __());
 }
 function __rest(s, e) {
   var t = {};
-  for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
-    t[p] = s[p];
+  for (var p2 in s) if (Object.prototype.hasOwnProperty.call(s, p2) && e.indexOf(p2) < 0)
+    t[p2] = s[p2];
   if (s != null && typeof Object.getOwnPropertySymbols === "function")
-    for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
-      if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
-        t[p[i]] = s[p[i]];
+    for (var i = 0, p2 = Object.getOwnPropertySymbols(s); i < p2.length; i++) {
+      if (e.indexOf(p2[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p2[i]))
+        t[p2[i]] = s[p2[i]];
     }
   return t;
 }
 function __decorate(decorators, target, key, desc) {
-  var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+  var c5 = arguments.length, r = c5 < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d2;
   if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-  else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-  return c > 3 && r && Object.defineProperty(target, key, r), r;
+  else for (var i = decorators.length - 1; i >= 0; i--) if (d2 = decorators[i]) r = (c5 < 3 ? d2(r) : c5 > 3 ? d2(target, key, r) : d2(target, key)) || r;
+  return c5 > 3 && r && Object.defineProperty(target, key, r), r;
 }
 function __param(paramIndex, decorator) {
   return function(target, key) {
@@ -120,14 +120,14 @@ function __esDecorate(ctor, descriptorIn, decorators, contextIn, initializers, e
   var descriptor = descriptorIn || (target ? Object.getOwnPropertyDescriptor(target, contextIn.name) : {});
   var _, done = false;
   for (var i = decorators.length - 1; i >= 0; i--) {
-    var context = {};
-    for (var p in contextIn) context[p] = p === "access" ? {} : contextIn[p];
-    for (var p in contextIn.access) context.access[p] = contextIn.access[p];
-    context.addInitializer = function(f) {
+    var context2 = {};
+    for (var p2 in contextIn) context2[p2] = p2 === "access" ? {} : contextIn[p2];
+    for (var p2 in contextIn.access) context2.access[p2] = contextIn.access[p2];
+    context2.addInitializer = function(f) {
       if (done) throw new TypeError("Cannot add initializers after decoration has completed");
       extraInitializers.push(accept(f || null));
     };
-    var result = (0, decorators[i])(kind === "accessor" ? { get: descriptor.get, set: descriptor.set } : descriptor[key], context);
+    var result = (0, decorators[i])(kind === "accessor" ? { get: descriptor.get, set: descriptor.set } : descriptor[key], context2);
     if (kind === "accessor") {
       if (result === void 0) continue;
       if (result === null || typeof result !== "object") throw new TypeError("Object expected");
@@ -159,13 +159,13 @@ function __setFunctionName(f, name, prefix) {
 function __metadata(metadataKey, metadataValue) {
   if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(metadataKey, metadataValue);
 }
-function __awaiter(thisArg, _arguments, P, generator) {
+function __awaiter(thisArg, _arguments, P2, generator) {
   function adopt(value) {
-    return value instanceof P ? value : new P(function(resolve) {
-      resolve(value);
+    return value instanceof P2 ? value : new P2(function(resolve2) {
+      resolve2(value);
     });
   }
-  return new (P || (P = Promise))(function(resolve, reject) {
+  return new (P2 || (P2 = Promise))(function(resolve2, reject) {
     function fulfilled(value) {
       try {
         step(generator.next(value));
@@ -181,7 +181,7 @@ function __awaiter(thisArg, _arguments, P, generator) {
       }
     }
     function step(result) {
-      result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected);
+      result.done ? resolve2(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
     step((generator = generator.apply(thisArg, _arguments || [])).next());
   });
@@ -255,12 +255,12 @@ function __generator(thisArg, body) {
     return { value: op[0] ? op[1] : void 0, done: true };
   }
 }
-function __exportStar(m, o) {
-  for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(o, p)) __createBinding(o, m, p);
+function __exportStar(m2, o) {
+  for (var p2 in m2) if (p2 !== "default" && !Object.prototype.hasOwnProperty.call(o, p2)) __createBinding(o, m2, p2);
 }
 function __values(o) {
-  var s = typeof Symbol === "function" && Symbol.iterator, m = s && o[s], i = 0;
-  if (m) return m.call(o);
+  var s = typeof Symbol === "function" && Symbol.iterator, m2 = s && o[s], i = 0;
+  if (m2) return m2.call(o);
   if (o && typeof o.length === "number") return {
     next: function() {
       if (o && i >= o.length) o = void 0;
@@ -270,16 +270,16 @@ function __values(o) {
   throw new TypeError(s ? "Object is not iterable." : "Symbol.iterator is not defined.");
 }
 function __read(o, n) {
-  var m = typeof Symbol === "function" && o[Symbol.iterator];
-  if (!m) return o;
-  var i = m.call(o), r, ar = [], e;
+  var m2 = typeof Symbol === "function" && o[Symbol.iterator];
+  if (!m2) return o;
+  var i = m2.call(o), r, ar = [], e;
   try {
     while ((n === void 0 || n-- > 0) && !(r = i.next()).done) ar.push(r.value);
-  } catch (error62) {
-    e = { error: error62 };
+  } catch (error63) {
+    e = { error: error63 };
   } finally {
     try {
-      if (r && !r.done && (m = i["return"])) m.call(i);
+      if (r && !r.done && (m2 = i["return"])) m2.call(i);
     } finally {
       if (e) throw e.error;
     }
@@ -292,14 +292,14 @@ function __spread() {
   return ar;
 }
 function __spreadArrays() {
-  for (var s = 0, i = 0, il = arguments.length; i < il; i++) s += arguments[i].length;
-  for (var r = Array(s), k = 0, i = 0; i < il; i++)
+  for (var s = 0, i = 0, il2 = arguments.length; i < il2; i++) s += arguments[i].length;
+  for (var r = Array(s), k = 0, i = 0; i < il2; i++)
     for (var a = arguments[i], j = 0, jl = a.length; j < jl; j++, k++)
       r[k] = a[j];
   return r;
 }
 function __spreadArray(to, from, pack) {
-  if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+  if (pack || arguments.length === 2) for (var i = 0, l2 = from.length, ar; i < l2; i++) {
     if (ar || !(i in from)) {
       if (!ar) ar = Array.prototype.slice.call(from, 0, i);
       ar[i] = from[i];
@@ -324,14 +324,14 @@ function __asyncGenerator(thisArg, _arguments, generator) {
   function verb(n, f) {
     if (g[n]) {
       i[n] = function(v) {
-        return new Promise(function(a, b) {
-          q.push([n, v, a, b]) > 1 || resume(n, v);
+        return new Promise(function(a, b2) {
+          q.push([n, v, a, b2]) > 1 || resume2(n, v);
         });
       };
       if (f) i[n] = f(i[n]);
     }
   }
-  function resume(n, v) {
+  function resume2(n, v) {
     try {
       step(g[n](v));
     } catch (e) {
@@ -342,17 +342,17 @@ function __asyncGenerator(thisArg, _arguments, generator) {
     r.value instanceof __await ? Promise.resolve(r.value.v).then(fulfill, reject) : settle2(q[0][2], r);
   }
   function fulfill(value) {
-    resume("next", value);
+    resume2("next", value);
   }
   function reject(value) {
-    resume("throw", value);
+    resume2("throw", value);
   }
   function settle2(f, v) {
-    if (f(v), q.shift(), q.length) resume(q[0][0], q[0][1]);
+    if (f(v), q.shift(), q.length) resume2(q[0][0], q[0][1]);
   }
 }
 function __asyncDelegator(o) {
-  var i, p;
+  var i, p2;
   return i = {}, verb("next"), verb("throw", function(e) {
     throw e;
   }), verb("return"), i[Symbol.iterator] = function() {
@@ -360,26 +360,26 @@ function __asyncDelegator(o) {
   }, i;
   function verb(n, f) {
     i[n] = o[n] ? function(v) {
-      return (p = !p) ? { value: __await(o[n](v)), done: false } : f ? f(v) : v;
+      return (p2 = !p2) ? { value: __await(o[n](v)), done: false } : f ? f(v) : v;
     } : f;
   }
 }
 function __asyncValues(o) {
   if (!Symbol.asyncIterator) throw new TypeError("Symbol.asyncIterator is not defined.");
-  var m = o[Symbol.asyncIterator], i;
-  return m ? m.call(o) : (o = typeof __values === "function" ? __values(o) : o[Symbol.iterator](), i = {}, verb("next"), verb("throw"), verb("return"), i[Symbol.asyncIterator] = function() {
+  var m2 = o[Symbol.asyncIterator], i;
+  return m2 ? m2.call(o) : (o = typeof __values === "function" ? __values(o) : o[Symbol.iterator](), i = {}, verb("next"), verb("throw"), verb("return"), i[Symbol.asyncIterator] = function() {
     return this;
   }, i);
   function verb(n) {
     i[n] = o[n] && function(v) {
-      return new Promise(function(resolve, reject) {
-        v = o[n](v), settle2(resolve, reject, v.done, v.value);
+      return new Promise(function(resolve2, reject) {
+        v = o[n](v), settle2(resolve2, reject, v.done, v.value);
       });
     };
   }
-  function settle2(resolve, reject, d, v) {
+  function settle2(resolve2, reject, d2, v) {
     Promise.resolve(v).then(function(v2) {
-      resolve({ value: v2, done: d });
+      resolve2({ value: v2, done: d2 });
     }, reject);
   }
 }
@@ -473,8 +473,8 @@ function __disposeResources(env2) {
 }
 function __rewriteRelativeImportExtension(path, preserveJsx) {
   if (typeof path === "string" && /^\.\.?\//.test(path)) {
-    return path.replace(/\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i, function(m, tsx, d, ext, cm) {
-      return tsx ? preserveJsx ? ".jsx" : ".js" : d && (!ext || !cm) ? m : d + ext + "." + cm.toLowerCase() + "js";
+    return path.replace(/\.(tsx)$|((?:\.d)?)((?:\.[^./]+?)?)\.([cm]?)ts$/i, function(m2, tsx, d2, ext, cm) {
+      return tsx ? preserveJsx ? ".jsx" : ".js" : d2 && (!ext || !cm) ? m2 : d2 + ext + "." + cm.toLowerCase() + "js";
     });
   }
   return path;
@@ -482,36 +482,36 @@ function __rewriteRelativeImportExtension(path, preserveJsx) {
 var extendStatics, __assign, __createBinding, __setModuleDefault, ownKeys, _SuppressedError, tslib_es6_default;
 var init_tslib_es6 = __esm({
   "../../node_modules/.pnpm/tslib@2.8.1/node_modules/tslib/tslib.es6.mjs"() {
-    extendStatics = function(d, b) {
-      extendStatics = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(d2, b2) {
-        d2.__proto__ = b2;
-      } || function(d2, b2) {
-        for (var p in b2) if (Object.prototype.hasOwnProperty.call(b2, p)) d2[p] = b2[p];
+    extendStatics = function(d2, b2) {
+      extendStatics = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(d3, b3) {
+        d3.__proto__ = b3;
+      } || function(d3, b3) {
+        for (var p2 in b3) if (Object.prototype.hasOwnProperty.call(b3, p2)) d3[p2] = b3[p2];
       };
-      return extendStatics(d, b);
+      return extendStatics(d2, b2);
     };
     __assign = function() {
       __assign = Object.assign || function __assign2(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
           s = arguments[i];
-          for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p)) t[p] = s[p];
+          for (var p2 in s) if (Object.prototype.hasOwnProperty.call(s, p2)) t[p2] = s[p2];
         }
         return t;
       };
       return __assign.apply(this, arguments);
     };
-    __createBinding = Object.create ? (function(o, m, k, k2) {
+    __createBinding = Object.create ? (function(o, m2, k, k2) {
       if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      var desc = Object.getOwnPropertyDescriptor(m2, k);
+      if (!desc || ("get" in desc ? !m2.__esModule : desc.writable || desc.configurable)) {
         desc = { enumerable: true, get: function() {
-          return m[k];
+          return m2[k];
         } };
       }
       Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
+    }) : (function(o, m2, k, k2) {
       if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
+      o[k2] = m2[k];
     });
     __setModuleDefault = Object.create ? (function(o, v) {
       Object.defineProperty(o, "default", { enumerable: true, value: v });
@@ -526,9 +526,9 @@ var init_tslib_es6 = __esm({
       };
       return ownKeys(o);
     };
-    _SuppressedError = typeof SuppressedError === "function" ? SuppressedError : function(error62, suppressed, message) {
+    _SuppressedError = typeof SuppressedError === "function" ? SuppressedError : function(error63, suppressed, message) {
       var e = new Error(message);
-      return e.name = "SuppressedError", e.error = error62, e.suppressed = suppressed, e;
+      return e.name = "SuppressedError", e.error = error63, e.suppressed = suppressed, e;
     };
     tslib_es6_default = {
       __extends,
@@ -590,10 +590,10 @@ var require_types = __commonJS({
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.FunctionRegion = exports.FunctionsHttpError = exports.FunctionsRelayError = exports.FunctionsFetchError = exports.FunctionsError = void 0;
     var FunctionsError2 = class extends Error {
-      constructor(message, name = "FunctionsError", context) {
+      constructor(message, name = "FunctionsError", context2) {
         super(message);
         this.name = name;
-        this.context = context;
+        this.context = context2;
       }
       toJSON() {
         return {
@@ -605,20 +605,20 @@ var require_types = __commonJS({
     };
     exports.FunctionsError = FunctionsError2;
     var FunctionsFetchError2 = class extends FunctionsError2 {
-      constructor(context) {
-        super("Failed to send a request to the Edge Function", "FunctionsFetchError", context);
+      constructor(context2) {
+        super("Failed to send a request to the Edge Function", "FunctionsFetchError", context2);
       }
     };
     exports.FunctionsFetchError = FunctionsFetchError2;
     var FunctionsRelayError2 = class extends FunctionsError2 {
-      constructor(context) {
-        super("Relay Error invoking the Edge Function", "FunctionsRelayError", context);
+      constructor(context2) {
+        super("Relay Error invoking the Edge Function", "FunctionsRelayError", context2);
       }
     };
     exports.FunctionsRelayError = FunctionsRelayError2;
     var FunctionsHttpError2 = class extends FunctionsError2 {
-      constructor(context) {
-        super("Edge Function returned a non-2xx status code", "FunctionsHttpError", context);
+      constructor(context2) {
+        super("Edge Function returned a non-2xx status code", "FunctionsHttpError", context2);
       }
     };
     exports.FunctionsHttpError = FunctionsHttpError2;
@@ -825,7 +825,7 @@ var require_FunctionsClient = __commonJS({
        */
       invoke(functionName_1) {
         return tslib_1.__awaiter(this, arguments, void 0, function* (functionName, options = {}) {
-          var _a3, _b;
+          var _a3, _b2;
           let timeoutId;
           let timeoutController;
           let onAbort;
@@ -908,18 +908,18 @@ var require_FunctionsClient = __commonJS({
               data = yield response.text();
             }
             return { data, error: null, response };
-          } catch (error62) {
+          } catch (error63) {
             return {
               data: null,
-              error: error62,
-              response: error62 instanceof types_1.FunctionsHttpError || error62 instanceof types_1.FunctionsRelayError ? error62.context : void 0
+              error: error63,
+              response: error63 instanceof types_1.FunctionsHttpError || error63 instanceof types_1.FunctionsRelayError ? error63.context : void 0
             };
           } finally {
             if (timeoutId) {
               clearTimeout(timeoutId);
             }
             if (onAbort) {
-              (_b = options.signal) === null || _b === void 0 ? void 0 : _b.removeEventListener("abort", onAbort);
+              (_b2 = options.signal) === null || _b2 === void 0 ? void 0 : _b2.removeEventListener("abort", onAbort);
             }
           }
         });
@@ -979,9 +979,9 @@ var require_websocket_factory = __commonJS({
         if (typeof globalThis !== "undefined" && typeof gt.WebSocket !== "undefined") {
           return { type: "native", wsConstructor: gt.WebSocket };
         }
-        const gl = typeof global !== "undefined" ? global : void 0;
-        if (gl && typeof gl.WebSocket !== "undefined") {
-          return { type: "native", wsConstructor: gl.WebSocket };
+        const gl2 = typeof global !== "undefined" ? global : void 0;
+        if (gl2 && typeof gl2.WebSocket !== "undefined") {
+          return { type: "native", wsConstructor: gl2.WebSocket };
         }
         if (typeof globalThis !== "undefined" && typeof gt.WebSocketPair !== "undefined" && typeof globalThis.WebSocket === "undefined") {
           return {
@@ -1161,23 +1161,23 @@ var require_serializer = __commonJS({
         }
       }
       _encodeBinaryUserBroadcastPush(message) {
-        var _a3, _b;
-        const userPayload = (_b = (_a3 = message.payload) === null || _a3 === void 0 ? void 0 : _a3.payload) !== null && _b !== void 0 ? _b : new ArrayBuffer(0);
+        var _a3, _b2;
+        const userPayload = (_b2 = (_a3 = message.payload) === null || _a3 === void 0 ? void 0 : _a3.payload) !== null && _b2 !== void 0 ? _b2 : new ArrayBuffer(0);
         return this._encodeUserBroadcastPush(message, this.BINARY_ENCODING, userPayload);
       }
       _encodeJsonUserBroadcastPush(message) {
-        var _a3, _b;
-        const userPayload = (_b = (_a3 = message.payload) === null || _a3 === void 0 ? void 0 : _a3.payload) !== null && _b !== void 0 ? _b : {};
+        var _a3, _b2;
+        const userPayload = (_b2 = (_a3 = message.payload) === null || _a3 === void 0 ? void 0 : _a3.payload) !== null && _b2 !== void 0 ? _b2 : {};
         const encoder = new TextEncoder();
         const encodedUserPayload = encoder.encode(JSON.stringify(userPayload)).buffer;
         return this._encodeUserBroadcastPush(message, this.JSON_ENCODING, encodedUserPayload);
       }
       _encodeUserBroadcastPush(message, encodingType, encodedPayload) {
-        var _a3, _b;
+        var _a3, _b2;
         const encoder = new TextEncoder();
         const topic = encoder.encode(message.topic);
         const ref = encoder.encode((_a3 = message.ref) !== null && _a3 !== void 0 ? _a3 : "");
-        const joinRef = encoder.encode((_b = message.join_ref) !== null && _b !== void 0 ? _b : "");
+        const joinRef = encoder.encode((_b2 = message.join_ref) !== null && _b2 !== void 0 ? _b2 : "");
         const userEvent = encoder.encode(message.payload.event);
         const rest = this.allowedMetadataKeys ? this._pick(message.payload, this.allowedMetadataKeys) : {};
         const metadata = encoder.encode(Object.keys(rest).length === 0 ? "" : JSON.stringify(rest));
@@ -1465,25 +1465,25 @@ var require_transformers = __commonJS({
 
 // ../../node_modules/.pnpm/@supabase+phoenix@0.4.5/node_modules/@supabase/phoenix/priv/static/phoenix.cjs.js
 var require_phoenix_cjs = __commonJS({
-  "../../node_modules/.pnpm/@supabase+phoenix@0.4.5/node_modules/@supabase/phoenix/priv/static/phoenix.cjs.js"(exports, module) {
+  "../../node_modules/.pnpm/@supabase+phoenix@0.4.5/node_modules/@supabase/phoenix/priv/static/phoenix.cjs.js"(exports, module4) {
     "use strict";
-    var __defProp2 = Object.defineProperty;
-    var __getOwnPropDesc2 = Object.getOwnPropertyDescriptor;
-    var __getOwnPropNames2 = Object.getOwnPropertyNames;
-    var __hasOwnProp2 = Object.prototype.hasOwnProperty;
+    var __defProp3 = Object.defineProperty;
+    var __getOwnPropDesc3 = Object.getOwnPropertyDescriptor;
+    var __getOwnPropNames3 = Object.getOwnPropertyNames;
+    var __hasOwnProp3 = Object.prototype.hasOwnProperty;
     var __export2 = (target, all) => {
       for (var name in all)
-        __defProp2(target, name, { get: all[name], enumerable: true });
+        __defProp3(target, name, { get: all[name], enumerable: true });
     };
-    var __copyProps2 = (to, from, except, desc) => {
+    var __copyProps3 = (to, from, except, desc) => {
       if (from && typeof from === "object" || typeof from === "function") {
-        for (let key of __getOwnPropNames2(from))
-          if (!__hasOwnProp2.call(to, key) && key !== except)
-            __defProp2(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc2(from, key)) || desc.enumerable });
+        for (let key of __getOwnPropNames3(from))
+          if (!__hasOwnProp3.call(to, key) && key !== except)
+            __defProp3(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc3(from, key)) || desc.enumerable });
       }
       return to;
     };
-    var __toCommonJS2 = (mod) => __copyProps2(__defProp2({}, "__esModule", { value: true }), mod);
+    var __toCommonJS3 = (mod) => __copyProps3(__defProp3({}, "__esModule", { value: true }), mod);
     var phoenix_exports = {};
     __export2(phoenix_exports, {
       Channel: () => Channel,
@@ -1491,10 +1491,10 @@ var require_phoenix_cjs = __commonJS({
       Presence: () => Presence,
       Push: () => Push,
       Serializer: () => serializer_default,
-      Socket: () => Socket,
+      Socket: () => Socket2,
       Timer: () => Timer
     });
-    module.exports = __toCommonJS2(phoenix_exports);
+    module4.exports = __toCommonJS3(phoenix_exports);
     var closure = (value) => {
       if (typeof value === "function") {
         return (
@@ -1561,8 +1561,8 @@ var require_phoenix_cjs = __commonJS({
        * @param {() => Record<string, unknown>} payload - The payload, for example `{user_id: 123}`
        * @param {number} timeout - The push timeout in milliseconds
        */
-      constructor(channel, event, payload, timeout) {
-        this.channel = channel;
+      constructor(channel3, event, payload, timeout) {
+        this.channel = channel3;
         this.event = event;
         this.payload = payload || function() {
           return {};
@@ -2288,12 +2288,12 @@ var require_phoenix_cjs = __commonJS({
        * @param {Channel} channel - The Channel
        * @param {PresenceOptions} [opts] - The options, for example `{events: {state: "state", diff: "diff"}}`
        */
-      constructor(channel, opts = {}) {
+      constructor(channel3, opts = {}) {
         let events = opts.events || /** @type {PresenceEvents} */
         { state: "presence_state", diff: "presence_diff" };
         this.state = /* @__PURE__ */ Object.create(null);
         this.pendingDiffs = [];
-        this.channel = channel;
+        this.channel = channel3;
         this.joinRef = null;
         this.caller = {
           onJoin: function() {
@@ -2349,8 +2349,8 @@ var require_phoenix_cjs = __commonJS({
        *
        * @returns {T[]}
        */
-      list(by) {
-        return _Presence.list(this.state, by);
+      list(by2) {
+        return _Presence.list(this.state, by2);
       }
       inPendingSyncState() {
         return !this.joinRef || this.joinRef !== this.channel.joinRef();
@@ -2382,10 +2382,10 @@ var require_phoenix_cjs = __commonJS({
         this.map(newState, (key, newPresence) => {
           let currentPresence = state[key];
           if (currentPresence) {
-            let newRefs = newPresence.metas.map((m) => m.phx_ref);
-            let curRefs = currentPresence.metas.map((m) => m.phx_ref);
-            let joinedMetas = newPresence.metas.filter((m) => curRefs.indexOf(m.phx_ref) < 0);
-            let leftMetas = currentPresence.metas.filter((m) => newRefs.indexOf(m.phx_ref) < 0);
+            let newRefs = newPresence.metas.map((m2) => m2.phx_ref);
+            let curRefs = currentPresence.metas.map((m2) => m2.phx_ref);
+            let joinedMetas = newPresence.metas.filter((m2) => curRefs.indexOf(m2.phx_ref) < 0);
+            let leftMetas = currentPresence.metas.filter((m2) => newRefs.indexOf(m2.phx_ref) < 0);
             if (joinedMetas.length > 0) {
               joins[key] = newPresence;
               joins[key].metas = joinedMetas;
@@ -2429,8 +2429,8 @@ var require_phoenix_cjs = __commonJS({
           let currentPresence = state[key];
           state[key] = this.clone(newPresence);
           if (currentPresence) {
-            let joinedRefs = state[key].metas.map((m) => m.phx_ref);
-            let curMetas = currentPresence.metas.filter((m) => joinedRefs.indexOf(m.phx_ref) < 0);
+            let joinedRefs = state[key].metas.map((m2) => m2.phx_ref);
+            let curMetas = currentPresence.metas.filter((m2) => joinedRefs.indexOf(m2.phx_ref) < 0);
             state[key].metas.unshift(...curMetas);
           }
           onJoin(key, currentPresence, newPresence);
@@ -2440,9 +2440,9 @@ var require_phoenix_cjs = __commonJS({
           if (!currentPresence) {
             return;
           }
-          let refsToRemove = leftPresence.metas.map((m) => m.phx_ref);
-          currentPresence.metas = currentPresence.metas.filter((p) => {
-            return refsToRemove.indexOf(p.phx_ref) < 0;
+          let refsToRemove = leftPresence.metas.map((m2) => m2.phx_ref);
+          currentPresence.metas = currentPresence.metas.filter((p2) => {
+            return refsToRemove.indexOf(p2.phx_ref) < 0;
           });
           onLeave(key, currentPresence, leftPresence);
           if (currentPresence.metas.length === 0) {
@@ -2639,7 +2639,7 @@ var require_phoenix_cjs = __commonJS({
         return { join_ref: null, ref: null, topic, event, payload: data };
       }
     };
-    var Socket = class {
+    var Socket2 = class {
       /** Initializes the Socket *
        *
        * For IE8 support use an ES5-shim (https://github.com/es-shims/es5-shim)
@@ -2960,7 +2960,7 @@ var require_phoenix_cjs = __commonJS({
         this.conn.binaryType = this.binaryType;
         this.conn.timeout = this.longpollerTimeout;
         this.conn.onopen = () => this.onConnOpen();
-        this.conn.onerror = (error62) => this.onConnError(error62);
+        this.conn.onerror = (error63) => this.onConnError(error63);
         this.conn.onmessage = (event) => this.onConnMessage(event);
         this.conn.onclose = (event) => this.onConnClose(event);
       }
@@ -3123,13 +3123,13 @@ var require_phoenix_cjs = __commonJS({
        * @private
        * @param {Event} error
        */
-      onConnError(error62) {
-        if (this.hasLogger()) this.log("transport", "error", error62);
+      onConnError(error63) {
+        if (this.hasLogger()) this.log("transport", "error", error63);
         let transportBefore = this.transport;
         let establishedBefore = this.establishedConnections;
-        this.triggerStateCallbacks("error", error62, transportBefore, establishedBefore);
+        this.triggerStateCallbacks("error", error63, transportBefore, establishedBefore);
         if (transportBefore === this.transport || establishedBefore > 0) {
-          this.triggerChanError(error62);
+          this.triggerChanError(error63);
         }
       }
       /**
@@ -3137,9 +3137,9 @@ var require_phoenix_cjs = __commonJS({
        * @param {unknown} [reason] underlying close/error event forwarded to channel error listeners
        */
       triggerChanError(reason) {
-        this.channels.forEach((channel) => {
-          if (!(channel.isErrored() || channel.isLeaving() || channel.isClosed())) {
-            channel.trigger(CHANNEL_EVENTS.error, reason);
+        this.channels.forEach((channel3) => {
+          if (!(channel3.isErrored() || channel3.isLeaving() || channel3.isClosed())) {
+            channel3.trigger(CHANNEL_EVENTS.error, reason);
           }
         });
       }
@@ -3168,9 +3168,9 @@ var require_phoenix_cjs = __commonJS({
        *
        * @param {Channel} channel
        */
-      remove(channel) {
-        this.off(channel.stateChangeRefs);
-        this.channels = this.channels.filter((c) => c !== channel);
+      remove(channel3) {
+        this.off(channel3.stateChangeRefs);
+        this.channels = this.channels.filter((c5) => c5 !== channel3);
       }
       /**
        * Removes `onOpen`, `onClose`, `onError,` and `onMessage` registrations.
@@ -3275,11 +3275,11 @@ var require_phoenix_cjs = __commonJS({
           }
           if (this.hasLogger()) this.log("receive", `${payload.status || ""} ${topic} ${event} ${ref && "(" + ref + ")" || ""}`.trim(), payload);
           for (let i = 0; i < this.channels.length; i++) {
-            const channel = this.channels[i];
-            if (!channel.isMember(topic, event, payload, join_ref)) {
+            const channel3 = this.channels[i];
+            if (!channel3.isMember(topic, event, payload, join_ref)) {
               continue;
             }
-            channel.trigger(event, payload, ref, join_ref);
+            channel3.trigger(event, payload, ref, join_ref);
           }
           this.triggerStateCallbacks("message", msg);
         });
@@ -3305,7 +3305,7 @@ var require_phoenix_cjs = __commonJS({
         }
       }
       leaveOpenTopic(topic) {
-        let dupChannel = this.channels.find((c) => c.topic === topic && (c.isJoined() || c.isJoining()));
+        let dupChannel = this.channels.find((c5) => c5.topic === topic && (c5.isJoined() || c5.isJoining()));
         if (dupChannel) {
           if (this.hasLogger()) this.log("transport", `leaving duplicate topic "${topic}"`);
           dupChannel.leave();
@@ -3322,19 +3322,19 @@ var require_presenceAdapter = __commonJS({
     Object.defineProperty(exports, "__esModule", { value: true });
     var phoenix_1 = require_phoenix_cjs();
     var PresenceAdapter = class _PresenceAdapter {
-      constructor(channel, opts) {
+      constructor(channel3, opts) {
         const phoenixOptions = phoenixPresenceOptions(opts);
-        this.presence = new phoenix_1.Presence(channel.getChannel(), phoenixOptions);
+        this.presence = new phoenix_1.Presence(channel3.getChannel(), phoenixOptions);
         this.presence.onJoin((key, currentPresence, newPresence) => {
           const onJoinPayload = _PresenceAdapter.onJoinPayload(key, currentPresence, newPresence);
-          channel.getChannel().trigger("presence", onJoinPayload);
+          channel3.getChannel().trigger("presence", onJoinPayload);
         });
         this.presence.onLeave((key, currentPresence, leftPresence) => {
           const onLeavePayload = _PresenceAdapter.onLeavePayload(key, currentPresence, leftPresence);
-          channel.getChannel().trigger("presence", onLeavePayload);
+          channel3.getChannel().trigger("presence", onLeavePayload);
         });
         this.presence.onSync(() => {
-          channel.getChannel().trigger("presence", { event: "sync" });
+          channel3.getChannel().trigger("presence", { event: "sync" });
         });
       }
       get state() {
@@ -3450,8 +3450,8 @@ var require_RealtimePresence = __commonJS({
        * })
        * ```
        */
-      constructor(channel, opts) {
-        this.channel = channel;
+      constructor(channel3, opts) {
+        this.channel = channel3;
         this.presenceAdapter = new presenceAdapter_1.default(this.channel.channelAdapter, opts);
       }
     };
@@ -3537,7 +3537,7 @@ var require_channelAdapter = __commonJS({
         let push;
         try {
           push = this.channel.push(event, payload, timeout);
-        } catch (error62) {
+        } catch (error63) {
           throw new Error(`tried to push '${event}' to '${this.channel.topic}' before joining. Use channel.subscribe() before pushing events`);
         }
         if (this.channel.pushBuffer.length > constants_1.MAX_PUSH_BUFFER_SIZE) {
@@ -3808,7 +3808,7 @@ var require_RealtimeChannel = __commonJS({
        * ```
        */
       constructor(topic, params = { config: {} }, socket) {
-        var _a3, _b;
+        var _a3, _b2;
         this.topic = topic;
         this.params = params;
         this.socket = socket;
@@ -3827,7 +3827,7 @@ var require_RealtimeChannel = __commonJS({
         this._updateFilterTransform();
         this.broadcastEndpointURL = (0, transformers_1.httpEndpointURL)(this.socket.socketAdapter.endPointURL());
         this.private = this.params.config.private || false;
-        if (!this.private && ((_b = (_a3 = this.params.config) === null || _a3 === void 0 ? void 0 : _a3.broadcast) === null || _b === void 0 ? void 0 : _b.replay)) {
+        if (!this.private && ((_b2 = (_a3 = this.params.config) === null || _a3 === void 0 ? void 0 : _a3.broadcast) === null || _b2 === void 0 ? void 0 : _b2.replay)) {
           throw new Error(`tried to use replay on public channel '${this.topic}'. It must be a private channel.`);
         }
       }
@@ -3851,14 +3851,14 @@ var require_RealtimeChannel = __commonJS({
        * ```
        */
       subscribe(callback, timeout = this.timeout) {
-        var _a3, _b, _c, _d;
+        var _a3, _b2, _c2, _d;
         if (!this.socket.isConnected()) {
           this.socket.connect();
         }
         if (this.channelAdapter.isClosed()) {
           const { config: { broadcast, presence, private: isPrivate, postgres_changes_options } } = this.params;
-          const postgres_changes = (_b = (_a3 = this.bindings.postgres_changes) === null || _a3 === void 0 ? void 0 : _a3.map((r) => r.filter)) !== null && _b !== void 0 ? _b : [];
-          const presence_enabled = !!this.bindings[REALTIME_LISTEN_TYPES.PRESENCE] && this.bindings[REALTIME_LISTEN_TYPES.PRESENCE].length > 0 || ((_c = this.params.config.presence) === null || _c === void 0 ? void 0 : _c.enabled) === true;
+          const postgres_changes = (_b2 = (_a3 = this.bindings.postgres_changes) === null || _a3 === void 0 ? void 0 : _a3.map((r) => r.filter)) !== null && _b2 !== void 0 ? _b2 : [];
+          const presence_enabled = !!this.bindings[REALTIME_LISTEN_TYPES.PRESENCE] && this.bindings[REALTIME_LISTEN_TYPES.PRESENCE].length > 0 || ((_c2 = this.params.config.presence) === null || _c2 === void 0 ? void 0 : _c2.enabled) === true;
           const accessTokenPayload = {};
           const config2 = Object.assign({ broadcast, presence: Object.assign(Object.assign({}, presence), { enabled: presence_enabled }), postgres_changes, private: isPrivate }, postgres_changes_options ? { postgres_changes_options } : {});
           if (this.socket.accessTokenValue) {
@@ -3880,10 +3880,10 @@ var require_RealtimeChannel = __commonJS({
               return;
             }
             this._updatePostgresBindings(postgres_changes2, callback);
-          }).receive("error", (error62) => {
+          }).receive("error", (error63) => {
             this.state = constants_1.CHANNEL_STATES.errored;
-            const message = Object.values(error62).join(", ") || "error";
-            callback === null || callback === void 0 ? void 0 : callback(REALTIME_SUBSCRIBE_STATES.CHANNEL_ERROR, new Error(message, { cause: error62 }));
+            const message = Object.values(error63).join(", ") || "error";
+            callback === null || callback === void 0 ? void 0 : callback(REALTIME_SUBSCRIBE_STATES.CHANNEL_ERROR, new Error(message, { cause: error63 }));
           }).receive("timeout", () => {
             callback === null || callback === void 0 ? void 0 : callback(REALTIME_SUBSCRIBE_STATES.TIMED_OUT);
           });
@@ -4186,7 +4186,7 @@ var require_RealtimeChannel = __commonJS({
         try {
           const errorBody = await response.json();
           errorMessage = errorBody.error || errorBody.message || errorMessage;
-        } catch (_b) {
+        } catch (_b2) {
         }
         return Promise.reject(new Error(errorMessage));
       }
@@ -4240,7 +4240,7 @@ var require_RealtimeChannel = __commonJS({
        * ```
        */
       async send(args, opts = {}) {
-        var _a3, _b;
+        var _a3, _b2;
         if (args.type === "broadcast" && args.persist && (!this.private || this.socket.vsn === constants_1.VSN_1_0_0)) {
           const persistError = this.private ? "Realtime send() cannot store a message with protocol 1.0.0. Use httpSend() or connect with vsn 2.0.0." : "Realtime send() cannot store a message on a public channel.";
           if (this.socket.hasLogger()) {
@@ -4290,25 +4290,25 @@ var require_RealtimeChannel = __commonJS({
           };
           try {
             const response = await this._fetchWithTimeout(this.broadcastEndpointURL, options, (_a3 = opts.timeout) !== null && _a3 !== void 0 ? _a3 : this.timeout);
-            await ((_b = response.body) === null || _b === void 0 ? void 0 : _b.cancel());
+            await ((_b2 = response.body) === null || _b2 === void 0 ? void 0 : _b2.cancel());
             return response.ok ? "ok" : "error";
-          } catch (error62) {
-            if (error62 instanceof Error && error62.name === "AbortError") {
+          } catch (error63) {
+            if (error63 instanceof Error && error63.name === "AbortError") {
               return "timed out";
             } else {
               return "error";
             }
           }
         } else {
-          return new Promise((resolve) => {
-            var _a4, _b2, _c;
+          return new Promise((resolve2) => {
+            var _a4, _b3, _c2;
             const push = this.channelAdapter.push(args.type, args, opts.timeout || this.timeout);
-            if (args.type === "broadcast" && !((_c = (_b2 = (_a4 = this.params) === null || _a4 === void 0 ? void 0 : _a4.config) === null || _b2 === void 0 ? void 0 : _b2.broadcast) === null || _c === void 0 ? void 0 : _c.ack)) {
-              resolve("ok");
+            if (args.type === "broadcast" && !((_c2 = (_b3 = (_a4 = this.params) === null || _a4 === void 0 ? void 0 : _a4.config) === null || _b3 === void 0 ? void 0 : _b3.broadcast) === null || _c2 === void 0 ? void 0 : _c2.ack)) {
+              resolve2("ok");
             }
-            push.receive("ok", () => resolve("ok"));
-            push.receive("error", (response) => resolve(args.persist && typeof (response === null || response === void 0 ? void 0 : response.error) === "string" ? response.error : "error"));
-            push.receive("timeout", () => resolve("timed out"));
+            push.receive("ok", () => resolve2("ok"));
+            push.receive("error", (response) => resolve2(args.persist && typeof (response === null || response === void 0 ? void 0 : response.error) === "string" ? response.error : "error"));
+            push.receive("timeout", () => resolve2("timed out"));
           });
         }
       }
@@ -4333,8 +4333,8 @@ var require_RealtimeChannel = __commonJS({
        * @category Realtime
        */
       async unsubscribe(timeout = this.timeout) {
-        return new Promise((resolve) => {
-          this.channelAdapter.unsubscribe(timeout).receive("ok", () => resolve("ok")).receive("timeout", () => resolve("timed out")).receive("error", () => resolve("error"));
+        return new Promise((resolve2) => {
+          this.channelAdapter.unsubscribe(timeout).receive("ok", () => resolve2("ok")).receive("timeout", () => resolve2("timed out")).receive("error", () => resolve2("error"));
         });
       }
       /**
@@ -4402,7 +4402,7 @@ var require_RealtimeChannel = __commonJS({
       /** @internal */
       _updateFilterMessage() {
         this.channelAdapter.updateFilterBindings((binding, payload, ref) => {
-          var _a3, _b, _c, _d, _e, _f, _g;
+          var _a3, _b2, _c2, _d, _e, _f, _g;
           const typeLower = binding.event.toLocaleLowerCase();
           if (this._notThisChannelEvent(typeLower, ref)) {
             return false;
@@ -4414,8 +4414,8 @@ var require_RealtimeChannel = __commonJS({
           if (["broadcast", "presence", "postgres_changes"].includes(typeLower)) {
             if ("id" in bind) {
               const bindId = bind.id;
-              const bindEvent = (_b = bind.filter) === null || _b === void 0 ? void 0 : _b.event;
-              return bindId && ((_c = payload.ids) === null || _c === void 0 ? void 0 : _c.includes(bindId)) && (bindEvent === "*" || (bindEvent === null || bindEvent === void 0 ? void 0 : bindEvent.toLocaleLowerCase()) === ((_d = payload.data) === null || _d === void 0 ? void 0 : _d.type.toLocaleLowerCase()));
+              const bindEvent = (_b2 = bind.filter) === null || _b2 === void 0 ? void 0 : _b2.event;
+              return bindId && ((_c2 = payload.ids) === null || _c2 === void 0 ? void 0 : _c2.includes(bindId)) && (bindEvent === "*" || (bindEvent === null || bindEvent === void 0 ? void 0 : bindEvent.toLocaleLowerCase()) === ((_d = payload.data) === null || _d === void 0 ? void 0 : _d.type.toLocaleLowerCase()));
             } else {
               const bindEvent = (_f = (_e = bind === null || bind === void 0 ? void 0 : bind.filter) === null || _e === void 0 ? void 0 : _e.event) === null || _f === void 0 ? void 0 : _f.toLocaleLowerCase();
               return bindEvent === "*" || bindEvent === ((_g = payload === null || payload === void 0 ? void 0 : payload.event) === null || _g === void 0 ? void 0 : _g.toLocaleLowerCase());
@@ -4427,8 +4427,8 @@ var require_RealtimeChannel = __commonJS({
       }
       /** @internal */
       _notThisChannelEvent(event, ref) {
-        const { close, error: error62, leave, join } = constants_1.CHANNEL_EVENTS;
-        const events = [close, error62, leave, join];
+        const { close: close2, error: error63, leave, join: join4 } = constants_1.CHANNEL_EVENTS;
+        const events = [close2, error63, leave, join4];
         return ref && events.includes(event) && ref !== this.joinPush.ref;
       }
       /** @internal */
@@ -4476,11 +4476,11 @@ var require_RealtimeChannel = __commonJS({
        * subscription.
        * @internal
        */
-      static isSamePostgresFilter(a, b) {
-        var _a3, _b, _c, _d;
-        const selectA = (_b = (_a3 = a === null || a === void 0 ? void 0 : a.select) === null || _a3 === void 0 ? void 0 : _a3.join()) !== null && _b !== void 0 ? _b : void 0;
-        const selectB = (_d = (_c = b === null || b === void 0 ? void 0 : b.select) === null || _c === void 0 ? void 0 : _c.join()) !== null && _d !== void 0 ? _d : void 0;
-        return (a === null || a === void 0 ? void 0 : a.event) === (b === null || b === void 0 ? void 0 : b.event) && _RealtimeChannel.isFilterValueEqual(a === null || a === void 0 ? void 0 : a.schema, b === null || b === void 0 ? void 0 : b.schema) && _RealtimeChannel.isFilterValueEqual(a === null || a === void 0 ? void 0 : a.table, b === null || b === void 0 ? void 0 : b.table) && _RealtimeChannel.isFilterValueEqual(a === null || a === void 0 ? void 0 : a.filter, b === null || b === void 0 ? void 0 : b.filter) && selectA === selectB;
+      static isSamePostgresFilter(a, b2) {
+        var _a3, _b2, _c2, _d;
+        const selectA = (_b2 = (_a3 = a === null || a === void 0 ? void 0 : a.select) === null || _a3 === void 0 ? void 0 : _a3.join()) !== null && _b2 !== void 0 ? _b2 : void 0;
+        const selectB = (_d = (_c2 = b2 === null || b2 === void 0 ? void 0 : b2.select) === null || _c2 === void 0 ? void 0 : _c2.join()) !== null && _d !== void 0 ? _d : void 0;
+        return (a === null || a === void 0 ? void 0 : a.event) === (b2 === null || b2 === void 0 ? void 0 : b2.event) && _RealtimeChannel.isFilterValueEqual(a === null || a === void 0 ? void 0 : a.schema, b2 === null || b2 === void 0 ? void 0 : b2.schema) && _RealtimeChannel.isFilterValueEqual(a === null || a === void 0 ? void 0 : a.table, b2 === null || b2 === void 0 ? void 0 : b2.table) && _RealtimeChannel.isFilterValueEqual(a === null || a === void 0 ? void 0 : a.filter, b2 === null || b2 === void 0 ? void 0 : b2.filter) && selectA === selectB;
       }
       /** @internal */
       _getPayloadRecords(payload) {
@@ -4561,11 +4561,11 @@ var require_socketAdapter = __commonJS({
         this.socket.connect();
       }
       disconnect(callback, code, reason, timeout = 1e4) {
-        return new Promise((resolve) => {
-          setTimeout(() => resolve("timeout"), timeout);
+        return new Promise((resolve2) => {
+          setTimeout(() => resolve2("timeout"), timeout);
           this.socket.disconnect(() => {
             callback();
-            resolve("ok");
+            resolve2("ok");
           }, code, reason);
         });
       }
@@ -4819,8 +4819,8 @@ var require_RealtimeClient = __commonJS({
         this._setupConnectionHandlers();
         try {
           this.socketAdapter.connect();
-        } catch (error62) {
-          const errorMessage = error62.message;
+        } catch (error63) {
+          const errorMessage = error63.message;
           throw new Error(`WebSocket not available: ${errorMessage}`);
         }
         this._handleNodeJsRaceCondition();
@@ -4866,10 +4866,10 @@ var require_RealtimeClient = __commonJS({
        *
        * @category Realtime
        */
-      async removeChannel(channel) {
-        const status = await channel.unsubscribe();
+      async removeChannel(channel3) {
+        const status = await channel3.unsubscribe();
         if (status === "ok") {
-          channel.teardown();
+          channel3.teardown();
         }
         return status;
       }
@@ -4879,9 +4879,9 @@ var require_RealtimeClient = __commonJS({
        * @category Realtime
        */
       async removeAllChannels() {
-        const promises = this.channels.map(async (channel) => {
-          const result2 = await channel.unsubscribe();
-          channel.teardown();
+        const promises = this.channels.map(async (channel3) => {
+          const result2 = await channel3.unsubscribe();
+          channel3.teardown();
           return result2;
         });
         const result = await Promise.all(promises);
@@ -4949,7 +4949,7 @@ var require_RealtimeClient = __commonJS({
        */
       channel(topic, params = { config: {} }) {
         const realtimeTopic = `realtime:${topic}`;
-        const exists = this.getChannels().find((c) => c.topic === realtimeTopic);
+        const exists = this.getChannels().find((c5) => c5.topic === realtimeTopic);
         if (!exists) {
           const chan = new RealtimeChannel_1.default(`realtime:${topic}`, params, this);
           this._cancelPendingDisconnect();
@@ -5053,8 +5053,8 @@ var require_RealtimeClient = __commonJS({
        *
        * @internal
        */
-      _remove(channel) {
-        this.channels = this.channels.filter((c) => c.topic !== channel.topic);
+      _remove(channel3) {
+        this.channels = this.channels.filter((c5) => c5.topic !== channel3.topic);
         if (this.channels.length === 0) {
           this.log("transport", "no channels remaining, scheduling disconnect");
           this._schedulePendingDisconnect();
@@ -5115,14 +5115,14 @@ var require_RealtimeClient = __commonJS({
         }
         if (this.accessTokenValue != tokenToSend) {
           this.accessTokenValue = tokenToSend;
-          this.channels.forEach((channel) => {
+          this.channels.forEach((channel3) => {
             const payload = {
               access_token: tokenToSend,
               version: constants_1.DEFAULT_VERSION
             };
-            channel.updateJoinPayload(payload);
-            if (channel.joinedOnce && channel.channelAdapter.isJoined()) {
-              channel.channelAdapter.push(constants_1.CHANNEL_EVENTS.access_token, {
+            channel3.updateJoinPayload(payload);
+            if (channel3.joinedOnce && channel3.channelAdapter.isJoined()) {
+              channel3.channelAdapter.push(constants_1.CHANNEL_EVENTS.access_token, {
                 access_token: tokenToSend
               });
             }
@@ -5142,10 +5142,10 @@ var require_RealtimeClient = __commonJS({
        * Safely call setAuth with standardized error handling
        * @internal
        */
-      _setAuthSafely(context = "general") {
+      _setAuthSafely(context2 = "general") {
         if (!this._isManualToken()) {
           this.setAuth().catch((e) => {
-            this.log("error", `Error setting auth in ${context}`, e);
+            this.log("error", `Error setting auth in ${context2}`, e);
           });
         }
       }
@@ -5197,8 +5197,8 @@ var require_RealtimeClient = __commonJS({
         }
         const objectUrl = this._workerObjectUrl(this.workerUrl);
         this.workerRef = new Worker(objectUrl);
-        this.workerRef.onerror = (error62) => {
-          this.log("worker", "worker error", error62.message);
+        this.workerRef.onerror = (error63) => {
+          this.log("worker", "worker error", error63.message);
           this._terminateWorker();
           this.disconnect();
         };
@@ -5239,11 +5239,11 @@ var require_RealtimeClient = __commonJS({
        * @internal
        */
       _initializeOptions(options) {
-        var _a3, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m;
+        var _a3, _b2, _c2, _d, _e, _f, _g, _h, _j, _k, _l, _m2;
         this.worker = (_a3 = options === null || options === void 0 ? void 0 : options.worker) !== null && _a3 !== void 0 ? _a3 : false;
-        this.accessToken = (_b = options === null || options === void 0 ? void 0 : options.accessToken) !== null && _b !== void 0 ? _b : null;
+        this.accessToken = (_b2 = options === null || options === void 0 ? void 0 : options.accessToken) !== null && _b2 !== void 0 ? _b2 : null;
         const result = {};
-        result.timeout = (_c = options === null || options === void 0 ? void 0 : options.timeout) !== null && _c !== void 0 ? _c : constants_1.DEFAULT_TIMEOUT;
+        result.timeout = (_c2 = options === null || options === void 0 ? void 0 : options.timeout) !== null && _c2 !== void 0 ? _c2 : constants_1.DEFAULT_TIMEOUT;
         result.heartbeatIntervalMs = (_d = options === null || options === void 0 ? void 0 : options.heartbeatIntervalMs) !== null && _d !== void 0 ? _d : CONNECTION_TIMEOUTS.HEARTBEAT_INTERVAL;
         this._disconnectOnEmptyChannelsAfterMs = (_e = options === null || options === void 0 ? void 0 : options.disconnectOnEmptyChannelsAfterMs) !== null && _e !== void 0 ? _e : 2 * ((_f = options === null || options === void 0 ? void 0 : options.heartbeatIntervalMs) !== null && _f !== void 0 ? _f : CONNECTION_TIMEOUTS.HEARTBEAT_INTERVAL);
         result.transport = (_g = options === null || options === void 0 ? void 0 : options.transport) !== null && _g !== void 0 ? _g : websocket_factory_1.default.getWebSocketConstructor();
@@ -5275,7 +5275,7 @@ var require_RealtimeClient = __commonJS({
         }
         result.vsn = vsn;
         result.encode = (_l = options === null || options === void 0 ? void 0 : options.encode) !== null && _l !== void 0 ? _l : defaultEncode;
-        result.decode = (_m = options === null || options === void 0 ? void 0 : options.decode) !== null && _m !== void 0 ? _m : defaultDecode;
+        result.decode = (_m2 = options === null || options === void 0 ? void 0 : options.decode) !== null && _m2 !== void 0 ? _m2 : defaultDecode;
         result.beforeReconnect = this._reconnectAuth.bind(this);
         if ((options === null || options === void 0 ? void 0 : options.logLevel) || (options === null || options === void 0 ? void 0 : options.log_level)) {
           this.logLevel = options.logLevel || options.log_level;
@@ -5417,8 +5417,8 @@ var require_errors = __commonJS({
       }
     };
     exports.AuthError = AuthError;
-    function isAuthError(error62) {
-      return typeof error62 === "object" && error62 !== null && "__isAuthError" in error62;
+    function isAuthError(error63) {
+      return typeof error63 === "object" && error63 !== null && "__isAuthError" in error63;
     }
     var AuthApiError = class extends AuthError {
       constructor(message, status, code) {
@@ -5429,8 +5429,8 @@ var require_errors = __commonJS({
       }
     };
     exports.AuthApiError = AuthApiError;
-    function isAuthApiError(error62) {
-      return isAuthError(error62) && error62.name === "AuthApiError";
+    function isAuthApiError(error63) {
+      return isAuthError(error63) && error63.name === "AuthApiError";
     }
     var AuthUnknownError = class extends AuthError {
       constructor(message, originalError) {
@@ -5454,8 +5454,8 @@ var require_errors = __commonJS({
       }
     };
     exports.AuthSessionMissingError = AuthSessionMissingError;
-    function isAuthSessionMissingError(error62) {
-      return isAuthError(error62) && error62.name === "AuthSessionMissingError";
+    function isAuthSessionMissingError(error63) {
+      return isAuthError(error63) && error63.name === "AuthSessionMissingError";
     }
     var AuthInvalidTokenResponseError = class extends CustomAuthError {
       constructor() {
@@ -5480,8 +5480,8 @@ var require_errors = __commonJS({
       }
     };
     exports.AuthImplicitGrantRedirectError = AuthImplicitGrantRedirectError;
-    function isAuthImplicitGrantRedirectError(error62) {
-      return isAuthError(error62) && error62.name === "AuthImplicitGrantRedirectError";
+    function isAuthImplicitGrantRedirectError(error63) {
+      return isAuthError(error63) && error63.name === "AuthImplicitGrantRedirectError";
     }
     var AuthPKCEGrantCodeExchangeError = class extends CustomAuthError {
       constructor(message, details = null) {
@@ -5500,8 +5500,8 @@ var require_errors = __commonJS({
       }
     };
     exports.AuthPKCECodeVerifierMissingError = AuthPKCECodeVerifierMissingError;
-    function isAuthPKCECodeVerifierMissingError(error62) {
-      return isAuthError(error62) && error62.name === "AuthPKCECodeVerifierMissingError";
+    function isAuthPKCECodeVerifierMissingError(error63) {
+      return isAuthError(error63) && error63.name === "AuthPKCECodeVerifierMissingError";
     }
     var AuthRetryableFetchError = class extends CustomAuthError {
       constructor(message, status) {
@@ -5509,8 +5509,8 @@ var require_errors = __commonJS({
       }
     };
     exports.AuthRetryableFetchError = AuthRetryableFetchError;
-    function isAuthRetryableFetchError(error62) {
-      return isAuthError(error62) && error62.name === "AuthRetryableFetchError";
+    function isAuthRetryableFetchError(error63) {
+      return isAuthError(error63) && error63.name === "AuthRetryableFetchError";
     }
     var AuthRefreshDiscardedError = class extends CustomAuthError {
       constructor(message = "Refresh result discarded: session state changed mid-flight (e.g., concurrent signOut)") {
@@ -5518,8 +5518,8 @@ var require_errors = __commonJS({
       }
     };
     exports.AuthRefreshDiscardedError = AuthRefreshDiscardedError;
-    function isAuthRefreshDiscardedError(error62) {
-      return isAuthError(error62) && error62.name === "AuthRefreshDiscardedError";
+    function isAuthRefreshDiscardedError(error63) {
+      return isAuthError(error63) && error63.name === "AuthRefreshDiscardedError";
     }
     var AuthWeakPasswordError = class extends CustomAuthError {
       constructor(message, status, reasons) {
@@ -5531,8 +5531,8 @@ var require_errors = __commonJS({
       }
     };
     exports.AuthWeakPasswordError = AuthWeakPasswordError;
-    function isAuthWeakPasswordError(error62) {
-      return isAuthError(error62) && error62.name === "AuthWeakPasswordError";
+    function isAuthWeakPasswordError(error63) {
+      return isAuthError(error63) && error63.name === "AuthWeakPasswordError";
     }
     var AuthInvalidJwtError = class extends CustomAuthError {
       constructor(message) {
@@ -5573,13 +5573,13 @@ var require_base64url = __commonJS({
       }
       return charMap;
     })();
-    function byteToBase64URL(byte, state, emit) {
+    function byteToBase64URL(byte, state, emit2) {
       if (byte !== null) {
         state.queue = state.queue << 8 | byte;
         state.queuedBits += 8;
         while (state.queuedBits >= 6) {
           const pos = state.queue >> state.queuedBits - 6 & 63;
-          emit(TO_BASE64URL[pos]);
+          emit2(TO_BASE64URL[pos]);
           state.queuedBits -= 6;
         }
       } else if (state.queuedBits > 0) {
@@ -5587,18 +5587,18 @@ var require_base64url = __commonJS({
         state.queuedBits = 6;
         while (state.queuedBits >= 6) {
           const pos = state.queue >> state.queuedBits - 6 & 63;
-          emit(TO_BASE64URL[pos]);
+          emit2(TO_BASE64URL[pos]);
           state.queuedBits -= 6;
         }
       }
     }
-    function byteFromBase64URL(charCode, state, emit) {
+    function byteFromBase64URL(charCode, state, emit2) {
       const bits = FROM_BASE64URL[charCode];
       if (bits > -1) {
         state.queue = state.queue << 6 | bits;
         state.queuedBits += 6;
         while (state.queuedBits >= 8) {
-          emit(state.queue >> state.queuedBits - 8 & 255);
+          emit2(state.queue >> state.queuedBits - 8 & 255);
           state.queuedBits -= 8;
         }
       } else if (bits === -2) {
@@ -5637,29 +5637,29 @@ var require_base64url = __commonJS({
       }
       return conv.join("");
     }
-    function codepointToUTF8(codepoint, emit) {
+    function codepointToUTF8(codepoint, emit2) {
       if (codepoint <= 127) {
-        emit(codepoint);
+        emit2(codepoint);
         return;
       } else if (codepoint <= 2047) {
-        emit(192 | codepoint >> 6);
-        emit(128 | codepoint & 63);
+        emit2(192 | codepoint >> 6);
+        emit2(128 | codepoint & 63);
         return;
       } else if (codepoint <= 65535) {
-        emit(224 | codepoint >> 12);
-        emit(128 | codepoint >> 6 & 63);
-        emit(128 | codepoint & 63);
+        emit2(224 | codepoint >> 12);
+        emit2(128 | codepoint >> 6 & 63);
+        emit2(128 | codepoint & 63);
         return;
       } else if (codepoint <= 1114111) {
-        emit(240 | codepoint >> 18);
-        emit(128 | codepoint >> 12 & 63);
-        emit(128 | codepoint >> 6 & 63);
-        emit(128 | codepoint & 63);
+        emit2(240 | codepoint >> 18);
+        emit2(128 | codepoint >> 12 & 63);
+        emit2(128 | codepoint >> 6 & 63);
+        emit2(128 | codepoint & 63);
         return;
       }
       throw new Error(`Unrecognized Unicode codepoint: ${codepoint.toString(16)}`);
     }
-    function stringToUTF8(str2, emit) {
+    function stringToUTF8(str2, emit2) {
       for (let i = 0; i < str2.length; i += 1) {
         let codepoint = str2.charCodeAt(i);
         if (codepoint > 55295 && codepoint <= 56319) {
@@ -5668,13 +5668,13 @@ var require_base64url = __commonJS({
           codepoint = (lowSurrogate | highSurrogate2) + 65536;
           i += 1;
         }
-        codepointToUTF8(codepoint, emit);
+        codepointToUTF8(codepoint, emit2);
       }
     }
-    function stringFromUTF8(byte, state, emit) {
+    function stringFromUTF8(byte, state, emit2) {
       if (state.utf8seq === 0) {
         if (byte <= 127) {
-          emit(byte);
+          emit2(byte);
           return;
         }
         for (let leadingBit = 1; leadingBit < 6; leadingBit += 1) {
@@ -5700,7 +5700,7 @@ var require_base64url = __commonJS({
         state.codepoint = state.codepoint << 6 | byte & 63;
         state.utf8seq -= 1;
         if (state.utf8seq === 0) {
-          emit(state.codepoint);
+          emit2(state.codepoint);
         }
       }
     }
@@ -5773,8 +5773,8 @@ var require_helpers = __commonJS({
     function generateCallbackId() {
       return /* @__PURE__ */ Symbol("auth-callback");
     }
-    var isBrowser = () => typeof window !== "undefined" && typeof document !== "undefined";
-    exports.isBrowser = isBrowser;
+    var isBrowser2 = () => typeof window !== "undefined" && typeof document !== "undefined";
+    exports.isBrowser = isBrowser2;
     var localStorageWriteTests = {
       tested: false,
       writable: false
@@ -5938,7 +5938,7 @@ var require_helpers = __commonJS({
       const encodedData = encoder.encode(randomString2);
       const hash2 = await crypto.subtle.digest("SHA-256", encodedData);
       const bytes = new Uint8Array(hash2);
-      return Array.from(bytes).map((c) => String.fromCharCode(c)).join("");
+      return Array.from(bytes).map((c5) => String.fromCharCode(c5)).join("");
     }
     async function generatePKCEChallenge(verifier) {
       const hasCryptoSupport = typeof crypto !== "undefined" && typeof crypto.subtle !== "undefined" && typeof TextEncoder !== "undefined";
@@ -6198,25 +6198,25 @@ var require_fetch = __commonJS({
       529,
       530
     ];
-    async function handleError2(error62) {
+    async function handleError2(error63) {
       var _a3;
-      if (!(0, helpers_1.looksLikeFetchResponse)(error62)) {
-        throw new errors_1.AuthRetryableFetchError(_getErrorMessage2(error62), 0);
+      if (!(0, helpers_1.looksLikeFetchResponse)(error63)) {
+        throw new errors_1.AuthRetryableFetchError(_getErrorMessage2(error63), 0);
       }
       let data;
       try {
-        data = await error62.json();
+        data = await error63.json();
       } catch (e) {
-        if (NETWORK_ERROR_CODES.includes(error62.status)) {
-          throw new errors_1.AuthRetryableFetchError(error62.statusText || `HTTP ${error62.status}`, error62.status);
+        if (NETWORK_ERROR_CODES.includes(error63.status)) {
+          throw new errors_1.AuthRetryableFetchError(error63.statusText || `HTTP ${error63.status}`, error63.status);
         }
         throw new errors_1.AuthUnknownError(_getErrorMessage2(e), e);
       }
-      if (NETWORK_ERROR_CODES.includes(error62.status)) {
-        throw new errors_1.AuthRetryableFetchError(_getErrorMessage2(data), error62.status);
+      if (NETWORK_ERROR_CODES.includes(error63.status)) {
+        throw new errors_1.AuthRetryableFetchError(_getErrorMessage2(data), error63.status);
       }
       let errorCode = void 0;
-      const responseAPIVersion = (0, helpers_1.parseResponseAPIVersion)(error62);
+      const responseAPIVersion = (0, helpers_1.parseResponseAPIVersion)(error63);
       if (responseAPIVersion && responseAPIVersion.getTime() >= constants_1.API_VERSIONS["2024-01-01"].timestamp && typeof data === "object" && data && typeof data.code === "string") {
         errorCode = data.code;
       } else if (typeof data === "object" && data && typeof data.error_code === "string") {
@@ -6224,14 +6224,14 @@ var require_fetch = __commonJS({
       }
       if (!errorCode) {
         if (typeof data === "object" && data && typeof data.weak_password === "object" && data.weak_password && Array.isArray(data.weak_password.reasons) && data.weak_password.reasons.length && data.weak_password.reasons.reduce((a, i) => a && typeof i === "string", true)) {
-          throw new errors_1.AuthWeakPasswordError(_getErrorMessage2(data), error62.status, data.weak_password.reasons);
+          throw new errors_1.AuthWeakPasswordError(_getErrorMessage2(data), error63.status, data.weak_password.reasons);
         }
       } else if (errorCode === "weak_password") {
-        throw new errors_1.AuthWeakPasswordError(_getErrorMessage2(data), error62.status, ((_a3 = data.weak_password) === null || _a3 === void 0 ? void 0 : _a3.reasons) || []);
+        throw new errors_1.AuthWeakPasswordError(_getErrorMessage2(data), error63.status, ((_a3 = data.weak_password) === null || _a3 === void 0 ? void 0 : _a3.reasons) || []);
       } else if (errorCode === "session_not_found") {
         throw new errors_1.AuthSessionMissingError();
       }
-      throw new errors_1.AuthApiError(_getErrorMessage2(data), error62.status || 500, errorCode);
+      throw new errors_1.AuthApiError(_getErrorMessage2(data), error63.status || 500, errorCode);
     }
     var _getRequestParams2 = (method, options, parameters, body) => {
       const params = { method, headers: (options === null || options === void 0 ? void 0 : options.headers) || {} };
@@ -6251,11 +6251,11 @@ var require_fetch = __commonJS({
       if (options === null || options === void 0 ? void 0 : options.jwt) {
         headers["Authorization"] = `Bearer ${options.jwt}`;
       }
-      const qs = (_a3 = options === null || options === void 0 ? void 0 : options.query) !== null && _a3 !== void 0 ? _a3 : {};
+      const qs2 = (_a3 = options === null || options === void 0 ? void 0 : options.query) !== null && _a3 !== void 0 ? _a3 : {};
       if (options === null || options === void 0 ? void 0 : options.redirectTo) {
-        qs["redirect_to"] = options.redirectTo;
+        qs2["redirect_to"] = options.redirectTo;
       }
-      const queryString = Object.keys(qs).length ? "?" + new URLSearchParams(qs).toString() : "";
+      const queryString = Object.keys(qs2).length ? "?" + new URLSearchParams(qs2).toString() : "";
       const data = await _handleRequest2(fetcher, method, url2 + queryString, {
         headers,
         noResolveJson: options === null || options === void 0 ? void 0 : options.noResolveJson
@@ -6426,11 +6426,11 @@ var require_GoTrueAdminApi = __commonJS({
             noResolveJson: true
           });
           return { data: null, error: null };
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: null, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: null, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -6505,11 +6505,11 @@ var require_GoTrueAdminApi = __commonJS({
             redirectTo: options.redirectTo,
             xform: fetch_1._userResponse
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: { user: null }, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: { user: null }, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -6640,17 +6640,17 @@ var require_GoTrueAdminApi = __commonJS({
             xform: fetch_1._generateLinkResponse,
             redirectTo: options === null || options === void 0 ? void 0 : options.redirectTo
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
             return {
               data: {
                 properties: null,
                 user: null
               },
-              error: error62
+              error: error63
             };
           }
-          throw error62;
+          throw error63;
         }
       }
       // User Admin API
@@ -6741,11 +6741,11 @@ var require_GoTrueAdminApi = __commonJS({
             headers: this.headers,
             xform: fetch_1._userResponse
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: { user: null }, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: { user: null }, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -6774,15 +6774,15 @@ var require_GoTrueAdminApi = __commonJS({
        * ```
        */
       async listUsers(params) {
-        var _a3, _b, _c, _d, _e, _f, _g;
+        var _a3, _b2, _c2, _d, _e, _f, _g;
         try {
           const pagination = { nextPage: null, lastPage: 0, total: 0 };
           const response = await (0, fetch_1._request)(this.fetch, "GET", `${this.url}/admin/users`, {
             headers: this.headers,
             noResolveJson: true,
             query: {
-              page: (_b = (_a3 = params === null || params === void 0 ? void 0 : params.page) === null || _a3 === void 0 ? void 0 : _a3.toString()) !== null && _b !== void 0 ? _b : "",
-              per_page: (_d = (_c = params === null || params === void 0 ? void 0 : params.perPage) === null || _c === void 0 ? void 0 : _c.toString()) !== null && _d !== void 0 ? _d : ""
+              page: (_b2 = (_a3 = params === null || params === void 0 ? void 0 : params.page) === null || _a3 === void 0 ? void 0 : _a3.toString()) !== null && _b2 !== void 0 ? _b2 : "",
+              per_page: (_d = (_c2 = params === null || params === void 0 ? void 0 : params.perPage) === null || _c2 === void 0 ? void 0 : _c2.toString()) !== null && _d !== void 0 ? _d : ""
             },
             xform: fetch_1._noResolveJsonResponse
           });
@@ -6800,11 +6800,11 @@ var require_GoTrueAdminApi = __commonJS({
             pagination.total = parseInt(total);
           }
           return { data: Object.assign(Object.assign({}, users), pagination), error: null };
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: { users: [] }, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: { users: [] }, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -6876,11 +6876,11 @@ var require_GoTrueAdminApi = __commonJS({
             headers: this.headers,
             xform: fetch_1._userResponse
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: { user: null }, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: { user: null }, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -7035,11 +7035,11 @@ var require_GoTrueAdminApi = __commonJS({
             headers: this.headers,
             xform: fetch_1._userResponse
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: { user: null }, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: { user: null }, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -7086,9 +7086,9 @@ var require_GoTrueAdminApi = __commonJS({
       async deleteUser(id, shouldSoftDelete = false) {
         (0, helpers_1.validateUUID)(id);
         try {
-          const { data, error: error62 } = await this.getUserById(id);
-          if (error62) {
-            return { data: { user: null }, error: error62 };
+          const { data, error: error63 } = await this.getUserById(id);
+          if (error63) {
+            return { data: { user: null }, error: error63 };
           }
           await (0, fetch_1._request)(this.fetch, "DELETE", `${this.url}/admin/users/${id}`, {
             headers: this.headers,
@@ -7098,28 +7098,28 @@ var require_GoTrueAdminApi = __commonJS({
             noResolveJson: true
           });
           return { data, error: null };
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: { user: null }, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: { user: null }, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
       async _listFactors(params) {
         (0, helpers_1.validateUUID)(params.userId);
         try {
-          const { data, error: error62 } = await (0, fetch_1._request)(this.fetch, "GET", `${this.url}/admin/users/${params.userId}/factors`, {
+          const { data, error: error63 } = await (0, fetch_1._request)(this.fetch, "GET", `${this.url}/admin/users/${params.userId}/factors`, {
             headers: this.headers,
             xform: (factors) => {
               return { data: { factors }, error: null };
             }
           });
-          return { data, error: error62 };
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: null, error: error62 };
+          return { data, error: error63 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: null, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
       async _deleteFactor(params) {
@@ -7130,11 +7130,11 @@ var require_GoTrueAdminApi = __commonJS({
             headers: this.headers
           });
           return { data, error: null };
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: null, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: null, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -7144,15 +7144,15 @@ var require_GoTrueAdminApi = __commonJS({
        * This function should only be called on a server. Never expose your `service_role` key in the browser.
        */
       async _listOAuthClients(params) {
-        var _a3, _b, _c, _d, _e, _f, _g;
+        var _a3, _b2, _c2, _d, _e, _f, _g;
         try {
           const pagination = { nextPage: null, lastPage: 0, total: 0 };
           const response = await (0, fetch_1._request)(this.fetch, "GET", `${this.url}/admin/oauth/clients`, {
             headers: this.headers,
             noResolveJson: true,
             query: {
-              page: (_b = (_a3 = params === null || params === void 0 ? void 0 : params.page) === null || _a3 === void 0 ? void 0 : _a3.toString()) !== null && _b !== void 0 ? _b : "",
-              per_page: (_d = (_c = params === null || params === void 0 ? void 0 : params.perPage) === null || _c === void 0 ? void 0 : _c.toString()) !== null && _d !== void 0 ? _d : ""
+              page: (_b2 = (_a3 = params === null || params === void 0 ? void 0 : params.page) === null || _a3 === void 0 ? void 0 : _a3.toString()) !== null && _b2 !== void 0 ? _b2 : "",
+              per_page: (_d = (_c2 = params === null || params === void 0 ? void 0 : params.perPage) === null || _c2 === void 0 ? void 0 : _c2.toString()) !== null && _d !== void 0 ? _d : ""
             },
             xform: fetch_1._noResolveJsonResponse
           });
@@ -7170,11 +7170,11 @@ var require_GoTrueAdminApi = __commonJS({
             pagination.total = parseInt(total);
           }
           return { data: Object.assign(Object.assign({}, clients), pagination), error: null };
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: { clients: [] }, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: { clients: [] }, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -7192,11 +7192,11 @@ var require_GoTrueAdminApi = __commonJS({
               return { data: client, error: null };
             }
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: null, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: null, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -7213,11 +7213,11 @@ var require_GoTrueAdminApi = __commonJS({
               return { data: client, error: null };
             }
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: null, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: null, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -7235,11 +7235,11 @@ var require_GoTrueAdminApi = __commonJS({
               return { data: client, error: null };
             }
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: null, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: null, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -7255,11 +7255,11 @@ var require_GoTrueAdminApi = __commonJS({
             noResolveJson: true
           });
           return { data: null, error: null };
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: null, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: null, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -7276,11 +7276,11 @@ var require_GoTrueAdminApi = __commonJS({
               return { data: client, error: null };
             }
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: null, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: null, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -7302,11 +7302,11 @@ var require_GoTrueAdminApi = __commonJS({
               return { data: { providers: (_a3 = data === null || data === void 0 ? void 0 : data.providers) !== null && _a3 !== void 0 ? _a3 : [] }, error: null };
             }
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: { providers: [] }, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: { providers: [] }, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -7329,11 +7329,11 @@ var require_GoTrueAdminApi = __commonJS({
               return { data: provider, error: null };
             }
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: null, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: null, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -7349,11 +7349,11 @@ var require_GoTrueAdminApi = __commonJS({
               return { data: provider, error: null };
             }
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: null, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: null, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -7375,11 +7375,11 @@ var require_GoTrueAdminApi = __commonJS({
               return { data: provider, error: null };
             }
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: null, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: null, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -7394,11 +7394,11 @@ var require_GoTrueAdminApi = __commonJS({
             noResolveJson: true
           });
           return { data: null, error: null };
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: null, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: null, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -7410,11 +7410,11 @@ var require_GoTrueAdminApi = __commonJS({
         (0, helpers_1.validateUUID)(params.userId);
         try {
           return await (0, fetch_1._request)(this.fetch, "GET", `${this.url}/admin/users/${params.userId}/passkeys`, { headers: this.headers, xform: (data) => ({ data, error: null }) });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: null, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: null, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -7428,11 +7428,11 @@ var require_GoTrueAdminApi = __commonJS({
         try {
           await (0, fetch_1._request)(this.fetch, "DELETE", `${this.url}/admin/users/${params.userId}/passkeys/${params.passkeyId}`, { headers: this.headers, noResolveJson: true });
           return { data: null, error: null };
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: null, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: null, error: error63 };
           }
-          throw error62;
+          throw error63;
         }
       }
     };
@@ -7782,153 +7782,153 @@ var require_webauthn_errors = __commonJS({
       }
     };
     exports.WebAuthnUnknownError = WebAuthnUnknownError;
-    function isWebAuthnError(error62) {
-      return typeof error62 === "object" && error62 !== null && "__isWebAuthnError" in error62;
+    function isWebAuthnError(error63) {
+      return typeof error63 === "object" && error63 !== null && "__isWebAuthnError" in error63;
     }
-    function identifyRegistrationError({ error: error62, options }) {
-      var _a3, _b, _c;
+    function identifyRegistrationError({ error: error63, options }) {
+      var _a3, _b2, _c2;
       const { publicKey } = options;
       if (!publicKey) {
         throw Error("options was missing required publicKey property");
       }
-      if (error62.name === "AbortError") {
+      if (error63.name === "AbortError") {
         if (options.signal instanceof AbortSignal) {
           return new WebAuthnError({
             message: "Registration ceremony was sent an abort signal",
             code: "ERROR_CEREMONY_ABORTED",
-            cause: error62
+            cause: error63
           });
         }
-      } else if (error62.name === "ConstraintError") {
+      } else if (error63.name === "ConstraintError") {
         if (((_a3 = publicKey.authenticatorSelection) === null || _a3 === void 0 ? void 0 : _a3.requireResidentKey) === true) {
           return new WebAuthnError({
             message: "Discoverable credentials were required but no available authenticator supported it",
             code: "ERROR_AUTHENTICATOR_MISSING_DISCOVERABLE_CREDENTIAL_SUPPORT",
-            cause: error62
+            cause: error63
           });
         } else if (
           // @ts-ignore: `mediation` doesn't yet exist on CredentialCreationOptions but it's possible as of Sept 2024
-          options.mediation === "conditional" && ((_b = publicKey.authenticatorSelection) === null || _b === void 0 ? void 0 : _b.userVerification) === "required"
+          options.mediation === "conditional" && ((_b2 = publicKey.authenticatorSelection) === null || _b2 === void 0 ? void 0 : _b2.userVerification) === "required"
         ) {
           return new WebAuthnError({
             message: "User verification was required during automatic registration but it could not be performed",
             code: "ERROR_AUTO_REGISTER_USER_VERIFICATION_FAILURE",
-            cause: error62
+            cause: error63
           });
-        } else if (((_c = publicKey.authenticatorSelection) === null || _c === void 0 ? void 0 : _c.userVerification) === "required") {
+        } else if (((_c2 = publicKey.authenticatorSelection) === null || _c2 === void 0 ? void 0 : _c2.userVerification) === "required") {
           return new WebAuthnError({
             message: "User verification was required but no available authenticator supported it",
             code: "ERROR_AUTHENTICATOR_MISSING_USER_VERIFICATION_SUPPORT",
-            cause: error62
+            cause: error63
           });
         }
-      } else if (error62.name === "InvalidStateError") {
+      } else if (error63.name === "InvalidStateError") {
         return new WebAuthnError({
           message: "The authenticator was previously registered",
           code: "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED",
-          cause: error62
+          cause: error63
         });
-      } else if (error62.name === "NotAllowedError") {
+      } else if (error63.name === "NotAllowedError") {
         return new WebAuthnError({
-          message: error62.message,
+          message: error63.message,
           code: "ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY",
-          cause: error62
+          cause: error63
         });
-      } else if (error62.name === "NotSupportedError") {
+      } else if (error63.name === "NotSupportedError") {
         const validPubKeyCredParams = publicKey.pubKeyCredParams.filter((param) => param.type === "public-key");
         if (validPubKeyCredParams.length === 0) {
           return new WebAuthnError({
             message: 'No entry in pubKeyCredParams was of type "public-key"',
             code: "ERROR_MALFORMED_PUBKEYCREDPARAMS",
-            cause: error62
+            cause: error63
           });
         }
         return new WebAuthnError({
           message: "No available authenticator supported any of the specified pubKeyCredParams algorithms",
           code: "ERROR_AUTHENTICATOR_NO_SUPPORTED_PUBKEYCREDPARAMS_ALG",
-          cause: error62
+          cause: error63
         });
-      } else if (error62.name === "SecurityError") {
+      } else if (error63.name === "SecurityError") {
         const effectiveDomain = window.location.hostname;
         if (!(0, webauthn_1.isValidDomain)(effectiveDomain)) {
           return new WebAuthnError({
             message: `${window.location.hostname} is an invalid domain`,
             code: "ERROR_INVALID_DOMAIN",
-            cause: error62
+            cause: error63
           });
         } else if (publicKey.rp.id !== effectiveDomain) {
           return new WebAuthnError({
             message: `The RP ID "${publicKey.rp.id}" is invalid for this domain`,
             code: "ERROR_INVALID_RP_ID",
-            cause: error62
+            cause: error63
           });
         }
-      } else if (error62.name === "TypeError") {
+      } else if (error63.name === "TypeError") {
         if (publicKey.user.id.byteLength < 1 || publicKey.user.id.byteLength > 64) {
           return new WebAuthnError({
             message: "User ID was not between 1 and 64 characters",
             code: "ERROR_INVALID_USER_ID_LENGTH",
-            cause: error62
+            cause: error63
           });
         }
-      } else if (error62.name === "UnknownError") {
+      } else if (error63.name === "UnknownError") {
         return new WebAuthnError({
           message: "The authenticator was unable to process the specified options, or could not create a new credential",
           code: "ERROR_AUTHENTICATOR_GENERAL_ERROR",
-          cause: error62
+          cause: error63
         });
       }
       return new WebAuthnError({
         message: "a Non-Webauthn related error has occurred",
         code: "ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY",
-        cause: error62
+        cause: error63
       });
     }
-    function identifyAuthenticationError({ error: error62, options }) {
+    function identifyAuthenticationError({ error: error63, options }) {
       const { publicKey } = options;
       if (!publicKey) {
         throw Error("options was missing required publicKey property");
       }
-      if (error62.name === "AbortError") {
+      if (error63.name === "AbortError") {
         if (options.signal instanceof AbortSignal) {
           return new WebAuthnError({
             message: "Authentication ceremony was sent an abort signal",
             code: "ERROR_CEREMONY_ABORTED",
-            cause: error62
+            cause: error63
           });
         }
-      } else if (error62.name === "NotAllowedError") {
+      } else if (error63.name === "NotAllowedError") {
         return new WebAuthnError({
-          message: error62.message,
+          message: error63.message,
           code: "ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY",
-          cause: error62
+          cause: error63
         });
-      } else if (error62.name === "SecurityError") {
+      } else if (error63.name === "SecurityError") {
         const effectiveDomain = window.location.hostname;
         if (!(0, webauthn_1.isValidDomain)(effectiveDomain)) {
           return new WebAuthnError({
             message: `${window.location.hostname} is an invalid domain`,
             code: "ERROR_INVALID_DOMAIN",
-            cause: error62
+            cause: error63
           });
         } else if (publicKey.rpId !== effectiveDomain) {
           return new WebAuthnError({
             message: `The RP ID "${publicKey.rpId}" is invalid for this domain`,
             code: "ERROR_INVALID_RP_ID",
-            cause: error62
+            cause: error63
           });
         }
-      } else if (error62.name === "UnknownError") {
+      } else if (error63.name === "UnknownError") {
         return new WebAuthnError({
           message: "The authenticator was unable to process the specified options, or could not create a new assertion signature",
           code: "ERROR_AUTHENTICATOR_GENERAL_ERROR",
-          cause: error62
+          cause: error63
         });
       }
       return new WebAuthnError({
         message: "a Non-Webauthn related error has occurred",
         code: "ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY",
-        cause: error62
+        cause: error63
       });
     }
   }
@@ -8106,15 +8106,15 @@ var require_webauthn = __commonJS({
         authenticatorAttachment: (_a3 = credentialWithAttachment.authenticatorAttachment) !== null && _a3 !== void 0 ? _a3 : void 0
       };
     }
-    function isValidDomain(hostname3) {
+    function isValidDomain(hostname4) {
       return (
         // Consider localhost valid as well since it's okay wrt Secure Contexts
-        hostname3 === "localhost" || /^([a-z0-9]+(-[a-z0-9]+)*\.)+[a-z]{2,}$/i.test(hostname3)
+        hostname4 === "localhost" || /^([a-z0-9]+(-[a-z0-9]+)*\.)+[a-z]{2,}$/i.test(hostname4)
       );
     }
     function browserSupportsWebAuthn() {
-      var _a3, _b;
-      return !!((0, helpers_1.isBrowser)() && "PublicKeyCredential" in window && window.PublicKeyCredential && "credentials" in navigator && typeof ((_a3 = navigator === null || navigator === void 0 ? void 0 : navigator.credentials) === null || _a3 === void 0 ? void 0 : _a3.create) === "function" && typeof ((_b = navigator === null || navigator === void 0 ? void 0 : navigator.credentials) === null || _b === void 0 ? void 0 : _b.get) === "function");
+      var _a3, _b2;
+      return !!((0, helpers_1.isBrowser)() && "PublicKeyCredential" in window && window.PublicKeyCredential && "credentials" in navigator && typeof ((_a3 = navigator === null || navigator === void 0 ? void 0 : navigator.credentials) === null || _a3 === void 0 ? void 0 : _a3.create) === "function" && typeof ((_b2 = navigator === null || navigator === void 0 ? void 0 : navigator.credentials) === null || _b2 === void 0 ? void 0 : _b2.get) === "function");
     }
     async function createCredential(options) {
       try {
@@ -8292,7 +8292,7 @@ var require_webauthn = __commonJS({
           switch (challengeResponse.webauthn.type) {
             case "create": {
               const options = mergeCredentialCreationOptions(challengeResponse.webauthn.credential_options.publicKey, overrides === null || overrides === void 0 ? void 0 : overrides.create);
-              const { data, error: error62 } = await createCredential({
+              const { data, error: error63 } = await createCredential({
                 publicKey: options,
                 signal: abortSignal
               });
@@ -8309,11 +8309,11 @@ var require_webauthn = __commonJS({
                   error: null
                 };
               }
-              return { data: null, error: error62 };
+              return { data: null, error: error63 };
             }
             case "request": {
               const options = mergeCredentialRequestOptions(challengeResponse.webauthn.credential_options.publicKey, overrides === null || overrides === void 0 ? void 0 : overrides.request);
-              const { data, error: error62 } = await getCredential(Object.assign(Object.assign({}, challengeResponse.webauthn.credential_options), { publicKey: options, signal: abortSignal }));
+              const { data, error: error63 } = await getCredential(Object.assign(Object.assign({}, challengeResponse.webauthn.credential_options), { publicKey: options, signal: abortSignal }));
               if (data) {
                 return {
                   data: {
@@ -8327,16 +8327,16 @@ var require_webauthn = __commonJS({
                   error: null
                 };
               }
-              return { data: null, error: error62 };
+              return { data: null, error: error63 };
             }
           }
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: null, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: null, error: error63 };
           }
           return {
             data: null,
-            error: new errors_1.AuthUnknownError("Unexpected error in challenge", error62)
+            error: new errors_1.AuthUnknownError("Unexpected error in challenge", error63)
           };
         }
       }
@@ -8408,13 +8408,13 @@ var require_webauthn = __commonJS({
               credential_response: webauthn.credential_response
             }
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: null, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: null, error: error63 };
           }
           return {
             data: null,
-            error: new errors_1.AuthUnknownError("Unexpected error in authenticate", error62)
+            error: new errors_1.AuthUnknownError("Unexpected error in authenticate", error63)
           };
         }
       }
@@ -8478,13 +8478,13 @@ var require_webauthn = __commonJS({
               credential_response: challengeResponse.webauthn.credential_response
             }
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return { data: null, error: error62 };
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return { data: null, error: error63 };
           }
           return {
             data: null,
-            error: new errors_1.AuthUnknownError("Unexpected error in register", error62)
+            error: new errors_1.AuthUnknownError("Unexpected error in register", error63)
           };
         }
       }
@@ -8535,15 +8535,15 @@ var require_GoTrueClient = __commonJS({
        * The JWKS used for verifying asymmetric JWTs
        */
       get jwks() {
-        var _a3, _b;
-        return (_b = (_a3 = GLOBAL_JWKS[this.storageKey]) === null || _a3 === void 0 ? void 0 : _a3.jwks) !== null && _b !== void 0 ? _b : { keys: [] };
+        var _a3, _b2;
+        return (_b2 = (_a3 = GLOBAL_JWKS[this.storageKey]) === null || _a3 === void 0 ? void 0 : _a3.jwks) !== null && _b2 !== void 0 ? _b2 : { keys: [] };
       }
       set jwks(value) {
         GLOBAL_JWKS[this.storageKey] = Object.assign(Object.assign({}, GLOBAL_JWKS[this.storageKey]), { jwks: value });
       }
       get jwks_cached_at() {
-        var _a3, _b;
-        return (_b = (_a3 = GLOBAL_JWKS[this.storageKey]) === null || _a3 === void 0 ? void 0 : _a3.cachedAt) !== null && _b !== void 0 ? _b : Number.MIN_SAFE_INTEGER;
+        var _a3, _b2;
+        return (_b2 = (_a3 = GLOBAL_JWKS[this.storageKey]) === null || _a3 === void 0 ? void 0 : _a3.cachedAt) !== null && _b2 !== void 0 ? _b2 : Number.MIN_SAFE_INTEGER;
       }
       set jwks_cached_at(value) {
         GLOBAL_JWKS[this.storageKey] = Object.assign(Object.assign({}, GLOBAL_JWKS[this.storageKey]), { cachedAt: value });
@@ -8571,7 +8571,7 @@ var require_GoTrueClient = __commonJS({
        * ```
        */
       constructor(options) {
-        var _a3, _b, _c;
+        var _a3, _b2, _c2;
         this.userStorage = null;
         this.memoryStorage = null;
         this.stateChangeEmitters = /* @__PURE__ */ new Map();
@@ -8608,7 +8608,7 @@ var require_GoTrueClient = __commonJS({
         }
         this.persistSession = settings.persistSession;
         this.autoRefreshToken = settings.autoRefreshToken;
-        this.experimental = (_b = settings.experimental) !== null && _b !== void 0 ? _b : {};
+        this.experimental = (_b2 = settings.experimental) !== null && _b2 !== void 0 ? _b2 : {};
         this.admin = new GoTrueAdminApi_1.default({
           url: settings.url,
           headers: settings.headers,
@@ -8691,21 +8691,21 @@ var require_GoTrueClient = __commonJS({
           } catch (e) {
             console.error("Failed to create a new BroadcastChannel, multi-tab state changes will not be available", e);
           }
-          (_c = this.broadcastChannel) === null || _c === void 0 ? void 0 : _c.addEventListener("message", async (event) => {
+          (_c2 = this.broadcastChannel) === null || _c2 === void 0 ? void 0 : _c2.addEventListener("message", async (event) => {
             this._debug("received broadcast notification from other tab or client", event);
             if (event.data.event === "TOKEN_REFRESHED" || event.data.event === "SIGNED_IN") {
               this.lastRefreshFailure = null;
             }
             try {
               await this._notifyAllSubscribers(event.data.event, event.data.session, false);
-            } catch (error62) {
-              this._debug("#broadcastChannel", "error", error62);
+            } catch (error63) {
+              this._debug("#broadcastChannel", "error", error63);
             }
           });
         }
         if (!settings.skipAutoInitialize) {
-          this.initialize().catch((error62) => {
-            this._debug("#initialize()", "error", error62);
+          this.initialize().catch((error63) => {
+            this._debug("#initialize()", "error", error63);
           });
         }
       }
@@ -8795,16 +8795,16 @@ var require_GoTrueClient = __commonJS({
             }
           }
           if ((0, helpers_1.isBrowser)() && this.detectSessionInUrl && callbackUrlType !== "none") {
-            const { data, error: error62 } = await this._getSessionFromURL(params, callbackUrlType);
-            if (error62) {
-              this._debug("#_initialize()", "error detecting session from URL", error62);
-              if ((0, errors_1.isAuthImplicitGrantRedirectError)(error62)) {
-                const errorCode = (_a3 = error62.details) === null || _a3 === void 0 ? void 0 : _a3.code;
+            const { data, error: error63 } = await this._getSessionFromURL(params, callbackUrlType);
+            if (error63) {
+              this._debug("#_initialize()", "error detecting session from URL", error63);
+              if ((0, errors_1.isAuthImplicitGrantRedirectError)(error63)) {
+                const errorCode = (_a3 = error63.details) === null || _a3 === void 0 ? void 0 : _a3.code;
                 if (errorCode === "identity_already_exists" || errorCode === "identity_not_found" || errorCode === "single_identity_not_deletable") {
-                  return { error: error62 };
+                  return { error: error63 };
                 }
               }
-              return { error: error62 };
+              return { error: error63 };
             }
             const { session, redirectType } = data;
             this._debug("#_initialize()", "detected session in URL", session, "redirect type", redirectType);
@@ -8820,12 +8820,12 @@ var require_GoTrueClient = __commonJS({
           }
           await this._recoverAndRefresh();
           return { error: null };
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ error: error63 });
           }
           return this._returnResult({
-            error: new errors_1.AuthUnknownError("Unexpected error during initialization", error62)
+            error: new errors_1.AuthUnknownError("Unexpected error during initialization", error63)
           });
         } finally {
           await this._handleVisibilityChange();
@@ -8906,19 +8906,19 @@ var require_GoTrueClient = __commonJS({
        * ```
        */
       async signInAnonymously(credentials) {
-        var _a3, _b, _c;
+        var _a3, _b2, _c2;
         try {
           const res = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/signup`, {
             headers: this.headers,
             body: {
-              data: (_b = (_a3 = credentials === null || credentials === void 0 ? void 0 : credentials.options) === null || _a3 === void 0 ? void 0 : _a3.data) !== null && _b !== void 0 ? _b : {},
-              gotrue_meta_security: { captcha_token: (_c = credentials === null || credentials === void 0 ? void 0 : credentials.options) === null || _c === void 0 ? void 0 : _c.captchaToken }
+              data: (_b2 = (_a3 = credentials === null || credentials === void 0 ? void 0 : credentials.options) === null || _a3 === void 0 ? void 0 : _a3.data) !== null && _b2 !== void 0 ? _b2 : {},
+              gotrue_meta_security: { captcha_token: (_c2 = credentials === null || credentials === void 0 ? void 0 : credentials.options) === null || _c2 === void 0 ? void 0 : _c2.captchaToken }
             },
             xform: fetch_1._sessionResponse
           });
-          const { data, error: error62 } = res;
-          if (error62 || !data) {
-            return this._returnResult({ data: { user: null, session: null }, error: error62 });
+          const { data, error: error63 } = res;
+          if (error63 || !data) {
+            return this._returnResult({ data: { user: null, session: null }, error: error63 });
           }
           const session = data.session;
           const user = data.user;
@@ -8927,11 +8927,11 @@ var require_GoTrueClient = __commonJS({
             await this._notifyAllSubscribers("SIGNED_IN", session);
           }
           return this._returnResult({ data: { user, session }, error: null });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: { user: null, session: null }, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: { user: null, session: null }, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -9112,7 +9112,7 @@ var require_GoTrueClient = __commonJS({
        * ```
        */
       async signUp(credentials) {
-        var _a3, _b, _c;
+        var _a3, _b2, _c2;
         let flowId = null;
         try {
           let res;
@@ -9144,8 +9144,8 @@ var require_GoTrueClient = __commonJS({
               body: {
                 phone,
                 password,
-                data: (_b = options === null || options === void 0 ? void 0 : options.data) !== null && _b !== void 0 ? _b : {},
-                channel: (_c = options === null || options === void 0 ? void 0 : options.channel) !== null && _c !== void 0 ? _c : "sms",
+                data: (_b2 = options === null || options === void 0 ? void 0 : options.data) !== null && _b2 !== void 0 ? _b2 : {},
+                channel: (_c2 = options === null || options === void 0 ? void 0 : options.channel) !== null && _c2 !== void 0 ? _c2 : "sms",
                 gotrue_meta_security: { captcha_token: options === null || options === void 0 ? void 0 : options.captchaToken }
               },
               xform: fetch_1._sessionResponse
@@ -9153,10 +9153,10 @@ var require_GoTrueClient = __commonJS({
           } else {
             throw new errors_1.AuthInvalidCredentialsError("You must provide either an email or phone number and a password");
           }
-          const { data, error: error62 } = res;
-          if (error62 || !data) {
+          const { data, error: error63 } = res;
+          if (error63 || !data) {
             await (0, helpers_1.removePKCEVerifier)(this.storage, this.storageKey, flowId);
-            return this._returnResult({ data: { user: null, session: null }, error: error62 });
+            return this._returnResult({ data: { user: null, session: null }, error: error63 });
           }
           const session = data.session;
           const user = data.user;
@@ -9165,12 +9165,12 @@ var require_GoTrueClient = __commonJS({
             await this._notifyAllSubscribers("SIGNED_IN", session);
           }
           return this._returnResult({ data: { user, session }, error: null });
-        } catch (error62) {
+        } catch (error63) {
           await (0, helpers_1.removePKCEVerifier)(this.storage, this.storageKey, flowId);
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: { user: null, session: null }, error: error62 });
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: { user: null, session: null }, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -9333,9 +9333,9 @@ var require_GoTrueClient = __commonJS({
           } else {
             throw new errors_1.AuthInvalidCredentialsError("You must provide either an email or phone number and a password");
           }
-          const { data, error: error62 } = res;
-          if (error62) {
-            return this._returnResult({ data: { user: null, session: null }, error: error62 });
+          const { data, error: error63 } = res;
+          if (error63) {
+            return this._returnResult({ data: { user: null, session: null }, error: error63 });
           } else if (!data || !data.session || !data.user) {
             const invalidTokenError = new errors_1.AuthInvalidTokenResponseError();
             return this._returnResult({ data: { user: null, session: null }, error: invalidTokenError });
@@ -9346,13 +9346,13 @@ var require_GoTrueClient = __commonJS({
           }
           return this._returnResult({
             data: Object.assign({ user: data.user, session: data.session }, data.weak_password ? { weakPassword: data.weak_password } : null),
-            error: error62
+            error: error63
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: { user: null, session: null }, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: { user: null, session: null }, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -9436,11 +9436,11 @@ var require_GoTrueClient = __commonJS({
        * ```
        */
       async signInWithOAuth(credentials) {
-        var _a3, _b, _c, _d;
+        var _a3, _b2, _c2, _d;
         return await this._handleProviderSignIn(credentials.provider, {
           redirectTo: (_a3 = credentials.options) === null || _a3 === void 0 ? void 0 : _a3.redirectTo,
-          scopes: (_b = credentials.options) === null || _b === void 0 ? void 0 : _b.scopes,
-          queryParams: (_c = credentials.options) === null || _c === void 0 ? void 0 : _c.queryParams,
+          scopes: (_b2 = credentials.options) === null || _b2 === void 0 ? void 0 : _b2.scopes,
+          queryParams: (_c2 = credentials.options) === null || _c2 === void 0 ? void 0 : _c2.queryParams,
           skipBrowserRedirect: (_d = credentials.options) === null || _d === void 0 ? void 0 : _d.skipBrowserRedirect
         });
       }
@@ -9740,7 +9740,7 @@ var require_GoTrueClient = __commonJS({
         }
       }
       async signInWithEthereum(credentials) {
-        var _a3, _b, _c, _d, _f, _g, _h, _j, _k, _l, _m;
+        var _a3, _b2, _c2, _d, _f, _g, _h, _j, _k, _l, _m2;
         let message;
         let signature;
         if ("message" in credentials) {
@@ -9774,7 +9774,7 @@ var require_GoTrueClient = __commonJS({
             throw new Error(`@supabase/auth-js: No accounts available. Please ensure the wallet is connected.`);
           }
           const address = (0, ethereum_1.getAddress)(accounts[0]);
-          let chainId = (_b = options === null || options === void 0 ? void 0 : options.signInWithEthereum) === null || _b === void 0 ? void 0 : _b.chainId;
+          let chainId = (_b2 = options === null || options === void 0 ? void 0 : options.signInWithEthereum) === null || _b2 === void 0 ? void 0 : _b2.chainId;
           if (!chainId) {
             const chainIdHex = await resolvedWallet.request({
               method: "eth_chainId"
@@ -9788,7 +9788,7 @@ var require_GoTrueClient = __commonJS({
             uri: url2.href,
             version: "1",
             chainId,
-            nonce: (_c = options === null || options === void 0 ? void 0 : options.signInWithEthereum) === null || _c === void 0 ? void 0 : _c.nonce,
+            nonce: (_c2 = options === null || options === void 0 ? void 0 : options.signInWithEthereum) === null || _c2 === void 0 ? void 0 : _c2.nonce,
             issuedAt: (_f = (_d = options === null || options === void 0 ? void 0 : options.signInWithEthereum) === null || _d === void 0 ? void 0 : _d.issuedAt) !== null && _f !== void 0 ? _f : /* @__PURE__ */ new Date(),
             expirationTime: (_g = options === null || options === void 0 ? void 0 : options.signInWithEthereum) === null || _g === void 0 ? void 0 : _g.expirationTime,
             notBefore: (_h = options === null || options === void 0 ? void 0 : options.signInWithEthereum) === null || _h === void 0 ? void 0 : _h.notBefore,
@@ -9802,17 +9802,17 @@ var require_GoTrueClient = __commonJS({
           });
         }
         try {
-          const { data, error: error62 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/token?grant_type=web3`, {
+          const { data, error: error63 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/token?grant_type=web3`, {
             headers: this.headers,
             body: Object.assign({
               chain: "ethereum",
               message,
               signature
-            }, ((_l = credentials.options) === null || _l === void 0 ? void 0 : _l.captchaToken) ? { gotrue_meta_security: { captcha_token: (_m = credentials.options) === null || _m === void 0 ? void 0 : _m.captchaToken } } : null),
+            }, ((_l = credentials.options) === null || _l === void 0 ? void 0 : _l.captchaToken) ? { gotrue_meta_security: { captcha_token: (_m2 = credentials.options) === null || _m2 === void 0 ? void 0 : _m2.captchaToken } } : null),
             xform: fetch_1._sessionResponse
           });
-          if (error62) {
-            throw error62;
+          if (error63) {
+            throw error63;
           }
           if (!data || !data.session || !data.user) {
             const invalidTokenError = new errors_1.AuthInvalidTokenResponseError();
@@ -9822,16 +9822,16 @@ var require_GoTrueClient = __commonJS({
             await this._saveSession(data.session);
             await this._notifyAllSubscribers("SIGNED_IN", data.session);
           }
-          return this._returnResult({ data: Object.assign({}, data), error: error62 });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: { user: null, session: null }, error: error62 });
+          return this._returnResult({ data: Object.assign({}, data), error: error63 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: { user: null, session: null }, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       async signInWithSolana(credentials) {
-        var _a3, _b, _c, _d, _f, _g, _h, _j, _k, _l, _m, _o;
+        var _a3, _b2, _c2, _d, _f, _g, _h, _j, _k, _l, _m2, _o;
         let message;
         let signature;
         if ("message" in credentials) {
@@ -9887,7 +9887,7 @@ var require_GoTrueClient = __commonJS({
               ...statement ? ["", statement, ""] : [""],
               "Version: 1",
               `URI: ${url2.href}`,
-              `Issued At: ${(_c = (_b = options === null || options === void 0 ? void 0 : options.signInWithSolana) === null || _b === void 0 ? void 0 : _b.issuedAt) !== null && _c !== void 0 ? _c : (/* @__PURE__ */ new Date()).toISOString()}`,
+              `Issued At: ${(_c2 = (_b2 = options === null || options === void 0 ? void 0 : options.signInWithSolana) === null || _b2 === void 0 ? void 0 : _b2.issuedAt) !== null && _c2 !== void 0 ? _c2 : (/* @__PURE__ */ new Date()).toISOString()}`,
               ...((_d = options === null || options === void 0 ? void 0 : options.signInWithSolana) === null || _d === void 0 ? void 0 : _d.notBefore) ? [`Not Before: ${options.signInWithSolana.notBefore}`] : [],
               ...((_f = options === null || options === void 0 ? void 0 : options.signInWithSolana) === null || _f === void 0 ? void 0 : _f.expirationTime) ? [`Expiration Time: ${options.signInWithSolana.expirationTime}`] : [],
               ...((_g = options === null || options === void 0 ? void 0 : options.signInWithSolana) === null || _g === void 0 ? void 0 : _g.chainId) ? [`Chain ID: ${options.signInWithSolana.chainId}`] : [],
@@ -9906,13 +9906,13 @@ var require_GoTrueClient = __commonJS({
           }
         }
         try {
-          const { data, error: error62 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/token?grant_type=web3`, {
+          const { data, error: error63 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/token?grant_type=web3`, {
             headers: this.headers,
-            body: Object.assign({ chain: "solana", message, signature: (0, base64url_1.bytesToBase64URL)(signature) }, ((_m = credentials.options) === null || _m === void 0 ? void 0 : _m.captchaToken) ? { gotrue_meta_security: { captcha_token: (_o = credentials.options) === null || _o === void 0 ? void 0 : _o.captchaToken } } : null),
+            body: Object.assign({ chain: "solana", message, signature: (0, base64url_1.bytesToBase64URL)(signature) }, ((_m2 = credentials.options) === null || _m2 === void 0 ? void 0 : _m2.captchaToken) ? { gotrue_meta_security: { captcha_token: (_o = credentials.options) === null || _o === void 0 ? void 0 : _o.captchaToken } } : null),
             xform: fetch_1._sessionResponse
           });
-          if (error62) {
-            throw error62;
+          if (error63) {
+            throw error63;
           }
           if (!data || !data.session || !data.user) {
             const invalidTokenError = new errors_1.AuthInvalidTokenResponseError();
@@ -9922,12 +9922,12 @@ var require_GoTrueClient = __commonJS({
             await this._saveSession(data.session);
             await this._notifyAllSubscribers("SIGNED_IN", data.session);
           }
-          return this._returnResult({ data: Object.assign({}, data), error: error62 });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: { user: null, session: null }, error: error62 });
+          return this._returnResult({ data: Object.assign({}, data), error: error63 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: { user: null, session: null }, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       async _exchangeCodeForSession(authCode, options) {
@@ -9942,7 +9942,7 @@ var require_GoTrueClient = __commonJS({
           if (!codeVerifier && this.flowType === "pkce") {
             throw new errors_1.AuthPKCECodeVerifierMissingError();
           }
-          const { data, error: error62 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/token?grant_type=pkce`, {
+          const { data, error: error63 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/token?grant_type=pkce`, {
             headers: this.headers,
             body: {
               auth_code: authCode,
@@ -9951,8 +9951,8 @@ var require_GoTrueClient = __commonJS({
             xform: fetch_1._sessionResponse
           });
           await (0, helpers_1.removePKCEVerifier)(this.storage, this.storageKey, flowId);
-          if (error62) {
-            throw error62;
+          if (error63) {
+            throw error63;
           }
           if (!data || !data.session || !data.user) {
             const invalidTokenError = new errors_1.AuthInvalidTokenResponseError();
@@ -9965,16 +9965,16 @@ var require_GoTrueClient = __commonJS({
             await this._saveSession(data.session);
             await this._notifyAllSubscribers(redirectType === "recovery" ? "PASSWORD_RECOVERY" : "SIGNED_IN", data.session);
           }
-          return this._returnResult({ data: Object.assign(Object.assign({}, data), { redirectType: redirectType !== null && redirectType !== void 0 ? redirectType : null }), error: error62 });
-        } catch (error62) {
+          return this._returnResult({ data: Object.assign(Object.assign({}, data), { redirectType: redirectType !== null && redirectType !== void 0 ? redirectType : null }), error: error63 });
+        } catch (error63) {
           await (0, helpers_1.removePKCEVerifier)(this.storage, this.storageKey, flowId);
-          if ((0, errors_1.isAuthError)(error62)) {
+          if ((0, errors_1.isAuthError)(error63)) {
             return this._returnResult({
               data: { user: null, session: null, redirectType: null },
-              error: error62
+              error: error63
             });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -10066,9 +10066,9 @@ var require_GoTrueClient = __commonJS({
             },
             xform: fetch_1._sessionResponse
           });
-          const { data, error: error62 } = res;
-          if (error62) {
-            return this._returnResult({ data: { user: null, session: null }, error: error62 });
+          const { data, error: error63 } = res;
+          if (error63) {
+            return this._returnResult({ data: { user: null, session: null }, error: error63 });
           } else if (!data || !data.session || !data.user) {
             const invalidTokenError = new errors_1.AuthInvalidTokenResponseError();
             return this._returnResult({ data: { user: null, session: null }, error: invalidTokenError });
@@ -10077,12 +10077,12 @@ var require_GoTrueClient = __commonJS({
             await this._saveSession(data.session);
             await this._notifyAllSubscribers("SIGNED_IN", data.session);
           }
-          return this._returnResult({ data, error: error62 });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: { user: null, session: null }, error: error62 });
+          return this._returnResult({ data, error: error63 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: { user: null, session: null }, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -10163,7 +10163,7 @@ var require_GoTrueClient = __commonJS({
        * ```
        */
       async signInWithOtp(credentials) {
-        var _a3, _b, _c, _d, _f;
+        var _a3, _b2, _c2, _d, _f;
         let flowId = null;
         try {
           if ("email" in credentials) {
@@ -10174,27 +10174,27 @@ var require_GoTrueClient = __commonJS({
               ;
               [codeChallenge, codeChallengeMethod, flowId] = await this._getCodeChallengeAndMethod();
             }
-            const { error: error62 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/otp`, {
+            const { error: error63 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/otp`, {
               headers: this.headers,
               body: {
                 email: email3,
                 data: (_a3 = options === null || options === void 0 ? void 0 : options.data) !== null && _a3 !== void 0 ? _a3 : {},
-                create_user: (_b = options === null || options === void 0 ? void 0 : options.shouldCreateUser) !== null && _b !== void 0 ? _b : true,
+                create_user: (_b2 = options === null || options === void 0 ? void 0 : options.shouldCreateUser) !== null && _b2 !== void 0 ? _b2 : true,
                 gotrue_meta_security: { captcha_token: options === null || options === void 0 ? void 0 : options.captchaToken },
                 code_challenge: codeChallenge,
                 code_challenge_method: codeChallengeMethod
               },
               redirectTo: this._maybeAppendFlowIdToRedirect(options === null || options === void 0 ? void 0 : options.emailRedirectTo, flowId)
             });
-            return this._returnResult({ data: { user: null, session: null }, error: error62 });
+            return this._returnResult({ data: { user: null, session: null }, error: error63 });
           }
           if ("phone" in credentials) {
             const { phone, options } = credentials;
-            const { data, error: error62 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/otp`, {
+            const { data, error: error63 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/otp`, {
               headers: this.headers,
               body: {
                 phone,
-                data: (_c = options === null || options === void 0 ? void 0 : options.data) !== null && _c !== void 0 ? _c : {},
+                data: (_c2 = options === null || options === void 0 ? void 0 : options.data) !== null && _c2 !== void 0 ? _c2 : {},
                 create_user: (_d = options === null || options === void 0 ? void 0 : options.shouldCreateUser) !== null && _d !== void 0 ? _d : true,
                 gotrue_meta_security: { captcha_token: options === null || options === void 0 ? void 0 : options.captchaToken },
                 channel: (_f = options === null || options === void 0 ? void 0 : options.channel) !== null && _f !== void 0 ? _f : "sms"
@@ -10202,16 +10202,16 @@ var require_GoTrueClient = __commonJS({
             });
             return this._returnResult({
               data: { user: null, session: null, messageId: data === null || data === void 0 ? void 0 : data.message_id },
-              error: error62
+              error: error63
             });
           }
           throw new errors_1.AuthInvalidCredentialsError("You must provide either an email or phone number.");
-        } catch (error62) {
+        } catch (error63) {
           await (0, helpers_1.removePKCEVerifier)(this.storage, this.storageKey, flowId);
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: { user: null, session: null }, error: error62 });
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: { user: null, session: null }, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -10352,22 +10352,22 @@ var require_GoTrueClient = __commonJS({
        * ```
        */
       async verifyOtp(params) {
-        var _a3, _b;
+        var _a3, _b2;
         try {
           let redirectTo = void 0;
           let captchaToken = void 0;
           if ("options" in params) {
             redirectTo = (_a3 = params.options) === null || _a3 === void 0 ? void 0 : _a3.redirectTo;
-            captchaToken = (_b = params.options) === null || _b === void 0 ? void 0 : _b.captchaToken;
+            captchaToken = (_b2 = params.options) === null || _b2 === void 0 ? void 0 : _b2.captchaToken;
           }
-          const { data, error: error62 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/verify`, {
+          const { data, error: error63 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/verify`, {
             headers: this.headers,
             body: Object.assign(Object.assign({}, params), { gotrue_meta_security: { captcha_token: captchaToken } }),
             redirectTo,
             xform: fetch_1._sessionResponse
           });
-          if (error62) {
-            throw error62;
+          if (error63) {
+            throw error63;
           }
           if (!data) {
             const tokenVerificationError = new Error("An error occurred on token verification.");
@@ -10380,11 +10380,11 @@ var require_GoTrueClient = __commonJS({
             await this._notifyAllSubscribers(params.type == "recovery" ? "PASSWORD_RECOVERY" : "SIGNED_IN", session);
           }
           return this._returnResult({ data: { user, session }, error: null });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: { user: null, session: null }, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: { user: null, session: null }, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -10441,7 +10441,7 @@ var require_GoTrueClient = __commonJS({
        * ```
        */
       async signInWithSSO(params) {
-        var _a3, _b, _c, _d;
+        var _a3, _b2, _c2, _d;
         let flowId = null;
         try {
           let codeChallenge = null;
@@ -10451,20 +10451,20 @@ var require_GoTrueClient = __commonJS({
             [codeChallenge, codeChallengeMethod, flowId] = await this._getCodeChallengeAndMethod();
           }
           const result = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/sso`, {
-            body: Object.assign(Object.assign(Object.assign(Object.assign(Object.assign({}, "providerId" in params ? { provider_id: params.providerId } : null), "domain" in params ? { domain: params.domain } : null), { redirect_to: this._maybeAppendFlowIdToRedirect((_a3 = params.options) === null || _a3 === void 0 ? void 0 : _a3.redirectTo, flowId) }), ((_b = params === null || params === void 0 ? void 0 : params.options) === null || _b === void 0 ? void 0 : _b.captchaToken) ? { gotrue_meta_security: { captcha_token: params.options.captchaToken } } : null), { skip_http_redirect: true, code_challenge: codeChallenge, code_challenge_method: codeChallengeMethod }),
+            body: Object.assign(Object.assign(Object.assign(Object.assign(Object.assign({}, "providerId" in params ? { provider_id: params.providerId } : null), "domain" in params ? { domain: params.domain } : null), { redirect_to: this._maybeAppendFlowIdToRedirect((_a3 = params.options) === null || _a3 === void 0 ? void 0 : _a3.redirectTo, flowId) }), ((_b2 = params === null || params === void 0 ? void 0 : params.options) === null || _b2 === void 0 ? void 0 : _b2.captchaToken) ? { gotrue_meta_security: { captcha_token: params.options.captchaToken } } : null), { skip_http_redirect: true, code_challenge: codeChallenge, code_challenge_method: codeChallengeMethod }),
             headers: this.headers,
             xform: fetch_1._ssoResponse
           });
-          if (((_c = result.data) === null || _c === void 0 ? void 0 : _c.url) && (0, helpers_1.isBrowser)() && !((_d = params.options) === null || _d === void 0 ? void 0 : _d.skipBrowserRedirect)) {
+          if (((_c2 = result.data) === null || _c2 === void 0 ? void 0 : _c2.url) && (0, helpers_1.isBrowser)() && !((_d = params.options) === null || _d === void 0 ? void 0 : _d.skipBrowserRedirect)) {
             window.location.assign(result.data.url);
           }
           return this._returnResult(result);
-        } catch (error62) {
+        } catch (error63) {
           await (0, helpers_1.removePKCEVerifier)(this.storage, this.storageKey, flowId);
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -10505,17 +10505,17 @@ var require_GoTrueClient = __commonJS({
               throw sessionError;
             if (!session)
               throw new errors_1.AuthSessionMissingError();
-            const { error: error62 } = await (0, fetch_1._request)(this.fetch, "GET", `${this.url}/reauthenticate`, {
+            const { error: error63 } = await (0, fetch_1._request)(this.fetch, "GET", `${this.url}/reauthenticate`, {
               headers: this.headers,
               jwt: session.access_token
             });
-            return this._returnResult({ data: { user: null, session: null }, error: error62 });
+            return this._returnResult({ data: { user: null, session: null }, error: error63 });
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: { user: null, session: null }, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: { user: null, session: null }, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -10589,7 +10589,7 @@ var require_GoTrueClient = __commonJS({
               ;
               [codeChallenge, codeChallengeMethod, flowId] = await this._getCodeChallengeAndMethod();
             }
-            const { error: error62 } = await (0, fetch_1._request)(this.fetch, "POST", endpoint, {
+            const { error: error63 } = await (0, fetch_1._request)(this.fetch, "POST", endpoint, {
               headers: this.headers,
               body: {
                 email: email3,
@@ -10600,13 +10600,13 @@ var require_GoTrueClient = __commonJS({
               },
               redirectTo: this._maybeAppendFlowIdToRedirect(options === null || options === void 0 ? void 0 : options.emailRedirectTo, flowId)
             });
-            if (error62) {
+            if (error63) {
               await (0, helpers_1.removePKCEVerifier)(this.storage, this.storageKey, flowId);
             }
-            return this._returnResult({ data: { user: null, session: null }, error: error62 });
+            return this._returnResult({ data: { user: null, session: null }, error: error63 });
           } else if ("phone" in credentials) {
             const { phone, type, options } = credentials;
-            const { data, error: error62 } = await (0, fetch_1._request)(this.fetch, "POST", endpoint, {
+            const { data, error: error63 } = await (0, fetch_1._request)(this.fetch, "POST", endpoint, {
               headers: this.headers,
               body: {
                 phone,
@@ -10616,16 +10616,16 @@ var require_GoTrueClient = __commonJS({
             });
             return this._returnResult({
               data: { user: null, session: null, messageId: data === null || data === void 0 ? void 0 : data.message_id },
-              error: error62
+              error: error63
             });
           }
           throw new errors_1.AuthInvalidCredentialsError("You must provide either an email or phone number and a type");
-        } catch (error62) {
+        } catch (error63) {
           await (0, helpers_1.removePKCEVerifier)(this.storage, this.storageKey, flowId);
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: { user: null, session: null }, error: error62 });
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: { user: null, session: null }, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -10821,8 +10821,8 @@ var require_GoTrueClient = __commonJS({
           if (!hasExpired) {
             return { data: { session: await this._hydrateSessionUser(currentSession) }, error: null };
           }
-          const { data: session, error: error62 } = await this._callRefreshToken(currentSession.refresh_token);
-          if (error62) {
+          const { data: session, error: error63 } = await this._callRefreshToken(currentSession.refresh_token);
+          if (error63) {
             const stored = await (0, helpers_1.getItemAsync)(this.storage, this.storageKey);
             if (stored && this._isValidSession(stored) && stored.expires_at && stored.expires_at * 1e3 > Date.now()) {
               return this._returnResult({
@@ -10830,7 +10830,7 @@ var require_GoTrueClient = __commonJS({
                 error: null
               });
             }
-            return this._returnResult({ data: { session: null }, error: error62 });
+            return this._returnResult({ data: { session: null }, error: error63 });
           }
           return this._returnResult({ data: { session }, error: null });
         } finally {
@@ -10961,28 +10961,28 @@ var require_GoTrueClient = __commonJS({
             });
           }
           return await this._useSession(async (result) => {
-            var _a3, _b, _c;
-            const { data, error: error62 } = result;
-            if (error62) {
-              throw error62;
+            var _a3, _b2, _c2;
+            const { data, error: error63 } = result;
+            if (error63) {
+              throw error63;
             }
             if (!((_a3 = data.session) === null || _a3 === void 0 ? void 0 : _a3.access_token) && !this.hasCustomAuthorizationHeader) {
               return { data: { user: null }, error: new errors_1.AuthSessionMissingError() };
             }
             return await (0, fetch_1._request)(this.fetch, "GET", `${this.url}/user`, {
               headers: this.headers,
-              jwt: (_c = (_b = data.session) === null || _b === void 0 ? void 0 : _b.access_token) !== null && _c !== void 0 ? _c : void 0,
+              jwt: (_c2 = (_b2 = data.session) === null || _b2 === void 0 ? void 0 : _b2.access_token) !== null && _c2 !== void 0 ? _c2 : void 0,
               xform: fetch_1._userResponse
             });
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            if ((0, errors_1.isAuthSessionMissingError)(error62)) {
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            if ((0, errors_1.isAuthSessionMissingError)(error63)) {
               await this._removeSession();
             }
-            return this._returnResult({ data: { user: null }, error: error62 });
+            return this._returnResult({ data: { user: null }, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -11141,12 +11141,12 @@ var require_GoTrueClient = __commonJS({
             await this._notifyAllSubscribers("USER_UPDATED", session);
             return this._returnResult({ data: { user: session.user }, error: null });
           });
-        } catch (error62) {
+        } catch (error63) {
           await (0, helpers_1.removePKCEVerifier)(this.storage, this.storageKey, flowId);
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: { user: null }, error: error62 });
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: { user: null }, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -11297,18 +11297,18 @@ var require_GoTrueClient = __commonJS({
             hasExpired = expiresAt <= timeNow;
           }
           if (hasExpired) {
-            const { data: refreshedSession, error: error62 } = await this._callRefreshToken(currentSession.refresh_token);
-            if (error62) {
-              return this._returnResult({ data: { user: null, session: null }, error: error62 });
+            const { data: refreshedSession, error: error63 } = await this._callRefreshToken(currentSession.refresh_token);
+            if (error63) {
+              return this._returnResult({ data: { user: null, session: null }, error: error63 });
             }
             if (!refreshedSession) {
               return { data: { user: null, session: null }, error: null };
             }
             session = refreshedSession;
           } else {
-            const { data, error: error62 } = await this._getUser(currentSession.access_token);
-            if (error62) {
-              return this._returnResult({ data: { user: null, session: null }, error: error62 });
+            const { data, error: error63 } = await this._getUser(currentSession.access_token);
+            if (error63) {
+              return this._returnResult({ data: { user: null, session: null }, error: error63 });
             }
             session = {
               access_token: currentSession.access_token,
@@ -11322,11 +11322,11 @@ var require_GoTrueClient = __commonJS({
             await this._notifyAllSubscribers("SIGNED_IN", session);
           }
           return this._returnResult({ data: { user: session.user, session }, error: null });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: { session: null, user: null }, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: { session: null, user: null }, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -11468,29 +11468,29 @@ var require_GoTrueClient = __commonJS({
           return await this._useSession(async (result) => {
             var _a3;
             if (!currentSession) {
-              const { data, error: error63 } = result;
-              if (error63) {
-                throw error63;
+              const { data, error: error64 } = result;
+              if (error64) {
+                throw error64;
               }
               currentSession = (_a3 = data.session) !== null && _a3 !== void 0 ? _a3 : void 0;
             }
             if (!(currentSession === null || currentSession === void 0 ? void 0 : currentSession.refresh_token)) {
               throw new errors_1.AuthSessionMissingError();
             }
-            const { data: session, error: error62 } = await this._callRefreshToken(currentSession.refresh_token);
-            if (error62) {
-              return this._returnResult({ data: { user: null, session: null }, error: error62 });
+            const { data: session, error: error63 } = await this._callRefreshToken(currentSession.refresh_token);
+            if (error63) {
+              return this._returnResult({ data: { user: null, session: null }, error: error63 });
             }
             if (!session) {
               return this._returnResult({ data: { user: null, session: null }, error: null });
             }
             return this._returnResult({ data: { user: session.user, session }, error: null });
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: { user: null, session: null }, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: { user: null, session: null }, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -11524,11 +11524,11 @@ var require_GoTrueClient = __commonJS({
             this._debug("#_initialize()", "begin", "is PKCE flow", true);
             if (!params.code)
               throw new errors_1.AuthPKCEGrantCodeExchangeError("No code detected.");
-            const { data: data2, error: error63 } = await this._exchangeCodeForSession(params.code, {
+            const { data: data2, error: error64 } = await this._exchangeCodeForSession(params.code, {
               flowId: params[constants_1.PKCE_FLOW_ID_PARAM]
             });
-            if (error63)
-              throw error63;
+            if (error64)
+              throw error64;
             const url2 = new URL(window.location.href);
             url2.searchParams.delete("code");
             url2.searchParams.delete(constants_1.PKCE_FLOW_ID_PARAM);
@@ -11558,9 +11558,9 @@ var require_GoTrueClient = __commonJS({
           } else if (timeNow - issuedAt < 0) {
             console.warn("@supabase/gotrue-js: Session as retrieved from URL was issued in the future? Check the device clock for skew", issuedAt, expiresAt, timeNow);
           }
-          const { data, error: error62 } = await this._getUser(access_token);
-          if (error62)
-            throw error62;
+          const { data, error: error63 } = await this._getUser(access_token);
+          if (error63)
+            throw error63;
           const session = {
             provider_token,
             provider_refresh_token,
@@ -11574,11 +11574,11 @@ var require_GoTrueClient = __commonJS({
           window.location.hash = "";
           this._debug("#_getSessionFromURL()", "clearing window.location.hash");
           return this._returnResult({ data: { session, redirectType: params.type }, error: null });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: { session: null, redirectType: null }, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: { session: null, redirectType: null }, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -11712,9 +11712,9 @@ var require_GoTrueClient = __commonJS({
             }
           }
           if (accessToken) {
-            const { error: error62 } = await this.admin.signOut(accessToken, scope);
-            if (error62 && !((0, errors_1.isAuthApiError)(error62) && (error62.status === 404 || error62.status === 401 || error62.status === 403) || (0, errors_1.isAuthSessionMissingError)(error62))) {
-              return finish(this._returnResult({ error: error62 }));
+            const { error: error63 } = await this.admin.signOut(accessToken, scope);
+            if (error63 && !((0, errors_1.isAuthApiError)(error63) && (error63.status === 404 || error63.status === 401 || error63.status === 403) || (0, errors_1.isAuthSessionMissingError)(error63))) {
+              return finish(this._returnResult({ error: error63 }));
             }
           }
           if (scope === "global") {
@@ -11926,15 +11926,15 @@ var require_GoTrueClient = __commonJS({
       }
       async _emitInitialSession(id) {
         return await this._useSession(async (result) => {
-          var _a3, _b;
+          var _a3, _b2;
           try {
-            const { data: { session }, error: error62 } = result;
-            if (error62)
-              throw error62;
+            const { data: { session }, error: error63 } = result;
+            if (error63)
+              throw error63;
             await ((_a3 = this.stateChangeEmitters.get(id)) === null || _a3 === void 0 ? void 0 : _a3.callback("INITIAL_SESSION", session));
             this._debug("INITIAL_SESSION", "callback id", id, "session", session);
           } catch (err) {
-            await ((_b = this.stateChangeEmitters.get(id)) === null || _b === void 0 ? void 0 : _b.callback("INITIAL_SESSION", null));
+            await ((_b2 = this.stateChangeEmitters.get(id)) === null || _b2 === void 0 ? void 0 : _b2.callback("INITIAL_SESSION", null));
             this._debug("INITIAL_SESSION", "callback id", id, "error", err);
             if ((0, errors_1.isAuthRefreshDiscardedError)(err)) {
               return;
@@ -12036,12 +12036,12 @@ var require_GoTrueClient = __commonJS({
             headers: this.headers,
             redirectTo: this._maybeAppendFlowIdToRedirect(options.redirectTo, flowId)
           });
-        } catch (error62) {
+        } catch (error63) {
           await (0, helpers_1.removePKCEVerifier)(this.storage, this.storageKey, flowId);
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -12087,15 +12087,15 @@ var require_GoTrueClient = __commonJS({
       async getUserIdentities() {
         var _a3;
         try {
-          const { data, error: error62 } = await this.getUser();
-          if (error62)
-            throw error62;
+          const { data, error: error63 } = await this.getUser();
+          if (error63)
+            throw error63;
           return this._returnResult({ data: { identities: (_a3 = data.user.identities) !== null && _a3 !== void 0 ? _a3 : [] }, error: null });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**  *
@@ -12136,15 +12136,15 @@ var require_GoTrueClient = __commonJS({
         var _a3;
         let flowId = null;
         try {
-          const { data, error: error62 } = await this._useSession(async (result) => {
-            var _a4, _b, _c, _d, _f;
-            const { data: data2, error: error63 } = result;
-            if (error63)
-              throw error63;
+          const { data, error: error63 } = await this._useSession(async (result) => {
+            var _a4, _b2, _c2, _d, _f;
+            const { data: data2, error: error64 } = result;
+            if (error64)
+              throw error64;
             const { url: url2, flowId: urlFlowId } = await this._getUrlForProvider(`${this.url}/user/identities/authorize`, credentials.provider, {
               redirectTo: (_a4 = credentials.options) === null || _a4 === void 0 ? void 0 : _a4.redirectTo,
-              scopes: (_b = credentials.options) === null || _b === void 0 ? void 0 : _b.scopes,
-              queryParams: (_c = credentials.options) === null || _c === void 0 ? void 0 : _c.queryParams,
+              scopes: (_b2 = credentials.options) === null || _b2 === void 0 ? void 0 : _b2.scopes,
+              queryParams: (_c2 = credentials.options) === null || _c2 === void 0 ? void 0 : _c2.queryParams,
               skipBrowserRedirect: true
             });
             flowId = urlFlowId;
@@ -12153,8 +12153,8 @@ var require_GoTrueClient = __commonJS({
               jwt: (_f = (_d = data2.session) === null || _d === void 0 ? void 0 : _d.access_token) !== null && _f !== void 0 ? _f : void 0
             });
           });
-          if (error62)
-            throw error62;
+          if (error63)
+            throw error63;
           if ((0, helpers_1.isBrowser)() && !((_a3 = credentials.options) === null || _a3 === void 0 ? void 0 : _a3.skipBrowserRedirect)) {
             window.location.assign(data === null || data === void 0 ? void 0 : data.url);
           }
@@ -12162,14 +12162,14 @@ var require_GoTrueClient = __commonJS({
             data: { provider: credentials.provider, url: data === null || data === void 0 ? void 0 : data.url, flowId },
             error: null
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
             return this._returnResult({
               data: { provider: credentials.provider, url: null, flowId },
-              error: error62
+              error: error63
             });
           }
-          throw error62;
+          throw error63;
         }
       }
       async linkIdentityIdToken(credentials) {
@@ -12193,9 +12193,9 @@ var require_GoTrueClient = __commonJS({
               },
               xform: fetch_1._sessionResponse
             });
-            const { data, error: error62 } = res;
-            if (error62) {
-              return this._returnResult({ data: { user: null, session: null }, error: error62 });
+            const { data, error: error63 } = res;
+            if (error63) {
+              return this._returnResult({ data: { user: null, session: null }, error: error63 });
             } else if (!data || !data.session || !data.user) {
               return this._returnResult({
                 data: { user: null, session: null },
@@ -12206,13 +12206,13 @@ var require_GoTrueClient = __commonJS({
               await this._saveSession(data.session);
               await this._notifyAllSubscribers("USER_UPDATED", data.session);
             }
-            return this._returnResult({ data, error: error62 });
-          } catch (error62) {
+            return this._returnResult({ data, error: error63 });
+          } catch (error63) {
             await (0, helpers_1.removePKCEVerifier)(this.storage, this.storageKey, null);
-            if ((0, errors_1.isAuthError)(error62)) {
-              return this._returnResult({ data: { user: null, session: null }, error: error62 });
+            if ((0, errors_1.isAuthError)(error63)) {
+              return this._returnResult({ data: { user: null, session: null }, error: error63 });
             }
-            throw error62;
+            throw error63;
           }
         });
       }
@@ -12244,21 +12244,21 @@ var require_GoTrueClient = __commonJS({
       async unlinkIdentity(identity) {
         try {
           return await this._useSession(async (result) => {
-            var _a3, _b;
-            const { data, error: error62 } = result;
-            if (error62) {
-              throw error62;
+            var _a3, _b2;
+            const { data, error: error63 } = result;
+            if (error63) {
+              throw error63;
             }
             return await (0, fetch_1._request)(this.fetch, "DELETE", `${this.url}/user/identities/${identity.identity_id}`, {
               headers: this.headers,
-              jwt: (_b = (_a3 = data.session) === null || _a3 === void 0 ? void 0 : _a3.access_token) !== null && _b !== void 0 ? _b : void 0
+              jwt: (_b2 = (_a3 = data.session) === null || _a3 === void 0 ? void 0 : _a3.access_token) !== null && _b2 !== void 0 ? _b2 : void 0
             });
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -12280,17 +12280,17 @@ var require_GoTrueClient = __commonJS({
               headers: this.headers,
               xform: fetch_1._sessionResponse
             });
-          }, (attempt, error62) => {
+          }, (attempt, error63) => {
             const nextBackOffInterval = 200 * Math.pow(2, attempt);
-            return error62 && (0, errors_1.isAuthRetryableFetchError)(error62) && // retryable only if the request can be sent before the backoff overflows the tick duration
+            return error63 && (0, errors_1.isAuthRetryableFetchError)(error63) && // retryable only if the request can be sent before the backoff overflows the tick duration
             Date.now() + nextBackOffInterval - startedAt < constants_1.AUTO_REFRESH_TICK_DURATION_MS;
           });
-        } catch (error62) {
-          this._debug(debugName, "error", error62);
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: { session: null, user: null }, error: error62 });
+        } catch (error63) {
+          this._debug(debugName, "error", error63);
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: { session: null, user: null }, error: error63 });
           }
-          throw error62;
+          throw error63;
         } finally {
           this._debug(debugName, "end");
         }
@@ -12316,7 +12316,7 @@ var require_GoTrueClient = __commonJS({
        * Note: this method is async to accommodate for AsyncStorage e.g. in React native.
        */
       async _recoverAndRefresh() {
-        var _a3, _b;
+        var _a3, _b2;
         const debugName = "#_recoverAndRefresh()";
         this._debug(debugName, "begin");
         try {
@@ -12348,16 +12348,16 @@ var require_GoTrueClient = __commonJS({
             }
             return;
           }
-          const expiresWithMargin = ((_b = currentSession.expires_at) !== null && _b !== void 0 ? _b : Infinity) * 1e3 - Date.now() < constants_1.EXPIRY_MARGIN_MS;
+          const expiresWithMargin = ((_b2 = currentSession.expires_at) !== null && _b2 !== void 0 ? _b2 : Infinity) * 1e3 - Date.now() < constants_1.EXPIRY_MARGIN_MS;
           this._debug(debugName, `session has${expiresWithMargin ? "" : " not"} expired with margin of ${constants_1.EXPIRY_MARGIN_MS}s`);
           if (expiresWithMargin) {
             if (this.autoRefreshToken && currentSession.refresh_token) {
-              const { error: error62 } = await this._callRefreshToken(currentSession.refresh_token);
-              if (error62) {
-                if ((0, errors_1.isAuthRefreshDiscardedError)(error62)) {
-                  this._debug(debugName, "refresh discarded by commit guard", error62);
+              const { error: error63 } = await this._callRefreshToken(currentSession.refresh_token);
+              if (error63) {
+                if ((0, errors_1.isAuthRefreshDiscardedError)(error63)) {
+                  this._debug(debugName, "refresh discarded by commit guard", error63);
                 } else {
-                  this._debug(debugName, "refresh failed", error62);
+                  this._debug(debugName, "refresh failed", error63);
                 }
               }
             }
@@ -12391,7 +12391,7 @@ var require_GoTrueClient = __commonJS({
         }
       }
       async _callRefreshToken(refreshToken) {
-        var _a3, _b;
+        var _a3, _b2;
         if (!refreshToken) {
           throw new errors_1.AuthSessionMissingError();
         }
@@ -12409,9 +12409,9 @@ var require_GoTrueClient = __commonJS({
           this.refreshingDeferred.promise.then(void 0, () => {
           });
           const storedAtStart = await (0, helpers_1.getItemAsync)(this.storage, this.storageKey);
-          const { data, error: error62 } = await this._refreshAccessToken(refreshToken);
-          if (error62)
-            throw error62;
+          const { data, error: error63 } = await this._refreshAccessToken(refreshToken);
+          if (error63)
+            throw error63;
           if (!data.session)
             throw new errors_1.AuthSessionMissingError();
           const storedAfter = await (0, helpers_1.getItemAsync)(this.storage, this.storageKey);
@@ -12450,11 +12450,11 @@ var require_GoTrueClient = __commonJS({
           this.lastRefreshFailure = null;
           this.refreshingDeferred.resolve(result);
           return result;
-        } catch (error62) {
-          this._debug(debugName, "error", error62);
-          if ((0, errors_1.isAuthError)(error62)) {
-            const result = { data: null, error: error62 };
-            if (!(0, errors_1.isAuthRetryableFetchError)(error62)) {
+        } catch (error63) {
+          this._debug(debugName, "error", error63);
+          if ((0, errors_1.isAuthError)(error63)) {
+            const result = { data: null, error: error63 };
+            if (!(0, errors_1.isAuthRetryableFetchError)(error63)) {
               const storedNow = await (0, helpers_1.getItemAsync)(this.storage, this.storageKey);
               const accessTokenStillValid = !!((storedNow === null || storedNow === void 0 ? void 0 : storedNow.expires_at) && storedNow.expires_at * 1e3 > Date.now());
               if (accessTokenStillValid) {
@@ -12471,8 +12471,8 @@ var require_GoTrueClient = __commonJS({
             (_a3 = this.refreshingDeferred) === null || _a3 === void 0 ? void 0 : _a3.resolve(result);
             return result;
           }
-          (_b = this.refreshingDeferred) === null || _b === void 0 ? void 0 : _b.reject(error62);
-          throw error62;
+          (_b2 = this.refreshingDeferred) === null || _b2 === void 0 ? void 0 : _b2.reject(error63);
+          throw error63;
         } finally {
           this.refreshingDeferred = null;
           this._debug(debugName, "end");
@@ -12808,14 +12808,14 @@ var require_GoTrueClient = __commonJS({
           this.visibilityChangedCallback = async () => {
             try {
               await this._onVisibilityChanged(false);
-            } catch (error62) {
-              this._debug("#visibilityChangedCallback", "error", error62);
+            } catch (error63) {
+              this._debug("#visibilityChangedCallback", "error", error63);
             }
           };
           window === null || window === void 0 ? void 0 : window.addEventListener("visibilitychange", this.visibilityChangedCallback);
           await this._onVisibilityChanged(true);
-        } catch (error62) {
-          console.error("_handleVisibilityChange", error62);
+        } catch (error63) {
+          console.error("_handleVisibilityChange", error63);
         }
       }
       /**
@@ -12924,40 +12924,40 @@ var require_GoTrueClient = __commonJS({
               jwt: (_a3 = sessionData === null || sessionData === void 0 ? void 0 : sessionData.session) === null || _a3 === void 0 ? void 0 : _a3.access_token
             });
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       async _enroll(params) {
         try {
           return await this._useSession(async (result) => {
-            var _a3, _b;
+            var _a3, _b2;
             const { data: sessionData, error: sessionError } = result;
             if (sessionError) {
               return this._returnResult({ data: null, error: sessionError });
             }
             const body = Object.assign({ friendly_name: params.friendlyName, factor_type: params.factorType }, params.factorType === "phone" ? { phone: params.phone } : params.factorType === "totp" ? { issuer: params.issuer } : {});
-            const { data, error: error62 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/factors`, {
+            const { data, error: error63 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/factors`, {
               body,
               headers: this.headers,
               jwt: (_a3 = sessionData === null || sessionData === void 0 ? void 0 : sessionData.session) === null || _a3 === void 0 ? void 0 : _a3.access_token
             });
-            if (error62) {
-              return this._returnResult({ data: null, error: error62 });
+            if (error63) {
+              return this._returnResult({ data: null, error: error63 });
             }
-            if (params.factorType === "totp" && data.type === "totp" && ((_b = data === null || data === void 0 ? void 0 : data.totp) === null || _b === void 0 ? void 0 : _b.qr_code)) {
+            if (params.factorType === "totp" && data.type === "totp" && ((_b2 = data === null || data === void 0 ? void 0 : data.totp) === null || _b2 === void 0 ? void 0 : _b2.qr_code)) {
               data.totp.qr_code = `data:image/svg+xml;utf-8,${data.totp.qr_code}`;
             }
             return this._returnResult({ data, error: null });
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       async _verify(params) {
@@ -12972,23 +12972,23 @@ var require_GoTrueClient = __commonJS({
               const body = Object.assign({ challenge_id: params.challengeId }, "webauthn" in params ? {
                 webauthn: Object.assign(Object.assign({}, params.webauthn), { credential_response: params.webauthn.type === "create" ? (0, webauthn_1.serializeCredentialCreationResponse)(params.webauthn.credential_response) : (0, webauthn_1.serializeCredentialRequestResponse)(params.webauthn.credential_response) })
               } : { code: params.code });
-              const { data, error: error62 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/factors/${params.factorId}/verify`, {
+              const { data, error: error63 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/factors/${params.factorId}/verify`, {
                 body,
                 headers: this.headers,
                 jwt: (_a3 = sessionData === null || sessionData === void 0 ? void 0 : sessionData.session) === null || _a3 === void 0 ? void 0 : _a3.access_token
               });
-              if (error62) {
-                return this._returnResult({ data: null, error: error62 });
+              if (error63) {
+                return this._returnResult({ data: null, error: error63 });
               }
               await this._saveSession(Object.assign({ expires_at: Math.round(Date.now() / 1e3) + data.expires_in }, data));
               await this._notifyAllSubscribers("MFA_CHALLENGE_VERIFIED", data);
-              return this._returnResult({ data, error: error62 });
+              return this._returnResult({ data, error: error63 });
             });
-          } catch (error62) {
-            if ((0, errors_1.isAuthError)(error62)) {
-              return this._returnResult({ data: null, error: error62 });
+          } catch (error63) {
+            if ((0, errors_1.isAuthError)(error63)) {
+              return this._returnResult({ data: null, error: error63 });
             }
-            throw error62;
+            throw error63;
           }
         };
         if (this.lock != null) {
@@ -13030,11 +13030,11 @@ var require_GoTrueClient = __commonJS({
                   };
               }
             });
-          } catch (error62) {
-            if ((0, errors_1.isAuthError)(error62)) {
-              return this._returnResult({ data: null, error: error62 });
+          } catch (error63) {
+            if ((0, errors_1.isAuthError)(error63)) {
+              return this._returnResult({ data: null, error: error63 });
             }
-            throw error62;
+            throw error63;
           }
         };
         if (this.lock != null) {
@@ -13090,7 +13090,7 @@ var require_GoTrueClient = __commonJS({
        * {@link GoTrueMFAApi#getAuthenticatorAssuranceLevel}
        */
       async _getAuthenticatorAssuranceLevel(jwt2) {
-        var _a3, _b, _c, _d;
+        var _a3, _b2, _c2, _d;
         if (jwt2) {
           try {
             const { payload: payload2 } = (0, helpers_1.decodeJWT)(jwt2);
@@ -13103,17 +13103,17 @@ var require_GoTrueClient = __commonJS({
             if (userError) {
               return this._returnResult({ data: null, error: userError });
             }
-            const verifiedFactors2 = (_b = (_a3 = user === null || user === void 0 ? void 0 : user.factors) === null || _a3 === void 0 ? void 0 : _a3.filter((factor) => factor.status === "verified")) !== null && _b !== void 0 ? _b : [];
+            const verifiedFactors2 = (_b2 = (_a3 = user === null || user === void 0 ? void 0 : user.factors) === null || _a3 === void 0 ? void 0 : _a3.filter((factor) => factor.status === "verified")) !== null && _b2 !== void 0 ? _b2 : [];
             if (verifiedFactors2.length > 0) {
               nextLevel2 = "aal2";
             }
             const currentAuthenticationMethods2 = payload2.amr || [];
             return { data: { currentLevel: currentLevel2, nextLevel: nextLevel2, currentAuthenticationMethods: currentAuthenticationMethods2 }, error: null };
-          } catch (error62) {
-            if ((0, errors_1.isAuthError)(error62)) {
-              return this._returnResult({ data: null, error: error62 });
+          } catch (error63) {
+            if ((0, errors_1.isAuthError)(error63)) {
+              return this._returnResult({ data: null, error: error63 });
             }
-            throw error62;
+            throw error63;
           }
         }
         const { data: { session }, error: sessionError } = await this.getSession();
@@ -13132,7 +13132,7 @@ var require_GoTrueClient = __commonJS({
           currentLevel = payload.aal;
         }
         let nextLevel = currentLevel;
-        const verifiedFactors = (_d = (_c = session.user.factors) === null || _c === void 0 ? void 0 : _c.filter((factor) => factor.status === "verified")) !== null && _d !== void 0 ? _d : [];
+        const verifiedFactors = (_d = (_c2 = session.user.factors) === null || _c2 === void 0 ? void 0 : _c2.filter((factor) => factor.status === "verified")) !== null && _d !== void 0 ? _d : [];
         if (verifiedFactors.length > 0) {
           nextLevel = "aal2";
         }
@@ -13151,20 +13151,20 @@ var require_GoTrueClient = __commonJS({
             if (sessionError) {
               return this._returnResult({ data: null, error: sessionError });
             }
-            const { data, error: error62 } = await (0, fetch_1._request)(this.fetch, "GET", `${this.url}/factors/recovery-codes`, {
+            const { data, error: error63 } = await (0, fetch_1._request)(this.fetch, "GET", `${this.url}/factors/recovery-codes`, {
               headers: this.headers,
               jwt: (_a3 = sessionData === null || sessionData === void 0 ? void 0 : sessionData.session) === null || _a3 === void 0 ? void 0 : _a3.access_token
             });
-            if (error62) {
-              return this._returnResult({ data: null, error: error62 });
+            if (error63) {
+              return this._returnResult({ data: null, error: error63 });
             }
             return this._returnResult({ data, error: null });
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -13179,22 +13179,22 @@ var require_GoTrueClient = __commonJS({
             if (sessionError) {
               return this._returnResult({ data: null, error: sessionError });
             }
-            const { data, error: error62 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/factors/recovery-codes`, {
+            const { data, error: error63 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/factors/recovery-codes`, {
               // The body is optional server-side; only send one when a name was given.
               body: (params === null || params === void 0 ? void 0 : params.friendlyName) ? { friendly_name: params.friendlyName } : void 0,
               headers: this.headers,
               jwt: (_a3 = sessionData === null || sessionData === void 0 ? void 0 : sessionData.session) === null || _a3 === void 0 ? void 0 : _a3.access_token
             });
-            if (error62) {
-              return this._returnResult({ data: null, error: error62 });
+            if (error63) {
+              return this._returnResult({ data: null, error: error63 });
             }
             return this._returnResult({ data, error: null });
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -13210,24 +13210,24 @@ var require_GoTrueClient = __commonJS({
               if (sessionError) {
                 return this._returnResult({ data: null, error: sessionError });
               }
-              const { data, error: error62 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/factors/recovery-codes/verify`, {
+              const { data, error: error63 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/factors/recovery-codes/verify`, {
                 body: { code: params.code },
                 headers: this.headers,
                 jwt: (_a3 = sessionData === null || sessionData === void 0 ? void 0 : sessionData.session) === null || _a3 === void 0 ? void 0 : _a3.access_token
               });
-              if (error62) {
-                return this._returnResult({ data: null, error: error62 });
+              if (error63) {
+                return this._returnResult({ data: null, error: error63 });
               }
               const session = Object.assign({ expires_at: (0, helpers_1.expiresAt)(data.expires_in) }, data);
               await this._saveSession(session);
               await this._notifyAllSubscribers("MFA_CHALLENGE_VERIFIED", session);
               return this._returnResult({ data, error: null });
             });
-          } catch (error62) {
-            if ((0, errors_1.isAuthError)(error62)) {
-              return this._returnResult({ data: null, error: error62 });
+          } catch (error63) {
+            if ((0, errors_1.isAuthError)(error63)) {
+              return this._returnResult({ data: null, error: error63 });
             }
-            throw error62;
+            throw error63;
           }
         };
         if (this.lock != null) {
@@ -13247,20 +13247,20 @@ var require_GoTrueClient = __commonJS({
             if (sessionError) {
               return this._returnResult({ data: null, error: sessionError });
             }
-            const { data, error: error62 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/factors/recovery-codes/regenerate`, {
+            const { data, error: error63 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/factors/recovery-codes/regenerate`, {
               headers: this.headers,
               jwt: (_a3 = sessionData === null || sessionData === void 0 ? void 0 : sessionData.session) === null || _a3 === void 0 ? void 0 : _a3.access_token
             });
-            if (error62) {
-              return this._returnResult({ data: null, error: error62 });
+            if (error63) {
+              return this._returnResult({ data: null, error: error63 });
             }
             return this._returnResult({ data, error: null });
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -13275,20 +13275,20 @@ var require_GoTrueClient = __commonJS({
             if (sessionError) {
               return this._returnResult({ data: null, error: sessionError });
             }
-            const { data, error: error62 } = await (0, fetch_1._request)(this.fetch, "DELETE", `${this.url}/factors/recovery-codes`, {
+            const { data, error: error63 } = await (0, fetch_1._request)(this.fetch, "DELETE", `${this.url}/factors/recovery-codes`, {
               headers: this.headers,
               jwt: (_a3 = sessionData === null || sessionData === void 0 ? void 0 : sessionData.session) === null || _a3 === void 0 ? void 0 : _a3.access_token
             });
-            if (error62) {
-              return this._returnResult({ data: null, error: error62 });
+            if (error63) {
+              return this._returnResult({ data: null, error: error63 });
             }
             return this._returnResult({ data, error: null });
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -13315,11 +13315,11 @@ var require_GoTrueClient = __commonJS({
               xform: (data) => ({ data, error: null })
             });
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -13349,11 +13349,11 @@ var require_GoTrueClient = __commonJS({
             }
             return response;
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -13383,11 +13383,11 @@ var require_GoTrueClient = __commonJS({
             }
             return response;
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -13410,11 +13410,11 @@ var require_GoTrueClient = __commonJS({
               xform: (data) => ({ data, error: null })
             });
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -13439,11 +13439,11 @@ var require_GoTrueClient = __commonJS({
             });
             return { data: {}, error: null };
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       async fetchJwk(kid, jwks = { keys: [] }) {
@@ -13456,11 +13456,11 @@ var require_GoTrueClient = __commonJS({
         if (jwk && this.jwks_cached_at + constants_1.JWKS_TTL > now) {
           return jwk;
         }
-        const { data, error: error62 } = await (0, fetch_1._request)(this.fetch, "GET", `${this.url}/.well-known/jwks.json`, {
+        const { data, error: error63 } = await (0, fetch_1._request)(this.fetch, "GET", `${this.url}/.well-known/jwks.json`, {
           headers: this.headers
         });
-        if (error62) {
-          throw error62;
+        if (error63) {
+          throw error63;
         }
         if (!data.keys || data.keys.length === 0) {
           return null;
@@ -13542,9 +13542,9 @@ var require_GoTrueClient = __commonJS({
         try {
           let token = jwt2;
           if (!token) {
-            const { data, error: error62 } = await this.getSession();
-            if (error62 || !data.session) {
-              return this._returnResult({ data: null, error: error62 });
+            const { data, error: error63 } = await this.getSession();
+            if (error63 || !data.session) {
+              return this._returnResult({ data: null, error: error63 });
             }
             token = data.session.access_token;
           }
@@ -13558,9 +13558,9 @@ var require_GoTrueClient = __commonJS({
           }
           const signingKey = !header.alg || header.alg.startsWith("HS") || !header.kid || !("crypto" in globalThis && "subtle" in globalThis.crypto) ? null : await this.fetchJwk(header.kid, (options === null || options === void 0 ? void 0 : options.keys) ? { keys: options.keys } : options === null || options === void 0 ? void 0 : options.jwks);
           if (!signingKey) {
-            const { error: error62 } = await this.getUser(token);
-            if (error62) {
-              throw error62;
+            const { error: error63 } = await this.getUser(token);
+            if (error63) {
+              throw error63;
             }
             return {
               data: {
@@ -13587,11 +13587,11 @@ var require_GoTrueClient = __commonJS({
             },
             error: null
           };
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       // --- Passkey Methods ---
@@ -13629,7 +13629,7 @@ var require_GoTrueClient = __commonJS({
        * ```
        */
       async signInWithPasskey(credentials) {
-        var _a3, _b, _c, _d;
+        var _a3, _b2, _c2, _d;
         try {
           if (!(0, webauthn_1.browserSupportsWebAuthn)()) {
             return this._returnResult({
@@ -13644,7 +13644,7 @@ var require_GoTrueClient = __commonJS({
             return this._returnResult({ data: null, error: optionsError });
           }
           const publicKeyOptions = (0, webauthn_1.deserializeCredentialRequestOptions)(options.options);
-          const signal = (_c = (_b = credentials === null || credentials === void 0 ? void 0 : credentials.options) === null || _b === void 0 ? void 0 : _b.signal) !== null && _c !== void 0 ? _c : webauthn_1.webAuthnAbortService.createNewAbortSignal();
+          const signal = (_c2 = (_b2 = credentials === null || credentials === void 0 ? void 0 : credentials.options) === null || _b2 === void 0 ? void 0 : _b2.signal) !== null && _c2 !== void 0 ? _c2 : webauthn_1.webAuthnAbortService.createNewAbortSignal();
           const { data: credential, error: credentialError } = await (0, webauthn_1.getCredential)({
             publicKey: publicKeyOptions,
             signal,
@@ -13661,11 +13661,11 @@ var require_GoTrueClient = __commonJS({
             challengeId: options.challenge_id,
             credential: serialized
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -13679,7 +13679,7 @@ var require_GoTrueClient = __commonJS({
        * @category Auth
        */
       async registerPasskey(credentials) {
-        var _a3, _b;
+        var _a3, _b2;
         try {
           if (!(0, webauthn_1.browserSupportsWebAuthn)()) {
             return this._returnResult({
@@ -13692,7 +13692,7 @@ var require_GoTrueClient = __commonJS({
             return this._returnResult({ data: null, error: optionsError });
           }
           const publicKeyOptions = (0, webauthn_1.deserializeCredentialCreationOptions)(options.options);
-          const signal = (_b = (_a3 = credentials === null || credentials === void 0 ? void 0 : credentials.options) === null || _a3 === void 0 ? void 0 : _a3.signal) !== null && _b !== void 0 ? _b : webauthn_1.webAuthnAbortService.createNewAbortSignal();
+          const signal = (_b2 = (_a3 = credentials === null || credentials === void 0 ? void 0 : credentials.options) === null || _a3 === void 0 ? void 0 : _a3.signal) !== null && _b2 !== void 0 ? _b2 : webauthn_1.webAuthnAbortService.createNewAbortSignal();
           const { data: credential, error: credentialError } = await (0, webauthn_1.createCredential)({
             publicKey: publicKeyOptions,
             signal
@@ -13708,11 +13708,11 @@ var require_GoTrueClient = __commonJS({
             challengeId: options.challenge_id,
             credential: serialized
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -13729,21 +13729,21 @@ var require_GoTrueClient = __commonJS({
             if (!session) {
               return this._returnResult({ data: null, error: new errors_1.AuthSessionMissingError() });
             }
-            const { data, error: error62 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/passkeys/registration/options`, {
+            const { data, error: error63 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/passkeys/registration/options`, {
               headers: this.headers,
               jwt: session.access_token,
               body: {}
             });
-            if (error62) {
-              return this._returnResult({ data: null, error: error62 });
+            if (error63) {
+              return this._returnResult({ data: null, error: error63 });
             }
             return this._returnResult({ data, error: null });
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -13760,7 +13760,7 @@ var require_GoTrueClient = __commonJS({
             if (!session) {
               return this._returnResult({ data: null, error: new errors_1.AuthSessionMissingError() });
             }
-            const { data, error: error62 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/passkeys/registration/verify`, {
+            const { data, error: error63 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/passkeys/registration/verify`, {
               headers: this.headers,
               jwt: session.access_token,
               body: {
@@ -13768,16 +13768,16 @@ var require_GoTrueClient = __commonJS({
                 credential: params.credential
               }
             });
-            if (error62) {
-              return this._returnResult({ data: null, error: error62 });
+            if (error63) {
+              return this._returnResult({ data: null, error: error63 });
             }
             return this._returnResult({ data, error: null });
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -13787,21 +13787,21 @@ var require_GoTrueClient = __commonJS({
       async _startPasskeyAuthentication(params) {
         var _a3;
         try {
-          const { data, error: error62 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/passkeys/authentication/options`, {
+          const { data, error: error63 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/passkeys/authentication/options`, {
             headers: this.headers,
             body: {
               gotrue_meta_security: { captcha_token: (_a3 = params === null || params === void 0 ? void 0 : params.options) === null || _a3 === void 0 ? void 0 : _a3.captchaToken }
             }
           });
-          if (error62) {
-            return this._returnResult({ data: null, error: error62 });
+          if (error63) {
+            return this._returnResult({ data: null, error: error63 });
           }
           return this._returnResult({ data, error: null });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -13810,7 +13810,7 @@ var require_GoTrueClient = __commonJS({
        */
       async _verifyPasskeyAuthentication(params) {
         try {
-          const { data, error: error62 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/passkeys/authentication/verify`, {
+          const { data, error: error63 } = await (0, fetch_1._request)(this.fetch, "POST", `${this.url}/passkeys/authentication/verify`, {
             headers: this.headers,
             body: {
               challenge_id: params.challengeId,
@@ -13818,19 +13818,19 @@ var require_GoTrueClient = __commonJS({
             },
             xform: fetch_1._sessionResponse
           });
-          if (error62) {
-            return this._returnResult({ data: null, error: error62 });
+          if (error63) {
+            return this._returnResult({ data: null, error: error63 });
           }
           if (data.session) {
             await this._saveSession(data.session);
             await this._notifyAllSubscribers("SIGNED_IN", data.session);
           }
           return this._returnResult({ data, error: null });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -13846,21 +13846,21 @@ var require_GoTrueClient = __commonJS({
             if (!session) {
               return this._returnResult({ data: null, error: new errors_1.AuthSessionMissingError() });
             }
-            const { data, error: error62 } = await (0, fetch_1._request)(this.fetch, "GET", `${this.url}/passkeys`, {
+            const { data, error: error63 } = await (0, fetch_1._request)(this.fetch, "GET", `${this.url}/passkeys`, {
               headers: this.headers,
               jwt: session.access_token,
               xform: (data2) => ({ data: data2, error: null })
             });
-            if (error62) {
-              return this._returnResult({ data: null, error: error62 });
+            if (error63) {
+              return this._returnResult({ data: null, error: error63 });
             }
             return this._returnResult({ data, error: null });
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -13876,21 +13876,21 @@ var require_GoTrueClient = __commonJS({
             if (!session) {
               return this._returnResult({ data: null, error: new errors_1.AuthSessionMissingError() });
             }
-            const { data, error: error62 } = await (0, fetch_1._request)(this.fetch, "PATCH", `${this.url}/passkeys/${params.passkeyId}`, {
+            const { data, error: error63 } = await (0, fetch_1._request)(this.fetch, "PATCH", `${this.url}/passkeys/${params.passkeyId}`, {
               headers: this.headers,
               jwt: session.access_token,
               body: { friendly_name: params.friendlyName }
             });
-            if (error62) {
-              return this._returnResult({ data: null, error: error62 });
+            if (error63) {
+              return this._returnResult({ data: null, error: error63 });
             }
             return this._returnResult({ data, error: null });
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
       /**
@@ -13906,21 +13906,21 @@ var require_GoTrueClient = __commonJS({
             if (!session) {
               return this._returnResult({ data: null, error: new errors_1.AuthSessionMissingError() });
             }
-            const { error: error62 } = await (0, fetch_1._request)(this.fetch, "DELETE", `${this.url}/passkeys/${params.passkeyId}`, {
+            const { error: error63 } = await (0, fetch_1._request)(this.fetch, "DELETE", `${this.url}/passkeys/${params.passkeyId}`, {
               headers: this.headers,
               jwt: session.access_token,
               noResolveJson: true
             });
-            if (error62) {
-              return this._returnResult({ data: null, error: error62 });
+            if (error63) {
+              return this._returnResult({ data: null, error: error63 });
             }
             return this._returnResult({ data: null, error: null });
           });
-        } catch (error62) {
-          if ((0, errors_1.isAuthError)(error62)) {
-            return this._returnResult({ data: null, error: error62 });
+        } catch (error63) {
+          if ((0, errors_1.isAuthError)(error63)) {
+            return this._returnResult({ data: null, error: error63 });
           }
-          throw error62;
+          throw error63;
         }
       }
     };
@@ -13999,15 +13999,15 @@ var defineWebSocketHelper = (handler) => {
   return ((...args) => {
     if (typeof args[0] === "function") {
       const [createEvents, options] = args;
-      return async function upgradeWebSocket2(c, next) {
-        const result = await handler(c, await createEvents(c), options);
+      return async function upgradeWebSocket2(c5, next) {
+        const result = await handler(c5, await createEvents(c5), options);
         if (result) return result;
         await next();
       };
     } else {
-      const [c, events, options] = args;
+      const [c5, events, options] = args;
       return (async () => {
-        const upgraded = await handler(c, events, options);
+        const upgraded = await handler(c5, events, options);
         if (!upgraded) throw new Error("Failed to upgrade WebSocket");
         return upgraded;
       })();
@@ -14299,8 +14299,8 @@ var newRequestFromIncoming = (method, url2, headers, incoming, abortController) 
         const { done, value } = await reader.read();
         if (done) controller.close();
         else controller.enqueue(value);
-      } catch (error62) {
-        controller.error(error62);
+      } catch (error63) {
+        controller.error(error63);
       }
     } });
   } else {
@@ -14333,15 +14333,15 @@ var rejectBodyUnusable = () => {
   return Promise.reject(newBodyUnusableError());
 };
 var textDecoder = new TextDecoder();
-var consumeBodyDirectOnce = (request) => {
-  if (request[bodyConsumedDirectlyKey]) return rejectBodyUnusable();
-  request[bodyConsumedDirectlyKey] = true;
+var consumeBodyDirectOnce = (request2) => {
+  if (request2[bodyConsumedDirectlyKey]) return rejectBodyUnusable();
+  request2[bodyConsumedDirectlyKey] = true;
 };
 var toArrayBuffer = (buf) => {
   return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
 };
-var contentType = (request) => {
-  return (request[headersKey] ||= newHeadersFromIncoming(request[incomingKey])).get("content-type") || "";
+var contentType = (request2) => {
+  return (request2[headersKey] ||= newHeadersFromIncoming(request2[incomingKey])).get("content-type") || "";
 };
 var methodTokenRegExp = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
 var normalizeIncomingMethod = (method) => {
@@ -14375,51 +14375,51 @@ var validateDirectReadMethod = (method) => {
   const normalized = method.toUpperCase();
   if (normalized === "CONNECT" || normalized === "TRACK" || normalized === "TRACE" && method !== "TRACE") return /* @__PURE__ */ new TypeError(`'${method}' HTTP method is unsupported.`);
 };
-var readBodyWithFastPath = (request, method, fromBuffer) => {
-  if (request[bodyConsumedDirectlyKey]) return rejectBodyUnusable();
-  const methodName = request.method;
-  if (methodName === "GET" || methodName === "HEAD") return request[getRequestCache]()[method]();
+var readBodyWithFastPath = (request2, method, fromBuffer) => {
+  if (request2[bodyConsumedDirectlyKey]) return rejectBodyUnusable();
+  const methodName = request2.method;
+  if (methodName === "GET" || methodName === "HEAD") return request2[getRequestCache]()[method]();
   const methodValidationError = validateDirectReadMethod(methodName);
   if (methodValidationError) return Promise.reject(methodValidationError);
-  if (request[requestCache]) {
-    if (methodName !== "TRACE") return request[requestCache][method]();
+  if (request2[requestCache]) {
+    if (methodName !== "TRACE") return request2[requestCache][method]();
   }
-  const alreadyUsedError = consumeBodyDirectOnce(request);
+  const alreadyUsedError = consumeBodyDirectOnce(request2);
   if (alreadyUsedError) return alreadyUsedError;
-  const raw2 = readRawBodyIfAvailable(request);
+  const raw2 = readRawBodyIfAvailable(request2);
   if (raw2) {
-    const result = Promise.resolve(fromBuffer(raw2, request));
-    request[bodyBufferKey] = void 0;
+    const result = Promise.resolve(fromBuffer(raw2, request2));
+    request2[bodyBufferKey] = void 0;
     return result;
   }
-  return readBodyDirect(request).then((buf) => {
-    const result = fromBuffer(buf, request);
-    request[bodyBufferKey] = void 0;
+  return readBodyDirect(request2).then((buf) => {
+    const result = fromBuffer(buf, request2);
+    request2[bodyBufferKey] = void 0;
     return result;
   });
 };
-var readRawBodyIfAvailable = (request) => {
-  const incoming = request[incomingKey];
+var readRawBodyIfAvailable = (request2) => {
+  const incoming = request2[incomingKey];
   if ("rawBody" in incoming && incoming.rawBody instanceof Buffer) return incoming.rawBody;
 };
-var normalizeAbortError = (request, incoming) => {
+var normalizeAbortError = (request2, incoming) => {
   if (incoming.errored) return incoming.errored;
-  const reason = request[abortReasonKey];
+  const reason = request2[abortReasonKey];
   if (reason !== void 0) return reason instanceof Error ? reason : new Error(String(reason));
   return /* @__PURE__ */ new Error("Client connection prematurely closed.");
 };
-var readBodyDirect = (request) => {
-  if (request[bodyBufferKey]) return Promise.resolve(request[bodyBufferKey]);
-  if (request[bodyReadPromiseKey]) return request[bodyReadPromiseKey];
-  const incoming = request[incomingKey];
+var readBodyDirect = (request2) => {
+  if (request2[bodyBufferKey]) return Promise.resolve(request2[bodyBufferKey]);
+  if (request2[bodyReadPromiseKey]) return request2[bodyReadPromiseKey];
+  const incoming = request2[incomingKey];
   if (incoming.readableDidRead) return rejectBodyUnusable();
   const buffered = readBodyBufferedBeforeDisconnect(incoming);
   if (buffered !== void 0) {
     if (buffered instanceof Error) return Promise.reject(buffered);
-    request[bodyBufferKey] = buffered;
+    request2[bodyBufferKey] = buffered;
     return Promise.resolve(buffered);
   }
-  const promise2 = new Promise((resolve, reject) => {
+  const promise2 = new Promise((resolve2, reject) => {
     const chunks = [];
     let settled = false;
     const finish = (callback) => {
@@ -14428,16 +14428,16 @@ var readBodyDirect = (request) => {
       cleanup();
       callback();
     };
-    const recoverCompleteBodyAfterDisconnect = (error62) => {
-      const streamError = incoming.errored ?? error62;
+    const recoverCompleteBodyAfterDisconnect = (error63) => {
+      const streamError = incoming.errored ?? error63;
       if (!isRecoverableDisconnectedIncoming(incoming) || streamError && streamError.code !== "ECONNRESET") return false;
       finish(() => {
         const recovered = readBodyBufferedBeforeDisconnect(incoming, chunks);
         if (recovered instanceof Error) reject(recovered);
-        else if (recovered === void 0) reject(error62 ?? normalizeAbortError(request, incoming));
+        else if (recovered === void 0) reject(error63 ?? normalizeAbortError(request2, incoming));
         else {
-          request[bodyBufferKey] = recovered;
-          resolve(recovered);
+          request2[bodyBufferKey] = recovered;
+          resolve2(recovered);
         }
       });
       return true;
@@ -14448,14 +14448,14 @@ var readBodyDirect = (request) => {
     const onEnd = () => {
       finish(() => {
         const buffer = chunks.length === 1 ? chunks[0] : Buffer.concat(chunks);
-        request[bodyBufferKey] = buffer;
-        resolve(buffer);
+        request2[bodyBufferKey] = buffer;
+        resolve2(buffer);
       });
     };
-    const onError = (error62) => {
-      if (recoverCompleteBodyAfterDisconnect(error62)) return;
+    const onError = (error63) => {
+      if (recoverCompleteBodyAfterDisconnect(error63)) return;
       finish(() => {
-        reject(error62);
+        reject(error63);
       });
     };
     const onClose = () => {
@@ -14465,7 +14465,7 @@ var readBodyDirect = (request) => {
       }
       if (recoverCompleteBodyAfterDisconnect()) return;
       finish(() => {
-        reject(normalizeAbortError(request, incoming));
+        reject(normalizeAbortError(request2, incoming));
       });
     };
     const cleanup = () => {
@@ -14473,7 +14473,7 @@ var readBodyDirect = (request) => {
       incoming.off("end", onEnd);
       incoming.off("error", onError);
       incoming.off("close", onClose);
-      request[bodyReadPromiseKey] = void 0;
+      request2[bodyReadPromiseKey] = void 0;
     };
     incoming.on("data", onData);
     incoming.on("end", onEnd);
@@ -14486,7 +14486,7 @@ var readBodyDirect = (request) => {
       else if (incoming.destroyed) onClose();
     });
   });
-  request[bodyReadPromiseKey] = promise2;
+  request2[bodyReadPromiseKey] = promise2;
   return promise2;
 };
 var requestPrototype = {
@@ -14521,8 +14521,8 @@ var requestPrototype = {
         signal: abortController.signal
       };
       if (method !== "TRACE") {
-        init.body = new ReadableStream({ start(c) {
-          c.close();
+        init.body = new ReadableStream({ start(c5) {
+          c5.close();
         } });
         init.duplex = "half";
       }
@@ -14536,9 +14536,9 @@ var requestPrototype = {
   },
   get body() {
     if (!this[bodyConsumedDirectlyKey]) return this[getRequestCache]().body;
-    const request = this[getRequestCache]();
-    if (!this[bodyLockReaderKey] && request.body) this[bodyLockReaderKey] = request.body.getReader();
-    return request.body;
+    const request2 = this[getRequestCache]();
+    if (!this[bodyLockReaderKey] && request2.body) this[bodyLockReaderKey] = request2.body.getReader();
+    return request2.body;
   },
   get bodyUsed() {
     if (this[bodyConsumedDirectlyKey]) return true;
@@ -14581,8 +14581,8 @@ Object.defineProperty(requestPrototype, "arrayBuffer", { value: function() {
   return readBodyWithFastPath(this, "arrayBuffer", (buf) => toArrayBuffer(buf));
 } });
 Object.defineProperty(requestPrototype, "blob", { value: function() {
-  return readBodyWithFastPath(this, "blob", (buf, request) => {
-    const type = contentType(request);
+  return readBodyWithFastPath(this, "blob", (buf, request2) => {
+    const type = contentType(request2);
     const init = type ? { headers: { "content-type": type } } : void 0;
     return new Response(buf, init).blob();
   });
@@ -14779,8 +14779,8 @@ async function readWithoutBlocking(readPromise) {
   return Promise.race([readPromise, Promise.resolve().then(() => Promise.resolve(void 0))]);
 }
 function writeFromReadableStreamDefaultReader(reader, writable, currentReadPromise) {
-  const cancel = (error62) => {
-    reader.cancel(error62).catch(() => {
+  const cancel = (error63) => {
+    reader.cancel(error63).catch(() => {
     });
   };
   const stream = writable.stream;
@@ -14795,8 +14795,8 @@ function writeFromReadableStreamDefaultReader(reader, writable, currentReadPromi
     writable.off("close", cancel);
     writable.off("error", cancel);
   });
-  function handleStreamError(error62) {
-    if (error62) writable.destroy(error62);
+  function handleStreamError(error63) {
+    if (error63) writable.destroy(error63);
   }
   function onDrain() {
     reader.read().then(flow, handleStreamError);
@@ -15012,7 +15012,7 @@ var responseViaResponseObject = async (res, outgoing, options = {}) => {
         const chunk = await readWithoutBlocking(currentReadPromise);
         if (!chunk) {
           if (i === 1) {
-            await new Promise((resolve) => setTimeout(resolve));
+            await new Promise((resolve2) => setTimeout(resolve2));
             maxReadCount = 3;
             continue;
           }
@@ -15115,7 +15115,7 @@ var CloseEvent2 = globalThis.CloseEvent ?? class extends Event {
     return this.#eventInitDict.reason ?? "";
   }
 };
-var ErrorEvent = globalThis.ErrorEvent ?? class extends Event {
+var ErrorEvent2 = globalThis.ErrorEvent ?? class extends Event {
   #eventInitDict;
   constructor(type, eventInitDict = {}) {
     super(type, eventInitDict);
@@ -15170,17 +15170,17 @@ ${responseLines.join("\r\n")}\r
 \r
 `);
 };
-var createUpgradeRequest = (request) => {
-  const protocol = request.socket.encrypted ? "https" : "http";
-  const incomingUrl = request.url ?? "/";
+var createUpgradeRequest = (request2) => {
+  const protocol = request2.socket.encrypted ? "https" : "http";
+  const incomingUrl = request2.url ?? "/";
   let url2;
   if (incomingUrl[0] !== "/" && (incomingUrl.startsWith("http://") || incomingUrl.startsWith("https://"))) {
     validateRequestTarget(incomingUrl);
     url2 = new URL(incomingUrl).href;
-  } else url2 = buildUrl(protocol, request.headers.host ?? "localhost", incomingUrl);
+  } else url2 = buildUrl(protocol, request2.headers.host ?? "localhost", incomingUrl);
   const headers = new Headers();
-  for (const key in request.headers) {
-    const value = request.headers[key];
+  for (const key in request2.headers) {
+    const value = request2.headers[key];
     if (!value) continue;
     headers.append(key, Array.isArray(value) ? value[0] : value);
   }
@@ -15189,41 +15189,41 @@ var createUpgradeRequest = (request) => {
 var setupWebSocket = (options) => {
   const { server, fetchCallback, wss } = options;
   const waiterMap = /* @__PURE__ */ new Map();
-  wss.on("connection", (ws, request) => {
-    const waiter = waiterMap.get(request);
+  wss.on("connection", (ws, request2) => {
+    const waiter = waiterMap.get(request2);
     if (waiter) {
       waiter.resolve(ws);
-      waiterMap.delete(request);
+      waiterMap.delete(request2);
     }
   });
-  const rejectWaiter = (request) => {
-    const waiter = waiterMap.get(request);
+  const rejectWaiter = (request2) => {
+    const waiter = waiterMap.get(request2);
     if (waiter) {
-      waiterMap.delete(request);
+      waiterMap.delete(request2);
       waiter.reject(/* @__PURE__ */ new Error("WebSocket handshake aborted"));
     }
   };
-  const waitForWebSocket = (request, connectionSymbol) => {
-    return new Promise((resolve, reject) => {
-      waiterMap.set(request, {
-        resolve,
+  const waitForWebSocket = (request2, connectionSymbol) => {
+    return new Promise((resolve2, reject) => {
+      waiterMap.set(request2, {
+        resolve: resolve2,
         reject,
         connectionSymbol
       });
     });
   };
-  server.on("upgrade", async (request, socket, head2) => {
+  server.on("upgrade", async (request2, socket, head2) => {
     const ignoreSocketError = () => {
     };
     socket.on("error", ignoreSocketError);
-    if (request.headers.upgrade?.toLowerCase() !== "websocket") {
+    if (request2.headers.upgrade?.toLowerCase() !== "websocket") {
       if (server.listenerCount("upgrade") === 1) rejectUpgradeRequest(socket, 400);
       return;
     }
-    const reclaimWaiterOnClose = () => rejectWaiter(request);
+    const reclaimWaiterOnClose = () => rejectWaiter(request2);
     socket.once("close", reclaimWaiterOnClose);
     const env2 = {
-      incoming: request,
+      incoming: request2,
       outgoing: void 0,
       wss,
       [WAIT_FOR_WEBSOCKET_SYMBOL]: waitForWebSocket
@@ -15231,22 +15231,22 @@ var setupWebSocket = (options) => {
     let status = 400;
     let responseHeaders;
     try {
-      const response = await fetchCallback(createUpgradeRequest(request), env2);
+      const response = await fetchCallback(createUpgradeRequest(request2), env2);
       if (response instanceof Response) {
         status = response.status;
         responseHeaders = response.headers;
       }
-    } catch (error62) {
-      if (server.listenerCount("upgrade") === 1) rejectUpgradeRequest(socket, error62 instanceof RequestError ? 400 : 500);
+    } catch (error63) {
+      if (server.listenerCount("upgrade") === 1) rejectUpgradeRequest(socket, error63 instanceof RequestError ? 400 : 500);
       return;
     }
     if (socket.destroyed) {
-      rejectWaiter(request);
+      rejectWaiter(request2);
       return;
     }
-    const waiter = waiterMap.get(request);
+    const waiter = waiterMap.get(request2);
     if (!waiter || waiter.connectionSymbol !== env2[CONNECTION_SYMBOL_KEY]) {
-      rejectWaiter(request);
+      rejectWaiter(request2);
       if (server.listenerCount("upgrade") === 1) rejectUpgradeRequest(socket, status, responseHeaders);
       return;
     }
@@ -15255,10 +15255,10 @@ var setupWebSocket = (options) => {
     };
     wss.on("headers", addResponseHeaders);
     try {
-      wss.handleUpgrade(request, socket, head2, (ws) => {
+      wss.handleUpgrade(request2, socket, head2, (ws) => {
         socket.off("close", reclaimWaiterOnClose);
         socket.off("error", ignoreSocketError);
-        wss.emit("connection", ws, request);
+        wss.emit("connection", ws, request2);
       });
     } finally {
       wss.off("headers", addResponseHeaders);
@@ -15268,9 +15268,9 @@ var setupWebSocket = (options) => {
     wss.close();
   });
 };
-var upgradeWebSocket = defineWebSocketHelper(async (c, events, options) => {
-  if (c.req.header("upgrade")?.toLowerCase() !== "websocket") return;
-  const env2 = c.env;
+var upgradeWebSocket = defineWebSocketHelper(async (c5, events, options) => {
+  if (c5.req.header("upgrade")?.toLowerCase() !== "websocket") return;
+  const env2 = c5.env;
   const waitForWebSocket = env2[WAIT_FOR_WEBSOCKET_SYMBOL];
   if (!waitForWebSocket || !env2.incoming) return new Response(null, { status: 500 });
   const connectionSymbol = generateConnectionSymbol();
@@ -15300,7 +15300,7 @@ var upgradeWebSocket = defineWebSocketHelper(async (c, events, options) => {
       send(source, opts) {
         ws.send(source, { compress: opts?.compress });
       },
-      url: new URL(c.req.url)
+      url: new URL(c5.req.url)
     };
     try {
       events?.onOpen?.(new Event("open"), ctx);
@@ -15330,9 +15330,9 @@ var upgradeWebSocket = defineWebSocketHelper(async (c, events, options) => {
         (options?.onError ?? console.error)(e);
       }
     });
-    ws.on("error", (error62) => {
+    ws.on("error", (error63) => {
       try {
-        events?.onError?.(new ErrorEvent("error", { error: error62 }), ctx);
+        events?.onError?.(new ErrorEvent2("error", { error: error63 }), ctx);
       } catch (e) {
         (options?.onError ?? console.error)(e);
       }
@@ -15377,22 +15377,22 @@ var bufferToFormData = (arrayBuffer, contentType2) => {
 
 // ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/utils/body.js
 var MAX_NESTED_OBJECTS = 1e4;
-var isRawRequest = (request) => "headers" in request;
-var parseBody = async (request, options = /* @__PURE__ */ Object.create(null)) => {
+var isRawRequest = (request2) => "headers" in request2;
+var parseBody = async (request2, options = /* @__PURE__ */ Object.create(null)) => {
   const { all = false, dot = false } = options;
-  const mediaType = (isRawRequest(request) ? request.headers : request.raw.headers).get("Content-Type")?.split(";")[0].trim().toLowerCase();
-  if (mediaType === "multipart/form-data" || mediaType === "application/x-www-form-urlencoded") return parseFormData(request, {
+  const mediaType = (isRawRequest(request2) ? request2.headers : request2.raw.headers).get("Content-Type")?.split(";")[0].trim().toLowerCase();
+  if (mediaType === "multipart/form-data" || mediaType === "application/x-www-form-urlencoded") return parseFormData(request2, {
     all,
     dot
   });
   return {};
 };
-async function parseFormData(request, options) {
-  if (!isRawRequest(request) && request.bodyCache.formData) return convertFormDataToBodyData(await request.bodyCache.formData, options);
-  const headers = isRawRequest(request) ? request.headers : request.raw.headers;
-  const arrayBuffer = await request.arrayBuffer();
+async function parseFormData(request2, options) {
+  if (!isRawRequest(request2) && request2.bodyCache.formData) return convertFormDataToBodyData(await request2.bodyCache.formData, options);
+  const headers = isRawRequest(request2) ? request2.headers : request2.raw.headers;
+  const arrayBuffer = await request2.arrayBuffer();
   const formDataPromise = bufferToFormData(arrayBuffer, headers.get("Content-Type") || "");
-  if (!isRawRequest(request)) request.bodyCache.formData = formDataPromise;
+  if (!isRawRequest(request2)) request2.bodyCache.formData = formDataPromise;
   const formData = await formDataPromise;
   if (formData) return convertFormDataToBodyData(formData, options);
   return {};
@@ -15512,8 +15512,8 @@ var tryDecode = (str2, decoder) => {
   }
 };
 var decodeURIWithPreservedPercent = (value) => decodeURI(value.includes("%25") ? value.replace(/%25/g, "%2525") : value);
-var getPath = (request) => {
-  const url2 = request.url;
+var getPath = (request2) => {
+  const url2 = request2.url;
   const start = url2.charCodeAt(0) === 47 ? 0 : url2.indexOf("/", url2.indexOf(":") + 4);
   let i = start;
   for (; i < url2.length; i++) {
@@ -15534,8 +15534,8 @@ var getPath = (request) => {
   }
   return url2.slice(start, i);
 };
-var getPathNoStrict = (request) => {
-  const result = getPath(request);
+var getPathNoStrict = (request2) => {
+  const result = getPath(request2);
   return result.length > 1 && result.at(-1) === "/" ? result.slice(0, -1) : result;
 };
 var mergePath = (base, sub, ...rest) => {
@@ -15611,8 +15611,8 @@ var HonoRequest = class {
   routeIndex = 0;
   path;
   bodyCache = {};
-  constructor(request, path = "/", matchResult = [[]]) {
-    this.raw = request;
+  constructor(request2, path = "/", matchResult = [[]]) {
+    this.raw = request2;
     this.path = path;
     this.#matchResult = matchResult;
   }
@@ -15710,7 +15710,7 @@ var raw = (value, callbacks) => {
   escapedString.callbacks = callbacks;
   return escapedString;
 };
-var resolveCallback = async (str2, phase, preserveCallbacks, context, buffer) => {
+var resolveCallback = async (str2, phase, preserveCallbacks, context2, buffer) => {
   if (typeof str2 === "object" && !(str2 instanceof String)) {
     if (!(str2 instanceof Promise)) str2 = str2.toString();
     if (str2 instanceof Promise) str2 = await str2;
@@ -15719,11 +15719,11 @@ var resolveCallback = async (str2, phase, preserveCallbacks, context, buffer) =>
   if (!callbacks?.length) return Promise.resolve(str2);
   if (buffer) buffer[0] += str2;
   else buffer = [str2];
-  const resStr = Promise.all(callbacks.map((c) => c({
+  const resStr = Promise.all(callbacks.map((c5) => c5({
     phase,
     buffer,
-    context
-  }))).then((res) => Promise.all(res.filter(Boolean).map((str3) => resolveCallback(str3, phase, false, context, buffer))).then(() => buffer[0]));
+    context: context2
+  }))).then((res) => Promise.all(res.filter(Boolean).map((str3) => resolveCallback(str3, phase, false, context2, buffer))).then(() => buffer[0]));
   if (preserveCallbacks) return raw(await resStr, callbacks);
   else return resStr;
 };
@@ -15913,35 +15913,35 @@ var Context = class {
 // ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/compose.js
 var toError = (err) => err instanceof Error ? err : new Error(typeof err === "string" ? err : void 0, { cause: err });
 var compose = (middleware, onError, onNotFound) => {
-  return (context, next) => {
+  return (context2, next) => {
     let index = -1;
     return dispatch(0);
     async function dispatch(i) {
       if (i <= index) throw new Error("next() called multiple times");
       index = i;
       let res;
-      let isError = false;
+      let isError2 = false;
       let handler;
       if (middleware[i]) {
         handler = middleware[i][0][0];
-        context.req.routeIndex = i;
+        context2.req.routeIndex = i;
       } else handler = i === middleware.length && next || void 0;
       if (handler) try {
-        res = await handler(context, () => {
-          const routeIndex = context.req.routeIndex;
-          return dispatch(i + 1).finally(() => context.req.routeIndex = routeIndex);
+        res = await handler(context2, () => {
+          const routeIndex = context2.req.routeIndex;
+          return dispatch(i + 1).finally(() => context2.req.routeIndex = routeIndex);
         });
       } catch (err) {
         if (onError) {
-          const error62 = toError(err);
-          context.error = error62;
-          res = await onError(error62, context);
-          isError = true;
+          const error63 = toError(err);
+          context2.error = error63;
+          res = await onError(error63, context2);
+          isError2 = true;
         } else throw err;
       }
-      else if (context.finalized === false && onNotFound) res = await onNotFound(context);
-      if (res && (context.finalized === false || isError)) context.res = res;
-      return context;
+      else if (context2.finalized === false && onNotFound) res = await onNotFound(context2);
+      if (res && (context2.finalized === false || isError2)) context2.res = res;
+      return context2;
     }
   };
 };
@@ -15965,16 +15965,16 @@ var COMPOSED_HANDLER = "__COMPOSED_HANDLER";
 var HANDLER_PARTS = /* @__PURE__ */ Symbol.for("hono.handlerParts");
 
 // ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/hono-base.js
-var notFoundHandler = (c) => {
-  return c.text("404 Not Found", 404);
+var notFoundHandler = (c5) => {
+  return c5.text("404 Not Found", 404);
 };
-var errorHandler = (err, c) => {
+var errorHandler = (err, c5) => {
   if ("getResponse" in err) {
     const res = err.getResponse();
-    return c.newResponse(res.body, res);
+    return c5.newResponse(res.body, res);
   }
   console.error(err);
-  return c.text("Internal Server Error", 500);
+  return c5.text("Internal Server Error", 500);
 };
 var Hono = class Hono2 {
   get;
@@ -16004,23 +16004,23 @@ var Hono = class Hono2 {
         return this;
       };
     });
-    this.on = (method, path, ...handlers) => {
-      for (const p of [path].flat()) {
-        this.#path = p;
-        for (const m of [method].flat()) {
-          const methodName = m.toUpperCase();
-          for (const handler of handlers) this.#addRoute(methodName, this.#path, handler);
+    this.on = (method, path, ...handlers2) => {
+      for (const p2 of [path].flat()) {
+        this.#path = p2;
+        for (const m2 of [method].flat()) {
+          const methodName = m2.toUpperCase();
+          for (const handler of handlers2) this.#addRoute(methodName, this.#path, handler);
         }
       }
       return this;
     };
-    this.use = (arg1, ...handlers) => {
+    this.use = (arg1, ...handlers2) => {
       if (typeof arg1 === "string") this.#path = arg1;
       else {
         this.#path = "*";
-        handlers.unshift(arg1);
+        handlers2.unshift(arg1);
       }
-      handlers.forEach((handler) => {
+      handlers2.forEach((handler) => {
         this.#addRoute("ALL", this.#path, handler);
       });
       return this;
@@ -16047,12 +16047,12 @@ var Hono = class Hono2 {
       let handler;
       if (app2.errorHandler === errorHandler) handler = r.handler;
       else {
-        handler = async (c, next) => {
-          const writable = c;
-          const outer = c.errorHandler;
+        handler = async (c5, next) => {
+          const writable = c5;
+          const outer = c5.errorHandler;
           writable.errorHandler = app2.errorHandler;
           try {
-            return (await compose([], app2.errorHandler)(c, () => r.handler(c, next))).res;
+            return (await compose([], app2.errorHandler)(c5, () => r.handler(c5, next))).res;
           } finally {
             writable.errorHandler = outer;
           }
@@ -16092,16 +16092,16 @@ var Hono = class Hono2 {
     this.router.add(method, path, [handler, r]);
     this.routes.push(r);
   }
-  #handleError(err, c) {
-    const error62 = toError(err);
-    c.error = error62;
-    return this.errorHandler(error62, c);
+  #handleError(err, c5) {
+    const error63 = toError(err);
+    c5.error = error63;
+    return this.errorHandler(error63, c5);
   }
-  #dispatch(request, executionCtx, env2, method) {
-    if (method === "HEAD") return (async () => new Response(null, await this.#dispatch(request, executionCtx, env2, "GET")))();
-    const path = this.getPath(request, { env: env2 });
+  #dispatch(request2, executionCtx, env2, method) {
+    if (method === "HEAD") return (async () => new Response(null, await this.#dispatch(request2, executionCtx, env2, "GET")))();
+    const path = this.getPath(request2, { env: env2 });
     const matchResult = this.router.match(method, path);
-    const c = new Context(request, {
+    const c5 = new Context(request2, {
       path,
       matchResult,
       env: env2,
@@ -16112,27 +16112,27 @@ var Hono = class Hono2 {
     if (matchResult[0].length === 1) {
       let res;
       try {
-        res = matchResult[0][0][0][0](c, async () => {
-          c.res = await this.#notFoundHandler(c);
+        res = matchResult[0][0][0][0](c5, async () => {
+          c5.res = await this.#notFoundHandler(c5);
         });
       } catch (err) {
-        return this.#handleError(err, c);
+        return this.#handleError(err, c5);
       }
-      return res instanceof Promise ? res.then((resolved) => resolved || (c.finalized ? c.res : this.#notFoundHandler(c))).catch((err) => this.#handleError(err, c)) : res ?? this.#notFoundHandler(c);
+      return res instanceof Promise ? res.then((resolved) => resolved || (c5.finalized ? c5.res : this.#notFoundHandler(c5))).catch((err) => this.#handleError(err, c5)) : res ?? this.#notFoundHandler(c5);
     }
     const composed = compose(matchResult[0], this.errorHandler, this.#notFoundHandler);
     return (async () => {
       try {
-        const context = await composed(c);
-        if (!context.finalized) throw new Error("Context is not finalized. Did you forget to return a Response object or `await next()`?");
-        return context.res;
+        const context2 = await composed(c5);
+        if (!context2.finalized) throw new Error("Context is not finalized. Did you forget to return a Response object or `await next()`?");
+        return context2.res;
       } catch (err) {
-        return this.#handleError(err, c);
+        return this.#handleError(err, c5);
       }
     })();
   }
-  fetch = (request, ...rest) => {
-    return this.#dispatch(request, rest[1], rest[0], request.method);
+  fetch = (request2, ...rest) => {
+    return this.#dispatch(request2, rest[1], rest[0], request2.method);
   };
   request = (input2, requestInit, Env, executionCtx) => {
     if (input2 instanceof Request) return this.fetch(requestInit ? new Request(input2, requestInit) : input2, Env, executionCtx);
@@ -16189,21 +16189,21 @@ var PREFIXED_WILDCARD_REG_EXP_STR = "[^/]*";
 var TAIL_WILDCARD_REG_EXP_STR = "(?:|/[^]*)";
 var PATH_ERROR = /* @__PURE__ */ Symbol();
 var regExpMetaChars = /* @__PURE__ */ new Set(".\\+*[^]$()");
-function compareKey(a, b) {
-  if (a.length === 1) return b.length === 1 ? a < b ? -1 : 1 : -1;
-  if (b.length === 1) return 1;
-  if (a === "[^]*" || a === "(?:|/[^]*)") return b === "[^]*" ? -1 : 1;
-  else if (b === "[^]*" || b === "(?:|/[^]*)") return -1;
+function compareKey(a, b2) {
+  if (a.length === 1) return b2.length === 1 ? a < b2 ? -1 : 1 : -1;
+  if (b2.length === 1) return 1;
+  if (a === "[^]*" || a === "(?:|/[^]*)") return b2 === "[^]*" ? -1 : 1;
+  else if (b2 === "[^]*" || b2 === "(?:|/[^]*)") return -1;
   if (a === "[^/]+") return 1;
-  else if (b === "[^/]+") return -1;
-  return a.length === b.length ? a < b ? -1 : 1 : b.length - a.length;
+  else if (b2 === "[^/]+") return -1;
+  return a.length === b2.length ? a < b2 ? -1 : 1 : b2.length - a.length;
 }
 var Node = class Node2 {
   #index;
   #varIndex;
   #children = createNullObject();
-  insert(tokens, index, paramMap, context, keys3) {
-    let node2 = this;
+  insert(tokens, index, paramMap, context2, keys3) {
+    let node3 = this;
     for (let i = 0, len = tokens.length; i < len; i++) {
       const token = tokens[i];
       const pattern2 = token.length === 1 ? token === "*" ? i === len - 1 ? [
@@ -16235,35 +16235,35 @@ var Node = class Node2 {
           if (regexpStr.length === 1 && regExpMetaChars.has(regexpStr)) throw PATH_ERROR;
         }
         keys3.push(regexpStr);
-        nextNode = node2.#children[regexpStr];
+        nextNode = node3.#children[regexpStr];
         if (!nextNode) {
-          if (regexpStr !== "[^]*" && (regexpStr !== "(?:|/[^]*)" || node2.#children["[^/]*"])) {
-            for (const k in node2.#children) if ((regexpStr.length > 1 || k.length > 1) && k !== "[^]*" && (k !== "(?:|/[^]*)" || regexpStr === "[^/]*")) throw PATH_ERROR;
+          if (regexpStr !== "[^]*" && (regexpStr !== "(?:|/[^]*)" || node3.#children["[^/]*"])) {
+            for (const k in node3.#children) if ((regexpStr.length > 1 || k.length > 1) && k !== "[^]*" && (k !== "(?:|/[^]*)" || regexpStr === "[^/]*")) throw PATH_ERROR;
           }
-          nextNode = node2.#children[regexpStr] = new Node2();
+          nextNode = node3.#children[regexpStr] = new Node2();
         }
         if (name !== "") {
-          nextNode.#varIndex ??= context.varIndex++;
+          nextNode.#varIndex ??= context2.varIndex++;
           paramMap.push([name, nextNode.#varIndex]);
         }
       } else {
         keys3.push(token);
-        nextNode = node2.#children[token];
+        nextNode = node3.#children[token];
         if (!nextNode) {
-          for (const k in node2.#children) if (k.length > 1 && k !== "[^]*" && k !== "(?:|/[^]*)") throw PATH_ERROR;
-          nextNode = node2.#children[token] = new Node2();
+          for (const k in node3.#children) if (k.length > 1 && k !== "[^]*" && k !== "(?:|/[^]*)") throw PATH_ERROR;
+          nextNode = node3.#children[token] = new Node2();
         }
       }
-      node2 = nextNode;
+      node3 = nextNode;
     }
-    if (node2.#index !== void 0) throw PATH_ERROR;
-    node2.#index = index;
+    if (node3.#index !== void 0) throw PATH_ERROR;
+    node3.#index = index;
   }
   buildRegExpStr() {
     const strList = Object.keys(this.#children).sort(compareKey).map((k) => {
-      const c = this.#children[k];
-      const childStr = c.buildRegExpStr();
-      return childStr === "" ? "" : (typeof c.#varIndex === "number" ? `(${k})@${c.#varIndex}` : regExpMetaChars.has(k) ? `\\${k}` : k) + childStr;
+      const c5 = this.#children[k];
+      const childStr = c5.buildRegExpStr();
+      return childStr === "" ? "" : (typeof c5.#varIndex === "number" ? `(${k})@${c5.#varIndex}` : regExpMetaChars.has(k) ? `\\${k}` : k) + childStr;
     }).filter(Boolean);
     if (typeof this.#index === "number" && this.#index !== -1) strList.unshift(`#${this.#index}`);
     if (strList.length === 0) return "";
@@ -16294,9 +16294,9 @@ var Trie = class {
     let markedPath = path;
     for (let i = 0; ; ) {
       let replaced = false;
-      markedPath = markedPath.replace(/\{(?:\{[\d,]+\}|[^}])+\}/g, (m) => {
+      markedPath = markedPath.replace(/\{(?:\{[\d,]+\}|[^}])+\}/g, (m2) => {
         const mark = `@\\${i}`;
-        groups[i] = [mark, m];
+        groups[i] = [mark, m2];
         i++;
         replaced = true;
         return mark;
@@ -16373,21 +16373,21 @@ var RegExpRouter = class {
     }
   }
   add(method, path, handler) {
-    const handlers = this.#handlers;
-    if (!handlers) throw new Error(MESSAGE_MATCHER_IS_ALREADY_BUILT);
+    const handlers2 = this.#handlers;
+    if (!handlers2) throw new Error(MESSAGE_MATCHER_IS_ALREADY_BUILT);
     if (hasProtoParam(path)) throw new UnsupportedPathError(path);
     const tries = this.#tries;
-    if (!handlers[method]) {
+    if (!handlers2[method]) {
       tries[method] = new Trie();
-      handlers[method] = [...handlers["ALL"]];
-      for (const p in tries["ALL"].paths) this.#insertPath(method, p);
+      handlers2[method] = [...handlers2["ALL"]];
+      for (const p2 in tries["ALL"].paths) this.#insertPath(method, p2);
     }
     if (path === "/*") path = "*";
-    const methods = method === "ALL" ? Object.keys(handlers) : [method];
+    const methods = method === "ALL" ? Object.keys(handlers2) : [method];
     const paths = checkOptionalParameter(path) || [path];
-    for (const path2 of paths) for (const m of methods) {
-      if (!tries[m].paths[path2]) this.#insertPath(m, path2);
-      handlers[m].push([handler, path2]);
+    for (const path2 of paths) for (const m2 of methods) {
+      if (!tries[m2].paths[path2]) this.#insertPath(m2, path2);
+      handlers2[m2].push([handler, path2]);
     }
   }
   match = match;
@@ -16398,25 +16398,25 @@ var RegExpRouter = class {
     return matchers;
   }
   #buildMatcher(method) {
-    const handlers = this.#handlers[method];
+    const handlers2 = this.#handlers[method];
     const trie = this.#tries[method];
     const staticMap = createNullObject();
     const handlerData = [];
     const [regexp, indexReplacementMap, paramReplacementMap] = trie.buildRegExp();
     const own2 = createNullObject();
-    const entries = handlers.map(([h, p], i) => {
-      (own2[p] ??= []).push(i);
-      return [h, trie.paths[p][1].reduceRight((map2, [key, varIndex]) => {
+    const entries = handlers2.map(([h, p2], i) => {
+      (own2[p2] ??= []).push(i);
+      return [h, trie.paths[p2][1].reduceRight((map2, [key, varIndex]) => {
         map2[key] = paramReplacementMap[varIndex];
         return map2;
       }, createNullObject())];
     });
-    const wildcards = Object.keys(own2).filter((p) => endsWithWildcard(trie.paths[p][2]));
+    const wildcards = Object.keys(own2).filter((p2) => endsWithWildcard(trie.paths[p2][2]));
     for (const path in trie.paths) {
       const [index, , keys3] = trie.paths[path];
       const indexes = [...own2[path]];
-      for (const p of wildcards) if (p !== path && covers(trie.paths[p][2], keys3)) indexes.push(...own2[p]);
-      const data = indexes.sort((a, b) => a - b).map((i) => entries[i]);
+      for (const p2 of wildcards) if (p2 !== path && covers(trie.paths[p2][2], keys3)) indexes.push(...own2[p2]);
+      const data = indexes.sort((a, b2) => a - b2).map((i) => entries[i]);
       if (index === -1) {
         const last = Math.max(-1, ...data.flatMap(([, map2]) => Object.values(map2)));
         staticMap[path] = [data, last === -1 ? emptyParam : path.match(regexp).slice(0, last + 1)];
@@ -16491,11 +16491,11 @@ var Node3 = class Node4 {
     const parts = splitRoutingPath(path);
     const possibleKeys = /* @__PURE__ */ new Set();
     let i = 0;
-    for (const p of parts) {
+    for (const p2 of parts) {
       const nextP = parts[++i];
-      const pattern2 = getPattern(p, nextP) || (p && p.indexOf("*") === p.length - 1 ? p : null);
+      const pattern2 = getPattern(p2, nextP) || (p2 && p2.indexOf("*") === p2.length - 1 ? p2 : null);
       const isParam = Array.isArray(pattern2);
-      const key = isParam ? pattern2[0] : pattern2 || p;
+      const key = isParam ? pattern2[0] : pattern2 || p2;
       const child = curNode.#children[key] ||= new Node4();
       if (pattern2 && !child.#pattern) {
         child.#pattern = pattern2;
@@ -16512,10 +16512,10 @@ var Node3 = class Node4 {
     };
     curNode.#methods.push(methodMap);
   }
-  #pushHandlerSets(handlerSets, node2, method, nodeParams, params) {
-    for (let i = 0, len = node2.#methods.length; i < len; i++) {
-      const m = node2.#methods[i];
-      const handlerSet = m[method] || m["ALL"];
+  #pushHandlerSets(handlerSets, node3, method, nodeParams, params) {
+    for (let i = 0, len = node3.#methods.length; i < len; i++) {
+      const m2 = node3.#methods[i];
+      const handlerSet = m2[method] || m2["ALL"];
       if (handlerSet) {
         handlerSet.params = createNullObject();
         handlerSets.push(handlerSet);
@@ -16539,23 +16539,23 @@ var Node3 = class Node4 {
       const isLast = i === len - 1;
       const tempNodes = [];
       for (let j = 0, len2 = curNodes.length; j < len2; j++) {
-        const node2 = curNodes[j];
-        const nextNode = node2.#children[part];
+        const node3 = curNodes[j];
+        const nextNode = node3.#children[part];
         if (nextNode && nextNode.#pattern === void 0) {
-          nextNode.#params = node2.#params;
+          nextNode.#params = node3.#params;
           if (isLast) {
-            if (nextNode.#children["*"]) this.#pushHandlerSets(handlerSets, nextNode.#children["*"], method, node2.#params);
-            this.#pushHandlerSets(handlerSets, nextNode, method, node2.#params);
+            if (nextNode.#children["*"]) this.#pushHandlerSets(handlerSets, nextNode.#children["*"], method, node3.#params);
+            this.#pushHandlerSets(handlerSets, nextNode, method, node3.#params);
           } else tempNodes.push(nextNode);
         }
-        for (const child of node2.#patterns) {
+        for (const child of node3.#patterns) {
           const pattern2 = child.#pattern;
-          const params = node2.#params === emptyParams ? {} : { ...node2.#params };
+          const params = node3.#params === emptyParams ? {} : { ...node3.#params };
           if (typeof pattern2 === "string") {
             if (pattern2 === "*" || part.startsWith(pattern2.slice(0, -1))) {
-              this.#pushHandlerSets(handlerSets, child, method, node2.#params);
+              this.#pushHandlerSets(handlerSets, child, method, node3.#params);
               if (pattern2 !== "*" || part !== "") {
-                if (isLast && child.#children["*"]) this.#pushHandlerSets(handlerSets, child.#children["*"], method, node2.#params);
+                if (isLast && child.#children["*"]) this.#pushHandlerSets(handlerSets, child.#children["*"], method, node3.#params);
                 child.#params = params;
                 tempNodes.push(child);
               }
@@ -16568,20 +16568,20 @@ var Node3 = class Node4 {
             if (!partOffsets) {
               partOffsets = [];
               let offset = path[0] === "/" ? 1 : 0;
-              for (let p = 0; p < len; p++) {
-                partOffsets[p] = offset;
-                offset += parts[p].length + 1;
+              for (let p2 = 0; p2 < len; p2++) {
+                partOffsets[p2] = offset;
+                offset += parts[p2].length + 1;
               }
             }
             const restPathString = path.slice(partOffsets[i]);
-            const m = matcher.exec(restPathString);
-            if (m) {
-              if (!Object.hasOwn(params, name)) params[name] = m[0];
-              this.#pushHandlerSets(handlerSets, child, method, node2.#params, params);
-              if (m[0].length === restPathString.length && child.#children["*"]) this.#pushHandlerSets(handlerSets, child.#children["*"], method, node2.#params, params);
+            const m2 = matcher.exec(restPathString);
+            if (m2) {
+              if (!Object.hasOwn(params, name)) params[name] = m2[0];
+              this.#pushHandlerSets(handlerSets, child, method, node3.#params, params);
+              if (m2[0].length === restPathString.length && child.#children["*"]) this.#pushHandlerSets(handlerSets, child.#children["*"], method, node3.#params, params);
               for (const _ in child.#children) {
                 child.#params = params;
-                const componentCount = m[0].match(/\//g)?.length ?? 0;
+                const componentCount = m2[0].match(/\//g)?.length ?? 0;
                 (curNodesQueue[componentCount] ||= []).push(child);
                 break;
               }
@@ -16591,8 +16591,8 @@ var Node3 = class Node4 {
           if (matcher === true || matcher.test(part)) {
             if (!Object.hasOwn(params, name)) params[name] = part;
             if (isLast) {
-              this.#pushHandlerSets(handlerSets, child, method, params, node2.#params);
-              if (child.#children["*"]) this.#pushHandlerSets(handlerSets, child.#children["*"], method, params, node2.#params);
+              this.#pushHandlerSets(handlerSets, child, method, params, node3.#params);
+              if (child.#children["*"]) this.#pushHandlerSets(handlerSets, child.#children["*"], method, params, node3.#params);
             } else {
               child.#params = params;
               tempNodes.push(child);
@@ -16603,8 +16603,8 @@ var Node3 = class Node4 {
       const shifted = curNodesQueue.shift();
       curNodes = shifted ? tempNodes.concat(shifted) : tempNodes;
     }
-    if (handlerSets[1]) handlerSets.sort((a, b) => {
-      return a.score - b.score;
+    if (handlerSets[1]) handlerSets.sort((a, b2) => {
+      return a.score - b2.score;
     });
     return [handlerSets.map(({ handler, params }) => [handler, params])];
   }
@@ -16658,44 +16658,44 @@ var cors = (options) => {
     else return (origin) => optsOrigin.includes(origin) ? origin : null;
   })(opts.origin);
   const findAllowMethods = ((optsAllowMethods) => {
-    if (typeof optsAllowMethods === "function") return async (origin, c) => (await optsAllowMethods(origin, c)).join(",");
+    if (typeof optsAllowMethods === "function") return async (origin, c5) => (await optsAllowMethods(origin, c5)).join(",");
     else if (Array.isArray(optsAllowMethods)) {
       const methodsStr = optsAllowMethods.join(",");
       return () => methodsStr;
     } else return () => "";
   })(opts.allowMethods);
-  return async function cors2(c, next) {
+  return async function cors2(c5, next) {
     function set2(key, value) {
-      c.res.headers.set(key, value);
+      c5.res.headers.set(key, value);
     }
-    const allowOrigin = await findAllowOrigin(c.req.header("origin") || "", c);
+    const allowOrigin = await findAllowOrigin(c5.req.header("origin") || "", c5);
     if (allowOrigin) set2("Access-Control-Allow-Origin", allowOrigin);
     if (opts.credentials) set2("Access-Control-Allow-Credentials", "true");
     if (exposeHeadersStr) set2("Access-Control-Expose-Headers", exposeHeadersStr);
-    if (c.req.method === "OPTIONS") {
-      if (opts.origin !== "*") c.res.headers.append("Vary", "Origin");
+    if (c5.req.method === "OPTIONS") {
+      if (opts.origin !== "*") c5.res.headers.append("Vary", "Origin");
       if (opts.maxAge != null) set2("Access-Control-Max-Age", opts.maxAge.toString());
-      const allowMethods = await findAllowMethods(c.req.header("origin") || "", c);
+      const allowMethods = await findAllowMethods(c5.req.header("origin") || "", c5);
       if (allowMethods) set2("Access-Control-Allow-Methods", allowMethods);
       let headersStr = allowHeadersStr;
       if (!headersStr) {
-        const requestHeaders = c.req.header("Access-Control-Request-Headers");
+        const requestHeaders = c5.req.header("Access-Control-Request-Headers");
         if (requestHeaders) headersStr = requestHeaders.split(",").map((h) => h.trim()).join(",");
       }
       if (headersStr) {
         set2("Access-Control-Allow-Headers", headersStr);
-        c.res.headers.append("Vary", "Access-Control-Request-Headers");
+        c5.res.headers.append("Vary", "Access-Control-Request-Headers");
       }
-      c.res.headers.delete("Content-Length");
-      c.res.headers.delete("Content-Type");
+      c5.res.headers.delete("Content-Length");
+      c5.res.headers.delete("Content-Type");
       return new Response(null, {
-        headers: c.res.headers,
+        headers: c5.res.headers,
         status: 204,
         statusText: "No Content"
       });
     }
     await next();
-    if (opts.origin !== "*") c.header("Vary", "Origin", { append: true });
+    if (opts.origin !== "*") c5.header("Vary", "Origin", { append: true });
   };
 };
 
@@ -17919,8 +17919,8 @@ function safeExtend(schema, shape) {
   }
   return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape) }));
 }
-function merge(a, b) {
-  if (!b?._zod?.def) {
+function merge(a, b2) {
+  if (!b2?._zod?.def) {
     throw new Error("Invalid input to merge: expected an object schema. To merge a plain shape, use `.extend()`.");
   }
   if (a._zod.def.checks?.length) {
@@ -17928,13 +17928,13 @@ function merge(a, b) {
   }
   const newShape = {};
   mirrorShape(newShape, a, Reflect.ownKeys(sourceShape(a)));
-  mirrorShape(newShape, b, Reflect.ownKeys(sourceShape(b)));
+  mirrorShape(newShape, b2, Reflect.ownKeys(sourceShape(b2)));
   const def = mergeDefs(a._zod.def, {
     shape: newShape,
     get catchall() {
-      return b._zod.def.catchall;
+      return b2._zod.def.catchall;
     },
-    checks: b._zod.def.checks ?? []
+    checks: b2._zod.def.checks ?? []
   });
   return clone(a, def);
 }
@@ -17993,10 +17993,10 @@ function unwrapMessage(message) {
 function sizeCaps(defChecks) {
   const caps = [];
   for (const ch of defChecks ?? []) {
-    const d = ch._zod.def;
-    if (!/_(length|size)$|_equals$/.test(d.check))
+    const d2 = ch._zod.def;
+    if (!/_(length|size)$|_equals$/.test(d2.check))
       break;
-    const max = d.maximum ?? d.length ?? d.size;
+    const max = d2.maximum ?? d2.length ?? d2.size;
     if (max >= 0)
       caps.push([max, ch]);
   }
@@ -18135,7 +18135,7 @@ function hexToUint8Array(hex3) {
   return bytes;
 }
 function uint8ArrayToHex(bytes) {
-  return Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+  return Array.from(bytes).map((b2) => b2.toString(16).padStart(2, "0")).join("");
 }
 var Class = class {
   constructor(..._args) {
@@ -18431,10 +18431,10 @@ function node(obj, key, make) {
   }
   return obj[key];
 }
-function flattenError(error62, mapper = (issue2) => issue2.message) {
+function flattenError(error63, mapper = (issue2) => issue2.message) {
   const fieldErrors = {};
   const formErrors = [];
-  for (const sub of error62.issues) {
+  for (const sub of error63.issues) {
     if (sub.path.length > 0) {
       node(fieldErrors, sub.path[0], () => []).push(mapper(sub));
     } else {
@@ -18443,10 +18443,10 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
   }
   return { formErrors, fieldErrors };
 }
-function formatError(error62, mapper = (issue2) => issue2.message) {
+function formatError(error63, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path = []) => {
-    for (const issue2 of error63.issues) {
+  const processError = (error64, path = []) => {
+    for (const issue2 of error64.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
         issue2.errors.map((issues) => processError({ issues }, [...path, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
@@ -18477,25 +18477,25 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
                 configurable: true
               });
             }
-            const node2 = curr[el];
+            const node3 = curr[el];
             if (terminal) {
-              node2._errors.push(mapper(issue2));
+              node3._errors.push(mapper(issue2));
             }
-            curr = node2;
+            curr = node3;
             i++;
           }
         }
       }
     }
   };
-  processError(error62);
+  processError(error63);
   return fieldErrors;
 }
-function treeifyError(error62, mapper = (issue2) => issue2.message) {
+function treeifyError(error63, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path = []) => {
+  const processError = (error64, path = []) => {
     var _a3;
-    for (const issue2 of error63.issues) {
+    for (const issue2 of error64.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
         issue2.errors.map((issues) => processError({ issues }, [...path, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
@@ -18537,7 +18537,7 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
       }
     }
   };
-  processError(error62);
+  processError(error63);
   return result;
 }
 function toDotPath(_path) {
@@ -18558,9 +18558,9 @@ function toDotPath(_path) {
   }
   return segs.join("");
 }
-function prettifyError(error62) {
+function prettifyError(error63) {
   const lines = [];
-  const issues = [...error62.issues].sort((a, b) => (a.path ?? []).length - (b.path ?? []).length);
+  const issues = [...error63.issues].sort((a, b2) => (a.path ?? []).length - (b2.path ?? []).length);
   for (const issue2 of issues) {
     lines.push(`\u2716 ${issue2.message}`);
     if (issue2.path?.length)
@@ -18616,19 +18616,19 @@ var _safeParse = (_Err) => (schema, value, _ctx) => {
 };
 var safeParse = /* @__PURE__ */ _safeParse($ZodRealError);
 function failure(Err, issues, ctx) {
-  let error62;
+  let error63;
   return {
     success: false,
     get error() {
-      if (!error62) {
-        error62 = new Err(issues.map((iss) => finalizeIssue(iss, ctx, config())));
+      if (!error63) {
+        error63 = new Err(issues.map((iss) => finalizeIssue(iss, ctx, config())));
         issues = void 0;
         ctx = void 0;
       }
-      return error62;
+      return error63;
     },
     set error(e) {
-      error62 = e;
+      error63 = e;
       issues = void 0;
       ctx = void 0;
     }
@@ -19207,7 +19207,7 @@ var $ZodCheckLengthEquals = /* @__PURE__ */ $constructor("$ZodCheckLengthEquals"
   };
 });
 var $ZodCheckStringFormat = /* @__PURE__ */ $constructor("$ZodCheckStringFormat", (inst, def) => {
-  var _a3, _b;
+  var _a3, _b2;
   $ZodCheck.init(inst, def);
   if (def.pattern)
     (_a3 = inst._zod).check ?? (_a3.check = (payload) => {
@@ -19225,7 +19225,7 @@ var $ZodCheckStringFormat = /* @__PURE__ */ $constructor("$ZodCheckStringFormat"
       });
     });
   else
-    (_b = inst._zod).check ?? (_b.check = () => {
+    (_b2 = inst._zod).check ?? (_b2.check = () => {
     });
 });
 var $ZodCheckRegex = /* @__PURE__ */ $constructor("$ZodCheckRegex", (inst, def) => {
@@ -19645,9 +19645,9 @@ var asciiTabOrNewline = /[\t\n\r]/g;
 function stripTabAndNewline(value) {
   return value.replace(asciiTabOrNewline, "");
 }
-function urlHostnameOk(url2, hostname3) {
-  hostname3.lastIndex = 0;
-  return hostname3.test(url2.hostname);
+function urlHostnameOk(url2, hostname4) {
+  hostname4.lastIndex = 0;
+  return hostname4.test(url2.hostname);
 }
 function urlProtocolOk(url2, protocol) {
   protocol.lastIndex = 0;
@@ -19861,7 +19861,7 @@ var base64urlCharset = /^[A-Za-z0-9_-]*$/;
 function isValidBase64URL(data) {
   if (!base64urlCharset.test(data))
     return false;
-  const base643 = data.replace(/[-_]/g, (c) => c === "-" ? "+" : "/");
+  const base643 = data.replace(/[-_]/g, (c5) => c5 === "-" ? "+" : "/");
   const padded = base643.padEnd(Math.ceil(base643.length / 4) * 4, "=");
   return isValidBase64(padded);
 }
@@ -20182,7 +20182,7 @@ function capSize(inst, size) {
   const caps = sizeCaps(inst._zod.def.checks);
   if (!caps.length)
     return;
-  const cap = Math.min(...caps.map((c) => c[0]));
+  const cap = Math.min(...caps.map((c5) => c5[0]));
   const parse4 = inst._zod.parse;
   inst._zod.parse = (payload, ctx) => {
     const n = size(payload.value);
@@ -20587,7 +20587,7 @@ var $ZodUnion = /* @__PURE__ */ $constructor("$ZodUnion", (inst, def) => {
   defineLazyInternal(inst, "pattern", (zod) => {
     if (zod.def.options.every((o) => o._zod.pattern)) {
       const patterns = zod.def.options.map((o) => o._zod.pattern);
-      return new RegExp(`^(${patterns.map((p) => cleanRegex(p.source)).join("|")})$`);
+      return new RegExp(`^(${patterns.map((p2) => cleanRegex(p2.source)).join("|")})$`);
     }
     return void 0;
   });
@@ -20787,23 +20787,23 @@ var $ZodIntersection = /* @__PURE__ */ $constructor("$ZodIntersection", (inst, d
     return handleIntersectionResults(payload, left, right);
   };
 });
-function mergeValues(a, b) {
-  if (a === b) {
+function mergeValues(a, b2) {
+  if (a === b2) {
     return { valid: true, data: a };
   }
-  if (a instanceof Date && b instanceof Date && +a === +b) {
+  if (a instanceof Date && b2 instanceof Date && +a === +b2) {
     return { valid: true, data: a };
   }
-  if (isPlainObject(a) && isPlainObject(b)) {
-    const bKeys = Object.keys(b);
+  if (isPlainObject(a) && isPlainObject(b2)) {
+    const bKeys = Object.keys(b2);
     const sharedKeys = Object.keys(a).filter((key) => bKeys.indexOf(key) !== -1);
-    const newObj = { ...a, ...b };
+    const newObj = { ...a, ...b2 };
     if (Object.prototype.hasOwnProperty.call(newObj, "__proto__"))
       delete newObj.__proto__;
     for (const key of sharedKeys) {
       if (key === "__proto__")
         continue;
-      const sharedValue = mergeValues(a[key], b[key]);
+      const sharedValue = mergeValues(a[key], b2[key]);
       if (!sharedValue.valid) {
         return {
           valid: false,
@@ -20814,14 +20814,14 @@ function mergeValues(a, b) {
     }
     return { valid: true, data: newObj };
   }
-  if (Array.isArray(a) && Array.isArray(b)) {
-    if (a.length !== b.length) {
+  if (Array.isArray(a) && Array.isArray(b2)) {
+    if (a.length !== b2.length) {
       return { valid: false, mergeErrorPath: [] };
     }
     const newArray = [];
     for (let index = 0; index < a.length; index++) {
       const itemA = a[index];
-      const itemB = b[index];
+      const itemB = b2[index];
       const sharedValue = mergeValues(itemA, itemB);
       if (!sharedValue.valid) {
         return {
@@ -21653,12 +21653,12 @@ function leafPattern(schema) {
   let minimum;
   let maximum;
   for (const ch of def.checks ?? []) {
-    const d = ch._zod.def;
-    if (d.pattern)
-      pattern2 = d.pattern;
-    isInt || (isInt = !!d.format?.includes("int"));
-    const lo = d.minimum ?? d.length;
-    const hi = d.maximum ?? d.length;
+    const d2 = ch._zod.def;
+    if (d2.pattern)
+      pattern2 = d2.pattern;
+    isInt || (isInt = !!d2.format?.includes("int"));
+    const lo = d2.minimum ?? d2.length;
+    const hi = d2.maximum ?? d2.length;
     if (lo !== void 0 && (minimum === void 0 || lo > minimum))
       minimum = lo;
     if (hi !== void 0 && (maximum === void 0 || hi < maximum))
@@ -21819,10 +21819,10 @@ var $ZodPromise = /* @__PURE__ */ $constructor("$ZodPromise", (inst, def) => {
 var $ZodLazy = /* @__PURE__ */ $constructor("$ZodLazy", (inst, def) => {
   $ZodType.init(inst, def);
   defineLazy(inst._zod, "innerType", () => {
-    const d = def;
-    if (!d._cachedInner)
-      d._cachedInner = def.getter();
-    return d._cachedInner;
+    const d2 = def;
+    if (!d2._cachedInner)
+      d2._cachedInner = def.getter();
+    return d2._cachedInner;
   });
   defineLazyInternal(inst, "pattern", (zod) => zod.innerType?._zod?.pattern);
   defineLazyInternal(inst, "propValues", (zod) => zod.innerType?._zod?.propValues);
@@ -21886,7 +21886,7 @@ var recursive = /* @__PURE__ */ new WeakMap();
 var NONE = 0;
 var ASSUMED = 1;
 var PROVEN = 2;
-function isRecursive(inst, stack, resolve) {
+function isRecursive(inst, stack, resolve2) {
   const cached2 = recursive.get(inst);
   if (cached2 !== void 0)
     return cached2 ? PROVEN : NONE;
@@ -21896,7 +21896,7 @@ function isRecursive(inst, stack, resolve) {
   let result = NONE;
   const check2 = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve);
+      const answer = isRecursive(child, stack, resolve2);
       if (answer > result)
         result = answer;
     }
@@ -21907,13 +21907,13 @@ function isRecursive(inst, stack, resolve) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve2) : NONE;
       if (child > answer)
         answer = child;
     }
     return answer;
   };
-  const merge2 = (answer) => {
+  const merge3 = (answer) => {
     if (answer > result)
       result = answer;
   };
@@ -21922,7 +21922,7 @@ function isRecursive(inst, stack, resolve) {
   switch (kind) {
     case "object": {
       const raw2 = rawShape(def);
-      merge2(raw2 ? shape(raw2, true) : ASSUMED);
+      merge3(raw2 ? shape(raw2, true) : ASSUMED);
       check2(def.catchall);
       break;
     }
@@ -21971,8 +21971,8 @@ function isRecursive(inst, stack, resolve) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner = def._cachedInner ?? (resolve ? inst._zod.innerType : void 0);
-      merge2(inner ? isRecursive(inner, stack, false) : ASSUMED);
+      const inner = def._cachedInner ?? (resolve2 ? inst._zod.innerType : void 0);
+      merge3(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
     // a leaf by choice: `parts` are regex fragments, not data positions
@@ -23031,7 +23031,7 @@ var error7 = () => {
         const expected = TypeDictionary[issue2.expected] ?? issue2.expected;
         const receivedType = parsedType(issue2.input);
         const received = TypeDictionary[receivedType] ?? receivedType;
-        const postfix = ["\u0627", "\u0648", "\u06C6", "\u0648\u0648", "\u06D5", "\u06CC", "\u06CE"].some((p) => received.endsWith(p)) ? "\u06CC\u06D5" : "\u06D5";
+        const postfix = ["\u0627", "\u0648", "\u06C6", "\u0648\u0648", "\u06D5", "\u06CC", "\u06CE"].some((p2) => received.endsWith(p2)) ? "\u06CC\u06D5" : "\u06D5";
         const isEnglish = /^[a-zA-Z]+$/.test(received);
         if (receivedType === "null" || receivedType === "undefined")
           return `\u062F\u0627\u0648\u0627\u06A9\u0631\u0627\u0648\u06D5`;
@@ -29742,9 +29742,9 @@ var $ZodRegistry = class {
     return this;
   }
   get(schema) {
-    const p = schema._zod.parent;
-    if (p) {
-      const pm = { ...this.get(p) ?? {} };
+    const p2 = schema._zod.parent;
+    if (p2) {
+      const pm = { ...this.get(p2) ?? {} };
       delete pm.id;
       const f = { ...pm, ...this._map.get(schema) };
       return Object.keys(f).length ? f : void 0;
@@ -30081,8 +30081,8 @@ function generateMultipleOfCheck(doc, ctx, def, accessor) {
   }
 }
 function generateNumberFormatCheck(doc, def, accessor) {
-  const format = def.format;
-  switch (format) {
+  const format2 = def.format;
+  switch (format2) {
     case "safeint":
       doc.write(`if (!Number.isSafeInteger(${accessor})) return INVALID;`);
       break;
@@ -30099,16 +30099,16 @@ function generateNumberFormatCheck(doc, def, accessor) {
       doc.write(`if (!Number.isFinite(${accessor})) return INVALID;`);
       break;
     default: {
-      void format;
-      throw new ZodCompileUnsupportedError(`number format ${format}`);
+      void format2;
+      throw new ZodCompileUnsupportedError(`number format ${format2}`);
     }
   }
 }
 function generateBigIntFormatCheck(doc, def, accessor) {
-  const format = def.format;
-  if (!format)
+  const format2 = def.format;
+  if (!format2)
     return;
-  switch (format) {
+  switch (format2) {
     case "int64":
       doc.write(`if (${accessor} < -9223372036854775808n || ${accessor} > 9223372036854775807n) return INVALID;`);
       break;
@@ -30116,8 +30116,8 @@ function generateBigIntFormatCheck(doc, def, accessor) {
       doc.write(`if (${accessor} < 0n || ${accessor} > 18446744073709551615n) return INVALID;`);
       break;
     default: {
-      void format;
-      throw new ZodCompileUnsupportedError(`bigint format ${format}`);
+      void format2;
+      throw new ZodCompileUnsupportedError(`bigint format ${format2}`);
     }
   }
 }
@@ -30223,45 +30223,45 @@ var PATTERN_IS_COMPLETE = /* @__PURE__ */ new Set([
   "xid"
 ]);
 function generateStringFormatCheck(doc, ctx, def, accessor, needsValue = true) {
-  const fmt2 = def.format;
-  if (fmt2 === "base64") {
+  const fmt3 = def.format;
+  if (fmt3 === "base64") {
     const validator = addConstant(ctx, isValidBase64);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt2 === "base64url") {
+  if (fmt3 === "base64url") {
     const validator = addConstant(ctx, isValidBase64URL);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt2 === "jwt") {
+  if (fmt3 === "jwt") {
     const validator = addConstant(ctx, isValidJWT);
     const alg = addConstant(ctx, def.alg ?? null);
     doc.write(`if (!${validator}(${accessor}, ${alg})) return INVALID;`);
     return accessor;
   }
-  if (fmt2 === "ipv6") {
+  if (fmt3 === "ipv6") {
     const validator = addConstant(ctx, isValidIPv6);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt2 === "cidrv6") {
+  if (fmt3 === "cidrv6") {
     const validator = addConstant(ctx, isValidCIDRv6);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt2 === "credit_card") {
+  if (fmt3 === "credit_card") {
     const validator = addConstant(ctx, isValidCreditCard);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (fmt2 === "iban") {
+  if (fmt3 === "iban") {
     const validator = addConstant(ctx, isValidIBAN);
     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
   const formatDef = def;
-  if (fmt2 === "url" || fmt2 === "httpurl" || formatDef.normalize || formatDef.hostname !== void 0 || formatDef.protocol !== void 0) {
+  if (fmt3 === "url" || fmt3 === "httpurl" || formatDef.normalize || formatDef.hostname !== void 0 || formatDef.protocol !== void 0) {
     const parseConst = addConstant(ctx, validateURL);
     const defConst = addConstant(ctx, def);
     const trimVar = newVar(ctx);
@@ -30287,19 +30287,19 @@ function generateStringFormatCheck(doc, ctx, def, accessor, needsValue = true) {
   const customFn = def.fn;
   if (customFn) {
     if (isAsyncFunction(customFn))
-      throw new ZodCompileUnsupportedError(`async string format ${fmt2}`);
+      throw new ZodCompileUnsupportedError(`async string format ${fmt3}`);
     const fnConst = addConstant(ctx, customFn);
     doc.write(`if (!${fnConst}(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (PATTERN_IS_COMPLETE.has(fmt2) && def.pattern) {
+  if (PATTERN_IS_COMPLETE.has(fmt3) && def.pattern) {
     const patternConst = addConstant(ctx, def.pattern);
     doc.write(`${patternConst}.lastIndex = 0;`);
     doc.write(`if (!${patternConst}.test(${accessor})) return INVALID;`);
     return accessor;
   }
-  const format = def.format;
-  switch (format) {
+  const format2 = def.format;
+  switch (format2) {
     case "regex":
       throw new ZodCompileUnsupportedError("regex format without a pattern");
     case "lowercase":
@@ -30322,8 +30322,8 @@ function generateStringFormatCheck(doc, ctx, def, accessor, needsValue = true) {
       break;
     }
     default: {
-      void format;
-      throw new ZodCompileUnsupportedError(`string format ${format}`);
+      void format2;
+      throw new ZodCompileUnsupportedError(`string format ${format2}`);
     }
   }
   return accessor;
@@ -30539,16 +30539,16 @@ function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
     if (propSchema._zod.optin !== void 0) {
       const outputVar2 = newVar(ctx);
       doc.write(`let ${outputVar2} = (() => {`);
-      doc.indented((d) => {
-        const outputAccessor = compileChild(d, ctx, propSchema, inputVar);
-        d.write(`return ${outputAccessor};`);
+      doc.indented((d2) => {
+        const outputAccessor = compileChild(d2, ctx, propSchema, inputVar);
+        d2.write(`return ${outputAccessor};`);
       });
       doc.write(`})();`);
       if (propSchema._zod.optout === "optional") {
         doc.write(`if (${outputVar2} === INVALID) {`);
-        doc.indented((d) => {
-          d.write(`if (${kx} in ${accessor}) return INVALID;`);
-          d.write(`${outputVar2} = undefined;`);
+        doc.indented((d2) => {
+          d2.write(`if (${kx} in ${accessor}) return INVALID;`);
+          d2.write(`${outputVar2} = undefined;`);
         });
         doc.write(`}`);
       } else {
@@ -30571,8 +30571,8 @@ function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
     if (catchallType === "never") {
       const condition = keys3.map((k) => `k !== ${esc(k)}`).join(" && ") || "true";
       doc.write(`for (const k in ${accessor}) {`);
-      doc.indented((d) => {
-        d.write(`if (${condition}) return INVALID;`);
+      doc.indented((d2) => {
+        d2.write(`if (${condition}) return INVALID;`);
       });
       doc.write(`}`);
     } else if ((catchallType === "unknown" || catchallType === "any") && !catchall._zod.def.checks?.length) {
@@ -30587,13 +30587,13 @@ function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
     if (unknownKeysMode === "schema") {
       const knownSet = keys3.length > 0 ? addConstant(ctx, new Set(keys3)) : null;
       doc.write(`for (const k in ${accessor}) {`);
-      doc.indented((d) => {
-        d.write(`if (k === "__proto__") continue;`);
+      doc.indented((d2) => {
+        d2.write(`if (k === "__proto__") continue;`);
         if (knownSet)
-          d.write(`if (${knownSet}.has(k)) continue;`);
+          d2.write(`if (${knownSet}.has(k)) continue;`);
         const valVar = newVar(ctx);
-        d.write(`const ${valVar} = ${accessor}[k];`);
-        compileChild(d, ctx, catchall, valVar, false);
+        d2.write(`const ${valVar} = ${accessor}[k];`);
+        compileChild(d2, ctx, catchall, valVar, false);
       });
       doc.write(`}`);
     }
@@ -30619,17 +30619,17 @@ function generateObjectCheck(doc, ctx, schema, accessor, buildsValue = true) {
   if (unknownKeysMode !== "none") {
     const knownSet = keys3.length > 0 ? addConstant(ctx, new Set(keys3)) : null;
     doc.write(`for (const k in ${accessor}) {`);
-    doc.indented((d) => {
-      d.write(`if (k === "__proto__") continue;`);
+    doc.indented((d2) => {
+      d2.write(`if (k === "__proto__") continue;`);
       if (knownSet)
-        d.write(`if (${knownSet}.has(k)) continue;`);
+        d2.write(`if (${knownSet}.has(k)) continue;`);
       if (unknownKeysMode === "passthrough") {
-        d.write(`${outputVar}[k] = ${accessor}[k];`);
+        d2.write(`${outputVar}[k] = ${accessor}[k];`);
       } else {
         const valVar = newVar(ctx);
-        d.write(`const ${valVar} = ${accessor}[k];`);
-        const catchallOut = compileChild(d, ctx, catchall, valVar);
-        d.write(`${outputVar}[k] = ${catchallOut};`);
+        d2.write(`const ${valVar} = ${accessor}[k];`);
+        const catchallOut = compileChild(d2, ctx, catchall, valVar);
+        d2.write(`${outputVar}[k] = ${catchallOut};`);
       }
     });
     doc.write(`}`);
@@ -30646,19 +30646,19 @@ function generateOptionalCheck(doc, ctx, schema, accessor, buildsValue = true) {
     const branchVar = newVar(ctx);
     doc.write(`let ${outputVar2};`);
     doc.write(`if (${accessor} === undefined) {`);
-    doc.indented((d) => {
-      d.write(`const ${branchVar} = (() => {`);
-      d.indented((d2) => {
-        const innerOutput = generateCheck(d2, ctx, def.innerType, accessor);
-        d2.write(`return ${innerOutput};`);
+    doc.indented((d2) => {
+      d2.write(`const ${branchVar} = (() => {`);
+      d2.indented((d22) => {
+        const innerOutput = generateCheck(d22, ctx, def.innerType, accessor);
+        d22.write(`return ${innerOutput};`);
       });
-      d.write(`})();`);
-      d.write(`if (${branchVar} !== INVALID) ${outputVar2} = ${branchVar};`);
+      d2.write(`})();`);
+      d2.write(`if (${branchVar} !== INVALID) ${outputVar2} = ${branchVar};`);
     });
     doc.write(`} else {`);
-    doc.indented((d) => {
-      const innerOutput = generateCheck(d, ctx, def.innerType, accessor);
-      d.write(`${outputVar2} = ${innerOutput};`);
+    doc.indented((d2) => {
+      const innerOutput = generateCheck(d2, ctx, def.innerType, accessor);
+      d2.write(`${outputVar2} = ${innerOutput};`);
     });
     doc.write(`}`);
     return outputVar2;
@@ -30667,10 +30667,10 @@ function generateOptionalCheck(doc, ctx, schema, accessor, buildsValue = true) {
   if (outputVar)
     doc.write(`let ${outputVar};`);
   doc.write(`if (${accessor} !== undefined) {`);
-  doc.indented((d) => {
-    const innerOutput = generateCheck(d, ctx, def.innerType, accessor, buildsValue);
+  doc.indented((d2) => {
+    const innerOutput = generateCheck(d2, ctx, def.innerType, accessor, buildsValue);
     if (outputVar && innerOutput !== null)
-      d.write(`${outputVar} = ${innerOutput};`);
+      d2.write(`${outputVar} = ${innerOutput};`);
   });
   doc.write(`}`);
   return outputVar;
@@ -30793,10 +30793,10 @@ function generateNullableCheck(doc, ctx, schema, accessor, buildsValue = true) {
   if (outputVar)
     doc.write(`let ${outputVar} = null;`);
   doc.write(`if (${accessor} !== null) {`);
-  doc.indented((d) => {
-    const innerOutput = generateCheck(d, ctx, def.innerType, accessor, buildsValue);
+  doc.indented((d2) => {
+    const innerOutput = generateCheck(d2, ctx, def.innerType, accessor, buildsValue);
     if (outputVar && innerOutput !== null)
-      d.write(`${outputVar} = ${innerOutput};`);
+      d2.write(`${outputVar} = ${innerOutput};`);
   });
   doc.write(`}`);
   return outputVar;
@@ -30816,11 +30816,11 @@ function generateArrayCheck(doc, ctx, schema, accessor, buildsValue = true) {
   if (outputVar)
     doc.write(`const ${outputVar} = new Array(${accessor}.length);`);
   doc.write(`for (let ${iVar} = 0; ${iVar} < ${accessor}.length; ${iVar}++) {`);
-  doc.indented((d) => {
-    d.write(`const ${elemVar} = ${accessor}[${iVar}];`);
-    const elemOutput = compileChild(d, ctx, def.element, elemVar, buildsValue);
+  doc.indented((d2) => {
+    d2.write(`const ${elemVar} = ${accessor}[${iVar}];`);
+    const elemOutput = compileChild(d2, ctx, def.element, elemVar, buildsValue);
     if (outputVar && elemOutput !== null)
-      d.write(`${outputVar}[${iVar}] = ${elemOutput};`);
+      d2.write(`${outputVar}[${iVar}] = ${elemOutput};`);
   });
   doc.write(`}`);
   return outputVar;
@@ -30887,21 +30887,21 @@ function generateDefaultCheck(doc, ctx, schema, accessor) {
     const cloneFn = addConstant(ctx, shallowClone);
     doc.write(`let ${outputVar};`);
     doc.write(`if (${accessor} === undefined) {`);
-    doc.indented((d) => {
-      d.write(`${outputVar} = ${cloneFn}(${defaultFn}());`);
+    doc.indented((d2) => {
+      d2.write(`${outputVar} = ${cloneFn}(${defaultFn}());`);
     });
     doc.write(`} else {`);
-    doc.indented((d) => {
-      const innerOutput = generateCheck(d, ctx, def.innerType, accessor);
-      d.write(`${outputVar} = ${innerOutput} === undefined ? ${cloneFn}(${defaultFn}()) : ${innerOutput};`);
+    doc.indented((d2) => {
+      const innerOutput = generateCheck(d2, ctx, def.innerType, accessor);
+      d2.write(`${outputVar} = ${innerOutput} === undefined ? ${cloneFn}(${defaultFn}()) : ${innerOutput};`);
     });
     doc.write(`}`);
   } else {
     doc.write(`let ${outputVar};`);
     doc.write(`if (${accessor} !== undefined) {`);
-    doc.indented((d) => {
-      const innerOutput = generateCheck(d, ctx, def.innerType, accessor);
-      d.write(`${outputVar} = ${innerOutput};`);
+    doc.indented((d2) => {
+      const innerOutput = generateCheck(d2, ctx, def.innerType, accessor);
+      d2.write(`${outputVar} = ${innerOutput};`);
     });
     doc.write(`}`);
   }
@@ -30933,33 +30933,33 @@ function generateTupleCheck(doc, ctx, schema, accessor) {
     const itemSchema = items[i];
     if (i >= optoutStart) {
       doc.write(`if (${outputVar}.length === ${i}) {`);
-      doc.indented((d) => {
-        d.write(`if (${i} < ${accessor}.length) {`);
-        d.indented((d2) => {
+      doc.indented((d2) => {
+        d2.write(`if (${i} < ${accessor}.length) {`);
+        d2.indented((d22) => {
           const elemVar = newVar(ctx);
-          d2.write(`const ${elemVar} = ${accessor}[${i}];`);
-          const elemOutput = compileChild(d2, ctx, itemSchema, elemVar);
-          d2.write(`${outputVar}[${i}] = ${elemOutput};`);
+          d22.write(`const ${elemVar} = ${accessor}[${i}];`);
+          const elemOutput = compileChild(d22, ctx, itemSchema, elemVar);
+          d22.write(`${outputVar}[${i}] = ${elemOutput};`);
         });
-        d.write(`} else {`);
-        d.indented((d2) => {
+        d2.write(`} else {`);
+        d2.indented((d22) => {
           if (dropsWhenAbsent(itemSchema)) {
-            d2.write(`${outputVar}.length = ${i};`);
+            d22.write(`${outputVar}.length = ${i};`);
             return;
           }
           const elemVar = newVar(ctx);
           const branchVar = newVar(ctx);
-          d2.write(`const ${elemVar} = undefined;`);
-          d2.write(`const ${branchVar} = (() => {`);
-          d2.indented((d3) => {
+          d22.write(`const ${elemVar} = undefined;`);
+          d22.write(`const ${branchVar} = (() => {`);
+          d22.indented((d3) => {
             const elemOutput = compileChild(d3, ctx, itemSchema, elemVar);
             d3.write(`return ${elemOutput};`);
           });
-          d2.write(`})();`);
-          d2.write(`if (${branchVar} === INVALID || ${branchVar} === undefined) ${outputVar}.length = ${i};`);
-          d2.write(`else ${outputVar}[${i}] = ${branchVar};`);
+          d22.write(`})();`);
+          d22.write(`if (${branchVar} === INVALID || ${branchVar} === undefined) ${outputVar}.length = ${i};`);
+          d22.write(`else ${outputVar}[${i}] = ${branchVar};`);
         });
-        d.write(`}`);
+        d2.write(`}`);
       });
       doc.write(`}`);
     } else {
@@ -30973,10 +30973,10 @@ function generateTupleCheck(doc, ctx, schema, accessor) {
     const iVar = newVar(ctx);
     const elemVar = newVar(ctx);
     doc.write(`for (let ${iVar} = ${items.length}; ${iVar} < ${accessor}.length; ${iVar}++) {`);
-    doc.indented((d) => {
-      d.write(`const ${elemVar} = ${accessor}[${iVar}];`);
-      const elemOutput = compileChild(d, ctx, rest, elemVar);
-      d.write(`${outputVar}[${iVar}] = ${elemOutput};`);
+    doc.indented((d2) => {
+      d2.write(`const ${elemVar} = ${accessor}[${iVar}];`);
+      const elemOutput = compileChild(d2, ctx, rest, elemVar);
+      d2.write(`${outputVar}[${iVar}] = ${elemOutput};`);
     });
     doc.write(`}`);
   }
@@ -31022,9 +31022,9 @@ function generateUnionCheck(doc, ctx, schema, accessor) {
     } else {
       doc.write(`if (${outputVar} === INVALID) ${outputVar} = (() => {`);
     }
-    doc.indented((d) => {
-      const branchOutput = generateCheck(d, ctx, opt, accessor);
-      d.write(`return ${branchOutput};`);
+    doc.indented((d2) => {
+      const branchOutput = generateCheck(d2, ctx, opt, accessor);
+      d2.write(`return ${branchOutput};`);
     });
     doc.write(`})();`);
   }
@@ -31059,9 +31059,9 @@ function generateDiscriminatedUnionCheck(doc, ctx, def, accessor) {
     const conditions = Array.from(values, (value) => literalEquality(ctx, discVar, value));
     const prefix = firstBranch ? "if" : "else if";
     doc.write(`${prefix} (${conditions.join(" || ")}) {`);
-    doc.indented((d) => {
-      const branchOutput = generateCheck(d, ctx, option, accessor);
-      d.write(`${outputVar} = ${branchOutput};`);
+    doc.indented((d2) => {
+      const branchOutput = generateCheck(d2, ctx, option, accessor);
+      d2.write(`${outputVar} = ${branchOutput};`);
     });
     doc.write(`}`);
     firstBranch = false;
@@ -31132,12 +31132,12 @@ function generateRecordCheck(doc, ctx, schema, accessor) {
     }
     const knownKeysConst = addConstant(ctx, new Set(inputKeys));
     doc.write(`for (const ${kVar} in ${accessor}) {`);
-    doc.indented((d) => {
-      d.write(`if (${knownKeysConst}.has(${kVar})) continue;`);
+    doc.indented((d2) => {
+      d2.write(`if (${knownKeysConst}.has(${kVar})) continue;`);
       if (recordDef.mode === "loose") {
-        d.write(`if (${kVar} !== "__proto__") ${outputVar}[${kVar}] = ${accessor}[${kVar}];`);
+        d2.write(`if (${kVar} !== "__proto__") ${outputVar}[${kVar}] = ${accessor}[${kVar}];`);
       } else {
-        d.write(`return INVALID;`);
+        d2.write(`return INVALID;`);
       }
     });
     doc.write(`}`);
@@ -31153,26 +31153,26 @@ function generateRecordCheck(doc, ctx, schema, accessor) {
     const keyFast = addConstant(ctx, keyFn);
     const numericConst = addConstant(ctx, number);
     const outKeyVar = newVar(ctx);
-    emitOwnKeys(doc, ctx, accessor, kVar, (d) => {
-      d.write(`let ${outKeyVar} = ${keyFast}(${kVar});`);
-      d.write(`if (${outKeyVar} === INVALID && typeof ${kVar} === "string" && ${numericConst}.test(${kVar})) ${outKeyVar} = ${keyFast}(Number(${kVar}));`);
+    emitOwnKeys(doc, ctx, accessor, kVar, (d2) => {
+      d2.write(`let ${outKeyVar} = ${keyFast}(${kVar});`);
+      d2.write(`if (${outKeyVar} === INVALID && typeof ${kVar} === "string" && ${numericConst}.test(${kVar})) ${outKeyVar} = ${keyFast}(Number(${kVar}));`);
       if (isLoose) {
-        d.write(`if (${outKeyVar} === INVALID) { ${outputVar}[${kVar}] = ${accessor}[${kVar}]; continue; }`);
+        d2.write(`if (${outKeyVar} === INVALID) { ${outputVar}[${kVar}] = ${accessor}[${kVar}]; continue; }`);
       } else {
-        d.write(`if (${outKeyVar} === INVALID) return INVALID;`);
+        d2.write(`if (${outKeyVar} === INVALID) return INVALID;`);
       }
-      d.write(`if (${outKeyVar} === "__proto__") continue;`);
+      d2.write(`if (${outKeyVar} === "__proto__") continue;`);
       const valueVar = newVar(ctx);
-      d.write(`const ${valueVar} = ${accessor}[${kVar}];`);
-      const valOutput = compileChild(d, ctx, def.valueType, valueVar);
-      d.write(`${outputVar}[${outKeyVar}] = ${valOutput};`);
+      d2.write(`const ${valueVar} = ${accessor}[${kVar}];`);
+      const valOutput = compileChild(d2, ctx, def.valueType, valueVar);
+      d2.write(`${outputVar}[${outKeyVar}] = ${valOutput};`);
     });
     return outputVar;
   }
-  emitOwnKeys(doc, ctx, accessor, kVar, (d) => {
-    d.write(`const ${valVar} = ${accessor}[${kVar}];`);
-    const valOutput = compileChild(d, ctx, def.valueType, valVar);
-    d.write(`${outputVar}[${kVar}] = ${valOutput};`);
+  emitOwnKeys(doc, ctx, accessor, kVar, (d2) => {
+    d2.write(`const ${valVar} = ${accessor}[${kVar}];`);
+    const valOutput = compileChild(d2, ctx, def.valueType, valVar);
+    d2.write(`${outputVar}[${kVar}] = ${valOutput};`);
   }, `return INVALID;`);
   return outputVar;
 }
@@ -31184,20 +31184,20 @@ function emitOwnKeys(doc, ctx, accessor, kVar, body, onSymbol) {
   doc.write(`const ${symsVar} = Object.getOwnPropertySymbols(${accessor});`);
   doc.write(`const ${keysVar} = Object.getOwnPropertyNames(${accessor});`);
   doc.write(`for (let ${iVar} = 0; ${iVar} < ${keysVar}.length; ${iVar}++) {`);
-  doc.indented((d) => {
-    d.write(`const ${kVar} = ${keysVar}[${iVar}];`);
-    d.write(`if (${kVar} === "__proto__" || !${propIsEnumerableConst}.call(${accessor}, ${kVar})) continue;`);
-    body(d);
+  doc.indented((d2) => {
+    d2.write(`const ${kVar} = ${keysVar}[${iVar}];`);
+    d2.write(`if (${kVar} === "__proto__" || !${propIsEnumerableConst}.call(${accessor}, ${kVar})) continue;`);
+    body(d2);
   });
   doc.write(`}`);
   doc.write(`for (let ${iVar} = 0; ${iVar} < ${symsVar}.length; ${iVar}++) {`);
-  doc.indented((d) => {
-    d.write(`const ${kVar} = ${symsVar}[${iVar}];`);
-    d.write(`if (!${propIsEnumerableConst}.call(${accessor}, ${kVar})) continue;`);
+  doc.indented((d2) => {
+    d2.write(`const ${kVar} = ${symsVar}[${iVar}];`);
+    d2.write(`if (!${propIsEnumerableConst}.call(${accessor}, ${kVar})) continue;`);
     if (onSymbol)
-      d.write(onSymbol);
+      d2.write(onSymbol);
     else
-      body(d);
+      body(d2);
   });
   doc.write(`}`);
 }
@@ -31215,10 +31215,10 @@ function generateMapCheck(doc, ctx, schema, accessor) {
   const valVar = newVar(ctx);
   doc.write(`const ${outputVar} = new Map();`);
   doc.write(`for (const [${kVar}, ${valVar}] of ${accessor}) {`);
-  doc.indented((d) => {
-    const keyOutput = generateCheck(d, ctx, def.keyType, kVar);
-    const valOutput = generateCheck(d, ctx, def.valueType, valVar);
-    d.write(`${outputVar}.set(${keyOutput}, ${valOutput});`);
+  doc.indented((d2) => {
+    const keyOutput = generateCheck(d2, ctx, def.keyType, kVar);
+    const valOutput = generateCheck(d2, ctx, def.valueType, valVar);
+    d2.write(`${outputVar}.set(${keyOutput}, ${valOutput});`);
   });
   doc.write(`}`);
   return outputVar;
@@ -31231,9 +31231,9 @@ function generateSetCheck(doc, ctx, schema, accessor) {
   const valVar = newVar(ctx);
   doc.write(`const ${outputVar} = new Set();`);
   doc.write(`for (const ${valVar} of ${accessor}) {`);
-  doc.indented((d) => {
-    const valOutput = generateCheck(d, ctx, def.valueType, valVar);
-    d.write(`${outputVar}.add(${valOutput});`);
+  doc.indented((d2) => {
+    const valOutput = generateCheck(d2, ctx, def.valueType, valVar);
+    d2.write(`${outputVar}.add(${valOutput});`);
   });
   doc.write(`}`);
   return outputVar;
@@ -31257,14 +31257,14 @@ function generateLazyCheck(doc, ctx, schema, accessor) {
   const getterConst = addUserConstant(ctx, def.getter);
   const cacheConst = addConstant(ctx, { parser: null });
   doc.write(`if (!${cacheConst}.parser) {`);
-  doc.indented((d) => {
-    d.write(`const inner = ${getterConst}();`);
-    d.write(`${cacheConst}.parser = function(input) {`);
-    d.indented((d2) => {
-      d2.write(`const result = inner._zod.run({ value: input, issues: [] }, {});`);
-      d2.write(`return result.issues.length === 0 ? result.value : INVALID;`);
+  doc.indented((d2) => {
+    d2.write(`const inner = ${getterConst}();`);
+    d2.write(`${cacheConst}.parser = function(input) {`);
+    d2.indented((d22) => {
+      d22.write(`const result = inner._zod.run({ value: input, issues: [] }, {});`);
+      d22.write(`return result.issues.length === 0 ? result.value : INVALID;`);
     });
-    d.write(`};`);
+    d2.write(`};`);
   });
   doc.write(`}`);
   const outputVar = newVar(ctx);
@@ -31332,18 +31332,18 @@ function generateCatchCheck(doc, ctx, schema, accessor) {
   }
   const outputVar = newVar(ctx);
   doc.write(`let ${outputVar} = (() => {`);
-  doc.indented((d) => {
-    const innerOut = compileChild(d, ctx, def.innerType, accessor);
-    d.write(`return ${innerOut};`);
+  doc.indented((d2) => {
+    const innerOut = compileChild(d2, ctx, def.innerType, accessor);
+    d2.write(`return ${innerOut};`);
   });
   doc.write(`})();`);
   const innerConst = addConstant(ctx, def.innerType);
   const catchConst = addUserConstant(ctx, def.catchValue);
   const catchHelperConst = addConstant(ctx, runtimeCatch);
   doc.write(`if (${outputVar} === INVALID) {`);
-  doc.indented((d) => {
-    d.write(`${outputVar} = ${catchHelperConst}(${innerConst}, ${catchConst}, ${accessor});`);
-    d.write(`if (${outputVar} === INVALID) return INVALID;`);
+  doc.indented((d2) => {
+    d2.write(`${outputVar} = ${catchHelperConst}(${innerConst}, ${catchConst}, ${accessor});`);
+    d2.write(`if (${outputVar} === INVALID) return INVALID;`);
   });
   doc.write(`}`);
   return outputVar;
@@ -32414,12 +32414,12 @@ function _stringbool(Classes, _params) {
   return codec2;
 }
 // @__NO_SIDE_EFFECTS__
-function _stringFormat(Class2, format, fnOrRegex, _params = {}) {
+function _stringFormat(Class2, format2, fnOrRegex, _params = {}) {
   const params = normalizeParams(_params);
   const def = {
     check: "string_format",
     type: "string",
-    format,
+    format: format2,
     fn: typeof fnOrRegex === "function" ? fnOrRegex : (val) => fnOrRegex.test(val),
     ...params
   };
@@ -32715,7 +32715,7 @@ function foldIntersection(json3) {
   for (const key of FOLDABLE_KEYS)
     if (key in json3)
       return;
-  const unions = allOf.filter((m) => UNION_KEYS.some((k) => Array.isArray(m[k])));
+  const unions = allOf.filter((m2) => UNION_KEYS.some((k) => Array.isArray(m2[k])));
   let folded = null;
   if (!unions.length) {
     folded = foldObjects(allOf);
@@ -32724,9 +32724,9 @@ function foldIntersection(json3) {
     const keyword = UNION_KEYS.find((k) => Array.isArray(union2[k]));
     if (Object.keys(union2).length !== 1)
       return;
-    const rest = allOf.filter((m) => m !== union2);
+    const rest = allOf.filter((m2) => m2 !== union2);
     const branches = union2[keyword].map((branch) => foldObjects([...rest, branch]));
-    if (branches.some((b) => !b))
+    if (branches.some((b2) => !b2))
       return;
     folded = { [keyword]: branches };
   }
@@ -32983,11 +32983,11 @@ var addPattern = (agg, pattern2) => {
   agg.patterns.add(pattern2);
 };
 var intersectMime = (agg, mime) => {
-  agg.mime = agg.mime ? agg.mime.filter((m) => mime.includes(m)) : [...mime];
+  agg.mime = agg.mime ? agg.mime.filter((m2) => mime.includes(m2)) : [...mime];
 };
-var setFormat = (agg, format) => {
-  agg.format = format;
-  if (format.includes("int"))
+var setFormat = (agg, format2) => {
+  agg.format = format2;
+  if (format2.includes("int"))
     agg.isInt = true;
 };
 var minContributor = (agg, def) => narrowMin(agg, "minimum", def.minimum);
@@ -33061,20 +33061,20 @@ var exactPatterns = /* @__PURE__ */ new Map([
   [base64Charset, base64],
   [base64urlCharset, base64url]
 ]);
-var exactPattern = (p) => exactPatterns.get(p) ?? p;
+var exactPattern = (p2) => exactPatterns.get(p2) ?? p2;
 var stringProcessor = (schema, ctx, _json, _params) => {
   const json3 = _json;
   json3.type = "string";
-  const { minimum, maximum, format, patterns, contentEncoding, laxFormat } = aggregateChecks(schema);
+  const { minimum, maximum, format: format2, patterns, contentEncoding, laxFormat } = aggregateChecks(schema);
   if (typeof minimum === "number")
     json3.minLength = minimum;
   if (typeof maximum === "number")
     json3.maxLength = maximum;
-  if (format) {
-    json3.format = formatMap[format] ?? format;
+  if (format2) {
+    json3.format = formatMap[format2] ?? format2;
     if (json3.format === "")
       delete json3.format;
-    if (format === "time" || laxFormat) {
+    if (format2 === "time" || laxFormat) {
       delete json3.format;
     }
   }
@@ -33133,7 +33133,7 @@ var numberProcessor = (schema, ctx, _json, params) => {
     if (first !== void 0)
       json3.multipleOf = first;
     if (rest.length)
-      json3.allOf = [...json3.allOf ?? [], ...rest.map((m) => ({ multipleOf: m }))];
+      json3.allOf = [...json3.allOf ?? [], ...rest.map((m2) => ({ multipleOf: m2 }))];
   }
 };
 var booleanProcessor = (_schema, _ctx, json3, _params) => {
@@ -33251,7 +33251,7 @@ var fileProcessor = (schema, _ctx, json3, _params) => {
   else if (mime.length === 1)
     _json.contentMediaType = mime[0];
   else
-    _json.anyOf = mime.map((m) => ({ contentMediaType: m }));
+    _json.anyOf = mime.map((m2) => ({ contentMediaType: m2 }));
 };
 var successProcessor = (_schema, _ctx, json3, _params) => {
   json3.type = "boolean";
@@ -33352,14 +33352,14 @@ var intersectionProcessor = (schema, ctx, json3, params) => {
     ...params,
     path: [...params.path, "allOf", 0]
   });
-  const b = processSchema(def.right, ctx, {
+  const b2 = processSchema(def.right, ctx, {
     ...params,
     path: [...params.path, "allOf", 1]
   });
   const isSimpleIntersection = (val) => "allOf" in val && Object.keys(val).length === 1;
   const allOf = [
     ...isSimpleIntersection(a) ? a.allOf : [a],
-    ...isSimpleIntersection(b) ? b.allOf : [b]
+    ...isSimpleIntersection(b2) ? b2.allOf : [b2]
   ];
   json3.allOf = allOf;
   ctx.intersections.push(allOf);
@@ -33452,7 +33452,7 @@ function stringifyKeyNames(bySchema, json3, visited) {
   const values = json3.enum ?? (json3.const !== void 0 ? [json3.const] : void 0);
   if (!numericType && !values?.some((v) => typeof v === "number"))
     return json3;
-  const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format, id, ...rest } = json3;
+  const { minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, format: format2, id, ...rest } = json3;
   if (rest.enum)
     rest.enum = rest.enum.map((v) => typeof v === "number" ? String(v) : v);
   else if (typeof rest.const === "number")
@@ -34139,11 +34139,11 @@ var ZodType = /* @__PURE__ */ $constructor("ZodType", (inst, def) => {
   transform(tx) {
     return pipe(this, transform(tx));
   },
-  default(d) {
-    return _default2(this, d);
+  default(d2) {
+    return _default2(this, d2);
   },
-  prefault(d) {
-    return prefault(this, d);
+  prefault(d2) {
+    return prefault(this, d2);
   },
   catch(params) {
     return _catch2(this, params);
@@ -34588,8 +34588,8 @@ var ZodCustomStringFormat = /* @__PURE__ */ $constructor("ZodCustomStringFormat"
   $ZodCustomStringFormat.init(inst, def);
   ZodStringFormat.init(inst, def);
 });
-function stringFormat(format, fnOrRegex, _params = {}) {
-  return _stringFormat(ZodCustomStringFormat, format, fnOrRegex, _params);
+function stringFormat(format2, fnOrRegex, _params = {}) {
+  return _stringFormat(ZodCustomStringFormat, format2, fnOrRegex, _params);
 }
 function hostname2(_params) {
   return _stringFormat(ZodCustomStringFormat, "hostname", hostname, _params);
@@ -34602,11 +34602,11 @@ function currencyCode2(_params) {
 }
 function hash(alg, params) {
   const enc = params?.enc ?? "hex";
-  const format = `${alg}_${enc}`;
-  const regex = regexes_exports[format];
+  const format2 = `${alg}_${enc}`;
+  const regex = regexes_exports[format2];
   if (!regex)
-    throw new Error(`Unrecognized hash format: ${format}`);
-  return _stringFormat(ZodCustomStringFormat, format, regex, params);
+    throw new Error(`Unrecognized hash format: ${format2}`);
+  return _stringFormat(ZodCustomStringFormat, format2, regex, params);
 }
 var ZodNumber = /* @__PURE__ */ $constructor(
   "ZodNumber",
@@ -35971,58 +35971,58 @@ function convertBaseSchema(schema, ctx) {
     case "string": {
       let stringSchema = z.string();
       if (schema.format) {
-        const format = schema.format;
-        if (format === "email") {
+        const format2 = schema.format;
+        if (format2 === "email") {
           stringSchema = stringSchema.check(z.email());
-        } else if (format === "uri" || format === "uri-reference") {
+        } else if (format2 === "uri" || format2 === "uri-reference") {
           stringSchema = stringSchema.check(z.url());
-        } else if (format === "uuid" || format === "guid") {
+        } else if (format2 === "uuid" || format2 === "guid") {
           stringSchema = stringSchema.check(z.uuid());
-        } else if (format === "date-time") {
+        } else if (format2 === "date-time") {
           stringSchema = stringSchema.check(z.iso.datetime({ offset: true }));
-        } else if (format === "date") {
+        } else if (format2 === "date") {
           stringSchema = stringSchema.check(z.iso.date());
-        } else if (format === "time") {
+        } else if (format2 === "time") {
           stringSchema = stringSchema.check(z.regex(fullTime));
-        } else if (format === "duration") {
+        } else if (format2 === "duration") {
           stringSchema = stringSchema.check(z.iso.duration());
-        } else if (format === "hostname") {
+        } else if (format2 === "hostname") {
           stringSchema = stringSchema.check(z.hostname());
-        } else if (format === "ipv4") {
+        } else if (format2 === "ipv4") {
           stringSchema = stringSchema.check(z.ipv4());
-        } else if (format === "ipv6") {
+        } else if (format2 === "ipv6") {
           stringSchema = stringSchema.check(z.ipv6());
-        } else if (format === "mac") {
+        } else if (format2 === "mac") {
           stringSchema = stringSchema.check(z.mac());
-        } else if (format === "cidr") {
+        } else if (format2 === "cidr") {
           stringSchema = stringSchema.check(z.cidrv4());
-        } else if (format === "cidr-v6") {
+        } else if (format2 === "cidr-v6") {
           stringSchema = stringSchema.check(z.cidrv6());
-        } else if (format === "base64") {
+        } else if (format2 === "base64") {
           stringSchema = stringSchema.check(z.base64());
-        } else if (format === "base64url") {
+        } else if (format2 === "base64url") {
           stringSchema = stringSchema.check(z.base64url());
-        } else if (format === "e164") {
+        } else if (format2 === "e164") {
           stringSchema = stringSchema.check(z.e164());
-        } else if (format === "credit_card") {
+        } else if (format2 === "credit_card") {
           stringSchema = stringSchema.check(z.creditCard());
-        } else if (format === "iban") {
+        } else if (format2 === "iban") {
           stringSchema = stringSchema.check(z.iban());
-        } else if (format === "jwt") {
+        } else if (format2 === "jwt") {
           stringSchema = stringSchema.check(z.jwt());
-        } else if (format === "emoji") {
+        } else if (format2 === "emoji") {
           stringSchema = stringSchema.check(z.emoji());
-        } else if (format === "nanoid") {
+        } else if (format2 === "nanoid") {
           stringSchema = stringSchema.check(z.nanoid());
-        } else if (format === "cuid") {
+        } else if (format2 === "cuid") {
           stringSchema = stringSchema.check(z.cuid());
-        } else if (format === "cuid2") {
+        } else if (format2 === "cuid2") {
           stringSchema = stringSchema.check(z.cuid2());
-        } else if (format === "ulid") {
+        } else if (format2 === "ulid") {
           stringSchema = stringSchema.check(z.ulid());
-        } else if (format === "xid") {
+        } else if (format2 === "xid") {
           stringSchema = stringSchema.check(z.xid());
-        } else if (format === "ksuid") {
+        } else if (format2 === "ksuid") {
           stringSchema = stringSchema.check(z.ksuid());
         }
       }
@@ -36107,7 +36107,7 @@ function convertBaseSchema(schema, ctx) {
         }
         if (schema.additionalProperties === false) {
           const propertyKeys = Object.keys(shape);
-          const patterns = patternKeys.map((p) => new RegExp(p));
+          const patterns = patternKeys.map((p2) => new RegExp(p2));
           const basePatternSchema = zodSchema;
           zodSchema = zodSchema.check((payload) => {
             if (!isPlainObject(payload.value))
@@ -36317,9 +36317,9 @@ function fromJSONSchema(schema, params) {
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/visit.js
 var RESOLVING = /* @__PURE__ */ Symbol("z.visit/resolving");
 function visit(schema, fnOrHandlers) {
-  const fn = typeof fnOrHandlers === "function" ? fnOrHandlers : (node2, rewritten) => {
-    const h = fnOrHandlers[node2._zod.def.type];
-    return h ? h(node2, rewritten) : node2;
+  const fn = typeof fnOrHandlers === "function" ? fnOrHandlers : (node3, rewritten) => {
+    const h = fnOrHandlers[node3._zod.def.type];
+    return h ? h(node3, rewritten) : node3;
   };
   const cache = /* @__PURE__ */ new Map();
   function run(s) {
@@ -36648,7 +36648,7 @@ var HAZARD_CLASSES = {
 var PROVINCES = "Adana,Ad\u0131yaman,Afyonkarahisar,A\u011Fr\u0131,Aksaray,Amasya,Ankara,Antalya,Ardahan,Artvin,Ayd\u0131n,Bal\u0131kesir,Bart\u0131n,Batman,Bayburt,Bilecik,Bing\xF6l,Bitlis,Bolu,Burdur,Bursa,\xC7anakkale,\xC7ank\u0131r\u0131,\xC7orum,Denizli,Diyarbak\u0131r,D\xFCzce,Edirne,Elaz\u0131\u011F,Erzincan,Erzurum,Eski\u015Fehir,Gaziantep,Giresun,G\xFCm\xFC\u015Fhane,Hakk\xE2ri,Hatay,I\u011Fd\u0131r,Isparta,\u0130stanbul,\u0130zmir,Kahramanmara\u015F,Karab\xFCk,Karaman,Kars,Kastamonu,Kayseri,K\u0131r\u0131kkale,K\u0131rklareli,K\u0131r\u015Fehir,Kilis,Kocaeli,Konya,K\xFCtahya,Malatya,Manisa,Mardin,Mersin,Mu\u011Fla,Mu\u015F,Nev\u015Fehir,Ni\u011Fde,Ordu,Osmaniye,Rize,Sakarya,Samsun,Siirt,Sinop,Sivas,\u015Eanl\u0131urfa,\u015E\u0131rnak,Tekirda\u011F,Tokat,Trabzon,Tunceli,U\u015Fak,Van,Yalova,Yozgat,Zonguldak".split(",");
 var keys2 = (o) => Object.keys(o);
 var text = (max) => external_exports.string().trim().max(max, `En \xE7ok ${max} karakter`).transform((v) => v || null);
-var pattern = (clean, re, message) => external_exports.string().transform((v) => clean(v.trim())).refine((v) => !v || re.test(v), message).transform((v) => v || null);
+var pattern = (clean, re2, message) => external_exports.string().transform((v) => clean(v.trim())).refine((v) => !v || re2.test(v), message).transform((v) => v || null);
 var digits = (n, message = `${n} rakam yaz\u0131n`) => pattern((v) => v.replace(/[\s.-]/g, ""), new RegExp(`^\\d{${n}}$`), message);
 var mail = pattern(
   (v) => v,
@@ -36664,7 +36664,7 @@ var tenantProfileSchema = external_exports.object({
     "Y\u0131l\u0131 d\xF6rt rakamla yaz\u0131n"
   ).transform((v) => v ? Number(v) : null),
   website: pattern(
-    (v) => !v || /^https?:\/\//i.test(v) ? v.replace(/^https?/i, (p) => p.toLowerCase()) : `https://${v}`,
+    (v) => !v || /^https?:\/\//i.test(v) ? v.replace(/^https?/i, (p2) => p2.toLowerCase()) : `https://${v}`,
     /^(?=.{1,200}$)https?:\/\/[^\s/]+\.[^\s]+$/,
     "Adresi firmaniz.com bi\xE7iminde yaz\u0131n"
   ),
@@ -37101,21 +37101,87 @@ Merhaba, Motivera destek ekibi #{{ticketNumber}} numaral\u0131 kayd\u0131n\u0131
 Yan\u0131t\u0131 oku: {{actionUrl}}`
   }
 };
-var escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+var escapeHtml = (s) => s.replace(/[&<>"']/g, (c5) => `&#${c5.charCodeAt(0)};`);
 function renderEmail(key, vars) {
   const t = EMAIL_TEMPLATES[key];
-  const fill = (src, esc3) => src.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, name) => {
+  const fill2 = (src, esc3) => src.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, name) => {
     const v = vars[name];
     if (v === void 0 || !(name in t.placeholders))
       throw new Error(`email ${key}: unknown placeholder ${name}`);
     return esc3(v);
   });
   return {
-    subject: fill(t.subject, (s) => s),
-    html: fill(t.html, escapeHtml),
-    text: fill(t.text, (s) => s)
+    subject: fill2(t.subject, (s) => s),
+    html: fill2(t.html, escapeHtml),
+    text: fill2(t.text, (s) => s)
   };
 }
+
+// ../../packages/shared/src/error-event.ts
+function redactMessage(text2) {
+  return text2.replace(/=\(.*\)/gs, "=(\u2026)").replace(/(https?:\/\/[^\s/'"]+)[^\s'")]*/g, "$1/\u2026").replace(/".*"|"[^"]*$/gs, '"\u2026"').replace(/[?#][^\s)]*=[^\s)]*/g, "").replace(/[^\s@<>()]+@[^\s@<>()]+/g, "[e-posta]").replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi, "[kimlik]").replace(/eyJ[\w-]+(\.[\w-]+)*/g, "[anahtar]").replace(/\+?\d(?:[ ()-]*\d){5,}/g, "[say\u0131]").slice(0, 300);
+}
+function scriptName(filename) {
+  const name = filename?.replace(/[?#].*$/, "").match(/[^/\\]+\.[cm]?[jt]sx?$/)?.[0];
+  return `app:///${name ?? "page"}`;
+}
+function errorText(e, fromConsole, logged) {
+  if (!fromConsole && e.mechanism?.synthetic) return void 0;
+  const text2 = fromConsole && !e.type ? logged : e.value;
+  if (typeof text2 !== "string" || e.type === "PostgrestError") return void 0;
+  return redactMessage(text2);
+}
+function cleanErrorEvent(event) {
+  const logged = event.logger === "console" ? event.extra?.arguments?.[0] : void 0;
+  const message = event.logger === "console" ? logged : event.message;
+  const route = event.tags?.route;
+  return {
+    event_id: event.event_id,
+    timestamp: event.timestamp,
+    platform: event.platform,
+    level: event.level,
+    release: event.release,
+    environment: event.environment,
+    ...typeof route === "string" && { tags: { route } },
+    ...typeof message === "string" && !event.exception && { message: redactMessage(message) },
+    ...event.exception && {
+      exception: {
+        values: event.exception.values?.map((e) => ({
+          type: e.type,
+          value: errorText(e, event.logger === "console", logged),
+          ...e.mechanism && {
+            mechanism: { type: e.mechanism.type, handled: e.mechanism.handled }
+          },
+          ...e.stacktrace && {
+            stacktrace: {
+              frames: e.stacktrace.frames?.map((f) => ({
+                filename: scriptName(f.filename),
+                function: f.function,
+                lineno: f.lineno,
+                colno: f.colno,
+                in_app: f.in_app
+              }))
+            }
+          }
+        }))
+      }
+    }
+  };
+}
+var COLLECT_NOTHING = {
+  userInfo: false,
+  cookies: false,
+  httpHeaders: { request: false, response: false },
+  httpBodies: [],
+  urlQueryParams: false,
+  graphQL: { document: false, variables: false },
+  genAI: { inputs: false, outputs: false },
+  mcp: { inputs: false, outputs: false },
+  databaseQueryData: false,
+  queues: false,
+  stackFrameVariables: false,
+  frameContextLines: 0
+};
 
 // ../../packages/shared/src/features.ts
 var FEATURES = {
@@ -37296,10 +37362,10 @@ var isObject2 = (v) => typeof v === "object" && v !== null && !Array.isArray(v);
 function accountsRoutes(backend, sendMail, sendSms, panelUrl, tempCodeSecret, now, sleep2 = (ms) => new Promise((r) => setTimeout(r, ms))) {
   const app2 = new Hono3();
   const limit = createRateLimiter(120, 60 * 60 * 1e3, now);
-  async function context(c) {
-    if (!limit(clientIp((n) => c.req.header(n)))) return "rate_limited";
-    const token = c.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
-    const slug = tenantSlugSchema.safeParse(c.req.param("slug"));
+  async function context2(c5) {
+    if (!limit(clientIp((n) => c5.req.header(n)))) return "rate_limited";
+    const token = c5.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+    const slug = tenantSlugSchema.safeParse(c5.req.param("slug"));
     if (!token || !slug.success) return "forbidden";
     const caller = await backend.caller(token, slug.data);
     return caller ? { ...caller, slug: slug.data } : "forbidden";
@@ -37391,56 +37457,56 @@ function accountsRoutes(backend, sendMail, sendSms, panelUrl, tempCodeSecret, no
     });
     return { status: 201, body: { id: card.id, account: "created", notice } };
   }
-  app2.post("/:slug/employees", async (c) => {
-    if (!backend || !tempCodeSecret) return c.json({ error: "unavailable" }, 503);
-    const ctx = await context(c);
-    if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
-    if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
-    const body = await c.req.json().catch(() => null);
+  app2.post("/:slug/employees", async (c5) => {
+    if (!backend || !tempCodeSecret) return c5.json({ error: "unavailable" }, 503);
+    const ctx = await context2(c5);
+    if (ctx === "rate_limited") return c5.json({ error: "rate_limited" }, 429);
+    if (ctx === "forbidden") return c5.json({ error: "forbidden" }, 403);
+    const body = await c5.req.json().catch(() => null);
     const r = await createOne(ctx, body, true);
-    return c.json(r.body, r.status);
+    return c5.json(r.body, r.status);
   });
-  app2.post("/:slug/employees/import", async (c) => {
-    if (!backend || !tempCodeSecret) return c.json({ error: "unavailable" }, 503);
-    const ctx = await context(c);
-    if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
-    if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
-    const body = await c.req.json().catch(() => null);
+  app2.post("/:slug/employees/import", async (c5) => {
+    if (!backend || !tempCodeSecret) return c5.json({ error: "unavailable" }, 503);
+    const ctx = await context2(c5);
+    if (ctx === "rate_limited") return c5.json({ error: "rate_limited" }, 429);
+    if (ctx === "forbidden") return c5.json({ error: "forbidden" }, 403);
+    const body = await c5.req.json().catch(() => null);
     const rows = isObject2(body) && Array.isArray(body.rows) ? body.rows : null;
     if (!rows || rows.length === 0 || rows.length > IMPORT)
-      return c.json({ error: "validation" }, 400);
+      return c5.json({ error: "validation" }, 400);
     const results = [];
     for (const row of rows) results.push((await createOne(ctx, row, false)).body);
-    return c.json({ results });
+    return c5.json({ results });
   });
-  app2.post("/:slug/employees/:employeeId/temp-code", async (c) => {
-    if (!backend || !tempCodeSecret) return c.json({ error: "unavailable" }, 503);
-    const ctx = await context(c);
-    if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
-    if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
-    const employeeId = c.req.param("employeeId");
-    if (!UUID.test(employeeId)) return c.json({ error: "not_found" }, 404);
+  app2.post("/:slug/employees/:employeeId/temp-code", async (c5) => {
+    if (!backend || !tempCodeSecret) return c5.json({ error: "unavailable" }, 503);
+    const ctx = await context2(c5);
+    if (ctx === "rate_limited") return c5.json({ error: "rate_limited" }, 429);
+    if (ctx === "forbidden") return c5.json({ error: "forbidden" }, 403);
+    const employeeId = c5.req.param("employeeId");
+    if (!UUID.test(employeeId)) return c5.json({ error: "not_found" }, 404);
     const notice = await notify(ctx, employeeId);
-    if (!notice) return c.json({ error: "not_found" }, 404);
-    return c.json({ notice });
+    if (!notice) return c5.json({ error: "not_found" }, 404);
+    return c5.json({ notice });
   });
-  app2.post("/:slug/employees/:employeeId/login-phone", async (c) => {
-    if (!backend) return c.json({ error: "unavailable" }, 503);
-    const ctx = await context(c);
-    if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
-    if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
-    const employeeId = c.req.param("employeeId");
-    if (!UUID.test(employeeId)) return c.json({ error: "not_found" }, 404);
+  app2.post("/:slug/employees/:employeeId/login-phone", async (c5) => {
+    if (!backend) return c5.json({ error: "unavailable" }, 503);
+    const ctx = await context2(c5);
+    if (ctx === "rate_limited") return c5.json({ error: "rate_limited" }, 429);
+    if (ctx === "forbidden") return c5.json({ error: "forbidden" }, 403);
+    const employeeId = c5.req.param("employeeId");
+    if (!UUID.test(employeeId)) return c5.json({ error: "not_found" }, 404);
     const r = await backend.setLoginPhone(ctx.actorId, ctx.tenantId, employeeId);
-    if (r === "taken") return c.json({ error: "phone_taken" }, 409);
-    if (r === "not_found") return c.json({ error: "not_found" }, 404);
-    return c.json({ ok: true });
+    if (r === "taken") return c5.json({ error: "phone_taken" }, 409);
+    if (r === "not_found") return c5.json({ error: "not_found" }, 404);
+    return c5.json({ ok: true });
   });
-  app2.post("/:slug/account-notices", async (c) => {
-    if (!backend || !tempCodeSecret) return c.json({ error: "unavailable" }, 503);
-    const ctx = await context(c);
-    if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
-    if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
+  app2.post("/:slug/account-notices", async (c5) => {
+    if (!backend || !tempCodeSecret) return c5.json({ error: "unavailable" }, 503);
+    const ctx = await context2(c5);
+    if (ctx === "rate_limited") return c5.json({ error: "rate_limited" }, 429);
+    if (ctx === "forbidden") return c5.json({ error: "forbidden" }, 403);
     const ids = await backend.unnotified(ctx.actorId, ctx.tenantId);
     const counts = { sent: 0, no_email: 0, send_failed: 0 };
     for (const [i, id] of ids.slice(0, BULK).entries()) {
@@ -37448,7 +37514,7 @@ function accountsRoutes(backend, sendMail, sendSms, panelUrl, tempCodeSecret, no
       const n = await notify(ctx, id).catch(() => "send_failed");
       if (n) counts[n]++;
     }
-    return c.json({ ...counts, remaining: Math.max(ids.length - BULK, 0) });
+    return c5.json({ ...counts, remaining: Math.max(ids.length - BULK, 0) });
   });
   return app2;
 }
@@ -37489,8 +37555,8 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
   const loginLimit = createRateLimiter(30, 15 * 60 * 1e3, now);
   const recoverIpLimit = createRateLimiter(5, 60 * 60 * 1e3, now);
   const recoverEmailLimit = createRateLimiter(3, 60 * 60 * 1e3, now);
-  app2.use(async (c, next) => {
-    if (!backend) return c.json({ error: "unavailable" }, 503);
+  app2.use(async (c5, next) => {
+    if (!backend) return c5.json({ error: "unavailable" }, 503);
     await next();
   });
   const validationError = (issues) => {
@@ -37498,23 +37564,23 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
     for (const issue2 of issues) fields[String(issue2.path[0])] ??= issue2.message;
     return { error: "validation", fields };
   };
-  async function signInWithLock(c, input2, resetUrl, allowCode = false) {
-    if (!loginLimit(clientIp((n) => c.req.header(n))))
-      return c.json({ error: "rate_limited" }, 429);
+  async function signInWithLock(c5, input2, resetUrl, allowCode = false) {
+    if (!loginLimit(clientIp((n) => c5.req.header(n))))
+      return c5.json({ error: "rate_limited" }, 429);
     const { email: email3, phone, password, turnstileToken } = input2;
     const key = email3 ?? phone;
     const lockedUntil = await backend.lockedUntil(key);
-    if (lockedUntil) return c.json({ error: "locked", until: lockedUntil.toISOString() }, 429);
+    if (lockedUntil) return c5.json({ error: "locked", until: lockedUntil.toISOString() }, 429);
     const result = await backend.signIn({ email: email3, phone, password, captchaToken: turnstileToken }).catch(() => null);
     if (!result) {
       console.error("sign_in_failed");
-      return c.json({ error: "unavailable" }, 503);
+      return c5.json({ error: "unavailable" }, 503);
     }
     if ("error" in result) {
-      if (result.error === "captcha_failed") return c.json(CAPTCHA_FIELD, 400);
-      if (result.error === "rate_limited") return c.json({ error: "rate_limited" }, 429);
+      if (result.error === "captcha_failed") return c5.json(CAPTCHA_FIELD, 400);
+      if (result.error === "rate_limited") return c5.json({ error: "rate_limited" }, 429);
       if (result.error === "email_not_confirmed")
-        return c.json({ error: "email_not_confirmed" }, 403);
+        return c5.json({ error: "email_not_confirmed" }, 403);
       if (allowCode && tempCodeSecret && /^\d{6}$/.test(password)) {
         const ticket = newTicket();
         const r = await backend.verifyTempCode({
@@ -37538,80 +37604,80 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
           resetUrl
         }).catch((err) => console.error("login: lock e-mail failed", err.message));
       if (failure2.lockedUntil)
-        return c.json({ error: "locked", until: failure2.lockedUntil.toISOString() }, 429);
-      return c.json({ error: "invalid_credentials" }, 401);
+        return c5.json({ error: "locked", until: failure2.lockedUntil.toISOString() }, 429);
+      return c5.json({ error: "invalid_credentials" }, 401);
     }
     await backend.recordSuccess(key);
     return result;
   }
-  app2.post("/login", async (c) => {
-    const parsed = loginSchema.safeParse(await c.req.json().catch(() => null));
-    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
-    const result = await signInWithLock(c, parsed.data, `${panelUrl}/sifremi-unuttum`, true);
+  app2.post("/login", async (c5) => {
+    const parsed = loginSchema.safeParse(await c5.req.json().catch(() => null));
+    if (!parsed.success) return c5.json(validationError(parsed.error.issues), 400);
+    const result = await signInWithLock(c5, parsed.data, `${panelUrl}/sifremi-unuttum`, true);
     if (result instanceof Response) return result;
-    if ("ticket" in result) return c.json({ status: "set_password", ticket: result.ticket });
+    if ("ticket" in result) return c5.json({ status: "set_password", ticket: result.ticket });
     if (!await backend.hasPanel(result.accessToken)) {
       await backend.signOut(result.accessToken).catch(() => void 0);
-      return c.json({ error: "no_access" }, 403);
+      return c5.json({ error: "no_access" }, 403);
     }
-    return c.json({
+    return c5.json({
       session: { access_token: result.accessToken, refresh_token: result.refreshToken }
     });
   });
-  app2.post("/hq/login", async (c) => {
-    const parsed = loginSchema.safeParse(await c.req.json().catch(() => null));
-    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
-    const result = await signInWithLock(c, parsed.data, `${hqUrl}/sifremi-unuttum`);
+  app2.post("/hq/login", async (c5) => {
+    const parsed = loginSchema.safeParse(await c5.req.json().catch(() => null));
+    if (!parsed.success) return c5.json(validationError(parsed.error.issues), 400);
+    const result = await signInWithLock(c5, parsed.data, `${hqUrl}/sifremi-unuttum`);
     if (result instanceof Response) return result;
     if ("ticket" in result) throw new Error("hq login: unexpected ticket");
     if (!await backend.hqAccess(result.accessToken)) {
       await backend.signOut(result.accessToken).catch(() => void 0);
-      return c.json({ error: "invalid_credentials" }, 401);
+      return c5.json({ error: "invalid_credentials" }, 401);
     }
-    return c.json({
+    return c5.json({
       session: { access_token: result.accessToken, refresh_token: result.refreshToken }
     });
   });
-  app2.post("/temp-login", async (c) => {
-    const parsed = tempLoginSchema.safeParse(await c.req.json().catch(() => null));
-    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
+  app2.post("/temp-login", async (c5) => {
+    const parsed = tempLoginSchema.safeParse(await c5.req.json().catch(() => null));
+    if (!parsed.success) return c5.json(validationError(parsed.error.issues), 400);
     const { phone, code, turnstileToken } = parsed.data;
     const result = await signInWithLock(
-      c,
+      c5,
       { phone, password: code, turnstileToken },
       `${panelUrl}`,
       true
     );
     if (result instanceof Response) return result;
-    if ("ticket" in result) return c.json({ status: "set_password", ticket: result.ticket });
+    if ("ticket" in result) return c5.json({ status: "set_password", ticket: result.ticket });
     await backend.signOut(result.accessToken).catch(() => void 0);
-    return c.json({ error: "invalid_credentials" }, 401);
+    return c5.json({ error: "invalid_credentials" }, 401);
   });
-  app2.post("/mobile/login", async (c) => {
-    const parsed = mobileLoginSchema.safeParse(await c.req.json().catch(() => null));
-    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
-    const result = await signInWithLock(c, parsed.data, panelUrl, true);
+  app2.post("/mobile/login", async (c5) => {
+    const parsed = mobileLoginSchema.safeParse(await c5.req.json().catch(() => null));
+    if (!parsed.success) return c5.json(validationError(parsed.error.issues), 400);
+    const result = await signInWithLock(c5, parsed.data, panelUrl, true);
     if (result instanceof Response) return result;
-    if ("ticket" in result) return c.json({ status: "set_password", ticket: result.ticket });
+    if ("ticket" in result) return c5.json({ status: "set_password", ticket: result.ticket });
     if (!await backend.hasMobileCard(result.userId)) {
       await backend.signOut(result.accessToken).catch(() => void 0);
-      return c.json({ error: "no_card" }, 403);
+      return c5.json({ error: "no_card" }, 403);
     }
-    return c.json({
+    return c5.json({
       session: { access_token: result.accessToken, refresh_token: result.refreshToken }
     });
   });
   function smsCodeRoute(reset) {
-    return async (c) => {
+    return async (c5) => {
       if (!turnstileSecret || !tempCodeSecret || !sendSms)
-        return c.json({ error: "unavailable" }, 503);
-      const parsed = resendCodeSchema.safeParse(await c.req.json().catch(() => null));
-      if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
-      const ip = clientIp((n) => c.req.header(n));
+        return c5.json({ error: "unavailable" }, 503);
+      const parsed = resendCodeSchema.safeParse(await c5.req.json().catch(() => null));
+      if (!parsed.success) return c5.json(validationError(parsed.error.issues), 400);
+      const ip = clientIp((n) => c5.req.header(n));
       if (!await verifyTurnstile(turnstileSecret, parsed.data.turnstileToken, ip))
-        return c.json(CAPTCHA_FIELD, 400);
+        return c5.json(CAPTCHA_FIELD, 400);
       const { phone } = parsed.data;
-      if (!resendIpLimit(ip) || !resendPhoneLimit(phone)) return c.json({ ok: true });
+      if (!resendIpLimit(ip) || !resendPhoneLimit(phone)) return c5.json({ ok: true });
       void (async () => {
         const code = newTempCode();
         const hash2 = tempCodeHash(tempCodeSecret, code);
@@ -37629,46 +37695,46 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
           await backend.markNotified(issued.userId, "send_failed");
         }
       })().catch((err) => console.error("sms_code_failed", err.message));
-      return c.json({ ok: true });
+      return c5.json({ ok: true });
     };
   }
   app2.post("/mobile/resend-code", smsCodeRoute(false));
   app2.post("/mobile/forgot-password", smsCodeRoute(true));
-  app2.post("/set-password", async (c) => {
-    if (!setPasswordLimit(clientIp((n) => c.req.header(n))))
-      return c.json({ error: "rate_limited" }, 429);
-    const parsed = setPasswordSchema.safeParse(await c.req.json().catch(() => null));
+  app2.post("/set-password", async (c5) => {
+    if (!setPasswordLimit(clientIp((n) => c5.req.header(n))))
+      return c5.json({ error: "rate_limited" }, 429);
+    const parsed = setPasswordSchema.safeParse(await c5.req.json().catch(() => null));
     if (!parsed.success) {
       const v = validationError(parsed.error.issues);
-      return v.fields.ticket ? c.json({ error: "invalid_ticket" }, 400) : c.json(v, 400);
+      return v.fields.ticket ? c5.json({ error: "invalid_ticket" }, 400) : c5.json(v, 400);
     }
     const userId = await backend.ticketUser(sha2562(parsed.data.ticket));
-    if (!userId) return c.json({ error: "invalid_ticket" }, 400);
+    if (!userId) return c5.json({ error: "invalid_ticket" }, 400);
     if (await backend.setPassword(userId, parsed.data.password) === "weak_password")
-      return c.json(
+      return c5.json(
         validationError([
           { path: ["password"], message: "Bu \u015Fifre kabul edilmedi, ba\u015Fka bir \u015Fifre se\xE7in" }
         ]),
         400
       );
     await backend.finishTempCode(userId);
-    return c.json({ ok: true });
+    return c5.json({ ok: true });
   });
-  app2.post("/change-password", async (c) => {
-    const token = c.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+  app2.post("/change-password", async (c5) => {
+    const token = c5.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
     const me = token ? await backend.sessionUser(token) : null;
-    if (!me) return c.json({ error: "unauthorized" }, 401);
-    const parsed = changePasswordSchema.safeParse(await c.req.json().catch(() => null));
-    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
+    if (!me) return c5.json({ error: "unauthorized" }, 401);
+    const parsed = changePasswordSchema.safeParse(await c5.req.json().catch(() => null));
+    if (!parsed.success) return c5.json(validationError(parsed.error.issues), 400);
     const { currentPassword, password, turnstileToken } = parsed.data;
     const result = await signInWithLock(
-      c,
+      c5,
       me.email ? { email: me.email, password: currentPassword, turnstileToken } : { phone: `+${me.phone}`, password: currentPassword, turnstileToken },
       `${panelUrl}`
     );
     if (result instanceof Response) {
       if (result.status !== 401) return result;
-      return c.json(
+      return c5.json(
         validationError([{ path: ["currentPassword"], message: "Mevcut \u015Fifre yanl\u0131\u015F" }]),
         400
       );
@@ -37682,43 +37748,43 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
       sessionEnded = true;
     }
     if (changed === "weak_password")
-      return c.json(
+      return c5.json(
         validationError([
           { path: ["password"], message: "Bu \u015Fifre kabul edilmedi, ba\u015Fka bir \u015Fifre se\xE7in" }
         ]),
         400
       );
-    return c.json(sessionEnded ? { ok: true, sessionEnded: true } : { ok: true });
+    return c5.json(sessionEnded ? { ok: true, sessionEnded: true } : { ok: true });
   });
-  async function recover(c, input2, redirectTo) {
+  async function recover2(c5, input2, redirectTo) {
     const { email: email3, turnstileToken } = input2;
-    if (!recoverIpLimit(clientIp((n) => c.req.header(n))) || !recoverEmailLimit(email3))
-      return c.json({ ok: true });
+    if (!recoverIpLimit(clientIp((n) => c5.req.header(n))) || !recoverEmailLimit(email3))
+      return c5.json({ ok: true });
     const r = await backend.recover({ email: email3, captchaToken: turnstileToken, redirectTo });
-    if (r === "captcha_failed") return c.json(CAPTCHA_FIELD, 400);
-    return c.json({ ok: true });
+    if (r === "captcha_failed") return c5.json(CAPTCHA_FIELD, 400);
+    return c5.json({ ok: true });
   }
-  app2.post("/recover", async (c) => {
-    const parsed = recoverSchema.safeParse(await c.req.json().catch(() => null));
-    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
-    return recover(c, parsed.data, panelUrl);
+  app2.post("/recover", async (c5) => {
+    const parsed = recoverSchema.safeParse(await c5.req.json().catch(() => null));
+    if (!parsed.success) return c5.json(validationError(parsed.error.issues), 400);
+    return recover2(c5, parsed.data, panelUrl);
   });
-  app2.post("/hq/recover", async (c) => {
-    const parsed = recoverSchema.safeParse(await c.req.json().catch(() => null));
-    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
-    return recover(c, parsed.data, hqUrl);
+  app2.post("/hq/recover", async (c5) => {
+    const parsed = recoverSchema.safeParse(await c5.req.json().catch(() => null));
+    if (!parsed.success) return c5.json(validationError(parsed.error.issues), 400);
+    return recover2(c5, parsed.data, hqUrl);
   });
   return app2;
 }
 function tenantPublicRoutes(backend, now) {
   const app2 = new Hono3();
   const limit = createRateLimiter(120, 60 * 60 * 1e3, now);
-  app2.get("/:slug/public", async (c) => {
-    if (!backend) return c.json({ error: "unavailable" }, 503);
-    if (!limit(clientIp((n) => c.req.header(n)))) return c.json({ error: "rate_limited" }, 429);
-    const slug = tenantSlugSchema.safeParse(c.req.param("slug"));
+  app2.get("/:slug/public", async (c5) => {
+    if (!backend) return c5.json({ error: "unavailable" }, 503);
+    if (!limit(clientIp((n) => c5.req.header(n)))) return c5.json({ error: "rate_limited" }, 429);
+    const slug = tenantSlugSchema.safeParse(c5.req.param("slug"));
     const name = slug.success ? await backend.tenantName(slug.data) : null;
-    return name ? c.json({ name }) : c.json({ error: "not_found" }, 404);
+    return name ? c5.json({ name }) : c5.json({ error: "not_found" }, 404);
   });
   return app2;
 }
@@ -37751,20 +37817,20 @@ function billingRoutes(backend, polar, panelUrl) {
     const owner = await backend.owner(token, slug.data);
     return owner && { ...owner, slug: slug.data };
   }
-  app2.post("/:slug/billing/checkout", async (c) => {
-    if (!backend || !polar) return c.json({ error: "unavailable" }, 503);
-    const owner = await ownerOf(c.req.param("slug"), c.req.header("authorization"));
-    if (!owner) return c.json({ error: "forbidden" }, 403);
-    const parsed = checkoutSchema.safeParse(await c.req.json().catch(() => null));
-    if (!parsed.success) return c.json({ error: "validation" }, 400);
+  app2.post("/:slug/billing/checkout", async (c5) => {
+    if (!backend || !polar) return c5.json({ error: "unavailable" }, 503);
+    const owner = await ownerOf(c5.req.param("slug"), c5.req.header("authorization"));
+    if (!owner) return c5.json({ error: "forbidden" }, 403);
+    const parsed = checkoutSchema.safeParse(await c5.req.json().catch(() => null));
+    if (!parsed.success) return c5.json({ error: "validation" }, 400);
     const { planId, interval, seats, billingEmail } = parsed.data;
     const plan = await backend.plan(planId);
-    if (!plan) return c.json({ error: "not_found" }, 404);
-    if (seats < plan.minSeats) return c.json({ error: "min_seats", minSeats: plan.minSeats }, 400);
+    if (!plan) return c5.json({ error: "not_found" }, 404);
+    if (seats < plan.minSeats) return c5.json({ error: "min_seats", minSeats: plan.minSeats }, 400);
     if (!await backend.canStartCheckout(owner.tenantId))
-      return c.json({ error: "subscribed" }, 409);
+      return c5.json({ error: "subscribed" }, 409);
     const page2 = `${panelUrl}/${owner.slug}/abonelik`;
-    const ip = clientIp((n) => c.req.header(n));
+    const ip = clientIp((n) => c5.req.header(n));
     try {
       const url2 = await polar.createCheckout({
         productId: interval === "month" ? plan.monthlyProductId : plan.yearlyProductId,
@@ -37776,64 +37842,64 @@ function billingRoutes(backend, polar, panelUrl) {
         embedOrigin: new URL(panelUrl).origin,
         ip: ip === "unknown" ? void 0 : ip
       });
-      return c.json({ url: url2 }, 201);
+      return c5.json({ url: url2 }, 201);
     } catch (err) {
       console.error("billing: checkout failed", err.message);
-      return c.json({ error: "polar" }, 502);
+      return c5.json({ error: "polar" }, 502);
     }
   });
-  app2.post("/:slug/billing/portal", async (c) => {
-    if (!backend || !polar) return c.json({ error: "unavailable" }, 503);
-    const owner = await ownerOf(c.req.param("slug"), c.req.header("authorization"));
-    if (!owner) return c.json({ error: "forbidden" }, 403);
+  app2.post("/:slug/billing/portal", async (c5) => {
+    if (!backend || !polar) return c5.json({ error: "unavailable" }, 503);
+    const owner = await ownerOf(c5.req.param("slug"), c5.req.header("authorization"));
+    if (!owner) return c5.json({ error: "forbidden" }, 403);
     const subscriptionId = await backend.subscriptionId(owner.tenantId);
-    if (!subscriptionId) return c.json({ error: "no_subscription" }, 404);
+    if (!subscriptionId) return c5.json({ error: "no_subscription" }, 404);
     try {
-      return c.json({
+      return c5.json({
         url: await polar.portalUrl(subscriptionId, `${panelUrl}/${owner.slug}/abonelik`)
       });
     } catch (err) {
       console.error("billing: portal failed", err.message);
-      return c.json({ error: "polar" }, 502);
+      return c5.json({ error: "polar" }, 502);
     }
   });
   return app2;
 }
 function polarWebhookRoutes(secret, backend, now) {
   const app2 = new Hono3();
-  app2.post("/", async (c) => {
-    if (!secret || !backend) return c.json({ error: "unavailable" }, 503);
-    const body = await c.req.text();
+  app2.post("/", async (c5) => {
+    if (!secret || !backend) return c5.json({ error: "unavailable" }, 503);
+    const body = await c5.req.text();
     const ok = verifyWebhook(
       secret,
       {
-        id: c.req.header("webhook-id"),
-        timestamp: c.req.header("webhook-timestamp"),
-        signature: c.req.header("webhook-signature")
+        id: c5.req.header("webhook-id"),
+        timestamp: c5.req.header("webhook-timestamp"),
+        signature: c5.req.header("webhook-signature")
       },
       body,
       now ? Math.floor(now() / 1e3) : void 0
     );
-    if (!ok) return c.json({ error: "invalid_signature" }, 401);
+    if (!ok) return c5.json({ error: "invalid_signature" }, 401);
     const event = JSON.parse(body);
-    const d = event.data;
-    if (!event.type?.startsWith("subscription.") || !d) return c.body(null, 202);
-    const tenantId = d.metadata?.tenant_id ?? d.customer?.external_id ?? void 0;
-    if (!tenantId || !d.id || !d.status || !d.product_id) {
+    const d2 = event.data;
+    if (!event.type?.startsWith("subscription.") || !d2) return c5.body(null, 202);
+    const tenantId = d2.metadata?.tenant_id ?? d2.customer?.external_id ?? void 0;
+    if (!tenantId || !d2.id || !d2.status || !d2.product_id) {
       console.warn("polar webhook: subscription without tenant", event.type);
-      return c.body(null, 202);
+      return c5.body(null, 202);
     }
     await backend.applySubscription({
       tenantId,
-      subscriptionId: d.id,
-      productId: d.product_id,
-      seats: d.seats ?? null,
-      status: d.status,
-      currentPeriodEnd: d.current_period_end ?? null,
-      cancelAtPeriodEnd: d.cancel_at_period_end ?? false,
-      modifiedAt: d.modified_at ?? d.created_at ?? (/* @__PURE__ */ new Date()).toISOString()
+      subscriptionId: d2.id,
+      productId: d2.product_id,
+      seats: d2.seats ?? null,
+      status: d2.status,
+      currentPeriodEnd: d2.current_period_end ?? null,
+      cancelAtPeriodEnd: d2.cancel_at_period_end ?? false,
+      modifiedAt: d2.modified_at ?? d2.created_at ?? (/* @__PURE__ */ new Date()).toISOString()
     });
-    return c.body(null, 202);
+    return c5.body(null, 202);
   });
   return app2;
 }
@@ -37846,8 +37912,8 @@ var WINDOW_DAYS = 120;
 var PER_RUN = 10;
 var istanbulDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" });
 function parseBulletin(xml, day3) {
-  const [y, m, d] = day3.split("-");
-  if (!new RegExp(`<Tarih_Date[^>]*\\sTarih="${d}\\.${m}\\.${y}"`).test(xml)) return null;
+  const [y, m2, d2] = day3.split("-");
+  if (!new RegExp(`<Tarih_Date[^>]*\\sTarih="${d2}\\.${m2}\\.${y}"`).test(xml)) return null;
   const rates = {};
   for (const [, code, body] of xml.matchAll(
     /<Currency\s[^>]*CurrencyCode="([A-Z]{3})"[^>]*>([\s\S]*?)<\/Currency>/g
@@ -37863,12 +37929,12 @@ async function refreshRates(backend, now = /* @__PURE__ */ new Date(), fetchFn =
   const days = Array.from(
     { length: WINDOW_DAYS },
     (_, i) => new Date(Date.parse(today) - i * 864e5).toISOString().slice(0, 10)
-  ).filter((d) => ![0, 6].includes(new Date(d).getUTCDay()));
+  ).filter((d2) => ![0, 6].includes(new Date(d2).getUTCDay()));
   const known = new Set(await backend.rateDays(days.at(-1)));
   let saved = 0;
-  for (const day3 of days.filter((d) => !known.has(d)).slice(0, PER_RUN)) {
-    const [y, m, d] = day3.split("-");
-    const res = await fetchFn(`https://www.tcmb.gov.tr/kurlar/${y}${m}/${d}${m}${y}.xml`, {
+  for (const day3 of days.filter((d2) => !known.has(d2)).slice(0, PER_RUN)) {
+    const [y, m2, d2] = day3.split("-");
+    const res = await fetchFn(`https://www.tcmb.gov.tr/kurlar/${y}${m2}/${d2}${m2}${y}.xml`, {
       signal: AbortSignal.timeout(1e4)
     });
     if (res.status === 404) {
@@ -37893,15 +37959,15 @@ var day = new Intl.DateTimeFormat("tr-TR", {
 });
 function sameSecret(given, secret) {
   const a = Buffer.from(given ?? "");
-  const b = Buffer.from(secret);
-  return a.length === b.length && timingSafeEqual2(a, b);
+  const b2 = Buffer.from(secret);
+  return a.length === b2.length && timingSafeEqual2(a, b2);
 }
 function cronRoutes(secret, backend, sendMail, panelUrl, polar = null, updateRates = refreshRates) {
   const app2 = new Hono3();
-  app2.post("/lifecycle", async (c) => {
-    if (!secret || !backend || !sendMail) return c.json({ error: "unavailable" }, 503);
-    if (!sameSecret(c.req.header("authorization")?.replace(/^Bearer /, ""), secret))
-      return c.json({ error: "unauthorized" }, 401);
+  app2.post("/lifecycle", async (c5) => {
+    if (!secret || !backend || !sendMail) return c5.json({ error: "unavailable" }, 503);
+    if (!sameSecret(c5.req.header("authorization")?.replace(/^Bearer /, ""), secret))
+      return c5.json({ error: "unauthorized" }, 401);
     let sent = 0;
     let failed = 0;
     for (const n of await backend.claim()) {
@@ -37929,9 +37995,9 @@ function cronRoutes(secret, backend, sendMail, panelUrl, polar = null, updateRat
     }
     const seats = { updated: 0, failed: 0 };
     if (polar)
-      for (const d of await backend.seatDrift()) {
+      for (const d2 of await backend.seatDrift()) {
         try {
-          await polar.updateSeats(d.subscriptionId, d.seats);
+          await polar.updateSeats(d2.subscriptionId, d2.seats);
           seats.updated++;
         } catch (err) {
           seats.failed++;
@@ -37946,7 +38012,7 @@ function cronRoutes(secret, backend, sendMail, panelUrl, polar = null, updateRat
       console.error("cron rates: update failed", err.message);
       return null;
     });
-    return c.json({ sent, failed, seats, filesRemoved, rateDays });
+    return c5.json({ sent, failed, seats, filesRemoved, rateDays });
   });
   return app2;
 }
@@ -37985,7 +38051,7 @@ function createPolar(accessToken, server, fetchFn = fetch) {
     });
     if (!res.ok) {
       const detail = await res.json().then(
-        (b) => Array.isArray(b.detail) ? b.detail.map((d) => `${(d.loc ?? []).join(".")}: ${d.msg}`).join("; ") : ""
+        (b2) => Array.isArray(b2.detail) ? b2.detail.map((d2) => `${(d2.loc ?? []).join(".")}: ${d2.msg}`).join("; ") : ""
       ).catch(() => "");
       throw new Error(
         `polar ${method} ${path.split("/")[2]}: ${res.status}${detail ? ` (${detail})` : ""}`
@@ -37994,20 +38060,20 @@ function createPolar(accessToken, server, fetchFn = fetch) {
     return await res.json();
   }
   return {
-    async createCheckout(c) {
+    async createCheckout(c5) {
       const checkout = await call("POST", "/v1/checkouts/", {
-        products: [c.productId],
-        seats: c.seats,
-        external_customer_id: c.tenantId,
-        customer_email: c.email,
+        products: [c5.productId],
+        seats: c5.seats,
+        external_customer_id: c5.tenantId,
+        customer_email: c5.email,
         // Copied to the order and subscription: proof of the accepted sales contract version.
-        metadata: { tenant_id: c.tenantId, terms_version: TERMS_VERSION },
-        success_url: c.successUrl,
-        return_url: c.returnUrl,
+        metadata: { tenant_id: c5.tenantId, terms_version: TERMS_VERSION },
+        success_url: c5.successUrl,
+        return_url: c5.returnUrl,
         // Turkish checkout; needs "Localized Checkout" on in the Polar organization settings.
         locale: "tr",
-        embed_origin: c.embedOrigin,
-        ...c.ip && { customer_ip_address: c.ip }
+        embed_origin: c5.embedOrigin,
+        ...c5.ip && { customer_ip_address: c5.ip }
       });
       return checkout.url;
     },
@@ -38036,22 +38102,22 @@ function createPolar(accessToken, server, fetchFn = fetch) {
     async updateSeats(subscriptionId, seats) {
       await call("PATCH", `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, { seats });
     },
-    async createProduct(p) {
+    async createProduct(p2) {
       const product = await call("POST", "/v1/products/", {
-        name: productName(p.name, p.interval),
-        description: p.description,
-        recurring_interval: p.interval,
-        prices: [seatPrice(p.seatPrice, p.minSeats)],
-        metadata: { plan_id: p.planId, interval: p.interval }
+        name: productName(p2.name, p2.interval),
+        description: p2.description,
+        recurring_interval: p2.interval,
+        prices: [seatPrice(p2.seatPrice, p2.minSeats)],
+        metadata: { plan_id: p2.planId, interval: p2.interval }
       });
       return product.id;
     },
-    async updateProduct(id, p) {
+    async updateProduct(id, p2) {
       await call("PATCH", `/v1/products/${id}`, {
-        ...p.name !== void 0 && { name: p.name },
-        ...p.description !== void 0 && { description: p.description },
-        ...p.price && { prices: [seatPrice(p.price.seatPrice, p.price.minSeats)] },
-        ...p.archived !== void 0 && { is_archived: p.archived }
+        ...p2.name !== void 0 && { name: p2.name },
+        ...p2.description !== void 0 && { description: p2.description },
+        ...p2.price && { prices: [seatPrice(p2.price.seatPrice, p2.price.minSeats)] },
+        ...p2.archived !== void 0 && { is_archived: p2.archived }
       });
     }
   };
@@ -38064,11 +38130,11 @@ var INTERVALS = [
 ];
 function hqPlansRoutes(backend, polar) {
   const app2 = new Hono3();
-  const guard = createMiddleware(async (c, next) => {
-    if (!backend || !polar) return c.json({ error: "unavailable" }, 503);
-    const token = c.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
-    if (!token) return c.json({ error: "unauthorized" }, 401);
-    if (!await backend.canManage(token)) return c.json({ error: "forbidden" }, 403);
+  const guard = createMiddleware(async (c5, next) => {
+    if (!backend || !polar) return c5.json({ error: "unavailable" }, 503);
+    const token = c5.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+    if (!token) return c5.json({ error: "unauthorized" }, 401);
+    if (!await backend.canManage(token)) return c5.json({ error: "forbidden" }, 403);
     await next();
   });
   app2.use("/plans", guard);
@@ -38080,11 +38146,11 @@ function hqPlansRoutes(backend, polar) {
     for (const issue2 of parsed.error.issues) fields[String(issue2.path[0])] ??= issue2.message;
     return { fields };
   }
-  app2.post("/plans", async (c) => {
-    const { plan, fields } = await parse4(c.req.json());
-    if (!plan) return c.json({ error: "validation", fields }, 400);
+  app2.post("/plans", async (c5) => {
+    const { plan, fields } = await parse4(c5.req.json());
+    if (!plan) return c5.json({ error: "validation", fields }, 400);
     const row = await backend.insert(plan);
-    if ("error" in row) return c.json({ error: "duplicate" }, 409);
+    if ("error" in row) return c5.json({ error: "duplicate" }, 409);
     try {
       const [monthly, yearly] = await Promise.all(
         INTERVALS.map(
@@ -38105,15 +38171,15 @@ function hqPlansRoutes(backend, polar) {
     } catch (err) {
       await backend.remove(row.id);
       console.error("hq plans: create failed", err.message);
-      return c.json({ error: "polar" }, 502);
+      return c5.json({ error: "polar" }, 502);
     }
-    return c.json({ id: row.id }, 201);
+    return c5.json({ id: row.id }, 201);
   });
-  app2.put("/plans/:id", async (c) => {
-    const { plan, fields } = await parse4(c.req.json());
-    if (!plan) return c.json({ error: "validation", fields }, 400);
-    const old = await backend.get(c.req.param("id"));
-    if (!old) return c.json({ error: "not_found" }, 404);
+  app2.put("/plans/:id", async (c5) => {
+    const { plan, fields } = await parse4(c5.req.json());
+    if (!plan) return c5.json({ error: "validation", fields }, 400);
+    const old = await backend.get(c5.req.param("id"));
+    if (!old) return c5.json({ error: "not_found" }, 404);
     try {
       await Promise.all(
         INTERVALS.map(([interval, price2, productId]) => {
@@ -38129,27 +38195,27 @@ function hqPlansRoutes(backend, polar) {
       );
     } catch (err) {
       console.error("hq plans: update failed", err.message);
-      return c.json({ error: "polar" }, 502);
+      return c5.json({ error: "polar" }, 502);
     }
     const saved = await backend.update(old.id, plan);
-    if ("error" in saved) return c.json({ error: "duplicate" }, 409);
-    return c.json({ id: old.id });
+    if ("error" in saved) return c5.json({ error: "duplicate" }, 409);
+    return c5.json({ id: old.id });
   });
-  app2.post("/plans/:id/active", async (c) => {
-    const body = await c.req.json().catch(() => null);
-    if (typeof body?.active !== "boolean") return c.json({ error: "validation" }, 400);
-    const old = await backend.get(c.req.param("id"));
-    if (!old) return c.json({ error: "not_found" }, 404);
+  app2.post("/plans/:id/active", async (c5) => {
+    const body = await c5.req.json().catch(() => null);
+    if (typeof body?.active !== "boolean") return c5.json({ error: "validation" }, 400);
+    const old = await backend.get(c5.req.param("id"));
+    if (!old) return c5.json({ error: "not_found" }, 404);
     try {
       await Promise.all(
         [old.polarMonthlyProductId, old.polarYearlyProductId].filter((id) => Boolean(id)).map((id) => polar.updateProduct(id, { archived: !body.active }))
       );
     } catch (err) {
       console.error("hq plans: archive failed", err.message);
-      return c.json({ error: "polar" }, 502);
+      return c5.json({ error: "polar" }, 502);
     }
     await backend.update(old.id, { isActive: body.active });
-    return c.json({ id: old.id, active: body.active });
+    return c5.json({ id: old.id, active: body.active });
   });
   return app2;
 }
@@ -38165,7 +38231,7 @@ function createPusher(accessToken, enabled = true) {
         accept: "application/json",
         ...accessToken ? { authorization: `Bearer ${accessToken}` } : {}
       },
-      body: JSON.stringify(messages.map((m) => ({ ...m, sound: "default" })))
+      body: JSON.stringify(messages.map((m2) => ({ ...m2, sound: "default" })))
     });
     if (!res.ok) throw new Error(`expo push: HTTP ${res.status}`);
     const body = await res.json();
@@ -38180,8 +38246,8 @@ var TEXT = {
   approval_requested: (f) => ["Onay\u0131n\u0131z\u0131 bekleyen talep", f],
   approval_reminder: (f) => ["Onay s\xFCreniz dolmak \xFCzere", f],
   approval_escalated: (f) => ["Size devredilen onay", f],
-  approval_decided: (f, d) => [
-    d.decision === "approved" ? "Talebiniz onayland\u0131" : "Talebiniz reddedildi",
+  approval_decided: (f, d2) => [
+    d2.decision === "approved" ? "Talebiniz onayland\u0131" : "Talebiniz reddedildi",
     f
   ],
   exception_offered: (f) => ["\u0130stisna isteyebilirsiniz", f],
@@ -38313,14 +38379,14 @@ async function deliver(row, deps) {
 }
 function outboxRoutes(secret, backend, sendMail, sendSms, panelUrl, apiUrl, hqUrl, sendPush = null) {
   const app2 = new Hono3();
-  app2.post("/outbox", async (c) => {
-    if (!secret || !backend) return c.json({ error: "unavailable" }, 503);
-    if (!sameSecret(c.req.header("authorization")?.replace(/^Bearer /, ""), secret))
-      return c.json({ error: "unauthorized" }, 401);
+  app2.post("/outbox", async (c5) => {
+    if (!secret || !backend) return c5.json({ error: "unavailable" }, 503);
+    if (!sameSecret(c5.req.header("authorization")?.replace(/^Bearer /, ""), secret))
+      return c5.json({ error: "unauthorized" }, 401);
     let sent = 0;
     let failed = 0;
     for (const row of await backend.claim(25)) {
-      const d = await deliver(row, {
+      const d2 = await deliver(row, {
         sendMail,
         sendSms,
         panelUrl,
@@ -38328,27 +38394,27 @@ function outboxRoutes(secret, backend, sendMail, sendSms, panelUrl, apiUrl, hqUr
         apiUrl,
         link: backend.link
       });
-      if (d.ok) {
+      if (d2.ok) {
         sent++;
         await backend.finish(row.id);
       } else {
         failed++;
-        console.error("cron outbox: send failed", row.template, row.channel, d.error);
-        await backend.finish(row.id, d.error, d.final);
+        console.error("cron outbox: send failed", row.template, row.channel, d2.error);
+        await backend.finish(row.id, d2.error, d2.final);
       }
     }
     for (const row of await backend.claimPush(25)) {
-      const d = await deliverPush(row, { sendPush, dropToken: backend.dropToken });
-      if (d.ok) {
+      const d2 = await deliverPush(row, { sendPush, dropToken: backend.dropToken });
+      if (d2.ok) {
         sent++;
         await backend.finish(row.id);
       } else {
         failed++;
-        console.error("cron outbox: push failed", row.kind, d.error);
-        await backend.finish(row.id, d.error, d.final);
+        console.error("cron outbox: push failed", row.kind, d2.error);
+        await backend.finish(row.id, d2.error, d2.final);
       }
     }
-    return c.json({ sent, failed });
+    return c5.json({ sent, failed });
   });
   return app2;
 }
@@ -38368,12 +38434,12 @@ function show(v) {
     if (Array.isArray(o.items) && "total" in o)
       return [
         ...o.items.map(
-          (l) => [
-            l.category,
-            day2(l.date),
-            l.currency === "TRY" ? money(l.total) : `${money(l.total)} (${money(l.amount, String(l.currency))})`,
-            l.over && "limit \xFCst\xFC",
-            l.note
+          (l2) => [
+            l2.category,
+            day2(l2.date),
+            l2.currency === "TRY" ? money(l2.total) : `${money(l2.total)} (${money(l2.amount, String(l2.currency))})`,
+            l2.over && "limit \xFCst\xFC",
+            l2.note
           ].filter(Boolean).join(" \xB7 ")
         ),
         `Toplam: ${money(o.total)}`
@@ -38396,22 +38462,22 @@ var closed = page(
 );
 function approvalLinkRoutes(backend) {
   const app2 = new Hono3();
-  app2.use("*", async (c, next) => {
+  app2.use("*", async (c5, next) => {
     await next();
-    c.header("cache-control", "no-store");
-    c.header("referrer-policy", "no-referrer");
-    c.header("x-robots-tag", "noindex");
-    c.header(
+    c5.header("cache-control", "no-store");
+    c5.header("referrer-policy", "no-referrer");
+    c5.header("x-robots-tag", "noindex");
+    c5.header(
       "content-security-policy",
       "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'"
     );
   });
-  app2.get("/:token", async (c) => {
-    if (!backend) return c.html(closed, 503);
-    const v = await backend.show(c.req.param("token"));
-    if (!v || v.state === "closed") return c.html(closed, 404);
+  app2.get("/:token", async (c5) => {
+    if (!backend) return c5.html(closed, 503);
+    const v = await backend.show(c5.req.param("token"));
+    if (!v || v.state === "closed") return c5.html(closed, 404);
     const rows = v.fields.map((f) => `<dt>${esc2(f.label)}</dt><dd>${esc2(show(f.value))}</dd>`).join("");
-    return c.html(
+    return c5.html(
       page(`<h1>${esc2(v.flowName)}</h1>
 <p>${esc2(v.subjectName ?? "Bir \xE7al\u0131\u015Fan")} i\xE7in karar\u0131n\u0131z\u0131 bekliyor${v.approverName ? `, ${esc2(v.approverName)}` : ""}.</p>
 <dl>${rows}</dl>
@@ -38421,23 +38487,23 @@ function approvalLinkRoutes(backend) {
 <button class="no" name="decision" value="reject">Reddet</button></form>`)
     );
   });
-  app2.post("/:token", async (c) => {
-    if (!backend) return c.html(closed, 503);
-    const form = await c.req.parseBody();
+  app2.post("/:token", async (c5) => {
+    if (!backend) return c5.html(closed, 503);
+    const form = await c5.req.parseBody();
     const decision = form.decision;
-    if (decision !== "approve" && decision !== "reject") return c.html(closed, 400);
+    if (decision !== "approve" && decision !== "reject") return c5.html(closed, 400);
     const comment = typeof form.comment === "string" ? form.comment.slice(0, 500) : "";
     try {
-      await backend.decide(c.req.param("token"), decision === "approve", comment);
+      await backend.decide(c5.req.param("token"), decision === "approve", comment);
     } catch (err) {
       const e = err;
-      if (e.code === "forbidden") return c.html(closed, 404);
-      return c.html(
+      if (e.code === "forbidden") return c5.html(closed, 404);
+      return c5.html(
         page(`<h1>Karar verilemedi</h1><p>${esc2(e.message ?? "Bir sorun olu\u015Ftu")}</p>`),
         409
       );
     }
-    return c.html(
+    return c5.html(
       page(
         `<h1>${decision === "approve" ? "Onaylad\u0131n\u0131z" : "Reddettiniz"}</h1><p>Karar\u0131n\u0131z kaydedildi. Bu sayfay\u0131 kapatabilirsiniz.</p>`
       )
@@ -38452,26 +38518,26 @@ var TEST_SMS_TEXT = "Motivera SMS denemesi: bu mesaj HQ panelinden g\xF6nderildi
 function hqSmsRoutes(can, sendSms, now = Date.now) {
   const app2 = new Hono3();
   const sent = /* @__PURE__ */ new Map();
-  app2.post("/sms/test", async (c) => {
-    if (!can) return c.json({ error: "unavailable" }, 503);
-    const token = c.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
-    if (!token) return c.json({ error: "unauthorized" }, 401);
-    if (!await can(token, "hq.mobile.manage")) return c.json({ error: "forbidden" }, 403);
-    if (!sendSms) return c.json({ error: "sms_off" }, 503);
-    const body = await c.req.json().catch(() => null);
+  app2.post("/sms/test", async (c5) => {
+    if (!can) return c5.json({ error: "unavailable" }, 503);
+    const token = c5.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+    if (!token) return c5.json({ error: "unauthorized" }, 401);
+    if (!await can(token, "hq.mobile.manage")) return c5.json({ error: "forbidden" }, 403);
+    if (!sendSms) return c5.json({ error: "sms_off" }, 503);
+    const body = await c5.req.json().catch(() => null);
     const phone = typeof body?.phone === "string" ? body.phone : "";
-    if (!PHONE2.test(phone)) return c.json({ error: "validation" }, 400);
+    if (!PHONE2.test(phone)) return c5.json({ error: "validation" }, 400);
     const key = token.slice(-32);
     const recent = (sent.get(key) ?? []).filter((t) => now() - t < 60 * 60 * 1e3);
-    if (recent.length >= 5) return c.json({ error: "rate_limited" }, 429);
+    if (recent.length >= 5) return c5.json({ error: "rate_limited" }, 429);
     sent.set(key, [...recent, now()]);
     try {
       const orderId = await sendSms(phone, TEST_SMS_TEXT);
-      return c.json({ ok: true, orderId: orderId ?? null });
+      return c5.json({ ok: true, orderId: orderId ?? null });
     } catch (err) {
       const message = err.message;
       console.error("hq_test_sms_failed", message);
-      return c.json({ error: "send_failed", provider: message.replace(/^iletimerkezi /, "") }, 502);
+      return c5.json({ error: "send_failed", provider: message.replace(/^iletimerkezi /, "") }, 502);
     }
   });
   return app2;
@@ -38481,20 +38547,20 @@ function hqSmsRoutes(can, sendSms, now = Date.now) {
 function hqStaffRoutes(backend, sendMail, hqUrl, now) {
   const app2 = new Hono3();
   const limit = createRateLimiter(60, 60 * 60 * 1e3, now);
-  app2.post("/staff/invitations", async (c) => {
-    if (!backend) return c.json({ error: "unavailable" }, 503);
-    if (!limit(clientIp((n) => c.req.header(n)))) return c.json({ error: "rate_limited" }, 429);
-    const token = c.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
-    if (!token) return c.json({ error: "unauthorized" }, 401);
-    const parsed = inviteSchema.safeParse(await c.req.json().catch(() => null));
+  app2.post("/staff/invitations", async (c5) => {
+    if (!backend) return c5.json({ error: "unavailable" }, 503);
+    if (!limit(clientIp((n) => c5.req.header(n)))) return c5.json({ error: "rate_limited" }, 429);
+    const token = c5.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+    if (!token) return c5.json({ error: "unauthorized" }, 401);
+    const parsed = inviteSchema.safeParse(await c5.req.json().catch(() => null));
     if (!parsed.success) {
       const fields = {};
       for (const issue2 of parsed.error.issues) fields[String(issue2.path[0])] ??= issue2.message;
-      return c.json({ error: "validation", fields }, 400);
+      return c5.json({ error: "validation", fields }, 400);
     }
     const { email: email3, fullName, roleIds } = parsed.data;
     const actorId = await backend.inviterId(token, roleIds);
-    if (!actorId) return c.json({ error: "forbidden" }, 403);
+    if (!actorId) return c5.json({ error: "forbidden" }, 403);
     const existing = await backend.findUser(email3);
     let userId = existing?.id;
     let invited = false;
@@ -38503,53 +38569,53 @@ function hqStaffRoutes(backend, sendMail, hqUrl, now) {
       if ("userId" in r) {
         userId = r.userId;
         invited = true;
-      } else if (r.error === "rate_limited") return c.json({ error: "rate_limited" }, 429);
+      } else if (r.error === "rate_limited") return c5.json({ error: "rate_limited" }, 429);
     }
     if (!userId) throw new Error("hq invite: no user id");
     const added = await backend.addStaff(userId, roleIds, actorId);
     if (!added)
-      return invited ? c.json({ status: "resent" }) : c.json({ error: "already_member" }, 409);
+      return invited ? c5.json({ status: "resent" }) : c5.json({ error: "already_member" }, 409);
     if (!invited && sendMail)
       void sendMail(email3, "hq_staff_added", { loginUrl: `${hqUrl}/giris` }).catch(
         (err) => console.error("hq invite: e-mail failed", err.message)
       );
-    return c.json({ status: invited ? "invited" : "added" }, 201);
+    return c5.json({ status: invited ? "invited" : "added" }, 201);
   });
   return app2;
 }
 
 // src/routes/mobile.ts
 var SEMVER = /^(\d{1,4})\.(\d{1,4})\.(\d{1,4})$/;
-function compareVersions(a, b) {
+function compareVersions(a, b2) {
   const x = SEMVER.exec(a).slice(1).map(Number);
-  const y = SEMVER.exec(b).slice(1).map(Number);
+  const y = SEMVER.exec(b2).slice(1).map(Number);
   for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
   return 0;
 }
 function mobileRoutes(backend, now = Date.now) {
   const app2 = new Hono3();
   const cache = /* @__PURE__ */ new Map();
-  app2.get("/config", async (c) => {
-    if (!backend) return c.json({ error: "unavailable" }, 503);
-    const platform = c.req.query("platform");
-    const version4 = c.req.query("version") ?? "";
-    if (platform !== "ios" && platform !== "android" || !SEMVER.test(version4))
-      return c.json({ error: "validation" }, 400);
-    let hit = cache.get(platform);
+  app2.get("/config", async (c5) => {
+    if (!backend) return c5.json({ error: "unavailable" }, 503);
+    const platform2 = c5.req.query("platform");
+    const version4 = c5.req.query("version") ?? "";
+    if (platform2 !== "ios" && platform2 !== "android" || !SEMVER.test(version4))
+      return c5.json({ error: "validation" }, 400);
+    let hit = cache.get(platform2);
     if (!hit || now() - hit.at > 6e4) {
       try {
-        hit = { at: now(), value: await backend.versions(platform) };
+        hit = { at: now(), value: await backend.versions(platform2) };
       } catch (err) {
         console.error("mobile_config_failed", err.message);
-        return c.json({ error: "unavailable" }, 503);
+        return c5.json({ error: "unavailable" }, 503);
       }
-      cache.set(platform, hit);
+      cache.set(platform2, hit);
     }
     const v = hit.value;
-    if (!v) return c.json({ error: "unavailable" }, 503);
+    if (!v) return c5.json({ error: "unavailable" }, 503);
     const update = compareVersions(version4, v.minVersion) < 0 ? "required" : compareVersions(version4, v.latestVersion) < 0 ? "available" : "none";
-    c.header("cache-control", "public, max-age=60");
-    return c.json({ platform, ...v, update });
+    c5.header("cache-control", "public, max-age=60");
+    return c5.json({ platform: platform2, ...v, update });
   });
   return app2;
 }
@@ -38603,61 +38669,61 @@ function signupRoutes(backend, panelUrl, now) {
   const app2 = new Hono3();
   const signupLimit = createRateLimiter(3, 60 * 60 * 1e3, now);
   const slugLimit = createRateLimiter(60, 60 * 60 * 1e3, now);
-  app2.use(async (c, next) => {
-    if (!backend) return c.json({ error: "unavailable" }, 503);
+  app2.use(async (c5, next) => {
+    if (!backend) return c5.json({ error: "unavailable" }, 503);
     await next();
   });
-  app2.get("/slug-available", async (c) => {
-    if (!slugLimit(clientIp((n) => c.req.header(n)))) return c.json({ error: "rate_limited" }, 429);
-    const slug = tenantSlugSchema.safeParse(c.req.query("slug") ?? "");
-    if (!slug.success) return c.json({ available: false, reason: slug.error.issues[0]?.message });
+  app2.get("/slug-available", async (c5) => {
+    if (!slugLimit(clientIp((n) => c5.req.header(n)))) return c5.json({ error: "rate_limited" }, 429);
+    const slug = tenantSlugSchema.safeParse(c5.req.query("slug") ?? "");
+    if (!slug.success) return c5.json({ available: false, reason: slug.error.issues[0]?.message });
     const taken = (await backend.conflicts(slug.data, "", "")).includes("slug");
-    return c.json({ available: !taken, reason: taken ? "Bu adres al\u0131nm\u0131\u015F" : void 0 });
+    return c5.json({ available: !taken, reason: taken ? "Bu adres al\u0131nm\u0131\u015F" : void 0 });
   });
-  app2.post("/", async (c) => {
-    const body = await c.req.json().catch(() => null);
+  app2.post("/", async (c5) => {
+    const body = await c5.req.json().catch(() => null);
     const parsed = signupSchema.safeParse(body);
     if (!parsed.success) {
       const fields = {};
       for (const issue2 of parsed.error.issues) fields[String(issue2.path[0])] ??= issue2.message;
-      return c.json({ error: "validation", fields }, 400);
+      return c5.json({ error: "validation", fields }, 400);
     }
-    const d = parsed.data;
-    if (d.website) return c.json({ ok: true }, 201);
-    const domain2 = emailDomain(d.email);
+    const d2 = parsed.data;
+    if (d2.website) return c5.json({ ok: true }, 201);
+    const domain2 = emailDomain(d2.email);
     if (isDisposableDomain(domain2))
-      return c.json(
+      return c5.json(
         { error: "validation", fields: { email: "Ge\xE7ici e-posta adresleri kabul edilmiyor" } },
         400
       );
-    if (!signupLimit(clientIp((n) => c.req.header(n))))
-      return c.json({ error: "rate_limited" }, 429);
+    if (!signupLimit(clientIp((n) => c5.req.header(n))))
+      return c5.json({ error: "rate_limited" }, 429);
     const personal = isPersonalDomain(domain2);
-    const conflicts = await backend.conflicts(d.slug, d.phone, personal ? "" : domain2);
+    const conflicts = await backend.conflicts(d2.slug, d2.phone, personal ? "" : domain2);
     if (conflicts.includes("slug"))
-      return c.json(
+      return c5.json(
         { error: "conflict", fields: { slug: "Bu adres al\u0131nm\u0131\u015F, ba\u015Fka bir adres se\xE7in" } },
         409
       );
-    if (conflicts.length) return c.json({ error: "conflict", message: ABUSE_MESSAGE }, 409);
+    if (conflicts.length) return c5.json({ error: "conflict", message: ABUSE_MESSAGE }, 409);
     const user = await backend.signUp({
-      email: d.email,
-      password: d.password,
-      fullName: d.fullName,
-      captchaToken: d.turnstileToken,
-      redirectTo: `${panelUrl}/${d.slug}`
+      email: d2.email,
+      password: d2.password,
+      fullName: d2.fullName,
+      captchaToken: d2.turnstileToken,
+      redirectTo: `${panelUrl}/${d2.slug}`
     });
     if ("error" in user) {
       if (user.error === "captcha_failed")
-        return c.json(
+        return c5.json(
           {
             error: "validation",
             fields: { turnstileToken: "G\xFCvenlik do\u011Frulamas\u0131 ba\u015Far\u0131s\u0131z, tekrar deneyin" }
           },
           400
         );
-      if (user.error === "rate_limited") return c.json({ error: "rate_limited" }, 429);
-      return c.json(
+      if (user.error === "rate_limited") return c5.json({ error: "rate_limited" }, 429);
+      return c5.json(
         {
           error: "conflict",
           fields: { email: "Bu e-posta adresiyle kay\u0131t yap\u0131lam\u0131yor. Hesab\u0131n\u0131z varsa giri\u015F yap\u0131n." }
@@ -38668,26 +38734,26 @@ function signupRoutes(backend, panelUrl, now) {
     try {
       await backend.createTenant({
         userId: user.userId,
-        companyName: d.companyName,
-        slug: d.slug,
-        phone: d.phone,
+        companyName: d2.companyName,
+        slug: d2.slug,
+        phone: d2.phone,
         emailDomain: domain2,
         isPersonalEmail: personal,
-        employeeRange: d.employeeRange,
-        sector: d.sector,
-        title: d.title,
-        referralSource: d.referralSource ?? null,
+        employeeRange: d2.employeeRange,
+        sector: d2.sector,
+        title: d2.title,
+        referralSource: d2.referralSource ?? null,
         termsVersion: TERMS_VERSION,
-        marketingConsent: d.marketingConsent
+        marketingConsent: d2.marketingConsent
       });
     } catch (err) {
       await backend.deleteUser(user.userId).catch(() => void 0);
       const unique = err.code === "23505";
-      if (unique) return c.json({ error: "conflict", message: ABUSE_MESSAGE }, 409);
+      if (unique) return c5.json({ error: "conflict", message: ABUSE_MESSAGE }, 409);
       console.error("signup: tenant creation failed", err.code ?? "unknown");
-      return c.json({ error: "internal" }, 500);
+      return c5.json({ error: "internal" }, 500);
     }
-    return c.json({ ok: true }, 201);
+    return c5.json({ ok: true }, 201);
   });
   return app2;
 }
@@ -38696,21 +38762,21 @@ function signupRoutes(backend, panelUrl, now) {
 var hookError = (http_code, message) => ({ error: { http_code, message } });
 function smsHookRoutes(secret) {
   const app2 = new Hono3();
-  app2.post("/", async (c) => {
-    if (!secret) return c.json(hookError(503, "Hook is not configured"), 503);
-    const body = await c.req.text();
+  app2.post("/", async (c5) => {
+    if (!secret) return c5.json(hookError(503, "Hook is not configured"), 503);
+    const body = await c5.req.text();
     const ok = verifyWebhook(
       secret,
       {
-        id: c.req.header("webhook-id"),
-        timestamp: c.req.header("webhook-timestamp"),
-        signature: c.req.header("webhook-signature")
+        id: c5.req.header("webhook-id"),
+        timestamp: c5.req.header("webhook-timestamp"),
+        signature: c5.req.header("webhook-signature")
       },
       body
     );
-    if (!ok) return c.json(hookError(401, "Invalid signature"), 401);
+    if (!ok) return c5.json(hookError(401, "Invalid signature"), 401);
     console.info("sms_hook_refused");
-    return c.json(hookError(403, "Bu i\u015Flem SMS ile yap\u0131lamaz."), 403);
+    return c5.json(hookError(403, "Bu i\u015Flem SMS ile yap\u0131lamaz."), 403);
   });
   return app2;
 }
@@ -38718,20 +38784,20 @@ function smsHookRoutes(secret) {
 // src/routes/sms-report.ts
 function smsReportRoutes(token, backend) {
   const app2 = new Hono3();
-  app2.post("/:token", async (c) => {
-    if (!token || !backend) return c.json({ error: "not_configured" }, 503);
-    if (!sameSecret(c.req.param("token"), token)) return c.json({ error: "forbidden" }, 403);
-    const body = await c.req.json().catch(() => null);
+  app2.post("/:token", async (c5) => {
+    if (!token || !backend) return c5.json({ error: "not_configured" }, 503);
+    if (!sameSecret(c5.req.param("token"), token)) return c5.json({ error: "forbidden" }, 403);
+    const body = await c5.req.json().catch(() => null);
     const orderId = body?.report?.packet_id;
     const status = body?.report?.status;
-    if (orderId == null || typeof status !== "string") return c.json({ error: "invalid" }, 400);
+    if (orderId == null || typeof status !== "string") return c5.json({ error: "invalid" }, 400);
     try {
       await backend.recordSmsDelivery(String(orderId), status);
     } catch (err) {
       console.error("sms_report_failed", err.message);
-      return c.json({ error: "failed" }, 500);
+      return c5.json({ error: "failed" }, 500);
     }
-    return c.json({ ok: true });
+    return c5.json({ ok: true });
   });
   return app2;
 }
@@ -38747,7 +38813,7 @@ function createApp(deps) {
       referrerPolicy: false
     })
   );
-  app2.get("/health", (c) => c.json({ ok: true }));
+  app2.get("/health", (c5) => c5.json({ ok: true }));
   app2.use(
     "/v1/signup/*",
     cors({ origin: deps.allowedOrigins, allowMethods: ["GET", "POST"], maxAge: 600 })
@@ -38828,6 +38894,11984 @@ function createApp(deps) {
   return app2;
 }
 
+// ../../node_modules/.pnpm/@sentry+conventions@0.38.0/node_modules/@sentry/conventions/dist/attributes.mjs
+var Q = "angular.version";
+var Ca = "culture.locale";
+var qa = "culture.timezone";
+var wl = "http.response.body.size";
+var Ml = "http.response.status_code";
+var tm = "react.version";
+var ub = "sentry.environment";
+var _b = "sentry.exclusive_time";
+var Ab = "sentry.kind";
+var Vb = "sentry.op";
+var Wb = "sentry.origin";
+var Jb = "sentry.profiler_id";
+var Xb = "sentry.profile_id";
+var eg = "sentry.release";
+var og = "sentry.sdk.integrations";
+var lg = "sentry.sdk.name";
+var pg = "sentry.sdk.version";
+var cg = "sentry.segment.id";
+var ug = "sentry.segment.name";
+var mg = "sentry.segment.name.source";
+var kg = "sentry.status.message";
+var wg = "sentry.trace_lifecycle";
+var zg = "server.address";
+var ey = "state.type";
+var Hy = "url.path";
+var r_ = "user.email";
+var m_ = "user.id";
+var b_ = "user.ip_address";
+var g_ = "user.name";
+
+// ../../node_modules/.pnpm/@sentry+core@11.29.0/node_modules/@sentry/core/build/esm/chunks/cacheOrigin.js
+var DEBUG_BUILD = typeof __SENTRY_DEBUG__ === "undefined" || __SENTRY_DEBUG__;
+var GLOBAL_OBJ = globalThis;
+var SDK_VERSION = "11.29.0";
+function getMainCarrier() {
+  getSentryCarrier(GLOBAL_OBJ);
+  return GLOBAL_OBJ;
+}
+function getSentryCarrier(carrier) {
+  const __SENTRY__ = carrier.__SENTRY__ = carrier.__SENTRY__ || {};
+  __SENTRY__.version = __SENTRY__.version || "11.29.0";
+  return __SENTRY__[SDK_VERSION] = __SENTRY__["11.29.0"] || {};
+}
+function getGlobalSingleton(name, creator, obj = GLOBAL_OBJ) {
+  const __SENTRY__ = obj.__SENTRY__ = obj.__SENTRY__ || {};
+  const carrier = __SENTRY__[SDK_VERSION] = __SENTRY__["11.29.0"] || {};
+  return carrier[name] || (carrier[name] = creator());
+}
+var CONSOLE_LEVELS = [
+  "debug",
+  "info",
+  "warn",
+  "error",
+  "log",
+  "assert",
+  "trace"
+];
+var PREFIX = "Sentry Logger ";
+var originalConsoleMethods = {};
+function consoleSandbox(callback) {
+  if (!("console" in GLOBAL_OBJ)) return callback();
+  const console2 = GLOBAL_OBJ.console;
+  const wrappedFuncs = {};
+  const wrappedLevels = Object.keys(originalConsoleMethods);
+  wrappedLevels.forEach((level) => {
+    const originalConsoleMethod = originalConsoleMethods[level];
+    wrappedFuncs[level] = console2[level];
+    console2[level] = originalConsoleMethod;
+  });
+  try {
+    return callback();
+  } finally {
+    wrappedLevels.forEach((level) => {
+      console2[level] = wrappedFuncs[level];
+    });
+  }
+}
+function enable() {
+  _getLoggerSettings().enabled = true;
+}
+function disable() {
+  _getLoggerSettings().enabled = false;
+}
+function isEnabled$1() {
+  return _getLoggerSettings().enabled;
+}
+function log(...args) {
+  _maybeLog("log", ...args);
+}
+function warn(...args) {
+  _maybeLog("warn", ...args);
+}
+function error62(...args) {
+  _maybeLog("error", ...args);
+}
+function _maybeLog(level, ...args) {
+  if (!DEBUG_BUILD) return;
+  if (isEnabled$1()) consoleSandbox(() => {
+    GLOBAL_OBJ.console[level](`${PREFIX}[${level}]:`, ...args);
+  });
+}
+function _getLoggerSettings() {
+  if (!DEBUG_BUILD) return { enabled: false };
+  return getGlobalSingleton("loggerSettings", () => ({ enabled: false }));
+}
+var debug = {
+  /** Enable logging. */
+  enable,
+  /** Disable logging. */
+  disable,
+  /** Check if logging is enabled. */
+  isEnabled: isEnabled$1,
+  /** Log a message. */
+  log,
+  /** Log a warning. */
+  warn,
+  /** Log an error. */
+  error: error62
+};
+var WEBPACK_ERROR_REGEXP = /\(error: (.*)\)/;
+var STRIP_FRAME_REGEXP = /captureMessage|captureException/;
+function createStackParser(...parsers) {
+  const sortedParsers = parsers.sort((a, b2) => a[0] - b2[0]).map((p2) => p2[1]);
+  return (stack, skipFirstLines = 0, framesToPop = 0) => {
+    const frames = [];
+    const lines = stack.split("\n");
+    for (let i = skipFirstLines; i < lines.length; i++) {
+      let line = lines[i];
+      if (line.length > 1024) line = line.slice(0, 1024);
+      const cleanedLine = WEBPACK_ERROR_REGEXP.test(line) ? line.replace(WEBPACK_ERROR_REGEXP, "$1") : line;
+      if (cleanedLine.includes("Error: ")) continue;
+      for (const parser of sortedParsers) {
+        const frame = parser(cleanedLine);
+        if (frame) {
+          frames.push(frame);
+          break;
+        }
+      }
+      if (frames.length >= 50 + framesToPop) break;
+    }
+    return stripSentryFramesAndReverse(frames.slice(framesToPop));
+  };
+}
+function stackParserFromStackParserOptions(stackParser) {
+  if (Array.isArray(stackParser)) return createStackParser(...stackParser);
+  return stackParser;
+}
+function stripSentryFramesAndReverse(stack) {
+  if (!stack.length) return [];
+  const localStack = Array.from(stack);
+  if (/sentryWrapped/.test(getLastStackFrame(localStack).function || "")) localStack.pop();
+  localStack.reverse();
+  if (STRIP_FRAME_REGEXP.test(getLastStackFrame(localStack).function || "")) {
+    localStack.pop();
+    if (STRIP_FRAME_REGEXP.test(getLastStackFrame(localStack).function || "")) localStack.pop();
+  }
+  return localStack.slice(0, 50).map((frame) => ({
+    ...frame,
+    filename: frame.filename || getLastStackFrame(localStack).filename,
+    function: frame.function || "?"
+  }));
+}
+function getLastStackFrame(arr) {
+  return arr[arr.length - 1] || {};
+}
+var defaultFunctionName = "<anonymous>";
+function getFunctionName(fn) {
+  try {
+    if (!fn || typeof fn !== "function") return defaultFunctionName;
+    return fn.name || defaultFunctionName;
+  } catch {
+    return defaultFunctionName;
+  }
+}
+function normalizeStackTracePath(path) {
+  let filename = path?.startsWith("file://") ? path.slice(7) : path;
+  if (filename?.match(/\/[A-Z]:/)) filename = filename.slice(1);
+  return filename;
+}
+var handlers = {};
+var instrumented = {};
+function addHandler(type, handler) {
+  handlers[type] = handlers[type] || [];
+  handlers[type].push(handler);
+  return () => {
+    const typeHandlers = handlers[type];
+    if (typeHandlers) {
+      const index = typeHandlers.indexOf(handler);
+      if (index !== -1) typeHandlers.splice(index, 1);
+    }
+  };
+}
+function maybeInstrument(type, instrumentFn) {
+  if (!instrumented[type]) {
+    instrumented[type] = true;
+    try {
+      instrumentFn();
+    } catch (e) {
+      DEBUG_BUILD && debug.error(`Error while instrumenting ${type}`, e);
+    }
+  }
+}
+function triggerHandlers(type, data) {
+  const typeHandlers = type && handlers[type];
+  if (!typeHandlers) return;
+  for (const handler of typeHandlers) try {
+    handler(data);
+  } catch (e) {
+    DEBUG_BUILD && debug.error(`Error while triggering instrumentation handler.
+Type: ${type}
+Name: ${getFunctionName(handler)}
+Error:`, e);
+  }
+}
+var objectToString = Object.prototype.toString;
+function isError(wat) {
+  switch (objectToString.call(wat)) {
+    case "[object Error]":
+    case "[object Exception]":
+    case "[object DOMException]":
+    case "[object WebAssembly.Exception]":
+      return true;
+    default:
+      return isInstanceOf(wat, Error);
+  }
+}
+function isBuiltin(wat, className) {
+  return objectToString.call(wat) === `[object ${className}]`;
+}
+function isErrorEvent(wat) {
+  return isBuiltin(wat, "ErrorEvent");
+}
+function isString(wat) {
+  return isBuiltin(wat, "String");
+}
+function isParameterizedString(wat) {
+  return typeof wat === "object" && wat !== null && "__sentry_template_string__" in wat && "__sentry_template_values__" in wat;
+}
+function isPrimitive(wat) {
+  return wat === null || isParameterizedString(wat) || typeof wat !== "object" && typeof wat !== "function";
+}
+function isPlainObject2(wat) {
+  return isBuiltin(wat, "Object");
+}
+function isObjectLike(wat) {
+  return typeof wat === "object" && wat !== null;
+}
+function isEvent(wat) {
+  return typeof Event !== "undefined" && isInstanceOf(wat, Event);
+}
+function isRegExp(wat) {
+  return isBuiltin(wat, "RegExp");
+}
+function isThenable(wat) {
+  return Boolean(wat?.then && typeof wat.then === "function");
+}
+function isInstanceOf(wat, base) {
+  try {
+    return wat instanceof base;
+  } catch {
+    return false;
+  }
+}
+function fill(source, name, replacementFactory) {
+  if (!(name in source)) return;
+  const original = source[name];
+  if (typeof original !== "function") return;
+  const wrapped = replacementFactory(original);
+  if (typeof wrapped === "function") markFunctionWrapped(wrapped, original);
+  try {
+    source[name] = wrapped;
+  } catch {
+    DEBUG_BUILD && debug.log(`Failed to replace method "${String(name)}" in object`, source);
+  }
+}
+function addNonEnumerableProperty(obj, name, value) {
+  try {
+    Object.defineProperty(obj, name, {
+      value,
+      writable: true,
+      configurable: true
+    });
+  } catch {
+    DEBUG_BUILD && debug.log(`Failed to add non-enumerable property "${String(name)}" to object`, obj);
+  }
+}
+function markFunctionWrapped(wrapped, original) {
+  try {
+    wrapped.prototype = original.prototype = original.prototype || {};
+    addNonEnumerableProperty(wrapped, "__sentry_original__", original);
+  } catch {
+  }
+}
+function convertToPlainObject(value) {
+  if (isError(value)) return {
+    message: value.message,
+    name: value.name,
+    stack: value.stack,
+    ...getOwnProperties(value)
+  };
+  if (isEvent(value)) {
+    const { type, target, currentTarget, detail } = value;
+    return {
+      type,
+      target,
+      currentTarget,
+      ...detail ? { detail } : {},
+      ...getOwnProperties(value)
+    };
+  }
+  return value;
+}
+function getOwnProperties(obj) {
+  if (isObjectLike(obj)) return Object.fromEntries(Object.entries(obj));
+  return {};
+}
+function extractExceptionKeysForMessage(exception) {
+  const keys3 = Object.keys(convertToPlainObject(exception));
+  keys3.sort();
+  return !keys3[0] ? "[object has no keys]" : keys3.join(", ");
+}
+var RESOLVED_RUNNER;
+function withRandomSafeContext(cb) {
+  if (RESOLVED_RUNNER !== void 0) return RESOLVED_RUNNER ? RESOLVED_RUNNER(cb) : cb();
+  const sym = /* @__PURE__ */ Symbol.for("__SENTRY_SAFE_RANDOM_ID_WRAPPER__");
+  const globalWithSymbol = GLOBAL_OBJ;
+  if (sym in globalWithSymbol && typeof globalWithSymbol[sym] === "function") {
+    RESOLVED_RUNNER = globalWithSymbol[sym];
+    return RESOLVED_RUNNER(cb);
+  }
+  RESOLVED_RUNNER = null;
+  return cb();
+}
+function safeMathRandom() {
+  return withRandomSafeContext(() => Math.random());
+}
+function safeDateNow() {
+  return withRandomSafeContext(() => Date.now());
+}
+var SENTRY_SKIP_NORMALIZATION = /* @__PURE__ */ Symbol.for("sentry.skipNormalization");
+var SENTRY_OVERRIDE_NORMALIZATION_DEPTH = /* @__PURE__ */ Symbol.for("sentry.overrideNormalizationDepth");
+function hasSkipNormalizationHint(value) {
+  return Boolean(value[SENTRY_SKIP_NORMALIZATION]);
+}
+function getNormalizationDepthOverrideHint(value) {
+  const v = value[SENTRY_OVERRIDE_NORMALIZATION_DEPTH];
+  return typeof v === "number" ? v : void 0;
+}
+var stringifier;
+function normalize(input2, depth = 100, maxProperties = Infinity) {
+  try {
+    return visit2("", input2, depth, maxProperties);
+  } catch (err) {
+    return { ERROR: `**non-serializable** (${stringifyCaughtValue(err)})` };
+  }
+}
+function stringifyCaughtValue(err) {
+  try {
+    return String(err);
+  } catch {
+    return "unknown error";
+  }
+}
+function normalizeToSize(object2, depth = 3, maxSize = 102400) {
+  const normalized = normalize(object2, depth);
+  if (jsonSize(normalized) > maxSize) return normalizeToSize(object2, depth - 1, maxSize);
+  return normalized;
+}
+function visit2(key, value, depth = Infinity, maxProperties = Infinity, memo2 = memoBuilder()) {
+  const [memoize, unmemoize] = memo2;
+  if (value == null || ["boolean", "string"].includes(typeof value) || typeof value === "number" && Number.isFinite(value)) return value;
+  const stringified = stringifyValue(key, value);
+  if (!stringified.startsWith("[object ")) return stringified;
+  if (hasSkipNormalizationHint(value)) return value;
+  const overrideDepth = getNormalizationDepthOverrideHint(value);
+  const remainingDepth = overrideDepth !== void 0 ? overrideDepth : depth;
+  if (remainingDepth === 0) return stringified.replace("object ", "");
+  if (memoize(value)) return "[Circular ~]";
+  const valueWithToJSON = value;
+  if (valueWithToJSON && typeof valueWithToJSON.toJSON === "function") try {
+    return visit2("", valueWithToJSON.toJSON(), remainingDepth - 1, maxProperties, memo2);
+  } catch {
+  }
+  const normalized = Array.isArray(value) ? [] : {};
+  let numAdded = 0;
+  const visitable = convertToPlainObject(value);
+  for (const visitKey in visitable) {
+    if (!Object.prototype.hasOwnProperty.call(visitable, visitKey)) continue;
+    if (numAdded >= maxProperties) {
+      normalized[visitKey] = "[MaxProperties ~]";
+      break;
+    }
+    normalized[visitKey] = visit2(visitKey, visitable[visitKey], remainingDepth - 1, maxProperties, memo2);
+    numAdded++;
+  }
+  unmemoize(value);
+  return normalized;
+}
+function stringifyValue(key, value) {
+  try {
+    if (stringifier) {
+      const stringified = stringifier(value);
+      if (stringified) return stringified;
+    }
+    if (typeof global !== "undefined" && value === global) return "[Global]";
+    if (typeof value === "number" && !Number.isFinite(value)) return `[${value}]`;
+    if (typeof value === "function") return `[Function: ${getFunctionName(value)}]`;
+    if (typeof value === "symbol") return `[${String(value)}]`;
+    if (typeof value === "bigint") return `[BigInt: ${String(value)}]`;
+    return `[object ${getConstructorName(value)}]`;
+  } catch (err) {
+    return `**non-serializable** (${stringifyCaughtValue(err)})`;
+  }
+}
+function getConstructorName(value) {
+  const prototype = Object.getPrototypeOf(value);
+  return prototype?.constructor ? prototype.constructor.name : "null prototype";
+}
+function utf8Length(value) {
+  return ~-encodeURI(value).split(/%..|./).length;
+}
+function jsonSize(value) {
+  return utf8Length(JSON.stringify(value));
+}
+function memoBuilder() {
+  const inner = /* @__PURE__ */ new WeakSet();
+  function memoize(obj) {
+    if (inner.has(obj)) return true;
+    inner.add(obj);
+    return false;
+  }
+  function unmemoize(obj) {
+    inner.delete(obj);
+  }
+  return [memoize, unmemoize];
+}
+function escapeStringForRegex(regexString) {
+  return regexString.replace(/[|\\{}()[\]^$+*?.]/g, "\\$&").replace(/-/g, "\\x2d");
+}
+function stringify(value, fallback = "[unserializable]") {
+  if (typeof value === "string") return value;
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return typeof fallback === "function" ? fallback(value) : fallback;
+  }
+}
+function truncate(str2, max = 0) {
+  if (typeof str2 !== "string" || max === 0) return str2;
+  return str2.length <= max ? str2 : `${str2.slice(0, max)}...`;
+}
+function safeJoin(input2, delimiter) {
+  if (!Array.isArray(input2)) return "";
+  const output2 = [];
+  for (let i = 0; i < input2.length; i++) {
+    const value = input2[i];
+    if (isPrimitive(value)) output2.push(String(value));
+    else if (value instanceof Error) output2.push(value.message ? `${value.name}: ${value.message}` : value.name);
+    else output2.push(stringifyValue(void 0, value));
+  }
+  return output2.join(delimiter);
+}
+function isMatchingPattern(value, pattern2, requireExactStringMatch = false) {
+  if (!isString(value)) return false;
+  if (isRegExp(pattern2)) return pattern2.test(value);
+  if (isString(pattern2)) return requireExactStringMatch ? value === pattern2 : value.includes(pattern2);
+  if (typeof pattern2 === "function") return pattern2(value);
+  return false;
+}
+function stringMatchesSomePattern(testString, patterns = [], requireExactStringMatch = false) {
+  for (const pattern2 of patterns) if (isMatchingPattern(testString, pattern2, requireExactStringMatch)) return true;
+  return false;
+}
+function getCrypto() {
+  const gbl = GLOBAL_OBJ;
+  return gbl.crypto || gbl.msCrypto;
+}
+var emptyUuid;
+function getRandomByte() {
+  return safeMathRandom() * 16;
+}
+function uuid42(crypto2 = getCrypto()) {
+  try {
+    if (crypto2?.randomUUID) return withRandomSafeContext(() => crypto2.randomUUID()).replace(/-/g, "");
+  } catch {
+  }
+  if (!emptyUuid) emptyUuid = "10000000100040008000100000000000";
+  return emptyUuid.replace(/[018]/g, (c5) => (c5 ^ (getRandomByte() & 15) >> c5 / 4).toString(16));
+}
+function getFirstException(event) {
+  return event.exception?.values?.[0];
+}
+function addExceptionTypeValue(event, value, type) {
+  const exception = event.exception = event.exception || {};
+  const values = exception.values = exception.values || [];
+  const firstException = values[0] = values[0] || {};
+  if (!firstException.value) firstException.value = value || "";
+  if (!firstException.type) firstException.type = type || "Error";
+}
+function addExceptionMechanism(event, newMechanism) {
+  const firstException = getFirstException(event);
+  if (!firstException) return;
+  applyExceptionMechanism(firstException, newMechanism);
+}
+function addExceptionMechanismToCapturedException(event, newMechanism) {
+  const exceptions = event.exception?.values;
+  const capturedException = exceptions?.find((exception) => exception.mechanism?.exception_id === 0) ?? exceptions?.[0];
+  if (!capturedException) return;
+  applyExceptionMechanism(capturedException, newMechanism);
+}
+function applyExceptionMechanism(exception, newMechanism) {
+  const defaultMechanism = {
+    type: "generic",
+    handled: true
+  };
+  const currentMechanism = exception.mechanism;
+  exception.mechanism = {
+    ...defaultMechanism,
+    ...currentMechanism,
+    ...newMechanism
+  };
+  if (newMechanism && "data" in newMechanism) exception.mechanism.data = {
+    ...currentMechanism?.data,
+    ...newMechanism.data
+  };
+}
+var SEMVER_REGEXP = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
+function _parseInt(input2) {
+  return parseInt(input2 || "", 10);
+}
+function parseSemver(input2) {
+  const match2 = input2.match(SEMVER_REGEXP) || [];
+  const major2 = _parseInt(match2[1]);
+  const minor = _parseInt(match2[2]);
+  const patch = _parseInt(match2[3]);
+  return {
+    buildmetadata: match2[5],
+    major: isNaN(major2) ? void 0 : major2,
+    minor: isNaN(minor) ? void 0 : minor,
+    patch: isNaN(patch) ? void 0 : patch,
+    prerelease: match2[4]
+  };
+}
+function checkOrSetAlreadyCaught(exception) {
+  if (isAlreadyCaptured(exception)) return true;
+  try {
+    addNonEnumerableProperty(exception, "__sentry_captured__", true);
+  } catch {
+  }
+  return false;
+}
+function isAlreadyCaptured(exception) {
+  try {
+    return exception.__sentry_captured__;
+  } catch {
+  }
+}
+var ONE_SECOND_IN_MS = 1e3;
+var CLOCK_DRIFT_THRESHOLD_MS = 1e3;
+var MAX_TIME_ORIGIN_SEGMENTS = 100;
+function dateTimestampInSeconds() {
+  return safeDateNow() / ONE_SECOND_IN_MS;
+}
+var _timeOriginSegments = [];
+function createUnixTimestampInSecondsFunc() {
+  const { performance } = GLOBAL_OBJ;
+  if (!performance?.now || !performance.timeOrigin) {
+    if (performance?.now) _timeOriginSegments = [{
+      from: 0,
+      origin: safeDateNow() - withRandomSafeContext(() => performance.now())
+    }];
+    return dateTimestampInSeconds;
+  }
+  let correctedTimeOrigin = performance.timeOrigin;
+  _timeOriginSegments = [{
+    from: 0,
+    origin: correctedTimeOrigin
+  }];
+  let isFirstCall = true;
+  let lastCheckedPerformanceNow = 0;
+  return () => {
+    return withRandomSafeContext(() => {
+      const performanceNow = performance.now();
+      const dateNow = Date.now();
+      if (Math.abs(correctedTimeOrigin + performanceNow - dateNow) > CLOCK_DRIFT_THRESHOLD_MS) {
+        correctedTimeOrigin = dateNow - performanceNow;
+        if (isFirstCall) _timeOriginSegments = [{
+          from: 0,
+          origin: correctedTimeOrigin
+        }];
+        else {
+          _timeOriginSegments.push({
+            from: lastCheckedPerformanceNow,
+            origin: correctedTimeOrigin
+          });
+          if (_timeOriginSegments.length > MAX_TIME_ORIGIN_SEGMENTS) _timeOriginSegments.splice(1, 1);
+        }
+      }
+      isFirstCall = false;
+      lastCheckedPerformanceNow = performanceNow;
+      return (correctedTimeOrigin + performanceNow) / ONE_SECOND_IN_MS;
+    });
+  };
+}
+function safePerformanceNow() {
+  const { performance } = GLOBAL_OBJ;
+  return performance?.now ? withRandomSafeContext(() => performance.now()) : void 0;
+}
+var _cachedTimestampInSecondsFn;
+var _checkedForDriftInThisTask = false;
+function performanceTimeToSeconds(monotonicTimeInMs, entryStartTimeInMs = monotonicTimeInMs) {
+  const origin = browserPerformanceTimeOrigin(entryStartTimeInMs);
+  return origin == null ? void 0 : (origin + monotonicTimeInMs) / ONE_SECOND_IN_MS;
+}
+function timestampInSeconds() {
+  return (_cachedTimestampInSecondsFn ?? (_cachedTimestampInSecondsFn = createUnixTimestampInSecondsFunc()))();
+}
+function browserPerformanceTimeOrigin(monotonicTimeInMs = 0) {
+  if (!_checkedForDriftInThisTask) {
+    _checkedForDriftInThisTask = true;
+    Promise.resolve().then(() => {
+      _checkedForDriftInThisTask = false;
+    });
+    timestampInSeconds();
+  }
+  let segment;
+  for (const candidate of _timeOriginSegments) {
+    if (segment && candidate.from > monotonicTimeInMs) break;
+    segment = candidate;
+  }
+  return segment?.origin;
+}
+function updateSession(session, context2 = {}) {
+  if (context2.user) {
+    if (!session.ipAddress && context2.user.ip_address) session.ipAddress = context2.user.ip_address;
+    if (!session.did && !context2.did) session.did = context2.user.id || context2.user.email || context2.user.username;
+  }
+  session.timestamp = context2.timestamp || timestampInSeconds();
+  if (context2.abnormal_mechanism) session.abnormal_mechanism = context2.abnormal_mechanism;
+  if (context2.ignoreDuration) session.ignoreDuration = context2.ignoreDuration;
+  if (context2.sid) session.sid = context2.sid.length === 32 ? context2.sid : uuid42();
+  if (context2.init !== void 0) session.init = context2.init;
+  if (!session.did && context2.did) session.did = `${context2.did}`;
+  if (typeof context2.started === "number") session.started = context2.started;
+  if (session.ignoreDuration) session.duration = void 0;
+  else if (typeof context2.duration === "number") session.duration = context2.duration;
+  else {
+    const duration3 = session.timestamp - session.started;
+    session.duration = duration3 >= 0 ? duration3 : 0;
+  }
+  if (context2.release) session.release = context2.release;
+  if (context2.environment) session.environment = context2.environment;
+  if (!session.ipAddress && context2.ipAddress) session.ipAddress = context2.ipAddress;
+  if (!session.userAgent && context2.userAgent) session.userAgent = context2.userAgent;
+  if (typeof context2.errors === "number") session.errors = context2.errors;
+  if (context2.status) session.status = context2.status;
+}
+function merge2(initialObj, mergeObj, levels = 2) {
+  if (!mergeObj || typeof mergeObj !== "object" || levels <= 0) return mergeObj;
+  if (initialObj && Object.keys(mergeObj).length === 0) return initialObj;
+  const output2 = { ...initialObj };
+  for (const key in mergeObj) if (Object.prototype.hasOwnProperty.call(mergeObj, key)) output2[key] = merge2(output2[key], mergeObj[key], levels - 1);
+  return output2;
+}
+function generateTraceId() {
+  return uuid42();
+}
+function generateSpanId() {
+  return uuid42().substring(16);
+}
+var DEFAULT_MAX_BREADCRUMBS = 100;
+var Scope = class Scope2 {
+  constructor() {
+    this._notifyingListeners = false;
+    this._scopeListeners = [];
+    this._eventProcessors = [];
+    this._breadcrumbs = [];
+    this._attachments = [];
+    this._user = {};
+    this._tags = {};
+    this._attributes = {};
+    this._extra = {};
+    this._contexts = {};
+    this._sdkProcessingMetadata = {};
+    addNonEnumerableProperty(this, "refs", {});
+    this._propagationContext = {
+      traceId: generateTraceId(),
+      sampleRand: safeMathRandom()
+    };
+  }
+  /**
+  * Clone all data from this scope into a new scope.
+  */
+  clone() {
+    const newScope = new Scope2();
+    newScope._breadcrumbs = [...this._breadcrumbs];
+    newScope._tags = { ...this._tags };
+    newScope._attributes = { ...this._attributes };
+    newScope._extra = { ...this._extra };
+    newScope._contexts = { ...this._contexts };
+    if (this._contexts.flags) newScope._contexts.flags = { values: [...this._contexts.flags.values] };
+    newScope._user = this._user;
+    newScope._level = this._level;
+    newScope._session = this._session;
+    newScope._transactionName = this._transactionName;
+    newScope._fingerprint = this._fingerprint;
+    newScope._eventProcessors = [...this._eventProcessors];
+    newScope._attachments = [...this._attachments];
+    newScope._sdkProcessingMetadata = { ...this._sdkProcessingMetadata };
+    newScope._propagationContext = { ...this._propagationContext };
+    newScope._client = this._client;
+    newScope._lastEventId = this._lastEventId;
+    newScope._conversationId = this._conversationId;
+    newScope.refs = { ...this.refs };
+    return newScope;
+  }
+  /**
+  * Update the client assigned to this scope.
+  * Note that not every scope will have a client assigned - isolation scopes & the global scope will generally not have a client,
+  * as well as manually created scopes.
+  */
+  setClient(client) {
+    this._client = client;
+  }
+  /**
+  * Set the ID of the last captured error event.
+  * This is generally only captured on the isolation scope.
+  */
+  setLastEventId(lastEventId2) {
+    this._lastEventId = lastEventId2;
+  }
+  /**
+  * Get the client assigned to this scope.
+  */
+  getClient() {
+    return this._client;
+  }
+  /**
+  * Get the ID of the last captured error event.
+  * This is generally only available on the isolation scope.
+  */
+  lastEventId() {
+    return this._lastEventId;
+  }
+  /**
+  * @inheritDoc
+  */
+  addScopeListener(callback) {
+    this._scopeListeners.push(callback);
+  }
+  /**
+  * Add an event processor that will be called before an event is sent.
+  */
+  addEventProcessor(callback) {
+    this._eventProcessors.push(callback);
+    return this;
+  }
+  /**
+  * Set the user for this scope.
+  * Set to `null` to unset the user.
+  */
+  setUser(user) {
+    this._user = user || {
+      email: void 0,
+      id: void 0,
+      ip_address: void 0,
+      username: void 0
+    };
+    if (this._session) updateSession(this._session, { user });
+    this._notifyScopeListeners();
+    return this;
+  }
+  /**
+  * Get the user from this scope.
+  */
+  getUser() {
+    return this._user;
+  }
+  /**
+  * Set the conversation ID for this scope.
+  * Set to `null` to unset the conversation ID.
+  */
+  setConversationId(conversationId) {
+    this._conversationId = conversationId || void 0;
+    this._notifyScopeListeners();
+    return this;
+  }
+  /**
+  * Set an object that will be merged into existing tags on the scope,
+  * and will be sent as tags data with the event.
+  */
+  setTags(tags) {
+    this._tags = {
+      ...this._tags,
+      ...tags
+    };
+    this._notifyScopeListeners();
+    return this;
+  }
+  /**
+  * Set a single tag that will be sent as tags data with the event.
+  */
+  setTag(key, value) {
+    return this.setTags({ [key]: value });
+  }
+  /**
+  * Sets attributes onto the scope.
+  *
+  * These attributes are applied to logs, metrics and streamed spans.
+  *
+  * Supported attribute value types are `string`, `number`, `boolean`, `string[]`, `number[]` and `boolean[]`.
+  *
+  * @param newAttributes - The attributes to set on the scope, as key-value pairs.
+  *
+  * @example
+  * ```typescript
+  * scope.setAttributes({
+  *   is_admin: true,
+  *   payment_selection: 'credit_card',
+  *   render_duration: 150,
+  * });
+  * ```
+  */
+  setAttributes(newAttributes) {
+    this._attributes = {
+      ...this._attributes,
+      ...newAttributes
+    };
+    this._notifyScopeListeners();
+    return this;
+  }
+  /**
+  * Sets an attribute onto the scope.
+  *
+  * These attributes are applied to logs, metrics and streamed spans.
+  *
+  * Supported attribute value types are `string`, `number`, `boolean`, `string[]`, `number[]` and `boolean[]`.
+  *
+  * @param key - The attribute key.
+  * @param value - The attribute value.
+  *
+  * @example
+  * ```typescript
+  * scope.setAttribute('is_admin', true);
+  * scope.setAttribute('render_duration', 150);
+  * ```
+  */
+  setAttribute(key, value) {
+    return this.setAttributes({ [key]: value });
+  }
+  /**
+  * Removes the attribute with the given key from the scope.
+  *
+  * @param key - The attribute key.
+  *
+  * @example
+  * ```typescript
+  * scope.removeAttribute('is_admin');
+  * ```
+  */
+  removeAttribute(key) {
+    if (key in this._attributes) {
+      delete this._attributes[key];
+      this._notifyScopeListeners();
+    }
+    return this;
+  }
+  /**
+  * Set an object that will be merged into existing extra on the scope,
+  * and will be sent as extra data with the event.
+  */
+  setExtras(extras) {
+    this._extra = {
+      ...this._extra,
+      ...extras
+    };
+    this._notifyScopeListeners();
+    return this;
+  }
+  /**
+  * Set a single key:value extra entry that will be sent as extra data with the event.
+  */
+  setExtra(key, extra) {
+    this._extra = {
+      ...this._extra,
+      [key]: extra
+    };
+    this._notifyScopeListeners();
+    return this;
+  }
+  /**
+  * Sets the fingerprint on the scope to send with the events.
+  * @param {string[]} fingerprint Fingerprint to group events in Sentry.
+  */
+  setFingerprint(fingerprint) {
+    this._fingerprint = fingerprint;
+    this._notifyScopeListeners();
+    return this;
+  }
+  /**
+  * Sets the level on the scope for future events.
+  */
+  setLevel(level) {
+    this._level = level;
+    this._notifyScopeListeners();
+    return this;
+  }
+  /**
+  * Sets the transaction name on the scope so that the name of e.g. taken server route or
+  * the page location is attached to future events.
+  *
+  * IMPORTANT: Calling this function does NOT change the name of the currently active
+  * root span. If you want to change the name of the active root span, use
+  * `Sentry.updateSpanName(rootSpan, 'new name')` instead.
+  *
+  * By default, the SDK updates the scope's transaction name automatically on sensible
+  * occasions, such as a page navigation or when handling a new request on the server.
+  */
+  setTransactionName(name) {
+    this._transactionName = name;
+    this._notifyScopeListeners();
+    return this;
+  }
+  /**
+  * Sets context data with the given name.
+  * Data passed as context will be normalized. You can also pass `null` to unset the context.
+  * Note that context data will not be merged - calling `setContext` will overwrite an existing context with the same key.
+  */
+  setContext(key, context2) {
+    if (context2 === null) delete this._contexts[key];
+    else this._contexts[key] = context2;
+    this._notifyScopeListeners();
+    return this;
+  }
+  /**
+  * Set the session for the scope.
+  */
+  setSession(session) {
+    if (!session) delete this._session;
+    else this._session = session;
+    this._notifyScopeListeners();
+    return this;
+  }
+  /**
+  * Get the session from the scope.
+  */
+  getSession() {
+    return this._session;
+  }
+  /**
+  * Updates the scope with provided data. Can work in three variations:
+  * - plain object containing updatable attributes
+  * - Scope instance that'll extract the attributes from
+  * - callback function that'll receive the current scope as an argument and allow for modifications
+  */
+  update(captureContext) {
+    if (!captureContext) return this;
+    const scopeToMerge = typeof captureContext === "function" ? captureContext(this) : captureContext;
+    const { tags, attributes, extra, user, contexts, level, fingerprint = [], propagationContext, conversationId } = (scopeToMerge instanceof Scope2 ? scopeToMerge.getScopeData() : isPlainObject2(scopeToMerge) ? captureContext : void 0) || {};
+    this._tags = {
+      ...this._tags,
+      ...tags
+    };
+    this._attributes = {
+      ...this._attributes,
+      ...attributes
+    };
+    this._extra = {
+      ...this._extra,
+      ...extra
+    };
+    this._contexts = {
+      ...this._contexts,
+      ...contexts
+    };
+    if (user && Object.keys(user).length) this._user = user;
+    if (level) this._level = level;
+    if (fingerprint.length) this._fingerprint = fingerprint;
+    if (propagationContext) this._propagationContext = propagationContext;
+    if (conversationId) this._conversationId = conversationId;
+    return this;
+  }
+  /**
+  * Adds a breadcrumb to the scope.
+  * By default, the last 100 breadcrumbs are kept.
+  */
+  addBreadcrumb(breadcrumb, maxBreadcrumbs) {
+    const maxCrumbs = typeof maxBreadcrumbs === "number" ? maxBreadcrumbs : DEFAULT_MAX_BREADCRUMBS;
+    if (maxCrumbs <= 0) return this;
+    const mergedBreadcrumb = {
+      timestamp: dateTimestampInSeconds(),
+      ...breadcrumb,
+      message: breadcrumb.message ? truncate(breadcrumb.message, 2048) : breadcrumb.message
+    };
+    this._breadcrumbs.push(mergedBreadcrumb);
+    if (this._breadcrumbs.length > maxCrumbs) this._breadcrumbs = this._breadcrumbs.slice(-maxCrumbs);
+    this._notifyScopeListeners();
+    return this;
+  }
+  /**
+  * Get the last breadcrumb of the scope.
+  */
+  getLastBreadcrumb() {
+    return this._breadcrumbs[this._breadcrumbs.length - 1];
+  }
+  /**
+  * Clear all breadcrumbs from the scope.
+  */
+  clearBreadcrumbs() {
+    this._breadcrumbs = [];
+    this._notifyScopeListeners();
+    return this;
+  }
+  /**
+  * Add an attachment to the scope.
+  */
+  addAttachment(attachment) {
+    this._attachments.push(attachment);
+    return this;
+  }
+  /**
+  * Clear all attachments from the scope.
+  */
+  clearAttachments() {
+    this._attachments = [];
+    return this;
+  }
+  /**
+  * Get the data of this scope, which should be applied to an event during processing.
+  */
+  getScopeData() {
+    return {
+      breadcrumbs: this._breadcrumbs,
+      attachments: this._attachments,
+      contexts: this._contexts,
+      tags: this._tags,
+      attributes: this._attributes,
+      extra: this._extra,
+      user: this._user,
+      level: this._level,
+      fingerprint: this._fingerprint || [],
+      eventProcessors: this._eventProcessors,
+      propagationContext: this._propagationContext,
+      sdkProcessingMetadata: this._sdkProcessingMetadata,
+      transactionName: this._transactionName,
+      conversationId: this._conversationId
+    };
+  }
+  /**
+  * Add data which will be accessible during event processing but won't get sent to Sentry.
+  */
+  setSDKProcessingMetadata(newData) {
+    this._sdkProcessingMetadata = merge2(this._sdkProcessingMetadata, newData, 2);
+    return this;
+  }
+  /**
+  * Add propagation context to the scope, used for distributed tracing
+  */
+  setPropagationContext(context2) {
+    this._propagationContext = context2;
+    return this;
+  }
+  /**
+  * Get propagation context from the scope, used for distributed tracing
+  */
+  getPropagationContext() {
+    return this._propagationContext;
+  }
+  /**
+  * Capture an exception for this scope.
+  *
+  * @returns {string} The id of the captured Sentry event.
+  */
+  captureException(exception, hint) {
+    const eventId = hint?.event_id || uuid42();
+    if (!this._client) {
+      DEBUG_BUILD && debug.warn("No client configured on scope - will not capture exception!");
+      return eventId;
+    }
+    const syntheticException = /* @__PURE__ */ new Error("Sentry syntheticException");
+    this._client.captureException(exception, {
+      originalException: exception,
+      syntheticException,
+      ...hint,
+      event_id: eventId
+    }, this);
+    return eventId;
+  }
+  /**
+  * Capture a message for this scope.
+  *
+  * @returns {string} The id of the captured message.
+  */
+  captureMessage(message, level, hint) {
+    const eventId = hint?.event_id || uuid42();
+    if (!this._client) {
+      DEBUG_BUILD && debug.warn("No client configured on scope - will not capture message!");
+      return eventId;
+    }
+    const syntheticException = hint?.syntheticException ?? new Error(message);
+    this._client.captureMessage(message, level, {
+      originalException: message,
+      syntheticException,
+      ...hint,
+      event_id: eventId
+    }, this);
+    return eventId;
+  }
+  /**
+  * Capture a Sentry event for this scope.
+  *
+  * @returns {string} The id of the captured event.
+  */
+  captureEvent(event, hint) {
+    const eventId = event.event_id || hint?.event_id || uuid42();
+    if (!this._client) {
+      DEBUG_BUILD && debug.warn("No client configured on scope - will not capture event!");
+      return eventId;
+    }
+    this._client.captureEvent(event, {
+      ...hint,
+      event_id: eventId
+    }, this);
+    return eventId;
+  }
+  /**
+  * This will be called on every set call.
+  */
+  _notifyScopeListeners() {
+    if (!this._notifyingListeners) {
+      this._notifyingListeners = true;
+      this._scopeListeners.forEach((callback) => {
+        callback(this);
+      });
+      this._notifyingListeners = false;
+    }
+  }
+};
+function getDefaultCurrentScope() {
+  return getGlobalSingleton("defaultCurrentScope", () => new Scope());
+}
+function getDefaultIsolationScope() {
+  return getGlobalSingleton("defaultIsolationScope", () => new Scope());
+}
+var SUPPRESS_TRACING_KEY = "__SENTRY_SUPPRESS_TRACING__";
+var isActualPromise = (p2) => p2 instanceof Promise && !p2[kChainedCopy];
+var kChainedCopy = /* @__PURE__ */ Symbol("chained PromiseLike");
+var chainAndCopyPromiseLike = (original, onSuccess, onError) => {
+  const chained = original.then((value) => {
+    onSuccess(value);
+    return value;
+  }, (err) => {
+    onError(err);
+    throw err;
+  });
+  return isActualPromise(chained) && isActualPromise(original) ? chained : copyProps(original, chained);
+};
+var copyProps = (original, chained) => {
+  if (!chained) return original;
+  let mutated = false;
+  for (const key in original) {
+    if (key in chained) continue;
+    mutated = true;
+    const value = original[key];
+    if (typeof value === "function") Object.defineProperty(chained, key, {
+      value: (...args) => value.apply(original, args),
+      enumerable: true,
+      configurable: true,
+      writable: true
+    });
+    else chained[key] = value;
+  }
+  if (mutated) Object.assign(chained, { [kChainedCopy]: true });
+  return chained;
+};
+var AsyncContextStack = class {
+  constructor(scope, isolationScope) {
+    let assignedScope;
+    if (!scope) assignedScope = new Scope();
+    else assignedScope = scope;
+    let assignedIsolationScope;
+    if (!isolationScope) assignedIsolationScope = new Scope();
+    else assignedIsolationScope = isolationScope;
+    this._stack = [{ scope: assignedScope }];
+    this._isolationScope = assignedIsolationScope;
+  }
+  /**
+  * Fork a scope for the stack.
+  */
+  withScope(callback) {
+    const scope = this._pushScope();
+    let maybePromiseResult;
+    try {
+      maybePromiseResult = callback(scope);
+    } catch (e) {
+      this._popScope();
+      throw e;
+    }
+    if (isThenable(maybePromiseResult)) return chainAndCopyPromiseLike(maybePromiseResult, () => this._popScope(), () => this._popScope());
+    this._popScope();
+    return maybePromiseResult;
+  }
+  /**
+  * Get the client of the stack.
+  */
+  getClient() {
+    return this.getStackTop().client;
+  }
+  /**
+  * Returns the scope of the top stack.
+  */
+  getScope() {
+    return this.getStackTop().scope;
+  }
+  /**
+  * Get the isolation scope for the stack.
+  */
+  getIsolationScope() {
+    return this._isolationScope;
+  }
+  /**
+  * Returns the topmost scope layer in the order domain > local > process.
+  */
+  getStackTop() {
+    return this._stack[this._stack.length - 1];
+  }
+  /**
+  * Push a scope to the stack.
+  */
+  _pushScope() {
+    const scope = this.getScope().clone();
+    this._stack.push({
+      client: this.getClient(),
+      scope
+    });
+    return scope;
+  }
+  /**
+  * Pop a scope from the stack.
+  */
+  _popScope() {
+    if (this._stack.length <= 1) return false;
+    return !!this._stack.pop();
+  }
+};
+function getAsyncContextStack() {
+  const sentry = getSentryCarrier(getMainCarrier());
+  return sentry.stack = sentry.stack || new AsyncContextStack(getDefaultCurrentScope(), getDefaultIsolationScope());
+}
+function withScope$1(callback) {
+  return getAsyncContextStack().withScope(callback);
+}
+function withSetScope(scope, callback) {
+  const stack = getAsyncContextStack();
+  return stack.withScope(() => {
+    stack.getStackTop().scope = scope;
+    return callback(scope);
+  });
+}
+function withIsolationScope$1(callback) {
+  return getAsyncContextStack().withScope(() => {
+    return callback(getAsyncContextStack().getIsolationScope());
+  });
+}
+function getStackAsyncContextStrategy() {
+  return {
+    suppressTracing: suppressTracingInStack,
+    withIsolationScope: withIsolationScope$1,
+    withScope: withScope$1,
+    withSetScope,
+    withSetIsolationScope: (_isolationScope, callback) => {
+      return withIsolationScope$1(callback);
+    },
+    getCurrentScope: () => getAsyncContextStack().getScope(),
+    getIsolationScope: () => getAsyncContextStack().getIsolationScope()
+  };
+}
+function suppressTracingInStack(callback) {
+  return withScope$1((scope) => {
+    scope.setSDKProcessingMetadata({ [SUPPRESS_TRACING_KEY]: true });
+    const res = callback();
+    scope.setSDKProcessingMetadata({ [SUPPRESS_TRACING_KEY]: void 0 });
+    return res;
+  });
+}
+function setAsyncContextStrategy(strategy) {
+  const sentry = getSentryCarrier(getMainCarrier());
+  sentry.acs = strategy;
+}
+function getAsyncContextStrategy(carrier) {
+  const sentry = getSentryCarrier(carrier);
+  if (sentry.acs) return sentry.acs;
+  return getStackAsyncContextStrategy();
+}
+function isAttributeObject(maybeObj) {
+  return typeof maybeObj === "object" && maybeObj != null && !Array.isArray(maybeObj) && Object.keys(maybeObj).includes("value");
+}
+function attributeValueToTypedAttributeValue(rawValue, useFallback) {
+  const { value, unit } = isAttributeObject(rawValue) ? rawValue : {
+    value: rawValue,
+    unit: void 0
+  };
+  const attributeValue = getTypedAttributeValue(value);
+  const checkedUnit = unit && typeof unit === "string" ? { unit } : {};
+  if (attributeValue) return {
+    ...attributeValue,
+    ...checkedUnit
+  };
+  if (!useFallback || useFallback === "skip-undefined" && value === void 0) return;
+  let stringValue = "";
+  try {
+    stringValue = JSON.stringify(value) ?? "";
+  } catch {
+  }
+  return {
+    value: stringValue,
+    type: "string",
+    ...checkedUnit
+  };
+}
+function serializeAttributes(attributes, fallback = false) {
+  const serializedAttributes = {};
+  for (const [key, value] of Object.entries(attributes ?? {})) {
+    const typedValue = attributeValueToTypedAttributeValue(value, fallback);
+    if (typedValue) serializedAttributes[key] = typedValue;
+  }
+  return serializedAttributes;
+}
+function estimateTypedAttributesSizeInBytes(attributes) {
+  if (!attributes) return 0;
+  let weight = 0;
+  for (const [key, attr] of Object.entries(attributes)) {
+    weight += key.length * 2;
+    weight += attr.type.length * 2;
+    weight += (attr.unit?.length ?? 0) * 2;
+    const val = attr.value;
+    if (Array.isArray(val)) weight += estimatePrimitiveSizeInBytes(val[0]) * val.length;
+    else if (isPrimitive(val)) weight += estimatePrimitiveSizeInBytes(val);
+    else weight += 100;
+  }
+  return weight;
+}
+function estimatePrimitiveSizeInBytes(value) {
+  if (typeof value === "string") return value.length * 2;
+  else if (typeof value === "boolean") return 4;
+  else if (typeof value === "number") return 8;
+  return 0;
+}
+function getTypedAttributeValue(value) {
+  if (Array.isArray(value)) return {
+    value,
+    type: "array"
+  };
+  const primitiveType = typeof value === "string" ? "string" : typeof value === "boolean" ? "boolean" : typeof value === "number" && !Number.isNaN(value) ? Number.isInteger(value) ? "integer" : "double" : null;
+  if (primitiveType) return {
+    value,
+    type: primitiveType
+  };
+}
+function getExternalPropagationContext() {
+  return getSentryCarrier(getMainCarrier()).externalPropagationContextProvider?.();
+}
+function hasExternalPropagationContext() {
+  return getSentryCarrier(getMainCarrier()).externalPropagationContextProvider !== void 0;
+}
+function getCurrentScope() {
+  return getAsyncContextStrategy(getMainCarrier()).getCurrentScope();
+}
+function getIsolationScope() {
+  return getAsyncContextStrategy(getMainCarrier()).getIsolationScope();
+}
+function getGlobalScope() {
+  return getGlobalSingleton("globalScope", () => new Scope());
+}
+function withScope(...rest) {
+  const acs = getAsyncContextStrategy(getMainCarrier());
+  if (rest.length === 2) {
+    const [scope, callback] = rest;
+    if (!scope) return acs.withScope(callback);
+    return acs.withSetScope(scope, callback);
+  }
+  return acs.withScope(rest[0]);
+}
+function getClient() {
+  return getCurrentScope().getClient();
+}
+function getTraceContextFromScope(scope) {
+  const externalContext = getExternalPropagationContext();
+  if (externalContext) return {
+    trace_id: externalContext.traceId,
+    span_id: externalContext.spanId
+  };
+  const { traceId, parentSpanId, propagationSpanId } = scope.getPropagationContext();
+  const traceContext = {
+    trace_id: traceId,
+    span_id: propagationSpanId || generateSpanId()
+  };
+  if (parentSpanId) traceContext.parent_span_id = parentSpanId;
+  return traceContext;
+}
+var SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE = "sentry.sample_rate";
+var SEMANTIC_ATTRIBUTE_SENTRY_MEASUREMENT_UNIT = "sentry.measurement_unit";
+var SEMANTIC_ATTRIBUTE_SENTRY_MEASUREMENT_VALUE = "sentry.measurement_value";
+var SEMANTIC_ATTRIBUTE_SENTRY_CUSTOM_SPAN_NAME = "sentry.custom_span_name";
+var SPAN_STATUS_TYPES = [
+  "ok",
+  "deadline_exceeded",
+  "unauthenticated",
+  "permission_denied",
+  "not_found",
+  "resource_exhausted",
+  "invalid_argument",
+  "unimplemented",
+  "unavailable",
+  "internal_error",
+  "unknown_error",
+  "cancelled",
+  "already_exists",
+  "failed_precondition",
+  "aborted",
+  "out_of_range",
+  "data_loss"
+];
+function isStatusErrorMessageValid(message) {
+  return message !== "ok" && SPAN_STATUS_TYPES.includes(message);
+}
+function makeWeakRef(value) {
+  try {
+    const WeakRefImpl = GLOBAL_OBJ.WeakRef;
+    if (typeof WeakRefImpl === "function") return new WeakRefImpl(value);
+  } catch {
+  }
+  return value;
+}
+function derefWeakRef(ref) {
+  if (!ref) return;
+  if (typeof ref === "object" && "deref" in ref && typeof ref.deref === "function") try {
+    return ref.deref();
+  } catch {
+    return;
+  }
+  return ref;
+}
+var SCOPE_ON_START_SPAN_FIELD = "_sentryScope";
+var ISOLATION_SCOPE_ON_START_SPAN_FIELD = "_sentryIsolationScope";
+var TRACER_PROVIDER_SPAN_FIELD = /* @__PURE__ */ Symbol.for("sentry.tracerProviderSpan");
+function setCapturedScopesOnSpan(span, scope, isolationScope) {
+  if (span) {
+    addNonEnumerableProperty(span, ISOLATION_SCOPE_ON_START_SPAN_FIELD, makeWeakRef(isolationScope));
+    addNonEnumerableProperty(span, SCOPE_ON_START_SPAN_FIELD, scope);
+  }
+}
+function getCapturedScopesOnSpan(span) {
+  const spanWithScopes = span;
+  return {
+    scope: spanWithScopes[SCOPE_ON_START_SPAN_FIELD],
+    isolationScope: derefWeakRef(spanWithScopes[ISOLATION_SCOPE_ON_START_SPAN_FIELD])
+  };
+}
+function markSpanAsTracerProviderSpan(span) {
+  addNonEnumerableProperty(span, TRACER_PROVIDER_SPAN_FIELD, true);
+}
+function spanIsTracerProviderSpan(span) {
+  return span[TRACER_PROVIDER_SPAN_FIELD] === true;
+}
+var SENTRY_BAGGAGE_KEY_PREFIX = "sentry-";
+function baggageHeaderToDynamicSamplingContext(baggageHeader) {
+  const baggageObject = parseBaggageHeader(baggageHeader);
+  if (!baggageObject) return;
+  const dynamicSamplingContext = Object.entries(baggageObject).reduce((acc, [key, value]) => {
+    if (key.startsWith("sentry-")) {
+      const nonPrefixedKey = key.slice(7);
+      acc[nonPrefixedKey] = value;
+    }
+    return acc;
+  }, {});
+  if (Object.keys(dynamicSamplingContext).length > 0) return dynamicSamplingContext;
+  else return;
+}
+function dynamicSamplingContextToSentryBaggageHeader(dynamicSamplingContext) {
+  if (!dynamicSamplingContext) return;
+  return objectToBaggageHeader(Object.entries(dynamicSamplingContext).reduce((acc, [dscKey, dscValue]) => {
+    if (dscValue) acc[`${SENTRY_BAGGAGE_KEY_PREFIX}${dscKey}`] = dscValue;
+    return acc;
+  }, {}));
+}
+function parseBaggageHeader(baggageHeader) {
+  if (!baggageHeader || !isString(baggageHeader) && !Array.isArray(baggageHeader)) return;
+  if (Array.isArray(baggageHeader)) return baggageHeader.reduce((acc, curr) => {
+    const currBaggageObject = baggageHeaderToObject(curr);
+    Object.entries(currBaggageObject).forEach(([key, value]) => {
+      acc[key] = value;
+    });
+    return acc;
+  }, {});
+  return baggageHeaderToObject(baggageHeader);
+}
+function baggageHeaderToObject(baggageHeader) {
+  return baggageHeader.split(",").map((baggageEntry) => {
+    const eqIdx = baggageEntry.indexOf("=");
+    if (eqIdx === -1) return [];
+    return [baggageEntry.slice(0, eqIdx), baggageEntry.slice(eqIdx + 1)].map((keyOrValue) => {
+      try {
+        return decodeURIComponent(keyOrValue.trim());
+      } catch {
+        return;
+      }
+    });
+  }).reduce((acc, [key, value]) => {
+    if (key && value) acc[key] = value;
+    return acc;
+  }, {});
+}
+function objectToBaggageHeader(object2) {
+  if (Object.keys(object2).length === 0) return;
+  return Object.entries(object2).reduce((baggageHeader, [objectKey, objectValue], currentIndex) => {
+    const baggageEntry = `${encodeURIComponent(objectKey)}=${encodeURIComponent(objectValue)}`;
+    const newBaggageHeader = currentIndex === 0 ? baggageEntry : `${baggageHeader},${baggageEntry}`;
+    if (newBaggageHeader.length > 8192) {
+      DEBUG_BUILD && debug.warn(`Not adding key: ${objectKey} with val: ${objectValue} to baggage header due to exceeding baggage size limits.`);
+      return baggageHeader;
+    } else return newBaggageHeader;
+  }, "");
+}
+var ORG_ID_REGEX = /^o(\d+)\./;
+var DSN_REGEX = /^(?:(\w+):)\/\/(?:(\w+)(?::(\w+)?)?@)((?:\[[:.%\w]+\]|[\w.-]+))(?::(\d+))?\/(.+)/;
+function isValidProtocol(protocol) {
+  return protocol === "http" || protocol === "https";
+}
+function dsnToString(dsn, withPassword = false) {
+  const { host, path, pass, port, projectId, protocol, publicKey } = dsn;
+  return `${protocol}://${publicKey}${withPassword && pass ? `:${pass}` : ""}@${host}${port ? `:${port}` : ""}/${path ? `${path}/` : path}${projectId}`;
+}
+function dsnFromString(str2) {
+  const match2 = DSN_REGEX.exec(str2);
+  if (!match2) {
+    consoleSandbox(() => {
+      console.error(`Invalid Sentry Dsn: ${str2}`);
+    });
+    return;
+  }
+  const [protocol, publicKey, pass = "", host = "", port = "", lastPath = ""] = match2.slice(1);
+  let path = "";
+  let projectId = lastPath;
+  const split = projectId.split("/");
+  if (split.length > 1) {
+    path = split.slice(0, -1).join("/");
+    projectId = split.pop();
+  }
+  if (projectId) {
+    const projectMatch = projectId.match(/^\d+/);
+    if (projectMatch) projectId = projectMatch[0];
+  }
+  return dsnFromComponents({
+    host,
+    pass,
+    path,
+    projectId,
+    port,
+    protocol,
+    publicKey
+  });
+}
+function dsnFromComponents(components) {
+  return {
+    protocol: components.protocol,
+    publicKey: components.publicKey || "",
+    pass: components.pass || "",
+    host: components.host,
+    port: components.port || "",
+    path: components.path || "",
+    projectId: components.projectId
+  };
+}
+function validateDsn(dsn) {
+  if (!DEBUG_BUILD) return true;
+  const { port, projectId, protocol } = dsn;
+  if ([
+    "protocol",
+    "publicKey",
+    "host",
+    "projectId"
+  ].find((component) => {
+    if (!dsn[component]) {
+      debug.error(`Invalid Sentry Dsn: ${component} missing`);
+      return true;
+    }
+    return false;
+  })) return false;
+  if (!projectId.match(/^\d+$/)) {
+    debug.error(`Invalid Sentry Dsn: Invalid projectId ${projectId}`);
+    return false;
+  }
+  if (!isValidProtocol(protocol)) {
+    debug.error(`Invalid Sentry Dsn: Invalid protocol ${protocol}`);
+    return false;
+  }
+  if (port && isNaN(parseInt(port, 10))) {
+    debug.error(`Invalid Sentry Dsn: Invalid port ${port}`);
+    return false;
+  }
+  return true;
+}
+function extractOrgIdFromDsnHost(host) {
+  return host.match(ORG_ID_REGEX)?.[1];
+}
+function extractOrgIdFromClient(client) {
+  const options = client.getOptions();
+  const { host } = client.getDsn() || {};
+  let org_id;
+  if (options.orgId) org_id = String(options.orgId);
+  else if (host) org_id = extractOrgIdFromDsnHost(host);
+  return org_id;
+}
+function makeDsn(from) {
+  const components = typeof from === "string" ? dsnFromString(from) : dsnFromComponents(from);
+  if (!components || !validateDsn(components)) return;
+  return components;
+}
+function parseSampleRate(sampleRate) {
+  if (typeof sampleRate === "boolean") return Number(sampleRate);
+  const rate = typeof sampleRate === "string" ? parseFloat(sampleRate) : sampleRate;
+  if (typeof rate !== "number" || isNaN(rate) || rate < 0 || rate > 1) return;
+  return rate;
+}
+var TRACEPARENT_REGEXP = /* @__PURE__ */ new RegExp("^[ \\t]*([0-9a-f]{32})?-?([0-9a-f]{16})?-?([01])?[ \\t]*$");
+function extractTraceparentData(traceparent) {
+  if (!traceparent) return;
+  const matches = traceparent.match(TRACEPARENT_REGEXP);
+  if (!matches) return;
+  let parentSampled;
+  if (matches[3] === "1") parentSampled = true;
+  else if (matches[3] === "0") parentSampled = false;
+  return {
+    traceId: matches[1],
+    parentSampled,
+    parentSpanId: matches[2]
+  };
+}
+function isContinuingTrace(propagationContext) {
+  return !!propagationContext.parentSpanId || !!propagationContext.dsc;
+}
+function propagationContextFromHeaders(sentryTrace, baggage) {
+  const traceparentData = extractTraceparentData(sentryTrace);
+  const dynamicSamplingContext = baggageHeaderToDynamicSamplingContext(baggage);
+  if (!traceparentData?.traceId) return {
+    traceId: generateTraceId(),
+    sampleRand: safeMathRandom()
+  };
+  const sampleRand = getSampleRandFromTraceparentAndDsc(traceparentData, dynamicSamplingContext);
+  if (dynamicSamplingContext) dynamicSamplingContext.sample_rand = sampleRand.toString();
+  const { traceId, parentSpanId, parentSampled } = traceparentData;
+  return {
+    traceId,
+    parentSpanId,
+    sampled: parentSampled,
+    dsc: dynamicSamplingContext,
+    sampleRand
+  };
+}
+function generateSentryTraceHeader(traceId = generateTraceId(), spanId = generateSpanId(), sampled) {
+  let sampledString = "";
+  if (sampled !== void 0) sampledString = sampled ? "-1" : "-0";
+  return `${traceId}-${spanId}${sampledString}`;
+}
+function generateTraceparentHeader(traceId = generateTraceId(), spanId = generateSpanId(), sampled) {
+  return `00-${traceId}-${spanId}-${sampled ? "01" : "00"}`;
+}
+function getSampleRandFromTraceparentAndDsc(traceparentData, dsc) {
+  const parsedSampleRand = parseSampleRate(dsc?.sample_rand);
+  if (parsedSampleRand !== void 0) return parsedSampleRand;
+  const parsedSampleRate = parseSampleRate(dsc?.sample_rate);
+  if (parsedSampleRate && traceparentData?.parentSampled !== void 0) return traceparentData.parentSampled ? safeMathRandom() * parsedSampleRate : parsedSampleRate + safeMathRandom() * (1 - parsedSampleRate);
+  else return safeMathRandom();
+}
+function shouldContinueTrace(client, baggageOrgId) {
+  const clientOrgId = extractOrgIdFromClient(client);
+  if (baggageOrgId && clientOrgId && baggageOrgId !== clientOrgId) {
+    DEBUG_BUILD && debug.log(`Won't continue trace because org IDs don't match (incoming baggage: ${baggageOrgId}, SDK options: ${clientOrgId})`);
+    return false;
+  }
+  if (client.getOptions().strictTraceContinuation || false) {
+    if (baggageOrgId && !clientOrgId || !baggageOrgId && clientOrgId) {
+      DEBUG_BUILD && debug.log(`Starting a new trace because strict trace continuation is enabled but one org ID is missing (incoming baggage: ${baggageOrgId}, Sentry client: ${clientOrgId})`);
+      return false;
+    }
+  }
+  return true;
+}
+var SCOPE_SPAN_FIELD = "span";
+function _setSpanForScope(scope, span) {
+  if (span) scope.refs[SCOPE_SPAN_FIELD] = makeWeakRef(span);
+  else delete scope.refs[SCOPE_SPAN_FIELD];
+}
+function _getSpanForScope(scope) {
+  return derefWeakRef(scope.refs[SCOPE_SPAN_FIELD]);
+}
+function spanToTransactionTraceContext(span) {
+  const { spanId: span_id, traceId: trace_id } = span.spanContext();
+  const { data, op, parent_span_id, status, origin, links } = spanToStaticSpanJSON(span);
+  return {
+    parent_span_id,
+    span_id,
+    trace_id,
+    data,
+    op,
+    status,
+    origin,
+    links
+  };
+}
+function spanToTraceContext(span) {
+  const { spanId, traceId: trace_id, isRemote } = span.spanContext();
+  const parent_span_id = isRemote ? spanId : spanToStaticSpanJSON(span).parent_span_id;
+  const scope = getCapturedScopesOnSpan(span).scope;
+  return {
+    parent_span_id,
+    span_id: isRemote ? scope?.getPropagationContext().propagationSpanId || generateSpanId() : spanId,
+    trace_id
+  };
+}
+function spanToTraceHeader(span) {
+  const { traceId, spanId } = span.spanContext();
+  return generateSentryTraceHeader(traceId, spanId, spanIsSampled(span));
+}
+function spanToTraceparentHeader(span) {
+  const { traceId, spanId } = span.spanContext();
+  return generateTraceparentHeader(traceId, spanId, spanIsSampled(span));
+}
+function convertSpanLinksForEnvelope(links) {
+  if (links && links.length > 0) return links.map(({ context: { spanId, traceId, traceFlags, ...restContext }, attributes }) => ({
+    span_id: spanId,
+    trace_id: traceId,
+    sampled: traceFlags === 1,
+    attributes,
+    ...restContext
+  }));
+  else return;
+}
+function getStreamedSpanLinks(links) {
+  if (links?.length) return links.map(({ context: { spanId, traceId, traceFlags }, attributes }) => ({
+    span_id: spanId,
+    trace_id: traceId,
+    sampled: traceFlags === 1,
+    attributes
+  }));
+  else return;
+}
+function spanTimeInputToSeconds(input2) {
+  if (typeof input2 === "number") return ensureTimestampInSeconds(input2);
+  if (Array.isArray(input2)) return input2[0] + input2[1] / 1e9;
+  if (input2 instanceof Date) return ensureTimestampInSeconds(input2.getTime());
+  return timestampInSeconds();
+}
+function ensureTimestampInSeconds(timestamp) {
+  return timestamp > 9999999999 ? timestamp / 1e3 : timestamp;
+}
+function otelTimeInputToSeconds(input2) {
+  if (typeof input2 !== "number") return spanTimeInputToSeconds(input2);
+  if (input2 < 1e12) return performanceTimeToSeconds(input2) ?? timestampInSeconds();
+  return input2 / 1e3;
+}
+function spanToStaticSpanJSON(span) {
+  if (spanIsSentrySpan(span)) return span.getStaticSpanJSON();
+  const { spanId: span_id, traceId: trace_id } = span.spanContext();
+  if (spanIsOpenTelemetrySdkTraceBaseSpan(span)) {
+    const { attributes, startTime, name, endTime, status, links } = span;
+    return {
+      span_id,
+      trace_id,
+      data: attributes,
+      description: name,
+      parent_span_id: getOtelParentSpanId(span),
+      start_timestamp: spanTimeInputToSeconds(startTime),
+      timestamp: spanTimeInputToSeconds(endTime) || void 0,
+      status: getStatusMessage(status),
+      op: attributes[Vb],
+      origin: attributes[Wb],
+      links: convertSpanLinksForEnvelope(links)
+    };
+  }
+  return {
+    span_id,
+    trace_id,
+    start_timestamp: 0,
+    status: "ok",
+    data: {}
+  };
+}
+function spanToJSON(span) {
+  if (spanIsSentrySpan(span)) return span.getSpanJSON();
+  const { spanId: span_id, traceId: trace_id } = span.spanContext();
+  if (spanIsOpenTelemetrySdkTraceBaseSpan(span)) {
+    const { attributes, startTime, name, endTime, status, links } = span;
+    return {
+      name,
+      span_id,
+      trace_id,
+      parent_span_id: getOtelParentSpanId(span),
+      start_timestamp: spanTimeInputToSeconds(startTime),
+      end_timestamp: spanTimeInputToSeconds(endTime) || void 0,
+      is_segment: spanIsSegment(span),
+      status: getSimpleStatus(status),
+      attributes: addStatusMessageAttribute(attributes, status),
+      links: getStreamedSpanLinks(links)
+    };
+  }
+  return {
+    span_id,
+    trace_id,
+    start_timestamp: 0,
+    name: "",
+    status: "ok",
+    is_segment: spanIsSegment(span),
+    attributes: {}
+  };
+}
+function getOtelParentSpanId(span) {
+  return "parentSpanId" in span ? span.parentSpanId : "parentSpanContext" in span ? span.parentSpanContext?.spanId : void 0;
+}
+function streamedSpanJsonToSerializedSpan(spanJson) {
+  return {
+    ...spanJson,
+    end_timestamp: spanJson.end_timestamp ?? spanJson.start_timestamp,
+    attributes: serializeAttributes(spanJson.attributes),
+    links: spanJson.links?.map((link) => ({
+      ...link,
+      attributes: serializeAttributes(link.attributes)
+    }))
+  };
+}
+function spanIsOpenTelemetrySdkTraceBaseSpan(span) {
+  const castSpan = span;
+  return !!castSpan.attributes && !!castSpan.startTime && !!castSpan.name && !!castSpan.endTime && !!castSpan.status;
+}
+function spanIsSentrySpan(span) {
+  return typeof span.getSpanJSON === "function";
+}
+function spanIsSampled(span) {
+  const { traceFlags } = span.spanContext();
+  return traceFlags === 1;
+}
+function getStatusMessage(status) {
+  if (!status || status.code === 0) return "ok";
+  if (status.code === 1) return "ok";
+  return status.message && isStatusErrorMessageValid(status.message) ? status.message : "internal_error";
+}
+function getSimpleStatus(status) {
+  return !status || status.code === 1 || status.code === 0 || status.message === "cancelled" ? "ok" : "error";
+}
+function addStatusMessageAttribute(attributes, status) {
+  const statusMessage = getSimpleStatus(status) === "error" ? status?.message : void 0;
+  return {
+    ...statusMessage && { [kg]: statusMessage },
+    ...attributes
+  };
+}
+var CHILD_SPANS_FIELD = "_sentryChildSpans";
+var ROOT_SPAN_FIELD = "_sentryRootSpan";
+function addChildSpanToSpan(span, childSpan) {
+  const rootSpan = span[ROOT_SPAN_FIELD] || span;
+  addNonEnumerableProperty(childSpan, ROOT_SPAN_FIELD, rootSpan);
+  childSpan.setAttribute(mg, void 0);
+  if (!spanIsSampled(span)) return;
+  if (!span.isRecording() && !rootSpan.isRecording()) return;
+  if (span[CHILD_SPANS_FIELD]) span[CHILD_SPANS_FIELD].add(childSpan);
+  else addNonEnumerableProperty(span, CHILD_SPANS_FIELD, /* @__PURE__ */ new Set([childSpan]));
+}
+function getSpanDescendants(span) {
+  const resultSet = /* @__PURE__ */ new Set();
+  function addSpanChildren(span2) {
+    if (resultSet.has(span2)) return;
+    else if (spanIsSampled(span2)) {
+      resultSet.add(span2);
+      const childSpans = span2[CHILD_SPANS_FIELD] ? Array.from(span2[CHILD_SPANS_FIELD]) : [];
+      for (const childSpan of childSpans) addSpanChildren(childSpan);
+    }
+  }
+  addSpanChildren(span);
+  return Array.from(resultSet);
+}
+var getRootSpan = INTERNAL_getSegmentSpan;
+function INTERNAL_getSegmentSpan(span) {
+  return span[ROOT_SPAN_FIELD] || span;
+}
+function spanIsSegment(span) {
+  return span === INTERNAL_getSegmentSpan(span);
+}
+function getActiveSpan(scope) {
+  const acs = getAsyncContextStrategy(getMainCarrier());
+  if (acs.getActiveSpan) return acs.getActiveSpan(scope);
+  return _getSpanForScope(scope || getCurrentScope());
+}
+function INTERNAL_setSegmentNameSourceIfSegment(span, source) {
+  if (spanIsSegment(span)) span.setAttribute(mg, source);
+}
+function hasSpansEnabled(maybeOptions) {
+  if (typeof __SENTRY_TRACING__ === "boolean" && !__SENTRY_TRACING__) return false;
+  const options = maybeOptions || getClient()?.getOptions();
+  return !!options && (options.tracesSampleRate != null || !!options.tracesSampler);
+}
+function logIgnoredSpan(droppedSpan) {
+  debug.log(`Ignoring span ${droppedSpan.op} - ${droppedSpan.description} because it matches \`ignoreSpans\`.`);
+}
+function shouldIgnoreSpan(span, ignoreSpans) {
+  if (!ignoreSpans?.length) return false;
+  for (const pattern2 of ignoreSpans) {
+    if (isStringOrRegExp(pattern2)) {
+      if (span.description && isMatchingPattern(span.description, pattern2)) {
+        DEBUG_BUILD && logIgnoredSpan(span);
+        return true;
+      }
+      continue;
+    }
+    const hasAttributes = !!pattern2.attributes && Object.keys(pattern2.attributes).length > 0;
+    if (!pattern2.name && !pattern2.op && !hasAttributes) continue;
+    const nameMatches = pattern2.name ? span.description && isMatchingPattern(span.description, pattern2.name) : true;
+    const opMatches = pattern2.op ? span.op && isMatchingPattern(span.op, pattern2.op) : true;
+    const attrsMatch = pattern2.attributes ? Object.entries(pattern2.attributes).every(([key, valuePattern]) => _matchesAttributeValue(span.attributes?.[key], valuePattern)) : true;
+    if (nameMatches && opMatches && attrsMatch) {
+      DEBUG_BUILD && logIgnoredSpan(span);
+      return true;
+    }
+  }
+  return false;
+}
+function _matchesAttributeValue(actual, pat) {
+  if (typeof actual === "string" && (typeof pat === "string" || pat instanceof RegExp)) return isMatchingPattern(actual, pat);
+  if (Array.isArray(actual) && Array.isArray(pat)) return actual.length === pat.length && actual.every((v, i) => v === pat[i]);
+  return actual === pat;
+}
+function reparentChildSpans(spans, dropSpan) {
+  const droppedSpanParentId = dropSpan.parent_span_id;
+  const droppedSpanId = dropSpan.span_id;
+  if (!droppedSpanParentId) return;
+  for (const span of spans) if (span.parent_span_id === droppedSpanId) span.parent_span_id = droppedSpanParentId;
+}
+function isStringOrRegExp(value) {
+  return typeof value === "string" || value instanceof RegExp;
+}
+var installedIntegrations = [];
+function filterDuplicates(integrations) {
+  const integrationsByName = {};
+  integrations.forEach((currentInstance) => {
+    const { name } = currentInstance;
+    const existingInstance = integrationsByName[name];
+    if (existingInstance && !existingInstance.isDefaultInstance && currentInstance.isDefaultInstance) return;
+    integrationsByName[name] = currentInstance;
+  });
+  return Object.values(integrationsByName);
+}
+function getIntegrationsToSetup(options) {
+  const defaultIntegrations = options.defaultIntegrations || [];
+  const userIntegrations = options.integrations;
+  defaultIntegrations.forEach((integration) => {
+    integration.isDefaultInstance = true;
+  });
+  let integrations;
+  if (Array.isArray(userIntegrations)) integrations = [...defaultIntegrations, ...userIntegrations];
+  else if (typeof userIntegrations === "function") {
+    const resolvedUserIntegrations = userIntegrations(defaultIntegrations);
+    integrations = Array.isArray(resolvedUserIntegrations) ? resolvedUserIntegrations : [resolvedUserIntegrations];
+  } else integrations = defaultIntegrations;
+  return filterDuplicates(integrations);
+}
+function setupIntegrations(client, integrations) {
+  const integrationIndex = {};
+  integrations.forEach((integration) => {
+    if (integration?.beforeSetup) integration.beforeSetup(client);
+  });
+  integrations.forEach((integration) => {
+    if (integration) setupIntegration(client, integration, integrationIndex);
+  });
+  return integrationIndex;
+}
+function afterSetupIntegrations(client, integrations) {
+  for (const integration of integrations) if (integration?.afterAllSetup) integration.afterAllSetup(client);
+}
+function setupIntegration(client, integration, integrationIndex) {
+  if (integrationIndex[integration.name]) {
+    DEBUG_BUILD && debug.log(`Integration skipped because it was already installed: ${integration.name}`);
+    return;
+  }
+  integrationIndex[integration.name] = integration;
+  if (!installedIntegrations.includes(integration.name) && typeof integration.setupOnce === "function") {
+    integration.setupOnce();
+    installedIntegrations.push(integration.name);
+  }
+  if (integration.setup && typeof integration.setup === "function") integration.setup(client);
+  if (typeof integration.preprocessEvent === "function") {
+    const callback = integration.preprocessEvent.bind(integration);
+    client.on("preprocessEvent", (event, hint) => callback(event, hint, client));
+  }
+  if (typeof integration.processEvent === "function") {
+    const callback = integration.processEvent.bind(integration);
+    const processor = Object.assign((event, hint) => callback(event, hint, client), { id: integration.name });
+    client.addEventProcessor(processor);
+  }
+  ["processSpan", "processSegmentSpan"].forEach((hook) => {
+    const callback = integration[hook];
+    if (typeof callback === "function") client.on(hook, (span) => callback.call(integration, span, client));
+  });
+  DEBUG_BUILD && debug.log(`Integration installed: ${integration.name}`);
+}
+// @__NO_SIDE_EFFECTS__
+function defineIntegration(fn, config2) {
+  return (...args) => {
+    const options = isPlainObject2(args[0]) ? { ...args[0] } : args[0];
+    const integration = fn(...args);
+    integration._options = options;
+    integration._libraryOptions = config2?.libraryOptions;
+    return integration;
+  };
+}
+var DEFAULT_ENVIRONMENT = "production";
+var NON_RECORDING_SPAN_FIELD = /* @__PURE__ */ Symbol.for("sentry.nonRecordingSpan");
+var SentryNonRecordingSpan = class {
+  constructor(spanContext = {}) {
+    this._traceId = spanContext.traceId || generateTraceId();
+    this._spanId = spanContext.spanId || generateSpanId();
+    this.dropReason = spanContext.dropReason;
+    addNonEnumerableProperty(this, NON_RECORDING_SPAN_FIELD, true);
+  }
+  /** @inheritdoc */
+  spanContext() {
+    return {
+      spanId: this._spanId,
+      traceId: this._traceId,
+      traceFlags: 0
+    };
+  }
+  /** @inheritdoc */
+  end(_timestamp) {
+  }
+  /** @inheritdoc */
+  setAttribute(_key, _value) {
+    return this;
+  }
+  /** @inheritdoc */
+  setAttributes(_values) {
+    return this;
+  }
+  /** @inheritdoc */
+  setStatus(_status) {
+    return this;
+  }
+  /** @inheritdoc */
+  updateName(_name) {
+    return this;
+  }
+  /** @inheritdoc */
+  isRecording() {
+    return false;
+  }
+  /** @inheritdoc */
+  addEvent(_name, _attributesOrStartTime, _startTime) {
+    return this;
+  }
+  /** @inheritDoc */
+  addLink(_link) {
+    return this;
+  }
+  /** @inheritDoc */
+  addLinks(_links) {
+    return this;
+  }
+  /**
+  * This should generally not be used,
+  * but we need it for being compliant with the OTEL Span interface.
+  *
+  * @hidden
+  * @internal
+  */
+  recordException(_exception, _time) {
+  }
+};
+function spanIsNonRecordingSpan(span) {
+  return !!span && span[NON_RECORDING_SPAN_FIELD] === true;
+}
+var FROZEN_DSC_FIELD = "_frozenDsc";
+function freezeDscOnSpan(span, dsc) {
+  addNonEnumerableProperty(span, FROZEN_DSC_FIELD, dsc);
+}
+function getDynamicSamplingContextFromClient(trace_id, client) {
+  const options = client.getOptions();
+  const { publicKey: public_key } = client.getDsn() || {};
+  const dsc = {
+    environment: options.environment || "production",
+    release: options.release,
+    public_key,
+    trace_id,
+    org_id: extractOrgIdFromClient(client)
+  };
+  client.emit("createDsc", dsc);
+  return dsc;
+}
+function getDynamicSamplingContextFromScope(client, scope) {
+  if (getExternalPropagationContext()) return;
+  const propagationContext = scope.getPropagationContext();
+  return propagationContext.dsc || getDynamicSamplingContextFromClient(propagationContext.traceId, client);
+}
+function getDynamicSamplingContextFromSpan(span) {
+  const client = getClient();
+  if (!client) return {};
+  const rootSpan = getRootSpan(span);
+  const rootSpanJson = spanToStaticSpanJSON(rootSpan);
+  const rootSpanAttributes = rootSpanJson.data;
+  const traceState = rootSpan.spanContext().traceState;
+  const rootSpanSampleRate = traceState?.get("sentry.sample_rate") ?? rootSpanAttributes["sentry.sample_rate"] ?? rootSpanAttributes["sentry.previous_trace_sample_rate"];
+  function applyLocalSampleRateToDsc(dsc2) {
+    if (typeof rootSpanSampleRate === "number" || typeof rootSpanSampleRate === "string") dsc2.sample_rate = `${rootSpanSampleRate}`;
+    return dsc2;
+  }
+  const frozenDsc = rootSpan[FROZEN_DSC_FIELD];
+  if (frozenDsc) return applyLocalSampleRateToDsc(frozenDsc);
+  const isNonRecordingRoot = spanIsNonRecordingSpan(rootSpan);
+  const isIgnoredRoot = isNonRecordingRoot && rootSpan.dropReason === "ignored";
+  if (isNonRecordingRoot && (!hasSpansEnabled(client.getOptions()) || isIgnoredRoot)) {
+    const capturedScope = getCapturedScopesOnSpan(rootSpan).scope;
+    const scopeDsc = capturedScope && getDynamicSamplingContextFromScope(client, capturedScope);
+    if (scopeDsc) {
+      const dsc2 = { ...scopeDsc };
+      if (isIgnoredRoot) dsc2.sampled = "false";
+      return applyLocalSampleRateToDsc(dsc2);
+    }
+  }
+  const traceStateDsc = traceState?.get("sentry.dsc");
+  const dscOnTraceState = traceStateDsc && baggageHeaderToDynamicSamplingContext(traceStateDsc);
+  if (dscOnTraceState) return applyLocalSampleRateToDsc(dscOnTraceState);
+  const dsc = getDynamicSamplingContextFromClient(span.spanContext().traceId, client);
+  const source = rootSpanAttributes[mg];
+  const name = rootSpanJson.description;
+  if (source !== "url" && name) dsc.transaction = name;
+  if (hasSpansEnabled()) {
+    const propagationContext = getCapturedScopesOnSpan(rootSpan).scope?.getPropagationContext();
+    const sampled = spanIsSampled(rootSpan);
+    dsc.sampled = String(sampled);
+    dsc.sample_rand = traceState?.get("sentry.sample_rand") ?? propagationContext?.sampleRand.toString();
+    if (rootSpanSampleRate == null && typeof propagationContext?.sampled === "boolean") dsc.sample_rate = sampled ? "1" : "0";
+  }
+  applyLocalSampleRateToDsc(dsc);
+  client.emit("createDsc", dsc, rootSpan);
+  return dsc;
+}
+function applyScopeDataToEvent(event, data) {
+  const { fingerprint, breadcrumbs, sdkProcessingMetadata } = data;
+  applyDataToEvent(event, data);
+  applyFingerprintToEvent(event, fingerprint);
+  applyBreadcrumbsToEvent(event, breadcrumbs);
+  applySdkMetadataToEvent(event, sdkProcessingMetadata);
+}
+function mergeScopeData(data, mergeData) {
+  const { extra, tags, attributes, user, contexts, level, sdkProcessingMetadata, breadcrumbs, fingerprint, eventProcessors, attachments, propagationContext, transactionName } = mergeData;
+  mergeAndOverwriteScopeData(data, "extra", extra);
+  mergeAndOverwriteScopeData(data, "tags", tags);
+  mergeAndOverwriteScopeData(data, "attributes", attributes);
+  mergeAndOverwriteScopeData(data, "user", user);
+  mergeAndOverwriteScopeData(data, "contexts", contexts);
+  data.sdkProcessingMetadata = merge2(data.sdkProcessingMetadata, sdkProcessingMetadata, 2);
+  if (level) data.level = level;
+  if (transactionName) data.transactionName = transactionName;
+  if (breadcrumbs.length) data.breadcrumbs = [...data.breadcrumbs, ...breadcrumbs];
+  if (fingerprint.length) data.fingerprint = [...data.fingerprint, ...fingerprint];
+  if (eventProcessors.length) data.eventProcessors = [...data.eventProcessors, ...eventProcessors];
+  if (attachments.length) data.attachments = [...data.attachments, ...attachments];
+  data.propagationContext = {
+    ...data.propagationContext,
+    ...propagationContext
+  };
+}
+function mergeAndOverwriteScopeData(data, prop, mergeVal) {
+  data[prop] = merge2(data[prop], mergeVal, 1);
+}
+function getCombinedScopeData(isolationScope, currentScope) {
+  const scopeData = getGlobalScope().getScopeData();
+  isolationScope && mergeScopeData(scopeData, isolationScope.getScopeData());
+  currentScope && mergeScopeData(scopeData, currentScope.getScopeData());
+  return scopeData;
+}
+function applyDataToEvent(event, data) {
+  const { extra, tags, user, contexts, level, transactionName } = data;
+  if (Object.keys(extra).length) event.extra = {
+    ...extra,
+    ...event.extra
+  };
+  if (Object.keys(tags).length) event.tags = {
+    ...tags,
+    ...event.tags
+  };
+  if (Object.keys(user).length) event.user = {
+    ...user,
+    ...event.user
+  };
+  if (Object.keys(contexts).length) event.contexts = {
+    ...contexts,
+    ...event.contexts
+  };
+  if (level) event.level = level;
+  if (transactionName && event.type !== "transaction") event.transaction = transactionName;
+}
+function applyBreadcrumbsToEvent(event, breadcrumbs) {
+  const mergedBreadcrumbs = [...event.breadcrumbs || [], ...breadcrumbs];
+  event.breadcrumbs = mergedBreadcrumbs.length ? mergedBreadcrumbs : void 0;
+}
+function applySdkMetadataToEvent(event, sdkProcessingMetadata) {
+  event.sdkProcessingMetadata = {
+    ...event.sdkProcessingMetadata,
+    ...sdkProcessingMetadata
+  };
+}
+function applySpanToEvent(event, span) {
+  event.contexts = {
+    trace: spanToTraceContext(span),
+    ...event.contexts
+  };
+  event.sdkProcessingMetadata = {
+    dynamicSamplingContext: getDynamicSamplingContextFromSpan(span),
+    ...event.sdkProcessingMetadata
+  };
+  const transactionName = spanToStaticSpanJSON(getRootSpan(span)).description;
+  if (transactionName && !event.transaction && event.type === "transaction") event.transaction = transactionName;
+}
+function applyFingerprintToEvent(event, fingerprint) {
+  event.fingerprint = event.fingerprint ? Array.isArray(event.fingerprint) ? event.fingerprint : [event.fingerprint] : [];
+  if (fingerprint) event.fingerprint = event.fingerprint.concat(fingerprint);
+  if (!event.fingerprint.length) delete event.fingerprint;
+}
+function safeCallback(message, fn, fallback) {
+  let result;
+  try {
+    result = fn();
+  } catch (error63) {
+    return recover(message, error63, fallback);
+  }
+  if (isThenable(result)) return result.then(void 0, (error63) => recover(message, error63, fallback));
+  return result;
+}
+function recover(message, error63, fallback) {
+  DEBUG_BUILD && debug.error(message, error63);
+  return fallback(error63);
+}
+function isStaticBeforeSendSpanCallback(callback) {
+  return !!callback && typeof callback === "function" && "_static" in callback && !!callback._static;
+}
+function applyBeforeSendSpanCallback(span, beforeSendSpan) {
+  return safeCallback(DEBUG_BUILD ? "The `beforeSendSpan` callback threw an error, sending the span unmodified:" : "", () => beforeSendSpan(span), () => span) || span;
+}
+function spanJsonToSerializedStreamedSpan(span) {
+  return streamedSpanJsonToSerializedSpan({
+    trace_id: span.trace_id,
+    span_id: span.span_id,
+    parent_span_id: span.parent_span_id,
+    name: span.description || "",
+    start_timestamp: span.start_timestamp,
+    end_timestamp: span.timestamp,
+    status: !span.status || span.status === "ok" || span.status === "cancelled" ? "ok" : "error",
+    is_segment: false,
+    attributes: { ...span.data },
+    links: span.links
+  });
+}
+function scopeContextsToSpanAttributes(contexts) {
+  const attrs = {};
+  const { response, profile, cloud_resource, culture, state } = contexts;
+  if (response) {
+    if (response.status_code != null) attrs[Ml] = response.status_code;
+    if (response.body_size != null) attrs[wl] = response.body_size;
+  }
+  if (profile) {
+    if (profile.profile_id) attrs[Xb] = profile.profile_id;
+    if (profile.profiler_id) attrs[Jb] = profile.profiler_id;
+  }
+  if (cloud_resource) {
+    for (const [key, value] of Object.entries(cloud_resource)) if (value != null) attrs[key] = value;
+  }
+  if (culture) {
+    if (culture.locale) attrs[Ca] = culture.locale;
+    if (culture.timezone) attrs[qa] = culture.timezone;
+  }
+  if (state?.state && typeof state.state.type === "string") attrs[ey] = state.state.type;
+  const angular = contexts["angular"];
+  if (angular) {
+    const version4 = angular["version"];
+    if (typeof version4 === "string" || typeof version4 === "number") attrs[Q] = version4;
+  }
+  const react = contexts["react"];
+  if (react) {
+    const version4 = react["version"];
+    if (typeof version4 === "string" || typeof version4 === "number") attrs[tm] = version4;
+  }
+  return attrs;
+}
+function captureSpan(span, client) {
+  const spanJSON = spanToJSON(span);
+  if (spanJSON.attributes) delete spanJSON.attributes[SEMANTIC_ATTRIBUTE_SENTRY_CUSTOM_SPAN_NAME];
+  const segmentSpan = INTERNAL_getSegmentSpan(span);
+  const serializedSegmentSpan = spanToJSON(segmentSpan);
+  const { isolationScope: spanIsolationScope, scope: spanScope } = getCapturedScopesOnSpan(span);
+  const finalScopeData = getCombinedScopeData(spanIsolationScope, spanScope);
+  applyCommonSpanAttributes(spanJSON, serializedSegmentSpan, client, finalScopeData);
+  client.emit("preprocessSpan", spanJSON);
+  if (spanJSON.is_segment) {
+    freezeDscOnSpan(segmentSpan, getDynamicSamplingContextFromSpan(segmentSpan));
+    applyScopeToSegmentSpan(spanJSON, finalScopeData);
+    applySdkMetadataToSegmentSpan(spanJSON, client);
+    client.emit("processSegmentSpan", spanJSON);
+  }
+  client.emit("processSpan", spanJSON);
+  const { beforeSendSpan, traceLifecycle } = client.getOptions();
+  return {
+    ...streamedSpanJsonToSerializedSpan(traceLifecycle !== "static" && beforeSendSpan && !isStaticBeforeSendSpanCallback(beforeSendSpan) ? applyBeforeSendSpanCallback(spanJSON, beforeSendSpan) : spanJSON),
+    _segmentSpan: segmentSpan,
+    _segmentNameAtCapture: serializedSegmentSpan.name
+  };
+}
+function applyScopeToSegmentSpan(segmentSpanJSON, scopeData) {
+  safeSetSpanJSONAttributes(segmentSpanJSON, scopeContextsToSpanAttributes(scopeData.contexts));
+}
+function safeSetSpanJSONAttributes(spanJSON, newAttributes) {
+  const originalAttributes = spanJSON.attributes ?? (spanJSON.attributes = {});
+  Object.entries(newAttributes).forEach(([key, value]) => {
+    if (value != null && !(key in originalAttributes)) originalAttributes[key] = value;
+  });
+}
+function applySdkMetadataToSegmentSpan(segmentSpanJSON, client) {
+  const integrationNames = client.getIntegrationNames();
+  if (!integrationNames.length) return;
+  safeSetSpanJSONAttributes(segmentSpanJSON, { [og]: integrationNames });
+}
+function commonSpanAttributes(serializedSegmentSpan, client, scopeData, includeScopeAttributes = true) {
+  const sdk = client.getSdkMetadata();
+  const { release: release2, environment } = client.getOptions();
+  return {
+    [wg]: "stream",
+    [ug]: serializedSegmentSpan.name,
+    [cg]: serializedSegmentSpan.span_id,
+    [lg]: sdk?.sdk?.name,
+    [pg]: sdk?.sdk?.version,
+    [eg]: release2,
+    [ub]: environment || "production",
+    [m_]: scopeData.user?.id,
+    [r_]: scopeData.user?.email,
+    [b_]: scopeData.user?.ip_address,
+    [g_]: scopeData.user?.username,
+    ...includeScopeAttributes ? scopeData.attributes : void 0
+  };
+}
+function applyCommonSpanAttributes(spanJSON, serializedSegmentSpan, client, scopeData) {
+  safeSetSpanJSONAttributes(spanJSON, commonSpanAttributes(serializedSegmentSpan, client, scopeData));
+}
+function captureStandaloneSpanWithStaticCallback(span, client, beforeSendSpan) {
+  const spanJSON = spanToStaticSpanJSON(span);
+  const serializedSegmentSpan = spanToJSON(INTERNAL_getSegmentSpan(span));
+  const { isolationScope: spanIsolationScope, scope: spanScope } = getCapturedScopesOnSpan(span);
+  const commonAttributes = commonSpanAttributes(serializedSegmentSpan, client, getCombinedScopeData(spanIsolationScope, spanScope), false);
+  Object.entries(commonAttributes).forEach(([key, value]) => {
+    if (value != null && !(key in spanJSON.data)) spanJSON.data[key] = value;
+  });
+  return spanJsonToSerializedStreamedSpan(applyBeforeSendSpanCallback(spanJSON, beforeSendSpan));
+}
+function hasSpanStreamingEnabled(client) {
+  return client.getOptions().traceLifecycle === "stream";
+}
+function safeUnref(timer) {
+  if (typeof timer === "object" && typeof timer.unref === "function") timer.unref();
+  return timer;
+}
+function encodeUTF8(input2) {
+  const carrier = getSentryCarrier(GLOBAL_OBJ);
+  return carrier.encodePolyfill ? carrier.encodePolyfill(input2) : new TextEncoder().encode(input2);
+}
+function createEnvelope(headers, items = []) {
+  return [headers, items];
+}
+function addItemToEnvelope(envelope, newItem) {
+  const [headers, items] = envelope;
+  return [headers, [...items, newItem]];
+}
+function forEachEnvelopeItem(envelope, callback) {
+  const envelopeItems = envelope[1];
+  for (const envelopeItem of envelopeItems) if (callback(envelopeItem, envelopeItem[0].type)) return true;
+  return false;
+}
+function envelopeContainsItemType(envelope, types) {
+  return forEachEnvelopeItem(envelope, (_, type) => types.includes(type));
+}
+function serializeEnvelope(envelope) {
+  const [envHeaders, items] = envelope;
+  let parts = JSON.stringify(envHeaders);
+  function append(next) {
+    if (typeof parts === "string") parts = typeof next === "string" ? parts + next : [encodeUTF8(parts), next];
+    else parts.push(typeof next === "string" ? encodeUTF8(next) : next);
+  }
+  for (const item of items) {
+    const [itemHeaders, payload] = item;
+    append(`
+${JSON.stringify(itemHeaders)}
+`);
+    if (typeof payload === "string" || payload instanceof Uint8Array) append(payload);
+    else {
+      let stringifiedPayload;
+      try {
+        stringifiedPayload = JSON.stringify(payload);
+      } catch {
+        stringifiedPayload = JSON.stringify(normalize(payload));
+      }
+      append(stringifiedPayload);
+    }
+  }
+  return typeof parts === "string" ? parts : concatBuffers(parts);
+}
+function concatBuffers(buffers) {
+  const totalLength = buffers.reduce((acc, buf) => acc + buf.length, 0);
+  const merged = new Uint8Array(totalLength);
+  let offset = 0;
+  for (const buffer of buffers) {
+    merged.set(buffer, offset);
+    offset += buffer.length;
+  }
+  return merged;
+}
+function createAttachmentEnvelopeItem(attachment) {
+  const buffer = typeof attachment.data === "string" ? encodeUTF8(attachment.data) : attachment.data;
+  return [{
+    type: "attachment",
+    length: buffer.length,
+    filename: attachment.filename,
+    content_type: attachment.contentType,
+    attachment_type: attachment.attachmentType
+  }, buffer];
+}
+var DATA_CATEGORY_OVERRIDES = {
+  sessions: "session",
+  event: "error",
+  client_report: "internal",
+  user_report: "default",
+  replay_event: "replay",
+  replay_recording: "replay",
+  check_in: "monitor",
+  raw_security: "security",
+  log: "log_item",
+  metric: "trace_metric"
+};
+function _isOverriddenType(type) {
+  return type in DATA_CATEGORY_OVERRIDES;
+}
+function envelopeItemTypeToDataCategory(type) {
+  return _isOverriddenType(type) ? DATA_CATEGORY_OVERRIDES[type] : type;
+}
+function getSdkMetadataForEnvelopeHeader(metadataOrEvent) {
+  if (!metadataOrEvent?.sdk) return;
+  const { name, version: version4 } = metadataOrEvent.sdk;
+  return {
+    name,
+    version: version4
+  };
+}
+function createEventEnvelopeHeaders(event, sdkInfo, tunnel, dsn) {
+  const dynamicSamplingContext = event.sdkProcessingMetadata?.dynamicSamplingContext;
+  return {
+    event_id: event.event_id,
+    sent_at: new Date(safeDateNow()).toISOString(),
+    ...sdkInfo && { sdk: sdkInfo },
+    ...!!tunnel && dsn && { dsn: dsnToString(dsn) },
+    ...dynamicSamplingContext && { trace: dynamicSamplingContext }
+  };
+}
+function getDataCategoryByType(type) {
+  return type === "replay_event" ? "replay" : type || "error";
+}
+function isBrowserBundle() {
+  return typeof __SENTRY_BROWSER_BUNDLE__ !== "undefined" && !!__SENTRY_BROWSER_BUNDLE__;
+}
+function isNodeEnv() {
+  return !isBrowserBundle() && Object.prototype.toString.call(typeof process !== "undefined" ? process : 0) === "[object process]";
+}
+function isBrowser() {
+  return typeof window !== "undefined" && (!isNodeEnv() || isElectronNodeRenderer());
+}
+function isElectronNodeRenderer() {
+  return GLOBAL_OBJ.process?.type === "renderer";
+}
+function createStreamedSpanEnvelope(serializedSpans, dsc, client) {
+  const options = client.getOptions();
+  const dsn = client.getDsn();
+  const tunnel = options.tunnel;
+  const sdk = getSdkMetadataForEnvelopeHeader(options._metadata);
+  return createEnvelope({
+    sent_at: new Date(safeDateNow()).toISOString(),
+    ...dscHasRequiredProps(dsc) && { trace: dsc },
+    ...sdk && { sdk },
+    ...!!tunnel && dsn && { dsn: dsnToString(dsn) }
+  }, [createSpanContainerItem(serializedSpans, client)]);
+}
+function createSpanContainerItem(serializedSpans, client) {
+  const inferSetting = client.getDataCollectionOptions().userInfo ? "auto" : "never";
+  return [{
+    type: "span",
+    item_count: serializedSpans.length,
+    content_type: "application/vnd.sentry.items.span.v2+json"
+  }, {
+    version: 2,
+    ingest_settings: isBrowser() ? {
+      infer_ip: inferSetting,
+      infer_user_agent: inferSetting
+    } : void 0,
+    items: serializedSpans
+  }];
+}
+function dscHasRequiredProps(dsc) {
+  return !!dsc.trace_id && !!dsc.public_key;
+}
+function estimateSerializedSpanSizeInBytes(span) {
+  let weight = 156;
+  weight += span.name.length * 2;
+  weight += estimateTypedAttributesSizeInBytes(span.attributes);
+  if (span.links && span.links.length > 0) {
+    const attributes = span.links[0]?.attributes;
+    const linkWeight = 100 + (attributes ? estimateTypedAttributesSizeInBytes(attributes) : 0);
+    weight += linkWeight * span.links.length;
+  }
+  return weight;
+}
+var MAX_SPANS_PER_ENVELOPE = 1e3;
+var MAX_TRACE_WEIGHT_IN_BYTES = 5e6;
+var SpanBuffer = class {
+  constructor(client, options) {
+    this._traceBuckets = /* @__PURE__ */ new Map();
+    this._client = client;
+    const { maxSpanLimit, flushInterval, maxTraceWeightInBytes } = options ?? {};
+    this._maxSpanLimit = maxSpanLimit && maxSpanLimit > 0 && maxSpanLimit <= MAX_SPANS_PER_ENVELOPE ? maxSpanLimit : MAX_SPANS_PER_ENVELOPE;
+    this._flushInterval = flushInterval && flushInterval > 0 ? flushInterval : 5e3;
+    this._maxTraceWeight = maxTraceWeightInBytes && maxTraceWeightInBytes > 0 ? maxTraceWeightInBytes : MAX_TRACE_WEIGHT_IN_BYTES;
+    this._client.on("flush", () => {
+      this.drain();
+    });
+    this._client.on("close", () => {
+      this._traceBuckets.forEach((bucket) => {
+        clearTimeout(bucket.timeout);
+      });
+      this._traceBuckets.clear();
+    });
+  }
+  /**
+  * Add a span to the buffer.
+  */
+  add(spanJSON) {
+    const traceId = spanJSON.trace_id;
+    let bucket = this._traceBuckets.get(traceId);
+    if (!bucket) {
+      bucket = {
+        spans: /* @__PURE__ */ new Set(),
+        size: 0,
+        timeout: safeUnref(setTimeout(() => {
+          this.flush(traceId);
+        }, this._flushInterval))
+      };
+      this._traceBuckets.set(traceId, bucket);
+    }
+    bucket.spans.add(spanJSON);
+    bucket.size += estimateSerializedSpanSizeInBytes(spanJSON);
+    if (bucket.spans.size >= this._maxSpanLimit || bucket.size >= this._maxTraceWeight) this.flush(traceId);
+  }
+  /**
+  * Drain and flush all buffered traces.
+  */
+  drain() {
+    if (!this._traceBuckets.size) return;
+    DEBUG_BUILD && debug.log(`Flushing span tree map with ${this._traceBuckets.size} traces`);
+    this._traceBuckets.forEach((_, traceId) => {
+      this.flush(traceId);
+    });
+  }
+  /**
+  * Flush spans of a specific trace.
+  * In contrast to {@link SpanBuffer.drain}, this method does not flush all traces, but only the one with the given traceId.
+  */
+  flush(traceId) {
+    const bucket = this._traceBuckets.get(traceId);
+    if (!bucket) return;
+    if (!bucket.spans.size) {
+      this._removeTrace(traceId);
+      return;
+    }
+    const spans = Array.from(bucket.spans);
+    const segmentSpan = spans[0]?._segmentSpan;
+    if (!segmentSpan) {
+      DEBUG_BUILD && debug.warn("No segment span reference found on span JSON, cannot compute DSC");
+      this._removeTrace(traceId);
+      return;
+    }
+    const dsc = getDynamicSamplingContextFromSpan(segmentSpan);
+    freezeDscOnSpan(segmentSpan, dsc);
+    const currentSegmentNames = /* @__PURE__ */ new Map();
+    const getCurrentSegmentName = (span) => {
+      let name = currentSegmentNames.get(span);
+      if (name === void 0) {
+        name = spanToJSON(span).name;
+        currentSegmentNames.set(span, name);
+      }
+      return name;
+    };
+    const cleanedSpans = spans.map((spanJSON) => {
+      const { _segmentSpan, _segmentNameAtCapture, ...cleanSpanJSON } = spanJSON;
+      refreshSegmentName(cleanSpanJSON, _segmentNameAtCapture, () => getCurrentSegmentName(_segmentSpan));
+      return cleanSpanJSON;
+    });
+    const envelope = createStreamedSpanEnvelope(cleanedSpans, dsc, this._client);
+    DEBUG_BUILD && debug.log(`Sending span envelope for trace ${traceId} with ${cleanedSpans.length} spans`);
+    this._client.sendEnvelope(envelope).then(null, (reason) => {
+      DEBUG_BUILD && debug.error("Error while sending streamed span envelope:", reason);
+    });
+    this._removeTrace(traceId);
+  }
+  _removeTrace(traceId) {
+    const bucket = this._traceBuckets.get(traceId);
+    if (bucket) clearTimeout(bucket.timeout);
+    this._traceBuckets.delete(traceId);
+  }
+};
+function refreshSegmentName(spanJSON, segmentNameAtCapture, getCurrentSegmentName) {
+  const segmentNameAttribute = spanJSON.attributes[ug];
+  if (segmentNameAtCapture === void 0 || segmentNameAttribute?.value !== segmentNameAtCapture) return;
+  const currentSegmentName = getCurrentSegmentName();
+  if (currentSegmentName !== segmentNameAtCapture) spanJSON.attributes[ug] = {
+    ...segmentNameAttribute,
+    value: currentSegmentName
+  };
+}
+var INTEGRATION_NAME = "SpanStreaming";
+var spanStreamingIntegration = /* @__PURE__ */ defineIntegration((options = {}) => {
+  const flushOnSegmentEnd = options.flushOnSegmentEnd ?? true;
+  return {
+    name: INTEGRATION_NAME,
+    setup(client) {
+      if (!hasSpanStreamingEnabled(client)) {
+        DEBUG_BUILD && debug.log(`[SpanStreaming] \`traceLifecycle\` is "static", skipping setup.`);
+        return;
+      }
+      const buffer = new SpanBuffer(client);
+      client.on("afterSpanEnd", (span) => {
+        if (!spanIsSampled(span)) return;
+        buffer.add(captureSpan(span, client));
+      });
+      client.on("flushTraceSpans", (traceId) => {
+        buffer.flush(traceId);
+      });
+      if (flushOnSegmentEnd) client.on("afterSegmentSpanEnd", (segmentSpan) => {
+        const traceId = segmentSpan.spanContext().traceId;
+        safeUnref(setTimeout(() => {
+          buffer.flush(traceId);
+        }, 500));
+      });
+    }
+  };
+});
+var escapedSpanTraceContexts = /* @__PURE__ */ new WeakMap();
+function toWeakMapKey(error63) {
+  return isPrimitive(error63) ? void 0 : error63;
+}
+function applyEscapedErrorSpanToEvent(event, hint, scope) {
+  const key = toWeakMapKey(hint.originalException);
+  const traceContext = key && escapedSpanTraceContexts.get(key);
+  if (!traceContext) return;
+  const eventTraceContext = event.contexts?.trace;
+  if ((eventTraceContext?.trace_id ?? (scope && getTraceContextFromScope(scope).trace_id)) !== traceContext.trace_id) return;
+  event.contexts = {
+    ...event.contexts,
+    trace: {
+      ...eventTraceContext,
+      ...traceContext
+    }
+  };
+}
+function logSpanStart(span) {
+  if (!DEBUG_BUILD) return;
+  const { description = "< unknown name >", op = "< unknown op >", parent_span_id: parentSpanId } = spanToStaticSpanJSON(span);
+  const { spanId } = span.spanContext();
+  const sampled = spanIsSampled(span);
+  const rootSpan = getRootSpan(span);
+  const isRootSpan = rootSpan === span;
+  const header = `[Tracing] Starting ${sampled ? "sampled" : "unsampled"} ${isRootSpan ? "root " : ""}span`;
+  const infoParts = [
+    `op: ${op}`,
+    `name: ${description}`,
+    `ID: ${spanId}`
+  ];
+  if (parentSpanId) infoParts.push(`parent ID: ${parentSpanId}`);
+  if (!isRootSpan) {
+    const { op: op2, description: description2 } = spanToStaticSpanJSON(rootSpan);
+    infoParts.push(`root ID: ${rootSpan.spanContext().spanId}`);
+    if (op2) infoParts.push(`root op: ${op2}`);
+    if (description2) infoParts.push(`root description: ${description2}`);
+  }
+  debug.log(`${header}
+  ${infoParts.join("\n  ")}`);
+}
+function logSpanEnd(span) {
+  if (!DEBUG_BUILD) return;
+  const { description = "< unknown name >", op = "< unknown op >" } = spanToStaticSpanJSON(span);
+  const { spanId } = span.spanContext();
+  const msg = `[Tracing] Finishing "${op}" ${getRootSpan(span) === span ? "root " : ""}span "${description}" with ID ${spanId}`;
+  debug.log(msg);
+}
+function sampleSpan(options, samplingContext, sampleRand) {
+  if (!hasSpansEnabled(options)) return [false];
+  const resolved = resolveSampleRate(options, samplingContext);
+  if (!resolved) return [
+    false,
+    void 0,
+    void 0,
+    "callback_error"
+  ];
+  const [sampleRate, localSampleRateWasApplied] = resolved;
+  const parsedSampleRate = parseSampleRate(sampleRate);
+  if (parsedSampleRate === void 0) {
+    DEBUG_BUILD && debug.warn(`[Tracing] Discarding root span because of invalid sample rate. Sample rate must be a boolean or a number between 0 and 1. Got ${JSON.stringify(sampleRate)} of type ${JSON.stringify(typeof sampleRate)}.`);
+    return [false];
+  }
+  if (!parsedSampleRate) {
+    DEBUG_BUILD && debug.log(`[Tracing] Discarding transaction because ${typeof options.tracesSampler === "function" ? "tracesSampler returned 0 or false" : "a negative sampling decision was inherited or tracesSampleRate is set to 0"}`);
+    return [
+      false,
+      parsedSampleRate,
+      localSampleRateWasApplied
+    ];
+  }
+  const shouldSample = sampleRand < parsedSampleRate;
+  if (!shouldSample) DEBUG_BUILD && debug.log(`[Tracing] Discarding transaction because it's not included in the random sample (sampling rate = ${Number(sampleRate)})`);
+  return [
+    shouldSample,
+    parsedSampleRate,
+    localSampleRateWasApplied
+  ];
+}
+function resolveSampleRate(options, samplingContext) {
+  const { tracesSampler, tracesSampleRate } = options;
+  if (typeof tracesSampler === "function") {
+    const samplerResult = safeCallback(DEBUG_BUILD ? "The `tracesSampler` callback threw an error, falling back to the parent sampling decision or `tracesSampleRate`:" : "", () => [tracesSampler({
+      ...samplingContext,
+      inheritOrSampleWith: (fallbackSampleRate) => {
+        if (typeof samplingContext.parentSampleRate === "number") return samplingContext.parentSampleRate;
+        if (typeof samplingContext.parentSampled === "boolean") return Number(samplingContext.parentSampled);
+        return fallbackSampleRate;
+      }
+    }), true], () => void 0);
+    if (samplerResult) return samplerResult;
+  }
+  if (samplingContext.parentSampled !== void 0) return [samplingContext.parentSampled];
+  if (typeof tracesSampleRate !== "undefined") return [tracesSampleRate, true];
+}
+function timedEventsToMeasurements(events) {
+  if (!events || events.length === 0) return;
+  const measurements = {};
+  events.forEach((event) => {
+    const attributes = event.attributes || {};
+    const unit = attributes[SEMANTIC_ATTRIBUTE_SENTRY_MEASUREMENT_UNIT];
+    const value = attributes[SEMANTIC_ATTRIBUTE_SENTRY_MEASUREMENT_VALUE];
+    if (typeof unit === "string" && typeof value === "number") measurements[event.name] = {
+      value,
+      unit
+    };
+  });
+  return measurements;
+}
+function setSegmentSpanCaptureStrategy(strategy) {
+  getSentryCarrier(getMainCarrier()).segmentSpanCaptureStrategy = strategy;
+}
+function getSegmentSpanCaptureStrategy() {
+  return getSentryCarrier(getMainCarrier()).segmentSpanCaptureStrategy;
+}
+var MAX_SPAN_COUNT = 1e3;
+var SentrySpan = class {
+  /**
+  * You should never call the constructor manually, always use `Sentry.startSpan()`
+  * or other span methods.
+  * @internal
+  * @hideconstructor
+  * @hidden
+  */
+  constructor(spanContext = {}) {
+    this._traceId = spanContext.traceId || generateTraceId();
+    this._spanId = spanContext.spanId || generateSpanId();
+    if (spanContext.startTimestamp) this._startTime = spanContext.startTimestamp;
+    else {
+      this._startTime = timestampInSeconds();
+      this._startPerformanceNow = safePerformanceNow();
+    }
+    this._links = spanContext.links;
+    this._attributes = {};
+    this.setAttributes({
+      [Wb]: "manual",
+      [Vb]: spanContext.op,
+      ...spanContext.attributes
+    });
+    this._name = spanContext.name;
+    if (spanContext.parentSpanId) this._parentSpanId = spanContext.parentSpanId;
+    if ("sampled" in spanContext) this._sampled = spanContext.sampled;
+    this._events = [];
+    this._isStandaloneSpan = spanContext.isStandalone;
+  }
+  /** @inheritDoc */
+  addLink(link) {
+    if (this._frozen) return this;
+    if (this._links) this._links.push(link);
+    else this._links = [link];
+    return this;
+  }
+  /** @inheritDoc */
+  addLinks(links) {
+    if (this._frozen) return this;
+    if (this._links) this._links.push(...links);
+    else this._links = links;
+    return this;
+  }
+  /**
+  * This should generally not be used,
+  * but it is needed for being compliant with the OTEL Span interface.
+  *
+  * @hidden
+  * @internal
+  */
+  recordException(_exception, _time) {
+  }
+  /** @inheritdoc */
+  spanContext() {
+    const { _spanId: spanId, _traceId: traceId, _sampled: sampled } = this;
+    return {
+      spanId,
+      traceId,
+      traceFlags: sampled ? 1 : 0
+    };
+  }
+  /** @inheritdoc */
+  setAttribute(key, value) {
+    if (this._frozen) return this;
+    if (key === mg && value !== void 0 && !spanIsSegment(this)) {
+      DEBUG_BUILD && debug.warn("[Tracing] Ignoring name source on a child span: this attribute is only valid on the root span.");
+      return this;
+    }
+    if (value === void 0) delete this._attributes[key];
+    else this._attributes[key] = value;
+    return this;
+  }
+  /** @inheritdoc */
+  setAttributes(attributes) {
+    Object.keys(attributes).forEach((key) => this.setAttribute(key, attributes[key]));
+    return this;
+  }
+  /**
+  * This should generally not be used,
+  * but we need it for browser tracing where we want to adjust the start time afterwards.
+  * USE THIS WITH CAUTION!
+  *
+  * @hidden
+  * @internal
+  */
+  updateStartTime(timeInput) {
+    if (this._frozen) return;
+    this._startTime = timeInputToSeconds(this, timeInput);
+    this._startPerformanceNow = void 0;
+  }
+  /**
+  * @inheritDoc
+  */
+  setStatus(value) {
+    if (this._frozen) return this;
+    this._status = value;
+    return this;
+  }
+  /**
+  * @inheritDoc
+  */
+  updateName(name) {
+    if (this._frozen) return this;
+    this._name = name;
+    INTERNAL_setSegmentNameSourceIfSegment(this, "custom");
+    return this;
+  }
+  /** @inheritdoc */
+  end(endTimestamp) {
+    if (this._endTime) return;
+    this._endTime = endTimestamp == null ? this._getEndTimeFromDuration() : timeInputToSeconds(this, endTimestamp);
+    logSpanEnd(this);
+    this._onSpanEnded();
+    this._frozen = spanIsTracerProviderSpan(this);
+  }
+  /**
+  * Get JSON representation of this span.
+  *
+  * @hidden
+  * @internal This method is purely for internal purposes and should not be used outside
+  * of SDK code. If you need to get a JSON representation of a span,
+  * use `spanToJSON(span)` instead.
+  */
+  getStaticSpanJSON() {
+    return {
+      data: this._attributes,
+      description: this._name,
+      op: this._attributes[Vb],
+      parent_span_id: this._parentSpanId,
+      span_id: this._spanId,
+      start_timestamp: this._startTime,
+      status: getStatusMessage(this._status),
+      timestamp: this._endTime,
+      trace_id: this._traceId,
+      origin: this._attributes[Wb],
+      profile_id: this._attributes[Xb],
+      exclusive_time: this._attributes[_b],
+      measurements: timedEventsToMeasurements(this._events),
+      links: convertSpanLinksForEnvelope(this._links)
+    };
+  }
+  /**
+  * Get {@link StreamedSpanJSON} representation of this span.
+  *
+  * @hidden
+  * @internal This method is purely for internal purposes and should not be used outside
+  * of SDK code. If you need to get a JSON representation of a span,
+  * use `spanToJSON(span)` instead.
+  */
+  getSpanJSON() {
+    return {
+      name: this._name ?? "",
+      span_id: this._spanId,
+      trace_id: this._traceId,
+      parent_span_id: this._parentSpanId,
+      start_timestamp: this._startTime,
+      end_timestamp: this._endTime,
+      is_segment: spanIsSegment(this),
+      status: getSimpleStatus(this._status),
+      attributes: addStatusMessageAttribute(this._attributes, this._status),
+      links: getStreamedSpanLinks(this._links)
+    };
+  }
+  /** @inheritdoc */
+  isRecording() {
+    return !this._endTime && !!this._sampled;
+  }
+  /**
+  * @inheritdoc
+  */
+  addEvent(name, attributesOrStartTime, startTime) {
+    if (this._frozen) return this;
+    DEBUG_BUILD && debug.log("[Tracing] Adding an event to span:", name);
+    const time4 = isSpanTimeInput(attributesOrStartTime) ? attributesOrStartTime : startTime || void 0;
+    const attributes = isSpanTimeInput(attributesOrStartTime) ? {} : attributesOrStartTime || {};
+    const event = {
+      name,
+      time: timeInputToSeconds(this, time4),
+      attributes
+    };
+    this._events.push(event);
+    return this;
+  }
+  /**
+  * Whether this span is sent on its own (as a v2 streamed span) rather than as part of a
+  * transaction. Used internally; see `_isStandaloneSpan`.
+  * @internal
+  */
+  isStandaloneSpan() {
+    return !!this._isStandaloneSpan;
+  }
+  /**
+  * Returns the start time plus the `performance.now()` time since the span started.
+  *
+  * This way, the duration is correct even if the time origin was corrected while the span was running (e.g. after the
+  * device slept), and it can never be negative.
+  */
+  _getEndTimeFromDuration() {
+    const performanceNow = safePerformanceNow();
+    if (this._startPerformanceNow == null || performanceNow == null) return timestampInSeconds();
+    return this._startTime + (performanceNow - this._startPerformanceNow) / 1e3;
+  }
+  /** Emit `spanEnd` when the span is ended. */
+  _onSpanEnded() {
+    const client = getClient();
+    client?.emit("spanEnd", this);
+    if (this._isStandaloneSpan) {
+      if (!client) return;
+      if (this._sampled) {
+        sendStandaloneSpan(this, client);
+        return;
+      }
+      DEBUG_BUILD && debug.log("[Tracing] Discarding standalone span because its trace was not chosen to be sampled.");
+      return;
+    }
+    client?.emit("afterSpanEnd", this);
+    const rootSpan = getRootSpan(this);
+    if (rootSpan !== this) {
+      const strategy2 = getSegmentSpanCaptureStrategy();
+      if (strategy2) {
+        const scope2 = getCapturedScopesOnSpan(this).scope || getCurrentScope();
+        strategy2.onChildSpanEnded(this, rootSpan, (options) => this._convertSpanToTransaction(options), scope2);
+      }
+      return;
+    }
+    if (client && hasSpanStreamingEnabled(client)) {
+      client.emit("afterSegmentSpanEnd", this);
+      return;
+    }
+    const scope = getCapturedScopesOnSpan(this).scope || getCurrentScope();
+    const strategy = getSegmentSpanCaptureStrategy();
+    if (strategy) strategy.onSegmentSpanEnded((options) => this._convertSpanToTransaction(options), scope);
+    else {
+      const transactionEvent = this._convertSpanToTransaction();
+      if (transactionEvent) scope.captureEvent(transactionEvent);
+    }
+  }
+  /**
+  * Finish the transaction & prepare the event to send to Sentry.
+  */
+  _convertSpanToTransaction(options = {}) {
+    if (!isFullFinishedSpan(spanToStaticSpanJSON(this))) return;
+    if (!this._name) {
+      DEBUG_BUILD && debug.warn("Transaction has no name, falling back to `<unlabeled transaction>`.");
+      this._name = "<unlabeled transaction>";
+    }
+    const { scope: capturedSpanScope, isolationScope: capturedSpanIsolationScope } = getCapturedScopesOnSpan(this);
+    const normalizedRequest = capturedSpanScope?.getScopeData().sdkProcessingMetadata?.normalizedRequest;
+    if (this._sampled !== true) return;
+    options.onSpanCaptured?.(this);
+    const spans = [];
+    let droppedUnfinishedSpanCount = 0;
+    for (const descendant of getSpanDescendants(this)) {
+      if (descendant === this || isStandaloneSpan(descendant) || options.isSpanAlreadyCaptured?.(descendant)) continue;
+      const spanJSON = spanToStaticSpanJSON(descendant);
+      if (!isFullFinishedSpan(spanJSON)) {
+        if (!options.onSpanCaptured) droppedUnfinishedSpanCount++;
+        continue;
+      }
+      options.onSpanCaptured?.(descendant);
+      spans.push(spanJSON);
+    }
+    const client = capturedSpanScope?.getClient() || getClient();
+    if (droppedUnfinishedSpanCount) client?.recordDroppedEvent("invalid", "span", droppedUnfinishedSpanCount);
+    if (spans.length > MAX_SPAN_COUNT) client?.recordDroppedEvent("buffer_overflow", "span", spans.length - MAX_SPAN_COUNT);
+    const source = this._attributes[mg];
+    delete this._attributes[SEMANTIC_ATTRIBUTE_SENTRY_CUSTOM_SPAN_NAME];
+    let hasGenAiSpans = false;
+    spans.forEach((span) => {
+      delete span.data[SEMANTIC_ATTRIBUTE_SENTRY_CUSTOM_SPAN_NAME];
+      if (span.op?.startsWith("gen_ai.")) hasGenAiSpans = true;
+    });
+    const transaction = {
+      contexts: { trace: spanToTransactionTraceContext(this) },
+      spans: spans.length > MAX_SPAN_COUNT ? spans.sort((a, b2) => a.start_timestamp - b2.start_timestamp).slice(0, MAX_SPAN_COUNT) : spans,
+      start_timestamp: this._startTime,
+      timestamp: this._endTime,
+      transaction: this._name,
+      type: "transaction",
+      sdkProcessingMetadata: {
+        capturedSpanScope,
+        capturedSpanIsolationScope,
+        dynamicSamplingContext: getDynamicSamplingContextFromSpan(this),
+        hasGenAiSpans
+      },
+      request: normalizedRequest,
+      ...source && { transaction_info: { source } }
+    };
+    const measurements = timedEventsToMeasurements(this._events);
+    if (measurements && Object.keys(measurements).length) {
+      DEBUG_BUILD && debug.log("[Measurements] Adding measurements to transaction event", JSON.stringify(measurements, void 0, 2));
+      transaction.measurements = measurements;
+    }
+    return transaction;
+  }
+};
+function timeInputToSeconds(span, input2) {
+  return spanIsTracerProviderSpan(span) ? otelTimeInputToSeconds(input2) : spanTimeInputToSeconds(input2);
+}
+function isSpanTimeInput(value) {
+  return value && typeof value === "number" || value instanceof Date || Array.isArray(value);
+}
+function isFullFinishedSpan(input2) {
+  return !!input2.start_timestamp && !!input2.timestamp && !!input2.span_id && !!input2.trace_id;
+}
+function isStandaloneSpan(span) {
+  return span instanceof SentrySpan && span.isStandaloneSpan();
+}
+function sendStandaloneSpan(span, client) {
+  const { beforeSendSpan, traceLifecycle } = client.getOptions();
+  if (traceLifecycle === "static" && isStaticBeforeSendSpanCallback(beforeSendSpan)) {
+    const serializedSpan2 = captureStandaloneSpanWithStaticCallback(span, client, beforeSendSpan);
+    const dsc2 = getDynamicSamplingContextFromSpan(span);
+    client.sendEnvelope(createStreamedSpanEnvelope([serializedSpan2], dsc2, client));
+    return;
+  }
+  const { _segmentSpan, _segmentNameAtCapture, ...serializedSpan } = captureSpan(span, client);
+  const dsc = getDynamicSamplingContextFromSpan(_segmentSpan);
+  client.sendEnvelope(createStreamedSpanEnvelope([serializedSpan], dsc, client));
+}
+function startInactiveSpan$1(options) {
+  const spanArguments = parseSentrySpanArguments(options);
+  const { forceTransaction, parentSpan: customParentSpan, scope: customScope } = options;
+  return (customScope ? (callback) => withScope(customScope, callback) : customParentSpan !== void 0 ? (callback) => withActiveSpan(customParentSpan, callback) : (callback) => callback())(() => {
+    const scope = getCurrentScope();
+    const parentSpan = getParentSpan(customScope ?? scope, customParentSpan);
+    const client = getClient();
+    if (options.onlyIfParent && !parentSpan) return startMissingRequiredParentSpan(scope, client);
+    return createChildOrRootSpan({
+      parentSpan,
+      spanArguments,
+      forceTransaction,
+      scope
+    });
+  });
+}
+function withActiveSpan(span, callback) {
+  const activeSpan = span && getSpanOrUnignoredParent(span);
+  const acs = getAcs();
+  if (acs.withActiveSpan) return acs.withActiveSpan(activeSpan, callback);
+  return withScope((scope) => {
+    _setSpanForScope(scope, activeSpan || void 0);
+    return callback(scope);
+  });
+}
+function suppressTracing(callback) {
+  const acs = getAcs();
+  if (acs.suppressTracing) return acs.suppressTracing(callback);
+  return withScope((scope) => {
+    scope.setSDKProcessingMetadata({ [SUPPRESS_TRACING_KEY]: true });
+    return callback();
+  });
+}
+function isTracingSuppressed(scope = getCurrentScope()) {
+  const acs = getAcs();
+  if (acs.isTracingSuppressed) return acs.isTracingSuppressed(scope);
+  return scope.getScopeData().sdkProcessingMetadata[SUPPRESS_TRACING_KEY] === true;
+}
+function startNewTrace(callback) {
+  const acs = getAcs();
+  if (acs.startNewTrace) return acs.startNewTrace(callback);
+  return withActiveSpan(null, () => {
+    return withScope((scope) => {
+      scope.setPropagationContext({
+        traceId: generateTraceId(),
+        sampleRand: safeMathRandom()
+      });
+      DEBUG_BUILD && debug.log(`Starting a new trace with id ${scope.getPropagationContext().traceId}`);
+      return callback();
+    });
+  });
+}
+function startMissingRequiredParentSpan(scope, client) {
+  client?.recordDroppedEvent("no_parent_span", "span");
+  const span = new SentryNonRecordingSpan({
+    dropReason: "no_parent_span",
+    traceId: scope.getPropagationContext().traceId
+  });
+  setCapturedScopesOnSpan(span, scope, getIsolationScope());
+  return span;
+}
+var IGNORED_SPAN_PARENT_FIELD = "_sentryIgnoredSpanParent";
+function getSpanOrUnignoredParent(span) {
+  return span[IGNORED_SPAN_PARENT_FIELD] || span;
+}
+function createChildOrRootSpan({ parentSpan: resolvedParentSpan, spanArguments, forceTransaction, scope: currentScope }) {
+  const isolationScope = getIsolationScope();
+  const spanScope = {
+    scope: currentScope,
+    parentSpan: resolvedParentSpan
+  };
+  getClient()?.emit("prepareSpanScope", spanScope);
+  const { scope, parentSpan } = spanScope;
+  if (!hasSpansEnabled()) {
+    const scopePropagationContext = scope.getPropagationContext();
+    const span2 = new SentryNonRecordingSpan({ traceId: parentSpan ? parentSpan.spanContext().traceId : scopePropagationContext.traceId });
+    if (parentSpan && !forceTransaction) addChildSpanToSpan(parentSpan, span2);
+    setCapturedScopesOnSpan(span2, scope, isolationScope);
+    return span2;
+  }
+  const client = getClient();
+  if (_shouldIgnoreStreamedSpan(client, spanArguments)) {
+    if (!isTracingSuppressed(scope)) client?.recordDroppedEvent("ignored", "span");
+    const ignoredSpan = new SentryNonRecordingSpan({
+      dropReason: "ignored",
+      traceId: parentSpan?.spanContext().traceId ?? scope.getPropagationContext().traceId
+    });
+    if (parentSpan && !forceTransaction) {
+      addChildSpanToSpan(parentSpan, ignoredSpan);
+      addNonEnumerableProperty(ignoredSpan, IGNORED_SPAN_PARENT_FIELD, parentSpan);
+    }
+    setCapturedScopesOnSpan(ignoredSpan, scope, isolationScope);
+    return ignoredSpan;
+  }
+  let span;
+  if (parentSpan && !forceTransaction) {
+    span = _startChildSpan(parentSpan, scope, spanArguments, isolationScope);
+    addChildSpanToSpan(parentSpan, span);
+  } else if (parentSpan) {
+    const dsc = getDynamicSamplingContextFromSpan(parentSpan);
+    const { traceId, spanId: parentSpanId } = parentSpan.spanContext();
+    const parentSampled = spanIsSampled(parentSpan);
+    span = _startRootSpan({
+      traceId,
+      parentSpanId,
+      ...spanArguments
+    }, scope, isolationScope, parentSampled);
+    freezeDscOnSpan(span, dsc);
+  } else {
+    const { traceId, dsc, parentSpanId, sampled: parentSampled } = scope.getPropagationContext();
+    span = _startRootSpan({
+      traceId,
+      parentSpanId,
+      ...spanArguments
+    }, scope, isolationScope, parentSampled);
+    if (dsc) freezeDscOnSpan(span, dsc);
+  }
+  logSpanStart(span);
+  return span;
+}
+function parseSentrySpanArguments(options) {
+  const initialCtx = {
+    isStandalone: options.experimental?.standalone,
+    ...options
+  };
+  if (options.op) initialCtx.attributes = {
+    [Vb]: options.op,
+    ...options.attributes
+  };
+  if (options.startTime) {
+    const ctx = { ...initialCtx };
+    ctx.startTimestamp = spanTimeInputToSeconds(options.startTime);
+    delete ctx.startTime;
+    return ctx;
+  }
+  return initialCtx;
+}
+function getAcs() {
+  return getAsyncContextStrategy(getMainCarrier());
+}
+function _startRootSpan(spanArguments, scope, isolationScope, parentSampled) {
+  const client = getClient();
+  const options = client?.getOptions() || {};
+  const { name = "" } = spanArguments;
+  const mutableSpanSamplingData = {
+    spanAttributes: { ...spanArguments.attributes },
+    spanName: name,
+    parentSampled
+  };
+  client?.emit("beforeSampling", mutableSpanSamplingData, { decision: false });
+  const finalParentSampled = mutableSpanSamplingData.parentSampled ?? parentSampled;
+  const finalAttributes = mutableSpanSamplingData.spanAttributes;
+  const currentPropagationContext = scope.getPropagationContext();
+  const _isTracingSuppressed = isTracingSuppressed(scope);
+  const [sampled, sampleRate, localSampleRateWasApplied, dropReason] = _isTracingSuppressed ? [false] : sampleSpan(options, {
+    name,
+    parentSampled: finalParentSampled,
+    attributes: finalAttributes,
+    normalizedRequest: isolationScope.getScopeData().sdkProcessingMetadata.normalizedRequest,
+    parentSampleRate: parseSampleRate(currentPropagationContext.dsc?.sample_rate)
+  }, currentPropagationContext.sampleRand);
+  const rootSpan = new SentrySpan({
+    ...spanArguments,
+    attributes: {
+      [mg]: "custom",
+      [SEMANTIC_ATTRIBUTE_SENTRY_SAMPLE_RATE]: sampleRate !== void 0 && localSampleRateWasApplied ? sampleRate : void 0,
+      ...finalAttributes
+    },
+    sampled
+  });
+  if (!sampled && client && !_isTracingSuppressed) {
+    DEBUG_BUILD && debug.log("[Tracing] Discarding root span because its trace was not chosen to be sampled.");
+    const outcomeReason = dropReason || "sample_rate";
+    if (!hasSpanStreamingEnabled(client) && !spanArguments.isStandalone) client.recordDroppedEvent(outcomeReason, "transaction");
+    client.recordDroppedEvent(outcomeReason, "span");
+  }
+  setCapturedScopesOnSpan(rootSpan, scope, isolationScope);
+  if (client) client.emit("spanStart", rootSpan);
+  return rootSpan;
+}
+function _startChildSpan(parentSpan, scope, spanArguments, isolationScope) {
+  const { spanId, traceId } = parentSpan.spanContext();
+  const _isTracingSuppressed = isTracingSuppressed(scope);
+  const sampled = _isTracingSuppressed ? false : spanIsSampled(parentSpan);
+  const childSpan = sampled ? new SentrySpan({
+    ...spanArguments,
+    parentSpanId: spanId,
+    traceId,
+    sampled
+  }) : new SentryNonRecordingSpan({ traceId });
+  addChildSpanToSpan(parentSpan, childSpan);
+  setCapturedScopesOnSpan(childSpan, scope, isolationScope);
+  const client = getClient();
+  if (!client) return childSpan;
+  if (spanIsNonRecordingSpan(childSpan)) {
+    if (spanIsNonRecordingSpan(parentSpan) && parentSpan.dropReason) {
+      childSpan.dropReason = parentSpan.dropReason;
+      client.recordDroppedEvent(parentSpan.dropReason, "span");
+    } else if (!_isTracingSuppressed) {
+      childSpan.dropReason = "sample_rate";
+      client.recordDroppedEvent("sample_rate", "span");
+    }
+  }
+  client.emit("spanStart", childSpan);
+  return childSpan;
+}
+function getParentSpan(scope, customParentSpan) {
+  if (customParentSpan) return getSpanOrUnignoredParent(customParentSpan);
+  if (customParentSpan === null) return;
+  const span = getActiveSpan(scope);
+  if (!span) return;
+  const client = getClient();
+  if ((client ? client.getOptions() : {}).parentSpanIsAlwaysRootSpan) return getRootSpan(span);
+  return getSpanOrUnignoredParent(span);
+}
+function _shouldIgnoreStreamedSpan(client, spanArguments) {
+  const ignoreSpans = client?.getOptions().ignoreSpans;
+  if (!client || !hasSpanStreamingEnabled(client) || !ignoreSpans?.length) return false;
+  return shouldIgnoreSpan({
+    description: spanArguments.name || "",
+    op: spanArguments.attributes?.[Vb] || spanArguments.op,
+    attributes: spanArguments.attributes
+  }, ignoreSpans);
+}
+function spanIsIgnored(span) {
+  return spanIsNonRecordingSpan(span) && span.dropReason === "ignored";
+}
+function debounce(func, wait, options) {
+  let callbackReturnValue;
+  let timerId;
+  let maxTimerId;
+  const maxWait = options?.maxWait ? Math.max(options.maxWait, wait) : 0;
+  const setTimeoutImpl = options?.setTimeoutImpl || setTimeout;
+  function invokeFunc() {
+    cancelTimers();
+    callbackReturnValue = func();
+    return callbackReturnValue;
+  }
+  function cancelTimers() {
+    timerId !== void 0 && clearTimeout(timerId);
+    maxTimerId !== void 0 && clearTimeout(maxTimerId);
+    timerId = maxTimerId = void 0;
+  }
+  function flush2() {
+    if (timerId !== void 0 || maxTimerId !== void 0) return invokeFunc();
+    return callbackReturnValue;
+  }
+  function debounced() {
+    if (timerId) clearTimeout(timerId);
+    timerId = setTimeoutImpl(invokeFunc, wait);
+    if (maxWait && maxTimerId === void 0) maxTimerId = setTimeoutImpl(invokeFunc, maxWait);
+    return callbackReturnValue;
+  }
+  debounced.cancel = cancelTimers;
+  debounced.flush = flush2;
+  return debounced;
+}
+var CAPTURED_SPANS = /* @__PURE__ */ new WeakSet();
+var isSpanAlreadyCaptured = (span) => CAPTURED_SPANS.has(span);
+var markSpanCaptured = (span) => {
+  CAPTURED_SPANS.add(span);
+};
+var CLIENT_QUEUES = /* @__PURE__ */ new WeakMap();
+function _INTERNAL_setDeferSegmentSpanCapture(client) {
+  if (!getSegmentSpanCaptureStrategy()) setSegmentSpanCaptureStrategy(deferredSegmentSpanCaptureStrategy);
+  if (CLIENT_QUEUES.has(client)) return;
+  const pendingCaptures = /* @__PURE__ */ new Set();
+  const debouncedDrain = debounce(() => {
+    const captures = [...pendingCaptures];
+    pendingCaptures.clear();
+    for (const capture of captures) capture();
+  }, 1, { maxWait: 100 });
+  client.on("flush", () => {
+    debouncedDrain.flush();
+  });
+  CLIENT_QUEUES.set(client, (capture) => {
+    pendingCaptures.add(capture);
+    debouncedDrain();
+  });
+}
+var deferredSegmentSpanCaptureStrategy = {
+  onSegmentSpanEnded(convert, scope) {
+    const client = scope.getClient();
+    const enqueue = client && CLIENT_QUEUES.get(client);
+    if (!enqueue) {
+      const transactionEvent = convert();
+      if (transactionEvent) client?.captureEvent(transactionEvent);
+      return;
+    }
+    enqueue(() => {
+      const transactionEvent = convert({
+        isSpanAlreadyCaptured,
+        onSpanCaptured: markSpanCaptured
+      });
+      if (transactionEvent) client.captureEvent(transactionEvent);
+    });
+  },
+  onChildSpanEnded(span, rootSpan, convert, scope) {
+    if (CAPTURED_SPANS.has(span) || !CAPTURED_SPANS.has(rootSpan)) return;
+    const client = scope.getClient();
+    const enqueue = client && CLIENT_QUEUES.get(client);
+    const captureOrphan = () => {
+      const transactionEvent = convert({
+        isSpanAlreadyCaptured,
+        onSpanCaptured: markSpanCaptured
+      });
+      if (transactionEvent?.contexts?.trace?.data) transactionEvent.contexts.trace.data["sentry.parent_span_already_sent"] = true;
+      if (transactionEvent) client?.captureEvent(transactionEvent);
+    };
+    if (enqueue) enqueue(captureOrphan);
+    else captureOrphan();
+  }
+};
+var STATE_PENDING = 0;
+var STATE_RESOLVED = 1;
+var STATE_REJECTED = 2;
+function resolvedSyncPromise(value) {
+  return new SyncPromise((resolve2) => {
+    resolve2(value);
+  });
+}
+function rejectedSyncPromise(reason) {
+  return new SyncPromise((_, reject) => {
+    reject(reason);
+  });
+}
+var SyncPromise = class SyncPromise2 {
+  constructor(executor) {
+    this._state = STATE_PENDING;
+    this._handlers = [];
+    this._runExecutor(executor);
+  }
+  /** @inheritdoc */
+  then(onfulfilled, onrejected) {
+    return new SyncPromise2((resolve2, reject) => {
+      this._handlers.push([
+        false,
+        (result) => {
+          if (!onfulfilled) resolve2(result);
+          else try {
+            resolve2(onfulfilled(result));
+          } catch (e) {
+            reject(e);
+          }
+        },
+        (reason) => {
+          if (!onrejected) reject(reason);
+          else try {
+            resolve2(onrejected(reason));
+          } catch (e) {
+            reject(e);
+          }
+        }
+      ]);
+      this._executeHandlers();
+    });
+  }
+  /** @inheritdoc */
+  catch(onrejected) {
+    return this.then((val) => val, onrejected);
+  }
+  /** @inheritdoc */
+  finally(onfinally) {
+    return new SyncPromise2((resolve2, reject) => {
+      let val;
+      let isRejected;
+      return this.then((value) => {
+        isRejected = false;
+        val = value;
+        if (onfinally) onfinally();
+      }, (reason) => {
+        isRejected = true;
+        val = reason;
+        if (onfinally) onfinally();
+      }).then(() => {
+        if (isRejected) {
+          reject(val);
+          return;
+        }
+        resolve2(val);
+      });
+    });
+  }
+  /** Excute the resolve/reject handlers. */
+  _executeHandlers() {
+    if (this._state === STATE_PENDING) return;
+    const cachedHandlers = this._handlers.slice();
+    this._handlers = [];
+    cachedHandlers.forEach((handler) => {
+      if (handler[0]) return;
+      if (this._state === STATE_RESOLVED) handler[1](this._value);
+      if (this._state === STATE_REJECTED) handler[2](this._value);
+      handler[0] = true;
+    });
+  }
+  /** Run the executor for the SyncPromise. */
+  _runExecutor(executor) {
+    const setResult = (state, value) => {
+      if (this._state !== STATE_PENDING) return;
+      if (isThenable(value)) {
+        value.then(resolve2, reject);
+        return;
+      }
+      this._state = state;
+      this._value = value;
+      this._executeHandlers();
+    };
+    const resolve2 = (value) => {
+      setResult(STATE_RESOLVED, value);
+    };
+    const reject = (reason) => {
+      setResult(STATE_REJECTED, reason);
+    };
+    try {
+      executor(resolve2, reject);
+    } catch (e) {
+      reject(e);
+    }
+  }
+};
+function notifyEventProcessors(processors, event, hint, index = 0, onDrop) {
+  try {
+    const result = _notifyEventProcessors(event, hint, processors, index, onDrop);
+    return isThenable(result) ? result : resolvedSyncPromise(result);
+  } catch (error63) {
+    return rejectedSyncPromise(error63);
+  }
+}
+function _notifyEventProcessors(event, hint, processors, index, onDrop) {
+  const processor = processors[index];
+  if (!event || !processor) return event;
+  const processorName = `Event processor "${processor.id || "?"}"`;
+  let callbackError = false;
+  const result = safeCallback(DEBUG_BUILD ? `${processorName} threw an error, dropping event:` : "", () => processor({ ...event }, hint), () => {
+    callbackError = true;
+    return null;
+  });
+  DEBUG_BUILD && result === null && debug.log(`${processorName} dropped event`);
+  if (isThenable(result)) return result.then((final) => {
+    if (!final) {
+      onDrop?.(callbackError ? "callback_error" : "event_processor");
+      return null;
+    }
+    return _notifyEventProcessors(final, hint, processors, index + 1, onDrop);
+  });
+  if (!result) {
+    onDrop?.(callbackError ? "callback_error" : "event_processor");
+    return null;
+  }
+  return _notifyEventProcessors(result, hint, processors, index + 1, onDrop);
+}
+var parsedStackResults;
+var lastSentryKeysCount;
+var lastNativeKeysCount;
+var cachedFilenameDebugIds;
+function getFilenameToDebugIdMap(stackParser) {
+  const sentryDebugIdMap = GLOBAL_OBJ._sentryDebugIds;
+  const nativeDebugIdMap = GLOBAL_OBJ._debugIds;
+  if (!sentryDebugIdMap && !nativeDebugIdMap) return {};
+  const sentryDebugIdKeys = sentryDebugIdMap ? Object.keys(sentryDebugIdMap) : [];
+  const nativeDebugIdKeys = nativeDebugIdMap ? Object.keys(nativeDebugIdMap) : [];
+  if (cachedFilenameDebugIds && sentryDebugIdKeys.length === lastSentryKeysCount && nativeDebugIdKeys.length === lastNativeKeysCount) return cachedFilenameDebugIds;
+  lastSentryKeysCount = sentryDebugIdKeys.length;
+  lastNativeKeysCount = nativeDebugIdKeys.length;
+  cachedFilenameDebugIds = {};
+  if (!parsedStackResults) parsedStackResults = {};
+  const processDebugIds = (debugIdKeys, debugIdMap) => {
+    for (const key of debugIdKeys) {
+      const debugId = debugIdMap[key];
+      const result = parsedStackResults?.[key];
+      if (result && cachedFilenameDebugIds && debugId) {
+        cachedFilenameDebugIds[result[0]] = debugId;
+        if (parsedStackResults) parsedStackResults[key] = [result[0], debugId];
+      } else if (debugId) {
+        const parsedStack = stackParser(key);
+        for (let i = parsedStack.length - 1; i >= 0; i--) {
+          const filename = parsedStack[i]?.filename;
+          if (filename && cachedFilenameDebugIds && parsedStackResults) {
+            cachedFilenameDebugIds[filename] = debugId;
+            parsedStackResults[key] = [filename, debugId];
+            break;
+          }
+        }
+      }
+    }
+  };
+  if (sentryDebugIdMap) processDebugIds(sentryDebugIdKeys, sentryDebugIdMap);
+  if (nativeDebugIdMap) processDebugIds(nativeDebugIdKeys, nativeDebugIdMap);
+  return cachedFilenameDebugIds;
+}
+function isInternalException(hint) {
+  return hint.data?.__sentry__ === true;
+}
+function getPossibleEventMessages(event) {
+  const possibleMessages = [];
+  if (event.message) possibleMessages.push(event.message);
+  try {
+    const lastException = event.exception.values[event.exception.values.length - 1];
+    if (lastException?.value) {
+      possibleMessages.push(lastException.value);
+      if (lastException.type) possibleMessages.push(`${lastException.type}: ${lastException.value}`);
+    }
+  } catch {
+  }
+  return possibleMessages;
+}
+function prepareEvent(options, event, hint, scope, client, isolationScope) {
+  const { normalizeDepth = 3, normalizeMaxBreadth = 1e3 } = options;
+  const prepared = {
+    ...event,
+    event_id: event.event_id || hint.event_id || uuid42(),
+    timestamp: event.timestamp || dateTimestampInSeconds()
+  };
+  const integrations = hint.integrations || options.integrations.map((i) => i.name);
+  applyClientOptions(prepared, options);
+  applyIntegrationsMetadata(prepared, integrations);
+  if (client) client.emit("applyFrameMetadata", event);
+  if (event.type === void 0) applyDebugIds(prepared, options.stackParser);
+  const finalScope = getFinalScope(scope, hint.captureContext);
+  if (hint.mechanism) addExceptionMechanismToCapturedException(prepared, hint.mechanism);
+  const clientEventProcessors = client ? client.getEventProcessors() : [];
+  const data = getCombinedScopeData(isolationScope, finalScope);
+  const attachments = [...hint.attachments || [], ...data.attachments];
+  if (attachments.length) hint.attachments = attachments;
+  applyScopeDataToEvent(prepared, data);
+  const span = getActiveSpan(finalScope);
+  if (span) applySpanToEvent(prepared, span);
+  applyEscapedErrorSpanToEvent(prepared, hint, finalScope);
+  const eventProcessors = [...clientEventProcessors, ...data.eventProcessors];
+  const isTransaction = event.type === "transaction";
+  const spanCountBeforeProcessing = event.spans?.length || 0;
+  return (isInternalException(hint) ? resolvedSyncPromise(prepared) : notifyEventProcessors(eventProcessors, prepared, hint, 0, (reason) => {
+    if (!client) return;
+    client.recordDroppedEvent(reason, getDataCategoryByType(event.type));
+    if (isTransaction) client.recordDroppedEvent(reason, "span", 1 + spanCountBeforeProcessing);
+  })).then((evt) => {
+    if (!evt) return null;
+    if (isTransaction && client) {
+      const droppedSpanCount = spanCountBeforeProcessing - (evt.spans?.length || 0);
+      if (droppedSpanCount > 0) client.recordDroppedEvent("event_processor", "span", droppedSpanCount);
+    }
+    applyDebugMeta(evt);
+    if (typeof normalizeDepth === "number" && normalizeDepth > 0) return normalizeEvent(evt, normalizeDepth, normalizeMaxBreadth);
+    return evt;
+  });
+}
+function applyClientOptions(event, options) {
+  const { environment, release: release2, dist, maxValueLength } = options;
+  event.environment = event.environment || environment || "production";
+  if (!event.release && release2) event.release = release2;
+  if (!event.dist && dist) event.dist = dist;
+  const request2 = event.request;
+  if (request2?.url && maxValueLength) request2.url = truncate(request2.url, maxValueLength);
+  if (maxValueLength) event.exception?.values?.forEach((exception) => {
+    if (exception.value) exception.value = truncate(exception.value, maxValueLength);
+  });
+}
+function applyDebugIds(event, stackParser) {
+  const filenameDebugIdMap = getFilenameToDebugIdMap(stackParser);
+  event.exception?.values?.forEach((exception) => {
+    exception.stacktrace?.frames?.forEach((frame) => {
+      if (frame.filename) frame.debug_id = filenameDebugIdMap[frame.filename];
+    });
+  });
+}
+function applyDebugMeta(event) {
+  const filenameDebugIdMap = {};
+  event.exception?.values?.forEach((exception) => {
+    exception.stacktrace?.frames?.forEach((frame) => {
+      if (frame.debug_id) {
+        if (frame.abs_path) filenameDebugIdMap[frame.abs_path] = frame.debug_id;
+        else if (frame.filename) filenameDebugIdMap[frame.filename] = frame.debug_id;
+        delete frame.debug_id;
+      }
+    });
+  });
+  if (Object.keys(filenameDebugIdMap).length === 0) return;
+  event.debug_meta = event.debug_meta || {};
+  event.debug_meta.images = event.debug_meta.images || [];
+  const images = event.debug_meta.images;
+  Object.entries(filenameDebugIdMap).forEach(([filename, debug_id]) => {
+    images.push({
+      type: "sourcemap",
+      code_file: filename,
+      debug_id
+    });
+  });
+}
+function applyIntegrationsMetadata(event, integrationNames) {
+  if (integrationNames.length > 0) {
+    event.sdk = event.sdk || {};
+    event.sdk.integrations = [...event.sdk.integrations || [], ...integrationNames];
+  }
+}
+function normalizeEvent(event, depth, maxBreadth) {
+  if (!event) return null;
+  const normalized = {
+    ...event,
+    ...event.breadcrumbs && { breadcrumbs: event.breadcrumbs.map((b2) => ({
+      ...b2,
+      ...b2.data && { data: normalize(b2.data, depth, maxBreadth) }
+    })) },
+    ...event.user && { user: normalize(event.user, depth, maxBreadth) },
+    ...event.contexts && { contexts: normalize(event.contexts, depth, maxBreadth) },
+    ...event.extra && { extra: normalize(event.extra, depth, maxBreadth) }
+  };
+  if (event.contexts?.trace && normalized.contexts) {
+    normalized.contexts.trace = event.contexts.trace;
+    if (event.contexts.trace.data) normalized.contexts.trace.data = normalize(event.contexts.trace.data, depth, maxBreadth);
+  }
+  if (event.spans) normalized.spans = event.spans.map((span) => {
+    return {
+      ...span,
+      ...span.data && { data: normalize(span.data, depth, maxBreadth) }
+    };
+  });
+  if (event.contexts?.flags && normalized.contexts) normalized.contexts.flags = normalize(event.contexts.flags, 3, maxBreadth);
+  return normalized;
+}
+function getFinalScope(scope, captureContext) {
+  if (!captureContext) return scope;
+  const finalScope = scope ? scope.clone() : new Scope();
+  finalScope.update(captureContext);
+  return finalScope;
+}
+function parseEventHintOrCaptureContext(hint) {
+  if (!hint) return;
+  if (hintIsScopeOrFunction(hint)) return { captureContext: hint };
+  if (hintIsScopeContext(hint)) return { captureContext: hint };
+  return hint;
+}
+function hintIsScopeOrFunction(hint) {
+  return hint instanceof Scope || typeof hint === "function";
+}
+var captureContextKeys = [
+  "user",
+  "level",
+  "extra",
+  "contexts",
+  "tags",
+  "fingerprint",
+  "propagationContext"
+];
+function hintIsScopeContext(hint) {
+  return Object.keys(hint).some((key) => captureContextKeys.includes(key));
+}
+function captureException(exception, hint) {
+  return getCurrentScope().captureException(exception, parseEventHintOrCaptureContext(hint));
+}
+function isEnabled() {
+  const client = getClient();
+  return client?.getOptions().enabled !== false && !!client?.getTransport();
+}
+function getTraceData(options = {}) {
+  const client = options.client || getClient();
+  if (!isEnabled() || !client) return {};
+  const acs = getAsyncContextStrategy(getMainCarrier());
+  if (acs.getTraceData) return acs.getTraceData(options);
+  const scope = options.scope || getCurrentScope();
+  const span = options.span || getActiveSpan();
+  const isTwpPlaceholder = spanIsNonRecordingSpan(span) && !hasSpansEnabled(client.getOptions());
+  if (!span && hasExternalPropagationContext()) return {};
+  const sentryTrace = span && !isTwpPlaceholder ? spanToTraceHeader(span) : scopeToTraceHeader(scope);
+  const baggage = dynamicSamplingContextToSentryBaggageHeader(span ? getDynamicSamplingContextFromSpan(span) : getDynamicSamplingContextFromScope(client, scope));
+  if (!TRACEPARENT_REGEXP.test(sentryTrace)) {
+    DEBUG_BUILD && debug.warn("Invalid sentry-trace data. Cannot generate trace data");
+    return {};
+  }
+  const traceData = {
+    "sentry-trace": sentryTrace,
+    baggage
+  };
+  if (options.propagateTraceparent) traceData.traceparent = span && !isTwpPlaceholder ? spanToTraceparentHeader(span) : scopeToTraceparentHeader(scope);
+  return traceData;
+}
+function scopeToTraceHeader(scope) {
+  const { traceId, sampled, propagationSpanId } = scope.getPropagationContext();
+  return generateSentryTraceHeader(traceId, propagationSpanId, sampled);
+}
+function scopeToTraceparentHeader(scope) {
+  const { traceId, sampled, propagationSpanId } = scope.getPropagationContext();
+  return generateTraceparentHeader(traceId, propagationSpanId, sampled);
+}
+
+// ../../node_modules/.pnpm/@sentry+conventions@0.38.0/node_modules/@sentry/conventions/dist/op.mjs
+var S = "browser.unload_event";
+var d = "browser.redirect";
+var l = "browser.dom_content_loaded_event";
+var D = "browser.load_event";
+var L = "browser.connect";
+var p = "browser.tls_ssl";
+var P = "browser.cache";
+var m = "browser.dns";
+var M = "browser.request";
+var b = "browser.response";
+var Te = "cache.get";
+var ie = "cache.put";
+var Ie = "cache.remove";
+
+// ../../node_modules/.pnpm/@sentry+core@11.29.0/node_modules/@sentry/core/build/esm/chunks/fetch.js
+var CACHE_OPERATION_NAMES = {
+  [Te]: "get",
+  [ie]: "put",
+  [Ie]: "remove"
+};
+var BROWSER_NAVIGATION_TIMING_SPAN_NAMES = {
+  [P]: "Cache lookup",
+  [m]: "DNS lookup",
+  [L]: "Connect",
+  [p]: "TLS handshake",
+  [d]: "Redirect",
+  [M]: "Request",
+  [b]: "Response",
+  [S]: "Unload event",
+  [l]: "DOMContentLoaded event",
+  [D]: "Load event"
+};
+function _enhanceEventWithSdkInfo(event, newSdkInfo) {
+  if (!newSdkInfo) return event;
+  const eventSdkInfo = event.sdk || {};
+  event.sdk = {
+    ...eventSdkInfo,
+    name: eventSdkInfo.name || newSdkInfo.name,
+    version: eventSdkInfo.version || newSdkInfo.version,
+    integrations: [...event.sdk?.integrations || [], ...newSdkInfo.integrations || []],
+    packages: [...event.sdk?.packages || [], ...newSdkInfo.packages || []],
+    settings: event.sdk?.settings || newSdkInfo.settings ? {
+      ...event.sdk?.settings,
+      ...newSdkInfo.settings
+    } : void 0
+  };
+  return event;
+}
+function createSessionEnvelope(session, dsn, metadata, tunnel) {
+  const sdkInfo = getSdkMetadataForEnvelopeHeader(metadata);
+  const envelopeHeaders = {
+    sent_at: new Date(safeDateNow()).toISOString(),
+    ...sdkInfo && { sdk: sdkInfo },
+    ...!!tunnel && dsn && { dsn: dsnToString(dsn) }
+  };
+  const envelopeItem = "aggregates" in session ? [{ type: "sessions" }, session] : [{ type: "session" }, session.toJSON()];
+  return createEnvelope(envelopeHeaders, [envelopeItem]);
+}
+function createEventEnvelope(event, dsn, metadata, tunnel) {
+  const sdkInfo = getSdkMetadataForEnvelopeHeader(metadata);
+  const eventType = event.type && event.type !== "replay_event" ? event.type : "event";
+  _enhanceEventWithSdkInfo(event, metadata?.sdk);
+  const envelopeHeaders = createEventEnvelopeHeaders(event, sdkInfo, tunnel, dsn);
+  delete event.sdkProcessingMetadata;
+  return createEnvelope(envelopeHeaders, [[{ type: eventType }, event]]);
+}
+function getBaseApiEndpoint(dsn) {
+  const protocol = dsn.protocol ? `${dsn.protocol}:` : "";
+  const port = dsn.port ? `:${dsn.port}` : "";
+  return `${protocol}//${dsn.host}${port}${dsn.path ? `/${dsn.path}` : ""}/api/`;
+}
+function _getIngestEndpoint(dsn) {
+  return `${getBaseApiEndpoint(dsn)}${dsn.projectId}/envelope/`;
+}
+function _encodedAuth(dsn, sdkInfo) {
+  const params = { sentry_version: "7" };
+  if (dsn.publicKey) params.sentry_key = dsn.publicKey;
+  if (sdkInfo) params.sentry_client = `${sdkInfo.name}/${sdkInfo.version}`;
+  return new URLSearchParams(params).toString();
+}
+function getEnvelopeEndpointWithUrlEncodedAuth(dsn, tunnel, sdkInfo) {
+  return tunnel ? tunnel : `${_getIngestEndpoint(dsn)}?${_encodedAuth(dsn, sdkInfo)}`;
+}
+function extractGenAiSpansFromEvent(event, client) {
+  if (event.type !== "transaction" || !event.spans?.length || !event.sdkProcessingMetadata?.hasGenAiSpans || hasSpanStreamingEnabled(client)) return;
+  const genAiSpans = [];
+  const remainingSpans = [];
+  for (const span of event.spans) if (span.op?.startsWith("gen_ai.")) genAiSpans.push(spanJsonToSerializedStreamedSpan(span));
+  else remainingSpans.push(span);
+  if (genAiSpans.length === 0) return;
+  event.spans = remainingSpans;
+  return createSpanContainerItem(genAiSpans, client);
+}
+var SENTRY_BUFFER_FULL_ERROR = /* @__PURE__ */ Symbol.for("SentryBufferFullError");
+function makePromiseBuffer(limit = 100) {
+  const buffer = /* @__PURE__ */ new Set();
+  function isReady() {
+    return buffer.size < limit;
+  }
+  function remove2(task) {
+    buffer.delete(task);
+  }
+  function add(taskProducer) {
+    if (!isReady()) return rejectedSyncPromise(SENTRY_BUFFER_FULL_ERROR);
+    const task = taskProducer();
+    buffer.add(task);
+    task.then(() => remove2(task), () => remove2(task));
+    return task;
+  }
+  function drain(timeout) {
+    if (!buffer.size) return resolvedSyncPromise(true);
+    const drainPromise = Promise.allSettled(Array.from(buffer)).then(() => true);
+    if (!timeout) return drainPromise;
+    const promises = [drainPromise, new Promise((resolve2) => safeUnref(setTimeout(() => resolve2(false), timeout)))];
+    return Promise.race(promises);
+  }
+  return {
+    get $() {
+      return Array.from(buffer);
+    },
+    add,
+    drain
+  };
+}
+var DEFAULT_RETRY_AFTER = 6e4;
+function parseRetryAfterHeader(header, now = safeDateNow()) {
+  const headerDelay = parseInt(`${header}`, 10);
+  if (!isNaN(headerDelay)) return headerDelay * 1e3;
+  const headerDate = Date.parse(`${header}`);
+  if (!isNaN(headerDate)) return headerDate - now;
+  return DEFAULT_RETRY_AFTER;
+}
+function disabledUntil(limits, dataCategory) {
+  return Math.max(limits[dataCategory] || 0, limits.all || 0);
+}
+function isRateLimited(limits, dataCategory, now = safeDateNow()) {
+  return disabledUntil(limits, dataCategory) > now;
+}
+function updateRateLimits(limits, response, now = safeDateNow()) {
+  const updatedRateLimits = { ...limits };
+  forEachRateLimit(response, now, (category, until) => {
+    updatedRateLimits[category] = Math.max(updatedRateLimits[category] || 0, until);
+  });
+  return updatedRateLimits;
+}
+function forEachRateLimit({ statusCode, headers }, now, extendRateLimit) {
+  const rateLimitHeader = headers?.["x-sentry-rate-limits"];
+  const retryAfterHeader = headers?.["retry-after"];
+  if (rateLimitHeader)
+    for (const limit of rateLimitHeader.trim().split(",")) {
+      const [retryAfter, categories, , , namespaces] = limit.split(":", 5);
+      const headerDelay = parseInt(retryAfter, 10);
+      const delay = (!isNaN(headerDelay) ? headerDelay : 60) * 1e3;
+      if (!categories) extendRateLimit("all", now + delay);
+      else for (const category of categories.split(";")) if (category === "metric_bucket") {
+        if (!namespaces || namespaces.split(";").includes("custom")) extendRateLimit(category, now + delay);
+      } else extendRateLimit(category, now + delay);
+    }
+  else if (retryAfterHeader) extendRateLimit("all", now + parseRetryAfterHeader(retryAfterHeader, now));
+  else if (statusCode === 429) extendRateLimit("all", now + 6e4);
+}
+function createTransport(options, makeRequest, buffer = makePromiseBuffer(options.bufferSize || 64)) {
+  let rateLimits = {};
+  const flush2 = (timeout) => buffer.drain(timeout);
+  function recordItemLoss(reason, [headers, payload], type) {
+    const dataCategory = envelopeItemTypeToDataCategory(type);
+    if (type === "transaction") options.recordDroppedEvent(reason, "span", (payload.spans?.length ?? 0) + 1);
+    options.recordDroppedEvent(reason, dataCategory, typeof headers.item_count === "number" ? headers.item_count : 1);
+  }
+  function send(envelope) {
+    const filteredEnvelopeItems = [];
+    forEachEnvelopeItem(envelope, (item, type) => {
+      if (isRateLimited(rateLimits, envelopeItemTypeToDataCategory(type))) recordItemLoss("ratelimit_backoff", item, type);
+      else filteredEnvelopeItems.push(item);
+    });
+    if (filteredEnvelopeItems.length === 0) return Promise.resolve({});
+    const filteredEnvelope = createEnvelope(envelope[0], filteredEnvelopeItems);
+    const recordEnvelopeLoss = (reason) => {
+      if (envelopeContainsItemType(filteredEnvelope, ["client_report"])) {
+        DEBUG_BUILD && debug.warn(`Dropping client report. Will not send outcomes (reason: ${reason}).`);
+        return;
+      }
+      forEachEnvelopeItem(filteredEnvelope, (item, type) => {
+        recordItemLoss(reason, item, type);
+      });
+    };
+    const requestTask = () => makeRequest({ body: serializeEnvelope(filteredEnvelope) }).then((response) => {
+      rateLimits = updateRateLimits(rateLimits, response);
+      if (response.statusCode === 413) {
+        DEBUG_BUILD && debug.error("Sentry responded with status code 413. Envelope was discarded due to exceeding size limits.");
+        recordEnvelopeLoss("send_error");
+        return response;
+      }
+      if (DEBUG_BUILD && response.statusCode !== void 0 && (response.statusCode < 200 || response.statusCode >= 300)) debug.warn(`Sentry responded with status code ${response.statusCode} to sent event.`);
+      if (response.statusCode !== void 0 && response.statusCode >= 400 && response.statusCode !== 429) {
+        recordEnvelopeLoss("send_error");
+        return response;
+      }
+      return response;
+    }, (error63) => {
+      recordEnvelopeLoss("network_error");
+      DEBUG_BUILD && debug.error("Encountered error running transport request:", error63);
+      throw error63;
+    });
+    return buffer.add(requestTask).then((result) => result, (error63) => {
+      if (error63 === SENTRY_BUFFER_FULL_ERROR) {
+        DEBUG_BUILD && debug.error("Skipped sending event because buffer is full.");
+        recordEnvelopeLoss("queue_overflow");
+        return Promise.resolve({});
+      } else throw error63;
+    });
+  }
+  return {
+    send,
+    flush: flush2
+  };
+}
+function createClientReportEnvelope(discarded_events, dsn, timestamp) {
+  const clientReportItem = [{ type: "client_report" }, {
+    timestamp: timestamp || dateTimestampInSeconds(),
+    discarded_events
+  }];
+  return createEnvelope(dsn ? { dsn } : {}, [clientReportItem]);
+}
+function convertTransactionEventToSpanJson(event) {
+  const { trace_id, parent_span_id, span_id, status, origin, data, op, links } = event.contexts?.trace ?? {};
+  return {
+    data: data ?? {},
+    description: event.transaction,
+    op,
+    parent_span_id,
+    span_id: span_id ?? "",
+    start_timestamp: event.start_timestamp ?? 0,
+    status: status ?? "ok",
+    timestamp: event.timestamp,
+    trace_id: trace_id ?? "",
+    origin,
+    links,
+    profile_id: data?.[Xb],
+    exclusive_time: data?.[_b],
+    measurements: event.measurements,
+    is_segment: true
+  };
+}
+function convertSpanJsonToTransactionEvent(span) {
+  return {
+    type: "transaction",
+    timestamp: span.timestamp,
+    start_timestamp: span.start_timestamp,
+    transaction: span.description,
+    contexts: { trace: {
+      trace_id: span.trace_id,
+      span_id: span.span_id,
+      parent_span_id: span.parent_span_id,
+      op: span.op,
+      status: span.status,
+      origin: span.origin,
+      links: span.links,
+      data: {
+        ...span.data,
+        ...span.profile_id && { [Xb]: span.profile_id },
+        ...span.exclusive_time && { [_b]: span.exclusive_time }
+      }
+    } },
+    measurements: span.measurements
+  };
+}
+function maybeWarnAboutIgnoredTransactionOptions(options) {
+  if (options.traceLifecycle !== "stream" || !(options.beforeSendTransaction || options.ignoreTransactions?.length)) return;
+  consoleSandbox(() => {
+    console.warn("[Sentry] `beforeSendTransaction` and `ignoreTransactions` are ignored with `traceLifecycle: 'stream'` (enabled by default). Use `beforeSendSpan` and `ignoreSpans` instead, or set `traceLifecycle: 'static'`.");
+  });
+}
+var DEFAULTS = {
+  userInfo: true,
+  cookies: true,
+  httpHeaders: {
+    request: true,
+    response: true
+  },
+  httpBodies: [
+    "incomingRequest",
+    "outgoingRequest",
+    "incomingResponse",
+    "outgoingResponse"
+  ],
+  urlQueryParams: true,
+  graphQL: {
+    document: true,
+    variables: true
+  },
+  genAI: {
+    inputs: true,
+    outputs: true
+  },
+  mcp: {
+    inputs: true,
+    outputs: true
+  },
+  databaseQueryData: true,
+  queues: true,
+  stackFrameVariables: true,
+  frameContextLines: 5
+};
+function isCollectBehavior(value) {
+  return typeof value === "boolean" || "allow" in value || "deny" in value;
+}
+function resolveHttpHeaders(httpHeaders) {
+  if (httpHeaders === void 0) return { ...DEFAULTS.httpHeaders };
+  if (isCollectBehavior(httpHeaders)) return {
+    request: httpHeaders,
+    response: httpHeaders
+  };
+  return {
+    request: httpHeaders.request ?? DEFAULTS.httpHeaders.request,
+    response: httpHeaders.response ?? DEFAULTS.httpHeaders.response
+  };
+}
+function resolveDataCollectionOptions(options) {
+  const dc2 = options.dataCollection ?? {};
+  return {
+    userInfo: dc2.userInfo ?? DEFAULTS.userInfo,
+    cookies: dc2.cookies ?? DEFAULTS.cookies,
+    httpHeaders: resolveHttpHeaders(dc2.httpHeaders),
+    httpBodies: dc2.httpBodies ?? DEFAULTS.httpBodies,
+    urlQueryParams: dc2.urlQueryParams ?? DEFAULTS.urlQueryParams,
+    graphQL: {
+      document: dc2.graphQL?.document ?? DEFAULTS.graphQL.document,
+      variables: dc2.graphQL?.variables ?? DEFAULTS.graphQL.variables
+    },
+    genAI: {
+      inputs: dc2.genAI?.inputs ?? DEFAULTS.genAI.inputs,
+      outputs: dc2.genAI?.outputs ?? DEFAULTS.genAI.outputs
+    },
+    mcp: {
+      inputs: dc2.mcp?.inputs ?? DEFAULTS.mcp.inputs,
+      outputs: dc2.mcp?.outputs ?? DEFAULTS.mcp.outputs
+    },
+    databaseQueryData: dc2.databaseQueryData ?? DEFAULTS.databaseQueryData,
+    queues: dc2.queues ?? DEFAULTS.queues,
+    stackFrameVariables: dc2.stackFrameVariables ?? DEFAULTS.stackFrameVariables,
+    frameContextLines: dc2.frameContextLines ?? DEFAULTS.frameContextLines
+  };
+}
+var ALREADY_SEEN_ERROR = "Not capturing exception because it's already been captured.";
+var MISSING_RELEASE_FOR_SESSION_ERROR = "Discarded session because of missing or non-string release";
+var INTERNAL_ERROR_SYMBOL = /* @__PURE__ */ Symbol.for("SentryInternalError");
+var DO_NOT_SEND_EVENT_SYMBOL = /* @__PURE__ */ Symbol.for("SentryDoNotSendEventError");
+var CLOSED_CLIENT_SYMBOL = /* @__PURE__ */ Symbol.for("SentryClosedClient");
+function isClientClosed(client) {
+  return CLOSED_CLIENT_SYMBOL in client;
+}
+function _makeInternalError(message) {
+  return {
+    message,
+    [INTERNAL_ERROR_SYMBOL]: true
+  };
+}
+function _makeDoNotSendEventError(message) {
+  return {
+    message,
+    [DO_NOT_SEND_EVENT_SYMBOL]: true
+  };
+}
+function _makeSampledOutError(sampleRate) {
+  return _makeDoNotSendEventError(`Discarding event because it's not included in the random sample (sampling rate = ${sampleRate})`);
+}
+function _isInternalError(error63) {
+  return isObjectLike(error63) && INTERNAL_ERROR_SYMBOL in error63;
+}
+function _isDoNotSendEventError(error63) {
+  return isObjectLike(error63) && DO_NOT_SEND_EVENT_SYMBOL in error63;
+}
+var Client = class {
+  /**
+  * Initializes this client instance.
+  *
+  * @param options Options for the client.
+  */
+  constructor(options) {
+    this._options = {
+      attachStacktrace: true,
+      ...options,
+      traceLifecycle: options.traceLifecycle === "static" ? "static" : "stream"
+    };
+    this._integrations = {};
+    this._numProcessing = 0;
+    this._outcomes = {};
+    this._hooks = {};
+    this._eventProcessors = [];
+    this._promiseBuffer = makePromiseBuffer(options.transportOptions?.bufferSize ?? 64);
+    this._dataCollection = resolveDataCollectionOptions(options);
+    this._unhandledSessionStatus = "crashed";
+    this._attachStacktraceIsDefault = options.attachStacktrace === void 0;
+    if (options.dsn) this._dsn = makeDsn(options.dsn);
+    else DEBUG_BUILD && debug.warn("No DSN provided, client will not send events.");
+    const { beforeSendSpan, traceLifecycle } = this._options;
+    if (DEBUG_BUILD && beforeSendSpan && isStaticBeforeSendSpanCallback(beforeSendSpan) !== (traceLifecycle === "static")) consoleSandbox(() => {
+      console.warn(`Ignoring \`beforeSendSpan\`: ${traceLifecycle === "static" ? "wrap it with" : "remove"} \`Sentry.withStaticSpan\` to use it with \`traceLifecycle: "${traceLifecycle}"\`.`);
+    });
+    if (this._dsn) {
+      const url2 = getEnvelopeEndpointWithUrlEncodedAuth(this._dsn, options.tunnel, options._metadata ? options._metadata.sdk : void 0);
+      this._transport = safeCallback(DEBUG_BUILD ? "Failed to create the transport, client will not send events:" : "", () => options.transport({
+        tunnel: this._options.tunnel,
+        recordDroppedEvent: this.recordDroppedEvent.bind(this),
+        ...options.transportOptions,
+        url: url2
+      }), () => void 0);
+    }
+  }
+  /**
+  * Captures an exception event and sends it to Sentry.
+  *
+  * Unlike `captureException` exported from every SDK, this method requires that you pass it the current scope.
+  */
+  captureException(exception, hint, scope) {
+    const eventId = uuid42();
+    if (checkOrSetAlreadyCaught(exception)) {
+      DEBUG_BUILD && debug.log(ALREADY_SEEN_ERROR);
+      return eventId;
+    }
+    const hintWithEventId = {
+      event_id: eventId,
+      ...hint
+    };
+    this._process(() => this.eventFromException(exception, hintWithEventId).then((event) => this._captureEvent(event, hintWithEventId, scope)).then((res) => res), "error");
+    return hintWithEventId.event_id;
+  }
+  /**
+  * Captures a message event and sends it to Sentry.
+  *
+  * Unlike `captureMessage` exported from every SDK, this method requires that you pass it the current scope.
+  */
+  captureMessage(message, level, hint, currentScope) {
+    const hintWithEventId = {
+      event_id: uuid42(),
+      ...hint
+    };
+    const eventMessage = isParameterizedString(message) ? message : String(message);
+    const isMessage = isPrimitive(message);
+    const promisedEvent = isMessage ? this.eventFromMessage(eventMessage, level, hintWithEventId).then((event) => {
+      if (event.exception && this._attachStacktraceIsDefault) event.sdkProcessingMetadata = {
+        ...event.sdkProcessingMetadata,
+        hasDefaultSyntheticStacktrace: true
+      };
+      return event;
+    }) : this.eventFromException(message, hintWithEventId);
+    this._process(() => promisedEvent.then((event) => this._captureEvent(event, hintWithEventId, currentScope)), isMessage ? "unknown" : "error");
+    return hintWithEventId.event_id;
+  }
+  /**
+  * Captures a manually created event and sends it to Sentry.
+  *
+  * Unlike `captureEvent` exported from every SDK, this method requires that you pass it the current scope.
+  */
+  captureEvent(event, hint, currentScope) {
+    const eventId = uuid42();
+    if (hint?.originalException && checkOrSetAlreadyCaught(hint.originalException)) {
+      DEBUG_BUILD && debug.log(ALREADY_SEEN_ERROR);
+      return eventId;
+    }
+    const hintWithEventId = {
+      event_id: eventId,
+      ...hint
+    };
+    const sdkProcessingMetadata = event.sdkProcessingMetadata || {};
+    const capturedSpanScope = sdkProcessingMetadata.capturedSpanScope;
+    const capturedSpanIsolationScope = sdkProcessingMetadata.capturedSpanIsolationScope;
+    const dataCategory = getDataCategoryByType(event.type);
+    this._process(() => this._captureEvent(event, hintWithEventId, capturedSpanScope || currentScope, capturedSpanIsolationScope), dataCategory);
+    return hintWithEventId.event_id;
+  }
+  /**
+  * Captures a session.
+  */
+  captureSession(session) {
+    this.sendSession(session);
+    updateSession(session, { init: false });
+  }
+  /**
+  * Get the current Dsn.
+  */
+  getDsn() {
+    return this._dsn;
+  }
+  /**
+  * Get the current options.
+  */
+  getOptions() {
+    return this._options;
+  }
+  /**
+  * Get the resolved data collection configuration.
+  */
+  getDataCollectionOptions() {
+    return this._dataCollection;
+  }
+  /**
+  * Get the SDK metadata.
+  * @see SdkMetadata
+  */
+  getSdkMetadata() {
+    return this._options._metadata;
+  }
+  /**
+  * Returns the transport that is used by the client.
+  * Please note that the transport gets lazy initialized so it will only be there once the first event has been sent.
+  */
+  getTransport() {
+    return this._transport;
+  }
+  /**
+  * Wait for all events to be sent or the timeout to expire, whichever comes first.
+  *
+  * @param timeout Maximum time in ms the client should wait for events to be flushed. Omitting this parameter will
+  *   cause the client to wait until all events are sent before resolving the promise.
+  * @returns A promise that will resolve with `true` if all events are sent before the timeout, or `false` if there are
+  * still events in the queue when the timeout is reached.
+  */
+  async flush(timeout) {
+    const transport = this._transport;
+    this.emit("flush");
+    if (!transport) return true;
+    const clientFinished = await this._isClientDoneProcessing(timeout);
+    if (this._options.sendClientReports) this._flushOutcomes();
+    const transportFlushed = await transport.flush(timeout);
+    return clientFinished && transportFlushed;
+  }
+  /**
+  * Flush the event queue and set the client to `enabled = false`. See {@link Client.flush}.
+  *
+  * @param {number} timeout Maximum time in ms the client should wait before shutting down. Omitting this parameter will cause
+  *   the client to wait until all events are sent before disabling itself.
+  * @returns {Promise<boolean>} A promise which resolves to `true` if the flush completes successfully before the timeout, or `false` if
+  * it doesn't.
+  */
+  async close(timeout) {
+    Object.defineProperty(this, CLOSED_CLIENT_SYMBOL, { value: true });
+    const result = await this.flush(timeout);
+    this.getOptions().enabled = false;
+    this.emit("close");
+    return result;
+  }
+  /**
+  * Get all installed event processors.
+  */
+  getEventProcessors() {
+    return this._eventProcessors;
+  }
+  /**
+  * Adds an event processor that applies to any event processed by this client.
+  */
+  addEventProcessor(eventProcessor) {
+    this._eventProcessors.push(eventProcessor);
+  }
+  /**
+  * Initialize this client.
+  * Call this after the client was set on a scope.
+  */
+  init() {
+    if (this._isEnabled() || this._options.integrations.some(({ name }) => name.startsWith("Spotlight"))) {
+      this._setupIntegrations();
+      maybeWarnAboutIgnoredTransactionOptions(this._options);
+    }
+  }
+  /**
+  * Gets an installed integration by its name.
+  *
+  * @returns {Integration|undefined} The installed integration or `undefined` if no integration with that `name` was installed.
+  */
+  getIntegrationByName(integrationName) {
+    return this._integrations[integrationName];
+  }
+  /**
+  * Returns the names of all installed integrations.
+  */
+  getIntegrationNames() {
+    return Object.keys(this._integrations);
+  }
+  /**
+  * Add an integration to the client.
+  * This can be used to e.g. lazy load integrations.
+  * In most cases, this should not be necessary,
+  * and you're better off just passing the integrations via `integrations: []` at initialization time.
+  * However, if you find the need to conditionally load & add an integration, you can use `addIntegration` to do so.
+  */
+  addIntegration(integration) {
+    const isAlreadyInstalled = this._integrations[integration.name];
+    if (!isAlreadyInstalled && integration.beforeSetup) integration.beforeSetup(this);
+    setupIntegration(this, integration, this._integrations);
+    if (!isAlreadyInstalled) afterSetupIntegrations(this, [integration]);
+  }
+  /**
+  * Send a fully prepared event to Sentry.
+  */
+  sendEvent(event, hint = {}) {
+    this.emit("beforeSendEvent", event, hint);
+    const genAiSpanItem = extractGenAiSpansFromEvent(event, this);
+    let env2 = createEventEnvelope(event, this._dsn, this._options._metadata, this._options.tunnel);
+    if (!isInternalException(hint)) for (const attachment of hint.attachments || []) env2 = addItemToEnvelope(env2, createAttachmentEnvelopeItem(attachment));
+    if (genAiSpanItem) env2 = addItemToEnvelope(env2, genAiSpanItem);
+    this.sendEnvelope(env2).then((sendResponse) => this.emit("afterSendEvent", event, sendResponse));
+  }
+  /**
+  * Send a session or session aggregrates to Sentry.
+  */
+  sendSession(session) {
+    const { release: clientReleaseOption, environment: clientEnvironmentOption = DEFAULT_ENVIRONMENT } = this._options;
+    if ("aggregates" in session) {
+      const sessionAttrs = session.attrs || {};
+      if (!sessionAttrs.release && !clientReleaseOption) {
+        DEBUG_BUILD && debug.warn(MISSING_RELEASE_FOR_SESSION_ERROR);
+        return;
+      }
+      sessionAttrs.release = sessionAttrs.release || clientReleaseOption;
+      sessionAttrs.environment = sessionAttrs.environment || clientEnvironmentOption;
+      session.attrs = sessionAttrs;
+    } else {
+      if (!session.release && !clientReleaseOption) {
+        DEBUG_BUILD && debug.warn(MISSING_RELEASE_FOR_SESSION_ERROR);
+        return;
+      }
+      session.release = session.release || clientReleaseOption;
+      session.environment = session.environment || clientEnvironmentOption;
+    }
+    this.emit("beforeSendSession", session);
+    const env2 = createSessionEnvelope(session, this._dsn, this._options._metadata, this._options.tunnel);
+    this.sendEnvelope(env2);
+  }
+  /**
+  * Record on the client that an event got dropped (ie, an event that will not be sent to Sentry).
+  */
+  recordDroppedEvent(reason, category, count = 1) {
+    if (this._options.sendClientReports) {
+      const key = `${reason}:${category}`;
+      DEBUG_BUILD && debug.log(`Recording outcome: "${key}"${count > 1 ? ` (${count} times)` : ""}`);
+      this._outcomes[key] = (this._outcomes[key] || 0) + count;
+    }
+  }
+  /**
+  * Register a hook on this client.
+  */
+  on(hook, callback) {
+    const hookCallbacks = this._hooks[hook] = this._hooks[hook] || /* @__PURE__ */ new Set();
+    const uniqueCallback = (...args) => callback(...args);
+    hookCallbacks.add(uniqueCallback);
+    return () => {
+      hookCallbacks.delete(uniqueCallback);
+    };
+  }
+  /**
+  * Emit a hook that was previously registered via `on()`.
+  */
+  emit(hook, ...rest) {
+    const callbacks = this._hooks[hook];
+    if (callbacks) callbacks.forEach((callback) => callback(...rest));
+  }
+  /**
+  * Send an envelope to Sentry.
+  */
+  async sendEnvelope(envelope) {
+    this.emit("beforeEnvelope", envelope);
+    if (this._isEnabled() && this._transport) try {
+      const result = await this._transport.send(envelope);
+      this.emit("afterEnvelope", envelope);
+      return result;
+    } catch (reason) {
+      DEBUG_BUILD && debug.error("Error while sending envelope:", reason);
+      return {};
+    }
+    DEBUG_BUILD && debug.error("Transport disabled");
+    return {};
+  }
+  /**
+  * Register a cleanup function to be called when the client is disposed.
+  * This is useful for integrations that need to clean up global state.
+  *
+  * NOTE: This is a no-op in the base `Client` class. Subclasses like `ServerRuntimeClient`
+  * override this method to actually register and execute cleanup callbacks.
+  */
+  registerCleanup(callback) {
+  }
+  /**
+  * Disposes of the client and releases all resources.
+  *
+  * Subclasses should override this method to clean up their own resources, including invoking
+  * any callbacks registered via {@link Client.registerCleanup}. The base implementation is a
+  * no-op and does NOT execute registered cleanup callbacks.
+  *
+  * After calling dispose(), the client should not be used anymore.
+  */
+  dispose() {
+  }
+  /** Setup integrations for this client. */
+  _setupIntegrations() {
+    const { integrations } = this._options;
+    this._integrations = setupIntegrations(this, integrations);
+    afterSetupIntegrations(this, integrations);
+  }
+  /**
+  * Updates the sessions that an error counts towards. Runs after event processors and `beforeSend` kept the error,
+  * also when sampling drops it: sampling only saves quota, so the error must still count.
+  */
+  _updateSessions(event, currentScope, isolationScope) {
+    const session = currentScope.getSession() || isolationScope.getSession();
+    if (session) this._updateSessionFromEvent(session, event);
+  }
+  /**
+  * Whether an error can still change a session that {@link Client._updateSessions} updates.
+  *
+  * Event processing can still make the error fatal (e.g. the scope level), so any error can change an `ok` session.
+  */
+  _canErrorChangeSessions(_event, _hint, currentScope, isolationScope) {
+    return (currentScope.getSession() || isolationScope.getSession())?.status === "ok";
+  }
+  /**
+  * Counts a sampled-out error in sessions if the filters keep it, because sampling only saves quota.
+  * Records the outcome of the error.
+  */
+  _countSampledOutError(event, hint, currentScope, isolationScope) {
+    if (!this._canErrorChangeSessions(event, hint, currentScope, isolationScope)) {
+      this.recordDroppedEvent("sample_rate", "error");
+      return resolvedSyncPromise();
+    }
+    return this._applyFilters(event, hint, currentScope, isolationScope).then((processedEvent) => {
+      this._updateSessions(processedEvent, currentScope, isolationScope);
+      this.recordDroppedEvent("sample_rate", "error");
+    });
+  }
+  /** Updates existing session based on the provided event */
+  _updateSessionFromEvent(session, event) {
+    let unhandled = event.level === "fatal";
+    let errored = false;
+    const exceptions = event.exception?.values;
+    if (exceptions) {
+      errored = true;
+      unhandled = false;
+      for (const ex of exceptions) if (ex.mechanism?.handled === false) {
+        unhandled = true;
+        break;
+      }
+    }
+    const sessionNonTerminal = session.status === "ok";
+    if (sessionNonTerminal && session.errors === 0 || sessionNonTerminal && unhandled) {
+      updateSession(session, {
+        ...unhandled && { status: this._unhandledSessionStatus },
+        errors: session.errors || Number(errored || unhandled)
+      });
+      this.captureSession(session);
+    }
+  }
+  /**
+  * Determine if the client is finished processing. Returns a promise because it will wait `timeout` ms before saying
+  * "no" (resolving to `false`) in order to give the client a chance to potentially finish first.
+  *
+  * @param timeout The time, in ms, after which to resolve to `false` if the client is still busy. Passing `0` (or not
+  * passing anything) will make the promise wait as long as it takes for processing to finish before resolving to
+  * `true`.
+  * @returns A promise which will resolve to `true` if processing is already done or finishes before the timeout, and
+  * `false` otherwise
+  */
+  async _isClientDoneProcessing(timeout) {
+    let ticked = 0;
+    while (!timeout || ticked < timeout) {
+      await new Promise((resolve2) => setTimeout(resolve2, 1));
+      if (!this._numProcessing) return true;
+      ticked++;
+    }
+    return false;
+  }
+  /** Determines whether this SDK is enabled and a transport is present. */
+  _isEnabled() {
+    return this.getOptions().enabled !== false && this._transport !== void 0;
+  }
+  /**
+  * Adds common information to events.
+  *
+  * The information includes release and environment from `options`,
+  * breadcrumbs and context (extra, tags and user) from the scope.
+  *
+  * Information that is already present in the event is never overwritten. For
+  * nested objects, such as the context, keys are merged.
+  *
+  * @param event The original event.
+  * @param hint May contain additional information about the original exception.
+  * @param currentScope A scope containing event metadata.
+  * @returns A new event with more information.
+  */
+  _prepareEvent(event, hint, currentScope, isolationScope) {
+    const options = this.getOptions();
+    const integrations = this.getIntegrationNames();
+    if (!hint.integrations && integrations.length) hint.integrations = integrations;
+    this.emit("preprocessEvent", event, hint);
+    if (!event.type) isolationScope.setLastEventId(event.event_id || hint.event_id);
+    return prepareEvent(options, event, hint, currentScope, this, isolationScope).then((evt) => {
+      if (evt === null) return evt;
+      this.emit("postprocessEvent", evt, hint);
+      evt.contexts = {
+        trace: {
+          ...evt.contexts?.trace,
+          ...getTraceContextFromScope(currentScope)
+        },
+        ...evt.contexts
+      };
+      evt.sdkProcessingMetadata = {
+        dynamicSamplingContext: getDynamicSamplingContextFromScope(this, currentScope),
+        ...evt.sdkProcessingMetadata
+      };
+      return evt;
+    });
+  }
+  /**
+  * Processes the event and logs an error in case of rejection
+  * @param event
+  * @param hint
+  * @param scope
+  */
+  _captureEvent(event, hint = {}, currentScope = getCurrentScope(), isolationScope = getIsolationScope()) {
+    if (DEBUG_BUILD && isErrorEvent2(event)) debug.log(`Captured error event \`${getPossibleEventMessages(event)[0] || "<unknown>"}\``);
+    return this._processEvent(event, hint, currentScope, isolationScope).then((finalEvent) => {
+      return finalEvent.event_id;
+    }, (reason) => {
+      if (DEBUG_BUILD) {
+        if (_isDoNotSendEventError(reason)) debug.log(reason.message);
+        else if (_isInternalError(reason)) debug.warn(reason.message);
+        else debug.warn(reason);
+      }
+    });
+  }
+  /**
+  * Processes an event (either error or message) and sends it to Sentry.
+  *
+  * This also adds breadcrumbs and context information to the event. However,
+  * platform specific meta data (such as the User's IP address) must be added
+  * by the SDK implementor.
+  *
+  *
+  * @param event The event to send to Sentry.
+  * @param hint May contain additional information about the original exception.
+  * @param currentScope A scope containing event metadata.
+  * @returns A SyncPromise that resolves with the event or rejects in case event was/will not be send.
+  */
+  _processEvent(event, hint, currentScope, isolationScope) {
+    const { sampleRate } = this.getOptions();
+    return (rollSampleRate(event, sampleRate) ? this._countSampledOutError(event, hint, currentScope, isolationScope).then(() => {
+      throw _makeSampledOutError(sampleRate);
+    }) : this._applyFilters(event, hint, currentScope, isolationScope).then((processedEvent) => {
+      if (isErrorEvent2(event)) this._updateSessions(processedEvent, currentScope, isolationScope);
+      this.sendEvent(processedEvent, hint);
+      return processedEvent;
+    })).then(null, (reason) => {
+      if (_isDoNotSendEventError(reason) || _isInternalError(reason)) throw reason;
+      this.captureException(reason, {
+        mechanism: {
+          handled: false,
+          type: "internal"
+        },
+        data: { __sentry__: true },
+        originalException: reason
+      });
+      throw _makeInternalError(`Event processing pipeline threw an error, original event will not be sent. Details have been sent as a new event.
+Reason: ${reason}`);
+    });
+  }
+  /**
+  * Runs the event processors and the matching `beforeSend*` callback, and records an outcome when one of them drops
+  * the event.
+  *
+  * @returns A SyncPromise that resolves with the processed event, or rejects when the event is dropped.
+  */
+  _applyFilters(event, hint, currentScope, isolationScope) {
+    const options = this.getOptions();
+    const isTransaction = isTransactionEvent(event);
+    const beforeSendLabel = `before send for type \`${event.type || "error"}\``;
+    const dataCategory = getDataCategoryByType(event.type);
+    let beforeSendDropReason = "before_send";
+    let ignoredSpanCount = 0;
+    let preparedSpanCount = 0;
+    return this._prepareEvent(event, hint, currentScope, isolationScope).then((prepared) => {
+      if (prepared === null) throw _makeDoNotSendEventError("An event processor returned `null`, will not send event.");
+      preparedSpanCount = prepared.spans?.length || 0;
+      if (isInternalException(hint)) return prepared;
+      return processBeforeSend(options, prepared, hint, (reason) => {
+        beforeSendDropReason = reason;
+      }, (count) => {
+        ignoredSpanCount = count;
+      });
+    }).then((processedEvent) => {
+      if (ignoredSpanCount) this.recordDroppedEvent("ignored", "span", ignoredSpanCount);
+      if (!isPlainObject2(processedEvent) || processedEvent === null) {
+        this.recordDroppedEvent(beforeSendDropReason, dataCategory);
+        if (isTransaction) this.recordDroppedEvent(beforeSendDropReason, "span", 1 + preparedSpanCount - ignoredSpanCount);
+        if (processedEvent !== null) throw _makeInternalError(`${beforeSendLabel} must return \`null\` or a valid event.`);
+        throw _makeDoNotSendEventError(`${beforeSendDropReason === "ignored" ? "Transaction matched `ignoreSpans`" : `${beforeSendLabel} ${beforeSendDropReason === "callback_error" ? "threw an error" : "returned `null`"}`}, will not send event.`);
+      }
+      if (isTransaction) {
+        const droppedSpanCount = preparedSpanCount - ignoredSpanCount - (processedEvent.spans?.length || 0);
+        if (droppedSpanCount > 0) this.recordDroppedEvent("before_send", "span", droppedSpanCount);
+      }
+      const transactionInfo = processedEvent.transaction_info;
+      if (isTransaction && transactionInfo && processedEvent.transaction !== event.transaction) {
+        const source = "custom";
+        processedEvent.transaction_info = {
+          ...transactionInfo,
+          source
+        };
+      }
+      return processedEvent;
+    });
+  }
+  /**
+  * Occupies the client with processing and event
+  */
+  _process(taskProducer, dataCategory) {
+    this._numProcessing++;
+    this._promiseBuffer.add(taskProducer).then((value) => {
+      this._numProcessing--;
+      return value;
+    }, (reason) => {
+      this._numProcessing--;
+      if (reason === SENTRY_BUFFER_FULL_ERROR) this.recordDroppedEvent("queue_overflow", dataCategory);
+      return reason;
+    });
+  }
+  /**
+  * Clears outcomes on this client and returns them.
+  */
+  _clearOutcomes() {
+    const outcomes = this._outcomes;
+    this._outcomes = {};
+    return Object.entries(outcomes).map(([key, quantity]) => {
+      const [reason, category] = key.split(":");
+      return {
+        reason,
+        category,
+        quantity
+      };
+    });
+  }
+  /**
+  * Sends client reports as an envelope.
+  */
+  _flushOutcomes() {
+    DEBUG_BUILD && debug.log("Flushing outcomes...");
+    const outcomes = this._clearOutcomes();
+    if (outcomes.length === 0) {
+      DEBUG_BUILD && debug.log("No outcomes to send");
+      return;
+    }
+    if (!this._dsn) {
+      DEBUG_BUILD && debug.log("No dsn provided, will not send outcomes");
+      return;
+    }
+    DEBUG_BUILD && debug.log("Sending outcomes:", outcomes);
+    const envelope = createClientReportEnvelope(outcomes, this._options.tunnel && dsnToString(this._dsn));
+    this.sendEnvelope(envelope);
+  }
+};
+function processBeforeSend(options, event, hint, onDrop, onIgnoredSpans) {
+  const { beforeSend, ignoreSpans, beforeSendTransaction } = options;
+  const beforeSendSpan = isStaticBeforeSendSpanCallback(options.beforeSendSpan) && options.beforeSendSpan;
+  let processedEvent = event;
+  if (isErrorEvent2(processedEvent) && beforeSend) {
+    const errorEvent = processedEvent;
+    return safeCallback(DEBUG_BUILD ? "The `beforeSend` callback threw an error, dropping the event:" : "", () => beforeSend(errorEvent, hint), () => {
+      onDrop("callback_error");
+      return null;
+    });
+  }
+  if (isTransactionEvent(processedEvent)) {
+    if (beforeSendSpan || ignoreSpans) {
+      const rootSpanJson = convertTransactionEventToSpanJson(processedEvent);
+      if (ignoreSpans?.length && shouldIgnoreSpan({
+        description: rootSpanJson.description,
+        op: rootSpanJson.op,
+        attributes: rootSpanJson.data
+      }, ignoreSpans)) {
+        onDrop("ignored");
+        return null;
+      }
+      if (beforeSendSpan) {
+        const processedRootSpanJson = applyBeforeSendSpanCallback(rootSpanJson, beforeSendSpan);
+        processedEvent = merge2(event, convertSpanJsonToTransactionEvent(processedRootSpanJson));
+      }
+      if (processedEvent.spans) {
+        const processedSpans = [];
+        const initialSpans = processedEvent.spans;
+        for (const span of initialSpans) {
+          if (ignoreSpans?.length && shouldIgnoreSpan({
+            description: span.description,
+            op: span.op,
+            attributes: span.data
+          }, ignoreSpans)) {
+            reparentChildSpans(initialSpans, span);
+            continue;
+          }
+          if (beforeSendSpan) processedSpans.push(applyBeforeSendSpanCallback(span, beforeSendSpan));
+          else processedSpans.push(span);
+        }
+        onIgnoredSpans(initialSpans.length - processedSpans.length);
+        processedEvent.spans = processedSpans;
+      }
+    }
+    if (beforeSendTransaction) return safeCallback(DEBUG_BUILD ? "The `beforeSendTransaction` callback threw an error, dropping the event:" : "", () => beforeSendTransaction(processedEvent, hint), () => {
+      onDrop("callback_error");
+      return null;
+    });
+  }
+  return processedEvent;
+}
+function rollSampleRate(event, sampleRate) {
+  const parsedSampleRate = typeof sampleRate === "undefined" ? void 0 : parseSampleRate(sampleRate);
+  return isErrorEvent2(event) && typeof parsedSampleRate === "number" && safeMathRandom() > parsedSampleRate;
+}
+function isErrorEvent2(event) {
+  return event.type === void 0;
+}
+function isTransactionEvent(event) {
+  return event.type === "transaction";
+}
+function createCheckInEnvelope(checkIn, dynamicSamplingContext, metadata, tunnel, dsn) {
+  const headers = { sent_at: new Date(safeDateNow()).toISOString() };
+  if (metadata?.sdk) headers.sdk = {
+    name: metadata.sdk.name,
+    version: metadata.sdk.version
+  };
+  if (!!tunnel && !!dsn) headers.dsn = dsnToString(dsn);
+  if (dynamicSamplingContext) headers.trace = dynamicSamplingContext;
+  const item = createCheckInEnvelopeItem(checkIn);
+  return createEnvelope(headers, [item]);
+}
+function createCheckInEnvelopeItem(checkIn) {
+  return [{ type: "check_in" }, checkIn];
+}
+function fnv1a32(input2) {
+  let hash2 = 2166136261;
+  const bytes = encodeUTF8(input2);
+  for (let i = 0; i < bytes.length; i++) {
+    hash2 ^= bytes[i];
+    hash2 = Math.imul(hash2, 16777619);
+  }
+  return (hash2 >>> 0).toString(36);
+}
+function getTunnelStore() {
+  return getGlobalSingleton("tunnelStore", () => ({ clients: /* @__PURE__ */ new WeakMap() }));
+}
+function getClientTunnel(client) {
+  return getTunnelStore().clients.get(client);
+}
+function setClientTunnel(client, state) {
+  const { clients } = getTunnelStore();
+  clients.set(client, {
+    ...clients.get(client),
+    ...state
+  });
+}
+function getStoredTunnelDefaults() {
+  return getTunnelStore().defaults;
+}
+function setServedTunnel(client, tunnelOptions, forward) {
+  const allowedDsns = resolveAllowedDsns(tunnelOptions.allowedDsns, client.getDsn());
+  const servedTunnel = {
+    paths: resolveTunnelPaths(tunnelOptions, allowedDsns),
+    basePath: tunnelOptions.basePath,
+    allowedDsns,
+    forward,
+    intercept: tunnelOptions.intercept !== false
+  };
+  setClientTunnel(client, { served: servedTunnel });
+  return servedTunnel;
+}
+function getTunnelPath(dsn) {
+  const components = dsn ? makeDsn(dsn) : getClient()?.getDsn();
+  return components ? `/${fnv1a32(dsnToString(components))}` : void 0;
+}
+function resolveTunnelPaths(tunnelOptions, allowedDsns) {
+  const fixedPath = normalizeTunnelBasePath(tunnelOptions.path);
+  if (fixedPath) return [fixedPath];
+  const paths = allowedDsns.map((dsn) => getTunnelPath(dsn));
+  return [...new Set(paths.filter((path) => !!path))];
+}
+function getTunnelIgnoreSpanFilters(tunnelOptions, paths) {
+  if (!paths.length) return [];
+  const pathPattern = `${escapeStringForRegex(normalizeTunnelBasePath(tunnelOptions.basePath))}(?:${paths.map(escapeStringForRegex).join("|")})/?`;
+  return [{ attributes: { [Hy]: new RegExp(`^${pathPattern}$`) } }, { attributes: { "http.url": new RegExp(`^[a-z][a-z\\d+.-]*://[^/]+${pathPattern}(?:[?#].*)?$`) } }];
+}
+function normalizeTunnelBasePath(basePath) {
+  const path = (basePath?.startsWith("./") ? basePath.slice(1) : basePath ?? "").replace(/\/$/, "");
+  return !path || path.startsWith("/") ? path : `/${path}`;
+}
+function resolveAllowedDsns(allowedDsns, ownDsn) {
+  const dsns = /* @__PURE__ */ new Set();
+  for (const components of [...(allowedDsns ?? []).map((dsn) => makeDsn(dsn)), ownDsn]) if (components) dsns.add(dsnToString(components));
+  return [...dsns];
+}
+function parseStackFrames(stackParser, error63) {
+  return stackParser(error63.stack || getFetchErrorStack(error63) || "", 1);
+}
+var FETCH_ERROR_STACK_KEY = "__sentry_fetch_stack__";
+function getFetchErrorStack(error63) {
+  const stack = error63[FETCH_ERROR_STACK_KEY];
+  return typeof stack === "string" ? stack : void 0;
+}
+var FETCH_ERROR_URL_HOST_KEY = "__sentry_fetch_url_host__";
+function getFetchErrorUrlHost(error63) {
+  const host = isError(error63) ? error63[FETCH_ERROR_URL_HOST_KEY] : void 0;
+  return typeof host === "string" ? host : void 0;
+}
+function _enhanceErrorWithSentryInfo(error63) {
+  const message = errorMessageToString(error63.message);
+  const host = getFetchErrorUrlHost(error63);
+  if (host) return `${message} (${host})`;
+  return message;
+}
+function errorMessageToString(message) {
+  if (typeof message === "string") return message;
+  if (message == null) return "";
+  if (isPrimitive(message)) return String(message);
+  if (isPlainObject2(message) || Array.isArray(message)) {
+    const json3 = stringify(message, "");
+    if (json3) return json3;
+  }
+  return stringifyValue(void 0, message);
+}
+function exceptionFromError(stackParser, error63) {
+  const exception = {
+    type: error63.name || error63.constructor.name,
+    value: _enhanceErrorWithSentryInfo(error63)
+  };
+  const frames = parseStackFrames(stackParser, error63);
+  if (frames.length) exception.stacktrace = { frames };
+  return exception;
+}
+function getErrorPropertyFromObject(obj) {
+  for (const prop in obj) if (Object.prototype.hasOwnProperty.call(obj, prop)) {
+    const value = obj[prop];
+    if (isError(value)) return value;
+  }
+}
+function getMessageForObject(exception) {
+  if ("name" in exception && typeof exception.name === "string") {
+    let message = `'${exception.name}' captured as exception`;
+    if ("message" in exception && typeof exception.message === "string") message += ` with message '${exception.message}'`;
+    return message;
+  } else if ("message" in exception && typeof exception.message === "string") return exception.message;
+  const keys3 = extractExceptionKeysForMessage(exception);
+  if (isErrorEvent(exception)) return `Event \`ErrorEvent\` captured as exception with message \`${exception.message}\``;
+  const className = getObjectClassName(exception);
+  return `${className && className !== "Object" ? `'${className}'` : "Object"} captured as exception with keys: ${keys3}`;
+}
+function getObjectClassName(obj) {
+  try {
+    const prototype = Object.getPrototypeOf(obj);
+    return prototype ? prototype.constructor.name : void 0;
+  } catch {
+  }
+}
+function getException(client, mechanism, exception, hint) {
+  if (isError(exception)) return [exception, void 0];
+  mechanism.synthetic = true;
+  if (isPlainObject2(exception)) {
+    const normalizeDepth = client?.getOptions().normalizeDepth;
+    const extras = { ["__serialized__"]: normalizeToSize(exception, normalizeDepth) };
+    const errorFromProp = getErrorPropertyFromObject(exception);
+    if (errorFromProp) return [errorFromProp, extras];
+    const message = getMessageForObject(exception);
+    const ex2 = hint?.syntheticException || new Error(message);
+    ex2.message = message;
+    return [ex2, extras];
+  }
+  const ex = hint?.syntheticException || new Error(exception);
+  ex.message = `${exception}`;
+  return [ex, void 0];
+}
+function eventFromUnknownInput(client, stackParser, exception, hint) {
+  const mechanism = hint?.data && hint.data.mechanism || {
+    handled: true,
+    type: "generic"
+  };
+  const [ex, extras] = getException(client, mechanism, exception, hint);
+  const event = { exception: { values: [exceptionFromError(stackParser, ex)] } };
+  if (extras) event.extra = extras;
+  addExceptionTypeValue(event, void 0, void 0);
+  addExceptionMechanism(event, mechanism);
+  return {
+    ...event,
+    event_id: hint?.event_id
+  };
+}
+function eventFromMessage(stackParser, message, level = "info", hint, attachStacktrace) {
+  const event = {
+    event_id: hint?.event_id,
+    level
+  };
+  if (attachStacktrace && hint?.syntheticException) {
+    const frames = parseStackFrames(stackParser, hint.syntheticException);
+    if (frames.length) {
+      event.exception = { values: [{
+        value: message,
+        stacktrace: { frames }
+      }] };
+      addExceptionMechanism(event, { synthetic: true });
+    }
+  }
+  if (isParameterizedString(message)) {
+    const { __sentry_template_string__, __sentry_template_values__ } = message;
+    event.logentry = {
+      message: __sentry_template_string__,
+      params: __sentry_template_values__
+    };
+    return event;
+  }
+  event.message = message;
+  return event;
+}
+function _getTraceInfoFromScope(client, scope) {
+  if (!scope) return [void 0, void 0];
+  return withScope(scope, () => {
+    const span = getActiveSpan();
+    const traceContext = span ? spanToTraceContext(span) : getTraceContextFromScope(scope);
+    return [span ? getDynamicSamplingContextFromSpan(span) : getDynamicSamplingContextFromScope(client, scope), traceContext];
+  });
+}
+
+// ../../node_modules/.pnpm/@sentry+core@11.29.0/node_modules/@sentry/core/build/esm/index.js
+function warnIfClientIsActive() {
+  const client = getClient();
+  if (client && !isClientClosed(client)) consoleSandbox(() => {
+    console.warn("[Sentry] `Sentry.init()` was called more than once. The new client replaces the active client, but the active client is not closed, so state from both can mix. Call `Sentry.init()` only once, or call `await Sentry.close()` before you call it again.");
+  });
+}
+var SKIPPED_AI_PROVIDERS = /* @__PURE__ */ new Set();
+function _INTERNAL_clearAiProviderSkips() {
+  SKIPPED_AI_PROVIDERS.clear();
+  DEBUG_BUILD && debug.log("Cleared AI provider skip registrations");
+}
+var FALSY_ENV_VALUES = /* @__PURE__ */ new Set([
+  "false",
+  "f",
+  "n",
+  "no",
+  "off",
+  "0"
+]);
+var TRUTHY_ENV_VALUES = /* @__PURE__ */ new Set([
+  "true",
+  "t",
+  "y",
+  "yes",
+  "on",
+  "1"
+]);
+function envToBool(value, options) {
+  const normalized = String(value).toLowerCase();
+  if (FALSY_ENV_VALUES.has(normalized)) return false;
+  if (TRUTHY_ENV_VALUES.has(normalized)) return true;
+  return options?.strict ? null : Boolean(value);
+}
+function uniq(input2) {
+  return Array.from(new Set(input2));
+}
+function captureOptionsSetByUser(options) {
+  if (options._metadata?.optionsSetByUser) return options;
+  const { integrations } = options;
+  const metadata = {
+    ...options._metadata,
+    optionsSetByUser: Object.keys(options).filter((key) => key !== "_metadata").sort()
+  };
+  if (Array.isArray(integrations)) metadata.integrationsSetByUser = uniq(integrations.map((integration) => integration.name));
+  return {
+    ...options,
+    _metadata: metadata,
+    ...typeof integrations === "function" && { integrations: (defaults) => {
+      const passedIn = new Set(defaults);
+      const result = integrations(defaults);
+      const resolved = Array.isArray(result) ? result : [result];
+      const resolvedNames = /* @__PURE__ */ new Set();
+      const setByUser = /* @__PURE__ */ new Set();
+      for (const integration of resolved) {
+        resolvedNames.add(integration.name);
+        if (!passedIn.has(integration) && !integration.isDefaultInstance) setByUser.add(integration.name);
+      }
+      const removed = /* @__PURE__ */ new Set();
+      for (const integration of passedIn) if (!resolvedNames.has(integration.name)) removed.add(integration.name);
+      metadata.integrationsSetByUser = Array.from(setByUser);
+      if (removed.size) metadata.removedDefaultIntegrations = Array.from(removed).sort();
+      return resolved;
+    } }
+  };
+}
+function applySdkMetadata(options, name, names = [name], source = "npm") {
+  const sdk = (options._metadata = options._metadata || {}).sdk = options._metadata.sdk || {};
+  if (!sdk.name) {
+    sdk.name = `sentry.javascript.${name}`;
+    sdk.packages = names.map((name2) => ({
+      name: `${source}:@sentry/${name2}`,
+      version: SDK_VERSION
+    }));
+    sdk.version = SDK_VERSION;
+  }
+}
+var SPAN_KIND_NUMBER_TO_NAME = {
+  [0]: void 0,
+  [1]: "server",
+  [2]: "client",
+  [3]: "producer",
+  [4]: "consumer"
+};
+function spanKindToName(kind) {
+  return SPAN_KIND_NUMBER_TO_NAME[kind];
+}
+function applyAggregateErrorsToEvent(exceptionFromErrorImplementation, parser, key, limit, event, hint) {
+  if (!event.exception?.values || !hint || !isError(hint.originalException)) return;
+  const originalException = event.exception.values.length > 0 ? event.exception.values[event.exception.values.length - 1] : void 0;
+  if (originalException) event.exception.values = aggregateExceptionsFromError(exceptionFromErrorImplementation, parser, limit, hint.originalException, key, event.exception.values, originalException, 0);
+}
+function aggregateExceptionsFromError(exceptionFromErrorImplementation, parser, limit, error63, key, prevExceptions, exception, exceptionId) {
+  if (prevExceptions.length >= limit + 1) return prevExceptions;
+  let newExceptions = [...prevExceptions];
+  if (isError(error63[key])) {
+    applyExceptionGroupFieldsForParentException(exception, exceptionId, error63);
+    const newException = exceptionFromErrorImplementation(parser, error63[key]);
+    const newExceptionId = newExceptions.length;
+    applyExceptionGroupFieldsForChildException(newException, key, newExceptionId, exceptionId);
+    newExceptions = aggregateExceptionsFromError(exceptionFromErrorImplementation, parser, limit, error63[key], key, [newException, ...newExceptions], newException, newExceptionId);
+  }
+  if (isExceptionGroup(error63)) error63.errors.forEach((childError, i) => {
+    if (newExceptions.length < limit + 1 && isError(childError)) {
+      applyExceptionGroupFieldsForParentException(exception, exceptionId, error63);
+      const newException = exceptionFromErrorImplementation(parser, childError);
+      const newExceptionId = newExceptions.length;
+      applyExceptionGroupFieldsForChildException(newException, `errors[${i}]`, newExceptionId, exceptionId);
+      newExceptions = aggregateExceptionsFromError(exceptionFromErrorImplementation, parser, limit, childError, key, [newException, ...newExceptions], newException, newExceptionId);
+    }
+  });
+  if (isSuppressedError(error63)) ["error", "suppressed"].forEach((property) => {
+    const childError = error63[property];
+    if (newExceptions.length < limit + 1 && isError(childError)) {
+      applyExceptionGroupFieldsForParentException(exception, exceptionId, error63);
+      const newException = exceptionFromErrorImplementation(parser, childError);
+      const newExceptionId = newExceptions.length;
+      applyExceptionGroupFieldsForChildException(newException, property, newExceptionId, exceptionId);
+      newExceptions = aggregateExceptionsFromError(exceptionFromErrorImplementation, parser, limit, childError, key, [newException, ...newExceptions], newException, newExceptionId);
+    }
+  });
+  return newExceptions;
+}
+function isExceptionGroup(error63) {
+  return Array.isArray(error63.errors);
+}
+function isSuppressedError(error63) {
+  return "error" in error63 && "suppressed" in error63;
+}
+function applyExceptionGroupFieldsForParentException(exception, exceptionId, error63) {
+  exception.mechanism = {
+    handled: true,
+    type: "auto.core.linked_errors",
+    ...isExceptionGroup(error63) && { is_exception_group: true },
+    ...exception.mechanism,
+    exception_id: exceptionId
+  };
+}
+function applyExceptionGroupFieldsForChildException(exception, source, exceptionId, parentId) {
+  exception.mechanism = {
+    handled: true,
+    ...exception.mechanism,
+    type: "chained",
+    source,
+    exception_id: exceptionId,
+    parent_id: parentId
+  };
+}
+var DEFAULT_KEY = "cause";
+var DEFAULT_LIMIT$1 = 5;
+var INTEGRATION_NAME$10 = "LinkedErrors";
+var _linkedErrorsIntegration = ((options = {}) => {
+  const limit = options.limit || DEFAULT_LIMIT$1;
+  const key = options.key || DEFAULT_KEY;
+  return {
+    name: INTEGRATION_NAME$10,
+    preprocessEvent(event, hint, client) {
+      const options2 = client.getOptions();
+      applyAggregateErrorsToEvent(exceptionFromError, options2.stackParser, key, limit, event, hint);
+    }
+  };
+});
+var linkedErrorsIntegration = /* @__PURE__ */ defineIntegration(_linkedErrorsIntegration);
+var _filter = /* @__PURE__ */ new Set([]);
+function addConsoleInstrumentationHandler(handler) {
+  const type = "console";
+  const removeHandler = addHandler(type, handler);
+  maybeInstrument(type, instrumentConsole);
+  return removeHandler;
+}
+var instrumentedLevels = /* @__PURE__ */ new Set();
+function instrumentConsole() {
+  if (!("console" in GLOBAL_OBJ)) return;
+  CONSOLE_LEVELS.forEach(function(level) {
+    if (instrumentedLevels.has(level) || !(level in GLOBAL_OBJ.console)) return;
+    instrumentedLevels.add(level);
+    fill(GLOBAL_OBJ.console, level, function(originalConsoleMethod) {
+      originalConsoleMethods[level] = originalConsoleMethod;
+      return function(...args) {
+        const firstArg = args[0];
+        const log2 = originalConsoleMethods[level];
+        const isFiltered = _filter.size && typeof firstArg === "string" && stringMatchesSomePattern(firstArg, _filter);
+        if (!isFiltered) triggerHandlers("console", {
+          args,
+          level
+        });
+        if (!isFiltered || DEBUG_BUILD && debug.isEnabled()) log2?.apply(GLOBAL_OBJ.console, args);
+      };
+    });
+  });
+}
+function severityLevelFromString(level) {
+  return level === "warn" ? "warning" : [
+    "fatal",
+    "error",
+    "warning",
+    "log",
+    "info",
+    "debug"
+  ].includes(level) ? level : "log";
+}
+var INTEGRATION_NAME$8 = "CaptureConsole";
+var _captureConsoleIntegration = ((options = {}) => {
+  const levels = options.levels || CONSOLE_LEVELS;
+  const handled = options.handled ?? true;
+  return {
+    name: INTEGRATION_NAME$8,
+    setup(client) {
+      if (!("console" in GLOBAL_OBJ)) return;
+      addConsoleInstrumentationHandler(({ args, level }) => {
+        if (getClient() !== client || !levels.includes(level)) return;
+        consoleHandler(args, level, handled);
+      });
+    }
+  };
+});
+var captureConsoleIntegration = /* @__PURE__ */ defineIntegration(_captureConsoleIntegration);
+function consoleHandler(args, level, handled) {
+  const severityLevel = severityLevelFromString(level);
+  const syntheticException = /* @__PURE__ */ new Error();
+  const captureContext = {
+    level: severityLevelFromString(level),
+    extra: { arguments: args }
+  };
+  withScope((scope) => {
+    scope.addEventProcessor((event) => {
+      event.logger = "console";
+      addExceptionMechanism(event, {
+        handled,
+        type: "auto.core.capture_console"
+      });
+      return event;
+    });
+    if (level === "assert") {
+      if (!args[0]) {
+        const message2 = `Assertion failed: ${safeJoin(args.slice(1), " ") || "console.assert"}`;
+        scope.setExtra("arguments", args.slice(1));
+        scope.captureMessage(message2, severityLevel, {
+          captureContext,
+          syntheticException
+        });
+      }
+      return;
+    }
+    const error63 = args.find((arg) => arg instanceof Error);
+    if (error63) {
+      captureException(error63, captureContext);
+      return;
+    }
+    const message = safeJoin(args, " ");
+    scope.captureMessage(message, severityLevel, {
+      captureContext,
+      syntheticException
+    });
+  });
+}
+var splitPathRe = /^(\S+:\\|\/?)([\s\S]*?)((?:\.{1,2}|[^/\\]+?|)(\.[^./\\]*|))(?:[/\\]*)$/;
+function splitPath2(filename) {
+  const truncated = filename.length > 1024 ? `<truncated>${filename.slice(-1024)}` : filename;
+  const parts = splitPathRe.exec(truncated);
+  return parts ? parts.slice(1) : [];
+}
+function dirname(path) {
+  const result = splitPath2(path);
+  const root = result[0] || "";
+  let dir = result[1];
+  if (!root && !dir) return ".";
+  if (dir) dir = dir.slice(0, dir.length - 1);
+  return root + dir;
+}
+var DEFAULT_ATTRIBUTES = { [Wb]: "auto.log.console" };
+
+// ../../node_modules/.pnpm/@sentry+core@11.29.0/node_modules/@sentry/core/build/esm/server.js
+var serversWrappedBeforeInit = /* @__PURE__ */ new Set();
+function emitMcpServersWrappedBeforeInit(client) {
+  for (const server of serversWrappedBeforeInit) client.emit("afterWrapMcpServer", server);
+  serversWrappedBeforeInit.clear();
+}
+function addUserAgentToTransportHeaders(options) {
+  const sdkMetadata = options._metadata?.sdk;
+  const sdkUserAgent = sdkMetadata?.name && sdkMetadata?.version ? `${sdkMetadata?.name}/${sdkMetadata?.version}` : void 0;
+  options.transportOptions = {
+    ...options.transportOptions,
+    headers: {
+      ...sdkUserAgent && { "user-agent": sdkUserAgent },
+      ...options.transportOptions?.headers
+    }
+  };
+}
+function applyServerTunnelDefaults(client) {
+  const tunnelDefaults = getStoredTunnelDefaults();
+  const options = client?.getOptions();
+  const tunnelOptions = options?._managedTunnel ?? tunnelDefaults?.tunnel;
+  const forward = client && (getClientTunnel(client)?.forward ?? tunnelDefaults?.forward);
+  if (!client || !options || !tunnelOptions || !forward) return;
+  const basePath = normalizeTunnelBasePath(tunnelDefaults?.basePath);
+  const resolved = tunnelOptions.basePath === void 0 && !normalizeTunnelBasePath(tunnelOptions.path) && basePath ? {
+    ...tunnelOptions,
+    basePath
+  } : tunnelOptions;
+  options._managedTunnel = resolved;
+  const { paths } = setServedTunnel(client, resolved, forward);
+  const previousFilters = getClientTunnel(client)?.spanFilters ?? [];
+  const spanFilters = getTunnelIgnoreSpanFilters(resolved, paths);
+  options.ignoreSpans = [...(options.ignoreSpans ?? []).filter((filter) => !previousFilters.includes(filter)), ...spanFilters];
+  setClientTunnel(client, { spanFilters });
+}
+var ServerRuntimeClient = class extends Client {
+  /**
+  * Creates a new Edge SDK instance.
+  * @param options Configuration options for this SDK.
+  */
+  constructor(options) {
+    addUserAgentToTransportHeaders(options);
+    if ((typeof __SENTRY_TRACING__ === "undefined" || __SENTRY_TRACING__) && options.traceLifecycle !== "static" && !options.integrations.some((i) => i.name === "SpanStreaming")) options.integrations.push(spanStreamingIntegration());
+    super(options);
+    this._disposeCallbacks = [];
+    applyServerTunnelDefaults(this);
+    this._setUpMetricsProcessing();
+  }
+  /**
+  * @inheritDoc
+  */
+  init() {
+    super.init();
+    emitMcpServersWrappedBeforeInit(this);
+  }
+  /**
+  * @inheritDoc
+  */
+  eventFromException(exception, hint) {
+    const event = eventFromUnknownInput(this, this._options.stackParser, exception, hint);
+    event.level = "error";
+    return resolvedSyncPromise(event);
+  }
+  /**
+  * @inheritDoc
+  */
+  eventFromMessage(message, level = "info", hint) {
+    return resolvedSyncPromise(eventFromMessage(this._options.stackParser, message, level, hint, this._options.attachStacktrace));
+  }
+  /**
+  * @inheritDoc
+  */
+  captureException(exception, hint, scope) {
+    setCurrentRequestSessionErroredOrCrashed(hint);
+    return super.captureException(exception, hint, scope);
+  }
+  /**
+  * @inheritDoc
+  */
+  captureEvent(event, hint, scope) {
+    if (!event.type && event.exception?.values && event.exception.values.length > 0) setCurrentRequestSessionErroredOrCrashed(hint);
+    return super.captureEvent(event, hint, scope);
+  }
+  /**
+  * Create a cron monitor check in and send it to Sentry.
+  *
+  * @param checkIn An object that describes a check in.
+  * @param upsertMonitorConfig An optional object that describes a monitor config. Use this if you want
+  * to create a monitor automatically when sending a check in.
+  */
+  captureCheckIn(checkIn, monitorConfig, scope) {
+    const id = "checkInId" in checkIn && checkIn.checkInId ? checkIn.checkInId : uuid42();
+    if (!this._isEnabled()) {
+      DEBUG_BUILD && debug.warn("SDK not enabled, will not capture check-in.");
+      return id;
+    }
+    const { release: release2, environment, tunnel } = this.getOptions();
+    const serializedCheckIn = {
+      check_in_id: id,
+      monitor_slug: checkIn.monitorSlug,
+      status: checkIn.status,
+      release: release2,
+      environment
+    };
+    if ("duration" in checkIn) serializedCheckIn.duration = checkIn.duration;
+    if (monitorConfig) serializedCheckIn.monitor_config = {
+      schedule: monitorConfig.schedule,
+      checkin_margin: monitorConfig.checkinMargin,
+      max_runtime: monitorConfig.maxRuntime,
+      timezone: monitorConfig.timezone,
+      failure_issue_threshold: monitorConfig.failureIssueThreshold,
+      recovery_threshold: monitorConfig.recoveryThreshold
+    };
+    const [dynamicSamplingContext, traceContext] = _getTraceInfoFromScope(this, scope);
+    if (traceContext) serializedCheckIn.contexts = { trace: traceContext };
+    const envelope = createCheckInEnvelope(serializedCheckIn, dynamicSamplingContext, this.getSdkMetadata(), tunnel, this.getDsn());
+    DEBUG_BUILD && debug.log("Sending checkin:", checkIn.monitorSlug, checkIn.status);
+    this.sendEnvelope(envelope);
+    return id;
+  }
+  /**
+  * @inheritDoc
+  */
+  registerCleanup(callback) {
+    this._disposeCallbacks.push(callback);
+  }
+  /**
+  * Disposes of the client and releases all resources.
+  *
+  * This method clears all internal state to allow the client to be garbage collected.
+  * It clears hooks, event processors, integrations, transport, and other internal references.
+  *
+  * Call this method after flushing to allow the client to be garbage collected.
+  * After calling dispose(), the client should not be used anymore.
+  *
+  * Subclasses should override this method to clean up their own resources and call `super.dispose()`.
+  */
+  dispose() {
+    DEBUG_BUILD && debug.log("Disposing client...");
+    for (const callback of this._disposeCallbacks) try {
+      callback();
+    } catch {
+    }
+    this._disposeCallbacks.length = 0;
+    for (const hookName of Object.keys(this._hooks)) this._hooks[hookName]?.clear();
+    this._hooks = {};
+    this._eventProcessors.length = 0;
+    this._integrations = {};
+    this._outcomes = {};
+    this._transport = void 0;
+    this._promiseBuffer = makePromiseBuffer(64);
+  }
+  /**
+  * @inheritDoc
+  */
+  _prepareEvent(event, hint, currentScope, isolationScope) {
+    if (this._options.platform) event.platform = event.platform || this._options.platform;
+    if (this._options.runtime) event.contexts = {
+      ...event.contexts,
+      runtime: event.contexts?.runtime || this._options.runtime
+    };
+    if (this._options.serverName) event.server_name = event.server_name || this._options.serverName;
+    return super._prepareEvent(event, hint, currentScope, isolationScope);
+  }
+  /**
+  * Process a server-side metric before it is captured.
+  */
+  _setUpMetricsProcessing() {
+    this.on("processMetric", (metric) => {
+      if (this._options.serverName) metric.attributes = {
+        [zg]: this._options.serverName,
+        ...metric.attributes
+      };
+    });
+  }
+};
+function setCurrentRequestSessionErroredOrCrashed(eventHint) {
+  const requestSession = getIsolationScope().getScopeData().sdkProcessingMetadata.requestSession;
+  if (requestSession) {
+    const isHandledException = eventHint?.mechanism?.handled ?? true;
+    if (isHandledException && requestSession.status !== "crashed") requestSession.status = "errored";
+    else if (!isHandledException) requestSession.status = "crashed";
+  }
+}
+function filenameIsInApp(filename, isNative = false) {
+  return !(isNative || filename && !filename.startsWith("/") && !filename.match(/^[A-Z]:/) && !filename.startsWith(".") && !filename.match(/^[a-zA-Z]([a-zA-Z0-9.\-+])*:\/\//)) && filename !== void 0 && !filename.includes("node_modules/");
+}
+function node2(getModule) {
+  const FILENAME_MATCH = /^\s*[-]{4,}$/;
+  const FULL_MATCH = /at (?:async )?(?:(?=.*\)\s*$)(.+?)\s+\()?(?:(.+):(\d+):(\d+)?|([^)]+))\)?/;
+  const DATA_URI_MATCH = /at (?:async )?(.+?) \(data:(.*?),/;
+  return (line) => {
+    const dataUriMatch = line.match(DATA_URI_MATCH);
+    if (dataUriMatch) return {
+      filename: `<data:${dataUriMatch[2]}>`,
+      function: dataUriMatch[1]
+    };
+    const lineMatch = line.match(FULL_MATCH);
+    if (lineMatch) {
+      let object2;
+      let method;
+      let functionName;
+      let typeName;
+      let methodName;
+      if (lineMatch[1]) {
+        functionName = lineMatch[1];
+        let methodStart = functionName.lastIndexOf(".");
+        if (functionName[methodStart - 1] === ".") methodStart--;
+        if (methodStart > 0) {
+          object2 = functionName.slice(0, methodStart);
+          method = functionName.slice(methodStart + 1);
+          const objectEnd = object2.indexOf(".Module");
+          if (objectEnd > 0) {
+            functionName = functionName.slice(objectEnd + 1);
+            object2 = object2.slice(0, objectEnd);
+          }
+        }
+        typeName = void 0;
+      }
+      if (method) {
+        typeName = object2;
+        methodName = method;
+      }
+      if (method === "<anonymous>") {
+        methodName = void 0;
+        functionName = void 0;
+      }
+      if (functionName === void 0) {
+        methodName = methodName || "?";
+        functionName = typeName ? `${typeName}.${methodName}` : methodName;
+      }
+      let filename = normalizeStackTracePath(lineMatch[2]);
+      const isNative = lineMatch[5] === "native";
+      if (!filename && lineMatch[5] && !isNative) filename = lineMatch[5];
+      const maybeDecodedFilename = filename ? _safeDecodeURI(filename) : void 0;
+      return {
+        filename: maybeDecodedFilename ?? filename,
+        module: maybeDecodedFilename && getModule?.(maybeDecodedFilename),
+        function: functionName,
+        lineno: _parseIntOrUndefined(lineMatch[3]),
+        colno: _parseIntOrUndefined(lineMatch[4]),
+        in_app: filenameIsInApp(filename || "", isNative)
+      };
+    }
+    if (line.match(FILENAME_MATCH)) return { filename: line };
+  };
+}
+function nodeStackLineParser(getModule) {
+  return [90, node2(getModule)];
+}
+function _parseIntOrUndefined(input2) {
+  return parseInt(input2 || "", 10) || void 0;
+}
+function _safeDecodeURI(filename) {
+  try {
+    return decodeURI(filename);
+  } catch {
+    return;
+  }
+}
+var COMMIT_ENV_VARS = [
+  "GITHUB_SHA",
+  "CI_MERGE_REQUEST_SOURCE_BRANCH_SHA",
+  "CI_BUILD_REF",
+  "CI_COMMIT_SHA",
+  "BITBUCKET_COMMIT",
+  "APPVEYOR_PULL_REQUEST_HEAD_COMMIT",
+  "APPVEYOR_REPO_COMMIT",
+  "CODEBUILD_RESOLVED_SOURCE_VERSION",
+  "AWS_COMMIT_ID",
+  "BUILD_SOURCEVERSION",
+  "GIT_CLONE_COMMIT_HASH",
+  "BUDDY_EXECUTION_REVISION",
+  "BUILDKITE_COMMIT",
+  "CIRCLE_SHA1",
+  "CIRRUS_CHANGE_IN_REPO",
+  "CF_REVISION",
+  "CM_COMMIT",
+  "CF_PAGES_COMMIT_SHA",
+  "DRONE_COMMIT_SHA",
+  "FC_GIT_COMMIT_SHA",
+  "HEROKU_TEST_RUN_COMMIT_VERSION",
+  "HEROKU_BUILD_COMMIT",
+  "HEROKU_SLUG_COMMIT",
+  "RAILWAY_GIT_COMMIT_SHA",
+  "RENDER_GIT_COMMIT",
+  "SEMAPHORE_GIT_SHA",
+  "TRAVIS_PULL_REQUEST_SHA",
+  "VERCEL_GIT_COMMIT_SHA",
+  "VERCEL_GITHUB_COMMIT_SHA",
+  "VERCEL_GITLAB_COMMIT_SHA",
+  "VERCEL_BITBUCKET_COMMIT_SHA",
+  "ZEIT_GITHUB_COMMIT_SHA",
+  "ZEIT_GITLAB_COMMIT_SHA",
+  "ZEIT_BITBUCKET_COMMIT_SHA",
+  "CI_COMMIT_ID",
+  "SOURCE_COMMIT",
+  "SOURCE_VERSION",
+  "GIT_COMMIT",
+  "COMMIT_REF",
+  "BUILD_VCS_NUMBER"
+];
+function warnAboutPlaceholderCommitEnvVar(name) {
+  consoleSandbox(() => {
+    console.warn(`[Sentry] Ignoring the ${name} environment variable as a release name, because its value is its own name. Set the release explicitly, or fix the variable in your build environment.`);
+  });
+}
+function readCommitEnvVar(name, onPlaceholder = warnAboutPlaceholderCommitEnvVar) {
+  if (typeof process === "undefined") return;
+  const value = process.env[name];
+  if (value?.trim() === name) {
+    onPlaceholder(name);
+    return;
+  }
+  return value || void 0;
+}
+function getReleaseFromCommitEnv(onPlaceholder = warnAboutPlaceholderCommitEnvVar) {
+  for (const name of COMMIT_ENV_VARS) {
+    const value = readCommitEnvVar(name, onPlaceholder);
+    if (value) return value;
+  }
+}
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/diag/types.mjs
+var DiagLogLevel = /* @__PURE__ */ (function(DiagLogLevel2) {
+  DiagLogLevel2[DiagLogLevel2["NONE"] = 0] = "NONE";
+  DiagLogLevel2[DiagLogLevel2["ERROR"] = 30] = "ERROR";
+  DiagLogLevel2[DiagLogLevel2["WARN"] = 50] = "WARN";
+  DiagLogLevel2[DiagLogLevel2["INFO"] = 60] = "INFO";
+  DiagLogLevel2[DiagLogLevel2["DEBUG"] = 70] = "DEBUG";
+  DiagLogLevel2[DiagLogLevel2["VERBOSE"] = 80] = "VERBOSE";
+  DiagLogLevel2[DiagLogLevel2["ALL"] = 9999] = "ALL";
+  return DiagLogLevel2;
+})({});
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/version.mjs
+var VERSION = "1.10.0";
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/internal/semver.mjs
+var re = /^(\d+)\.(\d+)\.(\d+)(-(.+))?$/;
+function _makeCompatibilityCheck(ownVersion) {
+  const acceptedVersions = /* @__PURE__ */ new Set([ownVersion]);
+  const rejectedVersions = /* @__PURE__ */ new Set();
+  const myVersionMatch = ownVersion.match(re);
+  if (!myVersionMatch) return () => false;
+  const ownVersionParsed = {
+    major: +myVersionMatch[1],
+    minor: +myVersionMatch[2],
+    patch: +myVersionMatch[3],
+    prerelease: myVersionMatch[4]
+  };
+  if (ownVersionParsed.prerelease != null) return function isExactmatch(globalVersion) {
+    return globalVersion === ownVersion;
+  };
+  function _reject(v) {
+    rejectedVersions.add(v);
+    return false;
+  }
+  function _accept(v) {
+    acceptedVersions.add(v);
+    return true;
+  }
+  return function isCompatible2(globalVersion) {
+    if (acceptedVersions.has(globalVersion)) return true;
+    if (rejectedVersions.has(globalVersion)) return false;
+    const globalVersionMatch = globalVersion.match(re);
+    if (!globalVersionMatch) return _reject(globalVersion);
+    const globalVersionParsed = {
+      major: +globalVersionMatch[1],
+      minor: +globalVersionMatch[2],
+      patch: +globalVersionMatch[3],
+      prerelease: globalVersionMatch[4]
+    };
+    if (globalVersionParsed.prerelease != null) return _reject(globalVersion);
+    if (ownVersionParsed.major !== globalVersionParsed.major) return _reject(globalVersion);
+    if (ownVersionParsed.major === 0) {
+      if (ownVersionParsed.minor === globalVersionParsed.minor && ownVersionParsed.patch <= globalVersionParsed.patch) return _accept(globalVersion);
+      return _reject(globalVersion);
+    }
+    if (ownVersionParsed.minor <= globalVersionParsed.minor) return _accept(globalVersion);
+    return _reject(globalVersion);
+  };
+}
+var isCompatible = _makeCompatibilityCheck(VERSION);
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/internal/global-utils.mjs
+var major = VERSION.split(".")[0];
+var GLOBAL_OPENTELEMETRY_API_KEY = /* @__PURE__ */ Symbol.for(`opentelemetry.js.api.${major}`);
+var _global = typeof globalThis === "object" ? globalThis : typeof self === "object" ? self : typeof window === "object" ? window : typeof global === "object" ? global : {};
+function _makeGlobalApi() {
+  return Object.defineProperty({}, "version", {
+    value: VERSION,
+    enumerable: true,
+    writable: false,
+    configurable: false
+  });
+}
+function registerGlobal(type, instance, diag3, allowOverride = false) {
+  var _global$GLOBAL_OPENTE;
+  const api = _global[GLOBAL_OPENTELEMETRY_API_KEY] = (_global$GLOBAL_OPENTE = _global[GLOBAL_OPENTELEMETRY_API_KEY]) !== null && _global$GLOBAL_OPENTE !== void 0 ? _global$GLOBAL_OPENTE : _makeGlobalApi();
+  if (!allowOverride && api[type]) {
+    const err = /* @__PURE__ */ new Error(`@opentelemetry/api: Attempted duplicate registration of API: ${type}`);
+    diag3.error(err.stack || err.message);
+    return false;
+  }
+  if (api.version !== "1.10.0") {
+    const err = /* @__PURE__ */ new Error(`@opentelemetry/api: Registration of version v${api.version} for ${type} does not match previously registered API v${VERSION}`);
+    diag3.error(err.stack || err.message);
+    return false;
+  }
+  api[type] = instance;
+  diag3.debug(`@opentelemetry/api: Registered a global for ${type} v${VERSION}.`);
+  return true;
+}
+var _compatibleGlobalApi;
+function getGlobal(type) {
+  const api = _global[GLOBAL_OPENTELEMETRY_API_KEY];
+  if (api == null) return;
+  if (api !== _compatibleGlobalApi) {
+    if (!api.version || !isCompatible(api.version)) return;
+    _compatibleGlobalApi = api;
+  }
+  return api[type];
+}
+function unregisterGlobal(type, diag3) {
+  diag3.debug(`@opentelemetry/api: Unregistering a global for ${type} v${VERSION}.`);
+  const api = _global[GLOBAL_OPENTELEMETRY_API_KEY];
+  if (api) delete api[type];
+}
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/diag/ComponentLogger.mjs
+var DiagComponentLogger = class {
+  constructor(props) {
+    this._namespace = props.namespace || "DiagComponentLogger";
+  }
+  debug(...args) {
+    return logProxy("debug", this._namespace, args);
+  }
+  error(...args) {
+    return logProxy("error", this._namespace, args);
+  }
+  info(...args) {
+    return logProxy("info", this._namespace, args);
+  }
+  warn(...args) {
+    return logProxy("warn", this._namespace, args);
+  }
+  verbose(...args) {
+    return logProxy("verbose", this._namespace, args);
+  }
+};
+function logProxy(funcName, namespace, args) {
+  const logger = getGlobal("diag");
+  if (!logger) return;
+  return logger[funcName](namespace, ...args);
+}
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/diag/internal/logLevelLogger.mjs
+function createLogLevelDiagLogger(maxLevel, logger) {
+  if (maxLevel < 0) maxLevel = 0;
+  else if (maxLevel > 9999) maxLevel = 9999;
+  logger = logger || {};
+  function _filterFunc(funcName, theLevel) {
+    const theFunc = logger[funcName];
+    if (typeof theFunc === "function" && maxLevel >= theLevel) return theFunc.bind(logger);
+    return function() {
+    };
+  }
+  return {
+    error: _filterFunc("error", 30),
+    warn: _filterFunc("warn", 50),
+    info: _filterFunc("info", 60),
+    debug: _filterFunc("debug", 70),
+    verbose: _filterFunc("verbose", 80)
+  };
+}
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/api/diag.mjs
+var API_NAME = "diag";
+var DiagAPI = class DiagAPI2 {
+  /** Get the singleton instance of the DiagAPI API */
+  static instance() {
+    if (!this._instance) this._instance = new DiagAPI2();
+    return this._instance;
+  }
+  /**
+  * Private internal constructor
+  * @private
+  */
+  constructor() {
+    function _logProxy(funcName) {
+      return function(...args) {
+        const logger = getGlobal("diag");
+        if (!logger) return;
+        return logger[funcName](...args);
+      };
+    }
+    const self2 = this;
+    const setLogger = (logger, optionsOrLogLevel = { logLevel: 60 }) => {
+      var _optionsOrLogLevel$lo;
+      if (logger === self2) {
+        var _err$stack;
+        const err = /* @__PURE__ */ new Error("Cannot use diag as the logger for itself. Please use a DiagLogger implementation like ConsoleDiagLogger or a custom implementation");
+        self2.error((_err$stack = err.stack) !== null && _err$stack !== void 0 ? _err$stack : err.message);
+        return false;
+      }
+      if (typeof optionsOrLogLevel === "number") optionsOrLogLevel = { logLevel: optionsOrLogLevel };
+      const oldLogger = getGlobal("diag");
+      const newLogger = createLogLevelDiagLogger((_optionsOrLogLevel$lo = optionsOrLogLevel.logLevel) !== null && _optionsOrLogLevel$lo !== void 0 ? _optionsOrLogLevel$lo : 60, logger);
+      if (oldLogger && !optionsOrLogLevel.suppressOverrideMessage) {
+        var _Error$stack;
+        const stack = (_Error$stack = (/* @__PURE__ */ new Error()).stack) !== null && _Error$stack !== void 0 ? _Error$stack : "<failed to generate stacktrace>";
+        oldLogger.warn(`Current logger will be overwritten from ${stack}`);
+        newLogger.warn(`Current logger will overwrite one already registered from ${stack}`);
+      }
+      return registerGlobal("diag", newLogger, self2, true);
+    };
+    self2.setLogger = setLogger;
+    self2.disable = () => {
+      unregisterGlobal(API_NAME, self2);
+    };
+    self2.createComponentLogger = (options) => {
+      return new DiagComponentLogger(options);
+    };
+    self2.verbose = _logProxy("verbose");
+    self2.debug = _logProxy("debug");
+    self2.info = _logProxy("info");
+    self2.warn = _logProxy("warn");
+    self2.error = _logProxy("error");
+  }
+};
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/baggage/internal/baggage-impl.mjs
+var BaggageImpl = class BaggageImpl2 {
+  constructor(entries) {
+    this._entries = entries ? new Map(entries) : /* @__PURE__ */ new Map();
+  }
+  getEntry(key) {
+    const entry = this._entries.get(key);
+    if (!entry) return;
+    return Object.assign({}, entry);
+  }
+  getAllEntries() {
+    return Array.from(this._entries.entries());
+  }
+  setEntry(key, entry) {
+    const newBaggage = new BaggageImpl2(this._entries);
+    newBaggage._entries.set(key, entry);
+    return newBaggage;
+  }
+  removeEntry(key) {
+    const newBaggage = new BaggageImpl2(this._entries);
+    newBaggage._entries.delete(key);
+    return newBaggage;
+  }
+  removeEntries(...keys3) {
+    const newBaggage = new BaggageImpl2(this._entries);
+    for (const key of keys3) newBaggage._entries.delete(key);
+    return newBaggage;
+  }
+  clear() {
+    return new BaggageImpl2();
+  }
+};
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/baggage/utils.mjs
+var diag = DiagAPI.instance();
+function createBaggage(entries = {}) {
+  return new BaggageImpl(new Map(Object.entries(entries)));
+}
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/context/context.mjs
+function createContextKey(description) {
+  return Symbol.for(description);
+}
+var ROOT_CONTEXT = new class BaseContext {
+  /**
+  * Construct a new context which inherits values from an optional parent context.
+  *
+  * @param parentContext a context from which to inherit values
+  */
+  constructor(parentContext) {
+    const self2 = this;
+    self2._currentContext = parentContext ? new Map(parentContext) : /* @__PURE__ */ new Map();
+    self2.getValue = (key) => self2._currentContext.get(key);
+    self2.setValue = (key, value) => {
+      const context2 = new BaseContext(self2._currentContext);
+      context2._currentContext.set(key, value);
+      return context2;
+    };
+    self2.deleteValue = (key) => {
+      const context2 = new BaseContext(self2._currentContext);
+      context2._currentContext.delete(key);
+      return context2;
+    };
+  }
+}();
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/propagation/TextMapPropagator.mjs
+var defaultTextMapGetter = {
+  get(carrier, key) {
+    if (carrier == null) return;
+    return carrier[key];
+  },
+  keys(carrier) {
+    if (carrier == null) return [];
+    return Object.keys(carrier);
+  }
+};
+var defaultTextMapSetter = { set(carrier, key, value) {
+  if (carrier == null) return;
+  carrier[key] = value;
+} };
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/trace/trace_flags.mjs
+var TraceFlags = /* @__PURE__ */ (function(TraceFlags2) {
+  TraceFlags2[TraceFlags2["NONE"] = 0] = "NONE";
+  TraceFlags2[TraceFlags2["SAMPLED"] = 1] = "SAMPLED";
+  return TraceFlags2;
+})({});
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/trace/invalid-span-constants.mjs
+var INVALID_SPANID = "0000000000000000";
+var INVALID_TRACEID = "00000000000000000000000000000000";
+var INVALID_SPAN_CONTEXT = {
+  traceId: INVALID_TRACEID,
+  spanId: INVALID_SPANID,
+  traceFlags: 0
+};
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/trace/NonRecordingSpan.mjs
+var NonRecordingSpan = class {
+  constructor(spanContext = INVALID_SPAN_CONTEXT) {
+    this._spanContext = spanContext;
+  }
+  spanContext() {
+    return this._spanContext;
+  }
+  setAttribute(_key, _value) {
+    return this;
+  }
+  setAttributes(_attributes) {
+    return this;
+  }
+  addEvent(_name, _attributes) {
+    return this;
+  }
+  addLink(_link) {
+    return this;
+  }
+  addLinks(_links) {
+    return this;
+  }
+  setStatus(_status) {
+    return this;
+  }
+  updateName(_name) {
+    return this;
+  }
+  end(_endTime) {
+  }
+  isRecording() {
+    return false;
+  }
+  recordException(_exception, _time) {
+  }
+};
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/trace/spancontext-utils.mjs
+var isHex = new Uint8Array([
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+]);
+function isValidHex(id, length) {
+  if (typeof id !== "string" || id.length !== length) return false;
+  let r = 0;
+  for (let i = 0; i < id.length; i += 4) r += (isHex[id.charCodeAt(i)] | 0) + (isHex[id.charCodeAt(i + 1)] | 0) + (isHex[id.charCodeAt(i + 2)] | 0) + (isHex[id.charCodeAt(i + 3)] | 0);
+  return r === length;
+}
+function isValidTraceId(traceId) {
+  return isValidHex(traceId, 32) && traceId !== "00000000000000000000000000000000";
+}
+function isValidSpanId(spanId) {
+  return isValidHex(spanId, 16) && spanId !== "0000000000000000";
+}
+function isSpanContextValid(spanContext) {
+  return isValidTraceId(spanContext.traceId) && isValidSpanId(spanContext.spanId);
+}
+function wrapSpanContext(spanContext) {
+  return new NonRecordingSpan(spanContext);
+}
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/context/NoopContextManager.mjs
+var NoopContextManager = class {
+  active() {
+    return ROOT_CONTEXT;
+  }
+  with(_context, fn, thisArg, ...args) {
+    return fn.call(thisArg, ...args);
+  }
+  bind(_context, target) {
+    return target;
+  }
+  enable() {
+    return this;
+  }
+  disable() {
+    return this;
+  }
+  /** @experimental This API is experimental and may change in minor releases without prior notice. */
+  attach(_context) {
+    return { dispose() {
+    } };
+  }
+};
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/api/context.mjs
+var API_NAME2 = "context";
+var NOOP_CONTEXT_MANAGER = new NoopContextManager();
+var NOOP_TOKEN = Object.freeze({ dispose: () => {
+} });
+var ContextAPI = class ContextAPI2 {
+  /** Empty private constructor prevents end users from constructing a new instance of the API */
+  constructor() {
+    this._attachUnsupportedWarned = false;
+  }
+  /** Get the singleton instance of the Context API */
+  static getInstance() {
+    if (!this._instance) this._instance = new ContextAPI2();
+    return this._instance;
+  }
+  /**
+  * Set the current context manager.
+  *
+  * @returns true if the context manager was successfully registered, else false
+  */
+  setGlobalContextManager(contextManager) {
+    return registerGlobal(API_NAME2, contextManager, DiagAPI.instance());
+  }
+  /**
+  * Get the currently active context
+  */
+  active() {
+    return this._getContextManager().active();
+  }
+  /**
+  * Execute a function with an active context
+  *
+  * @param context context to be active during function execution
+  * @param fn function to execute in a context
+  * @param thisArg optional receiver to be used for calling fn
+  * @param args optional arguments forwarded to fn
+  */
+  with(context2, fn, thisArg, ...args) {
+    return this._getContextManager().with(context2, fn, thisArg, ...args);
+  }
+  /**
+  * Bind a context to a target function or event emitter
+  *
+  * @param context context to bind to the event emitter or function. Defaults to the currently active context
+  * @param target function or event emitter to bind
+  */
+  bind(context2, target) {
+    return this._getContextManager().bind(context2, target);
+  }
+  /**
+  * Imperatively sets `context` as active, returning a {@link ContextManagementToken} whose
+  * {@link ContextManagementToken.dispose} restores the previous context.
+  *
+  * This is a delicate, low-level API - prefer {@link with}/{@link bind}, which
+  * restore context automatically. Use `attach` only to bridge callback
+  * boundaries that `with` cannot wrap. Call `token.dispose()` when the
+  * operation is done.
+  *
+  * **Caveat for async functions:** If called inside an async function before
+  * the first `await`, the context change may leak into the caller's context
+  * and remain active there. Prefer {@link with} for async code.
+  *
+  * Support is best-effort and varies by the active ContextManager (see
+  * {@link ContextManager.attach}); if it does not implement `attach`, this logs
+  * a warning and returns a no-op token.
+  *
+  * @param context The Context to attach
+  * @returns A {@link ContextManagementToken} whose dispose() restores the previous Context
+  * @since 1.10.0
+  * @experimental This API is experimental and may change in minor releases without prior notice.
+  */
+  attach(context2) {
+    const contextManager = this._getContextManager();
+    if (contextManager.attach) return contextManager.attach(context2);
+    if (!this._attachUnsupportedWarned) {
+      this._attachUnsupportedWarned = true;
+      DiagAPI.instance().warn("The current ContextManager does not implement attach(). The context will not be attached. Use a ContextManager that supports attach() (e.g. AsyncLocalStorageContextManager) or use with()/bind() instead.");
+    }
+    return NOOP_TOKEN;
+  }
+  _getContextManager() {
+    return getGlobal(API_NAME2) || NOOP_CONTEXT_MANAGER;
+  }
+  /** Disable and remove the global context manager */
+  disable() {
+    this._getContextManager().disable();
+    unregisterGlobal(API_NAME2, DiagAPI.instance());
+  }
+};
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/trace/context-utils.mjs
+var SPAN_KEY = createContextKey("OpenTelemetry Context Key SPAN");
+function getSpan(context2) {
+  return context2.getValue(SPAN_KEY) || void 0;
+}
+function getActiveSpan2() {
+  return getSpan(ContextAPI.getInstance().active());
+}
+function setSpan(context2, span) {
+  return context2.setValue(SPAN_KEY, span);
+}
+function deleteSpan(context2) {
+  return context2.deleteValue(SPAN_KEY);
+}
+function setSpanContext(context2, spanContext) {
+  return setSpan(context2, new NonRecordingSpan(spanContext));
+}
+function getSpanContext(context2) {
+  var _getSpan;
+  return (_getSpan = getSpan(context2)) === null || _getSpan === void 0 ? void 0 : _getSpan.spanContext();
+}
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/trace/NoopTracer.mjs
+var contextApi = ContextAPI.getInstance();
+var NoopTracer = class {
+  startSpan(name, options, context2 = contextApi.active()) {
+    if (Boolean(options === null || options === void 0 ? void 0 : options.root)) return new NonRecordingSpan();
+    const parentFromContext = context2 && getSpanContext(context2);
+    if (isSpanContext(parentFromContext) && isSpanContextValid(parentFromContext)) return new NonRecordingSpan(parentFromContext);
+    else return new NonRecordingSpan();
+  }
+  startActiveSpan(name, arg2, arg3, arg4) {
+    var _ctx;
+    let opts;
+    let ctx;
+    let fn;
+    if (arguments.length < 2) return;
+    else if (arguments.length === 2) fn = arg2;
+    else if (arguments.length === 3) {
+      opts = arg2;
+      fn = arg3;
+    } else {
+      opts = arg2;
+      ctx = arg3;
+      fn = arg4;
+    }
+    const parentContext = (_ctx = ctx) !== null && _ctx !== void 0 ? _ctx : contextApi.active();
+    const span = this.startSpan(name, opts, parentContext);
+    const contextWithSpanSet = setSpan(parentContext, span);
+    return contextApi.with(contextWithSpanSet, fn, void 0, span);
+  }
+};
+function isSpanContext(spanContext) {
+  return spanContext !== null && typeof spanContext === "object" && "spanId" in spanContext && typeof spanContext["spanId"] === "string" && "traceId" in spanContext && typeof spanContext["traceId"] === "string" && "traceFlags" in spanContext && typeof spanContext["traceFlags"] === "number";
+}
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/trace/ProxyTracer.mjs
+var NOOP_TRACER = new NoopTracer();
+var ProxyTracer = class {
+  constructor(provider, name, version4, options) {
+    this._provider = provider;
+    this.name = name;
+    this.version = version4;
+    this.options = options;
+  }
+  startSpan(name, options, context2) {
+    return this._getTracer().startSpan(name, options, context2);
+  }
+  startActiveSpan(_name, _options, _context, _fn) {
+    const tracer = this._getTracer();
+    return Reflect.apply(tracer.startActiveSpan, tracer, arguments);
+  }
+  /**
+  * Try to get a tracer from the proxy tracer provider.
+  * If the proxy tracer provider has no delegate, return a noop tracer.
+  */
+  _getTracer() {
+    if (this._delegate) return this._delegate;
+    const tracer = this._provider.getDelegateTracer(this.name, this.version, this.options);
+    if (!tracer) return NOOP_TRACER;
+    this._delegate = tracer;
+    return this._delegate;
+  }
+};
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/trace/NoopTracerProvider.mjs
+var NoopTracerProvider = class {
+  getTracer(_name, _version, _options) {
+    return new NoopTracer();
+  }
+};
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/trace/ProxyTracerProvider.mjs
+var NOOP_TRACER_PROVIDER = new NoopTracerProvider();
+var ProxyTracerProvider = class {
+  /**
+  * Get a {@link ProxyTracer}
+  */
+  getTracer(name, version4, options) {
+    var _this$getDelegateTrac;
+    return (_this$getDelegateTrac = this.getDelegateTracer(name, version4, options)) !== null && _this$getDelegateTrac !== void 0 ? _this$getDelegateTrac : new ProxyTracer(this, name, version4, options);
+  }
+  getDelegate() {
+    var _this$_delegate;
+    return (_this$_delegate = this._delegate) !== null && _this$_delegate !== void 0 ? _this$_delegate : NOOP_TRACER_PROVIDER;
+  }
+  /**
+  * Set the delegate tracer provider
+  */
+  setDelegate(delegate) {
+    this._delegate = delegate;
+  }
+  getDelegateTracer(name, version4, options) {
+    var _this$_delegate2;
+    return (_this$_delegate2 = this._delegate) === null || _this$_delegate2 === void 0 ? void 0 : _this$_delegate2.getTracer(name, version4, options);
+  }
+};
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/context-api.mjs
+var context = ContextAPI.getInstance();
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/diag-api.mjs
+var diag2 = DiagAPI.instance();
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/propagation/NoopTextMapPropagator.mjs
+var NoopTextMapPropagator = class {
+  /** Noop inject function does nothing */
+  inject(_context, _carrier) {
+  }
+  /** Noop extract function does nothing and returns the input context */
+  extract(context2, _carrier) {
+    return context2;
+  }
+  fields() {
+    return [];
+  }
+};
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/baggage/context-helpers.mjs
+var BAGGAGE_KEY = createContextKey("OpenTelemetry Baggage Key");
+function getBaggage(context2) {
+  return context2.getValue(BAGGAGE_KEY) || void 0;
+}
+function getActiveBaggage() {
+  return getBaggage(ContextAPI.getInstance().active());
+}
+function setBaggage(context2, baggage) {
+  return context2.setValue(BAGGAGE_KEY, baggage);
+}
+function deleteBaggage(context2) {
+  return context2.deleteValue(BAGGAGE_KEY);
+}
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/api/propagation.mjs
+var API_NAME3 = "propagation";
+var NOOP_TEXT_MAP_PROPAGATOR = new NoopTextMapPropagator();
+var PropagationAPI = class PropagationAPI2 {
+  /** Empty private constructor prevents end users from constructing a new instance of the API */
+  constructor() {
+    this.createBaggage = createBaggage;
+    this.getBaggage = getBaggage;
+    this.getActiveBaggage = getActiveBaggage;
+    this.setBaggage = setBaggage;
+    this.deleteBaggage = deleteBaggage;
+  }
+  /** Get the singleton instance of the Propagator API */
+  static getInstance() {
+    if (!this._instance) this._instance = new PropagationAPI2();
+    return this._instance;
+  }
+  /**
+  * Set the current propagator.
+  *
+  * @returns true if the propagator was successfully registered, else false
+  */
+  setGlobalPropagator(propagator) {
+    return registerGlobal(API_NAME3, propagator, DiagAPI.instance());
+  }
+  /**
+  * Inject context into a carrier to be propagated inter-process
+  *
+  * @param context Context carrying tracing data to inject
+  * @param carrier carrier to inject context into
+  * @param setter Function used to set values on the carrier
+  */
+  inject(context2, carrier, setter = defaultTextMapSetter) {
+    return this._getGlobalPropagator().inject(context2, carrier, setter);
+  }
+  /**
+  * Extract context from a carrier
+  *
+  * @param context Context which the newly created context will inherit from
+  * @param carrier Carrier to extract context from
+  * @param getter Function used to extract keys from a carrier
+  */
+  extract(context2, carrier, getter = defaultTextMapGetter) {
+    return this._getGlobalPropagator().extract(context2, carrier, getter);
+  }
+  /**
+  * Return a list of all fields which may be used by the propagator.
+  */
+  fields() {
+    return this._getGlobalPropagator().fields();
+  }
+  /** Remove the global propagator */
+  disable() {
+    unregisterGlobal(API_NAME3, DiagAPI.instance());
+  }
+  _getGlobalPropagator() {
+    return getGlobal(API_NAME3) || NOOP_TEXT_MAP_PROPAGATOR;
+  }
+};
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/propagation-api.mjs
+var propagation = PropagationAPI.getInstance();
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/api/trace.mjs
+var API_NAME4 = "trace";
+var TraceAPI = class TraceAPI2 {
+  /** Empty private constructor prevents end users from constructing a new instance of the API */
+  constructor() {
+    this._proxyTracerProvider = new ProxyTracerProvider();
+    this.wrapSpanContext = wrapSpanContext;
+    this.isSpanContextValid = isSpanContextValid;
+    this.deleteSpan = deleteSpan;
+    this.getSpan = getSpan;
+    this.getActiveSpan = getActiveSpan2;
+    this.getSpanContext = getSpanContext;
+    this.setSpan = setSpan;
+    this.setSpanContext = setSpanContext;
+  }
+  /** Get the singleton instance of the Trace API */
+  static getInstance() {
+    if (!this._instance) this._instance = new TraceAPI2();
+    return this._instance;
+  }
+  /**
+  * Set the current global tracer.
+  *
+  * @returns true if the tracer provider was successfully registered, else false
+  */
+  setGlobalTracerProvider(provider) {
+    const success2 = registerGlobal(API_NAME4, this._proxyTracerProvider, DiagAPI.instance());
+    if (success2) this._proxyTracerProvider.setDelegate(provider);
+    return success2;
+  }
+  /**
+  * Returns the global tracer provider.
+  */
+  getTracerProvider() {
+    return getGlobal(API_NAME4) || this._proxyTracerProvider;
+  }
+  /**
+  * Returns a tracer from the global tracer provider.
+  */
+  getTracer(name, version4) {
+    return this.getTracerProvider().getTracer(name, version4);
+  }
+  /** Remove the global tracer provider */
+  disable() {
+    unregisterGlobal(API_NAME4, DiagAPI.instance());
+    this._proxyTracerProvider = new ProxyTracerProvider();
+  }
+};
+
+// ../../node_modules/.pnpm/@opentelemetry+api@1.10.0/node_modules/@opentelemetry/api/dist/trace-api.mjs
+var trace = TraceAPI.getInstance();
+
+// ../../node_modules/.pnpm/@sentry+server-utils@11.29.0/node_modules/@sentry/server-utils/build/esm/chunks/exports.js
+import { AsyncLocalStorage } from "node:async_hooks";
+
+// ../../node_modules/.pnpm/@sentry+server-utils@11.29.0/node_modules/@sentry/server-utils/build/esm/chunks/runtime-detection.js
+function isBun() {
+  return typeof GLOBAL_OBJ.Bun !== "undefined";
+}
+function detectOrchestrionSetup() {
+  const marker = GLOBAL_OBJ.__SENTRY_ORCHESTRION__ ?? {};
+  const { runtime, bundler, channelIntegrations } = marker;
+  if (!runtime && !bundler) {
+    if (channelIntegrations && isBun()) {
+      if (!marker.warnedBunRunNotInjected) {
+        marker.warnedBunRunNotInjected = true;
+        consoleSandbox(() => {
+          console.warn("[Sentry] No diagnostics-channel injection detected. Channel-based integrations will not record spans or capture errors. On Bun 1.5 or later, run your app with `bun --preload @sentry/bun/import`. Or build your app with `@sentry/bun/plugin`.");
+        });
+      }
+      return;
+    }
+    debug.warn("[Sentry] No diagnostics-channel injection detected. Channel-based integrations will not record spans. Make sure the diagnostics channels are injected via the runtime `--import` hook or a bundler plugin before the instrumented modules load.");
+    return;
+  }
+  debug.log(runtime ? `[Sentry] Runtime hook registered, injected libraries=${JSON.stringify(runtime)}` : "[Sentry] Runtime hook not registered");
+  debug.log(bundler ? `[Sentry] Bundler plugin ran, injected libraries=${JSON.stringify(bundler instanceof Set ? [...bundler] : bundler)}` : "[Sentry] Bundler plugin did not run");
+}
+
+// ../../node_modules/.pnpm/@sentry+server-utils@11.29.0/node_modules/@sentry/server-utils/build/esm/chunks/shared-ai~index~index.no-diagnostic-channels~orchestrion/config/index~orchestrion/bundler/v~lgc3eia0.js
+var module2 = {
+  name: "@earendil-works/pi-ai",
+  versionRange: ">=0.80.0 <2.0.0"
+};
+var modelsMethod = (methodName, channelName, kind) => ({
+  channelName,
+  module: {
+    ...module2,
+    filePath: "dist/models.js"
+  },
+  functionQuery: {
+    className: "ModelsImpl",
+    methodName,
+    kind
+  }
+});
+var compatFunction = (functionName, channelName, kind) => ({
+  channelName,
+  module: {
+    ...module2,
+    filePath: "dist/compat.js"
+  },
+  functionQuery: {
+    functionName,
+    kind
+  }
+});
+var API_MODULES = [
+  "anthropic-messages",
+  "azure-openai-responses",
+  "bedrock-converse-stream",
+  "google-generative-ai",
+  "google-interactions",
+  "google-vertex",
+  "mistral-conversations",
+  "openai-codex-responses",
+  "openai-completions",
+  "openai-responses",
+  "pi-messages"
+];
+var apiFunctions = (expressionName) => API_MODULES.map((api) => ({
+  channelName: "stream",
+  module: {
+    ...module2,
+    filePath: `dist/api/${api}.js`
+  },
+  functionQuery: {
+    expressionName,
+    kind: "Sync"
+  }
+}));
+var piAiConfig = /* @__PURE__ */ (() => [
+  modelsMethod("stream", "stream", "Sync"),
+  modelsMethod("streamSimple", "stream", "Sync"),
+  compatFunction("stream", "stream", "Sync"),
+  compatFunction("streamSimple", "stream", "Sync"),
+  modelsMethod("complete", "complete", "Async"),
+  modelsMethod("completeSimple", "complete", "Async"),
+  compatFunction("complete", "complete", "Async"),
+  compatFunction("completeSimple", "complete", "Async"),
+  modelsMethod("streamDeferred", "stream", "Sync"),
+  modelsMethod("fetchDeferred", "complete", "Async"),
+  ...apiFunctions("stream"),
+  ...apiFunctions("streamSimple")
+])();
+
+// ../../node_modules/.pnpm/@sentry+server-utils@11.29.0/node_modules/@sentry/server-utils/build/esm/chunks/exports.js
+function setAsyncLocalStorageAsyncContextStrategy() {
+  const asyncStorage = getAsyncContextStrategy(getMainCarrier()).getTracingChannelBinding?.()?.asyncLocalStorage ?? new AsyncLocalStorage();
+  function getScopes() {
+    const scopes = asyncStorage.getStore();
+    if (scopes) return scopes;
+    return {
+      scope: getDefaultCurrentScope(),
+      isolationScope: getDefaultIsolationScope()
+    };
+  }
+  function withScope2(callback) {
+    const scope = getScopes().scope.clone();
+    const isolationScope = getScopes().isolationScope;
+    return asyncStorage.run({
+      scope,
+      isolationScope
+    }, () => {
+      return callback(scope);
+    });
+  }
+  function withSetScope2(scope, callback) {
+    const isolationScope = getScopes().isolationScope;
+    return asyncStorage.run({
+      scope,
+      isolationScope
+    }, () => {
+      return callback(scope);
+    });
+  }
+  function withIsolationScope2(callback) {
+    const scope = getScopes().scope.clone();
+    const isolationScope = getScopes().isolationScope.clone();
+    if (!isContinuingTrace(scope.getPropagationContext())) scope.setPropagationContext({
+      traceId: generateTraceId(),
+      sampleRand: safeMathRandom()
+    });
+    return asyncStorage.run({
+      scope,
+      isolationScope
+    }, () => {
+      return callback(isolationScope);
+    });
+  }
+  function withSetIsolationScope(isolationScope, callback) {
+    const scope = getScopes().scope.clone();
+    return asyncStorage.run({
+      scope,
+      isolationScope
+    }, () => {
+      return callback(isolationScope);
+    });
+  }
+  setAsyncContextStrategy({
+    withScope: withScope2,
+    withSetScope: withSetScope2,
+    withIsolationScope: withIsolationScope2,
+    withSetIsolationScope,
+    getCurrentScope: () => getScopes().scope,
+    getIsolationScope: () => getScopes().isolationScope,
+    getTracingChannelBinding: () => {
+      return { asyncLocalStorage: asyncStorage };
+    }
+  });
+  return asyncStorage;
+}
+
+// ../../node_modules/.pnpm/@sentry+server-utils@11.29.0/node_modules/@sentry/server-utils/build/esm/chunks/channels.js
+import * as nodeDiagnosticsChannel from "node:diagnostics_channel";
+var keepChannelsReferenced = /* @__PURE__ */ isBun();
+var channelsByName = /* @__PURE__ */ new Map();
+var channel2 = /* @__PURE__ */ (() => keepChannelsReferenced ? (name) => {
+  let result = channelsByName.get(name);
+  if (!result) {
+    result = nodeDiagnosticsChannel.channel(name);
+    channelsByName.set(name, result);
+  }
+  return result;
+} : nodeDiagnosticsChannel.channel)();
+var subscribe2 = /* @__PURE__ */ (() => keepChannelsReferenced ? (name, onMessage) => {
+  channel2(name).subscribe(onMessage);
+} : nodeDiagnosticsChannel.subscribe)();
+var awsSdkConfig = [
+  {
+    channelName: "send",
+    module: {
+      name: "@smithy/core",
+      versionRange: ">=3.24.0 <4",
+      filePath: "dist-cjs/submodules/client/index.js"
+    },
+    functionQuery: {
+      className: "Client",
+      methodName: "send",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "send",
+    module: {
+      name: "@smithy/smithy-client",
+      versionRange: ">=1.0.3 <5",
+      filePath: "dist-cjs/index.js"
+    },
+    functionQuery: {
+      className: "Client",
+      methodName: "send",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "send",
+    module: {
+      name: "@aws-sdk/smithy-client",
+      versionRange: "^3.1.0",
+      filePath: "dist-cjs/index.js"
+    },
+    functionQuery: {
+      className: "Client",
+      methodName: "send",
+      kind: "Async"
+    }
+  }
+];
+var module$6 = {
+  name: "amqplib",
+  versionRange: ">=0.5.5 <3"
+};
+var amqplibConfig = /* @__PURE__ */ (() => [
+  ...["lib/channel_model.js", "lib/callback_model.js"].flatMap((filePath) => [
+    {
+      channelName: "publish",
+      module: {
+        ...module$6,
+        filePath
+      },
+      functionQuery: {
+        className: "Channel",
+        methodName: "publish",
+        kind: "Sync"
+      }
+    },
+    {
+      channelName: "confirmPublish",
+      module: {
+        ...module$6,
+        filePath
+      },
+      functionQuery: {
+        className: "ConfirmChannel",
+        methodName: "publish",
+        kind: "Callback"
+      }
+    },
+    {
+      channelName: "consume",
+      module: {
+        ...module$6,
+        filePath
+      },
+      functionQuery: {
+        className: "Channel",
+        methodName: "consume",
+        kind: "Sync"
+      }
+    },
+    {
+      channelName: "ack",
+      module: {
+        ...module$6,
+        filePath
+      },
+      functionQuery: {
+        className: "Channel",
+        methodName: "ack",
+        kind: "Sync"
+      }
+    },
+    {
+      channelName: "nack",
+      module: {
+        ...module$6,
+        filePath
+      },
+      functionQuery: {
+        className: "Channel",
+        methodName: "nack",
+        kind: "Sync"
+      }
+    },
+    {
+      channelName: "reject",
+      module: {
+        ...module$6,
+        filePath
+      },
+      functionQuery: {
+        className: "Channel",
+        methodName: "reject",
+        kind: "Sync"
+      }
+    },
+    {
+      channelName: "ackAll",
+      module: {
+        ...module$6,
+        filePath
+      },
+      functionQuery: {
+        className: "Channel",
+        methodName: "ackAll",
+        kind: "Sync"
+      }
+    },
+    {
+      channelName: "nackAll",
+      module: {
+        ...module$6,
+        filePath
+      },
+      functionQuery: {
+        className: "Channel",
+        methodName: "nackAll",
+        kind: "Sync"
+      }
+    }
+  ]),
+  {
+    channelName: "registerConsumer",
+    module: {
+      ...module$6,
+      filePath: "lib/channel.js"
+    },
+    functionQuery: {
+      className: "BaseChannel",
+      methodName: "registerConsumer",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "dispatch",
+    module: {
+      ...module$6,
+      filePath: "lib/channel.js"
+    },
+    functionQuery: {
+      className: "BaseChannel",
+      methodName: "dispatchMessage",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "connect",
+    module: {
+      ...module$6,
+      filePath: "lib/connect.js"
+    },
+    functionQuery: {
+      functionName: "connect",
+      kind: "Callback"
+    }
+  }
+])();
+var anthropicAiConfig = /* @__PURE__ */ (() => [
+  ...["resources/messages/messages.js", "resources/messages/messages.mjs"].map((filePath) => ({
+    channelName: "chat",
+    module: {
+      name: "@anthropic-ai/sdk",
+      versionRange: ">=0.19.2 <2",
+      filePath
+    },
+    functionQuery: {
+      className: "Messages",
+      methodName: "create",
+      kind: "Sync"
+    }
+  })),
+  ...["resources/completions.js", "resources/completions.mjs"].map((filePath) => ({
+    channelName: "chat",
+    module: {
+      name: "@anthropic-ai/sdk",
+      versionRange: ">=0.19.2 <1",
+      filePath
+    },
+    functionQuery: {
+      className: "Completions",
+      methodName: "create",
+      kind: "Sync"
+    }
+  })),
+  ...["resources/beta/messages/messages.js", "resources/beta/messages/messages.mjs"].map((filePath) => ({
+    channelName: "chat",
+    module: {
+      name: "@anthropic-ai/sdk",
+      versionRange: ">=0.19.2 <2",
+      filePath
+    },
+    functionQuery: {
+      className: "Messages",
+      methodName: "create",
+      kind: "Sync"
+    }
+  })),
+  ...["resources/messages/messages.js", "resources/messages/messages.mjs"].map((filePath) => ({
+    channelName: "messages-stream",
+    module: {
+      name: "@anthropic-ai/sdk",
+      versionRange: ">=0.19.2 <2",
+      filePath
+    },
+    functionQuery: {
+      className: "Messages",
+      methodName: "stream",
+      kind: "Sync"
+    }
+  })),
+  ...["resources/beta/messages/messages.js", "resources/beta/messages/messages.mjs"].map((filePath) => ({
+    channelName: "tool-runner",
+    module: {
+      name: "@anthropic-ai/sdk",
+      versionRange: ">=0.63.0 <2",
+      filePath
+    },
+    functionQuery: {
+      className: "Messages",
+      methodName: "toolRunner",
+      kind: "Sync"
+    }
+  })),
+  ...["lib/tools/SessionToolRunner.js", "lib/tools/SessionToolRunner.mjs"].map((filePath) => ({
+    channelName: "session-tool-runner",
+    module: {
+      name: "@anthropic-ai/sdk",
+      versionRange: ">=0.97.0 <2",
+      filePath
+    },
+    functionQuery: { className: "SessionToolRunner" }
+  })),
+  ...["lib/BetaMessageStream.js", "lib/BetaMessageStream.mjs"].map((filePath) => ({
+    channelName: "thread-stream",
+    module: {
+      name: "@anthropic-ai/sdk",
+      versionRange: ">=1.2.0 <2",
+      filePath
+    },
+    functionQuery: {
+      className: "BetaMessageStream",
+      methodName: "_start",
+      kind: "Sync"
+    }
+  }))
+])();
+var METHODS$1 = [
+  "query",
+  "command",
+  "exec",
+  "insert"
+];
+var MODULES = [
+  {
+    name: "@clickhouse/client-common",
+    versionRange: ">=1.1.0 <1.23.0",
+    filePath: "dist/client.js"
+  },
+  {
+    name: "@clickhouse/client",
+    versionRange: ">=1.23.0 <2",
+    filePath: "dist/common/client.js"
+  },
+  {
+    name: "@clickhouse/client-web",
+    versionRange: ">=1.23.0 <2",
+    filePath: "dist/common/client.js"
+  }
+];
+var clickhouseConfig = /* @__PURE__ */ (() => MODULES.flatMap((module4) => METHODS$1.map((methodName) => ({
+  channelName: methodName,
+  module: module4,
+  functionQuery: {
+    className: "ClickHouseClient",
+    methodName,
+    kind: "Async"
+  }
+}))))();
+var cronConfig = [{
+  channelName: "cronJobConstructor",
+  module: {
+    name: "cron",
+    versionRange: ">=4.3.0 <6",
+    filePath: "dist/job.js"
+  },
+  functionQuery: { className: "CronJob" }
+}, {
+  channelName: "cronJobSetTime",
+  module: {
+    name: "cron",
+    versionRange: ">=4.3.0 <6",
+    filePath: "dist/job.js"
+  },
+  functionQuery: {
+    className: "CronJob",
+    methodName: "setTime",
+    kind: "Sync"
+  }
+}];
+var module$5 = {
+  name: "dataloader",
+  versionRange: ">=2.0.0 <3",
+  filePath: "index.js"
+};
+var dataloaderConfig = [
+  {
+    channelName: "construct",
+    module: module$5,
+    functionQuery: {
+      functionName: "DataLoader",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "load",
+    module: module$5,
+    functionQuery: {
+      expressionName: "load",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "loadMany",
+    module: module$5,
+    functionQuery: {
+      expressionName: "loadMany",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "prime",
+    module: module$5,
+    functionQuery: {
+      expressionName: "prime",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "clear",
+    module: module$5,
+    functionQuery: {
+      expressionName: "clear",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "clearAll",
+    module: module$5,
+    functionQuery: {
+      expressionName: "clearAll",
+      kind: "Sync"
+    }
+  }
+];
+var expressConfig = [
+  {
+    channelName: "handle",
+    module: {
+      name: "express",
+      versionRange: ">=4.0.0 <5",
+      filePath: "lib/router/layer.js"
+    },
+    functionQuery: {
+      expressionName: "handle_request",
+      kind: "Callback"
+    }
+  },
+  {
+    channelName: "handle",
+    module: {
+      name: "router",
+      versionRange: ">=2.0.0 <3",
+      filePath: "lib/layer.js"
+    },
+    functionQuery: {
+      expressionName: "handleRequest",
+      kind: "Callback"
+    }
+  },
+  {
+    channelName: "register",
+    module: {
+      name: "express",
+      versionRange: ">=4.0.0 <5",
+      filePath: "lib/router/index.js"
+    },
+    functionQuery: {
+      expressionName: "route",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "register",
+    module: {
+      name: "express",
+      versionRange: ">=4.0.0 <5",
+      filePath: "lib/router/index.js"
+    },
+    functionQuery: {
+      expressionName: "use",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "register",
+    module: {
+      name: "router",
+      versionRange: ">=2.0.0 <3",
+      filePath: "index.js"
+    },
+    functionQuery: {
+      expressionName: "route",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "register",
+    module: {
+      name: "router",
+      versionRange: ">=2.0.0 <3",
+      filePath: "index.js"
+    },
+    functionQuery: {
+      expressionName: "use",
+      kind: "Sync"
+    }
+  }
+];
+var FIRESTORE_VERSION_RANGE = ">=3.0.0 <5";
+var FIRESTORE_FILE = /dist\/lite\/(index|common-[^/]+)\.node\.(cjs\.js|mjs)$/;
+var FIRESTORE_OPERATIONS = [
+  {
+    functionName: "addDoc",
+    channelName: "add-doc"
+  },
+  {
+    functionName: "getDocs",
+    channelName: "get-docs"
+  },
+  {
+    functionName: "setDoc",
+    channelName: "set-doc"
+  },
+  {
+    functionName: "deleteDoc",
+    channelName: "delete-doc"
+  }
+];
+var FUNCTIONS_VERSION_RANGE = ">=6.0.0 <7";
+var FUNCTIONS_TRIGGERS = [
+  {
+    file: "lib/v2/providers/https.js",
+    functionName: "onRequest",
+    channelName: "http-request"
+  },
+  {
+    file: "lib/v2/providers/https.js",
+    functionName: "onCall",
+    channelName: "http-call"
+  },
+  {
+    file: "lib/v2/providers/firestore.js",
+    functionName: "onDocumentCreated",
+    channelName: "firestore-created"
+  },
+  {
+    file: "lib/v2/providers/firestore.js",
+    functionName: "onDocumentCreatedWithAuthContext",
+    channelName: "firestore-created"
+  },
+  {
+    file: "lib/v2/providers/firestore.js",
+    functionName: "onDocumentUpdated",
+    channelName: "firestore-updated"
+  },
+  {
+    file: "lib/v2/providers/firestore.js",
+    functionName: "onDocumentUpdatedWithAuthContext",
+    channelName: "firestore-updated"
+  },
+  {
+    file: "lib/v2/providers/firestore.js",
+    functionName: "onDocumentDeleted",
+    channelName: "firestore-deleted"
+  },
+  {
+    file: "lib/v2/providers/firestore.js",
+    functionName: "onDocumentDeletedWithAuthContext",
+    channelName: "firestore-deleted"
+  },
+  {
+    file: "lib/v2/providers/firestore.js",
+    functionName: "onDocumentWritten",
+    channelName: "firestore-written"
+  },
+  {
+    file: "lib/v2/providers/firestore.js",
+    functionName: "onDocumentWrittenWithAuthContext",
+    channelName: "firestore-written"
+  },
+  {
+    file: "lib/v2/providers/scheduler.js",
+    functionName: "onSchedule",
+    channelName: "scheduler"
+  },
+  {
+    file: "lib/v2/providers/storage.js",
+    functionName: "onObjectFinalized",
+    channelName: "storage-finalized"
+  },
+  {
+    file: "lib/v2/providers/storage.js",
+    functionName: "onObjectArchived",
+    channelName: "storage-archived"
+  },
+  {
+    file: "lib/v2/providers/storage.js",
+    functionName: "onObjectDeleted",
+    channelName: "storage-deleted"
+  },
+  {
+    file: "lib/v2/providers/storage.js",
+    functionName: "onObjectMetadataUpdated",
+    channelName: "storage-metadata-updated"
+  }
+];
+var firebaseConfig = /* @__PURE__ */ (() => [...FIRESTORE_OPERATIONS.map(({ functionName, channelName }) => ({
+  channelName,
+  module: {
+    name: "@firebase/firestore",
+    versionRange: FIRESTORE_VERSION_RANGE,
+    filePath: FIRESTORE_FILE
+  },
+  functionQuery: {
+    functionName,
+    kind: "Auto"
+  }
+})), ...FUNCTIONS_TRIGGERS.map(({ file: file2, functionName, channelName }) => ({
+  channelName,
+  module: {
+    name: "firebase-functions",
+    versionRange: FUNCTIONS_VERSION_RANGE,
+    filePath: file2
+  },
+  functionQuery: {
+    functionName,
+    kind: "Sync"
+  }
+}))])();
+var genericPoolConfig = [{
+  channelName: "acquire",
+  module: {
+    name: "generic-pool",
+    versionRange: ">=3.0.0 <4",
+    filePath: "lib/Pool.js"
+  },
+  functionQuery: {
+    className: "Pool",
+    methodName: "acquire",
+    kind: "Auto"
+  }
+}, {
+  channelName: "acquire",
+  module: {
+    name: "generic-pool",
+    versionRange: ">=2.4.0 <3",
+    filePath: "lib/generic-pool.js"
+  },
+  functionQuery: {
+    expressionName: "acquire",
+    kind: "Callback"
+  }
+}];
+var NODE_DIST_FILES = [
+  "dist/node/index.js",
+  "dist/node/index.mjs",
+  "dist/node/index.cjs"
+];
+var googleGenAiConfig = /* @__PURE__ */ (() => [
+  ...NODE_DIST_FILES.flatMap((filePath) => ["generateContent", "generateContentStream"].map((expressionName) => ({
+    channelName: "generate-content",
+    module: {
+      name: "@google/genai",
+      versionRange: ">=0.10.0 <4",
+      filePath
+    },
+    functionQuery: {
+      expressionName,
+      kind: "Auto"
+    }
+  }))),
+  ...NODE_DIST_FILES.map((filePath) => ({
+    channelName: "embed-content",
+    module: {
+      name: "@google/genai",
+      versionRange: ">=0.10.0 <4",
+      filePath
+    },
+    functionQuery: {
+      className: "Models",
+      methodName: "embedContent",
+      kind: "Auto"
+    }
+  })),
+  ...NODE_DIST_FILES.flatMap((filePath) => ["sendMessage", "sendMessageStream"].map((methodName) => ({
+    channelName: "chat",
+    module: {
+      name: "@google/genai",
+      versionRange: ">=0.10.0 <4",
+      filePath
+    },
+    functionQuery: {
+      className: "Chat",
+      methodName,
+      kind: "Auto"
+    }
+  }))),
+  ...NODE_DIST_FILES.map((filePath) => ({
+    channelName: "decide",
+    module: {
+      name: "@google/genai",
+      versionRange: ">=3.2.0 <4",
+      filePath
+    },
+    functionQuery: {
+      className: "GeminiNextGenDecisions",
+      methodName: "create",
+      kind: "Async"
+    }
+  })),
+  ...NODE_DIST_FILES.flatMap((filePath) => [{
+    channelName: "interactions",
+    module: {
+      name: "@google/genai",
+      versionRange: ">=1.33.0 <4",
+      filePath
+    },
+    functionQuery: {
+      className: "BaseInteractions",
+      methodName: "create",
+      kind: "Sync"
+    }
+  }, {
+    channelName: "interactions",
+    module: {
+      name: "@google/genai",
+      versionRange: ">=1.33.0 <4",
+      filePath
+    },
+    functionQuery: {
+      className: "GeminiNextGenInteractions",
+      methodName: "create",
+      kind: "Async"
+    }
+  }])
+])();
+var graphqlConfig = /* @__PURE__ */ (() => [
+  ...["language/parser.js", "language/parser.mjs"].map((filePath) => ({
+    channelName: "parse",
+    module: {
+      name: "graphql",
+      versionRange: ">=14.0.0 <17",
+      filePath
+    },
+    functionQuery: {
+      functionName: "parse",
+      kind: "Sync"
+    }
+  })),
+  ...["validation/validate.js", "validation/validate.mjs"].map((filePath) => ({
+    channelName: "validate",
+    module: {
+      name: "graphql",
+      versionRange: ">=14.0.0 <17",
+      filePath
+    },
+    functionQuery: {
+      functionName: "validate",
+      kind: "Sync"
+    }
+  })),
+  ...["execution/execute.js", "execution/execute.mjs"].map((filePath) => ({
+    channelName: "execute",
+    module: {
+      name: "graphql",
+      versionRange: ">=14.0.0 <17",
+      filePath
+    },
+    functionQuery: {
+      functionName: "execute",
+      kind: "Auto"
+    }
+  }))
+])();
+function openAiCompatibleConfig(module4, classNames = {
+  chat: "Completions",
+  embeddings: "Embeddings"
+}) {
+  return [...["resources/chat/completions.js", "resources/chat/completions.mjs"].map((filePath) => ({
+    channelName: "chat",
+    module: {
+      ...module4,
+      filePath
+    },
+    functionQuery: {
+      className: classNames.chat,
+      methodName: "create",
+      kind: "Sync"
+    }
+  })), ...["resources/embeddings.js", "resources/embeddings.mjs"].map((filePath) => ({
+    channelName: "embeddings",
+    module: {
+      ...module4,
+      filePath
+    },
+    functionQuery: {
+      className: classNames.embeddings,
+      methodName: "create",
+      kind: "Sync"
+    }
+  }))];
+}
+var groqConfig = /* @__PURE__ */ (() => openAiCompatibleConfig({
+  name: "groq-sdk",
+  versionRange: ">=0.3.0 <2"
+}))();
+var hapiConfig = [
+  {
+    channelName: "route",
+    module: {
+      name: "@hapi/hapi",
+      versionRange: ">=17.0.0 <22.0.0",
+      filePath: "lib/server.js"
+    },
+    functionQuery: {
+      methodName: "route",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "ext",
+    module: {
+      name: "@hapi/hapi",
+      versionRange: ">=17.0.0 <22.0.0",
+      filePath: "lib/server.js"
+    },
+    functionQuery: {
+      methodName: "ext",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "start",
+    module: {
+      name: "@hapi/hapi",
+      versionRange: ">=17.0.0 <22.0.0",
+      filePath: "lib/server.js"
+    },
+    functionQuery: {
+      methodName: "start",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "initialize",
+    module: {
+      name: "@hapi/hapi",
+      versionRange: ">=17.0.0 <22.0.0",
+      filePath: "lib/server.js"
+    },
+    functionQuery: {
+      methodName: "initialize",
+      kind: "Sync"
+    }
+  }
+];
+var honoConfig = [{
+  channelName: "context",
+  module: {
+    name: "hono",
+    versionRange: ">=4.0.0 <6",
+    filePath: /^dist\/(?:cjs\/)?context\.js$/
+  },
+  functionQuery: { className: "Context" }
+}, {
+  channelName: "request",
+  module: {
+    name: "hono",
+    versionRange: ">=4.0.0 <6",
+    filePath: /^dist\/(?:cjs\/)?hono-base\.js$/
+  },
+  astQuery: "PropertyDefinition[key.name='request'] > ArrowFunctionExpression",
+  functionQuery: { kind: "Auto" }
+}];
+var MODULE_REGISTRATION_TRANSFORM = "sentryModuleRegistration";
+function registrationOnly(module4) {
+  return {
+    channelName: "module-registration",
+    module: module4,
+    astQuery: "Program",
+    transform: MODULE_REGISTRATION_TRANSFORM
+  };
+}
+var ioredisConfig = /* @__PURE__ */ (() => [
+  registrationOnly({
+    name: "ioredis",
+    versionRange: ">=5.11.0",
+    filePath: "built/Redis.js"
+  }),
+  ...[
+    "lib/redis.js",
+    "built/redis.js",
+    "built/redis/index.js"
+  ].flatMap((filePath) => [{
+    channelName: "command",
+    module: {
+      name: "ioredis",
+      versionRange: ">=2.0.0 <5.0.0",
+      filePath
+    },
+    functionQuery: {
+      expressionName: "sendCommand",
+      kind: "Async"
+    }
+  }, {
+    channelName: "connect",
+    module: {
+      name: "ioredis",
+      versionRange: ">=2.0.0 <5.0.0",
+      filePath
+    },
+    functionQuery: {
+      expressionName: "connect",
+      kind: "Async"
+    }
+  }]),
+  {
+    channelName: "command",
+    module: {
+      name: "ioredis",
+      versionRange: ">=5.0.0 <5.11.0",
+      filePath: "built/Redis.js"
+    },
+    functionQuery: {
+      className: "Redis",
+      methodName: "sendCommand",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "connect",
+    module: {
+      name: "ioredis",
+      versionRange: ">=5.0.0 <5.11.0",
+      filePath: "built/Redis.js"
+    },
+    functionQuery: {
+      className: "Redis",
+      methodName: "connect",
+      kind: "Async"
+    }
+  }
+])();
+var kafkajsConfig = [{
+  channelName: "send_batch",
+  module: {
+    name: "kafkajs",
+    versionRange: ">=2.0.0 <3",
+    filePath: "src/producer/messageProducer.js"
+  },
+  functionQuery: {
+    expressionName: "sendBatch",
+    kind: "Async"
+  }
+}, {
+  channelName: "consumer_run",
+  module: {
+    name: "kafkajs",
+    versionRange: ">=2.0.0 <3",
+    filePath: "src/consumer/index.js"
+  },
+  functionQuery: {
+    expressionName: "run",
+    kind: "Async"
+  }
+}];
+var MODULE_NAME$2 = "knex";
+var RUNNER_FILES = [
+  {
+    filePath: "lib/execution/runner.js",
+    versionRange: ">=0.22.0 <4"
+  },
+  {
+    filePath: "lib/runner.js",
+    versionRange: ">=0.10.0 <0.22.0"
+  },
+  {
+    filePath: "src/runner.js",
+    versionRange: ">=0.18.0 <0.19.0"
+  }
+];
+var CLIENT_FILES = [{
+  filePath: "lib/client.js",
+  versionRange: ">=0.10.0 <4"
+}, {
+  filePath: "src/client.js",
+  versionRange: ">=0.18.0 <0.19.0"
+}];
+var CLIENT_METHODS = [
+  "queryBuilder",
+  "schemaBuilder",
+  "raw"
+];
+function runnerQuery(filePath, versionRange) {
+  return {
+    channelName: "query",
+    module: {
+      name: MODULE_NAME$2,
+      versionRange,
+      filePath
+    },
+    functionQuery: {
+      className: "Runner",
+      methodName: "query",
+      kind: "Async"
+    }
+  };
+}
+function clientMethod(methodName, filePath, versionRange) {
+  return {
+    channelName: methodName,
+    module: {
+      name: MODULE_NAME$2,
+      versionRange,
+      filePath
+    },
+    functionQuery: {
+      className: "Client",
+      methodName,
+      kind: "Sync"
+    }
+  };
+}
+var knexConfig = /* @__PURE__ */ (() => [...RUNNER_FILES.map(({ filePath, versionRange }) => runnerQuery(filePath, versionRange)), ...CLIENT_FILES.flatMap(({ filePath, versionRange }) => CLIENT_METHODS.map((methodName) => clientMethod(methodName, filePath, versionRange)))])();
+var koaConfig = [{
+  channelName: "use",
+  module: {
+    name: "koa",
+    versionRange: ">=2.0.0 <4",
+    filePath: "lib/application.js"
+  },
+  functionQuery: {
+    className: "Application",
+    methodName: "use",
+    kind: "Sync"
+  }
+}, {
+  channelName: "callback",
+  module: {
+    name: "koa",
+    versionRange: ">=2.0.0 <4",
+    filePath: "lib/application.js"
+  },
+  functionQuery: {
+    className: "Application",
+    methodName: "callback",
+    kind: "Sync"
+  }
+}];
+var chatModelConfig = /* @__PURE__ */ (() => ["dist/language_models/chat_models.cjs", "dist/language_models/chat_models.js"].flatMap((filePath) => {
+  const module4 = {
+    name: "@langchain/core",
+    versionRange: ">=0.1.0 <2.0.0",
+    filePath
+  };
+  return [{
+    channelName: "chatModelInvoke",
+    module: module4,
+    functionQuery: {
+      className: "BaseChatModel",
+      methodName: "invoke",
+      kind: "Async"
+    }
+  }, {
+    channelName: "chatModelStream",
+    module: module4,
+    functionQuery: {
+      className: "BaseChatModel",
+      methodName: "_streamIterator",
+      kind: "Async"
+    }
+  }];
+}))();
+var EMBED_QUERY = "embedQuery";
+var EMBED_DOCUMENTS = "embedDocuments";
+var EMBEDDINGS_PROVIDERS = [
+  {
+    name: "@langchain/openai",
+    versionRange: ">=0.1.0 <2.0.0",
+    methods: [EMBED_QUERY, EMBED_DOCUMENTS]
+  },
+  {
+    name: "@langchain/google-genai",
+    versionRange: ">=0.1.0 <3.0.0",
+    methods: [EMBED_QUERY, EMBED_DOCUMENTS]
+  },
+  {
+    name: "@langchain/mistralai",
+    versionRange: ">=0.1.0 <2.0.0",
+    methods: [EMBED_QUERY, EMBED_DOCUMENTS]
+  },
+  {
+    name: "@langchain/google-common",
+    versionRange: ">=0.1.0 <3.0.0",
+    methods: [EMBED_DOCUMENTS]
+  }
+];
+var embeddingsConfig = /* @__PURE__ */ (() => EMBEDDINGS_PROVIDERS.flatMap(({ name, versionRange, methods }) => ["dist/embeddings.cjs", "dist/embeddings.js"].flatMap((filePath) => methods.map((method) => ({
+  channelName: method,
+  module: {
+    name,
+    versionRange,
+    filePath
+  },
+  functionQuery: {
+    methodName: method,
+    kind: "Async"
+  }
+})))))();
+var typesafeClassifierConfig = /* @__PURE__ */ (() => ["dist/classifier.cjs", "dist/classifier.js"].map((filePath) => ({
+  channelName: "typesafeClassifierInvoke",
+  module: {
+    name: "@langchain/typesafe",
+    versionRange: ">=0.0.1 <1.0.0",
+    filePath
+  },
+  functionQuery: {
+    className: "TypeSafeClassifier",
+    methodName: "invoke",
+    kind: "Async"
+  }
+})))();
+var langchainConfig = /* @__PURE__ */ (() => [
+  ...chatModelConfig,
+  ...embeddingsConfig,
+  ...typesafeClassifierConfig
+])();
+var module$4 = (filePath) => ({
+  name: "@langchain/langgraph",
+  versionRange: ">=0.0.0 <2.0.0",
+  filePath
+});
+var compileConfig = /* @__PURE__ */ (() => ["dist/graph/state.cjs", "dist/graph/state.js"].map((filePath) => ({
+  channelName: "stateGraphCompile",
+  module: module$4(filePath),
+  functionQuery: {
+    className: "StateGraph",
+    methodName: "compile",
+    kind: "Sync"
+  }
+})))();
+var createReactAgentConfig = /* @__PURE__ */ (() => ["dist/prebuilt/react_agent_executor.cjs", "dist/prebuilt/react_agent_executor.js"].map((filePath) => ({
+  channelName: "createReactAgent",
+  module: module$4(filePath),
+  functionQuery: {
+    functionName: "createReactAgent",
+    kind: "Sync"
+  }
+})))();
+var langgraphConfig = /* @__PURE__ */ (() => [...compileConfig, ...createReactAgentConfig])();
+var lruMemoizerConfig = [{
+  channelName: "load",
+  module: {
+    name: "lru-memoizer",
+    versionRange: ">=2.1.0 <4",
+    filePath: "lib/async.js"
+  },
+  functionQuery: {
+    functionName: "memoizedFunction",
+    kind: "Callback"
+  }
+}];
+var flueConfig = /* @__PURE__ */ (() => [registrationOnly({
+  name: "@flue/runtime",
+  versionRange: ">=2.0.0 <3.0.0",
+  filePath: "dist/index.mjs"
+})])();
+var mastraConstructorConfig = [{
+  channelName: "mastraConstructor",
+  module: {
+    name: "@mastra/core",
+    versionRange: ">=1.63.2 <2.0.0",
+    filePath: /^dist\/(?:[\w.-]+\/)?mastra[\w.-]*\.(?:cjs|mjs|js)$/
+  },
+  functionQuery: { className: "Mastra" }
+}];
+var mastraContextConfig = /* @__PURE__ */ (() => ["executeWithContext", "executeWithContextSync"].map((functionName) => ({
+  channelName: "mastraExecuteWithContext",
+  module: {
+    name: "@mastra/core",
+    versionRange: ">=1.63.2 <2.0.0",
+    filePath: /^dist\/observability\/context-storage\.(?:cjs|mjs|js)$/
+  },
+  functionQuery: {
+    functionName,
+    kind: "Auto"
+  }
+})))();
+var mastraClassifierConfig = [{
+  channelName: "mastraClassifierEvaluate",
+  module: {
+    name: "@mastra/core",
+    versionRange: ">=1.63.2 <2.0.0",
+    filePath: /^dist\/classifier\/index\.(?:cjs|mjs|js)$/
+  },
+  functionQuery: {
+    className: "Classifier",
+    methodName: "evaluate",
+    kind: "Async"
+  }
+}];
+var mastraConfig = /* @__PURE__ */ (() => [
+  ...mastraConstructorConfig,
+  ...mastraContextConfig,
+  ...mastraClassifierConfig
+])();
+var module$3 = {
+  name: "@earendil-works/pi-durable",
+  versionRange: ">=1.0.0 <2.0.0"
+};
+var piDurableConfig = /* @__PURE__ */ (() => [{
+  channelName: "harnessOpen",
+  module: {
+    ...module$3,
+    filePath: "dist/harness/harness.js"
+  },
+  functionQuery: {
+    methodName: "open",
+    kind: "Async"
+  }
+}, ...[
+  ["bash", "createBashTool"],
+  ["read", "createReadTool"],
+  ["edit", "createEditTool"],
+  ["write", "createWriteTool"]
+].map(([file2, functionName]) => ({
+  channelName: "codingTool",
+  module: {
+    ...module$3,
+    filePath: `dist/tools/${file2}.js`
+  },
+  functionQuery: {
+    functionName,
+    kind: "Sync"
+  }
+}))])();
+var mcpServerV2Config = [{
+  channelName: "mcpServerConstructor",
+  module: {
+    name: "@modelcontextprotocol/server",
+    versionRange: ">=2.0.0 <3",
+    filePath: /^dist\/mcp-[\w-]+\.(?:cjs|mjs)$/
+  },
+  functionQuery: { className: "McpServer" }
+}];
+var mcpServerV1Config = [{
+  channelName: "mcpServerConstructor",
+  module: {
+    name: "@modelcontextprotocol/sdk",
+    versionRange: ">=1.9.0 <2",
+    filePath: /(?:^|\/)server\/mcp\.js$/
+  },
+  functionQuery: { className: "McpServer" }
+}];
+var mcpServerConfig = /* @__PURE__ */ (() => [...mcpServerV2Config, ...mcpServerV1Config])();
+var MODULE = {
+  name: "@mistralai/mistralai",
+  versionRange: ">=2.0.0 <5"
+};
+var CHAT_FILE = /* @__PURE__ */ (() => ({
+  ...MODULE,
+  filePath: "esm/sdk/chat.js"
+}))();
+var AGENTS_FILE = /* @__PURE__ */ (() => ({
+  ...MODULE,
+  filePath: "esm/sdk/agents.js"
+}))();
+var mistralConfig = /* @__PURE__ */ (() => [
+  {
+    channelName: "chat",
+    module: CHAT_FILE,
+    functionQuery: {
+      className: "Chat",
+      methodName: "complete",
+      kind: "Auto"
+    }
+  },
+  {
+    channelName: "chat",
+    module: CHAT_FILE,
+    functionQuery: {
+      className: "Chat",
+      methodName: "parse",
+      kind: "Auto"
+    }
+  },
+  {
+    channelName: "chat-stream",
+    module: CHAT_FILE,
+    functionQuery: {
+      className: "Chat",
+      methodName: "stream",
+      kind: "Auto"
+    }
+  },
+  {
+    channelName: "chat-stream",
+    module: CHAT_FILE,
+    functionQuery: {
+      className: "Chat",
+      methodName: "parseStream",
+      kind: "Auto"
+    }
+  },
+  {
+    channelName: "embeddings",
+    module: {
+      ...MODULE,
+      filePath: "esm/sdk/embeddings.js"
+    },
+    functionQuery: {
+      className: "Embeddings",
+      methodName: "create",
+      kind: "Auto"
+    }
+  },
+  {
+    channelName: "agents",
+    module: AGENTS_FILE,
+    functionQuery: {
+      className: "Agents",
+      methodName: "complete",
+      kind: "Auto"
+    }
+  },
+  {
+    channelName: "agents-stream",
+    module: AGENTS_FILE,
+    functionQuery: {
+      className: "Agents",
+      methodName: "stream",
+      kind: "Auto"
+    }
+  }
+])();
+var module$2 = { name: "mongodb" };
+var mongodbConfig = /* @__PURE__ */ (() => [
+  {
+    channelName: "command",
+    module: {
+      ...module$2,
+      versionRange: ">=6.4.0 <8",
+      filePath: "lib/cmap/connection.js"
+    },
+    functionQuery: {
+      methodName: "command",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "command",
+    module: {
+      ...module$2,
+      versionRange: ">=4.0.0 <6.4",
+      filePath: "lib/cmap/connection.js"
+    },
+    functionQuery: {
+      methodName: "command",
+      kind: "Callback"
+    }
+  },
+  {
+    channelName: "checkout",
+    module: {
+      ...module$2,
+      versionRange: ">=4.0.0 <6.4",
+      filePath: "lib/cmap/connection_pool.js"
+    },
+    functionQuery: {
+      methodName: "checkOut",
+      kind: "Callback"
+    }
+  },
+  ...[
+    "insert",
+    "update",
+    "remove"
+  ].map((op) => ({
+    channelName: `v3_${op}`,
+    module: {
+      ...module$2,
+      versionRange: ">=3.3.0 <4",
+      filePath: "lib/core/wireprotocol/index.js"
+    },
+    functionQuery: {
+      expressionName: op,
+      kind: "Callback"
+    }
+  })),
+  {
+    channelName: "v3_command",
+    module: {
+      ...module$2,
+      versionRange: ">=3.3.0 <4",
+      filePath: "lib/core/wireprotocol/command.js"
+    },
+    functionQuery: {
+      functionName: "command",
+      kind: "Callback"
+    }
+  },
+  {
+    channelName: "v3_query",
+    module: {
+      ...module$2,
+      versionRange: ">=3.3.0 <4",
+      filePath: "lib/core/wireprotocol/query.js"
+    },
+    functionQuery: {
+      functionName: "query",
+      kind: "Callback"
+    }
+  },
+  {
+    channelName: "v3_get_more",
+    module: {
+      ...module$2,
+      versionRange: ">=3.3.0 <4",
+      filePath: "lib/core/wireprotocol/get_more.js"
+    },
+    functionQuery: {
+      functionName: "getMore",
+      kind: "Callback"
+    }
+  }
+])();
+var module$1 = {
+  name: "mongoose",
+  versionRange: ">=5.9.7 <9.7.0"
+};
+var CONTEXT_CAPTURE_QUERY_METHODS = [
+  "find",
+  "findOne",
+  "deleteOne",
+  "deleteMany",
+  "estimatedDocumentCount",
+  "countDocuments",
+  "distinct",
+  "where",
+  "$where",
+  "findOneAndUpdate",
+  "findOneAndDelete",
+  "findOneAndReplace",
+  "remove",
+  "count",
+  "findOneAndRemove"
+];
+var mongooseConfig = /* @__PURE__ */ (() => [
+  registrationOnly({
+    name: "mongoose",
+    versionRange: ">=9.7.0",
+    filePath: "lib/query.js"
+  }),
+  {
+    channelName: "query_exec",
+    module: {
+      ...module$1,
+      filePath: "lib/query.js"
+    },
+    functionQuery: {
+      expressionName: "exec",
+      kind: "Auto"
+    }
+  },
+  {
+    channelName: "aggregate_exec",
+    module: {
+      ...module$1,
+      filePath: "lib/aggregate.js"
+    },
+    functionQuery: {
+      expressionName: "exec",
+      kind: "Auto"
+    }
+  },
+  {
+    channelName: "model_save",
+    module: {
+      ...module$1,
+      filePath: "lib/model.js"
+    },
+    functionQuery: {
+      expressionName: "save",
+      kind: "Auto"
+    }
+  },
+  {
+    channelName: "model_insert_many",
+    module: {
+      ...module$1,
+      filePath: "lib/model.js"
+    },
+    functionQuery: {
+      expressionName: "insertMany",
+      kind: "Auto"
+    }
+  },
+  {
+    channelName: "model_bulk_write",
+    module: {
+      ...module$1,
+      filePath: "lib/model.js"
+    },
+    functionQuery: {
+      expressionName: "bulkWrite",
+      kind: "Auto"
+    }
+  },
+  {
+    channelName: "model_remove",
+    module: {
+      ...module$1,
+      filePath: "lib/model.js"
+    },
+    functionQuery: {
+      expressionName: "remove",
+      kind: "Auto"
+    }
+  },
+  {
+    channelName: "model_aggregate",
+    module: {
+      ...module$1,
+      filePath: "lib/model.js"
+    },
+    functionQuery: {
+      expressionName: "aggregate",
+      kind: "Sync"
+    }
+  },
+  ...CONTEXT_CAPTURE_QUERY_METHODS.map((methodName) => ({
+    channelName: `ctx_${methodName}`,
+    module: {
+      ...module$1,
+      filePath: "lib/query.js"
+    },
+    functionQuery: {
+      expressionName: methodName,
+      kind: "Sync"
+    }
+  }))
+])();
+var mysql2Config = /* @__PURE__ */ (() => [
+  registrationOnly({
+    name: "mysql2",
+    versionRange: ">=3.20.0",
+    filePath: "lib/base/connection.js"
+  }),
+  {
+    channelName: "query",
+    module: {
+      name: "mysql2",
+      versionRange: ">=1.4.2 <3.11.5",
+      filePath: "lib/connection.js"
+    },
+    functionQuery: {
+      className: "Connection",
+      methodName: "query",
+      kind: "Callback"
+    }
+  },
+  {
+    channelName: "execute",
+    module: {
+      name: "mysql2",
+      versionRange: ">=1.4.2 <3.11.5",
+      filePath: "lib/connection.js"
+    },
+    functionQuery: {
+      className: "Connection",
+      methodName: "execute",
+      kind: "Callback"
+    }
+  },
+  {
+    channelName: "query",
+    module: {
+      name: "mysql2",
+      versionRange: ">=3.11.5 <3.20.0",
+      filePath: "lib/base/connection.js"
+    },
+    functionQuery: {
+      className: "BaseConnection",
+      methodName: "query",
+      kind: "Callback"
+    }
+  },
+  {
+    channelName: "execute",
+    module: {
+      name: "mysql2",
+      versionRange: ">=3.11.5 <3.20.0",
+      filePath: "lib/base/connection.js"
+    },
+    functionQuery: {
+      className: "BaseConnection",
+      methodName: "execute",
+      kind: "Callback"
+    }
+  }
+])();
+var mysqlConfig = [{
+  channelName: "query",
+  module: {
+    name: "mysql",
+    versionRange: ">=2.0.0 <3",
+    filePath: "lib/Connection.js"
+  },
+  functionQuery: {
+    expressionName: "query",
+    kind: "Auto"
+  }
+}];
+var module3 = {
+  name: "@neondatabase/serverless",
+  versionRange: ">=1.0.0 <2",
+  filePath: /^index\.m?js$/
+};
+var neonConfig = [
+  {
+    channelName: "query",
+    module: module3,
+    astQuery: 'ClassBody:has(MethodDefinition[key.name="_pulseQueryQueue"]) > MethodDefinition[key.name="query"] > FunctionExpression',
+    functionQuery: {
+      methodName: "query",
+      kind: "Auto"
+    }
+  },
+  {
+    channelName: "http-query",
+    module: module3,
+    astQuery: 'FunctionDeclaration[async=true]:has(Literal[value="Neon-Connection-String"])',
+    functionQuery: { kind: "Async" }
+  },
+  {
+    channelName: "resolve-connection",
+    module: module3,
+    astQuery: 'FunctionDeclaration[async=true]:has(ReturnStatement > ObjectExpression > Property[key.name="resolvedURL"])',
+    functionQuery: { kind: "Async" }
+  }
+];
+function astQueryInstrumentation(config2) {
+  return config2;
+}
+var nestjsConfig = /* @__PURE__ */ (() => [
+  {
+    channelName: "nestFactoryCreate",
+    module: {
+      name: "@nestjs/core",
+      versionRange: ">=8.0.0 <13",
+      filePath: "nest-factory.js"
+    },
+    functionQuery: {
+      className: "NestFactoryStatic",
+      methodName: "create",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "routerExecutionContextCreate",
+    module: {
+      name: "@nestjs/core",
+      versionRange: ">=8.0.0 <13",
+      filePath: "router/router-execution-context.js"
+    },
+    functionQuery: {
+      className: "RouterExecutionContext",
+      methodName: "create",
+      kind: "Sync"
+    }
+  },
+  astQueryInstrumentation({
+    channelName: "injectableDecorator",
+    module: {
+      name: "@nestjs/common",
+      versionRange: ">=8.0.0 <13",
+      filePath: "decorators/core/injectable.decorator.js"
+    },
+    astQuery: 'FunctionDeclaration[id.name="Injectable"] ReturnStatement > ArrowFunctionExpression',
+    functionQuery: { kind: "Sync" }
+  }),
+  astQueryInstrumentation({
+    channelName: "catchDecorator",
+    module: {
+      name: "@nestjs/common",
+      versionRange: ">=8.0.0 <13",
+      filePath: "decorators/core/catch.decorator.js"
+    },
+    astQuery: 'FunctionDeclaration[id.name="Catch"] ReturnStatement > ArrowFunctionExpression',
+    functionQuery: { kind: "Sync" }
+  }),
+  {
+    channelName: "cronDecorator",
+    module: {
+      name: "@nestjs/schedule",
+      versionRange: ">=2.0.0",
+      filePath: "dist/decorators/cron.decorator.js"
+    },
+    functionQuery: {
+      functionName: "Cron",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "intervalDecorator",
+    module: {
+      name: "@nestjs/schedule",
+      versionRange: ">=2.0.0",
+      filePath: "dist/decorators/interval.decorator.js"
+    },
+    functionQuery: {
+      functionName: "Interval",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "timeoutDecorator",
+    module: {
+      name: "@nestjs/schedule",
+      versionRange: ">=2.0.0",
+      filePath: "dist/decorators/timeout.decorator.js"
+    },
+    functionQuery: {
+      functionName: "Timeout",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "scheduleExplorerWrap",
+    module: {
+      name: "@nestjs/schedule",
+      versionRange: ">=6.0.0",
+      filePath: "dist/schedule.explorer.js"
+    },
+    functionQuery: {
+      className: "ScheduleExplorer",
+      methodName: "wrapFunctionInTryCatchBlocks",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "onEventDecorator",
+    module: {
+      name: "@nestjs/event-emitter",
+      versionRange: ">=2.0.0",
+      filePath: "dist/decorators/on-event.decorator.js"
+    },
+    functionQuery: {
+      expressionName: "OnEvent",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "processorDecorator",
+    module: {
+      name: "@nestjs/bullmq",
+      versionRange: ">=10.0.0",
+      filePath: "dist/decorators/processor.decorator.js"
+    },
+    functionQuery: {
+      functionName: "Processor",
+      kind: "Sync"
+    }
+  }
+])();
+var nitroConfig = /* @__PURE__ */ (() => [registrationOnly({
+  name: "h3",
+  versionRange: ">=2.0.0-0",
+  filePath: "dist/h3.mjs"
+})])();
+var createTask = {
+  functionName: "createTask",
+  kind: "Sync"
+};
+var nodeCronConfig = [
+  {
+    channelName: "createTask",
+    module: {
+      name: "node-cron",
+      versionRange: ">=4.6.0 <5",
+      filePath: "dist/node-cron.cjs"
+    },
+    functionQuery: createTask
+  },
+  {
+    channelName: "createTask",
+    module: {
+      name: "node-cron",
+      versionRange: ">=4.6.0 <5",
+      filePath: "dist/node-cron.js"
+    },
+    functionQuery: createTask
+  },
+  {
+    channelName: "v4_createTask",
+    module: {
+      name: "node-cron",
+      versionRange: ">=4.3.0 <4.6.0",
+      filePath: "dist/node-cron.cjs"
+    },
+    functionQuery: createTask
+  },
+  {
+    channelName: "v4_createTask",
+    module: {
+      name: "node-cron",
+      versionRange: ">=4.0.0 <4.6.0",
+      filePath: "dist/node-cron.js"
+    },
+    functionQuery: createTask
+  },
+  {
+    channelName: "v4_createTask",
+    module: {
+      name: "node-cron",
+      versionRange: ">=4.0.0 <4.3.0",
+      filePath: "dist/cjs/node-cron.js"
+    },
+    functionQuery: createTask
+  },
+  {
+    channelName: "v4_createTask",
+    module: {
+      name: "node-cron",
+      versionRange: ">=4.0.0 <4.3.0",
+      filePath: "dist/esm/node-cron.js"
+    },
+    functionQuery: createTask
+  },
+  {
+    channelName: "v3_createTask",
+    module: {
+      name: "node-cron",
+      versionRange: ">=3.0.0 <4",
+      filePath: "src/node-cron.js"
+    },
+    functionQuery: createTask
+  }
+];
+var schedule = {
+  channelName: "schedule",
+  astQuery: "AssignmentExpression[left.object.property.name='prototype'][left.property.name='schedule'] > FunctionExpression",
+  functionQuery: {
+    methodName: "schedule",
+    kind: "Sync"
+  }
+};
+var nodeScheduleConfig = /* @__PURE__ */ (() => [{
+  ...schedule,
+  module: {
+    name: "node-schedule",
+    versionRange: ">=1.3.0 <2",
+    filePath: "lib/schedule.js"
+  }
+}, {
+  ...schedule,
+  module: {
+    name: "node-schedule",
+    versionRange: ">=2.0.0 <3",
+    filePath: "lib/Job.js"
+  }
+}])();
+var openaiConfig = /* @__PURE__ */ (() => [
+  ...["resources/chat/completions/completions.js", "resources/chat/completions/completions.mjs"].map((filePath) => ({
+    channelName: "chat",
+    module: {
+      name: "openai",
+      versionRange: ">=4.0.0 <8",
+      filePath
+    },
+    functionQuery: {
+      className: "Completions",
+      methodName: "create",
+      kind: "Sync"
+    }
+  })),
+  ...["resources/responses/responses.js", "resources/responses/responses.mjs"].map((filePath) => ({
+    channelName: "chat",
+    module: {
+      name: "openai",
+      versionRange: ">=4.0.0 <8",
+      filePath
+    },
+    functionQuery: {
+      className: "Responses",
+      methodName: "create",
+      kind: "Sync"
+    }
+  })),
+  ...["resources/embeddings.js", "resources/embeddings.mjs"].map((filePath) => ({
+    channelName: "embeddings",
+    module: {
+      name: "openai",
+      versionRange: ">=4.0.0 <8",
+      filePath
+    },
+    functionQuery: {
+      className: "Embeddings",
+      methodName: "create",
+      kind: "Sync"
+    }
+  })),
+  ...["resources/conversations/conversations.js", "resources/conversations/conversations.mjs"].map((filePath) => ({
+    channelName: "chat",
+    module: {
+      name: "openai",
+      versionRange: ">=4.0.0 <8",
+      filePath
+    },
+    functionQuery: {
+      className: "Conversations",
+      methodName: "create",
+      kind: "Sync"
+    }
+  })),
+  ...["resources/decisions.js", "resources/decisions.mjs"].map((filePath) => ({
+    channelName: "decide",
+    module: {
+      name: "openai",
+      versionRange: ">=7.30.0 <8",
+      filePath
+    },
+    functionQuery: {
+      className: "Decisions",
+      methodName: "create",
+      kind: "Sync"
+    }
+  }))
+])();
+var rpcHandlerCodecModule = {
+  name: "@orpc/server",
+  versionRange: ">=2.0.0-0 <3",
+  filePath: "dist/adapters/standard/rpc-handler-codec.js"
+};
+var orpcConfig = [
+  {
+    channelName: "executeProcedure",
+    module: {
+      name: "@orpc/server",
+      versionRange: ">=2.0.0-0 <3",
+      filePath: "dist/procedure-client.js"
+    },
+    functionQuery: {
+      functionName: "executeProcedureInternal",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "encodeOutput",
+    module: rpcHandlerCodecModule,
+    functionQuery: {
+      className: "RPCHandlerCodec",
+      methodName: "encodeOutput",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "encodeError",
+    module: rpcHandlerCodecModule,
+    functionQuery: {
+      className: "RPCHandlerCodec",
+      methodName: "encodeError",
+      kind: "Sync"
+    }
+  }
+];
+var pgConfig = [
+  {
+    channelName: "query",
+    module: {
+      name: "pg",
+      versionRange: ">=8.0.3 <9",
+      filePath: "lib/client.js"
+    },
+    functionQuery: {
+      className: "Client",
+      methodName: "query",
+      kind: "Auto"
+    }
+  },
+  {
+    channelName: "connect",
+    module: {
+      name: "pg",
+      versionRange: ">=8.0.3 <9",
+      filePath: "lib/client.js"
+    },
+    functionQuery: {
+      className: "Client",
+      methodName: "connect",
+      kind: "Auto"
+    }
+  },
+  {
+    channelName: "query",
+    module: {
+      name: "pg",
+      versionRange: ">=8.0.3 <9",
+      filePath: "lib/native/client.js"
+    },
+    functionQuery: {
+      expressionName: "query",
+      kind: "Auto"
+    }
+  },
+  {
+    channelName: "connect",
+    module: {
+      name: "pg",
+      versionRange: ">=8.0.3 <9",
+      filePath: "lib/native/client.js"
+    },
+    functionQuery: {
+      expressionName: "connect",
+      kind: "Auto"
+    }
+  },
+  {
+    channelName: "connect",
+    module: {
+      name: "pg-pool",
+      versionRange: ">=2.0.0 <4",
+      filePath: "index.js"
+    },
+    functionQuery: {
+      className: "Pool",
+      methodName: "connect",
+      kind: "Auto"
+    }
+  }
+];
+var postgresJsInstrumentationConfig = (dir) => [
+  {
+    channelName: "handle",
+    module: {
+      name: "postgres",
+      versionRange: ">=3.0.0 <4",
+      filePath: `${dir}/query.js`
+    },
+    functionQuery: {
+      className: "Query",
+      methodName: "handle",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "connection",
+    module: {
+      name: "postgres",
+      versionRange: ">=3.0.0 <4",
+      filePath: `${dir}/connection.js`
+    },
+    functionQuery: {
+      functionName: "Connection",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "execute",
+    module: {
+      name: "postgres",
+      versionRange: ">=3.0.0 <4",
+      filePath: `${dir}/connection.js`
+    },
+    functionQuery: {
+      functionName: "execute",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "connect",
+    module: {
+      name: "postgres",
+      versionRange: ">=3.0.0 <4",
+      filePath: `${dir}/connection.js`
+    },
+    functionQuery: {
+      methodName: "connect",
+      kind: "Sync"
+    }
+  }
+];
+var postgresJsConfig = /* @__PURE__ */ (() => [registrationOnly({
+  name: "postgres",
+  versionRange: ">=4.0.0",
+  filePath: "src/query.js"
+}), ...["src", "cjs/src"].flatMap(postgresJsInstrumentationConfig)])();
+var MODULE_NAME$1 = "@prisma/orm-family-sql";
+var ORM_CLIENT_FILE = "dist/orm-client.mjs";
+var VERSION_RANGE$1 = ">=8.0.0-rc.15 <9";
+var PRISMA_ASYNC_TERMINALS = [
+  "aggregate",
+  "first",
+  "firstOrThrow",
+  "create",
+  "createAndCount",
+  "upsert",
+  "updateFirst",
+  "updateAndCount",
+  "deleteFirst",
+  "deleteAndCount"
+];
+var PRISMA_LAZY_TERMINALS = [
+  "all",
+  "createAll",
+  "updateAll",
+  "deleteAll"
+];
+function terminalConfig(methodName, kind) {
+  return {
+    channelName: methodName,
+    module: {
+      name: MODULE_NAME$1,
+      versionRange: VERSION_RANGE$1,
+      filePath: ORM_CLIENT_FILE
+    },
+    functionQuery: {
+      className: "CollectionBase",
+      methodName,
+      kind
+    }
+  };
+}
+var prismaConfig = /* @__PURE__ */ (() => [...PRISMA_ASYNC_TERMINALS.map((methodName) => terminalConfig(methodName, "Async")), ...PRISMA_LAZY_TERMINALS.map((methodName) => terminalConfig(methodName, "Sync"))])();
+var redisConfig = /* @__PURE__ */ (() => [
+  registrationOnly({
+    name: "@redis/client",
+    versionRange: ">=5.12.0",
+    filePath: "dist/lib/client/index.js"
+  }),
+  {
+    channelName: "command",
+    module: {
+      name: "redis",
+      versionRange: ">=2.6.0 <4",
+      filePath: "index.js"
+    },
+    functionQuery: {
+      expressionName: "internal_send_command",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "executor",
+    module: {
+      name: "@redis/client",
+      versionRange: "^1.0.0",
+      filePath: "dist/lib/client/index.js"
+    },
+    functionQuery: {
+      className: "RedisClient",
+      methodName: "commandsExecutor",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "command",
+    module: {
+      name: "@redis/client",
+      versionRange: "^1.0.0",
+      filePath: "dist/lib/client/index.js"
+    },
+    functionQuery: {
+      className: "RedisClient",
+      methodName: "sendCommand",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "connect",
+    module: {
+      name: "@redis/client",
+      versionRange: "^1.0.0",
+      filePath: "dist/lib/client/index.js"
+    },
+    functionQuery: {
+      className: "RedisClient",
+      methodName: "connect",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "command",
+    module: {
+      name: "@redis/client",
+      versionRange: ">=5.0.0 <5.12.0",
+      filePath: "dist/lib/client/index.js"
+    },
+    functionQuery: {
+      className: "RedisClient",
+      methodName: "sendCommand",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "connect",
+    module: {
+      name: "@redis/client",
+      versionRange: ">=5.0.0 <5.12.0",
+      filePath: "dist/lib/client/index.js"
+    },
+    functionQuery: {
+      className: "RedisClient",
+      methodName: "connect",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "multi",
+    module: {
+      name: "@redis/client",
+      versionRange: ">=5.0.0 <5.12.0",
+      filePath: "dist/lib/client/index.js"
+    },
+    functionQuery: {
+      className: "RedisClient",
+      methodName: "_executeMulti",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "pipeline",
+    module: {
+      name: "@redis/client",
+      versionRange: ">=5.0.0 <5.12.0",
+      filePath: "dist/lib/client/index.js"
+    },
+    functionQuery: {
+      className: "RedisClient",
+      methodName: "_executePipeline",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "batch",
+    module: {
+      name: "@redis/client",
+      versionRange: "^1.0.0",
+      filePath: "dist/lib/client/index.js"
+    },
+    functionQuery: {
+      className: "RedisClient",
+      methodName: "multiExecutor",
+      kind: "Async"
+    }
+  }
+])();
+var remixInstrumentationConfig = (dir) => [
+  {
+    channelName: "requestHandler",
+    module: {
+      name: "@remix-run/server-runtime",
+      versionRange: ">=2.0.0 <3",
+      filePath: `${dir}/server.js`
+    },
+    astQuery: 'FunctionExpression[id.name="requestHandler"]',
+    functionQuery: { kind: "Async" }
+  },
+  {
+    channelName: "matchServerRoutes",
+    module: {
+      name: "@remix-run/server-runtime",
+      versionRange: ">=2.0.0 <3",
+      filePath: `${dir}/routeMatching.js`
+    },
+    functionQuery: {
+      functionName: "matchServerRoutes",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "callRouteLoader",
+    module: {
+      name: "@remix-run/server-runtime",
+      versionRange: ">=2.9.0 <3",
+      filePath: `${dir}/data.js`
+    },
+    functionQuery: {
+      functionName: "callRouteLoader",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "callRouteAction",
+    module: {
+      name: "@remix-run/server-runtime",
+      versionRange: ">=2.9.0 <3",
+      filePath: `${dir}/data.js`
+    },
+    functionQuery: {
+      functionName: "callRouteAction",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "callRouteLoader",
+    module: {
+      name: "@remix-run/server-runtime",
+      versionRange: ">=2.0.0 <2.9.0",
+      filePath: `${dir}/data.js`
+    },
+    functionQuery: {
+      functionName: "callRouteLoaderRR",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "callRouteAction",
+    module: {
+      name: "@remix-run/server-runtime",
+      versionRange: ">=2.0.0 <2.9.0",
+      filePath: `${dir}/data.js`
+    },
+    functionQuery: {
+      functionName: "callRouteActionRR",
+      kind: "Async"
+    }
+  }
+];
+var remixConfig = /* @__PURE__ */ (() => ["dist", "dist/esm"].flatMap(remixInstrumentationConfig))();
+var remixV3Config = [
+  {
+    channelName: "createRouter",
+    module: {
+      name: "@remix-run/fetch-router",
+      versionRange: ">=0.21.0 <2",
+      filePath: "dist/lib/router.js"
+    },
+    functionQuery: {
+      functionName: "createRouter",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "createAssetServer",
+    module: {
+      name: "@remix-run/assets",
+      versionRange: ">=0.6.0 <2",
+      filePath: "dist/lib/asset-server.js"
+    },
+    functionQuery: {
+      functionName: "createAssetServer",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "createRequestListener",
+    module: {
+      name: "@remix-run/node-fetch-server",
+      versionRange: ">=0.14.0 <1.2.0",
+      filePath: "dist/lib/request-listener.js"
+    },
+    functionQuery: {
+      functionName: "createRequestListener",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "createRequestListener",
+    module: {
+      name: "@remix-run/node-fetch-server",
+      versionRange: ">=1.2.0 <2",
+      filePath: "dist/lib/request-listener.js"
+    },
+    functionQuery: {
+      functionName: "createInternalRequestListener",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "run",
+    module: {
+      name: "@remix-run/ui",
+      versionRange: ">=0.8.0 <1",
+      filePath: "dist/runtime/run.js"
+    },
+    functionQuery: {
+      functionName: "run",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "run",
+    module: {
+      name: "@remix-run/component",
+      versionRange: ">=1.0.0 <2",
+      filePath: "dist/runtime/run.js"
+    },
+    functionQuery: {
+      functionName: "run",
+      kind: "Sync"
+    }
+  }
+];
+var tanstackAiConfig = [
+  {
+    channelName: "chat",
+    module: {
+      name: "@tanstack/ai",
+      versionRange: ">=1.0.0 <2.0.0",
+      filePath: "dist/esm/activities/chat/index.js"
+    },
+    functionQuery: {
+      functionName: "chat",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "embed",
+    module: {
+      name: "@tanstack/ai",
+      versionRange: ">=1.0.0 <2.0.0",
+      filePath: "dist/esm/activities/embed/index.js"
+    },
+    functionQuery: {
+      functionName: "embed",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "decide",
+    module: {
+      name: "@tanstack/ai",
+      versionRange: ">=1.0.0 <2.0.0",
+      filePath: "dist/esm/activities/evaluate/index.js"
+    },
+    functionQuery: {
+      functionName: "decide",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "summarizeStream",
+    module: {
+      name: "@tanstack/ai",
+      versionRange: ">=1.0.0 <2.0.0",
+      filePath: "dist/esm/activities/summarize/index.js"
+    },
+    functionQuery: {
+      functionName: "summarize",
+      kind: "Sync"
+    }
+  },
+  {
+    channelName: "summarize",
+    module: {
+      name: "@tanstack/ai",
+      versionRange: ">=1.0.0 <2.0.0",
+      filePath: "dist/esm/activities/summarize/index.js"
+    },
+    functionQuery: {
+      functionName: "runSummarize",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "generateImage",
+    module: {
+      name: "@tanstack/ai",
+      versionRange: ">=1.0.0 <2.0.0",
+      filePath: "dist/esm/activities/generateImage/index.js"
+    },
+    functionQuery: {
+      functionName: "runGenerateImage",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "generateSpeech",
+    module: {
+      name: "@tanstack/ai",
+      versionRange: ">=1.0.0 <2.0.0",
+      filePath: "dist/esm/activities/generateSpeech/index.js"
+    },
+    functionQuery: {
+      functionName: "runGenerateSpeech",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "generateTranscription",
+    module: {
+      name: "@tanstack/ai",
+      versionRange: ">=1.0.0 <2.0.0",
+      filePath: "dist/esm/activities/generateTranscription/index.js"
+    },
+    functionQuery: {
+      functionName: "runGenerateTranscription",
+      kind: "Async"
+    }
+  },
+  {
+    channelName: "generateAudio",
+    module: {
+      name: "@tanstack/ai",
+      versionRange: ">=1.0.0 <2.0.0",
+      filePath: "dist/esm/activities/generateAudio/index.js"
+    },
+    functionQuery: {
+      functionName: "runGenerateAudio",
+      kind: "Async"
+    }
+  }
+];
+var MODULE_NAME = "tedious";
+var FILE_PATH2 = "lib/connection.js";
+var VERSION_RANGE = ">=1.11.0 <21";
+var METHODS2 = [
+  "connect",
+  "execSql",
+  "execSqlBatch",
+  "callProcedure",
+  "execBulkLoad",
+  "prepare",
+  "execute"
+];
+var tediousConfig = /* @__PURE__ */ (() => METHODS2.map((methodName) => ({
+  channelName: methodName,
+  module: {
+    name: MODULE_NAME,
+    versionRange: VERSION_RANGE,
+    filePath: FILE_PATH2
+  },
+  functionQuery: {
+    className: "Connection",
+    methodName,
+    kind: "Sync"
+  }
+})))();
+var togetherAiConfig = /* @__PURE__ */ (() => [...openAiCompatibleConfig({
+  name: "together-ai",
+  versionRange: ">=0.6.0 <1"
+}), ...openAiCompatibleConfig({
+  name: "together-ai",
+  versionRange: ">=1.0.0 <2"
+}, {
+  chat: "BaseCompletions",
+  embeddings: "BaseEmbeddings"
+})])();
+var typesafeConfig = /* @__PURE__ */ (() => ["dist/index.mjs", "dist/index.cjs"].map((filePath) => ({
+  channelName: "system-one",
+  module: {
+    name: "@typesafe-ai/sdk",
+    versionRange: ">=0.5.0 <1",
+    filePath
+  },
+  functionQuery: {
+    className: "TypeSafeClient",
+    methodName: "systemOne",
+    kind: "Sync"
+  }
+})))();
+var vercelAiConfig = /* @__PURE__ */ (() => [
+  ...["dist/index.js", "dist/index.mjs"].map((filePath) => registrationOnly({
+    name: "ai",
+    versionRange: ">=7.0.0",
+    filePath
+  })),
+  ...vercelAiEntries(">=4.0.0 <7.0.0", "generateText", "generateText", "Async"),
+  ...vercelAiEntries(">=4.0.0 <7.0.0", "streamText", "streamText", "Sync"),
+  ...vercelAiEntries(">=4.0.0 <7.0.0", "streamObject", "streamObject", "Sync"),
+  ...vercelAiEntries(">=4.0.0 <7.0.0", "generateObject", "generateObject", "Async"),
+  ...vercelAiEntries(">=4.0.0 <7.0.0", "embed", "embed", "Async"),
+  ...vercelAiEntries(">=4.0.0 <7.0.0", "embedMany", "embedMany", "Async"),
+  ...vercelAiEntries(">=5.0.0 <7.0.0", "resolveLanguageModel", "resolveLanguageModel", "Sync"),
+  ...vercelAiEntries(">=6.0.0 <7.0.0", "executeToolCall", "executeToolCall", "Async")
+])();
+function vercelAiEntries(versionRange, channelName, functionName, kind) {
+  return ["dist/index.js", "dist/index.mjs"].map((filePath) => ({
+    channelName,
+    module: {
+      name: "ai",
+      versionRange,
+      filePath
+    },
+    functionQuery: {
+      functionName,
+      kind
+    }
+  }));
+}
+var SENTRY_INSTRUMENTATIONS = /* @__PURE__ */ (() => [
+  ...amqplibConfig,
+  ...anthropicAiConfig,
+  ...awsSdkConfig,
+  ...clickhouseConfig,
+  ...cronConfig,
+  ...dataloaderConfig,
+  ...expressConfig,
+  ...firebaseConfig,
+  ...genericPoolConfig,
+  ...googleGenAiConfig,
+  ...graphqlConfig,
+  ...groqConfig,
+  ...hapiConfig,
+  ...honoConfig,
+  ...ioredisConfig,
+  ...kafkajsConfig,
+  ...knexConfig,
+  ...koaConfig,
+  ...langchainConfig,
+  ...langgraphConfig,
+  ...lruMemoizerConfig,
+  ...flueConfig,
+  ...mastraConfig,
+  ...mcpServerConfig,
+  ...mistralConfig,
+  ...mongodbConfig,
+  ...mongooseConfig,
+  ...mysql2Config,
+  ...mysqlConfig,
+  ...neonConfig,
+  ...nestjsConfig,
+  ...nitroConfig,
+  ...nodeCronConfig,
+  ...nodeScheduleConfig,
+  ...openaiConfig,
+  ...orpcConfig,
+  ...pgConfig,
+  ...piAiConfig,
+  ...piDurableConfig,
+  ...postgresJsConfig,
+  ...prismaConfig,
+  ...redisConfig,
+  ...remixConfig,
+  ...remixV3Config,
+  ...tanstackAiConfig,
+  ...tediousConfig,
+  ...togetherAiConfig,
+  ...typesafeConfig,
+  ...vercelAiConfig
+])();
+var SENTRY_RUNTIME_INSTRUMENTATIONS = /* @__PURE__ */ (() => SENTRY_INSTRUMENTATIONS.filter((config2) => !config2.transform))();
+
+// ../../node_modules/.pnpm/@sentry+server-utils@11.29.0/node_modules/@sentry/server-utils/build/esm/index.js
+import { posix, sep } from "node:path";
+function normalizeWindowsPath(path) {
+  return path.replace(/^[A-Z]:/, "").replace(/\\/g, "/");
+}
+function createGetModuleFromFilename(basePath = process.argv[1] ? dirname(process.argv[1]) : process.cwd(), isWindows = sep === "\\") {
+  const normalizedBase = isWindows ? normalizeWindowsPath(basePath) : basePath;
+  return (filename) => {
+    if (!filename) return;
+    const normalizedFilename = isWindows ? normalizeWindowsPath(filename) : filename;
+    let { dir, base: file2, ext } = posix.parse(normalizedFilename);
+    if (ext === ".js" || ext === ".mjs" || ext === ".cjs") file2 = file2.slice(0, ext.length * -1);
+    const decodedFile = decodeURIComponent(file2);
+    if (!dir) dir = ".";
+    const n = dir.lastIndexOf("/node_modules");
+    if (n > -1) return `${dir.slice(n + 14).replace(/\//g, ".")}:${decodedFile}`;
+    if (dir.startsWith(normalizedBase)) {
+      const moduleName = dir.slice(normalizedBase.length + 1).replace(/\//g, ".");
+      return moduleName ? `${moduleName}:${decodedFile}` : decodedFile;
+    }
+    return decodedFile;
+  };
+}
+
+// ../../node_modules/.pnpm/@sentry+node@11.29.0/node_modules/@sentry/node/build/esm/runtime/index.js
+import * as http from "node:http";
+import { Agent as Agent$1 } from "node:http";
+import { Worker as Worker2, isMainThread, parentPort } from "node:worker_threads";
+import * as os from "node:os";
+import { join as join3, resolve } from "node:path";
+import { isMainThread as isMainThread$1, threadId } from "worker_threads";
+import * as https from "node:https";
+import { Readable as Readable2 } from "node:stream";
+import { createGzip } from "node:zlib";
+import * as net from "node:net";
+import * as tls from "node:tls";
+
+// ../../node_modules/.pnpm/@sentry+opentelemetry@11.29.0_@opentelemetry+api@1.10.0/node_modules/@sentry/opentelemetry/build/esm/index.js
+import { AsyncLocalStorage as AsyncLocalStorage2 } from "node:async_hooks";
+var SENTRY_TRACE_STATE_DSC = "sentry.dsc";
+var SENTRY_TRACE_STATE_SAMPLED_NOT_RECORDING = "sentry.sampled_not_recording";
+var SENTRY_SCOPES_CONTEXT_KEY = /* @__PURE__ */ createContextKey("sentry_scopes");
+var SENTRY_FORK_ISOLATION_SCOPE_CONTEXT_KEY = /* @__PURE__ */ createContextKey("sentry_fork_isolation_scope");
+var SENTRY_FORK_SET_SCOPE_CONTEXT_KEY = /* @__PURE__ */ createContextKey("sentry_fork_set_scope");
+var SENTRY_FORK_SET_ISOLATION_SCOPE_CONTEXT_KEY = /* @__PURE__ */ createContextKey("sentry_fork_set_isolation_scope");
+var SCOPE_CONTEXT_FIELD = "context";
+function getScopesFromContext(context2) {
+  return context2.getValue(SENTRY_SCOPES_CONTEXT_KEY);
+}
+function setScopesOnContext(context2, scopes) {
+  return context2.setValue(SENTRY_SCOPES_CONTEXT_KEY, scopes);
+}
+function setContextOnScope(scope, context2) {
+  scope.refs[SCOPE_CONTEXT_FIELD] = makeWeakRef(context2);
+}
+function getContextFromScope(scope) {
+  return derefWeakRef(scope.refs[SCOPE_CONTEXT_FIELD]);
+}
+var TraceState = class TraceState2 {
+  constructor() {
+    this._internalState = /* @__PURE__ */ new Map();
+  }
+  /** @inheritDoc */
+  set(key, value) {
+    const next = this._clone();
+    if (next._internalState.has(key)) next._internalState.delete(key);
+    next._internalState.set(key, value);
+    return next;
+  }
+  /** @inheritDoc */
+  unset(key) {
+    const next = this._clone();
+    next._internalState.delete(key);
+    return next;
+  }
+  /** @inheritDoc */
+  get(key) {
+    return this._internalState.get(key);
+  }
+  /** @inheritDoc */
+  serialize() {
+    return Array.from(this._internalState.keys()).reverse().map((key) => `${key}=${this._internalState.get(key)}`).join(",");
+  }
+  _clone() {
+    const next = new TraceState2();
+    next._internalState = new Map(this._internalState);
+    return next;
+  }
+};
+function makeTraceState({ dsc, sampled }) {
+  const dscString = dsc ? dynamicSamplingContextToSentryBaggageHeader(dsc) : void 0;
+  const traceStateBase = new TraceState();
+  const traceStateWithDsc = dscString ? traceStateBase.set(SENTRY_TRACE_STATE_DSC, dscString) : traceStateBase;
+  return sampled === false ? traceStateWithDsc.set(SENTRY_TRACE_STATE_SAMPLED_NOT_RECORDING, "1") : traceStateWithDsc;
+}
+var SENTRY_TRACE_HEADER = "sentry-trace";
+var SENTRY_BAGGAGE_HEADER = "baggage";
+var W3C_TRACEPARENT_HEADER = "traceparent";
+var SentryPropagator = class {
+  /** @inheritDoc */
+  inject(ctx, carrier, setter) {
+    if (ctx !== context.active()) {
+      consoleSandbox(() => {
+        console.warn("SentryPropagator: Injecting trace data of a different context than the active one is not supported. Skipping injection.");
+      });
+      return;
+    }
+    if (isTracingSuppressed()) return;
+    const { propagateTraceparent } = getClient()?.getOptions() ?? {};
+    const { "sentry-trace": sentryTrace, baggage, traceparent } = getTraceData({ propagateTraceparent });
+    if (sentryTrace) setter.set(carrier, SENTRY_TRACE_HEADER, sentryTrace);
+    if (baggage) setter.set(carrier, SENTRY_BAGGAGE_HEADER, baggage);
+    if (traceparent) setter.set(carrier, W3C_TRACEPARENT_HEADER, traceparent);
+  }
+  /** @inheritDoc */
+  extract(ctx, carrier, getter) {
+    const maybeSentryTraceHeader = getter.get(carrier, SENTRY_TRACE_HEADER);
+    const baggage = getter.get(carrier, SENTRY_BAGGAGE_HEADER);
+    return getContextWithRemoteActiveSpanAndScopes(ctx, {
+      sentryTrace: Array.isArray(maybeSentryTraceHeader) ? maybeSentryTraceHeader[0] : maybeSentryTraceHeader,
+      baggage
+    });
+  }
+  /** @inheritDoc */
+  fields() {
+    return [
+      SENTRY_TRACE_HEADER,
+      SENTRY_BAGGAGE_HEADER,
+      W3C_TRACEPARENT_HEADER
+    ];
+  }
+};
+function getContextWithRemoteActiveSpan(ctx, { sentryTrace, baggage }) {
+  const { traceId, parentSpanId, sampled, dsc } = propagationContextFromHeaders(sentryTrace, baggage);
+  const client = getClient();
+  const incomingDsc = baggageHeaderToDynamicSamplingContext(baggage);
+  if (!parentSpanId || client && !shouldContinueTrace(client, incomingDsc?.org_id)) return ctx;
+  const spanContext = generateRemoteSpanContext({
+    traceId,
+    spanId: parentSpanId,
+    sampled,
+    dsc
+  });
+  return trace.setSpanContext(ctx, spanContext);
+}
+function getContextWithRemoteActiveSpanAndScopes(ctx, options) {
+  const ctxWithRemoteSpan = getContextWithRemoteActiveSpan(ctx, options);
+  return ensureScopesOnContext(ctxWithRemoteSpan, trace.getSpanContext(ctxWithRemoteSpan) !== void 0);
+}
+function ensureScopesOnContext(ctx, isContinuingTrace2) {
+  const scopes = getScopesFromContext(ctx);
+  const scope = scopes ? scopes.scope : getCurrentScope().clone();
+  if (!scopes && !isContinuingTrace2) {
+    const propagationContext = scope.getPropagationContext();
+    scope.setPropagationContext({
+      ...propagationContext,
+      traceId: generateTraceId(),
+      sampleRand: safeMathRandom()
+    });
+  }
+  return setScopesOnContext(ctx, {
+    scope,
+    isolationScope: scopes ? scopes.isolationScope : getIsolationScope()
+  });
+}
+function generateRemoteSpanContext({ spanId, traceId, sampled, dsc }) {
+  const traceState = makeTraceState({
+    dsc,
+    sampled
+  });
+  return {
+    traceId,
+    spanId,
+    isRemote: true,
+    traceFlags: sampled ? TraceFlags.SAMPLED : TraceFlags.NONE,
+    traceState
+  };
+}
+var SUPPRESS_TRACING_KEY2 = /* @__PURE__ */ createContextKey("OpenTelemetry SDK Context Key SUPPRESS_TRACING");
+function isTracingSuppressed2(context2) {
+  return context2.getValue(SUPPRESS_TRACING_KEY2) === true;
+}
+function convertSpanLinkType(links) {
+  return links;
+}
+var SentryTracer = class {
+  /** @inheritdoc */
+  startSpan(name, options = {}, ctx) {
+    const parentContext = ctx || context.active();
+    const parentSpanCandidate = options.root ? void 0 : trace.getSpan(parentContext);
+    const parentSpan = parentSpanCandidate && isSpanContextValid(parentSpanCandidate.spanContext()) ? parentSpanCandidate : void 0;
+    if (isTracingSuppressed2(parentContext)) return this._createNonRecordingSpan(parentSpan);
+    const span = this._startSentrySpan(name, options, parentSpan, ctx !== void 0);
+    markSpanAsTracerProviderSpan(span);
+    return span;
+  }
+  startActiveSpan(name, optionsOrFn, contextOrFn, fn) {
+    const options = typeof optionsOrFn === "function" ? {} : optionsOrFn;
+    const explicitCtx = typeof contextOrFn === "function" || contextOrFn === void 0 ? void 0 : contextOrFn;
+    const ctx = explicitCtx ?? context.active();
+    const callback = typeof optionsOrFn === "function" ? optionsOrFn : typeof contextOrFn === "function" ? contextOrFn : fn;
+    const span = this.startSpan(name, options, explicitCtx);
+    const capturedIsolationScope = getCapturedScopesOnSpan(span).isolationScope;
+    const withCapturedIsolationScope = (contextToFork) => capturedIsolationScope ? contextToFork.setValue(SENTRY_FORK_SET_ISOLATION_SCOPE_CONTEXT_KEY, capturedIsolationScope) : contextToFork;
+    if (spanIsIgnored(span) && this._hasParentSpan(options, explicitCtx)) return context.with(withCapturedIsolationScope(ctx), () => callback(span));
+    return context.with(withCapturedIsolationScope(trace.setSpan(ctx, span)), () => {
+      if (trace.getSpan(context.active()) !== span) return withScope((scope) => {
+        _setSpanForScope(scope, span);
+        return callback(span);
+      });
+      _setSpanForScope(getCurrentScope(), span);
+      return callback(span);
+    });
+  }
+  /**
+  * Whether a span started with these arguments gets a parent. Mirrors the parent lookup in `startSpan`
+  * plus core's fallback to the scope's active span, which is what parents the span on runtimes without an
+  * OTel context manager.
+  */
+  _hasParentSpan(options, explicitCtx) {
+    if (options.root) return false;
+    const parentSpan = explicitCtx ? trace.getSpan(explicitCtx) : getActiveSpan();
+    return !!parentSpan && isSpanContextValid(parentSpan.spanContext());
+  }
+  _startSentrySpan(name, options, parentSpan, hasExplicitContext) {
+    const sentryOptions = {
+      name,
+      attributes: options.attributes || {},
+      links: convertSpanLinkType(options.links),
+      startTime: options.startTime != null ? otelTimeInputToSeconds(options.startTime) : void 0
+    };
+    if (options.kind) sentryOptions.attributes[Ab] = spanKindToName(options.kind);
+    if (options.root) return startNewTrace(() => startInactiveSpan$1({
+      ...sentryOptions,
+      parentSpan: null
+    }));
+    if (parentSpan) return startInactiveSpan$1({
+      ...sentryOptions,
+      parentSpan
+    });
+    return startInactiveSpan$1({
+      ...sentryOptions,
+      parentSpan: hasExplicitContext ? null : void 0
+    });
+  }
+  _createNonRecordingSpan(parentSpan) {
+    const traceId = parentSpan?.spanContext().traceId ?? getCurrentScope().getPropagationContext().traceId;
+    const span = new SentryNonRecordingSpan({ traceId });
+    if (parentSpan) addChildSpanToSpan(parentSpan, span);
+    setCapturedScopesOnSpan(span, getCurrentScope(), getIsolationScope());
+    return span;
+  }
+};
+var SentryTracerProvider = class {
+  constructor() {
+    this._tracers = /* @__PURE__ */ new Map();
+  }
+  /** @inheritdoc */
+  getTracer(name, version4, options) {
+    const key = JSON.stringify([
+      name,
+      version4,
+      options
+    ]);
+    const cachedTracer = this._tracers.get(key);
+    if (cachedTracer) return cachedTracer;
+    const tracer = new SentryTracer();
+    this._tracers.set(key, tracer);
+    return tracer;
+  }
+  /** Compatibility with SDK tracer providers. */
+  forceFlush() {
+    return Promise.resolve();
+  }
+  /** Compatibility with SDK tracer providers. */
+  shutdown() {
+    return Promise.resolve();
+  }
+};
+function withActiveSpan2(span, callback) {
+  const newContextWithActiveSpan = span ? trace.setSpan(context.active(), span) : trace.deleteSpan(context.active());
+  return context.with(newContextWithActiveSpan, () => {
+    const scope = getCurrentScope();
+    _setSpanForScope(scope, span ?? void 0);
+    return callback(scope);
+  });
+}
+function getActiveSpan3(scope) {
+  const span = scope ? getSpanFromScope(scope) : trace.getActiveSpan();
+  return span && isSpanContextValid(span.spanContext()) ? span : void 0;
+}
+function getSpanFromScope(scope) {
+  const ctx = getContextFromScope(scope);
+  return ctx ? trace.getSpan(ctx) : void 0;
+}
+function buildContextWithSentryScopes(context2) {
+  const currentScopes = getScopesFromContext(context2);
+  const currentScope = currentScopes?.scope || getCurrentScope();
+  const currentIsolationScope = currentScopes?.isolationScope || getIsolationScope();
+  const shouldForkIsolationScope = context2.getValue(SENTRY_FORK_ISOLATION_SCOPE_CONTEXT_KEY) === true;
+  const scope = context2.getValue(SENTRY_FORK_SET_SCOPE_CONTEXT_KEY);
+  const isolationScope = context2.getValue(SENTRY_FORK_SET_ISOLATION_SCOPE_CONTEXT_KEY);
+  const newCurrentScope = scope || currentScope.clone();
+  const ctx2 = setScopesOnContext(context2, {
+    scope: newCurrentScope,
+    isolationScope: isolationScope || (shouldForkIsolationScope ? currentIsolationScope.clone() : currentIsolationScope)
+  }).deleteValue(SENTRY_FORK_ISOLATION_SCOPE_CONTEXT_KEY).deleteValue(SENTRY_FORK_SET_SCOPE_CONTEXT_KEY).deleteValue(SENTRY_FORK_SET_ISOLATION_SCOPE_CONTEXT_KEY);
+  if (!scope || !getContextFromScope(scope)) setContextOnScope(newCurrentScope, ctx2);
+  return ctx2;
+}
+var ADD_LISTENER_METHODS = [
+  "addListener",
+  "on",
+  "once",
+  "prependListener",
+  "prependOnceListener"
+];
+var SentryAsyncLocalStorageContextManager = class {
+  constructor(asyncLocalStorage) {
+    this._kOtListeners = /* @__PURE__ */ Symbol("OtListeners");
+    this._wrapped = false;
+    this._asyncLocalStorage = asyncLocalStorage;
+  }
+  active() {
+    return this._asyncLocalStorage.getStore() ?? ROOT_CONTEXT;
+  }
+  with(context2, fn, thisArg, ...args) {
+    const ctx2 = buildContextWithSentryScopes(context2);
+    const cb = thisArg == null ? fn : fn.bind(thisArg);
+    return this._asyncLocalStorage.run(ctx2, cb, ...args);
+  }
+  enable() {
+    return this;
+  }
+  disable() {
+    try {
+      this._asyncLocalStorage.disable();
+    } catch {
+    }
+    return this;
+  }
+  bind(context2, target) {
+    if (isEventEmitter(target)) return this._bindEventEmitter(context2, target);
+    if (typeof target === "function") return this._bindFunction(context2, target);
+    return target;
+  }
+  /**
+  * Gets underlying AsyncLocalStorage and symbol to allow lookup of scope.
+  * This is Sentry-specific.
+  */
+  getAsyncLocalStorageLookup() {
+    return {
+      asyncLocalStorage: this._asyncLocalStorage,
+      contextSymbol: SENTRY_SCOPES_CONTEXT_KEY
+    };
+  }
+  _bindFunction(context2, target) {
+    const managerWith = this.with.bind(this);
+    const contextWrapper = function(...args) {
+      return managerWith(context2, () => target.apply(this, args));
+    };
+    Object.defineProperty(contextWrapper, "length", {
+      enumerable: false,
+      configurable: true,
+      writable: false,
+      value: target.length
+    });
+    return contextWrapper;
+  }
+  _bindEventEmitter(context2, ee) {
+    if (this._getPatchMap(ee) !== void 0) return ee;
+    if (this._createPatchMap(ee) === void 0) return ee;
+    for (const methodName of ADD_LISTENER_METHODS) {
+      const original = getMethod(ee, methodName);
+      if (!original) continue;
+      trySetMethod(ee, methodName, this._patchAddListener(ee, original, context2));
+    }
+    for (const methodName of ["removeListener", "off"]) {
+      const original = getMethod(ee, methodName);
+      if (!original) continue;
+      trySetMethod(ee, methodName, this._patchRemoveListener(ee, original));
+    }
+    const removeAllListeners = getMethod(ee, "removeAllListeners");
+    if (removeAllListeners) trySetMethod(ee, "removeAllListeners", this._patchRemoveAllListeners(ee, removeAllListeners));
+    return ee;
+  }
+  _patchRemoveListener(ee, original) {
+    const contextManager = this;
+    return function(event, listener) {
+      const events = contextManager._getPatchMap(ee)?.[event];
+      if (events === void 0) return original.call(this, event, listener);
+      const patchedListener = events.get(listener);
+      return original.call(this, event, patchedListener || listener);
+    };
+  }
+  _patchRemoveAllListeners(ee, original) {
+    const contextManager = this;
+    return function(event) {
+      const map2 = contextManager._getPatchMap(ee);
+      if (map2 !== void 0) {
+        if (arguments.length === 0) contextManager._createPatchMap(ee);
+        else if (event !== void 0 && map2[event] !== void 0) delete map2[event];
+      }
+      return original.apply(this, arguments);
+    };
+  }
+  _patchAddListener(ee, original, context2) {
+    const contextManager = this;
+    return function(event, listener) {
+      if (contextManager._wrapped) return original.call(this, event, listener);
+      const map2 = contextManager._getPatchMap(ee) ?? contextManager._createPatchMap(ee);
+      if (map2 === void 0) return original.call(this, event, listener);
+      let listeners = map2[event];
+      if (listeners === void 0) {
+        listeners = /* @__PURE__ */ new WeakMap();
+        map2[event] = listeners;
+      }
+      const patchedListener = contextManager.bind(context2, listener);
+      listeners.set(listener, patchedListener);
+      contextManager._wrapped = true;
+      try {
+        return original.call(this, event, patchedListener);
+      } finally {
+        contextManager._wrapped = false;
+      }
+    };
+  }
+  /**
+  * Attach a fresh patch map to the emitter. Returns `undefined` if the emitter does not accept the
+  * property (e.g. it is frozen or sealed), in which case the emitter must not be patched at all —
+  * without a patch map the remove-listener patches could not resolve their wrapped listeners.
+  */
+  _createPatchMap(ee) {
+    const map2 = /* @__PURE__ */ Object.create(null);
+    try {
+      ee[this._kOtListeners] = map2;
+    } catch {
+      return;
+    }
+    return this._getPatchMap(ee) === map2 ? map2 : void 0;
+  }
+  _getPatchMap(ee) {
+    return ee[this._kOtListeners];
+  }
+};
+function isEventEmitter(target) {
+  if (typeof target !== "object" || !target) return false;
+  const candidate = target;
+  return typeof candidate.on === "function" && typeof candidate.emit === "function";
+}
+function getMethod(ee, methodName) {
+  const value = ee[methodName];
+  return typeof value === "function" ? value : void 0;
+}
+function trySetMethod(ee, methodName, patched) {
+  try {
+    ee[methodName] = patched;
+  } catch {
+  }
+}
+function setOpenTelemetryContextAsyncContextStrategy() {
+  const asyncLocalStorage = getAsyncContextStrategy(getMainCarrier()).getTracingChannelBinding?.()?.asyncLocalStorage ?? new AsyncLocalStorage2();
+  function getScopes() {
+    const scopes = getScopesFromContext(context.active());
+    if (scopes) return scopes;
+    return {
+      scope: getDefaultCurrentScope(),
+      isolationScope: getDefaultIsolationScope()
+    };
+  }
+  function withScope2(callback) {
+    const ctx = context.active();
+    return context.with(ctx, () => {
+      return callback(getCurrentScope2());
+    });
+  }
+  function withSetScope2(scope, callback) {
+    const ctx = getContextFromScope(scope) || context.active();
+    return context.with(ctx.setValue(SENTRY_FORK_SET_SCOPE_CONTEXT_KEY, scope), () => {
+      return callback(scope);
+    });
+  }
+  function withIsolationScope2(callback) {
+    const ctx = context.active();
+    return context.with(ctx.setValue(SENTRY_FORK_ISOLATION_SCOPE_CONTEXT_KEY, true), () => {
+      const scope = getCurrentScope2();
+      if (!isContinuingTrace(scope.getPropagationContext())) scope.setPropagationContext({
+        traceId: generateTraceId(),
+        sampleRand: safeMathRandom()
+      });
+      return callback(getIsolationScope2());
+    });
+  }
+  function withSetIsolationScope(isolationScope, callback) {
+    const ctx = context.active();
+    return context.with(ctx.setValue(SENTRY_FORK_SET_ISOLATION_SCOPE_CONTEXT_KEY, isolationScope), () => {
+      return callback(getIsolationScope2());
+    });
+  }
+  function getCurrentScope2() {
+    return getScopes().scope;
+  }
+  function getIsolationScope2() {
+    return getScopes().isolationScope;
+  }
+  function getTracingChannelBinding() {
+    return { asyncLocalStorage };
+  }
+  setAsyncContextStrategy({
+    withScope: withScope2,
+    withSetScope: withSetScope2,
+    withSetIsolationScope,
+    withIsolationScope: withIsolationScope2,
+    getCurrentScope: getCurrentScope2,
+    getIsolationScope: getIsolationScope2,
+    getActiveSpan: getActiveSpan3,
+    withActiveSpan: withActiveSpan2,
+    getTracingChannelBinding
+  });
+  const ctxManager = new SentryAsyncLocalStorageContextManager(asyncLocalStorage);
+  context.setGlobalContextManager(ctxManager);
+  return ctxManager.getAsyncLocalStorageLookup();
+}
+function getSamplingDecision(spanContext) {
+  const { traceFlags, traceState } = spanContext;
+  const sampledNotRecording = traceState ? traceState.get(SENTRY_TRACE_STATE_SAMPLED_NOT_RECORDING) === "1" : false;
+  if (traceFlags === TraceFlags.SAMPLED) return true;
+  if (sampledNotRecording) return false;
+  const dscString = traceState ? traceState.get(SENTRY_TRACE_STATE_DSC) : void 0;
+  const dsc = dscString ? baggageHeaderToDynamicSamplingContext(dscString) : void 0;
+  if (dsc?.sampled === "true") return true;
+  if (dsc?.sampled === "false") return false;
+}
+function registerPrepareSpanScope(client) {
+  client.on("prepareSpanScope", (spanScope) => {
+    const { scope, parentSpan } = spanScope;
+    if (!parentSpan?.spanContext().isRemote) return;
+    const { spanId, traceId, traceState } = parentSpan.spanContext();
+    const dsc = getDynamicSamplingContextFromSpan(parentSpan);
+    const sampleRand = typeof dsc.sample_rand === "string" ? Number(dsc.sample_rand) : void 0;
+    const hasIncomingDsc = !!traceState?.get(SENTRY_TRACE_STATE_DSC);
+    const forkedScope = scope.clone();
+    forkedScope.setPropagationContext({
+      traceId,
+      parentSpanId: spanId,
+      sampled: getSamplingDecision(parentSpan.spanContext()),
+      dsc: hasIncomingDsc ? dsc : void 0,
+      sampleRand: typeof sampleRand === "number" && !Number.isNaN(sampleRand) ? sampleRand : safeMathRandom()
+    });
+    _setSpanForScope(forkedScope, void 0);
+    spanScope.scope = forkedScope;
+    spanScope.parentSpan = void 0;
+  });
+}
+
+// ../../node_modules/.pnpm/@sentry+server-runtime-injection@11.29.0/node_modules/@sentry/server-runtime-injection/build/esm/register.js
+import __sentryRequire_module, * as Module from "node:module";
+import __sentryRequire_url, { fileURLToPath as fileURLToPath2, pathToFileURL } from "node:url";
+import __sentryRequire_os from "node:os";
+import __sentryRequire_path2, { dirname as dirname3, join as join2 } from "node:path";
+import __sentryRequire_fs2, { existsSync, readFileSync as readFileSync2 } from "node:fs";
+
+// ../../node_modules/.pnpm/@sentry+server-runtime-injection@11.29.0/node_modules/@sentry/server-runtime-injection/build/esm/chunks/rolldown-runtime.js
+var __create2 = Object.create;
+var __defProp2 = Object.defineProperty;
+var __getOwnPropDesc2 = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames2 = Object.getOwnPropertyNames;
+var __getProtoOf2 = Object.getPrototypeOf;
+var __hasOwnProp2 = Object.prototype.hasOwnProperty;
+var __esmMin = (fn, res, err) => () => {
+  if (err) throw err[0];
+  try {
+    return fn && (res = fn(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
+};
+var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod, mod.exports), cb = null), mod.exports);
+var __exportAll = (all, flags) => {
+  let target = Object.setPrototypeOf({}, null);
+  for (var name in all) __defProp2(target, name, {
+    get: all[name],
+    enumerable: true
+  });
+  if (!(flags & 1)) __defProp2(target, Symbol.toStringTag, { value: "Module" });
+  return flags & 2 ? target : Object.preventExtensions(target);
+};
+var __copyProps2 = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames2(from)) if (!__hasOwnProp2.call(to, key) && key !== except) {
+      desc = __getOwnPropDesc2(from, key);
+      __defProp2(to, key, {
+        get: desc && desc.get && !desc.configurable ? desc.get : () => from[key],
+        enumerable: !desc || desc.enumerable
+      });
+    }
+  }
+  return to;
+};
+var __toESM2 = (mod, isNodeMode, target) => (target = mod != null ? __create2(__getProtoOf2(mod)) : {}, __copyProps2(isNodeMode || !mod || !mod.__esModule || !__hasOwnProp2.call(mod, "default") ? __defProp2(target, "default", {
+  value: mod,
+  enumerable: true
+}) : target, mod));
+var __toCommonJS2 = (mod) => __hasOwnProp2.call(mod, "module.exports") ? mod["module.exports"] : __copyProps2(__defProp2({}, "__esModule", { value: true }), mod);
+var __requireESM = /* @__PURE__ */ (() => {
+  var cache = /* @__PURE__ */ new WeakMap();
+  return (mod) => {
+    var value = cache.get(mod);
+    if (value) return value;
+    value = __toCommonJS2(mod);
+    cache.set(mod, value);
+    return value;
+  };
+})();
+
+// ../../node_modules/.pnpm/@sentry+server-runtime-injection@11.29.0/node_modules/@sentry/server-runtime-injection/build/esm/register.js
+import { createHash as createHash2 } from "node:crypto";
+
+// ../../node_modules/.pnpm/@sentry+server-runtime-injection@11.29.0/node_modules/@sentry/server-runtime-injection/build/esm/chunks/hook.js
+import __sentryRequire_path, { dirname as dirname2, join } from "node:path";
+import __sentryRequire_fs, { readFileSync } from "node:fs";
+import { format } from "node:util";
+
+// ../../node_modules/.pnpm/@sentry+server-runtime-injection@11.29.0/node_modules/@sentry/server-runtime-injection/build/esm/chunks/helpers.js
+function _checkPrivateRedeclaration(e, t) {
+  if (t.has(e)) throw new TypeError("Cannot initialize the same private elements twice on an object");
+}
+__esmMin((() => {
+}));
+function _classPrivateFieldInitSpec(e, t, a) {
+  _checkPrivateRedeclaration(e, t), t.set(e, a);
+}
+var init_classPrivateFieldInitSpec = __esmMin((() => {
+}));
+function _assertClassBrand(e, t, n) {
+  if ("function" == typeof e ? e === t : e.has(t)) return arguments.length < 3 ? t : n;
+  throw new TypeError("Private element is not present on this object");
+}
+var init_assertClassBrand = __esmMin((() => {
+}));
+function _classPrivateFieldSet2(s, a, r) {
+  return s.set(_assertClassBrand(s, a), r), r;
+}
+var init_classPrivateFieldSet2 = __esmMin((() => {
+}));
+function _classPrivateFieldGet2(s, a) {
+  return s.get(_assertClassBrand(s, a));
+}
+var init_classPrivateFieldGet2 = __esmMin((() => {
+}));
+function _classPrivateMethodInitSpec(e, a) {
+  _checkPrivateRedeclaration(e, a), a.add(e);
+}
+var init_classPrivateMethodInitSpec = __esmMin((() => {
+}));
+
+// ../../node_modules/.pnpm/@sentry+server-runtime-injection@11.29.0/node_modules/@sentry/server-runtime-injection/build/esm/_virtual/_cjs/require_esquery_min.js
+var c = {};
+
+// ../../node_modules/.pnpm/@sentry+server-runtime-injection@11.29.0/node_modules/@sentry/server-runtime-injection/build/esm/_virtual/_cjs/require_meriyah.js
+var c2 = {};
+
+// ../../node_modules/.pnpm/@sentry+server-runtime-injection@11.29.0/node_modules/@sentry/server-runtime-injection/build/esm/_virtual/_cjs/require_astring.js
+var c3 = {};
+
+// ../../node_modules/.pnpm/@sentry+server-runtime-injection@11.29.0/node_modules/@sentry/server-runtime-injection/build/esm/_virtual/_cjs/require_source_map.js
+var c4 = {};
+
+// ../../node_modules/.pnpm/@sentry+server-runtime-injection@11.29.0/node_modules/@sentry/server-runtime-injection/build/esm/chunks/hook.js
+import { fileURLToPath } from "node:url";
+import { MessageChannel } from "node:worker_threads";
+var require_semifies = /* @__PURE__ */ __commonJSMin(((exports, module4) => {
+  module4.exports = satisfies;
+  function satisfies(v, t) {
+    const [version4] = parse4(v, "");
+    for (const checks of compile2(t)) if (checkAll(checks, version4)) return true;
+    return false;
+  }
+  function checkAll(checks, v) {
+    for (const [ok2, t] of checks) if (!test(v, t, ok2)) return false;
+    return true;
+  }
+  function match2(t) {
+    if (t === "latest") t = ">=0";
+    return t.match(/^([^\d+]*)(\d.*)$/) || [
+      null,
+      "",
+      "*.*.*"
+    ];
+  }
+  function compile2(t) {
+    const result = [];
+    let checks = [];
+    const tokens = t.trim().split(/\s+/);
+    for (let i = 0; i < tokens.length; i++) {
+      const t2 = tokens[i];
+      if (t2 === "-") continue;
+      if (t2 === "||") {
+        result.push(checks);
+        checks = [];
+        continue;
+      }
+      if (/^[<>=~v^]+$/.test(t2) && i + 1 < tokens.length) {
+        tokens[i + 1] = t2 + tokens[i + 1];
+        continue;
+      }
+      const res = match2(t2);
+      let cmp = res[1] || "=";
+      if (cmp.endsWith("v")) cmp = cmp.slice(0, -1);
+      let [v, c5] = parse4(res[2], cmp);
+      if (i + 2 < tokens.length && tokens[i + 1] === "-") {
+        const m2 = match2(tokens[i + 2]);
+        tokens[i + 2] = "<=" + (m2[2].indexOf("-") === -1 ? m2[2] + ".*.*" : m2[2]);
+        c5 = ">=";
+      }
+      if (c5[0] === "~") {
+        const digs = res[2].split("-")[0].split(".").length;
+        checks.push([">=", v]);
+        checks.push(["<", digs === 1 ? inc(v, 0) : digs === 2 ? inc(v, 1) : inc(v, 1)]);
+      } else if (c5[0] === "^") {
+        const digs = v[0] !== 0 ? 0 : v[1] !== 0 ? 1 : 2;
+        checks.push([">=", v]);
+        checks.push(["<", digs === 0 ? inc(v, 0) : digs === 1 ? inc(v, 1) : inc(v, 2)]);
+      } else checks.push([c5.replace("~", "").replace("^", ""), v]);
+    }
+    if (checks.length) result.push(checks);
+    return result;
+  }
+  function inc(v, n) {
+    const cpy = v.slice(0);
+    if (v[n] === -1) return cpy;
+    cpy[n++]++;
+    for (; n < 3; n++) cpy[n] = 0;
+    return cpy;
+  }
+  function num(n) {
+    return n === "x" || n === "X" || n === "*" || n === "latest" ? -1 : Number(n);
+  }
+  function numOrString(s) {
+    return /^\d+$/.test(s) ? Number(s) : s;
+  }
+  function ok(c5, a, b2) {
+    return b2 === -1 ? c5 !== "<" : c5 === "=" ? a === b2 : c5 === ">" ? a > b2 : c5 === ">=" ? a >= b2 : c5 === "<" ? a < b2 : c5 === "<=" ? a <= b2 : false;
+  }
+  function parse4(v, c5) {
+    v = v.split("+")[0];
+    const [a, b2] = v.split("-");
+    const nums = a.split(".").map(num).slice(0, 3);
+    const last = Math.max(nums.length - 1, 0);
+    if (c5 === ">") {
+      c5 = ">=";
+      nums.push(0, 0, 0);
+      nums[last]++;
+    } else if (c5 === "") nums.push(0, 0, 0);
+    else nums.push(-1, -1, -1);
+    if (!b2) return [nums.slice(0, 3), c5];
+    return [nums.slice(0, 3).concat(b2.split(".").map(numOrString)), c5];
+  }
+  function test(v, t, c5) {
+    if (!ok("=", v[0], t[0])) return ok(c5, v[0], t[0]);
+    if (!ok("=", v[1], t[1])) return ok(c5, v[1], t[1]);
+    if (!ok("=", v[2], t[2])) return ok(c5, v[2], t[2]);
+    if (v.length === 3 && t.length === 3) return ok(c5, v[2], t[2]);
+    if (c5[0] === "<" && (t.length === 3 || v.length === 3)) return false;
+    if (c5[0] === ">") {
+      if (v.length === 3) return true;
+      if (t.length === 3) return false;
+    }
+    for (let i = 3; i < Math.max(v.length, t.length); i++) if (ok(c5, v[i] || "", t[i] || "")) return true;
+    return false;
+  }
+}));
+var require_transforms = /* @__PURE__ */ __commonJSMin(((exports, module4) => {
+  const esquery = c.v ?? {};
+  const { parse: parse4 } = c2.v ?? {};
+  const tracingChannelPredicate = (node3) => node3.declarations?.[0]?.id?.properties?.[0]?.value?.name === "tr_ch_apm_tracingChannel";
+  const CHANNEL_REGEX = /[^\w]/g;
+  const formatChannelVariable = (channelName) => `tr_ch_apm$${channelName.replace(CHANNEL_REGEX, "_")}`;
+  module4.exports = {
+    /**
+    * Injects a `tracingChannel` import/require into the program body if one is not
+    * already present.
+    *
+    * @param {{ dcModule: string, sourceType: 'module'|'script' }} state
+    * @param {import('estree').Program} node - The program root node.
+    */
+    tracingChannelImport({ dcModule, moduleType }, node3) {
+      if (node3.body.some(tracingChannelPredicate)) return;
+      const options = { module: moduleType === "esm" };
+      const index = node3.body.findIndex((child) => child.directive === "use strict");
+      const dc2 = moduleType === "esm" ? `import tr_ch_apm_dc from "${dcModule}"` : `const tr_ch_apm_dc = require("${dcModule}")`;
+      node3.body.splice(index + 1, 0, parse4(dc2, options).body[0], parse4("const { tracingChannel: tr_ch_apm_tracingChannel } = tr_ch_apm_dc", options).body[0], parse4(`const tr_ch_apm_hasSubscribers = ch => ch.start.hasSubscribers
+      || ch.end.hasSubscribers
+      || ch.asyncStart.hasSubscribers
+      || ch.asyncEnd.hasSubscribers
+      || ch.error.hasSubscribers`, options).body[0]);
+    },
+    /**
+    * Injects a `tracingChannel(...)` variable declaration for the config's channel
+    * into the program body, also ensuring the import is present.
+    *
+    * @param {{ channelName: string, module: { name: string }, dcModule: string, sourceType: 'module'|'script', transforms: Record<string, Function> }} state
+    * @param {import('estree').Program} node - The program root node.
+    */
+    tracingChannelDeclaration(state, node3) {
+      const { channelName, module: { name } } = state;
+      const channelVariable = formatChannelVariable(channelName);
+      if (node3.body.some((child) => child.declarations?.[0]?.id?.name === channelVariable)) return;
+      state.transforms.tracingChannelImport(state, node3);
+      const index = node3.body.findIndex(tracingChannelPredicate);
+      const code = `
+      const ${channelVariable} = tr_ch_apm_tracingChannel("orchestrion:${name}:${channelName}")
+    `;
+      node3.body.splice(index + 1, 0, parse4(code).body[0]);
+    },
+    traceCallback: traceAny,
+    tracePromise: traceAny,
+    traceSync: traceAny,
+    traceAuto: traceAny
+  };
+  function wrapParams(params) {
+    return [...(params || []).filter((param) => param.type !== "RestElement" && param.type !== "AssignmentPattern").map((_, i) => ({
+      type: "Identifier",
+      name: `__apm$arg${i}`
+    })), {
+      type: "RestElement",
+      argument: {
+        type: "Identifier",
+        name: "__apm$args"
+      }
+    }];
+  }
+  function traceAny(state, node3, _parent, ancestry) {
+    const program = ancestry[ancestry.length - 1];
+    if (node3.type === "ClassDeclaration" || node3.type === "ClassExpression") traceInstanceMethod(state, node3, program);
+    else traceFunction(state, node3, program);
+  }
+  function isChannelRunStoresReturn(stmt, channelVariable) {
+    if (stmt.type !== "ReturnStatement") return false;
+    const callee = stmt.argument?.type === "CallExpression" ? stmt.argument.callee : null;
+    return callee?.type === "MemberExpression" && callee.property?.name === "runStores" && callee.object?.type === "MemberExpression" && callee.object.property?.name === "start" && callee.object.object?.type === "Identifier" && callee.object.object.name === channelVariable;
+  }
+  function nextWrappedFunction(body) {
+    const declInit = (stmts, name) => {
+      return stmts?.find((stmt) => stmt.type === "VariableDeclaration" && stmt.declarations.some((d2) => d2.id?.name === name))?.declarations.find((d2) => d2.id?.name === name)?.init ?? null;
+    };
+    const wrapped = declInit(declInit(body, "__apm$traced")?.body?.body, "__apm$wrapped");
+    const type = wrapped?.type;
+    return type === "FunctionExpression" || type === "ArrowFunctionExpression" || type === "FunctionDeclaration" ? wrapped : null;
+  }
+  function isWrappedForChannel(node3, channelVariable) {
+    const visited = /* @__PURE__ */ new Set();
+    let fn = node3;
+    while (fn && !visited.has(fn)) {
+      visited.add(fn);
+      const body = fn.body?.body;
+      if (!Array.isArray(body)) return false;
+      if (body.some((stmt) => isChannelRunStoresReturn(stmt, channelVariable))) return true;
+      fn = nextWrappedFunction(body);
+    }
+    return false;
+  }
+  function constructorPatchesMethod(ctor, bindingName) {
+    const body = ctor?.value?.body?.body;
+    if (!Array.isArray(body)) return false;
+    return body.some((stmt) => stmt.type === "VariableDeclaration" && stmt.declarations.some((decl) => decl.id?.name === bindingName));
+  }
+  function traceFunction(state, node3, program) {
+    if (isWrappedForChannel(node3, formatChannelVariable(state.channelName))) return;
+    state.transforms.tracingChannelDeclaration(state, program);
+    const { functionQuery: { methodName, privateMethodName, functionName, expressionName, propertyName } } = state;
+    const isConstructor = methodName === "constructor" || !methodName && !privateMethodName && !functionName && !expressionName && !propertyName;
+    const type = isConstructor ? "ArrowFunctionExpression" : node3.type;
+    const params = node3.params;
+    const selfBinding = `${formatChannelVariable(state.channelName)}$self`;
+    state.selfBinding = isConstructor && captureSelfAtSuper(node3, selfBinding) ? selfBinding : null;
+    node3.body = wrap(state, {
+      type,
+      params,
+      body: node3.body,
+      async: node3.async,
+      expression: false,
+      generator: node3.generator
+    }, program);
+    node3.params = wrapParams(params);
+    node3.generator = false;
+    node3.async = false;
+    if (type !== "ArrowFunctionExpression") wrapSuper(state, node3);
+  }
+  function traceInstanceMethod(state, node3, program) {
+    const { functionQuery, operator, channelName } = state;
+    const { methodName } = functionQuery;
+    if (!methodName) return;
+    const classBody = node3.body;
+    if (classBody.body.some(({ key }) => key?.name === methodName)) return;
+    let ctor = classBody.body.find(({ kind }) => kind === "constructor");
+    const savedBinding = `${formatChannelVariable(channelName)}$${methodName}`;
+    if (ctor && constructorPatchesMethod(ctor, savedBinding)) return;
+    state.transforms.tracingChannelDeclaration(state, program);
+    if (!ctor) {
+      ctor = parse4(node3.superClass ? "class A extends Object { constructor (...args) { super(...args) } }" : "class A { constructor () {} }").body[0].body.body[0];
+      classBody.body.unshift(ctor);
+    }
+    const ctorBody = parse4(`
+    const ${savedBinding} = this["${methodName}"]
+    this["${methodName}"] = function () {}
+    if (typeof ${savedBinding} === 'function') {
+      Object.defineProperty(this["${methodName}"], 'length', {
+        value: ${savedBinding}.length,
+        configurable: true
+      })
+    }
+  `).body;
+    const fn = ctorBody[1].expression.right;
+    fn.params = [{
+      type: "RestElement",
+      argument: {
+        type: "Identifier",
+        name: "__apm$args"
+      }
+    }];
+    fn.async = operator === "tracePromise";
+    state.selfBinding = null;
+    fn.body = wrap(state, {
+      type: "Identifier",
+      name: savedBinding
+    }, program);
+    wrapSuper(state, fn);
+    ctor.value.body.body.push(...ctorBody);
+  }
+  function wrap(state, node3, program) {
+    const { operator, moduleVersion, selfBinding } = state;
+    const { returnKind } = state.functionQuery;
+    const iterPatch = returnKind ? generateIterPatch(state, returnKind, program) : "";
+    let wrapper;
+    if (operator === "traceCallback") wrapper = wrapCallback(state, node3, iterPatch);
+    if (operator === "tracePromise") wrapper = wrapPromise(state, node3, iterPatch);
+    if (operator === "traceSync") wrapper = wrapSync(state, node3, iterPatch);
+    if (operator === "traceAuto") wrapper = wrapAuto(state, node3, iterPatch);
+    const args = (node3.params || []).filter((param) => param.type !== "RestElement" && param.type !== "AssignmentPattern").map((_, i) => `__apm$arg${i}`).concat("...__apm$args").join(", ");
+    const block = wrapper.body[0].body;
+    const declareSelf = selfBinding ? `let ${selfBinding};` : "";
+    const common = parse4(declareSelf + (node3.type === "ArrowFunctionExpression" ? `
+    const __apm$arguments = [${args}];
+    const __apm$ctx = {
+      arguments: __apm$arguments,
+      moduleVersion: ${JSON.stringify(moduleVersion)}
+    };
+    const __apm$traced = () => {
+      const __apm$wrapped = () => {};
+      return __apm$wrapped(...__apm$arguments);
+    };
+  ` : `
+    const __apm$arguments = [${args}].slice(0, arguments.length);
+    const __apm$ctx = {
+      arguments: __apm$arguments,
+      self: this,
+      moduleVersion: ${JSON.stringify(moduleVersion)}
+    };
+    const __apm$traced = () => {
+      const __apm$wrapped = () => {};
+      return __apm$wrapped.apply(this, __apm$arguments);
+    };
+  `)).body;
+    block.body.unshift(...common);
+    esquery.query(block, "[id.name=__apm$wrapped]")[0].init = node3;
+    return block;
+  }
+  const selfExpression = ({ selfBinding }) => selfBinding || "this";
+  function captureSelfAtSuper(node3, binding) {
+    let found = false;
+    const visit3 = (parent, key) => {
+      const child = parent[key];
+      if (child === null || typeof child !== "object") return;
+      if (Array.isArray(child)) {
+        for (let i = 0; i < child.length; i++) visit3(child, i);
+        return;
+      }
+      if (typeof child.type !== "string") return;
+      if (child.type === "ClassBody" || child.type === "FunctionExpression" || child.type === "FunctionDeclaration") return;
+      if (child.type === "CallExpression" && child.callee.type === "Super") {
+        const sequence = parse4(`(0, ${binding} = this)`).body[0].expression;
+        sequence.expressions[0] = child;
+        parent[key] = sequence;
+        found = true;
+        return;
+      }
+      for (const name of Object.keys(child)) visit3(child, name);
+    };
+    visit3(node3, "body");
+    return found;
+  }
+  function wrapSuper(_state, node3) {
+    const members2 = /* @__PURE__ */ new Set();
+    esquery.traverse(node3.body, esquery.parse("[object.type=Super]"), (node4, parent) => {
+      const { name } = node4.property;
+      let child;
+      if (parent.callee) {
+        const { expression } = parse4(`__apm$super['${name}'].call(this)`).body[0];
+        parent.callee = child = expression.callee;
+        parent.arguments.unshift(...expression.arguments);
+      } else parent.expression = child = parse4(`__apm$super['${name}']`).body[0];
+      child.computed = parent.callee.computed;
+      child.optional = parent.callee.optional;
+      members2.add(name);
+    });
+    for (const name of members2) {
+      const member = parse4(`
+      class Wrapper {
+        wrapper () {
+          __apm$super['${name}'] = super['${name}']
+        }
+      }
+    `).body[0].body.body[0].value.body.body[0];
+      node3.body.body.unshift(member);
+    }
+    if (members2.size > 0) node3.body.body.unshift(parse4("const __apm$super = {}").body[0]);
+  }
+  function wrapAuto(state, node3, iterPatch = "") {
+    const cbWrapperAST = wrapCallback(state, node3, iterPatch);
+    const promiseWrapperAST = wrapPromise(state, node3, iterPatch);
+    const [getCbArg, checkHasSubscribers, defineWrappedCb, checkCbIsFunction, spliceCbArg, runStores] = cbWrapperAST.body[0].body.body;
+    const fallbackToPromise = {
+      type: "IfStatement",
+      test: checkCbIsFunction.test,
+      consequent: {
+        type: "BlockStatement",
+        body: promiseWrapperAST.body[0].body.body
+      },
+      alternate: null
+    };
+    cbWrapperAST.body[0].body.body = [
+      getCbArg,
+      fallbackToPromise,
+      checkHasSubscribers,
+      defineWrappedCb,
+      spliceCbArg,
+      runStores
+    ];
+    return cbWrapperAST;
+  }
+  function wrapCallback(state, node3, iterPatch = "") {
+    const { channelName, functionQuery: { callbackIndex = -1 } } = state;
+    const channelVariable = formatChannelVariable(channelName);
+    return parse4(`
+    function wrapper () {
+      const __apm$cb = Array.prototype.at.call(__apm$arguments, ${callbackIndex});
+
+      if (!${channelVariable}.start.hasSubscribers) return __apm$traced();
+
+      function __apm$wrappedCb(err, res) {
+        if (err) {
+          __apm$ctx.error = err;
+          ${channelVariable}.error.publish(__apm$ctx);
+        } else {
+          __apm$ctx.result = res;
+          ${iterPatch}
+        }
+
+        ${channelVariable}.asyncStart.runStores(__apm$ctx, () => {
+          try {
+            if (__apm$cb) {
+              return __apm$cb.apply(this, arguments);
+            }
+          } finally {
+            ${channelVariable}.asyncEnd.publish(__apm$ctx);
+          }
+        });
+      }
+
+      if (typeof __apm$cb !== 'function') {
+        return __apm$traced();
+      }
+      Array.prototype.splice.call(__apm$arguments, ${callbackIndex}, 1, __apm$wrappedCb);
+
+      return ${channelVariable}.start.runStores(__apm$ctx, () => {
+        try {
+          return __apm$traced();
+        } catch (err) {
+          __apm$ctx.error = err;
+          ${channelVariable}.error.publish(__apm$ctx);
+          throw err;
+        } finally {
+         __apm$ctx.self ??= ${selfExpression(state)};
+          ${channelVariable}.end.publish(__apm$ctx);
+        }
+      });
+    }
+  `);
+  }
+  function wrapPromise(state, node3, iterPatch = "") {
+    const { channelName } = state;
+    const channelVariable = formatChannelVariable(channelName);
+    return parse4(`
+    function wrapper () {
+      if (!tr_ch_apm_hasSubscribers(${channelVariable})) return __apm$traced();
+
+      return ${channelVariable}.start.runStores(__apm$ctx, () => {
+        try {
+          let promise = __apm$traced();
+          if (typeof promise?.then !== 'function') {
+            __apm$ctx.result = promise;
+            ${iterPatch}
+            return __apm$ctx.result;
+          }
+          // Mirror Node.js core diagnostics_channel behaviour: for native Promise
+          // instances, chain normally (safe since there is no subclass API to
+          // preserve). For Promise subclasses and other thenables, side-chain the
+          // callbacks for event publishing and return the original so that any
+          // subclass-specific methods (e.g. APIPromise.withResponse()) remain
+          // accessible to the caller.
+          if (promise instanceof Promise && promise.constructor === Promise) {
+            return promise.then(
+              result => {
+                __apm$ctx.result = result;
+                ${iterPatch}
+                ${channelVariable}.asyncStart.publish(__apm$ctx);
+                ${channelVariable}.asyncEnd.publish(__apm$ctx);
+                return __apm$ctx.result;
+              },
+              err => {
+                __apm$ctx.error = err;
+                ${channelVariable}.error.publish(__apm$ctx);
+                ${channelVariable}.asyncStart.publish(__apm$ctx);
+                ${channelVariable}.asyncEnd.publish(__apm$ctx);
+                throw err;
+              }
+            );
+          }
+          promise.then(
+            result => {
+              __apm$ctx.result = result;
+              ${iterPatch}
+              ${channelVariable}.asyncStart.publish(__apm$ctx);
+              ${channelVariable}.asyncEnd.publish(__apm$ctx);
+            },
+            err => {
+              __apm$ctx.error = err;
+              ${channelVariable}.error.publish(__apm$ctx);
+              ${channelVariable}.asyncStart.publish(__apm$ctx);
+              ${channelVariable}.asyncEnd.publish(__apm$ctx);
+            }
+          );
+          return promise;
+        } catch (err) {
+          __apm$ctx.error = err;
+          ${channelVariable}.error.publish(__apm$ctx);
+          throw err;
+        } finally {
+          __apm$ctx.self ??= ${selfExpression(state)};
+          ${channelVariable}.end.publish(__apm$ctx);
+        }
+      });
+    }
+  `);
+  }
+  function wrapSync(state, node3, iterPatch = "") {
+    const { channelName } = state;
+    const channelVariable = formatChannelVariable(channelName);
+    return parse4(`
+    function wrapper () {
+      if (!tr_ch_apm_hasSubscribers(${channelVariable})) return __apm$traced();
+
+      return ${channelVariable}.start.runStores(__apm$ctx, () => {
+        try {
+          __apm$ctx.result = __apm$traced();
+          ${iterPatch}
+        } catch (err) {
+          __apm$ctx.error = err;
+          ${channelVariable}.error.publish(__apm$ctx);
+          throw err;
+        } finally {
+         __apm$ctx.self ??= ${selfExpression(state)};
+          ${channelVariable}.end.publish(__apm$ctx);
+        }
+        return __apm$ctx.result;
+      });
+    }
+  `);
+  }
+  function declareIteratorChannel(state, program) {
+    const { channelName, module: { name } } = state;
+    const iterChannelVariable = formatChannelVariable(channelName + ":next");
+    if (program.body.some((child) => child.declarations?.[0]?.id?.name === iterChannelVariable)) return;
+    const channelVariable = formatChannelVariable(channelName);
+    const index = program.body.findIndex((child) => child.declarations?.[0]?.id?.name === channelVariable);
+    const code = `const ${iterChannelVariable} = tr_ch_apm_tracingChannel("orchestrion:${name}:${channelName}:next")`;
+    program.body.splice(index + 1, 0, parse4(code).body[0]);
+  }
+  function generateIterPatch(state, returnKind, program) {
+    const { channelName } = state;
+    const traceMethod = returnKind === "Iterator" ? "traceSync" : "tracePromise";
+    const iterChannelVariable = formatChannelVariable(channelName + ":next");
+    declareIteratorChannel(state, program);
+    return `
+    const __apm$iter = __apm$ctx.result;
+    if (__apm$iter != null && typeof __apm$iter.next === 'function') {
+      const __apm$patchIter = function (method) {
+        const __apm$orig = __apm$iter[method];
+        if (typeof __apm$orig !== 'function') return;
+        __apm$iter[method] = function () {
+          const __apm$iterArgs = Array.prototype.slice.call(arguments);
+          if (!tr_ch_apm_hasSubscribers(${iterChannelVariable})) return __apm$orig.apply(this, __apm$iterArgs);
+          __apm$ctx.method = method;
+          __apm$ctx.arguments = __apm$iterArgs;
+          return ${iterChannelVariable}.${traceMethod}(__apm$orig, __apm$ctx, this, ...__apm$iterArgs);
+        };
+      };
+      __apm$patchIter('next');
+      __apm$patchIter('throw');
+      __apm$patchIter('return');
+    }
+  `;
+  }
+}));
+var require_transformer = /* @__PURE__ */ __commonJSMin(((exports, module4) => {
+  init_classPrivateMethodInitSpec();
+  init_classPrivateFieldInitSpec();
+  init_classPrivateFieldSet2();
+  init_classPrivateFieldGet2();
+  const esquery = c.v ?? {};
+  const { parse: parse4 } = c2.v ?? {};
+  const { generate } = c3.v ?? {};
+  const transforms = require_transforms();
+  let SourceMapConsumer;
+  let SourceMapGenerator;
+  var _moduleName = /* @__PURE__ */ new WeakMap();
+  var _version = /* @__PURE__ */ new WeakMap();
+  var _filePath = /* @__PURE__ */ new WeakMap();
+  var _configs = /* @__PURE__ */ new WeakMap();
+  var _dcModule = /* @__PURE__ */ new WeakMap();
+  var _customTransforms = /* @__PURE__ */ new WeakMap();
+  var _Transformer_brand = /* @__PURE__ */ new WeakSet();
+  var Transformer = class {
+    /**
+    * @param {string} moduleName - The npm package name being instrumented.
+    * @param {string} version - The installed semver version string.
+    * @param {string} filePath - The relative file path within the package.
+    * @param {object[]} configs - Instrumentation configuration objects for this file.
+    * @param {string} dcModule - The diagnostics_channel module specifier to inject.
+    * @param {Record<string, Function>} [customTransforms] - Optional custom operator overrides.
+    */
+    constructor(moduleName, version4, filePath, configs, dcModule, customTransforms = {}) {
+      _classPrivateMethodInitSpec(this, _Transformer_brand);
+      _classPrivateFieldInitSpec(this, _moduleName, null);
+      _classPrivateFieldInitSpec(this, _version, null);
+      _classPrivateFieldInitSpec(this, _filePath, null);
+      _classPrivateFieldInitSpec(this, _configs, []);
+      _classPrivateFieldInitSpec(this, _dcModule, null);
+      _classPrivateFieldInitSpec(this, _customTransforms, {});
+      _classPrivateFieldSet2(_moduleName, this, moduleName);
+      _classPrivateFieldSet2(_version, this, version4);
+      _classPrivateFieldSet2(_filePath, this, filePath);
+      _classPrivateFieldSet2(_configs, this, configs);
+      _classPrivateFieldSet2(_dcModule, this, dcModule);
+      _classPrivateFieldSet2(_customTransforms, this, customTransforms);
+    }
+    /** No-op — freeing resources is not needed for the JavaScript implementation. */
+    free() {
+    }
+    /**
+    * The npm package name being instrumented.
+    *
+    * @returns {string}
+    */
+    get moduleName() {
+      return _classPrivateFieldGet2(_moduleName, this);
+    }
+    /**
+    * The relative file path within the npm package being instrumented.
+    *
+    * @returns {string}
+    */
+    get filePath() {
+      return _classPrivateFieldGet2(_filePath, this);
+    }
+    /**
+    * Instruments `code` by injecting diagnostics_channel tracing around the
+    * target functions defined by this transformer's configs.
+    *
+    * @param {string|Buffer} code - Original JavaScript source, or a Buffer containing UTF-8 source.
+    * @param {'esm'|'cjs'|'unknown'} moduleType - Whether the source is an ES module or CommonJS.
+    * @param {string|object|null} [sourcemap] - Existing source map (raw string or object) to chain from.
+    * @param {object} [options]
+    * @param {string} [options.sourceFile] - Path of the file being transformed, used as the source
+    *   name in the generated source map. Defaults to `<moduleName>/<filePath>`.
+    * @returns {{ code: string, map?: string }}
+    *   The transformed source and an optional updated source map.
+    * @throws {Error} If no injection points are found for any config.
+    */
+    transform(code, moduleType, sourcemap, options) {
+      const sourceFile = options?.sourceFile || `${_classPrivateFieldGet2(_moduleName, this)}/${_classPrivateFieldGet2(_filePath, this)}`;
+      if (Buffer.isBuffer(code)) code = code.toString();
+      if (!code) return { code };
+      let ast;
+      let aliases = {};
+      let injectionCount = 0;
+      const mergedTransforms = {
+        ...transforms,
+        ..._classPrivateFieldGet2(_customTransforms, this),
+        defaults: { ...transforms }
+      };
+      for (const config2 of _classPrivateFieldGet2(_configs, this)) {
+        const { astQuery, functionQuery = {} } = config2;
+        if (!ast) {
+          const options2 = {
+            loc: true,
+            ranges: true,
+            raw: true,
+            module: moduleType === "esm"
+          };
+          try {
+            ast = parse4(code, options2);
+          } catch {
+            ast = parse4(code, {
+              ...options2,
+              module: !options2.module
+            });
+          }
+          if (moduleType === "esm") aliases = _assertClassBrand(_Transformer_brand, this, _collectExportAliases).call(this, ast);
+        }
+        const resolvedFunctionQuery = _assertClassBrand(_Transformer_brand, this, _resolveExportAlias).call(this, functionQuery, aliases);
+        const query = astQuery || _assertClassBrand(_Transformer_brand, this, _fromFunctionQuery).call(this, resolvedFunctionQuery);
+        const state = {
+          ...config2,
+          dcModule: _classPrivateFieldGet2(_dcModule, this),
+          moduleType,
+          moduleVersion: _classPrivateFieldGet2(_version, this),
+          functionQuery: resolvedFunctionQuery,
+          transforms: mergedTransforms
+        };
+        state.operator = _assertClassBrand(_Transformer_brand, this, _getOperator).call(this, state);
+        esquery.traverse(ast, esquery.parse(query), (...args) => {
+          injectionCount++;
+          _assertClassBrand(_Transformer_brand, this, _visit).call(this, state, ...args);
+        });
+      }
+      if (injectionCount === 0 && _classPrivateFieldGet2(_configs, this).length > 0) {
+        const names = _classPrivateFieldGet2(_configs, this).map(({ astQuery, functionQuery = {} }) => {
+          if (astQuery) return astQuery;
+          const resolvedQuery = _assertClassBrand(_Transformer_brand, this, _resolveExportAlias).call(this, functionQuery, aliases);
+          const queryName = (q) => q.methodName || q.privateMethodName || q.functionName || q.expressionName || "constructor";
+          const originalName = queryName(functionQuery);
+          const originalAlias = functionQuery.className || functionQuery.functionName || functionQuery.expressionName;
+          const resolvedAlias = resolvedQuery.className || resolvedQuery.functionName || resolvedQuery.expressionName;
+          if (originalAlias && originalAlias !== resolvedAlias) return `${originalAlias} (local name: ${resolvedAlias})`;
+          return originalName;
+        });
+        throw new Error(`Failed to find injection points for: ${JSON.stringify(names)}`);
+      }
+      if (ast) {
+        SourceMapConsumer ?? (SourceMapConsumer = (c4.v ?? {}).SourceMapConsumer);
+        SourceMapGenerator ?? (SourceMapGenerator = (c4.v ?? {}).SourceMapGenerator);
+        const generator = new SourceMapGenerator({ file: sourceFile });
+        generator.setSourceContent(sourceFile, code);
+        const generatedCode = generate(ast, { sourceMap: generator });
+        if (sourcemap) generator.applySourceMap(new SourceMapConsumer(sourcemap), sourceFile);
+        return {
+          code: generatedCode,
+          map: generator.toString()
+        };
+      }
+      return { code };
+    }
+  };
+  function _visit(state, ...args) {
+    const transform2 = typeof state.transform === "function" ? state.transform : state.transforms[state.operator];
+    const { index = 0 } = state.functionQuery;
+    const [node3] = args;
+    const type = node3.init?.type || node3.type;
+    if (type !== "ClassDeclaration" && type !== "ClassExpression") {
+      if (node3.type === "VariableDeclarator") return;
+      state.functionIndex = ++state.functionIndex || 0;
+      if (index !== null && index !== state.functionIndex) return;
+    }
+    transform2(state, ...args);
+  }
+  function _getOperator({ transform: transform2, functionQuery: { kind } }) {
+    if (typeof transform2 === "string") return transform2;
+    switch (kind) {
+      case "Async":
+        return "tracePromise";
+      case "Auto":
+        return "traceAuto";
+      case "Callback":
+        return "traceCallback";
+      case "Sync":
+        return "traceSync";
+      default:
+        return "traceSync";
+    }
+  }
+  function _collectExportAliases(ast) {
+    const aliases = {};
+    for (const node3 of ast.body) if (node3.type === "ExportNamedDeclaration" && !node3.source) {
+      for (const spec of node3.specifiers) if (spec.exported && spec.local) {
+        const exportedName = spec.exported.name ?? spec.exported.value;
+        const localName = spec.local.name ?? spec.local.value;
+        if (exportedName && localName) aliases[exportedName] = localName;
+      }
+    }
+    return aliases;
+  }
+  function _resolveExportAlias(functionQuery, aliases) {
+    if (!functionQuery.isExportAlias) return functionQuery;
+    const { functionName, expressionName, className } = functionQuery;
+    if (functionName && aliases[functionName]) return {
+      ...functionQuery,
+      functionName: aliases[functionName]
+    };
+    if (expressionName && aliases[expressionName]) return {
+      ...functionQuery,
+      expressionName: aliases[expressionName]
+    };
+    if (className && aliases[className]) return {
+      ...functionQuery,
+      className: aliases[className]
+    };
+    return functionQuery;
+  }
+  function _fromFunctionQuery(functionQuery) {
+    const { functionName, expressionName, className, objectName, propertyName } = functionQuery;
+    const type = functionQuery.privateMethodName ? "PrivateIdentifier" : "Identifier";
+    const queries = [];
+    let method = functionQuery.methodName || functionQuery.privateMethodName;
+    if (className) {
+      method ?? (method = "constructor");
+      queries.push(`[id.name="${className}"]`, `[id.name="${className}"] > ClassExpression`, `[id.name="${className}"] > ClassBody > [key.name="${method}"][key.type=${type}] > [async]`, `[id.name="${className}"] > ClassExpression > ClassBody > [key.name="${method}"][key.type=${type}] > [async]`);
+    } else if (method) queries.push(`ClassBody > [key.name="${method}"][key.type=${type}] > [async]`, `Property[key.name="${method}"][key.type=${type}] > [async]`);
+    if (functionName) queries.push(`FunctionDeclaration[id.name="${functionName}"][async]`);
+    else if (expressionName) queries.push(`FunctionExpression[id.name="${expressionName}"][async]`, `ArrowFunctionExpression[id.name="${expressionName}"][async]`, `VariableDeclarator[id.name="${expressionName}"] > FunctionExpression[async]`, `VariableDeclarator[id.name="${expressionName}"] > ArrowFunctionExpression[async]`, `AssignmentExpression[left.property.name="${expressionName}"] > FunctionExpression[async]`, `AssignmentExpression[left.property.name="${expressionName}"] > ArrowFunctionExpression[async]`, `AssignmentExpression[left.name="${expressionName}"] > FunctionExpression[async]`, `AssignmentExpression[left.name="${expressionName}"] > ArrowFunctionExpression[async]`);
+    if (objectName || propertyName) {
+      if (!objectName || !propertyName) throw new Error(`functionQuery: 'objectName' and 'propertyName' must be used together (got objectName=${objectName}, propertyName=${propertyName})`);
+      const objectSelector = objectName === "this" ? "left.object.type=ThisExpression" : `left.object.name="${objectName}"`;
+      queries.push(`AssignmentExpression[${objectSelector}][left.property.name="${propertyName}"] > [async]`);
+    }
+    return queries.join(", ");
+  }
+  module4.exports = { Transformer };
+}));
+var require_matcher = /* @__PURE__ */ __commonJSMin(((exports, module4) => {
+  init_classPrivateFieldInitSpec();
+  init_classPrivateFieldSet2();
+  init_classPrivateFieldGet2();
+  const semifies = require_semifies();
+  const { Transformer } = require_transformer();
+  var _configs = /* @__PURE__ */ new WeakMap();
+  var _dcModule = /* @__PURE__ */ new WeakMap();
+  var _transformers = /* @__PURE__ */ new WeakMap();
+  var _customTransforms = /* @__PURE__ */ new WeakMap();
+  var InstrumentationMatcher = class {
+    /**
+    * @param {object[]} configs - Array of instrumentation configuration objects.
+    * @param {string} [dcModule] - The diagnostics_channel module specifier to inject.
+    *   Defaults to `'diagnostics_channel'`.
+    */
+    constructor(configs, dcModule) {
+      _classPrivateFieldInitSpec(this, _configs, []);
+      _classPrivateFieldInitSpec(this, _dcModule, null);
+      _classPrivateFieldInitSpec(this, _transformers, {});
+      _classPrivateFieldInitSpec(this, _customTransforms, {});
+      _classPrivateFieldSet2(_configs, this, configs);
+      _classPrivateFieldSet2(_dcModule, this, dcModule || "diagnostics_channel");
+    }
+    /** Releases all cached transformers, freeing any associated resources. */
+    free() {
+      _classPrivateFieldSet2(_transformers, this, {});
+    }
+    /**
+    * Registers a custom transform function under the given operator name.
+    *
+    * Custom transforms override built-in ones of the same name everywhere they
+    * are dispatched: when an instrumentation config references the name via
+    * `transform`, when it is selected via `functionQuery.kind`, and when one
+    * transform invokes another internally (e.g. `tracingChannelDeclaration`
+    * calling `tracingChannelImport`).
+    *
+    * @param {string} name - Operator name (e.g. `'traceSync'`).
+    * @param {Function} fn - Transform function `(state, node, parent, ancestry) => void`.
+    */
+    addTransform(name, fn) {
+      _classPrivateFieldGet2(_customTransforms, this)[name] = fn;
+    }
+    /**
+    * Returns a {@link Transformer} for the given module/file/version, or `undefined`
+    * if no registered config matches.
+    *
+    * Results are cached by a `moduleName/filePath@version` key.
+    *
+    * @param {string} moduleName - The npm package name (e.g. `'express'`).
+    * @param {string} version - The installed semver version string.
+    * @param {string} filePath - The relative file path within the package.
+    * @returns {import('./transformer').Transformer|undefined}
+    */
+    getTransformer(moduleName, version4, filePath) {
+      filePath = filePath.replace(/\\/g, "/");
+      const id = `${moduleName}/${filePath}@${version4}`;
+      if (_classPrivateFieldGet2(_transformers, this)[id]) return _classPrivateFieldGet2(_transformers, this)[id];
+      const configs = _classPrivateFieldGet2(_configs, this).filter(({ module: mod }) => mod.name === moduleName && (typeof mod.filePath === "string" ? mod.filePath === filePath : mod.filePath.test(filePath)) && semifies(version4, mod.versionRange));
+      if (configs.length === 0) return;
+      _classPrivateFieldGet2(_transformers, this)[id] = new Transformer(moduleName, version4, filePath, configs, _classPrivateFieldGet2(_dcModule, this), _classPrivateFieldGet2(_customTransforms, this));
+      return _classPrivateFieldGet2(_transformers, this)[id];
+    }
+  };
+  module4.exports = { InstrumentationMatcher };
+}));
+var require_lib = /* @__PURE__ */ __commonJSMin(((exports, module4) => {
+  const { InstrumentationMatcher } = require_matcher();
+  function create(configs, dcModule) {
+    return new InstrumentationMatcher(configs, dcModule);
+  }
+  module4.exports = { create };
+}));
+var require_code_transformer = /* @__PURE__ */ __commonJSMin(((exports, module4) => {
+  module4.exports = require_lib();
+}));
+var require_module_details_from_path = /* @__PURE__ */ __commonJSMin(((exports, module4) => {
+  var sep2 = __sentryRequire_path.sep;
+  module4.exports = function(file2) {
+    var segments = file2.split(sep2);
+    var index = segments.lastIndexOf("node_modules");
+    if (index === -1) return;
+    if (!segments[index + 1]) return;
+    var scoped = segments[index + 1][0] === "@";
+    var name = scoped ? segments[index + 1] + "/" + segments[index + 2] : segments[index + 1];
+    var offset = scoped ? 3 : 2;
+    var basedir = "";
+    var lastBaseDirSegmentIndex = index + offset - 1;
+    for (var i = 0; i <= lastBaseDirSegmentIndex; i++) if (i === lastBaseDirSegmentIndex) basedir += segments[i];
+    else basedir += segments[i] + sep2;
+    var path = "";
+    var lastSegmentIndex = segments.length - 1;
+    for (var i2 = index + offset; i2 <= lastSegmentIndex; i2++) if (i2 === lastSegmentIndex) path += segments[i2];
+    else path += segments[i2] + sep2;
+    return {
+      name,
+      basedir,
+      path
+    };
+  };
+}));
+var require_get_package_version = /* @__PURE__ */ __commonJSMin(((exports, module4) => {
+  const { readFileSync: readFileSync3 } = __sentryRequire_fs;
+  const { join: join4 } = __sentryRequire_path;
+  const packageVersions = /* @__PURE__ */ new Map();
+  function getPackageVersion(baseDir) {
+    if (packageVersions.has(baseDir)) return packageVersions.get(baseDir);
+    try {
+      const packageJsonPath = join4(baseDir, "package.json");
+      const jsonFile = readFileSync3(packageJsonPath);
+      const { version: version4 } = JSON.parse(jsonFile);
+      packageVersions.set(baseDir, version4);
+      return version4;
+    } catch {
+      return process.version.slice(1);
+    }
+  }
+  module4.exports = getPackageVersion;
+}));
+var require_diagnostics = /* @__PURE__ */ __commonJSMin(((exports, module4) => {
+  let diagnosticsHook;
+  function setDiagnosticsHook(hook) {
+    diagnosticsHook = hook;
+  }
+  function emitDiagnostics(diag3) {
+    if (diagnosticsHook) diagnosticsHook(diag3);
+  }
+  module4.exports = {
+    setDiagnosticsHook,
+    emitDiagnostics
+  };
+}));
+var debug_exports = /* @__PURE__ */ __exportAll({ default: () => createDebug$1 });
+function createDebug$1(namespace) {
+  return (...args) => {
+    if (debug.isEnabled()) debug.log(`[${namespace}]`, format(...args));
+  };
+}
+var init_debug = __esmMin((() => {
+}));
+var require__debug_shim = /* @__PURE__ */ __commonJSMin(((exports, module4) => {
+  module4.exports = (init_debug(), __requireESM(debug_exports)).default;
+}));
+var import__debug_shim = /* @__PURE__ */ __toESM2(require__debug_shim(), 1);
+var import_code_transformer = require_code_transformer();
+var import_module_details_from_path = /* @__PURE__ */ __toESM2(require_module_details_from_path(), 1);
+var import_get_package_version = /* @__PURE__ */ __toESM2(require_get_package_version(), 1);
+var import_diagnostics = require_diagnostics();
+var debug2 = (0, import__debug_shim.default)("@apm-js-collab/tracing-hooks:esm-hook");
+var transformers = null;
+var packages = null;
+var instrumentator = null;
+var emit = import_diagnostics.emitDiagnostics;
+function createDiagnosticsPort() {
+  const { port1, port2 } = new MessageChannel();
+  port1.on("message", import_diagnostics.emitDiagnostics);
+  port1.unref();
+  return port2;
+}
+function initializeSync(data = {}) {
+  const instrumentations = data?.instrumentations || [];
+  instrumentator = (0, import_code_transformer.create)(instrumentations);
+  packages = new Set(instrumentations.map((i) => i.module.name));
+  transformers = /* @__PURE__ */ new Map();
+  emit = data?.diagnosticsPort ? createPortEmitter(data.diagnosticsPort) : import_diagnostics.emitDiagnostics;
+}
+function createPortEmitter(port) {
+  return (diag3) => {
+    try {
+      const error63 = diag3.error === void 0 || diag3.error instanceof Error ? diag3.error : new Error(String(diag3.error));
+      port.postMessage({
+        ...diag3,
+        error: error63
+      });
+    } catch (err) {
+      debug2("failed to post diagnostics for %s: %o", diag3.url, err);
+    }
+  };
+}
+function resolveFromURL(url2) {
+  if (!url2.url.startsWith("file:")) return url2;
+  const resolvedModule = (0, import_module_details_from_path.default)(fileURLToPath(url2.url));
+  if (resolvedModule && packages.has(resolvedModule.name)) {
+    const path = resolvedModule.basedir;
+    const version4 = (0, import_get_package_version.default)(path);
+    const transformer = instrumentator.getTransformer(resolvedModule.name, version4, resolvedModule.path);
+    if (transformer) transformers.set(url2.url, transformer);
+  }
+  return url2;
+}
+function resolveSync(specifier, context2, nextResolve) {
+  return resolveFromURL(nextResolve(specifier, context2));
+}
+function loadSync(url2, context2, nextLoad) {
+  const result = nextLoad(url2, context2);
+  if (transformers.has(url2) === false) return result;
+  if (result.format === "commonjs") {
+    const parsedUrl = new URL(result.responseURL ?? url2);
+    result.source ?? (result.source = readFileSync(parsedUrl));
+  }
+  return loadResult(url2, result);
+}
+function loadResult(url2, result) {
+  const code = result.source;
+  if (code) {
+    const transformer = transformers.get(url2);
+    if (isJSON(url2, result.format)) {
+      debug2("skipping json module %s", url2);
+      transformer.free();
+      transformers.delete(url2);
+      return result;
+    }
+    try {
+      const source = typeof code === "string" ? code : Buffer.from(code).toString("utf8");
+      const moduleType = result.format === "module" ? "esm" : result.format === "commonjs" ? "cjs" : unlabeledModuleType(url2, source);
+      result.source = transformer.transform(source, moduleType)?.code;
+      result.shortCircuit = true;
+      emit({
+        url: url2,
+        moduleName: transformer.moduleName
+      });
+    } catch (err) {
+      debug2("Error transforming module %s: %o", url2, err);
+      emit({
+        url: url2,
+        moduleName: transformer.moduleName,
+        error: err
+      });
+    } finally {
+      transformer.free();
+    }
+  }
+  return result;
+}
+var jsonPath = /\.json([?#]|$)/;
+function isJSON(url2, format2) {
+  return format2 === "json" || jsonPath.test(url2);
+}
+var esmSyntax = /(^|[\n;])\s*(import\s+|import\s*[{*'"]|export\b)/;
+function unlabeledModuleType(url2, source) {
+  return declaredModuleType(url2) ?? (esmSyntax.test(source) ? "esm" : "cjs");
+}
+function declaredModuleType(url2) {
+  let file2;
+  try {
+    file2 = fileURLToPath(url2);
+  } catch {
+    return;
+  }
+  if (file2.endsWith(".mjs") || file2.endsWith(".mts")) return "esm";
+  if (file2.endsWith(".cjs") || file2.endsWith(".cts")) return "cjs";
+  const type = nearestPackageType(dirname2(file2));
+  return type === "module" ? "esm" : type === "commonjs" ? "cjs" : void 0;
+}
+var packageTypes = /* @__PURE__ */ new Map();
+function nearestPackageType(dir) {
+  if (packageTypes.has(dir)) return packageTypes.get(dir);
+  let type;
+  try {
+    type = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).type;
+  } catch {
+    const parent = dirname2(dir);
+    if (parent !== dir) type = nearestPackageType(parent);
+  }
+  packageTypes.set(dir, type);
+  return type;
+}
+
+// ../../node_modules/.pnpm/@sentry+server-runtime-injection@11.29.0/node_modules/@sentry/server-runtime-injection/build/esm/register.js
+var import_tracing_hooks = /* @__PURE__ */ __toESM2((/* @__PURE__ */ __commonJSMin(((exports, module4) => {
+  const { create } = require_code_transformer();
+  const Module2 = __sentryRequire_module;
+  const parse4 = require_module_details_from_path();
+  const { pathToFileURL: pathToFileURL2 } = __sentryRequire_url;
+  const getPackageVersion = require_get_package_version();
+  const { emitDiagnostics } = require_diagnostics();
+  const debug3 = require__debug_shim()("@apm-js-collab/tracing-hooks:module-patch");
+  var ModulePatch = class {
+    constructor({ instrumentations = [] } = {}) {
+      this.packages = new Set(instrumentations.map((i) => i.module.name));
+      this.instrumentator = create(instrumentations);
+      this.compile = Module2.prototype._compile;
+    }
+    /**
+    * Patches the Node.js module class method that is responsible for compiling code.
+    * If a module is found that has an instrumentator, it will transform the code before compiling it
+    * with tracing channel methods.
+    */
+    patch() {
+      const self2 = this;
+      Module2.prototype._compile = function wrappedCompile(...args) {
+        const [content, filename] = args;
+        const resolvedModule = parse4(filename);
+        if (resolvedModule && self2.packages.has(resolvedModule.name)) {
+          debug3("found resolved module, checking if there is a transformer %s", filename);
+          const version4 = getPackageVersion(resolvedModule.basedir, resolvedModule.name);
+          const transformer = self2.instrumentator.getTransformer(resolvedModule.name, version4, resolvedModule.path);
+          if (transformer) {
+            debug3("transforming file %s", filename);
+            try {
+              args[0] = transformer.transform(content, "cjs")?.code;
+              emitDiagnostics({
+                url: pathToFileURL2(filename).href,
+                moduleName: transformer.moduleName
+              });
+              if ((() => {
+                try {
+                  return process.env.TRACING_DUMP;
+                } catch {
+                  return;
+                }
+              })()) dump(args[0], filename);
+            } catch (error63) {
+              debug3("Error transforming module %s: %o", filename, error63);
+              emitDiagnostics({
+                url: pathToFileURL2(filename).href,
+                moduleName: transformer.moduleName,
+                error: error63
+              });
+            } finally {
+              transformer.free();
+            }
+          }
+        }
+        return self2.compile.apply(this, args);
+      };
+    }
+    /**
+    * Restores the original Module.prototype._compile method
+    * **Note**: This is intended to be used in testing only.
+    */
+    unpatch() {
+      Module2.prototype._compile = this.compile;
+    }
+  };
+  function dump(code, filename) {
+    const os2 = __sentryRequire_os;
+    const path = __sentryRequire_path2;
+    const fs = __sentryRequire_fs2;
+    const base = process.env.TRACING_DUMP_DIR ?? os2.tmpdir();
+    const dirname4 = path.dirname(filename);
+    const basename = path.basename(filename);
+    const targetDir = path.join(base, dirname4.slice(path.parse(dirname4).root.length));
+    const targetFile = path.join(targetDir, basename);
+    debug3("Dumping patched code to: %s", targetFile);
+    fs.mkdirSync(targetDir, { recursive: true });
+    fs.writeFileSync(targetFile, code);
+  }
+  module4.exports = ModulePatch;
+})))());
+var import_diagnostics2 = require_diagnostics();
+var BUNDLING_DOCS_URL = "https://docs.sentry.io/platforms/javascript/guides/node/troubleshooting/";
+function hasStableSyncModuleHooks(isDeno2) {
+  if (isDeno2) return true;
+  const { major: major2 = 0, minor = 0 } = parseSemver(process.versions.node ?? "0.0.0");
+  return major2 > 25 || major2 === 25 && minor >= 1 || major2 === 24 && minor >= 13;
+}
+var packageTypeByDir = /* @__PURE__ */ new Map();
+function getPackageType(dir) {
+  if (packageTypeByDir.has(dir)) return packageTypeByDir.get(dir);
+  let type;
+  const packageJsonPath = join2(dir, "package.json");
+  if (existsSync(packageJsonPath)) try {
+    type = JSON.parse(readFileSync2(packageJsonPath, "utf8")).type;
+  } catch {
+    type = void 0;
+  }
+  else if (dirname3(dir) !== dir) type = getPackageType(dirname3(dir));
+  packageTypeByDir.set(dir, type);
+  return type;
+}
+function getMissingDenoFormat(url2) {
+  if (url2.endsWith(".json")) return "json";
+  if (url2.endsWith(".mjs")) return "module";
+  if (url2.startsWith("file:") && url2.endsWith(".js") && getPackageType(dirname3(fileURLToPath2(url2))) === "module") return "module";
+}
+function withDenoFormats(loadHook) {
+  return (url2, context2, nextLoad) => loadHook(url2, context2, (nextUrl, nextContext) => {
+    const result = nextLoad(nextUrl, nextContext);
+    if (result && result.format == null) {
+      const format2 = getMissingDenoFormat(nextUrl);
+      if (format2) result.format = format2;
+    }
+    return result;
+  });
+}
+function warn2(message) {
+  consoleSandbox(() => {
+    console.warn(`[Sentry] ${message}`);
+  });
+}
+function warnRuntimeUnavailable(message) {
+  warn2(`${message} See ${BUNDLING_DOCS_URL}`);
+}
+var warnedTransformerUnavailable = false;
+var warnedModuleFailures = /* @__PURE__ */ new Set();
+function warnTransformFailed(moduleName, error63) {
+  const reason = error63 instanceof Error ? error63.message : String(error63);
+  const barePrimitiveMissing = /^[\w$]+ is not a function$/.test(reason);
+  const isolatedOperatorFailure = reason === "transform is not a function";
+  const nothingInstrumentedYet = (GLOBAL_OBJ.__SENTRY_ORCHESTRION__?.runtime?.length ?? 0) === 0;
+  if (!(barePrimitiveMissing && !isolatedOperatorFailure && nothingInstrumentedYet)) {
+    if (warnedModuleFailures.has(moduleName)) return;
+    warnedModuleFailures.add(moduleName);
+    warn2(`Could not instrument \`${moduleName}\` (${reason}). Other instrumented dependencies are unaffected, so this is not a bundling problem. If \`${moduleName}\` should be traced, please report it.`);
+    return;
+  }
+  if (warnedTransformerUnavailable) return;
+  warnedTransformerUnavailable = true;
+  warnRuntimeUnavailable(`\`@sentry/server-runtime-injection\` was bundled into your application, so \`${moduleName}\` and any other instrumented dependency load uninstrumented (${reason}). Keep \`@sentry/server-runtime-injection\` external in your server bundle, or use the Sentry bundler plugin for build-time instrumentation.`);
+}
+function installDiagnosticsHook() {
+  (0, import_diagnostics2.setDiagnosticsHook)(({ url: url2, moduleName, error: error63 }) => {
+    if (error63) {
+      if (error63 instanceof TypeError) warnTransformFailed(moduleName, error63);
+      debug.warn(`[instrumentation] failed to inject diagnostics-channel into ${moduleName}:`, error63);
+    } else {
+      var _GLOBAL_OBJ$__SENTRY_;
+      GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = GLOBAL_OBJ.__SENTRY_ORCHESTRION__ || {};
+      GLOBAL_OBJ.__SENTRY_ORCHESTRION__.runtime = GLOBAL_OBJ.__SENTRY_ORCHESTRION__.runtime || [];
+      GLOBAL_OBJ.__SENTRY_ORCHESTRION__.runtime.push(moduleName);
+      ((_GLOBAL_OBJ$__SENTRY_ = GLOBAL_OBJ.__SENTRY_ORCHESTRION__).runtimeFiles ?? (_GLOBAL_OBJ$__SENTRY_.runtimeFiles = {}))[moduleName] = url2;
+      getClient()?.emit("orchestrion.module-injected", moduleName);
+    }
+  });
+}
+function registerDiagnosticsChannelInjection() {
+  const marker = GLOBAL_OBJ.__SENTRY_ORCHESTRION__ ?? (GLOBAL_OBJ.__SENTRY_ORCHESTRION__ = {});
+  if (marker.runtime || marker.runtimeUnavailable) return;
+  const globalAny = globalThis;
+  const stableSyncHooks = hasStableSyncModuleHooks(Boolean(globalAny.Deno));
+  const mod = Module;
+  installDiagnosticsHook();
+  try {
+    if (typeof mod.registerHooks === "function" && stableSyncHooks) {
+      initializeSync({ instrumentations: SENTRY_RUNTIME_INSTRUMENTATIONS });
+      const filesLoadedByHook = /* @__PURE__ */ new Map();
+      const loadHook = globalAny.Deno ? withDenoFormats(loadSync) : loadSync;
+      mod.registerHooks({
+        resolve: resolveSync,
+        load: (url2, context2, nextLoad) => {
+          const result = loadHook(url2, context2, nextLoad);
+          const format2 = result?.format ?? context2.format;
+          if ((format2 == null || format2 === "commonjs") && result?.shortCircuit === true && result?.source != null && url2.startsWith("file:")) {
+            const sourceHash = createHash2("sha256").update(result.source).digest("hex");
+            filesLoadedByHook.set(pathToFileURL(fileURLToPath2(url2)).href, sourceHash);
+          }
+          return result;
+        }
+      });
+      const prototype = mod.Module.prototype;
+      const originalCompile = prototype._compile;
+      new import_tracing_hooks.default({ instrumentations: SENTRY_RUNTIME_INSTRUMENTATIONS }).patch();
+      const patchedCompile = prototype._compile;
+      prototype._compile = function(content, filename, ...args) {
+        const url2 = pathToFileURL(filename).href;
+        const loadedSourceHash = filesLoadedByHook.get(url2);
+        filesLoadedByHook.delete(url2);
+        return (loadedSourceHash !== void 0 && loadedSourceHash === createHash2("sha256").update(content).digest("hex") ? originalCompile : patchedCompile).call(this, content, filename, ...args);
+      };
+      debug.log("Registered diagnostics-channel injection via Module.registerHooks()");
+    } else if (typeof mod.register === "function" && !globalAny.Bun && !globalAny.Deno) {
+      const diagnosticsPort = createDiagnosticsPort();
+      let parentURL;
+      parentURL = import.meta.url;
+      let hookPath;
+      hookPath = join2(dirname3(fileURLToPath2(import.meta.url)), "hook.js");
+      const hookFound = existsSync(hookPath);
+      if (!hookFound) debug.warn(`No orchestrion loader hook at ${hookPath}; falling back to the package specifier.`);
+      const hookSpecifier = hookFound ? pathToFileURL(hookPath).href : "@sentry/server-runtime-injection/hook";
+      mod.register(hookSpecifier, {
+        parentURL,
+        data: {
+          instrumentations: SENTRY_RUNTIME_INSTRUMENTATIONS,
+          diagnosticsPort
+        },
+        transferList: [diagnosticsPort]
+      });
+      new import_tracing_hooks.default({ instrumentations: SENTRY_RUNTIME_INSTRUMENTATIONS }).patch();
+      debug.log("Registered diagnostics-channel injection via Module.register()");
+    } else {
+      marker.runtimeUnavailable = true;
+      debug.warn("No available Node API to register diagnostics-channel injection hooks; skipping.");
+      return;
+    }
+  } catch (error63) {
+    marker.runtimeUnavailable = true;
+    const reason = error63 instanceof Error ? error63.message : String(error63);
+    warnRuntimeUnavailable(error63?.code === "ERR_MODULE_NOT_FOUND" ? `Channel-based integrations will not record spans: your deployment is missing a file from \`@sentry/server-runtime-injection\` (${reason}). Your build's file tracing left it out. Deploy the whole \`@sentry/server-runtime-injection\` package directory with your server.` : `Failed to register diagnostics-channel injection hooks (${reason}), so channel-based integrations will not record spans.`);
+    debug.warn("Diagnostics-channel injection registration error:", error63);
+    return;
+  }
+  marker.runtime = marker.runtime || [];
+}
+
+// ../../node_modules/.pnpm/@sentry+node@11.29.0/node_modules/@sentry/node/build/esm/runtime/index.js
+var DEBUG_BUILD2 = typeof __SENTRY_DEBUG__ === "undefined" || __SENTRY_DEBUG__;
+var DEFAULT_SHUTDOWN_TIMEOUT = 2e3;
+var isShuttingDown = false;
+function logAndExitProcess(error63) {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+  consoleSandbox(() => {
+    console.error(error63);
+  });
+  const client = getClient();
+  if (client === void 0) {
+    DEBUG_BUILD2 && debug.warn("No NodeClient was defined, we are exiting the process now.");
+    global.process.exit(1);
+    return;
+  }
+  const options = client.getOptions();
+  const timeout = options?.shutdownTimeout && options.shutdownTimeout > 0 ? options.shutdownTimeout : DEFAULT_SHUTDOWN_TIMEOUT;
+  client.close(timeout).then((result) => {
+    if (!result) DEBUG_BUILD2 && debug.warn("We reached the timeout for emptying the request buffer, still exiting now!");
+    global.process.exit(1);
+  }, (error64) => {
+    DEBUG_BUILD2 && debug.error(error64);
+    global.process.exit(1);
+  });
+}
+var INTEGRATION_NAME$7 = "OnUncaughtException";
+var onUncaughtExceptionIntegration = /* @__PURE__ */ defineIntegration((options = {}) => {
+  const optionsWithDefaults = {
+    exitEvenIfOtherHandlersAreRegistered: false,
+    ...options
+  };
+  return {
+    name: INTEGRATION_NAME$7,
+    setup(client) {
+      if (!isMainThread$1) return;
+      global.process.on("uncaughtException", makeErrorHandler(client, optionsWithDefaults));
+    }
+  };
+});
+function makeErrorHandler(client, options) {
+  const timeout = 2e3;
+  let caughtFirstError = false;
+  let caughtSecondError = false;
+  let calledFatalError = false;
+  let firstError;
+  const clientOptions = client.getOptions();
+  return Object.assign((error63) => {
+    let onFatalError = logAndExitProcess;
+    if (options.onFatalError) onFatalError = options.onFatalError;
+    else if (clientOptions.onFatalError) onFatalError = clientOptions.onFatalError;
+    const processWouldExit = global.process.listeners("uncaughtException").filter((listener) => {
+      return listener.name !== "domainUncaughtExceptionClear" && listener._errorHandler !== true;
+    }).length === 0;
+    const shouldApplyFatalHandlingLogic = options.exitEvenIfOtherHandlersAreRegistered || processWouldExit;
+    if (!caughtFirstError) {
+      firstError = error63;
+      caughtFirstError = true;
+      if (getClient() === client) captureException(error63, {
+        originalException: error63,
+        captureContext: { level: "fatal" },
+        mechanism: {
+          handled: false,
+          type: "auto.node.onuncaughtexception"
+        }
+      });
+      if (!calledFatalError && shouldApplyFatalHandlingLogic) {
+        calledFatalError = true;
+        onFatalError(error63);
+      }
+    } else if (shouldApplyFatalHandlingLogic) {
+      if (calledFatalError) {
+        DEBUG_BUILD2 && debug.warn("uncaught exception after calling fatal error shutdown callback - this is bad! forcing shutdown");
+        logAndExitProcess(error63);
+      } else if (!caughtSecondError) {
+        caughtSecondError = true;
+        setTimeout(() => {
+          if (!calledFatalError) {
+            calledFatalError = true;
+            onFatalError(firstError, error63);
+          }
+        }, timeout);
+      }
+    }
+  }, { _errorHandler: true });
+}
+var INTEGRATION_NAME$6 = "OnUnhandledRejection";
+var DEFAULT_IGNORES = [{ name: "AI_NoOutputGeneratedError" }, { name: "AbortError" }];
+var _onUnhandledRejectionIntegration = ((options = {}) => {
+  const opts = {
+    mode: options.mode ?? "warn",
+    ignore: [...DEFAULT_IGNORES, ...options.ignore ?? []]
+  };
+  return {
+    name: INTEGRATION_NAME$6,
+    setup(client) {
+      global.process.on("unhandledRejection", makeUnhandledPromiseHandler(client, opts));
+    }
+  };
+});
+var onUnhandledRejectionIntegration = /* @__PURE__ */ defineIntegration(_onUnhandledRejectionIntegration);
+function extractErrorInfo(reason) {
+  if (!isObjectLike(reason)) return {
+    name: "",
+    message: String(reason ?? "")
+  };
+  const errorLike = reason;
+  return {
+    name: typeof errorLike.name === "string" ? errorLike.name : "",
+    message: typeof errorLike.message === "string" ? errorLike.message : String(reason)
+  };
+}
+function isMatchingReason(matcher, errorInfo) {
+  const nameMatches = matcher.name === void 0 || isMatchingPattern(errorInfo.name, matcher.name, true);
+  const messageMatches = matcher.message === void 0 || isMatchingPattern(errorInfo.message, matcher.message);
+  return nameMatches && messageMatches;
+}
+function matchesIgnore(list, reason) {
+  const errorInfo = extractErrorInfo(reason);
+  return list.some((matcher) => isMatchingReason(matcher, errorInfo));
+}
+function makeUnhandledPromiseHandler(client, options) {
+  return function sendUnhandledPromise(reason, _promise2) {
+    if (getClient() !== client) return;
+    if (matchesIgnore(options.ignore ?? [], reason)) return;
+    const level = options.mode === "strict" ? "fatal" : "error";
+    const activeSpanForError = isObjectLike(reason) ? reason._sentry_active_span : void 0;
+    (activeSpanForError ? (fn) => withActiveSpan(activeSpanForError, fn) : (fn) => fn())(() => {
+      captureException(reason, {
+        originalException: reason,
+        captureContext: {
+          extra: { unhandledPromiseRejection: true },
+          level
+        },
+        mechanism: {
+          handled: false,
+          type: "auto.node.onunhandledrejection"
+        }
+      });
+    });
+    handleRejection(reason, options.mode);
+  };
+}
+function handleRejection(reason, mode) {
+  const rejectionWarning = "This error originated either by throwing inside of an async function without a catch block, or by rejecting a promise which was not handled with .catch(). The promise rejected with the reason:";
+  if (mode === "warn") consoleSandbox(() => {
+    console.warn(rejectionWarning);
+    console.error(isObjectLike(reason) && "stack" in reason ? reason.stack : reason);
+  });
+  else if (mode === "strict") {
+    if (!(isObjectLike(reason) && "stack" in reason)) consoleSandbox(() => {
+      console.warn(rejectionWarning);
+    });
+    logAndExitProcess(reason);
+  }
+}
+var INTEGRATION_NAME$4 = "Spotlight";
+var _spotlightIntegration = ((options = {}) => {
+  const _options = { sidecarUrl: options.sidecarUrl || "http://localhost:8969/stream" };
+  return {
+    name: INTEGRATION_NAME$4,
+    setup(client) {
+      try {
+        if (process.env.NODE_ENV && process.env.NODE_ENV !== "development") debug.warn("[Spotlight] It seems you're not in dev mode. Do you really want to have Spotlight enabled?");
+      } catch {
+      }
+      connectToSpotlight(client, _options);
+    }
+  };
+});
+var spotlightIntegration = /* @__PURE__ */ defineIntegration(_spotlightIntegration);
+function connectToSpotlight(client, options) {
+  const spotlightUrl = parseSidecarUrl(options.sidecarUrl);
+  if (!spotlightUrl) return;
+  let failedRequests = 0;
+  client.on("beforeEnvelope", (envelope) => {
+    if (failedRequests > 3) {
+      debug.warn("[Spotlight] Disabled Sentry -> Spotlight integration due to too many failed requests");
+      return;
+    }
+    const serializedEnvelope = serializeEnvelope(envelope);
+    suppressTracing(() => {
+      const req = http.request({
+        method: "POST",
+        path: spotlightUrl.pathname,
+        hostname: spotlightUrl.hostname,
+        port: spotlightUrl.port,
+        headers: { "Content-Type": "application/x-sentry-envelope" }
+      }, (res) => {
+        if (res.statusCode && res.statusCode >= 200 && res.statusCode < 400) failedRequests = 0;
+        res.on("data", () => {
+        });
+        res.on("end", () => {
+        });
+        res.setEncoding("utf8");
+      });
+      req.on("error", () => {
+        failedRequests++;
+        debug.warn("[Spotlight] Failed to send envelope to Spotlight Sidecar");
+      });
+      req.write(serializedEnvelope);
+      req.end();
+    });
+  });
+}
+function parseSidecarUrl(url2) {
+  try {
+    return new URL(`${url2}`);
+  } catch {
+    debug.warn(`[Spotlight] Invalid sidecar URL: ${url2}`);
+    return;
+  }
+}
+var INTERNAL = /* @__PURE__ */ Symbol("AgentBaseInternalState");
+var Agent = class extends Agent$1 {
+  constructor(opts) {
+    super(opts);
+    this[INTERNAL] = {};
+  }
+  /**
+  * Determine whether this is an `http` or `https` request.
+  */
+  isSecureEndpoint(options) {
+    if (options) {
+      if (typeof options.secureEndpoint === "boolean") return options.secureEndpoint;
+      if (typeof options.protocol === "string") return options.protocol === "https:";
+    }
+    const { stack } = /* @__PURE__ */ new Error();
+    if (typeof stack !== "string") return false;
+    return stack.split("\n").some((l2) => l2.indexOf("(https.js:") !== -1 || l2.indexOf("node:https:") !== -1);
+  }
+  createSocket(req, options, cb) {
+    const connectOpts = {
+      ...options,
+      secureEndpoint: this.isSecureEndpoint(options)
+    };
+    Promise.resolve().then(() => this.connect(req, connectOpts)).then((socket) => {
+      if (socket instanceof Agent$1) return socket.addRequest(req, connectOpts);
+      this[INTERNAL].currentSocket = socket;
+      super.createSocket(req, options, cb);
+    }, cb);
+  }
+  createConnection() {
+    const socket = this[INTERNAL].currentSocket;
+    this[INTERNAL].currentSocket = void 0;
+    if (!socket) throw new Error("No socket was returned in the `connect()` function");
+    return socket;
+  }
+  get defaultPort() {
+    return this[INTERNAL].defaultPort ?? (this.protocol === "https:" ? 443 : 80);
+  }
+  set defaultPort(v) {
+    if (this[INTERNAL]) this[INTERNAL].defaultPort = v;
+  }
+  get protocol() {
+    return this[INTERNAL].protocol ?? (this.isSecureEndpoint() ? "https:" : "http:");
+  }
+  set protocol(v) {
+    if (this[INTERNAL]) this[INTERNAL].protocol = v;
+  }
+};
+function debugLog$1(...args) {
+  debug.log("[https-proxy-agent:parse-proxy-response]", ...args);
+}
+function parseProxyResponse(socket) {
+  return new Promise((resolve2, reject) => {
+    let buffersLength = 0;
+    const buffers = [];
+    function read() {
+      const b2 = socket.read();
+      if (b2) ondata(b2);
+      else socket.once("readable", read);
+    }
+    function cleanup() {
+      socket.removeListener("end", onend);
+      socket.removeListener("error", onerror);
+      socket.removeListener("readable", read);
+    }
+    function onend() {
+      cleanup();
+      debugLog$1("onend");
+      reject(/* @__PURE__ */ new Error("Proxy connection ended before receiving CONNECT response"));
+    }
+    function onerror(err) {
+      cleanup();
+      debugLog$1("onerror %o", err);
+      reject(err);
+    }
+    function ondata(b2) {
+      buffers.push(b2);
+      buffersLength += b2.length;
+      const buffered = Buffer.concat(buffers, buffersLength);
+      const endOfHeaders = buffered.indexOf("\r\n\r\n");
+      if (endOfHeaders === -1) {
+        debugLog$1("have not received end of HTTP headers yet...");
+        read();
+        return;
+      }
+      const headerParts = buffered.subarray(0, endOfHeaders).toString("ascii").split("\r\n");
+      const firstLine = headerParts.shift();
+      if (!firstLine) {
+        socket.destroy();
+        return reject(/* @__PURE__ */ new Error("No header received from proxy CONNECT response"));
+      }
+      const firstLineParts = firstLine.split(" ");
+      const statusCode = +(firstLineParts[1] || 0);
+      const statusText = firstLineParts.slice(2).join(" ");
+      const headers = {};
+      for (const header of headerParts) {
+        if (!header) continue;
+        const firstColon = header.indexOf(":");
+        if (firstColon === -1) {
+          socket.destroy();
+          return reject(/* @__PURE__ */ new Error(`Invalid header from proxy CONNECT response: "${header}"`));
+        }
+        const key = header.slice(0, firstColon).toLowerCase();
+        const value = header.slice(firstColon + 1).trimStart();
+        const current = headers[key];
+        if (typeof current === "string") headers[key] = [current, value];
+        else if (Array.isArray(current)) current.push(value);
+        else headers[key] = value;
+      }
+      debugLog$1("got proxy server response: %o %o", firstLine, headers);
+      cleanup();
+      resolve2({
+        connect: {
+          statusCode,
+          statusText,
+          headers
+        },
+        buffered
+      });
+    }
+    socket.on("error", onerror);
+    socket.on("end", onend);
+    read();
+  });
+}
+function debugLog(...args) {
+  debug.log("[https-proxy-agent]", ...args);
+}
+var HttpsProxyAgent = class extends Agent {
+  constructor(proxy, opts) {
+    super(opts);
+    this.options = {};
+    this.proxy = typeof proxy === "string" ? new URL(proxy) : proxy;
+    this.proxyHeaders = opts?.headers ?? {};
+    debugLog("Creating new HttpsProxyAgent instance: %o", this.proxy.href);
+    const host = (this.proxy.hostname || this.proxy.host).replace(/^\[|\]$/g, "");
+    const port = this.proxy.port ? parseInt(this.proxy.port, 10) : this.proxy.protocol === "https:" ? 443 : 80;
+    this.connectOpts = {
+      ALPNProtocols: ["http/1.1"],
+      ...opts ? omit2(opts, "headers") : null,
+      host,
+      port
+    };
+  }
+  /**
+  * Called when the HTTP client library is creating a
+  * new HTTP request.
+  */
+  async connect(req, opts) {
+    const { proxy } = this;
+    if (!opts.host) throw new TypeError('No "host" provided');
+    let socket;
+    if (proxy.protocol === "https:") {
+      debugLog("Creating `tls.Socket`: %o", this.connectOpts);
+      const servername = this.connectOpts.servername || this.connectOpts.host;
+      socket = tls.connect({
+        ...this.connectOpts,
+        servername: servername && net.isIP(servername) ? void 0 : servername
+      });
+    } else {
+      debugLog("Creating `net.Socket`: %o", this.connectOpts);
+      socket = net.connect(this.connectOpts);
+    }
+    const headers = typeof this.proxyHeaders === "function" ? this.proxyHeaders() : { ...this.proxyHeaders };
+    const host = net.isIPv6(opts.host) ? `[${opts.host}]` : opts.host;
+    let payload = `CONNECT ${host}:${opts.port} HTTP/1.1\r
+`;
+    if (proxy.username || proxy.password) {
+      const auth = `${decodeURIComponent(proxy.username)}:${decodeURIComponent(proxy.password)}`;
+      headers["Proxy-Authorization"] = `Basic ${Buffer.from(auth).toString("base64")}`;
+    }
+    headers.Host = `${host}:${opts.port}`;
+    if (!headers["Proxy-Connection"]) headers["Proxy-Connection"] = this.keepAlive ? "Keep-Alive" : "close";
+    for (const name of Object.keys(headers)) payload += `${name}: ${headers[name]}\r
+`;
+    const proxyResponsePromise = parseProxyResponse(socket);
+    socket.write(`${payload}\r
+`);
+    const { connect: connect3, buffered } = await proxyResponsePromise;
+    req.emit("proxyConnect", connect3);
+    this.emit("proxyConnect", connect3, req);
+    if (connect3.statusCode === 200) {
+      req.once("socket", resume);
+      if (opts.secureEndpoint) {
+        debugLog("Upgrading socket connection to TLS");
+        const servername = opts.servername || opts.host;
+        return tls.connect({
+          ...omit2(opts, "host", "path", "port"),
+          socket,
+          servername: net.isIP(servername) ? void 0 : servername
+        });
+      }
+      return socket;
+    }
+    socket.destroy();
+    const fakeSocket = new net.Socket({ writable: false });
+    fakeSocket.readable = true;
+    req.once("socket", (s) => {
+      debugLog("Replaying proxy buffer for failed request");
+      s.push(buffered);
+      s.push(null);
+    });
+    return fakeSocket;
+  }
+};
+function resume(socket) {
+  socket.resume();
+}
+function omit2(obj, ...keys3) {
+  const ret = {};
+  let key;
+  for (key in obj) if (!keys3.includes(key)) ret[key] = obj[key];
+  return ret;
+}
+var GZIP_THRESHOLD = 32768;
+function streamFromBody(body) {
+  return new Readable2({ read() {
+    this.push(body);
+    this.push(null);
+  } });
+}
+function makeNodeTransport(options) {
+  let urlSegments;
+  try {
+    urlSegments = new URL(options.url);
+  } catch {
+    consoleSandbox(() => {
+      console.warn("[@sentry/node]: Invalid dsn or tunnel option, will not send any events. The tunnel option must be a full URL when used.");
+    });
+    return createTransport(options, () => Promise.resolve({}));
+  }
+  const nativeHttpModule = urlSegments.protocol === "https:" ? https : http;
+  const agent = getHttpAgent(urlSegments, {
+    proxy: options.proxy,
+    keepAlive: options.keepAlive
+  });
+  const requestExecutor = createRequestExecutor(options, options.httpModule ?? nativeHttpModule, agent);
+  return createTransport(options, requestExecutor);
+}
+function getHttpAgent(url2, options = {}) {
+  const isHttps = url2.protocol === "https:";
+  const proxy = options.proxy === false ? void 0 : applyNoProxyOption(url2, options.proxy || (isHttps ? process.env.https_proxy : void 0) || process.env.http_proxy);
+  if (proxy) return new HttpsProxyAgent(proxy);
+  return new (isHttps ? https : http).Agent({
+    keepAlive: options.keepAlive ?? true,
+    maxSockets: 30,
+    timeout: 2e3
+  });
+}
+function applyNoProxyOption(transportUrlSegments, proxy) {
+  const { no_proxy } = process.env;
+  if (no_proxy?.split(",").some((exemption) => transportUrlSegments.host.endsWith(exemption) || transportUrlSegments.hostname.endsWith(exemption))) return;
+  else return proxy;
+}
+function createRequestExecutor(options, httpModule, agent) {
+  const { hostname: hostname4, pathname, port, protocol, search } = new URL(options.url);
+  return function makeRequest(request2) {
+    const sendRequest = (canRetry) => new Promise((resolve2, reject) => {
+      suppressTracing(() => {
+        let body = streamFromBody(request2.body);
+        const headers = { ...options.headers };
+        if (request2.body.length > GZIP_THRESHOLD) {
+          headers["content-encoding"] = "gzip";
+          body = body.pipe(createGzip());
+        }
+        const hostnameIsIPv6 = hostname4.startsWith("[");
+        const req = httpModule.request({
+          method: "POST",
+          agent,
+          headers,
+          hostname: hostnameIsIPv6 ? hostname4.slice(1, -1) : hostname4,
+          path: `${pathname}${search}`,
+          port,
+          protocol,
+          ca: options.caCerts
+        }, (res) => {
+          res.on("data", () => {
+          });
+          res.on("end", () => {
+          });
+          res.setEncoding("utf8");
+          const retryAfterHeader = res.headers["retry-after"] ?? null;
+          const rateLimitsHeader = res.headers["x-sentry-rate-limits"] ?? null;
+          resolve2({
+            statusCode: res.statusCode,
+            headers: {
+              "retry-after": retryAfterHeader,
+              "x-sentry-rate-limits": Array.isArray(rateLimitsHeader) ? rateLimitsHeader[0] || null : rateLimitsHeader
+            }
+          });
+        });
+        req.on("error", (error63) => {
+          if (canRetry && req.reusedSocket && error63.code === "ECONNRESET") resolve2(sendRequest(false));
+          else reject(error63);
+        });
+        body.pipe(req);
+      });
+    });
+    return sendRequest(true);
+  };
+}
+function getSentryRelease(fallback) {
+  if (process.env.SENTRY_RELEASE) return process.env.SENTRY_RELEASE;
+  if (GLOBAL_OBJ.SENTRY_RELEASE?.id) return GLOBAL_OBJ.SENTRY_RELEASE.id;
+  return getReleaseFromCommitEnv() || fallback;
+}
+var defaultStackParser = /* @__PURE__ */ (() => createStackParser(/* @__PURE__ */ nodeStackLineParser(createGetModuleFromFilename())))();
+function parseProcessPaths(proc) {
+  const { execArgv, argv, cwd: getCwd } = proc;
+  const cwd = getCwd();
+  const appPath = resolve(cwd, argv[1] || "");
+  const joinedArgs = execArgv.join(" ");
+  return {
+    appPath,
+    importPaths: Array.from(joinedArgs.matchAll(/--import[ =](\S+)/g)).map((e) => resolve(cwd, e[1] || "")),
+    requirePaths: Array.from(joinedArgs.matchAll(/(?:--require|-r)[ =](\S+)/g)).map((e) => resolve(cwd, e[1] || ""))
+  };
+}
+function getEntryPointType(proc = process) {
+  const filenames = defaultStackParser((/* @__PURE__ */ new Error()).stack || "").map((f) => f.filename).filter(Boolean);
+  const { appPath, importPaths, requirePaths } = parseProcessPaths(proc);
+  const output2 = [];
+  if (appPath && filenames.includes(appPath)) output2.push("app");
+  if (importPaths.some((p2) => filenames.includes(p2))) output2.push("import");
+  if (requirePaths.some((p2) => filenames.includes(p2))) output2.push("require");
+  if (output2.length === 1) return output2[0];
+  return "unknown";
+}
+function getSpotlightConfig(optionsSpotlight) {
+  if (optionsSpotlight === false) return false;
+  if (typeof optionsSpotlight === "string") return optionsSpotlight;
+  const envBool = envToBool(process.env.SENTRY_SPOTLIGHT, { strict: true });
+  const envUrl = envBool === null && process.env.SENTRY_SPOTLIGHT ? process.env.SENTRY_SPOTLIGHT : void 0;
+  return optionsSpotlight === true ? envUrl ?? true : envBool ?? envUrl;
+}
+var DEFAULT_CLIENT_REPORT_FLUSH_INTERVAL_MS = 6e4;
+var NodeClient = class extends ServerRuntimeClient {
+  constructor(options) {
+    const serverName = options.includeServerName === false ? void 0 : options.serverName || global.process.env.SENTRY_NAME || os.hostname();
+    const clientOptions = {
+      ...options,
+      platform: "node",
+      runtime: options.runtime || {
+        name: "node",
+        version: global.process.version
+      },
+      serverName
+    };
+    applySdkMetadata(clientOptions, "node");
+    debug.log(`Initializing Sentry: process: ${process.pid}, thread: ${isMainThread$1 ? "main" : `worker-${threadId}`}.`);
+    super(clientOptions);
+    this._onExitFlushListener = () => {
+      this.emit("flush");
+    };
+    if (serverName) this.on("beforeCaptureLog", (log2) => {
+      log2.attributes = {
+        ...log2.attributes,
+        [zg]: serverName
+      };
+    });
+    process.on("beforeExit", this._onExitFlushListener);
+    _INTERNAL_setDeferSegmentSpanCapture(this);
+    registerPrepareSpanScope(this);
+    if ((typeof __SENTRY_CHANNEL_INJECTION__ === "undefined" || __SENTRY_CHANNEL_INJECTION__) && options.enableRuntimeChannelInjection !== false) registerDiagnosticsChannelInjection();
+  }
+  /** @inheritDoc */
+  init() {
+    if (this.getOptions().enableOpenTelemetrySetup) this.asyncLocalStorageLookup = setOpenTelemetryContextAsyncContextStrategy();
+    else this.asyncLocalStorageLookup = { asyncLocalStorage: setAsyncLocalStorageAsyncContextStrategy() };
+    super.init();
+  }
+  /** Get the OTEL tracer. */
+  get tracer() {
+    if (this._tracer) return this._tracer;
+    const name = "@sentry/node";
+    const version4 = SDK_VERSION;
+    const tracer = trace.getTracer(name, version4);
+    this._tracer = tracer;
+    return tracer;
+  }
+  /** @inheritDoc */
+  async flush(timeout) {
+    await this.traceProvider?.forceFlush();
+    return super.flush(timeout);
+  }
+  /** @inheritDoc */
+  async close(timeout) {
+    if (this._clientReportInterval) clearInterval(this._clientReportInterval);
+    if (this._clientReportOnExitFlushListener) process.off("beforeExit", this._clientReportOnExitFlushListener);
+    if (this._onExitFlushListener) process.off("beforeExit", this._onExitFlushListener);
+    const allEventsSent = await super.close(timeout);
+    if (this.traceProvider) await this.traceProvider.shutdown();
+    return allEventsSent;
+  }
+  /**
+  * Will start tracking client reports for this client.
+  *
+  * NOTICE: This method will create an interval that is periodically called and attach a `process.on('beforeExit')`
+  * hook. To clean up these resources, call `.close()` when you no longer intend to use the client. Not doing so will
+  * result in a memory leak.
+  */
+  startClientReportTracking() {
+    const clientOptions = this.getOptions();
+    if (clientOptions.sendClientReports) {
+      this._clientReportOnExitFlushListener = () => {
+        this._flushOutcomes();
+      };
+      this._clientReportInterval = setInterval(() => {
+        DEBUG_BUILD2 && debug.log("Flushing client reports based on interval.");
+        this._flushOutcomes();
+      }, clientOptions.clientReportFlushInterval ?? DEFAULT_CLIENT_REPORT_FLUSH_INTERVAL_MS).unref();
+      process.on("beforeExit", this._clientReportOnExitFlushListener);
+    }
+  }
+  /** @inheritDoc */
+  _setupIntegrations() {
+    _INTERNAL_clearAiProviderSkips();
+    super._setupIntegrations();
+  }
+};
+function setupOpenTelemetryLogger() {
+  diag2.disable();
+  diag2.setLogger({
+    error: debug.error,
+    warn: debug.warn,
+    info: debug.log,
+    debug: debug.log,
+    verbose: debug.log
+  }, DiagLogLevel.DEBUG);
+}
+var OTEL_API_GLOBAL_KEY = /* @__PURE__ */ Symbol.for("opentelemetry.js.api.1");
+function registerGlobalTracerProvider(provider) {
+  if (trace.setGlobalTracerProvider(provider)) return true;
+  const otelGlobal = globalThis;
+  const registry2 = otelGlobal[OTEL_API_GLOBAL_KEY];
+  if (registry2 && !registry2.trace) {
+    DEBUG_BUILD2 && debug.warn("Replaced a pre-existing OpenTelemetry API registry that was created by a different @opentelemetry/api version and would have blocked tracing. If you want to manage OpenTelemetry yourself, set `enableOpenTelemetrySetup: false` in `Sentry.init()`.");
+    otelGlobal[OTEL_API_GLOBAL_KEY] = void 0;
+    if (!trace.setGlobalTracerProvider(provider)) return false;
+    const recreatedRegistry = otelGlobal[OTEL_API_GLOBAL_KEY];
+    if (recreatedRegistry) {
+      const { propagation: _propagation, context: _context, ...carriedOverSlots } = registry2;
+      otelGlobal[OTEL_API_GLOBAL_KEY] = {
+        ...carriedOverSlots,
+        ...recreatedRegistry
+      };
+    }
+    return true;
+  }
+  return false;
+}
+function initOpenTelemetry(client) {
+  if (client.getOptions().debug) setupOpenTelemetryLogger();
+  client.traceProvider = setupOtel();
+}
+function setupOtel() {
+  const provider = new SentryTracerProvider();
+  if (!registerGlobalTracerProvider(provider)) {
+    DEBUG_BUILD2 && debug.warn("Could not register SentryTracerProvider because another OpenTelemetry tracer provider is already registered.");
+    return;
+  }
+  propagation.setGlobalPropagator(new SentryPropagator());
+  return provider;
+}
+var HTTP_ON_SERVER_RESPONSE_FINISH = "http.server.response.finish";
+var REQUEST_END_TIMEOUT_MS = 2e3;
+var keepAliveClient;
+function setupVercelKeepAlive(client) {
+  const isRegistered = !!keepAliveClient;
+  keepAliveClient = client;
+  if (isRegistered) return;
+  process.on("SIGTERM", async () => {
+    await keepAliveClient?.flush(200);
+  });
+  subscribe2(HTTP_ON_SERVER_RESPONSE_FINISH, (message) => {
+    const { response } = message;
+    const requestContext = GLOBAL_OBJ[/* @__PURE__ */ Symbol.for("@vercel/request-context")]?.get?.();
+    const client2 = keepAliveClient;
+    if (!client2 || !response || !requestContext?.waitUntil) return;
+    const activeSpan = getActiveSpan();
+    const rootSpan = activeSpan && getRootSpan(activeSpan);
+    requestContext.waitUntil(waitForRequestEnd(client2, response, rootSpan, REQUEST_END_TIMEOUT_MS).then(() => client2.flush(2e3)));
+  });
+}
+function waitForRequestEnd(client, response, rootSpan, timeout) {
+  return new Promise((resolve2) => {
+    let responseClosed = false;
+    let rootSpanEnded = !rootSpan || !willReportSpanEnd(rootSpan);
+    const done = () => {
+      clearTimeout(timer);
+      unsubscribe();
+      resolve2();
+    };
+    const doneIfRequestEnded = () => {
+      if (responseClosed && rootSpanEnded) done();
+    };
+    const timer = safeUnref(setTimeout(done, timeout));
+    const unsubscribe = client.on("spanEnd", (span) => {
+      if (span === rootSpan) {
+        rootSpanEnded = true;
+        doneIfRequestEnded();
+      }
+    });
+    response.once("close", () => {
+      responseClosed = true;
+      doneIfRequestEnded();
+    });
+  });
+}
+function willReportSpanEnd(span) {
+  return !(span instanceof SentryNonRecordingSpan) && !spanToJSON(span).end_timestamp;
+}
+function initWithoutDefaultIntegrations(options = {}) {
+  return _init(options, () => []);
+}
+function _init(userOptions = {}, getDefaultIntegrationsImpl) {
+  if (!isMainThread && !parentPort) return;
+  if (getEntryPointType() === "require") consoleSandbox(() => {
+    console.warn("[Sentry] Initializing the SDK via the Node `--require` flag is no longer supported, because Node re-runs `--require` preloads on its module loader thread. Use `--import` instead: `node --import ./instrument.js app.js`");
+  });
+  const options = captureOptionsSetByUser(userOptions);
+  applySdkMetadata(options, "node");
+  if (envToBool(options.debug ?? process.env.SENTRY_DEBUG)) {
+    if (DEBUG_BUILD2) debug.enable();
+    else consoleSandbox(() => {
+      console.warn("[Sentry] Cannot initialize SDK with `debug` option using a non-debug bundle.");
+    });
+  }
+  const optionsWithResolvedTracing = {
+    ...options,
+    tracesSampleRate: getTracesSampleRate(options.tracesSampleRate)
+  };
+  const defaultIntegrations = options.defaultIntegrations ?? getDefaultIntegrationsImpl(optionsWithResolvedTracing);
+  const clientOptions = getClientOptions({
+    ...options,
+    defaultIntegrations
+  }, getDefaultIntegrationsImpl);
+  warnIfClientIsActive();
+  getCurrentScope().update(clientOptions.initialScope);
+  if (clientOptions.spotlight && !clientOptions.integrations.some(({ name }) => name === "Spotlight")) clientOptions.integrations.push(spotlightIntegration({ sidecarUrl: typeof clientOptions.spotlight === "string" ? clientOptions.spotlight : void 0 }));
+  const client = new NodeClient(clientOptions);
+  getCurrentScope().setClient(client);
+  client.init();
+  debug.log(`SDK initialized from ESM`);
+  client.startClientReportTracking();
+  updateScopeFromEnvVariables();
+  if (process.env.VERCEL) setupVercelKeepAlive(client);
+  if (clientOptions.enableOpenTelemetrySetup) initOpenTelemetry(client);
+  detectOrchestrionSetup();
+  return client;
+}
+function getClientOptions(options, getDefaultIntegrationsImpl) {
+  const release2 = getRelease(options.release);
+  const spotlight = getSpotlightConfig(options.spotlight);
+  const tracesSampleRate = getTracesSampleRate(options.tracesSampleRate);
+  const traceLifecycle = getTraceLifecycle(options.traceLifecycle);
+  const mergedOptions = {
+    ...options,
+    dsn: options.dsn ?? process.env.SENTRY_DSN,
+    environment: options.environment ?? process.env.SENTRY_ENVIRONMENT,
+    sendClientReports: options.sendClientReports ?? true,
+    transport: options.transport ?? makeNodeTransport,
+    stackParser: stackParserFromStackParserOptions(options.stackParser || defaultStackParser),
+    release: release2,
+    tracesSampleRate,
+    spotlight,
+    traceLifecycle,
+    enableOpenTelemetrySetup: options.enableOpenTelemetrySetup ?? false,
+    debug: envToBool(options.debug ?? process.env.SENTRY_DEBUG)
+  };
+  const integrations = options.integrations;
+  const defaultIntegrations = options.defaultIntegrations ?? getDefaultIntegrationsImpl(mergedOptions);
+  const resolvedIntegrations = getIntegrationsToSetup({
+    defaultIntegrations,
+    integrations
+  });
+  return {
+    ...mergedOptions,
+    integrations: resolvedIntegrations
+  };
+}
+function getRelease(release2) {
+  if (release2 !== void 0) return release2;
+  const detectedRelease = getSentryRelease();
+  if (detectedRelease !== void 0) return detectedRelease;
+}
+function getTracesSampleRate(tracesSampleRate) {
+  if (tracesSampleRate !== void 0) return tracesSampleRate;
+  const sampleRateFromEnv = process.env.SENTRY_TRACES_SAMPLE_RATE;
+  if (!sampleRateFromEnv) return;
+  const parsed = parseFloat(sampleRateFromEnv);
+  return isFinite(parsed) ? parsed : void 0;
+}
+function getTraceLifecycle(traceLifecycle) {
+  if (traceLifecycle !== void 0) return traceLifecycle;
+  const lifecycleFromEnv = process.env.SENTRY_TRACE_LIFECYCLE;
+  if (lifecycleFromEnv === "stream" || lifecycleFromEnv === "static") return lifecycleFromEnv;
+  return "stream";
+}
+function updateScopeFromEnvVariables() {
+  if (envToBool(process.env.SENTRY_USE_ENVIRONMENT) !== false) {
+    const sentryTraceEnv = process.env.SENTRY_TRACE;
+    const baggageEnv = process.env.SENTRY_BAGGAGE;
+    const propagationContext = propagationContextFromHeaders(sentryTraceEnv, baggageEnv);
+    getCurrentScope().setPropagationContext(propagationContext);
+  }
+}
+
+// src/error-tracking.ts
+function startErrorTracking(dsn, transport) {
+  if (!dsn) return;
+  initWithoutDefaultIntegrations({
+    dsn,
+    environment: "production",
+    integrations: [
+      captureConsoleIntegration({ levels: ["error"] }),
+      linkedErrorsIntegration(),
+      onUncaughtExceptionIntegration(),
+      // "strict" keeps Node's own behaviour: an unhandled rejection ends the process.
+      onUnhandledRejectionIntegration({ mode: "strict" })
+    ],
+    sendClientReports: false,
+    dataCollection: COLLECT_NOTHING,
+    beforeSend: (event) => cleanErrorEvent(event),
+    ...transport && { transport }
+  });
+}
+
 // src/mail.ts
 var FROM = "Motivera <no-reply@motivera.app>";
 function createMailer(apiKey) {
@@ -38890,11 +50934,11 @@ function createSmsSender(env2) {
 }
 
 // src/supabase-backend.ts
-import { createHash as createHash2, randomBytes as randomBytes2 } from "node:crypto";
+import { createHash as createHash3, randomBytes as randomBytes2 } from "node:crypto";
 
-// ../../node_modules/.pnpm/@supabase+supabase-js@2.120.0/node_modules/@supabase/supabase-js/dist/index.mjs
-var dist_exports = {};
-__export(dist_exports, {
+// ../../node_modules/.pnpm/@supabase+supabase-js@2.120.0_@opentelemetry+api@1.10.0/node_modules/@supabase/supabase-js/dist/index.mjs
+var dist_exports2 = {};
+__export(dist_exports2, {
   FunctionRegion: () => import_functions_js.FunctionRegion,
   FunctionsError: () => import_functions_js.FunctionsError,
   FunctionsFetchError: () => import_functions_js.FunctionsFetchError,
@@ -38906,13 +50950,13 @@ __export(dist_exports, {
   createClient: () => createClient
 });
 
-// ../../node_modules/.pnpm/@supabase+supabase-js@2.120.0/node_modules/@supabase/supabase-js/dist/tracingRegistry.mjs
+// ../../node_modules/.pnpm/@supabase+supabase-js@2.120.0_@opentelemetry+api@1.10.0/node_modules/@supabase/supabase-js/dist/tracingRegistry.mjs
 var EXTRACTOR_KEY = /* @__PURE__ */ Symbol.for("@supabase/supabase-js.traceContextExtractor");
 function getTraceContextExtractor() {
   return globalThis[EXTRACTOR_KEY];
 }
 
-// ../../node_modules/.pnpm/@supabase+supabase-js@2.120.0/node_modules/@supabase/supabase-js/dist/index.mjs
+// ../../node_modules/.pnpm/@supabase+supabase-js@2.120.0_@opentelemetry+api@1.10.0/node_modules/@supabase/supabase-js/dist/index.mjs
 var import_functions_js = __toESM(require_main(), 1);
 
 // ../../node_modules/.pnpm/@supabase+postgrest-js@2.120.0/node_modules/@supabase/postgrest-js/dist/index.mjs
@@ -38930,12 +50974,12 @@ var PostgrestError = class extends Error {
   * })
   * ```
   */
-  constructor(context) {
-    super(context.message);
+  constructor(context2) {
+    super(context2.message);
     this.name = "PostgrestError";
-    this.details = context.details;
-    this.hint = context.hint;
-    this.code = context.code;
+    this.details = context2.details;
+    this.hint = context2.hint;
+    this.code = context2.code;
   }
   toJSON() {
     return {
@@ -39007,18 +51051,18 @@ function _objectSpread2(e) {
   return e;
 }
 function sleep(ms, signal) {
-  return new Promise((resolve) => {
+  return new Promise((resolve2) => {
     if (signal === null || signal === void 0 ? void 0 : signal.aborted) {
-      resolve();
+      resolve2();
       return;
     }
     const id = setTimeout(() => {
       signal === null || signal === void 0 || signal.removeEventListener("abort", onAbort);
-      resolve();
+      resolve2();
     }, ms);
     function onAbort() {
       clearTimeout(id);
-      resolve();
+      resolve2();
     }
     signal === null || signal === void 0 || signal.addEventListener("abort", onAbort);
   });
@@ -39029,38 +51073,38 @@ function shouldRetry(method, status, attemptCount, retryEnabled) {
   if (!RETRYABLE_STATUS_CODES.includes(status)) return false;
   return true;
 }
-async function fetchWithRetry(fetchImpl, url2, request, retryEnabled) {
+async function fetchWithRetry(fetchImpl, url2, request2, retryEnabled) {
   let attemptCount = 0;
   while (true) {
-    const headers = _objectSpread2({}, request.headers);
+    const headers = _objectSpread2({}, request2.headers);
     if (attemptCount > 0) headers["X-Retry-Count"] = String(attemptCount);
     let res;
     try {
       res = await fetchImpl(url2, {
-        method: request.method,
+        method: request2.method,
         headers,
-        body: request.body,
-        signal: request.signal
+        body: request2.body,
+        signal: request2.signal
       });
     } catch (fetchError) {
       var _request$signal;
-      if ((fetchError === null || fetchError === void 0 ? void 0 : fetchError.name) === "AbortError" || (fetchError === null || fetchError === void 0 ? void 0 : fetchError.code) === "ABORT_ERR" || (fetchError === null || fetchError === void 0 ? void 0 : fetchError.name) === "TimeoutError" && ((_request$signal = request.signal) === null || _request$signal === void 0 ? void 0 : _request$signal.aborted)) throw fetchError;
-      if (!RETRYABLE_METHODS.includes(request.method)) throw fetchError;
+      if ((fetchError === null || fetchError === void 0 ? void 0 : fetchError.name) === "AbortError" || (fetchError === null || fetchError === void 0 ? void 0 : fetchError.code) === "ABORT_ERR" || (fetchError === null || fetchError === void 0 ? void 0 : fetchError.name) === "TimeoutError" && ((_request$signal = request2.signal) === null || _request$signal === void 0 ? void 0 : _request$signal.aborted)) throw fetchError;
+      if (!RETRYABLE_METHODS.includes(request2.method)) throw fetchError;
       if (retryEnabled && attemptCount < DEFAULT_MAX_RETRIES) {
         const delay = getRetryDelay(attemptCount);
         attemptCount++;
-        await sleep(delay, request.signal);
+        await sleep(delay, request2.signal);
         continue;
       }
       throw fetchError;
     }
-    if (shouldRetry(request.method, res.status, attemptCount, retryEnabled)) {
+    if (shouldRetry(request2.method, res.status, attemptCount, retryEnabled)) {
       var _res$headers$get, _res$headers;
       const retryAfterHeader = (_res$headers$get = (_res$headers = res.headers) === null || _res$headers === void 0 ? void 0 : _res$headers.get("Retry-After")) !== null && _res$headers$get !== void 0 ? _res$headers$get : null;
       const delay = retryAfterHeader !== null ? Math.max(0, parseInt(retryAfterHeader, 10) || 0) * 1e3 : getRetryDelay(attemptCount);
       await res.text();
       attemptCount++;
-      await sleep(delay, request.signal);
+      await sleep(delay, request2.signal);
       continue;
     }
     return res;
@@ -39300,7 +51344,7 @@ ${cause.stack}`;
   */
   async processResponse(res) {
     var _this2 = this;
-    let error62 = null;
+    let error63 = null;
     let data = null;
     let count = null;
     let status = res.status;
@@ -39316,7 +51360,7 @@ ${cause.stack}`;
         else try {
           data = JSON.parse(body);
         } catch (_unused) {
-          error62 = { message: body };
+          error63 = { message: body };
           data = null;
           if (_this2.shouldThrowOnError) throw new PostgrestError({
             message: body,
@@ -39330,7 +51374,7 @@ ${cause.stack}`;
       const contentRange = (_res$headers$get = res.headers.get("content-range")) === null || _res$headers$get === void 0 ? void 0 : _res$headers$get.split("/");
       if (countHeader && contentRange && contentRange.length > 1) count = parseInt(contentRange[1]);
       if (_this2.isMaybeSingle && Array.isArray(data)) if (data.length > 1) {
-        error62 = {
+        error63 = {
           code: "PGRST116",
           details: `Results contain ${data.length} rows, application/vnd.pgrst.object+json requires 1 row`,
           hint: null,
@@ -39342,17 +51386,17 @@ ${cause.stack}`;
         statusText = "Not Acceptable";
         if (_this2.shouldThrowOnError) {
           var _error$hint;
-          throw new PostgrestError(_objectSpread2(_objectSpread2({}, error62), {}, { hint: (_error$hint = error62.hint) !== null && _error$hint !== void 0 ? _error$hint : "" }));
+          throw new PostgrestError(_objectSpread2(_objectSpread2({}, error63), {}, { hint: (_error$hint = error63.hint) !== null && _error$hint !== void 0 ? _error$hint : "" }));
         }
       } else if (data.length === 1) data = data[0];
       else data = null;
     } else {
       const body = await res.text();
       try {
-        error62 = JSON.parse(body);
-        if (Array.isArray(error62) && res.status === 404) {
+        error63 = JSON.parse(body);
+        if (Array.isArray(error63) && res.status === 404) {
           data = [];
-          error62 = null;
+          error63 = null;
           status = 200;
           statusText = "OK";
         }
@@ -39360,13 +51404,13 @@ ${cause.stack}`;
         if (res.status === 404 && body === "") {
           status = 204;
           statusText = "No Content";
-        } else error62 = { message: body };
+        } else error63 = { message: body };
       }
-      if (error62 && _this2.shouldThrowOnError) throw new PostgrestError(error62);
+      if (error63 && _this2.shouldThrowOnError) throw new PostgrestError(error63);
     }
     return {
-      success: error62 === null,
-      error: error62,
+      success: error63 === null,
+      error: error63,
       data,
       count,
       status,
@@ -39534,10 +51578,10 @@ var PostgrestTransformBuilder = class extends PostgrestBuilder {
   */
   select(columns) {
     let quoted = false;
-    const cleanedColumns = (columns !== null && columns !== void 0 ? columns : "*").split("").map((c) => {
-      if (/\s/.test(c) && !quoted) return "";
-      if (c === '"') quoted = !quoted;
-      return c;
+    const cleanedColumns = (columns !== null && columns !== void 0 ? columns : "*").split("").map((c5) => {
+      if (/\s/.test(c5) && !quoted) return "";
+      if (c5 === '"') quoted = !quoted;
+      return c5;
     }).join("");
     this.url.searchParams.set("select", cleanedColumns);
     this.headers.append("Prefer", "return=representation");
@@ -40213,7 +52257,7 @@ var PostgrestTransformBuilder = class extends PostgrestBuilder {
   * Execution Time: 0.119 ms
   * ```
   */
-  explain({ analyze = false, verbose = false, settings = false, buffers = false, wal = false, format = "text" } = {}) {
+  explain({ analyze = false, verbose = false, settings = false, buffers = false, wal = false, format: format2 = "text" } = {}) {
     var _this$headers$get;
     const options = [
       analyze ? "analyze" : null,
@@ -40223,8 +52267,8 @@ var PostgrestTransformBuilder = class extends PostgrestBuilder {
       wal ? "wal" : null
     ].filter(Boolean).join("|");
     const forMediatype = (_this$headers$get = this.headers.get("Accept")) !== null && _this$headers$get !== void 0 ? _this$headers$get : "application/json";
-    this.headers.set("Accept", `application/vnd.pgrst.plan+${format}; for="${forMediatype}"; options=${options};`);
-    if (format === "json") return this;
+    this.headers.set("Accept", `application/vnd.pgrst.plan+${format2}; for="${forMediatype}"; options=${options};`);
+    if (format2 === "json") return this;
     else return this;
   }
   /**
@@ -41698,10 +53742,10 @@ var PostgrestQueryBuilder = class {
     const { head: head2 = false, count } = options !== null && options !== void 0 ? options : {};
     const method = head2 ? "HEAD" : "GET";
     let quoted = false;
-    const cleanedColumns = (columns !== null && columns !== void 0 ? columns : "*").split("").map((c) => {
-      if (/\s/.test(c) && !quoted) return "";
-      if (c === '"') quoted = !quoted;
-      return c;
+    const cleanedColumns = (columns !== null && columns !== void 0 ? columns : "*").split("").map((c5) => {
+      if (/\s/.test(c5) && !quoted) return "";
+      if (c5 === '"') quoted = !quoted;
+      return c5;
     }).join("");
     const { url: url2, headers } = this.cloneRequestState();
     url2.searchParams.set("select", cleanedColumns);
@@ -42835,7 +54879,7 @@ var PostgrestClient = class PostgrestClient2 {
   }
 };
 
-// ../../node_modules/.pnpm/@supabase+supabase-js@2.120.0/node_modules/@supabase/supabase-js/dist/index.mjs
+// ../../node_modules/.pnpm/@supabase+supabase-js@2.120.0_@opentelemetry+api@1.10.0/node_modules/@supabase/supabase-js/dist/index.mjs
 var import_realtime_js = __toESM(require_main2(), 1);
 
 // ../../node_modules/.pnpm/iceberg-js@0.8.1/node_modules/iceberg-js/dist/index.mjs
@@ -42950,17 +54994,17 @@ var NamespaceOperations = class {
       path: `${this.prefix}/namespaces`,
       query
     });
-    return response.data.namespaces.map((ns) => ({ namespace: ns }));
+    return response.data.namespaces.map((ns2) => ({ namespace: ns2 }));
   }
   async createNamespace(id, metadata) {
-    const request = {
+    const request2 = {
       namespace: id.namespace,
       properties: metadata?.properties
     };
     const response = await this.client.request({
       method: "POST",
       path: `${this.prefix}/namespaces`,
-      body: request
+      body: request2
     });
     return response.data;
   }
@@ -42986,21 +55030,21 @@ var NamespaceOperations = class {
         path: `${this.prefix}/namespaces/${namespaceToPath(id.namespace)}`
       });
       return true;
-    } catch (error62) {
-      if (error62 instanceof IcebergError && error62.status === 404) {
+    } catch (error63) {
+      if (error63 instanceof IcebergError && error63.status === 404) {
         return false;
       }
-      throw error62;
+      throw error63;
     }
   }
   async createNamespaceIfNotExists(id, metadata) {
     try {
       return await this.createNamespace(id, metadata);
-    } catch (error62) {
-      if (error62 instanceof IcebergError && error62.status === 409) {
+    } catch (error63) {
+      if (error63 instanceof IcebergError && error63.status === 409) {
         return;
       }
-      throw error62;
+      throw error63;
     }
   }
 };
@@ -43020,7 +55064,7 @@ var TableOperations = class {
     });
     return response.data.identifiers;
   }
-  async createTable(namespace, request) {
+  async createTable(namespace, request2) {
     const headers = {};
     if (this.accessDelegation) {
       headers["X-Iceberg-Access-Delegation"] = this.accessDelegation;
@@ -43028,16 +55072,16 @@ var TableOperations = class {
     const response = await this.client.request({
       method: "POST",
       path: `${this.prefix}/namespaces/${namespaceToPath2(namespace.namespace)}/tables`,
-      body: request,
+      body: request2,
       headers
     });
     return response.data.metadata;
   }
-  async updateTable(id, request) {
+  async updateTable(id, request2) {
     const response = await this.client.request({
       method: "POST",
       path: `${this.prefix}/namespaces/${namespaceToPath2(id.namespace)}/tables/${id.name}`,
-      body: request
+      body: request2
     });
     return {
       "metadata-location": response.data["metadata-location"],
@@ -43075,21 +55119,21 @@ var TableOperations = class {
         headers
       });
       return true;
-    } catch (error62) {
-      if (error62 instanceof IcebergError && error62.status === 404) {
+    } catch (error63) {
+      if (error63 instanceof IcebergError && error63.status === 404) {
         return false;
       }
-      throw error62;
+      throw error63;
     }
   }
-  async createTableIfNotExists(namespace, request) {
+  async createTableIfNotExists(namespace, request2) {
     try {
-      return await this.createTable(namespace, request);
-    } catch (error62) {
-      if (error62 instanceof IcebergError && error62.status === 409) {
-        return await this.loadTable({ namespace: namespace.namespace, name: request.name });
+      return await this.createTable(namespace, request2);
+    } catch (error63) {
+      if (error63 instanceof IcebergError && error63.status === 409) {
+        return await this.loadTable({ namespace: namespace.namespace, name: request2.name });
       }
-      throw error62;
+      throw error63;
     }
   }
 };
@@ -43228,8 +55272,8 @@ var IcebergRestCatalog = class {
    * );
    * ```
    */
-  async createTable(namespace, request) {
-    return this.tableOps.createTable(namespace, request);
+  async createTable(namespace, request2) {
+    return this.tableOps.createTable(namespace, request2);
   }
   /**
    * Updates an existing table's metadata.
@@ -43252,8 +55296,8 @@ var IcebergRestCatalog = class {
    * console.log(response.metadata); // TableMetadata object
    * ```
    */
-  async updateTable(id, request) {
-    return this.tableOps.updateTable(id, request);
+  async updateTable(id, request2) {
+    return this.tableOps.updateTable(id, request2);
   }
   /**
    * Drops a table from the catalog.
@@ -43366,8 +55410,8 @@ var IcebergRestCatalog = class {
    * );
    * ```
    */
-  async createTableIfNotExists(namespace, request) {
-    return this.tableOps.createTableIfNotExists(namespace, request);
+  async createTableIfNotExists(namespace, request2) {
+    return this.tableOps.createTableIfNotExists(namespace, request2);
   }
 };
 
@@ -43441,8 +55485,8 @@ var StorageError = class extends Error {
     };
   }
 };
-function isStorageError(error62) {
-  return typeof error62 === "object" && error62 !== null && "__isStorageError" in error62;
+function isStorageError(error63) {
+  return typeof error63 === "object" && error63 !== null && "__isStorageError" in error63;
 }
 var StorageApiError = class extends StorageError {
   constructor(message, status, statusCode, namespace = "storage", code) {
@@ -43479,7 +55523,7 @@ var resolveFetch = (customFetch) => {
   if (customFetch) return (...args) => customFetch(...args);
   return (...args) => fetch(...args);
 };
-var isPlainObject2 = (value) => {
+var isPlainObject3 = (value) => {
   if (typeof value !== "object" || value === null) return false;
   const prototype = Object.getPrototypeOf(value);
   return (prototype === null || prototype === Object.prototype || Object.getPrototypeOf(prototype) === null) && !(Symbol.toStringTag in value) && !(Symbol.iterator in value);
@@ -43489,7 +55533,7 @@ var recursiveToCamel = (item) => {
   else if (typeof item === "function" || item !== Object(item)) return item;
   const result = {};
   Object.entries(item).forEach(([key, value]) => {
-    const newKey = key.replace(/([-_][a-z])/gi, (c) => c.toUpperCase().replace(/[-_]/g, ""));
+    const newKey = key.replace(/([-_][a-z])/gi, (c5) => c5.toUpperCase().replace(/[-_]/g, ""));
     result[newKey] = recursiveToCamel(value);
   });
   return result;
@@ -43516,9 +55560,9 @@ var _getErrorMessage = (err) => {
   }
   return JSON.stringify(err);
 };
-var handleError = async (error62, reject, options, namespace) => {
-  if (error62 !== null && typeof error62 === "object" && "json" in error62 && typeof error62.json === "function") {
-    const responseError = error62;
+var handleError = async (error63, reject, options, namespace) => {
+  if (error63 !== null && typeof error63 === "object" && "json" in error63 && typeof error63.json === "function") {
+    const responseError = error63;
     let status = parseInt(String(responseError.status), 10);
     if (!Number.isFinite(status)) status = 500;
     responseError.json().then((err) => {
@@ -43528,7 +55572,7 @@ var handleError = async (error62, reject, options, namespace) => {
       const statusCode = status + "";
       reject(new StorageApiError(responseError.statusText || `HTTP ${status} error`, status, statusCode, namespace));
     });
-  } else reject(new StorageUnknownError(_getErrorMessage(error62), error62, namespace));
+  } else reject(new StorageUnknownError(_getErrorMessage(error63), error63, namespace));
 };
 var _getRequestParams = (method, options, parameters, body) => {
   const params = {
@@ -43536,7 +55580,7 @@ var _getRequestParams = (method, options, parameters, body) => {
     headers: (options === null || options === void 0 ? void 0 : options.headers) || {}
   };
   if (method === "GET" || method === "HEAD" || !body) return _objectSpread22(_objectSpread22({}, params), parameters);
-  if (isPlainObject2(body)) {
+  if (isPlainObject3(body)) {
     var _contentType;
     const headers = (options === null || options === void 0 ? void 0 : options.headers) || {};
     let contentType2;
@@ -43548,7 +55592,7 @@ var _getRequestParams = (method, options, parameters, body) => {
   return _objectSpread22(_objectSpread22({}, params), parameters);
 };
 async function _handleRequest(fetcher, method, url2, options, parameters, body, namespace) {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve2, reject) => {
     fetcher(url2, _getRequestParams(method, options, parameters, body)).then((result) => {
       if (!result.ok) throw result;
       if (options === null || options === void 0 ? void 0 : options.noResolveJson) return result;
@@ -43558,7 +55602,7 @@ async function _handleRequest(fetcher, method, url2, options, parameters, body, 
         if (!contentType2 || !contentType2.includes("application/json")) return {};
       }
       return result.json();
-    }).then((data) => resolve(data)).catch((error62) => handleError(error62, reject, options, namespace));
+    }).then((data) => resolve2(data)).catch((error63) => handleError(error63, reject, options, namespace));
   });
 }
 function createFetchApi(namespace = "storage") {
@@ -43652,13 +55696,13 @@ var BaseApiClient = class {
         data: await operation(),
         error: null
       };
-    } catch (error62) {
-      if (_this.shouldThrowOnError) throw error62;
-      if (isStorageError(error62)) return {
+    } catch (error63) {
+      if (_this.shouldThrowOnError) throw error63;
+      if (isStorageError(error63)) return {
         data: null,
-        error: error62
+        error: error63
       };
-      throw error62;
+      throw error63;
     }
   }
 };
@@ -43691,13 +55735,13 @@ var StreamDownloadBuilder = class {
         data: (await _this.downloadFn()).body,
         error: null
       };
-    } catch (error62) {
-      if (_this.shouldThrowOnError) throw error62;
-      if (isStorageError(error62)) return {
+    } catch (error63) {
+      if (_this.shouldThrowOnError) throw error63;
+      if (isStorageError(error63)) return {
         data: null,
-        error: error62
+        error: error63
       };
-      throw error62;
+      throw error63;
     }
   }
 };
@@ -43733,13 +55777,13 @@ var BlobDownloadBuilder = class {
         data: await (await _this.downloadFn()).blob(),
         error: null
       };
-    } catch (error62) {
-      if (_this.shouldThrowOnError) throw error62;
-      if (isStorageError(error62)) return {
+    } catch (error63) {
+      if (_this.shouldThrowOnError) throw error63;
+      if (isStorageError(error63)) return {
         data: null,
-        error: error62
+        error: error63
       };
-      throw error62;
+      throw error63;
     }
   }
 };
@@ -44429,16 +56473,16 @@ var StorageFileApi = class extends BaseApiClient {
   * ```
   */
   async exists(path) {
-    const { error: error62 } = await this.info(path);
-    if (!error62) return {
+    const { error: error63 } = await this.info(path);
+    if (!error63) return {
       data: true,
       error: null
     };
-    if (error62 instanceof StorageApiError && (error62.code === "NoSuchKey" || error62.status === 404 && error62.code === void 0)) return {
+    if (error63 instanceof StorageApiError && (error63.code === "NoSuchKey" || error63.status === 404 && error63.code === void 0)) return {
       data: false,
-      error: error62
+      error: error63
     };
-    throw error62;
+    throw error63;
   }
   /**
   * A simple convenience function to get the URL for an asset in a public bucket. If you do not want to use this function, you can construct the public URL by concatenating the bucket URL with the path to the asset.
@@ -45654,11 +57698,11 @@ var StorageAnalyticsClient = class extends BaseApiClient {
             data: await value.apply(target, args),
             error: null
           };
-        } catch (error62) {
-          if (shouldThrowOnError) throw error62;
+        } catch (error63) {
+          if (shouldThrowOnError) throw error63;
           return {
             data: null,
-            error: error62
+            error: error63
           };
         }
       };
@@ -46377,10 +58421,10 @@ var StorageClient = class extends StorageBucketApi {
   }
 };
 
-// ../../node_modules/.pnpm/@supabase+supabase-js@2.120.0/node_modules/@supabase/supabase-js/dist/index.mjs
+// ../../node_modules/.pnpm/@supabase+supabase-js@2.120.0_@opentelemetry+api@1.10.0/node_modules/@supabase/supabase-js/dist/index.mjs
 var import_auth_js = __toESM(require_main3(), 1);
-__reExport(dist_exports, __toESM(require_main2(), 1));
-__reExport(dist_exports, __toESM(require_main3(), 1));
+__reExport(dist_exports2, __toESM(require_main2(), 1));
+__reExport(dist_exports2, __toESM(require_main3(), 1));
 var version3 = "2.120.0";
 function _typeof3(o) {
   "@babel/helpers - typeof";
@@ -46528,7 +58572,7 @@ function shouldPropagateToTarget(targetUrl, targets) {
   if (targetUrl instanceof URL) url2 = targetUrl;
   else try {
     url2 = new URL(targetUrl);
-  } catch (error62) {
+  } catch (error63) {
     return false;
   }
   for (const target of targets) try {
@@ -46539,17 +58583,17 @@ function shouldPropagateToTarget(targetUrl, targets) {
     } else if (typeof target === "function") {
       if (target(url2)) return true;
     }
-  } catch (error62) {
+  } catch (error63) {
     continue;
   }
   return false;
 }
-function matchStringTarget(hostname3, target) {
-  if (target === hostname3) return true;
+function matchStringTarget(hostname4, target) {
+  if (target === hostname4) return true;
   if (target.startsWith("*.")) {
     const domain2 = target.slice(2);
-    if (hostname3.endsWith(domain2)) {
-      if (hostname3 === domain2 || hostname3.endsWith("." + domain2)) return true;
+    if (hostname4.endsWith(domain2)) {
+      if (hostname4 === domain2 || hostname4.endsWith("." + domain2)) return true;
     }
   }
   return false;
@@ -46559,7 +58603,7 @@ function getDefaultPropagationTargets(supabaseUrl) {
   try {
     const url2 = new URL(supabaseUrl);
     targets.push(url2.hostname);
-  } catch (error62) {
+  } catch (error63) {
   }
   targets.push("*.supabase.co", "*.supabase.in");
   targets.push("localhost", "127.0.0.1", "[::1]");
@@ -46964,14 +59008,14 @@ var SupabaseClient = class {
     this.storageUrl = new URL("storage/v1", baseUrl);
     this.functionsUrl = new URL("functions/v1", baseUrl);
     const defaultStorageKey = `sb-${baseUrl.hostname.split(".")[0]}-auth-token`;
-    const DEFAULTS = {
+    const DEFAULTS2 = {
       db: DEFAULT_DB_OPTIONS,
       realtime: DEFAULT_REALTIME_OPTIONS,
       auth: _objectSpread23(_objectSpread23({}, DEFAULT_AUTH_OPTIONS), {}, { storageKey: defaultStorageKey }),
       global: DEFAULT_GLOBAL_OPTIONS,
       tracePropagation: DEFAULT_TRACE_PROPAGATION_OPTIONS
     };
-    const settings = applySettingDefaults(options !== null && options !== void 0 ? options : {}, DEFAULTS);
+    const settings = applySettingDefaults(options !== null && options !== void 0 ? options : {}, DEFAULTS2);
     this.settings = settings;
     this.storageKey = (_settings$auth$storag = settings.auth.storageKey) !== null && _settings$auth$storag !== void 0 ? _settings$auth$storag : "";
     this.headers = (_settings$global$head = settings.global.headers) !== null && _settings$global$head !== void 0 ? _settings$global$head : {};
@@ -47132,8 +59176,8 @@ var SupabaseClient = class {
   * supabase.removeChannel(myChannel)
   * ```
   */
-  removeChannel(channel) {
-    return this.realtime.removeChannel(channel);
+  removeChannel(channel3) {
+    return this.realtime.removeChannel(channel3);
   }
   /**
   * Unsubscribes and removes all Realtime channels from Realtime client.
@@ -47168,7 +59212,7 @@ var SupabaseClient = class {
     var _await$this$_getSessi;
     return (_await$this$_getSessi = await _this2._getSessionToken()) !== null && _await$this$_getSessi !== void 0 ? _await$this$_getSessi : _this2.supabaseKey;
   }
-  _initSupabaseAuthClient({ autoRefreshToken, persistSession, detectSessionInUrl, storage, userStorage, storageKey, flowType, lock, debug, throwOnError, experimental, lockAcquireTimeout, skipAutoInitialize }, headers, fetch$1) {
+  _initSupabaseAuthClient({ autoRefreshToken, persistSession, detectSessionInUrl, storage, userStorage, storageKey, flowType, lock, debug: debug3, throwOnError, experimental, lockAcquireTimeout, skipAutoInitialize }, headers, fetch$1) {
     const authHeaders = {
       Authorization: `Bearer ${this.supabaseKey}`,
       apikey: `${this.supabaseKey}`
@@ -47184,7 +59228,7 @@ var SupabaseClient = class {
       userStorage,
       flowType,
       lock,
-      debug,
+      debug: debug3,
       throwOnError,
       experimental,
       fetch: fetch$1,
@@ -47234,32 +59278,32 @@ function createSupabaseBackend(url2, publishableKey, secretKey) {
   const admin = createClient(url2, secretKey, opts);
   return {
     async conflicts(slug, phone, emailDomain2) {
-      const { data, error: error62 } = await admin.rpc("signup_conflicts", {
+      const { data, error: error63 } = await admin.rpc("signup_conflicts", {
         p_slug: slug,
         p_phone: phone,
         p_email_domain: emailDomain2
       });
-      if (error62) throw error62;
+      if (error63) throw error63;
       return data ?? [];
     },
     async signUp({ email: email3, password, fullName, captchaToken, redirectTo }) {
-      const { data, error: error62 } = await publicClient.auth.signUp({
+      const { data, error: error63 } = await publicClient.auth.signUp({
         email: email3,
         password,
         options: { captchaToken, emailRedirectTo: redirectTo, data: { full_name: fullName } }
       });
-      if (error62) {
-        if (error62.code === "captcha_failed") return { error: "captcha_failed" };
-        if (error62.status === 429) return { error: "rate_limited" };
-        if (error62.code === "user_already_exists" || error62.code === "email_exists")
+      if (error63) {
+        if (error63.code === "captcha_failed") return { error: "captcha_failed" };
+        if (error63.status === 429) return { error: "rate_limited" };
+        if (error63.code === "user_already_exists" || error63.code === "email_exists")
           return { error: "email_taken" };
-        throw error62;
+        throw error63;
       }
       if (!data.user || data.user.identities?.length === 0) return { error: "email_taken" };
       return { userId: data.user.id };
     },
     async createTenant(t) {
-      const { error: error62 } = await admin.rpc("create_tenant_signup", {
+      const { error: error63 } = await admin.rpc("create_tenant_signup", {
         p_owner_user_id: t.userId,
         p_company_name: t.companyName,
         p_slug: t.slug,
@@ -47273,11 +59317,11 @@ function createSupabaseBackend(url2, publishableKey, secretKey) {
         p_terms_version: t.termsVersion,
         p_marketing_consent: t.marketingConsent
       });
-      if (error62) throw error62;
+      if (error63) throw error63;
     },
     async deleteUser(userId) {
-      const { error: error62 } = await admin.auth.admin.deleteUser(userId);
-      if (error62) throw error62;
+      const { error: error63 } = await admin.auth.admin.deleteUser(userId);
+      if (error63) throw error63;
     }
   };
 }
@@ -47290,8 +59334,8 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
   });
   return {
     async tenantName(slug) {
-      const { data, error: error62 } = await admin.from("tenants").select("name").eq("slug", slug).not("status", "in", "(anonymization_ready,anonymized)").maybeSingle();
-      if (error62) throw error62;
+      const { data, error: error63 } = await admin.from("tenants").select("name").eq("slug", slug).not("status", "in", "(anonymization_ready,anonymized)").maybeSingle();
+      if (error63) throw error63;
       if (data) return data.name;
       const old = await admin.from("tenant_old_slugs").select("tenant:tenants!inner(name, status)").eq("slug", slug).gt("redirects_until", (/* @__PURE__ */ new Date()).toISOString()).maybeSingle();
       if (old.error) throw old.error;
@@ -47299,13 +59343,13 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
       return tenant && !["anonymization_ready", "anonymized"].includes(tenant.status) ? tenant.name : null;
     },
     async lockedUntil(email3) {
-      const { data, error: error62 } = await admin.rpc("login_locked_until", { p_email: email3 });
-      if (error62) throw error62;
+      const { data, error: error63 } = await admin.rpc("login_locked_until", { p_email: email3 });
+      if (error63) throw error63;
       return data ? new Date(data) : null;
     },
     async recordFailure(email3) {
-      const { data, error: error62 } = await admin.rpc("login_failed", { p_email: email3 }).single();
-      if (error62) throw error62;
+      const { data, error: error63 } = await admin.rpc("login_failed", { p_email: email3 }).single();
+      if (error63) throw error63;
       const row = data;
       return {
         lockedUntil: row.locked_until ? new Date(row.locked_until) : null,
@@ -47313,20 +59357,20 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
       };
     },
     async recordSuccess(email3) {
-      const { error: error62 } = await admin.rpc("login_succeeded", { p_email: email3 });
-      if (error62) throw error62;
+      const { error: error63 } = await admin.rpc("login_succeeded", { p_email: email3 });
+      if (error63) throw error63;
     },
     async signIn({ email: email3, phone, password, captchaToken }) {
       const options = { captchaToken };
-      const { data, error: error62 } = await publicClient().auth.signInWithPassword(
+      const { data, error: error63 } = await publicClient().auth.signInWithPassword(
         email3 ? { email: email3, password, options } : { phone, password, options }
       );
-      if (error62) {
-        if (error62.code === "captcha_failed") return { error: "captcha_failed" };
-        if (error62.code === "email_not_confirmed") return { error: "email_not_confirmed" };
-        if (error62.code === "invalid_credentials") return { error: "invalid_credentials" };
-        if (error62.status === 429) return { error: "rate_limited" };
-        throw error62;
+      if (error63) {
+        if (error63.code === "captcha_failed") return { error: "captcha_failed" };
+        if (error63.code === "email_not_confirmed") return { error: "email_not_confirmed" };
+        if (error63.code === "invalid_credentials") return { error: "invalid_credentials" };
+        if (error63.status === 429) return { error: "rate_limited" };
+        throw error63;
       }
       return {
         userId: data.user.id,
@@ -47335,27 +59379,27 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
       };
     },
     async verifyTempCode({ email: email3, phone, codeHash, ticketHash }) {
-      const { data, error: error62 } = await admin.rpc("verify_temp_code", {
+      const { data, error: error63 } = await admin.rpc("verify_temp_code", {
         p_email: email3 ?? null,
         p_phone: phone ?? null,
         p_code_hash: codeHash,
         p_ticket_hash: ticketHash
       });
-      if (error62) throw error62;
+      if (error63) throw error63;
       return data;
     },
     async ticketUser(ticketHash) {
-      const { data, error: error62 } = await admin.rpc("temp_code_ticket_user", {
+      const { data, error: error63 } = await admin.rpc("temp_code_ticket_user", {
         p_ticket_hash: ticketHash
       });
-      if (error62) throw error62;
+      if (error63) throw error63;
       return data ?? null;
     },
     async setPassword(userId, password) {
-      const { error: error62 } = await admin.auth.admin.updateUserById(userId, { password });
-      if (!error62) return "ok";
-      if (error62.code === "weak_password" || error62.status === 422) return "weak_password";
-      throw error62;
+      const { error: error63 } = await admin.auth.admin.updateUserById(userId, { password });
+      if (!error63) return "ok";
+      if (error63.code === "weak_password" || error63.status === 422) return "weak_password";
+      throw error63;
     },
     async setOwnPassword(accessToken, password) {
       const res = await fetch(`${url2}/auth/v1/user`, {
@@ -47376,50 +59420,50 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
       throw new Error(`change password: HTTP ${res.status}`);
     },
     async hasMobileCard(userId) {
-      const { data, error: error62 } = await admin.from("employees").select("id").eq("user_id", userId).neq("status", "left").limit(1);
-      if (error62) throw error62;
+      const { data, error: error63 } = await admin.from("employees").select("id").eq("user_id", userId).neq("status", "left").limit(1);
+      if (error63) throw error63;
       return data.length > 0;
     },
     async resetPasswordCode(phone, codeHash) {
-      const { data, error: error62 } = await admin.rpc("reset_code_by_phone", { p_phone: phone, p_code_hash: codeHash }).maybeSingle();
-      if (error62) throw error62;
+      const { data, error: error63 } = await admin.rpc("reset_code_by_phone", { p_phone: phone, p_code_hash: codeHash }).maybeSingle();
+      if (error63) throw error63;
       return data ? { userId: data.user_id, phone: data.phone, tenantName: data.tenant_name } : null;
     },
     async resendTempCode(phone, codeHash) {
-      const { data, error: error62 } = await admin.rpc("resend_temp_code", { p_phone: phone, p_code_hash: codeHash }).maybeSingle();
-      if (error62) throw error62;
+      const { data, error: error63 } = await admin.rpc("resend_temp_code", { p_phone: phone, p_code_hash: codeHash }).maybeSingle();
+      if (error63) throw error63;
       return data ? { userId: data.user_id, phone: data.phone, tenantName: data.tenant_name } : null;
     },
     async markNotified(userId, err, smsOrderId) {
-      const { error: error62 } = await admin.rpc("mark_temp_code_notified", {
+      const { error: error63 } = await admin.rpc("mark_temp_code_notified", {
         p_user_id: userId,
         p_error: err,
         p_sms_order_id: smsOrderId ?? null
       });
-      if (error62) throw error62;
+      if (error63) throw error63;
     },
     async finishTempCode(userId) {
-      const { error: error62 } = await admin.rpc("finish_temp_code", { p_user_id: userId });
-      if (error62) throw error62;
+      const { error: error63 } = await admin.rpc("finish_temp_code", { p_user_id: userId });
+      if (error63) throw error63;
     },
     async hasPanel(accessToken) {
       const client = publicClient(accessToken);
-      const { data, error: error62 } = await client.from("tenants").select("slug");
-      if (error62) throw error62;
+      const { data, error: error63 } = await client.from("tenants").select("slug");
+      if (error63) throw error63;
       const checks = await Promise.all(
         data.map((t) => client.rpc("panel_access", { p_slug: t.slug }).maybeSingle())
       );
-      for (const c of checks) if (c.error) throw c.error;
-      return checks.some((c) => c.data);
+      for (const c5 of checks) if (c5.error) throw c5.error;
+      return checks.some((c5) => c5.data);
     },
     async hqAccess(accessToken) {
-      const { data, error: error62 } = await publicClient(accessToken).from("hq_staff").select("user_id").maybeSingle();
-      if (error62) throw error62;
+      const { data, error: error63 } = await publicClient(accessToken).from("hq_staff").select("user_id").maybeSingle();
+      if (error63) throw error63;
       return data !== null;
     },
     async sessionUser(accessToken) {
-      const { data, error: error62 } = await admin.auth.getUser(accessToken);
-      if (error62 || !data.user) return null;
+      const { data, error: error63 } = await admin.auth.getUser(accessToken);
+      if (error63 || !data.user) return null;
       return {
         userId: data.user.id,
         email: data.user.email ?? null,
@@ -47427,18 +59471,18 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
       };
     },
     async signOut(accessToken) {
-      const { error: error62 } = await admin.auth.admin.signOut(accessToken, "local");
-      if (error62) throw error62;
+      const { error: error63 } = await admin.auth.admin.signOut(accessToken, "local");
+      if (error63) throw error63;
     },
     async recover({ email: email3, captchaToken, redirectTo }) {
-      const { error: error62 } = await publicClient().auth.resetPasswordForEmail(email3, {
+      const { error: error63 } = await publicClient().auth.resetPasswordForEmail(email3, {
         captchaToken,
         redirectTo
       });
-      if (!error62) return "ok";
-      if (error62.code === "captcha_failed") return "captcha_failed";
-      if (error62.status === 429) return "rate_limited";
-      throw error62;
+      if (!error63) return "ok";
+      if (error63.code === "captcha_failed") return "captcha_failed";
+      if (error63.status === 429) return "rate_limited";
+      throw error63;
     }
   };
 }
@@ -47447,19 +59491,19 @@ function createSupabaseHqStaffBackend(url2, publishableKey, secretKey) {
   const admin = createClient(url2, secretKey, opts);
   return {
     async findUser(email3) {
-      const { data, error: error62 } = await admin.from("user_profiles").select("user_id, activated").eq("email", email3).maybeSingle();
-      if (error62) throw error62;
+      const { data, error: error63 } = await admin.from("user_profiles").select("user_id, activated").eq("email", email3).maybeSingle();
+      if (error63) throw error63;
       return data ? { id: data.user_id, activated: data.activated } : null;
     },
     async inviteUser({ email: email3, fullName, redirectTo }) {
-      const { data, error: error62 } = await admin.auth.admin.inviteUserByEmail(email3, {
+      const { data, error: error63 } = await admin.auth.admin.inviteUserByEmail(email3, {
         data: { full_name: fullName },
         redirectTo
       });
-      if (!error62) return { userId: data.user.id };
-      if (error62.status === 429) return { error: "rate_limited" };
-      if (error62.code === "email_exists" || error62.status === 422) return { error: "email_exists" };
-      throw error62;
+      if (!error63) return { userId: data.user.id };
+      if (error63.status === 429) return { error: "rate_limited" };
+      if (error63.code === "email_exists" || error63.status === 422) return { error: "email_exists" };
+      throw error63;
     },
     async inviterId(accessToken, roleIds) {
       const { data: auth, error: authError } = await admin.auth.getUser(accessToken);
@@ -47468,22 +59512,22 @@ function createSupabaseHqStaffBackend(url2, publishableKey, secretKey) {
         ...opts,
         global: { headers: { Authorization: `Bearer ${accessToken}` } }
       });
-      const { data, error: error62 } = await asUser.rpc("hq_invite_check", { p_role_ids: roleIds });
-      if (error62) throw error62;
+      const { data, error: error63 } = await asUser.rpc("hq_invite_check", { p_role_ids: roleIds });
+      if (error63) throw error63;
       return data === true ? auth.user.id : null;
     },
     async addStaff(userId, roleIds, actorId) {
-      const { data, error: error62 } = await admin.rpc("add_hq_staff", {
+      const { data, error: error63 } = await admin.rpc("add_hq_staff", {
         p_user_id: userId,
         p_role_ids: roleIds,
         p_actor: actorId
       });
-      if (error62) throw error62;
+      if (error63) throw error63;
       return data;
     }
   };
 }
-function planColumns(p) {
+function planColumns(p2) {
   const map2 = {
     name: "name",
     description: "description",
@@ -47504,7 +59548,7 @@ function planColumns(p) {
     polarYearlyProductId: "polar_yearly_product_id"
   };
   return Object.fromEntries(
-    Object.entries(p).filter(([k, v]) => k in map2 && v !== void 0).map(([k, v]) => [map2[k], v])
+    Object.entries(p2).filter(([k, v]) => k in map2 && v !== void 0).map(([k, v]) => [map2[k], v])
   );
 }
 function createSupabaseHqPermissionCheck(url2, publishableKey) {
@@ -47513,8 +59557,8 @@ function createSupabaseHqPermissionCheck(url2, publishableKey) {
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: `Bearer ${accessToken}` } }
     });
-    const { data, error: error62 } = await asUser.rpc("my_hq_permissions");
-    return !error62 && (data ?? []).includes(key);
+    const { data, error: error63 } = await asUser.rpc("my_hq_permissions");
+    return !error63 && (data ?? []).includes(key);
   };
 }
 function createSupabasePlansBackend(url2, publishableKey, secretKey) {
@@ -47526,15 +59570,15 @@ function createSupabasePlansBackend(url2, publishableKey, secretKey) {
         ...opts,
         global: { headers: { Authorization: `Bearer ${accessToken}` } }
       });
-      const { data, error: error62 } = await asUser.rpc("my_hq_permissions");
-      if (error62) return false;
+      const { data, error: error63 } = await asUser.rpc("my_hq_permissions");
+      if (error63) return false;
       return (data ?? []).includes("hq.plans.manage");
     },
     async get(id) {
-      const { data, error: error62 } = await admin.from("plans").select("*").eq("id", id).maybeSingle();
-      if (error62) {
-        if (error62.code === "22P02") return null;
-        throw error62;
+      const { data, error: error63 } = await admin.from("plans").select("*").eq("id", id).maybeSingle();
+      if (error63) {
+        if (error63.code === "22P02") return null;
+        throw error63;
       }
       if (!data) return null;
       const r = data;
@@ -47545,20 +59589,20 @@ function createSupabasePlansBackend(url2, publishableKey, secretKey) {
       };
     },
     async insert(plan) {
-      const { data, error: error62 } = await admin.from("plans").insert(planColumns(plan)).select("id").single();
-      if (error62?.code === "23505") return { error: "duplicate" };
-      if (error62) throw error62;
+      const { data, error: error63 } = await admin.from("plans").insert(planColumns(plan)).select("id").single();
+      if (error63?.code === "23505") return { error: "duplicate" };
+      if (error63) throw error63;
       return { id: data.id };
     },
     async update(id, patch) {
-      const { error: error62 } = await admin.from("plans").update({ ...planColumns(patch), updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", id);
-      if (error62?.code === "23505") return { error: "duplicate" };
-      if (error62) throw error62;
+      const { error: error63 } = await admin.from("plans").update({ ...planColumns(patch), updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", id);
+      if (error63?.code === "23505") return { error: "duplicate" };
+      if (error63) throw error63;
       return { ok: true };
     },
     async remove(id) {
-      const { error: error62 } = await admin.from("plans").delete().eq("id", id);
-      if (error62) throw error62;
+      const { error: error63 } = await admin.from("plans").delete().eq("id", id);
+      if (error63) throw error63;
     }
   };
 }
@@ -47571,13 +59615,13 @@ function createSupabaseBillingBackend(url2, secretKey) {
     async owner(accessToken, slug) {
       const { data: auth, error: authError } = await admin.auth.getUser(accessToken);
       if (authError || !auth.user) return null;
-      const { data, error: error62 } = await admin.from("tenants").select("id").eq("slug", slug).eq("owner_user_id", auth.user.id).maybeSingle();
-      if (error62) throw error62;
+      const { data, error: error63 } = await admin.from("tenants").select("id").eq("slug", slug).eq("owner_user_id", auth.user.id).maybeSingle();
+      if (error63) throw error63;
       return data ? { tenantId: data.id } : null;
     },
     async plan(id) {
-      const { data, error: error62 } = await admin.from("plans").select("polar_monthly_product_id, polar_yearly_product_id, min_seats").eq("id", id).eq("is_active", true).maybeSingle();
-      if (error62) throw error62;
+      const { data, error: error63 } = await admin.from("plans").select("polar_monthly_product_id, polar_yearly_product_id, min_seats").eq("id", id).eq("is_active", true).maybeSingle();
+      if (error63) throw error63;
       if (!data?.polar_monthly_product_id || !data.polar_yearly_product_id) return null;
       return {
         monthlyProductId: data.polar_monthly_product_id,
@@ -47586,17 +59630,17 @@ function createSupabaseBillingBackend(url2, secretKey) {
       };
     },
     async canStartCheckout(tenantId) {
-      const { data, error: error62 } = await admin.from("tenant_subscriptions").select("status").eq("tenant_id", tenantId).maybeSingle();
-      if (error62) throw error62;
+      const { data, error: error63 } = await admin.from("tenant_subscriptions").select("status").eq("tenant_id", tenantId).maybeSingle();
+      if (error63) throw error63;
       return !data || ENDED.includes(data.status);
     },
     async subscriptionId(tenantId) {
-      const { data, error: error62 } = await admin.from("tenant_subscriptions").select("polar_subscription_id").eq("tenant_id", tenantId).maybeSingle();
-      if (error62) throw error62;
+      const { data, error: error63 } = await admin.from("tenant_subscriptions").select("polar_subscription_id").eq("tenant_id", tenantId).maybeSingle();
+      if (error63) throw error63;
       return data?.polar_subscription_id ?? null;
     },
     async applySubscription(s) {
-      const { data, error: error62 } = await admin.rpc("apply_polar_subscription", {
+      const { data, error: error63 } = await admin.rpc("apply_polar_subscription", {
         p_tenant_id: s.tenantId,
         p_subscription_id: s.subscriptionId,
         p_product_id: s.productId,
@@ -47606,11 +59650,11 @@ function createSupabaseBillingBackend(url2, secretKey) {
         p_cancel_at_period_end: s.cancelAtPeriodEnd,
         p_modified_at: s.modifiedAt
       });
-      if (error62?.code === "P0002" || error62?.code === "22P02") {
-        console.warn("polar webhook: ignored", error62.message);
+      if (error63?.code === "P0002" || error63?.code === "22P02") {
+        console.warn("polar webhook: ignored", error63.message);
         return false;
       }
-      if (error62) throw error62;
+      if (error63) throw error63;
       return data;
     }
   };
@@ -47621,8 +59665,8 @@ function createSupabaseLifecycleBackend(url2, secretKey) {
   });
   return {
     async claim() {
-      const { data, error: error62 } = await admin.rpc("claim_tenant_notices");
-      if (error62) throw error62;
+      const { data, error: error63 } = await admin.rpc("claim_tenant_notices");
+      if (error63) throw error63;
       return (data ?? []).map((r) => ({
         tenantId: r.tenant_id,
         tenantName: r.tenant_name,
@@ -47635,19 +59679,19 @@ function createSupabaseLifecycleBackend(url2, secretKey) {
       }));
     },
     async release(n) {
-      const { error: error62 } = await admin.rpc("release_tenant_notice", {
+      const { error: error63 } = await admin.rpc("release_tenant_notice", {
         p_tenant_id: n.tenantId,
         p_kind: n.kind,
         p_ref: n.ref,
         p_day: n.day
       });
-      if (error62) throw error62;
+      if (error63) throw error63;
     },
     async removeAnonymizedFiles() {
       let removed = 0;
       for (let round = 0; round < 20; round++) {
-        const { data, error: error62 } = await admin.rpc("anonymized_tenant_files");
-        if (error62) throw error62;
+        const { data, error: error63 } = await admin.rpc("anonymized_tenant_files");
+        if (error63) throw error63;
         const files = data ?? [];
         if (files.length === 0) break;
         for (const bucket of new Set(files.map((f) => f.bucket_id))) {
@@ -47661,8 +59705,8 @@ function createSupabaseLifecycleBackend(url2, secretKey) {
       return removed;
     },
     async seatDrift() {
-      const { data, error: error62 } = await admin.rpc("seat_drift");
-      if (error62) throw error62;
+      const { data, error: error63 } = await admin.rpc("seat_drift");
+      if (error63) throw error63;
       return (data ?? []).map((r) => ({
         tenantId: r.tenant_id,
         subscriptionId: r.polar_subscription_id,
@@ -47670,13 +59714,13 @@ function createSupabaseLifecycleBackend(url2, secretKey) {
       }));
     },
     async rateDays(since) {
-      const { data, error: error62 } = await admin.from("exchange_rates").select("day").gte("day", since);
-      if (error62) throw error62;
+      const { data, error: error63 } = await admin.from("exchange_rates").select("day").gte("day", since);
+      if (error63) throw error63;
       return (data ?? []).map((r) => r.day);
     },
     async saveRates(day3, rates) {
-      const { error: error62 } = await admin.from("exchange_rates").upsert({ day: day3, rates });
-      if (error62) throw error62;
+      const { error: error63 } = await admin.from("exchange_rates").upsert({ day: day3, rates });
+      if (error63) throw error63;
     }
   };
 }
@@ -47691,18 +59735,18 @@ function createSupabaseAccountsBackend(url2, publishableKey, secretKey) {
         ...opts,
         global: { headers: { Authorization: `Bearer ${accessToken}` } }
       });
-      const { data, error: error62 } = await asUser.rpc("account_check", { p_slug: slug }).maybeSingle();
-      if (error62) throw error62;
+      const { data, error: error63 } = await asUser.rpc("account_check", { p_slug: slug }).maybeSingle();
+      if (error63) throw error63;
       if (!data) return null;
       return { actorId: auth.user.id, tenantId: data.tenant_id, tenantName: data.tenant_name };
     },
     async resolveAccount(email3, phone) {
-      const { data, error: error62 } = await admin.rpc("resolve_account", { p_email: email3, p_phone: phone }).single();
-      if (error62) throw error62;
+      const { data, error: error63 } = await admin.rpc("resolve_account", { p_email: email3, p_phone: phone }).single();
+      if (error63) throw error63;
       return { result: data.result, userId: data.user_id };
     },
     async createUser({ email: email3, phone, fullName }) {
-      const { data, error: error62 } = await admin.auth.admin.createUser({
+      const { data, error: error63 } = await admin.auth.admin.createUser({
         ...email3 ? { email: email3, email_confirm: true } : {},
         phone,
         phone_confirm: true,
@@ -47710,17 +59754,17 @@ function createSupabaseAccountsBackend(url2, publishableKey, secretKey) {
         password: randomBytes2(48).toString("base64url"),
         user_metadata: { full_name: fullName }
       });
-      if (!error62) return data.user.id;
-      if (error62.code === "email_exists" || error62.code === "phone_exists" || error62.status === 422)
+      if (!error63) return data.user.id;
+      if (error63.code === "email_exists" || error63.code === "phone_exists" || error63.status === 422)
         return null;
-      throw error62;
+      throw error63;
     },
     async deleteUser(userId) {
-      const { error: error62 } = await admin.auth.admin.deleteUser(userId);
-      if (error62) throw error62;
+      const { error: error63 } = await admin.auth.admin.deleteUser(userId);
+      if (error63) throw error63;
     },
     async createCard(i) {
-      const { data, error: error62 } = await admin.rpc("create_employee_account", {
+      const { data, error: error63 } = await admin.rpc("create_employee_account", {
         p_actor: i.actorId,
         p_tenant_id: i.tenantId,
         p_user_id: i.userId,
@@ -47728,17 +59772,17 @@ function createSupabaseAccountsBackend(url2, publishableKey, secretKey) {
         p_employee: i.employee,
         p_personal: i.personal
       });
-      if (error62) return { error: { code: error62.code ?? "unknown", message: error62.message } };
+      if (error63) return { error: { code: error63.code ?? "unknown", message: error63.message } };
       return { id: data };
     },
     async issueCode(actorId, tenantId, employeeId, codeHash) {
-      const { data, error: error62 } = await admin.rpc("issue_temp_code", {
+      const { data, error: error63 } = await admin.rpc("issue_temp_code", {
         p_actor: actorId,
         p_tenant_id: tenantId,
         p_employee_id: employeeId,
         p_code_hash: codeHash
       }).maybeSingle();
-      if (error62) throw error62;
+      if (error63) throw error63;
       if (!data) return null;
       return {
         userId: data.user_id,
@@ -47748,35 +59792,35 @@ function createSupabaseAccountsBackend(url2, publishableKey, secretKey) {
       };
     },
     async markNotified(userId, err, smsOrderId) {
-      const { error: error62 } = await admin.rpc("mark_temp_code_notified", {
+      const { error: error63 } = await admin.rpc("mark_temp_code_notified", {
         p_user_id: userId,
         p_error: err,
         p_sms_order_id: smsOrderId ?? null
       });
-      if (error62) throw error62;
+      if (error63) throw error63;
     },
     async setLoginPhone(actorId, tenantId, employeeId) {
-      const { data, error: error62 } = await admin.rpc("set_login_phone", {
+      const { data, error: error63 } = await admin.rpc("set_login_phone", {
         p_actor: actorId,
         p_tenant_id: tenantId,
         p_employee_id: employeeId
       });
-      if (error62) throw error62;
+      if (error63) throw error63;
       return data;
     },
     async recordSmsDelivery(orderId, status) {
-      const { error: error62 } = await admin.rpc("record_sms_delivery", {
+      const { error: error63 } = await admin.rpc("record_sms_delivery", {
         p_order_id: orderId,
         p_status: status
       });
-      if (error62) throw error62;
+      if (error63) throw error63;
     },
     async unnotified(actorId, tenantId) {
-      const { data, error: error62 } = await admin.rpc("unnotified_accounts", {
+      const { data, error: error63 } = await admin.rpc("unnotified_accounts", {
         p_actor: actorId,
         p_tenant_id: tenantId
       });
-      if (error62) throw error62;
+      if (error63) throw error63;
       return data ?? [];
     }
   };
@@ -47786,9 +59830,9 @@ function createSupabaseMobileBackend(url2, secretKey) {
     auth: { persistSession: false, autoRefreshToken: false }
   });
   return {
-    async versions(platform) {
-      const { data, error: error62 } = await admin.from("mobile_app_versions").select("min_version, latest_version, store_url").eq("platform", platform).maybeSingle();
-      if (error62) throw error62;
+    async versions(platform2) {
+      const { data, error: error63 } = await admin.from("mobile_app_versions").select("min_version, latest_version, store_url").eq("platform", platform2).maybeSingle();
+      if (error63) throw error63;
       return data ? {
         minVersion: data.min_version,
         latestVersion: data.latest_version,
@@ -47803,8 +59847,8 @@ function createSupabaseOutboxBackend(url2, secretKey) {
   });
   return {
     async claim(limit) {
-      const { data, error: error62 } = await admin.rpc("claim_outbox", { p_limit: limit });
-      if (error62) throw error62;
+      const { data, error: error63 } = await admin.rpc("claim_outbox", { p_limit: limit });
+      if (error63) throw error63;
       return (data ?? []).map((r) => ({
         id: r.id,
         channel: r.channel,
@@ -47828,26 +59872,26 @@ function createSupabaseOutboxBackend(url2, secretKey) {
         }
       }));
     },
-    async finish(id, error62, final) {
+    async finish(id, error63, final) {
       const { error: e } = await admin.rpc("finish_outbox", {
         p_id: id,
-        p_error: error62 ?? null,
+        p_error: error63 ?? null,
         p_final: final ?? false
       });
       if (e) throw e;
     },
     async link(id) {
       const token = randomBytes2(32).toString("base64url");
-      const { data, error: error62 } = await admin.rpc("create_approval_link", {
+      const { data, error: error63 } = await admin.rpc("create_approval_link", {
         p_outbox_id: id,
         p_hash: sha2563(token)
       });
-      if (error62) throw error62;
+      if (error63) throw error63;
       return data ? token : null;
     },
     async claimPush(limit) {
-      const { data, error: error62 } = await admin.rpc("claim_push", { p_limit: limit });
-      if (error62) throw error62;
+      const { data, error: error63 } = await admin.rpc("claim_push", { p_limit: limit });
+      if (error63) throw error63;
       return (data ?? []).map((r) => ({
         id: r.id,
         kind: r.kind,
@@ -47861,20 +59905,20 @@ function createSupabaseOutboxBackend(url2, secretKey) {
       }));
     },
     async dropToken(token) {
-      const { error: error62 } = await admin.rpc("drop_push_token", { p_token: token });
-      if (error62) throw error62;
+      const { error: error63 } = await admin.rpc("drop_push_token", { p_token: token });
+      if (error63) throw error63;
     }
   };
 }
-var sha2563 = (v) => createHash2("sha256").update(v).digest("hex");
+var sha2563 = (v) => createHash3("sha256").update(v).digest("hex");
 function createSupabaseApprovalLinkBackend(url2, secretKey) {
   const admin = createClient(url2, secretKey, {
     auth: { persistSession: false, autoRefreshToken: false }
   });
   return {
     async show(token) {
-      const { data, error: error62 } = await admin.rpc("approval_link_show", { p_hash: sha2563(token) });
-      if (error62) throw error62;
+      const { data, error: error63 } = await admin.rpc("approval_link_show", { p_hash: sha2563(token) });
+      if (error63) throw error63;
       const r = data?.[0];
       if (!r) return null;
       return {
@@ -47886,21 +59930,22 @@ function createSupabaseApprovalLinkBackend(url2, secretKey) {
       };
     },
     async decide(token, approve, comment) {
-      const { error: error62 } = await admin.rpc("approval_link_decide", {
+      const { error: error63 } = await admin.rpc("approval_link_decide", {
         p_hash: sha2563(token),
         p_approve: approve,
         p_comment: comment || null
       });
-      if (!error62) return;
-      if (error62.code === "42501") throw { code: "forbidden" };
-      if (error62.code === "22023") throw { message: error62.message };
-      throw error62;
+      if (!error63) return;
+      if (error63.code === "42501") throw { code: "forbidden" };
+      if (error63.code === "22023") throw { message: error63.message };
+      throw error63;
     }
   };
 }
 
 // src/index.ts
 var env = process.env;
+startErrorTracking(env.SENTRY_DSN);
 var supabaseReady = env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY && env.SUPABASE_SERVICE_ROLE_KEY;
 if (!supabaseReady) console.warn("Supabase env vars missing: /v1/signup and /v1/auth answer 503");
 if (!env.POLAR_ACCESS_TOKEN) console.warn("POLAR_ACCESS_TOKEN missing: /v1/hq/plans answers 503");
