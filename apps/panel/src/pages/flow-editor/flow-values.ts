@@ -295,7 +295,8 @@ function producers(def: FlowDef): Map<string, Producer[]> {
 
 /** Salary is dropped whenever the flow waits, so it must be read right before it is used. */
 function stillThere(def: FlowDef, reader: string, user: string): boolean {
-  if (def.nodes[reader]?.source !== "salary") return dominates(def, reader, user);
+  if (!dominates(def, reader, user)) return false;
+  if (def.nodes[reader]?.source !== "salary") return true;
   let at = def.nodes[reader]?.next;
   for (let i = 0; i < 200 && typeof at === "string"; i++) {
     if (at === user) return true;

@@ -136,7 +136,16 @@ function RulesForm({ def, id, onDef, names, lookups, n, set }: FormProps) {
     const node = r.def.nodes[id]!;
     let k = checks.length + 1;
     while (checks.some((x) => x.id === `S-${k}`)) k++;
-    const next: Check = { id: checks[i]?.id ?? `S-${k}`, ...c, ok: r.expr };
+    const old = checks[i];
+    // "detail" is the value the employee sees beside the rule; it only fits the condition it was written for.
+    const kept =
+      old && JSON.stringify(old.ok) === JSON.stringify(r.expr) ? { detail: old.detail } : {};
+    const next: Check = {
+      id: old?.id ?? `S-${k}`,
+      ...c,
+      ok: r.expr,
+      ...(kept.detail === undefined ? {} : kept),
+    };
     const list = i < checks.length ? checks.map((x, j) => (j === i ? next : x)) : [...checks, next];
     onDef(withNode(r.def, id, { ...node, checks: list }));
     setOpen(null);

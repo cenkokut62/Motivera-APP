@@ -9,7 +9,7 @@ import {
   refsIn,
   renameOption,
 } from "./expr";
-import type { FlowDef } from "./flow-model";
+import { type FlowDef, addNode } from "./flow-model";
 import { exitsOf, humanize, problemsOf, summaryOf, titlesOf } from "./flow-text";
 import { NO_LOOKUPS, namesOf, pickable, resolveFacts } from "./flow-values";
 
@@ -168,6 +168,25 @@ describe("flow in words", () => {
     const r = resolveFacts(d, "c", { op: "gt", args: [{ var: "fact:salary.net" }, 1] });
     expect(refsIn(r.expr)).toEqual(new Set(["secret.net_2"]));
     expect(r.def.nodes.a!.approved).toBe("read_1");
+  });
+
+  it("says so when a step added later cuts the salary off from the rule that needs it", () => {
+    const d: FlowDef = {
+      start: "s",
+      nodes: {
+        s: { type: "read", source: "salary", fields: { net: "net" }, next: "c" },
+        c: {
+          type: "condition",
+          branches: [{ when: { op: "gt", args: [{ var: "secret.net" }, 1] }, next: "e" }],
+          else: "e",
+        },
+        e: { type: "end", outcome: "approved" },
+      },
+    };
+    const problems = (x: FlowDef) => problemsOf(x, namesOf(x, []), titlesOf(x, NO_LOOKUPS));
+    expect(problems(d)).toEqual([]);
+    expect(problems(addNode(d, "approval", "s").def).some((p) => p.at === "c")).toBe(true);
+    expect(problems({ ...d, start: "c" }).some((p) => p.at === "c")).toBe(true);
   });
 
   it("flags a value that is not there yet, a missing link and an empty step", () => {

@@ -329,8 +329,7 @@ export function RuleEditDialog({
                   )}
                 </Field>
                 <p className="text-[0.8125rem] text-foreground-muted">
-                  Akışlar bu kuralı <span className="font-mono">{rule.code}</span> koduyla okur; kod
-                  değişmez.
+                  Bu kuralı kullanan akışlar yeni adı ve değeri kendiliğinden gösterir.
                 </p>
               </div>
             )}

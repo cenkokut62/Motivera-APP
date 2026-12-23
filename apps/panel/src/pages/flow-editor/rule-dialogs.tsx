@@ -147,6 +147,7 @@ export interface Check {
   label: string;
   ok: unknown;
   exception?: boolean;
+  detail?: unknown;
 }
 
 interface Preset {
