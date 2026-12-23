@@ -4,6 +4,7 @@ export * from "./tenant-slug";
 export * from "./tenant-profile";
 export * from "./auth";
 export * from "./email-templates";
+export * from "./error-event";
 export * from "./features";
 export * from "./plans";
 export * from "./sgk";

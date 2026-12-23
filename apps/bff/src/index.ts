@@ -1,5 +1,6 @@
 import { serve } from "@hono/node-server";
 import { createApp } from "./app";
+import { startErrorTracking } from "./error-tracking";
 import { createPusher } from "./push";
 import { createMailer } from "./mail";
 import { createPolar } from "./polar";
@@ -19,6 +20,7 @@ import {
 } from "./supabase-backend";
 
 const env = process.env;
+startErrorTracking(env.SENTRY_DSN);
 const supabaseReady =
   env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY && env.SUPABASE_SERVICE_ROLE_KEY;
 if (!supabaseReady) console.warn("Supabase env vars missing: /v1/signup and /v1/auth answer 503");
