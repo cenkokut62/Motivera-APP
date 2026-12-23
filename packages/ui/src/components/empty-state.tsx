@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { cn } from "../lib";
 
-export type IllustrationName = "people" | "search" | "roles" | "inbox" | "clear" | "firms" | "day";
+export type IllustrationName =
+  "people" | "search" | "roles" | "inbox" | "clear" | "firms" | "day" | "flow" | "form";
 
 // Slow float for one layer of each scene: it shows the area is alive, nothing more (MASTER §5).
 // Foreground layers lift off the backdrop with the brand-tinted shadow.
@@ -39,6 +40,101 @@ function Card({ x, y, w = 96, accent }: { x: number; y: number; w?: number; acce
 }
 
 const scenes: Record<IllustrationName, ReactNode> = {
+  // A request on its way: one step leads to two ends.
+  flow: (
+    <>
+      <Backdrop />
+      <path
+        d="M98 72h20c10 0 10-26 22-26h6M118 72c10 0 10 26 22 26h6"
+        className="stroke-border-strong/50"
+        strokeWidth="2"
+        strokeDasharray="4 4"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <g className={float}>
+        <rect
+          x="36"
+          y="52"
+          width="62"
+          height="40"
+          rx="11"
+          className="fill-background stroke-border/80"
+          strokeWidth="1"
+        />
+        <circle cx="54" cy="72" r="9" className="fill-tint" />
+        <rect x="69" y="65" width="20" height="5" rx="2.5" className="fill-foreground/70" />
+        <rect x="69" y="74" width="14" height="4" rx="2" className="fill-border-strong/35" />
+      </g>
+      <g className={floatLate}>
+        <rect
+          x="146"
+          y="28"
+          width="58"
+          height="36"
+          rx="11"
+          className="fill-background stroke-border/80"
+          strokeWidth="1"
+        />
+        <circle cx="163" cy="46" r="9" className="fill-primary" />
+        <path
+          d="M159 46l3 3 5.5-6"
+          className="stroke-on-primary"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+        <rect x="178" y="43.5" width="16" height="5" rx="2.5" className="fill-foreground/70" />
+        <rect
+          x="146"
+          y="80"
+          width="58"
+          height="36"
+          rx="11"
+          className="fill-background stroke-border/80"
+          strokeWidth="1"
+        />
+        <circle cx="163" cy="98" r="9" className="fill-border-strong/35" />
+        <rect x="178" y="95.5" width="16" height="5" rx="2.5" className="fill-border-strong/40" />
+      </g>
+    </>
+  ),
+  // A form being put together: one field is dropped into place.
+  form: (
+    <>
+      <Backdrop />
+      <g className={float}>
+        <rect
+          x="70"
+          y="18"
+          width="92"
+          height="100"
+          rx="13"
+          className="fill-background stroke-border/80"
+          strokeWidth="1"
+        />
+        <rect x="83" y="31" width="38" height="6" rx="3" className="fill-foreground/70" />
+        <rect x="83" y="46" width="66" height="14" rx="5" className="fill-border-strong/20" />
+        <rect
+          x="83"
+          y="67"
+          width="66"
+          height="14"
+          rx="5"
+          className="fill-none stroke-border-strong/50"
+          strokeWidth="1.5"
+          strokeDasharray="4 3"
+        />
+        <rect x="83" y="94" width="30" height="12" rx="6" className="fill-primary" />
+      </g>
+      <g className={floatLate}>
+        <rect x="120" y="70" width="72" height="22" rx="8" className="fill-tint" />
+        <circle cx="133" cy="81" r="5" className="fill-primary" />
+        <rect x="144" y="78.5" width="36" height="5" rx="2.5" className="fill-foreground/60" />
+      </g>
+    </>
+  ),
   // Everything done: a ticked list.
   clear: (
     <>

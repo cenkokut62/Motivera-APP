@@ -18,19 +18,35 @@ export interface FlowDef {
   start: string | null;
   nodes: Record<string, FlowNode>;
   form?: unknown;
-  /** Canvas positions; ignored by the engine. */
-  editor?: { positions: Record<string, { x: number; y: number }> };
+  /** Canvas positions and the names people gave (node id or value ref → name); ignored by the engine. */
+  editor?: { positions: Record<string, { x: number; y: number }>; names?: Record<string, string> };
 }
+
+/** What a flow without a version starts from: the manager decides, and both ends are there. */
+export const STARTER: FlowDef = {
+  start: "approval_1",
+  nodes: {
+    approval_1: {
+      type: "approval",
+      approvers: [{ kind: "manager" }],
+      quorum: "any",
+      approved: "end_1",
+      rejected: "end_2",
+    },
+    end_1: { type: "end", outcome: "approved" },
+    end_2: { type: "end", outcome: "rejected" },
+  },
+};
 
 export const NODE_LABEL: Record<NodeType, string> = {
   compute: "Hesapla",
-  condition: "Koşul",
+  condition: "Duruma göre ayır",
   wait: "Bekle",
   notify: "Bildirim",
-  read: "Veri oku",
-  approval: "Onay",
-  rules: "Kural kontrolü",
-  end: "Bitiş",
+  read: "Bilgi al",
+  approval: "Onay iste",
+  rules: "Şartları kontrol et",
+  end: "Bitir",
 };
 
 export interface Port {
@@ -45,8 +61,8 @@ export function portsOf(node: FlowNode): Port[] {
     case "condition": {
       const n = Array.isArray(node.branches) ? node.branches.length : 0;
       return [
-        ...Array.from({ length: n }, (_, i) => ({ id: `branch:${i}`, label: `Koşul ${i + 1}` })),
-        { id: "else", label: "Değilse" },
+        ...Array.from({ length: n }, (_, i) => ({ id: `branch:${i}`, label: `${i + 1}. durum` })),
+        { id: "else", label: "Diğer hâllerde" },
       ];
     }
     case "approval":
@@ -128,64 +144,190 @@ export function newNodeId(def: FlowDef, type: NodeType): string {
   return `${type}_${n}`;
 }
 
+type Positions = Record<string, { x: number; y: number }>;
+const GAP_X = 44;
+const GAP_Y = 48;
+
+/** Card width: ways out sit side by side, so more of them need more room. */
+export const cardWidth = (n: FlowNode) =>
+  Math.max(264, portsOf(n).length * (n.type === "condition" ? 164 : 116));
+/** About how tall a card is drawn; only spaces the rows. */
+const cardHeight = (n: FlowNode) =>
+  n.type === "condition" ? 176 : portsOf(n).length > 1 ? 132 : 92;
+
+/** The exit a step's usual path takes. */
+const PRIMARY: Partial<Record<NodeType, string | null>> = {
+  condition: "else",
+  approval: "approved",
+  rules: "pass",
+  end: null,
+};
+const primary = (type: NodeType) => (type in PRIMARY ? PRIMARY[type]! : "next");
+
+const endOf = (def: FlowDef, outcome: string) =>
+  Object.keys(def.nodes).find(
+    (id) => def.nodes[id]!.type === "end" && def.nodes[id]!.outcome === outcome,
+  );
+
+/** Cards nobody moved are placed by `layout`; only a hand-made arrangement is kept up to date. */
+const arranged = (def: FlowDef) => Object.keys(def.editor?.positions ?? {}).length > 0;
+const withPositions = (def: FlowDef, positions: Positions): FlowDef => ({
+  ...def,
+  editor: { ...def.editor, positions },
+});
+
+/** Puts a ready node in front of another: whatever led there now leads to the new one. */
+export function insertBefore(
+  def: FlowDef,
+  target: string,
+  id: string,
+  node: FlowNode,
+  /** Only this link moves; without it every link to the target does. */
+  only?: { from: string; port: string },
+): FlowDef {
+  let next: FlowDef = def;
+  for (const l of linksOf(def))
+    if (l.to === target && (!only || (l.from === only.from && l.port === only.port)))
+      next = setLink(next, l.from, l.port, id);
+  next = {
+    ...next,
+    start: !only && def.start === target ? id : def.start,
+    nodes: { ...next.nodes, [id]: node },
+  };
+  if (!arranged(def)) return next;
+  // Room for the new card: everything from the target down moves one row.
+  const pos = layout(def);
+  const at = pos[target]!;
+  const row = cardHeight(node) + GAP_Y;
+  const moved = Object.fromEntries(
+    Object.entries(pos).map(([k, p]) => [k, p.y >= at.y ? { ...p, y: p.y + row } : p]),
+  );
+  return withPositions(next, { ...moved, [id]: at });
+}
+
+/**
+ * Adds a step where it belongs: after the picked one, else checks at the start and approvals before the
+ * approved end. Its other exits go to the rejected end, so the flow stays connected.
+ */
 export function addNode(
   def: FlowDef,
   type: NodeType,
-  pos: { x: number; y: number },
+  after: string | null,
 ): { def: FlowDef; id: string } {
   const id = newNodeId(def, type);
-  const next: FlowDef = {
-    ...def,
-    start: def.start ?? id,
-    nodes: { ...def.nodes, [id]: { type, ...DEFAULTS[type]() } },
-    editor: { positions: { ...def.editor?.positions, [id]: pos } },
+  let node: FlowNode = { type, ...DEFAULTS[type]() };
+  const out = primary(type);
+  let next = def;
+  if (out && (type === "approval" || type === "rules")) {
+    let no = endOf(next, "rejected");
+    if (!no) {
+      no = newNodeId(next, "end");
+      next = { ...next, nodes: { ...next.nodes, [no]: { type: "end", outcome: "rejected" } } };
+    }
+    node = { ...node, [type === "approval" ? "rejected" : "reject"]: no };
+  }
+  const from = after ? next.nodes[after] : undefined;
+  const port = from && primary(from.type);
+  const early = type === "rules" || type === "read" || type === "compute" || type === "condition";
+  const target = port
+    ? targetOf(from, port)
+    : early || !endOf(next, "approved")
+      ? next.start
+      : endOf(next, "approved")!;
+  if (!out || !target) {
+    const pos = layout(next);
+    const at = after ? pos[after] : undefined;
+    next = { ...next, start: next.start ?? id, nodes: { ...next.nodes, [id]: node } };
+    if (port && !target) next = setLink(next, after!, port, id);
+    return {
+      def:
+        at && arranged(def)
+          ? withPositions(next, { ...pos, [id]: { x: at.x + 320, y: at.y + 200 } })
+          : next,
+      id,
+    };
+  }
+  node = { ...node, [out]: target };
+  if (type === "condition") node.branches = [{ when: true, next: target }];
+  return {
+    def: insertBefore(next, target, id, node, port ? { from: after!, port } : undefined),
+    id,
   };
-  return { def: next, id };
 }
 
-/** Removes a node and every link that pointed at it. */
+/** Removes a node; what led to it now leads to the step that followed it. */
 export function removeNode(def: FlowDef, id: string): FlowDef {
+  const node = def.nodes[id];
+  if (!node) return def;
+  const port = primary(node.type);
+  const follow = port ? targetOf(node, port) : null;
+  const heir = follow === id ? null : follow;
   let next: FlowDef = { ...def, nodes: { ...def.nodes } };
   delete next.nodes[id];
   for (const l of linksOf(def))
-    if (l.to === id && l.from !== id) next = setLink(next, l.from, l.port, null);
-  const positions = omit(def.editor?.positions ?? {}, id) as Record<
-    string,
-    { x: number; y: number }
-  >;
-  next = { ...next, start: def.start === id ? null : def.start, editor: { positions } };
-  return next;
+    if (l.to === id && l.from !== id) next = setLink(next, l.from, l.port, heir);
+  next = { ...next, start: def.start === id ? heir : def.start };
+  return arranged(def) ? withPositions(next, omit(def.editor!.positions, id) as Positions) : next;
 }
 
-/** Renames nothing; ids are stable. Layered left-to-right positions for nodes without one. */
-export function layout(def: FlowDef): Record<string, { x: number; y: number }> {
+/**
+ * Top-to-bottom positions for cards nobody moved: a card sits below everything that leads to it, near
+ * what it follows. Rejected ends go to the right edge, so their many lines run beside the flow.
+ */
+export function layout(def: FlowDef): Positions {
   const known = def.editor?.positions ?? {};
+  const ids = Object.keys(def.nodes);
+  const links = linksOf(def).filter((l) => def.nodes[l.to]);
   const depth: Record<string, number> = {};
-  const queue: string[] = def.start && def.nodes[def.start] ? [def.start] : [];
-  if (queue[0] !== undefined) depth[queue[0]] = 0;
-  const links = linksOf(def);
-  while (queue.length) {
-    const id = queue.shift()!;
-    for (const l of links)
-      if (l.from === id && depth[l.to] === undefined) {
-        depth[l.to] = depth[id]! + 1;
-        queue.push(l.to);
-      }
-  }
-  const rows: Record<number, number> = {};
-  const out: Record<string, { x: number; y: number }> = {};
-  let loose = Math.max(-1, ...Object.values(depth)) + 1;
-  for (const id of Object.keys(def.nodes)) {
-    const known1 = known[id];
-    if (known1) {
-      out[id] = known1;
-      continue;
+  const visit = (id: string, d: number, path: string[]) => {
+    // A step that leads back to an earlier one does not push it down.
+    if (path.includes(id) || (depth[id] ?? -1) >= d) return;
+    depth[id] = d;
+    for (const l of links) if (l.from === id) visit(l.to, d + 1, [...path, id]);
+  };
+  if (def.start && def.nodes[def.start]) visit(def.start, 0, []);
+  let last = Math.max(-1, ...Object.values(depth));
+  for (const id of ids) depth[id] ??= ++last;
+  const no = (id: string) =>
+    def.nodes[id]!.type === "end" && def.nodes[id]!.outcome === "rejected" ? 1 : 0;
+
+  const out: Positions = {};
+  const centre: Record<string, number> = {};
+  let y = 0;
+  let right = 0;
+  for (let d = 0; d <= last; d++) {
+    const row = ids
+      .filter((id) => depth[id] === d)
+      .map((id) => {
+        const from = links
+          .filter((l) => l.to === id && centre[l.from] !== undefined)
+          .map((l) => {
+            const ports = portsOf(def.nodes[l.from]!);
+            const i = ports.findIndex((p) => p.id === l.port);
+            const w = cardWidth(def.nodes[l.from]!);
+            return centre[l.from]! + ((i + 0.5) / ports.length - 0.5) * w;
+          });
+        const want = from.length ? from.reduce((a, b) => a + b, 0) / from.length : 0;
+        return { id, want, w: cardWidth(def.nodes[id]!) };
+      })
+      .sort((a, b) => no(a.id) - no(b.id) || a.want - b.want);
+    if (!row.length) continue;
+    const flow = row.filter((c) => !no(c.id));
+    const width = flow.reduce((a, c) => a + c.w + GAP_X, -GAP_X);
+    let x = flow.reduce((a, c) => a + c.want, 0) / (flow.length || 1) - width / 2;
+    for (const c of row) {
+      if (no(c.id)) x = Math.max(x, right + GAP_X);
+      centre[c.id] = x + c.w / 2;
+      out[c.id] = { x: Math.round(x), y };
+      x += c.w + GAP_X;
+      right = Math.max(right, x - GAP_X);
     }
-    const d = depth[id] ?? loose++;
-    rows[d] = (rows[d] ?? -1) + 1;
-    out[id] = { x: d * 340, y: rows[d]! * 210 };
+    y += Math.max(...row.map((c) => cardHeight(def.nodes[c.id]!))) + GAP_Y;
   }
-  return out;
+  return {
+    ...out,
+    ...(Object.fromEntries(ids.filter((k) => known[k]).map((k) => [k, known[k]])) as Positions),
+  };
 }
 
 /** Nodes nothing reaches from the start (they never run). */
@@ -202,4 +344,12 @@ export function unreachable(def: FlowDef): string[] {
       }
   }
   return Object.keys(def.nodes).filter((id) => !seen.has(id));
+}
+
+/** Whether every way from the start to `b` passes `a`, so what `a` collected is there. */
+export function dominates(def: FlowDef, a: string, b: string): boolean {
+  if (a === b || !def.nodes[a]) return false;
+  if (def.start === a) return true;
+  const nodes = omit(def.nodes, a) as FlowDef["nodes"];
+  return !unreachable(def).includes(b) && unreachable({ ...def, nodes }).includes(b);
 }

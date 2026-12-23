@@ -1,0 +1,445 @@
+// What a flow knows, by human name: the form's fields, what earlier steps collected, and what can still be
+// collected (doc §8.1). Names come from where a value is read; only a name the user typed is stored.
+import { CONTRACT, EDUCATION, GENDER, MARITAL, STATUS, WORK_MODE } from "../employee-form";
+import {
+  type ExprContext,
+  type FlowValue,
+  type Rule,
+  type ValueKind,
+  describe,
+  findRule,
+  parse,
+  refsIn,
+  ruleValue,
+} from "./expr";
+import { type FlowDef, type FlowNode, dominates, insertBefore, newNodeId } from "./flow-model";
+import type { FormDef } from "./form-model";
+
+type Obj = Record<string, unknown>;
+type Named = { id: string; name: string };
+
+export interface Lookups {
+  roles: Named[];
+  positions: Named[];
+  people: Named[];
+  departments: Named[];
+  locations: Named[];
+  organizations: Named[];
+  /** Read sources the firm's package does not have. */
+  closed: string[];
+}
+type ListKey = Exclude<keyof Lookups, "closed">;
+export const NO_LOOKUPS: Lookups = {
+  roles: [],
+  positions: [],
+  people: [],
+  departments: [],
+  locations: [],
+  organizations: [],
+  closed: [],
+};
+
+interface FieldInfo {
+  label: string;
+  kind: ValueKind;
+  unit?: string;
+  options?: [string, string][];
+  /** Choices that come from the firm's own lists. */
+  from?: ListKey;
+  /** Has no control to compare it with; only named. */
+  hidden?: boolean;
+}
+const opts = (o: Record<string, string>) => Object.entries(o);
+
+// Mirrors private.flow_read_fields (database): the readable fields per source.
+export const READ_FIELDS: Record<string, Record<string, FieldInfo>> = {
+  employee: {
+    contract_type: { label: "Sözleşme türü", kind: "choice", options: opts(CONTRACT) },
+    hire_date: { label: "İşe giriş tarihi", kind: "date" },
+    probation_end_date: { label: "Deneme süresi bitişi", kind: "date" },
+    contract_end_date: { label: "Sözleşme bitişi", kind: "date" },
+    group_seniority_date: { label: "Grup kıdem başlangıcı", kind: "date" },
+    department_id: { label: "Departman", kind: "choice", from: "departments" },
+    position_id: { label: "Pozisyon", kind: "choice", from: "positions" },
+    location_id: { label: "Lokasyon", kind: "choice", from: "locations" },
+    organization_id: { label: "Şirket / şube", kind: "choice", from: "organizations" },
+    work_mode: { label: "Çalışma şekli", kind: "choice", options: opts(WORK_MODE) },
+    status: {
+      label: "Çalışma durumu",
+      kind: "choice",
+      options: Object.entries(STATUS).map(([k, s]) => [k, s.label]),
+    },
+    manager_employee_id: { label: "Yöneticisi", kind: "choice", from: "people" },
+    deputy_employee_id: { label: "Vekili", kind: "choice", from: "people" },
+    first_name: { label: "Adı", kind: "text" },
+    last_name: { label: "Soyadı", kind: "text" },
+    employee_no: { label: "Sicil no", kind: "text" },
+    title: { label: "Unvan", kind: "text" },
+    education_level: { label: "Eğitim durumu", kind: "choice", options: opts(EDUCATION) },
+    birth_date: { label: "Doğum tarihi", kind: "date" },
+    gender: { label: "Cinsiyet", kind: "choice", options: opts(GENDER) },
+    marital_status: { label: "Medeni durum", kind: "choice", options: opts(MARITAL) },
+    children_count: { label: "Çocuk sayısı", kind: "number" },
+    nationality: { label: "Uyruk", kind: "text" },
+    city: { label: "İl", kind: "text" },
+    retired: { label: "Emekli", kind: "bool" },
+    leave_date: { label: "Ayrılış tarihi", kind: "date" },
+    licence_expiry_date: { label: "Ehliyet geçerlilik bitişi", kind: "date" },
+    osh_training_date: { label: "İSG eğitimi tarihi", kind: "date" },
+    leave_reason: { label: "SGK çıkış kodu", kind: "text", hidden: true },
+    team_id: { label: "Ekip", kind: "text", hidden: true },
+    salary_band_id: { label: "Ücret bandı", kind: "text", hidden: true },
+    cost_center_id: { label: "Masraf merkezi", kind: "text", hidden: true },
+    driving_licences: { label: "Ehliyet sınıfları", kind: "text", hidden: true },
+  },
+  salary: {
+    net: { label: "Net maaş", kind: "money" },
+    gross: { label: "Brüt maaş", kind: "money" },
+    currency: { label: "Maaşın para birimi", kind: "text", hidden: true },
+    pay_type: { label: "Ücret türü", kind: "text", hidden: true },
+    valid_from: { label: "Maaşın geçerlilik başlangıcı", kind: "date" },
+  },
+  discipline: {
+    count: { label: "Disiplin cezası sayısı", kind: "number" },
+    last_issued_on: { label: "Son disiplin cezasının tarihi", kind: "date" },
+  },
+  runs: {
+    count: { label: "Bu türdeki talep sayısı", kind: "number" },
+    last_started_at: { label: "Bu türdeki son talebin tarihi", kind: "date", hidden: true },
+  },
+  leave: {
+    balance: { label: "Kalan izin", kind: "number", unit: "gün" },
+    pending: { label: "Onay bekleyen izin", kind: "number", unit: "gün" },
+    days: { label: "İstenen iş günü", kind: "number", unit: "gün" },
+    single: { label: "Tek bir gün istendi", kind: "bool" },
+    overlap: { label: "Aynı tarihlerdeki başka talep sayısı", kind: "number" },
+    span: { label: "İstenen takvim günü", kind: "number", unit: "gün" },
+    hours: { label: "İstenen çalışma saati", kind: "number", unit: "saat" },
+    month_hours: { label: "Bu ay daha önce istenen saat", kind: "number", unit: "saat" },
+  },
+  expense: {
+    over: { label: "Bölümün masraf bütçesi aşıldı", kind: "bool" },
+    budget: { label: "Bölümün aylık masraf bütçesi", kind: "money" },
+    spent: { label: "Bölümün bu ay kullandığı masraf", kind: "money" },
+  },
+};
+export const SOURCE_LABEL: Record<string, string> = {
+  employee: "Personel kartı",
+  salary: "Maaş",
+  discipline: "Disiplin kayıtları",
+  runs: "Önceki talepler",
+  leave: "İzin durumu",
+  expense: "Masraf bütçesi",
+};
+/** What a reading step is called on the canvas. */
+export const SOURCE_TITLE: Record<string, string> = {
+  employee: "Personel kartına bak",
+  salary: "Maaşa bak",
+  discipline: "Disiplin kayıtlarına bak",
+  runs: "Önceki taleplere bak",
+  leave: "İzin durumunu hesapla",
+  expense: "Masraf bütçesine bak",
+};
+const FORM = "Talep formu";
+const COMPUTED = "Hesaplananlar";
+
+const EXPENSE_PARTS: Record<string, Omit<FlowValue, "ref" | "group">> = {
+  total: { label: "toplam tutar", kind: "money" },
+  over: { label: "limiti aşan fiş sayısı", kind: "number" },
+  first_date: { label: "en eski harcama tarihi", kind: "date" },
+  last_date: { label: "en yeni harcama tarihi", kind: "date" },
+};
+const FIELD_KIND: Record<string, ValueKind> = {
+  number: "number",
+  money: "money",
+  date: "date",
+  list: "choice",
+  person: "choice",
+  consent: "bool",
+};
+
+/** What the form gives, with a date range as its two ends. */
+export function formValues(form: FormDef | undefined, lookups: Lookups = NO_LOOKUPS): FlowValue[] {
+  return (form?.fields ?? []).flatMap((f): FlowValue[] => {
+    const ref = `input.${f.key}`;
+    const label = f.label || "Adsız alan";
+    if (f.type === "expense_lines")
+      return Object.entries(EXPENSE_PARTS).map(([k, p]) => ({
+        ...p,
+        ref: `${ref}.${k}`,
+        label: `${label}: ${p.label}`,
+        group: FORM,
+      }));
+    if (f.type === "date_range")
+      return [
+        { ref: `${ref}.from`, label: `${label} (başlangıç)`, kind: "date", group: FORM },
+        { ref: `${ref}.to`, label: `${label} (bitiş)`, kind: "date", group: FORM },
+      ];
+    return [
+      {
+        ref,
+        label,
+        kind: FIELD_KIND[f.type] ?? "text",
+        options:
+          f.type === "list"
+            ? (f.options ?? []).map((o) => [o, o])
+            : f.type === "person"
+              ? lookups.people.map((p) => [p.id, p.name])
+              : undefined,
+        group: FORM,
+      },
+    ];
+  });
+}
+
+function fieldValue(source: string, field: string, lookups: Lookups): Omit<FlowValue, "ref"> {
+  const f = READ_FIELDS[source]?.[field];
+  return {
+    label: f?.label ?? "Bilinmeyen bilgi",
+    kind: f?.kind ?? "text",
+    unit: f?.unit,
+    options: f?.from ? lookups[f.from].map((x) => [x.id, x.name]) : f?.options,
+    group: SOURCE_LABEL[source] ?? "Diğer",
+  };
+}
+
+/** "son 12 ay": how far back a step looks, whether typed or taken from the policy. */
+function since(node: FlowNode, ctx: Pick<ExprContext, "rules" | "roles">): string {
+  const v = node.source === "discipline" ? node.since_months : node.since_days;
+  if (v === undefined || v === null) return "";
+  if (typeof v === "number") return `son ${v} ${node.source === "discipline" ? "ay" : "gün"}`;
+  const code = (v as { param?: string }).param;
+  const r = code ? findRule(code, { values: [], ...ctx }) : undefined;
+  return r ? `son ${ruleValue(r, { values: [], ...ctx })}` : "yönetmelikteki süre";
+}
+const RUN_LABEL: Record<string, string> = {
+  approved: "Onaylanan önceki talep sayısı",
+  rejected: "Reddedilen önceki talep sayısı",
+};
+
+/** Names of everything the flow already has, wherever it is collected. */
+export function namesOf(def: FlowDef, rules: Rule[], lookups: Lookups = NO_LOOKUPS): ExprContext {
+  const names = def.editor?.names ?? {};
+  const roles = new Map(lookups.roles.map((r) => [r.id, r.name]));
+  const form = def.form as FormDef | undefined;
+  const values = formValues(form, lookups);
+  for (const f of form?.fields ?? [])
+    if (f.type === "date_range")
+      values.push({ ref: `input.${f.key}`, label: f.label, kind: "text", group: FORM });
+  const add = (v: FlowValue) => {
+    if (!values.some((x) => x.ref === v.ref)) values.push({ ...v, label: names[v.ref] ?? v.label });
+  };
+  for (const n of Object.values(def.nodes)) {
+    if (n.type !== "read") continue;
+    const source = String(n.source);
+    const period = since(n, { rules, roles });
+    for (const [key, field] of Object.entries((n.fields as Record<string, string>) ?? {})) {
+      const v = fieldValue(source, field, lookups);
+      const label =
+        source === "runs" && field === "count"
+          ? (RUN_LABEL[String(n.outcome)] ?? v.label)
+          : v.label;
+      add({
+        ...v,
+        ref: `${source === "salary" ? "secret" : "vars"}.${key}`,
+        label: period ? `${label} (${period})` : label,
+      });
+    }
+  }
+  const ctx = { values, rules, roles };
+  // A calculation is named by what it calculates; one may use another, so later passes see earlier names.
+  const calcs = Object.values(def.nodes).flatMap((n) =>
+    n.type === "compute" ? Object.entries((n.assign as Obj) ?? {}) : [],
+  );
+  for (let pass = 0; pass < 2; pass++)
+    for (const [key, x] of calcs) {
+      const known = [...refsIn(x)].every((r) => values.some((v) => v.ref === r));
+      if (known || pass === 1)
+        add({
+          ref: `vars.${key}`,
+          label: describe(x, ctx),
+          kind: parse(x) && typeof x === "object" && !isRef(x) ? "bool" : "number",
+          group: COMPUTED,
+        });
+    }
+  add({ ref: "vars.exception_reason", label: "İstisna gerekçesi", kind: "text", group: "Diğer" });
+  return ctx;
+}
+const isRef = (x: unknown) => !!x && typeof x === "object" && ("var" in x || "param" in x);
+
+/* ---------- what a step can use ---------- */
+
+interface Producer {
+  node: string;
+  source: string;
+  field: string;
+}
+/** Which step gives a value. */
+function producers(def: FlowDef): Map<string, Producer[]> {
+  const out = new Map<string, Producer[]>();
+  for (const [id, n] of Object.entries(def.nodes)) {
+    const keys: [string, string][] =
+      n.type === "read"
+        ? Object.entries((n.fields as Record<string, string>) ?? {})
+        : n.type === "compute"
+          ? Object.keys((n.assign as Obj) ?? {}).map((k) => [k, ""])
+          : [];
+    for (const [key, field] of keys) {
+      const ref = `${n.source === "salary" ? "secret" : "vars"}.${key}`;
+      const p = { node: id, source: n.type === "read" ? String(n.source) : "", field };
+      out.set(ref, [...(out.get(ref) ?? []), p]);
+    }
+  }
+  return out;
+}
+
+/** Salary is dropped whenever the flow waits, so it must be read right before it is used. */
+function stillThere(def: FlowDef, reader: string, user: string): boolean {
+  if (def.nodes[reader]?.source !== "salary") return dominates(def, reader, user);
+  let at = def.nodes[reader]?.next;
+  for (let i = 0; i < 200 && typeof at === "string"; i++) {
+    if (at === user) return true;
+    const n = def.nodes[at];
+    if (n?.type !== "read" && n?.type !== "compute") return false;
+    at = n.next;
+  }
+  return false;
+}
+
+/** Whether a value is known when the given step runs. */
+export function isKnown(def: FlowDef, ref: string, user: string): boolean {
+  if (ref.startsWith("input.") || ref === "vars.exception_reason" || ref === "vars.violations")
+    return true;
+  return (producers(def).get(ref) ?? []).some((p) => stillThere(def, p.node, user));
+}
+
+const FACT = /^fact:(\w+)\.(\w+)(?::(\d+))?$/;
+const PERIODS: Record<string, number[]> = { discipline: [6, 12], runs: [30, 60, 365] };
+
+/** Facts the editor can collect by itself when a rule needs them. */
+export function facts(def: FlowDef, lookups: Lookups): FlowValue[] {
+  const fields = (def.form as FormDef | undefined)?.fields ?? [];
+  const sources = Object.keys(READ_FIELDS).filter(
+    (s) =>
+      (s !== "leave" || fields.some((f) => f.type === "date_range")) &&
+      (s !== "expense" || fields.some((f) => f.type === "expense_lines")) &&
+      !lookups.closed.includes(s),
+  );
+  return sources.flatMap((source) =>
+    Object.entries(READ_FIELDS[source]!).flatMap(([field, f]): FlowValue[] => {
+      if (f.hidden || field === "hours" || field === "month_hours") return [];
+      const v = fieldValue(source, field, lookups);
+      if (v.kind === "choice" && !v.options?.length) return [];
+      const unit = source === "discipline" ? "ay" : "gün";
+      return PERIODS[source]
+        ? PERIODS[source].map((n) => ({
+            ...v,
+            ref: `fact:${source}.${field}:${n}`,
+            label: `${source === "runs" ? RUN_LABEL.approved : v.label} (son ${n} ${unit})`,
+          }))
+        : [{ ...v, ref: `fact:${source}.${field}` }];
+    }),
+  );
+}
+
+/** Everything a step can compare: what is already known there, then what can be collected for it. */
+export function pickable(
+  def: FlowDef,
+  user: string,
+  names: ExprContext,
+  lookups: Lookups,
+): FlowValue[] {
+  const made = producers(def);
+  const known = names.values.filter((v) => {
+    if (v.ref.startsWith("input.")) return !isRange(def, v.ref);
+    if (!isKnown(def, v.ref, user) || v.ref === "vars.exception_reason") return false;
+    const p = made.get(v.ref)?.[0];
+    return !p?.source || !READ_FIELDS[p.source]?.[p.field]?.hidden;
+  });
+  const labels = new Set(known.map((v) => v.label));
+  return [...known, ...facts(def, lookups).filter((f) => !labels.has(f.label))];
+}
+const isRange = (def: FlowDef, ref: string) =>
+  ((def.form as FormDef | undefined)?.fields ?? []).some(
+    (f) => f.type === "date_range" && `input.${f.key}` === ref,
+  );
+
+/** A free variable name; people never see it. */
+export function freeKey(def: FlowDef, base: string): string {
+  const taken = new Set(
+    Object.values(def.nodes).flatMap((n) => [
+      ...Object.keys((n.assign as Obj) ?? {}),
+      ...Object.keys((n.fields as Obj) ?? {}),
+    ]),
+  );
+  if (!taken.has(base)) return base;
+  for (let i = 2; ; i++) if (!taken.has(`${base}_${i}`)) return `${base}_${i}`;
+}
+
+/** Makes sure a fact is collected before the step that needs it, and gives the value to read. */
+function collect(def: FlowDef, user: string, fact: string): { def: FlowDef; ref: string } {
+  const [, source, field, n] = FACT.exec(fact) as unknown as [string, string, string, string?];
+  const prefix = source === "salary" ? "secret" : "vars";
+  const period = source === "discipline" ? "since_months" : "since_days";
+  const range = ((def.form as FormDef | undefined)?.fields ?? []).find(
+    (f) => f.type === "date_range",
+  )?.key;
+  for (const [id, node] of Object.entries(def.nodes)) {
+    if (node.type !== "read" || node.source !== source || !stillThere(def, id, user)) continue;
+    if (n && (node[period] !== Number(n) || (source === "runs" && node.outcome !== "approved")))
+      continue;
+    const fields = (node.fields as Record<string, string>) ?? {};
+    const have = Object.keys(fields).find((k) => fields[k] === field);
+    if (have) return { def, ref: `${prefix}.${have}` };
+    const key = freeKey(def, field);
+    return {
+      def: {
+        ...def,
+        nodes: { ...def.nodes, [id]: { ...node, fields: { ...fields, [key]: field } } },
+      },
+      ref: `${prefix}.${key}`,
+    };
+  }
+  const id = newNodeId(def, "read");
+  const key = freeKey(def, field);
+  const node: FlowNode = { type: "read", source, fields: { [key]: field }, next: user };
+  if (n) node[period] = Number(n);
+  if (source === "runs") node.outcome = "approved";
+  if (source === "leave") Object.assign(node, leaveBasics(def, node, range));
+  return { def: insertBefore(def, user, id, node), ref: `${prefix}.${key}` };
+}
+
+/** Leave is counted over a date range of the form, and the counted days need a name (engine rule). */
+export function leaveBasics(def: FlowDef, node: FlowNode, range: string | undefined): Obj {
+  const fields = (node.fields as Record<string, string>) ?? {};
+  const days = Object.keys(fields).find((k) => fields[k] === "days") ?? freeKey(def, "days");
+  return {
+    fields: { ...fields, [days]: "days" },
+    days_var: days,
+    ...(range ? { range: { var: `input.${range}` } } : {}),
+  };
+}
+
+/** Swaps every fact in an expression for a value collected before the step. */
+export function resolveFacts(
+  def: FlowDef,
+  user: string,
+  x: unknown,
+): { def: FlowDef; expr: unknown } {
+  let d = def;
+  const swap = new Map<string, string>();
+  for (const ref of refsIn(x))
+    if (ref.startsWith("fact:")) {
+      const r = collect(d, user, ref);
+      d = r.def;
+      swap.set(ref, r.ref);
+    }
+  const walk = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(walk);
+    if (!v || typeof v !== "object") return v;
+    const ref = (v as { var?: string }).var;
+    if (typeof ref === "string") return { var: swap.get(ref) ?? ref };
+    return Object.fromEntries(Object.entries(v).map(([k, y]) => [k, walk(y)]));
+  };
+  return { def: d, expr: swap.size ? walk(x) : x };
+}

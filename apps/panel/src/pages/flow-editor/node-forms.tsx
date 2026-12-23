@@ -1,499 +1,757 @@
+import { type AnimatedIcon, Button, Checkbox, Field, IconTile, Input, Switch } from "@motivera/ui";
+import { ArrowUp, Plus, Trash2 } from "@motivera/ui/icons";
+import { type ReactNode, useState } from "react";
+import { AtomInput, editorContext } from "./condition-editor";
+import { LimitField, Num, type Option, Pick, Rows, Segment } from "./controls";
+import { type ExprContext, buildAtom, describe, parseAtom, refsIn } from "./expr";
+import { type FlowDef, type FlowNode, omit, setLink } from "./flow-model";
+import { CHANNEL, exitsOf, titlesOf } from "./flow-text";
 import {
-  Button,
-  Field,
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Switch,
-} from "@motivera/ui";
-import { Plus, X } from "@motivera/ui/icons";
-import { type ExprContext, ExprField } from "./expr";
-import { type FlowNode, omit } from "./flow-model";
-
-export interface Lookups {
-  roles: { id: string; name: string }[];
-  positions: { id: string; name: string }[];
-  people: { id: string; name: string }[];
-}
+  type Lookups,
+  READ_FIELDS,
+  SOURCE_LABEL,
+  freeKey,
+  leaveBasics,
+  pickable,
+  resolveFacts,
+} from "./flow-values";
+import type { FormDef } from "./form-model";
+import {
+  CalcDialog,
+  type Check,
+  CheckDialog,
+  ConditionDialog,
+  type StepContext,
+} from "./rule-dialogs";
+import { SOURCE_ICON } from "./step-icons";
 
 type Obj = Record<string, unknown>;
-interface Props {
-  node: FlowNode;
-  onChange: (n: FlowNode) => void;
-  ctx: ExprContext;
+export interface NodeFormProps {
+  def: FlowDef;
+  id: string;
+  /** Takes the whole flow: a rule may need a step that collects what it looks at. */
+  onDef: (d: FlowDef) => void;
+  names: ExprContext;
   lookups: Lookups;
 }
 
-// Mirrors private.flow_read_fields (database): the readable fields per source.
-export const READ_FIELDS: Record<string, string[]> = {
-  employee: [
-    "first_name",
-    "last_name",
-    "employee_no",
-    "title",
-    "hire_date",
-    "group_seniority_date",
-    "contract_type",
-    "contract_end_date",
-    "probation_end_date",
-    "work_mode",
-    "status",
-    "leave_date",
-    "leave_reason",
-    "organization_id",
-    "department_id",
-    "team_id",
-    "position_id",
-    "location_id",
-    "manager_employee_id",
-    "deputy_employee_id",
-    "education_level",
-    "salary_band_id",
-    "cost_center_id",
-    "birth_date",
-    "gender",
-    "nationality",
-    "marital_status",
-    "children_count",
-    "city",
-    "retired",
-  ],
-  salary: ["net", "gross", "currency", "pay_type", "valid_from"],
-  discipline: ["count", "last_issued_on"],
-  runs: ["count", "last_started_at"],
-  leave: ["balance", "pending", "days", "single", "overlap", "span", "hours", "month_hours"],
-  expense: ["budget", "spent", "over"],
-};
-const SOURCES: [string, string][] = [
-  ["employee", "Personel kartı"],
-  ["salary", "Maaş (yalnızca hesapta kullanılır)"],
-  ["discipline", "Disiplin kayıtları"],
-  ["runs", "Geçmiş talepler"],
-  ["leave", "İzin bakiyesi ve gün sayımı (izin şablonundan gelir)"],
-  ["expense", "Bölümün aylık masraf bütçesi"],
-];
-const CHANNELS: [string, string][] = [
-  ["email", "E-posta"],
-  ["sms", "SMS"],
-  ["push", "Bildirim (mobil)"],
-  ["webhook", "Webhook"],
-];
-const KINDS: [string, string][] = [
+const KINDS: Option[] = [
   ["manager", "Talep edenin yöneticisi"],
   ["department_head", "Departman müdürü"],
-  ["role", "Belirli bir rol"],
+  ["role", "Bir roldeki herkes"],
   ["position", "Belirli bir pozisyon"],
   ["person", "Belirli bir kişi"],
 ];
+const NONE = "none";
 
-export function Pick({
-  label,
-  value,
-  options,
-  onChange,
-  placeholder,
+const withNode = (def: FlowDef, id: string, node: FlowNode): FlowDef => ({
+  ...def,
+  nodes: { ...def.nodes, [id]: node },
+});
+
+/** Settings of one step, in the words of the person who sets it up (doc §8.4). */
+export function NodeForm(props: NodeFormProps) {
+  const { def, id, onDef } = props;
+  const node = def.nodes[id]!;
+  const set = (patch: Obj) => onDef(withNode(def, id, { ...node, ...patch } as FlowNode));
+  const p = { ...props, node, n: node as Obj, set };
+  return (
+    <>
+      {node.type === "compute" && <ComputeForm {...p} />}
+      {node.type === "condition" && <BranchForm {...p} />}
+      {node.type === "wait" && <WaitForm {...p} />}
+      {node.type === "notify" && (
+        <p className="text-sm text-foreground-muted">
+          Kanal: {CHANNEL[String(node.channel)] ?? "seçilmemiş"}. Onay istekleri, hatırlatmalar ve
+          sonuçlar zaten kendiliğinden bildirilir; bu adıma gerek yoksa silebilirsiniz.
+        </p>
+      )}
+      {node.type === "read" && <ReadForm {...p} />}
+      {node.type === "approval" && <ApprovalForm {...p} />}
+      {node.type === "rules" && <RulesForm {...p} />}
+      {node.type === "end" && <EndForm {...p} />}
+      <Exits {...p} />
+    </>
+  );
+}
+type FormProps = NodeFormProps & { node: FlowNode; n: Obj; set: (patch: Obj) => void };
+
+/** A saved rule as a sentence: a click opens it. */
+function SentenceCard({
+  title,
+  text,
+  note,
+  onOpen,
+  onRemove,
+  extra,
 }: {
-  label: string;
-  value: string;
-  options: [string, string][];
-  onChange: (v: string) => void;
-  placeholder?: string;
+  title?: string;
+  text: string;
+  note?: string;
+  onOpen: () => void;
+  onRemove: () => void;
+  extra?: ReactNode;
 }) {
   return (
-    <Field label={label}>
-      {(p) => (
-        <Select value={value} onValueChange={onChange}>
-          <SelectTrigger id={p.id}>
-            <SelectValue placeholder={placeholder ?? "Seçin"} />
-          </SelectTrigger>
-          <SelectContent>
-            {options.map(([k, l]) => (
-              <SelectItem key={k} value={k}>
-                {l}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
-    </Field>
+    <li className="flex items-start gap-1 rounded-card border border-border bg-background p-1.5">
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-[8px] px-2 py-1.5 text-left hover:bg-surface-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        {title && <span className="text-sm font-medium">{title}</span>}
+        <span className={title ? "text-[0.8125rem] text-foreground-muted" : "text-sm"}>{text}</span>
+        {note && <span className="text-xs text-foreground-muted">{note}</span>}
+      </button>
+      {extra}
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-label={`${title ?? text}: sil`}
+        onClick={onRemove}
+      >
+        <Trash2 />
+      </Button>
+    </li>
   );
 }
 
-export function Num({
-  label,
-  value,
-  onChange,
-  hint,
-}: {
-  label: string;
-  value: unknown;
-  onChange: (v: number | undefined) => void;
-  hint?: string;
-}) {
+function AddButton({ children, onClick }: { children: ReactNode; onClick: () => void }) {
   return (
-    <Field label={label} hint={hint}>
-      {(p) => (
-        <Input
-          {...p}
-          type="number"
-          value={typeof value === "number" ? value : ""}
-          onChange={(e) => onChange(e.target.value === "" ? undefined : Number(e.target.value))}
+    <Button type="button" variant="secondary" size="sm" className="self-start" onClick={onClick}>
+      <Plus />
+      {children}
+    </Button>
+  );
+}
+
+function RulesForm({ def, id, onDef, names, lookups, n, set }: FormProps) {
+  const checks = (n.checks as Check[] | undefined) ?? [];
+  const [open, setOpen] = useState<number | null>(null);
+  const step: StepContext = { def, id, names, lookups };
+  const exempt = typeof n.exception === "string";
+  function save(i: number, c: Omit<Check, "id">) {
+    const r = resolveFacts(def, id, c.ok);
+    const node = r.def.nodes[id]!;
+    let k = checks.length + 1;
+    while (checks.some((x) => x.id === `S-${k}`)) k++;
+    const next: Check = { id: checks[i]?.id ?? `S-${k}`, ...c, ok: r.expr };
+    const list = i < checks.length ? checks.map((x, j) => (j === i ? next : x)) : [...checks, next];
+    onDef(withNode(r.def, id, { ...node, checks: list }));
+    setOpen(null);
+  }
+  return (
+    <>
+      <p className="text-sm text-foreground-muted">
+        Talep, aşağıdaki şartların hepsi sağlanıyorsa devam eder.
+      </p>
+      <ul className="flex flex-col gap-2">
+        {checks.map((c, i) => (
+          <SentenceCard
+            key={c.id}
+            title={c.label || "Adsız şart"}
+            text={describe(c.ok, names)}
+            note={c.exception && exempt ? "İstisna istenebilir" : undefined}
+            onOpen={() => setOpen(i)}
+            onRemove={() => set({ checks: checks.filter((_, j) => j !== i) })}
+          />
+        ))}
+      </ul>
+      <AddButton onClick={() => setOpen(checks.length)}>Şart ekle</AddButton>
+      {exempt && (
+        <Num
+          label="İstisna isteme süresi (saat)"
+          hint="Çalışan bu sürede istisna istemezse talep reddedilir. Boşsa 48 saat."
+          min={1}
+          max={720}
+          value={n.wait_hours}
+          onChange={(v) => set({ wait_hours: v })}
         />
       )}
-    </Field>
+      {open !== null && (
+        <CheckDialog
+          key={open}
+          value={checks[open]}
+          step={step}
+          canExempt={exempt}
+          onSave={(c) => save(open, c)}
+          onClose={() => setOpen(null)}
+        />
+      )}
+    </>
   );
 }
 
-export function Rows<T>({
-  items,
-  onChange,
-  blank,
-  add,
-  children,
+function BranchForm({ def, id, onDef, names, lookups, n, set }: FormProps) {
+  const branches = (n.branches as { when: unknown; next?: string }[] | undefined) ?? [];
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <>
+      <p className="text-sm text-foreground-muted">
+        Durumlara yukarıdan aşağıya bakılır; ilk uyan yol izlenir.
+      </p>
+      <ol className="flex flex-col gap-2">
+        {branches.map((b, i) => (
+          <SentenceCard
+            key={i}
+            title={`${i + 1}. durum`}
+            text={b.when === true ? "Henüz seçilmedi" : describe(b.when, names)}
+            onOpen={() => setOpen(i)}
+            onRemove={() => set({ branches: branches.filter((_, j) => j !== i) })}
+            extra={
+              i > 0 && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`${i + 1}. durumu yukarı taşı`}
+                  onClick={() => {
+                    const l = [...branches];
+                    [l[i - 1], l[i]] = [l[i]!, l[i - 1]!];
+                    set({ branches: l });
+                  }}
+                >
+                  <ArrowUp />
+                </Button>
+              )
+            }
+          />
+        ))}
+      </ol>
+      <AddButton onClick={() => setOpen(branches.length)}>Durum ekle</AddButton>
+      {open !== null && (
+        <ConditionDialog
+          key={open}
+          title={`${open + 1}. durum`}
+          description="Talep bu duruma uyuyorsa bu yoldan ilerler."
+          value={branches[open]?.when === true ? undefined : branches[open]?.when}
+          step={{ def, id, names, lookups }}
+          onClose={() => setOpen(null)}
+          onSave={(x) => {
+            const r = resolveFacts(def, id, x);
+            const b = { ...branches[open], when: r.expr };
+            // A new case first goes where the rest goes, so nothing is left unconnected.
+            if (!b.next && typeof n.else === "string") b.next = n.else;
+            const list =
+              open < branches.length
+                ? branches.map((y, j) => (j === open ? b : y))
+                : [...branches, b];
+            onDef(withNode(r.def, id, { ...r.def.nodes[id]!, branches: list }));
+            setOpen(null);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function ComputeForm({ def, id, onDef, names, lookups, n, set }: FormProps) {
+  const assign = (n.assign as Obj | undefined) ?? {};
+  const [open, setOpen] = useState<string | null>(null);
+  const given = def.editor?.names ?? {};
+  return (
+    <>
+      <ul className="flex flex-col gap-2">
+        {Object.entries(assign).map(([k, x]) => (
+          <SentenceCard
+            key={k}
+            title={given[`vars.${k}`]}
+            text={describe(x, names)}
+            onOpen={() => setOpen(k)}
+            onRemove={() => set({ assign: omit(assign, k) })}
+          />
+        ))}
+      </ul>
+      <AddButton onClick={() => setOpen("")}>Hesap ekle</AddButton>
+      {open !== null && (
+        <CalcDialog
+          key={open}
+          value={open ? assign[open] : undefined}
+          name={(open && given[`vars.${open}`]) || ""}
+          step={{ def, id, names, lookups }}
+          onClose={() => setOpen(null)}
+          onSave={(x, name) => {
+            const r = resolveFacts(def, id, x);
+            const key = open || freeKey(r.def, "hesap");
+            const next = withNode(r.def, id, {
+              ...r.def.nodes[id]!,
+              assign: { ...assign, [key]: r.expr },
+            });
+            onDef(rename(next, `vars.${key}`, name));
+            setOpen(null);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+/** Keeps a name people typed; an empty one goes back to the derived name. */
+export function rename(def: FlowDef, ref: string, name: string): FlowDef {
+  const names = omit(def.editor?.names ?? {}, ref) as Record<string, string>;
+  if (name.trim()) names[ref] = name;
+  if (!def.editor && !name.trim()) return def;
+  return { ...def, editor: { positions: {}, ...def.editor, names } };
+}
+
+function WaitForm({ def, id, onDef, names, lookups, node, n, set }: FormProps) {
+  const until = "until" in n;
+  const seconds = n.seconds;
+  const days = typeof seconds === "number" && seconds >= 86400 && seconds % 86400 === 0;
+  const [unit, setUnit] = useState(days ? "day" : "hour");
+  const size = unit === "day" ? 86400 : 3600;
+  return (
+    <>
+      <Segment
+        label="Ne kadar beklensin"
+        value={until ? "until" : "seconds"}
+        options={[
+          ["seconds", "Bir süre"],
+          ["until", "Bir tarihe kadar"],
+        ]}
+        onChange={(k) =>
+          onDef(
+            withNode(def, id, {
+              ...(omit(node, "seconds", "until") as FlowNode),
+              ...(k === "seconds" ? { seconds: 86400 } : { until: { op: "today" } }),
+            }),
+          )
+        }
+      />
+      {until ? (
+        <AtomInput
+          label="Beklenecek tarih"
+          kind="date"
+          value={parseAtom(n.until)}
+          env={editorContext(names, pickable(def, id, names, lookups))}
+          onChange={(a) => {
+            const r = resolveFacts(def, id, buildAtom(a));
+            onDef(withNode(r.def, id, { ...r.def.nodes[id]!, until: r.expr }));
+          }}
+        />
+      ) : typeof seconds === "object" && seconds !== null ? (
+        <p className="text-sm">{describe(seconds, names)}</p>
+      ) : (
+        <div className="flex items-end gap-2">
+          <Num
+            label="Süre"
+            min={1}
+            value={typeof seconds === "number" ? seconds / size : undefined}
+            onChange={(v) => set({ seconds: (v ?? 1) * size })}
+          />
+          <Segment
+            label="Birim"
+            value={unit}
+            options={[
+              ["hour", "saat"],
+              ["day", "gün"],
+            ]}
+            onChange={(u) => {
+              setUnit(u);
+              if (typeof seconds === "number")
+                set({
+                  seconds: Math.max(1, Math.round(seconds / size)) * (u === "day" ? 86400 : 3600),
+                });
+            }}
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
+function ReadForm({ def, id, names, lookups, n, set, onDef, node }: FormProps) {
+  const source = String(n.source);
+  const fields = (n.fields as Record<string, string> | undefined) ?? {};
+  const prefix = source === "salary" ? "secret" : "vars";
+  const [open, setOpen] = useState<"half" | "group" | null>(null);
+  const others = Object.fromEntries(Object.entries(def.nodes).filter(([k]) => k !== id));
+  const used = refsIn(others);
+  const isUsed = (key: string) => used.has(`${prefix}.${key}`);
+  const ranges = ((def.form as FormDef | undefined)?.fields ?? []).filter(
+    (f) => f.type === "date_range",
+  );
+  const free = (s: string) =>
+    !lookups.closed.includes(s) &&
+    (s !== "leave" || ranges.length > 0) &&
+    (s !== "expense" ||
+      ((def.form as FormDef | undefined)?.fields ?? []).some((f) => f.type === "expense_lines"));
+
+  function toggle(field: string, on: boolean) {
+    const key = Object.keys(fields).find((k) => fields[k] === field);
+    if (on && !key) set({ fields: { ...fields, [freeKey(def, field)]: field } });
+    if (!on && key) set({ fields: omit(fields, key) });
+  }
+  return (
+    <>
+      <div role="radiogroup" aria-label="Nereye bakılsın" className="grid grid-cols-2 gap-2">
+        {Object.keys(READ_FIELDS)
+          .filter((s) => s === source || free(s))
+          .map((s) => (
+            <SourceCard
+              key={s}
+              icon={SOURCE_ICON[s]!}
+              label={SOURCE_LABEL[s]!}
+              on={s === source}
+              // Another source would leave the steps that use these values empty-handed.
+              disabled={s !== source && Object.keys(fields).some(isUsed)}
+              onPick={() => {
+                const blank: FlowNode = { type: "read", source: s, fields: {}, next: node.next };
+                if (s === "discipline") blank.since_months = 12;
+                if (s === "runs") Object.assign(blank, { since_days: 365, outcome: "approved" });
+                if (s === "leave") Object.assign(blank, leaveBasics(def, blank, ranges[0]?.key));
+                onDef(withNode(def, id, blank));
+              }}
+            />
+          ))}
+      </div>
+      {source === "discipline" && (
+        <LimitField
+          label="Ne kadar geriye bakılsın"
+          unit="ay"
+          ctx={names}
+          value={n.since_months}
+          onChange={(v) => set({ since_months: v })}
+        />
+      )}
+      {source === "runs" && (
+        <>
+          <LimitField
+            label="Ne kadar geriye bakılsın"
+            unit="gün"
+            none="Hepsi"
+            ctx={names}
+            value={n.since_days}
+            onChange={(v) => set({ since_days: v })}
+          />
+          <Pick
+            label="Hangi talepler sayılsın"
+            value={String(n.outcome ?? NONE)}
+            options={[
+              [NONE, "Tüm talepler"],
+              ["approved", "Onaylananlar"],
+              ["rejected", "Reddedilenler"],
+            ]}
+            onChange={(v) => set({ outcome: v === NONE ? undefined : v })}
+          />
+        </>
+      )}
+      {source === "leave" && (
+        <>
+          <Pick
+            label="Hangi tarihler sayılsın"
+            value={(n.range as { var?: string } | undefined)?.var ?? ""}
+            options={ranges.map((f): Option => [`input.${f.key}`, f.label])}
+            onChange={(v) => set({ range: { var: v } })}
+          />
+          {(["half", "group"] as const).map((k) => (
+            <div key={k} className="flex flex-col gap-1.5">
+              <span className="text-sm font-medium">
+                {k === "half" ? "Yarım gün sayılsın" : "Birlikte sayılacak talepler"}
+              </span>
+              {n[k] === undefined ? (
+                <AddButton onClick={() => setOpen(k)}>Durum seç</AddButton>
+              ) : (
+                <ul>
+                  <SentenceCard
+                    text={describe(n[k], names)}
+                    onOpen={() => setOpen(k)}
+                    onRemove={() => onDef(withNode(def, id, omit(node, k) as FlowNode))}
+                  />
+                </ul>
+              )}
+            </div>
+          ))}
+          {n.start !== undefined && n.end !== undefined && (
+            <p className="text-sm text-foreground-muted">
+              Saatlik izin: {describe(n.start, names)} ile {describe(n.end, names)} arası sayılır.
+            </p>
+          )}
+        </>
+      )}
+      <fieldset className="flex flex-col gap-1">
+        <legend className="mb-1.5 text-sm font-medium">Alınacak bilgiler</legend>
+        {Object.entries(READ_FIELDS[source] ?? {}).map(([field, info]) => {
+          const key = Object.keys(fields).find((k) => fields[k] === field);
+          const hourly = field === "hours" || field === "month_hours";
+          if (!key && (info.hidden || hourly)) return null;
+          const locked =
+            key !== undefined &&
+            (isUsed(key) || (source === "leave" && (field === "days" || hourly)));
+          return (
+            <label
+              key={field}
+              className="flex items-center gap-2.5 rounded-control px-1.5 py-1.5 text-sm hover:bg-surface-muted/60"
+            >
+              <Checkbox
+                checked={key !== undefined}
+                disabled={locked}
+                onCheckedChange={(c) => toggle(field, c === true)}
+              />
+              <span className="flex-1">{info.label}</span>
+              {locked && <span className="text-xs text-foreground-muted">Kullanılıyor</span>}
+            </label>
+          );
+        })}
+      </fieldset>
+      {open && (
+        <ConditionDialog
+          title={
+            open === "half" ? "Ne zaman yarım gün sayılsın?" : "Hangi talepler birlikte sayılsın?"
+          }
+          description={
+            open === "half"
+              ? "Bu durumda istenen süre yarım gün olarak hesaplanır."
+              : "Ay içindeki toplam hesaplanırken bu duruma uyan talepler toplanır."
+          }
+          value={n[open]}
+          step={{ def, id, names, lookups: { ...lookups, closed: Object.keys(READ_FIELDS) } }}
+          onClose={() => setOpen(null)}
+          onSave={(x) => {
+            set({ [open]: x });
+            setOpen(null);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function SourceCard({
+  icon,
+  label,
+  on,
+  disabled,
+  onPick,
 }: {
-  items: T[];
-  onChange: (l: T[]) => void;
-  blank: T;
-  add: string;
-  children: (item: T, set: (v: T) => void, i: number) => React.ReactNode;
+  icon: AnimatedIcon;
+  label: string;
+  on: boolean;
+  disabled: boolean;
+  onPick: () => void;
 }) {
   return (
-    <div className="flex flex-col gap-3">
-      {items.map((it, i) => (
-        <div
-          key={i}
-          className="relative flex flex-col gap-2 rounded-card border border-border p-3 pr-9"
-        >
-          {children(it, (v) => onChange(items.map((x, j) => (j === i ? v : x))), i)}
-          <button
-            type="button"
-            aria-label="Kaldır"
-            className="absolute top-2 right-2 rounded p-1 text-foreground-muted hover:bg-surface-muted"
-            onClick={() => onChange(items.filter((_, j) => j !== i))}
-          >
-            <X className="size-4" />
-          </button>
-        </div>
-      ))}
-      <Button
-        variant="secondary"
-        size="sm"
-        className="self-start"
-        onClick={() => onChange([...items, blank])}
+    <label
+      className={`flex items-center gap-2 rounded-card border p-2 text-[0.8125rem] has-focus-visible:ring-2 has-focus-visible:ring-ring ${
+        on ? "border-foreground bg-background font-medium" : "border-border"
+      } ${disabled ? "opacity-45" : "cursor-pointer hover:border-border-strong/60"}`}
+    >
+      <input
+        type="radio"
+        name="read-source"
+        className="sr-only"
+        checked={on}
+        disabled={disabled}
+        onChange={onPick}
+      />
+      <IconTile icon={icon} />
+      {label}
+    </label>
+  );
+}
+
+function ApprovalForm({ def, id, onDef, lookups, node, n, set }: FormProps) {
+  const approvers = (n.approvers as Obj[] | undefined) ?? [];
+  const sla = n.sla as { hours: number; mode?: string } | undefined;
+  const lists: Record<string, { id: string; name: string }[]> = {
+    role: lookups.roles,
+    position: lookups.positions,
+    person: lookups.people,
+  };
+  return (
+    <>
+      <Rows
+        items={approvers}
+        blank={{ kind: "manager" } as Obj}
+        add="Onaylayan ekle"
+        onChange={(l) => set({ approvers: l })}
       >
-        <Plus />
-        {add}
-      </Button>
+        {(a, put) => (
+          <>
+            <Pick
+              label="Kim onaylasın"
+              value={String(a.kind)}
+              options={KINDS}
+              onChange={(kind) => put({ kind })}
+            />
+            {lists[String(a.kind)] && (
+              <Pick
+                label={a.kind === "role" ? "Rol" : a.kind === "position" ? "Pozisyon" : "Kişi"}
+                value={String(a.id ?? "")}
+                options={lists[String(a.kind)]!.map((x) => [x.id, x.name])}
+                onChange={(v) => put({ ...a, id: v })}
+              />
+            )}
+          </>
+        )}
+      </Rows>
+      {(approvers.length > 1 || approvers.some((a) => a.kind === "role")) && (
+        <Segment
+          label="Kaç kişinin onayı gerekli"
+          value={String(n.quorum ?? "any")}
+          options={[
+            ["any", "Birinin onayı yeterli"],
+            ["all", "Hepsi onaylamalı"],
+          ]}
+          onChange={(quorum) => set({ quorum })}
+        />
+      )}
+      <label className="flex items-center gap-2.5 text-sm font-medium">
+        <Switch
+          checked={sla !== undefined}
+          onCheckedChange={(on) =>
+            onDef(
+              withNode(def, id, {
+                ...(omit(node, "sla", "on_timeout") as FlowNode),
+                ...(on ? { sla: { hours: 48, mode: "business" }, on_timeout: "escalate" } : {}),
+              }),
+            )
+          }
+        />
+        Yanıt için süre tanı
+      </label>
+      {sla && (
+        <>
+          <div className="flex items-end gap-2">
+            <Num
+              label="Süre"
+              min={1}
+              max={2160}
+              value={sla.hours}
+              onChange={(h) => set({ sla: { ...sla, hours: h ?? 1 } })}
+            />
+            <Segment
+              label="Süre nasıl sayılsın"
+              value={sla.mode ?? "business"}
+              options={[
+                ["business", "iş saati"],
+                ["calendar", "saat"],
+              ]}
+              onChange={(mode) => set({ sla: { ...sla, mode } })}
+            />
+          </div>
+          <Pick
+            label="Süre dolarsa"
+            value={String(n.on_timeout ?? "escalate")}
+            options={[
+              ["escalate", "Bir üst yöneticiye geçsin"],
+              ["remind", "Yalnızca hatırlatılsın"],
+              ["approve", "Kendiliğinden onaylansın"],
+              ["reject", "Kendiliğinden reddedilsin"],
+            ]}
+            onChange={(on_timeout) => set({ on_timeout })}
+          />
+        </>
+      )}
+    </>
+  );
+}
+
+function EndForm({ def, id, onDef, lookups, node, n }: FormProps) {
+  const range = ((def.form as FormDef | undefined)?.fields ?? []).some(
+    (f) => f.type === "date_range",
+  );
+  const uses = n.effect !== undefined;
+  return (
+    <>
+      <Segment
+        label="Talebin sonucu"
+        value={String(n.outcome)}
+        options={[
+          ["approved", "Onaylandı"],
+          ["rejected", "Reddedildi"],
+          ["completed", "Tamamlandı"],
+        ]}
+        onChange={(outcome) => {
+          const base = outcome === "approved" ? node : (omit(node, "effect") as FlowNode);
+          onDef(withNode(def, id, { ...base, outcome }));
+        }}
+      />
+      {n.outcome === "approved" && (uses || (range && !lookups.closed.includes("leave"))) && (
+        <label className="flex items-start gap-2.5 text-sm">
+          <Switch
+            className="mt-0.5"
+            checked={uses}
+            onCheckedChange={(on) => {
+              if (!on) return onDef(withNode(def, id, omit(node, "effect") as FlowNode));
+              const r = resolveFacts(def, id, { var: "fact:leave.days" });
+              onDef(
+                withNode(r.def, id, {
+                  ...r.def.nodes[id]!,
+                  effect: { leave_use: { days: r.expr } },
+                }),
+              );
+            }}
+          />
+          <span className="flex flex-col">
+            Günler izin bakiyesinden düşsün
+            <span className="text-[0.8125rem] text-foreground-muted">
+              Formdaki tarihler arasındaki iş günleri düşülür.
+            </span>
+          </span>
+        </label>
+      )}
+    </>
+  );
+}
+
+/** Where each way out leads: the same as dragging a line on the canvas, without the mouse. */
+function Exits({ def, id, onDef, names, lookups, node }: FormProps) {
+  const exits = exitsOf(node, names);
+  if (!exits.length) return null;
+  const titles = titlesOf(def, lookups);
+  const steps = Object.keys(def.nodes)
+    .filter((k) => k !== id)
+    .map((k): Option => [k, titles[k]!]);
+  return (
+    <div className="flex flex-col gap-3 border-t border-border pt-4">
+      <h3 className="text-sm font-semibold">Sonra ne olsun?</h3>
+      {exits.map((x) => {
+        const branch = x.id.startsWith("branch:");
+        const to = branch
+          ? (node.branches as { next?: string }[])[Number(x.id.slice(7))]?.next
+          : (node[x.id] as string | undefined);
+        const optional = x.id === "exception";
+        return (
+          <Pick
+            key={x.id}
+            label={x.label}
+            hint={x.detail}
+            value={to ?? (optional ? NONE : "")}
+            options={[...(optional ? [[NONE, "İstisna istenemesin"] as Option] : []), ...steps]}
+            placeholder="Bir adım seçin"
+            onChange={(v) => onDef(setLink(def, id, x.id, v === NONE ? null : v))}
+          />
+        );
+      })}
     </div>
   );
 }
 
-export function NodeForm({ node, onChange, ctx, lookups }: Props) {
-  const set = (patch: Obj) => onChange({ ...node, ...patch } as FlowNode);
-  const n = node as Obj;
-  switch (node.type) {
-    case "compute": {
-      const assign = Object.entries((n.assign as Obj) ?? {});
-      return (
-        <Rows
-          items={assign}
-          blank={["", 0] as [string, unknown]}
-          add="Değer ekle"
-          onChange={(l) => set({ assign: Object.fromEntries(l.filter(([k]) => k !== "")) })}
-        >
-          {([k, v], put) => (
-            <>
-              <Field label="Değerin adı">
-                {(p) => (
-                  <Input
-                    {...p}
-                    value={k}
-                    onChange={(e) => put([e.target.value.replace(/\W/g, "_"), v])}
-                  />
-                )}
-              </Field>
-              <ExprField label="Hesaplama" value={v} ctx={ctx} onChange={(x) => put([k, x])} />
-            </>
-          )}
-        </Rows>
-      );
-    }
-    case "condition":
-      return (
-        <Rows
-          items={(n.branches as Obj[]) ?? []}
-          blank={{ when: true }}
-          add="Koşul ekle"
-          onChange={(branches) => set({ branches })}
-        >
-          {(b, put, i) => (
-            <ExprField
-              label={`Koşul ${i + 1}`}
-              value={b.when}
-              ctx={ctx}
-              onChange={(when) => put({ ...b, when })}
-            />
-          )}
-        </Rows>
-      );
-    case "wait":
-      return (
-        <>
-          <Pick
-            label="Ne zamana kadar"
-            value={"until" in n ? "until" : "seconds"}
-            options={[
-              ["seconds", "Belirli bir süre (saniye)"],
-              ["until", "Belirli bir tarihe kadar"],
-            ]}
-            onChange={(k) => {
-              const rest = omit(n, "seconds", "until");
-              onChange({ ...rest, [k]: k === "seconds" ? 3600 : "" } as FlowNode);
-            }}
-          />
-          <ExprField
-            label="Süre ya da tarih"
-            value={n.seconds ?? n.until}
-            ctx={ctx}
-            onChange={(v) => set({ ["until" in n ? "until" : "seconds"]: v })}
-          />
-        </>
-      );
-    case "notify":
-      return (
-        <>
-          <Pick
-            label="Kanal"
-            value={String(n.channel)}
-            options={CHANNELS}
-            onChange={(channel) => set({ channel })}
-          />
-          <Field label="Şablon kodu" hint="Sistemde tanımlı bildirim şablonlarından biri">
-            {(p) => (
-              <Input
-                {...p}
-                value={String(n.template ?? "")}
-                onChange={(e) => set({ template: e.target.value })}
-              />
-            )}
-          </Field>
-          <ExprField label="Alıcı" value={n.to} ctx={ctx} onChange={(to) => set({ to })} />
-        </>
-      );
-    case "read": {
-      const fields = Object.entries((n.fields as Obj) ?? {}) as [string, string][];
-      const source = String(n.source);
-      return (
-        <>
-          <Pick
-            label="Nereden okunsun"
-            value={source}
-            options={SOURCES}
-            onChange={(s) => set({ source: s, fields: {} })}
-          />
-          {source === "discipline" && (
-            <Num
-              label="Son kaç ay"
-              value={n.since_months}
-              onChange={(v) => set({ since_months: v })}
-            />
-          )}
-          {source === "runs" && (
-            <Num
-              label="Son kaç gün (boşsa tümü)"
-              value={n.since_days}
-              onChange={(v) => set({ since_days: v })}
-            />
-          )}
-          <Rows
-            items={fields}
-            blank={["", READ_FIELDS[source]![0]!] as [string, string]}
-            add="Alan ekle"
-            onChange={(l) => set({ fields: Object.fromEntries(l.filter(([k]) => k !== "")) })}
-          >
-            {([k, f], put) => (
-              <>
-                <Field label="Değerin adı">
-                  {(p) => (
-                    <Input
-                      {...p}
-                      value={k}
-                      onChange={(e) => put([e.target.value.replace(/\W/g, "_"), f])}
-                    />
-                  )}
-                </Field>
-                <Pick
-                  label="Okunacak alan"
-                  value={f}
-                  options={READ_FIELDS[source]!.map((x) => [x, x])}
-                  onChange={(v) => put([k, v])}
-                />
-              </>
-            )}
-          </Rows>
-        </>
-      );
-    }
-    case "approval": {
-      const sla = (n.sla as Obj | undefined) ?? undefined;
-      return (
-        <>
-          <Rows
-            items={(n.approvers as Obj[]) ?? []}
-            blank={{ kind: "manager" }}
-            add="Onaylayıcı ekle"
-            onChange={(approvers) => set({ approvers })}
-          >
-            {(a, put) => {
-              const list =
-                a.kind === "role"
-                  ? lookups.roles
-                  : a.kind === "position"
-                    ? lookups.positions
-                    : lookups.people;
-              return (
-                <>
-                  <Pick
-                    label="Kim onaylar"
-                    value={String(a.kind)}
-                    options={KINDS}
-                    onChange={(kind) => put({ kind })}
-                  />
-                  {(a.kind === "role" || a.kind === "position" || a.kind === "person") && (
-                    <Pick
-                      label="Seçim"
-                      value={String(a.id ?? "")}
-                      options={list.map((x) => [x.id, x.name])}
-                      onChange={(id) => put({ ...a, id })}
-                    />
-                  )}
-                </>
-              );
-            }}
-          </Rows>
-          <Pick
-            label="Birden fazla onaylayıcı varsa"
-            value={String(n.quorum ?? "any")}
-            options={[
-              ["any", "Biri yeterli"],
-              ["all", "Hepsi onaylamalı"],
-            ]}
-            onChange={(quorum) => set({ quorum })}
-          />
-          <Num
-            label="Yanıt süresi (saat)"
-            hint="Boş bırakırsanız süre sınırı olmaz"
-            value={sla?.hours}
-            onChange={(hours) => {
-              const rest = omit(n, "sla", "on_timeout");
-              onChange(
-                (hours === undefined
-                  ? rest
-                  : {
-                      ...rest,
-                      sla: { hours, mode: sla?.mode ?? "business" },
-                      on_timeout: n.on_timeout,
-                    }) as FlowNode,
-              );
-            }}
-          />
-          {sla && (
-            <>
-              <Pick
-                label="Süre nasıl sayılır"
-                value={String(sla.mode ?? "business")}
-                options={[
-                  ["business", "İş saati"],
-                  ["calendar", "Takvim saati"],
-                ]}
-                onChange={(mode) => set({ sla: { ...sla, mode } })}
-              />
-              <Pick
-                label="Süre dolunca"
-                value={String(n.on_timeout ?? "escalate")}
-                options={[
-                  ["escalate", "Üst yöneticiye aktar"],
-                  ["approve", "Otomatik onayla"],
-                  ["reject", "Otomatik reddet"],
-                  ["remind", "Yalnızca hatırlat"],
-                ]}
-                onChange={(on_timeout) => set({ on_timeout })}
-              />
-            </>
-          )}
-        </>
-      );
-    }
-    case "rules":
-      return (
-        <>
-          <Rows
-            items={(n.checks as Obj[]) ?? []}
-            blank={{ id: "", label: "", ok: true, exception: true }}
-            add="Kural ekle"
-            onChange={(checks) => set({ checks })}
-          >
-            {(c, put) => (
-              <>
-                <div className="flex gap-2">
-                  <Field label="Kod" className="w-24 shrink-0">
-                    {(p) => (
-                      <Input
-                        {...p}
-                        value={String(c.id)}
-                        onChange={(e) => put({ ...c, id: e.target.value })}
-                      />
-                    )}
-                  </Field>
-                  <Field label="Kuralın adı" className="min-w-0 flex-1">
-                    {(p) => (
-                      <Input
-                        {...p}
-                        value={String(c.label)}
-                        onChange={(e) => put({ ...c, label: e.target.value })}
-                      />
-                    )}
-                  </Field>
-                </div>
-                <ExprField
-                  label="Şart sağlanıyor ise doğru"
-                  value={c.ok}
-                  ctx={ctx}
-                  onChange={(ok) => put({ ...c, ok })}
-                />
-                <label className="flex items-center gap-2 text-sm">
-                  <Switch
-                    checked={c.exception === true}
-                    onCheckedChange={(exception) => put({ ...c, exception })}
-                  />
-                  Bu şart için istisna istenebilir
-                </label>
-              </>
-            )}
-          </Rows>
-          <Num
-            label="İstisna kararı için bekleme (saat)"
-            hint="Boşsa 48 saat"
-            value={n.wait_hours}
-            onChange={(v) => set({ wait_hours: v })}
-          />
-        </>
-      );
-    case "end":
-      return (
-        <Pick
-          label="Sonuç"
-          value={String(n.outcome)}
-          options={[
-            ["approved", "Onaylandı"],
-            ["rejected", "Reddedildi"],
-            ["completed", "Tamamlandı"],
-          ]}
-          onChange={(outcome) => set({ outcome })}
+/** The step's own name; empty shows the derived one. */
+export function StepName({
+  def,
+  id,
+  onDef,
+  title,
+}: {
+  def: FlowDef;
+  id: string;
+  onDef: (d: FlowDef) => void;
+  title: string;
+}) {
+  return (
+    <Field label="Adımın adı">
+      {(p) => (
+        <Input
+          {...p}
+          maxLength={60}
+          placeholder={title}
+          value={def.editor?.names?.[id] ?? ""}
+          onChange={(e) => onDef(rename(def, id, e.target.value))}
         />
-      );
-  }
+      )}
+    </Field>
+  );
 }
