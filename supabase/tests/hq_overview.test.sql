@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(17);
+select plan(20);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000061a0', 'ov-owner@example.invalid'),
@@ -47,11 +47,30 @@ insert into public.tenant_subscriptions (tenant_id, polar_subscription_id, plan_
 insert into private.outbox (tenant_id, idempotency_key, channel, template, recipient, status, next_attempt_at) values
   (pg_temp.tid('ov-test-a'), 'ov-1', 'push', 'x', '{}', 'failed', now()),
   (pg_temp.tid('ov-test-a'), 'ov-2', 'push', 'x', '{}', 'pending', now() - interval '1 hour'),
-  (pg_temp.tid('ov-test-a'), 'ov-3', 'push', 'x', '{}', 'pending', now());
+  (pg_temp.tid('ov-test-a'), 'ov-3', 'push', 'x', '{}', 'pending', now()),
+  (pg_temp.tid('ov-test-a'), 'ov-6', 'webhook', 'x', '{}', 'pending', now() - interval '1 hour');
 insert into private.support_tickets (id, tenant_id, subject, category, priority) values
   ('61000000-0000-4000-a000-000000000001', pg_temp.tid('ov-test-a'), 'Cevap bekliyor', 'question', 'normal');
 insert into private.support_tickets (id, tenant_id, subject, category, priority, status, waiting_since) values
   ('61000000-0000-4000-a000-000000000002', pg_temp.tid('ov-test-a'), 'Çözüldü', 'question', 'normal', 'resolved', null);
+
+-- A locked firm: its messages wait on purpose, a support e-mail does not.
+select create_tenant_with_owner('Kilitli Firma', 'ov-test-c', '00000000-0000-4000-a000-0000000061a0');
+update public.tenants set status = 'locked' where slug = 'ov-test-c';
+insert into private.outbox (tenant_id, idempotency_key, channel, template, recipient, next_attempt_at) values
+  (pg_temp.tid('ov-test-c'), 'ov-4', 'email', 'flow_failed', '{}', now() - interval '1 hour'),
+  (pg_temp.tid('ov-test-c'), 'ov-5', 'email', 'support_reply', '{}', now() - interval '1 hour');
+insert into public.flows (id, tenant_id, name) values
+  ('61000000-0000-4000-a000-0000000000f1', pg_temp.tid('ov-test-a'), 'Genel bakış akışı');
+insert into public.flow_versions (id, tenant_id, flow_id, definition) values
+  ('61000000-0000-4000-a000-0000000000f2', pg_temp.tid('ov-test-a'), '61000000-0000-4000-a000-0000000000f1', '{}');
+insert into public.flow_runs (id, tenant_id, flow_version_id, status, ended_at, context) values
+  ('61000000-0000-4000-a000-0000000000f3', pg_temp.tid('ov-test-a'), '61000000-0000-4000-a000-0000000000f2', 'waiting', null, '{}'),
+  ('61000000-0000-4000-a000-0000000000f4', pg_temp.tid('ov-test-a'), '61000000-0000-4000-a000-0000000000f2', 'failed', now(), '{}');
+insert into private.flow_jobs (tenant_id, run_id, node_id, step_seq, due_at, done_at) values
+  (pg_temp.tid('ov-test-a'), '61000000-0000-4000-a000-0000000000f3', 'a', 1, now() - interval '1 hour', null),
+  (pg_temp.tid('ov-test-a'), '61000000-0000-4000-a000-0000000000f3', 'b', 2, now(), null),
+  (pg_temp.tid('ov-test-a'), '61000000-0000-4000-a000-0000000000f4', 'a', 1, now() - interval '1 hour', now());
 
 create function pg_temp.diff(p_path text[]) returns numeric language sql security definer as $$
   select (public.hq_overview() #>> p_path)::numeric - (select (v #>> p_path)::numeric from before)
@@ -75,13 +94,16 @@ select pg_temp.as_user('c1');
 select ok(not public.hq_overview() ? 'support', 'without a support permission there is no support part');
 select is(pg_temp.diff('{firms,trial}'), 1::numeric, 'one more firm on trial');
 select is(pg_temp.diff('{firms,active}'), 1::numeric, 'one more active firm');
-select is(pg_temp.diff('{firms,new}'), 2::numeric, 'two new firms');
+select is(pg_temp.diff('{firms,new}'), 3::numeric, 'three new firms');
+select is(pg_temp.diff('{firms,locked}'), 1::numeric, 'one more locked firm');
 select is(pg_temp.diff('{income,monthly}'), 130000::numeric, 'a yearly price counts as a twelfth: 10 x 80 + 5 x 100 TL');
 select is(pg_temp.diff('{income,seats}'), 15::numeric, 'seats add up');
 select is((select array_agg(a ->> 'kind' order by a ->> 'kind') from jsonb_array_elements(public.hq_overview() -> 'attention') a
   where a ->> 'name' in ('Süresi Biten', 'Ödemesi Geciken')), array['past_due', 'trial_ending'], 'both firms need attention, each for its reason');
 select is(pg_temp.diff('{system,failed_messages}'), 1::numeric, 'a failed message is counted');
-select is(pg_temp.diff('{system,late_messages}'), 1::numeric, 'only the overdue message counts as late');
+select is(pg_temp.diff('{system,late_messages}'), 2::numeric, 'overdue messages count, a locked firm only with its support e-mail');
+select is(pg_temp.diff('{system,late_steps}'), 1::numeric, 'only the overdue open step counts as late');
+select is(pg_temp.diff('{system,failed_flows}'), 1::numeric, 'a failed flow is counted');
 select is(public.hq_overview() -> 'recent' -> 0 ->> 'setup_done' is not null, true, 'new firms come with their setup progress');
 
 select * from finish();

@@ -63,10 +63,11 @@ begin
       'system', jsonb_build_object(
         'failed_messages', (select count(*) from private.outbox o
           where o.status = 'failed' and o.created_at > now() - interval '7 days'),
-        -- A locked firm's messages wait on purpose.
+        -- As the senders pick them (webhook has none yet): a locked firm's messages wait on purpose, except support e-mails.
         'late_messages', (select count(*) from private.outbox o join public.tenants t on t.id = o.tenant_id
-          where o.status = 'pending' and o.next_attempt_at < now() - interval '15 minutes'
-            and t.status in ('trial', 'active')),
+          where o.status = 'pending' and o.channel <> 'webhook' and o.next_attempt_at < now() - interval '15 minutes'
+            and (t.status in ('trial', 'active')
+              or (o.template like 'support\_%' and t.status in ('locked', 'anonymization_ready')))),
         'late_steps', (select count(*) from private.flow_jobs j join public.tenants t on t.id = j.tenant_id
           where j.done_at is null and j.due_at < now() - interval '15 minutes'
             and t.status in ('trial', 'active')),
