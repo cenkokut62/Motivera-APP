@@ -44,6 +44,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - HQ Genel bakış yapıldı (2026-12-23). Kalan: canlı oturumda görülmedi; gelir geçmişi ve grafik yok; kurulum çubuğu hep 6 adım sayar, paketinde modülü eksik firmada (adım listelenmez) hiç dolmaz (`hq_overview` toplam adımı da döndürmeli).
 - **İkon ve illüstrasyon kuralı** (MASTER §7) HQ ve firma panelinin Genel bakış sayfaları ile Sistem izlemede uygulandı (2026-12-23). Kalan: diğer HQ ve panel sayfaları bu kurala göre elden geçirilmeli.
 - HQ Sistem izleme yapıldı (2026-12-23). Kalan: canlı oturumda görülmedi; sorun olunca kimseye haber gitmez (gönderim durduğunda uyarı kendi kuyruğumuzdan gidemez, dışarıdan bir servis gerekir); sitelerin ve API'nin dışarıdan çalışma süresi ölçümü yok; başarısız bildirim ekrandan yeniden gönderilemez.
+- **Yeni kenar menü ve sayfa çerçevesi** iki panelde yapıldı (2026-12-23). Kalan: canlı oturumda görülmedi; örnekteki genel arama kutusu, menüde bekleyen iş sayıları ve firma menüsünde depolama kullanımı yok; paket adını yalnızca Firma Sahibi görür (aboneliği başkası okuyamaz); sayfa içindeki kartlar ve tablolar örnek tasarıma göre henüz elden geçirilmedi.
 - Demo firma ve ürün turu (driver.js).
 - **Polar canlıya geçiş:** Canlı ürünler açıldı ve paket bağlandı. Kalan: Hostinger'da `POLAR_SERVER` değerini `production` yapmak (kullanıcı), ardından paketi HQ'da bir kez kaydedip canlı anahtarı doğrulamak, gerçek fiyatlar, Polar'da "Submit for review", gerçek ödeme denemesi.
 

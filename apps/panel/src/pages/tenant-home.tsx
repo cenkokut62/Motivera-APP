@@ -8,15 +8,9 @@ import {
 import {
   Alert,
   AppShell,
-  Avatar,
   Breadcrumb,
   Button,
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  type NavGroup,
   type NavItem,
   Page,
   Toaster,
@@ -25,25 +19,29 @@ import {
   TooltipProvider,
 } from "@motivera/ui";
 import {
+  BookText,
   Building2,
   CalendarDays,
   CalendarRange,
   FileSpreadsheet,
   Megaphone,
   MessagesSquare,
-  ChevronDown,
   CreditCard,
-  FileText,
   FolderDown,
   History,
   Scale,
   LayoutDashboard,
   LifeBuoy,
+  ListTodo,
   LockKeyholeOpen,
   LogOut,
   Network,
+  Route,
+  Send,
+  Settings,
   ShieldCheck,
   UserRound,
+  UsersRound,
   Workflow,
 } from "lucide-react";
 import { type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
@@ -70,76 +68,88 @@ type NavEntry = {
   permission?: PermissionKey | PermissionKey[];
   /** Owner-only page (billing, doc §14.3). */
   owner?: boolean;
-  group: string;
+  group?: string;
 };
 
-/** Bottom of the sidebar, for everyone. */
-const FOOTER_NAV: NavEntry[] = [
-  { to: "destek", label: "Destek", icon: <LifeBuoy />, group: "" },
-  { to: "profil", label: "Profilim", icon: <UserRound />, group: "" },
-];
-
 const NAV: NavEntry[] = [
-  { to: "", label: "Genel bakış", icon: <LayoutDashboard />, group: "" },
+  { to: "", label: "Genel bakış", icon: <LayoutDashboard /> },
   {
     to: "talepler",
     label: FEATURE_PAGES.talepler.label,
     icon: <MODULE_ICONS.talepler />,
-    group: "",
+    group: "İşlerim",
   },
-  { to: "onaylar", label: FEATURE_PAGES.onaylar.label, icon: <MODULE_ICONS.onaylar />, group: "" },
-  { to: "sohbet", label: FEATURE_PAGES.sohbet.label, icon: <MessagesSquare />, group: "" },
-  { to: "duyurular", label: FEATURE_PAGES.duyurular.label, icon: <Megaphone />, group: "" },
   {
-    to: "surecler",
-    label: FEATURE_PAGES.surecler.label,
-    icon: <MODULE_ICONS.surecler />,
-    group: "",
+    to: "onaylar",
+    label: FEATURE_PAGES.onaylar.label,
+    icon: <MODULE_ICONS.onaylar />,
+    group: "İşlerim",
   },
-  { to: "evrak", label: FEATURE_PAGES.evrak.label, icon: <MODULE_ICONS.evrak />, group: "" },
-  { to: "zimmet", label: FEATURE_PAGES.zimmet.label, icon: <MODULE_ICONS.zimmet />, group: "" },
   {
     to: "personel",
     label: "Personel",
     icon: <MODULE_ICONS.personel />,
     permission: "employees.view",
-    group: "Şirket",
+    group: "İnsan kaynakları",
   },
-  { to: "organizasyon", label: "Organizasyon", icon: <Network />, group: "Şirket" },
+  { to: "organizasyon", label: "Organizasyon", icon: <Network />, group: "İnsan kaynakları" },
+  {
+    to: "surecler",
+    label: FEATURE_PAGES.surecler.label,
+    icon: <MODULE_ICONS.surecler />,
+    group: "İnsan kaynakları",
+  },
   {
     to: "izin-takvimi",
     label: FEATURE_PAGES["izin-takvimi"].label,
     icon: <CalendarRange />,
     permission: "employees.leave.view",
-    group: "Şirket",
-  },
-  {
-    to: "raporlar",
-    label: FEATURE_PAGES.raporlar.label,
-    icon: <FileSpreadsheet />,
-    permission: ["employees.view", "employees.leave.view", "assets.manage", "documents.manage"],
-    group: "Şirket",
-  },
-  {
-    to: "yonetmelikler",
-    label: FEATURE_PAGES.yonetmelikler.label,
-    icon: <Scale />,
-    permission: ["policies.view", "policies.manage"],
-    group: "Şirket",
-  },
-  {
-    to: "akislar",
-    label: FEATURE_PAGES.akislar.label,
-    icon: <Workflow />,
-    permission: ["flows.view", "flows.manage"],
-    group: "Şirket",
+    group: "İnsan kaynakları",
   },
   {
     to: "takvim",
     label: FEATURE_PAGES.takvim.label,
     icon: <CalendarDays />,
     permission: "calendars.manage",
-    group: "Şirket",
+    group: "İnsan kaynakları",
+  },
+  {
+    to: "zimmet",
+    label: FEATURE_PAGES.zimmet.label,
+    icon: <MODULE_ICONS.zimmet />,
+    group: "İnsan kaynakları",
+  },
+  {
+    to: "duyurular",
+    label: FEATURE_PAGES.duyurular.label,
+    icon: <Megaphone />,
+    group: "İletişim",
+  },
+  {
+    to: "evrak",
+    label: FEATURE_PAGES.evrak.label,
+    icon: <MODULE_ICONS.evrak />,
+    group: "İletişim",
+  },
+  {
+    to: "akislar",
+    label: FEATURE_PAGES.akislar.label,
+    icon: <Workflow />,
+    permission: ["flows.view", "flows.manage"],
+    group: "Onay kuralları",
+  },
+  {
+    to: "yonetmelikler",
+    label: FEATURE_PAGES.yonetmelikler.label,
+    icon: <Scale />,
+    permission: ["policies.view", "policies.manage"],
+    group: "Onay kuralları",
+  },
+  {
+    to: "raporlar",
+    label: FEATURE_PAGES.raporlar.label,
+    icon: <FileSpreadsheet />,
+    permission: ["employees.view", "employees.leave.view", "assets.manage", "documents.manage"],
   },
   { to: "firma", label: "Firma profili", icon: <Building2 />, group: "Yönetim" },
   {
@@ -149,10 +159,11 @@ const NAV: NavEntry[] = [
     permission: "roles.view",
     group: "Yönetim",
   },
+  { to: "abonelik", label: "Abonelik", icon: <CreditCard />, owner: true, group: "Yönetim" },
   {
     to: "yasal-metinler",
     label: "Yasal metinler",
-    icon: <FileText />,
+    icon: <BookText />,
     permission: "settings.edit",
     group: "Yönetim",
   },
@@ -170,7 +181,6 @@ const NAV: NavEntry[] = [
     permission: ["settings.edit", "audit.view"],
     group: "Yönetim",
   },
-  { to: "abonelik", label: "Abonelik", icon: <CreditCard />, owner: true, group: "Yönetim" },
   {
     to: "veri-kopyasi",
     label: "Veri kopyası",
@@ -178,7 +188,22 @@ const NAV: NavEntry[] = [
     owner: true,
     group: "Yönetim",
   },
+  { to: "destek", label: "Destek", icon: <LifeBuoy /> },
 ];
+
+/** Pages opened from the top bar and the account menu; only their name is needed here. */
+const OFF_MENU: { to: string; label: string; group?: string }[] = [
+  { to: "sohbet", label: FEATURE_PAGES.sohbet.label },
+  { to: "profil", label: "Profilim" },
+];
+
+const GROUP_ICONS = {
+  İşlerim: <ListTodo />,
+  "İnsan kaynakları": <UsersRound />,
+  İletişim: <Send />,
+  "Onay kuralları": <Route />,
+  Yönetim: <Settings />,
+};
 
 /** The firm's package does not contain this page. */
 const pageClosed = (panel: PanelState, page: string) => {
@@ -257,6 +282,33 @@ function useTenantLogo(panel: PanelState) {
   return src;
 }
 
+/** 0 without a running trial. */
+const trialDaysLeft = (panel: PanelState) =>
+  panel.trialEndsAt
+    ? Math.max(0, Math.ceil((new Date(panel.trialEndsAt).getTime() - Date.now()) / 86_400_000))
+    : 0;
+
+/** The firm's package under its name. Only the owner can read the subscription. */
+function usePlanName(panel: PanelState) {
+  const [name, setName] = useState<string>();
+  useEffect(() => {
+    if (!panel.isOwner) return;
+    let cancelled = false;
+    supabase
+      .from("tenant_subscriptions")
+      .select("plans(name)")
+      .eq("tenant_id", panel.tenantId)
+      .maybeSingle<{ plans: { name: string } | null }>()
+      .then(({ data }) => {
+        if (!cancelled) setName(data?.plans?.name);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [panel.tenantId, panel.isOwner, panel.revision]);
+  return name;
+}
+
 /** Opens the chat from any page and shows how many messages wait. */
 function ChatButton({ slug }: { slug: string }) {
   const { unread } = useChat();
@@ -332,27 +384,24 @@ export function PanelFrame({
       (!n.owner || panel.isOwner) &&
       !(supportMode && CLOSED_IN_SUPPORT.has(n.to)),
   );
-  const toItem = (n: NavEntry): NavItem => ({
+  const items: NavItem[] = visible.map((n) => ({
     key: n.to,
     label: n.label,
     icon: n.icon,
-    render: ({ className, children: inner, onNavigate }) => (
+    group: n.group,
+    render: ({ className, children: inner, title }) => (
       <NavLink
         to={`/${panel.slug}${n.to ? `/${n.to}` : ""}`}
         end={!n.to}
-        onClick={onNavigate}
+        title={title}
         className={({ isActive }) => className(isActive)}
       >
         {inner}
       </NavLink>
     ),
-  });
-  const groups: NavGroup[] = [...new Set(visible.map((n) => n.group))].map((g) => ({
-    label: g || undefined,
-    items: visible.filter((n) => n.group === g).map(toItem),
   }));
 
-  const here = [...NAV, ...FOOTER_NAV].find((n) => {
+  const here = [...NAV, ...OFF_MENU].find((n) => {
     const path = `/${panel.slug}${n.to ? `/${n.to}` : ""}`;
     const current = location.pathname.replace(/\/$/, "");
     return current === path || (n.to !== "" && current.startsWith(`${path}/`));
@@ -360,20 +409,71 @@ export function PanelFrame({
   const name = panel.fullName || panel.email;
   const avatar = useOwnAvatar(panel);
   const logo = useTenantLogo(panel);
+  const plan = usePlanName(panel);
+  const daysLeft = trialDaysLeft(panel);
 
   return (
     <TooltipProvider>
       <AppShell
         brand={<Logo className="h-7 w-auto" />}
         mark={<img src={emblem} alt="Motivera" className="size-8" />}
-        workspace={{ name: panel.tenantName, detail: `panel.motivera.app/${panel.slug}`, logo }}
-        groups={groups}
-        footer={supportMode ? [] : FOOTER_NAV.map(toItem)}
-        topbar={
-          <Breadcrumb
-            items={[panel.tenantName, ...(here?.group ? [here.group] : []), here?.label ?? ""]}
-          />
+        workspace={{
+          name: panel.tenantName,
+          detail:
+            daysLeft > 0
+              ? `Deneme, ${daysLeft} gün kaldı`
+              : plan
+                ? `${plan} paketi`
+                : `panel.motivera.app/${panel.slug}`,
+          logo,
+          menu: (
+            <>
+              <DropdownMenuItem asChild>
+                <Link to={`/${panel.slug}/firma`}>
+                  <Building2 />
+                  Firma profili
+                </Link>
+              </DropdownMenuItem>
+              {panel.isOwner && !supportMode && (
+                <DropdownMenuItem asChild>
+                  <Link to={`/${panel.slug}/abonelik`}>
+                    <CreditCard />
+                    Aboneliği yönet
+                  </Link>
+                </DropdownMenuItem>
+              )}
+            </>
+          ),
+        }}
+        items={items}
+        groupIcons={GROUP_ICONS}
+        activeKey={here?.to}
+        path={location.pathname}
+        user={
+          supportMode
+            ? undefined
+            : {
+                id: panel.userId,
+                name,
+                email: panel.email,
+                avatar,
+                menu: (
+                  <>
+                    <DropdownMenuItem asChild>
+                      <Link to={`/${panel.slug}/profil`}>
+                        <UserRound />
+                        Profilim
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={onSignOut}>
+                      <LogOut />
+                      Çıkış yap
+                    </DropdownMenuItem>
+                  </>
+                ),
+              }
         }
+        topbar={<Breadcrumb items={[here?.group ?? panel.tenantName, here?.label ?? ""]} />}
         actions={
           <>
             <SupportButton slug={panel.slug} />
@@ -382,37 +482,6 @@ export function PanelFrame({
             )}
             {!panel.locked && !supportMode && <NotificationBell />}
             <ThemeToggle />
-            {!supportMode && (
-              <DropdownMenu>
-                <DropdownMenuTrigger className="flex items-center gap-2.5 rounded-full py-1 transition sm:pr-2 sm:pl-1-colors hover:bg-surface-muted">
-                  <Avatar name={name} id={panel.userId} size={34} src={avatar} />
-                  <span className="hidden max-w-40 truncate text-sm font-medium md:block">
-                    {name}
-                  </span>
-                  <ChevronDown className="hidden size-4 text-foreground-muted md:block" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64">
-                  <div className="flex items-center gap-3 px-2.5 py-2">
-                    <Avatar name={name} id={panel.userId} size={36} src={avatar} />
-                    <span className="flex min-w-0 flex-col">
-                      <span className="truncate text-sm font-semibold">{name}</span>
-                      <span className="truncate text-xs text-foreground-muted">{panel.email}</span>
-                    </span>
-                  </div>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link to={`/${panel.slug}/profil`}>
-                      <UserRound />
-                      Profilim
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={onSignOut}>
-                    <LogOut />
-                    Çıkış yap
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
           </>
         }
       >
@@ -514,7 +583,7 @@ export function PanelLayout() {
     return (
       <PanelContext.Provider value={panel}>
         {/* --support-bar: sticky save bars stay above the session bar. */}
-        <div className="pb-24 [--support-bar:8rem] sm:[--support-bar:5rem]">
+        <div className="[--support-bar:8rem] sm:[--support-bar:5rem]">
           <PanelFrame panel={panel} onSignOut={end}>
             {CLOSED_IN_SUPPORT.has(pageOf(pathname).page) ? (
               <Page title="Bu sayfa destek oturumunda kapalı">
@@ -546,12 +615,11 @@ export function PanelLayout() {
 
 /** Last 7 days of the trial (doc §14.3): a notice on every page; the owner gets the billing link. */
 function TrialNotice({ panel }: { panel: PanelState }) {
-  if (!panel.trialEndsAt) return null;
-  const daysLeft = Math.ceil((new Date(panel.trialEndsAt).getTime() - Date.now()) / 86_400_000);
+  const daysLeft = trialDaysLeft(panel);
   if (daysLeft > 7 || daysLeft < 1) return null;
   const when = daysLeft === 1 ? "bugün" : `${daysLeft} gün sonra`;
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pt-6 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-[1440px] px-4 pt-5 sm:px-6">
       <Alert tone="info">
         Deneme süreniz {when} bitiyor. Sonrasında ekibiniz panele ve mobil uygulamaya giriş yapamaz.{" "}
         {panel.isOwner ? (
