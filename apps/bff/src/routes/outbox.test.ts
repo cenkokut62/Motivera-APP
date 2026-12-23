@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { type OutboxRow, deliver } from "./outbox";
+import { type OutboxBackend, type OutboxRow, deliver, outboxRoutes } from "./outbox";
 
 const row: OutboxRow = {
   id: "o1",
@@ -108,5 +108,40 @@ describe("outbox delivery", () => {
       error: "resend x: HTTP 500",
       final: false,
     });
+  });
+});
+
+describe("outbox cron", () => {
+  const backend = (): OutboxBackend => ({
+    claim: vi.fn(async () => [row]),
+    finish: vi.fn(async () => undefined),
+    link: vi.fn(async () => null),
+    claimPush: vi.fn(async () => []),
+    dropToken: vi.fn(async () => undefined),
+    ran: vi.fn(async () => Promise.reject(new Error("no such function"))),
+  });
+  const run = (b: OutboxBackend, token: string) =>
+    outboxRoutes(
+      "s3cret",
+      b,
+      vi.fn(async () => undefined),
+      null,
+      "https://p.test",
+      "",
+      "",
+    ).request("/outbox", { method: "POST", headers: { authorization: `Bearer ${token}` } });
+
+  it("reports a finished run to HQ, and a failing report does not stop sending", async () => {
+    const b = backend();
+    const res = await run(b, "s3cret");
+    expect(await res.json()).toEqual({ sent: 1, failed: 0 });
+    expect(b.finish).toHaveBeenCalledWith("o1");
+    expect(b.ran).toHaveBeenCalledWith({ sent: 1, failed: 0 });
+  });
+
+  it("reports nothing without the cron secret", async () => {
+    const b = backend();
+    expect((await run(b, "wrong")).status).toBe(401);
+    expect(b.ran).not.toHaveBeenCalled();
   });
 });

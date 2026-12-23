@@ -30,6 +30,7 @@ function setup(sendMail = vi.fn(async () => undefined), polar: Polar | null = nu
       { tenantId: "t1", subscriptionId: "sub_1", seats: 12 },
       { tenantId: "t3", subscriptionId: "sub_3", seats: 5 },
     ]),
+    ran: vi.fn(async () => undefined),
     removeAnonymizedFiles: vi.fn(async () => 3),
     rateDays: vi.fn(async () => []),
     saveRates: vi.fn(async () => undefined),
@@ -96,6 +97,14 @@ describe("lifecycle cron", () => {
       rateDays: 2,
     });
     expect(lifecycle.release).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports the run to HQ, and still answers when that fails", async () => {
+    const { run, lifecycle } = setup();
+    vi.mocked(lifecycle.ran).mockRejectedValue(new Error("no such function"));
+    const res = await run("cron-test-secret");
+    expect(res.status).toBe(200);
+    expect(lifecycle.ran).toHaveBeenCalledWith(await res.json());
   });
 
   it("still answers when deleting files fails", async () => {

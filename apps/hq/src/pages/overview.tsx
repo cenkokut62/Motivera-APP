@@ -155,7 +155,12 @@ export function OverviewPage() {
                 </Block>
               )}
               {system && (
-                <Block title="Arka plan işleri">
+                <Block
+                  title="Arka plan işleri"
+                  {...(hq.permissions.has("hq.system.view") && {
+                    more: { to: "/sistem", label: "Sistem izleme" },
+                  })}
+                >
                   <Facts
                     rows={[
                       ["Geciken bildirim", system.late_messages, system.late_messages > 0],
@@ -213,7 +218,7 @@ function Figure({ label, value, note }: { label: string; value: ReactNode; note:
   );
 }
 
-function Block({
+export function Block({
   title,
   more,
   children,
@@ -249,7 +254,7 @@ function Row({ to, name, children }: { to: string; name: string; children: React
   );
 }
 
-function Facts({ rows }: { rows: [label: string, value: number, warn?: boolean][] }) {
+export function Facts({ rows }: { rows: [label: string, value: ReactNode, warn?: boolean][] }) {
   return (
     <dl className="divide-y divide-border text-sm">
       {rows.map(([label, value, warn]) => (
@@ -265,6 +270,6 @@ function Facts({ rows }: { rows: [label: string, value: number, warn?: boolean][
   );
 }
 
-function Empty({ children }: { children: ReactNode }) {
+export function Empty({ children }: { children: ReactNode }) {
   return <p className="py-2 text-sm text-foreground-muted">{children}</p>;
 }

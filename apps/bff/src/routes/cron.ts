@@ -23,6 +23,8 @@ export interface LifecycleBackend extends RatesBackend {
   release(n: TenantNotice): Promise<void>;
   /** Subscriptions whose seat count differs from the active staff count (seat_drift). */
   seatDrift(): Promise<{ tenantId: string; subscriptionId: string; seats: number }[]>;
+  /** Tells HQ "Sistem izleme" that a run finished (worker_ran). */
+  ran(result: object): Promise<void>;
   /** Deletes Storage files of anonymized tenants (doc §14.3); returns how many. */
   removeAnonymizedFiles(): Promise<number>;
 }
@@ -103,7 +105,10 @@ export function cronRoutes(
       console.error("cron rates: update failed", err.message);
       return null;
     });
-    return c.json({ sent, failed, seats, filesRemoved, rateDays });
+    const result = { sent, failed, seats, filesRemoved, rateDays };
+    // Monitoring only. Silent: a lost report already shows in HQ as a late job.
+    await backend.ran(result).catch(() => undefined);
+    return c.json(result);
   });
 
   return app;

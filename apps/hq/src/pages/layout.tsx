@@ -16,6 +16,7 @@ import {
   TooltipProvider,
 } from "@motivera/ui";
 import {
+  Activity,
   Building2,
   ChevronDown,
   History,
@@ -73,6 +74,13 @@ const NAV: {
     icon: <Smartphone />,
     permission: "hq.mobile.manage",
     group: "Ürün",
+  },
+  {
+    to: "/sistem",
+    label: "Sistem izleme",
+    icon: <Activity />,
+    permission: "hq.system.view",
+    group: "Sistem",
   },
   { to: "/ekip", label: "HQ ekibi", icon: <Users />, permission: "hq.staff.view", group: "Ekip" },
   { to: "/roller", label: "Roller ve yetkiler", icon: <ShieldCheck />, group: "Ekip" },

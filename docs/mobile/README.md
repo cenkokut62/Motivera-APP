@@ -317,6 +317,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-23** — HQ Sistem izleme (`hq_system`, `worker_ran` RPC'leri): yalnızca HQ ve sunucu. Mobilde değişiklik yok. Geriye uyumlu.
 - **2026-12-23** — HQ Genel bakış (`hq_overview` RPC'si): yalnızca HQ. Mobilde değişiklik yok. Geriye uyumlu.
 - **2026-12-23** — Paketler modüllere göre açılır: yeni `rpc('my_features', { p_tenant_id })`. Pakette olmayan modülün listeleri boş döner. Bütün mevcut paketler bütün modülleri içerdiği için bugün bir fark görünmez. Geriye uyumlu; eski sürümler boş liste gösterir. Mobilde yapılacak: kapalı modülün ekranını gizlemek.
 - **2026-12-23** — Yeni bildirim türü `support_session` (firma ayarlarını yönetebilen kişiye): `data` boş, push "Destek ekibi panelinize girdi". Ekranı yok; mobilde yalnızca metni göstermek yeter. Mobil API değişmedi.
