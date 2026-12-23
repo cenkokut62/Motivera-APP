@@ -79,6 +79,15 @@ describe("push", () => {
     expect(sendPush.mock.calls[0]?.[0][0]?.data).toMatchObject({ taskId: "t-1" });
   });
 
+  it("names the firm by its permanent id and by its address", async () => {
+    const sendPush = vi.fn<SendPush>(async () => ["ok", "ok"]);
+    await deliverPush({ ...row, tenantId: "f-1" }, { sendPush, dropToken: vi.fn() });
+    expect(sendPush.mock.calls[0]?.[0][0]?.data).toMatchObject({
+      tenantId: "f-1",
+      tenant: "kaya-tekstil",
+    });
+  });
+
   it("retries on another error, finishes when there is no device", async () => {
     const dropToken = vi.fn(async () => undefined);
     const bad = await deliverPush(row, {
