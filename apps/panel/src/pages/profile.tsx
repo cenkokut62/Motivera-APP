@@ -25,6 +25,7 @@ import { Field, FormAlert } from "../lib/ui";
 import { RELATION, fullName } from "./employee-form";
 import { DeleteAccountCard } from "./delete-account-card";
 import { PushTestCard } from "./push-test-card";
+import { PushTopicsCard } from "./push-topics-card";
 import { type Certificate, type Language, SkillsSection } from "./skills-section";
 
 export interface OwnCard {
@@ -139,6 +140,7 @@ export function ProfilePage({
             </FormAlert>
           )}
           {card && <EmergencyForm card={card} />}
+          {card && <PushTopicsCard />}
           {card && <PushTestCard />}
           {card && (
             <SkillsSection

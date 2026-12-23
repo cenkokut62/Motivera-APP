@@ -43,7 +43,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - **Akışta "Bildirim gönder" adımı** yapıldı (2026-12-23). Kalan: adımda e-posta, SMS ve webhook yok; metne form değeri konamaz; canlı oturumda ve cihazda denenmedi.
 - **Hesap silme** sunucuda, panelde ve sitede hazır (2026-12-23). Kalan: mobil ekran (mobil ekip); Google Play "Data safety" formuna `motivera.app/hesap-silme` adresini yazmak (mağaza başvurusunda); canlıda gerçek hesapla denenmedi.
 - **Firma sahipliği devri** panelde ve HQ'da hazır (2026-12-24). Kalan: canlıda gerçek iki hesapla denenmedi
-- **Bildirim tercihleri** (karar 2026-12-23, §12): kişi push gruplarını açıp kapatır. Yapılmadı, sıradaki iş.
+- **Bildirim tercihleri** sunucuda ve panelde hazır (2026-12-24). Kalan: mobil ekran (mobil ekip)
 - **Mobil deneme için örnek kayıt:** test firmasına talep, bekleyen onay, anketli duyuru, evrak ve zimmet. Canlı veriye yazılacağı için liste kullanıcıya onaylatılır.
 - **Sade akış kurulumu ve talep formu** yapıldı (2026-12-23), örnek veriyle gezildi. Kalan: canlı oturumda görülmedi; dokunmatik telefonda akış tuvali denenmedi. Pencerelerin tamamına ikon eklendi, tek tek açılıp bakılmadı.
 - HQ Genel bakış yapıldı (2026-12-23). Kalan: canlı oturumda görülmedi; gelir geçmişi ve grafik yok; kurulum çubuğu hep 6 adım sayar, paketinde modülü eksik firmada (adım listelenmez) hiç dolmaz (`hq_overview` toplam adımı da döndürmeli).

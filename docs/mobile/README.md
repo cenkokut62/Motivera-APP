@@ -325,6 +325,23 @@ Her uygulama içi bildirim (`notifications` satırı, türleri yukarıda) için 
 
 
 
+**Bildirim tercihleri:** kişi push gruplarını açıp kapatır; uygulama içi bildirim her zaman gelir. Süzme sunucudadır, mobil yalnızca ekranı gösterir.
+
+| RPC | Girdi | Not |
+| --- | --- | --- |
+| `my_push_topics` | yok | Satır başına `topic`, `enabled`; gösterim sırasıyla döner. Hepsi açık başlar |
+| `set_push_topic` | `p_topic`, `p_enabled` | Bilinmeyen grup `23514`. Tercih hesaba aittir, bütün cihazlarda geçerlidir |
+
+| `topic` | Ekrandaki ad | Bildirim türleri |
+| --- | --- | --- |
+| `requests` | Taleplerim | `approval_decided`, `exception_offered`, `rules_rejected`, `flow_message`, `request_completed` |
+| `announcements` | Duyurular | `announcement`, `announcement_reminder` |
+| `celebrations` | Kutlamalar | `celebration` |
+| `documents` | Evrak ve zimmet | `document_ack`, `document_expiring`, `document_reminder`, `asset_assigned` |
+| `tasks` | Görevler | `checklist_task`, `checklist_overdue`, `checklist_comment` |
+
+Diğer türler (başta `approval_requested`) kapatılamaz; ekranda "Onayınızı bekleyen işler her zaman gelir" yazın. Tanımadığınız bir `topic` gelirse o satırı göstermeyin.
+
 **Telefonda deneme (gerçek talep açmadan):**
 
 1. Telefonda giriş yap ve bildirim iznini ver; uygulama `register_push_token` çağırır.
@@ -346,6 +363,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 ## Değişiklik günlüğü
 
 - **2026-12-23** — Hesabı silinen ya da işten ayrılan kişinin bekleyen onayları vekiline veya yöneticisine geçer; yeni onaylayıcı bilinen `approval_requested` bildirimini alır. Mobilde ek iş yoktur.
+- **2026-12-24** — Bildirim tercihleri: `my_push_topics`, `set_push_topic` (yukarıda, "Push bildirimi"). Geriye uyumlu, yeni uçlar.
 - **2026-12-24** — Firma sahipliği devri: yeni bildirim türleri `owner_offer`, `owner_declined`, `owner_changed` (yukarıda). Devir yalnızca web panelindedir; mobilde ekran gerekmez, bildirimi göstermek yeterli. Geriye uyumlu.
 - **2026-12-23** — Hesap silme: `my_account_deletion`, `request_account_deletion`, `cancel_account_deletion` (yukarıda, "Hesap silme"). Yeni bildirim türü `account_deletion`. Çevrimdışı davranış kararı yazıldı. Geriye uyumlu, yeni uçlar.
 - **2026-12-23** — `approval_decided` artık yalnızca talep sonuçlanınca, bir kez gelir. Önceden birden çok onaylı talepte her onaydan sonra geliyordu. Alanlar aynı, uygulamada değişiklik gerekmez.
