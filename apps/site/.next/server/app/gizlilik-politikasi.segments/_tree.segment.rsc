@@ -1,6 +1,6 @@
-:HL["/_next/static/chunks/4218-iksm42n-.css","style"]
+:HL["/_next/static/chunks/2e0jusn7mf2w6.css","style"]
 :HC["/",""]
 :HL["/motivera-logo-on-light.svg","image"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"gizlilik-politikasi","h":96,"c":"$Q2"}]]
-0:{"b":"EjO5jtcA07L8KFmsGLHxn","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"hVIDcScWuPj9Q0dJPctqk","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
