@@ -1,6 +1,6 @@
 ---
 title: KVKK Aydınlatma Metni
-version: 1.4
+version: 1.5
 updated: 23 Aralık 2026
 ---
 
@@ -27,7 +27,7 @@ Firmaların personeline ait veriler (izin, avans, masraf, talep, belge, zimmet, 
 | İletişim | E-posta, telefon | Hesap doğrulama, şifre sıfırlama, hizmet ve güvenlik bildirimleri, destek | Sözleşmenin kurulması ve ifası (m.5/2-c) |
 | Firma bilgisi | Firma adı, sektör, ünvan/pozisyon | Hesap ve firma alanının oluşturulması | Sözleşmenin kurulması ve ifası (m.5/2-c) |
 | Müşteri işlemi | Abonelik kimliği, paket, dönem, çalışan sayısı, ödeme durumu, fatura e-postası | Aboneliğin yürütülmesi, ücretlendirme, muhasebe | Sözleşmenin ifası (m.5/2-c), kanuni yükümlülük (m.5/2-ç) |
-| İşlem güvenliği | IP adresi, cihaz ve tarayıcı bilgisi, giriş kayıtları, hatalı deneme sayısı, bot koruma (Turnstile) sonucu, geçici kodların özeti | Hesap ve sistem güvenliği, kötüye kullanımın önlenmesi, mevzuatın gerektirdiği hallerde kayıt tutulması | Meşru menfaat (m.5/2-f), kanuni yükümlülük (m.5/2-ç) |
+| İşlem güvenliği | IP adresi, cihaz ve tarayıcı bilgisi, giriş kayıtları, hatalı deneme sayısı, bot koruma (Turnstile) sonucu, geçici kodların özeti, yazılım hatası kayıtları (teknik ayrıntı) | Hesap ve sistem güvenliği, hataların giderilmesi, kötüye kullanımın önlenmesi, mevzuatın gerektirdiği hallerde kayıt tutulması | Meşru menfaat (m.5/2-f), kanuni yükümlülük (m.5/2-ç) |
 | Hukuki işlem | Kabul edilen kullanım koşulları ve satış sözleşmesi sürümü, kabul tarihi | Kabulün ispatı | Meşru menfaat (m.5/2-f) |
 | Pazarlama (isteğe bağlı) | "Bizi nereden duydunuz" yanıtı | Tanıtım kanallarının etkinliğinin ölçülmesi | Meşru menfaat (m.5/2-f); yanıt vermek zorunlu değildir. |
 | Ticari elektronik ileti (isteğe bağlı) | E-posta adresi, izin verdiğiniz tarih | Ürün, kampanya ve duyuru iletileri | 6563 sayılı Kanun kapsamında onayınız; istediğiniz zaman geri alabilirsiniz |
@@ -49,7 +49,7 @@ Verileriniz; kayıt formu, web paneli kullanımı, e-posta ve destek yazışmala
 
 Verileriniz, yukarıdaki amaçlarla sınırlı olarak şu alıcı gruplarına aktarılabilir:
 
-- **Hizmet sağlayıcılarımız:** Barındırma ve veritabanı (Supabase, Hostinger), e-posta (Resend), SMS (İleti Merkezi), mobil bildirim (Expo; Apple ve Google servisleri), bot koruması (Cloudflare). Sağlayıcıların amacı, işlediği veriler ve konumu [Kullanım Koşulları](/kullanim-kosullari) 5.4'teki güncel listededir.
+- **Hizmet sağlayıcılarımız:** Barındırma ve veritabanı (Supabase, Hostinger), e-posta (Resend), SMS (İleti Merkezi), mobil bildirim (Expo; Apple ve Google servisleri), bot koruması (Cloudflare), hata izleme (Sentry). Sağlayıcıların amacı, işlediği veriler ve konumu [Kullanım Koşulları](/kullanim-kosullari) 5.4'teki güncel listededir.
 - **Polar Software, Inc. (ABD):** Aboneliği satın aldığınızda ödeme, vergi hesabı ve fatura için. Polar, satıcı olarak kendi yükümlülükleri bakımından [kendi gizlilik politikasını](https://polar.sh/legal/privacy) uygular.
 - **Yetkili kamu kurum ve kuruluşları, yargı mercileri:** mevzuattan doğan yükümlülükler çerçevesinde.
 - **Profesyonel danışmanlar:** hukuk, mali müşavirlik, denetim gibi hizmet alınan kişiler; gizlilik yükümlülüğü altında.
