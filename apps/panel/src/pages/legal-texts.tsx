@@ -186,7 +186,7 @@ function Workspace({
               className={cn(
                 "flex size-5 items-center justify-center rounded-full border text-xs font-medium",
                 s.done
-                  ? "border-primary bg-primary text-primary-foreground"
+                  ? "border-primary bg-primary text-on-primary"
                   : "border-border text-foreground-muted",
               )}
             >

@@ -382,7 +382,7 @@ export function ChatThread({
         </Button>
         <ChatIcon chat={chat} me={me} url={avatar} size={38} />
         <div className="flex min-w-0 flex-1 flex-col">
-          <h2 className="flex items-center gap-2 font-heading text-[15px] font-semibold tracking-[-0.01em]">
+          <h2 className="flex items-center gap-2 font-heading text-[0.9375rem] font-semibold tracking-[-0.01em]">
             <span className="truncate">{name}</span>
             {chat.muted && (
               <BellOff aria-label="Sessizde" className="size-3.5 shrink-0 text-foreground-muted" />
@@ -694,7 +694,7 @@ function MessageRow({
             <FileItem key={f.path} file={f} url={fileUrl(f.path)} />
           ))}
         </div>
-        <span className="flex gap-1.5 text-[11px] text-foreground-muted">
+        <span className="flex gap-1.5 text-[0.6875rem] text-foreground-muted">
           <time dateTime={m.created_at}>{clock(m.created_at)}</time>
           {m.edited_at && <span>· düzenlendi</span>}
           {receipt && <span>· {receipt}</span>}

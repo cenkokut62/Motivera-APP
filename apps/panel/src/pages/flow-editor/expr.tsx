@@ -189,7 +189,7 @@ export function ExprField({
         <Textarea
           aria-label={`${label} (JSON)`}
           rows={3}
-          className="font-mono text-[13px]"
+          className="font-mono text-[0.8125rem]"
           aria-invalid={rawError}
           value={raw ?? JSON.stringify(value, null, 1)}
           onChange={(e) => {
@@ -203,7 +203,7 @@ export function ExprField({
           }}
           onBlur={() => !rawError && parse(value) && setRaw(undefined)}
         />
-        {rawError && <span className="text-[13px] text-danger">Geçerli bir ifade değil</span>}
+        {rawError && <span className="text-[0.8125rem] text-danger">Geçerli bir ifade değil</span>}
       </div>
     );
   const set = (p: Parsed) => onChange(build(p));

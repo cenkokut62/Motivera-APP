@@ -92,7 +92,7 @@ export function SpecialSection({
           >
             Sağlık ve özel nitelikli veriler
           </h2>
-          <p className="text-[13px] text-foreground-muted">
+          <p className="text-[0.8125rem] text-foreground-muted">
             Firma ayarı ve çalışanın açık rızası birlikte gerekir. Şifreli saklanır, her görüntüleme
             denetim kaydına yazılır.
           </p>

@@ -46,7 +46,7 @@ export function SignupPage() {
         {open ? (
           <SignupForm />
         ) : (
-          <p className="rounded-card bg-accent-soft/50 p-5 text-[15px] ring-1 ring-primary/15">
+          <p className="rounded-card bg-accent-soft/50 p-5 text-[0.9375rem] ring-1 ring-primary/15">
             Kayıtlar çok yakında açılıyor. Erken erişim için{" "}
             <a
               className="font-medium text-primary underline underline-offset-4"
@@ -68,7 +68,7 @@ export function SignupPage() {
           <ol className="flex flex-col gap-2.5">
             {STEPS.map((s, i) => (
               <li key={s} className="flex gap-3 text-sm text-foreground-muted">
-                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-accent-soft font-mono text-[11px] font-semibold text-primary">
+                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-accent-soft font-mono text-[0.6875rem] font-semibold text-primary">
                   {i + 1}
                 </span>
                 {s}

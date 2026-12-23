@@ -242,7 +242,7 @@ export function SupportList({
               ),
               children: (
                 <>
-                  <span className="flex items-baseline justify-between gap-2 text-[11px] text-foreground-muted">
+                  <span className="flex items-baseline justify-between gap-2 text-[0.6875rem] text-foreground-muted">
                     <span className="truncate">
                       {hq ? t.tenant_name : `#${t.number} · ${SUPPORT_CATEGORIES[t.category]}`}
                     </span>
@@ -270,7 +270,7 @@ export function SupportList({
                       {text}
                     </span>
                     {unread && (
-                      <span className="grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full bg-primary px-1 text-[11px] font-semibold text-on-primary tabular-nums">
+                      <span className="grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full bg-primary px-1 text-[0.6875rem] font-semibold text-on-primary tabular-nums">
                         {t.unread > 99 ? "99+" : t.unread}
                         <span className="sr-only"> okunmamış mesaj</span>
                       </span>
@@ -764,7 +764,7 @@ function Row({
             ),
           )}
         </div>
-        <span className="flex gap-1.5 text-[11px] text-foreground-muted">
+        <span className="flex gap-1.5 text-[0.6875rem] text-foreground-muted">
           <time dateTime={m.created_at}>{clock(m.created_at)}</time>
           {receipt && <span>· {receipt}</span>}
         </span>

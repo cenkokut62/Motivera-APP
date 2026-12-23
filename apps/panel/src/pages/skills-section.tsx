@@ -181,7 +181,7 @@ export function SkillsSection({
             <li key={c.id} className="flex items-center justify-between gap-3 py-2.5">
               <span className="flex min-w-0 flex-col text-sm">
                 <span className="truncate">{c.name}</span>
-                <span className="truncate text-[13px] text-foreground-muted">
+                <span className="truncate text-[0.8125rem] text-foreground-muted">
                   {[
                     c.issuer,
                     c.expires_on && `Bitiş ${dateFmt.format(new Date(`${c.expires_on}T00:00:00`))}`,

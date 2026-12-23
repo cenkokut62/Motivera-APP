@@ -7,8 +7,8 @@ import { cn } from "../lib";
 export type IconTone = "neutral" | "accent" | "success" | "warning" | "danger";
 
 const iconTones: Record<IconTone, string> = {
-  neutral: "bg-surface-muted text-foreground-muted",
-  accent: "bg-accent-soft text-on-accent-soft",
+  neutral: "bg-background text-foreground ring-1 ring-border",
+  accent: "bg-background text-foreground shadow-(--shadow-control) ring-1 ring-border",
   success: "bg-success/10 text-success",
   warning: "bg-warning/10 text-warning",
   danger: "bg-danger/10 text-danger",
@@ -28,12 +28,12 @@ export function IconTile({
     <span
       aria-hidden
       className={cn(
-        "grid shrink-0 place-items-center rounded-control",
+        "grid shrink-0 place-items-center rounded-full",
         size === "sm" ? "size-8" : "size-10",
         iconTones[tone],
       )}
     >
-      <Icon className={size === "sm" ? "size-4" : "size-5"} strokeWidth={1.5} />
+      <Icon className={size === "sm" ? "size-[1.125rem]" : "size-5"} />
     </span>
   );
 }
@@ -53,8 +53,8 @@ export function Block({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-card border border-border bg-background p-4 shadow-shell sm:p-5">
-      <div className="mb-3 flex items-center gap-3">
+    <section className="rounded-shell border border-border bg-card p-3 shadow-shell sm:p-4">
+      <div className="mb-3 flex items-center gap-3 px-1">
         {icon && <IconTile icon={icon} tone="accent" />}
         <div className="min-w-0 flex-1">
           <h2 className="font-heading text-base font-semibold">{title}</h2>
@@ -62,18 +62,16 @@ export function Block({
         </div>
         {action && <div className="shrink-0 text-sm">{action}</div>}
       </div>
-      {children}
+      <div className="rounded-card border border-border/70 bg-background px-3.5 py-2 sm:px-4">
+        {children}
+      </div>
     </section>
   );
 }
 
-/** One card, hairlines between the figures. */
+/** A row of figure cards. */
 export function Figures({ children }: { children: ReactNode }) {
-  return (
-    <dl className="flex flex-wrap gap-px overflow-hidden rounded-card border border-border bg-border shadow-shell">
-      {children}
-    </dl>
-  );
+  return <dl className="flex flex-wrap gap-3 sm:gap-4">{children}</dl>;
 }
 
 /** A link in `label` covers the whole cell when it carries `figureLinkClass`. */
@@ -93,19 +91,21 @@ export function Figure({
   note: string;
 }) {
   return (
-    <div className="relative flex grow basis-[45%] flex-col gap-1 bg-background p-4 sm:p-5 lg:basis-0">
-      <dt className="flex flex-col gap-3 text-sm text-foreground-muted">
+    <div className="group relative flex grow basis-[45%] flex-col gap-3 rounded-shell border border-border bg-card p-3 shadow-shell transition-colors duration-(--duration-panel) has-[a:hover]:border-tint has-[a:hover]:bg-linear-to-br has-[a:hover]:from-card has-[a:hover]:from-40% has-[a:hover]:to-tint/60 sm:p-4 lg:basis-0">
+      <dt className="flex items-center gap-3 text-sm font-medium">
         <IconTile icon={icon} tone={tone} size="md" />
         {label}
       </dt>
       {/* The key replays the entrance when a refresh brings a new value. */}
       <dd
         key={value}
-        className="animate-[mv-pop-in_var(--duration-panel)_var(--ease-enter)] font-heading text-[22px] leading-tight font-semibold tabular-nums sm:text-[28px]"
+        className="animate-[mv-pop-in_var(--duration-panel)_var(--ease-enter)] px-1 font-heading text-[1.625rem] leading-tight font-medium tracking-[-0.02em] tabular-nums sm:text-[2rem]"
       >
         {value}
       </dd>
-      <dd className="text-xs text-foreground-muted">{note}</dd>
+      <dd className="mt-auto rounded-control bg-foreground/[0.045] px-3 py-2 text-xs text-foreground-muted">
+        {note}
+      </dd>
     </div>
   );
 }

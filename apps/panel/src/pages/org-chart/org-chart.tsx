@@ -272,7 +272,7 @@ function DepartmentNode({ data }: NodeProps<ChartNode>) {
     <div className="h-full rounded-card border border-border bg-surface-muted">
       <div className="flex h-[52px] items-center justify-between gap-2 border-b border-border/70 px-4">
         <div className="flex min-w-0 items-baseline gap-2">
-          <span className="truncate font-heading text-[15px] font-semibold tracking-[-0.01em]">
+          <span className="truncate font-heading text-[0.9375rem] font-semibold tracking-[-0.01em]">
             {dept?.name}
           </span>
           <span className="text-xs text-foreground-muted tabular-nums">{count} pozisyon</span>
@@ -343,7 +343,7 @@ function PositionNode({ data, selected }: NodeProps<ChartNode>) {
       {location && (
         <span
           title={location.name}
-          className="shrink-0 rounded-full border border-border px-2 py-0.5 text-[11px] font-medium tracking-wide text-foreground-muted"
+          className="shrink-0 rounded-full border border-border px-2 py-0.5 text-[0.6875rem] font-medium tracking-wide text-foreground-muted"
         >
           {locationCode(location.name)}
         </span>

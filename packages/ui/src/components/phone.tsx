@@ -29,7 +29,7 @@ function Flag({ country, flags }: { country: string; flags: FlagSet | null }) {
   return (
     <span
       aria-hidden
-      className="inline-block h-3.5 w-[21px] shrink-0 overflow-hidden rounded-[2px] bg-surface-muted shadow-[0_0_0_1px_rgb(6_18_60/0.08)] [&>svg]:size-full"
+      className="inline-block h-3.5 w-[21px] shrink-0 overflow-hidden rounded-[2px] bg-surface-muted shadow-[0_0_0_1px_rgb(0_0_0/0.08)] [&>svg]:size-full"
       // Trusted static SVG strings from country-flag-icons.
       dangerouslySetInnerHTML={svg ? { __html: svg } : undefined}
     />

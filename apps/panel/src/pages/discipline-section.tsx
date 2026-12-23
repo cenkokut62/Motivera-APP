@@ -81,7 +81,7 @@ export function DisciplineSection({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-0.5">
           <h3 className="font-heading text-sm font-semibold">Disiplin kayıtları</h3>
-          <p className="text-[13px] text-foreground-muted">
+          <p className="text-[0.8125rem] text-foreground-muted">
             Tarih ve tür onay akışlarında kullanılır. Açıklama şifreli saklanır; her açılışı
             kaydedilir.
           </p>
@@ -113,7 +113,7 @@ export function DisciplineSection({
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="flex min-w-0 flex-col text-sm">
                     <span className="font-medium">{label}</span>
-                    <span className="text-[13px] text-foreground-muted">
+                    <span className="text-[0.8125rem] text-foreground-muted">
                       {fmt(r.issued_on)} · {r.ends_on ? `Bitiş ${fmt(r.ends_on)}` : "Bitiş yok"}
                     </span>
                   </span>

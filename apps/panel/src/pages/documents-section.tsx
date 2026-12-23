@@ -90,7 +90,7 @@ export function DocumentsSection({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-0.5">
           <h3 className="font-heading text-sm font-semibold">Belgeler</h3>
-          <p className="text-[13px] text-foreground-muted">
+          <p className="text-[0.8125rem] text-foreground-muted">
             PDF ve görseller, dosya başına en fazla 10 MB. Dosyalar özeldir, bağlantı kısa süre
             geçerlidir.
           </p>
@@ -114,7 +114,7 @@ export function DocumentsSection({
               <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <span className="flex min-w-0 flex-col text-sm">
                   <span className="truncate font-medium">{d.title || d.kind}</span>
-                  <span className="text-[13px] text-foreground-muted">
+                  <span className="text-[0.8125rem] text-foreground-muted">
                     {d.title ? `${d.kind} · ` : ""}Yüklendi {fmt(d.created_at)}
                   </span>
                 </span>
@@ -124,7 +124,7 @@ export function DocumentsSection({
                     <Badge tone="warning">{left} gün kaldı</Badge>
                   )}
                   {left !== null && left > 30 && d.valid_until && (
-                    <span className="text-[13px] text-foreground-muted">
+                    <span className="text-[0.8125rem] text-foreground-muted">
                       Geçerlilik {fmt(d.valid_until)}
                     </span>
                   )}

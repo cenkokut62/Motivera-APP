@@ -17,7 +17,7 @@ export function Switch({ className, ...props }: ComponentProps<typeof SwitchPrim
     >
       <SwitchPrimitive.Thumb
         className={
-          "block size-[18px] rounded-full bg-white shadow-[0_1px_3px_rgb(6_18_60/0.25)] " +
+          "block size-[18px] rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.2)] " +
           "transition-transform duration-(--duration-micro) ease-(--ease-enter) data-[state=checked]:translate-x-4"
         }
       />

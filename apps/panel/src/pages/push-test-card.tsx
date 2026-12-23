@@ -57,7 +57,7 @@ export function PushTestCard() {
     <section className="flex flex-col gap-3 rounded-card border border-border bg-background p-5 sm:p-6">
       <div className="flex flex-col gap-0.5">
         <h3 className="font-heading text-sm font-semibold">Mobil bildirim denemesi</h3>
-        <p className="text-[13px] text-foreground-muted">
+        <p className="text-[0.8125rem] text-foreground-muted">
           Telefonda giriş yapıp bildirim izni verdikten sonra cihazınız burada görünür.
         </p>
       </div>
@@ -80,7 +80,7 @@ export function PushTestCard() {
         </ul>
       )}
       {last && (
-        <p className="text-[13px] text-foreground-muted">
+        <p className="text-[0.8125rem] text-foreground-muted">
           Son bildirim: {STATUS[last.status] ?? last.status}
           {last.last_error ? ` (${last.last_error})` : ""} ·{" "}
           {dateFmt.format(new Date(last.created_at))}

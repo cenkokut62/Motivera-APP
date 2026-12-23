@@ -70,7 +70,7 @@ function Session({
             )}
           </span>
           <span className="text-sm [overflow-wrap:anywhere]">{s.reason}</span>
-          <span className="text-[13px] text-foreground-muted">
+          <span className="text-[0.8125rem] text-foreground-muted">
             {dayFmt.format(start)}, {timeFmt.format(start)}
             {s.open
               ? `, en geç ${timeFmt.format(new Date(s.ends_at))}`

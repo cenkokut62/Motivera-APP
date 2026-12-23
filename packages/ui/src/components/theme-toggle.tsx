@@ -109,9 +109,9 @@ export function ThemeToggle({ className }: { className?: string }) {
       <span
         aria-hidden
         className={cn(
-          "relative grid size-6 place-items-center overflow-hidden rounded-full shadow-[0_1px_3px_rgb(6_18_60/0.25)] " +
+          "relative grid size-6 place-items-center overflow-hidden rounded-full shadow-[0_1px_3px_rgb(0_0_0/0.2)] " +
             "transition-[translate,background-color] duration-(--duration-panel) ease-(--ease-enter)",
-          dark ? "translate-x-7 bg-primary text-white" : "translate-x-0 bg-background text-primary",
+          dark ? "translate-x-7 bg-ink text-on-ink" : "translate-x-0 bg-background text-foreground",
         )}
       >
         <Sun

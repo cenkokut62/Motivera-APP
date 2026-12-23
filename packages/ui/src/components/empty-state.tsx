@@ -5,7 +5,7 @@ export type IllustrationName = "people" | "search" | "roles" | "inbox" | "clear"
 
 // Slow float for one layer of each scene: it shows the area is alive, nothing more (MASTER §5).
 // Foreground layers lift off the backdrop with the brand-tinted shadow.
-const lift = "drop-shadow-[0_6px_10px_rgb(60_43_135/0.16)]";
+const lift = "drop-shadow-[0_6px_10px_rgb(0_0_0/0.1)]";
 const float = `${lift} motion-safe:animate-[mv-float_6s_ease-in-out_infinite]`;
 const floatLate = `${lift} motion-safe:animate-[mv-float_6s_ease-in-out_-3s_infinite]`;
 
@@ -15,7 +15,7 @@ function Backdrop() {
       <ellipse cx="120" cy="128" rx="78" ry="8" className="fill-primary/10" />
       <circle cx="120" cy="72" r="58" className="fill-accent-soft" />
       <circle cx="44" cy="34" r="3" className="fill-primary/30" />
-      <circle cx="198" cy="46" r="4" className="fill-mv-orchid/50" />
+      <circle cx="198" cy="46" r="4" className="fill-tint/50" />
       <circle cx="190" cy="108" r="2.5" className="fill-primary/25" />
     </>
   );
@@ -31,7 +31,7 @@ function Card({ x, y, w = 96, accent }: { x: number; y: number; w?: number; acce
         className="fill-background stroke-border/80"
         strokeWidth="1"
       />
-      <circle cx="17" cy="17" r="9" className={accent ? "fill-primary" : "fill-mv-orchid/60"} />
+      <circle cx="17" cy="17" r="9" className={accent ? "fill-primary" : "fill-tint/60"} />
       <rect x="32" y="11" width={w * 0.42} height="5" rx="2.5" className="fill-foreground/70" />
       <rect x="32" y="20" width={w * 0.56} height="4" rx="2" className="fill-border-strong/35" />
     </g>
@@ -53,7 +53,7 @@ const scenes: Record<IllustrationName, ReactNode> = {
           className="fill-background stroke-border/80"
           strokeWidth="1"
         />
-        <rect x="104" y="18" width="32" height="12" rx="6" className="fill-mv-orchid" />
+        <rect x="104" y="18" width="32" height="12" rx="6" className="fill-tint" />
         {[44, 66, 88].map((y) => (
           <g key={y}>
             <circle cx="96" cy={y + 6} r="7" className="fill-accent-soft" />
@@ -103,7 +103,7 @@ const scenes: Record<IllustrationName, ReactNode> = {
           className="fill-background stroke-border/80"
           strokeWidth="1"
         />
-        <rect x="140" y="52" width="42" height="74" rx="6" className="fill-mv-orchid" />
+        <rect x="140" y="52" width="42" height="74" rx="6" className="fill-tint" />
         <rect x="94" y="28" width="52" height="98" rx="8" className="fill-primary" />
         {[72, 86, 100].map((y) =>
           [68, 84].map((x) => (
@@ -181,7 +181,7 @@ const scenes: Record<IllustrationName, ReactNode> = {
               width="11"
               height="9"
               rx="2.5"
-              className={x === 114 && y === 76 ? "fill-mv-orchid" : "fill-border-strong/25"}
+              className={x === 114 && y === 76 ? "fill-tint" : "fill-border-strong/25"}
             />
           )),
         )}

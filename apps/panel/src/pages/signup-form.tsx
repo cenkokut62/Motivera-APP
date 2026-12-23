@@ -488,12 +488,12 @@ function Check({
           aria-describedby={error ? `${id}-error` : undefined}
           className="mt-0.5"
         />
-        <label htmlFor={id} className="text-[15px] leading-normal text-foreground">
+        <label htmlFor={id} className="text-[0.9375rem] leading-normal text-foreground">
           {children}
         </label>
       </div>
       {error && (
-        <p id={`${id}-error`} className="pl-[30px] text-[13px] font-medium text-danger">
+        <p id={`${id}-error`} className="pl-[30px] text-[0.8125rem] font-medium text-danger">
           {error}
         </p>
       )}

@@ -295,7 +295,7 @@ function TemplateCards({
           )}
         </span>
         <span className="text-sm leading-relaxed text-foreground-muted">{body}</span>
-        <span className="mt-auto text-[13px] font-medium text-foreground-muted">{meta}</span>
+        <span className="mt-auto text-[0.8125rem] font-medium text-foreground-muted">{meta}</span>
       </button>
     );
   };
@@ -391,7 +391,7 @@ function PolicyPanel({
                 Motivera şablonu
               </span>
             )}
-            <h2 className="font-heading text-[22px] leading-tight font-semibold tracking-[-0.015em]">
+            <h2 className="font-heading text-[1.375rem] leading-tight font-semibold tracking-[-0.015em]">
               {policy.name}
             </h2>
             <p className="text-sm text-foreground-muted">
@@ -429,7 +429,7 @@ function PolicyPanel({
           )}
         </div>
         {shown?.status === "draft" && canManage && (
-          <p className="flex items-start gap-2.5 rounded-[10px] bg-warning/[0.08] px-3.5 py-2.5 text-[13px] leading-relaxed ring-1 ring-warning/20">
+          <p className="flex items-start gap-2.5 rounded-[10px] bg-warning/[0.08] px-3.5 py-2.5 text-[0.8125rem] leading-relaxed ring-1 ring-warning/20">
             <span aria-hidden className="mt-[0.45em] size-1.5 shrink-0 rounded-full bg-warning" />
             <span>
               <strong className="font-semibold">Taslak üzerinde çalışıyorsunuz.</strong>{" "}
@@ -568,7 +568,7 @@ function RuleList({
                 <a
                   key={t}
                   href={`#konu-${i}`}
-                  className="rounded-full border border-border px-3 py-1 text-[13px] text-foreground-muted transition-colors hover:border-border-strong hover:text-foreground"
+                  className="rounded-full border border-border px-3 py-1 text-[0.8125rem] text-foreground-muted transition-colors hover:border-border-strong hover:text-foreground"
                 >
                   {t} <span className="tabular-nums">· {rules.length}</span>
                 </a>
@@ -587,7 +587,7 @@ function RuleList({
                 className="mb-3 flex items-baseline gap-2 font-heading text-base font-semibold"
               >
                 {topic}
-                <span className="text-[13px] font-normal text-foreground-muted tabular-nums">
+                <span className="text-[0.8125rem] font-normal text-foreground-muted tabular-nums">
                   {rules.length} kural
                 </span>
               </h3>
@@ -600,7 +600,7 @@ function RuleList({
                     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                       <RuleSentence rule={p} value={p.value} roles={roleNames} />
                       {p.help && (
-                        <p className="text-[13px] leading-relaxed text-foreground-muted">
+                        <p className="text-[0.8125rem] leading-relaxed text-foreground-muted">
                           {p.help}
                         </p>
                       )}
@@ -706,7 +706,7 @@ function inline(text: string) {
 /** Policy text as written: "## " headings, "- " lists and paragraphs. */
 function PolicyBody({ body }: { body: string }) {
   return (
-    <div className="flex max-w-3xl flex-col gap-4 text-[15px] leading-relaxed">
+    <div className="flex max-w-3xl flex-col gap-4 text-[0.9375rem] leading-relaxed">
       {body
         .trim()
         .split(/\n\s*\n/)
@@ -779,7 +779,7 @@ function PolicyText({
         maxLength={100000}
         placeholder={"## 1. Amaç\nBu yönetmelik…"}
         onChange={(e) => setBody(e.target.value)}
-        className="min-h-80 font-mono text-[13px] leading-relaxed"
+        className="min-h-80 font-mono text-[0.8125rem] leading-relaxed"
       />
       <div className="flex justify-end">
         <Button variant="secondary" disabled={busy || body === version.body} onClick={save}>

@@ -58,14 +58,14 @@ export function NotificationBell() {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
-          variant="ghost"
+          variant="secondary"
           size="icon"
           aria-label={unread ? `Bildirimler, ${unread} okunmamış` : "Bildirimler"}
-          className="relative"
+          className="relative rounded-full"
         >
           <Bell />
           {unread > 0 && (
-            <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-on-primary">
+            <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[0.625rem] font-semibold text-on-primary">
               {unread > 9 ? "9+" : unread}
             </span>
           )}

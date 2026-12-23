@@ -188,7 +188,7 @@ function CurrentSubscription({ sub }: { sub: Subscription }) {
         <Button variant="secondary" disabled={busy} onClick={manage}>
           {busy ? "Açılıyor…" : "Aboneliği yönet"}
         </Button>
-        <p className="mt-2 text-[13px] text-foreground-muted">
+        <p className="mt-2 text-[0.8125rem] text-foreground-muted">
           Kart bilgisi, çalışan sayısı, faturalar ve iptal Polar sayfasında yönetilir.
         </p>
       </div>
@@ -349,12 +349,12 @@ function PlanPicker({ plans, onPaid }: { plans: Plan[]; onPaid: () => void }) {
                     {p.badge && <Badge tone="accent">{p.badge}</Badge>}
                   </span>
                   {(p.tagline || p.description) && (
-                    <span className="text-[13px] text-foreground-muted">
+                    <span className="text-[0.8125rem] text-foreground-muted">
                       {p.tagline || p.description}
                     </span>
                   )}
                   {p.minSeats > 1 && (
-                    <span className="text-[12px] text-foreground-muted">
+                    <span className="text-[0.75rem] text-foreground-muted">
                       En az {p.minSeats} çalışan
                     </span>
                   )}
@@ -363,7 +363,7 @@ function PlanPicker({ plans, onPaid }: { plans: Plan[]; onPaid: () => void }) {
                   <span className="block font-semibold">
                     {formatKurus(interval === "month" ? p.monthlyPrice : p.yearlyPrice)}
                   </span>
-                  <span className="text-[12px] text-foreground-muted">çalışan / {per}</span>
+                  <span className="text-[0.75rem] text-foreground-muted">çalışan / {per}</span>
                 </span>
               </button>
             );
@@ -421,7 +421,7 @@ function PlanPicker({ plans, onPaid }: { plans: Plan[]; onPaid: () => void }) {
                 {formatKurus(unit * count)}
               </span>
               <span className="text-sm text-foreground-muted"> / {per}</span>
-              <span className="block text-[12px] text-foreground-muted">
+              <span className="block text-[0.75rem] text-foreground-muted">
                 Türkiye’de vergiler dahil, dökümü ödeme formunda
               </span>
             </span>
@@ -447,12 +447,15 @@ function PlanPicker({ plans, onPaid }: { plans: Plan[]; onPaid: () => void }) {
             </label>
           </div>
           {errors.accepted && (
-            <p id="accept-terms-error" className="pl-[30px] text-[13px] font-medium text-danger">
+            <p
+              id="accept-terms-error"
+              className="pl-[30px] text-[0.8125rem] font-medium text-danger"
+            >
               {errors.accepted}
             </p>
           )}
         </div>
-        <p className="text-[13px] text-foreground-muted">
+        <p className="text-[0.8125rem] text-foreground-muted">
           Ödeme formunda siparişi onaylamanız ödeme yükümlülüğü doğurur. Abonelik, iptal edilene
           kadar her {per} sonunda yenilenir.
         </p>
@@ -494,7 +497,7 @@ function PlanPicker({ plans, onPaid }: { plans: Plan[]; onPaid: () => void }) {
         )}
       </div>
       {checkoutUrl && (
-        <p className="text-[13px] text-foreground-muted lg:col-start-2">
+        <p className="text-[0.8125rem] text-foreground-muted lg:col-start-2">
           Form açılmadıysa{" "}
           <a
             href={checkoutUrl}

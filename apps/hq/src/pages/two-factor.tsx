@@ -144,7 +144,7 @@ export function TwoFactorPage() {
                     alt="Doğrulama uygulaması için QR kod"
                     className="size-36 shrink-0 rounded-[10px] bg-white p-1.5"
                   />
-                  <span className="flex min-w-0 flex-col gap-1 text-[13px] text-foreground-muted">
+                  <span className="flex min-w-0 flex-col gap-1 text-[0.8125rem] text-foreground-muted">
                     Okutamıyorsanız bu anahtarı elle girin:
                     <code className="font-mono text-xs break-all text-foreground select-all">
                       {step.secret}
@@ -163,7 +163,7 @@ export function TwoFactorPage() {
             {busy ? "Doğrulanıyor…" : step.kind === "enroll" ? "Kurulumu tamamla" : "Doğrula"}
           </Button>
           {step.kind === "verify" && (
-            <p className="text-[13px] text-foreground-muted">
+            <p className="text-[0.8125rem] text-foreground-muted">
               Telefonunuzu kaybettiyseniz teknik ekibe başvurun; doğrulamanız sunucudan sıfırlanır.
             </p>
           )}

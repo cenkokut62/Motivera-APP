@@ -26,7 +26,7 @@ export function DropdownMenuContent({
 
 const item =
   "relative flex h-9 cursor-default items-center gap-2.5 rounded-[8px] px-2.5 text-sm outline-none select-none " +
-  "data-[disabled]:opacity-50 data-[highlighted]:bg-surface-muted [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-foreground-muted";
+  "data-[disabled]:opacity-50 data-[highlighted]:bg-surface-muted [&_svg]:size-[1.125rem] [&_svg]:shrink-0 [&_svg]:text-foreground-muted";
 
 export function DropdownMenuItem({
   className,

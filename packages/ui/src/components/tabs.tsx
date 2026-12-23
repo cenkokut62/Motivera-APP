@@ -62,7 +62,7 @@ export function TabsTrigger({
         <motion.span
           layoutId={layoutId}
           aria-hidden
-          className="absolute inset-0 rounded-control bg-background shadow-[0_1px_2px_rgb(6_18_60/0.08)] ring-1 ring-border"
+          className="absolute inset-0 rounded-control bg-background shadow-[0_1px_2px_rgb(0_0_0/0.08)] ring-1 ring-border"
           transition={{ type: "spring", stiffness: 520, damping: 40 }}
         />
       )}

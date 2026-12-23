@@ -74,14 +74,14 @@ function Card({ data, selected }: NodeProps<CardNode>) {
         className="!size-3 !border-2 !border-surface !bg-primary"
       />
       <div className="flex flex-col gap-0.5 px-3 pt-2.5 pb-2">
-        <span className="text-[11px] font-semibold tracking-wide text-foreground-muted uppercase">
+        <span className="text-[0.6875rem] font-semibold tracking-wide text-foreground-muted uppercase">
           {NODE_LABEL[data.node.type]}
           {data.start && " · başlangıç"}
         </span>
         <span className="truncate font-medium">{data.id}</span>
         <span className="truncate text-foreground-muted">{summary(data.node)}</span>
         {data.lost && (
-          <span className="text-[12px] text-warning">Başlangıçtan bu adıma ulaşılamıyor</span>
+          <span className="text-[0.75rem] text-warning">Başlangıçtan bu adıma ulaşılamıyor</span>
         )}
       </div>
       {ports.length > 0 && (
@@ -89,7 +89,7 @@ function Card({ data, selected }: NodeProps<CardNode>) {
           {ports.map((p) => (
             <li
               key={p.id}
-              className="relative px-3 py-1.5 text-right text-[13px] text-foreground-muted"
+              className="relative px-3 py-1.5 text-right text-[0.8125rem] text-foreground-muted"
             >
               {p.label}
               <Handle

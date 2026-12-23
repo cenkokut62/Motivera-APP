@@ -159,7 +159,7 @@ export function ExpenseLinesInput({
               </Field>
             </div>
             {l.currency !== "TRY" && l.date && rate !== undefined && (
-              <p className="text-[13px] text-foreground-muted">
+              <p className="text-[0.8125rem] text-foreground-muted">
                 {rate === null
                   ? "Bu tarih için TCMB kuru bulunamadı."
                   : `1 ${l.currency} = ${rate.toLocaleString("tr-TR", { maximumFractionDigits: 4 })} TL (TCMB döviz satış), yaklaşık ${money(inTl(l), "TRY")}`}
@@ -191,10 +191,10 @@ export function ExpenseLinesInput({
                       }}
                     />
                     {uploading === i && (
-                      <span className="text-[13px] text-foreground-muted">Yükleniyor…</span>
+                      <span className="text-[0.8125rem] text-foreground-muted">Yükleniyor…</span>
                     )}
                     {uploading !== i && l.fileName && (
-                      <span className="text-[13px] text-foreground-muted">
+                      <span className="text-[0.8125rem] text-foreground-muted">
                         Yüklendi: {l.fileName}
                       </span>
                     )}
@@ -227,7 +227,7 @@ export function ExpenseLinesInput({
             Harcama ekle
           </Button>
         ) : (
-          <span className="text-[13px] text-foreground-muted">
+          <span className="text-[0.8125rem] text-foreground-muted">
             Bir talepte en çok {MAX_EXPENSE_LINES} harcama olabilir.
           </span>
         )}
@@ -295,7 +295,7 @@ export function ExpenseLinesView({
             <span className="ml-auto text-right tabular-nums">
               {money(l.total, "TRY")}
               {l.currency !== "TRY" && (
-                <span className="block text-[13px] text-foreground-muted">
+                <span className="block text-[0.8125rem] text-foreground-muted">
                   {money(l.amount, l.currency)} × {l.rate.toLocaleString("tr-TR")} (
                   {day(l.rate_date)})
                 </span>

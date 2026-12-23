@@ -148,7 +148,7 @@ export function EmployeeImportDialog({
         <div className="flex flex-col gap-4">
           <ol className="grid gap-3 sm:grid-cols-2">
             <li className="flex flex-col gap-2 rounded-card border border-border p-4">
-              <span className="text-[13px] font-medium text-foreground-muted">1. Şablon</span>
+              <span className="text-[0.8125rem] font-medium text-foreground-muted">1. Şablon</span>
               <p className="text-sm">
                 Sütunlar kart alanlarıdır; * işaretliler zorunludur. Liste alanlarının geçerli
                 değerleri Seçenekler sayfasındadır.
@@ -159,7 +159,7 @@ export function EmployeeImportDialog({
               </Button>
             </li>
             <li className="flex flex-col gap-2 rounded-card border border-border p-4">
-              <span className="text-[13px] font-medium text-foreground-muted">2. Dosya</span>
+              <span className="text-[0.8125rem] font-medium text-foreground-muted">2. Dosya</span>
               <p className="text-sm">
                 Sicil numarası firmada zaten olan satır aktarılmaz. Mevcut kartlar değişmez.
               </p>
@@ -203,7 +203,7 @@ export function EmployeeImportDialog({
                 </Alert>
               )}
               {sheet.unknown.length > 0 && (
-                <p className="text-[13px] text-foreground-muted">
+                <p className="text-[0.8125rem] text-foreground-muted">
                   Tanınmayan sütunlar okunmadı: {sheet.unknown.join(", ")}.
                 </p>
               )}
@@ -262,7 +262,7 @@ function RowList({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <h3 className="text-[13px] font-medium text-foreground-muted">{title}</h3>
+      <h3 className="text-[0.8125rem] font-medium text-foreground-muted">{title}</h3>
       <ul className="flex max-h-[min(16rem,40dvh)] flex-col divide-y divide-border overflow-y-auto rounded-card border border-border">
         {rows.map((r) => (
           <li

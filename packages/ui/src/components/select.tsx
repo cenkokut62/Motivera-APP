@@ -24,7 +24,7 @@ export function SelectTrigger({
         size === "lg"
           ? "h-12 px-4 text-base"
           : size === "sm"
-            ? "h-9 px-3 text-[13px]"
+            ? "h-9 px-3 text-[0.8125rem]"
             : "h-10 px-3.5 text-sm",
         className,
       )}
