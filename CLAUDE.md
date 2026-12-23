@@ -47,6 +47,8 @@ Hedef: markaya özgü, ince işlenmiş, premium bir arayüz. Sıradan şablon g�
 - Lorem ipsum, sahte "John Doe" verisi. Gerçekçi Türkçe örnek içerik kullan
 - Anlamsız animasyon. Hareket yalnızca yön, hiyerarşi veya geri bildirim içindir; `prefers-reduced-motion` desteklenir
 
+**Panel renkleri (karar 2026-12-23):** Zemin nötr gri ve beyaz, seçili menü satırı siyah, mor yalnızca birincil düğme, bağlantı ve odakta; pembe ve leylak yok. Değerler: `design-system/motivera/MASTER.md` §2.
+
 **İkon ve illüstrasyon (karar 2026-12-23):** Paneller canlı ve premium görünür. Her modülün, göstergenin ve durumun tek ve sabit bir ikonu vardır (menüdekiyle aynı), metnin yanında kullanılır. Karşılama alanında ve boş ya da "her şey yolunda" durumlarında marka illüstrasyonu bulunur, blok başına en fazla bir tane. Ayrıntı: `design-system/motivera/MASTER.md` §7.
 
 **İstenen:** Güçlü tipografi ve boşluk ritmi, sınırlı ve disiplinli renk kullanımı (mor vurgudur, zemin değil), gerçek ürün ekranları ve veri, ince mikro etkileşimler, erişilebilirlik (kontrast, klavye, odak halkası), mobilde kusursuz görünüm. shadcn/ui bileşenleri olduğu gibi bırakılmaz, tasarım sistemine göre özelleştirilir. `animate-ui` ve benzeri bileşen kütüphaneleri kullanılabilir, lisansı uyumluysa ve markaya uyarlanarak.

@@ -85,7 +85,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       title={dark ? "Açık temaya geç" : "Koyu temaya geç"}
       onClick={toggle}
       className={cn(
-        "group relative inline-flex h-8 w-[60px] shrink-0 items-center rounded-full border border-border p-[3px] " +
+        "group relative inline-flex h-8 w-[3.75rem] shrink-0 items-center rounded-full border border-border p-[0.1875rem] " +
           "bg-surface-muted transition-colors duration-(--duration-panel) hover:border-border-input " +
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
         className,
@@ -95,23 +95,23 @@ export function ThemeToggle({ className }: { className?: string }) {
       <Sun
         aria-hidden
         className={cn(
-          "absolute left-[9px] size-3.5 text-foreground-muted transition-opacity duration-(--duration-panel)",
+          "absolute left-[0.5625rem] size-3.5 text-foreground-muted transition-opacity duration-(--duration-panel)",
           dark ? "opacity-60" : "opacity-0",
         )}
       />
       <Moon
         aria-hidden
         className={cn(
-          "absolute right-[9px] size-3.5 text-foreground-muted transition-opacity duration-(--duration-panel)",
+          "absolute right-[0.5625rem] size-3.5 text-foreground-muted transition-opacity duration-(--duration-panel)",
           dark ? "opacity-0" : "opacity-60",
         )}
       />
       <span
         aria-hidden
         className={cn(
-          "relative grid size-6 place-items-center overflow-hidden rounded-full shadow-[0_1px_3px_rgb(6_18_60/0.25)] " +
+          "relative grid size-6 place-items-center overflow-hidden rounded-full shadow-[0_1px_3px_rgb(0_0_0/0.2)] " +
             "transition-[translate,background-color] duration-(--duration-panel) ease-(--ease-enter)",
-          dark ? "translate-x-7 bg-primary text-white" : "translate-x-0 bg-background text-primary",
+          dark ? "translate-x-7 bg-ink text-on-ink" : "translate-x-0 bg-background text-foreground",
         )}
       >
         <Sun

@@ -170,12 +170,12 @@ export function RoleChoices({
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="flex items-center justify-between gap-3 text-sm font-medium">
                   {r.name}
-                  <span className="font-mono text-[11px] font-normal text-foreground-muted">
+                  <span className="font-mono text-[0.6875rem] font-normal text-foreground-muted">
                     {r.permissionCount} yetki
                   </span>
                 </span>
                 {(r.description || !r.grantable) && (
-                  <span className="text-[13px] text-foreground-muted">
+                  <span className="text-[0.8125rem] text-foreground-muted">
                     {r.grantable ? r.description : "Bu rol sizin yetkinizden geniş; atayamazsınız."}
                   </span>
                 )}
@@ -294,7 +294,7 @@ export function CardRolesDialog({
             )
           }
         />
-        <p className="text-[13px] text-foreground-muted">
+        <p className="text-[0.8125rem] text-foreground-muted">
           Kapsam yalnızca personel kartı yetkilerini daraltır. Roller, ayarlar, abonelik ve
           organizasyon yapısı yetkileri yalnızca "Tüm firma" kapsamında geçerlidir.
         </p>
@@ -316,9 +316,9 @@ function ScopePicker({
 }) {
   return (
     <div className="flex items-center gap-3 px-3.5 pb-3 pl-10">
-      <span className="text-[13px] text-foreground-muted">Kapsam</span>
+      <span className="text-[0.8125rem] text-foreground-muted">Kapsam</span>
       <Select value={scopeValue(value)} onValueChange={(v) => onChange(parseScope(v))}>
-        <SelectTrigger aria-label={label} className="h-8 max-w-64 text-[13px]">
+        <SelectTrigger aria-label={label} className="h-8 max-w-64 text-[0.8125rem]">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -328,7 +328,7 @@ function ScopePicker({
             (k) =>
               units[k].length > 0 && (
                 <SelectGroup key={k}>
-                  <div className="px-2 pt-2 pb-1 text-[11px] font-medium tracking-wide text-foreground-muted uppercase">
+                  <div className="px-2 pt-2 pb-1 text-[0.6875rem] font-medium tracking-wide text-foreground-muted uppercase">
                     {UNIT_LABELS[k]}
                   </div>
                   {units[k].map((u) => (

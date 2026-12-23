@@ -86,12 +86,12 @@ export function SupportPage() {
   const ticket = tickets?.find((t) => t.id === ticketId);
 
   return (
-    <div className="mx-auto h-[calc(100dvh-3.5rem)] min-h-96 w-full max-w-[1440px] p-3 lg:h-auto lg:flex-1">
+    <div className="mx-auto h-[calc(100dvh-3.5rem)] min-h-96 w-full max-w-[90rem] p-3 md:h-auto md:flex-1">
       <h1 className="sr-only">Destek</h1>
       <div className="flex h-full overflow-hidden rounded-shell bg-background shadow-(--shadow-shell) ring-1 ring-border/70">
         <div
           className={cn(
-            "min-h-0 w-full shrink-0 flex-col border-border lg:flex lg:w-[360px] lg:border-r",
+            "min-h-0 w-full shrink-0 flex-col border-border lg:flex lg:w-[22.5rem] lg:border-r",
             ticketId ? "hidden" : "flex",
           )}
         >
@@ -108,7 +108,7 @@ export function SupportPage() {
                     aria-pressed={view === v}
                     onClick={() => setView(v)}
                     className={cn(
-                      "flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors duration-(--duration-micro)",
+                      "flex h-9 items-center gap-1.5 rounded-full px-3 text-[0.8125rem] font-medium transition-colors duration-(--duration-micro)",
                       view === v
                         ? "bg-accent-soft text-on-accent-soft"
                         : "text-foreground-muted hover:bg-surface-muted",
@@ -141,7 +141,7 @@ export function SupportPage() {
                 <SelectItem value="true">Çözülen ve kapatılan kayıtlar</SelectItem>
               </SelectContent>
             </Select>
-            <p className="flex gap-4 text-[13px]">
+            <p className="flex gap-4 text-[0.8125rem]">
               <Link to="/destek/sablon-yanitlar" className={linkClass}>
                 Şablon yanıtlar
               </Link>
@@ -288,7 +288,7 @@ function Ticket({ ticket, canManage }: { ticket: SupportTicket; canManage: boole
             </Link>
           </Button>
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <h2 className="font-heading text-[15px] font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]">
+            <h2 className="font-heading text-[0.9375rem] font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]">
               {ticket.subject}
             </h2>
             <p className="text-xs leading-relaxed text-foreground-muted">

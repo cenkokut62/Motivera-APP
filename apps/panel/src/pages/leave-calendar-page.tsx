@@ -64,7 +64,7 @@ export function LeaveCalendarPage() {
         <EmptyState title="Bu ay izinde kimse yok" />
       ) : (
         <div className="overflow-x-auto rounded-card border border-border bg-background">
-          <table className="w-full border-collapse text-[12px]">
+          <table className="w-full border-collapse text-[0.75rem]">
             <thead>
               <tr>
                 <th className="sticky left-0 bg-background px-3 py-2 text-left font-medium">
@@ -100,7 +100,7 @@ export function LeaveCalendarPage() {
           </table>
         </div>
       )}
-      <p className="text-[12px] text-foreground-muted">
+      <p className="text-[0.75rem] text-foreground-muted">
         Dolu: onaylı izin · açık renk: yarım gün ya da saatlik · kesik çizgili: onay bekliyor.
       </p>
     </Page>

@@ -399,7 +399,7 @@ function RequestDialog({
                             onChange={(e) => void pick(f.key, e.target.files?.[0])}
                           />
                           {fileNames[f.key] && (
-                            <span className="text-[13px] text-foreground-muted">
+                            <span className="text-[0.8125rem] text-foreground-muted">
                               Yüklendi: {fileNames[f.key]}
                             </span>
                           )}

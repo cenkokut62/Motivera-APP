@@ -185,7 +185,7 @@ export function PayrollSection({
               info.iban_masked ? (
                 <span className="flex flex-col">
                   <span>{open.iban ?? info.iban_masked}</span>
-                  <span className="text-[13px] text-foreground-muted">
+                  <span className="text-[0.8125rem] text-foreground-muted">
                     {bankName(info.bank_code ?? "")}
                   </span>
                 </span>

@@ -64,7 +64,7 @@ export function LeaveSection({ panel, employeeId }: { panel: PanelState; employe
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-0.5">
           <h3 className="font-heading text-sm font-semibold">Yıllık izin</h3>
-          <p className="text-[13px] text-foreground-muted">
+          <p className="text-[0.8125rem] text-foreground-muted">
             Hakediş işe giriş tarihinin her yıl dönümünde yönetmeliğe göre eklenir.
           </p>
         </div>
@@ -100,7 +100,7 @@ export function LeaveSection({ panel, employeeId }: { panel: PanelState; employe
             />
           </dl>
           {!leave.hire_date && (
-            <p className="text-[13px] text-foreground-muted">
+            <p className="text-[0.8125rem] text-foreground-muted">
               İşe giriş tarihi girilmediği için hakediş hesaplanamıyor.
             </p>
           )}
@@ -112,7 +112,7 @@ export function LeaveSection({ panel, employeeId }: { panel: PanelState; employe
             <li key={e.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
               <span className="flex min-w-0 flex-col">
                 <span className="truncate">{entryLabel(e)}</span>
-                <span className="text-[13px] text-foreground-muted">{fmt(e.on_date)}</span>
+                <span className="text-[0.8125rem] text-foreground-muted">{fmt(e.on_date)}</span>
               </span>
               <span className="font-medium tabular-nums">
                 {e.days > 0 ? "+" : ""}
@@ -141,7 +141,7 @@ export function LeaveSection({ panel, employeeId }: { panel: PanelState; employe
 function Stat({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="text-[13px] text-foreground-muted">{label}</dt>
+      <dt className="text-[0.8125rem] text-foreground-muted">{label}</dt>
       <dd className={strong ? "font-heading text-2xl font-semibold" : "text-sm font-medium"}>
         {value}
       </dd>

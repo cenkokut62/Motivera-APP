@@ -182,7 +182,7 @@ export function TenantsPage() {
               className="flex min-w-56 flex-col rounded-[6px] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <span className="truncate font-medium text-foreground hover:underline">{t.name}</span>
-              <span className="truncate text-[13px] text-foreground-muted">
+              <span className="truncate text-[0.8125rem] text-foreground-muted">
                 {PANEL_HOST}/{t.slug}
               </span>
             </button>
@@ -202,7 +202,7 @@ export function TenantsPage() {
           return (
             <div className="flex min-w-48 flex-col">
               <span className="truncate text-foreground">{t.ownerName}</span>
-              <span className="flex items-center gap-1.5 truncate text-[13px] text-foreground-muted">
+              <span className="flex items-center gap-1.5 truncate text-[0.8125rem] text-foreground-muted">
                 {t.ownerEmail}
                 {t.personalEmail && <Badge tone="warning">Kişisel e-posta</Badge>}
               </span>
@@ -230,7 +230,7 @@ export function TenantsPage() {
                   />
                 ))}
               </span>
-              <span className="text-[13px] text-foreground-muted tabular-nums">
+              <span className="text-[0.8125rem] text-foreground-muted tabular-nums">
                 {t.setupDone}/{t.setupTotal}
                 {t.setupHidden && " · gizli"}
               </span>
@@ -247,7 +247,7 @@ export function TenantsPage() {
         sortFn: "datetime",
         sortDescFirst: true,
         cell: ({ getValue }) => (
-          <span className="text-[13px] whitespace-nowrap text-foreground-muted tabular-nums">
+          <span className="text-[0.8125rem] whitespace-nowrap text-foreground-muted tabular-nums">
             {dateFmt.format(new Date(getValue()))}
           </span>
         ),
@@ -308,7 +308,7 @@ function StatusCell({ tenant }: { tenant: Tenant }) {
       <Badge tone={s.tone} dot>
         {s.label}
       </Badge>
-      {left && <span className="text-[12px] text-foreground-muted tabular-nums">{left}</span>}
+      {left && <span className="text-[0.75rem] text-foreground-muted tabular-nums">{left}</span>}
     </div>
   );
 }
@@ -316,7 +316,7 @@ function StatusCell({ tenant }: { tenant: Tenant }) {
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="text-[13px] text-foreground-muted">{label}</dt>
+      <dt className="text-[0.8125rem] text-foreground-muted">{label}</dt>
       <dd className="text-sm text-foreground">{children}</dd>
     </div>
   );
@@ -389,12 +389,16 @@ function TenantSheet({
             </Detail>
             <Detail label="Firma sahibi">
               {tenant.ownerName}
-              <span className="block text-[13px] text-foreground-muted">{tenant.ownerEmail}</span>
+              <span className="block text-[0.8125rem] text-foreground-muted">
+                {tenant.ownerEmail}
+              </span>
             </Detail>
             <Detail label="E-posta alan adı">
               {tenant.emailDomain ?? "—"}
               {tenant.personalEmail && (
-                <span className="block text-[13px] text-warning">Kişisel e-posta ile kayıt</span>
+                <span className="block text-[0.8125rem] text-warning">
+                  Kişisel e-posta ile kayıt
+                </span>
               )}
             </Detail>
             <Detail label="Sektör">
@@ -449,7 +453,7 @@ function TenantSheet({
                       )}
                     </p>
                     <p className="mt-1 text-sm text-foreground">{e.reason}</p>
-                    <p className="mt-1 text-[13px] text-foreground-muted">
+                    <p className="mt-1 text-[0.8125rem] text-foreground-muted">
                       {e.actor} · {dateTimeFmt.format(new Date(e.at))}
                     </p>
                   </li>
@@ -514,7 +518,7 @@ function AnonymizeSection({ tenant }: { tenant: Tenant }) {
     <section className="flex flex-col gap-4 rounded-card border border-danger/30 px-4 py-4">
       <div>
         <h3 className="font-heading text-sm font-semibold">Firmayı anonimleştir</h3>
-        <p className="text-[13px] text-foreground-muted">
+        <p className="text-[0.8125rem] text-foreground-muted">
           30 günlük kilitli dönem doldu. Firmanın verisi kalıcı olarak silinir.
         </p>
       </div>
@@ -642,7 +646,7 @@ function StatusForm({ tenant }: { tenant: Tenant }) {
     <section className="flex flex-col gap-4 rounded-card border border-border/70 bg-surface px-4 py-4">
       <div>
         <h3 className="font-heading text-sm font-semibold">Durumu değiştir</h3>
-        <p className="text-[13px] text-foreground-muted">
+        <p className="text-[0.8125rem] text-foreground-muted">
           Değişiklik firmanın açık oturumlarına hemen uygulanır ve geçmişe gerekçesiyle yazılır.
         </p>
       </div>

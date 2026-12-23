@@ -312,7 +312,7 @@ export function EmployeesView({
                 <span className="truncate font-medium text-foreground group-hover:underline">
                   {e.name}
                 </span>
-                <span className="truncate text-[13px] text-foreground-muted tabular-nums">
+                <span className="truncate text-[0.8125rem] text-foreground-muted tabular-nums">
                   {e.employeeNo}
                   {e.title && ` · ${e.title}`}
                 </span>

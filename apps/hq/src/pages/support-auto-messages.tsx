@@ -130,7 +130,7 @@ export function SupportAutoMessagesPage() {
               </li>
             ))}
           </ol>
-          <p className="text-[13px] leading-relaxed text-foreground-muted">
+          <p className="text-[0.8125rem] leading-relaxed text-foreground-muted">
             Metinler örnek bilgilerle gösterilir. Otomatik mesaj yanıt sayılmaz: kayıt ekibin
             yanıtını beklemeye devam eder ve firmaya e-posta gitmez.
           </p>

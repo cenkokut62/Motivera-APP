@@ -11,6 +11,7 @@ import {
   Breadcrumb,
   Button,
   DropdownMenuItem,
+  type GlobalSearchItem,
   type NavItem,
   Page,
   Toaster,
@@ -45,7 +46,7 @@ import {
   Workflow,
 } from "lucide-react";
 import { type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router";
+import { Link, Outlet, useLocation, useNavigate, useParams } from "react-router";
 import { SupportContext, useSupport } from "@motivera/ui/support";
 import emblem from "../../../../brand/motivera-emblem.svg";
 import { ChatProvider, useChat } from "../lib/chat";
@@ -57,6 +58,7 @@ import { CLOSED_IN_SUPPORT, clearSupportMode, pageOf, supportMode } from "../lib
 import { logoUrl, movedPath } from "../lib/tenant";
 import { NotificationBell } from "./notification-bell";
 import { Overview } from "./overview";
+import { PanelSearch } from "./panel-search";
 import { SupportBar, SupportEnded } from "./support-session";
 import { SetupChecklist, type SetupState, useSetupState } from "./setup-checklist";
 
@@ -192,9 +194,9 @@ const NAV: NavEntry[] = [
 ];
 
 /** Pages opened from the top bar and the account menu; only their name is needed here. */
-const OFF_MENU: { to: string; label: string; group?: string }[] = [
-  { to: "sohbet", label: FEATURE_PAGES.sohbet.label },
-  { to: "profil", label: "Profilim" },
+const OFF_MENU: { to: string; label: string; icon: ReactNode; group?: string }[] = [
+  { to: "sohbet", label: FEATURE_PAGES.sohbet.label, icon: <MessagesSquare /> },
+  { to: "profil", label: "Profilim", icon: <UserRound /> },
 ];
 
 const GROUP_ICONS = {
@@ -313,11 +315,11 @@ function usePlanName(panel: PanelState) {
 function ChatButton({ slug }: { slug: string }) {
   const { unread } = useChat();
   return (
-    <Button asChild variant="ghost" size="icon" className="relative">
+    <Button asChild variant="secondary" size="icon" className="relative rounded-full">
       <Link to={`/${slug}/sohbet`} aria-label={unread ? `Sohbet, ${unread} okunmamış` : "Sohbet"}>
         <MessagesSquare />
         {unread > 0 && (
-          <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-on-primary">
+          <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[0.625rem] font-semibold text-on-primary">
             {unread > 9 ? "9+" : unread}
           </span>
         )}
@@ -331,13 +333,13 @@ function SupportButton({ slug }: { slug: string }) {
   const unread = (useContext(SupportContext)?.tickets ?? []).filter((t) => t.unread > 0);
   if (unread.length === 0) return null;
   return (
-    <Button asChild variant="ghost" size="icon" className="relative">
+    <Button asChild variant="secondary" size="icon" className="relative rounded-full">
       <Link
         to={`/${slug}/destek${unread.length === 1 ? `/${unread[0]!.id}` : ""}`}
         aria-label={`Destek, ${unread.length} kayıtta yeni yanıt`}
       >
         <LifeBuoy />
-        <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-on-primary">
+        <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[0.625rem] font-semibold text-on-primary">
           {unread.length > 9 ? "9+" : unread.length}
         </span>
       </Link>
@@ -389,15 +391,18 @@ export function PanelFrame({
     label: n.label,
     icon: n.icon,
     group: n.group,
-    render: ({ className, children: inner }) => (
-      <NavLink
-        to={`/${panel.slug}${n.to ? `/${n.to}` : ""}`}
-        end={!n.to}
-        className={({ isActive }) => className(isActive)}
-      >
-        {inner}
-      </NavLink>
-    ),
+    link: <Link to={`/${panel.slug}${n.to ? `/${n.to}` : ""}`} />,
+  }));
+  const pages: GlobalSearchItem[] = [
+    ...visible,
+    ...(supportMode ? [] : OFF_MENU.filter((n) => !pageClosed(panel, n.to))),
+  ].map((n) => ({
+    key: `page-${n.to}`,
+    group: "Sayfalar",
+    label: n.label,
+    detail: n.group,
+    icon: n.icon,
+    to: `/${panel.slug}${n.to ? `/${n.to}` : ""}`,
   }));
 
   const here = [...NAV, ...OFF_MENU].find((n) => {
@@ -455,6 +460,7 @@ export function PanelFrame({
                 id: panel.userId,
                 name,
                 email: panel.email,
+                detail: panel.tenantName,
                 avatar,
                 menu: (
                   <>
@@ -473,6 +479,7 @@ export function PanelFrame({
               }
         }
         topbar={<Breadcrumb items={[here?.group ?? panel.tenantName, here?.label ?? ""]} />}
+        search={<PanelSearch key={panel.tenantId} panel={panel} pages={pages} />}
         actions={
           <>
             <SupportButton slug={panel.slug} />
@@ -618,7 +625,7 @@ function TrialNotice({ panel }: { panel: PanelState }) {
   if (daysLeft > 7 || daysLeft < 1) return null;
   const when = daysLeft === 1 ? "bugün" : `${daysLeft} gün sonra`;
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 pt-5 sm:px-6">
+    <div className="mx-auto w-full max-w-[90rem] px-4 pt-5 sm:px-6">
       <Alert tone="info">
         Deneme süreniz {when} bitiyor. Sonrasında ekibiniz panele ve mobil uygulamaya giriş yapamaz.{" "}
         {panel.isOwner ? (

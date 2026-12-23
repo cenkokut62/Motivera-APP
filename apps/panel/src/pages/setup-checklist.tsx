@@ -182,7 +182,7 @@ export function SetupChecklist({
               />
             ))}
           </div>
-          <span className="shrink-0 text-[13px] font-medium text-foreground-muted tabular-nums">
+          <span className="shrink-0 text-[0.8125rem] font-medium text-foreground-muted tabular-nums">
             {doneCount}/{steps.length} adım
           </span>
         </div>
@@ -209,7 +209,7 @@ export function SetupChecklist({
                 <span
                   aria-hidden
                   className={cn(
-                    "mt-0.5 grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-semibold tabular-nums",
+                    "mt-0.5 grid size-7 shrink-0 place-items-center rounded-full text-[0.8125rem] font-semibold tabular-nums",
                     done
                       ? "bg-primary text-on-primary"
                       : current
@@ -222,7 +222,7 @@ export function SetupChecklist({
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <h3
                     className={cn(
-                      "text-[15px] font-semibold",
+                      "text-[0.9375rem] font-semibold",
                       done && "text-foreground-muted line-through decoration-border-strong",
                     )}
                   >
@@ -247,7 +247,7 @@ export function SetupChecklist({
                     </Link>
                   </Button>
                 ) : (
-                  <span className="text-[13px] text-foreground-muted">Yetkili kişi yapar</span>
+                  <span className="text-[0.8125rem] text-foreground-muted">Yetkili kişi yapar</span>
                 )}
               </div>
             </li>

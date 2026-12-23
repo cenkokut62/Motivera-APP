@@ -160,7 +160,7 @@ function MembersView({
                     <span className="font-normal text-foreground-muted"> · siz</span>
                   )}
                 </span>
-                <span className="truncate text-[13px] text-foreground-muted">{m.email}</span>
+                <span className="truncate text-[0.8125rem] text-foreground-muted">{m.email}</span>
               </div>
             </div>
           );
@@ -182,7 +182,7 @@ function MembersView({
               ))}
               {hidden > 0 && <Badge>+{hidden} rol</Badge>}
               {m.roleIds.length === 0 && (
-                <span className="text-[13px] text-foreground-muted">Rol yok</span>
+                <span className="text-[0.8125rem] text-foreground-muted">Rol yok</span>
               )}
             </div>
           );
@@ -208,7 +208,7 @@ function MembersView({
         sortFn: "datetime",
         sortDescFirst: true,
         cell: ({ getValue }) => (
-          <span className="text-[13px] whitespace-nowrap text-foreground-muted tabular-nums">
+          <span className="text-[0.8125rem] whitespace-nowrap text-foreground-muted tabular-nums">
             {dateFmt.format(new Date(getValue()))}
           </span>
         ),
@@ -388,12 +388,12 @@ function RoleChoices({
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="flex items-center justify-between gap-3 text-sm font-medium">
                 {r.name}
-                <span className="font-mono text-[11px] font-normal text-foreground-muted">
+                <span className="font-mono text-[0.6875rem] font-normal text-foreground-muted">
                   {r.permissionCount} yetki
                 </span>
               </span>
               {(r.description || !r.grantable) && (
-                <span className="text-[13px] text-foreground-muted">
+                <span className="text-[0.8125rem] text-foreground-muted">
                   {r.grantable ? r.description : "Bu rol sizin yetkinizden geniş; atayamazsınız."}
                 </span>
               )}

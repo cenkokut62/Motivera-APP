@@ -122,7 +122,7 @@ function Detail({ tenant, profile, oldSlugs, logo }: Data) {
           <TenantLogo name={tenant.name} src={logo} className="size-24" />
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-              <h2 className="font-heading text-[22px] leading-tight font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]">
+              <h2 className="font-heading text-[1.375rem] leading-tight font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]">
                 {tenant.name}
               </h2>
               <Badge tone={status.tone} dot>
@@ -132,7 +132,7 @@ function Detail({ tenant, profile, oldSlugs, logo }: Data) {
             {profile?.legal_name && (
               <p className="text-sm text-foreground-muted">{profile.legal_name}</p>
             )}
-            <p className="flex min-w-0 items-center gap-1 font-mono text-[13px]">
+            <p className="flex min-w-0 items-center gap-1 font-mono text-[0.8125rem]">
               <span className="min-w-0 [overflow-wrap:anywhere]">
                 {PANEL_HOST}/{tenant.slug}
               </span>
@@ -184,8 +184,10 @@ function Detail({ tenant, profile, oldSlugs, logo }: Data) {
               const live = new Date(o.redirects_until).getTime() > Date.now();
               return (
                 <li key={o.slug} className="flex flex-wrap justify-between gap-x-4 text-sm">
-                  <span className="font-mono text-[13px] [overflow-wrap:anywhere]">{o.slug}</span>
-                  <span className="text-[13px] text-foreground-muted">
+                  <span className="font-mono text-[0.8125rem] [overflow-wrap:anywhere]">
+                    {o.slug}
+                  </span>
+                  <span className="text-[0.8125rem] text-foreground-muted">
                     {dateFmt.format(new Date(o.retired_at))} tarihinde bırakıldı,{" "}
                     {live
                       ? `${dateFmt.format(new Date(o.redirects_until))} tarihine kadar yönlenir`
@@ -205,11 +207,11 @@ function Detail({ tenant, profile, oldSlugs, logo }: Data) {
 function Item({ label, note, children }: { label: string; note?: string; children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <dt className="text-[13px] text-foreground-muted">{label}</dt>
+      <dt className="text-[0.8125rem] text-foreground-muted">{label}</dt>
       <dd className="text-sm font-medium [overflow-wrap:anywhere]">
         {children}
         {note && (
-          <span className="block text-[13px] font-normal text-foreground-muted">{note}</span>
+          <span className="block text-[0.8125rem] font-normal text-foreground-muted">{note}</span>
         )}
       </dd>
     </div>

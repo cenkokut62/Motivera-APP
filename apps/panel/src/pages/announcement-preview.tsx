@@ -22,7 +22,7 @@ export function AnnouncementPreview({
         <div className="flex max-h-[34rem] flex-col overflow-hidden rounded-[1.5rem] bg-background">
           <AnnouncementCover kind={kind} />
           <div className="flex flex-col gap-2 overflow-y-auto px-4 py-4">
-            <span className="flex items-center gap-1.5 text-[11px] font-medium text-foreground-muted">
+            <span className="flex items-center gap-1.5 text-[0.6875rem] font-medium text-foreground-muted">
               <AnnouncementIcon kind={kind} className="size-4" />
               {KIND_LABEL[kind]}
             </span>

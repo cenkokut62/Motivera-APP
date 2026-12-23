@@ -203,7 +203,7 @@ function Identity({
         <TenantLogo name={panel.tenantName} src={logo} className="size-24" />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div>
-            <h2 className="font-heading text-[22px] leading-tight font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]">
+            <h2 className="font-heading text-[1.375rem] leading-tight font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]">
               {panel.tenantName}
             </h2>
             {profile.legal_name && (
@@ -252,7 +252,7 @@ function Identity({
                 </Button>
               )}
             </div>
-            <p className="text-[13px] text-foreground-muted">
+            <p className="text-[0.8125rem] text-foreground-muted">
               PNG, JPG veya WebP. Saydam zeminli kare logo en iyi durur.
             </p>
           </div>
@@ -282,19 +282,19 @@ function Identity({
         </div>
         {canEdit && missing.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 pt-1">
-            <span className="text-[13px] text-foreground-muted">Eksik:</span>
+            <span className="text-[0.8125rem] text-foreground-muted">Eksik:</span>
             {missing.slice(0, 5).map((f) => (
               <button
                 key={f}
                 type="button"
                 onClick={() => focusField(f)}
-                className="min-h-8 rounded-full px-3 text-[13px] ring-1 ring-border-input transition-colors ring-inset hover:bg-surface-muted"
+                className="min-h-8 rounded-full px-3 text-[0.8125rem] ring-1 ring-border-input transition-colors ring-inset hover:bg-surface-muted"
               >
                 {TENANT_PROFILE_LABELS[f]}
               </button>
             ))}
             {missing.length > 5 && (
-              <span className="text-[13px] text-foreground-muted">
+              <span className="text-[0.8125rem] text-foreground-muted">
                 ve {missing.length - 5} bilgi daha
               </span>
             )}
@@ -338,21 +338,21 @@ function AddressCard({ data }: { data: Loaded }) {
             Adresi değiştir
           </Button>
         ) : (
-          <p className="text-[13px] text-foreground-muted">Adresi firma sahibi değiştirir.</p>
+          <p className="text-[0.8125rem] text-foreground-muted">Adresi firma sahibi değiştirir.</p>
         )}
       </div>
       {data.oldSlugs.length > 0 && (
         <div className="flex flex-col gap-2 border-t border-border pt-4">
-          <h3 className="text-[13px] font-medium text-foreground-muted">
+          <h3 className="text-[0.8125rem] font-medium text-foreground-muted">
             Buraya yönlenen eski adresler
           </h3>
           <ul className="flex flex-col gap-1.5 text-sm">
             {data.oldSlugs.map((o) => (
               <li key={o.slug} className="flex flex-wrap justify-between gap-x-4">
-                <span className="font-mono text-[13px] [overflow-wrap:anywhere]">
+                <span className="font-mono text-[0.8125rem] [overflow-wrap:anywhere]">
                   {HOST}/{o.slug}
                 </span>
-                <span className="text-[13px] text-foreground-muted">
+                <span className="text-[0.8125rem] text-foreground-muted">
                   {dateFmt.format(new Date(o.redirects_until))} tarihine kadar
                 </span>
               </li>
@@ -494,7 +494,7 @@ function AddressDialog({
           )}
         </Field>
         {suggestion !== panel.slug && slug !== suggestion && (
-          <p className="text-[13px] text-foreground-muted">
+          <p className="text-[0.8125rem] text-foreground-muted">
             Öneri:{" "}
             <button
               type="button"

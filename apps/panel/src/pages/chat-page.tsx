@@ -36,12 +36,12 @@ export function ChatPage() {
       </div>
     );
   return (
-    <div className="mx-auto h-[calc(100dvh-3.5rem)] min-h-96 w-full max-w-[1440px] p-3 lg:h-auto lg:flex-1">
+    <div className="mx-auto h-[calc(100dvh-3.5rem)] min-h-96 w-full max-w-[90rem] p-3 md:h-auto md:flex-1">
       <h1 className="sr-only">Sohbet</h1>
       <div className="flex h-full overflow-hidden rounded-shell bg-background shadow-(--shadow-shell) ring-1 ring-border/70">
         <div
           className={cn(
-            "min-h-0 w-full shrink-0 flex-col border-border lg:flex lg:w-[340px] lg:border-r",
+            "min-h-0 w-full shrink-0 flex-col border-border lg:flex lg:w-[21.25rem] lg:border-r",
             conversationId ? "hidden" : "flex",
           )}
         >
@@ -207,7 +207,7 @@ function ConversationList({
                       >
                         {name(c)}
                       </span>
-                      <span className="shrink-0 text-[11px] text-foreground-muted">
+                      <span className="shrink-0 text-[0.6875rem] text-foreground-muted">
                         {listTime(c.last_message_at)}
                       </span>
                     </span>
@@ -229,7 +229,7 @@ function ConversationList({
                       {unread && (
                         <span
                           className={cn(
-                            "grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full px-1 text-[11px] font-semibold tabular-nums",
+                            "grid h-[1.125rem] min-w-[1.125rem] shrink-0 place-items-center rounded-full px-1 text-[0.6875rem] font-semibold tabular-nums",
                             c.muted ? "bg-border text-foreground" : "bg-primary text-on-primary",
                           )}
                         >

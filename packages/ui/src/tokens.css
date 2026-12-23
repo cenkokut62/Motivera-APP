@@ -19,21 +19,27 @@
   --mv-orchid-200: #dfb0f2;
   --mv-lavender-100: #e6c5f6;
 
-  /* Semantic: light */
-  --canvas: #eeedf4;
+  /* Semantic: light. Neutral greys; violet is only the primary action, links and focus. */
+  --canvas: #f4f4f4;
   --background: #ffffff;
-  --surface: #faf9fd;
-  --surface-muted: #f4f3f9;
-  --foreground: var(--mv-navy-950);
-  --foreground-muted: #5b6178;
-  --border: #e7e6f0;
-  --border-strong: #8d90a6;
-  --border-input: #dddce8;
+  --surface: #fafafa;
+  --surface-muted: #f0f0f0;
+  /* Cards and table frames: grey on the page, white lists inside them. */
+  --card: #f5f5f5;
+  --foreground: #121212;
+  --foreground-muted: #636363;
+  --border: #e8e8e8;
+  --border-strong: #858585;
+  --border-input: #dfdfdf;
   --primary: var(--mv-violet-500);
   --primary-hover: var(--mv-violet-600);
   --on-primary: #ffffff;
-  --accent-soft: #f1e6fb;
-  --on-accent-soft: var(--mv-violet-800);
+  /* Current menu row, firm mark: the black of the interface. */
+  --ink: #121212;
+  --on-ink: #ffffff;
+  --accent-soft: #eceeff;
+  --on-accent-soft: #3c3f9e;
+  --tint: #bfc6fe;
   --ring: var(--mv-violet-500);
   --danger: #b42318;
   --success: #067647;
@@ -49,46 +55,46 @@
   --duration-panel: 200ms;
   --ease-enter: cubic-bezier(0.2, 0, 0, 1);
 
-  /* Brand surfaces: tenant mark, auth pages. Avatars: navy-to-violet range (MASTER §7). */
-  --brand-gradient: linear-gradient(135deg, var(--mv-violet-600), var(--mv-violet-300));
-  --avatar-1: var(--mv-navy-950);
-  --avatar-2: #1b2470;
-  --avatar-3: var(--mv-violet-800);
-  --avatar-4: var(--mv-violet-600);
-  --avatar-5: var(--mv-violet-500);
-  --avatar-6: var(--mv-violet-400);
+  /* Initials when there is no photo: ink to indigo (MASTER §7). White text on all of them. */
+  --avatar-1: #1f1f21;
+  --avatar-2: #3d3d42;
+  --avatar-3: #5a5a61;
+  --avatar-4: #35407f;
+  --avatar-5: #4a58b0;
+  --avatar-6: var(--mv-violet-500);
 
-  /* Elevation: only floating layers cast shadows (MASTER §4). */
-  /* Tinted with brand violet so shadows read warm, not grey. */
-  --shadow-control: 0 1px 2px rgb(60 43 135 / 0.06), 0 1px 1px rgb(6 18 60 / 0.03);
-  --shadow-shell:
-    0 1px 2px rgb(6 18 60 / 0.04), 0 6px 20px -6px rgb(60 43 135 / 0.12),
-    0 18px 40px -20px rgb(105 86 229 / 0.14);
-  --shadow-pop: 0 1px 2px rgb(6 18 60 / 0.06), 0 12px 28px -8px rgb(60 43 135 / 0.22);
-  --shadow-dialog: 0 2px 4px rgb(6 18 60 / 0.06), 0 24px 56px -12px rgb(6 18 60 / 0.32);
+  /* Elevation: only floating layers cast real shadows (MASTER §4). */
+  --shadow-control: 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-shell: 0 1px 2px rgb(0 0 0 / 0.03);
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.05), 0 12px 32px -8px rgb(0 0 0 / 0.18);
+  --shadow-dialog: 0 2px 4px rgb(0 0 0 / 0.06), 0 24px 56px -12px rgb(0 0 0 / 0.3);
 
   color-scheme: light;
 }
 
 :root.dark,
 :root[data-theme="dark"] {
-  --canvas: #040820;
-  --background: #0a1130;
-  --surface: #0a1433;
-  --surface-muted: #111b3e;
-  --foreground: #e8e9f2;
-  --foreground-muted: #9ba1ba;
-  --border: #1f2a4d;
-  --border-strong: #727a99;
-  --border-input: #2a3560;
-  --primary: var(--mv-violet-300);
-  --primary-hover: var(--mv-orchid-300);
-  --on-primary: var(--mv-navy-950);
-  --accent-soft: #2a1f5c;
-  --on-accent-soft: var(--mv-lavender-100);
-  --ring: var(--mv-orchid-300);
-  /* Navy disappears on the dark surfaces. */
-  --avatar-1: #2a3560;
+  --canvas: #0b0b0c;
+  --background: #1d1d1f;
+  --surface: #131314;
+  --surface-muted: #262629;
+  --card: #18181a;
+  --foreground: #f2f2f2;
+  --foreground-muted: #a3a3a8;
+  --border: #2a2a2d;
+  --border-strong: #7d7d84;
+  --border-input: #37373b;
+  --primary: #9d90f7;
+  --primary-hover: #b3a9f9;
+  --on-primary: #121212;
+  --ink: #f2f2f2;
+  --on-ink: #121212;
+  --accent-soft: #282b45;
+  --on-accent-soft: #cdd3ff;
+  --tint: #4c5596;
+  --ring: #9d90f7;
+  /* Black disappears on the dark surfaces. */
+  --avatar-1: #3a3a3f;
   --danger: #f97066;
   --success: #47cd89;
   --warning: #fdb022;
@@ -111,12 +117,15 @@
 /* Tailwind v4 theme mapping: bg-surface, text-foreground-muted, rounded-card, font-heading, ... */
 @theme inline {
   --color-canvas: var(--canvas);
-  --color-mv-orchid: var(--mv-orchid-300);
   --color-mv-navy: var(--mv-navy-950);
   --color-mv-violet: var(--mv-violet-500);
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
+  --color-tint: var(--tint);
   --color-foreground: var(--foreground);
   --color-foreground-muted: var(--foreground-muted);
   --color-border: var(--border);
@@ -149,6 +158,26 @@
     color: var(--foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+  /* Every size is in rem, so icons, text and spacing grow together on large screens. */
+  @media (min-width: 1680px) {
+    html {
+      font-size: 17px;
+    }
+  }
+  @media (min-width: 1920px) {
+    html {
+      font-size: 18px;
+    }
+  }
+  @media (min-width: 2560px) {
+    html {
+      font-size: 21px;
+    }
+  }
+  /* Lucide's default weight only; an icon with its own strokeWidth keeps it. */
+  .lucide[stroke-width="2"] {
+    stroke-width: 1.75;
   }
   :focus-visible {
     outline: 2px solid var(--ring);

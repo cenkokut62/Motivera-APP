@@ -36,12 +36,12 @@ export function Field({
         "aria-describedby": describedBy || undefined,
       })}
       {hint && !error && (
-        <p id={`${id}-hint`} className="text-[13px] text-foreground-muted">
+        <p id={`${id}-hint`} className="text-[0.8125rem] text-foreground-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="text-[13px] font-medium text-danger">
+        <p id={`${id}-error`} className="text-[0.8125rem] font-medium text-danger">
           {error}
         </p>
       )}

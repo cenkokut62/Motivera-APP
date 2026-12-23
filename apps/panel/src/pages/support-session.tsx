@@ -58,7 +58,7 @@ export function SupportBar({
       <LifeBuoy aria-hidden className="size-5 shrink-0 text-primary" />
       <p className="min-w-0 flex-1 text-sm">
         <span className="font-semibold">Destek oturumu: {panel.tenantName}</span>
-        <span className="block text-[13px] text-foreground-muted">
+        <span className="block text-[0.8125rem] text-foreground-muted">
           {minutes} dakika kaldı. Açtığınız sayfalar ve işlemleriniz firmaya görünür.
         </span>
       </p>

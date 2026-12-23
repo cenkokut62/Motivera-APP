@@ -531,7 +531,7 @@ function EditDialog({
                     )}
                   >
                     <AnnouncementIcon kind={k} className="size-9" />
-                    <span className="text-[11.5px] leading-tight">{KIND_LABEL[k]}</span>
+                    <span className="text-[0.71875rem] leading-tight">{KIND_LABEL[k]}</span>
                   </button>
                 ))}
               </div>

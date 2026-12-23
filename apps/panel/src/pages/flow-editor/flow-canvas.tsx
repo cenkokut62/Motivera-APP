@@ -13,6 +13,7 @@ import {
   useReactFlow,
 } from "@xyflow/react";
 import { useImperativeHandle, useMemo, type Ref } from "react";
+import { useRemScale } from "../../lib/rem-scale";
 import {
   type FlowDef,
   type FlowNode,
@@ -74,14 +75,14 @@ function Card({ data, selected }: NodeProps<CardNode>) {
         className="!size-3 !border-2 !border-surface !bg-primary"
       />
       <div className="flex flex-col gap-0.5 px-3 pt-2.5 pb-2">
-        <span className="text-[11px] font-semibold tracking-wide text-foreground-muted uppercase">
+        <span className="text-[0.6875rem] font-semibold tracking-wide text-foreground-muted uppercase">
           {NODE_LABEL[data.node.type]}
           {data.start && " · başlangıç"}
         </span>
         <span className="truncate font-medium">{data.id}</span>
         <span className="truncate text-foreground-muted">{summary(data.node)}</span>
         {data.lost && (
-          <span className="text-[12px] text-warning">Başlangıçtan bu adıma ulaşılamıyor</span>
+          <span className="text-[0.75rem] text-warning">Başlangıçtan bu adıma ulaşılamıyor</span>
         )}
       </div>
       {ports.length > 0 && (
@@ -89,7 +90,7 @@ function Card({ data, selected }: NodeProps<CardNode>) {
           {ports.map((p) => (
             <li
               key={p.id}
-              className="relative px-3 py-1.5 text-right text-[13px] text-foreground-muted"
+              className="relative px-3 py-1.5 text-right text-[0.8125rem] text-foreground-muted"
             >
               {p.label}
               <Handle
@@ -130,13 +131,17 @@ function Inner({
   handle: Ref<CanvasHandle>;
 }) {
   const rf = useReactFlow();
+  // Saved positions are for a 16px root.
+  const rem = useRemScale();
+  const scaled = (p: { x: number; y: number }, by: number) => ({ x: p.x * by, y: p.y * by });
   useImperativeHandle(handle, () => ({
     center: () => {
       const el = document.querySelector(".flow-canvas")?.getBoundingClientRect();
-      return rf.screenToFlowPosition({
+      const at = rf.screenToFlowPosition({
         x: (el?.left ?? 0) + (el?.width ?? 600) / 2,
         y: (el?.top ?? 0) + (el?.height ?? 400) / 2,
       });
+      return scaled(at, 1 / rem);
     },
   }));
   const pos = useMemo(() => layout(def), [def]);
@@ -144,7 +149,7 @@ function Inner({
   const nodes: CardNode[] = Object.entries(def.nodes).map(([id, node]) => ({
     id,
     type: "card",
-    position: pos[id]!,
+    position: scaled(pos[id]!, rem),
     selected: id === selected,
     data: { id, node, start: def.start === id, lost: lost.has(id), broken: id === problem },
   }));
@@ -158,7 +163,7 @@ function Inner({
     labelBgPadding: [6, 3],
     labelBgBorderRadius: 4,
     labelBgStyle: { fill: "var(--color-surface)" },
-    labelStyle: { fontSize: 12, fill: "var(--color-foreground-muted)" },
+    labelStyle: { fontSize: "0.75rem", fill: "var(--color-foreground-muted)" },
     style: { strokeWidth: 1.6 },
   }));
   const connect = (c: Connection) => {
@@ -175,7 +180,7 @@ function Inner({
       onNodeClick={(_, n) => onSelect(n.id)}
       onPaneClick={() => onSelect(null)}
       onNodeDragStop={(_, n) =>
-        onDef({ ...def, editor: { positions: { ...pos, [n.id]: n.position } } })
+        onDef({ ...def, editor: { positions: { ...pos, [n.id]: scaled(n.position, 1 / rem) } } })
       }
       onEdgesDelete={(list) => {
         let d = def;

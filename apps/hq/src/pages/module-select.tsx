@@ -111,7 +111,7 @@ export function ModuleSelect({
                 ? "Bütün modüller"
                 : chosen.map((m) => m.label).join(", ")}
           </span>
-          <span className="flex shrink-0 items-center gap-2 text-[13px] text-foreground-muted tabular-nums">
+          <span className="flex shrink-0 items-center gap-2 text-[0.8125rem] text-foreground-muted tabular-nums">
             {chosen.length} / {PACKAGE_MODULES.length}
             <ChevronDown aria-hidden className="size-4" />
           </span>
@@ -164,7 +164,7 @@ export function ModuleSelect({
                   />
                   <span className="flex min-w-0 flex-col">
                     <span className="text-sm font-medium">{m.label}</span>
-                    <span className="text-[13px] leading-snug text-foreground-muted">
+                    <span className="text-[0.8125rem] leading-snug text-foreground-muted">
                       {m.features.length > 1
                         ? featureLabels(m.features)
                         : FEATURES[m.features[0]!].description}
@@ -195,7 +195,7 @@ export function ModuleSelect({
         </PopoverContent>
       </Popover>
       {error && (
-        <p id={`${id}-error`} className="text-[13px] font-medium text-danger">
+        <p id={`${id}-error`} className="text-[0.8125rem] font-medium text-danger">
           {error}
         </p>
       )}
@@ -209,7 +209,7 @@ export function ModuleSelect({
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 flex-col">
                     <span className="text-sm font-semibold">{m.label}</span>
-                    <span className="text-[13px] text-foreground-muted">
+                    <span className="text-[0.8125rem] text-foreground-muted">
                       {m.features.length > 1
                         ? `${m.features.length} özellikten ${on.length} tanesi açık`
                         : FEATURES[m.features[0]!].description}

@@ -117,7 +117,7 @@ function ListEditor({
             }}
           />
           {error && (
-            <p id={`${inputId}-error`} className="text-[13px] text-danger">
+            <p id={`${inputId}-error`} className="text-[0.8125rem] text-danger">
               {error}
             </p>
           )}

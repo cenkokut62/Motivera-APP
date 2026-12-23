@@ -122,7 +122,7 @@ function Value({ field, profile }: { field: TenantProfileField; profile: TenantP
         <span
           className={cn(
             "min-w-0 [overflow-wrap:anywhere] whitespace-pre-line",
-            MONO.includes(field) && "font-mono text-[13px]",
+            MONO.includes(field) && "font-mono text-[0.8125rem]",
           )}
         >
           {shown}
@@ -156,7 +156,9 @@ export function TenantProfileDetails({ profile }: { profile: TenantProfile }) {
                     "sm:col-span-2",
                 )}
               >
-                <dt className="text-[13px] text-foreground-muted">{TENANT_PROFILE_LABELS[f]}</dt>
+                <dt className="text-[0.8125rem] text-foreground-muted">
+                  {TENANT_PROFILE_LABELS[f]}
+                </dt>
                 <dd className="flex min-h-8 items-center text-sm">
                   <Value field={f} profile={profile} />
                 </dd>

@@ -4,7 +4,7 @@ Tek gerçek kaynak. Sayfaya özel kural gerekirse `pages/<sayfa>.md` açılır v
 
 ## 1. Yön
 
-Motivera bir iş aracıdır: İK uzmanı günde saatlerce talep, onay ve personel kartı arasında gezinir. Arayüz **sakin, yoğun ve net** olur. Mor yalnızca vurgudur (birincil eylem, seçili durum, odak); zemin lacivert-nötr ve beyazdır. Gradyan yalnızca logoda ve tanıtım sitesindeki tek bir marka anında kullanılır, panellerde kullanılmaz.
+Motivera bir iş aracıdır: İK uzmanı günde saatlerce talep, onay ve personel kartı arasında gezinir. Arayüz **sakin, yoğun ve net** olur. Zemin nötr gri ve beyazdır, menüde seçili sayfa ve firma işareti siyahtır (`--ink`). Mor yalnızca birincil düğme, bağlantı ve odakta görünür; pembe ve leylak kullanılmaz (karar 2026-12-23). Gradyan yalnızca logoda ve tanıtım sitesindeki tek bir marka anında kullanılır, panellerde kullanılmaz.
 
 - Paneller (`hq`, `panel`): kenar menü + içerik, yoğunluk orta-yüksek, tablo ve form ağırlıklı.
 - Tanıtım sitesi (`site`): daha geniş boşluk, büyük tipografi, gerçek ürün ekran görüntüleri. Mega Menu uygun.
@@ -28,33 +28,39 @@ Motivera bir iş aracıdır: İK uzmanı günde saatlerce talep, onay ve persone
 | `--mv-violet-800` | `#3C2B87` | Koyu mor |
 | `--mv-lavender-100` | `#E6C5F6` | Açık lavanta |
 
-Nötrler lacivert tonlu gridir (saf gri değil): `#FAF9FD`, `#F4F3F9`, `#E7E6F0`, `#D9D8E6`, `#8D90A6`, `#5B6178`, `#2A3150`, `#0A1433`, `#060B24`.
+Nötrler saf gridir (karar 2026-12-23, örnek pano görüntüsünden ölçüldü). Pembe gradyan tonları yalnızca logoda kalır.
 
 ### 2.2 Anlamsal (semantic) — bileşenler yalnızca bunları kullanır
 
 | Rol | Açık | Koyu | Kontrast (ölçüldü) |
 | --- | --- | --- | --- |
-| `--background` | `#FFFFFF` | `#060B24` | — |
-| `--surface` (kart, menü) | `#FAF9FD` | `#0A1433` | — |
-| `--surface-muted` | `#F4F3F9` | `#111B3E` | — |
-| `--foreground` | `#06123C` | `#E8E9F2` | 18.1:1 · 15.0:1 |
-| `--foreground-muted` | `#5B6178` | `#9BA1BA` | 6.1:1 · 7.1:1 |
-| `--border` | `#E7E6F0` | `#1F2A4D` | dekoratif |
-| `--border-strong` (girdi kenarı) | `#8D90A6` | `#727A99` | 3.2:1 · 4.0:1+ (UI bileşeni ≥3:1) |
-| `--primary` | `#6956E5` | `#A474E8` | beyaz metin 5.2:1 · lacivert metin 5.4:1 |
-| `--primary-hover` | `#5846C0` | `#CA85EA` | 6.9:1 |
-| `--on-primary` | `#FFFFFF` | `#06123C` | |
-| `--accent-soft` (seçili satır, rozet) | `#F1E6FB` | `#2A1F5C` | |
-| `--on-accent-soft` | `#3C2B87` | `#E6C5F6` | 7.3:1+ |
-| `--ring` | `#6956E5` | `#CA85EA` | |
-| `--danger` | `#B42318` | `#F97066` | 6.6:1 · 6.5:1 |
-| `--success` | `#067647` | `#47CD89` | 5.7:1 · 8.9:1 |
-| `--warning` | `#B54708` | `#FDB022` | 5.4:1 · 9.8:1 |
+| `--canvas` (menünün zemini) | `#F4F4F4` | `#0B0B0C` | — |
+| `--surface` (sayfa çerçevesi) | `#FAFAFA` | `#131314` | — |
+| `--card` (kart ve tablo çerçevesi) | `#F5F5F5` | `#18181A` | — |
+| `--background` (kart içindeki liste, girdi, diyalog) | `#FFFFFF` | `#1D1D1F` | — |
+| `--surface-muted` | `#F0F0F0` | `#262629` | — |
+| `--foreground` | `#121212` | `#F2F2F2` | 18.7:1 · 15.0:1 |
+| `--foreground-muted` | `#636363` | `#A3A3A8` | 4.9:1+ · 6.0:1+ |
+| `--border` | `#E8E8E8` | `#2A2A2D` | dekoratif |
+| `--border-strong` | `#858585` | `#7D7D84` | 3.4:1+ · 4.1:1 (UI bileşeni ≥3:1) |
+| `--border-input` | `#DFDFDF` | `#37373B` | dekoratif |
+| `--ink` (seçili menü satırı, firma işareti) | `#121212` | `#F2F2F2` | 18.7:1 · 16.7:1 |
+| `--primary` | `#6956E5` | `#9D90F7` | beyaz metin 5.2:1 · siyah metin 6.9:1 |
+| `--primary-hover` | `#5846C0` | `#B3A9F9` | 6.9:1+ |
+| `--on-primary` | `#FFFFFF` | `#121212` | |
+| `--accent-soft` (seçili satır, rozet) | `#ECEEFF` | `#282B45` | |
+| `--on-accent-soft` | `#3C3F9E` | `#CDD3FF` | 7.6:1 · 9.4:1 |
+| `--tint` (illüstrasyon, kart üzerine gelme) | `#BFC6FE` | `#4C5596` | dekoratif |
+| `--ring` | `#6956E5` | `#9D90F7` | |
+| `--danger` | `#B42318` | `#F97066` | 6.0:1+ · 6.0:1 |
+| `--success` | `#067647` | `#47CD89` | 5.2:1+ |
+| `--warning` | `#B54708` | `#FDB022` | 5.0:1+ |
 
 Kurallar:
 - Koda hex yazılmaz; yalnızca anlamsal token. Yeni renk gerekiyorsa önce bu tabloya eklenir.
 - Durum renkleri (onaylandı/reddedildi/bekliyor) asla tek başına anlam taşımaz: metin etiketi veya ikonla birlikte.
-- Koyu temada mor açılır (`#A474E8`) çünkü `#6956E5` lacivert zeminde 4.5:1'i geçmez.
+- Koyu temada mor açılır (`#9D90F7`) çünkü `#6956E5` siyah zeminde 4.5:1'i geçmez.
+- Katman sırası: gri kart (`--card`), içinde beyaz liste veya tablo (`--background`). Beyaz kartın içine gri kart konmaz.
 
 ## 3. Tipografi
 
@@ -73,13 +79,16 @@ Kurallar:
 ## 4. Boşluk, ölçü, köşe
 
 - Taban 4px. Ölçek: `4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 96`.
-- Panel kabuğu (`AppShell`, karar 2026-12-23): menü doğrudan `--canvas` zeminin üzerindedir. Sayfa, yanında tek bir yuvarlak çerçevede (`--surface`, `22px`) durur ve o çerçevenin içinde kayar; üst çubuk sabit kalır. 1024px altında çerçeve yoktur, sayfa ekranı doldurur ve menü yandan açılır.
-- Kenar menü: sayfalar akordiyon gruplardadır, aynı anda tek grup açılır ve açılan sayfanın grubu kendiliğinden açık gelir. Görünür tek sayfası kalan grup, grup olarak değil sayfanın kendisi olarak görünür. Etkin sayfa `--primary` zeminlidir. Üstte firma, altta hesap menüsü bulunur; sohbet ve bildirim üst çubuktadır.
-- Tam boy sayfalar (sohbet, destek) büyük ekranda `lg:flex-1` ile çerçeveyi doldurur; yapışkan yan sütun `lg:top-6` kullanır.
+- Panel kabuğu (`AppShell`, karar 2026-12-23): menü doğrudan `--canvas` zeminin üzerindedir. Sayfa, yanında tek bir yuvarlak çerçevede (`--surface`, `22px`) durur ve o çerçevenin içinde kayar; üst çubuk sabit kalır. 768px altında çerçeve yoktur, sayfa ekranı doldurur ve menü yandan açılır; 768–1023px arasında menü ikon şeridi olarak başlar.
+- Kenar menü animate-ui Sidebar bileşenidir (`packages/ui/src/components/sidebar.tsx`); `data-sidebar` adları kayan vurgu ve daralma hareketi için gereklidir, değiştirilmez. ⌘B daraltır. Sayfalar akordiyon gruplardadır, aynı anda tek grup açılır ve açılan sayfanın grubu kendiliğinden açık gelir. Görünür tek sayfası kalan grup, grup olarak değil sayfanın kendisi olarak görünür. Etkin sayfa `--ink` zeminlidir. Üstte firma, altta hesap menüsü bulunur.
+- Üst çubuk: solda konum, ortada arama, sağda destek, sohbet, bildirim, tema ve profil (ad, firma, hesap menüsü).
+- Arama (`GlobalSearch`, ⌘K): yazdıkça sonuç verir, Türkçe harf ayrımı yapmaz. Yalnızca kişinin açabildiği sayfa ve kayıtları gösterir; yazılan metin sunucuya gitmez. Destek oturumunda yalnızca sayfalar aranır.
+- Büyük ekran: kök yazı boyutu 1680px'te 17, 1920px'te 18, 2560px'te 21px olur; ikon, metin ve boşluk birlikte büyür. Bu yüzden ölçüler `rem` yazılır, `px` yazılmaz.
+- Tam boy sayfalar (sohbet, destek) büyük ekranda `md:flex-1` ile çerçeveyi doldurur; yapışkan yan sütun `lg:top-6` kullanır.
 - Girdi ve butonlar 40px, açık çizgi (`--border-input`) ve yumuşak gölgeyle.
 - Panel yoğunluğu: tablo satırı 40px (kompakt 32px), kart iç boşluğu 16px, sayfa kenarı 24px (mobil 16px).
 - Köşe her yerde aynı değil — bilinçli kademe: girdi ve buton `10px`, kart ve menü `14px`, menü satırı `11px`, diyalog ve içerik kartı `18px`, sayfa çerçevesi `22px`, avatar ve rozet tam yuvarlak. Tablo hücreleri köşesiz.
-- Gölgeler marka morunun tonuyla yumuşatılmıştır (gri değil): `--shadow-control` girdi ve buton, `--shadow-shell` içerik kartları, `--shadow-pop` açılır katmanlar, `--shadow-dialog` diyalog. Yeni gölge değeri yazma, bu token'ları kullan.
+- Gölgeler nötrdür ve yalnızca açılır katmanlarda belirgindir: `--shadow-control` girdi ve buton, `--shadow-shell` içerik kartları, `--shadow-pop` açılır katmanlar, `--shadow-dialog` diyalog. Yeni gölge değeri yazma, bu token'ları kullan.
 - Dokunma hedefi en az 44×44px (mobil), panelde en az 32px yükseklik + yeterli aralık.
 
 ## 5. Hareket
@@ -99,13 +108,13 @@ Kurallar:
 
 ## 7. İkon ve görsel
 
-- Tek ikon seti (lucide), çizgi stili, 1.5px kalınlık, 16/20px. Emoji ikon, "Sparkles" ve anlam taşımayan süs ikonu yasak.
+- Tek ikon seti (lucide), çizgi stili, 1.75px kalınlık, 18/20px. Emoji ikon, "Sparkles" ve anlam taşımayan süs ikonu yasak.
 - **İkon kullanımı (karar 2026-12-23):** Panellerde her modülün, göstergenin ve durumun ikonu vardır; blok başlığı, gösterge ve liste satırı ikonuyla gösterilir. Bir modülün ikonu tektir: menüde neyse her sayfada odur (panel: `apps/panel/src/lib/module-icons.ts`). İkon metnin yanında durur, onun yerine geçmez ve `aria-hidden` olur.
-- İkon zemini `IconTile` ile çizilir. Ton anlam taşır: `accent` blok başlığı ve gösterge, `neutral` sıradan satır, `success` / `warning` / `danger` yalnızca durum.
+- İkon zemini `IconTile` ile çizilir. Yuvarlak ve beyazdır, ikon siyahtır. Ton anlam taşır: `accent` blok başlığı ve gösterge, `neutral` sıradan satır, `success` / `warning` / `danger` yalnızca durum.
 - **İllüstrasyon (karar 2026-12-23):** Karşılama alanında (`Page` bileşeninin `illustration` özelliği, yalnızca başlangıç sayfaları) ve boş ya da "her şey yolunda" durumlarında kullanılır. Bir blokta en fazla bir tane; dolu listenin yanına konmaz. Karşılama kartı sıradan karttır: mor zemin ve gradyan yok, telefonda çizim gizlenir.
 - Başlangıç sayfaları açık kaldıkça dakikada bir yenilenir (`usePolled`); değişen sayı bir kez kısa girişle belirir.
 - Logo ve amblem `brand/` içinden olduğu gibi kullanılır, yeniden çizilmez. Açık zeminde `motivera-logo-on-light.svg`, koyu zeminde `motivera-logo-on-dark.svg`.
-- Avatar yoksa baş harf + lacivert-mor aralığında deterministik zemin (kişi kimliğinden türetilir).
+- Avatar yoksa baş harf + siyah-indigo aralığında deterministik zemin (kişi kimliğinden türetilir).
 
 ## 8. Bileşen kuralları (shadcn/ui özelleştirme)
 

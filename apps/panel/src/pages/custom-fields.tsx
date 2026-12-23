@@ -177,7 +177,7 @@ export function CustomFieldsDialog({
                   >
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="truncate text-sm font-medium">{x.label}</span>
-                      <span className="flex flex-wrap items-center gap-1.5 text-[13px] text-foreground-muted">
+                      <span className="flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-foreground-muted">
                         <Badge tone={x.personal ? "accent" : "neutral"}>
                           {x.personal ? "Kişisel" : "İş"}
                         </Badge>

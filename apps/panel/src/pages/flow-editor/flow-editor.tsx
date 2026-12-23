@@ -243,7 +243,7 @@ export function FlowEditorPage() {
         </Alert>
       )}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="h-[640px] overflow-hidden rounded-card border border-border bg-surface-muted">
+        <div className="h-[40rem] overflow-hidden rounded-card border border-border bg-surface-muted">
           <ReactFlowProvider>
             <FlowCanvasInner
               def={def}

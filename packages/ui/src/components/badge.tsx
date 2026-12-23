@@ -60,7 +60,7 @@ export function Avatar({
         width={size}
         height={size}
         className="shrink-0 rounded-full object-cover ring-2 ring-background"
-        style={{ width: size, height: size }}
+        style={{ width: `${size / 16}rem`, height: `${size / 16}rem` }}
       />
     );
   let hash = 0;
@@ -70,9 +70,9 @@ export function Avatar({
       aria-hidden
       className="inline-grid shrink-0 place-items-center rounded-full font-medium text-white ring-2 ring-background"
       style={{
-        width: size,
-        height: size,
-        fontSize: Math.round(size * 0.38),
+        width: `${size / 16}rem`,
+        height: `${size / 16}rem`,
+        fontSize: `${(size * 0.38) / 16}rem`,
         background: `var(--avatar-${(hash % AVATAR_COLOURS) + 1})`,
       }}
     >
@@ -83,7 +83,7 @@ export function Avatar({
 
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-[4px] border border-border bg-surface px-1 font-mono text-[11px] text-foreground-muted">
+    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-[4px] border border-border bg-surface px-1 font-mono text-[0.6875rem] text-foreground-muted">
       {children}
     </kbd>
   );

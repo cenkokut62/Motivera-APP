@@ -67,7 +67,7 @@ export function SupportTemplatesPage() {
                 className="flex flex-col gap-3 rounded-card border border-border bg-background p-5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="min-w-0 font-heading text-[15px] font-semibold [overflow-wrap:anywhere]">
+                  <h2 className="min-w-0 font-heading text-[0.9375rem] font-semibold [overflow-wrap:anywhere]">
                     {r.title}
                   </h2>
                   {canManage && (
@@ -97,7 +97,9 @@ export function SupportTemplatesPage() {
               </li>
             ))}
           </ul>
-          <p className="text-[13px] text-foreground-muted">Metinler örnek bilgilerle gösterilir.</p>
+          <p className="text-[0.8125rem] text-foreground-muted">
+            Metinler örnek bilgilerle gösterilir.
+          </p>
         </>
       )}
 

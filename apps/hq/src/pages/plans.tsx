@@ -62,7 +62,7 @@ export function PlansPage() {
               {row.original.badge && <Badge tone="accent">{row.original.badge}</Badge>}
             </span>
             {(row.original.tagline || row.original.description) && (
-              <span className="line-clamp-1 text-[13px] text-foreground-muted">
+              <span className="line-clamp-1 text-[0.8125rem] text-foreground-muted">
                 {row.original.tagline || row.original.description}
               </span>
             )}
@@ -82,7 +82,7 @@ export function PlansPage() {
             <span className="flex flex-col tabular-nums">
               {formatKurus(p.yearlyPrice)}
               {off > 0 && (
-                <span className="text-[12px] text-foreground-muted">
+                <span className="text-[0.75rem] text-foreground-muted">
                   aylığa göre %{off.toLocaleString("tr-TR")} indirim
                 </span>
               )}
@@ -106,7 +106,7 @@ export function PlansPage() {
               <span>
                 {has.length === PACKAGE_MODULES.length ? "Bütün modüller" : `${has.length} modül`}
               </span>
-              <span className="line-clamp-2 text-[13px] text-foreground-muted">
+              <span className="line-clamp-2 text-[0.8125rem] text-foreground-muted">
                 {has.map((m) => m.label).join(", ")}
               </span>
             </span>

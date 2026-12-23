@@ -253,11 +253,17 @@ export function DataTable<T extends RowData>({
     const fit = () => {
       const el = bodyRef.current;
       if (!el || window.innerWidth < 1024) return setMaxBody(undefined);
-      const scrolled = window.scrollY + (el.closest("main")?.scrollTop ?? 0);
-      // Room below the rows: the pager row and the page's bottom padding.
-      setMaxBody(
-        Math.max(280, window.innerHeight - el.getBoundingClientRect().top - scrolled - 107),
-      );
+      const main = el.closest("main");
+      const page = el.closest("[data-page]");
+      const box = el.getBoundingClientRect();
+      const top = box.top + window.scrollY + (main?.scrollTop ?? 0);
+      const bottom = main?.getBoundingClientRect().bottom ?? window.innerHeight;
+      // Below the rows: the pager and the page's bottom padding.
+      const below =
+        el.parentElement!.getBoundingClientRect().bottom -
+        box.bottom +
+        (page ? parseFloat(getComputedStyle(page).paddingBottom) : 0);
+      setMaxBody(Math.max(280, Math.floor(bottom - top - below)));
     };
     fit();
     window.addEventListener("resize", fit);
@@ -265,8 +271,8 @@ export function DataTable<T extends RowData>({
   }, [fitViewport, loading]);
 
   return (
-    <div className="flex min-w-0 flex-col overflow-hidden rounded-shell bg-background shadow-(--shadow-shell) ring-1 ring-border/70">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border/70 p-3 sm:px-4">
+    <div className="flex min-w-0 flex-col overflow-hidden rounded-shell border border-border bg-card shadow-(--shadow-shell)">
+      <div className="flex flex-wrap items-center gap-2 p-3">
         {search && (
           <div className="relative w-full sm:w-72">
             <Search
@@ -339,12 +345,15 @@ export function DataTable<T extends RowData>({
 
       <div
         ref={bodyRef}
-        className={cn("relative overflow-x-auto", maxBody && "overflow-y-auto")}
+        className={cn(
+          "relative mx-2 overflow-x-auto rounded-card border border-border/70 bg-background [scrollbar-width:thin]",
+          maxBody && "overflow-y-auto",
+        )}
         style={maxBody ? { maxHeight: maxBody } : undefined}
       >
         <table className="w-full border-collapse text-left text-sm">
           <caption className="sr-only">{caption}</caption>
-          <thead className={maxBody ? "sticky top-0 z-[1] bg-surface" : "bg-surface/70"}>
+          <thead className={maxBody ? "sticky top-0 z-[1] bg-surface-muted" : "bg-surface-muted"}>
             {table.getHeaderGroups().map((group) => (
               <tr key={group.id} className="border-b border-border/70">
                 {group.headers.map((header) => {
@@ -458,7 +467,7 @@ export function DataTable<T extends RowData>({
       </div>
 
       {!loading && filtered > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 px-4 py-3 text-[13px] text-foreground-muted sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[0.8125rem] text-foreground-muted sm:px-5">
           <p aria-live="polite" className="tabular-nums">
             {filtered > size ? (
               <>
@@ -479,7 +488,7 @@ export function DataTable<T extends RowData>({
             <label className="flex items-center gap-2">
               <span className="hidden sm:inline">Sayfa başına</span>
               <Select value={String(size)} onValueChange={(v) => table.setPageSize(Number(v))}>
-                <SelectTrigger size="sm" className="w-[72px]" aria-label="Sayfa başına kayıt">
+                <SelectTrigger size="sm" className="w-[4.5rem]" aria-label="Sayfa başına kayıt">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

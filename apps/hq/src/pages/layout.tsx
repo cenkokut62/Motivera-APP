@@ -4,6 +4,7 @@ import {
   Button,
   Breadcrumb,
   DropdownMenuItem,
+  type GlobalSearchItem,
   type NavItem,
   toast,
   Toaster,
@@ -26,12 +27,13 @@ import {
   Smartphone,
 } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
+import { Link, Outlet, useLocation, useNavigate } from "react-router";
 import { SupportContext, useSupport, useSupportState } from "@motivera/ui/support";
 import emblem from "../../../../brand/motivera-emblem.svg";
 import { Logo } from "../lib/logo";
 import { HqContext, type HqState, useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
+import { HqSearch } from "./hq-search";
 
 const SUPPORT_KEYS: HqPermissionKey[] = ["hq.support.view", "hq.support.manage"];
 
@@ -128,14 +130,14 @@ function SupportButton() {
     (t) => t.status === "open" && (!t.assignee_id || t.assignee_id === hq.userId),
   ).length;
   return (
-    <Button asChild variant="ghost" size="icon" className="relative">
+    <Button asChild variant="secondary" size="icon" className="relative rounded-full">
       <Link
         to="/destek"
         aria-label={waiting ? `Destek, ${waiting} kayıt yanıt bekliyor` : "Destek"}
       >
         <LifeBuoy />
         {waiting > 0 && (
-          <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-on-primary">
+          <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[0.625rem] font-semibold text-on-primary">
             {waiting > 9 ? "9+" : waiting}
           </span>
         )}
@@ -203,11 +205,15 @@ export function HqLayout() {
     label: n.label,
     icon: n.icon,
     group: n.group,
-    render: ({ className, children }) => (
-      <NavLink to={n.to} end={n.to === "/"} className={({ isActive }) => className(isActive)}>
-        {children}
-      </NavLink>
-    ),
+    link: <Link to={n.to} />,
+  }));
+  const pages: GlobalSearchItem[] = visible.map((n) => ({
+    key: `page-${n.to}`,
+    group: "Sayfalar",
+    label: n.label,
+    detail: n.group,
+    icon: n.icon,
+    to: n.to,
   }));
   const path = location.pathname.replace(/\/$/, "") || "/";
   const here = NAV.find((n) => path === n.to || (n.to !== "/" && path.startsWith(`${n.to}/`)));
@@ -229,6 +235,7 @@ export function HqLayout() {
               id: hq.userId,
               name,
               email: hq.email,
+              detail: "Motivera HQ",
               menu: (
                 <DropdownMenuItem onSelect={signOut}>
                   <LogOut />
@@ -237,6 +244,7 @@ export function HqLayout() {
               ),
             }}
             topbar={<Breadcrumb items={[here?.group ?? "Motivera HQ", here?.label ?? ""]} />}
+            search={<HqSearch hq={hq} pages={pages} />}
             actions={
               <>
                 {SUPPORT_KEYS.some((k) => hq.permissions.has(k)) && <SupportButton />}

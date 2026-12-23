@@ -748,7 +748,7 @@ export function EmployeeCardView({
           )}
         </div>
         {isNew && (
-          <p className="text-[13px] text-foreground-muted">
+          <p className="text-[0.8125rem] text-foreground-muted">
             JPEG, PNG veya WebP. Kare olarak kırpılır.
           </p>
         )}
@@ -774,7 +774,7 @@ export function EmployeeCardView({
             >
               {section.title}
             </h2>
-            <p className="text-[13px] text-foreground-muted">{SECTION_NOTE[section.title]}</p>
+            <p className="text-[0.8125rem] text-foreground-muted">{SECTION_NOTE[section.title]}</p>
           </div>
           {isNew && section.title === "Kimlik" && <div className="mb-5">{photoBlock}</div>}
           {section.title === "Organizasyon" && ambiguous && (
@@ -868,7 +868,7 @@ export function EmployeeCardView({
                   ] as const
                 ).map(([k, v]) => (
                   <div key={k} className="flex min-w-0 flex-col gap-0.5">
-                    <dt className="text-[13px] text-foreground-muted">{k}</dt>
+                    <dt className="text-[0.8125rem] text-foreground-muted">{k}</dt>
                     <dd className="truncate font-medium tabular-nums">{v}</dd>
                   </div>
                 ))}
@@ -996,7 +996,7 @@ export function EmployeeCardView({
                           className={cn(
                             "grid size-7 shrink-0 place-items-center rounded-full border text-xs tabular-nums",
                             active
-                              ? "border-primary bg-primary text-primary-foreground"
+                              ? "border-primary bg-primary text-on-primary"
                               : done
                                 ? "border-primary/40 text-primary"
                                 : "border-border bg-background",
@@ -1263,7 +1263,7 @@ function renderControl(
                 )
               }
               className={cn(
-                "h-8 min-w-10 rounded-control border px-2.5 text-[13px] font-medium tabular-nums transition-colors duration-(--duration-micro)",
+                "h-8 min-w-10 rounded-control border px-2.5 text-[0.8125rem] font-medium tabular-nums transition-colors duration-(--duration-micro)",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
                 on
                   ? "border-primary bg-accent-soft text-on-accent-soft"

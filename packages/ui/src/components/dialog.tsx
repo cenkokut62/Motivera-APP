@@ -7,7 +7,7 @@ import { cn } from "../lib";
 import { Button } from "./button";
 import { Checkbox } from "./checkbox";
 
-const overlay = "mv-fade fixed inset-0 z-50 bg-[rgb(6_18_60/0.42)] backdrop-blur-[2px]";
+const overlay = "mv-fade fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px]";
 const content =
   "mv-dialog fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col " +
   "overflow-hidden rounded-dialog border border-border bg-background text-foreground shadow-(--shadow-dialog)";

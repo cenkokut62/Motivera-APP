@@ -291,7 +291,7 @@ function Editor({ existing, start }: { existing: Plan | null; start: Form }) {
               onChange={(features) => patch({ features })}
               error={errors.features}
             />
-            <p className="text-[13px] text-foreground-muted">
+            <p className="text-[0.8125rem] text-foreground-muted">
               <span className="font-medium text-foreground">Her pakette: </span>
               {CORE_FEATURES.join(", ")}
             </p>
@@ -344,7 +344,7 @@ function Editor({ existing, start }: { existing: Plan | null; start: Form }) {
             <label className="flex cursor-pointer items-center justify-between gap-4 text-sm">
               <span className="flex flex-col">
                 <span className="font-medium">Öne çıkan paket</span>
-                <span className="text-[13px] text-foreground-muted">
+                <span className="text-[0.8125rem] text-foreground-muted">
                   Kartın çevresi marka rengiyle çizilir.
                 </span>
               </span>
@@ -572,7 +572,7 @@ function Pricing({
             />
           </dl>
           {seats < minSeats && (
-            <p className="text-[13px] text-foreground-muted">
+            <p className="text-[0.8125rem] text-foreground-muted">
               Paketin alt sınırı {minSeats} çalışan; ücret buna göre hesaplandı.
             </p>
           )}
@@ -585,10 +585,13 @@ function Pricing({
 function Sum({ label, value, unit }: { label: string; value: number; unit: string }) {
   return (
     <div className="flex flex-col">
-      <dt className="text-[13px] text-foreground-muted">{label}</dt>
+      <dt className="text-[0.8125rem] text-foreground-muted">{label}</dt>
       <dd className="font-heading text-lg font-semibold tabular-nums">
         {formatKurus(value)}
-        <span className="font-sans text-[13px] font-normal text-foreground-muted"> / {unit}</span>
+        <span className="font-sans text-[0.8125rem] font-normal text-foreground-muted">
+          {" "}
+          / {unit}
+        </span>
       </dd>
     </div>
   );
@@ -734,7 +737,7 @@ function Preview({ plan }: { plan: PlanInput }) {
                     )}
                     {p.label}
                   </span>
-                  {!open && <span className="text-[13px]">Kapalı</span>}
+                  {!open && <span className="text-[0.8125rem]">Kapalı</span>}
                 </li>
               );
             })}

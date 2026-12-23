@@ -128,13 +128,13 @@ export function RolesView({
               className="group flex min-w-64 items-center gap-3 rounded-[10px] text-left"
             >
               <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-accent-soft text-primary">
-                <ShieldCheck className="size-[18px]" />
+                <ShieldCheck className="size-[1.125rem]" />
               </span>
               <span className="flex min-w-0 flex-col">
                 <span className="truncate font-medium text-foreground group-hover:text-primary">
                   {r.name}
                 </span>
-                <span className="line-clamp-1 max-w-md text-[13px] text-foreground-muted">
+                <span className="line-clamp-1 max-w-md text-[0.8125rem] text-foreground-muted">
                   {r.description || "Açıklama yok"}
                 </span>
               </span>
@@ -152,7 +152,7 @@ export function RolesView({
           cell: ({ getValue }) => {
             const mods = getValue();
             if (mods.length === 0)
-              return <span className="text-[13px] text-foreground-muted">Yetki yok</span>;
+              return <span className="text-[0.8125rem] text-foreground-muted">Yetki yok</span>;
             return (
               <div className="flex max-w-72 flex-wrap gap-1.5">
                 {mods.slice(0, 3).map((m) => (
@@ -179,7 +179,7 @@ export function RolesView({
                   style={{ width: `${(n / ALL_KEYS.length) * 100}%` }}
                 />
               </span>
-              <span className="text-[13px] text-foreground-muted tabular-nums">
+              <span className="text-[0.8125rem] text-foreground-muted tabular-nums">
                 {n}/{ALL_KEYS.length}
               </span>
             </div>
@@ -193,7 +193,7 @@ export function RolesView({
               sortFn: "alphanumeric",
               sortDescFirst: true,
               cell: ({ getValue }) => (
-                <span className="text-[13px] text-foreground-muted tabular-nums">
+                <span className="text-[0.8125rem] text-foreground-muted tabular-nums">
                   {getValue()} kişi
                 </span>
               ),

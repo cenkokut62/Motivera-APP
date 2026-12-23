@@ -24,7 +24,9 @@ function Line({ title, detail }: { title: ReactNode; detail?: ReactNode }) {
       <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={2.5} />
       <span className="flex min-w-0 flex-col">
         <span className="text-sm font-medium text-foreground">{title}</span>
-        {detail && <span className="text-[13px] leading-snug text-foreground-muted">{detail}</span>}
+        {detail && (
+          <span className="text-[0.8125rem] leading-snug text-foreground-muted">{detail}</span>
+        )}
       </span>
     </li>
   );
@@ -62,7 +64,7 @@ export function PlanContents({ plan, className }: { plan: PlanInput; className?:
         })}
         {limits.length > 0 && <Line title={limits.join(", ")} />}
       </ul>
-      <p className="border-t border-border/70 pt-3 text-[13px] leading-relaxed text-foreground-muted">
+      <p className="border-t border-border/70 pt-3 text-[0.8125rem] leading-relaxed text-foreground-muted">
         <span className="font-medium text-foreground">Her pakette: </span>
         {CORE_FEATURES.join(", ")}
       </p>
@@ -76,12 +78,12 @@ export function PlanPrice({ plan, interval }: { plan: PlanInput; interval: "mont
   return (
     <div className="flex flex-col gap-1">
       <p className="flex flex-wrap items-baseline gap-x-2">
-        <span className="font-heading text-[32px] leading-none font-semibold tracking-[-0.02em] tabular-nums">
+        <span className="font-heading text-[2rem] leading-none font-semibold tracking-[-0.02em] tabular-nums">
           {formatKurus(interval === "month" ? plan.monthlyPrice : plan.yearlyPrice / 12)}
         </span>
         <span className="text-sm text-foreground-muted">çalışan / ay</span>
       </p>
-      <p className="text-[13px] text-foreground-muted">
+      <p className="text-[0.8125rem] text-foreground-muted">
         {interval === "month"
           ? "Aylık ödenir"
           : `Yılda ${formatKurus(plan.yearlyPrice)} ödenir${off > 0 ? `, aylığa göre %${count(off)} indirim` : ""}`}

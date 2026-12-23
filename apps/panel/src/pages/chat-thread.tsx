@@ -105,7 +105,7 @@ export function ChatIcon({
   return (
     <span
       aria-hidden
-      className="grid shrink-0 place-items-center rounded-full bg-accent-soft text-on-accent-soft [&_svg]:size-[18px]"
+      className="grid shrink-0 place-items-center rounded-full bg-accent-soft text-on-accent-soft [&_svg]:size-[1.125rem]"
       style={{ width: size, height: size }}
     >
       <UsersRound />
@@ -382,7 +382,7 @@ export function ChatThread({
         </Button>
         <ChatIcon chat={chat} me={me} url={avatar} size={38} />
         <div className="flex min-w-0 flex-1 flex-col">
-          <h2 className="flex items-center gap-2 font-heading text-[15px] font-semibold tracking-[-0.01em]">
+          <h2 className="flex items-center gap-2 font-heading text-[0.9375rem] font-semibold tracking-[-0.01em]">
             <span className="truncate">{name}</span>
             {chat.muted && (
               <BellOff aria-label="Sessizde" className="size-3.5 shrink-0 text-foreground-muted" />
@@ -694,7 +694,7 @@ function MessageRow({
             <FileItem key={f.path} file={f} url={fileUrl(f.path)} />
           ))}
         </div>
-        <span className="flex gap-1.5 text-[11px] text-foreground-muted">
+        <span className="flex gap-1.5 text-[0.6875rem] text-foreground-muted">
           <time dateTime={m.created_at}>{clock(m.created_at)}</time>
           {m.edited_at && <span>· düzenlendi</span>}
           {receipt && <span>· {receipt}</span>}
@@ -1000,7 +1000,7 @@ function Composer({
           onChange={(e) => change(e.target.value)}
           onKeyDown={onKeyDown}
           onPaste={onPaste}
-          className="max-h-[200px] min-h-10 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm leading-5 outline-none placeholder:text-foreground-muted/70 pointer-coarse:text-base"
+          className="max-h-[12.5rem] min-h-10 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm leading-5 outline-none placeholder:text-foreground-muted/70 pointer-coarse:text-base"
         />
         <Button
           type="submit"

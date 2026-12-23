@@ -9,7 +9,7 @@ export function Checkbox({ className, ...props }: ComponentProps<typeof Checkbox
   return (
     <CheckboxPrimitive.Root
       className={cn(
-        "peer grid size-[18px] shrink-0 place-items-center rounded-[6px] border border-border-input bg-background shadow-(--shadow-control) " +
+        "peer grid size-[1.125rem] shrink-0 place-items-center rounded-[6px] border border-border-input bg-background shadow-(--shadow-control) " +
           "transition-colors duration-(--duration-micro) hover:border-primary " +
           "disabled:cursor-not-allowed disabled:opacity-50 " +
           "data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-on-primary " +

@@ -74,7 +74,7 @@ export function RuleSentence({
   const [before, after] = sentenceParts(rule);
   const text = formatValue(rule, value, roles);
   return (
-    <p className={cn("text-[15px] leading-relaxed text-pretty", className)}>
+    <p className={cn("text-[0.9375rem] leading-relaxed text-pretty", className)}>
       {before}
       <ValueToken muted={text === "—"}>{text}</ValueToken>
       {after}
@@ -219,7 +219,7 @@ export function RuleEditDialog({
                 <h3 id="rule-orgs" className="text-sm font-semibold">
                   Organizasyona göre farklı değer
                 </h3>
-                <p className="text-[13px] text-foreground-muted">
+                <p className="text-[0.8125rem] text-foreground-muted">
                   Verilmeyen organizasyonlarda firmadaki değer geçerlidir.
                 </p>
               </div>
@@ -275,7 +275,7 @@ export function RuleEditDialog({
                         </Button>
                       </div>
                       {errors[o.organization_id] && (
-                        <p className="text-[13px] text-danger">{errors[o.organization_id]}</p>
+                        <p className="text-[0.8125rem] text-danger">{errors[o.organization_id]}</p>
                       )}
                     </li>
                   );
@@ -327,7 +327,7 @@ export function RuleEditDialog({
                     />
                   )}
                 </Field>
-                <p className="text-[13px] text-foreground-muted">
+                <p className="text-[0.8125rem] text-foreground-muted">
                   Akışlar bu kuralı <span className="font-mono">{rule.code}</span> koduyla okur; kod
                   değişmez.
                 </p>
@@ -563,7 +563,7 @@ export function AddRuleDialog({
                       <span
                         aria-hidden
                         className={cn(
-                          "mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full border",
+                          "mt-0.5 grid size-[1.125rem] shrink-0 place-items-center rounded-full border",
                           type === t
                             ? "border-primary bg-primary text-on-primary"
                             : "border-border-input",
@@ -573,7 +573,7 @@ export function AddRuleDialog({
                       </span>
                       <span className="flex flex-col gap-0.5">
                         <span className="text-sm font-medium">{PARAM_TYPE_LABEL[t].name}</span>
-                        <span className="text-[13px] text-foreground-muted">
+                        <span className="text-[0.8125rem] text-foreground-muted">
                           Örnek: {PARAM_TYPE_LABEL[t].example}
                         </span>
                       </span>
@@ -596,7 +596,7 @@ export function AddRuleDialog({
                             type="button"
                             aria-pressed={unit === u}
                             onClick={() => setUnit(u)}
-                            className="rounded-full border border-border px-3 py-1 text-[13px] transition-colors hover:border-border-strong aria-pressed:border-primary aria-pressed:bg-accent-soft aria-pressed:text-on-accent-soft"
+                            className="rounded-full border border-border px-3 py-1 text-[0.8125rem] transition-colors hover:border-border-strong aria-pressed:border-primary aria-pressed:bg-accent-soft aria-pressed:text-on-accent-soft"
                           >
                             {u}
                           </button>
@@ -662,7 +662,7 @@ export function AddRuleDialog({
                   />
                 )}
               </Field>
-              <p className="text-[13px] text-foreground-muted">
+              <p className="text-[0.8125rem] text-foreground-muted">
                 Organizasyona göre farklı değeri, kuralı ekledikten sonra Düzenle ile
                 verebilirsiniz.
               </p>
