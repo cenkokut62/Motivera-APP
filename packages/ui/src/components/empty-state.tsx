@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "../lib";
 
-export type IllustrationName = "people" | "search" | "roles" | "inbox";
+export type IllustrationName = "people" | "search" | "roles" | "inbox" | "clear" | "firms" | "day";
 
 // Slow float for one layer of each scene: it shows the area is alive, nothing more (MASTER §5).
 // Foreground layers lift off the backdrop with the brand-tinted shadow.
@@ -39,6 +39,158 @@ function Card({ x, y, w = 96, accent }: { x: number; y: number; w?: number; acce
 }
 
 const scenes: Record<IllustrationName, ReactNode> = {
+  // Everything done: a ticked list.
+  clear: (
+    <>
+      <Backdrop />
+      <g className={float}>
+        <rect
+          x="78"
+          y="24"
+          width="84"
+          height="92"
+          rx="12"
+          className="fill-background stroke-border/80"
+          strokeWidth="1"
+        />
+        <rect x="104" y="18" width="32" height="12" rx="6" className="fill-mv-orchid" />
+        {[44, 66, 88].map((y) => (
+          <g key={y}>
+            <circle cx="96" cy={y + 6} r="7" className="fill-accent-soft" />
+            <path
+              d={`M92.5 ${y + 6}l2.5 2.5 4.5-5`}
+              className="stroke-primary"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+            />
+            <rect
+              x="110"
+              y={y + 3.5}
+              width={y === 66 ? 28 : 38}
+              height="5"
+              rx="2.5"
+              className="fill-border-strong/40"
+            />
+          </g>
+        ))}
+      </g>
+      <g className={floatLate}>
+        <circle cx="168" cy="96" r="17" className="fill-primary" />
+        <path
+          d="M160 96l6 6 11-12"
+          className="stroke-on-primary"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+      </g>
+    </>
+  ),
+  // The firms Motivera serves: a street of buildings.
+  firms: (
+    <>
+      <Backdrop />
+      <g className={lift}>
+        <rect
+          x="60"
+          y="62"
+          width="40"
+          height="64"
+          rx="6"
+          className="fill-background stroke-border/80"
+          strokeWidth="1"
+        />
+        <rect x="140" y="52" width="42" height="74" rx="6" className="fill-mv-orchid" />
+        <rect x="94" y="28" width="52" height="98" rx="8" className="fill-primary" />
+        {[72, 86, 100].map((y) =>
+          [68, 84].map((x) => (
+            <rect
+              key={`${x}-${y}`}
+              x={x}
+              y={y}
+              width="8"
+              height="7"
+              rx="2"
+              className="fill-border-strong/35"
+            />
+          )),
+        )}
+        {[40, 56, 72, 88].map((y) =>
+          [104, 116, 128].map((x) => (
+            <rect
+              key={`${x}-${y}`}
+              x={x}
+              y={y}
+              width="8"
+              height="9"
+              rx="2"
+              className={(x + y) % 3 === 0 ? "fill-on-primary" : "fill-on-primary/35"}
+            />
+          )),
+        )}
+        {[64, 80, 96].map((y) =>
+          [154, 167].map((x) => (
+            <rect
+              key={`${x}-${y}`}
+              x={x}
+              y={y}
+              width="7"
+              height="8"
+              rx="2"
+              className="fill-background/70"
+            />
+          )),
+        )}
+        <rect x="113" y="108" width="14" height="18" rx="3" className="fill-on-primary" />
+      </g>
+      <g className={floatLate}>
+        <Card x={134} y={14} w={84} accent />
+      </g>
+    </>
+  ),
+  // A working day: calendar and a done request.
+  day: (
+    <>
+      <Backdrop />
+      <g className={float}>
+        <rect
+          x="70"
+          y="26"
+          width="88"
+          height="84"
+          rx="12"
+          className="fill-background stroke-border/80"
+          strokeWidth="1"
+        />
+        <path d="M70 48V38a12 12 0 0 1 12-12h64a12 12 0 0 1 12 12v10z" className="fill-primary" />
+        <path
+          d="M92 20v12M136 20v12"
+          className="stroke-foreground/70"
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
+        {[60, 76, 92].map((y) =>
+          [82, 98, 114, 130].map((x) => (
+            <rect
+              key={`${x}-${y}`}
+              x={x}
+              y={y}
+              width="11"
+              height="9"
+              rx="2.5"
+              className={x === 114 && y === 76 ? "fill-mv-orchid" : "fill-border-strong/25"}
+            />
+          )),
+        )}
+      </g>
+      <g className={floatLate}>
+        <Card x={118} y={88} w={92} accent />
+      </g>
+    </>
+  ),
   people: (
     <>
       <Backdrop />

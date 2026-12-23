@@ -41,11 +41,13 @@ Hedef: markaya özgü, ince işlenmiş, premium bir arayüz. Sıradan şablon g�
 
 **Yasak (tipik yapay zeka kalıpları):**
 - Ortalanmış hero + 3 eş kart + gradyan blob'lu şablon sayfa düzeni
-- Emoji ikonlar, rastgele lucide ikonlarıyla dolu kartlar, "Sparkles" ikonu ve genel "AI" estetiği
+- Emoji ikonlar, anlam taşımayan rastgele lucide ikonlarıyla dolu kartlar, "Sparkles" ikonu ve genel "AI" estetiği
 - Her yerde aynı yuvarlak köşe, aynı gölge, aynı mor gradyan
 - Varsayılan Inter/Roboto tek başına. Yazı tipi çifti bilinçli seçilir (başlık + metin), ölçek tutarlıdır
 - Lorem ipsum, sahte "John Doe" verisi. Gerçekçi Türkçe örnek içerik kullan
 - Anlamsız animasyon. Hareket yalnızca yön, hiyerarşi veya geri bildirim içindir; `prefers-reduced-motion` desteklenir
+
+**İkon ve illüstrasyon (karar 2026-12-23):** Paneller canlı ve premium görünür. Her modülün, göstergenin ve durumun tek ve sabit bir ikonu vardır (menüdekiyle aynı), metnin yanında kullanılır. Karşılama alanında ve boş ya da "her şey yolunda" durumlarında marka illüstrasyonu bulunur, blok başına en fazla bir tane. Ayrıntı: `design-system/motivera/MASTER.md` §7.
 
 **İstenen:** Güçlü tipografi ve boşluk ritmi, sınırlı ve disiplinli renk kullanımı (mor vurgudur, zemin değil), gerçek ürün ekranları ve veri, ince mikro etkileşimler, erişilebilirlik (kontrast, klavye, odak halkası), mobilde kusursuz görünüm. shadcn/ui bileşenleri olduğu gibi bırakılmaz, tasarım sistemine göre özelleştirilir. `animate-ui` ve benzeri bileşen kütüphaneleri kullanılabilir, lisansı uyumluysa ve markaya uyarlanarak.
 

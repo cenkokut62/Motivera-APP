@@ -1,6 +1,29 @@
-import { Badge } from "@motivera/ui";
-import { useEffect, useState } from "react";
+import {
+  Alert,
+  Avatar,
+  Badge,
+  Block,
+  EmptyState,
+  Figure,
+  Figures,
+  IconTile,
+  OverviewSkeleton,
+  figureLinkClass,
+  usePolled,
+} from "@motivera/ui";
+import {
+  Building2,
+  Cake,
+  CalendarDays,
+  ChevronRight,
+  Inbox,
+  type LucideIcon,
+  PartyPopper,
+  TreePalm,
+} from "lucide-react";
+import { useCallback } from "react";
 import { Link } from "react-router";
+import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 
@@ -30,27 +53,31 @@ interface Data {
 }
 
 interface Row {
-  to: string;
+  to: keyof typeof MODULE_ICONS;
   text: string;
   warn?: boolean;
 }
 
-const CELEBRATION: Record<string, string> = {
-  birthday: "doğum günü",
-  hire: "işe giriş günü",
-  anniversary: "iş yıldönümü",
+const CELEBRATION: Record<string, { label: string; icon: LucideIcon }> = {
+  birthday: { label: "Doğum günü", icon: Cake },
+  hire: { label: "İşe giriş günü", icon: PartyPopper },
+  anniversary: { label: "İş yıldönümü", icon: PartyPopper },
 };
+
+/** private.overview returns at most this many names. */
+const LEAVE_LIMIT = 8;
 
 /** Özet: what waits for me, and what the firm looks like today. Rows appear only when there is something to say. */
 export function Overview() {
-  const panel = usePanel();
-  const [data, setData] = useState<Data | null>(null);
-  useEffect(() => {
-    supabase.rpc("overview", { p_tenant_id: panel.tenantId }).then(({ data: d }) => {
-      setData((d as Data | null) ?? null);
-    });
-  }, [panel.tenantId]);
-  if (!data) return null;
+  const { tenantId, slug } = usePanel();
+  const load = useCallback(() => supabase.rpc("overview", { p_tenant_id: tenantId }), [tenantId]);
+  const { data, failed } = usePolled<Data>(load);
+  if (!data)
+    return failed ? (
+      <Alert tone="danger">Genel bakış yüklenemedi. Sayfayı yenileyin.</Alert>
+    ) : (
+      <OverviewSkeleton />
+    );
 
   const { me, firm: f } = data;
   const mine: Row[] = [];
@@ -67,30 +94,26 @@ export function Overview() {
     mine.push({ to: "zimmet", text: `${me.assets} zimmeti teslim aldığınızı onaylayın` });
 
   const firm: Row[] = [];
-  if (f.requests_waiting)
-    firm.push({ to: "talepler", text: `${f.requests_waiting} talep onay bekliyor` });
   if (f.checklists_overdue)
     firm.push({
       to: "surecler",
       text: `${f.checklists_overdue} süreç görevi gecikmiş`,
       warn: true,
     });
-  if (f.checklists_open)
-    firm.push({ to: "surecler", text: `${f.checklists_open} açık işe giriş/çıkış listesi` });
   if (f.assets_with_leavers)
     firm.push({
       to: "zimmet",
       text: `Ayrılan kişilerde ${f.assets_with_leavers} zimmet duruyor`,
       warn: true,
     });
-  if (f.assets_unconfirmed)
-    firm.push({ to: "zimmet", text: `${f.assets_unconfirmed} zimmet teslim onayı bekliyor` });
   if (f.documents_expiring)
     firm.push({
       to: "evrak",
       text: `${f.documents_expiring} evrakın süresi 30 gün içinde doluyor`,
       warn: true,
     });
+  if (f.assets_unconfirmed)
+    firm.push({ to: "zimmet", text: `${f.assets_unconfirmed} zimmet teslim onayı bekliyor` });
   if (f.documents_unconfirmed)
     firm.push({ to: "evrak", text: `${f.documents_unconfirmed} evrak onayı eksik` });
   if (f.probation_ending)
@@ -99,76 +122,159 @@ export function Overview() {
       text: `${f.probation_ending} kişinin deneme süresi 30 gün içinde bitiyor`,
     });
 
-  const today = [
-    ...(f.on_leave?.length ? [`İzinde: ${f.on_leave.join(", ")}`] : []),
-    ...(f.celebrations ?? []).map((c) => `${c.name}: ${CELEBRATION[c.kind] ?? c.kind}`),
+  const figures: {
+    to: keyof typeof MODULE_ICONS;
+    label: string;
+    value: number | undefined;
+    note: string;
+  }[] = [
+    {
+      to: "personel",
+      label: "Aktif çalışan",
+      value: f.headcount,
+      note: f.joined ? `Son 30 günde ${f.joined} yeni` : "Son 30 günde yeni giriş yok",
+    },
+    {
+      to: "talepler",
+      label: "Onay bekleyen talep",
+      value: f.requests_waiting,
+      note: f.requests_waiting ? "Firma genelinde" : "Bekleyen talep yok",
+    },
+    {
+      to: "surecler",
+      label: "Açık işe giriş/çıkış listesi",
+      value: f.checklists_open,
+      note: f.checklists_overdue ? `${f.checklists_overdue} görev gecikmiş` : "Geciken görev yok",
+    },
+    {
+      to: "zimmet",
+      label: "Çalışanlardaki zimmet",
+      value: f.assets_out,
+      note: f.assets_unconfirmed
+        ? `${f.assets_unconfirmed} teslim onayı bekliyor`
+        : "Teslim onayları tamam",
+    },
   ];
-  const nothing = mine.length === 0 && firm.length === 0;
+  const shown = figures.filter((x) => x.value !== undefined);
+  const managesFirm = firm.length > 0 || shown.length > 0;
+  const { on_leave: leave, celebrations = [] } = f;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Block title="Sizi bekleyenler" rows={mine} empty="Şu an sizi bekleyen bir iş yok." />
-      {(firm.length > 0 || f.headcount !== undefined) && (
-        <Block
-          title="Firma durumu"
-          rows={firm}
-          empty={
-            nothing ? "Dikkat gerektiren bir şey yok." : "Dikkat gerektiren başka bir şey yok."
-          }
-          note={
-            f.headcount !== undefined
-              ? `${f.headcount} aktif çalışan${f.joined ? ` · son 30 günde ${f.joined} yeni` : ""}`
-              : undefined
-          }
-        />
+    <div className="flex flex-col gap-6">
+      {failed && (
+        <Alert tone="danger">Genel bakış yenilenemedi. Aşağıdaki bilgi eski olabilir.</Alert>
       )}
-      {today.length > 0 && (
-        <section className="rounded-card border border-border bg-background p-4 lg:col-span-2">
-          <h2 className="font-heading text-sm font-semibold">Bugün</h2>
-          <ul className="mt-2 flex flex-col gap-1 text-sm text-foreground-muted">
-            {today.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        </section>
+      {shown.length > 0 && (
+        <Figures>
+          {shown.map((x) => (
+            <Figure
+              key={x.to}
+              icon={MODULE_ICONS[x.to]}
+              label={
+                <Link to={`/${slug}/${x.to}`} className={figureLinkClass}>
+                  {x.label}
+                </Link>
+              }
+              value={x.value ?? 0}
+              note={x.note}
+            />
+          ))}
+        </Figures>
       )}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[3fr_2fr]">
+        <div className="flex min-w-0 flex-col gap-6">
+          {me && (
+            <Block title="Sizi bekleyenler" icon={Inbox}>
+              {mine.length === 0 ? (
+                <EmptyState
+                  illustration="clear"
+                  title="Hepsi tamam"
+                  description="Şu an sizi bekleyen bir iş yok."
+                />
+              ) : (
+                <Rows rows={mine} slug={slug} />
+              )}
+            </Block>
+          )}
+          {managesFirm && (
+            <Block title="Firmada dikkat gerekenler" icon={Building2}>
+              {firm.length === 0 ? (
+                <p className="py-2 text-sm text-foreground-muted">Dikkat gerektiren bir şey yok.</p>
+              ) : (
+                <Rows rows={firm} slug={slug} />
+              )}
+            </Block>
+          )}
+        </div>
+        {leave && (
+          <Block title="Bugün" icon={CalendarDays}>
+            {celebrations.length > 0 && (
+              <ul className="mb-3 flex flex-col gap-1">
+                {celebrations.map((c) => {
+                  const kind = CELEBRATION[c.kind];
+                  return (
+                    <li key={c.name + c.kind} className="flex min-h-11 items-center gap-3 text-sm">
+                      <IconTile icon={kind?.icon ?? PartyPopper} tone="accent" />
+                      <span className="min-w-0">
+                        <span className="block font-medium">{c.name}</span>
+                        <span className="block text-foreground-muted">{kind?.label ?? c.kind}</span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {leave.length > 0 && (
+              <ul className="flex flex-col gap-1">
+                {leave.map((name) => (
+                  <li key={name} className="flex min-h-11 items-center gap-3 text-sm">
+                    <Avatar name={name} id={name} />
+                    <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
+                    <span className="flex items-center gap-1.5 text-foreground-muted">
+                      <TreePalm aria-hidden className="size-4" strokeWidth={1.5} />
+                      İzinde
+                    </span>
+                  </li>
+                ))}
+                {leave.length === LEAVE_LIMIT && (
+                  <li className="pt-1 text-xs text-foreground-muted">
+                    İlk {LEAVE_LIMIT} kişi gösteriliyor.
+                  </li>
+                )}
+              </ul>
+            )}
+            {leave.length === 0 && celebrations.length === 0 && (
+              <p className="py-2 text-sm text-foreground-muted">
+                Bugün izinde olan veya kutlaması olan kimse yok.
+              </p>
+            )}
+          </Block>
+        )}
+      </div>
     </div>
   );
 }
 
-function Block({
-  title,
-  rows,
-  empty,
-  note,
-}: {
-  title: string;
-  rows: Row[];
-  empty: string;
-  note?: string | undefined;
-}) {
-  const panel = usePanel();
+function Rows({ rows, slug }: { rows: Row[]; slug: string }) {
   return (
-    <section className="rounded-card border border-border bg-background p-4">
-      <h2 className="font-heading text-sm font-semibold">{title}</h2>
-      {note && <p className="mt-1 text-xs text-foreground-muted">{note}</p>}
-      {rows.length === 0 ? (
-        <p className="mt-2 text-sm text-foreground-muted">{empty}</p>
-      ) : (
-        <ul className="mt-2 flex flex-col divide-y divide-border">
-          {rows.map((r) => (
-            <li key={r.text}>
-              <Link
-                to={`/${panel.slug}/${r.to}`}
-                className="flex items-center justify-between gap-3 py-2 text-sm hover:underline"
-              >
-                {r.text}
-                {r.warn && <Badge>Dikkat</Badge>}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <ul className="divide-y divide-border">
+      {rows.map((r) => (
+        <li key={r.text}>
+          <Link
+            to={`/${slug}/${r.to}`}
+            className="group -mx-2 flex min-h-13 items-center gap-3 rounded-control px-2 py-2 text-sm hover:bg-surface"
+          >
+            <IconTile icon={MODULE_ICONS[r.to]} tone={r.warn ? "warning" : "neutral"} />
+            <span className="min-w-0 flex-1 font-medium">{r.text}</span>
+            {r.warn && <Badge tone="warning">Dikkat</Badge>}
+            <ChevronRight
+              aria-hidden
+              strokeWidth={1.5}
+              className="size-4 shrink-0 text-foreground-muted transition-transform duration-(--duration-micro) group-hover:translate-x-0.5"
+            />
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

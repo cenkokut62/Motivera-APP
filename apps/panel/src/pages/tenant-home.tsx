@@ -29,18 +29,13 @@ import {
   CalendarDays,
   CalendarRange,
   FileSpreadsheet,
-  Laptop,
-  ListChecks,
   Megaphone,
   MessagesSquare,
-  CheckCheck,
-  ClipboardList,
   ChevronDown,
   CreditCard,
   FileText,
   FolderDown,
   History,
-  IdCard,
   Scale,
   LayoutDashboard,
   LifeBuoy,
@@ -57,6 +52,7 @@ import { SupportContext, useSupport } from "@motivera/ui/support";
 import emblem from "../../../../brand/motivera-emblem.svg";
 import { ChatProvider, useChat } from "../lib/chat";
 import { Logo } from "../lib/logo";
+import { MODULE_ICONS } from "../lib/module-icons";
 import { PanelContext, type PanelState, useAccessChanges, usePanel } from "../lib/panel";
 import { currentSession, supabase } from "../lib/supabase";
 import { CLOSED_IN_SUPPORT, clearSupportMode, pageOf, supportMode } from "../lib/support-mode";
@@ -85,17 +81,27 @@ const FOOTER_NAV: NavEntry[] = [
 
 const NAV: NavEntry[] = [
   { to: "", label: "Genel bakış", icon: <LayoutDashboard />, group: "" },
-  { to: "talepler", label: FEATURE_PAGES.talepler.label, icon: <ClipboardList />, group: "" },
-  { to: "onaylar", label: FEATURE_PAGES.onaylar.label, icon: <CheckCheck />, group: "" },
+  {
+    to: "talepler",
+    label: FEATURE_PAGES.talepler.label,
+    icon: <MODULE_ICONS.talepler />,
+    group: "",
+  },
+  { to: "onaylar", label: FEATURE_PAGES.onaylar.label, icon: <MODULE_ICONS.onaylar />, group: "" },
   { to: "sohbet", label: FEATURE_PAGES.sohbet.label, icon: <MessagesSquare />, group: "" },
   { to: "duyurular", label: FEATURE_PAGES.duyurular.label, icon: <Megaphone />, group: "" },
-  { to: "surecler", label: FEATURE_PAGES.surecler.label, icon: <ListChecks />, group: "" },
-  { to: "evrak", label: FEATURE_PAGES.evrak.label, icon: <FileText />, group: "" },
-  { to: "zimmet", label: FEATURE_PAGES.zimmet.label, icon: <Laptop />, group: "" },
+  {
+    to: "surecler",
+    label: FEATURE_PAGES.surecler.label,
+    icon: <MODULE_ICONS.surecler />,
+    group: "",
+  },
+  { to: "evrak", label: FEATURE_PAGES.evrak.label, icon: <MODULE_ICONS.evrak />, group: "" },
+  { to: "zimmet", label: FEATURE_PAGES.zimmet.label, icon: <MODULE_ICONS.zimmet />, group: "" },
   {
     to: "personel",
     label: "Personel",
-    icon: <IdCard />,
+    icon: <MODULE_ICONS.personel />,
     permission: "employees.view",
     group: "Şirket",
   },
@@ -566,7 +572,7 @@ export function TenantHome() {
   const { state, setHidden } = useSetupState(panel);
   return (
     <HomeView panel={panel} setup={state} onSetHidden={setHidden}>
-      {!panel.locked && <Overview />}
+      {!panel.locked && <Overview key={panel.tenantId} />}
     </HomeView>
   );
 }
@@ -588,6 +594,7 @@ export function HomeView({
     <Page
       title={first ? `Merhaba ${first}` : "Hoş geldiniz"}
       description={`${panel.tenantName} paneli. Sizi bekleyenler ve firmanın bugünkü durumu burada.`}
+      illustration="day"
     >
       {panel.locked && (
         <Alert title="Firma hesabınız kilitli">

@@ -5,6 +5,7 @@ import { Dialog as D } from "radix-ui";
 import { type ReactNode, useState } from "react";
 import { cn } from "../lib";
 import { Button } from "./button";
+import { Illustration, type IllustrationName } from "./empty-state";
 import { Tooltip } from "./popover";
 
 export interface NavItem {
@@ -317,12 +318,15 @@ export function Page({
   title,
   description,
   actions,
+  illustration,
   children,
   width = "wide",
 }: {
   title: string;
   description?: ReactNode;
   actions?: ReactNode;
+  /** Start pages only: the heading becomes a welcome card with this drawing (MASTER §7). */
+  illustration?: IllustrationName;
   children: ReactNode;
   width?: "wide" | "narrow";
 }) {
@@ -333,7 +337,14 @@ export function Page({
         width === "wide" ? "max-w-[1440px]" : "max-w-5xl",
       )}
     >
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+      <div
+        className={cn(
+          "flex justify-between gap-x-6 gap-y-4",
+          illustration
+            ? "items-center rounded-shell border border-border bg-background px-5 py-4 shadow-shell sm:px-8"
+            : "flex-wrap items-end",
+        )}
+      >
         <div className="flex min-w-0 flex-col gap-1.5">
           <h1 className="font-heading text-[26px] leading-tight font-semibold tracking-[-0.02em] sm:text-[30px]">
             {title}
@@ -343,6 +354,9 @@ export function Page({
           )}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        {illustration && (
+          <Illustration name={illustration} className="hidden w-52 shrink-0 sm:block" />
+        )}
       </div>
       {children}
     </div>

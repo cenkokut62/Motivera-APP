@@ -96,7 +96,11 @@ Kurallar:
 
 ## 7. İkon ve görsel
 
-- Tek ikon seti, çizgi stili, 1.5px kalınlık, 16/20px. Emoji ikon, "Sparkles" ve dekoratif ikon dolu kartlar yasak.
+- Tek ikon seti (lucide), çizgi stili, 1.5px kalınlık, 16/20px. Emoji ikon, "Sparkles" ve anlam taşımayan süs ikonu yasak.
+- **İkon kullanımı (karar 2026-12-23):** Panellerde her modülün, göstergenin ve durumun ikonu vardır; blok başlığı, gösterge ve liste satırı ikonuyla gösterilir. Bir modülün ikonu tektir: menüde neyse her sayfada odur (panel: `apps/panel/src/lib/module-icons.ts`). İkon metnin yanında durur, onun yerine geçmez ve `aria-hidden` olur.
+- İkon zemini `IconTile` ile çizilir. Ton anlam taşır: `accent` blok başlığı ve gösterge, `neutral` sıradan satır, `success` / `warning` / `danger` yalnızca durum.
+- **İllüstrasyon (karar 2026-12-23):** Karşılama alanında (`Page` bileşeninin `illustration` özelliği, yalnızca başlangıç sayfaları) ve boş ya da "her şey yolunda" durumlarında kullanılır. Bir blokta en fazla bir tane; dolu listenin yanına konmaz. Karşılama kartı sıradan karttır: mor zemin ve gradyan yok, telefonda çizim gizlenir.
+- Başlangıç sayfaları açık kaldıkça dakikada bir yenilenir (`usePolled`); değişen sayı bir kez kısa girişle belirir.
 - Logo ve amblem `brand/` içinden olduğu gibi kullanılır, yeniden çizilmez. Açık zeminde `motivera-logo-on-light.svg`, koyu zeminde `motivera-logo-on-dark.svg`.
 - Avatar yoksa baş harf + lacivert-mor aralığında deterministik zemin (kişi kimliğinden türetilir).
 
@@ -106,7 +110,7 @@ Kurallar:
 - Birincil buton sayfada en fazla bir tane. İkincil: kenarlıklı nötr. Tehlikeli eylem: `--danger` + onay diyaloğu.
 - **Onay diyaloğu (`ConfirmDialog`, karar 2026-12-17):** Başlık bir sorudur ("… silinsin mi?", "… açılsın mı?"). Sonuçlar "Ne olacak" altında kısa maddelerle yazılır, paragraf yazılmaz. Gerekçe veya hukuki dayanak ayrı bir not satırıdır. Kişisel veriyi açan, veri silen veya personele gösterilecek metni yayınlayan işlemlerde "Okudum, anladım" kutusu işaretlenmeden düğme çalışmaz. Düğme fiil söyler ("Alanı sil", "Firmada aç"); "Tamam", "Evet" kullanılmaz.
 - Tablo: yapışkan başlık, satır üzerine gelince `--surface-muted`, seçili satır `--accent-soft`, sayılar sağa hizalı.
-- Boş durum: `EmptyState` bileşeni. Token renkli marka SVG illüstrasyonu (people, search, roles, inbox; yenisi aynı dille çizilir), kısa başlık, bir açıklama cümlesi, en fazla bir eylem (sayfada zaten ana düğme varsa ikincil). İllüstrasyonun bir katmanı yavaşça süzülür; `prefers-reduced-motion` açıkken durur.
+- Boş durum: `EmptyState` bileşeni. Token renkli marka SVG illüstrasyonu (people, search, roles, inbox, clear, firms, day; yenisi aynı dille çizilir), kısa başlık, bir açıklama cümlesi, en fazla bir eylem (sayfada zaten ana düğme varsa ikincil). İllüstrasyonun bir katmanı yavaşça süzülür; `prefers-reduced-motion` açıkken durur.
 - Örnek veri gerçekçi Türkçe: "Ayşe Demir — Kurumsal Satış, İstanbul Merkez", "Maaş avansı · 7.500,00 ₺ · Yönetici onayında".
 
 ## 9. Yasaklar (CLAUDE.md ile aynı)
