@@ -38012,7 +38012,9 @@ function cronRoutes(secret, backend, sendMail, panelUrl, polar = null, updateRat
       console.error("cron rates: update failed", err.message);
       return null;
     });
-    return c5.json({ sent, failed, seats, filesRemoved, rateDays });
+    const result = { sent, failed, seats, filesRemoved, rateDays };
+    await backend.ran(result).catch(() => void 0);
+    return c5.json(result);
   });
   return app2;
 }
@@ -38414,6 +38416,7 @@ function outboxRoutes(secret, backend, sendMail, sendSms, panelUrl, apiUrl, hqUr
         await backend.finish(row.id, d2.error, d2.final);
       }
     }
+    await backend.ran({ sent, failed }).catch(() => void 0);
     return c5.json({ sent, failed });
   });
   return app2;
@@ -59687,6 +59690,10 @@ function createSupabaseLifecycleBackend(url2, secretKey) {
       });
       if (error63) throw error63;
     },
+    async ran(result) {
+      const { error: error63 } = await admin.rpc("worker_ran", { p_name: "lifecycle", p_result: result });
+      if (error63) throw error63;
+    },
     async removeAnonymizedFiles() {
       let removed = 0;
       for (let round = 0; round < 20; round++) {
@@ -59903,6 +59910,10 @@ function createSupabaseOutboxBackend(url2, secretKey) {
         runId: r.run_id,
         flowName: r.flow_name
       }));
+    },
+    async ran(result) {
+      const { error: error63 } = await admin.rpc("worker_ran", { p_name: "outbox", p_result: result });
+      if (error63) throw error63;
     },
     async dropToken(token) {
       const { error: error63 } = await admin.rpc("drop_push_token", { p_token: token });
