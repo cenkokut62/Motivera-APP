@@ -38296,6 +38296,8 @@ async function deliverPush(row, deps) {
         data: {
           kind: row.kind,
           runId: row.runId,
+          // the address can change, the id cannot; "tenant" stays for older app versions
+          tenantId: row.tenantId,
           tenant: row.tenantSlug,
           // announcement: opens that announcement; celebration: birthday | hire | anniversary;
           // checklist_comment: opens that task
@@ -59908,6 +59910,7 @@ function createSupabaseOutboxBackend(url2, secretKey) {
         announcementId: r.data?.announcement_id,
         celebration: r.data?.celebration,
         taskId: r.data?.task_id,
+        tenantId: r.data?.tenant_id,
         tokens: r.tokens,
         tenantSlug: r.tenant_slug,
         runId: r.run_id,
