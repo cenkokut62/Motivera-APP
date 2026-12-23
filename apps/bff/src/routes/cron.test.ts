@@ -32,6 +32,8 @@ function setup(sendMail = vi.fn(async () => undefined), polar: Polar | null = nu
     ]),
     ran: vi.fn(async () => undefined),
     removeAnonymizedFiles: vi.fn(async () => 3),
+    dueAccounts: vi.fn(async () => []),
+    deleteAccount: vi.fn(async () => undefined),
     rateDays: vi.fn(async () => []),
     saveRates: vi.fn(async () => undefined),
   };
@@ -72,6 +74,7 @@ describe("lifecycle cron", () => {
       failed: 0,
       seats: { updated: 0, failed: 0 },
       filesRemoved: 3,
+      accounts: { deleted: 0, failed: 0 },
       rateDays: 2,
     });
     expect(sendMail).toHaveBeenCalledWith("ayse.kaya@kayatekstil.com.tr", "trial_reminder", {
@@ -94,6 +97,7 @@ describe("lifecycle cron", () => {
       failed: 2,
       seats: { updated: 0, failed: 0 },
       filesRemoved: 3,
+      accounts: { deleted: 0, failed: 0 },
       rateDays: 2,
     });
     expect(lifecycle.release).toHaveBeenCalledTimes(2);
@@ -105,6 +109,31 @@ describe("lifecycle cron", () => {
     const res = await run("cron-test-secret");
     expect(res.status).toBe(200);
     expect(lifecycle.ran).toHaveBeenCalledWith(await res.json());
+  });
+
+  it("deletes due accounts and tells the people with an e-mail; one failure stops nothing else", async () => {
+    const { run, lifecycle, sendMail } = setup();
+    const a = { userId: "u1", email: "burak@kayatekstil.com.tr", avatars: ["t1/e1.webp"] };
+    vi.mocked(lifecycle.dueAccounts).mockResolvedValue([
+      { ...a, userId: "u0", email: "selin@kayatekstil.com.tr" },
+      a,
+      { userId: "u2", email: null, avatars: [] },
+    ]);
+    vi.mocked(lifecycle.deleteAccount).mockRejectedValueOnce(new Error("auth 500"));
+    expect(await (await run("cron-test-secret")).json()).toMatchObject({
+      accounts: { deleted: 2, failed: 1 },
+      rateDays: 2,
+    });
+    const mails = vi.mocked(sendMail).mock.calls as unknown as [string, string][];
+    expect(mails.filter((m) => m[1] === "account_deleted").map((m) => m[0])).toEqual([a.email]);
+  });
+
+  it("still answers when the due accounts cannot be read", async () => {
+    const { run, lifecycle } = setup();
+    vi.mocked(lifecycle.dueAccounts).mockRejectedValue(new Error("no such function"));
+    const res = await run("cron-test-secret");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ accounts: { deleted: 0, failed: 1 }, rateDays: 2 });
   });
 
   it("still answers when deleting files fails", async () => {

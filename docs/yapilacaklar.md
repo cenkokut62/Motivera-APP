@@ -40,8 +40,10 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - "Doğrulanmamış" listesini oturumlu panelde ve gerçek cihazda gez; bulunan hatalar küçük PR'larla düzelir.
 - Tanıtım sitesi: ana sayfa hâlâ "Motivera hazırlanıyor" yer tutucusu; ürün, özellik, fiyat ve iletişim sayfaları yok. Fiyat bölümü açık karar 3'ü bekler.
 - Hata izleme (Sentry): HQ, panel ve API'de açık; üç deneme hatası canlıda geldi, içinde IP ve kişisel veri yoktu (2026-12-23); IP'den çıkarılan şehir ve bölge de Sentry kuralıyla siliniyor, HQ'nun yeni kaydında doğrulandı; panel ve API kaydında bakılmadı. Kalan: ekran çizim hatalarının bağlantısı (`main.tsx`) tarayıcıda denenmedi; kaynak haritaları yüklenmiyor, tarayıcı hatalarında satırlar sıkıştırılmış koda ait (yükleme için Sentry anahtarı gerekir); tanıtım sitesi izlenmiyor; hata kayıtlarının saklama süresi aydınlatma metninde yok, KVKK avukatına sorulacak.
-- **Akışta "Bildirim gönder" adımı** yapıldı (2026-12-23). Kalan: mobil ekip `flow_message` ve `request_completed` metinlerini eklemeli (eklenene kadar genel metin görünür); adımda e-posta, SMS ve webhook yok; metne form değeri konamaz; canlı oturumda ve cihazda denenmedi.
-- **Mobil ekip: kapalı modülde kişinin kendi verisi** (karar 2026-12-23): `leave` ve `hr_documents` kapalıyken de "Kartım" ekranında kendi izin bakiyesi ve kendi belgeleri gösterilmeli; bugün ikisi de gizleniyor.
+- **Akışta "Bildirim gönder" adımı** yapıldı (2026-12-23). Kalan: adımda e-posta, SMS ve webhook yok; metne form değeri konamaz; canlı oturumda ve cihazda denenmedi.
+- **Hesap silme** sunucuda hazır (2026-12-23). Kalan: mobil ekran (mobil ekip); hesabı silinen ama çalışmaya devam eden kişiye karttan yeni hesap açma (bugün yolu yok); hesabı olmayan kişiye düşen onaylar kimseye görünmez (süre aşımı kuralı yoksa bekler); e-postası olmayana silinme bitince haber gitmez; firma sahipliği devri ekranı yok; Google Play formu için web bağlantısı ve gizlilik politikasına hesap silme maddesi; canlıda gerçek hesapla denenmedi.
+- **Bildirim tercihleri** (karar 2026-12-23, §12): kişi push gruplarını açıp kapatır. Yapılmadı, sıradaki iş.
+- **Mobil deneme için örnek kayıt:** test firmasına talep, bekleyen onay, anketli duyuru, evrak ve zimmet. Canlı veriye yazılacağı için liste kullanıcıya onaylatılır.
 - **Sade akış kurulumu ve talep formu** yapıldı (2026-12-23), örnek veriyle gezildi. Kalan: canlı oturumda görülmedi; dokunmatik telefonda akış tuvali denenmedi. Pencerelerin tamamına ikon eklendi, tek tek açılıp bakılmadı.
 - HQ Genel bakış yapıldı (2026-12-23). Kalan: canlı oturumda görülmedi; gelir geçmişi ve grafik yok; kurulum çubuğu hep 6 adım sayar, paketinde modülü eksik firmada (adım listelenmez) hiç dolmaz (`hq_overview` toplam adımı da döndürmeli).
 - **İkon ve illüstrasyon kuralı** (MASTER §7) HQ ve firma panelinin Genel bakış sayfaları ile Sistem izlemede uygulandı; ikon kısmı iki panelin bütün kartlarında tamamlandı (2026-12-23). Kalan: boş durumların bir kısmında illüstrasyon yok.
@@ -66,7 +68,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - KVKK avukatı: saklama süreleri ve süresi dolanı anonimleştiren görev, özel nitelikli veri yeniden rızası, aydınlatma metni, raporlu izin, dosya eklerinin saklanması.
 - Ticari kararlar: paket isimleri ve fiyatlar (açık karar 3), Hostinger planı (açık karar 6), SLA.
 - Resmî işler: ETBİS ve İYS kayıtları, yurt dışı aktarım sözleşmeleri.
-- Mobil ekip: pakette olmayan modülün ekranını gizlemek (`my_features`), devredilenler listesi ve yeni bildirim türleri (`asset_assigned`, `document_*`, `checklist_task`, `checklist_overdue`, `checklist_comment`, `report_ready`).
+- Mobil ekip: pakette olmayan modülün ekranını gizlemek (`my_features`), hesap silme ekranı, devredilenler listesi ve yeni bildirim türleri (`account_deletion`, `asset_assigned`, `document_*`, `checklist_task`, `checklist_overdue`, `checklist_comment`, `report_ready`).
 
 **Sonra: Faz 7 (başlamadı)**
 Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış kurma, white-label. Bordro uzun vadeli beklemede.
