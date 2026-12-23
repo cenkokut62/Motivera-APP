@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(12);
+select plan(13);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000016a0', 'sc-owner-a@example.invalid'),
@@ -90,6 +90,14 @@ select results_eq($$select done, total from public.hq_setup_progress() where ten
   $$values (6, 6)$$, 'HQ sees a finished firm');
 select results_eq($$select done from public.hq_setup_progress() where tenant_id = pg_temp.tid('sc-test-b')$$,
   $$values (0)$$, 'HQ sees a firm that has not started');
+reset role;
+insert into public.plans (id, name, monthly_price, yearly_price, features)
+values ('a0000000-0000-4000-a000-0000000016c1', 'Akışsız deneme', 1, 10, array['announcements']);
+insert into public.tenant_subscriptions (tenant_id, polar_subscription_id, plan_id, billing_interval, seats, status, polar_modified_at)
+values (pg_temp.tid('sc-test-a'), 'sub-sc-test-a', 'a0000000-0000-4000-a000-0000000016c1', 'month', 5, 'active', now());
+set local role authenticated;
+select results_eq($$select done, total from public.hq_setup_progress() where tenant_id = pg_temp.tid('sc-test-a')$$,
+  $$values (5, 5)$$, 'a package without flows has one step less and still fills the bar');
 
 select * from finish();
 rollback;

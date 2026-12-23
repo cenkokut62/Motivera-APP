@@ -98,6 +98,15 @@ export function supportText(
   );
 }
 
+/** The answer that asks a firm to open its panel to the team; the person can change it before sending. */
+export const SUPPORT_ACCESS_REQUEST = (address: string) =>
+  `Merhaba, sorunu yerinde inceleyebilmemiz için panelinize girmemize izin vermeniz gerekiyor.
+
+Şu sayfada süreyi seçip "Erişimi aç" düğmesine basmanız yeterli:
+${address}
+
+Girişlerimizi ve yaptığımız işlemleri aynı sayfada görürsünüz, erişimi istediğiniz an kapatabilirsiniz. Ücret, kimlik ve sağlık bilgileri bize kapalıdır. Bu sayfayı açma yetkiniz yoksa mesajı firmanızın yetkilisine iletebilirsiniz.`;
+
 /** A text of the team for answers, chosen with "/". */
 export interface SupportTemplate {
   id: string;

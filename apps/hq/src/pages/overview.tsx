@@ -51,6 +51,8 @@ interface Overview {
     status: Tenant["status"];
     created_at: string;
     setup_done: number;
+    /** Fewer when the package lacks a module of a step. */
+    setup_total: number;
   }[];
   system?: {
     failed_messages: number;
@@ -96,9 +98,6 @@ const REASON: Record<
   },
   locked: { icon: Lock, tone: "neutral", text: () => "Hesap kilitli" },
 };
-
-/** Steps of a firm's own setup list (setup_steps). */
-const SETUP_STEPS = 6;
 
 /** "3 saattir", "2 gündür": how long the firm that waits longest has waited. */
 function waited(since: string) {
@@ -226,9 +225,9 @@ export function OverviewPage() {
                             key={r.id}
                             lead={<Avatar name={r.name} id={r.id} size={40} />}
                             title={r.name}
-                            detail={`Katılım ${day(r.created_at)}, kurulum ${r.setup_done}/${SETUP_STEPS}`}
+                            detail={`Katılım ${day(r.created_at)}, kurulum ${r.setup_done}/${r.setup_total}`}
                           >
-                            <SetupProgress done={r.setup_done} />
+                            <SetupProgress done={r.setup_done} total={r.setup_total} />
                             <Badge tone={STATUS[r.status].tone} dot>
                               {STATUS[r.status].label}
                             </Badge>
@@ -321,12 +320,12 @@ function Open({ to, name }: { to: string; name: string }) {
 }
 
 /** The row's text says the same number. */
-function SetupProgress({ done }: { done: number }) {
+function SetupProgress({ done, total }: { done: number; total: number }) {
   return (
     <span aria-hidden className="hidden h-1.5 w-16 overflow-hidden rounded-full bg-border sm:block">
       <span
         className="block h-full rounded-full bg-primary"
-        style={{ width: `${(done / SETUP_STEPS) * 100}%` }}
+        style={{ width: `${(done / total) * 100}%` }}
       />
     </span>
   );

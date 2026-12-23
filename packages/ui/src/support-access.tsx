@@ -7,7 +7,7 @@ import {
   foldAudit,
 } from "@motivera/shared";
 import { ChevronDown } from "./icons";
-import { type ComponentProps, useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { Badge } from "./components/badge";
 import { Rows } from "./components/overview";
 import { cn } from "./lib";
@@ -19,8 +19,11 @@ const timeFmt = new Intl.DateTimeFormat("tr-TR", { timeStyle: "short" });
 export function SupportSessions({
   sessions,
   loadEntries,
+  firm,
 }: {
   sessions: SupportSessionInfo[];
+  /** HQ's list of all firms: whose panel it was, shown above the visit. */
+  firm?: (id: string) => ReactNode;
   /** null: could not be loaded. */
   loadEntries: (id: string) => Promise<AuditRow[] | null>;
 }) {
@@ -29,7 +32,7 @@ export function SupportSessions({
   return (
     <Rows>
       {sessions.map((s) => (
-        <Session key={s.id} session={s} loadEntries={loadEntries} />
+        <Session key={s.id} session={s} loadEntries={loadEntries} firm={firm?.(s.id)} />
       ))}
     </Rows>
   );
@@ -38,9 +41,11 @@ export function SupportSessions({
 function Session({
   session: s,
   loadEntries,
+  firm,
   ...row
 }: ComponentProps<"li"> & {
   session: SupportSessionInfo;
+  firm?: ReactNode;
   loadEntries: (id: string) => Promise<AuditRow[] | null>;
 }) {
   const [open, setOpen] = useState(false);
@@ -56,6 +61,7 @@ function Session({
 
   return (
     <li {...row} className="relative py-1">
+      {firm && <p className="px-2 pt-2 text-sm font-medium">{firm}</p>}
       <button
         type="button"
         aria-expanded={open}

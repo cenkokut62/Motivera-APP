@@ -15,6 +15,7 @@ import { StaffPage } from "./pages/staff";
 import { SupportPage } from "./pages/support";
 import { SupportAutoMessagesPage } from "./pages/support-auto-messages";
 import { SupportTemplatesPage } from "./pages/support-templates";
+import { SupportVisitsPage } from "./pages/support-visits";
 import { SystemPage } from "./pages/system";
 import { TenantAuditPage } from "./pages/tenant-audit";
 import { TenantDetailPage } from "./pages/tenant-detail";
@@ -34,6 +35,7 @@ const router = createBrowserRouter([
       { path: "destek", element: <SupportPage /> },
       { path: "destek/otomatik-mesajlar", element: <SupportAutoMessagesPage /> },
       { path: "destek/sablon-yanitlar", element: <SupportTemplatesPage /> },
+      { path: "destek/firma-girisleri", element: <SupportVisitsPage /> },
       { path: "destek/:ticketId", element: <SupportPage /> },
       { path: "paketler", element: <PlansPage /> },
       { path: "paketler/:planId", element: <PlanEditorPage /> },
