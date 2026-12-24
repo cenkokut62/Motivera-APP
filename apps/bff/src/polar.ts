@@ -11,6 +11,51 @@ export interface PolarProduct {
   planId: string;
 }
 
+/** What we read of a Polar subscription, from a webhook or an API answer. */
+export interface PolarSubscriptionData {
+  id?: string;
+  status?: string;
+  product_id?: string;
+  seats?: number | null;
+  current_period_end?: string | null;
+  cancel_at_period_end?: boolean;
+  modified_at?: string | null;
+  created_at?: string;
+  metadata?: Record<string, unknown>;
+  customer?: { external_id?: string | null };
+}
+
+/** A payment as HQ sees it: no name, address or card of the customer. Amounts in kuruş, tax included. */
+export interface CardOrder {
+  id: string;
+  at: string;
+  status: string;
+  reason: string;
+  amount: number;
+  refunded: number;
+  invoice: string | null;
+  /** When Polar charges the card again after a failure; null when it does not. */
+  retryAt: string | null;
+}
+
+export interface CardBilling {
+  orders: CardOrder[];
+  /** The bank's word for the last failed charge of an open payment; "unknown" when Polar gives none. */
+  declined: string | null;
+  /** What the firm answered in Polar when it canceled by itself. */
+  leaving: { reason: string | null; comment: string | null } | null;
+}
+
+/** An answer other than 2xx. The message names the call and the fields, never the data. */
+export class PolarError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
 export interface Polar {
   /** Checkout session URL (expires in 24 h). The tenant id becomes the Polar customer's external id. */
   createCheckout(c: {
@@ -32,6 +77,10 @@ export interface Polar {
   portalUrl(subscriptionId: string, returnUrl: string): Promise<string>;
   /** Sets the seat count of a seat-based subscription; proration follows the organization setting. */
   updateSeats(subscriptionId: string, seats: number): Promise<void>;
+  /** Payments of the given subscriptions, newest first; the current one also tells why it fails or ends. */
+  cardBilling(subscriptionIds: string[], currentId: string | null): Promise<CardBilling>;
+  /** Ends the subscription after the paid period (true) or lets it go on (false). Never ends it at once. */
+  setCancelAtPeriodEnd(subscriptionId: string, cancel: boolean): Promise<PolarSubscriptionData>;
   /** Returns the new product id. */
   createProduct(p: PolarProduct): Promise<string>;
   /** name: the full product name (productName). price replaces the price; subscriptions keep theirs. */
@@ -44,6 +93,18 @@ export interface Polar {
       archived?: boolean;
     },
   ): Promise<void>;
+}
+
+interface PolarOrder {
+  id: string;
+  created_at: string;
+  status: string;
+  billing_reason: string;
+  total_amount: number;
+  refunded_amount: number;
+  invoice_number?: string | null;
+  next_payment_attempt_at?: string | null;
+  subscription_id: string | null;
 }
 
 /** Polar product name: the package name plus its interval. */
@@ -92,8 +153,9 @@ export function createPolar(
             : "",
         )
         .catch(() => "");
-      throw new Error(
-        `polar ${method} ${path.split("/")[2]}: ${res.status}${detail ? ` (${detail})` : ""}`,
+      throw new PolarError(
+        `polar ${method} ${path.split(/[/?]/)[2]}: ${res.status}${detail ? ` (${detail})` : ""}`,
+        res.status,
       );
     }
     return (await res.json()) as T;
@@ -145,6 +207,66 @@ export function createPolar(
 
     async updateSeats(subscriptionId, seats) {
       await call("PATCH", `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, { seats });
+    },
+
+    async cardBilling(ids, currentId) {
+      if (ids.length === 0) return { orders: [], declined: null, leaving: null };
+      // shortcut: the newest 100 payments, eight years of monthly ones; page when a firm has more.
+      const query = new URLSearchParams({ limit: "100", sorting: "-created_at" });
+      for (const id of ids) query.append("subscription_id", id);
+      const [list, sub] = await Promise.all([
+        call<{ items: PolarOrder[] }>("GET", `/v1/orders/?${query}`),
+        currentId
+          ? call<{
+              status: string;
+              cancel_at_period_end: boolean;
+              customer_cancellation_reason: string | null;
+              customer_cancellation_comment: string | null;
+            }>("GET", `/v1/subscriptions/${encodeURIComponent(currentId)}`)
+          : null,
+      ]);
+      const orders = list.items.filter((o) => o.status !== "draft");
+      const open = orders.find((o) => o.status === "pending" && o.subscription_id === currentId);
+      let declined: string | null = null;
+      if (open) {
+        // The list is worth showing without the bank's word (the key may lack payments:read).
+        const failed = await call<{ items: { decline_reason?: string | null }[] }>(
+          "GET",
+          `/v1/payments/?order_id=${encodeURIComponent(open.id)}&status=failed&limit=1&sorting=-created_at`,
+        ).catch((err: Error) => {
+          console.warn("polar: decline reason not read", err.message);
+          return null;
+        });
+        declined = failed?.items[0] ? (failed.items[0].decline_reason ?? "unknown") : null;
+        if (!failed && sub?.status === "past_due") declined = "unknown";
+      }
+      const ends = sub && (sub.cancel_at_period_end || sub.status === "canceled");
+      return {
+        orders: orders.map((o) => ({
+          id: o.id,
+          at: o.created_at,
+          status: o.status,
+          reason: o.billing_reason,
+          amount: o.total_amount,
+          refunded: o.refunded_amount,
+          invoice: o.invoice_number ?? null,
+          retryAt: o.next_payment_attempt_at ?? null,
+        })),
+        declined,
+        leaving:
+          ends && (sub.customer_cancellation_reason || sub.customer_cancellation_comment)
+            ? {
+                reason: sub.customer_cancellation_reason,
+                comment: sub.customer_cancellation_comment,
+              }
+            : null,
+      };
+    },
+
+    async setCancelAtPeriodEnd(subscriptionId, cancel) {
+      return call("PATCH", `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, {
+        cancel_at_period_end: cancel,
+      });
     },
 
     async createProduct(p) {

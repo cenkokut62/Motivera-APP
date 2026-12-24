@@ -8,6 +8,7 @@ import type { Polar } from "./polar";
 import { type BillingBackend, billingRoutes, polarWebhookRoutes } from "./routes/billing";
 import type { refreshRates } from "./exchange-rates";
 import { type LifecycleBackend, cronRoutes } from "./routes/cron";
+import { type HqBillingBackend, hqBillingRoutes } from "./routes/hq-billing";
 import { type PlansBackend, hqPlansRoutes } from "./routes/hq-plans";
 import type { SendPush } from "./push";
 import { type OutboxBackend, outboxRoutes } from "./routes/outbox";
@@ -31,6 +32,7 @@ export interface AppDeps {
   hqPermission?: HqPermissionCheck | null;
   polar?: Polar | null;
   billing?: BillingBackend | null;
+  hqBilling?: HqBillingBackend | null;
   polarWebhookSecret?: string;
   lifecycle?: LifecycleBackend | null;
   updateRates?: typeof refreshRates;
@@ -111,10 +113,19 @@ export function createApp(deps: AppDeps) {
   app.route("/v1/tenants", billingRoutes(deps.billing ?? null, deps.polar ?? null, deps.panelUrl));
   app.use(
     "/v1/hq/*",
-    cors({ origin: deps.allowedOrigins, allowMethods: ["POST", "PUT"], maxAge: 600 }),
+    cors({ origin: deps.allowedOrigins, allowMethods: ["GET", "POST", "PUT"], maxAge: 600 }),
   );
   app.route("/v1/hq", hqStaffRoutes(deps.hqStaff ?? null, deps.sendMail, hqUrl, deps.now));
   app.route("/v1/hq", hqPlansRoutes(deps.plans ?? null, deps.polar ?? null));
+  app.route(
+    "/v1/hq",
+    hqBillingRoutes(
+      deps.hqBilling ?? null,
+      deps.billing ?? null,
+      deps.polar ?? null,
+      deps.hqPermission ?? null,
+    ),
+  );
   app.route("/v1/hq", hqSmsRoutes(deps.hqPermission ?? null, deps.sendSms, deps.now));
   app.route(
     "/v1/webhooks/polar",

@@ -39,7 +39,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 1. Firma listesi: hazır görünümler, sütunlar, süzgeçler, CSV (yapıldı 2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda denenmedi; `hq_setup_progress` artık kullanılmıyor, silinebilir (testi `setup_checklist.test.sql` içinde).
 2. Kullanım ve sağlık: kullanım bölümü, 30 günlük grafik, modüller, paket sınırları, sağlık durumu, takılan işler (yapıldı 2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda denenmedi; giriş panel ve mobil diye ayrılmaz (oturum kaydı ayırmıyor); paket sınırları yalnızca gösterilir, sistem uygulamaz; sağlık listede her firma için istek anında hesaplanır, firma sayısı yüzleri geçince süresi ölçülür.
 3. Müşteri takibi: HQ sorumlusu, ekip içi not, etiket, takip görevi, tek zaman çizelgesi, firmanın destek kayıtları (yapıldı 2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda denenmedi; görevin günü gelince e-posta ya da bildirim gitmez, Genel bakışta görünür. Otomatik sorumlu atama eklendi (2026-12-24): izinli kişi elle sıradan çıkarılamaz (rolü alınır), açılmadan önceki firmalar dağıtılmaz.
-4. Abonelik ve ödeme: havale ödemesi, bitiş hatırlatması, 7 günlük ek süre ve kilit, ek modül (yapıldı 2026-12-24, örnek veriyle gezildi). Kalan: Polar ödeme geçmişi, ödeme sorunu ve iptal nedeni, kart aboneliğini dönem sonunda iptal ve geri alma, firmaya özel indirim kuponu; havale akışı canlı oturumda ve gerçek hatırlatma e-postasıyla denenmedi.
+4. Abonelik ve ödeme: havale ödemesi, bitiş hatırlatması, 7 günlük ek süre ve kilit, ek modül (yapıldı 2026-12-24, örnek veriyle gezildi). Kart ödemeleri, ödeme sorunu ve iptal nedeni, dönem sonunda iptal ve geri alma eklendi (2026-12-24). Kalan: firmaya özel indirim kuponu; havale akışı canlı oturumda ve gerçek hatırlatma e-postasıyla denenmedi.
 5. İletişim: firma sahibine şablonla e-posta, seçilen firmalara panel duyurusu, kurulum hatırlatması (karar).
 6. Toplu işlem ve hız: çoklu seçim, ⌘K ile işlem, anlık güncelleme, HQ'dan firma açma (karar).
 7. Güvenlik ve veri: firmanın yetkilileri ve son girişleri, ikinci deneme uyarısı, veri kopyası ve anonimleştirme takvimi.
@@ -64,7 +64,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - **Görev yorumu push'u** (2026-12-23): sunucu `data.taskId` gönderir. Mobil uygulama bunu okuyor. Kalan: duyuru, kutlama ve yorum push'u cihazda denenmedi.
 - Çerez politikasında zimmet etiket boyutu (yerel depolama, `assets-page.tsx`) yazmıyor; bir sonraki sürüme eklenmeli.
 - Demo firma ve ürün turu (driver.js).
-- **Polar canlıya geçiş:** Canlı ürünler açıldı ve paket bağlandı. Kalan: Hostinger'da `POLAR_SERVER` değerini `production` yapmak (kullanıcı), ardından paketi HQ'da bir kez kaydedip canlı anahtarı doğrulamak, gerçek fiyatlar, Polar'da "Submit for review", gerçek ödeme denemesi.
+- **Polar canlıya geçiş:** Canlı ürünler açıldı ve paket bağlandı. Kalan: Hostinger'da `POLAR_SERVER` değerini `production` yapmak (kullanıcı), ardından paketi HQ'da bir kez kaydedip canlı anahtarı doğrulamak, gerçek fiyatlar, Polar'da "Submit for review", gerçek ödeme denemesi. Anahtarın izinleri: `subscriptions:read`, `subscriptions:write`, `orders:read` ve `payments:read` olmalı; son ikisi yoksa HQ'daki kart ödemeleri okunamaz.
 
 **Paketlerde kalanlar** (modüle göre paket ve HQ düzenleyicisi yapıldı 2026-12-23)
 - Kotalar (depolama, SMS, akış sayısı) fiyat kartında görünür ama aşımı sistem durdurmaz.
@@ -131,6 +131,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Masraf: gerçek oturumla çok satırlı ve dövizli talep, onay ekranı, fişi açma. Departman bütçesini kaydetme ve aşan talebin onay ekranı.
 - Yasal metinler sayfası canlı oturumda açıldı; yayınlama ve sürüm geçmişi denenmedi.
 - Abonelik sayfası canlı oturumda açıldı; sözleşme onayı gerçek Polar ödeme oturumuyla denenmedi.
+- HQ'da kart ödemeleri ve dönem sonunda iptal örnek veriyle gezildi; gerçek bir Polar aboneliğiyle denenmedi (canlıda kart aboneliği yok).
 - Oturumlu panelde: duyuru kaydetme ve yayınlama, "Zamanla" penceresi ve "Hatırlat", dolu izin takvimi, acil durum kişisini kaydetme. Duyuru penceresi, "Otomatik kutlamalar" kartı, boş izin takvimi ve akış şablonu seçicisi canlıda görüldü.
 - Zimmet sayfası canlıda yalnızca boş görüldü. Kalan: kalem ekleme, zimmetleme, tutanağı Belgeler'e kaydetme ve çalışan kartı Zimmet sekmesi oturumlu panelde; etiketler gerçek etiket yazıcısında; `asset_assigned` push'u cihazda.
 - Evrak sayfası canlıda yalnızca boş görüldü. Kalan: yükleme, sürüm, rapor, onay ve PDF açma oturumlu panelde; `document_ack` push'u cihazda.

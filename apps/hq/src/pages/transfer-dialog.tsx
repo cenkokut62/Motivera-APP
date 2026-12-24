@@ -85,16 +85,30 @@ const ERRORS: Record<string, string> = {
     "İzin, avans ve masraf, talep ve onay akışları olmadan çalışmaz. Akışlar en az onlar kadar açık kalmalı.",
   "40001": "Dönem bu arada değişmiş. Pencereyi kapatıp tekrar açın.",
   "55000": "Abonelik bu arada değişmiş. Sayfayı yenileyip tekrar deneyin.",
+  // Card subscriptions, from the BFF (tenant-card.tsx).
+  changed: "Abonelik bu arada değişmiş. Sayfayı yenileyip tekrar deneyin.",
+  forbidden: "Bu işlem için yetkiniz yok.",
+  validation: "Gerekçeyi kontrol edin: 3 ile 300 karakter arasında olmalı.",
+  unavailable: "Kart ödemeleri henüz bağlı değil (Polar anahtarı eksik).",
+  polar: "Polar değişikliği yapmadı, abonelik aynı kaldı. Biraz sonra tekrar deneyin.",
+  polar_scope: "Polar anahtarının bu işleme izni yok, abonelik aynı kaldı.",
+  not_logged:
+    "Polar değişikliği yaptı ama gerekçe zaman çizelgesine yazılamadı. İşlemi tekrarlamayın, gerekçeyi firmanın notlarına ekleyin.",
 };
+
+/** A billing change that is not a database function; answers like one. */
+type Send = (args: Record<string, unknown>) => Promise<{ error: { code: string } | null }>;
+export type BillingCall = string | Send;
 
 /** One billing change; the page reloads after it. Returns the message to show when it failed. */
 export function useBillingAction() {
   const { refresh } = useHq();
   const [busy, setBusy] = useState(false);
-  async function run(fn: string, args: Record<string, unknown>, done: string) {
+  async function run(fn: BillingCall, args: Record<string, unknown>, done: string) {
     setBusy(true);
-    const { error } = await supabase.rpc(fn, args);
+    const { error } = await (typeof fn === "string" ? supabase.rpc(fn, args) : fn(args));
     setBusy(false);
+    if (error?.code === "not_logged") refresh();
     if (error)
       return ERRORS[error.code] ?? "Kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.";
     refresh();

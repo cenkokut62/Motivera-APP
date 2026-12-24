@@ -48,7 +48,15 @@ import { type ReactNode, useEffect, useState } from "react";
 import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 import { featureLabels } from "./module-select";
-import { type Billing, Closes, TransferDialog, dayText, useBillingAction } from "./transfer-dialog";
+import { CardPayments, endCard } from "./tenant-card";
+import {
+  type Billing,
+  type BillingCall,
+  Closes,
+  TransferDialog,
+  dayText,
+  useBillingAction,
+} from "./transfer-dialog";
 import { DAY, type Tenant, localDay } from "./tenants";
 
 type Subscription = NonNullable<Billing["subscription"]>;
@@ -87,6 +95,11 @@ export function TenantBilling({ tenant }: { tenant: Tenant }) {
     <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
       <div className="flex min-w-0 flex-col gap-4">
         <Current tenant={tenant} billing={billing} canManage={canManage} />
+        <CardPayments
+          tenantId={tenant.id}
+          onCard={billing.subscription?.provider === "polar"}
+          status={billing.subscription?.status}
+        />
         <Payments tenant={tenant} billing={billing} canManage={canManage} />
       </div>
       <Modules tenant={tenant} billing={billing} canManage={canManage} />
@@ -113,6 +126,9 @@ function Current({ tenant, billing, canManage }: PartProps) {
   const s = billing.subscription;
   const live = s && !ENDED.includes(s.status) ? s : null;
   const transfer = live?.provider === "transfer" ? live : null;
+  // Polar ends or resumes only what is paid; one with a failed payment is settled first.
+  const card = live?.provider === "polar" && live.status !== "past_due" ? live : null;
+  const ending = card ?? transfer;
   const [dialog, setDialog] = useState<"pay" | "edit" | "end" | "resume" | null>(null);
   const close = () => setDialog(null);
   // A card subscription bills itself; a transfer would be paid twice.
@@ -174,6 +190,14 @@ function Current({ tenant, billing, canManage }: PartProps) {
           }
         />
       )}
+      {canManage && card && ["active", "trialing"].includes(card.status) && (
+        <div className="border-t border-border/70 pt-4">
+          <Button variant="secondary" onClick={() => setDialog(card.canceling ? "resume" : "end")}>
+            {card.canceling ? <Undo2 /> : <CalendarClock />}
+            {card.canceling ? "İptali geri al" : "Dönem sonunda iptal et"}
+          </Button>
+        </div>
+      )}
       {canPay && (
         <div className="flex flex-wrap gap-2 border-t border-border/70 pt-4">
           <Button onClick={() => setDialog("pay")}>
@@ -199,7 +223,7 @@ function Current({ tenant, billing, canManage }: PartProps) {
       {dialog === "edit" && transfer && (
         <EditDialog tenant={tenant} billing={billing} sub={transfer} onClose={close} />
       )}
-      {(dialog === "end" || dialog === "resume") && transfer?.ends_at && (
+      {(dialog === "end" || dialog === "resume") && ending?.ends_at && (
         <ReasonDialog
           title={
             dialog === "end"
@@ -209,24 +233,42 @@ function Current({ tenant, billing, canManage }: PartProps) {
           icon={dialog === "end" ? <CalendarClock /> : <Undo2 />}
           tone={dialog === "end" ? "danger" : "primary"}
           points={
-            dialog === "end"
-              ? [
-                  `Firma ${day(transfer.ends_at)} günü sonuna kadar çalışmaya devam eder.`,
-                  "Ertesi gün hesap 7 günlük ek süre olmadan kilitlenir. Veriler silinmez.",
-                  "Hatırlatma e-postaları durur. O güne kadar geri alabilirsiniz.",
-                ]
-              : [
-                  `Ödenmiş dönem ${day(transfer.ends_at)} gününe kadar sürer.`,
-                  "Hatırlatmalar yeniden başlar, ödeme gelmezse 7 günlük ek süre uygulanır.",
-                ]
+            card
+              ? dialog === "end"
+                ? [
+                    `Firma ${day(ending.ends_at)} gününe kadar çalışmaya devam eder, kartından yeni ödeme alınmaz.`,
+                    "Dönem bitince hesap kilitlenir, ekibi giriş yapamaz. Veriler silinmez.",
+                    "Para iadesi yapılmaz. İade gerekiyorsa Polar ekranından ayrıca verilir.",
+                    "Dönem bitene kadar geri alabilirsiniz.",
+                  ]
+                : [
+                    `Abonelik kesintisiz sürer, ${day(ending.ends_at)} günü kartından yeniden ödeme alınır.`,
+                    "İptali firma kendisi istediyse önce onunla görüşün.",
+                  ]
+              : dialog === "end"
+                ? [
+                    `Firma ${day(ending.ends_at)} günü sonuna kadar çalışmaya devam eder.`,
+                    "Ertesi gün hesap 7 günlük ek süre olmadan kilitlenir. Veriler silinmez.",
+                    "Hatırlatma e-postaları durur. O güne kadar geri alabilirsiniz.",
+                  ]
+                : [
+                    `Ödenmiş dönem ${day(ending.ends_at)} gününe kadar sürer.`,
+                    "Hatırlatmalar yeniden başlar, ödeme gelmezse 7 günlük ek süre uygulanır.",
+                  ]
           }
           placeholder={
             dialog === "end"
               ? "Örn. firma sözleşmeyi yenilemeyeceğini yazdı"
               : "Örn. firma vazgeçti, devam ediyor"
           }
-          confirmLabel={dialog === "end" ? "Dönem sonunda bitir" : "Aboneliği sürdür"}
-          fn="hq_end_transfer"
+          confirmLabel={
+            dialog === "resume"
+              ? "Aboneliği sürdür"
+              : card
+                ? "Dönem sonunda iptal et"
+                : "Dönem sonunda bitir"
+          }
+          fn={card ? endCard : "hq_end_transfer"}
           args={(reason) => ({ p_tenant_id: tenant.id, p_end: dialog === "end", p_reason: reason })}
           done={dialog === "end" ? "Abonelik dönem sonunda bitecek" : "Abonelik devam ediyor"}
           onClose={close}
@@ -248,14 +290,19 @@ function Period({ sub: s, ends }: { sub: Subscription; ends: string }) {
           `${Math.max(daysTo(s.locks_at), 0)} gün sonra kilitlenir`,
           `Dönem ${day(ends)} günü bitti. Ödeme girilmezse hesap ${day(s.locks_at)} günü kilitlenir.`,
         ]
-      : [
-          left > 0 ? `${left} gün kaldı` : "Bugün bitiyor",
-          s.canceling
-            ? `${day(ends)} günü sona erer, yenilenmez.`
-            : s.provider === "transfer"
-              ? `Son gün ${day(ends)}. Firma sahibine 14, 7 ve 1 gün kala e-posta gider.`
-              : `Sonraki kart ödemesi ${day(ends)}.`,
-        ];
+      : late
+        ? [
+            "Kart ödemesi alınamadı",
+            "Firma çalışmaya devam ediyor. Nedeni kart ödemelerinde yazar.",
+          ]
+        : [
+            left > 0 ? `${left} gün kaldı` : "Bugün bitiyor",
+            s.canceling
+              ? `${day(ends)} günü sona erer, yenilenmez.`
+              : s.provider === "transfer"
+                ? `Son gün ${day(ends)}. Firma sahibine 14, 7 ve 1 gün kala e-posta gider.`
+                : `Sonraki kart ödemesi ${day(ends)}.`,
+          ];
   const total = s.interval === "year" ? 365 : 30;
   const part = ended || late ? 0 : Math.min(Math.max(left / total, 0), 1);
   const warn = late || (!ended && (left <= 14 || s.canceling) && s.provider === "transfer");
@@ -291,7 +338,7 @@ function Payments({ tenant, billing, canManage }: PartProps) {
   const latest = payments.find((p) => !p.voided_at);
   if (payments.length === 0) return null;
   return (
-    <Block title="Havale ödemeleri" icon={Wallet} note="Firmanın kart ödemeleri burada görünmez.">
+    <Block title="Havale ödemeleri" icon={Wallet} note="HQ ekibinin girdiği ödemeler.">
       <Rows>
         {payments.map((p) => (
           <Row
@@ -519,7 +566,7 @@ function ReasonDialog({
   tone?: "danger" | "primary";
   confirmLabel: string;
   placeholder: string;
-  fn: string;
+  fn: BillingCall;
   args: (reason: string) => Record<string, unknown>;
   done: string;
   onClose: () => void;
