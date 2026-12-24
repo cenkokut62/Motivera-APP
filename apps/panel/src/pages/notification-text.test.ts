@@ -19,6 +19,20 @@ suite("notification text", () => {
       "Ödeme cuma günü (Avans · Burak Yıldız)",
     );
   });
+  it("says who took a request back and who congratulated", () => {
+    expect(
+      describe({
+        kind: "request_withdrawn",
+        data: { flow_name: "Avans", subject_name: "Burak Yıldız" },
+      }),
+    ).toEqual({ title: "Talep geri çekildi: Avans · Burak Yıldız", to: "onaylar" });
+    expect(
+      describe({
+        kind: "congratulation",
+        data: { subject_name: "Selin Koç", celebration: "birthday", message: "happy_birthday" },
+      }),
+    ).toEqual({ title: "Selin Koç sizi kutladı", text: "İyi ki doğdun", to: "" });
+  });
   it("tells the requester the decision, and when the system made it", () => {
     expect(
       describe({ kind: "approval_decided", data: { flow_name: "Avans", decision: "rejected" } })

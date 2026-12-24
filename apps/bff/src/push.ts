@@ -50,7 +50,9 @@ const TEXT: Record<string, (flow: string, d: { decision?: string }) => [string, 
   // The firm's own words may hold personal data: they are read in the app, not on the lock screen.
   flow_message: (f) => ["Yeni bildiriminiz var", f],
   request_completed: (f) => ["Talebiniz tamamlandı", f],
+  request_withdrawn: (f) => ["Onayınızı bekleyen talep geri çekildi", f],
   // Who it is stays out of the lock screen.
+  congratulation: () => ["Yeni tebrikleriniz var", "Uygulamada okuyabilirsiniz"],
   account_deletion: () => ["Hesap silme talebi", "Bir çalışan Motivera hesabını siliyor"],
   owner_offer: () => [
     "Firma sahipliği size devredilmek isteniyor",

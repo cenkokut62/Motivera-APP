@@ -4,9 +4,15 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 
 const TOPICS: Record<string, { label: string; hint: string }> = {
-  requests: { label: "Taleplerim", hint: "Talebinizin sonucu ve size yazılan mesajlar" },
+  requests: {
+    label: "Taleplerim",
+    hint: "Talebinizin sonucu, size yazılan mesajlar ve geri çekilen talepler",
+  },
   announcements: { label: "Duyurular", hint: "Yeni duyuru ve hatırlatmalar" },
-  celebrations: { label: "Kutlamalar", hint: "Doğum günü, yeni katılım ve yıl dönümü" },
+  celebrations: {
+    label: "Kutlamalar",
+    hint: "Doğum günü, yeni katılım, yıl dönümü ve size gelen tebrikler",
+  },
   documents: { label: "Evrak ve zimmet", hint: "Okumanız gereken evrak ve size verilen eşya" },
   tasks: { label: "Görevler", hint: "Size atanan ve geciken görevler" },
 };

@@ -44,7 +44,7 @@ const RESULT: Record<string, string> = {
   approved: "Onaylandı",
   rejected: "Reddedildi",
   completed: "Tamamlandı",
-  cancelled: "İptal edildi",
+  cancelled: "Geri çekildi",
   failed: "Hata",
 };
 const STATUS: Record<string, string> = {

@@ -89,7 +89,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - **Özel nitelikli veri rızası:** Yeni bir rıza metninin yeniden rıza gerektirip gerektirmediği KVKK avukatına sorulacak. Cevap gelene kadar arka uçta rıza davranışı değişmez.
 - **Duyuru okundu kayıtlarının saklama süresi:** Kimin ne zaman okuduğu kişisel veridir; süre hukuki karardır. Karar dokümanı §20 saklama listesine girecek.
 - **Kutlama bildirimlerinin saklaması:** Şimdilik diğer bildirimlerle aynı (90 gün); KVKK değerlendirmesine girdi olarak verilecek. Doğum tarihi yalnızca gün ve ay olarak kullanılıyor.
-- **Aydınlatma metni:** Duyuru okundu kayıtları ve otomatik kutlamalar metne eklenmeli (içerik avukat onayıyla).
+- **Aydınlatma metni:** Duyuru okundu kayıtları, otomatik kutlamalar ve çalışanların birbirine gönderdiği tebrikler metne eklenmeli (içerik avukat onayıyla).
 - **Ekip içi sohbet ve KVKK:** Çalışan aydınlatma metni şablonuna sohbet (mesaj, dosya, okuma zamanı, saklama süresi) eklenmeli mi ve firmaya önerilecek süre var mı, KVKK avukatına sorulacak.
 - **Destek kayıtları ve KVKK:** Destek kayıtlarının (yazışma, dosya, değerlendirme) saklama süresi belirlenmedi; süre verilene kadar firma anonimleştirilince silinir. Aydınlatma metnine ve Veri İşleme Sözleşmesi'ne nasıl yazılacağı KVKK avukatına sorulacak.
 - **Push'ta isim:** Kutlama push metni isim içermiyor (kişisel veri kuralı). İsim istenirse ayrı karar gerekir.
@@ -142,6 +142,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Raporlar kalanları: bordro dışa aktarma (bordro programı bilgisi bekleniyor), 2000 satırı aşan firmada filtre yalnızca gelen satırlarda arar, kayıtlı raporu ekipteki başkasıyla paylaşma, devamsızlık.
 - Süreçler sayfası canlıda açıldı, görev yoktu. Kalan: listeleri düzenleme, başlatma, görev işaretleme, görev ekleme/devretme/silme, kendiliğinden başlatma anahtarı, görev yorumları ve kart sekmesi oturumlu panelde; `checklist_task`, `checklist_overdue` ve `checklist_comment` push'u cihazda.
 - Gerçek cihazda: zamanlı yayın push'u, hatırlatma push'u, kutlama push'u ve avatarları, `announcementId` ile açılış.
+- Talebi geri çekme ve tebrik: gerçek iki kişinin aynı anda işlem yapması (onay ile geri çekme) ve `request_withdrawn`, `congratulation` push'ları cihazda denenmedi; sıralı durumlar testlidir.
 - Şifre değiştirme: kişinin kendi oturumuyla değişim canlı Auth'ta oturumu açık bırakıyor mu, projede "yakın zamanda giriş" şartı açık mı (mobil ekip doğrulayacak; yanıtta `sessionEnded` yedek yolu gösterir).
 - Expo teslim makbuzları (push'un cihaza gerçekten ulaştığı) izlenmiyor.
 
@@ -153,6 +154,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 ## Mobil sohbete devredilenler (ayrı depo: `motivera-mobile`)
 - Duyuru metnini Markdown alt kümesi olarak çizmek; tür ikonlarını ve kapakları paketlemek; liste satırında `summary` kullanmak.
 - "Bugün" kutlama bölümü (`celebrations`) ve kutlama bildirimi; `announcement_reminder` bildirimi; push `announcementId` ile doğrudan duyuruyu açmak.
+- Taleplerim'de "Geri çek" (`withdraw_request`, `can_withdraw`), kutlama kartında tebrik gönderme ve gelen tebrikler ekranı (`congratulate`, `my_congratulations`).
 - `employee_personal` ilişkisini dizi ve nesne olarak okumak.
 - Şifre değiştirmede `sessionEnded` gelirse giriş ekranına yönlendirmek.
 - **Masraf satırları:** yeni form alan tipi `expense_lines` (satır ekleme, fiş yükleme, kur gösterme) ve onay ekranında gösterimi. Eklenene kadar "Masraf talebi" telefondan açılamaz.
