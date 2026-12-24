@@ -36915,6 +36915,65 @@ Kesintisiz devam etmek i\xE7in paketinizi se\xE7ip aboneli\u011Finizi ba\u015Fla
 
 Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z.`
   },
+  transfer_reminder: {
+    name: "Havale d\xF6nemi biti\u015F hat\u0131rlatmas\u0131",
+    description: "Havaleyle \xF6deyen firman\u0131n sahibine, \xF6denmi\u015F d\xF6nemin bitmesine 14, 7 ve 1 g\xFCn kala gider (doc \xA715).",
+    placeholders: {
+      tenantName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
+      daysLeft: { label: "Kalan g\xFCn", example: "7" },
+      endDate: { label: "\xD6denmi\u015F d\xF6nemin son g\xFCn\xFC", example: "28 Aral\u0131k 2026" },
+      billingUrl: {
+        label: "Abonelik sayfas\u0131",
+        example: "https://panel.motivera.app/kaya-tekstil/abonelik"
+      }
+    },
+    subject: "{{tenantName}}: abonelik d\xF6neminizin bitmesine {{daysLeft}} g\xFCn kald\u0131",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Abonelik d\xF6neminizin bitmesine {{daysLeft}} g\xFCn kald\u0131</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}} i\xE7in \xF6denmi\u015F Motivera d\xF6nemi {{endDate}} tarihinde bitiyor.</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Yeni d\xF6nemin \xFCcretini havaleyle g\xF6nderdiyseniz bir \u015Fey yapman\u0131z gerekmez; \xF6demeniz hesab\u0131n\u0131za i\u015Flenince d\xF6nem uzar. Dilerseniz kartla \xF6demeye de ge\xE7ebilirsiniz.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{billingUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Aboneli\u011Fi a\xE7</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z. Sorunuz varsa hello@motivera.app adresine yaz\u0131n.</td></tr>`),
+    text: `Abonelik d\xF6neminizin bitmesine {{daysLeft}} g\xFCn kald\u0131
+
+{{tenantName}} i\xE7in \xF6denmi\u015F Motivera d\xF6nemi {{endDate}} tarihinde bitiyor.
+
+Yeni d\xF6nemin \xFCcretini havaleyle g\xF6nderdiyseniz bir \u015Fey yapman\u0131z gerekmez; \xF6demeniz hesab\u0131n\u0131za i\u015Flenince d\xF6nem uzar. Dilerseniz kartla \xF6demeye de ge\xE7ebilirsiniz.
+
+Aboneli\u011Fi a\xE7: {{billingUrl}}
+
+Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z. Sorunuz varsa hello@motivera.app adresine yaz\u0131n.`
+  },
+  transfer_due: {
+    name: "Havale \xF6demesi bekleniyor",
+    description: "Havaleyle \xF6deyen firman\u0131n sahibine, \xF6denmi\u015F d\xF6nem bitip 7 g\xFCnl\xFCk ek s\xFCre ba\u015Flay\u0131nca bir kez gider (doc \xA715).",
+    placeholders: {
+      tenantName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
+      lockDate: { label: "Hesab\u0131n kilitlenece\u011Fi g\xFCn", example: "4 Ocak 2027" },
+      billingUrl: {
+        label: "Abonelik sayfas\u0131",
+        example: "https://panel.motivera.app/kaya-tekstil/abonelik"
+      }
+    },
+    subject: "{{tenantName}}: abonelik \xF6demeniz bekleniyor",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Abonelik \xF6demeniz bekleniyor</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}} i\xE7in \xF6denmi\u015F Motivera d\xF6nemi bitti. Ekibiniz {{lockDate}} tarihine kadar \xE7al\u0131\u015Fmaya devam edebilir.</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Bu tarihe kadar \xF6deme i\u015Flenmezse hesap kilitlenir ve ekibiniz giri\u015F yapamaz. Verileriniz silinmez.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{billingUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Aboneli\u011Fi a\xE7</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z. Sorunuz varsa hello@motivera.app adresine yaz\u0131n.</td></tr>`),
+    text: `Abonelik \xF6demeniz bekleniyor
+
+{{tenantName}} i\xE7in \xF6denmi\u015F Motivera d\xF6nemi bitti. Ekibiniz {{lockDate}} tarihine kadar \xE7al\u0131\u015Fmaya devam edebilir.
+
+Bu tarihe kadar \xF6deme i\u015Flenmezse hesap kilitlenir ve ekibiniz giri\u015F yapamaz. Verileriniz silinmez.
+
+Aboneli\u011Fi a\xE7: {{billingUrl}}
+
+Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z. Sorunuz varsa hello@motivera.app adresine yaz\u0131n.`
+  },
   locked_reminder: {
     name: "Kilitli hesap hat\u0131rlatmas\u0131",
     description: "Kilitli firman\u0131n sahibine kilidin 1., 15., 25. ve 29. g\xFCn\xFCnde gider; 30. g\xFCnden sonra veriler anonimle\u015Ftirme s\u0131ras\u0131na al\u0131n\u0131r (doc \xA714.3).",
@@ -38234,6 +38293,19 @@ function cronRoutes(secret, backend, sendMail, panelUrl, polar = null, updateRat
             tenantName: n.tenantName,
             daysLeft: String(15 - n.day),
             endDate: day.format(new Date(n.deadline)),
+            billingUrl
+          });
+        else if (n.kind === "transfer")
+          await sendMail(n.ownerEmail, "transfer_reminder", {
+            tenantName: n.tenantName,
+            daysLeft: String(n.day),
+            endDate: day.format(new Date(n.deadline)),
+            billingUrl
+          });
+        else if (n.kind === "transfer_due")
+          await sendMail(n.ownerEmail, "transfer_due", {
+            tenantName: n.tenantName,
+            lockDate: day.format(new Date(n.deadline)),
             billingUrl
           });
         else
@@ -59970,9 +60042,9 @@ function createSupabaseBillingBackend(url2, secretKey) {
       };
     },
     async canStartCheckout(tenantId) {
-      const { data, error: error63 } = await admin.from("tenant_subscriptions").select("status").eq("tenant_id", tenantId).maybeSingle();
+      const { data, error: error63 } = await admin.from("tenant_subscriptions").select("status, provider").eq("tenant_id", tenantId).maybeSingle();
       if (error63) throw error63;
-      return !data || ENDED.includes(data.status);
+      return !data || data.provider === "transfer" || ENDED.includes(data.status);
     },
     async subscriptionId(tenantId) {
       const { data, error: error63 } = await admin.from("tenant_subscriptions").select("polar_subscription_id").eq("tenant_id", tenantId).maybeSingle();
