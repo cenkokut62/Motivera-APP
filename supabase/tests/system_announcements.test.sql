@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(24);
+select plan(26);
 
 insert into auth.users (id, email, last_sign_in_at) values
   ('00000000-0000-4000-a000-0000000086a1', 'sa-owner1@example.invalid', now()),
@@ -93,6 +93,21 @@ select pg_temp.as_user('c2');
 select public.hq_delete_system_announcement(pg_temp.aid(1));
 select pg_temp.as_user('a2');
 select is(pg_temp.news('sa-two'), 'Bakım!', 'a deleted one disappears');
+reset role;
+-- Statuses only move along the real path; here only the end counts.
+alter table public.tenants disable trigger user;
+update public.tenants set status = 'anonymized' where slug = 'sa-one';
+alter table public.tenants enable trigger user;
+set local role authenticated;
+select pg_temp.as_user('c2');
+select is((select x -> 'firms' from jsonb_array_elements(public.hq_system_announcements()) x where x ->> 'id' = pg_temp.aid(2)::text),
+  '[]', 'chosen firms that are gone do not turn into every firm');
+select pg_temp.save(5, 'İkisine', array[pg_temp.tid('sa-two')], true);
+reset role;
+update private.system_announcements set tenant_ids = array[pg_temp.tid('sa-one'), pg_temp.tid('sa-two')] where id = pg_temp.aid(5);
+set local role authenticated;
+select is((select jsonb_array_length(x -> 'firms') from jsonb_array_elements(public.hq_system_announcements()) x where x ->> 'id' = pg_temp.aid(5)::text),
+  1, 'the editor gets only firms it can save again');
 reset role;
 select is((select count(*)::int from public.audit_log where table_name = 'system_announcements' and record_id = pg_temp.aid(1)::text), 3,
   'every change is in the HQ audit');

@@ -46,6 +46,9 @@ export function usePanel() {
   return panel;
 }
 
+/** Motivera announced something to this firm (see useSystemNews). */
+export const NEWS_CHANGED = "motivera:news";
+
 /**
  * Calls onChange when members, roles or grants of the tenant change (private broadcast topic,
  * see migration panel_members). Changes made in another tab or by a colleague show up at once.
@@ -57,11 +60,16 @@ export function useAccessChanges(tenantId: string | undefined, onChange: () => v
   useEffect(() => {
     if (!tenantId) return;
     const channel = supabase.channel(`tenant:${tenantId}:access`, { config: { private: true } });
-    void supabase.realtime
-      .setAuth()
-      .then(() =>
-        channel.on("broadcast", { event: "changed" }, () => latest.current()).subscribe(),
-      );
+    void supabase.realtime.setAuth().then(() =>
+      channel
+        .on("broadcast", { event: "changed" }, ({ payload }) => {
+          // An announcement changes no access: reloading the pages could drop what somebody is typing.
+          if (payload?.table === "system_announcements")
+            window.dispatchEvent(new Event(NEWS_CHANGED));
+          else latest.current();
+        })
+        .subscribe(),
+    );
     return () => {
       void supabase.removeChannel(channel);
     };

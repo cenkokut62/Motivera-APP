@@ -39,7 +39,7 @@ create table private.system_announcement_reads (
 create index system_announcement_reads_user on private.system_announcement_reads (user_id);
 alter table private.system_announcement_reads enable row level security;
 
--- Open panels of the firms load again (the topic of access changes, see panel_members).
+-- Open panels of the firms load their news again (on the topic of access changes, see panel_members).
 create function private.tell_announced_firms()
 returns trigger
 language plpgsql security definer set search_path = ''
@@ -76,8 +76,10 @@ begin
   return (select coalesce(jsonb_agg(jsonb_build_object('id', a.id, 'kind', a.kind, 'title', a.title, 'body', a.body,
       'important_until', a.important_until, 'published_at', a.published_at, 'created_at', a.created_at,
       'by', private.support_hq_name(a.created_by),
-      'firms', (select jsonb_agg(jsonb_build_object('id', t.id, 'name', t.name) order by t.name)
-        from public.tenants t where t.id = any (a.tenant_ids)),
+      -- null means every firm, so chosen ones that are all gone must stay an empty list.
+      'firms', case when a.tenant_ids is not null then (
+        select coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'name', t.name) order by t.name), '[]')
+        from public.tenants t where t.id = any (a.tenant_ids) and t.status <> 'anonymized') end,
       'readers', (select count(*) from private.system_announcement_reads r where r.announcement_id = a.id))
     order by a.published_at desc nulls first, a.created_at desc), '[]')
     from private.system_announcements a);

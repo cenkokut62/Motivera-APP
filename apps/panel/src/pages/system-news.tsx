@@ -2,7 +2,7 @@ import { Button, Popover, PopoverContent, PopoverTrigger, toast } from "@motiver
 import { Flag } from "@motivera/ui/icons";
 import { type News, NewsItem, NewsStrip } from "@motivera/ui/system-news";
 import { useEffect, useState } from "react";
-import type { PanelState } from "../lib/panel";
+import { NEWS_CHANGED, type PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 
 interface PanelNews extends News {
@@ -13,9 +13,9 @@ interface PanelNews extends News {
   seen: boolean;
 }
 
-/** What Motivera announced to this firm (doc §18). A new one arrives through the access topic of the firm (revision). */
+/** What Motivera announced to this firm (doc §18). A new one arrives while the panel is open. */
 export function useSystemNews(panel: PanelState, enabled: boolean) {
-  const { tenantId, revision } = panel;
+  const { tenantId } = panel;
   const [news, setNews] = useState<PanelNews[]>([]);
   const [open, setOpen] = useState(false);
   // Still marked as new while the list that marks them read is open.
@@ -24,13 +24,17 @@ export function useSystemNews(panel: PanelState, enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
-    void supabase.rpc("system_news", { p_tenant_id: tenantId }).then(({ data }) => {
-      if (!cancelled && Array.isArray(data)) setNews(data as PanelNews[]);
-    });
+    const load = () =>
+      void supabase.rpc("system_news", { p_tenant_id: tenantId }).then(({ data }) => {
+        if (!cancelled && Array.isArray(data)) setNews(data as PanelNews[]);
+      });
+    load();
+    window.addEventListener(NEWS_CHANGED, load);
     return () => {
       cancelled = true;
+      window.removeEventListener(NEWS_CHANGED, load);
     };
-  }, [enabled, tenantId, revision]);
+  }, [enabled, tenantId]);
 
   async function read(ids: string[]) {
     if (ids.length === 0) return;

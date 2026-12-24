@@ -691,7 +691,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 - **Ürün analitiği:** Aktif kullanıcı, modül kullanımı, kaybedilme riski olan firmalar
 - **Sistem duyuruları (karar 2026-12-25):** HQ "Firma duyuruları" sayfasından (`/duyurular`, `hq.announcements.manage` ve `hq.tenants.view`) bütün firmalara ya da seçilen firmalara duyuru yazar. Dört türü vardır: yeni özellik, iyileştirme, bakım, bilgi. Taslak saklanır, yayınlanan duyuru düzeltilebilir ve silinebilir.
   - **Kim görür:** Firmanın paneline giren herkes (`panel.access`), kilitli firmada yalnızca Firma Sahibi. Mobil uygulamaya, push'a ve e-postaya gitmez. HQ'nun destek oturumunda gösterilmez.
-  - **Nerede:** Panelin üst çubuğundaki "Yenilikler" düğmesinde; son 50 duyuru değişiklik günlüğü olarak orada kalır. Önemli işaretlenen duyuru, kişi kapatana ya da son günü geçene kadar her sayfanın üstünde şerit olarak da durur. Açık panele hemen ulaşır.
+  - **Nerede:** Panelin üst çubuğundaki "Yenilikler" düğmesinde; son 50 duyuru değişiklik günlüğü olarak orada kalır. Önemli işaretlenen duyuru, kişi okuyana, kapatana ya da son günü geçene kadar her sayfanın üstünde şerit olarak da durur. Açık panele hemen ulaşır.
   - **Yeni firma:** Kayıttan önceki duyurular okunmuş sayılır; süresi dolmamış önemli duyuru yine şerit olarak çıkar.
   - **İçerik sınırı:** Hizmetle ilgilidir, reklam ve kampanya yazılmaz. HQ yalnızca okuyan kişi sayısını görür.
 - **Güvenlik:** Güvenlik olayları, engelleme listeleri, denetim kaydı. **Yalnızca denetim kaydı yapıldı (2026-12-25)**

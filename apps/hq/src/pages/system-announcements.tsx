@@ -55,9 +55,11 @@ const endOfDay = (day: string) => new Date(`${day}T23:59:59+03:00`);
 const firmsText = (firms: { name: string }[] | null) =>
   !firms
     ? "Bütün firmalar"
-    : firms.length <= 2
-      ? firms.map((f) => f.name).join(", ")
-      : `${firms[0]!.name} ve ${firms.length - 1} firma daha`;
+    : firms.length === 0
+      ? "Seçilen firma kalmadı"
+      : firms.length <= 2
+        ? firms.map((f) => f.name).join(", ")
+        : `${firms[0]!.name} ve ${firms.length - 1} firma daha`;
 
 /** /duyurular — what HQ tells firms in their panel (doc §18). */
 export function SystemAnnouncementsPage() {
@@ -431,7 +433,7 @@ function Editor({
                 <span className="flex flex-col gap-0.5">
                   <span className="text-sm font-semibold">Önemli, sayfanın üstünde göster</span>
                   <span className="text-[0.8125rem] leading-snug text-foreground-muted">
-                    Kişi kapatana ya da süresi dolana kadar her sayfada şerit olarak durur.
+                    Kişi okuyana, kapatana ya da süresi dolana kadar her sayfada şerit olarak durur.
                   </span>
                 </span>
                 <Switch
