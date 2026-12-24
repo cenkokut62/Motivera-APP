@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(17);
+select plan(23);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000043a0', 'as-owner-a@example.invalid'),
@@ -63,12 +63,15 @@ grant execute on function pg_temp.as_user(text) to public;
 
 
 
-create temp table ctx (d1 uuid, p1 text, p2 text, n int);
+create temp table ctx (d1 uuid, p1 text, p2 text, n int, p3 text, src text);
 grant all on ctx to public;
 insert into ctx default values;
 update ctx set p1 = pg_temp.tid('dc-test-a')::text || '/' || gen_random_uuid()::text || '.pdf',
   p2 = pg_temp.tid('dc-test-a')::text || '/' || gen_random_uuid()::text || '.pdf';
 insert into storage.objects (bucket_id, name, owner) select 'library', p1, null from ctx;
+update ctx set p3 = pg_temp.tid('dc-test-a')::text || '/' || gen_random_uuid()::text || '.pdf',
+  src = pg_temp.tid('dc-test-a')::text || '/' || gen_random_uuid()::text || '.json';
+insert into storage.objects (bucket_id, name, owner) select 'library', src, null from ctx;
 insert into storage.objects (bucket_id, name, owner) select 'library', pg_temp.tid('dc-test-b')::text || '/' || gen_random_uuid()::text || '.pdf', null;
 
 set local role authenticated;
@@ -100,6 +103,18 @@ select pg_temp.as_user('00000000-0000-4000-a000-0000000043b0');
 select throws_ok($$select public.ack_document((select d1 from ctx), 2)$$, '42501', null, 'another firm cannot confirm it');
 select pg_temp.as_user('00000000-0000-4000-a000-0000000043b0');
 select throws_ok($$select * from public.list_documents(pg_temp.tid('dc-test-a'))$$, '42501', null, 'another firm sees nothing');
+select pg_temp.as_user('00000000-0000-4000-a000-0000000043a0');
+
+-- Written in the panel's editor: the PDF is what people read, the editable content stays with the managers.
+select throws_ok($$select public.add_document_version((select d1 from ctx), (select p3 from ctx), 'x.pdf', 10, null, '11111111-1111-4111-a111-111111111111/' || gen_random_uuid()::text || '.json')$$, '23514', null, 'content of another firm is refused');
+select throws_ok($$select public.add_document_version((select d1 from ctx), (select src from ctx), 'x.pdf', 10, null)$$, '23514', null, 'the editor content cannot be published as the file');
+select public.add_document_version((select d1 from ctx), (select p3 from ctx), 'el-kitabi-v3.pdf', 3000, null, (select src from ctx));
+select is((select source_path from public.list_documents(pg_temp.tid('dc-test-a')) where id = (select d1 from ctx)), (select src from ctx), 'the list names the content of the current version');
+select is((select count(*)::int from storage.objects where bucket_id = 'library' and name = (select src from ctx)), 1, 'a manager opens the content');
+select pg_temp.as_user('00000000-0000-4000-a000-0000000043a3');
+select is((select count(*)::int from storage.objects where bucket_id = 'library' and name like '%.json'), 0, 'a reader of the document does not');
+select pg_temp.as_user('00000000-0000-4000-a000-0000000043b0');
+select is((select count(*)::int from storage.objects where bucket_id = 'library' and name = (select src from ctx)), 0, 'nor does another firm');
 select pg_temp.as_user('00000000-0000-4000-a000-0000000043a0');
 select public.archive_document((select d1 from ctx));
 select throws_ok($$select public.add_document_version((select d1 from ctx), (select p2 from ctx), 'x.pdf', 10, null)$$, '22023', null, 'no version for an archived document');

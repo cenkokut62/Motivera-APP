@@ -156,6 +156,18 @@ const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import("./pages/library-page")).LibraryPage }),
       },
       {
+        path: "evrak/yeni",
+        lazy: async () => ({
+          Component: (await import("./pages/document-publish-page")).DocumentPublishPage,
+        }),
+      },
+      {
+        path: "evrak/:documentId/surum",
+        lazy: async () => ({
+          Component: (await import("./pages/document-publish-page")).DocumentPublishPage,
+        }),
+      },
+      {
         path: "zimmet",
         lazy: async () => ({ Component: (await import("./pages/assets-page")).AssetsPage }),
       },
@@ -249,6 +261,18 @@ const router = createBrowserRouter([
             {
               path: "evrak",
               lazy: async () => ({ Component: (await import("./pages/library-page")).LibraryPage }),
+            },
+            {
+              path: "evrak/yeni",
+              lazy: async () => ({
+                Component: (await import("./pages/document-publish-page")).DocumentPublishPage,
+              }),
+            },
+            {
+              path: "evrak/:documentId/surum",
+              lazy: async () => ({
+                Component: (await import("./pages/document-publish-page")).DocumentPublishPage,
+              }),
             },
             {
               path: "duyurular",

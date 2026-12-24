@@ -5,10 +5,7 @@ import {
   Dialog,
   DialogContent,
   EmptyState,
-  Field,
-  Input,
   Page,
-  Switch,
   toast,
   Rows,
   Block,
@@ -33,17 +30,23 @@ import {
   Eye,
   FileClock,
   FileText,
-  Pencil,
-  Upload,
+  PencilLine,
+  SlidersHorizontal,
 } from "@motivera/ui/icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router";
 import { usePanel } from "../lib/panel";
 import { useAskedRecord } from "../lib/asked-record";
 import { supabase } from "../lib/supabase";
 import { waitingChanged } from "../lib/waiting";
 import { type Audience, audienceText } from "./audience";
-import { AudiencePicker } from "./audience-picker";
-import { DOC_MAX_BYTES, daysLeft } from "./documents";
+import {
+  type DocSettings,
+  SettingsFields,
+  settingsParams,
+  settingsProblem,
+} from "./document-settings";
+import { daysLeft } from "./documents";
 import { own } from "./payroll-section";
 
 interface Mine {
@@ -59,12 +62,14 @@ interface Mine {
   updated_at: string;
   acked_at: string | null;
 }
-interface Doc extends Omit<Mine, "acked_at"> {
+export interface Doc extends Omit<Mine, "acked_at"> {
   status: "active" | "archived";
   acked: number;
   people: number;
   audience: Audience;
   target_ids: string[];
+  /** Set when it was written in the panel's editor. */
+  source_path: string | null;
 }
 interface Version {
   version: number;
@@ -74,7 +79,6 @@ interface Version {
   created_at: string;
 }
 const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
-const CATEGORIES = ["Yönetmelik", "El kitabı", "Prosedür", "Form", "Sözleşme örneği"];
 
 async function openFile(bucketPath: string) {
   const { data, error } = await supabase.storage.from("library").createSignedUrl(bucketPath, 120);
@@ -116,8 +120,8 @@ export function LibraryPage() {
   const manage = panel.permissions.has("documents.manage");
   const [mine, setMine] = useState<Mine[]>();
   const [docs, setDocs] = useState<Doc[]>();
-  const [editing, setEditing] = useState<Doc | "new" | null>(null);
-  const [versioning, setVersioning] = useState<Doc | null>(null);
+  const [editing, setEditing] = useState<Doc | null>(null);
+  const navigate = useNavigate();
   const [report, setReport] = useState<Doc | null>(null);
   const [history, setHistory] = useState<Doc | null>(null);
   const [archiving, setArchiving] = useState<Doc | null>(null);
@@ -228,13 +232,15 @@ export function LibraryPage() {
               </DropdownMenuItem>
               {d.status === "active" && (
                 <>
-                  <DropdownMenuItem onSelect={() => setVersioning(d)}>
-                    <Upload />
-                    Yeni sürüm yükle
+                  <DropdownMenuItem
+                    onSelect={() => void navigate(`/${panel.slug}/evrak/${d.id}/surum`)}
+                  >
+                    <PencilLine />
+                    {d.source_path ? "Metni düzenle" : "Yeni sürüm hazırla"}
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => setEditing(d)}>
-                    <Pencil />
-                    Düzenle
+                    <SlidersHorizontal />
+                    Ayarlar
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem tone="danger" onSelect={() => setArchiving(d)}>
@@ -248,7 +254,7 @@ export function LibraryPage() {
         ),
       }),
     ];
-  }, []);
+  }, [navigate, panel.slug]);
 
   async function confirm(m: Mine) {
     const { error } = await supabase.rpc("ack_document", {
@@ -273,9 +279,11 @@ export function LibraryPage() {
       description="Firmanın yönetmelik, el kitabı ve formları. Onay istenen evrakı okuyup onaylayın."
       actions={
         manage && (
-          <Button onClick={() => setEditing("new")}>
-            <Plus />
-            Yeni evrak
+          <Button asChild>
+            <Link to={`/${panel.slug}/evrak/yeni`}>
+              <Plus />
+              Yeni evrak
+            </Link>
           </Button>
         )
       }
@@ -359,19 +367,10 @@ export function LibraryPage() {
       )}
 
       {editing && (
-        <DocDialog
-          doc={editing === "new" ? null : editing}
+        <SettingsDialog
+          doc={editing}
           onClose={(saved) => {
             setEditing(null);
-            if (saved) load();
-          }}
-        />
-      )}
-      {versioning && (
-        <VersionDialog
-          doc={versioning}
-          onClose={(saved) => {
-            setVersioning(null);
             if (saved) load();
           }}
         />
@@ -405,91 +404,29 @@ export function LibraryPage() {
   );
 }
 
-function pickProblem(f: File | null): string | null {
-  if (!f) return "Bir PDF dosyası seçin";
-  if (f.type !== "application/pdf") return "Yalnızca PDF yüklenebilir";
-  if (f.size === 0) return "Dosya boş";
-  if (f.size > DOC_MAX_BYTES) return "Dosya en fazla 10 MB olabilir";
-  return null;
-}
-
-/** Uploads first, then registers; a failed register removes the file again. */
-async function uploadThen(
-  tenantId: string,
-  file: File,
-  register: (path: string) => PromiseLike<{ error: { message: string } | null }>,
-) {
-  const path = `${tenantId}/${crypto.randomUUID()}.pdf`;
-  const up = await supabase.storage
-    .from("library")
-    .upload(path, file, { contentType: "application/pdf" });
-  if (up.error) return "Dosya yüklenemedi";
-  const { error } = await register(path);
-  if (error) {
-    await supabase.storage.from("library").remove([path]);
-    return error.message;
-  }
-  return null;
-}
-
-function DocDialog({ doc, onClose }: { doc: Doc | null; onClose: (saved: boolean) => void }) {
-  const panel = usePanel();
-  const [title, setTitle] = useState(doc?.title ?? "");
-  const [category, setCategory] = useState(doc?.category ?? "");
-  const [description, setDescription] = useState(doc?.description ?? "");
-  const [ack, setAck] = useState(doc?.requires_ack ?? false);
-  const [until, setUntil] = useState(doc?.valid_until ?? "");
-  const [audience, setAudience] = useState<Audience>(doc?.audience ?? "all");
-  const [targets, setTargets] = useState<string[]>(doc?.target_ids ?? []);
-  const [file, setFile] = useState<File | null>(null);
+function SettingsDialog({ doc, onClose }: { doc: Doc; onClose: (saved: boolean) => void }) {
+  const [value, setValue] = useState<DocSettings>({
+    title: doc.title,
+    category: doc.category ?? "",
+    description: doc.description ?? "",
+    ack: doc.requires_ack,
+    until: doc.valid_until ?? "",
+    audience: doc.audience,
+    targets: doc.target_ids,
+  });
   const [busy, setBusy] = useState(false);
 
   async function save() {
-    if (!title.trim()) return toast.error("Başlık gerekli");
-    if (audience !== "all" && targets.length === 0)
-      return toast.error("Evrakı kimlerin göreceğini seçin");
-    const problem = doc ? null : pickProblem(file);
+    const problem = settingsProblem(value);
     if (problem) return toast.error(problem);
     setBusy(true);
-    let message: string | null;
-    if (doc) {
-      const { error } = await supabase.rpc("update_document", {
-        p_document_id: doc.id,
-        p_title: title,
-        p_category: category,
-        p_description: description,
-        p_requires_ack: ack,
-        p_valid_until: until || null,
-        p_audience: audience,
-        p_targets: audience === "all" ? null : targets,
-      });
-      message = error?.message ?? null;
-    } else {
-      message = await uploadThen(panel.tenantId, file!, (path) =>
-        supabase.rpc("add_document", {
-          p_tenant_id: panel.tenantId,
-          p_title: title,
-          p_category: category,
-          p_description: description,
-          p_requires_ack: ack,
-          p_valid_until: until || null,
-          p_file_path: path,
-          p_file_name: file!.name.slice(0, 200),
-          p_size: file!.size,
-          p_audience: audience,
-          p_targets: audience === "all" ? null : targets,
-        }),
-      );
-    }
+    const { error } = await supabase.rpc("update_document", {
+      p_document_id: doc.id,
+      ...settingsParams(value),
+    });
     setBusy(false);
-    if (message) return toast.error(message);
-    toast.success(
-      doc
-        ? "Evrak güncellendi"
-        : ack
-          ? "Evrak eklendi, ilgili kişilere bildirim gitti"
-          : "Evrak eklendi",
-    );
+    if (error) return toast.error(error.message);
+    toast.success("Evrak güncellendi");
     onClose(true);
   }
 
@@ -497,7 +434,8 @@ function DocDialog({ doc, onClose }: { doc: Doc | null; onClose: (saved: boolean
     <Dialog open onOpenChange={(o) => !o && onClose(false)}>
       <DialogContent
         icon={FileText}
-        title={doc ? "Evrakı düzenle" : "Yeni evrak"}
+        title="Evrak ayarları"
+        description="Metin değişmez; yeni metin için yeni sürüm hazırlayın."
         footer={
           <>
             <Button variant="ghost" onClick={() => onClose(false)}>
@@ -509,152 +447,9 @@ function DocDialog({ doc, onClose }: { doc: Doc | null; onClose: (saved: boolean
           </>
         }
       >
-        <form className="flex flex-col gap-3" onSubmit={own(save)}>
-          <Field label="Başlık">
-            {(p) => (
-              <Input
-                {...p}
-                value={title}
-                maxLength={200}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            )}
-          </Field>
-          <Field label="Kategori (isteğe bağlı)">
-            {(p) => (
-              <>
-                <Input
-                  {...p}
-                  value={category}
-                  maxLength={60}
-                  list="library-categories"
-                  onChange={(e) => setCategory(e.target.value)}
-                />
-                <datalist id="library-categories">
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c} />
-                  ))}
-                </datalist>
-              </>
-            )}
-          </Field>
-          <Field label="Kısa açıklama (isteğe bağlı)">
-            {(p) => (
-              <Input
-                {...p}
-                value={description}
-                maxLength={1000}
-                onChange={(e) => setDescription(e.target.value)}
-              />
-            )}
-          </Field>
-          <Field label="Geçerlilik bitişi (isteğe bağlı)">
-            {(p) => (
-              <Input {...p} type="date" value={until} onChange={(e) => setUntil(e.target.value)} />
-            )}
-          </Field>
-          <AudiencePicker
-            audience={audience}
-            targets={targets}
-            onChange={(a, t) => {
-              setAudience(a);
-              setTargets(t);
-            }}
-          />
-          <label className="flex items-center gap-3 text-sm">
-            <Switch checked={ack} onCheckedChange={setAck} />
-            Görenlerden “okudum, onayladım” iste
-          </label>
-          {!doc && (
-            <Field label="PDF dosyası (en fazla 10 MB)">
-              {(p) => (
-                <input
-                  id={p.id}
-                  type="file"
-                  accept="application/pdf"
-                  className="text-sm"
-                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                />
-              )}
-            </Field>
-          )}
+        <form className="flex flex-col gap-4" onSubmit={own(save)}>
+          <SettingsFields value={value} onChange={setValue} withTitle />
         </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function VersionDialog({ doc, onClose }: { doc: Doc; onClose: (saved: boolean) => void }) {
-  const panel = usePanel();
-  const [file, setFile] = useState<File | null>(null);
-  const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  async function save() {
-    const problem = pickProblem(file);
-    if (problem) return toast.error(problem);
-    setBusy(true);
-    const message = await uploadThen(panel.tenantId, file!, (path) =>
-      supabase.rpc("add_document_version", {
-        p_document_id: doc.id,
-        p_file_path: path,
-        p_file_name: file!.name.slice(0, 200),
-        p_size: file!.size,
-        p_note: note,
-      }),
-    );
-    setBusy(false);
-    if (message) return toast.error(message);
-    toast.success(
-      doc.requires_ack ? "Yeni sürüm yayında, yeniden onay istendi" : "Yeni sürüm yayında",
-    );
-    onClose(true);
-  }
-
-  return (
-    <Dialog open onOpenChange={(o) => !o && onClose(false)}>
-      <DialogContent
-        icon={Upload}
-        title="Yeni sürüm"
-        description={
-          doc.requires_ack
-            ? `${doc.title}: bu evrak onay istiyor, görenler yeni sürümü yeniden onaylar.`
-            : doc.title
-        }
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => onClose(false)}>
-              Vazgeç
-            </Button>
-            <Button onClick={() => void save()} disabled={busy}>
-              Yayınla
-            </Button>
-          </>
-        }
-      >
-        <div className="flex flex-col gap-3">
-          <Field label="PDF dosyası (en fazla 10 MB)">
-            {(p) => (
-              <input
-                id={p.id}
-                type="file"
-                accept="application/pdf"
-                className="text-sm"
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              />
-            )}
-          </Field>
-          <Field label="Ne değişti? (isteğe bağlı)">
-            {(p) => (
-              <Input
-                {...p}
-                value={note}
-                maxLength={300}
-                onChange={(e) => setNote(e.target.value)}
-              />
-            )}
-          </Field>
-        </div>
       </DialogContent>
     </Dialog>
   );
