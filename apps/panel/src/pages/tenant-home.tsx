@@ -64,6 +64,8 @@ import { Overview } from "./overview";
 import { PanelSearch } from "./panel-search";
 import { SupportBar, SupportEnded } from "./support-session";
 import { SetupPanel, useSetup } from "./setup-checklist";
+import { trialDaysLeft } from "./sales-hero";
+import { TrialNotice } from "./trial-notice";
 
 type NavEntry = {
   to: string;
@@ -286,12 +288,6 @@ function useTenantLogo(panel: PanelState) {
   }, [panel.tenantId, panel.revision]);
   return src;
 }
-
-/** 0 without a running trial. */
-const trialDaysLeft = (panel: PanelState) =>
-  panel.trialEndsAt
-    ? Math.max(0, Math.ceil((new Date(panel.trialEndsAt).getTime() - Date.now()) / 86_400_000))
-    : 0;
 
 /** The firm's package under its name. Only the owner can read the subscription. */
 function usePlanName(panel: PanelState) {
@@ -631,27 +627,6 @@ export function PanelLayout() {
         </SupportProvider>
       </ChatProvider>
     </PanelContext.Provider>
-  );
-}
-
-/** Last 7 days of the trial (doc §14.3): a notice on every page; the owner gets the billing link. */
-function TrialNotice({ panel }: { panel: PanelState }) {
-  const daysLeft = trialDaysLeft(panel);
-  if (daysLeft > 7 || daysLeft < 1) return null;
-  const when = daysLeft === 1 ? "bugün" : `${daysLeft} gün sonra`;
-  return (
-    <div className="mx-auto w-full max-w-[90rem] px-4 pt-5 sm:px-6">
-      <Alert tone="info">
-        Deneme süreniz {when} bitiyor. Sonrasında ekibiniz panele ve mobil uygulamaya giriş yapamaz.{" "}
-        {panel.isOwner ? (
-          <Link to={`/${panel.slug}/abonelik`} className="font-medium underline underline-offset-4">
-            Aboneliği başlatın
-          </Link>
-        ) : (
-          "Kesintisiz devam etmek için firma sahibinizin aboneliği başlatması gerekir."
-        )}
-      </Alert>
-    </div>
   );
 }
 
