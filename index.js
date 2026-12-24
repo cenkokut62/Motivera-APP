@@ -37177,6 +37177,28 @@ Teklifi incele: {{actionUrl}}`
 Bu de\u011Fi\u015Fiklikten haberiniz yoksa hello@motivera.app adresine yaz\u0131n.
 
 Paneli a\xE7: {{actionUrl}}`
+  },
+  tenant_assigned: {
+    name: "Firma sorumlulu\u011Fu verildi",
+    description: "Bir firma otomatik olarak ya da elle bir HQ \xE7al\u0131\u015Fan\u0131na verilince ona gider.",
+    placeholders: {
+      tenantName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
+      actionUrl: {
+        label: "Firman\u0131n HQ sayfas\u0131",
+        example: "https://hq.motivera.app/firmalar/1f0c?bolum=takip"
+      }
+    },
+    subject: "{{tenantName}} firmas\u0131n\u0131n sorumlusu sizsiniz",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Yeni bir firma size verildi</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba, {{tenantName}} firmas\u0131n\u0131n HQ sorumlusu art\u0131k sizsiniz. Firman\u0131n sayfas\u0131nda not ve takip g\xF6revi ekleyebilirsiniz.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Firmay\u0131 a\xE7</a>
+        </td></tr>`),
+    text: `Yeni bir firma size verildi
+
+Merhaba, {{tenantName}} firmas\u0131n\u0131n HQ sorumlusu art\u0131k sizsiniz. Firman\u0131n sayfas\u0131nda not ve takip g\xF6revi ekleyebilirsiniz.
+
+Firmay\u0131 a\xE7: {{actionUrl}}`
   }
 };
 var escapeHtml = (s) => s.replace(/[&<>"']/g, (c5) => `&#${c5.charCodeAt(0)};`);
@@ -38495,7 +38517,8 @@ var PAGES = {
   support_message: "destek",
   support_reply: "destek",
   owner_offer: "firma",
-  owner_changed: "firma"
+  owner_changed: "firma",
+  tenant_assigned: ""
 };
 var SMS_TEXT = {
   approval_requested: (r, url2) => `Motivera: ${r.subjectName ?? "Bir \xE7al\u0131\u015Fan"} i\xE7in "${r.flowName ?? "talep"}" onay\u0131n\u0131z\u0131 bekliyor. ${url2}`,
@@ -38522,6 +38545,13 @@ async function deliver(row, deps) {
         await deps.sendMail(row.toEmail, row.template, {
           tenantName: row.tenantName ?? "Firman\u0131z",
           actionUrl: url2
+        });
+        return { ok: true };
+      }
+      if (row.template === "tenant_assigned") {
+        await deps.sendMail(row.toEmail, "tenant_assigned", {
+          tenantName: row.tenantName ?? "Firma",
+          actionUrl: `${deps.hqUrl}/firmalar/${row.firmId}?bolum=takip`
         });
         return { ok: true };
       }
@@ -60112,7 +60142,8 @@ function createSupabaseOutboxBackend(url2, secretKey) {
             tenantName: r.data.tenant_name ?? ""
           }
         },
-        ...r.data?.tenant_name && { tenantName: r.data.tenant_name }
+        ...r.data?.tenant_name && { tenantName: r.data.tenant_name },
+        ...r.data?.firm_id && { firmId: r.data.firm_id }
       }));
     },
     async finish(id, error63, final) {
