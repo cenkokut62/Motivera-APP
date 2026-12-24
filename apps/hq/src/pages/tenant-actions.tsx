@@ -10,6 +10,7 @@ import {
   MessageSquareText,
   ShieldCheck,
   SlidersHorizontal,
+  UserRound,
 } from "@motivera/ui/icons";
 import {
   Alert,
@@ -46,7 +47,8 @@ type Status = Tenant["status"];
 
 /** One line of private.hq_tenant_timeline. */
 interface TimelineEvent {
-  kind: "created" | "status" | "owner" | "visit" | "note" | "task" | "ticket" | "solved";
+  kind:
+    "created" | "status" | "owner" | "assigned" | "visit" | "note" | "task" | "ticket" | "solved";
   at: string;
   by: string | null;
   text: string | null;
@@ -61,6 +63,7 @@ const KIND: Record<TimelineEvent["kind"], { title: string; icon: AnimatedIcon }>
   created: { title: "Firma kaydoldu", icon: House },
   status: { title: "Durum değişti", icon: SlidersHorizontal },
   owner: { title: "Firma sahibi değişti", icon: ShieldCheck },
+  assigned: { title: "HQ sorumlusu atandı", icon: UserRound },
   visit: { title: "Motivera firmanın paneline girdi", icon: LockKeyholeOpen },
   note: { title: "Ekip içi not", icon: MessageSquareText },
   task: { title: "Takip görevi tamamlandı", icon: CalendarCheck },

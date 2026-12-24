@@ -148,6 +148,10 @@ export const HQ_PERMISSIONS = {
     module: "support",
     label: "Destek kayıtlarını yanıtla ve ata (yeni kayıtlar bu yetkideki kişilere dağıtılır)",
   },
+  "hq.automations.manage": {
+    module: "automations",
+    label: "Otomasyonları yönet (yeni firmalara sorumlu atama)",
+  },
   "hq.system.view": { module: "system", label: "Sistem izlemeyi görüntüle" },
 } as const satisfies Record<string, { module: string; label: string }>;
 
@@ -161,5 +165,6 @@ export const HQ_MODULE_LABELS: Record<string, string> = {
   email_templates: "E-posta şablonları",
   mobile: "Mobil uygulama",
   support: "Destek",
+  automations: "Otomasyon",
   system: "Sistem",
 };

@@ -79,7 +79,7 @@ select is(public.hq_my_tenant_tasks(), '[]'::jsonb, 'then it leaves the own list
 select is(pg_temp.care('{support,open}') || '/' || pg_temp.care('{support,rating}') || '/' || pg_temp.care('{support,answer}'), '1/4.0/600',
   'the tickets are summed up');
 select is((select array_agg(distinct x ->> 'kind' order by x ->> 'kind') from jsonb_array_elements(public.hq_tenant_timeline(pg_temp.tid('tc-test-a'))) x),
-  '{created,note,task,ticket}'::text[], 'the timeline holds them all');
+  '{assigned,created,note,task,ticket}'::text[], 'the timeline holds them all');
 select throws_ok(pg_temp.call(format('hq_save_tenant_note(%L, %L, %L, false)', pg_temp.tid('tc-test-b'), pg_temp.care('{notes,0,id}'), 'x')),
   'P0002', null, 'a note is not reached through another firm');
 
