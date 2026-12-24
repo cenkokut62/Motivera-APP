@@ -275,7 +275,7 @@ begin
   if not exists (select 1 from public.tenant_subscriptions s where s.tenant_id = t.id and s.provider = 'transfer') then
     return;
   end if;
-  o := jsonb_populate_record(null::public.tenant_subscriptions, y.before -> 'subscription');
+  o := jsonb_populate_record(null::public.tenant_subscriptions, nullif(y.before -> 'subscription', 'null'));
   if o.tenant_id is null then
     delete from public.tenant_subscriptions where tenant_id = t.id;
   else
@@ -296,6 +296,24 @@ begin
 end
 $$;
 
+-- Leave, advance and expense run on the approval flows (see plans_features_needs): an extra one never outlasts them.
+create function private.check_extra_needs(p_tenant_id uuid, p_features text[])
+returns void
+language plpgsql stable security definer set search_path = ''
+as $$
+begin
+  if exists (select 1 from private.tenant_extra_features x
+    where x.tenant_id = p_tenant_id and x.feature = any (p_features) and x.feature in ('leave', 'advance', 'expense')
+      and (x.ends_at is null or x.ends_at > now())
+      and not exists (select 1 from private.tenant_extra_features f where f.tenant_id = x.tenant_id and f.feature = 'flows'
+        and coalesce(f.ends_at, 'infinity') >= coalesce(x.ends_at, 'infinity'))
+      and exists (select 1 from public.tenant_subscriptions s join public.plans p on p.id = s.plan_id
+        where s.tenant_id = x.tenant_id and s.status in ('active', 'trialing', 'past_due') and not 'flows' = any (p.features))) then
+    raise exception 'needs flows' using errcode = '23514';
+  end if;
+end
+$$;
+
 create function private.hq_open_features(p_tenant_id uuid, p_features text[], p_until date, p_reason text)
 returns void
 language plpgsql security definer set search_path = ''
@@ -312,6 +330,7 @@ begin
   select t.id, f, btrim(p_reason), private.day_end(p_until), (select auth.uid()) from (select distinct unnest(p_features)) u (f)
   on conflict (tenant_id, feature) do update set reason = excluded.reason, ends_at = excluded.ends_at,
     created_by = excluded.created_by, created_at = excluded.created_at;
+  perform private.check_extra_needs(t.id, p_features);
   perform private.log_billing(t, p_reason, jsonb_build_object('type', 'open', 'features', p_features, 'until', p_until));
 end
 $$;
@@ -329,6 +348,9 @@ begin
   select array_agg(g.feature) into v_closed from gone g;
   if v_closed is null then
     raise exception 'not open' using errcode = 'P0002';
+  end if;
+  if 'flows' = any (v_closed) then
+    perform private.check_extra_needs(t.id, array['leave', 'advance', 'expense']);
   end if;
   perform private.log_billing(t, p_reason, jsonb_build_object('type', 'close', 'features', v_closed));
 end
@@ -358,7 +380,7 @@ returns void language sql security invoker set search_path = ''
 as $$ select private.hq_close_features(p_tenant_id, p_features, p_reason) $$;
 
 revoke all on function private.day_end(date), private.billing_tenant(uuid, text), private.log_billing(public.tenants, text, jsonb),
-  private.transfer_from(uuid), private.hq_tenant_billing(uuid),
+  private.transfer_from(uuid), private.check_extra_needs(uuid, text[]), private.hq_tenant_billing(uuid),
   private.hq_record_transfer(uuid, uuid, int, text, date, date, bigint, date, text),
   private.hq_edit_transfer(uuid, uuid, int, date, text), private.hq_end_transfer(uuid, boolean, text),
   private.hq_void_transfer(uuid, text), private.hq_open_features(uuid, text[], date, text), private.hq_close_features(uuid, text[], text),
@@ -597,6 +619,8 @@ as $$
   select p_feature is null or exists (
     select 1 from private.tenant_extra_features x
     where x.tenant_id = p_tenant_id and x.feature = p_feature and (x.ends_at is null or x.ends_at > now())
+      -- A later package without the flows leaves these nothing to run on.
+      and (p_feature not in ('leave', 'advance', 'expense') or private.tenant_has_feature(p_tenant_id, 'flows'))
   ) or not exists (
     select 1
     from public.tenant_subscriptions s
@@ -688,6 +712,7 @@ begin
 
   -- Paid amounts and dates stay with the subscription; free text and the copy of the old row go.
   update private.transfer_payments set note = null, void_reason = null, before = null where tenant_id = p_tenant_id;
+  update public.tenant_lifecycle_events set reason = 'Anonimleştirildi' where tenant_id = p_tenant_id and event = 'billing';
 
   -- Last: the changes above were audited with their old contents.
   update public.audit_log set old_data = null, new_data = null

@@ -81,6 +81,8 @@ const ERRORS: Record<string, string> = {
   "42501": "Bu işlem için yetkiniz yok.",
   "22023":
     "Girilen bilgilerden biri kabul edilmedi. Tarihleri, çalışan sayısını ve gerekçeyi kontrol edin.",
+  "23514":
+    "İzin, avans ve masraf, talep ve onay akışları olmadan çalışmaz. Akışlar en az onlar kadar açık kalmalı.",
   "40001": "Dönem bu arada değişmiş. Pencereyi kapatıp tekrar açın.",
   "55000": "Abonelik bu arada değişmiş. Sayfayı yenileyip tekrar deneyin.",
 };

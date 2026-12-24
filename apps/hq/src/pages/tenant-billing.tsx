@@ -432,7 +432,17 @@ function Modules({ tenant, billing, canManage }: PartProps) {
                   size="sm"
                   variant="ghost"
                   aria-label={`${m.label}: ek modülü kapat`}
-                  onClick={() => setClosing(own)}
+                  onClick={() =>
+                    // Closing the flows closes the extra modules that run on them.
+                    setClosing([
+                      ...own,
+                      ...billing.extras
+                        .map((x) => x.feature)
+                        .filter(
+                          (f) => !own.includes(f) && featureNeeds(f).some((n) => own.includes(n)),
+                        ),
+                    ])
+                  }
                 >
                   Kapat
                 </Button>

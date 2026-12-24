@@ -132,6 +132,8 @@ export function BillingPage() {
     (sub.status === "past_due" ||
       !sub.periodEnd ||
       new Date(sub.periodEnd).getTime() - Date.now() < 14 * 86_400_000);
+  // Paid, and the webhook has not arrived: no second payment on a running transfer.
+  const paid = params.get("odeme") === "tamam" && (!live || canSwitch);
   return (
     <Page
       title="Abonelik"
@@ -141,7 +143,7 @@ export function BillingPage() {
           : "Ücret, çıkışı yapılmamış her çalışan için aylık veya yıllık alınır. Kart ödemeleri Polar üzerinden güvenle işlenir; kart bilgileriniz Motivera'ya ulaşmaz."
       }
     >
-      {params.get("odeme") === "tamam" && !live && (
+      {paid && (
         <Alert tone="success" title="Ödemeniz alındı">
           Onay birkaç saniye içinde burada görünecek.
         </Alert>
@@ -153,13 +155,18 @@ export function BillingPage() {
         ) : (
           <CurrentSubscription sub={sub} />
         ))}
-      {canSwitch && (
+      {canSwitch && !paid && (
         <Alert tone="info" title="Kartla da ödeyebilirsiniz">
-          Kart aboneliği ödediğiniz gün başlar ve havale aboneliğinizin yerine geçer.
+          Kart aboneliği ödediğiniz gün başlar ve havale aboneliğinizin yerine geçer. Havaleyle
+          ödediğiniz dönemden kalan günler karta aktarılmaz.
         </Alert>
       )}
-      {sub !== undefined && (!live || canSwitch) && plans && (
-        <PlanPicker plans={plans} onPaid={() => setParams({ odeme: "tamam" })} />
+      {sub !== undefined && (!live || canSwitch) && !(canSwitch && paid) && plans && (
+        <PlanPicker
+          plans={plans}
+          seats={canSwitch ? sub.seats : undefined}
+          onPaid={() => setParams({ odeme: "tamam" })}
+        />
       )}
     </Page>
   );
@@ -287,13 +294,22 @@ function LegalLink({ slug, children }: { slug: string; children: ReactNode }) {
   );
 }
 
-function PlanPicker({ plans, onPaid }: { plans: Plan[]; onPaid: () => void }) {
+function PlanPicker({
+  plans,
+  seats: current = 1,
+  onPaid,
+}: {
+  plans: Plan[];
+  /** The headcount paid for until now. */
+  seats?: number;
+  onPaid: () => void;
+}) {
   const { slug, email } = usePanel();
   const [interval, setInterval] = useState<"month" | "year">("month");
   const first = plans.find((p) => p.isFeatured) ?? plans[0];
   const [planId, setPlanId] = useState(first?.id ?? "");
   const plan = plans.find((p) => p.id === planId);
-  const [seats, setSeats] = useState(String(first?.minSeats ?? 1));
+  const [seats, setSeats] = useState(String(Math.max(first?.minSeats ?? 1, current)));
   const [billingEmail, setBillingEmail] = useState(email);
   const [errors, setErrors] = useState<{
     seats?: string;

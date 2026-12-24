@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(46);
+select plan(55);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000076a0', 'hb-owner@example.invalid'),
@@ -22,9 +22,11 @@ insert into public.hq_role_assignments (user_id, role_id) values
 
 select create_tenant_with_owner('Havale A', 'hb-a', '00000000-0000-4000-a000-0000000076a0');
 select create_tenant_with_owner('Havale B', 'hb-b', '00000000-0000-4000-a000-0000000076a0');
+select create_tenant_with_owner('Havale C', 'hb-c', '00000000-0000-4000-a000-0000000076a0');
 insert into public.plans (id, name, monthly_price, yearly_price, min_seats, features, polar_monthly_product_id, polar_yearly_product_id)
 values ('30000000-0000-4000-a000-000000000761', 'Test Başlangıç', 5000, 50000, 5, '{flows,leave}', 'hb-m', 'hb-y'),
-  ('30000000-0000-4000-a000-000000000762', 'Test Tam', 9000, 90000, 1, '{flows,leave,chat,reports}', 'hb-m2', 'hb-y2');
+  ('30000000-0000-4000-a000-000000000762', 'Test Tam', 9000, 90000, 1, '{flows,leave,chat,reports}', 'hb-m2', 'hb-y2'),
+  ('30000000-0000-4000-a000-000000000763', 'Test Akışsız', 3000, 30000, 1, '{chat}', 'hb-m3', 'hb-y3');
 
 create function pg_temp.as_user(uid text) returns void language sql as $$
   select set_config('request.jwt.claims', jsonb_build_object('sub', '00000000-0000-4000-a000-0000000076' || uid,
@@ -152,6 +154,37 @@ select is(public.hq_tenant_billing(pg_temp.tid('hb-b')) -> 'extras', '[]'::jsonb
 select is((select array_agg(distinct x #>> '{data,type}' order by x #>> '{data,type}')
   from jsonb_array_elements(public.hq_tenant_timeline(pg_temp.tid('hb-a')) || public.hq_tenant_timeline(pg_temp.tid('hb-b'))) x
   where x ->> 'kind' = 'billing'), '{close,edit,end,open,resume,transfer,void}'::text[], 'the timeline tells it all');
+
+-- The first payment of a firm is taken back: it is a trial firm again.
+select pg_temp.pay('hb-c', 0, 30, 10, '30000000-0000-4000-a000-000000000763');
+select lives_ok($$select public.hq_void_transfer((public.hq_tenant_billing(pg_temp.tid('hb-c')) #>> '{payments,0,id}')::uuid, 'Yanlış firma')$$,
+  'a first payment is taken back');
+select is(pg_temp.state('hb-c'), 'trial/none', 'the firm is on trial again');
+
+-- Leave runs on the approval flows.
+select pg_temp.pay('hb-c', 0, 30, 10, '30000000-0000-4000-a000-000000000763');
+select throws_ok($$select public.hq_open_features(pg_temp.tid('hb-c'), '{leave}', null, 'Deneme')$$, '23514', null, 'leave needs the flows');
+select lives_ok($$select public.hq_open_features(pg_temp.tid('hb-c'), '{flows,leave}', pg_temp.day(10), 'Deneme')$$, 'with them it opens');
+select throws_ok($$select public.hq_open_features(pg_temp.tid('hb-c'), '{leave}', pg_temp.day(20), 'Deneme')$$, '23514', null, 'but not for longer');
+select throws_ok($$select public.hq_close_features(pg_temp.tid('hb-c'), '{flows}', 'Bitti')$$, '23514', null, 'the flows do not close alone');
+select lives_ok($$select public.hq_close_features(pg_temp.tid('hb-c'), '{flows,leave}', 'Bitti')$$, 'both close together');
+
+-- Anonymization keeps amounts, not what people wrote.
+select public.hq_open_features(pg_temp.tid('hb-c'), '{reports}', null, 'Ayşe Hanım istedi');
+reset role;
+insert into public.hq_role_permissions values ('20000000-0000-4000-a000-0000000076c2', 'hq.tenants.manage');
+update public.tenant_subscriptions set status = 'unpaid' where tenant_id = pg_temp.tid('hb-c');
+update public.tenants set status = 'anonymization_ready' where slug = 'hb-c';
+create temp table firm_c as select id from public.tenants where slug = 'hb-c';
+grant select on firm_c to authenticated;
+set local role authenticated;
+select pg_temp.as_user('c2');
+select public.hq_anonymize_tenant((select id from firm_c), 'Havale C', 'Saklama süresi doldu');
+reset role;
+select ok(not exists (select 1 from public.tenant_lifecycle_events where tenant_id = (select id from firm_c) and event = 'billing'
+  and reason <> 'Anonimleştirildi'), 'billing reasons are gone');
+select ok((select count(*) = 2 and bool_and(amount > 0 and note is null and void_reason is null and before is null)
+  from private.transfer_payments where tenant_id = (select id from firm_c)), 'payments keep the amount only');
 
 select * from finish();
 rollback;
