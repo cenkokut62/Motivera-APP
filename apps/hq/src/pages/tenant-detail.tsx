@@ -31,6 +31,7 @@ import {
 } from "@motivera/ui/tenant-profile";
 import {
   ArrowLeft,
+  ChartColumn,
   CircleUserRound,
   ClipboardList,
   CreditCard,
@@ -52,6 +53,7 @@ import { supabase } from "../lib/supabase";
 import { linkClass } from "../lib/ui";
 import { SupportAccessCard } from "./support-access";
 import { StatusButton, TenantActions, TenantHistory } from "./tenant-actions";
+import { HealthBlock, TenantUsage } from "./tenant-usage";
 import { DAY, PANEL_HOST, STATUS, type Tenant, loadTenants } from "./tenants";
 
 /** Polar states after which nothing is paid any more. */
@@ -328,7 +330,7 @@ function Summary({ tenant, profile, subscription: sub }: Data) {
   );
 }
 
-const TABS = ["genel", "bilgiler", "destek", "gecmis"] as const;
+const TABS = ["genel", "kullanim", "bilgiler", "destek", "gecmis"] as const;
 
 /** The open section stays in the address (?bolum=), so a link and the back button keep it. */
 function Sections(data: Data) {
@@ -337,7 +339,14 @@ function Sections(data: Data) {
   const { state } = useLocation();
   // A locked firm's panel lets nobody in; an anonymized one has no profile.
   const live = tenant.status === "trial" || tenant.status === "active";
-  const tabs = TABS.filter((t) => (t === "destek" ? live : t === "bilgiler" ? profile : true));
+  const shown: Record<(typeof TABS)[number], boolean> = {
+    genel: true,
+    kullanim: tenant.status !== "anonymized",
+    bilgiler: Boolean(profile),
+    destek: live,
+    gecmis: true,
+  };
+  const tabs = TABS.filter((t) => shown[t]);
   const tab = tabs.find((t) => t === query.get("bolum")) ?? "genel";
   return (
     <Tabs
@@ -348,6 +357,11 @@ function Sections(data: Data) {
         <TabsTrigger value="genel" icon={<LayoutDashboard />}>
           Genel
         </TabsTrigger>
+        {tenant.status !== "anonymized" && (
+          <TabsTrigger value="kullanim" icon={<ChartColumn />}>
+            Kullanım
+          </TabsTrigger>
+        )}
         {profile && (
           <TabsTrigger value="bilgiler" icon={<House />}>
             Firma bilgileri
@@ -362,8 +376,12 @@ function Sections(data: Data) {
           Durum geçmişi
         </TabsTrigger>
       </TabsList>
-      <TabsContent value="genel">
+      <TabsContent value="genel" className="flex flex-col gap-4">
+        <HealthBlock tenant={tenant} />
         <General {...data} />
+      </TabsContent>
+      <TabsContent value="kullanim">
+        <TenantUsage tenantId={tenant.id} />
       </TabsContent>
       {profile && (
         <TabsContent value="bilgiler" className="flex flex-col gap-4">

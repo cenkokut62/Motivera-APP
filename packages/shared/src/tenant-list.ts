@@ -6,7 +6,66 @@ export interface TenantListRow {
   subscription: string | null;
   setupDone: number;
   setupTotal: number;
+  health: string | null;
 }
+
+type HealthTone = "success" | "warning" | "danger";
+/** private.tenant_health decides the level and the reasons; the texts are here. */
+export const HEALTH_LEVEL: Record<string, { label: string; tone: HealthTone }> = {
+  good: { label: "İyi", tone: "success" },
+  watch: { label: "Dikkat", tone: "warning" },
+  risk: { label: "Riskli", tone: "danger" },
+};
+export const HEALTH_REASONS: Record<
+  string,
+  { level: "risk" | "watch"; label: string; detail: string }
+> = {
+  locked: {
+    level: "risk",
+    label: "Hesap kilitli",
+    detail: "Çalışanlar giremiyor, yalnızca firma sahibi ödeme için girebilir.",
+  },
+  past_due: {
+    level: "risk",
+    label: "Ödeme alınamadı",
+    detail: "Kart ya da ödeme yöntemi reddedildi.",
+  },
+  canceling: {
+    level: "risk",
+    label: "Abonelik iptal edildi",
+    detail: "Dönem sonunda sona erecek.",
+  },
+  idle_14: {
+    level: "risk",
+    label: "14 gündür kullanılmıyor",
+    detail: "Bu sürede kimse girmedi ve işlem yapmadı.",
+  },
+  idle_7: {
+    level: "watch",
+    label: "7 gündür kullanılmıyor",
+    detail: "14 gün olursa riskli sayılır.",
+  },
+  trial_ending: {
+    level: "watch",
+    label: "Deneme bitiyor",
+    detail: "7 günden az kaldı, sonra hesap kilitlenir.",
+  },
+  setup_open: {
+    level: "watch",
+    label: "Kurulum yarım",
+    detail: "Kayıttan bu yana 7 günden fazla geçti.",
+  },
+  flows_stuck: {
+    level: "watch",
+    label: "Takılan akış var",
+    detail: "Ayrıntısı Kullanım bölümünde.",
+  },
+  messages_stuck: {
+    level: "watch",
+    label: "Gönderilemeyen bildirim var",
+    detail: "Ayrıntısı Kullanım bölümünde.",
+  },
+};
 
 const WEEK = 7 * 86_400_000;
 
@@ -16,6 +75,7 @@ export const TENANT_VIEWS: Record<
   { label: string; match: (t: TenantListRow, now: number) => boolean }
 > = {
   tumu: { label: "Tümü", match: () => true },
+  riskli: { label: "Riskli", match: (t) => t.health === "risk" },
   "deneme-bitiyor": {
     label: "Denemesi bitiyor",
     match: (t, now) =>

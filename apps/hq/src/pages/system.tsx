@@ -49,17 +49,18 @@ interface Worker extends Job {
   } | null;
 }
 interface Stuck {
-  tenant_id: string;
-  tenant_name: string;
+  /** Missing on the page of the firm itself. */
+  tenant_id?: string;
+  tenant_name?: string;
   n: number;
   at: string;
 }
-interface Message extends Stuck {
+export interface Message extends Stuck {
   channel: string;
   template: string;
   code?: string;
 }
-interface Flow extends Stuck {
+export interface Flow extends Stuck {
   flow: string;
 }
 interface System {
@@ -225,28 +226,7 @@ export function SystemPage() {
                 />
               </Block>
             )}
-            <StuckList
-              title="Gönderilemeyen bildirimler"
-              icon={MailWarning}
-              note="Son 7 gün"
-              rows={data.failed_messages}
-            >
-              {(m) => `${message(m)}: ${reason(m.code ?? "")}`}
-            </StuckList>
-            <StuckList title="Geciken bildirimler" icon={TimerReset} rows={data.late_messages}>
-              {message}
-            </StuckList>
-            <StuckList
-              title="Hata veren akışlar"
-              icon={TriangleAlert}
-              note="Son 7 gün"
-              rows={data.failed_flows}
-            >
-              {(f) => f.flow}
-            </StuckList>
-            <StuckList title="Geciken akış adımları" icon={Zap} rows={data.late_steps}>
-              {(f) => f.flow}
-            </StuckList>
+            <StuckLists data={data} />
             <Block title="Depolama" icon={HardDrive}>
               <Facts
                 rows={[
@@ -288,6 +268,40 @@ function JobBadge(p: {
   return p.last ? <Badge tone="success">Çalışıyor</Badge> : <Badge>Bekliyor</Badge>;
 }
 
+/** What did not go out or move on; nothing at all when everything did. */
+export function StuckLists({
+  data,
+}: {
+  data: Pick<System, "failed_messages" | "late_messages" | "failed_flows" | "late_steps">;
+}) {
+  return (
+    <>
+      <StuckList
+        title="Gönderilemeyen bildirimler"
+        icon={MailWarning}
+        note="Son 7 gün"
+        rows={data.failed_messages}
+      >
+        {(m) => `${message(m)}: ${reason(m.code ?? "")}`}
+      </StuckList>
+      <StuckList title="Geciken bildirimler" icon={TimerReset} rows={data.late_messages}>
+        {message}
+      </StuckList>
+      <StuckList
+        title="Hata veren akışlar"
+        icon={TriangleAlert}
+        note="Son 7 gün"
+        rows={data.failed_flows}
+      >
+        {(f) => f.flow}
+      </StuckList>
+      <StuckList title="Geciken akış adımları" icon={Zap} rows={data.late_steps}>
+        {(f) => f.flow}
+      </StuckList>
+    </>
+  );
+}
+
 function StuckList<T extends Stuck>({
   title,
   icon,
@@ -309,13 +323,14 @@ function StuckList<T extends Stuck>({
         {rows.map((r, i) => (
           <li key={i} className="flex items-start justify-between gap-4 px-2.5 py-2.5 text-sm">
             <span className="min-w-0">
-              {openFirm ? (
-                <Link to={`/firmalar/${r.tenant_id}`} className={linkClass}>
-                  {r.tenant_name}
-                </Link>
-              ) : (
-                <span className="font-medium">{r.tenant_name}</span>
-              )}
+              {r.tenant_name &&
+                (openFirm ? (
+                  <Link to={`/firmalar/${r.tenant_id}`} className={linkClass}>
+                    {r.tenant_name}
+                  </Link>
+                ) : (
+                  <span className="font-medium">{r.tenant_name}</span>
+                ))}
               <span className="block text-foreground-muted">{children(r)}</span>
               <span className="block text-xs text-foreground-muted">{ago(r.at)}</span>
             </span>

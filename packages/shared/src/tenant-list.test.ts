@@ -8,6 +8,7 @@ const firm = {
   subscription: null,
   setupDone: 2,
   setupTotal: 6,
+  health: "watch",
 };
 const views = (t: typeof firm | object) =>
   Object.keys(TENANT_VIEWS).filter((k) => TENANT_VIEWS[k]!.match({ ...firm, ...t }, now));
@@ -19,7 +20,7 @@ it("puts a firm in the views that call for action", () => {
     "tumu",
     "odeme-alinamadi",
   ]);
-  expect(views({ status: "locked" })).toEqual(["tumu", "kilitli"]);
+  expect(views({ status: "locked", health: "risk" })).toEqual(["tumu", "riskli", "kilitli"]);
   expect(views({ status: "anonymization_ready" })).toEqual(["tumu", "anonimlestirme"]);
   expect(views({ status: "anonymized", subscription: "past_due" })).toEqual(["tumu"]);
 });

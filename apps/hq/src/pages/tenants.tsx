@@ -1,5 +1,7 @@
 import {
   type FilterParams,
+  HEALTH_LEVEL,
+  HEALTH_REASONS,
   SECTORS,
   SUBSCRIPTION_STATUS,
   TENANT_VIEWS,
@@ -35,6 +37,7 @@ import {
   Hourglass,
   House,
   Lock,
+  TriangleAlert,
 } from "@motivera/ui/icons";
 import { TenantLogo } from "@motivera/ui/tenant-profile";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -67,6 +70,10 @@ export interface Tenant {
   /** Kuruş a month at today's package price; null when nothing is paid. */
   monthly: number | null;
   lastActivityAt: string | null;
+  /** Key of HEALTH_LEVEL; null for an anonymized firm. */
+  health: string | null;
+  /** Keys of HEALTH_REASONS, worst first. */
+  healthReasons: string[];
   /** null: no permission for support tickets. */
   openTickets: number | null;
   logoPath: string | null;
@@ -123,6 +130,8 @@ interface TenantRow {
   subscription: string | null;
   monthly: number | null;
   last_activity_at: string | null;
+  health: string | null;
+  health_reasons: string[];
   open_tickets: number | null;
 }
 
@@ -146,6 +155,8 @@ export async function loadTenants(id?: string): Promise<Tenant[]> {
     subscription: t.subscription,
     monthly: t.monthly,
     lastActivityAt: t.last_activity_at,
+    health: t.health,
+    healthReasons: t.health_reasons,
     openTickets: t.open_tickets,
     logoPath: t.logo_path,
     setupDone: t.setup_done,
@@ -170,6 +181,7 @@ async function loadLogos(tenants: Tenant[]): Promise<Map<string, string>> {
 
 const VIEW_ICONS: Record<string, ReactNode> = {
   tumu: <House />,
+  riskli: <TriangleAlert />,
   "deneme-bitiyor": <Hourglass />,
   "odeme-alinamadi": <CreditCard />,
   "kurulum-yarim": <ClipboardList />,
@@ -177,6 +189,7 @@ const VIEW_ICONS: Record<string, ReactNode> = {
   anonimlestirme: <EyeOff />,
 };
 const EMPTY_VIEW: Record<string, string> = {
+  riskli: "Riskli firma yok.",
   "deneme-bitiyor": "Önümüzdeki 7 gün içinde denemesi biten firma yok.",
   "odeme-alinamadi": "Ödemesi alınamayan abonelik yok.",
   "kurulum-yarim": "Denemedeki ve aktif firmaların hepsi kurulumu bitirdi.",
@@ -185,6 +198,7 @@ const EMPTY_VIEW: Record<string, string> = {
 };
 const FILTER_PARAMS: FilterParams = {
   durum: { column: "status" },
+  saglik: { column: "health" },
   paket: { column: "plan" },
   sektor: { column: "sector" },
   eposta: { column: "emailKind" },
@@ -284,6 +298,15 @@ export function TenantsPage() {
         header: "Durum",
         filterFn: facetFilter,
         cell: ({ row }) => <StatusCell tenant={row.original} />,
+      }),
+      h.accessor((t) => t.health ?? "none", {
+        id: "health",
+        header: "Sağlık",
+        filterFn: facetFilter,
+        // Worst first when sorted down.
+        sortFn: (a, b) => healthRank(a.original) - healthRank(b.original),
+        sortDescFirst: true,
+        cell: ({ row }) => <HealthCell tenant={row.original} />,
       }),
       h.accessor(planKey, {
         id: "plan",
@@ -433,6 +456,7 @@ export function TenantsPage() {
         .sort((a, b) => a.label.localeCompare(b.label, "tr-TR"));
     return [
       { column: "status", title: "Durum", options: STATUS_OPTIONS },
+      { column: "health", title: "Sağlık", options: HEALTH_OPTIONS },
       {
         column: "plan",
         title: "Paket",
@@ -585,6 +609,8 @@ const CSV_HEADER = [
   "Aylık gelir (TL)",
   "Çalışan",
   "Panel yetkilisi",
+  "Sağlık",
+  "Sağlık nedeni",
   "Son hareket",
   "Açık destek kaydı",
   "Kurulum",
@@ -616,6 +642,8 @@ function CsvButton({ rows }: { rows: Tenant[] }) {
         t.monthly === null ? "" : tlText(t.monthly),
         t.employees,
         t.members,
+        t.health ? (HEALTH_LEVEL[t.health]?.label ?? "") : "",
+        t.healthReasons.map((r) => HEALTH_REASONS[r]?.label ?? r).join(", "),
         csvDay(t.lastActivityAt),
         t.openTickets,
         `${t.setupDone} / ${t.setupTotal}`,
@@ -664,6 +692,32 @@ const SEARCH = {
   text: (t: Tenant) => `${t.name} ${t.slug} ${t.ownerName} ${t.ownerEmail}`,
 };
 const STATUS_OPTIONS = Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label }));
+
+const HEALTH_OPTIONS = Object.entries(HEALTH_LEVEL).map(([value, l]) => ({
+  value,
+  label: l.label,
+}));
+const healthRank = (t: Tenant) => ["good", "watch", "risk"].indexOf(t.health ?? "");
+
+/** The level and its first reason; the firm page lists them all. */
+function HealthCell({ tenant }: { tenant: Tenant }) {
+  const level = tenant.health && HEALTH_LEVEL[tenant.health];
+  if (!level) return <Muted value={null} />;
+  const [first, ...rest] = tenant.healthReasons.map((r) => HEALTH_REASONS[r]?.label ?? r);
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <Badge tone={level.tone} dot>
+        {level.label}
+      </Badge>
+      {first && (
+        <span className="text-[0.75rem] whitespace-nowrap text-foreground-muted">
+          {first}
+          {rest.length > 0 && ` +${rest.length}`}
+        </span>
+      )}
+    </div>
+  );
+}
 
 function StatusCell({ tenant }: { tenant: Tenant }) {
   const s = STATUS[tenant.status];
