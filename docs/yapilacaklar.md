@@ -35,6 +35,15 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 1. Destek kaydı, otomatik atama, anlık yazışma, HQ'dan yönetilen otomatik mesajlar ve "/" ile seçilen şablon yanıtlar (yapıldı). Otomatik mesajlar konuya ya da mesai saatine göre ayrılmaz. Çözülen kaydın kendiliğinden kapanması ve HQ destek raporu da yapıldı (2026-12-24, rapor örnek veriyle gezildi; canlı oturumda denenmedi). Kalanlar: bilgi tabanı, mobil. Liste en çok 500 kayıt getirir (önce devam edenler, sonra en yeniler); buna yaklaşınca sayfalanır.
 2. HQ'nun firma paneline girip müdahale etmesi (yapıldı; kurallar karar dokümanı §18). Destek kaydından "Erişim iste" ve "Panele gir", bütün firmaların girişlerinin tek listesi de yapıldı (2026-12-24, örnek veriyle gezildi; canlı oturumda denenmedi).
 
+**HQ Firmalar yol haritası** (2026-12-24; "karar" yazanlar başlamadan sorulur)
+1. Firma listesi: hazır görünümler, sütunlar, süzgeçler, CSV (yapıldı 2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda denenmedi; HQ sorumlusu sütunu 3. maddeyle gelir; `hq_setup_progress` artık kullanılmıyor, yeni HQ yayınlandıktan sonra silinebilir.
+2. Kullanım ve sağlık: kullanım bölümü ve 30 günlük grafik, modül kullanımı, kota, sağlık durumu (karar: ölçütler), gönderilemeyen bildirim ve takılan akışlar.
+3. Müşteri takibi: HQ sorumlusu, ekip içi not, etiket, takip görevi, tek zaman çizelgesi, firmanın destek kayıtları.
+4. Abonelik ve ödeme: Polar ödeme geçmişi, havaleyle ödeyene paket ve bitiş tarihi (karar), firmaya özel özellik, kota ya da indirim (karar), iptal nedeni.
+5. İletişim: firma sahibine şablonla e-posta, seçilen firmalara panel duyurusu, kurulum hatırlatması (karar).
+6. Toplu işlem ve hız: çoklu seçim, ⌘K ile işlem, anlık güncelleme, HQ'dan firma açma (karar).
+7. Güvenlik ve veri: firmanın yetkilileri ve son girişleri, ikinci deneme uyarısı, veri kopyası ve anonimleştirme takvimi.
+
 **4. Sıra: doğrula, koru ve satışa hazırlan**
 - Yeni yedek: son yedek 2026-12-14 tarihli, metinlerdeki 14 günlük sınır 2026-12-28'de dolar (sıra beklemez). Kullanıcı terminalde `pnpm db:backup` çalıştırır. Ardından geri yükleme denemesi.
 - "Doğrulanmamış" listesini oturumlu panelde ve gerçek cihazda gez; bulunan hatalar küçük PR'larla düzelir.

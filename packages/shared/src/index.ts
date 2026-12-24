@@ -14,3 +14,4 @@ export * from "./audit";
 export * from "./messages";
 export * from "./support";
 export * from "./search";
+export * from "./tenant-list";
