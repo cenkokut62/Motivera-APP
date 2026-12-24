@@ -71,7 +71,7 @@ function pdfProblem(f: File | null): string | null {
 async function publishFiles(
   tenantId: string,
   file: File,
-  source: DocSource | null,
+  source: Blob | null,
   register: (
     path: string,
     sourcePath: string | null,
@@ -85,8 +85,7 @@ async function publishFiles(
   if (up.error) return "Dosya yüklenemedi, tekrar deneyin";
   let message: string | null = null;
   if (source && sourcePath) {
-    const body = new Blob([JSON.stringify(source)], { type: "application/json" });
-    const saved = await library.upload(sourcePath, body, { contentType: "application/json" });
+    const saved = await library.upload(sourcePath, source, { contentType: "application/json" });
     if (saved.error) message = "Metin kaydedilemedi, tekrar deneyin";
   }
   if (!message) message = (await register(path, sourcePath)).error?.message ?? null;
@@ -240,33 +239,33 @@ function Publish({ doc, source, sourceLost }: Loaded) {
     let message: string | null;
     try {
       const pdf = await asFile();
+      const source: DocSource = { v: 1, letterhead, doc: text.doc };
+      const body =
+        mode === "write" ? new Blob([JSON.stringify(source)], { type: "application/json" }) : null;
+      // Pictures take a third more room in the kept text than in the PDF.
+      const bytes = Math.max(pdf.size, body?.size ?? 0);
       message =
-        pdf.size > DOC_MAX_BYTES
-          ? `PDF ${size(pdf.size)} oldu, en fazla 10 MB olabilir. Birkaç resmi küçültün ya da çıkarın.`
-          : await publishFiles(
-              panel.tenantId,
-              pdf,
-              mode === "write" ? { v: 1, letterhead, doc: text.doc } : null,
-              (path, sourcePath) => {
-                const files = {
-                  p_file_path: path,
-                  p_file_name: pdf.name.slice(-200),
-                  p_size: pdf.size,
-                  p_source_path: sourcePath,
-                };
-                return doc
-                  ? supabase.rpc("add_document_version", {
-                      p_document_id: doc.id,
-                      p_note: note,
-                      ...files,
-                    })
-                  : supabase.rpc("add_document", {
-                      p_tenant_id: panel.tenantId,
-                      ...settingsParams(settings),
-                      ...files,
-                    });
-              },
-            );
+        bytes > DOC_MAX_BYTES
+          ? `Evrak ${size(bytes)} oldu, en fazla 10 MB olabilir. Birkaç resmi küçültün ya da çıkarın.`
+          : await publishFiles(panel.tenantId, pdf, body, (path, sourcePath) => {
+              const files = {
+                p_file_path: path,
+                p_file_name: pdf.name.slice(-200),
+                p_size: pdf.size,
+                p_source_path: sourcePath,
+              };
+              return doc
+                ? supabase.rpc("add_document_version", {
+                    p_document_id: doc.id,
+                    p_note: note,
+                    ...files,
+                  })
+                : supabase.rpc("add_document", {
+                    p_tenant_id: panel.tenantId,
+                    ...settingsParams(settings),
+                    ...files,
+                  });
+            });
     } catch {
       message = "Evrak yayınlanamadı, tekrar deneyin";
     }

@@ -164,12 +164,15 @@ export function DocumentEditor({
       attributes: { "aria-label": "Evrak metni", role: "textbox", "aria-multiline": "true" },
       handlePaste: (_view, e) => {
         const files = pictures(e.clipboardData?.files);
-        // Word and Excel put a picture of the text next to the text itself.
-        if (!files.length || e.clipboardData?.types.includes("text/html")) return false;
+        // Word and Excel put a picture of the text next to the text; a copied web picture comes with bare HTML.
+        const html = e.clipboardData?.getData("text/html") ?? "";
+        const hasText = new DOMParser().parseFromString(html, "text/html").body.textContent?.trim();
+        if (!files.length || hasText) return false;
         if (live.current) void addPictures(live.current, files);
         return true;
       },
-      handleDrop: (view, e) => {
+      handleDrop: (view, e, _slice, moved) => {
+        if (moved) return false;
         const files = pictures(e.dataTransfer?.files);
         if (!files.length || !live.current) return false;
         const at = view.posAtCoords({ left: e.clientX, top: e.clientY })?.pos;
