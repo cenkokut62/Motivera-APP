@@ -95,6 +95,7 @@ const JOBS: Record<string, string> = {
   "support-auto-close": "Çözülen destek kayıtlarının kapanması",
   "hq-automations": "HQ otomasyon kuralları",
   "cron-history-cleanup": "Eski çalışma kayıtlarının silinmesi",
+  "setup-reminders": "Kurulum hatırlatmaları",
 };
 
 const CHANNEL: Record<string, string> = { email: "E-posta", sms: "SMS", push: "Mobil bildirim" };
