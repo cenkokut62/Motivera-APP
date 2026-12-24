@@ -1,6 +1,6 @@
-:HL["/_next/static/chunks/055z_yri6f7f1.css","style"]
+:HL["/_next/static/chunks/10faha5qi3b7x.css","style"]
 :HC["/",""]
 :HL["/motivera-logo-on-light.svg","image"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"islem-rehberi","h":96,"c":"$Q2"}]]
-0:{"b":"OP6gZjf6xOosnPm7Ja0Pi","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"tJl3gVNjCNqVWCWInDoSW","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
