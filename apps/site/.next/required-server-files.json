@@ -107,7 +107,7 @@
         "transform": "lodash/{{member}}"
       }
     },
-    "outputFileTracingRoot": "/private/tmp/claude-501/s/790090483634/scratchpad/backend-deploy",
+    "outputFileTracingRoot": "/private/tmp/claude-501/s/895341581647/scratchpad/release-192",
     "enablePrerenderSourceMaps": true,
     "cacheComponents": false,
     "cacheLife": {
@@ -347,13 +347,13 @@
       "@motivera/shared",
       "@motivera/ui"
     ],
-    "repoRoot": "/private/tmp/claude-501/s/790090483634/scratchpad/backend-deploy",
+    "repoRoot": "/private/tmp/claude-501/s/895341581647/scratchpad/release-192",
     "turbopack": {
-      "root": "/private/tmp/claude-501/s/790090483634/scratchpad/backend-deploy"
+      "root": "/private/tmp/claude-501/s/895341581647/scratchpad/release-192"
     },
     "distDirRoot": ".next"
   },
-  "appDir": "/private/tmp/claude-501/s/790090483634/scratchpad/backend-deploy/apps/site",
+  "appDir": "/private/tmp/claude-501/s/895341581647/scratchpad/release-192/apps/site",
   "relativeAppDir": "apps/site",
   "files": [
     ".next/package.json",
