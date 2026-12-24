@@ -54,6 +54,19 @@ export const checkoutSchema = z.object({
   acceptTerms: z.literal(true),
 });
 
+/** Change how many people a running card subscription covers (BFF POST /v1/tenants/:slug/billing/seats, owner only). */
+export const seatsSchema = z.object({
+  /** The count on the owner's screen: refused when it changed meanwhile. */
+  from: z.number().int(),
+  seats: checkoutSchema.shape.seats,
+});
+
+/** Roughly what more seats cost for the rest of a paid period, in kuruş (Polar counts by the second). */
+export function restOfPeriod(amount: number, start: string, end: string, now = Date.now()) {
+  const [a, b] = [new Date(start).getTime(), new Date(end).getTime()];
+  return b > a ? Math.round(amount * Math.min(Math.max((b - now) / (b - a), 0), 1)) : 0;
+}
+
 /** Yearly price from the monthly one and a discount in percent, both per employee, in kuruş. */
 export const yearlyFrom = (monthly: number, discount: number) =>
   Math.round(monthly * 12 * (1 - discount / 100));

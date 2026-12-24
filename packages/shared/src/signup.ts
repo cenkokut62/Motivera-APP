@@ -46,7 +46,7 @@ export const REFERRAL_SOURCES = {
 
 // Bump when the terms / KVKK notice text changes; stored with each signup (doc §17).
 // Must equal `version` in apps/site/content/legal/*.md (the site build fails otherwise).
-export const TERMS_VERSION = "1.6";
+export const TERMS_VERSION = "1.7";
 
 const keys = <T extends Record<string, string>>(o: T) =>
   Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];

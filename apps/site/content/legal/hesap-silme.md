@@ -1,7 +1,7 @@
 ---
 title: Hesap Silme
-version: 1.6
-updated: 23 Aralık 2026
+version: 1.7
+updated: 25 Aralık 2026
 ---
 
 Motivera mobil uygulamasını veya panelini kullanıyorsanız giriş hesabınızı kendiniz silebilirsiniz. Hizmeti Cera Bilgi ve İletişim Hizmetleri Limited Şirketi ("Motivera") sunar.

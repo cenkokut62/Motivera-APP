@@ -1,7 +1,7 @@
 ---
 title: Veri İşleme Sözleşmesi
-version: 1.6
-updated: 23 Aralık 2026
+version: 1.7
+updated: 25 Aralık 2026
 ---
 
 Bu sözleşme, Motivera hizmetini kullanan firma ("Firma") ile Cera Bilgi ve İletişim Hizmetleri Limited Şirketi ("Motivera") arasında, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") kapsamında Firma adına yapılan kişisel veri işleme faaliyetlerini düzenler. [Kullanım Koşulları](/kullanim-kosullari)'nın ayrılmaz parçasıdır ve Firma'nın kayıt sırasında Kullanım Koşulları'nı kabul etmesiyle yürürlüğe girer.

@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { type RatesBackend, refreshRates } from "../exchange-rates";
 import type { SendMail } from "../mail";
 import type { SendSms } from "../sms";
-import type { Polar } from "../polar";
+import { type Polar, growth } from "../polar";
 
 export interface TenantNotice {
   tenantId: string;
@@ -32,8 +32,10 @@ export interface LifecycleBackend extends RatesBackend {
   claim(): Promise<TenantNotice[]>;
   /** Gives a reminder back when sending failed, so the next run retries it. */
   release(n: TenantNotice): Promise<void>;
-  /** Subscriptions whose seat count differs from the active staff count (seat_drift). */
-  seatDrift(): Promise<{ tenantId: string; subscriptionId: string; seats: number }[]>;
+  /** Card subscriptions with fewer seats than active staff, and that staff count (seat_drift). */
+  seatDrift(): Promise<
+    { tenantId: string; subscriptionId: string; seats: number; interval: "month" | "year" }[]
+  >;
   /** Tells HQ "Sistem izleme" that a run finished (worker_ran). */
   ran(result: object): Promise<void>;
   /** Deletes Storage files of anonymized tenants (doc §14.3); returns how many. */
@@ -112,12 +114,12 @@ export function cronRoutes(
         await backend.release(n).catch(() => undefined);
       }
     }
-    // Active staff changed since the last run: Polar bills the new count (doc §15).
+    // More staff than paid for: the subscription grows by itself (doc §15). It never shrinks here.
     const seats = { updated: 0, failed: 0 };
     if (polar)
       for (const d of await backend.seatDrift()) {
         try {
-          await polar.updateSeats(d.subscriptionId, d.seats);
+          await polar.updateSeats(d.subscriptionId, d.seats, growth(d.interval));
           seats.updated++;
         } catch (err) {
           seats.failed++;

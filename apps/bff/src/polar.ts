@@ -20,6 +20,8 @@ export interface PolarSubscriptionData {
   current_period_end?: string | null;
   cancel_at_period_end?: boolean;
   discount_id?: string | null;
+  /** What starts with the next renewal. */
+  pending_update?: { seats?: number | null } | null;
   modified_at?: string | null;
   created_at?: string;
   metadata?: Record<string, unknown>;
@@ -57,11 +59,23 @@ export class PolarError extends Error {
   }
 }
 
+/**
+ * When a new seat count starts and is paid. prorate: now, the difference on the next invoice; invoice: now, the
+ * difference charged at once; next_period: from the next renewal; keep: the count stays, a scheduled one is dropped.
+ */
+export type SeatChange = "prorate" | "invoice" | "next_period" | "keep";
+
+/** More seats: on the next monthly invoice, but charged at once when that invoice is up to a year away. */
+export const growth = (interval: "month" | "year"): SeatChange =>
+  interval === "month" ? "prorate" : "invoice";
+
 export interface Polar {
   /** Checkout session URL (expires in 24 h). The tenant id becomes the Polar customer's external id. */
   createCheckout(c: {
     productId: string;
     seats: number;
+    /** The buyer can change the count on Polar's form, not below this. */
+    minSeats: number;
     tenantId: string;
     email: string;
     successUrl: string;
@@ -78,8 +92,16 @@ export interface Polar {
    * already known, so that customer may carry another tenant's external id or none.
    */
   portalUrl(subscriptionId: string, returnUrl: string): Promise<string>;
-  /** Sets the seat count of a seat-based subscription; proration follows the organization setting. */
-  updateSeats(subscriptionId: string, seats: number): Promise<void>;
+  /** Sets the seat count of a seat-based subscription. */
+  updateSeats(
+    subscriptionId: string,
+    seats: number,
+    change: SeatChange,
+  ): Promise<PolarSubscriptionData>;
+  /** What the subscription pays per seat (kuruş; its own price, not today's) and its paid period. */
+  seatPrice(
+    subscriptionId: string,
+  ): Promise<{ unitPrice: number | null; periodStart: string; periodEnd: string }>;
   /** Payments of the given subscriptions, newest first; the current one also tells why it fails or ends. */
   cardBilling(subscriptionIds: string[], currentId: string | null): Promise<CardBilling>;
   /** Ends the subscription after the paid period (true) or lets it go on (false). Never ends it at once. */
@@ -174,6 +196,7 @@ export function createPolar(
       const checkout = await call<{ url: string }>("POST", "/v1/checkouts/", {
         products: [c.productId],
         seats: c.seats,
+        min_seats: c.minSeats,
         external_customer_id: c.tenantId,
         customer_email: c.email,
         // Copied to the order and subscription: proof of the accepted sales contract version.
@@ -214,8 +237,26 @@ export function createPolar(
       return url.toString();
     },
 
-    async updateSeats(subscriptionId, seats) {
-      await call("PATCH", `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, { seats });
+    updateSeats(subscriptionId, seats, change) {
+      return call<PolarSubscriptionData>(
+        "PATCH",
+        `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`,
+        change === "keep" ? { pending_update: null } : { seats, proration_behavior: change },
+      );
+    },
+
+    async seatPrice(subscriptionId) {
+      const s = await call<{
+        current_period_start: string;
+        current_period_end: string;
+        prices: { amount_type: string; tiers?: { tiers: { unit_amount: number }[] } }[];
+      }>("GET", `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`);
+      const price = s.prices.find((p) => p.amount_type === "seat_based");
+      return {
+        unitPrice: price?.tiers?.tiers[0]?.unit_amount ?? null,
+        periodStart: s.current_period_start,
+        periodEnd: s.current_period_end,
+      };
     },
 
     async cardBilling(ids, currentId) {

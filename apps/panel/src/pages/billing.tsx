@@ -1,4 +1,4 @@
-import { CreditCard, Tag } from "@motivera/ui/icons";
+import { CreditCard, Tag, Users } from "@motivera/ui/icons";
 import {
   type CouponTerms,
   type PlanRecord,
@@ -6,6 +6,7 @@ import {
   couponFits,
   couponText,
   planFromRecord,
+  restOfPeriod,
   withCoupon,
 } from "@motivera/shared";
 import {
@@ -13,6 +14,7 @@ import {
   Badge,
   Button,
   Checkbox,
+  ConfirmDialog,
   Field,
   Input,
   Page,
@@ -21,11 +23,13 @@ import {
   formatKurus,
   Block,
   blockBodyClass,
+  toast,
 } from "@motivera/ui";
 import { type ReactNode, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { usePanel } from "../lib/panel";
-import { bffPost, supabase } from "../lib/supabase";
+import { BFF_URL, bffPost, supabase } from "../lib/supabase";
+import { type SeatUsage, loadSeatUsage } from "./seat-note";
 
 interface Subscription {
   /** transfer: HQ enters what arrives at the bank. */
@@ -33,6 +37,8 @@ interface Subscription {
   planName: string;
   interval: "month" | "year";
   seats: number;
+  /** Card: the smaller count that starts with the next renewal. */
+  nextSeats: number | null;
   status: string;
   periodEnd: string | null;
   cancelAtPeriodEnd: boolean;
@@ -80,27 +86,30 @@ export function BillingPage() {
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [sub, setSub] = useState<Subscription | null | undefined>();
   const [coupon, setCoupon] = useState<Coupon | null>(null);
+  const [usage, setUsage] = useState<SeatUsage | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (!panel.isOwner) return;
     let cancelled = false;
     void (async () => {
-      const [p, s, k] = await Promise.all([
+      const [p, s, k, u] = await Promise.all([
         // "*": this page must also open in the minutes between a deploy and its migration.
         supabase.from("plans").select("*").order("monthly_price"),
         supabase
           .from("tenant_subscriptions")
           .select(
-            "provider, billing_interval, seats, status, current_period_end, cancel_at_period_end, locks_at, plans(name)",
+            "provider, billing_interval, seats, next_seats, status, current_period_end, cancel_at_period_end, locks_at, plans(name)",
           )
           .eq("tenant_id", panel.tenantId)
           .maybeSingle(),
         supabase.rpc("my_coupon", { p_tenant_id: panel.tenantId }),
+        loadSeatUsage(panel.tenantId),
       ]);
       if (cancelled) return;
-      if (p.error || s.error || k.error) return setFailed(true);
+      if (p.error || s.error || k.error || u.error) return setFailed(true);
       setCoupon(k.data as Coupon | null);
+      setUsage(u.data as SeatUsage | null);
       setPlans(
         ((p.data ?? []) as PlanRecord[])
           .map(planFromRecord)
@@ -111,6 +120,7 @@ export function BillingPage() {
         locks_at: string | null;
         billing_interval: "month" | "year";
         seats: number;
+        next_seats: number | null;
         status: string;
         current_period_end: string | null;
         cancel_at_period_end: boolean;
@@ -123,6 +133,7 @@ export function BillingPage() {
           planName: row.plans?.name ?? "Paket",
           interval: row.billing_interval,
           seats: row.seats,
+          nextSeats: row.next_seats,
           status: row.status,
           periodEnd: row.current_period_end,
           cancelAtPeriodEnd: row.cancel_at_period_end,
@@ -159,8 +170,8 @@ export function BillingPage() {
       title="Abonelik"
       description={
         live && sub.provider === "transfer" && !canSwitch
-          ? "Ücret, çıkışı yapılmamış her çalışan için aylık veya yıllık alınır."
-          : "Ücret, çıkışı yapılmamış her çalışan için aylık veya yıllık alınır. Kart ödemeleri Polar üzerinden güvenle işlenir; kart bilgileriniz Motivera'ya ulaşmaz."
+          ? "Ücret, aboneliğinizdeki kişi sayısına göre aylık veya yıllık alınır; bu sayı personel sayınızdan az olamaz."
+          : "Ücret, aboneliğinizdeki kişi sayısına göre aylık veya yıllık alınır; bu sayı personel sayınızdan az olamaz. Kart ödemeleri Polar üzerinden güvenle işlenir; kart bilgileriniz Motivera'ya ulaşmaz."
       }
     >
       {paid && (
@@ -173,7 +184,7 @@ export function BillingPage() {
         (sub.provider === "transfer" ? (
           <TransferSubscription sub={sub} coupon={coupon} />
         ) : (
-          <CurrentSubscription sub={sub} coupon={coupon} />
+          <CurrentSubscription sub={sub} coupon={coupon} staff={usage?.staff ?? 1} />
         ))}
       {canSwitch && !paid && (
         <Alert tone="info" title="Kartla da ödeyebilirsiniz">
@@ -184,6 +195,7 @@ export function BillingPage() {
       {sub !== undefined && (!live || canSwitch) && !(canSwitch && paid) && plans && (
         <PlanPicker
           plans={plans}
+          staff={usage?.staff ?? 1}
           seats={canSwitch ? sub.seats : undefined}
           // Same rule as public.checkout_coupon: months partly used on transfers do not move to the card.
           coupon={
@@ -257,10 +269,20 @@ function TransferSubscription({ sub, coupon }: { sub: Subscription; coupon: Coup
   );
 }
 
-function CurrentSubscription({ sub, coupon }: { sub: Subscription; coupon: Coupon | null }) {
+function CurrentSubscription({
+  sub,
+  coupon,
+  staff,
+}: {
+  sub: Subscription;
+  coupon: Coupon | null;
+  staff: number;
+}) {
   const { slug } = usePanel();
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [alert, setAlert] = useState<string | null>(null);
+  const canEdit = ["active", "trialing"].includes(sub.status) && !sub.cancelAtPeriodEnd;
   const s = SUBSCRIPTION_STATUS[sub.status] ?? { label: sub.status, tone: "neutral" as const };
 
   async function manage() {
@@ -303,16 +325,195 @@ function CurrentSubscription({ sub, coupon }: { sub: Subscription; coupon: Coupo
         </p>
       )}
       {coupon && !ENDED.includes(sub.status) && <CouponNote coupon={coupon} />}
+      {!ENDED.includes(sub.status) && (
+        <p className="flex items-start gap-2.5 rounded-control bg-surface-muted px-3.5 py-3 text-sm">
+          <Users aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>
+            <span className="font-medium">
+              {sub.seats} kişilik abonelik, {staff} personel.
+            </span>{" "}
+            {sub.nextSeats && sub.periodEnd
+              ? `${dateFmt.format(new Date(sub.periodEnd))} günkü yenilemede ${sub.nextSeats} kişiye iner.`
+              : staff > sub.seats && canEdit
+                ? `Abonelik kendiliğinden ${staff} kişiye çıkacak.`
+                : staff < sub.seats
+                  ? `${sub.seats - staff} boş yeriniz var, yeni personel ek ücret çıkarmaz.`
+                  : canEdit && "Yeni personel eklediğinizde abonelik kendiliğinden büyür."}
+          </span>
+        </p>
+      )}
       {alert && <Alert>{alert}</Alert>}
       <div>
-        <Button variant="secondary" disabled={busy} onClick={manage}>
-          {busy ? "Açılıyor…" : "Aboneliği yönet"}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {canEdit && (
+            <Button variant="secondary" onClick={() => setEditing(true)}>
+              Kişi sayısını değiştir
+            </Button>
+          )}
+          <Button variant="secondary" disabled={busy} onClick={manage}>
+            {busy ? "Açılıyor…" : "Aboneliği yönet"}
+          </Button>
+        </div>
         <p className="mt-2 text-[0.8125rem] text-foreground-muted">
-          Kart bilgisi, çalışan sayısı, faturalar ve iptal Polar sayfasında yönetilir.
+          Kart bilgisi, faturalar ve iptal Polar sayfasında yönetilir.
         </p>
       </div>
+      {editing && <SeatsDialog onClose={() => setEditing(false)} />}
     </Block>
+  );
+}
+
+/** Answer of GET /v1/tenants/:slug/billing/seats. unitPrice: kuruş, the subscription's own price. */
+interface SeatOffer {
+  unitPrice: number | null;
+  periodStart: string;
+  periodEnd: string;
+  interval: "month" | "year";
+  seats: number;
+  nextSeats: number | null;
+  staff: number;
+  minSeats: number;
+}
+
+/** More people now, or fewer from the next renewal; the price is said before the change. */
+function SeatsDialog({ onClose }: { onClose: () => void }) {
+  const { slug, refresh } = usePanel();
+  const [offer, setOffer] = useState<SeatOffer | null>(null);
+  const [seats, setSeats] = useState("");
+  const [error, setError] = useState<string>();
+  const [alert, setAlert] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const { data } = await supabase.auth.getSession();
+      const res = await fetch(`${BFF_URL}/v1/tenants/${slug}/billing/seats`, {
+        headers: { authorization: `Bearer ${data.session?.access_token}` },
+      }).catch(() => null);
+      const body = res?.ok ? ((await res.json().catch(() => null)) as SeatOffer | null) : null;
+      if (cancelled) return;
+      if (!body) return setAlert("Abonelik bilgisi alınamadı. Pencereyi kapatıp tekrar deneyin.");
+      setOffer(body);
+      setSeats(String(body.nextSeats ?? body.seats));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
+
+  const count = Number(seats);
+  const valid = offer && Number.isInteger(count) && count >= offer.minSeats && count <= 100_000;
+  const per = offer?.interval === "year" ? "yıl" : "ay";
+  const day = offer && dateFmt.format(new Date(offer.periodEnd));
+  const same = offer && count === (offer.nextSeats ?? offer.seats);
+  const points: ReactNode[] = [];
+  if (offer && valid && !same) {
+    const more = count - offer.seats;
+    const price = offer.unitPrice;
+    if (more > 0) {
+      points.push(`${more} kişilik yer hemen açılır.`);
+      const now = price && restOfPeriod(price * more, offer.periodStart, offer.periodEnd);
+      const about = now ? `yaklaşık ${formatKurus(now)}` : "kalan günlerin farkı";
+      points.push(
+        offer.interval === "year"
+          ? `${day} gününe kadar olan fark (${about}) şimdi kayıtlı kartınızdan alınır.`
+          : `${day} gününe kadar olan fark (${about}) o günkü ödemenize eklenir.`,
+      );
+    } else if (more < 0) {
+      points.push(`${day} gününe kadar ${offer.seats} kişilik yeriniz sürer, para iadesi olmaz.`);
+      points.push(`O günkü yenilemede ${count} kişi üzerinden ödersiniz.`);
+      points.push("O güne kadar personel sayınız artarsa abonelik ona göre büyür.");
+    } else points.push(`Planlanan azaltma iptal olur, abonelik ${offer.seats} kişilik kalır.`);
+    if (price && more !== 0)
+      points.push(
+        `Yenilemede ödeme: ${formatKurus(price * count)} / ${per} (varsa indiriminiz ayrıca düşülür).`,
+      );
+  }
+
+  async function save() {
+    if (!offer) return;
+    if (!valid)
+      return setError(
+        offer.minSeats > offer.staff
+          ? `Paketiniz en az ${offer.minSeats} kişilik`
+          : `${offer.staff} personeliniz var, daha azı seçilemez`,
+      );
+    if (same) return onClose();
+    setError(undefined);
+    setAlert(null);
+    setBusy(true);
+    const { status, data } = await post(`/v1/tenants/${slug}/billing/seats`, {
+      from: offer.seats,
+      seats: count,
+    });
+    setBusy(false);
+    if (status === 200) {
+      toast.success(
+        count > offer.seats
+          ? `Aboneliğiniz ${count} kişilik oldu`
+          : count < offer.seats
+            ? `Kişi sayısı ${day} günü ${count} olacak`
+            : "Planlanan azaltma iptal edildi",
+      );
+      refresh();
+      return onClose();
+    }
+    if (status === 400 && data.minSeats) return setError(`En az ${data.minSeats} kişi seçilmeli`);
+    setAlert(
+      status === 409
+        ? "Abonelik bu sırada değişti. Pencereyi kapatıp yeniden açın."
+        : data.error === "polar"
+          ? "Değişiklik yapılamadı, kartınızdan ödeme alınmadı. Kartınızı “Aboneliği yönet” ile kontrol edip tekrar deneyin."
+          : data.error === "polar_unknown" || status === 0
+            ? "Sonuç öğrenilemedi. Birkaç dakika sonra sayfayı yenileyip kişi sayısına bakın, sonra gerekirse tekrar deneyin."
+            : (ERRORS[status] ?? "Değişiklik yapılamadı, tekrar deneyin."),
+    );
+  }
+
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={(o) => !o && !busy && onClose()}
+      title="Aboneliğiniz kaç kişilik olsun?"
+      description="Çalışan sayınızdan fazlasını alıp sonraki işe alımlar için yer ayırabilirsiniz."
+      icon={<Users />}
+      tone="primary"
+      points={points}
+      confirmLabel={
+        busy
+          ? "Kaydediliyor…"
+          : offer?.interval === "year" && count > offer.seats
+            ? "Onayla ve öde"
+            : "Onayla"
+      }
+      busy={busy || !offer}
+      onConfirm={() => void save()}
+    >
+      {alert && <Alert>{alert}</Alert>}
+      {!offer && !alert && (
+        <p role="status" className="text-sm text-foreground-muted">
+          Abonelik bilgisi yükleniyor…
+        </p>
+      )}
+      {offer && (
+        <Field label="Kişi sayısı" error={error} hint={`Şu an ${offer.staff} personeliniz var.`}>
+          {(p) => (
+            <Input
+              {...p}
+              type="number"
+              inputMode="numeric"
+              min={offer.minSeats}
+              value={seats}
+              onChange={(e) => {
+                setSeats(e.target.value);
+                setError(undefined);
+              }}
+            />
+          )}
+        </Field>
+      )}
+    </ConfirmDialog>
   );
 }
 
@@ -342,11 +543,14 @@ function LegalLink({ slug, children }: { slug: string; children: ReactNode }) {
 
 function PlanPicker({
   plans,
+  staff,
   seats: current = 1,
   coupon,
   onPaid,
 }: {
   plans: Plan[];
+  /** People on the payroll: the subscription covers at least these. */
+  staff: number;
   /** The headcount paid for until now. */
   seats?: number;
   /** The discount a new card subscription starts with. */
@@ -358,7 +562,7 @@ function PlanPicker({
   const first = plans.find((p) => p.isFeatured) ?? plans[0];
   const [planId, setPlanId] = useState(first?.id ?? "");
   const plan = plans.find((p) => p.id === planId);
-  const [seats, setSeats] = useState(String(Math.max(first?.minSeats ?? 1, current)));
+  const [seats, setSeats] = useState(String(Math.max(first?.minSeats ?? 1, current, staff)));
   const [billingEmail, setBillingEmail] = useState(email);
   const [errors, setErrors] = useState<{
     seats?: string;
@@ -392,6 +596,7 @@ function PlanPicker({
     );
 
   const count = Number(seats);
+  const minSeats = Math.max(plan?.minSeats ?? 1, staff);
   const unit = plan ? (interval === "month" ? plan.monthlyPrice : plan.yearlyPrice) : 0;
   const per = interval === "month" ? "ay" : "yıl";
   const locked = Boolean(checkoutUrl);
@@ -401,8 +606,11 @@ function PlanPicker({
   async function pay() {
     if (!plan) return;
     const next: typeof errors = {};
-    if (!Number.isInteger(count) || count < plan.minSeats)
-      next.seats = `Bu pakette en az ${plan.minSeats} çalışan seçilmeli`;
+    if (!Number.isInteger(count) || count < minSeats)
+      next.seats =
+        staff >= plan.minSeats
+          ? `${staff} personeliniz var, daha azı seçilemez`
+          : `Bu pakette en az ${minSeats} çalışan seçilmeli`;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(billingEmail.trim()))
       next.billingEmail = "Geçerli bir e-posta adresi girin";
     if (!accepted) next.accepted = "Devam etmek için sözleşmeyi ve iade koşullarını onaylayın";
@@ -423,7 +631,7 @@ function PlanPicker({
       return setCheckoutUrl(data.url);
     }
     if (status === 400 && data.minSeats)
-      return setErrors({ seats: `Bu pakette en az ${data.minSeats} çalışan seçilmeli` });
+      return setErrors({ seats: `En az ${data.minSeats} çalışan seçilmeli` });
     if (data.error === "polar_coupon")
       return setAlert(
         "İndiriminiz ödeme sayfasına aktarılamadı, bu yüzden sayfa açılmadı. Biraz sonra tekrar deneyin, sürerse Destek bölümünden yazın.",
@@ -518,12 +726,16 @@ function PlanPicker({
         )}
 
         <div className="grid gap-4 sm:grid-cols-[8rem_minmax(0,1fr)]">
-          <Field label="Çalışan sayısı" error={errors.seats}>
+          <Field
+            label="Çalışan sayısı"
+            error={errors.seats}
+            hint={`Şu an ${staff} personeliniz var. Yeni alımlar için fazlasını yazabilirsiniz.`}
+          >
             {(p) => (
               <Input
                 {...p}
                 type="number"
-                min={plan?.minSeats ?? 1}
+                min={minSeats}
                 inputMode="numeric"
                 disabled={locked}
                 value={seats}

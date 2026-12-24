@@ -1,7 +1,7 @@
 ---
 title: Teslimat ve İade Koşulları
-version: 1.6
-updated: 23 Aralık 2026
+version: 1.7
+updated: 25 Aralık 2026
 ---
 
 Bu sayfa, Motivera aboneliğinin nasıl teslim edildiğini, nasıl iptal edildiğini ve hangi durumda iade yapıldığını açıklar. Satın almanın tüm koşulları [Mesafeli Satış Sözleşmesi](/mesafeli-satis-sozlesmesi)'ndedir.
@@ -40,7 +40,7 @@ Yeni firmalar 14 gün boyunca ücretsiz deneme yapabilir. Deneme için kart bilg
 
 4.3. Aynı dönem için birden fazla tahsilat yapılması gibi hatalı ödemeler incelenir ve doğrulanan fazla tutar iade edilir.
 
-4.4. Dönem içinde çalışan sayısı azalırsa fark, nakit iade yerine aboneliğinize alacak olarak yansıtılır.
+4.4. Dönem içinde çalışan sayınız azalırsa iade yapılmaz ve alacak oluşmaz. Abonelikteki sayıyı panelden azaltabilirsiniz; yeni sayı bir sonraki yenilemede geçerli olur.
 
 4.5. Kanundan doğan iade hakları saklıdır.
 
