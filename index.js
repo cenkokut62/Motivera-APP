@@ -39038,7 +39038,9 @@ function createPusher(accessToken, enabled = true) {
         accept: "application/json",
         ...accessToken ? { authorization: `Bearer ${accessToken}` } : {}
       },
-      body: JSON.stringify(messages.map((m2) => ({ ...m2, sound: "default" })))
+      // All runs share one queue worker: a hanging request must not hold up the next ones.
+      signal: AbortSignal.timeout(1e4),
+      body: JSON.stringify(messages.map((m2) => ({ ...m2, sound: "default", priority: "high" })))
     });
     if (!res.ok) throw new Error(`expo push: HTTP ${res.status}`);
     const body = await res.json();
@@ -39049,18 +39051,47 @@ function createPusher(accessToken, enabled = true) {
     });
   };
 }
+var PUSH_BATCH = 100;
+var BATCH_MS = 200;
+async function sendAll(sendPush, messages) {
+  const send = async (batch) => {
+    try {
+      return await sendPush(batch);
+    } catch (err) {
+      const error63 = err.message;
+      if (batch.length === 1 || !/HTTP 400$/.test(error63)) return batch.map(() => error63);
+      const half = batch.length >> 1;
+      return [...await send(batch.slice(0, half)), ...await send(batch.slice(half))];
+    }
+  };
+  const results = [];
+  for (let i = 0; i < messages.length; i += PUSH_BATCH) {
+    if (i > 0) await new Promise((r) => setTimeout(r, BATCH_MS));
+    results.push(...await send(messages.slice(i, i + PUSH_BATCH)));
+  }
+  return results;
+}
 var TEXT = {
   approval_requested: (f) => ["Onay\u0131n\u0131z\u0131 bekleyen talep", f],
   approval_reminder: (f) => ["Onay s\xFCreniz dolmak \xFCzere", f],
-  approval_escalated: (f) => ["Size devredilen onay", f],
+  approval_escalated: (f) => [
+    "Onay size devredildi",
+    `${f}: \xF6nceki onaylay\u0131c\u0131 s\xFCresinde karar vermedi`
+  ],
   approval_decided: (f, d2) => [
     d2.decision === "approved" ? "Talebiniz onayland\u0131" : "Talebiniz reddedildi",
     f
   ],
-  exception_offered: (f) => ["\u0130stisna isteyebilirsiniz", f],
-  rules_rejected: (f) => ["Talebiniz \u015Fartlar nedeniyle reddedildi", f],
+  exception_offered: (f) => [
+    "Talebiniz \u015Fartlara uymuyor",
+    `${f}: istisna isteyebilir ya da vazge\xE7ebilirsiniz`
+  ],
+  rules_rejected: (f) => ["Talebiniz reddedildi", `${f}: \u015Fartlar sa\u011Flanmad\u0131`],
   // The firm's own words may hold personal data: they are read in the app, not on the lock screen.
-  flow_message: (f) => ["Yeni bildiriminiz var", f],
+  flow_message: (f, d2) => [
+    d2.own === false ? "Bir taleple ilgili mesaj var" : "Talebinizle ilgili mesaj var",
+    `${f}: mesaj\u0131 uygulamada okuyun`
+  ],
   request_completed: (f) => ["Talebiniz tamamland\u0131", f],
   request_withdrawn: (f) => ["Onay\u0131n\u0131z\u0131 bekleyen talep geri \xE7ekildi", f],
   // Who it is stays out of the lock screen.
@@ -39072,9 +39103,9 @@ var TEXT = {
   ],
   owner_declined: () => ["Sahiplik devri kabul edilmedi", "Firman\u0131n sahibi sizsiniz"],
   owner_changed: () => ["Firma sahibi de\u011Fi\u015Fti", "Sahiplik devri tamamland\u0131"],
-  flow_failed: (f) => ["Bir ak\u0131\u015F durdu", f],
+  flow_failed: (f) => ["Bir ak\u0131\u015F durdu", `${f}: kontrol etmeniz gerekiyor`],
   announcement: (t) => ["Yeni duyuru", t],
-  document_expiring: (t) => ["Evrak ge\xE7erlilik s\xFCresi", t],
+  document_expiring: (t) => ["Evrak\u0131n ge\xE7erlilik s\xFCresini kontrol edin", t],
   document_reminder: (t) => ["Okuman\u0131z gereken evrak (hat\u0131rlatma)", t],
   checklist_task: (t) => ["Size yeni g\xF6rev atand\u0131", t],
   checklist_overdue: (t) => ["Geciken g\xF6revleriniz var", t],
@@ -39100,14 +39131,19 @@ function pushText(kind, flowName, data) {
 }
 
 // src/routes/outbox.ts
-async function deliverPush(row, deps) {
-  const text2 = pushText(row.kind, row.flowName ?? "Talep", { decision: row.decision });
-  if (!text2) return { ok: false, error: "unknown_kind", final: true };
-  if (row.tokens.length === 0) return { ok: true };
-  if (!deps.sendPush) return { ok: false, error: "push_off", final: false };
-  try {
-    const results = await deps.sendPush(
-      row.tokens.map((to) => ({
+async function deliverPushes(rows, deps) {
+  const messages = [];
+  const plan = rows.map((row) => {
+    const text2 = pushText(row.kind, row.flowName ?? "Talep", {
+      decision: row.decision,
+      own: row.own
+    });
+    if (!text2) return { ok: false, error: "unknown_kind", final: true };
+    if (row.tokens.length === 0) return { ok: true };
+    if (!deps.sendPush) return { ok: false, error: "push_off", final: false };
+    const from = messages.length;
+    for (const to of row.tokens)
+      messages.push({
         to,
         title: text2[0],
         body: text2[1],
@@ -39123,14 +39159,52 @@ async function deliverPush(row, deps) {
           ...row.celebration ? { celebration: row.celebration } : {},
           ...row.taskId ? { taskId: row.taskId } : {}
         }
-      }))
-    );
-    for (const [i, r] of results.entries()) if (r === "dead") await deps.dropToken(row.tokens[i]);
-    const bad = results.find((r) => r !== "ok" && r !== "dead");
+      });
+    return { from, to: messages.length };
+  });
+  const results = deps.sendPush ? await sendAll(deps.sendPush, messages) : [];
+  for (const [i, r] of results.entries())
+    if (r === "dead") await deps.dropToken(messages[i].to).catch(() => void 0);
+  return plan.map((p2) => {
+    if ("ok" in p2) return p2;
+    const bad = results.slice(p2.from, p2.to).find((r) => r !== "ok" && r !== "dead");
     return bad ? { ok: false, error: bad.slice(0, 100), final: false } : { ok: true };
-  } catch (err) {
-    return { ok: false, error: err.message.slice(0, 100), final: false };
-  }
+  });
+}
+var DRAIN_MS = 45e3;
+function pushDrain(backend, sendPush) {
+  let running = null;
+  let again = false;
+  const run = async () => {
+    const total = { sent: 0, failed: 0 };
+    const until = Date.now() + DRAIN_MS;
+    try {
+      let more;
+      do {
+        again = false;
+        const rows = await backend.claimPush(PUSH_BATCH);
+        const done = await deliverPushes(rows, { sendPush, dropToken: backend.dropToken });
+        const sent = rows.filter((_, i) => done[i].ok).map((r) => r.id);
+        if (sent.length) await backend.finishPushes(sent);
+        for (const [i, d2] of done.entries()) {
+          if (d2.ok) continue;
+          console.error("push failed", rows[i].kind, d2.error);
+          await backend.finish(rows[i].id, d2.error, d2.final);
+        }
+        total.sent += sent.length;
+        total.failed += rows.length - sent.length;
+        more = rows.length === PUSH_BATCH;
+      } while ((more || again) && Date.now() < until);
+      return total;
+    } finally {
+      running = null;
+    }
+  };
+  return () => {
+    if (running) again = true;
+    else running = run();
+    return running;
+  };
 }
 var PAGES = {
   approval_requested: "onaylar",
@@ -39238,10 +39312,21 @@ async function deliver(row, deps) {
 }
 function outboxRoutes(secret, backend, sendMail, sendSms, panelUrl, apiUrl, hqUrl, sendPush = null) {
   const app2 = new Hono3();
+  const drain = backend && pushDrain(backend, sendPush);
+  app2.post("/push", async (c5) => {
+    if (!backend || !drain) return c5.json({ error: "unavailable" }, 503);
+    const key = c5.req.header("authorization")?.replace(/^Bearer /, "") ?? "";
+    if (!/^[0-9a-f]{64}$/.test(key) || !await backend.pushKeyOk(key))
+      return c5.json({ error: "unauthorized" }, 401);
+    drain().catch((err) => console.error("push run failed", err.message));
+    return c5.json({ ok: true }, 202);
+  });
   app2.post("/outbox", async (c5) => {
     if (!secret || !backend) return c5.json({ error: "unavailable" }, 503);
     if (!sameSecret(c5.req.header("authorization")?.replace(/^Bearer /, ""), secret))
       return c5.json({ error: "unauthorized" }, 401);
+    const pushes = drain();
+    pushes.catch(() => void 0);
     let sent = 0;
     let failed = 0;
     for (const row of await backend.claim(25)) {
@@ -39262,17 +39347,9 @@ function outboxRoutes(secret, backend, sendMail, sendSms, panelUrl, apiUrl, hqUr
         await backend.finish(row.id, d2.error, d2.final);
       }
     }
-    for (const row of await backend.claimPush(25)) {
-      const d2 = await deliverPush(row, { sendPush, dropToken: backend.dropToken });
-      if (d2.ok) {
-        sent++;
-        await backend.finish(row.id);
-      } else {
-        failed++;
-        console.error("cron outbox: push failed", row.kind, d2.error);
-        await backend.finish(row.id, d2.error, d2.final);
-      }
-    }
+    const p2 = await pushes;
+    sent += p2.sent;
+    failed += p2.failed;
     await backend.ran({ sent, failed }).catch(() => void 0);
     return c5.json({ sent, failed });
   });
@@ -61098,6 +61175,8 @@ function createSupabaseOutboxBackend(url2, secretKey) {
         id: r.id,
         kind: r.kind,
         decision: r.data?.decision,
+        // The database marks only the person's own request.
+        own: r.data?.own ?? false,
         announcementId: r.data?.announcement_id,
         celebration: r.data?.celebration,
         taskId: r.data?.task_id,
@@ -61107,6 +61186,15 @@ function createSupabaseOutboxBackend(url2, secretKey) {
         runId: r.run_id,
         flowName: r.flow_name
       }));
+    },
+    async finishPushes(ids) {
+      const { error: error63 } = await admin.rpc("finish_pushes", { p_ids: ids });
+      if (error63) throw error63;
+    },
+    async pushKeyOk(key) {
+      const { data, error: error63 } = await admin.rpc("push_key_ok", { p_key: key });
+      if (error63) throw error63;
+      return data === true;
     },
     async ran(result) {
       const { error: error63 } = await admin.rpc("worker_ran", { p_name: "outbox", p_result: result });
