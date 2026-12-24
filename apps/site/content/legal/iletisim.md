@@ -1,7 +1,7 @@
 ---
 title: İletişim
-version: 1.6
-updated: 23 Aralık 2026
+version: 1.7
+updated: 25 Aralık 2026
 ---
 
 Motivera, Cera Bilgi ve İletişim Hizmetleri Limited Şirketi tarafından işletilir.

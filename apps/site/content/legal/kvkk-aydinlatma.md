@@ -1,7 +1,7 @@
 ---
 title: KVKK Aydınlatma Metni
-version: 1.6
-updated: 23 Aralık 2026
+version: 1.7
+updated: 25 Aralık 2026
 ---
 
 Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi ve Aydınlatma Yükümlülüğünün Yerine Getirilmesinde Uyulacak Usul ve Esaslar Hakkında Tebliğ uyarınca, Motivera'ya kayıt olan veya motivera.app'i ziyaret eden kişileri bilgilendirmek amacıyla hazırlanmıştır.

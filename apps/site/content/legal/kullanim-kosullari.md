@@ -1,7 +1,7 @@
 ---
 title: Kullanım Koşulları
-version: 1.6
-updated: 23 Aralık 2026
+version: 1.7
+updated: 25 Aralık 2026
 ---
 
 Bu koşullar, Motivera hizmetini kullanan firmalar ("Firma") ile Motivera'yı işleten Cera Bilgi ve İletişim Hizmetleri Limited Şirketi ("Motivera") arasındaki ilişkiyi düzenler. Kayıt sırasında bu koşulları kabul ettiğinizde, Firma adına hareket etmeye yetkili olduğunuzu da beyan edersiniz.
@@ -96,7 +96,7 @@ Polar, satıcı sıfatıyla yürüttüğü satış ve fatura işlemlerinde kendi
 
 6.4. Fiyat değişiklikleri en az 30 gün önceden bildirilir ve yalnızca bir sonraki yenileme döneminde geçerli olur.
 
-6.5. Ücret, aktif çalışan sayısına göre hesaplanır. Aktif çalışan, Firma'nın hesabında kayıtlı olan ve çıkışı yapılmamış her personeldir. Bu sayı değiştiğinde abonelikteki çalışan sayısı kendiliğinden güncellenir; paketin en az çalışan sayısının altına inmez. Dönem içindeki artış kalan süre oranında ücretlendirilir, azalış kullanılmayan süre oranında alacak olarak yansıtılır.
+6.5. Ücret, abonelikteki çalışan sayısına göre hesaplanır. Bu sayı, aktif çalışan sayısından ve paketin en az çalışan sayısından az olamaz; Firma dilerse daha fazlasını seçebilir. Aktif çalışan, Firma'nın hesabında kayıtlı olan ve çıkışı yapılmamış her personeldir. Kartla ödenen abonelikte aktif çalışan sayısı abonelikteki sayıyı aşarsa abonelikteki sayı kendiliğinden artar ve artış, dönemin kalan süresi oranında ücretlendirilir. Aylık abonelikte bu tutar bir sonraki ödemeye eklenir, yıllık abonelikte kayıtlı ödeme yönteminden dönem içinde tahsil edilir. Aktif çalışan sayısı azaldığında abonelikteki sayı kendiliğinden düşmez. Firma Sahibi bu sayıyı paneldeki Abonelik sayfasından azaltabilir; azaltma bir sonraki yenilemede geçerli olur ve içinde bulunulan dönem için iade veya alacak doğurmaz.
 
 6.6. Ödeme alınamazsa Polar tahsilatı yeniden deneyebilir. Ödeme sonunda alınamaz ve abonelik kapanırsa 5.5'teki kilitli dönem başlar.
 

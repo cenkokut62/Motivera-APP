@@ -1,7 +1,7 @@
 ---
 title: Güven Merkezi
-version: 1.6
-updated: 23 Aralık 2026
+version: 1.7
+updated: 25 Aralık 2026
 ---
 
 Bu sayfa, Motivera'nın verileri nasıl koruduğunu ve henüz tamamlamadığı işleri açıkça gösterir. Buradaki bilgiler 22 Aralık 2026 itibarıyla ürünün gerçek durumudur; planlanan işler ayrıca işaretlenir.
