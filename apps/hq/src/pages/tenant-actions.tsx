@@ -1,7 +1,9 @@
+import { type FeatureKey } from "@motivera/shared";
 import {
   ArrowRight,
   CalendarCheck,
   CircleCheck,
+  CreditCard,
   EyeOff,
   FileClock,
   Headphones,
@@ -35,6 +37,7 @@ import {
   SelectValue,
   Textarea,
   blockBodyClass,
+  formatKurus,
   toast,
 } from "@motivera/ui";
 import { useEffect, useState } from "react";
@@ -42,7 +45,9 @@ import { Link } from "react-router";
 import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 import { linkClass } from "../lib/ui";
+import { featureLabels } from "./module-select";
 import { DAY, STATUS, type Tenant } from "./tenants";
+import { dayText } from "./transfer-dialog";
 
 type Status = Tenant["status"];
 
@@ -52,6 +57,7 @@ interface TimelineEvent {
     | "created"
     | "status"
     | "owner"
+    | "billing"
     | "assigned"
     | "automation"
     | "visit"
@@ -67,12 +73,42 @@ interface TimelineEvent {
   until: string | null;
   /** The support ticket. */
   ref: string | null;
+  data: BillingChange | null;
+}
+
+/** What HQ did to the subscription (private.log_billing). */
+type BillingChange =
+  | { type: "transfer"; amount: number; plan: string; seats: number; until: string }
+  | { type: "edit"; plan: string; seats: number; until: string }
+  | { type: "end" | "resume"; until: string }
+  | { type: "void"; amount: number }
+  | { type: "open"; features: FeatureKey[]; until: string | null }
+  | { type: "close"; features: FeatureKey[] };
+
+function billingTitle(c: BillingChange) {
+  switch (c.type) {
+    case "transfer":
+      return `${formatKurus(c.amount)} havale: ${c.plan}, ${c.seats} çalışan, ${dayText(c.until)} gününe kadar`;
+    case "edit":
+      return `Abonelik düzenlendi: ${c.plan}, ${c.seats} çalışan, ${dayText(c.until)} gününe kadar`;
+    case "end":
+      return `Abonelik ${dayText(c.until)} günü bitecek`;
+    case "resume":
+      return "Aboneliğin bitişi geri alındı";
+    case "void":
+      return `${formatKurus(c.amount)} havale kaydı geri alındı`;
+    case "open":
+      return `Ek modül açıldı: ${featureLabels(c.features)}, ${c.until ? `${dayText(c.until)} gününe kadar` : "süresiz"}`;
+    case "close":
+      return `Ek modül kapatıldı: ${featureLabels(c.features)}`;
+  }
 }
 
 const KIND: Record<TimelineEvent["kind"], { title: string; icon: AnimatedIcon }> = {
   created: { title: "Firma kaydoldu", icon: House },
   status: { title: "Durum değişti", icon: SlidersHorizontal },
   owner: { title: "Firma sahibi değişti", icon: ShieldCheck },
+  billing: { title: "Abonelik değişti", icon: CreditCard },
   assigned: { title: "HQ sorumlusu atandı", icon: UserRound },
   automation: { title: "Otomasyon kuralı çalıştı", icon: Zap },
   visit: { title: "Motivera firmanın paneline girdi", icon: LockKeyholeOpen },
@@ -113,7 +149,7 @@ export function TenantTimeline({ tenant }: { tenant: Tenant }) {
     <Block
       title="Zaman çizelgesi"
       icon={FileClock}
-      note="Durum değişiklikleri, destek kayıtları, panel girişleri, notlar ve görevler. Son 200 olay."
+      note="Durum ve abonelik değişiklikleri, destek kayıtları, panel girişleri, notlar ve görevler. Son 200 olay."
       bodyClassName={blockBodyClass}
       action={
         kinds.length > 2 && (
@@ -171,6 +207,8 @@ function Moment({ event: e }: { event: TimelineEvent }) {
             <span className="sr-only">durumundan</span>
             {STATUS[e.to].label}
           </>
+        ) : e.data ? (
+          billingTitle(e.data)
         ) : (
           title
         )}
@@ -180,7 +218,7 @@ function Moment({ event: e }: { event: TimelineEvent }) {
           Deneme {dateFmt.format(new Date(e.until))} tarihine kadar
         </p>
       )}
-      {e.text && (
+      {e.text && e.data?.type !== "transfer" && (
         <p className="text-sm whitespace-pre-line [overflow-wrap:anywhere]">
           {e.ref ? (
             <Link to={`/destek/${e.ref}`} className={linkClass}>
@@ -342,7 +380,8 @@ function OwnerRow({ tenant, ...row }: { tenant: Tenant }) {
 const ANONYMIZE_ERRORS: Record<string, string> = {
   "42501": "Bu işlem için yetkiniz yok.",
   "22023": "Firmanın durumu veya adı değişmiş. Sayfayı yenileyip tekrar deneyin.",
-  "55000": "Firmanın Polar aboneliği sürüyor. Önce aboneliği Polar'da sonlandırın.",
+  "55000":
+    "Firmanın aboneliği sürüyor. Kartla ödüyorsa Polar'da, havaleyle ödüyorsa Abonelik bölümünden sonlandırın.",
 };
 
 /** Deletes the firm's data for good (doc §14.3); offered only after 30 locked days. */
@@ -454,7 +493,7 @@ function AnonymizeRow({ tenant, ...row }: { tenant: Tenant }) {
 type Action = "trial" | "active" | "locked";
 const ACTIONS: Record<Action, string> = {
   trial: "Deneme süresini uzat",
-  active: "Aktifleştir (havale ile ödeme)",
+  active: "Ödeme kaydı olmadan aktifleştir",
   locked: "Kilitle",
 };
 
@@ -578,6 +617,17 @@ function StatusDialog({ tenant, onDone }: { tenant: Tenant; onDone: () => void }
           )}
         </Field>
       )}
+      {action === "active" && (
+        <Alert tone="info" title="Havale geldiyse buradan yapmayın">
+          Firma sayfasındaki{" "}
+          <DialogClose asChild>
+            <Link to="?bolum=abonelik" className={linkClass}>
+              Abonelik bölümünden
+            </Link>
+          </DialogClose>{" "}
+          ödemeyi girin. Buradan açılan firmanın bitiş tarihi olmaz ve bütün modüller açık kalır.
+        </Alert>
+      )}
       {action === "locked" && (
         <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-foreground-muted">
           <li>Çalışanlar panele ve mobil uygulamaya giremez.</li>
@@ -594,7 +644,7 @@ function StatusDialog({ tenant, onDone }: { tenant: Tenant; onDone: () => void }
               maxLength={500}
               placeholder={
                 action === "active"
-                  ? "Örn. 12 Aralık tarihli havale alındı, dekont no 4821"
+                  ? "Örn. iş ortağı firma, ücretsiz kullanacak"
                   : action === "locked"
                     ? "Örn. iki ödeme hatırlatmasına yanıt yok"
                     : "Örn. satın alma onayı bekleniyor, bir hafta ek süre"

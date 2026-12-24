@@ -91,6 +91,28 @@ describe("lifecycle cron", () => {
     });
   });
 
+  it("tells the owner about a transfer that ends or is due", async () => {
+    const { run, lifecycle, sendMail } = setup();
+    vi.mocked(lifecycle.claim).mockResolvedValue([
+      { ...trial, kind: "transfer", day: 7 },
+      { ...trial, kind: "transfer_due", day: 0, deadline: "2027-01-04T09:00:00Z" },
+    ]);
+    await run("cron-test-secret");
+    const billingUrl = "https://panel.motivera.app/kaya-tekstil/abonelik";
+    expect(sendMail).toHaveBeenCalledWith(trial.ownerEmail, "transfer_reminder", {
+      tenantName: "Kaya Tekstil",
+      daysLeft: "7",
+      endDate: "28 Aralık 2026",
+      billingUrl,
+    });
+    expect(sendMail).toHaveBeenCalledWith(trial.ownerEmail, "transfer_due", {
+      tenantName: "Kaya Tekstil",
+      lockDate: "4 Ocak 2027",
+      billingUrl,
+    });
+    expect(sendMail).toHaveBeenCalledTimes(2);
+  });
+
   it("gives a reminder back when sending fails", async () => {
     const { run, lifecycle } = setup(vi.fn(async () => Promise.reject(new Error("resend 500"))));
     expect(await (await run("cron-test-secret")).json()).toEqual({

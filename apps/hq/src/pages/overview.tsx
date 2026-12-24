@@ -39,7 +39,14 @@ import { supabase } from "../lib/supabase";
 import { MyTasks } from "./tenant-care";
 import { STATUS, type Tenant } from "./tenants";
 
-type Kind = "past_due" | "anonymization_ready" | "trial_ending" | "canceling" | "locked";
+type Kind =
+  | "past_due"
+  | "transfer_due"
+  | "transfer_ending"
+  | "anonymization_ready"
+  | "trial_ending"
+  | "canceling"
+  | "locked";
 
 /** private.hq_overview: a part is missing when the person may not open the page behind it. */
 interface Overview {
@@ -79,6 +86,16 @@ const REASON: Record<
   { icon: AnimatedIcon; tone: IconTone; text: (at: string | null) => string }
 > = {
   past_due: { icon: CreditCard, tone: "danger", text: () => "Ödemesi alınamadı" },
+  transfer_due: {
+    icon: CreditCard,
+    tone: "danger",
+    text: (at) => `Havalesi bekleniyor, ${day(at) ?? "yakında"} kilitlenir`,
+  },
+  transfer_ending: {
+    icon: CreditCard,
+    tone: "warning",
+    text: (at) => `Havale dönemi ${day(at) ?? "yakında"} bitiyor`,
+  },
   anonymization_ready: {
     icon: EyeOff,
     tone: "warning",

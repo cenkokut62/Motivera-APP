@@ -20,12 +20,16 @@ import { usePanel } from "../lib/panel";
 import { bffPost, supabase } from "../lib/supabase";
 
 interface Subscription {
+  /** transfer: HQ enters what arrives at the bank. */
+  provider: "polar" | "transfer";
   planName: string;
   interval: "month" | "year";
   seats: number;
   status: string;
   periodEnd: string | null;
   cancelAtPeriodEnd: boolean;
+  /** transfer: when the account locks after an unpaid period. */
+  locksAt: string | null;
 }
 
 const dateFmt = new Intl.DateTimeFormat("tr-TR", {
@@ -70,7 +74,7 @@ export function BillingPage() {
         supabase
           .from("tenant_subscriptions")
           .select(
-            "billing_interval, seats, status, current_period_end, cancel_at_period_end, plans(name)",
+            "provider, billing_interval, seats, status, current_period_end, cancel_at_period_end, locks_at, plans(name)",
           )
           .eq("tenant_id", panel.tenantId)
           .maybeSingle(),
@@ -83,6 +87,8 @@ export function BillingPage() {
           .sort((a, b) => a.sortOrder - b.sortOrder),
       );
       const row = s.data as unknown as {
+        provider: "polar" | "transfer";
+        locks_at: string | null;
         billing_interval: "month" | "year";
         seats: number;
         status: string;
@@ -92,6 +98,8 @@ export function BillingPage() {
       } | null;
       setSub(
         row && {
+          provider: row.provider,
+          locksAt: row.locks_at,
           planName: row.plans?.name ?? "Paket",
           interval: row.billing_interval,
           seats: row.seats,
@@ -117,10 +125,21 @@ export function BillingPage() {
     );
 
   const live = sub && !ENDED.includes(sub.status);
+  // A card subscription starts the day it is paid, so days already paid by transfer are not sold twice.
+  const canSwitch =
+    live &&
+    sub.provider === "transfer" &&
+    (sub.status === "past_due" ||
+      !sub.periodEnd ||
+      new Date(sub.periodEnd).getTime() - Date.now() < 14 * 86_400_000);
   return (
     <Page
       title="Abonelik"
-      description="Ücret, çıkışı yapılmamış her çalışan için aylık veya yıllık alınır. Ödemeler Polar üzerinden güvenle işlenir; kart bilgileriniz Motivera'ya ulaşmaz."
+      description={
+        live && sub.provider === "transfer" && !canSwitch
+          ? "Ücret, çıkışı yapılmamış her çalışan için aylık veya yıllık alınır."
+          : "Ücret, çıkışı yapılmamış her çalışan için aylık veya yıllık alınır. Kart ödemeleri Polar üzerinden güvenle işlenir; kart bilgileriniz Motivera'ya ulaşmaz."
+      }
     >
       {params.get("odeme") === "tamam" && !live && (
         <Alert tone="success" title="Ödemeniz alındı">
@@ -128,11 +147,61 @@ export function BillingPage() {
         </Alert>
       )}
       {failed && <Alert title="Abonelik bilgisi yüklenemedi">Sayfayı yenileyin.</Alert>}
-      {sub && <CurrentSubscription sub={sub} />}
-      {sub !== undefined && !live && plans && (
+      {sub &&
+        (sub.provider === "transfer" ? (
+          <TransferSubscription sub={sub} />
+        ) : (
+          <CurrentSubscription sub={sub} />
+        ))}
+      {canSwitch && (
+        <Alert tone="info" title="Kartla da ödeyebilirsiniz">
+          Kart aboneliği ödediğiniz gün başlar ve havale aboneliğinizin yerine geçer.
+        </Alert>
+      )}
+      {sub !== undefined && (!live || canSwitch) && plans && (
         <PlanPicker plans={plans} onPaid={() => setParams({ odeme: "tamam" })} />
       )}
     </Page>
+  );
+}
+
+/** Paid by bank transfer: the dates, and what to do; there is no Polar page to open. */
+function TransferSubscription({ sub }: { sub: Subscription }) {
+  const s = SUBSCRIPTION_STATUS[sub.status] ?? { label: sub.status, tone: "neutral" as const };
+  const end = sub.periodEnd && dateFmt.format(new Date(sub.periodEnd));
+  return (
+    <Block
+      title={sub.planName}
+      icon={CreditCard}
+      note={`Havale ile ödeme, ${sub.seats} çalışan`}
+      action={
+        <Badge tone={s.tone} dot>
+          {s.label}
+        </Badge>
+      }
+      bodyClassName={blockBodyClass}
+    >
+      {sub.status === "past_due" && sub.locksAt ? (
+        <Alert title="Ödemeniz bekleniyor">
+          Ödenmiş döneminiz {end} günü bitti. Ödeme işlenmezse hesap{" "}
+          {dateFmt.format(new Date(sub.locksAt))} günü kilitlenir. Verileriniz silinmez.
+        </Alert>
+      ) : (
+        end && (
+          <p className="text-sm">
+            {ENDED.includes(sub.status)
+              ? `Ödenmiş döneminiz ${end} günü bitti.`
+              : sub.cancelAtPeriodEnd
+                ? `Abonelik ${end} günü sona erecek, sonrasında ekibiniz giriş yapamaz.`
+                : `Ödenmiş döneminizin son günü ${end}. Bitmeden önce size e-postayla hatırlatırız.`}
+          </p>
+        )
+      )}
+      <p className="text-[0.8125rem] text-foreground-muted">
+        Yeni dönemin ücretini havaleyle gönderdiğinizde Motivera ekibi işler, dönem kendiliğinden
+        uzar. Sorularınız için Destek bölümünden yazabilirsiniz.
+      </p>
+    </Block>
   );
 }
 

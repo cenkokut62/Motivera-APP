@@ -130,3 +130,24 @@ export const SUBSCRIPTION_STATUS: Record<
   unpaid: { label: "Ödenmedi", tone: "danger" },
   incomplete_expired: { label: "Süresi doldu", tone: "neutral" },
 };
+
+/**
+ * Last day (yyyy-mm-dd) of a period of whole months whose first day is `from`: 2026-12-24 and 1 month end on
+ * 2027-01-23. A day the last month does not have ends with that month: 2027-01-31 and 1 month, 2027-02-28.
+ */
+export function lastPaidDay(from: string, months: number) {
+  const [y, m, d] = from.split("-").map(Number) as [number, number, number];
+  const daysInMonth = new Date(Date.UTC(y, m - 1 + months + 1, 0)).getUTCDate();
+  const end = Date.UTC(y, m - 1 + months, d > daysInMonth ? daysInMonth : d - 1);
+  return new Date(end).toISOString().slice(0, 10);
+}
+
+/** What a transfer for `months` months should amount to, in kuruş; a year has its own price. */
+export const transferAmount = (
+  plan: { monthlyPrice: number; yearlyPrice: number },
+  seats: number,
+  months: number,
+) => (months % 12 === 0 ? plan.yearlyPrice * (months / 12) : plan.monthlyPrice * months) * seats;
+
+/** Days a firm that pays by transfer goes on after its paid period (private.run_tenant_lifecycle). */
+export const TRANSFER_GRACE_DAYS = 7;
