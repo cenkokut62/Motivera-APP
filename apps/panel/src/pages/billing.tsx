@@ -1,9 +1,8 @@
 import { CreditCard } from "@motivera/ui/icons";
-import { type PlanRecord, planFromRecord } from "@motivera/shared";
+import { type PlanRecord, SUBSCRIPTION_STATUS, planFromRecord } from "@motivera/shared";
 import {
   Alert,
   Badge,
-  type BadgeTone,
   Button,
   Checkbox,
   Field,
@@ -35,15 +34,6 @@ const dateFmt = new Intl.DateTimeFormat("tr-TR", {
   year: "numeric",
 });
 
-const STATUS: Record<string, { label: string; tone: BadgeTone }> = {
-  active: { label: "Aktif", tone: "success" },
-  trialing: { label: "Deneme", tone: "accent" },
-  past_due: { label: "Ödeme bekleniyor", tone: "warning" },
-  incomplete: { label: "Ödeme tamamlanmadı", tone: "warning" },
-  canceled: { label: "Sona erdi", tone: "neutral" },
-  unpaid: { label: "Ödenmedi", tone: "danger" },
-  incomplete_expired: { label: "Süresi doldu", tone: "neutral" },
-};
 type Plan = ReturnType<typeof planFromRecord>;
 
 const ENDED = ["canceled", "unpaid", "incomplete_expired"];
@@ -150,7 +140,7 @@ function CurrentSubscription({ sub }: { sub: Subscription }) {
   const { slug } = usePanel();
   const [busy, setBusy] = useState(false);
   const [alert, setAlert] = useState<string | null>(null);
-  const s = STATUS[sub.status] ?? { label: sub.status, tone: "neutral" as const };
+  const s = SUBSCRIPTION_STATUS[sub.status] ?? { label: sub.status, tone: "neutral" as const };
 
   async function manage() {
     setBusy(true);
