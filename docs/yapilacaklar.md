@@ -1,16 +1,16 @@
 # Yapılacaklar defteri
 
-Bu dosya geliştirme sırasında bilerek ertelenen, denenmeden bırakılan ve karar bekleyen işlerin tek listesidir. Karar dokümanı (`karar-dokumani.md`) geçerli kaynaktır; burada karar yoktur, yalnızca iş listesi vardır. "Açık Kararlar" bölümüne dokunulmaz. Bir iş yapılınca satır silinir ya da "Yapıldı" bölümüne taşınır. Son güncelleme: 2026-12-22 (yol haritası ortak girişle birlikte yenilendi).
+Bu dosya geliştirme sırasında bilerek ertelenen, denenmeden bırakılan ve karar bekleyen işlerin tek listesidir. Karar dokümanı (`karar-dokumani.md`) geçerli kaynaktır; burada karar yoktur, yalnızca iş listesi vardır. "Açık Kararlar" bölümüne dokunulmaz. Bir iş yapılınca satır silinir ya da "Yapıldı" bölümüne taşınır. Son güncelleme: 2026-12-25 (karar dokümanının tamamı kodla karşılaştırıldı).
 
-## Yol haritası (2026-12-22)
+## Yol haritası (2026-12-25)
 Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olandır; tarayıcı ve cihaz doğrulaması aşağıdaki "Doğrulanmamış" bölümünde ayrı izlenir. Bordro (dışa aktarma, ücret kesintisi, bordro bildirimi) uzun vadeli beklemeye alındı; hiçbir sıraya girmez.
 
 **Yapıldı**
 - Faz 0 ve 1: monorepo, CI/CD, çok kiracılı yapı, HQ paneli, kayıt ve bot koruması, organizasyon, dinamik RBAC, personel kartı (özel alanlar, maaş geçmişi, özel nitelikli veri), Excel aktarımı, org şeması.
-- Faz 2 ve 3: akış motoru, akış editörü, form oluşturucu, yönetmelik ve parametreler, istisna, test modu, talep deneyimi, onay kutusu, bildirimler, push, e-postadan onay.
+- Faz 2 ve 3 (kısmen; eksik adım türleri ve başlatma yolları aşağıda 5. Sıra'da): akış motoru, akış editörü, form oluşturucu, yönetmelik ve parametreler, istisna, test modu, talep deneyimi, onay kutusu, bildirimler, push, e-postadan onay.
 - Faz 4: yıllık, mazeret ve ücretsiz izin, izin takvimi, şablon kütüphanesi, duyuru (tür, kapak, zamanlama, hatırlatma, otomatik kutlama).
-- Faz 5 (kısmen): paketler ve Polar aboneliği, koltuk senkronu, SMS sağlayıcısı (İleti Merkezi), kurulum sihirbazı, yasal metinlerin tam seti (1.2), faturanın Polar üzerinden kesilmesi (muhasebeci teyitli).
-- Faz 6 (kısmen): disiplin, zimmet, evrak kütüphanesi, masraf, işe giriş/çıkış listeleri (Süreçler), Özet ekranı, Raporlar (CSV). Bordro hariç.
+- Faz 5 (kısmen): paketler ve Polar aboneliği, kişi sayısı kuralı, havale, kupon, SMS sağlayıcısı (İleti Merkezi), kurulum listesi, yasal metinlerin tam seti (1.7), faturanın Polar üzerinden kesilmesi (muhasebeci teyitli).
+- Faz 6 (kısmen): disiplin kayıtları (süreç yok, bkz. 5. Sıra), zimmet, evrak kütüphanesi, masraf, işe giriş/çıkış listeleri (Süreçler), Özet ekranı, Raporlar (CSV). Bordro hariç.
 
 - Faz 6'ya eklenenler: Süreçler'de tarihe göre kayan görevler, izin kullanımı ve para talebi raporları (tarih aralıklı), firma ve HQ denetim ekranları, firma verisinin kopyası, anonimleştirme.
 - Ortak giriş ve kayıt (`panel.motivera.app`, `/kayit`): firma adresi bilmeden giriş.
@@ -40,7 +40,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 2. Kullanım ve sağlık: kullanım bölümü, 30 günlük grafik, modüller, paket sınırları, sağlık durumu, takılan işler (yapıldı 2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda denenmedi; giriş panel ve mobil diye ayrılmaz (oturum kaydı ayırmıyor); paket sınırları yalnızca gösterilir, sistem uygulamaz; sağlık listede her firma için istek anında hesaplanır, firma sayısı yüzleri geçince süresi ölçülür.
 3. Müşteri takibi: HQ sorumlusu, ekip içi not, etiket, takip görevi, tek zaman çizelgesi, firmanın destek kayıtları (yapıldı 2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda denenmedi; görevin günü gelince e-posta ya da bildirim gitmez, Genel bakışta görünür. Otomatik sorumlu atama eklendi (2026-12-24): izinli kişi elle sıradan çıkarılamaz (rolü alınır), açılmadan önceki firmalar dağıtılmaz.
 4. Abonelik ve ödeme: havale ödemesi, bitiş hatırlatması, 7 günlük ek süre ve kilit, ek modül (yapıldı 2026-12-24, örnek veriyle gezildi). Kart ödemeleri, ödeme sorunu ve iptal nedeni, dönem sonunda iptal ve geri alma eklendi (2026-12-24). Firmaya özel indirim kuponu eklendi (2026-12-24). Kalan: havale akışı canlı oturumda ve gerçek hatırlatma e-postasıyla denenmedi.
-5. İletişim: firma sahibine şablonla e-posta ve geçmişi, otomatik ve elle kurulum hatırlatması, otomasyon kuralından firmaya e-posta (yapıldı 2026-12-25, örnek veriyle gezildi). Kalan: seçilen firmalara panel duyurusu; gerçek bir e-posta gelen kutusunda görülmedi; Supabase şifre ve doğrulama e-postalarının metni hâlâ kodda.
+5. İletişim: firma sahibine şablonla e-posta ve geçmişi, otomatik ve elle kurulum hatırlatması, otomasyon kuralından firmaya e-posta (yapıldı 2026-12-25, örnek veriyle gezildi). Kalan: seçilen firmalara panel duyurusu; gerçek bir e-posta gelen kutusunda görülmedi. Buradaki şablonlar yalnızca firma sahibine giden metinlerdir; sistem e-postaları 5. Sıra 1. maddededir.
 6. Toplu işlem ve hız: çoklu seçim, ⌘K ile işlem, anlık güncelleme, HQ'dan firma açma (karar).
 7. Güvenlik ve veri: firmanın yetkilileri ve son girişleri, ikinci deneme uyarısı, veri kopyası ve anonimleştirme takvimi.
 8. HQ otomasyon sistemi: kurallar, hazır kurallar, deneme sonucu ve çalışma geçmişi (yapıldı 2026-12-24, örnek veriyle gezildi). Firma sahibine e-posta adımı eklendi (2026-12-25). Kalan: canlı oturumda dene.
@@ -65,6 +65,43 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - Çerez politikasında zimmet etiket boyutu (yerel depolama, `assets-page.tsx`) yazmıyor; bir sonraki sürüme eklenmeli.
 - Demo firma ve ürün turu (driver.js).
 - **Polar canlıya geçiş:** Canlı ürünler açıldı ve paket bağlandı. Kalan: Hostinger'da `POLAR_SERVER` değerini `production` yapmak (kullanıcı), ardından paketi HQ'da bir kez kaydedip canlı anahtarı doğrulamak, gerçek fiyatlar, Polar'da "Submit for review", gerçek ödeme denemesi. Anahtarın izinleri: `subscriptions:read`, `subscriptions:write`, `orders:read` ve `payments:read` olmalı; son ikisi yoksa HQ'daki kart ödemeleri okunamaz. İndirim kuponları için anahtara ayrıca `discounts:write` gerekir. **`POLAR_SERVER` `production` olmadan HQ'da kupon tanımlanmamalı:** deneme ortamında açılan kupon canlı Polar'da bulunmaz, ödeme sayfası açılmaz.
+
+**5. Sıra: kararı verilmiş, yapılmamış işler** (denetim 2026-12-25)
+Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öneridir; "karar" yazanlar başlamadan sorulur.
+1. **Sistem e-posta şablonlarının HQ'dan yönetimi** (§12, §18; karar 2026-12-14, eski PR 1.6). Hazır olan: 21 sistem e-postasının metni ve yer tutucuları `email-templates.ts` içinde, `hq.email_templates.edit` yetkisi. Yapılacak:
+   - Metinlerin veritabanına taşınması; BFF'in oradan okuması, kayıt yoksa ya da bozuksa koddaki metne dönmesi; sürüm geçmişi ve varsayılana dönme.
+   - HQ ekranı: kod düzenleyici, masaüstü ve mobil önizleme, yer tutucu tamamlama ve bilinmeyen yer tutucu uyarısı, örnek veri, kendi adresine deneme gönderimi.
+   - Supabase'in gönderdiği 5 e-posta (doğrulama, davet, şifre sıfırlama, e-posta değişikliği, şifre değişti bildirimi): Send Email Hook ile BFF'e alınması. Hook'u Supabase'de açmak ve anahtarını girmek kullanıcının adımıdır.
+2. **Güvenlik** (§16, §22.3):
+   - Firma panelinde iki adımlı doğrulama ve firmanın bunu zorunlu tutabilmesi (bugün yalnızca HQ'da var).
+   - Açık oturum ve cihaz listesi, uzaktan çıkış.
+   - HQ güvenlik ekranı: güvenlik olayları, IP, telefon ve firma engelleme, olağandışı artışta e-posta.
+   - HQ kişisinin kaybolan doğrulama cihazını ekrandan sıfırlama (bugün yalnızca sunucudan).
+   - Bakımı yapılan geçici e-posta listesi (açık karar 11).
+3. **Akış motorunun eksikleri** (§8.1, §8.2):
+   - Başlatma: zamana bağlı (ör. sözleşme bitişine 30 gün kala), olaya bağlı (yeni çalışan, durum değişikliği) ve elle. Bugün akış yalnızca talep formuyla başlar.
+   - Adımlar: bilgi iste, görev ata, kayıt oluştur ya da güncelle, belge üret, webhook (imza ve iç ağ koruması dahil), alt akış, aralıklı tekrar, bir olay olana kadar bekle.
+   - Süre dolunca belirli bir role gönderme; başkası adına talep açma.
+   - Onay ekranlarında, talep geçmişinde ve akış editöründe kişi fotoğrafı.
+4. **Avans modülünün tamamı** (§10; yönetmelik örneği P-04, P-10, P-13, P-17…P-26): açık avans bakiyesi, taksitli geri ödeme takibi, talep günleri, seyahat avansı ve kapatma, 30. günde maaş avansına dönüşüm ve bildirimi (P-26), acil durum avansı. Bugün yalnızca maaş avansı talebi ve onayı var; kalan kurallar yönetmelikte okunur, sistem uygulamaz. Bordro kesintisi kapsam dışıdır.
+5. **Yönetmeliklerin çalışana açılması** (§7): çalışanın yayındaki metni görmesi, yeni sürümde duyuru ve okundu onayı.
+6. **Personel kartı** (§4, §6):
+   - Pozisyon, departman ve organizasyon değişikliğinin tarihli geçmişi (bugün yalnızca maaşta var; denetim kaydı eski değeri göstermez).
+   - Firmanın özel alanlarının akış koşullarında seçilebilmesi; dosya türünde özel alan; sertifika dosyası.
+   - Çalışanın IBAN'ını onaylı bir akışla kendisinin değiştirmesi.
+   - Hesaplanan alanlar: kıdem, yaş, açık avans, yıllık avans sayısı.
+7. **Disiplin süreci** (§10): tutanak, savunma, karar, tebliğ. Bugün yalnızca kayıt tutulur.
+8. **Hazır şablonlar** (§8.4, §18): genel talep ve zimmet iadesi akışları. Akış, yönetmelik ve departman şablonlarının sektöre göre HQ'dan yönetimi (bugün migration ile eklenir).
+9. **HQ'dan firmalara sistem duyurusu ve değişiklik günlüğü** (§18). "HQ Firmalar" 5. maddesindeki panel duyurusu ile birlikte yapılır.
+10. **Anlık yenilenme** (§2): bugün yetki, paket ve durum değişikliği, bildirim, sohbet ve destek anlık. Onay kutusu, talepler, organizasyon, personel ve HQ listeleri sayfa yenilenince değişir.
+11. **Kurulum listesi** (§14.2): çalışma takvimi, ilk akış ve sahibin işe giriş tarihinin doğrulanması listede yok; sektöre göre departman önerisi yok.
+12. **Resmi tatiller** (§2): yalnızca 2026 ve 2027 yüklü. 2028 için migration gerekir; HQ'dan düzenleme ekranı yok.
+13. **Kalite** (§22.4): kayıt, giriş ve onay için tarayıcıda çalışan uçtan uca testler; RLS testlerinin ilk müşteri verisinden önce yerel ortama taşınması; desteklenen tarayıcı listesi; performans hedefleri; pilot öncesi kiracı izolasyonu için ayrı güvenlik gözden geçirmesi.
+14. **Veri ihlali prosedürü** (§22.2): sorumlu kişi ve firmalara bildirim şablonu (karar; içerik avukat onayıyla).
+15. **Çoklu dil altyapısı** (§2): metinler doğrudan Türkçe yazıldı, çeviri altyapısı yok. Ne zaman kurulacağı ya da vazgeçilmesi (karar).
+16. **Spechy sesli destek hattı** (§18, §19): HQ'da bağlantısı yok (karar: kapsamı).
+17. **Yedek SMS sağlayıcısı** (açık karar 9): bağlantı noktası hazır, ikinci sağlayıcı yok.
+18. **Bildirim matrisi ve sessiz saatler** (§12): kişisel bildirim tercihleri yapılırken kapsam dışı bırakıldı, dokümanda duruyor. Yapılması ya da dokümandan çıkarılması (karar).
 
 **Paketlerde kalanlar** (modüle göre paket ve HQ düzenleyicisi yapıldı 2026-12-23)
 - Kotalar (depolama, SMS, akış sayısı) fiyat kartında görünür ama aşımı sistem durdurmaz.
