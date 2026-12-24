@@ -40,7 +40,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 2. Kullanım ve sağlık: kullanım bölümü, 30 günlük grafik, modüller, paket sınırları, sağlık durumu, takılan işler (yapıldı 2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda denenmedi; giriş panel ve mobil diye ayrılmaz (oturum kaydı ayırmıyor); paket sınırları yalnızca gösterilir, sistem uygulamaz; sağlık listede her firma için istek anında hesaplanır, firma sayısı yüzleri geçince süresi ölçülür.
 3. Müşteri takibi: HQ sorumlusu, ekip içi not, etiket, takip görevi, tek zaman çizelgesi, firmanın destek kayıtları (yapıldı 2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda denenmedi; görevin günü gelince e-posta ya da bildirim gitmez, Genel bakışta görünür. Otomatik sorumlu atama eklendi (2026-12-24): izinli kişi elle sıradan çıkarılamaz (rolü alınır), açılmadan önceki firmalar dağıtılmaz.
 4. Abonelik ve ödeme: havale ödemesi, bitiş hatırlatması, 7 günlük ek süre ve kilit, ek modül (yapıldı 2026-12-24, örnek veriyle gezildi). Kart ödemeleri, ödeme sorunu ve iptal nedeni, dönem sonunda iptal ve geri alma eklendi (2026-12-24). Firmaya özel indirim kuponu eklendi (2026-12-24). Kalan: havale akışı canlı oturumda ve gerçek hatırlatma e-postasıyla denenmedi.
-5. İletişim: firma sahibine şablonla e-posta ve geçmişi, otomatik ve elle kurulum hatırlatması, otomasyon kuralından firmaya e-posta (yapıldı 2026-12-25, örnek veriyle gezildi). Kalan: seçilen firmalara panel duyurusu; gerçek bir e-posta gelen kutusunda görülmedi. Buradaki şablonlar yalnızca firma sahibine giden metinlerdir; sistem e-postaları 5. Sıra 1. maddededir.
+5. İletişim: firma sahibine şablonla e-posta ve geçmişi, otomatik ve elle kurulum hatırlatması, otomasyon kuralından firmaya e-posta (yapıldı 2026-12-25, örnek veriyle gezildi). Bütün ya da seçilen firmalara panel duyurusu, Yenilikler listesi ve önemli duyuru şeridi eklendi (2026-12-25, örnek veriyle gezildi). Kalan: duyuru canlı oturumda denenmedi; gerçek bir e-posta gelen kutusunda görülmedi. Buradaki şablonlar yalnızca firma sahibine giden metinlerdir; sistem e-postaları 5. Sıra 1. maddededir.
 6. Toplu işlem ve hız: çoklu seçim, ⌘K ile işlem, anlık güncelleme, HQ'dan firma açma (karar).
 7. Güvenlik ve veri: firmanın yetkilileri ve son girişleri, ikinci deneme uyarısı, veri kopyası ve anonimleştirme takvimi.
 8. HQ otomasyon sistemi: kurallar, hazır kurallar, deneme sonucu ve çalışma geçmişi (yapıldı 2026-12-24, örnek veriyle gezildi). Firma sahibine e-posta adımı eklendi (2026-12-25). Kalan: canlı oturumda dene.
@@ -74,7 +74,7 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
    - Anahtar Hostinger'da BFF'e `SEND_EMAIL_HOOK_SECRET` olarak eklenir, uygulama yeniden başlatılır. HQ'daki "Bağlantı bekliyor" işareti kalkar.
    - Hook açılır; kayıt doğrulama ve şifre sıfırlama denenir. Sorun olursa hook kapatılır, e-postalar Supabase'den gitmeye devam eder; `SEND_EMAIL_HOOK_SECRET` de silinip BFF yeniden başlatılır, yoksa HQ bağlantıyı açık gösterir.
    - Ayrıca: havale kaydındaki "dönem değişti" hatası `40001` kodunu kullanıyor; PostgREST bu kodu kendiliğinden yeniden deneyebilir. `55000` yapılacak (`seats_from_staff` migration'ındaki işlev ve `transfer-dialog.tsx`).
-   - Anında push (2026-12-25): canlıda ilk deneme bildiriminden sonra `net._http_response` satırının 202 olduğu ve 100'den fazla alıcılı duyurunun tek turda bittiği doğrulanacak.
+   - Anında push (2026-12-25): veritabanından uca çağrı canlıda 202 döndü. Telefona varış süresi ve 100'den fazla alıcılı duyurunun tek turda bitmesi gerçek gönderimde görülmedi.
 2. **Güvenlik** (§16, §22.3):
    - Firma panelinde iki adımlı doğrulama ve firmanın bunu zorunlu tutabilmesi (bugün yalnızca HQ'da var).
    - Açık oturum ve cihaz listesi, uzaktan çıkış.
@@ -95,7 +95,7 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
    - Hesaplanan alanlar: kıdem, yaş, açık avans, yıllık avans sayısı.
 7. **Disiplin süreci** (§10): tutanak, savunma, karar, tebliğ. Bugün yalnızca kayıt tutulur.
 8. **Hazır şablonlar** (§8.4, §18): genel talep ve zimmet iadesi akışları. Akış, yönetmelik ve departman şablonlarının sektöre göre HQ'dan yönetimi (bugün migration ile eklenir).
-9. **HQ'dan firmalara sistem duyurusu ve değişiklik günlüğü** (§18). "HQ Firmalar" 5. maddesindeki panel duyurusu ile birlikte yapılır.
+9. **HQ'dan firmalara sistem duyurusu ve değişiklik günlüğü** (§18): yapıldı 2026-12-25 (bkz. "HQ Firmalar" 5. madde).
 10. **Anlık yenilenme** (§2): bugün yetki, paket ve durum değişikliği, bildirim, sohbet ve destek anlık. Onay kutusu, talepler, organizasyon, personel ve HQ listeleri sayfa yenilenince değişir.
 11. **Kurulum listesi** (§14.2): çalışma takvimi, ilk akış ve sahibin işe giriş tarihinin doğrulanması listede yok; sektöre göre departman önerisi yok.
 12. **Resmi tatiller** (§2): yalnızca 2026 ve 2027 yüklü. 2028 için migration gerekir; HQ'dan düzenleme ekranı yok.

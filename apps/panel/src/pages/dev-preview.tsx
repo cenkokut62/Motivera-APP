@@ -193,6 +193,35 @@ const LIST_SAMPLE: Record<string, unknown[]> = {
       acked_at: null,
     },
   ],
+  system_news: [
+    {
+      id: "news-1",
+      kind: "maintenance",
+      title: "27 Aralık Pazar 02.00-04.00 arası bakım",
+      body: "Bu saatlerde panele ve mobil uygulamaya giriş yapılamaz. Bekleyen onayların süresi etkilenmez.",
+      published_at: "2026-12-24T08:00:00Z",
+      important: true,
+      seen: false,
+    },
+    {
+      id: "news-2",
+      kind: "feature",
+      title: "Zimmetleri Excel ile toplu ekleyin",
+      body: "Zimmet sayfasındaki Toplu ekle düğmesiyle örnek dosyayı indirin, doldurup yükleyin. Hatalı satırlar eklemeden önce gösterilir.",
+      published_at: "2026-12-22T08:00:00Z",
+      important: false,
+      seen: false,
+    },
+    {
+      id: "news-3",
+      kind: "improvement",
+      title: "Personel listesinde sütunları siz seçin",
+      body: "Seçiminiz tarayıcınızda saklanır.",
+      published_at: "2026-12-10T08:00:00Z",
+      important: false,
+      seen: true,
+    },
+  ],
   list_announcements: [
     {
       id: "ann-1",

@@ -21,6 +21,7 @@ import {
   LayoutDashboard,
   LogOut,
   Mail,
+  Megaphone,
   ShieldCheck,
   Smartphone,
   Users,
@@ -58,6 +59,13 @@ const NAV: {
     label: "Destek",
     icon: <Headphones />,
     permission: SUPPORT_KEYS,
+    group: "Müşteriler",
+  },
+  {
+    to: "/duyurular",
+    label: "Firma duyuruları",
+    icon: <Megaphone />,
+    permission: "hq.announcements.manage",
     group: "Müşteriler",
   },
   {

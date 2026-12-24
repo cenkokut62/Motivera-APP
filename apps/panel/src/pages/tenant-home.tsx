@@ -64,6 +64,7 @@ import { Overview } from "./overview";
 import { PanelSearch } from "./panel-search";
 import { SupportBar, SupportEnded } from "./support-session";
 import { SetupPanel, useSetup } from "./setup-checklist";
+import { SystemNewsButton, SystemNewsStrip, useSystemNews } from "./system-news";
 import { trialDaysLeft } from "./sales-hero";
 import { TrialNotice } from "./trial-notice";
 
@@ -418,6 +419,7 @@ export function PanelFrame({
   const logo = useTenantLogo(panel);
   const plan = usePlanName(panel);
   const daysLeft = trialDaysLeft(panel);
+  const news = useSystemNews(panel, !supportMode);
 
   return (
     <TooltipProvider>
@@ -498,10 +500,12 @@ export function PanelFrame({
               <ChatButton slug={panel.slug} />
             )}
             {!panel.locked && !supportMode && <NotificationBell />}
+            <SystemNewsButton state={news} />
             <ThemeToggle />
           </>
         }
       >
+        <SystemNewsStrip state={news} />
         <TrialNotice panel={panel} />
         {children}
       </AppShell>
