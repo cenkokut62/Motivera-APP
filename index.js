@@ -37495,6 +37495,16 @@ function planFromRecord(r) {
     highlights: r.highlights ?? []
   };
 }
+var couponSchema = external_exports.object({
+  name: external_exports.string().trim().min(2, "Kupon ad\u0131 en az 2 karakter olmal\u0131").max(60, "En fazla 60 karakter"),
+  percent: external_exports.number(whole).int(whole).min(1, "En az %1").max(99, "En fazla %99"),
+  /** once: one payment; months: `months` months from the first one; forever: every payment. */
+  duration: external_exports.enum(["once", "months", "forever"]),
+  months: external_exports.number(whole).int(whole).min(1).max(36).nullable()
+}).refine((c5) => c5.duration === "months" === (c5.months !== null), {
+  path: ["months"],
+  message: "S\xFCre se\xE7in"
+});
 
 // ../../packages/shared/src/messages.ts
 var MAX_FILE_BYTES = 20 * 1024 * 1024;
@@ -38146,6 +38156,7 @@ function billingRoutes(backend, polar, panelUrl) {
       return c5.json({ error: "subscribed" }, 409);
     const page2 = `${panelUrl}/${owner.slug}/abonelik`;
     const ip = clientIp((n) => c5.req.header(n));
+    const discountId = await backend.checkoutCoupon(owner.tenantId, interval);
     try {
       const url2 = await polar.createCheckout({
         productId: interval === "month" ? plan.monthlyProductId : plan.yearlyProductId,
@@ -38155,12 +38166,13 @@ function billingRoutes(backend, polar, panelUrl) {
         successUrl: `${page2}?odeme=tamam`,
         returnUrl: page2,
         embedOrigin: new URL(panelUrl).origin,
-        ip: ip === "unknown" ? void 0 : ip
+        ip: ip === "unknown" ? void 0 : ip,
+        discountId: discountId ?? void 0
       });
       return c5.json({ url: url2 }, 201);
     } catch (err) {
       console.error("billing: checkout failed", err.message);
-      return c5.json({ error: "polar" }, 502);
+      return c5.json({ error: discountId ? "polar_coupon" : "polar" }, 502);
     }
   });
   app2.post("/:slug/billing/portal", async (c5) => {
@@ -38218,7 +38230,9 @@ function polarWebhookRoutes(secret, backend, now) {
       console.warn("polar webhook: subscription without tenant", event.type);
       return c5.body(null, 202);
     }
-    await backend.applySubscription(subscription);
+    const applied = await backend.applySubscription(subscription);
+    if (applied && d2.discount_id && ["active", "trialing"].includes(subscription.status))
+      await backend.couponUsed(subscription.tenantId, subscription.subscriptionId, d2.discount_id);
     return c5.body(null, 202);
   });
   return app2;
@@ -38435,7 +38449,8 @@ function createPolar(accessToken, server, fetchFn = fetch) {
         // Turkish checkout; needs "Localized Checkout" on in the Polar organization settings.
         locale: "tr",
         embed_origin: c5.embedOrigin,
-        ...c5.ip && { customer_ip_address: c5.ip }
+        ...c5.ip && { customer_ip_address: c5.ip },
+        ...c5.discountId && { discount_id: c5.discountId }
       });
       return checkout.url;
     },
@@ -38509,6 +38524,21 @@ function createPolar(accessToken, server, fetchFn = fetch) {
     async setCancelAtPeriodEnd(subscriptionId, cancel) {
       return call("PATCH", `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, {
         cancel_at_period_end: cancel
+      });
+    },
+    async createDiscount({ name, percent, duration: duration3, months }) {
+      const discount = await call("POST", "/v1/discounts/", {
+        name,
+        type: "percentage",
+        basis_points: percent * 100,
+        duration: duration3 === "months" ? "repeating" : duration3,
+        ...duration3 === "months" && { duration_in_months: months }
+      });
+      return discount.id;
+    },
+    async setDiscount(subscriptionId, discountId) {
+      await call("PATCH", `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, {
+        discount_id: discountId
       });
     },
     async createProduct(p2) {
@@ -38588,6 +38618,58 @@ function hqBillingRoutes(backend, billing, polar, can) {
     } catch (err) {
       console.error("hq billing: done in Polar, not noted", err.message);
       return c5.json({ error: "not_logged" }, 500);
+    }
+    return c5.json({ ok: true });
+  });
+  app2.post("/coupons", async (c5) => {
+    if (!backend || !polar || !can) return c5.json({ error: "unavailable" }, 503);
+    const token = await allowed(c5.req.header("authorization"), ["hq.plans.manage"]);
+    if (!token) return c5.json({ error: "forbidden" }, 403);
+    const parsed = couponSchema.safeParse(await c5.req.json().catch(() => null));
+    if (!parsed.success) return c5.json({ error: "validation" }, 400);
+    if (await backend.couponNameTaken(token, parsed.data.name))
+      return c5.json({ error: "duplicate" }, 409);
+    let discountId;
+    try {
+      discountId = await polar.createDiscount(parsed.data);
+    } catch (err) {
+      return c5.json(failure2("coupon", err), 502);
+    }
+    const row = await backend.createCoupon(token, parsed.data, discountId);
+    return "error" in row ? c5.json(row, 409) : c5.json(row, 201);
+  });
+  app2.post("/tenants/:id/coupon", async (c5) => {
+    if (!backend || !polar || !can) return c5.json({ error: "unavailable" }, 503);
+    const token = await allowed(c5.req.header("authorization"), [
+      "hq.billing.manage",
+      "hq.tenants.view"
+    ]);
+    if (!token) return c5.json({ error: "forbidden" }, 403);
+    const id = c5.req.param("id");
+    const body = await c5.req.json().catch(() => null);
+    const couponId = body?.couponId;
+    const reason = typeof body?.reason === "string" ? body.reason.trim() : "";
+    if (!UUID2.test(id) || !(couponId === null || typeof couponId === "string" && UUID2.test(couponId)) || reason.length < 3 || reason.length > 300)
+      return c5.json({ error: "validation" }, 400);
+    const card = await backend.card(id);
+    const live = ["active", "trialing", "past_due"].includes(card.status ?? "");
+    if (live && (card.status === "past_due" || card.canceling))
+      return c5.json({ error: "changed" }, 409);
+    const discountId = couponId && await backend.couponDiscount(id, couponId);
+    if (couponId && !discountId) return c5.json({ error: "coupon_unfit" }, 409);
+    const subscriptionId = live ? card.currentId : null;
+    if (subscriptionId) {
+      try {
+        await polar.setDiscount(subscriptionId, discountId);
+      } catch (err) {
+        return c5.json(failure2("discount", err), 502);
+      }
+    }
+    try {
+      await backend.setCoupon(token, id, couponId, reason, subscriptionId);
+    } catch (err) {
+      console.error("hq billing: coupon not saved", err.message);
+      return c5.json({ error: subscriptionId ? "coupon_half" : "coupon_failed" }, 500);
     }
     return c5.json({ ok: true });
   });
@@ -60184,6 +60266,22 @@ function createSupabaseBillingBackend(url2, secretKey) {
       if (error63) throw error63;
       return data?.polar_subscription_id ?? null;
     },
+    async checkoutCoupon(tenantId, interval) {
+      const { data, error: error63 } = await admin.rpc("checkout_coupon", {
+        p_tenant_id: tenantId,
+        p_interval: interval
+      });
+      if (error63) throw error63;
+      return data;
+    },
+    async couponUsed(tenantId, subscriptionId, discountId) {
+      const { error: error63 } = await admin.rpc("coupon_used", {
+        p_tenant_id: tenantId,
+        p_subscription_id: subscriptionId,
+        p_polar_discount_id: discountId
+      });
+      if (error63) throw error63;
+    },
     async applySubscription(s) {
       const { data, error: error63 } = await admin.rpc("apply_polar_subscription", {
         p_tenant_id: s.tenantId,
@@ -60207,6 +60305,10 @@ function createSupabaseBillingBackend(url2, secretKey) {
 function createSupabaseHqBillingBackend(url2, publishableKey, secretKey) {
   const opts = { auth: { persistSession: false, autoRefreshToken: false } };
   const admin = createClient(url2, secretKey, opts);
+  const asUser = (accessToken) => createClient(url2, publishableKey, {
+    ...opts,
+    global: { headers: { Authorization: `Bearer ${accessToken}` } }
+  });
   return {
     async card(tenantId) {
       const { data, error: error63 } = await admin.rpc("card_subscriptions", { p_tenant_id: tenantId }).single();
@@ -60220,14 +60322,45 @@ function createSupabaseHqBillingBackend(url2, publishableKey, secretKey) {
       };
     },
     async logEnd(accessToken, tenantId, end, reason) {
-      const asUser = createClient(url2, publishableKey, {
-        ...opts,
-        global: { headers: { Authorization: `Bearer ${accessToken}` } }
-      });
-      const { error: error63 } = await asUser.rpc("hq_log_card_end", {
+      const { error: error63 } = await asUser(accessToken).rpc("hq_log_card_end", {
         p_tenant_id: tenantId,
         p_end: end,
         p_reason: reason
+      });
+      if (error63) throw error63;
+    },
+    async couponNameTaken(accessToken, name) {
+      const { data, error: error63 } = await asUser(accessToken).rpc("hq_coupons");
+      if (error63) throw error63;
+      const lower = (s) => s.trim().toLowerCase();
+      return data.some((c5) => lower(c5.name) === lower(name));
+    },
+    async createCoupon(accessToken, coupon, discountId) {
+      const { data, error: error63 } = await asUser(accessToken).rpc("hq_create_coupon", {
+        p_name: coupon.name,
+        p_percent: coupon.percent,
+        p_duration: coupon.duration,
+        p_months: coupon.months,
+        p_polar_discount_id: discountId
+      });
+      if (error63?.code === "23505") return { error: "duplicate" };
+      if (error63) throw error63;
+      return { id: data };
+    },
+    async couponDiscount(tenantId, couponId) {
+      const { data, error: error63 } = await admin.rpc("coupon_discount", {
+        p_tenant_id: tenantId,
+        p_coupon_id: couponId
+      });
+      if (error63) throw error63;
+      return data;
+    },
+    async setCoupon(accessToken, tenantId, couponId, reason, subscriptionId) {
+      const { error: error63 } = await asUser(accessToken).rpc("hq_set_coupon", {
+        p_tenant_id: tenantId,
+        p_coupon_id: couponId,
+        p_reason: reason,
+        p_subscription_id: subscriptionId
       });
       if (error63) throw error63;
     }
