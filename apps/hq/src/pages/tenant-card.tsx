@@ -37,9 +37,14 @@ async function token() {
 
 /** hq_end_transfer's twin for a card subscription: same arguments, done by Polar. */
 export async function endCard(args: Record<string, unknown>) {
+  return tenantCall(args.p_tenant_id, "card/end", { end: args.p_end, reason: args.p_reason });
+}
+
+/** A change to a firm's billing that the BFF makes, answered like a database function. */
+export async function tenantCall(tenantId: unknown, path: string, body: unknown) {
   const { status, data } = await bffPost<{ error?: string }>(
-    `/v1/hq/tenants/${String(args.p_tenant_id)}/card/end`,
-    { end: args.p_end, reason: args.p_reason },
+    `/v1/hq/tenants/${String(tenantId)}/${path}`,
+    body,
     await token(),
   );
   return { error: status === 200 ? null : { code: data.error ?? "" } };

@@ -151,3 +151,58 @@ export const transferAmount = (
 
 /** Days a firm that pays by transfer goes on after its paid period (private.run_tenant_lifecycle). */
 export const TRANSFER_GRACE_DAYS = 7;
+
+/** A discount coupon (BFF POST /v1/hq/coupons). Its terms never change; the firm sees the name when it pays. */
+export const couponSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2, "Kupon adı en az 2 karakter olmalı")
+      .max(60, "En fazla 60 karakter"),
+    percent: z.number(whole).int(whole).min(1, "En az %1").max(99, "En fazla %99"),
+    /** once: one payment; months: `months` months from the first one; forever: every payment. */
+    duration: z.enum(["once", "months", "forever"]),
+    months: z.number(whole).int(whole).min(1).max(36).nullable(),
+  })
+  .refine((c) => (c.duration === "months") === (c.months !== null), {
+    path: ["months"],
+    message: "Süre seçin",
+  });
+
+export type CouponInput = z.infer<typeof couponSchema>;
+export type CouponTerms = Pick<CouponInput, "percent" | "duration" | "months">;
+
+/** Months that do not fill a year do not count for a yearly card payment: Polar would discount the whole year. */
+export const couponFits = (c: CouponTerms, interval: "month" | "year") =>
+  c.duration !== "months" || interval === "month" || c.months! % 12 === 0;
+
+/** "%20, tek ödemede" */
+export const couponText = (c: CouponTerms) =>
+  `%${c.percent}, ${c.duration === "once" ? "tek ödemede" : c.duration === "forever" ? "her ödemede" : `${c.months} ay boyunca`}`;
+
+/** A price in kuruş after the coupon. */
+export const withCoupon = (amount: number, percent: number) =>
+  amount - Math.round((amount * percent) / 100);
+
+/**
+ * What the coupon takes off a transfer that pays `months` months from `from`, in kuruş. A coupon counted in months
+ * only covers the ones it has left: `until` is the first day without it, null before its first use.
+ */
+export function transferDiscount(
+  coupon: CouponTerms & { until: string | null },
+  amount: number,
+  months: number,
+  from: string,
+) {
+  let covered = months;
+  if (coupon.duration === "months") {
+    covered = 0;
+    while (
+      covered < months &&
+      (coupon.until ? lastPaidDay(from, covered + 1) <= coupon.until : covered < coupon.months!)
+    )
+      covered++;
+  }
+  return Math.round((amount * coupon.percent * covered) / (100 * months));
+}

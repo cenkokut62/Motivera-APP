@@ -13,7 +13,6 @@ import {
   Block,
   Button,
   Checkbox,
-  ConfirmDialog,
   Dialog,
   DialogClose,
   DialogContent,
@@ -30,7 +29,6 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Textarea,
   cn,
   formatKurus,
 } from "@motivera/ui";
@@ -44,19 +42,14 @@ import {
   Users,
   Wallet,
 } from "@motivera/ui/icons";
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 import { featureLabels } from "./module-select";
+import { ReasonDialog, ReasonField, reasonError } from "./reason-dialog";
 import { CardPayments, endCard } from "./tenant-card";
-import {
-  type Billing,
-  type BillingCall,
-  Closes,
-  TransferDialog,
-  dayText,
-  useBillingAction,
-} from "./transfer-dialog";
+import { type TenantCoupon, CouponBlock } from "./tenant-coupon";
+import { type Billing, Closes, TransferDialog, dayText, useBillingAction } from "./transfer-dialog";
 import { DAY, type Tenant, localDay } from "./tenants";
 
 type Subscription = NonNullable<Billing["subscription"]>;
@@ -68,15 +61,22 @@ const ENDED = ["canceled", "unpaid", "incomplete_expired"];
 export function TenantBilling({ tenant }: { tenant: Tenant }) {
   const { revision, permissions } = useHq();
   const [billing, setBilling] = useState<Billing>();
+  const [coupon, setCoupon] = useState<TenantCoupon | null>(null);
   const [failed, setFailed] = useState(false);
   const canManage = permissions.has("hq.billing.manage");
 
   useEffect(() => {
     let cancelled = false;
-    void supabase.rpc("hq_tenant_billing", { p_tenant_id: tenant.id }).then(({ data, error }) => {
+    void Promise.all([
+      supabase.rpc("hq_tenant_billing", { p_tenant_id: tenant.id }),
+      supabase.rpc("hq_tenant_coupon", { p_tenant_id: tenant.id }),
+    ]).then(([b, c]) => {
       if (cancelled) return;
+      const error = b.error ?? c.error;
       setFailed(Boolean(error));
-      if (!error) setBilling(data as Billing);
+      if (error) return;
+      setBilling(b.data as Billing);
+      setCoupon(c.data as TenantCoupon | null);
     });
     return () => {
       cancelled = true;
@@ -94,7 +94,8 @@ export function TenantBilling({ tenant }: { tenant: Tenant }) {
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
       <div className="flex min-w-0 flex-col gap-4">
-        <Current tenant={tenant} billing={billing} canManage={canManage} />
+        <Current tenant={tenant} billing={billing} coupon={coupon} canManage={canManage} />
+        <CouponBlock tenant={tenant} billing={billing} coupon={coupon} canManage={canManage} />
         <CardPayments
           tenantId={tenant.id}
           onCard={billing.subscription?.provider === "polar"}
@@ -122,7 +123,12 @@ function badgeOf(s: Subscription): { label: string; tone: BadgeTone } {
   return SUBSCRIPTION_STATUS[s.status] ?? { label: s.status, tone: "neutral" };
 }
 
-function Current({ tenant, billing, canManage }: PartProps) {
+function Current({
+  tenant,
+  billing,
+  coupon,
+  canManage,
+}: PartProps & { coupon: TenantCoupon | null }) {
   const s = billing.subscription;
   const live = s && !ENDED.includes(s.status) ? s : null;
   const transfer = live?.provider === "transfer" ? live : null;
@@ -219,7 +225,9 @@ function Current({ tenant, billing, canManage }: PartProps) {
           )}
         </div>
       )}
-      {dialog === "pay" && <TransferDialog tenant={tenant} billing={billing} onClose={close} />}
+      {dialog === "pay" && (
+        <TransferDialog tenant={tenant} billing={billing} coupon={coupon} onClose={close} />
+      )}
       {dialog === "edit" && transfer && (
         <EditDialog tenant={tenant} billing={billing} sub={transfer} onClose={close} />
       )}
@@ -517,84 +525,6 @@ function Modules({ tenant, billing, canManage }: PartProps) {
         />
       )}
     </Block>
-  );
-}
-
-const reasonError = (reason: string) =>
-  reason.trim().length < 3 ? "Gerekçe yazın (en az 3 karakter)" : undefined;
-
-function ReasonField({
-  value,
-  onChange,
-  error,
-  placeholder,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-  error?: string;
-  placeholder: string;
-}) {
-  return (
-    <Field label="Gerekçe" error={error} hint="Zaman çizelgesinde kalır. Kişi adı yazmayın.">
-      {(p) => (
-        <Textarea
-          {...p}
-          rows={2}
-          maxLength={300}
-          placeholder={placeholder}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      )}
-    </Field>
-  );
-}
-
-/** A billing decision: what happens, why, then the change. */
-function ReasonDialog({
-  placeholder,
-  fn,
-  args,
-  done,
-  onClose,
-  ...dialog
-}: {
-  title: string;
-  description?: string;
-  icon?: ReactNode;
-  points: string[];
-  tone?: "danger" | "primary";
-  confirmLabel: string;
-  placeholder: string;
-  fn: BillingCall;
-  args: (reason: string) => Record<string, unknown>;
-  done: string;
-  onClose: () => void;
-}) {
-  const { busy, run } = useBillingAction();
-  const [reason, setReason] = useState("");
-  const [error, setError] = useState<string>();
-  const [alert, setAlert] = useState<string | null>(null);
-
-  async function confirm() {
-    const wrong = reasonError(reason);
-    setError(wrong);
-    if (wrong) return;
-    const failure = await run(fn, args(reason.trim()), done);
-    if (failure) setAlert(failure);
-    else onClose();
-  }
-  return (
-    <ConfirmDialog
-      {...dialog}
-      open
-      onOpenChange={(o) => !o && !busy && onClose()}
-      busy={busy}
-      onConfirm={() => void confirm()}
-    >
-      {alert && <Alert>{alert}</Alert>}
-      <ReasonField value={reason} onChange={setReason} error={error} placeholder={placeholder} />
-    </ConfirmDialog>
   );
 }
 

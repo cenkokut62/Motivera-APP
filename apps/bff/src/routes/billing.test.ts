@@ -17,6 +17,8 @@ function setup(overrides: Partial<BillingBackend> = {}) {
     canStartCheckout: vi.fn(async () => true),
     applySubscription: vi.fn(async () => true),
     subscriptionId: vi.fn(async () => "sub_1"),
+    checkoutCoupon: vi.fn(async () => null),
+    couponUsed: vi.fn(async () => undefined),
     ...overrides,
   };
   const polar = {
@@ -135,7 +137,28 @@ describe("billing checkout", () => {
       returnUrl: "https://panel.motivera.app/kaya-tekstil/abonelik",
       embedOrigin: "https://panel.motivera.app",
       ip: undefined,
+      discountId: undefined,
     });
+  });
+
+  it("carries the firm's coupon and never falls back to the full price", async () => {
+    const { app, backend, polar } = setup({ checkoutCoupon: vi.fn(async () => "disc_1") });
+    const body = {
+      planId: PLAN,
+      interval: "month",
+      seats: 5,
+      billingEmail: "muhasebe@kayatekstil.com.tr",
+      acceptTerms: true,
+    };
+    expect((await checkout(app, body)).status).toBe(201);
+    expect(backend.checkoutCoupon).toHaveBeenCalledWith("t1", "month");
+    expect(polar.createCheckout).toHaveBeenCalledWith(
+      expect.objectContaining({ discountId: "disc_1" }),
+    );
+    vi.mocked(polar.createCheckout).mockRejectedValueOnce(new Error("422"));
+    const res = await checkout(app, body);
+    expect([res.status, await res.json()]).toEqual([502, { error: "polar_coupon" }]);
+    expect(polar.createCheckout).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -178,6 +201,21 @@ describe("Polar webhook", () => {
       cancelAtPeriodEnd: false,
       modifiedAt: "2026-12-14T20:00:00Z",
     });
+  });
+
+  it("marks the coupon as used once the subscription runs with it", async () => {
+    const send = async (data: object, applied = true) => {
+      const { app, backend } = setup({ applySubscription: vi.fn(async () => applied) });
+      await app.request(
+        "/v1/webhooks/polar",
+        signed({ ...event, data: { ...event.data, ...data } }),
+      );
+      return vi.mocked(backend.couponUsed).mock.calls;
+    };
+    expect(await send({ discount_id: "disc_1" })).toEqual([["t1", "sub_1", "disc_1"]]);
+    expect(await send({ discount_id: null })).toEqual([]);
+    expect(await send({ discount_id: "disc_1", status: "incomplete" })).toEqual([]);
+    expect(await send({ discount_id: "disc_1" }, false)).toEqual([]);
   });
 
   it("acknowledges other events without acting", async () => {

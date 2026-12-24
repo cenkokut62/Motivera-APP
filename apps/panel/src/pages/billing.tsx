@@ -1,5 +1,13 @@
-import { CreditCard } from "@motivera/ui/icons";
-import { type PlanRecord, SUBSCRIPTION_STATUS, planFromRecord } from "@motivera/shared";
+import { CreditCard, Tag } from "@motivera/ui/icons";
+import {
+  type CouponTerms,
+  type PlanRecord,
+  SUBSCRIPTION_STATUS,
+  couponFits,
+  couponText,
+  planFromRecord,
+  withCoupon,
+} from "@motivera/shared";
 import {
   Alert,
   Badge,
@@ -32,6 +40,15 @@ interface Subscription {
   locksAt: string | null;
 }
 
+/** Answer of private.my_coupon: the discount Motivera gave this firm. Days are yyyy-mm-dd. */
+interface Coupon extends CouponTerms {
+  name: string;
+  state: "waiting" | "card" | "transfer";
+  since: string | null;
+  /** First day without it. */
+  until: string | null;
+}
+
 const dateFmt = new Intl.DateTimeFormat("tr-TR", {
   day: "numeric",
   month: "long",
@@ -62,13 +79,14 @@ export function BillingPage() {
   const [params, setParams] = useSearchParams();
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [sub, setSub] = useState<Subscription | null | undefined>();
+  const [coupon, setCoupon] = useState<Coupon | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (!panel.isOwner) return;
     let cancelled = false;
     void (async () => {
-      const [p, s] = await Promise.all([
+      const [p, s, k] = await Promise.all([
         // "*": this page must also open in the minutes between a deploy and its migration.
         supabase.from("plans").select("*").order("monthly_price"),
         supabase
@@ -78,9 +96,11 @@ export function BillingPage() {
           )
           .eq("tenant_id", panel.tenantId)
           .maybeSingle(),
+        supabase.rpc("my_coupon", { p_tenant_id: panel.tenantId }),
       ]);
       if (cancelled) return;
-      if (p.error || s.error) return setFailed(true);
+      if (p.error || s.error || k.error) return setFailed(true);
+      setCoupon(k.data as Coupon | null);
       setPlans(
         ((p.data ?? []) as PlanRecord[])
           .map(planFromRecord)
@@ -151,9 +171,9 @@ export function BillingPage() {
       {failed && <Alert title="Abonelik bilgisi yüklenemedi">Sayfayı yenileyin.</Alert>}
       {sub &&
         (sub.provider === "transfer" ? (
-          <TransferSubscription sub={sub} />
+          <TransferSubscription sub={sub} coupon={coupon} />
         ) : (
-          <CurrentSubscription sub={sub} />
+          <CurrentSubscription sub={sub} coupon={coupon} />
         ))}
       {canSwitch && !paid && (
         <Alert tone="info" title="Kartla da ödeyebilirsiniz">
@@ -165,6 +185,10 @@ export function BillingPage() {
         <PlanPicker
           plans={plans}
           seats={canSwitch ? sub.seats : undefined}
+          // Same rule as public.checkout_coupon: months partly used on transfers do not move to the card.
+          coupon={
+            coupon && (coupon.state === "waiting" || coupon.duration === "forever") ? coupon : null
+          }
           onPaid={() => setParams({ odeme: "tamam" })}
         />
       )}
@@ -172,8 +196,28 @@ export function BillingPage() {
   );
 }
 
+/** The firm's discount while it has a subscription. */
+function CouponNote({ coupon: c }: { coupon: Coupon }) {
+  // Noon: the same calendar day in every time zone near Türkiye.
+  const day = (d: string) => dateFmt.format(new Date(`${d}T12:00:00`));
+  const starts = c.since && new Date(`${c.since}T00:00:00`) > new Date() ? day(c.since) : null;
+  return (
+    <p className="flex items-start gap-2.5 rounded-control bg-surface-muted px-3.5 py-3 text-sm">
+      <Tag aria-hidden className="mt-0.5 size-4 shrink-0" />
+      <span className="min-w-0 [overflow-wrap:anywhere]">
+        <span className="font-medium">{c.name}</span>: {couponText(c)}.{" "}
+        {c.state === "waiting"
+          ? "Sonraki ödemenizde düşülür."
+          : starts
+            ? `${starts} günkü ödemenizde başlar.`
+            : c.until && `${day(c.until)} gününe kadar geçerli.`}
+      </span>
+    </p>
+  );
+}
+
 /** Paid by bank transfer: the dates, and what to do; there is no Polar page to open. */
-function TransferSubscription({ sub }: { sub: Subscription }) {
+function TransferSubscription({ sub, coupon }: { sub: Subscription; coupon: Coupon | null }) {
   const s = SUBSCRIPTION_STATUS[sub.status] ?? { label: sub.status, tone: "neutral" as const };
   const end = sub.periodEnd && dateFmt.format(new Date(sub.periodEnd));
   return (
@@ -204,6 +248,7 @@ function TransferSubscription({ sub }: { sub: Subscription }) {
           </p>
         )
       )}
+      {coupon && !ENDED.includes(sub.status) && <CouponNote coupon={coupon} />}
       <p className="text-[0.8125rem] text-foreground-muted">
         Yeni dönemin ücretini havaleyle gönderdiğinizde Motivera ekibi işler, dönem kendiliğinden
         uzar. Sorularınız için Destek bölümünden yazabilirsiniz.
@@ -212,7 +257,7 @@ function TransferSubscription({ sub }: { sub: Subscription }) {
   );
 }
 
-function CurrentSubscription({ sub }: { sub: Subscription }) {
+function CurrentSubscription({ sub, coupon }: { sub: Subscription; coupon: Coupon | null }) {
   const { slug } = usePanel();
   const [busy, setBusy] = useState(false);
   const [alert, setAlert] = useState<string | null>(null);
@@ -257,6 +302,7 @@ function CurrentSubscription({ sub }: { sub: Subscription }) {
             : `Sonraki ödeme: ${dateFmt.format(new Date(sub.periodEnd))}`}
         </p>
       )}
+      {coupon && !ENDED.includes(sub.status) && <CouponNote coupon={coupon} />}
       {alert && <Alert>{alert}</Alert>}
       <div>
         <Button variant="secondary" disabled={busy} onClick={manage}>
@@ -297,11 +343,14 @@ function LegalLink({ slug, children }: { slug: string; children: ReactNode }) {
 function PlanPicker({
   plans,
   seats: current = 1,
+  coupon,
   onPaid,
 }: {
   plans: Plan[];
   /** The headcount paid for until now. */
   seats?: number;
+  /** The discount a new card subscription starts with. */
+  coupon: Coupon | null;
   onPaid: () => void;
 }) {
   const { slug, email } = usePanel();
@@ -346,6 +395,8 @@ function PlanPicker({
   const unit = plan ? (interval === "month" ? plan.monthlyPrice : plan.yearlyPrice) : 0;
   const per = interval === "month" ? "ay" : "yıl";
   const locked = Boolean(checkoutUrl);
+  const off = coupon && couponFits(coupon, interval) ? coupon : null;
+  const total = off ? withCoupon(unit * count, off.percent) : unit * count;
 
   async function pay() {
     if (!plan) return;
@@ -373,6 +424,10 @@ function PlanPicker({
     }
     if (status === 400 && data.minSeats)
       return setErrors({ seats: `Bu pakette en az ${data.minSeats} çalışan seçilmeli` });
+    if (data.error === "polar_coupon")
+      return setAlert(
+        "İndiriminiz ödeme sayfasına aktarılamadı, bu yüzden sayfa açılmadı. Biraz sonra tekrar deneyin, sürerse Destek bölümünden yazın.",
+      );
     setAlert(ERRORS[status] ?? "Ödeme sayfası açılamadı, tekrar deneyin.");
   }
 
@@ -494,16 +549,42 @@ function PlanPicker({
           </Field>
         </div>
 
+        {coupon && (
+          <p
+            role="status"
+            className="flex items-start gap-2.5 rounded-control bg-surface-muted px-3.5 py-3 text-sm"
+          >
+            <Tag aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              <span className="font-medium">{coupon.name}</span>: {couponText(coupon)}.{" "}
+              {off
+                ? "Ödeme formunda kendiliğinden düşülür."
+                : "Yalnızca aylık ödemede geçerli, yıllık seçerseniz düşülmez."}
+            </span>
+          </p>
+        )}
         {plan && Number.isInteger(count) && count > 0 && (
           <div className="flex items-baseline justify-between gap-3 border-t border-border/70 pt-4">
             <span className="text-sm text-foreground-muted">
               {count} çalışan × {formatKurus(unit)}
             </span>
             <span className="text-right">
+              {off && (
+                <span className="block text-sm text-foreground-muted tabular-nums">
+                  <span className="sr-only">İndirimsiz fiyat </span>
+                  <s>{formatKurus(unit * count)}</s>
+                </span>
+              )}
               <span className="font-heading text-xl font-semibold tabular-nums">
-                {formatKurus(unit * count)}
+                {formatKurus(total)}
               </span>
               <span className="text-sm text-foreground-muted"> / {per}</span>
+              {off && off.duration !== "forever" && (
+                <span className="block text-[0.8125rem]">
+                  {off.duration === "once" ? "İlk ödemeden" : `${off.months} aydan`} sonra{" "}
+                  {formatKurus(unit * count)} / {per}
+                </span>
+              )}
               <span className="block text-[0.75rem] text-foreground-muted">
                 Türkiye’de vergiler dahil, dökümü ödeme formunda
               </span>

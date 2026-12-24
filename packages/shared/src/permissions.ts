@@ -124,7 +124,7 @@ export const HQ_PERMISSIONS = {
   },
   "hq.billing.manage": {
     module: "tenants",
-    label: "Firmanın aboneliğini yönet (havale ödemesi, bitiş tarihi, ek modül)",
+    label: "Firmanın aboneliğini yönet (havale ödemesi, bitiş tarihi, ek modül, indirim kuponu)",
   },
   "hq.tenants.care": {
     module: "tenants",
@@ -140,7 +140,7 @@ export const HQ_PERMISSIONS = {
   },
   "hq.plans.manage": {
     module: "plans",
-    label: "Paketleri ve fiyatları yönet",
+    label: "Paketleri, fiyatları ve indirim kuponlarını yönet",
   },
   "hq.email_templates.edit": { module: "email_templates", label: "E-posta şablonlarını düzenle" },
   "hq.mobile.manage": {
