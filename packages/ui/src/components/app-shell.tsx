@@ -212,7 +212,7 @@ function Count({ n, active }: { n: number; active?: boolean }) {
     <span
       className={cn(
         "h-5 min-w-5 shrink-0 rounded-full px-1.5 text-center text-xs leading-5 font-medium tabular-nums",
-        active ? "bg-on-ink/20" : "bg-foreground/10",
+        active ? "bg-on-primary/20" : "bg-foreground/10",
       )}
     >
       <span aria-hidden>{n > 99 ? "99+" : n}</span>
@@ -229,7 +229,7 @@ function RailDot({ n, active }: { n: number; active: boolean }) {
       aria-hidden
       className={cn(
         "pointer-events-none absolute top-1 right-1 hidden size-2 rounded-full group-data-[collapsible=icon]:block",
-        active ? "bg-on-ink" : "bg-foreground",
+        active ? "bg-on-primary" : "bg-foreground",
       )}
     />
   );

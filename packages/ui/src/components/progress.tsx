@@ -29,7 +29,7 @@ export function Progress({
         className="relative h-2 w-20 shrink-0 overflow-hidden rounded-full bg-foreground/10"
       >
         <ProgressIndicator
-          className="h-full w-full rounded-full bg-ink"
+          className="h-full w-full rounded-full bg-primary"
           style={{ transform: `translateX(${percent - 100}%)` }}
         />
       </ProgressRoot>

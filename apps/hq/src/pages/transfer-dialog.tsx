@@ -529,7 +529,7 @@ function Steps({ at }: { at: number }) {
             aria-hidden
             className={cn(
               "h-1 rounded-full transition-colors motion-reduce:transition-none",
-              i <= at ? "bg-ink" : "bg-foreground/10",
+              i <= at ? "bg-primary" : "bg-foreground/10",
             )}
           />
           <span

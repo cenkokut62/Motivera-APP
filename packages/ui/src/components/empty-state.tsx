@@ -2,7 +2,18 @@ import type { ReactNode } from "react";
 import { cn } from "../lib";
 
 export type IllustrationName =
-  "people" | "search" | "roles" | "inbox" | "clear" | "firms" | "day" | "flow" | "form" | "publish";
+  | "people"
+  | "search"
+  | "roles"
+  | "inbox"
+  | "clear"
+  | "firms"
+  | "day"
+  | "flow"
+  | "form"
+  | "publish"
+  | "assets"
+  | "import";
 
 // Slow float for one layer of each scene: it shows the area is alive, nothing more (MASTER §5).
 // Foreground layers lift off the backdrop with the brand-tinted shadow.
@@ -40,6 +51,91 @@ function Card({ x, y, w = 96, accent }: { x: number; y: number; w?: number; acce
 }
 
 const scenes: Record<IllustrationName, ReactNode> = {
+  // The firm's things: a laptop and a phone, each with its label.
+  assets: (
+    <>
+      <Backdrop />
+      <g className={float}>
+        <rect
+          x="62"
+          y="36"
+          width="94"
+          height="62"
+          rx="9"
+          className="fill-background stroke-border/80"
+          strokeWidth="1"
+        />
+        <rect x="69" y="43" width="80" height="48" rx="4" className="fill-tint/60" />
+        <rect x="77" y="52" width="34" height="5" rx="2.5" className="fill-foreground/70" />
+        <rect x="77" y="62" width="50" height="4" rx="2" className="fill-background" />
+        <rect x="77" y="71" width="42" height="4" rx="2" className="fill-background" />
+        <path
+          d="M52 100h114l-5 10a5 5 0 0 1-4.5 3H61.5a5 5 0 0 1-4.5-3z"
+          className="fill-background stroke-border/80"
+          strokeWidth="1"
+        />
+        <rect x="98" y="100" width="22" height="4" rx="2" className="fill-border-strong/35" />
+      </g>
+      <g className={floatLate}>
+        <rect
+          x="160"
+          y="58"
+          width="34"
+          height="60"
+          rx="8"
+          className="fill-background stroke-border/80"
+          strokeWidth="1"
+        />
+        <rect x="165" y="65" width="24" height="42" rx="3" className="fill-accent-soft" />
+        <rect x="172" y="111" width="10" height="2.5" rx="1.25" className="fill-border-strong/40" />
+        <path
+          d="M154 22h30a6 6 0 0 1 4.5 2l10 11.5a5 5 0 0 1 0 7l-10 11.5a6 6 0 0 1-4.5 2h-30a6 6 0 0 1-6-6V28a6 6 0 0 1 6-6z"
+          className="fill-primary"
+        />
+        <circle cx="189" cy="39" r="3.5" className="fill-background" />
+        <rect x="156" y="32" width="22" height="4.5" rx="2.25" className="fill-on-primary" />
+        <rect x="156" y="41" width="15" height="4" rx="2" className="fill-on-primary/60" />
+      </g>
+    </>
+  ),
+  // A list on its way into the box: rows of a sheet become things.
+  import: (
+    <>
+      <Backdrop />
+      <g className={float}>
+        <rect
+          x="76"
+          y="10"
+          width="88"
+          height="74"
+          rx="10"
+          className="fill-background stroke-border/80"
+          strokeWidth="1"
+        />
+        <path d="M76 20a10 10 0 0 1 10-10h68a10 10 0 0 1 10 10v7H76z" className="fill-tint" />
+        {[36, 49, 62].map((y) => (
+          <g key={y}>
+            <rect
+              x="85"
+              y={y}
+              width="16"
+              height="6"
+              rx="3"
+              className={y === 49 ? "fill-primary" : "fill-foreground/70"}
+            />
+            <rect x="107" y={y} width="30" height="6" rx="3" className="fill-border-strong/35" />
+            <rect x="143" y={y} width="13" height="6" rx="3" className="fill-border-strong/20" />
+          </g>
+        ))}
+      </g>
+      <g className={lift}>
+        <path d="M70 84h100v32a10 10 0 0 1-10 10H80a10 10 0 0 1-10-10z" className="fill-primary" />
+        <path d="M70 84l-13-13h36l13 13z" className="fill-tint" />
+        <path d="M170 84l13-13h-36l-13 13z" className="fill-tint" />
+        <rect x="102" y="98" width="36" height="14" rx="7" className="fill-on-primary/90" />
+      </g>
+    </>
+  ),
   // A request on its way: one step leads to two ends.
   flow: (
     <>

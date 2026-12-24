@@ -19,7 +19,7 @@
   --mv-orchid-200: #dfb0f2;
   --mv-lavender-100: #e6c5f6;
 
-  /* Semantic: light. Neutral greys; violet is only the primary action, links and focus. */
+  /* Semantic: light. Neutral greys; violet is the primary action, the current choice, links and focus. */
   --canvas: #f4f4f4;
   --background: #ffffff;
   --surface: #fafafa;
@@ -34,7 +34,7 @@
   --primary: var(--mv-violet-500);
   --primary-hover: var(--mv-violet-600);
   --on-primary: #ffffff;
-  /* Current menu row, firm mark: the black of the interface. */
+  /* Firm mark: the black of the interface. */
   --ink: #121212;
   --on-ink: #ffffff;
   --accent-soft: #eceeff;

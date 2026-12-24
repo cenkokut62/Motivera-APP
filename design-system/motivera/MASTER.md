@@ -4,7 +4,7 @@ Tek gerçek kaynak. Sayfaya özel kural gerekirse `pages/<sayfa>.md` açılır v
 
 ## 1. Yön
 
-Motivera bir iş aracıdır: İK uzmanı günde saatlerce talep, onay ve personel kartı arasında gezinir. Arayüz **sakin, yoğun ve net** olur. Zemin nötr gri ve beyazdır, menüde seçili sayfa ve firma işareti siyahtır (`--ink`). Mor yalnızca birincil düğme, bağlantı ve odakta görünür; pembe ve leylak kullanılmaz (karar 2026-12-23). Gradyan yalnızca logoda ve tanıtım sitesindeki tek bir marka anında kullanılır, panellerde kullanılmaz.
+Motivera bir iş aracıdır: İK uzmanı günde saatlerce talep, onay ve personel kartı arasında gezinir. Arayüz **sakin, yoğun ve net** olur. Zemin nötr gri ve beyazdır, firma işareti siyahtır (`--ink`). Mor; birincil düğme, menüde seçili sayfa, seçili ya da tamamlanmış adım, ilerleme, bağlantı ve odakta görünür (karar 2026-12-25); pembe ve leylak kullanılmaz (karar 2026-12-23). Gradyan yalnızca logoda ve tanıtım sitesindeki tek bir marka anında kullanılır, panellerde kullanılmaz.
 
 - Paneller (`hq`, `panel`): kenar menü + içerik, yoğunluk orta-yüksek, tablo ve form ağırlıklı.
 - Tanıtım sitesi (`site`): daha geniş boşluk, büyük tipografi, gerçek ürün ekran görüntüleri. Mega Menu uygun.
@@ -44,8 +44,8 @@ Nötrler saf gridir (karar 2026-12-23, örnek pano görüntüsünden ölçüldü
 | `--border` | `#E8E8E8` | `#2A2A2D` | dekoratif |
 | `--border-strong` | `#858585` | `#7D7D84` | 3.4:1+ · 4.1:1 (UI bileşeni ≥3:1) |
 | `--border-input` | `#DFDFDF` | `#37373B` | dekoratif |
-| `--ink` (seçili menü satırı, firma işareti) | `#121212` | `#F2F2F2` | 18.7:1 · 16.7:1 |
-| `--primary` | `#6956E5` | `#9D90F7` | beyaz metin 5.2:1 · siyah metin 6.9:1 |
+| `--ink` (firma işareti) | `#121212` | `#F2F2F2` | 18.7:1 · 16.7:1 |
+| `--primary` (birincil düğme, seçili menü satırı, adım ve ilerleme) | `#6956E5` | `#9D90F7` | beyaz metin 5.2:1 · siyah metin 6.9:1 |
 | `--primary-hover` | `#5846C0` | `#B3A9F9` | 6.9:1+ |
 | `--on-primary` | `#FFFFFF` | `#121212` | |
 | `--accent-soft` (seçili satır, rozet) | `#ECEEFF` | `#282B45` | |
@@ -80,7 +80,7 @@ Kurallar:
 
 - Taban 4px. Ölçek: `4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 96`.
 - Panel kabuğu (`AppShell`, karar 2026-12-23): menü doğrudan `--canvas` zeminin üzerindedir. Sayfa, yanında tek bir yuvarlak çerçevede (`--surface`, `22px`) durur ve o çerçevenin içinde kayar; üst çubuk sabit kalır. 768px altında çerçeve yoktur, sayfa ekranı doldurur ve menü yandan açılır; 768–1023px arasında menü ikon şeridi olarak başlar.
-- Kenar menü animate-ui Sidebar bileşenidir (`packages/ui/src/components/sidebar.tsx`); `data-sidebar` adları kayan vurgu ve daralma hareketi için gereklidir, değiştirilmez. ⌘B daraltır. Sayfalar akordiyon gruplardadır, aynı anda tek grup açılır ve açılan sayfanın grubu kendiliğinden açık gelir. Görünür tek sayfası kalan grup, grup olarak değil sayfanın kendisi olarak görünür. Etkin sayfa `--ink` zeminlidir. Üstte firma, altta hesap menüsü bulunur. Kurulum bitene kadar hesabın üstünde "Firmanızı kurun" durur: ilerleme halkası ikon şeridinde de görünür, adımlar menünün sağında açılır (`SidebarPanel`). Kişiyi bekleyen iş sayısı satırın sağında nötr bir rozettir (en çok `99+`); kapalı grup sayfalarının toplamını, ikon şeridi yalnızca nokta gösterir. Renkli rozet kullanılmaz.
+- Kenar menü animate-ui Sidebar bileşenidir (`packages/ui/src/components/sidebar.tsx`); `data-sidebar` adları kayan vurgu ve daralma hareketi için gereklidir, değiştirilmez. ⌘B daraltır. Sayfalar akordiyon gruplardadır, aynı anda tek grup açılır ve açılan sayfanın grubu kendiliğinden açık gelir. Görünür tek sayfası kalan grup, grup olarak değil sayfanın kendisi olarak görünür. Etkin sayfa `--primary` zeminlidir (karar 2026-12-25). Üstte firma, altta hesap menüsü bulunur. Kurulum bitene kadar hesabın üstünde "Firmanızı kurun" durur: ilerleme halkası ikon şeridinde de görünür, adımlar menünün sağında açılır (`SidebarPanel`). Kişiyi bekleyen iş sayısı satırın sağında nötr bir rozettir (en çok `99+`); kapalı grup sayfalarının toplamını, ikon şeridi yalnızca nokta gösterir. Renkli rozet kullanılmaz.
 - Üst çubuk: solda konum, ortada arama, sağda destek, sohbet, bildirim, tema ve profil (ad, firma, hesap menüsü).
 - Arama (`GlobalSearch`, ⌘K): yazdıkça sonuç verir, Türkçe harf ayrımı yapmaz. Yalnızca kişinin açabildiği sayfa ve kayıtları gösterir; yazılan metin sunucuya gitmez. Destek oturumunda yalnızca sayfalar aranır.
 - Büyük ekran: kök yazı boyutu 1680px'te 17, 1920px'te 18, 2560px'te 21px olur; ikon, metin ve boşluk birlikte büyür. Bu yüzden ölçüler `rem` yazılır, `px` yazılmaz.
@@ -112,7 +112,7 @@ Kurallar:
 - **İkon kullanımı (karar 2026-12-23):** Panellerde her modülün, göstergenin ve durumun ikonu vardır; blok başlığı, gösterge ve liste satırı ikonuyla gösterilir. Bir modülün ikonu tektir: menüde neyse her sayfada odur (panel: `apps/panel/src/lib/module-icons.ts`). İkon metnin yanında durur, onun yerine geçmez ve `aria-hidden` olur.
 - İkon zemini `IconTile` ile çizilir. Yuvarlak ve beyazdır, ikon siyahtır. Ton anlam taşır: `accent` blok başlığı ve gösterge, `neutral` sıradan satır, `success` / `warning` / `danger` yalnızca durum.
 - **İllüstrasyon (karar 2026-12-23):** Karşılama alanında (`Page` bileşeninin `illustration` özelliği, yalnızca başlangıç sayfaları) ve boş ya da "her şey yolunda" durumlarında kullanılır. Bir blokta en fazla bir tane; dolu listenin yanına konmaz. Karşılama kartı sıradan karttır: mor zemin ve gradyan yok, telefonda çizim gizlenir.
-- **Pencereler (karar 2026-12-23):** Her `DialogContent`, `Sheet` ve `ConfirmDialog` ikon alır: modülün ya da işlemin ikonu (silmede `Trash2`). Yayınlama gibi olumlu ve önemli bir adımda `ConfirmDialog` ikon yerine çizim gösterir (`illustration`: akışta `flow`, metin ve duyuruda `publish`). Silme ve kapatma onaylarında çizim yoktur; uyarı süse boğulmaz.
+- **Pencereler (karar 2026-12-23):** Her `DialogContent`, `Sheet` ve `ConfirmDialog` ikon alır: modülün ya da işlemin ikonu (silmede `Trash2`). Yayınlama gibi olumlu ve önemli bir adımda `ConfirmDialog` ikon yerine çizim gösterir (`illustration`: akışta `flow`, metin ve duyuruda `publish`). Silme ve kapatma onaylarında çizim yoktur; uyarı süse boğulmaz. Yeni kayıt penceresi solda çizim ve kaydın canlı önizlemesini gösterebilir (`DialogContent` `aside`, telefonda gizlenir); dosya yükleme alanının ortasında çizim bulunur (`import`), satırlar gelince yerini listeye bırakır. Örnek: Zimmet (karar 2026-12-25).
 - **Kod gösterilmez (karar 2026-12-23):** Panelde JSON, kural kodu ve değişken adı görünmez; koşul ve hesap Türkçe cümleyle yazılır.
 - Başlangıç sayfaları açık kaldıkça dakikada bir yenilenir (`usePolled`); değişen sayı bir kez kısa girişle belirir.
 - Logo ve amblem `brand/` içinden olduğu gibi kullanılır, yeniden çizilmez. Açık zeminde `motivera-logo-on-light.svg`, koyu zeminde `motivera-logo-on-dark.svg`.
