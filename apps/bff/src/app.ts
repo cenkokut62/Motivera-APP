@@ -17,7 +17,7 @@ import { emailHookRoutes } from "./routes/email-hook";
 import { hqEmailRoutes } from "./routes/hq-email";
 import { type HqPermissionCheck, hqSmsRoutes } from "./routes/hq-sms";
 import { type HqStaffBackend, hqStaffRoutes } from "./routes/hq-staff";
-import { type MobileBackend, mobileRoutes } from "./routes/mobile";
+import { type MobileBackend, easWebhookRoutes, mobileRoutes } from "./routes/mobile";
 import { type SignupBackend, signupRoutes } from "./routes/signup";
 import { smsHookRoutes } from "./routes/sms-hook";
 import { smsReportRoutes } from "./routes/sms-report";
@@ -44,6 +44,10 @@ export interface AppDeps {
   sendPush?: SendPush | null;
   cronSecret?: string;
   mobile?: MobileBackend | null;
+  /** Key of the EAS webhooks (expo-signature). */
+  easWebhookSecret?: string;
+  /** Bearer of the publish command that reports `eas update`. */
+  mobileReleaseSecret?: string;
   sendMail: SendMail | null;
   sendSms: SendSms | null;
   smsHookSecret?: string;
@@ -172,7 +176,8 @@ export function createApp(deps: AppDeps) {
     ),
   );
   app.route("/v1/approval", approvalLinkRoutes(deps.approvalLinks ?? null));
-  app.route("/v1/mobile", mobileRoutes(deps.mobile ?? null, deps.now));
+  app.route("/v1/mobile", mobileRoutes(deps.mobile ?? null, deps.now, deps.mobileReleaseSecret));
+  app.route("/v1/webhooks/eas", easWebhookRoutes(deps.easWebhookSecret, deps.mobile ?? null));
   app.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret));
   app.route(
     "/v1/hooks/send-email",

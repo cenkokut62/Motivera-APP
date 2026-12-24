@@ -994,7 +994,7 @@ export function createSupabaseMobileBackend(url: string, secretKey: string): Mob
     async versions(platform) {
       const { data, error } = await admin
         .from("mobile_app_versions")
-        .select("min_version, latest_version, store_url")
+        .select("min_version, latest_version, store_url, note")
         .eq("platform", platform)
         .maybeSingle();
       if (error) throw error;
@@ -1003,8 +1003,18 @@ export function createSupabaseMobileBackend(url: string, secretKey: string): Mob
             minVersion: data.min_version,
             latestVersion: data.latest_version,
             storeUrl: data.store_url,
+            note: data.note,
           }
         : null;
+    },
+    async recordRelease(release) {
+      const { data, error } = await admin.rpc("record_mobile_release", { p: release });
+      if (error) throw error;
+      return data as boolean;
+    },
+    async countRequests(rows) {
+      const { error } = await admin.rpc("count_mobile_requests", { p_rows: rows });
+      if (error) throw error;
     },
   };
 }
