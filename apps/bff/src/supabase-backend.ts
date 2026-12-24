@@ -538,6 +538,44 @@ export function createSupabaseBillingBackend(url: string, secretKey: string): Bi
       return (data?.polar_subscription_id as string | undefined) ?? null;
     },
 
+    async staff(tenantId) {
+      const { count, error } = await admin
+        .from("employees")
+        .select("id", { count: "exact", head: true })
+        .eq("tenant_id", tenantId)
+        .neq("status", "left");
+      if (error) throw error;
+      return count ?? 0;
+    },
+
+    async cardSeats(tenantId) {
+      const { data, error } = await admin
+        .from("tenant_subscriptions")
+        .select("polar_subscription_id, billing_interval, seats, next_seats, plans(min_seats)")
+        .eq("tenant_id", tenantId)
+        .eq("provider", "polar")
+        .in("status", ["active", "trialing"])
+        .eq("cancel_at_period_end", false)
+        .maybeSingle();
+      if (error) throw error;
+      const row = data as unknown as {
+        polar_subscription_id: string;
+        billing_interval: "month" | "year";
+        seats: number;
+        next_seats: number | null;
+        plans: { min_seats: number } | null;
+      } | null;
+      return (
+        row && {
+          subscriptionId: row.polar_subscription_id,
+          interval: row.billing_interval,
+          seats: row.seats,
+          nextSeats: row.next_seats,
+          planMin: row.plans?.min_seats ?? 1,
+        }
+      );
+    },
+
     async checkoutCoupon(tenantId, interval) {
       const { data, error } = await admin.rpc("checkout_coupon", {
         p_tenant_id: tenantId,
@@ -566,6 +604,7 @@ export function createSupabaseBillingBackend(url: string, secretKey: string): Bi
         p_current_period_end: s.currentPeriodEnd,
         p_cancel_at_period_end: s.cancelAtPeriodEnd,
         p_modified_at: s.modifiedAt,
+        p_next_seats: s.nextSeats,
       });
       // Not ours (product outside our packages, unknown tenant): acknowledge so Polar stops retrying.
       if (error?.code === "P0002" || error?.code === "22P02") {
@@ -754,11 +793,17 @@ export function createSupabaseLifecycleBackend(url: string, secretKey: string): 
       const { data, error } = await admin.rpc("seat_drift");
       if (error) throw error;
       return (
-        (data ?? []) as { tenant_id: string; polar_subscription_id: string; seats: number }[]
+        (data ?? []) as {
+          tenant_id: string;
+          polar_subscription_id: string;
+          seats: number;
+          billing_interval: "month" | "year";
+        }[]
       ).map((r) => ({
         tenantId: r.tenant_id,
         subscriptionId: r.polar_subscription_id,
         seats: r.seats,
+        interval: r.billing_interval,
       }));
     },
     async rateDays(since) {

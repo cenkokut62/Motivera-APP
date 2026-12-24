@@ -93,6 +93,7 @@ import { avatarUrls } from "./employees";
 import { loadOrg } from "./organization";
 import { ACCOUNT_ERRORS, NOTICE, type Notice, accountPost } from "./account-notice";
 import { CardRolesDialog, loadCardRoles, scopeLabel } from "./card-roles";
+import { SeatNote } from "./seat-note";
 import { SkillsSection } from "./skills-section";
 import { DisciplineSection } from "./discipline-section";
 import { DocumentsSection } from "./documents-section";
@@ -868,6 +869,9 @@ export function EmployeeCardView({
       <form ref={formRef} onSubmit={submit} noValidate>
         <div className="flex min-w-0 flex-col gap-4">
           {alert && <Alert>{alert}</Alert>}
+          {(isNew || (employee.status === "left" && !left)) && (
+            <SeatNote panel={panel} adding={1} />
+          )}
           {showAssets && left && <OpenAssetsNotice employeeId={employee.id} />}
           {showChecklists && left && (
             <LeaverChecklistNotice employeeId={employee.id} onOpen={() => openTab(CHECKLIST_TAB)} />

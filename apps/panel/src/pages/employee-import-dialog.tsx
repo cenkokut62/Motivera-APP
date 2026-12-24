@@ -7,6 +7,7 @@ import type { CardData } from "./employee-form";
 import { type CellValue, type ParsedSheet, importHeaders, parseSheet } from "./employee-import";
 import type { EmployeeRow } from "./employees";
 import type { OrgData } from "./organization";
+import { SeatNote } from "./seat-note";
 
 const CHUNK = 25;
 // Choices too long or too personal for the template's "Seçenekler" sheet.
@@ -208,6 +209,7 @@ export function EmployeeImportDialog({
                   Tanınmayan sütunlar okunmadı: {sheet.unknown.join(", ")}.
                 </p>
               )}
+              {!busy && <SeatNote panel={panel} adding={ready.length} />}
               {broken.length > 0 && (
                 <RowList
                   title="Hatalı satırlar aktarılmaz"

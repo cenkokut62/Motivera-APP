@@ -1,7 +1,7 @@
-import { checkoutSchema, tenantSlugSchema } from "@motivera/shared";
+import { checkoutSchema, seatsSchema, tenantSlugSchema } from "@motivera/shared";
 import { Hono } from "hono";
 import { clientIp } from "../client-ip";
-import type { Polar, PolarSubscriptionData } from "../polar";
+import { type Polar, PolarError, type PolarSubscriptionData, growth } from "../polar";
 import { verifyWebhook } from "../webhook-signature";
 
 export interface PolarSubscription {
@@ -9,6 +9,8 @@ export interface PolarSubscription {
   subscriptionId: string;
   productId: string;
   seats: number | null;
+  /** The smaller count that starts with the next renewal. */
+  nextSeats: number | null;
   status: string;
   currentPeriodEnd: string | null;
   cancelAtPeriodEnd: boolean;
@@ -22,6 +24,16 @@ export interface BillingBackend {
   plan(
     id: string,
   ): Promise<{ monthlyProductId: string; yearlyProductId: string; minSeats: number } | null>;
+  /** People on the payroll: a subscription covers at least these. */
+  staff(tenantId: string): Promise<number>;
+  /** The running card subscription when its seat count can change; null while it ends or waits for a payment. */
+  cardSeats(tenantId: string): Promise<{
+    subscriptionId: string;
+    interval: "month" | "year";
+    seats: number;
+    nextSeats: number | null;
+    planMin: number;
+  } | null>;
   /** False when the event was older than what is stored. */
   applySubscription(s: PolarSubscription): Promise<boolean>;
   /** False when the tenant already has a live subscription. */
@@ -34,7 +46,10 @@ export interface BillingBackend {
   couponUsed(tenantId: string, subscriptionId: string, discountId: string): Promise<void>;
 }
 
-/** Owner billing: POST /v1/tenants/:slug/billing/checkout and /portal (bearer: panel session). */
+/**
+ * Owner billing (bearer: panel session): POST /v1/tenants/:slug/billing/checkout and /portal; GET /billing/seats tells
+ * what a seat costs, POST changes how many are paid for.
+ */
 export function billingRoutes(
   backend: BillingBackend | null,
   polar: Polar | null,
@@ -59,7 +74,8 @@ export function billingRoutes(
     const { planId, interval, seats, billingEmail } = parsed.data;
     const plan = await backend.plan(planId);
     if (!plan) return c.json({ error: "not_found" }, 404);
-    if (seats < plan.minSeats) return c.json({ error: "min_seats", minSeats: plan.minSeats }, 400);
+    const minSeats = Math.max(plan.minSeats, await backend.staff(owner.tenantId));
+    if (seats < minSeats) return c.json({ error: "min_seats", minSeats }, 400);
     if (!(await backend.canStartCheckout(owner.tenantId)))
       return c.json({ error: "subscribed" }, 409);
     const page = `${panelUrl}/${owner.slug}/abonelik`;
@@ -70,6 +86,7 @@ export function billingRoutes(
       const url = await polar.createCheckout({
         productId: interval === "month" ? plan.monthlyProductId : plan.yearlyProductId,
         seats,
+        minSeats,
         tenantId: owner.tenantId,
         email: billingEmail,
         successUrl: `${page}?odeme=tamam`,
@@ -102,6 +119,67 @@ export function billingRoutes(
     }
   });
 
+  app.get("/:slug/billing/seats", async (c) => {
+    if (!backend || !polar) return c.json({ error: "unavailable" }, 503);
+    const owner = await ownerOf(c.req.param("slug"), c.req.header("authorization"));
+    if (!owner) return c.json({ error: "forbidden" }, 403);
+    const [sub, staff] = await Promise.all([
+      backend.cardSeats(owner.tenantId),
+      backend.staff(owner.tenantId),
+    ]);
+    if (!sub) return c.json({ error: "no_subscription" }, 409);
+    try {
+      return c.json({
+        ...(await polar.seatPrice(sub.subscriptionId)),
+        interval: sub.interval,
+        seats: sub.seats,
+        nextSeats: sub.nextSeats,
+        staff,
+        minSeats: Math.max(sub.planMin, staff),
+      });
+    } catch (err) {
+      console.error("billing: seat price failed", (err as Error).message);
+      return c.json({ error: "polar" }, 502);
+    }
+  });
+
+  app.post("/:slug/billing/seats", async (c) => {
+    if (!backend || !polar) return c.json({ error: "unavailable" }, 503);
+    const owner = await ownerOf(c.req.param("slug"), c.req.header("authorization"));
+    if (!owner) return c.json({ error: "forbidden" }, 403);
+    const parsed = seatsSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ error: "validation" }, 400);
+    const { seats, from } = parsed.data;
+    const [sub, staff] = await Promise.all([
+      backend.cardSeats(owner.tenantId),
+      backend.staff(owner.tenantId),
+    ]);
+    // from: the count the owner saw, so a price shown for two more people never buys five.
+    if (!sub || sub.seats !== from) return c.json({ error: "changed" }, 409);
+    const minSeats = Math.max(sub.planMin, staff);
+    if (seats < minSeats) return c.json({ error: "min_seats", minSeats }, 400);
+    const change =
+      seats > sub.seats ? growth(sub.interval) : seats < sub.seats ? "next_period" : "keep";
+    let row;
+    try {
+      row = subscriptionOf(
+        owner.tenantId,
+        await polar.updateSeats(sub.subscriptionId, seats, change),
+      );
+    } catch (err) {
+      console.error("billing: seats failed", (err as Error).message);
+      // Only a 4xx says that nothing changed; after a lost answer or a 5xx Polar may have done it.
+      const sure = err instanceof PolarError && err.status < 500;
+      return c.json({ error: sure ? "polar" : "polar_unknown" }, 502);
+    }
+    // The webhook brings the same; the page must show it right away.
+    if (row)
+      await backend
+        .applySubscription(row)
+        .catch((err: Error) => console.error("billing: seats not stored yet", err.message));
+    return c.json({ ok: true });
+  });
+
   return app;
 }
 
@@ -118,6 +196,7 @@ export function subscriptionOf(
     subscriptionId: d.id,
     productId: d.product_id,
     seats: d.seats ?? null,
+    nextSeats: d.pending_update?.seats ?? null,
     status: d.status,
     currentPeriodEnd: d.current_period_end ?? null,
     cancelAtPeriodEnd: d.cancel_at_period_end ?? false,

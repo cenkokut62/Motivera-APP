@@ -28,8 +28,8 @@ function setup(sendMail = vi.fn(async () => undefined), polar: Polar | null = nu
     claim: vi.fn(async () => [trial, locked]),
     release: vi.fn(async () => undefined),
     seatDrift: vi.fn(async () => [
-      { tenantId: "t1", subscriptionId: "sub_1", seats: 12 },
-      { tenantId: "t3", subscriptionId: "sub_3", seats: 5 },
+      { tenantId: "t1", subscriptionId: "sub_1", seats: 12, interval: "month" as const },
+      { tenantId: "t3", subscriptionId: "sub_3", seats: 5, interval: "year" as const },
     ]),
     ran: vi.fn(async () => undefined),
     removeAnonymizedFiles: vi.fn(async () => 3),
@@ -190,7 +190,7 @@ describe("lifecycle cron", () => {
     const { run } = setup(undefined, { updateSeats } as unknown as Polar);
     const res = await run("cron-test-secret");
     expect(await res.json()).toMatchObject({ seats: { updated: 1, failed: 1 } });
-    expect(updateSeats).toHaveBeenCalledWith("sub_1", 12);
-    expect(updateSeats).toHaveBeenCalledWith("sub_3", 5);
+    expect(updateSeats).toHaveBeenCalledWith("sub_1", 12, "prorate");
+    expect(updateSeats).toHaveBeenCalledWith("sub_3", 5, "invoice");
   });
 });

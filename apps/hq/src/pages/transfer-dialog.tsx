@@ -183,6 +183,7 @@ export function TransferDialog({
 
   const plan = plans.find((p) => p.id === planId);
   const count = Number(seats);
+  const minSeats = Math.max(plan?.min_seats ?? 1, billing.employees);
   const months = period === "other" ? null : Number(period);
   const until = months ? lastPaidDay(from, months) : otherDay;
   const price =
@@ -209,9 +210,9 @@ export function TransferDialog({
         ? {
             plan: plan ? undefined : "Paket seçin",
             seats:
-              plan && Number.isInteger(count) && count >= plan.min_seats && count <= 100_000
+              plan && Number.isInteger(count) && count >= minSeats && count <= 100_000
                 ? undefined
-                : `En az ${plan?.min_seats ?? 1} çalışan girin`,
+                : `En az ${minSeats} çalışan girin`,
             until:
               until && until >= from && until >= today
                 ? undefined
@@ -325,14 +326,14 @@ export function TransferDialog({
               <Field
                 label="Çalışan sayısı"
                 error={errors.seats}
-                hint={`Şu an ${billing.employees} çalışan var`}
+                hint={`Şu an ${billing.employees} çalışan var, daha azı girilemez`}
               >
                 {(p) => (
                   <Input
                     {...p}
                     type="number"
                     inputMode="numeric"
-                    min={plan?.min_seats ?? 1}
+                    min={minSeats}
                     value={seats}
                     onChange={(e) => setSeats(e.target.value)}
                   />

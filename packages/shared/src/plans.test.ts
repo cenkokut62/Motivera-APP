@@ -1,5 +1,12 @@
 import { expect, test } from "vitest";
-import { couponFits, couponSchema, lastPaidDay, transferAmount, transferDiscount } from "./plans";
+import {
+  couponFits,
+  couponSchema,
+  lastPaidDay,
+  restOfPeriod,
+  transferAmount,
+  transferDiscount,
+} from "./plans";
 
 test("a period ends the day before the next one starts", () => {
   expect(lastPaidDay("2026-12-24", 1)).toBe("2027-01-23");
@@ -46,4 +53,14 @@ test("a coupon in months takes nothing off the months after it", () => {
   const whole = { percent: 20, months: null, until: null };
   expect(transferDiscount({ ...whole, duration: "once" }, 600_000, 6, from)).toBe(120_000);
   expect(transferDiscount({ ...whole, duration: "forever" }, 600_000, 6, from)).toBe(120_000);
+});
+
+test("more seats cost what is left of the period", () => {
+  const [a, b] = ["2027-01-01T00:00:00Z", "2027-01-31T00:00:00Z"];
+  const at = (day: number) => Date.UTC(2027, 0, day);
+  expect(restOfPeriod(30_000, a, b, at(1))).toBe(30_000);
+  expect(restOfPeriod(30_000, a, b, at(21))).toBe(10_000);
+  // Renewed meanwhile, or no period: never negative or endless.
+  expect(restOfPeriod(30_000, a, b, at(40))).toBe(0);
+  expect(restOfPeriod(30_000, a, a, at(1))).toBe(0);
 });

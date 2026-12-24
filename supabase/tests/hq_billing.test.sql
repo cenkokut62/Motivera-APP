@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(55);
+select plan(57);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000076a0', 'hb-owner@example.invalid'),
@@ -65,6 +65,17 @@ select throws_ok($$select public.hq_open_features(pg_temp.tid('hb-a'), '{chat}',
 -- A trial firm pays.
 select pg_temp.as_user('c2');
 select throws_ok($$select pg_temp.pay('hb-a', 0, 30, 4)$$, '22023', null, 'below the smallest headcount is refused');
+reset role;
+insert into public.organizations (tenant_id, name) values (pg_temp.tid('hb-a'), 'Merkez');
+insert into public.departments (organization_id, name)
+select o.id, 'Depo' from public.organizations o where o.tenant_id = pg_temp.tid('hb-a') and o.name = 'Merkez';
+insert into public.positions (id, department_id, name)
+select '50000000-0000-4000-a000-000000000761', d.id, 'Depo sorumlusu' from public.departments d where d.tenant_id = pg_temp.tid('hb-a') and d.name = 'Depo';
+insert into public.employees (position_id, employee_no, first_name, last_name, hire_date, contract_type)
+select '50000000-0000-4000-a000-000000000761', 'HB-' || n, 'Deniz', 'Kara', '2026-01-05', 'indefinite' from generate_series(1, 8) n;
+select is(private.staff_count(pg_temp.tid('hb-a')), 8, 'eight people work there');
+set local role authenticated;
+select throws_ok($$select pg_temp.pay('hb-a', 0, 30, 7)$$, '22023', null, 'and so is one below the staff');
 select throws_ok($$select pg_temp.pay('hb-a', 5, 30)$$, '40001', null, 'a period from an old screen is refused');
 select lives_ok($$select pg_temp.pay('hb-a', 0, 30)$$, 'a payment is entered');
 select is(pg_temp.state('hb-a'), 'active/transfer active', 'the firm is active');
