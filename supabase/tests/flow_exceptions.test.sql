@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(18);
+select plan(19);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000022a0', 'ex-owner-a@example.invalid'),
@@ -67,13 +67,15 @@ select pg_temp.mkflow(2, false);
 -- 1-2: all satisfied passes straight; the run ends approved
 select set_config('ex.r1', private.flow_start('30000000-0000-4000-a000-000000002201', pg_temp.emp('ST'), null, '{"tutar": 500, "acik": false}')::text, true);
 select is((select outcome from public.flow_runs where id = current_setting('ex.r1')::uuid), 'approved', 'no violation passes');
-select is((select count(*) from public.flow_exceptions), 0::bigint, 'and nothing is offered');
+select is((select count(*) from public.flow_exceptions where run_id = current_setting('ex.r1')::uuid), 0::bigint, 'and nothing is offered');
 
 -- 3-4: a violation that allows exceptions waits for the requester
 select set_config('ex.r2', private.flow_start('30000000-0000-4000-a000-000000002201', pg_temp.emp('ST'), null, '{"tutar": 50, "acik": false}')::text, true);
 select is((select status || ':' || current_node from public.flow_runs where id = current_setting('ex.r2')::uuid), 'waiting:kural', 'the run waits at the rules node');
-select is((select data -> 'violations' -> 0 ->> 'detail' from public.notifications where kind = 'exception_offered'), '50',
+select is((select data -> 'violations' -> 0 ->> 'detail' from public.notifications where kind = 'exception_offered' and run_id = current_setting('ex.r2')::uuid), '50',
   'the requester is told which rule failed and with which value');
+select is((select (n.data ->> 'due_at')::timestamptz from public.notifications n where n.kind = 'exception_offered' and n.run_id = current_setting('ex.r2')::uuid),
+  (select due_at from public.flow_exceptions where run_id = current_setting('ex.r2')::uuid), 'and until when to decide');
 
 -- 5-6: a violation that does not allow exceptions rejects at once, with reasons
 select set_config('ex.r3', private.flow_start('30000000-0000-4000-a000-000000002201', pg_temp.emp('ST'), null, '{"tutar": 50, "acik": true}')::text, true);

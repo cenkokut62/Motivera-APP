@@ -76,7 +76,7 @@ select is((select data from public.notifications where run_id = current_setting(
 select ok((select not data ? 'own' from public.notifications where run_id = current_setting('fm.r1')::uuid and employee_id = pg_temp.emp('MD')),
   'for others it is not their own request');
 select is((select data from private.outbox where run_id = current_setting('fm.r1')::uuid and channel = 'push' and template = 'flow_message'),
-  '{}'::jsonb, 'the text stays out of the push queue');
+  '{"own": true}'::jsonb, 'the text stays out of the push queue');
 select is(pg_temp.told(pg_temp.mk(2, pg_temp.msg('{"recipients": [{"kind": "department_head"}]}'))),
   'ST:request_completed', 'nobody found: the flow goes on');
 

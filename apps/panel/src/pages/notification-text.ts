@@ -67,6 +67,9 @@ export interface Notification {
   read_at: string | null;
 }
 
+/** "Avans" → "Avans talebiniz", "Avans talebi" → "Avans talebiniz" (the mobile app words it the same way). */
+const yours = (flow: string) => (/talebi$/i.test(flow) ? `${flow}niz` : `${flow} talebiniz`);
+
 /** Title and the panel path a notification opens (doc §12); wording lives here, not in the database. */
 export function describe(n: Pick<Notification, "kind" | "data">): {
   title: string;
@@ -84,19 +87,19 @@ export function describe(n: Pick<Notification, "kind" | "data">): {
       return { title: `Süresi doldu, üst onaylayıcıya geçti: ${flow}${who}`, to: "" };
     case "approval_decided":
       return {
-        title: `${flow} talebiniz ${n.data.decision === "approved" ? "onaylandı" : "reddedildi"}${n.data.auto ? " (süre dolduğu için otomatik)" : ""}`,
+        title: `${yours(flow)} ${n.data.decision === "approved" ? "onaylandı" : "reddedildi"}${n.data.auto ? " (süre dolduğu için otomatik)" : ""}`,
         to: "",
       };
     case "exception_offered":
       return {
-        title: `Şartları sağlamıyorsunuz: ${flow}. İstisna isteyebilirsiniz`,
+        title: `${yours(flow)} şartlara uymuyor. İstisna isteyebilir ya da vazgeçebilirsiniz`,
         to: "talepler",
       };
     case "rules_rejected":
       return {
         title: n.data.expired
-          ? `${flow} talebiniz, istisna kararı verilmediği için reddedildi`
-          : `${flow} talebiniz şartları sağlamadığı için reddedildi`,
+          ? `${yours(flow)}, istisna kararı verilmediği için reddedildi`
+          : `${yours(flow)} şartları sağlamadığı için reddedildi`,
         to: "talepler",
       };
     case "announcement":
@@ -144,7 +147,7 @@ export function describe(n: Pick<Notification, "kind" | "data">): {
         to: n.data.own ? "talepler" : "",
       };
     case "request_completed":
-      return { title: `${flow} talebiniz tamamlandı`, to: "talepler" };
+      return { title: `${yours(flow)} tamamlandı`, to: "talepler" };
     case "request_withdrawn":
       return { title: `Talep geri çekildi: ${flow}${who}`, to: "onaylar" };
     case "congratulation":

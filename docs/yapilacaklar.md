@@ -74,6 +74,7 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
    - Anahtar Hostinger'da BFF'e `SEND_EMAIL_HOOK_SECRET` olarak eklenir, uygulama yeniden başlatılır. HQ'daki "Bağlantı bekliyor" işareti kalkar.
    - Hook açılır; kayıt doğrulama ve şifre sıfırlama denenir. Sorun olursa hook kapatılır, e-postalar Supabase'den gitmeye devam eder; `SEND_EMAIL_HOOK_SECRET` de silinip BFF yeniden başlatılır, yoksa HQ bağlantıyı açık gösterir.
    - Ayrıca: havale kaydındaki "dönem değişti" hatası `40001` kodunu kullanıyor; PostgREST bu kodu kendiliğinden yeniden deneyebilir. `55000` yapılacak (`seats_from_staff` migration'ındaki işlev ve `transfer-dialog.tsx`).
+   - Anında push (2026-12-25): canlıda ilk deneme bildiriminden sonra `net._http_response` satırının 202 olduğu ve 100'den fazla alıcılı duyurunun tek turda bittiği doğrulanacak.
 2. **Güvenlik** (§16, §22.3):
    - Firma panelinde iki adımlı doğrulama ve firmanın bunu zorunlu tutabilmesi (bugün yalnızca HQ'da var).
    - Açık oturum ve cihaz listesi, uzaktan çıkış.
