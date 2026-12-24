@@ -1,197 +1,458 @@
 import {
+  AUTOMATION_EVENTS,
+  AUTOMATION_PRESETS,
+  type AutomationEvent,
+  type AutomationNames,
+  type AutomationRule,
+  describeAutomation,
+  describeResults,
+} from "@motivera/shared";
+import {
   Alert,
-  Avatar,
+  type AnimatedIcon,
   Badge,
   Block,
-  Checkbox,
+  Button,
+  Dialog,
+  DialogContent,
   EmptyState,
+  IconTile,
   OverviewSkeleton,
   Page,
   Row,
   Rows,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Switch,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   toast,
 } from "@motivera/ui";
-import { ShieldCheck, UserRound, Users } from "@motivera/ui/icons";
+import {
+  ClipboardList,
+  CreditCard,
+  FileClock,
+  Headphones,
+  Hourglass,
+  House,
+  ListFilter,
+  Plus,
+  TriangleAlert,
+  Users,
+  Zap,
+} from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router";
 import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
+import { linkClass } from "../lib/ui";
+import { AutoAssignSettings } from "./auto-assign";
 
-interface AutoAssign {
+export interface SavedRule extends AutomationRule {
+  id: string;
   enabled: boolean;
-  roles: { id: string; name: string; chosen: boolean; people: number; opens_firms: boolean }[];
-  /** In turn: the first one gets the next firm. */
-  queue: { id: string; name: string | null; last_at: string | null; firms: number }[];
+  runs: number;
+  /** In the last 7 days. */
+  failed: number;
+  last_at: string | null;
+}
+interface Run {
+  id: string;
+  /** null: the rule was deleted. */
+  rule_id: string | null;
+  rule: string;
+  firm_id: string;
+  firm: string;
+  at: string;
+  results: Record<string, string | number> | null;
+  failed: boolean;
+}
+export interface Automations extends AutomationNames {
+  rules: SavedRule[];
+  runs: Run[];
+  roles: { id: string; name: string; people: number }[];
+  tags: string[];
+  /** Somebody is in the turn of AutoAssignSettings. */
+  turn: boolean;
 }
 
-const dayFmt = new Intl.DateTimeFormat("tr-TR", {
+export const EVENT_ICON: Record<AutomationEvent, AnimatedIcon> = {
+  new_firm: House,
+  trial_ending: Hourglass,
+  at_risk: TriangleAlert,
+  payment_failed: CreditCard,
+  setup_open: ClipboardList,
+  low_rating: Headphones,
+};
+
+const timeFmt = new Intl.DateTimeFormat("tr-TR", {
   day: "numeric",
   month: "long",
   hour: "2-digit",
   minute: "2-digit",
 });
+const ALL = "all";
 
-/** /otomasyon — work HQ does by itself. */
-export function AutomationsPage() {
-  const allowed = useHq().permissions.has("hq.automations.manage");
-  const [data, setData] = useState<AutoAssign>();
+/** hq.tenants.view is needed too: the preview and the history name firms. */
+export const useCanAutomate = () => {
+  const { permissions } = useHq();
+  return permissions.has("hq.automations.manage") && permissions.has("hq.tenants.view");
+};
+
+export function useAutomations(allowed: boolean) {
+  const [data, setData] = useState<Automations>();
   const [failed, setFailed] = useState(false);
-  const [busy, setBusy] = useState(false);
-
   const load = useCallback(async () => {
-    const res = await supabase.rpc("hq_auto_assign");
+    const res = await supabase.rpc("hq_automations");
     setFailed(Boolean(res.error));
-    if (!res.error) setData(res.data as AutoAssign);
+    if (!res.error) setData(res.data as Automations);
   }, []);
   useEffect(() => {
     if (allowed) void load();
   }, [allowed, load]);
+  return { data, failed, load };
+}
 
-  async function save(enabled: boolean, roleIds: string[], done: string) {
+export interface Preview {
+  total: number;
+  waiting: number;
+  firms: { id: string; name: string }[];
+}
+/** Only the rule itself, without the id and figures of a saved one. */
+const ruleOf = ({ name, event, threshold, conditions, actions }: AutomationRule) => ({
+  name,
+  event,
+  threshold,
+  conditions,
+  actions,
+});
+export const previewAutomation = (id: string | null, rule: AutomationRule) =>
+  supabase.rpc("hq_preview_automation", { p_id: id, p_rule: ruleOf(rule) });
+
+const saveError = (code: string) =>
+  code === "22023"
+    ? "Kural bu haliyle çalışamaz. Seçtiğiniz kişi ekipten ayrılmış olabilir, kuralı açıp yeniden seçin."
+    : "Kural kaydedilemedi, yeniden deneyin.";
+
+/** Saves a rule. Before it starts to work, asks about the firms that are in the state already. */
+export function useSaveAutomation(onSaved: (id: string, enabled: boolean) => void) {
+  const [busy, setBusy] = useState(false);
+  const [ask, setAsk] = useState<(Preview & { id: string | null; rule: AutomationRule }) | null>(
+    null,
+  );
+
+  async function commit(
+    id: string | null,
+    rule: AutomationRule,
+    enabled: boolean,
+    include: boolean,
+  ) {
     setBusy(true);
-    const { error } = await supabase.rpc("hq_set_auto_assign", {
+    const { data, error } = await supabase.rpc("hq_save_automation", {
+      p_id: id,
+      p_rule: ruleOf(rule),
       p_enabled: enabled,
-      p_role_ids: roleIds,
+      p_include_current: include,
     });
-    if (error) toast.error("Kaydedilemedi, yeniden deneyin.");
-    else {
-      toast.success(done);
-      await load();
-    }
     setBusy(false);
+    if (error) return void toast.error(saveError(error.code));
+    setAsk(null);
+    onSaved(data as string, enabled);
+  }
+  async function save(id: string | null, rule: AutomationRule, enabled: boolean) {
+    if (!enabled) return commit(id, rule, false, false);
+    setBusy(true);
+    const { data, error } = await previewAutomation(id, rule);
+    setBusy(false);
+    if (error) return void toast.error(saveError(error.code));
+    const preview = data as Preview;
+    if (preview.waiting > 0) setAsk({ ...preview, id, rule });
+    else await commit(id, rule, true, true);
   }
 
-  if (!allowed)
+  const dialog = (
+    <Dialog open={ask !== null} onOpenChange={(o) => !o && !busy && setAsk(null)}>
+      {ask && (
+        <DialogContent
+          icon={EVENT_ICON[ask.rule.event]}
+          title={`${ask.waiting} firma şu an bu durumda. Onlar için de çalışsın mı?`}
+          description="Kural bundan sonra bu duruma giren her firma için zaten çalışır."
+          footer={
+            <>
+              <Button
+                variant="secondary"
+                disabled={busy}
+                onClick={() => void commit(ask.id, ask.rule, true, false)}
+              >
+                Yalnızca yeni girenler
+              </Button>
+              <Button disabled={busy} onClick={() => void commit(ask.id, ask.rule, true, true)}>
+                {ask.waiting} firma için de çalıştır
+              </Button>
+            </>
+          }
+        >
+          <p className="text-sm text-foreground-muted">
+            {ask.waiting === ask.total
+              ? `${firmNames(ask)}.`
+              : `Kurala uyan ${ask.total} firmanın kalanı için bu kural zaten çalıştı.`}{" "}
+            Çalıştırırsanız işler en geç 15 dakika içinde yapılır.
+          </p>
+        </DialogContent>
+      )}
+    </Dialog>
+  );
+  return { busy, save, dialog };
+}
+
+/** "Kaya Tekstil, Ege Lojistik ve 3 firma daha" */
+export function firmNames({ total, firms }: Preview) {
+  const more = total - firms.length;
+  const names = firms.map((f) => f.name).join(", ");
+  return more > 0 ? `${names} ve ${more} firma daha` : names;
+}
+
+/** /otomasyon — work HQ does by itself. */
+export function AutomationsPage() {
+  const manage = useHq().permissions.has("hq.automations.manage");
+  const allowed = useCanAutomate();
+  const { data, failed, load } = useAutomations(allowed);
+  const [query, setQuery] = useSearchParams();
+
+  if (!manage)
     return (
       <Page title="Otomasyon">
         <p className="text-sm text-foreground-muted">Otomasyonları yönetme yetkiniz yok.</p>
       </Page>
     );
-
-  const chosen = data?.roles.filter((r) => r.chosen).map((r) => r.id) ?? [];
+  const tab = ["atama", "gecmis"].find((t) => t === query.get("bolum")) ?? "kurallar";
+  const rest = failed ? (
+    <Alert title="Otomasyon yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
+  ) : !allowed ? (
+    <p className="text-sm text-foreground-muted">
+      Kuralları görmek için firmaları görme yetkisi de gerekir.
+    </p>
+  ) : (
+    <OverviewSkeleton />
+  );
   return (
     <Page
       title="Otomasyon"
-      description="Motivera HQ'nun sizin yerinize kendiliğinden yaptığı işler."
+      description="Motivera HQ'nun sizin yerinize kendiliğinden yaptığı işler. Kurallar 15 dakikada bir kontrol edilir."
+      actions={
+        allowed && (
+          <Button asChild>
+            <Link to="/otomasyon/yeni">
+              <Plus />
+              Kural oluştur
+            </Link>
+          </Button>
+        )
+      }
     >
-      {failed && (
-        <Alert title="Otomasyon yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
-      )}
-      {!data && !failed && <OverviewSkeleton />}
-      {data && (
-        <>
-          <Block
-            title="Yeni firmaya sorumlu ata"
-            note="Deneme kaydı açan her firma, seçtiğiniz rollerdeki kişilere sırayla verilir. Kişiye e-posta gider."
-            icon={Users}
-            action={
-              <>
-                <Badge tone={data.enabled ? "success" : "neutral"} dot>
-                  {data.enabled ? "Açık" : "Kapalı"}
-                </Badge>
-                <Switch
-                  aria-label="Yeni firmaya sorumlu ata"
-                  checked={data.enabled}
-                  disabled={busy || chosen.length === 0}
-                  onCheckedChange={(on) =>
-                    void save(on, chosen, on ? "Otomatik atama açıldı" : "Otomatik atama kapatıldı")
+      <Tabs
+        value={tab}
+        onValueChange={(t) => setQuery(t === "kurallar" ? {} : { bolum: t }, { replace: true })}
+      >
+        <TabsList aria-label="Otomasyon bölümleri">
+          <TabsTrigger value="kurallar" icon={<Zap />}>
+            Kurallar
+          </TabsTrigger>
+          <TabsTrigger value="atama" icon={<Users />}>
+            Sorumlu atama
+          </TabsTrigger>
+          <TabsTrigger value="gecmis" icon={<FileClock />}>
+            Çalışma geçmişi
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="kurallar">
+          {data && !failed ? <RuleList data={data} reload={load} /> : rest}
+        </TabsContent>
+        <TabsContent value="atama">
+          <AutoAssignSettings />
+        </TabsContent>
+        <TabsContent value="gecmis">{data && !failed ? <History data={data} /> : rest}</TabsContent>
+      </Tabs>
+    </Page>
+  );
+}
+
+function RuleList({ data, reload }: { data: Automations; reload: () => Promise<void> }) {
+  const { busy, save, dialog } = useSaveAutomation((_, enabled) => {
+    toast.success(enabled ? "Kural açıldı" : "Kural kapatıldı");
+    void reload();
+  });
+  return (
+    <div className="flex flex-col gap-5">
+      <Block
+        title="Kurallarınız"
+        note="Bir firma aynı durumda kaldığı sürece kural onun için bir kez çalışır."
+        icon={Zap}
+      >
+        {data.rules.length === 0 ? (
+          <EmptyState
+            illustration="flow"
+            title="Henüz kural yok"
+            description="Aşağıdaki hazır kurallardan biriyle başlayın ya da kendi kuralınızı oluşturun."
+          />
+        ) : (
+          <Rows>
+            {data.rules.map((r) => {
+              const say = describeAutomation(r, data);
+              return (
+                <Row
+                  key={r.id}
+                  lead={<IconTile icon={EVENT_ICON[r.event]} size="md" />}
+                  title={
+                    <Link className="hover:underline" to={`/otomasyon/${r.id}`}>
+                      {r.name}
+                    </Link>
                   }
-                />
-              </>
+                  detail={
+                    <>
+                      <span className="block">
+                        {say.when} ({say.who}): {say.what.join(", ")}.
+                      </span>
+                      <span className="block">
+                        {r.last_at ? (
+                          <>
+                            <Link
+                              className={linkClass}
+                              to={`/otomasyon?bolum=gecmis&kural=${r.id}`}
+                            >
+                              {r.runs} kez çalıştı
+                            </Link>
+                            , son {timeFmt.format(new Date(r.last_at))}
+                          </>
+                        ) : (
+                          "Henüz çalışmadı"
+                        )}
+                      </span>
+                    </>
+                  }
+                >
+                  {r.failed > 0 && <Badge tone="danger">Bu hafta {r.failed} hata</Badge>}
+                  <Badge tone={r.enabled ? "success" : "neutral"} dot>
+                    {r.enabled ? "Açık" : "Kapalı"}
+                  </Badge>
+                  <Switch
+                    aria-label={`${r.name}: açık`}
+                    checked={r.enabled}
+                    disabled={busy}
+                    onCheckedChange={(on) => void save(r.id, r, on)}
+                  />
+                </Row>
+              );
+            })}
+          </Rows>
+        )}
+      </Block>
+      <Block
+        title="Hazır kurallar"
+        note="Seçince ayarları dolu açılır, istediğiniz gibi değiştirip kaydedersiniz."
+        icon={ClipboardList}
+      >
+        <Rows>
+          {Object.entries(AUTOMATION_PRESETS).map(([key, p]) => (
+            <Row
+              key={key}
+              lead={<IconTile icon={EVENT_ICON[p.rule.event]} />}
+              title={p.rule.name}
+              detail={`${AUTOMATION_EVENTS[p.rule.event].label} çalışır. ${p.about}`}
+            >
+              <Button asChild size="sm" variant="secondary">
+                <Link to={`/otomasyon/yeni?hazir=${key}`} aria-label={`${p.rule.name}: kullan`}>
+                  Kullan
+                </Link>
+              </Button>
+            </Row>
+          ))}
+        </Rows>
+      </Block>
+      {dialog}
+    </div>
+  );
+}
+
+function History({ data }: { data: Automations }) {
+  const [query, setQuery] = useSearchParams();
+  const chosen = data.rules.find((r) => r.id === query.get("kural"))?.id ?? ALL;
+  const runs = data.runs.filter((r) => chosen === ALL || r.rule_id === chosen);
+  return (
+    <Block
+      title="Çalışma geçmişi"
+      note="Bütün kuralların son 100 çalışması içinden gösterilir."
+      icon={FileClock}
+      action={
+        data.rules.length > 1 && (
+          <Select
+            value={chosen}
+            onValueChange={(v) =>
+              setQuery({ bolum: "gecmis", ...(v !== ALL && { kural: v }) }, { replace: true })
             }
           >
-            {chosen.length === 0 && (
-              <p className="p-2.5 text-sm text-foreground-muted">
-                Açmak için aşağıdan en az bir rol seçin.
-              </p>
-            )}
-            {chosen.length > 0 && data.queue.length === 0 && (
-              <div className="p-2.5">
-                <Alert title="Atanacak kimse yok">
-                  Seçtiğiniz rollerde firmaları görebilen ve hesabına giriş yapmış kimse yok. Yeni
-                  firmalar sorumlusuz kalır.
-                </Alert>
-              </div>
-            )}
-            {data.queue.length > 0 && (
-              <p className="p-2.5 text-sm">
-                {data.enabled ? "Sıradaki yeni firma " : "Açarsanız ilk yeni firma "}
-                <strong className="font-semibold">
-                  {data.queue[0]!.name ?? "adsız kullanıcı"}
-                </strong>{" "}
-                adlı kişiye verilecek.
-              </p>
-            )}
-          </Block>
-          <div className="grid items-start gap-4 lg:grid-cols-2">
-            <Block title="Kimlere verilsin" note="Bir ya da daha çok rol seçin." icon={ShieldCheck}>
-              <Rows>
-                {data.roles.map((r) => (
-                  <li key={r.id}>
-                    <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-control px-2.5 py-2.5 text-sm hover:bg-surface-muted has-disabled:cursor-not-allowed">
-                      <Checkbox
-                        className="mt-0.5"
-                        checked={r.chosen}
-                        disabled={busy || (!r.opens_firms && !r.chosen)}
-                        onCheckedChange={(on) => {
-                          const next = on ? [...chosen, r.id] : chosen.filter((x) => x !== r.id);
-                          // Without a role there is nobody to choose, so it goes off.
-                          const off = data.enabled && next.length === 0;
-                          void save(
-                            data.enabled && !off,
-                            next,
-                            off ? "Rol kalmadı, otomatik atama kapatıldı" : "Roller kaydedildi",
-                          );
-                        }}
-                      />
-                      <span className="min-w-0">
-                        <span className="block font-medium [overflow-wrap:anywhere]">{r.name}</span>
-                        <span className="block text-[0.8125rem] text-foreground-muted">
-                          {r.opens_firms
-                            ? `${r.people} kişi`
-                            : "Firmaları görme yetkisi yok, seçilemez"}
-                        </span>
-                      </span>
-                    </label>
-                  </li>
-                ))}
-              </Rows>
-            </Block>
-            <Block
-              title="Atama sırası"
-              note="En uzun süredir yeni firma almayan kişi öndedir. Elle yapılan atamalar sırayı değiştirmez."
-              icon={UserRound}
-            >
-              {data.queue.length === 0 ? (
-                <EmptyState
-                  illustration="people"
-                  title="Sıra boş"
-                  description="Rol seçince o roldeki kişiler burada sıralanır."
-                />
-              ) : (
-                <Rows>
-                  {data.queue.map((p, i) => (
-                    <Row
-                      key={p.id}
-                      lead={<Avatar id={p.id} name={p.name ?? "?"} />}
-                      title={p.name ?? "Adsız kullanıcı"}
-                      detail={`${p.firms} firmanın sorumlusu, ${
-                        p.last_at
-                          ? `son otomatik atama ${dayFmt.format(new Date(p.last_at))}`
-                          : "henüz otomatik atama almadı"
-                      }`}
-                    >
-                      <Badge tone={i === 0 ? "accent" : "neutral"}>
-                        {i === 0 ? "Sıradaki" : `${i + 1}. sırada`}
-                      </Badge>
-                    </Row>
-                  ))}
-                </Rows>
-              )}
-            </Block>
-          </div>
-        </>
+            <SelectTrigger size="sm" aria-label="Gösterilen kural" className="w-56 max-w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>Bütün kurallar</SelectItem>
+              {data.rules.map((r) => (
+                <SelectItem key={r.id} value={r.id}>
+                  {r.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )
+      }
+    >
+      {runs.length === 0 ? (
+        <EmptyState
+          illustration="clear"
+          title="Kayıt yok"
+          description="Bir kural çalışınca hangi firma için ne yaptığı burada görünür."
+        />
+      ) : (
+        <Rows>
+          {runs.map((r) => {
+            const event = data.rules.find((x) => x.id === r.rule_id)?.event;
+            return (
+              <Row
+                key={r.id}
+                lead={
+                  <IconTile
+                    icon={event ? EVENT_ICON[event] : ListFilter}
+                    tone={r.failed ? "danger" : "neutral"}
+                  />
+                }
+                title={
+                  <Link className="hover:underline" to={`/firmalar/${r.firm_id}?bolum=takip`}>
+                    {r.firm}
+                  </Link>
+                }
+                detail={
+                  <>
+                    {r.rule}:{" "}
+                    {r.failed
+                      ? "çalışamadı, hiçbir işlem yapılmadı"
+                      : describeResults(r.results ?? {}).join(", ")}
+                  </>
+                }
+              >
+                {r.failed && <Badge tone="danger">Hata</Badge>}
+                <time dateTime={r.at} className="text-[0.8125rem] text-foreground-muted">
+                  {timeFmt.format(new Date(r.at))}
+                </time>
+              </Row>
+            );
+          })}
+        </Rows>
       )}
-    </Page>
+    </Block>
   );
 }

@@ -1,3 +1,4 @@
+import { AUTOMATION_EVENTS, type AutomationEvent } from "@motivera/shared";
 import { Hono } from "hono";
 import type { SendMail } from "../mail";
 import { type SendPush, pushText } from "../push";
@@ -19,10 +20,12 @@ export interface OutboxRow {
   report?: { id: string; name: string };
   /** support_*: the ticket to open. */
   ticket?: { id: string; number: number; tenantName: string };
-  /** owner_*, tenant_assigned: the firm it is about. */
+  /** owner_*, tenant_assigned, automation_alert: the firm it is about. */
   tenantName?: string;
-  /** tenant_assigned: the firm to open in HQ. */
+  /** tenant_assigned, automation_alert: the firm to open in HQ. */
   firmId?: string;
+  /** automation_alert: the rule that worked. */
+  rule?: { name: string; event: string; threshold: number | null };
 }
 
 export interface OutboxBackend {
@@ -103,6 +106,7 @@ const PAGES: Record<string, string> = {
   owner_offer: "firma",
   owner_changed: "firma",
   tenant_assigned: "",
+  automation_alert: "",
 };
 
 const SMS_TEXT: Record<string, (r: OutboxRow, url: string) => string> = {
@@ -151,6 +155,17 @@ export async function deliver(
       if (row.template === "tenant_assigned") {
         await deps.sendMail(row.toEmail, "tenant_assigned", {
           tenantName: row.tenantName ?? "Firma",
+          actionUrl: `${deps.hqUrl}/firmalar/${row.firmId}?bolum=takip`,
+        });
+        return { ok: true };
+      }
+      if (row.template === "automation_alert") {
+        const event = AUTOMATION_EVENTS[row.rule?.event as AutomationEvent];
+        if (!row.rule || !event) return { ok: false, error: "no_rule", final: true };
+        await deps.sendMail(row.toEmail, "automation_alert", {
+          tenantName: row.tenantName ?? "Firma",
+          reason: event.reason(row.rule.threshold ?? 0),
+          ruleName: row.rule.name,
           actionUrl: `${deps.hqUrl}/firmalar/${row.firmId}?bolum=takip`,
         });
         return { ok: true };

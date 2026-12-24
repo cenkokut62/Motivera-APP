@@ -864,6 +864,9 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
             number?: number;
             tenant_name?: string;
             firm_id?: string;
+            rule_name?: string;
+            event?: string;
+            threshold?: number | null;
           } | null;
           attempts: number;
           to_email: string | null;
@@ -896,6 +899,13 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
         }),
         ...(r.data?.tenant_name && { tenantName: r.data.tenant_name }),
         ...(r.data?.firm_id && { firmId: r.data.firm_id }),
+        ...(r.data?.rule_name && {
+          rule: {
+            name: r.data.rule_name,
+            event: r.data.event ?? "",
+            threshold: r.data.threshold ?? null,
+          },
+        }),
       }));
     },
     async finish(id, error, final) {
