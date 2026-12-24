@@ -37,7 +37,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 
 **HQ Firmalar yol haritası** (2026-12-24; "karar" yazanlar başlamadan sorulur)
 1. Firma listesi: hazır görünümler, sütunlar, süzgeçler, CSV (yapıldı 2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda denenmedi; HQ sorumlusu sütunu 3. maddeyle gelir; `hq_setup_progress` artık kullanılmıyor, yeni HQ yayınlandıktan sonra silinebilir.
-2. Kullanım ve sağlık: kullanım bölümü ve 30 günlük grafik, modül kullanımı, kota, sağlık durumu (karar: ölçütler), gönderilemeyen bildirim ve takılan akışlar.
+2. Kullanım ve sağlık: kullanım bölümü, 30 günlük grafik, modüller, paket sınırları, sağlık durumu, takılan işler (yapıldı 2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda denenmedi; giriş panel ve mobil diye ayrılmaz (oturum kaydı ayırmıyor); paket sınırları yalnızca gösterilir, sistem uygulamaz; sağlık listede her firma için istek anında hesaplanır, firma sayısı yüzleri geçince süresi ölçülür.
 3. Müşteri takibi: HQ sorumlusu, ekip içi not, etiket, takip görevi, tek zaman çizelgesi, firmanın destek kayıtları.
 4. Abonelik ve ödeme: Polar ödeme geçmişi, havaleyle ödeyene paket ve bitiş tarihi (karar), firmaya özel özellik, kota ya da indirim (karar), iptal nedeni.
 5. İletişim: firma sahibine şablonla e-posta, seçilen firmalara panel duyurusu, kurulum hatırlatması (karar).
