@@ -37199,6 +37199,30 @@ Paneli a\xE7: {{actionUrl}}`
 Merhaba, {{tenantName}} firmas\u0131n\u0131n HQ sorumlusu art\u0131k sizsiniz. Firman\u0131n sayfas\u0131nda not ve takip g\xF6revi ekleyebilirsiniz.
 
 Firmay\u0131 a\xE7: {{actionUrl}}`
+  },
+  automation_alert: {
+    name: "Otomasyon kural\u0131 bildirimi",
+    description: "HQ'daki bir otomasyon kural\u0131 \xE7al\u0131\u015F\u0131nca kuralda se\xE7ilen ekip \xFCyelerine gider.",
+    placeholders: {
+      tenantName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
+      reason: { label: "Ne oldu", example: "Denemenin bitmesine 5 g\xFCnden az kald\u0131" },
+      ruleName: { label: "Kural\u0131n ad\u0131", example: "Denemesi biten firmay\u0131 ara" },
+      actionUrl: {
+        label: "Firman\u0131n HQ sayfas\u0131",
+        example: "https://hq.motivera.app/firmalar/1f0c?bolum=takip"
+      }
+    },
+    subject: "{{tenantName}}: {{reason}}",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">{{tenantName}}</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba, {{reason}}. Bu e-posta "{{ruleName}}" otomasyon kural\u0131 \xE7al\u0131\u015Ft\u0131\u011F\u0131 i\xE7in g\xF6nderildi.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Firmay\u0131 a\xE7</a>
+        </td></tr>`),
+    text: `{{tenantName}}
+
+Merhaba, {{reason}}. Bu e-posta "{{ruleName}}" otomasyon kural\u0131 \xE7al\u0131\u015Ft\u0131\u011F\u0131 i\xE7in g\xF6nderildi.
+
+Firmay\u0131 a\xE7: {{actionUrl}}`
   }
 };
 var escapeHtml = (s) => s.replace(/[&<>"']/g, (c5) => `&#${c5.charCodeAt(0)};`);
@@ -37426,6 +37450,80 @@ var longDayYear = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
 
 // ../../packages/shared/src/tenant-list.ts
 var WEEK = 7 * 864e5;
+
+// ../../packages/shared/src/automations.ts
+var AUTOMATION_EVENTS = {
+  new_firm: { label: "Yeni bir firma deneme kayd\u0131 a\xE7\u0131nca", reason: () => "Yeni firma kaydoldu" },
+  trial_ending: {
+    label: "Bir firman\u0131n denemesi bitmek \xFCzereyken",
+    reason: (n) => `Denemenin bitmesine ${n} g\xFCnden az kald\u0131`,
+    ask: { label: "Biti\u015Fe ka\xE7 g\xFCn kala", min: 1, max: 30, start: 7 }
+  },
+  at_risk: {
+    label: "Bir firma riskli duruma d\xFC\u015F\xFCnce",
+    reason: () => "Firma riskli duruma d\xFC\u015Ft\xFC",
+    hint: "\xD6deme al\u0131namad\u0131, abonelik iptal edildi, hesap kilitlendi ya da 14 g\xFCnd\xFCr kimse girmedi."
+  },
+  payment_failed: {
+    label: "Bir firman\u0131n \xF6demesi al\u0131namay\u0131nca",
+    reason: () => "\xD6deme al\u0131namad\u0131"
+  },
+  setup_open: {
+    label: "Bir firma kurulumu yar\u0131m b\u0131rak\u0131nca",
+    reason: (n) => `Kay\u0131ttan ${n} g\xFCn ge\xE7ti, kurulum yar\u0131m`,
+    ask: { label: "Kay\u0131ttan ka\xE7 g\xFCn sonra", min: 1, max: 60, start: 7 }
+  },
+  low_rating: {
+    label: "Bir firma deste\u011Fe d\xFC\u015F\xFCk puan verince",
+    reason: (n) => `Destek kayd\u0131na ${n} ya da daha d\xFC\u015F\xFCk puan verildi`,
+    ask: { label: "En \xE7ok ka\xE7 puan (5 \xFCzerinden)", min: 1, max: 4, start: 2 }
+  }
+};
+var askOf = (e) => {
+  const def = AUTOMATION_EVENTS[e];
+  return "ask" in def ? def.ask : void 0;
+};
+var automationSchema = external_exports.object({
+  name: external_exports.string().trim().min(1, "Kurala bir ad verin").max(80, "En \xE7ok 80 karakter"),
+  event: external_exports.enum(Object.keys(AUTOMATION_EVENTS)),
+  threshold: external_exports.number().int().nullable(),
+  conditions: external_exports.object({
+    plans: external_exports.array(external_exports.string()).min(1, "En az bir paket se\xE7in").optional(),
+    sectors: external_exports.array(external_exports.string()).min(1, "En az bir sekt\xF6r se\xE7in").optional(),
+    ranges: external_exports.array(external_exports.string()).min(1, "En az bir aral\u0131k se\xE7in").optional(),
+    tags: external_exports.array(external_exports.string()).min(1, "En az bir etiket se\xE7in").optional(),
+    owner: external_exports.enum(["none", "some"]).optional()
+  }),
+  actions: external_exports.object({
+    assign: external_exports.string().min(1, "Ki\u015Fi se\xE7in").optional(),
+    tag: external_exports.string().trim().min(1, "Etiketi yaz\u0131n").max(30, "En \xE7ok 30 karakter").optional(),
+    task: external_exports.object({
+      title: external_exports.string().trim().min(3, "Yap\u0131lacak i\u015Fi yaz\u0131n (en az 3 karakter)").max(200, "En \xE7ok 200 karakter"),
+      days: external_exports.number("G\xFCn say\u0131s\u0131n\u0131 yaz\u0131n").int("Tam say\u0131 yaz\u0131n").min(0, "0 ile 60 aras\u0131nda yaz\u0131n").max(60, "0 ile 60 aras\u0131nda yaz\u0131n"),
+      to: external_exports.string().min(1, "Ki\u015Fi se\xE7in")
+    }).optional(),
+    email: external_exports.object({ owner: external_exports.boolean(), roles: external_exports.array(external_exports.string()) }).optional()
+  })
+}).superRefine((r, ctx) => {
+  const ask = askOf(r.event);
+  const n = r.threshold;
+  if (ask ? n === null || !(n >= ask.min && n <= ask.max) : n !== null)
+    ctx.addIssue({
+      code: "custom",
+      path: ["threshold"],
+      message: ask ? `${ask.min} ile ${ask.max} aras\u0131nda yaz\u0131n` : "Bu olayda say\u0131 yok"
+    });
+  if (Object.values(r.actions).every((a) => a === void 0))
+    ctx.addIssue({ code: "custom", path: ["actions"], message: "Yap\u0131lacak en az bir i\u015F se\xE7in" });
+  if (r.actions.email && !r.actions.email.owner && r.actions.email.roles.length === 0)
+    ctx.addIssue({
+      code: "custom",
+      path: ["actions", "email"],
+      message: "E-postan\u0131n kime gidece\u011Fini se\xE7in"
+    });
+});
+var or = new Intl.ListFormat("tr-TR", { type: "disjunction" });
+var and = new Intl.ListFormat("tr-TR", { type: "conjunction" });
 
 // src/client-ip.ts
 var clientIp = (h) => h("x-forwarded-for")?.split(",")[0]?.trim() || h("x-real-ip") || "unknown";
@@ -38518,7 +38616,8 @@ var PAGES = {
   support_reply: "destek",
   owner_offer: "firma",
   owner_changed: "firma",
-  tenant_assigned: ""
+  tenant_assigned: "",
+  automation_alert: ""
 };
 var SMS_TEXT = {
   approval_requested: (r, url2) => `Motivera: ${r.subjectName ?? "Bir \xE7al\u0131\u015Fan"} i\xE7in "${r.flowName ?? "talep"}" onay\u0131n\u0131z\u0131 bekliyor. ${url2}`,
@@ -38551,6 +38650,17 @@ async function deliver(row, deps) {
       if (row.template === "tenant_assigned") {
         await deps.sendMail(row.toEmail, "tenant_assigned", {
           tenantName: row.tenantName ?? "Firma",
+          actionUrl: `${deps.hqUrl}/firmalar/${row.firmId}?bolum=takip`
+        });
+        return { ok: true };
+      }
+      if (row.template === "automation_alert") {
+        const event = AUTOMATION_EVENTS[row.rule?.event];
+        if (!row.rule || !event) return { ok: false, error: "no_rule", final: true };
+        await deps.sendMail(row.toEmail, "automation_alert", {
+          tenantName: row.tenantName ?? "Firma",
+          reason: event.reason(row.rule.threshold ?? 0),
+          ruleName: row.rule.name,
           actionUrl: `${deps.hqUrl}/firmalar/${row.firmId}?bolum=takip`
         });
         return { ok: true };
@@ -60143,7 +60253,14 @@ function createSupabaseOutboxBackend(url2, secretKey) {
           }
         },
         ...r.data?.tenant_name && { tenantName: r.data.tenant_name },
-        ...r.data?.firm_id && { firmId: r.data.firm_id }
+        ...r.data?.firm_id && { firmId: r.data.firm_id },
+        ...r.data?.rule_name && {
+          rule: {
+            name: r.data.rule_name,
+            event: r.data.event ?? "",
+            threshold: r.data.threshold ?? null
+          }
+        }
       }));
     },
     async finish(id, error63, final) {
