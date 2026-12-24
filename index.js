@@ -38610,7 +38610,9 @@ var TEXT = {
   // The firm's own words may hold personal data: they are read in the app, not on the lock screen.
   flow_message: (f) => ["Yeni bildiriminiz var", f],
   request_completed: (f) => ["Talebiniz tamamland\u0131", f],
+  request_withdrawn: (f) => ["Onay\u0131n\u0131z\u0131 bekleyen talep geri \xE7ekildi", f],
   // Who it is stays out of the lock screen.
+  congratulation: () => ["Yeni tebrikleriniz var", "Uygulamada okuyabilirsiniz"],
   account_deletion: () => ["Hesap silme talebi", "Bir \xE7al\u0131\u015Fan Motivera hesab\u0131n\u0131 siliyor"],
   owner_offer: () => [
     "Firma sahipli\u011Fi size devredilmek isteniyor",
