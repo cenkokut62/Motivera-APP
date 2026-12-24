@@ -107,7 +107,7 @@
         "transform": "lodash/{{member}}"
       }
     },
-    "outputFileTracingRoot": "/home/runner/work/Motivera-APP/Motivera-APP",
+    "outputFileTracingRoot": "/private/tmp/claude-501/s/790090483634/scratchpad/backend-deploy",
     "enablePrerenderSourceMaps": true,
     "cacheComponents": false,
     "cacheLife": {
@@ -183,7 +183,7 @@
       "proxyPrefetch": "flexible",
       "optimisticClientCache": true,
       "manualClientBasePath": false,
-      "cpus": 1,
+      "cpus": 7,
       "memoryBasedWorkersCount": false,
       "imgOptConcurrency": null,
       "imgOptOperationCache": null,
@@ -347,13 +347,13 @@
       "@motivera/shared",
       "@motivera/ui"
     ],
-    "repoRoot": "/home/runner/work/Motivera-APP/Motivera-APP",
+    "repoRoot": "/private/tmp/claude-501/s/790090483634/scratchpad/backend-deploy",
     "turbopack": {
-      "root": "/home/runner/work/Motivera-APP/Motivera-APP"
+      "root": "/private/tmp/claude-501/s/790090483634/scratchpad/backend-deploy"
     },
     "distDirRoot": ".next"
   },
-  "appDir": "/home/runner/work/Motivera-APP/Motivera-APP/apps/site",
+  "appDir": "/private/tmp/claude-501/s/790090483634/scratchpad/backend-deploy/apps/site",
   "relativeAppDir": "apps/site",
   "files": [
     ".next/package.json",
