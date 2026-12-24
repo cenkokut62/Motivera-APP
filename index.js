@@ -38180,6 +38180,19 @@ function billingRoutes(backend, polar, panelUrl) {
   });
   return app2;
 }
+function subscriptionOf(tenantId, d2) {
+  if (!tenantId || !d2.id || !d2.status || !d2.product_id) return null;
+  return {
+    tenantId,
+    subscriptionId: d2.id,
+    productId: d2.product_id,
+    seats: d2.seats ?? null,
+    status: d2.status,
+    currentPeriodEnd: d2.current_period_end ?? null,
+    cancelAtPeriodEnd: d2.cancel_at_period_end ?? false,
+    modifiedAt: d2.modified_at ?? d2.created_at ?? (/* @__PURE__ */ new Date()).toISOString()
+  };
+}
 function polarWebhookRoutes(secret, backend, now) {
   const app2 = new Hono3();
   app2.post("/", async (c5) => {
@@ -38200,20 +38213,12 @@ function polarWebhookRoutes(secret, backend, now) {
     const d2 = event.data;
     if (!event.type?.startsWith("subscription.") || !d2) return c5.body(null, 202);
     const tenantId = d2.metadata?.tenant_id ?? d2.customer?.external_id ?? void 0;
-    if (!tenantId || !d2.id || !d2.status || !d2.product_id) {
+    const subscription = subscriptionOf(tenantId, d2);
+    if (!subscription) {
       console.warn("polar webhook: subscription without tenant", event.type);
       return c5.body(null, 202);
     }
-    await backend.applySubscription({
-      tenantId,
-      subscriptionId: d2.id,
-      productId: d2.product_id,
-      seats: d2.seats ?? null,
-      status: d2.status,
-      currentPeriodEnd: d2.current_period_end ?? null,
-      cancelAtPeriodEnd: d2.cancel_at_period_end ?? false,
-      modifiedAt: d2.modified_at ?? d2.created_at ?? (/* @__PURE__ */ new Date()).toISOString()
-    });
+    await backend.applySubscription(subscription);
     return c5.body(null, 202);
   });
   return app2;
@@ -38372,13 +38377,14 @@ function cronRoutes(secret, backend, sendMail, panelUrl, polar = null, updateRat
   return app2;
 }
 
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/helper/handler/define-middleware.js
-var defineMiddleware = (middleware) => middleware;
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/helper/factory/index.js
-var createMiddleware = defineMiddleware;
-
 // src/polar.ts
+var PolarError = class extends Error {
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
+  status;
+};
 function productName(name, interval) {
   return `${name} (${interval === "month" ? "Ayl\u0131k" : "Y\u0131ll\u0131k"})`;
 }
@@ -38408,8 +38414,9 @@ function createPolar(accessToken, server, fetchFn = fetch) {
       const detail = await res.json().then(
         (b2) => Array.isArray(b2.detail) ? b2.detail.map((d2) => `${(d2.loc ?? []).join(".")}: ${d2.msg}`).join("; ") : ""
       ).catch(() => "");
-      throw new Error(
-        `polar ${method} ${path.split("/")[2]}: ${res.status}${detail ? ` (${detail})` : ""}`
+      throw new PolarError(
+        `polar ${method} ${path.split(/[/?]/)[2]}: ${res.status}${detail ? ` (${detail})` : ""}`,
+        res.status
       );
     }
     return await res.json();
@@ -38457,6 +38464,53 @@ function createPolar(accessToken, server, fetchFn = fetch) {
     async updateSeats(subscriptionId, seats) {
       await call("PATCH", `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, { seats });
     },
+    async cardBilling(ids, currentId) {
+      if (ids.length === 0) return { orders: [], declined: null, leaving: null };
+      const query = new URLSearchParams({ limit: "100", sorting: "-created_at" });
+      for (const id of ids) query.append("subscription_id", id);
+      const [list, sub] = await Promise.all([
+        call("GET", `/v1/orders/?${query}`),
+        currentId ? call("GET", `/v1/subscriptions/${encodeURIComponent(currentId)}`) : null
+      ]);
+      const orders = list.items.filter((o) => o.status !== "draft");
+      const open2 = orders.find((o) => o.status === "pending" && o.subscription_id === currentId);
+      let declined = null;
+      if (open2) {
+        const failed = await call(
+          "GET",
+          `/v1/payments/?order_id=${encodeURIComponent(open2.id)}&status=failed&limit=1&sorting=-created_at`
+        ).catch((err) => {
+          console.warn("polar: decline reason not read", err.message);
+          return null;
+        });
+        declined = failed?.items[0] ? failed.items[0].decline_reason ?? "unknown" : null;
+        if (!failed && sub?.status === "past_due") declined = "unknown";
+      }
+      const ends = sub && (sub.cancel_at_period_end || sub.status === "canceled");
+      return {
+        orders: orders.map((o) => ({
+          id: o.id,
+          at: o.created_at,
+          status: o.status,
+          reason: o.billing_reason,
+          amount: o.total_amount,
+          // Polar counts the refunded tax apart.
+          refunded: o.refunded_amount + o.refunded_tax_amount,
+          invoice: o.invoice_number ?? null,
+          retryAt: o.next_payment_attempt_at ?? null
+        })),
+        declined,
+        leaving: ends && (sub.customer_cancellation_reason || sub.customer_cancellation_comment) ? {
+          reason: sub.customer_cancellation_reason,
+          comment: sub.customer_cancellation_comment
+        } : null
+      };
+    },
+    async setCancelAtPeriodEnd(subscriptionId, cancel) {
+      return call("PATCH", `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, {
+        cancel_at_period_end: cancel
+      });
+    },
     async createProduct(p2) {
       const product = await call("POST", "/v1/products/", {
         name: productName(p2.name, p2.interval),
@@ -38477,6 +38531,74 @@ function createPolar(accessToken, server, fetchFn = fetch) {
     }
   };
 }
+
+// src/routes/hq-billing.ts
+var UUID2 = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+function hqBillingRoutes(backend, billing, polar, can) {
+  const app2 = new Hono3();
+  async function allowed(auth, keys3) {
+    const token = auth?.match(/^Bearer (.+)$/)?.[1];
+    if (!token) return null;
+    const held = await Promise.all(keys3.map((k) => can(token, k)));
+    return held.every(Boolean) ? token : null;
+  }
+  const failure2 = (what, err) => {
+    console.error(`hq billing: ${what} failed`, err.message);
+    const scope = err instanceof PolarError && (err.status === 401 || err.status === 403);
+    if (scope) return { error: "polar_scope" };
+    return { error: err instanceof PolarError && err.status < 500 ? "polar" : "polar_unknown" };
+  };
+  app2.get("/tenants/:id/card", async (c5) => {
+    if (!backend || !polar || !can) return c5.json({ error: "unavailable" }, 503);
+    if (!await allowed(c5.req.header("authorization"), ["hq.tenants.view"]))
+      return c5.json({ error: "forbidden" }, 403);
+    const id = c5.req.param("id");
+    if (!UUID2.test(id)) return c5.json({ error: "validation" }, 400);
+    const card = await backend.card(id);
+    try {
+      return c5.json(await polar.cardBilling(card.ids, card.currentId));
+    } catch (err) {
+      return c5.json(failure2("read", err), 502);
+    }
+  });
+  app2.post("/tenants/:id/card/end", async (c5) => {
+    if (!backend || !billing || !polar || !can) return c5.json({ error: "unavailable" }, 503);
+    const token = await allowed(c5.req.header("authorization"), [
+      "hq.billing.manage",
+      "hq.tenants.view"
+    ]);
+    if (!token) return c5.json({ error: "forbidden" }, 403);
+    const id = c5.req.param("id");
+    const body = await c5.req.json().catch(() => null);
+    const reason = typeof body?.reason === "string" ? body.reason.trim() : "";
+    if (!UUID2.test(id) || typeof body?.end !== "boolean" || reason.length < 3 || reason.length > 300)
+      return c5.json({ error: "validation" }, 400);
+    const card = await backend.card(id);
+    if (!card.currentId || !["active", "trialing"].includes(card.status ?? "") || card.canceling === body.end)
+      return c5.json({ error: "changed" }, 409);
+    let row;
+    try {
+      row = subscriptionOf(id, await polar.setCancelAtPeriodEnd(card.currentId, body.end));
+    } catch (err) {
+      return c5.json(failure2("end", err), 502);
+    }
+    try {
+      if (row) await billing.applySubscription(row);
+      await backend.logEnd(token, id, body.end, reason);
+    } catch (err) {
+      console.error("hq billing: done in Polar, not noted", err.message);
+      return c5.json({ error: "not_logged" }, 500);
+    }
+    return c5.json({ ok: true });
+  });
+  return app2;
+}
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/helper/handler/define-middleware.js
+var defineMiddleware = (middleware) => middleware;
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/helper/factory/index.js
+var createMiddleware = defineMiddleware;
 
 // src/routes/hq-plans.ts
 var INTERVALS = [
@@ -39256,10 +39378,19 @@ function createApp(deps) {
   app2.route("/v1/tenants", billingRoutes(deps.billing ?? null, deps.polar ?? null, deps.panelUrl));
   app2.use(
     "/v1/hq/*",
-    cors({ origin: deps.allowedOrigins, allowMethods: ["POST", "PUT"], maxAge: 600 })
+    cors({ origin: deps.allowedOrigins, allowMethods: ["GET", "POST", "PUT"], maxAge: 600 })
   );
   app2.route("/v1/hq", hqStaffRoutes(deps.hqStaff ?? null, deps.sendMail, hqUrl, deps.now));
   app2.route("/v1/hq", hqPlansRoutes(deps.plans ?? null, deps.polar ?? null));
+  app2.route(
+    "/v1/hq",
+    hqBillingRoutes(
+      deps.hqBilling ?? null,
+      deps.billing ?? null,
+      deps.polar ?? null,
+      deps.hqPermission ?? null
+    )
+  );
   app2.route("/v1/hq", hqSmsRoutes(deps.hqPermission ?? null, deps.sendSms, deps.now));
   app2.route(
     "/v1/webhooks/polar",
@@ -60073,6 +60204,35 @@ function createSupabaseBillingBackend(url2, secretKey) {
     }
   };
 }
+function createSupabaseHqBillingBackend(url2, publishableKey, secretKey) {
+  const opts = { auth: { persistSession: false, autoRefreshToken: false } };
+  const admin = createClient(url2, secretKey, opts);
+  return {
+    async card(tenantId) {
+      const { data, error: error63 } = await admin.rpc("card_subscriptions", { p_tenant_id: tenantId }).single();
+      if (error63) throw error63;
+      const r = data;
+      return {
+        ids: r.ids,
+        currentId: r.current_id,
+        status: r.status,
+        canceling: r.canceling ?? false
+      };
+    },
+    async logEnd(accessToken, tenantId, end, reason) {
+      const asUser = createClient(url2, publishableKey, {
+        ...opts,
+        global: { headers: { Authorization: `Bearer ${accessToken}` } }
+      });
+      const { error: error63 } = await asUser.rpc("hq_log_card_end", {
+        p_tenant_id: tenantId,
+        p_end: end,
+        p_reason: reason
+      });
+      if (error63) throw error63;
+    }
+  };
+}
 function createSupabaseLifecycleBackend(url2, secretKey) {
   const admin = createClient(url2, secretKey, {
     auth: { persistSession: false, autoRefreshToken: false }
@@ -60450,6 +60610,11 @@ var app = createApp({
   hqPermission: supabaseReady ? createSupabaseHqPermissionCheck(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY) : null,
   polar: createPolar(env.POLAR_ACCESS_TOKEN, env.POLAR_SERVER),
   billing: supabaseReady ? createSupabaseBillingBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
+  hqBilling: supabaseReady ? createSupabaseHqBillingBackend(
+    env.SUPABASE_URL,
+    env.SUPABASE_PUBLISHABLE_KEY,
+    env.SUPABASE_SERVICE_ROLE_KEY
+  ) : null,
   polarWebhookSecret: env.POLAR_WEBHOOK_SECRET || void 0,
   outbox: supabaseReady ? createSupabaseOutboxBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
   approvalLinks: supabaseReady ? createSupabaseApprovalLinkBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
