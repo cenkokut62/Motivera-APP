@@ -1317,22 +1317,22 @@ var require_transformers = __commonJS({
       PostgresTypes2["tsrange"] = "tsrange";
       PostgresTypes2["tstzrange"] = "tstzrange";
     })(PostgresTypes || (exports.PostgresTypes = PostgresTypes = {}));
-    var convertChangeData = (columns, record2, options = {}) => {
+    var convertChangeData = (columns, record3, options = {}) => {
       var _a3;
       const skipTypes = (_a3 = options.skipTypes) !== null && _a3 !== void 0 ? _a3 : [];
-      if (!record2) {
+      if (!record3) {
         return {};
       }
-      return Object.keys(record2).reduce((acc, rec_key) => {
-        acc[rec_key] = (0, exports.convertColumn)(rec_key, columns, record2, skipTypes);
+      return Object.keys(record3).reduce((acc, rec_key) => {
+        acc[rec_key] = (0, exports.convertColumn)(rec_key, columns, record3, skipTypes);
         return acc;
       }, {});
     };
     exports.convertChangeData = convertChangeData;
-    var convertColumn = (columnName, columns, record2, skipTypes) => {
+    var convertColumn = (columnName, columns, record3, skipTypes) => {
       const column = columns.find((x) => x.name === columnName);
       const colType = column === null || column === void 0 ? void 0 : column.type;
-      const value = record2[columnName];
+      const value = record3[columnName];
       if (colType && !skipTypes.includes(colType)) {
         return (0, exports.convertCell)(colType, value);
       }
@@ -15659,12 +15659,12 @@ var HonoRequest = class {
     if (cached2) return cached2;
     const contentType2 = raw2.headers.get("content-type");
     if (key === "text") return bodyCache.text ??= !bodyCache.arrayBuffer && contentType2 && utf8TextRegex.test(contentType2) ? raw2.text() : this.#cachedBody("arrayBuffer").then((buffer) => new TextDecoder().decode(buffer));
-    const bytes = bodyCache.arrayBuffer ??= bodyCache.text ? bodyCache.text.then((text2) => new TextEncoder().encode(text2).buffer) : raw2.arrayBuffer();
+    const bytes = bodyCache.arrayBuffer ??= bodyCache.text ? bodyCache.text.then((text3) => new TextEncoder().encode(text3).buffer) : raw2.arrayBuffer();
     if (key === "arrayBuffer") return bytes;
     return bodyCache[key] ??= bytes.then((buffer) => new Response(buffer, { headers: contentType2 ? { "Content-Type": contentType2 } : void 0 })[key]());
   };
   json() {
-    return this.#cachedBody("text").then((text2) => JSON.parse(text2));
+    return this.#cachedBody("text").then((text3) => JSON.parse(text3));
   }
   text() {
     return this.#cachedBody("text");
@@ -15878,8 +15878,8 @@ var Context = class {
     return (data, arg, headers) => this.#newResponse(data, arg, headers);
   }
   get text() {
-    return (text2, arg, headers) => {
-      return !this.#preparedHeaders && !this.#status && !arg && !headers && !this.finalized ? new Response(text2) : this.#newResponse(text2, arg, setDefaultContentType(TEXT_PLAIN, headers));
+    return (text3, arg, headers) => {
+      return !this.#preparedHeaders && !this.#status && !arg && !headers && !this.finalized ? new Response(text3) : this.#newResponse(text3, arg, setDefaultContentType(TEXT_PLAIN, headers));
     };
   }
   get json() {
@@ -26169,8 +26169,8 @@ function ko_default() {
 }
 
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/lt.js
-var capitalizeFirstCharacter = (text2) => {
-  return text2.charAt(0).toUpperCase() + text2.slice(1);
+var capitalizeFirstCharacter = (text3) => {
+  return text3.charAt(0).toUpperCase() + text3.slice(1);
 };
 function getUnitTypeFromNumber(number4) {
   const abs = Math.abs(number4);
@@ -33472,8 +33472,8 @@ function rewriteKeyNames(ctx) {
       bySchema.set(entry.schema, entry);
   }
   const rewrites = /* @__PURE__ */ new Map();
-  for (const record2 of pendingRecords.get(ctx) ?? []) {
-    const seen = ctx.seen.get(record2);
+  for (const record3 of pendingRecords.get(ctx) ?? []) {
+    const seen = ctx.seen.get(record3);
     const names = (seen?.def ?? seen?.schema)?.propertyNames;
     if (!names || names === true || rewrites.has(names))
       continue;
@@ -37472,8 +37472,8 @@ function renderEmail(key, vars, content = EMAIL_TEMPLATES[key]) {
 }
 
 // ../../packages/shared/src/error-event.ts
-function redactMessage(text2) {
-  return text2.replace(/=\(.*\)/gs, "=(\u2026)").replace(/(https?:\/\/[^\s/'"]+)[^\s'")]*/g, "$1/\u2026").replace(/".*"|"[^"]*$/gs, '"\u2026"').replace(/[?#][^\s)]*=[^\s)]*/g, "").replace(/[^\s@<>()]+@[^\s@<>()]+/g, "[e-posta]").replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi, "[kimlik]").replace(/eyJ[\w-]+(\.[\w-]+)*/g, "[anahtar]").replace(/\+?\d(?:[ ()-]*\d){5,}/g, "[say\u0131]").slice(0, 300);
+function redactMessage(text3) {
+  return text3.replace(/=\(.*\)/gs, "=(\u2026)").replace(/(https?:\/\/[^\s/'"]+)[^\s'")]*/g, "$1/\u2026").replace(/".*"|"[^"]*$/gs, '"\u2026"').replace(/[?#][^\s)]*=[^\s)]*/g, "").replace(/[^\s@<>()]+@[^\s@<>()]+/g, "[e-posta]").replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi, "[kimlik]").replace(/eyJ[\w-]+(\.[\w-]+)*/g, "[anahtar]").replace(/\+?\d(?:[ ()-]*\d){5,}/g, "[say\u0131]").slice(0, 300);
 }
 function scriptName(filename) {
   const name = filename?.replace(/[?#].*$/, "").match(/[^/\\]+\.[cm]?[jt]sx?$/)?.[0];
@@ -37481,9 +37481,9 @@ function scriptName(filename) {
 }
 function errorText(e, fromConsole, logged) {
   if (!fromConsole && e.mechanism?.synthetic) return void 0;
-  const text2 = fromConsole && !e.type ? logged : e.value;
-  if (typeof text2 !== "string" || e.type === "PostgrestError") return void 0;
-  return redactMessage(text2);
+  const text3 = fromConsole && !e.type ? logged : e.value;
+  if (typeof text3 !== "string" || e.type === "PostgrestError") return void 0;
+  return redactMessage(text3);
 }
 function cleanErrorEvent(event) {
   const logged = event.logger === "console" ? event.extra?.arguments?.[0] : void 0;
@@ -39134,19 +39134,19 @@ function pushText(kind, flowName, data) {
 async function deliverPushes(rows, deps) {
   const messages = [];
   const plan = rows.map((row) => {
-    const text2 = pushText(row.kind, row.flowName ?? "Talep", {
+    const text3 = pushText(row.kind, row.flowName ?? "Talep", {
       decision: row.decision,
       own: row.own
     });
-    if (!text2) return { ok: false, error: "unknown_kind", final: true };
+    if (!text3) return { ok: false, error: "unknown_kind", final: true };
     if (row.tokens.length === 0) return { ok: true };
     if (!deps.sendPush) return { ok: false, error: "push_off", final: false };
     const from = messages.length;
     for (const to of row.tokens)
       messages.push({
         to,
-        title: text2[0],
-        body: text2[1],
+        title: text3[0],
+        body: text3[1],
         data: {
           kind: row.kind,
           runId: row.runId,
@@ -39300,10 +39300,10 @@ async function deliver(row, deps) {
       });
     } else {
       if (!row.toPhone) return { ok: false, error: "no_number", final: true };
-      const text2 = SMS_TEXT[row.template]?.(row, url2);
-      if (!text2) return { ok: false, error: "no_sms_text", final: true };
+      const text3 = SMS_TEXT[row.template]?.(row, url2);
+      if (!text3) return { ok: false, error: "no_sms_text", final: true };
       if (!deps.sendSms) return { ok: false, error: "sms_off", final: false };
-      await deps.sendSms(row.toPhone, text2);
+      await deps.sendSms(row.toPhone, text3);
     }
     return { ok: true };
   } catch (err) {
@@ -39551,8 +39551,8 @@ function hqEmailRoutes(can, auth, sendMail, hookReady, now) {
     if ("error" in caller) return c5.json({ error: caller.error }, caller.status);
     if (!sendMail) return c5.json({ error: "mail_off" }, 503);
     const body = await c5.req.json().catch(() => null);
-    const { key, subject, html, text: text2 } = body ?? {};
-    if (typeof key !== "string" || !Object.hasOwn(EMAIL_TEMPLATES, key) || typeof subject !== "string" || typeof html !== "string" || typeof text2 !== "string" || emailProblems(key, { subject, html, text: text2 }).length)
+    const { key, subject, html, text: text3 } = body ?? {};
+    if (typeof key !== "string" || !Object.hasOwn(EMAIL_TEMPLATES, key) || typeof subject !== "string" || typeof html !== "string" || typeof text3 !== "string" || emailProblems(key, { subject, html, text: text3 }).length)
       return c5.json({ error: "validation" }, 400);
     const me = await caller.auth.sessionUser(caller.token);
     if (!me?.email) return c5.json({ error: "no_email" }, 409);
@@ -39564,7 +39564,7 @@ function hqEmailRoutes(can, auth, sendMail, hookReady, now) {
         content: {
           subject: subject.length + 8 > EMAIL_MAX.subject ? subject : `Deneme: ${subject}`,
           html,
-          text: text2
+          text: text3
         }
       });
     } catch (err) {
@@ -39649,22 +39649,53 @@ function hqStaffRoutes(backend, sendMail, hqUrl, now) {
 }
 
 // src/routes/mobile.ts
+import { createHmac as createHmac3 } from "node:crypto";
 var SEMVER = /^(\d{1,4})\.(\d{1,4})\.(\d{1,4})$/;
+var UUID3 = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+var COMMIT = /^[0-9a-f]{7,64}$/;
+var RUNTIME = /^[\w.:+-]{1,128}$/;
 function compareVersions(a, b2) {
   const x = SEMVER.exec(a).slice(1).map(Number);
   const y = SEMVER.exec(b2).slice(1).map(Number);
   for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
   return 0;
 }
-function mobileRoutes(backend, now = Date.now) {
+var isPlatform = (v) => v === "ios" || v === "android";
+var text2 = (v, max) => typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
+var matching = (v, pattern2) => typeof v === "string" && pattern2.test(v) ? v : null;
+var dayOf = (at) => new Date(at).toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
+function mobileRoutes(backend, now = Date.now, releaseSecret) {
   const app2 = new Hono3();
   const cache = /* @__PURE__ */ new Map();
+  const allowed = createRateLimiter(300, 6e4, now);
+  let counts = /* @__PURE__ */ new Map();
+  let flushedAt = now();
+  const add = (row) => {
+    let r = row;
+    let key = [r.day, r.platform, r.version, r.update].join("|");
+    if (!counts.has(key) && counts.size >= 500) {
+      r = { ...row, version: "unknown", update: "unknown" };
+      key = [r.day, r.platform, r.version, r.update].join("|");
+    }
+    const old = counts.get(key);
+    counts.set(key, { ...r, n: r.n + (old?.n ?? 0) });
+  };
+  const flush2 = () => {
+    if (!backend || counts.size === 0 || now() - flushedAt < 6e4) return;
+    flushedAt = now();
+    const rows = [...counts.values()];
+    counts = /* @__PURE__ */ new Map();
+    backend.countRequests(rows).catch((err) => {
+      console.error("mobile_count_failed", err.message);
+      rows.forEach(add);
+    });
+  };
   app2.get("/config", async (c5) => {
     if (!backend) return c5.json({ error: "unavailable" }, 503);
     const platform2 = c5.req.query("platform");
     const version4 = c5.req.query("version") ?? "";
-    if (platform2 !== "ios" && platform2 !== "android" || !SEMVER.test(version4))
-      return c5.json({ error: "validation" }, 400);
+    if (!isPlatform(platform2) || !SEMVER.test(version4)) return c5.json({ error: "validation" }, 400);
+    if (!allowed(clientIp((h) => c5.req.header(h)))) return c5.json({ error: "rate_limited" }, 429);
     let hit = cache.get(platform2);
     if (!hit || now() - hit.at > 6e4) {
       try {
@@ -39677,9 +39708,102 @@ function mobileRoutes(backend, now = Date.now) {
     }
     const v = hit.value;
     if (!v) return c5.json({ error: "unavailable" }, 503);
+    const runtime = c5.req.query("runtime");
+    const sent = c5.req.query("update") ?? "";
+    const known = sent === "" || sent === "embedded" || UUID3.test(sent);
+    const fine = known && (!runtime || RUNTIME.test(runtime));
+    add({ day: dayOf(now()), platform: platform2, version: version4, update: fine ? sent : "unknown", n: 1 });
+    flush2();
     const update = compareVersions(version4, v.minVersion) < 0 ? "required" : compareVersions(version4, v.latestVersion) < 0 ? "available" : "none";
-    c5.header("cache-control", "public, max-age=60");
-    return c5.json({ platform: platform2, ...v, update });
+    c5.header("cache-control", "private, max-age=60");
+    const { note, ...versions } = v;
+    return c5.json({ platform: platform2, ...versions, update, ...note ? { note } : {} });
+  });
+  app2.post("/releases", async (c5) => {
+    if (!releaseSecret || !backend) return c5.json({ error: "not_configured" }, 503);
+    if (!sameSecret(c5.req.header("authorization")?.replace(/^Bearer /, ""), releaseSecret))
+      return c5.json({ error: "unauthorized" }, 401);
+    const b2 = await c5.req.json().catch(() => null);
+    const id = matching(b2?.updateGroupId, UUID3);
+    const runtime = matching(b2?.runtimeVersion, RUNTIME);
+    const channel3 = text2(b2?.channel, 100);
+    if (!b2 || !id || !isPlatform(b2.platform) || !runtime || !channel3 || b2.commit != null && !matching(b2.commit, COMMIT))
+      return c5.json({ error: "validation" }, 400);
+    return record2(c5, backend, {
+      kind: "update",
+      platform: b2.platform,
+      status: "finished",
+      external_id: id,
+      runtime_version: runtime,
+      channel: channel3,
+      message: text2(b2.message, 500),
+      commit: matching(b2.commit, COMMIT)
+    });
+  });
+  return app2;
+}
+async function record2(c5, backend, release2) {
+  try {
+    return c5.json({ ok: true, duplicate: !await backend.recordRelease(release2) });
+  } catch (err) {
+    console.error("mobile_release_failed", err.message);
+    return c5.json({ error: "failed" }, 500);
+  }
+}
+function releaseOf(e) {
+  const id = text2(e?.id, 100);
+  if (!e || !id || !isPlatform(e.platform)) return null;
+  if (typeof e.status !== "string" || !["finished", "errored", "canceled"].includes(e.status))
+    return null;
+  const done = typeof e.completedAt === "string" ? Date.parse(e.completedAt) : NaN;
+  const base = {
+    platform: e.platform,
+    status: e.status,
+    external_id: id,
+    created_at: Number.isNaN(done) ? null : new Date(done).toISOString()
+  };
+  if (e.submissionDetailsPageUrl || e.submissionInfo || e.archiveUrl)
+    return {
+      ...base,
+      kind: "submit",
+      message: text2(e.submissionInfo?.error?.message, 500),
+      archive_url: text2(e.archiveUrl, 2e3),
+      build_external_id: text2(e.turtleBuildId, 100)
+    };
+  const m2 = e.metadata ?? {};
+  return {
+    ...base,
+    kind: "build",
+    version: matching(m2.appVersion, SEMVER),
+    build_number: text2(m2.appBuildVersion, 40),
+    runtime_version: text2(m2.runtimeVersion, 128),
+    channel: text2(m2.channel, 100),
+    profile: text2(m2.buildProfile, 100),
+    distribution: text2(m2.distribution, 40),
+    commit: matching(m2.gitCommitHash, COMMIT),
+    message: text2(e.error?.message, 500) ?? text2(m2.message, 500) ?? text2(m2.gitCommitMessage, 500),
+    archive_url: text2(e.artifacts?.buildUrl, 2e3)
+  };
+}
+function easWebhookRoutes(secret, backend) {
+  const app2 = new Hono3();
+  app2.post("/", async (c5) => {
+    if (!secret || !backend) return c5.json({ error: "not_configured" }, 503);
+    const body = Buffer.from(await c5.req.arrayBuffer());
+    const expected = `sha1=${createHmac3("sha1", secret).update(body).digest("hex")}`;
+    if (!sameSecret(c5.req.header("expo-signature"), expected))
+      return c5.json({ error: "invalid_signature" }, 401);
+    let event = null;
+    try {
+      event = JSON.parse(body.toString("utf8"));
+    } catch {
+    }
+    const release2 = releaseOf(event);
+    if (!release2) {
+      console.warn("eas webhook: nothing to record");
+      return c5.json({ ok: true, ignored: true });
+    }
+    return record2(c5, backend, release2);
   });
   return app2;
 }
@@ -39972,7 +40096,8 @@ function createApp(deps) {
     )
   );
   app2.route("/v1/approval", approvalLinkRoutes(deps.approvalLinks ?? null));
-  app2.route("/v1/mobile", mobileRoutes(deps.mobile ?? null, deps.now));
+  app2.route("/v1/mobile", mobileRoutes(deps.mobile ?? null, deps.now, deps.mobileReleaseSecret));
+  app2.route("/v1/webhooks/eas", easWebhookRoutes(deps.easWebhookSecret, deps.mobile ?? null));
   app2.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret));
   app2.route(
     "/v1/hooks/send-email",
@@ -51980,7 +52105,7 @@ async function savedText(load, key) {
 function createMailer(apiKey, load) {
   if (!apiKey) return null;
   return async (to, key, vars, { content, idempotencyKey } = {}) => {
-    const { subject, html, text: text2 } = renderEmail(key, vars, content ?? await savedText(load, key));
+    const { subject, html, text: text3 } = renderEmail(key, vars, content ?? await savedText(load, key));
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -51988,7 +52113,7 @@ function createMailer(apiKey, load) {
         "content-type": "application/json",
         ...idempotencyKey ? { "idempotency-key": idempotencyKey } : {}
       },
-      body: JSON.stringify({ from: FROM, to: [to], subject, html, text: text2 })
+      body: JSON.stringify({ from: FROM, to: [to], subject, html, text: text3 })
     });
     if (!res.ok) throw new Error(`resend ${key}: HTTP ${res.status}`);
   };
@@ -51998,7 +52123,7 @@ function createMailer(apiKey, load) {
 var ILETIMERKEZI_URL = "https://api.iletimerkezi.com/v1/send-sms/json";
 var TIMEOUT_MS = 5e3;
 function iletiMerkeziSender(key, hash2, sender, fetchImpl = fetch) {
-  return async (to, text2) => {
+  return async (to, text3) => {
     const res = await fetchImpl(ILETIMERKEZI_URL, {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json" },
@@ -52008,7 +52133,7 @@ function iletiMerkeziSender(key, hash2, sender, fetchImpl = fetch) {
           order: {
             sender,
             iys: "0",
-            message: { text: text2, receipents: { number: [to.replace(/^\+/, "")] } }
+            message: { text: text3, receipents: { number: [to.replace(/^\+/, "")] } }
           }
         }
       }),
@@ -56066,9 +56191,9 @@ function createFetchClient(options) {
         },
         body: body ? JSON.stringify(body) : void 0
       });
-      const text2 = await res.text();
+      const text3 = await res.text();
       const isJson = (res.headers.get("content-type") || "").includes("application/json");
-      const data = isJson && text2 ? JSON.parse(text2) : text2;
+      const data = isJson && text3 ? JSON.parse(text3) : text3;
       if (!res.ok) {
         const errBody = isJson ? data : void 0;
         const errorDetail = errBody?.error;
@@ -61100,13 +61225,23 @@ function createSupabaseMobileBackend(url2, secretKey) {
   });
   return {
     async versions(platform2) {
-      const { data, error: error63 } = await admin.from("mobile_app_versions").select("min_version, latest_version, store_url").eq("platform", platform2).maybeSingle();
+      const { data, error: error63 } = await admin.from("mobile_app_versions").select("min_version, latest_version, store_url, note").eq("platform", platform2).maybeSingle();
       if (error63) throw error63;
       return data ? {
         minVersion: data.min_version,
         latestVersion: data.latest_version,
-        storeUrl: data.store_url
+        storeUrl: data.store_url,
+        note: data.note
       } : null;
+    },
+    async recordRelease(release2) {
+      const { data, error: error63 } = await admin.rpc("record_mobile_release", { p: release2 });
+      if (error63) throw error63;
+      return data;
+    },
+    async countRequests(rows) {
+      const { error: error63 } = await admin.rpc("count_mobile_requests", { p_rows: rows });
+      if (error63) throw error63;
     }
   };
 }
@@ -61247,6 +61382,10 @@ if (!supabaseReady) console.warn("Supabase env vars missing: /v1/signup and /v1/
 if (!env.POLAR_ACCESS_TOKEN) console.warn("POLAR_ACCESS_TOKEN missing: /v1/hq/plans answers 503");
 if (!env.POLAR_WEBHOOK_SECRET)
   console.warn("POLAR_WEBHOOK_SECRET missing: /v1/webhooks/polar answers 503");
+if (!env.EAS_WEBHOOK_SECRET)
+  console.warn("EAS_WEBHOOK_SECRET missing: /v1/webhooks/eas answers 503");
+if (!env.MOBILE_RELEASE_SECRET)
+  console.warn("MOBILE_RELEASE_SECRET missing: /v1/mobile/releases answers 503");
 if (!env.CRON_SECRET) console.warn("CRON_SECRET missing: /v1/cron/lifecycle answers 503");
 if (!env.TEMP_CODE_SECRET)
   console.warn("TEMP_CODE_SECRET missing: card accounts and temporary-code sign-in answer 503");
@@ -61287,6 +61426,8 @@ var app = createApp({
   lifecycle: supabaseReady ? createSupabaseLifecycleBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
   cronSecret: env.CRON_SECRET || void 0,
   mobile: supabaseReady ? createSupabaseMobileBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
+  easWebhookSecret: env.EAS_WEBHOOK_SECRET || void 0,
+  mobileReleaseSecret: env.MOBILE_RELEASE_SECRET || void 0,
   accounts: supabaseReady ? createSupabaseAccountsBackend(
     env.SUPABASE_URL,
     env.SUPABASE_PUBLISHABLE_KEY,
