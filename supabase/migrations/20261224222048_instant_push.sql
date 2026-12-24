@@ -72,9 +72,17 @@ begin
   if exists (select 1 from public.employees e join private.push_tokens pt on pt.user_id = e.user_id
     where e.id = new.employee_id
       and not exists (select 1 from private.push_mutes m
-        where m.user_id = e.user_id and m.topic = private.push_topic(new.kind))) then
+        where m.user_id = e.user_id and m.topic = private.push_topic(new.kind)))
+    -- Many colleagues write on the same day: one push an hour, every one of them stays in the app.
+    and (new.kind <> 'congratulation' or not exists (select 1 from private.outbox o
+      where o.tenant_id = new.tenant_id and o.channel = 'push' and o.template = 'congratulation'
+        and o.recipient ->> 'employee_id' = new.employee_id::text and o.created_at > now() - interval '1 hour')) then
     insert into private.outbox (tenant_id, run_id, idempotency_key, channel, template, recipient, data)
-    values (new.tenant_id, new.run_id, 'push:' || new.id, 'push', new.kind,
+    values (new.tenant_id, new.run_id,
+      -- The hour in the key stops two that arrive at the same moment.
+      case when new.kind = 'congratulation'
+        then 'push:congratulation:' || new.employee_id || ':' || floor(extract(epoch from now()) / 3600)
+        else 'push:' || new.id end, 'push', new.kind,
       jsonb_build_object('employee_id', new.employee_id),
       jsonb_strip_nulls(jsonb_build_object('decision', new.data -> 'decision', 'title', new.data -> 'title',
         'announcement_id', new.data -> 'announcement_id', 'celebration', new.data -> 'celebration',

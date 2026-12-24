@@ -174,6 +174,14 @@ describe("push queue", () => {
     expect(b.finish).toHaveBeenCalledExactlyOnceWith("p1", "MessageRateExceeded", false);
   });
 
+  it("a run that broke does not block the next one", async () => {
+    const b = backend(rows(1));
+    vi.mocked(b.claimPush).mockRejectedValueOnce(new Error("db down"));
+    const drain = pushDrain(b, ok());
+    await expect(drain()).rejects.toThrow("db down");
+    expect(await drain()).toEqual({ sent: 1, failed: 0 });
+  });
+
   it("one refused token does not stop the others; an outage fails the batch once", async () => {
     const messages = rows(5).map((r) => ({ to: r.tokens[0]!, title: "", body: "", data: {} }));
     const picky: SendPush = async (m) => {
@@ -210,6 +218,7 @@ describe("push queue", () => {
       .mockResolvedValue(new Response(JSON.stringify({ data: [{ status: "ok" }] })));
     await createPusher(undefined)!([{ to: "t", title: "", body: "", data: {} }]);
     expect(JSON.parse(fetch.mock.calls[0]![1]!.body as string)[0].priority).toBe("high");
+    expect(fetch.mock.calls[0]![1]!.signal).toBeInstanceOf(AbortSignal);
     fetch.mockRestore();
   });
 });

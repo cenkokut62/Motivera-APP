@@ -19,6 +19,8 @@ export function createPusher(accessToken: string | undefined, enabled = true): S
         accept: "application/json",
         ...(accessToken ? { authorization: `Bearer ${accessToken}` } : {}),
       },
+      // All runs share one queue worker: a hanging request must not hold up the next ones.
+      signal: AbortSignal.timeout(10_000),
       body: JSON.stringify(messages.map((m) => ({ ...m, sound: "default", priority: "high" }))),
     });
     // Never log tokens or texts (CLAUDE.md rule 10).
