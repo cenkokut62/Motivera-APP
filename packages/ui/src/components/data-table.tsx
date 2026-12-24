@@ -184,6 +184,8 @@ export function DataTable<T extends RowData>({
   initialSort,
   pageSize = 20,
   toolbar,
+  initialFilters,
+  onFiltersChange,
   empty,
   caption,
   title,
@@ -208,8 +210,12 @@ export function DataTable<T extends RowData>({
   storageKey?: string;
   initialSort?: { id: string; desc?: boolean };
   pageSize?: number;
-  /** Extra controls on the right of the toolbar (export, view switch). */
-  toolbar?: ReactNode;
+  /** Extra controls on the right of the toolbar (export, view switch); a function gets the rows left by search and filters, sorted. */
+  toolbar?: ReactNode | ((rows: T[]) => ReactNode);
+  /** Search text and column filters to start with, e.g. from the address. */
+  initialFilters?: { query: string; columns: { id: string; value: unknown }[] };
+  /** Told about every change of them; keep it stable (useCallback). */
+  onFiltersChange?: (filters: { query: string; columns: { id: string; value: unknown }[] }) => void;
   /** What the table holds and the next step when there are no rows at all (MASTER §8). */
   empty: {
     title: string;
@@ -228,7 +234,7 @@ export function DataTable<T extends RowData>({
   /** Keep the page from scrolling: rows scroll inside the table under a sticky header. */
   fitViewport?: boolean;
 }) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialFilters?.query ?? "");
   const rows = useMemo(() => {
     const q = norm(query.trim());
     return q && search ? data.filter((r) => norm(search.text(r)).includes(q)) : data;
@@ -244,6 +250,7 @@ export function DataTable<T extends RowData>({
     getRowId,
     initialState: {
       pagination: { pageIndex: 0, pageSize },
+      columnFilters: initialFilters?.columns ?? [],
       sorting: saved.sorting.length
         ? saved.sorting
         : initialSort
@@ -266,6 +273,10 @@ export function DataTable<T extends RowData>({
       // private mode or full storage: the choice lasts until reload
     }
   }, [storageKey, columnVisibility, sorting]);
+  const activeFilters = table.state.columnFilters;
+  useEffect(() => {
+    onFiltersChange?.({ query, columns: activeFilters });
+  }, [onFiltersChange, query, activeFilters]);
   const headerFilter = new Map(columnFilters.map((f) => [f.column, f]));
 
   const filtered = table.getFilteredRowModel().rows.length;
@@ -347,7 +358,9 @@ export function DataTable<T extends RowData>({
           </Button>
         )}
         <div className="ml-auto flex items-center gap-2">
-          {toolbar}
+          {typeof toolbar === "function"
+            ? toolbar(table.getSortedRowModel().rows.map((r) => r.original))
+            : toolbar}
           {hideable.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

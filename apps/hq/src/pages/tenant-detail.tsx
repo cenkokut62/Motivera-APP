@@ -46,7 +46,7 @@ import {
   Users,
 } from "@motivera/ui/icons";
 import { type ReactNode, useEffect, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router";
+import { Link, useLocation, useParams, useSearchParams } from "react-router";
 import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 import { linkClass } from "../lib/ui";
@@ -133,6 +133,8 @@ function Firm({ tenantId }: { tenantId: string }) {
   const [data, setData] = useState<Data | null>();
   const [failed, setFailed] = useState(false);
   const name = data?.tenant.name;
+  // The list the person came from, with its view and filters.
+  const list = (useLocation().state as { list?: string } | null)?.list ?? "";
 
   useEffect(() => {
     if (!allowed) return;
@@ -161,7 +163,7 @@ function Firm({ tenantId }: { tenantId: string }) {
 
   const back = (
     <Button asChild variant="ghost" size="sm">
-      <Link to="/firmalar">
+      <Link to={`/firmalar${list}`}>
         <ArrowLeft />
         Firmalar
       </Link>
@@ -332,6 +334,7 @@ const TABS = ["genel", "bilgiler", "destek", "gecmis"] as const;
 function Sections(data: Data) {
   const { tenant, profile, oldSlugs } = data;
   const [query, setQuery] = useSearchParams();
+  const { state } = useLocation();
   // A locked firm's panel lets nobody in; an anonymized one has no profile.
   const live = tenant.status === "trial" || tenant.status === "active";
   const tabs = TABS.filter((t) => (t === "destek" ? live : t === "bilgiler" ? profile : true));
@@ -339,7 +342,7 @@ function Sections(data: Data) {
   return (
     <Tabs
       value={tab}
-      onValueChange={(t) => setQuery(t === "genel" ? {} : { bolum: t }, { replace: true })}
+      onValueChange={(t) => setQuery(t === "genel" ? {} : { bolum: t }, { replace: true, state })}
     >
       <TabsList aria-label="Firma bölümleri">
         <TabsTrigger value="genel" icon={<LayoutDashboard />}>

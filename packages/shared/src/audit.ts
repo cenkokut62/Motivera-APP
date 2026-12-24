@@ -49,6 +49,7 @@ export const AUDIT_ACTIONS: Record<string, string> = {
 
 export const AUDIT_TABLES: Record<string, string> = {
   tenants: "Firma ayarları",
+  tenant_list: "Firma listesi",
   tenant_profiles: "Firma profili",
   tenant_members: "Panel yetkilisi",
   owner_transfers: "Firma sahipliği devir isteği",
@@ -165,6 +166,7 @@ const FIELDS: Record<string, string> = {
 
 /** Extra line under a row; empty when there is nothing to add. */
 export function auditDetail(r: AuditEntry): string {
+  if (r.table_name === "tenant_list") return `${r.files ?? 0} firma`;
   if (r.action === "export")
     return `${r.sensitive ? "Hassas bilgiler dahil" : "Hassas bilgiler hariç"}, ${r.files ?? 0} dosya`;
   if (r.action === "reveal")
