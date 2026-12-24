@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(24);
+select plan(25);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000074a0', 'bf-owner@example.invalid'),
@@ -80,7 +80,15 @@ select is(pg_temp.mails(), 2, 'one mail for each');
 select lives_ok(pg_temp.mail('74000000-0000-4000-a000-000000000001'), 'a retry is fine');
 select is(pg_temp.mails(), 2, 'and writes to nobody twice');
 reset role;
-select is((select count(*)::int from realtime.messages where topic = 'hq:tenants' and event = 'changed') > 0, true, 'open HQ pages are told');
+create temp table told as select count(*)::int as n from realtime.messages where topic = 'hq:tenants';
+select set_config('motivera.hq_told', '', true);
+set local role authenticated;
+select public.hq_bulk_tenant_care(pg_temp.ids(), false, null, 'Yeni', null);
+reset role;
+select is((select count(*)::int from realtime.messages where topic = 'hq:tenants') - (select n from told), 1, 'open HQ pages are told once');
+select set_config('motivera.hq_told', '', true);
+update public.tenants set name = name where false;
+select is((select count(*)::int from realtime.messages where topic = 'hq:tenants') - (select n from told), 1, 'and not when nothing changed');
 
 select * from finish();
 rollback;

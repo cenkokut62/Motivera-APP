@@ -44,7 +44,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { useFirmRevision, useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
-import { BulkActions } from "./tenant-bulk";
+import { type Bulk, BulkButtons, BulkWindow } from "./tenant-bulk";
 
 type Status = "trial" | "active" | "locked" | "anonymization_ready" | "anonymized";
 
@@ -247,6 +247,7 @@ function daysAgo(iso: string) {
 export function TenantsPage() {
   const hq = useHq();
   const revision = useFirmRevision();
+  const [bulk, setBulk] = useState<Bulk | null>(null);
   const allowed = hq.permissions.has("hq.tenants.view");
   const [tenants, setTenants] = useState<Tenant[] | undefined>();
   const [logos, setLogos] = useState<Map<string, string>>(NO_LOGOS);
@@ -585,7 +586,10 @@ export function TenantsPage() {
                     label: (t) => t.name,
                     canSelect: (t) => t.status !== "anonymized",
                     bar: (firms, clear) => (
-                      <BulkActions firms={firms} knownTags={knownTags} onDone={clear} />
+                      <BulkButtons
+                        firms={firms}
+                        onOpen={(kind) => setBulk({ kind, firms, clear })}
+                      />
                     ),
                   }
                 : undefined
@@ -610,6 +614,7 @@ export function TenantsPage() {
           />
         </TabsContent>
       </Tabs>
+      {bulk && <BulkWindow bulk={bulk} knownTags={knownTags} onClose={() => setBulk(null)} />}
     </Page>
   );
 }

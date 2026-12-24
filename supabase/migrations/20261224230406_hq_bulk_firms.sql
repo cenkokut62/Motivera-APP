@@ -111,29 +111,34 @@ returns jsonb language sql stable security invoker set search_path = ''
 as $$ select private.hq_care_staff() $$;
 
 ------------------------------------------------------------------------------
--- Realtime: one private topic for HQ. The message carries only the table name.
+-- Realtime: one private topic for HQ. The message carries only the table name and goes once per transaction,
+-- however many firms change in it.
 ------------------------------------------------------------------------------
 create function private.tell_hq_firms()
 returns trigger
 language plpgsql security definer set search_path = ''
 as $$
 begin
+  if current_setting('motivera.hq_told', true) = 'yes' then
+    return null;
+  end if;
+  perform set_config('motivera.hq_told', 'yes', true);
   perform realtime.send(jsonb_build_object('table', tg_table_name), 'changed', 'hq:tenants', true);
   return null;
 end
 $$;
 create trigger tell_hq_firms after insert or update or delete on public.tenants
-  for each statement execute function private.tell_hq_firms();
+  for each row execute function private.tell_hq_firms();
 create trigger tell_hq_firms after insert or update or delete on public.tenant_profiles
-  for each statement execute function private.tell_hq_firms();
+  for each row execute function private.tell_hq_firms();
 create trigger tell_hq_firms after insert or update or delete on public.tenant_subscriptions
-  for each statement execute function private.tell_hq_firms();
+  for each row execute function private.tell_hq_firms();
 create trigger tell_hq_firms after insert or update or delete on private.tenant_care
-  for each statement execute function private.tell_hq_firms();
+  for each row execute function private.tell_hq_firms();
 create trigger tell_hq_firms after insert or update or delete on private.tenant_notes
-  for each statement execute function private.tell_hq_firms();
+  for each row execute function private.tell_hq_firms();
 create trigger tell_hq_firms after insert or update or delete on private.tenant_tasks
-  for each statement execute function private.tell_hq_firms();
+  for each row execute function private.tell_hq_firms();
 
 create function private.can_join_hq_tenants_topic(p_topic text)
 returns boolean

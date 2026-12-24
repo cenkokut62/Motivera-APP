@@ -30,7 +30,13 @@ import {
 import { Compose } from "./tenant-mail";
 import type { Tenant } from "./tenants";
 
-type Open = "owner" | "tag" | "task" | "mail";
+type Kind = "owner" | "tag" | "task" | "mail";
+/** An open window. It keeps the firms it was opened with, whatever happens to the list behind it. */
+export interface Bulk {
+  kind: Kind;
+  firms: Tenant[];
+  clear: () => void;
+}
 
 /** "Ege Lojistik, Toros Yapı ve 4 firma daha" */
 const names = (firms: Tenant[]) =>
@@ -38,25 +44,12 @@ const names = (firms: Tenant[]) =>
     ? firms.map((f) => f.name).join(", ")
     : `${firms[0]!.name}, ${firms[1]!.name} ve ${firms.length - 2} firma daha`;
 
-/** What can be done to the chosen firms at once; each button needs the permission it needs for one firm. */
-export function BulkActions({
-  firms,
-  knownTags,
-  onDone,
-}: {
-  firms: Tenant[];
-  knownTags: string[];
-  onDone: () => void;
-}) {
+/** Buttons for the chosen firms; each needs the permission it needs for one firm. */
+export function BulkButtons({ firms, onOpen }: { firms: Tenant[]; onOpen: (kind: Kind) => void }) {
   const { permissions } = useHq();
-  const [open, setOpen] = useState<Open | null>(null);
   const care = permissions.has("hq.tenants.care");
-  const close = (done: boolean) => {
-    setOpen(null);
-    if (done) onDone();
-  };
-  const button = (key: Open, icon: ReactNode, label: string) => (
-    <Button size="sm" variant="secondary" onClick={() => setOpen(key)}>
+  const button = (kind: Kind, icon: ReactNode, label: string) => (
+    <Button size="sm" variant="secondary" onClick={() => onOpen(kind)}>
       {icon}
       {label}
     </Button>
@@ -75,12 +68,31 @@ export function BulkActions({
           </Link>
         </Button>
       )}
-      {open === "owner" && <OwnerDialog firms={firms} onClose={close} />}
-      {open === "tag" && <TagDialog firms={firms} knownTags={knownTags} onClose={close} />}
-      {open === "task" && <TaskDialog firms={firms} onClose={close} />}
-      {open === "mail" && <MailDialog firms={firms} onClose={close} />}
     </>
   );
+}
+
+/** Lives outside the table, so a reload of the list never closes it. */
+export function BulkWindow({
+  bulk: { kind, firms, clear },
+  knownTags,
+  onClose,
+}: {
+  bulk: Bulk;
+  knownTags: string[];
+  onClose: () => void;
+}) {
+  const props = {
+    firms,
+    onClose: (done: boolean) => {
+      onClose();
+      if (done) clear();
+    },
+  };
+  if (kind === "owner") return <OwnerDialog {...props} />;
+  if (kind === "tag") return <TagDialog {...props} knownTags={knownTags} />;
+  if (kind === "task") return <TaskDialog {...props} />;
+  return <MailDialog {...props} />;
 }
 
 function useStaff() {
@@ -111,7 +123,10 @@ function useBulk(firms: Tenant[], onClose: (done: boolean) => void) {
           ? "Bu işlem için yetkiniz yok."
           : error.code === "22023" && invalid
             ? invalid
-            : "Kaydedilemedi, hiçbir firma değişmedi. Yeniden deneyin.",
+            : error.code
+              ? "Kaydedilemedi, hiçbir firma değişmedi. Yeniden deneyin."
+              : // No answer: it may have been saved, and a second try would add the tasks twice.
+                "Yanıt alınamadı. Yeniden denemeden önce firmalardan birine bakın, kaydedilmiş olabilir.",
       );
     toast.success(done);
     refresh();
