@@ -122,6 +122,10 @@ export const HQ_PERMISSIONS = {
     module: "tenants",
     label: "Firma durumunu değiştir (deneme uzatma, aktifleştirme, kilit)",
   },
+  "hq.tenants.care": {
+    module: "tenants",
+    label: "Firma takibini yönet (sorumlu, etiket, ekip içi not, görev)",
+  },
   "hq.tenants.access": {
     module: "tenants",
     label: "Firmanın paneline gir (firma destek erişimini açtıysa, gerekçeyle, kayıt altında)",

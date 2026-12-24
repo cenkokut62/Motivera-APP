@@ -31,6 +31,7 @@ import {
 } from "@motivera/ui/tenant-profile";
 import {
   ArrowLeft,
+  CalendarCheck,
   ChartColumn,
   CircleUserRound,
   ClipboardList,
@@ -43,7 +44,7 @@ import {
   LayoutDashboard,
   Link2,
   Lock,
-  LockKeyholeOpen,
+  Headphones,
   Users,
 } from "@motivera/ui/icons";
 import { type ReactNode, useEffect, useState } from "react";
@@ -52,7 +53,8 @@ import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 import { linkClass } from "../lib/ui";
 import { SupportAccessCard } from "./support-access";
-import { StatusButton, TenantActions, TenantHistory } from "./tenant-actions";
+import { StatusButton, TenantActions, TenantTimeline } from "./tenant-actions";
+import { TenantCare, TenantTickets } from "./tenant-care";
 import { HealthBlock, TenantUsage } from "./tenant-usage";
 import { DAY, PANEL_HOST, STATUS, type Tenant, loadTenants } from "./tenants";
 
@@ -218,6 +220,14 @@ function Firm({ tenantId }: { tenantId: string }) {
               </Button>
             </div>
           )}
+          {(tenant.careOwner || tenant.tags.length > 0) && (
+            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[0.8125rem]">
+              {tenant.careOwner && <span>Sorumlu: {tenant.careOwner}</span>}
+              {tenant.tags.map((t) => (
+                <Badge key={t}>{t}</Badge>
+              ))}
+            </div>
+          )}
         </>
       }
       actions={
@@ -330,7 +340,7 @@ function Summary({ tenant, profile, subscription: sub }: Data) {
   );
 }
 
-const TABS = ["genel", "kullanim", "bilgiler", "destek", "gecmis"] as const;
+const TABS = ["genel", "takip", "kullanim", "bilgiler", "destek", "gecmis"] as const;
 
 /** The open section stays in the address (?bolum=), so a link and the back button keep it. */
 function Sections(data: Data) {
@@ -339,11 +349,16 @@ function Sections(data: Data) {
   const { state } = useLocation();
   // A locked firm's panel lets nobody in; an anonymized one has no profile.
   const live = tenant.status === "trial" || tenant.status === "active";
+  const { permissions } = useHq();
+  const tickets =
+    tenant.status !== "anonymized" &&
+    (permissions.has("hq.support.view") || permissions.has("hq.support.manage"));
   const shown: Record<(typeof TABS)[number], boolean> = {
     genel: true,
+    takip: tenant.status !== "anonymized",
     kullanim: tenant.status !== "anonymized",
     bilgiler: Boolean(profile),
-    destek: live,
+    destek: live || tickets,
     gecmis: true,
   };
   const tabs = TABS.filter((t) => shown[t]);
@@ -357,6 +372,11 @@ function Sections(data: Data) {
         <TabsTrigger value="genel" icon={<LayoutDashboard />}>
           Genel
         </TabsTrigger>
+        {shown.takip && (
+          <TabsTrigger value="takip" icon={<CalendarCheck />}>
+            Takip
+          </TabsTrigger>
+        )}
         {tenant.status !== "anonymized" && (
           <TabsTrigger value="kullanim" icon={<ChartColumn />}>
             Kullanım
@@ -367,18 +387,21 @@ function Sections(data: Data) {
             Firma bilgileri
           </TabsTrigger>
         )}
-        {live && (
-          <TabsTrigger value="destek" icon={<LockKeyholeOpen />}>
-            Destek erişimi
+        {shown.destek && (
+          <TabsTrigger value="destek" icon={<Headphones />}>
+            Destek
           </TabsTrigger>
         )}
         <TabsTrigger value="gecmis" icon={<FileClock />}>
-          Durum geçmişi
+          Zaman çizelgesi
         </TabsTrigger>
       </TabsList>
       <TabsContent value="genel" className="flex flex-col gap-4">
         <HealthBlock tenant={tenant} />
         <General {...data} />
+      </TabsContent>
+      <TabsContent value="takip">
+        <TenantCare tenant={tenant} />
       </TabsContent>
       <TabsContent value="kullanim">
         <TenantUsage tenantId={tenant.id} />
@@ -393,13 +416,14 @@ function Sections(data: Data) {
           {oldSlugs.length > 0 && <OldSlugs slugs={oldSlugs} />}
         </TabsContent>
       )}
-      {live && (
-        <TabsContent value="destek">
-          <SupportAccessCard tenantId={tenant.id} tenantName={tenant.name} />
+      {shown.destek && (
+        <TabsContent value="destek" className="flex flex-col gap-4">
+          {tickets && <TenantTickets tenantId={tenant.id} />}
+          {live && <SupportAccessCard tenantId={tenant.id} tenantName={tenant.name} />}
         </TabsContent>
       )}
       <TabsContent value="gecmis">
-        <TenantHistory tenant={tenant} />
+        <TenantTimeline tenant={tenant} />
       </TabsContent>
     </Tabs>
   );
