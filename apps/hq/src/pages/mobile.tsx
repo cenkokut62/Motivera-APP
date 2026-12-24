@@ -408,8 +408,9 @@ function NoteField({
 
 function LiveDialog({ info, release, onClose, onDone }: DialogProps & { release: MobileRelease }) {
   const { busy, alert, save } = useSave(onDone);
-  const [note, setNote] = useState("");
   const version = release.version!;
+  // Already typed by hand for this version: keep it.
+  const [note, setNote] = useState(info.latest === version ? (info.note ?? "") : "");
   return (
     <ConfirmDialog
       open

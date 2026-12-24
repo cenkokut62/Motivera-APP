@@ -154,7 +154,9 @@ begin
     'live_versions', private.mobile_live_versions(a.platform),
     'last_update', (select to_jsonb(u) from (
       select r.created_at, r.message, r.channel from private.mobile_releases r
-      where r.platform = a.platform and r.kind = 'update' and r.status = 'finished' order by r.created_at desc limit 1) u),
+      -- What people with the store app got; preview updates are only in the list.
+      where r.platform = a.platform and r.kind = 'update' and r.status = 'finished' and r.channel = 'production'
+      order by r.created_at desc limit 1) u),
     'releases', (select coalesce(jsonb_agg(to_jsonb(l) order by l.created_at desc), '[]') from (
       select r.id, r.kind, r.version, r.build_number, r.channel, r.profile, r.distribution, r.status, r.commit, r.message,
         r.created_at, r.store_live_at

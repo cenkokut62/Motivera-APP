@@ -44,6 +44,8 @@ EAS Update'in webhook'u yoktur. Yayın komutu `eas update` bittikten sonra her p
 
 - `POST /v1/mobile/releases`, başlık `Authorization: Bearer <MOBILE_RELEASE_SECRET>`. Anahtar yalnızca yayın yapılan ortamda durur, uygulama paketine girmez.
 - Gövde: `{ "updateGroupId", "platform", "runtimeVersion", "channel", "message", "commit" }`. `message` (en çok 500 karakter, fazlası kesilir) ve `commit` (7–64 küçük harfli hex) isteğe bağlıdır.
+- iOS ve Android'in `runtimeVersion` değeri farklıysa (`fingerprint`) tek `eas update` iki ayrı grup üretir. Her platform için kendi grup kimliğini ve `runtimeVersion` değerini gönderin.
+- HQ'da "Son uzaktan güncelleme" yalnızca `production` kanalını gösterir; diğer kanallar sürüm geçmişinde görünür.
 - `200 { "ok": true, "duplicate": false }`. Aynı grup ve platform yeniden gelirse `duplicate: true` döner, ikinci kayıt açılmaz.
 - `400 validation`, `401 unauthorized`, `500 failed` (yeniden deneyin), `503 not_configured` (anahtar sunucuda yok).
 

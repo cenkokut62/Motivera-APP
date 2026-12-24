@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(37);
+select plan(38);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000011a0', 'mv-admin@example.invalid'),
@@ -108,6 +108,11 @@ select is((select p -> 'live_versions' from jsonb_array_elements(public.hq_mobil
   '["1.4.1", "1.2.0"]'::jsonb, 'HQ reads the versions it can choose');
 select is((select sum((q ->> 'n')::int)::int from jsonb_array_elements(public.hq_mobile()) p, jsonb_array_elements(p -> 'requests') q),
   14, 'and the requests');
+select pg_temp.rec(jsonb_build_object('kind', 'update', 'platform', 'ios', 'status', 'finished', 'external_id', 'mv-u' || c,
+  'channel', c, 'message', c, 'created_at', now() + case c when 'preview' then interval '1 hour' else '0' end))
+  from unnest('{production,preview}'::text[]) c;
+select is((select p -> 'last_update' ->> 'message' from jsonb_array_elements(public.hq_mobile()) p where p ->> 'platform' = 'ios'),
+  'production', 'a newer preview update is not the last one people got');
 select public.hq_mobile_min('ios', '0.0.0');
 select is(pg_temp.app(), '0.0.0 1.4.1 -', 'the minimum can always be taken away');
 
