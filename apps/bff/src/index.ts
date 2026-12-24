@@ -18,6 +18,7 @@ import {
   createSupabaseHqBillingBackend,
   createSupabaseHqPermissionCheck,
   createSupabasePlansBackend,
+  createSupabaseTemplateLoader,
 } from "./supabase-backend";
 
 const env = process.env;
@@ -99,7 +100,14 @@ const app = createApp({
       )
     : null,
   tempCodeSecret: env.TEMP_CODE_SECRET || undefined,
-  sendMail: createMailer(env.RESEND_API_KEY),
+  sendMail: createMailer(
+    env.RESEND_API_KEY,
+    supabaseReady
+      ? createSupabaseTemplateLoader(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!)
+      : async () => null,
+  ),
+  supabaseUrl: env.SUPABASE_URL,
+  emailHookSecret: env.SEND_EMAIL_HOOK_SECRET || undefined,
   sendSms: createSmsSender(env),
   sendPush: createPusher(env.EXPO_ACCESS_TOKEN || undefined),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || undefined,

@@ -1,6 +1,6 @@
 // System e-mail registry. Every e-mail the system sends is declared here with its placeholders.
-// PR 1.6 moves the subject/body into the database for HQ editing; the keys and placeholders stay here
-// so the editor knows what each template may use. Add a new e-mail or variable here first.
+// HQ may change the texts (private.email_template_versions, /eposta-sablonlari/sistem); the ones here are the default
+// and the fallback. Keys and placeholders stay here. Add a new e-mail or variable here first.
 
 export interface EmailPlaceholder {
   /** Shown to HQ editors. */
@@ -35,10 +35,122 @@ ${body}
 `;
 
 export const EMAIL_TEMPLATES = {
+  // Sent by Supabase Auth: through the Send Email hook when it is on (routes/email-hook.ts), otherwise by Supabase
+  // from supabase/templates. A test keeps the two texts the same.
+  auth_confirmation: {
+    name: "E-posta doğrulama",
+    description: "Panelden firma kaydı açan kişiye, adresini doğrulaması için gider.",
+    placeholders: {
+      actionUrl: {
+        label: "Doğrulama bağlantısı",
+        example: "https://panel.motivera.app/kaya-tekstil/dogrula",
+      },
+    },
+    subject: "Motivera hesabınızı doğrulayın",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">E-posta adresinizi doğrulayın</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Motivera hesabınızı açmak için e-posta adresinizi doğrulayın. Doğruladıktan sonra firmanızın paneline giriş yapabilirsiniz.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">E-postamı doğrula</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz. Bağlantı tek kullanımlıktır ve 1 saat geçerlidir.</td></tr>`),
+    text: `E-posta adresinizi doğrulayın
+
+Motivera hesabınızı açmak için e-posta adresinizi doğrulayın. Doğruladıktan sonra firmanızın paneline giriş yapabilirsiniz.
+
+E-postamı doğrula: {{actionUrl}}
+
+Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz. Bağlantı tek kullanımlıktır ve 1 saat geçerlidir.`,
+  } satisfies EmailTemplate<"actionUrl">,
+  auth_invite: {
+    name: "HQ ekibine davet",
+    description: "HQ ekibine yeni eklenen ve Motivera hesabı olmayan kişiye gider.",
+    placeholders: {
+      actionUrl: {
+        label: "Daveti kabul etme bağlantısı",
+        example: "https://hq.motivera.app/davet",
+      },
+    },
+    subject: "Motivera'ya davet edildiniz",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Motivera'ya davet edildiniz</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Motivera paneline yetkili olarak davet edildiniz. Daveti kabul edip şifrenizi belirleyin.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Daveti kabul et</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu daveti beklemiyorsanız e-postayı yok sayabilirsiniz. Davet bağlantısı tek kullanımlıktır ve 1 saat geçerlidir; süresi dolarsa sizi davet eden kişiden daveti yeniden göndermesini isteyin.</td></tr>`),
+    text: `Motivera'ya davet edildiniz
+
+Motivera paneline yetkili olarak davet edildiniz. Daveti kabul edip şifrenizi belirleyin.
+
+Daveti kabul et: {{actionUrl}}
+
+Bu daveti beklemiyorsanız e-postayı yok sayabilirsiniz. Davet bağlantısı tek kullanımlıktır ve 1 saat geçerlidir; süresi dolarsa sizi davet eden kişiden daveti yeniden göndermesini isteyin.`,
+  } satisfies EmailTemplate<"actionUrl">,
+  auth_recovery: {
+    name: "Şifre sıfırlama",
+    description: 'Giriş ekranında "Şifremi unuttum" diyen kişiye gider.',
+    placeholders: {
+      actionUrl: {
+        label: "Yeni şifre belirleme bağlantısı",
+        example: "https://panel.motivera.app/kaya-tekstil/sifre-yenile",
+      },
+    },
+    subject: "Motivera şifre sıfırlama",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Şifrenizi sıfırlayın</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Motivera hesabınız için şifre sıfırlama isteği aldık. Yeni şifrenizi belirlemek için aşağıdaki bağlantıyı kullanın.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Yeni şifre belirle</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz. Bağlantı tek kullanımlıktır ve 1 saat geçerlidir.</td></tr>`),
+    text: `Şifrenizi sıfırlayın
+
+Motivera hesabınız için şifre sıfırlama isteği aldık. Yeni şifrenizi belirlemek için aşağıdaki bağlantıyı kullanın.
+
+Yeni şifre belirle: {{actionUrl}}
+
+Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz. Bağlantı tek kullanımlıktır ve 1 saat geçerlidir.`,
+  } satisfies EmailTemplate<"actionUrl">,
+  auth_email_change: {
+    name: "E-posta adresi değişikliği",
+    description:
+      "Hesabın e-posta adresi değişirken hem eski hem yeni adrese gider; ikisi de onaylamalıdır.",
+    placeholders: {
+      newEmail: { label: "Yeni e-posta adresi", example: "selin@kayatekstil.com.tr" },
+      actionUrl: { label: "Onay bağlantısı", example: "https://panel.motivera.app/kaya-tekstil" },
+    },
+    subject: "Yeni e-posta adresinizi doğrulayın",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Yeni e-posta adresinizi doğrulayın</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Motivera hesabınızın e-posta adresini {{newEmail}} olarak değiştirmek istediniz. Değişikliği tamamlamak için doğrulayın.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Değişikliği onayla</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz. Bağlantı tek kullanımlıktır ve 1 saat geçerlidir.</td></tr>`),
+    text: `Yeni e-posta adresinizi doğrulayın
+
+Motivera hesabınızın e-posta adresini {{newEmail}} olarak değiştirmek istediniz. Değişikliği tamamlamak için doğrulayın.
+
+Değişikliği onayla: {{actionUrl}}
+
+Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz. Bağlantı tek kullanımlıktır ve 1 saat geçerlidir.`,
+  } satisfies EmailTemplate<"newEmail" | "actionUrl">,
+  auth_password_changed: {
+    name: "Şifre değişti bildirimi",
+    description: "Hesabın şifresi değişince hesap sahibine gider.",
+    placeholders: {
+      email: { label: "Hesabın e-posta adresi", example: "selin@kayatekstil.com.tr" },
+    },
+    subject: "Motivera şifreniz değiştirildi",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Şifreniz değiştirildi</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{email}} hesabınızın şifresi az önce değiştirildi.</td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu değişikliği siz yapmadıysanız hemen şifre sıfırlama yapın ve destek@motivera.app adresine yazın.</td></tr>`),
+    text: `Şifreniz değiştirildi
+
+{{email}} hesabınızın şifresi az önce değiştirildi.
+
+Bu değişikliği siz yapmadıysanız hemen şifre sıfırlama yapın ve destek@motivera.app adresine yazın.`,
+  } satisfies EmailTemplate<"email">,
   login_locked: {
     name: "Giriş kilidi bildirimi",
-    description:
-      "Bir panel hesabında 5 hatalı giriş denemesi olunca hesap sahibine gider (doc §16).",
+    description: "Bir panel hesabında 5 hatalı giriş denemesi olunca hesap sahibine gider.",
     placeholders: {
       lockedUntil: { label: "Kilidin açılacağı zaman", example: "14.12.2026 15:30" },
       resetUrl: {
@@ -65,7 +177,7 @@ Bu e-posta bir güvenlik bildirimidir; yanıtlamanız gerekmez.`,
   account_created: {
     name: "Personel hesabı açıldı",
     description:
-      "Personel kartı açılınca yeni hesaba geçici kodla gider (doc §6). Kod 7 gün geçerlidir; ilk girişte yeni şifre istenir. Kartta e-posta yoksa gitmez.",
+      "Personel kartı açılınca yeni hesaba geçici kodla gider. Kod 7 gün geçerlidir; ilk girişte yeni şifre istenir. Kartta e-posta yoksa gitmez.",
     placeholders: {
       tenantName: { label: "Firma adı", example: "Kaya Tekstil" },
       code: { label: "Geçici kod (6 hane)", example: "482913" },
@@ -132,7 +244,7 @@ Bunu beklemiyorsanız Motivera ekibine haber verin.`,
   trial_reminder: {
     name: "Deneme bitiş hatırlatması",
     description:
-      "Deneme sürümündeki firmanın sahibine denemenin 7., 11., 13. ve 14. gününde gider (doc §14.3).",
+      "Deneme sürümündeki firmanın sahibine denemenin 7., 11., 13. ve 14. gününde gider.",
     placeholders: {
       tenantName: { label: "Firma adı", example: "Kaya Tekstil" },
       daysLeft: { label: "Kalan gün", example: "4" },
@@ -161,7 +273,7 @@ Bu e-postayı firmanın sahibi olduğunuz için aldınız.`,
   transfer_reminder: {
     name: "Havale dönemi bitiş hatırlatması",
     description:
-      "Havaleyle ödeyen firmanın sahibine, ödenmiş dönemin bitmesine 14, 7 ve 1 gün kala gider (doc §15).",
+      "Havaleyle ödeyen firmanın sahibine, ödenmiş dönemin bitmesine 14, 7 ve 1 gün kala gider.",
     placeholders: {
       tenantName: { label: "Firma adı", example: "Kaya Tekstil" },
       daysLeft: { label: "Kalan gün", example: "7" },
@@ -192,7 +304,7 @@ Bu e-postayı firmanın sahibi olduğunuz için aldınız. Sorunuz varsa hello@m
   transfer_due: {
     name: "Havale ödemesi bekleniyor",
     description:
-      "Havaleyle ödeyen firmanın sahibine, ödenmiş dönem bitip 7 günlük ek süre başlayınca bir kez gider (doc §15).",
+      "Havaleyle ödeyen firmanın sahibine, ödenmiş dönem bitip 7 günlük ek süre başlayınca bir kez gider.",
     placeholders: {
       tenantName: { label: "Firma adı", example: "Kaya Tekstil" },
       lockDate: { label: "Hesabın kilitleneceği gün", example: "4 Ocak 2027" },
@@ -222,7 +334,7 @@ Bu e-postayı firmanın sahibi olduğunuz için aldınız. Sorunuz varsa hello@m
   locked_reminder: {
     name: "Kilitli hesap hatırlatması",
     description:
-      "Kilitli firmanın sahibine kilidin 1., 15., 25. ve 29. gününde gider; 30. günden sonra veriler anonimleştirme sırasına alınır (doc §14.3).",
+      "Kilitli firmanın sahibine kilidin 1., 15., 25. ve 29. gününde gider; 30. günden sonra veriler anonimleştirme sırasına alınır.",
     placeholders: {
       tenantName: { label: "Firma adı", example: "Kaya Tekstil" },
       queueDate: {
@@ -418,7 +530,7 @@ Yanıtı oku: {{actionUrl}}`,
   account_deleted: {
     name: "Hesap silindi",
     description:
-      "Kişinin istediği hesap silme işlemi tamamlanınca, silinmeden önceki e-posta adresine gider (doc §13).",
+      "Kişinin istediği hesap silme işlemi tamamlanınca, silinmeden önceki e-posta adresine gider.",
     placeholders: {
       privacyUrl: {
         label: "KVKK aydınlatma metni",
@@ -440,8 +552,7 @@ Kişisel verileriniz hakkında bilgi: {{privacyUrl}}`,
   } satisfies EmailTemplate<"privacyUrl">,
   owner_offer: {
     name: "Firma sahipliği teklifi",
-    description:
-      "Firma sahibi, sahipliği devretmek istediği kişiyi seçince o kişiye gider (doc §5).",
+    description: "Firma sahibi, sahipliği devretmek istediği kişiyi seçince o kişiye gider.",
     placeholders: {
       tenantName: { label: "Firma adı", example: "Kaya Tekstil" },
       actionUrl: {
@@ -466,7 +577,7 @@ Teklifi incele: {{actionUrl}}`,
   } satisfies EmailTemplate<"tenantName" | "actionUrl">,
   owner_changed: {
     name: "Firma sahibi değişti",
-    description: "Sahiplik devri tamamlanınca eski ve yeni firma sahibine gider (doc §5).",
+    description: "Sahiplik devri tamamlanınca eski ve yeni firma sahibine gider.",
     placeholders: {
       tenantName: { label: "Firma adı", example: "Kaya Tekstil" },
       actionUrl: {
@@ -563,23 +674,121 @@ export type EmailVars<K extends EmailTemplateKey> = Record<
   keyof (typeof EMAIL_TEMPLATES)[K]["placeholders"],
   string
 >;
+export type EmailContent = Pick<EmailTemplate, "subject" | "html" | "text">;
+
+/** How HQ lists them. */
+export const EMAIL_GROUPS: { title: string; keys: EmailTemplateKey[] }[] = [
+  {
+    title: "Hesap ve giriş",
+    keys: [
+      "auth_confirmation",
+      "auth_recovery",
+      "auth_password_changed",
+      "auth_email_change",
+      "login_locked",
+      "account_created",
+      "member_added",
+      "account_deleted",
+    ],
+  },
+  {
+    title: "Firma ve abonelik",
+    keys: [
+      "trial_reminder",
+      "transfer_reminder",
+      "transfer_due",
+      "locked_reminder",
+      "owner_offer",
+      "owner_changed",
+      "firm_message",
+    ],
+  },
+  {
+    title: "Talepler ve raporlar",
+    keys: ["approval_requested", "approval_reminder", "flow_failed", "report_ready"],
+  },
+  { title: "Destek", keys: ["support_reply", "support_assigned", "support_message"] },
+  {
+    title: "HQ ekibi",
+    keys: ["auth_invite", "hq_staff_added", "tenant_assigned", "automation_alert"],
+  },
+];
+
+/** Sent by Supabase Auth, so a change here counts only while the Send Email hook is on. */
+export const isAuthEmail = (key: EmailTemplateKey) => key.startsWith("auth_");
+
+export const EMAIL_MAX = { subject: 200, html: 100_000, text: 20_000 } as const;
+const PARTS = { subject: "Konu", html: "E-posta", text: "Düz metin" } as const;
+
+/** A mail without its link, code or written text is useless, so these may not be removed. */
+const isRequired = (name: string, part: keyof EmailContent) =>
+  part === "subject" ? name === "subject" : /Url$|^code$|^body$/.test(name);
+
+/** What keeps a text from being saved or sent, in the words of the HQ editor; the BFF falls back to the default. */
+export function emailProblems(key: EmailTemplateKey, content: EmailContent): string[] {
+  const t: EmailTemplate = EMAIL_TEMPLATES[key];
+  const out: string[] = [];
+  for (const part of ["subject", "html", "text"] as const) {
+    const src = content[part];
+    const where = PARTS[part];
+    if (!src.trim()) {
+      out.push(`${where} boş olamaz.`);
+      continue;
+    }
+    if (src.length > EMAIL_MAX[part])
+      out.push(`${where} en fazla ${EMAIL_MAX[part].toLocaleString("tr-TR")} karakter olabilir.`);
+    if (part === "subject" && /[\r\n]/.test(src)) out.push("Konu tek satır olmalı.");
+    const used = new Set<string>();
+    const rest = src.replace(/\{\{\s*([^{}]*?)\s*\}\}/g, (field, name: string) => {
+      if (Object.hasOwn(t.placeholders, name)) used.add(name);
+      else out.push(`${where}: ${field} bu e-postada bilinen bir alan değil.`);
+      return "";
+    });
+    if (/\{\{|\}\}/.test(rest)) out.push(`${where}: süslü parantezlerden biri eksik ya da fazla.`);
+    for (const [name, p] of Object.entries(t.placeholders))
+      if (isRequired(name, part) && !used.has(name))
+        out.push(`${where}: "${p.label}" alanı bulunmalı ({{${name}}}).`);
+  }
+  return [...new Set(out)];
+}
 
 const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`).replace(/\n/g, "<br>");
 
-/** Replaces {{name}} with the value; HTML-escaped in the html part, where line breaks are kept. Unknown names throw. */
-export function renderEmail<K extends EmailTemplateKey>(key: K, vars: EmailVars<K>) {
-  const t: EmailTemplate = EMAIL_TEMPLATES[key];
+/** Fills what it knows and leaves the rest as written, so the editor can preview a half-finished text. */
+export function fillEmail(content: EmailContent, vars: Record<string, string>): EmailContent {
   const fill = (src: string, esc: (s: string) => string) =>
-    src.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, name: string) => {
-      const v = (vars as Record<string, string>)[name];
-      if (v === undefined || !(name in t.placeholders))
-        throw new Error(`email ${key}: unknown placeholder ${name}`);
-      return esc(v);
-    });
+    src.replace(/\{\{\s*(\w+)\s*\}\}/g, (field, name: string) =>
+      Object.hasOwn(vars, name) ? esc(vars[name]!) : field,
+    );
   return {
-    subject: fill(t.subject, (s) => s),
-    html: fill(t.html, escapeHtml),
-    text: fill(t.text, (s) => s),
+    subject: fill(content.subject, (s) => s),
+    html: fill(content.html, escapeHtml),
+    text: fill(content.text, (s) => s),
   };
+}
+
+/** The values the preview and the test mail use. */
+export const emailExamples = (key: EmailTemplateKey): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries((EMAIL_TEMPLATES[key] as EmailTemplate).placeholders).map(([name, p]) => [
+      name,
+      p.example,
+    ]),
+  );
+
+/**
+ * Replaces {{name}} with the value; HTML-escaped in the html part, where line breaks are kept. Uses the default text
+ * without `content`. Throws on a text that emailProblems refuses or a missing value.
+ */
+export function renderEmail<K extends EmailTemplateKey>(
+  key: K,
+  vars: EmailVars<K>,
+  content: EmailContent = EMAIL_TEMPLATES[key],
+): EmailContent {
+  if (emailProblems(key, content).length) throw new Error(`email ${key}: invalid text`);
+  for (const name of Object.keys(EMAIL_TEMPLATES[key].placeholders))
+    if ((vars as Record<string, string | undefined>)[name] === undefined)
+      throw new Error(`email ${key}: missing value ${name}`);
+  return fillEmail(content, vars);
 }
