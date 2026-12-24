@@ -42,8 +42,9 @@ import {
 import { TenantLogo } from "@motivera/ui/tenant-profile";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
-import { useHq } from "../lib/hq";
+import { useFirmRevision, useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
+import { type Bulk, BulkButtons, BulkWindow } from "./tenant-bulk";
 
 type Status = "trial" | "active" | "locked" | "anonymization_ready" | "anonymized";
 
@@ -245,6 +246,8 @@ function daysAgo(iso: string) {
 /** /firmalar — every tenant with its lifecycle status; a row opens the firm. */
 export function TenantsPage() {
   const hq = useHq();
+  const revision = useFirmRevision();
+  const [bulk, setBulk] = useState<Bulk | null>(null);
   const allowed = hq.permissions.has("hq.tenants.view");
   const [tenants, setTenants] = useState<Tenant[] | undefined>();
   const [logos, setLogos] = useState<Map<string, string>>(NO_LOGOS);
@@ -268,8 +271,8 @@ export function TenantsPage() {
     return () => {
       cancelled = true;
     };
-    // revision grows after every change
-  }, [allowed, hq.revision]);
+    // revision grows after every change, also a colleague's
+  }, [allowed, revision]);
 
   const withTickets = tenants?.some((t) => t.openTickets !== null) ?? false;
   const columns = useMemo(() => {
@@ -523,6 +526,7 @@ export function TenantsPage() {
     ];
   }, [tenants]);
 
+  const knownTags = useMemo(() => [...new Set((tenants ?? []).flatMap((t) => t.tags))], [tenants]);
   const byView = useMemo(() => {
     const now = Date.now();
     return Object.fromEntries(
@@ -575,6 +579,21 @@ export function TenantsPage() {
               if (e.metaKey || e.ctrlKey) window.open(to, "_blank");
               else void navigate(to, { state: { list: search } });
             }}
+            live
+            selection={
+              BULK_KEYS.some((k) => hq.permissions.has(k))
+                ? {
+                    label: (t) => t.name,
+                    canSelect: (t) => t.status !== "anonymized",
+                    bar: (firms, clear) => (
+                      <BulkButtons
+                        firms={firms}
+                        onOpen={(kind) => setBulk({ kind, firms, clear })}
+                      />
+                    ),
+                  }
+                : undefined
+            }
             search={SEARCH}
             filters={filters}
             columnFilters={COLUMN_FILTERS}
@@ -595,6 +614,7 @@ export function TenantsPage() {
           />
         </TabsContent>
       </Tabs>
+      {bulk && <BulkWindow bulk={bulk} knownTags={knownTags} onClose={() => setBulk(null)} />}
     </Page>
   );
 }
@@ -729,6 +749,7 @@ function Muted({ value }: { value: string | null }) {
   );
 }
 
+const BULK_KEYS = ["hq.tenants.care", "hq.tenants.mail", "hq.announcements.manage"] as const;
 const NO_TENANTS: Tenant[] = [];
 const NO_LOGOS = new Map<string, string>();
 const HIDDEN = ["sector", "emailKind", "members"];

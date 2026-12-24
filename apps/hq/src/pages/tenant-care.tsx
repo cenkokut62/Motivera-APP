@@ -44,7 +44,7 @@ import { SupportStatusBadge } from "@motivera/ui/support";
 import { Pin, PinOff, Star } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { Link } from "react-router";
-import { useHq } from "../lib/hq";
+import { useAddressAction, useFirmRevision, useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 import { linkClass } from "../lib/ui";
 import { DAY, type Tenant, localDay } from "./tenants";
@@ -68,8 +68,9 @@ interface Task {
   done_at: string | null;
   done_by: string | null;
 }
+export type Staff = { id: string; name: string | null }[];
 interface Care {
-  staff: { id: string; name: string | null }[];
+  staff: Staff;
   known_tags: string[];
   notes: Note[];
   tasks: Task[];
@@ -90,7 +91,7 @@ interface Care {
 const dateTimeFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short" });
 const dayFmt = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long" });
 const today = () => localDay(new Date().toISOString());
-const NOBODY = "none";
+export const NOBODY = "none";
 const OLD_USER = "Eski kullanıcı";
 
 /** "Bugün", "3 gün gecikti", "12 Ocak". */
@@ -101,7 +102,7 @@ function due(day: string) {
 }
 
 function useCare(tenantId: string) {
-  const { revision } = useHq();
+  const revision = useFirmRevision();
   const [care, setCare] = useState<Care>();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -441,7 +442,16 @@ function Notes({
   );
 }
 
-type Draft = { id: string | null; title: string; due: string; assignee: string };
+export const NEW_TASK = (staff: Staff, userId: string): Draft => ({
+  id: null,
+  title: "",
+  due: localDay(new Date(Date.now() + DAY).toISOString()),
+  assignee: staff.some((s) => s.id === userId) ? userId : NOBODY,
+});
+export const taskReady = (d: Draft) => d.title.trim().length >= 3 && d.due !== "";
+export const taskAssignee = (d: Draft) => (d.assignee === NOBODY ? null : d.assignee);
+
+export type Draft = { id: string | null; title: string; due: string; assignee: string };
 
 function Tasks({ tenant, care, canWrite }: { tenant: Tenant; care: Care; canWrite: boolean }) {
   const hq = useHq();
@@ -450,7 +460,9 @@ function Tasks({ tenant, care, canWrite }: { tenant: Tenant; care: Care; canWrit
   const [removing, setRemoving] = useState<Task | null>(null);
   const finish = (t: Task) =>
     save("hq_finish_tenant_task", { p_id: t.id, p_done: t.done_at === null });
-  const valid = draft && draft.title.trim().length >= 3 && draft.due;
+  const valid = draft && taskReady(draft);
+  const add = () => setDraft(NEW_TASK(care.staff, hq.userId));
+  useAddressAction("gorev", () => canWrite && add());
 
   async function submit() {
     if (!draft || !valid) return;
@@ -458,7 +470,7 @@ function Tasks({ tenant, care, canWrite }: { tenant: Tenant; care: Care; canWrit
       p_id: draft.id,
       p_title: draft.title.trim(),
       p_due_on: draft.due,
-      p_assignee_id: draft.assignee === NOBODY ? null : draft.assignee,
+      p_assignee_id: taskAssignee(draft),
     });
     if (ok) setDraft(null);
   }
@@ -469,18 +481,7 @@ function Tasks({ tenant, care, canWrite }: { tenant: Tenant; care: Care; canWrit
       icon={CalendarCheck}
       action={
         canWrite && (
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() =>
-              setDraft({
-                id: null,
-                title: "",
-                due: localDay(new Date(Date.now() + DAY).toISOString()),
-                assignee: care.staff.some((s) => s.id === hq.userId) ? hq.userId : NOBODY,
-              })
-            }
-          >
+          <Button size="sm" variant="secondary" onClick={add}>
             Görev ekle
           </Button>
         )
@@ -576,47 +577,7 @@ function Tasks({ tenant, care, canWrite }: { tenant: Tenant; care: Care; canWrit
               </>
             }
           >
-            <Field label="Yapılacak iş">
-              {(p) => (
-                <Input
-                  {...p}
-                  maxLength={200}
-                  placeholder="Örn. fiyat teklifi için ara"
-                  value={draft.title}
-                  onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-                />
-              )}
-            </Field>
-            <Field label="Tarih">
-              {(p) => (
-                <Input
-                  {...p}
-                  type="date"
-                  value={draft.due}
-                  onChange={(e) => setDraft({ ...draft, due: e.target.value })}
-                />
-              )}
-            </Field>
-            <Field label="Kim yapacak">
-              {(p) => (
-                <Select
-                  value={draft.assignee}
-                  onValueChange={(v) => setDraft({ ...draft, assignee: v })}
-                >
-                  <SelectTrigger {...p}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={NOBODY}>Kimse</SelectItem>
-                    {care.staff.map((s) => (
-                      <SelectItem key={s.id} value={s.id}>
-                        {s.name ?? "Adsız kullanıcı"}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            </Field>
+            <TaskFields draft={draft} staff={care.staff} onChange={setDraft} />
           </DialogContent>
         )}
       </Dialog>
@@ -634,6 +595,59 @@ function Tasks({ tenant, care, canWrite }: { tenant: Tenant; care: Care; canWrit
         }
       />
     </Block>
+  );
+}
+
+export function TaskFields({
+  draft,
+  staff,
+  onChange,
+}: {
+  draft: Draft;
+  staff: Staff;
+  onChange: (next: Draft) => void;
+}) {
+  return (
+    <>
+      <Field label="Yapılacak iş">
+        {(p) => (
+          <Input
+            {...p}
+            maxLength={200}
+            placeholder="Örn. fiyat teklifi için ara"
+            value={draft.title}
+            onChange={(e) => onChange({ ...draft, title: e.target.value })}
+          />
+        )}
+      </Field>
+      <Field label="Tarih">
+        {(p) => (
+          <Input
+            {...p}
+            type="date"
+            value={draft.due}
+            onChange={(e) => onChange({ ...draft, due: e.target.value })}
+          />
+        )}
+      </Field>
+      <Field label="Kim yapacak">
+        {(p) => (
+          <Select value={draft.assignee} onValueChange={(v) => onChange({ ...draft, assignee: v })}>
+            <SelectTrigger {...p}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NOBODY}>Kimse</SelectItem>
+              {staff.map((s) => (
+                <SelectItem key={s.id} value={s.id}>
+                  {s.name ?? "Adsız kullanıcı"}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+      </Field>
+    </>
   );
 }
 

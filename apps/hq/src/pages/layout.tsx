@@ -32,7 +32,7 @@ import { Link, Outlet, useLocation, useNavigate } from "react-router";
 import { SupportContext, useSupport, useSupportState } from "@motivera/ui/support";
 import emblem from "../../../../brand/motivera-emblem.svg";
 import { Logo } from "../lib/logo";
-import { HqContext, type HqState, useHq } from "../lib/hq";
+import { FirmChangesContext, HqContext, type HqState, useFirmChanges, useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 import { HqSearch } from "./hq-search";
 
@@ -210,6 +210,8 @@ export function HqLayout() {
     void load();
   }, [load]);
 
+  const firmChanges = useFirmChanges(hq?.permissions.has("hq.tenants.view") ?? false);
+
   async function signOut() {
     await supabase.auth.signOut();
     navigate("/giris", { replace: true, state: { notice: "Çıkış yaptınız." } });
@@ -224,9 +226,11 @@ export function HqLayout() {
 
   return (
     <HqContext.Provider value={hq}>
-      <SupportProvider hq={hq}>
-        <HqFrame onSignOut={signOut} />
-      </SupportProvider>
+      <FirmChangesContext.Provider value={firmChanges}>
+        <SupportProvider hq={hq}>
+          <HqFrame onSignOut={signOut} />
+        </SupportProvider>
+      </FirmChangesContext.Provider>
     </HqContext.Provider>
   );
 }
