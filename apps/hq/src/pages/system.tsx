@@ -93,6 +93,7 @@ const JOBS: Record<string, string> = {
   "expired-temp-codes": "Süresi dolan kodların silinmesi",
   "chat-cleanup": "Saklama süresi dolan sohbetlerin silinmesi",
   "support-auto-close": "Çözülen destek kayıtlarının kapanması",
+  "hq-automations": "HQ otomasyon kuralları",
   "cron-history-cleanup": "Eski çalışma kayıtlarının silinmesi",
 };
 

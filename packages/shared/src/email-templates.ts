@@ -450,6 +450,30 @@ Merhaba, {{tenantName}} firmasının HQ sorumlusu artık sizsiniz. Firmanın say
 
 Firmayı aç: {{actionUrl}}`,
   } satisfies EmailTemplate<"tenantName" | "actionUrl">,
+  automation_alert: {
+    name: "Otomasyon kuralı bildirimi",
+    description: "HQ'daki bir otomasyon kuralı çalışınca kuralda seçilen ekip üyelerine gider.",
+    placeholders: {
+      tenantName: { label: "Firma adı", example: "Kaya Tekstil" },
+      reason: { label: "Ne oldu", example: "Denemenin bitmesine 5 günden az kaldı" },
+      ruleName: { label: "Kuralın adı", example: "Denemesi biten firmayı ara" },
+      actionUrl: {
+        label: "Firmanın HQ sayfası",
+        example: "https://hq.motivera.app/firmalar/1f0c?bolum=takip",
+      },
+    },
+    subject: "{{tenantName}}: {{reason}}",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">{{tenantName}}</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba, {{reason}}. Bu e-posta "{{ruleName}}" otomasyon kuralı çalıştığı için gönderildi.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Firmayı aç</a>
+        </td></tr>`),
+    text: `{{tenantName}}
+
+Merhaba, {{reason}}. Bu e-posta "{{ruleName}}" otomasyon kuralı çalıştığı için gönderildi.
+
+Firmayı aç: {{actionUrl}}`,
+  } satisfies EmailTemplate<"tenantName" | "reason" | "ruleName" | "actionUrl">,
 } as const;
 
 export type EmailTemplateKey = keyof typeof EMAIL_TEMPLATES;

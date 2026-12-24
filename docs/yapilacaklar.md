@@ -43,7 +43,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 5. İletişim: firma sahibine şablonla e-posta, seçilen firmalara panel duyurusu, kurulum hatırlatması (karar).
 6. Toplu işlem ve hız: çoklu seçim, ⌘K ile işlem, anlık güncelleme, HQ'dan firma açma (karar).
 7. Güvenlik ve veri: firmanın yetkilileri ve son girişleri, ikinci deneme uyarısı, veri kopyası ve anonimleştirme takvimi.
-8. HQ otomasyon sistemi: olay, koşul ve işlemden oluşan kurallar "Otomasyon" sayfasına eklenir (karar: kapsam ve firmaya kendiliğinden e-posta).
+8. HQ otomasyon sistemi: kurallar, hazır kurallar, deneme sonucu ve çalışma geçmişi (yapıldı 2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda dene; firmaya kendiliğinden e-posta 5. maddeyle birlikte (karar).
 
 **4. Sıra: doğrula, koru ve satışa hazırlan**
 - Yeni yedek: son yedek 2026-12-14 tarihli, metinlerdeki 14 günlük sınır 2026-12-28'de dolar (sıra beklemez). Kullanıcı terminalde `pnpm db:backup` çalıştırır. Ardından geri yükleme denemesi.

@@ -79,6 +79,21 @@ describe("outbox delivery", () => {
     });
   });
 
+  it("says which rule worked and why", async () => {
+    const sendMail = vi.fn(async () => undefined);
+    const deps = { sendMail, sendSms: null, panelUrl: "https://p.test", hqUrl: "https://hq.test" };
+    const mail = { ...row, template: "automation_alert", tenantName: "Kaya Tekstil", firmId: "f1" };
+    const rule = { name: "Denemeyi takip et", event: "trial_ending", threshold: 5 };
+    expect(await deliver({ ...mail, rule }, deps)).toEqual({ ok: true });
+    expect(sendMail).toHaveBeenCalledWith("selin@kayatekstil.com.tr", "automation_alert", {
+      tenantName: "Kaya Tekstil",
+      reason: "Denemenin bitmesine 5 günden az kaldı",
+      ruleName: "Denemeyi takip et",
+      actionUrl: "https://hq.test/firmalar/f1?bolum=takip",
+    });
+    expect(await deliver(mail, deps)).toMatchObject({ error: "no_rule", final: true });
+  });
+
   it("links a ticket in HQ for the team and in the panel for the firm", async () => {
     const calls: unknown[][] = [];
     const sendMail = async (...a: unknown[]) => void calls.push(a);

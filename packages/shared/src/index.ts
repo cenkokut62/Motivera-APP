@@ -15,3 +15,4 @@ export * from "./messages";
 export * from "./support";
 export * from "./search";
 export * from "./tenant-list";
+export * from "./automations";
