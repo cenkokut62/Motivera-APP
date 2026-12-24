@@ -37282,9 +37282,29 @@ Firmay\u0131 a\xE7: {{actionUrl}}`
 Merhaba, {{reason}}. Bu e-posta "{{ruleName}}" otomasyon kural\u0131 \xE7al\u0131\u015Ft\u0131\u011F\u0131 i\xE7in g\xF6nderildi.
 
 Firmay\u0131 a\xE7: {{actionUrl}}`
+  },
+  firm_message: {
+    name: "Firmaya HQ e-postas\u0131",
+    description: "HQ ekibinin yazd\u0131\u011F\u0131, kurulum hat\u0131rlatmas\u0131 ya da otomasyon kural\u0131 olarak firma sahibine giden e-posta.",
+    placeholders: {
+      subject: { label: "Konu", example: "Kurulumunuzu birlikte tamamlayal\u0131m" },
+      body: { label: "Metin", example: "Merhaba Selin, kurulumunuzda birka\xE7 ad\u0131m kald\u0131." },
+      panelUrl: { label: "Firman\u0131n paneli", example: "https://panel.motivera.app/ege-gida/" }
+    },
+    subject: "{{subject}}",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:16px;line-height:1.6;color:#06123C">{{body}}</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{panelUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Panele git</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu adrese gelen yan\u0131tlar okunmaz. Bize panelinizdeki Destek sayfas\u0131ndan yazabilirsiniz.</td></tr>`),
+    text: `{{body}}
+
+Panele git: {{panelUrl}}
+
+Bu adrese gelen yan\u0131tlar okunmaz. Bize panelinizdeki Destek sayfas\u0131ndan yazabilirsiniz.`
   }
 };
-var escapeHtml = (s) => s.replace(/[&<>"']/g, (c5) => `&#${c5.charCodeAt(0)};`);
+var escapeHtml = (s) => s.replace(/[&<>"']/g, (c5) => `&#${c5.charCodeAt(0)};`).replace(/\n/g, "<br>");
 function renderEmail(key, vars) {
   const t = EMAIL_TEMPLATES[key];
   const fill2 = (src, esc3) => src.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, name) => {
@@ -37576,7 +37596,8 @@ var automationSchema = external_exports.object({
       days: external_exports.number("G\xFCn say\u0131s\u0131n\u0131 yaz\u0131n").int("Tam say\u0131 yaz\u0131n").min(0, "0 ile 60 aras\u0131nda yaz\u0131n").max(60, "0 ile 60 aras\u0131nda yaz\u0131n"),
       to: external_exports.string().min(1, "Ki\u015Fi se\xE7in")
     }).optional(),
-    email: external_exports.object({ owner: external_exports.boolean(), roles: external_exports.array(external_exports.string()) }).optional()
+    email: external_exports.object({ owner: external_exports.boolean(), roles: external_exports.array(external_exports.string()) }).optional(),
+    firm_email: external_exports.string().min(1, "\u015Eablon se\xE7in").optional()
   })
 }).superRefine((r, ctx) => {
   const ask = askOf(r.event);
@@ -38971,7 +38992,8 @@ var PAGES = {
   owner_offer: "firma",
   owner_changed: "firma",
   tenant_assigned: "",
-  automation_alert: ""
+  automation_alert: "",
+  firm_message: ""
 };
 var SMS_TEXT = {
   approval_requested: (r, url2) => `Motivera: ${r.subjectName ?? "Bir \xE7al\u0131\u015Fan"} i\xE7in "${r.flowName ?? "talep"}" onay\u0131n\u0131z\u0131 bekliyor. ${url2}`,
@@ -39017,6 +39039,11 @@ async function deliver(row, deps) {
           ruleName: row.rule.name,
           actionUrl: `${deps.hqUrl}/firmalar/${row.firmId}?bolum=takip`
         });
+        return { ok: true };
+      }
+      if (row.template === "firm_message") {
+        if (!row.message) return { ok: false, error: "no_message", final: true };
+        await deps.sendMail(row.toEmail, "firm_message", { ...row.message, panelUrl: url2 });
         return { ok: true };
       }
       if (row.template.startsWith("support_")) {
@@ -60722,7 +60749,8 @@ function createSupabaseOutboxBackend(url2, secretKey) {
             event: r.data.event ?? "",
             threshold: r.data.threshold ?? null
           }
-        }
+        },
+        ...r.data?.subject && r.data.body && { message: { subject: r.data.subject, body: r.data.body } }
       }));
     },
     async finish(id, error63, final) {
