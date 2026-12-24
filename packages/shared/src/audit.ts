@@ -56,6 +56,8 @@ export const AUDIT_TABLES: Record<string, string> = {
   firm_email_templates: "Firma e-posta şablonu",
   system_announcements: "Firmalara duyuru",
   email_template_versions: "Sistem e-postası metni",
+  mobile_app_versions: "Mobil sürüm ayarı",
+  mobile_releases: "Mağazada yayında işareti",
   tenant_profiles: "Firma profili",
   tenant_members: "Panel yetkilisi",
   owner_transfers: "Firma sahipliği devir isteği",

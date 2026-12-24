@@ -24,13 +24,38 @@ Bu bölüm `motivera-mobile` deposunu açacak oturum içindir. Ayrıntı bu dosy
 
 Uygulama her açılışta, girişten önce sorar. Oturum ve Turnstile gerekmez.
 
-- `GET /v1/mobile/config?platform=ios&version=1.2.3` (`platform`: `ios` veya `android`; `version`: uygulamanın `x.y.z` sürümü).
-- `200 { "platform", "minVersion", "latestVersion", "storeUrl", "update" }`. `storeUrl` boş olabilir.
+- `GET /v1/mobile/config?platform=ios&version=1.2.3&runtime=…&update=…`
+  - `platform` (zorunlu): `ios` veya `android`.
+  - `version` (zorunlu): uygulamanın `x.y.z` sürümü.
+  - `runtime` (isteğe bağlı): `Updates.runtimeVersion`. En çok 128 karakter; harf, rakam ve `. _ : + -`. Yalnızca biçimi denetlenir, saklanmaz.
+  - `update` (isteğe bağlı): çalışan uzaktan güncellemenin **grup** kimliği (`Updates.manifest?.metadata?.updateGroup`, küçük harfli UUID). Mağaza paketiyle gelen kod çalışıyorsa `embedded`. `Updates.updateId` göndermeyin: o platforma özeldir ve kayıtla eşleşmez.
+  - İsteğe bağlı değerin biçimi hatalıysa cevap değişmez; istek "bilinmeyen" olarak sayılır.
+- `200 { "platform", "minVersion", "latestVersion", "storeUrl", "update", "note"? }`. `storeUrl` boş olabilir. `note` yeni sürümde ne olduğunu anlatan metindir (en çok 200 karakter); yazılmadıysa alan hiç gelmez. Güncelleme ekranında gösterilir.
   - `update: "required"`: sürüm minimumun altında. Uygulama kullanılmaz; tam ekran "Güncelleme gerekli" gösterilir, düğme `storeUrl`'e gider.
   - `update: "available"`: son sürüm daha yeni. Kapatılabilir bir öneri gösterilir.
   - `update: "none"`: bir şey gösterilmez.
-- `400 { "error": "validation" }` platform veya sürüm biçimi hatalı; `503` sunucu hazır değil. Ağ hatası veya `503`'te uygulama açılmaya devam eder (kullanıcı kilitlenmez).
+- `400 { "error": "validation" }` platform veya sürüm biçimi hatalı; `429 { "error": "rate_limited" }` aynı adresten dakikada 300'den çok istek; `503` sunucu hazır değil. Ağ hatası, `429` veya `503`'te uygulama açılmaya devam eder (kullanıcı kilitlenmez).
 - Cevap 60 saniye önbelleğe alınır. HQ minimumu yükseltince en geç bir dakika içinde geçerli olur.
+- Sunucu günlük toplam tutar: gün, platform, sürüm, güncelleme, adet. Kişi, cihaz kimliği ve IP yazılmaz. Sayı "istek"tir, kişi değildir.
+
+### Uzaktan güncellemeyi bildirme (yayın komutu)
+
+EAS Update'in webhook'u yoktur. Yayın komutu `eas update` bittikten sonra her platform için bir kez yazar:
+
+- `POST /v1/mobile/releases`, başlık `Authorization: Bearer <MOBILE_RELEASE_SECRET>`. Anahtar yalnızca yayın yapılan ortamda durur, uygulama paketine girmez.
+- Gövde: `{ "updateGroupId", "platform", "runtimeVersion", "channel", "message", "commit" }`. `message` (en çok 500 karakter, fazlası kesilir) ve `commit` (7–64 küçük harfli hex) isteğe bağlıdır.
+- iOS ve Android'in `runtimeVersion` değeri farklıysa (`fingerprint`) tek `eas update` iki ayrı grup üretir. Her platform için kendi grup kimliğini ve `runtimeVersion` değerini gönderin.
+- HQ'da "Son uzaktan güncelleme" yalnızca `production` kanalını gösterir; diğer kanallar sürüm geçmişinde görünür.
+- `200 { "ok": true, "duplicate": false }`. Aynı grup ve platform yeniden gelirse `duplicate: true` döner, ikinci kayıt açılmaz.
+- `400 validation`, `401 unauthorized`, `500 failed` (yeniden deneyin), `503 not_configured` (anahtar sunucuda yok).
+
+### EAS webhook'ları
+
+`POST /v1/webhooks/eas` biten derlemeleri ve mağaza gönderimlerini alır. İmza: `expo-signature: sha1=<ham gövdenin HMAC-SHA1'i>`; hatalıysa `401`. Expo projesinde bir kez, her olay için ayrı kurulur (anahtar en az 16 karakter, sunucudaki `EAS_WEBHOOK_SECRET` ile aynı):
+
+`eas webhook:create --event BUILD --url https://api.motivera.app/v1/webhooks/eas` ve aynısı `--event SUBMIT` ile.
+
+Biten derleme ya da gönderim `latestVersion`'ı değiştirmez; HQ ekibi "Mağazada yayında" der.
 
 ## Güvenlik doğrulaması (CAPTCHA)
 
@@ -378,6 +403,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-25** — Sürüm kontrolü genişledi (yukarıda): `/v1/mobile/config` isteğe bağlı `runtime` ve `update` alır, cevapta isteğe bağlı `note` döner, `429` eklendi. Yeni uçlar: `POST /v1/mobile/releases` (yayın komutu) ve `POST /v1/webhooks/eas`. Eski uygulama sürümleri aynı cevabı alır. Geriye uyumlu.
 - **2026-12-25** — HQ firma listesine toplu işlem ve anlık güncelleme (`hq_bulk_*`, `hq:tenants` kanalı). Yalnızca HQ içindir, mobilde ek iş yok.
 - **2026-12-25** — HQ firmalara panel duyurusu yazar ("Yenilikler", `system_news`, `read_system_news`). Yalnızca web paneli içindir, mobilde ek iş yok.
 - **2026-12-25** — Push hemen gönderilir ve toplu gider (yukarıda, "Push bildirimi"); `exception_offered`, `rules_rejected`, `approval_escalated`, `flow_message`, `flow_failed` ve `document_expiring` push metinleri değişti. `exception_offered` bildiriminin `data` alanına `due_at` eklendi. Geriye uyumlu.

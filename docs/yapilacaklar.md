@@ -192,6 +192,8 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Şifre değiştirme: kişinin kendi oturumuyla değişim canlı Auth'ta oturumu açık bırakıyor mu, projede "yakın zamanda giriş" şartı açık mı (mobil ekip doğrulayacak; yanıtta `sessionEnded` yedek yolu gösterir).
 - Expo teslim makbuzları (push'un cihaza gerçekten ulaştığı) izlenmiyor.
 
+- **HQ Mobil uygulama sayfası** (2026-12-25) örnek veriyle gezildi. Kalan: kullanıcının `EAS_WEBHOOK_SECRET` ve `MOBILE_RELEASE_SECRET` değerlerini Hostinger'daki BFF'e girmesi ve EAS'te BUILD ile SUBMIT webhook'larını kurması; gerçek EAS olayı, gerçek uzaktan güncelleme bildirimi ve "Mağazada yayında" düğmesi canlıda denenmedi. Günlük istek toplamları silinmez (kişisel veri yok, satır sayısı küçük).
+
 ## Veritabanı ve arka uç
 - `employee_personal` ilişkisini nesne yapmak için `unique (employee_id, tenant_id)` eklenebilir; mobilin `448e9a2` sürümü (dizi ve nesneyi ikisini de okur) yayınlandıktan sonra.
 - Advisors: "sızan parola koruması" Supabase panelinden açılmalı (kullanıcı yapar); 25 `authenticated_security_definer_function_executable` uyarısı bilinen taban çizgisi.
@@ -202,6 +204,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - "Bugün" kutlama bölümü (`celebrations`) ve kutlama bildirimi; `announcement_reminder` bildirimi; push `announcementId` ile doğrudan duyuruyu açmak.
 - Taleplerim'de "Geri çek" (`withdraw_request`, `can_withdraw`), kutlama kartında tebrik gönderme ve gelen tebrikler ekranı (`congratulate`, `my_congratulations`).
 - `employee_personal` ilişkisini dizi ve nesne olarak okumak.
+- `/v1/mobile/config` isteğine `runtime` ve `update` eklemek, `note` metnini güncelleme ekranında göstermek, yayın komutundan `POST /v1/mobile/releases` çağırmak.
 - Şifre değiştirmede `sessionEnded` gelirse giriş ekranına yönlendirmek.
 - **Masraf satırları:** yeni form alan tipi `expense_lines` (satır ekleme, fiş yükleme, kur gösterme) ve onay ekranında gösterimi. Eklenene kadar "Masraf talebi" telefondan açılamaz.
 - Yeni akış şablonları (mazeret izni, saat alanlarıyla; analık izni; ücretsiz izin) mevcut talep formuyla çalışır; ek iş yok, yalnızca denenmeli.

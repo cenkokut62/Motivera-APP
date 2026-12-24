@@ -29,6 +29,10 @@ if (!supabaseReady) console.warn("Supabase env vars missing: /v1/signup and /v1/
 if (!env.POLAR_ACCESS_TOKEN) console.warn("POLAR_ACCESS_TOKEN missing: /v1/hq/plans answers 503");
 if (!env.POLAR_WEBHOOK_SECRET)
   console.warn("POLAR_WEBHOOK_SECRET missing: /v1/webhooks/polar answers 503");
+if (!env.EAS_WEBHOOK_SECRET)
+  console.warn("EAS_WEBHOOK_SECRET missing: /v1/webhooks/eas answers 503");
+if (!env.MOBILE_RELEASE_SECRET)
+  console.warn("MOBILE_RELEASE_SECRET missing: /v1/mobile/releases answers 503");
 if (!env.CRON_SECRET) console.warn("CRON_SECRET missing: /v1/cron/lifecycle answers 503");
 if (!env.TEMP_CODE_SECRET)
   console.warn("TEMP_CODE_SECRET missing: card accounts and temporary-code sign-in answer 503");
@@ -92,6 +96,8 @@ const app = createApp({
   mobile: supabaseReady
     ? createSupabaseMobileBackend(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!)
     : null,
+  easWebhookSecret: env.EAS_WEBHOOK_SECRET || undefined,
+  mobileReleaseSecret: env.MOBILE_RELEASE_SECRET || undefined,
   accounts: supabaseReady
     ? createSupabaseAccountsBackend(
         env.SUPABASE_URL!,
