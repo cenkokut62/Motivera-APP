@@ -184,10 +184,10 @@ function Editor({
       setBusy(null);
       setAsking(null);
       return void toast.error(
-        error.code === "40001"
+        error.code === "55000"
           ? "Bu e-postayı siz açıkken başka biri değiştirdi"
           : "Metin kaydedilemedi, yeniden deneyin.",
-        error.code === "40001"
+        error.code === "55000"
           ? { description: "Metninizi kopyalayıp sayfayı yenileyin, sonra yeniden uygulayın." }
           : undefined,
       );

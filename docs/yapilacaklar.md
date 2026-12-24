@@ -70,9 +70,10 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öneridir; "karar" yazanlar başlamadan sorulur.
 1. **Auth e-postalarının HQ metniyle gitmesi: Send Email Hook'u açmak** (§12; kullanıcının adımı). HQ ekranı, sürüm geçmişi ve BFF ucu yapıldı. Sıra bozulursa kayıt, davet ve şifre sıfırlama e-postaları gitmez:
    - Migration ve BFF canlıda olmalı.
-   - Supabase, Authentication > Hooks > Send Email: tür HTTPS, adres `https://api.motivera.app/v1/hooks/send-email`; anahtar üretilir, hook henüz açılmaz.
+   - Supabase, Authentication > Hooks > Send Email: tür HTTPS, adres `https://api.motivera.app/v1/hooks/send-email`; anahtar üretilip kopyalanır, form kaydedilmez (ya da hook kapalı bırakılır).
    - Anahtar Hostinger'da BFF'e `SEND_EMAIL_HOOK_SECRET` olarak eklenir, uygulama yeniden başlatılır. HQ'daki "Bağlantı bekliyor" işareti kalkar.
-   - Hook açılır; kayıt doğrulama ve şifre sıfırlama denenir. Sorun olursa hook kapatılır, e-postalar Supabase'den gitmeye devam eder.
+   - Hook açılır; kayıt doğrulama ve şifre sıfırlama denenir. Sorun olursa hook kapatılır, e-postalar Supabase'den gitmeye devam eder; `SEND_EMAIL_HOOK_SECRET` de silinip BFF yeniden başlatılır, yoksa HQ bağlantıyı açık gösterir.
+   - Ayrıca: havale kaydındaki "dönem değişti" hatası `40001` kodunu kullanıyor; PostgREST bu kodu kendiliğinden yeniden deneyebilir. `55000` yapılacak (`seats_from_staff` migration'ındaki işlev ve `transfer-dialog.tsx`).
 2. **Güvenlik** (§16, §22.3):
    - Firma panelinde iki adımlı doğrulama ve firmanın bunu zorunlu tutabilmesi (bugün yalnızca HQ'da var).
    - Açık oturum ve cihaz listesi, uzaktan çıkış.

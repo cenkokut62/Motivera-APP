@@ -48,7 +48,7 @@ select pg_temp.as_user('c2');
 select is(pg_temp.used(), null, 'nothing saved: the default');
 create temp table v as select pg_temp.save(null, '<p>bir</p>') as one, null::bigint as two;
 select is(pg_temp.used(), '<p>bir</p>', 'a saved text is in use');
-select throws_ok($$select pg_temp.save(null, '<p>öteki</p>')$$, '40001', null, 'an editor with an older version does not overwrite');
+select throws_ok($$select pg_temp.save(null, '<p>öteki</p>')$$, '55000', null, 'an editor with an older version does not overwrite');
 update v set two = pg_temp.save(one, '<p>iki</p>');
 select is(pg_temp.used(), '<p>iki</p>', 'the newest text is in use');
 select is(pg_temp.save((select two from v), '<p>iki</p>', ' Konu '), (select two from v), 'the same text adds no version');

@@ -59,7 +59,7 @@ begin
   perform pg_advisory_xact_lock(hashtextextended('email_template:' || p_key, 0));
   select * into v_last from private.email_template_versions v where v.key = p_key order by v.id desc limit 1;
   if v_last.id is distinct from p_base then
-    raise exception 'changed by somebody else' using errcode = '40001';
+    raise exception 'changed by somebody else' using errcode = '55000';
   end if;
   -- Nothing to add when the text in use is already this one.
   if (v_last.subject, v_last.html, v_last.text) is not distinct from (btrim(p_subject), p_html, p_text) then
