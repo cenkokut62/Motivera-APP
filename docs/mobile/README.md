@@ -378,6 +378,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-25** — Sistem e-postalarının metni HQ'dan düzenlenebilir. Uçlar ve bağlantılar değişmedi, mobilde ek iş yok.
 - **2026-12-24** — Evrak panelde de yazılabilir; dosya yine PDF, uçlar ve alanlar değişmedi. Mobilde ek iş yok.
 - **2026-12-24** — Firma logosu: `my_tenant_logos` (yukarıda, "Veri modeli"). Panele giremeyen üyeler de logoyu okur. Geriye uyumlu, yeni uç.
 - **2026-12-24** — Talebi geri çekme: yeni uç `withdraw_request`, `my_requests` sonuna `can_withdraw`, bildirim türü `request_withdrawn`. Tebrik gönderme: yeni uçlar `congratulate` ve `my_congratulations`, `celebrations` sonuna `congratulated` ve `congratulation_count`, bildirim türü `congratulation`. Geriye uyumlu: yeni sütunlar sonda, eski sürüm bilmediği bildirimi genel metinle gösterir.

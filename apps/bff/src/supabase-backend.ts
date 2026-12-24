@@ -9,6 +9,7 @@ import type { PlanRow, PlansBackend } from "./routes/hq-plans";
 import type { ApprovalLinkBackend } from "./routes/approval-link";
 import type { OutboxBackend } from "./routes/outbox";
 import type { HqBillingBackend } from "./routes/hq-billing";
+import type { LoadTemplate } from "./mail";
 import type { HqPermissionCheck } from "./routes/hq-sms";
 import type { HqStaffBackend } from "./routes/hq-staff";
 import type { MobileBackend } from "./routes/mobile";
@@ -405,6 +406,21 @@ export function createSupabaseHqPermissionCheck(
     });
     const { data, error } = await asUser.rpc("my_hq_permissions");
     return !error && ((data ?? []) as string[]).includes(key);
+  };
+}
+
+/** HQ's text of a system e-mail. Gives up after a second: the mail then leaves with the default text. */
+export function createSupabaseTemplateLoader(url: string, secretKey: string): LoadTemplate {
+  const admin = createClient(url, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  return async (key) => {
+    const { data, error } = await admin
+      .rpc("email_template", { p_key: key })
+      .abortSignal(AbortSignal.timeout(1000))
+      .maybeSingle();
+    if (error) throw new Error(error.code || "unreachable");
+    return data as Awaited<ReturnType<LoadTemplate>>;
   };
 }
 

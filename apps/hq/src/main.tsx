@@ -3,6 +3,7 @@ import { captureError, startErrorTracking } from "@motivera/ui/error-tracking";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Navigate, RouterProvider, createBrowserRouter } from "react-router";
+import { Alert, Page } from "@motivera/ui";
 import { AutomationEditorPage } from "./pages/automation-editor";
 import { AutomationsPage } from "./pages/automations";
 import { AcceptInvitePage, ResetPasswordPage } from "./pages/email-link";
@@ -27,6 +28,17 @@ import { TenantsPage } from "./pages/tenants";
 import { TwoFactorPage } from "./pages/two-factor";
 import "./index.css";
 
+// After a deploy an open tab still points at old chunk names (see apps/panel/src/main.tsx): reload once.
+window.addEventListener("vite:preloadError", (e) => {
+  if (sessionStorage.getItem("chunk-reload")) return;
+  sessionStorage.setItem("chunk-reload", "1");
+  e.preventDefault();
+  window.location.reload();
+});
+window.addEventListener("load", () =>
+  setTimeout(() => sessionStorage.removeItem("chunk-reload"), 10_000),
+);
+
 const router = createBrowserRouter([
   {
     path: "/",
@@ -45,6 +57,20 @@ const router = createBrowserRouter([
       { path: "otomasyon", element: <AutomationsPage /> },
       { path: "otomasyon/:ruleId", element: <AutomationEditorPage /> },
       { path: "eposta-sablonlari", element: <FirmEmailTemplatesPage /> },
+      {
+        path: "eposta-sablonlari/sistem/:key",
+        // The code editor is large and only this page needs it.
+        lazy: async () => ({
+          Component: (await import("./pages/system-email-editor")).SystemEmailEditorPage,
+        }),
+        errorElement: (
+          <Page title="Sistem e-postası">
+            <Alert title="Sayfa yüklenemedi">
+              Uygulama güncellenmiş olabilir. Sayfayı yenileyin.
+            </Alert>
+          </Page>
+        ),
+      },
       { path: "paketler", element: <PlansPage /> },
       { path: "paketler/:planId", element: <PlanEditorPage /> },
       { path: "mobil", element: <MobilePage /> },

@@ -13,6 +13,8 @@ import { type PlansBackend, hqPlansRoutes } from "./routes/hq-plans";
 import type { SendPush } from "./push";
 import { type OutboxBackend, outboxRoutes } from "./routes/outbox";
 import { type ApprovalLinkBackend, approvalLinkRoutes } from "./routes/approval-link";
+import { emailHookRoutes } from "./routes/email-hook";
+import { hqEmailRoutes } from "./routes/hq-email";
 import { type HqPermissionCheck, hqSmsRoutes } from "./routes/hq-sms";
 import { type HqStaffBackend, hqStaffRoutes } from "./routes/hq-staff";
 import { type MobileBackend, mobileRoutes } from "./routes/mobile";
@@ -45,6 +47,9 @@ export interface AppDeps {
   sendMail: SendMail | null;
   sendSms: SendSms | null;
   smsHookSecret?: string;
+  /** Supabase "Send Email" hook; without it Supabase sends the auth mails from its own templates. */
+  emailHookSecret?: string;
+  supabaseUrl?: string;
   /** Cloudflare Turnstile secret, for calls Supabase Auth does not check (mobile code resend). */
   turnstileSecret?: string;
   /** Secret path segment of the İleti Merkezi delivery-report webhook. */
@@ -128,6 +133,16 @@ export function createApp(deps: AppDeps) {
   );
   app.route("/v1/hq", hqSmsRoutes(deps.hqPermission ?? null, deps.sendSms, deps.now));
   app.route(
+    "/v1/hq",
+    hqEmailRoutes(
+      deps.hqPermission ?? null,
+      deps.auth,
+      deps.sendMail,
+      Boolean(deps.emailHookSecret),
+      deps.now,
+    ),
+  );
+  app.route(
     "/v1/webhooks/polar",
     polarWebhookRoutes(deps.polarWebhookSecret, deps.billing ?? null, deps.now),
   );
@@ -159,6 +174,16 @@ export function createApp(deps: AppDeps) {
   app.route("/v1/approval", approvalLinkRoutes(deps.approvalLinks ?? null));
   app.route("/v1/mobile", mobileRoutes(deps.mobile ?? null, deps.now));
   app.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret));
+  app.route(
+    "/v1/hooks/send-email",
+    emailHookRoutes(
+      deps.emailHookSecret,
+      deps.sendMail,
+      deps.panelUrl,
+      hqUrl,
+      deps.supabaseUrl ?? "",
+    ),
+  );
   app.route("/v1/hooks/iletimerkezi", smsReportRoutes(deps.smsReportToken, deps.accounts ?? null));
 
   return app;

@@ -360,6 +360,11 @@
     // "hook": { "send_sms": { "enabled": true, "uri": "https://api.motivera.app/v1/hooks/send-sms",
     //   "secrets": "env(SEND_SMS_HOOK_SECRET)" } },
 
+    // Send Email hook (BFF /v1/hooks/send-email, texts edited in HQ): turned on in the dashboard by the owner, after
+    // SEND_EMAIL_HOOK_SECRET is set in the BFF. While it is on, the templates above are not used:
+    // "hook": { "send_email": { "enabled": true, "uri": "https://api.motivera.app/v1/hooks/send-email",
+    //   "secrets": "env(SEND_EMAIL_HOOK_SECRET)" } },
+
     // This hook runs before a new user is created and allows developers to reject the request based on the incoming user object.
     // "hook": {
     //   "before_user_created": {

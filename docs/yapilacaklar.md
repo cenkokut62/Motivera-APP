@@ -68,10 +68,11 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 
 **5. Sıra: kararı verilmiş, yapılmamış işler** (denetim 2026-12-25)
 Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öneridir; "karar" yazanlar başlamadan sorulur.
-1. **Sistem e-posta şablonlarının HQ'dan yönetimi** (§12, §18; karar 2026-12-14, eski PR 1.6). Hazır olan: 21 sistem e-postasının metni ve yer tutucuları `email-templates.ts` içinde, `hq.email_templates.edit` yetkisi. Yapılacak:
-   - Metinlerin veritabanına taşınması; BFF'in oradan okuması, kayıt yoksa ya da bozuksa koddaki metne dönmesi; sürüm geçmişi ve varsayılana dönme.
-   - HQ ekranı: kod düzenleyici, masaüstü ve mobil önizleme, yer tutucu tamamlama ve bilinmeyen yer tutucu uyarısı, örnek veri, kendi adresine deneme gönderimi.
-   - Supabase'in gönderdiği 5 e-posta (doğrulama, davet, şifre sıfırlama, e-posta değişikliği, şifre değişti bildirimi): Send Email Hook ile BFF'e alınması. Hook'u Supabase'de açmak ve anahtarını girmek kullanıcının adımıdır.
+1. **Auth e-postalarının HQ metniyle gitmesi: Send Email Hook'u açmak** (§12; kullanıcının adımı). HQ ekranı, sürüm geçmişi ve BFF ucu yapıldı. Sıra bozulursa kayıt, davet ve şifre sıfırlama e-postaları gitmez:
+   - Migration ve BFF canlıda olmalı.
+   - Supabase, Authentication > Hooks > Send Email: tür HTTPS, adres `https://api.motivera.app/v1/hooks/send-email`; anahtar üretilir, hook henüz açılmaz.
+   - Anahtar Hostinger'da BFF'e `SEND_EMAIL_HOOK_SECRET` olarak eklenir, uygulama yeniden başlatılır. HQ'daki "Bağlantı bekliyor" işareti kalkar.
+   - Hook açılır; kayıt doğrulama ve şifre sıfırlama denenir. Sorun olursa hook kapatılır, e-postalar Supabase'den gitmeye devam eder.
 2. **Güvenlik** (§16, §22.3):
    - Firma panelinde iki adımlı doğrulama ve firmanın bunu zorunlu tutabilmesi (bugün yalnızca HQ'da var).
    - Açık oturum ve cihaz listesi, uzaktan çıkış.
