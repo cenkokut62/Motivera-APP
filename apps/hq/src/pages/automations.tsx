@@ -202,6 +202,8 @@ export function useSaveAutomation(onSaved: (id: string, enabled: boolean) => voi
               ? `${firmNames(ask)}.`
               : `Kurala uyan ${ask.total} firmanın kalanı için bu kural zaten çalıştı.`}{" "}
             Çalıştırırsanız işler en geç 15 dakika içinde yapılır.
+            {ask.rule.actions.firm_email &&
+              " Bu kural firma sahiplerine e-posta gönderir, onlara da gider."}
           </p>
         </DialogContent>
       )}

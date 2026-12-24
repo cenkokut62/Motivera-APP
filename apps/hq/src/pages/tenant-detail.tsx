@@ -44,6 +44,7 @@ import {
   LayoutDashboard,
   Link2,
   Lock,
+  Mail,
   Headphones,
   Users,
 } from "@motivera/ui/icons";
@@ -56,6 +57,7 @@ import { SupportAccessCard } from "./support-access";
 import { StatusButton, TenantActions, TenantTimeline } from "./tenant-actions";
 import { TenantBilling } from "./tenant-billing";
 import { TenantCare, TenantTickets } from "./tenant-care";
+import { TenantMail } from "./tenant-mail";
 import { HealthBlock, TenantUsage } from "./tenant-usage";
 import { DAY, PANEL_HOST, STATUS, type Tenant, loadTenants } from "./tenants";
 
@@ -342,7 +344,16 @@ function Summary({ tenant, profile, subscription: sub }: Data) {
   );
 }
 
-const TABS = ["genel", "abonelik", "takip", "kullanim", "bilgiler", "destek", "gecmis"] as const;
+const TABS = [
+  "genel",
+  "abonelik",
+  "takip",
+  "iletisim",
+  "kullanim",
+  "bilgiler",
+  "destek",
+  "gecmis",
+] as const;
 
 /** The open section stays in the address (?bolum=), so a link and the back button keep it. */
 function Sections(data: Data) {
@@ -359,6 +370,7 @@ function Sections(data: Data) {
     genel: true,
     abonelik: tenant.status !== "anonymized",
     takip: tenant.status !== "anonymized",
+    iletisim: tenant.status !== "anonymized",
     kullanim: tenant.status !== "anonymized",
     bilgiler: Boolean(profile),
     destek: live || tickets,
@@ -383,6 +395,11 @@ function Sections(data: Data) {
         {shown.takip && (
           <TabsTrigger value="takip" icon={<CalendarCheck />}>
             Takip
+          </TabsTrigger>
+        )}
+        {shown.iletisim && (
+          <TabsTrigger value="iletisim" icon={<Mail />}>
+            İletişim
           </TabsTrigger>
         )}
         {tenant.status !== "anonymized" && (
@@ -413,6 +430,9 @@ function Sections(data: Data) {
       </TabsContent>
       <TabsContent value="takip">
         <TenantCare tenant={tenant} />
+      </TabsContent>
+      <TabsContent value="iletisim">
+        <TenantMail tenant={tenant} />
       </TabsContent>
       <TabsContent value="kullanim">
         <TenantUsage tenantId={tenant.id} />

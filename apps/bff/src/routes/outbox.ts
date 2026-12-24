@@ -26,6 +26,8 @@ export interface OutboxRow {
   firmId?: string;
   /** automation_alert: the rule that worked. */
   rule?: { name: string; event: string; threshold: number | null };
+  /** firm_message: what HQ wrote, already filled in. */
+  message?: { subject: string; body: string };
 }
 
 export interface OutboxBackend {
@@ -107,6 +109,7 @@ const PAGES: Record<string, string> = {
   owner_changed: "firma",
   tenant_assigned: "",
   automation_alert: "",
+  firm_message: "",
 };
 
 const SMS_TEXT: Record<string, (r: OutboxRow, url: string) => string> = {
@@ -168,6 +171,11 @@ export async function deliver(
           ruleName: row.rule.name,
           actionUrl: `${deps.hqUrl}/firmalar/${row.firmId}?bolum=takip`,
         });
+        return { ok: true };
+      }
+      if (row.template === "firm_message") {
+        if (!row.message) return { ok: false, error: "no_message", final: true };
+        await deps.sendMail(row.toEmail, "firm_message", { ...row.message, panelUrl: url });
         return { ok: true };
       }
       if (row.template.startsWith("support_")) {

@@ -1016,6 +1016,8 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
             rule_name?: string;
             event?: string;
             threshold?: number | null;
+            subject?: string;
+            body?: string;
           } | null;
           attempts: number;
           to_email: string | null;
@@ -1055,6 +1057,8 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
             threshold: r.data.threshold ?? null,
           },
         }),
+        ...(r.data?.subject &&
+          r.data.body && { message: { subject: r.data.subject, body: r.data.body } }),
       }));
     },
     async finish(id, error, final) {
