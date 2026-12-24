@@ -16,18 +16,20 @@ const PROSE =
   "[&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_blockquote]:my-3 [&_blockquote]:border-l-2 [&_blockquote]:border-primary/40 " +
   "[&_blockquote]:pl-3 [&_blockquote]:text-foreground-muted [&_a]:text-primary [&_a]:underline [&_hr]:my-4 [&_hr]:border-border";
 
+export const LINK = {
+  openOnClick: false,
+  autolink: true,
+  isAllowedUri: (url: string) => safeUrl(url) !== null,
+  HTMLAttributes: { target: "_blank", rel: "noopener noreferrer nofollow" },
+};
+
 const extensions = (placeholder?: string) => [
   StarterKit.configure({
     heading: { levels: [2, 3] },
     code: false,
     codeBlock: false,
     underline: false,
-    link: {
-      openOnClick: false,
-      autolink: true,
-      isAllowedUri: (url: string) => safeUrl(url) !== null,
-      HTMLAttributes: { target: "_blank", rel: "noopener noreferrer nofollow" },
-    },
+    link: LINK,
   }),
   Markdown.configure({ markedOptions: { breaks: true } }),
   ...(placeholder ? [Placeholder.configure({ placeholder })] : []),
@@ -49,7 +51,7 @@ export function RichText({ markdown, className }: { markdown: string; className?
   return <EditorContent editor={editor} className={cn(PROSE, className)} />;
 }
 
-function Tool({
+export function Tool({
   label,
   active,
   disabled,
@@ -80,6 +82,45 @@ function Tool({
   );
 }
 
+/** Address field under the toolbar. */
+export function LinkRow({
+  onApply,
+  onClose,
+}: {
+  onApply: (href: string) => void;
+  onClose: () => void;
+}) {
+  const [url, setUrl] = useState("");
+  const apply = () => {
+    const safe = safeUrl(url);
+    if (!safe) return;
+    onApply(safe);
+    onClose();
+  };
+  return (
+    <div className="flex items-center gap-2 border-b border-border bg-surface px-3 py-2">
+      <input
+        autoFocus
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            apply();
+          }
+          if (e.key === "Escape") onClose();
+        }}
+        placeholder="https://… ya da ornek@firma.com için mailto:"
+        aria-label="Bağlantı adresi"
+        className="h-8 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-sm outline-none focus:border-primary"
+      />
+      <Button type="button" size="sm" onClick={apply} disabled={!safeUrl(url)}>
+        Ekle
+      </Button>
+    </div>
+  );
+}
+
 /** Rich text editor for announcements: toolbar, keyboard shortcuts, link field, character counter. */
 export function RichEditor({
   value,
@@ -91,7 +132,6 @@ export function RichEditor({
   placeholder?: string;
 }) {
   const [linkOpen, setLinkOpen] = useState(false);
-  const [url, setUrl] = useState("");
   const editor = useEditor({
     extensions: extensions(placeholder),
     content: value,
@@ -125,13 +165,6 @@ export function RichEditor({
   });
   if (!editor || !s) return null;
   const chain = () => editor.chain().focus();
-  const applyLink = () => {
-    const safe = safeUrl(url);
-    if (!safe) return;
-    chain().extendMarkRange("link").setLink({ href: safe }).run();
-    setLinkOpen(false);
-    setUrl("");
-  };
   const over = value.length > BODY_MAX;
 
   return (
@@ -202,26 +235,10 @@ export function RichEditor({
         </Tool>
       </div>
       {linkOpen && (
-        <div className="flex items-center gap-2 border-b border-border bg-surface px-3 py-2">
-          <input
-            autoFocus
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                applyLink();
-              }
-              if (e.key === "Escape") setLinkOpen(false);
-            }}
-            placeholder="https://… ya da ornek@firma.com için mailto:"
-            aria-label="Bağlantı adresi"
-            className="h-8 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-sm outline-none focus:border-primary"
-          />
-          <Button type="button" size="sm" onClick={applyLink} disabled={!safeUrl(url)}>
-            Ekle
-          </Button>
-        </div>
+        <LinkRow
+          onClose={() => setLinkOpen(false)}
+          onApply={(href) => chain().extendMarkRange("link").setLink({ href }).run()}
+        />
       )}
       <EditorContent
         editor={editor}

@@ -131,6 +131,24 @@ const LIST_SAMPLE: Record<string, unknown[]> = {
   })),
   list_documents: [
     {
+      id: "doc-1",
+      title: "Avans yönetmeliği",
+      category: "Yönetmelik",
+      description: "Avans talebi, onay sırası ve kesinti kuralları",
+      requires_ack: true,
+      valid_until: null,
+      version: 3,
+      file_path: "",
+      file_name: "Avans yönetmeliği.pdf",
+      updated_at: "2026-12-10T08:00:00Z",
+      status: "active",
+      acked: 31,
+      people: 42,
+      audience: "all",
+      target_ids: [],
+      source_path: "ornek/avans.json",
+    },
+    {
       id: "doc-9",
       title: "Ziyaretçi prosedürü",
       category: "Prosedür",
@@ -146,6 +164,7 @@ const LIST_SAMPLE: Record<string, unknown[]> = {
       people: 42,
       audience: "all",
       target_ids: [],
+      source_path: null,
     },
   ],
   document_versions_of: [

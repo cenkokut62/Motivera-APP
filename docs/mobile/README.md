@@ -261,7 +261,7 @@ Onay yorumları geçmişte yoktur (yalnızca onaylayıcılar ve `flows.view` sah
 - `rpc('ack_document', {p_document_id, p_version})`: sürümü "okudum, onayladım" diye kaydeder (tekrar çağrı zararsız). **`p_version` (2026-12-23):** kişinin açıp okuduğu sürümü, yani `my_documents` cevabındaki `version` değerini gönderin. Arada yeni sürüm yayınlandıysa onay kaydedilmez ve `55000` döner: `my_documents` listesini yenileyin ve "Bu evrakın yeni sürümü yayınlandı. Yeni sürümü okuyup onaylayın." deyin. `p_version` göndermeyen eski uygulama çalışmaya devam eder ama onayı o anki güncel sürüme yazılır; bu yüzden göndermeniz gerekir. Onay istemeyen ya da arşivdeki evrakta hata. İlgili `document_ack` bildirimi okundu olur.
 - Bildirim `kind: 'document_ack'`, `data: {title, document_id, version}`; push başlığı "Okumanız gereken evrak", gövde evrak başlığı. Dokunulunca Evrak ekranını açın. Bildirim metni: "Okumanız gereken evrak: {title}".
 - Hatırlatma: onay vermeyene `kind: 'document_reminder'` (`data: {title, document_id, version}`, push "Okumanız gereken evrak (hatırlatma)"); `ack_document` hatırlatma bildirimini de okundu yapar. Yönetici için `kind: 'document_expiring'` (`data: {title, document_id, expired}`), Evrak ekranına açılır.
-- Yönetim (yükleme, sürüm, arşiv, rapor) yalnızca web panelindedir.
+- Yönetim (yazma, yükleme, sürüm, arşiv, rapor) yalnızca web panelindedir. Panelin editöründe yazılan evrak da mobile PDF olarak gelir.
 
 ## Zimmet (2026-12-22)
 
@@ -378,6 +378,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-24** — Evrak panelde de yazılabilir; dosya yine PDF, uçlar ve alanlar değişmedi. Mobilde ek iş yok.
 - **2026-12-24** — Firma logosu: `my_tenant_logos` (yukarıda, "Veri modeli"). Panele giremeyen üyeler de logoyu okur. Geriye uyumlu, yeni uç.
 - **2026-12-24** — Talebi geri çekme: yeni uç `withdraw_request`, `my_requests` sonuna `can_withdraw`, bildirim türü `request_withdrawn`. Tebrik gönderme: yeni uçlar `congratulate` ve `my_congratulations`, `celebrations` sonuna `congratulated` ve `congratulation_count`, bildirim türü `congratulation`. Geriye uyumlu: yeni sütunlar sonda, eski sürüm bilmediği bildirimi genel metinle gösterir.
 - **2026-12-23** — Hesabı silinen ya da işten ayrılan kişinin bekleyen onayları vekiline veya yöneticisine geçer; yeni onaylayıcı bilinen `approval_requested` bildirimini alır. Mobilde ek iş yoktur.
