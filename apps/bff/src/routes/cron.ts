@@ -10,10 +10,13 @@ export interface TenantNotice {
   tenantName: string;
   slug: string;
   ownerEmail: string;
-  kind: "trial" | "locked";
+  kind: "trial" | "locked" | "transfer" | "transfer_due";
   ref: string;
   day: number;
-  /** trial: when the trial ends; locked: when data goes to the anonymization queue. */
+  /**
+   * trial: when the trial ends; locked: when data goes to the anonymization queue;
+   * transfer: when the paid period ends; transfer_due: when the account locks.
+   */
   deadline: string;
 }
 
@@ -81,6 +84,19 @@ export function cronRoutes(
             tenantName: n.tenantName,
             daysLeft: String(15 - n.day),
             endDate: day.format(new Date(n.deadline)),
+            billingUrl,
+          });
+        else if (n.kind === "transfer")
+          await sendMail(n.ownerEmail, "transfer_reminder", {
+            tenantName: n.tenantName,
+            daysLeft: String(n.day),
+            endDate: day.format(new Date(n.deadline)),
+            billingUrl,
+          });
+        else if (n.kind === "transfer_due")
+          await sendMail(n.ownerEmail, "transfer_due", {
+            tenantName: n.tenantName,
+            lockDate: day.format(new Date(n.deadline)),
             billingUrl,
           });
         else

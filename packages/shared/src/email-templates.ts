@@ -158,6 +158,67 @@ Kesintisiz devam etmek için paketinizi seçip aboneliğinizi başlatın: {{bill
 
 Bu e-postayı firmanın sahibi olduğunuz için aldınız.`,
   } satisfies EmailTemplate<"tenantName" | "daysLeft" | "endDate" | "billingUrl">,
+  transfer_reminder: {
+    name: "Havale dönemi bitiş hatırlatması",
+    description:
+      "Havaleyle ödeyen firmanın sahibine, ödenmiş dönemin bitmesine 14, 7 ve 1 gün kala gider (doc §15).",
+    placeholders: {
+      tenantName: { label: "Firma adı", example: "Kaya Tekstil" },
+      daysLeft: { label: "Kalan gün", example: "7" },
+      endDate: { label: "Ödenmiş dönemin son günü", example: "28 Aralık 2026" },
+      billingUrl: {
+        label: "Abonelik sayfası",
+        example: "https://panel.motivera.app/kaya-tekstil/abonelik",
+      },
+    },
+    subject: "{{tenantName}}: abonelik döneminizin bitmesine {{daysLeft}} gün kaldı",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Abonelik döneminizin bitmesine {{daysLeft}} gün kaldı</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}} için ödenmiş Motivera dönemi {{endDate}} tarihinde bitiyor.</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Yeni dönemin ücretini havaleyle gönderdiyseniz bir şey yapmanız gerekmez; ödemeniz hesabınıza işlenince dönem uzar. Dilerseniz kartla ödemeye de geçebilirsiniz.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{billingUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Aboneliği aç</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu e-postayı firmanın sahibi olduğunuz için aldınız. Sorunuz varsa hello@motivera.app adresine yazın.</td></tr>`),
+    text: `Abonelik döneminizin bitmesine {{daysLeft}} gün kaldı
+
+{{tenantName}} için ödenmiş Motivera dönemi {{endDate}} tarihinde bitiyor.
+
+Yeni dönemin ücretini havaleyle gönderdiyseniz bir şey yapmanız gerekmez; ödemeniz hesabınıza işlenince dönem uzar. Dilerseniz kartla ödemeye de geçebilirsiniz.
+
+Aboneliği aç: {{billingUrl}}
+
+Bu e-postayı firmanın sahibi olduğunuz için aldınız. Sorunuz varsa hello@motivera.app adresine yazın.`,
+  } satisfies EmailTemplate<"tenantName" | "daysLeft" | "endDate" | "billingUrl">,
+  transfer_due: {
+    name: "Havale ödemesi bekleniyor",
+    description:
+      "Havaleyle ödeyen firmanın sahibine, ödenmiş dönem bitip 7 günlük ek süre başlayınca bir kez gider (doc §15).",
+    placeholders: {
+      tenantName: { label: "Firma adı", example: "Kaya Tekstil" },
+      lockDate: { label: "Hesabın kilitleneceği gün", example: "4 Ocak 2027" },
+      billingUrl: {
+        label: "Abonelik sayfası",
+        example: "https://panel.motivera.app/kaya-tekstil/abonelik",
+      },
+    },
+    subject: "{{tenantName}}: abonelik ödemeniz bekleniyor",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Abonelik ödemeniz bekleniyor</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}} için ödenmiş Motivera dönemi bitti. Ekibiniz {{lockDate}} tarihine kadar çalışmaya devam edebilir.</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Bu tarihe kadar ödeme işlenmezse hesap kilitlenir ve ekibiniz giriş yapamaz. Verileriniz silinmez.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{billingUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Aboneliği aç</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu e-postayı firmanın sahibi olduğunuz için aldınız. Sorunuz varsa hello@motivera.app adresine yazın.</td></tr>`),
+    text: `Abonelik ödemeniz bekleniyor
+
+{{tenantName}} için ödenmiş Motivera dönemi bitti. Ekibiniz {{lockDate}} tarihine kadar çalışmaya devam edebilir.
+
+Bu tarihe kadar ödeme işlenmezse hesap kilitlenir ve ekibiniz giriş yapamaz. Verileriniz silinmez.
+
+Aboneliği aç: {{billingUrl}}
+
+Bu e-postayı firmanın sahibi olduğunuz için aldınız. Sorunuz varsa hello@motivera.app adresine yazın.`,
+  } satisfies EmailTemplate<"tenantName" | "lockDate" | "billingUrl">,
   locked_reminder: {
     name: "Kilitli hesap hatırlatması",
     description:

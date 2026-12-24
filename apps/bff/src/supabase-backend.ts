@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { AccountsBackend, IssuedCode } from "./routes/accounts";
 import type { AuthBackend } from "./routes/auth";
 import type { BillingBackend } from "./routes/billing";
-import type { LifecycleBackend } from "./routes/cron";
+import type { LifecycleBackend, TenantNotice } from "./routes/cron";
 import type { PlanRow, PlansBackend } from "./routes/hq-plans";
 import type { ApprovalLinkBackend } from "./routes/approval-link";
 import type { OutboxBackend } from "./routes/outbox";
@@ -519,11 +519,12 @@ export function createSupabaseBillingBackend(url: string, secretKey: string): Bi
     async canStartCheckout(tenantId) {
       const { data, error } = await admin
         .from("tenant_subscriptions")
-        .select("status")
+        .select("status, provider")
         .eq("tenant_id", tenantId)
         .maybeSingle();
       if (error) throw error;
-      return !data || ENDED.includes(data.status as string);
+      // A firm that pays by transfer may switch to its card; the webhook then replaces the transfer.
+      return !data || data.provider === "transfer" || ENDED.includes(data.status as string);
     },
 
     async subscriptionId(tenantId) {
@@ -572,7 +573,7 @@ export function createSupabaseLifecycleBackend(url: string, secretKey: string): 
           tenant_name: string;
           slug: string;
           owner_email: string;
-          kind: "trial" | "locked";
+          kind: TenantNotice["kind"];
           ref: string;
           day: number;
           deadline: string;

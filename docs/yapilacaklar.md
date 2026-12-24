@@ -39,7 +39,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 1. Firma listesi: hazır görünümler, sütunlar, süzgeçler, CSV (yapıldı 2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda denenmedi; `hq_setup_progress` artık kullanılmıyor, silinebilir (testi `setup_checklist.test.sql` içinde).
 2. Kullanım ve sağlık: kullanım bölümü, 30 günlük grafik, modüller, paket sınırları, sağlık durumu, takılan işler (yapıldı 2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda denenmedi; giriş panel ve mobil diye ayrılmaz (oturum kaydı ayırmıyor); paket sınırları yalnızca gösterilir, sistem uygulamaz; sağlık listede her firma için istek anında hesaplanır, firma sayısı yüzleri geçince süresi ölçülür.
 3. Müşteri takibi: HQ sorumlusu, ekip içi not, etiket, takip görevi, tek zaman çizelgesi, firmanın destek kayıtları (yapıldı 2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda denenmedi; görevin günü gelince e-posta ya da bildirim gitmez, Genel bakışta görünür. Otomatik sorumlu atama eklendi (2026-12-24): izinli kişi elle sıradan çıkarılamaz (rolü alınır), açılmadan önceki firmalar dağıtılmaz.
-4. Abonelik ve ödeme: Polar ödeme geçmişi, havaleyle ödeyene paket ve bitiş tarihi (karar), firmaya özel özellik, kota ya da indirim (karar), iptal nedeni.
+4. Abonelik ve ödeme: havale ödemesi, bitiş hatırlatması, 7 günlük ek süre ve kilit, ek modül (yapıldı 2026-12-24, örnek veriyle gezildi). Kalan: Polar ödeme geçmişi, ödeme sorunu ve iptal nedeni, kart aboneliğini dönem sonunda iptal ve geri alma, firmaya özel indirim kuponu; havale akışı canlı oturumda ve gerçek hatırlatma e-postasıyla denenmedi.
 5. İletişim: firma sahibine şablonla e-posta, seçilen firmalara panel duyurusu, kurulum hatırlatması (karar).
 6. Toplu işlem ve hız: çoklu seçim, ⌘K ile işlem, anlık güncelleme, HQ'dan firma açma (karar).
 7. Güvenlik ve veri: firmanın yetkilileri ve son girişleri, ikinci deneme uyarısı, veri kopyası ve anonimleştirme takvimi.
@@ -68,7 +68,6 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 
 **Paketlerde kalanlar** (modüle göre paket ve HQ düzenleyicisi yapıldı 2026-12-23)
 - Kotalar (depolama, SMS, akış sayısı) fiyat kartında görünür ama aşımı sistem durdurmaz.
-- HQ, Polar aboneliği olmayan firmaya paket atayamaz (havale ile ödeme); böyle firmada bütün modüller açıktır.
 - "Teklif alın" türünde, fiyatsız paket yok.
 - Tanıtım sitesinin fiyat bölümü için paketleri oturumsuz okuyan bir BFF ucu gerekir; `PlanCard` hazır.
 - HQ düzenleyicisi canlıda oturumlu denenmedi; ilk paket değişikliğinde firma menüsünün anında değiştiğine bakılacak.
@@ -85,7 +84,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 ## Karar veya dış cevap bekleyenler
 - **Yasal metinlerin avukat onayı (2026-12-22):** Sürüm 1.2 (11 sayfa) ve firma şablonları hukuk danışmanı gözden geçirmeden nihai değildir. Sorulacaklar: (1) yurt dışı aktarım dayanağı ve standart sözleşme bildiriminin kimde olduğu, (2) mesafeli satışta Polar satıcı, Motivera hizmet sağlayıcı kurgusu ve tüketici istisnaları, (3) çalışanın mobilde aydınlatma metnini "kabul etmesi" yerine okundu kaydı mı tutulmalı, (4) özel nitelikli veride açık rıza yerine m.6/3 istihdam bendi, (5) VERBİS yükümlülüğü (eşikler yalnızca ikincil kaynaktan görüldü), (6) saklama süreleri, (7) `/guvenlik` 6. bölümdeki iyi niyetli araştırma beyanı, (8) 5651 sayılı Kanun bakımından Motivera'nın konumu.
 - **ETBİS kaydı ve İYS:** ETBİS kaydının gerekip gerekmediği ve yapılıp yapılmadığı bilinmiyor. Ticari ileti göndermeden önce İYS kaydı ve onayların aktarımı gerekir; şu an gönderim yok.
-- **Havale ile ödeme:** HQ manuel aktifleştirmede Polar devrede değildir; bu durumda faturayı kimin keseceği muhasebeciye sorulmalı.
+- **Havale ile ödeme:** Havalede Polar devrede değildir; ekran fatura kesildiğini söylemez. Bu durumda faturayı kimin keseceği muhasebeciye sorulmalı.
 - **SLA:** Erişilebilirlik oranı, destek saatleri ve tazminat ticari karardır; verilmeden SLA metni yazılmayacak.
 - **Özel nitelikli veri rızası:** Yeni bir rıza metninin yeniden rıza gerektirip gerektirmediği KVKK avukatına sorulacak. Cevap gelene kadar arka uçta rıza davranışı değişmez.
 - **Duyuru okundu kayıtlarının saklama süresi:** Kimin ne zaman okuduğu kişisel veridir; süre hukuki karardır. Karar dokümanı §20 saklama listesine girecek.

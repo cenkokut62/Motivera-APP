@@ -54,11 +54,12 @@ import { supabase } from "../lib/supabase";
 import { linkClass } from "../lib/ui";
 import { SupportAccessCard } from "./support-access";
 import { StatusButton, TenantActions, TenantTimeline } from "./tenant-actions";
+import { TenantBilling } from "./tenant-billing";
 import { TenantCare, TenantTickets } from "./tenant-care";
 import { HealthBlock, TenantUsage } from "./tenant-usage";
 import { DAY, PANEL_HOST, STATUS, type Tenant, loadTenants } from "./tenants";
 
-/** Polar states after which nothing is paid any more. */
+/** Subscription states after which nothing is paid any more. */
 const ENDED = ["canceled", "unpaid", "incomplete_expired"];
 
 interface OldSlug {
@@ -91,7 +92,7 @@ async function load(id: string): Promise<Data | null> {
     supabase
       .from("tenant_subscriptions")
       .select(
-        "billing_interval, seats, status, current_period_end, cancel_at_period_end, plans(name)",
+        "provider, billing_interval, seats, status, current_period_end, cancel_at_period_end, plans(name)",
       )
       .eq("tenant_id", id)
       .maybeSingle<Subscription>(),
@@ -115,6 +116,7 @@ async function load(id: string): Promise<Data | null> {
 }
 
 interface Subscription {
+  provider: "polar" | "transfer";
   billing_interval: "month" | "year";
   seats: number;
   status: string;
@@ -287,7 +289,7 @@ function Summary({ tenant, profile, subscription: sub }: Data) {
               ? plan.status === "past_due"
                 ? "Ödeme bekleniyor"
                 : `${plan.seats} çalışan için`
-              : "Havale ile ödeme",
+              : "Ödeme kaydı ve bitiş tarihi yok",
           }
         : {
             icon: tenant.status === "anonymized" ? EyeOff : Lock,
@@ -340,7 +342,7 @@ function Summary({ tenant, profile, subscription: sub }: Data) {
   );
 }
 
-const TABS = ["genel", "takip", "kullanim", "bilgiler", "destek", "gecmis"] as const;
+const TABS = ["genel", "abonelik", "takip", "kullanim", "bilgiler", "destek", "gecmis"] as const;
 
 /** The open section stays in the address (?bolum=), so a link and the back button keep it. */
 function Sections(data: Data) {
@@ -355,6 +357,7 @@ function Sections(data: Data) {
     (permissions.has("hq.support.view") || permissions.has("hq.support.manage"));
   const shown: Record<(typeof TABS)[number], boolean> = {
     genel: true,
+    abonelik: tenant.status !== "anonymized",
     takip: tenant.status !== "anonymized",
     kullanim: tenant.status !== "anonymized",
     bilgiler: Boolean(profile),
@@ -372,6 +375,11 @@ function Sections(data: Data) {
         <TabsTrigger value="genel" icon={<LayoutDashboard />}>
           Genel
         </TabsTrigger>
+        {shown.abonelik && (
+          <TabsTrigger value="abonelik" icon={<CreditCard />}>
+            Abonelik
+          </TabsTrigger>
+        )}
         {shown.takip && (
           <TabsTrigger value="takip" icon={<CalendarCheck />}>
             Takip
@@ -399,6 +407,9 @@ function Sections(data: Data) {
       <TabsContent value="genel" className="flex flex-col gap-4">
         <HealthBlock tenant={tenant} />
         <General {...data} />
+      </TabsContent>
+      <TabsContent value="abonelik">
+        <TenantBilling tenant={tenant} />
       </TabsContent>
       <TabsContent value="takip">
         <TenantCare tenant={tenant} />
@@ -430,7 +441,6 @@ function Sections(data: Data) {
 }
 
 function General({ tenant, subscription: sub }: Data) {
-  const canManage = useHq().permissions.has("hq.tenants.manage");
   const state = sub && SUBSCRIPTION_STATUS[sub.status];
   return (
     <div className="grid items-start gap-4 lg:grid-cols-2">
@@ -478,6 +488,7 @@ function General({ tenant, subscription: sub }: Data) {
         >
           {sub ? (
             <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+              <Item label="Ödeme yolu">{sub.provider === "polar" ? "Kart" : "Havale"}</Item>
               <Item label="Paket">{sub.plans?.name ?? "Artık satılmayan bir paket"}</Item>
               <Item label="Çalışan hakkı">{sub.seats} kişi</Item>
               <Item label="Ödeme dönemi">
@@ -489,17 +500,20 @@ function General({ tenant, subscription: sub }: Data) {
                   : "Bilinmiyor"}
                 {sub.cancel_at_period_end && !ENDED.includes(sub.status) && (
                   <span className="block text-[0.8125rem] font-normal text-warning">
-                    Firma iptal etti, bu tarihte sona erer
+                    {sub.provider === "polar" ? "Firma iptal etti, bu" : "Yenilenmeyecek, bu"}{" "}
+                    tarihte sona erer
                   </span>
                 )}
               </Item>
             </dl>
           ) : (
-            <p className="text-sm text-foreground-muted">
-              Firma paket satın almadı.
-              {canManage &&
-                (tenant.status === "trial" || tenant.status === "locked") &&
-                " Havale ile öderse hesabı “Durumu değiştir” ile aktifleştirebilirsiniz."}
+            <p className="text-sm text-foreground-muted">Firma paket satın almadı.</p>
+          )}
+          {tenant.status !== "anonymized" && (
+            <p className="text-sm">
+              <Link to="?bolum=abonelik" replace className={linkClass}>
+                Ödemeler ve modüller
+              </Link>
             </p>
           )}
         </Block>
