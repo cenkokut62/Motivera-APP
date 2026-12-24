@@ -428,6 +428,28 @@ Bu değişiklikten haberiniz yoksa hello@motivera.app adresine yazın.
 
 Paneli aç: {{actionUrl}}`,
   } satisfies EmailTemplate<"tenantName" | "actionUrl">,
+  tenant_assigned: {
+    name: "Firma sorumluluğu verildi",
+    description: "Bir firma otomatik olarak ya da elle bir HQ çalışanına verilince ona gider.",
+    placeholders: {
+      tenantName: { label: "Firma adı", example: "Kaya Tekstil" },
+      actionUrl: {
+        label: "Firmanın HQ sayfası",
+        example: "https://hq.motivera.app/firmalar/1f0c?bolum=takip",
+      },
+    },
+    subject: "{{tenantName}} firmasının sorumlusu sizsiniz",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Yeni bir firma size verildi</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba, {{tenantName}} firmasının HQ sorumlusu artık sizsiniz. Firmanın sayfasında not ve takip görevi ekleyebilirsiniz.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Firmayı aç</a>
+        </td></tr>`),
+    text: `Yeni bir firma size verildi
+
+Merhaba, {{tenantName}} firmasının HQ sorumlusu artık sizsiniz. Firmanın sayfasında not ve takip görevi ekleyebilirsiniz.
+
+Firmayı aç: {{actionUrl}}`,
+  } satisfies EmailTemplate<"tenantName" | "actionUrl">,
 } as const;
 
 export type EmailTemplateKey = keyof typeof EMAIL_TEMPLATES;

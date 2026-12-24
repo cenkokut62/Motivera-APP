@@ -23,6 +23,7 @@ import {
   ShieldCheck,
   Smartphone,
   Users,
+  Zap,
 } from "@motivera/ui/icons";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router";
@@ -56,6 +57,13 @@ const NAV: {
     label: "Destek",
     icon: <Headphones />,
     permission: SUPPORT_KEYS,
+    group: "Müşteriler",
+  },
+  {
+    to: "/otomasyon",
+    label: "Otomasyon",
+    icon: <Zap />,
+    permission: "hq.automations.manage",
     group: "Müşteriler",
   },
   {

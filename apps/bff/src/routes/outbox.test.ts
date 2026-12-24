@@ -68,6 +68,17 @@ describe("outbox delivery", () => {
     });
   });
 
+  it("links the firm's HQ page for the person who looks after it", async () => {
+    const sendMail = vi.fn(async () => undefined);
+    const deps = { sendMail, sendSms: null, panelUrl: "https://p.test", hqUrl: "https://hq.test" };
+    const mail = { ...row, template: "tenant_assigned", tenantName: "Kaya Tekstil", firmId: "f1" };
+    expect(await deliver(mail, deps)).toEqual({ ok: true });
+    expect(sendMail).toHaveBeenCalledWith("selin@kayatekstil.com.tr", "tenant_assigned", {
+      tenantName: "Kaya Tekstil",
+      actionUrl: "https://hq.test/firmalar/f1?bolum=takip",
+    });
+  });
+
   it("links a ticket in HQ for the team and in the panel for the firm", async () => {
     const calls: unknown[][] = [];
     const sendMail = async (...a: unknown[]) => void calls.push(a);

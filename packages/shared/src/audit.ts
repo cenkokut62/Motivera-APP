@@ -51,6 +51,7 @@ export const AUDIT_TABLES: Record<string, string> = {
   tenants: "Firma ayarları",
   tenant_list: "Firma listesi",
   tenant_notes: "Firma hakkında ekip içi not",
+  auto_assign_settings: "Otomatik sorumlu atama",
   tenant_profiles: "Firma profili",
   tenant_members: "Panel yetkilisi",
   owner_transfers: "Firma sahipliği devir isteği",

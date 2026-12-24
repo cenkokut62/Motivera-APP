@@ -3,6 +3,7 @@ import { captureError, startErrorTracking } from "@motivera/ui/error-tracking";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Navigate, RouterProvider, createBrowserRouter } from "react-router";
+import { AutomationsPage } from "./pages/automations";
 import { AcceptInvitePage, ResetPasswordPage } from "./pages/email-link";
 import { HqAuditPage } from "./pages/hq-audit";
 import { HqLayout } from "./pages/layout";
@@ -39,6 +40,7 @@ const router = createBrowserRouter([
       { path: "destek/rapor", element: <SupportReportPage /> },
       { path: "destek/firma-girisleri", element: <SupportVisitsPage /> },
       { path: "destek/:ticketId", element: <SupportPage /> },
+      { path: "otomasyon", element: <AutomationsPage /> },
       { path: "paketler", element: <PlansPage /> },
       { path: "paketler/:planId", element: <PlanEditorPage /> },
       { path: "mobil", element: <MobilePage /> },

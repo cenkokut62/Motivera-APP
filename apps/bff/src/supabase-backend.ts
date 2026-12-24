@@ -863,6 +863,7 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
             ticket_id?: string;
             number?: number;
             tenant_name?: string;
+            firm_id?: string;
           } | null;
           attempts: number;
           to_email: string | null;
@@ -894,6 +895,7 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
           },
         }),
         ...(r.data?.tenant_name && { tenantName: r.data.tenant_name }),
+        ...(r.data?.firm_id && { firmId: r.data.firm_id }),
       }));
     },
     async finish(id, error, final) {
