@@ -36,6 +36,7 @@ import { type ReactNode, useCallback } from "react";
 import { Link } from "react-router";
 import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
+import { MyTasks } from "./tenant-care";
 import { STATUS, type Tenant } from "./tenants";
 
 type Kind = "past_due" | "anonymization_ready" | "trial_ending" | "canceling" | "locked";
@@ -183,6 +184,7 @@ export function OverviewPage() {
           >
             {firmLists && (
               <div className="flex min-w-0 flex-col gap-4">
+                <MyTasks />
                 {attention && (
                   <Block
                     title="İlgilenilecek firmalar"

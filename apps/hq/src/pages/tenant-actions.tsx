@@ -1,6 +1,19 @@
-import { ArrowRight, EyeOff, FileClock, ShieldCheck, SlidersHorizontal } from "@motivera/ui/icons";
+import {
+  ArrowRight,
+  CalendarCheck,
+  CircleCheck,
+  EyeOff,
+  FileClock,
+  Headphones,
+  House,
+  LockKeyholeOpen,
+  MessageSquareText,
+  ShieldCheck,
+  SlidersHorizontal,
+} from "@motivera/ui/icons";
 import {
   Alert,
+  type AnimatedIcon,
   Block,
   Button,
   ConfirmDialog,
@@ -23,84 +36,93 @@ import {
   toast,
 } from "@motivera/ui";
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
+import { linkClass } from "../lib/ui";
 import { DAY, STATUS, type Tenant } from "./tenants";
 
 type Status = Tenant["status"];
 
-interface LifecycleEvent {
-  id: number;
-  /** owner: HQ moved the ownership, the status did not change. */
-  event: "status" | "owner";
-  from: Status;
-  to: Status;
-  trialEndsAt: string | null;
-  reason: string;
-  actor: string;
+/** One line of private.hq_tenant_timeline. */
+interface TimelineEvent {
+  kind: "created" | "status" | "owner" | "visit" | "note" | "task" | "ticket" | "solved";
   at: string;
+  by: string | null;
+  text: string | null;
+  from: Status | null;
+  to: Status | null;
+  until: string | null;
+  /** The support ticket. */
+  ref: string | null;
 }
+
+const KIND: Record<TimelineEvent["kind"], { title: string; icon: AnimatedIcon }> = {
+  created: { title: "Firma kaydoldu", icon: House },
+  status: { title: "Durum değişti", icon: SlidersHorizontal },
+  owner: { title: "Firma sahibi değişti", icon: ShieldCheck },
+  visit: { title: "Motivera firmanın paneline girdi", icon: LockKeyholeOpen },
+  note: { title: "Ekip içi not", icon: MessageSquareText },
+  task: { title: "Takip görevi tamamlandı", icon: CalendarCheck },
+  ticket: { title: "Destek kaydı açıldı", icon: Headphones },
+  solved: { title: "Destek kaydı çözüldü", icon: CircleCheck },
+};
+const ALL = "all";
 
 const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
 const dateTimeFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short" });
 
-async function loadHistory(tenantId: string): Promise<LifecycleEvent[]> {
-  const { data, error } = await supabase
-    .from("tenant_lifecycle_events")
-    .select("id, event, from_status, to_status, trial_ends_at, reason, actor_user_id, created_at")
-    .eq("tenant_id", tenantId)
-    .order("created_at", { ascending: false });
-  if (error) throw error;
-  const actorIds = [...new Set(data.map((e) => e.actor_user_id).filter(Boolean))];
-  const { data: actors } = actorIds.length
-    ? await supabase
-        .from("user_profiles")
-        .select("user_id, email, full_name")
-        .in("user_id", actorIds)
-    : { data: [] };
-  const byId = new Map((actors ?? []).map((a) => [a.user_id, a.full_name ?? a.email]));
-  return data.map((e) => ({
-    id: e.id,
-    event: e.event,
-    from: e.from_status,
-    to: e.to_status,
-    trialEndsAt: e.trial_ends_at,
-    reason: e.reason,
-    actor: byId.get(e.actor_user_id) ?? "Silinmiş kullanıcı",
-    at: e.created_at,
-  }));
-}
-
-/** What HQ changed on the firm and why, newest first, down to its registration. */
-export function TenantHistory({ tenant }: { tenant: Tenant }) {
+/** Everything that happened with the firm, newest first, down to its registration. */
+export function TenantTimeline({ tenant }: { tenant: Tenant }) {
   const { revision } = useHq();
-  const [events, setEvents] = useState<LifecycleEvent[]>();
+  const [events, setEvents] = useState<TimelineEvent[]>();
   const [failed, setFailed] = useState(false);
+  const [kind, setKind] = useState(ALL);
 
   useEffect(() => {
     let cancelled = false;
-    loadHistory(tenant.id).then(
-      (e) => {
-        if (cancelled) return;
-        setEvents(e);
-        setFailed(false);
-      },
-      () => !cancelled && setFailed(true),
-    );
+    void supabase.rpc("hq_tenant_timeline", { p_tenant_id: tenant.id }).then(({ data, error }) => {
+      if (cancelled) return;
+      setFailed(Boolean(error));
+      if (!error) setEvents(data as TimelineEvent[]);
+    });
     return () => {
       cancelled = true;
     };
   }, [tenant.id, revision]);
 
+  const kinds = (Object.keys(KIND) as TimelineEvent["kind"][]).filter((k) =>
+    events?.some((e) => e.kind === k),
+  );
+  const chosen = kinds.find((k) => k === kind);
   return (
     <Block
-      title="Durum geçmişi"
+      title="Zaman çizelgesi"
       icon={FileClock}
-      note="Durum ve sahiplik değişiklikleri, gerekçeleriyle."
+      note="Durum değişiklikleri, destek kayıtları, panel girişleri, notlar ve görevler. Son 200 olay."
       bodyClassName={blockBodyClass}
+      action={
+        kinds.length > 2 && (
+          <Select value={chosen ?? ALL} onValueChange={setKind}>
+            <SelectTrigger size="sm" aria-label="Gösterilen olaylar">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>Bütün olaylar</SelectItem>
+              {kinds.map((k) => (
+                <SelectItem key={k} value={k}>
+                  {KIND[k].title}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )
+      }
     >
       {failed && (
-        <Alert title="Geçmiş yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
+        <Alert title="Zaman çizelgesi yüklenemedi">
+          Bağlantınızı kontrol edip sayfayı yenileyin.
+        </Alert>
       )}
       {!events && !failed && (
         <p role="status" className="text-sm text-foreground-muted">
@@ -109,48 +131,55 @@ export function TenantHistory({ tenant }: { tenant: Tenant }) {
       )}
       {events && (
         <ol className="flex flex-col">
-          {events.map((e) => (
-            <Moment key={e.id} at={e.at} by={e.actor}>
-              <p className="flex flex-wrap items-center gap-x-1.5 text-sm font-medium">
-                {e.event === "owner" ? (
-                  "Firma sahibi değişti"
-                ) : (
-                  <>
-                    {STATUS[e.from].label}
-                    <ArrowRight aria-hidden className="size-3.5 text-foreground-muted" />
-                    <span className="sr-only">durumundan</span>
-                    {STATUS[e.to].label}
-                  </>
-                )}
-              </p>
-              {e.trialEndsAt && (
-                <p className="text-[0.8125rem] text-foreground-muted">
-                  Deneme {dateFmt.format(new Date(e.trialEndsAt))} tarihine kadar
-                </p>
-              )}
-              <p className="text-sm [overflow-wrap:anywhere]">{e.reason}</p>
-            </Moment>
-          ))}
-          <Moment at={tenant.createdAt}>
-            <p className="text-sm font-medium">Firma kaydoldu</p>
-          </Moment>
+          {events
+            .filter((e) => !chosen || e.kind === chosen)
+            .map((e, i) => (
+              <Moment key={`${e.at}${e.kind}${i}`} event={e} />
+            ))}
         </ol>
       )}
     </Block>
   );
 }
 
-function Moment({ at, by, children }: { at: string; by?: string; children: React.ReactNode }) {
+function Moment({ event: e }: { event: TimelineEvent }) {
+  const { title, icon } = KIND[e.kind];
   return (
-    <li className="relative flex flex-col gap-0.5 pb-6 pl-6 before:absolute before:top-3 before:bottom-0 before:left-[0.3125rem] before:w-px before:bg-border last:pb-0 last:before:hidden">
-      <span
-        aria-hidden
-        className="absolute top-1.5 left-0 size-[0.6875rem] rounded-full border-2 border-border-strong bg-background"
-      />
-      {children}
+    <li className="relative flex flex-col gap-0.5 pb-6 pl-12 before:absolute before:top-9 before:bottom-1 before:left-4 before:w-px before:bg-border last:pb-0 last:before:hidden">
+      <span className="absolute top-0 left-0">
+        <IconTile icon={icon} />
+      </span>
+      <p className="flex flex-wrap items-center gap-x-1.5 pt-1.5 text-sm font-medium">
+        {e.kind === "status" && e.from && e.to ? (
+          <>
+            {STATUS[e.from].label}
+            <ArrowRight aria-hidden className="size-3.5 text-foreground-muted" />
+            <span className="sr-only">durumundan</span>
+            {STATUS[e.to].label}
+          </>
+        ) : (
+          title
+        )}
+      </p>
+      {e.until && (
+        <p className="text-[0.8125rem] text-foreground-muted">
+          Deneme {dateFmt.format(new Date(e.until))} tarihine kadar
+        </p>
+      )}
+      {e.text && (
+        <p className="text-sm whitespace-pre-line [overflow-wrap:anywhere]">
+          {e.ref ? (
+            <Link to={`/destek/${e.ref}`} className={linkClass}>
+              {e.text}
+            </Link>
+          ) : (
+            e.text
+          )}
+        </p>
+      )}
       <p className="text-[0.8125rem] text-foreground-muted">
-        <time dateTime={at}>{dateTimeFmt.format(new Date(at))}</time>
-        {by && `, ${by}`}
+        <time dateTime={e.at}>{dateTimeFmt.format(new Date(e.at))}</time>
+        {e.by && `, ${e.by}`}
       </p>
     </li>
   );

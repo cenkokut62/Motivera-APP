@@ -74,6 +74,10 @@ export interface Tenant {
   health: string | null;
   /** Keys of HEALTH_REASONS, worst first. */
   healthReasons: string[];
+  /** Who of HQ looks after the firm. */
+  careOwnerId: string | null;
+  careOwner: string | null;
+  tags: string[];
   /** null: no permission for support tickets. */
   openTickets: number | null;
   logoPath: string | null;
@@ -132,6 +136,9 @@ interface TenantRow {
   last_activity_at: string | null;
   health: string | null;
   health_reasons: string[];
+  care_owner_id: string | null;
+  care_owner: string | null;
+  tags: string[];
   open_tickets: number | null;
 }
 
@@ -157,6 +164,9 @@ export async function loadTenants(id?: string): Promise<Tenant[]> {
     lastActivityAt: t.last_activity_at,
     health: t.health,
     healthReasons: t.health_reasons,
+    careOwnerId: t.care_owner_id,
+    careOwner: t.care_owner,
+    tags: t.tags,
     openTickets: t.open_tickets,
     logoPath: t.logo_path,
     setupDone: t.setup_done,
@@ -201,6 +211,8 @@ const FILTER_PARAMS: FilterParams = {
   saglik: { column: "health" },
   paket: { column: "plan" },
   sektor: { column: "sector" },
+  sorumlu: { column: "careOwner" },
+  etiket: { column: "tags" },
   eposta: { column: "emailKind" },
   calisan: { column: "employees", range: true },
   kayit: { column: "createdAt", range: true },
@@ -219,7 +231,7 @@ const sectorLabel = (s: string | null) =>
   s ? (SECTORS[s as keyof typeof SECTORS] ?? s) : "Bilinmiyor";
 
 /** yyyy-mm-dd in local time, what the date filter compares. */
-function localDay(iso: string) {
+export function localDay(iso: string) {
   const d = new Date(iso);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
@@ -369,6 +381,29 @@ export function TenantsPage() {
             }),
           ]
         : []),
+      h.accessor((t) => t.careOwnerId ?? "none", {
+        id: "careOwner",
+        header: "HQ sorumlusu",
+        filterFn: facetFilter,
+        sortFn: (a, b) =>
+          (a.original.careOwner ?? "").localeCompare(b.original.careOwner ?? "", "tr-TR"),
+        cell: ({ row }) => <Muted value={row.original.careOwner} />,
+      }),
+      h.accessor("tags", {
+        header: "Etiket",
+        enableSorting: false,
+        filterFn: facetFilter,
+        cell: ({ row }) =>
+          row.original.tags.length ? (
+            <span className="flex max-w-56 flex-wrap gap-1">
+              {row.original.tags.map((t) => (
+                <Badge key={t}>{t}</Badge>
+              ))}
+            </span>
+          ) : (
+            <Muted value={null} />
+          ),
+      }),
       h.accessor("setupDone", {
         header: "Kurulum",
         cell: ({ row }) => {
@@ -466,6 +501,16 @@ export function TenantsPage() {
         column: "sector",
         title: "Sektör",
         options: unique(all.map((t) => [t.sector ?? "none", sectorLabel(t.sector)])),
+      },
+      {
+        column: "careOwner",
+        title: "Sorumlu",
+        options: unique(all.map((t) => [t.careOwnerId ?? "none", t.careOwner ?? "Kimse"])),
+      },
+      {
+        column: "tags",
+        title: "Etiket",
+        options: unique(all.flatMap((t) => t.tags.map((g): [string, string] => [g, g]))),
       },
       {
         column: "emailKind",
@@ -611,6 +656,8 @@ const CSV_HEADER = [
   "Panel yetkilisi",
   "Sağlık",
   "Sağlık nedeni",
+  "HQ sorumlusu",
+  "Etiketler",
   "Son hareket",
   "Açık destek kaydı",
   "Kurulum",
@@ -644,6 +691,8 @@ function CsvButton({ rows }: { rows: Tenant[] }) {
         t.members,
         t.health ? (HEALTH_LEVEL[t.health]?.label ?? "") : "",
         t.healthReasons.map((r) => HEALTH_REASONS[r]?.label ?? r).join(", "),
+        t.careOwner ?? "",
+        t.tags.join(", "),
         csvDay(t.lastActivityAt),
         t.openTickets,
         `${t.setupDone} / ${t.setupTotal}`,
