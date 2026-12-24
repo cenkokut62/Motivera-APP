@@ -37402,6 +37402,9 @@ var longDay = new Intl.DateTimeFormat("tr-TR", {
 });
 var longDayYear = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
 
+// ../../packages/shared/src/tenant-list.ts
+var WEEK = 7 * 864e5;
+
 // src/client-ip.ts
 var clientIp = (h) => h("x-forwarded-for")?.split(",")[0]?.trim() || h("x-real-ip") || "unknown";
 
