@@ -270,7 +270,7 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
           waiting: "Bekliyor",
           completed: "Tamamlandı",
           failed: "Hata",
-          cancelled: "İptal edildi",
+          cancelled: "Geri çekildi",
         },
       ],
       [

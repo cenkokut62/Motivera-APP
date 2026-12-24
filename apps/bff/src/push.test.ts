@@ -51,6 +51,11 @@ describe("push", () => {
     expect(pushText("celebration", "hire", {})?.[1]).toBe(
       "Aramıza yeni katılan çalışma arkadaşlarınız var",
     );
+    expect(pushText("request_withdrawn", "Avans talebi", {})).toEqual([
+      "Onayınızı bekleyen talep geri çekildi",
+      "Avans talebi",
+    ]);
+    expect(pushText("congratulation", "Talep", {})?.[0]).toBe("Yeni tebrikleriniz var");
     expect(pushText("flow_message", "Avans talebi", {})).toEqual([
       "Yeni bildiriminiz var",
       "Avans talebi",

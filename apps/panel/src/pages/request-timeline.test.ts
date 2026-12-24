@@ -23,5 +23,8 @@ describe("timelineText", () => {
     expect(timelineText(ev("finished", null, { status: "failed", outcome: null }))).toContain(
       "sorun",
     );
+    expect(timelineText(ev("finished", null, { status: "cancelled", outcome: null }))).toBe(
+      "Talep geri çekildi",
+    );
   });
 });

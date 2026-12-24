@@ -24,12 +24,22 @@ export type NotificationKind =
   | "account_deletion"
   | "owner_offer"
   | "owner_declined"
-  | "owner_changed";
+  | "owner_changed"
+  | "request_withdrawn"
+  | "congratulation";
 
 const CELEBRATION_TEXT: Record<string, string> = {
   birthday: "Bugün doğum günü olan çalışma arkadaşlarınız var",
   hire: "Aramıza yeni katılan çalışma arkadaşlarınız var",
   anniversary: "Bugün çalışma yıl dönümü olan arkadaşlarınız var",
+};
+
+/** The fixed messages a colleague can choose (private.congratulate). */
+const CONGRATULATION_TEXT: Record<string, string> = {
+  happy_birthday: "İyi ki doğdun",
+  congrats: "Tebrikler",
+  welcome: "Aramıza hoş geldin",
+  best_wishes: "En iyi dileklerimle",
 };
 
 export interface Notification {
@@ -40,6 +50,7 @@ export interface Notification {
     flow_name?: string;
     title?: string;
     celebration?: string;
+    message?: string;
     subject_name?: string | null;
     decision?: string;
     auto?: boolean;
@@ -134,6 +145,14 @@ export function describe(n: Pick<Notification, "kind" | "data">): {
       };
     case "request_completed":
       return { title: `${flow} talebiniz tamamlandı`, to: "talepler" };
+    case "request_withdrawn":
+      return { title: `Talep geri çekildi: ${flow}${who}`, to: "onaylar" };
+    case "congratulation":
+      return {
+        title: `${n.data.subject_name ?? "Bir çalışma arkadaşınız"} sizi kutladı`,
+        text: CONGRATULATION_TEXT[n.data.message ?? ""],
+        to: "",
+      };
     case "account_deletion":
       return {
         title: `Hesabını siliyor: ${n.data.subject_name ?? "Bir çalışan"}`,

@@ -38,6 +38,7 @@ export function timelineText(e: TimelineEvent): string {
     case "approval_escalated":
       return `${who} süresinde karar vermedi, üst onaylayıcıya geçti`;
     case "finished":
+      if (e.detail?.status === "cancelled") return "Talep geri çekildi";
       if (e.detail?.status === "failed") return "Talep bir sorun nedeniyle durdu";
       if (e.detail?.outcome === "approved") return "Talep onaylandı";
       if (e.detail?.outcome === "rejected") return "Talep reddedildi";

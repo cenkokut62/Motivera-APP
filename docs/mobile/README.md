@@ -171,14 +171,15 @@ Akış motoru tabloları (`flows`, `flow_versions`, `flow_runs`, `flow_run_steps
 | --- | --- | --- | --- |
 | `request_flows` | `p_tenant_id` | Talep açılabilir akışlar: `flow_id`, `name`, `form`, `defaults` | — |
 | `start_request` | `p_tenant_id`, `p_flow_id`, `p_input` (jsonb) | Çalışma (talep) id'si, `uuid` | `42501` yetkisiz/kartı yok, `22023` doğrulama ya da talep açılamıyor, `23505` aynı talep kısa süre önce gönderildi, `53400` saatlik sınır ya da ret sonrası bekleme |
-| `my_requests` | `p_tenant_id` | Kişinin son 100 talebi: `id`, `flow_name`, `status`, `outcome`, `started_at`, `ended_at` | — |
+| `my_requests` | `p_tenant_id` | Kişinin son 100 talebi: `id`, `flow_name`, `status`, `outcome`, `started_at`, `ended_at`, `can_withdraw` (geri çekilebilir mi) | — |
+| `withdraw_request` | `p_run_id` | Dönen değer yok. Bekleyen talebi geri çeker: talep `cancelled` olur, bekleyen onaylar, istisna teklifi ve zamanlayıcılar kapanır, bekleyen onaylayıcılara `request_withdrawn` gider | `42501` talep kendisinin değil, talebi kendisi başlatmadı ya da firma kilitli; `22023` "Bu talep zaten geri çekildi" / "Bu talep sonuçlandığı için geri çekilemez" / "İlk onay kararı verildiği için bu talep geri çekilemez"; `55P03` "Talep şu an işleniyor, birkaç saniye sonra tekrar deneyin" |
 | `my_approvals` | `p_tenant_id` | Karar bekleyen onaylar: `id`, `run_id`, `flow_name`, `subject_name`, `requested_at`, `input` (form verisi; istisna gerekçesi `input.exception_reason`) | — |
-| `decide_approval` | `p_approval_id`, `p_approve` (bool), `p_comment` (en fazla 500 karakter, isteğe bağlı) | `approved`, `rejected` ya da `pending` (hepsi onaylamalı akışta diğerleri bekleniyor) | `42501` başkasının onayı, `22023` "Bu onay zaten verildi" / "Bu talep artık onay beklemiyor" |
+| `decide_approval` | `p_approval_id`, `p_approve` (bool), `p_comment` (en fazla 500 karakter, isteğe bağlı) | `approved`, `rejected` ya da `pending` (hepsi onaylamalı akışta diğerleri bekleniyor) | `42501` başkasının onayı, `22023` "Bu onay zaten verildi" / "Bu talep artık onay beklemiyor" / "Bu talep geri çekildi" |
 | `my_exceptions` | `p_tenant_id` | Karar bekleyen istisna teklifleri: `id`, `run_id`, `flow_name`, `violations[]` (`{id, label, detail}`), `due_at` | — |
 | `answer_exception` | `p_id`, `p_request` (bool), `p_reason` (5–500 karakter) | — | `42501` başkasının teklifi, `22023` gerekçe ya da durum hatası |
 | `request_timeline` | `p_run_id` | Talebin geçmişi, zaman sırasıyla: `at`, `kind`, `actor_name`, `detail` | `42501` talebi eden, onaylayıcılar ve `flows.view` sahibi dışındakiler |
 
-`status` (talep): `running`, `waiting`, `completed`, `failed`, `cancelled`. `outcome` (bitince): `approved`, `rejected`, `completed`. `failed` talepte kullanıcıya ayrıntı gösterme, "Bir sorun oluştu, firma yetkilisine iletildi" yeterlidir.
+`status` (talep): `running`, `waiting`, `completed`, `failed`, `cancelled`. `outcome` (bitince): `approved`, `rejected`, `completed`. `cancelled` talep "Geri çekildi" olarak gösterilir. "Geri çek" düğmesi yalnızca `can_withdraw` doğruysa çıkar; kuralı uygulama hesaplamaz (ilk onay ya da ret kararına kadar; süre aşımıyla verilen otomatik karar da sayılır, onayın başkasına geçmesi sayılmaz). Hata dönerse listeyi yenileyin. `failed` talepte kullanıcıya ayrıntı gösterme, "Bir sorun oluştu, firma yetkilisine iletildi" yeterlidir.
 
 ### Talep formu
 
@@ -233,7 +234,7 @@ Uygulama bu tipi tanımıyorsa formu açma, "Bu talep web panelinden açılabili
 | `exception_offered`, `exception_requested`, `exception_declined`, `exception_expired` | İstisna süreci | `detail.due_at` (teklifte) |
 | `approval_requested` | Onay bekleniyor | onaylayıcı adı, `detail.level` |
 | `approval_approved`, `approval_rejected`, `approval_escalated` | Onaylayıcının kararı ya da süre aşımı | onaylayıcı adı, `detail.auto` (süre dolunca sistem karar verdiyse `true`) |
-| `finished` | Talep bitti | `detail.status`, `detail.outcome` |
+| `finished` | Talep bitti ya da geri çekildi | `detail.status`, `detail.outcome`. Geri çekmede `detail.status = 'cancelled'`, `outcome` boş: "Talep geri çekildi" |
 
 Onay yorumları geçmişte yoktur (yalnızca onaylayıcılar ve `flows.view` sahipleri görür, karar §8.2); form değerleri ve ücret bilgisi de yer almaz.
 
@@ -284,9 +285,21 @@ Firma duyurusu (yayınla + okundu onayı). Tümü RPC; tablolara doğrudan eriş
 - **Zamanlı yayın ve hatırlatma (2026-12-22):** Zamanlanmış duyuru (`status = 'scheduled'`) alıcılara görünmez; yayın anında normal duyuru gibi düşer (`my_announcements`, bildirim `announcement`). Mobil için yeni olan tek şey hatırlatmadır: okumayan (okundu onayı isteniyorsa onaylamayan) alıcılara `kind: 'announcement_reminder'`, `data: {title, announcement_id}` bildirimi ve push gider (push başlığı "Duyuru hatırlatması", gövde duyuru başlığı; `data.announcementId` dolu). Dokunulunca duyuruyu açın; açılınca hatırlatma bildirimi de okundu olur. Bildirimler ekranı metni: "Duyuru hatırlatması: {title}".
 - **Liste özeti ve push hedefi (2026-12-22):** `my_announcements` artık `summary` döner (gövdenin ilk 140 karakteri, Markdown işaretleri temizlenmiş düz metin); listede önizleme için bunu kullanın, `open_announcement` çağırmayın (okundu yapar). Duyuru push'unun `data` alanında `announcementId` vardır; dokunulunca doğrudan o duyuruyu açın (liste değil). Kutlama push'unda `celebration` vardır.
 - **Otomatik kutlamalar (2026-12-22):** doğum günü, aramıza yeni katılan ve çalışma yıl dönümü artık duyuru olarak yazılmaz (`save_announcement` bu üç `kind` değerini reddeder; eski kayıtlar durur). Sistem personel kartlarından kendisi üretir.
-  - `rpc('celebrations', {p_tenant_id})` bugünün (İstanbul tarihi) listesini döner: `employee_id, kind (birthday|hire|anniversary), first_name, last_name, avatar_path, position_name, department_name, years, on_date`. Her gün değişir; ana ekranda "Bugün" bölümü olarak gösterin, liste boşsa bölümü gizleyin. Doğum yılı hiçbir yerde dönmez. 29 Şubat doğumlular ortak yıllarda 28 Şubat'ta çıkar. Yeni katılan, işe giriş tarihinden sonraki 7 gün (ilk gün dahil) görünür. Yıl dönümü 1. yıldan başlar, `years` yıl sayısıdır.
+  - `rpc('celebrations', {p_tenant_id})` bugünün (İstanbul tarihi) listesini döner: `employee_id, kind (birthday|hire|anniversary), first_name, last_name, avatar_path, position_name, department_name, years, on_date, congratulated, congratulation_count`. Her gün değişir; ana ekranda "Bugün" bölümü olarak gösterin, liste boşsa bölümü gizleyin. Doğum yılı hiçbir yerde dönmez. 29 Şubat doğumlular ortak yıllarda 28 Şubat'ta çıkar. Yeni katılan, işe giriş tarihinden sonraki 7 gün (ilk gün dahil) görünür. Yıl dönümü 1. yıldan başlar, `years` yıl sayısıdır.
   - Avatar: `avatar_path` doluysa `avatars` bucket'ından imzalı adresle (`createSignedUrl`) okuyun; bugün kutlanan kişinin fotoğrafını firmadaki herkes okuyabilir. Yoksa ad ve soyadın baş harfleri (renk kişi kimliğinden seçilir, panelle aynı). Kart: avatar, ad soyad, bilgi satırı (doğum günü / aramıza katıldı / N. yıl dönümü) ve görev adı.
   - Push: firma hangi türlerde bildirim gitsin diye seçer (varsayılan kapalı). Seçilen tür için her gün 09:00'dan sonra, kutlanan kişiler hariç firmadaki herkese tek bildirim düşer: `kind: 'celebration'`, `data: {celebration: 'birthday'|'hire'|'anniversary', count}`. Metinde isim yoktur ("Bugün doğum günü olan çalışma arkadaşlarınız var"). Dokunulunca ana ekrandaki "Bugün" bölümüne gidin. Bildirim seçilmeyen türlerde gitmez ama liste yine görünür.
+  - **Tebrik gönderme (2026-12-24):** `rpc('congratulate', { p_tenant_id, p_employee_id, p_kind, p_message })`, dönen değer yok. Serbest metin yoktur, `p_message` sabit anahtardır ve türe göre seçilir:
+
+    | `p_kind` | Kullanılabilen `p_message` |
+    | --- | --- |
+    | `birthday` | `happy_birthday` (İyi ki doğdun), `congrats` (Tebrikler), `best_wishes` (En iyi dileklerimle) |
+    | `anniversary` | `congrats`, `best_wishes` |
+    | `hire` | `welcome` (Aramıza hoş geldin), `best_wishes` |
+
+    Hatalar: `42501` bu firmanın çalışanı değil; `22023` "Bu kişi bugün kutlanmıyor" / "Kendinize tebrik gönderemezsiniz" / "Bu mesaj bu kutlama için kullanılamaz". Bir kutlamaya kişi başına bir tebrik gider; tekrar çağrı hata vermez, yeni bildirim üretmez, ilk mesaj kalır. Yeni katılana 7 gün boyunca toplam bir kez gönderilir.
+  - `celebrations` sonundaki iki yeni sütun: `congratulated` (ben gönderdim mi) ve `congratulation_count` (toplam). `congratulated` doğruysa düğme yerine "Gönderildi" gösterin; kendi satırınızda düğme göstermeyin.
+  - `rpc('my_congratulations', { p_tenant_id })` bugün (İstanbul tarihi) bana gelenleri yeniden eskiye döner: `first_name, last_name, avatar_path, kind, message, created_at`. Yalnızca alıcı okur; `42501` bu firmanın çalışanı değil. Gönderenin fotoğrafını alıcı aynı gün imzalı adresle okuyabilir.
+  - Her tebrik uygulama içi bildirimdir (`kind: 'congratulation'`). Push kişi başına saatte en çok birdir ve isim içermez ("Yeni tebrikleriniz var"); `data`: `kind`, `tenantId`, `celebration`.
 - **Metin biçimi:** `body` artık Markdown (küçük bir alt küme); eski düz metin duyurular da geçerli Markdown'dır. Kullanılan öğeler: `##` ve `###` başlık, `**kalın**`, `*italik*`, `~~üstü çizili~~`, madde (`-`) ve numaralı (`1.`) liste, `>` alıntı, `[metin](adres)` bağlantı, `---` ayraç. **Tek satır sonu satır sonu sayılır** (CommonMark'taki gibi boşluğa çevirmeyin; `breaks: true`). Ham HTML, görsel ve kod bloğu yoktur; gelirse yok sayın ya da düz metin gösterin. Bağlantılar yalnızca `http`, `https` ve `mailto` olabilir; başka şemayı açmayın. Önerilen: `react-native-markdown-display` gibi bir bileşen ya da bu alt kümeyi çizen küçük bir çevirici; metin sunucuda sanitize edilmez, sanitize istemcide yapılır.
 - **İkonlar:** türün küçük kare simgesi `brand/announcement-icons/` altındadır (eşleşme `icons.json`, anahtarlar `kind` ile aynı). React Native/Expo için PNG üçlüsü hazırdır: `png/motivera-ikon-<kind>.png`, `@2x`, `@3x` (aynı taban adla `require` ettiğinizde çözünürlük otomatik seçilir); `-1024.png` bildirim/mağaza gibi büyük kullanım için, SVG vektör gerektiğinde. Köşeler görselin içindedir, ayrıca maske uygulamayın. Liste satırında ikon, ayrıntıda kapak kullanın.
 - Yönetici işlemleri (`announcements.manage`): `save_announcement`, `publish_announcement`, `archive_announcement`, `list_announcements`, `announcement_report`; mobil gerektirmez, web panelindedir.
@@ -309,6 +322,8 @@ Firma duyurusu (yayınla + okundu onayı). Tümü RPC; tablolara doğrudan eriş
 | `owner_offer` | Firma sahipliği size devredilmek isteniyor; yanıt yalnızca web panelinden verilir | yok |
 | `owner_declined` | Yeni sahip devri kabul etmedi (firma sahibine) | yok |
 | `owner_changed` | Firma sahibi değişti (eski ve yeni sahibe) | `own` (yeni sahipseniz `true`), `subject_name` (yeni sahip) |
+| `request_withdrawn` | Talep eden, onayınızı bekleyen talebi geri çekti (`my_approvals` listesini yenile) | `flow_name`, `subject_name` |
+| `congratulation` | Bir çalışma arkadaşı sizi kutladı (`my_congratulations` ekranını aç) | `subject_name` (gönderen), `celebration` (`birthday`, `anniversary`, `hire`), `message` (mesaj anahtarı) |
 | `flow_failed` | Akış hata verdi (yalnızca firma sahibine) | `flow_name`, `subject_name` |
 
 E-posta ve SMS bildirimleri sunucudan kendiliğinden gider (BFF giden kutusu göndericisi, her dakika); mobilde ek iş yoktur. **Henüz yok:** webhook; o kanala düşen satırlar bekler.
@@ -335,9 +350,9 @@ Her uygulama içi bildirim (`notifications` satırı, türleri yukarıda) için 
 
 | `topic` | Ekrandaki ad | Bildirim türleri |
 | --- | --- | --- |
-| `requests` | Taleplerim | `approval_decided`, `exception_offered`, `rules_rejected`, `flow_message`, `request_completed` |
+| `requests` | Taleplerim | `approval_decided`, `exception_offered`, `rules_rejected`, `flow_message`, `request_completed`, `request_withdrawn` |
 | `announcements` | Duyurular | `announcement`, `announcement_reminder` |
-| `celebrations` | Kutlamalar | `celebration` |
+| `celebrations` | Kutlamalar | `celebration`, `congratulation` |
 | `documents` | Evrak ve zimmet | `document_ack`, `document_expiring`, `document_reminder`, `asset_assigned` |
 | `tasks` | Görevler | `checklist_task`, `checklist_overdue`, `checklist_comment` |
 
@@ -364,6 +379,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 ## Değişiklik günlüğü
 
 - **2026-12-24** — Firma logosu: `my_tenant_logos` (yukarıda, "Veri modeli"). Panele giremeyen üyeler de logoyu okur. Geriye uyumlu, yeni uç.
+- **2026-12-24** — Talebi geri çekme: yeni uç `withdraw_request`, `my_requests` sonuna `can_withdraw`, bildirim türü `request_withdrawn`. Tebrik gönderme: yeni uçlar `congratulate` ve `my_congratulations`, `celebrations` sonuna `congratulated` ve `congratulation_count`, bildirim türü `congratulation`. Geriye uyumlu: yeni sütunlar sonda, eski sürüm bilmediği bildirimi genel metinle gösterir.
 - **2026-12-23** — Hesabı silinen ya da işten ayrılan kişinin bekleyen onayları vekiline veya yöneticisine geçer; yeni onaylayıcı bilinen `approval_requested` bildirimini alır. Mobilde ek iş yoktur.
 - **2026-12-24** — Bildirim tercihleri: `my_push_topics`, `set_push_topic` (yukarıda, "Push bildirimi"). Geriye uyumlu, yeni uçlar.
 - **2026-12-24** — Firma sahipliği devri: yeni bildirim türleri `owner_offer`, `owner_declined`, `owner_changed` (yukarıda). Devir yalnızca web panelindedir; mobilde ekran gerekmez, bildirimi göstermek yeterli. Geriye uyumlu.

@@ -2,6 +2,7 @@ import {
   Alert,
   Badge,
   Button,
+  ConfirmDialog,
   Dialog,
   DialogContent,
   EmptyState,
@@ -20,7 +21,7 @@ import {
   Row,
   Rows,
 } from "@motivera/ui";
-import { Plus, TriangleAlert } from "@motivera/ui/icons";
+import { Plus, TriangleAlert, Undo2 } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
@@ -89,16 +90,17 @@ export function RequestsPage() {
   const [exceptions, setExceptions] = useState<Exception[]>([]);
   const [answering, setAnswering] = useState<Exception>();
   const [history, setHistory] = useState<MyRequest>();
+  const [withdrawing, setWithdrawing] = useState<MyRequest>();
   const reload = useCallback(() => {
     supabase.rpc("my_requests", { p_tenant_id: panel.tenantId }).then(({ data, error }) => {
       setItems(error ? null : (data as unknown as MyRequest[]));
     });
-  }, [panel.tenantId]);
-  useEffect(() => {
-    reload();
     supabase
       .rpc("my_exceptions", { p_tenant_id: panel.tenantId })
       .then(({ data }) => setExceptions((data as unknown as Exception[]) ?? []));
+  }, [panel.tenantId]);
+  useEffect(() => {
+    reload();
     supabase
       .rpc("request_flows", { p_tenant_id: panel.tenantId })
       .then(({ data }) => setFlows((data as unknown as RequestFlow[]) ?? []));
@@ -199,6 +201,11 @@ export function RequestsPage() {
                   detail={dateFmt.format(new Date(r.started_at))}
                 >
                   <Badge tone={s.tone}>{s.label}</Badge>
+                  {r.can_withdraw && (
+                    <Button variant="ghost" size="sm" onClick={() => setWithdrawing(r)}>
+                      Geri çek
+                    </Button>
+                  )}
                   <Button variant="ghost" size="sm" onClick={() => setHistory(r)}>
                     Geçmiş
                   </Button>
@@ -209,6 +216,15 @@ export function RequestsPage() {
         </Block>
       )}
       {history && <TimelineDialog item={history} onClose={() => setHistory(undefined)} />}
+      {withdrawing && (
+        <WithdrawDialog
+          item={withdrawing}
+          onClose={() => {
+            setWithdrawing(undefined);
+            reload();
+          }}
+        />
+      )}
       {answering && (
         <ExceptionDialog
           item={answering}
@@ -230,6 +246,45 @@ export function RequestsPage() {
         />
       )}
     </Page>
+  );
+}
+
+/** The list is read again however it closes: an approver may have decided in the meantime. */
+function WithdrawDialog({ item, onClose }: { item: MyRequest; onClose: () => void }) {
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+
+  async function withdraw() {
+    setBusy(true);
+    setError(undefined);
+    const { error: e } = await supabase.rpc("withdraw_request", { p_run_id: item.id });
+    setBusy(false);
+    if (e) return setError(e.message);
+    toast.success("Talebiniz geri çekildi");
+    onClose();
+  }
+
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={(o) => !o && onClose()}
+      icon={<Undo2 />}
+      title={`“${item.flow_name}” geri çekilsin mi?`}
+      points={[
+        "Onay süreci durur, bekleyen onaylar kapanır.",
+        "Onaylayıcılara talebi geri çektiğiniz bildirilir.",
+        "Geri çekilen talep yeniden açılamaz, isterseniz yeni bir talep gönderirsiniz.",
+      ]}
+      confirmLabel="Talebi geri çek"
+      busy={busy}
+      onConfirm={() => void withdraw()}
+    >
+      {error && (
+        <Alert title="Talep geri çekilemedi" className="mt-2">
+          {error}
+        </Alert>
+      )}
+    </ConfirmDialog>
   );
 }
 

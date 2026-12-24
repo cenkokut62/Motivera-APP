@@ -87,6 +87,7 @@ const LIST_SAMPLE: Record<string, unknown[]> = {
     status: i ? "completed" : "running",
     outcome: [null, "approved", "rejected"][i],
     started_at: `2026-12-${22 - i * 5}T09:30:00Z`,
+    can_withdraw: i === 0,
   })),
   my_assets: [
     {
