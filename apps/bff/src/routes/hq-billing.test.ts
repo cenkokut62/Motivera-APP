@@ -47,6 +47,10 @@ function setup(
       canceling: false,
     })),
     logEnd: vi.fn(async () => undefined),
+    couponNameTaken: vi.fn(async () => false),
+    createCoupon: vi.fn(async () => ({ id: "c1" })),
+    couponDiscount: vi.fn(async () => "disc_1"),
+    setCoupon: vi.fn(async () => undefined),
     ...overrides,
   };
   const applySubscription = vi.fn(async () => true);
@@ -64,13 +68,14 @@ function setup(
   });
   const read = (token = "at", id = ID) =>
     app.request(`/v1/hq/tenants/${id}/card`, { headers: { authorization: `Bearer ${token}` } });
-  const end = (body: unknown) =>
-    app.request(`/v1/hq/tenants/${ID}/card/end`, {
+  const post = (path: string, body: unknown) =>
+    app.request(`/v1/hq/${path}`, {
       method: "POST",
       headers: { authorization: "Bearer at", "content-type": "application/json" },
       body: JSON.stringify(body),
     });
-  return { app, backend, calls, applySubscription, read, end };
+  const end = (body: unknown) => post(`tenants/${ID}/card/end`, body);
+  return { post, app, backend, calls, applySubscription, read, end };
 }
 
 describe("HQ reads a firm's card payments", () => {
@@ -213,5 +218,103 @@ describe("HQ ends a card subscription after the paid period", () => {
     });
     const res = await end({ end: true, reason: "Firma istedi" });
     expect([res.status, await res.json()]).toEqual([500, { error: "not_logged" }]);
+  });
+});
+
+describe("HQ defines a coupon", () => {
+  const coupon = { name: "Hoş geldiniz", percent: 20, duration: "months", months: 3 };
+  const answers = { "POST discounts": { status: 201, body: { id: "disc_1" } } };
+
+  it("creates it in Polar without a code, then stores it as the caller", async () => {
+    const { post, calls, backend } = setup(answers, {}, ["hq.plans.manage"]);
+    expect((await post("coupons", coupon)).status).toBe(201);
+    expect(calls).toEqual([
+      [
+        "POST",
+        "/v1/discounts/",
+        {
+          name: "Hoş geldiniz",
+          type: "percentage",
+          basis_points: 2000,
+          duration: "repeating",
+          duration_in_months: 3,
+        },
+      ],
+    ]);
+    expect(backend.createCoupon).toHaveBeenCalledWith("at", coupon, "disc_1");
+  });
+
+  it("asks Polar nothing for a taken name, wrong terms or without the key", async () => {
+    const taken = setup(answers, { couponNameTaken: async () => true }, ["hq.plans.manage"]);
+    expect((await taken.post("coupons", coupon)).status).toBe(409);
+    const ok = setup(answers, {}, ["hq.plans.manage"]);
+    expect((await ok.post("coupons", { ...coupon, percent: 100 })).status).toBe(400);
+    const viewer = setup(answers);
+    expect((await viewer.post("coupons", coupon)).status).toBe(403);
+    expect([...taken.calls, ...ok.calls, ...viewer.calls]).toEqual([]);
+  });
+});
+
+describe("HQ gives a firm a coupon", () => {
+  const COUPON = "00000000-0000-4000-a000-0000000000c1";
+  const answers = { "PATCH subscriptions": { body: sub } };
+  const path = `tenants/${ID}/coupon`;
+  const give = { couponId: COUPON, reason: " Erken kayıt " };
+  const card = (status: string | null, canceling = false) => ({
+    card: async () => ({
+      ids: status ? ["s2"] : [],
+      currentId: status && "s2",
+      status,
+      canceling,
+    }),
+  });
+
+  it("changes a running card subscription in Polar first, and takes it away with null", async () => {
+    const { post, calls, backend } = setup(answers);
+    expect((await post(path, give)).status).toBe(200);
+    expect((await post(path, { couponId: null, reason: "Yanlış" })).status).toBe(200);
+    expect(calls.map((c) => c[2])).toEqual([{ discount_id: "disc_1" }, { discount_id: null }]);
+    expect(vi.mocked(backend.setCoupon).mock.calls).toEqual([
+      ["at", ID, COUPON, "Erken kayıt", "s2"],
+      ["at", ID, null, "Yanlış", "s2"],
+    ]);
+  });
+
+  it("only stores it for a firm without a running card subscription", async () => {
+    for (const status of [null, "canceled"]) {
+      const { post, calls, backend } = setup({}, card(status));
+      expect((await post(path, give)).status).toBe(200);
+      expect(calls).toEqual([]);
+      expect(backend.setCoupon).toHaveBeenCalledWith("at", ID, COUPON, "Erken kayıt", null);
+    }
+  });
+
+  it("changes nothing when it could not count, does not fit or nobody may", async () => {
+    const bad = [
+      [setup(answers, card("past_due")), 409],
+      [setup(answers, card("active", true)), 409],
+      [setup(answers, { couponDiscount: async () => null }), 409],
+      [setup(answers, {}, ["hq.tenants.view"]), 403],
+    ] as const;
+    for (const [s, status] of bad) {
+      expect((await s.post(path, give)).status).toBe(status);
+      expect(s.calls).toEqual([]);
+      expect(s.backend.setCoupon).not.toHaveBeenCalled();
+    }
+    const { post } = setup(answers);
+    expect((await post(path, { reason: "Erken kayıt" })).status).toBe(400);
+    expect((await post(path, { ...give, reason: " x " })).status).toBe(400);
+  });
+
+  it("says that a retry is needed when Polar has it and we do not", async () => {
+    const failing = {
+      setCoupon: async () => {
+        throw new Error("db");
+      },
+    };
+    const half = await setup(answers, failing).post(path, give);
+    expect([half.status, await half.json()]).toEqual([500, { error: "coupon_half" }]);
+    const none = await setup({}, { ...card(null), ...failing }).post(path, give);
+    expect(await none.json()).toEqual({ error: "coupon_failed" });
   });
 });

@@ -1,4 +1,4 @@
-import { TERMS_VERSION } from "@motivera/shared";
+import { type CouponInput, TERMS_VERSION } from "@motivera/shared";
 
 /** One Polar product of a package: one billing interval, one seat-based price in TRY. */
 export interface PolarProduct {
@@ -19,6 +19,7 @@ export interface PolarSubscriptionData {
   seats?: number | null;
   current_period_end?: string | null;
   cancel_at_period_end?: boolean;
+  discount_id?: string | null;
   modified_at?: string | null;
   created_at?: string;
   metadata?: Record<string, unknown>;
@@ -68,6 +69,8 @@ export interface Polar {
     /** Origin of the page that embeds the checkout (panel); its events go only there. */
     embedOrigin: string;
     ip?: string;
+    /** The firm's coupon; the buyer cannot change it. */
+    discountId?: string;
   }): Promise<string>;
   /**
    * Customer portal URL (manage card, seats, cancel, invoices) for the customer that owns the
@@ -81,6 +84,10 @@ export interface Polar {
   cardBilling(subscriptionIds: string[], currentId: string | null): Promise<CardBilling>;
   /** Ends the subscription after the paid period (true) or lets it go on (false). Never ends it at once. */
   setCancelAtPeriodEnd(subscriptionId: string, cancel: boolean): Promise<PolarSubscriptionData>;
+  /** Returns the new discount id. It has no code, so nobody can type it at a checkout. */
+  createDiscount(coupon: CouponInput): Promise<string>;
+  /** The discount from the next payment on; null takes it away. */
+  setDiscount(subscriptionId: string, discountId: string | null): Promise<void>;
   /** Returns the new product id. */
   createProduct(p: PolarProduct): Promise<string>;
   /** name: the full product name (productName). price replaces the price; subscriptions keep theirs. */
@@ -177,6 +184,7 @@ export function createPolar(
         locale: "tr",
         embed_origin: c.embedOrigin,
         ...(c.ip && { customer_ip_address: c.ip }),
+        ...(c.discountId && { discount_id: c.discountId }),
       });
       return checkout.url;
     },
@@ -268,6 +276,23 @@ export function createPolar(
     async setCancelAtPeriodEnd(subscriptionId, cancel) {
       return call("PATCH", `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, {
         cancel_at_period_end: cancel,
+      });
+    },
+
+    async createDiscount({ name, percent, duration, months }) {
+      const discount = await call<{ id: string }>("POST", "/v1/discounts/", {
+        name,
+        type: "percentage",
+        basis_points: percent * 100,
+        duration: duration === "months" ? "repeating" : duration,
+        ...(duration === "months" && { duration_in_months: months }),
+      });
+      return discount.id;
+    },
+
+    async setDiscount(subscriptionId, discountId) {
+      await call("PATCH", `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, {
+        discount_id: discountId,
       });
     },
 

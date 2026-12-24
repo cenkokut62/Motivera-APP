@@ -28,6 +28,10 @@ export interface BillingBackend {
   canStartCheckout(tenantId: string): Promise<boolean>;
   /** The tenant's stored Polar subscription id, if any. */
   subscriptionId(tenantId: string): Promise<string | null>;
+  /** The Polar discount of the firm's coupon for this payment period, if it has one. */
+  checkoutCoupon(tenantId: string, interval: "month" | "year"): Promise<string | null>;
+  /** The subscription started with this discount: the firm's coupon is in use from now on. */
+  couponUsed(tenantId: string, subscriptionId: string, discountId: string): Promise<void>;
 }
 
 /** Owner billing: POST /v1/tenants/:slug/billing/checkout and /portal (bearer: panel session). */
@@ -60,6 +64,8 @@ export function billingRoutes(
       return c.json({ error: "subscribed" }, 409);
     const page = `${panelUrl}/${owner.slug}/abonelik`;
     const ip = clientIp((n) => c.req.header(n));
+    // shortcut: a checkout already open (24 h) keeps the coupon it had, also when HQ takes it away meanwhile.
+    const discountId = await backend.checkoutCoupon(owner.tenantId, interval);
     try {
       const url = await polar.createCheckout({
         productId: interval === "month" ? plan.monthlyProductId : plan.yearlyProductId,
@@ -70,11 +76,13 @@ export function billingRoutes(
         returnUrl: page,
         embedOrigin: new URL(panelUrl).origin,
         ip: ip === "unknown" ? undefined : ip,
+        discountId: discountId ?? undefined,
       });
       return c.json({ url }, 201);
     } catch (err) {
       console.error("billing: checkout failed", (err as Error).message);
-      return c.json({ error: "polar" }, 502);
+      // Never the full price in silence to a firm that was promised a discount.
+      return c.json({ error: discountId ? "polar_coupon" : "polar" }, 502);
     }
   });
 
@@ -150,7 +158,9 @@ export function polarWebhookRoutes(
       console.warn("polar webhook: subscription without tenant", event.type);
       return c.body(null, 202);
     }
-    await backend.applySubscription(subscription);
+    const applied = await backend.applySubscription(subscription);
+    if (applied && d.discount_id && ["active", "trialing"].includes(subscription.status))
+      await backend.couponUsed(subscription.tenantId, subscription.subscriptionId, d.discount_id);
     return c.body(null, 202);
   });
 

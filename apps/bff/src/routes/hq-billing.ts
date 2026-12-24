@@ -1,3 +1,4 @@
+import { type CouponInput, couponSchema } from "@motivera/shared";
 import { Hono } from "hono";
 import { type Polar, PolarError } from "../polar";
 import { type BillingBackend, subscriptionOf } from "./billing";
@@ -13,6 +14,24 @@ export interface HqBillingBackend {
   }>;
   /** Writes who did it and why to the firm's timeline, as the caller. */
   logEnd(accessToken: string, tenantId: string, end: boolean, reason: string): Promise<void>;
+  /** Stores a coupon Polar already has, as the caller; "duplicate" when the name is taken. */
+  createCoupon(
+    accessToken: string,
+    coupon: CouponInput,
+    discountId: string,
+  ): Promise<{ id: string } | { error: "duplicate" }>;
+  /** True when a coupon has this name. */
+  couponNameTaken(accessToken: string, name: string): Promise<boolean>;
+  /** The Polar discount of a coupon the firm may get; null when archived or not for its payment period. */
+  couponDiscount(tenantId: string, couponId: string): Promise<string | null>;
+  /** Gives the coupon or takes it away (null), as the caller; subscriptionId: the one changed in Polar. */
+  setCoupon(
+    accessToken: string,
+    tenantId: string,
+    couponId: string | null,
+    reason: string,
+    subscriptionId: string | null,
+  ): Promise<void>;
 }
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -20,6 +39,8 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 /**
  * A firm's card subscription for HQ (bearer: an HQ session). GET /v1/hq/tenants/:id/card reads its payments live
  * from Polar; POST /v1/hq/tenants/:id/card/end { end, reason } ends it after the paid period or takes that back.
+ * POST /v1/hq/coupons defines a discount coupon; POST /v1/hq/tenants/:id/coupon { couponId, reason } gives it to a firm
+ * or takes it away (null). A running card subscription gets it in Polar first.
  */
 export function hqBillingRoutes(
   backend: HqBillingBackend | null,
@@ -100,6 +121,72 @@ export function hqBillingRoutes(
     } catch (err) {
       console.error("hq billing: done in Polar, not noted", (err as Error).message);
       return c.json({ error: "not_logged" }, 500);
+    }
+    return c.json({ ok: true });
+  });
+
+  app.post("/coupons", async (c) => {
+    if (!backend || !polar || !can) return c.json({ error: "unavailable" }, 503);
+    const token = await allowed(c.req.header("authorization"), ["hq.plans.manage"]);
+    if (!token) return c.json({ error: "forbidden" }, 403);
+    const parsed = couponSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ error: "validation" }, 400);
+    if (await backend.couponNameTaken(token, parsed.data.name))
+      return c.json({ error: "duplicate" }, 409);
+    let discountId;
+    try {
+      discountId = await polar.createDiscount(parsed.data);
+    } catch (err) {
+      return c.json(failure("coupon", err), 502);
+    }
+    // shortcut: when this fails the discount stays in Polar, used by nobody (it has no code); delete it by hand.
+    const row = await backend.createCoupon(token, parsed.data, discountId);
+    return "error" in row ? c.json(row, 409) : c.json(row, 201);
+  });
+
+  app.post("/tenants/:id/coupon", async (c) => {
+    if (!backend || !polar || !can) return c.json({ error: "unavailable" }, 503);
+    const token = await allowed(c.req.header("authorization"), [
+      "hq.billing.manage",
+      "hq.tenants.view",
+    ]);
+    if (!token) return c.json({ error: "forbidden" }, 403);
+    const id = c.req.param("id");
+    const body = (await c.req.json().catch(() => null)) as {
+      couponId?: unknown;
+      reason?: unknown;
+    } | null;
+    const couponId = body?.couponId;
+    const reason = typeof body?.reason === "string" ? body.reason.trim() : "";
+    if (
+      !UUID.test(id) ||
+      !(couponId === null || (typeof couponId === "string" && UUID.test(couponId))) ||
+      reason.length < 3 ||
+      reason.length > 300
+    )
+      return c.json({ error: "validation" }, 400);
+
+    const card = await backend.card(id);
+    const live = ["active", "trialing", "past_due"].includes(card.status ?? "");
+    // An open payment keeps its amount and an ending subscription has no next one: a coupon would do nothing.
+    if (live && (card.status === "past_due" || card.canceling))
+      return c.json({ error: "changed" }, 409);
+    const discountId = couponId && (await backend.couponDiscount(id, couponId));
+    if (couponId && !discountId) return c.json({ error: "coupon_unfit" }, 409);
+    const subscriptionId = live ? card.currentId : null;
+    if (subscriptionId) {
+      try {
+        await polar.setDiscount(subscriptionId, discountId);
+      } catch (err) {
+        return c.json(failure("discount", err), 502);
+      }
+    }
+    try {
+      await backend.setCoupon(token, id, couponId, reason, subscriptionId);
+    } catch (err) {
+      console.error("hq billing: coupon not saved", (err as Error).message);
+      // Doing it again sets the same discount in Polar, so a retry is safe, and needed.
+      return c.json({ error: subscriptionId ? "coupon_half" : "coupon_failed" }, 500);
     }
     return c.json({ ok: true });
   });

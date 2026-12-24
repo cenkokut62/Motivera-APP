@@ -159,7 +159,7 @@ export function OverviewPage() {
                   icon={Wallet}
                   label="Aylık gelir"
                   value={formatKurus(income.monthly)}
-                  note={`${income.subscriptions} abonelik, ${income.seats} çalışan. Bugünkü paket fiyatlarıyla.`}
+                  note={`${income.subscriptions} abonelik, ${income.seats} çalışan. Bugünkü paket fiyatlarıyla, kuponlar düşülmeden.`}
                 />
               )}
               {firms && (

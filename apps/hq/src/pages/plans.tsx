@@ -9,22 +9,29 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
   Page,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   columnHelper,
   facetFilter,
   formatKurus,
   toast,
 } from "@motivera/ui";
 import { ArchiveRestore } from "lucide-react";
-import { Archive, Copy, Ellipsis, Pencil, Plus } from "@motivera/ui/icons";
+import { Archive, Copy, Ellipsis, Layers, Pencil, Plus, Tag } from "@motivera/ui/icons";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { useHq } from "../lib/hq";
 import { PLAN_ERRORS, type Plan, loadPlans, sendPlan } from "../lib/plans";
+import { CouponList, NewCoupon } from "./coupons";
 
-/** /paketler — packages: contents and per-employee price; each saves to Polar as monthly + yearly product. */
+/** /paketler — packages: contents and per-employee price, each saved to Polar as monthly + yearly product; ?bolum=kuponlar: the coupons. */
 export function PlansPage() {
   const hq = useHq();
   const navigate = useNavigate();
+  const [query, setQuery] = useSearchParams();
+  const tab = query.get("bolum") === "kuponlar" ? "kuponlar" : "paketler";
   const [plans, setPlans] = useState<Plan[] | undefined>();
   const [failed, setFailed] = useState(false);
 
@@ -175,27 +182,49 @@ export function PlansPage() {
   return (
     <Page
       title="Paketler"
-      description="Firmanın panelinde hangi modüllerin açık olduğunu paket belirler. Fiyatlar çalışan başınadır; fiyat değişikliği mevcut abonelikleri etkilemez."
-      actions={addButton}
+      description={
+        tab === "kuponlar"
+          ? "Kuponu burada bir kez tanımlayın, sonra istediğiniz firmaya kendi sayfasındaki Abonelik bölümünden gerekçesiyle verin."
+          : "Firmanın panelinde hangi modüllerin açık olduğunu paket belirler. Fiyatlar çalışan başınadır; fiyat değişikliği mevcut abonelikleri etkilemez."
+      }
+      actions={tab === "kuponlar" ? <NewCoupon /> : addButton}
     >
-      {failed && (
-        <Alert title="Paketler yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
-      )}
-      <DataTable
-        caption="Paketler"
-        data={plans ?? NO_PLANS}
-        loading={!plans && !failed}
-        columns={columns}
-        getRowId={(p) => p.id}
-        filters={[{ column: "status", title: "Durum", options: STATUS_OPTIONS }]}
-        empty={{
-          illustration: "people",
-          title: "Henüz paket yok",
-          description:
-            "Başlangıç, Profesyonel ve Kurumsal gibi paketleri modülleri ve fiyatlarıyla tanımlayın.",
-          action: addButton,
-        }}
-      />
+      <Tabs
+        value={tab}
+        onValueChange={(t) => setQuery(t === "paketler" ? {} : { bolum: t }, { replace: true })}
+      >
+        <TabsList aria-label="Paket bölümleri">
+          <TabsTrigger value="paketler" icon={<Layers />}>
+            Paketler
+          </TabsTrigger>
+          <TabsTrigger value="kuponlar" icon={<Tag />}>
+            İndirim kuponları
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="paketler" className="flex flex-col gap-4">
+          {failed && (
+            <Alert title="Paketler yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
+          )}
+          <DataTable
+            caption="Paketler"
+            data={plans ?? NO_PLANS}
+            loading={!plans && !failed}
+            columns={columns}
+            getRowId={(p) => p.id}
+            filters={[{ column: "status", title: "Durum", options: STATUS_OPTIONS }]}
+            empty={{
+              illustration: "people",
+              title: "Henüz paket yok",
+              description:
+                "Başlangıç, Profesyonel ve Kurumsal gibi paketleri modülleri ve fiyatlarıyla tanımlayın.",
+              action: addButton,
+            }}
+          />
+        </TabsContent>
+        <TabsContent value="kuponlar">
+          <CouponList />
+        </TabsContent>
+      </Tabs>
     </Page>
   );
 }

@@ -1,10 +1,12 @@
 import {
   type FeatureKey,
   TRANSFER_GRACE_DAYS,
+  couponText,
   lastPaidDay,
   parseTl,
   tlText,
   transferAmount,
+  transferDiscount,
 } from "@motivera/shared";
 import {
   Alert,
@@ -27,6 +29,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 import { featureLabels } from "./module-select";
+import type { TenantCoupon } from "./tenant-coupon";
 import { DAY, STATUS, type Tenant, localDay } from "./tenants";
 
 /** Answer of private.hq_tenant_billing. Days are yyyy-mm-dd, amounts in kuruş. */
@@ -96,6 +99,11 @@ const ERRORS: Record<string, string> = {
   polar_scope: "Polar anahtarının bu işleme izni yok, abonelik aynı kaldı.",
   not_logged:
     "Polar değişikliği yaptı ama gerekçe zaman çizelgesine yazılamadı. İşlemi tekrarlamayın, gerekçeyi firmanın notlarına ekleyin.",
+  coupon_unfit:
+    "Bu kupon arşivlenmiş ya da firmanın ödeme dönemine uymuyor. Sayfayı yenileyip başka bir kupon seçin.",
+  coupon_half:
+    "Polar indirimi değiştirdi ama buraya kaydedilemedi. Aynı işlemi tekrar yapın, indirim iki kez uygulanmaz.",
+  coupon_failed: "Kupon kaydedilemedi, hiçbir şey değişmedi. Biraz sonra tekrar deneyin.",
 };
 
 /** A billing change that is not a database function; answers like one. */
@@ -136,10 +144,12 @@ const STEPS = ["Paket ve dönem", "Ödeme", "Kontrol"];
 export function TransferDialog({
   tenant,
   billing,
+  coupon,
   onClose,
 }: {
   tenant: Tenant;
   billing: Billing;
+  coupon: TenantCoupon | null;
   onClose: () => void;
 }) {
   const { busy, run } = useBillingAction();
@@ -175,7 +185,7 @@ export function TransferDialog({
   const count = Number(seats);
   const months = period === "other" ? null : Number(period);
   const until = months ? lastPaidDay(from, months) : otherDay;
-  const expected =
+  const price =
     plan && months && Number.isInteger(count)
       ? transferAmount(
           { monthlyPrice: plan.monthly_price, yearlyPrice: plan.yearly_price },
@@ -183,6 +193,8 @@ export function TransferDialog({
           months,
         )
       : null;
+  const discount = coupon && price && months ? transferDiscount(coupon, price, months, from) : 0;
+  const expected = price && price - discount;
   const amountText = typed ?? (expected ? tlText(expected) : "");
   const amount = parseTl(amountText);
   const closes = plan
@@ -376,7 +388,9 @@ export function TransferDialog({
                 error={errors.amount}
                 hint={
                   expected
-                    ? `Paket fiyatına göre ${formatKurus(expected)}`
+                    ? discount
+                      ? `${formatKurus(price!)} yerine kuponla ${formatKurus(expected)}`
+                      : `Paket fiyatına göre ${formatKurus(expected)}`
                     : "Bu süre için hazır fiyat yok"
                 }
               >
@@ -402,8 +416,21 @@ export function TransferDialog({
                 )}
               </Field>
             </div>
+            {coupon && (discount > 0 || !months) && (
+              <Alert tone="info" title={`${coupon.name} kuponu var: ${couponText(coupon)}`}>
+                {discount
+                  ? `Tutardan ${formatKurus(discount)} düşüldü.`
+                  : "Bu süre için hazır fiyat yok, indirimi tutara siz yansıtın."}{" "}
+                {coupon.duration === "once"
+                  ? "Kupon bu ödemeyle biter."
+                  : coupon.state === "waiting" && "Kuponun süresi bu ödemenin ilk günü başlar."}
+              </Alert>
+            )}
             {expected !== null && amount > 0 && amount !== expected && (
-              <Alert tone="info" title="Tutar paket fiyatından farklı">
+              <Alert
+                tone="info"
+                title={discount ? "Tutar kuponlu fiyattan farklı" : "Tutar paket fiyatından farklı"}
+              >
                 {formatKurus(Math.abs(amount - expected))} {amount < expected ? "eksik" : "fazla"}.
                 Anlaşmanız böyleyse devam edebilirsiniz.
               </Alert>
@@ -439,6 +466,11 @@ export function TransferDialog({
                 <Line label="Ödenen dönem">
                   {dayText(from)} – {dayText(until)}
                 </Line>
+                {coupon && (discount > 0 || !months) && (
+                  <Line label="İndirim kuponu">
+                    {coupon.name} (%{coupon.percent})
+                  </Line>
+                )}
                 <Line label="Hesaba geldiği gün">{dayText(paidOn)}</Line>
                 {note.trim() && <Line label="Açıklama">{note.trim()}</Line>}
               </dl>

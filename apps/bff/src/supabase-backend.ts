@@ -538,6 +538,24 @@ export function createSupabaseBillingBackend(url: string, secretKey: string): Bi
       return (data?.polar_subscription_id as string | undefined) ?? null;
     },
 
+    async checkoutCoupon(tenantId, interval) {
+      const { data, error } = await admin.rpc("checkout_coupon", {
+        p_tenant_id: tenantId,
+        p_interval: interval,
+      });
+      if (error) throw error;
+      return data as string | null;
+    },
+
+    async couponUsed(tenantId, subscriptionId, discountId) {
+      const { error } = await admin.rpc("coupon_used", {
+        p_tenant_id: tenantId,
+        p_subscription_id: subscriptionId,
+        p_polar_discount_id: discountId,
+      });
+      if (error) throw error;
+    },
+
     async applySubscription(s) {
       const { data, error } = await admin.rpc("apply_polar_subscription", {
         p_tenant_id: s.tenantId,
@@ -567,6 +585,12 @@ export function createSupabaseHqBillingBackend(
 ): HqBillingBackend {
   const opts = { auth: { persistSession: false, autoRefreshToken: false } };
   const admin = createClient(url, secretKey, opts);
+  // Runs as the caller: the database checks the permission and names who did it.
+  const asUser = (accessToken: string) =>
+    createClient(url, publishableKey, {
+      ...opts,
+      global: { headers: { Authorization: `Bearer ${accessToken}` } },
+    });
 
   return {
     async card(tenantId) {
@@ -589,15 +613,49 @@ export function createSupabaseHqBillingBackend(
     },
 
     async logEnd(accessToken, tenantId, end, reason) {
-      // Runs as the caller: the timeline names who did it.
-      const asUser = createClient(url, publishableKey, {
-        ...opts,
-        global: { headers: { Authorization: `Bearer ${accessToken}` } },
-      });
-      const { error } = await asUser.rpc("hq_log_card_end", {
+      const { error } = await asUser(accessToken).rpc("hq_log_card_end", {
         p_tenant_id: tenantId,
         p_end: end,
         p_reason: reason,
+      });
+      if (error) throw error;
+    },
+
+    async couponNameTaken(accessToken, name) {
+      const { data, error } = await asUser(accessToken).rpc("hq_coupons");
+      if (error) throw error;
+      const lower = (s: string) => s.trim().toLowerCase();
+      return (data as { name: string }[]).some((c) => lower(c.name) === lower(name));
+    },
+
+    async createCoupon(accessToken, coupon, discountId) {
+      const { data, error } = await asUser(accessToken).rpc("hq_create_coupon", {
+        p_name: coupon.name,
+        p_percent: coupon.percent,
+        p_duration: coupon.duration,
+        p_months: coupon.months,
+        p_polar_discount_id: discountId,
+      });
+      if (error?.code === "23505") return { error: "duplicate" };
+      if (error) throw error;
+      return { id: data as string };
+    },
+
+    async couponDiscount(tenantId, couponId) {
+      const { data, error } = await admin.rpc("coupon_discount", {
+        p_tenant_id: tenantId,
+        p_coupon_id: couponId,
+      });
+      if (error) throw error;
+      return data as string | null;
+    },
+
+    async setCoupon(accessToken, tenantId, couponId, reason, subscriptionId) {
+      const { error } = await asUser(accessToken).rpc("hq_set_coupon", {
+        p_tenant_id: tenantId,
+        p_coupon_id: couponId,
+        p_reason: reason,
+        p_subscription_id: subscriptionId,
       });
       if (error) throw error;
     },

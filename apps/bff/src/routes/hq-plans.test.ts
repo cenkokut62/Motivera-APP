@@ -45,6 +45,8 @@ function setup(overrides: Partial<PlansBackend> = {}, polarOverrides: Partial<Po
     updateSeats: vi.fn(),
     cardBilling: vi.fn(),
     setCancelAtPeriodEnd: vi.fn(),
+    createDiscount: vi.fn(),
+    setDiscount: vi.fn(),
     ...polarOverrides,
   };
   const app = createApp({

@@ -1,4 +1,4 @@
-import { type FeatureKey } from "@motivera/shared";
+import { type CouponTerms, type FeatureKey, couponText } from "@motivera/shared";
 import {
   ArrowRight,
   CalendarCheck,
@@ -83,7 +83,10 @@ type BillingChange =
   | { type: "end" | "resume"; until: string }
   | { type: "void"; amount: number }
   | { type: "open"; features: FeatureKey[]; until: string | null }
-  | { type: "close"; features: FeatureKey[] };
+  | { type: "close"; features: FeatureKey[] }
+  | ({ type: "coupon"; name: string } & CouponTerms)
+  | { type: "coupon_off"; name: string }
+  | { type: "coupon_used"; name: string; percent: number };
 
 function billingTitle(c: BillingChange) {
   switch (c.type) {
@@ -101,6 +104,12 @@ function billingTitle(c: BillingChange) {
       return `Ek modül açıldı: ${featureLabels(c.features)}, ${c.until ? `${dayText(c.until)} gününe kadar` : "süresiz"}`;
     case "close":
       return `Ek modül kapatıldı: ${featureLabels(c.features)}`;
+    case "coupon":
+      return `İndirim kuponu verildi: ${c.name} (${couponText(c)})`;
+    case "coupon_off":
+      return `İndirim kuponu geri alındı: ${c.name}`;
+    case "coupon_used":
+      return `${c.name} kuponuyla %${c.percent} indirimli abonelik başladı`;
   }
 }
 
