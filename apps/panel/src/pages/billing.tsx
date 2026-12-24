@@ -170,8 +170,8 @@ export function BillingPage() {
       title="Abonelik"
       description={
         live && sub.provider === "transfer" && !canSwitch
-          ? "Ücret, çıkışı yapılmamış her çalışan için aylık veya yıllık alınır."
-          : "Ücret, çıkışı yapılmamış her çalışan için aylık veya yıllık alınır. Kart ödemeleri Polar üzerinden güvenle işlenir; kart bilgileriniz Motivera'ya ulaşmaz."
+          ? "Ücret, aboneliğinizdeki kişi sayısına göre aylık veya yıllık alınır; bu sayı personel sayınızdan az olamaz."
+          : "Ücret, aboneliğinizdeki kişi sayısına göre aylık veya yıllık alınır; bu sayı personel sayınızdan az olamaz. Kart ödemeleri Polar üzerinden güvenle işlenir; kart bilgileriniz Motivera'ya ulaşmaz."
       }
     >
       {paid && (

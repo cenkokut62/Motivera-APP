@@ -1,7 +1,7 @@
 ---
 title: Çerez Politikası
-version: 1.6
-updated: 23 Aralık 2026
+version: 1.7
+updated: 25 Aralık 2026
 ---
 
 Bu politika, Cera Bilgi ve İletişim Hizmetleri Limited Şirketi'nin ("Motivera") işlettiği motivera.app, panel.motivera.app ve hq.motivera.app sitelerinde çerez ve benzeri teknolojilerin nasıl kullanıldığını açıklar. Kişisel verilerinizin işlenmesi için [KVKK Aydınlatma Metni](/kvkk-aydinlatma)'ne bakınız.

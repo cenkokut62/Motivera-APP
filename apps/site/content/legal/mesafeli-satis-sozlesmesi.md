@@ -1,7 +1,7 @@
 ---
 title: Mesafeli Satış Sözleşmesi ve Ön Bilgilendirme
-version: 1.6
-updated: 23 Aralık 2026
+version: 1.7
+updated: 25 Aralık 2026
 ---
 
 Bu sayfa, Motivera aboneliğini internet üzerinden satın alan firmanın ödeme yapmadan önce bilmesi gerekenleri ve satın almanın koşullarını bir arada sunar. 2 ile 8 arasındaki bölümler ön bilgilendirmedir, 9 ile 16 arasındaki bölümler sözleşmedir. Seçtiğiniz paket, çalışan sayısı, ödeme dönemi ve toplam tutar ödeme ekranında gösterilir ve bu sözleşmenin parçasıdır.
@@ -50,13 +50,15 @@ Motivera; izin, avans, masraf, talep, duyuru, evrak, zimmet, organizasyon şemas
 
 ## 4. Fiyat, vergi ve toplam tutar
 
-4.1. Ücret, aktif çalışan sayısına göre aylık veya yıllık hesaplanır: çalışan başı fiyat × çalışan sayısı. Paketin en az çalışan sayısı varsa ekranda yazılır.
+4.1. Ücret aylık veya yıllık hesaplanır: çalışan başı fiyat × abonelikteki çalışan sayısı. Bu sayıyı satın alırken siz seçersiniz; aktif çalışan sayınızdan ve paketin en az çalışan sayısından az olamaz. Aktif çalışan, hesabınızda kayıtlı olan ve çıkışı yapılmamış her personeldir.
 
 4.2. Fatura adresi Türkiye'de olan alıcılar için gösterilen fiyata vergiler dahildir. Vergi dökümü ve ödenecek toplam tutar, ödemeyi onaylamadan önce ödeme formunda görünür. Vergi kuralı farklı olan ülkelerde vergi, ödeme formunda ayrıca eklenir.
 
 4.3. Kargo, kurulum veya başka bir ek ücret yoktur. Bankanızın veya kart kuruluşunuzun uygulayabileceği döviz ve işlem masrafları Motivera'nın kontrolünde değildir.
 
-4.4. Dönem içinde aktif çalışan sayısı değişirse abonelikteki çalışan sayısı da güncellenir. Eklenen çalışanlar için dönemin kalan süresi oranında ücret hesaplanır, azalan çalışanlar için kullanılmayan süre alacak olarak yansıtılır. Sayı, paketin en az çalışan sayısının altına inmez.
+4.4. Dönem içinde aktif çalışan sayınız abonelikteki sayıyı aşarsa abonelikteki sayı kendiliğinden artar ve eklenen çalışanlar için dönemin kalan süresi oranında ücret alınır. Aylık abonelikte bu tutar bir sonraki ödemeye eklenir, yıllık abonelikte kayıtlı ödeme yönteminden dönem içinde tahsil edilir. Aynı kural, sayıyı panelden kendiniz artırdığınızda da geçerlidir.
+
+4.5. Çalışan sayınız azaldığında abonelikteki sayı kendiliğinden düşmez. Paneldeki Abonelik sayfasından azaltabilirsiniz; azaltma bir sonraki yenilemede geçerli olur, içinde bulunulan dönem için iade veya alacak doğurmaz.
 
 ## 5. Ödeme ve ifa
 
