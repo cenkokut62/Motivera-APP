@@ -91,6 +91,8 @@ const ERRORS: Record<string, string> = {
   validation: "Gerekçeyi kontrol edin: 3 ile 300 karakter arasında olmalı.",
   unavailable: "Kart ödemeleri henüz bağlı değil (Polar anahtarı eksik).",
   polar: "Polar değişikliği yapmadı, abonelik aynı kaldı. Biraz sonra tekrar deneyin.",
+  polar_unknown:
+    "Polar'dan yanıt alınamadı, değişikliğin yapılıp yapılmadığı belli değil. Tekrar denemeden önce sayfayı yenileyip aboneliğin durumuna bakın.",
   polar_scope: "Polar anahtarının bu işleme izni yok, abonelik aynı kaldı.",
   not_logged:
     "Polar değişikliği yaptı ama gerekçe zaman çizelgesine yazılamadı. İşlemi tekrarlamayın, gerekçeyi firmanın notlarına ekleyin.",

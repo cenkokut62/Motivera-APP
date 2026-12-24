@@ -102,6 +102,7 @@ interface PolarOrder {
   billing_reason: string;
   total_amount: number;
   refunded_amount: number;
+  refunded_tax_amount: number;
   invoice_number?: string | null;
   next_payment_attempt_at?: string | null;
   subscription_id: string | null;
@@ -248,7 +249,8 @@ export function createPolar(
           status: o.status,
           reason: o.billing_reason,
           amount: o.total_amount,
-          refunded: o.refunded_amount,
+          // Polar counts the refunded tax apart.
+          refunded: o.refunded_amount + o.refunded_tax_amount,
           invoice: o.invoice_number ?? null,
           retryAt: o.next_payment_attempt_at ?? null,
         })),

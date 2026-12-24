@@ -39,7 +39,9 @@ export function hqBillingRoutes(
   const failure = (what: string, err: unknown) => {
     console.error(`hq billing: ${what} failed`, (err as Error).message);
     const scope = err instanceof PolarError && (err.status === 401 || err.status === 403);
-    return { error: scope ? "polar_scope" : "polar" };
+    if (scope) return { error: "polar_scope" };
+    // Only a 4xx says that nothing changed; after a lost answer or a 5xx Polar may have done it.
+    return { error: err instanceof PolarError && err.status < 500 ? "polar" : "polar_unknown" };
   };
 
   app.get("/tenants/:id/card", async (c) => {

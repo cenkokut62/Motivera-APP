@@ -20,6 +20,7 @@ const order = {
   billing_reason: "subscription_cycle",
   total_amount: 541800,
   refunded_amount: 0,
+  refunded_tax_amount: 0,
   invoice_number: "MOT-1",
   subscription_id: "s2",
   customer: { email: "yetkili@example.com", name: "Selin Aydın" },
@@ -97,6 +98,22 @@ describe("HQ reads a firm's card payments", () => {
       leaving: null,
     });
     expect(calls[0]![1]).toContain("subscription_id=s2&subscription_id=s1");
+  });
+
+  it("counts the refunded tax, so a full refund equals the payment", async () => {
+    const { read } = setup({
+      "GET orders": {
+        body: {
+          items: [
+            { ...order, status: "refunded", refunded_amount: 451500, refunded_tax_amount: 90300 },
+          ],
+        },
+      },
+      "GET subscriptions": { body: sub },
+    });
+    expect(await (await read()).json()).toMatchObject({
+      orders: [{ amount: 541800, refunded: 541800 }],
+    });
   });
 
   it("tells why the card failed and why the firm leaves", async () => {
@@ -182,7 +199,12 @@ describe("HQ ends a card subscription after the paid period", () => {
 
   it("says when Polar refused and when only the note is missing", async () => {
     const refused = setup({ "PATCH subscriptions": { status: 422, body: {} } });
-    expect((await refused.end({ end: true, reason: "Firma istedi" })).status).toBe(502);
+    const no = await refused.end({ end: true, reason: "Firma istedi" });
+    expect([no.status, await no.json()]).toEqual([502, { error: "polar" }]);
+    const lost = setup({ "PATCH subscriptions": { status: 504, body: {} } });
+    expect(await (await lost.end({ end: true, reason: "Firma istedi" })).json()).toEqual({
+      error: "polar_unknown",
+    });
     expect(refused.applySubscription).not.toHaveBeenCalled();
     const { end } = setup(answers, {
       logEnd: async () => {
