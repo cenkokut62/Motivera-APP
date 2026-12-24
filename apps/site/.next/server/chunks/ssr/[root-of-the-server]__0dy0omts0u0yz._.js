@@ -94,7 +94,19 @@ ${a}
         <tr><td style="padding:24px 32px 0">
           <a href="{{billingUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Aboneliği başlat</a>
         </td></tr>
-        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu e-postayı firmanın sahibi olduğunuz i\xe7in aldınız.</td></tr>`),gy(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Motivera hesabınız kilitli</td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu e-postayı firmanın sahibi olduğunuz i\xe7in aldınız.</td></tr>`),gy(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Abonelik d\xf6neminizin bitmesine {{daysLeft}} g\xfcn kaldı</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}} i\xe7in \xf6denmiş Motivera d\xf6nemi {{endDate}} tarihinde bitiyor.</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Yeni d\xf6nemin \xfccretini havaleyle g\xf6nderdiyseniz bir şey yapmanız gerekmez; \xf6demeniz hesabınıza işlenince d\xf6nem uzar. Dilerseniz kartla \xf6demeye de ge\xe7ebilirsiniz.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{billingUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Aboneliği a\xe7</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu e-postayı firmanın sahibi olduğunuz i\xe7in aldınız. Sorunuz varsa hello@motivera.app adresine yazın.</td></tr>`),gy(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Abonelik \xf6demeniz bekleniyor</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}} i\xe7in \xf6denmiş Motivera d\xf6nemi bitti. Ekibiniz {{lockDate}} tarihine kadar \xe7alışmaya devam edebilir.</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Bu tarihe kadar \xf6deme işlenmezse hesap kilitlenir ve ekibiniz giriş yapamaz. Verileriniz silinmez.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{billingUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Aboneliği a\xe7</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu e-postayı firmanın sahibi olduğunuz i\xe7in aldınız. Sorunuz varsa hello@motivera.app adresine yazın.</td></tr>`),gy(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Motivera hesabınız kilitli</td></tr>
         <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{tenantName}} hesabı kilitli; ekibiniz panele ve mobil uygulamaya giriş yapamıyor. Firma sahibi olarak giriş yapıp aboneliği başlatabilir veya verilerinizi dışa aktarabilirsiniz.</td></tr>
         <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Hesap {{queueDate}} tarihine kadar a\xe7ılmazsa verileriniz anonimleştirme sırasına alınır.</td></tr>
         <tr><td style="padding:24px 32px 0">
