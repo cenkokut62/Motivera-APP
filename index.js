@@ -36594,7 +36594,7 @@ var REFERRAL_SOURCES = {
   ad: "Reklam",
   other: "Di\u011Fer"
 };
-var TERMS_VERSION = "1.6";
+var TERMS_VERSION = "1.7";
 var keys = (o) => Object.keys(o);
 function normalizeTrMobile(input2) {
   const digits2 = input2.replace(/\D/g, "");
@@ -37474,6 +37474,11 @@ var checkoutSchema = external_exports.object({
   /** The buyer accepted the distance sales contract and the refund terms (TERMS_VERSION). */
   acceptTerms: external_exports.literal(true)
 });
+var seatsSchema = external_exports.object({
+  /** The count on the owner's screen: refused when it changed meanwhile. */
+  from: external_exports.number().int(),
+  seats: checkoutSchema.shape.seats
+});
 function planFromRecord(r) {
   const known = new Set(r.features ?? FEATURE_KEYS);
   return {
@@ -38114,6 +38119,192 @@ function tenantPublicRoutes(backend, now) {
   return app2;
 }
 
+// src/polar.ts
+var PolarError = class extends Error {
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
+  status;
+};
+var growth = (interval) => interval === "month" ? "prorate" : "invoice";
+function productName(name, interval) {
+  return `${name} (${interval === "month" ? "Ayl\u0131k" : "Y\u0131ll\u0131k"})`;
+}
+function seatPrice(amount, minSeats) {
+  return {
+    amount_type: "seat_based",
+    price_currency: "try",
+    tiers: { type: "volume", tiers: [{ unit_amount: amount, bound: null }] },
+    minimum_units: minSeats
+  };
+}
+function createPolar(accessToken, server, fetchFn = fetch) {
+  if (!accessToken) return null;
+  const base = server === "sandbox" ? "https://sandbox-api.polar.sh" : "https://api.polar.sh";
+  async function call(method, path, body) {
+    const res = await fetchFn(`${base}${path}`, {
+      method,
+      headers: {
+        authorization: `Bearer ${accessToken}`,
+        "content-type": "application/json",
+        // Seat prices use the 2027-01 shape (tiers, minimum_units); older versions expect seat_tiers.
+        "polar-version": "2027-01"
+      },
+      body: body === void 0 ? void 0 : JSON.stringify(body)
+    });
+    if (!res.ok) {
+      const detail = await res.json().then(
+        (b2) => Array.isArray(b2.detail) ? b2.detail.map((d2) => `${(d2.loc ?? []).join(".")}: ${d2.msg}`).join("; ") : ""
+      ).catch(() => "");
+      throw new PolarError(
+        `polar ${method} ${path.split(/[/?]/)[2]}: ${res.status}${detail ? ` (${detail})` : ""}`,
+        res.status
+      );
+    }
+    return await res.json();
+  }
+  return {
+    async createCheckout(c5) {
+      const checkout = await call("POST", "/v1/checkouts/", {
+        products: [c5.productId],
+        seats: c5.seats,
+        min_seats: c5.minSeats,
+        external_customer_id: c5.tenantId,
+        customer_email: c5.email,
+        // Copied to the order and subscription: proof of the accepted sales contract version.
+        metadata: { tenant_id: c5.tenantId, terms_version: TERMS_VERSION },
+        success_url: c5.successUrl,
+        return_url: c5.returnUrl,
+        // Turkish checkout; needs "Localized Checkout" on in the Polar organization settings.
+        locale: "tr",
+        embed_origin: c5.embedOrigin,
+        ...c5.ip && { customer_ip_address: c5.ip },
+        ...c5.discountId && { discount_id: c5.discountId }
+      });
+      return checkout.url;
+    },
+    async portalUrl(subscriptionId, returnUrl) {
+      const sub = await call(
+        "GET",
+        `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`
+      );
+      const owners = await call(
+        "GET",
+        `/v1/customers/${encodeURIComponent(sub.customer_id)}/members?role=owner&limit=1`
+      );
+      const session = await call(
+        "POST",
+        "/v1/customer-sessions/",
+        {
+          customer_id: sub.customer_id,
+          ...owners.items[0] && { member_id: owners.items[0].id },
+          return_url: returnUrl
+        }
+      );
+      const url2 = new URL(session.customer_portal_url);
+      url2.searchParams.set("locale", "tr");
+      return url2.toString();
+    },
+    updateSeats(subscriptionId, seats, change) {
+      return call(
+        "PATCH",
+        `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`,
+        change === "keep" ? { pending_update: null } : { seats, proration_behavior: change }
+      );
+    },
+    async seatPrice(subscriptionId) {
+      const s = await call("GET", `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`);
+      const price2 = s.prices.find((p2) => p2.amount_type === "seat_based");
+      return {
+        unitPrice: price2?.tiers?.tiers[0]?.unit_amount ?? null,
+        periodStart: s.current_period_start,
+        periodEnd: s.current_period_end
+      };
+    },
+    async cardBilling(ids, currentId) {
+      if (ids.length === 0) return { orders: [], declined: null, leaving: null };
+      const query = new URLSearchParams({ limit: "100", sorting: "-created_at" });
+      for (const id of ids) query.append("subscription_id", id);
+      const [list, sub] = await Promise.all([
+        call("GET", `/v1/orders/?${query}`),
+        currentId ? call("GET", `/v1/subscriptions/${encodeURIComponent(currentId)}`) : null
+      ]);
+      const orders = list.items.filter((o) => o.status !== "draft");
+      const open2 = orders.find((o) => o.status === "pending" && o.subscription_id === currentId);
+      let declined = null;
+      if (open2) {
+        const failed = await call(
+          "GET",
+          `/v1/payments/?order_id=${encodeURIComponent(open2.id)}&status=failed&limit=1&sorting=-created_at`
+        ).catch((err) => {
+          console.warn("polar: decline reason not read", err.message);
+          return null;
+        });
+        declined = failed?.items[0] ? failed.items[0].decline_reason ?? "unknown" : null;
+        if (!failed && sub?.status === "past_due") declined = "unknown";
+      }
+      const ends = sub && (sub.cancel_at_period_end || sub.status === "canceled");
+      return {
+        orders: orders.map((o) => ({
+          id: o.id,
+          at: o.created_at,
+          status: o.status,
+          reason: o.billing_reason,
+          amount: o.total_amount,
+          // Polar counts the refunded tax apart.
+          refunded: o.refunded_amount + o.refunded_tax_amount,
+          invoice: o.invoice_number ?? null,
+          retryAt: o.next_payment_attempt_at ?? null
+        })),
+        declined,
+        leaving: ends && (sub.customer_cancellation_reason || sub.customer_cancellation_comment) ? {
+          reason: sub.customer_cancellation_reason,
+          comment: sub.customer_cancellation_comment
+        } : null
+      };
+    },
+    async setCancelAtPeriodEnd(subscriptionId, cancel) {
+      return call("PATCH", `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, {
+        cancel_at_period_end: cancel
+      });
+    },
+    async createDiscount({ name, percent, duration: duration3, months }) {
+      const discount = await call("POST", "/v1/discounts/", {
+        name,
+        type: "percentage",
+        basis_points: percent * 100,
+        duration: duration3 === "months" ? "repeating" : duration3,
+        ...duration3 === "months" && { duration_in_months: months }
+      });
+      return discount.id;
+    },
+    async setDiscount(subscriptionId, discountId) {
+      await call("PATCH", `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, {
+        discount_id: discountId
+      });
+    },
+    async createProduct(p2) {
+      const product = await call("POST", "/v1/products/", {
+        name: productName(p2.name, p2.interval),
+        description: p2.description,
+        recurring_interval: p2.interval,
+        prices: [seatPrice(p2.seatPrice, p2.minSeats)],
+        metadata: { plan_id: p2.planId, interval: p2.interval }
+      });
+      return product.id;
+    },
+    async updateProduct(id, p2) {
+      await call("PATCH", `/v1/products/${id}`, {
+        ...p2.name !== void 0 && { name: p2.name },
+        ...p2.description !== void 0 && { description: p2.description },
+        ...p2.price && { prices: [seatPrice(p2.price.seatPrice, p2.price.minSeats)] },
+        ...p2.archived !== void 0 && { is_archived: p2.archived }
+      });
+    }
+  };
+}
+
 // src/webhook-signature.ts
 import { createHmac as createHmac2, timingSafeEqual } from "node:crypto";
 var TOLERANCE_SECONDS = 5 * 60;
@@ -38151,7 +38342,8 @@ function billingRoutes(backend, polar, panelUrl) {
     const { planId, interval, seats, billingEmail } = parsed.data;
     const plan = await backend.plan(planId);
     if (!plan) return c5.json({ error: "not_found" }, 404);
-    if (seats < plan.minSeats) return c5.json({ error: "min_seats", minSeats: plan.minSeats }, 400);
+    const minSeats = Math.max(plan.minSeats, await backend.staff(owner.tenantId));
+    if (seats < minSeats) return c5.json({ error: "min_seats", minSeats }, 400);
     if (!await backend.canStartCheckout(owner.tenantId))
       return c5.json({ error: "subscribed" }, 409);
     const page2 = `${panelUrl}/${owner.slug}/abonelik`;
@@ -38161,6 +38353,7 @@ function billingRoutes(backend, polar, panelUrl) {
       const url2 = await polar.createCheckout({
         productId: interval === "month" ? plan.monthlyProductId : plan.yearlyProductId,
         seats,
+        minSeats,
         tenantId: owner.tenantId,
         email: billingEmail,
         successUrl: `${page2}?odeme=tamam`,
@@ -38190,6 +38383,59 @@ function billingRoutes(backend, polar, panelUrl) {
       return c5.json({ error: "polar" }, 502);
     }
   });
+  app2.get("/:slug/billing/seats", async (c5) => {
+    if (!backend || !polar) return c5.json({ error: "unavailable" }, 503);
+    const owner = await ownerOf(c5.req.param("slug"), c5.req.header("authorization"));
+    if (!owner) return c5.json({ error: "forbidden" }, 403);
+    const [sub, staff] = await Promise.all([
+      backend.cardSeats(owner.tenantId),
+      backend.staff(owner.tenantId)
+    ]);
+    if (!sub) return c5.json({ error: "no_subscription" }, 409);
+    try {
+      return c5.json({
+        ...await polar.seatPrice(sub.subscriptionId),
+        interval: sub.interval,
+        seats: sub.seats,
+        nextSeats: sub.nextSeats,
+        staff,
+        minSeats: Math.max(sub.planMin, staff)
+      });
+    } catch (err) {
+      console.error("billing: seat price failed", err.message);
+      return c5.json({ error: "polar" }, 502);
+    }
+  });
+  app2.post("/:slug/billing/seats", async (c5) => {
+    if (!backend || !polar) return c5.json({ error: "unavailable" }, 503);
+    const owner = await ownerOf(c5.req.param("slug"), c5.req.header("authorization"));
+    if (!owner) return c5.json({ error: "forbidden" }, 403);
+    const parsed = seatsSchema.safeParse(await c5.req.json().catch(() => null));
+    if (!parsed.success) return c5.json({ error: "validation" }, 400);
+    const { seats, from } = parsed.data;
+    const [sub, staff] = await Promise.all([
+      backend.cardSeats(owner.tenantId),
+      backend.staff(owner.tenantId)
+    ]);
+    if (!sub || sub.seats !== from) return c5.json({ error: "changed" }, 409);
+    const minSeats = Math.max(sub.planMin, staff);
+    if (seats < minSeats) return c5.json({ error: "min_seats", minSeats }, 400);
+    const change = seats > sub.seats ? growth(sub.interval) : seats < sub.seats ? "next_period" : "keep";
+    let row;
+    try {
+      row = subscriptionOf(
+        owner.tenantId,
+        await polar.updateSeats(sub.subscriptionId, seats, change)
+      );
+    } catch (err) {
+      console.error("billing: seats failed", err.message);
+      const sure = err instanceof PolarError && err.status < 500;
+      return c5.json({ error: sure ? "polar" : "polar_unknown" }, 502);
+    }
+    if (row)
+      await backend.applySubscription(row).catch((err) => console.error("billing: seats not stored yet", err.message));
+    return c5.json({ ok: true });
+  });
   return app2;
 }
 function subscriptionOf(tenantId, d2) {
@@ -38199,6 +38445,7 @@ function subscriptionOf(tenantId, d2) {
     subscriptionId: d2.id,
     productId: d2.product_id,
     seats: d2.seats ?? null,
+    nextSeats: d2.pending_update?.seats ?? null,
     status: d2.status,
     currentPeriodEnd: d2.current_period_end ?? null,
     cancelAtPeriodEnd: d2.cancel_at_period_end ?? false,
@@ -38344,7 +38591,7 @@ function cronRoutes(secret, backend, sendMail, panelUrl, polar = null, updateRat
     if (polar)
       for (const d2 of await backend.seatDrift()) {
         try {
-          await polar.updateSeats(d2.subscriptionId, d2.seats);
+          await polar.updateSeats(d2.subscriptionId, d2.seats, growth(d2.interval));
           seats.updated++;
         } catch (err) {
           seats.failed++;
@@ -38389,177 +38636,6 @@ function cronRoutes(secret, backend, sendMail, panelUrl, polar = null, updateRat
     return c5.json(result);
   });
   return app2;
-}
-
-// src/polar.ts
-var PolarError = class extends Error {
-  constructor(message, status) {
-    super(message);
-    this.status = status;
-  }
-  status;
-};
-function productName(name, interval) {
-  return `${name} (${interval === "month" ? "Ayl\u0131k" : "Y\u0131ll\u0131k"})`;
-}
-function seatPrice(amount, minSeats) {
-  return {
-    amount_type: "seat_based",
-    price_currency: "try",
-    tiers: { type: "volume", tiers: [{ unit_amount: amount, bound: null }] },
-    minimum_units: minSeats
-  };
-}
-function createPolar(accessToken, server, fetchFn = fetch) {
-  if (!accessToken) return null;
-  const base = server === "sandbox" ? "https://sandbox-api.polar.sh" : "https://api.polar.sh";
-  async function call(method, path, body) {
-    const res = await fetchFn(`${base}${path}`, {
-      method,
-      headers: {
-        authorization: `Bearer ${accessToken}`,
-        "content-type": "application/json",
-        // Seat prices use the 2027-01 shape (tiers, minimum_units); older versions expect seat_tiers.
-        "polar-version": "2027-01"
-      },
-      body: body === void 0 ? void 0 : JSON.stringify(body)
-    });
-    if (!res.ok) {
-      const detail = await res.json().then(
-        (b2) => Array.isArray(b2.detail) ? b2.detail.map((d2) => `${(d2.loc ?? []).join(".")}: ${d2.msg}`).join("; ") : ""
-      ).catch(() => "");
-      throw new PolarError(
-        `polar ${method} ${path.split(/[/?]/)[2]}: ${res.status}${detail ? ` (${detail})` : ""}`,
-        res.status
-      );
-    }
-    return await res.json();
-  }
-  return {
-    async createCheckout(c5) {
-      const checkout = await call("POST", "/v1/checkouts/", {
-        products: [c5.productId],
-        seats: c5.seats,
-        external_customer_id: c5.tenantId,
-        customer_email: c5.email,
-        // Copied to the order and subscription: proof of the accepted sales contract version.
-        metadata: { tenant_id: c5.tenantId, terms_version: TERMS_VERSION },
-        success_url: c5.successUrl,
-        return_url: c5.returnUrl,
-        // Turkish checkout; needs "Localized Checkout" on in the Polar organization settings.
-        locale: "tr",
-        embed_origin: c5.embedOrigin,
-        ...c5.ip && { customer_ip_address: c5.ip },
-        ...c5.discountId && { discount_id: c5.discountId }
-      });
-      return checkout.url;
-    },
-    async portalUrl(subscriptionId, returnUrl) {
-      const sub = await call(
-        "GET",
-        `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`
-      );
-      const owners = await call(
-        "GET",
-        `/v1/customers/${encodeURIComponent(sub.customer_id)}/members?role=owner&limit=1`
-      );
-      const session = await call(
-        "POST",
-        "/v1/customer-sessions/",
-        {
-          customer_id: sub.customer_id,
-          ...owners.items[0] && { member_id: owners.items[0].id },
-          return_url: returnUrl
-        }
-      );
-      const url2 = new URL(session.customer_portal_url);
-      url2.searchParams.set("locale", "tr");
-      return url2.toString();
-    },
-    async updateSeats(subscriptionId, seats) {
-      await call("PATCH", `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, { seats });
-    },
-    async cardBilling(ids, currentId) {
-      if (ids.length === 0) return { orders: [], declined: null, leaving: null };
-      const query = new URLSearchParams({ limit: "100", sorting: "-created_at" });
-      for (const id of ids) query.append("subscription_id", id);
-      const [list, sub] = await Promise.all([
-        call("GET", `/v1/orders/?${query}`),
-        currentId ? call("GET", `/v1/subscriptions/${encodeURIComponent(currentId)}`) : null
-      ]);
-      const orders = list.items.filter((o) => o.status !== "draft");
-      const open2 = orders.find((o) => o.status === "pending" && o.subscription_id === currentId);
-      let declined = null;
-      if (open2) {
-        const failed = await call(
-          "GET",
-          `/v1/payments/?order_id=${encodeURIComponent(open2.id)}&status=failed&limit=1&sorting=-created_at`
-        ).catch((err) => {
-          console.warn("polar: decline reason not read", err.message);
-          return null;
-        });
-        declined = failed?.items[0] ? failed.items[0].decline_reason ?? "unknown" : null;
-        if (!failed && sub?.status === "past_due") declined = "unknown";
-      }
-      const ends = sub && (sub.cancel_at_period_end || sub.status === "canceled");
-      return {
-        orders: orders.map((o) => ({
-          id: o.id,
-          at: o.created_at,
-          status: o.status,
-          reason: o.billing_reason,
-          amount: o.total_amount,
-          // Polar counts the refunded tax apart.
-          refunded: o.refunded_amount + o.refunded_tax_amount,
-          invoice: o.invoice_number ?? null,
-          retryAt: o.next_payment_attempt_at ?? null
-        })),
-        declined,
-        leaving: ends && (sub.customer_cancellation_reason || sub.customer_cancellation_comment) ? {
-          reason: sub.customer_cancellation_reason,
-          comment: sub.customer_cancellation_comment
-        } : null
-      };
-    },
-    async setCancelAtPeriodEnd(subscriptionId, cancel) {
-      return call("PATCH", `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, {
-        cancel_at_period_end: cancel
-      });
-    },
-    async createDiscount({ name, percent, duration: duration3, months }) {
-      const discount = await call("POST", "/v1/discounts/", {
-        name,
-        type: "percentage",
-        basis_points: percent * 100,
-        duration: duration3 === "months" ? "repeating" : duration3,
-        ...duration3 === "months" && { duration_in_months: months }
-      });
-      return discount.id;
-    },
-    async setDiscount(subscriptionId, discountId) {
-      await call("PATCH", `/v1/subscriptions/${encodeURIComponent(subscriptionId)}`, {
-        discount_id: discountId
-      });
-    },
-    async createProduct(p2) {
-      const product = await call("POST", "/v1/products/", {
-        name: productName(p2.name, p2.interval),
-        description: p2.description,
-        recurring_interval: p2.interval,
-        prices: [seatPrice(p2.seatPrice, p2.minSeats)],
-        metadata: { plan_id: p2.planId, interval: p2.interval }
-      });
-      return product.id;
-    },
-    async updateProduct(id, p2) {
-      await call("PATCH", `/v1/products/${id}`, {
-        ...p2.name !== void 0 && { name: p2.name },
-        ...p2.description !== void 0 && { description: p2.description },
-        ...p2.price && { prices: [seatPrice(p2.price.seatPrice, p2.price.minSeats)] },
-        ...p2.archived !== void 0 && { is_archived: p2.archived }
-      });
-    }
-  };
 }
 
 // src/routes/hq-billing.ts
@@ -60266,6 +60342,23 @@ function createSupabaseBillingBackend(url2, secretKey) {
       if (error63) throw error63;
       return data?.polar_subscription_id ?? null;
     },
+    async staff(tenantId) {
+      const { count, error: error63 } = await admin.from("employees").select("id", { count: "exact", head: true }).eq("tenant_id", tenantId).neq("status", "left");
+      if (error63) throw error63;
+      return count ?? 0;
+    },
+    async cardSeats(tenantId) {
+      const { data, error: error63 } = await admin.from("tenant_subscriptions").select("polar_subscription_id, billing_interval, seats, next_seats, plans(min_seats)").eq("tenant_id", tenantId).eq("provider", "polar").in("status", ["active", "trialing"]).eq("cancel_at_period_end", false).maybeSingle();
+      if (error63) throw error63;
+      const row = data;
+      return row && {
+        subscriptionId: row.polar_subscription_id,
+        interval: row.billing_interval,
+        seats: row.seats,
+        nextSeats: row.next_seats,
+        planMin: row.plans?.min_seats ?? 1
+      };
+    },
     async checkoutCoupon(tenantId, interval) {
       const { data, error: error63 } = await admin.rpc("checkout_coupon", {
         p_tenant_id: tenantId,
@@ -60291,7 +60384,8 @@ function createSupabaseBillingBackend(url2, secretKey) {
         p_status: s.status,
         p_current_period_end: s.currentPeriodEnd,
         p_cancel_at_period_end: s.cancelAtPeriodEnd,
-        p_modified_at: s.modifiedAt
+        p_modified_at: s.modifiedAt,
+        p_next_seats: s.nextSeats
       });
       if (error63?.code === "P0002" || error63?.code === "22P02") {
         console.warn("polar webhook: ignored", error63.message);
@@ -60439,7 +60533,8 @@ function createSupabaseLifecycleBackend(url2, secretKey) {
       return (data ?? []).map((r) => ({
         tenantId: r.tenant_id,
         subscriptionId: r.polar_subscription_id,
-        seats: r.seats
+        seats: r.seats,
+        interval: r.billing_interval
       }));
     },
     async rateDays(since) {
