@@ -158,6 +158,9 @@ const columnId = (c: object) =>
   ("accessorKey" in c ? String(c.accessorKey) : "");
 
 const PAGE_SIZES = [10, 20, 50, 100];
+const NONE: ReadonlySet<string> = new Set();
+const HEAD =
+  "h-[3.125rem] pt-1.5 text-[0.8125rem] font-medium whitespace-nowrap text-foreground-muted [&>span]:flex [&>span]:h-11 [&>span]:items-center [&>span]:bg-surface-muted [&>span]:px-4 first:[&>span]:rounded-l-control last:[&>span]:rounded-r-control";
 /** 1 2 3 … 9: first, last and the neighbours of the current page. */
 export function pageList(current: number, count: number): (number | "gap")[] {
   const near = [0, current - 1, current, current + 1, count - 1];
@@ -192,6 +195,8 @@ export function DataTable<T extends RowData>({
   note,
   rowClassName,
   onRowClick,
+  selection,
+  live = false,
   fitViewport = false,
 }: {
   data: T[];
@@ -231,6 +236,15 @@ export function DataTable<T extends RowData>({
   rowClassName?: (row: T) => string | undefined;
   /** Mouse shortcut for the link in the row; that link stays the way in for keyboard and screen reader. */
   onRowClick?: (row: T, event: MouseEvent) => void;
+  /** A checkbox per row and a bar for the chosen ones; rows hidden by search and filters are left out. */
+  selection?: {
+    /** Name of the row for the screen reader. */
+    label: (row: T) => string;
+    canSelect?: (row: T) => boolean;
+    bar: (rows: T[], clear: () => void) => ReactNode;
+  };
+  /** The data reloads by itself while the page is open: the page number stays. */
+  live?: boolean;
   /** Keep the page from scrolling: rows scroll inside the table under a sticky header. */
   fitViewport?: boolean;
 }) {
@@ -262,6 +276,7 @@ export function DataTable<T extends RowData>({
       },
     },
     enableSortingRemoval: false,
+    autoResetPageIndex: !live,
   });
 
   const { columnVisibility, sorting } = table.state;
@@ -282,10 +297,32 @@ export function DataTable<T extends RowData>({
   const filtered = table.getFilteredRowModel().rows.length;
   const filtering = query.trim() !== "" || table.state.columnFilters.length > 0;
   const { pageIndex, pageSize: size } = table.state.pagination;
+  // A live table goes back to page one only when the person changes what it shows.
+  useEffect(() => {
+    if (live) table.setPageIndex(0);
+  }, [live, caption, query, activeFilters, sorting]);
+  const lastPage = Math.max(0, table.getPageCount() - 1);
+  useEffect(() => {
+    if (live && pageIndex > lastPage) table.setPageIndex(lastPage);
+  }, [live, pageIndex, lastPage]);
+
+  const [picked, setPicked] = useState<ReadonlySet<string>>(NONE);
+  const selectable = selection
+    ? table.getSortedRowModel().rows.filter((r) => selection.canSelect?.(r.original) ?? true)
+    : [];
+  const chosen = selectable.filter((r) => picked.has(r.id));
+  const pick = (ids: string[], on: boolean) =>
+    setPicked((before) => {
+      const next = new Set(before);
+      for (const id of ids)
+        if (on) next.add(id);
+        else next.delete(id);
+      return next;
+    });
   const from = filtered === 0 ? 0 : pageIndex * size + 1;
   const to = Math.min(filtered, (pageIndex + 1) * size);
   const hideable = table.getAllLeafColumns().filter((c) => c.getCanHide());
-  const visibleCount = table.getVisibleLeafColumns().length;
+  const visibleCount = table.getVisibleLeafColumns().length + (selection ? 1 : 0);
   const bodyRef = useRef<HTMLDivElement>(null);
   const [maxBody, setMaxBody] = useState<number>();
   useLayoutEffect(() => {
@@ -310,7 +347,7 @@ export function DataTable<T extends RowData>({
     return () => window.removeEventListener("resize", fit);
   }, [fitViewport, loading]);
 
-  return (
+  const frame = (
     <div className="flex min-w-0 flex-col overflow-hidden rounded-shell border border-border bg-card shadow-(--shadow-shell)">
       {title && (
         <div className="px-4.5 pt-3.5">
@@ -411,6 +448,31 @@ export function DataTable<T extends RowData>({
             <thead className={cn("z-[2] bg-background", maxBody && "sticky top-0")}>
               {table.getHeaderGroups().map((group) => (
                 <tr key={group.id}>
+                  {selection && (
+                    <th scope="col" className={HEAD}>
+                      <span>
+                        <Checkbox
+                          aria-label={
+                            chosen.length === selectable.length && chosen.length > 0
+                              ? "Seçimi kaldır"
+                              : `Listedeki ${selectable.length} kaydın hepsini seç`
+                          }
+                          disabled={selectable.length === 0}
+                          checked={
+                            chosen.length === 0
+                              ? false
+                              : chosen.length === selectable.length || "indeterminate"
+                          }
+                          onCheckedChange={() =>
+                            pick(
+                              selectable.map((r) => r.id),
+                              chosen.length < selectable.length,
+                            )
+                          }
+                        />
+                      </span>
+                    </th>
+                  )}
                   {group.headers.map((header) => {
                     const col = header.column;
                     const sorted = col.getIsSorted();
@@ -425,7 +487,7 @@ export function DataTable<T extends RowData>({
                               ? "descending"
                               : undefined
                         }
-                        className="h-[3.125rem] pt-1.5 text-[0.8125rem] font-medium whitespace-nowrap text-foreground-muted [&>span]:flex [&>span]:h-11 [&>span]:items-center [&>span]:bg-surface-muted [&>span]:px-4 first:[&>span]:rounded-l-control last:[&>span]:rounded-r-control"
+                        className={HEAD}
                       >
                         <span className="gap-0.5">
                           {header.isPlaceholder ? null : col.getCanSort() ? (
@@ -508,6 +570,7 @@ export function DataTable<T extends RowData>({
                         className={cn(
                           "[&:not(:last-child)>td]:border-b [&>td]:border-border/60",
                           onRowClick && "cursor-pointer",
+                          selection && picked.has(row.id) && "bg-accent-soft/40",
                           rowClassName?.(row.original),
                         )}
                         onClick={
@@ -520,6 +583,20 @@ export function DataTable<T extends RowData>({
                           })
                         }
                       >
+                        {selection && (
+                          <td className="h-16 p-0 align-middle">
+                            {(selection.canSelect?.(row.original) ?? true) && (
+                              // The whole cell is the target, so a near miss does not open the row.
+                              <label className="flex h-16 cursor-pointer items-center px-4">
+                                <Checkbox
+                                  aria-label={`${selection.label(row.original)}: seç`}
+                                  checked={picked.has(row.id)}
+                                  onCheckedChange={(on) => pick([row.id], on === true)}
+                                />
+                              </label>
+                            )}
+                          </td>
+                        )}
                         {row.getVisibleCells().map((cell) => (
                           <td key={cell.id} className="h-16 px-4 align-middle">
                             <table.FlexRender cell={cell} />
@@ -617,6 +694,35 @@ export function DataTable<T extends RowData>({
               </Pagination>
             )}
           </div>
+        </div>
+      )}
+    </div>
+  );
+  if (!selection) return frame;
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      {frame}
+      {chosen.length > 0 && (
+        <div
+          role="region"
+          aria-label="Seçilen kayıtlar"
+          className="mv-pop sticky bottom-4 z-20 mx-auto flex max-w-full flex-wrap items-center justify-center gap-2 rounded-shell border border-border bg-background p-2.5 shadow-(--shadow-pop)"
+        >
+          <p role="status" className="px-2 text-sm font-medium tabular-nums">
+            {countFmt.format(chosen.length)} seçili
+          </p>
+          {selection.bar(
+            chosen.map((r) => r.original),
+            () => setPicked(NONE),
+          )}
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Seçimi kaldır"
+            onClick={() => setPicked(NONE)}
+          >
+            <X />
+          </Button>
         </div>
       )}
     </div>

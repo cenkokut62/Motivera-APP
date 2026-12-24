@@ -43,7 +43,7 @@ import {
 } from "@motivera/ui";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { useHq } from "../lib/hq";
+import { useAddressAction, useFirmRevision, useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 import { linkClass } from "../lib/ui";
 import { featureLabels } from "./module-select";
@@ -136,7 +136,7 @@ const dateTimeFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeSt
 
 /** Everything that happened with the firm, newest first, down to its registration. */
 export function TenantTimeline({ tenant }: { tenant: Tenant }) {
-  const { revision } = useHq();
+  const revision = useFirmRevision();
   const [events, setEvents] = useState<TimelineEvent[]>();
   const [failed, setFailed] = useState(false);
   const [kind, setKind] = useState(ALL);
@@ -524,6 +524,7 @@ function isoDay(d: Date) {
 /** Page header button and its dialog. */
 export function StatusButton({ tenant }: { tenant: Tenant }) {
   const [open, setOpen] = useState(false);
+  useAddressAction("durum", () => setOpen(true));
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>

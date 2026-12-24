@@ -50,7 +50,7 @@ import {
 } from "@motivera/ui/icons";
 import { type ReactNode, useEffect, useState } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router";
-import { useHq } from "../lib/hq";
+import { useFirmRevision, useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 import { linkClass } from "../lib/ui";
 import { SupportAccessCard } from "./support-access";
@@ -137,6 +137,7 @@ export function TenantDetailPage() {
 
 function Firm({ tenantId }: { tenantId: string }) {
   const hq = useHq();
+  const revision = useFirmRevision();
   const allowed = hq.permissions.has("hq.tenants.view");
   const [data, setData] = useState<Data | null>();
   const [failed, setFailed] = useState(false);
@@ -158,7 +159,7 @@ function Firm({ tenantId }: { tenantId: string }) {
     return () => {
       cancelled = true;
     };
-  }, [allowed, tenantId, hq.revision]);
+  }, [allowed, tenantId, revision]);
 
   useEffect(() => {
     if (!name) return;

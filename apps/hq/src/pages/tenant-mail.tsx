@@ -4,6 +4,7 @@ import {
   Badge,
   Block,
   Button,
+  ConfirmDialog,
   Dialog,
   DialogContent,
   EmptyState,
@@ -21,7 +22,7 @@ import {
 } from "@motivera/ui";
 import { ClipboardList, Mail, Send, Zap } from "@motivera/ui/icons";
 import { type FormEvent, useEffect, useState } from "react";
-import { useHq } from "../lib/hq";
+import { useAddressAction, useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 import { useFirmTemplates } from "./firm-email-templates";
 import { MailPreview, type MailText, useMailFields } from "./firm-mail-parts";
@@ -70,6 +71,7 @@ export function TenantMail({ tenant }: { tenant: Tenant }) {
   const [failed, setFailed] = useState(false);
   const [writing, setWriting] = useState<{ start: string } | null>(null);
   const [open, setOpen] = useState<SentMail | null>(null);
+  useAddressAction("eposta", () => canSend && setWriting({ start: BLANK }));
   useEffect(() => {
     let cancelled = false;
     void supabase.rpc("hq_firm_mails", { p_tenant_id: tenant.id }).then((res) => {
@@ -156,8 +158,18 @@ export function TenantMail({ tenant }: { tenant: Tenant }) {
       </Block>
       {writing && templates && (
         <Compose
-          tenant={tenant}
-          name={data.name}
+          title={`${tenant.name} sahibine e-posta`}
+          description={`${tenant.ownerEmail} adresine gider.`}
+          firm={{ name: data.name, firm: tenant.name }}
+          send={(key, template, text) =>
+            supabase.rpc("hq_send_firm_mail", {
+              p_key: key,
+              p_tenant_id: tenant.id,
+              p_template_id: template,
+              p_subject: text.subject,
+              p_body: text.body,
+            })
+          }
           // A finished setup needs no reminder; the database refuses it too.
           templates={templates.filter((t) => t.system_key !== "setup_reminder" || setupLeft > 0)}
           start={writing.start}
@@ -188,17 +200,32 @@ const textOf = (t: FirmMailTemplate | undefined): MailText => ({
   body: t?.body ?? "",
 });
 
-function Compose({
-  tenant,
-  name,
+/** Window for a mail to one owner or to many. */
+export function Compose({
+  title,
+  description,
+  note,
+  ask,
+  firm,
+  send: deliver,
   templates,
-  start,
+  start = BLANK,
   onClose,
 }: {
-  tenant: Tenant;
-  name: string;
+  title: string;
+  description: string;
+  note?: string;
+  /** Question before a mail to many goes out. */
+  ask?: string;
+  /** Fills the preview; without it sample values do. */
+  firm?: { name: string; firm: string };
+  send: (
+    key: string,
+    template: string | null,
+    text: MailText,
+  ) => PromiseLike<{ data: unknown; error: { code?: string } | null }>;
   templates: FirmMailTemplate[];
-  start: string;
+  start?: string;
   onClose: (sent: boolean) => void;
 }) {
   // One key per window: a second click or a retry never sends twice.
@@ -209,19 +236,19 @@ function Compose({
   const [busy, setBusy] = useState(false);
   const { fields, check } = useMailFields(text, setText);
 
-  async function send(e: FormEvent) {
+  const [asking, setAsking] = useState(false);
+  function submit(e: FormEvent) {
     e.preventDefault();
     if (busy || !check()) return;
+    if (ask) setAsking(true);
+    else void send();
+  }
+  async function send() {
     setBusy(true);
     setAlert(undefined);
-    const { error } = await supabase.rpc("hq_send_firm_mail", {
-      p_key: key,
-      p_tenant_id: tenant.id,
-      p_template_id: chosen === BLANK ? null : chosen,
-      p_subject: text.subject,
-      p_body: text.body,
-    });
+    const { data, error } = await deliver(key, chosen === BLANK ? null : chosen, text);
     setBusy(false);
+    setAsking(false);
     if (error)
       return setAlert(
         error.code === "55000"
@@ -230,15 +257,22 @@ function Compose({
             ? "Firmaya e-posta gönderme yetkiniz yok."
             : "E-posta gönderilemedi, yeniden deneyin.",
       );
-    toast.success("E-posta sıraya alındı, bir dakika içinde gider");
+    const many = data as { sent: number; skipped: number } | null;
+    if (many?.sent === 0)
+      return setAlert("Kimseye gönderilmedi: seçilen firmaların bu e-postaya ihtiyacı yok.");
+    toast.success(
+      many
+        ? `${many.sent} firmaya e-posta sıraya alındı${many.skipped ? `, ${many.skipped} firma atlandı` : ""}`
+        : "E-posta sıraya alındı, bir dakika içinde gider",
+    );
     onClose(true);
   }
   return (
     <Dialog open onOpenChange={(o) => !o && !busy && onClose(false)}>
       <DialogContent
         icon={Send}
-        title={`${tenant.name} sahibine e-posta`}
-        description={`${tenant.ownerEmail} adresine gider.`}
+        title={title}
+        description={description}
         className="sm:max-w-4xl"
         footer={
           <>
@@ -253,12 +287,7 @@ function Compose({
       >
         {alert && <Alert>{alert}</Alert>}
         <div className="grid items-start gap-6 md:grid-cols-2">
-          <form
-            id="firm-mail"
-            noValidate
-            onSubmit={(e) => void send(e)}
-            className="flex min-w-0 flex-col gap-4"
-          >
+          <form id="firm-mail" noValidate onSubmit={submit} className="flex min-w-0 flex-col gap-4">
             <Field label="Şablon" hint="Seçince metin dolar, göndermeden önce değiştirebilirsiniz.">
               {(p) => (
                 <Select
@@ -284,8 +313,26 @@ function Compose({
             </Field>
             {fields}
           </form>
-          <MailPreview {...text} firm={{ name, firm: tenant.name }} />
+          <div className="flex min-w-0 flex-col gap-2">
+            <MailPreview {...text} firm={firm} />
+            {note && <p className="text-[0.8125rem] text-foreground-muted">{note}</p>}
+          </div>
         </div>
+        <ConfirmDialog
+          icon={<Send />}
+          open={asking}
+          onOpenChange={(o) => !o && !busy && setAsking(false)}
+          title={ask ?? ""}
+          description={text.subject}
+          points={[
+            "Her firmanın sahibine ayrı e-posta gider.",
+            "Gönderilen e-posta geri alınamaz.",
+          ]}
+          confirmLabel="E-postaları gönder"
+          tone="primary"
+          busy={busy}
+          onConfirm={() => void send()}
+        />
       </DialogContent>
     </Dialog>
   );

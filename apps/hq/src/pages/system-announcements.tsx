@@ -29,7 +29,8 @@ import {
   NewsStrip,
 } from "@motivera/ui/system-news";
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { useHq } from "../lib/hq";
+import { useLocation } from "react-router";
+import { useAddressAction, useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 import { STATUS, type Tenant, loadTenants } from "./tenants";
 
@@ -69,6 +70,13 @@ export function SystemAnnouncementsPage() {
   const [failed, setFailed] = useState(false);
   const [editing, setEditing] = useState<Announcement | "new" | null>(null);
   const [deleting, setDeleting] = useState<Announcement | null>(null);
+  // Firms chosen in the list (tenant-bulk); null: every firm.
+  const [firms, setFirms] = useState<string[] | null>(null);
+  const { state } = useLocation();
+  useAddressAction("yeni", () => {
+    setFirms((state as { firms?: string[] } | null)?.firms ?? null);
+    setEditing("new");
+  });
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -101,7 +109,12 @@ export function SystemAnnouncementsPage() {
   const drafts = items?.filter((a) => !a.published_at) ?? [];
   const published = items?.filter((a) => a.published_at) ?? [];
   const add = (
-    <Button onClick={() => setEditing("new")}>
+    <Button
+      onClick={() => {
+        setFirms(null);
+        setEditing("new");
+      }}
+    >
       <Plus />
       Duyuru yaz
     </Button>
@@ -180,6 +193,7 @@ export function SystemAnnouncementsPage() {
       {editing && (
         <Editor
           existing={editing === "new" ? null : editing}
+          firms={firms}
           onClose={() => setEditing(null)}
           onSaved={() => {
             setEditing(null);
@@ -216,10 +230,13 @@ const choice = (on: boolean) =>
 
 function Editor({
   existing,
+  firms,
   onClose,
   onSaved,
 }: {
   existing: Announcement | null;
+  /** Of a new one. */
+  firms: string[] | null;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -231,7 +248,7 @@ function Editor({
     body: existing?.body ?? "",
   });
   const [chosen, setChosen] = useState<string[] | null>(
-    existing?.firms ? existing.firms.map((f) => f.id) : null,
+    existing ? (existing.firms?.map((f) => f.id) ?? null) : firms,
   );
   const [until, setUntil] = useState(
     existing?.important_until ? dayOf(existing.important_until) : "",

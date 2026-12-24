@@ -378,6 +378,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-25** — HQ firma listesine toplu işlem ve anlık güncelleme (`hq_bulk_*`, `hq:tenants` kanalı). Yalnızca HQ içindir, mobilde ek iş yok.
 - **2026-12-25** — HQ firmalara panel duyurusu yazar ("Yenilikler", `system_news`, `read_system_news`). Yalnızca web paneli içindir, mobilde ek iş yok.
 - **2026-12-25** — Push hemen gönderilir ve toplu gider (yukarıda, "Push bildirimi"); `exception_offered`, `rules_rejected`, `approval_escalated`, `flow_message`, `flow_failed` ve `document_expiring` push metinleri değişti. `exception_offered` bildiriminin `data` alanına `due_at` eklendi. Geriye uyumlu.
 - **2026-12-25** — Sistem e-postalarının metni HQ'dan düzenlenebilir. Uçlar ve bağlantılar değişmedi, mobilde ek iş yok.
