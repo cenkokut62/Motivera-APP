@@ -131,7 +131,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Masraf: gerçek oturumla çok satırlı ve dövizli talep, onay ekranı, fişi açma. Departman bütçesini kaydetme ve aşan talebin onay ekranı.
 - Yasal metinler sayfası canlı oturumda açıldı; yayınlama ve sürüm geçmişi denenmedi.
 - Abonelik sayfası canlı oturumda açıldı; sözleşme onayı gerçek Polar ödeme oturumuyla denenmedi.
-- İndirim kuponu örnek veriyle gezildi; gerçek Polar kuponu ve aboneliğiyle denenmedi. İlk gerçek kullanımda bakılacak: ödeme formundaki indirimli tutar, süren abonelikte sonraki ödeme ve çalışan sayısı değişince indirimin yerinde kaldığı.
+- İndirim kuponu örnek veriyle gezildi; gerçek Polar kuponu ve aboneliğiyle denenmedi. İlk gerçek kullanımda bakılacak: ödeme formundaki indirimli tutar, süren aboneliğe sonradan verilen tek ödemelik ve süreli kuponun sonraki dönem ödemesinde ve doğru sayıda ayda düşüldüğü, arada çalışan sayısı artarsa çıkan ara faturanın tek ödemelik kuponu tüketmediği.
 - HQ'da kart ödemeleri ve dönem sonunda iptal örnek veriyle gezildi; gerçek bir Polar aboneliğiyle denenmedi (canlıda kart aboneliği yok).
 - Oturumlu panelde: duyuru kaydetme ve yayınlama, "Zamanla" penceresi ve "Hatırlat", dolu izin takvimi, acil durum kişisini kaydetme. Duyuru penceresi, "Otomatik kutlamalar" kartı, boş izin takvimi ve akış şablonu seçicisi canlıda görüldü.
 - Zimmet sayfası canlıda yalnızca boş görüldü. Kalan: kalem ekleme, zimmetleme, tutanağı Belgeler'e kaydetme ve çalışan kartı Zimmet sekmesi oturumlu panelde; etiketler gerçek etiket yazıcısında; `asset_assigned` push'u cihazda.
