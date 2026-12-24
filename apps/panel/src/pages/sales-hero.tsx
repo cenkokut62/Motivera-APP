@@ -54,7 +54,9 @@ export function SalesHero({ panel, staff }: { panel: PanelState; staff: number }
               ? "Hesabınız kilitli, kayıtlarınız duruyor"
               : days > 1
                 ? `Denemenizin bitmesine ${days} gün var`
-                : "Denemeniz 24 saat içinde bitiyor"}
+                : days === 1
+                  ? "Denemeniz 24 saat içinde bitiyor"
+                  : "Firmanızın aboneliği henüz yok"}
           </p>
           <h2
             id="sales-hero"
@@ -67,7 +69,9 @@ export function SalesHero({ panel, staff }: { panel: PanelState; staff: number }
           <p className="max-w-xl text-[0.9375rem] leading-relaxed text-foreground-muted">
             {panel.locked
               ? "Ödeme onaylandığında ekibiniz birkaç dakika içinde yeniden giriş yapar. Hiçbir şeyi baştan kurmazsınız."
-              : `Deneme ${panel.trialEndsAt ? `${dateFmt.format(new Date(panel.trialEndsAt))} günü ` : ""}bitince ekibiniz panele ve mobil uygulamaya giremez. Aboneliği başlattığınızda her şey olduğu gibi sürer.`}
+              : days > 0 && panel.trialEndsAt
+                ? `Deneme ${dateFmt.format(new Date(panel.trialEndsAt))} günü bitince ekibiniz panele ve mobil uygulamaya giremez. Aboneliği başlattığınızda her şey olduğu gibi sürer.`
+                : "Aboneliği başlattığınızda her şey olduğu gibi sürer, hiçbir şeyi baştan kurmazsınız."}
           </p>
         </div>
         {numbers.length > 0 && (
