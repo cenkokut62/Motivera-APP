@@ -54,6 +54,7 @@ export const AUDIT_TABLES: Record<string, string> = {
   auto_assign_settings: "Otomatik sorumlu atama",
   automation_rules: "Otomasyon kuralı",
   firm_email_templates: "Firma e-posta şablonu",
+  system_announcements: "Firmalara duyuru",
   email_template_versions: "Sistem e-postası metni",
   tenant_profiles: "Firma profili",
   tenant_members: "Panel yetkilisi",

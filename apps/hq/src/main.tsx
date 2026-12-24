@@ -21,6 +21,7 @@ import { SupportAutoMessagesPage } from "./pages/support-auto-messages";
 import { SupportReportPage } from "./pages/support-report";
 import { SupportTemplatesPage } from "./pages/support-templates";
 import { SupportVisitsPage } from "./pages/support-visits";
+import { SystemAnnouncementsPage } from "./pages/system-announcements";
 import { SystemPage } from "./pages/system";
 import { TenantAuditPage } from "./pages/tenant-audit";
 import { TenantDetailPage } from "./pages/tenant-detail";
@@ -54,6 +55,7 @@ const router = createBrowserRouter([
       { path: "destek/rapor", element: <SupportReportPage /> },
       { path: "destek/firma-girisleri", element: <SupportVisitsPage /> },
       { path: "destek/:ticketId", element: <SupportPage /> },
+      { path: "duyurular", element: <SystemAnnouncementsPage /> },
       { path: "otomasyon", element: <AutomationsPage /> },
       { path: "otomasyon/:ruleId", element: <AutomationEditorPage /> },
       { path: "eposta-sablonlari", element: <FirmEmailTemplatesPage /> },

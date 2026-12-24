@@ -9,6 +9,7 @@
     "./icons": "./src/icons/index.ts",
     "./error-tracking": "./src/error-tracking.ts",
     "./support": "./src/support.tsx",
+    "./system-news": "./src/system-news.tsx",
     "./support-access": "./src/support-access.tsx",
     "./tenant-profile": "./src/tenant-profile.tsx",
     "./tokens.css": "./src/tokens.css",
