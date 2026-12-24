@@ -36797,9 +36797,121 @@ ${body}
 </html>
 `;
 var EMAIL_TEMPLATES = {
+  // Sent by Supabase Auth: through the Send Email hook when it is on (routes/email-hook.ts), otherwise by Supabase
+  // from supabase/templates. A test keeps the two texts the same.
+  auth_confirmation: {
+    name: "E-posta do\u011Frulama",
+    description: "Panelden firma kayd\u0131 a\xE7an ki\u015Fiye, adresini do\u011Frulamas\u0131 i\xE7in gider.",
+    placeholders: {
+      actionUrl: {
+        label: "Do\u011Frulama ba\u011Flant\u0131s\u0131",
+        example: "https://panel.motivera.app/kaya-tekstil/dogrula"
+      }
+    },
+    subject: "Motivera hesab\u0131n\u0131z\u0131 do\u011Frulay\u0131n",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">E-posta adresinizi do\u011Frulay\u0131n</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Motivera hesab\u0131n\u0131z\u0131 a\xE7mak i\xE7in e-posta adresinizi do\u011Frulay\u0131n. Do\u011Frulad\u0131ktan sonra firman\u0131z\u0131n paneline giri\u015F yapabilirsiniz.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">E-postam\u0131 do\u011Frula</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu iste\u011Fi siz yapmad\u0131ysan\u0131z bu e-postay\u0131 yok sayabilirsiniz. Ba\u011Flant\u0131 tek kullan\u0131ml\u0131kt\u0131r ve 1 saat ge\xE7erlidir.</td></tr>`),
+    text: `E-posta adresinizi do\u011Frulay\u0131n
+
+Motivera hesab\u0131n\u0131z\u0131 a\xE7mak i\xE7in e-posta adresinizi do\u011Frulay\u0131n. Do\u011Frulad\u0131ktan sonra firman\u0131z\u0131n paneline giri\u015F yapabilirsiniz.
+
+E-postam\u0131 do\u011Frula: {{actionUrl}}
+
+Bu iste\u011Fi siz yapmad\u0131ysan\u0131z bu e-postay\u0131 yok sayabilirsiniz. Ba\u011Flant\u0131 tek kullan\u0131ml\u0131kt\u0131r ve 1 saat ge\xE7erlidir.`
+  },
+  auth_invite: {
+    name: "HQ ekibine davet",
+    description: "HQ ekibine yeni eklenen ve Motivera hesab\u0131 olmayan ki\u015Fiye gider.",
+    placeholders: {
+      actionUrl: {
+        label: "Daveti kabul etme ba\u011Flant\u0131s\u0131",
+        example: "https://hq.motivera.app/davet"
+      }
+    },
+    subject: "Motivera'ya davet edildiniz",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Motivera'ya davet edildiniz</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Motivera paneline yetkili olarak davet edildiniz. Daveti kabul edip \u015Fifrenizi belirleyin.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Daveti kabul et</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu daveti beklemiyorsan\u0131z e-postay\u0131 yok sayabilirsiniz. Davet ba\u011Flant\u0131s\u0131 tek kullan\u0131ml\u0131kt\u0131r ve 1 saat ge\xE7erlidir; s\xFCresi dolarsa sizi davet eden ki\u015Fiden daveti yeniden g\xF6ndermesini isteyin.</td></tr>`),
+    text: `Motivera'ya davet edildiniz
+
+Motivera paneline yetkili olarak davet edildiniz. Daveti kabul edip \u015Fifrenizi belirleyin.
+
+Daveti kabul et: {{actionUrl}}
+
+Bu daveti beklemiyorsan\u0131z e-postay\u0131 yok sayabilirsiniz. Davet ba\u011Flant\u0131s\u0131 tek kullan\u0131ml\u0131kt\u0131r ve 1 saat ge\xE7erlidir; s\xFCresi dolarsa sizi davet eden ki\u015Fiden daveti yeniden g\xF6ndermesini isteyin.`
+  },
+  auth_recovery: {
+    name: "\u015Eifre s\u0131f\u0131rlama",
+    description: 'Giri\u015F ekran\u0131nda "\u015Eifremi unuttum" diyen ki\u015Fiye gider.',
+    placeholders: {
+      actionUrl: {
+        label: "Yeni \u015Fifre belirleme ba\u011Flant\u0131s\u0131",
+        example: "https://panel.motivera.app/kaya-tekstil/sifre-yenile"
+      }
+    },
+    subject: "Motivera \u015Fifre s\u0131f\u0131rlama",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">\u015Eifrenizi s\u0131f\u0131rlay\u0131n</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Motivera hesab\u0131n\u0131z i\xE7in \u015Fifre s\u0131f\u0131rlama iste\u011Fi ald\u0131k. Yeni \u015Fifrenizi belirlemek i\xE7in a\u015Fa\u011F\u0131daki ba\u011Flant\u0131y\u0131 kullan\u0131n.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Yeni \u015Fifre belirle</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu iste\u011Fi siz yapmad\u0131ysan\u0131z bu e-postay\u0131 yok sayabilirsiniz. Ba\u011Flant\u0131 tek kullan\u0131ml\u0131kt\u0131r ve 1 saat ge\xE7erlidir.</td></tr>`),
+    text: `\u015Eifrenizi s\u0131f\u0131rlay\u0131n
+
+Motivera hesab\u0131n\u0131z i\xE7in \u015Fifre s\u0131f\u0131rlama iste\u011Fi ald\u0131k. Yeni \u015Fifrenizi belirlemek i\xE7in a\u015Fa\u011F\u0131daki ba\u011Flant\u0131y\u0131 kullan\u0131n.
+
+Yeni \u015Fifre belirle: {{actionUrl}}
+
+Bu iste\u011Fi siz yapmad\u0131ysan\u0131z bu e-postay\u0131 yok sayabilirsiniz. Ba\u011Flant\u0131 tek kullan\u0131ml\u0131kt\u0131r ve 1 saat ge\xE7erlidir.`
+  },
+  auth_email_change: {
+    name: "E-posta adresi de\u011Fi\u015Fikli\u011Fi",
+    description: "Hesab\u0131n e-posta adresi de\u011Fi\u015Firken hem eski hem yeni adrese gider; ikisi de onaylamal\u0131d\u0131r.",
+    placeholders: {
+      newEmail: { label: "Yeni e-posta adresi", example: "selin@kayatekstil.com.tr" },
+      actionUrl: { label: "Onay ba\u011Flant\u0131s\u0131", example: "https://panel.motivera.app/kaya-tekstil" }
+    },
+    subject: "Yeni e-posta adresinizi do\u011Frulay\u0131n",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Yeni e-posta adresinizi do\u011Frulay\u0131n</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Motivera hesab\u0131n\u0131z\u0131n e-posta adresini {{newEmail}} olarak de\u011Fi\u015Ftirmek istediniz. De\u011Fi\u015Fikli\u011Fi tamamlamak i\xE7in do\u011Frulay\u0131n.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">De\u011Fi\u015Fikli\u011Fi onayla</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu iste\u011Fi siz yapmad\u0131ysan\u0131z bu e-postay\u0131 yok sayabilirsiniz. Ba\u011Flant\u0131 tek kullan\u0131ml\u0131kt\u0131r ve 1 saat ge\xE7erlidir.</td></tr>`),
+    text: `Yeni e-posta adresinizi do\u011Frulay\u0131n
+
+Motivera hesab\u0131n\u0131z\u0131n e-posta adresini {{newEmail}} olarak de\u011Fi\u015Ftirmek istediniz. De\u011Fi\u015Fikli\u011Fi tamamlamak i\xE7in do\u011Frulay\u0131n.
+
+De\u011Fi\u015Fikli\u011Fi onayla: {{actionUrl}}
+
+Bu iste\u011Fi siz yapmad\u0131ysan\u0131z bu e-postay\u0131 yok sayabilirsiniz. Ba\u011Flant\u0131 tek kullan\u0131ml\u0131kt\u0131r ve 1 saat ge\xE7erlidir.`
+  },
+  auth_password_changed: {
+    name: "\u015Eifre de\u011Fi\u015Fti bildirimi",
+    description: "Hesab\u0131n \u015Fifresi de\u011Fi\u015Fince hesap sahibine gider.",
+    placeholders: {
+      email: { label: "Hesab\u0131n e-posta adresi", example: "selin@kayatekstil.com.tr" }
+    },
+    subject: "Motivera \u015Fifreniz de\u011Fi\u015Ftirildi",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">\u015Eifreniz de\u011Fi\u015Ftirildi</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{email}} hesab\u0131n\u0131z\u0131n \u015Fifresi az \xF6nce de\u011Fi\u015Ftirildi.</td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu de\u011Fi\u015Fikli\u011Fi siz yapmad\u0131ysan\u0131z hemen \u015Fifre s\u0131f\u0131rlama yap\u0131n ve destek@motivera.app adresine yaz\u0131n.</td></tr>`),
+    text: `\u015Eifreniz de\u011Fi\u015Ftirildi
+
+{{email}} hesab\u0131n\u0131z\u0131n \u015Fifresi az \xF6nce de\u011Fi\u015Ftirildi.
+
+Bu de\u011Fi\u015Fikli\u011Fi siz yapmad\u0131ysan\u0131z hemen \u015Fifre s\u0131f\u0131rlama yap\u0131n ve destek@motivera.app adresine yaz\u0131n.`
+  },
   login_locked: {
     name: "Giri\u015F kilidi bildirimi",
-    description: "Bir panel hesab\u0131nda 5 hatal\u0131 giri\u015F denemesi olunca hesap sahibine gider (doc \xA716).",
+    description: "Bir panel hesab\u0131nda 5 hatal\u0131 giri\u015F denemesi olunca hesap sahibine gider.",
     placeholders: {
       lockedUntil: { label: "Kilidin a\xE7\u0131laca\u011F\u0131 zaman", example: "14.12.2026 15:30" },
       resetUrl: {
@@ -36825,7 +36937,7 @@ Bu e-posta bir g\xFCvenlik bildirimidir; yan\u0131tlaman\u0131z gerekmez.`
   },
   account_created: {
     name: "Personel hesab\u0131 a\xE7\u0131ld\u0131",
-    description: "Personel kart\u0131 a\xE7\u0131l\u0131nca yeni hesaba ge\xE7ici kodla gider (doc \xA76). Kod 7 g\xFCn ge\xE7erlidir; ilk giri\u015Fte yeni \u015Fifre istenir. Kartta e-posta yoksa gitmez.",
+    description: "Personel kart\u0131 a\xE7\u0131l\u0131nca yeni hesaba ge\xE7ici kodla gider. Kod 7 g\xFCn ge\xE7erlidir; ilk giri\u015Fte yeni \u015Fifre istenir. Kartta e-posta yoksa gitmez.",
     placeholders: {
       tenantName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
       code: { label: "Ge\xE7ici kod (6 hane)", example: "482913" },
@@ -36889,7 +37001,7 @@ Bunu beklemiyorsan\u0131z Motivera ekibine haber verin.`
   },
   trial_reminder: {
     name: "Deneme biti\u015F hat\u0131rlatmas\u0131",
-    description: "Deneme s\xFCr\xFCm\xFCndeki firman\u0131n sahibine denemenin 7., 11., 13. ve 14. g\xFCn\xFCnde gider (doc \xA714.3).",
+    description: "Deneme s\xFCr\xFCm\xFCndeki firman\u0131n sahibine denemenin 7., 11., 13. ve 14. g\xFCn\xFCnde gider.",
     placeholders: {
       tenantName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
       daysLeft: { label: "Kalan g\xFCn", example: "4" },
@@ -36917,7 +37029,7 @@ Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z.
   },
   transfer_reminder: {
     name: "Havale d\xF6nemi biti\u015F hat\u0131rlatmas\u0131",
-    description: "Havaleyle \xF6deyen firman\u0131n sahibine, \xF6denmi\u015F d\xF6nemin bitmesine 14, 7 ve 1 g\xFCn kala gider (doc \xA715).",
+    description: "Havaleyle \xF6deyen firman\u0131n sahibine, \xF6denmi\u015F d\xF6nemin bitmesine 14, 7 ve 1 g\xFCn kala gider.",
     placeholders: {
       tenantName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
       daysLeft: { label: "Kalan g\xFCn", example: "7" },
@@ -36947,7 +37059,7 @@ Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z.
   },
   transfer_due: {
     name: "Havale \xF6demesi bekleniyor",
-    description: "Havaleyle \xF6deyen firman\u0131n sahibine, \xF6denmi\u015F d\xF6nem bitip 7 g\xFCnl\xFCk ek s\xFCre ba\u015Flay\u0131nca bir kez gider (doc \xA715).",
+    description: "Havaleyle \xF6deyen firman\u0131n sahibine, \xF6denmi\u015F d\xF6nem bitip 7 g\xFCnl\xFCk ek s\xFCre ba\u015Flay\u0131nca bir kez gider.",
     placeholders: {
       tenantName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
       lockDate: { label: "Hesab\u0131n kilitlenece\u011Fi g\xFCn", example: "4 Ocak 2027" },
@@ -36976,7 +37088,7 @@ Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z.
   },
   locked_reminder: {
     name: "Kilitli hesap hat\u0131rlatmas\u0131",
-    description: "Kilitli firman\u0131n sahibine kilidin 1., 15., 25. ve 29. g\xFCn\xFCnde gider; 30. g\xFCnden sonra veriler anonimle\u015Ftirme s\u0131ras\u0131na al\u0131n\u0131r (doc \xA714.3).",
+    description: "Kilitli firman\u0131n sahibine kilidin 1., 15., 25. ve 29. g\xFCn\xFCnde gider; 30. g\xFCnden sonra veriler anonimle\u015Ftirme s\u0131ras\u0131na al\u0131n\u0131r.",
     placeholders: {
       tenantName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
       queueDate: {
@@ -37167,7 +37279,7 @@ Yan\u0131t\u0131 oku: {{actionUrl}}`
   },
   account_deleted: {
     name: "Hesap silindi",
-    description: "Ki\u015Finin istedi\u011Fi hesap silme i\u015Flemi tamamlan\u0131nca, silinmeden \xF6nceki e-posta adresine gider (doc \xA713).",
+    description: "Ki\u015Finin istedi\u011Fi hesap silme i\u015Flemi tamamlan\u0131nca, silinmeden \xF6nceki e-posta adresine gider.",
     placeholders: {
       privacyUrl: {
         label: "KVKK ayd\u0131nlatma metni",
@@ -37189,7 +37301,7 @@ Ki\u015Fisel verileriniz hakk\u0131nda bilgi: {{privacyUrl}}`
   },
   owner_offer: {
     name: "Firma sahipli\u011Fi teklifi",
-    description: "Firma sahibi, sahipli\u011Fi devretmek istedi\u011Fi ki\u015Fiyi se\xE7ince o ki\u015Fiye gider (doc \xA75).",
+    description: "Firma sahibi, sahipli\u011Fi devretmek istedi\u011Fi ki\u015Fiyi se\xE7ince o ki\u015Fiye gider.",
     placeholders: {
       tenantName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
       actionUrl: {
@@ -37214,7 +37326,7 @@ Teklifi incele: {{actionUrl}}`
   },
   owner_changed: {
     name: "Firma sahibi de\u011Fi\u015Fti",
-    description: "Sahiplik devri tamamlan\u0131nca eski ve yeni firma sahibine gider (doc \xA75).",
+    description: "Sahiplik devri tamamlan\u0131nca eski ve yeni firma sahibine gider.",
     placeholders: {
       tenantName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
       actionUrl: {
@@ -37304,20 +37416,59 @@ Panele git: {{panelUrl}}
 Bu adrese gelen yan\u0131tlar okunmaz. Bize panelinizdeki Destek sayfas\u0131ndan yazabilirsiniz.`
   }
 };
-var escapeHtml = (s) => s.replace(/[&<>"']/g, (c5) => `&#${c5.charCodeAt(0)};`).replace(/\n/g, "<br>");
-function renderEmail(key, vars) {
+var EMAIL_MAX = { subject: 200, html: 1e5, text: 2e4 };
+var PARTS = { subject: "Konu", html: "E-posta", text: "D\xFCz metin" };
+var isRequired = (name, part) => part === "subject" ? name === "subject" : /Url$|^code$|^body$/.test(name);
+function emailProblems(key, content) {
   const t = EMAIL_TEMPLATES[key];
-  const fill2 = (src, esc3) => src.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, name) => {
-    const v = vars[name];
-    if (v === void 0 || !(name in t.placeholders))
-      throw new Error(`email ${key}: unknown placeholder ${name}`);
-    return esc3(v);
-  });
+  const out = [];
+  for (const part of ["subject", "html", "text"]) {
+    const src = content[part];
+    const where = PARTS[part];
+    if (!src.trim()) {
+      out.push(`${where} bo\u015F olamaz.`);
+      continue;
+    }
+    if (src.length > EMAIL_MAX[part])
+      out.push(`${where} en fazla ${EMAIL_MAX[part].toLocaleString("tr-TR")} karakter olabilir.`);
+    if (part === "subject" && /[\r\n]/.test(src)) out.push("Konu tek sat\u0131r olmal\u0131.");
+    const used = /* @__PURE__ */ new Set();
+    const rest = src.replace(/\{\{\s*([^{}]*?)\s*\}\}/g, (field, name) => {
+      if (Object.hasOwn(t.placeholders, name)) used.add(name);
+      else out.push(`${where}: ${field} bu e-postada bilinen bir alan de\u011Fil.`);
+      return "";
+    });
+    if (/\{\{|\}\}/.test(rest)) out.push(`${where}: s\xFCsl\xFC parantezlerden biri eksik ya da fazla.`);
+    for (const [name, p2] of Object.entries(t.placeholders))
+      if (isRequired(name, part) && !used.has(name))
+        out.push(`${where}: "${p2.label}" alan\u0131 bulunmal\u0131 ({{${name}}}).`);
+  }
+  return [...new Set(out)];
+}
+var escapeHtml = (s) => s.replace(/[&<>"']/g, (c5) => `&#${c5.charCodeAt(0)};`).replace(/\n/g, "<br>");
+function fillEmail(content, vars) {
+  const fill2 = (src, esc3) => src.replace(
+    /\{\{\s*(\w+)\s*\}\}/g,
+    (field, name) => Object.hasOwn(vars, name) ? esc3(vars[name]) : field
+  );
   return {
-    subject: fill2(t.subject, (s) => s),
-    html: fill2(t.html, escapeHtml),
-    text: fill2(t.text, (s) => s)
+    subject: fill2(content.subject, (s) => s),
+    html: fill2(content.html, escapeHtml),
+    text: fill2(content.text, (s) => s)
   };
+}
+var emailExamples = (key) => Object.fromEntries(
+  Object.entries(EMAIL_TEMPLATES[key].placeholders).map(([name, p2]) => [
+    name,
+    p2.example
+  ])
+);
+function renderEmail(key, vars, content = EMAIL_TEMPLATES[key]) {
+  if (emailProblems(key, content).length) throw new Error(`email ${key}: invalid text`);
+  for (const name of Object.keys(EMAIL_TEMPLATES[key].placeholders))
+    if (vars[name] === void 0)
+      throw new Error(`email ${key}: missing value ${name}`);
+  return fillEmail(content, vars);
 }
 
 // ../../packages/shared/src/error-event.ts
@@ -39221,6 +39372,133 @@ function approvalLinkRoutes(backend) {
   return app2;
 }
 
+// src/routes/email-hook.ts
+var hookError = (http_code, message) => ({ error: { http_code, message } });
+var PAGES2 = {
+  signup: { template: "auth_confirmation", path: "dogrula", type: "email" },
+  recovery: { template: "auth_recovery", path: "sifre-yenile", type: "recovery" },
+  invite: { template: "auth_invite", path: "davet", type: "invite" }
+};
+function emailHookRoutes(secret, sendMail, panelUrl, hqUrl, supabaseUrl) {
+  const app2 = new Hono3();
+  app2.post("/", async (c5) => {
+    if (!secret || !sendMail) return c5.json(hookError(503, "Hook is not configured"), 503);
+    const raw2 = await c5.req.text();
+    const id = c5.req.header("webhook-id");
+    const ok = verifyWebhook(
+      secret,
+      {
+        id,
+        timestamp: c5.req.header("webhook-timestamp"),
+        signature: c5.req.header("webhook-signature")
+      },
+      raw2
+    );
+    if (!ok) return c5.json(hookError(401, "Invalid signature"), 401);
+    const { user, email_data: data } = JSON.parse(raw2);
+    const type = data?.email_action_type ?? "";
+    const email3 = user?.email;
+    const bad = () => {
+      console.error("email_hook_incomplete", type);
+      return c5.json(hookError(400, "Incomplete payload"), 400);
+    };
+    const mails = [];
+    if (Object.hasOwn(PAGES2, type)) {
+      if (!email3 || !data?.token_hash) return bad();
+      const page2 = PAGES2[type];
+      const base = data.redirect_to || (type === "invite" ? hqUrl : panelUrl);
+      const query = new URLSearchParams({ token_hash: data.token_hash, type: page2.type });
+      const actionUrl = `${base.replace(/\/+$/, "")}/${page2.path}?${query}`;
+      mails.push(sendMail(email3, page2.template, { actionUrl }, { idempotencyKey: `${id}` }));
+    } else if (type === "email_change") {
+      const newEmail = user?.new_email;
+      if (!newEmail || !data?.token_hash) return bad();
+      const confirm = (to, hash2, part) => {
+        const query = new URLSearchParams({
+          token: hash2,
+          type: "email_change",
+          redirect_to: data.redirect_to || panelUrl
+        });
+        const actionUrl = `${supabaseUrl}/auth/v1/verify?${query}`;
+        return sendMail(
+          to,
+          "auth_email_change",
+          { newEmail, actionUrl },
+          { idempotencyKey: `${id}-${part}` }
+        );
+      };
+      mails.push(confirm(newEmail, data.token_hash, "new"));
+      if (email3 && data.token_hash_new) mails.push(confirm(email3, data.token_hash_new, "current"));
+    } else if (type === "password_changed_notification") {
+      if (!email3) return bad();
+      mails.push(sendMail(email3, "auth_password_changed", { email: email3 }, { idempotencyKey: `${id}` }));
+    } else if (type.endsWith("_notification")) {
+      console.warn("email_hook_ignored", type);
+      return c5.json({});
+    } else {
+      console.warn("email_hook_refused", type);
+      return c5.json(hookError(403, "Bu i\u015Flem e-posta ile yap\u0131lamaz."), 403);
+    }
+    try {
+      await Promise.all(mails);
+    } catch (err) {
+      console.error("email_hook_failed", type, err.message);
+      return c5.json(hookError(503, "E-posta g\xF6nderilemedi, tekrar deneyin."), 503, {
+        "retry-after": "2"
+      });
+    }
+    return c5.json({});
+  });
+  return app2;
+}
+
+// src/routes/hq-email.ts
+function hqEmailRoutes(can, auth, sendMail, hookReady, now) {
+  const app2 = new Hono3();
+  const limit = createRateLimiter(20, 60 * 60 * 1e3, now);
+  const check2 = async (header) => {
+    const token = header?.match(/^Bearer (.+)$/)?.[1];
+    if (!can || !auth) return { status: 503, error: "unavailable" };
+    if (!token) return { status: 401, error: "unauthorized" };
+    if (!await can(token, "hq.email_templates.edit"))
+      return { status: 403, error: "forbidden" };
+    return { token, auth };
+  };
+  app2.get("/email-templates", async (c5) => {
+    const caller = await check2(c5.req.header("authorization"));
+    if ("error" in caller) return c5.json({ error: caller.error }, caller.status);
+    return c5.json({ hookReady });
+  });
+  app2.post("/email-templates/test", async (c5) => {
+    const caller = await check2(c5.req.header("authorization"));
+    if ("error" in caller) return c5.json({ error: caller.error }, caller.status);
+    if (!sendMail) return c5.json({ error: "mail_off" }, 503);
+    const body = await c5.req.json().catch(() => null);
+    const { key, subject, html, text: text2 } = body ?? {};
+    if (typeof key !== "string" || !Object.hasOwn(EMAIL_TEMPLATES, key) || typeof subject !== "string" || typeof html !== "string" || typeof text2 !== "string" || emailProblems(key, { subject, html, text: text2 }).length)
+      return c5.json({ error: "validation" }, 400);
+    const me = await caller.auth.sessionUser(caller.token);
+    if (!me?.email) return c5.json({ error: "no_email" }, 409);
+    if (!limit(me.userId)) return c5.json({ error: "rate_limited" }, 429);
+    try {
+      const template = key;
+      await sendMail(me.email, template, emailExamples(template), {
+        // A subject at the limit goes without the mark.
+        content: {
+          subject: subject.length + 8 > EMAIL_MAX.subject ? subject : `Deneme: ${subject}`,
+          html,
+          text: text2
+        }
+      });
+    } catch (err) {
+      console.error("hq_test_email_failed", err.message);
+      return c5.json({ error: "send_failed" }, 502);
+    }
+    return c5.json({ ok: true, to: me.email });
+  });
+  return app2;
+}
+
 // src/routes/hq-sms.ts
 var PHONE2 = /^\+[1-9]\d{7,14}$/;
 var TEST_SMS_TEXT = "Motivera SMS denemesi: bu mesaj HQ panelinden g\xF6nderildi. Yan\u0131t vermenize gerek yok.";
@@ -39468,11 +39746,11 @@ function signupRoutes(backend, panelUrl, now) {
 }
 
 // src/routes/sms-hook.ts
-var hookError = (http_code, message) => ({ error: { http_code, message } });
+var hookError2 = (http_code, message) => ({ error: { http_code, message } });
 function smsHookRoutes(secret) {
   const app2 = new Hono3();
   app2.post("/", async (c5) => {
-    if (!secret) return c5.json(hookError(503, "Hook is not configured"), 503);
+    if (!secret) return c5.json(hookError2(503, "Hook is not configured"), 503);
     const body = await c5.req.text();
     const ok = verifyWebhook(
       secret,
@@ -39483,9 +39761,9 @@ function smsHookRoutes(secret) {
       },
       body
     );
-    if (!ok) return c5.json(hookError(401, "Invalid signature"), 401);
+    if (!ok) return c5.json(hookError2(401, "Invalid signature"), 401);
     console.info("sms_hook_refused");
-    return c5.json(hookError(403, "Bu i\u015Flem SMS ile yap\u0131lamaz."), 403);
+    return c5.json(hookError2(403, "Bu i\u015Flem SMS ile yap\u0131lamaz."), 403);
   });
   return app2;
 }
@@ -39578,6 +39856,16 @@ function createApp(deps) {
   );
   app2.route("/v1/hq", hqSmsRoutes(deps.hqPermission ?? null, deps.sendSms, deps.now));
   app2.route(
+    "/v1/hq",
+    hqEmailRoutes(
+      deps.hqPermission ?? null,
+      deps.auth,
+      deps.sendMail,
+      Boolean(deps.emailHookSecret),
+      deps.now
+    )
+  );
+  app2.route(
     "/v1/webhooks/polar",
     polarWebhookRoutes(deps.polarWebhookSecret, deps.billing ?? null, deps.now)
   );
@@ -39609,6 +39897,16 @@ function createApp(deps) {
   app2.route("/v1/approval", approvalLinkRoutes(deps.approvalLinks ?? null));
   app2.route("/v1/mobile", mobileRoutes(deps.mobile ?? null, deps.now));
   app2.route("/v1/hooks/send-sms", smsHookRoutes(deps.smsHookSecret));
+  app2.route(
+    "/v1/hooks/send-email",
+    emailHookRoutes(
+      deps.emailHookSecret,
+      deps.sendMail,
+      deps.panelUrl,
+      hqUrl,
+      deps.supabaseUrl ?? ""
+    )
+  );
   app2.route("/v1/hooks/iletimerkezi", smsReportRoutes(deps.smsReportToken, deps.accounts ?? null));
   return app2;
 }
@@ -51593,13 +51891,26 @@ function startErrorTracking(dsn, transport) {
 
 // src/mail.ts
 var FROM = "Motivera <no-reply@motivera.app>";
-function createMailer(apiKey) {
+async function savedText(load, key) {
+  try {
+    const content = await load(key);
+    if (!content || !emailProblems(key, content).length) return content ?? void 0;
+    console.error("email_template_invalid", key);
+  } catch (err) {
+    console.error("email_template_load_failed", key, err.message);
+  }
+}
+function createMailer(apiKey, load) {
   if (!apiKey) return null;
-  return async (to, key, vars) => {
-    const { subject, html, text: text2 } = renderEmail(key, vars);
+  return async (to, key, vars, { content, idempotencyKey } = {}) => {
+    const { subject, html, text: text2 } = renderEmail(key, vars, content ?? await savedText(load, key));
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
+      headers: {
+        authorization: `Bearer ${apiKey}`,
+        "content-type": "application/json",
+        ...idempotencyKey ? { "idempotency-key": idempotencyKey } : {}
+      },
       body: JSON.stringify({ from: FROM, to: [to], subject, html, text: text2 })
     });
     if (!res.ok) throw new Error(`resend ${key}: HTTP ${res.status}`);
@@ -60291,6 +60602,16 @@ function createSupabaseHqPermissionCheck(url2, publishableKey) {
     return !error63 && (data ?? []).includes(key);
   };
 }
+function createSupabaseTemplateLoader(url2, secretKey) {
+  const admin = createClient(url2, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
+  return async (key) => {
+    const { data, error: error63 } = await admin.rpc("email_template", { p_key: key }).abortSignal(AbortSignal.timeout(1e3)).maybeSingle();
+    if (error63) throw new Error(error63.code || "unreachable");
+    return data;
+  };
+}
 function createSupabasePlansBackend(url2, publishableKey, secretKey) {
   const opts = { auth: { persistSession: false, autoRefreshToken: false } };
   const admin = createClient(url2, secretKey, opts);
@@ -60884,7 +61205,12 @@ var app = createApp({
     env.SUPABASE_SERVICE_ROLE_KEY
   ) : null,
   tempCodeSecret: env.TEMP_CODE_SECRET || void 0,
-  sendMail: createMailer(env.RESEND_API_KEY),
+  sendMail: createMailer(
+    env.RESEND_API_KEY,
+    supabaseReady ? createSupabaseTemplateLoader(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : async () => null
+  ),
+  supabaseUrl: env.SUPABASE_URL,
+  emailHookSecret: env.SEND_EMAIL_HOOK_SECRET || void 0,
   sendSms: createSmsSender(env),
   sendPush: createPusher(env.EXPO_ACCESS_TOKEN || void 0),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || void 0,
