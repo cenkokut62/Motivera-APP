@@ -11,6 +11,7 @@ const names = {
   plans: [{ id: "p1", name: "Profesyonel" }],
   staff: [{ id: "s1", name: "Deniz Kaya" }],
   roles: [{ id: "r1", name: "Satış" }],
+  letters: [{ id: "l1", name: "Hoş geldiniz" }],
 };
 const rule: AutomationRule = {
   name: "Deneme",
@@ -60,5 +61,16 @@ describe("automations", () => {
       "10 etiket dolu, eklenemedi",
       "2 kişiye e-posta sıraya alındı",
     ]);
+  });
+  it("keeps and says the mail to the firm", () => {
+    const mail = { ...rule, actions: { firm_email: "l1" } };
+    expect(automationSchema.parse(mail).actions).toEqual({ firm_email: "l1" });
+    expect(automationSchema.safeParse({ ...rule, actions: { firm_email: "" } }).success).toBe(
+      false,
+    );
+    expect(describeAutomation(mail, names).what).toEqual([
+      'firma sahibine "Hoş geldiniz" e-postasını gönder',
+    ]);
+    expect(describeResults({ firm_email: "recent" })[0]).toContain("son 30 günde");
   });
 });

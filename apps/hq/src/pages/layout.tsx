@@ -20,6 +20,7 @@ import {
   Layers,
   LayoutDashboard,
   LogOut,
+  Mail,
   ShieldCheck,
   Smartphone,
   Users,
@@ -64,6 +65,13 @@ const NAV: {
     label: "Otomasyon",
     icon: <Zap />,
     permission: "hq.automations.manage",
+    group: "Müşteriler",
+  },
+  {
+    to: "/eposta-sablonlari",
+    label: "E-posta şablonları",
+    icon: <Mail />,
+    permission: "hq.email_templates.edit",
     group: "Müşteriler",
   },
   {

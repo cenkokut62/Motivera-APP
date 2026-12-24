@@ -66,6 +66,8 @@ export interface AutomationRule {
     /** to: "owner", "none" or a user id. */
     task?: { title: string; days: number; to: string };
     email?: { owner: boolean; roles: string[] };
+    /** Template id; goes to the owner of the firm. */
+    firm_email?: string;
   };
 }
 
@@ -100,6 +102,7 @@ export const automationSchema = z
         })
         .optional(),
       email: z.object({ owner: z.boolean(), roles: z.array(z.string()) }).optional(),
+      firm_email: z.string().min(1, "Şablon seçin").optional(),
     }),
   })
   .superRefine((r, ctx) => {
@@ -125,6 +128,8 @@ export interface AutomationNames {
   plans: { id: string; name: string }[];
   staff: { id: string; name: string | null }[];
   roles: { id: string; name: string }[];
+  /** Firm e-mail templates. */
+  letters: { id: string; name: string }[];
 }
 
 const or = new Intl.ListFormat("tr-TR", { type: "disjunction" });
@@ -164,6 +169,8 @@ export function describeAutomation(r: AutomationRule, names: AutomationNames) {
         ...(a.email.owner ? ["firma sorumlusu"] : []),
         ...a.email.roles.map((x) => nameIn(names.roles, x, "silinmiş rol")),
       ])})`,
+    a.firm_email !== undefined &&
+      `firma sahibine "${nameIn(names.letters, a.firm_email, "seçilmemiş şablon")}" e-postasını gönder`,
   ].filter((x): x is string => Boolean(x));
   return {
     when: AUTOMATION_EVENTS[r.event].reason(r.threshold ?? 0),
@@ -186,8 +193,13 @@ export function describeResults(results: Record<string, string | number>) {
       full: "10 etiket dolu, eklenemedi",
     },
     task: { done: "görev açıldı", unassigned: "görev açıldı, verilecek kişi yoktu" },
+    firm_email: {
+      done: "firmaya e-posta sıraya alındı",
+      recent: "son 30 günde gönderildiği için firmaya e-posta gitmedi",
+      nobody: "firma sahibine ulaşılacak e-posta yoktu",
+    },
   };
-  return ["assign", "tag", "task", "email"].flatMap((k) => {
+  return ["assign", "tag", "task", "email", "firm_email"].flatMap((k) => {
     const v = results[k];
     if (v === undefined) return [];
     if (k === "email")

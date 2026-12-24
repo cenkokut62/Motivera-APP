@@ -53,6 +53,7 @@ export const AUDIT_TABLES: Record<string, string> = {
   tenant_notes: "Firma hakkında ekip içi not",
   auto_assign_settings: "Otomatik sorumlu atama",
   automation_rules: "Otomasyon kuralı",
+  firm_email_templates: "Firma e-posta şablonu",
   tenant_profiles: "Firma profili",
   tenant_members: "Panel yetkilisi",
   owner_transfers: "Firma sahipliği devir isteği",

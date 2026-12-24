@@ -94,6 +94,19 @@ describe("outbox delivery", () => {
     expect(await deliver(mail, deps)).toMatchObject({ error: "no_rule", final: true });
   });
 
+  it("sends what HQ wrote to the firm, with the way to its panel", async () => {
+    const sendMail = vi.fn(async () => undefined);
+    const deps = { sendMail, sendSms: null, panelUrl: "https://p.test", hqUrl: "https://hq.test" };
+    const mail = { ...row, template: "firm_message" };
+    const message = { subject: "Kurulumunuz", body: "Merhaba Selin" };
+    expect(await deliver({ ...mail, message }, deps)).toEqual({ ok: true });
+    expect(sendMail).toHaveBeenCalledWith("selin@kayatekstil.com.tr", "firm_message", {
+      ...message,
+      panelUrl: `https://p.test/${row.tenantSlug}/`,
+    });
+    expect(await deliver(mail, deps)).toMatchObject({ error: "no_message", final: true });
+  });
+
   it("links a ticket in HQ for the team and in the panel for the firm", async () => {
     const calls: unknown[][] = [];
     const sendMail = async (...a: unknown[]) => void calls.push(a);

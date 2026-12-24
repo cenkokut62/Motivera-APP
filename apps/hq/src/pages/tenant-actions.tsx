@@ -9,6 +9,7 @@ import {
   Headphones,
   House,
   LockKeyholeOpen,
+  Mail,
   MessageSquareText,
   ShieldCheck,
   SlidersHorizontal,
@@ -60,6 +61,7 @@ interface TimelineEvent {
     | "billing"
     | "assigned"
     | "automation"
+    | "mail"
     | "visit"
     | "note"
     | "task"
@@ -120,6 +122,7 @@ const KIND: Record<TimelineEvent["kind"], { title: string; icon: AnimatedIcon }>
   billing: { title: "Abonelik değişti", icon: CreditCard },
   assigned: { title: "HQ sorumlusu atandı", icon: UserRound },
   automation: { title: "Otomasyon kuralı çalıştı", icon: Zap },
+  mail: { title: "Firma sahibine e-posta", icon: Mail },
   visit: { title: "Motivera firmanın paneline girdi", icon: LockKeyholeOpen },
   note: { title: "Ekip içi not", icon: MessageSquareText },
   task: { title: "Takip görevi tamamlandı", icon: CalendarCheck },
@@ -158,7 +161,7 @@ export function TenantTimeline({ tenant }: { tenant: Tenant }) {
     <Block
       title="Zaman çizelgesi"
       icon={FileClock}
-      note="Durum ve abonelik değişiklikleri, destek kayıtları, panel girişleri, notlar ve görevler. Son 200 olay."
+      note="Durum ve abonelik değişiklikleri, destek kayıtları, e-postalar, panel girişleri, notlar ve görevler. Son 200 olay."
       bodyClassName={blockBodyClass}
       action={
         kinds.length > 2 && (

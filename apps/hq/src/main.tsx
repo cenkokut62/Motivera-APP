@@ -6,6 +6,7 @@ import { Navigate, RouterProvider, createBrowserRouter } from "react-router";
 import { AutomationEditorPage } from "./pages/automation-editor";
 import { AutomationsPage } from "./pages/automations";
 import { AcceptInvitePage, ResetPasswordPage } from "./pages/email-link";
+import { FirmEmailTemplatesPage } from "./pages/firm-email-templates";
 import { HqAuditPage } from "./pages/hq-audit";
 import { HqLayout } from "./pages/layout";
 import { ForgotPasswordPage, LoginPage } from "./pages/login";
@@ -43,6 +44,7 @@ const router = createBrowserRouter([
       { path: "destek/:ticketId", element: <SupportPage /> },
       { path: "otomasyon", element: <AutomationsPage /> },
       { path: "otomasyon/:ruleId", element: <AutomationEditorPage /> },
+      { path: "eposta-sablonlari", element: <FirmEmailTemplatesPage /> },
       { path: "paketler", element: <PlansPage /> },
       { path: "paketler/:planId", element: <PlanEditorPage /> },
       { path: "mobil", element: <MobilePage /> },

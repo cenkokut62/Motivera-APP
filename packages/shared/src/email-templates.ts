@@ -535,6 +535,27 @@ Merhaba, {{reason}}. Bu e-posta "{{ruleName}}" otomasyon kuralı çalıştığı
 
 Firmayı aç: {{actionUrl}}`,
   } satisfies EmailTemplate<"tenantName" | "reason" | "ruleName" | "actionUrl">,
+  firm_message: {
+    name: "Firmaya HQ e-postası",
+    description:
+      "HQ ekibinin yazdığı, kurulum hatırlatması ya da otomasyon kuralı olarak firma sahibine giden e-posta.",
+    placeholders: {
+      subject: { label: "Konu", example: "Kurulumunuzu birlikte tamamlayalım" },
+      body: { label: "Metin", example: "Merhaba Selin, kurulumunuzda birkaç adım kaldı." },
+      panelUrl: { label: "Firmanın paneli", example: "https://panel.motivera.app/ege-gida/" },
+    },
+    subject: "{{subject}}",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:16px;line-height:1.6;color:#06123C">{{body}}</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{panelUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Panele git</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu adrese gelen yanıtlar okunmaz. Bize panelinizdeki Destek sayfasından yazabilirsiniz.</td></tr>`),
+    text: `{{body}}
+
+Panele git: {{panelUrl}}
+
+Bu adrese gelen yanıtlar okunmaz. Bize panelinizdeki Destek sayfasından yazabilirsiniz.`,
+  } satisfies EmailTemplate<"subject" | "body" | "panelUrl">,
 } as const;
 
 export type EmailTemplateKey = keyof typeof EMAIL_TEMPLATES;
@@ -543,9 +564,10 @@ export type EmailVars<K extends EmailTemplateKey> = Record<
   string
 >;
 
-const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const escapeHtml = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`).replace(/\n/g, "<br>");
 
-/** Replaces {{name}} with the value; HTML-escaped in the html part. Unknown names throw. */
+/** Replaces {{name}} with the value; HTML-escaped in the html part, where line breaks are kept. Unknown names throw. */
 export function renderEmail<K extends EmailTemplateKey>(key: K, vars: EmailVars<K>) {
   const t: EmailTemplate = EMAIL_TEMPLATES[key];
   const fill = (src: string, esc: (s: string) => string) =>

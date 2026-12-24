@@ -42,6 +42,7 @@ import {
   Eye,
   ListFilter,
   Mail,
+  Send,
   Tag,
   Trash2,
   UserRound,
@@ -181,7 +182,7 @@ function Editor({
     navigate("/otomasyon");
   }
 
-  const { assign, tag, task, email } = rule.actions;
+  const { assign, tag, task, email, firm_email: letter } = rule.actions;
   const firmOwner = "Firmanın HQ sorumlusu";
   return (
     <Page
@@ -314,7 +315,7 @@ function Editor({
 
           <Block
             title="Ne yapılsın"
-            note="Birini ya da birkaçını açın. Firmaya hiçbir şey gönderilmez, işlemler ekibiniz içindir."
+            note="Birini ya da birkaçını açın. Firma sahibine e-posta dışındaki işlemleri firma görmez."
             icon={CalendarCheck}
           >
             {errors.actions && (
@@ -473,6 +474,41 @@ function Editor({
                     </p>
                   )}
                 </fieldset>
+              )}
+            </Action>
+            <Action
+              icon={Send}
+              title="Firma sahibine e-posta gönder"
+              about="Kural aynı firmaya 30 günde en çok bir kez gönderir."
+              on={letter !== undefined}
+              onToggle={(on) =>
+                action({ firm_email: on ? (data.letters[0]?.id ?? "") : undefined })
+              }
+            >
+              {data.letters.length === 0 ? (
+                <p className="text-sm text-foreground-muted">
+                  Henüz şablon yok. Önce E-posta şablonları sayfasından bir şablon ekleyin.
+                </p>
+              ) : (
+                <Field label="Gönderilecek şablon" error={errors["actions.firm_email"]}>
+                  {(p) => (
+                    <Select
+                      value={letter ?? ""}
+                      onValueChange={(firm_email) => action({ firm_email })}
+                    >
+                      <SelectTrigger {...p} className="w-full">
+                        <SelectValue placeholder="Şablon seçin" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {data.letters.map((l) => (
+                          <SelectItem key={l.id} value={l.id}>
+                            {l.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                </Field>
               )}
             </Action>
           </Block>
