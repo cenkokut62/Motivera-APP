@@ -8,6 +8,7 @@ import type { LifecycleBackend, TenantNotice } from "./routes/cron";
 import type { PlanRow, PlansBackend } from "./routes/hq-plans";
 import type { ApprovalLinkBackend } from "./routes/approval-link";
 import type { OutboxBackend } from "./routes/outbox";
+import type { HqBillingBackend } from "./routes/hq-billing";
 import type { HqPermissionCheck } from "./routes/hq-sms";
 import type { HqStaffBackend } from "./routes/hq-staff";
 import type { MobileBackend } from "./routes/mobile";
@@ -555,6 +556,50 @@ export function createSupabaseBillingBackend(url: string, secretKey: string): Bi
       }
       if (error) throw error;
       return data as boolean;
+    },
+  };
+}
+
+export function createSupabaseHqBillingBackend(
+  url: string,
+  publishableKey: string,
+  secretKey: string,
+): HqBillingBackend {
+  const opts = { auth: { persistSession: false, autoRefreshToken: false } };
+  const admin = createClient(url, secretKey, opts);
+
+  return {
+    async card(tenantId) {
+      const { data, error } = await admin
+        .rpc("card_subscriptions", { p_tenant_id: tenantId })
+        .single();
+      if (error) throw error;
+      const r = data as {
+        ids: string[];
+        current_id: string | null;
+        status: string | null;
+        canceling: boolean | null;
+      };
+      return {
+        ids: r.ids,
+        currentId: r.current_id,
+        status: r.status,
+        canceling: r.canceling ?? false,
+      };
+    },
+
+    async logEnd(accessToken, tenantId, end, reason) {
+      // Runs as the caller: the timeline names who did it.
+      const asUser = createClient(url, publishableKey, {
+        ...opts,
+        global: { headers: { Authorization: `Bearer ${accessToken}` } },
+      });
+      const { error } = await asUser.rpc("hq_log_card_end", {
+        p_tenant_id: tenantId,
+        p_end: end,
+        p_reason: reason,
+      });
+      if (error) throw error;
     },
   };
 }

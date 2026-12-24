@@ -1,7 +1,7 @@
 import { checkoutSchema, tenantSlugSchema } from "@motivera/shared";
 import { Hono } from "hono";
 import { clientIp } from "../client-ip";
-import type { Polar } from "../polar";
+import type { Polar, PolarSubscriptionData } from "../polar";
 import { verifyWebhook } from "../webhook-signature";
 
 export interface PolarSubscription {
@@ -97,21 +97,25 @@ export function billingRoutes(
   return app;
 }
 
-type PolarEvent = {
-  type?: string;
-  data?: {
-    id?: string;
-    status?: string;
-    product_id?: string;
-    seats?: number | null;
-    current_period_end?: string | null;
-    cancel_at_period_end?: boolean;
-    modified_at?: string | null;
-    created_at?: string;
-    metadata?: Record<string, unknown>;
-    customer?: { external_id?: string | null };
+type PolarEvent = { type?: string; data?: PolarSubscriptionData };
+
+/** The row a tenant's subscription becomes; null when Polar's object lacks what we need. */
+export function subscriptionOf(
+  tenantId: string | undefined,
+  d: PolarSubscriptionData,
+): PolarSubscription | null {
+  if (!tenantId || !d.id || !d.status || !d.product_id) return null;
+  return {
+    tenantId,
+    subscriptionId: d.id,
+    productId: d.product_id,
+    seats: d.seats ?? null,
+    status: d.status,
+    currentPeriodEnd: d.current_period_end ?? null,
+    cancelAtPeriodEnd: d.cancel_at_period_end ?? false,
+    modifiedAt: d.modified_at ?? d.created_at ?? new Date().toISOString(),
   };
-};
+}
 
 /** POST /v1/webhooks/polar: signed (Standard Webhooks). Subscription events update the tenant. */
 export function polarWebhookRoutes(
@@ -141,20 +145,12 @@ export function polarWebhookRoutes(
     if (!event.type?.startsWith("subscription.") || !d) return c.body(null, 202);
     const tenantId =
       (d.metadata?.tenant_id as string | undefined) ?? d.customer?.external_id ?? undefined;
-    if (!tenantId || !d.id || !d.status || !d.product_id) {
+    const subscription = subscriptionOf(tenantId, d);
+    if (!subscription) {
       console.warn("polar webhook: subscription without tenant", event.type);
       return c.body(null, 202);
     }
-    await backend.applySubscription({
-      tenantId,
-      subscriptionId: d.id,
-      productId: d.product_id,
-      seats: d.seats ?? null,
-      status: d.status,
-      currentPeriodEnd: d.current_period_end ?? null,
-      cancelAtPeriodEnd: d.cancel_at_period_end ?? false,
-      modifiedAt: d.modified_at ?? d.created_at ?? new Date().toISOString(),
-    });
+    await backend.applySubscription(subscription);
     return c.body(null, 202);
   });
 
