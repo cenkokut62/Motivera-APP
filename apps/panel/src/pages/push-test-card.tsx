@@ -17,7 +17,7 @@ interface LastPush {
 }
 
 const STATUS: Record<string, string> = {
-  pending: "Gönderim bekliyor (dakikada bir gönderilir)",
+  pending: "Gönderim bekliyor",
   sent: "Gönderildi",
   failed: "Gönderilemedi",
 };
@@ -49,7 +49,7 @@ export function PushTestCard() {
     setBusy(false);
     if (error) return toast.error(error.message);
     toast.success("Deneme bildirimi gönderildi", {
-      description: "Telefonda 1–2 dakika içinde görünür.",
+      description: "Telefonda birkaç saniye içinde görünür.",
     });
     load();
   }

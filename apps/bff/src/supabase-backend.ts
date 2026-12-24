@@ -1103,6 +1103,7 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
           kind: string;
           data: {
             decision?: string;
+            own?: boolean;
             announcement_id?: string;
             celebration?: string;
             task_id?: string;
@@ -1117,6 +1118,8 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
         id: r.id,
         kind: r.kind,
         decision: r.data?.decision,
+        // The database marks only the person's own request.
+        own: r.data?.own ?? false,
         announcementId: r.data?.announcement_id,
         celebration: r.data?.celebration,
         taskId: r.data?.task_id,
@@ -1126,6 +1129,15 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
         runId: r.run_id,
         flowName: r.flow_name,
       }));
+    },
+    async finishPushes(ids) {
+      const { error } = await admin.rpc("finish_pushes", { p_ids: ids });
+      if (error) throw error;
+    },
+    async pushKeyOk(key) {
+      const { data, error } = await admin.rpc("push_key_ok", { p_key: key });
+      if (error) throw error;
+      return data === true;
     },
     async ran(result) {
       const { error } = await admin.rpc("worker_ran", { p_name: "outbox", p_result: result });

@@ -167,6 +167,8 @@ describe("outbox cron", () => {
     finish: vi.fn(async () => undefined),
     link: vi.fn(async () => null),
     claimPush: vi.fn(async () => []),
+    finishPushes: vi.fn(async () => undefined),
+    pushKeyOk: vi.fn(async () => false),
     dropToken: vi.fn(async () => undefined),
     ran: vi.fn(async () => Promise.reject(new Error("no such function"))),
   });

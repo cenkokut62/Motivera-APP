@@ -1,7 +1,7 @@
 import { AUTOMATION_EVENTS, type AutomationEvent } from "@motivera/shared";
 import { Hono } from "hono";
 import type { SendMail } from "../mail";
-import { type SendPush, pushText } from "../push";
+import { PUSH_BATCH, type PushMessage, type SendPush, pushText, sendAll } from "../push";
 import type { SendSms } from "../sms";
 import { sameSecret } from "./cron";
 
@@ -39,6 +39,10 @@ export interface OutboxBackend {
   link(id: string): Promise<string | null>;
   /** Due pushes (claim_push), leased like claim. */
   claimPush(limit: number): Promise<PushRow[]>;
+  /** Marks a batch of pushes as sent (finish_pushes). */
+  finishPushes(ids: string[]): Promise<void>;
+  /** Whether the database made this call (push_key_ok). */
+  pushKeyOk(key: string): Promise<boolean>;
   /** Tells HQ "Sistem izleme" that a run finished (worker_ran). */
   ran(result: object): Promise<void>;
   /** The push service said the device token is dead. */
@@ -49,6 +53,7 @@ export interface PushRow {
   id: string;
   kind: string;
   decision?: string;
+  own?: boolean;
   announcementId?: string;
   celebration?: string;
   taskId?: string;
@@ -59,18 +64,23 @@ export interface PushRow {
   flowName: string | null;
 }
 
-/** Sends one push row to all of the person's devices; dead tokens are dropped. */
-export async function deliverPush(
-  row: PushRow,
+/** Sends push rows to all devices of their people, batched; dead tokens are dropped. One answer per row, in order. */
+export async function deliverPushes(
+  rows: PushRow[],
   deps: { sendPush: SendPush | null; dropToken: (t: string) => Promise<void> },
-): Promise<Delivery> {
-  const text = pushText(row.kind, row.flowName ?? "Talep", { decision: row.decision });
-  if (!text) return { ok: false, error: "unknown_kind", final: true };
-  if (row.tokens.length === 0) return { ok: true };
-  if (!deps.sendPush) return { ok: false, error: "push_off", final: false };
-  try {
-    const results = await deps.sendPush(
-      row.tokens.map((to) => ({
+): Promise<Delivery[]> {
+  const messages: PushMessage[] = [];
+  const plan = rows.map((row): Delivery | { from: number; to: number } => {
+    const text = pushText(row.kind, row.flowName ?? "Talep", {
+      decision: row.decision,
+      own: row.own,
+    });
+    if (!text) return { ok: false, error: "unknown_kind", final: true };
+    if (row.tokens.length === 0) return { ok: true };
+    if (!deps.sendPush) return { ok: false, error: "push_off", final: false };
+    const from = messages.length;
+    for (const to of row.tokens)
+      messages.push({
         to,
         title: text[0],
         body: text[1],
@@ -86,14 +96,60 @@ export async function deliverPush(
           ...(row.celebration ? { celebration: row.celebration } : {}),
           ...(row.taskId ? { taskId: row.taskId } : {}),
         },
-      })),
-    );
-    for (const [i, r] of results.entries()) if (r === "dead") await deps.dropToken(row.tokens[i]!);
-    const bad = results.find((r) => r !== "ok" && r !== "dead");
+      });
+    return { from, to: messages.length };
+  });
+  const results = deps.sendPush ? await sendAll(deps.sendPush, messages) : [];
+  for (const [i, r] of results.entries())
+    // A token left behind is only tried again next time.
+    if (r === "dead") await deps.dropToken(messages[i]!.to).catch(() => undefined);
+  return plan.map((p) => {
+    if ("ok" in p) return p;
+    const bad = results.slice(p.from, p.to).find((r) => r !== "ok" && r !== "dead");
     return bad ? { ok: false, error: bad.slice(0, 100), final: false } : { ok: true };
-  } catch (err) {
-    return { ok: false, error: (err as Error).message.slice(0, 100), final: false };
-  }
+  });
+}
+
+/** How long one run keeps emptying the push queue; the next call or the cron goes on. */
+const DRAIN_MS = 45_000;
+
+/**
+ * Empties the push queue. One run at a time in this process: a call during a run makes it look once more, so a row
+ * written after the last claim does not wait for the cron. claim_push keeps other processes off the same rows.
+ */
+export function pushDrain(backend: OutboxBackend, sendPush: SendPush | null) {
+  let running: Promise<{ sent: number; failed: number }> | null = null;
+  let again = false;
+  const run = async () => {
+    const total = { sent: 0, failed: 0 };
+    const until = Date.now() + DRAIN_MS;
+    try {
+      let more: boolean;
+      do {
+        again = false;
+        const rows = await backend.claimPush(PUSH_BATCH);
+        const done = await deliverPushes(rows, { sendPush, dropToken: backend.dropToken });
+        const sent = rows.filter((_, i) => done[i]!.ok).map((r) => r.id);
+        if (sent.length) await backend.finishPushes(sent);
+        for (const [i, d] of done.entries()) {
+          if (d.ok) continue;
+          console.error("push failed", rows[i]!.kind, d.error);
+          await backend.finish(rows[i]!.id, d.error, d.final);
+        }
+        total.sent += sent.length;
+        total.failed += rows.length - sent.length;
+        more = rows.length === PUSH_BATCH;
+      } while ((more || again) && Date.now() < until);
+      return total;
+    } finally {
+      running = null;
+    }
+  };
+  return () => {
+    if (running) again = true;
+    else running = run();
+    return running!;
+  };
 }
 
 /** Page each flow message opens in the panel. */
@@ -219,7 +275,10 @@ export async function deliver(
   }
 }
 
-/** POST /v1/cron/outbox: called every minute by a Hostinger cron job (bearer: CRON_SECRET). */
+/**
+ * POST /v1/cron/outbox: called every minute by a Hostinger cron job (bearer: CRON_SECRET).
+ * POST /v1/cron/push: called by the database as soon as a push is queued (bearer: its own key, in Vault).
+ */
 export function outboxRoutes(
   secret: string | undefined,
   backend: OutboxBackend | null,
@@ -231,10 +290,23 @@ export function outboxRoutes(
   sendPush: SendPush | null = null,
 ) {
   const app = new Hono();
+  const drain = backend && pushDrain(backend, sendPush);
+  app.post("/push", async (c) => {
+    if (!backend || !drain) return c.json({ error: "unavailable" }, 503);
+    const key = c.req.header("authorization")?.replace(/^Bearer /, "") ?? "";
+    if (!/^[0-9a-f]{64}$/.test(key) || !(await backend.pushKeyOk(key)))
+      return c.json({ error: "unauthorized" }, 401);
+    // Answered at once: the database does not wait for the sending.
+    drain().catch((err: Error) => console.error("push run failed", err.message));
+    return c.json({ ok: true }, 202);
+  });
   app.post("/outbox", async (c) => {
     if (!secret || !backend) return c.json({ error: "unavailable" }, 503);
     if (!sameSecret(c.req.header("authorization")?.replace(/^Bearer /, ""), secret))
       return c.json({ error: "unauthorized" }, 401);
+    // The fallback for pushes the database could not announce. Beside the mails, so neither waits for the other.
+    const pushes = drain!();
+    pushes.catch(() => undefined); // awaited below
     let sent = 0;
     let failed = 0;
     for (const row of await backend.claim(25)) {
@@ -255,17 +327,9 @@ export function outboxRoutes(
         await backend.finish(row.id, d.error, d.final);
       }
     }
-    for (const row of await backend.claimPush(25)) {
-      const d = await deliverPush(row, { sendPush, dropToken: backend.dropToken });
-      if (d.ok) {
-        sent++;
-        await backend.finish(row.id);
-      } else {
-        failed++;
-        console.error("cron outbox: push failed", row.kind, d.error);
-        await backend.finish(row.id, d.error, d.final);
-      }
-    }
+    const p = await pushes;
+    sent += p.sent;
+    failed += p.failed;
     // Monitoring only. Silent: a lost report already shows in HQ as a late job.
     await backend.ran({ sent, failed }).catch(() => undefined);
     return c.json({ sent, failed });

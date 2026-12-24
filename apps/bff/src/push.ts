@@ -19,7 +19,7 @@ export function createPusher(accessToken: string | undefined, enabled = true): S
         accept: "application/json",
         ...(accessToken ? { authorization: `Bearer ${accessToken}` } : {}),
       },
-      body: JSON.stringify(messages.map((m) => ({ ...m, sound: "default" }))),
+      body: JSON.stringify(messages.map((m) => ({ ...m, sound: "default", priority: "high" }))),
     });
     // Never log tokens or texts (CLAUDE.md rule 10).
     if (!res.ok) throw new Error(`expo push: HTTP ${res.status}`);
@@ -36,19 +36,59 @@ export function createPusher(accessToken: string | undefined, enabled = true): S
   };
 }
 
+/** Expo takes at most 100 messages per request and 600 per second per project. */
+export const PUSH_BATCH = 100;
+const BATCH_MS = 200;
+
+/** Sends any number of messages in batches; one result per message, a failed batch as its error. */
+export async function sendAll(sendPush: SendPush, messages: PushMessage[]): Promise<string[]> {
+  const send = async (batch: PushMessage[]): Promise<string[]> => {
+    try {
+      return await sendPush(batch);
+    } catch (err) {
+      const error = (err as Error).message;
+      // Expo refuses a whole request for one bad message (e.g. a token of another project): halve it to spare the rest.
+      if (batch.length === 1 || !/HTTP 400$/.test(error)) return batch.map(() => error);
+      const half = batch.length >> 1;
+      return [...(await send(batch.slice(0, half))), ...(await send(batch.slice(half)))];
+    }
+  };
+  const results: string[] = [];
+  for (let i = 0; i < messages.length; i += PUSH_BATCH) {
+    if (i > 0) await new Promise((r) => setTimeout(r, BATCH_MS));
+    results.push(...(await send(messages.slice(i, i + PUSH_BATCH))));
+  }
+  return results;
+}
+
+interface TextData {
+  decision?: string;
+  /** flow_message: false when it is about somebody else's request. */
+  own?: boolean;
+}
+
 /** Lock-screen text per notification kind: the firm's flow name at most, never a person or a form value. */
-const TEXT: Record<string, (flow: string, d: { decision?: string }) => [string, string]> = {
+const TEXT: Record<string, (flow: string, d: TextData) => [string, string]> = {
   approval_requested: (f) => ["Onayınızı bekleyen talep", f],
   approval_reminder: (f) => ["Onay süreniz dolmak üzere", f],
-  approval_escalated: (f) => ["Size devredilen onay", f],
+  approval_escalated: (f) => [
+    "Onay size devredildi",
+    `${f}: önceki onaylayıcı süresinde karar vermedi`,
+  ],
   approval_decided: (f, d) => [
     d.decision === "approved" ? "Talebiniz onaylandı" : "Talebiniz reddedildi",
     f,
   ],
-  exception_offered: (f) => ["İstisna isteyebilirsiniz", f],
-  rules_rejected: (f) => ["Talebiniz şartlar nedeniyle reddedildi", f],
+  exception_offered: (f) => [
+    "Talebiniz şartlara uymuyor",
+    `${f}: istisna isteyebilir ya da vazgeçebilirsiniz`,
+  ],
+  rules_rejected: (f) => ["Talebiniz reddedildi", `${f}: şartlar sağlanmadı`],
   // The firm's own words may hold personal data: they are read in the app, not on the lock screen.
-  flow_message: (f) => ["Yeni bildiriminiz var", f],
+  flow_message: (f, d) => [
+    d.own === false ? "Bir taleple ilgili mesaj var" : "Talebinizle ilgili mesaj var",
+    `${f}: mesajı uygulamada okuyun`,
+  ],
   request_completed: (f) => ["Talebiniz tamamlandı", f],
   request_withdrawn: (f) => ["Onayınızı bekleyen talep geri çekildi", f],
   // Who it is stays out of the lock screen.
@@ -60,9 +100,9 @@ const TEXT: Record<string, (flow: string, d: { decision?: string }) => [string, 
   ],
   owner_declined: () => ["Sahiplik devri kabul edilmedi", "Firmanın sahibi sizsiniz"],
   owner_changed: () => ["Firma sahibi değişti", "Sahiplik devri tamamlandı"],
-  flow_failed: (f) => ["Bir akış durdu", f],
+  flow_failed: (f) => ["Bir akış durdu", `${f}: kontrol etmeniz gerekiyor`],
   announcement: (t) => ["Yeni duyuru", t],
-  document_expiring: (t) => ["Evrak geçerlilik süresi", t],
+  document_expiring: (t) => ["Evrakın geçerlilik süresini kontrol edin", t],
   document_reminder: (t) => ["Okumanız gereken evrak (hatırlatma)", t],
   checklist_task: (t) => ["Size yeni görev atandı", t],
   checklist_overdue: (t) => ["Geciken görevleriniz var", t],
@@ -88,6 +128,6 @@ const TEXT: Record<string, (flow: string, d: { decision?: string }) => [string, 
   test: () => ["Deneme bildirimi", "Motivera bildirimleri bu cihazda çalışıyor"],
 };
 
-export function pushText(kind: string, flowName: string, data: { decision?: string }) {
+export function pushText(kind: string, flowName: string, data: TextData) {
   return TEXT[kind]?.(flowName, data) ?? null;
 }

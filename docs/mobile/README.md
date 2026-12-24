@@ -314,7 +314,7 @@ Firma duyurusu (yayınla + okundu onayı). Tümü RPC; tablolara doğrudan eriş
 | `approval_reminder` | Onay süresi doluyor, hatırlatma | `flow_name`, `subject_name` |
 | `approval_escalated` | Onay süresinde karar verilmedi, üst onaylayıcıya geçti | `flow_name`, `subject_name` |
 | `approval_decided` | Talep sonuçlandı (talep edene, bir kez; ara onaylarda gitmez) | `decision` (`approved` ya da `rejected`), `auto` (süre dolunca sistem karar verdiyse `true`) |
-| `exception_offered` | Şartlar sağlanmadı, istisna isteyebilir ya da vazgeçebilir (`my_exceptions` listesini yenile) | `violations` (`[{id, label, detail}]`) |
+| `exception_offered` | Şartlar sağlanmadı, istisna isteyebilir ya da vazgeçebilir (`my_exceptions` listesini yenile) | `violations` (`[{id, label, detail}]`), `due_at` (son karar zamanı; 2026-12-25 öncesi satırlarda yoktur) |
 | `rules_rejected` | Şartlar sağlanmadığı için talep reddedildi | `violations`, süre dolduysa `expired: true` |
 | `flow_message` | Firmanın akışa koyduğu mesaj | `heading` (başlık), varsa `text` (mesaj), talep edenin kendisindeyse `own: true`; `subject_name` talep edendir |
 | `request_completed` | Talep onay ya da ret olmadan tamamlandı (talep edene) | `flow_name`, `subject_name` |
@@ -337,7 +337,7 @@ Mobil, giriş yaptıktan sonra Expo push anahtarını kaydeder, çıkışta sile
 | `register_push_token` | `p_token` (`ExponentPushToken[...]`), `p_platform` (`ios` ya da `android`) | Aynı anahtar başka hesapla gelirse o hesaba taşınır. Biçim yanlışsa `23514`. Giriş şart (`42501`). |
 | `remove_push_token` | `p_token` | Yalnızca kendi anahtarını siler. Çıkışta çağır. |
 
-Her uygulama içi bildirim (`notifications` satırı, türleri yukarıda) için kişinin anahtarı varsa bir push gönderilir (BFF, dakikada bir). Başlık bildirim türüne göre sunucuda yazılır; gövde yalnızca talep türünün adıdır, talep eden kişinin adı ya da form değeri kilit ekranına gitmez. `data` alanı: `{ kind, runId, tenantId, tenant }` (`tenantId` = firmanın kalıcı kimliği, `tenants.id`, uuid; `tenant` = firma slug'ı, değişebilir, yalnızca eski sürümler için); duyuruda ayrıca `announcementId`, kutlamada `celebration`, görev yorumunda `taskId`; uygulama dokunulunca ilgili ekrana (`approval_*` → Onay kutusu, `exception_offered` → İstisna teklifleri, `approval_decided`, `rules_rejected` → Taleplerim) gitmek için kullanır. Expo'nun "DeviceNotRegistered" dediği anahtarlar sunucuda silinir; uygulama her açılışta `register_push_token` çağırırsa kendini onarır. Bildirim izni verilmediyse anahtar kaydetme.
+Her uygulama içi bildirim (`notifications` satırı, türleri yukarıda) için kişinin anahtarı varsa bir push gönderilir. Push birkaç saniye içinde çıkar: veritabanı, satır yazılınca BFF'i çağırır; çağrı ulaşmazsa dakikalık yedek gönderir. Android'de `priority: "high"` ile gider. Başlık ve gövde bildirim türüne göre sunucuda yazılır; gövdede en çok talep türünün ya da kaydın adı ve sabit bir cümle bulunur. Kişi adı, tutar, şart ayrıntısı ya da form değeri kilit ekranına gitmez. `data` alanı: `{ kind, runId, tenantId, tenant }` (`tenantId` = firmanın kalıcı kimliği, `tenants.id`, uuid; `tenant` = firma slug'ı, değişebilir, yalnızca eski sürümler için); duyuruda ayrıca `announcementId`, kutlamada `celebration`, görev yorumunda `taskId`; uygulama dokunulunca ilgili ekrana (`approval_*` → Onay kutusu, `exception_offered` → İstisna teklifleri, `approval_decided`, `rules_rejected` → Taleplerim) gitmek için kullanır. Expo'nun "DeviceNotRegistered" dediği anahtarlar sunucuda silinir; uygulama her açılışta `register_push_token` çağırırsa kendini onarır. Bildirim izni verilmediyse anahtar kaydetme.
 
 
 
@@ -362,7 +362,7 @@ Diğer türler (başta `approval_requested`) kapatılamaz; ekranda "Onayınızı
 
 1. Telefonda giriş yap ve bildirim iznini ver; uygulama `register_push_token` çağırır.
 2. Web panelinde Profilim sayfasındaki "Mobil bildirim denemesi" kartını aç: cihaz listede görünmeli (platform ve son görülme). Görünmüyorsa kayıt çağrısı başarısız olmuştur.
-3. Uygulamayı arka plana al, kartta "Deneme bildirimi gönder"e bas. Push 1–2 dakika içinde gelmeli (BFF dakikada bir gönderir). Kart son bildirimin durumunu gösterir: "Gönderim bekliyor", "Gönderildi" ya da "Gönderilemedi" ve kısa hata kodu (`DeviceNotRegistered`, `InvalidCredentials`…).
+3. Uygulamayı arka plana al, kartta "Deneme bildirimi gönder"e bas. Push birkaç saniye içinde gelmeli (en geç 1–2 dakika: yedek gönderici dakikada bir çalışır). Kart son bildirimin durumunu gösterir: "Gönderim bekliyor", "Gönderildi" ya da "Gönderilemedi" ve kısa hata kodu (`DeviceNotRegistered`, `InvalidCredentials`…).
 4. Bildirime dokun: Bildirimler ekranı açılmalı (`kind = 'test'`, `data` içinde `runId` yoktur).
 5. Çıkış yap (`remove_push_token`), kartı yenile: cihaz listeden kalkmalı. Yeniden deneme bildirimi gönder: push gelmemeli ve kart "Kayıtlı cihaz yok" demeli.
 
@@ -378,6 +378,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-25** — Push hemen gönderilir ve toplu gider (yukarıda, "Push bildirimi"); `exception_offered`, `rules_rejected`, `approval_escalated`, `flow_message`, `flow_failed` ve `document_expiring` push metinleri değişti. `exception_offered` bildiriminin `data` alanına `due_at` eklendi. Geriye uyumlu.
 - **2026-12-25** — Sistem e-postalarının metni HQ'dan düzenlenebilir. Uçlar ve bağlantılar değişmedi, mobilde ek iş yok.
 - **2026-12-24** — Evrak panelde de yazılabilir; dosya yine PDF, uçlar ve alanlar değişmedi. Mobilde ek iş yok.
 - **2026-12-24** — Firma logosu: `my_tenant_logos` (yukarıda, "Veri modeli"). Panele giremeyen üyeler de logoyu okur. Geriye uyumlu, yeni uç.

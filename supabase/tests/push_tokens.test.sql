@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(12);
+select plan(13);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000031a0', 'pt-owner-a@example.invalid'),
@@ -84,6 +84,11 @@ create temp table pushed as select kind, data - 'tenant_id' as data, data ->> 't
 select is((select data from pushed where kind = 'checklist_comment'), '{"title": "Yeni yorum", "task_id": "t-1"}'::jsonb, 'a comment push carries the task');
 select is((select data from pushed where kind = 'announcement'), '{"title": "Toplantı", "announcement_id": "a-1"}'::jsonb, 'an announcement push carries the announcement');
 select is((select count(*)::int from pushed where tenant = pg_temp.tid('pt-test-a')::text), 2, 'every push carries the permanent id of the firm');
+
+insert into public.notifications (tenant_id, employee_id, kind, data) values
+  (pg_temp.tid('pt-test-a'), pg_temp.emp('ST'), 'flow_message', '{"heading": "Belge", "text": "Gizli", "own": true}');
+select is((select data - 'tenant_id' from public.claim_push(100) where tenant_slug = 'pt-test-a'), '{"own": true}'::jsonb,
+  'a message push says whose request it is about, not what the message says');
 
 select public.drop_push_token('ExponentPushToken[abcdefghij123]');
 select is((select count(*)::int from private.push_tokens where token = 'ExponentPushToken[abcdefghij123]'), 0, 'a dead token is dropped');
