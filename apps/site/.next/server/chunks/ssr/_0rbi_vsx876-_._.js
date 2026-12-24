@@ -65,7 +65,29 @@ ${a}
   </table>
 </body>
 </html>
-`;gv(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Girişiniz ge\xe7ici olarak kilitlendi</td></tr>
+`;gv(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">E-posta adresinizi doğrulayın</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Motivera hesabınızı a\xe7mak i\xe7in e-posta adresinizi doğrulayın. Doğruladıktan sonra firmanızın paneline giriş yapabilirsiniz.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">E-postamı doğrula</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz. Bağlantı tek kullanımlıktır ve 1 saat ge\xe7erlidir.</td></tr>`),gv(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Motivera'ya davet edildiniz</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Motivera paneline yetkili olarak davet edildiniz. Daveti kabul edip şifrenizi belirleyin.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Daveti kabul et</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu daveti beklemiyorsanız e-postayı yok sayabilirsiniz. Davet bağlantısı tek kullanımlıktır ve 1 saat ge\xe7erlidir; s\xfcresi dolarsa sizi davet eden kişiden daveti yeniden g\xf6ndermesini isteyin.</td></tr>`),gv(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Şifrenizi sıfırlayın</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Motivera hesabınız i\xe7in şifre sıfırlama isteği aldık. Yeni şifrenizi belirlemek i\xe7in aşağıdaki bağlantıyı kullanın.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Yeni şifre belirle</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz. Bağlantı tek kullanımlıktır ve 1 saat ge\xe7erlidir.</td></tr>`),gv(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Yeni e-posta adresinizi doğrulayın</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Motivera hesabınızın e-posta adresini {{newEmail}} olarak değiştirmek istediniz. Değişikliği tamamlamak i\xe7in doğrulayın.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Değişikliği onayla</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz. Bağlantı tek kullanımlıktır ve 1 saat ge\xe7erlidir.</td></tr>`),gv(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Şifreniz değiştirildi</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{email}} hesabınızın şifresi az \xf6nce değiştirildi.</td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu değişikliği siz yapmadıysanız hemen şifre sıfırlama yapın ve destek@motivera.app adresine yazın.</td></tr>`),gv(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Girişiniz ge\xe7ici olarak kilitlendi</td></tr>
         <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Hesabınıza art arda hatalı şifreyle giriş denendi. G\xfcvenliğiniz i\xe7in girişi {{lockedUntil}} saatine kadar durdurduk.</td></tr>
         <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Denemeleri siz yapmadıysanız şifrenizi değiştirmenizi \xf6neririz.</td></tr>
         <tr><td style="padding:24px 32px 0">
