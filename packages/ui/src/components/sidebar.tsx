@@ -160,7 +160,7 @@ const row =
   "flex w-full min-w-0 items-center overflow-hidden rounded-[0.6875rem] text-left text-sm focus-visible:-outline-offset-2 [&_svg]:shrink-0";
 const paint = (active: boolean) =>
   active
-    ? "bg-ink font-medium text-on-ink focus-visible:-outline-offset-4 focus-visible:outline-on-ink"
+    ? "bg-primary font-medium text-on-primary focus-visible:-outline-offset-4 focus-visible:outline-on-primary"
     : "hover:bg-foreground/[0.06] focus-visible:bg-foreground/[0.06] data-[state=open]:data-[slot=dropdown-menu-trigger]:bg-foreground/[0.06]";
 
 export function SidebarMenuButton({

@@ -169,7 +169,7 @@ export function Chips({
             className={cn(
               "rounded-full px-3 py-1.5 text-[0.8125rem] ring-1 ring-inset focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
               on
-                ? "bg-ink font-medium text-on-ink ring-ink"
+                ? "bg-primary font-medium text-on-primary ring-primary"
                 : "bg-background text-foreground ring-border-input hover:ring-border-strong/50",
             )}
           >

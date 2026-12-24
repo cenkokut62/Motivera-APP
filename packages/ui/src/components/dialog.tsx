@@ -24,6 +24,7 @@ export function DialogContent({
   title,
   description,
   footer,
+  aside,
   className,
   children,
   ...props
@@ -33,42 +34,53 @@ export function DialogContent({
   title: ReactNode;
   description?: ReactNode;
   footer?: ReactNode;
+  /** Drawing or live preview left of the form (MASTER §7); hidden on phones, so nothing only it says. */
+  aside?: ReactNode;
 }) {
   return (
     <D.Portal>
       <D.Overlay className={overlay} />
-      <D.Content className={cn(content, className)} {...props}>
-        <div className="flex items-start gap-3.5 px-6 pt-5">
-          {icon && <IconTile icon={icon} tone="accent" size="md" />}
-          <div className={cn("flex min-w-0 flex-1 flex-col gap-1", icon && "pt-0.5")}>
-            <D.Title className="font-heading text-lg leading-snug font-semibold tracking-[-0.01em]">
-              {title}
-            </D.Title>
-            {description ? (
-              <D.Description className="text-sm text-foreground-muted">{description}</D.Description>
-            ) : (
-              <D.Description className="sr-only">
-                {typeof title === "string" ? title : ""}
-              </D.Description>
-            )}
-          </div>
-          <D.Close asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Kapat"
-              className="-mt-1 -mr-2 text-foreground-muted"
-            >
-              <X />
-            </Button>
-          </D.Close>
-        </div>
-        <div className="flex flex-col gap-5 overflow-y-auto px-6 pt-4 pb-6">{children}</div>
-        {footer && (
-          <div className="flex flex-wrap justify-end gap-2 border-t border-border bg-surface px-6 py-3.5">
-            {footer}
+      <D.Content className={cn(content, aside && "sm:max-w-3xl sm:flex-row", className)} {...props}>
+        {aside && (
+          <div className="hidden w-68 shrink-0 flex-col justify-center gap-6 border-r border-border bg-surface p-6 sm:flex">
+            {aside}
           </div>
         )}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div className="flex items-start gap-3.5 px-6 pt-5">
+            {icon && <IconTile icon={icon} tone="accent" size="md" />}
+            <div className={cn("flex min-w-0 flex-1 flex-col gap-1", icon && "pt-0.5")}>
+              <D.Title className="font-heading text-lg leading-snug font-semibold tracking-[-0.01em]">
+                {title}
+              </D.Title>
+              {description ? (
+                <D.Description className="text-sm text-foreground-muted">
+                  {description}
+                </D.Description>
+              ) : (
+                <D.Description className="sr-only">
+                  {typeof title === "string" ? title : ""}
+                </D.Description>
+              )}
+            </div>
+            <D.Close asChild>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Kapat"
+                className="-mt-1 -mr-2 text-foreground-muted"
+              >
+                <X />
+              </Button>
+            </D.Close>
+          </div>
+          <div className="flex flex-col gap-5 overflow-y-auto px-6 pt-4 pb-6">{children}</div>
+          {footer && (
+            <div className="flex flex-wrap justify-end gap-2 border-t border-border bg-surface px-6 py-3.5">
+              {footer}
+            </div>
+          )}
+        </div>
       </D.Content>
     </D.Portal>
   );

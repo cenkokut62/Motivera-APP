@@ -19,7 +19,7 @@ import {
   Row,
   Rows,
 } from "@motivera/ui";
-import { ClipboardList, Plus, Archive, Layers, Send, Undo2 } from "@motivera/ui/icons";
+import { ClipboardList, Plus, Archive, Send, Undo2, Upload } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
@@ -34,6 +34,8 @@ import {
   printHandover,
   printLabels,
 } from "./assets-print";
+import { ImportDialog } from "./assets-import-dialog";
+import { ItemDialog } from "./assets-item-dialog";
 import { docPath } from "./documents";
 import { own } from "./payroll-section";
 
@@ -48,7 +50,7 @@ interface Mine {
   confirmed_at: string | null;
   note: string | null;
 }
-interface Item {
+export interface Item {
   id: string;
   tag: string;
   name: string;
@@ -161,6 +163,7 @@ export function AssetsPage() {
         manage && (
           <span className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={() => setImporting(true)}>
+              <Upload />
               Toplu ekle
             </Button>
             <Button
@@ -186,7 +189,11 @@ export function AssetsPage() {
         {mine === undefined ? (
           <p className="p-3 text-sm text-foreground-muted">Yükleniyor…</p>
         ) : mine.length === 0 ? (
-          <EmptyState title="Üzerinize zimmetli eşya yok" />
+          <EmptyState
+            illustration="assets"
+            title="Üzerinize zimmetli eşya yok"
+            description="Size bir eşya verildiğinde burada görünür, teslim aldığınızı buradan onaylarsınız."
+          />
         ) : (
           <Rows>
             {mine.map((m) => (
@@ -222,7 +229,23 @@ export function AssetsPage() {
           note="Firmanın eşyaları ve kimde oldukları"
         >
           {items.length === 0 ? (
-            <p className="p-3 text-sm text-foreground-muted">Henüz kalem eklenmedi.</p>
+            <EmptyState
+              illustration="import"
+              title="Henüz kalem eklenmedi"
+              description="Bilgisayar, telefon, araç gibi eşyaları tek tek ekleyin ya da hazır listenizi yükleyin."
+              action={
+                <span className="flex flex-wrap justify-center gap-2">
+                  <Button variant="secondary" onClick={() => setImporting(true)}>
+                    <Upload />
+                    Toplu ekle
+                  </Button>
+                  <Button onClick={() => setEditing({})}>
+                    <Plus />
+                    Yeni kalem
+                  </Button>
+                </span>
+              }
+            />
           ) : (
             <Rows>
               {items.map((a) => (
@@ -290,7 +313,7 @@ export function AssetsPage() {
       {editing && (
         <ItemDialog
           item={editing}
-          categories={[...new Set(items.map((a) => a.category).filter((c): c is string => !!c))]}
+          items={items}
           onClose={(saved) => {
             setEditing(null);
             if (saved) load();
@@ -299,6 +322,7 @@ export function AssetsPage() {
       )}
       {importing && (
         <ImportDialog
+          items={items}
           onClose={(done) => {
             setImporting(false);
             if (done) load();
@@ -449,118 +473,6 @@ function LabelsDialog({ items, onClose }: { items: Item[]; onClose: () => void }
   );
 }
 
-function ItemDialog({
-  item,
-  categories,
-  onClose,
-}: {
-  item: Partial<Item>;
-  categories: string[];
-  onClose: (saved: boolean) => void;
-}) {
-  const panel = usePanel();
-  const [tag, setTag] = useState(item.tag ?? "");
-  const [name, setName] = useState(item.name ?? "");
-  const [category, setCategory] = useState(item.category ?? "");
-  const [serial, setSerial] = useState(item.serial_no ?? "");
-  const [note, setNote] = useState(item.note ?? "");
-  const [busy, setBusy] = useState(false);
-
-  async function save() {
-    if (!tag.trim() || !name.trim()) return toast.error("Zimmet numarası ve ad gerekli");
-    setBusy(true);
-    const { error } = await supabase.rpc("save_asset", {
-      p_tenant_id: panel.tenantId,
-      p_id: item.id ?? null,
-      p_tag: tag,
-      p_name: name,
-      p_category: category,
-      p_serial_no: serial,
-      p_note: note,
-    });
-    setBusy(false);
-    if (error) return toast.error(error.message);
-    toast.success("Kalem kaydedildi");
-    onClose(true);
-  }
-
-  return (
-    <Dialog open onOpenChange={(o) => !o && onClose(false)}>
-      <DialogContent
-        icon={MODULE_ICONS.zimmet}
-        title={item.id ? "Kalemi düzenle" : "Yeni zimmet kalemi"}
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => onClose(false)}>
-              Vazgeç
-            </Button>
-            <Button onClick={() => void save()} disabled={busy}>
-              Kaydet
-            </Button>
-          </>
-        }
-      >
-        <form className="flex flex-col gap-3" onSubmit={own(save)}>
-          <Field label="Zimmet numarası">
-            {(p) => (
-              <Input {...p} value={tag} maxLength={40} onChange={(e) => setTag(e.target.value)} />
-            )}
-          </Field>
-          <Field label="Ad">
-            {(p) => (
-              <Input
-                {...p}
-                value={name}
-                maxLength={150}
-                onChange={(e) => setName(e.target.value)}
-              />
-            )}
-          </Field>
-          <Field label="Kategori (isteğe bağlı)">
-            {(p) => (
-              <>
-                <Input
-                  {...p}
-                  value={category}
-                  maxLength={60}
-                  list="asset-categories"
-                  placeholder="Bilgisayar, telefon, araç…"
-                  onChange={(e) => setCategory(e.target.value)}
-                />
-                <datalist id="asset-categories">
-                  {categories.map((c) => (
-                    <option key={c} value={c} />
-                  ))}
-                </datalist>
-              </>
-            )}
-          </Field>
-          <Field label="Seri numarası (isteğe bağlı)">
-            {(p) => (
-              <Input
-                {...p}
-                value={serial}
-                maxLength={80}
-                onChange={(e) => setSerial(e.target.value)}
-              />
-            )}
-          </Field>
-          <Field label="Not (isteğe bağlı)">
-            {(p) => (
-              <Input
-                {...p}
-                value={note}
-                maxLength={500}
-                onChange={(e) => setNote(e.target.value)}
-              />
-            )}
-          </Field>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 function AssignDialog({ item, onClose }: { item: Item; onClose: (done: boolean) => void }) {
   const panel = usePanel();
   const [people, setPeople] = useState<{ id: string; name: string }[]>([]);
@@ -692,91 +604,6 @@ function ReturnDialog({ item, onClose }: { item: Item; onClose: (done: boolean) 
             />
           )}
         </Field>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-/** One item per line: zimmet no; ad; kategori; seri no (the last two optional). Pasted from a spreadsheet works too (tab). */
-function ImportDialog({ onClose }: { onClose: (done: boolean) => void }) {
-  const panel = usePanel();
-  const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [errors, setErrors] = useState<string[]>([]);
-
-  async function run() {
-    const lines = text
-      .split("\n")
-      .map((l) => l.trim())
-      .filter(Boolean);
-    if (lines.length === 0) return;
-    if (lines.length > 200) return toast.error("Tek seferde en çok 200 satır eklenir");
-    setBusy(true);
-    const rows = lines.map((line) => {
-      const [tag = "", name = "", category = "", serial_no = ""] = line
-        .split(/[;\t]/)
-        .map((x) => x.trim());
-      return { tag, name, category, serial_no };
-    });
-    setBusy(true);
-    const { data, error } = await supabase.rpc("import_assets", {
-      p_tenant_id: panel.tenantId,
-      p_rows: rows,
-    });
-    setBusy(false);
-    if (error) return setErrors([error.message]);
-    toast.success(`${data as number} kalem eklendi`);
-    onClose(true);
-  }
-
-  async function readFile(file: File | undefined) {
-    if (!file) return;
-    if (file.size > 200_000) return toast.error("Dosya çok büyük");
-    setText(await file.text());
-  }
-
-  return (
-    <Dialog open onOpenChange={(o) => !o && onClose(false)}>
-      <DialogContent
-        icon={Layers}
-        title="Toplu kalem ekle"
-        description="Her satıra bir kalem: zimmet numarası; ad; kategori; seri no. Kategori ve seri no boş bırakılabilir. Tablodan kopyalayıp yapıştırabilir ya da CSV dosyası seçebilirsiniz. Bir satır hatalıysa hiçbiri eklenmez."
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => onClose(false)}>
-              Kapat
-            </Button>
-            <Button onClick={() => void run()} disabled={busy || !text.trim()}>
-              Ekle
-            </Button>
-          </>
-        }
-      >
-        <div className="flex flex-col gap-3">
-          <input
-            type="file"
-            accept=".csv,.txt,text/csv,text/plain"
-            aria-label="CSV dosyası seç"
-            className="text-sm"
-            onChange={(e) => void readFile(e.target.files?.[0])}
-          />
-          <textarea
-            aria-label="Kalem listesi"
-            className="min-h-40 w-full rounded-md border border-border bg-background p-2 font-mono text-sm"
-            placeholder={
-              "Z-0101; Dizüstü bilgisayar; Bilgisayar; SN12345\nZ-0102; İş telefonu; Telefon;"
-            }
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
-          {errors.length > 0 && (
-            <ul className="text-sm text-danger">
-              {errors.map((e) => (
-                <li key={e}>{e}</li>
-              ))}
-            </ul>
-          )}
-        </div>
       </DialogContent>
     </Dialog>
   );

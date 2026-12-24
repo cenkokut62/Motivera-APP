@@ -207,9 +207,9 @@ export function SetupPanel({ panel, setup }: { panel: PanelState; setup: Setup }
                 className={cn(
                   "grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold tabular-nums",
                   s.done
-                    ? "bg-ink text-on-ink"
+                    ? "bg-primary text-on-primary"
                     : current
-                      ? "ring-2 ring-ink"
+                      ? "ring-2 ring-primary"
                       : "text-foreground-muted ring-1 ring-border-strong",
                 )}
               >
