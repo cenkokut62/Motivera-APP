@@ -98266,6 +98266,7 @@ var TEXT = {
   ],
   document_ack: (t) => ["Okuman\u0131z gereken evrak", t],
   policy_published: (t) => ["Y\xF6netmelik yay\u0131nland\u0131", t],
+  advance_paid: () => ["Avans\u0131n\u0131z \xF6dendi olarak i\u015Faretlendi", "Ayr\u0131nt\u0131 uygulamada"],
   asset_assigned: (t) => ["Size zimmet verildi", t],
   announcement_reminder: (t) => ["Duyuru hat\u0131rlatmas\u0131", t],
   // data.title carries the kind (birthday | hire | anniversary); texts hold no names.
