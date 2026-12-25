@@ -3,6 +3,7 @@ import { Alert, Button, Field, Input } from "@motivera/ui";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { fieldErrors, supabase } from "../lib/supabase";
+import { leakedPassword } from "../lib/breached";
 import { AuthLayout, linkClass } from "../lib/ui";
 
 // E-mail links land here with ?token_hash=… (supabase/templates); the token is spent only on a
@@ -45,6 +46,11 @@ function SetPasswordPage({ type }: { type: "recovery" | "invite" }) {
         return setAlert(EXPIRED);
       }
       setVerified(true);
+    }
+    const leaked = await leakedPassword(parsed.data.password);
+    if (leaked) {
+      setBusy(false);
+      return setErrors({ password: leaked });
     }
     const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
     setBusy(false);

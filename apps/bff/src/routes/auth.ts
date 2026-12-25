@@ -10,6 +10,7 @@ import {
   tenantSlugSchema,
 } from "@motivera/shared";
 import { type Context, Hono } from "hono";
+import { BREACHED_MESSAGE } from "../breached";
 import { clientIp } from "../client-ip";
 import type { SendMail } from "../mail";
 import { createRateLimiter } from "../rate-limit";
@@ -113,6 +114,7 @@ export function authRoutes(
   sendSms: SendSms | null = null,
   turnstileSecret?: string,
   invites: TenantInviteBackend | null = null,
+  breached?: (password: string) => Promise<boolean>,
 ) {
   const app = new Hono();
   const resendIpLimit = createRateLimiter(10, 60 * 60 * 1000, now);
@@ -214,6 +216,7 @@ export function authRoutes(
       invites,
       (c, input) => signInWithLock(c, input, `${panelUrl}/sifremi-unuttum`),
       now,
+      breached,
     ),
   );
 
@@ -331,6 +334,20 @@ export function authRoutes(
   app.post("/mobile/resend-code", smsCodeRoute(false));
   app.post("/mobile/forgot-password", smsCodeRoute(true));
 
+  // The reset page sets the password straight through Supabase and asks here first, so that the
+  // caller's address never reaches the leaked-password list.
+  app.post("/password-check", async (c) => {
+    if (!setPasswordLimit(clientIp((n) => c.req.header(n))))
+      return c.json({ error: "rate_limited" }, 429);
+    const body = (await c.req.json().catch(() => null)) as { password?: unknown } | null;
+    const password = body?.password;
+    if (typeof password !== "string" || !password || password.length > 72)
+      return c.json({ error: "validation" }, 400);
+    return (await breached?.(password))
+      ? c.json({ breached: true, message: BREACHED_MESSAGE })
+      : c.json({ breached: false });
+  });
+
   app.post("/set-password", async (c) => {
     if (!setPasswordLimit(clientIp((n) => c.req.header(n))))
       return c.json({ error: "rate_limited" }, 429);
@@ -341,6 +358,8 @@ export function authRoutes(
     }
     const userId = await backend!.ticketUser(sha256(parsed.data.ticket));
     if (!userId) return c.json({ error: "invalid_ticket" }, 400);
+    if (await breached?.(parsed.data.password))
+      return c.json(validationError([{ path: ["password"], message: BREACHED_MESSAGE }]), 400);
     if ((await backend!.setPassword(userId, parsed.data.password)) === "weak_password")
       return c.json(
         validationError([
@@ -363,6 +382,8 @@ export function authRoutes(
     const parsed = changePasswordSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
     const { currentPassword, password, turnstileToken } = parsed.data;
+    if (await breached?.(password))
+      return c.json(validationError([{ path: ["password"], message: BREACHED_MESSAGE }]), 400);
     const result = await signInWithLock(
       c,
       me.email

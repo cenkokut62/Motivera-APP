@@ -1,4 +1,5 @@
 import { serve } from "@hono/node-server";
+import { breachedPassword } from "./breached";
 import { createApp } from "./app";
 import { startErrorTracking } from "./error-tracking";
 import { createPusher } from "./push";
@@ -42,6 +43,7 @@ if (!env.TEMP_CODE_SECRET)
 if (!env.RESEND_API_KEY) console.warn("RESEND_API_KEY missing: login lock e-mails are not sent");
 
 const app = createApp({
+  breached: (password) => breachedPassword(password),
   signup: supabaseReady
     ? createSupabaseBackend(
         env.SUPABASE_URL!,

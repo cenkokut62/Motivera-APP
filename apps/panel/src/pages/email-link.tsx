@@ -2,6 +2,7 @@ import { newPasswordSchema } from "@motivera/shared";
 import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { supabase } from "../lib/supabase";
+import { leakedPassword } from "../lib/breached";
 import { useTenantName } from "../lib/tenant";
 import { Button, Input } from "@motivera/ui";
 import { AuthLayout, Field, FormAlert, linkClass } from "../lib/ui";
@@ -93,6 +94,11 @@ export function ResetPasswordPage() {
   async function save(next: string) {
     setAskCode(false);
     setBusy(true);
+    const leaked = await leakedPassword(next);
+    if (leaked) {
+      setBusy(false);
+      return setErrors({ password: leaked });
+    }
     const { error } = await supabase.auth.updateUser({ password: next });
     setBusy(false);
     if (error)
