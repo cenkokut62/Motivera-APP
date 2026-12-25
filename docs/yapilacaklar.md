@@ -74,11 +74,11 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 
 | Sıra | İş | Madde | Büyüklük | Durum |
 |---|---|---|---|---|
-| 4 | Personel kartı: tarihli geçmiş, akışta özel alanlar, sertifika dosyası, onaylı IBAN değişikliği | 6 | 3 PR | Hazır (IBAN 2. sıradan sonra) |
-| 5 | Anlık yenilenme, kurulum listesi ekleri, resmî tatil ekranı | 10, 11, 12 | 2 PR | Hazır |
-| 6 | Disiplin süreci | 7 | 2 PR | Hazır (2. sıradan sonra) |
-| 7 | Hazır şablonlar ve HQ'dan yönetimi | 8 | 2 PR | Hazır |
-| 8 | Uçtan uca testler, performans, güvenlik gözden geçirmesi | 13 | 2 PR | Hazır; ilk müşteriden önce |
+| 4 | Personel kartı: tarihli geçmiş, akışta özel alanlar, sertifika dosyası, onaylı IBAN değişikliği | 6 | 3 PR | Yapıldı (2026-12-25); tarihli geçmiş ve akışta özel alanlar önceden vardı |
+| 5 | Anlık yenilenme, kurulum listesi ekleri, resmî tatil ekranı | 10, 11, 12 | 2 PR | Yapıldı (2026-12-25) |
+| 6 | Disiplin süreci | 7 | 2 PR | Yapıldı (2026-12-25) |
+| 7 | Hazır şablonlar ve HQ'dan yönetimi | 8 | 2 PR | Yapıldı (2026-12-25), kalanı madde 8'de |
+| 8 | Uçtan uca testler, performans, güvenlik gözden geçirmesi | 13 | 2 PR | Kısmen (2026-12-25): yükleme küçültüldü, uçtan uca test yok |
 | - | Çoklu dil, Spechy, yedek SMS | 15-17 | - | Ertelendi (2026-12-25), aşağıda |
 
 **5. Sıra: kararı verilmiş, yapılmamış işler** (denetim 2026-12-25)
@@ -117,7 +117,7 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
    - Çalışanın IBAN talebi yapıldı (2026-12-25; tarayıcıda denenmedi, mobil ekran mobil ekipte; yalnızca firma genelinde yetkili olanlara bildirim gider).
    - Hesaplanan alanlar (kıdem, yaş, açık avans, yıllık avans sayısı) kart özetinde (2026-12-25; tarayıcıda görülmedi).
 7. **Disiplin süreci** (§10): yapıldı 2026-12-25 (tarayıcıda denenmedi). Kalan: kanuni süreler ve tebliğin geçerliliği için avukat görüşü (süre koda yazılmadı, İK girer); dosyaya belge eklenmiyor; çalışan savunmasını uygulamadan veremiyor; firma verisinin kopyasında dosyalar yok (yalnızca karttaki kayıtlar var).
-8. **Hazır şablonlar** (§8.4, §18): genel talep ve zimmet iadesi akışları, HQ "Hazır şablonlar" ekranı (ad, açıklama, sıra, gizleme, sektör) ve sektöre göre departman önerisi yapıldı (2026-12-25, tarayıcıda denenmedi). Kalan: HQ yeni şablon ekleyemiyor, akış adımlarını ve yönetmelik metnini düzenleyemiyor (migration ile); zimmet iadesi onayı zimmet kaydını kendiliğinden kapatmaz.
+8. **Hazır şablonlar** (§8.4, §18): genel talep ve zimmet iadesi akışları, HQ "Hazır şablonlar" ekranı (ad, açıklama, sıra, gizleme, sektör) ve sektöre göre departman önerisi yapıldı (2026-12-25; HQ ekranı örnek veriyle açıldı, firma tarafındaki öneri penceresi tarayıcıda denenmedi). Kalan: HQ yeni şablon ekleyemiyor, akış adımlarını ve yönetmelik metnini düzenleyemiyor (migration ile); zimmet iadesi onayı zimmet kaydını kendiliğinden kapatmaz.
 9. **HQ'dan firmalara sistem duyurusu ve değişiklik günlüğü** (§18): yapıldı 2026-12-25 (bkz. "HQ Firmalar" 5. madde).
 10. **Anlık yenilenme** (§2): yapıldı 2026-12-25. Organizasyon, personel ve HQ firma listeleri zaten anlıktı; Onay kutusu ve Taleplerim yeni bildirim gelince yenilenir (canlıda denenmedi). Kalan: aynı onayı bekleyen başka bir yetkili karar verince, diğerinin listesi yenilenmeden değişmez.
 11. **Kurulum listesi** (§14.2): işe giriş tarihi doğrulaması, çalışma takvimi ve ilk akış adımları eklendi (2026-12-25, canlıda görülmedi). Listeyi bitirmiş firmalarda yeni adımlar yeniden görünür; "kurulum yarım" hatırlatma otomasyonu onları da sayar. Sektöre göre departman önerisi §8.4 şablonlarıyla birlikte ele alınır.

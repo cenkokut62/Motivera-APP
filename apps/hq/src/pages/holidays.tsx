@@ -3,6 +3,7 @@ import {
   Badge,
   Block,
   Button,
+  Checkbox,
   ConfirmDialog,
   Field,
   Input,
@@ -169,7 +170,7 @@ function Year({
             )}
           </Field>
           <label className="flex min-h-10 items-center gap-2 text-sm">
-            <input type="checkbox" checked={half} onChange={(e) => setHalf(e.target.checked)} />
+            <Checkbox checked={half} onCheckedChange={(c) => setHalf(c === true)} />
             Yarım gün (13.00'e kadar)
           </label>
           <Button type="submit">Ekle</Button>

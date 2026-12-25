@@ -53,6 +53,7 @@ language sql stable security definer set search_path = ''
 as $$
   select e.* from public.employees e
   join public.tenants t on t.id = e.tenant_id and t.status in ('trial', 'active') and t.payroll_data_enabled
+    and private.tenant_has_feature(t.id, 'hr_payroll')
   where e.tenant_id = p_tenant_id and e.user_id = (select auth.uid()) and e.status <> 'left'
 $$;
 

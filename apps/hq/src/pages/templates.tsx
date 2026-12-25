@@ -4,6 +4,7 @@ import {
   Badge,
   Block,
   Button,
+  Checkbox,
   Dialog,
   DialogContent,
   Field,
@@ -19,7 +20,7 @@ import {
   blockBodyClass,
   toast,
 } from "@motivera/ui";
-import { FileText, Layers, Pencil, Zap } from "@motivera/ui/icons";
+import { Blocks, FileText, Pencil, Zap } from "@motivera/ui/icons";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
@@ -214,7 +215,7 @@ function TemplateDialog({
             )}
           </Field>
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={hidden} onChange={(e) => setHidden(e.target.checked)} />
+            <Checkbox checked={hidden} onCheckedChange={(c) => setHidden(c === true)} />
             Gizli (hiçbir firmaya sunulmaz)
           </label>
           <fieldset className="flex flex-col gap-2">
@@ -224,13 +225,10 @@ function TemplateDialog({
             <div className="grid gap-1.5 sm:grid-cols-2">
               {Object.entries(SECTORS).map(([k, v]) => (
                 <label key={k} className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={sectors.includes(k)}
-                    onChange={(e) =>
-                      setSectors(
-                        e.target.checked ? [...sectors, k] : sectors.filter((s) => s !== k),
-                      )
+                    onCheckedChange={(c) =>
+                      setSectors(c === true ? [...sectors, k] : sectors.filter((s) => s !== k))
                     }
                   />
                   {v}
@@ -262,7 +260,7 @@ function DepartmentLists({ saved, onSaved }: { saved: Departments; onSaved: () =
   return (
     <Block
       title="Departman önerileri"
-      icon={Layers}
+      icon={Blocks}
       note="Firma organizasyonunu kurarken kendi sektörünün listesini görür. Her satıra bir departman."
       bodyClassName={blockBodyClass}
     >

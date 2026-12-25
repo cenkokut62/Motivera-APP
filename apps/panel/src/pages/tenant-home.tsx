@@ -30,6 +30,7 @@ import {
   CreditCard,
   FileClock,
   Gavel,
+  OctagonAlert,
   Headphones,
   House,
   LayoutDashboard,
@@ -137,7 +138,7 @@ const NAV: NavEntry[] = [
   {
     to: "disiplin",
     label: FEATURE_PAGES.disiplin.label,
-    icon: <Gavel />,
+    icon: <OctagonAlert />,
     permission: "employees.discipline.view",
     group: "İnsan kaynakları",
   },
@@ -398,7 +399,9 @@ export function PanelFrame({
   const answers = (useContext(SupportContext)?.tickets ?? []).filter((t) => t.unread > 0).length;
   const visible = NAV.filter(
     (n) =>
-      !pageClosed(panel, n.to) &&
+      // IBAN requests are decided in Onay kutusu, also in a package without flows.
+      (!pageClosed(panel, n.to) ||
+        (n.to === "onaylar" && panel.permissions.has("employees.payroll.edit"))) &&
       (!n.permission || [n.permission].flat().some((k) => panel.permissions.has(k))) &&
       (!n.owner || panel.isOwner) &&
       !(supportMode && CLOSED_IN_SUPPORT.has(n.to)),

@@ -26,6 +26,7 @@ import {
   Smartphone,
   Users,
   Zap,
+  Blocks,
   CalendarDays,
 } from "@motivera/ui/icons";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
@@ -100,7 +101,7 @@ const NAV: {
   {
     to: "/sablonlar",
     label: "Hazır şablonlar",
-    icon: <Layers />,
+    icon: <Blocks />,
     permission: "hq.templates.manage",
     group: "Ürün",
   },

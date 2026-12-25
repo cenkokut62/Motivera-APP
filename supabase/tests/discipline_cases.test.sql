@@ -1,7 +1,7 @@
 -- The disciplinary process: order of the steps, who may act, penalty only when served. Live DB, rolled back.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(27);
 
 insert into auth.users (id, email) values ('00000000-0000-4000-a000-0000000034a0', 'dc-owner@example.invalid'),
   ('00000000-0000-4000-a000-0000000034a1', 'dc-staff@example.invalid'),
@@ -10,6 +10,7 @@ select create_tenant_with_owner('Deneme Maden', 'dc-test-a', '00000000-0000-4000
 select create_tenant_with_owner('Başka Maden', 'dc-test-b', '00000000-0000-4000-a000-0000000034b0');
 insert into public.tenant_members (tenant_id, user_id)
 select id, '00000000-0000-4000-a000-0000000034a1' from public.tenants where slug = 'dc-test-a';
+create function pg_temp.d() returns date language sql stable as $$ select (now() at time zone 'Europe/Istanbul')::date $$;
 create function pg_temp.tid() returns uuid language sql security definer as $$ select id from public.tenants where slug = 'dc-test-a' $$;
 insert into public.organizations (tenant_id, name) values (pg_temp.tid(), 'Merkez');
 insert into public.departments (organization_id, name) select id, 'Saha' from public.organizations where tenant_id = pg_temp.tid();
@@ -37,16 +38,16 @@ grant execute on all functions in schema pg_temp to public;
 
 set local role authenticated;
 select pg_temp.as_user('00000000-0000-4000-a000-0000000034a0');
-select lives_ok($$select public.open_discipline_case(pg_temp.emp('A1'), current_date, 'Baretsiz çalışma tutanağı')$$, 'a case opens');
-select throws_ok($$select public.open_discipline_case(pg_temp.emp('A2'), current_date, 'x')$$, '42501', null, 'not about oneself');
+select lives_ok($$select public.open_discipline_case(pg_temp.emp('A1'), pg_temp.d(), 'Baretsiz çalışma tutanağı')$$, 'a case opens');
+select throws_ok($$select public.open_discipline_case(pg_temp.emp('A2'), pg_temp.d(), 'x')$$, '42501', null, 'not about oneself');
 select is(pg_temp.penalties(), 0, 'an open case is no penalty');
 select throws_ok($$select pg_temp.step('decide', '{"text": "x"}')$$, '55000', null, 'no decision before the defence step');
-select lives_ok($$select pg_temp.step('request', jsonb_build_object('date', current_date + 3))$$, 'defence asked');
+select lives_ok($$select pg_temp.step('request', jsonb_build_object('date', pg_temp.d() + 3))$$, 'defence asked');
 select throws_ok($$select pg_temp.step('no_defence')$$, 'P0001', null, 'not given needs the deadline or a refusal');
-select lives_ok($$select pg_temp.step('defence', jsonb_build_object('text', 'Bareti unuttum', 'date', current_date))$$, 'defence recorded');
+select lives_ok($$select pg_temp.step('defence', jsonb_build_object('text', 'Bareti unuttum', 'date', pg_temp.d()))$$, 'defence recorded');
 select lives_ok($$select pg_temp.step('decide', '{"text": "Yazılı uyarı", "kind": "written_warning"}')$$, 'decided');
 select is(pg_temp.penalties(), 0, 'not a penalty before it is served');
-select lives_ok($$select pg_temp.step('serve', jsonb_build_object('date', current_date, 'method', 'hand'))$$, 'served');
+select lives_ok($$select pg_temp.step('serve', jsonb_build_object('date', pg_temp.d(), 'method', 'hand'))$$, 'served');
 select is(pg_temp.penalties(), 1, 'exactly one penalty');
 select throws_ok($$select pg_temp.step('cancel')$$, '55000', null, 'a served case stays');
 select is(public.discipline_case_text(pg_temp.cid()) ->> 'defence', 'Bareti unuttum', 'texts open for HR');
@@ -61,16 +62,39 @@ select throws_ok($$select pg_temp.step('cancel')$$, '42501', null, 'nor acts');
 
 -- A decision without a penalty adds no record.
 select pg_temp.as_user('00000000-0000-4000-a000-0000000034a0');
-select public.open_discipline_case(pg_temp.emp('A1'), current_date - 1, 'İkinci tutanak');
+select public.open_discipline_case(pg_temp.emp('A1'), pg_temp.d() - 1, 'İkinci tutanak');
 reset role;
 update private.discipline_cases set created_at = now() + interval '1 second' where tenant_id = pg_temp.tid() and status = 'open';
 set local role authenticated;
 select pg_temp.as_user('00000000-0000-4000-a000-0000000034a0');
-select pg_temp.step('request', jsonb_build_object('date', current_date));
+select pg_temp.step('request', jsonb_build_object('date', pg_temp.d()));
 select pg_temp.step('no_defence', '{"text": "Vermeyeceğini yazılı bildirdi"}');
 select pg_temp.step('decide', '{"text": "Ceza gerekmiyor"}');
-select lives_ok($$select pg_temp.step('serve', jsonb_build_object('date', current_date, 'method', 'hand'))$$, 'served without penalty');
+select lives_ok($$select pg_temp.step('serve', jsonb_build_object('date', pg_temp.d(), 'method', 'hand'))$$, 'served without penalty');
 select is(pg_temp.penalties(), 1, 'no record added');
+
+-- The subject holds every key and still cannot touch their own case; a viewer reads but takes no step.
+reset role;
+insert into private.discipline_cases (tenant_id, employee_id, incident_on, incident, created_at)
+values (pg_temp.tid(), pg_temp.emp('A2'), pg_temp.d(), private.seal(pg_temp.tid(), 'Sahibin dosyası'), now() + interval '2 seconds');
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-4000-a000-0000000034a0');
+select is((select count(*)::int from public.discipline_cases(pg_temp.tid()) where employee_id = pg_temp.emp('A2')), 0, 'not listed to its subject');
+select throws_ok($$select public.discipline_case_text(pg_temp.cid())$$, '42501', null, 'nor opened by them');
+select throws_ok($$select pg_temp.step('cancel')$$, '42501', null, 'nor moved by them');
+reset role;
+delete from private.discipline_cases where employee_id = pg_temp.emp('A2');
+insert into public.roles (id, tenant_id, name) values ('60000000-0000-4000-a000-0000000034a1', pg_temp.tid(), 'Disiplin izleyen');
+insert into public.role_permissions (tenant_id, role_id, permission_key) values
+  (pg_temp.tid(), '60000000-0000-4000-a000-0000000034a1', 'panel.access'),
+  (pg_temp.tid(), '60000000-0000-4000-a000-0000000034a1', 'employees.discipline.view');
+insert into public.role_assignments (tenant_id, user_id, role_id)
+values (pg_temp.tid(), '00000000-0000-4000-a000-0000000034a1', '60000000-0000-4000-a000-0000000034a1');
+update private.discipline_cases set employee_id = pg_temp.emp('A2') where tenant_id = pg_temp.tid();
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-4000-a000-0000000034a1');
+select isnt((select count(*)::int from public.discipline_cases(pg_temp.tid())), 0, 'a viewer lists');
+select throws_ok($$select pg_temp.step('cancel')$$, '42501', null, 'but takes no step');
 
 reset role;
 select is((select count(*)::int from public.audit_log where tenant_id = pg_temp.tid() and table_name = 'discipline_cases'
