@@ -269,6 +269,18 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
     ],
   ],
   [
+    "performance",
+    "performans",
+    [
+      ["period", "Dönem"],
+      ["employee_no", "Sicil"],
+      ["score", "Puan"],
+      ["reason", "Kalibrasyon gerekçesi"],
+      ["goals", "Hedefler"],
+      ["reviews", "Değerlendirmeler"],
+    ],
+  ],
+  [
     "positions",
     "pozisyonlar",
     [

@@ -31,6 +31,7 @@ import {
   CreditCard,
   FileClock,
   Gavel,
+  Activity,
   GraduationCap,
   MessageSquareText,
   OctagonAlert,
@@ -142,6 +143,12 @@ const NAV: NavEntry[] = [
     label: FEATURE_PAGES.disiplin.label,
     icon: <OctagonAlert />,
     permission: "employees.discipline.view",
+    group: "İnsan kaynakları",
+  },
+  {
+    to: "performans",
+    label: FEATURE_PAGES.performans.label,
+    icon: <Activity />,
     group: "İnsan kaynakları",
   },
   {

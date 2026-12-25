@@ -77,6 +77,11 @@ export const FEATURES = {
     label: "Çalışan anketi",
     description: "İsimsiz tavsiye anketi (eNPS): puan ve yorum, sonuçlar en az beş yanıtla açılır",
   },
+  performance: {
+    label: "Performans",
+    description:
+      "Dönem hedefleri, öz, yönetici ve 360 değerlendirme, ağırlıklı puan ve kalibrasyon",
+  },
 } as const satisfies Record<string, { label: string; description: string; needs?: string[] }>;
 
 export type FeatureKey = keyof typeof FEATURES;
@@ -96,6 +101,7 @@ export const PACKAGE_MODULES: { key: string; label: string; features: FeatureKey
       "hr_special",
       "training",
       "survey",
+      "performance",
     ],
   },
   { key: "flows", label: "Talep ve onay", features: ["flows"] },
@@ -147,6 +153,7 @@ export function permissionFeature(key: PermissionKey): FeatureKey | undefined {
   if (key.startsWith("advances.")) return "advance";
   if (key.startsWith("employees.training.")) return "training";
   if (key.startsWith("surveys.")) return "survey";
+  if (key.startsWith("performance.")) return "performance";
   if (key.startsWith("flows.") || key.startsWith("policies.")) return "flows";
   const single: Partial<Record<PermissionKey, FeatureKey>> = {
     "employees.fields.manage": "hr_fields",
@@ -183,6 +190,7 @@ export const FEATURE_PAGES = {
   takvim: { label: "Çalışma takvimi", feature: "leave" },
   egitimler: { label: "Eğitimler", feature: "training" },
   anketler: { label: "Anketler", feature: "survey" },
+  performans: { label: "Performans", feature: "performance" },
 } as const satisfies Record<string, { label: string; feature: FeatureKey }>;
 
 export const pageFeature = (page: string): FeatureKey | undefined =>
