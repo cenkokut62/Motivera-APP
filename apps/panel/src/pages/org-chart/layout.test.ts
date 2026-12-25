@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OrgData } from "../organization";
-import { layoutDepartments, layoutOrg, locationCode, staffing } from "./layout";
+import { departmentRows, layoutDepartments, locationCode, staffing } from "./layout";
 
 const pos = (
   id: string,
@@ -44,51 +44,6 @@ const data: OrgData = {
   customFields: [],
   filled: null,
 };
-
-describe("layoutOrg", () => {
-  const { nodes, edges } = layoutOrg(data, "o1");
-  const node = (id: string) => nodes.find((n) => n.id === id)!;
-
-  it("puts positions nobody reports to on the top row", () => {
-    expect(node("gm").parentId).toBeUndefined();
-    expect(node("gm").position.y).toBe(0);
-    expect(node("d:sat").position.y).toBeGreaterThan(node("gm").position.y + node("gm").height);
-  });
-
-  it("nests teams in departments and positions in teams, managers first", () => {
-    expect(node("sm").parentId).toBe("d:sat");
-    expect(node("t:bayi").parentId).toBe("d:sat");
-    expect(node("bs").parentId).toBe("t:bayi");
-    expect(node("bs").position.y).toBeLessThan(node("ss").position.y);
-    const team = node("t:bayi");
-    expect(node("ss").position.y + node("ss").height).toBeLessThanOrEqual(team.height);
-  });
-
-  it("lists every parent before its children", () => {
-    const index = new Map(nodes.map((n, i) => [n.id, i]));
-    for (const n of nodes)
-      if (n.parentId) expect(index.get(n.parentId)!).toBeLessThan(index.get(n.id)!);
-  });
-
-  it("shows only the chosen organization", () => {
-    expect(nodes.some((n) => n.id === "dp" || n.id === "d:lj")).toBe(false);
-    expect(layoutOrg(data, "o2").nodes.find((n) => n.id === "dp")!.position.y).toBe(0);
-  });
-
-  it("draws a rail inside a department and a curve from the top row", () => {
-    expect(edges.find((e) => e.target === "sm")).toMatchObject({ source: "gm", rail: false });
-    expect(edges.find((e) => e.target === "ss")).toMatchObject({ source: "bs", rail: true });
-  });
-
-  it("survives a cycle", () => {
-    const cyclic = {
-      ...data,
-      positions: [pos("a", "sat", "b"), pos("b", "sat", "a")],
-    };
-    const ids = layoutOrg(cyclic, "o1").nodes.map((n) => n.id);
-    expect(ids).toEqual(expect.arrayContaining(["a", "b"]));
-  });
-});
 
 describe("layoutDepartments", () => {
   const d = (id: string, parent_department_id: string | null = null, organization_id = "o1") => ({
@@ -139,5 +94,31 @@ describe("staffing", () => {
     expect(staffing(2, 2)).toEqual({ text: "2 / 2 kişi", over: false });
     expect(staffing(2, 3)).toEqual({ text: "3 / 2 kişi", over: true });
     expect(staffing(null, 5)).toEqual({ text: "5 kişi", over: false });
+  });
+});
+
+describe("departmentRows", () => {
+  const org = {
+    departments: [
+      { id: "top", name: "Yönetim", parent_department_id: null, manager_employee_id: null },
+      { id: "s", name: "Satış", parent_department_id: "top", manager_employee_id: "e1" },
+      { id: "f", name: "Finans", parent_department_id: "top", manager_employee_id: null },
+    ],
+    positions: [
+      { id: "gm", name: "Genel Müdür", department_id: "top", parent_position_id: null },
+      { id: "a", name: "Asistan", department_id: "s", parent_position_id: "m" },
+      { id: "m", name: "Müdür", department_id: "s", parent_position_id: "gm" },
+      { id: "x", name: "Analist", department_id: "s", parent_position_id: "fm" },
+      { id: "fm", name: "Finans Müdürü", department_id: "f", parent_position_id: "gm" },
+    ],
+    people: [{ id: "e1", name: "Selin Koç", position_id: "m" }],
+  } as unknown as OrgData;
+
+  it("lists the manager first, others under it, and names a line the tree does not show", () => {
+    expect(departmentRows(org, "s").map((r) => [r.position.id, r.depth, r.reportsTo])).toEqual([
+      ["m", 0, undefined],
+      ["a", 1, undefined],
+      ["x", 0, "Finans Müdürü"],
+    ]);
   });
 });
