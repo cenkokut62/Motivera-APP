@@ -2,6 +2,7 @@ import { contentProblem } from "@motivera/shared";
 import {
   Alert,
   Avatar,
+  AvatarStack,
   Button,
   ConfirmDialog,
   DropdownMenu,
@@ -412,6 +413,16 @@ export function ChatThread({
             </p>
           )}
         </div>
+        {!chat.direct && (
+          <AvatarStack
+            people={others.map((m) => ({
+              id: m.user_id,
+              name: m.name ?? UNKNOWN_PERSON,
+              src: avatar(m.avatar_path),
+            }))}
+            className="hidden sm:flex"
+          />
+        )}
         <Button
           variant="ghost"
           size="icon"

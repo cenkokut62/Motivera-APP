@@ -7,6 +7,12 @@ const BUCKET = "hq-avatars";
 /** Team photos by user id; a new upload asks for the links again. */
 export function HqPhotos({ version, children }: { version: number; children: ReactNode }) {
   const [urls, setUrls] = useState(new Map<string, string>());
+  // Links last an hour: a tab left open asks again before they run out.
+  const [again, setAgain] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setAgain((n) => n + 1), 45 * 60_000);
+    return () => clearInterval(timer);
+  }, []);
   useEffect(() => {
     let live = true;
     void (async () => {
@@ -25,7 +31,7 @@ export function HqPhotos({ version, children }: { version: number; children: Rea
     return () => {
       live = false;
     };
-  }, [version]);
+  }, [version, again]);
   return <PhotoContext value={(id) => urls.get(id) || undefined}>{children}</PhotoContext>;
 }
 

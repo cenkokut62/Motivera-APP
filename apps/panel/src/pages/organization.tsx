@@ -469,18 +469,31 @@ export function OrganizationView({
               </TabsContent>
             </div>
             {(selected || gaps) && (
-              <OrgPanel
-                data={data}
-                company={org}
-                canEdit={canEdit}
-                selected={selected}
-                onSelect={setSelected}
-                onSaved={panel.refresh}
-                onAddDepartment={(parentId) => setAddingDepartments({ parentId })}
-                onAddPosition={(departmentId) => setAddingPosition({ departmentId })}
-                onName={setNaming}
-                onRemove={setRemoving}
-              />
+              <div className="flex min-w-0 flex-col gap-2 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="self-end"
+                  onClick={() => {
+                    setSelected(null);
+                    setGaps(false);
+                  }}
+                >
+                  Kapat
+                </Button>
+                <OrgPanel
+                  data={data}
+                  company={org}
+                  canEdit={canEdit}
+                  selected={selected}
+                  onSelect={setSelected}
+                  onSaved={panel.refresh}
+                  onAddDepartment={(parentId) => setAddingDepartments({ parentId })}
+                  onAddPosition={(departmentId) => setAddingPosition({ departmentId })}
+                  onName={setNaming}
+                  onRemove={setRemoving}
+                />
+              </div>
             )}
           </div>
         </Tabs>

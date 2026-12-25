@@ -29,5 +29,21 @@ const data = {
 it("takes the department's own manager, else the nearest one above", () => {
   expect(leadPosition(data, "field")?.id).toBe("rep");
   expect(leadPosition(data, "sales")?.id).toBe("gm");
-  expect(leadPosition(data, "alone")).toBeUndefined();
+});
+
+it("works in a new firm, where nobody holds a position yet", () => {
+  const empty = { ...data, people: [], positions: [] } as OrgData;
+  expect(leadPosition(empty, "sales")).toBeUndefined();
+  const one = { ...empty, positions: [{ id: "gm", department_id: "top" }] } as unknown as OrgData;
+  // The only role of the company, also for a department that sits nowhere.
+  expect(leadPosition(one, "field")?.id).toBe("gm");
+  expect(leadPosition(one, "alone")?.id).toBe("gm");
+  const two = {
+    ...empty,
+    positions: [
+      { id: "gm", department_id: "top" },
+      { id: "vice", department_id: "top" },
+    ],
+  } as unknown as OrgData;
+  expect(leadPosition(two, "sales")).toBeUndefined();
 });

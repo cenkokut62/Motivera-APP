@@ -2,6 +2,9 @@ import {
   AvatarStack,
   Badge,
   Button,
+  ConfirmDialog,
+  Dialog,
+  DialogContent,
   DropdownMenuItem,
   EmptyState,
   IconTile,
@@ -13,14 +16,30 @@ import {
   cn,
   toast,
 } from "@motivera/ui";
-import { Layers, Plus, Search, UserRound, UsersRound } from "@motivera/ui/icons";
+import {
+  ChevronDown,
+  ChevronRight,
+  Layers,
+  Plus,
+  Route,
+  Search,
+  UserRound,
+  UsersRound,
+} from "@motivera/ui/icons";
 import { type ReactNode, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { staffing } from "./org-chart/layout";
 import { type Kind, type NameEdit, type Removal, writeError } from "./org-dialogs";
-import { departmentsBelow, holders, leadPosition, managerLabel } from "./org-health";
+import {
+  departmentsBelow,
+  holders,
+  leadPosition,
+  managerLabel,
+  positionsAbove,
+} from "./org-health";
 import { RowMenu, type Selected } from "./org-panel";
+import { Choose, type Option } from "./flow-editor/controls";
 import type { Named, OrgData, Position } from "./organization";
 
 interface Props {
@@ -37,6 +56,9 @@ type Department = OrgData["departments"][number];
 const fold = (s: string) => s.toLocaleLowerCase("tr-TR");
 /** Ready names for an empty department: one tap each. */
 const SUGGESTED = ["Müdürü", "Sorumlusu", "Uzmanı"];
+const NONE = "none";
+/** A longer list starts closed: the names are found first. */
+const OPEN_UP_TO = 12;
 
 /** Writes and says why not; true when it worked. */
 async function write(
@@ -50,7 +72,16 @@ async function write(
 
 /** The structure built where it is read: every department a card, everything added by typing its name. */
 export function OrgBuilder(props: Props) {
-  const { data, company, canEdit } = props;
+  const { company, canEdit } = props;
+  // Kept until the reload brings them, so a second name typed at once already sees the first.
+  const [added, setAdded] = useState<Position[]>([]);
+  const data: OrgData = {
+    ...props.data,
+    positions: [
+      ...props.data.positions,
+      ...added.filter((a) => !props.data.positions.some((p) => p.id === a.id)),
+    ],
+  };
   const [query, setQuery] = useState("");
   const q = fold(query.trim());
   const departments = data.departments.filter((d) => d.organization_id === company.id);
@@ -62,6 +93,33 @@ export function OrgBuilder(props: Props) {
         (fold(p.name).includes(q) || holders(data, p.id).some((x) => fold(x.name).includes(q))),
     );
   const found = q ? departments.filter(matches) : [];
+  async function addPosition(departmentId: string, name: string, parent: string | null) {
+    const { data: made, error } = await supabase
+      .from("positions")
+      .insert({ department_id: departmentId, name, parent_position_id: parent })
+      .select("id")
+      .single();
+    if (error) {
+      toast.error(writeError("position", error));
+      return false;
+    }
+    setAdded((list) => [
+      ...list,
+      {
+        id: made.id as string,
+        name,
+        department_id: departmentId,
+        parent_position_id: parent,
+        team_id: null,
+        location_id: null,
+        headcount: null,
+      },
+    ]);
+    props.onSaved();
+    return true;
+  }
+  const noRoles = !data.positions.some((p) => departments.some((d) => d.id === p.department_id));
+
   const childrenOf = (id: string | null) =>
     departments.filter((d) => (d.parent_department_id ?? null) === id);
 
@@ -76,9 +134,19 @@ export function OrgBuilder(props: Props) {
       return ok;
     });
 
+  const card = (d: Department) => (
+    <Card
+      {...props}
+      data={data}
+      department={d}
+      startOpen={departments.length <= OPEN_UP_TO || Boolean(q)}
+      onSubDepartment={(name) => addDepartment(name, d.id)}
+      onPosition={(name, parent) => addPosition(d.id, name, parent)}
+    />
+  );
   const branch = (d: Department): ReactNode => (
     <li key={d.id} className="flex flex-col gap-3">
-      <Card {...props} department={d} onSubDepartment={(name) => addDepartment(name, d.id)} />
+      {card(d)}
       {childrenOf(d.id).length > 0 && (
         <ul className="ml-3 flex flex-col gap-3 border-l-2 border-border pl-3 sm:ml-6 sm:pl-6">
           {childrenOf(d.id).map(branch)}
@@ -112,18 +180,11 @@ export function OrgBuilder(props: Props) {
           />
         </div>
       )}
+      {canEdit && noRoles && departments.length > 0 && !q && (
+        <TopRole departments={departments} onAdd={addPosition} />
+      )}
       <ul className="flex flex-col gap-3">
-        {q
-          ? found.map((d) => (
-              <li key={d.id}>
-                <Card
-                  {...props}
-                  department={d}
-                  onSubDepartment={(name) => addDepartment(name, d.id)}
-                />
-              </li>
-            ))
-          : childrenOf(null).map(branch)}
+        {q ? found.map((d) => <li key={d.id}>{card(d)}</li>) : childrenOf(null).map(branch)}
       </ul>
       {canEdit && !q && (
         <QuickAdd
@@ -146,7 +207,19 @@ function Card({
   onName,
   onRemove,
   onSubDepartment,
-}: Props & { department: Department; onSubDepartment: (name: string) => Promise<boolean> }) {
+  onPosition,
+  startOpen,
+}: Props & {
+  department: Department;
+  startOpen: boolean;
+  onSubDepartment: (name: string) => Promise<boolean>;
+  onPosition: (name: string, parent: string | null) => Promise<boolean>;
+}) {
+  const [open, setOpen] = useState(startOpen);
+  const [moving, setMoving] = useState(false);
+  const [move, setMove] = useState<{ person: string; to: Position } | null>(null);
+  /** Chosen by hand for the next roles; undefined: the guess. */
+  const [boss, setBoss] = useState<string>();
   const { permissions } = usePanel();
   const canAssign = permissions.has("employees.edit") && data.people.length > 0;
   const positions = data.positions.filter((p) => p.department_id === d.id);
@@ -156,16 +229,17 @@ function Card({
   const members = positions.flatMap((p) => holders(data, p.id));
   const below = departmentsBelow(data.departments, d.id).size;
 
-  async function addPosition(name: string) {
-    const ok = await write(
-      "position",
-      supabase
-        .from("positions")
-        .insert({ department_id: d.id, name, parent_position_id: lead?.id ?? null }),
-    );
-    if (ok) onSaved();
-    return ok;
-  }
+  const parentId = boss ?? lead?.id ?? NONE;
+  const addPosition = (name: string) => onPosition(name, parentId === NONE ? null : parentId);
+  const inCompany = new Set(
+    data.departments.filter((x) => x.organization_id === d.organization_id).map((x) => x.id),
+  );
+  const bosses: Option[] = [
+    [NONE, "Kimseye, en üstte"],
+    ...data.positions
+      .filter((p) => inCompany.has(p.department_id))
+      .map((p): Option => [p.id, managerLabel(data, p)]),
+  ];
 
   async function rename(kind: "department" | "position", id: string, name: string) {
     const table = supabase.from(kind === "department" ? "departments" : "positions");
@@ -179,12 +253,17 @@ function Card({
     );
     if (!ok) return;
     // Reporting lines drive approvals: they are offered, never changed by themselves.
-    const boss = data.people.find((p) => p.id === id);
-    const loose = positions.filter((p) => !p.parent_position_id && p.id !== boss?.position_id);
-    toast.success(`${boss?.name} artık ${d.name} müdürü`, {
+    const chosen = data.people.find((p) => p.id === id);
+    const top = data.positions.find((p) => p.id === chosen?.position_id);
+    // Never one above the manager's own position: that would make a circle.
+    const above = top ? positionsAbove(data.positions, top.id) : new Set<string>();
+    const loose = top
+      ? positions.filter((p) => !p.parent_position_id && p.id !== top.id && !above.has(p.id))
+      : [];
+    toast.success(`${chosen?.name} artık ${d.name} müdürü`, {
       duration: loose.length ? 10_000 : undefined,
       action:
-        boss && loose.length
+        top && loose.length
           ? {
               label: `${loose.length} görevi ona bağla`,
               onClick: () => {
@@ -192,7 +271,7 @@ function Card({
                   "position",
                   supabase
                     .from("positions")
-                    .update({ parent_position_id: boss.position_id })
+                    .update({ parent_position_id: top.id })
                     .in(
                       "id",
                       loose.map((p) => p.id),
@@ -205,21 +284,43 @@ function Card({
     onSaved();
   }
 
-  async function assign(personId: string, positionId: string) {
-    const person = data.people.find((p) => p.id === personId);
-    if (!person || person.position_id === positionId) return;
-    const move = (to: string) =>
-      write("position", supabase.from("employees").update({ position_id: to }).eq("id", personId));
-    if (!(await move(positionId))) return;
-    const before = person.position_id;
-    toast.success(`${person.name} bu göreve alındı`, {
-      action: {
-        label: "Geri al",
-        onClick: () => void move(before).then((ok) => ok && onSaved()),
-      },
-    });
+  /** A person has one position, so this takes them out of the old one. */
+  async function assign(personId: string, to: Position) {
+    const { data: rows, error } = await supabase
+      .from("employees")
+      .update({ position_id: to.id })
+      .eq("id", personId)
+      .select("id");
+    setMove(null);
+    if (error) return toast.error(writeError("position", error));
+    if (!rows?.length) return toast.error("Bu kişiyi taşıma yetkiniz yok");
+    toast.success("Kişi yeni görevine alındı");
     onSaved();
   }
+
+  async function moveDepartment(parent: string) {
+    setMoving(false);
+    const ok = await write(
+      "department",
+      supabase
+        .from("departments")
+        .update({ parent_department_id: parent === NONE ? null : parent })
+        .eq("id", d.id),
+    );
+    if (ok) onSaved();
+  }
+  const places = [
+    { value: NONE, label: "En üste, doğrudan şirketin altına" },
+    ...data.departments
+      .filter(
+        (x) =>
+          inCompany.has(x.id) &&
+          x.id !== d.id &&
+          !departmentsBelow(data.departments, d.id).has(x.id),
+      )
+      .map((x) => ({ value: x.id, label: x.name })),
+  ];
+  const mover = data.people.find((p) => p.id === move?.person);
 
   const everyone = data.people.map((p) => ({
     value: p.id,
@@ -230,6 +331,15 @@ function Card({
   return (
     <section aria-label={`${d.name} departmanı`} className="framed overflow-hidden">
       <header className="flex flex-wrap items-center gap-3 px-4 py-3">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-expanded={open}
+          aria-label={`${d.name}: görevleri ${open ? "gizle" : "göster"}`}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <ChevronDown /> : <ChevronRight />}
+        </Button>
         <IconTile icon={Layers} size="md" />
         <div className="min-w-44 flex-1">
           <h2 className="font-heading text-base font-semibold">
@@ -250,6 +360,24 @@ function Card({
               .join(", ")}
           </p>
         </div>
+        {canEdit && (
+          <span className="sm:order-last">
+            <RowMenu
+              label={d.name}
+              onEdit={() => onSelect({ kind: "department", id: d.id })}
+              onDelete={() => onRemove({ kind: "department", id: d.id, name: d.name })}
+            >
+              <DropdownMenuItem onSelect={() => onName({ kind: "team", parentId: d.id, name: "" })}>
+                <UsersRound />
+                Ekip ekle
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setMoving(true)}>
+                <Route />
+                Başka departmanın altına taşı
+              </DropdownMenuItem>
+            </RowMenu>
+          </span>
+        )}
         <AvatarStack people={members} max={4} size={28} />
         {canEdit && data.people.length > 0 ? (
           <PersonPicker
@@ -270,90 +398,162 @@ function Card({
         ) : (
           head && <Badge tone="neutral">Müdür: {head.name}</Badge>
         )}
-        {canEdit && (
-          <RowMenu
-            label={d.name}
-            onEdit={() => onSelect({ kind: "department", id: d.id })}
-            onDelete={() => onRemove({ kind: "department", id: d.id, name: d.name })}
-          >
-            <DropdownMenuItem onSelect={() => onName({ kind: "team", parentId: d.id, name: "" })}>
-              <UsersRound />
-              Ekip ekle
-            </DropdownMenuItem>
-          </RowMenu>
-        )}
       </header>
 
-      <ul className="divide-y divide-border border-t border-border bg-surface">
-        {positions.map((p) => (
-          <Role
-            key={p.id}
-            data={data}
-            position={p}
-            team={teams.find((t) => t.id === p.team_id)?.name}
-            isHead={head?.position_id === p.id}
-            canEdit={canEdit}
-            onRename={(name) => void rename("position", p.id, name)}
-            picker={
-              canAssign && (
-                <PersonPicker
-                  label={`${p.name} görevine kişi ekle`}
-                  options={everyone.filter(
-                    (o) => !holders(data, p.id).some((x) => x.id === o.value),
-                  )}
-                  value=""
-                  onPick={(id) => void assign(id, p.id)}
-                >
-                  <Button variant="ghost" size="sm">
-                    <Plus />
-                    Kişi
-                  </Button>
-                </PersonPicker>
-              )
-            }
-            menu={
-              canEdit && (
-                <RowMenu
-                  label={p.name}
-                  onEdit={() => onSelect({ kind: "position", id: p.id })}
-                  onDelete={() => onRemove({ kind: "position", id: p.id, name: p.name })}
-                />
-              )
-            }
-          />
-        ))}
-      </ul>
+      {open && (
+        <ul className="divide-y divide-border border-t border-border bg-surface">
+          {positions.map((p) => (
+            <Role
+              key={p.id}
+              data={data}
+              position={p}
+              team={teams.find((t) => t.id === p.team_id)?.name}
+              isHead={head?.position_id === p.id}
+              canEdit={canEdit}
+              onRename={(name) => void rename("position", p.id, name)}
+              picker={
+                canAssign && (
+                  <PersonPicker
+                    label={`${p.name} görevine kişi ekle`}
+                    options={everyone.filter(
+                      (o) => !holders(data, p.id).some((x) => x.id === o.value),
+                    )}
+                    value=""
+                    onPick={(person) => setMove({ person, to: p })}
+                  >
+                    <Button variant="ghost" size="sm">
+                      <Plus />
+                      Kişi
+                    </Button>
+                  </PersonPicker>
+                )
+              }
+              menu={
+                canEdit && (
+                  <RowMenu
+                    label={p.name}
+                    onEdit={() => onSelect({ kind: "position", id: p.id })}
+                    onDelete={() => onRemove({ kind: "position", id: p.id, name: p.name })}
+                  />
+                )
+              }
+            />
+          ))}
+        </ul>
+      )}
 
-      {canEdit && (
+      {canEdit && open && (
         <footer className="flex flex-wrap items-center gap-2 border-t border-border bg-surface px-3 py-2">
           <QuickAdd
             label="Görev ekle"
             placeholder="Görevin adı, örn. Satış Temsilcisi"
-            hint={lead && `Kendiliğinden ${managerLabel(data, lead)} görevine bağlanır.`}
             onAdd={addPosition}
+            extra={
+              bosses.length > 1 && (
+                <label className="flex w-full flex-wrap items-center gap-2 text-[0.8125rem] text-foreground-muted">
+                  Kime bağlı?
+                  <Choose
+                    label="Yeni görev kime bağlı"
+                    value={parentId}
+                    options={bosses}
+                    onChange={setBoss}
+                    className="h-9 w-auto min-w-56"
+                  />
+                </label>
+              )
+            }
           />
           <QuickAdd
             label="Alt departman"
             placeholder="Alt departmanın adı"
             onAdd={onSubDepartment}
           />
-          {positions.length === 0 && (
+          {positions.length < SUGGESTED.length && (
             <span className="flex flex-wrap gap-1.5">
-              {SUGGESTED.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => void addPosition(`${d.name} ${s}`)}
-                  className="rounded-full border border-border px-3 py-1 text-[0.8125rem] text-foreground-muted hover:border-border-strong hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                  + {d.name} {s}
-                </button>
-              ))}
+              {SUGGESTED.map((x) => `${d.name} ${x}`)
+                .filter((name) => !positions.some((p) => p.name === name))
+                .map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    onClick={() => void addPosition(name)}
+                    className="rounded-full border border-border px-3 py-1 text-[0.8125rem] text-foreground-muted hover:border-border-strong hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  >
+                    + {name}
+                  </button>
+                ))}
             </span>
           )}
         </footer>
       )}
+      <ConfirmDialog
+        open={move !== null}
+        onOpenChange={(o) => !o && setMove(null)}
+        title={`${mover?.name} “${move?.to.name}” görevine alınsın mı?`}
+        points={[
+          `Şu anki görevi: ${data.positions.find((p) => p.id === mover?.position_id)?.name ?? "yok"}. Bir kişi tek görevde olur.`,
+          "Yöneticisi ve ona bağlı kişilerin onay akışı yeni göreve göre değişir.",
+        ]}
+        confirmLabel="Göreve al"
+        onConfirm={() => move && void assign(move.person, move.to)}
+      />
+      <Dialog open={moving} onOpenChange={setMoving}>
+        <DialogContent
+          icon={Route}
+          title={`${d.name} neyin altında olsun?`}
+          description="Şemadaki yeri değişir. Onaylar görevlerin yöneticisine gitmeye devam eder."
+        >
+          <SearchList
+            label="Departman"
+            placeholder="Departman adı yazın"
+            options={places}
+            value={d.parent_department_id ?? NONE}
+            onPick={(v) => void moveDepartment(v)}
+          />
+        </DialogContent>
+      </Dialog>
     </section>
+  );
+}
+
+/** Asked once, while the company has no position: everything added later can report to it. */
+function TopRole({
+  departments,
+  onAdd,
+}: {
+  departments: Department[];
+  onAdd: (departmentId: string, name: string, parent: null) => Promise<boolean>;
+}) {
+  const roots = departments.filter((d) => !d.parent_department_id);
+  const [name, setName] = useState("Genel Müdür");
+  const [at, setAt] = useState(
+    (roots.find((d) => d.name === "Yönetim") ?? roots[0] ?? departments[0]!).id,
+  );
+  return (
+    <form
+      className="framed flex flex-wrap items-end gap-3 p-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (name.trim()) void onAdd(at, name.trim(), null);
+      }}
+    >
+      <label className="flex min-w-56 flex-1 flex-col gap-1.5 text-sm font-medium">
+        Şirketin en üstündeki görev ne?
+        <Input maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
+      </label>
+      <label className="flex min-w-48 flex-col gap-1.5 text-sm font-medium">
+        Hangi departmanda?
+        <Choose
+          label="En üst görevin departmanı"
+          value={at}
+          options={departments.map((d): Option => [d.id, d.name])}
+          onChange={setAt}
+        />
+      </label>
+      <Button type="submit" disabled={!name.trim()}>
+        En üst görevi ekle
+      </Button>
+    </form>
   );
 }
 
@@ -494,13 +694,13 @@ function InlineName({
 function QuickAdd({
   label,
   placeholder,
-  hint,
+  extra,
   onAdd,
   className,
 }: {
   label: string;
   placeholder: string;
-  hint?: string;
+  extra?: ReactNode;
   onAdd: (name: string) => Promise<boolean>;
   className?: string;
 }) {
@@ -541,7 +741,7 @@ function QuickAdd({
       <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>
         Bitti
       </Button>
-      {hint && <p className="w-full text-xs text-foreground-muted">{hint}</p>}
+      {extra}
     </form>
   );
 }
