@@ -430,7 +430,7 @@ function SalaryDialog({
 
   useEffect(() => {
     if (!open) return;
-    setFrom(new Date().toISOString().slice(0, 10));
+    setFrom(new Date().toLocaleDateString("sv-SE"));
     setPayType("monthly");
     setNet("");
     setGross("");

@@ -44,7 +44,7 @@ interface Person {
 
 const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
 const day = (v: string) => dateFmt.format(new Date(`${v}T00:00:00`));
-const inDays = (days: number) => new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
+const inDays = (days: number) => new Date(Date.now() + days * 864e5).toLocaleDateString("sv-SE");
 
 /** The latest record of each person and training: a renewed certificate replaces the old one on screen. */
 function latest(records: TrainingRecord[]) {

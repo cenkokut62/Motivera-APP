@@ -298,7 +298,7 @@ export function LimitField({
                   ? { param: rules[0]?.code ?? "" }
                   : m === "fixed"
                     ? date
-                      ? new Date().toISOString().slice(0, 10)
+                      ? new Date().toLocaleDateString("sv-SE")
                       : 1
                     : value,
           )

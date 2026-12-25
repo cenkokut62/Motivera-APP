@@ -284,7 +284,7 @@ export function TaskComments({
 function AddTask({ runId, onAdded }: { runId: string; onAdded: () => void }) {
   const [title, setTitle] = useState("");
   const [owner, setOwner] = useState(HR);
-  const [due, setDue] = useState(new Date().toISOString().slice(0, 10));
+  const [due, setDue] = useState(new Date().toLocaleDateString("sv-SE"));
   const [busy, setBusy] = useState(false);
   async function add() {
     setBusy(true);
@@ -440,7 +440,7 @@ export function RunDialog({
                     {t.auto ? " · kendiliğinden izlenir" : ""}
                   </span>
                 </span>
-                {!t.done && t.due_on < new Date().toISOString().slice(0, 10) && (
+                {!t.done && t.due_on < new Date().toLocaleDateString("sv-SE") && (
                   <Badge>Gecikmiş</Badge>
                 )}
                 <CommentsButton
@@ -531,7 +531,7 @@ export function StartDialog({
   const [people, setPeople] = useState<{ id: string; name: string; hire: string | null }[]>([]);
   const [who, setWho] = useState(employeeId ?? "");
   const [kind, setKind] = useState<Kind>(defaultKind ?? "onboarding");
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(new Date().toLocaleDateString("sv-SE"));
   const [count, setCount] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
 
