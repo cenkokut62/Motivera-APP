@@ -38,6 +38,8 @@ export interface BillingBackend {
   applySubscription(s: PolarSubscription): Promise<boolean>;
   /** False when the tenant already has a live subscription. */
   canStartCheckout(tenantId: string): Promise<boolean>;
+  /** Under an HQ security block: the firm stays locked, so it must not pay for nothing. */
+  isBlocked(tenantId: string): Promise<boolean>;
   /** The tenant's stored Polar subscription id, if any. */
   subscriptionId(tenantId: string): Promise<string | null>;
   /** The Polar discount of the firm's coupon for this payment period, if it has one. */
@@ -76,6 +78,7 @@ export function billingRoutes(
     if (!plan) return c.json({ error: "not_found" }, 404);
     const minSeats = Math.max(plan.minSeats, await backend.staff(owner.tenantId));
     if (seats < minSeats) return c.json({ error: "min_seats", minSeats }, 400);
+    if (await backend.isBlocked(owner.tenantId)) return c.json({ error: "blocked" }, 403);
     if (!(await backend.canStartCheckout(owner.tenantId)))
       return c.json({ error: "subscribed" }, 409);
     const page = `${panelUrl}/${owner.slug}/abonelik`;

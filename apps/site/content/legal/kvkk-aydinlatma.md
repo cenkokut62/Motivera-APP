@@ -1,6 +1,6 @@
 ---
 title: KVKK Aydınlatma Metni
-version: 1.8
+version: 1.9
 updated: 25 Aralık 2026
 ---
 
@@ -67,6 +67,8 @@ Verileriniz, işleme amacının gerektirdiği süre boyunca ve yasal saklama sü
 | Kabul edilmemiş firma daveti | Davet 7 gün geçerlidir. Kabul veya iptal edilince hemen, aksi halde süresi dolduktan 30 gün sonra silinir |
 | Kişinin silmek istediği giriş hesabı | Talepten 7 gün sonra silinir; bu süre içinde vazgeçilebilir. Personel kaydı firmada kalır |
 | Hatalı giriş sayacı | Başarılı girişte hemen, aksi halde 30 gün hareketsizlikten sonra silinir |
+| Güvenlik olay kayıtları (IP adresi; SMS kodu istenen telefon numarası) | 90 gün |
+| Engellenen IP adresi ve telefon numarası | Engel sürdükçe, kaldırıldıktan sonra 90 gün |
 | Geçici giriş ve şifre yenileme kodları | Kodun kendisi saklanmaz; özeti kullanıldığında veya süresi dolduktan sonra günlük temizlikte silinir |
 | Panel ve uygulama bildirimleri | 90 gün; okunduysa 30 gün |
 | Fatura ve ödeme kayıtları | Vergi ve ticaret mevzuatındaki süre boyunca |

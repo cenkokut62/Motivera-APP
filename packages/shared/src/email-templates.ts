@@ -148,6 +148,26 @@ Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz. Bağlantı tek 
 
 Bu değişikliği siz yapmadıysanız hemen şifre sıfırlama yapın ve destek@motivera.app adresine yazın.`,
   } satisfies EmailTemplate<"email">,
+  security_alert: {
+    name: "Güvenlik uyarısı",
+    description:
+      "Kısa sürede olağandışı sayıda güvenlik olayı olunca güvenlik yetkililerine gider.",
+    placeholders: {
+      summary: { label: "Ne oldu", example: "Son 10 dakikada 42 hatalı giriş" },
+      hqUrl: { label: "Güvenlik sayfası", example: "https://hq.motivera.app/guvenlik" },
+    },
+    subject: "Motivera güvenlik uyarısı",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Olağandışı bir artış var</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{summary}}.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{hqUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Güvenlik sayfasını aç</a>
+        </td></tr>`),
+    text: `Olağandışı bir artış var
+
+{{summary}}.
+
+Güvenlik sayfası: {{hqUrl}}`,
+  } satisfies EmailTemplate<"summary" | "hqUrl">,
   login_locked: {
     name: "Giriş kilidi bildirimi",
     description: "Bir panel hesabında 5 hatalı giriş denemesi olunca hesap sahibine gider.",
@@ -743,7 +763,13 @@ export const EMAIL_GROUPS: { title: string; keys: EmailTemplateKey[] }[] = [
   { title: "Destek", keys: ["support_reply", "support_assigned", "support_message"] },
   {
     title: "HQ ekibi",
-    keys: ["auth_invite", "hq_staff_added", "tenant_assigned", "automation_alert"],
+    keys: [
+      "auth_invite",
+      "hq_staff_added",
+      "tenant_assigned",
+      "automation_alert",
+      "security_alert",
+    ],
   },
 ];
 
