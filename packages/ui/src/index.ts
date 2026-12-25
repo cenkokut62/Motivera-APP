@@ -1,6 +1,7 @@
 export { cn, initials } from "./lib";
 export * from "./components/app-shell";
 export * from "./components/auth-shell";
+export * from "./components/avatar-stack";
 export * from "./components/badge";
 export * from "./components/button";
 export * from "./components/checkbox";

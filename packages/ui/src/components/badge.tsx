@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+"use client";
+import { createContext, type ReactNode, useContext, useState } from "react";
 import { cn, initials } from "../lib";
 
 export type BadgeTone = "neutral" | "accent" | "success" | "warning" | "danger";
@@ -40,6 +41,9 @@ export function Badge({
 // Avatar colour tokens (MASTER §7); picked from the person's id so it never changes.
 const AVATAR_COLOURS = 6;
 
+/** Photo URL of a person by id (or by name where only a name is known); given by each app. */
+export const PhotoContext = createContext<(id: string) => string | undefined>(() => undefined);
+
 export function Avatar({
   name,
   id,
@@ -52,10 +56,15 @@ export function Avatar({
   /** Photo URL; initials on the colour token when missing. */
   src?: string;
 }) {
-  if (src)
+  const found = useContext(PhotoContext)(id);
+  const url = src ?? found;
+  // A signed link runs out after an hour: the initials take its place.
+  const [broken, setBroken] = useState<string>();
+  if (url && url !== broken)
     return (
       <img
-        src={src}
+        src={url}
+        onError={() => setBroken(url)}
         alt=""
         width={size}
         height={size}

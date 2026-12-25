@@ -1,6 +1,6 @@
 import {
   Alert,
-  Avatar,
+  AvatarStack,
   Badge,
   Block,
   Button,
@@ -822,32 +822,10 @@ function PositionRow({
         </>
       }
     >
-      <People people={people} />
+      <AvatarStack people={people} max={3} size={26} />
       {staff.text && <Badge tone={staff.over ? "warning" : "neutral"}>{staff.text}</Badge>}
       {menu}
     </Row>
-  );
-}
-
-/** Up to three faces, then a count; the names are read out in full. */
-function People({ people }: { people: OrgPerson[] }) {
-  if (!people.length) return null;
-  const names = people.slice(0, 10).map((p) => p.name);
-  const text = names.join(", ") + (people.length > 10 ? ` ve ${people.length - 10} kişi daha` : "");
-  return (
-    <span className="flex items-center" title={text}>
-      <span className="sr-only">{text}</span>
-      {people.slice(0, 3).map((p, i) => (
-        <span key={p.id} aria-hidden className={cn("flex", i > 0 && "-ml-2")}>
-          <Avatar name={p.name} id={p.id} size={26} />
-        </span>
-      ))}
-      {people.length > 3 && (
-        <span aria-hidden className="ml-1 text-xs text-foreground-muted tabular-nums">
-          +{people.length - 3}
-        </span>
-      )}
-    </span>
   );
 }
 

@@ -60,6 +60,7 @@ import { Logo } from "../lib/logo";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { PanelContext, type PanelState, useAccessChanges, usePanel } from "../lib/panel";
 import { currentSession, supabase } from "../lib/supabase";
+import { PanelPhotos } from "../lib/photos";
 import { CLOSED_IN_SUPPORT, clearSupportMode, pageOf, supportMode } from "../lib/support-mode";
 import { logoUrl, movedPath } from "../lib/tenant";
 import { useWaiting } from "../lib/waiting";
@@ -462,101 +463,103 @@ export function PanelFrame({
 
   return (
     <TooltipProvider>
-      <AppShell
-        brand={<Logo className="h-7 w-auto" />}
-        mark={<img src={emblem} alt="Motivera" className="size-8" />}
-        workspace={{
-          name: panel.tenantName,
-          detail:
-            daysLeft > 0
-              ? `Deneme, ${daysLeft} gün kaldı`
-              : plan
-                ? `${plan} paketi`
-                : `panel.motivera.app/${panel.slug}`,
-          logo,
-          menu: (
-            <>
-              {panel.isOwner && !supportMode && <StorageMenuItem panel={panel} />}
-              <DropdownMenuItem asChild>
-                <Link to={`/${panel.slug}/firma`}>
-                  <House />
-                  Firma profili
-                </Link>
-              </DropdownMenuItem>
-              {panel.isOwner && !supportMode && (
+      <PanelPhotos tenantId={panel.tenantId} revision={panel.revision}>
+        <AppShell
+          brand={<Logo className="h-7 w-auto" />}
+          mark={<img src={emblem} alt="Motivera" className="size-8" />}
+          workspace={{
+            name: panel.tenantName,
+            detail:
+              daysLeft > 0
+                ? `Deneme, ${daysLeft} gün kaldı`
+                : plan
+                  ? `${plan} paketi`
+                  : `panel.motivera.app/${panel.slug}`,
+            logo,
+            menu: (
+              <>
+                {panel.isOwner && !supportMode && <StorageMenuItem panel={panel} />}
                 <DropdownMenuItem asChild>
-                  <Link to={`/${panel.slug}/abonelik`}>
-                    <CreditCard />
-                    Aboneliği yönet
+                  <Link to={`/${panel.slug}/firma`}>
+                    <House />
+                    Firma profili
                   </Link>
                 </DropdownMenuItem>
+                {panel.isOwner && !supportMode && (
+                  <DropdownMenuItem asChild>
+                    <Link to={`/${panel.slug}/abonelik`}>
+                      <CreditCard />
+                      Aboneliği yönet
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+                {panel.isOwner && setup?.hidden && (
+                  <DropdownMenuItem onSelect={() => void setup.setHidden(false)}>
+                    <ClipboardList />
+                    Kurulum adımlarını göster
+                  </DropdownMenuItem>
+                )}
+              </>
+            ),
+          }}
+          items={items}
+          groupIcons={GROUP_ICONS}
+          activeKey={here?.to}
+          path={location.pathname}
+          bottom={setup && !setup.hidden && <SetupPanel panel={panel} setup={setup} />}
+          user={
+            supportMode
+              ? undefined
+              : {
+                  id: panel.userId,
+                  name,
+                  email: panel.email,
+                  detail: panel.tenantName,
+                  avatar,
+                  menu: (
+                    <>
+                      <DropdownMenuItem asChild>
+                        <Link to={`/${panel.slug}/profil`}>
+                          <UserRound />
+                          Profilim
+                        </Link>
+                      </DropdownMenuItem>
+                      {/* After the menu closed, or the tour opens behind its focus trap. */}
+                      <DropdownMenuItem onSelect={() => setTimeout(() => void startTour(), 100)}>
+                        <ClipboardList />
+                        Paneli tanı
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onSelect={onSignOut}>
+                        <LogOut />
+                        Çıkış yap
+                      </DropdownMenuItem>
+                    </>
+                  ),
+                }
+          }
+          topbar={<Breadcrumb items={[here?.group ?? panel.tenantName, here?.label ?? ""]} />}
+          search={
+            <div data-tour="arama" className="contents">
+              <PanelSearch key={panel.tenantId} panel={panel} pages={pages} />
+            </div>
+          }
+          actions={
+            <>
+              <SupportButton slug={panel.slug} />
+              {!panel.locked && !supportMode && panel.features.has("chat") && (
+                <ChatButton slug={panel.slug} />
               )}
-              {panel.isOwner && setup?.hidden && (
-                <DropdownMenuItem onSelect={() => void setup.setHidden(false)}>
-                  <ClipboardList />
-                  Kurulum adımlarını göster
-                </DropdownMenuItem>
-              )}
+              {!panel.locked && !supportMode && <NotificationBell />}
+              <SystemNewsButton state={news} />
+              <ThemeToggle />
             </>
-          ),
-        }}
-        items={items}
-        groupIcons={GROUP_ICONS}
-        activeKey={here?.to}
-        path={location.pathname}
-        bottom={setup && !setup.hidden && <SetupPanel panel={panel} setup={setup} />}
-        user={
-          supportMode
-            ? undefined
-            : {
-                id: panel.userId,
-                name,
-                email: panel.email,
-                detail: panel.tenantName,
-                avatar,
-                menu: (
-                  <>
-                    <DropdownMenuItem asChild>
-                      <Link to={`/${panel.slug}/profil`}>
-                        <UserRound />
-                        Profilim
-                      </Link>
-                    </DropdownMenuItem>
-                    {/* After the menu closed, or the tour opens behind its focus trap. */}
-                    <DropdownMenuItem onSelect={() => setTimeout(() => void startTour(), 100)}>
-                      <ClipboardList />
-                      Paneli tanı
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={onSignOut}>
-                      <LogOut />
-                      Çıkış yap
-                    </DropdownMenuItem>
-                  </>
-                ),
-              }
-        }
-        topbar={<Breadcrumb items={[here?.group ?? panel.tenantName, here?.label ?? ""]} />}
-        search={
-          <div data-tour="arama" className="contents">
-            <PanelSearch key={panel.tenantId} panel={panel} pages={pages} />
-          </div>
-        }
-        actions={
-          <>
-            <SupportButton slug={panel.slug} />
-            {!panel.locked && !supportMode && panel.features.has("chat") && (
-              <ChatButton slug={panel.slug} />
-            )}
-            {!panel.locked && !supportMode && <NotificationBell />}
-            <SystemNewsButton state={news} />
-            <ThemeToggle />
-          </>
-        }
-      >
-        <SystemNewsStrip state={news} />
-        <TrialNotice panel={panel} />
-        {children}
-      </AppShell>
+          }
+        >
+          <SystemNewsStrip state={news} />
+          <TrialNotice panel={panel} />
+          {children}
+        </AppShell>
+      </PanelPhotos>
       <Toaster />
     </TooltipProvider>
   );
