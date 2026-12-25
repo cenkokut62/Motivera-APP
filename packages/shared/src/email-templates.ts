@@ -514,6 +514,28 @@ Raporu aç: {{actionUrl}}
 
 Bu hatırlatmayı Raporlar sayfasındaki "Kayıtlı raporlarım" bölümünden kapatabilirsiniz.`,
   } satisfies EmailTemplate<"recipientName" | "reportName" | "actionUrl">,
+  chat_unread: {
+    name: "Okunmamış sohbet mesajı",
+    description:
+      "Sohbette mesajı bir saattir okumayan panel kullanıcısına gider, günde en çok bir kez. Mesajın metni ve gönderen yazılmaz.",
+    placeholders: {
+      recipientName: { label: "Alıcının adı", example: "Selin" },
+      actionUrl: {
+        label: "Sohbeti açan sayfa",
+        example: "https://panel.motivera.app/kaya-tekstil",
+      },
+    },
+    subject: "Okunmamış mesajınız var",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Okunmamış mesajınız var</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, ekip sohbetinde okumadığınız mesajlar var.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Paneli aç</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu hatırlatmayı Raporlar sayfasındaki "Kayıtlı raporlarım" bölümünden kapatabilirsiniz.</td></tr>`),
+    text: `Merhaba {{recipientName}}, ekip sohbetinde okumadığınız mesajlar var.
+
+Paneli aç: {{actionUrl}}`,
+  } satisfies EmailTemplate<"recipientName" | "actionUrl">,
   support_assigned: {
     name: "Destek kaydı atandı",
     description:
@@ -758,7 +780,7 @@ export const EMAIL_GROUPS: { title: string; keys: EmailTemplateKey[] }[] = [
   },
   {
     title: "Talepler ve raporlar",
-    keys: ["approval_requested", "approval_reminder", "flow_failed", "report_ready"],
+    keys: ["approval_requested", "approval_reminder", "flow_failed", "report_ready", "chat_unread"],
   },
   { title: "Destek", keys: ["support_reply", "support_assigned", "support_message"] },
   {

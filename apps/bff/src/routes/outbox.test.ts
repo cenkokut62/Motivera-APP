@@ -31,6 +31,18 @@ describe("outbox delivery", () => {
     });
   });
 
+  it("puts the firm's logo on its people's mails only", async () => {
+    const calls: unknown[][] = [];
+    const sendMail = async (...a: unknown[]) => void calls.push(a);
+    const logo = async () => ({ content: "aGk=", filename: "logo.png" });
+    const base = { sendMail, sendSms: null, panelUrl: "https://p.test", logo };
+    await deliver({ ...row, template: "chat_unread" }, base);
+    await deliver({ ...row, template: "owner_offer" }, base);
+    expect(calls[0]![3]).toEqual({ logo: await logo() });
+    expect(calls[0]![2]).toMatchObject({ actionUrl: "https://p.test/kaya-tekstil/sohbet" });
+    expect(calls[1]![3]).toBeUndefined();
+  });
+
   it("links the approval page when a token exists, the panel otherwise", async () => {
     const calls: unknown[][] = [];
     const sendMail = async (...a: unknown[]) => void calls.push(a);
@@ -176,6 +188,7 @@ describe("outbox cron", () => {
     claim: vi.fn(async () => [row]),
     finish: vi.fn(async () => undefined),
     link: vi.fn(async () => null),
+    logo: vi.fn(async () => null),
     claimPush: vi.fn(async () => []),
     claimHooks: vi.fn(async () => []),
     finishHook: vi.fn(async () => true),

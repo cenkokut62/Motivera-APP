@@ -1276,6 +1276,22 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
       });
       if (e) throw e;
     },
+    async logo(tenantSlug) {
+      const { data: tenant } = await admin
+        .from("tenants")
+        .select("tenant_profiles(logo_path)")
+        .eq("slug", tenantSlug)
+        .maybeSingle();
+      const profile = [tenant?.tenant_profiles].flat()[0] as
+        { logo_path: string | null } | undefined;
+      if (!profile?.logo_path) return null;
+      const { data, error } = await admin.storage.from("logos").download(profile.logo_path);
+      if (error) return null;
+      return {
+        content: Buffer.from(await data.arrayBuffer()).toString("base64"),
+        filename: `logo.${profile.logo_path.split(".").pop()}`,
+      };
+    },
     async link(id) {
       const token = randomBytes(32).toString("base64url");
       const { data, error } = await admin.rpc("create_approval_link", {

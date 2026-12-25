@@ -1,6 +1,6 @@
 import { AUTOMATION_EVENTS, type AutomationEvent, firmMailHtml } from "@motivera/shared";
 import { Hono } from "hono";
-import type { SendMail } from "../mail";
+import type { MailLogo, SendMail } from "../mail";
 import { PUSH_BATCH, type PushMessage, type SendPush, pushText, sendAll } from "../push";
 import type { SendSms } from "../sms";
 import { type HookBackend, runHooks } from "../hooks";
@@ -42,6 +42,8 @@ export interface OutboxBackend extends HookBackend {
   claimPush(limit: number): Promise<PushRow[]>;
   /** Marks a batch of pushes as sent (finish_pushes). */
   finishPushes(ids: string[]): Promise<void>;
+  /** The firm's logo for its people's mails; null when it has none. */
+  logo(tenantSlug: string): Promise<MailLogo | null>;
   /** Whether the database made this call (push_key_ok). */
   pushKeyOk(key: string): Promise<boolean>;
   /** Tells HQ "Sistem izleme" that a run finished (worker_ran). */
@@ -159,6 +161,7 @@ export function pushDrain(backend: OutboxBackend, sendPush: SendPush | null) {
 const PAGES: Record<string, string> = {
   approval_requested: "onaylar",
   approval_reminder: "onaylar",
+  chat_unread: "sohbet",
   flow_failed: "",
   report_ready: "raporlar",
   support_assigned: "destek",
@@ -189,6 +192,7 @@ export async function deliver(
     hqUrl?: string;
     apiUrl?: string;
     link?: (id: string) => Promise<string | null>;
+    logo?: (tenantSlug: string) => Promise<MailLogo | null>;
   },
 ): Promise<Delivery> {
   const page = PAGES[row.template];
@@ -265,12 +269,17 @@ export async function deliver(
         const token = await deps.link(row.id);
         if (token) url = `${deps.apiUrl}/v1/approval/${token}`;
       }
-      await deps.sendMail(row.toEmail, row.template as "approval_requested", {
+      // A missing logo never holds a mail back.
+      const logo = (await deps.logo?.(row.tenantSlug).catch(() => null)) ?? undefined;
+      const vars = {
         recipientName: row.toName ?? "",
         flowName: row.flowName ?? "Talep",
         subjectName: row.subjectName ?? "",
         actionUrl: url,
-      });
+      };
+      const template = row.template as "approval_requested";
+      if (logo) await deps.sendMail(row.toEmail, template, vars, { logo });
+      else await deps.sendMail(row.toEmail, template, vars);
     } else {
       if (!row.toPhone) return { ok: false, error: "no_number", final: true };
       const text = SMS_TEXT[row.template]?.(row, url);
@@ -329,6 +338,7 @@ export function outboxRoutes(
         hqUrl,
         apiUrl,
         link: backend.link,
+        logo: backend.logo,
       });
       if (d.ok) {
         sent++;
