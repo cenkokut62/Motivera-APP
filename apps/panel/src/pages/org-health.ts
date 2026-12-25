@@ -118,3 +118,20 @@ export function orgIssues(data: OrgData, organizationId: string): OrgIssue[] {
       })),
   ];
 }
+
+/**
+ * Who a new position of a department reports to: the position of the department's manager, or of the nearest
+ * department above that has one. Only used for new positions; existing reporting lines are never changed.
+ */
+export function leadPosition(data: OrgData, departmentId: string): Position | undefined {
+  const seen = new Set<string>();
+  let d = data.departments.find((x) => x.id === departmentId);
+  while (d && !seen.has(d.id)) {
+    seen.add(d.id);
+    const head = data.people.find((p) => p.id === d!.manager_employee_id);
+    const lead = head && data.positions.find((p) => p.id === head.position_id);
+    if (lead) return lead;
+    const above: string | null | undefined = d.parent_department_id;
+    d = data.departments.find((x) => x.id === above);
+  }
+}

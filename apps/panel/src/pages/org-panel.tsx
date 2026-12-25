@@ -152,7 +152,7 @@ function Overview({ data, company, canEdit, onSelect }: PanelProps) {
       )}
       <p className="text-sm text-foreground-muted">
         {canEdit
-          ? "Bir karta tıklayınca ayarları burada açılır ve her değişiklik hemen kaydedilir. Bağlantıyı değiştirmek için üstteki kartın noktasını tutup altına gelecek karta çekin."
+          ? "Bir eksiğe tıklayınca ayarı burada açılır. Her değişiklik hemen kaydedilir."
           : "Bir karta tıklayınca ayrıntıları burada açılır."}
       </p>
     </>

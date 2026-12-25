@@ -1,4 +1,4 @@
-import { IconTile, cn, toast } from "@motivera/ui";
+import { AvatarStack, IconTile, cn, toast } from "@motivera/ui";
 import { Layers } from "@motivera/ui/icons";
 import { type Edge, Handle, type Node, type NodeProps, Position as Side } from "@xyflow/react";
 import { Building2 } from "lucide-react";
@@ -12,7 +12,15 @@ import { ChartCanvas } from "./chart-canvas";
 import { layoutDepartments } from "./layout";
 
 type CardNode = Node<
-  { name: string; line: string; count: string; company: boolean; noHead: boolean; edit: boolean },
+  {
+    name: string;
+    line: string;
+    count: string;
+    company: boolean;
+    noHead: boolean;
+    edit: boolean;
+    faces: { id: string; name: string }[];
+  },
   "card"
 >;
 
@@ -50,6 +58,7 @@ export function DepartmentTree({
           company: true,
           noHead: false,
           edit: canEdit,
+          faces: [],
         };
       return {
         name: d.name,
@@ -60,6 +69,7 @@ export function DepartmentTree({
         company: false,
         noHead: canEdit && data.people.length > 0 && !head,
         edit: canEdit,
+        faces: data.people.filter((x) => positions.some((p) => p.id === x.position_id)),
       };
     };
     return {
@@ -152,6 +162,7 @@ function Card({ data, selected }: NodeProps<CardNode>) {
         )}
         <span className="truncate tabular-nums">{data.count}</span>
       </div>
+      <AvatarStack people={data.faces} max={2} size={24} />
       <Handle
         type="source"
         position={Side.Right}
