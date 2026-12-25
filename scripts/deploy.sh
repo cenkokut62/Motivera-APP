@@ -17,7 +17,7 @@ case "$app" in
     cp -a "apps/$app/dist/." "$out/"
     ;;
   bff)
-    cp apps/bff/dist/index.js "$out/"
+    cp apps/bff/dist/index.js apps/bff/dist/*.ttf "$out/"
     printf '{\n  "name": "motivera-bff",\n  "private": true,\n  "type": "module",\n  "scripts": { "start": "node index.js" }\n}\n' > "$out/package.json"
     ;;
   site)

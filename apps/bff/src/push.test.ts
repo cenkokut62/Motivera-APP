@@ -145,6 +145,10 @@ describe("push queue", () => {
     claimPush: vi.fn(async (n) => queue.splice(0, n)),
     finishPushes: vi.fn(async () => undefined),
     pushKeyOk: vi.fn(async (k) => k === "a".repeat(64)),
+    claimHooks: vi.fn(async () => []),
+    finishHook: vi.fn(async () => true),
+    uploadDocument: vi.fn(async () => undefined),
+    removeDocument: vi.fn(async () => undefined),
     dropToken: vi.fn(async () => undefined),
     ran: vi.fn(async () => undefined),
   });

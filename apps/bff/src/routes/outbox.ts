@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import type { SendMail } from "../mail";
 import { PUSH_BATCH, type PushMessage, type SendPush, pushText, sendAll } from "../push";
 import type { SendSms } from "../sms";
+import { type HookBackend, runHooks } from "../hooks";
 import { sameSecret } from "./cron";
 
 export interface OutboxRow {
@@ -30,7 +31,7 @@ export interface OutboxRow {
   message?: { subject: string; body: string; html?: string; name?: string; firm?: string };
 }
 
-export interface OutboxBackend {
+export interface OutboxBackend extends HookBackend {
   /** Due rows, leased for ten minutes (claim_outbox). */
   claim(limit: number): Promise<OutboxRow[]>;
   /** error undefined = sent; final = never retry. The error is a short code, never personal data. */
@@ -316,6 +317,8 @@ export function outboxRoutes(
     // The fallback for pushes the database could not announce. Beside the mails, so neither waits for the other.
     const pushes = drain!();
     pushes.catch(() => undefined); // awaited below
+    const hooks = runHooks(backend);
+    hooks.catch(() => undefined); // awaited below
     let sent = 0;
     let failed = 0;
     for (const row of await backend.claim(25)) {
@@ -336,9 +339,14 @@ export function outboxRoutes(
         await backend.finish(row.id, d.error, d.final);
       }
     }
-    const p = await pushes;
-    sent += p.sent;
-    failed += p.failed;
+    for (const p of [
+      await pushes,
+      // Its own failure must not hide the mails' result.
+      await hooks.catch(() => ({ sent: 0, failed: 1 })),
+    ]) {
+      sent += p.sent;
+      failed += p.failed;
+    }
     // Monitoring only. Silent: a lost report already shows in HQ as a late job.
     await backend.ran({ sent, failed }).catch(() => undefined);
     return c.json({ sent, failed });
