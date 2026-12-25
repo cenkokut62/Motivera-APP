@@ -98266,6 +98266,8 @@ var TEXT = {
   ],
   document_ack: (t) => ["Okuman\u0131z gereken evrak", t],
   policy_published: (t) => ["Y\xF6netmelik yay\u0131nland\u0131", t],
+  advance_reminder: () => ["Seyahat avans\u0131 kapat\u0131lmay\u0131 bekliyor", "Ayr\u0131nt\u0131 uygulamada"],
+  advance_converted: () => ["Seyahat avans\u0131 maa\u015F avans\u0131na d\xF6n\xFC\u015Ft\xFC", "Ayr\u0131nt\u0131 uygulamada"],
   advance_paid: () => ["Avans\u0131n\u0131z \xF6dendi olarak i\u015Faretlendi", "Ayr\u0131nt\u0131 uygulamada"],
   asset_assigned: (t) => ["Size zimmet verildi", t],
   announcement_reminder: (t) => ["Duyuru hat\u0131rlatmas\u0131", t],
