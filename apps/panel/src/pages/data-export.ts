@@ -14,6 +14,7 @@ import { KIND_LABEL, STATUS_LABEL } from "./announcements";
 import { AUDIENCES } from "./audience";
 import { KIND_LABEL as CHECKLIST_KIND, WHO_LABEL } from "./checklists-parts";
 import { toCsv } from "@motivera/ui/csv";
+import { ABSENCE_KINDS } from "./absence-block";
 import { DISCIPLINE_KINDS } from "./discipline";
 import {
   CONTRACT,
@@ -235,6 +236,48 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
     [
       ["department", "Bölüm"],
       ["amount", "Aylık bütçe (TL)"],
+    ],
+  ],
+  [
+    "absences",
+    "devamsizlik",
+    [
+      ["employee_no", "Sicil"],
+      ["kind", "Tür", ABSENCE_KINDS],
+      ["from", "Başlangıç"],
+      ["to", "Bitiş"],
+    ],
+  ],
+  [
+    "training_records",
+    "egitimler",
+    [
+      ["employee_no", "Sicil"],
+      ["training", "Eğitim"],
+      ["completed_on", "Tamamlandı"],
+      ["expires_on", "Geçerlilik sonu"],
+    ],
+  ],
+  [
+    "surveys",
+    "anketler",
+    [
+      ["title", "Anket"],
+      ["opened_on", "Açıldı"],
+      ["closed_on", "Kapandı"],
+      ["results", "Toplu sonuç"],
+    ],
+  ],
+  [
+    "performance",
+    "performans",
+    [
+      ["period", "Dönem"],
+      ["employee_no", "Sicil"],
+      ["score", "Puan"],
+      ["reason", "Kalibrasyon gerekçesi"],
+      ["goals", "Hedefler"],
+      ["reviews", "Değerlendirmeler"],
     ],
   ],
   [

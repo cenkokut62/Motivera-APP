@@ -69,7 +69,7 @@ insert into public.plans (id, name, monthly_price, yearly_price, features) value
 -- Trial: no subscription, everything is open.
 set local role authenticated;
 select pg_temp.as_user('00000000-0000-4000-a000-0000000061a0');
-select is((select count(*)::int from public.my_features(pg_temp.tid('pm-test-a'))), 15, 'a trial firm has every feature');
+select is((select count(*)::int from public.my_features(pg_temp.tid('pm-test-a'))), 19, 'a trial firm has every feature');
 select pg_temp.as_user('00000000-0000-4000-a000-0000000061a2');
 select is((select count(*)::int from public.request_flows(pg_temp.tid('pm-test-a'))), 2, 'and every request type');
 reset role;

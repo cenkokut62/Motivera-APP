@@ -134,6 +134,23 @@ const REPORTS: Report[] = [
     ],
   },
   {
+    id: "devamsizlik",
+    title: "Devamsızlık",
+    about: "Elle işlenen gelmeme, geç gelme ve erken çıkma kayıtları. İzinler bu listede yoktur.",
+    permission: "employees.leave.view",
+    rpc: "absence_report",
+    file: "devamsizlik.csv",
+    range: true,
+    columns: [
+      ["employee_no", "Sicil"],
+      ["full_name", "Ad soyad"],
+      ["department", "Bölüm"],
+      ["kind", "Tür", lookup({ no_show: "Gelmedi", late: "Geç geldi", left_early: "Erken çıktı" })],
+      ["from_date", "Başlangıç", date],
+      ["to_date", "Bitiş", date],
+    ],
+  },
+  {
     id: "izin-kullanim",
     title: "İzin kullanımı",
     about:

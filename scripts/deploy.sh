@@ -15,6 +15,15 @@ trap 'git -C "$root" worktree remove --force "$work" 2>/dev/null || true; git -C
 case "$app" in
   hq | panel)
     cp -a "apps/$app/dist/." "$out/"
+    # Source maps go to Sentry (when there is a token) and never to the web server.
+    if [ -n "${SENTRY_AUTH_TOKEN:-}" ]; then
+      sentry() { npx --yes @sentry/cli@2.58.2 "$@"; }
+      { sentry sourcemaps inject "$out" &&
+        sentry sourcemaps upload --org cera-dijital --project "motivera-$app" \
+          --release "${GITHUB_SHA:-$(git rev-parse HEAD)}" "$out"; } ||
+        echo "warning: source maps not uploaded" >&2
+    fi
+    find "$out" -name '*.map' -delete
     ;;
   bff)
     cp apps/bff/dist/index.js apps/bff/dist/*.ttf "$out/"

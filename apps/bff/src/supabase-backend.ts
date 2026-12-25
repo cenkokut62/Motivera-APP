@@ -8,6 +8,7 @@ import type { LifecycleBackend, TenantNotice } from "./routes/cron";
 import type { PlanRow, PlansBackend } from "./routes/hq-plans";
 import type { ApprovalLinkBackend } from "./routes/approval-link";
 import type { HookRow } from "./hooks";
+import type { FirmApiBackend } from "./routes/firm-api";
 import type { OutboxBackend } from "./routes/outbox";
 import type { HqBillingBackend } from "./routes/hq-billing";
 import type { LoadTemplate } from "./mail";
@@ -1276,6 +1277,22 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
       });
       if (e) throw e;
     },
+    async logo(tenantSlug) {
+      const { data: tenant } = await admin
+        .from("tenants")
+        .select("tenant_profiles(logo_path)")
+        .eq("slug", tenantSlug)
+        .maybeSingle();
+      const profile = [tenant?.tenant_profiles].flat()[0] as
+        { logo_path: string | null } | undefined;
+      if (!profile?.logo_path) return null;
+      const { data, error } = await admin.storage.from("logos").download(profile.logo_path);
+      if (error) return null;
+      return {
+        content: Buffer.from(await data.arrayBuffer()).toString("base64"),
+        filename: `logo.${profile.logo_path.split(".").pop()}`,
+      };
+    },
     async link(id) {
       const token = randomBytes(32).toString("base64url");
       const { data, error } = await admin.rpc("create_approval_link", {
@@ -1420,6 +1437,26 @@ export function createSupabaseSecurityBackend(url: string, secretKey: string): S
       const { data, error } = await admin.rpc("record_security_events", { p_rows: rows });
       if (error) throw error;
       return data as Awaited<ReturnType<SecurityBackend["record"]>>;
+    },
+  };
+}
+
+export function createSupabaseFirmApiBackend(url: string, secretKey: string): FirmApiBackend {
+  const admin = createClient(url, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  return {
+    async read(keyHash, resource, after, limit) {
+      const { data, error } = await admin.rpc("api_read", {
+        p_hash: keyHash,
+        p_resource: resource,
+        p_after: after,
+        p_limit: limit,
+      });
+      if (error?.code === "28000") return "key";
+      if (error?.code === "42501") return "scope";
+      if (error) throw new Error(error.code || "unreachable");
+      return data as { data: unknown[]; next: string | null };
     },
   };
 }

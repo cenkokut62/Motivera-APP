@@ -69,6 +69,23 @@ export const FEATURES = {
     label: "Raporlar",
     description: "Hazır tablolar, CSV indirme, kayıtlı ve zamanlanmış rapor",
   },
+  training: {
+    label: "Eğitim ve sertifika",
+    description: "Kim hangi eğitimi aldı, süresi ne zaman doluyor; dolmadan hatırlatılır",
+  },
+  survey: {
+    label: "Çalışan anketi",
+    description: "İsimsiz tavsiye anketi (eNPS): puan ve yorum, sonuçlar en az beş yanıtla açılır",
+  },
+  performance: {
+    label: "Performans",
+    description:
+      "Dönem hedefleri, öz, yönetici ve 360 değerlendirme, ağırlıklı puan ve kalibrasyon",
+  },
+  api: {
+    label: "Firma API",
+    description: "Kendi programlarınız personel, bölüm ve izin bilgisini anahtarla okur",
+  },
 } as const satisfies Record<string, { label: string; description: string; needs?: string[] }>;
 
 export type FeatureKey = keyof typeof FEATURES;
@@ -86,6 +103,10 @@ export const PACKAGE_MODULES: { key: string; label: string; features: FeatureKey
       "hr_fields",
       "hr_discipline",
       "hr_special",
+      "training",
+      "survey",
+      "performance",
+      "api",
     ],
   },
   { key: "flows", label: "Talep ve onay", features: ["flows"] },
@@ -135,6 +156,10 @@ export function permissionFeature(key: PermissionKey): FeatureKey | undefined {
   if (key.startsWith("employees.discipline.")) return "hr_discipline";
   if (key.startsWith("employees.leave.")) return "leave";
   if (key.startsWith("advances.")) return "advance";
+  if (key.startsWith("employees.training.")) return "training";
+  if (key.startsWith("surveys.")) return "survey";
+  if (key.startsWith("performance.")) return "performance";
+  if (key.startsWith("api.")) return "api";
   if (key.startsWith("flows.") || key.startsWith("policies.")) return "flows";
   const single: Partial<Record<PermissionKey, FeatureKey>> = {
     "employees.fields.manage": "hr_fields",
@@ -169,6 +194,9 @@ export const FEATURE_PAGES = {
   yonetmelikler: { label: "Yönetmelikler", feature: "flows" },
   akislar: { label: "Akışlar", feature: "flows" },
   takvim: { label: "Çalışma takvimi", feature: "leave" },
+  egitimler: { label: "Eğitimler", feature: "training" },
+  anketler: { label: "Anketler", feature: "survey" },
+  performans: { label: "Performans", feature: "performance" },
 } as const satisfies Record<string, { label: string; feature: FeatureKey }>;
 
 export const pageFeature = (page: string): FeatureKey | undefined =>

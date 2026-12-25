@@ -17,6 +17,9 @@ export type NotificationKind =
   | "advance_document"
   | "advance_payment"
   | "chat_mention"
+  | "training_expiring"
+  | "survey_open"
+  | "performance_stage"
   | "quota_over"
   | "iban_requested"
   | "iban_decided"
@@ -58,6 +61,7 @@ export interface Notification {
   id: string;
   kind: NotificationKind;
   data: {
+    stage?: string;
     expired?: boolean;
     late?: boolean;
     from?: string;
@@ -162,6 +166,19 @@ export function describe(n: Pick<Notification, "kind" | "data">): {
           : `${n.data.subject_name}: ödenecek avans var`,
         to: "avanslar",
       };
+    case "training_expiring": {
+      const what = `${n.data.title}: sertifika süresi ${n.data.expired ? "doldu" : "doluyor"}`;
+      return n.data.own
+        ? { title: what, to: "" }
+        : { title: `${n.data.subject_name}, ${what}`, to: "egitimler" };
+    }
+    case "performance_stage":
+      return {
+        title: `${n.data.title}: ${n.data.stage === "shared" ? "sonuçlar paylaşıldı" : "değerlendirme başladı"}`,
+        to: "performans",
+      };
+    case "survey_open":
+      return { title: `Anket açıldı: ${n.data.title}`, to: "anketler" };
     case "quota_over":
       return {
         title: `Paket sınırı aşıldı: ${n.data.items}`,

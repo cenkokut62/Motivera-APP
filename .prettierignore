@@ -6,3 +6,5 @@ design-system/
 **/.next/
 **/dist/
 *.md
+
+apps/panel/public/ocr/

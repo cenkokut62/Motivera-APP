@@ -63,6 +63,17 @@ export const PERMISSIONS = {
   "employees.documents.edit": { module: "employees", label: "Personel belgesi yükle ve sil" },
   "employees.leave.view": { module: "employees", label: "Yıllık izin bakiyesini görüntüle" },
   "employees.leave.edit": { module: "employees", label: "Yıllık izin bakiyesini düzelt" },
+  "employees.training.view": {
+    module: "employees",
+    label: "Eğitim ve sertifika kayıtlarını görüntüle",
+  },
+  "employees.training.edit": { module: "employees", label: "Eğitim ekle ve kayıtları düzenle" },
+  "surveys.manage": { module: "surveys", label: "Çalışan anketi aç, kapat ve sonuçlarını gör" },
+  "performance.manage": {
+    module: "performance",
+    label: "Performans dönemi aç, yürüt ve bütün değerlendirmeleri gör",
+  },
+  "api.manage": { module: "api", label: "API anahtarı oluştur ve iptal et" },
   "announcements.manage": {
     module: "announcements",
     label: "Duyuruları yönet ve okundu raporunu gör",
@@ -109,6 +120,9 @@ export const MODULE_LABELS: Record<string, string> = {
   org: "Organizasyon",
   employees: "Personel",
   checklists: "Süreçler",
+  surveys: "Anket",
+  api: "Firma API",
+  performance: "Performans",
   announcements: "Duyurular",
   documents: "Evrak",
   assets: "Zimmet",

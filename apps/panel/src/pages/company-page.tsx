@@ -49,8 +49,10 @@ import { supabase } from "../lib/supabase";
 import { RequireTwoFactorCard } from "./two-factor";
 import { supportMode } from "../lib/support-mode";
 import { logoUrl } from "../lib/tenant";
+import { ApiKeysCard } from "./api-keys-card";
 import { OwnerCard } from "./owner-card";
 import { QuietHoursCard } from "./quiet-hours-card";
+import { RetentionCard } from "./retention-card";
 
 const HOST = "panel.motivera.app";
 const NONE = "none";
@@ -127,6 +129,8 @@ export function CompanyPage() {
           <Identity data={data} canEdit={canEdit} onChange={load} />
           {canEdit && !supportMode && <RequireTwoFactorCard />}
           <OwnerCard />
+          <RetentionCard />
+          <ApiKeysCard />
           <AddressCard data={data} />
           {canEdit && <QuietHoursCard />}
           {canEdit ? (
@@ -148,9 +152,9 @@ async function fitLogo(file: File): Promise<Blob> {
   canvas.width = Math.max(1, Math.round(img.width * scale));
   canvas.height = Math.max(1, Math.round(img.height * scale));
   canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
-  // Browsers that cannot encode WebP (Safari) return PNG; the path follows the real type.
+  // PNG: the logo also travels inside e-mails, and some mail programs do not show WebP.
   return new Promise((ok, fail) =>
-    canvas.toBlob((b) => (b ? ok(b) : fail(new Error("encode"))), "image/webp", 0.92),
+    canvas.toBlob((b) => (b ? ok(b) : fail(new Error("encode"))), "image/png"),
   );
 }
 

@@ -10,3 +10,6 @@ dist/
 *.tsbuildinfo
 test-results/
 playwright-report/
+
+# Copied from node_modules at build time (apps/panel/scripts/copy-ocr.mjs).
+apps/panel/public/ocr/

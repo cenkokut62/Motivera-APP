@@ -1,3 +1,4 @@
+import { contentProblem } from "@motivera/shared";
 import {
   Badge,
   Button,
@@ -267,7 +268,7 @@ function AddDialog({
   async function save() {
     if (!kind.trim()) return setError("Belge türünü yazın");
     if (!file) return setError("Bir dosya seçin");
-    const problem = fileProblem(file);
+    const problem = fileProblem(file) ?? (await contentProblem(file, file.name));
     if (problem) return setError(problem);
     setBusy(true);
     const path = docPath(panel.tenantId, employeeId, file.type);

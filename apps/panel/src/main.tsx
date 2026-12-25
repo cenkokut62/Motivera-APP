@@ -148,6 +148,20 @@ const router = createBrowserRouter([
       },
       { path: "onaylar", element: <ApprovalsPage /> },
       {
+        path: "performans",
+        lazy: async () => ({
+          Component: (await import("./pages/performance-page")).PerformancePage,
+        }),
+      },
+      {
+        path: "anketler",
+        lazy: async () => ({ Component: (await import("./pages/surveys-page")).SurveysPage }),
+      },
+      {
+        path: "egitimler",
+        lazy: async () => ({ Component: (await import("./pages/training-page")).TrainingPage }),
+      },
+      {
         path: "duyurular",
         lazy: async () => ({
           Component: (await import("./pages/announcements-page")).AnnouncementsPage,

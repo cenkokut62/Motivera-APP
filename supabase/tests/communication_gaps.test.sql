@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(14);
+select plan(16);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000043a0', 'cg-owner-a@example.invalid'),
@@ -113,6 +113,11 @@ select throws_ok($$select public.set_announcement_file((select note from ctx), n
 reset role;
 select is((select count(*)::int from private.outbox where channel = 'push' and template = 'chat_mention'
   and tenant_id = pg_temp.tid('cg-test-a')), 0, 'a mention sends no push');
+
+update private.chat_members set last_read_at = now() - interval '5 hours' where tenant_id = pg_temp.tid('cg-test-a');
+update private.chat_messages set created_at = now() - interval '2 hours' where tenant_id = pg_temp.tid('cg-test-a');
+select ok(private.run_chat_unread() > 0, 'unread for an hour sends a mail');
+select is(private.run_chat_unread(), 0, 'once a day');
 
 select * from finish();
 rollback;

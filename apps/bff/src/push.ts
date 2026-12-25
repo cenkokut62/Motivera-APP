@@ -126,6 +126,9 @@ const TEXT: Record<string, (flow: string, d: TextData) => [string, string]> = {
   policy_published: (t) => ["Yönetmelik yayınlandı", t],
   advance_reminder: () => ["Seyahat avansı kapatılmayı bekliyor", "Ayrıntı uygulamada"],
   advance_payment: () => ["Avans ödemesi bekliyor", "Ayrıntı panelde"],
+  performance_stage: (t) => ["Performans döneminde yeni aşama", t],
+  survey_open: (t) => ["Yanıtınızı bekleyen bir anket var", t],
+  training_expiring: (t) => ["Sertifika süresini kontrol edin", t],
   advance_converted: () => ["Seyahat avansı maaş avansına dönüştü", "Ayrıntı uygulamada"],
   advance_document: () => ["Avans belgesi bekleniyor", "Ayrıntı uygulamada"],
   iban_requested: () => [

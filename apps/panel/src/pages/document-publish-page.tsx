@@ -1,3 +1,4 @@
+import { contentProblem } from "@motivera/shared";
 import {
   Alert,
   Block,
@@ -77,6 +78,8 @@ async function publishFiles(
     sourcePath: string | null,
   ) => PromiseLike<{ error: { message: string } | null }>,
 ): Promise<string | null> {
+  const problem = await contentProblem(file, "evrak.pdf");
+  if (problem) return problem;
   const library = supabase.storage.from("library");
   const base = `${tenantId}/${crypto.randomUUID()}`;
   const path = `${base}.pdf`;

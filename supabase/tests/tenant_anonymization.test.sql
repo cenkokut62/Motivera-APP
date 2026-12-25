@@ -82,6 +82,16 @@ select throws_ok($$select hq_anonymize_tenant((select a from ids), 'Aydın Lojis
 select pg_temp.act('00000000-0000-4000-a000-000000007fa0', 'aal1');
 select throws_ok($$select hq_anonymize_tenant((select a from ids), 'Aydın Lojistik', 'Süre doldu')$$, '42501', null,
   'no anonymization without 2FA');
+reset role;
+insert into private.perf_periods (id, tenant_id, name, goal_weight)
+select '60000000-0000-4000-a000-000000007fa1', a, '2025', 100 from ids;
+insert into private.perf_participants (period_id, tenant_id, employee_id)
+select '60000000-0000-4000-a000-000000007fa1', e.tenant_id, e.id from public.employees e, ids where e.tenant_id = ids.a;
+insert into private.perf_goals (tenant_id, period_id, employee_id, title, weight)
+select p.tenant_id, p.period_id, p.employee_id, 'Hedef', 100 from private.perf_participants p, ids where p.tenant_id = ids.a;
+insert into private.surveys (tenant_id, title) select a, 'Anket' from ids;
+insert into private.api_keys (tenant_id, name, prefix, key_hash, scopes) select a, 'K', 'mk_test', 'anon-test-hash', array['employees'] from ids;
+
 select pg_temp.act('00000000-0000-4000-a000-000000007fa0', 'aal2');
 select throws_ok($$select hq_anonymize_tenant((select a from ids), 'Aydın Lojistik', 'Süre doldu')$$, '22023', null,
   'a trial tenant is refused');

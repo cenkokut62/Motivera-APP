@@ -47,6 +47,7 @@ import { Link } from "react-router";
 import { useAddressAction, useFirmRevision, useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 import { linkClass } from "../lib/ui";
+import { DemoDataRow } from "./demo-tools";
 import { featureLabels } from "./module-select";
 import { DAY, STATUS, type Tenant } from "./tenants";
 import { dayText } from "./transfer-dialog";
@@ -257,12 +258,14 @@ export function TenantActions({ tenant }: { tenant: Tenant }) {
   const { permissions } = useHq();
   const transfer = permissions.has("hq.tenants.transfer") && tenant.status !== "anonymized";
   const anonymize = permissions.has("hq.tenants.manage") && tenant.status === "anonymization_ready";
-  if (!transfer && !anonymize) return null;
+  const demo = permissions.has("hq.tenants.manage") && ["trial", "active"].includes(tenant.status);
+  if (!transfer && !anonymize && !demo) return null;
   return (
     <Block title="Yönetim işlemleri" icon={SlidersHorizontal}>
       <Rows>
         {transfer && <OwnerRow tenant={tenant} />}
         {anonymize && <AnonymizeRow tenant={tenant} />}
+        {demo && <DemoDataRow tenant={tenant} />}
       </Rows>
     </Block>
   );
