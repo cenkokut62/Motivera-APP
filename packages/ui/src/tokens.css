@@ -282,16 +282,17 @@
     opacity: 0;
   }
 }
+/* The dialog is centred with the translate property; transform adds to it. */
 @keyframes mv-dialog-in {
   from {
     opacity: 0;
-    transform: translate(-50%, calc(-50% + 8px)) scale(0.98);
+    transform: translateY(8px) scale(0.98);
   }
 }
 @keyframes mv-dialog-out {
   to {
     opacity: 0;
-    transform: translate(-50%, calc(-50% + 4px)) scale(0.98);
+    transform: translateY(4px) scale(0.98);
   }
 }
 @keyframes mv-sheet-right-in {
