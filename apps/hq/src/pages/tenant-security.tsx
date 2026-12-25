@@ -193,7 +193,7 @@ function ResetTwoFactor({
       icon={<Smartphone />}
       title={`${person.name || "Bu kişi"} için iki adımlı doğrulama sıfırlansın mı?`}
       points={[
-        "Kişinin panel ve mobil uygulamadaki bütün oturumları kapanır.",
+        "Kişinin panel ve mobil uygulamadaki bütün oturumları en geç bir saat içinde kapanır.",
         "Yeniden kurana kadar panele yalnızca şifresiyle girer; firması zorunlu tutuyorsa önce yeniden kurar.",
         "Gerekçeniz firmanın geçmişine ve denetim kaydına yazılır.",
       ]}

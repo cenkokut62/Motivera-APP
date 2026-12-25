@@ -140,9 +140,16 @@ export function createSupabaseAuthBackend(
       if (error) throw error;
     },
 
-    async signIn({ email, phone, password, captchaToken }) {
+    async signIn({ email, phone, password, captchaToken, userAgent }) {
       const options = { captchaToken };
-      const { data, error } = await publicClient().auth.signInWithPassword(
+      // The session is named after the person's device in their list of open sessions, not after this server.
+      const client = userAgent
+        ? createClient(url, publishableKey, {
+            ...opts,
+            global: { headers: { "User-Agent": userAgent } },
+          })
+        : publicClient();
+      const { data, error } = await client.auth.signInWithPassword(
         email ? { email, password, options } : { phone: phone!, password, options },
       );
       if (error) {

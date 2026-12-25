@@ -73,6 +73,18 @@ describe("POST /v1/auth/login", () => {
     expect(backend.recordSuccess).toHaveBeenCalledWith("ayse.demir@kayatekstil.com.tr");
   });
 
+  it("opens the session under the caller's device, not the server's", async () => {
+    const { app, backend } = setup();
+    await app.request("/v1/auth/login", {
+      method: "POST",
+      headers: { "content-type": "application/json", "user-agent": "okhttp/4.9.2" },
+      body: JSON.stringify(login),
+    });
+    expect(backend.signIn).toHaveBeenCalledWith(
+      expect.objectContaining({ userAgent: "okhttp/4.9.2" }),
+    );
+  });
+
   it("wrong password counts a failure and answers generically", async () => {
     const { app, backend } = setup({
       signIn: vi.fn(async () => ({ error: "invalid_credentials" as const })),
