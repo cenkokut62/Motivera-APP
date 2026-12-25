@@ -48,6 +48,20 @@ export async function sendTestEmail(draft: {
   return bffPost<{ to?: string }>("/v1/hq/email-templates/test", draft, data.session?.access_token);
 }
 
+/** A mail to firm owners with sample values, to the caller. */
+export async function sendTestFirmMail(draft: {
+  subject: string;
+  body: string;
+  html: string | null;
+}) {
+  const { data } = await supabase.auth.getSession();
+  return bffPost<{ to?: string }>(
+    "/v1/hq/email-templates/firm-test",
+    draft,
+    data.session?.access_token,
+  );
+}
+
 /** False while Supabase still sends the auth mails with its own copy of the texts; undefined: not known. */
 export function useEmailHookReady(enabled = true) {
   const [ready, setReady] = useState<boolean>();

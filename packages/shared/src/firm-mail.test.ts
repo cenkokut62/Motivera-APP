@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderEmail } from "./email-templates";
-import { firmMailError, firmMailText } from "./firm-mail";
+import { firmHtmlProblems, firmMailError, firmMailHtml, firmMailText } from "./firm-mail";
+import { FIRM_MAIL_DESIGNS } from "./firm-mail-designs";
 
 describe("firm mail", () => {
   it("fills the fields with the firm or with samples", () => {
@@ -21,5 +22,47 @@ describe("firm mail", () => {
     });
     expect(html).toContain("Merhaba<br>&#60;b&#62;Selin");
     expect(text).toContain("Merhaba\n<b>Selin</b>");
+  });
+  it("accepts every ready design", () => {
+    for (const d of FIRM_MAIL_DESIGNS)
+      expect([d.key, firmHtmlProblems(d.html)]).toEqual([d.key, []]);
+  });
+  it("refuses what a mail may not carry", () => {
+    const ok = "<p>{{metin}}</p>";
+    expect(firmHtmlProblems(ok)).toEqual([]);
+    for (const good of [
+      '<a href="https://motivera.app">x</a>',
+      "<a href='{{panel}}'>x</a>",
+      '<a href = "#x">x</a>',
+      '<meta content="text/html" http-equiv="content-type">',
+    ])
+      expect([good, firmHtmlProblems(ok + good)]).toEqual([good, []]);
+    for (const bad of [
+      "{{soyad}}",
+      "<script>x</script>",
+      "< form>",
+      '<img src="https://x.test/a.png" onerror="x">',
+      "<img/onerror=x>",
+      '<a href="javascript:x">',
+      "<a href=http://x.test>",
+      '<a href="{{firma}}">',
+      '<img src="data:image/png;base64,x">',
+      '<meta http-equiv="refresh">',
+      "a".repeat(50_000),
+    ])
+      expect([bad.slice(0, 60), firmHtmlProblems(ok + bad).length]).toEqual([bad.slice(0, 60), 1]);
+    expect(firmHtmlProblems("<p>x</p>")[0]).toContain("{{metin}}");
+  });
+  it("fills a design with escaped values, once", () => {
+    const mail = {
+      subject: "K",
+      body: "a\nb",
+      name: '"><i>',
+      firm: "{{ad}}",
+      panelUrl: "https://p.test/",
+    };
+    expect(firmMailHtml('<p title="{{ad}}">{{metin}} {{firma}}</p>', mail)).toBe(
+      '<p title="&#34;&#62;&#60;i&#62;">a<br>b {{ad}}</p>',
+    );
   });
 });

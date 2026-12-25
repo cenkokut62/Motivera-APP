@@ -1,4 +1,4 @@
-import { AUTOMATION_EVENTS, type AutomationEvent } from "@motivera/shared";
+import { AUTOMATION_EVENTS, type AutomationEvent, firmMailHtml } from "@motivera/shared";
 import { Hono } from "hono";
 import type { SendMail } from "../mail";
 import { PUSH_BATCH, type PushMessage, type SendPush, pushText, sendAll } from "../push";
@@ -26,8 +26,8 @@ export interface OutboxRow {
   firmId?: string;
   /** automation_alert: the rule that worked. */
   rule?: { name: string; event: string; threshold: number | null };
-  /** firm_message: what HQ wrote, already filled in. */
-  message?: { subject: string; body: string };
+  /** firm_message: what HQ wrote, already filled in. html: the design, with its slots still open. */
+  message?: { subject: string; body: string; html?: string; name?: string; firm?: string };
 }
 
 export interface OutboxBackend {
@@ -231,7 +231,14 @@ export async function deliver(
       }
       if (row.template === "firm_message") {
         if (!row.message) return { ok: false, error: "no_message", final: true };
-        await deps.sendMail(row.toEmail, "firm_message", { ...row.message, panelUrl: url });
+        const { subject, body, html, name = "", firm = "" } = row.message;
+        const vars = { subject, body, panelUrl: url };
+        await deps.sendMail(
+          row.toEmail,
+          "firm_message",
+          vars,
+          html ? { html: firmMailHtml(html, { ...vars, name, firm }) } : {},
+        );
         return { ok: true };
       }
       if (row.template.startsWith("support_")) {

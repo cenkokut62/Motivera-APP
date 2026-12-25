@@ -1,15 +1,11 @@
-import { FIRM_MAIL_MAX, type FirmMailTemplate } from "@motivera/shared";
+import type { FirmMailTemplate } from "@motivera/shared";
 import {
   Alert,
   Badge,
   Block,
   Button,
   ConfirmDialog,
-  Dialog,
-  DialogContent,
   EmptyState,
-  Field,
-  Input,
   OverviewSkeleton,
   Page,
   Tabs,
@@ -20,14 +16,15 @@ import {
   toast,
 } from "@motivera/ui";
 import { House, Mail, Pencil, Plus, Settings, Trash2 } from "@motivera/ui/icons";
-import { type FormEvent, useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router";
 import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
-import { MailPreview, type MailText, useMailFields } from "./firm-mail-parts";
+import { EmailFrame } from "./email-preview";
+import { firmMailContent } from "./firm-mail-parts";
 import { SystemEmailList } from "./system-emails";
 
-const TABLE = "firm_email_templates";
+export const TABLE = "firm_email_templates";
 
 export function useFirmTemplates(enabled: boolean) {
   const { revision } = useHq();
@@ -36,7 +33,7 @@ export function useFirmTemplates(enabled: boolean) {
   const load = useCallback(async () => {
     const { data, error } = await supabase
       .from(TABLE)
-      .select("id, title, subject, body, system_key")
+      .select("id, title, subject, body, html, system_key")
       .order("title")
       .order("id");
     setFailed(Boolean(error));
@@ -52,7 +49,6 @@ export function useFirmTemplates(enabled: boolean) {
 export function FirmEmailTemplatesPage() {
   const canEdit = useHq().permissions.has("hq.email_templates.edit");
   const { templates, failed, load } = useFirmTemplates(canEdit);
-  const [editing, setEditing] = useState<FirmMailTemplate | "new" | null>(null);
   const [deleting, setDeleting] = useState<FirmMailTemplate | null>(null);
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useSearchParams();
@@ -67,19 +63,6 @@ export function FirmEmailTemplatesPage() {
       </Page>
     );
 
-  async function save(title: string, text: MailText) {
-    setBusy(true);
-    const row = { title, subject: text.subject.trim(), body: text.body.trim() };
-    const { data, error } =
-      editing === "new"
-        ? await supabase.from(TABLE).insert(row).select("id")
-        : await supabase.from(TABLE).update(row).eq("id", editing!.id).select("id");
-    setBusy(false);
-    if (error || !data.length) return void toast.error("Şablon kaydedilemedi, yeniden deneyin.");
-    toast.success("Şablon kaydedildi");
-    setEditing(null);
-    void load();
-  }
   async function remove() {
     setBusy(true);
     const { data, error } = await supabase.from(TABLE).delete().eq("id", deleting!.id).select("id");
@@ -101,14 +84,16 @@ export function FirmEmailTemplatesPage() {
       description={
         system
           ? "Hesap, abonelik, talep ve destek işlemlerinde sistemin kendiliğinden gönderdiği e-postalar."
-          : "Firma sahiplerine giden hazır metinler. Firma sayfasından elle, otomasyon kurallarıyla kendiliğinden gönderilir."
+          : "Firma sahiplerine giden hazır metinler ve tasarımları. Firma sayfasından elle, otomasyon kurallarıyla kendiliğinden gönderilir."
       }
       actions={
         !system &&
         templates && (
-          <Button onClick={() => setEditing("new")}>
-            <Plus />
-            Şablon ekle
+          <Button asChild>
+            <Link to="/eposta-sablonlari/firma/yeni">
+              <Plus />
+              Şablon ekle
+            </Link>
           </Button>
         )
       }
@@ -170,19 +155,19 @@ export function FirmEmailTemplatesPage() {
                             <Trash2 />
                           </Button>
                         )}
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          aria-label={`${t.title}: düzenle`}
-                          onClick={() => setEditing(t)}
-                        >
-                          <Pencil />
-                          Düzenle
+                        <Button asChild size="sm" variant="secondary">
+                          <Link
+                            to={`/eposta-sablonlari/firma/${t.id}`}
+                            aria-label={`${t.title}: düzenle`}
+                          >
+                            <Pencil />
+                            Düzenle
+                          </Link>
                         </Button>
                       </>
                     }
                   >
-                    <MailPreview subject={t.subject} body={t.body} />
+                    <EmailFrame {...firmMailContent(t)} text={undefined} className="h-96" />
                   </Block>
                 ))}
               </div>
@@ -193,14 +178,6 @@ export function FirmEmailTemplatesPage() {
           )}
         </TabsContent>
       </Tabs>
-      {editing && (
-        <TemplateEditor
-          template={editing === "new" ? null : editing}
-          busy={busy}
-          onClose={() => setEditing(null)}
-          onSave={(title, text) => void save(title, text)}
-        />
-      )}
       {deleting && (
         <ConfirmDialog
           icon={<Trash2 />}
@@ -215,77 +192,5 @@ export function FirmEmailTemplatesPage() {
         />
       )}
     </Page>
-  );
-}
-
-function TemplateEditor({
-  template,
-  busy,
-  onClose,
-  onSave,
-}: {
-  template: FirmMailTemplate | null;
-  busy: boolean;
-  onClose: () => void;
-  onSave: (title: string, text: MailText) => void;
-}) {
-  const [title, setTitle] = useState(template?.title ?? "");
-  const [titleError, setTitleError] = useState<string>();
-  const [text, setText] = useState<MailText>({
-    subject: template?.subject ?? "",
-    body: template?.body ?? "",
-  });
-  const { fields, check } = useMailFields(text, setText);
-
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    const named = title.trim().length > 0;
-    setTitleError(named ? undefined : "Şablona bir ad verin");
-    if (check() && named) onSave(title.trim(), text);
-  }
-  return (
-    <Dialog open onOpenChange={(o) => !o && !busy && onClose()}>
-      <DialogContent
-        icon={Mail}
-        title={template ? "Şablonu düzenle" : "Şablon ekle"}
-        description="Sağda, e-postanın örnek bir firmaya nasıl gideceğini görürsünüz."
-        className="sm:max-w-4xl"
-        footer={
-          <>
-            <Button variant="secondary" disabled={busy} onClick={onClose}>
-              Vazgeç
-            </Button>
-            <Button type="submit" form="firm-template" disabled={busy}>
-              {busy ? "Kaydediliyor…" : "Kaydet"}
-            </Button>
-          </>
-        }
-      >
-        <div className="grid items-start gap-6 md:grid-cols-2">
-          <form
-            id="firm-template"
-            noValidate
-            onSubmit={submit}
-            className="flex min-w-0 flex-col gap-4"
-          >
-            <Field label="Şablonun adı" hint="Yalnızca HQ ekibi görür." error={titleError}>
-              {(p) => (
-                <Input
-                  {...p}
-                  maxLength={FIRM_MAIL_MAX.title}
-                  value={title}
-                  onChange={(e) => {
-                    setTitle(e.target.value);
-                    setTitleError(undefined);
-                  }}
-                />
-              )}
-            </Field>
-            {fields}
-          </form>
-          <MailPreview {...text} />
-        </div>
-      </DialogContent>
-    </Dialog>
   );
 }

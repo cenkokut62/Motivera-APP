@@ -9,6 +9,8 @@ import {
 export interface MailOptions {
   /** This text instead of the saved one (HQ's test mail). */
   content?: EmailContent;
+  /** A finished page instead of the html part (a designed firm_message). */
+  html?: string;
   /** Resend sends one mail per key within 24 hours, so a retried hook does not send twice. */
   idempotencyKey?: string;
 }
@@ -39,7 +41,7 @@ async function savedText(load: LoadTemplate, key: EmailTemplateKey) {
 /** Resend REST API; null when RESEND_API_KEY is missing (e-mails are then skipped). */
 export function createMailer(apiKey: string | undefined, load: LoadTemplate): SendMail | null {
   if (!apiKey) return null;
-  return async (to, key, vars, { content, idempotencyKey } = {}) => {
+  return async (to, key, vars, { content, html: page, idempotencyKey } = {}) => {
     const { subject, html, text } = renderEmail(key, vars, content ?? (await savedText(load, key)));
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -48,7 +50,7 @@ export function createMailer(apiKey: string | undefined, load: LoadTemplate): Se
         "content-type": "application/json",
         ...(idempotencyKey ? { "idempotency-key": idempotencyKey } : {}),
       },
-      body: JSON.stringify({ from: FROM, to: [to], subject, html, text }),
+      body: JSON.stringify({ from: FROM, to: [to], subject, html: page ?? html, text }),
     });
     // Never log the recipient (CLAUDE.md rule 10).
     if (!res.ok) throw new Error(`resend ${key}: HTTP ${res.status}`);

@@ -27,7 +27,6 @@ import {
   TabsList,
   TabsTrigger,
   blockBodyClass,
-  cn,
   toast,
 } from "@motivera/ui";
 import {
@@ -35,12 +34,10 @@ import {
   Eye,
   FileClock,
   FileText,
-  LayoutDashboard,
   Mail,
   PencilLine,
   Plus,
   Send,
-  Smartphone,
   Undo2,
 } from "@motivera/ui/icons";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -55,6 +52,7 @@ import {
   versionLine,
 } from "../lib/system-emails";
 import { CodeEditor, type CodeEditorHandle } from "./code-editor";
+import { EmailPreview } from "./email-preview";
 import { HookNotice } from "./system-emails";
 
 const BackLink = () => (
@@ -340,7 +338,15 @@ function Editor({
             </Button>
           )}
         </Block>
-        <Preview content={fillEmail(draft, emailExamples(emailKey))} />
+        <Block
+          title="Önizleme"
+          note="Örnek bilgilerle gösterilir."
+          icon={Eye}
+          className="xl:sticky xl:top-6"
+          bodyClassName={blockBodyClass}
+        >
+          <EmailPreview content={fillEmail(draft, emailExamples(emailKey))} />
+        </Block>
       </div>
 
       {asking === "history" && (
@@ -399,78 +405,6 @@ function Editor({
         onConfirm={() => blocker.proceed?.()}
       />
     </Page>
-  );
-}
-
-type Device = "desktop" | "phone" | "text";
-
-/** The mail with sample values. No script runs in the frame and its links lead nowhere. */
-function Preview({ content }: { content: EmailContent }) {
-  const [device, setDevice] = useState<Device>("desktop");
-  const [html, setHtml] = useState(content.html);
-  // A frame loads from the start at every change, so wait for a pause in typing.
-  useEffect(() => {
-    const t = setTimeout(() => setHtml(content.html), 300);
-    return () => clearTimeout(t);
-  }, [content.html]);
-  const base = '<base target="_blank">';
-  const doc = /<html[^>]*>/i.test(html)
-    ? html.replace(/<html[^>]*>/i, (tag) => tag + base)
-    : base + html;
-  return (
-    <Block
-      title="Önizleme"
-      note="Örnek bilgilerle gösterilir."
-      icon={Eye}
-      className="xl:sticky xl:top-6"
-      bodyClassName={blockBodyClass}
-    >
-      <Tabs value={device} onValueChange={(v) => setDevice(v as Device)}>
-        <TabsList aria-label="Önizleme türü">
-          <TabsTrigger value="desktop" icon={<LayoutDashboard />}>
-            Bilgisayar
-          </TabsTrigger>
-          <TabsTrigger value="phone" icon={<Smartphone />}>
-            Telefon
-          </TabsTrigger>
-          <TabsTrigger value="text" icon={<FileText />}>
-            Düz metin
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value={device}>
-          <div
-            className={cn(
-              "mx-auto flex h-[36rem] flex-col overflow-hidden rounded-card border border-border bg-background",
-              device === "phone" && "max-w-[375px]",
-            )}
-          >
-            <div className="border-b border-border bg-surface px-4 py-3">
-              <p className="text-[0.8125rem] text-foreground-muted">
-                Motivera, no-reply@motivera.app
-              </p>
-              <p className="text-sm font-semibold [overflow-wrap:anywhere]">
-                {content.subject.trim() || "Konu"}
-              </p>
-            </div>
-            {device === "text" ? (
-              <pre
-                tabIndex={0}
-                className="flex-1 overflow-y-auto p-4 font-mono text-[0.8125rem] leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]"
-              >
-                {content.text}
-              </pre>
-            ) : (
-              <iframe
-                title="E-postanın görünümü"
-                sandbox=""
-                srcDoc={doc}
-                className="w-full flex-1 bg-white"
-              />
-            )}
-          </div>
-        </TabsContent>
-      </Tabs>
-    </Block>
   );
 }
 

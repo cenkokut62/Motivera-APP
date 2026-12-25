@@ -1,44 +1,32 @@
-import { FIRM_MAIL_FIELDS, FIRM_MAIL_MAX, firmMailError, firmMailText } from "@motivera/shared";
+import {
+  EMAIL_TEMPLATES,
+  type EmailContent,
+  FIRM_MAIL_FIELDS,
+  FIRM_MAIL_MAX,
+  fillEmail,
+  firmMailError,
+  firmMailHtml,
+  firmMailText,
+} from "@motivera/shared";
 import { Button, Field, Input, Textarea } from "@motivera/ui";
 import { Plus } from "@motivera/ui/icons";
 import { useRef, useState } from "react";
 
-/** How the mail will look; {{…}} filled with the firm, or with sample values. */
-export function MailPreview({
-  subject,
-  body,
-  firm,
-}: {
-  subject: string;
-  body: string;
-  firm?: { name: string; firm: string };
-}) {
-  return (
-    <figure className="flex min-w-0 flex-col gap-2">
-      <div className="flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-background">
-        <div className="border-b border-border bg-surface px-4 py-3">
-          <p className="text-[0.8125rem] text-foreground-muted">Motivera, no-reply@motivera.app</p>
-          <p className="text-sm font-semibold [overflow-wrap:anywhere]">
-            {firmMailText(subject, firm).trim() || "Konu"}
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 px-4 py-4">
-          <p className="text-sm leading-relaxed whitespace-pre-line [overflow-wrap:anywhere]">
-            {firmMailText(body, firm).trim() || "Metin burada görünür."}
-          </p>
-          <span
-            aria-hidden
-            className="self-start rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary"
-          >
-            Panele git
-          </span>
-          <p className="text-xs text-foreground-muted">
-            Bu adrese gelen yanıtlar okunmaz. Bize panelinizdeki Destek sayfasından yazabilirsiniz.
-          </p>
-        </div>
-      </div>
-    </figure>
-  );
+/** The mail as it will leave: {{…}} filled with the firm, or with sample values. */
+export function firmMailContent(
+  mail: MailText & { html: string | null },
+  firm = {
+    name: FIRM_MAIL_FIELDS["{{ad}}"]!.sample,
+    firm: FIRM_MAIL_FIELDS["{{firma}}"]!.sample,
+  },
+): EmailContent {
+  const vars = {
+    subject: firmMailText(mail.subject, firm).trim(),
+    body: firmMailText(mail.body, firm).trim() || "Metin burada görünür.",
+    panelUrl: "https://panel.motivera.app/",
+  };
+  const plain = fillEmail(EMAIL_TEMPLATES.firm_message, vars);
+  return mail.html ? { ...plain, html: firmMailHtml(mail.html, { ...vars, ...firm }) } : plain;
 }
 
 export interface MailText {

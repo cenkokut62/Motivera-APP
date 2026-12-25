@@ -37,6 +37,11 @@ describe("mailer", () => {
     expect(logged).toHaveBeenCalledTimes(2);
   });
 
+  it("puts a finished page in place of the html part only", async () => {
+    const { body } = await send(async () => own, { html: "<p>Tasarım</p>" });
+    expect(body).toMatchObject({ html: "<p>Tasarım</p>", text: vars.loginUrl });
+  });
+
   it("sends a draft without reading the saved text, and passes the idempotency key", async () => {
     const load = vi.fn(async () => null);
     const { body, headers } = await send(load, { content: own, idempotencyKey: "msg_1" });
