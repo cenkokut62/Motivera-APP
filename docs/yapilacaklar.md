@@ -61,13 +61,13 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - **Sade akış kurulumu ve talep formu** yapıldı (2026-12-23), örnek veriyle gezildi. Kalan: canlı oturumda görülmedi; dokunmatik telefonda akış tuvali denenmedi. Pencerelerin tamamına ikon eklendi, tek tek açılıp bakılmadı.
 - HQ Genel bakış yapıldı (2026-12-23). Kalan: canlı oturumda görülmedi; gelir geçmişi ve grafik yok.
 - **İkon ve illüstrasyon kuralı** (MASTER §7) HQ ve firma panelinin Genel bakış sayfaları ile Sistem izlemede uygulandı; ikon kısmı iki panelin bütün kartlarında tamamlandı (2026-12-23). Kalan: boş durumların bir kısmında illüstrasyon yok.
-- HQ Sistem izleme yapıldı (2026-12-23). Kalan: canlı oturumda görülmedi; sorun olunca kimseye haber gitmez (gönderim durduğunda uyarı kendi kuyruğumuzdan gidemez, dışarıdan bir servis gerekir); sitelerin ve API'nin dışarıdan çalışma süresi ölçümü yok; başarısız bildirim ekrandan yeniden gönderilemez.
+- HQ Sistem izleme yapıldı (2026-12-23). Kalan: canlı oturumda görülmedi; sorun olunca kimseye haber gitmez (gönderim durduğunda uyarı kendi kuyruğumuzdan gidemez, dışarıdan bir servis gerekir); sitelerin ve API'nin dışarıdan çalışma süresi ölçümü yok; başarısız e-posta ve push ekrandan yeniden gönderilir (2026-12-25, canlıda denenmedi); HQ iki adımlı doğrulama sıfırlama da eklendi, gerçek hesapla denenmedi. Dışarıdan izleme için Sentry çalışma süresi izleyicisi önerildi, kullanıcı onayı bekliyor.
 - **Yeni panel görünümü** (nötr renkler, animate-ui kenar menüsü, üst çubukta profil ve canlı arama, büyük ekran ölçüsü) iki panelde yapıldı (2026-12-23). Menüde bekleyen iş sayıları ve firma menüsünde depolama kullanımı da eklendi. Kalan: canlı oturumda görülmedi; sayılar dakikada bir ve kişinin kendi işleminden sonra yenilenir, başkasının işlemiyle anında değişmez; yanıt bekleyen istisna soruları (Taleplerim) sayılmaz; paket adını yalnızca Firma Sahibi görür (aboneliği başkası okuyamaz).
 - **Kart, tablo ve hareketli ikonlar** iki panelin tüm sayfalarında yenilendi (2026-12-23, örnek veriyle gezildi). Kalan: canlı oturumda görülmedi; sohbet, destek yazışması, organizasyon şeması ve giriş ekranları kendi düzenini korur, yalnızca ikonları değişti; animate-ui'de karşılığı olmayan 35 kadar ikon (metin düzenleyici, Ücret, Sağlık vb.) sabit kaldı.
 - **Üst arama** talep, zimmet, evrak ve duyuruları da bulur (2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda görülmedi; sohbet mesajları ve başkalarının talepleri aranmaz. Personel listesi tarayıcıya yüklenip orada aranır; birkaç bin çalışanı olan firmada sunucuda aramaya geçilmeli.
 - **Görev yorumu push'u** (2026-12-23): sunucu `data.taskId` gönderir. Mobil uygulama bunu okuyor. Kalan: duyuru, kutlama ve yorum push'u cihazda denenmedi.
 - Çerez politikasında zimmet etiket boyutu (yerel depolama, `assets-page.tsx`) yazmıyor; bir sonraki sürüme eklenmeli.
-- Demo firma ve ürün turu (driver.js).
+- Demo firma (canlıda örnek veri oluşturmak onay ister). Ürün turu eklendi (hesap menüsü, "Paneli tanı"); tarayıcıda denenmedi.
 - **Polar canlıya geçiş:** Canlı ürünler açıldı ve paket bağlandı. Kalan: Hostinger'da `POLAR_SERVER` değerini `production` yapmak (kullanıcı), ardından paketi HQ'da bir kez kaydedip canlı anahtarı doğrulamak, gerçek fiyatlar, Polar'da "Submit for review", gerçek ödeme denemesi. Anahtarın izinleri: `subscriptions:read`, `subscriptions:write`, `orders:read` ve `payments:read` olmalı; son ikisi yoksa HQ'daki kart ödemeleri okunamaz. İndirim kuponları için anahtara ayrıca `discounts:write` gerekir. **`POLAR_SERVER` `production` olmadan HQ'da kupon tanımlanmamalı:** deneme ortamında açılan kupon canlı Polar'da bulunmaz, ödeme sayfası açılmaz.
 
 **Önerilen sıra ve büyüklük** (2026-12-25; numaralar "5. Sıra" maddeleridir)
@@ -126,7 +126,7 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
 18. **Bildirim matrisi** (§12): firmanın hangi olayın hangi kanaldan gideceğini seçmesi yapılmadı (karar). Sessiz saatler yapıldı 2026-12-25; canlıda bir gece gözlenmedi.
 
 **Paketlerde kalanlar** (modüle göre paket ve HQ düzenleyicisi yapıldı 2026-12-23)
-- Kotalar (depolama, SMS, akış sayısı) fiyat kartında görünür ama aşımı sistem durdurmaz.
+- Kotalar (depolama, SMS, akış sayısı) fiyat kartında görünür; aşım engellenmez, sahibe ve HQ'ya uyarı gider (karar 2026-12-25).
 - "Teklif alın" türünde, fiyatsız paket yok.
 - Tanıtım sitesinin fiyat bölümü için paketleri oturumsuz okuyan bir BFF ucu gerekir; `PlanCard` hazır.
 - HQ düzenleyicisi canlıda oturumlu denenmedi; ilk paket değişikliğinde firma menüsünün anında değiştiğine bakılacak.
@@ -236,4 +236,4 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Masraf satırları, tür limiti, döviz ve bölüm bütçesi yapıldı. Bütçe kullanım raporu, veri kopyasında bütçeler ve satırda KDV tutarı eklendi (2026-12-25, tarayıcıda denenmedi). Kalanlar: ödeme görevi (firma akışa ekler), muhasebe ya da bordro dışa aktarma, harcama kart/avans mahsubu.
 - Süreçler (işe giriş/çıkış listeleri) ilk parça yapıldı. Kalanlar: firma verisi kopyasında görev yorumları, dış sistem adımları (hesap kapatma, bordro bildirimi), mobilde Görevlerim ekranı.
 - Firma profili kalanları: marka rengi (kullanılacağı yer belli olunca), logonun e-postalarda gösterimi (logo deposu kapalı; e-posta için herkese açık adres gerekir; zimmet tutanağında basılıyor), mobil ana sayfada gösterimi (sunucu hazır, `my_tenant_logos`; ekran mobil ekipte), kaydedilmemiş değişiklik varken panel içinde sayfa değiştirme uyarısı (şu an yalnızca sekme kapatılırken uyarır). Müşteri aydınlatma metninin firma profili alanlarını (telefon, KEP, adres) kapsayıp kapsamadığı bir sonraki metin sürümünde denetlenir.
-- Ürün turu (driver.js): kararlı `data-tour` bağlantı noktaları korunmalı.
+- Ürün turu: `data-tour` bağlantı noktaları (`arama`, `destek`) korunmalı.

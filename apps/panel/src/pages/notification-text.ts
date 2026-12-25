@@ -17,6 +17,7 @@ export type NotificationKind =
   | "advance_document"
   | "advance_payment"
   | "chat_mention"
+  | "quota_over"
   | "iban_requested"
   | "iban_decided"
   | "document_ack"
@@ -60,6 +61,7 @@ export interface Notification {
     expired?: boolean;
     late?: boolean;
     from?: string;
+    items?: string;
     team?: boolean;
     approved?: boolean;
     due_on?: string;
@@ -159,6 +161,11 @@ export function describe(n: Pick<Notification, "kind" | "data">): {
           ? `${n.data.subject_name}: avans ödemesinin günü geçti`
           : `${n.data.subject_name}: ödenecek avans var`,
         to: "avanslar",
+      };
+    case "quota_over":
+      return {
+        title: `Paket sınırı aşıldı: ${n.data.items}`,
+        to: "abonelik",
       };
     case "chat_mention":
       return { title: `${n.data.from} sizden bahsetti`, to: "sohbet" };

@@ -342,6 +342,8 @@ Firmanın aktif çalışanı `policies.view` yetkisi olmadan yalnızca **yayınd
 
 **Masraf satırında KDV (2026-12-25):** `expense_lines` satırı isteğe bağlı `vat` (sayı, satır tutarından küçük, en çok 2 hane, satırın para biriminde) alır; saklanan satırda da döner. Göndermeyen sürümler etkilenmez.
 
+**Bildirim `quota_over` (2026-12-25):** yalnızca firma sahibine, `data: { items }`; push gitmez. Metin: "Paket sınırı aşıldı: {items}".
+
 ## Duyurular
 
 Firma duyurusu (yayınla + okundu onayı). Tümü RPC; tablolara doğrudan erişim yok (yönetici dışında).

@@ -390,6 +390,8 @@ Kod bilmeyen bir İK kullanıcısı, Avans yönetmeliğini ve akışını paneld
 
 ---
 
+**İşletim tamamlamaları (karar 2026-12-25):** Paket kotası (depolama, akış sayısı, SMS) aşılınca hiçbir şey engellenmez; firma sahibine ayda bir panel bildirimi gider ve HQ firma sağlığında görünür. HQ'da gönderilemeyen e-posta ve anlık bildirim yeniden kuyruğa alınabilir; SMS alınmaz. Telefonunu kaybeden HQ çalışanının iki adımlı doğrulamasını, rollerinin tümünü verebilen başka bir HQ yöneticisi sıfırlar; kayda geçer. Panelde hesap menüsünden açılan kısa bir tanıtım turu vardır.
+
 **Rapor tamamlamaları (karar 2026-12-25):** Bölüm bütçesi kullanım raporu `org.edit` yetkisiyle açılır. Kayıtlı rapor panel yetkilileriyle paylaşılabilir; paylaşılan yalnızca görünümdür, satırlar bakanın yetkisiyle okunur, değiştirme ve silme sahibindedir. Masraf satırına isteğe bağlı KDV tutarı yazılır; oran varsayılmaz. Zimmet teslim tutanağında firma logosu basılır.
 
 **Duyuru eki, sohbet, yardım yazıları (karar 2026-12-25):** Duyuruya tek ek dosya eklenebilir (PDF, görsel, Word, Excel; en çok 10 MB); yöneticiler ve alıcılar açar, duyuruyla birlikte saklanır ve firma anonimleşince silinir. Sohbette üç tepki (Tamam, Bakıyorum, Tebrikler) ve "@Ad Soyad" ile anma vardır; anılan kişiye panel bildirimi gider, sessize aldıysa gitmez. Yardım yazılarını Motivera yazar, bütün firma yetkilileri okur; firma ve kişi verisi içermez.

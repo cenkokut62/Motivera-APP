@@ -1,3 +1,4 @@
+import { startTour } from "../lib/tour";
 import {
   FEATURE_KEYS,
   FEATURE_PAGES,
@@ -499,6 +500,11 @@ export function PanelFrame({
                         Profilim
                       </Link>
                     </DropdownMenuItem>
+                    {/* After the menu closed, or the tour opens behind its focus trap. */}
+                    <DropdownMenuItem onSelect={() => setTimeout(() => void startTour(), 100)}>
+                      <ClipboardList />
+                      Paneli tanı
+                    </DropdownMenuItem>
                     <DropdownMenuItem onSelect={onSignOut}>
                       <LogOut />
                       Çıkış yap
@@ -508,10 +514,16 @@ export function PanelFrame({
               }
         }
         topbar={<Breadcrumb items={[here?.group ?? panel.tenantName, here?.label ?? ""]} />}
-        search={<PanelSearch key={panel.tenantId} panel={panel} pages={pages} />}
+        search={
+          <div data-tour="arama" className="contents">
+            <PanelSearch key={panel.tenantId} panel={panel} pages={pages} />
+          </div>
+        }
         actions={
           <>
-            <SupportButton slug={panel.slug} />
+            <span data-tour="destek">
+              <SupportButton slug={panel.slug} />
+            </span>
             {!panel.locked && !supportMode && panel.features.has("chat") && (
               <ChatButton slug={panel.slug} />
             )}

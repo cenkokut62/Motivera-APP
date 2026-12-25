@@ -60,6 +60,11 @@ export const HEALTH_REASONS: Record<
     label: "Takılan akış var",
     detail: "Ayrıntısı Kullanım bölümünde.",
   },
+  quota_over: {
+    level: "watch",
+    label: "Paket sınırı aşıldı",
+    detail: "Ayrıntısı Kullanım bölümünde. Hiçbir şey engellenmez.",
+  },
   messages_stuck: {
     level: "watch",
     label: "Gönderilemeyen bildirim var",
