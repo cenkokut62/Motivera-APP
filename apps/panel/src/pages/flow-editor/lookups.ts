@@ -17,6 +17,7 @@ export async function fetchAll(panel: PanelState) {
     policies,
     flows,
     hooks,
+    custom,
   ] = await Promise.all([
     supabase.from("roles").select("id, name").eq("tenant_id", t).order("name").limit(200),
     supabase.from("positions").select("id, name").eq("tenant_id", t).order("name").limit(500),
@@ -47,6 +48,12 @@ export async function fetchAll(panel: PanelState) {
       .eq("status", "published")
       .eq("definition->trigger->>kind", "manual"),
     supabase.rpc("webhook_endpoints", { p_tenant_id: t }),
+    supabase
+      .from("custom_fields")
+      .select("id, label, kind, options")
+      .eq("tenant_id", t)
+      .order("position")
+      .limit(200),
   ]);
   const closed: string[] = [];
   // Unknown (no permission to see the setting) stays offered; the database refuses what is closed.
@@ -64,6 +71,7 @@ export async function fetchAll(panel: PanelState) {
     locations: locations.data ?? [],
     organizations: organizations.data ?? [],
     closed,
+    custom: custom.data ?? [],
     flows: ((flows.data ?? []) as unknown as { flows: { id: string; name: string } }[]).map(
       (v) => v.flows,
     ),
