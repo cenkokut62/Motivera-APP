@@ -950,7 +950,9 @@ export function createSupabaseLifecycleBackend(url: string, secretKey: string): 
         p_items: items,
         p_version: version,
       });
-      if (error) throw error;
+      // The database's code says why (57014: too slow); "list too short" is the caller's own case.
+      if (error)
+        throw new Error(error.message === "list too short" ? error.message : `db_${error.code}`);
     },
     async listFailed(source, code) {
       const { error } = await admin.rpc("reference_failed", { p_source: source, p_error: code });

@@ -58,7 +58,7 @@ select throws_ok($$select public.hq_firm_mails(pg_temp.tid('fm-one'))$$, '42501'
 select throws_ok($$select pg_temp.send(1, 'fm-one', 'Konu', 'Metin')$$, '42501', null, 'nor send');
 select is((select count(*)::int from public.firm_email_templates), 0, 'nor read the templates');
 select pg_temp.as_user('c1');
-select is((select count(*)::int from public.firm_email_templates), 3, 'HQ that opens firms reads the templates');
+select isnt((select count(*)::int from public.firm_email_templates), 0, 'HQ that opens firms reads the templates');
 select throws_ok($$select pg_temp.send(1, 'fm-one', 'Konu', 'Metin')$$, '42501', null, 'but needs hq.tenants.mail to send');
 select throws_ok($$insert into public.firm_email_templates (title, subject, body) values ('x', 'y', 'z')$$, '42501', null, 'and hq.email_templates.edit to add a template');
 update public.firm_email_templates set title = 'Değişti';

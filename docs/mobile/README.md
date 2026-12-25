@@ -418,6 +418,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-25** — Sessiz saatler: onay ve süreli teklif dışındaki push'lar gece (varsayılan 22.00-08.00, firma değiştirir) bekler, sabah gider; uygulama içi bildirim hemen gelir. Yönetmelik push'unda `data.policyId` artık dolu gelir (ilk sürümde eksikti). Mobilde ek iş yok.
 - **2026-12-25** — Yönetmelikler çalışana açıldı: `my_policies`, `open_policy`, `ack_policy`, bildirim türü `policy_published` (push `data.policyId`), `request_timeline` ihlallerinde `rule_code`, `policy_version`, `policy_id`. `my_announcements` sonradan katılana eski duyuruları da döner. Kendi fotoğrafı: `set_my_avatar`, `avatars` sınırı 5 MB. Geriye uyumlu: yeni uçlar ve isteğe bağlı alanlar.
 - **2026-12-25** — Personel kartına `employee_personal.neighborhood` (mahalle ya da köy) ve `employee_personal.school_department` (bölüm) eklendi; `address` artık cadde, sokak ve kapı no içindir, `school` yalnızca okul adıdır (eski kartlarda ikisi bir arada olabilir). Yeni okuma tablosu `reference_items` (`list`, `parent`, `name`, `detail`): `province`, `district` (`parent` = il), `neighborhood` (`parent` = "İl/İlçe", `detail` = posta kodu), `university` (`detail` = şehir). `tenants.probation_period` (ISO 8601, `P2M`). Geriye uyumlu; mobilde ek iş yok, kendi kartını gösteren ekran isterse iki yeni alanı ekler.
 - **2026-12-25** — HQ firma sahibini davet eder; davet web panelinde kabul edilir (`/v1/hq/tenant-invites`, `/v1/auth/tenant-invite`). Yalnızca web içindir, mobilde ek iş yok.

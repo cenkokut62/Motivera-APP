@@ -48,6 +48,7 @@ import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { logoUrl } from "../lib/tenant";
 import { OwnerCard } from "./owner-card";
+import { QuietHoursCard } from "./quiet-hours-card";
 
 const HOST = "panel.motivera.app";
 const NONE = "none";
@@ -124,6 +125,7 @@ export function CompanyPage() {
           <Identity data={data} canEdit={canEdit} onChange={load} />
           <OwnerCard />
           <AddressCard data={data} />
+          {canEdit && <QuietHoursCard />}
           {canEdit ? (
             <ProfileForm profile={data.profile} onSaved={load} />
           ) : (

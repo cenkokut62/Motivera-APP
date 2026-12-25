@@ -268,6 +268,7 @@ const LISTS: Record<string, string> = {
 const LIST_ERROR: Record<string, string> = {
   too_short: "gelen liste eksik görünüyor",
   incomplete: "gelen liste eksik görünüyor",
+  not_saved: "liste geldi ama kaydedilemedi",
 };
 const countFmt = new Intl.NumberFormat("tr-TR");
 
