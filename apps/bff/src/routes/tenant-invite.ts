@@ -6,6 +6,7 @@ import {
   tenantInviteSchema,
 } from "@motivera/shared";
 import { type Context, Hono } from "hono";
+import { BREACHED_MESSAGE } from "../breached";
 import { clientIp } from "../client-ip";
 import { emailDomain, isDisposableDomain, isPersonalDomain } from "../email-domains";
 import type { SendMail } from "../mail";
@@ -195,6 +196,7 @@ export function acceptInviteRoutes(
   backend: TenantInviteBackend | null,
   signIn: SignIn,
   now?: () => number,
+  breached?: (password: string) => Promise<boolean>,
 ) {
   const app = new Hono();
   const limit = createRateLimiter(30, 15 * 60 * 1000, now);
@@ -245,6 +247,8 @@ export function acceptInviteRoutes(
       userId = me.userId;
       session = { access_token: me.accessToken, refresh_token: me.refreshToken };
     } else {
+      if (await breached?.(d.password))
+        return c.json({ error: "validation", fields: { password: BREACHED_MESSAGE } }, 400);
       const made = await backend!.createUser({
         email: invite.ownerEmail,
         password: d.password,

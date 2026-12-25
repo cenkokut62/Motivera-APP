@@ -505,6 +505,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-25** — Güvenlik sınırları. `POST /v1/auth/set-password` ve `change-password`, sızdırılmış şifre listesinde geçen şifreyi `400 validation` ve `fields.password` mesajıyla geri çevirir; mesaj olduğu gibi gösterilir. BFF 1 MB'tan büyük gövdeye `413 too_large`, bir adresten dakikada 600'den çok isteğe `429 rate_limited` döner. Alan ve uç değişmedi, geriye uyumlu.
+
 - **2026-12-25:** Çalışanın IBAN değişikliği talebi. Yalnızca oturum sahibinin kendi kartı; ücret anahtarı kapalıysa `my_iban` null döner ve ekran gösterilmez.
   - `my_iban(p_tenant_id)` → `{current, request: {id, status: pending|approved|rejected, note, iban: son 4 hane, created_at} | null}`
   - `request_iban_change(p_tenant_id, p_iban)`; yeni talep bekleyenin yerini alır. Geçersiz IBAN `22023`.

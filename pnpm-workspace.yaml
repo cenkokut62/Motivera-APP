@@ -1,6 +1,9 @@
 packages:
   - apps/*
   - packages/*
+overrides:
+  # GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4 (reached only through write-excel-file's Node writer).
+  "minimatch@>=7 <11.0.8": ^11.0.8
 allowBuilds:
   esbuild: true
   # Its postinstall only asks for donations.

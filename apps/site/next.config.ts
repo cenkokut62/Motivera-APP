@@ -21,6 +21,13 @@ const config: NextConfig = {
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "X-Frame-Options", value: "SAMEORIGIN" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        // Scripts are left open: Next writes inline ones, and a nonce would end static pages.
+        {
+          key: "Content-Security-Policy",
+          value:
+            "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests",
+        },
+        { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), usb=()" },
       ],
     },
   ],

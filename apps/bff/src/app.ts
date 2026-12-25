@@ -1,4 +1,5 @@
-import { Hono } from "hono";
+import { type Context, Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import type { SendMail } from "./mail";
@@ -8,6 +9,8 @@ import type { Polar } from "./polar";
 import { type BillingBackend, billingRoutes, polarWebhookRoutes } from "./routes/billing";
 import type { refreshRates } from "./exchange-rates";
 import { refreshLists } from "./reference-lists";
+import { clientIp } from "./client-ip";
+import { createRateLimiter } from "./rate-limit";
 import { hqListRoutes } from "./routes/hq-lists";
 import { type LifecycleBackend, cronRoutes } from "./routes/cron";
 import { type HqBillingBackend, hqBillingRoutes } from "./routes/hq-billing";
@@ -71,6 +74,8 @@ export interface AppDeps {
   panelUrl: string;
   hqUrl?: string;
   now?: () => number;
+  /** Leaked-password check; without it (tests) every password passes. */
+  breached?: (password: string) => Promise<boolean>;
   /** Tests skip the pause between bulk e-mails. */
   sleep?: (ms: number) => Promise<void>;
 }
@@ -89,6 +94,32 @@ export function createApp(deps: AppDeps) {
 
   app.get("/health", (c) => c.json({ ok: true }));
 
+  // These answer before the per-path CORS; without the header a browser reads a network error.
+  const refuse = (c: Context, error: string, status: 413 | 429) => {
+    const origin = c.req.header("origin");
+    if (origin && deps.allowedOrigins.includes(origin)) {
+      c.header("access-control-allow-origin", origin);
+      c.header("vary", "Origin");
+    }
+    return c.json({ error }, status);
+  };
+  // Uploads go to Storage, never through here, so nothing legitimate is near this size.
+  app.use(
+    bodyLimit({
+      maxSize: 1024 * 1024,
+      onError: (c) => refuse(c, "too_large", 413),
+    }),
+  );
+  // A ceiling per caller over everything a browser or app can reach; each route keeps its tighter one.
+  // Server-to-server calls (hooks, webhooks, cron) come signed, many from one address.
+  const flood = createRateLimiter(600, 60_000, deps.now);
+  app.use(async (c, next) => {
+    if (/^\/v1\/(hooks|webhooks|cron)\//.test(c.req.path) || c.req.method === "OPTIONS")
+      return next();
+    if (!flood(clientIp((n) => c.req.header(n)))) return refuse(c, "rate_limited", 429);
+    return next();
+  });
+
   const security = createSecurity(deps.security ?? null, deps.sendMail, hqUrl, deps.now);
   const sendSms = security.guardSms(deps.sendSms);
 
@@ -99,7 +130,7 @@ export function createApp(deps: AppDeps) {
   );
   app.use("/v1/signup", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
   app.use("/v1/signup/*", security.gate);
-  app.route("/v1/signup", signupRoutes(deps.signup, deps.panelUrl, deps.now));
+  app.route("/v1/signup", signupRoutes(deps.signup, deps.panelUrl, deps.now, deps.breached));
 
   app.use("/v1/auth/*", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
   app.use("/v1/auth/*", security.gate);
@@ -115,6 +146,7 @@ export function createApp(deps: AppDeps) {
       sendSms,
       deps.turnstileSecret,
       deps.tenantInvites ?? null,
+      deps.breached,
     ),
   );
   app.use(

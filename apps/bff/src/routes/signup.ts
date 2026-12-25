@@ -1,6 +1,7 @@
 import { TERMS_VERSION, signupSchema, tenantSlugSchema } from "@motivera/shared";
 import { Hono } from "hono";
 import { emailDomain, isDisposableDomain, isPersonalDomain } from "../email-domains";
+import { BREACHED_MESSAGE } from "../breached";
 import { clientIp } from "../client-ip";
 import { createRateLimiter } from "../rate-limit";
 
@@ -37,7 +38,12 @@ export interface SignupBackend {
 const ABUSE_MESSAGE =
   "Bu telefon numarası veya e-posta alan adıyla daha önce deneme hesabı açılmış. Yardım için destek@motivera.app adresine yazın.";
 
-export function signupRoutes(backend: SignupBackend | null, panelUrl: string, now?: () => number) {
+export function signupRoutes(
+  backend: SignupBackend | null,
+  panelUrl: string,
+  now?: () => number,
+  breached?: (password: string) => Promise<boolean>,
+) {
   const app = new Hono();
   const signupLimit = createRateLimiter(3, 60 * 60 * 1000, now); // doc §16: 3 signups per IP per hour
   const slugLimit = createRateLimiter(60, 60 * 60 * 1000, now);
@@ -72,6 +78,10 @@ export function signupRoutes(backend: SignupBackend | null, panelUrl: string, no
         { error: "validation", fields: { email: "Geçici e-posta adresleri kabul edilmiyor" } },
         400,
       );
+
+    // Before the hourly count: picking a leaked password must not use up one of the three tries.
+    if (await breached?.(d.password))
+      return c.json({ error: "validation", fields: { password: BREACHED_MESSAGE } }, 400);
 
     if (!signupLimit(clientIp((n) => c.req.header(n))))
       return c.json({ error: "rate_limited" }, 429);

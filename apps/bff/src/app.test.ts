@@ -60,6 +60,7 @@ it("sends the security headers and keeps the approval page's own referrer policy
   expect(res.headers.get("x-content-type-options")).toBe("nosniff");
   expect(res.headers.get("x-frame-options")).toBe("SAMEORIGIN");
   const page = await app.request("/v1/approval/some-token");
+  expect(page.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
   expect(page.headers.get("referrer-policy")).toBe("no-referrer");
 });
 
@@ -258,5 +259,74 @@ describe("security gate on the real app", () => {
     // Not turned away: these answer for themselves (503 without their backends).
     expect((await post("/v1/auth/hq/login")).status).toBe(503);
     expect((await post("/v1/webhooks/polar")).status).toBe(503);
+  });
+});
+
+describe("flood and size limits", () => {
+  const app = () =>
+    createApp({
+      signup: null,
+      auth: null,
+      sendMail: null,
+      sendSms: null,
+      allowedOrigins: [],
+      panelUrl: "https://p.test",
+      now: () => 0,
+    });
+  it("lets the panel read a refusal", async () => {
+    const a = createApp({
+      signup: null,
+      auth: null,
+      sendMail: null,
+      sendSms: null,
+      allowedOrigins: ["https://p.test"],
+      panelUrl: "https://p.test",
+    });
+    const res = await a.request("/v1/auth/login", {
+      method: "POST",
+      headers: { origin: "https://p.test" },
+      body: "x".repeat(1024 * 1024 + 1),
+    });
+    expect(res.status).toBe(413);
+    expect(res.headers.get("access-control-allow-origin")).toBe("https://p.test");
+  });
+  it("refuses a body over 1 MB", async () => {
+    const res = await app().request("/v1/auth/login", {
+      method: "POST",
+      body: "x".repeat(1024 * 1024 + 1),
+    });
+    expect(res.status).toBe(413);
+  });
+  it("turns away one caller past 600 a minute, but not signed server calls", async () => {
+    const a = app();
+    const from = { headers: { "x-real-ip": "203.0.113.9" } };
+    for (let i = 0; i < 600; i++) await a.request("/v1/mobile/config", from);
+    expect((await a.request("/v1/mobile/config", from)).status).toBe(429);
+    const hook = await a.request("/v1/webhooks/polar", { ...from, method: "POST" });
+    expect(hook.status).not.toBe(429);
+  });
+});
+
+describe("leaked passwords", () => {
+  it("are named on the check the reset page calls", async () => {
+    const app = createApp({
+      signup: null,
+      auth: {} as never,
+      sendMail: null,
+      sendSms: null,
+      allowedOrigins: [],
+      panelUrl: "https://p.test",
+      breached: async (p) => p === "Password1234",
+    });
+    const ask = async (password: string) =>
+      (
+        await app.request("/v1/auth/password-check", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ password }),
+        })
+      ).json();
+    expect(await ask("Password1234")).toMatchObject({ breached: true });
+    expect(await ask("Guvenli2026Sifre")).toEqual({ breached: false });
   });
 });

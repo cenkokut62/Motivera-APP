@@ -81,9 +81,10 @@ export function approvalLinkRoutes(backend: ApprovalLinkBackend | null) {
     c.header("cache-control", "no-store");
     c.header("referrer-policy", "no-referrer");
     c.header("x-robots-tag", "noindex");
+    // The page runs no script and loads nothing; only its own form posts, and nobody may frame it.
     c.header(
       "content-security-policy",
-      "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'",
+      "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
     );
   });
   app.get("/:token", async (c) => {
