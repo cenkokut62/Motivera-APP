@@ -145,7 +145,7 @@ export function LoginPage() {
           type="button"
           className={`self-start text-sm ${linkClass}`}
           onClick={async () => {
-            await supabase.auth.signOut();
+            await supabase.auth.signOut({ scope: "local" });
             setPanels(null);
           }}
         >
