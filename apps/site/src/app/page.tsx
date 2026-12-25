@@ -1,8 +1,24 @@
 import { Button } from "@motivera/ui";
 
+// Who the site belongs to, for search engines. No ratings or prices until there are real ones.
+const ORGANIZATION = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Motivera",
+  legalName: "Cera Bilgi ve İletişim Hizmetleri Limited Şirketi",
+  url: "https://motivera.app",
+  logo: "https://motivera.app/motivera-logo-on-light.svg",
+  email: "hello@motivera.app",
+  telephone: "+908504500712",
+};
+
 export default function Home() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-end gap-8 px-6 pb-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION) }}
+      />
       <img src="/motivera-logo-on-light.svg" alt="Motivera" className="h-9 w-auto self-start" />
       <h1 className="font-heading text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">
         İzin, avans ve onaylar

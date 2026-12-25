@@ -2,9 +2,21 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 
+const DESCRIPTION = "İzin, avans, talep ve onay süreçlerini kâğıttan kurtaran İK platformu.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://motivera.app"),
   title: "Motivera",
-  description: "İzin, avans, talep ve onay süreçlerini kâğıttan kurtaran İK platformu.",
+  description: DESCRIPTION,
+  // "./" is each page's own address.
+  alternates: { canonical: "./" },
+  openGraph: {
+    type: "website",
+    locale: "tr_TR",
+    siteName: "Motivera",
+    url: "./",
+    description: DESCRIPTION,
+  },
 };
 
 // "İletişim" and "İşlem rehberi" must stay reachable from the home page under these exact names
