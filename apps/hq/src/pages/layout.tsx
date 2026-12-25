@@ -26,6 +26,7 @@ import {
   Smartphone,
   Users,
   Zap,
+  CalendarDays,
 } from "@motivera/ui/icons";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router";
@@ -94,6 +95,13 @@ const NAV: {
     label: "Mobil uygulama",
     icon: <Smartphone />,
     permission: "hq.mobile.manage",
+    group: "Ürün",
+  },
+  {
+    to: "/tatiller",
+    label: "Resmi tatiller",
+    icon: <CalendarDays />,
+    permission: "hq.holidays.manage",
     group: "Ürün",
   },
   {

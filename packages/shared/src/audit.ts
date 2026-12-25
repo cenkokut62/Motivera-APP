@@ -97,6 +97,7 @@ export const AUDIT_TABLES: Record<string, string> = {
   policy_parameters: "Yönetmelik parametresi",
   policy_parameter_overrides: "Organizasyona özel parametre",
   work_calendars: "Çalışma takvimi",
+  holidays: "Resmi tatil",
   calendar_exceptions: "Takvim istisnası",
   leave_entries: "İzin hareketi",
   company_documents: "Evrak",
