@@ -225,7 +225,9 @@ begin
           or length(btrim(coalesce(v_node ->> 'text', ''))) not between 1 and 4000 then
           raise exception '"%" düğümünde başlık 1–120, metin 1–4000 karakter olmalı', v_id using errcode = '22023';
         end if;
-        foreach v_key in array private.flow_text_keys((v_node ->> 'title') || ' ' || (v_node ->> 'text')) loop
+        -- Any {…}, so a mistyped name is refused instead of being printed as it stands.
+        for v_key in select m[1] from regexp_matches((v_node ->> 'title') || ' ' || (v_node ->> 'text'),
+          '\{([^{}]*)\}', 'g') m loop
           if not private.flow_key_allowed(p_def, v_key) then
             raise exception '"%" düğümündeki {%} belgeye yazılamaz', v_id, v_key using errcode = '22023';
           end if;
@@ -586,8 +588,8 @@ begin
   end if;
   -- A stopped run gets no document any more.
   if new.status <> 'completed' then
-    update private.outbox set status = 'failed', last_error = 'cancelled', data = '{}'
-    where run_id = new.id and channel = 'document' and status = 'pending';
+    -- Deleted, not failed: a stopped run is not a send that went wrong.
+    delete from private.outbox where run_id = new.id and channel = 'document' and status = 'pending';
   end if;
   if new.parent_run_id is not null and new.status = 'cancelled' then
     update public.flow_approvals set status = 'cancelled', due_at = null where run_id = new.id and status = 'pending';
@@ -755,6 +757,8 @@ begin
   delete from private.employee_special where tenant_id = new.id;
   delete from private.employee_salaries where tenant_id = new.id;
   delete from private.employee_secure where tenant_id = new.id;
+  -- Unsent values of these two would otherwise stay: a locked firm's queue is never claimed.
+  delete from private.outbox where tenant_id = new.id and channel in ('webhook', 'document');
   delete from private.webhook_endpoints where tenant_id = new.id;
   delete from private.tenant_keys where tenant_id = new.id;
   return null;
@@ -813,7 +817,7 @@ begin
 
   if p_error is null and v_row.channel = 'document' then
     if v_run.status is distinct from 'waiting' or v_run.seq <> (v_row.data ->> 'seq')::int then
-      update private.outbox set status = 'failed', last_error = 'run_moved', data = '{}' where id = p_id;
+      delete from private.outbox where id = p_id;
       return false;
     end if;
     insert into public.employee_documents (tenant_id, employee_id, kind, title, file_path, mime_type, size_bytes,

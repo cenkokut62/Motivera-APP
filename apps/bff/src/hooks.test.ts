@@ -128,7 +128,7 @@ describe("the hook lane", () => {
   it("gives up at once when the address is gone", async () => {
     const b = backend([{ ...webhook, url: null }]);
     await runHooks(b, vi.fn());
-    expect(b.finishHook).toHaveBeenCalledWith("w1", "no_address", true);
+    expect(b.finishHook).toHaveBeenCalledWith("w1", "no_endpoint", true);
   });
 
   it("uploads the document, and removes it if the run has stopped", async () => {

@@ -139,13 +139,15 @@ type Post = typeof postWebhook;
 async function one(row: HookRow, backend: HookBackend, post: Post): Promise<boolean> {
   if (row.channel === "document") {
     const { title = "", text = "", values = {}, path } = row.data;
-    if (!path) return (await backend.finishHook(row.id, "no_path", true), false);
+    if (!path) return (await backend.finishHook(row.id, "document_failed", true), false);
     let size: number;
     try {
       const pdf = await renderDocument(title, text, values);
       size = pdf.byteLength;
       await backend.uploadDocument(path, pdf);
-    } catch {
+    } catch (e) {
+      // The kind of error only: its message may carry the text or the file path.
+      console.error("hook run failed", row.channel, e instanceof Error ? e.name : "error");
       await backend.finishHook(row.id, "document_failed");
       return false;
     }
@@ -156,7 +158,8 @@ async function one(row: HookRow, backend: HookBackend, post: Post): Promise<bool
     }
     return true;
   }
-  if (!row.url || !row.secret) return (await backend.finishHook(row.id, "no_address", true), false);
+  if (!row.url || !row.secret)
+    return (await backend.finishHook(row.id, "no_endpoint", true), false);
   const body = JSON.stringify({ type: "flow.webhook", ...row.data.event });
   const failed = await post(row.url, signWebhook(row.secret, row.id, body), body);
   await backend.finishHook(row.id, failed?.error, failed?.final);

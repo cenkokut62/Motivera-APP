@@ -130,6 +130,11 @@ const CODE: Record<string, string> = {
   unknown_template: "şablon bulunamadı",
   unknown_kind: "bildirim türü bulunamadı",
   no_sms_text: "SMS metni yok",
+  no_endpoint: "webhook adresi silinmiş",
+  blocked_address: "webhook adresi dışarıya açık değil",
+  timeout: "karşı taraf 10 saniyede yanıt vermedi",
+  unreachable: "karşı tarafa ulaşılamadı",
+  document_failed: "belge üretilemedi",
 };
 const reason = (code: string) =>
   CODE[code] ??

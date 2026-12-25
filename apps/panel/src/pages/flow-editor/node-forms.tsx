@@ -979,7 +979,13 @@ function WebhookForm({ def, lookups, n, set }: FormProps) {
       <p className="text-[0.8125rem] text-foreground-muted">
         Yalnızca işaretledikleriniz gider. Ücret, banka, kimlik ve sağlık bilgisi gönderilemez.
       </p>
-      {dataKeys(def).map(([key, label]) => (
+      {[
+        ...dataKeys(def),
+        // Chosen earlier, gone since: shown so it can be unticked.
+        ...chosen
+          .filter((k) => !dataKeys(def).some(([key]) => key === k))
+          .map((k): [string, string] => [k, "Silinmiş bilgi"]),
+      ].map(([key, label]) => (
         <label key={key} className="flex items-center gap-2.5 text-sm">
           <Checkbox
             checked={chosen.includes(key)}

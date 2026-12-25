@@ -94,8 +94,9 @@ export function WebhooksDialog({ onClose }: { onClose: () => void }) {
           {secret && (
             <div className="flex flex-col gap-2 rounded-card border border-border bg-surface p-3 text-sm">
               <p>
-                İmza anahtarı yalnızca şimdi görünür. Alan sistemde saklayın; gelen isteğin bizden
-                olduğunu bununla doğrular.
+                İmza anahtarı yalnızca şimdi görünür. Alan sistemde saklayın. İstekler Standard
+                Webhooks biçiminde imzalanır (webhook-id, webhook-timestamp, webhook-signature
+                başlıkları); yazılımcınız bu anahtarla doğrular.
               </p>
               <code className="break-all font-mono text-[0.8125rem]">{secret}</code>
               <Button
