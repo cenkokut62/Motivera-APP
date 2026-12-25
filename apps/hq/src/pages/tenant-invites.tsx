@@ -86,6 +86,10 @@ export function OpenInvites() {
       toast.success("Davet yeniden gönderildi", {
         description: `${i.owner_email} · Önceki bağlantı artık çalışmaz.`,
       });
+    else if (data.sent === false)
+      toast.error("E-posta gönderilemedi", {
+        description: "Önceki bağlantı da artık çalışmaz. Biraz sonra yeniden gönderin.",
+      });
     else toast.error(ERRORS[data.error ?? ""] ?? FAILED);
   }
 

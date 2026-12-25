@@ -678,7 +678,7 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 - **Yasal metinler, sürüm 1.5 (2026-12-23):** Sentry alt işleyen listesine (Kullanım Koşulları 5.4) ve ilgili metinlere eklendi. Kayıtlı tek firma Motivera'nın kendi test firması olduğu için 7.2 bildirimi gönderilmedi.
 - **Yasal metinler, sürüm 1.6 (2026-12-23):** "Hesap Silme" sayfası eklendi; Gizlilik Politikası 4 ve KVKK Aydınlatma Metni 6 buna göre güncellendi.
 - **Yasal metinler, sürüm 1.7 (2026-12-25):** Kullanım Koşulları 6.5, Mesafeli Satış Sözleşmesi 4.1, 4.4, 4.5 ve Teslimat ve İade 4.4 yeni kişi sayısı kuralını anlatır (§15): kendiliğinden artış, yenilemede azalma, iade ve alacak yok. Kayıtlı tek firma Motivera'nın kendi test firması olduğu ve abonelik bulunmadığı için duyuru gönderilmedi.
-- **Yasal metinler, sürüm 1.8 (2026-12-25):** KVKK Aydınlatma Metni'ne firma daveti eklendi: işlenen bilgi, nereden alındığı ve saklama süresi. Davet e-postası metne bağlantı verir. Diğer metinlerin yalnızca sürüm numarası değişti.
+- **Yasal metinler, sürüm 1.8 (2026-12-25):** KVKK Aydınlatma Metni'ne firma daveti eklendi: işlenen bilgi, nereden alındığı ve saklama süresi. Davet e-postası metne bağlantı verir. Diğer metinlerin yalnızca sürüm numarası değişti; değişiklik yalnızca davet edilen kişileri ilgilendirdiği için duyuru gönderilmedi.
 - **Satın alma onayı:** Panelde ödeme formu, Mesafeli Satış Sözleşmesi ile Teslimat ve İade Koşulları onaylanmadan açılmaz (`checkoutSchema.acceptTerms`). Onaylanan sürüm (`TERMS_VERSION`) Polar ödeme oturumunun `terms_version` üst verisine yazılır; Polar bunu sipariş ve aboneliğe kopyalar. Migration gerekmez.
 
 ---

@@ -38,13 +38,14 @@ const timeFmt = new Intl.DateTimeFormat("tr-TR", { timeStyle: "short" });
 export function TenantInvitePage() {
   const token = useLocation().hash.slice(1);
   const [invite, setInvite] = useState<Invite | null>(null);
-  const [problem, setProblem] = useState<"gone" | "offline" | null>(null);
+  const [problem, setProblem] = useState<"gone" | "offline" | "failed" | null>(null);
 
   const load = useCallback(async () => {
     setProblem(null);
     const { status, data } = await bffPost<Invite>("/v1/auth/tenant-invite", { token });
-    if (status === 200) setInvite(data);
-    else setProblem(status === 404 ? "gone" : "offline");
+    // Cleared on failure too: an invite cancelled while its form was open must not stay on screen.
+    setInvite(status === 200 ? data : null);
+    if (status !== 200) setProblem(status === 404 ? "gone" : status === 0 ? "offline" : "failed");
   }, [token]);
   useEffect(() => void load(), [load]);
 
@@ -87,7 +88,11 @@ export function TenantInvitePage() {
         </p>
       ) : problem ? (
         <>
-          <Alert>{OFFLINE}</Alert>
+          <Alert>
+            {problem === "offline"
+              ? OFFLINE
+              : "Davetiniz şu an yüklenemedi. Birkaç dakika sonra tekrar deneyin."}
+          </Alert>
           <Button className="self-start" variant="secondary" onClick={() => void load()}>
             Yeniden dene
           </Button>
@@ -176,7 +181,9 @@ function InviteForm({
     fail({
       form:
         data.error === "in_use"
-          ? "Bu telefon numarası ya da e-posta alan adı başka bir firma hesabında kayıtlı. Başka bir numara yazın ya da destek@motivera.app adresine yazın."
+          ? invite.hasPhone
+            ? "Bu hesapla ya da e-posta alan adıyla daha önce bir firma açılmış. İkinci bir firma için destek@motivera.app adresine yazın."
+            : "Bu telefon numarası ya da e-posta alan adı başka bir firma hesabında kayıtlı. Başka bir numara yazın ya da destek@motivera.app adresine yazın."
           : data.error === "locked" && data.until
             ? `Çok sayıda hatalı deneme yapıldı. ${timeFmt.format(new Date(data.until))} saatinden sonra tekrar deneyin ya da şifrenizi sıfırlayın.`
             : data.error === "email_not_confirmed"
