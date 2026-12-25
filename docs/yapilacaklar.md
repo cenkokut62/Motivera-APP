@@ -147,13 +147,14 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 
 ## Canlı test (25-26 Aralık, "Motivera Test A.Ş.")
 
-Denenen: izin (ret, onay, bakiye), onay zinciri (ikinci hesap), duyuru, anket, zimmet, süreç başlatma, destek talebi ve HQ yanıtı, avans ve masraf talebi açma, sohbette mesaj gönderme, Excel aktarımı (kendi hazırladığımız dosyayla; "Şablonu indir" denenmedi), personel ekleme ve hesap açma; panel ve HQ sayfaları açılıyor.
+Denenen: izin (ret, onay, bakiye), onay zinciri (ikinci hesap), duyuru, anket, zimmet, süreç başlatma, destek talebi ve HQ yanıtı, avans ve masraf talebi açma, sohbette mesaj gönderme, Excel aktarımı (kendi hazırladığımız dosyayla; "Şablonu indir" denenmedi), personel ekleme ve hesap açma, eğitim tanımı ve katılım, disiplin tutanağı, performans dönemi açma, evrak yayınlama ve okuma onayı, departman ekleme; panel ve HQ sayfaları açılıyor.
 
 - **Personel okuma ölçeği:** firma genelinde `employees.view` yetkisi olan için düzeltildi (500 kartta 522 ms → 13 ms). Kapsamlı rol (ekip, departman vb.) ve düz çalışan hâlâ satır başı kontrolden geçiyor; büyük firmadan önce ölçülmeli. Diğer tabloların politikaları ölçülmedi.
 - **Maaş avansı ücret anahtarı kapalıyken:** akış uyarısız yayınlanıyor; hata ancak çalışan talebi gönderirken çıkıyor. Yayınlarken uyarılmalı.
 - **4 veritabanı testi canlıda kalıyor (2026-12-26):** `advance_emergency` (22, 39), `advance_leave_gaps` (11), `demo_firms` (4, 9), `in_app_notifications` (12). Migration olmadan da aynı; canlıdaki veriye bağlı sayımlar gibi görünüyor, incelenmedi.
+- **Evrak ilk yayın denemesi (2026-12-26):** onaydan 10+ saniye sonra editör kaydedilmemiş olarak açık kaldı, kayıt oluşmamıştı; ikinci deneme çalıştı. Hata metni görülmedi, tekrarlanırsa incelenecek.
 - **Ara sıra genel yavaşlama:** 25 Aralık 20:52–20:55 (UTC) arasında tüm API istekleri 2–15 saniye sürdü, sonra düzeldi. Nedeni bulunamadı; Pro plana geçince Supabase işlemci/bellek grafiklerinden izlenmeli.
-- **Denenmedi:** mobil, seyahat avansı ve masrafın onayı ve ödeme takibi, maaş avansı (ücret anahtarı kapalı), sohbette karşı tarafın görmesi ve dosya, eğitim, performans, disiplin, evrak, organizasyon düzenleme, ödeme.
+- **Denenmedi:** mobil, seyahat avansı ve masrafın onayı ve ödeme takibi, maaş avansı (ücret anahtarı kapalı), sohbette karşı tarafın görmesi ve dosya, savunma/karar adımları, hedef ve puan girişi, PDF evrak yükleme, departman taşıma ve geri alma, ödeme.
 
 ## Karar veya dış cevap bekleyenler
 - **Yasal metinlerin avukat onayı (2026-12-22):** Sürüm 1.2 (11 sayfa) ve firma şablonları hukuk danışmanı gözden geçirmeden nihai değildir. Sorulacaklar: (1) yurt dışı aktarım dayanağı ve standart sözleşme bildiriminin kimde olduğu, (2) mesafeli satışta Polar satıcı, Motivera hizmet sağlayıcı kurgusu ve tüketici istisnaları, (3) çalışanın mobilde aydınlatma metnini "kabul etmesi" yerine okundu kaydı mı tutulmalı, (4) özel nitelikli veride açık rıza yerine m.6/3 istihdam bendi, (5) VERBİS yükümlülüğü (eşikler yalnızca ikincil kaynaktan görüldü), (6) saklama süreleri, (7) `/guvenlik` 6. bölümdeki iyi niyetli araştırma beyanı, (8) 5651 sayılı Kanun bakımından Motivera'nın konumu.
