@@ -46,7 +46,7 @@ export const REFERRAL_SOURCES = {
 
 // Bump when the terms / KVKK notice text changes; stored with each signup (doc §17).
 // Must equal `version` in apps/site/content/legal/*.md (the site build fails otherwise).
-export const TERMS_VERSION = "1.7";
+export const TERMS_VERSION = "1.8";
 
 const keys = <T extends Record<string, string>>(o: T) =>
   Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];
@@ -96,6 +96,35 @@ export const signupSchema = z.object({
   // Honeypot (doc §16): hidden from people, bots fill it.
   website: z.string().optional(),
 });
+
+/** HQ opens a firm by inviting its owner (BFF POST /v1/hq/tenant-invites). */
+export const tenantInviteSchema = z.object({
+  companyName: signupSchema.shape.companyName,
+  slug: tenantSlugSchema,
+  ownerName: z.string().trim().min(2, "Firma sahibinin adını ve soyadını yazın").max(100),
+  ownerEmail: signupSchema.shape.email,
+});
+
+/** The invited owner's own part (BFF POST /v1/auth/tenant-invite/accept). */
+export const acceptInviteSchema = signupSchema
+  .pick({
+    fullName: true,
+    phone: true,
+    password: true,
+    employeeRange: true,
+    sector: true,
+    title: true,
+    acceptTerms: true,
+    marketingConsent: true,
+    turnstileToken: true,
+  })
+  .extend({ token: z.string().min(20).max(100) });
+/** Somebody who already has an account: their password as it is, and no name. */
+export const acceptInviteAccountSchema = acceptInviteSchema
+  .omit({ fullName: true })
+  .extend({ password: z.string().min(1, "Şifrenizi yazın").max(72) });
+
+export type AcceptInviteData = z.output<typeof acceptInviteSchema>;
 
 export type SignupInput = z.input<typeof signupSchema>;
 export type SignupData = z.output<typeof signupSchema>;

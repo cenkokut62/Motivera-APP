@@ -19,6 +19,7 @@ import { type HqPermissionCheck, hqSmsRoutes } from "./routes/hq-sms";
 import { type HqStaffBackend, hqStaffRoutes } from "./routes/hq-staff";
 import { type MobileBackend, easWebhookRoutes, mobileRoutes } from "./routes/mobile";
 import { type SignupBackend, signupRoutes } from "./routes/signup";
+import { type TenantInviteBackend, hqTenantInviteRoutes } from "./routes/tenant-invite";
 import { smsHookRoutes } from "./routes/sms-hook";
 import { smsReportRoutes } from "./routes/sms-report";
 import type { SendSms } from "./sms";
@@ -30,6 +31,7 @@ export interface AppDeps {
   /** HMAC key for temporary codes (doc §6); without it card accounts and code sign-in are off. */
   tempCodeSecret?: string;
   hqStaff?: HqStaffBackend | null;
+  tenantInvites?: TenantInviteBackend | null;
   plans?: PlansBackend | null;
   hqPermission?: HqPermissionCheck | null;
   polar?: Polar | null;
@@ -100,6 +102,7 @@ export function createApp(deps: AppDeps) {
       deps.tempCodeSecret,
       deps.sendSms,
       deps.turnstileSecret,
+      deps.tenantInvites ?? null,
     ),
   );
   app.use(
@@ -125,6 +128,17 @@ export function createApp(deps: AppDeps) {
     cors({ origin: deps.allowedOrigins, allowMethods: ["GET", "POST", "PUT"], maxAge: 600 }),
   );
   app.route("/v1/hq", hqStaffRoutes(deps.hqStaff ?? null, deps.sendMail, hqUrl, deps.now));
+  app.route(
+    "/v1/hq",
+    hqTenantInviteRoutes(
+      deps.tenantInvites ?? null,
+      deps.hqPermission ?? null,
+      deps.auth,
+      deps.sendMail,
+      deps.panelUrl,
+      deps.now,
+    ),
+  );
   app.route("/v1/hq", hqPlansRoutes(deps.plans ?? null, deps.polar ?? null));
   app.route(
     "/v1/hq",

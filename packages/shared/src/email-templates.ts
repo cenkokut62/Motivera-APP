@@ -241,6 +241,38 @@ Motivera HQ paneline erişiminiz açıldı. Mevcut şifrenizle giriş yapın; il
 
 Bunu beklemiyorsanız Motivera ekibine haber verin.`,
   } satisfies EmailTemplate<"loginUrl">,
+  tenant_invite: {
+    name: "Firma daveti",
+    description:
+      "HQ ekibi bir firmayı davet edince firma sahibine gider. Firma ve 14 günlük deneme, davet kabul edilince başlar.",
+    placeholders: {
+      ownerName: { label: "Firma sahibinin adı", example: "Selin Kaya" },
+      companyName: { label: "Firma adı", example: "Kaya Tekstil" },
+      inviteUrl: {
+        label: "Daveti kabul etme bağlantısı",
+        example: "https://panel.motivera.app/davet",
+      },
+    },
+    subject: "{{companyName}} için Motivera davetiniz",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">{{companyName}} Motivera'ya davet edildi</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{ownerName}}, {{companyName}} için bir Motivera hesabı hazırladık. Daveti kabul edip şifrenizi belirlediğinizde firmanızın paneli açılır.</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">14 günlük ücretsiz deneme o an başlar. Kredi kartı istenmez.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{inviteUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Daveti kabul et</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bağlantı 7 gün geçerlidir ve size özeldir, başkasıyla paylaşmayın. Bu daveti beklemiyorsanız e-postayı yok sayabilirsiniz; hesap açılmaz. Adınızın ve e-posta adresinizin nasıl işlendiği <a href="https://motivera.app/kvkk-aydinlatma" style="color:#5B6178">KVKK Aydınlatma Metni</a>'nde yazılıdır.</td></tr>`),
+    text: `{{companyName}} Motivera'ya davet edildi
+
+Merhaba {{ownerName}}, {{companyName}} için bir Motivera hesabı hazırladık. Daveti kabul edip şifrenizi belirlediğinizde firmanızın paneli açılır.
+
+14 günlük ücretsiz deneme o an başlar. Kredi kartı istenmez.
+
+Daveti kabul et: {{inviteUrl}}
+
+Bağlantı 7 gün geçerlidir ve size özeldir, başkasıyla paylaşmayın. Bu daveti beklemiyorsanız e-postayı yok sayabilirsiniz; hesap açılmaz.
+
+Adınızın ve e-posta adresinizin nasıl işlendiği: https://motivera.app/kvkk-aydinlatma`,
+  } satisfies EmailTemplate<"ownerName" | "companyName" | "inviteUrl">,
   trial_reminder: {
     name: "Deneme bitiş hatırlatması",
     description:
@@ -694,6 +726,7 @@ export const EMAIL_GROUPS: { title: string; keys: EmailTemplateKey[] }[] = [
   {
     title: "Firma ve abonelik",
     keys: [
+      "tenant_invite",
       "trial_reminder",
       "transfer_reminder",
       "transfer_due",

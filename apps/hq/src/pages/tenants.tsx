@@ -45,6 +45,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { useFirmRevision, useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 import { type Bulk, BulkButtons, BulkWindow } from "./tenant-bulk";
+import { InviteFirm, OpenInvites } from "./tenant-invites";
 
 type Status = "trial" | "active" | "locked" | "anonymization_ready" | "anonymized";
 
@@ -544,10 +545,15 @@ export function TenantsPage() {
       </Page>
     );
   return (
-    <Page title="Firmalar" description="Kayıtlı firmalar, abonelikleri ve paneli kullanımları.">
+    <Page
+      title="Firmalar"
+      description="Kayıtlı firmalar, abonelikleri ve paneli kullanımları."
+      actions={<InviteFirm />}
+    >
       {failed && (
         <Alert title="Firmalar yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
       )}
+      <OpenInvites />
       <Tabs value={view} onValueChange={setView}>
         <TabsList aria-label="Hazır görünümler">
           {Object.entries(TENANT_VIEWS).map(([key, v]) => (
@@ -603,7 +609,7 @@ export function TenantsPage() {
                 ? {
                     illustration: "people",
                     title: "Henüz firma yok",
-                    description: "Tanıtım sitesinden kayıt olan firmalar burada listelenir.",
+                    description: "Kayıt olan ve daveti kabul eden firmalar burada listelenir.",
                   }
                 : {
                     illustration: "people",

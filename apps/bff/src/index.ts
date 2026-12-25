@@ -19,6 +19,7 @@ import {
   createSupabaseHqPermissionCheck,
   createSupabasePlansBackend,
   createSupabaseTemplateLoader,
+  createSupabaseTenantInviteBackend,
 } from "./supabase-backend";
 
 const env = process.env;
@@ -59,6 +60,9 @@ const app = createApp({
         env.SUPABASE_PUBLISHABLE_KEY!,
         env.SUPABASE_SERVICE_ROLE_KEY!,
       )
+    : null,
+  tenantInvites: supabaseReady
+    ? createSupabaseTenantInviteBackend(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!)
     : null,
   plans: supabaseReady
     ? createSupabasePlansBackend(

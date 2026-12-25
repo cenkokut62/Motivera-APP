@@ -1,6 +1,6 @@
 ---
 title: KVKK Aydınlatma Metni
-version: 1.7
+version: 1.8
 updated: 25 Aralık 2026
 ---
 
@@ -33,6 +33,7 @@ Firmaların personeline ait veriler (izin, avans, masraf, talep, belge, zimmet, 
 | Ticari elektronik ileti (isteğe bağlı) | E-posta adresi, izin verdiğiniz tarih | Ürün, kampanya ve duyuru iletileri | 6563 sayılı Kanun kapsamında onayınız; istediğiniz zaman geri alabilirsiniz |
 | Yazışma | Destek, KVKK başvurusu, güvenlik bildirimi ve iade taleplerinizdeki bilgiler | Talebin yanıtlanması ve kaydı | Sözleşmenin ifası (m.5/2-c), kanuni yükümlülük (m.5/2-ç), meşru menfaat (m.5/2-f) |
 | Destek erişimi | Firmanız izin verdiğinde destek ekibinin panelde açtığı sayfalar ve yaptığı işlemler; bu sırada paneldeki kullanıcı ve organizasyon bilgileri | Destek talebinin yerinde çözülmesi, erişimin denetlenmesi | Sözleşmenin ifası (m.5/2-c), meşru menfaat (m.5/2-f) |
+| Firma daveti | Motivera ekibinin davet ettiği firma sahibinin adı, soyadı, e-posta adresi ve firma adı | Davetin gönderilmesi ve kabul edilince hesabın açılması | Sözleşmenin kurulması (m.5/2-c), meşru menfaat (m.5/2-f) |
 | Kayıt kontrolü | Telefon numarası, e-posta alan adı, form cevapları | Aynı firmanın ikinci kez deneme açmasının önlenmesi | Meşru menfaat (m.5/2-f) |
 
 Kayıt sırasında kimlik numarası (TCKN), IBAN veya sağlık verisi istenmez. Kart bilgisi Motivera'ya ulaşmaz; ödeme formunu Polar sunar.
@@ -43,7 +44,7 @@ Bu metin yalnızca bilgilendirme amaçlıdır; bir onay veya rıza beyanı deği
 
 ## 4. Verilerin toplanma yöntemi
 
-Verileriniz; kayıt formu, web paneli kullanımı, e-posta ve destek yazışmaları, çerezler ve benzeri teknolojiler yoluyla elektronik ortamda, tamamen veya kısmen otomatik yollarla toplanır. Çerezler ve benzeri teknolojiler için [Çerez Politikamıza](/cerez-politikasi) bakınız.
+Verileriniz; kayıt formu, web paneli kullanımı, e-posta ve destek yazışmaları, çerezler ve benzeri teknolojiler yoluyla elektronik ortamda, tamamen veya kısmen otomatik yollarla toplanır. Firmanız Motivera ekibince davet edildiyse adınız ve e-posta adresiniz, sizin ya da firmanızın ekibimizle görüşmesinde verdiği bilgilerden alınır. Çerezler ve benzeri teknolojiler için [Çerez Politikamıza](/cerez-politikasi) bakınız.
 
 ## 5. Verilerin aktarılması
 
@@ -63,6 +64,7 @@ Verileriniz, işleme amacının gerektirdiği süre boyunca ve yasal saklama sü
 | Veri | Süre |
 |---|---|
 | Hesap ve kayıt verileri | Hesap açık olduğu sürece. Abonelik veya deneme sona erince 30 günlük kilitli dönem uygulanır, ardından firma verisi anonimleştirilir; kayıt kontrolü verileri de bu kapsamda silinir |
+| Kabul edilmemiş firma daveti | Davet 7 gün geçerlidir. Kabul veya iptal edilince hemen, aksi halde süresi dolduktan 30 gün sonra silinir |
 | Kişinin silmek istediği giriş hesabı | Talepten 7 gün sonra silinir; bu süre içinde vazgeçilebilir. Personel kaydı firmada kalır |
 | Hatalı giriş sayacı | Başarılı girişte hemen, aksi halde 30 gün hareketsizlikten sonra silinir |
 | Geçici giriş ve şifre yenileme kodları | Kodun kendisi saklanmaz; özeti kullanıldığında veya süresi dolduktan sonra günlük temizlikte silinir |
