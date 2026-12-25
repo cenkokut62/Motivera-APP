@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(13);
+select plan(14);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000052a0', 'fa-owner-a@example.invalid'),
@@ -56,6 +56,16 @@ select set_config('motivera.tenant', pg_temp.tid('fa-test-a')::text, true), set_
 set local role authenticated;
 select pg_temp.as_user('00000000-0000-4000-a000-0000000052a3');
 select throws_ok($$select public.create_api_key(current_setting('motivera.tenant')::uuid, 'X', array['employees'])$$, '42501', null, 'staff cannot');
+select pg_temp.as_user('00000000-0000-4000-a000-0000000052a0');
+reset role;
+insert into public.roles (id, tenant_id, name) values ('70000000-0000-4000-a000-0000000052a1', current_setting('motivera.tenant')::uuid, 'Yalnız ayar');
+insert into public.role_permissions (tenant_id, role_id, permission_key)
+select current_setting('motivera.tenant')::uuid, '70000000-0000-4000-a000-0000000052a1', k from unnest(array['panel.access', 'settings.edit', 'api.manage']) k;
+insert into public.role_assignments (tenant_id, user_id, role_id)
+values (current_setting('motivera.tenant')::uuid, '00000000-0000-4000-a000-0000000052a3', '70000000-0000-4000-a000-0000000052a1');
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-4000-a000-0000000052a3');
+select throws_ok($$select public.create_api_key(current_setting('motivera.tenant')::uuid, 'X', array['employees'])$$, '42501', null, 'no key beyond what the maker sees');
 select pg_temp.as_user('00000000-0000-4000-a000-0000000052a0');
 select set_config('motivera.key', public.create_api_key(current_setting('motivera.tenant')::uuid, 'Muhasebe', array['employees', 'leave']), true);
 select matches(current_setting('motivera.key'), '^mk_[0-9a-f]{64}$', 'the key is returned once');

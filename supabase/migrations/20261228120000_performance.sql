@@ -57,7 +57,7 @@ insert into public.permissions (key, module) values ('performance.manage', 'perf
 update public.role_templates set permission_keys = permission_keys || array['performance.manage'] where name = 'İK';
 insert into public.role_permissions (tenant_id, role_id, permission_key)
 select p.tenant_id, p.role_id, 'performance.manage' from public.role_permissions p
-where p.permission_key = 'employees.training.edit'
+where p.permission_key = 'employees.discipline.edit'
 on conflict do nothing;
 
 create table private.perf_periods (
@@ -476,8 +476,9 @@ begin
           'scores', (select jsonb_object_agg(k, a) from (
             select s.key as k, round(avg(s.value::numeric), 2) as a from private.perf_reviews q, jsonb_each_text(q.scores) s
             where q.period_id = p.id and q.employee_id = x.employee_id and q.kind = 'peer' group by s.key) z),
-          'comments', (select jsonb_agg(q.comment order by random()) from private.perf_reviews q
-            where q.period_id = p.id and q.employee_id = x.employee_id and q.kind = 'peer' and q.comment is not null),
+          -- Wording gives the writer away, so only HR reads colleagues' comments.
+          'comments', case when v_hr then (select jsonb_agg(q.comment order by random()) from private.perf_reviews q
+            where q.period_id = p.id and q.employee_id = x.employee_id and q.kind = 'peer' and q.comment is not null) end,
           'names', case when v_hr then (select jsonb_agg(e.first_name || ' ' || e.last_name order by e.first_name)
             from private.perf_reviews q join public.employees e on e.id = q.author_employee_id
             where q.period_id = p.id and q.employee_id = x.employee_id and q.kind = 'peer') end) end

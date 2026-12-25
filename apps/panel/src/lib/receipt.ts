@@ -13,10 +13,10 @@ const AMOUNT = /(?<![\d.,])(?:\d{1,3}(?:[.\s]\d{3})+|\d+)[.,]\d{2}(?!\d)/g;
 export function guessReceipt(text: string, today = new Date()): ReceiptGuess {
   const lines = text.toLocaleUpperCase("tr-TR").split("\n");
   // The most specific wording first; tax and subtotal lines also say "TOPLAM".
-  const wanted = [/GENEL\s*TOPLAM|ÖDENECEK/, /TOPLAM/, /(?<!İNDİRİM\s*)TUTAR/];
+  const wanted = [/GENEL\s*TOPLAM|ÖDENECEK/, /TOPLAM/, /TUTAR/];
   let amount: number | undefined;
   for (const label of wanted) {
-    const line = lines.findLast((l) => label.test(l) && !/KDV|ARA\s*TOP|MATRAH/.test(l));
+    const line = lines.findLast((l) => label.test(l) && !/KDV|ARA\s*TOP|MATRAH|İNDİRİM/.test(l));
     const found = line?.match(AMOUNT)?.at(-1);
     if (!found) continue;
     // A printed total may use a point for the cents (125.50).

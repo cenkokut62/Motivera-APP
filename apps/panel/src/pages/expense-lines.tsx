@@ -214,7 +214,7 @@ export function ExpenseLinesInput({
                       key={l.file}
                       type="file"
                       accept="application/pdf,image/jpeg,image/png,image/webp"
-                      disabled={uploading !== undefined}
+                      disabled={uploading !== undefined || reading !== undefined}
                       onChange={async (e) => {
                         const f = e.target.files?.[0];
                         if (!f) return;

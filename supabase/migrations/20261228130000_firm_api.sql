@@ -55,9 +55,10 @@ $$;
 insert into public.permissions (key, module) values ('api.manage', 'api');
 -- sync:permissions:end
 update public.role_templates set permission_keys = permission_keys || array['api.manage']
-where 'settings.edit' = any (permission_keys);
+where permission_keys @> array['settings.edit', 'employees.view'];
 insert into public.role_permissions (tenant_id, role_id, permission_key)
 select p.tenant_id, p.role_id, 'api.manage' from public.role_permissions p where p.permission_key = 'settings.edit'
+  and exists (select 1 from public.role_permissions v where v.role_id = p.role_id and v.permission_key = 'employees.view')
 on conflict do nothing;
 
 create table private.api_keys (
@@ -89,7 +90,10 @@ as $$
 declare
   v_key text := 'mk_' || encode(extensions.gen_random_bytes(32), 'hex');
 begin
-  if not private.has_permission(p_tenant_id, 'api.manage') then
+  -- A key never reads more than the person making it may see in the panel.
+  if not private.has_permission(p_tenant_id, 'api.manage')
+    or (p_scopes && array['employees', 'departments'] and not private.has_permission(p_tenant_id, 'employees.view'))
+    or ('leave' = any (p_scopes) and not private.has_permission(p_tenant_id, 'employees.leave.view')) then
     raise exception 'forbidden' using errcode = '42501';
   end if;
   if (select count(*) from private.api_keys where tenant_id = p_tenant_id and revoked_at is null) >= 10 then
@@ -203,3 +207,10 @@ grant execute on function private.create_api_key(uuid, text, text[]), public.cre
   to authenticated;
 revoke all on function public.api_read(text, text, uuid, int) from public, anon, authenticated;
 grant execute on function public.api_read(text, text, uuid, int) to service_role;
+
+-- An anonymised firm keeps no reviews, surveys or keys; their child rows cascade.
+select pg_temp.patch('private.shred_anonymized_tenant()', $a$delete from public.training_records where tenant_id = new.id;$a$,
+  $b$delete from public.training_records where tenant_id = new.id;
+  delete from private.perf_periods where tenant_id = new.id;
+  delete from private.surveys where tenant_id = new.id;
+  delete from private.api_keys where tenant_id = new.id;$b$);
