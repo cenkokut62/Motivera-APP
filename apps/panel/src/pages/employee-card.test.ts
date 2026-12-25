@@ -133,8 +133,27 @@ describe("a changed field", () => {
     );
   });
 
-  it("gives an old card no probation when its hire date is corrected", () => {
-    expect(changeField(form, "hire_date", "2020-03-01", ctx(false)).probation_end_date).toBe("");
+  it("follows a corrected hire date on a saved card, also while the year is typed", () => {
+    const saved = (probation_end_date: string | null) => ({
+      isNew: false,
+      data: {
+        org: { probationPeriod: "P2M" },
+        employee: { hire_date: "2026-01-05", probation_end_date },
+      } as unknown as CardData,
+    });
+    const type = (f: Form, c: ReturnType<typeof saved>) =>
+      ["0002-01-05", "0020-01-05", "0202-01-05", "2027-01-05"].reduce(
+        (now, v) => changeField(now, "hire_date", v, c),
+        f,
+      ).probation_end_date;
+    const card = { ...form, hire_date: "2026-01-05" };
+    expect(type({ ...card, probation_end_date: "2026-03-05" }, saved("2026-03-05"))).toBe(
+      "2027-03-05",
+    );
+    expect(type({ ...card, probation_end_date: "2026-02-01" }, saved("2026-02-01"))).toBe(
+      "2026-02-01",
+    );
+    expect(type({ ...card, probation_end_date: "" }, saved(null))).toBe("");
   });
 
   it("empties the military status of a woman and the address parts below the changed one", () => {

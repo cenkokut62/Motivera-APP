@@ -271,13 +271,11 @@ function LookupField({
 
 const PHONE_TAKEN = "Bu telefon numarası daha önce kaydedilmiş. Numarayı kontrol edin.";
 
+const NO_TAKEN = "Bu sicil numarası başka bir personelde kayıtlı.";
 function saveError(error: { code?: string; message: string }) {
   if (error.code === "23505" && /employees_user_idx|tenant_members_pkey/.test(error.message))
     return "Bu kişinin bu firmada zaten bir personel kartı var.";
-  if (error.code === "23505")
-    return error.message.includes("phone")
-      ? PHONE_TAKEN
-      : "Bu sicil numarası başka bir personelde kayıtlı.";
+  if (error.code === "23505") return error.message.includes("phone") ? PHONE_TAKEN : NO_TAKEN;
   if (error.code === "23503") return "Seçilen lokasyon pozisyonun organizasyonunda değil.";
   if (error.code === "P0001" || error.code === "23502") return error.message;
   if (error.code === "42501") return "Bu işlem için yetkiniz yok.";
@@ -428,6 +426,10 @@ export function EmployeeCardView({
   const [nationalIdError, setNationalIdError] = useState<string>();
 
   const [periodOpen, setPeriodOpen] = useState(false);
+  // The message is at the top of the form, the button at its end.
+  useEffect(() => {
+    if (alert) formRef.current?.scrollIntoView({ block: "start" });
+  }, [alert]);
   // What the form was filled from; null: the next load replaces everything (after a save).
   const loaded = useRef<{ id: string | undefined; form: Form } | null>(null);
 
@@ -585,6 +587,23 @@ export function EmployeeCardView({
     );
   }
 
+  /** Shows the errors under their fields and opens the step or tab of the first one. */
+  function refuse(found: Partial<Record<Key, string>>) {
+    setErrors(found);
+    const wrong = groupWithError(groups, found);
+    if (isNew) setStep(wrong);
+    else openTab(groups[wrong]!.id);
+    focusInvalid();
+  }
+
+  /** A save the server refused: a value somebody else has is shown under its field. */
+  function saveFailed(message: string) {
+    setBusy(false);
+    if (message === NO_TAKEN) return refuse({ employee_no: message });
+    if (message === PHONE_TAKEN) return refuse({ mobile_phone: message });
+    setAlert(message);
+  }
+
   function set(k: Key, v: string) {
     setForm((f) => f && changeField(f, k, v, ctx));
     setErrors((e) => ({ ...e, [k]: undefined }));
@@ -661,14 +680,11 @@ export function EmployeeCardView({
       setStep(steps.findIndex((g) => g.id === "kimlik"));
       return focusInvalid();
     }
-    setErrors(found);
     if (Object.keys(found).length) {
-      const wrong = groupWithError(steps, found);
-      if (isNew) setStep(wrong);
-      else openTab(steps[wrong]!.id);
-      focusInvalid();
+      refuse(found);
       return setAlert(isNew ? null : "İşaretli alanları kontrol edin.");
     }
+    setErrors({});
     // One number, one person: catch a wrong number before an account (and its SMS) goes to it.
     const phoneStep =
       isNew && (here === steps.length || steps[here]!.fields.some((x) => x.key === "mobile_phone"));
@@ -681,22 +697,21 @@ export function EmployeeCardView({
         p_email: form.work_email || null,
       });
       if (taken) {
-        const phoneError = { mobile_phone: PHONE_TAKEN };
-        setErrors(phoneError);
-        const wrong = groupWithError(steps, phoneError);
-        if (isNew) setStep(wrong);
-        else openTab(steps[wrong]!.id);
-        return focusInvalid();
+        return refuse({ mobile_phone: PHONE_TAKEN });
       }
     }
     setAlert(null);
     if (isNew && here < steps.length) return goTo(skip ? steps.length : here + 1);
     const initial = toForm(data!);
     const payload = cardPayload(
-      form,
+      // A woman's card from before the rule may still hold a military status: this save removes it.
+      form.gender === "female" ? { ...form, military_status: "" } : form,
       data!.org,
-      // A field that is hidden because another one emptied it (military status) is sent as empty.
-      (k) => (visible(k) ? isNew || form[k] !== initial[k] : !form[k] && Boolean(initial[k])),
+      // A field that is hidden is left alone, except the military status of a woman: sent as empty.
+      (k) =>
+        visible(k)
+          ? isNew || form[k] !== initial[k]
+          : k === "military_status" && form.gender === "female" && Boolean(initial[k]),
     );
     setBusy(true);
     setAlert(null);
@@ -713,8 +728,7 @@ export function EmployeeCardView({
         personal: payload.personal,
       });
       if (!r.id) {
-        setBusy(false);
-        return setAlert(
+        return saveFailed(
           r.error === "save_failed"
             ? saveError({ code: r.code, message: r.message ?? "" })
             : (ACCOUNT_ERRORS[r.error ?? ""] ??
@@ -756,8 +770,7 @@ export function EmployeeCardView({
       if (Object.keys(fields).length === 0) continue;
       const { error } = await supabase.from(table).update(fields).eq(key, employee.id);
       if (error) {
-        setBusy(false);
-        return setAlert(saveError(error));
+        return saveFailed(saveError(error));
       }
     }
     setBusy(false);

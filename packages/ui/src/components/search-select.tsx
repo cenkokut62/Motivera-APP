@@ -25,7 +25,7 @@ export interface SearchOption {
 }
 
 /** Rows drawn at once; the rest is found by typing. */
-const SHOWN = 100;
+const SHOWN = 300;
 
 /** Search box and list of a picker: arrow keys, Enter and Escape work from the box. */
 export function SearchList({
@@ -62,6 +62,8 @@ export function SearchList({
     const hits: SearchOption[] = [];
     const rest: SearchOption[] = [];
     for (const o of options) {
+      // The row that empties the field is not a search result: "be" + Enter must not clear it.
+      if (q && !o.value) continue;
       const name = fold(o.label);
       if (!q || name.startsWith(q)) hits.push(o);
       else if (name.includes(q) || fold(o.detail ?? "").includes(q)) rest.push(o);
@@ -72,8 +74,12 @@ export function SearchList({
       custom && typed && !options.some((o) => fold(o.label) === q)
         ? [{ value: typed, label: `"${typed}" olarak yaz`, icon: <Pencil className="size-4" /> }]
         : [];
-    return { list: [...found.slice(0, SHOWN), ...own], more: found.length - SHOWN };
-  }, [options, find, custom]);
+    const list = found.slice(0, SHOWN);
+    // The chosen one stays in reach, or opening the list and pressing Enter would pick another.
+    const chosen = !q && value ? found.findIndex((o) => o.value === value) : -1;
+    if (chosen >= SHOWN) list.push(found[chosen]!);
+    return { list: [...list, ...own], more: found.length - list.length };
+  }, [options, find, custom, value]);
 
   // Opens on the chosen row; typing starts from the first hit again.
   useEffect(() => {

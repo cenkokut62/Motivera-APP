@@ -30,10 +30,12 @@ where t.slug = 'hc-test-a';
 insert into public.positions (department_id, name)
 select id, 'Saha Satış Uzmanı' from public.departments where name = 'Saha Satış';
 
-select is((select headcount from public.positions where name = 'Saha Satış Uzmanı'), null,
+select is((select headcount from public.positions where name = 'Saha Satış Uzmanı'
+    and tenant_id = (select id from public.tenants where slug = 'hc-test-a')), null,
   'headcount is optional (no limit)');
 update public.positions set headcount = 20 where name = 'Saha Satış Uzmanı';
-select is((select headcount from public.positions where name = 'Saha Satış Uzmanı'), 20,
+select is((select headcount from public.positions where name = 'Saha Satış Uzmanı'
+    and tenant_id = (select id from public.tenants where slug = 'hc-test-a')), 20,
   'org.edit sets the headcount');
 select throws_ok($$update public.positions set headcount = 0 where name = 'Saha Satış Uzmanı'$$,
   '23514', null, 'headcount is at least 1');
@@ -48,7 +50,8 @@ update public.positions set headcount = 7 where name = 'Saha Satış Uzmanı';
 select is_empty($$select 1 from public.positions where name = 'Saha Satış Uzmanı'$$,
   'other tenant does not see the position');
 reset role;
-select is((select headcount from public.positions where name = 'Saha Satış Uzmanı'), 20,
+select is((select headcount from public.positions where name = 'Saha Satış Uzmanı'
+    and tenant_id = (select id from public.tenants where slug = 'hc-test-a')), 20,
   'member without org.edit and other tenant cannot change it');
 select ok(not has_column_privilege('anon', 'public.positions', 'headcount', 'UPDATE'),
   'anon cannot update headcount');

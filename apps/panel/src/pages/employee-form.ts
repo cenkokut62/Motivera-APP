@@ -638,9 +638,18 @@ export function changeField(f: Form, k: Key, v: string, { data, isNew }: Omit<Ct
   if (k === "district" && v !== f.district) next.neighborhood = "";
   if (k === "hire_date") {
     const period = data.org.probationPeriod;
-    // A date set by hand stays. An old card without one is not given a probation by a corrected hire date.
-    const ours = f.hire_date && f.probation_end_date === probationEnd(f.hire_date, period);
-    if ((isNew && !f.probation_end_date) || (f.probation_end_date && ours))
+    const saved = data.employee;
+    // An old card without a probation end is not given one by a corrected hire date. Judged by the saved card:
+    // while a year is typed ("0002") the form's own end date is empty for a moment.
+    const follows =
+      isNew ||
+      (saved?.probation_end_date &&
+        saved.probation_end_date === probationEnd(saved.hire_date as string, period));
+    // A date set by hand stays.
+    if (
+      follows &&
+      (!f.probation_end_date || f.probation_end_date === probationEnd(f.hire_date, period))
+    )
       next.probation_end_date = probationEnd(v, period);
   }
   return next;
