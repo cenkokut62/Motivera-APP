@@ -76,7 +76,7 @@ select '50000000-0000-4000-a000-000000000761', 'HB-' || n, 'Deniz', 'Kara', '202
 select is(private.staff_count(pg_temp.tid('hb-a')), 8, 'eight people work there');
 set local role authenticated;
 select throws_ok($$select pg_temp.pay('hb-a', 0, 30, 7)$$, '22023', null, 'and so is one below the staff');
-select throws_ok($$select pg_temp.pay('hb-a', 5, 30)$$, '40001', null, 'a period from an old screen is refused');
+select throws_ok($$select pg_temp.pay('hb-a', 5, 30)$$, '55000', null, 'a period from an old screen is refused');
 select lives_ok($$select pg_temp.pay('hb-a', 0, 30)$$, 'a payment is entered');
 select is(pg_temp.state('hb-a'), 'active/transfer active', 'the firm is active');
 select is((public.hq_tenant_billing(pg_temp.tid('hb-a')) ->> 'next_from')::date, pg_temp.day(31), 'the next one starts the day after');

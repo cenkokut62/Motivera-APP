@@ -425,6 +425,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 - **2026-12-25** — Sürüm kontrolü genişledi (yukarıda): `/v1/mobile/config` isteğe bağlı `runtime` ve `update` alır, cevapta isteğe bağlı `note` döner, `429` eklendi. Yeni uçlar: `POST /v1/mobile/releases` (yayın komutu) ve `POST /v1/webhooks/eas`. Eski uygulama sürümleri aynı cevabı alır. Geriye uyumlu.
 - **2026-12-25** — HQ firma listesine toplu işlem ve anlık güncelleme (`hq_bulk_*`, `hq:tenants` kanalı). Yalnızca HQ içindir, mobilde ek iş yok.
 - **2026-12-25** — HQ firmalara panel duyurusu yazar ("Yenilikler", `system_news`, `read_system_news`). Yalnızca web paneli içindir, mobilde ek iş yok.
+- **2026-12-25** — HQ firma sayfasına güvenlik ve veri bölümü (`hq_tenant_security`); kullanılmayan `hq_setup_progress` silindi. Yalnızca HQ içindir, mobilde ek iş yok.
 - **2026-12-25** — Push hemen gönderilir ve toplu gider (yukarıda, "Push bildirimi"); `exception_offered`, `rules_rejected`, `approval_escalated`, `flow_message`, `flow_failed` ve `document_expiring` push metinleri değişti. `exception_offered` bildiriminin `data` alanına `due_at` eklendi. Geriye uyumlu.
 - **2026-12-25** — Sistem e-postalarının metni HQ'dan düzenlenebilir. Uçlar ve bağlantılar değişmedi, mobilde ek iş yok.
 - **2026-12-24** — Evrak panelde de yazılabilir; dosya yine PDF, uçlar ve alanlar değişmedi. Mobilde ek iş yok.
