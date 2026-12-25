@@ -14,6 +14,11 @@ describe("receipt guess", () => {
     expect(guessReceipt("Toplam 90.00\nGenel Toplam 108.00 TL", today)).toEqual({ amount: 108 });
   });
 
+  it("reads an ungrouped amount whole and passes over a discount", () => {
+    expect(guessReceipt("TOPLAM 1234,50", today)).toEqual({ amount: 1234.5 });
+    expect(guessReceipt("TOPLAM 1234.50\nİNDİRİM TUTARI 10,00", today)).toEqual({ amount: 1234.5 });
+  });
+
   it("guesses nothing from a future or impossible date and a text without a total", () => {
     expect(guessReceipt("31.02.2026 ve 01.03.2027\n45,00", today)).toEqual({});
   });

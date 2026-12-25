@@ -297,7 +297,7 @@ Akış bir PDF üretince çalışanın `employee_documents` listesine `kind: "Be
 
 ### Performans (2026-12-25)
 
-`my_features` yeni değer `performance`. Ekranı mobil için istenirse: `perf_periods(p_tenant_id)`, `perf_people(p_period_id)` (`role`: `self`, `manager`, `peer`, `hr`), `perf_view(p_period_id, p_employee_id)` (yalnızca kişinin görebileceği alanlar döner), `perf_save_goals`, `perf_submit` (`p_kind` = rol, `p_scores` = `{hedef veya yetkinlik id: 1..5}`). Yeni `notifications.kind`: `performance_stage` (`data: {title, stage}`), push tercihi `tasks` grubunda. Ekran zorunlu değil, geriye uyumlu.
+`my_features` yeni değerler `performance` ve `api` (`api` yalnızca web panel; mobilde ekranı yok). Ekranı mobil için istenirse: `perf_periods(p_tenant_id)`, `perf_people(p_period_id)` (`role`: `self`, `manager`, `peer`, `hr`), `perf_view(p_period_id, p_employee_id)` (yalnızca kişinin görebileceği alanlar döner), `perf_save_goals`, `perf_submit` (`p_kind` = rol, `p_scores` = `{hedef veya yetkinlik id: 1..5}`). Yeni `notifications.kind`: `performance_stage` (`data: {title, stage}`), push tercihi `tasks` grubunda. Ekran zorunlu değil, geriye uyumlu.
 
 ### Yıllık izin bakiyesi
 

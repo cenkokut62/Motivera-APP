@@ -19,7 +19,7 @@ import { supabase } from "../lib/supabase";
 const SCOPES = {
   employees: "Personel",
   departments: "Bölümler",
-  leave: "Kullanılan izinler",
+  leave: "Kullanılan yıllık izinler",
 } as const;
 const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
 

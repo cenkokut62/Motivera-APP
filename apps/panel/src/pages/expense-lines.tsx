@@ -125,7 +125,7 @@ export function ExpenseLinesInput({
                   variant="ghost"
                   size="sm"
                   aria-label={`${i + 1}. harcamayı kaldır`}
-                  disabled={uploading !== undefined}
+                  disabled={uploading !== undefined || reading !== undefined}
                   onClick={() => onChange((prev) => orBlank(prev).filter((_, j) => j !== i))}
                 >
                   <Trash2 />

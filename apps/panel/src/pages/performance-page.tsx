@@ -127,6 +127,7 @@ export function PerformancePage() {
   }
 
   const next = period && NEXT[period.stage];
+  const isOpen = (p: Person) => open?.employee_id === p.employee_id && open.role === p.role;
   return (
     <Page title="Performans" description="Hedefler, yetkinlikler ve çok yönlü değerlendirme.">
       {!period && <EmptyState title="Henüz değerlendirme dönemi yok" />}
@@ -176,10 +177,10 @@ export function PerformancePage() {
                 <Button
                   size="sm"
                   variant="secondary"
-                  aria-expanded={open === p}
-                  onClick={() => setOpen(open === p ? undefined : p)}
+                  aria-expanded={isOpen(p)}
+                  onClick={() => setOpen(isOpen(p) ? undefined : p)}
                 >
-                  {open === p ? "Kapat" : "Aç"}
+                  {isOpen(p) ? "Kapat" : "Aç"}
                 </Button>
               </Row>
             ))}
@@ -359,6 +360,66 @@ function Results({ view, items }: { view: View; items: Item[] }) {
   );
 }
 
+type Draft = { title: string; weight: string };
+const sum = (list: Draft[]) => list.reduce((total, x) => total + Number(x.weight || 0), 0);
+const complete = (list: Draft[]) => sum(list) === 100 && list.every((x) => x.title.trim());
+
+/** Name and weight rows; the weights must add up to 100. */
+function WeightedList({
+  noun,
+  value,
+  onChange,
+}: {
+  noun: string;
+  value: Draft[];
+  onChange: (next: Draft[]) => void;
+}) {
+  const set = (i: number, patch: Partial<Draft>) =>
+    onChange(value.map((x, j) => (i === j ? { ...x, ...patch } : x)));
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-2 text-sm font-medium">
+        {noun} (ağırlık toplamı {sum(value)}/100)
+      </legend>
+      {value.map((x, i) => (
+        <div key={i} className="flex flex-wrap gap-2">
+          <Input
+            className="min-w-56 flex-1"
+            aria-label={`${i + 1}. satır adı`}
+            maxLength={200}
+            value={x.title}
+            onChange={(e) => set(i, { title: e.target.value })}
+          />
+          <Input
+            className="w-24"
+            type="number"
+            min={1}
+            max={100}
+            aria-label={`${i + 1}. satır ağırlığı`}
+            value={x.weight}
+            onChange={(e) => set(i, { weight: e.target.value })}
+          />
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => onChange(value.filter((_, j) => j !== i))}
+          >
+            Sil
+          </Button>
+        </div>
+      ))}
+      <Button
+        type="button"
+        variant="secondary"
+        className="self-start"
+        onClick={() => onChange([...value, { title: "", weight: "" }])}
+      >
+        Satır ekle
+      </Button>
+    </fieldset>
+  );
+}
+
 function Goals({
   initial,
   onSave,
@@ -366,13 +427,9 @@ function Goals({
   initial: Item[];
   onSave: (goals: { title: string; weight: number }[]) => Promise<void>;
 }) {
-  const [goals, setGoals] = useState(
+  const [goals, setGoals] = useState<Draft[]>(
     initial.map((g) => ({ title: g.title ?? "", weight: String(g.weight) })),
   );
-  const total = goals.reduce((sum, g) => sum + Number(g.weight || 0), 0);
-  const set = (i: number, patch: Partial<(typeof goals)[number]>) =>
-    setGoals(goals.map((g, j) => (i === j ? { ...g, ...patch } : g)));
-
   return (
     <form
       className="flex flex-col gap-3"
@@ -381,49 +438,10 @@ function Goals({
         void onSave(goals.map((g) => ({ title: g.title, weight: Number(g.weight) })));
       }}
     >
-      <p className="text-sm font-medium">Hedefler (ağırlık toplamı {total}/100)</p>
-      {goals.map((g, i) => (
-        <div key={i} className="flex flex-wrap gap-2">
-          <Input
-            className="min-w-56 flex-1"
-            aria-label={`${i + 1}. hedef`}
-            maxLength={200}
-            value={g.title}
-            onChange={(e) => set(i, { title: e.target.value })}
-          />
-          <Input
-            className="w-24"
-            type="number"
-            min={1}
-            max={100}
-            aria-label={`${i + 1}. hedefin ağırlığı`}
-            value={g.weight}
-            onChange={(e) => set(i, { weight: e.target.value })}
-          />
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => setGoals(goals.filter((_, j) => j !== i))}
-          >
-            Sil
-          </Button>
-        </div>
-      ))}
-      <div className="flex gap-2">
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={() => setGoals([...goals, { title: "", weight: "" }])}
-        >
-          Hedef ekle
-        </Button>
-        <Button
-          type="submit"
-          disabled={(goals.length > 0 && total !== 100) || goals.some((g) => !g.title.trim())}
-        >
-          Hedefleri kaydet
-        </Button>
-      </div>
+      <WeightedList noun="Hedefler" value={goals} onChange={setGoals} />
+      <Button type="submit" className="self-start" disabled={goals.length > 0 && !complete(goals)}>
+        Hedefleri kaydet
+      </Button>
     </form>
   );
 }
@@ -583,19 +601,15 @@ function NewPeriod({ onSaved }: { onSaved: () => Promise<void> }) {
   const panel = usePanel();
   const [name, setName] = useState("");
   const [goalWeight, setGoalWeight] = useState("60");
-  const [list, setList] = useState("İletişim: 40\nEkip çalışması: 30\nSorumluluk: 30");
+  const [list, setList] = useState<Draft[]>([
+    { title: "İletişim", weight: "40" },
+    { title: "Ekip çalışması", weight: "30" },
+    { title: "Sorumluluk", weight: "30" },
+  ]);
 
   async function save(e: FormEvent) {
     e.preventDefault();
-    const competencies = list
-      .split("\n")
-      .filter((l) => l.trim())
-      .map((l) => {
-        const at = l.lastIndexOf(":");
-        return { name: l.slice(0, at).trim(), weight: Number(l.slice(at + 1)) };
-      });
-    if (Number(goalWeight) < 100 && competencies.some((c) => !c.name || !c.weight))
-      return toast.error("Her satırı “Ad: ağırlık” biçiminde yazın");
+    const competencies = list.map((c) => ({ name: c.title, weight: Number(c.weight) }));
     const { error } = await supabase.rpc("perf_create", {
       p_tenant_id: panel.tenantId,
       p_name: name,
@@ -641,12 +655,14 @@ function NewPeriod({ onSaved }: { onSaved: () => Promise<void> }) {
             )}
           </Field>
         </div>
-        <Field label="Yetkinlikler" hint="Her satıra bir tane: Ad: ağırlık. Toplam 100 olmalı.">
-          {(p) => (
-            <Textarea {...p} rows={4} value={list} onChange={(e) => setList(e.target.value)} />
-          )}
-        </Field>
-        <Button type="submit" className="self-start" disabled={!name.trim()}>
+        {Number(goalWeight) < 100 && (
+          <WeightedList noun="Yetkinlikler" value={list} onChange={setList} />
+        )}
+        <Button
+          type="submit"
+          className="self-start"
+          disabled={!name.trim() || (Number(goalWeight) < 100 && !complete(list))}
+        >
           Dönemi aç
         </Button>
       </form>
