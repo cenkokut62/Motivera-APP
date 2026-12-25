@@ -70,7 +70,7 @@ function page(body: string): string {
 }
 
 const closed = page(
-  "<h1>Bu bağlantı artık geçerli değil</h1><p>Karar verilmiş, süresi dolmuş ya da talep onay beklemiyor olabilir. Bekleyen onaylarınızı Motivera panelindeki Onay kutusunda görebilirsiniz.</p>",
+  "<h1>Bu bağlantı artık geçerli değil</h1><p>Karar verilmiş, süresi dolmuş ya da bu iş artık onay beklemiyor olabilir. Bekleyen onaylarınızı Motivera panelindeki Onay kutusunda görebilirsiniz.</p>",
 );
 
 /** Public approval page opened from the approval e-mail: GET shows it, only POST decides (scanners only GET). */

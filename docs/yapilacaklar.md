@@ -97,12 +97,9 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
    - Bakımı yapılan geçici e-posta listesi (açık karar 11).
 3. **Akış motorunun eksikleri** (§8.1, §8.2):
    - Başlatma (zamana, olaya bağlı ve elle) yapıldı 2026-12-25; canlıda gerçek akışla ve tarayıcıda görülerek denenmedi. Tarih listesinde doğum günü ve yıllık tekrar yok; elle başlatma yalnızca akış editöründen.
-   - Onay bağlantısı (e-postadaki sayfa) hâlâ "talep" diyor. "Son çalışmalar" listesi yalnızca örnek veriyle görüldü.
-   - Yayınlanmış ve çalışmış bir akış silinemiyor ("Silinemedi"), silme penceresi ise geçmişin de silineceğini söylüyor (eskiden beri).
-   - Adımlar: aralıklı tekrar, bir olay olana kadar bekle.
+   - Süre dolunca role gönderme, aralıklı hatırlatma, olaya kadar bekleme (zimmet iadesi, evrak onayı), çalışmış akışı arşivleme ve çoklu seçim koşulu yapıldı (2026-12-25; canlıda denenmedi). Kalan: görev adımında aralıklı tekrar, ikinci süre aşımı davranışı, başka olaylar.
+   - Onay ekranında ve talep geçmişinde kişi fotoğrafı yok: onaylayıcının çalışan fotoğrafını görmesi yeni bir erişim olur, karar gerekir. Başkası adına talep açılmayacak (karar 2026-12-25).
    - Görev ve bilgi isteme (2026-12-25): mobilde ekran yok (mobil ekip); e-posta gitmez, yalnızca uygulama içi ve push; canlıda gerçek akışla denenmedi. Alt akış "Dene" içinde izlenmez.
-   - Süre dolunca belirli bir role gönderme; başkası adına talep açma.
-   - Onay ekranlarında, talep geçmişinde ve akış editöründe kişi fotoğrafı.
 4. **Avans modülünün kalanı** (§10): maaş avansı kaydı, ödeme ve taksit takibi yapıldı 2026-12-25. Kalanlar:
    - Acil durum avansı (2026-12-25): çalışanın belge yükleme ekranı mobilde yok (panelde Taleplerim'de var); gerçek dosyayla tarayıcıda yükleme ve indirme denenmedi; avukat: rıza metni şablonu ve onaylanan avansın belgesi için saklama süresi (şu an kendiliğinden silinmiyor).
    - Acil avans belgeleri veritabanında durur (dosya başına en çok 5 MB). Ücretsiz planda veritabanı sınırı 500 MB, 2026-12-25'te 103 MB; büyürse dosya sınırı düşürülmeli, fotoğraf küçültülmeli ya da plan yükseltilmeli.
@@ -113,7 +110,7 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
 5. **Yönetmeliklerin çalışana açılması** (§7): sunucu ve panel yapıldı 2026-12-25; mobil ekran mobil ekipte. Panele giren ama `policies.view` yetkisi olmayan kişi yönetmeliği panelde göremez, mobilde görür. Onaylamayana hatırlatma yok.
 6. **Personel kartı** (§4, §6):
    - Görev geçmişi (2026-12-25) yapıldı; kartta tarayıcıda görülmedi. İleri tarihli transfer yok; çalışan kendi geçmişini göremez.
-   - Özel alanlar akışta okunuyor (2026-12-25); kalan: çoklu seçim alanı koşulda seçilemiyor, akışta kullanılan listeden seçenek silinirse koşul sessizce tutmaz, tarayıcıda denenmedi. Dosya türünde özel alan ve sertifika dosyası yapıldı (2026-12-25; tarayıcıda denenmedi, firma verisi kopyasında dosyanın neye bağlı olduğu yazmıyor).
+   - Özel alanlar akışta okunuyor (2026-12-25); kalan: akışta kullanılan listeden seçenek silinirse koşul sessizce tutmaz, tarayıcıda denenmedi. Dosya türünde özel alan ve sertifika dosyası yapıldı (2026-12-25; tarayıcıda denenmedi, firma verisi kopyasında dosyanın neye bağlı olduğu yazmıyor).
    - Çalışanın IBAN talebi yapıldı (2026-12-25; örnek veriyle gezildi, canlıda denenmedi, mobil ekran mobil ekipte; yalnızca firma genelinde yetkili olanlara bildirim gider).
    - Hesaplanan alanlar (kıdem, yaş, açık avans, yıllık avans sayısı) kart özetinde (2026-12-25; tarayıcıda görülmedi).
 7. **Disiplin süreci** (§10): yapıldı 2026-12-25 (örnek veriyle gezildi, canlıda denenmedi). Kalan: kanuni süreler ve tebliğin geçerliliği için avukat görüşü (süre koda yazılmadı, İK girer); dosyaya belge eklenmiyor; çalışan savunmasını uygulamadan veremiyor; firma verisinin kopyasında dosyalar yok (yalnızca karttaki kayıtlar var).

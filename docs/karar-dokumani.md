@@ -337,6 +337,7 @@ Personel kartı, flow motorunun okuduğu verinin kaynağıdır.
 - **Vekalet:** Onaylayıcı izindeyse vekiline gider.
 - **Kendi talebini onaylayamama (karar 2026-12-15, Adım 2):** Yetkililer de talep açtığı için onay zincirinde talep eden kişi kendi adımına düşebilir. Kimse kendi talebini onaylayamaz; bu durumda adım vekile, vekil yoksa bir üst onaylayıcıya geçer.
 - **E-postadan onay/ret:** Tek kullanımlık, süreli, güvenli link ile.
+- **Uygulama (2026-12-25):** Süre dolunca "bir role geçsin" seçilirse rolü taşıyan herkese sorulur, yeni süre işlemez. "Yalnızca hatırlatılsın" isteğe bağlı aralıkla en çok 10 kez tekrarlanır. "Bekle" adımı süre ya da tarih yerine bir olayı bekleyebilir (kişinin zimmetlerini iade etmesi, onay isteyen evrakı onaylaması); saatte bir bakılır. Çalışmış akış silinmez, arşivlenir: yeni talep açılmaz, süren talepler biter, geçmiş durur. Başka çalışan adına talep açılmaz; "Bildirim gönder" adımı uygulama içi ve push ile kalır (kararlar 2026-12-25).
 
 ### 8.3 İstisna talebi
 - Her akış için kiracının **açıp kapatabildiği** bir özelliktir.
