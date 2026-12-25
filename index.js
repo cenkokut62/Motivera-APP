@@ -98267,6 +98267,7 @@ var TEXT = {
   document_ack: (t) => ["Okuman\u0131z gereken evrak", t],
   policy_published: (t) => ["Y\xF6netmelik yay\u0131nland\u0131", t],
   advance_reminder: () => ["Seyahat avans\u0131 kapat\u0131lmay\u0131 bekliyor", "Ayr\u0131nt\u0131 uygulamada"],
+  advance_payment: () => ["Avans \xF6demesi bekliyor", "Ayr\u0131nt\u0131 panelde"],
   advance_converted: () => ["Seyahat avans\u0131 maa\u015F avans\u0131na d\xF6n\xFC\u015Ft\xFC", "Ayr\u0131nt\u0131 uygulamada"],
   advance_document: () => ["Avans belgesi bekleniyor", "Ayr\u0131nt\u0131 uygulamada"],
   iban_requested: () => [
@@ -98801,7 +98802,7 @@ function page2(body) {
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Motivera \xB7 Onay</title><style>${STYLE}</style></head><body><main>${body}</main></body></html>`;
 }
 var closed = page2(
-  "<h1>Bu ba\u011Flant\u0131 art\u0131k ge\xE7erli de\u011Fil</h1><p>Karar verilmi\u015F, s\xFCresi dolmu\u015F ya da talep onay beklemiyor olabilir. Bekleyen onaylar\u0131n\u0131z\u0131 Motivera panelindeki Onay kutusunda g\xF6rebilirsiniz.</p>"
+  "<h1>Bu ba\u011Flant\u0131 art\u0131k ge\xE7erli de\u011Fil</h1><p>Karar verilmi\u015F, s\xFCresi dolmu\u015F ya da bu i\u015F art\u0131k onay beklemiyor olabilir. Bekleyen onaylar\u0131n\u0131z\u0131 Motivera panelindeki Onay kutusunda g\xF6rebilirsiniz.</p>"
 );
 function approvalLinkRoutes(backend) {
   const app2 = new Hono3();
@@ -99081,6 +99082,19 @@ function hqStaffRoutes(backend, sendMail, hqUrl, now) {
         (err) => console.error("hq invite: e-mail failed", err.message)
       );
     return c5.json({ status: invited ? "invited" : "added" }, 201);
+  });
+  app2.post("/staff/:userId/two-factor-reset", async (c5) => {
+    if (!backend) return c5.json({ error: "unavailable" }, 503);
+    if (!limit(clientIp((n) => c5.req.header(n)))) return c5.json({ error: "rate_limited" }, 429);
+    const token = c5.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+    if (!token) return c5.json({ error: "unauthorized" }, 401);
+    const userId = c5.req.param("userId");
+    const roleIds = await backend.staffRoleIds(userId);
+    if (!roleIds) return c5.json({ error: "not_found" }, 404);
+    const actorId = await backend.inviterId(token, roleIds);
+    if (!actorId || actorId === userId) return c5.json({ error: "forbidden" }, 403);
+    await backend.resetSecondFactor(userId, actorId);
+    return c5.json({ status: "reset" });
   });
   return app2;
 }
@@ -120380,6 +120394,24 @@ function createSupabaseHqStaffBackend(url2, publishableKey, secretKey) {
       });
       if (error63) throw error63;
       return data;
+    },
+    async staffRoleIds(userId) {
+      const { data, error: error63 } = await admin.rpc("hq_staff_role_ids", { p_user_id: userId });
+      if (error63) throw error63;
+      return data;
+    },
+    async resetSecondFactor(userId, actorId) {
+      const { data, error: error63 } = await admin.auth.admin.mfa.listFactors({ userId });
+      if (error63) throw error63;
+      for (const f of data.factors) {
+        const res = await admin.auth.admin.mfa.deleteFactor({ userId, id: f.id });
+        if (res.error) throw res.error;
+      }
+      const log2 = await admin.rpc("hq_second_factor_reset", {
+        p_user_id: userId,
+        p_actor: actorId
+      });
+      if (log2.error) throw log2.error;
     }
   };
 }
