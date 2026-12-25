@@ -1,6 +1,7 @@
 import { Button, Popover, PopoverContent, PopoverTrigger, cn } from "@motivera/ui";
 import { Bell } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
+import { waitingChanged } from "../lib/waiting";
 import { useNavigate } from "react-router";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -37,7 +38,14 @@ export function NotificationBell() {
     // RLS limits the stream to the person's own rows.
     const channel = supabase
       .channel(`notifications-${panel.userId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "notifications" }, load)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "notifications" },
+        (change) => {
+          load();
+          if (change.eventType === "INSERT") waitingChanged();
+        },
+      )
       .subscribe();
     return () => {
       void supabase.removeChannel(channel);

@@ -18,6 +18,14 @@ const CHANGED = "motivera:waiting";
 /** Call after the person finished something that waited for them: the menu counts again at once. */
 export const waitingChanged = () => void window.dispatchEvent(new Event(CHANGED));
 
+/** Reloads a list when something may have changed what waits: a new notification, or the person's own action. */
+export function useWaitingChanged(reload: () => void) {
+  useEffect(() => {
+    window.addEventListener(CHANGED, reload);
+    return () => window.removeEventListener(CHANGED, reload);
+  }, [reload]);
+}
+
 /** What waits for the person, by page. Empty until loaded and when the server does not answer. */
 export function useWaiting(
   panel: PanelState,

@@ -11,10 +11,10 @@ import {
   toast,
 } from "@motivera/ui";
 import { CreditCard } from "@motivera/ui/icons";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
-import { waitingChanged } from "../lib/waiting";
+import { useWaitingChanged, waitingChanged } from "../lib/waiting";
 import { Field } from "../lib/ui";
 import { own } from "./payroll-section";
 
@@ -141,6 +141,9 @@ export function IbanRequests({
   const [refusing, setRefusing] = useState<Waiting>();
   const [note, setNote] = useState("");
   const [tick, setTick] = useState(0);
+
+  const again = useCallback(() => setTick((t) => t + 1), []);
+  useWaitingChanged(again);
 
   useEffect(() => {
     supabase.rpc("iban_requests", { p_tenant_id: panel.tenantId }).then(({ data }) => {

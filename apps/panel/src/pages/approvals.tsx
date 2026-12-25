@@ -16,7 +16,7 @@ import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
-import { waitingChanged } from "../lib/waiting";
+import { useWaitingChanged, waitingChanged } from "../lib/waiting";
 import { ExpenseLinesView, isExpenseValue } from "./expense-lines";
 import { AdvanceDocuments } from "./advance-documents";
 import { TaskList } from "./flow-tasks";
@@ -74,6 +74,7 @@ export function ApprovalsPage() {
     });
   }, [panel.tenantId]);
   useEffect(reload, [reload]);
+  useWaitingChanged(reload);
 
   return (
     <Page
