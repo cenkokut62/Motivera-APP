@@ -14,6 +14,8 @@ export function hqListRoutes(
   backend: ReferenceBackend | null,
   refreshLists: typeof RefreshLists,
   now: () => number = Date.now,
+  /** Calls the same route the Hostinger cron calls; false when it did not finish. */
+  runWorker: ((name: "outbox" | "lifecycle") => Promise<boolean>) | null = null,
 ) {
   const app = new Hono();
   // shortcut: per-process, fine for one BFF instance.
@@ -32,6 +34,17 @@ export function hqListRoutes(
     runs.push(now());
     const { failed } = await refreshLists(backend, [source]);
     return failed ? c.json({ error: "source_failed" }, 502) : c.json({ ok: true });
+  });
+
+  // POST /v1/hq/workers/:name/run (hq.system.manage): one run now instead of waiting for the next one.
+  app.post("/workers/:name/run", async (c) => {
+    if (!can || !runWorker) return c.json({ error: "unavailable" }, 503);
+    const token = c.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+    if (!token) return c.json({ error: "unauthorized" }, 401);
+    if (!(await can(token, "hq.system.manage"))) return c.json({ error: "forbidden" }, 403);
+    const name = c.req.param("name");
+    if (name !== "outbox" && name !== "lifecycle") return c.json({ error: "not_found" }, 404);
+    return (await runWorker(name)) ? c.json({ ok: true }) : c.json({ error: "failed" }, 502);
   });
 
   return app;

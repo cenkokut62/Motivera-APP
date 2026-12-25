@@ -118,6 +118,7 @@ export const AUDIT_TABLES: Record<string, string> = {
   advance_documents: "Avans belgesi",
   advance_settlements: "Avans kapatma",
   hq_staff: "HQ ekibi",
+  system_job: "Zamanlanmış iş",
   hq_roles: "HQ rolü",
   hq_role_permissions: "HQ rol yetkisi",
   hq_role_assignments: "HQ rol ataması",

@@ -523,6 +523,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 - **2026-12-25** — Avans kayıtları: `advances` ve `advance_installments` (kendi satırları), bildirim türü `advance_paid`, maaş avansı formunda `taksit` isteğe bağlı (yukarıda, "Avanslarım"). Geriye uyumlu.
 
+- **2026-12-25** — HQ "Sistem izleme" ekranından zamanlanmış işler elle çalıştırılır ve durdurulur. Yalnızca HQ web paneli, mobilde iş yok.
 - **2026-12-25** — Akışlar çalışanın kartına PDF belge ekleyebilir (`employee_documents`, `kind: "Belge"`). Geriye uyumlu, zorunlu mobil iş yok.
 - **2026-12-25** — Akış görevleri: `my_tasks`, `complete_task`, bildirim türleri `task_assigned` ve `task_reminder`, geçmişte `task_assigned` / `task_done`, `my_waiting.flow_tasks` (yukarıda, "Akış görevleri"). Geriye uyumlu; **mobilde görev ekranı gerekiyor**.
 - **2026-12-25** — Açık oturumlar: `my_sessions`, `end_session`, `end_other_sessions` (yukarıda). Mobil giriş uygulamanın `User-Agent` başlığını oturum kaydına taşır. Geriye uyumlu: yeni uçlar.

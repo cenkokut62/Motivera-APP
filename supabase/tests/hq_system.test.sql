@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(29);
+select plan(43);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000062a0', 'sy-owner@example.invalid'),
@@ -84,6 +84,44 @@ select is(pg_temp.part('late_steps') -> 0 ->> 'n', '1', 'late steps');
 select ok(public.hq_system()::text not like '%gizli%' and public.hq_system()::text not like '%Ayşe%', 'no error text leaves the database');
 reset role;
 select ok(exists (select 1 from cron.job where jobname = 'cron-history-cleanup'), 'job history is cleaned');
+
+-- Intervening: its own key; run, stop, start, mark as seen.
+reset role;
+select cron.schedule('sy-test-job', '17 3 * * *', 'select 1');
+insert into cron.job_run_details (runid, jobid, status, return_message, start_time)
+select -1, jobid, 'failed', 'job startup timeout', now() - interval '1 minute' from cron.job where jobname = 'sy-test-job';
+create function pg_temp.job() returns jsonb language sql as $$
+  select e from jsonb_array_elements(public.hq_system() -> 'jobs') e where e ->> 'name' = 'sy-test-job'
+$$;
+set local role authenticated;
+select pg_temp.as_user('c1');
+select throws_ok($$select public.hq_job_action('sy-test-job', 'run')$$, '42501', null, 'reading is not intervening');
+reset role;
+insert into public.hq_role_permissions (role_id, permission_key) values ('20000000-0000-4000-a000-0000000062c1', 'hq.system.manage');
+set local role authenticated;
+select pg_temp.as_user('c1');
+select is(pg_temp.job() ->> 'error', 'startup', 'the kind of failure, not its text');
+select lives_ok($$select public.hq_job_action('sy-test-job', 'run')$$, 'run now');
+select is((pg_temp.job() ->> 'failed')::boolean, false, 'a run by hand closes the failure');
+select is((pg_temp.job() ->> 'failures')::int, 0, 'and its count');
+select lives_ok($$select public.hq_job_action('sy-test-job', 'ack')$$, 'mark as seen');
+select is((pg_temp.job() ->> 'failures')::int, 0, 'seen failures no longer count');
+select lives_ok($$select public.hq_job_action('sy-test-job', 'pause')$$, 'stop');
+select is((pg_temp.job() ->> 'active')::boolean, false, 'it is stopped');
+select throws_ok($$select public.hq_job_action('sy-no-such', 'run')$$, '22023', null, 'only real jobs');
+select is((select jsonb_array_length(public.hq_system() -> 'actions') >= 3), true, 'who did what is listed');
+
+select throws_ok('select * from private.job_actions', '42501', null, 'the action list is not readable directly');
+reset role;
+select is((select count(*)::int from public.audit_log where table_name = 'system_job' and record_id = 'sy-test-job'), 3, 'each action is in the audit log');
+set local role authenticated;
+select pg_temp.as_user('c1');
+-- The real commands run the way the button runs them.
+create function pg_temp.run_all() returns void language plpgsql as 'declare n text; begin
+  for n in select j ->> ''name'' from jsonb_array_elements(public.hq_system() -> ''jobs'') j loop
+    perform public.hq_job_action(n, ''run'');
+  end loop; end';
+select lives_ok('select pg_temp.run_all()', 'every live job can be run by hand');
 
 select * from finish();
 rollback;

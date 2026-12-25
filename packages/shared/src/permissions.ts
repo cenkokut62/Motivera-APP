@@ -189,6 +189,10 @@ export const HQ_PERMISSIONS = {
   },
   "hq.security.manage": { module: "security", label: "Güvenlik olaylarını ve engelleri yönet" },
   "hq.system.view": { module: "system", label: "Sistem izlemeyi görüntüle" },
+  "hq.system.manage": {
+    module: "system",
+    label: "Zamanlanmış işleri çalıştır, durdur ve uyarıları kapat",
+  },
 } as const satisfies Record<string, { module: string; label: string }>;
 
 export type HqPermissionKey = keyof typeof HQ_PERMISSIONS;

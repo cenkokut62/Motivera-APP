@@ -37,3 +37,38 @@ it("reads one list again for HQ, a few times an hour", async () => {
   for (let i = 0; i < 4; i++) await post("address");
   expect((await post("address")).status).toBe(429);
 });
+
+const idle = <T>() =>
+  new Proxy({}, { get: (_, key) => (key === "then" ? undefined : async () => []) }) as T;
+
+it("runs a worker now for those who may intervene", async () => {
+  const can = vi.fn(async () => true);
+  const app = createApp({
+    signup: null,
+    auth: null,
+    hqPermission: can,
+    // Every backend call answers "nothing to do".
+    lifecycle: idle(),
+    outbox: idle(),
+    updateRates: async () => 0,
+    updateLists: async () => ({ updated: 0, failed: 0 }),
+    cronSecret: "s",
+    sendMail: async () => {},
+    sendSms: null,
+    allowedOrigins: ["https://hq.motivera.app"],
+    panelUrl: "https://panel.motivera.app",
+  });
+  const post = (name: string) =>
+    app.request(`/v1/hq/workers/${name}/run`, {
+      method: "POST",
+      headers: { authorization: "Bearer tok" },
+    });
+
+  expect((await post("baska")).status).toBe(404);
+  // Both reach the very routes the Hostinger cron calls.
+  expect((await post("outbox")).status).toBe(200);
+  expect((await post("lifecycle")).status).toBe(200);
+  can.mockResolvedValueOnce(false);
+  expect((await post("outbox")).status).toBe(403);
+  expect(can).toHaveBeenLastCalledWith("tok", "hq.system.manage");
+});
