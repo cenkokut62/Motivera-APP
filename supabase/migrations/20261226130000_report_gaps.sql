@@ -77,8 +77,17 @@ alter table public.saved_reports drop constraint saved_reports_period;
 alter table public.saved_reports add constraint saved_reports_period
   check ((period is not null) = (report in ('izin-kullanim', 'tutar', 'butce')));
 grant insert (shared), update (shared) on public.saved_reports to authenticated;
-create policy saved_reports_shared on public.saved_reports for select to authenticated
-  using (shared and private.has_permission(tenant_id, 'panel.access'));
+-- One policy per command: own rows, plus the shared ones for reading.
+drop policy saved_reports_own on public.saved_reports;
+create policy saved_reports_read on public.saved_reports for select to authenticated
+  using ((shared or owner_id = (select auth.uid())) and private.has_permission(tenant_id, 'panel.access'));
+create policy saved_reports_add on public.saved_reports for insert to authenticated
+  with check (owner_id = (select auth.uid()) and private.has_permission(tenant_id, 'panel.access'));
+create policy saved_reports_change on public.saved_reports for update to authenticated
+  using (owner_id = (select auth.uid()) and private.has_permission(tenant_id, 'panel.access'))
+  with check (owner_id = (select auth.uid()) and private.has_permission(tenant_id, 'panel.access'));
+create policy saved_reports_remove on public.saved_reports for delete to authenticated
+  using (owner_id = (select auth.uid()) and private.has_permission(tenant_id, 'panel.access'));
 drop trigger audit_saved_reports on public.saved_reports;
 create trigger audit_saved_reports after insert or delete or update of name, schedule, shared on public.saved_reports
   for each row execute function private.write_audit_log_redacted();

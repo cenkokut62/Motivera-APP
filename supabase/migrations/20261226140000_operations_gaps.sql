@@ -97,7 +97,21 @@ revoke all on function private.hq_retry_messages(uuid, text, text), public.hq_re
 grant execute on function private.hq_retry_messages(uuid, text, text), public.hq_retry_messages(uuid, text, text)
   to authenticated;
 
+-- A mention and a package warning are read in the panel: no push (mobile has no chat and no billing screen).
+select pg_temp.patch('private.queue_push()', $a$  if exists (select 1 from public.employees e$a$,
+  $b$  if new.kind not in ('chat_mention', 'quota_over') and exists (select 1 from public.employees e$b$);
+
 ----------------------------------------------------------------------------------------------- HQ second factor
+create function public.hq_staff_role_ids(p_user_id uuid)
+returns uuid[]
+language sql stable security definer set search_path = ''
+as $$
+  select coalesce(array_agg(a.role_id) filter (where a.role_id is not null), '{}')
+  from public.hq_staff s left join public.hq_role_assignments a on a.user_id = s.user_id
+  where s.user_id = p_user_id group by s.user_id
+$$;
+revoke all on function public.hq_staff_role_ids(uuid) from public, anon, authenticated;
+grant execute on function public.hq_staff_role_ids(uuid) to service_role;
 create function public.hq_second_factor_reset(p_user_id uuid, p_actor uuid)
 returns void
 language sql security definer set search_path = ''

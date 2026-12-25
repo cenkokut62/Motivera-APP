@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(12);
+select plan(14);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000043a0', 'cg-owner-a@example.invalid'),
@@ -65,6 +65,8 @@ create temp table ctx (chat uuid, note uuid);
 grant all on ctx to public;
 insert into ctx default values;
 
+insert into private.push_tokens (user_id, token, platform)
+values ('00000000-0000-4000-a000-0000000043a3', 'ExponentPushToken[cgtestcgtestcgtest0001]', 'ios');
 set local role authenticated;
 select pg_temp.as_user('00000000-0000-4000-a000-0000000043a2');
 update ctx set chat = public.chat_start(pg_temp.tid('cg-test-a'), array['00000000-0000-4000-a000-0000000043a3']::uuid[]);
@@ -105,7 +107,12 @@ select pg_temp.as_user('00000000-0000-4000-a000-0000000043a0');
 select public.publish_announcement((select note from ctx));
 select pg_temp.as_user('00000000-0000-4000-a000-0000000043a3');
 select is((select count(*)::int from public.announcement_file((select note from ctx))), 1, 'a recipient opens it');
+select pg_temp.as_user('00000000-0000-4000-a000-0000000043a0');
+select throws_ok($$select public.set_announcement_file((select note from ctx), null, null)$$, '22023', null,
+  'a published announcement keeps its file');
 reset role;
+select is((select count(*)::int from private.outbox where channel = 'push' and template = 'chat_mention'
+  and tenant_id = pg_temp.tid('cg-test-a')), 0, 'a mention sends no push');
 
 select * from finish();
 rollback;

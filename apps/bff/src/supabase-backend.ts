@@ -487,13 +487,10 @@ export function createSupabaseHqStaffBackend(
     },
 
     async staffRoleIds(userId) {
-      const { data, error } = await admin
-        .from("hq_staff")
-        .select("user_id, hq_role_assignments(role_id)")
-        .eq("user_id", userId)
-        .maybeSingle();
+      // No row when the user is not HQ staff.
+      const { data, error } = await admin.rpc("hq_staff_role_ids", { p_user_id: userId });
       if (error) throw error;
-      return data ? data.hq_role_assignments.map((a: { role_id: string }) => a.role_id) : null;
+      return data as string[] | null;
     },
 
     async resetSecondFactor(userId, actorId) {

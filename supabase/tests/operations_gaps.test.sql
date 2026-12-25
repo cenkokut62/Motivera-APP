@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(7);
+select plan(11);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000045a0', 'og-owner-a@example.invalid'),
@@ -72,15 +72,36 @@ select ok(private.tenant_health(pg_temp.tid('og-test-a')) -> 'reasons' ? 'quota_
 select ok(private.tenant_quota_over(pg_temp.tid('og-test-b')) is null
   or cardinality(private.tenant_quota_over(pg_temp.tid('og-test-b'))) = 0, 'a firm within its limits is not listed');
 
+select set_config('motivera.test_tenant', pg_temp.tid('og-test-a')::text, true);
 set local role authenticated;
 select pg_temp.as_user('00000000-0000-4000-a000-0000000045a0');
-select throws_ok($$select public.hq_retry_messages(pg_temp.tid('og-test-a'), 'email', 'x')$$, '42501', null,
+select throws_ok($$select public.hq_retry_messages(current_setting('motivera.test_tenant')::uuid, 'email', 'x')$$, '42501', null,
   'a firm cannot retry');
 select throws_ok($$select public.hq_second_factor_reset('00000000-0000-4000-a000-0000000045a0', '00000000-0000-4000-a000-0000000045a0')$$,
   '42501', null, 'nor write the reset record');
 reset role;
 select lives_ok($$select public.hq_second_factor_reset('00000000-0000-4000-a000-0000000045a0', '00000000-0000-4000-a000-0000000045a0')$$,
   'the server records it');
+
+insert into public.hq_staff (user_id) values ('00000000-0000-4000-a000-0000000045b0');
+insert into public.hq_roles (id, name) values ('20000000-0000-4000-a000-0000000045c1', 'Kuyruk deneme');
+insert into public.hq_role_permissions (role_id, permission_key)
+values ('20000000-0000-4000-a000-0000000045c1', 'hq.tenants.manage');
+insert into public.hq_role_assignments (user_id, role_id)
+values ('00000000-0000-4000-a000-0000000045b0', '20000000-0000-4000-a000-0000000045c1');
+select is(public.hq_staff_role_ids('00000000-0000-4000-a000-0000000045b0'),
+  array['20000000-0000-4000-a000-0000000045c1']::uuid[], 'roles of a staff member');
+insert into private.outbox (tenant_id, idempotency_key, channel, template, recipient, status, attempts)
+values (pg_temp.tid('og-test-a'), 'og-retry', 'email', 'og_test', '{}', 'failed', 5);
+set local role authenticated;
+select set_config('request.jwt.claims',
+  '{"sub": "00000000-0000-4000-a000-0000000045b0", "role": "authenticated", "aal": "aal2"}', true);
+select is(public.hq_retry_messages(current_setting('motivera.test_tenant')::uuid, 'email', 'og_test'), 1, 'the failed e-mail is queued again');
+select throws_ok($$select public.hq_retry_messages(current_setting('motivera.test_tenant')::uuid, 'sms', 'og_test')$$, '22023', null,
+  'SMS is not resent');
+reset role;
+select is((select status || ':' || attempts from private.outbox where idempotency_key = 'og-retry'), 'pending:0',
+  'and counts from the start');
 
 select * from finish();
 rollback;

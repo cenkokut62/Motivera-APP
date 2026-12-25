@@ -40,6 +40,9 @@ begin
   if v.id is null or not private.has_permission(v.tenant_id, 'announcements.manage') then
     raise exception 'forbidden' using errcode = '42501';
   end if;
+  if v.status <> 'draft' then
+    raise exception 'Yalnızca taslak duyurunun dosyası değiştirilebilir' using errcode = '22023';
+  end if;
   if p_path is not null and (p_path not like v.tenant_id || '/' || v.id || '/%'
     or not exists (select 1 from storage.objects o where o.bucket_id = 'announcement-files' and o.name = p_path)) then
     raise exception 'Dosya bulunamadı, yeniden ekleyin' using errcode = '22023';
@@ -183,9 +186,13 @@ grant all on public.help_articles to service_role;
 grant select, insert, update, delete on public.help_articles to authenticated;
 -- Product help, the same for every firm and free of firm data: anyone signed in reads it.
 create policy help_articles_read on public.help_articles for select to authenticated using (true);
-create policy help_articles_write on public.help_articles for all to authenticated
+create policy help_articles_add on public.help_articles for insert to authenticated
+  with check (private.hq_has_permission('hq.support.manage'));
+create policy help_articles_change on public.help_articles for update to authenticated
   using (private.hq_has_permission('hq.support.manage'))
   with check (private.hq_has_permission('hq.support.manage'));
+create policy help_articles_remove on public.help_articles for delete to authenticated
+  using (private.hq_has_permission('hq.support.manage'));
 
 revoke all on function private.set_announcement_file(uuid, text, text), public.set_announcement_file(uuid, text, text),
   private.announcement_file(uuid), public.announcement_file(uuid), private.chat_react(uuid, text),
