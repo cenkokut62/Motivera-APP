@@ -232,6 +232,8 @@ function PersonReview({
   useEffect(() => {
     void load();
   }, [load]);
+  // The detail sits under the whole list; bring it into view when it opens.
+  const show = useCallback((el: HTMLElement | null) => el?.scrollIntoView({ block: "start" }), []);
   const saved = async () => {
     toast.success("Kaydedildi");
     await load();
@@ -244,63 +246,65 @@ function PersonReview({
   const writes = period.stage === "review" && person.role !== "hr";
 
   return (
-    <Block title={person.full_name} icon={Activity} bodyClassName={blockBodyClass}>
-      {period.stage === "goals" && person.role !== "peer" && (
-        <Goals
-          initial={view.goals}
-          onSave={async (goals) => {
-            const { error } = await supabase.rpc("perf_save_goals", { ...args, p_goals: goals });
-            if (error) fail(error);
-            else await saved();
-          }}
-        />
-      )}
-      {period.stage !== "goals" && items.length > 0 && <Results view={view} items={items} />}
-      {writes && (
-        <ScoreForm
-          items={items}
-          initial={view.mine}
-          onSave={async (scores, comment) => {
-            const { error } = await supabase.rpc("perf_submit", {
-              ...args,
-              p_kind: person.role,
-              p_scores: scores,
-              p_comment: comment,
-            });
-            if (error) fail(error);
-            else await saved();
-          }}
-        />
-      )}
-      {boss && view.peer_ids && (period.stage === "goals" || period.stage === "review") && (
-        <Peers
-          employeeId={person.employee_id}
-          initial={view.peer_ids}
-          onSave={async (ids) => {
-            const { error } = await supabase.rpc("perf_set_peers", { ...args, p_peers: ids });
-            if (error) fail(error);
-            else await saved();
-          }}
-        />
-      )}
-      {manage &&
-        person.role !== "self" &&
-        person.role !== "peer" &&
-        period.stage === "calibration" && (
-          <Calibrate
-            view={view}
-            onSave={async (score, reason) => {
-              const { error } = await supabase.rpc("perf_calibrate", {
+    <div ref={show}>
+      <Block title={person.full_name} icon={Activity} bodyClassName={blockBodyClass}>
+        {period.stage === "goals" && person.role !== "peer" && (
+          <Goals
+            initial={view.goals}
+            onSave={async (goals) => {
+              const { error } = await supabase.rpc("perf_save_goals", { ...args, p_goals: goals });
+              if (error) fail(error);
+              else await saved();
+            }}
+          />
+        )}
+        {period.stage !== "goals" && items.length > 0 && <Results view={view} items={items} />}
+        {writes && (
+          <ScoreForm
+            items={items}
+            initial={view.mine}
+            onSave={async (scores, comment) => {
+              const { error } = await supabase.rpc("perf_submit", {
                 ...args,
-                p_score: score,
-                p_reason: reason,
+                p_kind: person.role,
+                p_scores: scores,
+                p_comment: comment,
               });
               if (error) fail(error);
               else await saved();
             }}
           />
         )}
-    </Block>
+        {boss && view.peer_ids && (period.stage === "goals" || period.stage === "review") && (
+          <Peers
+            employeeId={person.employee_id}
+            initial={view.peer_ids}
+            onSave={async (ids) => {
+              const { error } = await supabase.rpc("perf_set_peers", { ...args, p_peers: ids });
+              if (error) fail(error);
+              else await saved();
+            }}
+          />
+        )}
+        {manage &&
+          person.role !== "self" &&
+          person.role !== "peer" &&
+          period.stage === "calibration" && (
+            <Calibrate
+              view={view}
+              onSave={async (score, reason) => {
+                const { error } = await supabase.rpc("perf_calibrate", {
+                  ...args,
+                  p_score: score,
+                  p_reason: reason,
+                });
+                if (error) fail(error);
+                else await saved();
+              }}
+            />
+          )}
+      </Block>
+    </div>
   );
 }
 
