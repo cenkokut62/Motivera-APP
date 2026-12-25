@@ -120,7 +120,7 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
 8. **Hazır şablonlar** (§8.4, §18): genel talep ve zimmet iadesi akışları. Akış, yönetmelik ve departman şablonlarının sektöre göre HQ'dan yönetimi (bugün migration ile eklenir).
 9. **HQ'dan firmalara sistem duyurusu ve değişiklik günlüğü** (§18): yapıldı 2026-12-25 (bkz. "HQ Firmalar" 5. madde).
 10. **Anlık yenilenme** (§2): yapıldı 2026-12-25. Organizasyon, personel ve HQ firma listeleri zaten anlıktı; Onay kutusu ve Taleplerim yeni bildirim gelince yenilenir (canlıda denenmedi). Kalan: aynı onayı bekleyen başka bir yetkili karar verince, diğerinin listesi yenilenmeden değişmez.
-11. **Kurulum listesi** (§14.2): çalışma takvimi, ilk akış ve sahibin işe giriş tarihinin doğrulanması listede yok; sektöre göre departman önerisi yok.
+11. **Kurulum listesi** (§14.2): işe giriş tarihi doğrulaması, çalışma takvimi ve ilk akış adımları eklendi (2026-12-25, canlıda görülmedi). Listeyi bitirmiş firmalarda yeni adımlar yeniden görünür; "kurulum yarım" hatırlatma otomasyonu onları da sayar. Sektöre göre departman önerisi §8.4 şablonlarıyla birlikte ele alınır.
 12. **Resmi tatiller** (§2): yalnızca 2026 ve 2027 yüklü. 2028 için migration gerekir; HQ'dan düzenleme ekranı yok.
 13. **Kalite** (§22.4): kayıt, giriş ve onay için tarayıcıda çalışan uçtan uca testler; RLS testlerinin ilk müşteri verisinden önce yerel ortama taşınması; desteklenen tarayıcı listesi; performans hedefleri; pilot öncesi kiracı izolasyonu için ayrı güvenlik gözden geçirmesi.
 14. **Veri ihlali prosedürü** (§22.2): yazıldı 2026-12-25 (`docs/veri-ihlali-proseduru.md`, HQ şablonu "Veri ihlali bildirimi"). Kalan: avukat onayı; yedek ve teknik sorumlunun yazılı görevlendirilmesi (kullanıcı); bir kez tatbikat.

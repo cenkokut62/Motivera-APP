@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(9);
+select plan(11);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000016a0', 'sc-owner-a@example.invalid'),
@@ -24,7 +24,8 @@ create function pg_temp.tid(slug text) returns uuid language sql as $$
 $$;
 grant execute on function pg_temp.tid(text) to public;
 create function pg_temp.done(slug text) returns text language sql as $$
-  select string_agg(step, ',' order by step) from public.setup_steps(pg_temp.tid(slug)) where done
+  select string_agg(step, ',' order by step) from public.setup_steps(pg_temp.tid(slug))
+  where done and step <> 'hire_date'
 $$;
 grant execute on function pg_temp.done(text) to public;
 
@@ -33,7 +34,7 @@ set local role authenticated;
 -- 1: a new firm has nothing done (the owner's own card and Firma Sahibi do not count)
 select pg_temp.as_user('00000000-0000-4000-a000-0000000016a0');
 select is(pg_temp.done('sc-test-a'), null, 'a new firm starts with no step done');
-select is((select count(*) from public.setup_steps(pg_temp.tid('sc-test-a'))), 6::bigint, 'six steps');
+select is((select count(*) from public.setup_steps(pg_temp.tid('sc-test-a'))), 9::bigint, 'nine steps');
 
 -- 3: every step turns done from the firm's own data
 reset role;
@@ -46,6 +47,7 @@ insert into public.roles (tenant_id, name) values (pg_temp.tid('sc-test-a'), 'İ
 insert into public.employees (position_id, employee_no, first_name, last_name, hire_date, contract_type)
 select p.id, '2', 'Ayşe', 'Demir', current_date, 'indefinite'
 from public.positions p where p.tenant_id = pg_temp.tid('sc-test-a');
+insert into public.work_calendars (tenant_id, name) values (pg_temp.tid('sc-test-a'), 'Merkez');
 insert into public.tenant_legal_texts (tenant_id, kind, version, body)
 values (pg_temp.tid('sc-test-a'), 'privacy_notice', 1, repeat('Kişisel verileriniz işlenir. ', 4));
 set local role authenticated;
@@ -55,8 +57,24 @@ select set_config('sc.policy', public.create_policy_from_template(pg_temp.tid('s
 select public.publish_policy_version((select v.id from public.policy_versions v
   where v.policy_id = current_setting('sc.policy')::uuid));
 update public.tenant_profiles set legal_name = 'Deneme Gıda A.Ş.' where tenant_id = pg_temp.tid('sc-test-a');
-select is(pg_temp.done('sc-test-a'), 'employees,legal_texts,organization,policies,profile,roles',
+select is(pg_temp.done('sc-test-a'), 'calendar,employees,legal_texts,organization,policies,profile,roles',
   'every step is done from the data');
+
+-- Signup writes the owner's card with the signup day, unverified.
+reset role;
+insert into public.employees (tenant_id, user_id, employee_no, first_name, last_name, hire_date,
+  hire_date_verified, contract_type)
+values (pg_temp.tid('sc-test-a'), '00000000-0000-4000-a000-0000000016a0', '1', 'Deniz', 'Kaya', current_date,
+  false, 'indefinite');
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-4000-a000-0000000016a0');
+select is((select done from public.setup_steps(pg_temp.tid('sc-test-a')) where step = 'hire_date'), false,
+  'the owner''s signup date still waits to be confirmed');
+reset role;
+update public.employees set hire_date_verified = true where tenant_id = pg_temp.tid('sc-test-a') and employee_no = '1';
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-4000-a000-0000000016a0');
+select is((select done from public.setup_steps(pg_temp.tid('sc-test-a')) where step = 'hire_date'), true, 'confirmed');
 
 -- 4: the other firm is untouched
 select pg_temp.as_user('00000000-0000-4000-a000-0000000016b0');

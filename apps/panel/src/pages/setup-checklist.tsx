@@ -7,7 +7,15 @@ import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 
 export type SetupStepKey =
-  "profile" | "organization" | "roles" | "employees" | "legal_texts" | "policies";
+  | "profile"
+  | "organization"
+  | "hire_date"
+  | "calendar"
+  | "roles"
+  | "employees"
+  | "legal_texts"
+  | "policies"
+  | "flows";
 
 /** Each step's done flag comes from the firm's data (setup_steps, PR U3). */
 export interface Setup {
@@ -42,6 +50,20 @@ const STEPS: {
     permission: "org.edit",
   },
   {
+    key: "hire_date",
+    title: "İşe giriş tarihinizi doğrulayın",
+    body: "Kartınıza kayıt günü yazıldı. Kartınızı açıp doğru tarihi girin ya da doğrulayın.",
+    to: "personel",
+    permission: "employees.edit",
+  },
+  {
+    key: "calendar",
+    title: "Çalışma takvimini belirleyin",
+    body: "Hafta içi çalışma saatlerini girin; izin günleri ve akış süreleri buna göre hesaplanır.",
+    to: "takvim",
+    permission: "calendars.manage",
+  },
+  {
     key: "roles",
     title: "Rolleri belirleyin",
     body: "İnsan Kaynakları, yönetici gibi roller oluşturup kimin neyi göreceğini ve yöneteceğini seçin.",
@@ -68,6 +90,13 @@ const STEPS: {
     body: "Hazır Avans Yönetmeliği şablonuyla başlayın; değerleri firmanıza göre değiştirip yayınlayın.",
     to: "yonetmelikler",
     permission: "policies.manage",
+  },
+  {
+    key: "flows",
+    title: "İlk akışınızı yayınlayın",
+    body: "Hazır bir şablonu seçin; talep ve onay yolu o andan itibaren çalışır.",
+    to: "akislar",
+    permission: "flows.manage",
   },
 ];
 
