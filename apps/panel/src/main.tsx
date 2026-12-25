@@ -80,6 +80,11 @@ const router = createBrowserRouter([
     errorElement: <RouteError />,
     lazy: async () => ({ Component: (await import("./pages/signup")).SignupPage }),
   },
+  {
+    path: "/davet",
+    errorElement: <RouteError />,
+    lazy: async () => ({ Component: (await import("./pages/tenant-invite")).TenantInvitePage }),
+  },
   // "_": no firm address starts with it. Opened by HQ only (support session).
   {
     path: "/_destek",

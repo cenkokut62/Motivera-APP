@@ -14,6 +14,7 @@ import { clientIp } from "../client-ip";
 import type { SendMail } from "../mail";
 import { createRateLimiter } from "../rate-limit";
 import type { SendSms } from "../sms";
+import { type TenantInviteBackend, acceptInviteRoutes } from "./tenant-invite";
 import { newTempCode, newTicket, sha256, tempCodeHash } from "../temp-code";
 import { verifyTurnstile } from "../turnstile";
 
@@ -109,6 +110,7 @@ export function authRoutes(
   tempCodeSecret?: string,
   sendSms: SendSms | null = null,
   turnstileSecret?: string,
+  invites: TenantInviteBackend | null = null,
 ) {
   const app = new Hono();
   const resendIpLimit = createRateLimiter(10, 60 * 60 * 1000, now);
@@ -197,6 +199,15 @@ export function authRoutes(
     await backend!.recordSuccess(key);
     return result;
   }
+
+  app.route(
+    "/tenant-invite",
+    acceptInviteRoutes(
+      invites,
+      (c, input) => signInWithLock(c, input, `${panelUrl}/sifremi-unuttum`),
+      now,
+    ),
+  );
 
   app.post("/login", async (c) => {
     const parsed = loginSchema.safeParse(await c.req.json().catch(() => null));

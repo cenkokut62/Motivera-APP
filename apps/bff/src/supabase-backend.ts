@@ -14,6 +14,7 @@ import type { HqPermissionCheck } from "./routes/hq-sms";
 import type { HqStaffBackend } from "./routes/hq-staff";
 import type { MobileBackend } from "./routes/mobile";
 import type { SignupBackend } from "./routes/signup";
+import type { TenantInviteBackend } from "./routes/tenant-invite";
 
 export function createSupabaseBackend(
   url: string,
@@ -307,6 +308,112 @@ export function createSupabaseAuthBackend(
       if (error.code === "captcha_failed") return "captcha_failed";
       if (error.status === 429) return "rate_limited";
       throw error;
+    },
+  };
+}
+
+export function createSupabaseTenantInviteBackend(
+  url: string,
+  secretKey: string,
+): TenantInviteBackend {
+  const admin = createClient(url, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  return {
+    async conflicts(slug, emailDomain) {
+      const { data, error } = await admin.rpc("signup_conflicts", {
+        p_slug: slug,
+        p_phone: "",
+        p_email_domain: emailDomain,
+      });
+      if (error) throw error;
+      return (data as string[] | null) ?? [];
+    },
+    async create(i) {
+      const { data, error } = await admin.rpc("create_tenant_invite", {
+        p_actor: i.actorId,
+        p_company_name: i.companyName,
+        p_slug: i.slug,
+        p_owner_name: i.ownerName,
+        p_owner_email: i.ownerEmail,
+        p_token_hash: i.tokenHash,
+      });
+      if (error) throw error;
+      return data as { id: string } | { error: "slug" | "invited" };
+    },
+    async renew(actorId, id, tokenHash) {
+      const { data, error } = await admin.rpc("renew_tenant_invite", {
+        p_actor: actorId,
+        p_id: id,
+        p_token_hash: tokenHash,
+      });
+      if (error) throw error;
+      const row = data as
+        | { error: "slug" }
+        | { company_name: string; owner_name: string; owner_email: string }
+        | null;
+      if (!row || "error" in row) return row;
+      return {
+        companyName: row.company_name,
+        ownerName: row.owner_name,
+        ownerEmail: row.owner_email,
+      };
+    },
+    async find(tokenHash) {
+      const { data, error } = await admin
+        .rpc("tenant_invite", { p_token_hash: tokenHash })
+        .maybeSingle<{
+          company_name: string;
+          slug: string;
+          owner_name: string;
+          owner_email: string;
+          has_account: boolean;
+          has_phone: boolean;
+        }>();
+      if (error) throw error;
+      return (
+        data && {
+          companyName: data.company_name,
+          slug: data.slug,
+          ownerName: data.owner_name,
+          ownerEmail: data.owner_email,
+          hasAccount: data.has_account,
+          hasPhone: data.has_phone,
+        }
+      );
+    },
+    async createUser({ email, password, fullName }) {
+      const { data, error } = await admin.auth.admin.createUser({
+        email,
+        password,
+        // The link reached this address, so it is confirmed.
+        email_confirm: true,
+        user_metadata: { full_name: fullName },
+      });
+      if (!error) return { userId: data.user.id };
+      if (error.code === "email_exists") return { error: "email_exists" };
+      if (error.code === "weak_password") return { error: "weak_password" };
+      throw error;
+    },
+    async accept(i) {
+      const { data, error } = await admin.rpc("accept_tenant_invite", {
+        p_token_hash: i.tokenHash,
+        p_user_id: i.userId,
+        p_phone: i.phone,
+        p_email_domain: i.emailDomain,
+        p_is_personal_email: i.isPersonalEmail,
+        p_employee_range: i.employeeRange,
+        p_sector: i.sector,
+        p_title: i.title,
+        p_terms_version: i.termsVersion,
+        p_marketing_consent: i.marketingConsent,
+      });
+      if (error) throw error;
+      return data as string;
+    },
+    async deleteUser(userId) {
+      const { error } = await admin.auth.admin.deleteUser(userId);
+      if (error) throw error;
     },
   };
 }

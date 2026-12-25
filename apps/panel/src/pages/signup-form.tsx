@@ -63,14 +63,7 @@ export function SignupForm() {
   const [submitting, setSubmitting] = useState(false);
   const [doneEmail, setDoneEmail] = useState<string | null>(null);
   const turnstile = useRef<TurnstileHandle>(null);
-  // Bumped after a failed submit: move to the first error once it has rendered.
-  const [focusTick, setFocusTick] = useState(0);
-  useEffect(() => {
-    if (!focusTick) return;
-    const field = document.querySelector<HTMLElement>("form [aria-invalid=true]");
-    if (field) return field.focus();
-    document.querySelector("form [role=alert]")?.scrollIntoView({ block: "center" });
-  }, [focusTick]);
+  const focusFirstError = useFocusFirstError();
 
   const set = <K extends keyof Form>(key: K, value: Form[K]) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -127,7 +120,7 @@ export function SignupForm() {
       const next: Errors = {};
       for (const issue of parsed.error.issues) next[issue.path[0] as keyof Form] ??= issue.message;
       setErrors(next);
-      setFocusTick((t) => t + 1);
+      focusFirstError();
       return;
     }
 
@@ -151,7 +144,7 @@ export function SignupForm() {
     } finally {
       setSubmitting(false);
       turnstile.current?.reset();
-      setFocusTick((t) => t + 1);
+      focusFirstError();
     }
   }
 
@@ -335,54 +328,13 @@ export function SignupForm() {
           )}
         </Field>
 
-        <div className="flex flex-col gap-4 sm:col-span-2">
-          <Check
-            checked={form.acceptTerms}
-            onChange={(v) => set("acceptTerms", v)}
-            error={errors.acceptTerms}
-          >
-            <a
-              href={`${SITE_URL}/kullanim-kosullari`}
-              target="_blank"
-              className="font-medium text-primary underline underline-offset-4"
-            >
-              Kullanım Koşulları
-            </a>
-            &apos;nı okudum, kabul ediyorum. Kullanım Koşulları,{" "}
-            <a
-              href={`${SITE_URL}/veri-isleme-sozlesmesi`}
-              target="_blank"
-              className="font-medium text-primary underline underline-offset-4"
-            >
-              Veri İşleme Sözleşmesi
-            </a>
-            &apos;ni de kapsar.
-          </Check>
-          {/* KVKK notice is informational only: never bundled into an "accept" checkbox. */}
-          <p className="text-sm text-foreground-muted">
-            Kişisel verilerinizin nasıl işlendiği{" "}
-            <a
-              href={`${SITE_URL}/kvkk-aydinlatma`}
-              target="_blank"
-              className="font-medium text-primary underline underline-offset-4"
-            >
-              KVKK Aydınlatma Metni
-            </a>
-            &apos;nde, çerez kullanımı{" "}
-            <a
-              href={`${SITE_URL}/cerez-politikasi`}
-              target="_blank"
-              className="font-medium text-primary underline underline-offset-4"
-            >
-              Çerez Politikası
-            </a>
-            &apos;nda anlatılır.
-          </p>
-          <Check checked={form.marketingConsent} onChange={(v) => set("marketingConsent", v)}>
-            Motivera&apos;dan ürün haberleri ve kampanyalarla ilgili ticari ileti almak istiyorum.
-            (İsteğe bağlı, istediğiniz zaman vazgeçebilirsiniz.)
-          </Check>
-        </div>
+        <Consents
+          terms={form.acceptTerms}
+          onTerms={(v) => set("acceptTerms", v)}
+          termsError={errors.acceptTerms}
+          marketing={form.marketingConsent}
+          onMarketing={(v) => set("marketingConsent", v)}
+        />
 
         {/* Honeypot (doc §16): off-screen, skipped by keyboard and screen readers. */}
         <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
@@ -422,7 +374,81 @@ export function SignupForm() {
   );
 }
 
-function Fieldset({ legend, children }: { legend: string; children: ReactNode }) {
+/** After a failed submit: moves to the first error once it has rendered. */
+export function useFocusFirstError() {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (!tick) return;
+    const field = document.querySelector<HTMLElement>("form [aria-invalid=true]");
+    if (field) return field.focus();
+    document.querySelector("form [role=alert]")?.scrollIntoView({ block: "center" });
+  }, [tick]);
+  return () => setTick((t) => t + 1);
+}
+
+/** What an owner agrees to when a firm opens (doc §14.1, §17); the same words in both forms. */
+export function Consents({
+  terms,
+  onTerms,
+  termsError,
+  marketing,
+  onMarketing,
+}: {
+  terms: boolean;
+  onTerms: (v: boolean) => void;
+  termsError?: string;
+  marketing: boolean;
+  onMarketing: (v: boolean) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-4 sm:col-span-2">
+      <Check checked={terms} onChange={onTerms} error={termsError}>
+        <a
+          href={`${SITE_URL}/kullanim-kosullari`}
+          target="_blank"
+          className="font-medium text-primary underline underline-offset-4"
+        >
+          Kullanım Koşulları
+        </a>
+        &apos;nı okudum, kabul ediyorum. Kullanım Koşulları,{" "}
+        <a
+          href={`${SITE_URL}/veri-isleme-sozlesmesi`}
+          target="_blank"
+          className="font-medium text-primary underline underline-offset-4"
+        >
+          Veri İşleme Sözleşmesi
+        </a>
+        &apos;ni de kapsar.
+      </Check>
+      {/* KVKK notice is informational only: never bundled into an "accept" checkbox. */}
+      <p className="text-sm text-foreground-muted">
+        Kişisel verilerinizin nasıl işlendiği{" "}
+        <a
+          href={`${SITE_URL}/kvkk-aydinlatma`}
+          target="_blank"
+          className="font-medium text-primary underline underline-offset-4"
+        >
+          KVKK Aydınlatma Metni
+        </a>
+        &apos;nde, çerez kullanımı{" "}
+        <a
+          href={`${SITE_URL}/cerez-politikasi`}
+          target="_blank"
+          className="font-medium text-primary underline underline-offset-4"
+        >
+          Çerez Politikası
+        </a>
+        &apos;nda anlatılır.
+      </p>
+      <Check checked={marketing} onChange={onMarketing}>
+        Motivera&apos;dan ürün haberleri ve kampanyalarla ilgili ticari ileti almak istiyorum.
+        (İsteğe bağlı, istediğiniz zaman vazgeçebilirsiniz.)
+      </Check>
+    </div>
+  );
+}
+
+export function Fieldset({ legend, children }: { legend: string; children: ReactNode }) {
   return (
     <fieldset className="grid min-w-0 grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
       <legend className="mb-4 font-heading text-lg font-semibold tracking-[-0.01em]">
@@ -433,7 +459,7 @@ function Fieldset({ legend, children }: { legend: string; children: ReactNode })
   );
 }
 
-function Choice({
+export function Choice({
   value,
   onChange,
   options,
