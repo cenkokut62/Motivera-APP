@@ -79,6 +79,7 @@ export interface AuthBackend {
   signOut(accessToken: string): Promise<void>;
   /** Asks a colleague to take over the firm (start_owner_transfer); the database checks the owner and the person. */
   startOwnerTransfer(
+    accessToken: string,
     userId: string,
     slug: string,
     employeeId: string,
@@ -405,7 +406,7 @@ export function authRoutes(
     if ("ticket" in result) throw new Error("owner-transfer: unexpected ticket");
     // The sign-in only proved the password; its session goes.
     await backend!.signOut(result.accessToken).catch(() => undefined);
-    const started = await backend!.startOwnerTransfer(me.userId, slug, employeeId);
+    const started = await backend!.startOwnerTransfer(token!, me.userId, slug, employeeId);
     if ("until" in started) return c.json(started);
     if (started.error === "forbidden") return c.json({ error: "forbidden" }, 403);
     return c.json(validationError([{ path: ["employeeId"], message: started.message }]), 400);

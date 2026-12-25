@@ -46,6 +46,8 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import { useNavigate } from "react-router";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { RequireTwoFactorCard } from "./two-factor";
+import { supportMode } from "../lib/support-mode";
 import { logoUrl } from "../lib/tenant";
 import { OwnerCard } from "./owner-card";
 import { QuietHoursCard } from "./quiet-hours-card";
@@ -123,6 +125,7 @@ export function CompanyPage() {
       {data && (
         <>
           <Identity data={data} canEdit={canEdit} onChange={load} />
+          {canEdit && !supportMode && <RequireTwoFactorCard />}
           <OwnerCard />
           <AddressCard data={data} />
           {canEdit && <QuietHoursCard />}

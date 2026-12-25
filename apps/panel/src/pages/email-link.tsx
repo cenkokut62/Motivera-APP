@@ -5,6 +5,7 @@ import { supabase } from "../lib/supabase";
 import { useTenantName } from "../lib/tenant";
 import { Button, Input } from "@motivera/ui";
 import { AuthLayout, Field, FormAlert, linkClass } from "../lib/ui";
+import { TwoFactorForm, needsCode } from "./two-factor";
 
 // E-mail links land here with ?token_hash=… (supabase/templates). The token is spent only on a click,
 // so mail scanners that open links (Outlook Safe Links) cannot use it up.
@@ -60,6 +61,7 @@ export function ResetPasswordPage() {
   const [alert, setAlert] = useState<string | null>(tokenHash ? null : EXPIRED);
   const [busy, setBusy] = useState(false);
   const [verified, setVerified] = useState(false);
+  const [askCode, setAskCode] = useState(false);
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -80,7 +82,18 @@ export function ResetPasswordPage() {
       }
       setVerified(true);
     }
-    const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+    // With an authenticator app the mailbox alone does not change the password.
+    if (await needsCode()) {
+      setBusy(false);
+      return setAskCode(true);
+    }
+    await save(parsed.data.password);
+  }
+
+  async function save(next: string) {
+    setAskCode(false);
+    setBusy(true);
+    const { error } = await supabase.auth.updateUser({ password: next });
     setBusy(false);
     if (error)
       return setErrors({
@@ -103,6 +116,8 @@ export function ResetPasswordPage() {
             Yeni bağlantı iste
           </Link>
         </>
+      ) : askCode ? (
+        <TwoFactorForm onDone={() => void save(password)} />
       ) : (
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
           <Field label="Yeni şifre" error={errors.password}>

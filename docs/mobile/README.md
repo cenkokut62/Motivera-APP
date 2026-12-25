@@ -412,6 +412,14 @@ Aynı işlemler RPC ile de yapılır: `rpc('send_test_notification', { p_tenant_
 
 Taleplerim (`my_requests`, her satırda `request_timeline` geçmişi), Yeni talep (`request_flows` + form), Onay kutusu (`my_approvals`, onayla/reddet + açıklama), İstisna teklifleri (`my_exceptions`, gerekçeli iste ya da vazgeç), Bildirimler. Onay ve istisna listelerini `notifications` Realtime olayı geldiğinde yenile.
 
+## İki adımlı doğrulama ve mobil (2026-12-25)
+
+Mobilde kod adımı yoktur. Kişinin web panelinde doğrulama uygulaması varsa ya da firması bunu zorunlu tutuyorsa:
+
+- `my_permissions` mobil oturumda boş döner ve yönetici yetkisi isteyen okumalar kapanır. Kendi kartı, talepler, onaylar, görevler, izin takvimi ve duyurular çalışır. Boş yetki listesi hata değildir.
+- Kişi panelde kod girdiğinde mobil oturumu kapanabilir; uygulama giriş ekranına döner.
+- Şifre değiştirme `sessionEnded: true` dönebilir; uygulama yeniden giriş ister (var olan davranış).
+
 ## Web paneli girişi (mobili etkilemez)
 
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. 2026-12-22'den beri giriş ortaktır: `login` ve `recover` gövdesinde `slug` yoktur, `login` yanıtında `tenant` yoktur; firma girişten sonra bulunur. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama e-postasındaki bağlantı `panel.motivera.app/{slug}/dogrula`, şifre sıfırlama e-postasındaki bağlantı `panel.motivera.app/sifre-yenile` sayfasına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.

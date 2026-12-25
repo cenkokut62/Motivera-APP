@@ -12,6 +12,7 @@ import {
   Mail,
   MessageSquareText,
   ShieldCheck,
+  Smartphone,
   SlidersHorizontal,
   UserRound,
   Zap,
@@ -59,6 +60,7 @@ interface TimelineEvent {
     | "status"
     | "owner"
     | "billing"
+    | "two_factor"
     | "assigned"
     | "automation"
     | "mail"
@@ -120,6 +122,7 @@ const KIND: Record<TimelineEvent["kind"], { title: string; icon: AnimatedIcon }>
   status: { title: "Durum değişti", icon: SlidersHorizontal },
   owner: { title: "Firma sahibi değişti", icon: ShieldCheck },
   billing: { title: "Abonelik değişti", icon: CreditCard },
+  two_factor: { title: "İki adımlı doğrulama sıfırlandı", icon: Smartphone },
   assigned: { title: "HQ sorumlusu atandı", icon: UserRound },
   automation: { title: "Otomasyon kuralı çalıştı", icon: Zap },
   mail: { title: "Firma sahibine e-posta", icon: Mail },

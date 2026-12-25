@@ -76,7 +76,11 @@ const app = createApp({
     : null,
   polar: createPolar(env.POLAR_ACCESS_TOKEN, env.POLAR_SERVER),
   billing: supabaseReady
-    ? createSupabaseBillingBackend(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!)
+    ? createSupabaseBillingBackend(
+        env.SUPABASE_URL!,
+        env.SUPABASE_PUBLISHABLE_KEY!,
+        env.SUPABASE_SERVICE_ROLE_KEY!,
+      )
     : null,
   hqBilling: supabaseReady
     ? createSupabaseHqBillingBackend(

@@ -137,7 +137,8 @@ export const HQ_PERMISSIONS = {
   },
   "hq.tenants.transfer": {
     module: "tenants",
-    label: "Firma sahipliğini başka bir çalışana devret (gerekçeyle, sahibe ulaşılamadığında)",
+    label:
+      "Firma sahipliğini devret, telefonunu kaybedenin iki adımlı doğrulamasını sıfırla (gerekçeyle)",
   },
   "hq.plans.manage": {
     module: "plans",

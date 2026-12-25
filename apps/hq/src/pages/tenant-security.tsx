@@ -2,16 +2,21 @@ import {
   Alert,
   Badge,
   Block,
+  Button,
+  ConfirmDialog,
   EmptyState,
+  Field,
   OverviewSkeleton,
   Row,
   Rows,
+  Textarea,
   blockBodyClass,
+  toast,
 } from "@motivera/ui";
-import { CalendarCheck, TriangleAlert, Users } from "@motivera/ui/icons";
-import { type ReactNode, useEffect, useState } from "react";
+import { CalendarCheck, Smartphone, TriangleAlert, Users } from "@motivera/ui/icons";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
-import { useFirmRevision } from "../lib/hq";
+import { useFirmRevision, useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 import { linkClass } from "../lib/ui";
 import { DAY, STATUS, type Tenant } from "./tenants";
@@ -54,7 +59,19 @@ const dateTimeFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeSt
 /** "Güvenlik ve veri": who opens the panel, firms that look like the same company, dates of the firm's data. */
 export function TenantSecurity({ tenant }: { tenant: Tenant }) {
   const revision = useFirmRevision();
+  const { permissions } = useHq();
   const [data, setData] = useState<Security | null>();
+  /** People with an authenticator app. */
+  const [withApp, setWithApp] = useState<ReadonlySet<string>>(new Set());
+  const [resetting, setResetting] = useState<Security["people"][number] | null>(null);
+
+  const loadApps = useCallback(async () => {
+    const { data } = await supabase.rpc("hq_two_factor_users", { p_tenant_id: tenant.id });
+    if (data) setWithApp(new Set(data as string[]));
+  }, [tenant.id]);
+  useEffect(() => {
+    void loadApps();
+  }, [loadApps, revision]);
 
   useEffect(() => {
     let cancelled = false;
@@ -95,6 +112,7 @@ export function TenantSecurity({ tenant }: { tenant: Tenant }) {
                     <span className="flex flex-wrap items-center gap-2">
                       {p.name || "Adı yok"}
                       {p.owner && <Badge tone="accent">Firma sahibi</Badge>}
+                      {withApp.has(p.id) && <Badge tone="success">İki adımlı doğrulama</Badge>}
                     </span>
                   }
                   detail={p.roles.join(", ") || (p.owner ? "Bütün yetkiler" : "Rolü yok")}
@@ -106,6 +124,11 @@ export function TenantSecurity({ tenant }: { tenant: Tenant }) {
                         ? dateTimeFmt.format(new Date(p.last_seen))
                         : "Hiç girmedi"}
                   </span>
+                  {withApp.has(p.id) && permissions.has("hq.tenants.transfer") && (
+                    <Button size="sm" variant="secondary" onClick={() => setResetting(p)}>
+                      Doğrulamayı sıfırla…
+                    </Button>
+                  )}
                 </Row>
               ))}
             </Rows>
@@ -113,7 +136,88 @@ export function TenantSecurity({ tenant }: { tenant: Tenant }) {
         </Block>
         <DataCalendar tenant={tenant} data={data} />
       </div>
+      {resetting && (
+        <ResetTwoFactor
+          tenantId={tenant.id}
+          person={resetting}
+          onClose={(done) => {
+            setResetting(null);
+            if (done) void loadApps();
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+/** A lost phone: the app comes off the account, the person signs in with the password and may set up a new one. */
+function ResetTwoFactor({
+  tenantId,
+  person,
+  onClose,
+}: {
+  tenantId: string;
+  person: Security["people"][number];
+  onClose: (done: boolean) => void;
+}) {
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState<string>();
+  const [alert, setAlert] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit() {
+    if (reason.trim().length < 3) return setError("Gerekçe yazın (en az 3 karakter)");
+    setBusy(true);
+    const { error: failed } = await supabase.rpc("hq_reset_two_factor", {
+      p_tenant_id: tenantId,
+      p_user_id: person.id,
+      p_reason: reason.trim(),
+    });
+    setBusy(false);
+    if (failed)
+      return setAlert(
+        failed.code === "P0001"
+          ? failed.message
+          : failed.code === "42501"
+            ? "Bu işlem için yetkiniz yok."
+            : "Doğrulama sıfırlanamadı. Tekrar deneyin.",
+      );
+    toast.success("İki adımlı doğrulama sıfırlandı");
+    onClose(true);
+  }
+
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={(o) => !o && !busy && onClose(false)}
+      icon={<Smartphone />}
+      title={`${person.name || "Bu kişi"} için iki adımlı doğrulama sıfırlansın mı?`}
+      points={[
+        "Kişinin panel ve mobil uygulamadaki bütün oturumları kapanır.",
+        "Yeniden kurana kadar panele yalnızca şifresiyle girer; firması zorunlu tutuyorsa önce yeniden kurar.",
+        "Gerekçeniz firmanın geçmişine ve denetim kaydına yazılır.",
+      ]}
+      acknowledge="Kişiyi arayıp kimliğini doğruladım"
+      confirmLabel="Doğrulamayı sıfırla"
+      busy={busy}
+      onConfirm={() => void submit()}
+    >
+      {alert && <Alert>{alert}</Alert>}
+      <Field label="Gerekçe" error={error}>
+        {(p) => (
+          <Textarea
+            {...p}
+            rows={2}
+            maxLength={500}
+            value={reason}
+            onChange={(e) => {
+              setReason(e.target.value);
+              setError(undefined);
+            }}
+          />
+        )}
+      </Field>
+    </ConfirmDialog>
   );
 }
 
