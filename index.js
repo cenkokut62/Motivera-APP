@@ -39699,6 +39699,9 @@ var TEXT = {
   document_expiring: (t) => ["Evrak\u0131n ge\xE7erlilik s\xFCresini kontrol edin", t],
   document_reminder: (t) => ["Okuman\u0131z gereken evrak (hat\u0131rlatma)", t],
   checklist_task: (t) => ["Size yeni g\xF6rev atand\u0131", t],
+  // The firm's own title stays out of the lock screen.
+  task_assigned: () => ["Sizden bir i\u015Flem bekleniyor", "Ayr\u0131nt\u0131 uygulamada"],
+  task_reminder: () => ["Bir g\xF6rev sizi bekliyor", "S\xFCre dolmadan yan\u0131tlay\u0131n"],
   checklist_overdue: (t) => ["Geciken g\xF6revleriniz var", t],
   checklist_comment: (t) => ["Bir s\xFCre\xE7 g\xF6revine yorum yaz\u0131ld\u0131", t],
   // The name is the person's own text, so it stays out of the push.
