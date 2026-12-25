@@ -3,4 +3,4 @@
 :HL["/motivera-logo-on-light.svg","image"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"cerez-politikasi","h":96,"c":"$Q2"}]]
-0:{"b":"KN6fVdJ2DltovHFdT3CJg","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"-6CDv0YRK1B1hsi1mdgdB","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
