@@ -67,7 +67,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - **Üst arama** talep, zimmet, evrak ve duyuruları da bulur (2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda görülmedi; sohbet mesajları ve başkalarının talepleri aranmaz. Personel listesi tarayıcıya yüklenip orada aranır; birkaç bin çalışanı olan firmada sunucuda aramaya geçilmeli.
 - **Görev yorumu push'u** (2026-12-23): sunucu `data.taskId` gönderir. Mobil uygulama bunu okuyor. Kalan: duyuru, kutlama ve yorum push'u cihazda denenmedi.
 - Çerez politikasında zimmet etiket boyutu (yerel depolama, `assets-page.tsx`) yazmıyor; bir sonraki sürüme eklenmeli.
-- Demo firma (canlıda örnek veri oluşturmak onay ister). Ürün turu eklendi (hesap menüsü, "Paneli tanı"); tarayıcıda denenmedi.
+- Demo firma (canlıda örnek veri oluşturmak onay ister). Ürün turu eklendi (hesap menüsü, "Paneli tanı"); örnek veriyle masaüstünde görüldü, dar ekranda denenmedi.
 - **Polar canlıya geçiş:** Canlı ürünler açıldı ve paket bağlandı. Kalan: Hostinger'da `POLAR_SERVER` değerini `production` yapmak (kullanıcı), ardından paketi HQ'da bir kez kaydedip canlı anahtarı doğrulamak, gerçek fiyatlar, Polar'da "Submit for review", gerçek ödeme denemesi. Anahtarın izinleri: `subscriptions:read`, `subscriptions:write`, `orders:read` ve `payments:read` olmalı; son ikisi yoksa HQ'daki kart ödemeleri okunamaz. İndirim kuponları için anahtara ayrıca `discounts:write` gerekir. **`POLAR_SERVER` `production` olmadan HQ'da kupon tanımlanmamalı:** deneme ortamında açılan kupon canlı Polar'da bulunmaz, ödeme sayfası açılmaz.
 
 **Önerilen sıra ve büyüklük** (2026-12-25; numaralar "5. Sıra" maddeleridir)
@@ -236,4 +236,4 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Masraf satırları, tür limiti, döviz ve bölüm bütçesi yapıldı. Bütçe kullanım raporu, veri kopyasında bütçeler ve satırda KDV tutarı eklendi (2026-12-25, tarayıcıda denenmedi). Kalanlar: ödeme görevi (firma akışa ekler), muhasebe ya da bordro dışa aktarma, harcama kart/avans mahsubu.
 - Süreçler (işe giriş/çıkış listeleri) ilk parça yapıldı. Kalanlar: firma verisi kopyasında görev yorumları, dış sistem adımları (hesap kapatma, bordro bildirimi), mobilde Görevlerim ekranı.
 - Firma profili kalanları: marka rengi (kullanılacağı yer belli olunca), logonun e-postalarda gösterimi (logo deposu kapalı; e-posta için herkese açık adres gerekir; zimmet tutanağında basılıyor), mobil ana sayfada gösterimi (sunucu hazır, `my_tenant_logos`; ekran mobil ekipte), kaydedilmemiş değişiklik varken panel içinde sayfa değiştirme uyarısı (şu an yalnızca sekme kapatılırken uyarır). Müşteri aydınlatma metninin firma profili alanlarını (telefon, KEP, adres) kapsayıp kapsamadığı bir sonraki metin sürümünde denetlenir.
-- Ürün turu: `data-tour` bağlantı noktaları (`arama`, `destek`) korunmalı.
+- Ürün turu: `data-tour` bağlantı noktaları (`arama`) korunmalı.

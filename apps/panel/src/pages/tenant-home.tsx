@@ -521,9 +521,7 @@ export function PanelFrame({
         }
         actions={
           <>
-            <span data-tour="destek">
-              <SupportButton slug={panel.slug} />
-            </span>
+            <SupportButton slug={panel.slug} />
             {!panel.locked && !supportMode && panel.features.has("chat") && (
               <ChatButton slug={panel.slug} />
             )}

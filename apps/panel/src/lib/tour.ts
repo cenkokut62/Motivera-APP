@@ -6,8 +6,7 @@ export async function startTour() {
   ]);
   const steps = [
     ['nav[aria-label="Ana menü"]', "Menü", "Bütün bölümler burada. Yetkiniz olanları görürsünüz."],
-    ['[data-tour="arama"]', "Arama", "Kişi, sayfa ya da kayıt arayın."],
-    ['[data-tour="destek"]', "Destek", "Sorunuzu bize yazın, yardım yazılarını okuyun."],
+    ['[data-tour="arama"] > *', "Arama", "Kişi, sayfa ya da kayıt arayın."],
     ['[aria-label^="Hesap:"]', "Hesabınız", "Profiliniz, güvenlik ayarlarınız ve çıkış."],
   ]
     .filter(([selector]) => document.querySelector(selector!)?.getClientRects().length)
