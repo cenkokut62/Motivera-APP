@@ -73,8 +73,11 @@ export function DataExportPage() {
       setToken("");
       setPassword("");
       // The server accepts an export only from a session with a fresh password entry.
+      const before = (await supabase.auth.getClaims()).data?.claims.session_id;
       if (!login.session || (await supabase.auth.setSession(login.session)).error)
         return setAlert(LOGIN_ERRORS[login.error ?? ""] ?? "Şifre doğrulanamadı. Tekrar deneyin.");
+      // The new sign-in replaces the old one; without this the list of open sessions grows with every copy.
+      if (before) await supabase.rpc("end_session", { p_session_id: before });
       // The new sign-in has not entered the authenticator code yet.
       if (await needsCode()) return setAskCode(true);
     } catch {

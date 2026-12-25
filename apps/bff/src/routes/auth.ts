@@ -34,6 +34,7 @@ export interface AuthBackend {
     phone?: string;
     password: string;
     captchaToken: string;
+    userAgent?: string;
   }): Promise<SignInResult>;
   /** Temporary code check (doc §6); "ok" stores the set-password ticket. */
   verifyTempCode(input: {
@@ -154,7 +155,13 @@ export function authRoutes(
     if (lockedUntil) return c.json({ error: "locked", until: lockedUntil.toISOString() }, 429);
 
     const result = await backend!
-      .signIn({ email, phone, password, captchaToken: turnstileToken })
+      .signIn({
+        email,
+        phone,
+        password,
+        captchaToken: turnstileToken,
+        userAgent: c.req.header("user-agent")?.slice(0, 300),
+      })
       .catch(() => null);
     if (!result) {
       // An Auth error we do not map (outage, config): the person can retry, nothing is wrong with them.

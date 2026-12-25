@@ -420,12 +420,23 @@ Mobilde kod adımı yoktur. Kişinin web panelinde doğrulama uygulaması varsa 
 - Kişi panelde kod girdiğinde mobil oturumu kapanabilir; uygulama giriş ekranına döner.
 - Şifre değiştirme `sessionEnded: true` dönebilir; uygulama yeniden giriş ister (var olan davranış).
 
+## Açık oturumlar (2026-12-25)
+
+| Uç | Parametre | Not |
+|---|---|---|
+| `my_sessions` | yok | Kişinin açık oturumları: `id`, `created_at`, `last_seen_at`, `user_agent`, `is_current`. IP dönmez. |
+| `end_session` | `p_session_id` | Başka bir oturumunu kapatır; `true` / `false`. Kendi oturumunu kapatmaz, onun için çıkış yapılır. |
+| `end_other_sessions` | yok | Bu oturum dışındakilerin hepsini kapatır, kapatılan sayıyı döner. |
+
+Kapatılan cihazda oturum yenileme hata verir; uygulama giriş ekranına döner. `register_push_token` her açılışta çağrılmalı: anahtar oturuma bağlanır, kapatılan oturumun anahtarına bildirim gitmez.
+
 ## Web paneli girişi (mobili etkilemez)
 
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. 2026-12-22'den beri giriş ortaktır: `login` ve `recover` gövdesinde `slug` yoktur, `login` yanıtında `tenant` yoktur; firma girişten sonra bulunur. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama e-postasındaki bağlantı `panel.motivera.app/{slug}/dogrula`, şifre sıfırlama e-postasındaki bağlantı `panel.motivera.app/sifre-yenile` sayfasına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
 
+- **2026-12-25** — Açık oturumlar: `my_sessions`, `end_session`, `end_other_sessions` (yukarıda). Mobil giriş uygulamanın `User-Agent` başlığını oturum kaydına taşır. Geriye uyumlu: yeni uçlar.
 - **2026-12-25** — Sessiz saatler: onay ve süreli teklif dışındaki push'lar gece (varsayılan 22.00-08.00, firma değiştirir) bekler, sabah gider; uygulama içi bildirim hemen gelir. Yönetmelik push'unda `data.policyId` artık dolu gelir (ilk sürümde eksikti). Mobilde ek iş yok.
 - **2026-12-25** — Yönetmelikler çalışana açıldı: `my_policies`, `open_policy`, `ack_policy`, bildirim türü `policy_published` (push `data.policyId`), `request_timeline` ihlallerinde `rule_code`, `policy_version`, `policy_id`. `my_announcements` sonradan katılana eski duyuruları da döner. Kendi fotoğrafı: `set_my_avatar`, `avatars` sınırı 5 MB. Geriye uyumlu: yeni uçlar ve isteğe bağlı alanlar.
 - **2026-12-25** — Personel kartına `employee_personal.neighborhood` (mahalle ya da köy) ve `employee_personal.school_department` (bölüm) eklendi; `address` artık cadde, sokak ve kapı no içindir, `school` yalnızca okul adıdır (eski kartlarda ikisi bir arada olabilir). Yeni okuma tablosu `reference_items` (`list`, `parent`, `name`, `detail`): `province`, `district` (`parent` = il), `neighborhood` (`parent` = "İl/İlçe", `detail` = posta kodu), `university` (`detail` = şehir). `tenants.probation_period` (ISO 8601, `P2M`). Geriye uyumlu; mobilde ek iş yok, kendi kartını gösteren ekran isterse iki yeni alanı ekler.

@@ -28,7 +28,9 @@ import { DeleteAccountCard } from "./delete-account-card";
 import { PushTestCard } from "./push-test-card";
 import { PushTopicsCard } from "./push-topics-card";
 import { type Certificate, type Language, SkillsSection } from "./skills-section";
+import { SessionsCard } from "./sessions-card";
 import { TwoFactorCard } from "./two-factor";
+import { supportMode } from "../lib/support-mode";
 
 export interface OwnCard {
   id: string;
@@ -212,6 +214,8 @@ export function ProfilePage({
             </div>
           </section>
           <TwoFactorCard />
+          {/* A support visit signs in as the HQ person: their sessions are not the firm's business. */}
+          {!supportMode && <SessionsCard />}
           <PasswordForm />
           <DeleteAccountCard />
         </div>
