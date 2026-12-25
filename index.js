@@ -38694,7 +38694,7 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
     }
     if ("ticket" in result) throw new Error("owner-transfer: unexpected ticket");
     await backend.signOut(result.accessToken).catch(() => void 0);
-    const started = await backend.startOwnerTransfer(me.userId, slug, employeeId);
+    const started = await backend.startOwnerTransfer(token, me.userId, slug, employeeId);
     if ("until" in started) return c5.json(started);
     if (started.error === "forbidden") return c5.json({ error: "forbidden" }, 403);
     return c5.json(validationError2([{ path: ["employeeId"], message: started.message }]), 400);
@@ -39185,7 +39185,7 @@ async function refreshLists(backend, sources, now = /* @__PURE__ */ new Date(), 
       result.failed++;
       const message = err.message;
       console.error("reference lists: update failed", source, message);
-      const code = err instanceof ListError ? message : message === "list too short" ? "too_short" : "unreachable";
+      const code = err instanceof ListError ? message : message === "list too short" ? "too_short" : message.startsWith("db_") ? "not_saved" : "unreachable";
       await backend.listFailed(source, code).catch(() => void 0);
     }
   }
@@ -61225,7 +61225,7 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
       if (res.ok) return "ok";
       const err = await res.json().catch(() => ({}));
       const code = err.error_code ?? err.code;
-      if (code === "reauthentication_needed") return "reauth_needed";
+      if (code === "reauthentication_needed" || code === "insufficient_aal") return "reauth_needed";
       if (code === "weak_password" || code === "same_password" || res.status === 422)
         return "weak_password";
       throw new Error(`change password: HTTP ${res.status}`);
@@ -61281,7 +61281,10 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
         phone: data.user.phone || null
       };
     },
-    async startOwnerTransfer(userId, slug, employeeId) {
+    async startOwnerTransfer(accessToken, userId, slug, employeeId) {
+      const owned = await publicClient(accessToken).rpc("owned_tenant", { p_slug: slug });
+      if (owned.error) throw owned.error;
+      if (!owned.data) return { error: "forbidden" };
       const { data, error: error63 } = await admin.rpc("start_owner_transfer", {
         p_actor: userId,
         p_slug: slug,
@@ -61527,17 +61530,19 @@ function createSupabasePlansBackend(url2, publishableKey, secretKey) {
   };
 }
 var ENDED = ["canceled", "unpaid", "incomplete_expired"];
-function createSupabaseBillingBackend(url2, secretKey) {
-  const admin = createClient(url2, secretKey, {
-    auth: { persistSession: false, autoRefreshToken: false }
-  });
+function createSupabaseBillingBackend(url2, publishableKey, secretKey) {
+  const opts = { auth: { persistSession: false, autoRefreshToken: false } };
+  const admin = createClient(url2, secretKey, opts);
   return {
     async owner(accessToken, slug) {
       const { data: auth, error: authError } = await admin.auth.getUser(accessToken);
       if (authError || !auth.user) return null;
-      const { data, error: error63 } = await admin.from("tenants").select("id").eq("slug", slug).eq("owner_user_id", auth.user.id).maybeSingle();
+      const { data, error: error63 } = await createClient(url2, publishableKey, {
+        ...opts,
+        global: { headers: { Authorization: `Bearer ${accessToken}` } }
+      }).rpc("owned_tenant", { p_slug: slug });
       if (error63) throw error63;
-      return data ? { tenantId: data.id } : null;
+      return data ? { tenantId: data } : null;
     },
     async plan(id) {
       const { data, error: error63 } = await admin.from("plans").select("polar_monthly_product_id, polar_yearly_product_id, min_seats").eq("id", id).eq("is_active", true).maybeSingle();
@@ -61774,7 +61779,8 @@ function createSupabaseLifecycleBackend(url2, secretKey) {
         p_items: items,
         p_version: version4
       });
-      if (error63) throw error63;
+      if (error63)
+        throw new Error(error63.message === "list too short" ? error63.message : `db_${error63.code}`);
     },
     async listFailed(source, code) {
       const { error: error63 } = await admin.rpc("reference_failed", { p_source: source, p_error: code });
@@ -62107,7 +62113,11 @@ var app = createApp({
   ) : null,
   hqPermission: supabaseReady ? createSupabaseHqPermissionCheck(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY) : null,
   polar: createPolar(env.POLAR_ACCESS_TOKEN, env.POLAR_SERVER),
-  billing: supabaseReady ? createSupabaseBillingBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
+  billing: supabaseReady ? createSupabaseBillingBackend(
+    env.SUPABASE_URL,
+    env.SUPABASE_PUBLISHABLE_KEY,
+    env.SUPABASE_SERVICE_ROLE_KEY
+  ) : null,
   hqBilling: supabaseReady ? createSupabaseHqBillingBackend(
     env.SUPABASE_URL,
     env.SUPABASE_PUBLISHABLE_KEY,
