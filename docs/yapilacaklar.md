@@ -49,7 +49,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 8. HQ otomasyon sistemi: kurallar, hazır kurallar, deneme sonucu ve çalışma geçmişi (yapıldı 2026-12-24, örnek veriyle gezildi). Firma sahibine e-posta adımı eklendi (2026-12-25). Kalan: canlı oturumda dene.
 
 **4. Sıra: doğrula, koru ve satışa hazırlan**
-- Yedek: 2026-12-25 tarihli yedek alındı. Kalan: geri yükleme denemesi; 14 günü geçen 2026-12-14 yedeğinin silinmesi.
+- Yedek (sıra beklemez): 2026-12-25 denemesi 0 baytlık dosya bıraktı, yedek alınmadı. Son sağlam yedek 2026-12-14; 14 günlük sınır 2026-12-28'de dolar. `pnpm db:backup` yeniden çalıştırılıp dosya boyutu kontrol edilmeli, sonra geri yükleme denenmeli. Betik başarısız olunca boş dosyayı silmiyor.
 - "Doğrulanmamış" listesini oturumlu panelde ve gerçek cihazda gez; bulunan hatalar küçük PR'larla düzelir.
 - Tanıtım sitesi: ana sayfa hâlâ "Motivera hazırlanıyor" yer tutucusu; ürün, özellik, fiyat ve iletişim sayfaları yok. Fiyat bölümü açık karar 3'ü bekler.
 - Hata izleme (Sentry): HQ, panel ve API'de açık; üç deneme hatası canlıda geldi, içinde IP ve kişisel veri yoktu (2026-12-23); IP'den çıkarılan şehir ve bölge de Sentry kuralıyla siliniyor, HQ'nun yeni kaydında doğrulandı; panel ve API kaydında bakılmadı. Kalan: ekran çizim hatalarının bağlantısı (`main.tsx`) tarayıcıda denenmedi; kaynak haritaları HQ ve panel için Sentry'ye yükleniyor (2026-12-25); gerçek bir hatada okunaklı yığın izi görülmedi; tanıtım sitesi izlenmiyor; hata kayıtlarının saklama süresi aydınlatma metninde yok, KVKK avukatına sorulacak.
@@ -165,7 +165,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - **Anonimleştirme, eski kayıtlar:** Anonimleştirme eski veritabanı yedeklerindeki ad ve iletişim bilgisini silmez (şifreli alanlar anahtar silindiği için açılamaz); 14 günü geçen yedekler silinmeli. Durum geçmişindeki eski HQ gerekçeleri de serbest metin olarak kalır.
 - **Anonimleştirme, denenmeyen:** Storage API ile gerçek dosya silme ve HQ düğmesi canlıda denenmedi (canlıda "Anonimleştirmeye hazır" firma yok).
 - **Ayrılan personelin anonimleştirilmesi:** Süresi dolanlar Firma profili sayfasında listelenir, sahip onaylayınca anonimleştirilir (2026-12-25). Tarayıcıda ve canlıda denenmedi; gerçek dosya silme Storage API ile denenmedi.
-- **Yedek:** Otomatik yedek yok, son elle alınan yedek 2026-12-25 tarihli. Düzenli yedek, 14 günü geçen yedeğin silinmesi ve geri yükleme denemesi gerekli.
+- **Yedek:** Otomatik yedek yok, son sağlam elle yedek 2026-12-14 tarihli. Düzenli yedek, 14 günü geçen yedeğin silinmesi ve geri yükleme denemesi gerekli.
 - **Yurt dışı aktarım:** Supabase, Hostinger, Resend, Cloudflare, Expo, Sentry ve Polar için sözleşme ve KVKK m.9 dayanağı belgelenmeli.
 - **Content-Security-Policy:** (canlıda 2026-12-25: başlıklar geliyor, açık oturumda panel ve HQ açılıyor) Panel ve HQ'da betikler yalnızca kendi adresimizden ve Turnstile'dan çalışır (`apps/{hq,panel}/public/.htaccess`). Dağıtımdan sonra canlıda bakılacak: başlığın geldiği, giriş, Excel içe aktarma ve Polar ödeme penceresi. Kalan: tanıtım sitesi (Next.js satır içi betik üretir, nonce ister) ve bağlantı/çerçeve adreslerinin sınırlanması.
 - **`security.txt`** 2027-12-01'de sona erer, tarih yenilenmeli; ilk dağıtımdan sonra canlı adreste açıldığı kontrol edilmeli.
