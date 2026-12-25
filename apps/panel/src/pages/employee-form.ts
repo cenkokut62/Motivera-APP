@@ -526,7 +526,7 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
 ];
 
 /** Where a custom field shows on the card: its department, or any department of its organization. */
-function customShown(x: CustomField, c: Ctx) {
+export function customShown(x: CustomField, c: Ctx) {
   if (!x.department_id && !x.organization_id) return true;
   const department = c.data.org.departments.find((d) => d.id === positionOf(c)?.department_id);
   return x.department_id

@@ -113,7 +113,7 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
 5. **Yönetmeliklerin çalışana açılması** (§7): sunucu ve panel yapıldı 2026-12-25; mobil ekran mobil ekipte. Panele giren ama `policies.view` yetkisi olmayan kişi yönetmeliği panelde göremez, mobilde görür. Onaylamayana hatırlatma yok.
 6. **Personel kartı** (§4, §6):
    - Görev geçmişi (2026-12-25) yapıldı; kartta tarayıcıda görülmedi. İleri tarihli transfer yok; çalışan kendi geçmişini göremez.
-   - Özel alanlar akışta okunuyor (2026-12-25); kalan: çoklu seçim alanı koşulda seçilemiyor, akışta kullanılan listeden seçenek silinirse koşul sessizce tutmaz, tarayıcıda denenmedi. Dosya türünde özel alan ve sertifika dosyası.
+   - Özel alanlar akışta okunuyor (2026-12-25); kalan: çoklu seçim alanı koşulda seçilemiyor, akışta kullanılan listeden seçenek silinirse koşul sessizce tutmaz, tarayıcıda denenmedi. Dosya türünde özel alan ve sertifika dosyası yapıldı (2026-12-25; tarayıcıda denenmedi, firma verisi kopyasında dosyanın neye bağlı olduğu yazmıyor).
    - Çalışanın IBAN'ını onaylı bir akışla kendisinin değiştirmesi.
    - Hesaplanan alanlar: yaş, açık avans, yıllık avans sayısı (kartta; kıdem var).
 7. **Disiplin süreci** (§10): tutanak, savunma, karar, tebliğ. Bugün yalnızca kayıt tutulur.

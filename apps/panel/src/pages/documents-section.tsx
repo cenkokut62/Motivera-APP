@@ -10,6 +10,11 @@ import {
   Block,
   blockBodyClass,
   Rows,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@motivera/ui";
 import { ExternalLink, FileText, Plus, Trash2 } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
@@ -26,6 +31,14 @@ interface Doc {
   mime_type: string;
   valid_until: string | null;
   created_at: string;
+  certificate_id: string | null;
+  custom_field_id: string | null;
+}
+
+/** What a file can belong to: "c:<certificate id>" or "f:<custom field id>". */
+interface Target {
+  key: string;
+  label: string;
 }
 
 const dateFmt = new Intl.DateTimeFormat("tr-TR", {
@@ -40,14 +53,18 @@ export function DocumentsSection({
   panel,
   employeeId,
   name,
+  fields = [],
 }: {
   panel: PanelState;
   employeeId: string;
   name: string;
+  /** The firm's file fields that apply to this person. */
+  fields?: { id: string; label: string }[];
 }) {
   const canEdit = panel.permissions.has("employees.documents.edit");
   const [docs, setDocs] = useState<Doc[]>();
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState<string | null>(null);
+  const [certificates, setCertificates] = useState<{ id: string; name: string }[]>([]);
   const [removing, setRemoving] = useState<Doc>();
   const [tick, setTick] = useState(0);
 
@@ -55,7 +72,9 @@ export function DocumentsSection({
     let cancelled = false;
     supabase
       .from("employee_documents")
-      .select("id, kind, title, file_path, mime_type, valid_until, created_at")
+      .select(
+        "id, kind, title, file_path, mime_type, valid_until, created_at, certificate_id, custom_field_id",
+      )
       .eq("employee_id", employeeId)
       .order("created_at", { ascending: false })
       .then(({ data, error }) => {
@@ -63,10 +82,25 @@ export function DocumentsSection({
         if (error) return toast.error("Belgeler yüklenemedi");
         setDocs(data as Doc[]);
       });
+    supabase
+      .from("employee_certificates")
+      .select("id, name")
+      .eq("employee_id", employeeId)
+      .then(({ data }) => !cancelled && setCertificates(data ?? []));
     return () => {
       cancelled = true;
     };
   }, [employeeId, tick, panel.revision]);
+
+  const targets: Target[] = [
+    ...fields.map((x) => ({ key: `f:${x.id}`, label: x.label })),
+    ...certificates.map((x) => ({ key: `c:${x.id}`, label: `Sertifika: ${x.name}` })),
+  ];
+  const linkOf = (d: Doc) =>
+    targets.find(
+      (t) => t.key === (d.custom_field_id ? `f:${d.custom_field_id}` : `c:${d.certificate_id}`),
+    )?.label;
+  const empty = docs ? fields.filter((x) => !docs.some((d) => d.custom_field_id === x.id)) : [];
 
   async function open(d: Doc) {
     const { data, error } = await supabase.storage
@@ -95,7 +129,7 @@ export function DocumentsSection({
       note="PDF ve görseller, dosya başına en fazla 10 MB. Dosyalar özeldir, bağlantı kısa süre geçerlidir."
       action={
         canEdit && (
-          <Button size="sm" variant="secondary" onClick={() => setAdding(true)}>
+          <Button size="sm" variant="secondary" onClick={() => setAdding("")}>
             <Plus />
             Belge yükle
           </Button>
@@ -120,6 +154,7 @@ export function DocumentsSection({
                   <span className="flex min-w-0 flex-col text-sm">
                     <span className="truncate font-medium">{d.title || d.kind}</span>
                     <span className="text-[0.8125rem] text-foreground-muted">
+                      {linkOf(d) ? `${linkOf(d)} · ` : ""}
                       {d.title ? `${d.kind} · ` : ""}Yüklendi {fmt(d.created_at)}
                     </span>
                   </span>
@@ -158,14 +193,30 @@ export function DocumentsSection({
           </Rows>
         </div>
       )}
-      {adding && (
+      {empty.length > 0 && (
+        <ul className="mt-2 flex flex-col gap-1">
+          {empty.map((x) => (
+            <li key={x.id} className="flex items-center justify-between gap-3 text-sm">
+              <span className="text-foreground-muted">{x.label}: yüklenmedi</span>
+              {canEdit && (
+                <Button size="sm" variant="ghost" onClick={() => setAdding(`f:${x.id}`)}>
+                  Yükle
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {adding !== null && (
         <AddDialog
+          targets={targets}
+          initial={adding}
           panel={panel}
           employeeId={employeeId}
           kinds={[...new Set([...DOC_KINDS, ...(docs ?? []).map((d) => d.kind)])]}
-          onClose={() => setAdding(false)}
+          onClose={() => setAdding(null)}
           onDone={() => {
-            setAdding(false);
+            setAdding(null);
             setTick((t) => t + 1);
           }}
         />
@@ -190,16 +241,23 @@ function AddDialog({
   panel,
   employeeId,
   kinds,
+  targets,
+  initial,
   onClose,
   onDone,
 }: {
+  targets: Target[];
+  initial: string;
   panel: PanelState;
   employeeId: string;
   kinds: string[];
   onClose: () => void;
   onDone: () => void;
 }) {
-  const [kind, setKind] = useState("");
+  const [kind, setKind] = useState(
+    targets.find((t) => t.key === initial)?.label.slice(0, 60) ?? "",
+  );
+  const [link, setLink] = useState(initial);
   const [title, setTitle] = useState("");
   const [validUntil, setValidUntil] = useState("");
   const [file, setFile] = useState<File>();
@@ -229,6 +287,8 @@ function AddDialog({
       mime_type: file.type,
       size_bytes: file.size,
       valid_until: validUntil || null,
+      certificate_id: link.startsWith("c:") ? link.slice(2) : null,
+      custom_field_id: link.startsWith("f:") ? link.slice(2) : null,
     });
     if (e) {
       await supabase.storage.from("documents").remove([path]);
@@ -257,6 +317,28 @@ function AddDialog({
         }
       >
         <form onSubmit={own(save)} className="flex flex-col gap-4">
+          {targets.length > 0 && (
+            <Field label="Neye ait" hint="İsteğe bağlı">
+              {(p) => (
+                <Select
+                  value={link || "none"}
+                  onValueChange={(v) => setLink(v === "none" ? "" : v)}
+                >
+                  <SelectTrigger {...p}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">Genel belge</SelectItem>
+                    {targets.map((t) => (
+                      <SelectItem key={t.key} value={t.key}>
+                        {t.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </Field>
+          )}
           <Field label="Belge türü" error={error}>
             {(p) => (
               <>

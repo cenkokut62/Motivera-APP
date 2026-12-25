@@ -482,6 +482,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-25:** `employee_documents` tablosuna `certificate_id` ve `custom_field_id` eklendi (ikisi de boş olabilir). `custom_fields.kind` artık `file` olabilir; bu türün kartta değeri yoktur, mobil ekran bu türü atlamalıdır.
+
 - **2026-12-25:** Akışlar firmanın özel kart alanlarını okuyabiliyor. Mobil API değişmedi, mobil tarafta iş yok.
 
 - **2026-12-25:** `employee_history` tablosu (görev geçmişi) eklendi. Yalnızca `employees.view` yetkisiyle okunur; mobilde kullanılmıyor, mobil tarafta iş yok.

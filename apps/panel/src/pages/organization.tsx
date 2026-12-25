@@ -86,13 +86,15 @@ export interface OrgData {
   probationPeriod?: string | null;
   /** The tenant's own card fields (PR 2.2b-2), in display order. */
   customFields: CustomField[];
+  /** File fields hold no value on the card: they are filled in the documents section. */
+  fileFields?: CustomField[];
   /** People holding each position (not left); null when the viewer lacks employees.view. */
   filled: Record<string, number> | null;
 }
 export interface CustomField {
   id: string;
   label: string;
-  kind: "text" | "number" | "date" | "select" | "multi" | "boolean" | "person";
+  kind: "text" | "number" | "date" | "select" | "multi" | "boolean" | "person" | "file";
   options: string[] | null;
   /** Stored with personal data (employees.personal.*), else with work data. */
   personal: boolean;
@@ -180,7 +182,8 @@ export async function loadOrg(tenantId: string, withStaff: boolean): Promise<Org
     salaryBands,
     costCenters,
     workCalendars,
-    customFields,
+    customFields: (customFields as unknown as CustomField[]).filter((x) => x.kind !== "file"),
+    fileFields: (customFields as unknown as CustomField[]).filter((x) => x.kind === "file"),
     probationPeriod: (tenant as { probation_period: string | null }[])[0]?.probation_period,
     people,
     filled,
