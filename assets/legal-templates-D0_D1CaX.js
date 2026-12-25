@@ -1,3 +1,5 @@
+
+!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="960dfd8e-0dbf-520b-84d3-7b774b2a99dc")}catch(e){}}();
 var e={privacy_notice:`Çalışan aydınlatma metni`,special_consent:`Özel nitelikli veri açık rıza metni`,advance_consent:`Acil durum avansı belgesi açık rıza metni`},t={privacy_notice:`{{firma}} ÇALIŞAN KİŞİSEL VERİLERİNİN İŞLENMESİNE İLİŞKİN AYDINLATMA METNİ
 
 Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi ve Aydınlatma Yükümlülüğünün Yerine Getirilmesinde Uyulacak Usul ve Esaslar Hakkında Tebliğ uyarınca, veri sorumlusu sıfatıyla {{firma}} ("Şirket") tarafından çalışanlarımızı bilgilendirmek için hazırlanmıştır. Bu metin yalnızca bilgilendirme amaçlıdır; bir onay veya rıza beyanı değildir. İşlemelerin hiçbiri bu metnin kabulüne bağlı değildir.
@@ -67,3 +69,4 @@ Belge yüklemek zorunda değilsiniz; belgeyi yetkiliye elden gösterebilirsiniz.
 
 5. Rıza beyanı
 Yukarıda belirtilen verilerimin belirtilen amaçla {{firma}} tarafından işlenmesine açık rızam ile onay veriyorum.`};function n(e,n){return t[e].replaceAll(`{{firma}}`,n.toLocaleUpperCase(`tr-TR`))}export{n,e as t};
+//# debugId=960dfd8e-0dbf-520b-84d3-7b774b2a99dc
