@@ -51,6 +51,7 @@ import { supportMode } from "../lib/support-mode";
 import { logoUrl } from "../lib/tenant";
 import { OwnerCard } from "./owner-card";
 import { QuietHoursCard } from "./quiet-hours-card";
+import { RetentionCard } from "./retention-card";
 
 const HOST = "panel.motivera.app";
 const NONE = "none";
@@ -127,6 +128,7 @@ export function CompanyPage() {
           <Identity data={data} canEdit={canEdit} onChange={load} />
           {canEdit && !supportMode && <RequireTwoFactorCard />}
           <OwnerCard />
+          <RetentionCard />
           <AddressCard data={data} />
           {canEdit && <QuietHoursCard />}
           {canEdit ? (
