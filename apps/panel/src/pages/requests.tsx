@@ -1,3 +1,4 @@
+import { contentProblem } from "@motivera/shared";
 import {
   Alert,
   Badge,
@@ -332,7 +333,7 @@ function RequestDialog({
 
   /** Uploads the chosen file at once and gives its storage path; the form carries only that. */
   async function upload(file: File): Promise<string | null> {
-    const problem = fileProblem(file);
+    const problem = fileProblem(file) ?? (await contentProblem(file, file.name));
     if (problem) return fail(problem);
     setError(undefined);
     const { data: me } = await supabase

@@ -1,3 +1,4 @@
+import { contentProblem } from "@motivera/shared";
 import { Button, toast } from "@motivera/ui";
 import { FileText } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
@@ -17,6 +18,11 @@ export const ANNOUNCEMENT_TYPES: Record<string, string> = {
 export async function attachAnnouncementFile(tenantId: string, id: string, file: File) {
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
   const path = `${tenantId}/${id}/${crypto.randomUUID()}.${ext}`;
+  const problem = await contentProblem(file, file.name);
+  if (problem) {
+    toast.error(problem);
+    return false;
+  }
   const up = await supabase.storage
     .from("announcement-files")
     .upload(path, file, { contentType: ANNOUNCEMENT_TYPES[ext] });

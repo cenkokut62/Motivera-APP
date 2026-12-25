@@ -1,3 +1,4 @@
+import { contentProblem } from "@motivera/shared";
 import {
   Alert,
   Avatar,
@@ -904,11 +905,11 @@ function Composer({
   }
   async function attach(list: File[]) {
     if (editing || list.length === 0) return;
-    const good = list.filter((f) => {
-      const problem = fileProblem(f);
-      if (problem) toast.error(problem);
-      return !problem;
-    });
+    const problems = await Promise.all(
+      list.map(async (f) => fileProblem(f) ?? (await contentProblem(f, f.name))),
+    );
+    problems.forEach((problem) => problem && toast.error(problem));
+    const good = list.filter((_, i) => !problems[i]);
     const room = MAX_FILES - files.length;
     if (good.length > room) toast.error(`Bir mesaja en çok ${MAX_FILES} dosya eklenebilir`);
     await Promise.all(

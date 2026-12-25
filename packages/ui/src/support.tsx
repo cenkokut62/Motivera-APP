@@ -23,6 +23,7 @@ import {
   slashQuery,
   supportEventText,
   supportText,
+  contentProblem,
 } from "@motivera/shared";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -310,6 +311,11 @@ export async function uploadSupportFile(
   ticket: { id: string; tenant_id: string },
   file: File,
 ): Promise<MessageFile | null> {
+  const problem = await contentProblem(file, file.name);
+  if (problem) {
+    toast.error(problem);
+    return null;
+  }
   const ext = extension(file.name);
   const path = `${ticket.tenant_id}/${ticket.id}/${crypto.randomUUID()}.${ext}`;
   const { error } = await client.storage

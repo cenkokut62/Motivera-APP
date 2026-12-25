@@ -1,3 +1,4 @@
+import { contentProblem } from "@motivera/shared";
 import { Alert, Button, Checkbox, Input, Row, Rows, toast } from "@motivera/ui";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
@@ -50,7 +51,7 @@ export function AdvanceDocuments({ id, onChange }: { id: string; onChange?: () =
   }
 
   async function upload(file: File) {
-    const problem = fileProblem(file);
+    const problem = fileProblem(file) ?? (await contentProblem(file, file.name));
     if (problem) return setError(problem);
     await run(
       supabase.rpc("add_advance_document", {
