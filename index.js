@@ -168,22 +168,22 @@ function __awaiter(thisArg, _arguments, P2, generator) {
   return new (P2 || (P2 = Promise))(function(resolve2, reject) {
     function fulfilled(value) {
       try {
-        step(generator.next(value));
+        step2(generator.next(value));
       } catch (e) {
         reject(e);
       }
     }
     function rejected(value) {
       try {
-        step(generator["throw"](value));
+        step2(generator["throw"](value));
       } catch (e) {
         reject(e);
       }
     }
-    function step(result) {
+    function step2(result) {
       result.done ? resolve2(result.value) : adopt(result.value).then(fulfilled, rejected);
     }
-    step((generator = generator.apply(thisArg, _arguments || [])).next());
+    step2((generator = generator.apply(thisArg, _arguments || [])).next());
   });
 }
 function __generator(thisArg, body) {
@@ -196,10 +196,10 @@ function __generator(thisArg, body) {
   }), g;
   function verb(n) {
     return function(v) {
-      return step([n, v]);
+      return step2([n, v]);
     };
   }
-  function step(op) {
+  function step2(op) {
     if (f) throw new TypeError("Generator is already executing.");
     while (g && (g = 0, op[0] && (_ = 0)), _) try {
       if (f = 1, y && (t = op[0] & 2 ? y["return"] : op[0] ? y["throw"] || ((t = y["return"]) && t.call(y), 0) : y.next) && !(t = t.call(y, op[1])).done) return t;
@@ -333,12 +333,12 @@ function __asyncGenerator(thisArg, _arguments, generator) {
   }
   function resume2(n, v) {
     try {
-      step(g[n](v));
+      step2(g[n](v));
     } catch (e) {
       settle2(q[0][3], e);
     }
   }
-  function step(r) {
+  function step2(r) {
     r.value instanceof __await ? Promise.resolve(r.value.v).then(fulfill, reject) : settle2(q[0][2], r);
   }
   function fulfill(value) {
@@ -6793,9 +6793,9 @@ var require_GoTrueAdminApi = __commonJS({
           const links = (_g = (_f = response.headers.get("link")) === null || _f === void 0 ? void 0 : _f.split(",")) !== null && _g !== void 0 ? _g : [];
           if (links.length > 0) {
             links.forEach((link) => {
-              const page2 = parseInt(link.split(";")[0].split("=")[1].substring(0, 1));
+              const page3 = parseInt(link.split(";")[0].split("=")[1].substring(0, 1));
               const rel = JSON.parse(link.split(";")[1].split("=")[1]);
-              pagination[`${rel}Page`] = page2;
+              pagination[`${rel}Page`] = page3;
             });
             pagination.total = parseInt(total);
           }
@@ -7163,9 +7163,9 @@ var require_GoTrueAdminApi = __commonJS({
           const links = (_g = (_f = response.headers.get("link")) === null || _f === void 0 ? void 0 : _f.split(",")) !== null && _g !== void 0 ? _g : [];
           if (links.length > 0) {
             links.forEach((link) => {
-              const page2 = parseInt(link.split(";")[0].split("=")[1].substring(0, 1));
+              const page3 = parseInt(link.split(";")[0].split("=")[1].substring(0, 1));
               const rel = JSON.parse(link.split(";")[1].split("=")[1]);
-              pagination[`${rel}Page`] = page2;
+              pagination[`${rel}Page`] = page3;
             });
             pagination.total = parseInt(total);
           }
@@ -17533,8 +17533,8 @@ function cleanRegex(source) {
   const end = source.endsWith("$") ? source.length - 1 : source.length;
   return source.slice(start, end);
 }
-function floatSafeRemainder(val, step) {
-  const ratio = val / step;
+function floatSafeRemainder(val, step2) {
+  const ratio = val / step2;
   const roundedRatio = Math.round(ratio);
   const tolerance = 4 * Number.EPSILON * Math.max(Math.abs(ratio), 1);
   if (Math.abs(ratio - roundedRatio) < tolerance)
@@ -37520,6 +37520,174 @@ function renderEmail(key, vars, content = EMAIL_TEMPLATES[key]) {
   return fillEmail(content, vars);
 }
 
+// ../../packages/shared/src/firm-mail.ts
+var FIRM_MAIL_FIELDS = {
+  "{{ad}}": { label: "Yetkilinin ad\u0131", sample: "Selin" },
+  "{{firma}}": { label: "Firma ad\u0131", sample: "Ege G\u0131da" }
+};
+var FIRM_MAIL_MAX = { title: 60, subject: 150, body: 4e3, html: 5e4 };
+var firmMailText = (text3, firm) => text3.replace(
+  /\{\{(ad|firma)\}\}/g,
+  (f) => (firm ? { "{{ad}}": firm.name, "{{firma}}": firm.firm }[f] : FIRM_MAIL_FIELDS[f]?.sample) ?? f
+);
+function firmMailError(text3, empty) {
+  if (!text3.trim()) return empty;
+  const rest = text3.replace(/\{\{(ad|firma)\}\}/g, "");
+  if (rest.includes("{{"))
+    return `${/\{\{.*?\}\}/.exec(rest)?.[0] ?? "{{"} bilinen bir alan de\u011Fil. A\u015Fa\u011F\u0131daki d\xFC\u011Fmelerle ekleyin.`;
+}
+var FIELD = /\{\{(konu|metin|ad|firma|panel)\}\}/g;
+function firmHtmlProblems(html) {
+  const out = [];
+  if (!html.trim()) return ["Tasar\u0131m bo\u015F olamaz."];
+  if (html.length > FIRM_MAIL_MAX.html)
+    out.push(
+      `Tasar\u0131m en fazla ${FIRM_MAIL_MAX.html.toLocaleString("tr-TR")} karakter olabilir. G\xF6rselleri dosya olarak g\xF6mmeyin, ba\u011Flant\u0131 verin.`
+    );
+  if (!html.includes("{{metin}}"))
+    out.push("{{metin}} alan\u0131 bulunmal\u0131: yazd\u0131\u011F\u0131n\u0131z metin oraya gelir.");
+  const rest = html.replace(FIELD, "");
+  if (rest.includes("{{"))
+    out.push(`${/\{\{[^{}]*\}\}/.exec(rest)?.[0] ?? "{{"} bilinen bir alan de\u011Fil.`);
+  const tag = /<\s*\/?\s*(script|form|input|button|select|textarea|iframe|frame|object|embed|base|link|svg|math)\b/i.exec(
+    html
+  );
+  if (tag) out.push(`<${tag[1].toLowerCase()}> kullan\u0131lamaz, e-posta programlar\u0131 g\xF6stermez.`);
+  if (/<[^>]*[\s/"']on[a-z]+\s*=/i.test(html) || /http-equiv\s*=\s*["']?\s*refresh/i.test(html))
+    out.push("Kendili\u011Finden \xE7al\u0131\u015Fan kod (onclick, refresh gibi) kullan\u0131lamaz.");
+  if (BAD_LINK.test(html))
+    out.push("Ba\u011Flant\u0131 ve g\xF6rsel adresleri https:// ile ba\u015Flamal\u0131 ya da {{panel}} olmal\u0131.");
+  return out;
+}
+var OK_LINK = "https:\\/\\/|mailto:|tel:|#|\\{\\{panel\\}\\}";
+var BAD_LINK = new RegExp(`(href|src)\\s*=\\s*(["'](?!${OK_LINK})|(?!["'\\s]|${OK_LINK}))`, "i");
+function firmMailHtml(html, mail2) {
+  const values = {
+    konu: mail2.subject,
+    metin: mail2.body,
+    ad: mail2.name,
+    firma: mail2.firm,
+    panel: mail2.panelUrl
+  };
+  return html.replace(FIELD, (_, name) => escapeHtml(values[name]));
+}
+
+// ../../packages/shared/src/firm-mail-designs.ts
+var LOGO = "https://motivera.app/eposta/motivera-logo";
+var logo = (kind) => `<img src="${LOGO}-${kind}.png" width="120" height="26" alt="Motivera" style="display:block;border:0;font-size:18px;font-weight:600;color:${kind === "acik" ? "#FFFFFF" : "#06123C"}">`;
+var button = (label) => `<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#6956E5;border-radius:6px">
+              <a href="{{panel}}" style="display:inline-block;padding:13px 24px;font-size:16px;font-weight:600;color:#FFFFFF;text-decoration:none">${label}</a>
+            </td></tr></table>`;
+var FOOTER = `Bu e-posta {{firma}} hesab\u0131n\u0131n sahibine g\xF6nderildi. Bu adrese gelen yan\u0131tlar okunmaz; bize panelinizdeki Destek sayfas\u0131ndan yazabilirsiniz.`;
+var page = (background, rows) => `<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <meta name="color-scheme" content="light">
+  <title>{{konu}}</title>
+  <style>
+    @media (max-width: 600px) {
+      .bosluk { padding-left: 24px !important; padding-right: 24px !important; }
+      .baslik { font-size: 24px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background:${background};font-family:'IBM Plex Sans',Arial,sans-serif;color:#06123C">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+    <tr><td align="center" style="padding:32px 12px">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#FFFFFF;border-radius:8px;overflow:hidden">
+${rows}
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>
+`;
+var step = (n, title, text3) => `            <tr>
+              <td width="48" valign="top" style="padding:16px 0"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="32" height="32" align="center" style="background:#ECE9FC;border-radius:16px;font-size:15px;font-weight:600;color:#3C2B87">${n}</td></tr></table></td>
+              <td style="padding:16px 0;border-bottom:1px solid #E7E6F0;font-size:15px;line-height:1.5;color:#5B6178"><strong style="font-size:16px;color:#06123C">${title}</strong><br>${text3}</td>
+            </tr>`;
+var FIRM_MAIL_DESIGNS = [
+  {
+    key: "kapak",
+    name: "Kapakl\u0131",
+    hint: "\xD6nemli haberler ve hat\u0131rlatmalar",
+    html: page(
+      "#F4F4F7",
+      `        <tr><td class="bosluk" style="background:#06123C;padding:36px 44px 40px">
+          ${logo("acik")}
+          <h1 class="baslik" style="margin:44px 0 0;font-size:30px;line-height:1.2;font-weight:600;letter-spacing:-0.02em;color:#FFFFFF">{{konu}}</h1>
+        </td></tr>
+        <tr><td style="height:4px;background:#6956E5;font-size:0;line-height:0">&nbsp;</td></tr>
+        <tr><td class="bosluk" style="padding:36px 44px 0;font-size:16px;line-height:1.65">{{metin}}</td></tr>
+        <tr><td class="bosluk" style="padding:28px 44px 40px">
+            ${button("Panele git")}
+        </td></tr>
+        <tr><td class="bosluk" style="padding:20px 44px 28px;background:#FAFAFC;border-top:1px solid #E7E6F0;font-size:13px;line-height:1.5;color:#5B6178">${FOOTER}</td></tr>`
+    )
+  },
+  {
+    key: "adimlar",
+    name: "Ad\u0131m ad\u0131m",
+    hint: "Kar\u015F\u0131lama ve kurulum",
+    html: page(
+      "#F4F4F7",
+      `        <tr><td class="bosluk" style="padding:36px 44px 0">
+          ${logo("koyu")}
+          <h1 class="baslik" style="margin:32px 0 0;font-size:28px;line-height:1.25;font-weight:600;letter-spacing:-0.02em">{{konu}}</h1>
+        </td></tr>
+        <tr><td class="bosluk" style="padding:16px 44px 0;font-size:16px;line-height:1.65">{{metin}}</td></tr>
+        <tr><td class="bosluk" style="padding:20px 44px 0">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #E7E6F0">
+${step(1, "Firma bilgileriniz", "Unvan, vergi bilgisi ve logonuz.")}
+${step(2, "Organizasyonunuz", "B\xF6l\xFCmler, ekipler ve y\xF6neticiler.")}
+${step(3, "Personeliniz", "Listenizi Excel ile tek seferde aktar\u0131n.")}
+          </table>
+        </td></tr>
+        <tr><td class="bosluk" style="padding:28px 44px 40px">
+            ${button("Kuruluma devam et")}
+        </td></tr>
+        <tr><td class="bosluk" style="padding:20px 44px 28px;background:#FAFAFC;border-top:1px solid #E7E6F0;font-size:13px;line-height:1.5;color:#5B6178">${FOOTER}</td></tr>`
+    )
+  },
+  {
+    key: "mektup",
+    name: "Mektup",
+    hint: "Ki\u015Fisel ve sade yaz\u0131\u015Fma",
+    html: page(
+      "#FFFFFF",
+      `        <tr><td class="bosluk" style="padding:24px 44px 24px;border-bottom:1px solid #E7E6F0">
+          ${logo("koyu")}
+        </td></tr>
+        <tr><td class="bosluk" style="padding:32px 44px 0;font-size:17px;line-height:1.7">{{metin}}</td></tr>
+        <tr><td class="bosluk" style="padding:24px 44px 36px;font-size:16px"><a href="{{panel}}" style="color:#5846C0;font-weight:600">Panelinizi a\xE7\u0131n</a></td></tr>
+        <tr><td class="bosluk" style="padding:20px 44px 28px;border-top:1px solid #E7E6F0;font-size:13px;line-height:1.5;color:#5B6178">${FOOTER}</td></tr>`
+    )
+  },
+  {
+    key: "not",
+    name: "Bilgi notu",
+    hint: "K\u0131sa duyuru ve de\u011Fi\u015Fiklikler",
+    html: page(
+      "#F4F4F7",
+      `        <tr><td class="bosluk" style="padding:36px 44px 0">
+          ${logo("koyu")}
+          <h1 class="baslik" style="margin:32px 0 0;font-size:26px;line-height:1.25;font-weight:600;letter-spacing:-0.02em">{{konu}}</h1>
+        </td></tr>
+        <tr><td class="bosluk" style="padding:24px 44px 0">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+            <td style="background:#F6F5FD;border-left:4px solid #6956E5;padding:20px 24px;font-size:16px;line-height:1.65">{{metin}}</td>
+          </tr></table>
+        </td></tr>
+        <tr><td class="bosluk" style="padding:28px 44px 40px">
+            ${button("Panelde a\xE7")}
+        </td></tr>
+        <tr><td class="bosluk" style="padding:20px 44px 28px;background:#FAFAFC;border-top:1px solid #E7E6F0;font-size:13px;line-height:1.5;color:#5B6178">${FOOTER}</td></tr>`
+    )
+  }
+];
+
 // ../../packages/shared/src/error-event.ts
 function redactMessage(text3) {
   return text3.replace(/=\(.*\)/gs, "=(\u2026)").replace(/(https?:\/\/[^\s/'"]+)[^\s'")]*/g, "$1/\u2026").replace(/".*"|"[^"]*$/gs, '"\u2026"').replace(/[?#][^\s)]*=[^\s)]*/g, "").replace(/[^\s@<>()]+@[^\s@<>()]+/g, "[e-posta]").replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi, "[kimlik]").replace(/eyJ[\w-]+(\.[\w-]+)*/g, "[anahtar]").replace(/\+?\d(?:[ ()-]*\d){5,}/g, "[say\u0131]").slice(0, 300);
@@ -38791,7 +38959,7 @@ function billingRoutes(backend, polar, panelUrl) {
     if (seats < minSeats) return c5.json({ error: "min_seats", minSeats }, 400);
     if (!await backend.canStartCheckout(owner.tenantId))
       return c5.json({ error: "subscribed" }, 409);
-    const page2 = `${panelUrl}/${owner.slug}/abonelik`;
+    const page3 = `${panelUrl}/${owner.slug}/abonelik`;
     const ip = clientIp((n) => c5.req.header(n));
     const discountId = await backend.checkoutCoupon(owner.tenantId, interval);
     try {
@@ -38801,8 +38969,8 @@ function billingRoutes(backend, polar, panelUrl) {
         minSeats,
         tenantId: owner.tenantId,
         email: billingEmail,
-        successUrl: `${page2}?odeme=tamam`,
-        returnUrl: page2,
+        successUrl: `${page3}?odeme=tamam`,
+        returnUrl: page3,
         embedOrigin: new URL(panelUrl).origin,
         ip: ip === "unknown" ? void 0 : ip,
         discountId: discountId ?? void 0
@@ -38977,8 +39145,8 @@ var titleCase = (s) => s.trim().replace(/\s+/g, " ").replace(/[\p{L}\p{M}]+/gu, 
 var unescapeHtml = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 function universityItems(pages) {
   const items = /* @__PURE__ */ new Map();
-  for (const page2 of pages)
-    for (const [, name, city] of page2.matchAll(
+  for (const page3 of pages)
+    for (const [, name, city] of page3.matchAll(
       /university-card-uni"\s+data-name="([^"]+)"\s+data-city="([^"]*)"/g
     )) {
       const label = titleCase(unescapeHtml(name));
@@ -39617,9 +39785,9 @@ var SMS_TEXT = {
   approval_reminder: (r, url2) => `Motivera: "${r.flowName ?? "talep"}" i\xE7in yan\u0131t s\xFCresi doluyor. ${url2}`
 };
 async function deliver(row, deps) {
-  const page2 = PAGES[row.template];
-  if (page2 === void 0) return { ok: false, error: "unknown_template", final: true };
-  let url2 = `${deps.panelUrl}/${row.tenantSlug}/${page2}`;
+  const page3 = PAGES[row.template];
+  if (page3 === void 0) return { ok: false, error: "unknown_template", final: true };
+  let url2 = `${deps.panelUrl}/${row.tenantSlug}/${page3}`;
   try {
     if (row.channel === "email") {
       if (!row.toEmail) return { ok: false, error: "no_address", final: true };
@@ -39660,7 +39828,14 @@ async function deliver(row, deps) {
       }
       if (row.template === "firm_message") {
         if (!row.message) return { ok: false, error: "no_message", final: true };
-        await deps.sendMail(row.toEmail, "firm_message", { ...row.message, panelUrl: url2 });
+        const { subject, body, html, name = "", firm = "" } = row.message;
+        const vars = { subject, body, panelUrl: url2 };
+        await deps.sendMail(
+          row.toEmail,
+          "firm_message",
+          vars,
+          html ? { html: firmMailHtml(html, { ...vars, name, firm }) } : {}
+        );
         return { ok: true };
       }
       if (row.template.startsWith("support_")) {
@@ -39783,10 +39958,10 @@ h1{font-size:20px;margin:0 0 4px}p{margin:0 0 12px}dl{margin:16px 0}dt{font-size
 textarea{width:100%;box-sizing:border-box;min-height:72px;font:inherit;padding:8px;border:1px solid #bbb;border-radius:8px}
 button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 20px;cursor:pointer;margin:8px 8px 0 0}
 .ok{background:#6956e5;color:#fff}.no{background:#fff;color:#06123c;border:1px solid #06123c}`;
-function page(body) {
+function page2(body) {
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Motivera \xB7 Onay</title><style>${STYLE}</style></head><body><main>${body}</main></body></html>`;
 }
-var closed = page(
+var closed = page2(
   "<h1>Bu ba\u011Flant\u0131 art\u0131k ge\xE7erli de\u011Fil</h1><p>Karar verilmi\u015F, s\xFCresi dolmu\u015F ya da talep onay beklemiyor olabilir. Bekleyen onaylar\u0131n\u0131z\u0131 Motivera panelindeki Onay kutusunda g\xF6rebilirsiniz.</p>"
 );
 function approvalLinkRoutes(backend) {
@@ -39807,7 +39982,7 @@ function approvalLinkRoutes(backend) {
     if (!v || v.state === "closed") return c5.html(closed, 404);
     const rows = v.fields.map((f) => `<dt>${esc2(f.label)}</dt><dd>${esc2(show(f.value))}</dd>`).join("");
     return c5.html(
-      page(`<h1>${esc2(v.flowName)}</h1>
+      page2(`<h1>${esc2(v.flowName)}</h1>
 <p>${esc2(v.subjectName ?? "Bir \xE7al\u0131\u015Fan")} i\xE7in karar\u0131n\u0131z\u0131 bekliyor${v.approverName ? `, ${esc2(v.approverName)}` : ""}.</p>
 <dl>${rows}</dl>
 <form method="post"><label for="c">A\xE7\u0131klama (iste\u011Fe ba\u011Fl\u0131)</label>
@@ -39828,12 +40003,12 @@ function approvalLinkRoutes(backend) {
       const e = err;
       if (e.code === "forbidden") return c5.html(closed, 404);
       return c5.html(
-        page(`<h1>Karar verilemedi</h1><p>${esc2(e.message ?? "Bir sorun olu\u015Ftu")}</p>`),
+        page2(`<h1>Karar verilemedi</h1><p>${esc2(e.message ?? "Bir sorun olu\u015Ftu")}</p>`),
         409
       );
     }
     return c5.html(
-      page(
+      page2(
         `<h1>${decision === "approve" ? "Onaylad\u0131n\u0131z" : "Reddettiniz"}</h1><p>Karar\u0131n\u0131z kaydedildi. Bu sayfay\u0131 kapatabilirsiniz.</p>`
       )
     );
@@ -39874,11 +40049,11 @@ function emailHookRoutes(secret, sendMail, panelUrl, hqUrl, supabaseUrl) {
     const mails = [];
     if (Object.hasOwn(PAGES2, type)) {
       if (!email3 || !data?.token_hash) return bad();
-      const page2 = PAGES2[type];
+      const page3 = PAGES2[type];
       const base = data.redirect_to || (type === "invite" ? hqUrl : panelUrl);
-      const query = new URLSearchParams({ token_hash: data.token_hash, type: page2.type });
-      const actionUrl = `${base.replace(/\/+$/, "")}/${page2.path}?${query}`;
-      mails.push(sendMail(email3, page2.template, { actionUrl }, { idempotencyKey: `${id}` }));
+      const query = new URLSearchParams({ token_hash: data.token_hash, type: page3.type });
+      const actionUrl = `${base.replace(/\/+$/, "")}/${page3.path}?${query}`;
+      mails.push(sendMail(email3, page3.template, { actionUrl }, { idempotencyKey: `${id}` }));
     } else if (type === "email_change") {
       const newEmail = user?.new_email;
       if (!newEmail || !data?.token_hash) return bad();
@@ -39959,6 +40134,37 @@ function hqEmailRoutes(can, auth, sendMail, hookReady, now) {
           text: text3
         }
       });
+    } catch (err) {
+      console.error("hq_test_email_failed", err.message);
+      return c5.json({ error: "send_failed" }, 502);
+    }
+    return c5.json({ ok: true, to: me.email });
+  });
+  app2.post("/email-templates/firm-test", async (c5) => {
+    const caller = await check2(c5.req.header("authorization"));
+    if ("error" in caller) return c5.json({ error: caller.error }, caller.status);
+    if (!sendMail) return c5.json({ error: "mail_off" }, 503);
+    const draft = await c5.req.json().catch(() => null);
+    const { subject, body, html } = draft ?? {};
+    if (typeof subject !== "string" || typeof body !== "string" || html !== null && typeof html !== "string" || subject.length > FIRM_MAIL_MAX.subject || /[\r\n]/.test(subject) || body.length > FIRM_MAIL_MAX.body || firmMailError(subject, "empty") || firmMailError(body, "empty") || html !== null && firmHtmlProblems(html).length)
+      return c5.json({ error: "validation" }, 400);
+    const me = await caller.auth.sessionUser(caller.token);
+    if (!me?.email) return c5.json({ error: "no_email" }, 409);
+    if (!limit(me.userId)) return c5.json({ error: "rate_limited" }, 429);
+    const vars = {
+      subject: firmMailText(subject),
+      body: firmMailText(body),
+      panelUrl: emailExamples("firm_message").panelUrl
+    };
+    const name = FIRM_MAIL_FIELDS["{{ad}}"].sample;
+    const firm = FIRM_MAIL_FIELDS["{{firma}}"].sample;
+    try {
+      await sendMail(
+        me.email,
+        "firm_message",
+        { ...vars, subject: `Deneme: ${vars.subject}` },
+        html === null ? {} : { html: firmMailHtml(html, { ...vars, name, firm }) }
+      );
     } catch (err) {
       console.error("hq_test_email_failed", err.message);
       return c5.json({ error: "send_failed" }, 502);
@@ -52475,7 +52681,7 @@ async function savedText(load2, key) {
 }
 function createMailer(apiKey, load2) {
   if (!apiKey) return null;
-  return async (to, key, vars, { content, idempotencyKey } = {}) => {
+  return async (to, key, vars, { content, html: page3, idempotencyKey } = {}) => {
     const { subject, html, text: text3 } = renderEmail(key, vars, content ?? await savedText(load2, key));
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -52484,7 +52690,7 @@ function createMailer(apiKey, load2) {
         "content-type": "application/json",
         ...idempotencyKey ? { "idempotency-key": idempotencyKey } : {}
       },
-      body: JSON.stringify({ from: FROM, to: [to], subject, html, text: text3 })
+      body: JSON.stringify({ from: FROM, to: [to], subject, html: page3 ?? html, text: text3 })
     });
     if (!res.ok) throw new Error(`resend ${key}: HTTP ${res.status}`);
   };
@@ -61759,7 +61965,15 @@ function createSupabaseOutboxBackend(url2, secretKey) {
             threshold: r.data.threshold ?? null
           }
         },
-        ...r.data?.subject && r.data.body && { message: { subject: r.data.subject, body: r.data.body } }
+        ...r.data?.subject && r.data.body && {
+          message: {
+            subject: r.data.subject,
+            body: r.data.body,
+            html: r.data.html,
+            name: r.data.name,
+            firm: r.data.firm
+          }
+        }
       }));
     },
     async finish(id, error63, final) {
