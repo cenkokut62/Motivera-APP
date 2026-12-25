@@ -145,14 +145,14 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
 **Sonra: Faz 7 (başlamadı)**
 Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış kurma, white-label. Bordro uzun vadeli beklemede.
 
-## Canlı test (25 Aralık, "Motivera Test A.Ş.")
+## Canlı test (25-26 Aralık, "Motivera Test A.Ş.")
 
-Denenen: izin (ret kuralı, onaylayıcı yok hatası), duyuru, anket, zimmet, süreç başlatma, destek talebi ve HQ yanıtı; panel ve HQ sayfaları açılıyor.
+Denenen: izin (ret, onay, bakiye), onay zinciri (ikinci hesap), duyuru, anket, zimmet, süreç başlatma, destek talebi ve HQ yanıtı, avans ve masraf talebi açma, sohbette mesaj gönderme, Excel aktarımı; panel ve HQ sayfaları açılıyor.
 
 - **Personel okuma ölçeği:** firma genelinde `employees.view` yetkisi olan için düzeltildi (500 kartta 522 ms → 13 ms). Kapsamlı rol (ekip, departman vb.) ve düz çalışan hâlâ satır başı kontrolden geçiyor; büyük firmadan önce ölçülmeli. Diğer tabloların politikaları ölçülmedi.
 - **Maaş avansı ücret anahtarı kapalıyken:** akış uyarısız yayınlanıyor; hata ancak çalışan talebi gönderirken çıkıyor. Yayınlarken uyarılmalı.
 - **Ara sıra genel yavaşlama:** 25 Aralık 20:52–20:55 (UTC) arasında tüm API istekleri 2–15 saniye sürdü, sonra düzeldi. Nedeni bulunamadı; Pro plana geçince Supabase işlemci/bellek grafiklerinden izlenmeli.
-- **Denenmedi:** mobil, avans ve masraf, personel ekleme (cep numarası gerçek SMS gönderebilir), Excel aktarımı, sohbet, eğitim, performans, disiplin, evrak, organizasyon düzenleme, ödeme.
+- **Denenmedi:** mobil, seyahat avansı ve masrafın onayı ve ödeme takibi, maaş avansı (ücret anahtarı kapalı), sohbette karşı tarafın görmesi ve dosya, personel ekleme (cep numarası gerçek SMS gönderebilir), eğitim, performans, disiplin, evrak, organizasyon düzenleme, ödeme.
 
 ## Karar veya dış cevap bekleyenler
 - **Yasal metinlerin avukat onayı (2026-12-22):** Sürüm 1.2 (11 sayfa) ve firma şablonları hukuk danışmanı gözden geçirmeden nihai değildir. Sorulacaklar: (1) yurt dışı aktarım dayanağı ve standart sözleşme bildiriminin kimde olduğu, (2) mesafeli satışta Polar satıcı, Motivera hizmet sağlayıcı kurgusu ve tüketici istisnaları, (3) çalışanın mobilde aydınlatma metnini "kabul etmesi" yerine okundu kaydı mı tutulmalı, (4) özel nitelikli veride açık rıza yerine m.6/3 istihdam bendi, (5) VERBİS yükümlülüğü (eşikler yalnızca ikincil kaynaktan görüldü), (6) saklama süreleri, (7) `/guvenlik` 6. bölümdeki iyi niyetli araştırma beyanı, (8) 5651 sayılı Kanun bakımından Motivera'nın konumu.
