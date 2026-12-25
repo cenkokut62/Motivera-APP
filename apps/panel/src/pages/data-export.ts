@@ -116,6 +116,19 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
   ],
   ["custom_values", "personel-ozel-alanlar", [NO, NAME, ["field", "Alan"], ["value", "Değer"]]],
   [
+    "history",
+    "personel-gorev-gecmisi",
+    [
+      NO,
+      NAME,
+      ["valid_from", "Başlangıç"],
+      ["organization", "Organizasyon"],
+      ["department", "Departman"],
+      ["team", "Ekip"],
+      ["position", "Pozisyon"],
+    ],
+  ],
+  [
     "secure",
     "personel-kimlik-ve-banka",
     [NO, NAME, ["national_id", "TCKN", asText], ["iban", "IBAN"]],

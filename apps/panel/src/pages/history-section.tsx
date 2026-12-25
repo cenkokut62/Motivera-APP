@@ -1,0 +1,142 @@
+import {
+  Badge,
+  Block,
+  Button,
+  Dialog,
+  DialogContent,
+  Field,
+  Input,
+  Rows,
+  toast,
+} from "@motivera/ui";
+import { Pencil, Route } from "@motivera/ui/icons";
+import { useEffect, useState } from "react";
+import type { PanelState } from "../lib/panel";
+import { supabase } from "../lib/supabase";
+import { fmt, todayIso } from "./discipline";
+
+interface Entry {
+  id: string;
+  valid_from: string;
+  baseline: boolean;
+  organization_name: string;
+  department_name: string;
+  team_name: string | null;
+  position_name: string;
+}
+
+/** Where the person worked and since when. Rows are written by the database; only the date can be corrected. */
+export function HistorySection({
+  panel,
+  employeeId,
+  canEdit,
+}: {
+  panel: PanelState;
+  employeeId: string;
+  canEdit: boolean;
+}) {
+  const [entries, setEntries] = useState<Entry[]>();
+  const [editing, setEditing] = useState<Entry>();
+  const [date, setDate] = useState("");
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    supabase
+      .from("employee_history")
+      .select(
+        "id, valid_from, baseline, organization_name, department_name, team_name, position_name",
+      )
+      .eq("employee_id", employeeId)
+      .order("valid_from", { ascending: false })
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        if (error) return toast.error("Görev geçmişi yüklenemedi");
+        setEntries(data as Entry[]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [employeeId, tick, panel.revision]);
+
+  async function save() {
+    const { error } = await supabase.rpc("set_history_date", { p_id: editing!.id, p_date: date });
+    if (error) return toast.error(error.code === "22023" ? error.message : "Tarih değiştirilemedi");
+    toast.success("Tarih düzeltildi");
+    setEditing(undefined);
+    setTick((t) => t + 1);
+  }
+
+  return (
+    <Block
+      title="Görev geçmişi"
+      icon={Route}
+      note="Pozisyon, departman ya da organizasyon değiştikçe kendiliğinden yazılır."
+    >
+      <Rows>
+        {(entries ?? []).map((e) => (
+          <li key={e.id} className="flex items-start justify-between gap-3 py-3">
+            <div className="min-w-0">
+              <p className="text-sm font-medium">{e.position_name}</p>
+              <p className="text-sm text-foreground-muted">
+                {[e.organization_name, e.department_name, e.team_name].filter(Boolean).join(" / ")}
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              {e.baseline && <Badge>Kayıt başlangıcı</Badge>}
+              <span className="text-sm tabular-nums">{fmt(e.valid_from)}</span>
+              {canEdit && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`${fmt(e.valid_from)} tarihini düzelt`}
+                  onClick={() => {
+                    setEditing(e);
+                    setDate(e.valid_from);
+                  }}
+                >
+                  <Pencil />
+                </Button>
+              )}
+            </div>
+          </li>
+        ))}
+      </Rows>
+      {entries?.length === 0 && (
+        <p className="py-3 text-sm text-foreground-muted">Henüz kayıt yok.</p>
+      )}
+      {editing && (
+        <Dialog open onOpenChange={(o) => !o && setEditing(undefined)}>
+          <DialogContent
+            icon={Route}
+            title="Başlangıç tarihini düzelt"
+            description={`${editing.position_name} görevine hangi tarihte başladı?`}
+            footer={
+              <>
+                <Button variant="ghost" onClick={() => setEditing(undefined)}>
+                  Vazgeç
+                </Button>
+                <Button onClick={save} disabled={!date}>
+                  Kaydet
+                </Button>
+              </>
+            }
+          >
+            <Field label="Başlangıç tarihi">
+              {(props) => (
+                <Input
+                  {...props}
+                  type="date"
+                  value={date}
+                  max={todayIso()}
+                  onChange={(event) => setDate(event.target.value)}
+                />
+              )}
+            </Field>
+          </DialogContent>
+        </Dialog>
+      )}
+    </Block>
+  );
+}

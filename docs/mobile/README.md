@@ -482,6 +482,8 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-25:** `employee_history` tablosu (görev geçmişi) eklendi. Yalnızca `employees.view` yetkisiyle okunur; mobilde kullanılmıyor, mobil tarafta iş yok.
+
 - **2026-12-25** — Acil durum avansı: belge RPC'leri, `advances.kind = emergency`, bildirim türü `advance_document`, rıza türü `advance_documents`. Geriye uyumlu; belge yükleme ekranı mobilde eklenene kadar çalışan belgeyi yetkiliye gösterir.
 
 - **2026-12-25** — Seyahat avansı: `advances.kind`, `advance_settlements`, bildirim türleri `advance_reminder`, `advance_converted`. Geriye uyumlu.
