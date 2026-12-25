@@ -3,4 +3,4 @@
 :HL["/motivera-logo-on-light.svg","image"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"hesap-silme","h":96,"c":"$Q2"}]]
-0:{"b":"IwRoFpVujVqVj97C6Jp5I","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"rvsAjww6CjyAVdKsCQz6p","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
