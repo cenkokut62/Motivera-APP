@@ -46,6 +46,7 @@ import {
   Lock,
   Mail,
   Headphones,
+  ShieldCheck,
   Users,
 } from "@motivera/ui/icons";
 import { type ReactNode, useEffect, useState } from "react";
@@ -58,6 +59,7 @@ import { StatusButton, TenantActions, TenantTimeline } from "./tenant-actions";
 import { TenantBilling } from "./tenant-billing";
 import { TenantCare, TenantTickets } from "./tenant-care";
 import { TenantMail } from "./tenant-mail";
+import { TenantSecurity } from "./tenant-security";
 import { HealthBlock, TenantUsage } from "./tenant-usage";
 import { DAY, PANEL_HOST, STATUS, type Tenant, loadTenants } from "./tenants";
 
@@ -353,6 +355,7 @@ const TABS = [
   "kullanim",
   "bilgiler",
   "destek",
+  "guvenlik",
   "gecmis",
 ] as const;
 
@@ -375,6 +378,7 @@ function Sections(data: Data) {
     kullanim: tenant.status !== "anonymized",
     bilgiler: Boolean(profile),
     destek: live || tickets,
+    guvenlik: true,
     gecmis: true,
   };
   const tabs = TABS.filter((t) => shown[t]);
@@ -418,6 +422,9 @@ function Sections(data: Data) {
             Destek
           </TabsTrigger>
         )}
+        <TabsTrigger value="guvenlik" icon={<ShieldCheck />}>
+          Güvenlik ve veri
+        </TabsTrigger>
         <TabsTrigger value="gecmis" icon={<FileClock />}>
           Zaman çizelgesi
         </TabsTrigger>
@@ -454,6 +461,9 @@ function Sections(data: Data) {
           {live && <SupportAccessCard tenantId={tenant.id} tenantName={tenant.name} />}
         </TabsContent>
       )}
+      <TabsContent value="guvenlik">
+        <TenantSecurity tenant={tenant} />
+      </TabsContent>
       <TabsContent value="gecmis">
         <TenantTimeline tenant={tenant} />
       </TabsContent>

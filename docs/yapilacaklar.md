@@ -36,7 +36,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 2. HQ'nun firma paneline girip müdahale etmesi (yapıldı; kurallar karar dokümanı §18). Destek kaydından "Erişim iste" ve "Panele gir", bütün firmaların girişlerinin tek listesi de yapıldı (2026-12-24, örnek veriyle gezildi; canlı oturumda denenmedi).
 
 **HQ Firmalar yol haritası** (2026-12-24; "karar" yazanlar başlamadan sorulur)
-1. Firma listesi: hazır görünümler, sütunlar, süzgeçler, CSV (yapıldı 2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda denenmedi; `hq_setup_progress` artık kullanılmıyor, silinebilir (testi `setup_checklist.test.sql` içinde).
+1. Firma listesi: hazır görünümler, sütunlar, süzgeçler, CSV (yapıldı 2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda denenmedi.
 2. Kullanım ve sağlık: kullanım bölümü, 30 günlük grafik, modüller, paket sınırları, sağlık durumu, takılan işler (yapıldı 2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda denenmedi; giriş panel ve mobil diye ayrılmaz (oturum kaydı ayırmıyor); paket sınırları yalnızca gösterilir, sistem uygulamaz; sağlık listede her firma için istek anında hesaplanır, firma sayısı yüzleri geçince süresi ölçülür.
 3. Müşteri takibi: HQ sorumlusu, ekip içi not, etiket, takip görevi, tek zaman çizelgesi, firmanın destek kayıtları (yapıldı 2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda denenmedi; görevin günü gelince e-posta ya da bildirim gitmez, Genel bakışta görünür. Otomatik sorumlu atama eklendi (2026-12-24): izinli kişi elle sıradan çıkarılamaz (rolü alınır), açılmadan önceki firmalar dağıtılmaz.
 4. Abonelik ve ödeme: havale ödemesi, bitiş hatırlatması, 7 günlük ek süre ve kilit, ek modül (yapıldı 2026-12-24, örnek veriyle gezildi). Kart ödemeleri, ödeme sorunu ve iptal nedeni, dönem sonunda iptal ve geri alma eklendi (2026-12-24). Firmaya özel indirim kuponu eklendi (2026-12-24). Kalan: havale akışı canlı oturumda ve gerçek hatırlatma e-postasıyla denenmedi.
@@ -45,7 +45,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
    - **HQ'dan firma açma** yapıldı (2026-12-25, örnek veriyle gezildi). Kalan: gerçek davet e-postası ve kabul akışı canlıda denenmedi.
    - Toplu işlem ve anlık güncelleme canlı oturumda denenmedi. Toplu e-posta da firma sahibine giden diğer e-postalar gibi avukatın ticari ileti görüşünü bekler.
    - **Firma sahibine giden e-postalarda HTML tasarım** yapıldı (2026-12-25, örnek veriyle gezildi). Kalan: gerçek Gmail, Outlook ve Apple Mail'de görülmedi (HQ'da "Bana deneme gönder" ile bakılır); canlı oturumda denenmedi.
-7. Güvenlik ve veri: firmanın yetkilileri ve son girişleri, ikinci deneme uyarısı, veri kopyası ve anonimleştirme takvimi.
+7. Güvenlik ve veri: panele girebilenler ve son girişleri, ikinci deneme uyarısı (aynı sahip, vergi numarası, web sitesi ya da ad), veri kopyası ve anonimleştirme takvimi (yapıldı 2026-12-25, örnek veriyle gezildi). Kalan: canlı oturumda denenmedi; uyarı yalnızca firma sayfasındadır, listede ve otomasyonda yok.
 8. HQ otomasyon sistemi: kurallar, hazır kurallar, deneme sonucu ve çalışma geçmişi (yapıldı 2026-12-24, örnek veriyle gezildi). Firma sahibine e-posta adımı eklendi (2026-12-25). Kalan: canlı oturumda dene.
 
 **4. Sıra: doğrula, koru ve satışa hazırlan**
@@ -69,6 +69,20 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - Demo firma ve ürün turu (driver.js).
 - **Polar canlıya geçiş:** Canlı ürünler açıldı ve paket bağlandı. Kalan: Hostinger'da `POLAR_SERVER` değerini `production` yapmak (kullanıcı), ardından paketi HQ'da bir kez kaydedip canlı anahtarı doğrulamak, gerçek fiyatlar, Polar'da "Submit for review", gerçek ödeme denemesi. Anahtarın izinleri: `subscriptions:read`, `subscriptions:write`, `orders:read` ve `payments:read` olmalı; son ikisi yoksa HQ'daki kart ödemeleri okunamaz. İndirim kuponları için anahtara ayrıca `discounts:write` gerekir. **`POLAR_SERVER` `production` olmadan HQ'da kupon tanımlanmamalı:** deneme ortamında açılan kupon canlı Polar'da bulunmaz, ödeme sayfası açılmaz.
 
+**Önerilen sıra ve büyüklük** (2026-12-25; numaralar "5. Sıra" maddeleridir)
+
+| Sıra | İş | Madde | Büyüklük | Durum |
+|---|---|---|---|---|
+| 1 | Firma panelinde iki adımlı doğrulama, oturum ve cihaz listesi, HQ güvenlik ekranı | 2 | 3 PR | Hazır |
+| 2 | Akış motoru: olaya ve zamana bağlı başlatma, bilgi iste, görev ata, kayıt güncelle, belge üret, webhook, alt akış | 3 | 5 PR | Hazır |
+| 3 | Avans modülünün tamamı | 4 | 3 PR | Hazır (2. sıradaki adımları kullanır) |
+| 4 | Personel kartı: tarihli geçmiş, akışta özel alanlar, sertifika dosyası, onaylı IBAN değişikliği | 6 | 3 PR | Hazır (IBAN 2. sıradan sonra) |
+| 5 | Anlık yenilenme, kurulum listesi ekleri, resmî tatil ekranı | 10, 11, 12 | 2 PR | Hazır |
+| 6 | Disiplin süreci | 7 | 2 PR | Hazır (2. sıradan sonra) |
+| 7 | Hazır şablonlar ve HQ'dan yönetimi | 8 | 2 PR | Hazır |
+| 8 | Uçtan uca testler, performans, güvenlik gözden geçirmesi | 13 | 2 PR | Hazır; ilk müşteriden önce |
+| - | Veri ihlali prosedürü, çoklu dil, Spechy, yedek SMS, sessiz saatler | 14-18 | karara göre | Karar bekliyor |
+
 **5. Sıra: kararı verilmiş, yapılmamış işler** (denetim 2026-12-25)
 Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öneridir; "karar" yazanlar başlamadan sorulur.
 1. **Auth e-postalarının HQ metniyle gitmesi: Send Email Hook'u açmak** (§12; kullanıcının adımı). HQ ekranı, sürüm geçmişi ve BFF ucu yapıldı. Sıra bozulursa kayıt, davet ve şifre sıfırlama e-postaları gitmez:
@@ -76,7 +90,6 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
    - Supabase, Authentication > Hooks > Send Email: tür HTTPS, adres `https://api.motivera.app/v1/hooks/send-email`; anahtar üretilip kopyalanır, form kaydedilmez (ya da hook kapalı bırakılır).
    - Anahtar Hostinger'da BFF'e `SEND_EMAIL_HOOK_SECRET` olarak eklenir, uygulama yeniden başlatılır (2026-12-25: canlı uç 401 dönüyor, yani anahtar tanımlı; Supabase'dekiyle aynı olduğu doğrulanmadı). HQ'daki "Bağlantı bekliyor" işareti kalkar.
    - Hook açılır; kayıt doğrulama ve şifre sıfırlama denenir. Sorun olursa hook kapatılır, e-postalar Supabase'den gitmeye devam eder; `SEND_EMAIL_HOOK_SECRET` de silinip BFF yeniden başlatılır, yoksa HQ bağlantıyı açık gösterir.
-   - Ayrıca: havale kaydındaki "dönem değişti" hatası `40001` kodunu kullanıyor; PostgREST bu kodu kendiliğinden yeniden deneyebilir. `55000` yapılacak (`seats_from_staff` migration'ındaki işlev ve `transfer-dialog.tsx`).
    - Anında push (2026-12-25): veritabanından uca çağrı canlıda 202 döndü. Telefona varış süresi ve 100'den fazla alıcılı duyurunun tek turda bitmesi gerçek gönderimde görülmedi.
 2. **Güvenlik** (§16, §22.3):
    - Firma panelinde iki adımlı doğrulama ve firmanın bunu zorunlu tutabilmesi (bugün yalnızca HQ'da var).

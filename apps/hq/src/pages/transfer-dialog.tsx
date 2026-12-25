@@ -86,7 +86,6 @@ const ERRORS: Record<string, string> = {
     "Girilen bilgilerden biri kabul edilmedi. Tarihleri, çalışan sayısını ve gerekçeyi kontrol edin.",
   "23514":
     "İzin, avans ve masraf, talep ve onay akışları olmadan çalışmaz. Akışlar en az onlar kadar açık kalmalı.",
-  "40001": "Dönem bu arada değişmiş. Pencereyi kapatıp tekrar açın.",
   "55000": "Abonelik bu arada değişmiş. Sayfayı yenileyip tekrar deneyin.",
   // Card subscriptions, from the BFF (tenant-card.tsx).
   changed: "Abonelik bu arada değişmiş. Sayfayı yenileyip tekrar deneyin.",

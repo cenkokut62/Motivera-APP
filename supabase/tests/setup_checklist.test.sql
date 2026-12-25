@@ -1,24 +1,19 @@
 -- Setup checklist (U3): steps follow the firm's data, other firms and outsiders cannot read them,
--- only the owner hides the list, HQ sees progress with hq.tenants.view. Live DB, rolled back.
+-- only the owner hides the list. Live DB, rolled back.
 begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(13);
+select plan(9);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000016a0', 'sc-owner-a@example.invalid'),
   ('00000000-0000-4000-a000-0000000016a1', 'sc-member-a@example.invalid'),
-  ('00000000-0000-4000-a000-0000000016b0', 'sc-owner-b@example.invalid'),
-  ('00000000-0000-4000-a000-0000000016c0', 'sc-hq@example.invalid');
+  ('00000000-0000-4000-a000-0000000016b0', 'sc-owner-b@example.invalid');
 select create_tenant_with_owner('Kuzey Tekstil', 'sc-test-a', '00000000-0000-4000-a000-0000000016a0');
 select create_tenant_with_owner('Güney Metal', 'sc-test-b', '00000000-0000-4000-a000-0000000016b0');
 insert into public.tenant_members (tenant_id, user_id)
 select id, '00000000-0000-4000-a000-0000000016a1' from public.tenants where slug = 'sc-test-a';
-insert into public.hq_roles (id, name) values ('20000000-0000-4000-a000-0000000016c0', 'Kurulum izleme');
-insert into public.hq_role_permissions (role_id, permission_key)
-values ('20000000-0000-4000-a000-0000000016c0', 'hq.tenants.view');
-select add_hq_staff('00000000-0000-4000-a000-0000000016c0', array['20000000-0000-4000-a000-0000000016c0'::uuid], null);
 
 create function pg_temp.as_user(uid text, aal text default 'aal1') returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -82,22 +77,6 @@ select public.set_setup_hidden(pg_temp.tid('sc-test-a'), true);
 select isnt((select setup_hidden_at from public.tenants where slug = 'sc-test-a'), null, 'the owner hides it');
 select public.set_setup_hidden(pg_temp.tid('sc-test-a'), false);
 select is((select setup_hidden_at from public.tenants where slug = 'sc-test-a'), null, 'and shows it again');
-
--- 10-12: HQ progress needs hq.tenants.view with 2FA
-select throws_ok($$select * from public.hq_setup_progress()$$, '42501', null, 'firms cannot read HQ progress');
-select pg_temp.as_user('00000000-0000-4000-a000-0000000016c0', 'aal2');
-select results_eq($$select done, total from public.hq_setup_progress() where tenant_id = pg_temp.tid('sc-test-a')$$,
-  $$values (6, 6)$$, 'HQ sees a finished firm');
-select results_eq($$select done from public.hq_setup_progress() where tenant_id = pg_temp.tid('sc-test-b')$$,
-  $$values (0)$$, 'HQ sees a firm that has not started');
-reset role;
-insert into public.plans (id, name, monthly_price, yearly_price, features)
-values ('a0000000-0000-4000-a000-0000000016c1', 'Akışsız deneme', 1, 10, array['announcements']);
-insert into public.tenant_subscriptions (tenant_id, polar_subscription_id, plan_id, billing_interval, seats, status, polar_modified_at)
-values (pg_temp.tid('sc-test-a'), 'sub-sc-test-a', 'a0000000-0000-4000-a000-0000000016c1', 'month', 5, 'active', now());
-set local role authenticated;
-select results_eq($$select done, total from public.hq_setup_progress() where tenant_id = pg_temp.tid('sc-test-a')$$,
-  $$values (5, 5)$$, 'a package without flows has one step less and still fills the bar');
 
 select * from finish();
 rollback;
