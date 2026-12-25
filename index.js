@@ -37187,28 +37187,28 @@ Aboneli\u011Fi ba\u015Flat\u0131n: {{billingUrl}}
 Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z. Sorunuz varsa hello@motivera.app adresine yaz\u0131n.`
   },
   approval_requested: {
-    name: "Onay bekleyen talep",
+    name: "Onay bekliyor",
     description: "Bir talep onaylay\u0131c\u0131n\u0131n karar\u0131n\u0131 beklerken, onaylay\u0131c\u0131ya gider (flow motoru).",
     placeholders: {
       recipientName: { label: "Al\u0131c\u0131n\u0131n ad\u0131", example: "Selin" },
       flowName: { label: "Talep t\xFCr\xFC", example: "Avans talebi" },
-      subjectName: { label: "Talep eden", example: "Burak Y\u0131ld\u0131z" },
+      subjectName: { label: "\u0130lgili \xE7al\u0131\u015Fan", example: "Burak Y\u0131ld\u0131z" },
       actionUrl: {
         label: "A\xE7\u0131lacak sayfa (onay sayfas\u0131)",
         example: "https://panel.motivera.app/kaya-tekstil/onaylar"
       }
     },
-    subject: "Onay\u0131n\u0131z\u0131 bekleyen talep: {{flowName}}",
-    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Onay\u0131n\u0131z\u0131 bekleyen bir talep var</td></tr>
-        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, {{subjectName}} adl\u0131 \xE7al\u0131\u015Fan\u0131n "{{flowName}}" talebi karar\u0131n\u0131z\u0131 bekliyor.</td></tr>
+    subject: "Onay\u0131n\u0131z bekleniyor: {{flowName}}",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Onay\u0131n\u0131z bekleniyor</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, {{subjectName}} i\xE7in "{{flowName}}" karar\u0131n\u0131z\u0131 bekliyor.</td></tr>
         <tr><td style="padding:24px 32px 32px">
-          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Talebi a\xE7</a>
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">A\xE7</a>
         </td></tr>`),
-    text: `Onay\u0131n\u0131z\u0131 bekleyen bir talep var
+    text: `Onay\u0131n\u0131z bekleniyor
 
-Merhaba {{recipientName}}, {{subjectName}} adl\u0131 \xE7al\u0131\u015Fan\u0131n "{{flowName}}" talebi karar\u0131n\u0131z\u0131 bekliyor.
+Merhaba {{recipientName}}, {{subjectName}} i\xE7in "{{flowName}}" karar\u0131n\u0131z\u0131 bekliyor.
 
-Talebi a\xE7: {{actionUrl}}`
+A\xE7: {{actionUrl}}`
   },
   approval_reminder: {
     name: "Onay hat\u0131rlatmas\u0131",
@@ -37216,23 +37216,23 @@ Talebi a\xE7: {{actionUrl}}`
     placeholders: {
       recipientName: { label: "Al\u0131c\u0131n\u0131n ad\u0131", example: "Selin" },
       flowName: { label: "Talep t\xFCr\xFC", example: "Avans talebi" },
-      subjectName: { label: "Talep eden", example: "Burak Y\u0131ld\u0131z" },
+      subjectName: { label: "\u0130lgili \xE7al\u0131\u015Fan", example: "Burak Y\u0131ld\u0131z" },
       actionUrl: {
         label: "A\xE7\u0131lacak sayfa (onay sayfas\u0131)",
         example: "https://panel.motivera.app/kaya-tekstil/onaylar"
       }
     },
-    subject: "Hat\u0131rlatma: {{flowName}} talebi bekliyor",
-    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Talep i\xE7in s\xFCre doluyor</td></tr>
-        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, {{subjectName}} adl\u0131 \xE7al\u0131\u015Fan\u0131n "{{flowName}}" talebi i\xE7in yan\u0131t s\xFCresi doluyor.</td></tr>
+    subject: "Hat\u0131rlatma: {{flowName}} karar\u0131n\u0131z\u0131 bekliyor",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Karar s\xFCresi doluyor</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, {{subjectName}} i\xE7in "{{flowName}}" yan\u0131t s\xFCresi doluyor.</td></tr>
         <tr><td style="padding:24px 32px 32px">
-          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Talebi a\xE7</a>
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">A\xE7</a>
         </td></tr>`),
-    text: `Talep i\xE7in s\xFCre doluyor
+    text: `Karar s\xFCresi doluyor
 
-Merhaba {{recipientName}}, {{subjectName}} adl\u0131 \xE7al\u0131\u015Fan\u0131n "{{flowName}}" talebi i\xE7in yan\u0131t s\xFCresi doluyor.
+Merhaba {{recipientName}}, {{subjectName}} i\xE7in "{{flowName}}" yan\u0131t s\xFCresi doluyor.
 
-Talebi a\xE7: {{actionUrl}}`
+A\xE7: {{actionUrl}}`
   },
   flow_failed: {
     name: "Ak\u0131\u015F durdu",
@@ -38152,6 +38152,7 @@ function accountsRoutes(backend, sendMail, sendSms, panelUrl, tempCodeSecret, no
     if (ctx === "rate_limited") return c5.json({ error: "rate_limited" }, 429);
     if (ctx === "forbidden") return c5.json({ error: "forbidden" }, 403);
     const body = await c5.req.json().catch(() => null);
+    if (isObject2(body) && isObject2(body.employee)) delete body.employee.imported;
     const r = await createOne(ctx, body, true);
     return c5.json(r.body, r.status);
   });
@@ -38165,7 +38166,10 @@ function accountsRoutes(backend, sendMail, sendSms, panelUrl, tempCodeSecret, no
     if (!rows || rows.length === 0 || rows.length > IMPORT)
       return c5.json({ error: "validation" }, 400);
     const results = [];
-    for (const row of rows) results.push((await createOne(ctx, row, false)).body);
+    for (const row of rows) {
+      const marked = isObject2(row) && isObject2(row.employee) ? { ...row, employee: { ...row.employee, imported: true } } : row;
+      results.push((await createOne(ctx, marked, false)).body);
+    }
     return c5.json({ results });
   });
   app2.post("/:slug/employees/:employeeId/temp-code", async (c5) => {
@@ -39658,7 +39662,7 @@ async function sendAll(sendPush, messages) {
   return results;
 }
 var TEXT = {
-  approval_requested: (f) => ["Onay\u0131n\u0131z\u0131 bekleyen talep", f],
+  approval_requested: (f) => ["Onay\u0131n\u0131z bekleniyor", f],
   approval_reminder: (f) => ["Onay s\xFCreniz dolmak \xFCzere", f],
   approval_escalated: (f) => [
     "Onay size devredildi",
@@ -39674,10 +39678,11 @@ var TEXT = {
   ],
   rules_rejected: (f) => ["Talebiniz reddedildi", `${f}: \u015Fartlar sa\u011Flanmad\u0131`],
   // The firm's own words may hold personal data: they are read in the app, not on the lock screen.
-  flow_message: (f, d2) => [
+  // No flow name: a flow the person did not start, so nothing about a request.
+  flow_message: (f, d2) => f ? [
     d2.own === false ? "Bir taleple ilgili mesaj var" : "Talebinizle ilgili mesaj var",
     `${f}: mesaj\u0131 uygulamada okuyun`
-  ],
+  ] : ["Yeni mesaj\u0131n\u0131z var", "Mesaj\u0131 uygulamada okuyun"],
   request_completed: (f) => ["Talebiniz tamamland\u0131", f],
   request_withdrawn: (f) => ["Onay\u0131n\u0131z\u0131 bekleyen talep geri \xE7ekildi", f],
   // Who it is stays out of the lock screen.
