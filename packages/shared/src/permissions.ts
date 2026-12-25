@@ -169,6 +169,10 @@ export const HQ_PERMISSIONS = {
     label: "Firmalara panel duyurusu yaz ve yayınla",
   },
   "hq.holidays.manage": { module: "calendar", label: "Resmi tatil günlerini yönet" },
+  "hq.templates.manage": {
+    module: "templates",
+    label: "Hazır şablonları ve sektör önerilerini yönet",
+  },
   "hq.security.manage": { module: "security", label: "Güvenlik olaylarını ve engelleri yönet" },
   "hq.system.view": { module: "system", label: "Sistem izlemeyi görüntüle" },
 } as const satisfies Record<string, { module: string; label: string }>;
@@ -188,4 +192,5 @@ export const HQ_MODULE_LABELS: Record<string, string> = {
   system: "Sistem",
   security: "Güvenlik",
   calendar: "Resmi tatiller",
+  templates: "Hazır şablonlar",
 };

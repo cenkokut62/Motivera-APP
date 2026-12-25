@@ -98,6 +98,13 @@ const NAV: {
     group: "Ürün",
   },
   {
+    to: "/sablonlar",
+    label: "Hazır şablonlar",
+    icon: <Layers />,
+    permission: "hq.templates.manage",
+    group: "Ürün",
+  },
+  {
     to: "/tatiller",
     label: "Resmi tatiller",
     icon: <CalendarDays />,

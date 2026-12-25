@@ -368,6 +368,7 @@ Personel kartı, flow motorunun okuduğu verinin kaynağıdır.
 
 ### 8.6 Başarı kriteri
 Kod bilmeyen bir İK kullanıcısı, Avans yönetmeliğini ve akışını panelden kendisi kurup uçtan uca çalıştırabilir.
+- **Kütüphanenin yönetimi (2026-12-25):** HQ'da `hq.templates.manage` yetkilisi akış ve yönetmelik şablonlarının adını, açıklamasını, sırasını, hangi sektörlere sunulacağını ve gizli olup olmadığını, ayrıca sektöre göre departman önerilerini yönetir. Firma şablonu kopyalar; sonraki değişiklik kopyayı etkilemez. Kütüphaneye "Genel talep" ve "Zimmet iadesi" akışları eklendi (yönetici onayı). Yeni şablon ve adım düzeni migration ile gelir.
 
 ---
 
