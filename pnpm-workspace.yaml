@@ -3,3 +3,5 @@ packages:
   - packages/*
 allowBuilds:
   esbuild: true
+  # Its postinstall only asks for donations.
+  tesseract.js: false

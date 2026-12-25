@@ -11,6 +11,7 @@ import {
 } from "@motivera/ui";
 import { Plus, Trash2 } from "@motivera/ui/icons";
 import { type ReactNode, useEffect, useState } from "react";
+import { readReceipt } from "../lib/receipt";
 import { supabase } from "../lib/supabase";
 import { type ExpenseLine, type FormField, MAX_EXPENSE_LINES } from "./request-form";
 
@@ -60,6 +61,25 @@ export function ExpenseLinesInput({
   const put = (i: number, patch: Partial<ExpenseLine>) =>
     onChange((prev) => orBlank(prev).map((l, j) => (j === i ? { ...l, ...patch } : l)));
   const [uploading, setUploading] = useState<number>();
+  const [reading, setReading] = useState<number>();
+
+  /** Fills amount and date from the photo, only where nothing is typed yet. A wrong or failed read costs nothing. */
+  async function fill(i: number, f: File) {
+    setReading(i);
+    const guess = await readReceipt(f).catch(() => ({}) as Awaited<ReturnType<typeof readReceipt>>);
+    setReading(undefined);
+    onChange((prev) =>
+      orBlank(prev).map((l, j) =>
+        j === i
+          ? {
+              ...l,
+              amount: l.amount || (guess.amount ? String(guess.amount) : l.amount),
+              date: l.date || guess.date,
+            }
+          : l,
+      ),
+    );
+  }
 
   // Rates for the preview only; the server calculates the real amount.
   const [rates, setRates] = useState<Record<string, number | null>>({});
@@ -199,6 +219,7 @@ export function ExpenseLinesInput({
                         const f = e.target.files?.[0];
                         if (!f) return;
                         setUploading(i);
+                        void fill(i, f);
                         const file = await upload(f);
                         setUploading(undefined);
                         if (file) put(i, { file, fileName: f.name });
@@ -206,6 +227,11 @@ export function ExpenseLinesInput({
                     />
                     {uploading === i && (
                       <span className="text-[0.8125rem] text-foreground-muted">Yükleniyor…</span>
+                    )}
+                    {reading === i && (
+                      <span className="text-[0.8125rem] text-foreground-muted" role="status">
+                        Fişten tutar ve tarih okunuyor. Göndermeden önce denetleyin.
+                      </span>
                     )}
                     {uploading !== i && l.fileName && (
                       <span className="text-[0.8125rem] text-foreground-muted">
