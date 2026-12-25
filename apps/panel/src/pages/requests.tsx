@@ -23,6 +23,7 @@ import {
 } from "@motivera/ui";
 import { Plus, TriangleAlert, Undo2 } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
+import { useWaitingChanged } from "../lib/waiting";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
 import { useAskedRecord } from "../lib/asked-record";
@@ -108,6 +109,7 @@ export function RequestsPage() {
       .rpc("request_flows", { p_tenant_id: panel.tenantId })
       .then(({ data }) => setFlows((data as unknown as RequestFlow[]) ?? []));
   }, [reload, panel.tenantId]);
+  useWaitingChanged(reload);
   useAskedRecord(
     items
       ? (id) => {

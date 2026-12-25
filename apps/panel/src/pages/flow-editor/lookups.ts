@@ -52,6 +52,7 @@ export async function fetchAll(panel: PanelState) {
       .from("custom_fields")
       .select("id, label, kind, options")
       .eq("tenant_id", t)
+      .neq("kind", "file")
       .order("position")
       .limit(200),
   ]);

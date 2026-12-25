@@ -1,4 +1,4 @@
-import { templateFeature } from "@motivera/shared";
+import { offeredTemplate, templateFeature } from "@motivera/shared";
 import {
   Alert,
   Badge,
@@ -78,7 +78,7 @@ interface VersionRow {
 }
 
 async function loadPolicies(tenantId: string): Promise<PoliciesData | null> {
-  const [p, t, o, r] = await Promise.all([
+  const [p, t, o, r, profile] = await Promise.all([
     supabase
       .from("policies")
       .select(
@@ -89,10 +89,11 @@ async function loadPolicies(tenantId: string): Promise<PoliciesData | null> {
       .order("name"),
     supabase
       .from("policy_templates")
-      .select("key, name, summary, policy_template_parameters(topic)")
+      .select("key, name, summary, hidden, sectors, policy_template_parameters(topic)")
       .order("sort"),
     supabase.from("organizations").select("id, name").eq("tenant_id", tenantId).order("name"),
     supabase.from("roles").select("id, name").eq("tenant_id", tenantId).order("name"),
+    supabase.from("tenant_profiles").select("sector").eq("tenant_id", tenantId),
   ]);
   if (p.error || o.error) return null;
   const toVersion = (v: VersionRow): PolicyVersion => ({
@@ -129,13 +130,15 @@ async function loadPolicies(tenantId: string): Promise<PoliciesData | null> {
         published: published && toVersion(published),
       };
     }),
-    templates: ((t.data ?? []) as unknown as TemplateRow[]).map(
-      ({ policy_template_parameters: rules, ...x }) => ({
+    templates: (
+      (t.data ?? []) as unknown as (TemplateRow & { hidden: boolean; sectors: string[] | null })[]
+    )
+      .filter((x) => offeredTemplate(x, profile.data?.[0]?.sector))
+      .map(({ policy_template_parameters: rules, ...x }) => ({
         ...x,
         rules: rules.length,
         topics: [...new Set(rules.map((r) => r.topic))],
-      }),
-    ),
+      })),
     orgs: o.data,
     // Roles are listed only with roles.view; without it a role value shows as "Silinmiş rol".
     roles: r.data ?? [],

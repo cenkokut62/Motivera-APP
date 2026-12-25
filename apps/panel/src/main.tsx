@@ -1,11 +1,5 @@
-import { LegalTextsPage } from "./pages/legal-texts";
-import { LeaveCalendarPage } from "./pages/leave-calendar-page";
 import { ApprovalsPage } from "./pages/approvals";
-import { FlowEditorPage } from "./pages/flow-editor/flow-editor";
-import { FlowsPage } from "./pages/flow-editor/flows";
 import { RequestsPage } from "./pages/requests";
-import { CalendarsPage } from "./pages/calendars";
-import { PoliciesPage } from "./pages/policies";
 import { ProfilePage } from "./pages/profile";
 import { captureError, startErrorTracking } from "@motivera/ui/error-tracking";
 import { StrictMode } from "react";
@@ -17,14 +11,9 @@ import {
   useParams,
   useRouteError,
 } from "react-router";
-import { BillingPage } from "./pages/billing";
-import { EmployeeCardPage } from "./pages/employee-card";
 import { ConfirmEmailPage, ResetPasswordPage } from "./pages/email-link";
-import { EmployeesPage } from "./pages/employees";
 import { ForgotPasswordPage } from "./pages/forgot-password";
 import { LoginPage } from "./pages/login";
-import { OrganizationPage } from "./pages/organization";
-import { RolesPage } from "./pages/roles";
 import { PanelLayout, TenantHome } from "./pages/tenant-home";
 import "./index.css";
 
@@ -104,12 +93,30 @@ const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [
       { index: true, element: <TenantHome /> },
-      { path: "roller", element: <RolesPage /> },
-      { path: "personel", element: <EmployeesPage /> },
-      { path: "personel/yeni", element: <EmployeeCardPage /> },
-      { path: "personel/:employeeId", element: <EmployeeCardPage /> },
-      { path: "organizasyon", element: <OrganizationPage /> },
-      { path: "abonelik", element: <BillingPage /> },
+      {
+        path: "roller",
+        lazy: async () => ({ Component: (await import("./pages/roles")).RolesPage }),
+      },
+      {
+        path: "personel",
+        lazy: async () => ({ Component: (await import("./pages/employees")).EmployeesPage }),
+      },
+      {
+        path: "personel/yeni",
+        lazy: async () => ({ Component: (await import("./pages/employee-card")).EmployeeCardPage }),
+      },
+      {
+        path: "personel/:employeeId",
+        lazy: async () => ({ Component: (await import("./pages/employee-card")).EmployeeCardPage }),
+      },
+      {
+        path: "organizasyon",
+        lazy: async () => ({ Component: (await import("./pages/organization")).OrganizationPage }),
+      },
+      {
+        path: "abonelik",
+        lazy: async () => ({ Component: (await import("./pages/billing")).BillingPage }),
+      },
       {
         path: "veri-kopyasi",
         lazy: async () => ({
@@ -121,9 +128,24 @@ const router = createBrowserRouter([
         path: "firma",
         lazy: async () => ({ Component: (await import("./pages/company-page")).CompanyPage }),
       },
-      { path: "yasal-metinler", element: <LegalTextsPage /> },
-      { path: "yonetmelikler", element: <PoliciesPage /> },
-      { path: "takvim", element: <CalendarsPage /> },
+      {
+        path: "yasal-metinler",
+        lazy: async () => ({ Component: (await import("./pages/legal-texts")).LegalTextsPage }),
+      },
+      {
+        path: "yonetmelikler",
+        lazy: async () => ({ Component: (await import("./pages/policies")).PoliciesPage }),
+      },
+      {
+        path: "takvim",
+        lazy: async () => ({ Component: (await import("./pages/calendars")).CalendarsPage }),
+      },
+      {
+        path: "disiplin",
+        lazy: async () => ({
+          Component: (await import("./pages/discipline-cases")).DisciplinePage,
+        }),
+      },
       { path: "onaylar", element: <ApprovalsPage /> },
       {
         path: "duyurular",
@@ -185,10 +207,23 @@ const router = createBrowserRouter([
         path: "avanslar",
         lazy: async () => ({ Component: (await import("./pages/advances-page")).AdvancesPage }),
       },
-      { path: "izin-takvimi", element: <LeaveCalendarPage /> },
+      {
+        path: "izin-takvimi",
+        lazy: async () => ({
+          Component: (await import("./pages/leave-calendar-page")).LeaveCalendarPage,
+        }),
+      },
       { path: "talepler", element: <RequestsPage /> },
-      { path: "akislar", element: <FlowsPage /> },
-      { path: "akislar/:flowId", element: <FlowEditorPage /> },
+      {
+        path: "akislar",
+        lazy: async () => ({ Component: (await import("./pages/flow-editor/flows")).FlowsPage }),
+      },
+      {
+        path: "akislar/:flowId",
+        lazy: async () => ({
+          Component: (await import("./pages/flow-editor/flow-editor")).FlowEditorPage,
+        }),
+      },
     ],
   },
   { path: "/:slug/giris", element: <OldLogin /> },

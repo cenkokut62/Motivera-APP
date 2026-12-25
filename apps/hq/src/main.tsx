@@ -1,3 +1,5 @@
+import { HolidaysPage } from "./pages/holidays";
+import { TemplatesPage } from "./pages/templates";
 import { MobilePage } from "./pages/mobile";
 import { captureError, startErrorTracking } from "@motivera/ui/error-tracking";
 import { StrictMode } from "react";
@@ -90,6 +92,8 @@ const router = createBrowserRouter([
       { path: "paketler", element: <PlansPage /> },
       { path: "paketler/:planId", element: <PlanEditorPage /> },
       { path: "mobil", element: <MobilePage /> },
+      { path: "tatiller", element: <HolidaysPage /> },
+      { path: "sablonlar", element: <TemplatesPage /> },
       { path: "sistem", element: <SystemPage /> },
       { path: "guvenlik", element: <SecurityPage /> },
       { path: "ekip", element: <StaffPage /> },

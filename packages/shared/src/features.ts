@@ -163,6 +163,7 @@ export const FEATURE_PAGES = {
   evrak: { label: "Evrak", feature: "documents" },
   zimmet: { label: "Zimmet", feature: "assets" },
   avanslar: { label: "Avanslar", feature: "advance" },
+  disiplin: { label: "Disiplin", feature: "hr_discipline" },
   "izin-takvimi": { label: "İzin takvimi", feature: "leave" },
   raporlar: { label: "Raporlar", feature: "reports" },
   yonetmelikler: { label: "Yönetmelikler", feature: "flows" },
@@ -172,3 +173,9 @@ export const FEATURE_PAGES = {
 
 export const pageFeature = (page: string): FeatureKey | undefined =>
   (FEATURE_PAGES as Record<string, { feature: FeatureKey }>)[page]?.feature;
+
+/** A library template is offered unless hidden, and only to the sectors it names (none named: everyone). */
+export const offeredTemplate = (
+  t: { hidden: boolean; sectors: string[] | null },
+  sector: string | null | undefined,
+) => !t.hidden && (!t.sectors || Boolean(sector && t.sectors.includes(sector)));

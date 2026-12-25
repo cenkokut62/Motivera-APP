@@ -30,6 +30,7 @@ export const KIND_LABEL: Record<CustomField["kind"], string> = {
   multi: "Çoklu seçim",
   boolean: "Evet / Hayır",
   person: "Kişi",
+  file: "Dosya",
 };
 const ALL = "all";
 
@@ -80,7 +81,9 @@ export function CustomFieldsDialog({
   const [errors, setErrors] = useState<{ label?: string; options?: string }>({});
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<CustomField>();
-  const fields = org?.customFields ?? [];
+  const fields = [...(org?.customFields ?? []), ...(org?.fileFields ?? [])].sort(
+    (a, b) => a.position - b.position,
+  );
   const editing = fields.find((x) => x.id === draft.id);
   const set = (patch: Partial<Draft>) => {
     setDraft((d) => ({ ...d, ...patch }));
@@ -118,7 +121,7 @@ export function CustomFieldsDialog({
       options,
       organization_id: type === "org" ? scopeId : null,
       department_id: type === "dep" ? scopeId : null,
-      listable: draft.listable,
+      listable: draft.kind !== "file" && draft.listable,
     };
     setBusy(true);
     const { error } = draft.id
@@ -127,7 +130,7 @@ export function CustomFieldsDialog({
           ...row,
           tenant_id: tenantId,
           kind: draft.kind,
-          personal: draft.personal,
+          personal: draft.kind !== "file" && draft.personal,
           position: Math.max(0, ...fields.map((x) => x.position)) + 1,
         });
     setBusy(false);
@@ -274,30 +277,38 @@ export function CustomFieldsDialog({
                   )}
                 </Field>
               )}
-              <Field
-                label="Veri türü"
-                hint={
-                  draft.personal
-                    ? "Kişisel bilgi yetkisi olanlar görür ve düzenler."
-                    : "Personel kartı yetkisi olanlar görür ve düzenler."
-                }
-              >
-                {(p) => (
-                  <Select
-                    value={draft.personal ? "personal" : "work"}
-                    disabled={Boolean(editing)}
-                    onValueChange={(v) => set({ personal: v === "personal" })}
-                  >
-                    <SelectTrigger {...p}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="work">İş bilgisi</SelectItem>
-                      <SelectItem value="personal">Kişisel bilgi</SelectItem>
-                    </SelectContent>
-                  </Select>
-                )}
-              </Field>
+              {draft.kind === "file" && (
+                <p className="text-sm text-foreground-muted sm:col-span-2">
+                  Dosya, personel kartının Belgeler sekmesinden yüklenir ve belge yetkisi olanlar
+                  görür.
+                </p>
+              )}
+              {draft.kind !== "file" && (
+                <Field
+                  label="Veri türü"
+                  hint={
+                    draft.personal
+                      ? "Kişisel bilgi yetkisi olanlar görür ve düzenler."
+                      : "Personel kartı yetkisi olanlar görür ve düzenler."
+                  }
+                >
+                  {(p) => (
+                    <Select
+                      value={draft.personal ? "personal" : "work"}
+                      disabled={Boolean(editing)}
+                      onValueChange={(v) => set({ personal: v === "personal" })}
+                    >
+                      <SelectTrigger {...p}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="work">İş bilgisi</SelectItem>
+                        <SelectItem value="personal">Kişisel bilgi</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
+                </Field>
+              )}
               <Field label="Kimlerin kartında" hint="Pozisyonun departmanına göre gösterilir.">
                 {(p) => (
                   <Select value={draft.scope} onValueChange={(v) => set({ scope: v })}>
@@ -321,13 +332,15 @@ export function CustomFieldsDialog({
                 )}
               </Field>
             </div>
-            <label className="flex items-center gap-2.5 text-sm">
-              <Checkbox
-                checked={draft.listable}
-                onCheckedChange={(c) => set({ listable: c === true })}
-              />
-              Personel listesinde sütun ve filtre olarak kullanılabilir
-            </label>
+            {draft.kind !== "file" && (
+              <label className="flex items-center gap-2.5 text-sm">
+                <Checkbox
+                  checked={draft.listable}
+                  onCheckedChange={(c) => set({ listable: c === true })}
+                />
+                Personel listesinde sütun ve filtre olarak kullanılabilir
+              </label>
+            )}
             <div className="flex justify-end gap-2">
               {editing && (
                 <Button type="button" variant="secondary" onClick={() => set(EMPTY)}>

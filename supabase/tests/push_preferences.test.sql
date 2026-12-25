@@ -58,7 +58,7 @@ select is(pg_temp.tell('announcement'), 1, 'switched on again, it pushes');
 select is((select string_agg(k, ',' order by k) from (
     select (regexp_matches(pg_get_constraintdef(oid), '''([a-z_]+)''', 'g'))[1] k from pg_constraint
     where conname = 'notifications_kind_check') x where private.push_topic(k) is null),
-  'account_deletion,approval_escalated,approval_reminder,approval_requested,flow_failed,owner_changed,owner_declined,owner_offer,report_ready,support_session,test',
+  'account_deletion,approval_escalated,approval_reminder,approval_requested,flow_failed,iban_requested,owner_changed,owner_declined,owner_offer,report_ready,support_session,test',
   'kinds that cannot be switched off');
 
 select * from finish();

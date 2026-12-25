@@ -24,6 +24,7 @@ import { shrink } from "../lib/photo";
 import { TURNSTILE_SITE_KEY, bffPost, supabase } from "../lib/supabase";
 import { Field, FormAlert } from "../lib/ui";
 import { RELATION, fullName } from "./employee-form";
+import { MyIban } from "./iban-section";
 import { DeleteAccountCard } from "./delete-account-card";
 import { PushTestCard } from "./push-test-card";
 import { PushTopicsCard } from "./push-topics-card";
@@ -226,6 +227,7 @@ export function ProfilePage({
             </FormAlert>
           )}
           {card && <EmergencyForm card={card} />}
+          {card && <MyIban panel={panel} />}
           {card && <PushTopicsCard />}
           {card && <PushTestCard />}
           {card && (

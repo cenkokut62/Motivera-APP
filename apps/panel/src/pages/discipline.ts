@@ -22,3 +22,31 @@ export const todayIso = () => new Date().toLocaleDateString("sv-SE");
 /** In force: no end date, or the end is today or later. */
 export const inForce = (r: Pick<DisciplineRecord, "ends_on">, today = todayIso()) =>
   !r.ends_on || r.ends_on >= today;
+
+export interface DisciplineCase {
+  id: string;
+  employee_id: string;
+  name: string;
+  status: "open" | "defence_requested" | "defence_done" | "decided" | "served" | "cancelled";
+  incident_on: string;
+  defence_due: string | null;
+  defence_given: boolean | null;
+  kind: string | null;
+  decided_on: string | null;
+  served_on: string | null;
+}
+
+export type Step = "request" | "defence" | "no_defence" | "decide" | "serve" | "cancel";
+
+/** The next steps a case offers; the database enforces the same order. */
+export function nextSteps(status: DisciplineCase["status"]): { step: Step; label: string }[] {
+  if (status === "open") return [{ step: "request", label: "Savunma iste" }];
+  if (status === "defence_requested")
+    return [
+      { step: "defence", label: "Savunmayı kaydet" },
+      { step: "no_defence", label: "Savunma verilmedi" },
+    ];
+  if (status === "defence_done") return [{ step: "decide", label: "Karar ver" }];
+  if (status === "decided") return [{ step: "serve", label: "Tebliğ et" }];
+  return [];
+}

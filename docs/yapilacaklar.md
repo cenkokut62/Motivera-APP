@@ -74,11 +74,11 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 
 | Sıra | İş | Madde | Büyüklük | Durum |
 |---|---|---|---|---|
-| 4 | Personel kartı: tarihli geçmiş, akışta özel alanlar, sertifika dosyası, onaylı IBAN değişikliği | 6 | 3 PR | Hazır (IBAN 2. sıradan sonra) |
-| 5 | Anlık yenilenme, kurulum listesi ekleri, resmî tatil ekranı | 10, 11, 12 | 2 PR | Hazır |
-| 6 | Disiplin süreci | 7 | 2 PR | Hazır (2. sıradan sonra) |
-| 7 | Hazır şablonlar ve HQ'dan yönetimi | 8 | 2 PR | Hazır |
-| 8 | Uçtan uca testler, performans, güvenlik gözden geçirmesi | 13 | 2 PR | Hazır; ilk müşteriden önce |
+| 4 | Personel kartı: tarihli geçmiş, akışta özel alanlar, sertifika dosyası, onaylı IBAN değişikliği | 6 | 3 PR | Yapıldı (2026-12-25); tarihli geçmiş ve akışta özel alanlar önceden vardı |
+| 5 | Anlık yenilenme, kurulum listesi ekleri, resmî tatil ekranı | 10, 11, 12 | 2 PR | Yapıldı (2026-12-25) |
+| 6 | Disiplin süreci | 7 | 2 PR | Yapıldı (2026-12-25) |
+| 7 | Hazır şablonlar ve HQ'dan yönetimi | 8 | 2 PR | Yapıldı (2026-12-25), kalanı madde 8'de |
+| 8 | Uçtan uca testler, performans, güvenlik gözden geçirmesi | 13 | 2 PR | Kısmen (2026-12-25): yükleme küçültüldü, uçtan uca test yok |
 | - | Çoklu dil, Spechy, yedek SMS | 15-17 | - | Ertelendi (2026-12-25), aşağıda |
 
 **5. Sıra: kararı verilmiş, yapılmamış işler** (denetim 2026-12-25)
@@ -113,16 +113,16 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
 5. **Yönetmeliklerin çalışana açılması** (§7): sunucu ve panel yapıldı 2026-12-25; mobil ekran mobil ekipte. Panele giren ama `policies.view` yetkisi olmayan kişi yönetmeliği panelde göremez, mobilde görür. Onaylamayana hatırlatma yok.
 6. **Personel kartı** (§4, §6):
    - Görev geçmişi (2026-12-25) yapıldı; kartta tarayıcıda görülmedi. İleri tarihli transfer yok; çalışan kendi geçmişini göremez.
-   - Özel alanlar akışta okunuyor (2026-12-25); kalan: çoklu seçim alanı koşulda seçilemiyor, akışta kullanılan listeden seçenek silinirse koşul sessizce tutmaz, tarayıcıda denenmedi. Dosya türünde özel alan ve sertifika dosyası.
-   - Çalışanın IBAN'ını onaylı bir akışla kendisinin değiştirmesi.
-   - Hesaplanan alanlar: yaş, açık avans, yıllık avans sayısı (kartta; kıdem var).
-7. **Disiplin süreci** (§10): tutanak, savunma, karar, tebliğ. Bugün yalnızca kayıt tutulur.
-8. **Hazır şablonlar** (§8.4, §18): genel talep ve zimmet iadesi akışları. Akış, yönetmelik ve departman şablonlarının sektöre göre HQ'dan yönetimi (bugün migration ile eklenir).
+   - Özel alanlar akışta okunuyor (2026-12-25); kalan: çoklu seçim alanı koşulda seçilemiyor, akışta kullanılan listeden seçenek silinirse koşul sessizce tutmaz, tarayıcıda denenmedi. Dosya türünde özel alan ve sertifika dosyası yapıldı (2026-12-25; tarayıcıda denenmedi, firma verisi kopyasında dosyanın neye bağlı olduğu yazmıyor).
+   - Çalışanın IBAN talebi yapıldı (2026-12-25; örnek veriyle gezildi, canlıda denenmedi, mobil ekran mobil ekipte; yalnızca firma genelinde yetkili olanlara bildirim gider).
+   - Hesaplanan alanlar (kıdem, yaş, açık avans, yıllık avans sayısı) kart özetinde (2026-12-25; tarayıcıda görülmedi).
+7. **Disiplin süreci** (§10): yapıldı 2026-12-25 (örnek veriyle gezildi, canlıda denenmedi). Kalan: kanuni süreler ve tebliğin geçerliliği için avukat görüşü (süre koda yazılmadı, İK girer); dosyaya belge eklenmiyor; çalışan savunmasını uygulamadan veremiyor; firma verisinin kopyasında dosyalar yok (yalnızca karttaki kayıtlar var).
+8. **Hazır şablonlar** (§8.4, §18): genel talep ve zimmet iadesi akışları, HQ "Hazır şablonlar" ekranı (ad, açıklama, sıra, gizleme, sektör) ve sektöre göre departman önerisi yapıldı (2026-12-25; HQ ekranı örnek veriyle açıldı, firma tarafındaki öneri penceresi tarayıcıda denenmedi). Kalan: HQ yeni şablon ekleyemiyor, akış adımlarını ve yönetmelik metnini düzenleyemiyor (migration ile); zimmet iadesi onayı zimmet kaydını kendiliğinden kapatmaz.
 9. **HQ'dan firmalara sistem duyurusu ve değişiklik günlüğü** (§18): yapıldı 2026-12-25 (bkz. "HQ Firmalar" 5. madde).
-10. **Anlık yenilenme** (§2): bugün yetki, paket ve durum değişikliği, bildirim, sohbet ve destek anlık. Onay kutusu, talepler, organizasyon, personel ve HQ listeleri sayfa yenilenince değişir.
-11. **Kurulum listesi** (§14.2): çalışma takvimi, ilk akış ve sahibin işe giriş tarihinin doğrulanması listede yok; sektöre göre departman önerisi yok.
-12. **Resmi tatiller** (§2): yalnızca 2026 ve 2027 yüklü. 2028 için migration gerekir; HQ'dan düzenleme ekranı yok.
-13. **Kalite** (§22.4): kayıt, giriş ve onay için tarayıcıda çalışan uçtan uca testler; RLS testlerinin ilk müşteri verisinden önce yerel ortama taşınması; desteklenen tarayıcı listesi; performans hedefleri; pilot öncesi kiracı izolasyonu için ayrı güvenlik gözden geçirmesi.
+10. **Anlık yenilenme** (§2): yapıldı 2026-12-25. Organizasyon, personel ve HQ firma listeleri zaten anlıktı; Onay kutusu ve Taleplerim yeni bildirim gelince yenilenir (canlıda denenmedi). Kalan: aynı onayı bekleyen başka bir yetkili karar verince, diğerinin listesi yenilenmeden değişmez.
+11. **Kurulum listesi** (§14.2): işe giriş tarihi doğrulaması, çalışma takvimi ve ilk akış adımları eklendi (2026-12-25, canlıda görülmedi). Listeyi bitirmiş firmalarda yeni adımlar yeniden görünür; "kurulum yarım" hatırlatma otomasyonu onları da sayar. Sektöre göre departman önerisi §8.4 şablonlarıyla birlikte ele alınır.
+12. **Resmi tatiller** (§2): HQ'da "Resmi tatiller" ekranı yapıldı (2026-12-25, canlıda görülmedi). Kalan (kullanıcı): 2028 ve sonrasının günleri resmî duyurudan girilecek; yalnızca 2026 ve 2027 yüklü.
+13. **Kalite** (§22.4): panelin ilk yüklemesi küçültüldü (ana paket sıkıştırılmış 741 KB yerine 530 KB, 2026-12-25); bu gruptaki yeni tablo ve fonksiyonlar firma ayrımı testleriyle gözden geçirildi. Kalan: kayıt, giriş ve onay için tarayıcıda çalışan uçtan uca testler (Playwright paketi için onay bekliyor); RLS testlerinin yerel ortama taşınması; desteklenen tarayıcı listesi; performans hedefleri; pilot öncesi bütün sistem için bağımsız güvenlik gözden geçirmesi.
 14. **Veri ihlali prosedürü** (§22.2): yazıldı 2026-12-25 (`docs/veri-ihlali-proseduru.md`, HQ şablonu "Veri ihlali bildirimi"). Kalan: avukat onayı; yedek ve teknik sorumlunun yazılı görevlendirilmesi (kullanıcı); bir kez tatbikat.
 15. **Çoklu dil altyapısı** (§2): ilk yabancı müşteriye kadar ertelendi (karar 2026-12-25). Metinler doğrudan Türkçe yazılır.
 16. **Spechy sesli destek hattı** (§18, §19): bekliyor, teklif gelmedi ve anlaşma yok (2026-12-25).

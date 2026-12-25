@@ -410,6 +410,20 @@ export function DepartmentsDialog({
   const [parentId, setParentId] = useState(NONE);
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  // The sector's list from HQ; the general one when the firm named no sector.
+  const [suggested, setSuggested] = useState<readonly string[]>(COMMON_DEPARTMENTS);
+  useEffect(() => {
+    void supabase
+      .from("tenant_profiles")
+      .select("sector")
+      .eq("tenant_id", tenantId)
+      .then(async ({ data }) => {
+        const sector = data?.[0]?.sector;
+        if (!sector) return;
+        const list = await supabase.from("sector_departments").select("names").eq("sector", sector);
+        if (list.data?.[0]) setSuggested(list.data[0].names);
+      });
+  }, [tenantId]);
   /** Made by a first try whose departments failed; the second try must not make another one. */
   const madeOrg = useRef<string>(undefined);
   useEffect(() => {
@@ -425,7 +439,7 @@ export function DepartmentsDialog({
 
   const same = (a: string, b: string) =>
     a.toLocaleLowerCase("tr-TR") === b.toLocaleLowerCase("tr-TR");
-  const offered = COMMON_DEPARTMENTS.filter((d) => !existing.some((e) => same(d, e.name)));
+  const offered = suggested.filter((d) => !existing.some((e) => same(d, e.name)));
 
   /** The list with what is typed; false when the typed name cannot be used. */
   function withOwn(): string[] | false {

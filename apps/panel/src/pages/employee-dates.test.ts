@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { cardDates, seniority, upcoming } from "./employee-dates";
+import { cardDates, seniority, age, upcoming } from "./employee-dates";
 import type { Form } from "./employee-form";
 
 const today = "2026-12-25";
@@ -56,4 +56,9 @@ it("ignores the end date of a contract that is no longer fixed-term", () => {
 
 it("has no anniversary on the first day", () => {
   expect(cardDates(form({ hire_date: today }), today)).toEqual([]);
+});
+
+it("counts age in full years", () => {
+  expect(age("1990-12-25", "2026-12-24")).toBe(35);
+  expect(age("1990-12-25", "2026-12-25")).toBe(36);
 });

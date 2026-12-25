@@ -16,7 +16,7 @@ import {
   cn,
   type AnimatedIcon,
 } from "@motivera/ui";
-import { templateFeature } from "@motivera/shared";
+import { offeredTemplate, templateFeature } from "@motivera/shared";
 import {
   CalendarDays,
   CreditCard,
@@ -188,16 +188,22 @@ function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: stri
   >([]);
   const [tpl, setTpl] = useState("none");
   useEffect(() => {
-    void supabase
-      .from("flow_templates")
-      .select("key,name,summary,policy_template_key")
-      .order("sort")
-      .then(({ data }) =>
-        setTemplates(
-          (data ?? []).filter((t) => panel.features.has(templateFeature(t.policy_template_key))),
+    void Promise.all([
+      supabase
+        .from("flow_templates")
+        .select("key,name,summary,policy_template_key,hidden,sectors")
+        .order("sort"),
+      supabase.from("tenant_profiles").select("sector").eq("tenant_id", panel.tenantId),
+    ]).then(([{ data }, profile]) =>
+      setTemplates(
+        (data ?? []).filter(
+          (t) =>
+            panel.features.has(templateFeature(t.policy_template_key)) &&
+            offeredTemplate(t, profile.data?.[0]?.sector),
         ),
-      );
-  }, [panel.features]);
+      ),
+    );
+  }, [panel.features, panel.tenantId]);
   async function create() {
     if (tpl !== "none") {
       setBusy(true);

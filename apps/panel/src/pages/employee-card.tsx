@@ -98,6 +98,7 @@ import {
   toForm,
   validate,
   cardPayload,
+  customShown,
 } from "./employee-form";
 import { avatarUrls } from "./employees";
 import { loadOrg } from "./organization";
@@ -1380,7 +1381,12 @@ export function EmployeeCardView({
               )}
               {showDocuments && (
                 <TabsContent value={DOCUMENTS_TAB}>
-                  <DocumentsSection panel={panel} employeeId={employee.id} name={name} />
+                  <DocumentsSection
+                    panel={panel}
+                    employeeId={employee.id}
+                    name={name}
+                    fields={(data.org.fileFields ?? []).filter((x) => customShown(x, ctx))}
+                  />
                 </TabsContent>
               )}
               {showLeave && (
