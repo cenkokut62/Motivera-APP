@@ -13,7 +13,7 @@ Kimlik,Çocuk Sayısı,cocuk_sayisi,Sayı,Hayır,İK,"Çalışan, İK",Evet,,
 İletişim,Dahili Numara,dahili,Metin,Hayır,Herkes,İK,Hayır,,
 İletişim,Kişisel E-posta,kisisel_eposta,E-posta,Hayır,İK,Çalışan,Hayır,,İşten çıkış sonrası iletişim
 İletişim,Ev Adresi,adres,Uzun metin,Hayır,İK,"Çalışan, İK",Hayır,,
-İletişim,İl / İlçe,il_ilce,Liste,Hayır,İK,"Çalışan, İK",Evet,,"Servis, lokasyon bazlı duyurular"
+İletişim,İl / İlçe / Mahalle,il_ilce_mahalle,Liste,Hayır,İK,"Çalışan, İK",Evet,,"Servis, lokasyon bazlı duyurular"
 Organizasyon,Firma,firma,İlişki,Evet,Herkes,Sistem,Evet,,X Holding
 Organizasyon,Organizasyon,organizasyon,İlişki,Evet,Herkes,İK,Evet,,A / B / C
 Organizasyon,Lokasyon / Şube,lokasyon,İlişki,Evet,Herkes,İK,Evet,,"İstanbul Merkez, Ankara Şube"
@@ -29,7 +29,7 @@ Organizasyon,Yönetici mi?,yonetici_mi,Evet/Hayır (otomatik),—,İK,Sistem,Eve
 İstihdam,Grup İçi Kıdem Başlangıcı,grup_kidem,Tarih,Hayır,İK,İK,Evet,,Holding içi transferlerde kıdem devri
 İstihdam,Sözleşme Tipi,sozlesme_tipi,Liste,Evet,"İK, Yönetici",İK,Evet,,Belirsiz / Belirli / Kısmi / Stajyer / Danışman
 İstihdam,Sözleşme Bitiş Tarihi,sozlesme_bitis,Tarih,Koşullu,İK,İK,Evet,,Belirli süreli ise zorunlu. Bitişe 30 gün kala hatırlatma akışı
-İstihdam,Deneme Süresi Bitişi,deneme_bitis,Tarih,Hayır,"İK, Yönetici",İK,Evet,,Varsayılan işe giriş + 2 ay
+İstihdam,Deneme Süresi Bitişi,deneme_bitis,Tarih,Hayır,"İK, Yönetici",İK,Evet,,İşe giriş + firmanın belirlediği süre (varsayılan 2 ay)
 İstihdam,Çalışma Şekli,calisma_sekli,Liste,Evet,Herkes,İK,Evet,,Ofis / Hibrit / Uzaktan / Saha
 İstihdam,Çalışma Takvimi / Vardiya Grubu,takvim,İlişki,Evet,"İK, Yönetici",İK,Evet,,"Hafta içi 09-18, Cumartesi yarım gün vb."
 İstihdam,Personel Durumu,durum,Liste,Evet,"İK, Yönetici",İK / Sistem,Evet,,Aktif / İzinde / Askıda / Ayrılış sürecinde / Ayrıldı

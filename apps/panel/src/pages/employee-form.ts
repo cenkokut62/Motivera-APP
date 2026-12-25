@@ -1,5 +1,5 @@
 import { SGK_LEAVE_REASONS } from "@motivera/shared";
-import type { BadgeTone } from "@motivera/ui";
+import { type BadgeTone, COUNTRIES } from "@motivera/ui";
 import type { CardRoles } from "./card-roles";
 import type { CustomField, OrgData } from "./organization";
 import type { Certificate, Language } from "./skills-section";
@@ -58,11 +58,13 @@ export const PERSONAL_KEYS = [
   "children_count",
   "city",
   "district",
+  "neighborhood",
   "address",
   "sgk_no",
   "retired",
   "military_status",
   "school",
+  "school_department",
   "emergency_name",
   "emergency_relation",
   "emergency_phone",
@@ -103,6 +105,8 @@ export const EDUCATION = {
   master: "Yüksek lisans",
   doctorate: "Doktora",
 };
+/** Universities are listed; for these levels the firm's own earlier entries are suggested. */
+const UP_TO_HIGH_SCHOOL = ["primary", "secondary", "high_school"];
 export const RELATION = {
   spouse: "Eşi",
   parent: "Annesi / babası",
@@ -186,11 +190,18 @@ export interface Ctx {
   data: CardData;
   isNew: boolean;
 }
+/** One list: `parent` narrows it ("İstanbul", "İstanbul/Kadıköy"). "school" are the firm's own high schools. */
+export interface Lookup {
+  list: "province" | "district" | "neighborhood" | "university" | "school";
+  parent: string;
+}
 export interface Spec {
   key: Key;
   label: string;
   /** multi: several of `options` (stored as an array). */
-  kind?: "date" | "email" | "phone" | "select" | "number" | "multi";
+  kind?: "date" | "email" | "phone" | "select" | "number" | "multi" | "country" | "lookup";
+  /** lookup: the list to pick from (lib/lists), or what to choose first. Text outside the list stays allowed. */
+  lookup?: (c: Ctx) => Lookup | { first: string };
   options?: (c: Ctx) => [string, string][];
   /** Label of the empty choice; a select without it always needs a value. */
   none?: (c: Ctx) => string;
@@ -403,7 +414,13 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
         options: () => list(GENDER),
         none: () => "Belirtilmedi",
       },
-      { key: "nationality", label: "Uyruk", max: 2, hint: "Ülke kodu. Örnek: TR" },
+      {
+        key: "nationality",
+        label: "Uyruk",
+        kind: "country",
+        options: () => COUNTRIES,
+        none: () => "Belirtilmedi",
+      },
       {
         key: "marital_status",
         label: "Medeni durum",
@@ -412,9 +429,37 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
         none: () => "Belirtilmedi",
       },
       { key: "children_count", label: "Çocuk sayısı", kind: "number" },
-      { key: "city", label: "İl", max: 100 },
-      { key: "district", label: "İlçe", max: 100 },
-      { key: "address", label: "Adres", max: 500, wide: true },
+    ],
+  },
+  {
+    title: "Adres",
+    fields: [
+      {
+        key: "city",
+        label: "İl",
+        kind: "lookup",
+        max: 100,
+        lookup: () => ({ list: "province", parent: "" }),
+      },
+      {
+        key: "district",
+        label: "İlçe",
+        kind: "lookup",
+        max: 100,
+        lookup: ({ form }) =>
+          form.city ? { list: "district", parent: form.city } : { first: "Önce il seçin" },
+      },
+      {
+        key: "neighborhood",
+        label: "Mahalle veya köy",
+        kind: "lookup",
+        max: 100,
+        lookup: ({ form }) =>
+          form.city && form.district
+            ? { list: "neighborhood", parent: `${form.city}/${form.district}` }
+            : { first: "Önce ilçe seçin" },
+      },
+      { key: "address", label: "Cadde, sokak ve kapı no", max: 500, wide: true },
     ],
   },
   {
@@ -434,6 +479,7 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
         kind: "select",
         options: () => list(MILITARY),
         none: () => "Belirtilmedi",
+        show: (c) => c.form.gender !== "female",
       },
       {
         key: "licence_expiry_date",
@@ -460,7 +506,17 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
         options: () => list(EDUCATION),
         none: () => "Belirtilmedi",
       },
-      { key: "school", label: "Okul ve bölüm", max: 200, wide: true },
+      {
+        key: "school",
+        label: "Okul",
+        kind: "lookup",
+        max: 200,
+        lookup: ({ form }) => ({
+          list: UP_TO_HIGH_SCHOOL.includes(form.education_level) ? "school" : "university",
+          parent: "",
+        }),
+      },
+      { key: "school_department", label: "Bölüm", max: 200 },
       { key: "osh_training_date", label: "Son İSG eğitimi", kind: "date" },
     ],
   },
@@ -547,6 +603,67 @@ export function toForm(d: CardData): Form {
   return f;
 }
 
+/** "P2M" as [2, "M"]. */
+export function parsePeriod(period: string | null | undefined): [number, "M" | "D"] | null {
+  const m = /^P(\d+)([MD])$/.exec(period ?? "");
+  return m ? [Number(m[1]), m[2] as "M" | "D"] : null;
+}
+export function periodLabel(period: string | null | undefined) {
+  const p = parsePeriod(period);
+  return p && `${p[0]} ${p[1] === "M" ? "ay" : "gün"}`;
+}
+
+/** Hire date plus the firm's probation period; a month end stays a month end (31 December + 2 months: 28 February). */
+export function probationEnd(hireDate: string, period: string | null | undefined): string {
+  const p = parsePeriod(period);
+  const [y, m, d] = hireDate.split("-").map(Number);
+  // A year being typed ("0002") is not a date yet.
+  if (!p || !y || y < 1900 || !m || !d) return "";
+  const end =
+    p[1] === "D"
+      ? new Date(Date.UTC(y, m - 1, d + p[0]))
+      : new Date(
+          Date.UTC(y, m - 1 + p[0], Math.min(d, new Date(Date.UTC(y, m + p[0], 0)).getUTCDate())),
+        );
+  return end.toISOString().slice(0, 10);
+}
+
+/** One field changed: what depended on the old value follows or empties. */
+export function changeField(f: Form, k: Key, v: string, { data, isNew }: Omit<Ctx, "form">): Form {
+  const next = { ...f, [k]: v };
+  // A new position may be in another organization: its own location no longer fits.
+  if (k === "position_id") next.location_id = "";
+  if (k === "gender" && v === "female") next.military_status = "";
+  if (k === "city" && v !== f.city) next.district = next.neighborhood = "";
+  if (k === "district" && v !== f.district) next.neighborhood = "";
+  if (k === "hire_date") {
+    const period = data.org.probationPeriod;
+    const saved = data.employee;
+    // An old card without a probation end is not given one by a corrected hire date. Judged by the saved card:
+    // while a year is typed ("0002") the form's own end date is empty for a moment.
+    const follows =
+      isNew ||
+      (saved?.probation_end_date &&
+        saved.probation_end_date === probationEnd(saved.hire_date as string, period));
+    // A date set by hand stays.
+    if (
+      follows &&
+      (!f.probation_end_date || f.probation_end_date === probationEnd(f.hire_date, period))
+    )
+      next.probation_end_date = probationEnd(v, period);
+  }
+  return next;
+}
+
+/**
+ * The form after the card was read again (someone else saved, a setting changed): fields the viewer has
+ * changed and not saved keep their value.
+ */
+export function mergeForm(now: Form, before: Form, fresh: Form): Form {
+  const kept = Object.entries(now).filter(([k, v]) => k in fresh && v !== before[k as Key]);
+  return { ...fresh, ...Object.fromEntries(kept) };
+}
+
 /** The database value of a form field: null when empty, else typed by the field. */
 export function fieldValue(k: Key, raw: string | undefined, spec?: Spec) {
   const v = (raw ?? "").trim();
@@ -627,10 +744,18 @@ export const CARD_TABS: { id: string; label: string; sections: string[] }[] = [
   { id: "organizasyon", label: "Organizasyon", sections: ["Organizasyon"] },
   { id: "istihdam", label: "İstihdam", sections: ["İstihdam"] },
   { id: "iletisim", label: "İletişim", sections: ["İletişim", "Acil durum"] },
-  { id: "kisisel", label: "Kişisel", sections: ["Kişisel bilgiler"] },
+  { id: "kisisel", label: "Kişisel", sections: ["Kişisel bilgiler", "Adres"] },
   { id: "yasal", label: "Yasal", sections: ["Yasal"] },
   { id: "egitim", label: "Eğitim", sections: ["Eğitim ve İSG"] },
   { id: "ek", label: "Ek alanlar", sections: [CUSTOM_SECTION] },
+];
+
+/** Steps of the new-card form: what is required comes in the first two, a review follows the last. */
+export const NEW_STEPS: typeof CARD_TABS = [
+  { id: "kimlik", label: "Kimlik ve iletişim", sections: ["Kimlik", "İletişim"] },
+  { id: "is", label: "Pozisyon ve iş", sections: ["Organizasyon", "İstihdam"] },
+  { id: "kisisel", label: "Kişisel", sections: ["Kişisel bilgiler", "Adres", "Acil durum"] },
+  { id: "egitim", label: "Eğitim ve yasal", sections: ["Eğitim ve İSG", "Yasal", CUSTOM_SECTION] },
 ];
 
 export interface CardGroup {
@@ -641,14 +766,20 @@ export interface CardGroup {
 }
 
 /** Tabs with their visible fields; a tab with nothing visible is left out. */
-export function cardGroups(visible: (k: Key) => boolean, sections = SECTIONS): CardGroup[] {
-  return CARD_TABS.map((t) => {
-    const own = sections
-      .filter((s) => t.sections.includes(s.title))
-      .map((s) => ({ ...s, fields: s.fields.filter((x) => visible(x.key)) }))
-      .filter((s) => s.fields.length);
-    return { id: t.id, label: t.label, sections: own, fields: own.flatMap((s) => s.fields) };
-  }).filter((g) => g.sections.length);
+export function cardGroups(
+  visible: (k: Key) => boolean,
+  sections = SECTIONS,
+  tabs = CARD_TABS,
+): CardGroup[] {
+  return tabs
+    .map((t) => {
+      const own = t.sections
+        .flatMap((title) => sections.filter((s) => s.title === title))
+        .map((s) => ({ ...s, fields: s.fields.filter((x) => visible(x.key)) }))
+        .filter((s) => s.fields.length);
+      return { id: t.id, label: t.label, sections: own, fields: own.flatMap((s) => s.fields) };
+    })
+    .filter((g) => g.sections.length);
 }
 
 /** Index of the first tab holding an error, or -1. */

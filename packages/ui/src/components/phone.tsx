@@ -9,11 +9,12 @@ import {
   parsePhoneNumberFromString,
 } from "libphonenumber-js/min";
 import TR_FLAG from "country-flag-icons/string/3x2/TR";
-import { Check, ChevronDown, Search } from "../icons";
+import { ChevronDown } from "../icons";
 import { type ComponentProps, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "../lib";
 import { Input } from "./input";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
+import { SearchList, SearchSelect } from "./search-select";
 
 // Stored and sent as E.164 (+905321234567): the form SMS and Supabase Auth need.
 // Shown as the national number without the trunk 0, grouped: 532 123 45 67.
@@ -38,6 +39,49 @@ function Flag({ country, flags }: { country: string; flags: FlagSet | null }) {
 
 const regionNames = new Intl.DisplayNames(["tr"], { type: "region" });
 const countryName = (c: string) => regionNames.of(c) ?? c;
+const turkeyFirst = (a: { code: string; name: string }, b: { code: string; name: string }) =>
+  a.code === "TR" ? -1 : b.code === "TR" ? 1 : a.name.localeCompare(b.name, "tr");
+
+/** Every country by its ISO 3166-1 code and Turkish name, Türkiye first. */
+export const COUNTRIES: [string, string][] = getCountries()
+  // Ascension and Tristan da Cunha have a dial code but are parts of Saint Helena, not countries.
+  .filter((c) => c !== "AC" && c !== "TA")
+  .map((c) => ({ code: c, name: countryName(c) }))
+  .sort(turkeyFirst)
+  .map((c) => [c.code, c.name]);
+
+/** Country by flag, name and code; `value` is the ISO code. */
+export function CountrySelect(
+  props: Omit<
+    ComponentProps<typeof SearchSelect>,
+    "options" | "label" | "onOpen" | "searchPlaceholder"
+  >,
+) {
+  const [flags, setFlags] = useState<FlagSet | null>(flagCache);
+  const load = () => !flags && void loadFlags().then(setFlags);
+  useEffect(() => {
+    if (props.value && props.value !== "TR") load();
+  }, [props.value]);
+  const options = useMemo(
+    () =>
+      COUNTRIES.map(([code, name]) => ({
+        value: code,
+        label: name,
+        detail: code,
+        icon: <Flag country={code} flags={flags} />,
+      })),
+    [flags],
+  );
+  return (
+    <SearchSelect
+      {...props}
+      label="Ülkeler"
+      searchPlaceholder="Ülke veya kod ara"
+      options={options}
+      onOpen={load}
+    />
+  );
+}
 
 /** "+905321234567" -> "+90 532 123 45 67"; anything unparsable is returned as is. */
 export function formatPhone(e164: string | null | undefined) {
@@ -167,27 +211,13 @@ function CountryPicker({
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const [find, setFind] = useState("");
-  const all = useMemo(() => {
-    const list = (countries ?? getCountries()).map((c) => ({
-      code: c,
-      name: countryName(c),
-      dial: `+${getCountryCallingCode(c)}`,
-    }));
-    list.sort((a, b) =>
-      a.code === "TR" ? -1 : b.code === "TR" ? 1 : a.name.localeCompare(b.name, "tr"),
-    );
-    return list;
-  }, [countries]);
-  const q = find.trim().toLocaleLowerCase("tr-TR");
-  const shown = q
-    ? all.filter(
-        (c) =>
-          c.name.toLocaleLowerCase("tr-TR").includes(q) ||
-          c.dial.includes(q) ||
-          c.code.toLowerCase() === q,
-      )
-    : all;
+  const all = useMemo(
+    () =>
+      (countries ?? getCountries())
+        .map((c) => ({ code: c, name: countryName(c), dial: `+${getCountryCallingCode(c)}` }))
+        .sort(turkeyFirst),
+    [countries],
+  );
   const single = all.length === 1;
 
   const trigger = (
@@ -214,49 +244,25 @@ function CountryPicker({
       onOpenChange={(o) => {
         setOpen(o);
         if (o) onOpen();
-        else setFind("");
       }}
     >
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent className="w-72 p-0">
-        <div className="relative border-b border-border">
-          <Search
-            aria-hidden
-            className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-foreground-muted"
-          />
-          <input
-            autoFocus
-            aria-label="Ülke ara"
-            placeholder="Ülke veya kod ara"
-            value={find}
-            onChange={(e) => setFind(e.target.value)}
-            className="h-10 w-full bg-transparent pr-3 pl-9 text-sm outline-none placeholder:text-foreground-muted"
-          />
-        </div>
-        <ul role="listbox" aria-label="Ülkeler" className="max-h-72 overflow-y-auto p-1">
-          {shown.length === 0 && (
-            <li className="px-2.5 py-3 text-sm text-foreground-muted">Sonuç yok</li>
-          )}
-          {shown.map((c) => (
-            <li key={c.code} role="option" aria-selected={c.code === value}>
-              <button
-                type="button"
-                onClick={() => {
-                  onChange(c.code);
-                  setOpen(false);
-                }}
-                className="flex h-9 w-full items-center gap-2.5 rounded-[8px] px-2.5 text-left text-sm hover:bg-surface-muted focus-visible:bg-surface-muted"
-              >
-                <Flag country={c.code} flags={flags} />
-                <span className="flex-1 truncate">{c.name}</span>
-                <span className="font-mono text-xs text-foreground-muted tabular-nums">
-                  {c.dial}
-                </span>
-                {c.code === value && <Check className="size-4 text-primary" />}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <SearchList
+          label="Ülkeler"
+          placeholder="Ülke veya kod ara"
+          options={all.map((c) => ({
+            value: c.code,
+            label: c.name,
+            detail: c.dial,
+            icon: <Flag country={c.code} flags={flags} />,
+          }))}
+          value={value}
+          onPick={(c) => {
+            onChange(c as CountryCode);
+            setOpen(false);
+          }}
+        />
       </PopoverContent>
     </Popover>
   );

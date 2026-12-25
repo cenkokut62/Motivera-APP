@@ -428,10 +428,12 @@ export function EmployeesView({
             ? {
                 column: f.key,
                 title: f.label,
-                options: [...(labels.get(f.key)?.values() ?? [])].map((l) => ({
-                  value: l,
-                  label: l,
-                })),
+                options: [...(labels.get(f.key)?.entries() ?? [])]
+                  // Of 245 countries only those somebody has.
+                  .filter(
+                    ([v]) => f.spec.kind !== "country" || rows?.some((r) => r.fields[f.key] === v),
+                  )
+                  .map(([, l]) => ({ value: l, label: l })),
               }
             : { column: f.key, title: f.label, type: f.type },
         ),

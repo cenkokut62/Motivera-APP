@@ -3,12 +3,14 @@ import {
   Alert,
   Badge,
   Block,
+  Button,
   EmptyState,
   IconTile,
   OverviewSkeleton,
   Page,
   usePolled,
   Rows,
+  toast,
 } from "@motivera/ui";
 import { Database, HardDrive, MailWarning, TimerReset } from "lucide-react";
 import {
@@ -16,15 +18,16 @@ import {
   CircleCheck,
   CircleX,
   Clock,
+  List,
   Paperclip,
   TriangleAlert,
   Zap,
 } from "@motivera/ui/icons";
 import type { AnimatedIcon } from "@motivera/ui";
-import type { ReactNode } from "react";
+import { type ReactNode, useCallback, useState } from "react";
 import { Link } from "react-router";
 import { useHq } from "../lib/hq";
-import { supabase } from "../lib/supabase";
+import { bffPost, supabase } from "../lib/supabase";
 import { linkClass } from "../lib/ui";
 import { Facts } from "./overview";
 
@@ -46,6 +49,7 @@ interface Worker extends Job {
     filesRemoved?: number | null;
     rateDays?: number | null;
     accounts?: { failed: number };
+    lists?: { failed: number } | null;
   } | null;
 }
 interface Stuck {
@@ -63,7 +67,15 @@ export interface Message extends Stuck {
 export interface Flow extends Stuck {
   flow: string;
 }
+interface RefList {
+  source: string;
+  checked: string | null;
+  updated: string | null;
+  items: number;
+  error: string | null;
+}
 interface System {
+  lists: RefList[] | null;
   jobs: CronJob[];
   workers: Worker[];
   failed_messages: Message[];
@@ -77,7 +89,7 @@ interface System {
 /** A job missing here shows its database name. */
 const JOBS: Record<string, string> = {
   outbox: "E-posta, SMS ve mobil bildirim gönderimi",
-  lifecycle: "Deneme hatırlatmaları, koltuk sayısı, dosya ve hesap silme, döviz kurları",
+  lifecycle: "Deneme hatırlatmaları, koltuk sayısı, dosya ve hesap silme, döviz kurları, listeler",
   "tenant-lifecycle": "Deneme bitişi ve hesap kilidi",
   "flow-tick": "Akış adımları",
   "flow-approval-tick": "Onay süreleri ve hatırlatmaları",
@@ -142,6 +154,7 @@ function workerProblem({ result: r }: Worker) {
     r.accounts?.failed ? `${r.accounts.failed} hesap silinemedi` : null,
     r.filesRemoved === null ? "dosyalar silinemedi" : null,
     r.rateDays === null ? "döviz kurları alınamadı" : null,
+    r.lists?.failed || r.lists === null ? "bir liste güncellenemedi" : null,
   ].filter(Boolean);
   return parts.length ? parts.join(", ") : null;
 }
@@ -152,7 +165,10 @@ const loadSystem = () => supabase.rpc("hq_system");
 export function SystemPage() {
   const hq = useHq();
   const allowed = hq.permissions.has("hq.system.view");
-  const { data, failed } = usePolled<System>(allowed ? loadSystem : null);
+  const [runs, setRuns] = useState(0);
+  // A list refreshed by hand asks for the page again.
+  const load = useCallback(() => loadSystem(), [runs]);
+  const { data, failed } = usePolled<System>(allowed ? load : null);
 
   const jobs = data && [
     ...data.workers.map((w) => ({
@@ -229,6 +245,7 @@ export function SystemPage() {
               </Block>
             )}
             <StuckLists data={data} />
+            {data.lists && <Lists lists={data.lists} onDone={() => setRuns((n) => n + 1)} />}
             <Block title="Depolama" icon={HardDrive}>
               <Facts
                 rows={[
@@ -241,6 +258,83 @@ export function SystemPage() {
         </div>
       )}
     </Page>
+  );
+}
+
+const LISTS: Record<string, string> = {
+  address: "İl, ilçe ve mahalleler",
+  university: "Üniversiteler",
+};
+const LIST_ERROR: Record<string, string> = {
+  too_short: "gelen liste eksik görünüyor",
+  incomplete: "gelen liste eksik görünüyor",
+};
+const countFmt = new Intl.NumberFormat("tr-TR");
+
+/** Lists the personnel card picks from; read again every month, or here at once. */
+function Lists({ lists, onDone }: { lists: RefList[]; onDone: () => void }) {
+  const [busy, setBusy] = useState<string | null>(null);
+  async function refresh(source: string) {
+    setBusy(source);
+    const { data } = await supabase.auth.getSession();
+    const { status } = await bffPost(
+      `/v1/hq/lists/${source}/refresh`,
+      {},
+      data.session?.access_token,
+    );
+    setBusy(null);
+    onDone();
+    if (status === 200) return toast.success("Liste güncellendi");
+    toast.error("Liste güncellenemedi", {
+      description:
+        status === 429
+          ? "Bir saat içinde en çok 6 kez güncellenebilir."
+          : "Eski liste kullanılmaya devam ediyor.",
+    });
+  }
+  return (
+    <Block
+      title="Listeler"
+      icon={List}
+      note="Personel kartındaki seçimler. Her ay kendiliğinden güncellenir."
+    >
+      <Rows>
+        {lists.map((l) => (
+          <li key={l.source} className="flex items-center gap-3 px-2.5 py-2.5 text-sm">
+            {l.error ? (
+              <IconTile icon={TriangleAlert} tone="warning" />
+            ) : l.updated ? (
+              <IconTile icon={CircleCheck} tone="success" />
+            ) : (
+              <IconTile icon={Clock} />
+            )}
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium">{LISTS[l.source] ?? l.source}</span>
+              <span className="block text-foreground-muted">
+                {l.updated
+                  ? `${countFmt.format(l.items)} kayıt, son güncelleme ${ago(l.updated)}`
+                  : "Henüz alınmadı"}
+              </span>
+              {l.error && (
+                <span className="block text-warning">
+                  Son deneme başarısız: {LIST_ERROR[l.error] ?? "kaynağa ulaşılamadı"}.
+                  {l.updated && " Eski liste kullanılıyor."}
+                </span>
+              )}
+            </span>
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={busy !== null}
+              aria-label={`${LISTS[l.source] ?? l.source}: güncelle`}
+              onClick={() => void refresh(l.source)}
+            >
+              {busy === l.source ? "Güncelleniyor…" : "Güncelle"}
+            </Button>
+          </li>
+        ))}
+      </Rows>
+    </Block>
   );
 }
 

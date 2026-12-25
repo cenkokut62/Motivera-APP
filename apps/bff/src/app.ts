@@ -7,6 +7,8 @@ import { type AuthBackend, authRoutes, tenantPublicRoutes } from "./routes/auth"
 import type { Polar } from "./polar";
 import { type BillingBackend, billingRoutes, polarWebhookRoutes } from "./routes/billing";
 import type { refreshRates } from "./exchange-rates";
+import { refreshLists } from "./reference-lists";
+import { hqListRoutes } from "./routes/hq-lists";
 import { type LifecycleBackend, cronRoutes } from "./routes/cron";
 import { type HqBillingBackend, hqBillingRoutes } from "./routes/hq-billing";
 import { type PlansBackend, hqPlansRoutes } from "./routes/hq-plans";
@@ -40,6 +42,7 @@ export interface AppDeps {
   polarWebhookSecret?: string;
   lifecycle?: LifecycleBackend | null;
   updateRates?: typeof refreshRates;
+  updateLists?: typeof refreshLists;
   outbox?: OutboxBackend | null;
   approvalLinks?: ApprovalLinkBackend | null;
   apiUrl?: string;
@@ -149,6 +152,15 @@ export function createApp(deps: AppDeps) {
       deps.hqPermission ?? null,
     ),
   );
+  app.route(
+    "/v1/hq",
+    hqListRoutes(
+      deps.hqPermission ?? null,
+      deps.lifecycle ?? null,
+      deps.updateLists ?? refreshLists,
+      deps.now,
+    ),
+  );
   app.route("/v1/hq", hqSmsRoutes(deps.hqPermission ?? null, deps.sendSms, deps.now));
   app.route(
     "/v1/hq",
@@ -174,6 +186,7 @@ export function createApp(deps: AppDeps) {
       deps.polar ?? null,
       deps.updateRates,
       deps.sendSms,
+      deps.updateLists,
     ),
   );
   app.route(
