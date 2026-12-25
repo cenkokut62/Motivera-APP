@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(16);
+select plan(23);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000008a0', 'org-owner-a@example.invalid'),
@@ -56,6 +56,28 @@ select throws_ok($$delete from public.organizations$$, 'P0001', 'Firmanın son o
 select throws_ok($$update public.departments set organization_id = organization_id$$, '42501', null,
   'departments are not moved between organizations');
 
+-- Departments under departments.
+insert into public.departments (organization_id, parent_department_id, name)
+select organization_id, id, 'Bayi Kanalı' from public.departments where name = 'Satış';
+insert into public.departments (organization_id, parent_department_id, name)
+select organization_id, id, 'Ege Bayileri' from public.departments where name = 'Bayi Kanalı';
+select results_eq($$select p.name from public.departments d join public.departments p on p.id = d.parent_department_id
+  where d.name = 'Ege Bayileri'$$, $$values ('Bayi Kanalı')$$, 'a department sits under another');
+select throws_ok($$update public.departments set parent_department_id = (select id from public.departments where name = 'Ege Bayileri')
+  where name = 'Satış'$$, 'P0001', 'Departman kendi altındaki bir departmana bağlanamaz', 'no department cycles');
+select throws_ok($$update public.departments set parent_department_id = id where name = 'Satış'$$, null, null,
+  'a department is not under itself');
+select throws_ok($$delete from public.departments where name = 'Bayi Kanalı'$$, '23503', null,
+  'a department with departments under it cannot be deleted');
+insert into public.organizations (tenant_id, name)
+select id, 'Anadolu Lojistik' from public.tenants where slug = 'org-test-a';
+insert into public.departments (organization_id, name) select id, 'Depo' from public.organizations where name = 'Anadolu Lojistik';
+select throws_ok($$update public.departments set parent_department_id = (select id from public.departments where name = 'Satış')
+  where name = 'Depo'$$, '23503', null, 'the parent is in the same organization');
+update public.departments set parent_department_id = null where name = 'Ege Bayileri';
+select results_eq($$select parent_department_id from public.departments where name = 'Ege Bayileri'$$, $$values (null::uuid)$$,
+  'and can move back to the top');
+
 -- Owner B sees nothing of A and cannot attach to it.
 select set_config('t.dept_a', (select id::text from public.departments where name = 'Satış'), true);
 select set_config('t.pos_a', (select id::text from public.positions where name = 'Satış Müdürü'), true);
@@ -67,6 +89,8 @@ select throws_ok($$insert into public.teams (department_id, name)
   values (current_setting('t.dept_a')::uuid, 'Sızma')$$, '42501', null,
   'cannot add a team to another tenant''s department');
 insert into public.departments (organization_id, name) select id, 'Yönetim' from public.organizations;
+select throws_ok($$update public.departments set parent_department_id = current_setting('t.dept_a')::uuid$$, '23503', null,
+  'cannot sit under a department of another tenant');
 select throws_ok($$insert into public.positions (department_id, parent_position_id, name)
   select id, current_setting('t.pos_a')::uuid, 'Genel Müdür' from public.departments where name = 'Yönetim'$$,
   '23503', null, 'cannot report to a position in another tenant');

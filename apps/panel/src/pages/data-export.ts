@@ -206,6 +206,7 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
     [
       ["organization", "Organizasyon"],
       ["department", "Bölüm"],
+      ["parent", "Bağlı olduğu bölüm"],
       ["manager", "Yönetici"],
     ],
   ],

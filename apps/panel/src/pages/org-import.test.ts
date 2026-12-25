@@ -82,6 +82,38 @@ describe("org structure import", () => {
     expect(plan.departments).toEqual([]);
   });
 
+  it("puts new departments under existing or new ones, in any order", () => {
+    const head = ["Departman", "Üst departman", "Pozisyon"];
+    const { rows, plan } = parseOrgSheet(
+      [
+        head,
+        ["Bayi", "", "Bayi Sorumlusu"],
+        ["Bayi", "Satış", ""],
+        ["Satış", "yönetim", ""],
+        ["Yönetim", "Satış", "Asistan"],
+        ["Depo", "Depo", ""],
+        ["Bayi", "Yönetim", ""],
+        ["Filo", "Lojistik", ""],
+        ["Garaj", "Filo", ""],
+      ],
+      org,
+    );
+    expect(rows.map((r) => r.errors[0] ?? "")).toEqual([
+      "",
+      "",
+      "",
+      "Bu departman zaten var: üst departmanını şemadan değiştirin",
+      "Departman kendi altında olamaz",
+      "Bu departman için dosyada iki farklı üst departman yazıyor",
+      "Üst departman bulunamadı",
+      "Üst departman bulunamadı",
+    ]);
+    const [dealer, sales] = plan.departments;
+    expect(plan.departments).toHaveLength(2);
+    expect(dealer!.parent).toEqual({ new: sales!.key });
+    expect(sales!.parent).toEqual({ id: "d1" });
+  });
+
   it("reports a missing department column", () => {
     expect(parseOrgSheet([["Pozisyon"], ["Muhasebe Uzmanı"]], org).missing).toEqual(["Departman"]);
   });

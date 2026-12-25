@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OrgData } from "../organization";
-import { layoutOrg, locationCode, staffing } from "./layout";
+import { layoutDepartments, layoutOrg, locationCode, staffing } from "./layout";
 
 const pos = (
   id: string,
@@ -87,6 +87,39 @@ describe("layoutOrg", () => {
     };
     const ids = layoutOrg(cyclic, "o1").nodes.map((n) => n.id);
     expect(ids).toEqual(expect.arrayContaining(["a", "b"]));
+  });
+});
+
+describe("layoutDepartments", () => {
+  const d = (id: string, parent_department_id: string | null = null, organization_id = "o1") => ({
+    id,
+    name: id,
+    organization_id,
+    parent_department_id,
+  });
+  const at = (departments: OrgData["departments"]) => {
+    const { nodes, edges } = layoutDepartments({ ...data, departments }, "o1");
+    return { edges, node: (id: string) => nodes.find((n) => n.id === id)! };
+  };
+
+  it("hangs departments from the company and from each other", () => {
+    const { node, edges } = at([d("a"), d("b", "a"), d("c", "a"), d("e"), d("x", null, "o2")]);
+    expect(edges.map((e) => e.id)).toEqual(["o1->a", "a->b", "a->c", "o1->e"]);
+    expect(node("a").x).toBeGreaterThan(node("o1").x);
+    expect(node("b").x).toBeGreaterThan(node("a").x);
+    expect(node("b").y).toBe(node("a").y);
+    expect(node("x")).toBeUndefined();
+  });
+
+  it("never puts two cards on the same place", () => {
+    const { node } = at([d("a"), d("b", "a"), d("c", "b"), d("d", "a"), d("e"), d("f")]);
+    const spots = ["o1", "a", "b", "c", "d", "e", "f"].map((id) => `${node(id).x}:${node(id).y}`);
+    expect(new Set(spots).size).toBe(spots.length);
+  });
+
+  it("still shows departments in a cycle", () => {
+    const { node } = at([d("a", "b"), d("b", "a")]);
+    expect(node("a") && node("b")).toBeTruthy();
   });
 });
 

@@ -144,6 +144,46 @@ export function layoutOrg(data: OrgData, organizationId: string) {
   return { nodes, edges };
 }
 
+const TREE_W = 256;
+export const TREE_H = 88;
+const TREE_X = 52;
+const TREE_Y = 16;
+
+/**
+ * Departments under each other, left to right: the company first, then each department level with its
+ * first one below. Many departments side by side stay readable this way, the page scrolls down.
+ */
+export function layoutDepartments(data: OrgData, organizationId: string) {
+  const departments = data.departments
+    .filter((d) => d.organization_id === organizationId)
+    .sort(byName);
+  const known = new Set(departments.map((d) => d.id));
+  const nodes = [{ id: organizationId, x: 0, y: 0, width: TREE_W, height: TREE_H }];
+  const edges: { id: string; source: string; target: string }[] = [];
+  const placed = new Set<string>();
+  let row = 0;
+  const place = (d: (typeof departments)[number], parent: string, level: number) => {
+    if (placed.has(d.id)) return;
+    placed.add(d.id);
+    nodes.push({
+      id: d.id,
+      x: level * (TREE_W + TREE_X),
+      y: row * (TREE_H + TREE_Y),
+      width: TREE_W,
+      height: TREE_H,
+    });
+    edges.push({ id: `${parent}->${d.id}`, source: parent, target: d.id });
+    const start = row;
+    for (const c of departments) if (c.parent_department_id === d.id) place(c, d.id, level + 1);
+    if (row === start) row += 1;
+  };
+  for (const d of departments)
+    if (!d.parent_department_id || !known.has(d.parent_department_id)) place(d, organizationId, 1);
+  // What is left sits in a cycle the database should never hold; it still has to be seen.
+  for (const d of departments) place(d, organizationId, 1);
+  return { nodes, edges };
+}
+
 function card(p: Position, parentId: string, x: number, y: number, width: number): LaidNode {
   return {
     id: p.id,

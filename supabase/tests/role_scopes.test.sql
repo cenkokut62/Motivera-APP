@@ -75,15 +75,18 @@ select r.id, r.tenant_id, x.key from public.roles r
 join (values ('Personel okur', 'employees.view'), ('Ekip yöneticisi', 'employees.view'),
   ('Ekip yöneticisi', 'employees.edit'), ('Ekip yöneticisi', 'employees.payroll.view'),
   ('Rol okur', 'roles.view')) x (role, key) on x.role = r.name;
+-- Read as superuser, so every name is looked up inside the test's own companies.
 create temp table ids on commit drop as select
-  (select id from public.tenants where slug = 'rs-test-a') as ta,
-  (select id from public.organizations where name = 'Trakya Tekstil') as org_b,
-  (select id from public.organizations where name = 'Ege Depo') as org_depo,
-  (select id from public.locations where name = 'Aliağa Depo') as loc_depo,
-  (select id from public.departments where name = 'Satış') as dep_sales,
-  (select id from public.roles where name = 'Personel okur') as r_view,
-  (select id from public.roles where name = 'Ekip yöneticisi') as r_team,
-  (select id from public.roles where name = 'Rol okur') as r_roles;
+  a.id as ta,
+  (select id from public.organizations where name = 'Trakya Tekstil' and tenant_id = b.id) as org_b,
+  (select id from public.organizations where name = 'Ege Depo' and tenant_id = a.id) as org_depo,
+  (select id from public.locations where name = 'Aliağa Depo' and tenant_id = a.id) as loc_depo,
+  (select id from public.departments where name = 'Satış' and tenant_id = a.id) as dep_sales,
+  (select id from public.roles where name = 'Personel okur' and tenant_id = a.id) as r_view,
+  (select id from public.roles where name = 'Ekip yöneticisi' and tenant_id = a.id) as r_team,
+  (select id from public.roles where name = 'Rol okur' and tenant_id = a.id) as r_roles
+from public.tenants a, public.tenants b
+where a.slug = 'rs-test-a' and b.slug = 'rs-test-b';
 grant select on ids to public;
 create function pg_temp.assign(p_role uuid, p_type public.role_scope, p_scope uuid) returns void
 language sql as $$
