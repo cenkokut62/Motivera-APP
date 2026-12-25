@@ -47,6 +47,7 @@ import type { FormDef } from "./form-model";
 import { NodeForm, StepName } from "./node-forms";
 import { stepIcon } from "./step-icons";
 import { TestDialog } from "./test-dialog";
+import { TriggerPanel } from "./trigger-panel";
 
 /** What can be added, in the order people think of it. */
 const ADDABLE: [NodeType, string][] = [
@@ -70,6 +71,7 @@ export function FlowEditorPage() {
   const [def, setDef] = useState<FlowDef>(STARTER);
   const [saved, setSaved] = useState<string>(JSON.stringify(STARTER));
   const [published, setPublished] = useState<number | null>(null);
+  const [liveKind, setLiveKind] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [error, setError] = useState<string>();
@@ -98,6 +100,7 @@ export function FlowEditorPage() {
       setPolicyId(f.data.policy_id);
       const pub = v.data.find((x) => x.status === "published");
       setPublished(pub?.version ?? null);
+      setLiveKind(pub ? ((pub.definition as unknown as FlowDef).trigger?.kind ?? "form") : null);
       let draft = v.data.find((x) => x.status === "draft");
       if (!draft && canEdit) {
         // Editing a published flow starts from a draft copy of it (doc §8.4).
@@ -139,6 +142,9 @@ export function FlowEditorPage() {
   const names = useMemo(() => namesOf(def, policy?.rules ?? [], lookups), [def, policy, lookups]);
   const titles = useMemo(() => titlesOf(def, lookups), [def, lookups]);
   const form = def.form as FormDef | undefined;
+  /** A request flow needs its form; the others have none. */
+  const requested = !def.trigger;
+  const needsForm = requested && !form;
   const problems = useMemo((): Problem[] => {
     const list = problemsOf(def, names, titles);
     if (!policyId && codesIn(def).size > 0)
@@ -156,7 +162,7 @@ export function FlowEditorPage() {
   const broken = useMemo(() => new Set(problems.map((p) => p.at)), [problems]);
 
   function show(p: Problem) {
-    if (p.at === "form") setFormOpen(true);
+    if (p.at === "form" && requested) setFormOpen(true);
     else setSelected(p.at === "policy" ? null : p.at);
   }
 
@@ -204,6 +210,7 @@ export function FlowEditorPage() {
       else {
         toast.success(`Akış yayınlandı (sürüm ${data})`);
         setPublished(data);
+        setLiveKind(def.trigger?.kind ?? "form");
         // The published version is frozen; the next edit opens a fresh draft.
         setVersionId(undefined);
       }
@@ -263,10 +270,12 @@ export function FlowEditorPage() {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button variant="secondary" onClick={() => setFormOpen(true)}>
-              <ClipboardList />
-              Talep formu
-            </Button>
+            {requested && (
+              <Button variant="secondary" onClick={() => setFormOpen(true)}>
+                <ClipboardList />
+                Talep formu
+              </Button>
+            )}
             <Button variant="secondary" onClick={() => setTestOpen(true)}>
               <Eye />
               Dene
@@ -353,7 +362,7 @@ export function FlowEditorPage() {
                       className="self-start"
                       onClick={() => setDef({ ...def, start: selected })}
                     >
-                      Talep bu adımdan başlasın
+                      Akış bu adımdan başlasın
                     </Button>
                   )}
                 </div>
@@ -363,14 +372,14 @@ export function FlowEditorPage() {
             <>
               <div className="flex items-center gap-3">
                 <IconTile
-                  icon={problems.length || !form ? TriangleAlert : CircleCheck}
-                  tone={problems.length || !form ? "warning" : "success"}
+                  icon={problems.length || needsForm ? TriangleAlert : CircleCheck}
+                  tone={problems.length || needsForm ? "warning" : "success"}
                   size="md"
                 />
                 <h2 className="font-heading text-base leading-snug font-semibold">
                   {problems.length
                     ? `${problems.length} eksik var`
-                    : form
+                    : !needsForm
                       ? "Akış yayına hazır"
                       : "Talep formu boş"}
                 </h2>
@@ -395,7 +404,15 @@ export function FlowEditorPage() {
                   {lost} adıma giden yol yok; bu adımlar hiç çalışmaz.
                 </p>
               )}
-              {!form && (
+              <TriggerPanel
+                flowId={flowId!}
+                def={def}
+                onDef={setDef}
+                people={lookups.people}
+                published={liveKind}
+                canEdit={canEdit}
+              />
+              {needsForm && (
                 <div className="flex flex-col items-start gap-3">
                   <p className="text-sm text-foreground-muted">
                     Form eklenmeden çalışanlar bu akıştan talep açamaz.
@@ -468,8 +485,10 @@ export function FlowEditorPage() {
         illustration="flow"
         title="Akış yayınlansın mı?"
         points={[
-          "Yeni talepler bu sürümle başlar.",
-          "Süren talepler başladıkları sürümle devam eder.",
+          requested
+            ? "Yeni talepler bu sürümle başlar."
+            : "Akış bundan sonra kendi koşulunda bu sürümle başlar.",
+          "Süren çalışmalar başladıkları sürümle devam eder.",
           "Önceki yayın arşive alınır.",
         ]}
         confirmLabel="Yayınla"

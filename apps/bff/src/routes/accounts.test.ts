@@ -277,6 +277,20 @@ describe("POST /v1/tenants/:slug/employees/import", () => {
     expect(backend.deleteUser).toHaveBeenCalledTimes(1);
   });
 
+  it("marks imported rows so they do not count as new hires, and only imports", async () => {
+    const createCard = vi.fn(async () => ({ id: CARD }));
+    const { app } = setup({ createCard });
+    await importRows(app, [{ ...card, employee: { ...card.employee } }]);
+    await post(
+      app,
+      "/v1/tenants/kaya-tekstil/employees",
+      { ...card, employee: { ...card.employee, imported: true } },
+      "at",
+    );
+    const sent = createCard.mock.calls.map((c) => JSON.stringify(c).includes('"imported":true'));
+    expect(sent).toEqual([true, false]);
+  });
+
   it("takes 1 to 25 rows and only from a caller who may open cards", async () => {
     const { app } = setup();
     expect((await importRows(app, [])).status).toBe(400);

@@ -71,7 +71,7 @@ interface TextData {
 
 /** Lock-screen text per notification kind: the firm's flow name at most, never a person or a form value. */
 const TEXT: Record<string, (flow: string, d: TextData) => [string, string]> = {
-  approval_requested: (f) => ["Onayınızı bekleyen talep", f],
+  approval_requested: (f) => ["Onayınız bekleniyor", f],
   approval_reminder: (f) => ["Onay süreniz dolmak üzere", f],
   approval_escalated: (f) => [
     "Onay size devredildi",
@@ -87,10 +87,14 @@ const TEXT: Record<string, (flow: string, d: TextData) => [string, string]> = {
   ],
   rules_rejected: (f) => ["Talebiniz reddedildi", `${f}: şartlar sağlanmadı`],
   // The firm's own words may hold personal data: they are read in the app, not on the lock screen.
-  flow_message: (f, d) => [
-    d.own === false ? "Bir taleple ilgili mesaj var" : "Talebinizle ilgili mesaj var",
-    `${f}: mesajı uygulamada okuyun`,
-  ],
+  // No flow name: a flow the person did not start, so nothing about a request.
+  flow_message: (f, d) =>
+    f
+      ? [
+          d.own === false ? "Bir taleple ilgili mesaj var" : "Talebinizle ilgili mesaj var",
+          `${f}: mesajı uygulamada okuyun`,
+        ]
+      : ["Yeni mesajınız var", "Mesajı uygulamada okuyun"],
   request_completed: (f) => ["Talebiniz tamamlandı", f],
   request_withdrawn: (f) => ["Onayınızı bekleyen talep geri çekildi", f],
   // Who it is stays out of the lock screen.

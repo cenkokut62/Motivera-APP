@@ -436,6 +436,16 @@ Kapatılan cihazda oturum yenileme hata verir; uygulama giriş ekranına döner.
 
 HQ bir IP adresini ya da numarayı engelleyebilir. Giriş uçları o zaman `429 { "error": "rate_limited" }` döner; kod isteme uçları her zamanki gibi `200` döner ama SMS gitmez. Uygulamada değişiklik gerekmez. Firma engeli, kilitli firma gibi görünür.
 
+## Kendiliğinden ve elle başlayan akışlar (2026-12-25)
+
+Akışlar artık talep dışında da başlar (yeni çalışan, durum değişikliği, kart tarihi, yetkilinin elle başlatması). Mobilde yeni ekran gerekmez.
+
+- Bu çalışmalar `my_requests` içinde **dönmez** ve çalışanın kendisine sonuç bildirimi gitmez. `request_flows` onları listelemez (formları yoktur).
+- Onaylayıcıya her zamanki gibi onay düşer; talep alanları boş olabilir. Boş form verisi hata sayılmamalı.
+- Mesaj adımı çalışanın kendisine gönderildiyse bildirimin `run_id` değeri boştur ve `flow_name` yoktur: başlık ve metin gösterilir, bir talebe bağlanmaz. **Mobilde düzeltilecek:** `flow_name` yokken başlığa "(Talep)" eklenmesin.
+- Onay push başlığı "Onayınız bekleniyor" oldu (her onay bir çalışanın talebi değil). Uygulama içi metinlerde de "talep" varsayılmaması önerilir.
+- `request_timeline` içinde `started` olayının `detail.trigger` değeri `form`, `manual`, `hired`, `status` ya da `date` olur. `form` dışındakilerde "Talep gönderildi" yazılmaz: `manual` için "Akışı elle başlatan: {actor_name}", diğerleri için "Akış kendiliğinden başladı".
+
 ## Web paneli girişi (mobili etkilemez)
 
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. 2026-12-22'den beri giriş ortaktır: `login` ve `recover` gövdesinde `slug` yoktur, `login` yanıtında `tenant` yoktur; firma girişten sonra bulunur. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama e-postasındaki bağlantı `panel.motivera.app/{slug}/dogrula`, şifre sıfırlama e-postasındaki bağlantı `panel.motivera.app/sifre-yenile` sayfasına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.

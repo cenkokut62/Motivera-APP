@@ -18,8 +18,42 @@ export interface FlowDef {
   start: string | null;
   nodes: Record<string, FlowNode>;
   form?: unknown;
+  /** What starts it; missing = the request form. */
+  trigger?: Trigger;
   /** Canvas positions and the names people gave (node id or value ref → name); ignored by the engine. */
   editor?: { positions: Record<string, { x: number; y: number }>; names?: Record<string, string> };
+}
+
+export type Trigger =
+  | { kind: "manual" | "hired" }
+  | { kind: "status"; status: string }
+  | { kind: "date"; field: string; offset_days: number };
+
+export const TRIGGER_LABEL: Record<Trigger["kind"] | "form", string> = {
+  form: "Çalışan talep açınca",
+  manual: "Yetkili elle başlatınca",
+  hired: "Yeni çalışan eklenince",
+  status: "Çalışanın durumu değişince",
+  date: "Karttaki bir tarihe göre",
+};
+
+export const DATE_FIELDS: [string, string][] = [
+  ["contract_end_date", "Sözleşme bitişi"],
+  ["probation_end_date", "Deneme süresi bitişi"],
+  ["hire_date", "İşe giriş"],
+];
+
+/** The definition with another way of starting; a request form goes with requests only. */
+export function withTrigger(def: FlowDef, kind: Trigger["kind"] | "form"): FlowDef {
+  const rest = omit(def, "trigger") as FlowDef;
+  if (kind === "form") return rest;
+  const trigger: Trigger =
+    kind === "status"
+      ? { kind, status: "leaving" }
+      : kind === "date"
+        ? { kind, field: "contract_end_date", offset_days: -30 }
+        : { kind };
+  return { ...(omit(rest, "form") as FlowDef), trigger };
 }
 
 /** What a flow without a version starts from: the manager decides, and both ends are there. */

@@ -417,28 +417,28 @@ Aboneliği başlatın: {{billingUrl}}
 Bu e-postayı firmanın sahibi olduğunuz için aldınız. Sorunuz varsa hello@motivera.app adresine yazın.`,
   } satisfies EmailTemplate<"tenantName" | "queueDate" | "billingUrl">,
   approval_requested: {
-    name: "Onay bekleyen talep",
+    name: "Onay bekliyor",
     description: "Bir talep onaylayıcının kararını beklerken, onaylayıcıya gider (flow motoru).",
     placeholders: {
       recipientName: { label: "Alıcının adı", example: "Selin" },
       flowName: { label: "Talep türü", example: "Avans talebi" },
-      subjectName: { label: "Talep eden", example: "Burak Yıldız" },
+      subjectName: { label: "İlgili çalışan", example: "Burak Yıldız" },
       actionUrl: {
         label: "Açılacak sayfa (onay sayfası)",
         example: "https://panel.motivera.app/kaya-tekstil/onaylar",
       },
     },
-    subject: "Onayınızı bekleyen talep: {{flowName}}",
-    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Onayınızı bekleyen bir talep var</td></tr>
-        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, {{subjectName}} adlı çalışanın "{{flowName}}" talebi kararınızı bekliyor.</td></tr>
+    subject: "Onayınız bekleniyor: {{flowName}}",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Onayınız bekleniyor</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, {{subjectName}} için "{{flowName}}" kararınızı bekliyor.</td></tr>
         <tr><td style="padding:24px 32px 32px">
-          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Talebi aç</a>
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Aç</a>
         </td></tr>`),
-    text: `Onayınızı bekleyen bir talep var
+    text: `Onayınız bekleniyor
 
-Merhaba {{recipientName}}, {{subjectName}} adlı çalışanın "{{flowName}}" talebi kararınızı bekliyor.
+Merhaba {{recipientName}}, {{subjectName}} için "{{flowName}}" kararınızı bekliyor.
 
-Talebi aç: {{actionUrl}}`,
+Aç: {{actionUrl}}`,
   } satisfies EmailTemplate<"recipientName" | "flowName" | "subjectName" | "actionUrl">,
   approval_reminder: {
     name: "Onay hatırlatması",
@@ -446,23 +446,23 @@ Talebi aç: {{actionUrl}}`,
     placeholders: {
       recipientName: { label: "Alıcının adı", example: "Selin" },
       flowName: { label: "Talep türü", example: "Avans talebi" },
-      subjectName: { label: "Talep eden", example: "Burak Yıldız" },
+      subjectName: { label: "İlgili çalışan", example: "Burak Yıldız" },
       actionUrl: {
         label: "Açılacak sayfa (onay sayfası)",
         example: "https://panel.motivera.app/kaya-tekstil/onaylar",
       },
     },
-    subject: "Hatırlatma: {{flowName}} talebi bekliyor",
-    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Talep için süre doluyor</td></tr>
-        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, {{subjectName}} adlı çalışanın "{{flowName}}" talebi için yanıt süresi doluyor.</td></tr>
+    subject: "Hatırlatma: {{flowName}} kararınızı bekliyor",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Karar süresi doluyor</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, {{subjectName}} için "{{flowName}}" yanıt süresi doluyor.</td></tr>
         <tr><td style="padding:24px 32px 32px">
-          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Talebi aç</a>
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Aç</a>
         </td></tr>`),
-    text: `Talep için süre doluyor
+    text: `Karar süresi doluyor
 
-Merhaba {{recipientName}}, {{subjectName}} adlı çalışanın "{{flowName}}" talebi için yanıt süresi doluyor.
+Merhaba {{recipientName}}, {{subjectName}} için "{{flowName}}" yanıt süresi doluyor.
 
-Talebi aç: {{actionUrl}}`,
+Aç: {{actionUrl}}`,
   } satisfies EmailTemplate<"recipientName" | "flowName" | "subjectName" | "actionUrl">,
   flow_failed: {
     name: "Akış durdu",
