@@ -35,7 +35,7 @@ interface Props {
   children?: ReactNode;
 }
 
-/** The canvas both structure charts are drawn on; same feel as the flow editor. */
+/** The canvas the structure chart is drawn on; same feel as the flow editor. */
 export function ChartCanvas(props: Props) {
   return (
     <ReactFlowProvider>

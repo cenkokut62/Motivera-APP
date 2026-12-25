@@ -27,7 +27,6 @@ import {
   MapPin,
   PencilLine,
   Plus,
-  Route,
   Trash2,
   Upload,
   UserRound,
@@ -39,7 +38,6 @@ import { supabase } from "../lib/supabase";
 import { CardListsDialog } from "./card-lists";
 import { OrgBuilder } from "./org-builder";
 import { DepartmentTree } from "./org-chart/department-tree";
-import { OrgChart } from "./org-chart/org-chart";
 import {
   DepartmentsDialog,
   type NameEdit,
@@ -392,9 +390,6 @@ export function OrganizationView({
               <TabsTrigger value="departments" icon={<Layers />}>
                 Şema
               </TabsTrigger>
-              <TabsTrigger value="positions" icon={<Route />}>
-                Kim kime bağlı
-              </TabsTrigger>
               <TabsTrigger value="locations" icon={<MapPin />}>
                 Lokasyonlar
               </TabsTrigger>
@@ -439,27 +434,8 @@ export function OrganizationView({
                   canEdit={canEdit}
                   selected={here || null}
                   onSelect={(id) => setSelected(id ? { kind: "department", id } : null)}
-                  onSaved={panel.refresh}
-                />
-              </TabsContent>
-              <TabsContent value="positions" className="mt-0">
-                <OrgChart
-                  data={data}
-                  organizationId={org.id}
-                  canEdit={canEdit}
-                  selected={
-                    selected && (selected.kind === "department" ? `d:${selected.id}` : selected.id)
-                  }
-                  onSelect={(id) =>
-                    setSelected(
-                      id
-                        ? id.startsWith("d:")
-                          ? { kind: "department", id: id.slice(2) }
-                          : { kind: "position", id }
-                        : null,
-                    )
-                  }
-                  onAddPosition={(departmentId) => setAddingPosition({ departmentId })}
+                  selectedPosition={selected?.kind === "position" ? selected.id : null}
+                  onSelectPosition={(id) => setSelected({ kind: "position", id })}
                   onSaved={panel.refresh}
                 />
               </TabsContent>

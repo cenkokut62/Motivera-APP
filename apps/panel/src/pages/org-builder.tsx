@@ -774,9 +774,12 @@ function QuickAdd({
       className="flex w-full flex-wrap items-center gap-2"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (!name.trim() || busy) return;
+        const value = name.trim();
+        if (!value || busy) return;
         setBusy(true);
-        if (await onAdd(name.trim())) setName("");
+        // Cleared first: the next name can be typed while this one is being saved.
+        setName("");
+        if (!(await onAdd(value))) setName((typed) => typed || value);
         setBusy(false);
       }}
     >
