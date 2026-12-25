@@ -1,0 +1,3 @@
+module.exports=[52518,a=>{"use strict";var b=a.i(43645);a.n(b)},91475,(a,b,c)=>{"use strict";b.exports=a.r(22214).vendored["react-rsc"].ReactServerDOMTurbopackServer},43645,(a,b,c)=>{let{createClientModuleProxy:d}=a.r(91475);a.n(d("[project]/node_modules/.pnpm/next@16.5.1_@opentelemetry+api@1.10.0_@playwright+test@1.66.1_@types+node@22.20.8_react_6fc3496614538df16a1a026257e48e65/node_modules/next/dist/client/components/builtin/global-error.js"))},18878,function(a){a.n(a.i(52518))}];
+
+//# sourceMappingURL=134f_next_dist_0hd8ha9kb_4_-._.js.map
