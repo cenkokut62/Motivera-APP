@@ -1,3 +1,4 @@
+import { leadPosition } from "../org-health";
 import type { OrgData } from "../organization";
 
 type Position = OrgData["positions"][number];
@@ -19,19 +20,18 @@ export interface RoleRow {
   position: Position;
   /** How far under the department's own top role, for the indent. */
   depth: number;
-  /** Who it reports to, only when the tree does not already say so. */
-  reportsTo?: string;
+  /** Who it reports to, only when the tree does not already say so; null = to nobody. */
+  reportsTo?: string | null;
+  team?: string;
 }
 
 /** The roles of one department: the manager's first, then each with the ones under it. */
 export function departmentRows(data: OrgData, departmentId: string): RoleRow[] {
   const all = new Map(data.positions.map((p) => [p.id, p]));
   const departments = new Map(data.departments.map((d) => [d.id, d]));
-  const above = new Set<string>();
-  for (let d = departments.get(departmentId); d && !above.has(d.id);) {
-    above.add(d.id);
-    d = departments.get(d.parent_department_id ?? "");
-  }
+  // Where the tree says the department's own top roles report: the lead of the department above.
+  const parent = departments.get(departmentId)?.parent_department_id;
+  const lead = parent ? leadPosition(data, parent) : undefined;
   const own = data.positions.filter((p) => p.department_id === departmentId).sort(byName);
   const inside = new Set(own.map((p) => p.id));
   const head = data.people.find((p) => p.id === departments.get(departmentId)?.manager_employee_id);
@@ -47,8 +47,10 @@ export function departmentRows(data: OrgData, departmentId: string): RoleRow[] {
     rows.push({
       position: p,
       depth,
-      // Approvals follow this line, not the tree: say it when it leads somewhere else.
-      reportsTo: boss && !above.has(boss.department_id) ? boss.name : undefined,
+      team: data.teams.find((t) => t.id === p.team_id)?.name,
+      // Approvals follow this line, not the tree: say it when it leads somewhere else or nowhere.
+      // Indented rows already sit under their boss.
+      reportsTo: depth ? undefined : boss ? (boss === lead ? undefined : boss.name) : lead && null,
     });
     for (const c of own) if (c.parent_position_id === p.id) add(c, depth + 1);
   };

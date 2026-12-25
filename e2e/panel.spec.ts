@@ -110,6 +110,8 @@ test("an empty firm builds its structure from nothing and sees it as one chart",
   await sales.getByRole("button", { name: "Görev ekle" }).click();
   for (const name of ["Satış Müdürü", "Satış Temsilcisi"]) {
     await sales.getByLabel("Görev ekle").fill(name);
+    // Enabled once the previous one is saved; Enter before that keeps the text and does nothing.
+    await expect(sales.getByRole("button", { name: "Ekle", exact: true })).toBeEnabled();
     await sales.getByLabel("Görev ekle").press("Enter");
     await expect(sales.getByText(name).first()).toBeVisible();
   }

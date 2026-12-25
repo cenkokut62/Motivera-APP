@@ -103,6 +103,7 @@ describe("departmentRows", () => {
       { id: "top", name: "Yönetim", parent_department_id: null, manager_employee_id: null },
       { id: "s", name: "Satış", parent_department_id: "top", manager_employee_id: "e1" },
       { id: "f", name: "Finans", parent_department_id: "top", manager_employee_id: null },
+      { id: "k", name: "Saha", parent_department_id: "s", manager_employee_id: null },
     ],
     positions: [
       { id: "gm", name: "Genel Müdür", department_id: "top", parent_position_id: null },
@@ -110,7 +111,10 @@ describe("departmentRows", () => {
       { id: "m", name: "Müdür", department_id: "s", parent_position_id: "gm" },
       { id: "x", name: "Analist", department_id: "s", parent_position_id: "fm" },
       { id: "fm", name: "Finans Müdürü", department_id: "f", parent_position_id: "gm" },
+      { id: "z", name: "Bağsız", department_id: "f", parent_position_id: null },
+      { id: "k", name: "Temsilci", department_id: "k", parent_position_id: "gm", team_id: "t" },
     ],
+    teams: [{ id: "t", name: "Saha Ekibi", department_id: "k" }],
     people: [{ id: "e1", name: "Selin Koç", position_id: "m" }],
   } as unknown as OrgData;
 
@@ -119,6 +123,18 @@ describe("departmentRows", () => {
       ["m", 0, undefined],
       ["a", 1, undefined],
       ["x", 0, "Finans Müdürü"],
+    ]);
+  });
+
+  it("names a skipped level and a missing line, and keeps the team", () => {
+    // Saha is under Satış, yet its role reports straight to the general manager.
+    expect(departmentRows(org, "k")[0]).toMatchObject({
+      reportsTo: "Genel Müdür",
+      team: "Saha Ekibi",
+    });
+    expect(departmentRows(org, "f").map((r) => [r.position.id, r.reportsTo])).toEqual([
+      ["z", null],
+      ["fm", undefined],
     ]);
   });
 });

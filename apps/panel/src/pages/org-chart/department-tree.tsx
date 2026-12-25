@@ -268,13 +268,17 @@ function Card({ data, selected }: NodeProps<CardNode>) {
   );
 }
 
-function Role({ position: p, depth, reportsTo }: RoleRow) {
+function Role({ position: p, depth, reportsTo, team }: RoleRow) {
   const { data: org, locationId, selectedPosition, onSelectPosition } = useContext(Ctx);
   const location = org.locations.find((l) => l.id === p.location_id);
   const people = org.people.filter((x) => x.position_id === p.id);
   const only = people.length === 1 ? people[0] : undefined;
   const staff = staffing(p.headcount, org.filled ? (org.filled[p.id] ?? 0) : null);
-  const line = [only ? only.name : staff.text, reportsTo && `${reportsTo} görevine bağlı`]
+  const line = [
+    team,
+    only ? only.name : staff.text,
+    reportsTo === null ? "Kimseye bağlı değil" : reportsTo && `${reportsTo} görevine bağlı`,
+  ]
     .filter(Boolean)
     .join(" · ");
   return (
