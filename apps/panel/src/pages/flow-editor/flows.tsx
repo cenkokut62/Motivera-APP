@@ -32,13 +32,22 @@ import { Link, useNavigate } from "react-router";
 import { usePanel } from "../../lib/panel";
 import { supabase } from "../../lib/supabase";
 import { own } from "../payroll-section";
+import { TRIGGER_LABEL } from "./flow-model";
 
 interface FlowRow {
   id: string;
   name: string;
   published: number | null;
   draft: boolean;
+  /** What starts the published version, when it is not a request. */
+  starts: string | null;
+  enabled: boolean;
 }
+
+const startsOn = (trigger: unknown) => {
+  const kind = (trigger as { kind?: keyof typeof TRIGGER_LABEL } | null)?.kind;
+  return kind && kind !== "form" ? TRIGGER_LABEL[kind] : null;
+};
 
 /** /:slug/akislar — the firm's flows (doc §8, PR F2.8a). */
 export function FlowsPage() {
@@ -50,10 +59,14 @@ export function FlowsPage() {
   const [removing, setRemoving] = useState<FlowRow>();
   const load = useCallback(async () => {
     const [f, v] = await Promise.all([
-      supabase.from("flows").select("id, name").eq("tenant_id", panel.tenantId).order("name"),
+      supabase
+        .from("flows")
+        .select("id, name, enabled")
+        .eq("tenant_id", panel.tenantId)
+        .order("name"),
       supabase
         .from("flow_versions")
-        .select("flow_id, status, version")
+        .select("flow_id, status, version, trigger:definition->trigger")
         .eq("tenant_id", panel.tenantId),
     ]);
     if (f.error || v.error) return setRows(null);
@@ -64,6 +77,10 @@ export function FlowsPage() {
         published:
           v.data.find((y) => y.flow_id === x.id && y.status === "published")?.version ?? null,
         draft: v.data.some((y) => y.flow_id === x.id && y.status === "draft"),
+        starts: startsOn(
+          v.data.find((y) => y.flow_id === x.id && y.status === "published")?.trigger,
+        ),
+        enabled: x.enabled,
       })),
     );
   }, [panel.tenantId]);
@@ -72,7 +89,7 @@ export function FlowsPage() {
   return (
     <Page
       title="Akışlar"
-      description="Bir talebin formu, şartları ve kimin onaylayacağı."
+      description="Neyin ne zaman başlayacağı, şartları ve kimin onaylayacağı."
       actions={
         canEdit && (
           <Button onClick={() => setAdding(true)}>
@@ -104,6 +121,8 @@ export function FlowsPage() {
                 </Link>
                 {r.published !== null && <Badge tone="success">Yayında: sürüm {r.published}</Badge>}
                 {r.draft && <Badge tone="warning">Taslak var</Badge>}
+                {r.starts && <Badge tone="neutral">{r.starts}</Badge>}
+                {r.starts && !r.enabled && <Badge tone="warning">Kapalı</Badge>}
                 {canEdit && (
                   <Button
                     variant="ghost"

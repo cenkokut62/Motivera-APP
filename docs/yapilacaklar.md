@@ -73,7 +73,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 
 | Sıra | İş | Madde | Büyüklük | Durum |
 |---|---|---|---|---|
-| 2 | Akış motoru: olaya ve zamana bağlı başlatma, bilgi iste, görev ata, kayıt güncelle, belge üret, webhook, alt akış | 3 | 5 PR | Hazır |
+| 2 | Akış motoru: bilgi iste, görev ata, kayıt güncelle, belge üret, webhook, alt akış | 3 | 4 PR | Hazır |
 | 3 | Avans modülünün tamamı | 4 | 3 PR | Hazır (2. sıradaki adımları kullanır) |
 | 4 | Personel kartı: tarihli geçmiş, akışta özel alanlar, sertifika dosyası, onaylı IBAN değişikliği | 6 | 3 PR | Hazır (IBAN 2. sıradan sonra) |
 | 5 | Anlık yenilenme, kurulum listesi ekleri, resmî tatil ekranı | 10, 11, 12 | 2 PR | Hazır |
@@ -97,7 +97,8 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
    - HQ kişisinin kaybolan doğrulama cihazını ekrandan sıfırlama (bugün yalnızca sunucudan).
    - Bakımı yapılan geçici e-posta listesi (açık karar 11).
 3. **Akış motorunun eksikleri** (§8.1, §8.2):
-   - Başlatma: zamana bağlı (ör. sözleşme bitişine 30 gün kala), olaya bağlı (yeni çalışan, durum değişikliği) ve elle. Bugün akış yalnızca talep formuyla başlar.
+   - Başlatma (zamana, olaya bağlı ve elle) yapıldı 2026-12-25; canlıda gerçek akışla ve tarayıcıda görülerek denenmedi. Tarih listesinde doğum günü ve yıllık tekrar yok; elle başlatma yalnızca akış editöründen.
+   - Yayınlanmış ve çalışmış bir akış silinemiyor ("Silinemedi"), silme penceresi ise geçmişin de silineceğini söylüyor (eskiden beri).
    - Adımlar: bilgi iste, görev ata, kayıt oluştur ya da güncelle, belge üret, webhook (imza ve iç ağ koruması dahil), alt akış, aralıklı tekrar, bir olay olana kadar bekle.
    - Süre dolunca belirli bir role gönderme; başkası adına talep açma.
    - Onay ekranlarında, talep geçmişinde ve akış editöründe kişi fotoğrafı.

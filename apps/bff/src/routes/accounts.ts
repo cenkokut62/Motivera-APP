@@ -245,6 +245,8 @@ export function accountsRoutes(
     if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
     if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
     const body = await c.req.json().catch(() => null);
+    // The import mark is this server's to set.
+    if (isObject(body) && isObject(body.employee)) delete body.employee.imported;
     const r = await createOne(ctx, body, true);
     return c.json(r.body, r.status);
   });
@@ -260,7 +262,14 @@ export function accountsRoutes(
     if (!rows || rows.length === 0 || rows.length > IMPORT)
       return c.json({ error: "validation" }, 400);
     const results: Created["body"][] = [];
-    for (const row of rows) results.push((await createOne(ctx, row, false)).body);
+    // Marked so that flows for new hires do not start for a whole imported staff.
+    for (const row of rows) {
+      const marked =
+        isObject(row) && isObject(row.employee)
+          ? { ...row, employee: { ...row.employee, imported: true } }
+          : row;
+      results.push((await createOne(ctx, marked, false)).body);
+    }
     return c.json({ results });
   });
 

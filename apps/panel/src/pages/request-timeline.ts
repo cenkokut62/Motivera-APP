@@ -7,6 +7,7 @@ export interface TimelineEvent {
     outcome?: string | null;
     status?: string;
     auto?: boolean;
+    trigger?: string;
   } | null;
 }
 
@@ -16,6 +17,8 @@ export function timelineText(e: TimelineEvent): string {
   const rules = (e.detail?.violations ?? []).map((v) => v.label).join(", ");
   switch (e.kind) {
     case "started":
+      if (e.detail?.trigger === "manual") return `Akışı elle başlatan: ${who || "yetkili"}`;
+      if (e.detail?.trigger && e.detail.trigger !== "form") return "Akış kendiliğinden başladı";
       return "Talep gönderildi";
     case "rules_passed":
       return "Yönetmelik şartları kontrol edildi, hepsi sağlandı";

@@ -10,6 +10,7 @@ import {
   removeNode,
   setLink,
   unreachable,
+  withTrigger,
 } from "./flow-model";
 
 const base: FlowDef = {
@@ -91,5 +92,15 @@ describe("flow model", () => {
     expect(pos.yes!.y).toBeGreaterThan(pos.a!.y);
     expect(pos.no!.x).toBeGreaterThan(pos.yes!.x);
     expect(Object.keys(pos)).toHaveLength(6);
+  });
+});
+
+describe("withTrigger", () => {
+  it("drops the request form for flows nobody requests, and the setting for requests", () => {
+    const def = { ...STARTER, form: { fields: [] } };
+    const dated = withTrigger(def, "date");
+    expect(dated.form).toBeUndefined();
+    expect(dated.trigger).toEqual({ kind: "date", field: "contract_end_date", offset_days: -30 });
+    expect(withTrigger(dated, "form").trigger).toBeUndefined();
   });
 });
