@@ -234,6 +234,11 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - **Masraf satırları:** yeni form alan tipi `expense_lines` (satır ekleme, fiş yükleme, kur gösterme) ve onay ekranında gösterimi. Eklenene kadar "Masraf talebi" telefondan açılamaz.
 - Yeni akış şablonları (mazeret izni, saat alanlarıyla; analık izni; ücretsiz izin) mevcut talep formuyla çalışır; ek iş yok, yalnızca denenmeli.
 
+## Arama ve inceleme siteleri (2026-12-25)
+- Search Console: doğrulama etiketi sitede; yayından sonra "Doğrula"ya basılacak ve `sitemap.xml` eklenecek.
+- G2/Capterra başvurusu satış açılınca; Trustpilot profili. Metinler ve adımlar `arama-ve-inceleme-siteleri.md` içinde.
+- Paylaşım görseli (og:image) eklenmedi.
+
 ## Sonraki modüller (karar dokümanı §20)
 - Zimmet tamamlandı: kalem, zimmet, teslim onayı, iade, kart sekmesi, ayrılan uyarısı, toplu ekleme (Excel, CSV ya da yapıştırma; önizlemede hatalı satırlar ayrılır, kalanlar tek istekte hep ya da hiç), kategori önerisi, QR etiket sayfası (A4 ya da etiket yazıcısı ölçüsünde), teslim tutanağı (yazdırma penceresinden PDF kaydedilir) ve onaylanan tutanağı Belgeler'e kaydetme. Kalanlar: QR yalnızca zimmet numarasını taşır (mobilde okutup kalemi açma yok), etiket basılacak kalemler seçilemiyor (hepsi basılır).
 - Evrak kütüphanesi ilk parça yapıldı. Bölüm, lokasyon ve kişi hedefleme yapıldı (canlıda; oturumlu panelde denenmedi). Firma verisi kopyasında evrakın kimlere gösterildiği yok. Kalanlar: arşivdeki dosyaların silinmesi (saklama süresi KVKK kararı), virüs taraması ve kota (kişi belgeleriyle ortak), DOCX desteği, sürüm karşılaştırma. Panelde evrak yazma editörü eklendi (2026-12-24); oturumlu panelde yayınlama ve metinden yeni sürüm denenmedi, editörde taslak saklama yok.
