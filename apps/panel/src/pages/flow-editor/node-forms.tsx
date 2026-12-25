@@ -19,7 +19,8 @@ import { CARD_FIELDS, CHANNEL, exitsOf, titlesOf } from "./flow-text";
 import {
   type AskField,
   type Lookups,
-  READ_FIELDS,
+  nameFor,
+  readFields,
   SOURCE_LABEL,
   dataKeys,
   freeKey,
@@ -397,18 +398,19 @@ function ReadForm({ def, id, names, lookups, n, set, onDef, node }: FormProps) {
   const free = (s: string) =>
     !lookups.closed.includes(s) &&
     (s !== "leave" || ranges.length > 0) &&
+    (s !== "custom" || Object.keys(readFields(lookups).custom!).length > 0) &&
     (s !== "expense" ||
       ((def.form as FormDef | undefined)?.fields ?? []).some((f) => f.type === "expense_lines"));
 
   function toggle(field: string, on: boolean) {
     const key = Object.keys(fields).find((k) => fields[k] === field);
-    if (on && !key) set({ fields: { ...fields, [freeKey(def, field)]: field } });
+    if (on && !key) set({ fields: { ...fields, [freeKey(def, nameFor(source, field))]: field } });
     if (!on && key) set({ fields: omit(fields, key) });
   }
   return (
     <>
       <div role="radiogroup" aria-label="Nereye bakılsın" className="grid grid-cols-2 gap-2">
-        {Object.keys(READ_FIELDS)
+        {Object.keys(readFields(lookups))
           .filter((s) => s === source || free(s))
           .map((s) => (
             <SourceCard
@@ -494,7 +496,7 @@ function ReadForm({ def, id, names, lookups, n, set, onDef, node }: FormProps) {
       )}
       <fieldset className="flex flex-col gap-1">
         <legend className="mb-1.5 text-sm font-medium">Alınacak bilgiler</legend>
-        {Object.entries(READ_FIELDS[source] ?? {}).map(([field, info]) => {
+        {Object.entries(readFields(lookups)[source] ?? {}).map(([field, info]) => {
           const key = Object.keys(fields).find((k) => fields[k] === field);
           const hourly = field === "hours" || field === "month_hours";
           if (!key && (info.hidden || hourly)) return null;
@@ -528,7 +530,12 @@ function ReadForm({ def, id, names, lookups, n, set, onDef, node }: FormProps) {
               : "Ay içindeki toplam hesaplanırken bu duruma uyan talepler toplanır."
           }
           value={n[open]}
-          step={{ def, id, names, lookups: { ...lookups, closed: Object.keys(READ_FIELDS) } }}
+          step={{
+            def,
+            id,
+            names,
+            lookups: { ...lookups, closed: Object.keys(readFields(lookups)) },
+          }}
           onClose={() => setOpen(null)}
           onSave={(x) => {
             set({ [open]: x });

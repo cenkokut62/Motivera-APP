@@ -31,8 +31,10 @@ export interface Lookups {
   endpoints?: Named[];
   /** Read sources the firm's package does not have. */
   closed: string[];
+  /** The firm's own card fields; absent where no lookups were loaded. */
+  custom?: CustomField[];
 }
-type ListKey = Exclude<keyof Lookups, "closed" | "flows" | "endpoints">;
+type ListKey = Exclude<keyof Lookups, "closed" | "flows" | "endpoints" | "custom">;
 export const NO_LOOKUPS: Lookups = {
   roles: [],
   positions: [],
@@ -41,6 +43,7 @@ export const NO_LOOKUPS: Lookups = {
   locations: [],
   organizations: [],
   closed: [],
+  custom: [],
 };
 
 export interface AskField {
@@ -61,6 +64,36 @@ interface FieldInfo {
   hidden?: boolean;
 }
 const opts = (o: Record<string, string>) => Object.entries(o);
+
+export interface CustomField {
+  id: string;
+  label: string;
+  kind: string;
+  options: string[] | null;
+}
+
+// A list with several answers ("multi") has no comparison in the engine yet.
+const CUSTOM_KIND: Record<string, ValueKind> = {
+  text: "text",
+  number: "number",
+  date: "date",
+  boolean: "bool",
+  select: "choice",
+  person: "choice",
+};
+
+/** The readable fields, the firm's own included. */
+export function readFields(lookups: Lookups): Record<string, Record<string, FieldInfo>> {
+  const own = (lookups.custom ?? []).flatMap((f): [string, FieldInfo][] => {
+    const kind = CUSTOM_KIND[f.kind];
+    if (!kind) return [];
+    const info: FieldInfo = { label: f.label, kind };
+    if (f.kind === "select") info.options = (f.options ?? []).map((o) => [o, o]);
+    if (f.kind === "person") info.from = "people";
+    return [[f.id, info]];
+  });
+  return { ...READ_FIELDS, custom: Object.fromEntries(own) };
+}
 
 // Mirrors private.flow_read_fields (database): the readable fields per source.
 export const READ_FIELDS: Record<string, Record<string, FieldInfo>> = {
@@ -145,9 +178,11 @@ export const SOURCE_LABEL: Record<string, string> = {
   leave: "İzin durumu",
   expense: "Masraf bütçesi",
   advance: "Açık avans",
+  custom: "Ek alanlar",
 };
 /** What a reading step is called on the canvas. */
 export const SOURCE_TITLE: Record<string, string> = {
+  custom: "Ek alanlara bak",
   employee: "Personel kartına bak",
   salary: "Maaşa bak",
   discipline: "Disiplin kayıtlarına bak",
@@ -248,7 +283,7 @@ export function formValues(form: FormDef | undefined, lookups: Lookups = NO_LOOK
 }
 
 function fieldValue(source: string, field: string, lookups: Lookups): Omit<FlowValue, "ref"> {
-  const f = READ_FIELDS[source]?.[field];
+  const f = readFields(lookups)[source]?.[field];
   return {
     label: f?.label ?? "Bilinmeyen bilgi",
     kind: f?.kind ?? "text",
@@ -394,20 +429,21 @@ export function isKnown(def: FlowDef, ref: string, user: string): boolean {
   return (producers(def).get(ref) ?? []).some((p) => stillThere(def, p.node, user));
 }
 
-const FACT = /^fact:(\w+)\.(\w+)(?::(\d+))?$/;
+const FACT = /^fact:(\w+)\.([\w-]+)(?::(\d+))?$/;
 const PERIODS: Record<string, number[]> = { discipline: [6, 12], runs: [30, 60, 365] };
 
 /** Facts the editor can collect by itself when a rule needs them. */
 export function facts(def: FlowDef, lookups: Lookups): FlowValue[] {
   const fields = (def.form as FormDef | undefined)?.fields ?? [];
-  const sources = Object.keys(READ_FIELDS).filter(
+  const fields_ = readFields(lookups);
+  const sources = Object.keys(fields_).filter(
     (s) =>
       (s !== "leave" || fields.some((f) => f.type === "date_range")) &&
       (s !== "expense" || fields.some((f) => f.type === "expense_lines")) &&
       !lookups.closed.includes(s),
   );
   return sources.flatMap((source) =>
-    Object.entries(READ_FIELDS[source]!).flatMap(([field, f]): FlowValue[] => {
+    Object.entries(fields_[source]!).flatMap(([field, f]): FlowValue[] => {
       if (f.hidden || field === "hours" || field === "month_hours") return [];
       const v = fieldValue(source, field, lookups);
       if (v.kind === "choice" && !v.options?.length) return [];
@@ -435,7 +471,7 @@ export function pickable(
     if (v.ref.startsWith("input.")) return !isRange(def, v.ref);
     if (!isKnown(def, v.ref, user) || v.ref === "vars.exception_reason") return false;
     const p = made.get(v.ref)?.[0];
-    return !p?.source || !READ_FIELDS[p.source]?.[p.field]?.hidden;
+    return !p?.source || !readFields(lookups)[p.source]?.[p.field]?.hidden;
   });
   const labels = new Set(known.map((v) => v.label));
   return [...known, ...facts(def, lookups).filter((f) => !labels.has(f.label))];
@@ -459,6 +495,9 @@ export function freeKey(def: FlowDef, base: string): string {
   for (let i = 2; ; i++) if (!taken.has(`${base}_${i}`)) return `${base}_${i}`;
 }
 
+/** The variable a read value gets; a field id is not a readable name. */
+export const nameFor = (source: string, field: string) => (source === "custom" ? "alan" : field);
+
 /** Makes sure a fact is collected before the step that needs it, and gives the value to read. */
 function collect(def: FlowDef, user: string, fact: string): { def: FlowDef; ref: string } {
   const [, source, field, n] = FACT.exec(fact) as unknown as [string, string, string, string?];
@@ -474,7 +513,7 @@ function collect(def: FlowDef, user: string, fact: string): { def: FlowDef; ref:
     const fields = (node.fields as Record<string, string>) ?? {};
     const have = Object.keys(fields).find((k) => fields[k] === field);
     if (have) return { def, ref: `${prefix}.${have}` };
-    const key = freeKey(def, field);
+    const key = freeKey(def, nameFor(source, field));
     return {
       def: {
         ...def,
@@ -484,7 +523,7 @@ function collect(def: FlowDef, user: string, fact: string): { def: FlowDef; ref:
     };
   }
   const id = newNodeId(def, "read");
-  const key = freeKey(def, field);
+  const key = freeKey(def, nameFor(source, field));
   const node: FlowNode = { type: "read", source, fields: { [key]: field }, next: user };
   if (n) node[period] = Number(n);
   if (source === "runs") node.outcome = "approved";
