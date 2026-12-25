@@ -68,6 +68,7 @@ export const PERMISSIONS = {
     label: "Eğitim ve sertifika kayıtlarını görüntüle",
   },
   "employees.training.edit": { module: "employees", label: "Eğitim ekle ve kayıtları düzenle" },
+  "surveys.manage": { module: "surveys", label: "Çalışan anketi aç, kapat ve sonuçlarını gör" },
   "announcements.manage": {
     module: "announcements",
     label: "Duyuruları yönet ve okundu raporunu gör",
@@ -114,6 +115,7 @@ export const MODULE_LABELS: Record<string, string> = {
   org: "Organizasyon",
   employees: "Personel",
   checklists: "Süreçler",
+  surveys: "Anket",
   announcements: "Duyurular",
   documents: "Evrak",
   assets: "Zimmet",

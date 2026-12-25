@@ -259,6 +259,16 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
     ],
   ],
   [
+    "surveys",
+    "anketler",
+    [
+      ["title", "Anket"],
+      ["opened_on", "Açıldı"],
+      ["closed_on", "Kapandı"],
+      ["results", "Toplu sonuç"],
+    ],
+  ],
+  [
     "positions",
     "pozisyonlar",
     [

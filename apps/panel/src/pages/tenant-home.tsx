@@ -32,6 +32,7 @@ import {
   FileClock,
   Gavel,
   GraduationCap,
+  MessageSquareText,
   OctagonAlert,
   Headphones,
   House,
@@ -149,6 +150,12 @@ const NAV: NavEntry[] = [
     icon: <GraduationCap />,
     permission: ["employees.training.view", "employees.training.edit"],
     group: "İnsan kaynakları",
+  },
+  {
+    to: "anketler",
+    label: FEATURE_PAGES.anketler.label,
+    icon: <MessageSquareText />,
+    group: "İletişim",
   },
   {
     to: "duyurular",

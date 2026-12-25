@@ -18,6 +18,7 @@ export type NotificationKind =
   | "advance_payment"
   | "chat_mention"
   | "training_expiring"
+  | "survey_open"
   | "quota_over"
   | "iban_requested"
   | "iban_decided"
@@ -169,6 +170,8 @@ export function describe(n: Pick<Notification, "kind" | "data">): {
         ? { title: what, to: "" }
         : { title: `${n.data.subject_name}, ${what}`, to: "egitimler" };
     }
+    case "survey_open":
+      return { title: `Anket açıldı: ${n.data.title}`, to: "anketler" };
     case "quota_over":
       return {
         title: `Paket sınırı aşıldı: ${n.data.items}`,
