@@ -390,6 +390,8 @@ Kod bilmeyen bir İK kullanıcısı, Avans yönetmeliğini ve akışını paneld
 
 ---
 
+**Duyuru eki, sohbet, yardım yazıları (karar 2026-12-25):** Duyuruya tek ek dosya eklenebilir (PDF, görsel, Word, Excel; en çok 10 MB); yöneticiler ve alıcılar açar, duyuruyla birlikte saklanır ve firma anonimleşince silinir. Sohbette üç tepki (Tamam, Bakıyorum, Tebrikler) ve "@Ad Soyad" ile anma vardır; anılan kişiye panel bildirimi gider, sessize aldıysa gitmez. Yardım yazılarını Motivera yazar, bütün firma yetkilileri okur; firma ve kişi verisi içermez.
+
 ## 10. Modüller
 
 Tüm modüller flow motoru üzerinde kurulur.

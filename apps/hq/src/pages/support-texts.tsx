@@ -5,7 +5,7 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 
-type Table = "support_auto_messages" | "support_reply_templates";
+type Table = "support_auto_messages" | "support_reply_templates" | "help_articles";
 
 /** The rows of one of the texts HQ manages for support, with who may do what. */
 export function useSupportTexts<T extends { id: string }>(

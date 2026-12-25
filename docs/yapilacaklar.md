@@ -29,10 +29,10 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 **2. Sıra: ekip içi sohbet** (yapıldı 2026-12-22)
 - Aynı firmanın panel kullanıcıları arasında (`panel.access`), gerçek zamanlı: birebir ve grup konuşması, okundu bilgisi, dosya ekleme, arama, bildirim. Mobil kapsam dışı.
 - Kararlar: saklama süresini firma seçer (seçmedikçe silinmez); Firma Sahibi içinde olmadığı konuşmayı okuyamaz.
-- Kalanlar: paneli kapalı olan kişiye haber gitmez (e-posta ya da push yok), çevrimiçi durumu, @anma, tepki, mobil sohbet. Arama dizinsizdir; çok mesajı olan firmada yavaşlarsa dizin eklenir.
+- Kalanlar: paneli kapalı olan kişiye haber gitmez (e-posta ya da push yok), çevrimiçi durumu, mobil sohbet. Arama dizinsizdir; çok mesajı olan firmada yavaşlarsa dizin eklenir.
 
 **3. Sıra: destek sistemi** (kullanıcı isteği 2026-12-22)
-1. Destek kaydı, otomatik atama, anlık yazışma, HQ'dan yönetilen otomatik mesajlar ve "/" ile seçilen şablon yanıtlar (yapıldı). Otomatik mesajlar konuya ya da mesai saatine göre ayrılmaz. Çözülen kaydın kendiliğinden kapanması ve HQ destek raporu da yapıldı (2026-12-24, rapor örnek veriyle gezildi; canlı oturumda denenmedi). Kalanlar: bilgi tabanı, mobil. Liste en çok 500 kayıt getirir (önce devam edenler, sonra en yeniler); buna yaklaşınca sayfalanır.
+1. Destek kaydı, otomatik atama, anlık yazışma, HQ'dan yönetilen otomatik mesajlar ve "/" ile seçilen şablon yanıtlar (yapıldı). Otomatik mesajlar konuya ya da mesai saatine göre ayrılmaz. Çözülen kaydın kendiliğinden kapanması ve HQ destek raporu da yapıldı (2026-12-24, rapor örnek veriyle gezildi; canlı oturumda denenmedi). Yardım yazıları HQ'dan yazılıyor (2026-12-25). Kalanlar: mobil. Liste en çok 500 kayıt getirir (önce devam edenler, sonra en yeniler); buna yaklaşınca sayfalanır.
 2. HQ'nun firma paneline girip müdahale etmesi (yapıldı; kurallar karar dokümanı §18). Destek kaydından "Erişim iste" ve "Panele gir", bütün firmaların girişlerinin tek listesi de yapıldı (2026-12-24, örnek veriyle gezildi; canlı oturumda denenmedi).
 
 **HQ Firmalar yol haritası** (2026-12-24; "karar" yazanlar başlamadan sorulur)
@@ -177,8 +177,8 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Mazeret izni gün sayıları örnek değerdir; firma kendi mevzuatını kontrol etmeli (şablonda not var).
 
 ## Duyuru
-- Ek dosya (zararlı yazılım taraması, saklama süresi kararı gerekir).
-- Ekip hedefleme (önce "ekip" tanımı gerekir).
+- Duyuru eki eklendi (2026-12-25, tek dosya). Zararlı yazılım taraması yok (sohbet ve belge dosyalarında da yok); saklama duyuruyla aynı. Arayüz tarayıcıda denenmedi.
+- Ekip seçimi kişi listesine kısayol olarak eklendi: kaydederken o anki üyeler yazılır, sonradan ekibe giren alıcı olmaz.
 - Anket: mobil ekranı mobil ekipte (mobil dokümanda yazılı). Panelde gerçek oturumla denenmedi. Firma verisi kopyasında anket ve oylar yok. İsimli oylama firmanın aydınlatma metnine eklenmeli mi, KVKK avukatına sorulacak.
 - Push'ta kapak görseli (herkese açık bir JPG adresi gerekir).
 - Duyuru listesinde `summary` (önizleme) panelde kullanılmıyor; mobil kullanıyor.

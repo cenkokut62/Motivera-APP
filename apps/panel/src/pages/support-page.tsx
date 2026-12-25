@@ -32,7 +32,7 @@ import {
   uploadSupportFile,
   useSupportState,
 } from "@motivera/ui/support";
-import { ArrowLeft, Paperclip, Plus, X, Headphones } from "@motivera/ui/icons";
+import { ArrowLeft, Paperclip, Plus, X, Headphones, MessageSquareText } from "@motivera/ui/icons";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { usePanel } from "../lib/panel";
@@ -94,6 +94,7 @@ export function SupportPage() {
               />
             </div>
           )}
+          <HelpArticles />
           <nav aria-label="Destek kayıtları" className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
             {failed && !tickets && (
               <Alert title="Destek kayıtları yüklenemedi" className="mx-1">
@@ -522,5 +523,57 @@ function NewTicketDialog({
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Motivera's how-to texts, above the tickets; nothing shows until there is one. */
+function HelpArticles() {
+  const [articles, setArticles] = useState<{ id: string; title: string; body: string }[]>([]);
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  useEffect(() => {
+    let live = true;
+    supabase
+      .from("help_articles")
+      .select("id, title, body")
+      .order("title")
+      .then(({ data }) => live && setArticles(data ?? []));
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (articles.length === 0) return null;
+  const q = query.trim();
+  const shown = articles.filter((a) => !q || matches(`${a.title} ${a.body}`, q));
+  return (
+    <div className="px-3 pb-3">
+      <Button variant="secondary" className="w-full" onClick={() => setOpen(true)}>
+        Yardım yazıları
+      </Button>
+      {open && (
+        <Dialog open onOpenChange={setOpen}>
+          <DialogContent icon={MessageSquareText} title="Yardım yazıları">
+            <Input
+              type="search"
+              aria-label="Yazılarda ara"
+              placeholder="Yazılarda ara"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <div className="flex max-h-[55dvh] flex-col divide-y divide-border overflow-y-auto">
+              {shown.length === 0 && (
+                <p className="py-3 text-sm text-foreground-muted">Eşleşen yazı yok.</p>
+              )}
+              {shown.map((a) => (
+                <details key={a.id} className="py-3 text-sm">
+                  <summary className="cursor-pointer font-medium">{a.title}</summary>
+                  <p className="pt-2 leading-relaxed whitespace-pre-wrap">{a.body}</p>
+                </details>
+              ))}
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+    </div>
   );
 }

@@ -15,11 +15,14 @@ import {
   ArrowDown,
   ArrowLeft,
   BellOff,
+  Check,
   Copy,
   EllipsisVertical,
+  Eye,
   FileText,
   Info,
   Paperclip,
+  PartyPopper,
   Pencil,
   Reply,
   SendHorizontal,
@@ -157,6 +160,14 @@ export function ChatThread({
     setMessages(list);
     setPending((p) => p.filter((x) => !list.some((m) => m.id === x.id)));
   }, []);
+  const [reactions, setReactions] = useState<Reaction[]>([]);
+  const loadReactions = useCallback(async () => {
+    const { data } = await supabase.rpc("chat_reactions_of", {
+      p_conversation_id: chat.id,
+      p_since: loaded.current[0]?.created_at ?? "-infinity",
+    });
+    if (data) setReactions(data as Reaction[]);
+  }, [chat.id]);
   const fetchPage = useCallback(
     async (limit: number, before: string | null) => {
       const { data, error } = await supabase.rpc("chat_messages_of", {
@@ -182,7 +193,8 @@ export function ChatThread({
     const next = mergeLatest(loaded.current, page, limit);
     if (next.length < loaded.current.length) setMore(true);
     show(next);
-  }, [fetchPage, show]);
+    void loadReactions();
+  }, [fetchPage, show, loadReactions]);
 
   const older = useCallback(
     async (limit = PAGE) => {
@@ -195,9 +207,10 @@ export function ChatThread({
       heightBefore.current = scroller.current?.scrollHeight ?? null;
       setMore(page.length === limit);
       show([...page.reverse(), ...loaded.current]);
+      void loadReactions();
       return page.length === limit;
     },
-    [fetchPage, show],
+    [fetchPage, show, loadReactions],
   );
 
   useEffect(() => void refresh(), [refresh]);
@@ -487,6 +500,15 @@ export function ChatThread({
                       setEditing(m);
                     }}
                     onDelete={() => setDeleting(m)}
+                    reactions={reactions.filter((r) => r.message_id === m.id)}
+                    onReact={(reaction) =>
+                      void supabase
+                        .rpc("chat_react", { p_message_id: m.id, p_reaction: reaction })
+                        .then(({ error }) => {
+                          if (error) toast.error("Tepki verilemedi");
+                          else void loadReactions();
+                        })
+                    }
                     onJump={(id) => void jump(id)}
                   />
                 )}
@@ -595,6 +617,19 @@ export function ChatThread({
   );
 }
 
+interface Reaction {
+  message_id: string;
+  reaction: "done" | "seen" | "party";
+  count: number;
+  mine: boolean;
+  names: string;
+}
+const REACTIONS = {
+  done: { label: "Tamam", icon: Check },
+  seen: { label: "Bakıyorum", icon: Eye },
+  party: { label: "Tebrikler", icon: PartyPopper },
+};
+
 function MessageRow({
   m,
   mine,
@@ -609,7 +644,11 @@ function MessageRow({
   onEdit,
   onDelete,
   onJump,
+  reactions,
+  onReact,
 }: {
+  reactions: Reaction[];
+  onReact: (reaction: Reaction["reaction"]) => void;
   m: ChatMessage;
   mine: boolean;
   /** First of a block: carries the name, the photo and more space above. */
@@ -695,6 +734,30 @@ function MessageRow({
             <FileItem key={f.path} file={f} url={fileUrl(f.path)} />
           ))}
         </div>
+        {reactions.length > 0 && !m.deleted && (
+          <span className="flex flex-wrap gap-1">
+            {reactions.map((r) => {
+              const { label, icon: Icon } = REACTIONS[r.reaction];
+              return (
+                <button
+                  key={r.reaction}
+                  type="button"
+                  aria-pressed={r.mine}
+                  aria-label={`${label}: ${r.count} kişi (${r.names})`}
+                  title={r.names}
+                  onClick={() => onReact(r.reaction)}
+                  className={cn(
+                    "flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs",
+                    r.mine ? "border-primary text-primary" : "border-border text-foreground-muted",
+                  )}
+                >
+                  <Icon aria-hidden className="size-3.5" />
+                  {r.count}
+                </button>
+              );
+            })}
+          </span>
+        )}
         <span className="flex gap-1.5 text-[0.6875rem] text-foreground-muted">
           <time dateTime={m.created_at}>{clock(m.created_at)}</time>
           {m.edited_at && <span>· düzenlendi</span>}
@@ -714,6 +777,12 @@ function MessageRow({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align={mine ? "end" : "start"}>
+            {Object.entries(REACTIONS).map(([key, { label, icon: Icon }]) => (
+              <DropdownMenuItem key={key} onSelect={() => onReact(key as Reaction["reaction"])}>
+                <Icon />
+                {label}
+              </DropdownMenuItem>
+            ))}
             {canWrite && (
               <DropdownMenuItem onSelect={onReply}>
                 <Reply />
@@ -905,6 +974,19 @@ function Composer({
   }
 
   const about = editing ?? replyTo;
+  // "@" at the end of the text offers the members; the full name is what the server looks for.
+  const at = /(?:^|\s)@([^@\n]{0,30})$/.exec(text);
+  const suggested = at
+    ? chat.members
+        .filter(
+          (x) =>
+            x.user_id !== panel.userId &&
+            x.name &&
+            x.name.toLocaleLowerCase("tr").startsWith(at[1]!.toLocaleLowerCase("tr")) &&
+            x.name !== at[1]!.trimEnd(),
+        )
+        .slice(0, 5)
+    : [];
   return (
     <form
       className={cn("shrink-0 border-t border-border p-3 sm:px-5", dragging && "bg-accent-soft/50")}
@@ -939,6 +1021,25 @@ function Composer({
             <X />
           </Button>
         </div>
+      )}
+      {suggested.length > 0 && (
+        <ul className="mb-2 flex flex-wrap gap-1.5" aria-label="Bahsedilecek kişi">
+          {suggested.map((x) => (
+            <li key={x.user_id}>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  change(`${text.slice(0, text.length - at![1]!.length)}${x.name} `);
+                  box.current?.focus();
+                }}
+              >
+                @{x.name}
+              </Button>
+            </li>
+          ))}
+        </ul>
       )}
       {files.length > 0 && (
         <ul className="mb-2 flex flex-wrap gap-2" aria-label="Eklenen dosyalar">
