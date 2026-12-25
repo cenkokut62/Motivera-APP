@@ -559,6 +559,8 @@ function EditDialog({
       <DialogContent
         icon={Megaphone}
         className="max-w-5xl"
+        // A stray click beside the editor must not throw the text away.
+        onInteractOutside={(e) => e.preventDefault()}
         title={id ? "Duyuruyu düzenle" : "Yeni duyuru"}
         description="Yayınlandıktan sonra metin değiştirilemez."
         footer={

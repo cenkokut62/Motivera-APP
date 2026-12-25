@@ -37,7 +37,15 @@ export const SYSTEM_LABEL = {
   documents_confirmed: "Evraklar onaylanınca kendiliğinden tamamlanır",
 } as const;
 const dateFmt = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long" });
-export const fmtDay = (iso: string) => dateFmt.format(new Date(`${iso.slice(0, 10)}T00:00:00`));
+const yearFmt = new Intl.DateTimeFormat("tr-TR", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+export const fmtDay = (iso: string) =>
+  (iso.startsWith(String(new Date().getFullYear())) ? dateFmt : yearFmt).format(
+    new Date(`${iso.slice(0, 10)}T00:00:00`),
+  );
 
 export interface Run {
   id: string;
