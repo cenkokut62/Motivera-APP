@@ -235,7 +235,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Yeni akış şablonları (mazeret izni, saat alanlarıyla; analık izni; ücretsiz izin) mevcut talep formuyla çalışır; ek iş yok, yalnızca denenmeli.
 
 ## Arama ve inceleme siteleri (2026-12-25)
-- Search Console mülkü ve doğrulama etiketi: Google hesabı seçimi bekliyor.
+- Search Console: doğrulama etiketi sitede; yayından sonra "Doğrula"ya basılacak ve `sitemap.xml` eklenecek.
 - G2/Capterra başvurusu satış açılınca; Trustpilot profili. Metinler ve adımlar `arama-ve-inceleme-siteleri.md` içinde.
 - Paylaşım görseli (og:image) eklenmedi.
 

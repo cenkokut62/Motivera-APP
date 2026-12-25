@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://motivera.app"),
   title: "Motivera",
   description: DESCRIPTION,
+  // Search Console ownership of https://motivera.app/ (public by design).
+  verification: { google: "hUCJPcw0e8XleIGrCMYm5VY0fpAQvDK2ZxAsIewNlnM" },
   // "./" is each page's own address.
   alternates: { canonical: "./" },
   openGraph: {
