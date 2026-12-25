@@ -1251,6 +1251,7 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
             decision?: string;
             own?: boolean;
             announcement_id?: string;
+            policy_id?: string;
             celebration?: string;
             task_id?: string;
             tenant_id?: string;
@@ -1267,6 +1268,7 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
         // The database marks only the person's own request.
         own: r.data?.own ?? false,
         announcementId: r.data?.announcement_id,
+        policyId: r.data?.policy_id,
         celebration: r.data?.celebration,
         taskId: r.data?.task_id,
         tenantId: r.data?.tenant_id,

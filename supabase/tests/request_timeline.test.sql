@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(9);
+select plan(13);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000029a0', 'rt-owner-a@example.invalid'),
@@ -79,6 +79,34 @@ select is((select string_agg(kind, ',' order by ord) from public.request_timelin
   'started,rules_failed,exception_offered', 'a failed check offers an exception');
 select is((select detail -> 'violations' -> 0 ->> 'label' from public.request_timeline((select run2 from ctx)) where kind = 'rules_failed'),
   'Asgari tutar', 'with the rule that failed');
+
+-- the rule behind the violation (mobile opens the policy from it)
+select is((select detail -> 'violations' -> 0 ? 'rule_code' from public.request_timeline((select run2 from ctx)) where kind = 'rules_failed'),
+  false, 'no rule when the check reads no policy value');
+reset role;
+insert into public.policies (id, tenant_id, name)
+values ('55000000-0000-4000-a000-0000000029a1', pg_temp.tid('rt-test-a'), 'Avans Yönetmeliği');
+insert into public.policy_versions (id, tenant_id, policy_id, status, version, published_at)
+values ('56000000-0000-4000-a000-0000000029a1', pg_temp.tid('rt-test-a'), '55000000-0000-4000-a000-0000000029a1', 'archived', 3, now());
+insert into public.policy_parameters (tenant_id, policy_version_id, code, label, type, value, sort)
+values (pg_temp.tid('rt-test-a'), '56000000-0000-4000-a000-0000000029a1', 'P-09', 'Asgari tutar', 'number', '100', 1);
+update public.flow_runs set policy_version_id = '56000000-0000-4000-a000-0000000029a1' where id = (select run2 from ctx);
+create temp table defs as select id, definition from public.flow_versions where id = (select flow_version_id from public.flow_runs where id = (select run2 from ctx));
+alter table public.flow_versions disable trigger user;
+update public.flow_versions set definition = replace(definition::text, '100]', '{"param": "P-09"}]')::jsonb where id = (select id from defs);
+alter table public.flow_versions enable trigger user;
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-4000-a000-0000000029a3');
+select is((select detail -> 'violations' -> 0 ->> 'rule_code' from public.request_timeline((select run2 from ctx)) where kind = 'rules_failed'),
+  'P-09', 'the rule is read from the only policy value of the check');
+select is((select (detail -> 'violations' -> 0 ->> 'policy_version') || (detail -> 'violations' -> 0 ->> 'policy_id')
+  from public.request_timeline((select run2 from ctx)) where kind = 'rules_failed'),
+  '355000000-0000-4000-a000-0000000029a1', 'with the version the request was checked with and the policy');
+reset role;
+update public.policies set employee_visible = false where id = '55000000-0000-4000-a000-0000000029a1';
+set local role authenticated;
+select is((select detail -> 'violations' -> 0 ? 'policy_id' from public.request_timeline((select run2 from ctx)) where kind = 'rules_failed'),
+  false, 'a policy closed to employees gives no link');
 
 -- the colleague with no part in it
 select pg_temp.as_user('00000000-0000-4000-a000-0000000029a1');

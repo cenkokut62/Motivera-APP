@@ -418,6 +418,11 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
     ],
   ],
   [
+    "policy_acks",
+    "yonetmelik-onaylari",
+    [["policy", "Yönetmelik"], ["version", "Sürüm"], NO, NAME, ["acked_at", "Onay tarihi"]],
+  ],
+  [
     "policy_parameters",
     "yonetmelik-parametreleri",
     [

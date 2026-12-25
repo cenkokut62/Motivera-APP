@@ -999,6 +999,8 @@ const policiesData: PoliciesData = {
       id: "pol-avans",
       name: "Avans Yönetmeliği",
       template_key: "advance",
+      employee_visible: true,
+      require_ack: true,
       published: {
         id: "v-1",
         status: "published",
@@ -1020,6 +1022,8 @@ const policiesData: PoliciesData = {
       id: "pol-yemek",
       name: "Yemek Kartı Yönetmeliği",
       template_key: null,
+      employee_visible: true,
+      require_ack: false,
       draft: {
         id: "v-y",
         status: "draft",

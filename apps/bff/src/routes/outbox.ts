@@ -55,6 +55,7 @@ export interface PushRow {
   decision?: string;
   own?: boolean;
   announcementId?: string;
+  policyId?: string;
   celebration?: string;
   taskId?: string;
   tokens: string[];
@@ -90,9 +91,10 @@ export async function deliverPushes(
           // the address can change, the id cannot; "tenant" stays for older app versions
           tenantId: row.tenantId,
           tenant: row.tenantSlug,
-          // announcement: opens that announcement; celebration: birthday | hire | anniversary;
+          // announcement, policy: opens that one; celebration: birthday | hire | anniversary;
           // checklist_comment: opens that task
           ...(row.announcementId ? { announcementId: row.announcementId } : {}),
+          ...(row.policyId ? { policyId: row.policyId } : {}),
           ...(row.celebration ? { celebration: row.celebration } : {}),
           ...(row.taskId ? { taskId: row.taskId } : {}),
         },

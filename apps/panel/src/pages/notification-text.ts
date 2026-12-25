@@ -26,7 +26,8 @@ export type NotificationKind =
   | "owner_declined"
   | "owner_changed"
   | "request_withdrawn"
-  | "congratulation";
+  | "congratulation"
+  | "policy_published";
 
 const CELEBRATION_TEXT: Record<string, string> = {
   birthday: "Bugün doğum günü olan çalışma arkadaşlarınız var",
@@ -127,6 +128,8 @@ export function describe(n: Pick<Notification, "kind" | "data">): {
       };
     case "document_ack":
       return { title: `Okumanız gereken evrak: ${n.data.title ?? ""}`, to: "evrak" };
+    case "policy_published":
+      return { title: `Yönetmelik yayınlandı: ${n.data.title ?? ""}`, to: "yonetmelikler" };
     case "asset_assigned":
       return { title: `Size zimmet verildi: ${n.data.title ?? ""}`, to: "zimmet" };
     case "announcement_reminder":

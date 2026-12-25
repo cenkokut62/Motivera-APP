@@ -32,8 +32,8 @@ select ok(not has_table_privilege('authenticated', 'public.employees', 'DELETE')
 select ok(not has_table_privilege('anon', 'public.employees', 'SELECT')
   and not has_table_privilege('anon', 'public.employee_personal', 'SELECT'), 'anon reads nothing');
 select results_eq($$select file_size_limit, allowed_mime_types, public from storage.buckets where id = 'avatars'$$,
-  $$values (1048576::bigint, array['image/webp', 'image/jpeg', 'image/png'], false)$$,
-  'avatars bucket is private, images only, 1 MB');
+  $$values (5242880::bigint, array['image/webp', 'image/jpeg', 'image/png'], false)$$,
+  'avatars bucket is private, images only, 5 MB');
 
 -- Owner A: structure (Genel Müdür <- Satış Müdürü <- Satış Uzmanı), two locations in two organizations.
 set local role authenticated;

@@ -18,6 +18,7 @@ import {
   cn,
   toast,
   Rows,
+  Switch,
 } from "@motivera/ui";
 import { FilePlus2 } from "lucide-react";
 import { ArrowRight, Check, Pencil, Plus, Trash2, Gavel } from "@motivera/ui/icons";
@@ -41,6 +42,8 @@ export interface Policy {
   id: string;
   name: string;
   template_key: string | null;
+  employee_visible: boolean;
+  require_ack: boolean;
   draft?: PolicyVersion;
   published?: PolicyVersion;
 }
@@ -79,7 +82,7 @@ async function loadPolicies(tenantId: string): Promise<PoliciesData | null> {
     supabase
       .from("policies")
       .select(
-        "id, name, template_key, policy_versions(id, status, version, body, published_at, policy_parameters(id, code, label, topic, sentence, help, type, unit, options, option_labels, value, sort, policy_parameter_overrides(organization_id, value)))",
+        "id, name, template_key, employee_visible, require_ack, policy_versions(id, status, version, body, published_at, policy_parameters(id, code, label, topic, sentence, help, type, unit, options, option_labels, value, sort, policy_parameter_overrides(organization_id, value)))",
       )
       .eq("tenant_id", tenantId)
       .in("policy_versions.status", ["draft", "published"])
@@ -105,7 +108,10 @@ async function loadPolicies(tenantId: string): Promise<PoliciesData | null> {
       }))
       .sort((a, b) => a.sort - b.sort || a.code.localeCompare(b.code, "tr")),
   });
-  type Row = Named & { template_key: string | null; policy_versions: VersionRow[] };
+  type Row = Named &
+    Pick<Policy, "template_key" | "employee_visible" | "require_ack"> & {
+      policy_versions: VersionRow[];
+    };
   type TemplateRow = Omit<PolicyTemplate, "rules" | "topics"> & {
     policy_template_parameters: { topic: string }[];
   };
@@ -117,6 +123,8 @@ async function loadPolicies(tenantId: string): Promise<PoliciesData | null> {
         id: x.id,
         name: x.name,
         template_key: x.template_key,
+        employee_visible: x.employee_visible,
+        require_ack: x.require_ack,
         draft: draft && toVersion(draft),
         published: published && toVersion(published),
       };
@@ -437,6 +445,7 @@ function PolicyPanel({
             </span>
           </p>
         )}
+        {canManage && <EmployeeAccess policy={policy} onChanged={onChanged} />}
       </header>
 
       {shown && (
@@ -481,6 +490,9 @@ function PolicyPanel({
           "Bundan sonra başlayan talepler bu değerlerle işler.",
           "Başlamış talepler, başladıkları sürümün değerleriyle devam eder.",
           "Yayınlanan sürüm değiştirilemez; değişiklik için yeni taslak açılır.",
+          policy.employee_visible
+            ? "Çalışanlar yeni sürümü mobil uygulamada okur; hepsine bildirim gider."
+            : "Çalışanlara kapalı: kimseye bildirim gitmez.",
         ]}
         confirmLabel="Yayınla"
         busy={busy}
@@ -497,6 +509,107 @@ function PolicyPanel({
         onConfirm={discard}
       />
     </section>
+  );
+}
+
+/** Whether employees read this policy in the mobile app, and whether they must confirm it. */
+function EmployeeAccess({ policy, onChanged }: { policy: Policy; onChanged: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [report, setReport] = useState(false);
+
+  async function set(change: Partial<Pick<Policy, "employee_visible" | "require_ack">>) {
+    setBusy(true);
+    const { error } = await supabase.from("policies").update(change).eq("id", policy.id);
+    setBusy(false);
+    if (error) return toast.error("Kaydedilemedi. Tekrar deneyin.");
+    toast.success("Kaydedildi", { description: policy.name });
+    onChanged();
+  }
+
+  return (
+    <div className="flex flex-col divide-y divide-border rounded-[10px] border border-border">
+      <label className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+        <span>
+          <span className="font-medium">Çalışanlar okuyabilsin</span>
+          <span className="block text-[0.8125rem] text-foreground-muted">
+            Yayındaki metni ve kuralları mobil uygulamada görürler. Taslaklar görünmez.
+          </span>
+        </span>
+        <Switch
+          checked={policy.employee_visible}
+          disabled={busy}
+          onCheckedChange={(on) => void set({ employee_visible: on })}
+        />
+      </label>
+      {policy.employee_visible && (
+        <div className="flex flex-col gap-2 px-4 py-3">
+          <label className="flex items-center justify-between gap-4 text-sm">
+            <span>
+              <span className="font-medium">Okundu onayı istensin</span>
+              <span className="block text-[0.8125rem] text-foreground-muted">
+                Her yeni sürüm için çalışan “Okudum, onayladım” der.
+              </span>
+            </span>
+            <Switch
+              checked={policy.require_ack}
+              disabled={busy}
+              onCheckedChange={(on) => void set({ require_ack: on })}
+            />
+          </label>
+          {policy.require_ack && policy.published && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="self-start"
+              onClick={() => setReport(true)}
+            >
+              Kim onayladı?
+            </Button>
+          )}
+        </div>
+      )}
+      {report && <AckReport policy={policy} onClose={() => setReport(false)} />}
+    </div>
+  );
+}
+
+function AckReport({ policy, onClose }: { policy: Policy; onClose: () => void }) {
+  const [rows, setRows] = useState<
+    { employee_id: string; full_name: string; acked_at: string | null }[] | null
+  >();
+  useEffect(() => {
+    supabase
+      .rpc("policy_ack_report", { p_policy_id: policy.id })
+      .then(({ data, error }) => setRows(error ? null : data));
+  }, [policy.id]);
+  const done = rows?.filter((r) => r.acked_at).length;
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent
+        icon={Gavel}
+        title={`Onay durumu: ${policy.name}`}
+        description={
+          rows
+            ? `Sürüm ${policy.published?.version}: ${rows.length} çalışandan ${done} kişi onayladı.`
+            : `Sürüm ${policy.published?.version}`
+        }
+      >
+        {rows === undefined && <p className="text-sm text-foreground-muted">Yükleniyor…</p>}
+        {rows === null && <Alert title="Liste yüklenemedi">Daha sonra tekrar deneyin.</Alert>}
+        {rows && (
+          <ul className="flex max-h-96 flex-col divide-y divide-border overflow-y-auto text-sm">
+            {rows.map((r) => (
+              <li key={r.employee_id} className="flex justify-between gap-3 py-2">
+                <span>{r.full_name}</span>
+                <span className="text-foreground-muted">
+                  {r.acked_at ? dateFmt.format(new Date(r.acked_at)) : "Bekliyor"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 
