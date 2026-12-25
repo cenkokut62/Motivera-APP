@@ -247,6 +247,5 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Panel ve HQ'nun yeni tarayıcı kuralları (CSP) derlenmiş uygulamada sahte sunucuyla denendi; yayından sonra canlıda giriş, dosya yükleme, fiş okuma, Excel aktarımı ve Polar ödeme formu gözle denenecek.
 - Tanıtım sitesinde betik kaynağı kısıtlanmadı (Next satır içi betik yazıyor).
 - Firmalar arası saldırı denemesi (üye olmayan, rolsüz çalışan, başka firmanın sahibi) bir kez elle yapıldı; kalıcı test olarak eklenmedi.
-- Karar bekliyor: hacimsel DDoS koruması (Cloudflare vb.), otomatik yedek (Supabase ücretli plan), panel kullanıcıları için iki adımlı girişin zorunlu olması.
-- Dışarıdan bağımsız sızma testi yapılmadı.
+- Ertelendi (kullanıcı kararı 2026-12-25, şimdilik yapılmayacak): hacimsel DDoS koruması (Cloudflare), otomatik yedek, panelde zorunlu iki adımlı giriş, dış sızma testi.
 
