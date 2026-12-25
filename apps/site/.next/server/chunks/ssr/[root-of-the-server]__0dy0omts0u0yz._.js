@@ -144,14 +144,14 @@ ${a}
         <tr><td style="padding:24px 32px 0">
           <a href="{{billingUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Aboneliği başlat</a>
         </td></tr>
-        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu e-postayı firmanın sahibi olduğunuz i\xe7in aldınız. Sorunuz varsa hello@motivera.app adresine yazın.</td></tr>`),gz(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Onayınızı bekleyen bir talep var</td></tr>
-        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, {{subjectName}} adlı \xe7alışanın "{{flowName}}" talebi kararınızı bekliyor.</td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu e-postayı firmanın sahibi olduğunuz i\xe7in aldınız. Sorunuz varsa hello@motivera.app adresine yazın.</td></tr>`),gz(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Onayınız bekleniyor</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, {{subjectName}} i\xe7in "{{flowName}}" kararınızı bekliyor.</td></tr>
         <tr><td style="padding:24px 32px 32px">
-          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Talebi a\xe7</a>
-        </td></tr>`),gz(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Talep i\xe7in s\xfcre doluyor</td></tr>
-        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, {{subjectName}} adlı \xe7alışanın "{{flowName}}" talebi i\xe7in yanıt s\xfcresi doluyor.</td></tr>
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">A\xe7</a>
+        </td></tr>`),gz(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Karar s\xfcresi doluyor</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, {{subjectName}} i\xe7in "{{flowName}}" yanıt s\xfcresi doluyor.</td></tr>
         <tr><td style="padding:24px 32px 32px">
-          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Talebi a\xe7</a>
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">A\xe7</a>
         </td></tr>`),gz(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Bir akış durdu</td></tr>
         <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, "{{flowName}}" akışının bir \xe7alışması hata nedeniyle durdu. Kontrol etmeniz gerekiyor.</td></tr>
         <tr><td style="padding:24px 32px 32px">
