@@ -93,6 +93,28 @@ const REPORTS: Report[] = [
     ],
   },
   {
+    id: "avans",
+    title: "Avanslar",
+    about: "Onaylanan, ödenen ve kapanan avanslar; kalan tutar.",
+    permission: "advances.view",
+    rpc: "advance_list",
+    file: "avanslar.csv",
+    columns: [
+      ["employee_no", "Sicil"],
+      ["name", "Ad soyad"],
+      ["kind", "Tür", lookup({ salary: "Maaş", travel: "Seyahat", emergency: "Acil durum" })],
+      ["amount", "Tutar", num],
+      ["installments", "Taksit", num],
+      [
+        "status",
+        "Durum",
+        lookup({ approved: "Ödenecek", paid: "Ödendi", closed: "Kapandı", cancelled: "İptal" }),
+      ],
+      ["paid_on", "Ödeme tarihi", date],
+      ["remaining", "Kalan", num],
+    ],
+  },
+  {
     id: "izin",
     title: "Yıllık izin bakiyeleri",
     about: "Çalışanların kazandığı, kullandığı ve kalan yıllık izin günleri.",

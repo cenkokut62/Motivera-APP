@@ -537,6 +537,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 - **2026-12-22** — Süreçler: görev yorumları (`checklist_comments_of`, `add_checklist_comment`, `remove_checklist_comment`), `my_checklist_tasks` dönüşüne `comments` ve `run_id`, yeni bildirim türü `checklist_comment`. Geriye uyumlu.
 
+- **2026-12-25** — Avans ve izin: `notifications.kind` yeni değer `advance_payment` (`data.due_on`, `data.late`, `data.subject_name`; yalnızca avans yetkililerine). `leave_calendar` artık yöneticiye doğrudan bağlı çalışanların izin günlerini de döner. Yeni talep şablonları (evlat edinme, analık uzatması, engelli çocuk izni) mevcut talep formuyla çalışır.
 - **2026-12-25** — Akış eklemeleri: yeni RPC `approval_photos`. Süre dolunca role geçen onay `flow_approvals.status = escalated` olur, yeni onaylayıcıya `approval_requested` gider. Başka değişiklik gerekmez.
 - **2026-12-22** — Bölüm masraf bütçesi: `my_approvals` satırının `input` değerinde, talep bölümün aylık bütçesini aşıyorsa `"Bölüm bütçesi aşılıyor"` anahtarı gelir (değeri gösterilecek hazır metin). `exception_reason` artık yalnızca doluysa döner, eskiden boşken `null` geliyordu. Uygulama anahtarı adıyla gösteriyorsa ek iş yok.
 

@@ -1,3 +1,4 @@
+import { MODULE_ICONS } from "../lib/module-icons";
 import {
   Alert,
   Avatar,
@@ -111,6 +112,7 @@ import { DocumentsSection } from "./documents-section";
 import { AssetsSection, OpenAssetsNotice } from "./assets-section";
 import { ChecklistSection, LeaverChecklistNotice } from "./checklists-parts";
 import { LeaveSection } from "./leave-section";
+import { AdvanceCardSection } from "./advance-card-section";
 import { PayrollSection } from "./payroll-section";
 import { HistorySection } from "./history-section";
 import { SpecialSection } from "./special-section";
@@ -204,6 +206,7 @@ const PAYROLL_TAB = "ucret";
 const SPECIAL_TAB = "saglik";
 const DISCIPLINE_TAB = "disiplin";
 const DOCUMENTS_TAB = "belgeler";
+const ADVANCE_TAB = "avans";
 const LEAVE_TAB = "izin";
 const ASSETS_TAB = "zimmet";
 const CHECKLIST_TAB = "surecler";
@@ -805,6 +808,8 @@ export function EmployeeCardView({
     !isNew && (can("employees.documents.view") || can("employees.documents.edit"));
   const showLeave = !isNew && (can("employees.leave.view") || can("employees.leave.edit"));
   const showAssets = !isNew && can("assets.manage");
+  const showAdvances =
+    !isNew && panel.features.has("advance") && (can("advances.view") || can("advances.manage"));
   const showChecklists = !isNew && can("checklists.manage");
   const tabIds = [
     OVERVIEW_TAB,
@@ -813,6 +818,7 @@ export function EmployeeCardView({
     ...(showSpecial ? [SPECIAL_TAB] : []),
     ...(showDiscipline ? [DISCIPLINE_TAB] : []),
     ...(showDocuments ? [DOCUMENTS_TAB] : []),
+    ...(showAdvances ? [ADVANCE_TAB] : []),
     ...(showLeave ? [LEAVE_TAB] : []),
     ...(showAssets ? [ASSETS_TAB] : []),
     ...(showChecklists ? [CHECKLIST_TAB] : []),
@@ -1311,6 +1317,11 @@ export function EmployeeCardView({
                     Belgeler
                   </TabsTrigger>
                 )}
+                {showAdvances && (
+                  <TabsTrigger value={ADVANCE_TAB} icon={<MODULE_ICONS.avanslar />}>
+                    Avans
+                  </TabsTrigger>
+                )}
                 {showLeave && (
                   <TabsTrigger value={LEAVE_TAB} icon={<CalendarDays />}>
                     İzin
@@ -1387,6 +1398,11 @@ export function EmployeeCardView({
                     name={name}
                     fields={(data.org.fileFields ?? []).filter((x) => customShown(x, ctx))}
                   />
+                </TabsContent>
+              )}
+              {showAdvances && (
+                <TabsContent value={ADVANCE_TAB}>
+                  <AdvanceCardSection employeeId={employee.id} />
                 </TabsContent>
               )}
               {showLeave && (

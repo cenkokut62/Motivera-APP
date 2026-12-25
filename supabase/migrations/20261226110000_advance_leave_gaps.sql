@@ -106,7 +106,7 @@ begin
     select a.* from public.advances a
     join public.tenants t on t.id = a.tenant_id and t.status in ('trial', 'active')
     where a.status = 'approved' and a.pay_by < p_today and a.pay_reminded_on is null
-      and private.tenant_has_feature(a.tenant_id, 'advances')
+      and private.tenant_has_feature(a.tenant_id, 'advance')
     for update of a skip locked
   loop
     perform private.notify_advance_team(v, 'advance_payment', jsonb_build_object('due_on', v.pay_by, 'late', true));
@@ -119,6 +119,9 @@ $$;
 revoke all on function private.notify_advance_team(public.advances, text, jsonb), private.set_advance_pay_by(),
   private.tell_advance_due(), private.run_advance_payments(date) from public, anon, authenticated;
 select cron.schedule('advance-payments', '20 6 * * *', 'select private.run_advance_payments()');
+
+-- The document reminder asked for a package feature that does not exist, so it ran for every firm.
+select pg_temp.patch('private.run_advance_documents(date)', $a$a.tenant_id, 'advances')$a$, $b$a.tenant_id, 'advance')$b$);
 
 ---------------------------------------------------------------------------------------------- closing by hand
 create function private.close_advance(p_id uuid, p_reason text)

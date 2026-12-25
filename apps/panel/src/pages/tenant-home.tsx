@@ -112,7 +112,6 @@ const NAV: NavEntry[] = [
     to: "izin-takvimi",
     label: FEATURE_PAGES["izin-takvimi"].label,
     icon: <CalendarCheck />,
-    permission: "employees.leave.view",
     group: "İnsan kaynakları",
   },
   {

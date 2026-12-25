@@ -103,10 +103,9 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
 4. **Avans modülünün kalanı** (§10): maaş avansı kaydı, ödeme ve taksit takibi yapıldı 2026-12-25. Kalanlar:
    - Acil durum avansı (2026-12-25): çalışanın belge yükleme ekranı mobilde yok (panelde Taleplerim'de var); gerçek dosyayla tarayıcıda yükleme ve indirme denenmedi; avukat: rıza metni şablonu ve onaylanan avansın belgesi için saklama süresi (şu an kendiliğinden silinmiyor).
    - Acil avans belgeleri veritabanında durur (dosya başına en çok 5 MB). Ücretsiz planda veritabanı sınırı 500 MB, 2026-12-25'te 103 MB; büyürse dosya sınırı düşürülmeli, fotoğraf küçültülmeli ya da plan yükseltilmeli.
-   - Seyahat avansı: dönüşmüş ya da işten ayrılan kişinin açık kaydı için elle kapatma yok; "Finans" ayrı bir alıcı değil (`advances.manage` yetkilileri bilgilendirilir); tarayıcıda gerçek veriyle denenmedi.
-   - `P-13` onay süresinin akışa bağlanması; `P-16` son ödeme tarihi ve Finans'a ödeme bildirimi.
+   - Var olan firmaların avans akışlarında onay süresi 48 saat olarak kalır; `P-13` yalnızca yeni kopyalanan şablonda okunur. "Finans" ayrı alıcı değil (`advances.manage` yetkilileri). `P-16` yalnızca talepten açılan avansta işler.
    - Var olan firmaların İK rolüne yeni avans yetkileri kendiliğinden eklenmez; eski şablondan kopyalanmış akışlar, onay adımında "Avans kaydı açılsın" açılmadan kayıt açmaz.
-   - Kartta avans sekmesi ve rapor yok. Bordro kesintisi hesabı kapsam dışıdır.
+   - Bordro kesintisi hesabı kapsam dışıdır. Kart sekmesi, avans raporu ve elle kapatma tarayıcıda gerçek veriyle denenmedi.
 5. **Yönetmeliklerin çalışana açılması** (§7): sunucu ve panel yapıldı 2026-12-25; mobil ekran mobil ekipte. Panele giren ama `policies.view` yetkisi olmayan kişi yönetmeliği panelde göremez, mobilde görür. Onaylamayana hatırlatma yok.
 6. **Personel kartı** (§4, §6):
    - Görev geçmişi (2026-12-25) yapıldı; kartta tarayıcıda görülmedi. İleri tarihli transfer yok; çalışan kendi geçmişini göremez.
@@ -167,9 +166,9 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - **`security.txt`** 2027-12-01'de sona erer, tarih yenilenmeli; ilk dağıtımdan sonra canlı adreste açıldığı kontrol edilmeli.
 
 ## İzin
-- Raporlu izin (KVKK kararı bekliyor). Evlat edinme (8 hafta), koruyucu aile ve engelli çocuk izinleri şablonda yok.
-- Analık izninde erken doğum ya da tarih değişikliği için uzatma akışı yok; onaylı talep değiştirilemez, ek süre yeni talep ister ve sınır her talepte ayrı hesaplanır.
-- Analık izni türünün yöneticiye ve izin yetkililerine görünmesi, aydınlatma metnine eklenmesi KVKK avukatına sorulacak.
+- Raporlu izin (KVKK kararı bekliyor). Koruyucu aile izni şablonu yok. Engelli çocuk izninde yıllık toplam denetlenmez, sınır tek talep içindir.
+- Analık izni uzatması ayrı taleptir; onaylı talep değiştirilmez.
+- Analık, evlat edinme ve engelli çocuk izni türlerinin yöneticiye ve izin yetkililerine görünmesi, aydınlatma metnine eklenmesi KVKK avukatına sorulacak.
 - Saatlik mazeret ve analık izni gerçek oturumla denenmedi. Ay sonunu aşan kişisel mazeretin tamamı başladığı aya yazılır.
 - Ücretsiz izinde ücret kesintisi hesaplanmıyor ve bordroya aktarılmıyor (bordro dışa aktarma fazı).
 - Şablonları daha önce kopyalayan firmalar "aynı tarihlerde başka talep yok" kuralından yoksun (şablon sonradan güncellendi). Mevcut akışlara kural eklemek için bir yardımcı ya da duyuru gerekir.
