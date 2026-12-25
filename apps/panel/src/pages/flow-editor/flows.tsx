@@ -247,6 +247,12 @@ function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: stri
         description="Hazır akışların formu, şartları ve onayları kurulu gelir; hepsini değiştirebilirsiniz."
         footer={
           <>
+            {/* The name field can be scrolled out of view under the templates. */}
+            {error && (
+              <p role="alert" className="mr-auto self-center text-sm text-danger">
+                {error}
+              </p>
+            )}
             <Button variant="secondary" onClick={onClose}>
               Vazgeç
             </Button>
@@ -301,7 +307,6 @@ function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: stri
           )}
           <Field
             label="Akışın adı"
-            error={error}
             hint={tpl !== "none" ? "Boşsa şablonun adı kullanılır" : undefined}
           >
             {(p) => (

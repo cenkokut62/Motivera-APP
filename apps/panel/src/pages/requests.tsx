@@ -380,7 +380,13 @@ function RequestDialog({
       p_input: cleanValues(flow.form.fields, values) as never,
     });
     setBusy(false);
-    if (e) return setError(e.message);
+    // The database names the flow node here, which means nothing to the person asking.
+    if (e)
+      return setError(
+        e.message.includes("onaylayıcı bulunamadı")
+          ? "Talebinizi onaylayacak kimse bulunamadı. Personel kartınıza bir yönetici atanması gerekir; İK'ya başvurun."
+          : e.message,
+      );
     toast.success("Talebiniz gönderildi");
     // An emergency advance asks for a supporting document: show that right away.
     const { data: doc } = await supabase.rpc("advance_document_state", { p_run_id: runId });

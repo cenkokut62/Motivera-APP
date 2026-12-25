@@ -145,6 +145,13 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
 **Sonra: Faz 7 (başlamadı)**
 Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış kurma, white-label. Bordro uzun vadeli beklemede.
 
+## Canlı test (25 Aralık, "Motivera Test A.Ş.")
+
+Denenen: izin (ret kuralı, onaylayıcı yok hatası), duyuru, anket, zimmet, süreç başlatma, destek talebi ve HQ yanıtı; panel ve HQ sayfaları açılıyor.
+
+- **Onay zinciri denenmedi:** kimse kendi talebini onaylayamadığı için ikinci bir panel hesabı gerekiyor.
+- **Denenmedi:** mobil, avans ve masraf, personel ekleme (cep numarası gerçek SMS gönderebilir), Excel aktarımı, sohbet, eğitim, performans, disiplin, evrak, organizasyon düzenleme, ödeme.
+
 ## Karar veya dış cevap bekleyenler
 - **Yasal metinlerin avukat onayı (2026-12-22):** Sürüm 1.2 (11 sayfa) ve firma şablonları hukuk danışmanı gözden geçirmeden nihai değildir. Sorulacaklar: (1) yurt dışı aktarım dayanağı ve standart sözleşme bildiriminin kimde olduğu, (2) mesafeli satışta Polar satıcı, Motivera hizmet sağlayıcı kurgusu ve tüketici istisnaları, (3) çalışanın mobilde aydınlatma metnini "kabul etmesi" yerine okundu kaydı mı tutulmalı, (4) özel nitelikli veride açık rıza yerine m.6/3 istihdam bendi, (5) VERBİS yükümlülüğü (eşikler yalnızca ikincil kaynaktan görüldü), (6) saklama süreleri, (7) `/guvenlik` 6. bölümdeki iyi niyetli araştırma beyanı, (8) 5651 sayılı Kanun bakımından Motivera'nın konumu.
 - **ETBİS kaydı ve İYS:** ETBİS kaydının gerekip gerekmediği ve yapılıp yapılmadığı bilinmiyor. Ticari ileti göndermeden önce İYS kaydı ve onayların aktarımı gerekir; şu an ticari ileti gönderimi yok. Firma sahibine HQ'dan hizmet e-postası gider (2026-12-25); "bir süredir giriş yapılmadı" gibi metinlerin hizmet iletisi sayılıp sayılmadığı avukata sorulacak. HQ'nun firma daveti de (2026-12-25) kayıtlı olmayan birine ücretsiz deneme önerir; ticari ileti sayılıp sayılmayacağı aynı görüşte sorulacak.
