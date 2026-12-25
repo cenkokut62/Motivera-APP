@@ -149,8 +149,8 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 
 Denenen: izin (ret kuralı, onaylayıcı yok hatası), duyuru, anket, zimmet, süreç başlatma, destek talebi ve HQ yanıtı; panel ve HQ sayfaları açılıyor.
 
-- **Personel okuma yavaş:** 13 kartlık firmada `employees` sorgusu ~300 ms (satır başı yetki kontrolü); kart sayfası 10 saniyeyi geçebiliyor. Büyük firmadan önce ölçülüp düzeltilmeli.
-- **Onay zinciri denenmedi:** kimse kendi talebini onaylayamadığı için ikinci bir panel hesabı gerekiyor.
+- **Personel okuma ölçeği:** firma genelinde `employees.view` yetkisi olan için düzeltildi (500 kartta 522 ms → 13 ms). Kapsamlı rol (ekip, departman vb.) ve düz çalışan hâlâ satır başı kontrolden geçiyor; büyük firmadan önce ölçülmeli. Diğer tabloların politikaları ölçülmedi.
+- **Ara sıra genel yavaşlama:** 25 Aralık 20:52–20:55 (UTC) arasında tüm API istekleri 2–15 saniye sürdü, sonra düzeldi. Nedeni bulunamadı; Pro plana geçince Supabase işlemci/bellek grafiklerinden izlenmeli.
 - **Denenmedi:** mobil, avans ve masraf, personel ekleme (cep numarası gerçek SMS gönderebilir), Excel aktarımı, sohbet, eğitim, performans, disiplin, evrak, organizasyon düzenleme, ödeme.
 
 ## Karar veya dış cevap bekleyenler
