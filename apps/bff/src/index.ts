@@ -10,6 +10,7 @@ import {
   createSupabaseAuthBackend,
   createSupabaseBackend,
   createSupabaseBillingBackend,
+  createSupabaseFirmApiBackend,
   createSupabaseSecurityBackend,
   createSupabaseLifecycleBackend,
   createSupabaseApprovalLinkBackend,
@@ -54,6 +55,9 @@ const app = createApp({
         env.SUPABASE_PUBLISHABLE_KEY!,
         env.SUPABASE_SERVICE_ROLE_KEY!,
       )
+    : null,
+  firmApi: supabaseReady
+    ? createSupabaseFirmApiBackend(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!)
     : null,
   hqStaff: supabaseReady
     ? createSupabaseHqStaffBackend(

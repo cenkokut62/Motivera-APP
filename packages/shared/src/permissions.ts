@@ -73,6 +73,7 @@ export const PERMISSIONS = {
     module: "performance",
     label: "Performans dönemi aç, yürüt ve bütün değerlendirmeleri gör",
   },
+  "api.manage": { module: "api", label: "API anahtarı oluştur ve iptal et" },
   "announcements.manage": {
     module: "announcements",
     label: "Duyuruları yönet ve okundu raporunu gör",
@@ -120,6 +121,7 @@ export const MODULE_LABELS: Record<string, string> = {
   employees: "Personel",
   checklists: "Süreçler",
   surveys: "Anket",
+  api: "Firma API",
   performance: "Performans",
   announcements: "Duyurular",
   documents: "Evrak",

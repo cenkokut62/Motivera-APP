@@ -82,6 +82,10 @@ export const FEATURES = {
     description:
       "Dönem hedefleri, öz, yönetici ve 360 değerlendirme, ağırlıklı puan ve kalibrasyon",
   },
+  api: {
+    label: "Firma API",
+    description: "Kendi programlarınız personel, bölüm ve izin bilgisini anahtarla okur",
+  },
 } as const satisfies Record<string, { label: string; description: string; needs?: string[] }>;
 
 export type FeatureKey = keyof typeof FEATURES;
@@ -102,6 +106,7 @@ export const PACKAGE_MODULES: { key: string; label: string; features: FeatureKey
       "training",
       "survey",
       "performance",
+      "api",
     ],
   },
   { key: "flows", label: "Talep ve onay", features: ["flows"] },
@@ -154,6 +159,7 @@ export function permissionFeature(key: PermissionKey): FeatureKey | undefined {
   if (key.startsWith("employees.training.")) return "training";
   if (key.startsWith("surveys.")) return "survey";
   if (key.startsWith("performance.")) return "performance";
+  if (key.startsWith("api.")) return "api";
   if (key.startsWith("flows.") || key.startsWith("policies.")) return "flows";
   const single: Partial<Record<PermissionKey, FeatureKey>> = {
     "employees.fields.manage": "hr_fields",

@@ -49,6 +49,7 @@ import { supabase } from "../lib/supabase";
 import { RequireTwoFactorCard } from "./two-factor";
 import { supportMode } from "../lib/support-mode";
 import { logoUrl } from "../lib/tenant";
+import { ApiKeysCard } from "./api-keys-card";
 import { OwnerCard } from "./owner-card";
 import { QuietHoursCard } from "./quiet-hours-card";
 import { RetentionCard } from "./retention-card";
@@ -129,6 +130,7 @@ export function CompanyPage() {
           {canEdit && !supportMode && <RequireTwoFactorCard />}
           <OwnerCard />
           <RetentionCard />
+          <ApiKeysCard />
           <AddressCard data={data} />
           {canEdit && <QuietHoursCard />}
           {canEdit ? (

@@ -13,6 +13,7 @@ import { type LifecycleBackend, cronRoutes } from "./routes/cron";
 import { type HqBillingBackend, hqBillingRoutes } from "./routes/hq-billing";
 import { type PlansBackend, hqPlansRoutes } from "./routes/hq-plans";
 import type { SendPush } from "./push";
+import { type FirmApiBackend, firmApiRoutes } from "./routes/firm-api";
 import { type OutboxBackend, outboxRoutes } from "./routes/outbox";
 import { type ApprovalLinkBackend, approvalLinkRoutes } from "./routes/approval-link";
 import { emailHookRoutes } from "./routes/email-hook";
@@ -44,6 +45,7 @@ export interface AppDeps {
   lifecycle?: LifecycleBackend | null;
   updateRates?: typeof refreshRates;
   updateLists?: typeof refreshLists;
+  firmApi?: FirmApiBackend | null;
   outbox?: OutboxBackend | null;
   approvalLinks?: ApprovalLinkBackend | null;
   apiUrl?: string;
@@ -210,6 +212,7 @@ export function createApp(deps: AppDeps) {
       deps.sendPush ?? null,
     ),
   );
+  app.route("/firm/v1", firmApiRoutes(deps.firmApi ?? null, deps.now));
   app.route("/v1/approval", approvalLinkRoutes(deps.approvalLinks ?? null));
   app.route("/v1/mobile", mobileRoutes(deps.mobile ?? null, deps.now, deps.mobileReleaseSecret));
   app.route("/v1/webhooks/eas", easWebhookRoutes(deps.easWebhookSecret, deps.mobile ?? null));
