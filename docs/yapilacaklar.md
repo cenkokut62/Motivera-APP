@@ -147,12 +147,13 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 
 ## Canlı test (25-26 Aralık, "Motivera Test A.Ş.")
 
-Denenen: izin (ret, onay, bakiye), onay zinciri (ikinci hesap), duyuru, anket, zimmet, süreç başlatma, destek talebi ve HQ yanıtı, avans ve masraf talebi açma, sohbette mesaj gönderme, Excel aktarımı; panel ve HQ sayfaları açılıyor.
+Denenen: izin (ret, onay, bakiye), onay zinciri (ikinci hesap), duyuru, anket, zimmet, süreç başlatma, destek talebi ve HQ yanıtı, avans ve masraf talebi açma, sohbette mesaj gönderme, Excel aktarımı (kendi hazırladığımız dosyayla; "Şablonu indir" denenmedi), personel ekleme ve hesap açma; panel ve HQ sayfaları açılıyor.
 
 - **Personel okuma ölçeği:** firma genelinde `employees.view` yetkisi olan için düzeltildi (500 kartta 522 ms → 13 ms). Kapsamlı rol (ekip, departman vb.) ve düz çalışan hâlâ satır başı kontrolden geçiyor; büyük firmadan önce ölçülmeli. Diğer tabloların politikaları ölçülmedi.
 - **Maaş avansı ücret anahtarı kapalıyken:** akış uyarısız yayınlanıyor; hata ancak çalışan talebi gönderirken çıkıyor. Yayınlarken uyarılmalı.
+- **4 veritabanı testi canlıda kalıyor (2026-12-26):** `advance_emergency` (22, 39), `advance_leave_gaps` (11), `demo_firms` (4, 9), `in_app_notifications` (12). Migration olmadan da aynı; canlıdaki veriye bağlı sayımlar gibi görünüyor, incelenmedi.
 - **Ara sıra genel yavaşlama:** 25 Aralık 20:52–20:55 (UTC) arasında tüm API istekleri 2–15 saniye sürdü, sonra düzeldi. Nedeni bulunamadı; Pro plana geçince Supabase işlemci/bellek grafiklerinden izlenmeli.
-- **Denenmedi:** mobil, seyahat avansı ve masrafın onayı ve ödeme takibi, maaş avansı (ücret anahtarı kapalı), sohbette karşı tarafın görmesi ve dosya, personel ekleme (cep numarası gerçek SMS gönderebilir), eğitim, performans, disiplin, evrak, organizasyon düzenleme, ödeme.
+- **Denenmedi:** mobil, seyahat avansı ve masrafın onayı ve ödeme takibi, maaş avansı (ücret anahtarı kapalı), sohbette karşı tarafın görmesi ve dosya, eğitim, performans, disiplin, evrak, organizasyon düzenleme, ödeme.
 
 ## Karar veya dış cevap bekleyenler
 - **Yasal metinlerin avukat onayı (2026-12-22):** Sürüm 1.2 (11 sayfa) ve firma şablonları hukuk danışmanı gözden geçirmeden nihai değildir. Sorulacaklar: (1) yurt dışı aktarım dayanağı ve standart sözleşme bildiriminin kimde olduğu, (2) mesafeli satışta Polar satıcı, Motivera hizmet sağlayıcı kurgusu ve tüketici istisnaları, (3) çalışanın mobilde aydınlatma metnini "kabul etmesi" yerine okundu kaydı mı tutulmalı, (4) özel nitelikli veride açık rıza yerine m.6/3 istihdam bendi, (5) VERBİS yükümlülüğü (eşikler yalnızca ikincil kaynaktan görüldü), (6) saklama süreleri, (7) `/guvenlik` 6. bölümdeki iyi niyetli araştırma beyanı, (8) 5651 sayılı Kanun bakımından Motivera'nın konumu.
@@ -176,7 +177,7 @@ Denenen: izin (ret, onay, bakiye), onay zinciri (ikinci hesap), duyuru, anket, z
 - **Ayrılan personelin anonimleştirilmesi:** Süresi dolanlar Firma profili sayfasında listelenir, sahip onaylayınca anonimleştirilir (2026-12-25). Tarayıcıda ve canlıda denenmedi; gerçek dosya silme Storage API ile denenmedi.
 - **Yedek:** Otomatik yedek yok, son sağlam elle yedek 2026-12-14 tarihli. Düzenli yedek, 14 günü geçen yedeğin silinmesi ve geri yükleme denemesi gerekli.
 - **Yurt dışı aktarım:** Supabase, Hostinger, Resend, Cloudflare, Expo, Sentry ve Polar için sözleşme ve KVKK m.9 dayanağı belgelenmeli.
-- **Content-Security-Policy:** (canlıda 2026-12-25: başlıklar geliyor, açık oturumda panel ve HQ açılıyor) Panel ve HQ'da betikler yalnızca kendi adresimizden ve Turnstile'dan çalışır (`apps/{hq,panel}/public/.htaccess`). Dağıtımdan sonra canlıda bakılacak: başlığın geldiği, giriş, Excel içe aktarma ve Polar ödeme penceresi. Kalan: tanıtım sitesi (Next.js satır içi betik üretir, nonce ister) ve bağlantı/çerçeve adreslerinin sınırlanması.
+- **Content-Security-Policy:** (canlıda 2026-12-25: başlıklar geliyor, açık oturumda panel ve HQ açılıyor) Panel ve HQ'da betikler yalnızca kendi adresimizden ve Turnstile'dan çalışır (`apps/{hq,panel}/public/.htaccess`). Dağıtımdan sonra canlıda bakılacak: başlığın geldiği, giriş, Excel içe aktarma ve Polar ödeme penceresi. Kalan: tanıtım sitesi (Next.js satır içi betik üretir, nonce ister) ve bağlantı/çerçeve adreslerinin sınırlanması. 2026-12-26: canlıda Excel içe aktarma ve fiş yükleme çalıştı.
 - **`security.txt`** 2027-12-01'de sona erer, tarih yenilenmeli; ilk dağıtımdan sonra canlı adreste açıldığı kontrol edilmeli.
 
 ## İzin
@@ -215,7 +216,7 @@ Denenen: izin (ret, onay, bakiye), onay zinciri (ikinci hesap), duyuru, anket, z
 - Evrak sayfası canlıda yalnızca boş görüldü. Kalan: yükleme, sürüm, rapor, onay ve PDF açma oturumlu panelde; `document_ack` push'u cihazda.
 - Özet ekranı canlıda tek çalışanlı firmayla görüldü; dolu veriyle görülmedi. Geçmiş/trend ve bölüm kırılımı yok.
 - Firma profili ve HQ firma sayfası canlı oturumda açıldı. Kaydetme destek oturumunda denendi. Kalan: adres değişikliği, açık ikinci sekmenin yeni adrese geçmesi, eski e-posta bağlantısı.
-- Ekip içi sohbet canlı oturumda yalnızca boş açıldı (deneme firmasında tek kişi var). İkinci bir panel kullanıcısıyla denenecek: anlık mesaj ve okundu bilgisi, dosya yükleme ve indirme, "yazıyor" göstergesi, bağlantı kopup gelince eksik mesajların tamamlanması, gece silme görevi.
+- Ekip içi sohbette canlıda mesaj gönderildi (2026-12-26). Karşı tarafta denenecek: anlık mesaj ve okundu bilgisi, dosya yükleme ve indirme, "yazıyor" göstergesi, bağlantı kopup gelince eksik mesajların tamamlanması, gece silme görevi.
 - Destek kayıtları canlıda denendi (2026-12-23): kayıt açma, otomatik mesajlar, otomatik atama, "/" ile şablon yanıt, iki yönlü anlık mesaj, "yazıyor" ve okundu bilgisi, iç notun firmada görünmemesi, çözüldü işaretleme; `support_assigned` e-postası gönderildi. Kalan: HQ'da otomatik mesaj ve şablon düzenleme, dosya yükleme ve indirme, kilitli firmada kayıt açma, `support_message` ve `support_reply` e-postaları (mesaj bir süre okunmayınca gider).
 - Raporlar sayfasının önizlemesi canlıda görüldü. Kalan: CSV indirme, Excel'de açılış, kayıtlı rapor; `report_ready` e-postası ve push'u gerçek gönderimde.
 - Raporlar kalanları: bordro dışa aktarma (bordro programı bilgisi bekleniyor), 2000 satırı aşan firmada filtre yalnızca gelen satırlarda arar, devamsızlık yalnızca elle işlenen kayıttan raporlanır (puantaj ya da giriş-çıkış verisi yok; tarayıcıda denenmedi).
@@ -259,7 +260,7 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Ürün turu: `data-tour` bağlantı noktaları (`arama`) korunmalı.
 
 ## Güvenlik (2026-12-25 incelemesinden kalanlar)
-- Panel ve HQ'nun yeni tarayıcı kuralları (CSP) derlenmiş uygulamada sahte sunucuyla denendi; yayından sonra canlıda giriş, dosya yükleme, fiş okuma, Excel aktarımı ve Polar ödeme formu gözle denenecek.
+- Panel ve HQ'nun yeni tarayıcı kuralları (CSP) derlenmiş uygulamada sahte sunucuyla denendi; yayından sonra canlıda giriş, dosya yükleme, fiş okuma, Excel aktarımı ve Polar ödeme formu gözle denenecek. 2026-12-26: canlıda Excel içe aktarma ve fiş yükleme çalıştı.
 - Tanıtım sitesinde betik kaynağı kısıtlanmadı (Next satır içi betik yazıyor).
 - Firmalar arası saldırı denemesi (üye olmayan, rolsüz çalışan, başka firmanın sahibi) bir kez elle yapıldı; kalıcı test olarak eklenmedi.
 - Ertelendi (kullanıcı kararı 2026-12-25, şimdilik yapılmayacak): hacimsel DDoS koruması (Cloudflare), otomatik yedek, panelde zorunlu iki adımlı giriş, dış sızma testi.
