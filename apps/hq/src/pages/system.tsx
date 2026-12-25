@@ -1,18 +1,22 @@
 import { EMAIL_TEMPLATES, fileSize } from "@motivera/shared";
 import {
   Alert,
-  Badge,
   Block,
   Button,
+  ConfirmDialog,
   EmptyState,
+  Figure,
+  Figures,
   IconTile,
   OverviewSkeleton,
   Page,
   usePolled,
+  Row,
   Rows,
+  Switch,
   toast,
 } from "@motivera/ui";
-import { Database, HardDrive, MailWarning, TimerReset } from "lucide-react";
+import { MailWarning, TimerReset } from "lucide-react";
 import {
   CalendarClock,
   CircleCheck,
@@ -29,7 +33,6 @@ import { Link } from "react-router";
 import { useHq } from "../lib/hq";
 import { bffPost, supabase } from "../lib/supabase";
 import { linkClass } from "../lib/ui";
-import { Facts } from "./overview";
 
 interface Job {
   name: string;
@@ -41,6 +44,16 @@ interface CronJob extends Job {
   active: boolean;
   failed: boolean;
   failures: number;
+  error?: Failure | null;
+  failed_at?: string | null;
+}
+type Failure = "startup" | "timeout" | "lock" | "error";
+type Action = "run" | "pause" | "resume" | "ack";
+interface Done {
+  job: string;
+  action: Action;
+  at: string;
+  by_name: string | null;
 }
 interface Worker extends Job {
   result: {
@@ -76,6 +89,7 @@ interface RefList {
 }
 interface System {
   lists: RefList[] | null;
+  actions?: Done[];
   jobs: CronJob[];
   workers: Worker[];
   failed_messages: Message[];
@@ -136,6 +150,17 @@ const CODE: Record<string, string> = {
   unreachable: "karşı tarafa ulaşılamadı",
   document_failed: "belge üretilemedi",
 };
+const ADVICE: Record<string, string> = {
+  no_address: "Firma, çalışanın kartına e-posta adresi eklemeli.",
+  no_number: "Firma, çalışanın kartına cep telefonu eklemeli.",
+  mail_off: "Sunucuda e-posta servisinin anahtarı eksik.",
+  sms_off: "Sunucuda SMS servisinin bilgileri eksik.",
+  push_off: "Sunucuda bildirim servisinin ayarı eksik.",
+  no_endpoint: "Firma, webhook adresini yeniden tanımlamalı.",
+  blocked_address: "Firma, dışarıya açık bir webhook adresi vermeli.",
+  timeout: "Karşı taraf düzelince yeniden gönderin.",
+  unreachable: "Karşı taraf düzelince yeniden gönderin.",
+};
 const reason = (code: string) =>
   CODE[code] ??
   (code.startsWith("http_") ? `servis ${code.slice(5)} hatası verdi` : "bilinmeyen hata");
@@ -175,42 +200,123 @@ function workerProblem({ result: r }: Worker) {
 
 const loadSystem = () => supabase.rpc("hq_system");
 
-/** /sistem — do the scheduled jobs run, and which messages and flows got stuck (doc §18, §19). */
+/** What each kind of failure means and what to do about it. */
+const FAILURE: Record<Failure, { what: string; todo: string }> = {
+  startup: {
+    what: "Veritabanı o an işi başlatamadı (kısa süreli yoğunluk).",
+    todo: "Sonraki çalışma başarılıysa bir şey yapmanız gerekmez.",
+  },
+  timeout: {
+    what: "İş, süre sınırını aştı.",
+    todo: "“Şimdi çalıştır” ile bir kez deneyin. Yine aşıyorsa teknik ekibe iletin.",
+  },
+  lock: {
+    what: "İş, aynı kayıtla çalışan başka bir işlemi bekledi.",
+    todo: "Sonraki çalışma başarılıysa bir şey yapmanız gerekmez.",
+  },
+  error: {
+    what: "İş çalışırken hata verdi.",
+    todo: "“Şimdi çalıştır” ile deneyin. Yine hata verirse teknik ekibe iş adını ve saatini iletin.",
+  },
+};
+
+const ACTION: Record<Action, string> = {
+  run: "Şimdi çalıştırdı",
+  pause: "Durdurdu",
+  resume: "Yeniden başlattı",
+  ack: "Gördü olarak işaretledi",
+};
+
+const jobName = (name: string) => JOBS[name] ?? name;
+const WORKERS = ["outbox", "lifecycle"];
+
+/** /sistem — do the scheduled jobs run, what got stuck, and what to do about it (doc §18, §19). */
 export function SystemPage() {
   const hq = useHq();
   const allowed = hq.permissions.has("hq.system.view");
+  const manage = hq.permissions.has("hq.system.manage");
   const [runs, setRuns] = useState(0);
-  // A list refreshed by hand asks for the page again.
+  // Anything done by hand asks for the page again.
   const load = useCallback(() => loadSystem(), [runs]);
   const { data, failed } = usePolled<System>(allowed ? load : null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [asked, setAsked] = useState<{ job: CronJob; action: "run" | "pause" } | null>(null);
 
-  const jobs = data && [
-    ...data.workers.map((w) => ({
-      ...w,
-      problem: workerProblem(w),
-      bad: w.late,
-      badText: "Gecikti",
-    })),
-    ...data.jobs.map((j) => ({
-      ...j,
-      problem: j.failures ? `son 24 saatte ${j.failures} hata` : null,
-      bad: j.late || j.failed || !j.active,
-      badText: !j.active ? "Kapalı" : j.failed ? "Hata verdi" : "Gecikti",
-    })),
-  ];
-  // Trouble first; the rest keeps its order.
-  jobs?.sort((a, b) => rank(a) - rank(b));
-  const broken = jobs?.filter((j) => rank(j) < 2).length ?? 0;
-  const stuck =
-    data &&
-    [data.failed_messages, data.late_messages, data.failed_flows, data.late_steps].some(
-      (l) => l.length > 0,
+  async function act(names: string[], action: Action) {
+    setBusy(`${names[0]}:${action}`);
+    let ok = true;
+    for (const name of names) {
+      const { error } = await supabase.rpc("hq_job_action", { p_job: name, p_action: action });
+      ok = !error;
+      if (ok && action === "run" && WORKERS.includes(name)) {
+        const { data: auth } = await supabase.auth.getSession();
+        const { status } = await bffPost(
+          `/v1/hq/workers/${name}/run`,
+          {},
+          auth.session?.access_token,
+        );
+        ok = status === 200;
+      }
+      if (!ok) break;
+    }
+    setBusy(null);
+    setAsked(null);
+    setRuns((n) => n + 1);
+    if (ok) toast.success(action === "ack" ? "Uyarı kapatıldı" : "Tamamlandı");
+    else toast.error("İşlem tamamlanamadı", { description: "Biraz sonra tekrar deneyin." });
+  }
+
+  const jobs: CronJob[] = data
+    ? [
+        ...data.workers.map((w) => ({ ...w, active: true, failed: false, failures: 0 })),
+        ...data.jobs,
+      ]
+    : [];
+  const stopped = jobs.filter((j) => !j.active);
+  const failing = data ? data.jobs.filter((j) => j.active && j.failures > 0) : [];
+  // Failed once but ran fine since: listed together, one click closes them.
+  const recovered = failing.filter(
+    (j) => !j.failed && (j.error === "startup" || j.error === "lock"),
+  );
+  const broken = failing.filter((j) => !recovered.includes(j));
+  const late = jobs.filter((j) => j.active && j.late);
+  const workerTrouble = data?.workers.filter((w) => workerProblem(w)) ?? [];
+  const messages = data
+    ? [...data.failed_messages, ...data.late_messages].reduce((n, m) => n + m.n, 0)
+    : 0;
+  const flows = data ? [...data.failed_flows, ...data.late_steps].reduce((n, f) => n + f.n, 0) : 0;
+  const todos =
+    stopped.length +
+    broken.length +
+    late.length +
+    workerTrouble.length +
+    (messages ? 1 : 0) +
+    (flows ? 1 : 0);
+  const working = jobs.filter((j) => j.active && !j.late && !j.failed).length;
+
+  const run = (job: CronJob) =>
+    manage && (
+      <Button
+        variant="secondary"
+        size="sm"
+        disabled={busy !== null}
+        aria-label={`${jobName(job.name)}: şimdi çalıştır`}
+        onClick={() => setAsked({ job, action: "run" })}
+      >
+        {busy === `${job.name}:run` ? "Çalışıyor…" : "Şimdi çalıştır"}
+      </Button>
+    );
+  const seen = (names: string[]) =>
+    manage && (
+      <Button size="sm" disabled={busy !== null} onClick={() => void act(names, "ack")}>
+        Gördüm, kapat
+      </Button>
     );
 
   return (
     <Page
       title="Sistem izleme"
-      description="Zamanlanmış işler çalışıyor mu, hangi bildirim ve akış takıldı. Sayfa dakikada bir yenilenir."
+      description="Arka planda çalışan işler, takılan bildirim ve akışlar. Sayfa dakikada bir yenilenir."
     >
       {!allowed && (
         <p className="text-sm text-foreground-muted">Sistem izlemeyi görüntüleme yetkiniz yok.</p>
@@ -222,57 +328,239 @@ export function SystemPage() {
         </Alert>
       )}
       {allowed && !data && !failed && <OverviewSkeleton />}
-      {data && jobs && (
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[3fr_2fr]">
+      {data && (
+        <>
+          <Figures>
+            <Figure
+              icon={todos ? TriangleAlert : CircleCheck}
+              tone={todos ? "warning" : "success"}
+              label="Sizi bekleyen"
+              value={todos}
+              note={todos ? "Aşağıda ne yapılacağı yazıyor" : "Her şey yolunda"}
+            />
+            <Figure
+              icon={CalendarClock}
+              label="Çalışan iş"
+              value={`${working}/${jobs.length}`}
+              note="Durmayan, gecikmeyen, hata vermeyen"
+            />
+            <Figure
+              icon={Zap}
+              tone={messages + flows ? "warning" : "success"}
+              label="Takılan"
+              value={messages + flows}
+              note={`${messages} bildirim, ${flows} akış`}
+            />
+            <Figure
+              icon={Paperclip}
+              label="Depolama"
+              value={fileSize(data.database_bytes + data.storage_bytes)}
+              note={`Veritabanı ${fileSize(data.database_bytes)}, dosya ${fileSize(data.storage_bytes)}`}
+            />
+          </Figures>
+
           <Block
-            title="Zamanlanmış işler"
-            icon={CalendarClock}
-            note={
-              broken ? `${broken} iş ilgilenmenizi bekliyor.` : "Bütün işler zamanında çalışıyor."
-            }
+            title="Yapılacaklar"
+            icon={todos ? TriangleAlert : CircleCheck}
+            note={todos ? "Her satırda ne olduğu ve ne yapılacağı yazar." : undefined}
           >
-            <Rows>
-              {jobs.map((j) => (
-                <li key={j.name} className="flex items-center gap-3 px-2.5 py-2.5 text-sm">
-                  <JobIcon {...j} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-medium">{JOBS[j.name] ?? j.name}</span>
-                    <span className="block text-foreground-muted">
-                      {every(j.schedule)},{" "}
-                      {j.last ? `son çalışma ${ago(j.last)}` : "henüz çalışmadı"}
-                    </span>
-                    {j.problem && <span className="block text-warning">{upper(j.problem)}</span>}
-                  </span>
-                  <JobBadge bad={j.bad} badText={j.badText} problem={j.problem} last={j.last} />
-                </li>
-              ))}
-            </Rows>
-          </Block>
-          <div className="flex flex-col gap-4">
-            {!stuck && (
-              <Block title="Takılan işler" icon={CircleCheck}>
-                <EmptyState
-                  illustration="clear"
-                  title="Takılan iş yok"
-                  description="Bütün bildirimler gönderildi, akışlar ilerliyor."
-                />
-              </Block>
-            )}
-            <StuckLists data={data} />
-            {data.lists && <Lists lists={data.lists} onDone={() => setRuns((n) => n + 1)} />}
-            <Block title="Depolama" icon={HardDrive}>
-              <Facts
-                rows={[
-                  [Database, "Veritabanı", fileSize(data.database_bytes)],
-                  [Paperclip, "Yüklenen dosyalar", fileSize(data.storage_bytes)],
-                ]}
+            {!todos && !recovered.length ? (
+              <EmptyState
+                illustration="clear"
+                title="Yapılacak bir şey yok"
+                description="Bütün işler zamanında çalışıyor, takılan bildirim ve akış yok."
               />
+            ) : (
+              <Rows>
+                {stopped.map((j) => (
+                  <Todo
+                    key={`s-${j.name}`}
+                    tone="danger"
+                    title={`Durdurulmuş: ${jobName(j.name)}`}
+                    text="Bu iş elle durduruldu; açılana kadar hiç çalışmaz."
+                  >
+                    {manage && (
+                      <Button
+                        size="sm"
+                        disabled={busy !== null}
+                        onClick={() => void act([j.name], "resume")}
+                      >
+                        Yeniden başlat
+                      </Button>
+                    )}
+                  </Todo>
+                ))}
+                {broken.map((j) => (
+                  <Todo
+                    key={`f-${j.name}`}
+                    tone="danger"
+                    title={`${jobName(j.name)}: son 24 saatte ${j.failures} hata`}
+                    text={`${FAILURE[j.error ?? "error"].what} ${j.failed_at ? `Son hata ${ago(j.failed_at)}.` : ""} ${FAILURE[j.error ?? "error"].todo}`}
+                  >
+                    {run(j)}
+                    {seen([j.name])}
+                  </Todo>
+                ))}
+                {late.map((j) => (
+                  <Todo
+                    key={`l-${j.name}`}
+                    tone="danger"
+                    title={`Gecikti: ${jobName(j.name)}`}
+                    text={
+                      WORKERS.includes(j.name)
+                        ? "Sunucudaki zamanlayıcı bu işi vaktinde çağırmadı. “Şimdi çalıştır” ile çalıştırın; tekrar gecikirse Hostinger zamanlanmış görevlerini kontrol edin."
+                        : "İş vaktinde çalışmadı. “Şimdi çalıştır” ile çalıştırın; tekrar gecikirse teknik ekibe iletin."
+                    }
+                  >
+                    {run(j)}
+                  </Todo>
+                ))}
+                {workerTrouble.map((w) => (
+                  <Todo
+                    key={`w-${w.name}`}
+                    tone="warning"
+                    title={jobName(w.name)}
+                    text={`Son çalışmada ${workerProblem(w)}. Geçiciyse sonraki çalışmada düzelir; “Şimdi çalıştır” ile hemen deneyebilirsiniz.`}
+                  >
+                    {run({ ...w, active: true, failed: false, failures: 0 })}
+                  </Todo>
+                ))}
+                {recovered.length > 0 && (
+                  <Todo
+                    tone="info"
+                    title={`${recovered.length} iş bir kez aksadı, düzeldi`}
+                    text={`${FAILURE[recovered[0]!.error ?? "startup"].what} Sonraki çalışmalar başarılı, bir şey yapmanız gerekmiyor: ${recovered.map((j) => jobName(j.name)).join(", ")}.`}
+                  >
+                    {seen(recovered.map((j) => j.name))}
+                  </Todo>
+                )}
+                {messages > 0 && (
+                  <Todo
+                    tone="warning"
+                    title={`${messages} bildirim gitmedi ya da gecikti`}
+                    text="Aşağıdaki listede nedeni ve firması yazar. E-posta ve mobil bildirim “Yeniden gönder” ile tekrar denenir."
+                  />
+                )}
+                {flows > 0 && (
+                  <Todo
+                    tone="warning"
+                    title={`${flows} akış hata verdi ya da bekliyor`}
+                    text="Aşağıdaki listeden firmayı açın. Geciken adımlar için “Akış adımları” işini şimdi çalıştırabilirsiniz."
+                  >
+                    {data.late_steps.length > 0 &&
+                      jobs.filter((j) => j.name === "flow-tick").map((j) => run(j))}
+                  </Todo>
+                )}
+              </Rows>
+            )}
+          </Block>
+
+          <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[3fr_2fr]">
+            <Block
+              title="Zamanlanmış işler"
+              icon={CalendarClock}
+              note="Anahtarı kapatılan iş, yeniden açılana kadar çalışmaz."
+            >
+              <Rows>
+                {jobs.map((j) => (
+                  <Row
+                    key={j.name}
+                    lead={<JobIcon job={j} />}
+                    title={jobName(j.name)}
+                    detail={`${every(j.schedule)}, ${j.last ? `son çalışma ${ago(j.last)}` : "henüz çalışmadı"}`}
+                  >
+                    {run(j)}
+                    {manage && !WORKERS.includes(j.name) && (
+                      <Switch
+                        checked={j.active}
+                        disabled={busy !== null}
+                        aria-label={`${jobName(j.name)}: açık`}
+                        onCheckedChange={(on) =>
+                          on ? void act([j.name], "resume") : setAsked({ job: j, action: "pause" })
+                        }
+                      />
+                    )}
+                  </Row>
+                ))}
+              </Rows>
             </Block>
+            <div className="flex flex-col gap-4">
+              <StuckLists data={data} />
+              {data.lists && <Lists lists={data.lists} onDone={() => setRuns((n) => n + 1)} />}
+              {data.actions && data.actions.length > 0 && (
+                <Block title="Son müdahaleler" icon={Clock}>
+                  <Rows>
+                    {data.actions.map((a, i) => (
+                      <Row
+                        key={i}
+                        title={jobName(a.job)}
+                        detail={`${a.by_name ?? "Silinmiş kullanıcı"}, ${ACTION[a.action].toLocaleLowerCase("tr-TR")}, ${ago(a.at)}`}
+                      />
+                    ))}
+                  </Rows>
+                </Block>
+              )}
+            </div>
           </div>
-        </div>
+        </>
       )}
+      <ConfirmDialog
+        open={asked !== null}
+        onOpenChange={(o) => !o && setAsked(null)}
+        title={
+          asked?.action === "pause"
+            ? `“${jobName(asked.job.name)}” durdurulsun mu?`
+            : `“${asked ? jobName(asked.job.name) : ""}” şimdi çalıştırılsın mı?`
+        }
+        points={
+          asked?.action === "pause"
+            ? [
+                "Bu iş bütün firmalar için durur.",
+                "Siz yeniden açana kadar kendiliğinden başlamaz.",
+              ]
+            : [
+                "İş, sırası beklenmeden bir kez çalışır.",
+                "Gönderilecek bildirim ya da e-posta varsa hemen gider.",
+              ]
+        }
+        confirmLabel={asked?.action === "pause" ? "Durdur" : "Çalıştır"}
+        busy={busy !== null}
+        onConfirm={() => asked && void act([asked.job.name], asked.action)}
+      />
     </Page>
   );
+}
+
+function Todo({
+  tone,
+  title,
+  text,
+  children,
+}: {
+  tone: "danger" | "warning" | "info";
+  title: string;
+  text: string;
+  children?: ReactNode;
+}) {
+  return (
+    <li className="flex flex-col gap-3 px-2.5 py-3 text-sm sm:flex-row sm:items-center">
+      <IconTile
+        icon={tone === "danger" ? CircleX : tone === "warning" ? TriangleAlert : CircleCheck}
+        tone={tone === "info" ? "accent" : tone}
+      />
+      <span className="min-w-0 flex-1">
+        <span className="block font-medium">{title}</span>
+        <span className="block text-foreground-muted">{text}</span>
+      </span>
+      {children && <span className="flex flex-wrap gap-2">{children}</span>}
+    </li>
+  );
+}
+
+function JobIcon({ job: j }: { job: CronJob }) {
+  if (!j.active || j.late || j.failed) return <IconTile icon={CircleX} tone="danger" />;
+  if (j.failures) return <IconTile icon={TriangleAlert} tone="warning" />;
+  return j.last ? <IconTile icon={CircleCheck} tone="success" /> : <IconTile icon={Clock} />;
 }
 
 const LISTS: Record<string, string> = {
@@ -353,31 +641,11 @@ function Lists({ lists, onDone }: { lists: RefList[]; onDone: () => void }) {
   );
 }
 
-const rank = (j: { bad: boolean; problem: string | null }) => (j.bad ? 0 : j.problem ? 1 : 2);
-const upper = (s: string) => s.charAt(0).toLocaleUpperCase("tr-TR") + s.slice(1);
-
 const message = (m: Message) => {
   const template = (EMAIL_TEMPLATES as Record<string, { name: string }>)[m.template]?.name;
   const channel = CHANNEL[m.channel] ?? m.channel;
   return template ? `${channel}, ${template}` : channel;
 };
-
-function JobIcon(p: { bad: boolean; problem: string | null; last: string | null }) {
-  if (p.bad) return <IconTile icon={CircleX} tone="danger" />;
-  if (p.problem) return <IconTile icon={TriangleAlert} tone="warning" />;
-  return p.last ? <IconTile icon={CircleCheck} tone="success" /> : <IconTile icon={Clock} />;
-}
-
-function JobBadge(p: {
-  bad: boolean;
-  badText: string;
-  problem: string | null;
-  last: string | null;
-}) {
-  if (p.bad) return <Badge tone="danger">{p.badText}</Badge>;
-  if (p.problem) return <Badge tone="warning">Dikkat</Badge>;
-  return p.last ? <Badge tone="success">Çalışıyor</Badge> : <Badge>Bekliyor</Badge>;
-}
 
 /** What did not go out or move on; nothing at all when everything did. */
 export function StuckLists({
@@ -396,6 +664,7 @@ export function StuckLists({
         {(m) => (
           <>
             {`${message(m)}: ${reason(m.code ?? "")}`}
+            {ADVICE[m.code ?? ""] && <span className="block">{ADVICE[m.code ?? ""]}</span>}
             <Retry message={m} />
           </>
         )}

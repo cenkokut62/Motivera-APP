@@ -169,6 +169,15 @@ export function createApp(deps: AppDeps) {
       deps.lifecycle ?? null,
       deps.updateLists ?? refreshLists,
       deps.now,
+      deps.cronSecret
+        ? async (name) =>
+            (
+              await app.request(`/v1/cron/${name}`, {
+                method: "POST",
+                headers: { authorization: `Bearer ${deps.cronSecret}` },
+              })
+            ).ok
+        : null,
     ),
   );
   app.route("/v1/hq", hqSmsRoutes(deps.hqPermission ?? null, sendSms, deps.now));
