@@ -33,7 +33,7 @@ import {
   UserRound,
 } from "@motivera/ui/icons";
 import { Building2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { type PanelState, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { CardListsDialog } from "./card-lists";
@@ -230,6 +230,12 @@ export function OrganizationView({
   const [listsOpen, setListsOpen] = useState(false);
   // The side panel takes room only when it has something to say.
   const [gaps, setGaps] = useState(false);
+  const side = useRef<HTMLDivElement>(null);
+  // On a narrow screen the panel is below the whole list: bring it into sight.
+  useEffect(() => {
+    if ((selected || gaps) && !window.matchMedia("(min-width: 1024px)").matches)
+      side.current?.scrollIntoView({ block: "start" });
+  }, [selected, gaps]);
   const [importOpen, setImportOpen] = useState(false);
 
   const orgs = data?.organizations ?? [];
@@ -469,7 +475,10 @@ export function OrganizationView({
               </TabsContent>
             </div>
             {(selected || gaps) && (
-              <div className="flex min-w-0 flex-col gap-2 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto">
+              <div
+                ref={side}
+                className="flex min-w-0 scroll-mt-20 flex-col gap-2 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto"
+              >
                 <Button
                   variant="ghost"
                   size="sm"

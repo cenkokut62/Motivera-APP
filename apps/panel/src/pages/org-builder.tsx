@@ -26,7 +26,7 @@ import {
   UserRound,
   UsersRound,
 } from "@motivera/ui/icons";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { staffing } from "./org-chart/layout";
@@ -37,6 +37,7 @@ import {
   leadPosition,
   managerLabel,
   positionsAbove,
+  positionsBelow,
 } from "./org-health";
 import { RowMenu, type Selected } from "./org-panel";
 import { Choose, type Option } from "./flow-editor/controls";
@@ -75,6 +76,10 @@ export function OrgBuilder(props: Props) {
   const { company, canEdit } = props;
   // Kept until the reload brings them, so a second name typed at once already sees the first.
   const [added, setAdded] = useState<Position[]>([]);
+  // Once reloaded it is forgotten here, or a position deleted later would come back from this list.
+  useEffect(() => {
+    setAdded((list) => list.filter((a) => !props.data.positions.some((p) => p.id === a.id)));
+  }, [props.data.positions]);
   const data: OrgData = {
     ...props.data,
     positions: [
@@ -183,7 +188,7 @@ export function OrgBuilder(props: Props) {
       {canEdit && noRoles && departments.length > 0 && !q && (
         <TopRole departments={departments} onAdd={addPosition} />
       )}
-      <ul className="flex flex-col gap-3">
+      <ul key={q ? "found" : "tree"} className="flex flex-col gap-3">
         {q ? found.map((d) => <li key={d.id}>{card(d)}</li>) : childrenOf(null).map(branch)}
       </ul>
       {canEdit && !q && (
@@ -220,6 +225,7 @@ function Card({
   const [move, setMove] = useState<{ person: string; to: Position } | null>(null);
   /** Chosen by hand for the next roles; undefined: the guess. */
   const [boss, setBoss] = useState<string>();
+  const [saving, setSaving] = useState(false);
   const { permissions } = usePanel();
   const canAssign = permissions.has("employees.edit") && data.people.length > 0;
   const positions = data.positions.filter((p) => p.department_id === d.id);
@@ -229,6 +235,26 @@ function Card({
   const members = positions.flatMap((p) => holders(data, p.id));
   const below = departmentsBelow(data.departments, d.id).size;
 
+  /** Anyone of the company but the position itself and those below it: no circles. */
+  const bossesOf = (id: string) => {
+    const below = positionsBelow(data.positions, id);
+    return [
+      { value: NONE, label: "Kimseye, en üstte" },
+      ...data.positions
+        .filter((x) => inCompany.has(x.department_id) && x.id !== id && !below.has(x.id))
+        .map((x) => ({ value: x.id, label: managerLabel(data, x) })),
+    ];
+  };
+  async function report(id: string, to: string) {
+    const ok = await write(
+      "position",
+      supabase
+        .from("positions")
+        .update({ parent_position_id: to === NONE ? null : to })
+        .eq("id", id),
+    );
+    if (ok) onSaved();
+  }
   const parentId = boss ?? lead?.id ?? NONE;
   const addPosition = (name: string) => onPosition(name, parentId === NONE ? null : parentId);
   const inCompany = new Set(
@@ -411,6 +437,8 @@ function Card({
               isHead={head?.position_id === p.id}
               canEdit={canEdit}
               onRename={(name) => void rename("position", p.id, name)}
+              bosses={bossesOf(p.id)}
+              onBoss={(to) => void report(p.id, to)}
               picker={
                 canAssign && (
                   <PersonPicker
@@ -476,7 +504,11 @@ function Card({
                   <button
                     key={name}
                     type="button"
-                    onClick={() => void addPosition(name)}
+                    disabled={saving}
+                    onClick={() => {
+                      setSaving(true);
+                      void addPosition(name).then(() => setSaving(false));
+                    }}
                     className="rounded-full border border-border px-3 py-1 text-[0.8125rem] text-foreground-muted hover:border-border-strong hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
                     + {name}
@@ -529,12 +561,15 @@ function TopRole({
   const [at, setAt] = useState(
     (roots.find((d) => d.name === "Yönetim") ?? roots[0] ?? departments[0]!).id,
   );
+  const [saving, setSaving] = useState(false);
   return (
     <form
       className="framed flex flex-wrap items-end gap-3 p-4"
       onSubmit={(e) => {
         e.preventDefault();
-        if (name.trim()) void onAdd(at, name.trim(), null);
+        if (!name.trim() || saving) return;
+        setSaving(true);
+        void onAdd(at, name.trim(), null).then(() => setSaving(false));
       }}
     >
       <label className="flex min-w-56 flex-1 flex-col gap-1.5 text-sm font-medium">
@@ -550,7 +585,7 @@ function TopRole({
           onChange={setAt}
         />
       </label>
-      <Button type="submit" disabled={!name.trim()}>
+      <Button type="submit" disabled={saving || !name.trim()}>
         En üst görevi ekle
       </Button>
     </form>
@@ -564,6 +599,8 @@ function Role({
   isHead,
   canEdit,
   onRename,
+  bosses,
+  onBoss,
   picker,
   menu,
 }: {
@@ -573,6 +610,8 @@ function Role({
   isHead: boolean;
   canEdit: boolean;
   onRename: (name: string) => void;
+  bosses: { value: string; label: string }[];
+  onBoss: (positionId: string) => void;
   picker: ReactNode;
   menu: ReactNode;
 }) {
@@ -588,13 +627,29 @@ function Role({
           {isHead && <Badge tone="accent">Müdür</Badge>}
         </span>
         <span className="block text-[0.8125rem] text-foreground-muted">
-          {[
-            manager ? `${managerLabel(data, manager)} görevine bağlı` : "Kimseye bağlı değil",
-            team && `${team} ekibi`,
-            location?.name,
-          ]
-            .filter(Boolean)
-            .join(", ")}
+          {(() => {
+            const line = manager
+              ? `${managerLabel(data, manager)} görevine bağlı`
+              : "Kimseye bağlı değil";
+            return canEdit && bosses.length > 1 ? (
+              <PersonPicker
+                label={`${p.name} kime bağlı`}
+                options={bosses}
+                value={p.parent_position_id ?? NONE}
+                onPick={onBoss}
+              >
+                <button
+                  type="button"
+                  className="rounded-[6px] text-left underline decoration-dotted underline-offset-4 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  {line}
+                </button>
+              </PersonPicker>
+            ) : (
+              line
+            );
+          })()}
+          {[team && `, ${team} ekibi`, location && `, ${location.name}`]}
         </span>
       </div>
       {people.length === 1 && (
