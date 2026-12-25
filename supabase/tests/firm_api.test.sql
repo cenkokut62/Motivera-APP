@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(10);
+select plan(12);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000052a0', 'fa-owner-a@example.invalid'),
@@ -73,6 +73,13 @@ select pg_temp.as_user('00000000-0000-4000-a000-0000000052a0');
 select lives_ok($$select public.revoke_api_key((select id from public.api_keys(current_setting('motivera.tenant')::uuid)))$$, 'revoked');
 set local role service_role;
 select throws_ok($$select public.api_read(current_setting('motivera.hash'), 'employees', null, 10)$$, '28000', null, 'a revoked key is dead');
+
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-4000-a000-0000000052a0');
+select set_config('motivera.hash', encode(extensions.digest(public.create_api_key(current_setting('motivera.tenant')::uuid, 'B', array['departments', 'leave']), 'sha256'), 'hex'), true);
+set local role service_role;
+select is(jsonb_typeof(public.api_read(current_setting('motivera.hash'), 'departments', null, 10) -> 'data'), 'array', 'departments are read');
+select is(jsonb_typeof(public.api_read(current_setting('motivera.hash'), 'leave', null, 10) -> 'data'), 'array', 'leave is read');
 
 select * from finish();
 rollback;
