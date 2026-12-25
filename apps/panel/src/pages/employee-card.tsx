@@ -8,6 +8,7 @@ import {
   Input,
   Page,
   PhoneInput,
+  formatPhone,
   SearchSelect,
   Select,
   SelectContent,
@@ -27,6 +28,8 @@ import {
   Baby,
   Briefcase,
   HeartPulse,
+  LayoutDashboard,
+  Pencil,
   Landmark,
   ListPlus,
   Hash,
@@ -110,7 +113,8 @@ import { PayrollSection } from "./payroll-section";
 import { SpecialSection } from "./special-section";
 import { isValidNationalId } from "@motivera/shared";
 import { useList } from "../lib/lists";
-import { ReviewStep, type StepInfo, StepList } from "./employee-steps";
+import { FieldValues, ReviewStep, type StepInfo, StepList } from "./employee-steps";
+import { EmployeeOverview } from "./employee-overview";
 import { ProbationDialog } from "./probation-dialog";
 
 const TAB_ICON: Record<string, AnimatedIcon> = {
@@ -192,6 +196,7 @@ const FIELD_ICON: Partial<Record<Key, AnimatedIcon>> = {
   work_calendar_id: CalendarDays,
   emergency_name: UserRound,
 };
+const OVERVIEW_TAB = "ozet";
 const PAYROLL_TAB = "ucret";
 const SPECIAL_TAB = "saglik";
 const DISCIPLINE_TAB = "disiplin";
@@ -199,6 +204,8 @@ const DOCUMENTS_TAB = "belgeler";
 const LEAVE_TAB = "izin";
 const ASSETS_TAB = "zimmet";
 const CHECKLIST_TAB = "surecler";
+const contactClass =
+  "rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const dateFmt = new Intl.DateTimeFormat("tr-TR", {
   day: "numeric",
   month: "long",
@@ -319,6 +326,15 @@ async function saveAvatar(
   if (old && old !== path) await supabase.storage.from("avatars").remove([old]);
 }
 
+/** A tab being opened stays hidden while the old one fades out, and a hidden field refuses focus. */
+function focusWhenShown(find: () => HTMLElement | null | undefined, frames = 60) {
+  requestAnimationFrame(() => {
+    const el = find();
+    if (el?.getClientRects().length) el.focus();
+    else if (frames > 0) focusWhenShown(find, frames - 1);
+  });
+}
+
 async function loadCard(panel: PanelState, id: string | undefined): Promise<CardData | null> {
   const t = panel.tenantId;
   const [org, people] = await Promise.all([
@@ -426,10 +442,20 @@ export function EmployeeCardView({
   const [nationalIdError, setNationalIdError] = useState<string>();
 
   const [periodOpen, setPeriodOpen] = useState(false);
+  /** Sections of a saved card opened for editing; the others are read. */
+  const [editing, setEditing] = useState<ReadonlySet<string>>(new Set());
+  /** The field to type in as soon as it is drawn; its tab may open a moment later. */
+  const focusKey = useRef<Key | null>(null);
   // The message is at the top of the form, the button at its end.
   useEffect(() => {
     if (alert) formRef.current?.scrollIntoView({ block: "start" });
   }, [alert]);
+  // On a phone the tabs are one scrolling row: a tab opened from a link must be in sight.
+  const asked = params.get("sekme");
+  useEffect(() => {
+    const active = formRef.current?.querySelector<HTMLElement>("[role=tab][data-state=active]");
+    active?.parentElement?.scrollTo({ left: active.offsetLeft - 16 });
+  }, [asked, data, form === null]);
   // What the form was filled from; null: the next load replaces everything (after a save).
   const loaded = useRef<{ id: string | undefined; form: Form } | null>(null);
 
@@ -445,6 +471,7 @@ export function EmployeeCardView({
     setForm(fresh);
     setErrors({});
     setAlert(null);
+    setEditing(new Set());
   }, [data]);
 
   const back = (
@@ -580,11 +607,7 @@ export function EmployeeCardView({
 
   /** Focus the first wrong field once its tab or step is on screen. */
   function focusInvalid() {
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() =>
-        formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
-      ),
-    );
+    focusWhenShown(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]'));
   }
 
   /** Shows the errors under their fields and opens the step or tab of the first one. */
@@ -796,6 +819,7 @@ export function EmployeeCardView({
   const showAssets = !isNew && can("assets.manage");
   const showChecklists = !isNew && can("checklists.manage");
   const tabIds = [
+    OVERVIEW_TAB,
     ...groups.map((g) => g.id),
     ...(showPayroll ? [PAYROLL_TAB] : []),
     ...(showSpecial ? [SPECIAL_TAB] : []),
@@ -805,7 +829,6 @@ export function EmployeeCardView({
     ...(showAssets ? [ASSETS_TAB] : []),
     ...(showChecklists ? [CHECKLIST_TAB] : []),
   ];
-  const asked = params.get("sekme");
   const tab = asked && tabIds.includes(asked) ? asked : tabIds[0]!;
   function openTab(id: string) {
     setParams(
@@ -817,10 +840,16 @@ export function EmployeeCardView({
       { replace: true },
     );
   }
-  const manager = data.people.find(
-    (p) => p.id === (form.manager_employee_id || data.manager?.manager_employee_id),
-  );
-
+  /** Opens a tab with the section of a field ready to type in. */
+  function editField(id: string, k: Key) {
+    const section = groups
+      .find((g) => g.id === id)
+      ?.sections.find((s) => s.fields.some((x) => x.key === k));
+    if (section) setEditing((e) => new Set(e).add(section.title));
+    focusKey.current = k;
+    openTab(id);
+  }
+  const photoLabel = hasPhoto ? "Fotoğrafı değiştir" : "Fotoğraf yükle";
   const photoBlock = canPhoto ? (
     <div className="flex items-center gap-4">
       {avatarSrc || !isNew ? (
@@ -853,14 +882,21 @@ export function EmployeeCardView({
             variant="secondary"
             size="sm"
             onClick={() => fileRef.current?.click()}
+            {...(!isNew && { "aria-label": photoLabel, title: photoLabel })}
           >
             <Camera />
-            {hasPhoto ? "Fotoğrafı değiştir" : "Fotoğraf yükle"}
+            {isNew && photoLabel}
           </Button>
           {hasPhoto && (
-            <Button type="button" variant="ghost" size="sm" onClick={() => void removePhoto()}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => void removePhoto()}
+              {...(!isNew && { "aria-label": "Fotoğrafı kaldır", title: "Fotoğrafı kaldır" })}
+            >
               <Trash2 />
-              Kaldır
+              {isNew && "Kaldır"}
             </Button>
           )}
         </div>
@@ -903,77 +939,116 @@ export function EmployeeCardView({
   /** stacked: at most two fields per row, for a tab that shares its width with other blocks. */
   const groupBody = (g: CardGroup, stacked = false) => (
     <div className="flex flex-col gap-4">
-      {g.sections.map((section) => (
-        <Block
-          key={section.title}
-          title={section.title}
-          note={SECTION_NOTE[section.title]}
-          icon={SECTION_ICON[section.title] ?? TAB_ICON[g.id]}
-          bodyClassName={blockBodyClass}
-        >
-          {isNew && section.title === "Kimlik" && photoBlock}
-          {section.title === "Organizasyon" && ambiguous && (
-            <Alert tone="info" className="py-2">
-              <span className="font-semibold text-foreground">Yönetici belirsiz.</span> Bağlı olduğu
-              pozisyonda kimse yok ya da birden çok kişi var. Doğrudan yönetici seçin.
-            </Alert>
-          )}
-          <div
-            className={cn(
-              "grid gap-x-4 gap-y-5",
-              stacked
-                ? "grid-flow-row-dense sm:grid-cols-2"
-                : "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
-            )}
+      {g.sections.map((section) => {
+        const canEditSection = section.fields.some((x) => editable(x.key));
+        // Unsaved or wrong fields stay open, whichever way they got there.
+        const open =
+          isNew ||
+          editing.has(section.title) ||
+          section.fields.some((x) => errors[x.key] || form[x.key] !== saved[x.key]);
+        return (
+          <Block
+            key={section.title}
+            title={section.title}
+            note={SECTION_NOTE[section.title]}
+            icon={SECTION_ICON[section.title] ?? TAB_ICON[g.id]}
+            action={
+              !open &&
+              canEditSection && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  aria-label={`${section.title}: düzenle`}
+                  onClick={() => {
+                    focusKey.current = section.fields.find((x) => editable(x.key))!.key;
+                    setEditing((e) => new Set(e).add(section.title));
+                  }}
+                >
+                  <Pencil />
+                  Düzenle
+                </Button>
+              )
+            }
+            bodyClassName={blockBodyClass}
           >
-            {isNew && section.title === "Kimlik" && data.payrollOn && (
-              <Field
-                label="T.C. kimlik no"
-                hint="Şifreli saklanır, kartta maskeli görünür."
-                error={nationalIdError}
-              >
-                {(p) => (
-                  <Input
-                    {...p}
-                    inputMode="numeric"
-                    autoComplete="off"
-                    maxLength={11}
-                    value={nationalId}
-                    onChange={(e) => {
-                      setNationalId(e.target.value.replace(/\D/g, ""));
-                      setNationalIdError(undefined);
-                    }}
-                  />
-                )}
-              </Field>
+            {isNew && section.title === "Kimlik" && photoBlock}
+            {section.title === "Organizasyon" && ambiguous && (
+              <Alert tone="info" className="py-2">
+                <span className="font-semibold text-foreground">Yönetici belirsiz.</span> Bağlı
+                olduğu pozisyonda kimse yok ya da birden çok kişi var. Doğrudan yönetici seçin.
+              </Alert>
             )}
-            {section.fields.map((x) => (
-              <Field
-                key={x.key}
-                label={required(x) ? x.label : `${x.label} (isteğe bağlı)`}
-                hint={x.key === "probation_end_date" ? probationHint : x.hint}
-                error={errors[x.key]}
-                className={cn(x.wide && "sm:col-span-2")}
+            {!open ? (
+              <FieldValues fields={section.fields} ctx={ctx} />
+            ) : (
+              <div
+                className={cn(
+                  "grid gap-x-4 gap-y-5",
+                  stacked ? "grid-flow-row-dense sm:grid-cols-2" : "sm:grid-cols-2 xl:grid-cols-3",
+                )}
               >
-                {(p) =>
-                  x.kind === "lookup" ? (
-                    <LookupField
-                      x={x}
-                      p={p}
-                      ctx={ctx}
-                      tenantId={panel.tenantId}
-                      onChange={(v) => set(x.key, v)}
-                      disabled={!editable(x.key)}
-                    />
-                  ) : (
-                    renderControl(x, p, ctx, set, !editable(x.key))
-                  )
-                }
-              </Field>
-            ))}
-          </div>
-        </Block>
-      ))}
+                {isNew && section.title === "Kimlik" && data.payrollOn && (
+                  <Field
+                    label="T.C. kimlik no"
+                    hint="Şifreli saklanır, kartta maskeli görünür."
+                    error={nationalIdError}
+                  >
+                    {(p) => (
+                      <Input
+                        {...p}
+                        inputMode="numeric"
+                        autoComplete="off"
+                        maxLength={11}
+                        value={nationalId}
+                        onChange={(e) => {
+                          setNationalId(e.target.value.replace(/\D/g, ""));
+                          setNationalIdError(undefined);
+                        }}
+                      />
+                    )}
+                  </Field>
+                )}
+                {section.fields.map((x) => (
+                  <Field
+                    key={x.key}
+                    label={required(x) ? x.label : `${x.label} (isteğe bağlı)`}
+                    hint={x.key === "probation_end_date" ? probationHint : x.hint}
+                    error={errors[x.key]}
+                    className={cn(x.wide && "sm:col-span-2")}
+                  >
+                    {(p) => (
+                      <div
+                        className="contents"
+                        ref={(el) => {
+                          if (!el || focusKey.current !== x.key) return;
+                          focusKey.current = null;
+                          focusWhenShown(() =>
+                            el.querySelector<HTMLElement>("input, textarea, select, button"),
+                          );
+                        }}
+                      >
+                        {x.kind === "lookup" ? (
+                          <LookupField
+                            x={x}
+                            p={p}
+                            ctx={ctx}
+                            tenantId={panel.tenantId}
+                            onChange={(v) => set(x.key, v)}
+                            disabled={!editable(x.key)}
+                          />
+                        ) : (
+                          renderControl(x, p, ctx, set, !editable(x.key))
+                        )}
+                      </div>
+                    )}
+                  </Field>
+                ))}
+              </div>
+            )}
+          </Block>
+        );
+      })}
     </div>
   );
 
@@ -1010,19 +1085,37 @@ export function EmployeeCardView({
           {!isNew && (
             <div className="grid gap-4 framed p-4 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-8">
               {photoBlock}
-              <dl className="flex flex-wrap gap-x-8 gap-y-3 text-sm lg:flex-nowrap">
+              <dl className="grid gap-x-8 gap-y-3 text-sm min-[420px]:grid-cols-2 lg:grid-cols-[auto_minmax(0,1fr)]">
                 {(
                   [
-                    ["Sicil no", form.employee_no || "—"],
-                    ["İşe giriş", form.hire_date ? dateFmt.format(new Date(form.hire_date)) : "—"],
-                    ["Yönetici", manager ? fullName(manager) : ambiguous ? "Belirsiz" : "Yok"],
-                  ] as const
-                ).map(([k, v]) => (
-                  <div key={k} className="flex min-w-0 flex-col gap-0.5">
-                    <dt className="text-[0.8125rem] text-foreground-muted">{k}</dt>
-                    <dd className="truncate font-medium tabular-nums">{v}</dd>
-                  </div>
-                ))}
+                    ["Sicil no", saved.employee_no || "—"],
+                    ["İşe giriş", saved.hire_date && dateFmt.format(new Date(saved.hire_date))],
+                    [
+                      "Telefon",
+                      saved.mobile_phone && (
+                        <a href={`tel:${saved.mobile_phone}`} className={contactClass}>
+                          {formatPhone(saved.mobile_phone)}
+                        </a>
+                      ),
+                    ],
+                    [
+                      "E-posta",
+                      saved.work_email && (
+                        <a href={`mailto:${saved.work_email}`} className={contactClass}>
+                          {saved.work_email.split("@")[0]}
+                          <wbr />@{saved.work_email.split("@")[1]}
+                        </a>
+                      ),
+                    ],
+                  ] as [string, ReactNode][]
+                )
+                  .filter(([, v]) => v)
+                  .map(([k, v]) => (
+                    <div key={k} className="flex min-w-0 flex-col gap-0.5">
+                      <dt className="text-[0.8125rem] text-foreground-muted">{k}</dt>
+                      <dd className="font-medium [overflow-wrap:anywhere] tabular-nums">{v}</dd>
+                    </div>
+                  ))}
               </dl>
               {(data.account || data.roles) && (
                 <div className="flex flex-col gap-2 border-t border-border pt-4 text-sm lg:items-end lg:border-t-0 lg:pt-0">
@@ -1174,11 +1267,20 @@ export function EmployeeCardView({
               </div>
             </div>
           ) : (
-            <Tabs value={tab} onValueChange={openTab}>
+            <Tabs
+              value={tab}
+              onValueChange={openTab}
+              orientation="vertical"
+              // minmax(0,…): on a phone the row of tabs scrolls inside itself.
+              className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[13rem_minmax(0,1fr)] [&_[role=tabpanel]]:mt-0"
+            >
               <TabsList
                 aria-label="Kart bölümleri"
-                className="w-fit max-w-full [&>[role=tab]]:px-2.5"
+                className="lg:sticky lg:top-6 lg:flex-col [&>[role=tab]]:px-2.5"
               >
+                <TabsTrigger value={OVERVIEW_TAB} icon={<LayoutDashboard />}>
+                  Özet
+                </TabsTrigger>
                 {groups.map((g) => {
                   const Icon = TAB_ICON[g.id] ?? FileText;
                   return (
@@ -1234,12 +1336,26 @@ export function EmployeeCardView({
                   </TabsTrigger>
                 )}
               </TabsList>
+              <TabsContent value={OVERVIEW_TAB}>
+                <EmployeeOverview
+                  panel={panel}
+                  ctx={{ form: saved, data, isNew }}
+                  show={{
+                    leave: showLeave,
+                    assets: showAssets,
+                    runs: showChecklists,
+                    documents: showDocuments,
+                  }}
+                  canEdit={(k) => visible(k) && editable(k)}
+                  onOpen={(id, k) => (k ? editField(id, k) : openTab(id))}
+                  initial={data.overview}
+                />
+              </TabsContent>
               {groups.map((g) => (
                 <TabsContent key={g.id} value={g.id}>
                   {g.id === "egitim" ? (
-                    // Fields, languages and certificates side by side: the tab fits without scrolling.
-                    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]">
-                      {groupBody(g, true)}
+                    <div className="grid items-start gap-4 xl:grid-cols-2">
+                      <div className="min-w-0 xl:col-span-2">{groupBody(g)}</div>
                       <SkillsSection
                         panel={panel}
                         employeeId={employee.id}
@@ -1296,25 +1412,24 @@ export function EmployeeCardView({
             </Tabs>
           )}
 
-          {!isNew && canSave && (
+          {!isNew && canSave && (dirty || editing.size > 0) && (
             <div className="sticky bottom-[calc(1rem+var(--support-bar,0px))] z-10 flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-background/95 px-4 py-3 shadow-(--shadow-pop) backdrop-blur">
               <p className="text-sm text-foreground-muted" aria-live="polite">
-                {dirty ? "Kaydedilmemiş değişiklikler var" : "Tüm değişiklikler kaydedildi"}
+                {dirty ? "Kaydedilmemiş değişiklikler var" : "Henüz değişiklik yapmadınız"}
               </p>
               <div className="flex gap-2">
-                {dirty && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => {
-                      setForm(toForm(data));
-                      setErrors({});
-                      setAlert(null);
-                    }}
-                  >
-                    Vazgeç
-                  </Button>
-                )}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setForm(toForm(data));
+                    setErrors({});
+                    setAlert(null);
+                    setEditing(new Set());
+                  }}
+                >
+                  Vazgeç
+                </Button>
                 <Button type="submit" disabled={busy || !dirty}>
                   {busy ? "Kaydediliyor…" : "Kaydet"}
                 </Button>

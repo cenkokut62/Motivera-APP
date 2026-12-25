@@ -649,7 +649,7 @@ export function PreviewEmployeeCard() {
       district: "Kadıköy",
       neighborhood: "Caferağa",
       address: null,
-      sgk_no: "34567812345",
+      sgk_no: "",
       retired: false,
       custom: { "cf-2": ["M"] } as never,
       military_status: "not_applicable",
@@ -667,6 +667,30 @@ export function PreviewEmployeeCard() {
       notify_error: null,
       sms_status: null,
       login_phone_differs: true,
+    },
+    overview: {
+      leave: { balance: 11.5, used: 8.5, next_accrual_on: "2027-09-04" },
+      assets: [
+        { name: "Dizüstü bilgisayar", confirmed_at: "2023-09-05", returned_at: null },
+        { name: "Şirket telefonu", confirmed_at: null, returned_at: null },
+      ],
+      runs: [
+        {
+          id: "r-1",
+          kind: "onboarding",
+          anchor_on: "2026-12-14",
+          status: "open",
+          total: 8,
+          done: 5,
+          overdue: 1,
+        },
+      ],
+      documents: [
+        { kind: "Sağlık raporu", title: null, valid_until: "2026-12-10" },
+        { kind: "Araç tahsis formu", title: null, valid_until: "2027-01-15" },
+      ],
+      certificates: [{ name: "Temel ilk yardım", expires_on: "2027-03-02" }],
+      reports: ["e-5", "e-6"],
     },
     discipline: [
       {

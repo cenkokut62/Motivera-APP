@@ -170,6 +170,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 
 ## Doğrulanmamış (tarayıcıda ya da cihazda denenmedi)
 - Personel ekleme adımları ve aramalı listeler (2026-12-25) örnek veriyle gezildi. Canlıda bakılacak: ilk yenilemede listelerin dolması (HQ "Sistem izleme": yaklaşık 51.000 adres, 223 üniversite), YÖK'ün sunucumuzdan gelen isteği kabul etmesi (etmezse okul adı elle yazılır, HQ uyarır), gerçek oturumla personel ekleme.
+- Personel kartının yeni sayfası (2026-12-25: Özet sekmesi, önce okunan bölümler) örnek veriyle gezildi. Canlı oturumda bakılacak: Özet'teki gerçek izin, zimmet, süreç ve belge bilgisi; kısıtlı yetkili bir kullanıcıda gizli kalan parçalar; bölüm düzenleyip kaydetme.
 - Destek erişimi canlıda uçtan uca denendi (2026-12-23): açma, HQ'dan yeni sekmede giriş, değişiklik ve kaydı, firmadaki bildirim, kapatınca oturumun anında bitmesi. Kalan: `support_session` push'u cihazda; kaydetme çubuğunun destek çubuğunun üstünde durması (düzeltildi, canlı oturumda görülmedi).
 - Ortak giriş ve kayıt yalnızca örnek oturumla yerel önizlemede görüldü. Canlıda denenecek: gerçek hesapla giriş, şifre sıfırlama e-postasındaki bağlantının `panel.motivera.app/sifre-yenile` adresine gitmesi, kayıt ve doğrulama e-postası.
 - Masraf: gerçek oturumla çok satırlı ve dövizli talep, onay ekranı, fişi açma. Departman bütçesini kaydetme ve aşan talebin onay ekranı.

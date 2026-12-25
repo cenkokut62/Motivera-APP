@@ -102,6 +102,25 @@ export function StepList({
   );
 }
 
+/** The fields of a saved section as text; empty ones stay in sight, so what is missing shows. */
+export function FieldValues({ fields, ctx }: { fields: Spec[]; ctx: Ctx }) {
+  return (
+    <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 xl:grid-cols-3">
+      {fields.map((x) => {
+        const v = displayValue(x, ctx);
+        return (
+          <div key={x.key} className={cn("min-w-0", x.wide && "sm:col-span-2")}>
+            <dt className="text-[0.8125rem] text-foreground-muted">{x.label}</dt>
+            <dd className={cn("break-words", v ? "font-medium" : "text-foreground-muted")}>
+              {v || x.none?.(ctx) || "Belirtilmedi"}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
 /** Last step: everything entered on one page, each part one click from its step. */
 export function ReviewStep({
   groups,

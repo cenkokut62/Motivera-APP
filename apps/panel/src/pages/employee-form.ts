@@ -4,6 +4,7 @@ import type { CardRoles } from "./card-roles";
 import type { CustomField, OrgData } from "./organization";
 import type { Certificate, Language } from "./skills-section";
 import type { DisciplineRecord } from "./discipline";
+import type { OverviewData } from "./employee-overview";
 
 export const STATUS: Record<string, { label: string; tone: BadgeTone }> = {
   active: { label: "Aktif", tone: "success" },
@@ -166,6 +167,8 @@ export interface CardData {
   skills?: { languages: Language[]; certificates: Certificate[] };
   /** Dev preview only: discipline records instead of a load. */
   discipline?: DisciplineRecord[];
+  /** Dev preview only: the overview tab's lists instead of a load. */
+  overview?: OverviewData;
   /** New form only: the tenant keeps TCKN, so the form asks for it (doc §6). */
   payrollOn?: boolean;
 }
