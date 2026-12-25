@@ -2,7 +2,7 @@
 // this turns them into editable conditions and Turkish sentences. Nothing here ever shows a code or JSON.
 import { type PolicyParameter, formatValue } from "../policy-values";
 
-export type ValueKind = "text" | "number" | "money" | "date" | "choice" | "bool";
+export type ValueKind = "text" | "number" | "money" | "date" | "choice" | "multi" | "bool";
 
 /** Something a rule can look at, by its human name. */
 export interface FlowValue {
@@ -45,7 +45,7 @@ export type Calc =
   | { kind: "math"; op: MathOp; a: Atom; b: Atom };
 
 type BinOp = "eq" | "ne" | "gt" | "gte" | "lt" | "lte";
-export type CondOp = BinOp | "in" | "notin" | "empty" | "filled" | "yes" | "no";
+export type CondOp = BinOp | "in" | "notin" | "has" | "hasnot" | "empty" | "filled" | "yes" | "no";
 export interface Cond {
   /** null: nothing picked yet. */
   a: Calc | null;
@@ -114,7 +114,12 @@ export function parseCalc(x: unknown): Calc {
   return { kind: "one", a: parseAtom(x) };
 }
 
-const FLIP: Partial<Record<CondOp, CondOp>> = { in: "notin", empty: "filled", yes: "no" };
+const FLIP: Partial<Record<CondOp, CondOp>> = {
+  in: "notin",
+  has: "hasnot",
+  empty: "filled",
+  yes: "no",
+};
 
 function parseCond(x: unknown): Cond | null {
   if (x === true) return { a: null, op: "eq" };
@@ -125,6 +130,12 @@ function parseCond(x: unknown): Cond | null {
   }
   if (BIN.includes(o.op) && o.args.length === 2)
     return { a: parseCalc(o.args[0]), op: o.op as BinOp, b: parseAtom(o.args[1]) };
+  // "The list holds X": the engine's `in` with the list as the value read.
+  if (o.op === "in" && o.args.length === 2 && typeof o.args[0] === "string") {
+    const list = parseAtom(o.args[1]);
+    if (list.kind === "ref")
+      return { a: { kind: "one", a: list }, op: "has", b: parseAtom(o.args[0]) };
+  }
   if (o.op === "in" && o.args.length === 2)
     return { a: parseCalc(o.args[0]), op: "in", b: parseAtom(o.args[1]) };
   if (o.op === "is_null" && o.args.length === 1) return { a: parseCalc(o.args[0]), op: "empty" };
@@ -197,6 +208,10 @@ function buildCond(c: Cond): unknown {
       return not({ op: "is_null", args: [a] });
     case "notin":
       return not({ op: "in", args: [a, buildAtom(c.b!)] });
+    case "has":
+      return { op: "in", args: [buildAtom(c.b!), a] };
+    case "hasnot":
+      return not({ op: "in", args: [buildAtom(c.b!), a] });
     default:
       return { op: c.op, args: [a, buildAtom(c.b!)] };
   }
@@ -327,6 +342,13 @@ export function opsFor(kind: ValueKind): [CondOp, string][] {
         ["filled", "dolu"],
         ["empty", "boş"],
       ];
+    case "multi":
+      return [
+        ["has", "şunu içeriyor"],
+        ["hasnot", "şunu içermiyor"],
+        ["filled", "dolu"],
+        ["empty", "boş"],
+      ];
     case "date":
       return [
         ["gte", "şu tarihte ya da sonra"],
@@ -371,6 +393,8 @@ function sayCompare(kind: ValueKind, op: CondOp, a: string, b: string): string {
   if (op === "in") return `${a} şunlardan biri: ${b}`;
   if (op === "notin") return `${a} şunların dışında: ${b}`;
   if (op === "eq") return `${a}: ${b}`;
+  if (op === "has") return `${a} içinde ${b} var`;
+  if (op === "hasnot") return `${a} içinde ${b} yok`;
   if (op === "ne") return `${a} şundan farklı: ${b}`;
   const number = kind === "number" || kind === "money";
   switch (op) {

@@ -72,13 +72,13 @@ export interface CustomField {
   options: string[] | null;
 }
 
-// A list with several answers ("multi") has no comparison in the engine yet.
 const CUSTOM_KIND: Record<string, ValueKind> = {
   text: "text",
   number: "number",
   date: "date",
   boolean: "bool",
   select: "choice",
+  multi: "multi",
   person: "choice",
 };
 
@@ -88,7 +88,8 @@ export function readFields(lookups: Lookups): Record<string, Record<string, Fiel
     const kind = CUSTOM_KIND[f.kind];
     if (!kind) return [];
     const info: FieldInfo = { label: f.label, kind };
-    if (f.kind === "select") info.options = (f.options ?? []).map((o) => [o, o]);
+    if (f.kind === "select" || f.kind === "multi")
+      info.options = (f.options ?? []).map((o) => [o, o]);
     if (f.kind === "person") info.from = "people";
     return [[f.id, info]];
   });

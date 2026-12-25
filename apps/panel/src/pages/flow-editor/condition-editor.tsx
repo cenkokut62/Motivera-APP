@@ -260,7 +260,7 @@ export function AtomInput({
       )}
       {mode === "fixed" &&
         kind !== "date" &&
-        (kind === "choice" && of?.options ? (
+        ((kind === "choice" || kind === "multi") && of?.options ? (
           many ? (
             <Chips
               label={label}
