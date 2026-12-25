@@ -340,6 +340,8 @@ Firmanın aktif çalışanı `policies.view` yetkisi olmadan yalnızca **yayınd
 - Bildirim `kind: 'policy_published'`, `data: {title, policy_id, version}`; yeni sürüm yayınlanınca bütün aktif çalışanlara gider (yönetmelik çalışana kapalıysa gitmez). Push başlığı "Yönetmelik yayınlandı", gövde yönetmeliğin adı; push `data` alanında `policyId` ve `tenantId` vardır. Dokununca `open_policy(policyId)` açılır. Bildirimler ekranı metni: "Yönetmelik yayınlandı: {title}".
 - **Ret nedeninden kurala geçiş:** `request_timeline` içindeki `detail.violations[]` kaydında, biliniyorsa `rule_code` (`open_policy` cevabındaki `rules[].code`), `policy_version` (talebin değerlendirildiği sürüm) ve `policy_id` vardır. Alanlar bilinmiyorsa hiç gelmez: kural bir yönetmelik değerine bakmıyorsa ya da birden çok değere bakıyorsa üçü de, yönetmelik çalışana kapalıysa yalnızca `policy_id` yoktur. `policy_id` varsa ama `policy_version`, `open_policy` cevabındaki `version` değerinden farklıysa "Talebiniz sürüm {policy_version} ile değerlendirildi, şu an sürüm {version} yayında" notunu gösterin; eski sürümün metni verilmez. Eski taleplerde de çalışır.
 
+**Masraf satırında KDV (2026-12-25):** `expense_lines` satırı isteğe bağlı `vat` (sayı, satır tutarından küçük, en çok 2 hane, satırın para biriminde) alır; saklanan satırda da döner. Göndermeyen sürümler etkilenmez.
+
 ## Duyurular
 
 Firma duyurusu (yayınla + okundu onayı). Tümü RPC; tablolara doğrudan erişim yok (yönetici dışında).

@@ -230,6 +230,14 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
     ],
   ],
   [
+    "department_budgets",
+    "bolum-butceleri",
+    [
+      ["department", "Bölüm"],
+      ["amount", "Aylık bütçe (TL)"],
+    ],
+  ],
+  [
     "positions",
     "pozisyonlar",
     [

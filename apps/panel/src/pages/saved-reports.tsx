@@ -34,11 +34,13 @@ export interface SavedReport {
   from_on: string | null;
   to_on: string | null;
   schedule: Schedule | null;
+  owner_id: string;
+  shared: boolean;
 }
-export type ReportView = Omit<SavedReport, "id" | "name" | "schedule">;
+export type ReportView = Omit<SavedReport, "id" | "name" | "schedule" | "owner_id" | "shared">;
 
 export const SAVED_COLUMNS =
-  "id, report, name, department, person, period, from_on, to_on, schedule";
+  "id, report, name, department, person, period, from_on, to_on, schedule, owner_id, shared";
 
 const NONE = "none";
 const SCHEDULE_LABEL: Record<string, string> = {
@@ -103,13 +105,14 @@ export function SaveReportDialog({
   const [name, setName] = useState(title);
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [busy, setBusy] = useState(false);
+  const [shared, setShared] = useState(false);
   const fixed = view.period === "custom";
 
   async function save() {
     setBusy(true);
     const { error } = await supabase
       .from("saved_reports")
-      .insert({ ...view, tenant_id: panel.tenantId, name: name.trim(), schedule });
+      .insert({ ...view, tenant_id: panel.tenantId, name: name.trim(), schedule, shared });
     setBusy(false);
     if (error) return toast.error(error.code === "22023" ? error.message : "Rapor kaydedilemedi");
     toast.success("Rapor kaydedildi");
@@ -141,11 +144,25 @@ export function SaveReportDialog({
             void save();
           }}
         >
-          <Field label="Adı" hint="Yalnızca siz görürsünüz.">
+          <Field label="Adı">
             {(p) => (
               <Input {...p} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
             )}
           </Field>
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={shared}
+              onChange={(e) => setShared(e.target.checked)}
+            />
+            <span>
+              Panel yetkililerine açık olsun
+              <span className="block text-xs text-foreground-muted">
+                Herkes yalnızca kendi yetkisinin izin verdiği satırları görür.
+              </span>
+            </span>
+          </label>
           <Field
             label="Hatırlatma"
             hint={
@@ -175,6 +192,7 @@ export function SavedReports({
   onOpen: (r: SavedReport) => void;
   onChanged: () => void;
 }) {
+  const panel = usePanel();
   const [removing, setRemoving] = useState<SavedReport | null>(null);
 
   async function reschedule(r: SavedReport, schedule: Schedule | null) {
@@ -191,16 +209,18 @@ export function SavedReports({
 
   return (
     <>
-      <Block title="Kayıtlı raporlarım" icon={ChartColumn}>
+      <Block title="Kayıtlı raporlar" icon={ChartColumn}>
         <Rows>
           {items.map((r) => (
             <Row
               key={r.id}
               lead={<IconTile icon={ChartColumn} />}
               title={r.name}
-              detail={[titleOf(r.report), filterText(r)].filter(Boolean).join(" · ")}
+              detail={[titleOf(r.report), filterText(r), r.shared && "Paylaşılan"]
+                .filter(Boolean)
+                .join(" · ")}
             >
-              <span className="w-44">
+              <span className={r.owner_id === panel.userId ? "w-44" : "hidden"}>
                 <ScheduleSelect
                   aria-label={`${r.name}: hatırlatma`}
                   value={r.schedule}
@@ -216,14 +236,16 @@ export function SavedReports({
               >
                 Aç
               </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                aria-label={`${r.name}: sil`}
-                onClick={() => setRemoving(r)}
-              >
-                Sil
-              </Button>
+              {r.owner_id === panel.userId && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  aria-label={`${r.name}: sil`}
+                  onClick={() => setRemoving(r)}
+                >
+                  Sil
+                </Button>
+              )}
             </Row>
           ))}
         </Rows>

@@ -22,6 +22,7 @@ import {
 import { ClipboardList, Plus, Archive, Send, Undo2, Upload } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { MODULE_ICONS } from "../lib/module-icons";
+import { logoUrl } from "../lib/tenant";
 import { usePanel } from "../lib/panel";
 import { useAskedRecord } from "../lib/asked-record";
 import { supabase } from "../lib/supabase";
@@ -119,7 +120,13 @@ export function AssetsPage() {
 
   async function print(a: Item) {
     const h = await handover(a);
-    if (h && !printHandover(h)) toast.error(POPUP_BLOCKED);
+    if (!h) return;
+    const { data } = await supabase
+      .from("tenant_profiles")
+      .select("logo_path")
+      .eq("tenant_id", panel.tenantId)
+      .maybeSingle();
+    if (!printHandover({ ...h, logo: await logoUrl(data?.logo_path) })) toast.error(POPUP_BLOCKED);
   }
 
   async function saveRecord(a: Item) {

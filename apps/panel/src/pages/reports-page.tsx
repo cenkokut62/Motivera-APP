@@ -175,6 +175,24 @@ const REPORTS: Report[] = [
     ],
   },
   {
+    id: "butce",
+    title: "Bölüm bütçesi kullanımı",
+    about:
+      "Masraf bütçesinin ne kadarı kullanıldı. Geçmiş aylar da bugünkü bütçeyle karşılaştırılır.",
+    permission: "org.edit",
+    rpc: "department_budget_report",
+    range: true,
+    file: "bolum-butcesi.csv",
+    columns: [
+      ["month", "Ay", (v) => String(v).slice(0, 7).split("-").reverse().join(".")],
+      ["department", "Bölüm"],
+      ["budget", "Bütçe (TL)", num],
+      ["approved", "Onaylanan", num],
+      ["waiting", "Onay bekleyen", num],
+      ["remaining", "Kalan", num],
+    ],
+  },
+  {
     id: "zimmet",
     title: "Zimmet durumu",
     about: "Her kalem, kimin üzerinde olduğu ve teslim onayı.",
@@ -449,18 +467,20 @@ function ReportCard({
             )}
           </Field>
         )}
-        <Field label="Kişi" className="w-full sm:w-52">
-          {(p) => (
-            <Input
-              {...p}
-              type="search"
-              placeholder={report.id === "zimmet" ? "Ad soyad" : "Ad soyad ya da sicil"}
-              value={person}
-              maxLength={100}
-              onChange={(e) => setPerson(e.target.value)}
-            />
-          )}
-        </Field>
+        {report.id !== "butce" && (
+          <Field label="Kişi" className="w-full sm:w-52">
+            {(p) => (
+              <Input
+                {...p}
+                type="search"
+                placeholder={report.id === "zimmet" ? "Ad soyad" : "Ad soyad ya da sicil"}
+                value={person}
+                maxLength={100}
+                onChange={(e) => setPerson(e.target.value)}
+              />
+            )}
+          </Field>
+        )}
       </div>
       {badRange ? (
         <p className="text-sm text-foreground-muted">
