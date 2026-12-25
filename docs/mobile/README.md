@@ -263,9 +263,20 @@ Uygulama bu tipi tanımıyorsa formu açma, "Bu talep web panelinden açılabili
 | `exception_offered`, `exception_requested`, `exception_declined`, `exception_expired` | İstisna süreci | `detail.due_at` (teklifte) |
 | `approval_requested` | Onay bekleniyor | onaylayıcı adı, `detail.level` |
 | `approval_approved`, `approval_rejected`, `approval_escalated` | Onaylayıcının kararı ya da süre aşımı | onaylayıcı adı, `detail.auto` (süre dolunca sistem karar verdiyse `true`) |
+| `task_assigned`, `task_done` | Akışta görev ya da bilgi isteği verildi / yanıtlandı (2026-12-25) | kişinin adı, `detail.title` |
 | `finished` | Talep bitti ya da geri çekildi | `detail.status`, `detail.outcome`. Geri çekmede `detail.status = 'cancelled'`, `outcome` boş: "Talep geri çekildi" |
 
 Onay yorumları geçmişte yoktur (yalnızca onaylayıcılar ve `flows.view` sahipleri görür, karar §8.2); form değerleri ve ücret bilgisi de yer almaz.
+
+### Akış görevleri ve istenen bilgiler (2026-12-25)
+
+Akış bir kişiye görev verebilir ya da bilgi isteyebilir. **Mobil ekran henüz yok; yapılması gerekiyor**, paneli olmayan çalışan yanıtlayamaz ve görev süre dolunca üst yöneticiye geçer.
+
+- `rpc('my_tasks', { p_tenant_id })` → `id, run_id, kind ('task' | 'ask'), title, note, fields[], flow_name, subject_name, created_at, due_at`. `flow_name` ve `run_id`, kişinin göremediği akışta `null` gelir; `subject_name` kişinin kendisi ise `null`.
+- `fields[]` = `{key, label, type: 'text' | 'number' | 'date' | 'bool', required}`; `task` türünde boştur.
+- `rpc('complete_task', { p_task_id, p_answer })`: `p_answer` = `{key: değer}` (`text` en çok 1000 karakter, `number` sayı, `date` `YYYY-MM-DD`, `bool` mantıksal). `22023`: görev artık açık değil ya da yanıt geçersiz (mesaj Türkçedir, gösterilebilir); `42501`: görev başkasının.
+- Bildirimler: `task_assigned`, `task_reminder`; `data.task_id`, `data.title`. Push konusu `tasks`, push metninde başlık yoktur.
+- `my_waiting` cevabına `flow_tasks` sayısı eklendi.
 
 ### Yıllık izin bakiyesi
 
@@ -394,7 +405,7 @@ Her uygulama içi bildirim (`notifications` satırı, türleri yukarıda) için 
 | `announcements` | Duyurular | `announcement`, `announcement_reminder` |
 | `celebrations` | Kutlamalar | `celebration`, `congratulation` |
 | `documents` | Evrak ve zimmet | `document_ack`, `document_expiring`, `document_reminder`, `asset_assigned`, `policy_published` |
-| `tasks` | Görevler | `checklist_task`, `checklist_overdue`, `checklist_comment` |
+| `tasks` | Görevler | `checklist_task`, `checklist_overdue`, `checklist_comment`, `task_assigned`, `task_reminder` |
 
 Diğer türler (başta `approval_requested`) kapatılamaz; ekranda "Onayınızı bekleyen işler her zaman gelir" yazın. Tanımadığınız bir `topic` gelirse o satırı göstermeyin.
 
@@ -452,6 +463,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-25** — Akış görevleri: `my_tasks`, `complete_task`, bildirim türleri `task_assigned` ve `task_reminder`, geçmişte `task_assigned` / `task_done`, `my_waiting.flow_tasks` (yukarıda, "Akış görevleri"). Geriye uyumlu; **mobilde görev ekranı gerekiyor**.
 - **2026-12-25** — Açık oturumlar: `my_sessions`, `end_session`, `end_other_sessions` (yukarıda). Mobil giriş uygulamanın `User-Agent` başlığını oturum kaydına taşır. Geriye uyumlu: yeni uçlar.
 - **2026-12-25** — Sessiz saatler: onay ve süreli teklif dışındaki push'lar gece (varsayılan 22.00-08.00, firma değiştirir) bekler, sabah gider; uygulama içi bildirim hemen gelir. Yönetmelik push'unda `data.policyId` artık dolu gelir (ilk sürümde eksikti). Mobilde ek iş yok.
 - **2026-12-25** — Yönetmelikler çalışana açıldı: `my_policies`, `open_policy`, `ack_policy`, bildirim türü `policy_published` (push `data.policyId`), `request_timeline` ihlallerinde `rule_code`, `policy_version`, `policy_id`. `my_announcements` sonradan katılana eski duyuruları da döner. Kendi fotoğrafı: `set_my_avatar`, `avatars` sınırı 5 MB. Geriye uyumlu: yeni uçlar ve isteğe bağlı alanlar.

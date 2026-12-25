@@ -73,7 +73,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 
 | Sıra | İş | Madde | Büyüklük | Durum |
 |---|---|---|---|---|
-| 2 | Akış motoru: bilgi iste, görev ata, kayıt güncelle, belge üret, webhook, alt akış | 3 | 4 PR | Hazır |
+| 2 | Akış motoru: belge üret, webhook (görev, bilgi iste, kart güncelle, alt akış yapıldı 2026-12-25) | 3 | 1-2 PR | Belge metni için karar gerekli |
 | 3 | Avans modülünün tamamı | 4 | 3 PR | Hazır (2. sıradaki adımları kullanır) |
 | 4 | Personel kartı: tarihli geçmiş, akışta özel alanlar, sertifika dosyası, onaylı IBAN değişikliği | 6 | 3 PR | Hazır (IBAN 2. sıradan sonra) |
 | 5 | Anlık yenilenme, kurulum listesi ekleri, resmî tatil ekranı | 10, 11, 12 | 2 PR | Hazır |
@@ -98,9 +98,10 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
    - Bakımı yapılan geçici e-posta listesi (açık karar 11).
 3. **Akış motorunun eksikleri** (§8.1, §8.2):
    - Başlatma (zamana, olaya bağlı ve elle) yapıldı 2026-12-25; canlıda gerçek akışla ve tarayıcıda görülerek denenmedi. Tarih listesinde doğum günü ve yıllık tekrar yok; elle başlatma yalnızca akış editöründen.
-   - Onaylar sayfası ve onay bağlantısı hâlâ "talep" diyor; elle ve kendiliğinden başlayan akışlarda da öyle görünür. "Son çalışmalar" listesi yalnızca örnek veriyle görüldü.
+   - Onay bağlantısı (e-postadaki sayfa) hâlâ "talep" diyor. "Son çalışmalar" listesi yalnızca örnek veriyle görüldü.
    - Yayınlanmış ve çalışmış bir akış silinemiyor ("Silinemedi"), silme penceresi ise geçmişin de silineceğini söylüyor (eskiden beri).
-   - Adımlar: bilgi iste, görev ata, kayıt oluştur ya da güncelle, belge üret, webhook (imza ve iç ağ koruması dahil), alt akış, aralıklı tekrar, bir olay olana kadar bekle.
+   - Adımlar: belge üret, webhook (imza ve iç ağ koruması dahil), aralıklı tekrar, bir olay olana kadar bekle.
+   - Görev ve bilgi isteme (2026-12-25): mobilde ekran yok (mobil ekip); e-posta gitmez, yalnızca uygulama içi ve push; canlıda gerçek akışla denenmedi. Alt akış "Dene" içinde izlenmez.
    - Süre dolunca belirli bir role gönderme; başkası adına talep açma.
    - Onay ekranlarında, talep geçmişinde ve akış editöründe kişi fotoğrafı.
 4. **Avans modülünün tamamı** (§10; yönetmelik örneği P-04, P-10, P-13, P-17…P-26): açık avans bakiyesi, taksitli geri ödeme takibi, talep günleri, seyahat avansı ve kapatma, 30. günde maaş avansına dönüşüm ve bildirimi (P-26), acil durum avansı. Bugün yalnızca maaş avansı talebi ve onayı var; kalan kurallar yönetmelikte okunur, sistem uygulamaz. Bordro kesintisi kapsam dışıdır.
