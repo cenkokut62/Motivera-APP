@@ -151,7 +151,7 @@ Denenen: izin (ret, onay, bakiye), onay zinciri (ikinci hesap), duyuru, anket, z
 
 - **Personel okuma ölçeği:** firma genelinde `employees.view` yetkisi olan için düzeltildi (500 kartta 522 ms → 13 ms). Kapsamlı rol (ekip, departman vb.) ve düz çalışan hâlâ satır başı kontrolden geçiyor; büyük firmadan önce ölçülmeli. Diğer tabloların politikaları ölçülmedi.
 - **Maaş avansı ücret anahtarı kapalıyken:** akış uyarısız yayınlanıyor; hata ancak çalışan talebi gönderirken çıkıyor. Yayınlarken uyarılmalı.
-- **4 veritabanı testi canlıda kalıyor (2026-12-26):** `advance_emergency` (22, 39), `advance_leave_gaps` (11), `demo_firms` (4, 9), `in_app_notifications` (12). Migration olmadan da aynı; canlıdaki veriye bağlı sayımlar gibi görünüyor, incelenmedi.
+- **Canlı veriye bağlı veritabanı testleri (2026-12-26):** `demo_firms` (4, 9), `in_app_notifications` (12), `org_structure` (20, 23) canlıdaki satırları da saydığı için kalıyor; `advance_leave_gaps` (11) ödenmemiş canlı avans varsa kalıyor. Testler yalnız kendi kiracısını sayacak şekilde düzeltilmeli.
 - **Evrak ilk yayın denemesi (2026-12-26):** onaydan 10+ saniye sonra editör kaydedilmemiş olarak açık kaldı, kayıt oluşmamıştı; ikinci deneme çalıştı. Hata metni görülmedi, tekrarlanırsa incelenecek.
 - **Ara sıra genel yavaşlama:** 25 Aralık 20:52–20:55 (UTC) arasında tüm API istekleri 2–15 saniye sürdü, sonra düzeldi. Nedeni bulunamadı; Pro plana geçince Supabase işlemci/bellek grafiklerinden izlenmeli.
 - **Denenmedi:** mobil, masraf onayı, avans ödeme ve kapatma adımları, maaş avansının yönetici onaylı kolu, sohbette karşı tarafın görmesi ve dosya, savunma/karar adımları, hedef ve puan girişi, PDF evrak yükleme, departman taşıma ve geri alma, ödeme.
