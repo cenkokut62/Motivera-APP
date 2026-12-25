@@ -163,6 +163,7 @@ export const FEATURE_PAGES = {
   evrak: { label: "Evrak", feature: "documents" },
   zimmet: { label: "Zimmet", feature: "assets" },
   avanslar: { label: "Avanslar", feature: "advance" },
+  disiplin: { label: "Disiplin", feature: "hr_discipline" },
   "izin-takvimi": { label: "İzin takvimi", feature: "leave" },
   raporlar: { label: "Raporlar", feature: "reports" },
   yonetmelikler: { label: "Yönetmelikler", feature: "flows" },

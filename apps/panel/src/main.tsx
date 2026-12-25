@@ -5,6 +5,7 @@ import { FlowEditorPage } from "./pages/flow-editor/flow-editor";
 import { FlowsPage } from "./pages/flow-editor/flows";
 import { RequestsPage } from "./pages/requests";
 import { CalendarsPage } from "./pages/calendars";
+import { DisciplinePage } from "./pages/discipline-cases";
 import { PoliciesPage } from "./pages/policies";
 import { ProfilePage } from "./pages/profile";
 import { captureError, startErrorTracking } from "@motivera/ui/error-tracking";
@@ -124,6 +125,7 @@ const router = createBrowserRouter([
       { path: "yasal-metinler", element: <LegalTextsPage /> },
       { path: "yonetmelikler", element: <PoliciesPage /> },
       { path: "takvim", element: <CalendarsPage /> },
+      { path: "disiplin", element: <DisciplinePage /> },
       { path: "onaylar", element: <ApprovalsPage /> },
       {
         path: "duyurular",

@@ -135,6 +135,13 @@ const NAV: NavEntry[] = [
     group: "İnsan kaynakları",
   },
   {
+    to: "disiplin",
+    label: FEATURE_PAGES.disiplin.label,
+    icon: <Gavel />,
+    permission: "employees.discipline.view",
+    group: "İnsan kaynakları",
+  },
+  {
     to: "duyurular",
     label: FEATURE_PAGES.duyurular.label,
     icon: <Megaphone />,
