@@ -7,7 +7,7 @@
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   # Scripts only from here and Turnstile, none inline. Workers from blob: the Excel import unzips in one.
-  Header always set Content-Security-Policy "script-src 'self' https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'"
+  Header always set Content-Security-Policy "script-src 'self' 'wasm-unsafe-eval' https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'"
 </IfModule>
 
 # SPA rewrite: every path (e.g. /{firma-slug}/...) serves index.html (doc §2.3).
