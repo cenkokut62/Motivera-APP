@@ -138,6 +138,7 @@ function MembersView({
   const [inviteOpen, setInviteOpen] = useState(false);
   const [editing, setEditing] = useState<Member | null>(null);
   const [removing, setRemoving] = useState<Member | null>(null);
+  const [resetting, setResetting] = useState<Member | null>(null);
   const pending = members?.filter((m) => !m.activated).length ?? 0;
   const canManage = hq.permissions.has("hq.staff.manage");
 
@@ -246,6 +247,12 @@ function MembersView({
                       Daveti yeniden gönder
                     </DropdownMenuItem>
                   )}
+                  {removable && m.activated && (
+                    <DropdownMenuItem onSelect={() => setResetting(m)}>
+                      <ShieldCheck />
+                      İki adımlı doğrulamayı sıfırla
+                    </DropdownMenuItem>
+                  )}
                   {removable && (
                     <>
                       {(canEdit || canResend) && <DropdownMenuSeparator />}
@@ -315,6 +322,7 @@ function MembersView({
         roles={roles.filter((r) => r.grantable)}
       />
       <RolesDialog member={editing} roles={roles} onClose={() => setEditing(null)} />
+      <ResetDialog member={resetting} onClose={() => setResetting(null)} />
       <RemoveDialog member={removing} onClose={() => setRemoving(null)} />
     </Page>
   );
@@ -607,6 +615,43 @@ function RolesDialog({
         />
       </DialogContent>
     </Dialog>
+  );
+}
+
+function ResetDialog({ member, onClose }: { member: Member | null; onClose: () => void }) {
+  const [busy, setBusy] = useState(false);
+
+  async function reset() {
+    if (!member) return;
+    setBusy(true);
+    const { data } = await supabase.auth.getSession();
+    const res = await bffPost(
+      `/v1/hq/staff/${member.userId}/two-factor-reset`,
+      {},
+      data.session?.access_token,
+    );
+    setBusy(false);
+    if (res.status !== 200)
+      return toast.error("Sıfırlanamadı. Yetkinizi kontrol edip tekrar deneyin.");
+    onClose();
+    toast.success("Sıfırlandı", { description: "Bir sonraki girişte yeniden kurulur." });
+  }
+
+  return (
+    <ConfirmDialog
+      icon={<ShieldCheck />}
+      open={member !== null}
+      onOpenChange={(o) => !o && onClose()}
+      title={member ? `${member.name} için iki adımlı doğrulama sıfırlansın mı?` : ""}
+      points={[
+        "Telefonunu kaybeden kişi içindir; önce karşınızdakinin o kişi olduğundan emin olun.",
+        "Doğrulama uygulaması bağlantısı silinir.",
+        "Kişi bir sonraki girişte yenisini kurar.",
+      ]}
+      confirmLabel="Sıfırla"
+      busy={busy}
+      onConfirm={reset}
+    />
   );
 }
 

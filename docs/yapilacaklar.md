@@ -29,10 +29,10 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 **2. Sıra: ekip içi sohbet** (yapıldı 2026-12-22)
 - Aynı firmanın panel kullanıcıları arasında (`panel.access`), gerçek zamanlı: birebir ve grup konuşması, okundu bilgisi, dosya ekleme, arama, bildirim. Mobil kapsam dışı.
 - Kararlar: saklama süresini firma seçer (seçmedikçe silinmez); Firma Sahibi içinde olmadığı konuşmayı okuyamaz.
-- Kalanlar: paneli kapalı olan kişiye haber gitmez (e-posta ya da push yok), çevrimiçi durumu, @anma, tepki, mobil sohbet. Arama dizinsizdir; çok mesajı olan firmada yavaşlarsa dizin eklenir.
+- Kalanlar: paneli kapalı olan kişiye haber gitmez (e-posta ya da push yok), çevrimiçi durumu, mobil sohbet. Arama dizinsizdir; çok mesajı olan firmada yavaşlarsa dizin eklenir.
 
 **3. Sıra: destek sistemi** (kullanıcı isteği 2026-12-22)
-1. Destek kaydı, otomatik atama, anlık yazışma, HQ'dan yönetilen otomatik mesajlar ve "/" ile seçilen şablon yanıtlar (yapıldı). Otomatik mesajlar konuya ya da mesai saatine göre ayrılmaz. Çözülen kaydın kendiliğinden kapanması ve HQ destek raporu da yapıldı (2026-12-24, rapor örnek veriyle gezildi; canlı oturumda denenmedi). Kalanlar: bilgi tabanı, mobil. Liste en çok 500 kayıt getirir (önce devam edenler, sonra en yeniler); buna yaklaşınca sayfalanır.
+1. Destek kaydı, otomatik atama, anlık yazışma, HQ'dan yönetilen otomatik mesajlar ve "/" ile seçilen şablon yanıtlar (yapıldı). Otomatik mesajlar konuya ya da mesai saatine göre ayrılmaz. Çözülen kaydın kendiliğinden kapanması ve HQ destek raporu da yapıldı (2026-12-24, rapor örnek veriyle gezildi; canlı oturumda denenmedi). Yardım yazıları HQ'dan yazılıyor (2026-12-25). Kalanlar: mobil. Liste en çok 500 kayıt getirir (önce devam edenler, sonra en yeniler); buna yaklaşınca sayfalanır.
 2. HQ'nun firma paneline girip müdahale etmesi (yapıldı; kurallar karar dokümanı §18). Destek kaydından "Erişim iste" ve "Panele gir", bütün firmaların girişlerinin tek listesi de yapıldı (2026-12-24, örnek veriyle gezildi; canlı oturumda denenmedi).
 
 **HQ Firmalar yol haritası** (2026-12-24; "karar" yazanlar başlamadan sorulur)
@@ -61,13 +61,13 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - **Sade akış kurulumu ve talep formu** yapıldı (2026-12-23), örnek veriyle gezildi. Kalan: canlı oturumda görülmedi; dokunmatik telefonda akış tuvali denenmedi. Pencerelerin tamamına ikon eklendi, tek tek açılıp bakılmadı.
 - HQ Genel bakış yapıldı (2026-12-23). Kalan: canlı oturumda görülmedi; gelir geçmişi ve grafik yok.
 - **İkon ve illüstrasyon kuralı** (MASTER §7) HQ ve firma panelinin Genel bakış sayfaları ile Sistem izlemede uygulandı; ikon kısmı iki panelin bütün kartlarında tamamlandı (2026-12-23). Kalan: boş durumların bir kısmında illüstrasyon yok.
-- HQ Sistem izleme yapıldı (2026-12-23). Kalan: canlı oturumda görülmedi; sorun olunca kimseye haber gitmez (gönderim durduğunda uyarı kendi kuyruğumuzdan gidemez, dışarıdan bir servis gerekir); sitelerin ve API'nin dışarıdan çalışma süresi ölçümü yok; başarısız bildirim ekrandan yeniden gönderilemez.
+- HQ Sistem izleme yapıldı (2026-12-23). Kalan: canlı oturumda görülmedi; sorun olunca kimseye haber gitmez (gönderim durduğunda uyarı kendi kuyruğumuzdan gidemez, dışarıdan bir servis gerekir); sitelerin ve API'nin dışarıdan çalışma süresi ölçümü yok; başarısız e-posta ve push ekrandan yeniden gönderilir (2026-12-25, canlıda denenmedi); HQ iki adımlı doğrulama sıfırlama da eklendi, gerçek hesapla denenmedi. Dışarıdan izleme için Sentry çalışma süresi izleyicisi önerildi, kullanıcı onayı bekliyor.
 - **Yeni panel görünümü** (nötr renkler, animate-ui kenar menüsü, üst çubukta profil ve canlı arama, büyük ekran ölçüsü) iki panelde yapıldı (2026-12-23). Menüde bekleyen iş sayıları ve firma menüsünde depolama kullanımı da eklendi. Kalan: canlı oturumda görülmedi; sayılar dakikada bir ve kişinin kendi işleminden sonra yenilenir, başkasının işlemiyle anında değişmez; yanıt bekleyen istisna soruları (Taleplerim) sayılmaz; paket adını yalnızca Firma Sahibi görür (aboneliği başkası okuyamaz).
 - **Kart, tablo ve hareketli ikonlar** iki panelin tüm sayfalarında yenilendi (2026-12-23, örnek veriyle gezildi). Kalan: canlı oturumda görülmedi; sohbet, destek yazışması, organizasyon şeması ve giriş ekranları kendi düzenini korur, yalnızca ikonları değişti; animate-ui'de karşılığı olmayan 35 kadar ikon (metin düzenleyici, Ücret, Sağlık vb.) sabit kaldı.
 - **Üst arama** talep, zimmet, evrak ve duyuruları da bulur (2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda görülmedi; sohbet mesajları ve başkalarının talepleri aranmaz. Personel listesi tarayıcıya yüklenip orada aranır; birkaç bin çalışanı olan firmada sunucuda aramaya geçilmeli.
 - **Görev yorumu push'u** (2026-12-23): sunucu `data.taskId` gönderir. Mobil uygulama bunu okuyor. Kalan: duyuru, kutlama ve yorum push'u cihazda denenmedi.
 - Çerez politikasında zimmet etiket boyutu (yerel depolama, `assets-page.tsx`) yazmıyor; bir sonraki sürüme eklenmeli.
-- Demo firma ve ürün turu (driver.js).
+- Demo firma (canlıda örnek veri oluşturmak onay ister). Ürün turu eklendi (hesap menüsü, "Paneli tanı"); örnek veriyle masaüstünde görüldü, dar ekranda denenmedi.
 - **Polar canlıya geçiş:** Canlı ürünler açıldı ve paket bağlandı. Kalan: Hostinger'da `POLAR_SERVER` değerini `production` yapmak (kullanıcı), ardından paketi HQ'da bir kez kaydedip canlı anahtarı doğrulamak, gerçek fiyatlar, Polar'da "Submit for review", gerçek ödeme denemesi. Anahtarın izinleri: `subscriptions:read`, `subscriptions:write`, `orders:read` ve `payments:read` olmalı; son ikisi yoksa HQ'daki kart ödemeleri okunamaz. İndirim kuponları için anahtara ayrıca `discounts:write` gerekir. **`POLAR_SERVER` `production` olmadan HQ'da kupon tanımlanmamalı:** deneme ortamında açılan kupon canlı Polar'da bulunmaz, ödeme sayfası açılmaz.
 
 **Önerilen sıra ve büyüklük** (2026-12-25; numaralar "5. Sıra" maddeleridir)
@@ -78,7 +78,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 | 5 | Anlık yenilenme, kurulum listesi ekleri, resmî tatil ekranı | 10, 11, 12 | 2 PR | Yapıldı (2026-12-25) |
 | 6 | Disiplin süreci | 7 | 2 PR | Yapıldı (2026-12-25) |
 | 7 | Hazır şablonlar ve HQ'dan yönetimi | 8 | 2 PR | Yapıldı (2026-12-25), kalanı madde 8'de |
-| 8 | Uçtan uca testler, performans, güvenlik gözden geçirmesi | 13 | 2 PR | Kısmen (2026-12-25): yükleme küçültüldü, uçtan uca test yok |
+| 8 | Uçtan uca testler, performans, güvenlik gözden geçirmesi | 13 | 2 PR | Kısmen (2026-12-25): yükleme küçültüldü, panel için uçtan uca testler eklendi |
 | - | Çoklu dil, Spechy, yedek SMS | 15-17 | - | Ertelendi (2026-12-25), aşağıda |
 
 **5. Sıra: kararı verilmiş, yapılmamış işler** (denetim 2026-12-25)
@@ -93,27 +93,22 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
    - Firma panelinde iki adımlı doğrulama (2026-12-25) gerçek bir hesap ve doğrulama uygulamasıyla denenmedi; örnek veriyle ve veritabanı testleriyle denendi.
    - Açık oturum listesi (2026-12-25) gerçek hesapla iki cihazdan denenmedi. Kapatılan cihazın erişim anahtarı süresi dolana kadar geçerli (Supabase ayarı okunmadı, varsayılan bir saat). Oturum süresi sınırı Supabase Pro ister.
    - HQ güvenlik ekranı (2026-12-25) canlıda gerçek engel ve uyarı e-postasıyla denenmedi. IP ve telefon engeli yalnızca BFF yollarını kapatır.
-   - HQ kişisinin kaybolan doğrulama cihazını ekrandan sıfırlama (bugün yalnızca sunucudan).
    - Bakımı yapılan geçici e-posta listesi (açık karar 11).
 3. **Akış motorunun eksikleri** (§8.1, §8.2):
    - Başlatma (zamana, olaya bağlı ve elle) yapıldı 2026-12-25; canlıda gerçek akışla ve tarayıcıda görülerek denenmedi. Tarih listesinde doğum günü ve yıllık tekrar yok; elle başlatma yalnızca akış editöründen.
-   - Onay bağlantısı (e-postadaki sayfa) hâlâ "talep" diyor. "Son çalışmalar" listesi yalnızca örnek veriyle görüldü.
-   - Yayınlanmış ve çalışmış bir akış silinemiyor ("Silinemedi"), silme penceresi ise geçmişin de silineceğini söylüyor (eskiden beri).
-   - Adımlar: aralıklı tekrar, bir olay olana kadar bekle.
+   - Süre dolunca role gönderme, aralıklı hatırlatma, olaya kadar bekleme (zimmet iadesi, evrak onayı), çalışmış akışı arşivleme ve çoklu seçim koşulu yapıldı (2026-12-25; canlıda denenmedi). Kalan: görev adımında aralıklı tekrar, ikinci süre aşımı davranışı, başka olaylar.
+   - Onay kutusunda fotoğraf yalnızca kartı görebilen onaylayıcıda çıkar; talep geçmişinde yok. Başkası adına talep açılmayacak (karar 2026-12-25).
    - Görev ve bilgi isteme (2026-12-25): mobilde ekran yok (mobil ekip); e-posta gitmez, yalnızca uygulama içi ve push; canlıda gerçek akışla denenmedi. Alt akış "Dene" içinde izlenmez.
-   - Süre dolunca belirli bir role gönderme; başkası adına talep açma.
-   - Onay ekranlarında, talep geçmişinde ve akış editöründe kişi fotoğrafı.
 4. **Avans modülünün kalanı** (§10): maaş avansı kaydı, ödeme ve taksit takibi yapıldı 2026-12-25. Kalanlar:
    - Acil durum avansı (2026-12-25): çalışanın belge yükleme ekranı mobilde yok (panelde Taleplerim'de var); gerçek dosyayla tarayıcıda yükleme ve indirme denenmedi; avukat: rıza metni şablonu ve onaylanan avansın belgesi için saklama süresi (şu an kendiliğinden silinmiyor).
    - Acil avans belgeleri veritabanında durur (dosya başına en çok 5 MB). Ücretsiz planda veritabanı sınırı 500 MB, 2026-12-25'te 103 MB; büyürse dosya sınırı düşürülmeli, fotoğraf küçültülmeli ya da plan yükseltilmeli.
-   - Seyahat avansı: dönüşmüş ya da işten ayrılan kişinin açık kaydı için elle kapatma yok; "Finans" ayrı bir alıcı değil (`advances.manage` yetkilileri bilgilendirilir); tarayıcıda gerçek veriyle denenmedi.
-   - `P-13` onay süresinin akışa bağlanması; `P-16` son ödeme tarihi ve Finans'a ödeme bildirimi.
+   - Var olan firmaların avans akışlarında onay süresi 48 saat olarak kalır; `P-13` yalnızca yeni kopyalanan şablonda okunur. "Finans" ayrı alıcı değil (`advances.manage` yetkilileri). `P-16` yalnızca talepten açılan avansta işler.
    - Var olan firmaların İK rolüne yeni avans yetkileri kendiliğinden eklenmez; eski şablondan kopyalanmış akışlar, onay adımında "Avans kaydı açılsın" açılmadan kayıt açmaz.
-   - Kartta avans sekmesi ve rapor yok. Bordro kesintisi hesabı kapsam dışıdır.
+   - Bordro kesintisi hesabı kapsam dışıdır. Kart sekmesi, avans raporu ve elle kapatma tarayıcıda gerçek veriyle denenmedi.
 5. **Yönetmeliklerin çalışana açılması** (§7): sunucu ve panel yapıldı 2026-12-25; mobil ekran mobil ekipte. Panele giren ama `policies.view` yetkisi olmayan kişi yönetmeliği panelde göremez, mobilde görür. Onaylamayana hatırlatma yok.
 6. **Personel kartı** (§4, §6):
    - Görev geçmişi (2026-12-25) yapıldı; kartta tarayıcıda görülmedi. İleri tarihli transfer yok; çalışan kendi geçmişini göremez.
-   - Özel alanlar akışta okunuyor (2026-12-25); kalan: çoklu seçim alanı koşulda seçilemiyor, akışta kullanılan listeden seçenek silinirse koşul sessizce tutmaz, tarayıcıda denenmedi. Dosya türünde özel alan ve sertifika dosyası yapıldı (2026-12-25; tarayıcıda denenmedi, firma verisi kopyasında dosyanın neye bağlı olduğu yazmıyor).
+   - Özel alanlar akışta okunuyor (2026-12-25); kalan: akışta kullanılan listeden seçenek silinirse koşul sessizce tutmaz, tarayıcıda denenmedi. Dosya türünde özel alan ve sertifika dosyası yapıldı (2026-12-25; tarayıcıda denenmedi, firma verisi kopyasında dosyanın neye bağlı olduğu yazmıyor).
    - Çalışanın IBAN talebi yapıldı (2026-12-25; örnek veriyle gezildi, canlıda denenmedi, mobil ekran mobil ekipte; yalnızca firma genelinde yetkili olanlara bildirim gider).
    - Hesaplanan alanlar (kıdem, yaş, açık avans, yıllık avans sayısı) kart özetinde (2026-12-25; tarayıcıda görülmedi).
 7. **Disiplin süreci** (§10): yapıldı 2026-12-25 (örnek veriyle gezildi, canlıda denenmedi). Kalan: kanuni süreler ve tebliğin geçerliliği için avukat görüşü (süre koda yazılmadı, İK girer); dosyaya belge eklenmiyor; çalışan savunmasını uygulamadan veremiyor; firma verisinin kopyasında dosyalar yok (yalnızca karttaki kayıtlar var).
@@ -122,7 +117,7 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
 10. **Anlık yenilenme** (§2): yapıldı 2026-12-25. Organizasyon, personel ve HQ firma listeleri zaten anlıktı; Onay kutusu ve Taleplerim yeni bildirim gelince yenilenir (canlıda denenmedi). Kalan: aynı onayı bekleyen başka bir yetkili karar verince, diğerinin listesi yenilenmeden değişmez.
 11. **Kurulum listesi** (§14.2): işe giriş tarihi doğrulaması, çalışma takvimi ve ilk akış adımları eklendi (2026-12-25, canlıda görülmedi). Listeyi bitirmiş firmalarda yeni adımlar yeniden görünür; "kurulum yarım" hatırlatma otomasyonu onları da sayar. Sektöre göre departman önerisi §8.4 şablonlarıyla birlikte ele alınır.
 12. **Resmi tatiller** (§2): HQ'da "Resmi tatiller" ekranı yapıldı (2026-12-25, canlıda görülmedi). Kalan (kullanıcı): 2028 ve sonrasının günleri resmî duyurudan girilecek; yalnızca 2026 ve 2027 yüklü.
-13. **Kalite** (§22.4): panelin ilk yüklemesi küçültüldü (ana paket sıkıştırılmış 741 KB yerine 530 KB, 2026-12-25); bu gruptaki yeni tablo ve fonksiyonlar firma ayrımı testleriyle gözden geçirildi. Kalan: kayıt, giriş ve onay için tarayıcıda çalışan uçtan uca testler (Playwright paketi için onay bekliyor); RLS testlerinin yerel ortama taşınması; desteklenen tarayıcı listesi; performans hedefleri; pilot öncesi bütün sistem için bağımsız güvenlik gözden geçirmesi.
+13. **Kalite** (§22.4): panelin ilk yüklemesi küçültüldü (ana paket sıkıştırılmış 741 KB yerine 530 KB, 2026-12-25); bu gruptaki yeni tablo ve fonksiyonlar firma ayrımı testleriyle gözden geçirildi. Panelin giriş, kayıt formu denetimi ve onay akışı için uçtan uca testler eklendi (`pnpm test:e2e`, sahte sunucuyla). Kalan: kaydın tamamı, HQ ve gerçek sunucuyla uçtan uca testler; RLS testlerinin yerel ortama taşınması; desteklenen tarayıcı listesi; performans hedefleri; pilot öncesi bütün sistem için bağımsız güvenlik gözden geçirmesi.
 14. **Veri ihlali prosedürü** (§22.2): yazıldı 2026-12-25 (`docs/veri-ihlali-proseduru.md`, HQ şablonu "Veri ihlali bildirimi"). Kalan: avukat onayı; yedek ve teknik sorumlunun yazılı görevlendirilmesi (kullanıcı); bir kez tatbikat.
 15. **Çoklu dil altyapısı** (§2): ilk yabancı müşteriye kadar ertelendi (karar 2026-12-25). Metinler doğrudan Türkçe yazılır.
 16. **Spechy sesli destek hattı** (§18, §19): bekliyor, teklif gelmedi ve anlaşma yok (2026-12-25).
@@ -130,7 +125,7 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
 18. **Bildirim matrisi** (§12): firmanın hangi olayın hangi kanaldan gideceğini seçmesi yapılmadı (karar). Sessiz saatler yapıldı 2026-12-25; canlıda bir gece gözlenmedi.
 
 **Paketlerde kalanlar** (modüle göre paket ve HQ düzenleyicisi yapıldı 2026-12-23)
-- Kotalar (depolama, SMS, akış sayısı) fiyat kartında görünür ama aşımı sistem durdurmaz.
+- Kotalar (depolama, SMS, akış sayısı) fiyat kartında görünür; aşım engellenmez, sahibe ve HQ'ya uyarı gider (karar 2026-12-25).
 - "Teklif alın" türünde, fiyatsız paket yok.
 - Tanıtım sitesinin fiyat bölümü için paketleri oturumsuz okuyan bir BFF ucu gerekir; `PlanCard` hazır.
 - HQ düzenleyicisi canlıda oturumlu denenmedi; ilk paket değişikliğinde firma menüsünün anında değiştiğine bakılacak.
@@ -170,9 +165,9 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - **`security.txt`** 2027-12-01'de sona erer, tarih yenilenmeli; ilk dağıtımdan sonra canlı adreste açıldığı kontrol edilmeli.
 
 ## İzin
-- Raporlu izin (KVKK kararı bekliyor). Evlat edinme (8 hafta), koruyucu aile ve engelli çocuk izinleri şablonda yok.
-- Analık izninde erken doğum ya da tarih değişikliği için uzatma akışı yok; onaylı talep değiştirilemez, ek süre yeni talep ister ve sınır her talepte ayrı hesaplanır.
-- Analık izni türünün yöneticiye ve izin yetkililerine görünmesi, aydınlatma metnine eklenmesi KVKK avukatına sorulacak.
+- Raporlu izin (KVKK kararı bekliyor). Koruyucu aile izni şablonu yok. Engelli çocuk izninde yıllık toplam denetlenmez, sınır tek talep içindir.
+- Analık izni uzatması ayrı taleptir; onaylı talep değiştirilmez.
+- Analık, evlat edinme ve engelli çocuk izni türlerinin yöneticiye ve izin yetkililerine görünmesi, aydınlatma metnine eklenmesi KVKK avukatına sorulacak.
 - Saatlik mazeret ve analık izni gerçek oturumla denenmedi. Ay sonunu aşan kişisel mazeretin tamamı başladığı aya yazılır.
 - Ücretsiz izinde ücret kesintisi hesaplanmıyor ve bordroya aktarılmıyor (bordro dışa aktarma fazı).
 - Şablonları daha önce kopyalayan firmalar "aynı tarihlerde başka talep yok" kuralından yoksun (şablon sonradan güncellendi). Mevcut akışlara kural eklemek için bir yardımcı ya da duyuru gerekir.
@@ -181,8 +176,8 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Mazeret izni gün sayıları örnek değerdir; firma kendi mevzuatını kontrol etmeli (şablonda not var).
 
 ## Duyuru
-- Ek dosya (zararlı yazılım taraması, saklama süresi kararı gerekir).
-- Ekip hedefleme (önce "ekip" tanımı gerekir).
+- Duyuru eki eklendi (2026-12-25, tek dosya). Zararlı yazılım taraması yok (sohbet ve belge dosyalarında da yok); saklama duyuruyla aynı. Arayüz tarayıcıda denenmedi.
+- Ekip seçimi kişi listesine kısayol olarak eklendi: kaydederken o anki üyeler yazılır, sonradan ekibe giren alıcı olmaz.
 - Anket: mobil ekranı mobil ekipte (mobil dokümanda yazılı). Panelde gerçek oturumla denenmedi. Firma verisi kopyasında anket ve oylar yok. İsimli oylama firmanın aydınlatma metnine eklenmeli mi, KVKK avukatına sorulacak.
 - Push'ta kapak görseli (herkese açık bir JPG adresi gerekir).
 - Duyuru listesinde `summary` (önizleme) panelde kullanılmıyor; mobil kullanıyor.
@@ -208,7 +203,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Ekip içi sohbet canlı oturumda yalnızca boş açıldı (deneme firmasında tek kişi var). İkinci bir panel kullanıcısıyla denenecek: anlık mesaj ve okundu bilgisi, dosya yükleme ve indirme, "yazıyor" göstergesi, bağlantı kopup gelince eksik mesajların tamamlanması, gece silme görevi.
 - Destek kayıtları canlıda denendi (2026-12-23): kayıt açma, otomatik mesajlar, otomatik atama, "/" ile şablon yanıt, iki yönlü anlık mesaj, "yazıyor" ve okundu bilgisi, iç notun firmada görünmemesi, çözüldü işaretleme; `support_assigned` e-postası gönderildi. Kalan: HQ'da otomatik mesaj ve şablon düzenleme, dosya yükleme ve indirme, kilitli firmada kayıt açma, `support_message` ve `support_reply` e-postaları (mesaj bir süre okunmayınca gider).
 - Raporlar sayfasının önizlemesi canlıda görüldü. Kalan: CSV indirme, Excel'de açılış, kayıtlı rapor; `report_ready` e-postası ve push'u gerçek gönderimde.
-- Raporlar kalanları: bordro dışa aktarma (bordro programı bilgisi bekleniyor), 2000 satırı aşan firmada filtre yalnızca gelen satırlarda arar, kayıtlı raporu ekipteki başkasıyla paylaşma, devamsızlık.
+- Raporlar kalanları: bordro dışa aktarma (bordro programı bilgisi bekleniyor), 2000 satırı aşan firmada filtre yalnızca gelen satırlarda arar, devamsızlık (puantaj ya da giriş-çıkış verisi yok; izin kullanımı raporu var).
 - Süreçler sayfası canlıda açıldı, görev yoktu. Kalan: listeleri düzenleme, başlatma, görev işaretleme, görev ekleme/devretme/silme, kendiliğinden başlatma anahtarı, görev yorumları ve kart sekmesi oturumlu panelde; `checklist_task`, `checklist_overdue` ve `checklist_comment` push'u cihazda.
 - Gerçek cihazda: zamanlı yayın push'u, hatırlatma push'u, kutlama push'u ve avatarları, `announcementId` ile açılış.
 - Talebi geri çekme ve tebrik: gerçek iki kişinin aynı anda işlem yapması (onay ile geri çekme) ve `request_withdrawn`, `congratulation` push'ları cihazda denenmedi; sıralı durumlar testlidir.
@@ -237,7 +232,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Zimmet tamamlandı: kalem, zimmet, teslim onayı, iade, kart sekmesi, ayrılan uyarısı, toplu ekleme (Excel, CSV ya da yapıştırma; önizlemede hatalı satırlar ayrılır, kalanlar tek istekte hep ya da hiç), kategori önerisi, QR etiket sayfası (A4 ya da etiket yazıcısı ölçüsünde), teslim tutanağı (yazdırma penceresinden PDF kaydedilir) ve onaylanan tutanağı Belgeler'e kaydetme. Kalanlar: QR yalnızca zimmet numarasını taşır (mobilde okutup kalemi açma yok), etiket basılacak kalemler seçilemiyor (hepsi basılır).
 - Evrak kütüphanesi ilk parça yapıldı. Bölüm, lokasyon ve kişi hedefleme yapıldı (canlıda; oturumlu panelde denenmedi). Firma verisi kopyasında evrakın kimlere gösterildiği yok. Kalanlar: arşivdeki dosyaların silinmesi (saklama süresi KVKK kararı), zararlı yazılım taraması ve kota (kişi belgeleriyle ortak), DOCX desteği, sürüm karşılaştırma. Panelde evrak yazma editörü eklendi (2026-12-24); oturumlu panelde yayınlama ve metinden yeni sürüm denenmedi, editörde taslak saklama yok.
 - Evrak okundu/onay kayıtlarının saklama süresi (kişisel veri) KVKK avukatına sorulacak.
-- Masraf satırları, tür limiti, döviz ve bölüm bütçesi yapıldı. Kalanlar: bütçenin ne kadarının kullanıldığını gösteren rapor, firma verisi kopyasında bölüm bütçeleri, KDV ayrımı, ödeme görevi (firma akışa ekler), muhasebe ya da bordro dışa aktarma, harcama kart/avans mahsubu.
+- Masraf satırları, tür limiti, döviz ve bölüm bütçesi yapıldı. Bütçe kullanım raporu, veri kopyasında bütçeler ve satırda KDV tutarı eklendi (2026-12-25, tarayıcıda denenmedi). Kalanlar: ödeme görevi (firma akışa ekler), muhasebe ya da bordro dışa aktarma, harcama kart/avans mahsubu.
 - Süreçler (işe giriş/çıkış listeleri) ilk parça yapıldı. Kalanlar: firma verisi kopyasında görev yorumları, dış sistem adımları (hesap kapatma, bordro bildirimi), mobilde Görevlerim ekranı.
-- Firma profili kalanları: marka rengi (kullanılacağı yer belli olunca), logonun PDF/yazdırma çıktılarında, e-postalarda gösterimi, mobil ana sayfada gösterimi (sunucu hazır, `my_tenant_logos`; ekran mobil ekipte), veri kopyasında logo dosyası, kaydedilmemiş değişiklik varken panel içinde sayfa değiştirme uyarısı (şu an yalnızca sekme kapatılırken uyarır). Müşteri aydınlatma metninin firma profili alanlarını (telefon, KEP, adres) kapsayıp kapsamadığı bir sonraki metin sürümünde denetlenir.
-- Ürün turu (driver.js): kararlı `data-tour` bağlantı noktaları korunmalı.
+- Firma profili kalanları: marka rengi (kullanılacağı yer belli olunca), logonun e-postalarda gösterimi (logo deposu kapalı; e-posta için herkese açık adres gerekir; zimmet tutanağında basılıyor), mobil ana sayfada gösterimi (sunucu hazır, `my_tenant_logos`; ekran mobil ekipte), kaydedilmemiş değişiklik varken panel içinde sayfa değiştirme uyarısı (şu an yalnızca sekme kapatılırken uyarır). Müşteri aydınlatma metninin firma profili alanlarını (telefon, KEP, adres) kapsayıp kapsamadığı bir sonraki metin sürümünde denetlenir.
+- Ürün turu: `data-tour` bağlantı noktaları (`arama`) korunmalı.

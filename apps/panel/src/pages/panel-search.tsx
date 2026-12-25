@@ -42,6 +42,7 @@ async function loadFlows(panel: PanelState): Promise<GlobalSearchItem[]> {
   const { data, error } = await supabase
     .from("flows")
     .select("id, name")
+    .is("archived_at", null)
     .eq("tenant_id", panel.tenantId)
     .order("name");
   if (error) throw error;

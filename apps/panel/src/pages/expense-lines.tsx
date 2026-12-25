@@ -22,6 +22,7 @@ export interface ExpenseValue {
     category: string;
     date: string;
     amount: number;
+    vat?: number;
     currency: string;
     rate: number;
     rate_date: string;
@@ -158,6 +159,19 @@ export function ExpenseLinesInput({
                 )}
               </Field>
             </div>
+            <Field label="Tutarın içindeki KDV (isteğe bağlı)">
+              {(p) => (
+                <Input
+                  {...p}
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  inputMode="decimal"
+                  value={l.vat ?? ""}
+                  onChange={(e) => put(i, { vat: e.target.value })}
+                />
+              )}
+            </Field>
             {l.currency !== "TRY" && l.date && rate !== undefined && (
               <p className="text-[0.8125rem] text-foreground-muted">
                 {rate === null
@@ -289,6 +303,11 @@ export function ExpenseLinesView({
               <span className="font-medium">{l.category}</span>
               <span className="text-foreground-muted"> · {day(l.date)}</span>
               {l.note && <span className="block break-words text-foreground-muted">{l.note}</span>}
+              {l.vat !== undefined && (
+                <span className="block text-[0.8125rem] text-foreground-muted">
+                  KDV: {money(l.vat, l.currency)}
+                </span>
+              )}
             </span>
             {l.over && <Badge tone="warning">Limit üstü</Badge>}
             {l.file && file(l.file)}

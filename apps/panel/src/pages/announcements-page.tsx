@@ -28,6 +28,7 @@ import { usePanel } from "../lib/panel";
 import { useAskedRecord } from "../lib/asked-record";
 import { supabase } from "../lib/supabase";
 import { AnnouncementCover } from "./announcement-cover";
+import { ANNOUNCEMENT_TYPES, AnnouncementFile, attachAnnouncementFile } from "./announcement-file";
 import { AnnouncementIcon } from "./announcement-icon";
 import { PollBox, PollEditor } from "./announcement-poll";
 import { AnnouncementPreview } from "./announcement-preview";
@@ -399,6 +400,7 @@ function ReadDialog({ a, onClose, onAck }: { a: Opened; onClose: () => void; onA
           {KIND_LABEL[asKind(a.kind)]}
         </p>
         <RichText markdown={a.body} />
+        <AnnouncementFile id={a.id} />
         <PollBox id={a.id} />
         {a.acked_at && (
           <p className="text-xs text-foreground-muted">
@@ -475,6 +477,7 @@ function EditDialog({
   onClose: (saved: boolean, publishId?: string) => void;
 }) {
   const panel = usePanel();
+  const [file, setFile] = useState<File>();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [audience, setAudience] = useState<Audience>("all");
@@ -535,8 +538,17 @@ function EditDialog({
       p_auto_remind: remind,
       p_poll: poll === undefined ? null : (poll ?? {}),
     });
+    if (error) {
+      setBusy(false);
+      return toast.error(error.message);
+    }
+    const attached = !file || (await attachAnnouncementFile(panel.tenantId, data as string, file));
     setBusy(false);
-    if (error) return toast.error(error.message);
+    // The draft is saved; publishing without the file would be a surprise.
+    if (!attached) {
+      toast.error("Dosya eklenemedi. Taslağı açıp yeniden deneyin.");
+      return onClose(true);
+    }
     if (thenPublish) return onClose(true, data as string);
     toast.success("Taslak kaydedildi", { description: "Listeden yayınlayabilirsiniz." });
     onClose(true);
@@ -641,6 +653,30 @@ function EditDialog({
               </span>
               <Switch checked={remind} onCheckedChange={setRemind} />
             </label>
+            <Field
+              label="Ek dosya (isteğe bağlı)"
+              hint="PDF, görsel, Word ya da Excel; en çok 10 MB. Yeni dosya eskisinin yerine geçer."
+            >
+              {(p) => (
+                <Input
+                  {...p}
+                  type="file"
+                  accept={Object.keys(ANNOUNCEMENT_TYPES)
+                    .map((e) => `.${e}`)
+                    .join(",")}
+                  onChange={(e) => {
+                    const picked = e.target.files?.[0];
+                    if (picked && picked.size > 10 * 1024 * 1024) {
+                      toast.error("Dosya 10 MB'dan büyük olamaz");
+                      e.target.value = "";
+                      return setFile(undefined);
+                    }
+                    setFile(picked);
+                  }}
+                />
+              )}
+            </Field>
+            {id && <AnnouncementFile id={id} />}
             <PollEditor poll={poll} onChange={setPoll} />
           </form>
 

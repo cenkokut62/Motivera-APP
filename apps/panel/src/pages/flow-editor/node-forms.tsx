@@ -13,7 +13,7 @@ import { type ReactNode, useState } from "react";
 import { AtomInput, editorContext } from "./condition-editor";
 import { LimitField, Num, type Option, Pick, Rows, Segment } from "./controls";
 import { type ExprContext, buildAtom, describe, parseAtom, refsIn } from "./expr";
-import { type FlowDef, type FlowNode, omit, setLink } from "./flow-model";
+import { WAIT_EVENTS, type FlowDef, type FlowNode, omit, setLink } from "./flow-model";
 import { WORK_MODE } from "../employee-form";
 import { CARD_FIELDS, CHANNEL, exitsOf, titlesOf } from "./flow-text";
 import {
@@ -320,6 +320,7 @@ export function rename(def: FlowDef, ref: string, name: string): FlowDef {
 
 function WaitForm({ def, id, onDef, names, lookups, node, n, set }: FormProps) {
   const until = "until" in n;
+  const event = typeof n.event === "string" ? n.event : undefined;
   const seconds = n.seconds;
   const days = typeof seconds === "number" && seconds >= 86400 && seconds % 86400 === 0;
   const [unit, setUnit] = useState(days ? "day" : "hour");
@@ -328,21 +329,33 @@ function WaitForm({ def, id, onDef, names, lookups, node, n, set }: FormProps) {
     <>
       <Segment
         label="Ne kadar beklensin"
-        value={until ? "until" : "seconds"}
+        value={event ? "event" : until ? "until" : "seconds"}
         options={[
           ["seconds", "Bir süre"],
           ["until", "Bir tarihe kadar"],
+          ["event", "Bir olaya kadar"],
         ]}
         onChange={(k) =>
           onDef(
             withNode(def, id, {
-              ...(omit(node, "seconds", "until") as FlowNode),
-              ...(k === "seconds" ? { seconds: 86400 } : { until: { op: "today" } }),
+              ...(omit(node, "seconds", "until", "event") as FlowNode),
+              ...(k === "seconds"
+                ? { seconds: 86400 }
+                : k === "until"
+                  ? { until: { op: "today" } }
+                  : { event: "assets_returned" }),
             }),
           )
         }
       />
-      {until ? (
+      {event ? (
+        <Pick
+          label="Hangi olay"
+          value={event}
+          options={Object.entries(WAIT_EVENTS)}
+          onChange={(e) => set({ event: e })}
+        />
+      ) : until ? (
         <AtomInput
           label="Beklenecek tarih"
           kind="date"
@@ -706,7 +719,7 @@ function ApprovalForm({ def, id, onDef, lookups, node, n, set }: FormProps) {
           onCheckedChange={(on) =>
             onDef(
               withNode(def, id, {
-                ...(omit(node, "sla", "on_timeout") as FlowNode),
+                ...(omit(node, "sla", "on_timeout", "timeout_role", "repeat_hours") as FlowNode),
                 ...(on ? { sla: { hours: 48, mode: "business" }, on_timeout: "escalate" } : {}),
               }),
             )
@@ -739,12 +752,41 @@ function ApprovalForm({ def, id, onDef, lookups, node, n, set }: FormProps) {
             value={String(n.on_timeout ?? "escalate")}
             options={[
               ["escalate", "Bir üst yöneticiye geçsin"],
+              ["role", "Bir role geçsin"],
               ["remind", "Yalnızca hatırlatılsın"],
               ["approve", "Kendiliğinden onaylansın"],
               ["reject", "Kendiliğinden reddedilsin"],
             ]}
-            onChange={(on_timeout) => set({ on_timeout })}
+            onChange={(on_timeout) =>
+              onDef(
+                withNode(def, id, {
+                  ...(omit(node, "timeout_role", "repeat_hours") as FlowNode),
+                  on_timeout,
+                }),
+              )
+            }
           />
+          {n.on_timeout === "role" && (
+            <Pick
+              label="Hangi role"
+              value={String(n.timeout_role ?? "")}
+              options={lookups.roles.map((r): [string, string] => [r.id, r.name])}
+              onChange={(timeout_role) => set({ timeout_role })}
+            />
+          )}
+          {n.on_timeout === "remind" && (
+            <Num
+              label="Tekrar aralığı (saat; boşsa bir kez, doluysa en çok 10 kez)"
+              min={1}
+              max={720}
+              value={n.repeat_hours as number | undefined}
+              onChange={(h) =>
+                h === undefined
+                  ? onDef(withNode(def, id, omit(node, "repeat_hours") as FlowNode))
+                  : set({ repeat_hours: h })
+              }
+            />
+          )}
         </>
       )}
     </>

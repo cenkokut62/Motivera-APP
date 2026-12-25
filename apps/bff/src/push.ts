@@ -125,6 +125,7 @@ const TEXT: Record<string, (flow: string, d: TextData) => [string, string]> = {
   document_ack: (t) => ["Okumanız gereken evrak", t],
   policy_published: (t) => ["Yönetmelik yayınlandı", t],
   advance_reminder: () => ["Seyahat avansı kapatılmayı bekliyor", "Ayrıntı uygulamada"],
+  advance_payment: () => ["Avans ödemesi bekliyor", "Ayrıntı panelde"],
   advance_converted: () => ["Seyahat avansı maaş avansına dönüştü", "Ayrıntı uygulamada"],
   advance_document: () => ["Avans belgesi bekleniyor", "Ayrıntı uygulamada"],
   iban_requested: () => [

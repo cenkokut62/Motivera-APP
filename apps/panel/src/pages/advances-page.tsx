@@ -1,3 +1,4 @@
+import type { AdvanceExtra } from "./advances";
 import {
   Badge,
   Block,
@@ -41,7 +42,7 @@ const STATUS: Record<Advance["status"], [string, "success" | "warning" | undefin
 };
 
 type Open =
-  | { kind: "pay" | "cancel" | "plan" | "settle" | "document" | "seen"; advance: Advance }
+  | { kind: "pay" | "cancel" | "close" | "plan" | "settle" | "document" | "seen"; advance: Advance }
   | { kind: "add" }
   | null;
 
@@ -53,6 +54,7 @@ export function AdvancesPage() {
   const [parts, setParts] = useState<Installment[]>([]);
   const [skipped, setSkipped] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState<Open>(null);
+  const [extra, setExtra] = useState<Map<string, AdvanceExtra>>(new Map());
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -72,6 +74,12 @@ export function AdvancesPage() {
     }
     const list = await supabase.rpc("advance_list", { p_tenant_id: panel.tenantId });
     if (list.error || failed) toast.error("Avanslar yüklenemedi. Sayfayı yenileyin.");
+    const more = await supabase
+      .from("advances")
+      .select("id, pay_by, closed_reason")
+      .eq("tenant_id", panel.tenantId)
+      .or("pay_by.not.is.null,closed_reason.not.is.null");
+    setExtra(new Map(((more.data as AdvanceExtra[] | null) ?? []).map((x) => [x.id, x])));
     setRows((list.data as Advance[] | null) ?? []);
     setParts(all);
   }, [panel.tenantId]);
@@ -167,8 +175,15 @@ export function AdvancesPage() {
                   a.payable_from > today()
                     ? `${fmtMonth(a.payable_from)} ödeme dönemi`
                     : `${fmtDay(a.created_at)} tarihinde onaylandı`
-                }${a.departed ? " · işten ayrıldı" : ""}`}
+                }${a.departed ? " · işten ayrıldı" : ""}${
+                  extra.get(a.id)?.pay_by
+                    ? ` · son ödeme günü ${fmtDay(extra.get(a.id)!.pay_by!)}`
+                    : ""
+                }`}
               >
+                {(extra.get(a.id)?.pay_by ?? today()) < today() && (
+                  <Badge tone="warning">Ödeme gecikti</Badge>
+                )}
                 {a.can_manage && (
                   <span className="flex flex-wrap gap-2">
                     <Button variant="ghost" onClick={() => setOpen({ kind: "cancel", advance: a })}>
@@ -323,7 +338,9 @@ export function AdvancesPage() {
                     ? `${a.kind === "travel" ? "Seyahat avansı · " : ""}Kalan ${money.format(a.remaining)} · ${fmtDay(a.paid_on!)} tarihinde ödendi`
                     : a.status === "cancelled"
                       ? `İptal nedeni: ${a.note ?? "yazılmamış"}`
-                      : `${fmtDay(a.created_at)}${a.note ? ` · ${a.note}` : ""}`
+                      : extra.get(a.id)?.closed_reason
+                        ? `Elle kapatıldı: ${extra.get(a.id)!.closed_reason}`
+                        : `${fmtDay(a.created_at)}${a.note ? ` · ${a.note}` : ""}`
                 }
               >
                 <span className="flex flex-wrap items-center gap-2">
@@ -347,6 +364,11 @@ export function AdvancesPage() {
                   {(a.converted_on || (a.kind === "travel" && a.status === "closed")) && (
                     <Button variant="ghost" onClick={() => setOpen({ kind: "settle", advance: a })}>
                       Kapatma
+                    </Button>
+                  )}
+                  {a.can_manage && a.status === "paid" && (a.departed || a.converted_on) && (
+                    <Button variant="ghost" onClick={() => setOpen({ kind: "close", advance: a })}>
+                      Elle kapat
                     </Button>
                   )}
                   {a.kind === "emergency" && a.doc_can_open && a.doc_count > 0 && (
@@ -392,14 +414,34 @@ export function AdvancesPage() {
         />
       )}
       {open?.kind === "cancel" && (
-        <CancelDialog
+        <ReasonDialog
           advance={open.advance}
+          title="Avansı iptal et"
+          action="İptal et"
+          note="Kayıt silinmez, iptal olarak kalır."
           busy={busy}
           onClose={() => setOpen(null)}
           onSave={async (reason) => {
             const ok = await write(
               supabase.rpc("cancel_advance", { p_id: open.advance.id, p_reason: reason }),
               "Avans iptal edildi",
+            );
+            if (ok) setOpen(null);
+          }}
+        />
+      )}
+      {open?.kind === "close" && (
+        <ReasonDialog
+          advance={open.advance}
+          title="Avansı elle kapat"
+          action="Kapat"
+          note={`Kalan ${money.format(open.advance.remaining)} artık kesinti ya da kapatma beklemez. Geri alınamaz.`}
+          busy={busy}
+          onClose={() => setOpen(null)}
+          onSave={async (reason) => {
+            const ok = await write(
+              supabase.rpc("close_advance", { p_id: open.advance.id, p_reason: reason }),
+              "Avans kapatıldı",
             );
             if (ok) setOpen(null);
           }}
@@ -559,13 +601,19 @@ function PayDialog({
   );
 }
 
-function CancelDialog({
+function ReasonDialog({
   advance,
+  title,
+  action,
+  note,
   busy,
   onClose,
   onSave,
 }: {
   advance: Advance;
+  title: string;
+  action: string;
+  note: string;
   busy: boolean;
   onClose: () => void;
   onSave: (reason: string) => void;
@@ -575,11 +623,11 @@ function CancelDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         icon={MODULE_ICONS.avanslar}
-        title="Avansı iptal et"
-        description={`${advance.name}, ${money.format(advance.amount)}. Kayıt silinmez, iptal olarak kalır.`}
+        title={title}
+        description={`${advance.name}, ${money.format(advance.amount)}. ${note}`}
         footer={
           <Button disabled={busy || !reason.trim()} onClick={() => onSave(reason)}>
-            İptal et
+            {action}
           </Button>
         }
       >

@@ -146,6 +146,9 @@ export function SupportPage() {
               <Link to="/destek/sablon-yanitlar" className={linkClass}>
                 Şablon yanıtlar
               </Link>
+              <Link to="/destek/yardim-yazilari" className={linkClass}>
+                Yardım yazıları
+              </Link>
               <Link to="/destek/otomatik-mesajlar" className={linkClass}>
                 Otomatik mesajlar
               </Link>

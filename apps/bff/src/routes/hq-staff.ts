@@ -15,6 +15,10 @@ export interface HqStaffBackend {
   inviterId(accessToken: string, roleIds: string[]): Promise<string | null>;
   /** False when the user is already HQ staff. */
   addStaff(userId: string, roleIds: string[], actorId: string): Promise<boolean>;
+  /** The role ids of an HQ staff member; null when the user is not one. */
+  staffRoleIds(userId: string): Promise<string[] | null>;
+  /** Removes the person's authenticator apps and records who did it; the next sign-in sets up a new one. */
+  resetSecondFactor(userId: string, actorId: string): Promise<void>;
 }
 
 /** POST /v1/hq/staff/invitations (bearer: the inviter's HQ session). */
@@ -64,6 +68,21 @@ export function hqStaffRoutes(
         console.error("hq invite: e-mail failed", err.message),
       );
     return c.json({ status: invited ? "invited" : "added" }, 201);
+  });
+
+  // A lost phone. Never for oneself, and only by someone who could grant every role the person holds.
+  app.post("/staff/:userId/two-factor-reset", async (c) => {
+    if (!backend) return c.json({ error: "unavailable" }, 503);
+    if (!limit(clientIp((n) => c.req.header(n)))) return c.json({ error: "rate_limited" }, 429);
+    const token = c.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+    if (!token) return c.json({ error: "unauthorized" }, 401);
+    const userId = c.req.param("userId");
+    const roleIds = await backend.staffRoleIds(userId);
+    if (!roleIds) return c.json({ error: "not_found" }, 404);
+    const actorId = await backend.inviterId(token, roleIds);
+    if (!actorId || actorId === userId) return c.json({ error: "forbidden" }, 403);
+    await backend.resetSecondFactor(userId, actorId);
+    return c.json({ status: "reset" });
   });
 
   return app;

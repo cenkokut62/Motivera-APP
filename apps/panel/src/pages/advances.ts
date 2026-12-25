@@ -26,6 +26,12 @@ export interface Advance {
   doc_can_open: boolean;
   doc_can_mark: boolean;
 }
+/** Kept beside advance_list: the last payment day and why one was closed by hand. */
+export interface AdvanceExtra {
+  id: string;
+  pay_by: string | null;
+  closed_reason: string | null;
+}
 export interface Settlement {
   id: string;
   advance_id: string;

@@ -1,4 +1,5 @@
 import {
+  Avatar,
   Alert,
   Block,
   Button,
@@ -13,6 +14,7 @@ import {
 import { IbanRequests } from "./iban-section";
 import { Check, X } from "@motivera/ui/icons";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { useSignedUrls } from "../lib/chat";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -66,12 +68,21 @@ export function ApprovalsPage() {
   const panel = usePanel();
   const [items, setItems] = useState<Approval[] | null>();
   const [taskCount, setTaskCount] = useState(0);
+  const [photos, setPhotos] = useState<{ approval_id: string; avatar_path: string }[]>([]);
+  const photoUrls = useSignedUrls(
+    "avatars",
+    photos.map((p) => p.avatar_path),
+  );
   const [ibanCount, setIbanCount] = useState(0);
   const [deciding, setDeciding] = useState<{ item: Approval; approve: boolean }>();
   const reload = useCallback(() => {
     supabase.rpc("my_approvals", { p_tenant_id: panel.tenantId }).then(({ data, error }) => {
       setItems(error ? null : (data as unknown as Approval[]));
     });
+    // Only for cards the approver may see; a failure leaves the initials.
+    supabase
+      .rpc("approval_photos", { p_tenant_id: panel.tenantId })
+      .then(({ data }) => setPhotos((data as typeof photos | null) ?? []));
   }, [panel.tenantId]);
   useEffect(reload, [reload]);
   useWaitingChanged(reload);
@@ -101,7 +112,20 @@ export function ApprovalsPage() {
               key={a.id}
               icon={MODULE_ICONS.talepler}
               title={a.flow_name}
-              note={`${a.subject_name ?? "Kişi belirtilmemiş"} · ${dateFmt.format(new Date(a.requested_at))}`}
+              note={
+                <span className="flex items-center gap-2">
+                  {a.subject_name && (
+                    <Avatar
+                      name={a.subject_name}
+                      id={a.subject_name}
+                      size={24}
+                      src={photoUrls(photos.find((p) => p.approval_id === a.id)?.avatar_path)}
+                    />
+                  )}
+                  {a.subject_name ?? "Kişi belirtilmemiş"} ·{" "}
+                  {dateFmt.format(new Date(a.requested_at))}
+                </span>
+              }
               bodyClassName="px-4 py-3"
               action={
                 <>

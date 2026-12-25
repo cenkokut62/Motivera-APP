@@ -167,13 +167,14 @@ export function AtomInput({
         // A rule fits when it speaks about the same choices.
         (r.options ?? []).some((o) => of?.options?.some(([k]) => k === o)),
   );
-  const others = many
-    ? []
-    : picks.filter(
-        (v) =>
-          v.ref !== of?.ref &&
-          (number ? v.kind === "number" || v.kind === "money" : v.kind === kind),
-      );
+  const others =
+    many || kind === "multi"
+      ? []
+      : picks.filter(
+          (v) =>
+            v.ref !== of?.ref &&
+            (number ? v.kind === "number" || v.kind === "money" : v.kind === kind),
+        );
   const mode =
     value?.kind === "param"
       ? "rule"
@@ -260,7 +261,7 @@ export function AtomInput({
       )}
       {mode === "fixed" &&
         kind !== "date" &&
-        (kind === "choice" && of?.options ? (
+        ((kind === "choice" || kind === "multi") && of?.options ? (
           many ? (
             <Chips
               label={label}

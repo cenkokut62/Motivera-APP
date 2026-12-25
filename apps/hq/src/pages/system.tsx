@@ -393,7 +393,12 @@ export function StuckLists({
         note="Son 7 gün"
         rows={data.failed_messages}
       >
-        {(m) => `${message(m)}: ${reason(m.code ?? "")}`}
+        {(m) => (
+          <>
+            {`${message(m)}: ${reason(m.code ?? "")}`}
+            <Retry message={m} />
+          </>
+        )}
       </StuckList>
       <StuckList title="Geciken bildirimler" icon={TimerReset} rows={data.late_messages}>
         {message}
@@ -410,6 +415,34 @@ export function StuckLists({
         {(f) => f.flow}
       </StuckList>
     </>
+  );
+}
+
+/** Sends the failed ones of this kind again; SMS is left out on purpose (cost, stale codes). */
+function Retry({ message: m }: { message: Message }) {
+  const allowed = useHq().permissions.has("hq.tenants.manage");
+  const [sent, setSent] = useState(false);
+  if (!allowed || (m.channel !== "email" && m.channel !== "push")) return null;
+  return (
+    <button
+      type="button"
+      className={`${linkClass} block`}
+      disabled={sent}
+      onClick={async () => {
+        setSent(true);
+        const { error } = await supabase.rpc("hq_retry_messages", {
+          p_tenant_id: m.tenant_id,
+          p_channel: m.channel,
+          p_template: m.template,
+        });
+        if (error) {
+          setSent(false);
+          toast.error("Yeniden gönderilemedi");
+        } else toast.success("Gönderim kuyruğuna alındı");
+      }}
+    >
+      {sent ? "Kuyrukta" : "Yeniden gönder"}
+    </button>
   );
 }
 

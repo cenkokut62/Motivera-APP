@@ -17,6 +17,7 @@ export interface ExpenseLine {
   category?: string;
   date?: string;
   amount?: string;
+  vat?: string;
   currency: string;
   file?: string;
   fileName?: string;
@@ -65,6 +66,7 @@ export function cleanValues(fields: FormField[], values: Values): Values {
           category: l.category,
           date: l.date,
           amount: l.amount ? Number(l.amount) : undefined,
+          vat: l.vat ? Number(l.vat) : undefined,
           currency: l.currency,
           file: l.file,
           note: l.note || undefined,

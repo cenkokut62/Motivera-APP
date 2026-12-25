@@ -12,6 +12,8 @@ function setup(overrides: Partial<HqStaffBackend> = {}) {
     findUser: vi.fn(async () => null),
     inviteUser: vi.fn(async () => ({ userId: "u2" })),
     addStaff: vi.fn(async () => true),
+    staffRoleIds: vi.fn(async () => [ROLE]),
+    resetSecondFactor: vi.fn(async () => {}),
     ...overrides,
   };
   const sendMail = vi.fn(async () => undefined);
@@ -77,5 +79,31 @@ describe("POST /v1/hq/staff/invitations", () => {
       addStaff: vi.fn(async () => false),
     });
     expect((await invite(app)).status).toBe(409);
+  });
+});
+
+describe("POST /v1/hq/staff/:userId/two-factor-reset", () => {
+  const reset = (app: ReturnType<typeof createApp>, id: string) =>
+    app.request(`/v1/hq/staff/${id}/two-factor-reset`, {
+      method: "POST",
+      headers: { authorization: "Bearer at" },
+    });
+
+  it("resets a colleague the caller may manage", async () => {
+    const { app, backend } = setup();
+    expect((await reset(app, "u9")).status).toBe(200);
+    expect(backend.inviterId).toHaveBeenCalledWith("at", [ROLE]);
+    expect(backend.resetSecondFactor).toHaveBeenCalledWith("u9", "a1");
+  });
+
+  it("refuses oneself, someone outside HQ and a caller without the right", async () => {
+    const self = setup();
+    expect((await reset(self.app, "a1")).status).toBe(403);
+    expect(self.backend.resetSecondFactor).not.toHaveBeenCalled();
+    const outsider = setup({ staffRoleIds: vi.fn(async () => null) });
+    expect((await reset(outsider.app, "u9")).status).toBe(404);
+    const weak = setup({ inviterId: vi.fn(async () => null) });
+    expect((await reset(weak.app, "u9")).status).toBe(403);
+    expect(weak.backend.resetSecondFactor).not.toHaveBeenCalled();
   });
 });

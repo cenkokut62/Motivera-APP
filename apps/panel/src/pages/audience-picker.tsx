@@ -1,4 +1,5 @@
 import {
+  toast,
   Field,
   Input,
   Select,
@@ -135,10 +136,64 @@ export function AudiencePicker({
                   ))}
               </div>
               <span className="text-xs text-foreground-muted">{targets.length} seçili</span>
+              {audience === "employees" && (
+                <TeamAdd
+                  onAdd={(ids) =>
+                    onChange(audience, [
+                      ...targets,
+                      ...ids.filter(
+                        (id) => !targets.includes(id) && options.some((o) => o.id === id),
+                      ),
+                    ])
+                  }
+                />
+              )}
             </>
           )}
         </fieldset>
       )}
     </div>
+  );
+}
+
+/** A team as a shortcut: ticks today's members, later changes of the team do not follow. */
+function TeamAdd({ onAdd }: { onAdd: (employeeIds: string[]) => void }) {
+  const panel = usePanel();
+  const [teams, setTeams] = useState<{ id: string; name: string }[]>([]);
+  useEffect(() => {
+    let live = true;
+    supabase
+      .from("teams")
+      .select("id, name")
+      .eq("tenant_id", panel.tenantId)
+      .order("name")
+      .then(({ data }) => live && setTeams(data ?? []));
+    return () => {
+      live = false;
+    };
+  }, [panel.tenantId]);
+  if (teams.length === 0) return null;
+  async function add(teamId: string) {
+    const { data, error } = await supabase
+      .from("employees")
+      .select("id, positions!inner(team_id)")
+      .eq("positions.team_id", teamId)
+      .neq("status", "left");
+    if (error) return toast.error("Ekip yüklenemedi");
+    onAdd(data.map((e) => e.id as string));
+  }
+  return (
+    <Select value="" onValueChange={(v) => void add(v)}>
+      <SelectTrigger aria-label="Bir ekibin tamamını ekle">
+        <SelectValue placeholder="Bir ekibin tamamını ekle" />
+      </SelectTrigger>
+      <SelectContent>
+        {teams.map((t) => (
+          <SelectItem key={t.id} value={t.id}>
+            {t.name}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }

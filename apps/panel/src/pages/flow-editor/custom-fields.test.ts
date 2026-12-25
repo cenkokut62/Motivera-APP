@@ -1,3 +1,4 @@
+import { build, parse } from "./expr";
 import { describe, expect, it } from "vitest";
 import { NO_LOOKUPS, facts, readFields, resolveFacts } from "./flow-values";
 
@@ -14,8 +15,8 @@ const lookups = {
 const def = { start: "end", nodes: { end: { type: "end" as const, outcome: "approved" } } };
 
 describe("the firm's own fields in conditions", () => {
-  it("offers them by id, without the kinds the engine cannot compare", () => {
-    expect(Object.keys(readFields(lookups).custom!)).toEqual([size.id]);
+  it("offers them by id, several-answer ones too", () => {
+    expect(Object.keys(readFields(lookups).custom!)).toEqual([size.id, "x"]);
     expect(facts(def, lookups).find((f) => f.label === "Beden")?.ref).toBe(
       `fact:custom.${size.id}`,
     );
@@ -29,4 +30,13 @@ describe("the firm's own fields in conditions", () => {
       fields: { alan: size.id },
     });
   });
+});
+
+it("asks a multiple-choice field whether it holds a value", () => {
+  const stored = { op: "in", args: ["B", { var: "vars.belgeler" }] };
+  const condition = parse(stored)!;
+  expect(condition.items[0]!.op).toBe("has");
+  expect(build(condition)).toEqual(stored);
+  const not = { op: "not", args: [stored] };
+  expect(build(parse(not)!)).toEqual(not);
 });

@@ -65,6 +65,7 @@ export function FlowsPage() {
       supabase
         .from("flows")
         .select("id, name, enabled")
+        .is("archived_at", null)
         .eq("tenant_id", panel.tenantId)
         .order("name"),
       supabase
@@ -155,11 +156,20 @@ export function FlowsPage() {
         open={!!removing}
         onOpenChange={(o) => !o && setRemoving(undefined)}
         title={`"${removing?.name}" akışı silinsin mi?`}
-        points={["Akışın tüm sürümleri silinir.", "Çalışma geçmişi de silinir; bu geri alınamaz."]}
+        points={[
+          "Akışın tüm sürümleri silinir; bu geri alınamaz.",
+          "Daha önce çalışmış akış silinmez, arşivlenir: yeni talep açılmaz, süren talepler biter, geçmiş durur.",
+        ]}
         confirmLabel="Sil"
         onConfirm={async () => {
-          const { error } = await supabase.from("flows").delete().eq("id", removing!.id);
-          if (error) toast.error("Silinemedi");
+          let { error } = await supabase.from("flows").delete().eq("id", removing!.id);
+          // 23503: it has run, so its history holds it; it is archived instead.
+          if (error?.code === "23503")
+            ({ error } = await supabase.rpc("archive_flow", { p_flow_id: removing!.id }));
+          if (error)
+            toast.error("Silinemedi", {
+              description: error.code === "P0001" ? error.message : undefined,
+            });
           setRemoving(undefined);
           void load();
         }}

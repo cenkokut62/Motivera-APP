@@ -93,6 +93,28 @@ const REPORTS: Report[] = [
     ],
   },
   {
+    id: "avans",
+    title: "Avanslar",
+    about: "Onaylanan, ödenen ve kapanan avanslar; kalan tutar.",
+    permission: "advances.view",
+    rpc: "advance_list",
+    file: "avanslar.csv",
+    columns: [
+      ["employee_no", "Sicil"],
+      ["name", "Ad soyad"],
+      ["kind", "Tür", lookup({ salary: "Maaş", travel: "Seyahat", emergency: "Acil durum" })],
+      ["amount", "Tutar", num],
+      ["installments", "Taksit", num],
+      [
+        "status",
+        "Durum",
+        lookup({ approved: "Ödenecek", paid: "Ödendi", closed: "Kapandı", cancelled: "İptal" }),
+      ],
+      ["paid_on", "Ödeme tarihi", date],
+      ["remaining", "Kalan", num],
+    ],
+  },
+  {
     id: "izin",
     title: "Yıllık izin bakiyeleri",
     about: "Çalışanların kazandığı, kullandığı ve kalan yıllık izin günleri.",
@@ -150,6 +172,24 @@ const REPORTS: Report[] = [
       ["amount", "Tutar (TL)", num],
       ["state", "Sonuç", lookup(RESULT)],
       ["ended_at", "Sonuç tarihi", date],
+    ],
+  },
+  {
+    id: "butce",
+    title: "Bölüm bütçesi kullanımı",
+    about:
+      "Masraf bütçesinin ne kadarı kullanıldı. Geçmiş aylar da bugünkü bütçeyle karşılaştırılır.",
+    permission: "org.edit",
+    rpc: "department_budget_report",
+    range: true,
+    file: "bolum-butcesi.csv",
+    columns: [
+      ["month", "Ay", (v) => String(v).slice(0, 7).split("-").reverse().join(".")],
+      ["department", "Bölüm"],
+      ["budget", "Bütçe (TL)", num],
+      ["approved", "Onaylanan", num],
+      ["waiting", "Onay bekleyen", num],
+      ["remaining", "Kalan", num],
     ],
   },
   {
@@ -427,18 +467,20 @@ function ReportCard({
             )}
           </Field>
         )}
-        <Field label="Kişi" className="w-full sm:w-52">
-          {(p) => (
-            <Input
-              {...p}
-              type="search"
-              placeholder={report.id === "zimmet" ? "Ad soyad" : "Ad soyad ya da sicil"}
-              value={person}
-              maxLength={100}
-              onChange={(e) => setPerson(e.target.value)}
-            />
-          )}
-        </Field>
+        {report.id !== "butce" && (
+          <Field label="Kişi" className="w-full sm:w-52">
+            {(p) => (
+              <Input
+                {...p}
+                type="search"
+                placeholder={report.id === "zimmet" ? "Ad soyad" : "Ad soyad ya da sicil"}
+                value={person}
+                maxLength={100}
+                onChange={(e) => setPerson(e.target.value)}
+              />
+            )}
+          </Field>
+        )}
       </div>
       {badRange ? (
         <p className="text-sm text-foreground-muted">

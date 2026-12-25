@@ -485,6 +485,27 @@ export function createSupabaseHqStaffBackend(
       if (error) throw error;
       return data as boolean;
     },
+
+    async staffRoleIds(userId) {
+      // No row when the user is not HQ staff.
+      const { data, error } = await admin.rpc("hq_staff_role_ids", { p_user_id: userId });
+      if (error) throw error;
+      return data as string[] | null;
+    },
+
+    async resetSecondFactor(userId, actorId) {
+      const { data, error } = await admin.auth.admin.mfa.listFactors({ userId });
+      if (error) throw error;
+      for (const f of data.factors) {
+        const res = await admin.auth.admin.mfa.deleteFactor({ userId, id: f.id });
+        if (res.error) throw res.error;
+      }
+      const log = await admin.rpc("hq_second_factor_reset", {
+        p_user_id: userId,
+        p_actor: actorId,
+      });
+      if (log.error) throw log.error;
+    },
   };
 }
 

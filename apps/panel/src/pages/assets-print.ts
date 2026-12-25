@@ -15,7 +15,10 @@ function printHtml(title: string, css: string, body: string) {
   );
   w.document.close();
   w.focus();
-  w.print();
+  // A picture that is still loading would print as an empty box.
+  const img = w.document.querySelector("img");
+  if (img && !img.complete) img.onload = img.onerror = () => w.print();
+  else w.print();
   return true;
 }
 
@@ -62,6 +65,8 @@ export async function printLabels(
 
 export interface Handover {
   firm: string;
+  /** Signed URL of the firm logo. */
+  logo?: string;
   person: string;
   tag: string;
   name: string;
@@ -90,7 +95,7 @@ export function printHandover(h: Handover) {
   return printHtml(
     "Zimmet teslim tutanağı",
     "h1{font-size:20px}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #999;padding:8px;text-align:left}th{width:30%;background:#f3f1ff}.s{display:flex;gap:48px;margin-top:64px}.s div{flex:1;border-top:1px solid #333;padding-top:6px}",
-    `<h1>Zimmet teslim tutanağı</h1><p>${esc(h.firm)}</p><table>${rows.join("")}</table><p>Yukarıda belirtilen eşyayı sağlam ve eksiksiz teslim aldım.</p><div class="s"><div>Teslim alan</div><div>Teslim eden</div></div>`,
+    `${h.logo ? `<img alt="" src="${esc(h.logo)}" style="max-height:56px;max-width:220px">` : ""}<h1>Zimmet teslim tutanağı</h1><p>${esc(h.firm)}</p><table>${rows.join("")}</table><p>Yukarıda belirtilen eşyayı sağlam ve eksiksiz teslim aldım.</p><div class="s"><div>Teslim alan</div><div>Teslim eden</div></div>`,
   );
 }
 
