@@ -3,6 +3,7 @@ import {
   Badge,
   Block,
   Button,
+  ConfirmDialog,
   Field,
   Input,
   Page,
@@ -106,6 +107,7 @@ function Year({
   const [name, setName] = useState("");
   const [half, setHalf] = useState(false);
   const [error, setError] = useState<string>();
+  const [removing, setRemoving] = useState<Holiday>();
 
   async function add(e: FormEvent) {
     e.preventDefault();
@@ -128,6 +130,7 @@ function Year({
     const { error: err } = await supabase.rpc("hq_delete_holiday", { p_day: h.day });
     if (err) return toast.error("Silinemedi");
     toast.success("Tatil silindi", { description: h.name });
+    setRemoving(undefined);
     void onChange();
   }
 
@@ -184,7 +187,7 @@ function Year({
                   size="icon-sm"
                   variant="ghost"
                   aria-label={`${h.name} gününü sil`}
-                  onClick={() => void remove(h)}
+                  onClick={() => setRemoving(h)}
                 >
                   <Trash2 />
                 </Button>
@@ -193,6 +196,21 @@ function Year({
           </Rows>
         )}
       </Block>
+      <ConfirmDialog
+        icon={<Trash2 />}
+        open={Boolean(removing)}
+        onOpenChange={(o) => !o && setRemoving(undefined)}
+        title="Tatil silinsin mi?"
+        description={
+          removing ? `${removing.name}, ${dayFmt.format(new Date(`${removing.day}T00:00:00`))}` : ""
+        }
+        points={[
+          "Gün tüm firmalarda yeniden iş günü sayılır.",
+          "İzin günü ve akış süresi hesapları buna göre değişir.",
+        ]}
+        confirmLabel="Günü sil"
+        onConfirm={() => removing && void remove(removing)}
+      />
     </div>
   );
 }

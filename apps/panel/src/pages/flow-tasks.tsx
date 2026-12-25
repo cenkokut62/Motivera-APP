@@ -15,7 +15,7 @@ import { useCallback, useEffect, useState } from "react";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
-import { waitingChanged } from "../lib/waiting";
+import { useWaitingChanged, waitingChanged } from "../lib/waiting";
 import type { AskField } from "./flow-editor/flow-values";
 import { parseAnswerNumber } from "./flow-answer";
 import { own } from "./payroll-section";
@@ -45,6 +45,7 @@ export function TaskList({ onCount }: { onCount: (n: number) => void }) {
     });
   }, [panel.tenantId, onCount]);
   useEffect(reload, [reload]);
+  useWaitingChanged(reload);
   if (items === null)
     return <Alert title="Görevler yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>;
   return (
