@@ -1,6 +1,6 @@
 ---
 title: Teslimat ve İade Koşulları
-version: 1.8
+version: 1.9
 updated: 25 Aralık 2026
 ---
 

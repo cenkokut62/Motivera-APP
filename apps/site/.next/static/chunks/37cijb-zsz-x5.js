@@ -87,7 +87,11 @@ ${a}
         </td></tr>
         <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz. Bağlantı tek kullanımlıktır ve 1 saat ge\xe7erlidir.</td></tr>`),gw(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Şifreniz değiştirildi</td></tr>
         <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{email}} hesabınızın şifresi az \xf6nce değiştirildi.</td></tr>
-        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu değişikliği siz yapmadıysanız hemen şifre sıfırlama yapın ve destek@motivera.app adresine yazın.</td></tr>`),gw(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Girişiniz ge\xe7ici olarak kilitlendi</td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu değişikliği siz yapmadıysanız hemen şifre sıfırlama yapın ve destek@motivera.app adresine yazın.</td></tr>`),gw(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Olağandışı bir artış var</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{summary}}.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{hqUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">G\xfcvenlik sayfasını a\xe7</a>
+        </td></tr>`),gw(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Girişiniz ge\xe7ici olarak kilitlendi</td></tr>
         <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Hesabınıza art arda hatalı şifreyle giriş denendi. G\xfcvenliğiniz i\xe7in girişi {{lockedUntil}} saatine kadar durdurduk.</td></tr>
         <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Denemeleri siz yapmadıysanız şifrenizi değiştirmenizi \xf6neririz.</td></tr>
         <tr><td style="padding:24px 32px 0">
