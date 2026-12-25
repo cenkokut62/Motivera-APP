@@ -95837,6 +95837,27 @@ Raporu a\xE7: {{actionUrl}}
 
 Bu hat\u0131rlatmay\u0131 Raporlar sayfas\u0131ndaki "Kay\u0131tl\u0131 raporlar\u0131m" b\xF6l\xFCm\xFCnden kapatabilirsiniz.`
   },
+  chat_unread: {
+    name: "Okunmam\u0131\u015F sohbet mesaj\u0131",
+    description: "Sohbette mesaj\u0131 bir saattir okumayan panel kullan\u0131c\u0131s\u0131na gider, g\xFCnde en \xE7ok bir kez. Mesaj\u0131n metni ve g\xF6nderen yaz\u0131lmaz.",
+    placeholders: {
+      recipientName: { label: "Al\u0131c\u0131n\u0131n ad\u0131", example: "Selin" },
+      actionUrl: {
+        label: "Sohbeti a\xE7an sayfa",
+        example: "https://panel.motivera.app/kaya-tekstil"
+      }
+    },
+    subject: "Okunmam\u0131\u015F mesaj\u0131n\u0131z var",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Okunmam\u0131\u015F mesaj\u0131n\u0131z var</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{recipientName}}, ekip sohbetinde okumad\u0131\u011F\u0131n\u0131z mesajlar var.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{actionUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Paneli a\xE7</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Bu hat\u0131rlatmay\u0131 Raporlar sayfas\u0131ndaki "Kay\u0131tl\u0131 raporlar\u0131m" b\xF6l\xFCm\xFCnden kapatabilirsiniz.</td></tr>`),
+    text: `Merhaba {{recipientName}}, ekip sohbetinde okumad\u0131\u011F\u0131n\u0131z mesajlar var.
+
+Paneli a\xE7: {{actionUrl}}`
+  },
   support_assigned: {
     name: "Destek kayd\u0131 atand\u0131",
     description: "Yeni ya da devredilen destek kayd\u0131 bir HQ \xE7al\u0131\u015Fan\u0131na atan\u0131nca ona gider. Konu ve mesaj metni i\xE7ermez.",
@@ -96391,6 +96412,22 @@ var FEATURES = {
   reports: {
     label: "Raporlar",
     description: "Haz\u0131r tablolar, CSV indirme, kay\u0131tl\u0131 ve zamanlanm\u0131\u015F rapor"
+  },
+  training: {
+    label: "E\u011Fitim ve sertifika",
+    description: "Kim hangi e\u011Fitimi ald\u0131, s\xFCresi ne zaman doluyor; dolmadan hat\u0131rlat\u0131l\u0131r"
+  },
+  survey: {
+    label: "\xC7al\u0131\u015Fan anketi",
+    description: "\u0130simsiz tavsiye anketi (eNPS): puan ve yorum, sonu\xE7lar en az be\u015F yan\u0131tla a\xE7\u0131l\u0131r"
+  },
+  performance: {
+    label: "Performans",
+    description: "D\xF6nem hedefleri, \xF6z, y\xF6netici ve 360 de\u011Ferlendirme, a\u011F\u0131rl\u0131kl\u0131 puan ve kalibrasyon"
+  },
+  api: {
+    label: "Firma API",
+    description: "Kendi programlar\u0131n\u0131z personel, b\xF6l\xFCm ve izin bilgisini anahtarla okur"
   }
 };
 var FEATURE_KEYS = Object.keys(FEATURES);
@@ -96563,6 +96600,9 @@ var automationSchema = external_exports.object({
 });
 var or = new Intl.ListFormat("tr-TR", { type: "disjunction" });
 var and = new Intl.ListFormat("tr-TR", { type: "conjunction" });
+
+// ../../packages/shared/src/file-check.ts
+var VBA_STORAGE = "_VBA_PROJECT".split("").join("\0");
 
 // src/client-ip.ts
 var clientIp = (h) => h("x-real-ip")?.trim() || h("x-forwarded-for")?.split(",").pop()?.trim() || "unknown";
@@ -98171,6 +98211,42 @@ function hqPlansRoutes(backend, polar) {
   return app2;
 }
 
+// src/routes/firm-api.ts
+import { createHash as createHash2 } from "node:crypto";
+var FIRM_API_RESOURCES = ["employees", "departments", "leave"];
+var UUID3 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function firmApiRoutes(backend, now) {
+  const app2 = new Hono3();
+  const perKey = createRateLimiter(120, 6e4, now);
+  const badKeys = createRateLimiter(20, 6e4, now);
+  app2.get("/:resource", async (c5) => {
+    if (!backend) return c5.json({ error: "unavailable" }, 503);
+    const resource = c5.req.param("resource");
+    if (!FIRM_API_RESOURCES.includes(resource))
+      return c5.json({ error: "not_found" }, 404);
+    const ip = clientIp((h) => c5.req.header(h));
+    const key = c5.req.header("authorization")?.match(/^Bearer (mk_[0-9a-f]{64})$/)?.[1];
+    if (!key)
+      return badKeys(ip) ? c5.json({ error: "unauthorized" }, 401) : c5.json({ error: "rate_limited" }, 429);
+    const hash2 = createHash2("sha256").update(key).digest("hex");
+    if (!perKey(hash2)) return c5.json({ error: "rate_limited" }, 429);
+    const after = c5.req.query("after") ?? null;
+    if (after && !UUID3.test(after)) return c5.json({ error: "invalid_after" }, 400);
+    try {
+      const out = await backend.read(hash2, resource, after, Number(c5.req.query("limit")) || 100);
+      if (out === "scope") return c5.json({ error: "forbidden" }, 403);
+      if (out === "key")
+        return badKeys(ip) ? c5.json({ error: "unauthorized" }, 401) : c5.json({ error: "rate_limited" }, 429);
+      c5.header("cache-control", "no-store");
+      return c5.json(out);
+    } catch (err) {
+      console.error("firm_api_failed", err.message);
+      return c5.json({ error: "failed" }, 500);
+    }
+  });
+  return app2;
+}
+
 // src/push.ts
 function createPusher(accessToken, enabled = true) {
   if (!enabled) return null;
@@ -98268,6 +98344,9 @@ var TEXT = {
   policy_published: (t) => ["Y\xF6netmelik yay\u0131nland\u0131", t],
   advance_reminder: () => ["Seyahat avans\u0131 kapat\u0131lmay\u0131 bekliyor", "Ayr\u0131nt\u0131 uygulamada"],
   advance_payment: () => ["Avans \xF6demesi bekliyor", "Ayr\u0131nt\u0131 panelde"],
+  performance_stage: (t) => ["Performans d\xF6neminde yeni a\u015Fama", t],
+  survey_open: (t) => ["Yan\u0131t\u0131n\u0131z\u0131 bekleyen bir anket var", t],
+  training_expiring: (t) => ["Sertifika s\xFCresini kontrol edin", t],
   advance_converted: () => ["Seyahat avans\u0131 maa\u015F avans\u0131na d\xF6n\xFC\u015Ft\xFC", "Ayr\u0131nt\u0131 uygulamada"],
   advance_document: () => ["Avans belgesi bekleniyor", "Ayr\u0131nt\u0131 uygulamada"],
   iban_requested: () => [
@@ -98602,6 +98681,7 @@ function pushDrain(backend, sendPush) {
 var PAGES = {
   approval_requested: "onaylar",
   approval_reminder: "onaylar",
+  chat_unread: "sohbet",
   flow_failed: "",
   report_ready: "raporlar",
   support_assigned: "destek",
@@ -98662,12 +98742,12 @@ async function deliver(row, deps) {
       if (row.template === "firm_message") {
         if (!row.message) return { ok: false, error: "no_message", final: true };
         const { subject, body, html, name = "", firm = "" } = row.message;
-        const vars = { subject, body, panelUrl: url2 };
+        const vars2 = { subject, body, panelUrl: url2 };
         await deps.sendMail(
           row.toEmail,
           "firm_message",
-          vars,
-          html ? { html: firmMailHtml(html, { ...vars, name, firm }) } : {}
+          vars2,
+          html ? { html: firmMailHtml(html, { ...vars2, name, firm }) } : {}
         );
         return { ok: true };
       }
@@ -98692,12 +98772,16 @@ async function deliver(row, deps) {
         const token = await deps.link(row.id);
         if (token) url2 = `${deps.apiUrl}/v1/approval/${token}`;
       }
-      await deps.sendMail(row.toEmail, row.template, {
+      const logo2 = await deps.logo?.(row.tenantSlug).catch(() => null) ?? void 0;
+      const vars = {
         recipientName: row.toName ?? "",
         flowName: row.flowName ?? "Talep",
         subjectName: row.subjectName ?? "",
         actionUrl: url2
-      });
+      };
+      const template = row.template;
+      if (logo2) await deps.sendMail(row.toEmail, template, vars, { logo: logo2 });
+      else await deps.sendMail(row.toEmail, template, vars);
     } else {
       if (!row.toPhone) return { ok: false, error: "no_number", final: true };
       const text3 = SMS_TEXT[row.template]?.(row, url2);
@@ -98738,7 +98822,8 @@ function outboxRoutes(secret, backend, sendMail, sendSms, panelUrl, apiUrl, hqUr
         panelUrl,
         hqUrl,
         apiUrl,
-        link: backend.link
+        link: backend.link,
+        logo: backend.logo
       });
       if (d2.ok) {
         sent++;
@@ -99102,7 +99187,7 @@ function hqStaffRoutes(backend, sendMail, hqUrl, now) {
 // src/routes/mobile.ts
 import { createHmac as createHmac4 } from "node:crypto";
 var SEMVER = /^(\d{1,4})\.(\d{1,4})\.(\d{1,4})$/;
-var UUID3 = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+var UUID4 = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 var COMMIT = /^[0-9a-f]{7,64}$/;
 var RUNTIME = /^[\w.:+-]{1,128}$/;
 function compareVersions(a, b2) {
@@ -99161,7 +99246,7 @@ function mobileRoutes(backend, now = Date.now, releaseSecret) {
     if (!v) return c5.json({ error: "unavailable" }, 503);
     const runtime = c5.req.query("runtime");
     const sent = c5.req.query("update") ?? "";
-    const known = sent === "" || sent === "embedded" || UUID3.test(sent);
+    const known = sent === "" || sent === "embedded" || UUID4.test(sent);
     const fine = known && (!runtime || RUNTIME.test(runtime));
     add({ day: dayOf(now()), platform: platform2, version: version4, update: fine ? sent : "unknown", n: 1 });
     flush2();
@@ -99175,7 +99260,7 @@ function mobileRoutes(backend, now = Date.now, releaseSecret) {
     if (!sameSecret(c5.req.header("authorization")?.replace(/^Bearer /, ""), releaseSecret))
       return c5.json({ error: "unauthorized" }, 401);
     const b2 = await c5.req.json().catch(() => null);
-    const id = matching(b2?.updateGroupId, UUID3);
+    const id = matching(b2?.updateGroupId, UUID4);
     const runtime = matching(b2?.runtimeVersion, RUNTIME);
     const channel3 = text2(b2?.channel, 100);
     if (!b2 || !id || !isPlatform(b2.platform) || !runtime || !channel3 || b2.commit != null && !matching(b2.commit, COMMIT))
@@ -99627,6 +99712,7 @@ function createApp(deps) {
       deps.sendPush ?? null
     )
   );
+  app2.route("/firm/v1", firmApiRoutes(deps.firmApi ?? null, deps.now));
   app2.route("/v1/approval", approvalLinkRoutes(deps.approvalLinks ?? null));
   app2.route("/v1/mobile", mobileRoutes(deps.mobile ?? null, deps.now, deps.mobileReleaseSecret));
   app2.route("/v1/webhooks/eas", easWebhookRoutes(deps.easWebhookSecret, deps.mobile ?? null));
@@ -109463,7 +109549,7 @@ var __requireESM = /* @__PURE__ */ (() => {
 })();
 
 // ../../node_modules/.pnpm/@sentry+server-runtime-injection@11.29.0/node_modules/@sentry/server-runtime-injection/build/esm/register.js
-import { createHash as createHash2 } from "node:crypto";
+import { createHash as createHash3 } from "node:crypto";
 
 // ../../node_modules/.pnpm/@sentry+server-runtime-injection@11.29.0/node_modules/@sentry/server-runtime-injection/build/esm/chunks/hook.js
 import __sentryRequire_path, { dirname as dirname2, join } from "node:path";
@@ -110731,7 +110817,7 @@ function registerDiagnosticsChannelInjection() {
           const result = loadHook(url2, context2, nextLoad);
           const format2 = result?.format ?? context2.format;
           if ((format2 == null || format2 === "commonjs") && result?.shortCircuit === true && result?.source != null && url2.startsWith("file:")) {
-            const sourceHash = createHash2("sha256").update(result.source).digest("hex");
+            const sourceHash = createHash3("sha256").update(result.source).digest("hex");
             filesLoadedByHook.set(pathToFileURL(fileURLToPath2(url2)).href, sourceHash);
           }
           return result;
@@ -110745,7 +110831,7 @@ function registerDiagnosticsChannelInjection() {
         const url2 = pathToFileURL(filename).href;
         const loadedSourceHash = filesLoadedByHook.get(url2);
         filesLoadedByHook.delete(url2);
-        return (loadedSourceHash !== void 0 && loadedSourceHash === createHash2("sha256").update(content).digest("hex") ? originalCompile : patchedCompile).call(this, content, filename, ...args);
+        return (loadedSourceHash !== void 0 && loadedSourceHash === createHash3("sha256").update(content).digest("hex") ? originalCompile : patchedCompile).call(this, content, filename, ...args);
       };
       debug.log("Registered diagnostics-channel injection via Module.registerHooks()");
     } else if (typeof mod.register === "function" && !globalAny.Bun && !globalAny.Deno) {
@@ -111634,9 +111720,11 @@ async function savedText(load2, key) {
     console.error("email_template_load_failed", key, err.message);
   }
 }
+var LOGO2 = '<div style="text-align:center;padding:16px 0"><img src="cid:firm-logo" alt="" height="40"></div>';
+var withLogo = (html) => /<body[^>]*>/i.test(html) ? html.replace(/<body[^>]*>/i, (tag) => tag + LOGO2) : LOGO2 + html;
 function createMailer(apiKey, load2) {
   if (!apiKey) return null;
-  return async (to, key, vars, { content, html: page3, idempotencyKey } = {}) => {
+  return async (to, key, vars, { content, html: page3, idempotencyKey, logo: logo2 } = {}) => {
     const { subject, html, text: text3 } = renderEmail(key, vars, content ?? await savedText(load2, key));
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -111645,7 +111733,14 @@ function createMailer(apiKey, load2) {
         "content-type": "application/json",
         ...idempotencyKey ? { "idempotency-key": idempotencyKey } : {}
       },
-      body: JSON.stringify({ from: FROM, to: [to], subject, html: page3 ?? html, text: text3 })
+      body: JSON.stringify({
+        from: FROM,
+        to: [to],
+        subject,
+        html: logo2 ? withLogo(page3 ?? html) : page3 ?? html,
+        text: text3,
+        ...logo2 && { attachments: [{ ...logo2, content_id: "firm-logo" }] }
+      })
     });
     if (!res.ok) throw new Error(`resend ${key}: HTTP ${res.status}`);
   };
@@ -111698,7 +111793,7 @@ function createSmsSender(env2) {
 }
 
 // src/supabase-backend.ts
-import { createHash as createHash3, randomBytes as randomBytes2 } from "node:crypto";
+import { createHash as createHash4, randomBytes as randomBytes2 } from "node:crypto";
 
 // ../../node_modules/.pnpm/@supabase+supabase-js@2.120.0_@opentelemetry+api@1.10.0/node_modules/@supabase/supabase-js/dist/index.mjs
 var dist_exports2 = {};
@@ -120972,6 +121067,17 @@ function createSupabaseOutboxBackend(url2, secretKey) {
       });
       if (e) throw e;
     },
+    async logo(tenantSlug) {
+      const { data: tenant } = await admin.from("tenants").select("tenant_profiles(logo_path)").eq("slug", tenantSlug).maybeSingle();
+      const profile = [tenant?.tenant_profiles].flat()[0];
+      if (!profile?.logo_path) return null;
+      const { data, error: error63 } = await admin.storage.from("logos").download(profile.logo_path);
+      if (error63) return null;
+      return {
+        content: Buffer.from(await data.arrayBuffer()).toString("base64"),
+        filename: `logo.${profile.logo_path.split(".").pop()}`
+      };
+    },
     async link(id) {
       const token = randomBytes2(32).toString("base64url");
       const { data, error: error63 } = await admin.rpc("create_approval_link", {
@@ -121043,7 +121149,7 @@ function createSupabaseOutboxBackend(url2, secretKey) {
     }
   };
 }
-var sha2563 = (v) => createHash3("sha256").update(v).digest("hex");
+var sha2563 = (v) => createHash4("sha256").update(v).digest("hex");
 function createSupabaseApprovalLinkBackend(url2, secretKey) {
   const admin = createClient(url2, secretKey, {
     auth: { persistSession: false, autoRefreshToken: false }
@@ -121092,6 +121198,25 @@ function createSupabaseSecurityBackend(url2, secretKey) {
     }
   };
 }
+function createSupabaseFirmApiBackend(url2, secretKey) {
+  const admin = createClient(url2, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
+  return {
+    async read(keyHash, resource, after, limit) {
+      const { data, error: error63 } = await admin.rpc("api_read", {
+        p_hash: keyHash,
+        p_resource: resource,
+        p_after: after,
+        p_limit: limit
+      });
+      if (error63?.code === "28000") return "key";
+      if (error63?.code === "42501") return "scope";
+      if (error63) throw new Error(error63.code || "unreachable");
+      return data;
+    }
+  };
+}
 
 // src/index.ts
 var env = process.env;
@@ -121120,6 +121245,7 @@ var app = createApp({
     env.SUPABASE_PUBLISHABLE_KEY,
     env.SUPABASE_SERVICE_ROLE_KEY
   ) : null,
+  firmApi: supabaseReady ? createSupabaseFirmApiBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
   hqStaff: supabaseReady ? createSupabaseHqStaffBackend(
     env.SUPABASE_URL,
     env.SUPABASE_PUBLISHABLE_KEY,
