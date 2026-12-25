@@ -38487,7 +38487,13 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
     const key = email3 ?? phone;
     const lockedUntil = await backend.lockedUntil(key);
     if (lockedUntil) return c5.json({ error: "locked", until: lockedUntil.toISOString() }, 429);
-    const result = await backend.signIn({ email: email3, phone, password, captchaToken: turnstileToken }).catch(() => null);
+    const result = await backend.signIn({
+      email: email3,
+      phone,
+      password,
+      captchaToken: turnstileToken,
+      userAgent: c5.req.header("user-agent")?.slice(0, 300)
+    }).catch(() => null);
     if (!result) {
       console.error("sign_in_failed");
       return c5.json({ error: "unavailable" }, 503);
@@ -61171,9 +61177,13 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
       const { error: error63 } = await admin.rpc("login_succeeded", { p_email: email3 });
       if (error63) throw error63;
     },
-    async signIn({ email: email3, phone, password, captchaToken }) {
+    async signIn({ email: email3, phone, password, captchaToken, userAgent }) {
       const options = { captchaToken };
-      const { data, error: error63 } = await publicClient().auth.signInWithPassword(
+      const client = userAgent ? createClient(url2, publishableKey, {
+        ...opts,
+        global: { headers: { "User-Agent": userAgent } }
+      }) : publicClient();
+      const { data, error: error63 } = await client.auth.signInWithPassword(
         email3 ? { email: email3, password, options } : { phone, password, options }
       );
       if (error63) {
