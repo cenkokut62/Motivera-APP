@@ -1064,6 +1064,24 @@ function EndForm({ def, id, onDef, lookups, node, n }: FormProps) {
   const money = fields.find((f) => f.type === "money");
   const parts = fields.find((f) => f.type === "number" && f.key === "taksit");
   const advances = effect?.advance !== undefined;
+  const dates = fields.filter((f) => f.type === "date");
+  const advance = effect?.advance as { kind?: string; return_on?: { var?: string } } | undefined;
+  const kind = advance?.kind === "travel" ? "travel" : "salary";
+  // Builds the effect anew: a travel advance counts its days from a date field, a salary one has installments.
+  const setAdvance = (next: string, date = dates[0]?.key) =>
+    onDef(
+      withNode(def, id, {
+        ...node,
+        effect: {
+          advance: {
+            amount: { var: `input.${money!.key}` },
+            ...(next === "travel"
+              ? { kind: "travel", return_on: { var: `input.${date}` } }
+              : parts && { installments: { var: `input.${parts.key}` } }),
+          },
+        },
+      }),
+    );
   return (
     <>
       <Segment
@@ -1109,23 +1127,7 @@ function EndForm({ def, id, onDef, lookups, node, n }: FormProps) {
             className="mt-0.5"
             checked={advances}
             onCheckedChange={(on) =>
-              onDef(
-                withNode(
-                  def,
-                  id,
-                  on
-                    ? {
-                        ...node,
-                        effect: {
-                          advance: {
-                            amount: { var: `input.${money!.key}` },
-                            ...(parts && { installments: { var: `input.${parts.key}` } }),
-                          },
-                        },
-                      }
-                    : (omit(node, "effect") as FlowNode),
-                ),
-              )
+              on ? setAdvance("salary") : onDef(withNode(def, id, omit(node, "effect") as FlowNode))
             }
           />
           <span className="flex flex-col">
@@ -1135,6 +1137,27 @@ function EndForm({ def, id, onDef, lookups, node, n }: FormProps) {
             </span>
           </span>
         </label>
+      )}
+      {n.outcome === "approved" && advances && money && (
+        <>
+          <Segment
+            label="Avans türü"
+            value={kind}
+            options={[
+              ["salary", "Maaş avansı"],
+              ...(dates.length ? [["travel", "İş / seyahat avansı"] as [string, string]] : []),
+            ]}
+            onChange={(v) => setAdvance(v)}
+          />
+          {kind === "travel" && (
+            <Pick
+              label="Dönüş tarihi alanı"
+              value={advance?.return_on?.var?.slice("input.".length) ?? ""}
+              options={dates.map((f): [string, string] => [f.key, f.label || "Adsız alan"])}
+              onChange={(v) => setAdvance("travel", v)}
+            />
+          )}
+        </>
       )}
     </>
   );

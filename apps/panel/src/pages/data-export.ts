@@ -252,6 +252,9 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
       NO,
       NAME,
       ["advance", "Avans kimliği"],
+      ["kind", "Tür", { salary: "Maaş", travel: "İş / seyahat" }],
+      ["return_on", "Dönüş tarihi"],
+      ["converted_on", "Maaş avansına dönüşüm"],
       ["amount", "Tutar"],
       ["installments", "Taksit sayısı"],
       [
@@ -273,6 +276,18 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
       ["month", "Kesinti ayı"],
       ["amount", "Tutar"],
       ["deducted_on", "Kesildiği tarih"],
+    ],
+  ],
+  [
+    "advance_settlements",
+    "avans-kapatmalari",
+    [
+      NO,
+      ["advance", "Avans kimliği"],
+      ["amount", "Sayılan tutar"],
+      ["claimed", "Belge tutarı"],
+      ["note", "Not"],
+      ["created_at", "Kayıt"],
     ],
   ],
   [

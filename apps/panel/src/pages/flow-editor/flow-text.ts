@@ -161,8 +161,10 @@ export function summaryOf(n: FlowNode, ctx: ExprContext, l: Lookups): string {
         ? `Kime: ${((n.recipients as Obj[]) ?? []).map((a) => person(a, l)).join(", ") || "seçilmedi"}`
         : (CHANNEL[String(n.channel)] ?? "");
     case "end":
-      return (n.effect as Obj | undefined)?.advance
-        ? "Avans kaydı açılır"
+      return (n.effect as { advance?: { kind?: string } } | undefined)?.advance
+        ? (n.effect as { advance: { kind?: string } }).advance.kind === "travel"
+          ? "Seyahat avansı kaydı açılır"
+          : "Maaş avansı kaydı açılır"
         : n.effect
           ? "Günler izin bakiyesinden düşer"
           : "Talep burada biter";

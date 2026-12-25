@@ -74,7 +74,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 
 | Sıra | İş | Madde | Büyüklük | Durum |
 |---|---|---|---|---|
-| 3 | Avans: seyahat ve acil durum avansı | 4 | 1–2 PR | Maaş avansı kaydı ve taksit takibi yapıldı (2026-12-25) |
+| 3 | Avans: acil durum avansı | 4 | 1 PR | Maaş ve seyahat avansı yapıldı (2026-12-25) |
 | 4 | Personel kartı: tarihli geçmiş, akışta özel alanlar, sertifika dosyası, onaylı IBAN değişikliği | 6 | 3 PR | Hazır (IBAN 2. sıradan sonra) |
 | 5 | Anlık yenilenme, kurulum listesi ekleri, resmî tatil ekranı | 10, 11, 12 | 2 PR | Hazır |
 | 6 | Disiplin süreci | 7 | 2 PR | Hazır (2. sıradan sonra) |
@@ -105,7 +105,8 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
    - Süre dolunca belirli bir role gönderme; başkası adına talep açma.
    - Onay ekranlarında, talep geçmişinde ve akış editöründe kişi fotoğrafı.
 4. **Avans modülünün kalanı** (§10): maaş avansı kaydı, ödeme ve taksit takibi yapıldı 2026-12-25. Kalanlar:
-   - Seyahat avansı ve masraf talebiyle kapatma (`P-19`…`P-22`), 30. günde maaş avansına dönüşüm ve bildirimi (`P-22`, `P-26`), acil durum avansı ve belgeleri (`P-23`…`P-25`).
+   - Acil durum avansı ve belgeleri (`P-23`…`P-25`).
+   - Seyahat avansı: dönüşmüş ya da işten ayrılan kişinin açık kaydı için elle kapatma yok; "Finans" ayrı bir alıcı değil (`advances.manage` yetkilileri bilgilendirilir); tarayıcıda gerçek veriyle denenmedi.
    - `P-13` onay süresinin akışa bağlanması; `P-16` son ödeme tarihi ve Finans'a ödeme bildirimi.
    - Var olan firmaların İK rolüne yeni avans yetkileri kendiliğinden eklenmez; eski şablondan kopyalanmış akışlar, onay adımında "Avans kaydı açılsın" açılmadan kayıt açmaz.
    - Kartta avans sekmesi ve rapor yok. Bordro kesintisi hesabı kapsam dışıdır.
