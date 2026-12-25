@@ -155,7 +155,9 @@ export async function refreshLists(
           ? message
           : message === "list too short"
             ? "too_short"
-            : "unreachable";
+            : message.startsWith("db_")
+              ? "not_saved"
+              : "unreachable";
       await backend.listFailed(source, code).catch(() => undefined);
     }
   }

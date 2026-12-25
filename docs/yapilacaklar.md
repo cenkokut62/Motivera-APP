@@ -81,7 +81,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 | 6 | Disiplin süreci | 7 | 2 PR | Hazır (2. sıradan sonra) |
 | 7 | Hazır şablonlar ve HQ'dan yönetimi | 8 | 2 PR | Hazır |
 | 8 | Uçtan uca testler, performans, güvenlik gözden geçirmesi | 13 | 2 PR | Hazır; ilk müşteriden önce |
-| - | Veri ihlali prosedürü, çoklu dil, Spechy, yedek SMS, sessiz saatler | 14-18 | karara göre | Karar bekliyor |
+| - | Çoklu dil, Spechy, yedek SMS | 15-17 | - | Ertelendi (2026-12-25), aşağıda |
 
 **5. Sıra: kararı verilmiş, yapılmamış işler** (denetim 2026-12-25)
 Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öneridir; "karar" yazanlar başlamadan sorulur.
@@ -116,11 +116,11 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
 11. **Kurulum listesi** (§14.2): çalışma takvimi, ilk akış ve sahibin işe giriş tarihinin doğrulanması listede yok; sektöre göre departman önerisi yok.
 12. **Resmi tatiller** (§2): yalnızca 2026 ve 2027 yüklü. 2028 için migration gerekir; HQ'dan düzenleme ekranı yok.
 13. **Kalite** (§22.4): kayıt, giriş ve onay için tarayıcıda çalışan uçtan uca testler; RLS testlerinin ilk müşteri verisinden önce yerel ortama taşınması; desteklenen tarayıcı listesi; performans hedefleri; pilot öncesi kiracı izolasyonu için ayrı güvenlik gözden geçirmesi.
-14. **Veri ihlali prosedürü** (§22.2): sorumlu kişi ve firmalara bildirim şablonu (karar; içerik avukat onayıyla).
-15. **Çoklu dil altyapısı** (§2): metinler doğrudan Türkçe yazıldı, çeviri altyapısı yok. Ne zaman kurulacağı ya da vazgeçilmesi (karar).
-16. **Spechy sesli destek hattı** (§18, §19): HQ'da bağlantısı yok (karar: kapsamı).
-17. **Yedek SMS sağlayıcısı** (açık karar 9): bağlantı noktası hazır, ikinci sağlayıcı yok.
-18. **Bildirim matrisi ve sessiz saatler** (§12): kişisel bildirim tercihleri yapılırken kapsam dışı bırakıldı, dokümanda duruyor. Yapılması ya da dokümandan çıkarılması (karar).
+14. **Veri ihlali prosedürü** (§22.2): yazıldı 2026-12-25 (`docs/veri-ihlali-proseduru.md`, HQ şablonu "Veri ihlali bildirimi"). Kalan: avukat onayı; yedek ve teknik sorumlunun yazılı görevlendirilmesi (kullanıcı); bir kez tatbikat.
+15. **Çoklu dil altyapısı** (§2): ilk yabancı müşteriye kadar ertelendi (karar 2026-12-25). Metinler doğrudan Türkçe yazılır.
+16. **Spechy sesli destek hattı** (§18, §19): bekliyor, teklif gelmedi ve anlaşma yok (2026-12-25).
+17. **Yedek SMS sağlayıcısı** (açık karar 9): şimdilik yapılmayacak, gerekirse açılır (2026-12-25). Bağlantı noktası hazır.
+18. **Bildirim matrisi** (§12): firmanın hangi olayın hangi kanaldan gideceğini seçmesi yapılmadı (karar). Sessiz saatler yapıldı 2026-12-25; canlıda bir gece gözlenmedi.
 
 **Paketlerde kalanlar** (modüle göre paket ve HQ düzenleyicisi yapıldı 2026-12-23)
 - Kotalar (depolama, SMS, akış sayısı) fiyat kartında görünür ama aşımı sistem durdurmaz.

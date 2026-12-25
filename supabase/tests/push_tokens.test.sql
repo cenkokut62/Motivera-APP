@@ -17,6 +17,8 @@ select t.id, u.id from public.tenants t, auth.users u
 where t.slug = 'pt-test-a' and u.email in ('pt-gm@example.invalid', 'pt-mgr@example.invalid', 'pt-staff@example.invalid');
 
 select create_tenant_with_owner('Başka Firma', 'pt-test-b', '00000000-0000-4000-a000-0000000031b0');
+-- The result must not depend on the hour the test runs at (quiet_hours.test.sql covers the wait).
+update public.tenants set quiet_from = null, quiet_until = null where slug like 'pt-test-%';
 
 create function pg_temp.tid(slug text) returns uuid language sql as $$
   select id from public.tenants where tenants.slug = $1

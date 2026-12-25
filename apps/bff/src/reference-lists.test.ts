@@ -108,5 +108,9 @@ describe("reference lists", () => {
     backend.saveList.mockRejectedValue(new Error("list too short"));
     await run();
     expect(backend.listFailed).toHaveBeenCalledWith("university", "too_short");
+
+    backend.saveList.mockRejectedValue(new Error("db_57014"));
+    await run();
+    expect(backend.listFailed).toHaveBeenCalledWith("university", "not_saved");
   });
 });
