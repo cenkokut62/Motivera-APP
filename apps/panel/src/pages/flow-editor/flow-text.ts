@@ -1,6 +1,13 @@
 // The words of a flow: what each step is called, what it does, and what is still missing (doc §8.4).
 import { type ExprContext, codesIn, describe, findRule, refsIn } from "./expr";
-import { type FlowDef, type FlowNode, type Port, portsOf, targetOf } from "./flow-model";
+import {
+  WAIT_EVENTS,
+  type FlowDef,
+  type FlowNode,
+  type Port,
+  portsOf,
+  targetOf,
+} from "./flow-model";
 import { type Lookups, SOURCE_TITLE, dataKeys, isKnown } from "./flow-values";
 import type { FormDef } from "./form-model";
 
@@ -73,7 +80,11 @@ function autoTitle(n: FlowNode, l: Lookups): string {
     case "compute":
       return "Hesapla";
     case "wait":
-      return typeof n.seconds === "number" ? `${duration(n.seconds)} bekle` : "Tarihe kadar bekle";
+      return typeof n.seconds === "number"
+        ? `${duration(n.seconds)} bekle`
+        : n.event
+          ? "Olaya kadar bekle"
+          : "Tarihe kadar bekle";
     case "notify":
       return String(n.title ?? "").trim() || "Bildirim gönder";
     case "end":
@@ -155,6 +166,7 @@ export function summaryOf(n: FlowNode, ctx: ExprContext, l: Lookups): string {
     case "document":
       return "Çalışanın kartına PDF eklenir";
     case "wait":
+      if (n.event) return WAIT_EVENTS[String(n.event)] ?? "";
       return typeof n.seconds === "number"
         ? "Sonra devam eder"
         : describe(n.seconds ?? n.until, ctx);

@@ -424,3 +424,9 @@ export function dominates(def: FlowDef, a: string, b: string): boolean {
   const nodes = omit(def.nodes, a) as FlowDef["nodes"];
   return !unreachable(def).includes(b) && unreachable({ ...def, nodes }).includes(b);
 }
+
+/** What a waiting step can wait for (private.flow_event_met). */
+export const WAIT_EVENTS: Record<string, string> = {
+  assets_returned: "Kişi bütün zimmetlerini iade edene kadar",
+  documents_acknowledged: "Kişi onay isteyen bütün evrakı onaylayana kadar",
+};
