@@ -264,6 +264,7 @@ function Inner({
         if (lines.length) setLine(lines.find((c) => c.selected)?.id ?? null);
       }}
       onEdgesDelete={(list) => {
+        setLine(null);
         let d = def;
         for (const e of list) if (e.sourceHandle) d = setLink(d, e.source, e.sourceHandle, null);
         onDef(d);

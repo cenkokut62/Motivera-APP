@@ -633,7 +633,10 @@ export function RemoveDialog({
               "Ona bağlı pozisyonlar en üst pozisyon olur; yöneticilerini yeniden seçmeniz gerekir.",
               "Bu işlem geri alınamaz.",
             ]
-          : [`${noun} silinir.`, "Bu işlem geri alınamaz."]
+          : [
+              `${noun} yalnızca boşsa silinir. Doluysa hiçbir şey değişmez, önce ne yapacağınız burada yazar.`,
+              "Bu işlem geri alınamaz.",
+            ]
       }
       confirmLabel={DELETE_LABEL[target.kind]}
       busy={busy}

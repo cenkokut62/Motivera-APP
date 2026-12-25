@@ -83,15 +83,14 @@ function Inner({
     return () => seen.disconnect();
   }, []);
   // Text stays readable on first load; a big chart is scrolled rather than shrunk.
-  const placed = useRef(false);
+  const [placed, setPlaced] = useState(false);
   useEffect(() => {
-    if (!size.width || placed.current) return;
-    placed.current = true;
+    if (!size.width || placed) return;
     const span = Math.max(area.right - area.left, 1);
     const zoom = Math.min(1, Math.max(READABLE, (size.width - 48) / span));
     const x = start.x ?? size.width / 2 - ((area.left + area.right) / 2) * zoom;
-    void rf.setViewport({ x, y: start.y, zoom });
-  }, [rf, size.width, area, start.x, start.y]);
+    void rf.setViewport({ x, y: start.y, zoom }).then(() => setPlaced(true));
+  }, [rf, placed, size.width, area, start.x, start.y]);
   // Scrolling stops at the edge of the chart; only a chart smaller than the canvas leaves it empty.
   const extent = useMemo(
     (): [[number, number], [number, number]] => [
@@ -107,7 +106,7 @@ function Inner({
   // Chosen from the list or just added: it must be in sight.
   const there = nodes.some((n) => n.id === selected);
   useEffect(() => {
-    if (!selected || !there) return;
+    if (!placed || !selected || !there) return;
     const t = setTimeout(() => {
       const node = rf.getInternalNode(selected);
       const el = box.current;
@@ -126,7 +125,7 @@ function Inner({
       });
     }, 60);
     return () => clearTimeout(t);
-  }, [rf, selected, there]);
+  }, [rf, placed, selected, there]);
 
   const tools = [
     { label: "Yakınlaştır", icon: <Plus />, run: () => void rf.zoomIn() },
@@ -165,7 +164,10 @@ function Inner({
         onPaneClick={() => onSelect(null)}
         onConnect={(c: Connection) => onConnect(c.source, c.target)}
         isValidConnection={(c) => canConnect(c.source, c.target)}
-        onEdgesDelete={(list) => list.forEach((e) => onUnlink(e.target))}
+        onEdgesDelete={(list) => {
+          setLine(null);
+          list.forEach((e) => onUnlink(e.target));
+        }}
         deleteKeyCode={canEdit ? ["Backspace", "Delete"] : null}
         nodesDraggable={false}
         nodesConnectable={canEdit}
