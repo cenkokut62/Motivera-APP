@@ -40565,6 +40565,14 @@ function createApp(deps) {
     })
   );
   app2.get("/health", (c5) => c5.json({ ok: true }));
+  app2.get("/v1/whoami-ip", (c5) => {
+    c5.header("cache-control", "no-store");
+    return c5.json({
+      forwardedFor: c5.req.header("x-forwarded-for") ?? null,
+      realIp: c5.req.header("x-real-ip") ?? null,
+      names: Object.keys(c5.req.header()).filter((n) => /ip|forward|client|hcdn/i.test(n))
+    });
+  });
   app2.use(
     "/v1/signup/*",
     cors({ origin: deps.allowedOrigins, allowMethods: ["GET", "POST"], maxAge: 600 })
