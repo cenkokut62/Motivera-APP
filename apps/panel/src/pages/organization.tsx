@@ -82,6 +82,8 @@ export interface OrgData {
   salaryBands: Named[];
   costCenters: Named[];
   workCalendars: Named[];
+  /** Added to the hire date as the probation end: ISO 8601 "P2M" or "P45D"; none: not filled in. */
+  probationPeriod?: string | null;
   /** The tenant's own card fields (PR 2.2b-2), in display order. */
   customFields: CustomField[];
   /** People holding each position (not left); null when the viewer lacks employees.view. */
@@ -128,6 +130,7 @@ export async function loadOrg(tenantId: string, withStaff: boolean): Promise<Org
       .eq("tenant_id", tenantId)
       .order("position")
       .order("created_at"),
+    supabase.from("tenants").select("probation_period").eq("id", tenantId),
   ]);
   const failed = res.find((r) => r.error);
   if (failed) throw failed.error;
@@ -141,6 +144,7 @@ export async function loadOrg(tenantId: string, withStaff: boolean): Promise<Org
     costCenters,
     workCalendars,
     customFields,
+    tenant,
   ] = res.map((r) => r.data ?? []);
   let filled: Record<string, number> | null = null;
   const people: OrgPerson[] = [];
@@ -177,6 +181,7 @@ export async function loadOrg(tenantId: string, withStaff: boolean): Promise<Org
     costCenters,
     workCalendars,
     customFields,
+    probationPeriod: (tenant as { probation_period: string | null }[])[0]?.probation_period,
     people,
     filled,
   } as unknown as OrgData;

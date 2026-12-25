@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(28);
+select plan(29);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000062a0', 'sy-owner@example.invalid'),
@@ -72,6 +72,7 @@ select throws_ok('select public.hq_system()', '42501', null, 'and the second fac
 
 select pg_temp.as_user('c1');
 select ok(jsonb_array_length(public.hq_system() -> 'jobs') >= 15, 'every scheduled job is listed');
+select is((select array_agg(l ->> 'source' order by l ->> 'source') from jsonb_array_elements(public.hq_system() -> 'lists') l), array['address', 'university'], 'the card lists are watched');
 select is((select w -> 'result' ->> 'sent' from jsonb_array_elements(public.hq_system() -> 'workers') w where w ->> 'name' = 'outbox'), '2', 'the last run of a worker');
 select is((select w ->> 'late' from jsonb_array_elements(public.hq_system() -> 'workers') w where w ->> 'name' = 'outbox'), 'false', 'which is not late');
 select is((select w ->> 'late' from jsonb_array_elements(public.hq_system() -> 'workers') w where w ->> 'name' = 'lifecycle'), 'true', 'a worker that never reported is late');

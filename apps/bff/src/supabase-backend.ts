@@ -10,6 +10,7 @@ import type { ApprovalLinkBackend } from "./routes/approval-link";
 import type { OutboxBackend } from "./routes/outbox";
 import type { HqBillingBackend } from "./routes/hq-billing";
 import type { LoadTemplate } from "./mail";
+import type { ReferenceSource } from "./reference-lists";
 import type { HqPermissionCheck } from "./routes/hq-sms";
 import type { HqStaffBackend } from "./routes/hq-staff";
 import type { MobileBackend } from "./routes/mobile";
@@ -936,6 +937,23 @@ export function createSupabaseLifecycleBackend(url: string, secretKey: string): 
     },
     async saveRates(day, rates) {
       const { error } = await admin.from("exchange_rates").upsert({ day, rates });
+      if (error) throw error;
+    },
+    async dueLists() {
+      const { data, error } = await admin.rpc("reference_due");
+      if (error) throw error;
+      return data as { source: ReferenceSource; version: string | null }[];
+    },
+    async saveList(source, items, version) {
+      const { error } = await admin.rpc("save_reference", {
+        p_source: source,
+        p_items: items,
+        p_version: version,
+      });
+      if (error) throw error;
+    },
+    async listFailed(source, code) {
+      const { error } = await admin.rpc("reference_failed", { p_source: source, p_error: code });
       if (error) throw error;
     },
   };

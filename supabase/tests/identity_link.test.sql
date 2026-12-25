@@ -61,14 +61,16 @@ set local role authenticated;
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-4000-a000-000000000ba0","role":"authenticated","aal":"aal1"}', true);
 update public.employees set hire_date_verified = true where employee_no = '1';
-select ok((select hire_date_verified from public.employees where employee_no = '1'),
+select ok((select hire_date_verified from public.employees where employee_no = '1'
+    and tenant_id = (select id from public.tenants where slug = 'id-test-a')),
   'owner confirms the hire date as it is');
 reset role;
 update public.employees set hire_date_verified = false
 where tenant_id = (select id from public.tenants where slug = 'id-test-a');
 set local role authenticated;
 update public.employees set hire_date = current_date - 400 where employee_no = '1';
-select ok((select hire_date_verified from public.employees where employee_no = '1'),
+select ok((select hire_date_verified from public.employees where employee_no = '1'
+    and tenant_id = (select id from public.tenants where slug = 'id-test-a')),
   'changing the hire date confirms it');
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-4000-a000-000000000bb0","role":"authenticated","aal":"aal1"}', true);
@@ -101,7 +103,8 @@ select ok(not exists (select 1 from public.tenant_members where user_id = '00000
   'leaving removes the membership');
 select ok(not exists (select 1 from public.role_assignments where user_id = '00000000-0000-4000-a000-000000000bc0'),
   'leaving removes the roles');
-select is((select user_id from public.employees where employee_no = '2'),
+select is((select user_id from public.employees where employee_no = '2'
+    and tenant_id = (select id from public.tenants where slug = 'id-test-a')),
   '00000000-0000-4000-a000-000000000bc0'::uuid, 'the card keeps its account link as history');
 select throws_ok(
   $$update public.employees set status = 'left', leave_date = current_date, leave_reason = '03'
@@ -111,7 +114,8 @@ select throws_ok(
 
 -- 13-15: account deletion, migration helper idempotence, other tenants
 delete from auth.users where id = '00000000-0000-4000-a000-000000000bc0';
-select is((select user_id from public.employees where employee_no = '2'), null::uuid,
+select is((select user_id from public.employees where employee_no = '2'
+    and tenant_id = (select id from public.tenants where slug = 'id-test-a')), null::uuid,
   'deleting the account keeps the card');
 select is((select count(*)::int from public.employees e join public.tenants t on t.id = e.tenant_id
   where t.slug = 'id-test-a' and e.user_id = t.owner_user_id), 1, 'exactly one owner card');

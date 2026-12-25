@@ -128,4 +128,29 @@ describe("Excel import", () => {
     expect(rows[1]!.errors).toContain("Ad: Zorunlu alan");
     expect(rows[2]!.errors).toContain("Sicil no: S-011 zaten kullanılıyor");
   });
+
+  it("reads a country by name or code and fills an empty probation end", () => {
+    const { rows } = parseSheet(
+      [
+        [...head, "Uyruk", "Deneme süresi bitişi"],
+        ["S-020", "Elif", "Demir", "Satış Uzmanı", "05.01.2026", "05321234560", "", "", "", "tr"],
+        [
+          ...["S-021", "Can", "Işık", "Satış Uzmanı", "05.01.2026", "05321234561", "", "", ""],
+          ...["Almanya", "20.01.2026"],
+        ],
+        ["S-022", "Ece", "Ak", "Satış Uzmanı", "05.01.2026", "05321234562", "", "", "", "Mars"],
+      ],
+      { ...data, org: { ...org, probationPeriod: "P1M" } },
+      { employeeNos: new Set() },
+    );
+    expect(rows.map((r) => (r.payload.personal as Record<string, unknown>).nationality)).toEqual([
+      "TR",
+      "DE",
+      null,
+    ]);
+    expect(
+      rows.map((r) => (r.payload.employee as Record<string, unknown>).probation_end_date),
+    ).toEqual(["2026-02-05", "2026-01-20", "2026-02-05"]);
+    expect(rows[2]!.errors).toEqual(['Uyruk: "Mars" listede yok']);
+  });
 });

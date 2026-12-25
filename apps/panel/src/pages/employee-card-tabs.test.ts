@@ -13,7 +13,7 @@ describe("card tabs", () => {
   it("drop a tab whose fields are all hidden", () => {
     const personal = new Set(
       SECTIONS.filter((s) =>
-        ["İletişim", "Acil durum", "Kişisel bilgiler"].includes(s.title),
+        ["İletişim", "Acil durum", "Kişisel bilgiler", "Adres"].includes(s.title),
       ).flatMap((s) => s.fields.map((x) => x.key)),
     );
     const ids = cardGroups((k) => !personal.has(k)).map((g) => g.id);

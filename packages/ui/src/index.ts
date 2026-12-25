@@ -17,6 +17,7 @@ export * from "./components/phone";
 export * from "./components/plan-card";
 export * from "./components/popover";
 export * from "./components/progress";
+export * from "./components/search-select";
 export * from "./components/select";
 export * from "./components/switch";
 export * from "./components/toast";

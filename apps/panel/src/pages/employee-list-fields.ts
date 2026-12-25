@@ -38,7 +38,12 @@ export function listFields(
     .map((x) => ({
       key: x.key,
       label: x.label,
-      type: x.kind === "select" || x.kind === "date" || x.kind === "number" ? x.kind : "text",
+      type:
+        x.kind === "country"
+          ? "select"
+          : x.kind === "select" || x.kind === "date" || x.kind === "number"
+            ? x.kind
+            : "text",
       personal: isPersonal(x.key),
       spec: x,
     }));

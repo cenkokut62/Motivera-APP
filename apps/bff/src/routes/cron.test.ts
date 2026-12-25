@@ -37,13 +37,18 @@ function setup(sendMail = vi.fn(async () => undefined), polar: Polar | null = nu
     deleteAccount: vi.fn(async () => undefined),
     rateDays: vi.fn(async () => []),
     saveRates: vi.fn(async () => undefined),
+    dueLists: vi.fn(async () => []),
+    saveList: vi.fn(async () => undefined),
+    listFailed: vi.fn(async () => undefined),
   };
   const updateRates = vi.fn(async () => 2);
+  const updateLists = vi.fn(async () => ({ updated: 1, failed: 0 }));
   const app = createApp({
     signup: null,
     auth: null,
     lifecycle,
     updateRates,
+    updateLists,
     cronSecret: "cron-test-secret",
     sendMail,
     polar,
@@ -56,7 +61,7 @@ function setup(sendMail = vi.fn(async () => undefined), polar: Polar | null = nu
       method: "POST",
       headers: token ? { authorization: `Bearer ${token}` } : {},
     });
-  return { run, lifecycle, sendMail, sendSms, updateRates };
+  return { run, lifecycle, sendMail, sendSms, updateRates, updateLists };
 }
 
 describe("lifecycle cron", () => {
@@ -77,6 +82,7 @@ describe("lifecycle cron", () => {
       filesRemoved: 3,
       accounts: { deleted: 0, failed: 0 },
       rateDays: 2,
+      lists: { updated: 1, failed: 0 },
     });
     expect(sendMail).toHaveBeenCalledWith("ayse.kaya@kayatekstil.com.tr", "trial_reminder", {
       tenantName: "Kaya Tekstil",
@@ -122,6 +128,7 @@ describe("lifecycle cron", () => {
       filesRemoved: 3,
       accounts: { deleted: 0, failed: 0 },
       rateDays: 2,
+      lists: { updated: 1, failed: 0 },
     });
     expect(lifecycle.release).toHaveBeenCalledTimes(2);
   });
@@ -181,6 +188,12 @@ describe("lifecycle cron", () => {
       sent: 2,
       rateDays: null,
     });
+  });
+
+  it("still answers when the due lists cannot be read", async () => {
+    const { run, updateLists } = setup();
+    updateLists.mockRejectedValue(new Error("no such function"));
+    expect(await (await run("cron-test-secret")).json()).toMatchObject({ sent: 2, lists: null });
   });
 
   it("sets the active staff count as Polar seats, one failure does not stop the rest", async () => {

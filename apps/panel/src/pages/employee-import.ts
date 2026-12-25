@@ -7,6 +7,7 @@ import {
   allSections,
   cardPayload,
   isRequired,
+  probationEnd,
   toForm,
   validate,
 } from "./employee-form";
@@ -100,6 +101,8 @@ function convert(x: Spec, cell: CellValue, ctx: Ctx): string | { error: string }
     }
     case "phone":
       return normalizePhone(raw) ?? { error: "Geçerli bir cep telefonu yazın" };
+    // A country also by its code: "TR" or "Türkiye".
+    case "country":
     case "select":
       return choose(x.options?.(ctx) ?? [], typeof cell === "boolean" ? String(cell) : raw);
     case "multi": {
@@ -178,6 +181,8 @@ export function parseSheet(
     // Plain values first: some choices depend on them (a location follows the position).
     fill(false);
     fill(true);
+    if (!form.probation_end_date && form.hire_date)
+      form.probation_end_date = probationEnd(form.hire_date, data.org.probationPeriod);
     const visible = (k: Key) => {
       const x = specs.find((s) => s.key === k);
       return !x?.show || x.show(ctx);
