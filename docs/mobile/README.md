@@ -275,7 +275,7 @@ Akış bir kişiye görev verebilir ya da bilgi isteyebilir. **Mobil ekran henü
 - `rpc('my_tasks', { p_tenant_id })` → `id, run_id, kind ('task' | 'ask'), title, note, fields[], flow_name, subject_name, created_at, due_at`. `flow_name` ve `run_id`, kişinin göremediği akışta `null` gelir; `subject_name` kişinin kendisi ise `null`.
 - `fields[]` = `{key, label, type: 'text' | 'number' | 'date' | 'bool', required}`; `task` türünde boştur.
 - `rpc('complete_task', { p_task_id, p_answer })`: `p_answer` = `{key: değer}` (`text` en çok 1000 karakter, `number` sayı, `date` `YYYY-MM-DD`, `bool` mantıksal). `22023`: görev artık açık değil ya da yanıt geçersiz (mesaj Türkçedir, gösterilebilir); `42501`: görev başkasının.
-- Bildirimler: `task_assigned`, `task_reminder`; `data.task_id`, `data.title`. Push konusu `tasks`, push metninde başlık yoktur.
+- Bildirimler: `task_assigned`, `task_reminder`; uygulama içinde `data.task_id`, `data.title`; push `data` alanında `taskId` (kontrol listesi görevindekiyle aynı ad: `kind`'a göre ayırın). Push konusu `tasks`, push metninde başlık yoktur.
 - `my_waiting` cevabına `flow_tasks` sayısı eklendi.
 
 ### Yıllık izin bakiyesi

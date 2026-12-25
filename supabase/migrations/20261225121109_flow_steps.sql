@@ -372,7 +372,11 @@ begin
         due_at = case when due_at > now() then due_at else now() + interval '5 minutes' end
       where id = v_c.id returning attempts into v_attempts;
       if v_attempts >= 5 then
-        perform private.flow_fail(v_c.run_id, left(sqlstate || ' ' || sqlerrm, 500));
+        -- A reminder that cannot be sent is dropped; only a deadline that cannot be applied stops the run.
+        update public.flow_tasks set remind_at = null, attempts = 0 where id = v_c.id and due_at > now();
+        if not found then
+          perform private.flow_fail(v_c.run_id, left(sqlstate || ' ' || sqlerrm, 500));
+        end if;
       end if;
     end;
   end loop;

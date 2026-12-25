@@ -45,6 +45,13 @@ describe("exportTables", () => {
     assets: null,
     files: [],
   } as unknown as ExportData;
+  it("has a sheet for flow tasks", () => {
+    const out = exportTables({
+      tasks: [{ title: "Kartı teslim al", status: "done" }],
+      files: [],
+    } as unknown as ExportData);
+    expect(strFromU8(out["tablolar/akis-gorevleri.csv"] as Uint8Array)).toContain("Tamamlandı");
+  });
   it("skips empty tables and columns the server left out", () => {
     const out = exportTables(data);
     expect(Object.keys(out)).toEqual(["tablolar/personel.csv"]);

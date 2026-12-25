@@ -278,6 +278,9 @@ export function addNode(
 ): { def: FlowDef; id: string } {
   const id = newNodeId(def, type);
   let node: FlowNode = { type, ...DEFAULTS[type]() };
+  // Two questions sharing a key would overwrite each other's answer.
+  if (type === "ask")
+    node.fields = (node.fields as object[]).map((f) => ({ ...f, key: `cevap_${id}` }));
   const out = primary(type);
   let next = def;
   if (out && (type === "approval" || type === "rules")) {

@@ -31,7 +31,8 @@ export async function fetchAll(panel: PanelState) {
         .order("name"),
       supabase
         .from("flow_versions")
-        .select("definition, flows(id, name)")
+        .select("definition, flows!inner(id, name, enabled)")
+        .eq("flows.enabled", true)
         .eq("tenant_id", t)
         .eq("status", "published")
         .eq("definition->trigger->>kind", "manual"),

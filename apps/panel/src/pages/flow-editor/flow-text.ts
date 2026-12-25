@@ -128,7 +128,9 @@ export function summaryOf(n: FlowNode, ctx: ExprContext, l: Lookups): string {
     }
     case "task":
     case "ask": {
-      const who = ((n.assignee as Obj[]) ?? []).map((a) => person(a, l)).join(", ");
+      const who = ((n.assignee as Obj[]) ?? [])
+        .map((a) => (a.kind === "subject" ? "İlgili kişi" : person(a, l)))
+        .join(", ");
       const sla = n.sla as { hours?: number; mode?: string } | undefined;
       return `${who || "seçilmedi"} · ${sla?.hours ?? "?"} ${sla?.mode === "calendar" ? "saat" : "iş saati"} içinde`;
     }

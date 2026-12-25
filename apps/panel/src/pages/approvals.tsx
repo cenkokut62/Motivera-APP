@@ -63,6 +63,7 @@ function show(v: unknown): ReactNode {
 export function ApprovalsPage() {
   const panel = usePanel();
   const [items, setItems] = useState<Approval[] | null>();
+  const [taskCount, setTaskCount] = useState(0);
   const [deciding, setDeciding] = useState<{ item: Approval; approve: boolean }>();
   const reload = useCallback(() => {
     supabase.rpc("my_approvals", { p_tenant_id: panel.tenantId }).then(({ data, error }) => {
@@ -76,12 +77,12 @@ export function ApprovalsPage() {
       title="Onay kutusu"
       description="Kararınızı ya da yanıtınızı bekleyen işler. Siz işlem yapınca akış sonraki adıma geçer."
     >
-      <TaskList />
+      <TaskList onCount={setTaskCount} />
       {items === null && (
         <Alert title="Onaylar yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
       )}
       {items === undefined && <p className="text-sm text-foreground-muted">Yükleniyor…</p>}
-      {items?.length === 0 && (
+      {items?.length === 0 && taskCount === 0 && (
         <EmptyState
           illustration="inbox"
           title="Bekleyen onay yok"

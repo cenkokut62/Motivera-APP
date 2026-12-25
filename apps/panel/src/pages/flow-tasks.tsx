@@ -17,6 +17,7 @@ import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { waitingChanged } from "../lib/waiting";
 import type { AskField } from "./flow-editor/flow-values";
+import { parseAnswerNumber } from "./flow-answer";
 import { own } from "./payroll-section";
 
 interface Task {
@@ -33,15 +34,16 @@ interface Task {
 const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short" });
 
 /** Tasks and questions a flow gave the signed-in person (doc §8.1). Nothing is drawn when there are none. */
-export function TaskList() {
+export function TaskList({ onCount }: { onCount: (n: number) => void }) {
   const panel = usePanel();
   const [items, setItems] = useState<Task[] | null>([]);
   const [open, setOpen] = useState<Task>();
   const reload = useCallback(() => {
     supabase.rpc("my_tasks", { p_tenant_id: panel.tenantId }).then(({ data, error }) => {
       setItems(error ? null : (data as unknown as Task[]));
+      onCount((data as unknown as Task[] | null)?.length ?? 0);
     });
-  }, [panel.tenantId]);
+  }, [panel.tenantId, onCount]);
   useEffect(reload, [reload]);
   if (items === null)
     return <Alert title="Görevler yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>;
@@ -101,10 +103,12 @@ function TaskDialog({
     for (const f of task.fields) {
       const v = values[f.key];
       if (f.type === "bool") answer[f.key] = v === true;
-      else if (typeof v === "string" && v.trim() !== "")
-        answer[f.key] = f.type === "number" ? Number(v.replace(",", ".")) : v.trim();
-      else if (f.required) return setError(`"${f.label}" alanını doldurun`);
-      if (Number.isNaN(answer[f.key])) return setError(`"${f.label}" alanına bir sayı yazın`);
+      else if (typeof v === "string" && v.trim() !== "") {
+        const n = f.type === "number" ? parseAnswerNumber(v) : undefined;
+        if (n === null)
+          return setError(`"${f.label}" alanına binlik ayraç kullanmadan bir sayı yazın`);
+        answer[f.key] = n ?? v.trim();
+      } else if (f.required) return setError(`"${f.label}" alanını doldurun`);
     }
     setBusy(true);
     const { error: e } = await supabase.rpc("complete_task", {
@@ -116,6 +120,8 @@ function TaskDialog({
     if (e) {
       if (e.code !== "22023")
         return setError("Kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.");
+      // Anything else (a bad answer, a next step that cannot open) keeps what was typed.
+      if (e.message !== "Bu görev artık açık değil") return setError(e.message);
       toast.error(e.message);
       return onDone();
     }

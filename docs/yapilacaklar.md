@@ -73,7 +73,8 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 
 | Sıra | İş | Madde | Büyüklük | Durum |
 |---|---|---|---|---|
-| 2 | Akış motoru: belge üret, webhook (görev, bilgi iste, kart güncelle, alt akış yapıldı 2026-12-25) | 3 | 1-2 PR | Belge metni için karar gerekli |
+| 2 | Akış motoru: webhook (görev, bilgi iste, kart güncelle, alt akış yapıldı 2026-12-25) | 3 | 1 PR | Hazır (kararlar verildi) |
+| 2 | Akış motoru: belge üret (PDF, karta eklenir, çalışan görür) | 3 | 1 PR | Belge metnini kimin nerede yazacağı sorulacak |
 | 3 | Avans modülünün tamamı | 4 | 3 PR | Hazır (2. sıradaki adımları kullanır) |
 | 4 | Personel kartı: tarihli geçmiş, akışta özel alanlar, sertifika dosyası, onaylı IBAN değişikliği | 6 | 3 PR | Hazır (IBAN 2. sıradan sonra) |
 | 5 | Anlık yenilenme, kurulum listesi ekleri, resmî tatil ekranı | 10, 11, 12 | 2 PR | Hazır |

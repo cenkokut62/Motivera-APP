@@ -318,6 +318,31 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
     ],
   ],
   [
+    "tasks",
+    "akis-gorevleri",
+    [
+      ["request", "Talep no"],
+      ["employee_no", "Sicil"],
+      ["name", "Atanan"],
+      ["kind", "Tür", { task: "Görev", ask: "Bilgi isteği" }],
+      ["title", "Başlık"],
+      ["note", "Açıklama"],
+      ["answer", "Yanıt"],
+      [
+        "status",
+        "Durum",
+        {
+          pending: "Bekliyor",
+          done: "Tamamlandı",
+          escalated: "Üst yöneticiye geçti",
+          cancelled: "İptal edildi",
+        },
+      ],
+      ["created_at", "Verildi"],
+      ["done_at", "Tamamlandı"],
+    ],
+  ],
+  [
     "announcements",
     "duyurular",
     [

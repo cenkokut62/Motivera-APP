@@ -32,6 +32,7 @@ import { supabase } from "../lib/supabase";
 interface Data {
   me?: {
     approvals: number;
+    flow_tasks?: number;
     tasks: number;
     tasks_overdue: number;
     documents: number;
@@ -84,6 +85,7 @@ export function Overview() {
   const { me, firm: f } = data;
   const mine: Item[] = [];
   if (me?.approvals) mine.push({ to: "onaylar", text: `${me.approvals} onayınız bekliyor` });
+  if (me?.flow_tasks) mine.push({ to: "onaylar", text: `${me.flow_tasks} iş yanıtınızı bekliyor` });
   if (me?.tasks)
     mine.push({
       to: "surecler",
