@@ -84,6 +84,7 @@ export const AUDIT_TABLES: Record<string, string> = {
   employee_special: "Sağlık ve özel bilgiler",
   employee_consents: "Rıza ve onay kaydı",
   employee_discipline: "Disiplin kaydı",
+  employee_history: "Görev geçmişi",
   employee_languages: "Dil bilgisi",
   employee_certificates: "Sertifika",
   employee_documents: "Personel belgesi",

@@ -112,10 +112,10 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
    - Kartta avans sekmesi ve rapor yok. Bordro kesintisi hesabı kapsam dışıdır.
 5. **Yönetmeliklerin çalışana açılması** (§7): sunucu ve panel yapıldı 2026-12-25; mobil ekran mobil ekipte. Panele giren ama `policies.view` yetkisi olmayan kişi yönetmeliği panelde göremez, mobilde görür. Onaylamayana hatırlatma yok.
 6. **Personel kartı** (§4, §6):
-   - Pozisyon, departman ve organizasyon değişikliğinin tarihli geçmişi (bugün yalnızca maaşta var; denetim kaydı eski değeri göstermez).
+   - Görev geçmişi (2026-12-25) yapıldı; kartta tarayıcıda görülmedi. İleri tarihli transfer yok; çalışan kendi geçmişini göremez.
    - Firmanın özel alanlarının akış koşullarında seçilebilmesi; dosya türünde özel alan; sertifika dosyası.
    - Çalışanın IBAN'ını onaylı bir akışla kendisinin değiştirmesi.
-   - Hesaplanan alanlar: kıdem, yaş, açık avans, yıllık avans sayısı (kartta).
+   - Hesaplanan alanlar: yaş, açık avans, yıllık avans sayısı (kartta; kıdem var).
 7. **Disiplin süreci** (§10): tutanak, savunma, karar, tebliğ. Bugün yalnızca kayıt tutulur.
 8. **Hazır şablonlar** (§8.4, §18): genel talep ve zimmet iadesi akışları. Akış, yönetmelik ve departman şablonlarının sektöre göre HQ'dan yönetimi (bugün migration ile eklenir).
 9. **HQ'dan firmalara sistem duyurusu ve değişiklik günlüğü** (§18): yapıldı 2026-12-25 (bkz. "HQ Firmalar" 5. madde).

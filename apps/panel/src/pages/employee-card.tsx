@@ -111,6 +111,7 @@ import { AssetsSection, OpenAssetsNotice } from "./assets-section";
 import { ChecklistSection, LeaverChecklistNotice } from "./checklists-parts";
 import { LeaveSection } from "./leave-section";
 import { PayrollSection } from "./payroll-section";
+import { HistorySection } from "./history-section";
 import { SpecialSection } from "./special-section";
 import { isValidNationalId } from "@motivera/shared";
 import { useList } from "../lib/lists";
@@ -1357,6 +1358,13 @@ export function EmployeeCardView({
                     </div>
                   ) : (
                     groupBody(g)
+                  )}
+                  {g.id === "organizasyon" && (
+                    <HistorySection
+                      panel={panel}
+                      employeeId={employee.id}
+                      canEdit={can("employees.edit")}
+                    />
                   )}
                 </TabsContent>
               ))}
