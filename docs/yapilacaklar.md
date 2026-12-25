@@ -150,6 +150,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 Denenen: izin (ret kuralı, onaylayıcı yok hatası), duyuru, anket, zimmet, süreç başlatma, destek talebi ve HQ yanıtı; panel ve HQ sayfaları açılıyor.
 
 - **Personel okuma ölçeği:** firma genelinde `employees.view` yetkisi olan için düzeltildi (500 kartta 522 ms → 13 ms). Kapsamlı rol (ekip, departman vb.) ve düz çalışan hâlâ satır başı kontrolden geçiyor; büyük firmadan önce ölçülmeli. Diğer tabloların politikaları ölçülmedi.
+- **Maaş avansı ücret anahtarı kapalıyken:** akış uyarısız yayınlanıyor; hata ancak çalışan talebi gönderirken çıkıyor. Yayınlarken uyarılmalı.
 - **Ara sıra genel yavaşlama:** 25 Aralık 20:52–20:55 (UTC) arasında tüm API istekleri 2–15 saniye sürdü, sonra düzeldi. Nedeni bulunamadı; Pro plana geçince Supabase işlemci/bellek grafiklerinden izlenmeli.
 - **Denenmedi:** mobil, avans ve masraf, personel ekleme (cep numarası gerçek SMS gönderebilir), Excel aktarımı, sohbet, eğitim, performans, disiplin, evrak, organizasyon düzenleme, ödeme.
 
