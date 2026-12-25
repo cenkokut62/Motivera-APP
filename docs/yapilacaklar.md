@@ -53,7 +53,8 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - "Doğrulanmamış" listesini oturumlu panelde ve gerçek cihazda gez; bulunan hatalar küçük PR'larla düzelir.
 - Tanıtım sitesi: ana sayfa hâlâ "Motivera hazırlanıyor" yer tutucusu; ürün, özellik, fiyat ve iletişim sayfaları yok. Fiyat bölümü açık karar 3'ü bekler.
 - Hata izleme (Sentry): HQ, panel ve API'de açık; üç deneme hatası canlıda geldi, içinde IP ve kişisel veri yoktu (2026-12-23); IP'den çıkarılan şehir ve bölge de Sentry kuralıyla siliniyor, HQ'nun yeni kaydında doğrulandı; panel ve API kaydında bakılmadı. Kalan: ekran çizim hatalarının bağlantısı (`main.tsx`) tarayıcıda denenmedi; kaynak haritaları yüklenmiyor, tarayıcı hatalarında satırlar sıkıştırılmış koda ait (yükleme için Sentry anahtarı gerekir); tanıtım sitesi izlenmiyor; hata kayıtlarının saklama süresi aydınlatma metninde yok, KVKK avukatına sorulacak.
-- **Akışta "Bildirim gönder" adımı** yapıldı (2026-12-23). Kalan: adımda e-posta, SMS ve webhook yok; metne form değeri konamaz; canlı oturumda ve cihazda denenmedi.
+- **"Belge üret" ve webhook adımları** yapıldı (2026-12-25). Canlıda gerçek adresle ve gerçek çalışanla denenmedi. Belgede maaş, IBAN, TCKN yazılamaz (maaş yazısı gerekirse ayrı karar). Webhook adresleri firma dışa aktarımına girmez.
+- **Akışta "Bildirim gönder" adımı** yapıldı (2026-12-23). Kalan: adımda e-posta ve SMS yok; metne form değeri konamaz; canlı oturumda ve cihazda denenmedi.
 - **Hesap silme** sunucuda, panelde ve sitede hazır (2026-12-23). Kalan: mobil ekran (mobil ekip); Google Play "Data safety" formuna `motivera.app/hesap-silme` adresini yazmak (mağaza başvurusunda); canlıda gerçek hesapla denenmedi.
 - **Firma sahipliği devri** panelde ve HQ'da hazır (2026-12-24). Kalan: canlıda gerçek iki hesapla denenmedi
 - **Bildirim tercihleri** sunucuda ve panelde hazır (2026-12-24). Kalan: mobil ekran (mobil ekip)
@@ -73,8 +74,6 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 
 | Sıra | İş | Madde | Büyüklük | Durum |
 |---|---|---|---|---|
-| 2 | Akış motoru: webhook (görev, bilgi iste, kart güncelle, alt akış yapıldı 2026-12-25) | 3 | 1 PR | Hazır (kararlar verildi) |
-| 2 | Akış motoru: belge üret (PDF, karta eklenir, çalışan görür) | 3 | 1 PR | Belge metnini kimin nerede yazacağı sorulacak |
 | 3 | Avans modülünün tamamı | 4 | 3 PR | Hazır (2. sıradaki adımları kullanır) |
 | 4 | Personel kartı: tarihli geçmiş, akışta özel alanlar, sertifika dosyası, onaylı IBAN değişikliği | 6 | 3 PR | Hazır (IBAN 2. sıradan sonra) |
 | 5 | Anlık yenilenme, kurulum listesi ekleri, resmî tatil ekranı | 10, 11, 12 | 2 PR | Hazır |
@@ -101,7 +100,7 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
    - Başlatma (zamana, olaya bağlı ve elle) yapıldı 2026-12-25; canlıda gerçek akışla ve tarayıcıda görülerek denenmedi. Tarih listesinde doğum günü ve yıllık tekrar yok; elle başlatma yalnızca akış editöründen.
    - Onay bağlantısı (e-postadaki sayfa) hâlâ "talep" diyor. "Son çalışmalar" listesi yalnızca örnek veriyle görüldü.
    - Yayınlanmış ve çalışmış bir akış silinemiyor ("Silinemedi"), silme penceresi ise geçmişin de silineceğini söylüyor (eskiden beri).
-   - Adımlar: belge üret, webhook (imza ve iç ağ koruması dahil), aralıklı tekrar, bir olay olana kadar bekle.
+   - Adımlar: aralıklı tekrar, bir olay olana kadar bekle.
    - Görev ve bilgi isteme (2026-12-25): mobilde ekran yok (mobil ekip); e-posta gitmez, yalnızca uygulama içi ve push; canlıda gerçek akışla denenmedi. Alt akış "Dene" içinde izlenmez.
    - Süre dolunca belirli bir role gönderme; başkası adına talep açma.
    - Onay ekranlarında, talep geçmişinde ve akış editöründe kişi fotoğrafı.

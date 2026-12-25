@@ -21,6 +21,7 @@ import {
   type Lookups,
   READ_FIELDS,
   SOURCE_LABEL,
+  dataKeys,
   freeKey,
   leaveBasics,
   pickable,
@@ -77,6 +78,8 @@ export function NodeForm(props: NodeFormProps) {
       {(node.type === "task" || node.type === "ask") && <TaskForm {...p} />}
       {node.type === "update" && <UpdateForm {...p} />}
       {node.type === "subflow" && <SubflowForm {...p} />}
+      {node.type === "webhook" && <WebhookForm {...p} />}
+      {node.type === "document" && <DocumentForm {...p} />}
       {node.type === "rules" && <RulesForm {...p} />}
       {node.type === "end" && <EndForm {...p} />}
       <Exits {...p} />
@@ -950,6 +953,96 @@ function SubflowForm({ lookups, n, set }: FormProps) {
       />
       <p className="text-[0.8125rem] text-foreground-muted">
         Aynı çalışan için başlar. Bu akış o bitene kadar bekler; o durursa bu da durur.
+      </p>
+    </>
+  );
+}
+
+function WebhookForm({ def, lookups, n, set }: FormProps) {
+  const endpoints = lookups.endpoints ?? [];
+  const chosen = (n.fields as string[] | undefined) ?? [];
+  if (!endpoints.length)
+    return (
+      <p className="text-sm text-foreground-muted">
+        Henüz adres yok. Firma sahibi, Akışlar sayfasındaki “Webhook adresleri”nden ekler.
+      </p>
+    );
+  return (
+    <>
+      <Pick
+        label="Nereye gönderilsin"
+        value={String(n.endpoint_id ?? "")}
+        options={endpoints.map((e) => [e.id, e.name])}
+        placeholder="Adres seçin"
+        onChange={(endpoint_id) => set({ endpoint_id })}
+      />
+      <p className="text-[0.8125rem] text-foreground-muted">
+        Yalnızca işaretledikleriniz gider. Ücret, banka, kimlik ve sağlık bilgisi gönderilemez.
+      </p>
+      {dataKeys(def).map(([key, label]) => (
+        <label key={key} className="flex items-center gap-2.5 text-sm">
+          <Checkbox
+            checked={chosen.includes(key)}
+            onCheckedChange={(on) =>
+              set({ fields: on === true ? [...chosen, key] : chosen.filter((k) => k !== key) })
+            }
+          />
+          {label}
+        </label>
+      ))}
+    </>
+  );
+}
+
+function DocumentForm({ def, n, set }: FormProps) {
+  const text = String(n.text ?? "");
+  return (
+    <>
+      <Field label="Belgenin başlığı">
+        {(p) => (
+          <Input
+            {...p}
+            maxLength={120}
+            placeholder="Çalışma Belgesi"
+            value={String(n.title ?? "")}
+            onChange={(e) => set({ title: e.target.value })}
+          />
+        )}
+      </Field>
+      <Field label="Metin" hint="Süslü parantezli yerler, belge yapılırken gerçek bilgiyle dolar.">
+        {(p) => (
+          <Textarea
+            {...p}
+            rows={10}
+            maxLength={4000}
+            placeholder="{ad_soyad}, {ise_giris} tarihinden bu yana şirketimizde {unvan} olarak çalışmaktadır."
+            value={text}
+            onChange={(e) => set({ text: e.target.value })}
+          />
+        )}
+      </Field>
+      <div className="flex flex-col gap-1.5">
+        <p className="text-[0.8125rem] text-foreground-muted">Metne bilgi ekleyin</p>
+        <div className="flex flex-wrap gap-1.5">
+          {dataKeys(def).map(([key, label]) => (
+            <Button
+              key={key}
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() =>
+                set({ text: `${text}${text && !/\s$/.test(text) ? " " : ""}{${key}}` })
+              }
+            >
+              <Plus />
+              {label}
+            </Button>
+          ))}
+        </div>
+      </div>
+      <p className="text-[0.8125rem] text-foreground-muted">
+        PDF çalışanın kartındaki belgelere eklenir, çalışan da görür. Akış, belge hazır olunca devam
+        eder.
       </p>
     </>
   );

@@ -27,10 +27,12 @@ export interface Lookups {
   organizations: Named[];
   /** Flows another flow may call: published and started by hand. */
   flows?: Named[];
+  /** Webhook addresses the owner added. */
+  endpoints?: Named[];
   /** Read sources the firm's package does not have. */
   closed: string[];
 }
-type ListKey = Exclude<keyof Lookups, "closed" | "flows">;
+type ListKey = Exclude<keyof Lookups, "closed" | "flows" | "endpoints">;
 export const NO_LOOKUPS: Lookups = {
   roles: [],
   positions: [],
@@ -168,6 +170,45 @@ const FIELD_KIND: Record<string, ValueKind> = {
 };
 
 /** What the form gives, with a date range as its two ends. */
+/** Card details a flow may send or print. No pay, bank, identity or special data (doc §8.1). */
+const CARD_DATA: [string, string][] = [
+  ["ad_soyad", "Ad soyad"],
+  ["sicil_no", "Sicil no"],
+  ["unvan", "Unvan"],
+  ["pozisyon", "Pozisyon"],
+  ["departman", "Departman"],
+  ["yonetici", "Yönetici"],
+  ["is_eposta", "İş e-postası"],
+  ["ise_giris", "İşe giriş tarihi"],
+  ["calisma_sekli", "Çalışma şekli"],
+  ["sozlesme_bitis", "Sözleşme bitişi"],
+  ["deneme_bitis", "Deneme süresi bitişi"],
+  ["bugun", "Bugünün tarihi"],
+];
+
+/** What the webhook and document steps can carry, mirroring private.flow_key_allowed. */
+export function dataKeys(def: FlowDef): [string, string][] {
+  const nodes = Object.values(def.nodes);
+  const written = new Set(
+    nodes.flatMap((n) =>
+      Object.keys(
+        ((n.type === "compute" ? n.assign : n.type === "read" ? n.fields : null) ?? {}) as Obj,
+      ),
+    ),
+  );
+  return [
+    ...CARD_DATA,
+    ...((def.form as FormDef | undefined)?.fields ?? [])
+      .filter((f) => !["file", "expense_lines", "person"].includes(f.type))
+      .map((f): [string, string] => [`form.${f.key}`, f.label || "Adsız alan"]),
+    ...nodes
+      .filter((n) => n.type === "ask")
+      .flatMap((n) => (n.fields as AskField[] | undefined) ?? [])
+      .filter((f) => !written.has(f.key))
+      .map((f): [string, string] => [`yanit.${f.key}`, f.label || "Adsız soru"]),
+  ];
+}
+
 export function formValues(form: FormDef | undefined, lookups: Lookups = NO_LOOKUPS): FlowValue[] {
   return (form?.fields ?? []).flatMap((f): FlowValue[] => {
     const ref = `input.${f.key}`;

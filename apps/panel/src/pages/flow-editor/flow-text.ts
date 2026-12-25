@@ -16,7 +16,8 @@ export const CHANNEL: Record<string, string> = {
   email: "E-posta",
   sms: "SMS",
   push: "Mobil bildirim",
-  webhook: "Başka sisteme bildirim",
+  webhook: "Webhook",
+  document: "Belge",
 };
 
 /** 172800 → "2 gün", 5400 → "1,5 saat". */
@@ -59,6 +60,10 @@ function autoTitle(n: FlowNode, l: Lookups): string {
       return "Personel kartını güncelle";
     case "subflow":
       return l.flows?.find((f) => f.id === n.flow_id)?.name ?? "Başka bir akışı çalıştır";
+    case "webhook":
+      return "Başka sisteme gönder";
+    case "document":
+      return String(n.title ?? "").trim() || "Belge üret";
     case "condition":
       return "Duruma göre ayır";
     case "read":
@@ -140,6 +145,13 @@ export function summaryOf(n: FlowNode, ctx: ExprContext, l: Lookups): string {
     }
     case "subflow":
       return "Bitince devam eder";
+    case "webhook": {
+      const name = l.endpoints?.find((e) => e.id === n.endpoint_id)?.name;
+      const count = ((n.fields as string[] | undefined) ?? []).length;
+      return `${name ?? "Adres seçilmedi"} · ${count} bilgi`;
+    }
+    case "document":
+      return "Çalışanın kartına PDF eklenir";
     case "wait":
       return typeof n.seconds === "number"
         ? "Sonra devam eder"
@@ -224,6 +236,15 @@ export function problemsOf(
         if (v === "" || v === null) say(id, `${t} adımında "${CARD_FIELDS[k]}" değeri boş.`);
     }
     if (n.type === "subflow" && !n.flow_id) say(id, `${t} adımında çalıştırılacak akışı seçin.`);
+    if (n.type === "webhook") {
+      if (!n.endpoint_id) say(id, `${t} adımında gönderilecek adresi seçin.`);
+      if (!((n.fields as string[] | undefined) ?? []).length)
+        say(id, `${t} adımında gönderilecek bilgiyi seçin.`);
+    }
+    if (n.type === "document") {
+      if (!String(n.title ?? "").trim()) say(id, `${t} adımına bir başlık yazın.`);
+      if (!String(n.text ?? "").trim()) say(id, `${t} adımında belgenin metnini yazın.`);
+    }
     for (const p of portsOf(n))
       if (p.id !== "exception" && !def.nodes[targetOf(n, p.id) ?? ""])
         say(id, `${t} adımının "${p.label}" yolu bir adıma bağlı değil.`);

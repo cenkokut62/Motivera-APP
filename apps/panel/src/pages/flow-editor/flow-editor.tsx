@@ -58,6 +58,8 @@ const ADDABLE: [NodeType, string][] = [
   ["ask", "Sorularınızın yanıtını bekler"],
   ["update", "Unvan, pozisyon, durum gibi alanlar değişir"],
   ["subflow", "Yayındaki bir akışı başlatır, bitmesini bekler"],
+  ["document", "Metninizden PDF yapar, çalışanın kartına ekler"],
+  ["webhook", "Seçtiğiniz bilgileri kendi sisteminize yollar"],
   ["notify", "Seçtiğiniz kişiye mesajınız gider"],
   ["wait", "Bir süre ya da tarihe kadar durur"],
   ["read", "Personel kartı, maaş, izin gibi bilgiler"],

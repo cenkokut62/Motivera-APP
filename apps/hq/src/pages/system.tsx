@@ -113,7 +113,13 @@ const JOBS: Record<string, string> = {
   "setup-reminders": "Kurulum hatırlatmaları",
 };
 
-const CHANNEL: Record<string, string> = { email: "E-posta", sms: "SMS", push: "Mobil bildirim" };
+const CHANNEL: Record<string, string> = {
+  email: "E-posta",
+  sms: "SMS",
+  push: "Mobil bildirim",
+  webhook: "Webhook",
+  document: "Belge",
+};
 
 const CODE: Record<string, string> = {
   no_address: "alıcının e-posta adresi yok",

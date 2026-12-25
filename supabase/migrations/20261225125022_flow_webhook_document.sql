@@ -138,7 +138,7 @@ as $$
     when p_key ~ '^form\.' then exists (
       select 1 from jsonb_array_elements(case when jsonb_typeof(p_def -> 'form' -> 'fields') = 'array'
         then p_def -> 'form' -> 'fields' else '[]' end) f
-      where f ->> 'key' = substr(p_key, 6) and f ->> 'type' not in ('file', 'expense_lines'))
+      where f ->> 'key' = substr(p_key, 6) and f ->> 'type' not in ('file', 'expense_lines', 'person'))
     -- An answer someone typed, and no other step writes to the same name (that step's value would leave instead).
     when p_key ~ '^yanit\.' then exists (
         select 1 from jsonb_each(p_def -> 'nodes') n, jsonb_array_elements(n.value -> 'fields') f

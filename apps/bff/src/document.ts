@@ -25,6 +25,10 @@ export function formatValue(key: string, value: unknown): string {
   if (typeof value === "boolean") return value ? "Evet" : "Hayır";
   if (typeof value === "number") return value.toLocaleString("tr-TR");
   if (Array.isArray(value)) return value.map((v) => formatValue(key, v)).join(", ");
+  if (typeof value === "object") {
+    const { from, to } = value as { from?: string; to?: string };
+    return `${formatValue(key, from)} – ${formatValue(key, to)}`;
+  }
   const text = String(value);
   if (key === "calisma_sekli") return WORK_MODES[text] ?? text;
   const date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
@@ -49,12 +53,17 @@ function wrap(text: string, f: PDFFont, size: number, width: number): string[] {
         continue;
       }
       if (line) lines.push(line);
-      // A single word wider than the page is cut.
+      // A single word wider than the page is cut; halving keeps a long one cheap.
       while (!fits(word)) {
-        let n = word.length - 1;
-        while (n > 1 && !fits(word.slice(0, n))) n--;
-        lines.push(word.slice(0, n));
-        word = word.slice(n);
+        let low = 1;
+        let high = Math.min(word.length, 200);
+        while (low < high) {
+          const mid = Math.ceil((low + high) / 2);
+          if (fits(word.slice(0, mid))) low = mid;
+          else high = mid - 1;
+        }
+        lines.push(word.slice(0, low));
+        word = word.slice(low);
       }
       line = word;
     }
