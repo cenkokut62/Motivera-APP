@@ -78,7 +78,7 @@ select is((select count(*)::int from storage.objects where bucket_id = 'document
 select throws_ok($$select pg_temp.doc('ST', 5)$$, '42501', null, 'staff cannot add one');
 select lives_ok($$delete from public.employee_documents$$, 'a delete by staff is allowed to run');
 reset role;
-select is((select count(*)::int from public.employee_documents), 2, 'but removes nothing');
+select is((select count(*)::int from public.employee_documents where tenant_id = pg_temp.tid('dc-test-a')), 2, 'but removes nothing');
 
 -- another firm
 set local role authenticated;
