@@ -1,6 +1,6 @@
 ---
 title: İletişim
-version: 1.8
+version: 1.9
 updated: 25 Aralık 2026
 ---
 

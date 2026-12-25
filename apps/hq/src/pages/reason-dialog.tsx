@@ -10,14 +10,16 @@ export function ReasonField({
   onChange,
   error,
   placeholder,
+  hint = "Zaman çizelgesinde kalır. Kişi adı yazmayın.",
 }: {
+  hint?: string;
   value: string;
   onChange: (v: string) => void;
   error?: string;
   placeholder: string;
 }) {
   return (
-    <Field label="Gerekçe" error={error} hint="Zaman çizelgesinde kalır. Kişi adı yazmayın.">
+    <Field label="Gerekçe" error={error} hint={hint}>
       {(p) => (
         <Textarea
           {...p}

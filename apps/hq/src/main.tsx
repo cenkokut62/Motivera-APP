@@ -15,6 +15,7 @@ import { OverviewPage } from "./pages/overview";
 import { PlanEditorPage } from "./pages/plan-editor";
 import { PlansPage } from "./pages/plans";
 import { RolesPage } from "./pages/roles";
+import { SecurityPage } from "./pages/security";
 import { StaffPage } from "./pages/staff";
 import { SupportPage } from "./pages/support";
 import { SupportAutoMessagesPage } from "./pages/support-auto-messages";
@@ -90,6 +91,7 @@ const router = createBrowserRouter([
       { path: "paketler/:planId", element: <PlanEditorPage /> },
       { path: "mobil", element: <MobilePage /> },
       { path: "sistem", element: <SystemPage /> },
+      { path: "guvenlik", element: <SecurityPage /> },
       { path: "ekip", element: <StaffPage /> },
       { path: "roller", element: <RolesPage /> },
       { path: "denetim", element: <HqAuditPage /> },

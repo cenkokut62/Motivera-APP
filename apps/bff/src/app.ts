@@ -25,6 +25,7 @@ import { type TenantInviteBackend, hqTenantInviteRoutes } from "./routes/tenant-
 import { smsHookRoutes } from "./routes/sms-hook";
 import { smsReportRoutes } from "./routes/sms-report";
 import type { SendSms } from "./sms";
+import { type SecurityBackend, createSecurity } from "./security";
 
 export interface AppDeps {
   signup: SignupBackend | null;
@@ -54,6 +55,7 @@ export interface AppDeps {
   /** Bearer of the publish command that reports `eas update`. */
   mobileReleaseSecret?: string;
   sendMail: SendMail | null;
+  security?: SecurityBackend | null;
   sendSms: SendSms | null;
   smsHookSecret?: string;
   /** Supabase "Send Email" hook; without it Supabase sends the auth mails from its own templates. */
@@ -85,15 +87,20 @@ export function createApp(deps: AppDeps) {
 
   app.get("/health", (c) => c.json({ ok: true }));
 
+  const security = createSecurity(deps.security ?? null, deps.sendMail, hqUrl, deps.now);
+  const sendSms = security.guardSms(deps.sendSms);
+
   // Browser-facing routes only; hooks are server-to-server.
   app.use(
     "/v1/signup/*",
     cors({ origin: deps.allowedOrigins, allowMethods: ["GET", "POST"], maxAge: 600 }),
   );
   app.use("/v1/signup", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
+  app.use("/v1/signup/*", security.gate);
   app.route("/v1/signup", signupRoutes(deps.signup, deps.panelUrl, deps.now));
 
   app.use("/v1/auth/*", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
+  app.use("/v1/auth/*", security.gate);
   app.route(
     "/v1/auth",
     authRoutes(
@@ -103,7 +110,7 @@ export function createApp(deps: AppDeps) {
       hqUrl,
       deps.now,
       deps.tempCodeSecret,
-      deps.sendSms,
+      sendSms,
       deps.turnstileSecret,
       deps.tenantInvites ?? null,
     ),
@@ -112,13 +119,14 @@ export function createApp(deps: AppDeps) {
     "/v1/tenants/*",
     cors({ origin: deps.allowedOrigins, allowMethods: ["GET", "POST"], maxAge: 600 }),
   );
+  app.use("/v1/tenants/*", security.gate);
   app.route("/v1/tenants", tenantPublicRoutes(deps.auth, deps.now));
   app.route(
     "/v1/tenants",
     accountsRoutes(
       deps.accounts ?? null,
       deps.sendMail,
-      deps.sendSms,
+      sendSms,
       deps.panelUrl,
       deps.tempCodeSecret,
       deps.now,
@@ -161,7 +169,7 @@ export function createApp(deps: AppDeps) {
       deps.now,
     ),
   );
-  app.route("/v1/hq", hqSmsRoutes(deps.hqPermission ?? null, deps.sendSms, deps.now));
+  app.route("/v1/hq", hqSmsRoutes(deps.hqPermission ?? null, sendSms, deps.now));
   app.route(
     "/v1/hq",
     hqEmailRoutes(
@@ -185,7 +193,7 @@ export function createApp(deps: AppDeps) {
       deps.panelUrl,
       deps.polar ?? null,
       deps.updateRates,
-      deps.sendSms,
+      sendSms,
       deps.updateLists,
     ),
   );
@@ -195,7 +203,7 @@ export function createApp(deps: AppDeps) {
       deps.cronSecret,
       deps.outbox ?? null,
       deps.sendMail,
-      deps.sendSms,
+      sendSms,
       deps.panelUrl,
       deps.apiUrl ?? "https://api.motivera.app",
       hqUrl,

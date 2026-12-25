@@ -430,6 +430,10 @@ Mobilde kod adımı yoktur. Kişinin web panelinde doğrulama uygulaması varsa 
 
 Kapatılan cihazda oturum yenileme hata verir; uygulama giriş ekranına döner. `register_push_token` her açılışta çağrılmalı: anahtar oturuma bağlanır, kapatılan oturumun anahtarına bildirim gitmez.
 
+## Güvenlik engeli (2026-12-25)
+
+HQ bir IP adresini ya da numarayı engelleyebilir. Giriş uçları o zaman `429 { "error": "rate_limited" }` döner; kod isteme uçları her zamanki gibi `200` döner ama SMS gitmez. Uygulamada değişiklik gerekmez. Firma engeli, kilitli firma gibi görünür.
+
 ## Web paneli girişi (mobili etkilemez)
 
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. 2026-12-22'den beri giriş ortaktır: `login` ve `recover` gövdesinde `slug` yoktur, `login` yanıtında `tenant` yoktur; firma girişten sonra bulunur. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama e-postasındaki bağlantı `panel.motivera.app/{slug}/dogrula`, şifre sıfırlama e-postasındaki bağlantı `panel.motivera.app/sifre-yenile` sayfasına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.

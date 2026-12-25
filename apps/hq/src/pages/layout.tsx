@@ -11,7 +11,7 @@ import {
   ThemeToggle,
   TooltipProvider,
 } from "@motivera/ui";
-import { Contact, Handshake, ServerCog } from "lucide-react";
+import { Contact, Handshake, ServerCog, ShieldAlert } from "lucide-react";
 import {
   Activity,
   FileClock,
@@ -101,6 +101,13 @@ const NAV: {
     label: "Sistem izleme",
     icon: <Activity />,
     permission: "hq.system.view",
+    group: "Sistem",
+  },
+  {
+    to: "/guvenlik",
+    label: "Güvenlik",
+    icon: <ShieldAlert />,
+    permission: "hq.security.manage",
     group: "Sistem",
   },
   {

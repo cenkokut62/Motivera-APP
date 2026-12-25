@@ -10,6 +10,7 @@ import {
   createSupabaseAuthBackend,
   createSupabaseBackend,
   createSupabaseBillingBackend,
+  createSupabaseSecurityBackend,
   createSupabaseLifecycleBackend,
   createSupabaseApprovalLinkBackend,
   createSupabaseOutboxBackend,
@@ -123,6 +124,9 @@ const app = createApp({
   supabaseUrl: env.SUPABASE_URL,
   emailHookSecret: env.SEND_EMAIL_HOOK_SECRET || undefined,
   sendSms: createSmsSender(env),
+  security: supabaseReady
+    ? createSupabaseSecurityBackend(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!)
+    : null,
   sendPush: createPusher(env.EXPO_ACCESS_TOKEN || undefined),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || undefined,
   turnstileSecret: env.TURNSTILE_SECRET_KEY || undefined,

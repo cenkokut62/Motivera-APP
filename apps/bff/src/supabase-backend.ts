@@ -11,6 +11,7 @@ import type { OutboxBackend } from "./routes/outbox";
 import type { HqBillingBackend } from "./routes/hq-billing";
 import type { LoadTemplate } from "./mail";
 import type { ReferenceSource } from "./reference-lists";
+import type { SecurityBackend } from "./security";
 import type { HqPermissionCheck } from "./routes/hq-sms";
 import type { HqStaffBackend } from "./routes/hq-staff";
 import type { MobileBackend } from "./routes/mobile";
@@ -656,6 +657,10 @@ export function createSupabaseBillingBackend(
     },
 
     async canStartCheckout(tenantId) {
+      // A firm under a security block stays locked, so it must not pay for nothing.
+      const blocked = await admin.rpc("tenant_blocked", { p_tenant_id: tenantId });
+      if (blocked.error) throw blocked.error;
+      if (blocked.data) return false;
       const { data, error } = await admin
         .from("tenant_subscriptions")
         .select("status, provider")
@@ -1347,6 +1352,24 @@ export function createSupabaseApprovalLinkBackend(
       if (error.code === "42501") throw { code: "forbidden" };
       if (error.code === "22023") throw { message: error.message };
       throw error;
+    },
+  };
+}
+
+export function createSupabaseSecurityBackend(url: string, secretKey: string): SecurityBackend {
+  const admin = createClient(url, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  return {
+    async blocklist() {
+      const { data, error } = await admin.rpc("security_blocklist");
+      if (error) throw error;
+      return data as Awaited<ReturnType<SecurityBackend["blocklist"]>>;
+    },
+    async record(rows) {
+      const { data, error } = await admin.rpc("record_security_events", { p_rows: rows });
+      if (error) throw error;
+      return data as Awaited<ReturnType<SecurityBackend["record"]>>;
     },
   };
 }
