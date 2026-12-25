@@ -85,6 +85,17 @@ export function createApp(deps: AppDeps) {
 
   app.get("/health", (c) => c.json({ ok: true }));
 
+  // Temporary, removed once clientIp() is fixed: the caller's own address headers, to learn which
+  // hop Hostinger's proxy sets. Nothing is logged or stored.
+  app.get("/v1/whoami-ip", (c) => {
+    c.header("cache-control", "no-store");
+    return c.json({
+      forwardedFor: c.req.header("x-forwarded-for") ?? null,
+      realIp: c.req.header("x-real-ip") ?? null,
+      names: Object.keys(c.req.header()).filter((n) => /ip|forward|client|hcdn/i.test(n)),
+    });
+  });
+
   // Browser-facing routes only; hooks are server-to-server.
   app.use(
     "/v1/signup/*",
