@@ -15,6 +15,8 @@ export type NotificationKind =
   | "advance_reminder"
   | "advance_converted"
   | "advance_document"
+  | "iban_requested"
+  | "iban_decided"
   | "document_ack"
   | "checklist_task"
   | "checklist_overdue"
@@ -55,6 +57,7 @@ export interface Notification {
   data: {
     expired?: boolean;
     team?: boolean;
+    approved?: boolean;
     due_on?: string;
     flow_name?: string;
     title?: string;
@@ -150,6 +153,13 @@ export function describe(n: Pick<Notification, "kind" | "data">): {
       return n.data.team
         ? { title: `${n.data.subject_name}: seyahat avansı maaş avansına dönüştü`, to: "" }
         : { title: "Seyahat avansınızın kalanı maaş avansına dönüştü", to: "" };
+    case "iban_requested":
+      return { title: `${n.data.subject_name}: IBAN değişikliği onay bekliyor`, to: "onaylar" };
+    case "iban_decided":
+      return {
+        title: n.data.approved ? "IBAN değişikliğiniz onaylandı" : "IBAN talebiniz reddedildi",
+        to: "profil",
+      };
     case "advance_paid":
       return { title: "Avansınız ödendi olarak işaretlendi", to: "" };
     case "asset_assigned":

@@ -12,14 +12,21 @@ import {
   cn,
   figureLinkClass,
 } from "@motivera/ui";
-import { CalendarClock, CalendarDays, Clock, ClipboardList, UsersRound } from "@motivera/ui/icons";
+import {
+  CalendarClock,
+  CalendarDays,
+  Clock,
+  ClipboardList,
+  UsersRound,
+  UserRound,
+} from "@motivera/ui/icons";
 import { type ReactNode, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { MODULE_ICONS } from "../lib/module-icons";
 import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import type { Run } from "./checklists-parts";
-import { type CardDate, cardDates, seniority, upcoming } from "./employee-dates";
+import { type CardDate, age, cardDates, seniority, upcoming } from "./employee-dates";
 import { type Ctx, type Key, fullName, positionOf } from "./employee-form";
 import { fmtDays } from "./leave";
 
@@ -150,6 +157,26 @@ export function EmployeeOverview({
 }) {
   const { form, data } = ctx;
   const id = data.employee!.id;
+  // Computed, never stored: age from the card (hidden fields are empty), advances only for those who may see them.
+  const [advances, setAdvances] = useState<{ open: number; year: number }>();
+  const mayAdvances = panel.permissions.has("advances.view");
+  useEffect(() => {
+    if (!mayAdvances || !id) return;
+    supabase
+      .from("advances")
+      .select("status, created_at")
+      .eq("employee_id", id)
+      .then(({ data: rows }) => {
+        if (!rows) return;
+        const year = String(new Date().getFullYear());
+        setAdvances({
+          open: rows.filter((r) => r.status === "approved" || r.status === "paid").length,
+          year: rows.filter((r) => r.status !== "cancelled" && r.created_at.startsWith(year))
+            .length,
+        });
+      });
+  }, [id, mayAdvances]);
+
   const [more, setMore] = useState<OverviewData | undefined>(initial);
   useEffect(() => {
     if (initial) return;
@@ -237,6 +264,22 @@ export function EmployeeOverview({
               label={tabLink("istihdam", "Kıdem")}
               value={seniority(form.hire_date, today) || "Başlamadı"}
               note={`İşe giriş ${dateFmt.format(new Date(`${form.hire_date}T00:00:00`))}`}
+            />
+          )}
+          {form.birth_date && (
+            <Figure
+              icon={UserRound}
+              label={tabLink("kisisel", "Yaş")}
+              value={age(form.birth_date, today)}
+              note={dateFmt.format(new Date(`${form.birth_date}T00:00:00`))}
+            />
+          )}
+          {advances && (
+            <Figure
+              icon={MODULE_ICONS.avanslar}
+              label="Açık avans"
+              value={advances.open}
+              note={`Bu yıl ${advances.year} avans`}
             />
           )}
           {more?.leave && (

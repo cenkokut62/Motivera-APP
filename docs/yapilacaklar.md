@@ -114,8 +114,8 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
 6. **Personel kartı** (§4, §6):
    - Görev geçmişi (2026-12-25) yapıldı; kartta tarayıcıda görülmedi. İleri tarihli transfer yok; çalışan kendi geçmişini göremez.
    - Özel alanlar akışta okunuyor (2026-12-25); kalan: çoklu seçim alanı koşulda seçilemiyor, akışta kullanılan listeden seçenek silinirse koşul sessizce tutmaz, tarayıcıda denenmedi. Dosya türünde özel alan ve sertifika dosyası yapıldı (2026-12-25; tarayıcıda denenmedi, firma verisi kopyasında dosyanın neye bağlı olduğu yazmıyor).
-   - Çalışanın IBAN'ını onaylı bir akışla kendisinin değiştirmesi.
-   - Hesaplanan alanlar: yaş, açık avans, yıllık avans sayısı (kartta; kıdem var).
+   - Çalışanın IBAN talebi yapıldı (2026-12-25; tarayıcıda denenmedi, mobil ekran mobil ekipte; yalnızca firma genelinde yetkili olanlara bildirim gider).
+   - Hesaplanan alanlar (kıdem, yaş, açık avans, yıllık avans sayısı) kart özetinde (2026-12-25; tarayıcıda görülmedi).
 7. **Disiplin süreci** (§10): tutanak, savunma, karar, tebliğ. Bugün yalnızca kayıt tutulur.
 8. **Hazır şablonlar** (§8.4, §18): genel talep ve zimmet iadesi akışları. Akış, yönetmelik ve departman şablonlarının sektöre göre HQ'dan yönetimi (bugün migration ile eklenir).
 9. **HQ'dan firmalara sistem duyurusu ve değişiklik günlüğü** (§18): yapıldı 2026-12-25 (bkz. "HQ Firmalar" 5. madde).

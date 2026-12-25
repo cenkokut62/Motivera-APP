@@ -40,6 +40,11 @@ export function seniority(hireDate: string, today: string): string {
     .join(" ");
 }
 
+export function age(birthDate: string, today: string): number {
+  const years = Number(today.slice(0, 4)) - Number(birthDate.slice(0, 4));
+  return today.slice(5) < birthDate.slice(5) ? years - 1 : years;
+}
+
 /** Dates of the card itself; the viewer's hidden fields are empty in `form`. */
 export function cardDates(form: Form, today: string): CardDate[] {
   const dates: CardDate[] = [];

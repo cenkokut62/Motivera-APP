@@ -127,6 +127,11 @@ const TEXT: Record<string, (flow: string, d: TextData) => [string, string]> = {
   advance_reminder: () => ["Seyahat avansı kapatılmayı bekliyor", "Ayrıntı uygulamada"],
   advance_converted: () => ["Seyahat avansı maaş avansına dönüştü", "Ayrıntı uygulamada"],
   advance_document: () => ["Avans belgesi bekleniyor", "Ayrıntı uygulamada"],
+  iban_requested: () => [
+    "IBAN değişikliği onay bekliyor",
+    "Panelde Onay kutusundan bakabilirsiniz",
+  ],
+  iban_decided: () => ["IBAN talebiniz sonuçlandı", "Ayrıntı uygulamada"],
   advance_paid: () => ["Avansınız ödendi olarak işaretlendi", "Ayrıntı uygulamada"],
   asset_assigned: (t) => ["Size zimmet verildi", t],
   announcement_reminder: (t) => ["Duyuru hatırlatması", t],
