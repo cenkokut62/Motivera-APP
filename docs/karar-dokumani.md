@@ -577,11 +577,19 @@ Fatura bilgileri (unvan, vergi dairesi/no veya TCKN, adres, e-fatura mükellefiy
 - **Model:** Aktif çalışan başı aylık ücret, kademeli paketler (Başlangıç / Profesyonel / Kurumsal).
 - Modüller, özellikler ve kotalar (depolama, SMS, akış sayısı) pakete göre açılır. Paket yönetimi HQ'dan yapılır.
 - Aylık ve yıllık ödeme seçeneği; yıllıkta indirim.
+- **Paketler (karar 2026-12-25, HQ'da tanımlı, canlı Polar ürünleri açık).** Fiyatlar çalışan başına, vergiler dahil; yıllık ödemede %15 indirim. Değiştirilecekse HQ "Paketler" ekranından değiştirilir, koda yazılmaz.
+
+  | Paket | Aylık | Yıllık | En az kişi | Depolama | SMS / ay | Akış | Modüller |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | Başlangıç | ₺110 | ₺1.122 | 5 | 2 GB | 100 | 10 | Talep ve onay, izin, duyuru ve anket, personel belgeleri |
+  | Profesyonel (önerilen) | ₺190 | ₺1.938 | 10 | 10 GB | 500 | 50 | Disiplin, özel nitelikli veri, performans, çalışan anketi ve firma API dışında hepsi |
+  | Kurumsal | ₺290 | ₺2.958 | 25 | 25 GB | 2000 | sınırsız | Hepsi |
+
 - **Ödeme sağlayıcı: Polar** (hesap kuruldu, entegrasyon bağlandı). Abonelik ve ödeme olayları Polar webhook'ları ile BFF'e gelir (imza doğrulaması zorunlu), paket ve kota durumu HQ'da bu olaylara göre güncellenir.
 - **Açık karar:** Polar'ın düzenlediği fatura ile Türkiye'deki fatura/e-fatura yükümlülüğünün (muhasebeci ile) netleştirilmesi; ek e-fatura entegratörü gerekip gerekmediği.
 - **Karar (2026-12-14):** "Aktif çalışan", çıkışı yapılmamış her kayıtlı personeldir; faturalanan sayı bundan az olamaz. Polar'da koltuk (seat) olarak tutulur. Kaç kişilik satın alınacağı ve sonradan nasıl değiştiği aşağıdaki "Kişi sayısı" maddesindedir.
 - **Tanımlanacak:** Ödeme başarısızlığında yeniden deneme ve uyarı süreci.
-- **Uygulama (PR 1.6a):** Paketler HQ "Paketler" ekranından yönetilir (`hq.plans.manage`). Her pakette çalışan başı aylık ve yıllık fiyat, en az kişi sayısı ve kotalar bulunur (depolama, SMS, akış); boş kota sınırsızdır. Paket, BFF üzerinden Polar'da iki ürün olarak oluşturulur (aylık ve yıllık, TRY, koltuk bazlı fiyat). Fiyat değişikliği yalnızca yeni ödemelere uygulanır, mevcut abonelikler eski fiyatla sürer. Arşivlenen paket yeni ödemede sunulmaz. Paket isimleri, fiyatlar ve kotalar hâlâ açık karardır (bkz. Açık Kararlar 3); HQ'dan girilir, koda yazılmaz.
+- **Uygulama (PR 1.6a):** Paketler HQ "Paketler" ekranından yönetilir (`hq.plans.manage`). Her pakette çalışan başı aylık ve yıllık fiyat, en az kişi sayısı ve kotalar bulunur (depolama, SMS, akış); boş kota sınırsızdır. Paket, BFF üzerinden Polar'da iki ürün olarak oluşturulur (aylık ve yıllık, TRY, koltuk bazlı fiyat). Fiyat değişikliği yalnızca yeni ödemelere uygulanır, mevcut abonelikler eski fiyatla sürer. Arşivlenen paket yeni ödemede sunulmaz. Paket isimleri, fiyatlar ve kotalar yukarıdaki karardadır (Açık Kararlar 3 ayrıca düzenlenmedi); HQ'dan girilir, koda yazılmaz.
 - **Modüle göre paket (2026-12-23):** Paketin hangi modülleri içerdiği HQ paket düzenleyicisinde (`/paketler/yeni`, `/paketler/:id`) aranabilir bir listeden seçilir; modülün içindeki özellikler tek tek açılıp kapatılır. Seçilebilir özellikler `packages/shared/src/features.ts` ve `private.all_features()` listesindedir (ikisinin aynı kaldığını test denetler); yeni modül bu listeye eklenince düzenleyicide kendiliğinden çıkar.
   - **Her pakette bulunanlar:** Personel kartları ve Excel ile aktarma, organizasyon, roller, KVKK metinleri ve denetim kayıtları, destek. Giriş ve çalışan sayısına göre ücret bunlara dayandığı için kapatılamaz.
   - **Bağımlılık:** İzin, avans ve masraf, talep ve onay akışları olmadan çalışmaz; düzenleyici bunu birlikte ekler ve çıkarır, veritabanı da denetler.

@@ -49,10 +49,10 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 8. HQ otomasyon sistemi: kurallar, hazır kurallar, deneme sonucu ve çalışma geçmişi (yapıldı 2026-12-24, örnek veriyle gezildi). Firma sahibine e-posta adımı eklendi (2026-12-25). Kalan: canlı oturumda dene.
 
 **4. Sıra: doğrula, koru ve satışa hazırlan**
-- Yeni yedek: son yedek 2026-12-14 tarihli, metinlerdeki 14 günlük sınır 2026-12-28'de dolar (sıra beklemez). Kullanıcı terminalde `pnpm db:backup` çalıştırır. Ardından geri yükleme denemesi.
+- Yedek (sıra beklemez): 2026-12-25 denemesi 0 baytlık dosya bıraktı, yedek alınmadı. Son sağlam yedek 2026-12-14; 14 günlük sınır 2026-12-28'de dolar. `pnpm db:backup` yeniden çalıştırılıp dosya boyutu kontrol edilmeli, sonra geri yükleme denenmeli. Betik başarısız olunca boş dosyayı silmiyor.
 - "Doğrulanmamış" listesini oturumlu panelde ve gerçek cihazda gez; bulunan hatalar küçük PR'larla düzelir.
 - Tanıtım sitesi: ana sayfa hâlâ "Motivera hazırlanıyor" yer tutucusu; ürün, özellik, fiyat ve iletişim sayfaları yok. Fiyat bölümü açık karar 3'ü bekler.
-- Hata izleme (Sentry): HQ, panel ve API'de açık; üç deneme hatası canlıda geldi, içinde IP ve kişisel veri yoktu (2026-12-23); IP'den çıkarılan şehir ve bölge de Sentry kuralıyla siliniyor, HQ'nun yeni kaydında doğrulandı; panel ve API kaydında bakılmadı. Kalan: ekran çizim hatalarının bağlantısı (`main.tsx`) tarayıcıda denenmedi; kaynak haritası yükleme hazır (2026-12-25), `SENTRY_AUTH_TOKEN` verilene kadar çalışmaz ve gerçek anahtarla denenmedi; tanıtım sitesi izlenmiyor; hata kayıtlarının saklama süresi aydınlatma metninde yok, KVKK avukatına sorulacak.
+- Hata izleme (Sentry): HQ, panel ve API'de açık; üç deneme hatası canlıda geldi, içinde IP ve kişisel veri yoktu (2026-12-23); IP'den çıkarılan şehir ve bölge de Sentry kuralıyla siliniyor, HQ'nun yeni kaydında doğrulandı; panel ve API kaydında bakılmadı. Kalan: ekran çizim hatalarının bağlantısı (`main.tsx`) tarayıcıda denenmedi; kaynak haritaları HQ ve panel için Sentry'ye yükleniyor (2026-12-25); gerçek bir hatada okunaklı yığın izi görülmedi; tanıtım sitesi izlenmiyor; hata kayıtlarının saklama süresi aydınlatma metninde yok, KVKK avukatına sorulacak.
 - **"Belge üret" ve webhook adımları** yapıldı (2026-12-25). Canlıda gerçek adresle ve gerçek çalışanla denenmedi. Belgede maaş, IBAN, TCKN yazılamaz (maaş yazısı gerekirse ayrı karar). Webhook adresleri firma dışa aktarımına girmez.
 - **Akışta "Bildirim gönder" adımı** yapıldı (2026-12-23). Kalan: adımda e-posta ve SMS yok; metne form değeri konamaz; canlı oturumda ve cihazda denenmedi.
 - **Hesap silme** sunucuda, panelde ve sitede hazır (2026-12-23). Kalan: mobil ekran (mobil ekip); Google Play "Data safety" formuna `motivera.app/hesap-silme` adresini yazmak (mağaza başvurusunda); canlıda gerçek hesapla denenmedi.
@@ -74,7 +74,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - Firma API yapıldı (2026-12-25): yalnızca okuma (personel, bölüm, kullanılan yıllık izin); canlı anahtarla denenmedi; hız sınırı tek sunucu belleğinde; geliştirici belgesi yalnızca panel kartındaki açıklama; Veri İşleme Sözleşmesi'ne etkisi KVKK avukatına sorulacak.
 - Fiş okuma yapıldı (2026-12-25): yalnızca görüntü (PDF yok), gerçek fişlerle doğruluk ölçülmedi; ilk kullanımda yaklaşık 6 MB iner. e-Arşiv karekod okuma, alanları doğrulanamadığı için yapılmadı.
 - Demo firma: HQ'da boş firmaya "Örnek veri yükle" düğmesi ve demo akışından hazır şablon ekleme yapıldı (2026-12-25); canlıda denenmedi. Ürün turu eklendi (hesap menüsü, "Paneli tanı"); örnek veriyle masaüstünde görüldü, dar ekranda denenmedi.
-- **Polar canlıya geçiş:** Canlı ürünler açıldı ve paket bağlandı. Kalan: Hostinger'da `POLAR_SERVER` değerini `production` yapmak (kullanıcı), ardından paketi HQ'da bir kez kaydedip canlı anahtarı doğrulamak, gerçek fiyatlar, Polar'da "Submit for review", gerçek ödeme denemesi. Anahtarın izinleri: `subscriptions:read`, `subscriptions:write`, `orders:read` ve `payments:read` olmalı; son ikisi yoksa HQ'daki kart ödemeleri okunamaz. İndirim kuponları için anahtara ayrıca `discounts:write` gerekir. **`POLAR_SERVER` `production` olmadan HQ'da kupon tanımlanmamalı:** deneme ortamında açılan kupon canlı Polar'da bulunmaz, ödeme sayfası açılmaz.
+- **Polar canlıya geçiş:** `POLAR_SERVER=production` ayarlı; Başlangıç, Profesyonel ve Kurumsal canlı ürünleri açıldı (2026-12-25, karar dokümanı §15). Kalan: Polar'da "Submit for review" (tanıtım sitesi yayınlanmadan basılmaz), gerçek ödeme denemesi. Anahtar izinleri: `subscriptions:read`, `subscriptions:write`, `orders:read`, `payments:read`, `discounts:write`. Depolama kotaları (2/10/25 GB) Supabase ücretsiz planını aşar: ilk ücretli müşteriden önce plan yükseltilmeli. HQ paket listesi, modülünün yalnızca bir kısmı açık pakete de "Bütün modüller" yazıyor.
 
 **Önerilen sıra ve büyüklük** (2026-12-25; numaralar "5. Sıra" maddeleridir)
 
@@ -165,9 +165,9 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - **Anonimleştirme, eski kayıtlar:** Anonimleştirme eski veritabanı yedeklerindeki ad ve iletişim bilgisini silmez (şifreli alanlar anahtar silindiği için açılamaz); 14 günü geçen yedekler silinmeli. Durum geçmişindeki eski HQ gerekçeleri de serbest metin olarak kalır.
 - **Anonimleştirme, denenmeyen:** Storage API ile gerçek dosya silme ve HQ düğmesi canlıda denenmedi (canlıda "Anonimleştirmeye hazır" firma yok).
 - **Ayrılan personelin anonimleştirilmesi:** Süresi dolanlar Firma profili sayfasında listelenir, sahip onaylayınca anonimleştirilir (2026-12-25). Tarayıcıda ve canlıda denenmedi; gerçek dosya silme Storage API ile denenmedi.
-- **Yedek:** Otomatik yedek yok, son elle alınan yedek 2026-12-14 tarihli. Düzenli yedek, 14 günü geçen yedeğin silinmesi ve geri yükleme denemesi gerekli.
+- **Yedek:** Otomatik yedek yok, son sağlam elle yedek 2026-12-14 tarihli. Düzenli yedek, 14 günü geçen yedeğin silinmesi ve geri yükleme denemesi gerekli.
 - **Yurt dışı aktarım:** Supabase, Hostinger, Resend, Cloudflare, Expo, Sentry ve Polar için sözleşme ve KVKK m.9 dayanağı belgelenmeli.
-- **Content-Security-Policy:** Panel ve HQ'da betikler yalnızca kendi adresimizden ve Turnstile'dan çalışır (`apps/{hq,panel}/public/.htaccess`). Dağıtımdan sonra canlıda bakılacak: başlığın geldiği, giriş, Excel içe aktarma ve Polar ödeme penceresi. Kalan: tanıtım sitesi (Next.js satır içi betik üretir, nonce ister) ve bağlantı/çerçeve adreslerinin sınırlanması.
+- **Content-Security-Policy:** (canlıda 2026-12-25: başlıklar geliyor, açık oturumda panel ve HQ açılıyor) Panel ve HQ'da betikler yalnızca kendi adresimizden ve Turnstile'dan çalışır (`apps/{hq,panel}/public/.htaccess`). Dağıtımdan sonra canlıda bakılacak: başlığın geldiği, giriş, Excel içe aktarma ve Polar ödeme penceresi. Kalan: tanıtım sitesi (Next.js satır içi betik üretir, nonce ister) ve bağlantı/çerçeve adreslerinin sınırlanması.
 - **`security.txt`** 2027-12-01'de sona erer, tarih yenilenmeli; ilk dağıtımdan sonra canlı adreste açıldığı kontrol edilmeli.
 
 ## İzin
@@ -225,6 +225,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Canlı veritabanında yerel yedek ve otomatik yedek yok (ücretsiz plan); manuel `pnpm db:backup`.
 
 ## Mobil sohbete devredilenler (ayrı depo: `motivera-mobile`)
+Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ekranların çoğu `motivera-mobile` kodunda var; cihazda denendiği doğrulanmadı. Kodda bulunmayan: destek talebi ekranı.
 - Duyuru metnini Markdown alt kümesi olarak çizmek; tür ikonlarını ve kapakları paketlemek; liste satırında `summary` kullanmak.
 - "Bugün" kutlama bölümü (`celebrations`) ve kutlama bildirimi; `announcement_reminder` bildirimi; push `announcementId` ile doğrudan duyuruyu açmak.
 - Taleplerim'de "Geri çek" (`withdraw_request`, `can_withdraw`), kutlama kartında tebrik gönderme ve gelen tebrikler ekranı (`congratulate`, `my_congratulations`).
@@ -235,7 +236,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Yeni akış şablonları (mazeret izni, saat alanlarıyla; analık izni; ücretsiz izin) mevcut talep formuyla çalışır; ek iş yok, yalnızca denenmeli.
 
 ## Arama ve inceleme siteleri (2026-12-25)
-- Search Console: doğrulama etiketi sitede; yayından sonra "Doğrula"ya basılacak ve `sitemap.xml` eklenecek.
+- Search Console: mülk doğrulandı, `sitemap.xml` gönderildi (2026-12-25).
 - G2/Capterra başvurusu satış açılınca; Trustpilot profili. Metinler ve adımlar `arama-ve-inceleme-siteleri.md` içinde.
 - Paylaşım görseli (og:image) eklenmedi.
 
@@ -253,4 +254,3 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Tanıtım sitesinde betik kaynağı kısıtlanmadı (Next satır içi betik yazıyor).
 - Firmalar arası saldırı denemesi (üye olmayan, rolsüz çalışan, başka firmanın sahibi) bir kez elle yapıldı; kalıcı test olarak eklenmedi.
 - Ertelendi (kullanıcı kararı 2026-12-25, şimdilik yapılmayacak): hacimsel DDoS koruması (Cloudflare), otomatik yedek, panelde zorunlu iki adımlı giriş, dış sızma testi.
-
