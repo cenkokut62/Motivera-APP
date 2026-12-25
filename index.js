@@ -36594,7 +36594,7 @@ var REFERRAL_SOURCES = {
   ad: "Reklam",
   other: "Di\u011Fer"
 };
-var TERMS_VERSION = "1.8";
+var TERMS_VERSION = "1.9";
 var keys = (o) => Object.keys(o);
 function normalizeTrMobile(input2) {
   const digits2 = input2.replace(/\D/g, "");
@@ -36926,6 +36926,25 @@ Bu iste\u011Fi siz yapmad\u0131ysan\u0131z bu e-postay\u0131 yok sayabilirsiniz.
 {{email}} hesab\u0131n\u0131z\u0131n \u015Fifresi az \xF6nce de\u011Fi\u015Ftirildi.
 
 Bu de\u011Fi\u015Fikli\u011Fi siz yapmad\u0131ysan\u0131z hemen \u015Fifre s\u0131f\u0131rlama yap\u0131n ve destek@motivera.app adresine yaz\u0131n.`
+  },
+  security_alert: {
+    name: "G\xFCvenlik uyar\u0131s\u0131",
+    description: "K\u0131sa s\xFCrede ola\u011Fand\u0131\u015F\u0131 say\u0131da g\xFCvenlik olay\u0131 olunca g\xFCvenlik yetkililerine gider.",
+    placeholders: {
+      summary: { label: "Ne oldu", example: "Son 10 dakikada 42 hatal\u0131 giri\u015F" },
+      hqUrl: { label: "G\xFCvenlik sayfas\u0131", example: "https://hq.motivera.app/guvenlik" }
+    },
+    subject: "Motivera g\xFCvenlik uyar\u0131s\u0131",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">Ola\u011Fand\u0131\u015F\u0131 bir art\u0131\u015F var</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">{{summary}}.</td></tr>
+        <tr><td style="padding:24px 32px 32px">
+          <a href="{{hqUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">G\xFCvenlik sayfas\u0131n\u0131 a\xE7</a>
+        </td></tr>`),
+    text: `Ola\u011Fand\u0131\u015F\u0131 bir art\u0131\u015F var
+
+{{summary}}.
+
+G\xFCvenlik sayfas\u0131: {{hqUrl}}`
   },
   login_locked: {
     name: "Giri\u015F kilidi bildirimi",
@@ -37992,7 +38011,7 @@ var or = new Intl.ListFormat("tr-TR", { type: "disjunction" });
 var and = new Intl.ListFormat("tr-TR", { type: "conjunction" });
 
 // src/client-ip.ts
-var clientIp = (h) => h("x-forwarded-for")?.split(",")[0]?.trim() || h("x-real-ip") || "unknown";
+var clientIp = (h) => h("x-real-ip")?.trim() || h("x-forwarded-for")?.split(",").pop()?.trim() || "unknown";
 
 // src/rate-limit.ts
 function createRateLimiter(limit, windowMs, now = Date.now) {
@@ -38963,6 +38982,7 @@ function billingRoutes(backend, polar, panelUrl) {
     if (!plan) return c5.json({ error: "not_found" }, 404);
     const minSeats = Math.max(plan.minSeats, await backend.staff(owner.tenantId));
     if (seats < minSeats) return c5.json({ error: "min_seats", minSeats }, 400);
+    if (await backend.isBlocked(owner.tenantId)) return c5.json({ error: "blocked" }, 403);
     if (!await backend.canStartCheckout(owner.tenantId))
       return c5.json({ error: "subscribed" }, 409);
     const page3 = `${panelUrl}/${owner.slug}/abonelik`;
@@ -40553,6 +40573,103 @@ function smsReportRoutes(token, backend) {
   return app2;
 }
 
+// src/security.ts
+var ALERT_NAMES = {
+  login_failed: "hatal\u0131 giri\u015F",
+  login_locked: "kilitli giri\u015F denemesi",
+  rate_limited: "h\u0131z s\u0131n\u0131r\u0131 a\u015F\u0131m\u0131",
+  sms_code: "SMS kodu iste\u011Fi"
+};
+var LIST_MS = 3e4;
+var FLUSH_MS = 1e4;
+var MAX_ROWS = 2e3;
+var e1643 = (phone) => {
+  const d2 = phone.replace(/\D/g, "");
+  return d2.length === 11 && d2.startsWith("0") ? `+9${d2}` : d2.length === 10 && d2.startsWith("5") ? `+90${d2}` : `+${d2}`;
+};
+function createSecurity(backend, sendMail, hqUrl, now = Date.now) {
+  let list = /* @__PURE__ */ new Set();
+  let loadedAt = -LIST_MS;
+  const rows = /* @__PURE__ */ new Map();
+  let timer;
+  async function isBlocked(kind, value) {
+    if (!backend) return false;
+    if (now() - loadedAt >= LIST_MS) {
+      loadedAt = now();
+      try {
+        list = new Set((await backend.blocklist()).map((b2) => `${b2.kind} ${b2.value}`));
+      } catch (err) {
+        console.error("security_blocklist_failed", err.message);
+      }
+    }
+    return list.has(`${kind} ${kind === "phone" ? e1643(value) : value}`);
+  }
+  async function flush2() {
+    clearTimeout(timer);
+    timer = void 0;
+    if (!backend || !rows.size) return;
+    const batch = [...rows.values()];
+    rows.clear();
+    try {
+      const { alerts, emails } = await backend.record(batch);
+      for (const a of alerts) {
+        const summary = `Son ${a.minutes} dakikada ${a.hits} ${ALERT_NAMES[a.kind] ?? a.kind}`;
+        for (const email3 of emails)
+          await sendMail?.(email3, "security_alert", {
+            summary,
+            hqUrl: `${hqUrl}/guvenlik`
+          })?.catch((err) => console.error("security_alert_failed", err.message));
+      }
+    } catch (err) {
+      console.error("security_record_failed", err.message);
+    }
+  }
+  function note(kind, ip, phone, path) {
+    if (!backend) return;
+    const number4 = phone && e1643(phone).slice(0, 20);
+    const key = `${kind} ${ip} ${number4} ${path}`;
+    const row = rows.get(key);
+    if (row) row.hits++;
+    else if (rows.size < MAX_ROWS)
+      rows.set(key, { kind, ip, phone: number4, path: path.slice(0, 100), hits: 1 });
+    if (!timer) {
+      timer = setTimeout(() => void flush2(), FLUSH_MS);
+      timer.unref();
+    }
+  }
+  const guardSms = (send) => send && (async (phone, text3) => {
+    if (await isBlocked("phone", phone)) throw new Error("blocked_number");
+    return send(phone, text3);
+  });
+  const gate = async (c5, next) => {
+    if (c5.req.method === "OPTIONS") return next();
+    const ip = clientIp((n) => c5.req.header(n));
+    const path = c5.req.path;
+    const body = await c5.req.json().catch(() => null);
+    const own2 = path.startsWith("/v1/auth/") || path === "/v1/signup";
+    const phone = own2 && typeof body?.phone === "string" ? body.phone : null;
+    const sms = path === "/v1/auth/mobile/resend-code" || path === "/v1/auth/mobile/forgot-password";
+    const open2 = path.startsWith("/v1/auth/hq/");
+    if (!open2 && await isBlocked("ip", ip)) {
+      note("blocked", ip, null, path);
+      return sms ? c5.json({ ok: true }) : tooMany(c5);
+    }
+    if (!open2 && phone && await isBlocked("phone", phone)) {
+      note("blocked", ip, phone, path);
+      return sms ? c5.json({ ok: true }) : tooMany(c5);
+    }
+    await next();
+    const status = c5.res.status;
+    if (status === 401 && path.endsWith("login")) note("login_failed", ip, null, path);
+    else if (status === 429) {
+      const answer = await c5.res.clone().json().catch(() => null);
+      note(answer?.error === "locked" ? "login_locked" : "rate_limited", ip, null, path);
+    } else if (sms && status === 200) note("sms_code", ip, phone, path);
+  };
+  return { gate, guardSms, flush: flush2 };
+}
+var tooMany = (c5) => c5.json({ error: "rate_limited" }, 429);
+
 // src/app.ts
 function createApp(deps) {
   const app2 = new Hono3();
@@ -40565,21 +40682,17 @@ function createApp(deps) {
     })
   );
   app2.get("/health", (c5) => c5.json({ ok: true }));
-  app2.get("/v1/whoami-ip", (c5) => {
-    c5.header("cache-control", "no-store");
-    return c5.json({
-      forwardedFor: c5.req.header("x-forwarded-for") ?? null,
-      realIp: c5.req.header("x-real-ip") ?? null,
-      names: Object.keys(c5.req.header()).filter((n) => /ip|forward|client|hcdn/i.test(n))
-    });
-  });
+  const security = createSecurity(deps.security ?? null, deps.sendMail, hqUrl, deps.now);
+  const sendSms = security.guardSms(deps.sendSms);
   app2.use(
     "/v1/signup/*",
     cors({ origin: deps.allowedOrigins, allowMethods: ["GET", "POST"], maxAge: 600 })
   );
   app2.use("/v1/signup", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
+  app2.use("/v1/signup/*", security.gate);
   app2.route("/v1/signup", signupRoutes(deps.signup, deps.panelUrl, deps.now));
   app2.use("/v1/auth/*", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
+  app2.use("/v1/auth/*", security.gate);
   app2.route(
     "/v1/auth",
     authRoutes(
@@ -40589,7 +40702,7 @@ function createApp(deps) {
       hqUrl,
       deps.now,
       deps.tempCodeSecret,
-      deps.sendSms,
+      sendSms,
       deps.turnstileSecret,
       deps.tenantInvites ?? null
     )
@@ -40598,13 +40711,14 @@ function createApp(deps) {
     "/v1/tenants/*",
     cors({ origin: deps.allowedOrigins, allowMethods: ["GET", "POST"], maxAge: 600 })
   );
+  app2.use("/v1/tenants/:slug/public", security.gate);
   app2.route("/v1/tenants", tenantPublicRoutes(deps.auth, deps.now));
   app2.route(
     "/v1/tenants",
     accountsRoutes(
       deps.accounts ?? null,
       deps.sendMail,
-      deps.sendSms,
+      sendSms,
       deps.panelUrl,
       deps.tempCodeSecret,
       deps.now,
@@ -40647,7 +40761,7 @@ function createApp(deps) {
       deps.now
     )
   );
-  app2.route("/v1/hq", hqSmsRoutes(deps.hqPermission ?? null, deps.sendSms, deps.now));
+  app2.route("/v1/hq", hqSmsRoutes(deps.hqPermission ?? null, sendSms, deps.now));
   app2.route(
     "/v1/hq",
     hqEmailRoutes(
@@ -40671,7 +40785,7 @@ function createApp(deps) {
       deps.panelUrl,
       deps.polar ?? null,
       deps.updateRates,
-      deps.sendSms,
+      sendSms,
       deps.updateLists
     )
   );
@@ -40681,7 +40795,7 @@ function createApp(deps) {
       deps.cronSecret,
       deps.outbox ?? null,
       deps.sendMail,
-      deps.sendSms,
+      sendSms,
       deps.panelUrl,
       deps.apiUrl ?? "https://api.motivera.app",
       hqUrl,
@@ -61572,6 +61686,11 @@ function createSupabaseBillingBackend(url2, publishableKey, secretKey) {
         minSeats: data.min_seats
       };
     },
+    async isBlocked(tenantId) {
+      const { data, error: error63 } = await admin.rpc("tenant_blocked", { p_tenant_id: tenantId });
+      if (error63) throw error63;
+      return Boolean(data);
+    },
     async canStartCheckout(tenantId) {
       const { data, error: error63 } = await admin.from("tenant_subscriptions").select("status, provider").eq("tenant_id", tenantId).maybeSingle();
       if (error63) throw error63;
@@ -62090,6 +62209,23 @@ function createSupabaseApprovalLinkBackend(url2, secretKey) {
     }
   };
 }
+function createSupabaseSecurityBackend(url2, secretKey) {
+  const admin = createClient(url2, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
+  return {
+    async blocklist() {
+      const { data, error: error63 } = await admin.rpc("security_blocklist");
+      if (error63) throw error63;
+      return data;
+    },
+    async record(rows) {
+      const { data, error: error63 } = await admin.rpc("record_security_events", { p_rows: rows });
+      if (error63) throw error63;
+      return data;
+    }
+  };
+}
 
 // src/index.ts
 var env = process.env;
@@ -62163,6 +62299,7 @@ var app = createApp({
   supabaseUrl: env.SUPABASE_URL,
   emailHookSecret: env.SEND_EMAIL_HOOK_SECRET || void 0,
   sendSms: createSmsSender(env),
+  security: supabaseReady ? createSupabaseSecurityBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
   sendPush: createPusher(env.EXPO_ACCESS_TOKEN || void 0),
   smsHookSecret: env.SEND_SMS_HOOK_SECRET || void 0,
   turnstileSecret: env.TURNSTILE_SECRET_KEY || void 0,
