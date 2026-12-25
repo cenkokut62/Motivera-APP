@@ -149,6 +149,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 
 Denenen: izin (ret kuralı, onaylayıcı yok hatası), duyuru, anket, zimmet, süreç başlatma, destek talebi ve HQ yanıtı; panel ve HQ sayfaları açılıyor.
 
+- **Personel okuma yavaş:** 13 kartlık firmada `employees` sorgusu ~300 ms (satır başı yetki kontrolü); kart sayfası 10 saniyeyi geçebiliyor. Büyük firmadan önce ölçülüp düzeltilmeli.
 - **Onay zinciri denenmedi:** kimse kendi talebini onaylayamadığı için ikinci bir panel hesabı gerekiyor.
 - **Denenmedi:** mobil, avans ve masraf, personel ekleme (cep numarası gerçek SMS gönderebilir), Excel aktarımı, sohbet, eğitim, performans, disiplin, evrak, organizasyon düzenleme, ödeme.
 

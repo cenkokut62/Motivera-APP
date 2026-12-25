@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(31);
+select plan(32);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-000000000aa0', 'emp-owner-a@example.invalid'),
@@ -186,6 +186,17 @@ set local role authenticated;
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-4000-a000-000000000aa0","role":"authenticated","aal":"aal1"}', true);
 select ok(not exists (select 1 from public.employees), 'locked tenant: no personnel data');
+
+-- The owner's card from sign-up has no position. Read as the flow engine does (security definer).
+reset role;
+insert into public.employees (tenant_id, user_id, employee_no, first_name, last_name, hire_date, contract_type,
+  manager_employee_id)
+select t.id, t.owner_user_id, '1', 'Ali', 'Yıldız', '2024-01-01', 'indefinite', (select id from e where no = 'S-002')
+from public.tenants t where t.slug = 'emp-test-a';
+select results_eq($$select m.source, m.manager_employee_id from public.employee_managers m
+  join public.employees o on o.id = m.employee_id and o.user_id = '00000000-0000-4000-a000-000000000aa0'
+  where o.position_id is null$$,
+  $$select 'direct', id from e where no = 'S-002'$$, 'a direct manager counts without a position');
 
 select * from finish();
 rollback;

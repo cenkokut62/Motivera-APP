@@ -718,3 +718,4 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 - **2026-12-14** — Yetki çekirdeği: `tenants` alanlarına `status`, `owner_user_id`, `trial_ends_at`; yeni `permissions`, `roles`, `role_permissions`, `role_assignments` (salt okuma). Kırıcı değişiklik yok.
 - **2026-12-14** — İlk sürüm: `tenants`, `tenant_members` (salt okuma, RLS). BFF `GET /health`.
 - **2026-12-25** — Duyuru eki: yeni RPC `announcement_file` ("Duyurular" bölümü). Masraf satırında isteğe bağlı `vat`. Yeni bildirim türleri `chat_mention` ve `quota_over` (push gitmez). Eski sürümler etkilenmez.
+- **2026-12-25** — Pozisyonu olmayan çalışanın (ör. kayıtla açılan firma sahibi) karttaki doğrudan yöneticisi artık `employee_managers` görünümünde ve onay akışlarında geçerli. Alan ve uç değişmedi. Geriye uyumlu.
