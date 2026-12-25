@@ -1,8 +1,6 @@
-import "@xyflow/react/dist/base.css";
 import {
   Avatar,
   Button,
-  IconTile,
   Select,
   SelectContent,
   SelectItem,
@@ -12,37 +10,21 @@ import {
   toast,
 } from "@motivera/ui";
 import {
-  Background,
-  BackgroundVariant,
-  type Connection,
   type Edge,
   Handle,
   type Node,
   type NodeProps,
   Panel,
   Position as Side,
-  ReactFlow,
-  type ReactFlowInstance,
-  useReactFlow,
 } from "@xyflow/react";
-import {
-  MapPin,
-  Maximize,
-  Minus,
-  PencilLine,
-  Plus,
-  Trash2,
-  UserRound,
-  X,
-} from "@motivera/ui/icons";
+import { MapPin, Plus } from "@motivera/ui/icons";
 import { createContext, useContext, useMemo, useState } from "react";
 import { useRemScale } from "../../lib/rem-scale";
 import { supabase } from "../../lib/supabase";
-import { holders, managerLabel } from "../org-health";
+import { holders } from "../org-health";
 import type { OrgData } from "../organization";
+import { ChartCanvas } from "./chart-canvas";
 import { layoutOrg, locationCode, staffing } from "./layout";
-
-type Position = OrgData["positions"][number];
 
 interface ChartContext {
   data: OrgData;
@@ -57,41 +39,27 @@ const useChart = () => useContext(Ctx)!;
 type ChartNode = Node<{ ref: string }>;
 
 const ALL = "all";
-// Text stays readable on first load; a wide chart is panned rather than shrunk.
-const FIT = {
-  padding: { top: "72px", x: "24px", bottom: "24px" },
-  minZoom: 0.7,
-  maxZoom: 1,
-} as const;
-
-/** Fits the chart and starts it under the toolbar, so the top manager is never cut off. */
-async function showTop(flow: ReactFlowInstance<ChartNode, Edge>) {
-  await flow.fitView(FIT);
-  await flow.setViewport({ ...flow.getViewport(), y: 72 });
-}
-
 export function OrgChart({
   data,
   organizationId,
   canEdit,
+  selected,
+  onSelect,
   onAddPosition,
-  onEditPosition,
-  onRemovePosition,
   onSaved,
 }: {
   data: OrgData;
   organizationId: string;
   canEdit: boolean;
+  /** A position id, or "d:" and a department id. */
+  selected: string | null;
+  onSelect: (id: string | null) => void;
   onAddPosition: (departmentId: string) => void;
-  onEditPosition: (position: Position) => void;
-  onRemovePosition: (position: Position) => void;
   onSaved: () => void;
 }) {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [locationId, setLocationId] = useState<string | null>(null);
   const locations = data.locations.filter((l) => l.organization_id === organizationId);
   const byId = useMemo(() => new Map(data.positions.map((p) => [p.id, p])), [data]);
-  const selected = selectedId ? byId.get(selectedId) : undefined;
 
   const rem = useRemScale();
   const { nodes, edges } = useMemo(() => {
@@ -105,11 +73,16 @@ export function OrgChart({
         width: n.width * rem,
         height: n.height * rem,
         data: { ref: n.ref },
-        selectable: n.type === "position",
+        selectable: n.type !== "team",
         connectable: canEdit && n.type === "position",
         draggable: false,
-        selected: n.id === selectedId,
-        ariaLabel: n.type === "position" ? `${byId.get(n.ref)?.name ?? ""} pozisyonu` : undefined,
+        selected: n.id === selected,
+        ariaLabel:
+          n.type === "position"
+            ? `${byId.get(n.ref)?.name ?? ""} pozisyonu`
+            : n.type === "department"
+              ? `${data.departments.find((d) => d.id === n.ref)?.name ?? ""} departmanı`
+              : undefined,
       })),
       edges: laid.edges.map((e): Edge => ({
         id: e.id,
@@ -117,16 +90,11 @@ export function OrgChart({
         target: e.target,
         sourceHandle: e.rail ? "rail-out" : "out",
         targetHandle: e.rail ? "rail-in" : "in",
-        type: "smoothstep",
         deletable: canEdit,
-        className: cn(
-          "org-edge",
-          (e.source === selectedId || e.target === selectedId) && "org-edge-active",
-        ),
         ariaLabel: `${byId.get(e.target)?.name} → ${byId.get(e.source)?.name}`,
       })),
     };
-  }, [data, organizationId, canEdit, selectedId, byId, rem]);
+  }, [data, organizationId, canEdit, selected, byId, rem]);
 
   /** True when `ancestorId` is up the reporting chain of `id` (or is `id`). */
   const reportsTo = (id: string, ancestorId: string) => {
@@ -159,131 +127,53 @@ export function OrgChart({
     onSaved();
   }
 
-  // Drawn from a card's bottom handle: that card becomes the manager of the one it reaches.
-  const connect = ({ source, target }: Connection) => {
-    if (byId.get(target)?.parent_position_id === source) return;
-    void setManager(target, source);
-  };
-  const isValidConnection = (c: Connection | Edge) =>
-    c.source !== c.target && !reportsTo(c.source, c.target);
-
   return (
     <Ctx.Provider value={{ data, canEdit, locationId, onAddPosition }}>
-      <div className="flex flex-col overflow-hidden rounded-shell bg-surface shadow-(--shadow-shell) ring-1 ring-border/70 lg:flex-row">
-        <div className="relative h-[62vh] min-h-[26rem] min-w-0 bg-background lg:flex-1 lg:h-[calc(100dvh-14rem)]">
-          <ReactFlow
-            nodes={nodes}
-            edges={edges}
-            nodeTypes={NODE_TYPES}
-            onNodeClick={(_, n) => n.type === "position" && setSelectedId(n.id)}
-            onPaneClick={() => setSelectedId(null)}
-            onConnect={connect}
-            isValidConnection={isValidConnection}
-            onEdgesDelete={(list) => list.forEach((e) => void setManager(e.target, null))}
-            deleteKeyCode={canEdit ? ["Backspace", "Delete"] : null}
-            nodesDraggable={false}
-            nodesConnectable={canEdit}
-            edgesFocusable={canEdit}
-            connectionRadius={36}
-            minZoom={0.2}
-            maxZoom={1.75}
-            onInit={(flow) => void showTop(flow)}
-            proOptions={{ hideAttribution: true }}
-            ariaLabelConfig={ARIA}
-            className="org-chart"
-          >
-            <Background
-              variant={BackgroundVariant.Dots}
-              gap={20}
-              size={1.2}
-              color="var(--border)"
-              bgColor="transparent"
-            />
-            <Panel position="top-left" className="!m-3">
-              <Select
-                value={locationId ?? ALL}
-                onValueChange={(v) => setLocationId(v === ALL ? null : v)}
+      <ChartCanvas
+        nodes={nodes}
+        edges={edges}
+        nodeTypes={NODE_TYPES}
+        canEdit={canEdit}
+        selected={selected}
+        onSelect={onSelect}
+        // Drawn from a card's bottom handle: that card becomes the manager of the one it reaches.
+        onConnect={(source, target) => {
+          if (byId.get(target)?.parent_position_id !== source) void setManager(target, source);
+        }}
+        canConnect={(source, target) => source !== target && !reportsTo(source, target)}
+        onUnlink={(id) => void setManager(id, null)}
+        start={{ y: locations.length ? 72 : 24 }}
+      >
+        {locations.length > 0 && (
+          <Panel position="top-left" className="!m-3">
+            <Select
+              value={locationId ?? ALL}
+              onValueChange={(v) => setLocationId(v === ALL ? null : v)}
+            >
+              <SelectTrigger
+                aria-label="Lokasyona göre vurgula"
+                className="h-9 w-auto min-w-44 bg-background shadow-[var(--shadow-control)]"
               >
-                <SelectTrigger
-                  aria-label="Lokasyona göre vurgula"
-                  className="h-9 w-auto min-w-44 bg-background shadow-[var(--shadow-control)]"
-                >
-                  <MapPin className="size-4 text-foreground-muted" />
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ALL}>Tüm lokasyonlar</SelectItem>
-                  {locations.map((l) => (
-                    <SelectItem key={l.id} value={l.id}>
-                      {l.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Panel>
-            <Zoom />
-          </ReactFlow>
-        </div>
-
-        <Inspector
-          position={selected}
-          data={data}
-          canEdit={canEdit}
-          onClose={() => setSelectedId(null)}
-          onEdit={onEditPosition}
-          onRemove={onRemovePosition}
-        />
-      </div>
+                <MapPin className="size-4 text-foreground-muted" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>Tüm lokasyonlar</SelectItem>
+                {locations.map((l) => (
+                  <SelectItem key={l.id} value={l.id}>
+                    {l.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Panel>
+        )}
+      </ChartCanvas>
     </Ctx.Provider>
   );
 }
 
-const ARIA = {
-  "node.a11yDescription.default": "Seçmek için Enter veya Boşluk tuşuna basın.",
-  "node.a11yDescription.keyboardDisabled": "Klavyeyle seçim kapalı.",
-  "edge.a11yDescription.default":
-    "Bağlantıyı seçmek için Enter, kaldırmak için Delete tuşuna basın.",
-  "handle.ariaLabel": "Bağlantı noktası",
-};
-
-function Zoom() {
-  const flow = useReactFlow<ChartNode, Edge>();
-  const button =
-    "grid size-9 place-items-center text-foreground-muted transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary";
-  return (
-    <Panel
-      position="top-right"
-      className="!m-3 flex flex-col divide-y divide-border overflow-hidden rounded-control border border-border bg-background shadow-[var(--shadow-control)]"
-    >
-      <button
-        type="button"
-        className={button}
-        aria-label="Yakınlaştır"
-        onClick={() => flow.zoomIn()}
-      >
-        <Plus className="size-4" />
-      </button>
-      <button
-        type="button"
-        className={button}
-        aria-label="Uzaklaştır"
-        onClick={() => flow.zoomOut()}
-      >
-        <Minus className="size-4" />
-      </button>
-      <button
-        type="button"
-        className={button}
-        aria-label="Şemayı ekrana sığdır"
-        onClick={() => void showTop(flow)}
-      >
-        <Maximize className="size-4" />
-      </button>
-    </Panel>
-  );
-}
-
-function DepartmentNode({ data }: NodeProps<ChartNode>) {
+function DepartmentNode({ data, selected }: NodeProps<ChartNode>) {
   const { data: org, canEdit, onAddPosition } = useChart();
   const dept = org.departments.find((d) => d.id === data.ref);
   const positions = org.positions.filter((p) => p.department_id === data.ref);
@@ -292,7 +182,12 @@ function DepartmentNode({ data }: NodeProps<ChartNode>) {
     org.teams.some((t) => t.department_id === data.ref) ||
     positions.some((p) => org.positions.some((x) => x.id === p.parent_position_id));
   return (
-    <div className="h-full rounded-card border border-border bg-surface-muted">
+    <div
+      className={cn(
+        "h-full cursor-pointer rounded-card border bg-surface",
+        selected ? "border-ink ring-1 ring-ink" : "border-border hover:border-border-strong/60",
+      )}
+    >
       <div className="flex h-[3.25rem] items-center justify-between gap-2 border-b border-border/70 px-4">
         <div className="flex min-w-0 items-baseline gap-2">
           <span className="truncate font-heading text-[0.9375rem] font-semibold tracking-[-0.01em]">
@@ -306,7 +201,10 @@ function DepartmentNode({ data }: NodeProps<ChartNode>) {
             size="sm"
             className="nodrag -mr-2 h-8 px-2"
             aria-label={`${dept?.name} departmanına pozisyon ekle`}
-            onClick={() => onAddPosition(data.ref)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onAddPosition(data.ref);
+            }}
           >
             <Plus />
           </Button>
@@ -326,7 +224,7 @@ function TeamNode({ data }: NodeProps<ChartNode>) {
   const team = org.teams.find((t) => t.id === data.ref);
   const empty = !org.positions.some((p) => p.team_id === data.ref);
   return (
-    <div className="h-full rounded-control border border-dashed border-border-strong/70 bg-surface">
+    <div className="h-full rounded-control border border-dashed border-border-strong/70 bg-surface-muted">
       <div className="flex h-9 items-center px-3 text-xs font-semibold tracking-wide text-foreground-muted uppercase">
         <span className="truncate">{team?.name}</span>
       </div>
@@ -348,9 +246,9 @@ function PositionNode({ data, selected }: NodeProps<ChartNode>) {
   return (
     <div
       className={cn(
-        "flex h-full items-center gap-3 rounded-control border bg-background px-3 transition-[opacity,border-color,box-shadow] duration-150",
+        "flex h-full cursor-pointer items-center gap-3 rounded-control border bg-background px-3 transition-[opacity,border-color,box-shadow] duration-150",
         selected
-          ? "border-primary shadow-[0_0_0_3px_var(--accent-soft)]"
+          ? "border-ink ring-1 ring-ink"
           : "border-border shadow-[var(--shadow-control)] hover:border-border-strong",
         faded && "opacity-35",
       )}
@@ -391,117 +289,3 @@ function PositionNode({ data, selected }: NodeProps<ChartNode>) {
 }
 
 const NODE_TYPES = { department: DepartmentNode, team: TeamNode, position: PositionNode };
-
-function Inspector({
-  position: p,
-  data,
-  canEdit,
-  onClose,
-  onEdit,
-  onRemove,
-}: {
-  position: Position | undefined;
-  data: OrgData;
-  canEdit: boolean;
-  onClose: () => void;
-  onEdit: (p: Position) => void;
-  onRemove: (p: Position) => void;
-}) {
-  if (!p)
-    return (
-      <aside className="flex flex-col gap-4 border-t border-border/70 p-5 text-sm text-foreground-muted lg:w-80 lg:border-t-0 lg:border-l">
-        <div className="flex flex-col gap-1">
-          <p className="font-medium text-foreground">Bir karta tıklayın</p>
-          <p>O görevde kimler var, kime bağlı, burada görürsünüz.</p>
-        </div>
-        {canEdit && (
-          <div className="flex flex-col gap-1">
-            <p className="font-medium text-foreground">Yöneticiyi değiştirmek için</p>
-            <p>
-              Yöneticinin kartının altındaki noktayı tutun, ona bağlanacak karta kadar çekip
-              bırakın.
-            </p>
-          </div>
-        )}
-      </aside>
-    );
-  const name = (list: { id: string; name: string }[], id: string | null) =>
-    list.find((x) => x.id === id)?.name;
-  const manager = data.positions.find((x) => x.id === p.parent_position_id);
-  const people = holders(data, p.id);
-  const reports = data.positions.filter((x) => x.parent_position_id === p.id);
-  const open = data.filled ? (p.headcount ?? 0) - people.length : 0;
-  const rows: [string, string | undefined][] = [
-    ["Kime bağlı?", manager ? managerLabel(data, manager) : "Kimseye, en üstte"],
-    ["Ona bağlı", reports.map((x) => x.name).join(", ") || "Kimse yok"],
-    ["Departman", name(data.departments, p.department_id)],
-    ["Ekip", name(data.teams, p.team_id)],
-    ["Nerede?", name(data.locations, p.location_id)],
-    ["Planlanan", p.headcount ? `${p.headcount} kişi` : "Sınır yok"],
-  ];
-  return (
-    <aside
-      aria-label={`${p.name} ayrıntıları`}
-      className="flex flex-col gap-5 border-t border-border/70 p-5 lg:max-h-[calc(100dvh-14rem)] lg:w-80 lg:overflow-y-auto lg:border-t-0 lg:border-l"
-    >
-      <div className="flex items-start gap-3">
-        <IconTile icon={UserRound} tone="accent" size="md" />
-        <h3 className="min-w-0 flex-1 self-center font-heading text-lg leading-6 font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]">
-          {p.name}
-        </h3>
-        <Button variant="ghost" size="icon" className="-mr-2" aria-label="Kapat" onClick={onClose}>
-          <X />
-        </Button>
-      </div>
-      {data.filled && (
-        <div className="flex flex-col gap-2">
-          <p className="text-[0.8125rem] font-medium text-foreground-muted">
-            Bu görevde çalışanlar
-          </p>
-          {people.length === 0 && <p className="text-sm">Henüz kimse yok</p>}
-          <ul className="flex flex-col gap-2">
-            {people.slice(0, SHOWN_PEOPLE).map((x) => (
-              <li key={x.id} className="flex items-center gap-2.5 text-sm">
-                <Avatar name={x.name} id={x.id} size={26} />
-                <span className="truncate">{x.name}</span>
-              </li>
-            ))}
-          </ul>
-          {people.length > SHOWN_PEOPLE && (
-            <p className="text-sm text-foreground-muted">
-              ve {people.length - SHOWN_PEOPLE} kişi daha
-            </p>
-          )}
-          {open > 0 && <p className="text-sm text-foreground-muted">{open} yer boş</p>}
-          {p.headcount !== null && open < 0 && (
-            <p className="text-sm font-medium text-warning">Planlanandan {-open} kişi fazla</p>
-          )}
-        </div>
-      )}
-      <dl className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-sm">
-        {rows.map(
-          ([k, v]) =>
-            v && (
-              <div key={k} className="contents">
-                <dt className="text-foreground-muted">{k}</dt>
-                <dd className="[overflow-wrap:anywhere]">{v}</dd>
-              </div>
-            ),
-        )}
-      </dl>
-      {canEdit && (
-        <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" size="sm" onClick={() => onEdit(p)}>
-            <PencilLine />
-            Düzenle
-          </Button>
-          <Button variant="ghost" size="sm" className="text-danger" onClick={() => onRemove(p)}>
-            <Trash2 />
-            Sil
-          </Button>
-        </div>
-      )}
-    </aside>
-  );
-}
-const SHOWN_PEOPLE = 6;

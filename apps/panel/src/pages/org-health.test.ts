@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { managerLabel, orgChecks, orgIssues, positionsBelow } from "./org-health";
+import {
+  departmentsBelow,
+  managerLabel,
+  managerOptions,
+  orgChecks,
+  orgIssues,
+  positionsBelow,
+} from "./org-health";
 import type { OrgData } from "./organization";
 
 const pos = (id: string, parent: string | null, headcount: number | null = null, dept = "sat") => ({
@@ -58,6 +65,28 @@ it("counts the answers a complete structure has, never fewer than are missing", 
 it("finds everyone below, also in a cycle the database should never hold", () => {
   expect([...positionsBelow(data.positions, "gm")].sort()).toEqual(["sm", "uz"]);
   expect([...positionsBelow([pos("a", "b"), pos("b", "a")], "a")]).toEqual(["b"]);
+});
+
+it("finds the departments under a department at any depth", () => {
+  const d = (id: string, parent_department_id: string | null) => ({
+    id,
+    name: id,
+    organization_id: "o1",
+    parent_department_id,
+  });
+  const list = [d("a", null), d("b", "a"), d("c", "b"), d("x", null)];
+  expect([...departmentsBelow(list, "a")].sort()).toEqual(["b", "c"]);
+});
+
+it("offers managers who are not below, and names the other company", () => {
+  const two = {
+    ...data,
+    organizations: [...data.organizations, { id: "o2", name: "Yıldız Depo" }],
+  };
+  expect(managerOptions(two, "o1", "gm")).toEqual([
+    ["tek", "TEK"],
+    ["diger", "DIGER, Yıldız Depo"],
+  ]);
 });
 
 it("adds the person's name when one person holds the position", () => {

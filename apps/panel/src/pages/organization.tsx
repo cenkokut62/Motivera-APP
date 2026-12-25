@@ -23,7 +23,8 @@ import {
   cn,
 } from "@motivera/ui";
 import {
-  Ellipsis,
+  Check,
+  ChevronDown,
   Layers,
   List,
   MapPin,
@@ -36,10 +37,12 @@ import {
   UserRound,
   UsersRound,
 } from "@motivera/ui/icons";
+import { Building2 } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { type PanelState, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { CardListsDialog } from "./card-lists";
+import { DepartmentTree } from "./org-chart/department-tree";
 import { staffing } from "./org-chart/layout";
 import { OrgChart } from "./org-chart/org-chart";
 import {
@@ -53,6 +56,7 @@ import {
 import { OrgGaps } from "./org-gaps";
 import { managerLabel } from "./org-health";
 import { OrgImportDialog } from "./org-import-dialog";
+import { OrgPanel, RowMenu, type Selected } from "./org-panel";
 
 export interface Named {
   id: string;
@@ -64,7 +68,12 @@ export interface OrgPerson extends Named {
 export interface OrgData {
   organizations: Named[];
   locations: (Named & { organization_id: string })[];
-  departments: (Named & { organization_id: string; manager_employee_id?: string | null })[];
+  departments: (Named & {
+    organization_id: string;
+    /** The department it sits under; none: directly under the organization. */
+    parent_department_id?: string | null;
+    manager_employee_id?: string | null;
+  })[];
   /** Active staff with the position they hold; empty when the viewer lacks employees.view. */
   people: OrgPerson[];
   teams: (Named & { department_id: string })[];
@@ -105,7 +114,7 @@ export async function loadOrg(tenantId: string, withStaff: boolean): Promise<Org
   const res = await Promise.all([
     q("organizations", "id, name"),
     q("locations", "id, name, organization_id"),
-    q("departments", "id, name, organization_id, manager_employee_id"),
+    q("departments", "id, name, organization_id, parent_department_id, manager_employee_id"),
     q("teams", "id, name, department_id"),
     q("positions", "id, name, department_id, team_id, location_id, parent_position_id, headcount"),
     q("salary_bands", "id, name"),
@@ -211,9 +220,11 @@ export function OrganizationView({
   const canEdit = panel.permissions.has("org.edit");
   const [orgId, setOrgId] = useState<string | null>(null);
   const [naming, setNaming] = useState<NameEdit | null>(null);
-  const [positionEdit, setPositionEdit] = useState<Partial<Position> | null>(null);
+  const [selected, setSelected] = useState<Selected>(null);
+  const [tab, setTab] = useState("departments");
+  const [addingPosition, setAddingPosition] = useState<{ departmentId: string } | null>(null);
   const [removing, setRemoving] = useState<Removal | null>(null);
-  const [addingDepartments, setAddingDepartments] = useState(false);
+  const [addingDepartments, setAddingDepartments] = useState<{ parentId: string } | null>(null);
   const [listsOpen, setListsOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
 
@@ -221,15 +232,20 @@ export function OrganizationView({
   const org = orgs.find((o) => o.id === orgId) ?? orgs[0];
   const departments = data?.departments.filter((d) => d.organization_id === org?.id) ?? [];
   const locations = data?.locations.filter((l) => l.organization_id === org?.id) ?? [];
-  const editDepartment = (id: string) => {
-    const d = departments.find((x) => x.id === id);
-    if (d) setNaming({ kind: "department", id, name: d.name, managerId: d.manager_employee_id });
+  const chosenPosition =
+    selected?.kind === "position" ? data?.positions.find((p) => p.id === selected.id) : undefined;
+  /** What is chosen decides where a new record goes. */
+  const here =
+    selected?.kind === "department" ? selected.id : (chosenPosition?.department_id ?? "");
+  const openCompany = (id: string) => {
+    setOrgId(id);
+    setSelected(null);
   };
   return (
     <Page
       width="wide"
       title="Organizasyon yapısı"
-      description="Kim hangi görevde, kime bağlı? Onaylar ve izinler bu yapıya göre doğru kişiye gider."
+      description="Hangi departman neyin altında, kim hangi görevde, kime bağlı? Onaylar buradaki yöneticilere gider."
       actions={
         canEdit &&
         org && (
@@ -247,30 +263,6 @@ export function OrganizationView({
                   <List />
                   Maaş bandı ve masraf merkezleri
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => setNaming({ kind: "organization", name: "" })}>
-                  <Plus />
-                  İkinci bir şirket ekle
-                </DropdownMenuItem>
-                {orgs.length > 1 && (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      onSelect={() =>
-                        setNaming({ kind: "organization", id: org.id, name: org.name })
-                      }
-                    >
-                      <PencilLine />“{org.name}” adını değiştir
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      tone="danger"
-                      onSelect={() =>
-                        setRemoving({ kind: "organization", id: org.id, name: org.name })
-                      }
-                    >
-                      <Trash2 />“{org.name}” şirketini sil
-                    </DropdownMenuItem>
-                  </>
-                )}
               </DropdownMenuContent>
             </DropdownMenu>
             {departments.length > 0 && (
@@ -281,21 +273,41 @@ export function OrganizationView({
                     Ekle
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onSelect={() => setPositionEdit({})}>
-                    <UserRound />
-                    Pozisyon
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => setAddingDepartments(true)}>
-                    <Layers />
-                    Departman
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onSelect={() => setNaming({ kind: "location", parentId: org.id, name: "" })}
-                  >
-                    <MapPin />
-                    Lokasyon
-                  </DropdownMenuItem>
+                <DropdownMenuContent align="end" className="w-80">
+                  {(
+                    [
+                      [
+                        Layers,
+                        "Departman",
+                        "Şirketin ya da başka bir departmanın altına",
+                        () => setAddingDepartments({ parentId: here }),
+                      ],
+                      [
+                        UserRound,
+                        "Pozisyon",
+                        "Departmandaki bir görev ve kime bağlı olduğu",
+                        () => setAddingPosition({ departmentId: here }),
+                      ],
+                      [
+                        MapPin,
+                        "Lokasyon",
+                        "Şube, ofis, mağaza ya da fabrika",
+                        () => setNaming({ kind: "location", parentId: org.id, name: "" }),
+                      ],
+                    ] as const
+                  ).map(([icon, name, hint, run]) => (
+                    <DropdownMenuItem
+                      key={name}
+                      className="h-auto items-center gap-3 py-2"
+                      onSelect={run}
+                    >
+                      <IconTile icon={icon} />
+                      <span className="flex min-w-0 flex-col">
+                        <span className="font-medium">{name}</span>
+                        <span className="text-[0.8125rem] text-foreground-muted">{hint}</span>
+                      </span>
+                    </DropdownMenuItem>
+                  ))}
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
@@ -310,17 +322,17 @@ export function OrganizationView({
       )}
       {!data && !failed && <OverviewSkeleton />}
 
-      {/* One company is the default: the layer stays out of sight until a second one exists. */}
-      {orgs.length > 1 && (
-        <Tabs value={org?.id} onValueChange={setOrgId}>
-          <TabsList aria-label="Şirket" className="w-fit max-w-full">
-            {orgs.map((o) => (
-              <TabsTrigger key={o.id} value={o.id}>
-                {o.name}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+      {org && departments.length === 0 && (
+        <div>
+          <CompanyMenu
+            companies={orgs}
+            company={org}
+            canEdit={canEdit}
+            onOpen={openCompany}
+            onName={setNaming}
+            onRemove={setRemoving}
+          />
+        </div>
       )}
 
       {data && departments.length === 0 && (
@@ -328,12 +340,16 @@ export function OrganizationView({
         <div className="framed py-6">
           <EmptyState
             illustration="people"
-            title="Yapınızı birkaç dakikada kurun"
+            title={
+              orgs.length > 1
+                ? `${org?.name} için departman ekleyin`
+                : "Yapınızı birkaç dakikada kurun"
+            }
             description="Departmanlarınızı seçin, görevleri ekleyin. Şema kendiliğinden çizilir."
             action={
               canEdit && (
                 <div className="flex flex-wrap justify-center gap-2">
-                  <Button onClick={() => setAddingDepartments(true)}>
+                  <Button onClick={() => setAddingDepartments({ parentId: "" })}>
                     <Layers />
                     Departmanları seç
                   </Button>
@@ -349,101 +365,147 @@ export function OrganizationView({
       )}
 
       {data && org && departments.length > 0 && (
-        <>
-          <Tabs defaultValue="chart">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <TabsList className="w-fit max-w-full">
-                <TabsTrigger value="chart" icon={<Route />}>
-                  Şema
-                </TabsTrigger>
-                <TabsTrigger value="departments" icon={<Layers />}>
-                  Departmanlar
-                </TabsTrigger>
-                <TabsTrigger value="locations" icon={<MapPin />}>
-                  Lokasyonlar
-                </TabsTrigger>
-              </TabsList>
-              {canEdit && (
+        <Tabs value={tab} onValueChange={setTab}>
+          <div className="flex flex-wrap items-center gap-3">
+            <CompanyMenu
+              companies={orgs}
+              company={org}
+              canEdit={canEdit}
+              onOpen={openCompany}
+              onName={setNaming}
+              onRemove={setRemoving}
+            />
+            <TabsList className="w-fit max-w-full">
+              <TabsTrigger value="departments" icon={<Layers />}>
+                Departmanlar
+              </TabsTrigger>
+              <TabsTrigger value="positions" icon={<Route />}>
+                Görevler
+              </TabsTrigger>
+              <TabsTrigger value="list" icon={<List />}>
+                Liste
+              </TabsTrigger>
+              <TabsTrigger value="locations" icon={<MapPin />}>
+                Lokasyonlar
+              </TabsTrigger>
+            </TabsList>
+            {canEdit && (
+              <div className="ml-auto">
                 <OrgGaps
                   data={data}
                   organizationId={org.id}
-                  onDialog={(i) =>
-                    setPositionEdit(
-                      i.kind === "empty"
-                        ? { department_id: i.id }
-                        : (data.positions.find((p) => p.id === i.id) ?? null),
-                    )
-                  }
+                  onOpen={() => {
+                    setSelected(null);
+                    document.getElementById("yapi-ayarlari")?.scrollIntoView({ block: "nearest" });
+                  }}
+                />
+              </div>
+            )}
+          </div>
+          {/* Another company is another chart: nothing of the first one stays. */}
+          <div key={org.id} className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
+            <div className="min-w-0">
+              <TabsContent value="departments" className="mt-0">
+                <DepartmentTree
+                  data={data}
+                  organizationId={org.id}
+                  canEdit={canEdit}
+                  selected={here || null}
+                  onSelect={(id) => setSelected(id ? { kind: "department", id } : null)}
                   onSaved={panel.refresh}
                 />
-              )}
+              </TabsContent>
+              <TabsContent value="positions" className="mt-0">
+                <OrgChart
+                  data={data}
+                  organizationId={org.id}
+                  canEdit={canEdit}
+                  selected={
+                    selected && (selected.kind === "department" ? `d:${selected.id}` : selected.id)
+                  }
+                  onSelect={(id) =>
+                    setSelected(
+                      id
+                        ? id.startsWith("d:")
+                          ? { kind: "department", id: id.slice(2) }
+                          : { kind: "position", id }
+                        : null,
+                    )
+                  }
+                  onAddPosition={(departmentId) => setAddingPosition({ departmentId })}
+                  onSaved={panel.refresh}
+                />
+              </TabsContent>
+              <TabsContent value="list" className="mt-0">
+                <Departments
+                  data={data}
+                  departments={departments}
+                  canEdit={canEdit}
+                  onSelect={setSelected}
+                  onAddPosition={(departmentId) => setAddingPosition({ departmentId })}
+                  onName={setNaming}
+                  onRemove={setRemoving}
+                />
+              </TabsContent>
+              <TabsContent value="locations" className="mt-0">
+                <Locations
+                  data={data}
+                  locations={locations}
+                  canEdit={canEdit}
+                  onAdd={() => setNaming({ kind: "location", parentId: org.id, name: "" })}
+                  onName={setNaming}
+                  onRemove={setRemoving}
+                />
+              </TabsContent>
             </div>
-            <TabsContent value="chart">
-              <OrgChart
-                data={data}
-                organizationId={org.id}
-                canEdit={canEdit}
-                onAddPosition={(id) => setPositionEdit({ department_id: id })}
-                onEditPosition={setPositionEdit}
-                onRemovePosition={(p) => setRemoving({ kind: "position", id: p.id, name: p.name })}
-                onSaved={panel.refresh}
-              />
-            </TabsContent>
-            <TabsContent value="departments">
-              <Departments
-                data={data}
-                departments={departments}
-                canEdit={canEdit}
-                onEditDepartment={editDepartment}
-                onName={setNaming}
-                onPosition={setPositionEdit}
-                onRemove={setRemoving}
-              />
-            </TabsContent>
-            <TabsContent value="locations">
-              <Locations
-                data={data}
-                locations={locations}
-                canEdit={canEdit}
-                onAdd={() => setNaming({ kind: "location", parentId: org.id, name: "" })}
-                onName={setNaming}
-                onRemove={setRemoving}
-              />
-            </TabsContent>
-          </Tabs>
-        </>
+            <OrgPanel
+              data={data}
+              company={org}
+              canEdit={canEdit}
+              selected={selected}
+              onSelect={setSelected}
+              onSaved={panel.refresh}
+              onAddDepartment={(parentId) => setAddingDepartments({ parentId })}
+              onAddPosition={(departmentId) => setAddingPosition({ departmentId })}
+              onName={setNaming}
+              onRemove={setRemoving}
+            />
+          </div>
+        </Tabs>
       )}
 
       <NameDialog
         edit={naming}
-        people={data?.people ?? []}
+        company={org?.name}
         tenantId={panel.tenantId}
         onClose={() => setNaming(null)}
         onSaved={(kind, id) => {
           setNaming(null);
-          if (kind === "organization") setOrgId(id);
+          if (kind === "organization") openCompany(id);
           panel.refresh();
         }}
       />
       <DepartmentsDialog
-        open={addingDepartments}
+        adding={addingDepartments}
         organization={org}
-        existing={departments.map((d) => d.name)}
+        existing={departments}
         tenantId={panel.tenantId}
         tenantName={panel.tenantName}
-        onClose={() => setAddingDepartments(false)}
-        onSaved={() => {
-          setAddingDepartments(false);
+        onClose={() => setAddingDepartments(null)}
+        onSaved={(ids) => {
+          setAddingDepartments(null);
+          if (ids.length === 1) setSelected({ kind: "department", id: ids[0]! });
           panel.refresh();
         }}
       />
       <PositionDialog
-        edit={positionEdit}
+        adding={addingPosition}
         data={data}
-        organizationId={org?.id}
-        onClose={() => setPositionEdit(null)}
-        onSaved={() => {
-          setPositionEdit(null);
+        company={org}
+        onClose={() => setAddingPosition(null)}
+        onSaved={(id) => {
+          setAddingPosition(null);
+          setSelected({ kind: "position", id });
           panel.refresh();
         }}
       />
@@ -464,13 +526,101 @@ export function OrganizationView({
       )}
       <RemoveDialog
         target={removing}
+        company={org?.name}
         onClose={() => setRemoving(null)}
         onRemoved={() => {
+          if (removing?.id === selected?.id || removing?.kind === "organization") setSelected(null);
           setRemoving(null);
           panel.refresh();
         }}
       />
     </Page>
+  );
+}
+
+/** Which company is on the screen, always in words; the others and its own name are behind it. */
+function CompanyMenu({
+  companies,
+  company,
+  canEdit,
+  onOpen,
+  onName,
+  onRemove,
+}: {
+  companies: Named[];
+  company: Named;
+  canEdit: boolean;
+  onOpen: (id: string) => void;
+  onName: (e: NameEdit) => void;
+  onRemove: (r: Removal) => void;
+}) {
+  const label = (
+    <>
+      <Building2 aria-hidden className="size-5 shrink-0" />
+      <span className="flex min-w-0 flex-col text-left leading-tight">
+        <span className="text-xs text-foreground-muted">Şirket</span>
+        <span className="truncate text-sm font-semibold">{company.name}</span>
+      </span>
+    </>
+  );
+  const box =
+    "flex h-11 max-w-72 items-center gap-2.5 rounded-control border border-border bg-surface px-3";
+  if (!canEdit && companies.length < 2) return <div className={box}>{label}</div>;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          className={cn(
+            box,
+            "hover:border-border-strong/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+          )}
+        >
+          {label}
+          <ChevronDown aria-hidden className="size-4 shrink-0 text-foreground-muted" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-72">
+        {companies.length > 1 &&
+          companies.map((o) => (
+            <DropdownMenuItem
+              key={o.id}
+              aria-current={o.id === company.id || undefined}
+              onSelect={() => onOpen(o.id)}
+            >
+              <Building2 />
+              <span className="min-w-0 flex-1 truncate">{o.name}</span>
+              {o.id === company.id && <Check />}
+            </DropdownMenuItem>
+          ))}
+        {companies.length > 1 && canEdit && <DropdownMenuSeparator />}
+        {canEdit && (
+          <>
+            <DropdownMenuItem
+              onSelect={() => onName({ kind: "organization", id: company.id, name: company.name })}
+            >
+              <PencilLine />
+              Adını değiştir
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => onName({ kind: "organization", name: "" })}>
+              <Plus />
+              Başka bir şirket ekle
+            </DropdownMenuItem>
+            {companies.length > 1 && (
+              <DropdownMenuItem
+                tone="danger"
+                onSelect={() =>
+                  onRemove({ kind: "organization", id: company.id, name: company.name })
+                }
+              >
+                <Trash2 />
+                Bu şirketi sil
+              </DropdownMenuItem>
+            )}
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -481,17 +631,17 @@ function Departments({
   data,
   departments,
   canEdit,
-  onEditDepartment,
+  onSelect,
+  onAddPosition,
   onName,
-  onPosition,
   onRemove,
 }: {
   data: OrgData;
   departments: OrgData["departments"];
   canEdit: boolean;
-  onEditDepartment: (id: string) => void;
+  onSelect: (s: Selected) => void;
+  onAddPosition: (departmentId: string) => void;
   onName: (e: NameEdit) => void;
-  onPosition: (p: Partial<Position>) => void;
   onRemove: (r: Removal) => void;
 }) {
   const [query, setQuery] = useState("");
@@ -540,9 +690,10 @@ function Departments({
           />
         </div>
       )}
-      <div className="grid items-start gap-4 xl:grid-cols-2">
+      <div className="grid items-start gap-4">
         {shown.map(({ d, positions }) => {
           const head = data.people.find((p) => p.id === d.manager_employee_id);
+          const parent = departments.find((x) => x.id === d.parent_department_id);
           const teams = data.teams.filter((t) => t.department_id === d.id);
           const groups = [
             { team: undefined, list: positions.filter((p) => !p.team_id) },
@@ -553,23 +704,22 @@ function Departments({
               key={d.id}
               title={d.name}
               icon={Layers}
-              note={
-                head ? `Müdürü ${head.name}` : data.filled ? "Müdürü henüz seçilmedi" : undefined
-              }
+              note={[
+                parent && `${parent.name} altında`,
+                head ? `Müdürü ${head.name}` : data.filled && "Müdürü henüz seçilmedi",
+              ]
+                .filter(Boolean)
+                .join(", ")}
               action={
                 canEdit && (
                   <>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => onPosition({ department_id: d.id })}
-                    >
+                    <Button variant="secondary" size="sm" onClick={() => onAddPosition(d.id)}>
                       <Plus />
                       Pozisyon
                     </Button>
                     <RowMenu
                       label={d.name}
-                      onEdit={() => onEditDepartment(d.id)}
+                      onEdit={() => onSelect({ kind: "department", id: d.id })}
                       onDelete={() => onRemove({ kind: "department", id: d.id, name: d.name })}
                     >
                       <DropdownMenuItem
@@ -618,7 +768,7 @@ function Departments({
                             canEdit && (
                               <RowMenu
                                 label={p.name}
-                                onEdit={() => onPosition(p)}
+                                onEdit={() => onSelect({ kind: "position", id: p.id })}
                                 onDelete={() =>
                                   onRemove({ kind: "position", id: p.id, name: p.name })
                                 }
@@ -750,39 +900,5 @@ function Locations({
         </Rows>
       )}
     </Block>
-  );
-}
-
-function RowMenu({
-  label,
-  onEdit,
-  onDelete,
-  children,
-}: {
-  label: string;
-  onEdit: () => void;
-  onDelete: () => void;
-  children?: ReactNode;
-}) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label={`${label} için işlemler`}>
-          <Ellipsis />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {children}
-        <DropdownMenuItem onSelect={onEdit}>
-          <PencilLine />
-          Düzenle
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem tone="danger" onSelect={onDelete}>
-          <Trash2 />
-          Sil
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
   );
 }

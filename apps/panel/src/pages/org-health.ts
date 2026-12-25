@@ -4,23 +4,48 @@ import type { OrgData, OrgPerson, Position } from "./organization";
 export const holders = (data: OrgData, positionId: string): OrgPerson[] =>
   data.people.filter((p) => p.position_id === positionId);
 
-/** Everything that reports to a position, directly or not. */
-export function positionsBelow(positions: Position[], id: string): Set<string> {
+function allBelow<T extends { id: string }>(
+  list: T[],
+  parentOf: (x: T) => string | null | undefined,
+  id: string,
+): Set<string> {
   const below = new Set<string>();
   const queue = [id];
   for (let at = queue.pop(); at; at = queue.pop())
-    for (const p of positions)
-      if (p.parent_position_id === at && !below.has(p.id) && p.id !== id) {
-        below.add(p.id);
-        queue.push(p.id);
+    for (const x of list)
+      if (parentOf(x) === at && !below.has(x.id) && x.id !== id) {
+        below.add(x.id);
+        queue.push(x.id);
       }
   return below;
 }
+
+/** Everything that reports to a position, directly or not. */
+export const positionsBelow = (positions: Position[], id: string) =>
+  allBelow(positions, (p) => p.parent_position_id, id);
+
+/** Every department under a department, at any depth. */
+export const departmentsBelow = (departments: OrgData["departments"], id: string) =>
+  allBelow(departments, (d) => d.parent_department_id, id);
 
 /** "Satış Müdürü (Selin Koç)": the position, and who it is today when one person holds it. */
 export function managerLabel(data: OrgData, p: Position) {
   const people = holders(data, p.id);
   return people.length === 1 ? `${p.name} (${people[0]!.name})` : p.name;
+}
+
+/** Who a position can report to: anyone but itself and those below it. Another company's name is added. */
+export function managerOptions(data: OrgData, organizationId: string, id?: string) {
+  const below = id ? positionsBelow(data.positions, id) : new Set<string>();
+  const department = new Map(data.departments.map((d) => [d.id, d]));
+  const company = new Map(data.organizations.map((o) => [o.id, o.name]));
+  return data.positions
+    .filter((p) => p.id !== id && !below.has(p.id))
+    .map((p): [string, string] => {
+      const at = department.get(p.department_id)?.organization_id ?? "";
+      const label = managerLabel(data, p);
+      return [p.id, at === organizationId ? label : `${label}, ${company.get(at) ?? ""}`];
+    });
 }
 
 /** How many answers a complete structure has; the missing ones are orgIssues. */

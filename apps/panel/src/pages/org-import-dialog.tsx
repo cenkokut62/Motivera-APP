@@ -124,7 +124,8 @@ export function OrgImportDialog({
               <span className="text-[0.8125rem] font-medium text-foreground-muted">1. Şablon</span>
               <p className="text-sm">
                 Her satır bir pozisyondur. Yalnızca departman veya lokasyon yazılan satır onu ekler.
-                Bağlı pozisyonun adı aynıysa “Pozisyon · Departman” yazın.
+                “Üst departman” sütunu, departmanın neyin altında olduğunu söyler. Bağlı pozisyonun
+                adı aynıysa “Pozisyon · Departman” yazın.
               </p>
               <Button variant="secondary" className="self-start" onClick={downloadTemplate}>
                 <Download />

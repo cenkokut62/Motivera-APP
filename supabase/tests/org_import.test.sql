@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(8);
+select plan(10);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-000000000fa0', 'oi-owner-a@example.invalid'),
@@ -68,6 +68,21 @@ select throws_ok($$select public.import_org_structure((select ta from ids), json
   'P0001', 'Pozisyon kendi altındaki bir pozisyona bağlanamaz', 'a reporting loop is refused');
 select is((select count(*)::int from public.departments where name = 'Finans'), 0,
   'a failed import leaves nothing behind');
+
+select public.import_org_structure((select ta from ids), jsonb_build_object('departments', jsonb_build_array(
+  jsonb_build_object('key', 'a', 'organization', jsonb_build_object('id', (select oa from ids)), 'name', 'Filo',
+    'parent', jsonb_build_object('new', 'b')),
+  jsonb_build_object('key', 'b', 'organization', jsonb_build_object('id', (select oa from ids)), 'name', 'Operasyon',
+    'parent', jsonb_build_object('id', (select id from public.departments where name = 'Yönetim'))))));
+select results_eq($$select d.name, p.name from public.departments d join public.departments p on p.id = d.parent_department_id
+  order by 1$$, $$values ('Filo', 'Operasyon'), ('Operasyon', 'Yönetim')$$,
+  'a new department sits under a new or an existing one');
+-- The copy of the data asks for a recent password entry.
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-4000-a000-000000000fa0',
+  'role', 'authenticated', 'aal', 'aal1', 'amr', json_build_array(json_build_object('method', 'password',
+  'timestamp', extract(epoch from now())::bigint - 10)))::text, true);
+select ok((select public.export_tenant_data(ta) -> 'departments' from ids)
+  @> '[{"department": "Filo", "parent": "Operasyon"}]', 'the copy of the data names the department above');
 
 select throws_ok($$select public.import_org_structure((select ta from ids), jsonb_build_object(
   'departments', jsonb_build_array(jsonb_build_object('key', 'x', 'organization',

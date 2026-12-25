@@ -5,6 +5,7 @@ import type { OrgData } from "./organization";
 export const ORG_COLUMNS = {
   organization: "Organizasyon",
   department: "Departman",
+  above: "Üst departman",
   team: "Ekip",
   location: "Lokasyon",
   position: "Pozisyon",
@@ -18,7 +19,7 @@ export type Ref = { id: string } | { new: string };
 export interface OrgPlan {
   organizations: { key: string; name: string }[];
   locations: { key: string; organization: Ref; name: string }[];
-  departments: { key: string; organization: Ref; name: string }[];
+  departments: { key: string; organization: Ref; name: string; parent: Ref | null }[];
   teams: { key: string; department: Ref; name: string }[];
   positions: {
     key: string;
@@ -49,6 +50,7 @@ const refKey = (r: Ref) => ("id" in r ? r.id : r.new);
 interface Draft extends OrgRow {
   org?: string;
   dep?: string;
+  above?: string;
   team?: string;
   loc?: string;
   pos?: string;
@@ -56,6 +58,7 @@ interface Draft extends OrgRow {
   headcount: number | null;
   orgRef?: Ref;
   depRef?: Ref;
+  aboveRef?: Ref;
   posKey?: string;
 }
 
@@ -98,6 +101,9 @@ export function parseOrgSheet(sheet: CellValue[][], org: OrgData): ParsedOrg {
     const i = index.get(c);
     return i === undefined ? "" : text(r[i]);
   };
+  const above = new Map(org.departments.map((d) => [d.id, d.parent_department_id ?? null]));
+  /** What the file says each new department is under; the first row that names it decides. */
+  const aboveNew = new Map<string, Ref>();
   const drafts: Draft[] = [];
   const filePos = new Set<string>();
   body.forEach((r, i) => {
@@ -111,6 +117,7 @@ export function parseOrgSheet(sheet: CellValue[][], org: OrgData): ParsedOrg {
       errors: [],
       org: v.organization || undefined,
       dep: v.department || undefined,
+      above: v.above || undefined,
       team: v.team || undefined,
       loc: v.location || undefined,
       pos: v.position || undefined,
@@ -124,6 +131,7 @@ export function parseOrgSheet(sheet: CellValue[][], org: OrgData): ParsedOrg {
     if (d.org) d.orgRef = orgKey(d.org);
     else if (org.organizations.length === 1) d.orgRef = { id: org.organizations[0]!.id };
     else if (d.dep || d.loc) d.errors.push("Organizasyon yazın: firmada birden fazla var");
+    if (d.above && !d.dep) d.errors.push("Üst departman için departman yazın");
     if (d.team && !d.dep) d.errors.push("Ekip için departman yazın");
     if (d.pos && !d.dep) d.errors.push("Pozisyon için departman yazın");
     if ((d.parent || v.headcount) && !d.pos)
@@ -134,6 +142,21 @@ export function parseOrgSheet(sheet: CellValue[][], org: OrgData): ParsedOrg {
       else d.errors.push("Kadro 1 ile 10000 arasında tam sayı olmalı");
     }
     if (d.orgRef && d.dep) d.depRef = depKey(d.orgRef, d.dep);
+    if (d.depRef && d.above) {
+      const up = depKey(d.orgRef!, d.above);
+      d.aboveRef = up;
+      if (refKey(up) === refKey(d.depRef)) d.errors.push("Departman kendi altında olamaz");
+      else if ("id" in d.depRef) {
+        // An import only adds; what exists is moved on the chart.
+        if (above.get(d.depRef.id) !== refKey(up))
+          d.errors.push("Bu departman zaten var: üst departmanını şemadan değiştirin");
+      } else {
+        const said = aboveNew.get(d.depRef.new);
+        if (said && refKey(said) !== refKey(up))
+          d.errors.push("Bu departman için dosyada iki farklı üst departman yazıyor");
+        else if (!d.errors.length) aboveNew.set(d.depRef.new, up);
+      }
+    }
     if (d.depRef && d.pos) {
       d.posKey = `p|${refKey(d.depRef)}|${norm(d.pos)}`;
       if (existingPos.has(d.posKey)) d.errors.push("Bu pozisyon bu departmanda zaten var");
@@ -157,7 +180,14 @@ export function parseOrgSheet(sheet: CellValue[][], org: OrgData): ParsedOrg {
         .filter((d) => d.posKey && !d.errors.length)
         .map((d) => ({ ref: { new: d.posKey! } as Ref, name: norm(d.pos!), dep: norm(d.dep!) })),
     ];
+    const added = new Set(
+      drafts.filter((d) => d.depRef && !d.errors.length).map((d) => refKey(d.depRef!)),
+    );
     for (const d of drafts) {
+      if (!d.errors.length && d.aboveRef && "new" in d.aboveRef && !added.has(d.aboveRef.new)) {
+        d.errors.push("Üst departman bulunamadı");
+        changed = true;
+      }
       if (!d.parent || d.errors.length) continue;
       const [name = "", dep] = d.parent.split(" · ");
       const hits = pool.filter((p) => p.name === norm(name) && (!dep || p.dep === norm(dep)));
@@ -176,6 +206,11 @@ export function parseOrgSheet(sheet: CellValue[][], org: OrgData): ParsedOrg {
     }
   }
 
+  const uppers = new Map(
+    drafts
+      .filter((d) => d.depRef && d.aboveRef && !d.errors.length)
+      .map((d) => [refKey(d.depRef!), d.aboveRef!]),
+  );
   const ensure = <T extends { key: string }>(list: T[], item: T): Ref => {
     const have = known.get(item.key);
     if (have) return have;
@@ -199,7 +234,12 @@ export function parseOrgSheet(sheet: CellValue[][], org: OrgData): ParsedOrg {
     const dep =
       "id" in d.depRef!
         ? d.depRef
-        : ensure(plan.departments, { key: d.depRef!.new, organization: o, name: d.dep });
+        : ensure(plan.departments, {
+            key: d.depRef!.new,
+            organization: o,
+            name: d.dep,
+            parent: uppers.get(d.depRef!.new) ?? null,
+          });
     const team = d.team
       ? ensure(plan.teams, {
           key: `t|${refKey(dep)}|${norm(d.team)}`,

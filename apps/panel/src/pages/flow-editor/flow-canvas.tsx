@@ -16,7 +16,7 @@ import {
   useReactFlow,
 } from "@xyflow/react";
 import { LayoutGrid, Maximize } from "lucide-react";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRemScale } from "../../lib/rem-scale";
 import type { ExprContext } from "./expr";
 import {
@@ -169,6 +169,8 @@ function Inner({
     type: "card",
     position: scaled(pos[id]!, rem),
     selected: id === selected,
+    // Steps are removed with their own button, which reconnects the path; the key is for lines only.
+    deletable: false,
     data: {
       node,
       title: titles[id]!,
@@ -179,8 +181,10 @@ function Inner({
       broken: problems.has(id),
     },
   }));
+  const [line, setLine] = useState<string | null>(null);
   const edges: Edge[] = linksOf(def).map((l) => ({
     id: `${l.from}:${l.port}`,
+    selected: line === `${l.from}:${l.port}`,
     source: l.from,
     sourceHandle: l.port,
     target: l.to,
@@ -188,7 +192,11 @@ function Inner({
     type: "smoothstep",
     pathOptions: { borderRadius: 14 },
     markerEnd: { type: MarkerType.ArrowClosed, color: "var(--color-border-strong)" },
-    style: { strokeWidth: 1.5, stroke: "var(--color-border-strong)" },
+    style: {
+      strokeWidth: line === `${l.from}:${l.port}` ? 2.5 : 1.5,
+      stroke:
+        line === `${l.from}:${l.port}` ? "var(--color-primary)" : "var(--color-border-strong)",
+    },
   }));
 
   const box = useRef<HTMLDivElement>(null);
@@ -251,14 +259,17 @@ function Inner({
           editor: { ...def.editor, positions: { ...pos, [n.id]: scaled(n.position, 1 / rem) } },
         })
       }
+      onEdgesChange={(changes) => {
+        const lines = changes.getByType("select");
+        if (lines.length) setLine(lines.find((c) => c.selected)?.id ?? null);
+      }}
       onEdgesDelete={(list) => {
+        setLine(null);
         let d = def;
         for (const e of list) if (e.sourceHandle) d = setLink(d, e.source, e.sourceHandle, null);
         onDef(d);
       }}
-      deleteKeyCode={["Backspace", "Delete"]}
-      // Steps are removed with their own button, which reconnects the path; the key is for lines only.
-      onBeforeDelete={async ({ nodes: n, edges: e }) => ({ nodes: [], edges: n.length ? [] : e })}
+      deleteKeyCode={canEdit ? ["Backspace", "Delete"] : null}
       nodesDraggable={canEdit}
       nodesConnectable={canEdit}
       // The wheel moves along the flow; ctrl or pinch zooms.

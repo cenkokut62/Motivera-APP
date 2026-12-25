@@ -6,20 +6,14 @@ import {
   DialogContent,
   Field,
   Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   toast,
 } from "@motivera/ui";
 import { Layers, PencilLine, Plus, Trash2, UserRound } from "@motivera/ui/icons";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { Choose, Chips, type Option, Segment } from "./flow-editor/controls";
-import { managerLabel, positionsBelow } from "./org-health";
-import type { Named, OrgData, OrgPerson, Position } from "./organization";
+import { managerOptions } from "./org-health";
+import type { Named, OrgData } from "./organization";
 
 export type Kind = "organization" | "location" | "department" | "team" | "position";
 const TABLE = {
@@ -40,7 +34,8 @@ export const NOUN: Record<Kind, string> = {
 const IN_USE: Record<Kind, string> = {
   organization: "Önce bu şirketteki departmanları ve lokasyonları silin.",
   location: "Bu lokasyonda pozisyon var. Önce pozisyonların lokasyonunu değiştirin.",
-  department: "Önce bu departmandaki pozisyonları ve ekipleri silin.",
+  department:
+    "Önce altındaki departmanları başka yere taşıyın, içindeki pozisyonları ve ekipleri silin.",
   team: "Bu ekipte pozisyon var. Önce pozisyonların ekibini değiştirin.",
   position: "Bu pozisyonda personel var. Önce personelin pozisyonunu değiştirin.",
 };
@@ -55,72 +50,47 @@ const NONE = "none";
 
 export function writeError(kind: Kind, error: { code?: string; message: string }) {
   if (error.code === "23505")
-    return `Bu adla bir ${NOUN[kind].toLocaleLowerCase("tr-TR")} zaten var.`;
+    return `${kind === "department" || kind === "location" ? "Bu şirkette bu" : "Bu"} adla bir ${NOUN[kind].toLocaleLowerCase("tr-TR")} zaten var.`;
   if (error.code === "23503") return IN_USE[kind];
   if (error.code === "P0001") return error.message;
   return "Değişiklik kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.";
 }
 
 export type NameEdit = {
-  kind: Exclude<Kind, "position">;
+  /** Departments and positions are edited beside the chart. */
+  kind: Exclude<Kind, "position" | "department">;
   id?: string;
   parentId?: string;
   name: string;
-  /** Department only: the head, edited next to the name. */
-  managerId?: string | null;
 };
 export type Removal = { kind: Kind; id: string; name: string };
 
 const PARENT_COLUMN = {
   organization: "tenant_id",
   location: "organization_id",
-  department: "organization_id",
   team: "department_id",
 } as const;
 
 export function NameDialog({
   edit,
-  people,
+  company,
   tenantId,
   onClose,
   onSaved,
 }: {
   edit: NameEdit | null;
-  people: OrgPerson[];
+  company: string | undefined;
   tenantId: string;
   onClose: () => void;
   onSaved: (kind: NameEdit["kind"], id: string) => void;
 }) {
-  const hasExpense = usePanel().features.has("expense");
   const [name, setName] = useState("");
-  const [manager, setManager] = useState("");
-  /** Monthly expense budget as typed; undefined until read, and then it is not shown or written. */
-  const [budget, setBudget] = useState<string>();
-  const [savedBudget, setSavedBudget] = useState("");
-  const [budgetError, setBudgetError] = useState<string>();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     setName(edit?.name ?? "");
-    setManager(edit?.managerId ?? "");
     setError(null);
-    setBudget(undefined);
-    if (edit?.kind !== "department" || !edit.id || !hasExpense) return;
-    let live = true;
-    supabase
-      .from("department_budgets")
-      .select("amount")
-      .eq("department_id", edit.id)
-      .maybeSingle()
-      .then(({ data, error: e }) => {
-        if (!live || e) return;
-        setSavedBudget(data ? String(data.amount) : "");
-        setBudget(data ? String(data.amount) : "");
-      });
-    return () => {
-      live = false;
-    };
-  }, [edit, hasExpense]);
+  }, [edit]);
   if (!edit) return null;
   const noun = NOUN[edit.kind];
 
@@ -130,22 +100,10 @@ export function NameDialog({
     const value = name.trim();
     if (!value) return setError(`${noun} adını yazın`);
     if (value.length > 100) return setError("En fazla 100 karakter");
-    const amount = Number(budget || 0);
-    if (budget && !(amount > 0 && amount < 1e12))
-      return setBudgetError("0'dan büyük bir tutar yazın ya da boş bırakın");
     setBusy(true);
     const table = supabase.from(TABLE[edit.kind]);
     const res = edit.id
-      ? await table
-          .update(
-            // The head is only written when the select was shown (people loaded).
-            edit.kind === "department" && people.length > 0
-              ? { name: value, manager_employee_id: manager || null }
-              : { name: value },
-          )
-          .eq("id", edit.id)
-          .select("id")
-          .single()
+      ? await table.update({ name: value }).eq("id", edit.id).select("id").single()
       : await table
           .insert({
             name: value,
@@ -153,19 +111,6 @@ export function NameDialog({
           })
           .select("id")
           .single();
-    if (!res.error && budget !== undefined && budget !== savedBudget) {
-      const budgets = supabase.from("department_budgets");
-      const { error: e } = budget
-        ? await budgets.upsert(
-            { tenant_id: tenantId, department_id: res.data.id, amount },
-            { onConflict: "department_id,tenant_id" },
-          )
-        : await budgets.delete().eq("department_id", res.data.id);
-      if (e) {
-        setBusy(false);
-        return setBudgetError("Bütçe kaydedilemedi. Tekrar deneyin.");
-      }
-    }
     setBusy(false);
     if (res.error) return setError(writeError(edit.kind, res.error));
     toast.success(edit.id ? `${noun} kaydedildi` : `${noun} eklendi`, { description: value });
@@ -176,13 +121,8 @@ export function NameDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         icon={edit.id ? PencilLine : Plus}
-        title={
-          !edit.id
-            ? `${noun} ekle`
-            : edit.kind === "department"
-              ? "Departmanı düzenle"
-              : `${noun} adını değiştir`
-        }
+        title={edit.id ? `${noun} adını değiştir` : `${noun} ekle`}
+        description={edit.kind === "organization" ? undefined : company}
         footer={
           <>
             <Button variant="secondary" onClick={onClose}>
@@ -210,53 +150,6 @@ export function NameDialog({
               />
             )}
           </Field>
-          {edit.kind === "department" && edit.id && people.length > 0 && (
-            <Field
-              label="Müdürü kim?"
-              hint="Akışta onayı departman müdürü veriyorsa talep bu kişiye gider."
-            >
-              {(p) => (
-                <Select
-                  value={manager || "none"}
-                  onValueChange={(v) => setManager(v === "none" ? "" : v)}
-                >
-                  <SelectTrigger id={p.id}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">Henüz yok</SelectItem>
-                    {people.map((x) => (
-                      <SelectItem key={x.id} value={x.id}>
-                        {x.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            </Field>
-          )}
-          {budget !== undefined && (
-            <Field
-              label="Aylık masraf bütçesi (TL)"
-              hint="O ay açılan bekleyen ve onaylanan masraf talepleri bu tutarı aşarsa departman müdürü de onaylar. Boşsa sınır yoktur."
-              error={budgetError}
-            >
-              {(p) => (
-                <Input
-                  {...p}
-                  type="number"
-                  inputMode="decimal"
-                  min="0.01"
-                  step="0.01"
-                  value={budget}
-                  onChange={(e) => {
-                    setBudget(e.target.value);
-                    setBudgetError(undefined);
-                  }}
-                />
-              )}
-            </Field>
-          )}
         </form>
       </DialogContent>
     </Dialog>
@@ -266,23 +159,22 @@ export function NameDialog({
 const PLACEHOLDER: Record<NameEdit["kind"], string> = {
   organization: "Kaya Tekstil Ankara",
   location: "İstanbul Merkez",
-  department: "Satış",
   team: "Kurumsal Satış",
 };
 
-/** Add or edit a position as four plain questions. */
+/** Add a position as a few plain questions; later changes are made beside the chart. */
 export function PositionDialog({
-  edit,
+  adding,
   data,
-  organizationId,
+  company,
   onClose,
   onSaved,
 }: {
-  edit: Partial<Position> | null;
+  adding: { departmentId: string } | null;
   data: OrgData | undefined;
-  organizationId: string | undefined;
+  company: Named | undefined;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (id: string) => void;
 }) {
   const [name, setName] = useState("");
   const [departmentId, setDepartmentId] = useState("");
@@ -297,27 +189,23 @@ export function PositionDialog({
   const [alert, setAlert] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    setName(edit?.name ?? "");
-    setDepartmentId(edit?.department_id ?? "");
-    setTeamId(edit?.team_id ?? NONE);
-    setLocationId(edit?.location_id ?? NONE);
-    setParentId(edit?.parent_position_id ?? NONE);
-    setLimited(Boolean(edit?.headcount));
-    setHeadcount(edit?.headcount ? String(edit.headcount) : "");
+    setName("");
+    setDepartmentId(adding?.departmentId ?? "");
+    setTeamId(NONE);
+    setLocationId(NONE);
+    setParentId(NONE);
+    setLimited(false);
+    setHeadcount("");
     setErrors({});
     setAlert(null);
-  }, [edit]);
-  if (!edit || !data) return null;
+  }, [adding]);
+  if (!adding || !data || !company) return null;
 
   const teams = data.teams.filter((t) => t.department_id === departmentId);
-  const locations = data.locations.filter((l) => l.organization_id === organizationId);
-  // Someone below this position cannot be its manager.
-  const below = edit.id ? positionsBelow(data.positions, edit.id) : new Set<string>();
-  const parents = data.positions.filter((p) => p.id !== edit.id && !below.has(p.id));
+  const locations = data.locations.filter((l) => l.organization_id === company.id);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!edit) return;
     const value = name.trim();
     const count = limited ? Number(headcount) : null;
     const next = {
@@ -331,32 +219,30 @@ export function PositionDialog({
     setErrors(next);
     if (next.name || next.department || next.headcount) return;
     setBusy(true);
-    const fields = {
-      headcount: count,
-      name: value,
-      team_id: teamId === NONE ? null : teamId,
-      location_id: locationId === NONE ? null : locationId,
-      parent_position_id: parentId === NONE ? null : parentId,
-    };
-    const { error: err } = edit.id
-      ? await supabase.from("positions").update(fields).eq("id", edit.id)
-      : await supabase.from("positions").insert({ ...fields, department_id: departmentId });
+    const { data: made, error: err } = await supabase
+      .from("positions")
+      .insert({
+        department_id: departmentId,
+        headcount: count,
+        name: value,
+        team_id: teamId === NONE ? null : teamId,
+        location_id: locationId === NONE ? null : locationId,
+        parent_position_id: parentId === NONE ? null : parentId,
+      })
+      .select("id")
+      .single();
     setBusy(false);
     if (err) return setAlert(writeError("position", err));
-    toast.success(edit.id ? "Pozisyon kaydedildi" : "Pozisyon eklendi", { description: value });
-    onSaved();
+    toast.success("Pozisyon eklendi", { description: value });
+    onSaved(made.id);
   }
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
-        icon={edit.id ? PencilLine : UserRound}
-        title={edit.id ? "Pozisyonu düzenle" : "Pozisyon ekle"}
-        description={
-          edit.department_id
-            ? data.departments.find((d) => d.id === edit.department_id)?.name
-            : undefined
-        }
+        icon={UserRound}
+        title="Pozisyon ekle"
+        description={company.name}
         className="sm:max-w-lg"
         footer={
           <>
@@ -364,7 +250,7 @@ export function PositionDialog({
               Vazgeç
             </Button>
             <Button type="submit" form="org-position-form" disabled={busy}>
-              {busy ? "Kaydediliyor…" : edit.id ? "Kaydet" : "Ekle"}
+              {busy ? "Kaydediliyor…" : "Ekle"}
             </Button>
           </>
         }
@@ -387,24 +273,22 @@ export function PositionDialog({
               />
             )}
           </Field>
-          {!edit.department_id && (
-            <Field label="Hangi departmanda?" error={errors.department}>
-              {(p) => (
-                <Choose
-                  id={p.id}
-                  value={departmentId}
-                  placeholder="Departman seçin"
-                  options={data.departments
-                    .filter((d) => d.organization_id === organizationId)
-                    .map((d) => [d.id, d.name])}
-                  onChange={(v) => {
-                    setDepartmentId(v);
-                    setTeamId(NONE);
-                  }}
-                />
-              )}
-            </Field>
-          )}
+          <Field label="Hangi departmanda?" error={errors.department}>
+            {(p) => (
+              <Choose
+                id={p.id}
+                value={departmentId}
+                placeholder="Departman seçin"
+                options={data.departments
+                  .filter((d) => d.organization_id === company.id)
+                  .map((d) => [d.id, d.name])}
+                onChange={(v) => {
+                  setDepartmentId(v);
+                  setTeamId(NONE);
+                }}
+              />
+            )}
+          </Field>
           <Field
             label="Kime bağlı?"
             hint="Bu görevdeki kişinin yöneticisi, seçtiğiniz görevdeki kişidir."
@@ -413,10 +297,7 @@ export function PositionDialog({
               <Choose
                 id={p.id}
                 value={parentId}
-                options={[
-                  [NONE, "Kimseye, en üstte"],
-                  ...parents.map((x): Option => [x.id, managerLabel(data, x)]),
-                ]}
+                options={[[NONE, "Kimseye, en üstte"], ...managerOptions(data, company.id)]}
                 onChange={setParentId}
               />
             )}
@@ -505,7 +386,7 @@ const COMMON_DEPARTMENTS = [
 
 /** Several departments at once: tick the usual ones or type your own. The first time it also opens the organization. */
 export function DepartmentsDialog({
-  open,
+  adding,
   organization,
   existing,
   tenantId,
@@ -513,42 +394,45 @@ export function DepartmentsDialog({
   onClose,
   onSaved,
 }: {
-  open: boolean;
+  /** Open with the department the new ones go under; "" for none. */
+  adding: { parentId: string } | null;
   /** Missing right after signup: the dialog then asks its name first. */
   organization: Named | undefined;
-  existing: string[];
+  existing: Named[];
   tenantId: string;
   tenantName: string;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (ids: string[]) => void;
 }) {
   const [orgName, setOrgName] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
   const [own, setOwn] = useState("");
+  const [parentId, setParentId] = useState(NONE);
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   /** Made by a first try whose departments failed; the second try must not make another one. */
   const madeOrg = useRef<string>(undefined);
   useEffect(() => {
-    if (!open) return;
+    if (!adding) return;
+    setParentId(adding.parentId || NONE);
     setOrgName(tenantName);
     setPicked([]);
     setOwn("");
     setError(undefined);
     madeOrg.current = undefined;
-  }, [open, tenantName]);
-  if (!open) return null;
+  }, [adding, tenantName]);
+  if (!adding) return null;
 
   const same = (a: string, b: string) =>
     a.toLocaleLowerCase("tr-TR") === b.toLocaleLowerCase("tr-TR");
-  const offered = COMMON_DEPARTMENTS.filter((d) => !existing.some((e) => same(d, e)));
+  const offered = COMMON_DEPARTMENTS.filter((d) => !existing.some((e) => same(d, e.name)));
 
   /** The list with what is typed; false when the typed name cannot be used. */
   function withOwn(): string[] | false {
     const value = own.trim();
     if (!value) return picked;
-    if (existing.some((e) => same(e, value))) {
-      setError(`“${value}” zaten var`);
+    if (existing.some((e) => same(e.name, value))) {
+      setError(`Bu şirkette “${value}” zaten var`);
       return false;
     }
     return picked.some((p) => same(p, value)) ? picked : [...picked, value];
@@ -581,15 +465,22 @@ export function DepartmentsDialog({
       }
       id = madeOrg.current = made.data.id as string;
     }
-    const { error: err } = await supabase
+    const { data: made, error: err } = await supabase
       .from("departments")
-      .insert(names.map((name) => ({ name, organization_id: id })));
+      .insert(
+        names.map((name) => ({
+          name,
+          organization_id: id,
+          parent_department_id: parentId === NONE ? null : parentId,
+        })),
+      )
+      .select("id");
     setBusy(false);
     if (err) return setError(writeError("department", err));
     toast.success(names.length > 1 ? `${names.length} departman eklendi` : "Departman eklendi", {
       description: names.join(", "),
     });
-    onSaved();
+    onSaved(made.map((d) => d.id as string));
   }
 
   return (
@@ -599,7 +490,7 @@ export function DepartmentsDialog({
         title={organization ? "Departman ekle" : "Yapınızı kurun"}
         description={
           organization
-            ? "Birden çok departmanı tek seferde ekleyebilirsiniz."
+            ? organization.name
             : "Departmanlarınızı seçin. Pozisyonları ve kişileri sonra eklersiniz."
         }
         className="sm:max-w-xl"
@@ -636,8 +527,26 @@ export function DepartmentsDialog({
               )}
             </Field>
           )}
+          {organization && existing.length > 0 && (
+            <Field
+              label="Neyin altına eklensin?"
+              hint="Birden çok departman seçerseniz hepsi buraya eklenir. Sonra şemada taşıyabilirsiniz."
+            >
+              {(p) => (
+                <Choose
+                  id={p.id}
+                  value={parentId}
+                  options={[
+                    [NONE, `Doğrudan ${organization.name}`],
+                    ...existing.map((d): Option => [d.id, d.name]),
+                  ]}
+                  onChange={setParentId}
+                />
+              )}
+            </Field>
+          )}
           <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium">Hangi departmanlarınız var?</p>
+            <p className="text-sm font-medium">Hangi departmanlar?</p>
             <Chips
               label="Departmanlar"
               options={offered.map((d) => [d, d])}
@@ -681,10 +590,12 @@ export function DepartmentsDialog({
 
 export function RemoveDialog({
   target,
+  company,
   onClose,
   onRemoved,
 }: {
   target: Removal | null;
+  company: string | undefined;
   onClose: () => void;
   onRemoved: () => void;
 }) {
@@ -710,7 +621,11 @@ export function RemoveDialog({
       open
       onOpenChange={(o) => !o && onClose()}
       title={`${noun} silinsin mi?`}
-      description={`“${target.name}”`}
+      description={
+        target.kind === "organization" || !company
+          ? `“${target.name}”`
+          : `“${target.name}”, ${company}`
+      }
       points={
         target.kind === "position"
           ? [
@@ -718,7 +633,10 @@ export function RemoveDialog({
               "Ona bağlı pozisyonlar en üst pozisyon olur; yöneticilerini yeniden seçmeniz gerekir.",
               "Bu işlem geri alınamaz.",
             ]
-          : [`${noun} silinir.`, "Bu işlem geri alınamaz."]
+          : [
+              `${noun} yalnızca boşsa silinir. Doluysa hiçbir şey değişmez, önce ne yapacağınız burada yazar.`,
+              "Bu işlem geri alınamaz.",
+            ]
       }
       confirmLabel={DELETE_LABEL[target.kind]}
       busy={busy}

@@ -453,8 +453,12 @@ export function PreviewRoles() {
 }
 
 const o = "o-1";
+const UNDER: Record<string, string> = { "d-sat": "d-yon", "d-ik": "d-yon" };
 const org: OrgData = {
-  organizations: [{ id: o, name: "Kaya Tekstil A.Ş." }],
+  organizations: [
+    { id: o, name: "Kaya Tekstil A.Ş." },
+    { id: "o-2", name: "Kaya Lojistik A.Ş." },
+  ],
   locations: [
     { id: "l-ist", name: "İstanbul Merkez", organization_id: o },
     { id: "l-brs", name: "Bursa Fabrika", organization_id: o },
@@ -464,7 +468,8 @@ const org: OrgData = {
     { id: "d-sat", name: "Satış", organization_id: o, manager_employee_id: "op-2" },
     { id: "d-ik", name: "İnsan Kaynakları", organization_id: o },
     { id: "d-ure", name: "Üretim", organization_id: o },
-  ],
+    { id: "d-dep", name: "Depo", organization_id: "o-2" },
+  ].map((d) => ({ ...d, parent_department_id: UNDER[d.id] ?? null })),
   teams: [
     { id: "t-kur", name: "Kurumsal Satış", department_id: "d-sat" },
     { id: "t-ihr", name: "İhracat", department_id: "d-sat" },

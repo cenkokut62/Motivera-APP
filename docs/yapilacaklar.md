@@ -192,7 +192,8 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Şifre değiştirme: kişinin kendi oturumuyla değişim canlı Auth'ta oturumu açık bırakıyor mu, projede "yakın zamanda giriş" şartı açık mı (mobil ekip doğrulayacak; yanıtta `sessionEnded` yedek yolu gösterir).
 - Expo teslim makbuzları (push'un cihaza gerçekten ulaştığı) izlenmiyor.
 
-- **HQ Mobil uygulama sayfası** (2026-12-25) örnek veriyle gezildi. Kalan: kullanıcının `EAS_WEBHOOK_SECRET` ve `MOBILE_RELEASE_SECRET` değerlerini Hostinger'daki BFF'e girmesi ve EAS'te BUILD ile SUBMIT webhook'larını kurması; gerçek EAS olayı, gerçek uzaktan güncelleme bildirimi ve "Mağazada yayında" düğmesi canlıda denenmedi. Günlük istek toplamları silinmez (kişisel veri yok, satır sayısı küçük).
+- **Organizasyon ekranı** (2026-12-25) örnek veriyle gezildi. Kalan: gerçek oturumla departman taşıma, geri alma ve "Üst departman" sütunlu Excel aktarımı.
+- **HQ Mobil uygulama sayfası** (2026-12-25) örnek veriyle gezildi. Anahtarlar girildi ve gerçek uzaktan güncelleme bildirimi canlıda kaydedildi (2026-12-25). Kalan: gerçek EAS BUILD ve SUBMIT olayı henüz gelmedi; "Mağazada yayında" düğmesi canlıda denenmedi. Günlük istek toplamları silinmez (kişisel veri yok, satır sayısı küçük).
 
 ## Veritabanı ve arka uç
 - `employee_personal` ilişkisini nesne yapmak için `unique (employee_id, tenant_id)` eklenebilir; mobilin `448e9a2` sürümü (dizi ve nesneyi ikisini de okur) yayınlandıktan sonra.
