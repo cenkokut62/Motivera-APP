@@ -39677,6 +39677,7 @@ var TEXT = {
     "Ne yap\u0131ld\u0131\u011F\u0131n\u0131 panelde Destek eri\u015Fimi sayfas\u0131ndan g\xF6rebilirsiniz"
   ],
   document_ack: (t) => ["Okuman\u0131z gereken evrak", t],
+  policy_published: (t) => ["Y\xF6netmelik yay\u0131nland\u0131", t],
   asset_assigned: (t) => ["Size zimmet verildi", t],
   announcement_reminder: (t) => ["Duyuru hat\u0131rlatmas\u0131", t],
   // data.title carries the kind (birthday | hire | anniversary); texts hold no names.
@@ -39713,9 +39714,10 @@ async function deliverPushes(rows, deps) {
           // the address can change, the id cannot; "tenant" stays for older app versions
           tenantId: row.tenantId,
           tenant: row.tenantSlug,
-          // announcement: opens that announcement; celebration: birthday | hire | anniversary;
+          // announcement, policy: opens that one; celebration: birthday | hire | anniversary;
           // checklist_comment: opens that task
           ...row.announcementId ? { announcementId: row.announcementId } : {},
+          ...row.policyId ? { policyId: row.policyId } : {},
           ...row.celebration ? { celebration: row.celebration } : {},
           ...row.taskId ? { taskId: row.taskId } : {}
         }
@@ -62003,6 +62005,7 @@ function createSupabaseOutboxBackend(url2, secretKey) {
         // The database marks only the person's own request.
         own: r.data?.own ?? false,
         announcementId: r.data?.announcement_id,
+        policyId: r.data?.policy_id,
         celebration: r.data?.celebration,
         taskId: r.data?.task_id,
         tenantId: r.data?.tenant_id,
