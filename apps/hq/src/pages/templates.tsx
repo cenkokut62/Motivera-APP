@@ -24,6 +24,7 @@ import { Blocks, FileText, Pencil, Zap } from "@motivera/ui/icons";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
+import { TemplateFromFlow } from "./demo-tools";
 
 interface Template {
   key: string;
@@ -123,7 +124,10 @@ export function TemplatesPage() {
             <TabsTrigger value="policy">Yönetmelikler</TabsTrigger>
             <TabsTrigger value="departments">Departmanlar</TabsTrigger>
           </TabsList>
-          <TabsContent value="flow">{list("flow", data.flow)}</TabsContent>
+          <TabsContent value="flow" className="flex flex-col gap-4">
+            {list("flow", data.flow)}
+            <TemplateFromFlow onSaved={() => void load()} />
+          </TabsContent>
           <TabsContent value="policy">{list("policy", data.policy)}</TabsContent>
           <TabsContent value="departments">
             <DepartmentLists saved={data.departments} onSaved={load} />
