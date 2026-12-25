@@ -40,6 +40,10 @@ export function timelineText(e: TimelineEvent): string {
       return `${who} reddetti${e.detail?.auto ? " (süre dolduğu için kendiliğinden)" : ""}`;
     case "approval_escalated":
       return `${who} süresinde karar vermedi, üst onaylayıcıya geçti`;
+    case "task_assigned":
+      return `Görev verildi: ${who}`;
+    case "task_done":
+      return `${who} görevi tamamladı`;
     case "finished":
       if (e.detail?.status === "cancelled") return "Talep geri çekildi";
       if (e.detail?.status === "failed") return "Talep bir sorun nedeniyle durdu";

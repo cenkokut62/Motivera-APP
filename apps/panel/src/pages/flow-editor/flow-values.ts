@@ -25,10 +25,12 @@ export interface Lookups {
   departments: Named[];
   locations: Named[];
   organizations: Named[];
+  /** Flows another flow may call: published and started by hand. */
+  flows?: Named[];
   /** Read sources the firm's package does not have. */
   closed: string[];
 }
-type ListKey = Exclude<keyof Lookups, "closed">;
+type ListKey = Exclude<keyof Lookups, "closed" | "flows">;
 export const NO_LOOKUPS: Lookups = {
   roles: [],
   positions: [],
@@ -38,6 +40,13 @@ export const NO_LOOKUPS: Lookups = {
   organizations: [],
   closed: [],
 };
+
+export interface AskField {
+  key: string;
+  label: string;
+  type: "text" | "number" | "date" | "bool";
+  required?: boolean;
+}
 
 interface FieldInfo {
   label: string;
@@ -246,6 +255,28 @@ export function namesOf(def: FlowDef, rules: Rule[], lookups: Lookups = NO_LOOKU
       });
     }
   }
+  for (const n of Object.values(def.nodes)) {
+    if (n.type === "ask")
+      for (const f of (n.fields as AskField[] | undefined) ?? [])
+        add({
+          ref: `vars.${f.key}`,
+          label: f.label || "Adsız soru",
+          kind: f.type,
+          group: "İstenen bilgiler",
+        });
+    if (n.type === "subflow")
+      add({
+        ref: "vars.sub_outcome",
+        label: "Çalıştırılan akışın sonucu",
+        kind: "choice",
+        options: [
+          ["approved", "Onaylandı"],
+          ["rejected", "Reddedildi"],
+          ["completed", "Tamamlandı"],
+        ],
+        group: "Diğer",
+      });
+  }
   const ctx = { values, rules, roles };
   // A calculation is named by what it calculates; one may use another, so later passes see earlier names.
   const calcs = Object.values(def.nodes).flatMap((n) =>
@@ -284,6 +315,9 @@ function producers(def: FlowDef): Map<string, Producer[]> {
         : n.type === "compute"
           ? Object.keys((n.assign as Obj) ?? {}).map((k) => [k, ""])
           : [];
+    if (n.type === "ask")
+      for (const f of (n.fields as AskField[] | undefined) ?? []) keys.push([f.key, ""]);
+    if (n.type === "subflow") keys.push(["sub_outcome", ""]);
     for (const [key, field] of keys) {
       const ref = `${n.source === "salary" ? "secret" : "vars"}.${key}`;
       const p = { node: id, source: n.type === "read" ? String(n.source) : "", field };
@@ -370,7 +404,9 @@ export function freeKey(def: FlowDef, base: string): string {
   const taken = new Set(
     Object.values(def.nodes).flatMap((n) => [
       ...Object.keys((n.assign as Obj) ?? {}),
-      ...Object.keys((n.fields as Obj) ?? {}),
+      ...(n.type === "ask"
+        ? ((n.fields as AskField[] | undefined) ?? []).map((f) => f.key)
+        : Object.keys((n.fields as Obj) ?? {})),
     ]),
   );
   if (!taken.has(base)) return base;

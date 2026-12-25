@@ -17,6 +17,7 @@ import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { waitingChanged } from "../lib/waiting";
 import { ExpenseLinesView, isExpenseValue } from "./expense-lines";
+import { TaskList } from "./flow-tasks";
 import { own } from "./payroll-section";
 
 interface Approval {
@@ -58,10 +59,11 @@ function show(v: unknown): ReactNode {
   return typeof v === "object" ? JSON.stringify(v) : String(v);
 }
 
-/** /:slug/onaylar — requests waiting for the signed-in person's decision (doc §8.2, PR F2.4a). */
+/** /:slug/onaylar — what waits for the signed-in person: decisions and flow tasks (doc §8.2). */
 export function ApprovalsPage() {
   const panel = usePanel();
   const [items, setItems] = useState<Approval[] | null>();
+  const [taskCount, setTaskCount] = useState(0);
   const [deciding, setDeciding] = useState<{ item: Approval; approve: boolean }>();
   const reload = useCallback(() => {
     supabase.rpc("my_approvals", { p_tenant_id: panel.tenantId }).then(({ data, error }) => {
@@ -73,17 +75,18 @@ export function ApprovalsPage() {
   return (
     <Page
       title="Onay kutusu"
-      description="Kararınızı bekleyen talepler. Karar verdiğiniz talep akışta bir sonraki adıma geçer."
+      description="Kararınızı ya da yanıtınızı bekleyen işler. Siz işlem yapınca akış sonraki adıma geçer."
     >
+      <TaskList onCount={setTaskCount} />
       {items === null && (
         <Alert title="Onaylar yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
       )}
       {items === undefined && <p className="text-sm text-foreground-muted">Yükleniyor…</p>}
-      {items?.length === 0 && (
+      {items?.length === 0 && taskCount === 0 && (
         <EmptyState
           illustration="inbox"
           title="Bekleyen onay yok"
-          description="Size gelen talepler burada görünür."
+          description="Onayınıza gelen işler burada görünür."
         />
       )}
       {items && items.length > 0 && (
@@ -93,7 +96,7 @@ export function ApprovalsPage() {
               key={a.id}
               icon={MODULE_ICONS.talepler}
               title={a.flow_name}
-              note={`${a.subject_name ?? "Talep eden belirtilmemiş"} · ${dateFmt.format(new Date(a.requested_at))}`}
+              note={`${a.subject_name ?? "Kişi belirtilmemiş"} · ${dateFmt.format(new Date(a.requested_at))}`}
               bodyClassName="px-4 py-3"
               action={
                 <>
@@ -170,12 +173,12 @@ function DecideDialog({
     if (e) {
       // 22023: already decided or the request moved on; the list reloads either way.
       if (e.code === "22023") {
-        toast.error("Bu talep artık onay beklemiyor");
+        toast.error("Bu iş artık onay beklemiyor");
         return onDone();
       }
       return setError("Karar kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.");
     }
-    toast.success(approve ? "Talep onaylandı" : "Talep reddedildi", {
+    toast.success(approve ? "Onaylandı" : "Reddedildi", {
       description: item.flow_name,
     });
     onDone();
@@ -185,7 +188,7 @@ function DecideDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         icon={approve ? Check : X}
-        title={approve ? "Bu talebi onaylıyor musunuz?" : "Bu talebi reddediyor musunuz?"}
+        title={approve ? "Onaylıyor musunuz?" : "Reddediyor musunuz?"}
         description={`${item.flow_name}${item.subject_name ? ` · ${item.subject_name}` : ""}`}
         footer={
           <>

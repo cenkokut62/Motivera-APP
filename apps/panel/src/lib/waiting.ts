@@ -7,6 +7,7 @@ interface Waiting {
   tenantId: string;
   /** Absent for a person without a card in this firm. */
   approvals?: number;
+  flow_tasks?: number;
   tasks?: number;
   documents?: number;
   assets?: number;
@@ -37,7 +38,7 @@ export function useWaiting(
   // After a switch to another firm the old counts stay until the new ones arrive.
   if (!enabled || data?.tenantId !== tenantId) return {};
   return {
-    onaylar: data.approvals,
+    onaylar: data.approvals === undefined ? undefined : data.approvals + (data.flow_tasks ?? 0),
     surecler: data.tasks,
     evrak: data.documents,
     zimmet: data.assets,

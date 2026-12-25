@@ -7,7 +7,18 @@ export function omit<T extends object>(o: T, ...keys: string[]): Partial<T> {
 }
 
 export type NodeType =
-  "compute" | "condition" | "wait" | "notify" | "read" | "approval" | "rules" | "end";
+  | "compute"
+  | "condition"
+  | "wait"
+  | "notify"
+  | "read"
+  | "approval"
+  | "task"
+  | "ask"
+  | "update"
+  | "subflow"
+  | "rules"
+  | "end";
 
 export interface FlowNode {
   type: NodeType;
@@ -79,6 +90,10 @@ export const NODE_LABEL: Record<NodeType, string> = {
   notify: "Bildirim gönder",
   read: "Bilgi al",
   approval: "Onay iste",
+  task: "Görev ata",
+  ask: "Bilgi iste",
+  update: "Personel kartını güncelle",
+  subflow: "Başka bir akışı çalıştır",
   rules: "Şartları kontrol et",
   end: "Bitir",
 };
@@ -168,6 +183,19 @@ const DEFAULTS: Record<NodeType, () => Omit<FlowNode, "type">> = {
   notify: () => ({ channel: "app", recipients: [{ kind: "subject" }], title: "" }),
   read: () => ({ source: "employee", fields: {} }),
   approval: () => ({ approvers: [{ kind: "manager" }], quorum: "any" }),
+  task: () => ({
+    assignee: [{ kind: "manager" }],
+    title: "",
+    sla: { hours: 48, mode: "business" },
+  }),
+  ask: () => ({
+    assignee: [{ kind: "subject" }],
+    title: "",
+    sla: { hours: 48, mode: "business" },
+    fields: [{ key: "cevap", label: "", type: "text", required: true }],
+  }),
+  update: () => ({ set: {} }),
+  subflow: () => ({}),
   rules: () => ({ checks: [] }),
   end: () => ({ outcome: "approved" }),
 };
@@ -250,6 +278,9 @@ export function addNode(
 ): { def: FlowDef; id: string } {
   const id = newNodeId(def, type);
   let node: FlowNode = { type, ...DEFAULTS[type]() };
+  // Two questions sharing a key would overwrite each other's answer.
+  if (type === "ask")
+    node.fields = (node.fields as object[]).map((f) => ({ ...f, key: `cevap_${id}` }));
   const out = primary(type);
   let next = def;
   if (out && (type === "approval" || type === "rules")) {

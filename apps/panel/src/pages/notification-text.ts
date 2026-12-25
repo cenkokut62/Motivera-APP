@@ -27,7 +27,9 @@ export type NotificationKind =
   | "owner_changed"
   | "request_withdrawn"
   | "congratulation"
-  | "policy_published";
+  | "policy_published"
+  | "task_assigned"
+  | "task_reminder";
 
 const CELEBRATION_TEXT: Record<string, string> = {
   birthday: "Bugün doğum günü olan çalışma arkadaşlarınız var",
@@ -143,6 +145,10 @@ export function describe(n: Pick<Notification, "kind" | "data">): {
       return { title: "Motivera destek ekibi panelinize girdi", to: "destek-erisimi" };
     case "test":
       return { title: "Deneme bildirimi: bildirimler çalışıyor", to: "" };
+    case "task_assigned":
+      return { title: `Sizden bir işlem bekleniyor: ${n.data.title ?? ""}`, to: "onaylar" };
+    case "task_reminder":
+      return { title: `Hatırlatma: ${n.data.title ?? ""} sizi bekliyor`, to: "onaylar" };
     case "flow_message":
       if (!n.data.flow_name)
         return { title: n.data.heading ?? "Yeni mesaj", text: n.data.text, to: "" };

@@ -104,3 +104,12 @@ describe("withTrigger", () => {
     expect(withTrigger(dated, "form").trigger).toBeUndefined();
   });
 });
+
+describe("addNode: questions", () => {
+  it("gives every ask step its own answer key", () => {
+    const one = addNode(STARTER, "ask", null);
+    const two = addNode(one.def, "ask", null);
+    const key = (id: string) => (two.def.nodes[id]!.fields as { key: string }[])[0]!.key;
+    expect(key(one.id)).not.toBe(key(two.id));
+  });
+});
