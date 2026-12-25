@@ -98,7 +98,7 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
 3. **Akış motorunun eksikleri** (§8.1, §8.2):
    - Başlatma (zamana, olaya bağlı ve elle) yapıldı 2026-12-25; canlıda gerçek akışla ve tarayıcıda görülerek denenmedi. Tarih listesinde doğum günü ve yıllık tekrar yok; elle başlatma yalnızca akış editöründen.
    - Süre dolunca role gönderme, aralıklı hatırlatma, olaya kadar bekleme (zimmet iadesi, evrak onayı), çalışmış akışı arşivleme ve çoklu seçim koşulu yapıldı (2026-12-25; canlıda denenmedi). Kalan: görev adımında aralıklı tekrar, ikinci süre aşımı davranışı, başka olaylar.
-   - Onay ekranında ve talep geçmişinde kişi fotoğrafı yok: onaylayıcının çalışan fotoğrafını görmesi yeni bir erişim olur, karar gerekir. Başkası adına talep açılmayacak (karar 2026-12-25).
+   - Onay kutusunda fotoğraf yalnızca kartı görebilen onaylayıcıda çıkar; talep geçmişinde yok. Başkası adına talep açılmayacak (karar 2026-12-25).
    - Görev ve bilgi isteme (2026-12-25): mobilde ekran yok (mobil ekip); e-posta gitmez, yalnızca uygulama içi ve push; canlıda gerçek akışla denenmedi. Alt akış "Dene" içinde izlenmez.
 4. **Avans modülünün kalanı** (§10): maaş avansı kaydı, ödeme ve taksit takibi yapıldı 2026-12-25. Kalanlar:
    - Acil durum avansı (2026-12-25): çalışanın belge yükleme ekranı mobilde yok (panelde Taleplerim'de var); gerçek dosyayla tarayıcıda yükleme ve indirme denenmedi; avukat: rıza metni şablonu ve onaylanan avansın belgesi için saklama süresi (şu an kendiliğinden silinmiyor).

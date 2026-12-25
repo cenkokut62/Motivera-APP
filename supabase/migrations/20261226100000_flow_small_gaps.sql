@@ -160,3 +160,23 @@ create function public.archive_flow(p_flow_id uuid) returns void
 language sql security invoker set search_path = '' as $$ select private.archive_flow(p_flow_id) $$;
 revoke all on function private.archive_flow(uuid), public.archive_flow(uuid) from public, anon;
 grant execute on function private.archive_flow(uuid), public.archive_flow(uuid) to authenticated;
+
+-- The subject's photo on the approval list, only for a card the approver may already see.
+create function private.approval_photos(p_tenant_id uuid)
+returns table (approval_id uuid, avatar_path text)
+language sql stable security definer set search_path = ''
+as $$
+  select a.id, s.avatar_path
+  from public.flow_approvals a
+  join public.employees me on me.id = a.approver_employee_id and me.user_id = (select auth.uid())
+  join public.flow_runs r on r.id = a.run_id
+  join public.employees s on s.id = r.subject_employee_id
+  where a.tenant_id = p_tenant_id and a.status = 'pending' and s.avatar_path is not null
+    and private.can_on_employee(s.id, 'employees.view')
+$$;
+create function public.approval_photos(p_tenant_id uuid)
+returns table (approval_id uuid, avatar_path text)
+language sql stable security invoker set search_path = ''
+as $$ select * from private.approval_photos(p_tenant_id) $$;
+revoke all on function private.approval_photos(uuid), public.approval_photos(uuid) from public, anon;
+grant execute on function private.approval_photos(uuid), public.approval_photos(uuid) to authenticated;

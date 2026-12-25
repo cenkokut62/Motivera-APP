@@ -203,6 +203,7 @@ Akış motoru tabloları (`flows`, `flow_versions`, `flow_runs`, `flow_run_steps
 | `my_requests` | `p_tenant_id` | Kişinin son 100 talebi: `id`, `flow_name`, `status`, `outcome`, `started_at`, `ended_at`, `can_withdraw` (geri çekilebilir mi) | — |
 | `withdraw_request` | `p_run_id` | Dönen değer yok. Bekleyen talebi geri çeker: talep `cancelled` olur, bekleyen onaylar, istisna teklifi ve zamanlayıcılar kapanır, bekleyen onaylayıcılara `request_withdrawn` gider | `42501` talep kendisinin değil, talebi kendisi başlatmadı ya da firma kilitli; `22023` "Bu talep zaten geri çekildi" / "Bu talep sonuçlandığı için geri çekilemez" / "İlk onay kararı verildiği için bu talep geri çekilemez"; `55P03` "Talep şu an işleniyor, birkaç saniye sonra tekrar deneyin" |
 | `my_approvals` | `p_tenant_id` | Karar bekleyen onaylar: `id`, `run_id`, `flow_name`, `subject_name`, `requested_at`, `input` (form verisi; istisna gerekçesi `input.exception_reason`) | — |
+| `approval_photos` | `p_tenant_id` | Bekleyen onaylarda talep sahibinin fotoğrafı: `approval_id`, `avatar_path` (`avatars` kovasından imzalı bağlantı). Yalnızca kartı görebilen (`employees.view`) onaylayıcıya satır döner; yoksa baş harf gösterin | — |
 | `decide_approval` | `p_approval_id`, `p_approve` (bool), `p_comment` (en fazla 500 karakter, isteğe bağlı) | `approved`, `rejected` ya da `pending` (hepsi onaylamalı akışta diğerleri bekleniyor) | `42501` başkasının onayı, `22023` "Bu onay zaten verildi" / "Bu talep artık onay beklemiyor" / "Bu talep geri çekildi" |
 | `my_exceptions` | `p_tenant_id` | Karar bekleyen istisna teklifleri: `id`, `run_id`, `flow_name`, `violations[]` (`{id, label, detail}`), `due_at` | — |
 | `answer_exception` | `p_id`, `p_request` (bool), `p_reason` (5–500 karakter) | — | `42501` başkasının teklifi, `22023` gerekçe ya da durum hatası |
@@ -536,6 +537,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 - **2026-12-22** — Süreçler: görev yorumları (`checklist_comments_of`, `add_checklist_comment`, `remove_checklist_comment`), `my_checklist_tasks` dönüşüne `comments` ve `run_id`, yeni bildirim türü `checklist_comment`. Geriye uyumlu.
 
+- **2026-12-25** — Akış eklemeleri: yeni RPC `approval_photos`. Süre dolunca role geçen onay `flow_approvals.status = escalated` olur, yeni onaylayıcıya `approval_requested` gider. Başka değişiklik gerekmez.
 - **2026-12-22** — Bölüm masraf bütçesi: `my_approvals` satırının `input` değerinde, talep bölümün aylık bütçesini aşıyorsa `"Bölüm bütçesi aşılıyor"` anahtarı gelir (değeri gösterilecek hazır metin). `exception_reason` artık yalnızca doluysa döner, eskiden boşken `null` geliyordu. Uygulama anahtarı adıyla gösteriyorsa ek iş yok.
 
 - **2026-12-22** — Masraf satırları: yeni alan tipi `expense_lines` ve `rpc('exchange_rate')` (yukarıda "Masraf satırları"). **Mobilde iş var:** "Masraf talebi" şablonunun formu artık tek satırlık alanlar yerine bu tipi kullanır; tip eklenene kadar bu form telefonda doldurulamaz. Onay ekranında bu alanın değeri nesnedir. Diğer formlar ve uçlar değişmedi.

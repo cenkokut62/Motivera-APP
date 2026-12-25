@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(13);
+select plan(20);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000036a0', 'fg-owner-a@example.invalid'),
@@ -90,14 +90,31 @@ insert into public.assets (id, tenant_id, tag, name) values ('40000000-0000-4000
 insert into public.asset_assignments (tenant_id, asset_id, employee_id)
 values (pg_temp.tid('fg-test-a'), '40000000-0000-4000-a000-000000003601', pg_temp.emp('ST'));
 insert into runs select 3, pg_temp.start(3);
-select private.flow_tick();
-select is((select status from public.flow_runs where id = (select id from runs where n = 3)), 'waiting', 'still holding it');
+do $$ begin
+  for i in 1..7 loop
+    perform private.flow_tick();
+    update private.flow_jobs set due_at = now() where done_at is null and run_id = (select id from runs where n = 3);
+  end loop;
+end $$;
+select is((select status from public.flow_runs where id = (select id from runs where n = 3)), 'waiting', 'still holding it after many looks');
 update public.asset_assignments set returned_at = now() where asset_id = '40000000-0000-4000-a000-000000003601';
 update private.flow_jobs set due_at = now() where run_id = (select id from runs where n = 3) and done_at is null;
 select private.flow_tick();
 select is((select status from public.flow_runs where id = (select id from runs where n = 3)), 'completed', 'returned, so it goes on');
 
--- archive
+-- a several-answers value read from the card
+insert into public.custom_fields (id, tenant_id, label, kind, options, personal, position)
+values ('60000000-0000-4000-a000-0000000036b1', pg_temp.tid('fg-test-a'), 'Belgeler', 'multi', array['A', 'B'], false, 1);
+update public.employees set custom = '{"60000000-0000-4000-a000-0000000036b1": ["A", "B"]}' where id = pg_temp.emp('ST');
+insert into public.flows (id, tenant_id, name) values ('30000000-0000-4000-a000-000000003604', pg_temp.tid('fg-test-a'), 'Belge sorusu');
+insert into public.flow_versions (tenant_id, flow_id, definition, status, version, published_at)
+values (pg_temp.tid('fg-test-a'), '30000000-0000-4000-a000-000000003604',
+  '{"start": "r", "nodes": {"r": {"type": "read", "source": "custom", "fields": {"b": "60000000-0000-4000-a000-0000000036b1"}, "next": "c"}, "c": {"type": "condition", "branches": [{"when": {"op": "in", "args": ["B", {"var": "vars.b"}]}, "next": "y"}], "else": "n"}, "y": {"type": "end", "outcome": "approved"}, "n": {"type": "end", "outcome": "rejected"}}}', 'published', 1, now());
+select lives_ok($$select private.flow_validate((select definition from public.flow_versions where flow_id = '30000000-0000-4000-a000-000000003604'))$$, 'publishable');
+insert into runs select 4, pg_temp.start(4);
+select is((select outcome from public.flow_runs where id = (select id from runs where n = 4)), 'approved', 'the list holds the value');
+
+-- archive; run 1 is still waiting for the role holder
 create function pg_temp.as_user(uid text) returns void language sql as $$
   select set_config('request.jwt.claims', jsonb_build_object('sub', uid, 'role', 'authenticated')::text, true)
 $$;
@@ -106,10 +123,17 @@ set local role authenticated;
 select pg_temp.as_user('00000000-0000-4000-a000-0000000036a3');
 select throws_ok($$select public.archive_flow('30000000-0000-4000-a000-000000003601')$$, '42501', null, 'staff cannot archive');
 select pg_temp.as_user('00000000-0000-4000-a000-0000000036a0');
+select throws_ok($$delete from public.flows where id = '30000000-0000-4000-a000-000000003603'$$, '23503', null, 'a flow that ran cannot be deleted');
 select lives_ok($$select public.archive_flow('30000000-0000-4000-a000-000000003603')$$, 'the owner archives a flow that ran');
+select lives_ok($$select public.archive_flow('30000000-0000-4000-a000-000000003601')$$, 'and one with a request in progress');
+select is((select count(*)::int from public.approval_photos(pg_temp.tid('fg-test-a'))), 0, 'no photo rows for another user');
 reset role;
 select ok((select archived_at is not null and name like 'İade bekle (arşiv %' from public.flows where id = '30000000-0000-4000-a000-000000003603'), 'marked and renamed');
 select is((select count(*)::int from public.flow_versions where flow_id = '30000000-0000-4000-a000-000000003603' and status = 'published'), 0, 'nothing left to start');
+
+select lives_ok($$select private.flow_apply_decision((select id from public.flow_approvals where run_id = (select id from runs where n = 1) and status = 'pending'), true, null, false)$$,
+  'the request in progress is still decided');
+select is((select status from public.flow_runs where id = (select id from runs where n = 1)), 'completed', 'and completes');
 
 select * from finish();
 rollback;
