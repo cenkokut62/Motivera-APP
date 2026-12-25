@@ -1,7 +1,7 @@
 -- The employee asks to change their IBAN, a payroll editor decides (doc §4). Live DB, rolled back.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(21);
 
 insert into auth.users (id, email) values ('00000000-0000-4000-a000-0000000032a0', 'ib-owner@example.invalid'),
   ('00000000-0000-4000-a000-0000000032a1', 'ib-staff@example.invalid'),
@@ -57,6 +57,8 @@ select is(pg_temp.kept(), 0, 'the request keeps no value');
 reset role;
 select is((select string_agg(distinct e.employee_no, ',') from public.notifications n join public.employees e on e.id = n.employee_id
   where n.tenant_id = pg_temp.tid() and n.kind = 'iban_requested'), 'A2', 'only the payroll editor is asked');
+select is((select count(*)::int from public.notifications where tenant_id = pg_temp.tid() and kind = 'iban_requested'), 1,
+  'once, though they asked twice');
 select is((select count(*)::int from public.notifications where tenant_id = pg_temp.tid() and kind = 'iban_decided'), 1, 'the person is told');
 select is((select count(*)::int from public.audit_log where tenant_id = pg_temp.tid() and table_name = 'employee_secure'
   and new_data::text like '%TR33%'), 0, 'the value is not in the audit log');

@@ -3,6 +3,10 @@
 -- HR runs it and records the defence; the person concerned neither sees nor acts on their case here.
 -- No statutory period is built in: the defence deadline is entered per case.
 
+create function private.today_tr() returns date
+language sql stable set search_path = '' as $$ select (now() at time zone 'Europe/Istanbul')::date $$;
+revoke all on function private.today_tr() from public, anon, authenticated;
+
 create table private.discipline_cases (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null,
@@ -93,7 +97,7 @@ begin
   if tid is null then
     raise exception 'forbidden' using errcode = '42501';
   end if;
-  if v_text is null or length(v_text) > 4000 or p_incident_on is null or p_incident_on > current_date then
+  if v_text is null or length(v_text) > 4000 or p_incident_on is null or p_incident_on > private.today_tr() then
     raise exception 'Olay tarihini ve tutanağı yazın.' using errcode = 'P0001';
   end if;
   insert into private.discipline_cases (tenant_id, employee_id, incident_on, incident, created_by)
@@ -120,33 +124,36 @@ begin
     raise exception 'Metin en çok 4000 karakter olabilir.' using errcode = 'P0001';
   end if;
   if p_step = 'request' and c.status = 'open' then
-    if v_date is null or v_date < current_date then
+    if v_date is null or v_date < private.today_tr() then
       raise exception 'Savunma için bugün ya da sonrası bir son gün seçin.' using errcode = 'P0001';
     end if;
-    update private.discipline_cases set status = 'defence_requested', requested_on = current_date,
+    update private.discipline_cases set status = 'defence_requested', requested_on = private.today_tr(),
       defence_due = v_date where id = c.id;
   elsif p_step = 'defence' and c.status = 'defence_requested' then
-    if v_text is null or v_date is null or v_date < c.requested_on or v_date > current_date then
+    if v_text is null or v_date is null or v_date < c.requested_on or v_date > private.today_tr() then
       raise exception 'Savunmayı ve alındığı günü yazın.' using errcode = 'P0001';
     end if;
     update private.discipline_cases set status = 'defence_done', defence_given = true, defence_on = v_date,
       defence = private.seal(c.tenant_id, v_text) where id = c.id;
   elsif p_step = 'no_defence' and c.status = 'defence_requested' then
     -- Before the deadline only on a recorded refusal.
-    if current_date <= c.defence_due and v_text is null then
+    if private.today_tr() <= c.defence_due and v_text is null then
       raise exception 'Süre dolmadı. Kişi savunma vermeyeceğini bildirdiyse nasıl bildirdiğini yazın.' using errcode = 'P0001';
     end if;
-    update private.discipline_cases set status = 'defence_done', defence_given = false, defence_on = current_date,
+    update private.discipline_cases set status = 'defence_done', defence_given = false, defence_on = private.today_tr(),
       defence = private.seal(c.tenant_id, v_text) where id = c.id;
   elsif p_step = 'decide' and c.status = 'defence_done' then
     if v_text is null then
       raise exception 'Kararı gerekçesiyle yazın.' using errcode = 'P0001';
     end if;
+    if v_kind is not null and (p_values ->> 'ends_on')::date < private.today_tr() then
+      raise exception 'Bitiş tarihi karar gününden önce olamaz.' using errcode = 'P0001';
+    end if;
     update private.discipline_cases set status = 'decided', decision = private.seal(c.tenant_id, v_text),
       kind = v_kind, ends_on = case when v_kind is not null then (p_values ->> 'ends_on')::date end,
-      decided_on = current_date where id = c.id;
+      decided_on = private.today_tr() where id = c.id;
   elsif p_step = 'serve' and c.status = 'decided' then
-    if v_date is null or v_date < c.decided_on or v_date > current_date or p_values ->> 'method' is null then
+    if v_date is null or v_date < c.decided_on or v_date > private.today_tr() or p_values ->> 'method' is null then
       raise exception 'Tebliğ gününü ve yolunu seçin.' using errcode = 'P0001';
     end if;
     if c.kind is not null then

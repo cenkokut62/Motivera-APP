@@ -63,6 +63,7 @@ as $$
 declare
   e public.employees := private.iban_card(p_tenant_id);
   ib text := upper(regexp_replace(coalesce(p_iban, ''), '\s', '', 'g'));
+  v_replaced boolean;
 begin
   if e.id is null then
     raise exception 'forbidden' using errcode = '42501';
@@ -73,6 +74,7 @@ begin
   -- A new request replaces the waiting one; nothing of the old value is kept.
   update private.iban_requests set status = 'cancelled', iban = null, decided_at = now()
   where employee_id = e.id and status = 'pending';
+  v_replaced := found;
   insert into private.iban_requests (tenant_id, employee_id, iban) values (e.tenant_id, e.id, private.seal(e.tenant_id, ib));
   insert into public.notifications (tenant_id, employee_id, kind, data)
   select distinct e.tenant_id, a.id, 'iban_requested',
@@ -80,7 +82,8 @@ begin
   from public.employees a
   join public.role_assignments ra on ra.user_id = a.user_id and ra.tenant_id = a.tenant_id and ra.scope_type = 'tenant'
   join public.role_permissions rp on rp.role_id = ra.role_id and rp.permission_key = 'employees.payroll.edit'
-  where a.tenant_id = e.tenant_id and a.status <> 'left' and a.id <> e.id;
+  -- Asking again while one waits tells nobody twice.
+  where a.tenant_id = e.tenant_id and a.status <> 'left' and a.id <> e.id and not v_replaced;
 end
 $$;
 
