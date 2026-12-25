@@ -17,6 +17,7 @@ import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { waitingChanged } from "../lib/waiting";
 import { ExpenseLinesView, isExpenseValue } from "./expense-lines";
+import { AdvanceDocuments } from "./advance-documents";
 import { TaskList } from "./flow-tasks";
 import { own } from "./payroll-section";
 
@@ -206,6 +207,7 @@ function DecideDialog({
           </>
         }
       >
+        <AdvanceDocuments id={item.id} />
         <form id="decide-form" noValidate onSubmit={own(save)} className="flex flex-col gap-4">
           {error && <Alert tone="danger">{error}</Alert>}
           <Field label="Açıklama (isteğe bağlı)">

@@ -34,6 +34,8 @@ function person(a: Obj, l: Lookups): string {
       return "Talep eden";
     case "manager":
       return "Yönetici";
+    case "top_manager":
+      return "En üst yönetici";
     case "department_head":
       return "Departman müdürü";
     case "role":
@@ -162,9 +164,11 @@ export function summaryOf(n: FlowNode, ctx: ExprContext, l: Lookups): string {
         : (CHANNEL[String(n.channel)] ?? "");
     case "end":
       return (n.effect as { advance?: { kind?: string } } | undefined)?.advance
-        ? (n.effect as { advance: { kind?: string } }).advance.kind === "travel"
-          ? "Seyahat avansı kaydı açılır"
-          : "Maaş avansı kaydı açılır"
+        ? ((n.effect as { advance: { kind?: string } }).advance.kind === "travel"
+            ? "Seyahat"
+            : (n.effect as { advance: { kind?: string } }).advance.kind === "emergency"
+              ? "Acil durum"
+              : "Maaş") + " avansı kaydı açılır"
         : n.effect
           ? "Günler izin bakiyesinden düşer"
           : "Talep burada biter";

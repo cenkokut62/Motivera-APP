@@ -1,11 +1,12 @@
 // Starting templates for the firm's own employee texts (doc §17, PR 2.4e). The firm is the data
 // controller: HR fills the [bracketed] parts and has them reviewed before publishing.
 
-export type LegalTextKind = "privacy_notice" | "special_consent";
+export type LegalTextKind = "privacy_notice" | "special_consent" | "advance_consent";
 
 export const LEGAL_TEXT_LABELS: Record<LegalTextKind, string> = {
   privacy_notice: "Çalışan aydınlatma metni",
   special_consent: "Özel nitelikli veri açık rıza metni",
+  advance_consent: "Acil durum avansı belgesi açık rıza metni",
 };
 
 const PRIVACY_NOTICE = `{{firma}} ÇALIŞAN KİŞİSEL VERİLERİNİN İŞLENMESİNE İLİŞKİN AYDINLATMA METNİ
@@ -63,9 +64,29 @@ Rıza vermemeniz veya sonradan geri almanız iş ilişkinizi, haklarınızı ve 
 5. Rıza beyanı
 Yukarıda belirtilen özel nitelikli kişisel verilerimin, belirtilen amaçlarla {{firma}} tarafından işlenmesine açık rızam ile onay veriyorum.`;
 
+const ADVANCE_CONSENT = `{{firma}} ACİL DURUM AVANSI BELGESİ İÇİN AÇIK RIZA METNİ
+
+Bu metin, çalışan aydınlatma metninden ayrıdır ve 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") m.6 kapsamında {{firma}} ("Şirket") tarafından açık rızanızı almak için hazırlanmıştır.
+
+1. Rıza verdiğiniz veriler
+Acil durum avansı talebinizi desteklemek için kendi isteğinizle yüklediğiniz rapor, tutanak ve benzeri belgelerde yer alan sağlık bilgileri ve diğer özel nitelikli veriler.
+
+2. Amaç
+Yalnızca acil durum avansı talebinizin değerlendirilmesi ve kayda bağlanması.
+
+3. Verilerin korunması, aktarımı ve saklanması
+Belgeler şifreli saklanır, yalnızca bu yetkiye sahip İK çalışanları açabilir ve her açılış kayda geçer. Üçüncü kişilere aktarılmaz (yasal zorunluluk dışında). [Belgelerin saklanacağı süre]
+
+4. Rıza vermeme ve geri alma
+Belge yüklemek zorunda değilsiniz; belgeyi yetkiliye elden gösterebilirsiniz. Bu durum talebinizin sonucunu etkilemez. Rızanızı dilediğiniz zaman geri alabilirsiniz; geri aldığınızda yüklediğiniz belgeler silinir.
+
+5. Rıza beyanı
+Yukarıda belirtilen verilerimin belirtilen amaçla {{firma}} tarafından işlenmesine açık rızam ile onay veriyorum.`;
+
 const TEMPLATES: Record<LegalTextKind, string> = {
   privacy_notice: PRIVACY_NOTICE,
   special_consent: SPECIAL_CONSENT,
+  advance_consent: ADVANCE_CONSENT,
 };
 
 /** The template with the firm's name filled in; [bracketed] parts are left for HR. */

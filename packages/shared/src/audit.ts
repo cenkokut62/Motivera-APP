@@ -106,6 +106,7 @@ export const AUDIT_TABLES: Record<string, string> = {
   asset_assignments: "Zimmet kaydı",
   advances: "Avans",
   advance_installments: "Avans taksiti",
+  advance_documents: "Avans belgesi",
   advance_settlements: "Avans kapatma",
   hq_staff: "HQ ekibi",
   hq_roles: "HQ rolü",
