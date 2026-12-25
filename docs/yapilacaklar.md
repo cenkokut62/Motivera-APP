@@ -90,7 +90,7 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
    - Süre dolunca belirli bir role gönderme; başkası adına talep açma.
    - Onay ekranlarında, talep geçmişinde ve akış editöründe kişi fotoğrafı.
 4. **Avans modülünün tamamı** (§10; yönetmelik örneği P-04, P-10, P-13, P-17…P-26): açık avans bakiyesi, taksitli geri ödeme takibi, talep günleri, seyahat avansı ve kapatma, 30. günde maaş avansına dönüşüm ve bildirimi (P-26), acil durum avansı. Bugün yalnızca maaş avansı talebi ve onayı var; kalan kurallar yönetmelikte okunur, sistem uygulamaz. Bordro kesintisi kapsam dışıdır.
-5. **Yönetmeliklerin çalışana açılması** (§7): çalışanın yayındaki metni görmesi, yeni sürümde duyuru ve okundu onayı.
+5. **Yönetmeliklerin çalışana açılması** (§7): sunucu ve panel yapıldı 2026-12-25; mobil ekran mobil ekipte. Panele giren ama `policies.view` yetkisi olmayan kişi yönetmeliği panelde göremez, mobilde görür. Onaylamayana hatırlatma yok.
 6. **Personel kartı** (§4, §6):
    - Pozisyon, departman ve organizasyon değişikliğinin tarihli geçmişi (bugün yalnızca maaşta var; denetim kaydı eski değeri göstermez).
    - Firmanın özel alanlarının akış koşullarında seçilebilmesi; dosya türünde özel alan; sertifika dosyası.
@@ -169,6 +169,7 @@ Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış
 - Lokasyon seçimi ve "Okumayana otomatik hatırlat" oturumlu panelde denenmedi.
 
 ## Doğrulanmamış (tarayıcıda ya da cihazda denenmedi)
+- Yönetmelik anahtarları ve "Profilim" fotoğraf düğmesi (2026-12-25) örnek veriyle görüldü. Canlı oturumda bakılacak: anahtarı kaydetme, onay listesi, fotoğraf yükleme ve kaldırma, "Kim okudu" raporunda "Sonradan katıldı"; `policy_published` push'u cihazda.
 - Personel ekleme adımları ve aramalı listeler (2026-12-25) örnek veriyle gezildi. Canlıda bakılacak: ilk yenilemede listelerin dolması (HQ "Sistem izleme": yaklaşık 51.000 adres, 223 üniversite), YÖK'ün sunucumuzdan gelen isteği kabul etmesi (etmezse okul adı elle yazılır, HQ uyarır), gerçek oturumla personel ekleme.
 - Personel kartının yeni sayfası (2026-12-25: Özet sekmesi, önce okunan bölümler) örnek veriyle gezildi. Canlı oturumda bakılacak: Özet'teki gerçek izin, zimmet, süreç ve belge bilgisi; kısıtlı yetkili bir kullanıcıda gizli kalan parçalar; bölüm düzenleyip kaydetme.
 - Destek erişimi canlıda uçtan uca denendi (2026-12-23): açma, HQ'dan yeni sekmede giriş, değişiklik ve kaydı, firmadaki bildirim, kapatınca oturumun anında bitmesi. Kalan: `support_session` push'u cihazda; kaydetme çubuğunun destek çubuğunun üstünde durması (düzeltildi, canlı oturumda görülmedi).

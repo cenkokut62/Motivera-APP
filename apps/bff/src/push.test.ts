@@ -86,13 +86,22 @@ describe("push", () => {
     expect(dropToken).toHaveBeenCalledWith("ExponentPushToken[bbbbbbbbbb]");
   });
 
-  it("tells the app which announcement a push opens", async () => {
+  it("tells the app which announcement or policy a push opens", async () => {
     const sendPush = vi.fn<SendPush>(async () => ["ok", "ok"]);
     await deliverPush(
       { ...row, kind: "announcement", announcementId: "a-1" },
       { sendPush, dropToken: vi.fn() },
     );
     expect(sendPush.mock.calls[0]?.[0][0]?.data).toMatchObject({ announcementId: "a-1" });
+    await deliverPush(
+      { ...row, kind: "policy_published", flowName: "Avans Yönetmeliği", policyId: "p-1" },
+      { sendPush, dropToken: vi.fn() },
+    );
+    expect(sendPush.mock.calls[1]?.[0][0]).toMatchObject({
+      title: "Yönetmelik yayınlandı",
+      body: "Avans Yönetmeliği",
+      data: { kind: "policy_published", policyId: "p-1" },
+    });
   });
 
   it("tells the app which task a comment push opens", async () => {

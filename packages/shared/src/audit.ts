@@ -98,6 +98,7 @@ export const AUDIT_TABLES: Record<string, string> = {
   company_documents: "Evrak",
   document_versions: "Evrak sürümü",
   document_acks: "Evrak onayı",
+  policy_acks: "Yönetmelik onayı",
   assets: "Zimmet kalemi",
   asset_assignments: "Zimmet kaydı",
   hq_staff: "HQ ekibi",

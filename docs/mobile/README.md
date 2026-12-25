@@ -142,6 +142,10 @@ Toplam 10 hatalı denemede kod iptal edilir; kişi "Kodu tekrar gönder" ile vey
 Kart sahibi hiçbir rolü olmadan kendi kartını okur; ayrılmış (`left`) kart artık "kendi" sayılmaz. Firma kilitliyken (`locked`, `anonymization_ready`) kendi kart da okunamaz ve `set_my_emergency_contact` `42501` döner; ekran "Firma hesabı askıda" bilgisini gösterir.
 
 - Okuma: `employees` ve `employee_personal` satırı (`employees.user_id = auth.uid()`), `employee_languages`, `employee_certificates` ve `avatars` alanındaki kendi fotoğrafı (`avatar_path` ile imzalı bağlantı). Disiplin, ücret, özel nitelikli veri ve diğer çalışanlar görünmez.
+- **Kendi fotoğrafı (2026-12-25):** kişi yalnızca kendi kartının fotoğrafını değiştirir ve kaldırır. Dosya yolu `{tenant_id}/{employee_id}.<webp|jpg|png>`, en çok 5 MB (`image/webp`, `image/jpeg`, `image/png`).
+  - Değiştirme sırası: `storage.from('avatars').upload(path, dosya, { upsert: true, contentType })`, sonra `rpc('set_my_avatar', { p_employee_id, p_path: path })`, uzantı değiştiyse en son eski dosyayı `remove([eskiYol])`.
+  - Kaldırma: `rpc('set_my_avatar', { p_employee_id, p_path: null })`, sonra `remove([eskiYol])`.
+  - Başkasının kartı `42501`, başka bir dosya yolu `22023`; başkasının yoluna yükleme depolamada reddedilir. Aynı yola yazıldığı için görseli önbellekten değil yeni imzalı bağlantıyla gösterin. Fotoğrafı istemcide küçültmek zorunlu değildir.
 - Yabancı dil ve sertifika: kendi kartı için doğrudan `insert`, `update`, `delete` (`employee_languages`: `employee_id`, `language`, `level`; `employee_certificates`: `employee_id`, `name`, `issuer`, `expires_on`). `tenant_id` sunucuda doldurulur.
 - Acil durum kişisi: yalnızca `rpc('set_my_emergency_contact', { p_employee_id, p_name, p_relation, p_phone })`. Üçü birlikte girilir; hepsi boş (`null`) gönderilirse kişi silinir. Başka kartta `42501`, eksik alanda `P0001` (Türkçe mesaj).
 - Diğer alanlar (telefon dahil) mobilden değişmez; İK panelden düzenler.
@@ -255,7 +259,7 @@ Uygulama bu tipi tanımıyorsa formu açma, "Bu talep web panelinden açılabili
 | `kind` | Anlamı | `actor_name` / `detail` |
 | --- | --- | --- |
 | `started` | Talep gönderildi | talep eden |
-| `rules_passed`, `rules_failed` | Yönetmelik şartları kontrol edildi | `detail.violations[]` = `{id, label, detail}` |
+| `rules_passed`, `rules_failed` | Yönetmelik şartları kontrol edildi | `detail.violations[]` = `{id, label, detail}` ve biliniyorsa `rule_code`, `policy_version`, `policy_id` (2026-12-25, bkz. "Yönetmelikler") |
 | `exception_offered`, `exception_requested`, `exception_declined`, `exception_expired` | İstisna süreci | `detail.due_at` (teklifte) |
 | `approval_requested` | Onay bekleniyor | onaylayıcı adı, `detail.level` |
 | `approval_approved`, `approval_rejected`, `approval_escalated` | Onaylayıcının kararı ya da süre aşımı | onaylayıcı adı, `detail.auto` (süre dolunca sistem karar verdiyse `true`) |
@@ -295,11 +299,22 @@ Onay yorumları geçmişte yoktur (yalnızca onaylayıcılar ve `flows.view` sah
 - Bildirim `kind: 'asset_assigned'`, `data: {title: <kalem adı>, assignment_id}`; push başlığı "Size zimmet verildi", gövde kalem adı. Dokunulunca Zimmet ekranını açın. Bildirimler ekranı metni: "Size zimmet verildi: {title}".
 - Yönetici işlemleri (kalem ekleme, zimmet verme, iade) yalnızca web panelindedir.
 
+## Yönetmelikler (2026-12-25)
+
+Firmanın aktif çalışanı `policies.view` yetkisi olmadan yalnızca **yayındaki** sürümü okur. Taslak ve eski sürümler, firmanın çalışana kapattığı yönetmelikler ve `flows` modülü olmayan paketteki yönetmelikler görünmez. Tablolara doğrudan erişim yoktur, yalnızca aşağıdaki uçlar kullanılır.
+
+- `rpc('my_policies', { p_tenant_id })`: `policy_id`, `name`, `version`, `published_at`, `require_ack`, `acked_at`. Onay bekleyenler (`require_ack` doğru, `acked_at` boş) önde gelir. `acked_at` yalnızca yayındaki sürüm içindir. Bu firmada aktif kartı olmayan `42501` alır.
+- `rpc('open_policy', { p_policy_id })`: tek nesne; liste alanları, `body` (Markdown: `##` başlık, `-` madde, `**kalın**`) ve `rules[]`: `code`, `label`, `topic`, `sentence`, `help`, `type`, `value`, `unit`, `option_labels`, `sort`. Kurallar sıralı gelir. `value`, çalışanın organizasyonuna özel değer varsa odur. `sentence` içindeki `{value}` yerine değer yazılır. `type = 'role'` için `value` rolün adıdır (rol silinmişse `null`). `option_labels` seçim değerlerinin Türkçe karşılığıdır (yoksa değeri olduğu gibi gösterin). Çağrı, yönetmeliğin bildirimini okundu yapar. Göremeyeceği yönetmelikte `42501`.
+- `rpc('ack_policy', { p_policy_id, p_version })`: "Okudum, onayladım". `p_version`, kişinin açıp okuduğu sürümdür (`open_policy` cevabındaki `version`). Arada yeni sürüm yayınlandıysa ya da sürüm gönderilmezse `55000`: yönetmeliği yeniden açıp yeni sürümü gösterin. `require_ack` yanlışsa `22023`. Tekrar çağrı zararsızdır.
+- Bildirim `kind: 'policy_published'`, `data: {title, policy_id, version}`; yeni sürüm yayınlanınca bütün aktif çalışanlara gider (yönetmelik çalışana kapalıysa gitmez). Push başlığı "Yönetmelik yayınlandı", gövde yönetmeliğin adı; push `data` alanında `policyId` ve `tenantId` vardır. Dokununca `open_policy(policyId)` açılır. Bildirimler ekranı metni: "Yönetmelik yayınlandı: {title}".
+- **Ret nedeninden kurala geçiş:** `request_timeline` içindeki `detail.violations[]` kaydında, biliniyorsa `rule_code` (`open_policy` cevabındaki `rules[].code`), `policy_version` (talebin değerlendirildiği sürüm) ve `policy_id` vardır. Alanlar bilinmiyorsa hiç gelmez: kural bir yönetmelik değerine bakmıyorsa ya da birden çok değere bakıyorsa üçü de, yönetmelik çalışana kapalıysa yalnızca `policy_id` yoktur. `policy_id` varsa ama `policy_version`, `open_policy` cevabındaki `version` değerinden farklıysa "Talebiniz sürüm {policy_version} ile değerlendirildi, şu an sürüm {version} yayında" notunu gösterin; eski sürümün metni verilmez. Eski taleplerde de çalışır.
+
 ## Duyurular
 
 Firma duyurusu (yayınla + okundu onayı). Tümü RPC; tablolara doğrudan erişim yok (yönetici dışında).
 
 - `rpc('my_announcements', { p_tenant_id })` → benim duyurularım (yayında olanlar, yeniden eskiye, en çok 100): `id`, `title`, `published_at`, `require_ack`, `kind`, `read_at`, `acked_at`. Metin yok.
+- **Sonradan katılanlar (2026-12-25):** liste, yayındaki ve kişinin bugün hedef kitlesine uyduğu eski duyuruları da döner (işe yeni giren, bölüm ya da lokasyon değiştiren, deneme için eklenen personel). `open_announcement`, `ack_announcement` ve anket aynı şekilde çalışır. Bu duyurular için bildirim, push ve hatırlatma gitmez. Arşivlenen duyuru ve onun anketi kapalıdır. Yanıt alanları değişmedi.
 - `rpc('open_announcement', { p_id })` → tek satır: liste alanları + `body`. Çağrı duyuruyu okundu yapar (`read_at`) ve ilgili bildirimi okundu işaretler. Alıcı değilsen `42501`.
 - `rpc('ack_announcement', { p_id })` → "Okudum, anladım". Yalnızca `require_ack = true` duyurularda; değilse `42501`. Tekrar çağrı zararsızdır.
 - Bildirim: `notifications.kind = 'announcement'`, `data: { title, announcement_id }`. Push başlığı "Yeni duyuru", gövdesi duyuru başlığıdır; `data.kind = 'announcement'` gelir, `runId` null'dır. Dokununca duyuru listesi/ilgili duyuru açılmalı (`announcement_id` bildirim satırındadır).
@@ -378,7 +393,7 @@ Her uygulama içi bildirim (`notifications` satırı, türleri yukarıda) için 
 | `requests` | Taleplerim | `approval_decided`, `exception_offered`, `rules_rejected`, `flow_message`, `request_completed`, `request_withdrawn` |
 | `announcements` | Duyurular | `announcement`, `announcement_reminder` |
 | `celebrations` | Kutlamalar | `celebration`, `congratulation` |
-| `documents` | Evrak ve zimmet | `document_ack`, `document_expiring`, `document_reminder`, `asset_assigned` |
+| `documents` | Evrak ve zimmet | `document_ack`, `document_expiring`, `document_reminder`, `asset_assigned`, `policy_published` |
 | `tasks` | Görevler | `checklist_task`, `checklist_overdue`, `checklist_comment` |
 
 Diğer türler (başta `approval_requested`) kapatılamaz; ekranda "Onayınızı bekleyen işler her zaman gelir" yazın. Tanımadığınız bir `topic` gelirse o satırı göstermeyin.
@@ -403,6 +418,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-25** — Yönetmelikler çalışana açıldı: `my_policies`, `open_policy`, `ack_policy`, bildirim türü `policy_published` (push `data.policyId`), `request_timeline` ihlallerinde `rule_code`, `policy_version`, `policy_id`. `my_announcements` sonradan katılana eski duyuruları da döner. Kendi fotoğrafı: `set_my_avatar`, `avatars` sınırı 5 MB. Geriye uyumlu: yeni uçlar ve isteğe bağlı alanlar.
 - **2026-12-25** — Personel kartına `employee_personal.neighborhood` (mahalle ya da köy) ve `employee_personal.school_department` (bölüm) eklendi; `address` artık cadde, sokak ve kapı no içindir, `school` yalnızca okul adıdır (eski kartlarda ikisi bir arada olabilir). Yeni okuma tablosu `reference_items` (`list`, `parent`, `name`, `detail`): `province`, `district` (`parent` = il), `neighborhood` (`parent` = "İl/İlçe", `detail` = posta kodu), `university` (`detail` = şehir). `tenants.probation_period` (ISO 8601, `P2M`). Geriye uyumlu; mobilde ek iş yok, kendi kartını gösteren ekran isterse iki yeni alanı ekler.
 - **2026-12-25** — HQ firma sahibini davet eder; davet web panelinde kabul edilir (`/v1/hq/tenant-invites`, `/v1/auth/tenant-invite`). Yalnızca web içindir, mobilde ek iş yok.
 - **2026-12-25** — `departments` tablosuna okunabilir `parent_department_id` eklendi (üst departman, boş olabilir). Geriye uyumlu; mobilde zorunlu iş yok, departman ağacı gösterilecekse kullanılır.

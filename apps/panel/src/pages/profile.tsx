@@ -20,6 +20,7 @@ import {
 import { KeyRound, Phone } from "@motivera/ui/icons";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { usePanel } from "../lib/panel";
+import { shrink } from "../lib/photo";
 import { TURNSTILE_SITE_KEY, bffPost, supabase } from "../lib/supabase";
 import { Field, FormAlert } from "../lib/ui";
 import { RELATION, fullName } from "./employee-form";
@@ -80,6 +81,8 @@ export function ProfilePage({
   const panel = usePanel();
   const [card, setCard] = useState<OwnCard | null | undefined>(initial?.card);
   const [avatar, setAvatar] = useState<string>();
+  const [savingPhoto, setSavingPhoto] = useState(false);
+  const photoInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (initial) return;
@@ -109,6 +112,44 @@ export function ProfilePage({
     };
   }, [initial, panel.tenantId, panel.userId, panel.revision]);
 
+  async function savePhoto(own: OwnCard, blob: Blob | null) {
+    setSavingPhoto(true);
+    const path = blob
+      ? `${panel.tenantId}/${own.id}.${blob.type === "image/webp" ? "webp" : "png"}`
+      : null;
+    const avatars = supabase.storage.from("avatars");
+    let failed = false;
+    if (blob && path)
+      failed = Boolean(
+        (await avatars.upload(path, blob, { upsert: true, contentType: blob.type })).error,
+      );
+    if (!failed)
+      failed = Boolean(
+        (await supabase.rpc("set_my_avatar", { p_employee_id: own.id, p_path: path })).error,
+      );
+    setSavingPhoto(false);
+    if (failed)
+      return toast.error(blob ? "Fotoğraf yüklenemedi" : "Fotoğraf kaldırılamadı", {
+        description: "Tekrar deneyin.",
+      });
+    // The old file has another name only when the image type changed or the photo was removed.
+    if (own.avatar_path && own.avatar_path !== path) await avatars.remove([own.avatar_path]);
+    setCard({ ...own, avatar_path: path });
+    setAvatar(blob ? URL.createObjectURL(blob) : undefined);
+    toast.success(blob ? "Fotoğrafınız güncellendi" : "Fotoğrafınız kaldırıldı");
+  }
+
+  async function pickPhoto(own: OwnCard, file: File | undefined) {
+    if (!file) return;
+    let blob: Blob;
+    try {
+      blob = await shrink(file);
+    } catch {
+      return toast.error("Bu dosya açılamadı", { description: "JPEG, PNG veya WebP seçin." });
+    }
+    await savePhoto(own, blob);
+  }
+
   const name = card ? fullName(card) : panel.fullName || panel.email;
 
   return (
@@ -127,6 +168,45 @@ export function ProfilePage({
                   Sicil {card.employee_no} · İşe giriş{" "}
                   {dateFmt.format(new Date(`${card.hire_date}T00:00:00`))}
                 </p>
+              )}
+              {card && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <input
+                    ref={photoInput}
+                    type="file"
+                    accept="image/webp,image/jpeg,image/png"
+                    className="sr-only"
+                    tabIndex={-1}
+                    aria-hidden
+                    onChange={(e) => {
+                      void pickPhoto(card, e.target.files?.[0]);
+                      // The same file can be chosen again after an error.
+                      e.target.value = "";
+                    }}
+                  />
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={savingPhoto}
+                    onClick={() => photoInput.current?.click()}
+                  >
+                    {savingPhoto
+                      ? "Kaydediliyor…"
+                      : card.avatar_path
+                        ? "Fotoğrafı değiştir"
+                        : "Fotoğraf ekle"}
+                  </Button>
+                  {card.avatar_path && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={savingPhoto}
+                      onClick={() => void savePhoto(card, null)}
+                    >
+                      Kaldır
+                    </Button>
+                  )}
+                </div>
               )}
             </div>
           </section>

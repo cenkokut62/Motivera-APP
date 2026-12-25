@@ -81,6 +81,8 @@ interface Row {
   full_name: string;
   read_at: string | null;
   acked_at: string | null;
+  /** Was not in the audience when it was published. */
+  late: boolean;
 }
 
 const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short" });
@@ -356,7 +358,7 @@ export function AnnouncementsPage() {
         points={[
           "Seçilen kitledeki herkese bildirim gider.",
           "Yayınlandıktan sonra metin değiştirilemez, yalnızca arşivlenebilir.",
-          "Alıcı listesi bu andaki çalışanlarla sabitlenir.",
+          "Bildirim yalnızca bugünkü çalışanlara gider; kitleye sonradan katılanlar duyuruyu listelerinde görür.",
         ]}
         confirmLabel="Yayınla"
         busy={publishing}
@@ -426,23 +428,42 @@ function ReportDialog({ a, onClose }: { a: Managed; onClose: () => void }) {
         {rows === undefined && <p className="text-sm text-foreground-muted">Yükleniyor…</p>}
         {rows === null && <Alert title="Rapor yüklenemedi">Daha sonra tekrar deneyin.</Alert>}
         {rows && (
-          <ul className="flex max-h-96 flex-col divide-y divide-border overflow-y-auto text-sm">
-            {rows.map((r) => (
-              <li key={r.employee_id} className="flex items-center justify-between gap-3 py-2">
-                <span>{r.full_name}</span>
-                <span className="text-xs text-foreground-muted">
-                  {r.acked_at
-                    ? `Onayladı · ${dateFmt.format(new Date(r.acked_at))}`
-                    : r.read_at
-                      ? `Okudu · ${dateFmt.format(new Date(r.read_at))}`
-                      : "Henüz okumadı"}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <div className="flex max-h-96 flex-col gap-5 overflow-y-auto">
+            <Readers rows={rows.filter((r) => !r.late)} />
+            {rows.some((r) => r.late) && (
+              <section aria-labelledby="late" className="flex flex-col gap-1">
+                <h3 id="late" className="text-sm font-semibold">
+                  Sonradan katıldı
+                </h3>
+                <p className="text-xs text-foreground-muted">
+                  Yayından sonra kitleye girenler. Bildirim almazlar, okunma oranına katılmazlar.
+                </p>
+                <Readers rows={rows.filter((r) => r.late)} />
+              </section>
+            )}
+          </div>
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+function Readers({ rows }: { rows: Row[] }) {
+  return (
+    <ul className="flex flex-col divide-y divide-border text-sm">
+      {rows.map((r) => (
+        <li key={r.employee_id} className="flex items-center justify-between gap-3 py-2">
+          <span>{r.full_name}</span>
+          <span className="text-xs text-foreground-muted">
+            {r.acked_at
+              ? `Onayladı · ${dateFmt.format(new Date(r.acked_at))}`
+              : r.read_at
+                ? `Okudu · ${dateFmt.format(new Date(r.read_at))}`
+                : "Henüz okumadı"}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
