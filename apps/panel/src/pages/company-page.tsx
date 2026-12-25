@@ -46,10 +46,10 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import { useNavigate } from "react-router";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { RequireTwoFactorCard } from "./two-factor";
 import { supportMode } from "../lib/support-mode";
 import { logoUrl } from "../lib/tenant";
 import { OwnerCard } from "./owner-card";
-import { RequireTwoFactorCard } from "./two-factor";
 
 const HOST = "panel.motivera.app";
 const NONE = "none";
@@ -124,8 +124,8 @@ export function CompanyPage() {
       {data && (
         <>
           <Identity data={data} canEdit={canEdit} onChange={load} />
-          <OwnerCard />
           {canEdit && !supportMode && <RequireTwoFactorCard />}
+          <OwnerCard />
           <AddressCard data={data} />
           {canEdit ? (
             <ProfileForm profile={data.profile} onSaved={load} />
