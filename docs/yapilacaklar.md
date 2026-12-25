@@ -78,7 +78,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 | 5 | Anlık yenilenme, kurulum listesi ekleri, resmî tatil ekranı | 10, 11, 12 | 2 PR | Yapıldı (2026-12-25) |
 | 6 | Disiplin süreci | 7 | 2 PR | Yapıldı (2026-12-25) |
 | 7 | Hazır şablonlar ve HQ'dan yönetimi | 8 | 2 PR | Yapıldı (2026-12-25), kalanı madde 8'de |
-| 8 | Uçtan uca testler, performans, güvenlik gözden geçirmesi | 13 | 2 PR | Kısmen (2026-12-25): yükleme küçültüldü, uçtan uca test yok |
+| 8 | Uçtan uca testler, performans, güvenlik gözden geçirmesi | 13 | 2 PR | Kısmen (2026-12-25): yükleme küçültüldü, panel için uçtan uca testler eklendi |
 | - | Çoklu dil, Spechy, yedek SMS | 15-17 | - | Ertelendi (2026-12-25), aşağıda |
 
 **5. Sıra: kararı verilmiş, yapılmamış işler** (denetim 2026-12-25)
@@ -93,7 +93,6 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
    - Firma panelinde iki adımlı doğrulama (2026-12-25) gerçek bir hesap ve doğrulama uygulamasıyla denenmedi; örnek veriyle ve veritabanı testleriyle denendi.
    - Açık oturum listesi (2026-12-25) gerçek hesapla iki cihazdan denenmedi. Kapatılan cihazın erişim anahtarı süresi dolana kadar geçerli (Supabase ayarı okunmadı, varsayılan bir saat). Oturum süresi sınırı Supabase Pro ister.
    - HQ güvenlik ekranı (2026-12-25) canlıda gerçek engel ve uyarı e-postasıyla denenmedi. IP ve telefon engeli yalnızca BFF yollarını kapatır.
-   - HQ kişisinin kaybolan doğrulama cihazını ekrandan sıfırlama (bugün yalnızca sunucudan).
    - Bakımı yapılan geçici e-posta listesi (açık karar 11).
 3. **Akış motorunun eksikleri** (§8.1, §8.2):
    - Başlatma (zamana, olaya bağlı ve elle) yapıldı 2026-12-25; canlıda gerçek akışla ve tarayıcıda görülerek denenmedi. Tarih listesinde doğum günü ve yıllık tekrar yok; elle başlatma yalnızca akış editöründen.
