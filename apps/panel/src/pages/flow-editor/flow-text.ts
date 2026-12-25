@@ -138,10 +138,15 @@ export function summaryOf(n: FlowNode, ctx: ExprContext, l: Lookups): string {
     }
     case "approval": {
       const who = ((n.approvers as Obj[]) ?? []).map((a) => person(a, l));
-      const sla = n.sla as { hours?: number; mode?: string } | undefined;
-      const time = sla?.hours
-        ? `${sla.hours} ${sla.mode === "calendar" ? "saat" : "iş saati"} içinde`
-        : "Süre sınırı yok";
+      const sla = n.sla as { hours?: number | { param: string }; mode?: string } | undefined;
+      // Templates take the time from the policy: { param: "P-13" }.
+      const hours =
+        typeof sla?.hours === "object" ? findRule(sla.hours.param, ctx)?.value : sla?.hours;
+      const time = hours
+        ? `${String(hours)} ${sla?.mode === "calendar" ? "saat" : "iş saati"} içinde`
+        : sla
+          ? "Süre yönetmelikten gelir"
+          : "Süre sınırı yok";
       return who.length > 1 ? `${who.join(", ")} · ${time}` : time;
     }
     case "task":

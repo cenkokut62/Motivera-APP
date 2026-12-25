@@ -691,7 +691,7 @@ function NotifyForm({ lookups, n, set }: FormProps) {
 
 function ApprovalForm({ def, id, onDef, lookups, node, n, set }: FormProps) {
   const approvers = (n.approvers as Obj[] | undefined) ?? [];
-  const sla = n.sla as { hours: number; mode?: string } | undefined;
+  const sla = n.sla as { hours: number | { param: string }; mode?: string } | undefined;
   return (
     <>
       <PeopleRows
@@ -735,6 +735,11 @@ function ApprovalForm({ def, id, onDef, lookups, node, n, set }: FormProps) {
               min={1}
               max={2160}
               value={sla.hours}
+              hint={
+                typeof sla.hours === "object"
+                  ? "Süre şu an yönetmelikten geliyor. Sayı yazarsanız bu adım sabit süre kullanır."
+                  : undefined
+              }
               onChange={(h) => set({ sla: { ...sla, hours: h ?? 1 } })}
             />
             <Segment

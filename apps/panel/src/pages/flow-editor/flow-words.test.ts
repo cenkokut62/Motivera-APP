@@ -56,6 +56,15 @@ const LEAK =
   /[{}[\]]|\b[A-Z]-\d\d\b|\b(vars|input|secret|fact)\.|_|undefined|null|silinmiş|Bilinmeyen/;
 
 describe("flow in words", () => {
+  it("says an approval time that comes from the policy", () => {
+    const node = { type: "approval", approvers: [], sla: { hours: { param: "P-13" } } } as never;
+    const ctx = { ...namesOf({ start: "a", nodes: {} }, []), rules: rulesFor({ param: "P-13" }) };
+    expect(summaryOf(node, ctx, NO_LOOKUPS)).toBe("90 iş saati içinde");
+    expect(summaryOf(node, namesOf({ start: "a", nodes: {} }, []), NO_LOOKUPS)).toBe(
+      "Süre yönetmelikten gelir",
+    );
+  });
+
   it("has the shipped templates to test with", () => expect(templates.length).toBeGreaterThan(6));
 
   it("edits every template condition and saves it unchanged", () => {
