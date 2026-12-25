@@ -36594,7 +36594,7 @@ var REFERRAL_SOURCES = {
   ad: "Reklam",
   other: "Di\u011Fer"
 };
-var TERMS_VERSION = "1.7";
+var TERMS_VERSION = "1.8";
 var keys = (o) => Object.keys(o);
 function normalizeTrMobile(input2) {
   const digits2 = input2.replace(/\D/g, "");
@@ -36627,6 +36627,24 @@ var signupSchema = external_exports.object({
   // Honeypot (doc §16): hidden from people, bots fill it.
   website: external_exports.string().optional()
 });
+var tenantInviteSchema = external_exports.object({
+  companyName: signupSchema.shape.companyName,
+  slug: tenantSlugSchema,
+  ownerName: external_exports.string().trim().min(2, "Firma sahibinin ad\u0131n\u0131 ve soyad\u0131n\u0131 yaz\u0131n").max(100),
+  ownerEmail: signupSchema.shape.email
+});
+var acceptInviteSchema = signupSchema.pick({
+  fullName: true,
+  phone: true,
+  password: true,
+  employeeRange: true,
+  sector: true,
+  title: true,
+  acceptTerms: true,
+  marketingConsent: true,
+  turnstileToken: true
+}).extend({ token: external_exports.string().min(20).max(100) });
+var acceptInviteAccountSchema = acceptInviteSchema.omit({ fullName: true }).extend({ password: external_exports.string().min(1, "\u015Eifrenizi yaz\u0131n").max(72) });
 
 // ../../packages/shared/src/tenant-profile.ts
 var COMPANY_TYPES = {
@@ -36998,6 +37016,37 @@ Bu firmada \xE7al\u0131\u015Fm\u0131yorsan\u0131z firman\u0131n \u0130K birimine
 Motivera HQ paneline eri\u015Fiminiz a\xE7\u0131ld\u0131. Mevcut \u015Fifrenizle giri\u015F yap\u0131n; ilk giri\u015Fte iki ad\u0131ml\u0131 do\u011Frulamay\u0131 kurman\u0131z istenir: {{loginUrl}}
 
 Bunu beklemiyorsan\u0131z Motivera ekibine haber verin.`
+  },
+  tenant_invite: {
+    name: "Firma daveti",
+    description: "HQ ekibi bir firmay\u0131 davet edince firma sahibine gider. Firma ve 14 g\xFCnl\xFCk deneme, davet kabul edilince ba\u015Flar.",
+    placeholders: {
+      ownerName: { label: "Firma sahibinin ad\u0131", example: "Selin Kaya" },
+      companyName: { label: "Firma ad\u0131", example: "Kaya Tekstil" },
+      inviteUrl: {
+        label: "Daveti kabul etme ba\u011Flant\u0131s\u0131",
+        example: "https://panel.motivera.app/davet"
+      }
+    },
+    subject: "{{companyName}} i\xE7in Motivera davetiniz",
+    html: layout(`        <tr><td style="padding:8px 32px 0;font-size:22px;line-height:1.25;font-weight:600">{{companyName}} Motivera'ya davet edildi</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">Merhaba {{ownerName}}, {{companyName}} i\xE7in bir Motivera hesab\u0131 haz\u0131rlad\u0131k. Daveti kabul edip \u015Fifrenizi belirledi\u011Finizde firman\u0131z\u0131n paneli a\xE7\u0131l\u0131r.</td></tr>
+        <tr><td style="padding:16px 32px 0;font-size:16px;line-height:1.5;color:#5B6178">14 g\xFCnl\xFCk \xFCcretsiz deneme o an ba\u015Flar. Kredi kart\u0131 istenmez.</td></tr>
+        <tr><td style="padding:24px 32px 0">
+          <a href="{{inviteUrl}}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">Daveti kabul et</a>
+        </td></tr>
+        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">Ba\u011Flant\u0131 7 g\xFCn ge\xE7erlidir ve size \xF6zeldir, ba\u015Fkas\u0131yla payla\u015Fmay\u0131n. Bu daveti beklemiyorsan\u0131z e-postay\u0131 yok sayabilirsiniz; hesap a\xE7\u0131lmaz. Ad\u0131n\u0131z\u0131n ve e-posta adresinizin nas\u0131l i\u015Flendi\u011Fi <a href="https://motivera.app/kvkk-aydinlatma" style="color:#5B6178">KVKK Ayd\u0131nlatma Metni</a>'nde yaz\u0131l\u0131d\u0131r.</td></tr>`),
+    text: `{{companyName}} Motivera'ya davet edildi
+
+Merhaba {{ownerName}}, {{companyName}} i\xE7in bir Motivera hesab\u0131 haz\u0131rlad\u0131k. Daveti kabul edip \u015Fifrenizi belirledi\u011Finizde firman\u0131z\u0131n paneli a\xE7\u0131l\u0131r.
+
+14 g\xFCnl\xFCk \xFCcretsiz deneme o an ba\u015Flar. Kredi kart\u0131 istenmez.
+
+Daveti kabul et: {{inviteUrl}}
+
+Ba\u011Flant\u0131 7 g\xFCn ge\xE7erlidir ve size \xF6zeldir, ba\u015Fkas\u0131yla payla\u015Fmay\u0131n. Bu daveti beklemiyorsan\u0131z e-postay\u0131 yok sayabilirsiniz; hesap a\xE7\u0131lmaz.
+
+Ad\u0131n\u0131z\u0131n ve e-posta adresinizin nas\u0131l i\u015Flendi\u011Fi: https://motivera.app/kvkk-aydinlatma`
   },
   trial_reminder: {
     name: "Deneme biti\u015F hat\u0131rlatmas\u0131",
@@ -38002,6 +38051,219 @@ function accountsRoutes(backend, sendMail, sendSms, panelUrl, tempCodeSecret, no
   return app2;
 }
 
+// src/email-domains.ts
+var PERSONAL = /* @__PURE__ */ new Set([
+  "gmail.com",
+  "googlemail.com",
+  "hotmail.com",
+  "hotmail.com.tr",
+  "outlook.com",
+  "outlook.com.tr",
+  "live.com",
+  "msn.com",
+  "yahoo.com",
+  "yahoo.com.tr",
+  "icloud.com",
+  "me.com",
+  "yandex.com",
+  "yandex.com.tr",
+  "mynet.com",
+  "proton.me",
+  "protonmail.com",
+  "gmx.com",
+  "aol.com"
+]);
+var DISPOSABLE = /* @__PURE__ */ new Set([
+  "mailinator.com",
+  "guerrillamail.com",
+  "10minutemail.com",
+  "tempmail.com",
+  "temp-mail.org",
+  "yopmail.com",
+  "trashmail.com",
+  "getnada.com",
+  "sharklasers.com",
+  "dispostable.com",
+  "maildrop.cc",
+  "throwawaymail.com",
+  "emailondeck.com",
+  "mohmal.com",
+  "tempmail.plus"
+]);
+var emailDomain = (email3) => email3.slice(email3.lastIndexOf("@") + 1);
+var isPersonalDomain = (domain2) => PERSONAL.has(domain2);
+var isDisposableDomain = (domain2) => DISPOSABLE.has(domain2);
+
+// src/routes/tenant-invite.ts
+function validationError(issues) {
+  const fields = {};
+  for (const issue2 of issues) fields[String(issue2.path[0])] ??= issue2.message;
+  return { error: "validation", fields };
+}
+var SLUG_TAKEN = "Bu adres al\u0131nm\u0131\u015F, ba\u015Fka bir adres se\xE7in";
+function hqTenantInviteRoutes(backend, can, auth, sendMail, panelUrl, now) {
+  const app2 = new Hono3();
+  const limit = createRateLimiter(60, 60 * 60 * 1e3, now);
+  const check2 = async (c5) => {
+    const token = c5.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+    if (!backend || !can || !auth) return { status: 503, error: "unavailable" };
+    if (!token) return { status: 401, error: "unauthorized" };
+    if (!await can(token, "hq.tenants.manage"))
+      return { status: 403, error: "forbidden" };
+    const me = await auth.sessionUser(token);
+    if (!me) return { status: 401, error: "unauthorized" };
+    if (!sendMail) return { status: 503, error: "mail_off" };
+    if (!limit(me.userId)) return { status: 429, error: "rate_limited" };
+    return { actorId: me.userId, backend, sendMail };
+  };
+  const send = (mail2, i, token) => mail2(i.ownerEmail, "tenant_invite", {
+    ownerName: i.ownerName,
+    companyName: i.companyName,
+    // After "#": the browser sends it to no server, so it is in no access log.
+    inviteUrl: `${panelUrl}/davet#${token}`
+  }).then(
+    () => true,
+    (err) => {
+      console.error("tenant_invite_email_failed", err.message);
+      return false;
+    }
+  );
+  app2.post("/tenant-invites", async (c5) => {
+    const caller = await check2(c5);
+    if ("error" in caller) return c5.json({ error: caller.error }, caller.status);
+    const parsed = tenantInviteSchema.safeParse(await c5.req.json().catch(() => null));
+    if (!parsed.success) return c5.json(validationError(parsed.error.issues), 400);
+    const d2 = parsed.data;
+    const domain2 = emailDomain(d2.ownerEmail);
+    if (isDisposableDomain(domain2))
+      return c5.json(
+        { error: "validation", fields: { ownerEmail: "Ge\xE7ici e-posta adresleri kabul edilmiyor" } },
+        400
+      );
+    const conflicts = await caller.backend.conflicts(
+      d2.slug,
+      isPersonalDomain(domain2) ? "" : domain2
+    );
+    const fields = {};
+    if (conflicts.includes("slug")) fields.slug = SLUG_TAKEN;
+    if (conflicts.includes("email_domain"))
+      fields.ownerEmail = "Bu e-posta alan ad\u0131yla a\xE7\u0131lm\u0131\u015F bir firma var";
+    if (Object.keys(fields).length) return c5.json({ error: "conflict", fields }, 409);
+    const token = newTicket();
+    const made = await caller.backend.create({
+      ...d2,
+      actorId: caller.actorId,
+      tokenHash: sha2562(token)
+    });
+    if ("error" in made)
+      return c5.json(
+        {
+          error: "conflict",
+          fields: made.error === "slug" ? { slug: SLUG_TAKEN } : {
+            ownerEmail: "Bu adrese g\xF6nderilmi\u015F bir davet var. Listeden yeniden g\xF6nderebilirsiniz"
+          }
+        },
+        409
+      );
+    return c5.json({ sent: await send(caller.sendMail, d2, token) }, 201);
+  });
+  app2.post("/tenant-invites/:id{[0-9a-f-]{36}}/resend", async (c5) => {
+    const caller = await check2(c5);
+    if ("error" in caller) return c5.json({ error: caller.error }, caller.status);
+    const token = newTicket();
+    const invite = await caller.backend.renew(caller.actorId, c5.req.param("id"), sha2562(token));
+    if (!invite) return c5.json({ error: "not_found" }, 404);
+    if ("error" in invite) return c5.json({ error: "slug_taken" }, 409);
+    return c5.json({ sent: await send(caller.sendMail, invite, token) });
+  });
+  return app2;
+}
+function acceptInviteRoutes(backend, signIn, now) {
+  const app2 = new Hono3();
+  const limit = createRateLimiter(30, 15 * 60 * 1e3, now);
+  app2.use(async (c5, next) => {
+    if (!backend) return c5.json({ error: "unavailable" }, 503);
+    if (!limit(clientIp((n) => c5.req.header(n)))) return c5.json({ error: "rate_limited" }, 429);
+    await next();
+  });
+  const find = (body) => {
+    const token = body?.token;
+    return typeof token === "string" ? backend.find(sha2562(token)) : null;
+  };
+  app2.post("/", async (c5) => {
+    const invite = await find(await c5.req.json().catch(() => null));
+    if (!invite) return c5.json({ error: "not_found" }, 404);
+    return c5.json(invite);
+  });
+  app2.post("/accept", async (c5) => {
+    const body = await c5.req.json().catch(() => null);
+    const invite = await find(body);
+    if (!invite) return c5.json({ error: "not_found" }, 404);
+    const parsed = invite.hasAccount ? (invite.hasPhone ? acceptInviteAccountSchema.omit({ phone: true }) : acceptInviteAccountSchema).safeParse(body) : acceptInviteSchema.safeParse(body);
+    if (!parsed.success) return c5.json(validationError(parsed.error.issues), 400);
+    const d2 = parsed.data;
+    const login = {
+      email: invite.ownerEmail,
+      password: d2.password,
+      turnstileToken: d2.turnstileToken
+    };
+    let userId;
+    let session = null;
+    if (invite.hasAccount) {
+      const me = await signIn(c5, login);
+      if (me instanceof Response) return me;
+      if ("ticket" in me) throw new Error("tenant invite: unexpected ticket");
+      userId = me.userId;
+      session = { access_token: me.accessToken, refresh_token: me.refreshToken };
+    } else {
+      const made = await backend.createUser({
+        email: invite.ownerEmail,
+        password: d2.password,
+        fullName: d2.fullName ?? invite.ownerName
+      });
+      if ("error" in made)
+        return made.error === "weak_password" ? c5.json(
+          { error: "validation", fields: { password: "Daha g\xFC\xE7l\xFC bir \u015Fifre belirleyin" } },
+          400
+        ) : (
+          // An account was opened after the page loaded: the page loads again and asks for its password.
+          c5.json({ error: "account_exists" }, 409)
+        );
+      userId = made.userId;
+    }
+    let slug;
+    try {
+      const domain2 = emailDomain(invite.ownerEmail);
+      slug = await backend.accept({
+        tokenHash: sha2562(d2.token),
+        userId,
+        phone: d2.phone ?? null,
+        emailDomain: domain2,
+        isPersonalEmail: isPersonalDomain(domain2),
+        employeeRange: d2.employeeRange,
+        sector: d2.sector,
+        title: d2.title,
+        termsVersion: TERMS_VERSION,
+        marketingConsent: d2.marketingConsent
+      });
+    } catch (err) {
+      if (!invite.hasAccount) await backend.deleteUser(userId).catch(() => void 0);
+      const code = err.code;
+      if (code === "P0002") return c5.json({ error: "not_found" }, 404);
+      if (code === "23505") return c5.json({ error: "in_use" }, 409);
+      console.error("tenant invite: accept failed", code ?? "unknown");
+      return c5.json({ error: "internal" }, 500);
+    }
+    if (!session) {
+      const me = await signIn(c5, login).catch(() => null);
+      if (me && !(me instanceof Response) && "accessToken" in me)
+        session = { access_token: me.accessToken, refresh_token: me.refreshToken };
+    }
+    return c5.json({ slug, session }, 201);
+  });
+  return app2;
+}
+
 // src/turnstile.ts
 var SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 async function verifyTurnstile(secret, token, ip, fetchImpl = fetch) {
@@ -38030,7 +38292,7 @@ var fmt = new Intl.DateTimeFormat("tr-TR", {
   dateStyle: "short",
   timeStyle: "short"
 });
-function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sendSms = null, turnstileSecret) {
+function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sendSms = null, turnstileSecret, invites = null) {
   const app2 = new Hono3();
   const resendIpLimit = createRateLimiter(10, 60 * 60 * 1e3, now);
   const resendPhoneLimit = createRateLimiter(3, 60 * 60 * 1e3, now);
@@ -38042,7 +38304,7 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
     if (!backend) return c5.json({ error: "unavailable" }, 503);
     await next();
   });
-  const validationError = (issues) => {
+  const validationError2 = (issues) => {
     const fields = {};
     for (const issue2 of issues) fields[String(issue2.path[0])] ??= issue2.message;
     return { error: "validation", fields };
@@ -38093,9 +38355,17 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
     await backend.recordSuccess(key);
     return result;
   }
+  app2.route(
+    "/tenant-invite",
+    acceptInviteRoutes(
+      invites,
+      (c5, input2) => signInWithLock(c5, input2, `${panelUrl}/sifremi-unuttum`),
+      now
+    )
+  );
   app2.post("/login", async (c5) => {
     const parsed = loginSchema.safeParse(await c5.req.json().catch(() => null));
-    if (!parsed.success) return c5.json(validationError(parsed.error.issues), 400);
+    if (!parsed.success) return c5.json(validationError2(parsed.error.issues), 400);
     const result = await signInWithLock(c5, parsed.data, `${panelUrl}/sifremi-unuttum`, true);
     if (result instanceof Response) return result;
     if ("ticket" in result) return c5.json({ status: "set_password", ticket: result.ticket });
@@ -38109,7 +38379,7 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
   });
   app2.post("/hq/login", async (c5) => {
     const parsed = loginSchema.safeParse(await c5.req.json().catch(() => null));
-    if (!parsed.success) return c5.json(validationError(parsed.error.issues), 400);
+    if (!parsed.success) return c5.json(validationError2(parsed.error.issues), 400);
     const result = await signInWithLock(c5, parsed.data, `${hqUrl}/sifremi-unuttum`);
     if (result instanceof Response) return result;
     if ("ticket" in result) throw new Error("hq login: unexpected ticket");
@@ -38123,7 +38393,7 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
   });
   app2.post("/temp-login", async (c5) => {
     const parsed = tempLoginSchema.safeParse(await c5.req.json().catch(() => null));
-    if (!parsed.success) return c5.json(validationError(parsed.error.issues), 400);
+    if (!parsed.success) return c5.json(validationError2(parsed.error.issues), 400);
     const { phone, code, turnstileToken } = parsed.data;
     const result = await signInWithLock(
       c5,
@@ -38138,7 +38408,7 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
   });
   app2.post("/mobile/login", async (c5) => {
     const parsed = mobileLoginSchema.safeParse(await c5.req.json().catch(() => null));
-    if (!parsed.success) return c5.json(validationError(parsed.error.issues), 400);
+    if (!parsed.success) return c5.json(validationError2(parsed.error.issues), 400);
     const result = await signInWithLock(c5, parsed.data, panelUrl, true);
     if (result instanceof Response) return result;
     if ("ticket" in result) return c5.json({ status: "set_password", ticket: result.ticket });
@@ -38155,7 +38425,7 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
       if (!turnstileSecret || !tempCodeSecret || !sendSms)
         return c5.json({ error: "unavailable" }, 503);
       const parsed = resendCodeSchema.safeParse(await c5.req.json().catch(() => null));
-      if (!parsed.success) return c5.json(validationError(parsed.error.issues), 400);
+      if (!parsed.success) return c5.json(validationError2(parsed.error.issues), 400);
       const ip = clientIp((n) => c5.req.header(n));
       if (!await verifyTurnstile(turnstileSecret, parsed.data.turnstileToken, ip))
         return c5.json(CAPTCHA_FIELD, 400);
@@ -38188,14 +38458,14 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
       return c5.json({ error: "rate_limited" }, 429);
     const parsed = setPasswordSchema.safeParse(await c5.req.json().catch(() => null));
     if (!parsed.success) {
-      const v = validationError(parsed.error.issues);
+      const v = validationError2(parsed.error.issues);
       return v.fields.ticket ? c5.json({ error: "invalid_ticket" }, 400) : c5.json(v, 400);
     }
     const userId = await backend.ticketUser(sha2562(parsed.data.ticket));
     if (!userId) return c5.json({ error: "invalid_ticket" }, 400);
     if (await backend.setPassword(userId, parsed.data.password) === "weak_password")
       return c5.json(
-        validationError([
+        validationError2([
           { path: ["password"], message: "Bu \u015Fifre kabul edilmedi, ba\u015Fka bir \u015Fifre se\xE7in" }
         ]),
         400
@@ -38208,7 +38478,7 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
     const me = token ? await backend.sessionUser(token) : null;
     if (!me) return c5.json({ error: "unauthorized" }, 401);
     const parsed = changePasswordSchema.safeParse(await c5.req.json().catch(() => null));
-    if (!parsed.success) return c5.json(validationError(parsed.error.issues), 400);
+    if (!parsed.success) return c5.json(validationError2(parsed.error.issues), 400);
     const { currentPassword, password, turnstileToken } = parsed.data;
     const result = await signInWithLock(
       c5,
@@ -38218,7 +38488,7 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
     if (result instanceof Response) {
       if (result.status !== 401) return result;
       return c5.json(
-        validationError([{ path: ["currentPassword"], message: "Mevcut \u015Fifre yanl\u0131\u015F" }]),
+        validationError2([{ path: ["currentPassword"], message: "Mevcut \u015Fifre yanl\u0131\u015F" }]),
         400
       );
     }
@@ -38232,7 +38502,7 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
     }
     if (changed === "weak_password")
       return c5.json(
-        validationError([
+        validationError2([
           { path: ["password"], message: "Bu \u015Fifre kabul edilmedi, ba\u015Fka bir \u015Fifre se\xE7in" }
         ]),
         400
@@ -38244,19 +38514,19 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
     const me = token ? await backend.sessionUser(token) : null;
     if (!me?.email) return c5.json({ error: "unauthorized" }, 401);
     const parsed = ownerTransferSchema.safeParse(await c5.req.json().catch(() => null));
-    if (!parsed.success) return c5.json(validationError(parsed.error.issues), 400);
+    if (!parsed.success) return c5.json(validationError2(parsed.error.issues), 400);
     const { slug, employeeId, password, turnstileToken } = parsed.data;
     const result = await signInWithLock(c5, { email: me.email, password, turnstileToken }, panelUrl);
     if (result instanceof Response) {
       if (result.status !== 401) return result;
-      return c5.json(validationError([{ path: ["password"], message: "\u015Eifre yanl\u0131\u015F" }]), 400);
+      return c5.json(validationError2([{ path: ["password"], message: "\u015Eifre yanl\u0131\u015F" }]), 400);
     }
     if ("ticket" in result) throw new Error("owner-transfer: unexpected ticket");
     await backend.signOut(result.accessToken).catch(() => void 0);
     const started = await backend.startOwnerTransfer(me.userId, slug, employeeId);
     if ("until" in started) return c5.json(started);
     if (started.error === "forbidden") return c5.json({ error: "forbidden" }, 403);
-    return c5.json(validationError([{ path: ["employeeId"], message: started.message }]), 400);
+    return c5.json(validationError2([{ path: ["employeeId"], message: started.message }]), 400);
   });
   async function recover2(c5, input2, redirectTo) {
     const { email: email3, turnstileToken } = input2;
@@ -38268,12 +38538,12 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
   }
   app2.post("/recover", async (c5) => {
     const parsed = recoverSchema.safeParse(await c5.req.json().catch(() => null));
-    if (!parsed.success) return c5.json(validationError(parsed.error.issues), 400);
+    if (!parsed.success) return c5.json(validationError2(parsed.error.issues), 400);
     return recover2(c5, parsed.data, panelUrl);
   });
   app2.post("/hq/recover", async (c5) => {
     const parsed = recoverSchema.safeParse(await c5.req.json().catch(() => null));
-    if (!parsed.success) return c5.json(validationError(parsed.error.issues), 400);
+    if (!parsed.success) return c5.json(validationError2(parsed.error.issues), 400);
     return recover2(c5, parsed.data, hqUrl);
   });
   return app2;
@@ -39808,49 +40078,6 @@ function easWebhookRoutes(secret, backend) {
   return app2;
 }
 
-// src/email-domains.ts
-var PERSONAL = /* @__PURE__ */ new Set([
-  "gmail.com",
-  "googlemail.com",
-  "hotmail.com",
-  "hotmail.com.tr",
-  "outlook.com",
-  "outlook.com.tr",
-  "live.com",
-  "msn.com",
-  "yahoo.com",
-  "yahoo.com.tr",
-  "icloud.com",
-  "me.com",
-  "yandex.com",
-  "yandex.com.tr",
-  "mynet.com",
-  "proton.me",
-  "protonmail.com",
-  "gmx.com",
-  "aol.com"
-]);
-var DISPOSABLE = /* @__PURE__ */ new Set([
-  "mailinator.com",
-  "guerrillamail.com",
-  "10minutemail.com",
-  "tempmail.com",
-  "temp-mail.org",
-  "yopmail.com",
-  "trashmail.com",
-  "getnada.com",
-  "sharklasers.com",
-  "dispostable.com",
-  "maildrop.cc",
-  "throwawaymail.com",
-  "emailondeck.com",
-  "mohmal.com",
-  "tempmail.plus"
-]);
-var emailDomain = (email3) => email3.slice(email3.lastIndexOf("@") + 1);
-var isPersonalDomain = (domain2) => PERSONAL.has(domain2);
-var isDisposableDomain = (domain2) => DISPOSABLE.has(domain2);
-
 // src/routes/signup.ts
 var ABUSE_MESSAGE = "Bu telefon numaras\u0131 veya e-posta alan ad\u0131yla daha \xF6nce deneme hesab\u0131 a\xE7\u0131lm\u0131\u015F. Yard\u0131m i\xE7in destek@motivera.app adresine yaz\u0131n.";
 function signupRoutes(backend, panelUrl, now) {
@@ -40019,7 +40246,8 @@ function createApp(deps) {
       deps.now,
       deps.tempCodeSecret,
       deps.sendSms,
-      deps.turnstileSecret
+      deps.turnstileSecret,
+      deps.tenantInvites ?? null
     )
   );
   app2.use(
@@ -40045,6 +40273,17 @@ function createApp(deps) {
     cors({ origin: deps.allowedOrigins, allowMethods: ["GET", "POST", "PUT"], maxAge: 600 })
   );
   app2.route("/v1/hq", hqStaffRoutes(deps.hqStaff ?? null, deps.sendMail, hqUrl, deps.now));
+  app2.route(
+    "/v1/hq",
+    hqTenantInviteRoutes(
+      deps.tenantInvites ?? null,
+      deps.hqPermission ?? null,
+      deps.auth,
+      deps.sendMail,
+      deps.panelUrl,
+      deps.now
+    )
+  );
   app2.route("/v1/hq", hqPlansRoutes(deps.plans ?? null, deps.polar ?? null));
   app2.route(
     "/v1/hq",
@@ -60729,6 +60968,94 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
     }
   };
 }
+function createSupabaseTenantInviteBackend(url2, secretKey) {
+  const admin = createClient(url2, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
+  return {
+    async conflicts(slug, emailDomain2) {
+      const { data, error: error63 } = await admin.rpc("signup_conflicts", {
+        p_slug: slug,
+        p_phone: "",
+        p_email_domain: emailDomain2
+      });
+      if (error63) throw error63;
+      return data ?? [];
+    },
+    async create(i) {
+      const { data, error: error63 } = await admin.rpc("create_tenant_invite", {
+        p_actor: i.actorId,
+        p_company_name: i.companyName,
+        p_slug: i.slug,
+        p_owner_name: i.ownerName,
+        p_owner_email: i.ownerEmail,
+        p_token_hash: i.tokenHash
+      });
+      if (error63) throw error63;
+      return data;
+    },
+    async renew(actorId, id, tokenHash) {
+      const { data, error: error63 } = await admin.rpc("renew_tenant_invite", {
+        p_actor: actorId,
+        p_id: id,
+        p_token_hash: tokenHash
+      });
+      if (error63) throw error63;
+      const row = data;
+      if (!row || "error" in row) return row;
+      return {
+        companyName: row.company_name,
+        ownerName: row.owner_name,
+        ownerEmail: row.owner_email
+      };
+    },
+    async find(tokenHash) {
+      const { data, error: error63 } = await admin.rpc("tenant_invite", { p_token_hash: tokenHash }).maybeSingle();
+      if (error63) throw error63;
+      return data && {
+        companyName: data.company_name,
+        slug: data.slug,
+        ownerName: data.owner_name,
+        ownerEmail: data.owner_email,
+        hasAccount: data.has_account,
+        hasPhone: data.has_phone
+      };
+    },
+    async createUser({ email: email3, password, fullName }) {
+      const { data, error: error63 } = await admin.auth.admin.createUser({
+        email: email3,
+        password,
+        // The link reached this address, so it is confirmed.
+        email_confirm: true,
+        user_metadata: { full_name: fullName }
+      });
+      if (!error63) return { userId: data.user.id };
+      if (error63.code === "email_exists") return { error: "email_exists" };
+      if (error63.code === "weak_password") return { error: "weak_password" };
+      throw error63;
+    },
+    async accept(i) {
+      const { data, error: error63 } = await admin.rpc("accept_tenant_invite", {
+        p_token_hash: i.tokenHash,
+        p_user_id: i.userId,
+        p_phone: i.phone,
+        p_email_domain: i.emailDomain,
+        p_is_personal_email: i.isPersonalEmail,
+        p_employee_range: i.employeeRange,
+        p_sector: i.sector,
+        p_title: i.title,
+        p_terms_version: i.termsVersion,
+        p_marketing_consent: i.marketingConsent
+      });
+      if (error63) throw error63;
+      return data;
+    },
+    async deleteUser(userId) {
+      const { error: error63 } = await admin.auth.admin.deleteUser(userId);
+      if (error63) throw error63;
+    }
+  };
+}
 function createSupabaseHqStaffBackend(url2, publishableKey, secretKey) {
   const opts = { auth: { persistSession: false, autoRefreshToken: false } };
   const admin = createClient(url2, secretKey, opts);
@@ -61406,6 +61733,7 @@ var app = createApp({
     env.SUPABASE_PUBLISHABLE_KEY,
     env.SUPABASE_SERVICE_ROLE_KEY
   ) : null,
+  tenantInvites: supabaseReady ? createSupabaseTenantInviteBackend(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null,
   plans: supabaseReady ? createSupabasePlansBackend(
     env.SUPABASE_URL,
     env.SUPABASE_PUBLISHABLE_KEY,
