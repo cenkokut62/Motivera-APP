@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(20);
+select plan(23);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000078a0', 'sec-hq@example.invalid'),
@@ -51,6 +51,20 @@ select is((select count(*)::int from public.security_blocklist() where value = '
 update private.security_blocks set until = now() - interval '1 minute' where value = '00000000-0000-4000-a000-000000007801';
 select private.security_housekeeping();
 select is(pg_temp.status(), 'active', 'an ended block gives the firm its status back');
+
+-- Cancelled while blocked: lifting leaves it locked, with a fresh 30 days.
+insert into public.tenant_subscriptions (tenant_id, polar_subscription_id, billing_interval, seats, status, polar_modified_at)
+  values ('00000000-0000-4000-a000-000000007801', 'sec-sub-78', 'month', 5, 'active', now());
+set local role authenticated;
+select pg_temp.as_user('a0', 'aal2');
+select lives_ok($$select public.hq_security_block('tenant', '00000000-0000-4000-a000-000000007801', 'ikinci engel')$$, 'blocked again');
+reset role;
+select set_config('request.jwt.claims', '', true);
+update public.tenant_subscriptions set status = 'canceled' where polar_subscription_id = 'sec-sub-78';
+select private.lift_security_block(pg_temp.block_id('tenant'), null);
+select is(pg_temp.status(), 'locked', 'a cancelled subscription stays locked after the lift');
+select ok((select count(*) = 1 from public.tenant_lifecycle_events where tenant_id = '00000000-0000-4000-a000-000000007801'
+  and from_status = 'locked' and to_status = 'locked'), 'and the countdown starts over');
 
 update private.security_thresholds set hits = 3, minutes = 10, alerted_at = null, enabled = (kind = 'login_failed');
 select is((select jsonb_array_length(public.record_security_events(

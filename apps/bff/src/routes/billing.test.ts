@@ -15,6 +15,7 @@ function setup(overrides: Partial<BillingBackend> = {}) {
     owner: vi.fn(async () => ({ tenantId: "t1" })),
     plan: vi.fn(async () => ({ monthlyProductId: "pm", yearlyProductId: "py", minSeats: 5 })),
     canStartCheckout: vi.fn(async () => true),
+    isBlocked: vi.fn(async () => false),
     applySubscription: vi.fn(async () => true),
     subscriptionId: vi.fn(async () => "sub_1"),
     staff: vi.fn(async () => 4),

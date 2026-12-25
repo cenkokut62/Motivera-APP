@@ -41,7 +41,7 @@ create table private.security_blocks (
 create unique index security_blocks_open on private.security_blocks (kind, value) where lifted_at is null;
 alter table private.security_blocks enable row level security;
 create trigger audit_security_blocks after insert or update or delete on private.security_blocks
-  for each row execute function private.write_audit_log();
+  for each row execute function private.write_audit_log_redacted();
 
 create table private.security_thresholds (
   kind text primary key check (kind in ('login_failed', 'login_locked', 'rate_limited', 'sms_code')),
@@ -52,7 +52,7 @@ create table private.security_thresholds (
 );
 alter table private.security_thresholds enable row level security;
 insert into private.security_thresholds (kind, hits, minutes) values
-  ('login_failed', 30, 10), ('login_locked', 5, 60), ('rate_limited', 50, 10), ('sms_code', 20, 10);
+  ('login_failed', 30, 10), ('login_locked', 20, 60), ('rate_limited', 50, 10), ('sms_code', 20, 10);
 
 ------------------------------------------------------------------------------
 -- Firm blocks: the lock stays whatever else moves the status (subscription, trial).
@@ -76,6 +76,22 @@ end
 $$;
 create trigger hold_blocked_tenant before update of status on public.tenants
   for each row execute function private.hold_blocked_tenant();
+
+-- A subscription that ends while the firm is blocked moves nothing (locked already), so lifting must not reopen it.
+create function private.note_blocked_subscription()
+returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  if new.status in ('canceled', 'unpaid', 'incomplete_expired') then
+    update private.security_blocks set previous_status = 'locked'
+    where kind = 'tenant' and value = new.tenant_id::text and lifted_at is null;
+  end if;
+  return null;
+end
+$$;
+create trigger note_blocked_subscription after insert or update of status on public.tenant_subscriptions
+  for each row execute function private.note_blocked_subscription();
 
 -- A blocked firm does not count down to anonymization and gets no "pay to open" reminders.
 create or replace function private.locked_since(p_tenant_id uuid)
@@ -110,11 +126,15 @@ declare
 begin
   update private.security_blocks set lifted_at = now(), lifted_by = p_actor
   where id = p_id and lifted_at is null returning * into v;
-  if v.id is null or v.kind <> 'tenant' or v.previous_status is null or v.previous_status = 'locked' then
+  if v.id is null or v.kind <> 'tenant' or v.previous_status is null then
     return;
   end if;
   select status into v_status from public.tenants where id = v.value::uuid for update;
-  if v_status = 'locked' then
+  if v_status = 'locked' and v.previous_status = 'locked' then
+    -- It stays locked, and the 30 days before anonymization start over: no reminder went out during the block.
+    insert into public.tenant_lifecycle_events (tenant_id, actor_user_id, from_status, to_status, reason)
+    values (v.value::uuid, p_actor, 'locked', 'locked', 'Güvenlik engeli kalktı');
+  elsif v_status = 'locked' then
     update public.tenants set status = v.previous_status where id = v.value::uuid;
     insert into public.tenant_lifecycle_events (tenant_id, actor_user_id, from_status, to_status, reason)
     values (v.value::uuid, p_actor, 'locked', v.previous_status, 'Güvenlik engeli kalktı');
@@ -319,7 +339,7 @@ create function public.hq_security_threshold(p_kind text, p_hits int, p_minutes 
 returns void language sql security invoker set search_path = ''
 as $$ select private.hq_security_threshold(p_kind, p_hits, p_minutes, p_enabled) $$;
 
-revoke all on function private.hold_blocked_tenant(), private.lift_security_block(uuid, uuid),
+revoke all on function private.hold_blocked_tenant(), private.note_blocked_subscription(), private.lift_security_block(uuid, uuid),
   private.security_housekeeping(), private.check_hq_security(), private.hq_security(),
   private.hq_security_block(text, text, text, int), private.hq_security_unblock(uuid),
   private.hq_security_threshold(text, int, int, boolean), public.hq_security(),

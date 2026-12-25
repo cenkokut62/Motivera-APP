@@ -50,7 +50,7 @@ interface Security {
 
 const EVENTS: Record<EventKind, string> = {
   login_failed: "Hatalı giriş",
-  login_locked: "Giriş kilidi",
+  login_locked: "Kilitli giriş denemesi",
   rate_limited: "Hız sınırı",
   sms_code: "SMS kodu isteği",
   blocked: "Engellenen istek",

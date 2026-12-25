@@ -26,7 +26,7 @@ export interface SecurityBackend {
 
 const ALERT_NAMES: Partial<Record<SecurityKind, string>> = {
   login_failed: "hatalı giriş",
-  login_locked: "giriş kilidi",
+  login_locked: "kilitli giriş denemesi",
   rate_limited: "hız sınırı aşımı",
   sms_code: "SMS kodu isteği",
 };
@@ -81,8 +81,12 @@ export function createSecurity(
       const { alerts, emails } = await backend.record(batch);
       for (const a of alerts) {
         const summary = `Son ${a.minutes} dakikada ${a.hits} ${ALERT_NAMES[a.kind] ?? a.kind}`;
+        // One bad address must not keep the others from hearing: the hour's cooldown is already used.
         for (const email of emails)
-          await sendMail?.(email, "security_alert", { summary, hqUrl: `${hqUrl}/guvenlik` });
+          await sendMail?.(email, "security_alert", {
+            summary,
+            hqUrl: `${hqUrl}/guvenlik`,
+          })?.catch((err: Error) => console.error("security_alert_failed", err.message));
       }
     } catch (err) {
       console.error("security_record_failed", (err as Error).message);
@@ -113,8 +117,7 @@ export function createSecurity(
 
   /** For the public sign-up, sign-in and invite routes. */
   const gate: MiddlewareHandler = async (c, next) => {
-    // HQ sign-in stays open, so a wrong block cannot lock out the people who lift it (they have 2FA).
-    if (c.req.method === "OPTIONS" || c.req.path.startsWith("/v1/auth/hq/")) return next();
+    if (c.req.method === "OPTIONS") return next();
     const ip = clientIp((n) => c.req.header(n));
     const path = c.req.path;
     const body = (await c.req.json().catch(() => null)) as { phone?: unknown } | null;
@@ -124,11 +127,14 @@ export function createSecurity(
     const sms =
       path === "/v1/auth/mobile/resend-code" || path === "/v1/auth/mobile/forgot-password";
 
-    if (await isBlocked("ip", ip)) {
+    // HQ sign-in is counted but never blocked, so a wrong block cannot lock out those who lift it (they have 2FA).
+    const open = path.startsWith("/v1/auth/hq/");
+
+    if (!open && (await isBlocked("ip", ip))) {
       note("blocked", ip, null, path);
       return sms ? c.json({ ok: true }) : tooMany(c);
     }
-    if (phone && (await isBlocked("phone", phone))) {
+    if (!open && phone && (await isBlocked("phone", phone))) {
       note("blocked", ip, phone, path);
       // The code routes always answer ok; the others look like a rate limit, which every app version knows.
       return sms ? c.json({ ok: true }) : tooMany(c);

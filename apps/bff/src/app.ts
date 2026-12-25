@@ -119,7 +119,7 @@ export function createApp(deps: AppDeps) {
     "/v1/tenants/*",
     cors({ origin: deps.allowedOrigins, allowMethods: ["GET", "POST"], maxAge: 600 }),
   );
-  app.use("/v1/tenants/*", security.gate);
+  app.use("/v1/tenants/:slug/public", security.gate);
   app.route("/v1/tenants", tenantPublicRoutes(deps.auth, deps.now));
   app.route(
     "/v1/tenants",

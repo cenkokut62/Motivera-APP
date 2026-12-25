@@ -656,11 +656,13 @@ export function createSupabaseBillingBackend(
       };
     },
 
+    async isBlocked(tenantId) {
+      const { data, error } = await admin.rpc("tenant_blocked", { p_tenant_id: tenantId });
+      if (error) throw error;
+      return Boolean(data);
+    },
+
     async canStartCheckout(tenantId) {
-      // A firm under a security block stays locked, so it must not pay for nothing.
-      const blocked = await admin.rpc("tenant_blocked", { p_tenant_id: tenantId });
-      if (blocked.error) throw blocked.error;
-      if (blocked.data) return false;
       const { data, error } = await admin
         .from("tenant_subscriptions")
         .select("status, provider")

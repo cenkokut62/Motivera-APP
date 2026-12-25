@@ -56,6 +56,7 @@ export const AUDIT_TABLES: Record<string, string> = {
   automation_rules: "Otomasyon kuralı",
   firm_email_templates: "Firma e-posta şablonu",
   system_announcements: "Firmalara duyuru",
+  security_blocks: "Güvenlik engeli",
   email_template_versions: "Sistem e-postası metni",
   mobile_app_versions: "Mobil sürüm ayarı",
   mobile_releases: "Mağazada yayında işareti",

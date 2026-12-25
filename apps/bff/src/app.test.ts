@@ -234,3 +234,29 @@ describe("verifyWebhook", () => {
     ).toBe(false);
   });
 });
+
+describe("security gate on the real app", () => {
+  it("covers sign-up and HQ sign-in, not webhooks", async () => {
+    const record = vi.fn(async () => ({ alerts: [], emails: [] }));
+    const app = createApp({
+      signup: null,
+      auth: null,
+      sendMail: null,
+      sendSms: null,
+      security: { blocklist: async () => [{ kind: "ip", value: "203.0.113.9" }], record },
+      allowedOrigins: [],
+      panelUrl: "https://panel.example",
+    });
+    const post = (path: string) =>
+      app.request(path, {
+        method: "POST",
+        headers: { "x-forwarded-for": "203.0.113.9" },
+        body: "{}",
+      });
+    expect((await post("/v1/signup")).status).toBe(429);
+    expect((await post("/v1/auth/mobile/login")).status).toBe(429);
+    // Not turned away: these answer for themselves (503 without their backends).
+    expect((await post("/v1/auth/hq/login")).status).toBe(503);
+    expect((await post("/v1/webhooks/polar")).status).toBe(503);
+  });
+});
