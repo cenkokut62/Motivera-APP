@@ -97818,7 +97818,7 @@ async function refreshLists(backend, sources, now = /* @__PURE__ */ new Date(), 
 
 // src/routes/hq-lists.ts
 var PER_HOUR = 6;
-function hqListRoutes(can, backend, refreshLists2, now = Date.now) {
+function hqListRoutes(can, backend, refreshLists2, now = Date.now, runWorker = null) {
   const app2 = new Hono3();
   let runs = [];
   app2.post("/lists/:source/refresh", async (c5) => {
@@ -97833,6 +97833,15 @@ function hqListRoutes(can, backend, refreshLists2, now = Date.now) {
     runs.push(now());
     const { failed } = await refreshLists2(backend, [source]);
     return failed ? c5.json({ error: "source_failed" }, 502) : c5.json({ ok: true });
+  });
+  app2.post("/workers/:name/run", async (c5) => {
+    if (!can || !runWorker) return c5.json({ error: "unavailable" }, 503);
+    const token = c5.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+    if (!token) return c5.json({ error: "unauthorized" }, 401);
+    if (!await can(token, "hq.system.manage")) return c5.json({ error: "forbidden" }, 403);
+    const name = c5.req.param("name");
+    if (name !== "outbox" && name !== "lifecycle") return c5.json({ error: "not_found" }, 404);
+    return await runWorker(name) ? c5.json({ ok: true }) : c5.json({ error: "failed" }, 502);
   });
   return app2;
 }
@@ -99668,7 +99677,11 @@ function createApp(deps) {
       deps.hqPermission ?? null,
       deps.lifecycle ?? null,
       deps.updateLists ?? refreshLists,
-      deps.now
+      deps.now,
+      deps.cronSecret ? async (name) => (await app2.request(`/v1/cron/${name}`, {
+        method: "POST",
+        headers: { authorization: `Bearer ${deps.cronSecret}` }
+      })).ok : null
     )
   );
   app2.route("/v1/hq", hqSmsRoutes(deps.hqPermission ?? null, sendSms, deps.now));
