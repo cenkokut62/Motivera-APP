@@ -238,6 +238,16 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
     ],
   ],
   [
+    "absences",
+    "devamsizlik",
+    [
+      ["employee_no", "Sicil"],
+      ["kind", "Tür"],
+      ["from", "Başlangıç"],
+      ["to", "Bitiş"],
+    ],
+  ],
+  [
     "positions",
     "pozisyonlar",
     [

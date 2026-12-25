@@ -3,6 +3,7 @@ import { CalendarDays, ChevronLeft, ChevronRight } from "@motivera/ui/icons";
 import { useEffect, useMemo, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { AbsenceBlock } from "./absence-block";
 import { type CalendarRow, type DayMark, buildRows, monthRange } from "./leave-calendar";
 
 const MARK: Record<DayMark["kind"], string> = {
@@ -36,7 +37,7 @@ export function LeaveCalendarPage() {
   }, [panel.tenantId, cur]);
 
   const people = useMemo(() => buildRows(rows ?? [], cur.y, cur.m), [rows, cur]);
-  const { last } = monthRange(cur.y, cur.m);
+  const { from, to, last } = monthRange(cur.y, cur.m);
   const step = (n: number) => {
     setRows(undefined);
     const d = new Date(cur.y, cur.m + n, 1);
@@ -105,6 +106,7 @@ export function LeaveCalendarPage() {
           </table>
         )}
       </Block>
+      <AbsenceBlock from={from} to={to} />
     </Page>
   );
 }
