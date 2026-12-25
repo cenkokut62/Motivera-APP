@@ -27,7 +27,7 @@ interface Published {
 }
 type History = Record<LegalTextKind, Published[]>;
 
-const KINDS: LegalTextKind[] = ["privacy_notice", "special_consent"];
+const KINDS: LegalTextKind[] = ["privacy_notice", "special_consent", "advance_consent"];
 
 const ABOUT: Record<LegalTextKind, { lead: string; note: string }> = {
   privacy_notice: {
@@ -38,12 +38,16 @@ const ABOUT: Record<LegalTextKind, { lead: string; note: string }> = {
     lead: "Sağlık ve engellilik gibi verileri için çalışanın ayrıca vereceği rıza.",
     note: "Özel nitelikli veri anahtarı açıksa personel mobilde bu metni görür ve rıza verir. Rıza, aydınlatma metninden ayrıdır ve çalışanın isteğine bağlıdır.",
   },
+  advance_consent: {
+    lead: "Acil durum avansında belge yükleyecek çalışanın vereceği rıza.",
+    note: "Özel nitelikli veri anahtarı açıksa ve bu metin yayınlandıysa çalışan belge yükleyebilir. Aksi halde belgeyi yetkiliye gösterir, siz “Belge görüldü” işaretlersiniz.",
+  },
 };
 
 const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short" });
 const shortDate = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
 
-const EMPTY: History = { privacy_notice: [], special_consent: [] };
+const EMPTY: History = { privacy_notice: [], special_consent: [], advance_consent: [] };
 
 /** /:slug/yasal-metinler: the firm's employee texts. Fill the blanks, watch the text take shape, publish a version. */
 export function LegalTextsPage({
@@ -67,7 +71,7 @@ export function LegalTextsPage({
       toast.error("Metinler yüklenemedi");
       return;
     }
-    const h: History = { privacy_notice: [], special_consent: [] };
+    const h: History = { privacy_notice: [], special_consent: [], advance_consent: [] };
     for (const r of (data as Published[] | null) ?? []) h[r.kind]?.push(r);
     setHistory(h);
   }, [panel.tenantId]);

@@ -32,6 +32,7 @@ import { docPath, fileProblem } from "./documents";
 import { RequestFields } from "./request-fields";
 import { type FormField, cleanValues } from "./request-form";
 import { own } from "./payroll-section";
+import { AdvanceDocuments } from "./advance-documents";
 import { type TimelineEvent, timelineText } from "./request-timeline";
 
 interface RequestFlow {
@@ -76,6 +77,7 @@ function TimelineDialog({ item, onClose }: { item: MyRequest; onClose: () => voi
             ))}
           </ol>
         )}
+        <AdvanceDocuments id={item.id} />
       </DialogContent>
     </Dialog>
   );
@@ -90,6 +92,7 @@ export function RequestsPage() {
   const [exceptions, setExceptions] = useState<Exception[]>([]);
   const [answering, setAnswering] = useState<Exception>();
   const [history, setHistory] = useState<MyRequest>();
+  const [documentFor, setDocumentFor] = useState<string>();
   const [withdrawing, setWithdrawing] = useState<MyRequest>();
   const reload = useCallback(() => {
     supabase.rpc("my_requests", { p_tenant_id: panel.tenantId }).then(({ data, error }) => {
@@ -239,11 +242,23 @@ export function RequestsPage() {
         <RequestDialog
           flow={picked}
           onClose={() => setPicked(undefined)}
-          onDone={() => {
+          onDone={(documentFor) => {
             setPicked(undefined);
+            setDocumentFor(documentFor);
             reload();
           }}
         />
+      )}
+      {documentFor && (
+        <Dialog open onOpenChange={(o) => !o && setDocumentFor(undefined)}>
+          <DialogContent
+            icon={MODULE_ICONS.talepler}
+            title="Belge gerekiyor"
+            description="Talebiniz gönderildi. Belgeyi şimdi ya da süresi içinde ekleyin."
+          >
+            <AdvanceDocuments id={documentFor} />
+          </DialogContent>
+        </Dialog>
       )}
     </Page>
   );
@@ -298,7 +313,7 @@ function RequestDialog({
 }: {
   flow: RequestFlow;
   onClose: () => void;
-  onDone: () => void;
+  onDone: (documentFor?: string) => void;
 }) {
   const panel = usePanel();
   const [values, setValues] = useState<Record<string, unknown>>(flow.defaults);
@@ -356,7 +371,7 @@ function RequestDialog({
   async function send() {
     setBusy(true);
     setError(undefined);
-    const { error: e } = await supabase.rpc("start_request", {
+    const { data: runId, error: e } = await supabase.rpc("start_request", {
       p_tenant_id: panel.tenantId,
       p_flow_id: flow.flow_id,
       p_input: cleanValues(flow.form.fields, values) as never,
@@ -364,7 +379,9 @@ function RequestDialog({
     setBusy(false);
     if (e) return setError(e.message);
     toast.success("Talebiniz gönderildi");
-    onDone();
+    // An emergency advance asks for a supporting document: show that right away.
+    const { data: doc } = await supabase.rpc("advance_document_state", { p_run_id: runId });
+    onDone(doc ? (runId as string) : undefined);
   }
 
   return (

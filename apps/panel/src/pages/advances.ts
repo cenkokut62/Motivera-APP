@@ -14,12 +14,17 @@ export interface Advance {
   created_at: string;
   remaining: number;
   can_manage: boolean;
-  kind: "salary" | "travel";
+  kind: "salary" | "travel" | "emergency";
   return_on: string | null;
   due_on: string | null;
   converts_on: string | null;
   converted_on: string | null;
   flag: "over_limit" | "no_salary" | null;
+  doc_due_on: string | null;
+  doc_status: "waiting" | "uploaded" | "seen" | null;
+  doc_count: number;
+  doc_can_open: boolean;
+  doc_can_mark: boolean;
 }
 export interface Settlement {
   id: string;

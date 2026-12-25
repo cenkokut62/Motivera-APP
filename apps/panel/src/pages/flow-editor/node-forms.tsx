@@ -49,6 +49,7 @@ export interface NodeFormProps {
 
 const KINDS: Option[] = [
   ["manager", "Talep edenin yöneticisi"],
+  ["top_manager", "En üst yönetici"],
   ["department_head", "Departman müdürü"],
   ["role", "Bir roldeki herkes"],
   ["position", "Belirli bir pozisyon"],
@@ -1062,13 +1063,20 @@ function EndForm({ def, id, onDef, lookups, node, n }: FormProps) {
   const uses = effect?.leave_use !== undefined;
   const fields = (def.form as FormDef | undefined)?.fields ?? [];
   const money = fields.find((f) => f.type === "money");
-  const parts = fields.find((f) => f.type === "number" && f.key === "taksit");
+  const numbers = fields.filter((f) => f.type === "number");
   const advances = effect?.advance !== undefined;
   const dates = fields.filter((f) => f.type === "date");
-  const advance = effect?.advance as { kind?: string; return_on?: { var?: string } } | undefined;
-  const kind = advance?.kind === "travel" ? "travel" : "salary";
+  const advance = effect?.advance as
+    { kind?: string; return_on?: { var?: string }; installments?: { var?: string } } | undefined;
+  const kind =
+    advance?.kind === "travel" || advance?.kind === "emergency" ? advance.kind : "salary";
+  const parts = advance?.installments?.var?.slice("input.".length);
   // Builds the effect anew: a travel advance counts its days from a date field, a salary one has installments.
-  const setAdvance = (next: string, date = dates[0]?.key) =>
+  const setAdvance = (
+    next: string,
+    date = dates[0]?.key,
+    count: string | undefined = parts ?? numbers.find((f) => f.key === "taksit")?.key,
+  ) =>
     onDef(
       withNode(def, id, {
         ...node,
@@ -1077,7 +1085,10 @@ function EndForm({ def, id, onDef, lookups, node, n }: FormProps) {
             amount: { var: `input.${money!.key}` },
             ...(next === "travel"
               ? { kind: "travel", return_on: { var: `input.${date}` } }
-              : parts && { installments: { var: `input.${parts.key}` } }),
+              : {
+                  ...(next === "emergency" && { kind: "emergency" }),
+                  ...(count && { installments: { var: `input.${count}` } }),
+                }),
           },
         },
       }),
@@ -1145,10 +1156,22 @@ function EndForm({ def, id, onDef, lookups, node, n }: FormProps) {
             value={kind}
             options={[
               ["salary", "Maaş avansı"],
+              ["emergency", "Acil durum avansı"],
               ...(dates.length ? [["travel", "İş / seyahat avansı"] as [string, string]] : []),
             ]}
             onChange={(v) => setAdvance(v)}
           />
+          {kind !== "travel" && numbers.length > 0 && (
+            <Pick
+              label="Taksit sayısı alanı"
+              value={parts ?? "none"}
+              options={[
+                ["none", "Tek seferde kesilsin"],
+                ...numbers.map((f): [string, string] => [f.key, f.label || "Adsız alan"]),
+              ]}
+              onChange={(v) => setAdvance(kind, undefined, v === "none" ? "" : v)}
+            />
+          )}
           {kind === "travel" && (
             <Pick
               label="Dönüş tarihi alanı"

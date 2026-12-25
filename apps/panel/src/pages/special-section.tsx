@@ -212,6 +212,7 @@ export function SpecialSection({
           "Personel kartlarında engellilik, kan grubu ve sağlık muayenesi tarihi tutulabilir.",
           "Her çalışan için ayrıca açık rıza gerekir: mobilde ya da imzalı kâğıtla.",
           "Değerler şifreli saklanır; her görüntüleme denetim kaydına yazılır.",
+          "Acil durum avansı belgeleri, ayrı bir açık rıza metniyle yüklenebilir; yalnızca bu yetkiyle açılır.",
         ]}
         onNote="Bu bilgiler KVKK'da özel nitelikli veridir. Rıza vermeyen çalışanın kartına girilemez."
       />

@@ -185,7 +185,11 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
         { special_data: "Özel nitelikli veri rızası", privacy_notice: "Aydınlatma metni" },
       ],
       ["version", "Sürüm"],
-      ["source", "Kanal", { mobile: "Mobil uygulama", paper: "Kâğıt" }],
+      [
+        "source",
+        "Kanal",
+        { mobile: "Mobil uygulama", paper: "Kâğıt", online: "Uygulama ya da panel" },
+      ],
       ["given_at", "Verildi"],
       ["withdrawn_at", "Geri çekildi"],
     ],
@@ -255,6 +259,8 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
       ["kind", "Tür", { salary: "Maaş", travel: "İş / seyahat" }],
       ["return_on", "Dönüş tarihi"],
       ["converted_on", "Maaş avansına dönüşüm"],
+      ["doc_due_on", "Belge son günü"],
+      ["doc_seen_at", "Belge görüldü"],
       ["amount", "Tutar"],
       ["installments", "Taksit sayısı"],
       [

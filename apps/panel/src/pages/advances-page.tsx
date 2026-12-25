@@ -22,6 +22,7 @@ import { parseMoney } from "../lib/money";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { AdvanceDocuments } from "./advance-documents";
 import { SettleDialog } from "./advance-settle";
 import { type Advance, type Installment, dueBy, monthOf, nextMonth } from "./advances";
 
@@ -40,7 +41,9 @@ const STATUS: Record<Advance["status"], [string, "success" | "warning" | undefin
 };
 
 type Open =
-  { kind: "pay" | "cancel" | "plan" | "settle"; advance: Advance } | { kind: "add" } | null;
+  | { kind: "pay" | "cancel" | "plan" | "settle" | "document" | "seen"; advance: Advance }
+  | { kind: "add" }
+  | null;
 
 /** Avanslar: payments waiting, this month's pay deductions, and every advance with its plan. */
 export function AdvancesPage() {
@@ -81,6 +84,10 @@ export function AdvancesPage() {
   const thisMonth = monthOf(new Date());
   const due = dueBy(parts, thisMonth).filter((p) => byId.get(p.advance_id)?.status === "paid");
   const trips = rows?.filter((a) => a.kind === "travel" && a.status === "paid") ?? [];
+  const documents =
+    rows?.filter(
+      (a) => a.kind === "emergency" && a.status !== "cancelled" && a.doc_status !== "seen",
+    ) ?? [];
   const picked = due.filter((p) => byId.get(p.advance_id)?.can_manage && !skipped.has(p.id));
 
   /** Runs one write, says what happened and reloads; false when it failed. */
@@ -153,7 +160,9 @@ export function AdvancesPage() {
                 lead={<IconTile icon={MODULE_ICONS.avanslar} />}
                 title={`${a.name} · ${money.format(a.amount)}`}
                 detail={`${a.employee_no} · ${
-                  a.kind === "travel" ? "seyahat avansı" : `${a.installments} taksit`
+                  a.kind === "travel"
+                    ? "seyahat avansı"
+                    : `${a.kind === "emergency" ? "acil durum · " : ""}${a.installments} taksit`
                 } · ${
                   a.payable_from > today()
                     ? `${fmtMonth(a.payable_from)} ödeme dönemi`
@@ -193,6 +202,50 @@ export function AdvancesPage() {
                   {a.flag === "over_limit" && <Badge tone="warning">Limit aşımı</Badge>}
                   {a.can_manage && (
                     <Button onClick={() => setOpen({ kind: "settle", advance: a })}>Kapat</Button>
+                  )}
+                </span>
+              </Row>
+            ))}
+          </Rows>
+        </Block>
+      )}
+
+      {documents.length > 0 && (
+        <Block
+          title="Acil durum avansı belgeleri"
+          icon={MODULE_ICONS.avanslar}
+          note="Belge yüklenmemişse elden görüp işaretleyebilirsiniz. Süre dolsa da avans engellenmez."
+        >
+          <Rows>
+            {documents.map((a) => (
+              <Row
+                key={a.id}
+                lead={<IconTile icon={MODULE_ICONS.avanslar} />}
+                title={`${a.name} · ${money.format(a.amount)}`}
+                detail={`${a.employee_no} · son gün ${fmtDay(a.doc_due_on!)}`}
+              >
+                <span className="flex flex-wrap items-center gap-2">
+                  <Badge tone={a.doc_status === "uploaded" ? "success" : undefined}>
+                    {a.doc_status === "uploaded" ? "Yüklendi" : "Bekleniyor"}
+                  </Badge>
+                  {a.doc_status === "waiting" && a.doc_due_on! < today() && (
+                    <Badge tone="warning">Gecikmiş</Badge>
+                  )}
+                  {a.doc_can_open && a.doc_count > 0 && (
+                    <Button
+                      variant="ghost"
+                      onClick={() => setOpen({ kind: "document", advance: a })}
+                    >
+                      Belgeyi aç
+                    </Button>
+                  )}
+                  {a.doc_can_mark && (
+                    <Button
+                      variant="secondary"
+                      onClick={() => setOpen({ kind: "seen", advance: a })}
+                    >
+                      Belge görüldü
+                    </Button>
                   )}
                 </span>
               </Row>
@@ -296,7 +349,15 @@ export function AdvancesPage() {
                       Kapatma
                     </Button>
                   )}
-                  {a.kind === "salary" && (a.status === "paid" || a.status === "closed") && (
+                  {a.kind === "emergency" && a.doc_can_open && a.doc_count > 0 && (
+                    <Button
+                      variant="ghost"
+                      onClick={() => setOpen({ kind: "document", advance: a })}
+                    >
+                      Belge
+                    </Button>
+                  )}
+                  {a.kind !== "travel" && (a.status === "paid" || a.status === "closed") && (
                     <Button variant="ghost" onClick={() => setOpen({ kind: "plan", advance: a })}>
                       Taksitler
                     </Button>
@@ -385,6 +446,40 @@ export function AdvancesPage() {
           </DialogContent>
         </Dialog>
       )}
+      {open?.kind === "document" && open.advance.run_id && (
+        <Dialog open onOpenChange={(o) => !o && setOpen(null)}>
+          <DialogContent
+            icon={MODULE_ICONS.avanslar}
+            title={`${open.advance.name}: belge`}
+            description="Belgeyi yalnızca özel nitelikli veri yetkisi olanlar açabilir; her açılış kayda geçer."
+          >
+            <AdvanceDocuments id={open.advance.run_id} onChange={() => void load()} />
+          </DialogContent>
+        </Dialog>
+      )}
+      {open?.kind === "seen" && (
+        <Dialog open onOpenChange={(o) => !o && setOpen(null)}>
+          <DialogContent
+            icon={MODULE_ICONS.avanslar}
+            title="Belgeyi gördünüz mü?"
+            description={`${open.advance.name}. Bu işaret geri alınamaz; çalışan bu talebe artık belge yükleyemez.`}
+            footer={
+              <Button
+                disabled={busy}
+                onClick={async () => {
+                  const ok = await write(
+                    supabase.rpc("mark_advance_document_seen", { p_advance_id: open.advance.id }),
+                    "Belge görüldü olarak işaretlendi",
+                  );
+                  if (ok) setOpen(null);
+                }}
+              >
+                Evet, gördüm
+              </Button>
+            }
+          />
+        </Dialog>
+      )}
       {open?.kind === "settle" && (
         <SettleDialog
           advance={rows?.find((a) => a.id === open.advance.id) ?? open.advance}
@@ -447,7 +542,7 @@ function PayDialog({
             />
           )}
         </Field>
-        {advance.kind === "salary" && (
+        {advance.kind !== "travel" && (
           <Field label={advance.installments > 1 ? "İlk kesinti ayı" : "Kesinti ayı"}>
             {(p) => (
               <Input
