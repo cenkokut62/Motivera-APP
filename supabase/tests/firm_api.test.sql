@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(12);
+select plan(13);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000052a0', 'fa-owner-a@example.invalid'),
@@ -80,6 +80,11 @@ select set_config('motivera.hash', encode(extensions.digest(public.create_api_ke
 set local role service_role;
 select is(jsonb_typeof(public.api_read(current_setting('motivera.hash'), 'departments', null, 10) -> 'data'), 'array', 'departments are read');
 select is(jsonb_typeof(public.api_read(current_setting('motivera.hash'), 'leave', null, 10) -> 'data'), 'array', 'leave is read');
+
+reset role;
+select is((select string_agg(action, ',' order by action) from public.audit_log
+  where table_name = 'api_keys' and tenant_id = current_setting('motivera.tenant')::uuid),
+  'insert,insert,update', 'creating and revoking are audited');
 
 select * from finish();
 rollback;

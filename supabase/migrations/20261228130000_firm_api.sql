@@ -76,7 +76,8 @@ create table private.api_keys (
 create index api_keys_tenant on private.api_keys (tenant_id);
 alter table private.api_keys enable row level security;
 revoke all on private.api_keys from anon, authenticated;
-create trigger audit_api_keys after insert or delete on private.api_keys
+-- Revoking is audited too; last_used_at is not.
+create trigger audit_api_keys after insert or delete or update of revoked_at on private.api_keys
   for each row execute function private.write_audit_log_redacted();
 
 create function private.create_api_key(p_tenant_id uuid, p_name text, p_scopes text[])

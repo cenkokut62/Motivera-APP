@@ -205,9 +205,9 @@ select cron.schedule('training-reminders', '20 6 * * *', 'select private.run_tra
 
 ------------------------------------------------------------------------------ export and anonymisation
 select pg_temp.patch('private.export_tenant_data(uuid, boolean)', $a$    'positions', (select$a$,
-  $b$    'training_records', (select jsonb_agg(jsonb_build_object('employee_no', e.employee_no, 'training', t.name,
+  $b$    'training_records', (select jsonb_agg(jsonb_build_object('employee_no', e.employee_no, 'training', tr.name,
         'completed_on', x.completed_on, 'expires_on', x.expires_on) order by x.completed_on)
-      from public.training_records x join public.trainings t on t.id = x.training_id
+      from public.training_records x join public.trainings tr on tr.id = x.training_id
       join public.employees e on e.id = x.employee_id where x.tenant_id = p_tenant_id),
     'positions', (select$b$);
 

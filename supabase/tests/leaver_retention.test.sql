@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(9);
+select plan(11);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000046a0', 'rt-owner-a@example.invalid'),
@@ -57,6 +57,13 @@ select set_config('motivera.tenant', pg_temp.tid('rt-test-a')::text, true),
 insert into public.leave_entries (tenant_id, employee_id, kind, days)
 select tenant_id, id, 'opening', 3 from public.employees where employee_no = 'ST' and tenant_id = pg_temp.tid('rt-test-a');
 
+insert into private.perf_periods (id, tenant_id, name, goal_weight)
+values ('60000000-0000-4000-a000-0000000046a1', pg_temp.tid('rt-test-a'), '2025', 100);
+insert into private.perf_participants (period_id, tenant_id, employee_id, manager_employee_id)
+values ('60000000-0000-4000-a000-0000000046a1', pg_temp.tid('rt-test-a'), pg_temp.emp('ST'), pg_temp.emp('MD'));
+insert into private.perf_reviews (tenant_id, period_id, employee_id, author_employee_id, kind, scores, comment)
+values (pg_temp.tid('rt-test-a'), '60000000-0000-4000-a000-0000000046a1', pg_temp.emp('ST'), pg_temp.emp('MD'), 'manager', '{}', 'yorum');
+
 set local role authenticated;
 select pg_temp.as_user('00000000-0000-4000-a000-0000000046a1');
 select throws_ok($$select public.retention_due(current_setting('motivera.tenant')::uuid)$$, '42501', null, 'only the owner lists');
@@ -72,6 +79,14 @@ select is((select first_name || ' ' || last_name from public.employees where id 
 select is((select count(*)::int from public.leave_entries where employee_id = current_setting('motivera.st')::uuid)
   + (select count(*)::int from public.employee_personal where employee_id = current_setting('motivera.st')::uuid), 0, 'no records stay');
 select is((select count(*)::int from auth.users where id = '00000000-0000-4000-a000-0000000046a3'), 0, 'the account goes');
+
+select is((select count(*)::int from private.perf_participants where employee_id = current_setting('motivera.st')::uuid)
+  + (select count(*)::int from private.perf_reviews where employee_id = current_setting('motivera.st')::uuid), 0, 'reviews go too');
+-- The cleanup above deletes by the first column of each key: it must be the person, never the firm.
+select is((select count(*)::int from pg_constraint c
+  join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1]
+  where c.contype = 'f' and c.confrelid = 'public.employees'::regclass and a.attname = 'tenant_id'), 0,
+  'every key to a card starts with the person');
 
 select * from finish();
 rollback;

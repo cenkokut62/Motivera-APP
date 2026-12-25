@@ -27,5 +27,18 @@ end
 $$;
 revoke all on function private.run_chat_unread(timestamptz) from public, anon, authenticated;
 
+-- The HQ system screen must understand an hour range: late after a day, which covers the night.
+create or replace function private.job_late(p_schedule text, p_last timestamptz, p_now timestamptz)
+returns boolean
+language sql immutable set search_path = ''
+as $$
+  select p_last < p_now - make_interval(mins => 15 + case
+    when p_schedule = '* * * * *' then 1
+    when p_schedule ~ '^\*/\d+ \* \* \* \*$' then substring(p_schedule from '^\*/(\d+)')::int
+    when p_schedule ~ '^\d+ \* \* \* \*$' then 60
+    when p_schedule ~ '^\d+ \d+(-\d+)? \* \* \*$' then 1440
+  end)
+$$;
+
 -- Working hours only (Türkiye is UTC+3): nobody is mailed about a chat at night.
 select cron.schedule('chat-unread-mail', '15 6-16 * * *', 'select private.run_chat_unread()');
