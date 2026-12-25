@@ -20,6 +20,7 @@ import {
   Layers,
   LayoutDashboard,
   LogOut,
+  UserRound,
   Mail,
   Megaphone,
   ShieldCheck,
@@ -34,6 +35,7 @@ import { Link, Outlet, useLocation, useNavigate } from "react-router";
 import { SupportContext, useSupport, useSupportState } from "@motivera/ui/support";
 import emblem from "../../../../brand/motivera-emblem.svg";
 import { Logo } from "../lib/logo";
+import { HqPhotos, PhotoInput } from "../lib/photos";
 import { FirmChangesContext, HqContext, type HqState, useFirmChanges, useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 import { HqSearch } from "./hq-search";
@@ -260,6 +262,8 @@ export function HqLayout() {
 
 function HqFrame({ onSignOut }: { onSignOut: () => void }) {
   const hq = useHq();
+  const photo = useRef<HTMLInputElement>(null);
+  const [photos, setPhotos] = useState(0);
   const location = useLocation();
   const waiting = useWaitingTickets();
   const visible = NAV.filter(
@@ -287,37 +291,46 @@ function HqFrame({ onSignOut }: { onSignOut: () => void }) {
 
   return (
     <TooltipProvider>
-      <AppShell
-        brand={<Logo className="h-7 w-auto" />}
-        mark={<img src={emblem} alt="Motivera" className="size-8" />}
-        workspace={{ name: "Motivera HQ", detail: "hq.motivera.app" }}
-        items={items}
-        groupIcons={GROUP_ICONS}
-        activeKey={here?.to}
-        path={location.pathname}
-        user={{
-          id: hq.userId,
-          name,
-          email: hq.email,
-          detail: "Motivera HQ",
-          menu: (
-            <DropdownMenuItem onSelect={onSignOut}>
-              <LogOut />
-              Çıkış yap
-            </DropdownMenuItem>
-          ),
-        }}
-        topbar={<Breadcrumb items={[here?.group ?? "Motivera HQ", here?.label ?? ""]} />}
-        search={<HqSearch hq={hq} pages={pages} />}
-        actions={
-          <>
-            {SUPPORT_KEYS.some((k) => hq.permissions.has(k)) && <SupportButton />}
-            <ThemeToggle />
-          </>
-        }
-      >
-        <Outlet />
-      </AppShell>
+      <HqPhotos version={photos}>
+        <PhotoInput input={photo} userId={hq.userId} onDone={() => setPhotos((n) => n + 1)} />
+        <AppShell
+          brand={<Logo className="h-7 w-auto" />}
+          mark={<img src={emblem} alt="Motivera" className="size-8" />}
+          workspace={{ name: "Motivera HQ", detail: "hq.motivera.app" }}
+          items={items}
+          groupIcons={GROUP_ICONS}
+          activeKey={here?.to}
+          path={location.pathname}
+          user={{
+            id: hq.userId,
+            name,
+            email: hq.email,
+            detail: "Motivera HQ",
+            menu: (
+              <>
+                <DropdownMenuItem onSelect={() => photo.current?.click()}>
+                  <UserRound />
+                  Fotoğraf yükle
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={onSignOut}>
+                  <LogOut />
+                  Çıkış yap
+                </DropdownMenuItem>
+              </>
+            ),
+          }}
+          topbar={<Breadcrumb items={[here?.group ?? "Motivera HQ", here?.label ?? ""]} />}
+          search={<HqSearch hq={hq} pages={pages} />}
+          actions={
+            <>
+              {SUPPORT_KEYS.some((k) => hq.permissions.has(k)) && <SupportButton />}
+              <ThemeToggle />
+            </>
+          }
+        >
+          <Outlet />
+        </AppShell>
+      </HqPhotos>
       <Toaster />
     </TooltipProvider>
   );

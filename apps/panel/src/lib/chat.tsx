@@ -185,6 +185,12 @@ const signed = new Map<string, { url: string; until: number }>();
 export function useSignedUrls(bucket: string, paths: (string | null | undefined)[]) {
   const key = [...new Set(paths.filter(Boolean))].sort().join("|");
   const [, redraw] = useState(0);
+  // Links last an hour: a tab left open asks again before they run out.
+  const [again, setAgain] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setAgain((n) => n + 1), 10 * 60_000);
+    return () => clearInterval(timer);
+  }, []);
   useEffect(() => {
     const now = Date.now();
     const missing = key
@@ -204,7 +210,7 @@ export function useSignedUrls(bucket: string, paths: (string | null | undefined)
     return () => {
       live = false;
     };
-  }, [bucket, key]);
+  }, [bucket, key, again]);
   return (path: string | null | undefined) =>
     path ? signed.get(`${bucket}/${path}`)?.url : undefined;
 }

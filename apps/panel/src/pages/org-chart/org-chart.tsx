@@ -1,5 +1,6 @@
 import {
   Avatar,
+  AvatarStack,
   Button,
   Select,
   SelectContent,
@@ -255,7 +256,11 @@ function PositionNode({ data, selected }: NodeProps<ChartNode>) {
     >
       <Handle type="target" position={Side.Top} id="in" className={handle} />
       <Handle type="target" position={Side.Left} id="rail-in" className="org-handle !invisible" />
-      {only && <Avatar name={only.name} id={only.id} size={30} />}
+      {only ? (
+        <Avatar name={only.name} id={only.id} size={30} />
+      ) : (
+        <AvatarStack people={people} max={2} size={26} />
+      )}
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm leading-5 font-medium">{p.name}</p>
         <p

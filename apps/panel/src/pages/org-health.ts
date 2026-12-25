@@ -118,3 +118,47 @@ export function orgIssues(data: OrgData, organizationId: string): OrgIssue[] {
       })),
   ];
 }
+
+/**
+ * Who a new position of a department probably reports to: its manager's position, else its only top position,
+ * the same for the departments above, else the company's only top position. Two candidates: no guess.
+ * Only used for new positions; existing reporting lines are never changed.
+ */
+export function leadPosition(data: OrgData, departmentId: string): Position | undefined {
+  const byId = new Map(data.positions.map((p) => [p.id, p]));
+  const topsOf = (ids: Set<string>) =>
+    data.positions.filter(
+      (p) =>
+        ids.has(p.department_id) &&
+        !(p.parent_position_id && ids.has(byId.get(p.parent_position_id)?.department_id ?? "")),
+    );
+  const seen = new Set<string>();
+  let d = data.departments.find((x) => x.id === departmentId);
+  const company = d?.organization_id;
+  while (d && !seen.has(d.id)) {
+    seen.add(d.id);
+    const head = data.people.find((p) => p.id === d!.manager_employee_id);
+    const lead = head && byId.get(head.position_id);
+    if (lead) return lead;
+    const tops = topsOf(new Set([d.id]));
+    if (tops.length === 1) return tops[0];
+    if (tops.length > 1) return undefined;
+    const above: string | null | undefined = d.parent_department_id;
+    d = data.departments.find((x) => x.id === above);
+  }
+  const all = topsOf(
+    new Set(data.departments.filter((x) => x.organization_id === company).map((x) => x.id)),
+  );
+  return all.length === 1 ? all[0] : undefined;
+}
+
+/** The positions above one, nearest first. */
+export function positionsAbove(positions: Position[], id: string): Set<string> {
+  const above = new Set<string>();
+  let at = positions.find((p) => p.id === id)?.parent_position_id;
+  while (at && !above.has(at)) {
+    above.add(at);
+    at = positions.find((p) => p.id === at)?.parent_position_id;
+  }
+  return above;
+}

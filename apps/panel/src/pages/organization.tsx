@@ -1,7 +1,5 @@
 import {
   Alert,
-  Avatar,
-  Badge,
   Block,
   Button,
   DropdownMenu,
@@ -11,7 +9,6 @@ import {
   DropdownMenuTrigger,
   EmptyState,
   IconTile,
-  Input,
   OverviewSkeleton,
   Page,
   Row,
@@ -31,19 +28,17 @@ import {
   PencilLine,
   Plus,
   Route,
-  Search,
   Trash2,
   Upload,
   UserRound,
-  UsersRound,
 } from "@motivera/ui/icons";
 import { Building2 } from "lucide-react";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { type PanelState, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { CardListsDialog } from "./card-lists";
+import { OrgBuilder } from "./org-builder";
 import { DepartmentTree } from "./org-chart/department-tree";
-import { staffing } from "./org-chart/layout";
 import { OrgChart } from "./org-chart/org-chart";
 import {
   DepartmentsDialog,
@@ -54,7 +49,6 @@ import {
   RemoveDialog,
 } from "./org-dialogs";
 import { OrgGaps } from "./org-gaps";
-import { managerLabel } from "./org-health";
 import { OrgImportDialog } from "./org-import-dialog";
 import { OrgPanel, RowMenu, type Selected } from "./org-panel";
 
@@ -229,11 +223,19 @@ export function OrganizationView({
   const [orgId, setOrgId] = useState<string | null>(null);
   const [naming, setNaming] = useState<NameEdit | null>(null);
   const [selected, setSelected] = useState<Selected>(null);
-  const [tab, setTab] = useState("departments");
+  const [tab, setTab] = useState("build");
   const [addingPosition, setAddingPosition] = useState<{ departmentId: string } | null>(null);
   const [removing, setRemoving] = useState<Removal | null>(null);
   const [addingDepartments, setAddingDepartments] = useState<{ parentId: string } | null>(null);
   const [listsOpen, setListsOpen] = useState(false);
+  // The side panel takes room only when it has something to say.
+  const [gaps, setGaps] = useState(false);
+  const side = useRef<HTMLDivElement>(null);
+  // On a narrow screen the panel is below the whole list: bring it into sight.
+  useEffect(() => {
+    if ((selected || gaps) && !window.matchMedia("(min-width: 1024px)").matches)
+      side.current?.scrollIntoView({ block: "start" });
+  }, [selected, gaps]);
   const [importOpen, setImportOpen] = useState(false);
 
   const orgs = data?.organizations ?? [];
@@ -384,14 +386,14 @@ export function OrganizationView({
               onRemove={setRemoving}
             />
             <TabsList className="w-fit max-w-full">
+              <TabsTrigger value="build" icon={<PencilLine />}>
+                Kur
+              </TabsTrigger>
               <TabsTrigger value="departments" icon={<Layers />}>
-                Departmanlar
+                Şema
               </TabsTrigger>
               <TabsTrigger value="positions" icon={<Route />}>
-                Görevler
-              </TabsTrigger>
-              <TabsTrigger value="list" icon={<List />}>
-                Liste
+                Kim kime bağlı
               </TabsTrigger>
               <TabsTrigger value="locations" icon={<MapPin />}>
                 Lokasyonlar
@@ -404,15 +406,32 @@ export function OrganizationView({
                   organizationId={org.id}
                   onOpen={() => {
                     setSelected(null);
-                    document.getElementById("yapi-ayarlari")?.scrollIntoView({ block: "nearest" });
+                    setGaps((open) => !open || selected !== null);
                   }}
                 />
               </div>
             )}
           </div>
           {/* Another company is another chart: nothing of the first one stays. */}
-          <div key={org.id} className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
+          <div
+            key={org.id}
+            className={cn(
+              "mt-4 grid gap-4",
+              (selected || gaps) && "lg:grid-cols-[minmax(0,1fr)_24rem]",
+            )}
+          >
             <div className="min-w-0">
+              <TabsContent value="build" className="mt-0">
+                <OrgBuilder
+                  data={data}
+                  company={org}
+                  canEdit={canEdit}
+                  onSelect={setSelected}
+                  onSaved={panel.refresh}
+                  onName={setNaming}
+                  onRemove={setRemoving}
+                />
+              </TabsContent>
               <TabsContent value="departments" className="mt-0">
                 <DepartmentTree
                   data={data}
@@ -444,17 +463,6 @@ export function OrganizationView({
                   onSaved={panel.refresh}
                 />
               </TabsContent>
-              <TabsContent value="list" className="mt-0">
-                <Departments
-                  data={data}
-                  departments={departments}
-                  canEdit={canEdit}
-                  onSelect={setSelected}
-                  onAddPosition={(departmentId) => setAddingPosition({ departmentId })}
-                  onName={setNaming}
-                  onRemove={setRemoving}
-                />
-              </TabsContent>
               <TabsContent value="locations" className="mt-0">
                 <Locations
                   data={data}
@@ -466,18 +474,36 @@ export function OrganizationView({
                 />
               </TabsContent>
             </div>
-            <OrgPanel
-              data={data}
-              company={org}
-              canEdit={canEdit}
-              selected={selected}
-              onSelect={setSelected}
-              onSaved={panel.refresh}
-              onAddDepartment={(parentId) => setAddingDepartments({ parentId })}
-              onAddPosition={(departmentId) => setAddingPosition({ departmentId })}
-              onName={setNaming}
-              onRemove={setRemoving}
-            />
+            {(selected || gaps) && (
+              <div
+                ref={side}
+                className="flex min-w-0 scroll-mt-20 flex-col gap-2 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto"
+              >
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="self-end"
+                  onClick={() => {
+                    setSelected(null);
+                    setGaps(false);
+                  }}
+                >
+                  Kapat
+                </Button>
+                <OrgPanel
+                  data={data}
+                  company={org}
+                  canEdit={canEdit}
+                  selected={selected}
+                  onSelect={setSelected}
+                  onSaved={panel.refresh}
+                  onAddDepartment={(parentId) => setAddingDepartments({ parentId })}
+                  onAddPosition={(departmentId) => setAddingPosition({ departmentId })}
+                  onName={setNaming}
+                  onRemove={setRemoving}
+                />
+              </div>
+            )}
           </div>
         </Tabs>
       )}
@@ -629,225 +655,6 @@ function CompanyMenu({
         )}
       </DropdownMenuContent>
     </DropdownMenu>
-  );
-}
-
-const fold = (s: string) => s.toLocaleLowerCase("tr-TR");
-
-/** Every department as a card with its positions; one search looks through all of them. */
-function Departments({
-  data,
-  departments,
-  canEdit,
-  onSelect,
-  onAddPosition,
-  onName,
-  onRemove,
-}: {
-  data: OrgData;
-  departments: OrgData["departments"];
-  canEdit: boolean;
-  onSelect: (s: Selected) => void;
-  onAddPosition: (departmentId: string) => void;
-  onName: (e: NameEdit) => void;
-  onRemove: (r: Removal) => void;
-}) {
-  const [query, setQuery] = useState("");
-  const q = fold(query.trim());
-  const people = useMemo(() => {
-    const map = new Map<string, OrgPerson[]>();
-    for (const p of data.people) map.set(p.position_id, [...(map.get(p.position_id) ?? []), p]);
-    return map;
-  }, [data]);
-  const shown = departments
-    .map((d) => ({
-      d,
-      positions: data.positions.filter(
-        (p) =>
-          p.department_id === d.id &&
-          (!q ||
-            fold(d.name).includes(q) ||
-            fold(p.name).includes(q) ||
-            people.get(p.id)?.some((x) => fold(x.name).includes(q))),
-      ),
-    }))
-    .filter(({ d, positions }) => !q || positions.length > 0 || fold(d.name).includes(q));
-
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="relative max-w-sm">
-        <Search
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-foreground-muted"
-        />
-        <Input
-          type="search"
-          aria-label="Kişi, görev veya departman ara"
-          placeholder="Kişi, görev veya departman ara"
-          className="pl-9"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-      </div>
-      {shown.length === 0 && (
-        <div className="framed py-6">
-          <EmptyState
-            illustration="search"
-            title="Sonuç yok"
-            description="Yazımı kontrol edin ya da daha kısa bir arama deneyin."
-          />
-        </div>
-      )}
-      <div className="grid items-start gap-4">
-        {shown.map(({ d, positions }) => {
-          const head = data.people.find((p) => p.id === d.manager_employee_id);
-          const parent = departments.find((x) => x.id === d.parent_department_id);
-          const teams = data.teams.filter((t) => t.department_id === d.id);
-          const groups = [
-            { team: undefined, list: positions.filter((p) => !p.team_id) },
-            ...teams.map((t) => ({ team: t, list: positions.filter((p) => p.team_id === t.id) })),
-          ].filter((g) => g.list.length > 0 || (g.team && !q));
-          return (
-            <Block
-              key={d.id}
-              title={d.name}
-              icon={Layers}
-              note={[
-                parent && `${parent.name} altında`,
-                head ? `Müdürü ${head.name}` : data.filled && "Müdürü henüz seçilmedi",
-              ]
-                .filter(Boolean)
-                .join(", ")}
-              action={
-                canEdit && (
-                  <>
-                    <Button variant="secondary" size="sm" onClick={() => onAddPosition(d.id)}>
-                      <Plus />
-                      Pozisyon
-                    </Button>
-                    <RowMenu
-                      label={d.name}
-                      onEdit={() => onSelect({ kind: "department", id: d.id })}
-                      onDelete={() => onRemove({ kind: "department", id: d.id, name: d.name })}
-                    >
-                      <DropdownMenuItem
-                        onSelect={() => onName({ kind: "team", parentId: d.id, name: "" })}
-                      >
-                        <UsersRound />
-                        Ekip ekle
-                      </DropdownMenuItem>
-                    </RowMenu>
-                  </>
-                )
-              }
-            >
-              {groups.length === 0 && (
-                <p className="px-2.5 py-3 text-sm text-foreground-muted">Henüz pozisyon yok.</p>
-              )}
-              {groups.map(({ team, list }) => (
-                <div key={team?.id ?? "none"}>
-                  {team && (
-                    <div className="flex items-center justify-between gap-2 px-2.5 pt-3 pb-1">
-                      <h3 className="text-[0.8125rem] font-medium text-foreground-muted">
-                        {team.name} ekibi
-                      </h3>
-                      {canEdit && (
-                        <RowMenu
-                          label={`${team.name} ekibi`}
-                          onEdit={() => onName({ kind: "team", id: team.id, name: team.name })}
-                          onDelete={() => onRemove({ kind: "team", id: team.id, name: team.name })}
-                        />
-                      )}
-                    </div>
-                  )}
-                  {list.length === 0 ? (
-                    <p className="px-2.5 pb-3 text-sm text-foreground-muted">
-                      Bu ekipte pozisyon yok.
-                    </p>
-                  ) : (
-                    <Rows>
-                      {list.map((p) => (
-                        <PositionRow
-                          key={p.id}
-                          data={data}
-                          position={p}
-                          people={people.get(p.id) ?? []}
-                          menu={
-                            canEdit && (
-                              <RowMenu
-                                label={p.name}
-                                onEdit={() => onSelect({ kind: "position", id: p.id })}
-                                onDelete={() =>
-                                  onRemove({ kind: "position", id: p.id, name: p.name })
-                                }
-                              />
-                            )
-                          }
-                        />
-                      ))}
-                    </Rows>
-                  )}
-                </div>
-              ))}
-            </Block>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function PositionRow({
-  data,
-  position: p,
-  people,
-  menu,
-}: {
-  data: OrgData;
-  position: Position;
-  people: OrgPerson[];
-  menu: ReactNode;
-}) {
-  const manager = data.positions.find((x) => x.id === p.parent_position_id);
-  const location = data.locations.find((l) => l.id === p.location_id);
-  const staff = staffing(p.headcount, data.filled ? (data.filled[p.id] ?? 0) : null);
-  return (
-    <Row
-      lead={<IconTile icon={UserRound} />}
-      title={p.name}
-      detail={
-        <>
-          {manager ? `${managerLabel(data, manager)} yönetiminde` : "En üstte, kimseye bağlı değil"}
-          {location && `, ${location.name}`}
-        </>
-      }
-    >
-      <People people={people} />
-      {staff.text && <Badge tone={staff.over ? "warning" : "neutral"}>{staff.text}</Badge>}
-      {menu}
-    </Row>
-  );
-}
-
-/** Up to three faces, then a count; the names are read out in full. */
-function People({ people }: { people: OrgPerson[] }) {
-  if (!people.length) return null;
-  const names = people.slice(0, 10).map((p) => p.name);
-  const text = names.join(", ") + (people.length > 10 ? ` ve ${people.length - 10} kişi daha` : "");
-  return (
-    <span className="flex items-center" title={text}>
-      <span className="sr-only">{text}</span>
-      {people.slice(0, 3).map((p, i) => (
-        <span key={p.id} aria-hidden className={cn("flex", i > 0 && "-ml-2")}>
-          <Avatar name={p.name} id={p.id} size={26} />
-        </span>
-      ))}
-      {people.length > 3 && (
-        <span aria-hidden className="ml-1 text-xs text-foreground-muted tabular-nums">
-          +{people.length - 3}
-        </span>
-      )}
-    </span>
   );
 }
 
