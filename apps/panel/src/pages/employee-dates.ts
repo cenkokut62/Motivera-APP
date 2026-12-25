@@ -46,7 +46,9 @@ export function cardDates(form: Form, today: string): CardDate[] {
   const add = (label: string, on: string, tab: string, renews?: boolean) =>
     on && dates.push({ label, on, tab, renews });
   add("Deneme süresi bitiyor", form.probation_end_date, "istihdam");
-  add("Sözleşme bitişi", form.contract_end_date, "istihdam", true);
+  // The old end date stays on the card when the contract becomes an open-ended one.
+  if (form.contract_type === "fixed_term")
+    add("Sözleşme bitişi", form.contract_end_date, "istihdam", true);
   add("Ehliyet geçerliliği", form.licence_expiry_date, "yasal", true);
   if (form.birth_date) add("Doğum günü", nextYearly(form.birth_date, today), "kisisel");
   if (form.hire_date && form.hire_date < today) {

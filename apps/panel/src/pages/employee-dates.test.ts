@@ -28,6 +28,7 @@ it("lists the next 90 days, and past dates only when they must be renewed", () =
       ...cardDates(
         form({
           probation_end_date: "2026-12-01",
+          contract_type: "fixed_term",
           contract_end_date: "2026-12-20",
           licence_expiry_date: "2031-05-17",
           birth_date: "1996-02-29",
@@ -45,6 +46,12 @@ it("lists the next 90 days, and past dates only when they must be renewed", () =
     ["İşe girişinin 3. yılı", "2027-01-08", 14],
     ["Doğum günü", "2027-02-28", 65],
   ]);
+});
+
+it("ignores the end date of a contract that is no longer fixed-term", () => {
+  expect(
+    cardDates(form({ contract_type: "indefinite", contract_end_date: "2026-01-31" }), today),
+  ).toEqual([]);
 });
 
 it("has no anniversary on the first day", () => {

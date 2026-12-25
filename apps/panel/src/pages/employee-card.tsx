@@ -802,7 +802,7 @@ export function EmployeeCardView({
     panel.refresh();
   }
 
-  const avatarSrc = photo?.url ?? (isNew ? undefined : data.avatarUrl);
+  const avatarSrc = isNew ? photo?.url : data.avatarUrl;
   const hasPhoto = Boolean(photo || employee?.avatar_path);
   const canPhoto = isNew || can("employees.edit");
   const last = current === groups.length;
@@ -1023,8 +1023,11 @@ export function EmployeeCardView({
                         ref={(el) => {
                           if (!el || focusKey.current !== x.key) return;
                           focusKey.current = null;
-                          focusWhenShown(() =>
-                            el.querySelector<HTMLElement>("input, textarea, select, button"),
+                          focusWhenShown(
+                            () =>
+                              // A phone field starts with its country button: the number comes first.
+                              el.querySelector<HTMLElement>("input, textarea") ??
+                              el.querySelector<HTMLElement>("button"),
                           );
                         }}
                       >
@@ -1338,6 +1341,8 @@ export function EmployeeCardView({
               </TabsList>
               <TabsContent value={OVERVIEW_TAB}>
                 <EmployeeOverview
+                  // Links lead from card to card: the last person's figures must not stay.
+                  key={employee.id}
                   panel={panel}
                   ctx={{ form: saved, data, isNew }}
                   show={{

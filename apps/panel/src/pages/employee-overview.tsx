@@ -9,6 +9,7 @@ import {
   IconTile,
   Row,
   Rows,
+  cn,
   figureLinkClass,
 } from "@motivera/ui";
 import { CalendarClock, CalendarDays, Clock, ClipboardList, UsersRound } from "@motivera/ui/icons";
@@ -43,10 +44,13 @@ export interface OverviewShows {
 
 async function load(id: string, show: OverviewShows): Promise<OverviewData> {
   let failed = false;
-  /** One refused or failed list does not hide the others. */
-  async function get<T>(q: PromiseLike<{ data: unknown; error: unknown }>): Promise<T[]> {
+  /** A failed list is left out (null), never shown as "none"; the others still come. */
+  async function get<T>(q: PromiseLike<{ data: unknown; error: unknown }>): Promise<T[] | null> {
     const { data, error } = await q;
-    if (error) failed = true;
+    if (error) {
+      failed = true;
+      return null;
+    }
     return (data as T[] | null) ?? [];
   }
   const off = Promise.resolve(null);
@@ -82,8 +86,8 @@ async function load(id: string, show: OverviewShows): Promise<OverviewData> {
     assets,
     runs,
     documents,
-    certificates,
-    reports: reports.map((r) => r.employee_id),
+    certificates: certificates ?? [],
+    reports: (reports ?? []).map((r) => r.employee_id),
     failed,
   };
 }
@@ -217,125 +221,144 @@ export function EmployeeOverview({
     </button>
   );
 
+  const hasFigures = Boolean((!left && form.hire_date) || more?.leave || openAssets || openRuns);
+  const hasMain = !left || missing.length > 0;
+
   return (
     <div className="flex flex-col gap-4">
       {more?.failed && (
         <Alert tone="info">Bilgilerin bir kısmı alınamadı. Sayfayı yenileyin.</Alert>
       )}
-      <Figures>
-        {!left && form.hire_date && (
-          <Figure
-            icon={Clock}
-            label={tabLink("istihdam", "Kıdem")}
-            value={seniority(form.hire_date, today) || "Başlamadı"}
-            note={`İşe giriş ${dateFmt.format(new Date(`${form.hire_date}T00:00:00`))}`}
-          />
-        )}
-        {more?.leave && (
-          <Figure
-            icon={CalendarDays}
-            label={tabLink("izin", "Kalan izin")}
-            value={`${fmtDays(more.leave.balance)} gün`}
-            note={`${fmtDays(more.leave.used)} gün kullanıldı`}
-          />
-        )}
-        {openAssets && (
-          <Figure
-            icon={MODULE_ICONS.zimmet}
-            label={tabLink("zimmet", "Zimmet")}
-            value={openAssets.length}
-            note={
-              waiting
-                ? `${waiting} teslim onayı bekliyor`
-                : openAssets.length
-                  ? "Hepsi teslim alındı"
-                  : "Üzerinde eşya yok"
-            }
-          />
-        )}
-        {openRuns && (
-          <Figure
-            icon={MODULE_ICONS.surecler}
-            tone={late ? "warning" : "accent"}
-            label={tabLink("surecler", "Açık görev")}
-            value={tasks}
-            note={late ? `${late} görev gecikti` : tasks ? "Zamanında ilerliyor" : "Açık görev yok"}
-          />
-        )}
-      </Figures>
-      <div className="grid items-start gap-4 xl:grid-cols-[3fr_2fr]">
-        <div className="flex min-w-0 flex-col gap-4">
-          {!left && (
-            <Block
-              title="Yaklaşan tarihler"
-              icon={CalendarClock}
-              note="Önümüzdeki 90 gün ve süresi geçenler"
-            >
-              {dates.length ? (
-                <Rows>
-                  {dates.map((d) => (
-                    <Row
-                      key={`${d.label}${d.on}`}
-                      lead={
-                        <IconTile
-                          icon={CalendarDays}
-                          tone={
-                            d.days < 0 ? "danger" : d.renews && d.days <= 30 ? "warning" : "neutral"
-                          }
-                        />
-                      }
-                      title={
-                        <button
-                          type="button"
-                          onClick={() => onOpen(d.tab)}
-                          className="rounded-sm text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                          {d.label}
-                        </button>
-                      }
-                      detail={dateFmt.format(new Date(`${d.on}T00:00:00`))}
-                    >
-                      <Badge
-                        tone={
-                          d.days < 0 ? "danger" : d.renews && d.days <= 30 ? "warning" : undefined
+      {hasFigures && (
+        <Figures>
+          {!left && form.hire_date && (
+            <Figure
+              icon={Clock}
+              label={tabLink("istihdam", "Kıdem")}
+              value={seniority(form.hire_date, today) || "Başlamadı"}
+              note={`İşe giriş ${dateFmt.format(new Date(`${form.hire_date}T00:00:00`))}`}
+            />
+          )}
+          {more?.leave && (
+            <Figure
+              icon={CalendarDays}
+              label={tabLink("izin", "Kalan izin")}
+              value={`${fmtDays(more.leave.balance)} gün`}
+              note={`${fmtDays(more.leave.used)} gün kullanıldı`}
+            />
+          )}
+          {openAssets && (
+            <Figure
+              icon={MODULE_ICONS.zimmet}
+              label={tabLink("zimmet", "Zimmet")}
+              value={openAssets.length}
+              note={
+                waiting
+                  ? `${waiting} teslim onayı bekliyor`
+                  : openAssets.length
+                    ? "Hepsi teslim alındı"
+                    : "Üzerinde eşya yok"
+              }
+            />
+          )}
+          {openRuns && (
+            <Figure
+              icon={MODULE_ICONS.surecler}
+              tone={late ? "warning" : "accent"}
+              label={tabLink("surecler", "Açık görev")}
+              value={tasks}
+              note={
+                late ? `${late} görev gecikti` : tasks ? "Zamanında ilerliyor" : "Açık görev yok"
+              }
+            />
+          )}
+        </Figures>
+      )}
+      <div className={cn("grid items-start gap-4", hasMain && "xl:grid-cols-[3fr_2fr]")}>
+        {hasMain && (
+          <div className="flex min-w-0 flex-col gap-4">
+            {!left && (
+              <Block
+                title="Yaklaşan tarihler"
+                icon={CalendarClock}
+                note="Önümüzdeki 90 gün ve süresi geçenler"
+              >
+                {dates.length ? (
+                  <Rows>
+                    {dates.map((d) => (
+                      <Row
+                        key={`${d.label}${d.on}`}
+                        lead={
+                          <IconTile
+                            icon={CalendarDays}
+                            tone={
+                              d.days < 0
+                                ? "danger"
+                                : d.renews && d.days <= 30
+                                  ? "warning"
+                                  : "neutral"
+                            }
+                          />
                         }
+                        title={
+                          <button
+                            type="button"
+                            onClick={() => onOpen(d.tab)}
+                            className="rounded-sm text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            {d.label}
+                          </button>
+                        }
+                        detail={dateFmt.format(new Date(`${d.on}T00:00:00`))}
                       >
-                        {when(d.days)}
-                      </Badge>
-                    </Row>
+                        <Badge
+                          tone={
+                            d.days < 0 ? "danger" : d.renews && d.days <= 30 ? "warning" : undefined
+                          }
+                        >
+                          {when(d.days)}
+                        </Badge>
+                      </Row>
+                    ))}
+                  </Rows>
+                ) : !more ? (
+                  <p className="p-3 text-sm text-foreground-muted">Yükleniyor…</p>
+                ) : more.failed ? (
+                  <p className="p-3 text-sm text-foreground-muted">
+                    Kartta yaklaşan tarih yok; belge ve sertifika tarihleri alınamadı.
+                  </p>
+                ) : (
+                  <EmptyState
+                    illustration="day"
+                    title="Yaklaşan tarih yok"
+                    description="Sözleşme, ehliyet, belge ve sertifika bitişleri burada görünür."
+                  />
+                )}
+              </Block>
+            )}
+            {missing.length > 0 && (
+              <Block
+                title="Eksik bilgiler"
+                icon={ClipboardList}
+                note={`${wanted.length} temel bilgiden ${wanted.length - missing.length} tanesi dolu`}
+              >
+                <ul className="flex flex-wrap gap-2 p-3">
+                  {missing.map(([k, tab, label]) => (
+                    <li key={k}>
+                      <button
+                        type="button"
+                        onClick={() => onOpen(tab, k)}
+                        className="h-9 rounded-control border border-dashed border-border-strong bg-background px-3 text-sm transition-colors duration-(--duration-micro) hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {label} ekle
+                      </button>
+                    </li>
                   ))}
-                </Rows>
-              ) : (
-                <EmptyState
-                  illustration="day"
-                  title="Yaklaşan tarih yok"
-                  description="Sözleşme, ehliyet, belge ve sertifika bitişleri burada görünür."
-                />
-              )}
-            </Block>
-          )}
-          {missing.length > 0 && (
-            <Block
-              title="Eksik bilgiler"
-              icon={ClipboardList}
-              note={`${wanted.length} temel bilgiden ${wanted.length - missing.length} tanesi dolu`}
-            >
-              <ul className="flex flex-wrap gap-2 p-3">
-                {missing.map(([k, tab, label]) => (
-                  <li key={k}>
-                    <button
-                      type="button"
-                      onClick={() => onOpen(tab, k)}
-                      className="h-9 rounded-control border border-dashed border-border-strong bg-background px-3 text-sm transition-colors duration-(--duration-micro) hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      {label} ekle
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </Block>
-          )}
-        </div>
+                </ul>
+              </Block>
+            )}
+          </div>
+        )}
         <Block title="Görevi ve ekibi" icon={UsersRound} bodyClassName="p-4 sm:p-5">
           <dl className="flex flex-col gap-3.5 text-sm">
             <Line label="Pozisyon">{position?.name}</Line>
