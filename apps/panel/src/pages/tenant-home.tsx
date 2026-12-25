@@ -545,7 +545,7 @@ export function PanelLayout() {
       const moved = error ? undefined : await movedPath(from);
       if (moved) return navigate(moved, { replace: true });
       const failed = moved === undefined;
-      if (!failed) await supabase.auth.signOut();
+      if (!failed) await supabase.auth.signOut({ scope: "local" });
       return navigate("/", {
         replace: true,
         state: failed ? { from } : { notice: "Bu firmanın paneline giriş yetkiniz yok." },
@@ -594,7 +594,7 @@ export function PanelLayout() {
   useAccessChanges(panel?.tenantId, load);
 
   async function signOut() {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
     navigate("/", { replace: true, state: { notice: "Çıkış yaptınız." } });
   }
 

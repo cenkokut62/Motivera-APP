@@ -94,7 +94,6 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
    - Firma panelinde iki adımlı doğrulama (2026-12-25) gerçek bir hesap ve doğrulama uygulamasıyla denenmedi; örnek veriyle ve veritabanı testleriyle denendi.
    - Açık oturum listesi (2026-12-25) gerçek hesapla iki cihazdan denenmedi. Kapatılan cihazın erişim anahtarı süresi dolana kadar geçerli (Supabase ayarı okunmadı, varsayılan bir saat). Oturum süresi sınırı Supabase Pro ister.
    - HQ güvenlik ekranı (2026-12-25) canlıda gerçek engel ve uyarı e-postasıyla denenmedi. IP ve telefon engeli yalnızca BFF yollarını kapatır.
-   - IP adresi Hostinger proxy başlığından okunuyor; başlığın sahtelenebildiği görüldü, ölçülüp düzeltilecek (hız sınırları ve IP engeli buna bağlı).
    - HQ kişisinin kaybolan doğrulama cihazını ekrandan sıfırlama (bugün yalnızca sunucudan).
    - Bakımı yapılan geçici e-posta listesi (açık karar 11).
 3. **Akış motorunun eksikleri** (§8.1, §8.2):

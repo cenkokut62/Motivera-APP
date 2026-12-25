@@ -428,6 +428,8 @@ Mobilde kod adımı yoktur. Kişinin web panelinde doğrulama uygulaması varsa 
 | `end_session` | `p_session_id` | Başka bir oturumunu kapatır; `true` / `false`. Kendi oturumunu kapatmaz, onun için çıkış yapılır. |
 | `end_other_sessions` | yok | Bu oturum dışındakilerin hepsini kapatır, kapatılan sayıyı döner. |
 
+Çıkışta `signOut({ scope: "local" })` kullanılır: yalnızca o cihazın oturumu kapanır (karar 2026-12-25; varsayılan kapsam hepsini kapatır).
+
 Kapatılan cihazda oturum yenileme hata verir; uygulama giriş ekranına döner. `register_push_token` her açılışta çağrılmalı: anahtar oturuma bağlanır, kapatılan oturumun anahtarına bildirim gitmez.
 
 ## Güvenlik engeli (2026-12-25)
