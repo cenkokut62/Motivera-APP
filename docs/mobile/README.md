@@ -283,6 +283,10 @@ Akış bir kişiye görev verebilir ya da bilgi isteyebilir. **Mobil ekran henü
 
 Akış bir PDF üretince çalışanın `employee_documents` listesine `kind: "Belge"` satırı eklenir ve mevcut yolla (`documents` alanı, `createSignedUrl`) açılır. `created_by` boştur. Yeni uç ya da bildirim türü yok; zorunlu mobil iş yok. Webhook adımının mobil sözleşmeye etkisi yoktur.
 
+### Devamsızlık (2026-12-25)
+
+İK'nın elle işlediği kayıtlar `absences` tablosundadır: `id`, `employee_id`, `kind` (`no_show` gelmedi, `late` geç geldi, `left_early` erken çıktı), `on_date`, `ends_on`. Kişi yalnızca kendi kayıtlarını okur, yazma yoktur. Ekran zorunlu değildir. Geriye uyumlu.
+
 ### Yıllık izin bakiyesi
 
 `rpc('employee_leave', { p_employee_id })` kişinin izin durumunu tek satır döner (kendi kartı ya da `employees.leave.view` yetkisi; aksi `42501`): `balance` (kalan gün), `accrued` (hak edilen), `adjusted` (başlangıç ve düzeltmeler), `used` (kullanılan), `annual_days` (bir sonraki yıl dönümünde kazanılacak gün), `next_accrual_on`, `hire_date`. Gün sayıları ondalıklı olabilir (yarım gün: 0,5). `hire_date` boşsa hakediş hesaplanmaz, `accrued` 0 gelir; uygulama "işe giriş tarihi girilmemiş" demeli. Hesap kuralı: karar dokümanı §10. İzin talebi `request_flows` içinde "Yıllık izin talebi" akışıyla gelir (firma şablonu kopyalayıp yayınladıysa): form alanları `tarih` (`date_range`, `{from, to}`), `sure` (`list`: `"Tam gün"` ya da `"Yarım gün"`) ve isteğe bağlı `aciklama`. Yarım gün tek bir tarih ister. Sunucu doğrular, kural ihlalinde talep reddedilir (`my_requests` → Reddedildi; nedeni `request_timeline` içindeki `rules_failed` olayının `violations` listesinde: "Kalan izin yeterli", "Seçilen tarihlerde iş günü var" gibi). Gün sayımı ve bakiye sunucudadır; mobil yalnızca önizleme için `employee_leave` bakiyesini gösterebilir. Onaylanınca `leave_entries` içine `used` satırı düşer ve `employee_leave.balance` azalır. Kayıt geçmişi için `leave_entries` okunur (yukarıdaki tablo).

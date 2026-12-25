@@ -150,9 +150,9 @@ async function fitLogo(file: File): Promise<Blob> {
   canvas.width = Math.max(1, Math.round(img.width * scale));
   canvas.height = Math.max(1, Math.round(img.height * scale));
   canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
-  // Browsers that cannot encode WebP (Safari) return PNG; the path follows the real type.
+  // PNG: the logo also travels inside e-mails, and some mail programs do not show WebP.
   return new Promise((ok, fail) =>
-    canvas.toBlob((b) => (b ? ok(b) : fail(new Error("encode"))), "image/webp", 0.92),
+    canvas.toBlob((b) => (b ? ok(b) : fail(new Error("encode"))), "image/png"),
   );
 }
 

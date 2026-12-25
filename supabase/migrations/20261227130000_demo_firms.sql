@@ -23,6 +23,11 @@ begin
   if not found then
     raise exception 'Firma bulunamadı ya da açık değil' using errcode = '22023';
   end if;
+  -- A paying firm is billed by its active people, so made-up ones must never be added to it.
+  if exists (select 1 from public.tenant_subscriptions where tenant_id = p_tenant_id)
+    or exists (select 1 from private.polar_subscriptions where tenant_id = p_tenant_id) then
+    raise exception 'Aboneliği olan firmaya örnek veri yüklenmez' using errcode = '22023';
+  end if;
   -- Never beside real records; the owner's own card is always there.
   if exists (select 1 from public.employees e join public.tenants t on t.id = e.tenant_id
       where e.tenant_id = p_tenant_id and e.user_id is distinct from t.owner_user_id)
@@ -117,8 +122,8 @@ begin
   end if;
   -- Ids of roles, people, fields or sub-flows mean nothing in another firm; webhook addresses stay private.
   if v::text ~* '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' or v::text like '%"webhook"%'
-    or v::text like '%custom.%' then
-    raise exception 'Bu akış role, kişiye, özel alana ya da web adresine bağlı; şablon olamaz' using errcode = '22023';
+    or v::text like '%custom.%' or v::text ~ '[^"@ ]+@[^"@ ]+\.[a-z]{2,}' or v::text ~ '\+[1-9][0-9]{7,14}' then
+    raise exception 'Bu akış role, kişiye, özel alana, web adresine, e-postaya ya da telefona bağlı; şablon olamaz' using errcode = '22023';
   end if;
   insert into public.flow_templates (key, name, summary, definition, sort)
   values (p_key, btrim(p_name), btrim(p_summary), v,

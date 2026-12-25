@@ -37,6 +37,13 @@ describe("mailer", () => {
     expect(logged).toHaveBeenCalledTimes(2);
   });
 
+  it("carries the firm's logo inside the mail", async () => {
+    const logo = { content: "aGk=", filename: "logo.png" };
+    const { body } = await send(async () => own, { logo });
+    expect(body.attachments).toEqual([{ ...logo, content_id: "firm-logo" }]);
+    expect(body.html).toContain('src="cid:firm-logo"');
+  });
+
   it("puts a finished page in place of the html part only", async () => {
     const { body } = await send(async () => own, { html: "<p>Tasarım</p>" });
     expect(body).toMatchObject({ html: "<p>Tasarım</p>", text: vars.loginUrl });

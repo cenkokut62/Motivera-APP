@@ -17,8 +17,12 @@ import { useCallback, useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 
-const KIND = { no_show: "Gelmedi", late: "Geç geldi", left_early: "Erken çıktı" } as const;
-type Kind = keyof typeof KIND;
+export const ABSENCE_KINDS = {
+  no_show: "Gelmedi",
+  late: "Geç geldi",
+  left_early: "Erken çıktı",
+} as const;
+type Kind = keyof typeof ABSENCE_KINDS;
 const dateFmt = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long" });
 const day = (v: string) => dateFmt.format(new Date(`${v}T00:00:00`));
 
@@ -27,7 +31,8 @@ interface Absence {
   kind: Kind;
   on_date: string;
   ends_on: string;
-  employees: { first_name: string; last_name: string };
+  /** null when the viewer may see the record but not the card. */
+  employees: { first_name: string; last_name: string } | null;
 }
 
 /** Absences HR writes down by hand for the month on the calendar. */
@@ -131,7 +136,7 @@ export function AbsenceBlock({ from, to }: { from: string; to: string }) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {Object.entries(KIND).map(([value, label]) => (
+                  {Object.entries(ABSENCE_KINDS).map(([value, label]) => (
                     <SelectItem key={value} value={value}>
                       {label}
                     </SelectItem>
@@ -179,10 +184,10 @@ export function AbsenceBlock({ from, to }: { from: string; to: string }) {
             >
               <span>
                 <span className="font-medium">
-                  {r.employees.first_name} {r.employees.last_name}
+                  {r.employees ? `${r.employees.first_name} ${r.employees.last_name}` : "Çalışan"}
                 </span>{" "}
                 <span className="text-foreground-muted">
-                  {KIND[r.kind]}, {day(r.on_date)}
+                  {ABSENCE_KINDS[r.kind]}, {day(r.on_date)}
                   {r.ends_on !== r.on_date && ` – ${day(r.ends_on)}`}
                 </span>
               </span>
