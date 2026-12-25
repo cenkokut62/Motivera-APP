@@ -25,7 +25,8 @@ import { type FormEvent, useEffect, useState } from "react";
 import { useAddressAction, useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
 import { useFirmTemplates } from "./firm-email-templates";
-import { MailPreview, type MailText, useMailFields } from "./firm-mail-parts";
+import { EmailPreview } from "./email-preview";
+import { type MailText, firmMailContent, useMailFields } from "./firm-mail-parts";
 import type { Tenant } from "./tenants";
 
 interface SentMail {
@@ -39,6 +40,8 @@ interface SentMail {
   rule: string | null;
   at: string;
   status: "pending" | "sent" | "failed";
+  /** It went with a design; the page is loaded when the mail is opened. */
+  designed: boolean;
 }
 interface Mails {
   /** The owner as {{ad}} says it. */
@@ -185,12 +188,50 @@ export function TenantMail({ tenant }: { tenant: Tenant }) {
             icon={ICON[open.source]}
             title={open.title ?? "Elle yazılan e-posta"}
             description={`${from(open)}, ${dateTimeFmt.format(new Date(open.at))}`}
-            className="sm:max-w-xl"
+            className="sm:max-w-3xl"
           >
-            <MailPreview subject={open.subject} body={open.body} />
+            <SentMailView tenantId={tenant.id} mail={open} />
           </DialogContent>
         )}
       </Dialog>
+    </>
+  );
+}
+
+/** What went out, with the design it had then. */
+function SentMailView({ tenantId, mail }: { tenantId: string; mail: SentMail }) {
+  const [page, setPage] = useState<{ html: string | null; name: string; firm: string }>();
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!mail.designed) return;
+    let live = true;
+    void supabase
+      .rpc("hq_firm_mail_html", { p_tenant_id: tenantId, p_id: mail.id })
+      .then(({ data, error }) => {
+        if (!live) return;
+        if (error || !data) setFailed(true);
+        else setPage(data as typeof page);
+      });
+    return () => {
+      live = false;
+    };
+  }, [tenantId, mail]);
+  if (mail.designed && !page && !failed)
+    return (
+      <p role="status" className="text-sm text-foreground-muted">
+        Yükleniyor…
+      </p>
+    );
+  return (
+    <>
+      {failed && <Alert>Tasarım yüklenemedi, yalnızca metin gösteriliyor.</Alert>}
+      <EmailPreview
+        content={firmMailContent(
+          { subject: mail.subject, body: mail.body, html: page?.html ?? null },
+          page,
+        )}
+        className="h-[28rem]"
+      />
     </>
   );
 }
@@ -235,6 +276,7 @@ export function Compose({
   const [alert, setAlert] = useState<string>();
   const [busy, setBusy] = useState(false);
   const { fields, check } = useMailFields(text, setText);
+  const template = templates.find((t) => t.id === chosen);
 
   const [asking, setAsking] = useState(false);
   function submit(e: FormEvent) {
@@ -273,7 +315,7 @@ export function Compose({
         icon={Send}
         title={title}
         description={description}
-        className="sm:max-w-4xl"
+        className="sm:max-w-5xl"
         footer={
           <>
             <Button variant="secondary" disabled={busy} onClick={() => onClose(false)}>
@@ -288,7 +330,10 @@ export function Compose({
         {alert && <Alert>{alert}</Alert>}
         <div className="grid items-start gap-6 md:grid-cols-2">
           <form id="firm-mail" noValidate onSubmit={submit} className="flex min-w-0 flex-col gap-4">
-            <Field label="Şablon" hint="Seçince metin dolar, göndermeden önce değiştirebilirsiniz.">
+            <Field
+              label="Şablon"
+              hint="Metni göndermeden önce değiştirebilirsiniz. Tasarım şablondan gelir."
+            >
               {(p) => (
                 <Select
                   value={chosen}
@@ -314,7 +359,10 @@ export function Compose({
             {fields}
           </form>
           <div className="flex min-w-0 flex-col gap-2">
-            <MailPreview {...text} firm={firm} />
+            <EmailPreview
+              content={firmMailContent({ ...text, html: template?.html ?? null }, firm)}
+              className="h-[26rem]"
+            />
             {note && <p className="text-[0.8125rem] text-foreground-muted">{note}</p>}
           </div>
         </div>

@@ -100,10 +100,20 @@ describe("outbox delivery", () => {
     const mail = { ...row, template: "firm_message" };
     const message = { subject: "Kurulumunuz", body: "Merhaba Selin" };
     expect(await deliver({ ...mail, message }, deps)).toEqual({ ok: true });
-    expect(sendMail).toHaveBeenCalledWith("selin@kayatekstil.com.tr", "firm_message", {
-      ...message,
-      panelUrl: `https://p.test/${row.tenantSlug}/`,
-    });
+    const vars = { ...message, panelUrl: `https://p.test/${row.tenantSlug}/` };
+    const to = "selin@kayatekstil.com.tr";
+    expect(sendMail).toHaveBeenLastCalledWith(to, "firm_message", vars, {});
+    const html = '<h1>{{konu}}</h1><p>{{metin}}</p><a href="{{panel}}">{{firma}}</a>';
+    const designed = { ...message, body: "a\n<b>", html, name: "Selin", firm: "Kaya & Oğlu" };
+    expect(await deliver({ ...mail, message: designed }, deps)).toEqual({ ok: true });
+    expect(sendMail).toHaveBeenLastCalledWith(
+      to,
+      "firm_message",
+      { ...vars, body: "a\n<b>" },
+      {
+        html: `<h1>Kurulumunuz</h1><p>a<br>&#60;b&#62;</p><a href="${vars.panelUrl}">Kaya &#38; Oğlu</a>`,
+      },
+    );
     expect(await deliver(mail, deps)).toMatchObject({ error: "no_message", final: true });
   });
 

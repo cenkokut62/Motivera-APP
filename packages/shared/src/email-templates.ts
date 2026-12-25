@@ -785,7 +785,7 @@ export function emailProblems(key: EmailTemplateKey, content: EmailContent): str
   return [...new Set(out)];
 }
 
-const escapeHtml = (s: string) =>
+export const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`).replace(/\n/g, "<br>");
 
 /** Fills what it knows and leaves the rest as written, so the editor can preview a half-finished text. */

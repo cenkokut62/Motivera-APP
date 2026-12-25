@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(25);
+select plan(26);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000074a0', 'bf-owner@example.invalid'),
@@ -74,12 +74,14 @@ select is(pg_temp.tags('bf-one') || ' ' || pg_temp.tags('bf-two'), 'Fuar Fuar', 
 select public.hq_bulk_tenant_task(pg_temp.ids(), 'Fuar sonrası ara', current_date, '00000000-0000-4000-a000-0000000074c2');
 select is((select count(*)::int from jsonb_array_elements(public.hq_my_tenant_tasks()) x where x ->> 'title' = 'Fuar sonrası ara'), 2, 'a task for each firm');
 
-select is(public.hq_bulk_firm_mail('74000000-0000-4000-a000-000000000001', pg_temp.ids(), null, '{{firma}} için', 'Merhaba {{ad}}'),
+select is(public.hq_bulk_firm_mail('74000000-0000-4000-a000-000000000001', pg_temp.ids(),
+    (select id from public.firm_email_templates where system_key = 'setup_reminder'), '{{firma}} için', 'Merhaba {{ad}}'),
   '{"sent": 2, "skipped": 0}', 'both firms get the mail');
 select is(pg_temp.mails(), 2, 'one mail for each');
 select lives_ok(pg_temp.mail('74000000-0000-4000-a000-000000000001'), 'a retry is fine');
 select is(pg_temp.mails(), 2, 'and writes to nobody twice');
 reset role;
+select is((select count(*)::int from private.outbox where tenant_id = any (pg_temp.ids()) and template = 'firm_message' and data ->> 'html' like '%{{metin}}%'), 2, 'the mails carry the design of the template');
 create temp table told as select count(*)::int as n from realtime.messages where topic = 'hq:tenants';
 select set_config('motivera.hq_told', '', true);
 set local role authenticated;

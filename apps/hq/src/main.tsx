@@ -73,6 +73,19 @@ const router = createBrowserRouter([
           </Page>
         ),
       },
+      {
+        path: "eposta-sablonlari/firma/:templateId",
+        lazy: async () => ({
+          Component: (await import("./pages/firm-email-editor")).FirmEmailEditorPage,
+        }),
+        errorElement: (
+          <Page title="E-posta şablonu">
+            <Alert title="Sayfa yüklenemedi">
+              Uygulama güncellenmiş olabilir. Sayfayı yenileyin.
+            </Alert>
+          </Page>
+        ),
+      },
       { path: "paketler", element: <PlansPage /> },
       { path: "paketler/:planId", element: <PlanEditorPage /> },
       { path: "mobil", element: <MobilePage /> },

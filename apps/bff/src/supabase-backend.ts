@@ -1169,6 +1169,9 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
             threshold?: number | null;
             subject?: string;
             body?: string;
+            html?: string;
+            name?: string;
+            firm?: string;
           } | null;
           attempts: number;
           to_email: string | null;
@@ -1209,7 +1212,15 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
           },
         }),
         ...(r.data?.subject &&
-          r.data.body && { message: { subject: r.data.subject, body: r.data.body } }),
+          r.data.body && {
+            message: {
+              subject: r.data.subject,
+              body: r.data.body,
+              html: r.data.html,
+              name: r.data.name,
+              firm: r.data.firm,
+            },
+          }),
       }));
     },
     async finish(id, error, final) {

@@ -44,7 +44,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 6. Toplu işlem ve hız: çoklu seçim (sorumlu, etiket, görev, e-posta, duyuru), ⌘K ile işlem ve anlık güncelleme (yapıldı 2026-12-25, örnek veriyle gezildi). Kalan:
    - **HQ'dan firma açma** yapıldı (2026-12-25, örnek veriyle gezildi). Kalan: gerçek davet e-postası ve kabul akışı canlıda denenmedi.
    - Toplu işlem ve anlık güncelleme canlı oturumda denenmedi. Toplu e-posta da firma sahibine giden diğer e-postalar gibi avukatın ticari ileti görüşünü bekler.
-   - **Firma sahibine giden e-postalarda HTML tasarım** (kullanıcı isteği 2026-12-25, sıradaki iş): "Firma sahiplerine" şablonları bugün düz metin. Hazır Motivera tasarımları, HTML düzenleme, masaüstü ve telefon önizlemesi, düz metin karşılığı; `{{ad}}` ve `{{firma}}` HTML'e güvenli yazılır, betik ve form kabul edilmez. Sistem e-postalarında HTML düzenleme zaten var.
+   - **Firma sahibine giden e-postalarda HTML tasarım** yapıldı (2026-12-25, örnek veriyle gezildi). Kalan: gerçek Gmail, Outlook ve Apple Mail'de görülmedi (HQ'da "Bana deneme gönder" ile bakılır); canlı oturumda denenmedi.
 7. Güvenlik ve veri: firmanın yetkilileri ve son girişleri, ikinci deneme uyarısı, veri kopyası ve anonimleştirme takvimi.
 8. HQ otomasyon sistemi: kurallar, hazır kurallar, deneme sonucu ve çalışma geçmişi (yapıldı 2026-12-24, örnek veriyle gezildi). Firma sahibine e-posta adımı eklendi (2026-12-25). Kalan: canlı oturumda dene.
 

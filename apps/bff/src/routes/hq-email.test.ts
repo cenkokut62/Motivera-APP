@@ -74,4 +74,20 @@ describe("HQ system e-mail texts", () => {
     for (let i = 0; i < 20; i++) expect((await call("/test", draft)).status).toBe(200);
     expect((await call("/test", draft)).status).toBe(429);
   });
+
+  it("sends a designed firm mail with sample values to the caller", async () => {
+    const { call, sendMail } = setup();
+    const mail = { subject: "{{firma}} için", body: "Merhaba {{ad}}", html: "<p>{{metin}}</p>" };
+    expect((await setup(false).call("/firm-test", mail)).status).toBe(403);
+    expect((await call("/firm-test", mail)).status).toBe(200);
+    expect(sendMail).toHaveBeenCalledWith(
+      "ekip@example.com",
+      "firm_message",
+      expect.objectContaining({ subject: "Deneme: Ege Gıda için", body: "Merhaba Selin" }),
+      { html: "<p>Merhaba Selin</p>" },
+    );
+    expect((await call("/firm-test", { ...mail, html: null })).status).toBe(200);
+    for (const bad of [{ html: "<p>metinsiz</p>" }, { body: "{{soyad}}" }, { subject: "a\nb" }])
+      expect((await call("/firm-test", { ...mail, ...bad })).status).toBe(400);
+  });
 });

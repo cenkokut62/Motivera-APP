@@ -5,6 +5,7 @@ export * from "./tenant-profile";
 export * from "./auth";
 export * from "./email-templates";
 export * from "./firm-mail";
+export * from "./firm-mail-designs";
 export * from "./error-event";
 export * from "./features";
 export * from "./plans";
