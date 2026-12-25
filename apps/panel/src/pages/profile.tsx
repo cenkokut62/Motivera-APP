@@ -28,6 +28,7 @@ import { DeleteAccountCard } from "./delete-account-card";
 import { PushTestCard } from "./push-test-card";
 import { PushTopicsCard } from "./push-topics-card";
 import { type Certificate, type Language, SkillsSection } from "./skills-section";
+import { TwoFactorCard } from "./two-factor";
 
 export interface OwnCard {
   id: string;
@@ -210,6 +211,7 @@ export function ProfilePage({
               )}
             </div>
           </section>
+          <TwoFactorCard />
           <PasswordForm />
           <DeleteAccountCard />
         </div>

@@ -584,7 +584,12 @@ describe("POST /v1/auth/owner-transfer", () => {
     const res = await send(app);
     expect(res.status).toBe(200);
     expect(backend.signOut).toHaveBeenCalledWith("at");
-    expect(backend.startOwnerTransfer).toHaveBeenCalledWith("u1", body.slug, body.employeeId);
+    expect(backend.startOwnerTransfer).toHaveBeenCalledWith(
+      "at0",
+      "u1",
+      body.slug,
+      body.employeeId,
+    );
   });
 
   it("starts nothing without a session or with a wrong password", async () => {

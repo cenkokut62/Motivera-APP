@@ -537,7 +537,7 @@ export function PanelLayout() {
     if (!session) return navigate("/", { replace: true, state: { from } });
     const { data, error } = await supabase
       .rpc("panel_access", { p_slug: slug })
-      .maybeSingle<{ tenant_id: string; tenant_name: string }>();
+      .maybeSingle<{ tenant_id: string; tenant_name: string; second_factor?: string }>();
     if (error || !data) {
       // Not a sign-out: that would also end the person's HQ login. A lost connection does not end the session.
       if (supportMode) return error && loadedRef.current ? undefined : end();
@@ -551,6 +551,12 @@ export function PanelLayout() {
         state: failed ? { from } : { notice: "Bu firmanın paneline giriş yetkiniz yok." },
       });
     }
+    // Asked of people with an authenticator app and in firms that require one (doc §16).
+    if (data.second_factor === "verify" || data.second_factor === "enroll")
+      return navigate("/_dogrulama", {
+        replace: true,
+        state: { from, enroll: data.second_factor === "enroll" },
+      });
     const [{ data: keys }, { data: tenant }, { data: features }] = await Promise.all([
       supabase.rpc("my_permissions", { p_tenant_id: data.tenant_id }),
       supabase

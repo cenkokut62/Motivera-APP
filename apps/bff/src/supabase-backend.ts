@@ -199,7 +199,8 @@ export function createSupabaseAuthBackend(
       if (res.ok) return "ok";
       const err = (await res.json().catch(() => ({}))) as { error_code?: string; code?: string };
       const code = err.error_code ?? err.code;
-      if (code === "reauthentication_needed") return "reauth_needed";
+      // insufficient_aal: the person has an authenticator app and this session (mobile) has not entered its code.
+      if (code === "reauthentication_needed" || code === "insufficient_aal") return "reauth_needed";
       if (code === "weak_password" || code === "same_password" || res.status === 422)
         return "weak_password";
       throw new Error(`change password: HTTP ${res.status}`);
@@ -282,7 +283,11 @@ export function createSupabaseAuthBackend(
       };
     },
 
-    async startOwnerTransfer(userId, slug, employeeId) {
+    async startOwnerTransfer(accessToken, userId, slug, employeeId) {
+      // As the person: owned_tenant also asks for their second factor.
+      const owned = await publicClient(accessToken).rpc("owned_tenant", { p_slug: slug });
+      if (owned.error) throw owned.error;
+      if (!owned.data) return { error: "forbidden" };
       const { data, error } = await admin.rpc("start_owner_transfer", {
         p_actor: userId,
         p_slug: slug,
@@ -606,23 +611,25 @@ export function createSupabasePlansBackend(
 /** Subscription statuses after which a new checkout may start. */
 const ENDED = ["canceled", "unpaid", "incomplete_expired"];
 
-export function createSupabaseBillingBackend(url: string, secretKey: string): BillingBackend {
-  const admin = createClient(url, secretKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+export function createSupabaseBillingBackend(
+  url: string,
+  publishableKey: string,
+  secretKey: string,
+): BillingBackend {
+  const opts = { auth: { persistSession: false, autoRefreshToken: false } };
+  const admin = createClient(url, secretKey, opts);
 
   return {
     async owner(accessToken, slug) {
       const { data: auth, error: authError } = await admin.auth.getUser(accessToken);
       if (authError || !auth.user) return null;
-      const { data, error } = await admin
-        .from("tenants")
-        .select("id")
-        .eq("slug", slug)
-        .eq("owner_user_id", auth.user.id)
-        .maybeSingle();
+      // As the person: owned_tenant also asks for their second factor.
+      const { data, error } = await createClient(url, publishableKey, {
+        ...opts,
+        global: { headers: { Authorization: `Bearer ${accessToken}` } },
+      }).rpc("owned_tenant", { p_slug: slug });
       if (error) throw error;
-      return data ? { tenantId: data.id as string } : null;
+      return data ? { tenantId: data as string } : null;
     },
 
     async plan(id) {

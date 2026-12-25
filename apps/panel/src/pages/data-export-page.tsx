@@ -3,6 +3,8 @@ import {
   blockBodyClass,
   Button,
   Checkbox,
+  Dialog,
+  DialogContent,
   Input,
   Page,
   Turnstile,
@@ -16,6 +18,7 @@ import { usePanel } from "../lib/panel";
 import { TURNSTILE_SITE_KEY, bffPost, supabase } from "../lib/supabase";
 import { Field, FormAlert } from "../lib/ui";
 import { type ExportData, exportTables, zipPaths } from "./data-export";
+import { TwoFactorForm, needsCode } from "./two-factor";
 
 const CONTENTS = [
   ["Personel", "Kartlar, özel alanlar, diller, sertifikalar, onam kayıtları, disiplin"],
@@ -42,6 +45,7 @@ export function DataExportPage() {
   const [errors, setErrors] = useState<{ password?: string; token?: string }>({});
   const [alert, setAlert] = useState<string | null>(null);
   const [progress, setProgress] = useState<string | null>(null);
+  const [askCode, setAskCode] = useState(false);
   const [done, setDone] = useState<{ files: number; missing: string[] } | null>(null);
 
   async function onSubmit(e: FormEvent) {
@@ -71,7 +75,19 @@ export function DataExportPage() {
       // The server accepts an export only from a session with a fresh password entry.
       if (!login.session || (await supabase.auth.setSession(login.session)).error)
         return setAlert(LOGIN_ERRORS[login.error ?? ""] ?? "Şifre doğrulanamadı. Tekrar deneyin.");
+      // The new sign-in has not entered the authenticator code yet.
+      if (await needsCode()) return setAskCode(true);
+    } catch {
+      return setAlert("Kopya hazırlanamadı. Bağlantınızı kontrol edip tekrar deneyin.");
+    } finally {
+      setProgress(null);
+    }
+    await download();
+  }
 
+  async function download() {
+    setAskCode(false);
+    try {
       setProgress("Tablolar hazırlanıyor…");
       const { data, error } = await supabase.rpc("export_tenant_data", {
         p_tenant_id: panel.tenantId,
@@ -132,6 +148,22 @@ export function DataExportPage() {
       title="Veri kopyası"
       description="Firmanızın Motivera'daki kayıtlarını tek bir ZIP dosyası olarak indirin."
     >
+      {/* Closing it leaves a session without the code: the panel asks for it again. */}
+      <Dialog
+        open={askCode}
+        onOpenChange={(o) => {
+          if (o) return;
+          setAskCode(false);
+          panel.refresh();
+        }}
+      >
+        <DialogContent
+          title="İki adımlı doğrulama"
+          description="Kopyayı indirmek için doğrulama uygulamanızdaki kodu yazın."
+        >
+          <TwoFactorForm onDone={() => void download()} />
+        </DialogContent>
+      </Dialog>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
         <Block title="Dosyada neler var" icon={Archive} bodyClassName={blockBodyClass}>
           <dl className="divide-y divide-border text-sm">

@@ -91,6 +91,11 @@ const router = createBrowserRouter([
     errorElement: <RouteError />,
     lazy: async () => ({ Component: (await import("./pages/support-entry")).SupportEntryPage }),
   },
+  {
+    path: "/_dogrulama",
+    errorElement: <RouteError />,
+    lazy: async () => ({ Component: (await import("./pages/two-factor")).TwoFactorPage }),
+  },
   { path: "/dogrula", element: <ConfirmEmailPage /> },
   { path: "/sifre-yenile", element: <ResetPasswordPage /> },
   {
