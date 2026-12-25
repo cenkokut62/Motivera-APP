@@ -14,6 +14,8 @@
   "/mesafeli-satis-sozlesmesi/page": "app/mesafeli-satis-sozlesmesi/page.js",
   "/mobil/dogrulama/page": "app/mobil/dogrulama/page.js",
   "/page": "app/page.js",
+  "/robots.txt/route": "app/robots.txt/route.js",
+  "/sitemap.xml/route": "app/sitemap.xml/route.js",
   "/teslimat-iade/page": "app/teslimat-iade/page.js",
   "/veri-isleme-sozlesmesi/page": "app/veri-isleme-sozlesmesi/page.js"
 }

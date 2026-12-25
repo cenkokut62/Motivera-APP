@@ -1,3 +1,0 @@
-module.exports=[42187,a=>{"use strict";let b={src:a.i(1615).default,width:1254,height:1254};a.s(["default",0,b])},5009,a=>{"use strict";var b=a.i(47057),c=a.i(19499);a.s(["default",0,function(){return(0,b.jsx)(c.f,{slug:"mesafeli-satis-sozlesmesi"})},"metadata",0,{title:"Mesafeli Satış Sözleşmesi · Motivera"}])},93695,(a,b,c)=>{b.exports=a.x("next/dist/shared/lib/no-fallback-error.external.js",()=>require("next/dist/shared/lib/no-fallback-error.external.js"))},1615,a=>{a.v("/_next/static/media/icon.05jcdx6q_imwn.svg"+(globalThis.NEXT_CLIENT_ASSET_SUFFIX||""))},11590,function(a){a.n(a.i(5009))}];
-
-//# sourceMappingURL=%5Broot-of-the-server%5D__1to1364654cd_._.js.map

@@ -1,0 +1,3 @@
+module.exports=[57171,a=>{"use strict";var b=a.i(47057),c=a.i(19499);a.s(["default",0,function(){return(0,b.jsx)(c.f,{slug:"hesap-silme"})},"metadata",0,{title:"Hesap Silme · Motivera"}])},42187,a=>{"use strict";let b={src:a.i(1615).default,width:1254,height:1254};a.s(["default",0,b])},93695,(a,b,c)=>{b.exports=a.x("next/dist/shared/lib/no-fallback-error.external.js",()=>require("next/dist/shared/lib/no-fallback-error.external.js"))},2157,(a,b,c)=>{b.exports=a.x("node:fs",()=>require("node:fs"))},50227,(a,b,c)=>{b.exports=a.x("node:path",()=>require("node:path"))},42160,function(a){a.n(a.i(57171))},1615,a=>{a.v("/_next/static/media/icon.05jcdx6q_imwn.svg"+(globalThis.NEXT_CLIENT_ASSET_SUFFIX||""))}];
+
+//# sourceMappingURL=%5Broot-of-the-server%5D__0hd0yu353sfwr._.js.map
