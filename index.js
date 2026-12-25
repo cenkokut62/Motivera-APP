@@ -37742,6 +37742,9 @@ var longDay = new Intl.DateTimeFormat("tr-TR", {
 });
 var longDayYear = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
 
+// ../../packages/shared/src/search.ts
+var fold = (s) => s.toLocaleLowerCase("tr-TR").normalize("NFD").replace(new RegExp("\\p{M}", "gu"), "").replaceAll("\u0131", "i");
+
 // ../../packages/shared/src/tenant-list.ts
 var WEEK = 7 * 864e5;
 
@@ -38927,6 +38930,121 @@ function polarWebhookRoutes(secret, backend, now) {
   return app2;
 }
 
+// src/reference-lists.ts
+var ADDRESS = "https://api.turkiyeapi.dev/v2";
+var YOK = [1, 2, 3, 6].map((t) => `https://www.yok.gov.tr/university?type=${t}`);
+var ListError = class extends Error {
+};
+async function read(url2, fetchFn) {
+  const res = await fetchFn(url2, { signal: AbortSignal.timeout(6e4) });
+  if (!res.ok) throw new ListError(`http_${res.status}`);
+  return res;
+}
+var provinceName = (name) => PROVINCES.find((p2) => fold(p2) === fold(name)) ?? name;
+function addressItems(provinces, districts, neighborhoods) {
+  if (provinces.length < 81 || districts.length < 900 || neighborhoods.length < 4e4)
+    throw new ListError("incomplete");
+  const province = new Map(provinces.map((p2) => [p2.id, provinceName(p2.name.trim())]));
+  const district = /* @__PURE__ */ new Map();
+  for (const d2 of districts) {
+    const parent = province.get(d2.provinceId);
+    if (!parent) throw new ListError("orphan");
+    district.set(d2.id, { parent, name: d2.name.trim() });
+  }
+  const places = /* @__PURE__ */ new Map();
+  for (const n of neighborhoods) {
+    const d2 = district.get(n.districtId);
+    if (!d2) throw new ListError("orphan");
+    const parent = `${d2.parent}/${d2.name}`;
+    const name = n.name.trim();
+    const key = `${parent}/${name}`;
+    const code = n.postalCode ?? null;
+    const known = places.get(key);
+    places.set(key, ["neighborhood", parent, name, known && known[3] !== code ? null : code]);
+  }
+  return [
+    ...[...province.values()].map((name) => ["province", "", name, null]),
+    ...[...district.values()].map((d2) => ["district", d2.parent, d2.name, null]),
+    ...places.values()
+  ];
+}
+var ACRONYMS = /* @__PURE__ */ new Set(["KTO", "MEF", "TED", "TOBB"]);
+var titleCase = (s) => s.trim().replace(/\s+/g, " ").replace(/[\p{L}\p{M}]+/gu, (w) => {
+  if (ACRONYMS.has(w)) return w;
+  const low = w.toLocaleLowerCase("tr-TR");
+  return low === "ve" || low === "i" ? low : low.charAt(0).toLocaleUpperCase("tr-TR") + low.slice(1);
+});
+var unescapeHtml = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+function universityItems(pages) {
+  const items = /* @__PURE__ */ new Map();
+  for (const page2 of pages)
+    for (const [, name, city] of page2.matchAll(
+      /university-card-uni"\s+data-name="([^"]+)"\s+data-city="([^"]*)"/g
+    )) {
+      const label = titleCase(unescapeHtml(name));
+      const place = titleCase(unescapeHtml(city));
+      items.set(label, ["university", "", label, place ? provinceName(place) : null]);
+    }
+  if (items.size < 150) throw new ListError("incomplete");
+  return [...items.values()];
+}
+async function load(source, version4, now, fetchFn) {
+  if (source === "university") {
+    const pages = await Promise.all(YOK.map(async (u) => (await read(u, fetchFn)).text()));
+    return { items: universityItems(pages), version: now.toISOString().slice(0, 10) };
+  }
+  const meta3 = await (await read(`${ADDRESS}/meta`, fetchFn)).json();
+  const next = `${meta3.data.datasetVersion} ${meta3.data.lastUpdated}`;
+  if (next === version4) return { items: null, version: next };
+  const file2 = async (name) => await (await read(`${ADDRESS}/datasets/${name}.json`, fetchFn)).json();
+  const [provinces, districts, neighborhoods, villages] = await Promise.all(
+    ["provinces", "districts", "neighborhoods", "villages"].map(file2)
+  );
+  return {
+    items: addressItems(provinces, districts, [...neighborhoods, ...villages]),
+    version: next
+  };
+}
+async function refreshLists(backend, sources, now = /* @__PURE__ */ new Date(), fetchFn = fetch) {
+  const due = sources?.map((source) => ({ source, version: null })) ?? await backend.dueLists();
+  const result = { updated: 0, failed: 0 };
+  for (const { source, version: version4 } of due) {
+    try {
+      const list = await load(source, version4, now, fetchFn);
+      await backend.saveList(source, list.items, list.version);
+      result.updated++;
+    } catch (err) {
+      result.failed++;
+      const message = err.message;
+      console.error("reference lists: update failed", source, message);
+      const code = err instanceof ListError ? message : message === "list too short" ? "too_short" : "unreachable";
+      await backend.listFailed(source, code).catch(() => void 0);
+    }
+  }
+  return result;
+}
+
+// src/routes/hq-lists.ts
+var PER_HOUR = 6;
+function hqListRoutes(can, backend, refreshLists2, now = Date.now) {
+  const app2 = new Hono3();
+  let runs = [];
+  app2.post("/lists/:source/refresh", async (c5) => {
+    if (!can || !backend) return c5.json({ error: "unavailable" }, 503);
+    const token = c5.req.header("authorization")?.match(/^Bearer (.+)$/)?.[1];
+    if (!token) return c5.json({ error: "unauthorized" }, 401);
+    if (!await can(token, "hq.system.view")) return c5.json({ error: "forbidden" }, 403);
+    const source = c5.req.param("source");
+    if (source !== "address" && source !== "university") return c5.json({ error: "not_found" }, 404);
+    runs = runs.filter((t) => now() - t < 60 * 60 * 1e3);
+    if (runs.length >= PER_HOUR) return c5.json({ error: "rate_limited" }, 429);
+    runs.push(now());
+    const { failed } = await refreshLists2(backend, [source]);
+    return failed ? c5.json({ error: "source_failed" }, 502) : c5.json({ ok: true });
+  });
+  return app2;
+}
+
 // src/routes/cron.ts
 import { timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 
@@ -38985,7 +39103,7 @@ function sameSecret(given, secret) {
   const b2 = Buffer.from(secret);
   return a.length === b2.length && timingSafeEqual2(a, b2);
 }
-function cronRoutes(secret, backend, sendMail, panelUrl, polar = null, updateRates = refreshRates, sendSms = null) {
+function cronRoutes(secret, backend, sendMail, panelUrl, polar = null, updateRates = refreshRates, sendSms = null, updateLists = refreshLists) {
   const app2 = new Hono3();
   app2.post("/lifecycle", async (c5) => {
     if (!secret || !backend || !sendMail) return c5.json({ error: "unavailable" }, 503);
@@ -39073,7 +39191,11 @@ function cronRoutes(secret, backend, sendMail, panelUrl, polar = null, updateRat
       console.error("cron rates: update failed", err.message);
       return null;
     });
-    const result = { sent, failed, seats, filesRemoved, accounts, rateDays };
+    const lists = await updateLists(backend).catch((err) => {
+      console.error("cron lists: due sources failed", err.message);
+      return null;
+    });
+    const result = { sent, failed, seats, filesRemoved, accounts, rateDays, lists };
     await backend.ran(result).catch(() => void 0);
     return c5.json(result);
   });
@@ -40294,6 +40416,15 @@ function createApp(deps) {
       deps.hqPermission ?? null
     )
   );
+  app2.route(
+    "/v1/hq",
+    hqListRoutes(
+      deps.hqPermission ?? null,
+      deps.lifecycle ?? null,
+      deps.updateLists ?? refreshLists,
+      deps.now
+    )
+  );
   app2.route("/v1/hq", hqSmsRoutes(deps.hqPermission ?? null, deps.sendSms, deps.now));
   app2.route(
     "/v1/hq",
@@ -40318,7 +40449,8 @@ function createApp(deps) {
       deps.panelUrl,
       deps.polar ?? null,
       deps.updateRates,
-      deps.sendSms
+      deps.sendSms,
+      deps.updateLists
     )
   );
   app2.route(
@@ -51757,15 +51889,15 @@ function parseProxyResponse(socket) {
   return new Promise((resolve2, reject) => {
     let buffersLength = 0;
     const buffers = [];
-    function read() {
+    function read2() {
       const b2 = socket.read();
       if (b2) ondata(b2);
-      else socket.once("readable", read);
+      else socket.once("readable", read2);
     }
     function cleanup() {
       socket.removeListener("end", onend);
       socket.removeListener("error", onerror);
-      socket.removeListener("readable", read);
+      socket.removeListener("readable", read2);
     }
     function onend() {
       cleanup();
@@ -51784,7 +51916,7 @@ function parseProxyResponse(socket) {
       const endOfHeaders = buffered.indexOf("\r\n\r\n");
       if (endOfHeaders === -1) {
         debugLog$1("have not received end of HTTP headers yet...");
-        read();
+        read2();
         return;
       }
       const headerParts = buffered.subarray(0, endOfHeaders).toString("ascii").split("\r\n");
@@ -51824,7 +51956,7 @@ function parseProxyResponse(socket) {
     }
     socket.on("error", onerror);
     socket.on("end", onend);
-    read();
+    read2();
   });
 }
 function debugLog(...args) {
@@ -52332,19 +52464,19 @@ function startErrorTracking(dsn, transport) {
 
 // src/mail.ts
 var FROM = "Motivera <no-reply@motivera.app>";
-async function savedText(load, key) {
+async function savedText(load2, key) {
   try {
-    const content = await load(key);
+    const content = await load2(key);
     if (!content || !emailProblems(key, content).length) return content ?? void 0;
     console.error("email_template_invalid", key);
   } catch (err) {
     console.error("email_template_load_failed", key, err.message);
   }
 }
-function createMailer(apiKey, load) {
+function createMailer(apiKey, load2) {
   if (!apiKey) return null;
   return async (to, key, vars, { content, idempotencyKey } = {}) => {
-    const { subject, html, text: text3 } = renderEmail(key, vars, content ?? await savedText(load, key));
+    const { subject, html, text: text3 } = renderEmail(key, vars, content ?? await savedText(load2, key));
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -61421,6 +61553,23 @@ function createSupabaseLifecycleBackend(url2, secretKey) {
     },
     async saveRates(day3, rates) {
       const { error: error63 } = await admin.from("exchange_rates").upsert({ day: day3, rates });
+      if (error63) throw error63;
+    },
+    async dueLists() {
+      const { data, error: error63 } = await admin.rpc("reference_due");
+      if (error63) throw error63;
+      return data;
+    },
+    async saveList(source, items, version4) {
+      const { error: error63 } = await admin.rpc("save_reference", {
+        p_source: source,
+        p_items: items,
+        p_version: version4
+      });
+      if (error63) throw error63;
+    },
+    async listFailed(source, code) {
+      const { error: error63 } = await admin.rpc("reference_failed", { p_source: source, p_error: code });
       if (error63) throw error63;
     }
   };
