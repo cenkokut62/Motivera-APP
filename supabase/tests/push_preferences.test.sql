@@ -55,10 +55,11 @@ reset role;
 select is(pg_temp.tell('announcement'), 1, 'switched on again, it pushes');
 
 -- A kind added later without a decision here is always sent: this list must be looked at then.
+-- chat_mention and quota_over are listed but never pushed: queue_push leaves them out.
 select is((select string_agg(k, ',' order by k) from (
     select (regexp_matches(pg_get_constraintdef(oid), '''([a-z_]+)''', 'g'))[1] k from pg_constraint
     where conname = 'notifications_kind_check') x where private.push_topic(k) is null),
-  'account_deletion,approval_escalated,approval_reminder,approval_requested,flow_failed,iban_requested,owner_changed,owner_declined,owner_offer,report_ready,support_session,test',
+  'account_deletion,approval_escalated,approval_reminder,approval_requested,chat_mention,flow_failed,iban_requested,owner_changed,owner_declined,owner_offer,quota_over,report_ready,support_session,test',
   'kinds that cannot be switched off');
 
 select * from finish();
