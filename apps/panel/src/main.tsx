@@ -181,6 +181,10 @@ const router = createBrowserRouter([
         path: "zimmet",
         lazy: async () => ({ Component: (await import("./pages/assets-page")).AssetsPage }),
       },
+      {
+        path: "avanslar",
+        lazy: async () => ({ Component: (await import("./pages/advances-page")).AdvancesPage }),
+      },
       { path: "izin-takvimi", element: <LeaveCalendarPage /> },
       { path: "talepler", element: <RequestsPage /> },
       { path: "akislar", element: <FlowsPage /> },

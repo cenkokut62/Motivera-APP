@@ -74,7 +74,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 
 | Sıra | İş | Madde | Büyüklük | Durum |
 |---|---|---|---|---|
-| 3 | Avans modülünün tamamı | 4 | 3 PR | Hazır (2. sıradaki adımları kullanır) |
+| 3 | Avans: seyahat ve acil durum avansı | 4 | 1–2 PR | Maaş avansı kaydı ve taksit takibi yapıldı (2026-12-25) |
 | 4 | Personel kartı: tarihli geçmiş, akışta özel alanlar, sertifika dosyası, onaylı IBAN değişikliği | 6 | 3 PR | Hazır (IBAN 2. sıradan sonra) |
 | 5 | Anlık yenilenme, kurulum listesi ekleri, resmî tatil ekranı | 10, 11, 12 | 2 PR | Hazır |
 | 6 | Disiplin süreci | 7 | 2 PR | Hazır (2. sıradan sonra) |
@@ -104,13 +104,17 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
    - Görev ve bilgi isteme (2026-12-25): mobilde ekran yok (mobil ekip); e-posta gitmez, yalnızca uygulama içi ve push; canlıda gerçek akışla denenmedi. Alt akış "Dene" içinde izlenmez.
    - Süre dolunca belirli bir role gönderme; başkası adına talep açma.
    - Onay ekranlarında, talep geçmişinde ve akış editöründe kişi fotoğrafı.
-4. **Avans modülünün tamamı** (§10; yönetmelik örneği P-04, P-10, P-13, P-17…P-26): açık avans bakiyesi, taksitli geri ödeme takibi, talep günleri, seyahat avansı ve kapatma, 30. günde maaş avansına dönüşüm ve bildirimi (P-26), acil durum avansı. Bugün yalnızca maaş avansı talebi ve onayı var; kalan kurallar yönetmelikte okunur, sistem uygulamaz. Bordro kesintisi kapsam dışıdır.
+4. **Avans modülünün kalanı** (§10): maaş avansı kaydı, ödeme ve taksit takibi yapıldı 2026-12-25. Kalanlar:
+   - Seyahat avansı ve masraf talebiyle kapatma (`P-19`…`P-22`), 30. günde maaş avansına dönüşüm ve bildirimi (`P-22`, `P-26`), acil durum avansı ve belgeleri (`P-23`…`P-25`).
+   - `P-13` onay süresinin akışa bağlanması; `P-16` son ödeme tarihi ve Finans'a ödeme bildirimi.
+   - Var olan firmaların İK rolüne yeni avans yetkileri kendiliğinden eklenmez; eski şablondan kopyalanmış akışlar, onay adımında "Avans kaydı açılsın" açılmadan kayıt açmaz.
+   - Kartta avans sekmesi ve rapor yok. Bordro kesintisi hesabı kapsam dışıdır.
 5. **Yönetmeliklerin çalışana açılması** (§7): sunucu ve panel yapıldı 2026-12-25; mobil ekran mobil ekipte. Panele giren ama `policies.view` yetkisi olmayan kişi yönetmeliği panelde göremez, mobilde görür. Onaylamayana hatırlatma yok.
 6. **Personel kartı** (§4, §6):
    - Pozisyon, departman ve organizasyon değişikliğinin tarihli geçmişi (bugün yalnızca maaşta var; denetim kaydı eski değeri göstermez).
    - Firmanın özel alanlarının akış koşullarında seçilebilmesi; dosya türünde özel alan; sertifika dosyası.
    - Çalışanın IBAN'ını onaylı bir akışla kendisinin değiştirmesi.
-   - Hesaplanan alanlar: kıdem, yaş, açık avans, yıllık avans sayısı.
+   - Hesaplanan alanlar: kıdem, yaş, açık avans, yıllık avans sayısı (kartta).
 7. **Disiplin süreci** (§10): tutanak, savunma, karar, tebliğ. Bugün yalnızca kayıt tutulur.
 8. **Hazır şablonlar** (§8.4, §18): genel talep ve zimmet iadesi akışları. Akış, yönetmelik ve departman şablonlarının sektöre göre HQ'dan yönetimi (bugün migration ile eklenir).
 9. **HQ'dan firmalara sistem duyurusu ve değişiklik günlüğü** (§18): yapıldı 2026-12-25 (bkz. "HQ Firmalar" 5. madde).

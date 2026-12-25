@@ -87,6 +87,11 @@ export const PERMISSIONS = {
     module: "policies",
     label: "Yönetmelik ve parametreleri düzenle ve yayınla",
   },
+  "advances.view": { module: "advances", label: "Avans kayıtlarını ve kesintileri görüntüle" },
+  "advances.manage": {
+    module: "advances",
+    label: "Avansı ödendi işaretle, kesintileri onayla, devreden avans ekle",
+  },
   "calendars.manage": {
     module: "calendars",
     label: "Çalışma takvimlerini ve firma tatillerini düzenle",
@@ -107,6 +112,7 @@ export const MODULE_LABELS: Record<string, string> = {
   announcements: "Duyurular",
   documents: "Evrak",
   assets: "Zimmet",
+  advances: "Avans",
   flows: "Akışlar",
   policies: "Yönetmelikler",
   calendars: "Çalışma takvimleri",

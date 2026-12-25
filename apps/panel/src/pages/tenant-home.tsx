@@ -128,6 +128,13 @@ const NAV: NavEntry[] = [
     group: "İnsan kaynakları",
   },
   {
+    to: "avanslar",
+    label: FEATURE_PAGES.avanslar.label,
+    icon: <MODULE_ICONS.avanslar />,
+    permission: ["advances.view", "advances.manage"],
+    group: "İnsan kaynakları",
+  },
+  {
     to: "duyurular",
     label: FEATURE_PAGES.duyurular.label,
     icon: <Megaphone />,

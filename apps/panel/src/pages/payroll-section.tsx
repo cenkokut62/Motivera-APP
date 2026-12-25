@@ -28,6 +28,7 @@ import {
 import { Eye, EyeOff, Lock, LockOpen, Plus, Trash2, Wallet } from "@motivera/ui/icons";
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import type { PanelState } from "../lib/panel";
+import { parseMoney } from "../lib/money";
 import { supabase } from "../lib/supabase";
 
 /** public.employee_payroll: masked values only. */
@@ -59,14 +60,6 @@ const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
 const fmtDate = (d: string) => dateFmt.format(new Date(`${d}T00:00:00`));
 const money = (v: number | null, currency: string) =>
   v == null ? "—" : new Intl.NumberFormat("tr-TR", { style: "currency", currency }).format(v);
-/** "45.000,50" or "45000.50" → 45000.5; empty → null. */
-const parseMoney = (v: string) => {
-  const t = v.trim().replace(/\s/g, "");
-  if (!t) return null;
-  const n = Number(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t);
-  return Number.isFinite(n) ? n : Number.NaN;
-};
-
 /** "Ücret ve banka" on the personnel card (doc §6): masked by default, audited reveal. */
 export function PayrollSection({
   panel,

@@ -55,6 +55,7 @@ export async function fetchAll(panel: PanelState) {
   if (!panel.features.has("hr_discipline")) closed.push("discipline");
   if (!panel.features.has("leave")) closed.push("leave");
   if (!panel.features.has("expense")) closed.push("expense");
+  if (!panel.features.has("advance")) closed.push("advance");
   const lookups: Lookups = {
     roles: roles.data ?? [],
     positions: positions.data ?? [],

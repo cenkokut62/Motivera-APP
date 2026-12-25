@@ -58,6 +58,7 @@ export const SOURCE_ICON: Record<string, AnimatedIcon> = {
   runs: ClipboardList,
   leave: Umbrella,
   expense: CreditCard,
+  advance: Wallet,
 };
 const END: Record<string, AnimatedIcon> = { approved: CircleCheck, rejected: CircleX };
 

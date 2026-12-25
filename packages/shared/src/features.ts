@@ -134,6 +134,7 @@ export function permissionFeature(key: PermissionKey): FeatureKey | undefined {
   if (key.startsWith("employees.special.")) return "hr_special";
   if (key.startsWith("employees.discipline.")) return "hr_discipline";
   if (key.startsWith("employees.leave.")) return "leave";
+  if (key.startsWith("advances.")) return "advance";
   if (key.startsWith("flows.") || key.startsWith("policies.")) return "flows";
   const single: Partial<Record<PermissionKey, FeatureKey>> = {
     "employees.fields.manage": "hr_fields",
@@ -161,6 +162,7 @@ export const FEATURE_PAGES = {
   surecler: { label: "Süreçler", feature: "hr_checklists" },
   evrak: { label: "Evrak", feature: "documents" },
   zimmet: { label: "Zimmet", feature: "assets" },
+  avanslar: { label: "Avanslar", feature: "advance" },
   "izin-takvimi": { label: "İzin takvimi", feature: "leave" },
   raporlar: { label: "Raporlar", feature: "reports" },
   yonetmelikler: { label: "Yönetmelikler", feature: "flows" },
