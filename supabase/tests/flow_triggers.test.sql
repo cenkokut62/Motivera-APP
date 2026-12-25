@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(22);
+select plan(28);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000079a0', 'tr-owner@example.invalid'),
@@ -121,6 +121,48 @@ select pg_temp.as_user('00000000-0000-4000-a000-0000000079b0');
 select throws_ok($$select public.start_flow_for('30000000-0000-4000-a000-000000007904', pg_temp.emp('MD'))$$, '42501', 'forbidden', 'nor another firm');
 reset role;
 select set_config('request.jwt.claims', '', true);
+
+-- An old hire date is not a new person; an import through create_employee is not either.
+insert into public.employees (position_id, employee_no, first_name, last_name, hire_date, contract_type)
+values ('50000000-0000-4000-a000-0000000079a2', 'OLD', 'Ali', 'Eski', current_date - 400, 'indefinite');
+select is(pg_temp.queued(1), 1::bigint, 'an old hire date queues nothing');
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-4000-a000-0000000079a0');
+select lives_ok($$select public.create_employee(jsonb_build_object('position_id', '50000000-0000-4000-a000-0000000079a2',
+  'employee_no', 'XL', 'first_name', 'Can', 'last_name', 'Aktarım', 'hire_date', current_date, 'contract_type', 'indefinite',
+  'imported', true), '{"mobile_phone": "+905321117900"}')$$, 'an imported card saves');
+reset role;
+select set_config('request.jwt.claims', '', true);
+select is(pg_temp.queued(1), 1::bigint, 'and queues nothing');
+select set_config('motivera.import', '0', true);
+
+-- A changed day count starts nothing again for the same date.
+update public.flows set enabled = true where id = '30000000-0000-4000-a000-000000007903';
+update public.flow_versions set definition = jsonb_set(definition, '{trigger,offset_days}', '-45')
+where flow_id = '30000000-0000-4000-a000-000000007903';
+select private.queue_date_flow_starts(current_date);
+select is(pg_temp.queued(3), 1::bigint, 'a new day count is not a new start');
+
+-- A message step still reaches the subject, without pointing at the run.
+select pg_temp.mkflow(5, '{"kind": "manual"}');
+update public.flow_versions set definition = '{"start": "m", "trigger": {"kind": "manual"}, "nodes": {
+  "m": {"type": "notify", "channel": "app", "recipients": [{"kind": "subject"}], "title": "Haber", "next": "e"},
+  "e": {"type": "end", "outcome": "completed"}}}' where flow_id = '30000000-0000-4000-a000-000000007905';
+select private.flow_start('30000000-0000-4000-a000-000000007905', pg_temp.emp('ST'), null, '{}');
+select ok((select count(*) = 1 and bool_and(run_id is null and not data ? 'flow_name' and not data ? 'own')
+  from public.notifications where employee_id = pg_temp.emp('ST') and kind = 'flow_message'), 'the message arrives bare');
+
+-- Five failures leave a failed run the firm can see.
+select pg_temp.mkflow(6, '{"kind": "hired"}');
+update public.flow_versions set definition = '{"start": "c", "trigger": {"kind": "hired"}, "nodes": {
+  "c": {"type": "compute", "assign": {"x": {"param": "YOK"}}, "next": "e"}, "e": {"type": "end", "outcome": "completed"}}}'
+where flow_id = '30000000-0000-4000-a000-000000007906';
+insert into private.flow_starts (tenant_id, flow_id, employee_id, kind, key, attempts)
+values (pg_temp.tid(), '30000000-0000-4000-a000-000000007906', pg_temp.emp('ST'), 'hired', 'hired', 4);
+select private.flow_start_tick();
+select ok((select count(*) = 1 from public.flow_runs r join private.outbox o on o.run_id = r.id and o.template = 'flow_failed'
+  join private.flow_starts s on s.run_id = r.id and s.done_at is not null
+  where r.status = 'failed' and s.flow_id = '30000000-0000-4000-a000-000000007906'), 'a failed run and its mail');
 
 -- Publishing rules
 select throws_ok($$select private.flow_validate('{"start": "s", "trigger": {"kind": "manual"}, "form": {"fields": [{"key": "a", "label": "A", "type": "text"}]},

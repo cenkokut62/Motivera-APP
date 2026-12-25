@@ -98,6 +98,7 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
    - Bakımı yapılan geçici e-posta listesi (açık karar 11).
 3. **Akış motorunun eksikleri** (§8.1, §8.2):
    - Başlatma (zamana, olaya bağlı ve elle) yapıldı 2026-12-25; canlıda gerçek akışla ve tarayıcıda görülerek denenmedi. Tarih listesinde doğum günü ve yıllık tekrar yok; elle başlatma yalnızca akış editöründen.
+   - Onaylar sayfası ve onay bağlantısı hâlâ "talep" diyor; elle ve kendiliğinden başlayan akışlarda da öyle görünür. "Son çalışmalar" listesi yalnızca örnek veriyle görüldü.
    - Yayınlanmış ve çalışmış bir akış silinemiyor ("Silinemedi"), silme penceresi ise geçmişin de silineceğini söylüyor (eskiden beri).
    - Adımlar: bilgi iste, görev ata, kayıt oluştur ya da güncelle, belge üret, webhook (imza ve iç ağ koruması dahil), alt akış, aralıklı tekrar, bir olay olana kadar bekle.
    - Süre dolunca belirli bir role gönderme; başkası adına talep açma.

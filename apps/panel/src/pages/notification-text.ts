@@ -144,6 +144,8 @@ export function describe(n: Pick<Notification, "kind" | "data">): {
     case "test":
       return { title: "Deneme bildirimi: bildirimler çalışıyor", to: "" };
     case "flow_message":
+      if (!n.data.flow_name)
+        return { title: n.data.heading ?? "Yeni mesaj", text: n.data.text, to: "" };
       return {
         title: `${n.data.heading ?? "Yeni mesaj"} (${flow}${n.data.own ? "" : who})`,
         text: n.data.text,

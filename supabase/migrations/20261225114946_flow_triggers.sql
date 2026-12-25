@@ -56,6 +56,7 @@ begin
 end
 $$;
 
+-- New step types go into flow_validate_nodes; replacing flow_validate would drop the trigger check.
 alter function private.flow_validate(jsonb) rename to flow_validate_nodes;
 create function private.flow_validate(p_def jsonb)
 returns void
@@ -99,7 +100,9 @@ declare
   v_kind text;
 begin
   if tg_op = 'INSERT' then
-    if new.status in ('leaving', 'left') or current_setting('motivera.import', true) = '1' then
+    -- Same meaning of "new" as the onboarding checklist: started within the last week or later.
+    if new.status in ('leaving', 'left') or coalesce(new.hire_date < current_date - 7, false)
+      or current_setting('motivera.import', true) = '1' then
       return null;
     end if;
     v_kind := 'hired';
@@ -132,7 +135,7 @@ declare v_count int;
 begin
   insert into private.flow_starts (tenant_id, flow_id, employee_id, kind, key)
   select v.tenant_id, v.flow_id, e.id, 'date',
-    'date:' || (v.definition #>> '{trigger,field}') || ':' || d.on_date || ':' || o.days
+    'date:' || (v.definition #>> '{trigger,field}') || ':' || d.on_date
   from public.flow_versions v
   join public.flows f on f.id = v.flow_id and f.enabled
   join public.tenants t on t.id = v.tenant_id and t.status in ('trial', 'active')
@@ -185,7 +188,7 @@ begin
       update private.flow_starts
       set attempts = attempts + 1, next_at = now() + make_interval(mins => power(2, attempts + 1)::int)
       where id = s.id;
-      if s.attempts + 1 >= 5 then
+      if s.attempts + 1 >= 5 and v_version is not null then
         -- A failed run the firm can see, told the same way as any other failure.
         insert into public.flow_runs (tenant_id, flow_version_id, subject_employee_id, context)
         values (s.tenant_id, v_version, s.employee_id, '{"input": {}, "params": {}, "vars": {}}')
@@ -255,7 +258,7 @@ set search_path = ''
 as $$
   insert into public.notifications (tenant_id, employee_id, kind, run_id, data)
   select p_tenant, p_employee, p_kind, case when h.hidden then null else p_run end,
-    coalesce(p_data, '{}') || case when h.hidden then '{}'::jsonb else jsonb_build_object('flow_name', f.name,
+    case when h.hidden then coalesce(p_data, '{}') - 'own' else coalesce(p_data, '{}') end || case when h.hidden then '{}'::jsonb else jsonb_build_object('flow_name', f.name,
       'subject_name', nullif(btrim(coalesce(s.first_name || ' ' || s.last_name, '')), '')) end
   from public.flow_runs r
   join public.flow_versions v on v.id = r.flow_version_id

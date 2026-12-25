@@ -442,7 +442,8 @@ Akışlar artık talep dışında da başlar (yeni çalışan, durum değişikli
 
 - Bu çalışmalar `my_requests` içinde **dönmez** ve çalışanın kendisine sonuç bildirimi gitmez. `request_flows` onları listelemez (formları yoktur).
 - Onaylayıcıya her zamanki gibi onay düşer; talep alanları boş olabilir. Boş form verisi hata sayılmamalı.
-- Mesaj adımı çalışanın kendisine gönderildiyse bildirimin `run_id` değeri boştur ve `flow_name` yoktur: başlık ve metin gösterilir, bir talebe bağlanmaz.
+- Mesaj adımı çalışanın kendisine gönderildiyse bildirimin `run_id` değeri boştur ve `flow_name` yoktur: başlık ve metin gösterilir, bir talebe bağlanmaz. **Mobilde düzeltilecek:** `flow_name` yokken başlığa "(Talep)" eklenmesin.
+- Onay push başlığı "Onayınız bekleniyor" oldu (her onay bir çalışanın talebi değil). Uygulama içi metinlerde de "talep" varsayılmaması önerilir.
 - `request_timeline` içinde `started` olayının `detail.trigger` değeri `form`, `manual`, `hired`, `status` ya da `date` olur. `form` dışındakilerde "Talep gönderildi" yazılmaz: `manual` için "Akışı elle başlatan: {actor_name}", diğerleri için "Akış kendiliğinden başladı".
 
 ## Web paneli girişi (mobili etkilemez)

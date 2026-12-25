@@ -50,6 +50,9 @@ export function TriggerPanel({
   const [enabled, setEnabled] = useState<boolean>();
   const [runs, setRuns] = useState<Run[]>([]);
   const [person, setPerson] = useState("");
+  // What is typed, so that clearing the box does not lose "before" or "after".
+  const [daysText, setDaysText] = useState<string>();
+  const [broken, setBroken] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -66,6 +69,7 @@ export function TriggerPanel({
         .order("started_at", { ascending: false })
         .limit(5),
     ]);
+    setBroken(!!(flow.error || list.error));
     setEnabled(flow.data?.enabled);
     setRuns((list.data ?? []) as unknown as Run[]);
   }, [flowId, panel.tenantId]);
@@ -138,13 +142,17 @@ export function TriggerPanel({
                 <Input
                   {...p}
                   type="number"
-                  min={0}
+                  min={trigger.offset_days < 0 ? 1 : 0}
                   max={365}
-                  value={Math.abs(trigger.offset_days)}
+                  value={daysText ?? Math.abs(trigger.offset_days)}
                   onChange={(e) => {
-                    const days = Math.min(365, Math.max(0, Math.trunc(Number(e.target.value))));
-                    set({ ...trigger, offset_days: trigger.offset_days < 0 ? -days : days });
+                    setDaysText(e.target.value);
+                    const before = trigger.offset_days < 0;
+                    const days = Math.trunc(Number(e.target.value));
+                    if (e.target.value === "" || days < (before ? 1 : 0) || days > 365) return;
+                    set({ ...trigger, offset_days: before ? -days : days });
                   }}
+                  onBlur={() => setDaysText(undefined)}
                 />
               )}
             </Field>
@@ -160,6 +168,7 @@ export function TriggerPanel({
       )}
       {published && published !== "form" && (
         <>
+          {broken && <Alert title="Çalışma bilgileri yüklenemedi">Sayfayı yenileyin.</Alert>}
           <label className="flex items-center justify-between gap-3 text-sm font-medium">
             Yayındaki akış açık
             <Switch
