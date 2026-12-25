@@ -10,7 +10,8 @@ const USER = {
   created_at: "2026-01-01T00:00:00Z",
 };
 const part = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
-const TOKEN = `${part({ alg: "HS256", typ: "JWT" })}.${part({ sub: USER.id, exp: 4102444800, aal: "aal1" })}.e2e`;
+const token = (aal: string) =>
+  `${part({ alg: "HS256", typ: "JWT" })}.${part({ sub: USER.id, exp: 4102444800, aal })}.e2e`;
 const TENANT = {
   slug: "ornek-tekstil",
   name: "Örnek Tekstil A.Ş.",
@@ -22,10 +23,14 @@ const TENANT = {
 export interface Mocks {
   /** Answers by RPC name. */
   rpc?: Record<string, unknown>;
+  /** Rows by table name. */
+  tables?: Record<string, unknown[]>;
+  /** The session the fake login hands out: "aal2" has passed two-factor (HQ). */
+  aal?: "aal1" | "aal2";
 }
 
 /** Fakes Turnstile, the BFF and Supabase; returns the bodies of the calls the page made, by name. */
-export async function mockBackend(page: Page, { rpc = {} }: Mocks = {}) {
+export async function mockBackend(page: Page, { rpc = {}, tables = {}, aal = "aal1" }: Mocks = {}) {
   const calls: Record<string, unknown[]> = {};
   const note = (name: string, route: Route) =>
     (calls[name] ??= []).push(route.request().postDataJSON());
@@ -50,8 +55,8 @@ export async function mockBackend(page: Page, { rpc = {} }: Mocks = {}) {
     if (route.request().method() === "OPTIONS") return reply(route, {});
     const path = new URL(route.request().url()).pathname;
     note(path, route);
-    if (path === "/v1/auth/login")
-      return reply(route, { session: { access_token: TOKEN, refresh_token: "e2e" } });
+    if (path === "/v1/auth/login" || path === "/v1/auth/hq/login")
+      return reply(route, { session: { access_token: token(aal), refresh_token: "e2e" } });
     return reply(route, {});
   });
   await page.route("http://supabase.test/**", (route) => {
@@ -77,11 +82,26 @@ export async function mockBackend(page: Page, { rpc = {} }: Mocks = {}) {
                   : null;
       return reply(route, one && Array.isArray(data) ? data[0] : data);
     }
+    const table = tables[path.slice("/rest/v1/".length)];
+    if (table) return reply(route, one ? table[0] : table);
     if (path === "/rest/v1/tenants") return reply(route, one ? TENANT : [TENANT]);
     return reply(route, one ? null : []);
   });
   return calls;
 }
+
+export async function signInHq(page: Page) {
+  await page.goto("/giris");
+  await page.getByLabel("E-posta").fill(USER.email);
+  await page.getByLabel("Şifre", { exact: true }).fill("deneme-sifresi");
+  await page.getByRole("button", { name: "Devam et" }).click();
+  await page.waitForURL((url) => url.pathname === "/");
+}
+
+export const HQ = {
+  aal: "aal2" as const,
+  tables: { hq_staff: [{ user_id: USER.id }] },
+};
 
 export async function signIn(page: Page) {
   await page.goto("/");
