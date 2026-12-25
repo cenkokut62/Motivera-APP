@@ -286,6 +286,10 @@ Akış bir PDF üretince çalışanın `employee_documents` listesine `kind: "Be
 
 `rpc('employee_leave', { p_employee_id })` kişinin izin durumunu tek satır döner (kendi kartı ya da `employees.leave.view` yetkisi; aksi `42501`): `balance` (kalan gün), `accrued` (hak edilen), `adjusted` (başlangıç ve düzeltmeler), `used` (kullanılan), `annual_days` (bir sonraki yıl dönümünde kazanılacak gün), `next_accrual_on`, `hire_date`. Gün sayıları ondalıklı olabilir (yarım gün: 0,5). `hire_date` boşsa hakediş hesaplanmaz, `accrued` 0 gelir; uygulama "işe giriş tarihi girilmemiş" demeli. Hesap kuralı: karar dokümanı §10. İzin talebi `request_flows` içinde "Yıllık izin talebi" akışıyla gelir (firma şablonu kopyalayıp yayınladıysa): form alanları `tarih` (`date_range`, `{from, to}`), `sure` (`list`: `"Tam gün"` ya da `"Yarım gün"`) ve isteğe bağlı `aciklama`. Yarım gün tek bir tarih ister. Sunucu doğrular, kural ihlalinde talep reddedilir (`my_requests` → Reddedildi; nedeni `request_timeline` içindeki `rules_failed` olayının `violations` listesinde: "Kalan izin yeterli", "Seçilen tarihlerde iş günü var" gibi). Gün sayımı ve bakiye sunucudadır; mobil yalnızca önizleme için `employee_leave` bakiyesini gösterebilir. Onaylanınca `leave_entries` içine `used` satırı düşer ve `employee_leave.balance` azalır. Kayıt geçmişi için `leave_entries` okunur (yukarıdaki tablo).
 
+### Avanslarım (2026-12-25)
+
+Onaylanan maaş avansı `advances` tablosuna düşer; çalışan yalnızca kendi satırlarını okur (RLS), yazamaz: `from('advances').select('id, amount, installments, status, payable_from, paid_on, created_at')`. `status`: `approved` (ödeme bekliyor), `paid` (kesiliyor), `closed` (kapandı), `cancelled` (iptal). Taksitler `from('advance_installments').select('advance_id, seq, month, amount, deducted_on')`; `month` ayın ilk günüdür, `deducted_on` doluysa kesilmiştir. Ödeme işaretlenince `kind: 'advance_paid'` bildirimi gelir (`data` içinde tutar yoktur; metin "Avansınız ödendi olarak işaretlendi", push grubu `requests`). Maaş avansı formunda `taksit` alanı artık isteğe bağlıdır ("boş bırakılırsa tek seferde") ve firma tek sefer uyguluyorsa formda hiç gelmez; uygulama formu `request_flows` yanıtından çizdiği için ayrı iş gerekmez. Yeni ekran isteğe bağlıdır; bildirim metni eklenmelidir.
+
 ### Süreçler: görevlerim (2026-12-22)
 
 - `rpc('my_checklist_tasks', {p_tenant_id})`: bana atanan açık görevler (ve İK yetkisi varsa ortak İK görevleri): `id, title, due_on, kind ('onboarding'|'offboarding'), person_name, overdue, shared, comments, run_id` (`comments`: yorum sayısı). Yönetici maddesi yöneticisi olmayan kişide İK'ya düşer.
@@ -405,7 +409,7 @@ Her uygulama içi bildirim (`notifications` satırı, türleri yukarıda) için 
 
 | `topic` | Ekrandaki ad | Bildirim türleri |
 | --- | --- | --- |
-| `requests` | Taleplerim | `approval_decided`, `exception_offered`, `rules_rejected`, `flow_message`, `request_completed`, `request_withdrawn` |
+| `requests` | Taleplerim | `approval_decided`, `exception_offered`, `rules_rejected`, `flow_message`, `request_completed`, `request_withdrawn`, `advance_paid` |
 | `announcements` | Duyurular | `announcement`, `announcement_reminder` |
 | `celebrations` | Kutlamalar | `celebration`, `congratulation` |
 | `documents` | Evrak ve zimmet | `document_ack`, `document_expiring`, `document_reminder`, `asset_assigned`, `policy_published` |
@@ -466,6 +470,8 @@ Akışlar artık talep dışında da başlar (yeni çalışan, durum değişikli
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. 2026-12-22'den beri giriş ortaktır: `login` ve `recover` gövdesinde `slug` yoktur, `login` yanıtında `tenant` yoktur; firma girişten sonra bulunur. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama e-postasındaki bağlantı `panel.motivera.app/{slug}/dogrula`, şifre sıfırlama e-postasındaki bağlantı `panel.motivera.app/sifre-yenile` sayfasına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
 ## Değişiklik günlüğü
+
+- **2026-12-25** — Avans kayıtları: `advances` ve `advance_installments` (kendi satırları), bildirim türü `advance_paid`, maaş avansı formunda `taksit` isteğe bağlı (yukarıda, "Avanslarım"). Geriye uyumlu.
 
 - **2026-12-25** — Akışlar çalışanın kartına PDF belge ekleyebilir (`employee_documents`, `kind: "Belge"`). Geriye uyumlu, zorunlu mobil iş yok.
 - **2026-12-25** — Akış görevleri: `my_tasks`, `complete_task`, bildirim türleri `task_assigned` ve `task_reminder`, geçmişte `task_assigned` / `task_done`, `my_waiting.flow_tasks` (yukarıda, "Akış görevleri"). Geriye uyumlu; **mobilde görev ekranı gerekiyor**.

@@ -1,0 +1,39 @@
+export interface Advance {
+  id: string;
+  employee_id: string;
+  employee_no: string;
+  name: string;
+  departed: boolean;
+  amount: number;
+  installments: number;
+  status: "approved" | "paid" | "closed" | "cancelled";
+  payable_from: string;
+  paid_on: string | null;
+  note: string | null;
+  run_id: string | null;
+  created_at: string;
+  remaining: number;
+  can_manage: boolean;
+}
+export interface Installment {
+  id: string;
+  advance_id: string;
+  seq: number;
+  month: string;
+  amount: number;
+  deducted_on: string | null;
+}
+
+/** "2026-12" of a date, in local time. */
+export const monthOf = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+
+/** The month after the given "yyyy-mm-dd", as the first day of it: where deductions start by default. */
+export function nextMonth(date: string): string {
+  const [y = 0, m = 0] = date.split("-").map(Number);
+  return `${monthOf(new Date(y, m, 1))}-01`;
+}
+
+/** Deductions waiting for confirmation up to and including this month, late ones too. */
+export const dueBy = (rows: Installment[], month: string) =>
+  rows.filter((r) => !r.deducted_on && r.month.slice(0, 7) <= month);

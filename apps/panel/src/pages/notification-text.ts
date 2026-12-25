@@ -11,6 +11,7 @@ export type NotificationKind =
   | "celebration"
   | "announcement_reminder"
   | "asset_assigned"
+  | "advance_paid"
   | "document_ack"
   | "checklist_task"
   | "checklist_overdue"
@@ -132,6 +133,8 @@ export function describe(n: Pick<Notification, "kind" | "data">): {
       return { title: `Okumanız gereken evrak: ${n.data.title ?? ""}`, to: "evrak" };
     case "policy_published":
       return { title: `Yönetmelik yayınlandı: ${n.data.title ?? ""}`, to: "yonetmelikler" };
+    case "advance_paid":
+      return { title: "Avansınız ödendi olarak işaretlendi", to: "" };
     case "asset_assigned":
       return { title: `Size zimmet verildi: ${n.data.title ?? ""}`, to: "zimmet" };
     case "announcement_reminder":

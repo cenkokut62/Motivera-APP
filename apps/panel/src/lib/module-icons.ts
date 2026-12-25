@@ -5,6 +5,7 @@ import {
   FileText,
   SquareKanban,
   Tag,
+  Wallet,
 } from "@motivera/ui/icons";
 import type { AnimatedIcon } from "@motivera/ui";
 
@@ -15,5 +16,6 @@ export const MODULE_ICONS = {
   surecler: SquareKanban,
   evrak: FileText,
   zimmet: Tag,
+  avanslar: Wallet,
   personel: CircleUserRound,
 } satisfies Record<string, AnimatedIcon>;

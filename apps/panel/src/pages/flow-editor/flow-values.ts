@@ -128,6 +128,9 @@ export const READ_FIELDS: Record<string, Record<string, FieldInfo>> = {
     hours: { label: "İstenen çalışma saati", kind: "number", unit: "saat" },
     month_hours: { label: "Bu ay daha önce istenen saat", kind: "number", unit: "saat" },
   },
+  advance: {
+    open: { label: "Kapanmamış avans sayısı", kind: "number" },
+  },
   expense: {
     over: { label: "Bölümün masraf bütçesi aşıldı", kind: "bool" },
     budget: { label: "Bölümün aylık masraf bütçesi", kind: "money" },
@@ -141,6 +144,7 @@ export const SOURCE_LABEL: Record<string, string> = {
   runs: "Önceki talepler",
   leave: "İzin durumu",
   expense: "Masraf bütçesi",
+  advance: "Açık avans",
 };
 /** What a reading step is called on the canvas. */
 export const SOURCE_TITLE: Record<string, string> = {
@@ -150,6 +154,7 @@ export const SOURCE_TITLE: Record<string, string> = {
   runs: "Önceki taleplere bak",
   leave: "İzin durumunu hesapla",
   expense: "Masraf bütçesine bak",
+  advance: "Açık avansa bak",
 };
 const FORM = "Talep formu";
 const COMPUTED = "Hesaplananlar";

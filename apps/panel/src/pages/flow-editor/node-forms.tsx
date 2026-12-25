@@ -1058,7 +1058,12 @@ function EndForm({ def, id, onDef, lookups, node, n }: FormProps) {
   const range = ((def.form as FormDef | undefined)?.fields ?? []).some(
     (f) => f.type === "date_range",
   );
-  const uses = n.effect !== undefined;
+  const effect = n.effect as { leave_use?: unknown; advance?: unknown } | undefined;
+  const uses = effect?.leave_use !== undefined;
+  const fields = (def.form as FormDef | undefined)?.fields ?? [];
+  const money = fields.find((f) => f.type === "money");
+  const parts = fields.find((f) => f.type === "number" && f.key === "taksit");
+  const advances = effect?.advance !== undefined;
   return (
     <>
       <Segment
@@ -1094,6 +1099,39 @@ function EndForm({ def, id, onDef, lookups, node, n }: FormProps) {
             Günler izin bakiyesinden düşsün
             <span className="text-[0.8125rem] text-foreground-muted">
               Formdaki tarihler arasındaki iş günleri düşülür.
+            </span>
+          </span>
+        </label>
+      )}
+      {n.outcome === "approved" && (advances || (money && !lookups.closed.includes("advance"))) && (
+        <label className="flex items-start gap-2.5 text-sm">
+          <Switch
+            className="mt-0.5"
+            checked={advances}
+            onCheckedChange={(on) =>
+              onDef(
+                withNode(
+                  def,
+                  id,
+                  on
+                    ? {
+                        ...node,
+                        effect: {
+                          advance: {
+                            amount: { var: `input.${money!.key}` },
+                            ...(parts && { installments: { var: `input.${parts.key}` } }),
+                          },
+                        },
+                      }
+                    : (omit(node, "effect") as FlowNode),
+                ),
+              )
+            }
+          />
+          <span className="flex flex-col">
+            Avans kaydı açılsın
+            <span className="text-[0.8125rem] text-foreground-muted">
+              Onaylanan tutar Avanslar sayfasına ödeme bekleyen olarak düşer.
             </span>
           </span>
         </label>

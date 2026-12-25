@@ -246,6 +246,36 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
     ],
   ],
   [
+    "advances",
+    "avanslar",
+    [
+      NO,
+      NAME,
+      ["advance", "Avans kimliği"],
+      ["amount", "Tutar"],
+      ["installments", "Taksit sayısı"],
+      [
+        "status",
+        "Durum",
+        { approved: "Ödeme bekliyor", paid: "Kesiliyor", closed: "Kapandı", cancelled: "İptal" },
+      ],
+      ["paid_on", "Ödeme tarihi"],
+      ["note", "Not"],
+      ["created_at", "Kayıt"],
+    ],
+  ],
+  [
+    "advance_installments",
+    "avans-taksitleri",
+    [
+      NO,
+      ["advance", "Avans kimliği"],
+      ["month", "Kesinti ayı"],
+      ["amount", "Tutar"],
+      ["deducted_on", "Kesildiği tarih"],
+    ],
+  ],
+  [
     "leave_entries",
     "izin-hareketleri",
     [
