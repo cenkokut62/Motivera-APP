@@ -30,7 +30,8 @@ import { type Advance, type Installment, dueBy, monthOf, nextMonth } from "./adv
 const money = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" });
 const day = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
 const month = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric" });
-const fmtDay = (iso: string) => day.format(new Date(`${iso.slice(0, 10)}T12:00:00`));
+// A date is kept as it is; a timestamp is shown on the local day, not the UTC one.
+const fmtDay = (iso: string) => day.format(new Date(iso.length > 10 ? iso : `${iso}T12:00:00`));
 const fmtMonth = (iso: string) => month.format(new Date(`${iso.slice(0, 10)}T12:00:00`));
 const today = () => new Date().toLocaleDateString("sv-SE");
 

@@ -359,7 +359,7 @@ function PaperDialog({ open, onClose, employeeId, name, onSaved }: DialogProps) 
 
   useEffect(() => {
     if (!open) return;
-    setSignedOn(new Date().toISOString().slice(0, 10));
+    setSignedOn(new Date().toLocaleDateString("sv-SE"));
     setVersion("");
     setError(null);
   }, [open]);

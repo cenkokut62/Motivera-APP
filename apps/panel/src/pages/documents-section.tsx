@@ -47,7 +47,7 @@ const dateFmt = new Intl.DateTimeFormat("tr-TR", {
   month: "long",
   year: "numeric",
 });
-const fmt = (iso: string) => dateFmt.format(new Date(`${iso.slice(0, 10)}T00:00:00`));
+const fmt = (iso: string) => dateFmt.format(new Date(iso.length > 10 ? iso : `${iso}T00:00:00`));
 
 /** Files on the personnel card (doc §6): PDF and images, private, opened with short-lived links. */
 export function DocumentsSection({

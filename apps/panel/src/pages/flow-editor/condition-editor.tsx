@@ -209,7 +209,7 @@ export function AtomInput({
                 : m === "ref"
                   ? refAtom("")
                   : m === "day"
-                    ? { kind: "text", v: new Date().toISOString().slice(0, 10) }
+                    ? { kind: "text", v: new Date().toLocaleDateString("sv-SE") }
                     : startAtom(kind, many),
             )
           }
