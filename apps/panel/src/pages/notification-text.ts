@@ -17,6 +17,7 @@ export type NotificationKind =
   | "advance_document"
   | "advance_payment"
   | "chat_mention"
+  | "training_expiring"
   | "quota_over"
   | "iban_requested"
   | "iban_decided"
@@ -162,6 +163,12 @@ export function describe(n: Pick<Notification, "kind" | "data">): {
           : `${n.data.subject_name}: ödenecek avans var`,
         to: "avanslar",
       };
+    case "training_expiring": {
+      const what = `${n.data.title}: sertifika süresi ${n.data.expired ? "doldu" : "doluyor"}`;
+      return n.data.own
+        ? { title: what, to: "" }
+        : { title: `${n.data.subject_name}, ${what}`, to: "egitimler" };
+    }
     case "quota_over":
       return {
         title: `Paket sınırı aşıldı: ${n.data.items}`,

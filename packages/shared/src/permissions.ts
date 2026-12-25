@@ -63,6 +63,11 @@ export const PERMISSIONS = {
   "employees.documents.edit": { module: "employees", label: "Personel belgesi yükle ve sil" },
   "employees.leave.view": { module: "employees", label: "Yıllık izin bakiyesini görüntüle" },
   "employees.leave.edit": { module: "employees", label: "Yıllık izin bakiyesini düzelt" },
+  "employees.training.view": {
+    module: "employees",
+    label: "Eğitim ve sertifika kayıtlarını görüntüle",
+  },
+  "employees.training.edit": { module: "employees", label: "Eğitim ekle ve kayıtları düzenle" },
   "announcements.manage": {
     module: "announcements",
     label: "Duyuruları yönet ve okundu raporunu gör",
