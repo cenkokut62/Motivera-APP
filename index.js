@@ -16867,14 +16867,14 @@ var require_fontkit_umd = __commonJS({
       };
       defineProperties.supportsDescriptors = !!supportsDescriptors;
       var defineProperties_1 = defineProperties;
-      var ERROR_MESSAGE = "Function.prototype.bind called on incompatible ";
+      var ERROR_MESSAGE2 = "Function.prototype.bind called on incompatible ";
       var slice$1 = Array.prototype.slice;
       var toStr$4 = Object.prototype.toString;
       var funcType = "[object Function]";
       var implementation$1 = function bind(that) {
         var target = this;
         if (typeof target !== "function" || toStr$4.call(target) !== funcType) {
-          throw new TypeError(ERROR_MESSAGE + target);
+          throw new TypeError(ERROR_MESSAGE2 + target);
         }
         var args = slice$1.call(arguments, 1);
         var bound;
@@ -73921,6 +73921,42 @@ var serve = (options, listeningListener) => {
   return server;
 };
 
+// src/breached.ts
+async function breachedPassword(password, fetchImpl = fetch) {
+  try {
+    const sha1 = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(password));
+    const hex3 = [...new Uint8Array(sha1)].map((b2) => b2.toString(16).padStart(2, "0")).join("");
+    const rest = hex3.slice(5).toUpperCase();
+    const res = await fetchImpl(`https://api.pwnedpasswords.com/range/${hex3.slice(0, 5)}`, {
+      headers: { "add-padding": "true" },
+      signal: AbortSignal.timeout(3e3)
+    });
+    if (!res.ok) return false;
+    return (await res.text()).split("\n").some((line) => line.startsWith(rest) && !/:0\s*$/.test(line));
+  } catch {
+    return false;
+  }
+}
+var BREACHED_MESSAGE = "Bu \u015Fifre daha \xF6nce s\u0131zd\u0131r\u0131lm\u0131\u015F \u015Fifre listelerinde ge\xE7iyor, ba\u015Fka bir \u015Fifre se\xE7in";
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/http-exception.js
+var HTTPException = class extends Error {
+  res;
+  status;
+  constructor(status = 500, options) {
+    super(options?.message, { cause: options?.cause });
+    this.res = options?.res;
+    this.status = status;
+  }
+  getResponse() {
+    if (this.res) return new Response(this.res.body, {
+      status: this.status,
+      headers: this.res.headers
+    });
+    return new Response(this.message, { status: this.status });
+  }
+};
+
 // ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/request/constants.js
 var GET_MATCH_RESULT = /* @__PURE__ */ Symbol();
 
@@ -75183,6 +75219,39 @@ var Hono3 = class extends Hono {
     super(options);
     this.router = options.router ?? new SmartRouter({ routers: [new RegExpRouter(), new TrieRouter()] });
   }
+};
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/middleware/body-limit/index.js
+var ERROR_MESSAGE = "Payload Too Large";
+var bodyLimit = (options) => {
+  const onError = options.onError || (() => {
+    const res = new Response(ERROR_MESSAGE, { status: 413 });
+    throw new HTTPException(413, { res });
+  });
+  const maxSize = options.maxSize;
+  return async function bodyLimit2(c5, next) {
+    if (!c5.req.raw.body) return next();
+    const hasTransferEncoding = c5.req.raw.headers.has("transfer-encoding");
+    if (c5.req.raw.headers.has("content-length") && !hasTransferEncoding) return parseInt(c5.req.raw.headers.get("content-length") || "0", 10) > maxSize ? onError(c5) : next();
+    let size = 0;
+    let buffer = /* @__PURE__ */ new Uint8Array(0);
+    const rawReader = c5.req.raw.body.getReader();
+    for (; ; ) {
+      const { done, value } = await rawReader.read();
+      if (done) break;
+      const offset = size;
+      size += value.length;
+      if (size > maxSize) return onError(c5);
+      if (size > buffer.length) {
+        const grown = new Uint8Array(Math.min(maxSize, Math.max(size, buffer.length * 2)));
+        grown.set(buffer.subarray(0, offset));
+        buffer = grown;
+      }
+      buffer.set(value, offset);
+    }
+    c5.req.raw = new Request(c5.req.raw, { body: buffer.subarray(0, size) });
+    return next();
+  };
 };
 
 // ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/middleware/cors/index.js
@@ -96608,17 +96677,30 @@ var VBA_STORAGE = "_VBA_PROJECT".split("").join("\0");
 var clientIp = (h) => h("x-real-ip")?.trim() || h("x-forwarded-for")?.split(",").pop()?.trim() || "unknown";
 
 // src/rate-limit.ts
+var MAX_KEYS = 2e4;
+function limitKey(key) {
+  if (!key.includes(":") || key.includes("@") || key.includes(".")) return key;
+  const [head2, tail] = key.toLowerCase().split("::");
+  const left = head2 ? head2.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const groups = tail === void 0 ? left : [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right];
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":")}::/64`;
+}
 function createRateLimiter(limit, windowMs, now = Date.now) {
   const hits = /* @__PURE__ */ new Map();
-  return (key) => {
+  return (raw2) => {
     const t = now();
-    if (hits.size > 1e4) {
-      for (const [k, v] of hits) if (v.resetAt <= t) hits.delete(k);
-    }
-    const entry = hits.get(key);
+    const key = limitKey(raw2);
+    let entry = hits.get(key);
     if (!entry || entry.resetAt <= t) {
-      hits.set(key, { count: 1, resetAt: t + windowMs });
-      return true;
+      hits.delete(key);
+      if (hits.size >= MAX_KEYS)
+        for (const k of hits.keys()) {
+          hits.delete(k);
+          if (hits.size < MAX_KEYS * 0.9) break;
+        }
+      entry = { count: 0, resetAt: t + windowMs };
+      hits.set(key, entry);
     }
     entry.count += 1;
     return entry.count <= limit;
@@ -96966,7 +97048,7 @@ function hqTenantInviteRoutes(backend, can, auth, sendMail, panelUrl, now) {
   });
   return app2;
 }
-function acceptInviteRoutes(backend, signIn, now) {
+function acceptInviteRoutes(backend, signIn, now, breached) {
   const app2 = new Hono3();
   const limit = createRateLimiter(30, 15 * 60 * 1e3, now);
   app2.use(async (c5, next) => {
@@ -97004,6 +97086,8 @@ function acceptInviteRoutes(backend, signIn, now) {
       userId = me.userId;
       session = { access_token: me.accessToken, refresh_token: me.refreshToken };
     } else {
+      if (await breached?.(d2.password))
+        return c5.json({ error: "validation", fields: { password: BREACHED_MESSAGE } }, 400);
       const made = await backend.createUser({
         email: invite.ownerEmail,
         password: d2.password,
@@ -97080,7 +97164,7 @@ var fmt = new Intl.DateTimeFormat("tr-TR", {
   dateStyle: "short",
   timeStyle: "short"
 });
-function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sendSms = null, turnstileSecret, invites = null) {
+function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sendSms = null, turnstileSecret, invites = null, breached) {
   const app2 = new Hono3();
   const resendIpLimit = createRateLimiter(10, 60 * 60 * 1e3, now);
   const resendPhoneLimit = createRateLimiter(3, 60 * 60 * 1e3, now);
@@ -97154,7 +97238,8 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
     acceptInviteRoutes(
       invites,
       (c5, input2) => signInWithLock(c5, input2, `${panelUrl}/sifremi-unuttum`),
-      now
+      now,
+      breached
     )
   );
   app2.post("/login", async (c5) => {
@@ -97247,6 +97332,15 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
   }
   app2.post("/mobile/resend-code", smsCodeRoute(false));
   app2.post("/mobile/forgot-password", smsCodeRoute(true));
+  app2.post("/password-check", async (c5) => {
+    if (!setPasswordLimit(clientIp((n) => c5.req.header(n))))
+      return c5.json({ error: "rate_limited" }, 429);
+    const body = await c5.req.json().catch(() => null);
+    const password = body?.password;
+    if (typeof password !== "string" || !password || password.length > 72)
+      return c5.json({ error: "validation" }, 400);
+    return await breached?.(password) ? c5.json({ breached: true, message: BREACHED_MESSAGE }) : c5.json({ breached: false });
+  });
   app2.post("/set-password", async (c5) => {
     if (!setPasswordLimit(clientIp((n) => c5.req.header(n))))
       return c5.json({ error: "rate_limited" }, 429);
@@ -97257,6 +97351,8 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
     }
     const userId = await backend.ticketUser(sha2562(parsed.data.ticket));
     if (!userId) return c5.json({ error: "invalid_ticket" }, 400);
+    if (await breached?.(parsed.data.password))
+      return c5.json(validationError2([{ path: ["password"], message: BREACHED_MESSAGE }]), 400);
     if (await backend.setPassword(userId, parsed.data.password) === "weak_password")
       return c5.json(
         validationError2([
@@ -97274,6 +97370,8 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
     const parsed = changePasswordSchema.safeParse(await c5.req.json().catch(() => null));
     if (!parsed.success) return c5.json(validationError2(parsed.error.issues), 400);
     const { currentPassword, password, turnstileToken } = parsed.data;
+    if (await breached?.(password))
+      return c5.json(validationError2([{ path: ["password"], message: BREACHED_MESSAGE }]), 400);
     const result = await signInWithLock(
       c5,
       me.email ? { email: me.email, password: currentPassword, turnstileToken } : { phone: `+${me.phone}`, password: currentPassword, turnstileToken },
@@ -98907,7 +99005,7 @@ function approvalLinkRoutes(backend) {
     c5.header("x-robots-tag", "noindex");
     c5.header(
       "content-security-policy",
-      "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'"
+      "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
     );
   });
   app2.get("/:token", async (c5) => {
@@ -99355,7 +99453,7 @@ function easWebhookRoutes(secret, backend) {
 
 // src/routes/signup.ts
 var ABUSE_MESSAGE = "Bu telefon numaras\u0131 veya e-posta alan ad\u0131yla daha \xF6nce deneme hesab\u0131 a\xE7\u0131lm\u0131\u015F. Yard\u0131m i\xE7in destek@motivera.app adresine yaz\u0131n.";
-function signupRoutes(backend, panelUrl, now) {
+function signupRoutes(backend, panelUrl, now, breached) {
   const app2 = new Hono3();
   const signupLimit = createRateLimiter(3, 60 * 60 * 1e3, now);
   const slugLimit = createRateLimiter(60, 60 * 60 * 1e3, now);
@@ -99386,6 +99484,8 @@ function signupRoutes(backend, panelUrl, now) {
         { error: "validation", fields: { email: "Ge\xE7ici e-posta adresleri kabul edilmiyor" } },
         400
       );
+    if (await breached?.(d2.password))
+      return c5.json({ error: "validation", fields: { password: BREACHED_MESSAGE } }, 400);
     if (!signupLimit(clientIp((n) => c5.req.header(n))))
       return c5.json({ error: "rate_limited" }, 429);
     const personal = isPersonalDomain(domain2);
@@ -99601,6 +99701,27 @@ function createApp(deps) {
     })
   );
   app2.get("/health", (c5) => c5.json({ ok: true }));
+  const refuse = (c5, error63, status) => {
+    const origin = c5.req.header("origin");
+    if (origin && deps.allowedOrigins.includes(origin)) {
+      c5.header("access-control-allow-origin", origin);
+      c5.header("vary", "Origin");
+    }
+    return c5.json({ error: error63 }, status);
+  };
+  app2.use(
+    bodyLimit({
+      maxSize: 1024 * 1024,
+      onError: (c5) => refuse(c5, "too_large", 413)
+    })
+  );
+  const flood = createRateLimiter(600, 6e4, deps.now);
+  app2.use(async (c5, next) => {
+    if (/^\/v1\/(hooks|webhooks|cron)\//.test(c5.req.path) || c5.req.method === "OPTIONS")
+      return next();
+    if (!flood(clientIp((n) => c5.req.header(n)))) return refuse(c5, "rate_limited", 429);
+    return next();
+  });
   const security = createSecurity(deps.security ?? null, deps.sendMail, hqUrl, deps.now);
   const sendSms = security.guardSms(deps.sendSms);
   app2.use(
@@ -99609,7 +99730,7 @@ function createApp(deps) {
   );
   app2.use("/v1/signup", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
   app2.use("/v1/signup/*", security.gate);
-  app2.route("/v1/signup", signupRoutes(deps.signup, deps.panelUrl, deps.now));
+  app2.route("/v1/signup", signupRoutes(deps.signup, deps.panelUrl, deps.now, deps.breached));
   app2.use("/v1/auth/*", cors({ origin: deps.allowedOrigins, allowMethods: ["POST"], maxAge: 600 }));
   app2.use("/v1/auth/*", security.gate);
   app2.route(
@@ -99623,7 +99744,8 @@ function createApp(deps) {
       deps.tempCodeSecret,
       sendSms,
       deps.turnstileSecret,
-      deps.tenantInvites ?? null
+      deps.tenantInvites ?? null,
+      deps.breached
     )
   );
   app2.use(
@@ -121248,6 +121370,7 @@ if (!env.TEMP_CODE_SECRET)
   console.warn("TEMP_CODE_SECRET missing: card accounts and temporary-code sign-in answer 503");
 if (!env.RESEND_API_KEY) console.warn("RESEND_API_KEY missing: login lock e-mails are not sent");
 var app = createApp({
+  breached: (password) => breachedPassword(password),
   signup: supabaseReady ? createSupabaseBackend(
     env.SUPABASE_URL,
     env.SUPABASE_PUBLISHABLE_KEY,
