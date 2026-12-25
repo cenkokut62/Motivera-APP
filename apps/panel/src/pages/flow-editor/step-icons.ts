@@ -19,12 +19,26 @@ import {
   UserRound,
   Wallet,
 } from "@motivera/ui/icons";
-import { Calculator, Hash, Split, SquareCheck, Type } from "lucide-react";
+import {
+  Calculator,
+  Hash,
+  ListChecks,
+  MessageCircleQuestion,
+  Split,
+  SquareCheck,
+  Type,
+  UserPen,
+  Workflow,
+} from "lucide-react";
 import type { FlowNode, NodeType } from "./flow-model";
 import type { FormFieldDef } from "./form-model";
 
 const STEP: Record<NodeType, AnimatedIcon> = {
   approval: CheckCheck,
+  task: ListChecks,
+  ask: MessageCircleQuestion,
+  update: UserPen,
+  subflow: Workflow,
   rules: ShieldCheck,
   condition: Split,
   wait: Hourglass,

@@ -54,6 +54,10 @@ const ADDABLE: [NodeType, string][] = [
   ["approval", "Bir kişinin ya da rolün onayı beklenir"],
   ["rules", "Şartlar sağlanmıyorsa talep reddedilir"],
   ["condition", "Tutara ya da türe göre yol değişir"],
+  ["task", "Bir kişiye yapılacak iş verir, bitmesini bekler"],
+  ["ask", "Sorularınızın yanıtını bekler"],
+  ["update", "Unvan, pozisyon, durum gibi alanlar değişir"],
+  ["subflow", "Yayındaki bir akışı başlatır, bitmesini bekler"],
   ["notify", "Seçtiğiniz kişiye mesajınız gider"],
   ["wait", "Bir süre ya da tarihe kadar durur"],
   ["read", "Personel kartı, maaş, izin gibi bilgiler"],
@@ -122,7 +126,7 @@ export function FlowEditorPage() {
       setSaved(JSON.stringify(d));
     })();
     void fetchAll(panel).then((r) => {
-      setLookups(r.lookups);
+      setLookups({ ...r.lookups, flows: r.lookups.flows?.filter((f) => f.id !== flowId) });
       setPolicies(r.policies);
     });
   }, [flowId, panel.tenantId, canEdit]);

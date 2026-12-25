@@ -14,8 +14,10 @@ import { AtomInput, editorContext } from "./condition-editor";
 import { LimitField, Num, type Option, Pick, Rows, Segment } from "./controls";
 import { type ExprContext, buildAtom, describe, parseAtom, refsIn } from "./expr";
 import { type FlowDef, type FlowNode, omit, setLink } from "./flow-model";
-import { CHANNEL, exitsOf, titlesOf } from "./flow-text";
+import { WORK_MODE } from "../employee-form";
+import { CARD_FIELDS, CHANNEL, exitsOf, titlesOf } from "./flow-text";
 import {
+  type AskField,
   type Lookups,
   READ_FIELDS,
   SOURCE_LABEL,
@@ -72,6 +74,9 @@ export function NodeForm(props: NodeFormProps) {
       {node.type === "notify" && <NotifyForm {...p} />}
       {node.type === "read" && <ReadForm {...p} />}
       {node.type === "approval" && <ApprovalForm {...p} />}
+      {(node.type === "task" || node.type === "ask") && <TaskForm {...p} />}
+      {node.type === "update" && <UpdateForm {...p} />}
+      {node.type === "subflow" && <SubflowForm {...p} />}
       {node.type === "rules" && <RulesForm {...p} />}
       {node.type === "end" && <EndForm {...p} />}
       <Exits {...p} />
@@ -731,6 +736,221 @@ function ApprovalForm({ def, id, onDef, lookups, node, n, set }: FormProps) {
           />
         </>
       )}
+    </>
+  );
+}
+
+function TaskForm({ lookups, node, n, set, def }: FormProps) {
+  const sla = (n.sla as { hours: number; mode?: string } | undefined) ?? { hours: 48 };
+  const fields = (n.fields as AskField[] | undefined) ?? [];
+  const ask = node.type === "ask";
+  return (
+    <>
+      <PeopleRows
+        items={(n.assignee as Obj[] | undefined) ?? []}
+        kinds={[["subject", "Akışın ilgili olduğu kişi"], ...KINDS]}
+        ask={ask ? "Kimden istensin" : "Kim yapsın"}
+        add="Kişi ekle"
+        lookups={lookups}
+        onChange={(assignee) => set({ assignee })}
+      />
+      <p className="text-[0.8125rem] text-foreground-muted">
+        Birden fazla kişi seçerseniz ilk yanıtlayan adımı tamamlar. Yanıtlar panelde Onaylar
+        sayfasından verilir; mobil uygulamada henüz bu ekran yok, paneli olmayan çalışan
+        yanıtlayamaz.
+      </p>
+      <Field label="Başlık">
+        {(p) => (
+          <Input
+            {...p}
+            maxLength={80}
+            placeholder={ask ? "Örnek: Yeni adres bilginiz" : "Örnek: Giriş kartını teslim edin"}
+            value={String(n.title ?? "")}
+            onChange={(e) => set({ title: e.target.value })}
+          />
+        )}
+      </Field>
+      <Field label="Açıklama (isteğe bağlı)">
+        {(p) => (
+          <Textarea
+            {...p}
+            rows={3}
+            maxLength={300}
+            value={String(n.note ?? "")}
+            onChange={(e) => set({ note: e.target.value })}
+          />
+        )}
+      </Field>
+      {ask && (
+        <Rows
+          items={fields as unknown as Obj[]}
+          blank={
+            {
+              key: freeKey(def, "cevap"),
+              label: "",
+              type: "text",
+              required: true,
+            } as Obj
+          }
+          add="Soru ekle"
+          onChange={(l) => set({ fields: l })}
+        >
+          {(f, put) => (
+            <>
+              <Field label="Soru">
+                {(p) => (
+                  <Input
+                    {...p}
+                    maxLength={80}
+                    value={String(f.label ?? "")}
+                    onChange={(e) => put({ ...f, label: e.target.value })}
+                  />
+                )}
+              </Field>
+              <Pick
+                label="Yanıt türü"
+                value={String(f.type)}
+                options={[
+                  ["text", "Yazı"],
+                  ["number", "Sayı"],
+                  ["date", "Tarih"],
+                  ["bool", "Evet / Hayır"],
+                ]}
+                onChange={(type) => put({ ...f, type })}
+              />
+              <label className="flex items-center gap-2.5 text-sm">
+                <Switch
+                  checked={f.required === true}
+                  onCheckedChange={(required) => put({ ...f, required })}
+                />
+                Zorunlu
+              </label>
+            </>
+          )}
+        </Rows>
+      )}
+      <div className="flex items-end gap-2">
+        <Num
+          label="Süre"
+          min={1}
+          max={2160}
+          value={sla.hours}
+          onChange={(h) => set({ sla: { ...sla, hours: h ?? 1 } })}
+        />
+        <Segment
+          label="Süre nasıl sayılsın"
+          value={sla.mode ?? "business"}
+          options={[
+            ["business", "iş saati"],
+            ["calendar", "saat"],
+          ]}
+          onChange={(mode) => set({ sla: { ...sla, mode } })}
+        />
+      </div>
+      <p className="text-[0.8125rem] text-foreground-muted">
+        Sürenin yarısında hatırlatılır, süre dolunca üst yöneticiye geçer.
+      </p>
+    </>
+  );
+}
+
+const CARD_OPTIONS: Record<string, [string, string][]> = {
+  work_mode: Object.entries(WORK_MODE),
+  status: [
+    ["active", "Aktif"],
+    ["on_leave", "İzinde"],
+    ["leaving", "Ayrılacak"],
+  ],
+};
+
+function UpdateForm({ def, id, onDef, names, lookups, node, n }: FormProps) {
+  const values = (n.set as Obj | undefined) ?? {};
+  const put = (base: FlowDef, next: Obj) =>
+    onDef(withNode(base, id, { ...(base.nodes[id] ?? node), set: next }));
+  const choices: Record<string, [string, string][]> = {
+    ...CARD_OPTIONS,
+    position_id: lookups.positions.map((x) => [x.id, x.name]),
+    manager_employee_id: lookups.people.map((x) => [x.id, x.name]),
+  };
+  return (
+    <>
+      <p className="text-sm text-foreground-muted">
+        Açtığınız alanlar bu adımda karta yazılır. Ücret, banka ve kimlik bilgileri akışla
+        değiştirilemez.
+      </p>
+      {Object.entries(CARD_FIELDS).map(([key, label]) => {
+        const on = key in values;
+        const date = key.endsWith("_date");
+        return (
+          <div key={key} className="flex flex-col gap-2">
+            <label className="flex items-center gap-2.5 text-sm font-medium">
+              <Switch
+                checked={on}
+                onCheckedChange={(v) =>
+                  put(def, v ? { ...values, [key]: "" } : (omit(values, key) as Obj))
+                }
+              />
+              {label}
+            </label>
+            {on &&
+              (date ? (
+                <AtomInput
+                  label={`Yeni ${label.toLocaleLowerCase("tr")}`}
+                  kind="date"
+                  value={parseAtom(values[key])}
+                  env={editorContext(names, pickable(def, id, names, lookups))}
+                  onChange={(a) => {
+                    const r = resolveFacts(def, id, buildAtom(a));
+                    put(r.def, { ...values, [key]: r.expr });
+                  }}
+                />
+              ) : choices[key] ? (
+                <Pick
+                  label={`Yeni ${label.toLocaleLowerCase("tr")}`}
+                  value={String(values[key] ?? "")}
+                  options={choices[key]}
+                  placeholder="Seçin"
+                  onChange={(v) => put(def, { ...values, [key]: v })}
+                />
+              ) : (
+                <Field label={`Yeni ${label.toLocaleLowerCase("tr")}`}>
+                  {(p) => (
+                    <Input
+                      {...p}
+                      maxLength={100}
+                      value={String(values[key] ?? "")}
+                      onChange={(e) => put(def, { ...values, [key]: e.target.value })}
+                    />
+                  )}
+                </Field>
+              ))}
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+function SubflowForm({ lookups, n, set }: FormProps) {
+  const flows = lookups.flows ?? [];
+  if (!flows.length)
+    return (
+      <p className="text-sm text-foreground-muted">
+        Çalıştırılabilecek akış yok. Önce “Yetkili elle başlatınca” ayarlı bir akış yayınlayın.
+      </p>
+    );
+  return (
+    <>
+      <Pick
+        label="Hangi akış"
+        value={String(n.flow_id ?? "")}
+        options={flows.map((f) => [f.id, f.name])}
+        placeholder="Akış seçin"
+        onChange={(flow_id) => set({ flow_id })}
+      />
+      <p className="text-[0.8125rem] text-foreground-muted">
+        Aynı çalışan için başlar. Bu akış o bitene kadar bekler; o durursa bu da durur.
+      </p>
     </>
   );
 }

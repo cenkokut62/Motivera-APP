@@ -6,7 +6,7 @@ import type { Lookups } from "./flow-values";
 /** The firm's own lists a flow can name, and the published rules of its policies. */
 export async function fetchAll(panel: PanelState) {
   const t = panel.tenantId;
-  const [roles, positions, people, departments, locations, organizations, tenant, policies] =
+  const [roles, positions, people, departments, locations, organizations, tenant, policies, flows] =
     await Promise.all([
       supabase.from("roles").select("id, name").eq("tenant_id", t).order("name").limit(200),
       supabase.from("positions").select("id, name").eq("tenant_id", t).order("name").limit(500),
@@ -29,6 +29,12 @@ export async function fetchAll(panel: PanelState) {
         .eq("tenant_id", t)
         .eq("policy_versions.status", "published")
         .order("name"),
+      supabase
+        .from("flow_versions")
+        .select("definition, flows(id, name)")
+        .eq("tenant_id", t)
+        .eq("status", "published")
+        .eq("definition->trigger->>kind", "manual"),
     ]);
   const closed: string[] = [];
   // Unknown (no permission to see the setting) stays offered; the database refuses what is closed.
@@ -45,6 +51,9 @@ export async function fetchAll(panel: PanelState) {
     locations: locations.data ?? [],
     organizations: organizations.data ?? [],
     closed,
+    flows: ((flows.data ?? []) as unknown as { flows: { id: string; name: string } }[]).map(
+      (v) => v.flows,
+    ),
   };
   return {
     lookups,

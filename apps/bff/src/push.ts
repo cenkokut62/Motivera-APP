@@ -111,6 +111,9 @@ const TEXT: Record<string, (flow: string, d: TextData) => [string, string]> = {
   document_expiring: (t) => ["Evrakın geçerlilik süresini kontrol edin", t],
   document_reminder: (t) => ["Okumanız gereken evrak (hatırlatma)", t],
   checklist_task: (t) => ["Size yeni görev atandı", t],
+  // The firm's own title stays out of the lock screen.
+  task_assigned: () => ["Sizden bir işlem bekleniyor", "Ayrıntı uygulamada"],
+  task_reminder: () => ["Bir görev sizi bekliyor", "Süre dolmadan yanıtlayın"],
   checklist_overdue: (t) => ["Geciken görevleriniz var", t],
   checklist_comment: (t) => ["Bir süreç görevine yorum yazıldı", t],
   // The name is the person's own text, so it stays out of the push.

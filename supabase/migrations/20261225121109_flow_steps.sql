@@ -1305,6 +1305,28 @@ begin
 end
 $$;
 
+create or replace function private.waiting_for(p_tenant_id uuid, p_employee_id uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select jsonb_build_object(
+  'approvals', (select count(*) from private.my_approvals(p_tenant_id)),
+  'flow_tasks', (select count(*) from private.my_tasks(p_tenant_id)),
+  'tasks', (select count(*) from private.my_checklist_tasks(p_tenant_id)),
+  'tasks_overdue', (select count(*) from private.my_checklist_tasks(p_tenant_id) t where t.overdue),
+  'documents', (select count(*) from public.company_documents d
+    where d.tenant_id = p_tenant_id and private.tenant_has_feature(p_tenant_id, 'documents')
+      and d.status = 'active' and d.requires_ack
+      and (d.audience = 'all' or private.document_targets_employee(d.id, p_employee_id))
+      and not exists (select 1 from public.document_acks k
+        where k.document_id = d.id and k.version = d.current_version and k.employee_id = p_employee_id)),
+  'assets', (select count(*) from public.asset_assignments s
+    where s.employee_id = p_employee_id and private.tenant_has_feature(p_tenant_id, 'assets') and s.returned_at is null and s.confirmed_at is null))
+$$;
+
 
 revoke all on function private.flow_add_task(public.flow_runs, text, jsonb, uuid, int),
   private.flow_open_task(public.flow_runs, text, jsonb), private.complete_task(uuid, jsonb),

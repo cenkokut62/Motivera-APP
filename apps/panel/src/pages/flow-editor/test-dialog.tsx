@@ -29,6 +29,7 @@ const STATUS: Record<string, string> = {
 const MESSAGE: Record<string, string> = {
   approval_requested: "onay isteği",
   approval_reminder: "onay hatırlatması",
+  task_assigned: "yeni görev",
   flow_failed: "akış durdu uyarısı",
   approval_decided: "talebin sonucu",
   rules_rejected: "talebin sonucu",

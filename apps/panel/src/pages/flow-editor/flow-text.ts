@@ -52,6 +52,13 @@ function autoTitle(n: FlowNode, l: Lookups): string {
     }
     case "rules":
       return "Şartları kontrol et";
+    case "task":
+    case "ask":
+      return String(n.title ?? "").trim() || (n.type === "task" ? "Görev ata" : "Bilgi iste");
+    case "update":
+      return "Personel kartını güncelle";
+    case "subflow":
+      return l.flows?.find((f) => f.id === n.flow_id)?.name ?? "Başka bir akışı çalıştır";
     case "condition":
       return "Duruma göre ayır";
     case "read":
@@ -66,6 +73,17 @@ function autoTitle(n: FlowNode, l: Lookups): string {
       return OUTCOME[String(n.outcome)] ?? "Bitiş";
   }
 }
+
+/** The card fields a flow may change; the database holds the same list. */
+export const CARD_FIELDS: Record<string, string> = {
+  title: "Unvan",
+  position_id: "Pozisyon",
+  manager_employee_id: "Yönetici",
+  work_mode: "Çalışma şekli",
+  status: "Durum",
+  probation_end_date: "Deneme süresi bitişi",
+  contract_end_date: "Sözleşme bitişi",
+};
 
 /** A name for every step: the one typed, else what it does; equal names get a number. */
 export function titlesOf(def: FlowDef, l: Lookups): Record<string, string> {
@@ -108,6 +126,18 @@ export function summaryOf(n: FlowNode, ctx: ExprContext, l: Lookups): string {
         : "Süre sınırı yok";
       return who.length > 1 ? `${who.join(", ")} · ${time}` : time;
     }
+    case "task":
+    case "ask": {
+      const who = ((n.assignee as Obj[]) ?? []).map((a) => person(a, l)).join(", ");
+      const sla = n.sla as { hours?: number; mode?: string } | undefined;
+      return `${who || "seçilmedi"} · ${sla?.hours ?? "?"} ${sla?.mode === "calendar" ? "saat" : "iş saati"} içinde`;
+    }
+    case "update": {
+      const list = Object.keys((n.set as Obj) ?? {}).map((k) => CARD_FIELDS[k] ?? k);
+      return list.join(", ") || "Henüz alan seçilmedi";
+    }
+    case "subflow":
+      return "Bitince devam eder";
     case "wait":
       return typeof n.seconds === "number"
         ? "Sonra devam eder"
@@ -176,6 +206,22 @@ export function problemsOf(
     if (n.type === "approval") {
       if (unpicked(n.approvers)) say(id, `${t} adımında kimin onaylayacağını seçin.`);
     }
+    if (n.type === "task" || n.type === "ask") {
+      if (unpicked(n.assignee)) say(id, `${t} adımında kimin yapacağını seçin.`);
+      if (!String(n.title ?? "").trim()) say(id, `${t} adımına bir başlık yazın.`);
+      if (n.type === "ask") {
+        const fields = (n.fields as { label: string }[] | undefined) ?? [];
+        if (!fields.length || fields.some((f) => !f.label.trim()))
+          say(id, `${t} adımında soruyu yazın.`);
+      }
+    }
+    if (n.type === "update") {
+      const values = Object.entries((n.set as Obj) ?? {});
+      if (!values.length) say(id, `${t} adımında değiştirilecek alanı seçin.`);
+      for (const [k, v] of values)
+        if (v === "" || v === null) say(id, `${t} adımında "${CARD_FIELDS[k]}" değeri boş.`);
+    }
+    if (n.type === "subflow" && !n.flow_id) say(id, `${t} adımında çalıştırılacak akışı seçin.`);
     for (const p of portsOf(n))
       if (p.id !== "exception" && !def.nodes[targetOf(n, p.id) ?? ""])
         say(id, `${t} adımının "${p.label}" yolu bir adıma bağlı değil.`);
