@@ -14,6 +14,21 @@ export interface Advance {
   created_at: string;
   remaining: number;
   can_manage: boolean;
+  kind: "salary" | "travel";
+  return_on: string | null;
+  due_on: string | null;
+  converts_on: string | null;
+  converted_on: string | null;
+  flag: "over_limit" | "no_salary" | null;
+}
+export interface Settlement {
+  id: string;
+  advance_id: string;
+  amount: number;
+  claimed: number;
+  run_id: string | null;
+  note: string | null;
+  created_at: string;
 }
 export interface Installment {
   id: string;

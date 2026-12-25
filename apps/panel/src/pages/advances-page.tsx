@@ -22,6 +22,7 @@ import { parseMoney } from "../lib/money";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { SettleDialog } from "./advance-settle";
 import { type Advance, type Installment, dueBy, monthOf, nextMonth } from "./advances";
 
 const money = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" });
@@ -38,7 +39,8 @@ const STATUS: Record<Advance["status"], [string, "success" | "warning" | undefin
   cancelled: ["İptal", undefined],
 };
 
-type Open = { kind: "pay" | "cancel" | "plan"; advance: Advance } | { kind: "add" } | null;
+type Open =
+  { kind: "pay" | "cancel" | "plan" | "settle"; advance: Advance } | { kind: "add" } | null;
 
 /** Avanslar: payments waiting, this month's pay deductions, and every advance with its plan. */
 export function AdvancesPage() {
@@ -78,6 +80,7 @@ export function AdvancesPage() {
   const waiting = rows?.filter((a) => a.status === "approved") ?? [];
   const thisMonth = monthOf(new Date());
   const due = dueBy(parts, thisMonth).filter((p) => byId.get(p.advance_id)?.status === "paid");
+  const trips = rows?.filter((a) => a.kind === "travel" && a.status === "paid") ?? [];
   const picked = due.filter((p) => byId.get(p.advance_id)?.can_manage && !skipped.has(p.id));
 
   /** Runs one write, says what happened and reloads; false when it failed. */
@@ -120,7 +123,7 @@ export function AdvancesPage() {
   return (
     <Page
       title="Avanslar"
-      description="Onaylanan avansların ödemesi ve maaştan kesintileri."
+      description="Onaylanan avansların ödemesi, kapatılması ve maaştan kesintileri."
       actions={
         manage && (
           <Button onClick={() => setOpen({ kind: "add" })}>
@@ -149,7 +152,9 @@ export function AdvancesPage() {
                 key={a.id}
                 lead={<IconTile icon={MODULE_ICONS.avanslar} />}
                 title={`${a.name} · ${money.format(a.amount)}`}
-                detail={`${a.employee_no} · ${a.installments} taksit · ${
+                detail={`${a.employee_no} · ${
+                  a.kind === "travel" ? "seyahat avansı" : `${a.installments} taksit`
+                } · ${
                   a.payable_from > today()
                     ? `${fmtMonth(a.payable_from)} ödeme dönemi`
                     : `${fmtDay(a.created_at)} tarihinde onaylandı`
@@ -168,6 +173,33 @@ export function AdvancesPage() {
           </Rows>
         )}
       </Block>
+
+      {trips.length > 0 && (
+        <Block
+          title="Kapatılacak seyahat avansları"
+          icon={MODULE_ICONS.avanslar}
+          note="Masraf talebiyle ya da geri verilen nakitle kapatılır. Süresinde kapatılmayan, maaş avansına dönüşür."
+        >
+          <Rows>
+            {trips.map((a) => (
+              <Row
+                key={a.id}
+                lead={<IconTile icon={MODULE_ICONS.avanslar} />}
+                title={`${a.name} · kalan ${money.format(a.remaining)}`}
+                detail={`${a.employee_no} · dönüş ${fmtDay(a.return_on!)} · son gün ${fmtDay(a.due_on!)} · ${fmtDay(a.converts_on!)} günü maaş avansı olur`}
+              >
+                <span className="flex flex-wrap items-center gap-2">
+                  {a.due_on! < today() && <Badge tone="warning">Gecikmiş</Badge>}
+                  {a.flag === "over_limit" && <Badge tone="warning">Limit aşımı</Badge>}
+                  {a.can_manage && (
+                    <Button onClick={() => setOpen({ kind: "settle", advance: a })}>Kapat</Button>
+                  )}
+                </span>
+              </Row>
+            ))}
+          </Rows>
+        </Block>
+      )}
 
       {due.length > 0 && (
         <Block
@@ -235,7 +267,7 @@ export function AdvancesPage() {
                 title={`${a.name} · ${money.format(a.amount)}`}
                 detail={
                   a.status === "paid"
-                    ? `Kalan ${money.format(a.remaining)} · ${fmtDay(a.paid_on!)} tarihinde ödendi`
+                    ? `${a.kind === "travel" ? "Seyahat avansı · " : ""}Kalan ${money.format(a.remaining)} · ${fmtDay(a.paid_on!)} tarihinde ödendi`
                     : a.status === "cancelled"
                       ? `İptal nedeni: ${a.note ?? "yazılmamış"}`
                       : `${fmtDay(a.created_at)}${a.note ? ` · ${a.note}` : ""}`
@@ -245,8 +277,26 @@ export function AdvancesPage() {
                   {a.departed && a.status === "paid" && (
                     <Badge tone="warning">Ayrıldı, borcu var</Badge>
                   )}
-                  <Badge tone={STATUS[a.status][1]}>{STATUS[a.status][0]}</Badge>
-                  {(a.status === "paid" || a.status === "closed") && (
+                  {a.converted_on && (
+                    <Badge>
+                      {a.flag === "over_limit"
+                        ? "Limit aşımlı dönüşüm"
+                        : a.flag === "no_salary"
+                          ? "Dönüşüm, maaş kayıtlı değil"
+                          : "Seyahat avansından dönüştü"}
+                    </Badge>
+                  )}
+                  <Badge tone={STATUS[a.status][1]}>
+                    {a.kind === "travel" && a.status === "paid"
+                      ? "Kapatılacak"
+                      : STATUS[a.status][0]}
+                  </Badge>
+                  {(a.converted_on || (a.kind === "travel" && a.status === "closed")) && (
+                    <Button variant="ghost" onClick={() => setOpen({ kind: "settle", advance: a })}>
+                      Kapatma
+                    </Button>
+                  )}
+                  {a.kind === "salary" && (a.status === "paid" || a.status === "closed") && (
                     <Button variant="ghost" onClick={() => setOpen({ kind: "plan", advance: a })}>
                       Taksitler
                     </Button>
@@ -299,7 +349,15 @@ export function AdvancesPage() {
           <DialogContent
             icon={MODULE_ICONS.avanslar}
             title={`${open.advance.name}: taksitler`}
-            description={`${money.format(open.advance.amount)}, ${open.advance.installments} taksit`}
+            description={`${money.format(
+              parts
+                .filter((p) => p.advance_id === open.advance.id)
+                .reduce((sum, p) => sum + Number(p.amount), 0),
+            )}, ${open.advance.installments} taksit${
+              open.advance.converted_on
+                ? ` · ${money.format(open.advance.amount)} seyahat avansının kalanı`
+                : ""
+            }`}
           >
             <Rows>
               {parts
@@ -326,6 +384,14 @@ export function AdvancesPage() {
             </Rows>
           </DialogContent>
         </Dialog>
+      )}
+      {open?.kind === "settle" && (
+        <SettleDialog
+          advance={rows?.find((a) => a.id === open.advance.id) ?? open.advance}
+          busy={busy}
+          write={write}
+          onClose={() => setOpen(null)}
+        />
       )}
       {open?.kind === "add" && (
         <AddDialog
@@ -381,16 +447,18 @@ function PayDialog({
             />
           )}
         </Field>
-        <Field label={advance.installments > 1 ? "İlk kesinti ayı" : "Kesinti ayı"}>
-          {(p) => (
-            <Input
-              {...p}
-              type="month"
-              value={firstMonth}
-              onChange={(e) => setFirst(e.target.value)}
-            />
-          )}
-        </Field>
+        {advance.kind === "salary" && (
+          <Field label={advance.installments > 1 ? "İlk kesinti ayı" : "Kesinti ayı"}>
+            {(p) => (
+              <Input
+                {...p}
+                type="month"
+                value={firstMonth}
+                onChange={(e) => setFirst(e.target.value)}
+              />
+            )}
+          </Field>
+        )}
       </DialogContent>
     </Dialog>
   );
