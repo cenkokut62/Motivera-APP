@@ -7,6 +7,7 @@ import type { BillingBackend } from "./routes/billing";
 import type { LifecycleBackend, TenantNotice } from "./routes/cron";
 import type { PlanRow, PlansBackend } from "./routes/hq-plans";
 import type { ApprovalLinkBackend } from "./routes/approval-link";
+import type { HookRow } from "./hooks";
 import type { OutboxBackend } from "./routes/outbox";
 import type { HqBillingBackend } from "./routes/hq-billing";
 import type { LoadTemplate } from "./mail";
@@ -1309,6 +1310,32 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
       const { data, error } = await admin.rpc("push_key_ok", { p_key: key });
       if (error) throw error;
       return data === true;
+    },
+    async claimHooks(limit) {
+      const { data, error } = await admin.rpc("claim_hooks", { p_limit: limit });
+      if (error) throw error;
+      return (data ?? []) as HookRow[];
+    },
+    async finishHook(id, message, final = false, size) {
+      const { data, error } = await admin.rpc("finish_hook", {
+        p_id: id,
+        p_error: message ?? null,
+        p_final: final,
+        p_size: size ?? null,
+      });
+      if (error) throw error;
+      return data === true;
+    },
+    async uploadDocument(path, pdf) {
+      // The same path on every try, so a retry replaces its own file.
+      const { error } = await admin.storage
+        .from("documents")
+        .upload(path, pdf, { contentType: "application/pdf", upsert: true });
+      if (error) throw error;
+    },
+    async removeDocument(path) {
+      const { error } = await admin.storage.from("documents").remove([path]);
+      if (error) throw error;
     },
     async ran(result) {
       const { error } = await admin.rpc("worker_ran", { p_name: "outbox", p_result: result });

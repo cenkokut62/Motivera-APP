@@ -6,37 +6,48 @@ import type { Lookups } from "./flow-values";
 /** The firm's own lists a flow can name, and the published rules of its policies. */
 export async function fetchAll(panel: PanelState) {
   const t = panel.tenantId;
-  const [roles, positions, people, departments, locations, organizations, tenant, policies, flows] =
-    await Promise.all([
-      supabase.from("roles").select("id, name").eq("tenant_id", t).order("name").limit(200),
-      supabase.from("positions").select("id, name").eq("tenant_id", t).order("name").limit(500),
-      supabase
-        .from("employees")
-        .select("id, first_name, last_name")
-        .eq("tenant_id", t)
-        .neq("status", "left")
-        .order("first_name")
-        .limit(500),
-      supabase.from("departments").select("id, name").eq("tenant_id", t).order("name").limit(500),
-      supabase.from("locations").select("id, name").eq("tenant_id", t).order("name").limit(500),
-      supabase.from("organizations").select("id, name").eq("tenant_id", t).order("name").limit(500),
-      supabase.from("tenants").select("payroll_data_enabled").eq("id", t).maybeSingle(),
-      supabase
-        .from("policies")
-        .select(
-          "id, name, policy_versions(policy_parameters(code, label, sentence, type, unit, options, option_labels, value, sort))",
-        )
-        .eq("tenant_id", t)
-        .eq("policy_versions.status", "published")
-        .order("name"),
-      supabase
-        .from("flow_versions")
-        .select("definition, flows!inner(id, name, enabled)")
-        .eq("flows.enabled", true)
-        .eq("tenant_id", t)
-        .eq("status", "published")
-        .eq("definition->trigger->>kind", "manual"),
-    ]);
+  const [
+    roles,
+    positions,
+    people,
+    departments,
+    locations,
+    organizations,
+    tenant,
+    policies,
+    flows,
+    hooks,
+  ] = await Promise.all([
+    supabase.from("roles").select("id, name").eq("tenant_id", t).order("name").limit(200),
+    supabase.from("positions").select("id, name").eq("tenant_id", t).order("name").limit(500),
+    supabase
+      .from("employees")
+      .select("id, first_name, last_name")
+      .eq("tenant_id", t)
+      .neq("status", "left")
+      .order("first_name")
+      .limit(500),
+    supabase.from("departments").select("id, name").eq("tenant_id", t).order("name").limit(500),
+    supabase.from("locations").select("id, name").eq("tenant_id", t).order("name").limit(500),
+    supabase.from("organizations").select("id, name").eq("tenant_id", t).order("name").limit(500),
+    supabase.from("tenants").select("payroll_data_enabled").eq("id", t).maybeSingle(),
+    supabase
+      .from("policies")
+      .select(
+        "id, name, policy_versions(policy_parameters(code, label, sentence, type, unit, options, option_labels, value, sort))",
+      )
+      .eq("tenant_id", t)
+      .eq("policy_versions.status", "published")
+      .order("name"),
+    supabase
+      .from("flow_versions")
+      .select("definition, flows!inner(id, name, enabled)")
+      .eq("flows.enabled", true)
+      .eq("tenant_id", t)
+      .eq("status", "published")
+      .eq("definition->trigger->>kind", "manual"),
+    supabase.rpc("webhook_endpoints", { p_tenant_id: t }),
+  ]);
   const closed: string[] = [];
   // Unknown (no permission to see the setting) stays offered; the database refuses what is closed.
   if (!panel.features.has("hr_payroll") || tenant.data?.payroll_data_enabled === false)
@@ -55,6 +66,10 @@ export async function fetchAll(panel: PanelState) {
     flows: ((flows.data ?? []) as unknown as { flows: { id: string; name: string } }[]).map(
       (v) => v.flows,
     ),
+    endpoints: ((hooks.data ?? []) as { id: string; name: string; host: string }[]).map((e) => ({
+      id: e.id,
+      name: `${e.name} (${e.host})`,
+    })),
   };
   return {
     lookups,

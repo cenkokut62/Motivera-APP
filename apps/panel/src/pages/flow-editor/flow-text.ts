@@ -1,7 +1,7 @@
 // The words of a flow: what each step is called, what it does, and what is still missing (doc §8.4).
 import { type ExprContext, codesIn, describe, findRule, refsIn } from "./expr";
 import { type FlowDef, type FlowNode, type Port, portsOf, targetOf } from "./flow-model";
-import { type Lookups, SOURCE_TITLE, isKnown } from "./flow-values";
+import { type Lookups, SOURCE_TITLE, dataKeys, isKnown } from "./flow-values";
 import type { FormDef } from "./form-model";
 
 type Obj = Record<string, unknown>;
@@ -16,7 +16,8 @@ export const CHANNEL: Record<string, string> = {
   email: "E-posta",
   sms: "SMS",
   push: "Mobil bildirim",
-  webhook: "Başka sisteme bildirim",
+  webhook: "Webhook",
+  document: "Belge",
 };
 
 /** 172800 → "2 gün", 5400 → "1,5 saat". */
@@ -59,6 +60,10 @@ function autoTitle(n: FlowNode, l: Lookups): string {
       return "Personel kartını güncelle";
     case "subflow":
       return l.flows?.find((f) => f.id === n.flow_id)?.name ?? "Başka bir akışı çalıştır";
+    case "webhook":
+      return "Başka sisteme gönder";
+    case "document":
+      return String(n.title ?? "").trim() || "Belge üret";
     case "condition":
       return "Duruma göre ayır";
     case "read":
@@ -140,6 +145,13 @@ export function summaryOf(n: FlowNode, ctx: ExprContext, l: Lookups): string {
     }
     case "subflow":
       return "Bitince devam eder";
+    case "webhook": {
+      const name = l.endpoints?.find((e) => e.id === n.endpoint_id)?.name;
+      const count = ((n.fields as string[] | undefined) ?? []).length;
+      return `${name ?? "Adres seçilmedi"} · ${count} bilgi`;
+    }
+    case "document":
+      return "Çalışanın kartına PDF eklenir";
     case "wait":
       return typeof n.seconds === "number"
         ? "Sonra devam eder"
@@ -173,6 +185,9 @@ const unpicked = (list: unknown) =>
   !(list as Obj[] | undefined)?.length ||
   (list as Obj[]).some((a) => ["role", "position", "person"].includes(String(a.kind)) && !a.id);
 
+/** Every {…} a document text asks to be filled. */
+export const placeholders = (text: string) => [...text.matchAll(/\{([^{}]*)\}/g)].map((m) => m[1]!);
+
 /** What is missing, in the user's words. The database still has the last word (flow_validate). */
 export function problemsOf(
   def: FlowDef,
@@ -181,6 +196,7 @@ export function problemsOf(
 ): Problem[] {
   const out: Problem[] = [];
   const say = (at: string, text: string) => out.push({ at, text });
+  const known = new Set(dataKeys(def).map(([k]) => k));
   for (const f of (def.form as FormDef | undefined)?.fields ?? []) {
     if (!f.label.trim()) say("form", "Talep formunda adı yazılmamış bir alan var.");
     if ((f.type === "list" || f.type === "expense_lines") && !f.options?.some((o) => o.trim()))
@@ -224,6 +240,22 @@ export function problemsOf(
         if (v === "" || v === null) say(id, `${t} adımında "${CARD_FIELDS[k]}" değeri boş.`);
     }
     if (n.type === "subflow" && !n.flow_id) say(id, `${t} adımında çalıştırılacak akışı seçin.`);
+    if (n.type === "webhook") {
+      if (!n.endpoint_id) say(id, `${t} adımında gönderilecek adresi seçin.`);
+      const chosen = (n.fields as string[] | undefined) ?? [];
+      if (!chosen.length) say(id, `${t} adımında gönderilecek bilgiyi seçin.`);
+      if (chosen.some((k) => !known.has(k)))
+        say(id, `${t} adımında silinmiş bir bilgi seçili; işaretini kaldırın.`);
+    }
+    if (n.type === "document") {
+      if (!String(n.title ?? "").trim()) say(id, `${t} adımına bir başlık yazın.`);
+      if (!String(n.text ?? "").trim()) say(id, `${t} adımında belgenin metnini yazın.`);
+      const bad = placeholders(`${String(n.title ?? "")} ${String(n.text ?? "")}`).find(
+        (k) => !known.has(k),
+      );
+      if (bad !== undefined)
+        say(id, `${t} adımında {${bad}} diye bir bilgi yok; düğmelerle ekleyin.`);
+    }
     for (const p of portsOf(n))
       if (p.id !== "exception" && !def.nodes[targetOf(n, p.id) ?? ""])
         say(id, `${t} adımının "${p.label}" yolu bir adıma bağlı değil.`);

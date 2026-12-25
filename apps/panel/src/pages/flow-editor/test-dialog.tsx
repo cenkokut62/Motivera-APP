@@ -30,6 +30,8 @@ const MESSAGE: Record<string, string> = {
   approval_requested: "onay isteği",
   approval_reminder: "onay hatırlatması",
   task_assigned: "yeni görev",
+  flow_webhook: "bilgi gönderimi (denemede gönderilmez)",
+  flow_document: "belge (denemede üretilmez)",
   flow_failed: "akış durdu uyarısı",
   approval_decided: "talebin sonucu",
   rules_rejected: "talebin sonucu",

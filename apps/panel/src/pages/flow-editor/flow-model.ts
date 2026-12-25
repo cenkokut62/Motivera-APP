@@ -17,6 +17,8 @@ export type NodeType =
   | "ask"
   | "update"
   | "subflow"
+  | "webhook"
+  | "document"
   | "rules"
   | "end";
 
@@ -94,6 +96,8 @@ export const NODE_LABEL: Record<NodeType, string> = {
   ask: "Bilgi iste",
   update: "Personel kartını güncelle",
   subflow: "Başka bir akışı çalıştır",
+  webhook: "Başka sisteme gönder",
+  document: "Belge üret",
   rules: "Şartları kontrol et",
   end: "Bitir",
 };
@@ -196,6 +200,8 @@ const DEFAULTS: Record<NodeType, () => Omit<FlowNode, "type">> = {
   }),
   update: () => ({ set: {} }),
   subflow: () => ({}),
+  webhook: () => ({ fields: [] }),
+  document: () => ({ title: "", text: "" }),
   rules: () => ({ checks: [] }),
   end: () => ({ outcome: "approved" }),
 };

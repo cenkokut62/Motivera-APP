@@ -23,6 +23,7 @@ import {
   FileText,
   Plus,
   Route,
+  Send,
   Trash2,
   Umbrella,
   Wallet,
@@ -33,6 +34,7 @@ import { usePanel } from "../../lib/panel";
 import { supabase } from "../../lib/supabase";
 import { own } from "../payroll-section";
 import { TRIGGER_LABEL } from "./flow-model";
+import { WebhooksDialog } from "./webhooks-dialog";
 
 interface FlowRow {
   id: string;
@@ -54,6 +56,7 @@ export function FlowsPage() {
   const panel = usePanel();
   const navigate = useNavigate();
   const canEdit = panel.permissions.has("flows.manage");
+  const [hooks, setHooks] = useState(false);
   const [rows, setRows] = useState<FlowRow[] | null>();
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<FlowRow>();
@@ -92,10 +95,18 @@ export function FlowsPage() {
       description="Neyin ne zaman başlayacağı, şartları ve kimin onaylayacağı."
       actions={
         canEdit && (
-          <Button onClick={() => setAdding(true)}>
-            <Plus />
-            Yeni akış
-          </Button>
+          <>
+            {panel.isOwner && (
+              <Button variant="secondary" onClick={() => setHooks(true)}>
+                <Send />
+                Webhook adresleri
+              </Button>
+            )}
+            <Button onClick={() => setAdding(true)}>
+              <Plus />
+              Yeni akış
+            </Button>
+          </>
         )
       }
     >
@@ -153,6 +164,7 @@ export function FlowsPage() {
           void load();
         }}
       />
+      {hooks && <WebhooksDialog onClose={() => setHooks(false)} />}
     </Page>
   );
 }

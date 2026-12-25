@@ -278,6 +278,10 @@ Akış bir kişiye görev verebilir ya da bilgi isteyebilir. **Mobil ekran henü
 - Bildirimler: `task_assigned`, `task_reminder`; uygulama içinde `data.task_id`, `data.title`; push `data` alanında `taskId` (kontrol listesi görevindekiyle aynı ad: `kind`'a göre ayırın). Push konusu `tasks`, push metninde başlık yoktur.
 - `my_waiting` cevabına `flow_tasks` sayısı eklendi.
 
+### Akışın ürettiği belgeler (2026-12-25)
+
+Akış bir PDF üretince çalışanın `employee_documents` listesine `kind: "Belge"` satırı eklenir ve mevcut yolla (`documents` alanı, `createSignedUrl`) açılır. `created_by` boştur. Yeni uç ya da bildirim türü yok; zorunlu mobil iş yok. Webhook adımının mobil sözleşmeye etkisi yoktur.
+
 ### Yıllık izin bakiyesi
 
 `rpc('employee_leave', { p_employee_id })` kişinin izin durumunu tek satır döner (kendi kartı ya da `employees.leave.view` yetkisi; aksi `42501`): `balance` (kalan gün), `accrued` (hak edilen), `adjusted` (başlangıç ve düzeltmeler), `used` (kullanılan), `annual_days` (bir sonraki yıl dönümünde kazanılacak gün), `next_accrual_on`, `hire_date`. Gün sayıları ondalıklı olabilir (yarım gün: 0,5). `hire_date` boşsa hakediş hesaplanmaz, `accrued` 0 gelir; uygulama "işe giriş tarihi girilmemiş" demeli. Hesap kuralı: karar dokümanı §10. İzin talebi `request_flows` içinde "Yıllık izin talebi" akışıyla gelir (firma şablonu kopyalayıp yayınladıysa): form alanları `tarih` (`date_range`, `{from, to}`), `sure` (`list`: `"Tam gün"` ya da `"Yarım gün"`) ve isteğe bağlı `aciklama`. Yarım gün tek bir tarih ister. Sunucu doğrular, kural ihlalinde talep reddedilir (`my_requests` → Reddedildi; nedeni `request_timeline` içindeki `rules_failed` olayının `violations` listesinde: "Kalan izin yeterli", "Seçilen tarihlerde iş günü var" gibi). Gün sayımı ve bakiye sunucudadır; mobil yalnızca önizleme için `employee_leave` bakiyesini gösterebilir. Onaylanınca `leave_entries` içine `used` satırı düşer ve `employee_leave.balance` azalır. Kayıt geçmişi için `leave_entries` okunur (yukarıdaki tablo).
@@ -463,6 +467,7 @@ Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/aut
 
 ## Değişiklik günlüğü
 
+- **2026-12-25** — Akışlar çalışanın kartına PDF belge ekleyebilir (`employee_documents`, `kind: "Belge"`). Geriye uyumlu, zorunlu mobil iş yok.
 - **2026-12-25** — Akış görevleri: `my_tasks`, `complete_task`, bildirim türleri `task_assigned` ve `task_reminder`, geçmişte `task_assigned` / `task_done`, `my_waiting.flow_tasks` (yukarıda, "Akış görevleri"). Geriye uyumlu; **mobilde görev ekranı gerekiyor**.
 - **2026-12-25** — Açık oturumlar: `my_sessions`, `end_session`, `end_other_sessions` (yukarıda). Mobil giriş uygulamanın `User-Agent` başlığını oturum kaydına taşır. Geriye uyumlu: yeni uçlar.
 - **2026-12-25** — Sessiz saatler: onay ve süreli teklif dışındaki push'lar gece (varsayılan 22.00-08.00, firma değiştirir) bekler, sabah gider; uygulama içi bildirim hemen gelir. Yönetmelik push'unda `data.policyId` artık dolu gelir (ilk sürümde eksikti). Mobilde ek iş yok.

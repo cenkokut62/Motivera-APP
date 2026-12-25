@@ -90,6 +90,7 @@ export const AUDIT_TABLES: Record<string, string> = {
   custom_fields: "Özel alan",
   flows: "Akış",
   flow_versions: "Akış sürümü",
+  webhook_endpoints: "Webhook adresi",
   policies: "Yönetmelik",
   policy_versions: "Yönetmelik sürümü",
   policy_parameters: "Yönetmelik parametresi",
