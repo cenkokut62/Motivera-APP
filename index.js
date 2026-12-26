@@ -73939,1509 +73939,6 @@ async function breachedPassword(password, fetchImpl = fetch) {
 }
 var BREACHED_MESSAGE = "Bu \u015Fifre daha \xF6nce s\u0131zd\u0131r\u0131lm\u0131\u015F \u015Fifre listelerinde ge\xE7iyor, ba\u015Fka bir \u015Fifre se\xE7in";
 
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/http-exception.js
-var HTTPException = class extends Error {
-  res;
-  status;
-  constructor(status = 500, options) {
-    super(options?.message, { cause: options?.cause });
-    this.res = options?.res;
-    this.status = status;
-  }
-  getResponse() {
-    if (this.res) return new Response(this.res.body, {
-      status: this.status,
-      headers: this.res.headers
-    });
-    return new Response(this.message, { status: this.status });
-  }
-};
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/request/constants.js
-var GET_MATCH_RESULT = /* @__PURE__ */ Symbol();
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/utils/buffer.js
-var bufferToFormData = (arrayBuffer, contentType2) => {
-  return new Response(arrayBuffer, { headers: { "Content-Type": contentType2.replace(/^[^;]+/, (mediaType) => mediaType.toLowerCase()) } }).formData();
-};
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/utils/body.js
-var MAX_NESTED_OBJECTS = 1e4;
-var isRawRequest = (request3) => "headers" in request3;
-var parseBody = async (request3, options = /* @__PURE__ */ Object.create(null)) => {
-  const { all = false, dot = false } = options;
-  const mediaType = (isRawRequest(request3) ? request3.headers : request3.raw.headers).get("Content-Type")?.split(";")[0].trim().toLowerCase();
-  if (mediaType === "multipart/form-data" || mediaType === "application/x-www-form-urlencoded") return parseFormData(request3, {
-    all,
-    dot
-  });
-  return {};
-};
-async function parseFormData(request3, options) {
-  if (!isRawRequest(request3) && request3.bodyCache.formData) return convertFormDataToBodyData(await request3.bodyCache.formData, options);
-  const headers = isRawRequest(request3) ? request3.headers : request3.raw.headers;
-  const arrayBuffer = await request3.arrayBuffer();
-  const formDataPromise = bufferToFormData(arrayBuffer, headers.get("Content-Type") || "");
-  if (!isRawRequest(request3)) request3.bodyCache.formData = formDataPromise;
-  const formData = await formDataPromise;
-  if (formData) return convertFormDataToBodyData(formData, options);
-  return {};
-}
-function convertFormDataToBodyData(formData, options) {
-  const form = /* @__PURE__ */ Object.create(null);
-  const nestingState = { count: 0 };
-  formData.forEach((value, key) => {
-    if (!(options.all || key.endsWith("[]"))) form[key] = value;
-    else handleParsingAllValues(form, key, value);
-  });
-  if (options.dot) Object.entries(form).forEach(([key, value]) => {
-    if (key.includes(".")) {
-      handleParsingNestedValues(form, key, value, nestingState);
-      delete form[key];
-    }
-  });
-  return form;
-}
-var handleParsingAllValues = (form, key, value) => {
-  if (form[key] !== void 0) {
-    if (Array.isArray(form[key])) form[key].push(value);
-    else form[key] = [form[key], value];
-  } else if (!key.endsWith("[]")) form[key] = value;
-  else form[key] = [value];
-};
-var handleParsingNestedValues = (form, key, value, state) => {
-  if (/(?:^|\.)(?:__proto__|constructor\.prototype)\./.test(key)) return;
-  let nestedForm = form;
-  const keys3 = key.split(".", 34);
-  if (keys3.length > 33) throwNestingLimitExceeded();
-  keys3.forEach((key2, index) => {
-    if (index === keys3.length - 1) nestedForm[key2] = value;
-    else {
-      if (!nestedForm[key2] || typeof nestedForm[key2] !== "object" || Array.isArray(nestedForm[key2]) || nestedForm[key2] instanceof File) {
-        if (state.count++ >= MAX_NESTED_OBJECTS) throwNestingLimitExceeded();
-        nestedForm[key2] = /* @__PURE__ */ Object.create(null);
-      }
-      nestedForm = nestedForm[key2];
-    }
-  });
-};
-var throwNestingLimitExceeded = () => {
-  throw new Error("Nesting limit exceeded");
-};
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/utils/url.js
-var splitPath = (path) => {
-  const paths = path.split("/");
-  if (paths[0] === "") paths.shift();
-  return paths;
-};
-var splitRoutingPath = (routePath) => {
-  const { groups, path } = extractGroupsFromPath(routePath);
-  const paths = splitPath(path);
-  return replaceGroupMarks(paths, groups);
-};
-var extractGroupsFromPath = (path) => {
-  const groups = [];
-  path = path.replace(/\{(?:\{[\d,]+\}|[^}])+\}/g, (match2, index) => {
-    const mark = `@${index}`;
-    groups.push([mark, match2]);
-    return mark;
-  });
-  return {
-    groups,
-    path
-  };
-};
-var replaceGroupMarks = (paths, groups) => {
-  for (let i = groups.length - 1; i >= 0; i--) {
-    const [mark] = groups[i];
-    for (let j = paths.length - 1; j >= 0; j--) if (paths[j].includes(mark)) {
-      paths[j] = paths[j].replace(mark, groups[i][1]);
-      break;
-    }
-  }
-  return paths;
-};
-var patternCache = {};
-var getPattern = (label, next) => {
-  if (label === "*") return "*";
-  const match2 = label.match(/^\:([^\{\}]+)(?:\{(.+)\})?$/);
-  if (match2) {
-    const cacheKey2 = `${label}#${next}`;
-    if (!patternCache[cacheKey2]) {
-      if (match2[2]) patternCache[cacheKey2] = next && next[0] !== ":" && next[0] !== "*" ? [
-        cacheKey2,
-        match2[1],
-        new RegExp(`^(?:${match2[2]})(?=/${next})`)
-      ] : [
-        label,
-        match2[1],
-        new RegExp(`^(?:${match2[2]})$`)
-      ];
-      else patternCache[cacheKey2] = [
-        label,
-        match2[1],
-        true
-      ];
-    }
-    return patternCache[cacheKey2];
-  }
-  return null;
-};
-var tryDecode = (str2, decoder) => {
-  try {
-    return decoder(str2);
-  } catch {
-    return str2.replace(/(?:%[0-9A-Fa-f]{2})+/g, (match2) => {
-      try {
-        return decoder(match2);
-      } catch {
-        return match2;
-      }
-    });
-  }
-};
-var decodeURIWithPreservedPercent = (value) => decodeURI(value.includes("%25") ? value.replace(/%25/g, "%2525") : value);
-var getPath = (request3) => {
-  const url2 = request3.url;
-  const start = url2.charCodeAt(0) === 47 ? 0 : url2.indexOf("/", url2.indexOf(":") + 4);
-  let i = start;
-  for (; i < url2.length; i++) {
-    const charCode = url2.charCodeAt(i);
-    if (charCode === 37) {
-      const queryIndex = url2.indexOf("?", i);
-      const hashIndex = url2.indexOf("#", i);
-      const end = queryIndex === -1 ? hashIndex === -1 ? void 0 : hashIndex : hashIndex === -1 ? queryIndex : Math.min(queryIndex, hashIndex);
-      const path = url2.slice(start, end);
-      const decoded = tryDecode(path, decodeURIWithPreservedPercent);
-      if (/%(?![0-9A-Fa-f]{2})/.test(path)) {
-        const rewritten = new URL("http://localhost");
-        rewritten.pathname = decoded.replace(/[\\\t\n\r]/g, encodeURIComponent);
-        if (tryDecode(rewritten.pathname, decodeURIWithPreservedPercent) !== decoded) return tryDecode(path.replace(/%(?![0-9A-Fa-f]{2})/g, "%25"), decodeURIWithPreservedPercent);
-      }
-      return decoded;
-    } else if (charCode === 63 || charCode === 35) break;
-  }
-  return url2.slice(start, i);
-};
-var getPathNoStrict = (request3) => {
-  const result = getPath(request3);
-  return result.length > 1 && result.at(-1) === "/" ? result.slice(0, -1) : result;
-};
-var mergePath = (base, sub, ...rest) => {
-  if (rest.length) sub = mergePath(sub, ...rest);
-  return `${base?.[0] === "/" ? "" : "/"}${base}${sub === "/" ? "" : `${base?.at(-1) === "/" ? "" : "/"}${sub?.[0] === "/" ? sub.slice(1) : sub}`}`;
-};
-var tryDecodeURIComponent = (str2) => str2.indexOf("%") !== -1 ? tryDecode(str2, decodeURIComponent_) : str2;
-var _decodeURI = (value) => {
-  if (value.indexOf("+") !== -1) value = value.replace(/\+/g, " ");
-  return tryDecodeURIComponent(value);
-};
-var _getQueryParam = (url2, key, multiple) => {
-  const hashIndex = url2.indexOf("#", 8);
-  if (hashIndex !== -1) url2 = url2.slice(0, hashIndex);
-  let encoded;
-  if (!multiple && key && !/[%+&=]/.test(key)) {
-    const queryIndex = url2.indexOf("?", 8);
-    let keyIndex2 = queryIndex;
-    if (keyIndex2 === -1) return;
-    if (!url2.startsWith(key, keyIndex2 + 1)) keyIndex2 = url2.indexOf(`&${key}`, keyIndex2 + 1);
-    while (keyIndex2 !== -1) {
-      const trailingKeyCode = url2.charCodeAt(keyIndex2 + key.length + 1);
-      if (trailingKeyCode === 61 || trailingKeyCode === 38 || isNaN(trailingKeyCode)) {
-        if (keyIndex2 > queryIndex && /(?:^|&)[^=&]*[%+]/.test(url2.slice(queryIndex + 1, keyIndex2))) break;
-        if (trailingKeyCode === 61) {
-          const valueIndex = keyIndex2 + key.length + 2;
-          const endIndex = url2.indexOf("&", valueIndex);
-          return _decodeURI(url2.slice(valueIndex, endIndex === -1 ? void 0 : endIndex));
-        }
-        return "";
-      }
-      keyIndex2 = url2.indexOf(`&${key}`, keyIndex2 + 1);
-    }
-    encoded = /[%+]/.test(url2);
-    if (!encoded) return;
-  }
-  const results = /* @__PURE__ */ Object.create(null);
-  encoded ??= /[%+]/.test(url2);
-  let keyIndex = url2.indexOf("?", 8);
-  while (keyIndex !== -1) {
-    const nextKeyIndex = url2.indexOf("&", keyIndex + 1);
-    let valueIndex = url2.indexOf("=", keyIndex);
-    if (valueIndex > nextKeyIndex && nextKeyIndex !== -1) valueIndex = -1;
-    let name = url2.slice(keyIndex + 1, valueIndex === -1 ? nextKeyIndex === -1 ? void 0 : nextKeyIndex : valueIndex);
-    if (encoded) name = _decodeURI(name);
-    keyIndex = nextKeyIndex;
-    if (name === "") continue;
-    let value;
-    if (valueIndex === -1) value = "";
-    else {
-      value = url2.slice(valueIndex + 1, nextKeyIndex === -1 ? void 0 : nextKeyIndex);
-      if (encoded) value = _decodeURI(value);
-    }
-    if (multiple) {
-      if (!(results[name] && Array.isArray(results[name]))) results[name] = [];
-      results[name].push(value);
-    } else results[name] ??= value;
-  }
-  return key ? results[key] : results;
-};
-var getQueryParam = _getQueryParam;
-var getQueryParams = (url2, key) => {
-  return _getQueryParam(url2, key, true);
-};
-var decodeURIComponent_ = decodeURIComponent;
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/request.js
-var utf8TextRegex = /^(?:text\/|application\/(?:[\w.-]+\+)?json|application\/x-www-form-urlencoded)(?!.*charset=(?!utf-?8\b))/i;
-var HonoRequest = class {
-  raw;
-  #validatedData;
-  #matchResult;
-  routeIndex = 0;
-  path;
-  bodyCache = {};
-  constructor(request3, path = "/", matchResult = [[]]) {
-    this.raw = request3;
-    this.path = path;
-    this.#matchResult = matchResult;
-  }
-  param(key) {
-    return key ? this.#getDecodedParam(key) : this.#getAllDecodedParams();
-  }
-  #getDecodedParam(key) {
-    const paramKey = this.#matchResult[0][this.routeIndex]?.[1][key];
-    const param = this.#getParamValue(paramKey);
-    return param && tryDecodeURIComponent(param);
-  }
-  #getAllDecodedParams() {
-    const decoded = {};
-    const keys3 = Object.keys(this.#matchResult[0][this.routeIndex]?.[1] ?? {});
-    for (const key of keys3) {
-      const value = this.#getParamValue(this.#matchResult[0][this.routeIndex][1][key]);
-      if (value !== void 0) decoded[key] = tryDecodeURIComponent(value);
-    }
-    return decoded;
-  }
-  #getParamValue(paramKey) {
-    return this.#matchResult[1] ? this.#matchResult[1][paramKey] : paramKey;
-  }
-  query(key) {
-    return getQueryParam(this.url, key);
-  }
-  queries(key) {
-    return getQueryParams(this.url, key);
-  }
-  header(name) {
-    if (name) return this.raw.headers.get(name) ?? void 0;
-    const headerData = /* @__PURE__ */ Object.create(null);
-    this.raw.headers.forEach((value, key) => {
-      headerData[key] = value;
-    });
-    return headerData;
-  }
-  async parseBody(options) {
-    return parseBody(this, options);
-  }
-  #cachedBody = (key) => {
-    const { bodyCache, raw: raw2 } = this;
-    const cached2 = bodyCache[key];
-    if (cached2) return cached2;
-    const contentType2 = raw2.headers.get("content-type");
-    if (key === "text") return bodyCache.text ??= !bodyCache.arrayBuffer && contentType2 && utf8TextRegex.test(contentType2) ? raw2.text() : this.#cachedBody("arrayBuffer").then((buffer) => new TextDecoder().decode(buffer));
-    const bytes = bodyCache.arrayBuffer ??= bodyCache.text ? bodyCache.text.then((text3) => new TextEncoder().encode(text3).buffer) : raw2.arrayBuffer();
-    if (key === "arrayBuffer") return bytes;
-    return bodyCache[key] ??= bytes.then((buffer) => new Response(buffer, { headers: contentType2 ? { "Content-Type": contentType2 } : void 0 })[key]());
-  };
-  json() {
-    return this.#cachedBody("text").then((text3) => JSON.parse(text3));
-  }
-  text() {
-    return this.#cachedBody("text");
-  }
-  arrayBuffer() {
-    return this.#cachedBody("arrayBuffer");
-  }
-  bytes() {
-    return this.#cachedBody("arrayBuffer").then((buffer) => new Uint8Array(buffer));
-  }
-  blob() {
-    return this.#cachedBody("blob");
-  }
-  formData() {
-    return this.#cachedBody("formData");
-  }
-  addValidatedData(target, data) {
-    (this.#validatedData ??= {})[target] = data;
-  }
-  valid(target) {
-    return this.#validatedData?.[target];
-  }
-  get url() {
-    return this.raw.url;
-  }
-  get method() {
-    return this.raw.method;
-  }
-  get [GET_MATCH_RESULT]() {
-    return this.#matchResult;
-  }
-};
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/utils/html.js
-var HtmlEscapedCallbackPhase = {
-  Stringify: 1,
-  BeforeStream: 2,
-  Stream: 3
-};
-var raw = (value, callbacks) => {
-  const escapedString = new String(value);
-  escapedString.isEscaped = true;
-  escapedString.callbacks = callbacks;
-  return escapedString;
-};
-var resolveCallback = async (str2, phase, preserveCallbacks, context2, buffer) => {
-  if (typeof str2 === "object" && !(str2 instanceof String)) {
-    if (!(str2 instanceof Promise)) str2 = str2.toString();
-    if (str2 instanceof Promise) str2 = await str2;
-  }
-  const callbacks = str2.callbacks;
-  if (!callbacks?.length) return Promise.resolve(str2);
-  if (buffer) buffer[0] += str2;
-  else buffer = [str2];
-  const resStr = Promise.all(callbacks.map((c5) => c5({
-    phase,
-    buffer,
-    context: context2
-  }))).then((res) => Promise.all(res.filter(Boolean).map((str3) => resolveCallback(str3, phase, false, context2, buffer))).then(() => buffer[0]));
-  if (preserveCallbacks) return raw(await resStr, callbacks);
-  else return resStr;
-};
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/context.js
-var TEXT_PLAIN = "text/plain; charset=UTF-8";
-var setDefaultContentType = (contentType2, headers) => {
-  return {
-    "Content-Type": contentType2,
-    ...headers
-  };
-};
-var createResponseInstance = (body, init) => new Response(body, init);
-var Context = class {
-  #rawRequest;
-  #req;
-  errorHandler;
-  env = {};
-  #var;
-  finalized = false;
-  error;
-  #status;
-  #executionCtx;
-  #res;
-  #layout;
-  #renderer;
-  #notFoundHandler;
-  #preparedHeaders;
-  #matchResult;
-  #path;
-  constructor(req, options) {
-    this.#rawRequest = req;
-    if (options) {
-      this.#executionCtx = options.executionCtx;
-      this.env = options.env;
-      this.#notFoundHandler = options.notFoundHandler;
-      this.errorHandler = options.errorHandler;
-      this.#path = options.path;
-      this.#matchResult = options.matchResult;
-    }
-  }
-  get req() {
-    this.#req ??= new HonoRequest(this.#rawRequest, this.#path, this.#matchResult);
-    return this.#req;
-  }
-  get event() {
-    if (this.#executionCtx && "respondWith" in this.#executionCtx) return this.#executionCtx;
-    else throw Error("This context has no FetchEvent");
-  }
-  get executionCtx() {
-    if (this.#executionCtx) return this.#executionCtx;
-    else throw Error("This context has no ExecutionContext");
-  }
-  get res() {
-    return this.#res ||= createResponseInstance(null, { headers: this.#preparedHeaders ??= new Headers() });
-  }
-  set res(_res) {
-    if (this.#res && _res) {
-      _res = createResponseInstance(_res.body, _res);
-      for (const [k, v] of this.#res.headers.entries()) {
-        if (k === "content-type") continue;
-        if (k === "set-cookie") {
-          const cookies = this.#res.headers.getSetCookie();
-          _res.headers.delete("set-cookie");
-          for (const cookie of cookies) _res.headers.append("set-cookie", cookie);
-        } else _res.headers.set(k, v);
-      }
-    }
-    this.#res = _res;
-    this.finalized = true;
-  }
-  get render() {
-    return (...args) => {
-      this.#renderer ??= (content) => this.html(content);
-      return this.#renderer(...args);
-    };
-  }
-  get setLayout() {
-    return (layout2) => this.#layout = layout2;
-  }
-  get getLayout() {
-    return () => this.#layout;
-  }
-  get setRenderer() {
-    return (renderer) => {
-      this.#renderer = renderer;
-    };
-  }
-  get header() {
-    return (name, value, options) => {
-      if (this.finalized && !this.#res.bodyUsed) this.#res = createResponseInstance(this.#res.body, this.#res);
-      const headers = this.#res ? this.#res.headers : this.#preparedHeaders ??= new Headers();
-      if (value === void 0) headers.delete(name);
-      else if (options?.append) headers.append(name, value);
-      else headers.set(name, value);
-    };
-  }
-  get status() {
-    return (status) => {
-      this.#status = status;
-    };
-  }
-  get set() {
-    return (key, value) => {
-      this.#var ??= /* @__PURE__ */ new Map();
-      this.#var.set(key, value);
-    };
-  }
-  get get() {
-    return (key) => {
-      return this.#var ? this.#var.get(key) : void 0;
-    };
-  }
-  get var() {
-    if (!this.#var) return {};
-    return Object.fromEntries(this.#var);
-  }
-  #newResponse(data, arg, headers) {
-    let responseHeaders = this.#res ? new Headers(this.#res.headers) : this.#preparedHeaders;
-    if (typeof arg === "object" && arg.headers) {
-      responseHeaders ??= new Headers();
-      for (const [key, value] of new Headers(arg.headers)) if (key === "set-cookie") responseHeaders.append(key, value);
-      else responseHeaders.set(key, value);
-    }
-    if (headers) {
-      if (!responseHeaders) {
-        let count = 0;
-        for (const k in headers) if (++count > 1 || typeof headers[k] !== "string") {
-          responseHeaders = new Headers();
-          break;
-        }
-      }
-      if (responseHeaders) for (const k in headers) {
-        const v = headers[k];
-        if (typeof v === "string") responseHeaders.set(k, v);
-        else {
-          responseHeaders.delete(k);
-          for (const v2 of v) responseHeaders.append(k, v2);
-        }
-      }
-    }
-    const status = typeof arg === "number" ? arg : arg?.status ?? this.#status;
-    return createResponseInstance(data, {
-      status,
-      headers: responseHeaders ?? headers
-    });
-  }
-  get newResponse() {
-    return (...args) => this.#newResponse(...args);
-  }
-  get body() {
-    return (data, arg, headers) => this.#newResponse(data, arg, headers);
-  }
-  get text() {
-    return (text3, arg, headers) => {
-      return !this.#preparedHeaders && !this.#status && !arg && !headers && !this.finalized ? new Response(text3) : this.#newResponse(text3, arg, setDefaultContentType(TEXT_PLAIN, headers));
-    };
-  }
-  get json() {
-    return (object2, arg, headers) => {
-      const body = JSON.stringify(object2);
-      if (body === void 0) throw new TypeError("Value is not JSON serializable");
-      return this.#newResponse(body, arg, setDefaultContentType("application/json", headers));
-    };
-  }
-  get html() {
-    return (html, arg, headers) => {
-      const res = (html2) => this.#newResponse(html2, arg, setDefaultContentType("text/html; charset=UTF-8", headers));
-      return typeof html === "object" ? resolveCallback(html, HtmlEscapedCallbackPhase.Stringify, false, {}).then(res) : res(html);
-    };
-  }
-  get redirect() {
-    return (location2, status) => {
-      const locationString = String(location2);
-      this.header("Location", !/[^\x00-\xFF]/.test(locationString) ? locationString : encodeURI(locationString));
-      return this.newResponse(null, status ?? 302);
-    };
-  }
-  get notFound() {
-    return () => {
-      this.#notFoundHandler ??= () => createResponseInstance();
-      return this.#notFoundHandler(this);
-    };
-  }
-};
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/compose.js
-var toError = (err) => err instanceof Error ? err : new Error(typeof err === "string" ? err : void 0, { cause: err });
-var compose = (middleware, onError, onNotFound) => {
-  return (context2, next) => {
-    let index = -1;
-    return dispatch(0);
-    async function dispatch(i) {
-      if (i <= index) throw new Error("next() called multiple times");
-      index = i;
-      let res;
-      let isError2 = false;
-      let handler;
-      if (middleware[i]) {
-        handler = middleware[i][0][0];
-        context2.req.routeIndex = i;
-      } else handler = i === middleware.length && next || void 0;
-      if (handler) try {
-        res = await handler(context2, () => {
-          const routeIndex = context2.req.routeIndex;
-          return dispatch(i + 1).finally(() => context2.req.routeIndex = routeIndex);
-        });
-      } catch (err) {
-        if (onError) {
-          const error63 = toError(err);
-          context2.error = error63;
-          res = await onError(error63, context2);
-          isError2 = true;
-        } else throw err;
-      }
-      else if (context2.finalized === false && onNotFound) res = await onNotFound(context2);
-      if (res && (context2.finalized === false || isError2)) context2.res = res;
-      return context2;
-    }
-  };
-};
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/router.js
-var METHODS = [
-  "get",
-  "post",
-  "put",
-  "delete",
-  "options",
-  "patch",
-  "query"
-];
-var MESSAGE_MATCHER_IS_ALREADY_BUILT = "Can not add a route since the matcher is already built.";
-var UnsupportedPathError = class extends Error {
-};
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/utils/constants.js
-var COMPOSED_HANDLER = "__COMPOSED_HANDLER";
-var HANDLER_PARTS = /* @__PURE__ */ Symbol.for("hono.handlerParts");
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/hono-base.js
-var notFoundHandler = (c5) => {
-  return c5.text("404 Not Found", 404);
-};
-var errorHandler = (err, c5) => {
-  if ("getResponse" in err) {
-    const res = err.getResponse();
-    return c5.newResponse(res.body, res);
-  }
-  console.error(err);
-  return c5.text("Internal Server Error", 500);
-};
-var Hono = class Hono2 {
-  get;
-  post;
-  put;
-  delete;
-  options;
-  patch;
-  query;
-  all;
-  on;
-  use;
-  router;
-  getPath;
-  _basePath = "/";
-  #path = "/";
-  routes = [];
-  constructor(options = {}) {
-    [...METHODS, "all"].forEach((method) => {
-      this[method] = (args1, ...args) => {
-        const methodName = method.toUpperCase();
-        if (typeof args1 === "string") this.#path = args1;
-        else this.#addRoute(methodName, this.#path, args1);
-        args.forEach((handler) => {
-          this.#addRoute(methodName, this.#path, handler);
-        });
-        return this;
-      };
-    });
-    this.on = (method, path, ...handlers2) => {
-      for (const p2 of [path].flat()) {
-        this.#path = p2;
-        for (const m2 of [method].flat()) {
-          const methodName = m2.toUpperCase();
-          for (const handler of handlers2) this.#addRoute(methodName, this.#path, handler);
-        }
-      }
-      return this;
-    };
-    this.use = (arg1, ...handlers2) => {
-      if (typeof arg1 === "string") this.#path = arg1;
-      else {
-        this.#path = "*";
-        handlers2.unshift(arg1);
-      }
-      handlers2.forEach((handler) => {
-        this.#addRoute("ALL", this.#path, handler);
-      });
-      return this;
-    };
-    const { strict, ...optionsWithoutStrict } = options;
-    Object.assign(this, optionsWithoutStrict);
-    this.getPath = strict ?? true ? options.getPath ?? getPath : getPathNoStrict;
-  }
-  #clone() {
-    const clone2 = new Hono2({
-      router: this.router,
-      getPath: this.getPath
-    });
-    clone2.errorHandler = this.errorHandler;
-    clone2.#notFoundHandler = this.#notFoundHandler;
-    clone2.routes = this.routes;
-    return clone2;
-  }
-  #notFoundHandler = notFoundHandler;
-  errorHandler = errorHandler;
-  route(path, app2) {
-    const subApp = this.basePath(path);
-    app2.routes.map((r) => {
-      let handler;
-      if (app2.errorHandler === errorHandler) handler = r.handler;
-      else {
-        handler = async (c5, next) => {
-          const writable = c5;
-          const outer = c5.errorHandler;
-          writable.errorHandler = app2.errorHandler;
-          try {
-            return (await compose([], app2.errorHandler)(c5, () => r.handler(c5, next))).res;
-          } finally {
-            writable.errorHandler = outer;
-          }
-        };
-        handler[COMPOSED_HANDLER] = r.handler;
-      }
-      subApp.#addRoute(r.method, r.path, handler, r.basePath);
-    });
-    return this;
-  }
-  basePath(path) {
-    const subApp = this.#clone();
-    subApp._basePath = mergePath(this._basePath, path);
-    return subApp;
-  }
-  onError = (handler) => {
-    this.errorHandler = handler;
-    return this;
-  };
-  notFound = (handler) => {
-    this.#notFoundHandler = handler;
-    return this;
-  };
-  #addRoute(method, path, handler, baseRoutePath) {
-    const parts = handler[HANDLER_PARTS];
-    if (parts) {
-      parts.forEach((part) => this.#addRoute(method, path, part, baseRoutePath));
-      return;
-    }
-    path = mergePath(this._basePath, path);
-    const r = {
-      basePath: baseRoutePath !== void 0 ? mergePath(this._basePath, baseRoutePath) : this._basePath,
-      path,
-      method,
-      handler
-    };
-    this.router.add(method, path, [handler, r]);
-    this.routes.push(r);
-  }
-  #handleError(err, c5) {
-    const error63 = toError(err);
-    c5.error = error63;
-    return this.errorHandler(error63, c5);
-  }
-  #dispatch(request3, executionCtx, env2, method) {
-    if (method === "HEAD") return (async () => new Response(null, await this.#dispatch(request3, executionCtx, env2, "GET")))();
-    const path = this.getPath(request3, { env: env2 });
-    const matchResult = this.router.match(method, path);
-    const c5 = new Context(request3, {
-      path,
-      matchResult,
-      env: env2,
-      executionCtx,
-      notFoundHandler: this.#notFoundHandler,
-      errorHandler: this.errorHandler
-    });
-    if (matchResult[0].length === 1) {
-      let res;
-      try {
-        res = matchResult[0][0][0][0](c5, async () => {
-          c5.res = await this.#notFoundHandler(c5);
-        });
-      } catch (err) {
-        return this.#handleError(err, c5);
-      }
-      return res instanceof Promise ? res.then((resolved) => resolved || (c5.finalized ? c5.res : this.#notFoundHandler(c5))).catch((err) => this.#handleError(err, c5)) : res ?? this.#notFoundHandler(c5);
-    }
-    const composed = compose(matchResult[0], this.errorHandler, this.#notFoundHandler);
-    return (async () => {
-      try {
-        const context2 = await composed(c5);
-        if (!context2.finalized) throw new Error("Context is not finalized. Did you forget to return a Response object or `await next()`?");
-        return context2.res;
-      } catch (err) {
-        return this.#handleError(err, c5);
-      }
-    })();
-  }
-  fetch = (request3, ...rest) => {
-    return this.#dispatch(request3, rest[1], rest[0], request3.method);
-  };
-  request = (input2, requestInit, Env, executionCtx) => {
-    if (input2 instanceof Request) return this.fetch(requestInit ? new Request(input2, requestInit) : input2, Env, executionCtx);
-    input2 = input2.toString();
-    return this.fetch(new Request(/^https?:\/\//.test(input2) ? input2 : `http://localhost${mergePath("/", input2)}`, requestInit), Env, executionCtx);
-  };
-};
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/router/utils.js
-var createNullObject = () => /* @__PURE__ */ Object.create(null);
-var hasProtoParam = (path) => /\/:__proto__(?!\w)/.test(path);
-var checkOptionalParameter = (path) => {
-  if (path.charCodeAt(path.length - 1) !== 63 || !path.includes(":")) return null;
-  const segments = path.split("/");
-  const results = [];
-  let basePath = "";
-  segments.forEach((segment) => {
-    if (segment !== "" && !/\:/.test(segment)) basePath += "/" + segment;
-    else if (/\:/.test(segment)) {
-      if (segment.charCodeAt(segment.length - 1) === 63) {
-        if (basePath.endsWith("*")) throw new UnsupportedPathError(path);
-        if (results.length === 0 && basePath === "") results.push("/");
-        else results.push(basePath);
-        const optionalSegment = segment.slice(0, -1);
-        basePath += "/" + optionalSegment;
-        results.push(basePath);
-      } else basePath += "/" + segment;
-    }
-  });
-  return results.filter((v, i, a) => a.indexOf(v) === i);
-};
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/router/reg-exp-router/matcher.js
-var emptyParam = [];
-function match(method, path) {
-  const matchers = this.buildAllMatchers();
-  const match2 = ((method2, path2) => {
-    const matcher = matchers[method2] || matchers["ALL"];
-    const staticMatch = matcher[2][path2];
-    if (staticMatch) return staticMatch;
-    const match3 = path2.match(matcher[0]);
-    if (!match3) return [[], emptyParam];
-    const index = match3.indexOf("", 1);
-    return [matcher[1][index], match3];
-  });
-  this.match = match2;
-  return match2(method, path);
-}
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/router/reg-exp-router/node.js
-var LABEL_REG_EXP_STR = "[^/]+";
-var ONLY_WILDCARD_REG_EXP_STR = "[^]*";
-var PREFIXED_WILDCARD_REG_EXP_STR = "[^/]*";
-var TAIL_WILDCARD_REG_EXP_STR = "(?:|/[^]*)";
-var PATH_ERROR = /* @__PURE__ */ Symbol();
-var regExpMetaChars = /* @__PURE__ */ new Set(".\\+*[^]$()");
-function compareKey(a, b2) {
-  if (a.length === 1) return b2.length === 1 ? a < b2 ? -1 : 1 : -1;
-  if (b2.length === 1) return 1;
-  if (a === "[^]*" || a === "(?:|/[^]*)") return b2 === "[^]*" ? -1 : 1;
-  else if (b2 === "[^]*" || b2 === "(?:|/[^]*)") return -1;
-  if (a === "[^/]+") return 1;
-  else if (b2 === "[^/]+") return -1;
-  return a.length === b2.length ? a < b2 ? -1 : 1 : b2.length - a.length;
-}
-var Node = class Node2 {
-  #index;
-  #varIndex;
-  #children = createNullObject();
-  insert(tokens, index, paramMap, context2, keys3) {
-    let node3 = this;
-    for (let i = 0, len = tokens.length; i < len; i++) {
-      const token = tokens[i];
-      const pattern2 = token.length === 1 ? token === "*" ? i === len - 1 ? [
-        "",
-        "",
-        ONLY_WILDCARD_REG_EXP_STR
-      ] : tokens[i + 1][0] !== "/" ? null : tokens[i - 1] === "/" ? [
-        "",
-        "",
-        LABEL_REG_EXP_STR
-      ] : [
-        "",
-        "",
-        PREFIXED_WILDCARD_REG_EXP_STR
-      ] : null : token === "/*" ? [
-        "",
-        "",
-        TAIL_WILDCARD_REG_EXP_STR
-      ] : token.match(/^\:([^\{\}]+)(?:\{(.+)\})?$/);
-      let nextNode;
-      if (pattern2) {
-        const name = pattern2[1];
-        let regexpStr = pattern2[2] || "[^/]+";
-        if (name && pattern2[2]) {
-          if (regexpStr.startsWith("^")) throw PATH_ERROR;
-          if (new RegExp(regexpStr).test("")) throw PATH_ERROR;
-          regexpStr = regexpStr.replace(/^\((?!\?)(?=[^)]+\)$)/, "(?:");
-          if (/\((?!\?:)/.test(regexpStr)) throw PATH_ERROR;
-          if (regexpStr.length === 1 && regExpMetaChars.has(regexpStr)) throw PATH_ERROR;
-        }
-        keys3.push(regexpStr);
-        nextNode = node3.#children[regexpStr];
-        if (!nextNode) {
-          if (regexpStr !== "[^]*" && (regexpStr !== "(?:|/[^]*)" || node3.#children["[^/]*"])) {
-            for (const k in node3.#children) if ((regexpStr.length > 1 || k.length > 1) && k !== "[^]*" && (k !== "(?:|/[^]*)" || regexpStr === "[^/]*")) throw PATH_ERROR;
-          }
-          nextNode = node3.#children[regexpStr] = new Node2();
-        }
-        if (name !== "") {
-          nextNode.#varIndex ??= context2.varIndex++;
-          paramMap.push([name, nextNode.#varIndex]);
-        }
-      } else {
-        keys3.push(token);
-        nextNode = node3.#children[token];
-        if (!nextNode) {
-          for (const k in node3.#children) if (k.length > 1 && k !== "[^]*" && k !== "(?:|/[^]*)") throw PATH_ERROR;
-          nextNode = node3.#children[token] = new Node2();
-        }
-      }
-      node3 = nextNode;
-    }
-    if (node3.#index !== void 0) throw PATH_ERROR;
-    node3.#index = index;
-  }
-  buildRegExpStr() {
-    const strList = Object.keys(this.#children).sort(compareKey).map((k) => {
-      const c5 = this.#children[k];
-      const childStr = c5.buildRegExpStr();
-      return childStr === "" ? "" : (typeof c5.#varIndex === "number" ? `(${k})@${c5.#varIndex}` : regExpMetaChars.has(k) ? `\\${k}` : k) + childStr;
-    }).filter(Boolean);
-    if (typeof this.#index === "number" && this.#index !== -1) strList.unshift(`#${this.#index}`);
-    if (strList.length === 0) return "";
-    if (strList.length === 1) return strList[0];
-    return "(?:" + strList.join("|") + ")";
-  }
-};
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/router/reg-exp-router/trie.js
-var Trie = class {
-  #context = { varIndex: 0 };
-  #root = new Node();
-  #index = 0;
-  paths = createNullObject();
-  insert(path, isStatic) {
-    const keys3 = [];
-    if (isStatic) {
-      this.#root.insert(path.split(""), -1, [], this.#context, keys3);
-      this.paths[path] = [
-        -1,
-        [],
-        keys3
-      ];
-      return;
-    }
-    const paramAssoc = [];
-    const groups = [];
-    let markedPath = path;
-    for (let i = 0; ; ) {
-      let replaced = false;
-      markedPath = markedPath.replace(/\{(?:\{[\d,]+\}|[^}])+\}/g, (m2) => {
-        const mark = `@\\${i}`;
-        groups[i] = [mark, m2];
-        i++;
-        replaced = true;
-        return mark;
-      });
-      if (!replaced) break;
-    }
-    const tokens = markedPath.match(/(?::[^\/]+)|(?:\/\*$)|./gs) || [];
-    for (let i = groups.length - 1; i >= 0; i--) {
-      const [mark] = groups[i];
-      for (let j = tokens.length - 1; j >= 0; j--) if (tokens[j].indexOf(mark) !== -1) {
-        tokens[j] = tokens[j].replace(mark, groups[i][1]);
-        break;
-      }
-    }
-    this.#root.insert(tokens, this.#index, paramAssoc, this.#context, keys3);
-    this.paths[path] = [
-      this.#index++,
-      paramAssoc,
-      keys3
-    ];
-  }
-  buildRegExp() {
-    let regexp = this.#root.buildRegExpStr();
-    if (regexp === "") return [
-      /^$/,
-      [],
-      []
-    ];
-    let captureIndex = 0;
-    const indexReplacementMap = [];
-    const paramReplacementMap = [];
-    regexp = regexp.replace(/#(\d+)|@(\d+)|\.\*\$/g, (_, handlerIndex, paramIndex) => {
-      if (handlerIndex !== void 0) {
-        indexReplacementMap[++captureIndex] = Number(handlerIndex);
-        return "$()";
-      }
-      if (paramIndex !== void 0) {
-        paramReplacementMap[Number(paramIndex)] = ++captureIndex;
-        return "";
-      }
-      return "";
-    });
-    return [
-      new RegExp(`^${regexp}`),
-      indexReplacementMap,
-      paramReplacementMap
-    ];
-  }
-};
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/router/reg-exp-router/router.js
-function endsWithWildcard(keys3) {
-  const tail = keys3[keys3.length - 1];
-  return tail === "[^]*" || tail === "(?:|/[^]*)";
-}
-function covers(wildcard, target) {
-  const last = wildcard.length - 1;
-  for (let i = 0; i < last; i++) if (wildcard[i] !== target[i]) return i === last - 1 && wildcard[i] === "[^/]*" && target.length === i;
-  return wildcard[last] === "[^]*" || target.length === last || target[last] === "/";
-}
-var RegExpRouter = class {
-  name = "RegExpRouter";
-  #handlers;
-  #tries;
-  constructor() {
-    this.#handlers = { ["ALL"]: [] };
-    this.#tries = { ["ALL"]: new Trie() };
-  }
-  #insertPath(method, path) {
-    try {
-      this.#tries[method].insert(path, !/\*|\/:/.test(path));
-    } catch (e) {
-      throw e === PATH_ERROR ? new UnsupportedPathError(path) : e;
-    }
-  }
-  add(method, path, handler) {
-    const handlers2 = this.#handlers;
-    if (!handlers2) throw new Error(MESSAGE_MATCHER_IS_ALREADY_BUILT);
-    if (hasProtoParam(path)) throw new UnsupportedPathError(path);
-    const tries = this.#tries;
-    if (!handlers2[method]) {
-      tries[method] = new Trie();
-      handlers2[method] = [...handlers2["ALL"]];
-      for (const p2 in tries["ALL"].paths) this.#insertPath(method, p2);
-    }
-    if (path === "/*") path = "*";
-    const methods = method === "ALL" ? Object.keys(handlers2) : [method];
-    const paths = checkOptionalParameter(path) || [path];
-    for (const path2 of paths) for (const m2 of methods) {
-      if (!tries[m2].paths[path2]) this.#insertPath(m2, path2);
-      handlers2[m2].push([handler, path2]);
-    }
-  }
-  match = match;
-  buildAllMatchers() {
-    const matchers = createNullObject();
-    for (const method of Object.keys(this.#handlers)) matchers[method] = this.#buildMatcher(method);
-    this.#handlers = this.#tries = void 0;
-    return matchers;
-  }
-  #buildMatcher(method) {
-    const handlers2 = this.#handlers[method];
-    const trie = this.#tries[method];
-    const staticMap = createNullObject();
-    const handlerData = [];
-    const [regexp, indexReplacementMap, paramReplacementMap] = trie.buildRegExp();
-    const own2 = createNullObject();
-    const entries = handlers2.map(([h, p2], i) => {
-      (own2[p2] ??= []).push(i);
-      return [h, trie.paths[p2][1].reduceRight((map2, [key, varIndex]) => {
-        map2[key] = paramReplacementMap[varIndex];
-        return map2;
-      }, createNullObject())];
-    });
-    const wildcards = Object.keys(own2).filter((p2) => endsWithWildcard(trie.paths[p2][2]));
-    for (const path in trie.paths) {
-      const [index, , keys3] = trie.paths[path];
-      const indexes = [...own2[path]];
-      for (const p2 of wildcards) if (p2 !== path && covers(trie.paths[p2][2], keys3)) indexes.push(...own2[p2]);
-      const data = indexes.sort((a, b2) => a - b2).map((i) => entries[i]);
-      if (index === -1) {
-        const last = Math.max(-1, ...data.flatMap(([, map2]) => Object.values(map2)));
-        staticMap[path] = [data, last === -1 ? emptyParam : path.match(regexp).slice(0, last + 1)];
-      } else handlerData[index] = data;
-    }
-    return [
-      regexp,
-      indexReplacementMap.map((i) => handlerData[i]),
-      staticMap
-    ];
-  }
-};
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/router/smart-router/router.js
-var SmartRouter = class {
-  name = "SmartRouter";
-  #routers = [];
-  #routes = [];
-  constructor(init) {
-    this.#routers = init.routers;
-  }
-  add(method, path, handler) {
-    if (!this.#routes) throw new Error(MESSAGE_MATCHER_IS_ALREADY_BUILT);
-    this.#routes.push([
-      method,
-      path,
-      handler
-    ]);
-  }
-  match(method, path) {
-    if (!this.#routes) throw new Error("Fatal error");
-    const routers = this.#routers;
-    const routes = this.#routes;
-    const len = routers.length;
-    let i = 0;
-    let res;
-    for (; i < len; i++) {
-      const router = routers[i];
-      try {
-        for (let i2 = 0, len2 = routes.length; i2 < len2; i2++) router.add(...routes[i2]);
-        res = router.match(method, path);
-      } catch (e) {
-        if (e instanceof UnsupportedPathError) continue;
-        throw e;
-      }
-      this.match = router.match.bind(router);
-      this.#routers = [router];
-      this.#routes = void 0;
-      break;
-    }
-    if (i === len) throw new Error("Fatal error");
-    this.name = `SmartRouter + ${this.activeRouter.name}`;
-    return res;
-  }
-  get activeRouter() {
-    if (this.#routes || this.#routers.length !== 1) throw new Error("No active router has been determined yet.");
-    return this.#routers[0];
-  }
-};
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/router/trie-router/node.js
-var emptyParams = createNullObject();
-var order = 0;
-var Node3 = class Node4 {
-  #methods = [];
-  #children = createNullObject();
-  #patterns = [];
-  #pattern;
-  #params = emptyParams;
-  insert(method, path, handler) {
-    let curNode = this;
-    const parts = splitRoutingPath(path);
-    const possibleKeys = /* @__PURE__ */ new Set();
-    let i = 0;
-    for (const p2 of parts) {
-      const nextP = parts[++i];
-      const pattern2 = getPattern(p2, nextP) || (p2 && p2.indexOf("*") === p2.length - 1 ? p2 : null);
-      const isParam = Array.isArray(pattern2);
-      const key = isParam ? pattern2[0] : pattern2 || p2;
-      const child = curNode.#children[key] ||= new Node4();
-      if (pattern2 && !child.#pattern) {
-        child.#pattern = pattern2;
-        curNode.#patterns.push(child);
-      }
-      curNode = child;
-      if (isParam) possibleKeys.add(pattern2[1]);
-    }
-    const methodMap = createNullObject();
-    methodMap[method] = {
-      handler,
-      possibleKeys: [...possibleKeys],
-      score: ++order
-    };
-    curNode.#methods.push(methodMap);
-  }
-  #pushHandlerSets(handlerSets, node3, method, nodeParams, params) {
-    for (let i = 0, len = node3.#methods.length; i < len; i++) {
-      const m2 = node3.#methods[i];
-      const handlerSet = m2[method] || m2["ALL"];
-      if (handlerSet) {
-        handlerSet.params = createNullObject();
-        handlerSets.push(handlerSet);
-        for (let i2 = 0, len2 = handlerSet.possibleKeys.length; i2 < len2; i2++) {
-          const key = handlerSet.possibleKeys[i2];
-          handlerSet.params[key] = params?.[key] && !i2 ? params[key] : nodeParams[key] ?? params?.[key];
-        }
-      }
-    }
-  }
-  search(method, path) {
-    const handlerSets = [];
-    this.#params = emptyParams;
-    let curNodes = [this];
-    const parts = splitPath(path);
-    const curNodesQueue = [];
-    const len = parts.length;
-    let partOffsets = null;
-    for (let i = 0; i < len; i++) {
-      const part = parts[i];
-      const isLast = i === len - 1;
-      const tempNodes = [];
-      for (let j = 0, len2 = curNodes.length; j < len2; j++) {
-        const node3 = curNodes[j];
-        const nextNode = node3.#children[part];
-        if (nextNode && nextNode.#pattern === void 0) {
-          nextNode.#params = node3.#params;
-          if (isLast) {
-            if (nextNode.#children["*"]) this.#pushHandlerSets(handlerSets, nextNode.#children["*"], method, node3.#params);
-            this.#pushHandlerSets(handlerSets, nextNode, method, node3.#params);
-          } else tempNodes.push(nextNode);
-        }
-        for (const child of node3.#patterns) {
-          const pattern2 = child.#pattern;
-          const params = node3.#params === emptyParams ? {} : { ...node3.#params };
-          if (typeof pattern2 === "string") {
-            if (pattern2 === "*" || part.startsWith(pattern2.slice(0, -1))) {
-              this.#pushHandlerSets(handlerSets, child, method, node3.#params);
-              if (pattern2 !== "*" || part !== "") {
-                if (isLast && child.#children["*"]) this.#pushHandlerSets(handlerSets, child.#children["*"], method, node3.#params);
-                child.#params = params;
-                tempNodes.push(child);
-              }
-            }
-            continue;
-          }
-          const [, name, matcher] = pattern2;
-          if (!part && matcher === true) continue;
-          if (matcher !== true) {
-            if (!partOffsets) {
-              partOffsets = [];
-              let offset = path[0] === "/" ? 1 : 0;
-              for (let p2 = 0; p2 < len; p2++) {
-                partOffsets[p2] = offset;
-                offset += parts[p2].length + 1;
-              }
-            }
-            const restPathString = path.slice(partOffsets[i]);
-            const m2 = matcher.exec(restPathString);
-            if (m2) {
-              if (!Object.hasOwn(params, name)) params[name] = m2[0];
-              this.#pushHandlerSets(handlerSets, child, method, node3.#params, params);
-              if (m2[0].length === restPathString.length && child.#children["*"]) this.#pushHandlerSets(handlerSets, child.#children["*"], method, node3.#params, params);
-              for (const _ in child.#children) {
-                child.#params = params;
-                const componentCount = m2[0].match(/\//g)?.length ?? 0;
-                (curNodesQueue[componentCount] ||= []).push(child);
-                break;
-              }
-              continue;
-            }
-          }
-          if (matcher === true || matcher.test(part)) {
-            if (!Object.hasOwn(params, name)) params[name] = part;
-            if (isLast) {
-              this.#pushHandlerSets(handlerSets, child, method, params, node3.#params);
-              if (child.#children["*"]) this.#pushHandlerSets(handlerSets, child.#children["*"], method, params, node3.#params);
-            } else {
-              child.#params = params;
-              tempNodes.push(child);
-            }
-          }
-        }
-      }
-      const shifted = curNodesQueue.shift();
-      curNodes = shifted ? tempNodes.concat(shifted) : tempNodes;
-    }
-    if (handlerSets[1]) handlerSets.sort((a, b2) => {
-      return a.score - b2.score;
-    });
-    return [handlerSets.map(({ handler, params }) => [handler, params])];
-  }
-};
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/router/trie-router/router.js
-var TrieRouter = class {
-  name = "TrieRouter";
-  #node = new Node3();
-  add(method, path, handler) {
-    if (hasProtoParam(path)) throw new UnsupportedPathError(path);
-    for (const result of checkOptionalParameter(path) || [path]) this.#node.insert(method, result, handler);
-  }
-  match(method, path) {
-    return this.#node.search(method, path);
-  }
-};
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/hono.js
-var Hono3 = class extends Hono {
-  constructor(options = {}) {
-    super(options);
-    this.router = options.router ?? new SmartRouter({ routers: [new RegExpRouter(), new TrieRouter()] });
-  }
-};
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/middleware/body-limit/index.js
-var ERROR_MESSAGE = "Payload Too Large";
-var bodyLimit = (options) => {
-  const onError = options.onError || (() => {
-    const res = new Response(ERROR_MESSAGE, { status: 413 });
-    throw new HTTPException(413, { res });
-  });
-  const maxSize = options.maxSize;
-  return async function bodyLimit2(c5, next) {
-    if (!c5.req.raw.body) return next();
-    const hasTransferEncoding = c5.req.raw.headers.has("transfer-encoding");
-    if (c5.req.raw.headers.has("content-length") && !hasTransferEncoding) return parseInt(c5.req.raw.headers.get("content-length") || "0", 10) > maxSize ? onError(c5) : next();
-    let size = 0;
-    let buffer = /* @__PURE__ */ new Uint8Array(0);
-    const rawReader = c5.req.raw.body.getReader();
-    for (; ; ) {
-      const { done, value } = await rawReader.read();
-      if (done) break;
-      const offset = size;
-      size += value.length;
-      if (size > maxSize) return onError(c5);
-      if (size > buffer.length) {
-        const grown = new Uint8Array(Math.min(maxSize, Math.max(size, buffer.length * 2)));
-        grown.set(buffer.subarray(0, offset));
-        buffer = grown;
-      }
-      buffer.set(value, offset);
-    }
-    c5.req.raw = new Request(c5.req.raw, { body: buffer.subarray(0, size) });
-    return next();
-  };
-};
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/middleware/cors/index.js
-var cors = (options) => {
-  const opts = {
-    origin: "*",
-    allowMethods: [
-      "GET",
-      "HEAD",
-      "PUT",
-      "POST",
-      "DELETE",
-      "PATCH",
-      "QUERY"
-    ],
-    allowHeaders: [],
-    exposeHeaders: [],
-    ...options
-  };
-  const exposeHeadersStr = opts.exposeHeaders?.length ? opts.exposeHeaders.join(",") : void 0;
-  const allowHeadersStr = opts.allowHeaders?.length ? opts.allowHeaders.join(",") : void 0;
-  const findAllowOrigin = ((optsOrigin) => {
-    if (typeof optsOrigin === "string") {
-      if (optsOrigin === "*") return () => optsOrigin;
-      else return (origin) => optsOrigin === origin ? origin : null;
-    } else if (typeof optsOrigin === "function") return optsOrigin;
-    else return (origin) => optsOrigin.includes(origin) ? origin : null;
-  })(opts.origin);
-  const findAllowMethods = ((optsAllowMethods) => {
-    if (typeof optsAllowMethods === "function") return async (origin, c5) => (await optsAllowMethods(origin, c5)).join(",");
-    else if (Array.isArray(optsAllowMethods)) {
-      const methodsStr = optsAllowMethods.join(",");
-      return () => methodsStr;
-    } else return () => "";
-  })(opts.allowMethods);
-  return async function cors2(c5, next) {
-    function set2(key, value) {
-      c5.res.headers.set(key, value);
-    }
-    const allowOrigin = await findAllowOrigin(c5.req.header("origin") || "", c5);
-    if (allowOrigin) set2("Access-Control-Allow-Origin", allowOrigin);
-    if (opts.credentials) set2("Access-Control-Allow-Credentials", "true");
-    if (exposeHeadersStr) set2("Access-Control-Expose-Headers", exposeHeadersStr);
-    if (c5.req.method === "OPTIONS") {
-      if (opts.origin !== "*") c5.res.headers.append("Vary", "Origin");
-      if (opts.maxAge != null) set2("Access-Control-Max-Age", opts.maxAge.toString());
-      const allowMethods = await findAllowMethods(c5.req.header("origin") || "", c5);
-      if (allowMethods) set2("Access-Control-Allow-Methods", allowMethods);
-      let headersStr = allowHeadersStr;
-      if (!headersStr) {
-        const requestHeaders = c5.req.header("Access-Control-Request-Headers");
-        if (requestHeaders) headersStr = requestHeaders.split(",").map((h) => h.trim()).join(",");
-      }
-      if (headersStr) {
-        set2("Access-Control-Allow-Headers", headersStr);
-        c5.res.headers.append("Vary", "Access-Control-Request-Headers");
-      }
-      c5.res.headers.delete("Content-Length");
-      c5.res.headers.delete("Content-Type");
-      return new Response(null, {
-        headers: c5.res.headers,
-        status: 204,
-        statusText: "No Content"
-      });
-    }
-    await next();
-    if (opts.origin !== "*") c5.header("Vary", "Origin", { append: true });
-  };
-};
-
-// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/middleware/secure-headers/secure-headers.js
-var HEADERS_MAP = {
-  crossOriginEmbedderPolicy: ["Cross-Origin-Embedder-Policy", "require-corp"],
-  crossOriginResourcePolicy: ["Cross-Origin-Resource-Policy", "same-origin"],
-  crossOriginOpenerPolicy: ["Cross-Origin-Opener-Policy", "same-origin"],
-  originAgentCluster: ["Origin-Agent-Cluster", "?1"],
-  referrerPolicy: ["Referrer-Policy", "no-referrer"],
-  strictTransportSecurity: ["Strict-Transport-Security", "max-age=15552000; includeSubDomains"],
-  xContentTypeOptions: ["X-Content-Type-Options", "nosniff"],
-  xDnsPrefetchControl: ["X-DNS-Prefetch-Control", "off"],
-  xDownloadOptions: ["X-Download-Options", "noopen"],
-  xFrameOptions: ["X-Frame-Options", "SAMEORIGIN"],
-  xPermittedCrossDomainPolicies: ["X-Permitted-Cross-Domain-Policies", "none"],
-  xXssProtection: ["X-XSS-Protection", "0"]
-};
-var DEFAULT_OPTIONS = {
-  crossOriginEmbedderPolicy: false,
-  crossOriginResourcePolicy: true,
-  crossOriginOpenerPolicy: true,
-  originAgentCluster: true,
-  referrerPolicy: true,
-  strictTransportSecurity: true,
-  xContentTypeOptions: true,
-  xDnsPrefetchControl: true,
-  xDownloadOptions: true,
-  xFrameOptions: true,
-  xPermittedCrossDomainPolicies: true,
-  xXssProtection: true,
-  removePoweredBy: true,
-  permissionsPolicy: {},
-  overwrite: true
-};
-var secureHeaders = (customOptions) => {
-  const options = {
-    ...DEFAULT_OPTIONS,
-    ...customOptions
-  };
-  const headersToSet = getFilteredHeaders(options);
-  const callbacks = [];
-  if (options.contentSecurityPolicy) {
-    const [callback, value] = getCSPDirectives(options.contentSecurityPolicy, "Content-Security-Policy");
-    if (callback) callbacks.push(callback);
-    headersToSet.push(["Content-Security-Policy", value]);
-  }
-  if (options.contentSecurityPolicyReportOnly) {
-    const [callback, value] = getCSPDirectives(options.contentSecurityPolicyReportOnly, "Content-Security-Policy-Report-Only");
-    if (callback) callbacks.push(callback);
-    headersToSet.push(["Content-Security-Policy-Report-Only", value]);
-  }
-  if (options.permissionsPolicy && Object.keys(options.permissionsPolicy).length > 0) headersToSet.push(["Permissions-Policy", getPermissionsPolicyDirectives(options.permissionsPolicy)]);
-  if (options.reportingEndpoints) headersToSet.push(["Reporting-Endpoints", getReportingEndpoints(options.reportingEndpoints)]);
-  if (options.reportTo) headersToSet.push(["Report-To", getReportToOptions(options.reportTo)]);
-  return async function secureHeaders2(ctx, next) {
-    const headersToSetForReq = callbacks.length === 0 ? headersToSet : callbacks.reduce((acc, cb) => cb(ctx, acc), headersToSet);
-    await next();
-    setHeaders(ctx, headersToSetForReq, options.overwrite !== false);
-    if (options?.removePoweredBy) ctx.res.headers.delete("X-Powered-By");
-  };
-};
-function getFilteredHeaders(options) {
-  return Object.entries(HEADERS_MAP).filter(([key]) => options[key]).map(([key, defaultValue]) => {
-    const overrideValue = options[key];
-    return typeof overrideValue === "string" ? [defaultValue[0], overrideValue] : defaultValue;
-  });
-}
-function getCSPDirectives(contentSecurityPolicy, headerName) {
-  const callbacks = [];
-  const resultValues = [];
-  for (const [directive, value] of Object.entries(contentSecurityPolicy)) {
-    const valueArray = Array.isArray(value) ? value : [value];
-    valueArray.forEach((value2, i) => {
-      if (typeof value2 === "function") {
-        const index = i * 2 + 2 + resultValues.length;
-        callbacks.push((ctx, values) => {
-          values[index] = value2(ctx, directive);
-        });
-      }
-    });
-    resultValues.push(directive.replace(/[A-Z]+(?![a-z])|[A-Z]/g, (match2, offset) => offset ? "-" + match2.toLowerCase() : match2.toLowerCase()), ...valueArray.flatMap((value2) => [" ", value2]), "; ");
-  }
-  resultValues.pop();
-  return callbacks.length === 0 ? [void 0, resultValues.join("")] : [(ctx, headersToSet) => headersToSet.map((values) => {
-    if (values[0] === headerName) {
-      const clone2 = values[1].slice();
-      callbacks.forEach((cb) => {
-        cb(ctx, clone2);
-      });
-      return [values[0], clone2.join("")];
-    } else return values;
-  }), resultValues];
-}
-function getPermissionsPolicyDirectives(policy) {
-  return Object.entries(policy).map(([directive, value]) => {
-    const kebabDirective = camelToKebab(directive);
-    if (typeof value === "boolean") return `${kebabDirective}=${value ? "*" : "()"}`;
-    if (Array.isArray(value)) {
-      if (value.length === 0) return `${kebabDirective}=()`;
-      if (value.length === 1 && value[0] === "*") return `${kebabDirective}=*`;
-      if (value.length === 1 && value[0] === "none") return `${kebabDirective}=()`;
-      return `${kebabDirective}=(${value.map((item) => ["self", "src"].includes(item) ? item : `"${item}"`).join(" ")})`;
-    }
-    return "";
-  }).filter(Boolean).join(", ");
-}
-function camelToKebab(str2) {
-  return str2.replace(/([a-z\d])([A-Z])/g, "$1-$2").toLowerCase();
-}
-function getReportingEndpoints(reportingEndpoints = []) {
-  return reportingEndpoints.map((endpoint) => `${endpoint.name}="${endpoint.url}"`).join(", ");
-}
-function getReportToOptions(reportTo = []) {
-  return reportTo.map((option) => JSON.stringify(option)).join(", ");
-}
-function setHeaders(ctx, headersToSet, overwrite) {
-  headersToSet.forEach(([header, value]) => {
-    if (!overwrite && ctx.res.headers.has(header)) return;
-    ctx.res.headers.set(header, value);
-  });
-}
-
 // ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/external.js
 var external_exports = {};
 __export(external_exports, {
@@ -96669,6 +95166,3495 @@ var and = new Intl.ListFormat("tr-TR", { type: "conjunction" });
 // ../../packages/shared/src/file-check.ts
 var VBA_STORAGE = "_VBA_PROJECT".split("").join("\0");
 
+// ../../packages/shared/src/server-errors.ts
+var LANGS = ["en", "de", "fr", "es"];
+var TEXTS = {
+  '"%" ad\u0131m\u0131n\u0131 yapacak kimse bulunamad\u0131': [
+    'Nobody was found to do the step "{1}"',
+    "F\xFCr den Schritt \u201E{1}\u201C wurde niemand gefunden",
+    "Personne n'a \xE9t\xE9 trouv\xE9 pour l'\xE9tape \xAB {1} \xBB",
+    "No se encontr\xF3 a nadie para el paso \xAB{1}\xBB"
+  ],
+  '"%" alan\u0131 ge\xE7ersiz': [
+    'The field "{1}" is not valid',
+    "Das Feld \u201E{1}\u201C ist ung\xFCltig",
+    "Le champ \xAB {1} \xBB n'est pas valide",
+    "El campo \xAB{1}\xBB no es v\xE1lido"
+  ],
+  '"%" alan\u0131 personel kart\u0131ndan doldurulamaz: %': [
+    'The field "{1}" cannot be filled from the employee record: {2}',
+    "Das Feld \u201E{1}\u201C kann nicht aus der Personalakte gef\xFCllt werden: {2}",
+    "Le champ \xAB {1} \xBB ne peut pas \xEAtre rempli depuis la fiche salari\xE9 : {2}",
+    "El campo \xAB{1}\xBB no se puede rellenar desde la ficha: {2}"
+  ],
+  '"%" alan\u0131nda limit, listede olmayan bir t\xFCr i\xE7in girilmi\u015F': [
+    'The field "{1}" has a limit for a type that is not in the list',
+    "Im Feld \u201E{1}\u201C gibt es eine Grenze f\xFCr eine Art, die nicht in der Liste steht",
+    "Le champ \xAB {1} \xBB a une limite pour un type absent de la liste",
+    "El campo \xAB{1}\xBB tiene un l\xEDmite para un tipo que no est\xE1 en la lista"
+  ],
+  '"%" alan\u0131nda para birimleri ge\xE7ersiz': [
+    'The currencies in the field "{1}" are not valid',
+    "Die W\xE4hrungen im Feld \u201E{1}\u201C sind ung\xFCltig",
+    "Les devises du champ \xAB {1} \xBB ne sont pas valides",
+    "Las divisas del campo \xAB{1}\xBB no son v\xE1lidas"
+  ],
+  '"%" alan\u0131n\u0131 doldurun': [
+    'Fill in the field "{1}"',
+    "F\xFCllen Sie das Feld \u201E{1}\u201C aus",
+    "Renseignez le champ \xAB {1} \xBB",
+    "Rellene el campo \xAB{1}\xBB"
+  ],
+  '"%" alan\u0131n\u0131n ad\u0131 1\u2013100 karakter olmal\u0131': [
+    'The name of the field "{1}" must be 1\u2013100 characters',
+    "Der Name des Feldes \u201E{1}\u201C muss 1\u2013100 Zeichen lang sein",
+    "Le nom du champ \xAB {1} \xBB doit compter de 1 \xE0 100 caract\xE8res",
+    "El nombre del campo \xAB{1}\xBB debe tener de 1 a 100 caracteres"
+  ],
+  '"%" alan\u0131n\u0131n tipi ge\xE7ersiz': [
+    'The type of the field "{1}" is not valid',
+    "Der Typ des Feldes \u201E{1}\u201C ist ung\xFCltig",
+    "Le type du champ \xAB {1} \xBB n'est pas valide",
+    "El tipo del campo \xAB{1}\xBB no es v\xE1lido"
+  ],
+  '"%" bekleme d\xFC\u011F\xFCm\xFC i\xE7in ak\u0131\u015F\u0131n ilgili ki\u015Fisi yok': [
+    'The flow has no related person for the wait step "{1}"',
+    "F\xFCr den Warteschritt \u201E{1}\u201C hat der Ablauf keine betroffene Person",
+    "Le circuit n'a pas de personne concern\xE9e pour l'attente \xAB {1} \xBB",
+    "El flujo no tiene persona relacionada para la espera \xAB{1}\xBB"
+  ],
+  '"%" bekleme d\xFC\u011F\xFCm\xFC ya s\xFCre ya tarih i\xE7ermeli': [
+    'The wait step "{1}" needs either a duration or a date',
+    "Der Warteschritt \u201E{1}\u201C braucht eine Dauer oder ein Datum",
+    "L'attente \xAB {1} \xBB doit contenir une dur\xE9e ou une date",
+    "La espera \xAB{1}\xBB necesita una duraci\xF3n o una fecha"
+  ],
+  '"%" bekleme d\xFC\u011F\xFCm\xFCnde olay ge\xE7ersiz': [
+    'The event in the wait step "{1}" is not valid',
+    "Das Ereignis im Warteschritt \u201E{1}\u201C ist ung\xFCltig",
+    "L'\xE9v\xE8nement de l'attente \xAB {1} \xBB n'est pas valide",
+    "El evento de la espera \xAB{1}\xBB no es v\xE1lido"
+  ],
+  '"%" bekleme d\xFC\u011F\xFCm\xFCn\xFCn zaman\u0131 bo\u015F': [
+    'The time of the wait step "{1}" is empty',
+    "Der Zeitpunkt des Warteschritts \u201E{1}\u201C ist leer",
+    "L'\xE9ch\xE9ance de l'attente \xAB {1} \xBB est vide",
+    "El momento de la espera \xAB{1}\xBB est\xE1 vac\xEDo"
+  ],
+  '"%" bildirim d\xFC\u011F\xFCm\xFCnde 1 ile 10 aras\u0131 al\u0131c\u0131 se\xE7imi olmal\u0131': [
+    'The notification step "{1}" needs 1 to 10 recipient choices',
+    "Der Benachrichtigungsschritt \u201E{1}\u201C braucht 1 bis 10 Empf\xE4ngerangaben",
+    "La notification \xAB {1} \xBB doit avoir de 1 \xE0 10 choix de destinataires",
+    "La notificaci\xF3n \xAB{1}\xBB necesita de 1 a 10 destinatarios"
+  ],
+  '"%" bildirim d\xFC\u011F\xFCm\xFCnde al\u0131c\u0131 se\xE7ilmemi\u015F': [
+    'No recipient is chosen in the notification step "{1}"',
+    "Im Benachrichtigungsschritt \u201E{1}\u201C ist kein Empf\xE4nger gew\xE4hlt",
+    "Aucun destinataire n'est choisi dans la notification \xAB {1} \xBB",
+    "No hay destinatario en la notificaci\xF3n \xAB{1}\xBB"
+  ],
+  '"%" bildirim d\xFC\u011F\xFCm\xFCnde ba\u015Fl\u0131k 1\u201380, metin en \xE7ok 300 karakter olmal\u0131': [
+    'In the notification step "{1}" the title must be 1\u201380 and the text at most 300 characters',
+    "Im Benachrichtigungsschritt \u201E{1}\u201C darf der Titel 1\u201380 und der Text h\xF6chstens 300 Zeichen haben",
+    "Dans la notification \xAB {1} \xBB, le titre doit compter de 1 \xE0 80 caract\xE8res et le texte 300 au plus",
+    "En la notificaci\xF3n \xAB{1}\xBB el t\xEDtulo debe tener de 1 a 80 caracteres y el texto 300 como m\xE1ximo"
+  ],
+  '"%" bildirim d\xFC\u011F\xFCm\xFCnde kanal, \u015Fablon veya al\u0131c\u0131 eksik': [
+    'The notification step "{1}" is missing a channel, template or recipient',
+    "Im Benachrichtigungsschritt \u201E{1}\u201C fehlen Kanal, Vorlage oder Empf\xE4nger",
+    "Il manque le canal, le mod\xE8le ou le destinataire dans la notification \xAB {1} \xBB",
+    "Falta el canal, la plantilla o el destinatario en la notificaci\xF3n \xAB{1}\xBB"
+  ],
+  '"%" biti\u015F d\xFC\u011F\xFCm\xFCnde sonu\xE7 eksik': [
+    'The end step "{1}" has no outcome',
+    "Im Endschritt \u201E{1}\u201C fehlt das Ergebnis",
+    "L'\xE9tape de fin \xAB {1} \xBB n'a pas de r\xE9sultat",
+    "El paso final \xAB{1}\xBB no tiene resultado"
+  ],
+  '"%" disiplin okumas\u0131nda s\xFCre (ay) eksik': [
+    'The disciplinary read "{1}" is missing the period (months)',
+    "Beim Lesen der Disziplinareintr\xE4ge \u201E{1}\u201C fehlt der Zeitraum (Monate)",
+    "Il manque la p\xE9riode (mois) dans la lecture disciplinaire \xAB {1} \xBB",
+    "Falta el periodo (meses) en la lectura disciplinaria \xAB{1}\xBB"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFC i\xE7in webhook ad\u0131m\u0131n\u0131 kullan\u0131n': [
+    'Use the webhook step for the node "{1}"',
+    "Verwenden Sie f\xFCr \u201E{1}\u201C den Webhook-Schritt",
+    "Utilisez l'\xE9tape webhook pour \xAB {1} \xBB",
+    "Use el paso de webhook para \xAB{1}\xBB"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde 1 ile 10 aras\u0131 soru olmal\u0131': [
+    'The step "{1}" needs 1 to 10 questions',
+    "Der Schritt \u201E{1}\u201C braucht 1 bis 10 Fragen",
+    "L'\xE9tape \xAB {1} \xBB doit avoir de 1 \xE0 10 questions",
+    "El paso \xAB{1}\xBB necesita de 1 a 10 preguntas"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde ak\u0131\u015F\u0131n de\u011Fi\u015Ftiremeyece\u011Fi bir alan var': [
+    'The step "{1}" has a field the flow cannot change',
+    "Im Schritt \u201E{1}\u201C steht ein Feld, das der Ablauf nicht \xE4ndern kann",
+    "L'\xE9tape \xAB {1} \xBB contient un champ que le circuit ne peut pas modifier",
+    "El paso \xAB{1}\xBB tiene un campo que el flujo no puede cambiar"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde avans ayar\u0131 ge\xE7ersiz': [
+    'The advance setting in the step "{1}" is not valid',
+    "Die Vorschusseinstellung im Schritt \u201E{1}\u201C ist ung\xFCltig",
+    "Le r\xE9glage d'avance de l'\xE9tape \xAB {1} \xBB n'est pas valide",
+    "El ajuste de anticipo del paso \xAB{1}\xBB no es v\xE1lido"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde avans kayd\u0131 yaln\u0131zca onayl\u0131 biti\u015Fte, tutar\u0131yla a\xE7\u0131l\u0131r': [
+    'In the step "{1}" an advance record is opened only on an approved end, with its amount',
+    "Im Schritt \u201E{1}\u201C wird ein Vorschuss nur bei genehmigtem Ende mit Betrag angelegt",
+    "Dans l'\xE9tape \xAB {1} \xBB, l'avance n'est ouverte que sur une fin approuv\xE9e, avec son montant",
+    "En el paso \xAB{1}\xBB el anticipo solo se abre en un final aprobado, con su importe"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde ayn\u0131 soru iki kez var': [
+    'The step "{1}" has the same question twice',
+    "Im Schritt \u201E{1}\u201C steht dieselbe Frage zweimal",
+    "L'\xE9tape \xAB {1} \xBB contient deux fois la m\xEAme question",
+    "El paso \xAB{1}\xBB tiene la misma pregunta dos veces"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde ba\u015Fl\u0131k 1\u2013120, metin 1\u20134000 karakter olmal\u0131': [
+    'In the step "{1}" the title must be 1\u2013120 and the text 1\u20134000 characters',
+    "Im Schritt \u201E{1}\u201C darf der Titel 1\u2013120 und der Text 1\u20134000 Zeichen haben",
+    "Dans l'\xE9tape \xAB {1} \xBB, le titre doit compter de 1 \xE0 120 caract\xE8res et le texte de 1 \xE0 4000",
+    "En el paso \xAB{1}\xBB el t\xEDtulo debe tener de 1 a 120 caracteres y el texto de 1 a 4000"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde ba\u015Fl\u0131k 1\u201380, a\xE7\u0131klama en \xE7ok 300 karakter olmal\u0131': [
+    'In the step "{1}" the title must be 1\u201380 and the description at most 300 characters',
+    "Im Schritt \u201E{1}\u201C darf der Titel 1\u201380 und die Beschreibung h\xF6chstens 300 Zeichen haben",
+    "Dans l'\xE9tape \xAB {1} \xBB, le titre doit compter de 1 \xE0 80 caract\xE8res et la description 300 au plus",
+    "En el paso \xAB{1}\xBB el t\xEDtulo debe tener de 1 a 80 caracteres y la descripci\xF3n 300 como m\xE1ximo"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde de\u011Fi\u015Ftirilecek alan\u0131 se\xE7in': [
+    'Choose the field to change in the step "{1}"',
+    "W\xE4hlen Sie im Schritt \u201E{1}\u201C das zu \xE4ndernde Feld",
+    "Choisissez le champ \xE0 modifier dans l'\xE9tape \xAB {1} \xBB",
+    "Elija el campo que se cambia en el paso \xAB{1}\xBB"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde durum ge\xE7ersiz': [
+    'The status in the step "{1}" is not valid',
+    "Der Status im Schritt \u201E{1}\u201C ist ung\xFCltig",
+    "Le statut de l'\xE9tape \xAB {1} \xBB n'est pas valide",
+    "El estado del paso \xAB{1}\xBB no es v\xE1lido"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde eksik ya da ge\xE7ersiz bir soru var': [
+    'The step "{1}" has a missing or invalid question',
+    "Im Schritt \u201E{1}\u201C fehlt eine Frage oder sie ist ung\xFCltig",
+    "L'\xE9tape \xAB {1} \xBB contient une question manquante ou non valide",
+    "El paso \xAB{1}\xBB tiene una pregunta incompleta o no v\xE1lida"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde g\xF6nderilecek 1\u201320 bilgi se\xE7in': [
+    'Choose 1\u201320 items to send in the step "{1}"',
+    "W\xE4hlen Sie im Schritt \u201E{1}\u201C 1\u201320 zu sendende Angaben",
+    "Choisissez de 1 \xE0 20 informations \xE0 envoyer dans l'\xE9tape \xAB {1} \xBB",
+    "Elija de 1 a 20 datos que enviar en el paso \xAB{1}\xBB"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde g\xF6nderilecek adresi se\xE7in': [
+    'Choose the address to send to in the step "{1}"',
+    "W\xE4hlen Sie im Schritt \u201E{1}\u201C die Zieladresse",
+    "Choisissez l'adresse d'envoi dans l'\xE9tape \xAB {1} \xBB",
+    "Elija la direcci\xF3n de env\xEDo en el paso \xAB{1}\xBB"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde g\xF6nderilemeyecek bir bilgi var': [
+    'The step "{1}" includes information that cannot be sent',
+    "Im Schritt \u201E{1}\u201C steht eine Angabe, die nicht gesendet werden kann",
+    "L'\xE9tape \xAB {1} \xBB contient une information qui ne peut pas \xEAtre envoy\xE9e",
+    "El paso \xAB{1}\xBB incluye un dato que no se puede enviar"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde hesaplanacak de\u011Fer yok': [
+    'The step "{1}" has nothing to calculate',
+    "Im Schritt \u201E{1}\u201C gibt es keinen zu berechnenden Wert",
+    "L'\xE9tape \xAB {1} \xBB n'a aucune valeur \xE0 calculer",
+    "El paso \xAB{1}\xBB no tiene ning\xFAn valor que calcular"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde kimin yapaca\u011F\u0131n\u0131 se\xE7in': [
+    'Choose who will do the step "{1}"',
+    "W\xE4hlen Sie, wer den Schritt \u201E{1}\u201C erledigt",
+    "Choisissez qui r\xE9alise l'\xE9tape \xAB {1} \xBB",
+    "Elija qui\xE9n har\xE1 el paso \xAB{1}\xBB"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde maa\u015F de\u011Feri kullan\u0131lamaz': [
+    'A salary value cannot be used in the step "{1}"',
+    "Im Schritt \u201E{1}\u201C kann kein Gehaltswert verwendet werden",
+    "Une valeur de salaire ne peut pas \xEAtre utilis\xE9e dans l'\xE9tape \xAB {1} \xBB",
+    "No se puede usar un valor salarial en el paso \xAB{1}\xBB"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde maa\u015F de\u011Feri oldu\u011Fu gibi kullan\u0131lamaz, yaln\u0131zca hesapta kullan\u0131l\u0131r': [
+    'In the step "{1}" a salary value cannot be used as it is, only inside a calculation',
+    "Im Schritt \u201E{1}\u201C darf ein Gehaltswert nicht direkt, sondern nur in einer Berechnung verwendet werden",
+    "Dans l'\xE9tape \xAB {1} \xBB, une valeur de salaire ne s'utilise que dans un calcul",
+    "En el paso \xAB{1}\xBB un valor salarial solo puede usarse dentro de un c\xE1lculo"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde okunamayan alan: %': [
+    'Unreadable field in the step "{1}": {2}',
+    "Nicht lesbares Feld im Schritt \u201E{1}\u201C: {2}",
+    "Champ illisible dans l'\xE9tape \xAB {1} \xBB : {2}",
+    "Campo no legible en el paso \xAB{1}\xBB: {2}"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde pozisyon ya da y\xF6netici se\xE7ilmemi\u015F': [
+    'No position or manager is chosen in the step "{1}"',
+    "Im Schritt \u201E{1}\u201C ist weder Stelle noch F\xFChrungskraft gew\xE4hlt",
+    "Aucun poste ni responsable n'est choisi dans l'\xE9tape \xAB {1} \xBB",
+    "No se eligi\xF3 puesto ni responsable en el paso \xAB{1}\xBB"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde seyahat avans\u0131 d\xF6n\xFC\u015F tarihiyle a\xE7\u0131l\u0131r': [
+    'In the step "{1}" a travel advance is opened with its return date',
+    "Im Schritt \u201E{1}\u201C wird ein Reisevorschuss mit R\xFCckkehrdatum angelegt",
+    "Dans l'\xE9tape \xAB {1} \xBB, l'avance de voyage s'ouvre avec la date de retour",
+    "En el paso \xAB{1}\xBB el anticipo de viaje se abre con la fecha de regreso"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde sonu\xE7 filtresi ge\xE7ersiz': [
+    'The result filter in the step "{1}" is not valid',
+    "Der Ergebnisfilter im Schritt \u201E{1}\u201C ist ung\xFCltig",
+    "Le filtre de r\xE9sultat de l'\xE9tape \xAB {1} \xBB n'est pas valide",
+    "El filtro de resultado del paso \xAB{1}\xBB no es v\xE1lido"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde unvan 1\u2013100 karakter olmal\u0131': [
+    'The job title in the step "{1}" must be 1\u2013100 characters',
+    "Die Berufsbezeichnung im Schritt \u201E{1}\u201C muss 1\u2013100 Zeichen lang sein",
+    "L'intitul\xE9 dans l'\xE9tape \xAB {1} \xBB doit compter de 1 \xE0 100 caract\xE8res",
+    "El cargo del paso \xAB{1}\xBB debe tener de 1 a 100 caracteres"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde \xE7al\u0131\u015Fma \u015Fekli ge\xE7ersiz': [
+    'The work mode in the step "{1}" is not valid',
+    "Das Arbeitsmodell im Schritt \u201E{1}\u201C ist ung\xFCltig",
+    "Le mode de travail de l'\xE9tape \xAB {1} \xBB n'est pas valide",
+    "La modalidad de trabajo del paso \xAB{1}\xBB no es v\xE1lida"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnde \xE7a\u011Fr\u0131lacak ak\u0131\u015F\u0131 se\xE7in': [
+    'Choose the flow to call in the step "{1}"',
+    "W\xE4hlen Sie im Schritt \u201E{1}\u201C den aufzurufenden Ablauf",
+    "Choisissez le circuit \xE0 appeler dans l'\xE9tape \xAB {1} \xBB",
+    "Elija el flujo que se llama en el paso \xAB{1}\xBB"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCndeki {%} belgeye yaz\u0131lamaz': [
+    '{{2}} in the step "{1}" cannot be written into the document',
+    "{{2}} im Schritt \u201E{1}\u201C kann nicht ins Dokument geschrieben werden",
+    "{{2}} de l'\xE9tape \xAB {1} \xBB ne peut pas \xEAtre \xE9crit dans le document",
+    "{{2}} del paso \xAB{1}\xBB no se puede escribir en el documento"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCnden sonra gelecek d\xFC\u011F\xFCm yok': [
+    'There is no step after "{1}"',
+    "Nach \u201E{1}\u201C folgt kein Schritt",
+    "Aucune \xE9tape ne suit \xAB {1} \xBB",
+    "No hay ning\xFAn paso despu\xE9s de \xAB{1}\xBB"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCne s\xFCre girin (1\u20132160 saat)': [
+    'Enter a duration for the step "{1}" (1\u20132160 hours)',
+    "Geben Sie f\xFCr \u201E{1}\u201C eine Dauer ein (1\u20132160 Stunden)",
+    "Saisissez une dur\xE9e pour \xAB {1} \xBB (1 \xE0 2160 heures)",
+    "Indique un plazo para \xAB{1}\xBB (1\u20132160 horas)"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCn\xFCn "de\u011Filse" dal\u0131 olmayan bir d\xFC\u011F\xFCme gidiyor': [
+    'The "otherwise" branch of "{1}" leads to a step that does not exist',
+    "Der \u201ESonst\u201C-Zweig von \u201E{1}\u201C f\xFChrt zu einem nicht vorhandenen Schritt",
+    "La branche \xAB sinon \xBB de \xAB {1} \xBB m\xE8ne \xE0 une \xE9tape inexistante",
+    "La rama \xABsi no\xBB de \xAB{1}\xBB lleva a un paso inexistente"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCn\xFCn bir dal\u0131 olmayan bir d\xFC\u011F\xFCme gidiyor': [
+    'A branch of "{1}" leads to a step that does not exist',
+    "Ein Zweig von \u201E{1}\u201C f\xFChrt zu einem nicht vorhandenen Schritt",
+    "Une branche de \xAB {1} \xBB m\xE8ne \xE0 une \xE9tape inexistante",
+    "Una rama de \xAB{1}\xBB lleva a un paso inexistente"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCn\xFCn tipi bilinmiyor': [
+    'The type of the step "{1}" is unknown',
+    "Der Typ des Schritts \u201E{1}\u201C ist unbekannt",
+    "Le type de l'\xE9tape \xAB {1} \xBB est inconnu",
+    "El tipo del paso \xAB{1}\xBB es desconocido"
+  ],
+  '"%" d\xFC\u011F\xFCm\xFCn\xFCn tipi bilinmiyor: %': [
+    'The type of the step "{1}" is unknown: {2}',
+    "Der Typ des Schritts \u201E{1}\u201C ist unbekannt: {2}",
+    "Le type de l'\xE9tape \xAB {1} \xBB est inconnu : {2}",
+    "El tipo del paso \xAB{1}\xBB es desconocido: {2}"
+  ],
+  '"%" izin okumas\u0131nda saat de\u011Fi\u015Fkeni eksik': [
+    'The leave read "{1}" is missing the hours variable',
+    "Beim Lesen des Urlaubs \u201E{1}\u201C fehlt die Stundenvariable",
+    "Il manque la variable d'heures dans la lecture de cong\xE9 \xAB {1} \xBB",
+    "Falta la variable de horas en la lectura de permisos \xAB{1}\xBB"
+  ],
+  '"%" izin okumas\u0131nda tarih aral\u0131\u011F\u0131 veya g\xFCn de\u011Fi\u015Fkeni eksik': [
+    'The leave read "{1}" is missing the date range or day variable',
+    "Beim Lesen des Urlaubs \u201E{1}\u201C fehlt der Zeitraum oder die Tagesvariable",
+    "Il manque la p\xE9riode ou la variable de jours dans la lecture de cong\xE9 \xAB {1} \xBB",
+    "Falta el intervalo o la variable de d\xEDas en la lectura de permisos \xAB{1}\xBB"
+  ],
+  '"%" ko\u015Ful d\xFC\u011F\xFCm\xFCnde dal yok': [
+    'The condition step "{1}" has no branch',
+    "Der Bedingungsschritt \u201E{1}\u201C hat keinen Zweig",
+    "La condition \xAB {1} \xBB n'a aucune branche",
+    "La condici\xF3n \xAB{1}\xBB no tiene ramas"
+  ],
+  '"%" ko\u015Ful d\xFC\u011F\xFCm\xFCnde uyan dal yok': [
+    'No branch of the condition "{1}" matches',
+    "In der Bedingung \u201E{1}\u201C passt kein Zweig",
+    "Aucune branche de la condition \xAB {1} \xBB ne correspond",
+    "Ninguna rama de la condici\xF3n \xAB{1}\xBB coincide"
+  ],
+  '"%" kural d\xFC\u011F\xFCm\xFCnde 1 ile 30 aras\u0131 kural olmal\u0131': [
+    'The rule step "{1}" needs 1 to 30 rules',
+    "Der Regelschritt \u201E{1}\u201C braucht 1 bis 30 Regeln",
+    "L'\xE9tape de r\xE8gles \xAB {1} \xBB doit avoir de 1 \xE0 30 r\xE8gles",
+    "El paso de reglas \xAB{1}\xBB necesita de 1 a 30 reglas"
+  ],
+  '"%" kural d\xFC\u011F\xFCm\xFCnde ayn\u0131 kural kodu iki kez kullan\u0131lm\u0131\u015F': [
+    'The rule step "{1}" uses the same rule code twice',
+    "Im Regelschritt \u201E{1}\u201C wird derselbe Regelcode zweimal verwendet",
+    "L'\xE9tape de r\xE8gles \xAB {1} \xBB utilise deux fois le m\xEAme code",
+    "El paso de reglas \xAB{1}\xBB usa dos veces el mismo c\xF3digo"
+  ],
+  '"%" kural d\xFC\u011F\xFCm\xFCnde istisna bekleme s\xFCresi 1\u2013720 saat olmal\u0131': [
+    'In the rule step "{1}" the exception waiting time must be 1\u2013720 hours',
+    "Im Regelschritt \u201E{1}\u201C muss die Wartezeit f\xFCr Ausnahmen 1\u2013720 Stunden betragen",
+    "Dans l'\xE9tape \xAB {1} \xBB, le d\xE9lai de d\xE9rogation doit \xEAtre de 1 \xE0 720 heures",
+    "En el paso de reglas \xAB{1}\xBB el plazo de excepci\xF3n debe ser de 1 a 720 horas"
+  ],
+  '"%" kural d\xFC\u011F\xFCm\xFCnde kodu, ad\u0131 ya da ko\u015Fulu eksik bir kural var': [
+    'The rule step "{1}" has a rule with no code, name or condition',
+    "Im Regelschritt \u201E{1}\u201C fehlt bei einer Regel Code, Name oder Bedingung",
+    "L'\xE9tape de r\xE8gles \xAB {1} \xBB contient une r\xE8gle sans code, nom ou condition",
+    "El paso de reglas \xAB{1}\xBB tiene una regla sin c\xF3digo, nombre o condici\xF3n"
+  ],
+  '"%" kural d\xFC\u011F\xFCm\xFCn\xFCn bir dal\u0131 olmayan bir d\xFC\u011F\xFCme gidiyor': [
+    'A branch of the rule step "{1}" leads to a step that does not exist',
+    "Ein Zweig des Regelschritts \u201E{1}\u201C f\xFChrt zu einem nicht vorhandenen Schritt",
+    "Une branche de l'\xE9tape de r\xE8gles \xAB {1} \xBB m\xE8ne \xE0 une \xE9tape inexistante",
+    "Una rama del paso de reglas \xAB{1}\xBB lleva a un paso inexistente"
+  ],
+  '"%" liste alan\u0131nda 1\u201350 se\xE7enek olmal\u0131': [
+    'The list field "{1}" needs 1\u201350 options',
+    "Das Listenfeld \u201E{1}\u201C braucht 1\u201350 Optionen",
+    "Le champ liste \xAB {1} \xBB doit avoir de 1 \xE0 50 options",
+    "El campo de lista \xAB{1}\xBB necesita de 1 a 50 opciones"
+  ],
+  '"%" onay d\xFC\u011F\xFCm\xFCnde "biri yeter / hepsi" se\xE7imi ge\xE7ersiz': [
+    'The "one is enough / all" choice in the approval "{1}" is not valid',
+    "Die Auswahl \u201Eeine Person gen\xFCgt / alle\u201C in der Genehmigung \u201E{1}\u201C ist ung\xFCltig",
+    "Le choix \xAB un suffit / tous \xBB de la validation \xAB {1} \xBB n'est pas valide",
+    "La opci\xF3n \xABbasta uno / todos\xBB de la aprobaci\xF3n \xAB{1}\xBB no es v\xE1lida"
+  ],
+  '"%" onay d\xFC\u011F\xFCm\xFCnde 1 ile 10 aras\u0131 onaylay\u0131c\u0131 se\xE7imi olmal\u0131': [
+    'The approval step "{1}" needs 1 to 10 approver choices',
+    "Der Genehmigungsschritt \u201E{1}\u201C braucht 1 bis 10 Angaben zu Genehmigenden",
+    "La validation \xAB {1} \xBB doit avoir de 1 \xE0 10 choix de valideurs",
+    "La aprobaci\xF3n \xAB{1}\xBB necesita de 1 a 10 aprobadores"
+  ],
+  '"%" onay d\xFC\u011F\xFCm\xFCnde hat\u0131rlatma aral\u0131\u011F\u0131 1\u2013720 saat olmal\u0131': [
+    'In the approval "{1}" the reminder interval must be 1\u2013720 hours',
+    "In der Genehmigung \u201E{1}\u201C muss das Erinnerungsintervall 1\u2013720 Stunden betragen",
+    "Dans la validation \xAB {1} \xBB, l'intervalle de rappel doit \xEAtre de 1 \xE0 720 heures",
+    "En la aprobaci\xF3n \xAB{1}\xBB el intervalo de recordatorio debe ser de 1 a 720 horas"
+  ],
+  '"%" onay d\xFC\u011F\xFCm\xFCnde onaylay\u0131c\u0131 bulunamad\u0131': [
+    'No approver was found in the approval "{1}"',
+    "F\xFCr die Genehmigung \u201E{1}\u201C wurde niemand gefunden",
+    "Aucun valideur trouv\xE9 pour la validation \xAB {1} \xBB",
+    "No se encontr\xF3 aprobador en la aprobaci\xF3n \xAB{1}\xBB"
+  ],
+  '"%" onay d\xFC\u011F\xFCm\xFCnde onaylay\u0131c\u0131 t\xFCr\xFC ge\xE7ersiz': [
+    'The approver type in the approval "{1}" is not valid',
+    "Die Art der Genehmigenden in \u201E{1}\u201C ist ung\xFCltig",
+    "Le type de valideur de la validation \xAB {1} \xBB n'est pas valide",
+    "El tipo de aprobador de la aprobaci\xF3n \xAB{1}\xBB no es v\xE1lido"
+  ],
+  '"%" onay d\xFC\u011F\xFCm\xFCnde rol, pozisyon veya ki\u015Fi se\xE7ilmemi\u015F': [
+    'No role, position or person is chosen in the approval "{1}"',
+    "In der Genehmigung \u201E{1}\u201C ist weder Rolle, Stelle noch Person gew\xE4hlt",
+    "Aucun r\xF4le, poste ou personne n'est choisi dans la validation \xAB {1} \xBB",
+    "No se eligi\xF3 rol, puesto ni persona en la aprobaci\xF3n \xAB{1}\xBB"
+  ],
+  '"%" onay d\xFC\u011F\xFCm\xFCnde s\xFCre a\u015F\u0131m\u0131 davran\u0131\u015F\u0131 ge\xE7ersiz': [
+    'The overdue behaviour in the approval "{1}" is not valid',
+    "Das Verhalten bei Fristablauf in \u201E{1}\u201C ist ung\xFCltig",
+    "Le comportement en cas de d\xE9passement de \xAB {1} \xBB n'est pas valide",
+    "La acci\xF3n al vencer el plazo en \xAB{1}\xBB no es v\xE1lida"
+  ],
+  '"%" onay d\xFC\u011F\xFCm\xFCnde s\xFCre a\u015F\u0131m\u0131 davran\u0131\u015F\u0131 i\xE7in \xF6nce s\xFCre girilmeli': [
+    'In the approval "{1}" enter a duration before setting the overdue behaviour',
+    "Geben Sie in \u201E{1}\u201C zuerst eine Frist an, bevor Sie das Verhalten bei Fristablauf festlegen",
+    "Dans \xAB {1} \xBB, saisissez d'abord un d\xE9lai avant de d\xE9finir le d\xE9passement",
+    "En \xAB{1}\xBB indique primero un plazo antes de definir la acci\xF3n al vencer"
+  ],
+  '"%" onay d\xFC\u011F\xFCm\xFCnde s\xFCre dolunca sorulacak rol se\xE7ilmemi\u015F': [
+    'No role to ask after the deadline is chosen in the approval "{1}"',
+    "In \u201E{1}\u201C ist keine Rolle gew\xE4hlt, die nach Fristablauf gefragt wird",
+    "Aucun r\xF4le \xE0 solliciter apr\xE8s le d\xE9lai n'est choisi dans \xAB {1} \xBB",
+    "No se eligi\xF3 el rol a consultar tras el plazo en \xAB{1}\xBB"
+  ],
+  '"%" onay d\xFC\u011F\xFCm\xFCn\xFCn onay ya da ret dal\u0131 olmayan bir d\xFC\u011F\xFCme gidiyor': [
+    'The approve or reject branch of "{1}" leads to a step that does not exist',
+    "Der Zweig f\xFCr Genehmigung oder Ablehnung von \u201E{1}\u201C f\xFChrt zu einem nicht vorhandenen Schritt",
+    "La branche d'accord ou de refus de \xAB {1} \xBB m\xE8ne \xE0 une \xE9tape inexistante",
+    "La rama de aprobaci\xF3n o rechazo de \xAB{1}\xBB lleva a un paso inexistente"
+  ],
+  '"%" onay d\xFC\u011F\xFCm\xFCn\xFCn s\xFCresi ge\xE7ersiz (1\u20132160 saat, i\u015F saati ya da takvim saati)': [
+    'The duration of the approval "{1}" is not valid (1\u20132160 hours, working or calendar hours)',
+    "Die Frist der Genehmigung \u201E{1}\u201C ist ung\xFCltig (1\u20132160 Stunden, Arbeits- oder Kalenderstunden)",
+    "Le d\xE9lai de la validation \xAB {1} \xBB n'est pas valide (1 \xE0 2160 heures ouvr\xE9es ou calendaires)",
+    "El plazo de la aprobaci\xF3n \xAB{1}\xBB no es v\xE1lido (1\u20132160 horas laborables o naturales)"
+  ],
+  '"%" veri okuma d\xFC\u011F\xFCm\xFCnde alan yok': [
+    'The data read step "{1}" has no field',
+    "Im Datenleseschritt \u201E{1}\u201C fehlt das Feld",
+    "La lecture de donn\xE9es \xAB {1} \xBB n'a aucun champ",
+    "La lectura de datos \xAB{1}\xBB no tiene campos"
+  ],
+  "%: % i\xE7in bu tarihin kuru bulunamad\u0131": [
+    "{1}: no exchange rate found for {2} on this date",
+    "{1}: F\xFCr {2} wurde zu diesem Datum kein Kurs gefunden",
+    "{1} : aucun taux trouv\xE9 pour {2} \xE0 cette date",
+    "{1}: no hay tipo de cambio de {2} para esa fecha"
+  ],
+  "%: % tarihinden sonra olamaz": [
+    "{1}: cannot be after {2}",
+    "{1}: darf nicht nach dem {2} liegen",
+    "{1} : ne peut pas \xEAtre apr\xE8s le {2}",
+    "{1}: no puede ser posterior a {2}"
+  ],
+  "%: % tarihinden \xF6nce olamaz": [
+    "{1}: cannot be before {2}",
+    "{1}: darf nicht vor dem {2} liegen",
+    "{1} : ne peut pas \xEAtre avant le {2}",
+    "{1}: no puede ser anterior a {2}"
+  ],
+  "%: 1 ile 20 aras\u0131 sat\u0131r olmal\u0131": [
+    "{1}: there must be 1 to 20 lines",
+    "{1}: 1 bis 20 Zeilen erforderlich",
+    "{1} : il faut de 1 \xE0 20 lignes",
+    "{1}: debe haber de 1 a 20 l\xEDneas"
+  ],
+  "%: KDV tutar\u0131 ge\xE7ersiz": [
+    "{1}: the VAT amount is not valid",
+    "{1}: Der MwSt.-Betrag ist ung\xFCltig",
+    "{1} : le montant de TVA n'est pas valide",
+    "{1}: el importe de IVA no es v\xE1lido"
+  ],
+  "%: ayn\u0131 dosya iki sat\u0131rda kullan\u0131lamaz": [
+    "{1}: the same file cannot be used on two lines",
+    "{1}: Dieselbe Datei kann nicht in zwei Zeilen verwendet werden",
+    "{1} : le m\xEAme fichier ne peut pas servir sur deux lignes",
+    "{1}: no puede usarse el mismo archivo en dos l\xEDneas"
+  ],
+  "%: dosya bulunamad\u0131, yeniden y\xFCkleyin": [
+    "{1}: file not found, upload it again",
+    "{1}: Datei nicht gefunden, bitte erneut hochladen",
+    "{1} : fichier introuvable, t\xE9l\xE9versez-le de nouveau",
+    "{1}: archivo no encontrado, s\xFAbalo de nuevo"
+  ],
+  "%: en az % olabilir": [
+    "{1}: must be at least {2}",
+    "{1}: mindestens {2}",
+    "{1} : au moins {2}",
+    "{1}: como m\xEDnimo {2}"
+  ],
+  "%: en \xE7ok % olabilir": [
+    "{1}: must be at most {2}",
+    "{1}: h\xF6chstens {2}",
+    "{1} : {2} au plus",
+    "{1}: como m\xE1ximo {2}"
+  ],
+  "%: fi\u015F ya da fatura ekleyin": [
+    "{1}: attach a receipt or invoice",
+    "{1}: F\xFCgen Sie einen Beleg oder eine Rechnung bei",
+    "{1} : joignez un re\xE7u ou une facture",
+    "{1}: adjunte un recibo o factura"
+  ],
+  "%: ki\u015Fi bulunamad\u0131": [
+    "{1}: person not found",
+    "{1}: Person nicht gefunden",
+    "{1} : personne introuvable",
+    "{1}: persona no encontrada"
+  ],
+  "%: listede olmayan bir se\xE7enek": [
+    "{1}: not one of the listed options",
+    "{1}: Diese Option steht nicht in der Liste",
+    "{1} : option absente de la liste",
+    "{1}: opci\xF3n que no est\xE1 en la lista"
+  ],
+  "%: metin ge\xE7ersiz ya da \xE7ok uzun": [
+    "{1}: the text is not valid or too long",
+    "{1}: Der Text ist ung\xFCltig oder zu lang",
+    "{1} : texte non valide ou trop long",
+    "{1}: texto no v\xE1lido o demasiado largo"
+  ],
+  "%: not en fazla 200 karakter olabilir": [
+    "{1}: the note can be at most 200 characters",
+    "{1}: Die Notiz darf h\xF6chstens 200 Zeichen lang sein",
+    "{1} : la note ne peut pas d\xE9passer 200 caract\xE8res",
+    "{1}: la nota puede tener 200 caracteres como m\xE1ximo"
+  ],
+  "%: onaylaman\u0131z gerekir": [
+    "{1}: you must confirm this",
+    "{1}: Sie m\xFCssen dies best\xE4tigen",
+    "{1} : vous devez confirmer",
+    "{1}: debe confirmarlo"
+  ],
+  "%: para birimi ge\xE7ersiz": [
+    "{1}: the currency is not valid",
+    "{1}: Die W\xE4hrung ist ung\xFCltig",
+    "{1} : devise non valide",
+    "{1}: la divisa no es v\xE1lida"
+  ],
+  "%: say\u0131 ge\xE7ersiz": [
+    "{1}: not a valid number",
+    "{1}: ung\xFCltige Zahl",
+    "{1} : nombre non valide",
+    "{1}: n\xFAmero no v\xE1lido"
+  ],
+  "%: tarih ge\xE7ersiz": [
+    "{1}: not a valid date",
+    "{1}: ung\xFCltiges Datum",
+    "{1} : date non valide",
+    "{1}: fecha no v\xE1lida"
+  ],
+  "%: tutar ge\xE7ersiz": [
+    "{1}: not a valid amount",
+    "{1}: ung\xFCltiger Betrag",
+    "{1} : montant non valide",
+    "{1}: importe no v\xE1lido"
+  ],
+  "%: t\xFCr se\xE7in": [
+    "{1}: choose a type",
+    "{1}: W\xE4hlen Sie eine Art",
+    "{1} : choisissez un type",
+    "{1}: elija un tipo"
+  ],
+  "%: zorunlu alan": [
+    "{1}: required field",
+    "{1}: Pflichtfeld",
+    "{1} : champ obligatoire",
+    "{1}: campo obligatorio"
+  ],
+  "Aboneli\u011Fi olan firmaya \xF6rnek veri y\xFCklenmez": [
+    "Sample data cannot be loaded into a company with a subscription",
+    "Beispieldaten k\xF6nnen nicht in eine Firma mit Abonnement geladen werden",
+    "Les donn\xE9es d'exemple ne se chargent pas dans une entreprise abonn\xE9e",
+    "No se cargan datos de ejemplo en una empresa con suscripci\xF3n"
+  ],
+  "Acil durum ki\u015Fisinin ad\u0131, yak\u0131nl\u0131\u011F\u0131 ve telefonu birlikte girilir.": [
+    "Enter the emergency contact's name, relationship and phone together.",
+    "Name, Beziehung und Telefon des Notfallkontakts geh\xF6ren zusammen.",
+    "Saisissez ensemble le nom, le lien et le t\xE9l\xE9phone du contact d'urgence.",
+    "Indique a la vez nombre, parentesco y tel\xE9fono del contacto de emergencia."
+  ],
+  'Adres "https://alanadi.com/..." bi\xE7iminde olmal\u0131; ad 1\u201360 karakter': [
+    'The address must look like "https://domain.com/..."; the name 1\u201360 characters',
+    "Die Adresse muss die Form \u201Ehttps://domain.com/...\u201C haben; Name 1\u201360 Zeichen",
+    "L'adresse doit avoir la forme \xAB https://domaine.com/... \xBB ; nom de 1 \xE0 60 caract\xE8res",
+    "La direcci\xF3n debe ser \xABhttps://dominio.com/...\xBB; nombre de 1 a 60 caracteres"
+  ],
+  "Ak\u0131\u015F bekleme olmadan 100 ad\u0131m\u0131 a\u015Ft\u0131": [
+    "The flow passed 100 steps without waiting",
+    "Der Ablauf hat ohne Warten 100 Schritte \xFCberschritten",
+    "Le circuit a d\xE9pass\xE9 100 \xE9tapes sans attente",
+    "El flujo super\xF3 100 pasos sin esperar"
+  ],
+  "Ak\u0131\u015F en fazla 200 d\xFC\u011F\xFCm i\xE7erebilir": [
+    "A flow can have at most 200 steps",
+    "Ein Ablauf kann h\xF6chstens 200 Schritte haben",
+    "Un circuit peut compter 200 \xE9tapes au plus",
+    "Un flujo puede tener 200 pasos como m\xE1ximo"
+  ],
+  'Ak\u0131\u015Fta "%" d\xFC\u011F\xFCm\xFC yok': [
+    'The flow has no step "{1}"',
+    "Der Ablauf hat keinen Schritt \u201E{1}\u201C",
+    "Le circuit n'a pas d'\xE9tape \xAB {1} \xBB",
+    "El flujo no tiene el paso \xAB{1}\xBB"
+  ],
+  "Ak\u0131\u015Fta d\xFC\u011F\xFCm yok": [
+    "The flow has no steps",
+    "Der Ablauf hat keine Schritte",
+    "Le circuit n'a aucune \xE9tape",
+    "El flujo no tiene pasos"
+  ],
+  "Ak\u0131\u015Ftaki webhook adresi silinmi\u015F; yeniden se\xE7in": [
+    "A webhook address in the flow was deleted; choose it again",
+    "Eine Webhook-Adresse im Ablauf wurde gel\xF6scht; bitte neu w\xE4hlen",
+    "Une adresse webhook du circuit a \xE9t\xE9 supprim\xE9e ; choisissez-la de nouveau",
+    "Se borr\xF3 una direcci\xF3n de webhook del flujo; vuelva a elegirla"
+  ],
+  "Ak\u0131\u015F\u0131n ba\u011Fl\u0131 oldu\u011Fu y\xF6netmeli\u011Fin yay\u0131nda s\xFCr\xFCm\xFC yok": [
+    "The policy linked to the flow has no published version",
+    "Die mit dem Ablauf verkn\xFCpfte Richtlinie hat keine ver\xF6ffentlichte Version",
+    "Le r\xE8glement li\xE9 au circuit n'a pas de version publi\xE9e",
+    "El reglamento vinculado al flujo no tiene versi\xF3n publicada"
+  ],
+  "Ak\u0131\u015F\u0131n ba\u015Flama \u015Fekli ge\xE7ersiz": [
+    "The way the flow starts is not valid",
+    "Die Startart des Ablaufs ist ung\xFCltig",
+    "Le mode de d\xE9marrage du circuit n'est pas valide",
+    "La forma de inicio del flujo no es v\xE1lida"
+  ],
+  "Ak\u0131\u015F\u0131n yay\u0131nda bir s\xFCr\xFCm\xFC yok": [
+    "The flow has no published version",
+    "Der Ablauf hat keine ver\xF6ffentlichte Version",
+    "Le circuit n'a pas de version publi\xE9e",
+    "El flujo no tiene versi\xF3n publicada"
+  ],
+  "Ak\u0131\u015F\u0131n \xE7al\u0131\u015Fan\u0131 yok, belge eklenemez": [
+    "The flow has no employee, no document can be added",
+    "Der Ablauf hat keine Person, es kann kein Dokument hinzugef\xFCgt werden",
+    "Le circuit n'a pas de salari\xE9, aucun document ne peut \xEAtre ajout\xE9",
+    "El flujo no tiene empleado, no se puede a\xF1adir el documento"
+  ],
+  "Ak\u0131\u015F\u0131n \xE7al\u0131\u015Fan\u0131 yok, veri okunamaz": [
+    "The flow has no employee, no data can be read",
+    "Der Ablauf hat keine Person, es k\xF6nnen keine Daten gelesen werden",
+    "Le circuit n'a pas de salari\xE9, aucune donn\xE9e ne peut \xEAtre lue",
+    "El flujo no tiene empleado, no se pueden leer datos"
+  ],
+  "Alt ak\u0131\u015Flar en \xE7ok \xFC\xE7 kat i\xE7 i\xE7e \xE7a\u011Fr\u0131labilir": [
+    "Sub-flows can be nested at most three levels",
+    "Unterabl\xE4ufe k\xF6nnen h\xF6chstens dreifach verschachtelt werden",
+    "Les sous-circuits s'imbriquent sur trois niveaux au plus",
+    "Los subflujos admiten tres niveles como m\xE1ximo"
+  ],
+  "Anket se\xE7enekleri ge\xE7ersiz": [
+    "The poll options are not valid",
+    "Die Umfrageoptionen sind ung\xFCltig",
+    "Les options du sondage ne sont pas valides",
+    "Las opciones de la encuesta no son v\xE1lidas"
+  ],
+  "Anket sorusunu yaz\u0131n (en \xE7ok 200 karakter)": [
+    "Write the poll question (at most 200 characters)",
+    "Geben Sie die Umfragefrage ein (h\xF6chstens 200 Zeichen)",
+    "Saisissez la question du sondage (200 caract\xE8res au plus)",
+    "Escriba la pregunta (200 caracteres como m\xE1ximo)"
+  ],
+  "Ankete 2 ile 10 aras\u0131nda, birbirinden farkl\u0131 se\xE7enek yaz\u0131n": [
+    "Write 2 to 10 different options for the poll",
+    "Geben Sie 2 bis 10 verschiedene Optionen ein",
+    "Saisissez de 2 \xE0 10 options diff\xE9rentes",
+    "Escriba de 2 a 10 opciones distintas"
+  ],
+  "Art arda reddedilen talepler nedeniyle bu talebi \u015Fimdilik a\xE7amazs\u0131n\u0131z": [
+    "You cannot open this request for now because of repeated rejections",
+    "Wegen mehrfacher Ablehnungen k\xF6nnen Sie diesen Antrag vorerst nicht stellen",
+    "Apr\xE8s des refus r\xE9p\xE9t\xE9s, vous ne pouvez pas ouvrir cette demande pour le moment",
+    "Por rechazos seguidos no puede abrir esta solicitud por ahora"
+  ],
+  "Ar\u015Fivdeki evrak d\xFCzenlenmez": [
+    "An archived document cannot be edited",
+    "Archivierte Dokumente k\xF6nnen nicht bearbeitet werden",
+    "Un document archiv\xE9 ne se modifie pas",
+    "Un documento archivado no se edita"
+  ],
+  "Ar\u015Fivdeki evra\u011Fa s\xFCr\xFCm eklenmez": [
+    "No version can be added to an archived document",
+    "Zu archivierten Dokumenten kann keine Version hinzugef\xFCgt werden",
+    "Aucune version ne peut \xEAtre ajout\xE9e \xE0 un document archiv\xE9",
+    "No se a\xF1aden versiones a un documento archivado"
+  ],
+  "Avans tutar\u0131 okunamad\u0131": [
+    "The advance amount could not be read",
+    "Der Vorschussbetrag konnte nicht gelesen werden",
+    "Le montant de l'avance n'a pas pu \xEAtre lu",
+    "No se pudo leer el importe del anticipo"
+  ],
+  "Ayd\u0131nlatma metninin g\xFCncel s\xFCr\xFCm\xFC onaylanmal\u0131.": [
+    "The current privacy notice must be accepted.",
+    "Der aktuelle Datenschutzhinweis muss best\xE4tigt werden.",
+    "La version actuelle de la notice d'information doit \xEAtre accept\xE9e.",
+    "Debe aceptar la versi\xF3n actual del aviso de privacidad."
+  ],
+  "Ayn\u0131 anda en \xE7ok 3 eski adres y\xF6nlendirilir. Birinin s\xFCresi dolunca adresi yeniden de\u011Fi\u015Ftirebilirsiniz": [
+    "At most 3 old addresses redirect at once. You can change the address again when one expires",
+    "H\xF6chstens 3 alte Adressen werden gleichzeitig weitergeleitet. Nach Ablauf einer davon k\xF6nnen Sie die Adresse wieder \xE4ndern",
+    "3 anciennes adresses au plus sont redirig\xE9es. Vous pourrez changer l'adresse quand l'une expirera",
+    "Se redirigen 3 direcciones antiguas como m\xE1ximo. Podr\xE1 cambiarla cuando venza una"
+  ],
+  "Ayn\u0131 talebi k\u0131sa s\xFCre \xF6nce g\xF6nderdiniz": [
+    "You sent the same request a short while ago",
+    "Sie haben denselben Antrag vor Kurzem gesendet",
+    "Vous avez envoy\xE9 la m\xEAme demande il y a peu",
+    "Envi\xF3 la misma solicitud hace poco"
+  ],
+  "Ayr\u0131lm\u0131\u015F ya da silinmi\u015F \xE7al\u0131\u015Fan\u0131n kart\u0131 de\u011Fi\u015Ftirilemez": [
+    "The record of a former or deleted employee cannot be changed",
+    "Die Akte einer ausgeschiedenen oder gel\xF6schten Person kann nicht ge\xE4ndert werden",
+    "La fiche d'un salari\xE9 parti ou supprim\xE9 ne peut pas \xEAtre modifi\xE9e",
+    "La ficha de una persona dada de baja o borrada no se puede cambiar"
+  ],
+  "A\xE7\u0131klama 1 ile 4000 karakter aras\u0131nda olmal\u0131": [
+    "The description must be 1 to 4000 characters",
+    "Die Beschreibung muss 1 bis 4000 Zeichen lang sein",
+    "La description doit compter de 1 \xE0 4000 caract\xE8res",
+    "La descripci\xF3n debe tener de 1 a 4000 caracteres"
+  ],
+  "A\xE7\u0131klama en fazla 500 karakter olabilir": [
+    "The description can be at most 500 characters",
+    "Die Beschreibung darf h\xF6chstens 500 Zeichen lang sein",
+    "La description ne peut pas d\xE9passer 500 caract\xE8res",
+    "La descripci\xF3n admite 500 caracteres como m\xE1ximo"
+  ],
+  "A\xE7\u0131klama en \xE7ok 2000 karakter olabilir.": [
+    "The description can be at most 2000 characters.",
+    "Die Beschreibung darf h\xF6chstens 2000 Zeichen lang sein.",
+    "La description ne peut pas d\xE9passer 2000 caract\xE8res.",
+    "La descripci\xF3n admite 2000 caracteres como m\xE1ximo."
+  ],
+  "Ba\u015Flang\u0131\xE7 d\xFC\u011F\xFCm\xFC tan\u0131ml\u0131 de\u011Fil": [
+    "The start step is not defined",
+    "Der Startschritt ist nicht festgelegt",
+    "L'\xE9tape de d\xE9part n'est pas d\xE9finie",
+    "El paso inicial no est\xE1 definido"
+  ],
+  "Belge ekleyen ak\u0131\u015F\u0131 yay\u0131nlamak i\xE7in personel belgesi ekleme yetkisi gerekir": [
+    "Publishing a flow that adds documents needs the permission to add employee documents",
+    "Um einen Ablauf zu ver\xF6ffentlichen, der Dokumente hinzuf\xFCgt, braucht es das Recht, Personaldokumente hinzuzuf\xFCgen",
+    "Publier un circuit qui ajoute des documents exige le droit d'ajouter des documents salari\xE9s",
+    "Publicar un flujo que a\xF1ade documentos requiere permiso para a\xF1adir documentos"
+  ],
+  "Belge y\xFCkleme bu firmada kapal\u0131; belgeyi yetkiliye g\xF6sterin": [
+    "Document upload is off in this company; show the document to the person in charge",
+    "Der Beleg-Upload ist in dieser Firma deaktiviert; zeigen Sie den Beleg der zust\xE4ndigen Person",
+    "Le t\xE9l\xE9versement est d\xE9sactiv\xE9 ; pr\xE9sentez le justificatif \xE0 la personne habilit\xE9e",
+    "La subida est\xE1 desactivada; muestre el documento a la persona responsable"
+  ],
+  "Belge y\xFCklemek i\xE7in a\xE7\u0131k r\u0131za metnini onaylay\u0131n": [
+    "Accept the explicit consent text to upload a document",
+    "Best\xE4tigen Sie die Einwilligung, um einen Beleg hochzuladen",
+    "Acceptez le consentement explicite pour t\xE9l\xE9verser un justificatif",
+    "Acepte el consentimiento expreso para subir un documento"
+  ],
+  "Bilinmeyen i\u015Flem: %": [
+    "Unknown operation: {1}",
+    "Unbekannte Rechenart: {1}",
+    "Op\xE9ration inconnue : {1}",
+    "Operaci\xF3n desconocida: {1}"
+  ],
+  "Bir grupta en \xE7ok 100 ki\u015Fi olabilir": [
+    "A group can have at most 100 people",
+    "Eine Gruppe kann h\xF6chstens 100 Personen haben",
+    "Un groupe compte 100 personnes au plus",
+    "Un grupo admite 100 personas como m\xE1ximo"
+  ],
+  "Bir g\xF6revde en \xE7ok 200 yorum olabilir": [
+    "A task can have at most 200 comments",
+    "Eine Aufgabe kann h\xF6chstens 200 Kommentare haben",
+    "Une t\xE2che admet 200 commentaires au plus",
+    "Una tarea admite 200 comentarios como m\xE1ximo"
+  ],
+  "Bir ile 200 aras\u0131 sat\u0131r gerekli": [
+    "Between 1 and 200 rows are needed",
+    "Es sind 1 bis 200 Zeilen erforderlich",
+    "Il faut de 1 \xE0 200 lignes",
+    "Se necesitan de 1 a 200 filas"
+  ],
+  "Bir listede en \xE7ok 60 g\xF6rev olabilir": [
+    "A list can have at most 60 tasks",
+    "Eine Liste kann h\xF6chstens 60 Aufgaben haben",
+    "Une liste compte 60 t\xE2ches au plus",
+    "Una lista admite 60 tareas como m\xE1ximo"
+  ],
+  "Bir mesaja en \xE7ok 10 dosya eklenebilir": [
+    "At most 10 files can be added to a message",
+    "Einer Nachricht k\xF6nnen h\xF6chstens 10 Dateien angeh\xE4ngt werden",
+    "10 fichiers au plus par message",
+    "10 archivos como m\xE1ximo por mensaje"
+  ],
+  "Bir talebe en \xE7ok 3 belge eklenir": [
+    "At most 3 documents can be added to a request",
+    "Einem Antrag k\xF6nnen h\xF6chstens 3 Belege beigef\xFCgt werden",
+    "3 justificatifs au plus par demande",
+    "3 documentos como m\xE1ximo por solicitud"
+  ],
+  "Biraz sonra tekrar deneyin": [
+    "Try again in a moment",
+    "Versuchen Sie es gleich noch einmal",
+    "R\xE9essayez dans un instant",
+    "Int\xE9ntelo de nuevo en un momento"
+  ],
+  "Biti\u015F tarihi karar g\xFCn\xFCnden \xF6nce olamaz.": [
+    "The end date cannot be before the decision date.",
+    "Das Enddatum darf nicht vor dem Entscheidungstag liegen.",
+    "La date de fin ne peut pas pr\xE9c\xE9der la d\xE9cision.",
+    "La fecha de fin no puede ser anterior a la decisi\xF3n."
+  ],
+  "Bo\u015F b\u0131rak\u0131lan kural de\u011Ferlerini girin": [
+    "Enter the rule values left empty",
+    "Tragen Sie die leeren Regelwerte ein",
+    "Saisissez les valeurs de r\xE8gle laiss\xE9es vides",
+    "Rellene los valores de regla vac\xEDos"
+  ],
+  "Bo\u015F mesaj g\xF6nderilemez": [
+    "An empty message cannot be sent",
+    "Leere Nachrichten k\xF6nnen nicht gesendet werden",
+    "Un message vide ne peut pas \xEAtre envoy\xE9",
+    "No se puede enviar un mensaje vac\xEDo"
+  ],
+  "Bu adla bir adres zaten var": [
+    "An address with this name already exists",
+    "Eine Adresse mit diesem Namen gibt es bereits",
+    "Une adresse portant ce nom existe d\xE9j\xE0",
+    "Ya existe una direcci\xF3n con ese nombre"
+  ],
+  "Bu adla bir ak\u0131\u015F zaten var": [
+    "A flow with this name already exists",
+    "Einen Ablauf mit diesem Namen gibt es bereits",
+    "Un circuit portant ce nom existe d\xE9j\xE0",
+    "Ya existe un flujo con ese nombre"
+  ],
+  "Bu adla bir y\xF6netmelik zaten var": [
+    "A policy with this name already exists",
+    "Eine Richtlinie mit diesem Namen gibt es bereits",
+    "Un r\xE8glement portant ce nom existe d\xE9j\xE0",
+    "Ya existe un reglamento con ese nombre"
+  ],
+  "Bu adres yay\u0131ndaki bir ak\u0131\u015Fta kullan\u0131l\u0131yor. \xD6nce ak\u0131\u015Ftan kald\u0131r\u0131n.": [
+    "This address is used in a published flow. Remove it from the flow first.",
+    "Diese Adresse wird in einem ver\xF6ffentlichten Ablauf verwendet. Entfernen Sie sie zuerst dort.",
+    "Cette adresse sert dans un circuit publi\xE9. Retirez-la d'abord du circuit.",
+    "Esta direcci\xF3n se usa en un flujo publicado. Qu\xEDtela primero del flujo."
+  ],
+  "Bu ad\u0131m dosyan\u0131n durumuna uymuyor. Sayfay\u0131 yenileyin.": [
+    "This step does not fit the state of the case. Refresh the page.",
+    "Dieser Schritt passt nicht zum Stand des Verfahrens. Laden Sie die Seite neu.",
+    "Cette \xE9tape ne correspond pas \xE0 l'\xE9tat du dossier. Actualisez la page.",
+    "Este paso no corresponde al estado del expediente. Actualice la p\xE1gina."
+  ],
+  "Bu ak\u0131\u015F role, ki\u015Fiye, \xF6zel alana, web adresine, e-postaya ya da telefona ba\u011Fl\u0131; \u015Fablon olamaz": [
+    "This flow depends on a role, person, custom field, web address, e-mail or phone; it cannot become a template",
+    "Dieser Ablauf h\xE4ngt an Rolle, Person, eigenem Feld, Webadresse, E-Mail oder Telefon; er kann keine Vorlage werden",
+    "Ce circuit d\xE9pend d'un r\xF4le, d'une personne, d'un champ personnalis\xE9, d'une adresse web, d'un e-mail ou d'un t\xE9l\xE9phone ; il ne peut pas devenir un mod\xE8le",
+    "Este flujo depende de un rol, persona, campo propio, direcci\xF3n web, correo o tel\xE9fono; no puede ser plantilla"
+  ],
+  "Bu ak\u0131\u015F \u015Fu an elle ba\u015Flat\u0131lam\u0131yor": [
+    "This flow cannot be started by hand right now",
+    "Dieser Ablauf kann gerade nicht manuell gestartet werden",
+    "Ce circuit ne peut pas \xEAtre d\xE9marr\xE9 manuellement pour le moment",
+    "Este flujo no se puede iniciar a mano ahora"
+  ],
+  "Bu ak\u0131\u015F\u0131 ba\u015Fka bir ak\u0131\u015F \xE7a\u011F\u0131r\u0131yor; \xF6nce o ad\u0131m\u0131 kald\u0131r\u0131n": [
+    "Another flow calls this flow; remove that step first",
+    "Ein anderer Ablauf ruft diesen auf; entfernen Sie zuerst diesen Schritt",
+    "Un autre circuit appelle celui-ci ; retirez d'abord cette \xE9tape",
+    "Otro flujo llama a este; quite primero ese paso"
+  ],
+  "Bu ak\u0131\u015F\u0131 yay\u0131nlamak i\xE7in personel kartlar\u0131n\u0131 g\xF6rme yetkisi gerekir": [
+    "Publishing this flow needs the permission to view employee records",
+    "Zum Ver\xF6ffentlichen braucht es das Recht, Personalakten anzusehen",
+    "Publier ce circuit exige le droit de consulter les fiches salari\xE9s",
+    "Publicar este flujo requiere permiso para ver fichas"
+  ],
+  'Bu alan "%" ak\u0131\u015F\u0131nda kullan\u0131l\u0131yor. \xD6nce ak\u0131\u015Ftan \xE7\u0131kar\u0131p yeniden yay\u0131nlay\u0131n.': [
+    'This field is used in the flow "{1}". Remove it from the flow and publish again first.',
+    "Dieses Feld wird im Ablauf \u201E{1}\u201C verwendet. Entfernen Sie es dort und ver\xF6ffentlichen Sie neu.",
+    "Ce champ sert dans le circuit \xAB {1} \xBB. Retirez-le du circuit et republiez d'abord.",
+    "Este campo se usa en el flujo \xAB{1}\xBB. Qu\xEDtelo del flujo y vuelva a publicarlo."
+  ],
+  "Bu alan dosya t\xFCr\xFCnde de\u011Fil": [
+    "This field is not a file field",
+    "Dieses Feld ist kein Dateifeld",
+    "Ce champ n'est pas de type fichier",
+    "Este campo no es de tipo archivo"
+  ],
+  "Bu anketi yan\u0131tlayamazs\u0131n\u0131z": [
+    "You cannot answer this survey",
+    "Sie k\xF6nnen diese Umfrage nicht beantworten",
+    "Vous ne pouvez pas r\xE9pondre \xE0 cette enqu\xEAte",
+    "No puede responder a esta encuesta"
+  ],
+  "Bu avans kapatma beklemiyor": [
+    "This advance is not waiting to be settled",
+    "Dieser Vorschuss wartet nicht auf Abrechnung",
+    "Cette avance n'attend pas de cl\xF4ture",
+    "Este anticipo no espera liquidaci\xF3n"
+  ],
+  "Bu avans \xF6deme beklemiyor": [
+    "This advance is not waiting for payment",
+    "Dieser Vorschuss wartet nicht auf Zahlung",
+    "Cette avance n'attend pas de paiement",
+    "Este anticipo no est\xE1 pendiente de pago"
+  ],
+  "Bu devir iste\u011Fi art\u0131k ge\xE7erli de\u011Fil.": [
+    "This transfer request is no longer valid.",
+    "Diese \xDCbertragungsanfrage ist nicht mehr g\xFCltig.",
+    "Cette demande de transfert n'est plus valable.",
+    "Esta solicitud de traspaso ya no es v\xE1lida."
+  ],
+  "Bu duyuru i\xE7in son 24 saatte hat\u0131rlatma g\xF6nderildi": [
+    "A reminder for this announcement was sent in the last 24 hours",
+    "F\xFCr diese Mitteilung wurde in den letzten 24 Stunden erinnert",
+    "Un rappel a \xE9t\xE9 envoy\xE9 pour cette annonce ces derni\xE8res 24 heures",
+    "Ya se envi\xF3 un recordatorio de este anuncio en las \xFAltimas 24 horas"
+  ],
+  "Bu duyuruda anket yok": [
+    "This announcement has no poll",
+    "Diese Mitteilung hat keine Umfrage",
+    "Cette annonce n'a pas de sondage",
+    "Este anuncio no tiene encuesta"
+  ],
+  "Bu evrak i\xE7in onay istenmiyor": [
+    "No acknowledgement is asked for this document",
+    "F\xFCr dieses Dokument wird keine Best\xE4tigung verlangt",
+    "Aucune confirmation n'est demand\xE9e pour ce document",
+    "Este documento no pide confirmaci\xF3n"
+  ],
+  "Bu evrak\u0131n yeni s\xFCr\xFCm\xFC yay\u0131nland\u0131. Yeni s\xFCr\xFCm\xFC okuyup onaylay\u0131n.": [
+    "A new version of this document was published. Read it and confirm.",
+    "Eine neue Version dieses Dokuments wurde ver\xF6ffentlicht. Bitte lesen und best\xE4tigen.",
+    "Une nouvelle version de ce document a \xE9t\xE9 publi\xE9e. Lisez-la et confirmez.",
+    "Se public\xF3 una nueva versi\xF3n del documento. L\xE9ala y confirme."
+  ],
+  "Bu g\xF6rev art\u0131k a\xE7\u0131k de\u011Fil": [
+    "This task is no longer open",
+    "Diese Aufgabe ist nicht mehr offen",
+    "Cette t\xE2che n'est plus ouverte",
+    "Esta tarea ya no est\xE1 abierta"
+  ],
+  "Bu i\u015Flem i\xE7in yetkiniz yok.": [
+    "You are not allowed to do this.",
+    "Sie haben daf\xFCr keine Berechtigung.",
+    "Vous n'avez pas le droit d'effectuer cette action.",
+    "No tiene permiso para esta acci\xF3n."
+  ],
+  "Bu kalem depoda de\u011Fil": [
+    "This item is not in stock",
+    "Dieser Gegenstand ist nicht im Lager",
+    "Cet article n'est pas en stock",
+    "Este equipo no est\xE1 en el almac\xE9n"
+  ],
+  "Bu kart\u0131n saklama s\xFCresi dolmam\u0131\u015F": [
+    "The retention period of this record has not ended",
+    "Die Aufbewahrungsfrist dieser Akte ist noch nicht abgelaufen",
+    "La dur\xE9e de conservation de cette fiche n'est pas \xE9coul\xE9e",
+    "El plazo de conservaci\xF3n de esta ficha no ha vencido"
+  ],
+  "Bu kay\u0131t i\u015Faretlenemez": [
+    "This record cannot be marked",
+    "Dieser Eintrag kann nicht markiert werden",
+    "Cet enregistrement ne peut pas \xEAtre marqu\xE9",
+    "Este registro no se puede marcar"
+  ],
+  "Bu kay\u0131t kapat\u0131ld\u0131, yeni bir destek kayd\u0131 a\xE7\u0131n": [
+    "This request was closed, open a new support request",
+    "Diese Anfrage wurde geschlossen, erstellen Sie eine neue",
+    "Cette demande est ferm\xE9e, ouvrez-en une nouvelle",
+    "Esta consulta est\xE1 cerrada, abra una nueva"
+  ],
+  "Bu ki\u015Fi HQ ekibinden. Do\u011Frulamas\u0131 firma sayfas\u0131ndan s\u0131f\u0131rlanamaz.": [
+    "This person is in the HQ team. Their verification cannot be reset from the company page.",
+    "Diese Person geh\xF6rt zum HQ-Team. Ihre Best\xE4tigung kann nicht \xFCber die Firmenseite zur\xFCckgesetzt werden.",
+    "Cette personne fait partie de l'\xE9quipe HQ. Sa v\xE9rification ne se r\xE9initialise pas depuis la page entreprise.",
+    "Esta persona es del equipo HQ. Su verificaci\xF3n no se restablece desde la p\xE1gina de la empresa."
+  ],
+  "Bu ki\u015Fi bug\xFCn kutlanm\u0131yor": [
+    "This person is not being celebrated today",
+    "Diese Person wird heute nicht gefeiert",
+    "Cette personne n'est pas c\xE9l\xE9br\xE9e aujourd'hui",
+    "Hoy no se celebra nada de esta persona"
+  ],
+  "Bu ki\u015Fi i\xE7in a\xE7\u0131k bir liste var": [
+    "There is already an open list for this person",
+    "F\xFCr diese Person gibt es bereits eine offene Liste",
+    "Une liste est d\xE9j\xE0 ouverte pour cette personne",
+    "Ya hay una lista abierta para esta persona"
+  ],
+  "Bu ki\u015Fi i\xE7in bu ak\u0131\u015F zaten s\xFCr\xFCyor": [
+    "This flow is already running for this person",
+    "Dieser Ablauf l\xE4uft f\xFCr diese Person bereits",
+    "Ce circuit est d\xE9j\xE0 en cours pour cette personne",
+    "Este flujo ya est\xE1 en curso para esta persona"
+  ],
+  "Bu ki\u015Fide kurulu iki ad\u0131ml\u0131 do\u011Frulama yok.": [
+    "This person has no two-step verification set up.",
+    "Diese Person hat keine Zwei-Schritt-Best\xE4tigung eingerichtet.",
+    "Cette personne n'a pas de v\xE9rification en deux \xE9tapes.",
+    "Esta persona no tiene verificaci\xF3n en dos pasos."
+  ],
+  "Bu ki\u015Finin art\u0131k panel eri\u015Fimi yok, mesaj g\xF6nderilemez": [
+    "This person no longer has panel access, the message cannot be sent",
+    "Diese Person hat keinen Portalzugang mehr, die Nachricht kann nicht gesendet werden",
+    "Cette personne n'a plus acc\xE8s \xE0 l'espace web, envoi impossible",
+    "Esta persona ya no tiene acceso al panel, no se puede enviar"
+  ],
+  "Bu madde kendili\u011Finden tamamlan\u0131r": [
+    "This item completes itself",
+    "Dieser Punkt wird automatisch abgeschlossen",
+    "Cet \xE9l\xE9ment se valide tout seul",
+    "Este elemento se completa solo"
+  ],
+  "Bu masraf talebi kullan\u0131lamaz": [
+    "This expense claim cannot be used",
+    "Dieser Spesenantrag kann nicht verwendet werden",
+    "Cette note de frais ne peut pas \xEAtre utilis\xE9e",
+    "Esta solicitud de gastos no se puede usar"
+  ],
+  "Bu mesaj bu kutlama i\xE7in kullan\u0131lamaz": [
+    "This message cannot be used for this celebration",
+    "Diese Nachricht passt nicht zu diesem Anlass",
+    "Ce message ne convient pas \xE0 cette c\xE9l\xE9bration",
+    "Este mensaje no sirve para esta celebraci\xF3n"
+  ],
+  "Bu onay zaten verildi": [
+    "This confirmation was already given",
+    "Diese Best\xE4tigung wurde bereits erteilt",
+    "Cette confirmation a d\xE9j\xE0 \xE9t\xE9 donn\xE9e",
+    "Esta confirmaci\xF3n ya se dio"
+  ],
+  "Bu se\xE7imde al\u0131c\u0131 bulunamad\u0131": [
+    "No recipient was found for this choice",
+    "F\xFCr diese Auswahl wurde kein Empf\xE4nger gefunden",
+    "Aucun destinataire pour ce choix",
+    "No hay destinatarios para esta selecci\xF3n"
+  ],
+  "Bu talebe art\u0131k belge eklenemez": [
+    "No document can be added to this request any more",
+    "Diesem Antrag kann kein Beleg mehr beigef\xFCgt werden",
+    "Plus aucun justificatif ne peut \xEAtre ajout\xE9 \xE0 cette demande",
+    "Ya no se pueden a\xF1adir documentos a esta solicitud"
+  ],
+  "Bu talep art\u0131k bekleme durumunda de\u011Fil": [
+    "This request is no longer waiting",
+    "Dieser Antrag wartet nicht mehr",
+    "Cette demande n'est plus en attente",
+    "Esta solicitud ya no est\xE1 en espera"
+  ],
+  "Bu talep art\u0131k onay beklemiyor": [
+    "This request no longer waits for approval",
+    "Dieser Antrag wartet nicht mehr auf Genehmigung",
+    "Cette demande n'attend plus de validation",
+    "Esta solicitud ya no espera aprobaci\xF3n"
+  ],
+  "Bu talep geri \xE7ekildi": [
+    "This request was withdrawn",
+    "Dieser Antrag wurde zur\xFCckgezogen",
+    "Cette demande a \xE9t\xE9 retir\xE9e",
+    "Esta solicitud se retir\xF3"
+  ],
+  "Bu talep \u015Fu an a\xE7\u0131lam\u0131yor": [
+    "This request cannot be opened right now",
+    "Dieser Antrag kann gerade nicht gestellt werden",
+    "Cette demande ne peut pas \xEAtre ouverte pour le moment",
+    "Esta solicitud no se puede abrir ahora"
+  ],
+  "Bu y\xF6netmelik i\xE7in onay istenmiyor": [
+    "No acknowledgement is asked for this policy",
+    "F\xFCr diese Richtlinie wird keine Best\xE4tigung verlangt",
+    "Aucune confirmation n'est demand\xE9e pour ce r\xE8glement",
+    "Este reglamento no pide confirmaci\xF3n"
+  ],
+  "Bu y\xF6netmeli\u011Fin yeni s\xFCr\xFCm\xFC yay\u0131nland\u0131. Yeni s\xFCr\xFCm\xFC okuyup onaylay\u0131n.": [
+    "A new version of this policy was published. Read it and confirm.",
+    "Eine neue Version dieser Richtlinie wurde ver\xF6ffentlicht. Bitte lesen und best\xE4tigen.",
+    "Une nouvelle version de ce r\xE8glement a \xE9t\xE9 publi\xE9e. Lisez-la et confirmez.",
+    "Se public\xF3 una nueva versi\xF3n del reglamento. L\xE9ala y confirme."
+  ],
+  "Bu zimmet iade edilmi\u015F": [
+    "This asset has been returned",
+    "Dieses Inventar wurde bereits zur\xFCckgegeben",
+    "Ce mat\xE9riel a \xE9t\xE9 restitu\xE9",
+    "Este equipo ya se devolvi\xF3"
+  ],
+  "Bu zimmet numaras\u0131 zaten kullan\u0131l\u0131yor": [
+    "This asset number is already in use",
+    "Diese Inventarnummer ist bereits vergeben",
+    "Ce num\xE9ro de mat\xE9riel est d\xE9j\xE0 utilis\xE9",
+    "Este n\xFAmero de equipo ya est\xE1 en uso"
+  ],
+  "Bu zimmet zaten iade al\u0131nm\u0131\u015F": [
+    "This asset has already been taken back",
+    "Dieses Inventar wurde bereits zur\xFCckgenommen",
+    "Ce mat\xE9riel a d\xE9j\xE0 \xE9t\xE9 repris",
+    "Este equipo ya se recogi\xF3"
+  ],
+  "Bu \u015Fablon paketinizde yok": [
+    "This template is not in your plan",
+    "Diese Vorlage ist nicht in Ihrem Tarif enthalten",
+    "Ce mod\xE8le n'est pas inclus dans votre offre",
+    "Esta plantilla no est\xE1 en su plan"
+  ],
+  "Bug\xFCn \xE7ok say\u0131da destek kayd\u0131 a\xE7\u0131ld\u0131. A\xE7\u0131k kay\u0131tlar\u0131n\u0131zdan yazabilirsiniz.": [
+    "Too many support requests were opened today. You can write in your open ones.",
+    "Heute wurden sehr viele Anfragen erstellt. Schreiben Sie in Ihre offenen Anfragen.",
+    "Trop de demandes ouvertes aujourd'hui. \xC9crivez dans vos demandes en cours.",
+    "Hoy se han abierto demasiadas consultas. Escriba en las que tiene abiertas."
+  ],
+  "Cep telefonu zorunludur": [
+    "A mobile number is required",
+    "Eine Mobilnummer ist erforderlich",
+    "Le num\xE9ro de mobile est obligatoire",
+    "El tel\xE9fono m\xF3vil es obligatorio"
+  ],
+  "Demo firmada yay\u0131nlanm\u0131\u015F ak\u0131\u015F bulunamad\u0131": [
+    "No published flow was found in the demo company",
+    "In der Demofirma wurde kein ver\xF6ffentlichter Ablauf gefunden",
+    "Aucun circuit publi\xE9 dans l'entreprise de d\xE9monstration",
+    "No hay ning\xFAn flujo publicado en la empresa de demostraci\xF3n"
+  ],
+  "Departman kendi alt\u0131ndaki bir departmana ba\u011Flanamaz": [
+    "A department cannot be placed under one of its own sub-departments",
+    "Eine Abteilung kann nicht unter eine eigene Unterabteilung geh\xE4ngt werden",
+    "Un service ne peut pas \xEAtre rattach\xE9 \xE0 l'un de ses sous-services",
+    "Un departamento no puede depender de uno de sus subdepartamentos"
+  ],
+  "Destek yetkisi olan bir ki\u015Fi se\xE7in": [
+    "Choose a person with support permission",
+    "W\xE4hlen Sie eine Person mit Support-Recht",
+    "Choisissez une personne ayant le droit d'assistance",
+    "Elija una persona con permiso de soporte"
+  ],
+  "De\u011Fer parametre tipine uymuyor (%)": [
+    "The value does not fit the parameter type ({1})",
+    "Der Wert passt nicht zum Parametertyp ({1})",
+    "La valeur ne correspond pas au type du param\xE8tre ({1})",
+    "El valor no corresponde al tipo de par\xE1metro ({1})"
+  ],
+  "De\u011Ferlendirme d\xF6nemi kapand\u0131": [
+    "The review period is closed",
+    "Der Beurteilungszeitraum ist geschlossen",
+    "La campagne d'\xE9valuation est close",
+    "El periodo de evaluaci\xF3n est\xE1 cerrado"
+  ],
+  "De\u011Fi\u015Fken ad\u0131 metin olmal\u0131": [
+    "The variable name must be text",
+    "Der Variablenname muss Text sein",
+    "Le nom de variable doit \xEAtre un texte",
+    "El nombre de variable debe ser texto"
+  ],
+  "Dosya bulunamad\u0131, yeniden ekleyin": [
+    "File not found, add it again",
+    "Datei nicht gefunden, bitte erneut hinzuf\xFCgen",
+    "Fichier introuvable, ajoutez-le de nouveau",
+    "Archivo no encontrado, a\xF1\xE1dalo de nuevo"
+  ],
+  "Dosya yolu ge\xE7ersiz": [
+    "The file path is not valid",
+    "Der Dateipfad ist ung\xFCltig",
+    "Le chemin du fichier n'est pas valide",
+    "La ruta del archivo no es v\xE1lida"
+  ],
+  "Duyuru zamanlanm\u0131\u015F de\u011Fil": [
+    "The announcement is not scheduled",
+    "Die Mitteilung ist nicht geplant",
+    "L'annonce n'est pas programm\xE9e",
+    "El anuncio no est\xE1 programado"
+  ],
+  "Duyuru zaten yay\u0131nlanm\u0131\u015F": [
+    "The announcement is already published",
+    "Die Mitteilung ist bereits ver\xF6ffentlicht",
+    "L'annonce est d\xE9j\xE0 publi\xE9e",
+    "El anuncio ya est\xE1 publicado"
+  ],
+  "D\xF6nem kalibrasyon a\u015Famas\u0131nda de\u011Fil": [
+    "The period is not in the calibration stage",
+    "Der Zeitraum ist nicht in der Kalibrierungsphase",
+    "La campagne n'est pas en phase de calibrage",
+    "El periodo no est\xE1 en fase de calibraci\xF3n"
+  ],
+  "D\xF6nem tamamland\u0131": [
+    "The period is complete",
+    "Der Zeitraum ist abgeschlossen",
+    "La campagne est termin\xE9e",
+    "El periodo est\xE1 completado"
+  ],
+  "D\xF6n\xFC\u015F tarihi okunamad\u0131": [
+    "The return date could not be read",
+    "Das R\xFCckkehrdatum konnte nicht gelesen werden",
+    "La date de retour n'a pas pu \xEAtre lue",
+    "No se pudo leer la fecha de regreso"
+  ],
+  "Elle kapat\u0131lan avans\u0131n kapatmas\u0131 de\u011Fi\u015Ftirilemez": [
+    "The settlement of a manually closed advance cannot be changed",
+    "Die Abrechnung eines manuell geschlossenen Vorschusses kann nicht ge\xE4ndert werden",
+    "La cl\xF4ture d'une avance ferm\xE9e manuellement ne se modifie pas",
+    "La liquidaci\xF3n de un anticipo cerrado a mano no se cambia"
+  ],
+  "Elle kapat\u0131lan avans\u0131n taksiti de\u011Fi\u015Ftirilemez": [
+    "The instalments of a manually closed advance cannot be changed",
+    "Die Raten eines manuell geschlossenen Vorschusses k\xF6nnen nicht ge\xE4ndert werden",
+    "Les \xE9ch\xE9ances d'une avance ferm\xE9e manuellement ne se modifient pas",
+    "Las cuotas de un anticipo cerrado a mano no se cambian"
+  ],
+  "En az bir b\xF6l\xFCm se\xE7in": [
+    "Choose at least one department",
+    "W\xE4hlen Sie mindestens eine Abteilung",
+    "Choisissez au moins un service",
+    "Elija al menos un departamento"
+  ],
+  "En az bir ki\u015Fi se\xE7in": [
+    "Choose at least one person",
+    "W\xE4hlen Sie mindestens eine Person",
+    "Choisissez au moins une personne",
+    "Elija al menos una persona"
+  ],
+  "En az bir lokasyon se\xE7in": [
+    "Choose at least one location",
+    "W\xE4hlen Sie mindestens einen Standort",
+    "Choisissez au moins un site",
+    "Elija al menos una ubicaci\xF3n"
+  ],
+  "En \xE7ok 10 adres eklenebilir": [
+    "At most 10 addresses can be added",
+    "Es k\xF6nnen h\xF6chstens 10 Adressen hinzugef\xFCgt werden",
+    "10 adresses au plus",
+    "Se pueden a\xF1adir 10 direcciones como m\xE1ximo"
+  ],
+  "En \xE7ok 10 anahtar olabilir": [
+    "There can be at most 10 keys",
+    "H\xF6chstens 10 Schl\xFCssel",
+    "10 cl\xE9s au plus",
+    "10 claves como m\xE1ximo"
+  ],
+  "En \xE7ok 20 rapor kaydedebilirsiniz": [
+    "You can save at most 20 reports",
+    "Sie k\xF6nnen h\xF6chstens 20 Berichte speichern",
+    "Vous pouvez enregistrer 20 rapports au plus",
+    "Puede guardar 20 informes como m\xE1ximo"
+  ],
+  "En \xE7ok 40 madde olabilir": [
+    "There can be at most 40 items",
+    "H\xF6chstens 40 Punkte",
+    "40 \xE9l\xE9ments au plus",
+    "40 elementos como m\xE1ximo"
+  ],
+  "Firma ad\u0131n\u0131z\u0131 g\xF6r\xFCr, \xF6nce ad\u0131n\u0131z\u0131 yaz\u0131n": [
+    "The company sees your name, enter your name first",
+    "Die Firma sieht Ihren Namen, geben Sie ihn zuerst ein",
+    "L'entreprise voit votre nom, saisissez-le d'abord",
+    "La empresa ve su nombre, ind\xEDquelo primero"
+  ],
+  "Firma bulunamad\u0131 ya da a\xE7\u0131k de\u011Fil": [
+    "The company was not found or is not open",
+    "Firma nicht gefunden oder nicht aktiv",
+    "Entreprise introuvable ou inactive",
+    "Empresa no encontrada o no activa"
+  ],
+  "Firma destek eri\u015Fimini a\xE7mam\u0131\u015F": [
+    "The company has not opened support access",
+    "Die Firma hat den Supportzugriff nicht freigegeben",
+    "L'entreprise n'a pas ouvert l'acc\xE8s de l'assistance",
+    "La empresa no ha abierto el acceso de soporte"
+  ],
+  "Firma sahibi ayr\u0131ld\u0131 olarak i\u015Faretlenemez. \xD6nce sahipli\u011Fi devredin.": [
+    "The company owner cannot be marked as left. Transfer the ownership first.",
+    "Die Inhaberin oder der Inhaber kann nicht als ausgeschieden markiert werden. \xDCbertragen Sie zuerst die Inhaberschaft.",
+    "Le propri\xE9taire ne peut pas \xEAtre marqu\xE9 comme parti. Transf\xE9rez d'abord la propri\xE9t\xE9.",
+    "La persona titular no puede marcarse como baja. Transfiera antes la titularidad."
+  ],
+  "Firma sahibinin hesab\u0131 silinemez. \xD6nce web panelindeki Firma profili sayfas\u0131ndan sahipli\u011Fi devredin.": [
+    "The company owner's account cannot be deleted. Transfer the ownership on the Company profile page of the web panel first.",
+    "Das Konto der Inhaberin oder des Inhabers kann nicht gel\xF6scht werden. \xDCbertragen Sie zuerst die Inhaberschaft auf der Seite Firmenprofil im Webportal.",
+    "Le compte du propri\xE9taire ne peut pas \xEAtre supprim\xE9. Transf\xE9rez d'abord la propri\xE9t\xE9 sur la page Profil de l'entreprise de l'espace web.",
+    "La cuenta de la persona titular no se puede borrar. Transfiera antes la titularidad en Perfil de la empresa del panel web."
+  ],
+  "Firma sahibinin kart\u0131 anonimle\u015Ftirilemez": [
+    "The company owner's record cannot be anonymised",
+    "Die Akte der Inhaberin oder des Inhabers kann nicht anonymisiert werden",
+    "La fiche du propri\xE9taire ne peut pas \xEAtre anonymis\xE9e",
+    "La ficha de la persona titular no se puede anonimizar"
+  ],
+  "Firma sahibinin \xFCyeli\u011Fi kald\u0131r\u0131lamaz": [
+    "The company owner's membership cannot be removed",
+    "Die Mitgliedschaft der Inhaberin oder des Inhabers kann nicht entfernt werden",
+    "L'acc\xE8s du propri\xE9taire ne peut pas \xEAtre retir\xE9",
+    "No se puede quitar a la persona titular"
+  ],
+  "Firman\u0131n son organizasyonu silinemez": [
+    "The last organisation of a company cannot be deleted",
+    "Die letzte Organisation einer Firma kann nicht gel\xF6scht werden",
+    "La derni\xE8re organisation de l'entreprise ne peut pas \xEAtre supprim\xE9e",
+    "No se puede borrar la \xFAltima organizaci\xF3n de la empresa"
+  ],
+  "Form alan\u0131n\u0131n kodu ge\xE7ersiz: %": [
+    "The code of a form field is not valid: {1}",
+    "Der Code eines Formularfelds ist ung\xFCltig: {1}",
+    "Le code d'un champ de formulaire n'est pas valide : {1}",
+    "El c\xF3digo de un campo no es v\xE1lido: {1}"
+  ],
+  "Form verisi ge\xE7ersiz": [
+    "The form data is not valid",
+    "Die Formulardaten sind ung\xFCltig",
+    "Les donn\xE9es du formulaire ne sont pas valides",
+    "Los datos del formulario no son v\xE1lidos"
+  ],
+  'Formda "%" kodu iki kez kullan\u0131lm\u0131\u015F': [
+    'The code "{1}" is used twice in the form',
+    "Der Code \u201E{1}\u201C kommt im Formular zweimal vor",
+    "Le code \xAB {1} \xBB est utilis\xE9 deux fois dans le formulaire",
+    "El c\xF3digo \xAB{1}\xBB se usa dos veces en el formulario"
+  ],
+  "Formda 1 ile 50 aras\u0131 alan olmal\u0131": [
+    "A form needs 1 to 50 fields",
+    "Ein Formular braucht 1 bis 50 Felder",
+    "Un formulaire doit avoir de 1 \xE0 50 champs",
+    "El formulario necesita de 1 a 50 campos"
+  ],
+  "Foto\u011Fraf\u0131n dosya yolu ge\xE7ersiz": [
+    "The file path of the photo is not valid",
+    "Der Dateipfad des Fotos ist ung\xFCltig",
+    "Le chemin de la photo n'est pas valide",
+    "La ruta de la foto no es v\xE1lida"
+  ],
+  "Gerek\xE7e 10 ile 500 karakter aras\u0131nda olmal\u0131": [
+    "The reason must be 10 to 500 characters",
+    "Die Begr\xFCndung muss 10 bis 500 Zeichen lang sein",
+    "Le motif doit compter de 10 \xE0 500 caract\xE8res",
+    "El motivo debe tener de 10 a 500 caracteres"
+  ],
+  "Gerek\xE7e 5 ile 500 karakter aras\u0131nda olmal\u0131": [
+    "The reason must be 5 to 500 characters",
+    "Die Begr\xFCndung muss 5 bis 500 Zeichen lang sein",
+    "Le motif doit compter de 5 \xE0 500 caract\xE8res",
+    "El motivo debe tener de 5 a 500 caracteres"
+  ],
+  "Gerek\xE7e yaz\u0131n": [
+    "Write a reason",
+    "Geben Sie eine Begr\xFCndung an",
+    "Indiquez un motif",
+    "Escriba un motivo"
+  ],
+  "Geri verilen tutar kalan tutar\u0131 a\u015Famaz": [
+    "The amount given back cannot exceed the remaining amount",
+    "Der zur\xFCckgegebene Betrag darf den Restbetrag nicht \xFCbersteigen",
+    "Le montant rendu ne peut pas d\xE9passer le solde",
+    "El importe devuelto no puede superar el pendiente"
+  ],
+  "Ge\xE7erli bir TR IBAN yaz\u0131n": [
+    "Enter a valid TR IBAN",
+    "Geben Sie eine g\xFCltige t\xFCrkische IBAN ein",
+    "Saisissez un IBAN turc valide",
+    "Escriba un IBAN turco v\xE1lido"
+  ],
+  "Gruba bir ad verin": [
+    "Give the group a name",
+    "Geben Sie der Gruppe einen Namen",
+    "Donnez un nom au groupe",
+    "Ponga un nombre al grupo"
+  ],
+  "Grup ad\u0131 1 ile 80 karakter aras\u0131nda olmal\u0131": [
+    "The group name must be 1 to 80 characters",
+    "Der Gruppenname muss 1 bis 80 Zeichen lang sein",
+    "Le nom du groupe doit compter de 1 \xE0 80 caract\xE8res",
+    "El nombre del grupo debe tener de 1 a 80 caracteres"
+  ],
+  "Grup ad\u0131 en \xE7ok 80 karakter olabilir": [
+    "The group name can be at most 80 characters",
+    "Der Gruppenname darf h\xF6chstens 80 Zeichen lang sein",
+    "Le nom du groupe ne peut pas d\xE9passer 80 caract\xE8res",
+    "El nombre del grupo admite 80 caracteres como m\xE1ximo"
+  ],
+  "G\xF6rev ad\u0131 (en \xE7ok 150 karakter) ve son g\xFCn gerekli": [
+    "A task name (at most 150 characters) and a due date are required",
+    "Aufgabenname (h\xF6chstens 150 Zeichen) und Frist sind erforderlich",
+    "Nom de la t\xE2che (150 caract\xE8res au plus) et \xE9ch\xE9ance obligatoires",
+    "Se requieren nombre de la tarea (m\xE1x. 150) y fecha l\xEDmite"
+  ],
+  "HQ ekibinde % yetkisine sahip en az bir ki\u015Fi kalmal\u0131": [
+    "At least one person with the {1} permission must remain in the HQ team",
+    "Im HQ-Team muss mindestens eine Person mit dem Recht {1} bleiben",
+    "L'\xE9quipe HQ doit garder au moins une personne avec le droit {1}",
+    "En el equipo HQ debe quedar al menos una persona con el permiso {1}"
+  ],
+  "Haftal\u0131k program ge\xE7ersiz": [
+    "The weekly schedule is not valid",
+    "Der Wochenplan ist ung\xFCltig",
+    "Le planning hebdomadaire n'est pas valide",
+    "El horario semanal no es v\xE1lido"
+  ],
+  "Haftan\u0131n g\xFCn\xFC 1 (Pazartesi) ile 7 (Pazar) aras\u0131nda olmal\u0131": [
+    "The weekday must be between 1 (Monday) and 7 (Sunday)",
+    "Der Wochentag muss zwischen 1 (Montag) und 7 (Sonntag) liegen",
+    "Le jour doit \xEAtre entre 1 (lundi) et 7 (dimanche)",
+    "El d\xEDa debe estar entre 1 (lunes) y 7 (domingo)"
+  ],
+  "Hangi durum de\u011Fi\u015Fikli\u011Finde ba\u015Flayaca\u011F\u0131n\u0131 se\xE7in": [
+    "Choose on which status change it starts",
+    "W\xE4hlen Sie, bei welchem Statuswechsel er startet",
+    "Choisissez le changement de statut qui le d\xE9clenche",
+    "Elija con qu\xE9 cambio de estado empieza"
+  ],
+  "Hangi tarihe ka\xE7 g\xFCn kala ya da ka\xE7 g\xFCn sonra ba\u015Flayaca\u011F\u0131n\u0131 se\xE7in (en \xE7ok 365 g\xFCn)": [
+    "Choose how many days before or after which date it starts (at most 365 days)",
+    "W\xE4hlen Sie, wie viele Tage vor oder nach welchem Datum er startet (h\xF6chstens 365 Tage)",
+    "Choisissez combien de jours avant ou apr\xE8s quelle date il d\xE9marre (365 au plus)",
+    "Elija cu\xE1ntos d\xEDas antes o despu\xE9s de qu\xE9 fecha empieza (m\xE1x. 365)"
+  ],
+  "Hat\u0131rlat\u0131lacak kimse kalmad\u0131": [
+    "There is nobody left to remind",
+    "Es gibt niemanden mehr zu erinnern",
+    "Il n'y a plus personne \xE0 relancer",
+    "No queda nadie a quien recordar"
+  ],
+  "Hedef a\u011F\u0131rl\u0131klar\u0131n\u0131n toplam\u0131 100 olmal\u0131": [
+    "The goal weights must add up to 100",
+    "Die Zielgewichte m\xFCssen zusammen 100 ergeben",
+    "Les poids des objectifs doivent totaliser 100",
+    "Las ponderaciones de objetivos deben sumar 100"
+  ],
+  "Hedefler art\u0131k de\u011Fi\u015Ftirilemez": [
+    "The goals can no longer be changed",
+    "Die Ziele k\xF6nnen nicht mehr ge\xE4ndert werden",
+    "Les objectifs ne sont plus modifiables",
+    "Los objetivos ya no se pueden cambiar"
+  ],
+  "Her hedef ve yetkinlik i\xE7in 1-5 aras\u0131 puan verin": [
+    "Give 1\u20135 points to every goal and competency",
+    "Bewerten Sie jedes Ziel und jede Kompetenz mit 1\u20135",
+    "Notez chaque objectif et comp\xE9tence de 1 \xE0 5",
+    "Punt\xFAe de 1 a 5 cada objetivo y competencia"
+  ],
+  "Her yetkilinin bu firmada bir personel kart\u0131 olmal\u0131.": [
+    "Every panel user must have an employee record in this company.",
+    "Jede berechtigte Person muss in dieser Firma eine Personalakte haben.",
+    "Chaque utilisateur habilit\xE9 doit avoir une fiche salari\xE9 dans l'entreprise.",
+    "Cada usuario autorizado debe tener ficha de empleado en esta empresa."
+  ],
+  "Kapatma nedeni yaz\u0131n": [
+    "Write the reason for closing",
+    "Geben Sie den Grund f\xFCr den Abschluss an",
+    "Indiquez le motif de cl\xF4ture",
+    "Escriba el motivo del cierre"
+  ],
+  "Karar tarihi bug\xFCnden sonra olamaz.": [
+    "The decision date cannot be after today.",
+    "Das Entscheidungsdatum darf nicht in der Zukunft liegen.",
+    "La date de d\xE9cision ne peut pas \xEAtre post\xE9rieure \xE0 aujourd'hui.",
+    "La fecha de la decisi\xF3n no puede ser posterior a hoy."
+  ],
+  "Karar\u0131 gerek\xE7esiyle yaz\u0131n.": [
+    "Write the decision with its reason.",
+    "Halten Sie die Entscheidung mit Begr\xFCndung fest.",
+    "R\xE9digez la d\xE9cision et ses motifs.",
+    "Escriba la decisi\xF3n y su motivo."
+  ],
+  "Kart de\u011Fi\u015Ftiren ak\u0131\u015F\u0131 yay\u0131nlamak i\xE7in personel kart\u0131 d\xFCzenleme yetkisi gerekir": [
+    "Publishing a flow that changes records needs the permission to edit employee records",
+    "Um einen Ablauf zu ver\xF6ffentlichen, der Akten \xE4ndert, braucht es das Recht, Personalakten zu bearbeiten",
+    "Publier un circuit qui modifie les fiches exige le droit de modifier les fiches salari\xE9s",
+    "Publicar un flujo que cambia fichas requiere permiso para editarlas"
+  ],
+  "Karta yaz\u0131lacak de\u011Fer bo\u015F; kart de\u011Fi\u015Ftirilmedi": [
+    "The value to write is empty; the record was not changed",
+    "Der einzutragende Wert ist leer; die Akte wurde nicht ge\xE4ndert",
+    "La valeur \xE0 inscrire est vide ; la fiche n'a pas \xE9t\xE9 modifi\xE9e",
+    "El valor a escribir est\xE1 vac\xEDo; la ficha no se cambi\xF3"
+  ],
+  "Kar\u015F\u0131la\u015Ft\u0131r\u0131lamayan de\u011Ferler (%)": [
+    "Values that cannot be compared ({1})",
+    "Werte, die sich nicht vergleichen lassen ({1})",
+    "Valeurs non comparables ({1})",
+    "Valores que no se pueden comparar ({1})"
+  ],
+  "Kendi avans\u0131n\u0131z\u0131 elle kapatamazs\u0131n\u0131z": [
+    "You cannot close your own advance by hand",
+    "Sie k\xF6nnen Ihren eigenen Vorschuss nicht manuell schlie\xDFen",
+    "Vous ne pouvez pas cl\xF4turer manuellement votre propre avance",
+    "No puede cerrar a mano su propio anticipo"
+  ],
+  "Kendili\u011Finden ya da elle ba\u015Flayan ak\u0131\u015Fta talep formu olmaz": [
+    "A flow that starts automatically or by hand has no request form",
+    "Ein automatisch oder manuell startender Ablauf hat kein Antragsformular",
+    "Un circuit d\xE9marr\xE9 automatiquement ou manuellement n'a pas de formulaire",
+    "Un flujo que empieza solo o a mano no tiene formulario"
+  ],
+  "Kendinize tebrik g\xF6nderemezsiniz": [
+    "You cannot send congratulations to yourself",
+    "Sie k\xF6nnen sich nicht selbst gratulieren",
+    "Vous ne pouvez pas vous f\xE9liciter vous-m\xEAme",
+    "No puede felicitarse a s\xED mismo"
+  ],
+  "Kesintisi ya da kapatmas\u0131 ba\u015Flam\u0131\u015F avans iptal edilemez": [
+    "An advance whose deduction or settlement has started cannot be cancelled",
+    "Ein Vorschuss mit begonnenem Abzug oder begonnener Abrechnung kann nicht storniert werden",
+    "Une avance dont la retenue ou la cl\xF4ture a commenc\xE9 ne peut pas \xEAtre annul\xE9e",
+    "No se puede anular un anticipo con descuento o liquidaci\xF3n iniciados"
+  ],
+  "Kime g\xF6sterilece\u011Fini se\xE7in": [
+    "Choose who will see it",
+    "W\xE4hlen Sie, wer es sehen soll",
+    "Choisissez \xE0 qui l'afficher",
+    "Elija qui\xE9n lo ver\xE1"
+  ],
+  "Konu 3 ile 150 karakter aras\u0131nda olmal\u0131": [
+    "The subject must be 3 to 150 characters",
+    "Der Betreff muss 3 bis 150 Zeichen lang sein",
+    "L'objet doit compter de 3 \xE0 150 caract\xE8res",
+    "El asunto debe tener de 3 a 150 caracteres"
+  ],
+  "Kural c\xFCmlesinde de\u011Fer yeri ({value}) en \xE7ok bir kez ge\xE7er": [
+    "The value place ({value}) can appear at most once in a rule sentence",
+    "Der Wertplatz ({value}) darf im Regelsatz h\xF6chstens einmal vorkommen",
+    "L'emplacement de valeur ({value}) n'appara\xEEt qu'une fois au plus dans la phrase",
+    "El hueco del valor ({value}) solo puede aparecer una vez en la frase"
+  ],
+  "Liste bo\u015F, \xF6nce madde ekleyin": [
+    "The list is empty, add items first",
+    "Die Liste ist leer, f\xFCgen Sie zuerst Punkte hinzu",
+    "La liste est vide, ajoutez d'abord des \xE9l\xE9ments",
+    "La lista est\xE1 vac\xEDa, a\xF1ada antes elementos"
+  ],
+  "Liste bulunamad\u0131": [
+    "List not found",
+    "Liste nicht gefunden",
+    "Liste introuvable",
+    "Lista no encontrada"
+  ],
+  "Liste kapal\u0131": [
+    "The list is closed",
+    "Die Liste ist geschlossen",
+    "La liste est ferm\xE9e",
+    "La lista est\xE1 cerrada"
+  ],
+  "Maa\u015F avans\u0131na d\xF6n\xFC\u015Fen avans\u0131n kapatmas\u0131 de\u011Fi\u015Ftirilemez": [
+    "The settlement of an advance turned into a salary advance cannot be changed",
+    "Die Abrechnung eines in einen Gehaltsvorschuss umgewandelten Vorschusses kann nicht ge\xE4ndert werden",
+    "La cl\xF4ture d'une avance devenue avance sur salaire ne se modifie pas",
+    "La liquidaci\xF3n de un anticipo convertido en anticipo de sueldo no se cambia"
+  ],
+  "Maa\u015F, disiplin veya ki\u015Fisel bilgi okuyan ak\u0131\u015F destek oturumunda denenemez ve yay\u0131nlanamaz": [
+    "A flow that reads salary, disciplinary or personal data cannot be tested or published in a support session",
+    "Ein Ablauf, der Gehalts-, Disziplinar- oder pers\xF6nliche Daten liest, kann in einer Support-Sitzung weder getestet noch ver\xF6ffentlicht werden",
+    "Un circuit qui lit des donn\xE9es de salaire, disciplinaires ou personnelles ne peut \xEAtre ni test\xE9 ni publi\xE9 en session d'assistance",
+    "Un flujo que lee datos de sueldo, disciplina o personales no se puede probar ni publicar en una sesi\xF3n de soporte"
+  ],
+  "Mesaj 1 ile 4000 karakter aras\u0131nda olmal\u0131": [
+    "The message must be 1 to 4000 characters",
+    "Die Nachricht muss 1 bis 4000 Zeichen lang sein",
+    "Le message doit compter de 1 \xE0 4000 caract\xE8res",
+    "El mensaje debe tener de 1 a 4000 caracteres"
+  ],
+  "Mesaj en \xE7ok 4000 karakter olabilir": [
+    "The message can be at most 4000 characters",
+    "Die Nachricht darf h\xF6chstens 4000 Zeichen lang sein",
+    "Le message ne peut pas d\xE9passer 4000 caract\xE8res",
+    "El mensaje admite 4000 caracteres como m\xE1ximo"
+  ],
+  "Metin en \xE7ok 4000 karakter olabilir.": [
+    "The text can be at most 4000 characters.",
+    "Der Text darf h\xF6chstens 4000 Zeichen lang sein.",
+    "Le texte ne peut pas d\xE9passer 4000 caract\xE8res.",
+    "El texto admite 4000 caracteres como m\xE1ximo."
+  ],
+  "Motivera ekibinin hesab\u0131 uygulamadan silinemez.": [
+    "The account of the Motivera team cannot be deleted from the app.",
+    "Das Konto des Motivera-Teams kann nicht in der App gel\xF6scht werden.",
+    "Le compte de l'\xE9quipe Motivera ne se supprime pas depuis l'application.",
+    "La cuenta del equipo de Motivera no se puede borrar desde la aplicaci\xF3n."
+  ],
+  "M\xFCkerrer talep s\xFCresi 0\u20131440 dakika olmal\u0131": [
+    "The duplicate request period must be 0\u20131440 minutes",
+    "Die Sperrzeit f\xFCr doppelte Antr\xE4ge muss 0\u20131440 Minuten betragen",
+    "Le d\xE9lai anti-doublon doit \xEAtre de 0 \xE0 1440 minutes",
+    "El periodo de duplicados debe ser de 0 a 1440 minutos"
+  ],
+  "Olay tarihini ve tutana\u011F\u0131 yaz\u0131n.": [
+    "Write the incident date and the report.",
+    "Geben Sie Vorfallsdatum und Protokoll an.",
+    "Saisissez la date des faits et le proc\xE8s-verbal.",
+    "Indique la fecha de los hechos y el acta."
+  ],
+  "Oyunuz zaten kay\u0131tl\u0131": [
+    "Your vote is already recorded",
+    "Ihre Stimme ist bereits erfasst",
+    "Votre vote est d\xE9j\xE0 enregistr\xE9",
+    "Su voto ya est\xE1 registrado"
+  ],
+  "PDF ya da foto\u011Fraf y\xFCkleyin (en \xE7ok 5 MB)": [
+    "Upload a PDF or a photo (at most 5 MB)",
+    "Laden Sie ein PDF oder Foto hoch (h\xF6chstens 5 MB)",
+    "T\xE9l\xE9versez un PDF ou une photo (5 Mo au plus)",
+    "Suba un PDF o una foto (m\xE1x. 5 MB)"
+  ],
+  "Panel eri\u015Fimi olan 1 ile 99 ki\u015Fi se\xE7in": [
+    "Choose 1 to 99 people with panel access",
+    "W\xE4hlen Sie 1 bis 99 Personen mit Portalzugang",
+    "Choisissez de 1 \xE0 99 personnes ayant acc\xE8s \xE0 l'espace web",
+    "Elija de 1 a 99 personas con acceso al panel"
+  ],
+  "Panel eri\u015Fimi olan ki\u015Filer se\xE7in": [
+    "Choose people with panel access",
+    "W\xE4hlen Sie Personen mit Portalzugang",
+    "Choisissez des personnes ayant acc\xE8s \xE0 l'espace web",
+    "Elija personas con acceso al panel"
+  ],
+  "Parametre tan\u0131ml\u0131 de\u011Fil: %": [
+    "Parameter not defined: {1}",
+    "Parameter nicht definiert: {1}",
+    "Param\xE8tre non d\xE9fini : {1}",
+    "Par\xE1metro no definido: {1}"
+  ],
+  "Pozisyon kendi alt\u0131ndaki bir pozisyona ba\u011Flanamaz": [
+    "A position cannot be placed under one of its own sub-positions",
+    "Eine Stelle kann nicht unter eine eigene nachgeordnete Stelle geh\xE4ngt werden",
+    "Un poste ne peut pas \xEAtre rattach\xE9 \xE0 l'un de ses subordonn\xE9s",
+    "Un puesto no puede depender de uno de sus subordinados"
+  ],
+  "Pozisyon zorunludur": [
+    "A position is required",
+    "Eine Stelle ist erforderlich",
+    "Le poste est obligatoire",
+    "El puesto es obligatorio"
+  ],
+  "Ret nedenini yaz\u0131n": [
+    "Write the reason for rejection",
+    "Geben Sie den Ablehnungsgrund an",
+    "Indiquez le motif du refus",
+    "Escriba el motivo del rechazo"
+  ],
+  "Ret sonras\u0131 bekleme: 1\u201320 ret ve 1\u2013720 saat olmal\u0131": [
+    "Cool-off after rejection: 1\u201320 rejections and 1\u2013720 hours",
+    "Wartezeit nach Ablehnung: 1\u201320 Ablehnungen und 1\u2013720 Stunden",
+    "D\xE9lai apr\xE8s refus : de 1 \xE0 20 refus et de 1 \xE0 720 heures",
+    "Espera tras rechazo: de 1 a 20 rechazos y de 1 a 720 horas"
+  ],
+  "Saat dilimi tan\u0131nm\u0131yor: %": [
+    "Unknown time zone: {1}",
+    "Unbekannte Zeitzone: {1}",
+    "Fuseau horaire inconnu : {1}",
+    "Zona horaria desconocida: {1}"
+  ],
+  "Saatlik talep s\u0131n\u0131r\u0131 1\u2013100 olmal\u0131": [
+    "The hourly request limit must be 1\u2013100",
+    "Das st\xFCndliche Antragslimit muss 1\u2013100 sein",
+    "La limite horaire de demandes doit \xEAtre de 1 \xE0 100",
+    "El l\xEDmite de solicitudes por hora debe ser de 1 a 100"
+  ],
+  "Sat\u0131r %: %": ["Row {1}: {2}", "Zeile {1}: {2}", "Ligne {1} : {2}", "Fila {1}: {2}"],
+  "Savunma i\xE7in bug\xFCn ya da sonras\u0131 bir son g\xFCn se\xE7in.": [
+    "Choose today or a later date as the deadline for the defence.",
+    "W\xE4hlen Sie f\xFCr die Stellungnahme eine Frist ab heute.",
+    "Choisissez aujourd'hui ou une date ult\xE9rieure comme \xE9ch\xE9ance de la d\xE9fense.",
+    "Elija hoy o una fecha posterior como plazo para la defensa."
+  ],
+  "Savunmay\u0131 ve al\u0131nd\u0131\u011F\u0131 g\xFCn\xFC yaz\u0131n.": [
+    "Write the defence and the day it was received.",
+    "Halten Sie die Stellungnahme und das Eingangsdatum fest.",
+    "Saisissez la d\xE9fense et sa date de r\xE9ception.",
+    "Escriba la defensa y el d\xEDa en que se recibi\xF3."
+  ],
+  "Say\u0131 bekleniyordu": [
+    "A number was expected",
+    "Eine Zahl wurde erwartet",
+    "Un nombre \xE9tait attendu",
+    "Se esperaba un n\xFAmero"
+  ],
+  "Se\xE7enek yaln\u0131zca se\xE7im parametresinde olur": [
+    "An option exists only in a choice parameter",
+    "Optionen gibt es nur bei Auswahlparametern",
+    "Les options n'existent que pour un param\xE8tre \xE0 choix",
+    "Las opciones solo existen en par\xE1metros de elecci\xF3n"
+  ],
+  "Se\xE7ilen b\xF6l\xFCm, lokasyon ya da ki\u015Fi bu firmada yok": [
+    "The chosen department, location or person is not in this company",
+    "Die gew\xE4hlte Abteilung, der Standort oder die Person geh\xF6rt nicht zu dieser Firma",
+    "Le service, le site ou la personne choisie n'est pas dans cette entreprise",
+    "El departamento, ubicaci\xF3n o persona elegida no es de esta empresa"
+  ],
+  "Se\xE7ilen pozisyon ya da y\xF6netici art\u0131k yok": [
+    "The chosen position or manager no longer exists",
+    "Die gew\xE4hlte Stelle oder F\xFChrungskraft gibt es nicht mehr",
+    "Le poste ou le responsable choisi n'existe plus",
+    "El puesto o responsable elegido ya no existe"
+  ],
+  "Se\xE7im parametresinin se\xE7enekleri eksik": [
+    "The options of the choice parameter are missing",
+    "Beim Auswahlparameter fehlen die Optionen",
+    "Les options du param\xE8tre \xE0 choix manquent",
+    "Faltan las opciones del par\xE1metro de elecci\xF3n"
+  ],
+  "Se\xE7iminiz ge\xE7ersiz": [
+    "Your selection is not valid",
+    "Ihre Auswahl ist ung\xFCltig",
+    "Votre s\xE9lection n'est pas valide",
+    "Su selecci\xF3n no es v\xE1lida"
+  ],
+  "Sorumlu, hesab\u0131 olan etkin bir \xE7al\u0131\u015Fan olmal\u0131": [
+    "The person responsible must be an active employee with an account",
+    "Verantwortlich muss eine aktive Person mit Konto sein",
+    "Le responsable doit \xEAtre un salari\xE9 actif disposant d'un compte",
+    "La persona responsable debe estar activa y tener cuenta"
+  ],
+  "S\xFCre dolmad\u0131. Ki\u015Fi savunma vermeyece\u011Fini bildirdiyse nas\u0131l bildirdi\u011Fini yaz\u0131n.": [
+    "The period has not ended. If the person said they will give no defence, write how they said so.",
+    "Die Frist l\xE4uft noch. Hat die Person erkl\xE4rt, keine Stellungnahme abzugeben, halten Sie fest, wie.",
+    "Le d\xE9lai n'est pas \xE9coul\xE9. Si la personne a renonc\xE9 \xE0 se d\xE9fendre, pr\xE9cisez comment elle l'a indiqu\xE9.",
+    "El plazo no ha vencido. Si la persona renunci\xF3 a defenderse, indique c\xF3mo lo comunic\xF3."
+  ],
+  "S\u0131f\u0131ra b\xF6lme": [
+    "Division by zero",
+    "Division durch null",
+    "Division par z\xE9ro",
+    "Divisi\xF3n entre cero"
+  ],
+  "Taksit se\xE7in": [
+    "Choose the instalments",
+    "W\xE4hlen Sie die Raten",
+    "Choisissez les \xE9ch\xE9ances",
+    "Elija las cuotas"
+  ],
+  "Takvimde \xE7al\u0131\u015Fma g\xFCn\xFC yok": [
+    "The calendar has no working day",
+    "Der Kalender hat keinen Arbeitstag",
+    "Le calendrier n'a aucun jour ouvr\xE9",
+    "El calendario no tiene d\xEDas laborables"
+  ],
+  "Takvimde \xE7al\u0131\u015Fma saati yok": [
+    "The calendar has no working hours",
+    "Der Kalender hat keine Arbeitszeiten",
+    "Le calendrier n'a pas d'heures de travail",
+    "El calendario no tiene horas laborables"
+  ],
+  "Talep \u015Fu an i\u015Fleniyor, birka\xE7 saniye sonra tekrar deneyin": [
+    "The request is being processed, try again in a few seconds",
+    "Der Antrag wird gerade bearbeitet, versuchen Sie es in einigen Sekunden erneut",
+    "La demande est en cours de traitement, r\xE9essayez dans quelques secondes",
+    "La solicitud se est\xE1 procesando, reintente en unos segundos"
+  ],
+  "Tamamlanan g\xF6rev silinmez": [
+    "A completed task cannot be deleted",
+    "Erledigte Aufgaben werden nicht gel\xF6scht",
+    "Une t\xE2che termin\xE9e ne se supprime pas",
+    "Una tarea completada no se borra"
+  ],
+  "Tarih aral\u0131\u011F\u0131 en \xE7ok iki y\u0131l olabilir": [
+    "The date range can be at most two years",
+    "Der Zeitraum darf h\xF6chstens zwei Jahre umfassen",
+    "La p\xE9riode ne peut pas d\xE9passer deux ans",
+    "El intervalo puede ser de dos a\xF1os como m\xE1ximo"
+  ],
+  "Tarih aral\u0131\u011F\u0131 ge\xE7ersiz": [
+    "The date range is not valid",
+    "Der Zeitraum ist ung\xFCltig",
+    "La p\xE9riode n'est pas valide",
+    "El intervalo de fechas no es v\xE1lido"
+  ],
+  "Tarih i\u015Fe giri\u015F ile bug\xFCn aras\u0131nda olmal\u0131": [
+    "The date must be between the hire date and today",
+    "Das Datum muss zwischen Eintritt und heute liegen",
+    "La date doit \xEAtre comprise entre l'embauche et aujourd'hui",
+    "La fecha debe estar entre el alta y hoy"
+  ],
+  "Tarih \xF6nceki kay\u0131ttan sonra, sonraki kay\u0131ttan \xF6nce olmal\u0131": [
+    "The date must be after the previous record and before the next one",
+    "Das Datum muss nach dem vorherigen und vor dem n\xE4chsten Eintrag liegen",
+    "La date doit \xEAtre post\xE9rieure \xE0 l'enregistrement pr\xE9c\xE9dent et ant\xE9rieure au suivant",
+    "La fecha debe ser posterior al registro anterior y anterior al siguiente"
+  ],
+  "Tebli\u011F g\xFCn\xFCn\xFC ve yolunu se\xE7in.": [
+    "Choose the day and method of notification.",
+    "W\xE4hlen Sie Tag und Art der Zustellung.",
+    "Choisissez le jour et le mode de notification.",
+    "Elija el d\xEDa y el medio de notificaci\xF3n."
+  ],
+  "Tutar, taksit say\u0131s\u0131, \xF6deme tarihi ve ilk kesinti ay\u0131 gerekli": [
+    "Amount, number of instalments, payment date and first deduction month are required",
+    "Betrag, Ratenzahl, Zahlungsdatum und erster Abzugsmonat sind erforderlich",
+    "Montant, nombre d'\xE9ch\xE9ances, date de paiement et premier mois de retenue obligatoires",
+    "Se requieren importe, n\xFAmero de cuotas, fecha de pago y primer mes de descuento"
+  ],
+  "T\xFCr ve tarih gerekli": [
+    "Type and date are required",
+    "Art und Datum sind erforderlich",
+    "Type et date obligatoires",
+    "Se requieren tipo y fecha"
+  ],
+  "Yaln\u0131zca bitmemi\u015F ve elle i\u015Faretlenen g\xF6rev devredilir": [
+    "Only an unfinished, manually checked task can be handed over",
+    "Nur eine offene, manuell abzuhakende Aufgabe kann \xFCbergeben werden",
+    "Seule une t\xE2che non termin\xE9e et coch\xE9e \xE0 la main peut \xEAtre transf\xE9r\xE9e",
+    "Solo se puede delegar una tarea sin terminar que se marque a mano"
+  ],
+  "Yaln\u0131zca depodaki kalem kullan\u0131m d\u0131\u015F\u0131 b\u0131rak\u0131l\u0131r": [
+    "Only an item in stock can be taken out of use",
+    "Nur ein Gegenstand im Lager kann ausgemustert werden",
+    "Seul un article en stock peut \xEAtre mis hors service",
+    "Solo se puede dar de baja un equipo en el almac\xE9n"
+  ],
+  "Yaln\u0131zca d\xF6n\xFC\u015Fm\xFC\u015F ya da i\u015Ften ayr\u0131lan ki\u015Finin a\xE7\u0131k avans\u0131 elle kapat\u0131l\u0131r": [
+    "Only the open advance of a person who was converted or left can be closed by hand",
+    "Manuell schlie\xDFen l\xE4sst sich nur der offene Vorschuss einer umgewandelten oder ausgeschiedenen Person",
+    "Seule l'avance ouverte d'une personne convertie ou partie se cl\xF4ture \xE0 la main",
+    "Solo se cierra a mano el anticipo abierto de una persona convertida o dada de baja"
+  ],
+  "Yaln\u0131zca e-posta ve anl\u0131k bildirim yeniden g\xF6nderilir": [
+    "Only e-mail and push notifications can be sent again",
+    "Nur E-Mails und Push-Nachrichten k\xF6nnen erneut gesendet werden",
+    "Seuls les e-mails et notifications push peuvent \xEAtre renvoy\xE9s",
+    "Solo se reenv\xEDan correos y notificaciones push"
+  ],
+  "Yaln\u0131zca taslak duyurunun dosyas\u0131 de\u011Fi\u015Ftirilebilir": [
+    "Only the file of a draft announcement can be changed",
+    "Nur die Datei eines Entwurfs kann ge\xE4ndert werden",
+    "Seul le fichier d'un brouillon peut \xEAtre modifi\xE9",
+    "Solo se cambia el archivo de un borrador"
+  ],
+  "Yaln\u0131zca taslak zamanlanabilir": [
+    "Only a draft can be scheduled",
+    "Nur ein Entwurf kann geplant werden",
+    "Seul un brouillon peut \xEAtre programm\xE9",
+    "Solo se puede programar un borrador"
+  ],
+  "Yaln\u0131zca yay\u0131ndaki duyuru i\xE7in hat\u0131rlatma g\xF6nderilir": [
+    "Reminders are sent only for a published announcement",
+    "Erinnerungen gibt es nur f\xFCr ver\xF6ffentlichte Mitteilungen",
+    "Un rappel ne s'envoie que pour une annonce publi\xE9e",
+    "Solo se recuerdan anuncios publicados"
+  ],
+  "Yay\u0131n zaman\u0131 gelecekte (en \xE7ok bir y\u0131l sonra) olmal\u0131": [
+    "The publish time must be in the future (at most one year ahead)",
+    "Der Ver\xF6ffentlichungszeitpunkt muss in der Zukunft liegen (h\xF6chstens ein Jahr)",
+    "La publication doit \xEAtre dans le futur (un an au plus)",
+    "La publicaci\xF3n debe ser futura (m\xE1ximo un a\xF1o)"
+  ],
+  "Yay\u0131nlanm\u0131\u015F duyuru de\u011Fi\u015Ftirilemez": [
+    "A published announcement cannot be changed",
+    "Eine ver\xF6ffentlichte Mitteilung kann nicht ge\xE4ndert werden",
+    "Une annonce publi\xE9e ne se modifie pas",
+    "Un anuncio publicado no se cambia"
+  ],
+  "Yeni adres eskisiyle ayn\u0131": [
+    "The new address is the same as the old one",
+    "Die neue Adresse ist dieselbe wie die alte",
+    "La nouvelle adresse est identique \xE0 l'ancienne",
+    "La direcci\xF3n nueva es igual a la anterior"
+  ],
+  "Yetkinlik a\u011F\u0131rl\u0131klar\u0131n\u0131n toplam\u0131 100 olmal\u0131": [
+    "The competency weights must add up to 100",
+    "Die Kompetenzgewichte m\xFCssen zusammen 100 ergeben",
+    "Les poids des comp\xE9tences doivent totaliser 100",
+    "Las ponderaciones de competencias deben sumar 100"
+  ],
+  "Yorum 1 ile 1000 karakter aras\u0131nda olmal\u0131": [
+    "The comment must be 1 to 1000 characters",
+    "Der Kommentar muss 1 bis 1000 Zeichen lang sein",
+    "Le commentaire doit compter de 1 \xE0 1000 caract\xE8res",
+    "El comentario debe tener de 1 a 1000 caracteres"
+  ],
+  "Zimmet kalemi bulunamad\u0131 ya da kullan\u0131m d\u0131\u015F\u0131": [
+    "Asset item not found or out of use",
+    "Inventargegenstand nicht gefunden oder ausgemustert",
+    "Article introuvable ou hors service",
+    "Equipo no encontrado o dado de baja"
+  ],
+  "\xC7al\u0131\u015Fan bulunamad\u0131": [
+    "Employee not found",
+    "Person nicht gefunden",
+    "Salari\xE9 introuvable",
+    "Empleado no encontrado"
+  ],
+  "\xC7al\u0131\u015Fan kendisine ba\u011Fl\u0131 birini y\xF6netici se\xE7emez": [
+    "An employee cannot choose someone below them as manager",
+    "Niemand kann eine unterstellte Person als F\xFChrungskraft w\xE4hlen",
+    "Un salari\xE9 ne peut pas choisir un subordonn\xE9 comme responsable",
+    "No se puede elegir como responsable a alguien que depende de la persona"
+  ],
+  "\xC7al\u0131\u015Fma saatleri en \xE7ok 6 aral\u0131kl\u0131 bir liste olmal\u0131": [
+    "Working hours must be a list of at most 6 ranges",
+    "Arbeitszeiten: h\xF6chstens 6 Zeitfenster",
+    "Les horaires : 6 plages au plus",
+    "El horario admite 6 tramos como m\xE1ximo"
+  ],
+  '\xC7al\u0131\u015Fma saatleri s\u0131ral\u0131 ve \xE7ak\u0131\u015Fmayan "SS:DD" aral\u0131klar\u0131 olmal\u0131': [
+    'Working hours must be ordered, non-overlapping "HH:MM" ranges',
+    "Arbeitszeiten m\xFCssen geordnete, \xFCberschneidungsfreie Zeitfenster \u201ESS:MM\u201C sein",
+    "Les horaires doivent \xEAtre des plages \xAB HH:MM \xBB ordonn\xE9es sans chevauchement",
+    "Los tramos \xABHH:MM\xBB deben estar ordenados y sin solaparse"
+  ],
+  "\xC7a\u011Fr\u0131lan ak\u0131\u015F yay\u0131nda, a\xE7\u0131k ve elle ba\u015Flat\u0131lan bir ak\u0131\u015F olmal\u0131": [
+    "The called flow must be published, open and started by hand",
+    "Der aufgerufene Ablauf muss ver\xF6ffentlicht, aktiv und manuell startbar sein",
+    "Le circuit appel\xE9 doit \xEAtre publi\xE9, actif et d\xE9marr\xE9 manuellement",
+    "El flujo llamado debe estar publicado, activo y ser de inicio manual"
+  ],
+  "\xC7ok s\u0131k talep a\xE7t\u0131n\u0131z, biraz sonra tekrar deneyin": [
+    "You have opened requests very often, try again a little later",
+    "Sie haben sehr oft Antr\xE4ge gestellt, versuchen Sie es sp\xE4ter erneut",
+    "Trop de demandes rapproch\xE9es, r\xE9essayez un peu plus tard",
+    "Ha abierto solicitudes muy seguidas, int\xE9ntelo m\xE1s tarde"
+  ],
+  "\xD6deme tarihi bug\xFCn ya da ge\xE7mi\u015F bir tarih olmal\u0131": [
+    "The payment date must be today or in the past",
+    "Das Zahlungsdatum muss heute oder fr\xFCher sein",
+    "La date de paiement doit \xEAtre aujourd'hui ou pass\xE9e",
+    "La fecha de pago debe ser hoy o anterior"
+  ],
+  "\xD6nce Y\xF6netmelikler ekran\u0131ndan bu \u015Fablonun y\xF6netmeli\u011Fini olu\u015Fturup yay\u0131nlay\u0131n": [
+    "First create and publish this template's policy on the Policies screen",
+    "Erstellen und ver\xF6ffentlichen Sie zuerst unter Richtlinien die Richtlinie dieser Vorlage",
+    "Cr\xE9ez et publiez d'abord le r\xE8glement de ce mod\xE8le dans R\xE8glements",
+    "Cree y publique antes el reglamento de esta plantilla en Reglamentos"
+  ],
+  "\xD6nce kendi hesab\u0131n\u0131zda iki ad\u0131ml\u0131 do\u011Frulamay\u0131 kurun.": [
+    "First set up two-step verification on your own account.",
+    "Richten Sie zuerst die Zwei-Schritt-Best\xE4tigung f\xFCr Ihr Konto ein.",
+    "Activez d'abord la v\xE9rification en deux \xE9tapes sur votre compte.",
+    "Active antes la verificaci\xF3n en dos pasos en su cuenta."
+  ],
+  "\xD6rnek veri yaln\u0131zca bo\u015F firmaya y\xFCklenir": [
+    "Sample data is loaded only into an empty company",
+    "Beispieldaten werden nur in eine leere Firma geladen",
+    "Les donn\xE9es d'exemple ne se chargent que dans une entreprise vide",
+    "Los datos de ejemplo solo se cargan en una empresa vac\xEDa"
+  ],
+  "\xDCcret ve banka bilgileri kapal\u0131, maa\u015F okunamaz": [
+    "Pay and bank details are off, the salary cannot be read",
+    "Gehalts- und Bankdaten sind deaktiviert, das Gehalt kann nicht gelesen werden",
+    "Les donn\xE9es de paie et bancaires sont d\xE9sactiv\xE9es, le salaire est illisible",
+    "Los datos salariales y bancarios est\xE1n desactivados, no se puede leer el sueldo"
+  ],
+  "\u0130fade \xE7ok derin": [
+    "The expression is too deep",
+    "Der Ausdruck ist zu tief verschachtelt",
+    "L'expression est trop imbriqu\xE9e",
+    "La expresi\xF3n es demasiado profunda"
+  ],
+  "\u0130ptal nedeni yaz\u0131n": [
+    "Write the reason for cancelling",
+    "Geben Sie den Stornierungsgrund an",
+    "Indiquez le motif d'annulation",
+    "Escriba el motivo de la anulaci\xF3n"
+  ],
+  "\u0130stisna yaln\u0131zca \xE7al\u0131\u015Fan\u0131n a\xE7t\u0131\u011F\u0131 talepte istenebilir": [
+    "An exception can be asked only on a request the employee opened",
+    "Eine Ausnahme kann nur f\xFCr selbst gestellte Antr\xE4ge beantragt werden",
+    "Une d\xE9rogation ne se demande que pour une demande ouverte par le salari\xE9",
+    "Solo se pide excepci\xF3n en solicitudes abiertas por el empleado"
+  ],
+  "\u0130zin saati ge\xE7ersiz": [
+    "The leave time is not valid",
+    "Die Urlaubsuhrzeit ist ung\xFCltig",
+    "L'heure du cong\xE9 n'est pas valide",
+    "La hora del permiso no es v\xE1lida"
+  ],
+  "\u0130zin tarih aral\u0131\u011F\u0131 ge\xE7ersiz": [
+    "The leave date range is not valid",
+    "Der Urlaubszeitraum ist ung\xFCltig",
+    "La p\xE9riode de cong\xE9 n'est pas valide",
+    "El intervalo del permiso no es v\xE1lido"
+  ],
+  "\u0130\u015Flem arg\xFCmanlar\u0131 liste olmal\u0131": [
+    "The operation arguments must be a list",
+    "Die Argumente der Rechenart m\xFCssen eine Liste sein",
+    "Les arguments de l'op\xE9ration doivent \xEAtre une liste",
+    "Los argumentos de la operaci\xF3n deben ser una lista"
+  ],
+  "\u015Eablon bulunamad\u0131": [
+    "Template not found",
+    "Vorlage nicht gefunden",
+    "Mod\xE8le introuvable",
+    "Plantilla no encontrada"
+  ],
+  "\u015Eu an de\u011Ferlendirme al\u0131nm\u0131yor": [
+    "Reviews are not being accepted now",
+    "Derzeit werden keine Beurteilungen angenommen",
+    "Les \xE9valuations ne sont pas ouvertes actuellement",
+    "Ahora no se admiten evaluaciones"
+  ]
+};
+var escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+var PATTERNS = Object.keys(TEXTS).filter((k) => k.includes("%")).sort((a, b2) => b2.replaceAll("%", "").length - a.replaceAll("%", "").length).map((k) => [new RegExp(`^${k.split("%").map(escape).join("([\\s\\S]+?)")}$`), k]);
+function serverTexts(lang) {
+  const i = LANGS.indexOf(lang);
+  return Object.fromEntries(i < 0 ? [] : Object.entries(TEXTS).map(([k, v]) => [k, v[i]]));
+}
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/http-exception.js
+var HTTPException = class extends Error {
+  res;
+  status;
+  constructor(status = 500, options) {
+    super(options?.message, { cause: options?.cause });
+    this.res = options?.res;
+    this.status = status;
+  }
+  getResponse() {
+    if (this.res) return new Response(this.res.body, {
+      status: this.status,
+      headers: this.res.headers
+    });
+    return new Response(this.message, { status: this.status });
+  }
+};
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/request/constants.js
+var GET_MATCH_RESULT = /* @__PURE__ */ Symbol();
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/utils/buffer.js
+var bufferToFormData = (arrayBuffer, contentType2) => {
+  return new Response(arrayBuffer, { headers: { "Content-Type": contentType2.replace(/^[^;]+/, (mediaType) => mediaType.toLowerCase()) } }).formData();
+};
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/utils/body.js
+var MAX_NESTED_OBJECTS = 1e4;
+var isRawRequest = (request3) => "headers" in request3;
+var parseBody = async (request3, options = /* @__PURE__ */ Object.create(null)) => {
+  const { all = false, dot = false } = options;
+  const mediaType = (isRawRequest(request3) ? request3.headers : request3.raw.headers).get("Content-Type")?.split(";")[0].trim().toLowerCase();
+  if (mediaType === "multipart/form-data" || mediaType === "application/x-www-form-urlencoded") return parseFormData(request3, {
+    all,
+    dot
+  });
+  return {};
+};
+async function parseFormData(request3, options) {
+  if (!isRawRequest(request3) && request3.bodyCache.formData) return convertFormDataToBodyData(await request3.bodyCache.formData, options);
+  const headers = isRawRequest(request3) ? request3.headers : request3.raw.headers;
+  const arrayBuffer = await request3.arrayBuffer();
+  const formDataPromise = bufferToFormData(arrayBuffer, headers.get("Content-Type") || "");
+  if (!isRawRequest(request3)) request3.bodyCache.formData = formDataPromise;
+  const formData = await formDataPromise;
+  if (formData) return convertFormDataToBodyData(formData, options);
+  return {};
+}
+function convertFormDataToBodyData(formData, options) {
+  const form = /* @__PURE__ */ Object.create(null);
+  const nestingState = { count: 0 };
+  formData.forEach((value, key) => {
+    if (!(options.all || key.endsWith("[]"))) form[key] = value;
+    else handleParsingAllValues(form, key, value);
+  });
+  if (options.dot) Object.entries(form).forEach(([key, value]) => {
+    if (key.includes(".")) {
+      handleParsingNestedValues(form, key, value, nestingState);
+      delete form[key];
+    }
+  });
+  return form;
+}
+var handleParsingAllValues = (form, key, value) => {
+  if (form[key] !== void 0) {
+    if (Array.isArray(form[key])) form[key].push(value);
+    else form[key] = [form[key], value];
+  } else if (!key.endsWith("[]")) form[key] = value;
+  else form[key] = [value];
+};
+var handleParsingNestedValues = (form, key, value, state) => {
+  if (/(?:^|\.)(?:__proto__|constructor\.prototype)\./.test(key)) return;
+  let nestedForm = form;
+  const keys3 = key.split(".", 34);
+  if (keys3.length > 33) throwNestingLimitExceeded();
+  keys3.forEach((key2, index) => {
+    if (index === keys3.length - 1) nestedForm[key2] = value;
+    else {
+      if (!nestedForm[key2] || typeof nestedForm[key2] !== "object" || Array.isArray(nestedForm[key2]) || nestedForm[key2] instanceof File) {
+        if (state.count++ >= MAX_NESTED_OBJECTS) throwNestingLimitExceeded();
+        nestedForm[key2] = /* @__PURE__ */ Object.create(null);
+      }
+      nestedForm = nestedForm[key2];
+    }
+  });
+};
+var throwNestingLimitExceeded = () => {
+  throw new Error("Nesting limit exceeded");
+};
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/utils/url.js
+var splitPath = (path) => {
+  const paths = path.split("/");
+  if (paths[0] === "") paths.shift();
+  return paths;
+};
+var splitRoutingPath = (routePath) => {
+  const { groups, path } = extractGroupsFromPath(routePath);
+  const paths = splitPath(path);
+  return replaceGroupMarks(paths, groups);
+};
+var extractGroupsFromPath = (path) => {
+  const groups = [];
+  path = path.replace(/\{(?:\{[\d,]+\}|[^}])+\}/g, (match2, index) => {
+    const mark = `@${index}`;
+    groups.push([mark, match2]);
+    return mark;
+  });
+  return {
+    groups,
+    path
+  };
+};
+var replaceGroupMarks = (paths, groups) => {
+  for (let i = groups.length - 1; i >= 0; i--) {
+    const [mark] = groups[i];
+    for (let j = paths.length - 1; j >= 0; j--) if (paths[j].includes(mark)) {
+      paths[j] = paths[j].replace(mark, groups[i][1]);
+      break;
+    }
+  }
+  return paths;
+};
+var patternCache = {};
+var getPattern = (label, next) => {
+  if (label === "*") return "*";
+  const match2 = label.match(/^\:([^\{\}]+)(?:\{(.+)\})?$/);
+  if (match2) {
+    const cacheKey2 = `${label}#${next}`;
+    if (!patternCache[cacheKey2]) {
+      if (match2[2]) patternCache[cacheKey2] = next && next[0] !== ":" && next[0] !== "*" ? [
+        cacheKey2,
+        match2[1],
+        new RegExp(`^(?:${match2[2]})(?=/${next})`)
+      ] : [
+        label,
+        match2[1],
+        new RegExp(`^(?:${match2[2]})$`)
+      ];
+      else patternCache[cacheKey2] = [
+        label,
+        match2[1],
+        true
+      ];
+    }
+    return patternCache[cacheKey2];
+  }
+  return null;
+};
+var tryDecode = (str2, decoder) => {
+  try {
+    return decoder(str2);
+  } catch {
+    return str2.replace(/(?:%[0-9A-Fa-f]{2})+/g, (match2) => {
+      try {
+        return decoder(match2);
+      } catch {
+        return match2;
+      }
+    });
+  }
+};
+var decodeURIWithPreservedPercent = (value) => decodeURI(value.includes("%25") ? value.replace(/%25/g, "%2525") : value);
+var getPath = (request3) => {
+  const url2 = request3.url;
+  const start = url2.charCodeAt(0) === 47 ? 0 : url2.indexOf("/", url2.indexOf(":") + 4);
+  let i = start;
+  for (; i < url2.length; i++) {
+    const charCode = url2.charCodeAt(i);
+    if (charCode === 37) {
+      const queryIndex = url2.indexOf("?", i);
+      const hashIndex = url2.indexOf("#", i);
+      const end = queryIndex === -1 ? hashIndex === -1 ? void 0 : hashIndex : hashIndex === -1 ? queryIndex : Math.min(queryIndex, hashIndex);
+      const path = url2.slice(start, end);
+      const decoded = tryDecode(path, decodeURIWithPreservedPercent);
+      if (/%(?![0-9A-Fa-f]{2})/.test(path)) {
+        const rewritten = new URL("http://localhost");
+        rewritten.pathname = decoded.replace(/[\\\t\n\r]/g, encodeURIComponent);
+        if (tryDecode(rewritten.pathname, decodeURIWithPreservedPercent) !== decoded) return tryDecode(path.replace(/%(?![0-9A-Fa-f]{2})/g, "%25"), decodeURIWithPreservedPercent);
+      }
+      return decoded;
+    } else if (charCode === 63 || charCode === 35) break;
+  }
+  return url2.slice(start, i);
+};
+var getPathNoStrict = (request3) => {
+  const result = getPath(request3);
+  return result.length > 1 && result.at(-1) === "/" ? result.slice(0, -1) : result;
+};
+var mergePath = (base, sub, ...rest) => {
+  if (rest.length) sub = mergePath(sub, ...rest);
+  return `${base?.[0] === "/" ? "" : "/"}${base}${sub === "/" ? "" : `${base?.at(-1) === "/" ? "" : "/"}${sub?.[0] === "/" ? sub.slice(1) : sub}`}`;
+};
+var tryDecodeURIComponent = (str2) => str2.indexOf("%") !== -1 ? tryDecode(str2, decodeURIComponent_) : str2;
+var _decodeURI = (value) => {
+  if (value.indexOf("+") !== -1) value = value.replace(/\+/g, " ");
+  return tryDecodeURIComponent(value);
+};
+var _getQueryParam = (url2, key, multiple) => {
+  const hashIndex = url2.indexOf("#", 8);
+  if (hashIndex !== -1) url2 = url2.slice(0, hashIndex);
+  let encoded;
+  if (!multiple && key && !/[%+&=]/.test(key)) {
+    const queryIndex = url2.indexOf("?", 8);
+    let keyIndex2 = queryIndex;
+    if (keyIndex2 === -1) return;
+    if (!url2.startsWith(key, keyIndex2 + 1)) keyIndex2 = url2.indexOf(`&${key}`, keyIndex2 + 1);
+    while (keyIndex2 !== -1) {
+      const trailingKeyCode = url2.charCodeAt(keyIndex2 + key.length + 1);
+      if (trailingKeyCode === 61 || trailingKeyCode === 38 || isNaN(trailingKeyCode)) {
+        if (keyIndex2 > queryIndex && /(?:^|&)[^=&]*[%+]/.test(url2.slice(queryIndex + 1, keyIndex2))) break;
+        if (trailingKeyCode === 61) {
+          const valueIndex = keyIndex2 + key.length + 2;
+          const endIndex = url2.indexOf("&", valueIndex);
+          return _decodeURI(url2.slice(valueIndex, endIndex === -1 ? void 0 : endIndex));
+        }
+        return "";
+      }
+      keyIndex2 = url2.indexOf(`&${key}`, keyIndex2 + 1);
+    }
+    encoded = /[%+]/.test(url2);
+    if (!encoded) return;
+  }
+  const results = /* @__PURE__ */ Object.create(null);
+  encoded ??= /[%+]/.test(url2);
+  let keyIndex = url2.indexOf("?", 8);
+  while (keyIndex !== -1) {
+    const nextKeyIndex = url2.indexOf("&", keyIndex + 1);
+    let valueIndex = url2.indexOf("=", keyIndex);
+    if (valueIndex > nextKeyIndex && nextKeyIndex !== -1) valueIndex = -1;
+    let name = url2.slice(keyIndex + 1, valueIndex === -1 ? nextKeyIndex === -1 ? void 0 : nextKeyIndex : valueIndex);
+    if (encoded) name = _decodeURI(name);
+    keyIndex = nextKeyIndex;
+    if (name === "") continue;
+    let value;
+    if (valueIndex === -1) value = "";
+    else {
+      value = url2.slice(valueIndex + 1, nextKeyIndex === -1 ? void 0 : nextKeyIndex);
+      if (encoded) value = _decodeURI(value);
+    }
+    if (multiple) {
+      if (!(results[name] && Array.isArray(results[name]))) results[name] = [];
+      results[name].push(value);
+    } else results[name] ??= value;
+  }
+  return key ? results[key] : results;
+};
+var getQueryParam = _getQueryParam;
+var getQueryParams = (url2, key) => {
+  return _getQueryParam(url2, key, true);
+};
+var decodeURIComponent_ = decodeURIComponent;
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/request.js
+var utf8TextRegex = /^(?:text\/|application\/(?:[\w.-]+\+)?json|application\/x-www-form-urlencoded)(?!.*charset=(?!utf-?8\b))/i;
+var HonoRequest = class {
+  raw;
+  #validatedData;
+  #matchResult;
+  routeIndex = 0;
+  path;
+  bodyCache = {};
+  constructor(request3, path = "/", matchResult = [[]]) {
+    this.raw = request3;
+    this.path = path;
+    this.#matchResult = matchResult;
+  }
+  param(key) {
+    return key ? this.#getDecodedParam(key) : this.#getAllDecodedParams();
+  }
+  #getDecodedParam(key) {
+    const paramKey = this.#matchResult[0][this.routeIndex]?.[1][key];
+    const param = this.#getParamValue(paramKey);
+    return param && tryDecodeURIComponent(param);
+  }
+  #getAllDecodedParams() {
+    const decoded = {};
+    const keys3 = Object.keys(this.#matchResult[0][this.routeIndex]?.[1] ?? {});
+    for (const key of keys3) {
+      const value = this.#getParamValue(this.#matchResult[0][this.routeIndex][1][key]);
+      if (value !== void 0) decoded[key] = tryDecodeURIComponent(value);
+    }
+    return decoded;
+  }
+  #getParamValue(paramKey) {
+    return this.#matchResult[1] ? this.#matchResult[1][paramKey] : paramKey;
+  }
+  query(key) {
+    return getQueryParam(this.url, key);
+  }
+  queries(key) {
+    return getQueryParams(this.url, key);
+  }
+  header(name) {
+    if (name) return this.raw.headers.get(name) ?? void 0;
+    const headerData = /* @__PURE__ */ Object.create(null);
+    this.raw.headers.forEach((value, key) => {
+      headerData[key] = value;
+    });
+    return headerData;
+  }
+  async parseBody(options) {
+    return parseBody(this, options);
+  }
+  #cachedBody = (key) => {
+    const { bodyCache, raw: raw2 } = this;
+    const cached2 = bodyCache[key];
+    if (cached2) return cached2;
+    const contentType2 = raw2.headers.get("content-type");
+    if (key === "text") return bodyCache.text ??= !bodyCache.arrayBuffer && contentType2 && utf8TextRegex.test(contentType2) ? raw2.text() : this.#cachedBody("arrayBuffer").then((buffer) => new TextDecoder().decode(buffer));
+    const bytes = bodyCache.arrayBuffer ??= bodyCache.text ? bodyCache.text.then((text3) => new TextEncoder().encode(text3).buffer) : raw2.arrayBuffer();
+    if (key === "arrayBuffer") return bytes;
+    return bodyCache[key] ??= bytes.then((buffer) => new Response(buffer, { headers: contentType2 ? { "Content-Type": contentType2 } : void 0 })[key]());
+  };
+  json() {
+    return this.#cachedBody("text").then((text3) => JSON.parse(text3));
+  }
+  text() {
+    return this.#cachedBody("text");
+  }
+  arrayBuffer() {
+    return this.#cachedBody("arrayBuffer");
+  }
+  bytes() {
+    return this.#cachedBody("arrayBuffer").then((buffer) => new Uint8Array(buffer));
+  }
+  blob() {
+    return this.#cachedBody("blob");
+  }
+  formData() {
+    return this.#cachedBody("formData");
+  }
+  addValidatedData(target, data) {
+    (this.#validatedData ??= {})[target] = data;
+  }
+  valid(target) {
+    return this.#validatedData?.[target];
+  }
+  get url() {
+    return this.raw.url;
+  }
+  get method() {
+    return this.raw.method;
+  }
+  get [GET_MATCH_RESULT]() {
+    return this.#matchResult;
+  }
+};
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/utils/html.js
+var HtmlEscapedCallbackPhase = {
+  Stringify: 1,
+  BeforeStream: 2,
+  Stream: 3
+};
+var raw = (value, callbacks) => {
+  const escapedString = new String(value);
+  escapedString.isEscaped = true;
+  escapedString.callbacks = callbacks;
+  return escapedString;
+};
+var resolveCallback = async (str2, phase, preserveCallbacks, context2, buffer) => {
+  if (typeof str2 === "object" && !(str2 instanceof String)) {
+    if (!(str2 instanceof Promise)) str2 = str2.toString();
+    if (str2 instanceof Promise) str2 = await str2;
+  }
+  const callbacks = str2.callbacks;
+  if (!callbacks?.length) return Promise.resolve(str2);
+  if (buffer) buffer[0] += str2;
+  else buffer = [str2];
+  const resStr = Promise.all(callbacks.map((c5) => c5({
+    phase,
+    buffer,
+    context: context2
+  }))).then((res) => Promise.all(res.filter(Boolean).map((str3) => resolveCallback(str3, phase, false, context2, buffer))).then(() => buffer[0]));
+  if (preserveCallbacks) return raw(await resStr, callbacks);
+  else return resStr;
+};
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/context.js
+var TEXT_PLAIN = "text/plain; charset=UTF-8";
+var setDefaultContentType = (contentType2, headers) => {
+  return {
+    "Content-Type": contentType2,
+    ...headers
+  };
+};
+var createResponseInstance = (body, init) => new Response(body, init);
+var Context = class {
+  #rawRequest;
+  #req;
+  errorHandler;
+  env = {};
+  #var;
+  finalized = false;
+  error;
+  #status;
+  #executionCtx;
+  #res;
+  #layout;
+  #renderer;
+  #notFoundHandler;
+  #preparedHeaders;
+  #matchResult;
+  #path;
+  constructor(req, options) {
+    this.#rawRequest = req;
+    if (options) {
+      this.#executionCtx = options.executionCtx;
+      this.env = options.env;
+      this.#notFoundHandler = options.notFoundHandler;
+      this.errorHandler = options.errorHandler;
+      this.#path = options.path;
+      this.#matchResult = options.matchResult;
+    }
+  }
+  get req() {
+    this.#req ??= new HonoRequest(this.#rawRequest, this.#path, this.#matchResult);
+    return this.#req;
+  }
+  get event() {
+    if (this.#executionCtx && "respondWith" in this.#executionCtx) return this.#executionCtx;
+    else throw Error("This context has no FetchEvent");
+  }
+  get executionCtx() {
+    if (this.#executionCtx) return this.#executionCtx;
+    else throw Error("This context has no ExecutionContext");
+  }
+  get res() {
+    return this.#res ||= createResponseInstance(null, { headers: this.#preparedHeaders ??= new Headers() });
+  }
+  set res(_res) {
+    if (this.#res && _res) {
+      _res = createResponseInstance(_res.body, _res);
+      for (const [k, v] of this.#res.headers.entries()) {
+        if (k === "content-type") continue;
+        if (k === "set-cookie") {
+          const cookies = this.#res.headers.getSetCookie();
+          _res.headers.delete("set-cookie");
+          for (const cookie of cookies) _res.headers.append("set-cookie", cookie);
+        } else _res.headers.set(k, v);
+      }
+    }
+    this.#res = _res;
+    this.finalized = true;
+  }
+  get render() {
+    return (...args) => {
+      this.#renderer ??= (content) => this.html(content);
+      return this.#renderer(...args);
+    };
+  }
+  get setLayout() {
+    return (layout2) => this.#layout = layout2;
+  }
+  get getLayout() {
+    return () => this.#layout;
+  }
+  get setRenderer() {
+    return (renderer) => {
+      this.#renderer = renderer;
+    };
+  }
+  get header() {
+    return (name, value, options) => {
+      if (this.finalized && !this.#res.bodyUsed) this.#res = createResponseInstance(this.#res.body, this.#res);
+      const headers = this.#res ? this.#res.headers : this.#preparedHeaders ??= new Headers();
+      if (value === void 0) headers.delete(name);
+      else if (options?.append) headers.append(name, value);
+      else headers.set(name, value);
+    };
+  }
+  get status() {
+    return (status) => {
+      this.#status = status;
+    };
+  }
+  get set() {
+    return (key, value) => {
+      this.#var ??= /* @__PURE__ */ new Map();
+      this.#var.set(key, value);
+    };
+  }
+  get get() {
+    return (key) => {
+      return this.#var ? this.#var.get(key) : void 0;
+    };
+  }
+  get var() {
+    if (!this.#var) return {};
+    return Object.fromEntries(this.#var);
+  }
+  #newResponse(data, arg, headers) {
+    let responseHeaders = this.#res ? new Headers(this.#res.headers) : this.#preparedHeaders;
+    if (typeof arg === "object" && arg.headers) {
+      responseHeaders ??= new Headers();
+      for (const [key, value] of new Headers(arg.headers)) if (key === "set-cookie") responseHeaders.append(key, value);
+      else responseHeaders.set(key, value);
+    }
+    if (headers) {
+      if (!responseHeaders) {
+        let count = 0;
+        for (const k in headers) if (++count > 1 || typeof headers[k] !== "string") {
+          responseHeaders = new Headers();
+          break;
+        }
+      }
+      if (responseHeaders) for (const k in headers) {
+        const v = headers[k];
+        if (typeof v === "string") responseHeaders.set(k, v);
+        else {
+          responseHeaders.delete(k);
+          for (const v2 of v) responseHeaders.append(k, v2);
+        }
+      }
+    }
+    const status = typeof arg === "number" ? arg : arg?.status ?? this.#status;
+    return createResponseInstance(data, {
+      status,
+      headers: responseHeaders ?? headers
+    });
+  }
+  get newResponse() {
+    return (...args) => this.#newResponse(...args);
+  }
+  get body() {
+    return (data, arg, headers) => this.#newResponse(data, arg, headers);
+  }
+  get text() {
+    return (text3, arg, headers) => {
+      return !this.#preparedHeaders && !this.#status && !arg && !headers && !this.finalized ? new Response(text3) : this.#newResponse(text3, arg, setDefaultContentType(TEXT_PLAIN, headers));
+    };
+  }
+  get json() {
+    return (object2, arg, headers) => {
+      const body = JSON.stringify(object2);
+      if (body === void 0) throw new TypeError("Value is not JSON serializable");
+      return this.#newResponse(body, arg, setDefaultContentType("application/json", headers));
+    };
+  }
+  get html() {
+    return (html, arg, headers) => {
+      const res = (html2) => this.#newResponse(html2, arg, setDefaultContentType("text/html; charset=UTF-8", headers));
+      return typeof html === "object" ? resolveCallback(html, HtmlEscapedCallbackPhase.Stringify, false, {}).then(res) : res(html);
+    };
+  }
+  get redirect() {
+    return (location2, status) => {
+      const locationString = String(location2);
+      this.header("Location", !/[^\x00-\xFF]/.test(locationString) ? locationString : encodeURI(locationString));
+      return this.newResponse(null, status ?? 302);
+    };
+  }
+  get notFound() {
+    return () => {
+      this.#notFoundHandler ??= () => createResponseInstance();
+      return this.#notFoundHandler(this);
+    };
+  }
+};
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/compose.js
+var toError = (err) => err instanceof Error ? err : new Error(typeof err === "string" ? err : void 0, { cause: err });
+var compose = (middleware, onError, onNotFound) => {
+  return (context2, next) => {
+    let index = -1;
+    return dispatch(0);
+    async function dispatch(i) {
+      if (i <= index) throw new Error("next() called multiple times");
+      index = i;
+      let res;
+      let isError2 = false;
+      let handler;
+      if (middleware[i]) {
+        handler = middleware[i][0][0];
+        context2.req.routeIndex = i;
+      } else handler = i === middleware.length && next || void 0;
+      if (handler) try {
+        res = await handler(context2, () => {
+          const routeIndex = context2.req.routeIndex;
+          return dispatch(i + 1).finally(() => context2.req.routeIndex = routeIndex);
+        });
+      } catch (err) {
+        if (onError) {
+          const error63 = toError(err);
+          context2.error = error63;
+          res = await onError(error63, context2);
+          isError2 = true;
+        } else throw err;
+      }
+      else if (context2.finalized === false && onNotFound) res = await onNotFound(context2);
+      if (res && (context2.finalized === false || isError2)) context2.res = res;
+      return context2;
+    }
+  };
+};
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/router.js
+var METHODS = [
+  "get",
+  "post",
+  "put",
+  "delete",
+  "options",
+  "patch",
+  "query"
+];
+var MESSAGE_MATCHER_IS_ALREADY_BUILT = "Can not add a route since the matcher is already built.";
+var UnsupportedPathError = class extends Error {
+};
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/utils/constants.js
+var COMPOSED_HANDLER = "__COMPOSED_HANDLER";
+var HANDLER_PARTS = /* @__PURE__ */ Symbol.for("hono.handlerParts");
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/hono-base.js
+var notFoundHandler = (c5) => {
+  return c5.text("404 Not Found", 404);
+};
+var errorHandler = (err, c5) => {
+  if ("getResponse" in err) {
+    const res = err.getResponse();
+    return c5.newResponse(res.body, res);
+  }
+  console.error(err);
+  return c5.text("Internal Server Error", 500);
+};
+var Hono = class Hono2 {
+  get;
+  post;
+  put;
+  delete;
+  options;
+  patch;
+  query;
+  all;
+  on;
+  use;
+  router;
+  getPath;
+  _basePath = "/";
+  #path = "/";
+  routes = [];
+  constructor(options = {}) {
+    [...METHODS, "all"].forEach((method) => {
+      this[method] = (args1, ...args) => {
+        const methodName = method.toUpperCase();
+        if (typeof args1 === "string") this.#path = args1;
+        else this.#addRoute(methodName, this.#path, args1);
+        args.forEach((handler) => {
+          this.#addRoute(methodName, this.#path, handler);
+        });
+        return this;
+      };
+    });
+    this.on = (method, path, ...handlers2) => {
+      for (const p2 of [path].flat()) {
+        this.#path = p2;
+        for (const m2 of [method].flat()) {
+          const methodName = m2.toUpperCase();
+          for (const handler of handlers2) this.#addRoute(methodName, this.#path, handler);
+        }
+      }
+      return this;
+    };
+    this.use = (arg1, ...handlers2) => {
+      if (typeof arg1 === "string") this.#path = arg1;
+      else {
+        this.#path = "*";
+        handlers2.unshift(arg1);
+      }
+      handlers2.forEach((handler) => {
+        this.#addRoute("ALL", this.#path, handler);
+      });
+      return this;
+    };
+    const { strict, ...optionsWithoutStrict } = options;
+    Object.assign(this, optionsWithoutStrict);
+    this.getPath = strict ?? true ? options.getPath ?? getPath : getPathNoStrict;
+  }
+  #clone() {
+    const clone2 = new Hono2({
+      router: this.router,
+      getPath: this.getPath
+    });
+    clone2.errorHandler = this.errorHandler;
+    clone2.#notFoundHandler = this.#notFoundHandler;
+    clone2.routes = this.routes;
+    return clone2;
+  }
+  #notFoundHandler = notFoundHandler;
+  errorHandler = errorHandler;
+  route(path, app2) {
+    const subApp = this.basePath(path);
+    app2.routes.map((r) => {
+      let handler;
+      if (app2.errorHandler === errorHandler) handler = r.handler;
+      else {
+        handler = async (c5, next) => {
+          const writable = c5;
+          const outer = c5.errorHandler;
+          writable.errorHandler = app2.errorHandler;
+          try {
+            return (await compose([], app2.errorHandler)(c5, () => r.handler(c5, next))).res;
+          } finally {
+            writable.errorHandler = outer;
+          }
+        };
+        handler[COMPOSED_HANDLER] = r.handler;
+      }
+      subApp.#addRoute(r.method, r.path, handler, r.basePath);
+    });
+    return this;
+  }
+  basePath(path) {
+    const subApp = this.#clone();
+    subApp._basePath = mergePath(this._basePath, path);
+    return subApp;
+  }
+  onError = (handler) => {
+    this.errorHandler = handler;
+    return this;
+  };
+  notFound = (handler) => {
+    this.#notFoundHandler = handler;
+    return this;
+  };
+  #addRoute(method, path, handler, baseRoutePath) {
+    const parts = handler[HANDLER_PARTS];
+    if (parts) {
+      parts.forEach((part) => this.#addRoute(method, path, part, baseRoutePath));
+      return;
+    }
+    path = mergePath(this._basePath, path);
+    const r = {
+      basePath: baseRoutePath !== void 0 ? mergePath(this._basePath, baseRoutePath) : this._basePath,
+      path,
+      method,
+      handler
+    };
+    this.router.add(method, path, [handler, r]);
+    this.routes.push(r);
+  }
+  #handleError(err, c5) {
+    const error63 = toError(err);
+    c5.error = error63;
+    return this.errorHandler(error63, c5);
+  }
+  #dispatch(request3, executionCtx, env2, method) {
+    if (method === "HEAD") return (async () => new Response(null, await this.#dispatch(request3, executionCtx, env2, "GET")))();
+    const path = this.getPath(request3, { env: env2 });
+    const matchResult = this.router.match(method, path);
+    const c5 = new Context(request3, {
+      path,
+      matchResult,
+      env: env2,
+      executionCtx,
+      notFoundHandler: this.#notFoundHandler,
+      errorHandler: this.errorHandler
+    });
+    if (matchResult[0].length === 1) {
+      let res;
+      try {
+        res = matchResult[0][0][0][0](c5, async () => {
+          c5.res = await this.#notFoundHandler(c5);
+        });
+      } catch (err) {
+        return this.#handleError(err, c5);
+      }
+      return res instanceof Promise ? res.then((resolved) => resolved || (c5.finalized ? c5.res : this.#notFoundHandler(c5))).catch((err) => this.#handleError(err, c5)) : res ?? this.#notFoundHandler(c5);
+    }
+    const composed = compose(matchResult[0], this.errorHandler, this.#notFoundHandler);
+    return (async () => {
+      try {
+        const context2 = await composed(c5);
+        if (!context2.finalized) throw new Error("Context is not finalized. Did you forget to return a Response object or `await next()`?");
+        return context2.res;
+      } catch (err) {
+        return this.#handleError(err, c5);
+      }
+    })();
+  }
+  fetch = (request3, ...rest) => {
+    return this.#dispatch(request3, rest[1], rest[0], request3.method);
+  };
+  request = (input2, requestInit, Env, executionCtx) => {
+    if (input2 instanceof Request) return this.fetch(requestInit ? new Request(input2, requestInit) : input2, Env, executionCtx);
+    input2 = input2.toString();
+    return this.fetch(new Request(/^https?:\/\//.test(input2) ? input2 : `http://localhost${mergePath("/", input2)}`, requestInit), Env, executionCtx);
+  };
+};
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/router/utils.js
+var createNullObject = () => /* @__PURE__ */ Object.create(null);
+var hasProtoParam = (path) => /\/:__proto__(?!\w)/.test(path);
+var checkOptionalParameter = (path) => {
+  if (path.charCodeAt(path.length - 1) !== 63 || !path.includes(":")) return null;
+  const segments = path.split("/");
+  const results = [];
+  let basePath = "";
+  segments.forEach((segment) => {
+    if (segment !== "" && !/\:/.test(segment)) basePath += "/" + segment;
+    else if (/\:/.test(segment)) {
+      if (segment.charCodeAt(segment.length - 1) === 63) {
+        if (basePath.endsWith("*")) throw new UnsupportedPathError(path);
+        if (results.length === 0 && basePath === "") results.push("/");
+        else results.push(basePath);
+        const optionalSegment = segment.slice(0, -1);
+        basePath += "/" + optionalSegment;
+        results.push(basePath);
+      } else basePath += "/" + segment;
+    }
+  });
+  return results.filter((v, i, a) => a.indexOf(v) === i);
+};
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/router/reg-exp-router/matcher.js
+var emptyParam = [];
+function match(method, path) {
+  const matchers = this.buildAllMatchers();
+  const match2 = ((method2, path2) => {
+    const matcher = matchers[method2] || matchers["ALL"];
+    const staticMatch = matcher[2][path2];
+    if (staticMatch) return staticMatch;
+    const match3 = path2.match(matcher[0]);
+    if (!match3) return [[], emptyParam];
+    const index = match3.indexOf("", 1);
+    return [matcher[1][index], match3];
+  });
+  this.match = match2;
+  return match2(method, path);
+}
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/router/reg-exp-router/node.js
+var LABEL_REG_EXP_STR = "[^/]+";
+var ONLY_WILDCARD_REG_EXP_STR = "[^]*";
+var PREFIXED_WILDCARD_REG_EXP_STR = "[^/]*";
+var TAIL_WILDCARD_REG_EXP_STR = "(?:|/[^]*)";
+var PATH_ERROR = /* @__PURE__ */ Symbol();
+var regExpMetaChars = /* @__PURE__ */ new Set(".\\+*[^]$()");
+function compareKey(a, b2) {
+  if (a.length === 1) return b2.length === 1 ? a < b2 ? -1 : 1 : -1;
+  if (b2.length === 1) return 1;
+  if (a === "[^]*" || a === "(?:|/[^]*)") return b2 === "[^]*" ? -1 : 1;
+  else if (b2 === "[^]*" || b2 === "(?:|/[^]*)") return -1;
+  if (a === "[^/]+") return 1;
+  else if (b2 === "[^/]+") return -1;
+  return a.length === b2.length ? a < b2 ? -1 : 1 : b2.length - a.length;
+}
+var Node = class Node2 {
+  #index;
+  #varIndex;
+  #children = createNullObject();
+  insert(tokens, index, paramMap, context2, keys3) {
+    let node3 = this;
+    for (let i = 0, len = tokens.length; i < len; i++) {
+      const token = tokens[i];
+      const pattern2 = token.length === 1 ? token === "*" ? i === len - 1 ? [
+        "",
+        "",
+        ONLY_WILDCARD_REG_EXP_STR
+      ] : tokens[i + 1][0] !== "/" ? null : tokens[i - 1] === "/" ? [
+        "",
+        "",
+        LABEL_REG_EXP_STR
+      ] : [
+        "",
+        "",
+        PREFIXED_WILDCARD_REG_EXP_STR
+      ] : null : token === "/*" ? [
+        "",
+        "",
+        TAIL_WILDCARD_REG_EXP_STR
+      ] : token.match(/^\:([^\{\}]+)(?:\{(.+)\})?$/);
+      let nextNode;
+      if (pattern2) {
+        const name = pattern2[1];
+        let regexpStr = pattern2[2] || "[^/]+";
+        if (name && pattern2[2]) {
+          if (regexpStr.startsWith("^")) throw PATH_ERROR;
+          if (new RegExp(regexpStr).test("")) throw PATH_ERROR;
+          regexpStr = regexpStr.replace(/^\((?!\?)(?=[^)]+\)$)/, "(?:");
+          if (/\((?!\?:)/.test(regexpStr)) throw PATH_ERROR;
+          if (regexpStr.length === 1 && regExpMetaChars.has(regexpStr)) throw PATH_ERROR;
+        }
+        keys3.push(regexpStr);
+        nextNode = node3.#children[regexpStr];
+        if (!nextNode) {
+          if (regexpStr !== "[^]*" && (regexpStr !== "(?:|/[^]*)" || node3.#children["[^/]*"])) {
+            for (const k in node3.#children) if ((regexpStr.length > 1 || k.length > 1) && k !== "[^]*" && (k !== "(?:|/[^]*)" || regexpStr === "[^/]*")) throw PATH_ERROR;
+          }
+          nextNode = node3.#children[regexpStr] = new Node2();
+        }
+        if (name !== "") {
+          nextNode.#varIndex ??= context2.varIndex++;
+          paramMap.push([name, nextNode.#varIndex]);
+        }
+      } else {
+        keys3.push(token);
+        nextNode = node3.#children[token];
+        if (!nextNode) {
+          for (const k in node3.#children) if (k.length > 1 && k !== "[^]*" && k !== "(?:|/[^]*)") throw PATH_ERROR;
+          nextNode = node3.#children[token] = new Node2();
+        }
+      }
+      node3 = nextNode;
+    }
+    if (node3.#index !== void 0) throw PATH_ERROR;
+    node3.#index = index;
+  }
+  buildRegExpStr() {
+    const strList = Object.keys(this.#children).sort(compareKey).map((k) => {
+      const c5 = this.#children[k];
+      const childStr = c5.buildRegExpStr();
+      return childStr === "" ? "" : (typeof c5.#varIndex === "number" ? `(${k})@${c5.#varIndex}` : regExpMetaChars.has(k) ? `\\${k}` : k) + childStr;
+    }).filter(Boolean);
+    if (typeof this.#index === "number" && this.#index !== -1) strList.unshift(`#${this.#index}`);
+    if (strList.length === 0) return "";
+    if (strList.length === 1) return strList[0];
+    return "(?:" + strList.join("|") + ")";
+  }
+};
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/router/reg-exp-router/trie.js
+var Trie = class {
+  #context = { varIndex: 0 };
+  #root = new Node();
+  #index = 0;
+  paths = createNullObject();
+  insert(path, isStatic) {
+    const keys3 = [];
+    if (isStatic) {
+      this.#root.insert(path.split(""), -1, [], this.#context, keys3);
+      this.paths[path] = [
+        -1,
+        [],
+        keys3
+      ];
+      return;
+    }
+    const paramAssoc = [];
+    const groups = [];
+    let markedPath = path;
+    for (let i = 0; ; ) {
+      let replaced = false;
+      markedPath = markedPath.replace(/\{(?:\{[\d,]+\}|[^}])+\}/g, (m2) => {
+        const mark = `@\\${i}`;
+        groups[i] = [mark, m2];
+        i++;
+        replaced = true;
+        return mark;
+      });
+      if (!replaced) break;
+    }
+    const tokens = markedPath.match(/(?::[^\/]+)|(?:\/\*$)|./gs) || [];
+    for (let i = groups.length - 1; i >= 0; i--) {
+      const [mark] = groups[i];
+      for (let j = tokens.length - 1; j >= 0; j--) if (tokens[j].indexOf(mark) !== -1) {
+        tokens[j] = tokens[j].replace(mark, groups[i][1]);
+        break;
+      }
+    }
+    this.#root.insert(tokens, this.#index, paramAssoc, this.#context, keys3);
+    this.paths[path] = [
+      this.#index++,
+      paramAssoc,
+      keys3
+    ];
+  }
+  buildRegExp() {
+    let regexp = this.#root.buildRegExpStr();
+    if (regexp === "") return [
+      /^$/,
+      [],
+      []
+    ];
+    let captureIndex = 0;
+    const indexReplacementMap = [];
+    const paramReplacementMap = [];
+    regexp = regexp.replace(/#(\d+)|@(\d+)|\.\*\$/g, (_, handlerIndex, paramIndex) => {
+      if (handlerIndex !== void 0) {
+        indexReplacementMap[++captureIndex] = Number(handlerIndex);
+        return "$()";
+      }
+      if (paramIndex !== void 0) {
+        paramReplacementMap[Number(paramIndex)] = ++captureIndex;
+        return "";
+      }
+      return "";
+    });
+    return [
+      new RegExp(`^${regexp}`),
+      indexReplacementMap,
+      paramReplacementMap
+    ];
+  }
+};
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/router/reg-exp-router/router.js
+function endsWithWildcard(keys3) {
+  const tail = keys3[keys3.length - 1];
+  return tail === "[^]*" || tail === "(?:|/[^]*)";
+}
+function covers(wildcard, target) {
+  const last = wildcard.length - 1;
+  for (let i = 0; i < last; i++) if (wildcard[i] !== target[i]) return i === last - 1 && wildcard[i] === "[^/]*" && target.length === i;
+  return wildcard[last] === "[^]*" || target.length === last || target[last] === "/";
+}
+var RegExpRouter = class {
+  name = "RegExpRouter";
+  #handlers;
+  #tries;
+  constructor() {
+    this.#handlers = { ["ALL"]: [] };
+    this.#tries = { ["ALL"]: new Trie() };
+  }
+  #insertPath(method, path) {
+    try {
+      this.#tries[method].insert(path, !/\*|\/:/.test(path));
+    } catch (e) {
+      throw e === PATH_ERROR ? new UnsupportedPathError(path) : e;
+    }
+  }
+  add(method, path, handler) {
+    const handlers2 = this.#handlers;
+    if (!handlers2) throw new Error(MESSAGE_MATCHER_IS_ALREADY_BUILT);
+    if (hasProtoParam(path)) throw new UnsupportedPathError(path);
+    const tries = this.#tries;
+    if (!handlers2[method]) {
+      tries[method] = new Trie();
+      handlers2[method] = [...handlers2["ALL"]];
+      for (const p2 in tries["ALL"].paths) this.#insertPath(method, p2);
+    }
+    if (path === "/*") path = "*";
+    const methods = method === "ALL" ? Object.keys(handlers2) : [method];
+    const paths = checkOptionalParameter(path) || [path];
+    for (const path2 of paths) for (const m2 of methods) {
+      if (!tries[m2].paths[path2]) this.#insertPath(m2, path2);
+      handlers2[m2].push([handler, path2]);
+    }
+  }
+  match = match;
+  buildAllMatchers() {
+    const matchers = createNullObject();
+    for (const method of Object.keys(this.#handlers)) matchers[method] = this.#buildMatcher(method);
+    this.#handlers = this.#tries = void 0;
+    return matchers;
+  }
+  #buildMatcher(method) {
+    const handlers2 = this.#handlers[method];
+    const trie = this.#tries[method];
+    const staticMap = createNullObject();
+    const handlerData = [];
+    const [regexp, indexReplacementMap, paramReplacementMap] = trie.buildRegExp();
+    const own2 = createNullObject();
+    const entries = handlers2.map(([h, p2], i) => {
+      (own2[p2] ??= []).push(i);
+      return [h, trie.paths[p2][1].reduceRight((map2, [key, varIndex]) => {
+        map2[key] = paramReplacementMap[varIndex];
+        return map2;
+      }, createNullObject())];
+    });
+    const wildcards = Object.keys(own2).filter((p2) => endsWithWildcard(trie.paths[p2][2]));
+    for (const path in trie.paths) {
+      const [index, , keys3] = trie.paths[path];
+      const indexes = [...own2[path]];
+      for (const p2 of wildcards) if (p2 !== path && covers(trie.paths[p2][2], keys3)) indexes.push(...own2[p2]);
+      const data = indexes.sort((a, b2) => a - b2).map((i) => entries[i]);
+      if (index === -1) {
+        const last = Math.max(-1, ...data.flatMap(([, map2]) => Object.values(map2)));
+        staticMap[path] = [data, last === -1 ? emptyParam : path.match(regexp).slice(0, last + 1)];
+      } else handlerData[index] = data;
+    }
+    return [
+      regexp,
+      indexReplacementMap.map((i) => handlerData[i]),
+      staticMap
+    ];
+  }
+};
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/router/smart-router/router.js
+var SmartRouter = class {
+  name = "SmartRouter";
+  #routers = [];
+  #routes = [];
+  constructor(init) {
+    this.#routers = init.routers;
+  }
+  add(method, path, handler) {
+    if (!this.#routes) throw new Error(MESSAGE_MATCHER_IS_ALREADY_BUILT);
+    this.#routes.push([
+      method,
+      path,
+      handler
+    ]);
+  }
+  match(method, path) {
+    if (!this.#routes) throw new Error("Fatal error");
+    const routers = this.#routers;
+    const routes = this.#routes;
+    const len = routers.length;
+    let i = 0;
+    let res;
+    for (; i < len; i++) {
+      const router = routers[i];
+      try {
+        for (let i2 = 0, len2 = routes.length; i2 < len2; i2++) router.add(...routes[i2]);
+        res = router.match(method, path);
+      } catch (e) {
+        if (e instanceof UnsupportedPathError) continue;
+        throw e;
+      }
+      this.match = router.match.bind(router);
+      this.#routers = [router];
+      this.#routes = void 0;
+      break;
+    }
+    if (i === len) throw new Error("Fatal error");
+    this.name = `SmartRouter + ${this.activeRouter.name}`;
+    return res;
+  }
+  get activeRouter() {
+    if (this.#routes || this.#routers.length !== 1) throw new Error("No active router has been determined yet.");
+    return this.#routers[0];
+  }
+};
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/router/trie-router/node.js
+var emptyParams = createNullObject();
+var order = 0;
+var Node3 = class Node4 {
+  #methods = [];
+  #children = createNullObject();
+  #patterns = [];
+  #pattern;
+  #params = emptyParams;
+  insert(method, path, handler) {
+    let curNode = this;
+    const parts = splitRoutingPath(path);
+    const possibleKeys = /* @__PURE__ */ new Set();
+    let i = 0;
+    for (const p2 of parts) {
+      const nextP = parts[++i];
+      const pattern2 = getPattern(p2, nextP) || (p2 && p2.indexOf("*") === p2.length - 1 ? p2 : null);
+      const isParam = Array.isArray(pattern2);
+      const key = isParam ? pattern2[0] : pattern2 || p2;
+      const child = curNode.#children[key] ||= new Node4();
+      if (pattern2 && !child.#pattern) {
+        child.#pattern = pattern2;
+        curNode.#patterns.push(child);
+      }
+      curNode = child;
+      if (isParam) possibleKeys.add(pattern2[1]);
+    }
+    const methodMap = createNullObject();
+    methodMap[method] = {
+      handler,
+      possibleKeys: [...possibleKeys],
+      score: ++order
+    };
+    curNode.#methods.push(methodMap);
+  }
+  #pushHandlerSets(handlerSets, node3, method, nodeParams, params) {
+    for (let i = 0, len = node3.#methods.length; i < len; i++) {
+      const m2 = node3.#methods[i];
+      const handlerSet = m2[method] || m2["ALL"];
+      if (handlerSet) {
+        handlerSet.params = createNullObject();
+        handlerSets.push(handlerSet);
+        for (let i2 = 0, len2 = handlerSet.possibleKeys.length; i2 < len2; i2++) {
+          const key = handlerSet.possibleKeys[i2];
+          handlerSet.params[key] = params?.[key] && !i2 ? params[key] : nodeParams[key] ?? params?.[key];
+        }
+      }
+    }
+  }
+  search(method, path) {
+    const handlerSets = [];
+    this.#params = emptyParams;
+    let curNodes = [this];
+    const parts = splitPath(path);
+    const curNodesQueue = [];
+    const len = parts.length;
+    let partOffsets = null;
+    for (let i = 0; i < len; i++) {
+      const part = parts[i];
+      const isLast = i === len - 1;
+      const tempNodes = [];
+      for (let j = 0, len2 = curNodes.length; j < len2; j++) {
+        const node3 = curNodes[j];
+        const nextNode = node3.#children[part];
+        if (nextNode && nextNode.#pattern === void 0) {
+          nextNode.#params = node3.#params;
+          if (isLast) {
+            if (nextNode.#children["*"]) this.#pushHandlerSets(handlerSets, nextNode.#children["*"], method, node3.#params);
+            this.#pushHandlerSets(handlerSets, nextNode, method, node3.#params);
+          } else tempNodes.push(nextNode);
+        }
+        for (const child of node3.#patterns) {
+          const pattern2 = child.#pattern;
+          const params = node3.#params === emptyParams ? {} : { ...node3.#params };
+          if (typeof pattern2 === "string") {
+            if (pattern2 === "*" || part.startsWith(pattern2.slice(0, -1))) {
+              this.#pushHandlerSets(handlerSets, child, method, node3.#params);
+              if (pattern2 !== "*" || part !== "") {
+                if (isLast && child.#children["*"]) this.#pushHandlerSets(handlerSets, child.#children["*"], method, node3.#params);
+                child.#params = params;
+                tempNodes.push(child);
+              }
+            }
+            continue;
+          }
+          const [, name, matcher] = pattern2;
+          if (!part && matcher === true) continue;
+          if (matcher !== true) {
+            if (!partOffsets) {
+              partOffsets = [];
+              let offset = path[0] === "/" ? 1 : 0;
+              for (let p2 = 0; p2 < len; p2++) {
+                partOffsets[p2] = offset;
+                offset += parts[p2].length + 1;
+              }
+            }
+            const restPathString = path.slice(partOffsets[i]);
+            const m2 = matcher.exec(restPathString);
+            if (m2) {
+              if (!Object.hasOwn(params, name)) params[name] = m2[0];
+              this.#pushHandlerSets(handlerSets, child, method, node3.#params, params);
+              if (m2[0].length === restPathString.length && child.#children["*"]) this.#pushHandlerSets(handlerSets, child.#children["*"], method, node3.#params, params);
+              for (const _ in child.#children) {
+                child.#params = params;
+                const componentCount = m2[0].match(/\//g)?.length ?? 0;
+                (curNodesQueue[componentCount] ||= []).push(child);
+                break;
+              }
+              continue;
+            }
+          }
+          if (matcher === true || matcher.test(part)) {
+            if (!Object.hasOwn(params, name)) params[name] = part;
+            if (isLast) {
+              this.#pushHandlerSets(handlerSets, child, method, params, node3.#params);
+              if (child.#children["*"]) this.#pushHandlerSets(handlerSets, child.#children["*"], method, params, node3.#params);
+            } else {
+              child.#params = params;
+              tempNodes.push(child);
+            }
+          }
+        }
+      }
+      const shifted = curNodesQueue.shift();
+      curNodes = shifted ? tempNodes.concat(shifted) : tempNodes;
+    }
+    if (handlerSets[1]) handlerSets.sort((a, b2) => {
+      return a.score - b2.score;
+    });
+    return [handlerSets.map(({ handler, params }) => [handler, params])];
+  }
+};
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/router/trie-router/router.js
+var TrieRouter = class {
+  name = "TrieRouter";
+  #node = new Node3();
+  add(method, path, handler) {
+    if (hasProtoParam(path)) throw new UnsupportedPathError(path);
+    for (const result of checkOptionalParameter(path) || [path]) this.#node.insert(method, result, handler);
+  }
+  match(method, path) {
+    return this.#node.search(method, path);
+  }
+};
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/hono.js
+var Hono3 = class extends Hono {
+  constructor(options = {}) {
+    super(options);
+    this.router = options.router ?? new SmartRouter({ routers: [new RegExpRouter(), new TrieRouter()] });
+  }
+};
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/middleware/body-limit/index.js
+var ERROR_MESSAGE = "Payload Too Large";
+var bodyLimit = (options) => {
+  const onError = options.onError || (() => {
+    const res = new Response(ERROR_MESSAGE, { status: 413 });
+    throw new HTTPException(413, { res });
+  });
+  const maxSize = options.maxSize;
+  return async function bodyLimit2(c5, next) {
+    if (!c5.req.raw.body) return next();
+    const hasTransferEncoding = c5.req.raw.headers.has("transfer-encoding");
+    if (c5.req.raw.headers.has("content-length") && !hasTransferEncoding) return parseInt(c5.req.raw.headers.get("content-length") || "0", 10) > maxSize ? onError(c5) : next();
+    let size = 0;
+    let buffer = /* @__PURE__ */ new Uint8Array(0);
+    const rawReader = c5.req.raw.body.getReader();
+    for (; ; ) {
+      const { done, value } = await rawReader.read();
+      if (done) break;
+      const offset = size;
+      size += value.length;
+      if (size > maxSize) return onError(c5);
+      if (size > buffer.length) {
+        const grown = new Uint8Array(Math.min(maxSize, Math.max(size, buffer.length * 2)));
+        grown.set(buffer.subarray(0, offset));
+        buffer = grown;
+      }
+      buffer.set(value, offset);
+    }
+    c5.req.raw = new Request(c5.req.raw, { body: buffer.subarray(0, size) });
+    return next();
+  };
+};
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/middleware/cors/index.js
+var cors = (options) => {
+  const opts = {
+    origin: "*",
+    allowMethods: [
+      "GET",
+      "HEAD",
+      "PUT",
+      "POST",
+      "DELETE",
+      "PATCH",
+      "QUERY"
+    ],
+    allowHeaders: [],
+    exposeHeaders: [],
+    ...options
+  };
+  const exposeHeadersStr = opts.exposeHeaders?.length ? opts.exposeHeaders.join(",") : void 0;
+  const allowHeadersStr = opts.allowHeaders?.length ? opts.allowHeaders.join(",") : void 0;
+  const findAllowOrigin = ((optsOrigin) => {
+    if (typeof optsOrigin === "string") {
+      if (optsOrigin === "*") return () => optsOrigin;
+      else return (origin) => optsOrigin === origin ? origin : null;
+    } else if (typeof optsOrigin === "function") return optsOrigin;
+    else return (origin) => optsOrigin.includes(origin) ? origin : null;
+  })(opts.origin);
+  const findAllowMethods = ((optsAllowMethods) => {
+    if (typeof optsAllowMethods === "function") return async (origin, c5) => (await optsAllowMethods(origin, c5)).join(",");
+    else if (Array.isArray(optsAllowMethods)) {
+      const methodsStr = optsAllowMethods.join(",");
+      return () => methodsStr;
+    } else return () => "";
+  })(opts.allowMethods);
+  return async function cors2(c5, next) {
+    function set2(key, value) {
+      c5.res.headers.set(key, value);
+    }
+    const allowOrigin = await findAllowOrigin(c5.req.header("origin") || "", c5);
+    if (allowOrigin) set2("Access-Control-Allow-Origin", allowOrigin);
+    if (opts.credentials) set2("Access-Control-Allow-Credentials", "true");
+    if (exposeHeadersStr) set2("Access-Control-Expose-Headers", exposeHeadersStr);
+    if (c5.req.method === "OPTIONS") {
+      if (opts.origin !== "*") c5.res.headers.append("Vary", "Origin");
+      if (opts.maxAge != null) set2("Access-Control-Max-Age", opts.maxAge.toString());
+      const allowMethods = await findAllowMethods(c5.req.header("origin") || "", c5);
+      if (allowMethods) set2("Access-Control-Allow-Methods", allowMethods);
+      let headersStr = allowHeadersStr;
+      if (!headersStr) {
+        const requestHeaders = c5.req.header("Access-Control-Request-Headers");
+        if (requestHeaders) headersStr = requestHeaders.split(",").map((h) => h.trim()).join(",");
+      }
+      if (headersStr) {
+        set2("Access-Control-Allow-Headers", headersStr);
+        c5.res.headers.append("Vary", "Access-Control-Request-Headers");
+      }
+      c5.res.headers.delete("Content-Length");
+      c5.res.headers.delete("Content-Type");
+      return new Response(null, {
+        headers: c5.res.headers,
+        status: 204,
+        statusText: "No Content"
+      });
+    }
+    await next();
+    if (opts.origin !== "*") c5.header("Vary", "Origin", { append: true });
+  };
+};
+
+// ../../node_modules/.pnpm/hono@5.0.2/node_modules/hono/dist/middleware/secure-headers/secure-headers.js
+var HEADERS_MAP = {
+  crossOriginEmbedderPolicy: ["Cross-Origin-Embedder-Policy", "require-corp"],
+  crossOriginResourcePolicy: ["Cross-Origin-Resource-Policy", "same-origin"],
+  crossOriginOpenerPolicy: ["Cross-Origin-Opener-Policy", "same-origin"],
+  originAgentCluster: ["Origin-Agent-Cluster", "?1"],
+  referrerPolicy: ["Referrer-Policy", "no-referrer"],
+  strictTransportSecurity: ["Strict-Transport-Security", "max-age=15552000; includeSubDomains"],
+  xContentTypeOptions: ["X-Content-Type-Options", "nosniff"],
+  xDnsPrefetchControl: ["X-DNS-Prefetch-Control", "off"],
+  xDownloadOptions: ["X-Download-Options", "noopen"],
+  xFrameOptions: ["X-Frame-Options", "SAMEORIGIN"],
+  xPermittedCrossDomainPolicies: ["X-Permitted-Cross-Domain-Policies", "none"],
+  xXssProtection: ["X-XSS-Protection", "0"]
+};
+var DEFAULT_OPTIONS = {
+  crossOriginEmbedderPolicy: false,
+  crossOriginResourcePolicy: true,
+  crossOriginOpenerPolicy: true,
+  originAgentCluster: true,
+  referrerPolicy: true,
+  strictTransportSecurity: true,
+  xContentTypeOptions: true,
+  xDnsPrefetchControl: true,
+  xDownloadOptions: true,
+  xFrameOptions: true,
+  xPermittedCrossDomainPolicies: true,
+  xXssProtection: true,
+  removePoweredBy: true,
+  permissionsPolicy: {},
+  overwrite: true
+};
+var secureHeaders = (customOptions) => {
+  const options = {
+    ...DEFAULT_OPTIONS,
+    ...customOptions
+  };
+  const headersToSet = getFilteredHeaders(options);
+  const callbacks = [];
+  if (options.contentSecurityPolicy) {
+    const [callback, value] = getCSPDirectives(options.contentSecurityPolicy, "Content-Security-Policy");
+    if (callback) callbacks.push(callback);
+    headersToSet.push(["Content-Security-Policy", value]);
+  }
+  if (options.contentSecurityPolicyReportOnly) {
+    const [callback, value] = getCSPDirectives(options.contentSecurityPolicyReportOnly, "Content-Security-Policy-Report-Only");
+    if (callback) callbacks.push(callback);
+    headersToSet.push(["Content-Security-Policy-Report-Only", value]);
+  }
+  if (options.permissionsPolicy && Object.keys(options.permissionsPolicy).length > 0) headersToSet.push(["Permissions-Policy", getPermissionsPolicyDirectives(options.permissionsPolicy)]);
+  if (options.reportingEndpoints) headersToSet.push(["Reporting-Endpoints", getReportingEndpoints(options.reportingEndpoints)]);
+  if (options.reportTo) headersToSet.push(["Report-To", getReportToOptions(options.reportTo)]);
+  return async function secureHeaders2(ctx, next) {
+    const headersToSetForReq = callbacks.length === 0 ? headersToSet : callbacks.reduce((acc, cb) => cb(ctx, acc), headersToSet);
+    await next();
+    setHeaders(ctx, headersToSetForReq, options.overwrite !== false);
+    if (options?.removePoweredBy) ctx.res.headers.delete("X-Powered-By");
+  };
+};
+function getFilteredHeaders(options) {
+  return Object.entries(HEADERS_MAP).filter(([key]) => options[key]).map(([key, defaultValue]) => {
+    const overrideValue = options[key];
+    return typeof overrideValue === "string" ? [defaultValue[0], overrideValue] : defaultValue;
+  });
+}
+function getCSPDirectives(contentSecurityPolicy, headerName) {
+  const callbacks = [];
+  const resultValues = [];
+  for (const [directive, value] of Object.entries(contentSecurityPolicy)) {
+    const valueArray = Array.isArray(value) ? value : [value];
+    valueArray.forEach((value2, i) => {
+      if (typeof value2 === "function") {
+        const index = i * 2 + 2 + resultValues.length;
+        callbacks.push((ctx, values) => {
+          values[index] = value2(ctx, directive);
+        });
+      }
+    });
+    resultValues.push(directive.replace(/[A-Z]+(?![a-z])|[A-Z]/g, (match2, offset) => offset ? "-" + match2.toLowerCase() : match2.toLowerCase()), ...valueArray.flatMap((value2) => [" ", value2]), "; ");
+  }
+  resultValues.pop();
+  return callbacks.length === 0 ? [void 0, resultValues.join("")] : [(ctx, headersToSet) => headersToSet.map((values) => {
+    if (values[0] === headerName) {
+      const clone2 = values[1].slice();
+      callbacks.forEach((cb) => {
+        cb(ctx, clone2);
+      });
+      return [values[0], clone2.join("")];
+    } else return values;
+  }), resultValues];
+}
+function getPermissionsPolicyDirectives(policy) {
+  return Object.entries(policy).map(([directive, value]) => {
+    const kebabDirective = camelToKebab(directive);
+    if (typeof value === "boolean") return `${kebabDirective}=${value ? "*" : "()"}`;
+    if (Array.isArray(value)) {
+      if (value.length === 0) return `${kebabDirective}=()`;
+      if (value.length === 1 && value[0] === "*") return `${kebabDirective}=*`;
+      if (value.length === 1 && value[0] === "none") return `${kebabDirective}=()`;
+      return `${kebabDirective}=(${value.map((item) => ["self", "src"].includes(item) ? item : `"${item}"`).join(" ")})`;
+    }
+    return "";
+  }).filter(Boolean).join(", ");
+}
+function camelToKebab(str2) {
+  return str2.replace(/([a-z\d])([A-Z])/g, "$1-$2").toLowerCase();
+}
+function getReportingEndpoints(reportingEndpoints = []) {
+  return reportingEndpoints.map((endpoint) => `${endpoint.name}="${endpoint.url}"`).join(", ");
+}
+function getReportToOptions(reportTo = []) {
+  return reportTo.map((option) => JSON.stringify(option)).join(", ");
+}
+function setHeaders(ctx, headersToSet, overwrite) {
+  headersToSet.forEach(([header, value]) => {
+    if (!overwrite && ctx.res.headers.has(header)) return;
+    ctx.res.headers.set(header, value);
+  });
+}
+
 // src/client-ip.ts
 var clientIp = (h) => h("x-real-ip")?.trim() || h("x-forwarded-for")?.split(",").pop()?.trim() || "unknown";
 
@@ -98351,8 +100337,8 @@ function firmApiRoutes(backend, now) {
 }
 
 // src/i18n.ts
-var LANGS = ["en", "de", "fr", "es"];
-var TEXTS = {
+var LANGS2 = ["en", "de", "fr", "es"];
+var TEXTS2 = {
   "Onay\u0131n\u0131z bekleniyor": [
     "Your approval is needed",
     "Ihre Genehmigung wird ben\xF6tigt",
@@ -98737,8 +100723,8 @@ var TEXTS = {
   g\u00F6rev: ["task(s)", "Aufgabe(n)", "t\xE2che(s)", "tarea(s)"]
 };
 function say(lang, text3) {
-  const i = LANGS.indexOf(lang);
-  return i < 0 ? text3 : TEXTS[text3][i];
+  const i = LANGS2.indexOf(lang);
+  return i < 0 ? text3 : TEXTS2[text3][i];
 }
 
 // src/push.ts
@@ -100110,6 +102096,10 @@ function createApp(deps) {
     })
   );
   app2.get("/health", (c5) => c5.json({ ok: true }));
+  app2.get("/v1/messages/:lang", (c5) => {
+    c5.header("cache-control", "public, max-age=3600");
+    return c5.json(serverTexts(c5.req.param("lang")));
+  });
   const refuse = (c5, error63, status) => {
     const origin = c5.req.header("origin");
     if (origin && deps.allowedOrigins.includes(origin)) {
