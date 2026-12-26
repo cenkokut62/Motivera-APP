@@ -1,3 +1,5 @@
+import { phrase } from "./say";
+
 /** First bytes each allowed extension must start with. */
 const MAGIC: Record<string, string[]> = {
   pdf: ["%PDF"],
@@ -40,11 +42,12 @@ const VBA_STORAGE = "_VBA_PROJECT".split("").join("\x00");
 export async function contentProblem(file: Blob, name: string): Promise<string | null> {
   const body = text(new Uint8Array(await file.arrayBuffer()));
   const ext = name.slice(name.lastIndexOf(".") + 1).toLowerCase();
-  if (PROGRAMS.some((p) => body.startsWith(p))) return "Program ya da betik dosyası yüklenemez.";
+  if (PROGRAMS.some((p) => body.startsWith(p)))
+    return phrase("Program ya da betik dosyası yüklenemez.");
   if (MAGIC[ext] && !MAGIC[ext].some((m) => body.startsWith(m)))
-    return `Dosyanın içeriği .${ext} uzantısıyla uyuşmuyor.`;
+    return phrase("Dosyanın içeriği .{ext} uzantısıyla uyuşmuyor.", { ext });
   // Names inside a zip and an old Office file are stored unpacked.
   if (body.includes("vbaProject.bin") || body.includes(VBA_STORAGE))
-    return "Makro içeren dosya yüklenemez. Makrosuz olarak kaydedip yeniden deneyin.";
+    return phrase("Makro içeren dosya yüklenemez. Makrosuz olarak kaydedip yeniden deneyin.");
   return null;
 }

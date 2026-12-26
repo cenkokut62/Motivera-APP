@@ -112,7 +112,9 @@ export function LegalTextsPage({
               )}
             >
               <span className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-heading text-base font-semibold">{LEGAL_TEXT_LABELS[k]}</span>
+                <span className="font-heading text-base font-semibold">
+                  {t(LEGAL_TEXT_LABELS[k])}
+                </span>
                 {history &&
                   (cur ? (
                     <Badge>{t("Yayında · Sürüm {version}", { version: cur.version })}</Badge>
@@ -177,7 +179,7 @@ function Workspace({
     setConfirming(false);
     if (error) return toast.error(t("Yayınlanamadı. Tekrar deneyin."));
     toast.success(t("Sürüm {version} yayınlandı", { version: data as number }), {
-      description: LEGAL_TEXT_LABELS[kind],
+      description: t(LEGAL_TEXT_LABELS[kind]),
     });
     setValues({});
     await onPublished();
@@ -195,7 +197,7 @@ function Workspace({
   ];
 
   return (
-    <section className="flex flex-col gap-4" aria-label={LEGAL_TEXT_LABELS[kind]}>
+    <section className="flex flex-col gap-4" aria-label={t(LEGAL_TEXT_LABELS[kind])}>
       <ol className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
         {steps.map((s, i) => (
           <li key={s.label} className="flex items-center gap-2">
@@ -263,7 +265,7 @@ function Workspace({
             {editing && (
               <>
                 <Textarea
-                  aria-label={LEGAL_TEXT_LABELS[kind]}
+                  aria-label={t(LEGAL_TEXT_LABELS[kind])}
                   value={body}
                   onChange={(e) => {
                     setBase(e.target.value);
@@ -375,7 +377,7 @@ function Workspace({
         open={confirming}
         onOpenChange={setConfirming}
         tone="primary"
-        title={t("{name} yayınlansın mı?", { name: LEGAL_TEXT_LABELS[kind] })}
+        title={t("{name} yayınlansın mı?", { name: t(LEGAL_TEXT_LABELS[kind]) })}
         points={[
           t("Metin sürüm {x} olarak yayınlanır.", { x: current ? current.version + 1 : 1 }),
           current

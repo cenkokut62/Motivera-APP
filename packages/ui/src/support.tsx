@@ -211,7 +211,7 @@ export function SupportStatusBadge({
   const side = hq ? "hq" : "firm";
   return (
     <Badge tone={STATUS_TONE[status][side]} dot>
-      {SUPPORT_STATUS[status][side]}
+      {t(SUPPORT_STATUS[status][side])}
     </Badge>
   );
 }
@@ -251,7 +251,7 @@ export function SupportList({
                     <span className="truncate">
                       {hq
                         ? row.tenant_name
-                        : `#${row.number} · ${SUPPORT_CATEGORIES[row.category]}`}
+                        : `#${row.number} · ${t(SUPPORT_CATEGORIES[row.category])}`}
                     </span>
                     <span className="shrink-0">{listTime(row.last_message_at)}</span>
                   </span>
@@ -287,7 +287,7 @@ export function SupportList({
                     <SupportStatusBadge status={row.status} hq={hq} />
                     {(row.priority === "urgent" || row.priority === "high") && (
                       <Badge tone={row.priority === "urgent" ? "danger" : "warning"}>
-                        {SUPPORT_PRIORITIES[row.priority]}
+                        {t(SUPPORT_PRIORITIES[row.priority])}
                       </Badge>
                     )}
                     {hq && (

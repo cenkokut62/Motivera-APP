@@ -1,3 +1,4 @@
+import { phrase } from "./say";
 /** One row of rpc support_list. Fields marked HQ are null in the firm panel. */
 export interface SupportTicket {
   id: string;
@@ -134,23 +135,30 @@ export function slashQuery(before: string): { at: number; query: string } | null
 }
 
 export function supportEventText(m: SupportMessage): string {
-  const by = m.author_name ?? (m.hq ? SUPPORT_TEAM : "Eski kullanıcı");
+  const unknown = phrase("Eski kullanıcı");
+  const by = m.author_name ?? (m.hq ? SUPPORT_TEAM : unknown);
+  const name = m.event_name ?? unknown;
   if (m.event === "assigned")
     return m.author_name
-      ? `${by} kaydı atadı: ${m.event_name ?? "Eski kullanıcı"}`
-      : `Otomatik atandı: ${m.event_name ?? "Eski kullanıcı"}`;
-  if (m.event === "priority")
-    return `${by} önceliği değiştirdi: ${SUPPORT_PRIORITIES[m.body as SupportPriority] ?? m.body}`;
+      ? phrase("{by} kaydı atadı: {name}", { by, name })
+      : phrase("Otomatik atandı: {name}", { name });
+  if (m.event === "priority") {
+    const priority = SUPPORT_PRIORITIES[m.body as SupportPriority];
+    return phrase("{by} önceliği değiştirdi: {priority}", {
+      by,
+      priority: priority ? phrase(priority) : (m.body ?? ""),
+    });
+  }
   switch (m.body) {
     case "resolved":
-      return `${by} kaydı çözüldü olarak işaretledi`;
+      return phrase("{by} kaydı çözüldü olarak işaretledi", { by });
     case "closed":
-      return `${by} kaydı kapattı`;
+      return phrase("{by} kaydı kapattı", { by });
     case "auto_closed":
-      return "Yeni mesaj yazılmadığı için kayıt kendiliğinden kapandı";
+      return phrase("Yeni mesaj yazılmadığı için kayıt kendiliğinden kapandı");
     case "waiting":
-      return `${by} kaydı firma yanıtı bekleniyor olarak işaretledi`;
+      return phrase("{by} kaydı firma yanıtı bekleniyor olarak işaretledi", { by });
     default:
-      return `${by} kaydı yeniden açtı`;
+      return phrase("{by} kaydı yeniden açtı", { by });
   }
 }

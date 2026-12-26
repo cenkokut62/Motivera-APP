@@ -318,7 +318,7 @@ export function RuleEditDialog({
                 </Field>
                 <SentenceField value={sentence} onChange={setSentence} error={errors.sentence} />
                 <Field
-                  label={t("Açıklama (isteğe bağlı)")}
+                  label={t("Açıklama (isteğe bağlı)", undefined, "task")}
                   hint={t("Kuralın altında küçük yazıyla görünür.")}
                 >
                   {(p) => (
@@ -663,7 +663,7 @@ export function AddRuleDialog({
                 )}
               </Field>
               <Field
-                label={t("Açıklama (isteğe bağlı)")}
+                label={t("Açıklama (isteğe bağlı)", undefined, "task")}
                 hint={t("Kuralın altında küçük yazıyla görünür.")}
               >
                 {(p) => (

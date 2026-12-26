@@ -20,3 +20,4 @@ export * from "./tenant-list";
 export * from "./automations";
 export * from "./mobile-releases";
 export * from "./file-check";
+export * from "./say";

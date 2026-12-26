@@ -119,10 +119,17 @@ function Session({
                     {timeFmt.format(new Date(e.created_at))}
                   </time>
                   <span className="min-w-0">
-                    {AUDIT_ACTIONS[e.action] ?? e.action}:{" "}
+                    {t(AUDIT_ACTIONS[e.action] ?? e.action)}:{" "}
                     {e.action === "view"
                       ? auditDetail(e)
-                      : [AUDIT_TABLES[e.table_name] ?? e.table_name, auditDetail(e)]
+                      : [
+                          t(
+                            AUDIT_TABLES[e.table_name] ?? e.table_name,
+                            undefined,
+                            e.table_name === "departments" ? "department" : undefined,
+                          ),
+                          auditDetail(e),
+                        ]
                           .filter(Boolean)
                           .join(", ")}
                   </span>

@@ -1,6 +1,25 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { FEATURE_PAGES } from "@motivera/shared";
+import {
+  AUDIT_ACTIONS,
+  AUDIT_TABLES,
+  COMPANY_TYPES,
+  CORE_FEATURES,
+  FEATURES,
+  FEATURE_PAGES,
+  HAZARD_CLASSES,
+  LEGAL_TEXT_LABELS,
+  MODULE_LABELS,
+  PACKAGE_MODULES,
+  PAY_TYPES,
+  PERMISSIONS,
+  SUBSCRIPTION_STATUS,
+  SUPPORT_CATEGORIES,
+  SUPPORT_PRIORITIES,
+  SUPPORT_STATUS,
+  TENANT_PROFILE_LABELS,
+  TENANT_PROFILE_SECTIONS,
+} from "@motivera/shared";
 import { loadCatalog, t, turkishOf } from "@motivera/ui/i18n";
 import { describe, expect, it } from "vitest";
 import { scan } from "./i18n-scan";
@@ -201,9 +220,13 @@ const sources = [UI, "src"].flatMap((dir) =>
     .filter((f) => /\.tsx?$/.test(f) && !f.includes(".test.") && !f.startsWith("locales"))
     .map((f) => join(dir, f)),
 );
+// Sentences the shared package builds for a screen are keys too.
+const SAID = ["audit", "file-check", "messages", "plans", "support", "tenant-profile"].map(
+  (f) => `../../packages/shared/src/${f}.ts`,
+);
 
 describe("translations", () => {
-  const keys = [...new Set(sources.flatMap((f) => scan(f).keys))];
+  const keys = [...new Set([...sources, ...SAID].flatMap((f) => scan(f).keys))];
 
   it.each(Object.entries({ en, de, fr, es }))("%s has every key", (_, catalog) => {
     expect(keys.filter((k) => !(k in catalog))).toEqual([]);
@@ -247,6 +270,29 @@ describe("translations", () => {
     shared.push(...scan("../bff/src/breached.ts").bare.filter((b) => b.startsWith("Bu şifre")));
     expect(shared.length).toBeGreaterThan(menu.length);
     expect(shared.filter((k) => !(k in en))).toEqual([]);
+  });
+
+  const PLACES = /^(Adana|Bayburt|Erzincan|Karabük|Mardin|Tekirdağ),/;
+  // Lists the shared package keeps in Turkish and the panel translates where it shows them.
+  it.each(Object.entries({ en, de, fr, es }))("%s has every shared label", (_, catalog) => {
+    const shared = [
+      ...Object.values(PERMISSIONS).map((p) => p.label),
+      ...[MODULE_LABELS, AUDIT_ACTIONS, AUDIT_TABLES].flatMap((o) => Object.values(o)),
+      ...[SUPPORT_CATEGORIES, SUPPORT_PRIORITIES].flatMap((o) => Object.values(o)),
+      ...Object.values(SUPPORT_STATUS).flatMap((s) => [s.firm, s.hq]),
+      ...[COMPANY_TYPES, HAZARD_CLASSES, TENANT_PROFILE_LABELS].flatMap((o) => Object.values(o)),
+      ...TENANT_PROFILE_SECTIONS.flatMap((s) => [s.title, s.note]),
+      ...Object.values(SUBSCRIPTION_STATUS).map((s) => s.label),
+      ...Object.values(FEATURES).flatMap((f) => [f.label, f.description]),
+      ...PACKAGE_MODULES.map((m) => m.label),
+      ...CORE_FEATURES,
+      ...[PAY_TYPES, LEGAL_TEXT_LABELS].flatMap((o) => Object.values(o)),
+      // Words that audit details are made of, and the form messages of the firm profile.
+      ...["audit", "tenant-profile"].flatMap((f) => scan(`../../packages/shared/src/${f}.ts`).bare),
+    ];
+    // Province names are written the same in every language.
+    const missing = [...new Set(shared)].filter((k) => !PLACES.test(k) && !(k in catalog));
+    expect(missing).toEqual([]);
   });
 
   it("falls back to Turkish and fills placeholders", () => {

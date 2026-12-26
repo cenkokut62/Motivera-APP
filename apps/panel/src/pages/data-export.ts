@@ -44,12 +44,13 @@ type Column = [key: string, label: string, map?: Map | ((v: string) => string)];
 /** Excel drops leading zeros and rounds long digit strings; the quote keeps them as text. */
 const asText = (v: string) => `'${v}`;
 const decimal = (v: string) => v.replace(".", ",");
+const shown = (o: Map): Map => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, t(v)]));
 const NO: Column = ["employee_no", t("Sicil")];
 const NAME: Column = ["name", t("Ad soyad")];
 const PROFILE_FORMAT: Partial<Record<TenantProfileField, Column[2]>> = {
-  sector: SECTORS,
-  company_type: COMPANY_TYPES,
-  hazard_class: HAZARD_CLASSES,
+  sector: shown(SECTORS),
+  company_type: shown(COMPANY_TYPES),
+  hazard_class: shown(HAZARD_CLASSES),
   tax_no: asText,
   mersis_no: asText,
   postal_code: asText,
@@ -61,7 +62,7 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
   [
     "tenant_profile",
     "firma-profili",
-    TENANT_PROFILE_FIELDS.map((f): Column => [f, TENANT_PROFILE_LABELS[f], PROFILE_FORMAT[f]]),
+    TENANT_PROFILE_FIELDS.map((f): Column => [f, t(TENANT_PROFILE_LABELS[f]), PROFILE_FORMAT[f]]),
   ],
   [
     "employees",
@@ -150,7 +151,7 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
       NO,
       NAME,
       ["valid_from", t("Geçerlilik başlangıcı")],
-      ["pay_type", t("Ücret tipi"), PAY_TYPES],
+      ["pay_type", t("Ücret tipi"), shown(PAY_TYPES)],
       ["currency", t("Para birimi")],
       ["net", t("Net"), decimal],
       ["gross", t("Brüt"), decimal],
@@ -610,7 +611,7 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
     "legal_texts",
     "yasal-metinler",
     [
-      ["kind", t("Metin"), LEGAL_TEXT_LABELS],
+      ["kind", t("Metin"), shown(LEGAL_TEXT_LABELS)],
       ["version", t("Sürüm")],
       ["published_at", t("Yayın")],
       ["body", t("Metin")],

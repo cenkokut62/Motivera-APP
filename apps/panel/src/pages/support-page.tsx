@@ -225,8 +225,8 @@ function Ticket({
             {ticket.subject}
           </h2>
           <p className="text-xs text-foreground-muted">
-            #{ticket.number} · {SUPPORT_CATEGORIES[ticket.category]} · {t("Öncelik:")}{" "}
-            {SUPPORT_PRIORITIES[ticket.priority]}
+            #{ticket.number} · {t(SUPPORT_CATEGORIES[ticket.category])} · {t("Öncelik:")}{" "}
+            {t(SUPPORT_PRIORITIES[ticket.priority])}
             {!ticket.mine && ` · ${ticket.opener_name ?? t("Eski kullanıcı")}`}
           </p>
         </div>
@@ -449,7 +449,7 @@ function NewTicketDialog({
                   <SelectContent>
                     {Object.entries(SUPPORT_CATEGORIES).map(([k, label]) => (
                       <SelectItem key={k} value={k}>
-                        {label}
+                        {t(label)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -468,7 +468,7 @@ function NewTicketDialog({
                   <SelectContent>
                     {Object.entries(SUPPORT_PRIORITIES).map(([k, label]) => (
                       <SelectItem key={k} value={k}>
-                        {label}
+                        {t(label)}
                       </SelectItem>
                     ))}
                   </SelectContent>

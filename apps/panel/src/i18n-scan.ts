@@ -77,7 +77,7 @@ export function scan(file: string) {
   /** Turkish text the code compares against: translating its source would silently break the branch. */
   const logic: string[] = [];
   const visit = (node: ts.Node) => {
-    if (ts.isCallExpression(node) && /^(t|msg|rich)$/.test(node.expression.getText())) {
+    if (ts.isCallExpression(node) && /^(t|msg|rich|phrase)$/.test(node.expression.getText())) {
       const [first, , context] = node.arguments;
       const rich = node.expression.getText() === "rich";
       if (first && ts.isStringLiteralLike(first))

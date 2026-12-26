@@ -330,7 +330,7 @@ export function PlanPicker({
         </div>
         <p className="text-[0.8125rem] leading-relaxed text-foreground-muted">
           <span className="font-medium text-foreground">{t("Her pakette:")} </span>
-          {CORE_FEATURES.join(", ")}
+          {CORE_FEATURES.map((f) => t(f)).join(", ")}
         </p>
       </section>
 
@@ -532,7 +532,7 @@ function PlanOption({
   // The firm's own words first, then the modules; the table below has the rest.
   const lines = [
     ...plan.highlights,
-    ...PACKAGE_MODULES.filter((m) => m.features.some((f) => open.has(f))).map((m) => m.label),
+    ...PACKAGE_MODULES.filter((m) => m.features.some((f) => open.has(f))).map((m) => t(m.label)),
   ].slice(0, 8);
   return (
     <button
@@ -643,7 +643,7 @@ function Compare({ plans, chosen }: { plans: Plan[]; chosen: string }) {
           {PACKAGE_MODULES.flatMap((m) => m.features).map((f) => (
             <tr key={f}>
               <th scope="row" className={rowHead}>
-                {FEATURES[f].label}
+                {t(FEATURES[f].label)}
               </th>
               {plans.map((p) => (
                 <td key={p.id}>

@@ -1,4 +1,5 @@
 // Messages on a screen: team chat (panel) and support tickets (panel, hq).
+import { phrase, sayLocale } from "./say";
 
 export interface MessageFile {
   path: string;
@@ -29,10 +30,14 @@ export const FILE_TYPES: Record<string, string> = {
 export const extension = (name: string) => /\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase() ?? "";
 
 export function fileProblem(file: Pick<File, "name" | "size">): string | null {
-  if (!(extension(file.name) in FILE_TYPES))
-    return `${file.name}: bu dosya türü gönderilemez. PDF, görsel, Office, TXT ve CSV gönderebilirsiniz.`;
-  if (file.size === 0) return `${file.name}: dosya boş.`;
-  if (file.size > MAX_FILE_BYTES) return `${file.name}: dosya 20 MB'tan büyük.`;
+  const name = file.name;
+  if (!(extension(name) in FILE_TYPES))
+    return phrase(
+      "{name}: bu dosya türü gönderilemez. PDF, görsel, Office, TXT ve CSV gönderebilirsiniz.",
+      { name },
+    );
+  if (file.size === 0) return phrase("{name}: dosya boş.", { name });
+  if (file.size > MAX_FILE_BYTES) return phrase("{name}: dosya 20 MB'tan büyük.", { name });
   return null;
 }
 
@@ -79,15 +84,10 @@ export function linkParts(text: string): { text: string; href?: string }[] {
     .map((t) => (/^https?:\/\//.test(t) ? { text: t, href: t } : { text: t }));
 }
 
-const time = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" });
-const shortDay = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short" });
-const longDay = new Intl.DateTimeFormat("tr-TR", {
-  day: "numeric",
-  month: "long",
-  weekday: "long",
-});
-const longDayYear = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
-export const clock = (iso: string) => time.format(new Date(iso));
+// In the screen's language, which is known only once the app has started.
+const date = (value: string | Date, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(sayLocale(), options).format(new Date(value));
+export const clock = (iso: string) => date(iso, { hour: "2-digit", minute: "2-digit" });
 
 function daysAgo(iso: string, now: Date) {
   const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -95,12 +95,14 @@ function daysAgo(iso: string, now: Date) {
 }
 export function dayLabel(iso: string, now = new Date()): string {
   const ago = daysAgo(iso, now);
-  if (ago === 0) return "Bugün";
-  if (ago === 1) return "Dün";
-  const d = new Date(iso);
-  return (d.getFullYear() === now.getFullYear() ? longDay : longDayYear).format(d);
+  if (ago === 0) return phrase("Bugün");
+  if (ago === 1) return phrase("Dün");
+  return new Date(iso).getFullYear() === now.getFullYear()
+    ? date(iso, { day: "numeric", month: "long", weekday: "long" })
+    : date(iso, { dateStyle: "long" });
 }
 export function listTime(iso: string, now = new Date()): string {
   const ago = daysAgo(iso, now);
-  return ago === 0 ? clock(iso) : ago === 1 ? "Dün" : shortDay.format(new Date(iso));
+  if (ago === 0) return clock(iso);
+  return ago === 1 ? phrase("Dün") : date(iso, { day: "numeric", month: "short" });
 }
