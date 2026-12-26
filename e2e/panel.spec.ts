@@ -462,6 +462,7 @@ test("the start page's numbers open the list they count", async ({ page }) => {
     requires_ack: false,
     valid_until: validUntil,
     status: "active",
+    updated_at: "2026-12-01T09:00:00Z",
     acked: 0,
     people: 0,
     source_path: null,
@@ -501,10 +502,10 @@ test("the start page's numbers open the list they count", async ({ page }) => {
   await page.getByRole("link", { name: "Süresi 30 gün içinde dolan evrak" }).click();
   await expect(page.getByText("Süzülmüş görünüm: 1 kayıt.")).toBeVisible();
   await expect(page.getByText("Size gönderilenler")).toHaveCount(0);
-  await expect(page.getByText("Süresi dolmuş talimat")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Süresi dolmuş talimat" })).toBeVisible();
   await expect(page.getByText("Süresiz yönetmelik")).toHaveCount(0);
   await page.getByRole("link", { name: "Tümünü göster" }).click();
-  await expect(page.getByText("Süresiz yönetmelik")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Süresiz yönetmelik/ })).toBeVisible();
 
   await page.goto("/ornek-tekstil");
   await page.getByRole("link", { name: "Ayrılan kişilerde zimmet" }).click();
@@ -779,7 +780,7 @@ test("policy text is kept when a draft is opened and written before publishing",
 
   // The PDF and an old version's text.
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "PDF indir" }).click();
+  await page.getByRole("link", { name: "İndir", exact: true }).click();
   expect((await download).suggestedFilename()).toContain(".pdf");
   await page.getByRole("tab", { name: "Geçmiş" }).click();
   await page.getByRole("button", { name: "Metni gör" }).click();
@@ -1165,4 +1166,70 @@ test("a survey is opened, answered and its result handed to the announcement edi
   // The handed-over text is used once.
   await page.reload();
   await expect(page.locator('input[value^="Anket sonucu"]')).toHaveCount(0);
+});
+
+test("documents: the reader confirms, a manager pages the unconfirmed and reminds them", async ({
+  page,
+}) => {
+  const base = {
+    category: "El kitabı",
+    description: null,
+    requires_ack: true,
+    valid_until: null,
+    version: 2,
+    file_path: "t/a.pdf",
+    file_name: "a.pdf",
+    updated_at: "2027-01-02T09:00:00Z",
+  };
+  const backend = await mockBackend(page, {
+    rpc: {
+      my_permissions: ["panel.access", "documents.manage"],
+      my_features: ["documents"],
+      my_documents: [
+        { ...base, id: "d1", title: "Çalışan el kitabı", acked_at: null, note: "Servis saatleri" },
+      ],
+      list_documents: [
+        {
+          ...base,
+          id: "d1",
+          title: "Çalışan el kitabı",
+          status: "active",
+          acked: 0,
+          people: 14,
+          audience: "all",
+          target_ids: [],
+          source_path: null,
+        },
+      ],
+      document_stats: [{ added: 1, acked: 0, expected: 14, acked_before: 2, expected_before: 14 }],
+      document_report: Array.from({ length: 14 }, (_, i) => ({
+        employee_id: `e${i}`,
+        full_name: `Çalışan ${String(i + 1).padStart(2, "0")}`,
+        acked_at: null,
+        department: "Depo",
+      })),
+      document_versions_of: [],
+      ack_document: null,
+      remind_document: 14,
+    },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/evrak");
+
+  await expect(page.getByText("Bu sürümde değişen: Servis saatleri")).toBeVisible();
+  await page.getByRole("button", { name: "Okudum, onayladım" }).click();
+  await expect(page.getByText("Okuduğunuz kaydedildi")).toBeVisible();
+
+  await page.getByRole("tab", { name: "Evrak yönetimi" }).click();
+  await expect(page.getByRole("heading", { name: "Onaylamayanlar (14)" })).toBeVisible();
+  await expect(page.getByText("Çalışan 12")).toBeVisible();
+  await expect(page.getByText("Çalışan 13")).toHaveCount(0);
+  await page.getByRole("button", { name: "Sonraki sayfa" }).click();
+  await expect(page.getByText("Çalışan 13")).toBeVisible();
+  await page.getByRole("button", { name: "Hatırlat" }).click();
+  await expect(page.getByText("14 kişiye hatırlatma gönderildi")).toBeVisible();
+
+  await page.getByRole("combobox", { name: "Süz" }).click();
+  await page.getByRole("option", { name: "Arşivde" }).click();
+  await expect(page.getByText("Eşleşen evrak yok")).toBeVisible();
 });

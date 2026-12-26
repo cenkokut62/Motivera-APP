@@ -31,7 +31,7 @@ import {
 } from "@motivera/ui/icons";
 import type { JSONContent } from "@tiptap/react";
 import { useEffect, useId, useRef, useState } from "react";
-import { useBlocker, useNavigate, useParams } from "react-router";
+import { useBlocker, useNavigate, useParams, Link } from "react-router";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { audienceText } from "./audience";
@@ -194,6 +194,8 @@ function Publish({ doc, source, sourceLost }: Loaded) {
     empty: !source,
   });
   const [file, setFile] = useState<File | null>(null);
+  // A new document first asks how it is made; a new version already knows.
+  const [started, setStarted] = useState(!!doc);
   const [note, setNote] = useState("");
   const [touched, setTouched] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
@@ -301,6 +303,42 @@ function Publish({ doc, source, sourceLost }: Loaded) {
     setSettings(next);
     setTouched(true);
   };
+  function pick(f: File) {
+    const p = pdfProblem(f);
+    if (p) return toast.error(p);
+    setFile(f);
+    setTouched(true);
+    setMode("upload");
+    setStarted(true);
+    if (!title) change({ ...settings, title: f.name.replace(/\.pdf$/i, "") });
+  }
+  if (!started)
+    return (
+      <Page
+        title={t("Yeni evrak")}
+        description={t("Hazır PDF yükleyin ya da panelde yazın.")}
+        actions={
+          <Button asChild variant="ghost">
+            <Link to={`/${panel.slug}/evrak`}>{t("Evraklara dön")}</Link>
+          </Button>
+        }
+      >
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <PdfDrop file={file} onFile={pick} />
+          <button
+            type="button"
+            onClick={() => setStarted(true)}
+            className="flex flex-col justify-center gap-3 border-t border-border py-8 text-left lg:border-t-0 lg:border-l lg:pl-8"
+          >
+            <PencilLine aria-hidden className="size-7 text-primary" />
+            <span className="font-heading text-lg font-semibold">{t("Panelde yazın")}</span>
+            <span className="text-sm text-foreground-muted">
+              {t("Başlık, liste, tablo ve resim; firma antetiyle PDF olur.")}
+            </span>
+          </button>
+        </div>
+      </Page>
+    );
   return (
     <Page
       title={doc ? t("Yeni sürüm") : t("Yeni evrak")}
@@ -394,18 +432,7 @@ function Publish({ doc, source, sourceLost }: Loaded) {
             }
           />
         </div>
-        {mode === "upload" && (
-          <PdfDrop
-            file={file}
-            onFile={(f) => {
-              const p = pdfProblem(f);
-              if (p) return toast.error(p);
-              setFile(f);
-              setTouched(true);
-              if (!title) change({ ...settings, title: f.name.replace(/\.pdf$/i, "") });
-            }}
-          />
-        )}
+        {mode === "upload" && <PdfDrop file={file} onFile={pick} />}
         <Block
           title={doc ? t("Bu sürüm") : t("Yayın ayarları")}
           note={
@@ -418,7 +445,7 @@ function Publish({ doc, source, sourceLost }: Loaded) {
           {doc ? (
             <Field
               label={t("Ne değişti? (isteğe bağlı)")}
-              hint={t("Sürüm geçmişinde yöneticiler görür, örneğin “Madde 4 güncellendi”.")}
+              hint={t("Çalışanlar ve yöneticiler görür, örneğin “Madde 4 güncellendi”.")}
             >
               {(p) => (
                 <Input

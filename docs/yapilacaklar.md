@@ -218,6 +218,7 @@ Denenen: izin (ret, onay, bakiye), onay zinciri (ikinci hesap), duyuru, anket, z
 - Oturumlu panelde: duyuru kaydetme ve yayınlama, "Zamanla" penceresi ve "Hatırlat", dolu izin takvimi, acil durum kişisini kaydetme. Duyuru penceresi, "Otomatik kutlamalar" kartı, boş izin takvimi ve akış şablonu seçicisi canlıda görüldü.
 - Zimmet sayfası canlıda yalnızca boş görüldü. Kalan: kalem ekleme, zimmetleme, tutanağı Belgeler'e kaydetme ve çalışan kartı Zimmet sekmesi oturumlu panelde; etiketler gerçek etiket yazıcısında; `asset_assigned` push'u cihazda.
 - Evrak sayfası canlıda yalnızca boş görüldü. Kalan: yükleme, sürüm, rapor, onay ve PDF açma oturumlu panelde; `document_ack` push'u cihazda.
+- Evrak ve yönetmelik görüntüleyici (2026-12-27): sahte verilerle denendi; canlıda gerçek PDF ile sayfa içi okuma, indirme, telefonda "Yeni sekmede aç" ve elle hatırlatma push'u denenecek. 30 günlük karşılaştırma bugünkü hedef kitleyi sayar; geçmişteki bölüm ya da hedef değişikliğini bilmez.
 - Özet ekranı canlıda tek çalışanlı firmayla görüldü; dolu veriyle görülmedi. Geçmiş/trend ve bölüm kırılımı yok.
 - Firma profili ve HQ firma sayfası canlı oturumda açıldı. Kaydetme destek oturumunda denendi. Kalan: adres değişikliği, açık ikinci sekmenin yeni adrese geçmesi, eski e-posta bağlantısı.
 - Ekip içi sohbette canlıda mesaj gönderildi (2026-12-26). Karşı tarafta denenecek: anlık mesaj ve okundu bilgisi, dosya yükleme ve indirme, "yazıyor" göstergesi, bağlantı kopup gelince eksik mesajların tamamlanması, gece silme görevi.

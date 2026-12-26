@@ -1017,6 +1017,18 @@ const TEXTS: Record<string, [string, string, string, string]> = {
     "Cette demande de transfert n'est plus valable.",
     "Esta solicitud de traspaso ya no es válida.",
   ],
+  "Bu evrak için onay beklenmiyor": [
+    "No confirmation is expected for this document",
+    "Für dieses Dokument wird keine Bestätigung erwartet",
+    "Aucune confirmation n’est attendue pour ce document",
+    "No se espera confirmación para este documento",
+  ],
+  "Son 24 saat içinde hatırlatma gönderildi": [
+    "A reminder was sent in the last 24 hours",
+    "In den letzten 24 Stunden wurde bereits erinnert",
+    "Un rappel a été envoyé ces dernières 24 heures",
+    "Ya se envió un recordatorio en las últimas 24 horas",
+  ],
   "Bu duyuru için son 24 saatte hatırlatma gönderildi": [
     "A reminder for this announcement was sent in the last 24 hours",
     "Für diese Mitteilung wurde in den letzten 24 Stunden erinnert",

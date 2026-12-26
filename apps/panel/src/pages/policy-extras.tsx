@@ -22,6 +22,7 @@ import { supabase } from "../lib/supabase";
 import { framed, pdfBlob, renderedContent } from "./document-pdf";
 import { loadFrame } from "./pdf-firm";
 import { RECORD_LOCALE } from "./pdf-frame";
+import { PdfPane } from "./pdf-pane";
 import { PhoneFrame } from "./phone-frame";
 import { splitHeadings, versionChanges } from "./policy-diff";
 import type { PolicyParameter } from "./policy-values";
@@ -152,8 +153,34 @@ export function PolicyBody({ body, className }: { body: string; className?: stri
   );
 }
 
-/** Beside the text: its headings, the rule values to write around, and how long it takes to read. */
-export function TextAside({
+export interface PrintedRule {
+  code: string;
+  label: string;
+  value: string;
+  sentence: ReactNode;
+}
+
+/** The text as shown, printed in the firm's frame. */
+async function policyPdf(
+  panel: { tenantId: string; tenantName: string },
+  name: string,
+  text: Element,
+  draft: boolean,
+): Promise<Blob> {
+  const frame = await loadFrame(panel.tenantId, panel.tenantName);
+  const info = {
+    title: name,
+    // The file keeps the date it was printed on, in the language of the record.
+    date: new Intl.DateTimeFormat(RECORD_LOCALE, { dateStyle: "long" }).format(new Date()),
+    letterhead: true,
+    signers: ["Çalışan", "Firma yetkilisi"] /* i18n-stored */,
+    draft,
+  };
+  return pdfBlob(framed(frame, info, renderedContent(text)));
+}
+
+/** The policy as the firm's document: what it looks like printed, readable as text on a phone. */
+export function PolicyDocument({
   name,
   body,
   rules,
@@ -161,9 +188,49 @@ export function TextAside({
 }: {
   name: string;
   body: string;
-  rules: { code: string; label: string; value: string; sentence: ReactNode }[];
+  rules: PrintedRule[];
+  draft: boolean;
+}) {
+  const panel = usePanel();
+  const full = useRef<HTMLDivElement>(null);
+  const text = (
+    <>
+      <PolicyBody body={body} />
+      {rules.map((r) => (
+        <div key={r.code}>{r.sentence}</div>
+      ))}
+    </>
+  );
+  return (
+    <div className="min-w-0">
+      <div ref={full} hidden>
+        <div>{text}</div>
+      </div>
+      <PdfPane
+        id={JSON.stringify([name, draft, body, rules.map((r) => [r.code, r.value])])}
+        name={`${name.replace(/[\\/:*?"<>|]+/g, " ")}.pdf`}
+        load={() => policyPdf(panel, name, full.current!.firstElementChild!, draft)}
+        fallback={<div data-policy-text>{text}</div>}
+      />
+    </div>
+  );
+}
+
+/** Beside the text: its headings, the rule values to write around, and how long it takes to read. */
+export function TextAside({
+  name,
+  body,
+  rules,
+  draft,
+  printed,
+}: {
+  name: string;
+  body: string;
+  rules: PrintedRule[];
   /** Employees do not see this version yet. */
   draft: boolean;
+  /** The document itself stands beside: it has its own download, and no headings to jump to on a wide screen. */
+  printed?: boolean;
 }) {
   const panel = usePanel();
   const [phone, setPhone] = useState(false);
@@ -183,16 +250,7 @@ export function TextAside({
   async function print(text: Element) {
     setPrinting(true);
     try {
-      const frame = await loadFrame(panel.tenantId, panel.tenantName);
-      const info = {
-        title: name,
-        // The file keeps the date it was printed on, in the language of the record.
-        date: new Intl.DateTimeFormat(RECORD_LOCALE, { dateStyle: "long" }).format(new Date()),
-        letterhead: true,
-        signers: ["Çalışan", "Firma yetkilisi"] /* i18n-stored */,
-        draft,
-      };
-      const blob = await pdfBlob(framed(frame, info, renderedContent(text)));
+      const blob = await policyPdf(panel, name, text, draft);
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `${name.replace(/[\\/:*?"<>|]+/g, " ")}.pdf`;
@@ -211,18 +269,20 @@ export function TextAside({
           <Smartphone />
           {t("Çalışan gözünden")}
         </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={printing}
-          onClick={() => {
-            const text = full.current?.firstElementChild;
-            if (text) void print(text);
-          }}
-        >
-          <Printer />
-          {t("PDF indir")}
-        </Button>
+        {!printed && (
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={printing}
+            onClick={() => {
+              const text = full.current?.firstElementChild;
+              if (text) void print(text);
+            }}
+          >
+            <Printer />
+            {t("PDF indir")}
+          </Button>
+        )}
       </div>
       <div ref={full} hidden>
         <div>
@@ -233,7 +293,10 @@ export function TextAside({
         </div>
       </div>
       {headings.length > 0 && (
-        <nav aria-label={t("İçindekiler")} className="flex flex-col gap-1.5">
+        <nav
+          aria-label={t("İçindekiler")}
+          className={cn("flex flex-col gap-1.5", printed && "lg:hidden")}
+        >
           <h3 className="font-heading text-sm font-semibold">{t("İçindekiler")}</h3>
           {headings.map((h) => (
             <button

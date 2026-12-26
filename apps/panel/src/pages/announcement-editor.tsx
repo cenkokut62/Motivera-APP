@@ -495,30 +495,32 @@ export function Editor({
             />
             <PollEditor poll={poll} onChange={touch(setPoll)} />
           </Section>
-          <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface py-3">
-            <p className="text-sm">
-              {reach !== undefined && t("{count} kişiye gidecek", { count: reach })}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button type="submit" variant="ghost" disabled={busy}>
-                {t("Taslak kaydet")}
-              </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => void save("schedule")}
-                disabled={busy || problem !== null}
-              >
-                <CalendarClock />
-                {t("Zamanla")}
-              </Button>
-              <Button
-                type="button"
-                onClick={() => void save("publish")}
-                disabled={busy || problem !== null}
-              >
-                {t("Yayınla")}
-              </Button>
+          <div className="sticky bottom-0 z-10 bg-surface pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-background py-3 pr-3 pl-5 shadow-lg">
+              <p className="text-sm">
+                {reach !== undefined && t("{count} kişiye gidecek", { count: reach })}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button type="submit" variant="ghost" disabled={busy}>
+                  {t("Taslak kaydet")}
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => void save("schedule")}
+                  disabled={busy || problem !== null}
+                >
+                  <CalendarClock />
+                  {t("Zamanla")}
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => void save("publish")}
+                  disabled={busy || problem !== null}
+                >
+                  {t("Yayınla")}
+                </Button>
+              </div>
             </div>
           </div>
         </form>
