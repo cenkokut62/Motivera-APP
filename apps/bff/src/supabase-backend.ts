@@ -11,7 +11,7 @@ import type { HookRow } from "./hooks";
 import type { FirmApiBackend } from "./routes/firm-api";
 import type { OutboxBackend } from "./routes/outbox";
 import type { HqBillingBackend } from "./routes/hq-billing";
-import type { LoadTemplate } from "./mail";
+import type { LoadLocale, LoadTemplate } from "./mail";
 import type { ReferenceSource } from "./reference-lists";
 import type { SecurityBackend } from "./security";
 import type { HqPermissionCheck } from "./routes/hq-sms";
@@ -565,6 +565,24 @@ export function createSupabaseTemplateLoader(url: string, secretKey: string): Lo
       .maybeSingle();
     if (error) throw new Error(error.code || "unreachable");
     return data as Awaited<ReturnType<LoadTemplate>>;
+  };
+}
+
+/** user_profiles.locale by address, for the mailer. */
+export function createSupabaseLocaleLoader(url: string, secretKey: string): LoadLocale {
+  const admin = createClient(url, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  return async (email) => {
+    const { data, error } = await admin
+      .from("user_profiles")
+      .select("locale")
+      .eq("email", email.toLowerCase())
+      .limit(1)
+      .abortSignal(AbortSignal.timeout(1000))
+      .maybeSingle<{ locale: string | null }>();
+    if (error) throw new Error(error.code || "unreachable");
+    return data?.locale ?? null;
   };
 }
 

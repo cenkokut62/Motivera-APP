@@ -5,6 +5,7 @@ import {
   emailProblems,
   renderEmail,
 } from "@motivera/shared";
+import { translatedContent, translatedValue } from "./mail-texts";
 
 export interface MailOptions {
   /** This text instead of the saved one (HQ's test mail). */
@@ -54,10 +55,31 @@ const withLogo = (html: string) =>
   /<body[^>]*>/i.test(html) ? html.replace(/<body[^>]*>/i, (tag) => tag + LOGO) : LOGO + html;
 
 /** Resend REST API; null when RESEND_API_KEY is missing (e-mails are then skipped). */
-export function createMailer(apiKey: string | undefined, load: LoadTemplate): SendMail | null {
+/** The language the owner of an address chose; null or a failure reads as Turkish. */
+export type LoadLocale = (email: string) => Promise<string | null>;
+
+export function createMailer(
+  apiKey: string | undefined,
+  load: LoadTemplate,
+  localeOf: LoadLocale = async () => null,
+): SendMail | null {
   if (!apiKey) return null;
   return async (to, key, vars, { content, html: page, idempotencyKey, logo } = {}) => {
-    const { subject, html, text } = renderEmail(key, vars, content ?? (await savedText(load, key)));
+    const lang = content ? null : await localeOf(to).catch(() => null);
+    const translated = translatedContent(key, lang);
+    const values = translated
+      ? (Object.fromEntries(
+          Object.entries(vars as Record<string, string>).map(([k, v]) => [
+            k,
+            translatedValue(k, v, lang!),
+          ]),
+        ) as typeof vars)
+      : vars;
+    const { subject, html, text } = renderEmail(
+      key,
+      values,
+      content ?? translated ?? (await savedText(load, key)),
+    );
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {

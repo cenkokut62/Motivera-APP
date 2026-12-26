@@ -7,6 +7,7 @@ import { createMailer } from "./mail";
 import { createPolar } from "./polar";
 import { createSmsSender } from "./sms";
 import {
+  createSupabaseLocaleLoader,
   createSupabaseAccountsBackend,
   createSupabaseAuthBackend,
   createSupabaseBackend,
@@ -126,6 +127,9 @@ const app = createApp({
     supabaseReady
       ? createSupabaseTemplateLoader(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!)
       : async () => null,
+    supabaseReady
+      ? createSupabaseLocaleLoader(env.SUPABASE_URL!, env.SUPABASE_SERVICE_ROLE_KEY!)
+      : undefined,
   ),
   supabaseUrl: env.SUPABASE_URL,
   emailHookSecret: env.SEND_EMAIL_HOOK_SECRET || undefined,
