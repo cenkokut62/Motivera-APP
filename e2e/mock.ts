@@ -82,6 +82,8 @@ export async function mockBackend(page: Page, { rpc = {}, tables = {}, aal = "aa
                   : null;
       return reply(route, one && Array.isArray(data) ? data[0] : data);
     }
+    if (request.method() !== "GET" && request.method() !== "HEAD")
+      note(`${request.method()} ${path.slice("/rest/v1/".length)}`, route);
     const table = tables[path.slice("/rest/v1/".length)];
     if (table) return reply(route, one ? table[0] : table);
     if (path === "/rest/v1/tenants") return reply(route, one ? TENANT : [TENANT]);

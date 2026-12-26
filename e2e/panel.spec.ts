@@ -574,3 +574,92 @@ test("the flow editor undoes, shows a dry run and saves after publishing", async
   await created;
   await expect(page.getByText("Taslak kaydedildi")).toBeVisible();
 });
+
+test("policy text is kept when a draft is opened and written before publishing", async ({
+  page,
+}) => {
+  const version = (id: string, status: string, body: string) => ({
+    id,
+    status,
+    version: status === "published" ? 1 : null,
+    body,
+    published_at: status === "published" ? "2026-12-10T09:00:00Z" : null,
+    published_by: null,
+    policy_parameters: [
+      {
+        id: `${id}-p`,
+        code: "P-01",
+        label: "Kıdem",
+        topic: null,
+        sentence: "En az {value} çalışmış olmalı.",
+        help: null,
+        type: "number",
+        unit: "gün",
+        options: null,
+        option_labels: null,
+        value: 90,
+        sort: 1,
+        policy_parameter_overrides: [],
+      },
+    ],
+  });
+  const policy = {
+    id: "pol1",
+    name: "Avans Yönetmeliği",
+    template_key: null,
+    employee_visible: true,
+    require_ack: false,
+    policy_versions: [version("v1", "published", "## Amaç\nAvans kuralları.")],
+  };
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_permissions: ["panel.access", "policies.view", "policies.manage"],
+      create_policy_draft: "v2",
+      publish_policy_version: 2,
+    },
+    tables: { policies: [policy], policy_versions: [version("v1", "published", "Avans.")] },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/yonetmelikler");
+  await page.getByRole("tab", { name: "Geçmiş" }).click();
+  await expect(page.getByText("İlk yayın")).toBeVisible();
+
+  // The draft appears after the page has loaded, as it does when the button is pressed.
+  policy.policy_versions.push(version("v2", "draft", "## Amaç\nAvans kuralları."));
+  await page.getByRole("button", { name: "Değişiklik yap" }).click();
+  await page.getByRole("tab", { name: "Yönetmelik metni" }).click();
+  const editor = page.getByRole("textbox", { name: "Yönetmelik metni" });
+  await expect(editor).toContainText("Avans kuralları.");
+  await page.waitForTimeout(1600);
+  expect(calls["PATCH policy_versions"]).toBeUndefined();
+
+  await editor.getByText("Avans kuralları.").click();
+  await page.keyboard.press("End");
+  await page.keyboard.type(" Yeni cümle: Ar-Ge & İK, www.ornek.com.tr");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("alt satır");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("1. Birinci");
+  await page.getByRole("button", { name: "Taslağı yayınla" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Yayınla" }).click();
+  await expect.poll(() => calls.publish_policy_version?.length).toBe(1);
+  const written = (calls["PATCH policy_versions"]!.at(-1) as { body: string }).body;
+  expect(written).toContain("Ar-Ge & İK, www.ornek.com.tr");
+  expect(written).toContain("1. Birinci");
+  expect(written).not.toMatch(/&amp;|&nbsp;|\]\(/);
+
+  // The printout and an old version's text.
+  await page.addInitScript(() => (window.print = () => {}));
+  await page.context().addInitScript(() => (window.print = () => {}));
+  const popup = page.waitForEvent("popup");
+  await page.getByRole("button", { name: "Yazdır / PDF" }).click();
+  const sheet = await popup;
+  await expect(sheet.locator("body")).toContainText("Avans kuralları.");
+  await expect(sheet.locator("body")).toContainText("çalışmış olmalı");
+  await sheet.close();
+  await page.getByRole("tab", { name: "Geçmiş" }).click();
+  await page.getByRole("button", { name: "Metni gör" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Avans.");
+});

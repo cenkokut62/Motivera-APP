@@ -5,6 +5,7 @@ import { RichEditor } from "./rich-editor";
 import { ReactFlowProvider } from "@xyflow/react";
 import { BackToFlow, EditorLayout } from "./flow-editor/editor-layout";
 import { useHistory } from "./flow-editor/history";
+import { formatValue } from "./policy-values";
 import { FlowCanvasInner } from "./flow-editor/flow-canvas";
 import type { FlowDef, RunStep } from "./flow-editor/flow-model";
 import { FormDialog } from "./flow-editor/form-editor";
@@ -1025,6 +1026,7 @@ const policiesData: PoliciesData = {
     { id: "o-ist", name: "İstanbul Merkez" },
     { id: "o-brs", name: "Bursa Fabrika" },
   ],
+  flows: [],
   roles: [
     { id: "r-ik", name: "İnsan Kaynakları" },
     { id: "r-fin", name: "Finans" },
@@ -1088,12 +1090,109 @@ const policiesData: PoliciesData = {
   ],
 };
 
+/** Invented data: one draft with a changed, a new and a removed rule, and some more policies to search. */
+function sampleDraft(): PoliciesData {
+  const [avans, yemek] = policiesData.policies;
+  const published = { ...avans!.published!, version: 3 };
+  const params = published.params.map((p) => ({ ...p, id: `d-${p.id}` }));
+  const changed = params.findIndex((p) => p.type === "number");
+  const old = params[changed]!;
+  params[changed] = { ...old, value: (old.value as number) + 30 };
+  const [gone] = params.splice(params.length - 1, 1);
+  params.push({
+    ...params[0]!,
+    id: "d-new",
+    code: "P-99",
+    label: "Yıllık avans sayısı",
+    sentence: "Bir çalışan yılda en fazla {value} avans isteyebilir.",
+    help: null,
+    type: "number",
+    unit: "kez",
+    value: 3,
+    overrides: [],
+  });
+  const oldText = formatValue(old, old.value);
+  const body = `${published.body}\n\n## 3. Süre\nAvans için en az ${oldText} şartı aranır.`;
+  const other = (id: string, name: string, version: number, day: number) => ({
+    ...yemek!,
+    id,
+    name,
+    published: {
+      ...published,
+      id: `v-${id}`,
+      version,
+      body: "",
+      published_at: `2026-11-${day}T09:00:00Z`,
+      params: published.params.slice(0, 3),
+    },
+    draft: undefined,
+  });
+  return {
+    ...policiesData,
+    flows: [
+      { id: "f1", name: "Maaş avansı", policy_id: avans!.id, codes: [gone!.code] },
+      { id: "f2", name: "İş / seyahat avansı", policy_id: avans!.id, codes: [] },
+    ],
+    policies: [
+      { ...avans!, published, draft: { ...avans!.draft!, body, params } },
+      yemek!,
+      other("p-izin", "Yıllık İzin Yönetmeliği", 3, 12),
+      other("p-masraf", "Masraf Yönetmeliği", 2, 18),
+      other("p-uzaktan", "Uzaktan Çalışma Yönetmeliği", 1, 24),
+    ],
+    sample: {
+      acks: {
+        [avans!.id]: [
+          "Ayşe Demir",
+          "Mehmet Yıldız",
+          "Zeynep Arslan",
+          "Can Öztürk",
+          "Elif Kaya",
+          "Burak Şahin",
+          "Selin Aydın",
+        ].map((full_name, i) => ({
+          employee_id: `e-${i}`,
+          full_name,
+          acked_at: i < 3 ? `2026-12-1${i + 1}T08:00:00Z` : null,
+        })),
+      },
+      history: {
+        [avans!.id]: [3, 2, 1].map((version) => ({
+          version,
+          published_at: ["2026-09-15", "2026-11-03", "2026-12-10"][version - 1] + "T09:30:00Z",
+          publisher: { id: "u-elif", name: "Elif Kaya" },
+          changes:
+            version === 1
+              ? ["İlk yayın"]
+              : version === 2
+                ? ["Kıdem şartı 180 günden 90 güne indi"]
+                : ["Acil durum avansı metne eklendi", "1 yeni kural"],
+          body: published.body,
+        })),
+        "p-izin": [3, 2, 1].map((version) => ({
+          version,
+          published_at: `2026-${version + 8 < 10 ? "0" : ""}${version + 8}-12T09:00:00Z`,
+          publisher: { id: "u-elif", name: "Elif Kaya" },
+          changes:
+            version === 1
+              ? ["İlk yayın"]
+              : version === 2
+                ? ["Devir süresi 6 aydan 12 aya çıktı", "Metne mazeret izni eklendi"]
+                : ["Yarım gün izin kuralı eklendi"],
+          body: published.body,
+        })),
+      },
+    },
+  };
+}
+
 export function PreviewPolicies() {
   const empty = new URLSearchParams(location.search).has("bos");
+  const [data] = useState(sampleDraft);
   return (
     <PoliciesView
       panel={panel}
-      data={empty ? { ...policiesData, policies: [] } : policiesData}
+      data={empty ? { ...data, policies: [] } : data}
       onChanged={() => undefined}
     />
   );

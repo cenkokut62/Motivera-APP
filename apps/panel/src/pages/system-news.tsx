@@ -113,7 +113,7 @@ export function SystemNewsStrip({ state }: { state: SystemNews }) {
   const n = state.news.find((x) => x.important && !x.seen);
   if (!n) return null;
   return (
-    <div className="mx-auto w-full max-w-[90rem] px-4 pt-5 sm:px-6">
+    <div className="mx-auto w-full max-w-[90rem] px-4 pt-3 sm:px-6">
       <NewsStrip
         news={n}
         actions={

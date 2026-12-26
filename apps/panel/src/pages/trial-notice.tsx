@@ -15,11 +15,11 @@ export function TrialNotice({ panel }: { panel: PanelState }) {
   if (days > 7 || days < 1 || (panel.isOwner && pathname === billing)) return null;
   const last = days <= 2;
   return (
-    <div className="mx-auto w-full max-w-[90rem] px-4 pt-4 sm:px-6">
+    <div className="mx-auto w-full max-w-[90rem] px-4 pt-2 sm:px-6">
       <section
         aria-label={t("Deneme süresi")}
         className={cn(
-          "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card px-3 py-2 text-[0.8125rem]",
+          "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card px-3 py-1 text-[0.8125rem]",
           last ? "bg-warning/10" : "bg-accent-soft",
         )}
       >

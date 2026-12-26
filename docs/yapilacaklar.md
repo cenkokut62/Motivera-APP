@@ -315,3 +315,12 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Red çizgisi kendi kartının hemen altından sağa döner; aynı sırada daha uzun bir kart ya da elle taşınmış kart varsa üstünden geçebilir.
 - Deneme yolu: aynı adıma giden birden çok çıkıştan hangisinin izlendiği bilinmiyorsa (şartlar dışında) çizgi boyanmaz.
 - Yeni görünüm ve "Tuvalde göster" canlı veride henüz denenmedi.
+
+## Yönetmelikler sayfası (2026-12-26)
+- Sırada (ayrı PR, migration ister): tek tek, toplu ve otomatik onay hatırlatması; onay raporunda departman ve unvan; gözden geçirme tarihi ve hatırlatması.
+- İstenmedikçe yapılmayacak: ileri tarihli yayın, yönetmeliği belirli kişilere gösterme, eski sürümü taslak olarak geri getirme.
+- Yazım ekranı başlık, kalın ve madde düğmesi sunar; elle yazılan alıntı ya da ayraç okuma görünümünde düz satır olur.
+- Mobil uygulamanın `1.` numaralı maddeleri liste olarak göstermesi mobil ekibe iletilecek.
+- Kaydedilmemiş metin, yazmayı bıraktıktan 1,2 saniye dolmadan sekme kapatılırsa kaybolur.
+- "Yazdır / PDF" yeni pencere açar; tarayıcıda gerçek yazdırma henüz denenmedi.
+- Yeni görünüm canlı veride henüz gezilmedi.
