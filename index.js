@@ -96178,6 +96178,18 @@ var TEXTS = {
     "Cette demande de transfert n'est plus valable.",
     "Esta solicitud de traspaso ya no es v\xE1lida."
   ],
+  "Bu evrak i\xE7in onay beklenmiyor": [
+    "No confirmation is expected for this document",
+    "F\xFCr dieses Dokument wird keine Best\xE4tigung erwartet",
+    "Aucune confirmation n\u2019est attendue pour ce document",
+    "No se espera confirmaci\xF3n para este documento"
+  ],
+  "Son 24 saat i\xE7inde hat\u0131rlatma g\xF6nderildi": [
+    "A reminder was sent in the last 24 hours",
+    "In den letzten 24 Stunden wurde bereits erinnert",
+    "Un rappel a \xE9t\xE9 envoy\xE9 ces derni\xE8res 24 heures",
+    "Ya se envi\xF3 un recordatorio en las \xFAltimas 24 horas"
+  ],
   "Bu duyuru i\xE7in son 24 saatte hat\u0131rlatma g\xF6nderildi": [
     "A reminder for this announcement was sent in the last 24 hours",
     "F\xFCr diese Mitteilung wurde in den letzten 24 Stunden erinnert",
