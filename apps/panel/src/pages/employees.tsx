@@ -66,7 +66,7 @@ export async function avatarUrls(paths: string[]): Promise<Map<string, string>> 
 
 type Loaded = Record<string, string | number | null>;
 
-async function loadEmployees(
+export async function loadEmployees(
   tenantId: string,
   canPersonal: boolean,
 ): Promise<{ rows: EmployeeRow[]; org: OrgData; fields: ListField[] }> {

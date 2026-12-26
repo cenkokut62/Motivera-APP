@@ -148,7 +148,7 @@ export function CompanyPage() {
 }
 
 /** Whole image inside 512 px, transparency kept; encoded in the browser. */
-async function fitLogo(file: File): Promise<Blob> {
+export async function fitLogo(file: File): Promise<Blob> {
   const img = await createImageBitmap(file);
   const scale = Math.min(1, 512 / Math.max(img.width, img.height));
   const canvas = document.createElement("canvas");
@@ -161,7 +161,7 @@ async function fitLogo(file: File): Promise<Blob> {
   );
 }
 
-async function saveLogo(tenantId: string, blob: Blob | null, old: string | null) {
+export async function saveLogo(tenantId: string, blob: Blob | null, old: string | null) {
   const logos = supabase.storage.from("logos");
   let path: string | null = null;
   if (blob) {

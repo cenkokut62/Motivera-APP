@@ -241,6 +241,15 @@ export function SetupPanel({ panel, setup }: { panel: PanelState; setup: Setup }
           {t("Adımlar bitince paneliniz ve ekibinizin mobil uygulaması kullanıma hazır olur.")}
         </p>
       </div>
+      {panel.isOwner && (
+        <Link
+          to={`/${panel.slug}/kurulum`}
+          onClick={() => setOpen(false)}
+          className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "mx-4 mt-3")}
+        >
+          {t("Kurulum sihirbazını aç")}
+        </Link>
+      )}
       <ol className="flex flex-col p-1.5">
         {rows.map((s, i) => {
           const current = s === next;

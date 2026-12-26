@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 import { mockBackend, signIn } from "./mock";
 
 test("sign-in opens the firm's panel", async ({ page }) => {
@@ -119,4 +119,149 @@ test("an empty firm builds its structure from nothing and sees it as one chart",
   await page.getByRole("tab", { name: "Şema" }).click();
   const card = page.getByRole("group", { name: "Satış departmanı" });
   await expect(card.getByRole("button", { name: /Satış Temsilcisi/ })).toBeVisible();
+});
+
+const ME = "00000000-0000-4000-a000-000000000001";
+const OWNER_CARD = {
+  id: "e1",
+  user_id: ME,
+  employee_no: "1",
+  first_name: "Elif",
+  last_name: "Kaya",
+  status: "active",
+  hire_date: "2026-12-26",
+  hire_date_verified: false,
+};
+const FRESH = {
+  rpc: {
+    my_permissions: [
+      "panel.access",
+      "settings.edit",
+      "org.edit",
+      "calendars.manage",
+      "employees.create",
+      "employees.edit",
+      "members.invite",
+      "flows.manage",
+    ],
+    my_features: ["flows", "leave"],
+    setup_steps: [
+      { step: "hire_date", done: false },
+      { step: "employees", done: false },
+    ],
+    unnotified_account_count: 0,
+  },
+  tables: {
+    tenants: [
+      {
+        slug: "ornek-tekstil",
+        name: "Örnek Tekstil A.Ş.",
+        status: "active",
+        owner_user_id: ME,
+        trial_ends_at: null,
+        setup_hidden_at: null,
+      },
+    ],
+    employees: [OWNER_CARD],
+    organizations: [{ id: "o1", name: "Örnek Tekstil A.Ş." }],
+  },
+};
+
+/** Inserts answer with a new id; returns what each table was sent. */
+async function writes(page: Page) {
+  const sent: Record<string, unknown[]> = {};
+  await page.route(
+    /supabase\.test\/rest\/v1\/(departments|positions|work_calendars|employees)\?/,
+    (route) => {
+      const request = route.request();
+      if (!["POST", "PATCH"].includes(request.method())) return route.fallback();
+      const table = new URL(request.url()).pathname.split("/").pop()!;
+      (sent[table] ??= []).push(request.postDataJSON());
+      return route.fulfill({
+        json: [{ id: "new-1" }],
+        headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" },
+      });
+    },
+  );
+  return sent;
+}
+
+test("a new firm's owner is walked through the setup and each step is saved", async ({ page }) => {
+  await mockBackend(page, FRESH);
+  const sent = await writes(page);
+  await signIn(page).catch(() => {});
+  await page.waitForURL("**/ornek-tekstil/kurulum");
+
+  await page.getByLabel("Sizin işe giriş tarihiniz", { exact: false }).fill("2019-03-04");
+  // A refused write keeps the step (row rules answer with no row and no error).
+  const refuse = /supabase\.test\/rest\/v1\/employees\?.*select=id/;
+  await page.route(refuse, (route) =>
+    route.request().method() === "PATCH"
+      ? route.fulfill({ json: [], headers: { "access-control-allow-origin": "*" } })
+      : route.fallback(),
+  );
+  await page.getByRole("button", { name: "Devam et" }).click();
+  await expect(page.getByText("Kaydedilemedi.", { exact: false })).toBeVisible();
+  await page.unroute(refuse);
+  await page.getByRole("button", { name: "Devam et" }).click();
+
+  await expect(page.getByRole("heading", { name: "Ekipleriniz nasıl ayrılıyor?" })).toBeVisible();
+  expect(sent.employees).toEqual([{ hire_date: "2019-03-04", hire_date_verified: true }]);
+  await page.getByRole("button", { name: "Üretim" }).click();
+  await page.getByRole("button", { name: "Devam et" }).click();
+
+  await expect(page.getByRole("heading", { name: "Haftanız nasıl geçiyor?" })).toBeVisible();
+  expect(sent.departments).toEqual([[{ name: "Üretim", organization_id: "o1" }]]);
+  expect(sent.positions).toEqual([[{ department_id: "new-1", name: "Çalışan" }]]);
+  await page.getByRole("button", { name: "Devam et" }).click();
+
+  await expect(page.getByRole("heading", { name: "Ekibinizi çağırın" })).toBeVisible();
+  expect(sent.work_calendars).toHaveLength(1);
+  await page.getByRole("button", { name: "Atla" }).click();
+
+  // Nothing is published without the fields filled and the box ticked.
+  await expect(
+    page.getByRole("heading", { name: "Aydınlatma metninizi yayınlayın" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Devam et" }).click();
+  await expect(page.getByText(/boş alanları doldurun|okuduğunuzu işaretleyin/)).toBeVisible();
+  await page.getByRole("button", { name: "Atla" }).click();
+
+  await expect(page.getByRole("heading", { name: "İlk talep nasıl yürüsün?" })).toBeVisible();
+  await page.getByRole("button", { name: "Atla" }).click();
+  await page.getByRole("button", { name: "Panele geç" }).click();
+  await page.waitForURL((url) => url.pathname === "/ornek-tekstil");
+  await page.waitForTimeout(800);
+  expect(new URL(page.url()).pathname).toBe("/ornek-tekstil");
+});
+
+test("only the owner gets the wizard", async ({ page }) => {
+  await mockBackend(page, {
+    ...FRESH,
+    tables: {
+      tenants: [
+        { slug: "ornek-tekstil", name: "Örnek Tekstil A.Ş.", status: "active", owner_user_id: "x" },
+      ],
+    },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/kurulum");
+  await page.waitForURL((url) => url.pathname !== "/ornek-tekstil/kurulum");
+});
+
+test("the setup wizard fits a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockBackend(page, FRESH);
+  await signIn(page).catch(() => {});
+  await page.waitForURL("**/ornek-tekstil/kurulum");
+  for (let step = 1; step <= 6; step++) {
+    await page.goto(`/ornek-tekstil/kurulum?adim=${step}`);
+    await expect(page.getByText(`${step} / 6`)).toBeVisible();
+    await page.waitForTimeout(1200);
+    if (process.env.SHOTS)
+      await page.screenshot({ path: `${process.env.SHOTS}/m-${step}.png`, fullPage: true });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      390,
+    );
+  }
 });
