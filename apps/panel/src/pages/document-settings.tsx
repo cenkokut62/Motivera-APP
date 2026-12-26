@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { Field, Input, Switch } from "@motivera/ui";
 import type { Audience } from "./audience";
 import { AudiencePicker } from "./audience-picker";
@@ -13,11 +14,17 @@ export interface DocSettings {
   targets: string[];
 }
 
-const CATEGORIES = ["Yönetmelik", "El kitabı", "Prosedür", "Form", "Sözleşme örneği"];
+const CATEGORIES = [
+  "Yönetmelik", // i18n-stored
+  "El kitabı", // i18n-stored
+  "Prosedür", // i18n-stored
+  "Form", // i18n-stored
+  "Sözleşme örneği", // i18n-stored
+];
 
 export function settingsProblem(s: DocSettings): string | null {
-  if (!s.title.trim()) return "Evraka bir başlık yazın";
-  if (s.audience !== "all" && s.targets.length === 0) return "Evrakı kimlerin göreceğini seçin";
+  if (!s.title.trim()) return t("Evraka bir başlık yazın");
+  if (s.audience !== "all" && s.targets.length === 0) return t("Evrakı kimlerin göreceğini seçin");
   return null;
 }
 
@@ -46,7 +53,7 @@ export function SettingsFields({
   return (
     <>
       {withTitle && (
-        <Field label="Başlık">
+        <Field label={t("Başlık")}>
           {(p) => (
             <Input
               {...p}
@@ -65,13 +72,13 @@ export function SettingsFields({
       <label className="flex items-start gap-3 rounded-control bg-surface-muted p-3.5 text-sm">
         <Switch checked={value.ack} onCheckedChange={(ack) => set({ ack })} />
         <span className="flex flex-col">
-          <span className="font-medium">Okuma onayı iste</span>
+          <span className="font-medium">{t("Okuma onayı iste")}</span>
           <span className="text-[0.8125rem] text-foreground-muted">
-            Görenler “okudum, onayladım” der, kimin onayladığını raporda görürsünüz.
+            {t("Görenler “okudum, onayladım” der, kimin onayladığını raporda görürsünüz.")}
           </span>
         </span>
       </label>
-      <Field label="Kategori (isteğe bağlı)">
+      <Field label={t("Kategori (isteğe bağlı)")}>
         {(p) => (
           <>
             <Input
@@ -89,7 +96,7 @@ export function SettingsFields({
           </>
         )}
       </Field>
-      <Field label="Kısa açıklama (isteğe bağlı)">
+      <Field label={t("Kısa açıklama (isteğe bağlı)")}>
         {(p) => (
           <Input
             {...p}
@@ -99,7 +106,7 @@ export function SettingsFields({
           />
         )}
       </Field>
-      <Field label="Geçerlilik bitişi (isteğe bağlı)">
+      <Field label={t("Geçerlilik bitişi (isteğe bağlı)")}>
         {(p) => (
           <Input
             {...p}

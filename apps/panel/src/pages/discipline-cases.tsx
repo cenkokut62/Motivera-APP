@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Alert,
   Badge,
@@ -33,18 +34,18 @@ import {
 import { own } from "./payroll-section";
 
 const STATUS: Record<DisciplineCase["status"], string> = {
-  open: "Tutanak tutuldu",
-  defence_requested: "Savunma bekleniyor",
-  defence_done: "Karar bekliyor",
-  decided: "Tebliğ edilecek",
-  served: "Tebliğ edildi",
-  cancelled: "İptal edildi",
+  open: t("Tutanak tutuldu"),
+  defence_requested: t("Savunma bekleniyor"),
+  defence_done: t("Karar bekliyor"),
+  decided: t("Tebliğ edilecek"),
+  served: t("Tebliğ edildi"),
+  cancelled: t("İptal edildi"),
 };
 const METHODS = {
-  hand: "Elden, imza karşılığı",
-  registered_mail: "İadeli taahhütlü posta",
-  notary: "Noter",
-  electronic: "Elektronik",
+  hand: t("Elden, imza karşılığı"),
+  registered_mail: t("İadeli taahhütlü posta"),
+  notary: t("Noter"),
+  electronic: t("Elektronik"),
 };
 /** /:slug/disiplin — tutanak, savunma, karar, tebliğ (doc §10). Records stay on the card. */
 export function DisciplinePage() {
@@ -65,30 +66,32 @@ export function DisciplinePage() {
 
   async function reveal(id: string) {
     const { data, error } = await supabase.rpc("discipline_case_text", { p_id: id });
-    if (error) return toast.error("Dosya açılamadı");
+    if (error) return toast.error(t("Dosya açılamadı"));
     setTexts((t) => ({ ...t, [id]: data as Record<string, string | null> }));
   }
 
   return (
     <Page
-      title="Disiplin"
-      description="Tutanak, savunma, karar ve tebliğ. Ceza, karar tebliğ edilince personel kartına işlenir."
+      title={t("Disiplin")}
+      description={t(
+        "Tutanak, savunma, karar ve tebliğ. Ceza, karar tebliğ edilince personel kartına işlenir.",
+      )}
       actions={
         canEdit && (
           <Button onClick={() => setOpening(true)}>
             <Plus />
-            Tutanak ekle
+            {t("Tutanak ekle")}
           </Button>
         )
       }
     >
-      {cases === null && <Alert>Dosyalar yüklenemedi. Sayfayı yenileyin.</Alert>}
-      {cases === undefined && <p className="text-sm text-foreground-muted">Yükleniyor…</p>}
+      {cases === null && <Alert>{t("Dosyalar yüklenemedi. Sayfayı yenileyin.")}</Alert>}
+      {cases === undefined && <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>}
       {cases?.length === 0 && (
         <EmptyState
           illustration="inbox"
-          title="Açık dosya yok"
-          description="Tutanak eklediğinizde süreç burada adım adım ilerler."
+          title={t("Açık dosya yok")}
+          description={t("Tutanak eklediğinizde süreç burada adım adım ilerler.")}
         />
       )}
       {cases?.map((c) => (
@@ -96,7 +99,13 @@ export function DisciplinePage() {
           key={c.id}
           title={c.name}
           icon={OctagonAlert}
-          note={`Olay ${fmt(c.incident_on)}${c.status === "defence_requested" ? `, savunma son günü ${fmt(c.defence_due!)}` : ""}`}
+          note={t("Olay {date}{rest}", {
+            date: fmt(c.incident_on),
+            rest:
+              c.status === "defence_requested"
+                ? t(", savunma son günü {date}", { date: fmt(c.defence_due!) })
+                : "",
+          })}
           bodyClassName={blockBodyClass}
           action={
             <Badge tone={c.status === "served" || c.status === "cancelled" ? "neutral" : "warning"}>
@@ -106,17 +115,17 @@ export function DisciplinePage() {
         >
           {(c.status === "decided" || c.status === "served") && (
             <p className="text-sm">
-              {c.kind ? DISCIPLINE_KINDS[c.kind] : "Ceza verilmedi"}
-              {c.served_on ? `, tebliğ ${fmt(c.served_on)}` : ""}
+              {c.kind ? DISCIPLINE_KINDS[c.kind] : t("Ceza verilmedi")}
+              {c.served_on ? t(", tebliğ {date}", { date: fmt(c.served_on) }) : ""}
             </p>
           )}
           {texts[c.id] && (
             <dl className="flex flex-col gap-2 text-sm">
               {(
                 [
-                  ["incident", "Tutanak"],
-                  ["defence", c.defence_given === false ? "Savunma verilmedi" : "Savunma"],
-                  ["decision", "Karar"],
+                  ["incident", t("Tutanak")],
+                  ["defence", c.defence_given === false ? t("Savunma verilmedi") : t("Savunma")],
+                  ["decision", t("Karar")],
                 ] as const
               ).map(
                 ([key, label]) =>
@@ -132,7 +141,7 @@ export function DisciplinePage() {
           <div className="flex flex-wrap items-center gap-2">
             {!texts[c.id] && (
               <Button variant="ghost" size="sm" onClick={() => void reveal(c.id)}>
-                Metinleri göster
+                {t("Metinleri göster")}
               </Button>
             )}
             {canEdit &&
@@ -152,7 +161,7 @@ export function DisciplinePage() {
                 size="sm"
                 onClick={() => setActing({ item: c, step: "cancel" })}
               >
-                Dosyayı iptal et
+                {t("Dosyayı iptal et")}
               </Button>
             )}
           </div>
@@ -184,7 +193,7 @@ export function DisciplinePage() {
 
 /** The database's own sentence for a refused step, else a general one. */
 const message = (e: { code?: string; message: string }) =>
-  e.code === "P0001" || e.code === "55000" ? e.message : "Kaydedilemedi. Tekrar deneyin.";
+  e.code === "P0001" || e.code === "55000" ? e.message : t("Kaydedilemedi. Tekrar deneyin.");
 
 function OpenDialog({
   tenantId,
@@ -213,14 +222,15 @@ function OpenDialog({
   }, [tenantId]);
 
   async function save() {
-    if (!person || !day || !text.trim()) return setError("Kişiyi, olay gününü ve tutanağı girin");
+    if (!person || !day || !text.trim())
+      return setError(t("Kişiyi, olay gününü ve tutanağı girin"));
     const { error: e } = await supabase.rpc("open_discipline_case", {
       p_employee_id: person,
       p_incident_on: day,
       p_incident: text,
     });
-    if (e) return setError(e.code === "42501" ? "Bu kişi için yetkiniz yok." : message(e));
-    toast.success("Tutanak kaydedildi");
+    if (e) return setError(e.code === "42501" ? t("Bu kişi için yetkiniz yok.") : message(e));
+    toast.success(t("Tutanak kaydedildi"));
     onDone();
   }
 
@@ -228,17 +238,17 @@ function OpenDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         icon={OctagonAlert}
-        title="Tutanak ekle"
-        description="Metin şifreli saklanır; her açılışı kaydedilir."
-        footer={<Button onClick={() => void save()}>Kaydet</Button>}
+        title={t("Tutanak ekle")}
+        description={t("Metin şifreli saklanır; her açılışı kaydedilir.")}
+        footer={<Button onClick={() => void save()}>{t("Kaydet")}</Button>}
       >
         <form noValidate onSubmit={own(save)} className="flex flex-col gap-4">
           {error && <Alert>{error}</Alert>}
-          <Field label="Kişi">
+          <Field label={t("Kişi")}>
             {(p) => (
               <Select value={person} onValueChange={setPerson}>
                 <SelectTrigger {...p}>
-                  <SelectValue placeholder="Personel seçin" />
+                  <SelectValue placeholder={t("Personel seçin")} />
                 </SelectTrigger>
                 <SelectContent>
                   {people.map((x) => (
@@ -250,12 +260,12 @@ function OpenDialog({
               </Select>
             )}
           </Field>
-          <Field label="Olay günü">
+          <Field label={t("Olay günü")}>
             {(p) => (
               <Input {...p} type="date" value={day} onChange={(e) => setDay(e.target.value)} />
             )}
           </Field>
-          <Field label="Tutanak">
+          <Field label={t("Tutanak")}>
             {(p) => (
               <Textarea
                 {...p}
@@ -273,12 +283,12 @@ function OpenDialog({
 }
 
 const STEP_TITLE: Record<Step, string> = {
-  request: "Savunma iste",
-  defence: "Savunmayı kaydet",
-  no_defence: "Savunma verilmedi",
-  decide: "Karar ver",
-  serve: "Tebliğ et",
-  cancel: "Dosyayı iptal et",
+  request: t("Savunma iste"),
+  defence: t("Savunmayı kaydet"),
+  no_defence: t("Savunma verilmedi"),
+  decide: t("Karar ver"),
+  serve: t("Tebliğ et"),
+  cancel: t("Dosyayı iptal et"),
 };
 
 function StepDialog({
@@ -312,19 +322,19 @@ function StepDialog({
       },
     });
     if (e) return setError(message(e));
-    toast.success("Kaydedildi", { description: item.name });
+    toast.success(t("Kaydedildi"), { description: item.name });
     onDone();
   }
 
   const textLabel = {
-    defence: "Savunma",
-    no_defence: "Süre dolmadıysa: kişi nasıl bildirdi?",
-    decide: "Karar ve gerekçesi",
+    defence: t("Savunma"),
+    no_defence: t("Süre dolmadıysa: kişi nasıl bildirdi?"),
+    decide: t("Karar ve gerekçesi"),
   }[step as "defence" | "no_defence" | "decide"];
   const dayLabel = {
-    request: "Savunma son günü",
-    defence: "Savunmanın alındığı gün",
-    serve: "Tebliğ günü",
+    request: t("Savunma son günü"),
+    defence: t("Savunmanın alındığı gün"),
+    serve: t("Tebliğ günü"),
   }[step as "request" | "defence" | "serve"];
 
   return (
@@ -342,17 +352,19 @@ function StepDialog({
         <form noValidate onSubmit={own(save)} className="flex flex-col gap-4">
           {error && <Alert>{error}</Alert>}
           {step === "cancel" && (
-            <p className="text-sm">Dosya silinmez, iptal edildi olarak kalır. Geri alınamaz.</p>
+            <p className="text-sm">
+              {t("Dosya silinmez, iptal edildi olarak kalır. Geri alınamaz.")}
+            </p>
           )}
           {step === "decide" && (
-            <Field label="Ceza">
+            <Field label={t("Ceza")}>
               {(p) => (
                 <Select value={kind} onValueChange={setKind}>
                   <SelectTrigger {...p}>
-                    <SelectValue placeholder="Seçin" />
+                    <SelectValue placeholder={t("Seçin")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">Ceza verilmedi</SelectItem>
+                    <SelectItem value="none">{t("Ceza verilmedi")}</SelectItem>
                     {Object.entries(DISCIPLINE_KINDS).map(([k, v]) => (
                       <SelectItem key={k} value={k}>
                         {v}
@@ -364,7 +376,7 @@ function StepDialog({
             </Field>
           )}
           {step === "decide" && kind && kind !== "none" && (
-            <Field label="Bitiş tarihi" hint="Boşsa süresiz">
+            <Field label={t("Bitiş tarihi")} hint={t("Boşsa süresiz")}>
               {(p) => (
                 <Input {...p} type="date" value={ends} onChange={(e) => setEnds(e.target.value)} />
               )}
@@ -378,7 +390,7 @@ function StepDialog({
             </Field>
           )}
           {step === "serve" && (
-            <Field label="Tebliğ yolu">
+            <Field label={t("Tebliğ yolu")}>
               {(p) => (
                 <Select value={method} onValueChange={setMethod}>
                   <SelectTrigger {...p}>

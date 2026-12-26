@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Badge,
   Block,
@@ -34,7 +35,7 @@ interface Survey {
   summary: Summary;
 }
 
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "medium" });
 const day = (v: string) => dateFmt.format(new Date(`${v}T00:00:00`));
 const SCORES = Array.from({ length: 11 }, (_, i) => i);
 
@@ -60,11 +61,11 @@ export function SurveysPage() {
 
   return (
     <Page
-      title="Anketler"
-      description="İsimsiz tavsiye anketi. Yanıtınız adınızla birlikte saklanmaz."
+      title={t("Anketler")}
+      description={t("İsimsiz tavsiye anketi. Yanıtınız adınızla birlikte saklanmaz.")}
     >
       {mine.length === 0 && !manage && (
-        <EmptyState title="Yanıtınızı bekleyen anket yok" illustration="clear" />
+        <EmptyState title={t("Yanıtınızı bekleyen anket yok")} illustration="clear" />
       )}
       {mine.map((s) => (
         <Answer key={s.id} survey={s} onDone={load} />
@@ -101,8 +102,8 @@ function Answer({
       p_comment: comment,
     });
     setBusy(false);
-    if (error) return toast.error("Gönderilemedi. Sayfayı yenileyip tekrar deneyin.");
-    toast.success("Yanıtınız alındı");
+    if (error) return toast.error(t("Gönderilemedi. Sayfayı yenileyip tekrar deneyin."));
+    toast.success(t("Yanıtınız alındı"));
     await onDone();
   }
 
@@ -111,7 +112,7 @@ function Answer({
       <form onSubmit={send} className="flex flex-col gap-4">
         <fieldset>
           <legend className="mb-2 text-sm font-medium">
-            Bu işyerini bir tanıdığınıza ne kadar tavsiye edersiniz? (0 hiç, 10 kesinlikle)
+            {t("Bu işyerini bir tanıdığınıza ne kadar tavsiye edersiniz? (0 hiç, 10 kesinlikle)")}
           </legend>
           <div className="flex flex-wrap gap-2">
             {SCORES.map((n) => (
@@ -129,8 +130,8 @@ function Answer({
           </div>
         </fieldset>
         <Field
-          label="Yorumunuz (isteğe bağlı)"
-          hint="Adınızı ya da sizi tanıtacak bir ayrıntıyı yazmayın."
+          label={t("Yorumunuz (isteğe bağlı)")}
+          hint={t("Adınızı ya da sizi tanıtacak bir ayrıntıyı yazmayın.")}
         >
           {(p) => (
             <Textarea
@@ -143,7 +144,7 @@ function Answer({
           )}
         </Field>
         <Button type="submit" className="self-start" disabled={busy || score === undefined}>
-          Gönder
+          {t("Gönder")}
         </Button>
       </form>
     </Block>
@@ -160,33 +161,35 @@ function NewSurvey({ onSaved }: { onSaved: () => Promise<void> }) {
       p_tenant_id: panel.tenantId,
       p_title: title,
     });
-    if (error) return toast.error("Anket açılamadı. Tekrar deneyin.");
+    if (error) return toast.error(t("Anket açılamadı. Tekrar deneyin."));
     setTitle("");
-    toast.success("Anket açıldı");
+    toast.success(t("Anket açıldı"));
     await onSaved();
   }
 
   return (
     <Block
-      title="Yeni anket"
+      title={t("Yeni anket")}
       icon={MessageSquareText}
       bodyClassName={blockBodyClass}
-      note="Hesabı olan bütün çalışanlara bildirim gider. Sonuçlar anket kapatılınca ve en az beş yanıt varsa açılır."
+      note={t(
+        "Hesabı olan bütün çalışanlara bildirim gider. Sonuçlar anket kapatılınca ve en az beş yanıt varsa açılır.",
+      )}
     >
       <form onSubmit={open} className="flex flex-wrap items-end gap-3">
-        <Field label="Anket adı" className="min-w-56 flex-1">
+        <Field label={t("Anket adı")} className="min-w-56 flex-1">
           {(p) => (
             <Input
               {...p}
               maxLength={150}
-              placeholder="Örn. Ocak tavsiye anketi"
+              placeholder={t("Örn. Ocak tavsiye anketi")}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
           )}
         </Field>
         <Button type="submit" disabled={!title.trim()}>
-          Anketi aç
+          {t("Anketi aç")}
         </Button>
       </form>
     </Block>
@@ -204,7 +207,7 @@ function Results({ survey, onChanged }: { survey: Survey; onChanged: () => Promi
   async function close() {
     const { error } = await supabase.rpc("close_survey", { p_id: survey.id });
     setConfirm(false);
-    if (error) toast.error("Kapatılamadı");
+    if (error) toast.error(t("Kapatılamadı", undefined, "close"));
     await onChanged();
   }
 
@@ -216,35 +219,40 @@ function Results({ survey, onChanged }: { survey: Survey; onChanged: () => Promi
       action={
         survey.status === "open" ? (
           <Button size="sm" variant="secondary" onClick={() => setConfirm(true)}>
-            Anketi kapat
+            {t("Anketi kapat")}
           </Button>
         ) : (
-          <Badge tone="neutral">Kapandı</Badge>
+          <Badge tone="neutral">{t("Kapandı")}</Badge>
         )
       }
     >
       <p className="text-sm text-foreground-muted">
-        {day(survey.opened_on)}, {survey.asked} kişiden {s.responses} yanıt
+        {day(survey.opened_on)},{" "}
+        {t("{asked} kişiden {responses} yanıt", { asked: survey.asked, responses: s.responses })}
       </p>
       {score === null ? (
         <p className="text-sm">
           {survey.status === "open"
-            ? "Sonuçlar anket kapatılınca açılır."
-            : "Beşten az yanıt var, sonuç gösterilmiyor."}
+            ? t("Sonuçlar anket kapatılınca açılır.")
+            : t("Beşten az yanıt var, sonuç gösterilmiyor.")}
         </p>
       ) : (
         <>
           <p className="text-3xl font-semibold tabular-nums">
-            {score} <span className="text-sm font-normal text-foreground-muted">eNPS</span>
+            {score} <span className="text-sm font-normal text-foreground-muted">{t("eNPS")}</span>
           </p>
           <p className="text-sm">
-            Tavsiye eden {s.promoters}, kararsız {s.passives}, tavsiye etmeyen {s.detractors}
+            {t("Tavsiye eden {promoters}, kararsız {passives}, tavsiye etmeyen {detractors}", {
+              promoters: s.promoters ?? 0,
+              passives: s.passives ?? 0,
+              detractors: s.detractors ?? 0,
+            })}
           </p>
           {s.departments && (
             <ul className="text-sm">
               {s.departments.map((d) => (
                 <li key={d.name}>
-                  {d.name}: {d.score} ({d.responses} yanıt)
+                  {d.name}: {d.score} ({t("{count} yanıt", { count: d.responses })})
                 </li>
               ))}
             </ul>
@@ -263,9 +271,9 @@ function Results({ survey, onChanged }: { survey: Survey; onChanged: () => Promi
       <ConfirmDialog
         open={confirm}
         onOpenChange={setConfirm}
-        title="Anket kapatılsın mı?"
-        points={["Kapanan anket yeniden açılamaz.", "Kimse yeni yanıt veremez."]}
-        confirmLabel="Kapat"
+        title={t("Anket kapatılsın mı?")}
+        points={[t("Kapanan anket yeniden açılamaz."), t("Kimse yeni yanıt veremez.")]}
+        confirmLabel={t("Kapat", undefined, "close")}
         onConfirm={() => void close()}
       />
     </Block>

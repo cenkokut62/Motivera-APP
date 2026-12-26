@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { contentProblem } from "@motivera/shared";
 import {
   Alert,
@@ -56,15 +57,18 @@ const NEW: DocSettings = {
   audience: "all",
   targets: [],
 };
-const today = () => new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" }).format(new Date());
+// The date is printed into the published document, which is kept: always Turkish.
+const RECORD_LOCALE = "tr-TR";
+const today = () =>
+  new Intl.DateTimeFormat(RECORD_LOCALE, { dateStyle: "long" }).format(new Date());
 const size = (bytes: number) =>
   `${(bytes / 1024 / 1024).toLocaleString("tr-TR", { maximumFractionDigits: 1, minimumFractionDigits: 1 })} MB`;
 
 function pdfProblem(f: File | null): string | null {
-  if (!f) return "Bir PDF dosyası seçin";
-  if (f.type !== "application/pdf") return "Yalnızca PDF yüklenebilir";
-  if (f.size === 0) return "Dosya boş";
-  if (f.size > DOC_MAX_BYTES) return "Dosya en fazla 10 MB olabilir";
+  if (!f) return t("Bir PDF dosyası seçin");
+  if (f.type !== "application/pdf") return t("Yalnızca PDF yüklenebilir");
+  if (f.size === 0) return t("Dosya boş");
+  if (f.size > DOC_MAX_BYTES) return t("Dosya en fazla 10 MB olabilir");
   return null;
 }
 
@@ -85,11 +89,11 @@ async function publishFiles(
   const path = `${base}.pdf`;
   const sourcePath = source ? `${base}.json` : null;
   const up = await library.upload(path, file, { contentType: "application/pdf" });
-  if (up.error) return "Dosya yüklenemedi, tekrar deneyin";
+  if (up.error) return t("Dosya yüklenemedi, tekrar deneyin");
   let message: string | null = null;
   if (source && sourcePath) {
     const saved = await library.upload(sourcePath, source, { contentType: "application/json" });
-    if (saved.error) message = "Metin kaydedilemedi, tekrar deneyin";
+    if (saved.error) message = t("Metin kaydedilemedi, tekrar deneyin");
   }
   if (!message) message = (await register(path, sourcePath)).error?.message ?? null;
   if (message) await library.remove(sourcePath ? [path, sourcePath] : [path]);
@@ -136,17 +140,17 @@ export function DocumentPublishPage() {
 
   if (!manage || loaded === "missing")
     return (
-      <Page title="Evrak">
+      <Page title={t("Evrak")}>
         <EmptyState
-          title={manage ? "Evrak bulunamadı" : "Bu sayfayı açma yetkiniz yok"}
-          description={manage ? "Arşive alınmış ya da silinmiş olabilir." : undefined}
+          title={manage ? t("Evrak bulunamadı") : t("Bu sayfayı açma yetkiniz yok")}
+          description={manage ? t("Arşive alınmış ya da silinmiş olabilir.") : undefined}
         />
       </Page>
     );
   if (!loaded)
     return (
-      <Page title="Yeni sürüm">
-        <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+      <Page title={t("Yeni sürüm")}>
+        <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
       </Page>
     );
   return <Publish key={documentId ?? "new"} {...loaded} />;
@@ -209,7 +213,7 @@ function Publish({ doc, source, sourceLost }: Loaded) {
   const title = settings.title.trim();
   const problem = () =>
     settingsProblem(settings) ??
-    (mode === "upload" ? pdfProblem(file) : text.empty ? "Evrak metnini yazın" : null);
+    (mode === "upload" ? pdfProblem(file) : text.empty ? t("Evrak metnini yazın") : null);
 
   async function asFile(): Promise<File> {
     if (mode === "upload") return file!;
@@ -225,13 +229,13 @@ function Publish({ doc, source, sourceLost }: Loaded) {
   }
 
   async function show() {
-    const p = mode === "upload" ? pdfProblem(file) : title ? null : "Evraka bir başlık yazın";
+    const p = mode === "upload" ? pdfProblem(file) : title ? null : t("Evraka bir başlık yazın");
     if (p) return toast.error(p);
     setBusy("preview");
     try {
       setPreview(URL.createObjectURL(await asFile()));
     } catch {
-      toast.error("PDF hazırlanamadı, tekrar deneyin");
+      toast.error(t("PDF hazırlanamadı, tekrar deneyin"));
     }
     setBusy(null);
   }
@@ -249,7 +253,9 @@ function Publish({ doc, source, sourceLost }: Loaded) {
       const bytes = Math.max(pdf.size, body?.size ?? 0);
       message =
         bytes > DOC_MAX_BYTES
-          ? `Evrak ${size(bytes)} oldu, en fazla 10 MB olabilir. Birkaç resmi küçültün ya da çıkarın.`
+          ? t("Evrak {x} oldu, en fazla 10 MB olabilir. Birkaç resmi küçültün ya da çıkarın.", {
+              x: size(bytes),
+            })
           : await publishFiles(panel.tenantId, pdf, body, (path, sourcePath) => {
               const files = {
                 p_file_path: path,
@@ -270,7 +276,7 @@ function Publish({ doc, source, sourceLost }: Loaded) {
                   });
             });
     } catch {
-      message = "Evrak yayınlanamadı, tekrar deneyin";
+      message = t("Evrak yayınlanamadı, tekrar deneyin");
     }
     setBusy(null);
     if (message) return toast.error(message);
@@ -278,11 +284,11 @@ function Publish({ doc, source, sourceLost }: Loaded) {
     toast.success(
       doc
         ? doc.requires_ack
-          ? "Yeni sürüm yayında, yeniden onay istendi"
-          : "Yeni sürüm yayında"
+          ? t("Yeni sürüm yayında, yeniden onay istendi")
+          : t("Yeni sürüm yayında")
         : settings.ack
-          ? "Evrak yayında, ilgili kişilere bildirim gitti"
-          : "Evrak yayında",
+          ? t("Evrak yayında, ilgili kişilere bildirim gitti")
+          : t("Evrak yayında"),
     );
     void navigate(`/${panel.slug}/evrak`);
   }
@@ -294,17 +300,20 @@ function Publish({ doc, source, sourceLost }: Loaded) {
   };
   return (
     <Page
-      title={doc ? "Yeni sürüm" : "Yeni evrak"}
+      title={doc ? t("Yeni sürüm") : t("Yeni evrak")}
       description={
         doc
-          ? `${doc.title}, şu an sürüm ${doc.version}. Yayınlayınca herkes yeni sürümü görür.`
-          : "Metni burada yazın ya da hazır PDF'inizi yükleyin. Ekibiniz evrakı PDF olarak okur."
+          ? t("{title}, şu an sürüm {version}. Yayınlayınca herkes yeni sürümü görür.", {
+              title: doc.title,
+              version: doc.version,
+            })
+          : t("Metni burada yazın ya da hazır PDF'inizi yükleyin. Ekibiniz evrakı PDF olarak okur.")
       }
       actions={
         <>
           <Button variant="secondary" onClick={() => void show()} disabled={busy !== null}>
             <Eye />
-            {busy === "preview" ? "Hazırlanıyor…" : "Önizle"}
+            {busy === "preview" ? t("Hazırlanıyor…") : t("Önizle")}
           </Button>
           <Button
             disabled={busy !== null}
@@ -315,24 +324,25 @@ function Publish({ doc, source, sourceLost }: Loaded) {
             }}
           >
             <Send />
-            {busy === "publish" ? "Yayınlanıyor…" : "Yayınla"}
+            {busy === "publish" ? t("Yayınlanıyor…") : t("Yayınla")}
           </Button>
         </>
       }
     >
       {sourceLost && (
-        <Alert title="Önceki metin açılamadı">
-          Yayındaki PDF yerinde duruyor. Sayfayı yenileyin; olmazsa metni yeniden yazın ya da PDF
-          yükleyin.
+        <Alert title={t("Önceki metin açılamadı")}>
+          {t(
+            "Yayındaki PDF yerinde duruyor. Sayfayı yenileyin; olmazsa metni yeniden yazın ya da PDF yükleyin.",
+          )}
         </Alert>
       )}
       <Tabs value={mode} onValueChange={(v) => setMode(v as Mode)}>
-        <TabsList aria-label="Evrak nasıl hazırlansın" className="w-full sm:w-fit">
+        <TabsList aria-label={t("Evrak nasıl hazırlansın")} className="w-full sm:w-fit">
           <TabsTrigger value="write" icon={<PencilLine />} className="flex-1 justify-center">
-            Editörde yaz
+            {t("Editörde yaz")}
           </TabsTrigger>
           <TabsTrigger value="upload" icon={<Upload />} className="flex-1 justify-center">
-            PDF yükle
+            {t("PDF yükle")}
           </TabsTrigger>
         </TabsList>
       </Tabs>
@@ -369,8 +379,8 @@ function Publish({ doc, source, sourceLost }: Loaded) {
                     value={settings.title}
                     maxLength={200}
                     rows={1}
-                    aria-label="Evrak başlığı"
-                    placeholder="Evrak başlığı"
+                    aria-label={t("Evrak başlığı")}
+                    placeholder={t("Evrak başlığı")}
                     onChange={(e) =>
                       change({ ...settings, title: e.target.value.replace(/\n/g, " ") })
                     }
@@ -394,16 +404,18 @@ function Publish({ doc, source, sourceLost }: Loaded) {
           />
         )}
         <Block
-          title={doc ? "Bu sürüm" : "Yayın ayarları"}
-          note={doc ? "Kimlerin gördüğü değişmez." : "Yayınladıktan sonra değiştirebilirsiniz."}
+          title={doc ? t("Bu sürüm") : t("Yayın ayarları")}
+          note={
+            doc ? t("Kimlerin gördüğü değişmez.") : t("Yayınladıktan sonra değiştirebilirsiniz.")
+          }
           icon={SlidersHorizontal}
           className="xl:sticky xl:top-6"
           bodyClassName={blockBodyClass}
         >
           {doc ? (
             <Field
-              label="Ne değişti? (isteğe bağlı)"
-              hint="Sürüm geçmişinde yöneticiler görür, örneğin “Madde 4 güncellendi”."
+              label={t("Ne değişti? (isteğe bağlı)")}
+              hint={t("Sürüm geçmişinde yöneticiler görür, örneğin “Madde 4 güncellendi”.")}
             >
               {(p) => (
                 <Input
@@ -423,7 +435,7 @@ function Publish({ doc, source, sourceLost }: Loaded) {
           {mode === "write" && (
             <label className="flex items-center gap-3 text-sm">
               <Switch checked={letterhead} onCheckedChange={setLetterhead} />
-              Üstte firma adı, logo ve tarih olsun
+              {t("Üstte firma adı, logo ve tarih olsun")}
             </label>
           )}
         </Block>
@@ -439,13 +451,13 @@ function Publish({ doc, source, sourceLost }: Loaded) {
       >
         <DialogContent
           icon={Eye}
-          title="Önizleme"
-          description="Ekibinizin göreceği PDF."
+          title={t("Önizleme")}
+          description={t("Ekibinizin göreceği PDF.")}
           className="sm:max-w-4xl"
         >
           {preview && (
             <iframe
-              title="Evrak önizlemesi"
+              title={t("Evrak önizlemesi")}
               src={preview}
               className="h-[70dvh] w-full rounded-card border border-border"
             />
@@ -456,23 +468,25 @@ function Publish({ doc, source, sourceLost }: Loaded) {
         icon={<Send />}
         open={asking}
         onOpenChange={setAsking}
-        title={doc ? "Yeni sürüm yayınlansın mı?" : "Evrak yayınlansın mı?"}
+        title={doc ? t("Yeni sürüm yayınlansın mı?") : t("Evrak yayınlansın mı?")}
         description={title}
         points={[
-          `Görecekler: ${audienceText(
-            doc?.audience ?? settings.audience,
-            (doc?.target_ids ?? settings.targets).length,
-          )}.`,
+          t("Görecekler: {x}.", {
+            x: audienceText(
+              doc?.audience ?? settings.audience,
+              (doc?.target_ids ?? settings.targets).length,
+            ),
+          }),
           ack
             ? doc
-              ? "Önceki onaylar bu sürüm için geçmez, herkesten yeniden onay istenir."
-              : "Görenlere bildirim gider ve okuma onayı istenir."
-            : "Okuma onayı istenmez, bildirim gitmez.",
+              ? t("Önceki onaylar bu sürüm için geçmez, herkesten yeniden onay istenir.")
+              : t("Görenlere bildirim gider ve okuma onayı istenir.")
+            : t("Okuma onayı istenmez, bildirim gitmez."),
           doc
-            ? "Önceki sürüm geçmişte kalır."
-            : "Metni sonra değiştirirseniz yeni sürüm olarak yayınlanır.",
+            ? t("Önceki sürüm geçmişte kalır.")
+            : t("Metni sonra değiştirirseniz yeni sürüm olarak yayınlanır."),
         ]}
-        confirmLabel="Yayınla"
+        confirmLabel={t("Yayınla")}
         tone="primary"
         onConfirm={publish}
       />
@@ -480,10 +494,10 @@ function Publish({ doc, source, sourceLost }: Loaded) {
         icon={<TriangleAlert />}
         open={blocker.state === "blocked"}
         onOpenChange={(o) => !o && blocker.reset?.()}
-        title="Yayınlamadan çıkılsın mı?"
-        description="Yazdıklarınız kaydedilmedi."
-        points={["Çıkarsanız metin ve ayarlar silinir."]}
-        confirmLabel="Kaydetmeden çık"
+        title={t("Yayınlamadan çıkılsın mı?")}
+        description={t("Yazdıklarınız kaydedilmedi.")}
+        points={[t("Çıkarsanız metin ve ayarlar silinir.")]}
+        confirmLabel={t("Kaydetmeden çık")}
         tone="danger"
         onConfirm={() => blocker.proceed?.()}
       />
@@ -517,10 +531,10 @@ function PdfDrop({ file, onFile }: { file: File | null; onFile: (f: File) => voi
     >
       <Illustration name="import" className="mb-3 w-56" />
       <p className="max-w-full font-heading text-lg font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]">
-        {over ? "Bırakın, ekleyelim" : (file?.name ?? "PDF'inizi buraya sürükleyin")}
+        {over ? t("Bırakın, ekleyelim") : (file?.name ?? t("PDF'inizi buraya sürükleyin"))}
       </p>
       <p className="text-sm text-foreground-muted">
-        {file ? `${size(file.size)}, yayınlanmaya hazır` : "En fazla 10 MB"}
+        {file ? t("{x}, yayınlanmaya hazır", { x: size(file.size) }) : t("En fazla 10 MB")}
       </p>
       <input
         id={id}
@@ -536,7 +550,7 @@ function PdfDrop({ file, onFile }: { file: File | null; onFile: (f: File) => voi
       <Button asChild variant={file ? "secondary" : "primary"} className="mt-4">
         <label htmlFor={id} className="cursor-pointer">
           {file ? <FileText /> : <Upload />}
-          {file ? "Başka dosya seç" : "Dosya seç"}
+          {file ? t("Başka dosya seç") : t("Dosya seç")}
         </label>
       </Button>
     </div>

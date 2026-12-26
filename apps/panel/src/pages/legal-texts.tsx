@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import { LEGAL_TEXT_LABELS, type LegalTextKind, legalTemplate } from "@motivera/shared";
 import {
   Badge,
@@ -31,21 +32,27 @@ const KINDS: LegalTextKind[] = ["privacy_notice", "special_consent", "advance_co
 
 const ABOUT: Record<LegalTextKind, { lead: string; note: string }> = {
   privacy_notice: {
-    lead: "Çalışan hangi verisinin neden işlendiğini okur.",
-    note: "Personel bu metni ilk mobil girişinde okur. Yeni sürüm yayınlarsanız bir sonraki girişte yeniden görür.",
+    lead: t("Çalışan hangi verisinin neden işlendiğini okur."),
+    note: t(
+      "Personel bu metni ilk mobil girişinde okur. Yeni sürüm yayınlarsanız bir sonraki girişte yeniden görür.",
+    ),
   },
   special_consent: {
-    lead: "Sağlık ve engellilik gibi verileri için çalışanın ayrıca vereceği rıza.",
-    note: "Özel nitelikli veri anahtarı açıksa personel mobilde bu metni görür ve rıza verir. Rıza, aydınlatma metninden ayrıdır ve çalışanın isteğine bağlıdır.",
+    lead: t("Sağlık ve engellilik gibi verileri için çalışanın ayrıca vereceği rıza."),
+    note: t(
+      "Özel nitelikli veri anahtarı açıksa personel mobilde bu metni görür ve rıza verir. Rıza, aydınlatma metninden ayrıdır ve çalışanın isteğine bağlıdır.",
+    ),
   },
   advance_consent: {
-    lead: "Acil durum avansında belge yükleyecek çalışanın vereceği rıza.",
-    note: "Özel nitelikli veri anahtarı açıksa ve bu metin yayınlandıysa çalışan belge yükleyebilir. Aksi halde belgeyi yetkiliye gösterir, siz “Belge görüldü” işaretlersiniz.",
+    lead: t("Acil durum avansında belge yükleyecek çalışanın vereceği rıza."),
+    note: t(
+      "Özel nitelikli veri anahtarı açıksa ve bu metin yayınlandıysa çalışan belge yükleyebilir. Aksi halde belgeyi yetkiliye gösterir, siz “Belge görüldü” işaretlersiniz.",
+    ),
   },
 };
 
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short" });
-const shortDate = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long", timeStyle: "short" });
+const shortDate = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "medium" });
 
 const EMPTY: History = { privacy_notice: [], special_consent: [], advance_consent: [] };
 
@@ -68,7 +75,7 @@ export function LegalTextsPage({
       .order("version", { ascending: false })
       .limit(60);
     if (error) {
-      toast.error("Metinler yüklenemedi");
+      toast.error(t("Metinler yüklenemedi"));
       return;
     }
     const h: History = { privacy_notice: [], special_consent: [], advance_consent: [] };
@@ -81,10 +88,12 @@ export function LegalTextsPage({
 
   return (
     <Page
-      title="Yasal metinler"
-      description="Veri sorumlusu firmanızdır; bu metinler firmanız adına personele gösterilir."
+      title={t("Yasal metinler")}
+      description={t(
+        "Veri sorumlusu firmanızdır; bu metinler firmanız adına personele gösterilir.",
+      )}
     >
-      <div className="grid gap-3 sm:grid-cols-2" role="tablist" aria-label="Metin seçimi">
+      <div className="grid gap-3 sm:grid-cols-2" role="tablist" aria-label={t("Metin seçimi")}>
         {KINDS.map((k) => {
           const cur = history?.[k][0];
           const active = k === kind;
@@ -106,15 +115,15 @@ export function LegalTextsPage({
                 <span className="font-heading text-base font-semibold">{LEGAL_TEXT_LABELS[k]}</span>
                 {history &&
                   (cur ? (
-                    <Badge>Yayında · Sürüm {cur.version}</Badge>
+                    <Badge>{t("Yayında · Sürüm {version}", { version: cur.version })}</Badge>
                   ) : (
-                    <Badge>Henüz yayınlanmadı</Badge>
+                    <Badge>{t("Henüz yayınlanmadı")}</Badge>
                   ))}
               </span>
               <span className="text-sm text-foreground-muted">{ABOUT[k].lead}</span>
               {cur && (
                 <span className="text-xs text-foreground-muted">
-                  Son yayın: {shortDate.format(new Date(cur.published_at))}
+                  {t("Son yayın: {date}", { date: shortDate.format(new Date(cur.published_at)) })}
                 </span>
               )}
             </button>
@@ -123,7 +132,7 @@ export function LegalTextsPage({
       </div>
 
       {history === undefined ? (
-        <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+        <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
       ) : (
         <Workspace key={kind} kind={kind} history={history[kind]} onPublished={load} />
       )}
@@ -166,8 +175,10 @@ function Workspace({
     });
     setBusy(false);
     setConfirming(false);
-    if (error) return toast.error("Yayınlanamadı. Tekrar deneyin.");
-    toast.success(`Sürüm ${data} yayınlandı`, { description: LEGAL_TEXT_LABELS[kind] });
+    if (error) return toast.error(t("Yayınlanamadı. Tekrar deneyin."));
+    toast.success(t("Sürüm {version} yayınlandı", { version: data as number }), {
+      description: LEGAL_TEXT_LABELS[kind],
+    });
     setValues({});
     await onPublished();
   }
@@ -175,12 +186,12 @@ function Workspace({
   const shown = viewing ? viewing.body : body;
   const steps = [
     {
-      label: "Bilgileri doldurun",
+      label: t("Bilgileri doldurun"),
       done: remaining === 0,
       hint: fields.length ? `${filled}/${fields.length}` : "",
     },
-    { label: "Metni gözden geçirin", done: !tooShort && remaining === 0 },
-    { label: "Yayınlayın", done: unchanged && !!current },
+    { label: t("Metni gözden geçirin"), done: !tooShort && remaining === 0 },
+    { label: t("Yayınlayın"), done: unchanged && !!current },
   ];
 
   return (
@@ -210,11 +221,12 @@ function Workspace({
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="flex flex-col gap-4">
-          <Block title="Firmanıza özel bilgiler" icon={House} bodyClassName={blockBodyClass}>
+          <Block title={t("Firmanıza özel bilgiler")} icon={House} bodyClassName={blockBodyClass}>
             {fields.length === 0 ? (
               <p className="text-sm text-foreground-muted">
-                Doldurulacak alan kalmadı. Metni sağdan okuyabilir, gerekirse elle
-                düzenleyebilirsiniz.
+                {t(
+                  "Doldurulacak alan kalmadı. Metni sağdan okuyabilir, gerekirse elle düzenleyebilirsiniz.",
+                )}
               </p>
             ) : (
               fields.map((f) => (
@@ -224,25 +236,25 @@ function Workspace({
                       {...p}
                       value={values[f] ?? ""}
                       onChange={(e) => setValues((v) => ({ ...v, [f]: e.target.value }))}
-                      placeholder="Yazdıkça metne işlenir"
+                      placeholder={t("Yazdıkça metne işlenir")}
                     />
                   )}
                 </Field>
               ))
             )}
             <p className="text-xs text-foreground-muted">
-              Metni yayınlamadan önce hukuk danışmanınıza kontrol ettirmenizi öneririz.
+              {t("Metni yayınlamadan önce hukuk danışmanınıza kontrol ettirmenizi öneririz.")}
             </p>
           </Block>
 
           <Block
-            title="Metni elle düzenle"
+            title={t("Metni elle düzenle")}
             icon={PencilLine}
             action={
               <>
                 <Button size="sm" variant="ghost" onClick={() => setEditing((e) => !e)}>
                   <PencilLine className="size-4" />
-                  {editing ? "Gizle" : "Aç"}
+                  {editing ? t("Gizle") : t("Aç")}
                 </Button>
               </>
             }
@@ -270,14 +282,14 @@ function Workspace({
                     setViewing(null);
                   }}
                 >
-                  Şablona dön
+                  {t("Şablona dön")}
                 </Button>
               </>
             )}
           </Block>
 
           {history.length > 0 && (
-            <Block icon={FileClock} title="Yayın geçmişi">
+            <Block icon={FileClock} title={t("Yayın geçmişi")}>
               <Rows>
                 {history.map((h) => (
                   <li
@@ -285,7 +297,7 @@ function Workspace({
                     className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2"
                   >
                     <span className="text-sm">
-                      Sürüm {h.version}
+                      {t("Sürüm {version}", { version: h.version })}
                       <span className="text-foreground-muted">
                         {" "}
                         · {dateFmt.format(new Date(h.published_at))}
@@ -293,7 +305,7 @@ function Workspace({
                     </span>
                     <span className="flex gap-1">
                       <Button size="sm" variant="ghost" onClick={() => setViewing(h)}>
-                        Gör
+                        {t("Gör")}
                       </Button>
                       <Button
                         size="sm"
@@ -302,10 +314,12 @@ function Workspace({
                           setBase(h.body);
                           setValues({});
                           setViewing(null);
-                          toast.success(`Sürüm ${h.version} taslağa alındı`);
+                          toast.success(
+                            t("Sürüm {version} taslağa alındı", { version: h.version }),
+                          );
                         }}
                       >
-                        Taslağa al
+                        {t("Taslağa al")}
                       </Button>
                     </span>
                   </li>
@@ -318,14 +332,14 @@ function Workspace({
         <Block
           title={
             viewing
-              ? `Sürüm ${viewing.version} görüntüleniyor`
-              : "Önizleme: çalışanın göreceği metin"
+              ? t("Sürüm {version} görüntüleniyor", { version: viewing.version })
+              : t("Önizleme: çalışanın göreceği metin")
           }
           icon={BookText}
           action={
             viewing && (
               <Button size="sm" variant="secondary" onClick={() => setViewing(null)}>
-                Taslağa dön
+                {t("Taslağa dön")}
               </Button>
             )
           }
@@ -338,19 +352,19 @@ function Workspace({
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
             <p className="text-sm text-foreground-muted" aria-live="polite">
               {unchanged
-                ? "Yayındaki sürümle aynı."
+                ? t("Yayındaki sürümle aynı.")
                 : remaining > 0
-                  ? `${remaining} alan boş.`
+                  ? t("{count} alan boş.", { count: remaining })
                   : tooShort
-                    ? "Metin çok kısa."
-                    : "Yayınlanmaya hazır."}
+                    ? t("Metin çok kısa.")
+                    : t("Yayınlanmaya hazır.")}
             </p>
             <Button
               type="button"
               disabled={!ready || !!viewing}
               onClick={() => setConfirming(true)}
             >
-              {current ? "Yeni sürüm olarak yayınla" : "Yayınla"}
+              {current ? t("Yeni sürüm olarak yayınla") : t("Yayınla")}
             </Button>
           </div>
         </Block>
@@ -361,16 +375,16 @@ function Workspace({
         open={confirming}
         onOpenChange={setConfirming}
         tone="primary"
-        title={`${LEGAL_TEXT_LABELS[kind]} yayınlansın mı?`}
+        title={t("{name} yayınlansın mı?", { name: LEGAL_TEXT_LABELS[kind] })}
         points={[
-          `Metin sürüm ${current ? current.version + 1 : 1} olarak yayınlanır.`,
+          t("Metin sürüm {x} olarak yayınlanır.", { x: current ? current.version + 1 : 1 }),
           current
-            ? "Personel yeni sürümü mobil uygulamaya ilk girişinde yeniden görür."
-            : "Personel metni mobil uygulamaya ilk girişinde görür.",
-          "Yayınlanan sürüm değiştirilemez; değişiklik için yeni sürüm yayınlanır.",
+            ? t("Personel yeni sürümü mobil uygulamaya ilk girişinde yeniden görür.")
+            : t("Personel metni mobil uygulamaya ilk girişinde görür."),
+          t("Yayınlanan sürüm değiştirilemez; değişiklik için yeni sürüm yayınlanır."),
         ]}
-        acknowledge="Metni kontrol ettim, firmamız adına yayınlanabilir"
-        confirmLabel="Yayınla"
+        acknowledge={t("Metni kontrol ettim, firmamız adına yayınlanabilir")}
+        confirmLabel={t("Yayınla")}
         busy={busy}
         onConfirm={publish}
       />

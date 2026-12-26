@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Badge,
   Block,
@@ -25,27 +26,32 @@ import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 
 const STAGE = {
-  goals: "Hedef belirleme",
-  review: "Değerlendirme",
-  calibration: "Kalibrasyon",
-  shared: "Paylaşıldı",
+  goals: t("Hedef belirleme"),
+  review: t("Değerlendirme"),
+  calibration: t("Kalibrasyon"),
+  shared: t("Paylaşıldı"),
 } as const;
 type Stage = keyof typeof STAGE;
 const NEXT: Partial<Record<Stage, { label: string; point: string }>> = {
   goals: {
-    label: "Değerlendirmeyi başlat",
-    point: "Hedefler artık değiştirilemez. Çalışanlara bildirim gider.",
+    label: t("Değerlendirmeyi başlat"),
+    point: t("Hedefler artık değiştirilemez. Çalışanlara bildirim gider."),
   },
   review: {
-    label: "Kalibrasyona geç",
-    point: "Yeni değerlendirme alınmaz, puanlar yönetici değerlendirmesinden hesaplanır.",
+    label: t("Kalibrasyona geç"),
+    point: t("Yeni değerlendirme alınmaz, puanlar yönetici değerlendirmesinden hesaplanır."),
   },
   calibration: {
-    label: "Sonuçları paylaş",
-    point: "Herkes kendi puanını ve yönetici değerlendirmesini görür.",
+    label: t("Sonuçları paylaş"),
+    point: t("Herkes kendi puanını ve yönetici değerlendirmesini görür."),
   },
 };
-const ROLE = { self: "Ben", manager: "Ekibim", peer: "Görüşüm istendi", hr: "Diğer" } as const;
+const ROLE = {
+  self: t("Ben"),
+  manager: t("Ekibim"),
+  peer: t("Görüşüm istendi"),
+  hr: t("Diğer"),
+} as const;
 
 interface Period {
   id: string;
@@ -88,7 +94,7 @@ interface View {
 }
 
 const fail = (error: { code?: string; message: string }) =>
-  toast.error(error.code === "22023" ? error.message : "Kaydedilemedi. Tekrar deneyin.");
+  toast.error(error.code === "22023" ? error.message : t("Kaydedilemedi. Tekrar deneyin."));
 
 /** /:slug/performans — periods, goals, self, manager and colleague reviews, score and calibration. */
 export function PerformancePage() {
@@ -129,8 +135,11 @@ export function PerformancePage() {
   const next = period && NEXT[period.stage];
   const isOpen = (p: Person) => open?.employee_id === p.employee_id && open.role === p.role;
   return (
-    <Page title="Performans" description="Hedefler, yetkinlikler ve çok yönlü değerlendirme.">
-      {!period && <EmptyState title="Henüz değerlendirme dönemi yok" />}
+    <Page
+      title={t("Performans")}
+      description={t("Hedefler, yetkinlikler ve çok yönlü değerlendirme.")}
+    >
+      {!period && <EmptyState title={t("Henüz değerlendirme dönemi yok")} />}
       {period && (
         <Block
           title={period.name}
@@ -151,7 +160,7 @@ export function PerformancePage() {
                   setOpen(undefined);
                 }}
               >
-                <SelectTrigger className="w-64" aria-label="Dönem">
+                <SelectTrigger className="w-64" aria-label={t("Dönem")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -172,15 +181,19 @@ export function PerformancePage() {
           <Rows>
             {people.map((p) => (
               <Row key={`${p.employee_id}:${p.role}`} title={p.full_name} detail={ROLE[p.role]}>
-                {period.stage === "review" && p.done && <Badge tone="success">Gönderildi</Badge>}
-                {p.score !== null && <Badge tone="neutral">Puan {p.score}</Badge>}
+                {period.stage === "review" && p.done && (
+                  <Badge tone="success">{t("Gönderildi")}</Badge>
+                )}
+                {p.score !== null && (
+                  <Badge tone="neutral">{t("Puan {score}", { score: p.score })}</Badge>
+                )}
                 <Button
                   size="sm"
                   variant="secondary"
                   aria-expanded={isOpen(p)}
                   onClick={() => setOpen(isOpen(p) ? undefined : p)}
                 >
-                  {isOpen(p) ? "Kapat" : "Aç"}
+                  {isOpen(p) ? t("Kapat", undefined, "close") : t("Aç")}
                 </Button>
               </Row>
             ))}
@@ -200,8 +213,8 @@ export function PerformancePage() {
         open={confirm}
         onOpenChange={setConfirm}
         title={`${next?.label ?? ""}?`}
-        points={[next?.point ?? "", "Bir önceki aşamaya dönülemez."]}
-        confirmLabel="Devam et"
+        points={[next?.point ?? "", t("Bir önceki aşamaya dönülemez.")]}
+        confirmLabel={t("Devam et")}
         onConfirm={() => void advance()}
       />
     </Page>
@@ -235,7 +248,7 @@ function PersonReview({
   // The detail sits under the whole list; bring it into view when it opens.
   const show = useCallback((el: HTMLElement | null) => el?.scrollIntoView({ block: "start" }), []);
   const saved = async () => {
-    toast.success("Kaydedildi");
+    toast.success(t("Kaydedildi"));
     await load();
     await onChanged();
   };
@@ -310,14 +323,14 @@ function PersonReview({
 
 function Results({ view, items }: { view: View; items: Item[] }) {
   const columns = [
-    ["Kendisi", view.self?.scores],
-    ["Yönetici", view.manager?.scores],
-    ["Çalışma arkadaşları", view.peers?.scores ?? undefined],
+    [t("Kendisi"), view.self?.scores],
+    [t("Yönetici"), view.manager?.scores],
+    [t("Çalışma arkadaşları"), view.peers?.scores ?? undefined],
   ].filter(([, v]) => v) as [string, Record<string, number>][];
   const comments = [
-    ["Kendisi", view.self?.comment],
-    ["Yönetici", view.manager?.comment],
-    ...(view.peers?.comments ?? []).map((c) => ["Çalışma arkadaşı", c]),
+    [t("Kendisi"), view.self?.comment],
+    [t("Yönetici"), view.manager?.comment],
+    ...(view.peers?.comments ?? []).map((c) => [t("Çalışma arkadaşı"), c]),
   ].filter(([, c]) => c) as [string, string][];
   if (columns.length === 0 && view.score === null) return null;
   return (
@@ -327,12 +340,14 @@ function Results({ view, items }: { view: View; items: Item[] }) {
           {view.score} <span className="text-sm font-normal text-foreground-muted">/ 5</span>
         </p>
       )}
-      {view.calibration_reason && <p>Kalibrasyon gerekçesi: {view.calibration_reason}</p>}
+      {view.calibration_reason && (
+        <p>{t("Kalibrasyon gerekçesi: {reason}", { reason: view.calibration_reason })}</p>
+      )}
       <div className="overflow-x-auto">
         <table className="w-full text-left">
           <thead>
             <tr>
-              <th className="py-1 font-medium">Başlık</th>
+              <th className="py-1 font-medium">{t("Başlık")}</th>
               {columns.map(([label]) => (
                 <th key={label} className="py-1 font-medium">
                   {label}
@@ -354,7 +369,9 @@ function Results({ view, items }: { view: View; items: Item[] }) {
           </tbody>
         </table>
       </div>
-      {view.peers?.names && <p>Görüş verenler: {view.peers.names.join(", ")}</p>}
+      {view.peers?.names && (
+        <p>{t("Görüş verenler: {names}", { names: view.peers.names.join(", ") })}</p>
+      )}
       {comments.map(([who, text], i) => (
         <p key={i} className="border-l-2 border-border pl-3">
           <span className="font-medium">{who}:</span> {text}
@@ -383,13 +400,13 @@ function WeightedList({
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-2 text-sm font-medium">
-        {noun} (ağırlık toplamı {sum(value)}/100)
+        {t("{noun} (ağırlık toplamı {sum}/100)", { noun, sum: sum(value) })}
       </legend>
       {value.map((x, i) => (
         <div key={i} className="flex flex-wrap gap-2">
           <Input
             className="min-w-56 flex-1"
-            aria-label={`${i + 1}. satır adı`}
+            aria-label={t("{x}. satır adı", { x: i + 1 })}
             maxLength={200}
             value={x.title}
             onChange={(e) => set(i, { title: e.target.value })}
@@ -399,7 +416,7 @@ function WeightedList({
             type="number"
             min={1}
             max={100}
-            aria-label={`${i + 1}. satır ağırlığı`}
+            aria-label={t("{x}. satır ağırlığı", { x: i + 1 })}
             value={x.weight}
             onChange={(e) => set(i, { weight: e.target.value })}
           />
@@ -408,7 +425,7 @@ function WeightedList({
             variant="secondary"
             onClick={() => onChange(value.filter((_, j) => j !== i))}
           >
-            Sil
+            {t("Sil")}
           </Button>
         </div>
       ))}
@@ -418,7 +435,7 @@ function WeightedList({
         className="self-start"
         onClick={() => onChange([...value, { title: "", weight: "" }])}
       >
-        Satır ekle
+        {t("Satır ekle")}
       </Button>
     </fieldset>
   );
@@ -442,9 +459,9 @@ function Goals({
         void onSave(goals.map((g) => ({ title: g.title, weight: Number(g.weight) })));
       }}
     >
-      <WeightedList noun="Hedefler" value={goals} onChange={setGoals} />
+      <WeightedList noun={t("Hedefler")} value={goals} onChange={setGoals} />
       <Button type="submit" className="self-start" disabled={goals.length > 0 && !complete(goals)}>
-        Hedefleri kaydet
+        {t("Hedefleri kaydet")}
       </Button>
     </form>
   );
@@ -469,7 +486,7 @@ function ScoreForm({
         void onSave(scores, comment);
       }}
     >
-      <p className="text-sm font-medium">Değerlendirmem (1 zayıf, 5 çok iyi)</p>
+      <p className="text-sm font-medium">{t("Değerlendirmem (1 zayıf, 5 çok iyi)")}</p>
       {items.map((item) => (
         <fieldset key={item.id} className="flex flex-wrap items-center justify-between gap-2">
           <legend className="sr-only">{item.title ?? item.name}</legend>
@@ -491,7 +508,7 @@ function ScoreForm({
           </div>
         </fieldset>
       ))}
-      <Field label="Yorum (isteğe bağlı)">
+      <Field label={t("Yorum (isteğe bağlı)")}>
         {(p) => (
           <Textarea
             {...p}
@@ -503,7 +520,7 @@ function ScoreForm({
         )}
       </Field>
       <Button type="submit" className="self-start" disabled={items.some((i) => !scores[i.id])}>
-        Değerlendirmeyi gönder
+        {t("Değerlendirmeyi gönder")}
       </Button>
     </form>
   );
@@ -536,7 +553,7 @@ function Peers({
     <div className="flex flex-col gap-2">
       <fieldset className="flex max-h-48 flex-col gap-2 overflow-y-auto">
         <legend className="mb-2 text-sm font-medium">
-          Görüş verecek arkadaşlar (ortalama en az üç görüşle gösterilir)
+          {t("Görüş verecek arkadaşlar (ortalama en az üç görüşle gösterilir)")}
         </legend>
         {people.map((p) => (
           <label key={p.id} className="flex items-center gap-2 text-sm">
@@ -551,7 +568,7 @@ function Peers({
         ))}
       </fieldset>
       <Button variant="secondary" className="self-start" onClick={() => void onSave(ids)}>
-        Seçimi kaydet
+        {t("Seçimi kaydet")}
       </Button>
     </div>
   );
@@ -574,7 +591,7 @@ function Calibrate({
         void onSave(Number(score.replace(",", ".")), reason);
       }}
     >
-      <Field label="Yeni puan (1-5)">
+      <Field label={t("Yeni puan (1-5)")}>
         {(p) => (
           <Input
             {...p}
@@ -584,7 +601,7 @@ function Calibrate({
           />
         )}
       </Field>
-      <Field label="Gerekçe" className="min-w-56 flex-1">
+      <Field label={t("Gerekçe")} className="min-w-56 flex-1">
         {(p) => (
           <Input
             {...p}
@@ -595,7 +612,7 @@ function Calibrate({
         )}
       </Field>
       <Button type="submit" disabled={!score || !reason.trim()}>
-        Puanı değiştir
+        {t("Puanı değiştir")}
       </Button>
     </form>
   );
@@ -606,9 +623,9 @@ function NewPeriod({ onSaved }: { onSaved: () => Promise<void> }) {
   const [name, setName] = useState("");
   const [goalWeight, setGoalWeight] = useState("60");
   const [list, setList] = useState<Draft[]>([
-    { title: "İletişim", weight: "40" },
-    { title: "Ekip çalışması", weight: "30" },
-    { title: "Sorumluluk", weight: "30" },
+    { title: t("İletişim"), weight: "40" }, // i18n-stored
+    { title: t("Ekip çalışması"), weight: "30" }, // i18n-stored
+    { title: t("Sorumluluk"), weight: "30" }, // i18n-stored
   ]);
 
   async function save(e: FormEvent) {
@@ -622,31 +639,31 @@ function NewPeriod({ onSaved }: { onSaved: () => Promise<void> }) {
     });
     if (error) return fail(error);
     setName("");
-    toast.success("Dönem açıldı");
+    toast.success(t("Dönem açıldı"));
     await onSaved();
   }
 
   return (
     <Block
-      title="Yeni dönem"
+      title={t("Yeni dönem")}
       icon={Activity}
       bodyClassName={blockBodyClass}
-      note="Pozisyonu olan herkes döneme alınır; yönetici bu anda sabitlenir."
+      note={t("Pozisyonu olan herkes döneme alınır; yönetici bu anda sabitlenir.")}
     >
       <form onSubmit={save} className="flex flex-col gap-4">
         <div className="flex flex-wrap gap-3">
-          <Field label="Dönem adı" className="min-w-56 flex-1">
+          <Field label={t("Dönem adı")} className="min-w-56 flex-1">
             {(p) => (
               <Input
                 {...p}
                 maxLength={100}
-                placeholder="Örn. 2027 ilk yarı"
+                placeholder={t("Örn. 2027 ilk yarı")}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
             )}
           </Field>
-          <Field label="Hedeflerin payı (%)">
+          <Field label={t("Hedeflerin payı (%)")}>
             {(p) => (
               <Input
                 {...p}
@@ -660,14 +677,14 @@ function NewPeriod({ onSaved }: { onSaved: () => Promise<void> }) {
           </Field>
         </div>
         {Number(goalWeight) < 100 && (
-          <WeightedList noun="Yetkinlikler" value={list} onChange={setList} />
+          <WeightedList noun={t("Yetkinlikler")} value={list} onChange={setList} />
         )}
         <Button
           type="submit"
           className="self-start"
           disabled={!name.trim() || (Number(goalWeight) < 100 && !complete(list))}
         >
-          Dönemi aç
+          {t("Dönemi aç")}
         </Button>
       </form>
     </Block>
