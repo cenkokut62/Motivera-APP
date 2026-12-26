@@ -4946,4 +4946,7 @@ export default {
   "Hesap|calc": "Cálculo",
   "Açıklama (isteğe bağlı)|task": "Descripción (opcional)",
   "Adı|first": "Nombre",
+  eksi: "menos",
+  "ay|unit": "meses",
+  "Durum|case": "Condición",
 } satisfies Catalog;

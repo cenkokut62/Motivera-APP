@@ -641,7 +641,7 @@ function ShowIf({
             onChange={(k) => onChange(first(askable.find((x) => x.key === k)!))}
           />
           <Choose
-            label={t("Durum")}
+            label={t("Durum", undefined, "case")}
             value={e.op!}
             options={
               source.type === "consent"

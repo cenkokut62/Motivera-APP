@@ -4929,4 +4929,7 @@ export default {
   "Hesap|calc": "Calculation",
   "Açıklama (isteğe bağlı)|task": "Description (optional)",
   "Adı|first": "First name",
+  eksi: "minus",
+  "ay|unit": "months",
+  "Durum|case": "Condition",
 } satisfies Catalog;

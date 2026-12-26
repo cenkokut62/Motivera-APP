@@ -319,7 +319,7 @@ const DAYS: FlowValue = { ref: "", label: "", kind: "number", unit: "gün", grou
 const PERCENT: FlowValue = { ref: "", label: "", kind: "number", unit: "%", group: "" };
 const MATH: Option[] = [
   ["add", t("artı")],
-  ["sub", "eksi"],
+  ["sub", t("eksi")],
   ["mul", t("çarpı")],
   ["div", t("bölü")],
 ];

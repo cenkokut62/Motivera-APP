@@ -4989,4 +4989,7 @@ export default {
   "Hesap|calc": "Calcul",
   "Açıklama (isteğe bağlı)|task": "Description (facultative)",
   "Adı|first": "Prénom",
+  eksi: "moins",
+  "ay|unit": "mois",
+  "Durum|case": "Condition",
 } satisfies Catalog;

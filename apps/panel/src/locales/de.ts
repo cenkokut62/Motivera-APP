@@ -5035,4 +5035,7 @@ export default {
   "Hesap|calc": "Berechnung",
   "Açıklama (isteğe bağlı)|task": "Beschreibung (optional)",
   "Adı|first": "Vorname",
+  eksi: "minus",
+  "ay|unit": "Monate",
+  "Durum|case": "Bedingung",
 } satisfies Catalog;

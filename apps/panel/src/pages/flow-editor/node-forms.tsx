@@ -448,7 +448,7 @@ function ReadForm({ def, id, names, lookups, n, set, onDef, node }: FormProps) {
       {source === "discipline" && (
         <LimitField
           label={t("Ne kadar geriye bakılsın")}
-          unit={t("ay")}
+          unit={t("ay", undefined, "unit")}
           ctx={names}
           value={n.since_months}
           onChange={(v) => set({ since_months: v })}
