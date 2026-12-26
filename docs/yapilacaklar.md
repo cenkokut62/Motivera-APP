@@ -293,3 +293,9 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Doküman §14.2'deki rol ve firma adresi (slug) adımları sihirbazda yok; Roller ve Firma ekranlarından yapılır.
 - Yıllık izin, avans, masraf gibi akışlar sihirbazdan yayınlanamaz: önce yönetmelik yayınlanmalı.
 - Koyu tema, az hareket ayarı ve dokunmatik cihaz sihirbazda gözle denenmedi.
+
+## Genel bakış yenilemesi (2026-12-26)
+- Canlıdaki gerçek veriyle tarayıcıda gezilmedi (örnek veriyle gezildi): boş firma, kapsamlı yönetici ve kartı olmayan sahip görünümleri dahil. Grafik çubuğuna ve halka dilimine fareyle tıklama elle denenmedi.
+- "Onay bekleyen talep" sayısı Raporlar'a gider: firma genelinde taleplerin listelendiği bir ekran yok, sayı ile açılan liste birebir örtüşmez.
+- "Eksik evrak onayı" ve evrak onayı halkası süzülmemiş Evrak sayfasını açar.
+- "Aktif çalışan" grafiğinden açılan personel listesi "ayrıldı" dışındaki herkesi gösterir.

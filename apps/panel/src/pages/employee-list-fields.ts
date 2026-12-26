@@ -49,7 +49,16 @@ export function listFields(
     }));
 }
 
-const BASE = ["id", "first_name", "last_name", "employee_no", "title", "position_id", "status"];
+const BASE = [
+  "id",
+  "first_name",
+  "last_name",
+  "employee_no",
+  "title",
+  "position_id",
+  "status",
+  "probation_end_date",
+];
 
 /**
  * Only the catalog's columns are read: an unlisted (e.g. sensitive) field never reaches the list.

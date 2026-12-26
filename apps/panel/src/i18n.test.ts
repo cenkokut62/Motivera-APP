@@ -189,6 +189,8 @@ const DONE = [
     "leave-calendar-page",
     "notification-bell",
     "overview",
+    "overview-parts",
+    "narrowed",
     "panel-search",
     "profile",
     "push-test-card",

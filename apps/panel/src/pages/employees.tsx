@@ -17,7 +17,7 @@ import {
 import { ListPlus, UserPlus } from "lucide-react";
 import { Send, Upload } from "@motivera/ui/icons";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { type PanelState, usePanel } from "../lib/panel";
 import {
   type Ctx,
@@ -30,6 +30,7 @@ import {
   isCustom,
 } from "./employee-form";
 import { type ListField, listFields, listSelect } from "./employee-list-fields";
+import { Narrowed } from "./narrowed";
 import { supabase } from "../lib/supabase";
 import { ACCOUNT_ERRORS, accountPost } from "./account-notice";
 import { type OrgData, loadOrg } from "./organization";
@@ -51,6 +52,7 @@ export interface EmployeeRow {
   /** May sign in to this tenant's web panel (owner or a role with panel.access). */
   panel: boolean;
   avatarUrl?: string;
+  probationEnd?: string | null;
   /** Values of the catalog columns (listFields); nothing else is loaded. */
   fields: Partial<Record<Key, string | number | boolean | string[] | null>>;
 }
@@ -124,6 +126,7 @@ export async function loadEmployees(
       manager: boss ? fullName(boss) : null,
       managerSource: (m?.source ?? "top") as ManagerSource,
       status: String(e.status),
+      probationEnd: e.probation_end_date as string | null,
       panel: inPanel.has(e.id),
       avatarUrl: avatar(e) && urls.get(avatar(e)!),
       fields: Object.fromEntries(fields.map((f) => [f.key, read(f.personal ? p : e, f.key)])),
@@ -225,6 +228,12 @@ const SEARCH = {
   text: (r: EmployeeRow) => `${r.name} ${r.employeeNo} ${r.title}`,
 };
 
+function endsWithin(date: string | null | undefined, days: number) {
+  if (!date) return false;
+  const left = (Date.parse(date) - Date.parse(new Date().toISOString().slice(0, 10))) / 864e5;
+  return left >= 0 && left <= days;
+}
+
 /** The list itself; the dev preview renders it with sample data. */
 export function EmployeesView({
   panel,
@@ -241,6 +250,17 @@ export function EmployeesView({
   failed?: boolean;
 }) {
   const base = `/${panel.slug}/personel`;
+  // From the start page: ?departman=, ?durum=calisan (everyone still here), ?deneme=1 (probation ends in 30 days).
+  const [query] = useSearchParams();
+  const asked = query.get("departman");
+  const probation = query.has("deneme");
+  const shownRows = useMemo(
+    () =>
+      probation && rows
+        ? rows.filter((r) => r.status !== "left" && endsWithin(r.probationEnd, 30))
+        : rows,
+    [rows, probation],
+  );
   // Choices of the catalog's select fields, as the card labels them.
   const labels = useMemo(() => {
     const ctx = {
@@ -519,10 +539,22 @@ export function EmployeesView({
           {t("Bağlantınızı kontrol edip sayfayı yenileyin.")}
         </Alert>
       )}
+      {probation && shownRows && <Narrowed count={shownRows.length} />}
       <DataTable
         caption={t("Personel")}
         fitViewport
-        data={rows ?? []}
+        data={shownRows ?? []}
+        // Filters of the address apply when the table starts: a new address, a new table.
+        key={query.toString()}
+        initialFilters={{
+          query: "",
+          columns: [
+            ...(asked ? [{ id: "department", value: [asked] }] : []),
+            ...(query.get("durum") === "calisan"
+              ? [{ id: "status", value: Object.keys(STATUS).filter((s) => s !== "left") }]
+              : []),
+          ],
+        }}
         columns={columns}
         getRowId={(r) => r.id}
         loading={!rows && !failed}

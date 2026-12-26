@@ -323,3 +323,36 @@ test("the wizard imports staff, publishes the privacy notice and the first flow"
   expect(calls.create_flow_from_template).toHaveLength(1);
   expect(calls.publish_flow_version).toEqual([{ p_version_id: "version-1" }]);
 });
+
+test("the start page's numbers open the list they count", async ({ page }) => {
+  await mockBackend(page, {
+    rpc: {
+      overview: {
+        me: { approvals: 2, tasks: 0, tasks_overdue: 0, documents: 0, assets: 0 },
+        firm: { documents_expiring: 1, assets_out: 3, assets_unconfirmed: 1 },
+      },
+      overview_charts: {
+        departments: [{ name: "Satış", count: 4 }],
+        departments_total: 4,
+        away_days: [{ date: "2027-01-05", count: 1 }],
+      },
+      my_permissions: ["panel.access", "employees.view", "assets.manage", "documents.manage"],
+      my_features: ["flows", "leave", "assets", "documents"],
+    },
+  });
+  await signIn(page);
+
+  // Departments: the list arrives narrowed to the clicked one.
+  await page.getByRole("link", { name: "Satış" }).click();
+  await expect(page).toHaveURL(/personel\?durum=calisan&departman=Sat/);
+
+  await page.goto("/ornek-tekstil");
+  await page.getByRole("link", { name: "Süresi 30 gün içinde dolan evrak" }).click();
+  await expect(page.getByText("Süzülmüş görünüm: 0 kayıt.")).toBeVisible();
+  await page.getByRole("link", { name: "Tümünü göster" }).click();
+  await expect(page.getByText("Süzülmüş görünüm")).toHaveCount(0);
+
+  await page.goto("/ornek-tekstil");
+  await page.getByRole("link", { name: /5 Oca 2027|5 Oca/ }).click();
+  await expect(page).toHaveURL(/izin-takvimi\?gun=2027-01-05/);
+});

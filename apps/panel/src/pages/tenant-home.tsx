@@ -722,7 +722,7 @@ export function PanelLayout() {
 /** /:slug — start page. */
 export function TenantHome() {
   const panel = usePanel();
-  return <HomeView panel={panel}>{!panel.locked && <Overview key={panel.tenantId} />}</HomeView>;
+  return panel.locked ? <HomeView panel={panel} /> : <Overview key={panel.tenantId} />;
 }
 
 export function HomeView({ panel, children }: { panel: PanelState; children?: ReactNode }) {

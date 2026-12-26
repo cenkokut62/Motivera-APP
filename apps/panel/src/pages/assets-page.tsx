@@ -22,6 +22,8 @@ import {
 } from "@motivera/ui";
 import { ClipboardList, Plus, Archive, Send, Undo2, Upload } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
+import { Narrowed } from "./narrowed";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { logoUrl } from "../lib/tenant";
 import { usePanel } from "../lib/panel";
@@ -88,6 +90,24 @@ export function AssetsPage() {
   const [assigning, setAssigning] = useState<Item | null>(null);
   const [returning, setReturning] = useState<Item | null>(null);
   const [retiring, setRetiring] = useState<Item | null>(null);
+  // From the start page: ?goster=onaysiz (receipt not confirmed) or ayrilanda (still with people who left).
+  const view = useSearchParams()[0].get("goster");
+  const [leavers, setLeavers] = useState<Set<string>>();
+  useEffect(() => {
+    if (view !== "ayrilanda") return;
+    void supabase
+      .from("employees")
+      .select("id")
+      .eq("tenant_id", panel.tenantId)
+      .eq("status", "left")
+      .then(({ data }) => setLeavers(new Set((data ?? []).map((e) => e.id as string))));
+  }, [panel.tenantId, view]);
+  const shown =
+    view === "onaysiz"
+      ? items.filter((a) => a.status === "assigned" && !a.confirmed_at)
+      : view === "ayrilanda"
+        ? items.filter((a) => a.holder_id && leavers?.has(a.holder_id))
+        : items;
 
   const load = useCallback(() => {
     supabase
@@ -243,6 +263,7 @@ export function AssetsPage() {
           icon={ClipboardList}
           note={t("Firmanın eşyaları ve kimde oldukları")}
         >
+          {view && items.length > 0 && <Narrowed count={shown.length} />}
           {items.length === 0 ? (
             <EmptyState
               illustration="import"
@@ -265,7 +286,7 @@ export function AssetsPage() {
             />
           ) : (
             <Rows>
-              {items.map((a) => (
+              {shown.map((a) => (
                 <Row
                   key={a.id}
                   data-record={a.id}
