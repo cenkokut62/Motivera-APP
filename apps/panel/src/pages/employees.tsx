@@ -276,11 +276,9 @@ export function EmployeesView({
   const address = query.toString();
   // A new address from outside starts the table again; what the table wrote itself does not.
   const written = useRef(address);
-  const [version, setVersion] = useState(0);
-  if (written.current !== address) {
-    written.current = address;
-    setVersion((v) => v + 1);
-  }
+  const [seen, setSeen] = useState({ address, version: 0 });
+  if (seen.address !== address)
+    setSeen({ address, version: seen.version + (written.current === address ? 0 : 1) });
   const probation = query.has("deneme");
   const waiting = query.has("bildirim");
   const shownRows = useMemo(
@@ -676,7 +674,7 @@ export function EmployeesView({
         flush
         resizable
         data={shownRows ?? []}
-        key={version}
+        key={seen.version}
         onFiltersChange={save}
         initialFilters={readAddress(query)}
         selection={{

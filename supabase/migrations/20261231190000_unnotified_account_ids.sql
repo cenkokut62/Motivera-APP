@@ -10,7 +10,6 @@ as $$
   select coalesce(array_agg(c.employee_id), '{}') from private.temp_codes c
   join public.employees e on e.id = c.employee_id
   where c.tenant_id = p_tenant_id and c.notified_at is null and e.status <> 'left' and c.kind = 'first'
-    and c.notify_error is distinct from 'no_email'
     and private.has_permission(p_tenant_id, 'members.invite')
 $$;
 

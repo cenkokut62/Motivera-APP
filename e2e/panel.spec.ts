@@ -426,5 +426,4 @@ test("the notice goes only to the chosen person, and search shows their picture"
 
   await page.getByRole("combobox", { name: "Kişi, sayfa veya kayıt ara" }).fill("selin");
   await expect(page.getByRole("option", { name: /Selin Koç/ })).toBeVisible();
-  await page.screenshot({ path: process.env.SHOT ?? "test-results/personel.png" });
 });
