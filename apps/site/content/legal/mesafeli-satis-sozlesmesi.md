@@ -1,6 +1,6 @@
 ---
 title: Mesafeli Satış Sözleşmesi ve Ön Bilgilendirme
-version: 1.9
+version: 2.0
 updated: 25 Aralık 2026
 ---
 

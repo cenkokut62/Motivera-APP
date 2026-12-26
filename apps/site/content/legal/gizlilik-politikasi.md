@@ -1,6 +1,6 @@
 ---
 title: Gizlilik Politikası
-version: 1.9
+version: 2.0
 updated: 25 Aralık 2026
 ---
 
