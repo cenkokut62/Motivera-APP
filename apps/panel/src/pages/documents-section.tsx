@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import { contentProblem } from "@motivera/shared";
 import {
   Badge,
@@ -21,7 +22,7 @@ import { ExternalLink, FileText, Plus, Trash2 } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
 import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
-import { DOC_KINDS, daysLeft, docPath, fileProblem } from "./documents";
+import { DOC_KINDS, daysLeft, docPath, fileProblem, kindLabel, storedKind } from "./documents";
 import { own } from "./payroll-section";
 
 interface Doc {
@@ -40,9 +41,11 @@ interface Doc {
 interface Target {
   key: string;
   label: string;
+  /** What a document of this target is saved as: Turkish, like every stored type. */
+  kind: string;
 }
 
-const dateFmt = new Intl.DateTimeFormat("tr-TR", {
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), {
   day: "numeric",
   month: "long",
   year: "numeric",
@@ -80,7 +83,7 @@ export function DocumentsSection({
       .order("created_at", { ascending: false })
       .then(({ data, error }) => {
         if (cancelled) return;
-        if (error) return toast.error("Belgeler yüklenemedi");
+        if (error) return toast.error(t("Belgeler yüklenemedi"));
         setDocs(data as Doc[]);
       });
     supabase
@@ -94,8 +97,12 @@ export function DocumentsSection({
   }, [employeeId, tick, panel.revision]);
 
   const targets: Target[] = [
-    ...fields.map((x) => ({ key: `f:${x.id}`, label: x.label })),
-    ...certificates.map((x) => ({ key: `c:${x.id}`, label: `Sertifika: ${x.name}` })),
+    ...fields.map((x) => ({ key: `f:${x.id}`, label: x.label, kind: x.label })),
+    ...certificates.map((x) => ({
+      key: `c:${x.id}`,
+      label: t("Sertifika: {name}", { name: x.name }),
+      kind: `Sertifika: ${x.name}`, // i18n-stored
+    })),
   ];
   const linkOf = (d: Doc) =>
     targets.find(
@@ -107,7 +114,7 @@ export function DocumentsSection({
     const { data, error } = await supabase.storage
       .from("documents")
       .createSignedUrl(d.file_path, 120);
-    if (error || !data) return toast.error("Belge açılamadı");
+    if (error || !data) return toast.error(t("Belge açılamadı"));
     window.open(data.signedUrl, "_blank", "noopener,noreferrer");
   }
 
@@ -115,33 +122,35 @@ export function DocumentsSection({
     if (!removing) return;
     // The file first: a row without a file is harmless, a file without a row cannot be found again.
     const { error: fe } = await supabase.storage.from("documents").remove([removing.file_path]);
-    if (fe) return toast.error("Silinemedi. Tekrar deneyin.");
+    if (fe) return toast.error(t("Silinemedi. Tekrar deneyin."));
     const { error } = await supabase.from("employee_documents").delete().eq("id", removing.id);
-    if (error) return toast.error("Silinemedi. Tekrar deneyin.");
-    toast.success("Belge silindi", { description: name });
+    if (error) return toast.error(t("Silinemedi. Tekrar deneyin."));
+    toast.success(t("Belge silindi"), { description: name });
     setRemoving(undefined);
     setTick((t) => t + 1);
   }
 
   return (
     <Block
-      title="Belgeler"
+      title={t("Belgeler")}
       icon={FileText}
-      note="PDF ve görseller, dosya başına en fazla 10 MB. Dosyalar özeldir, bağlantı kısa süre geçerlidir."
+      note={t(
+        "PDF ve görseller, dosya başına en fazla 10 MB. Dosyalar özeldir, bağlantı kısa süre geçerlidir.",
+      )}
       action={
         canEdit && (
           <Button size="sm" variant="secondary" onClick={() => setAdding("")}>
             <Plus />
-            Belge yükle
+            {t("Belge yükle")}
           </Button>
         )
       }
       bodyClassName={blockBodyClass}
     >
       {!docs ? (
-        <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+        <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
       ) : docs.length === 0 ? (
-        <p className="text-sm text-foreground-muted">Henüz belge yok.</p>
+        <p className="text-sm text-foreground-muted">{t("Henüz belge yok.")}</p>
       ) : (
         <div className="-mx-2.5 max-h-[min(26rem,50dvh)] overflow-y-auto">
           <Rows>
@@ -153,26 +162,27 @@ export function DocumentsSection({
                   className="flex flex-wrap items-center justify-between gap-3 px-2.5 py-3"
                 >
                   <span className="flex min-w-0 flex-col text-sm">
-                    <span className="truncate font-medium">{d.title || d.kind}</span>
+                    <span className="truncate font-medium">{d.title || kindLabel(d.kind)}</span>
                     <span className="text-[0.8125rem] text-foreground-muted">
                       {linkOf(d) ? `${linkOf(d)} · ` : ""}
-                      {d.title ? `${d.kind} · ` : ""}Yüklendi {fmt(d.created_at)}
+                      {d.title ? `${kindLabel(d.kind)} · ` : ""}
+                      {t("Yüklendi {date}", { date: fmt(d.created_at) })}
                     </span>
                   </span>
                   <span className="flex items-center gap-1.5">
-                    {left !== null && left < 0 && <Badge tone="danger">Süresi doldu</Badge>}
+                    {left !== null && left < 0 && <Badge tone="danger">{t("Süresi doldu")}</Badge>}
                     {left !== null && left >= 0 && left <= 30 && (
-                      <Badge tone="warning">{left} gün kaldı</Badge>
+                      <Badge tone="warning">{t("{count} gün kaldı", { count: left })}</Badge>
                     )}
                     {left !== null && left > 30 && d.valid_until && (
                       <span className="text-[0.8125rem] text-foreground-muted">
-                        Geçerlilik {fmt(d.valid_until)}
+                        {t("Geçerlilik {date}", { date: fmt(d.valid_until) })}
                       </span>
                     )}
                     <Button
                       size="icon-sm"
                       variant="ghost"
-                      aria-label="Belgeyi aç"
+                      aria-label={t("Belgeyi aç")}
                       onClick={() => void open(d)}
                     >
                       <ExternalLink />
@@ -181,7 +191,7 @@ export function DocumentsSection({
                       <Button
                         size="icon-sm"
                         variant="ghost"
-                        aria-label="Belgeyi sil"
+                        aria-label={t("Belgeyi sil")}
                         onClick={() => setRemoving(d)}
                       >
                         <Trash2 />
@@ -198,10 +208,12 @@ export function DocumentsSection({
         <ul className="mt-2 flex flex-col gap-1">
           {empty.map((x) => (
             <li key={x.id} className="flex items-center justify-between gap-3 text-sm">
-              <span className="text-foreground-muted">{x.label}: yüklenmedi</span>
+              <span className="text-foreground-muted">
+                {t("{label}: yüklenmedi", { label: x.label })}
+              </span>
               {canEdit && (
                 <Button size="sm" variant="ghost" onClick={() => setAdding(`f:${x.id}`)}>
-                  Yükle
+                  {t("Yükle")}
                 </Button>
               )}
             </li>
@@ -226,11 +238,15 @@ export function DocumentsSection({
         icon={<Trash2 />}
         open={Boolean(removing)}
         onOpenChange={(o) => !o && setRemoving(undefined)}
-        title="Bu belge silinsin mi?"
+        title={t("Bu belge silinsin mi?")}
         description={
-          removing ? `${removing.title || removing.kind} dosyası kalıcı olarak silinir.` : ""
+          removing
+            ? t("{name} dosyası kalıcı olarak silinir.", {
+                name: removing.title || kindLabel(removing.kind),
+              })
+            : ""
         }
-        confirmLabel="Sil"
+        confirmLabel={t("Sil")}
         tone="danger"
         onConfirm={() => void remove()}
       />
@@ -255,9 +271,7 @@ function AddDialog({
   onClose: () => void;
   onDone: () => void;
 }) {
-  const [kind, setKind] = useState(
-    targets.find((t) => t.key === initial)?.label.slice(0, 60) ?? "",
-  );
+  const [kind, setKind] = useState(targets.find((t) => t.key === initial)?.kind.slice(0, 60) ?? "");
   const [link, setLink] = useState(initial);
   const [title, setTitle] = useState("");
   const [validUntil, setValidUntil] = useState("");
@@ -266,8 +280,8 @@ function AddDialog({
   const [busy, setBusy] = useState(false);
 
   async function save() {
-    if (!kind.trim()) return setError("Belge türünü yazın");
-    if (!file) return setError("Bir dosya seçin");
+    if (!kind.trim()) return setError(t("Belge türünü yazın"));
+    if (!file) return setError(t("Bir dosya seçin"));
     const problem = fileProblem(file) ?? (await contentProblem(file, file.name));
     if (problem) return setError(problem);
     setBusy(true);
@@ -277,12 +291,12 @@ function AddDialog({
       .upload(path, file, { contentType: file.type });
     if (up.error) {
       setBusy(false);
-      return setError("Dosya yüklenemedi. Tekrar deneyin.");
+      return setError(t("Dosya yüklenemedi. Tekrar deneyin."));
     }
     const { error: e } = await supabase.from("employee_documents").insert({
       tenant_id: panel.tenantId,
       employee_id: employeeId,
-      kind: kind.trim(),
+      kind: storedKind(kind),
       title: title.trim() || null,
       file_path: path,
       mime_type: file.type,
@@ -294,9 +308,9 @@ function AddDialog({
     if (e) {
       await supabase.storage.from("documents").remove([path]);
       setBusy(false);
-      return setError("Belge kaydedilemedi. Tekrar deneyin.");
+      return setError(t("Belge kaydedilemedi. Tekrar deneyin."));
     }
-    toast.success("Belge yüklendi");
+    toast.success(t("Belge yüklendi"));
     onDone();
   }
 
@@ -304,22 +318,22 @@ function AddDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         icon={FileText}
-        title="Belge yükle"
-        description="PDF, JPEG, PNG veya WebP; en fazla 10 MB."
+        title={t("Belge yükle")}
+        description={t("PDF, JPEG, PNG veya WebP; en fazla 10 MB.")}
         footer={
           <>
             <Button variant="ghost" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button onClick={() => void save()} disabled={busy}>
-              {busy ? "Yükleniyor…" : "Yükle"}
+              {busy ? t("Yükleniyor…") : t("Yükle")}
             </Button>
           </>
         }
       >
         <form onSubmit={own(save)} className="flex flex-col gap-4">
           {targets.length > 0 && (
-            <Field label="Neye ait" hint="İsteğe bağlı">
+            <Field label={t("Neye ait")} hint={t("İsteğe bağlı")}>
               {(p) => (
                 <Select
                   value={link || "none"}
@@ -329,7 +343,7 @@ function AddDialog({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">Genel belge</SelectItem>
+                    <SelectItem value="none">{t("Genel belge")}</SelectItem>
                     {targets.map((t) => (
                       <SelectItem key={t.key} value={t.key}>
                         {t.label}
@@ -340,7 +354,7 @@ function AddDialog({
               )}
             </Field>
           )}
-          <Field label="Belge türü" error={error}>
+          <Field label={t("Belge türü")} error={error}>
             {(p) => (
               <>
                 <Input
@@ -352,13 +366,13 @@ function AddDialog({
                 />
                 <datalist id="doc-kinds">
                   {kinds.map((k) => (
-                    <option key={k} value={k} />
+                    <option key={k} value={k} label={kindLabel(k)} />
                   ))}
                 </datalist>
               </>
             )}
           </Field>
-          <Field label="Başlık" hint="İsteğe bağlı">
+          <Field label={t("Başlık")} hint={t("İsteğe bağlı")}>
             {(p) => (
               <Input
                 {...p}
@@ -368,7 +382,10 @@ function AddDialog({
               />
             )}
           </Field>
-          <Field label="Geçerlilik bitişi" hint="İsteğe bağlı; yaklaşınca uyarı gösterilir">
+          <Field
+            label={t("Geçerlilik bitişi")}
+            hint={t("İsteğe bağlı; yaklaşınca uyarı gösterilir")}
+          >
             {(p) => (
               <Input
                 {...p}
@@ -378,7 +395,7 @@ function AddDialog({
               />
             )}
           </Field>
-          <Field label="Dosya">
+          <Field label={t("Dosya")}>
             {(p) => (
               <Input
                 {...p}

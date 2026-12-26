@@ -1,3 +1,4 @@
+import { msg, t } from "@motivera/ui/i18n";
 import { SGK_LEAVE_REASONS } from "@motivera/shared";
 import { type BadgeTone, COUNTRIES } from "@motivera/ui";
 import type { CardRoles } from "./card-roles";
@@ -7,11 +8,11 @@ import type { DisciplineRecord } from "./discipline";
 import type { OverviewData } from "./employee-overview";
 
 export const STATUS: Record<string, { label: string; tone: BadgeTone }> = {
-  active: { label: "Aktif", tone: "success" },
-  on_leave: { label: "İzinde", tone: "accent" },
-  suspended: { label: "Askıda", tone: "warning" },
-  leaving: { label: "Ayrılış sürecinde", tone: "warning" },
-  left: { label: "Ayrıldı", tone: "neutral" },
+  active: { label: t("Aktif"), tone: "success" },
+  on_leave: { label: t("İzinde"), tone: "accent" },
+  suspended: { label: t("Askıda"), tone: "warning" },
+  leaving: { label: t("Ayrılış sürecinde"), tone: "warning" },
+  left: { label: t("Ayrıldı"), tone: "neutral" },
 };
 
 /** How employee_managers found the line manager (migration employees_core). */
@@ -81,41 +82,55 @@ export const customKey = (f: Pick<CustomField, "id" | "personal">): CustomKey =>
   `${f.personal ? "cp" : "cw"}.${f.id}`;
 
 export const CONTRACT = {
-  indefinite: "Belirsiz süreli",
-  fixed_term: "Belirli süreli",
-  part_time: "Kısmi süreli",
-  intern: "Stajyer",
-  consultant: "Danışman",
+  indefinite: t("Belirsiz süreli"),
+  fixed_term: t("Belirli süreli"),
+  part_time: t("Kısmi süreli"),
+  intern: t("Stajyer"),
+  consultant: t("Danışman"),
 };
-export const WORK_MODE = { office: "Ofiste", hybrid: "Hibrit", remote: "Uzaktan", field: "Sahada" };
-export const GENDER = { female: "Kadın", male: "Erkek", unspecified: "Belirtmek istemiyor" };
-export const MARITAL = { single: "Bekâr", married: "Evli", divorced: "Boşanmış", widowed: "Dul" };
-const YES_NO = { true: "Evet", false: "Hayır" };
+export const WORK_MODE = {
+  office: t("Ofiste"),
+  hybrid: t("Hibrit"),
+  remote: t("Uzaktan"),
+  field: t("Sahada"),
+};
+export const GENDER = {
+  female: t("Kadın"),
+  male: t("Erkek"),
+  unspecified: t("Belirtmek istemiyor"),
+};
+export const MARITAL = {
+  single: t("Bekâr"),
+  married: t("Evli"),
+  divorced: t("Boşanmış"),
+  widowed: t("Dul"),
+};
+const YES_NO = { true: t("Evet"), false: t("Hayır") };
 export const MILITARY = {
-  done: "Yapıldı",
-  exempt: "Muaf",
-  postponed: "Tecilli",
-  not_applicable: "Kapsam dışı",
+  done: t("Yapıldı"),
+  exempt: t("Muaf"),
+  postponed: t("Tecilli"),
+  not_applicable: t("Kapsam dışı"),
 };
 export const EDUCATION = {
-  primary: "İlkokul",
-  secondary: "Ortaokul",
-  high_school: "Lise",
-  associate: "Ön lisans",
-  bachelor: "Lisans",
-  master: "Yüksek lisans",
-  doctorate: "Doktora",
+  primary: t("İlkokul"),
+  secondary: t("Ortaokul"),
+  high_school: t("Lise"),
+  associate: t("Ön lisans"),
+  bachelor: t("Lisans"),
+  master: t("Yüksek lisans"),
+  doctorate: t("Doktora"),
 };
 /** Universities are listed; for these levels the firm's own earlier entries are suggested. */
 const UP_TO_HIGH_SCHOOL = ["primary", "secondary", "high_school"];
 export const RELATION = {
-  spouse: "Eşi",
-  parent: "Annesi / babası",
-  child: "Çocuğu",
-  sibling: "Kardeşi",
-  relative: "Akrabası",
-  friend: "Arkadaşı",
-  other: "Diğer",
+  spouse: t("Eşi"),
+  parent: t("Annesi / babası"),
+  child: t("Çocuğu"),
+  sibling: t("Kardeşi"),
+  relative: t("Akrabası"),
+  friend: t("Arkadaşı"),
+  other: t("Diğer"),
 };
 /** Turkish driving licence classes (Karayolları Trafik Yönetmeliği). */
 export const LICENCE_CLASSES = [
@@ -236,31 +251,37 @@ const named = (l: { id: string; name: string }[]): [string, string][] =>
 
 function managerLabel(c: Ctx) {
   const m = c.data.manager;
-  if (!m || c.isNew) return "Pozisyondan belirlenir";
-  if (m.source === "top") return "Yok (en üst pozisyon)";
-  if (m.source === "ambiguous") return "Pozisyondan: belirsiz";
+  if (!m || c.isNew) return t("Pozisyondan belirlenir");
+  if (m.source === "top") return t("Yok (en üst pozisyon)");
+  if (m.source === "ambiguous") return t("Pozisyondan: belirsiz");
   const boss = c.data.people.find((p) => p.id === m.manager_employee_id);
   return m.source === "position" && boss
-    ? `Pozisyondan: ${fullName(boss)}`
-    : "Pozisyondan belirlenir";
+    ? t("Pozisyondan: {name}", { name: fullName(boss) })
+    : t("Pozisyondan belirlenir");
 }
 
 export const SECTIONS: { title: string; fields: Spec[] }[] = [
   {
-    title: "Kimlik",
+    title: msg("Kimlik"),
     fields: [
-      { key: "first_name", label: "Ad", required: true, max: 100 },
-      { key: "last_name", label: "Soyad", required: true, max: 100 },
-      { key: "employee_no", label: "Sicil no", required: true, max: 50, hint: "Firmada tekil" },
-      { key: "title", label: "Unvan", max: 100, hint: "Boşsa pozisyon adı görünür" },
+      { key: "first_name", label: t("Ad"), required: true, max: 100 },
+      { key: "last_name", label: t("Soyad"), required: true, max: 100 },
+      {
+        key: "employee_no",
+        label: t("Sicil no"),
+        required: true,
+        max: 50,
+        hint: t("Firmada tekil"),
+      },
+      { key: "title", label: t("Unvan"), max: 100, hint: t("Boşsa pozisyon adı görünür") },
     ],
   },
   {
-    title: "Organizasyon",
+    title: msg("Organizasyon"),
     fields: [
       {
         key: "position_id",
-        label: "Pozisyon",
+        label: t("Pozisyon"),
         kind: "select",
         required: true,
         wide: true,
@@ -272,7 +293,7 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
       },
       {
         key: "location_id",
-        label: "Lokasyon",
+        label: t("Lokasyon"),
         kind: "select",
         options: (c) => {
           const org = c.data.org;
@@ -282,83 +303,87 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
             .map((l) => [l.id, l.name]);
         },
         none: (c) =>
-          `Pozisyondan: ${c.data.org.locations.find((l) => l.id === positionOf(c)?.location_id)?.name ?? "belirtilmedi"}`,
+          t("Pozisyondan: {name}", {
+            name:
+              c.data.org.locations.find((l) => l.id === positionOf(c)?.location_id)?.name ??
+              t("belirtilmedi"),
+          }),
       },
       {
         key: "manager_employee_id",
-        label: "Doğrudan yönetici",
+        label: t("Doğrudan yönetici"),
         kind: "select",
         options: others,
         none: managerLabel,
       },
       {
         key: "deputy_employee_id",
-        label: "Vekil",
+        label: t("Vekil"),
         kind: "select",
         options: others,
-        none: () => "Yok",
+        none: () => t("Yok"),
       },
     ],
   },
   {
-    title: "İstihdam",
+    title: msg("İstihdam"),
     fields: [
-      { key: "hire_date", label: "İşe giriş tarihi", kind: "date", required: true },
+      { key: "hire_date", label: t("İşe giriş tarihi"), kind: "date", required: true },
       {
         key: "group_seniority_date",
-        label: "Grup kıdem tarihi",
+        label: t("Grup kıdem tarihi"),
         kind: "date",
-        hint: "Grup şirketlerindeki ilk giriş",
+        hint: t("Grup şirketlerindeki ilk giriş"),
       },
       {
         key: "contract_type",
-        label: "Sözleşme tipi",
+        label: t("Sözleşme tipi"),
         kind: "select",
         required: true,
         options: () => list(CONTRACT),
       },
       {
         key: "contract_end_date",
-        label: "Sözleşme bitiş tarihi",
+        label: t("Sözleşme bitiş tarihi"),
         kind: "date",
         required: (f) => f.contract_type === "fixed_term",
         show: (c) => c.form.contract_type === "fixed_term",
       },
-      { key: "probation_end_date", label: "Deneme süresi bitişi", kind: "date" },
+      { key: "probation_end_date", label: t("Deneme süresi bitişi"), kind: "date" },
       {
         key: "salary_band_id",
-        label: "Maaş bandı",
+        label: t("Maaş bandı"),
         kind: "select",
         options: (c) => named(c.data.org.salaryBands),
-        none: () => "Belirtilmedi",
+        none: () => t("Belirtilmedi"),
         show: (c) => c.data.org.salaryBands.length > 0 || Boolean(c.form.salary_band_id),
       },
       {
         key: "cost_center_id",
-        label: "Masraf merkezi",
+        label: t("Masraf merkezi"),
         kind: "select",
         options: (c) => named(c.data.org.costCenters),
-        none: () => "Belirtilmedi",
+        none: () => t("Belirtilmedi"),
         show: (c) => c.data.org.costCenters.length > 0 || Boolean(c.form.cost_center_id),
       },
       {
         key: "work_calendar_id",
-        label: "Çalışma takvimi",
+        label: t("Çalışma takvimi"),
         kind: "select",
         options: (c) => named(c.data.org.workCalendars),
-        none: () => "Firmanın varsayılan takvimi",
+        none: () => t("Firmanın varsayılan takvimi"),
         show: (c) => c.data.org.workCalendars.length > 0 || Boolean(c.form.work_calendar_id),
       },
       {
         key: "work_mode",
-        label: "Çalışma şekli",
+        label: t("Çalışma şekli"),
         kind: "select",
         options: () => list(WORK_MODE),
-        none: () => "Belirtilmedi",
+        none: () => t("Belirtilmedi"),
       },
       {
         key: "status",
-        label: "Durum",
+        label: t("Durum"),
         kind: "select",
         required: true,
         options: () => Object.entries(STATUS).map(([k, s]) => [k, s.label]),
@@ -366,133 +391,133 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
       },
       {
         key: "leave_date",
-        label: "Ayrılış tarihi",
+        label: t("Ayrılış tarihi"),
         kind: "date",
         required: (f) => f.status === "left",
         show: leaving,
       },
       {
         key: "leave_reason",
-        label: "SGK çıkış kodu",
+        label: t("SGK çıkış kodu"),
         kind: "select",
         wide: true,
         required: (f) => f.status === "left",
         options: () => SGK_LEAVE_REASONS.map(([k, v]) => [k, `${k} · ${v}`]),
-        none: () => "Seçilmedi",
+        none: () => t("Seçilmedi"),
         show: leaving,
       },
     ],
   },
   {
-    title: "İletişim",
+    title: msg("İletişim"),
     fields: [
-      { key: "mobile_phone", label: "Cep telefonu", kind: "phone", required: true },
-      { key: "work_email", label: "İş e-postası", kind: "email", max: 254 },
-      { key: "personal_email", label: "Kişisel e-posta", kind: "email", max: 254 },
-      { key: "extension", label: "Dahili", max: 20 },
+      { key: "mobile_phone", label: t("Cep telefonu"), kind: "phone", required: true },
+      { key: "work_email", label: t("İş e-postası"), kind: "email", max: 254 },
+      { key: "personal_email", label: t("Kişisel e-posta"), kind: "email", max: 254 },
+      { key: "extension", label: t("Dahili"), max: 20 },
     ],
   },
   {
-    title: "Acil durum",
+    title: msg("Acil durum"),
     fields: [
-      { key: "emergency_name", label: "Acil durumda aranacak kişi", max: 200 },
+      { key: "emergency_name", label: t("Acil durumda aranacak kişi"), max: 200 },
       {
         key: "emergency_relation",
-        label: "Yakınlığı",
+        label: t("Yakınlığı"),
         kind: "select",
         options: () => list(RELATION),
-        none: () => "Belirtilmedi",
+        none: () => t("Belirtilmedi"),
       },
-      { key: "emergency_phone", label: "Telefonu", kind: "phone" },
+      { key: "emergency_phone", label: t("Telefonu"), kind: "phone" },
     ],
   },
   {
-    title: "Kişisel bilgiler",
+    title: msg("Kişisel bilgiler"),
     fields: [
-      { key: "birth_date", label: "Doğum tarihi", kind: "date" },
+      { key: "birth_date", label: t("Doğum tarihi"), kind: "date" },
       {
         key: "gender",
-        label: "Cinsiyet",
+        label: t("Cinsiyet"),
         kind: "select",
         options: () => list(GENDER),
-        none: () => "Belirtilmedi",
+        none: () => t("Belirtilmedi"),
       },
       {
         key: "nationality",
-        label: "Uyruk",
+        label: t("Uyruk"),
         kind: "country",
         options: () => COUNTRIES,
-        none: () => "Belirtilmedi",
+        none: () => t("Belirtilmedi"),
       },
       {
         key: "marital_status",
-        label: "Medeni durum",
+        label: t("Medeni durum"),
         kind: "select",
         options: () => list(MARITAL),
-        none: () => "Belirtilmedi",
+        none: () => t("Belirtilmedi"),
       },
-      { key: "children_count", label: "Çocuk sayısı", kind: "number" },
+      { key: "children_count", label: t("Çocuk sayısı"), kind: "number" },
     ],
   },
   {
-    title: "Adres",
+    title: msg("Adres"),
     fields: [
       {
         key: "city",
-        label: "İl",
+        label: t("İl"),
         kind: "lookup",
         max: 100,
         lookup: () => ({ list: "province", parent: "" }),
       },
       {
         key: "district",
-        label: "İlçe",
+        label: t("İlçe"),
         kind: "lookup",
         max: 100,
         lookup: ({ form }) =>
-          form.city ? { list: "district", parent: form.city } : { first: "Önce il seçin" },
+          form.city ? { list: "district", parent: form.city } : { first: t("Önce il seçin") },
       },
       {
         key: "neighborhood",
-        label: "Mahalle veya köy",
+        label: t("Mahalle veya köy"),
         kind: "lookup",
         max: 100,
         lookup: ({ form }) =>
           form.city && form.district
             ? { list: "neighborhood", parent: `${form.city}/${form.district}` }
-            : { first: "Önce ilçe seçin" },
+            : { first: t("Önce ilçe seçin") },
       },
-      { key: "address", label: "Cadde, sokak ve kapı no", max: 500, wide: true },
+      { key: "address", label: t("Cadde, sokak ve kapı no"), max: 500, wide: true },
     ],
   },
   {
-    title: "Yasal",
+    title: msg("Yasal"),
     fields: [
-      { key: "sgk_no", label: "SGK sicil no", max: 26, hint: "Yalnızca rakam" },
+      { key: "sgk_no", label: t("SGK sicil no"), max: 26, hint: t("Yalnızca rakam") },
       {
         key: "retired",
-        label: "Emekli",
+        label: t("Emekli"),
         kind: "select",
         options: () => list(YES_NO),
-        none: () => "Belirtilmedi",
+        none: () => t("Belirtilmedi"),
       },
       {
         key: "military_status",
-        label: "Askerlik durumu",
+        label: t("Askerlik durumu"),
         kind: "select",
         options: () => list(MILITARY),
-        none: () => "Belirtilmedi",
+        none: () => t("Belirtilmedi"),
         show: (c) => c.form.gender !== "female",
       },
       {
         key: "licence_expiry_date",
-        label: "Ehliyet geçerlilik bitişi",
+        label: t("Ehliyet geçerlilik bitişi"),
         kind: "date",
         show: (c) => Boolean(c.form.driving_licences),
       },
       {
         key: "driving_licences",
-        label: "Ehliyet sınıfları",
+        label: t("Ehliyet sınıfları"),
         kind: "multi",
         wide: true,
         options: () => LICENCE_CLASSES.map((k) => [k, k]),
@@ -500,18 +525,18 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
     ],
   },
   {
-    title: "Eğitim ve İSG",
+    title: msg("Eğitim ve İSG"),
     fields: [
       {
         key: "education_level",
-        label: "Öğrenim durumu",
+        label: t("Öğrenim durumu"),
         kind: "select",
         options: () => list(EDUCATION),
-        none: () => "Belirtilmedi",
+        none: () => t("Belirtilmedi"),
       },
       {
         key: "school",
-        label: "Okul",
+        label: t("Okul"),
         kind: "lookup",
         max: 200,
         lookup: ({ form }) => ({
@@ -519,8 +544,8 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
           parent: "",
         }),
       },
-      { key: "school_department", label: "Bölüm", max: 200 },
-      { key: "osh_training_date", label: "Son İSG eğitimi", kind: "date" },
+      { key: "school_department", label: t("Bölüm"), max: 200 },
+      { key: "osh_training_date", label: t("Son İSG eğitimi"), kind: "date" },
     ],
   },
 ];
@@ -546,8 +571,8 @@ export function parseOptions(raw: string) {
   ];
 }
 
-export const CUSTOM_SECTION = "Ek alanlar";
-const NOT_SET = () => "Seçilmedi";
+export const CUSTOM_SECTION = msg("Ek alanlar");
+const NOT_SET = () => t("Seçilmedi");
 
 /** The tenant's custom fields as one card section; empty when there are none. */
 export function customSections(fields: CustomField[]): { title: string; fields: Spec[] }[] {
@@ -613,7 +638,7 @@ export function parsePeriod(period: string | null | undefined): [number, "M" | "
 }
 export function periodLabel(period: string | null | undefined) {
   const p = parsePeriod(period);
-  return p && `${p[0]} ${p[1] === "M" ? "ay" : "gün"}`;
+  return p && (p[1] === "M" ? t("{count} ay", { count: p[0] }) : t("{count} gün", { count: p[0] }));
 }
 
 /** Hire date plus the firm's probation period; a month end stays a month end (31 December + 2 months: 28 February). */
@@ -720,45 +745,54 @@ export const isRequired = (x: Spec, f: Form) =>
 
 export function validate(f: Form, visible: (k: Key) => boolean, custom: Spec[] = []) {
   const e: Partial<Record<Key, string>> = {};
-  const need = (k: Key, msg = "Zorunlu alan") => {
+  const need = (k: Key, msg = t("Zorunlu alan")) => {
     if (visible(k) && !f[k]?.trim()) e[k] = msg;
   };
   for (const s of SECTIONS) for (const x of s.fields) if (isRequired(x, f)) need(x.key);
-  if (visible("mobile_phone") && !f.mobile_phone) e.mobile_phone = "Geçerli bir cep telefonu yazın";
+  if (visible("mobile_phone") && !f.mobile_phone)
+    e.mobile_phone = t("Geçerli bir cep telefonu yazın");
   for (const k of ["work_email", "personal_email"] as const)
-    if (f[k] && !EMAIL.test(f[k])) e[k] = "Geçerli bir e-posta adresi yazın";
+    if (f[k] && !EMAIL.test(f[k])) e[k] = t("Geçerli bir e-posta adresi yazın");
   for (const k of ["contract_end_date", "probation_end_date", "leave_date"] as const)
-    if (f[k] && f.hire_date && f[k] < f.hire_date) e[k] = "İşe giriş tarihinden önce olamaz";
-  if (f.nationality && !/^[A-Z]{2}$/.test(f.nationality)) e.nationality = "İki harfli ülke kodu";
+    if (f[k] && f.hire_date && f[k] < f.hire_date) e[k] = t("İşe giriş tarihinden önce olamaz");
+  if (f.nationality && !/^[A-Z]{2}$/.test(f.nationality)) e.nationality = t("İki harfli ülke kodu");
   if (f.children_count && !(Number(f.children_count) >= 0 && Number(f.children_count) <= 30))
-    e.children_count = "0 ile 30 arasında";
-  if (f.sgk_no && !/^[0-9]{1,26}$/.test(f.sgk_no)) e.sgk_no = "Yalnızca rakam";
+    e.children_count = t("0 ile 30 arasında");
+  if (f.sgk_no && !/^[0-9]{1,26}$/.test(f.sgk_no)) e.sgk_no = t("Yalnızca rakam");
   for (const x of custom) {
     const v = f[x.key];
     if (x.custom === "number" && v && !Number.isFinite(Number(v.replace(",", "."))))
-      e[x.key] = "Yalnızca sayı";
+      e[x.key] = t("Yalnızca sayı");
   }
   return e;
 }
 
 /** Card tabs (and the steps of the new-card form): each SECTIONS title belongs to exactly one tab. */
 export const CARD_TABS: { id: string; label: string; sections: string[] }[] = [
-  { id: "kimlik", label: "Kimlik", sections: ["Kimlik"] },
-  { id: "organizasyon", label: "Organizasyon", sections: ["Organizasyon"] },
-  { id: "istihdam", label: "İstihdam", sections: ["İstihdam"] },
-  { id: "iletisim", label: "İletişim", sections: ["İletişim", "Acil durum"] },
-  { id: "kisisel", label: "Kişisel", sections: ["Kişisel bilgiler", "Adres"] },
-  { id: "yasal", label: "Yasal", sections: ["Yasal"] },
-  { id: "egitim", label: "Eğitim", sections: ["Eğitim ve İSG"] },
-  { id: "ek", label: "Ek alanlar", sections: [CUSTOM_SECTION] },
+  { id: "kimlik", label: t("Kimlik"), sections: [msg("Kimlik")] },
+  { id: "organizasyon", label: t("Organizasyon"), sections: [msg("Organizasyon")] },
+  { id: "istihdam", label: t("İstihdam"), sections: [msg("İstihdam")] },
+  { id: "iletisim", label: t("İletişim"), sections: [msg("İletişim"), msg("Acil durum")] },
+  { id: "kisisel", label: t("Kişisel"), sections: [msg("Kişisel bilgiler"), msg("Adres")] },
+  { id: "yasal", label: t("Yasal"), sections: [msg("Yasal")] },
+  { id: "egitim", label: t("Eğitim"), sections: [msg("Eğitim ve İSG")] },
+  { id: "ek", label: t("Ek alanlar"), sections: [CUSTOM_SECTION] },
 ];
 
 /** Steps of the new-card form: what is required comes in the first two, a review follows the last. */
 export const NEW_STEPS: typeof CARD_TABS = [
-  { id: "kimlik", label: "Kimlik ve iletişim", sections: ["Kimlik", "İletişim"] },
-  { id: "is", label: "Pozisyon ve iş", sections: ["Organizasyon", "İstihdam"] },
-  { id: "kisisel", label: "Kişisel", sections: ["Kişisel bilgiler", "Adres", "Acil durum"] },
-  { id: "egitim", label: "Eğitim ve yasal", sections: ["Eğitim ve İSG", "Yasal", CUSTOM_SECTION] },
+  { id: "kimlik", label: t("Kimlik ve iletişim"), sections: [msg("Kimlik"), msg("İletişim")] },
+  { id: "is", label: t("Pozisyon ve iş"), sections: [msg("Organizasyon"), msg("İstihdam")] },
+  {
+    id: "kisisel",
+    label: t("Kişisel"),
+    sections: [msg("Kişisel bilgiler"), msg("Adres"), msg("Acil durum")],
+  },
+  {
+    id: "egitim",
+    label: t("Eğitim ve yasal"),
+    sections: [msg("Eğitim ve İSG"), msg("Yasal"), CUSTOM_SECTION],
+  },
 ];
 
 export interface CardGroup {

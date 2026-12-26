@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import type { PermissionKey } from "@motivera/shared";
 import {
   Alert,
@@ -43,10 +44,10 @@ export type ScopeUnits = Record<
 
 const TENANT: Scope = { type: "tenant", id: null };
 const UNIT_LABELS = {
-  organization: "Organizasyonlar",
-  location: "Lokasyonlar",
-  department: "Departmanlar",
-  team: "Ekipler",
+  organization: t("Organizasyonlar"),
+  location: t("Lokasyonlar"),
+  department: t("Departmanlar"),
+  team: t("Ekipler"),
 } as const;
 const scopeValue = (s: Scope) => (s.id ? `${s.type}:${s.id}` : s.type);
 const parseScope = (v: string): Scope => {
@@ -56,9 +57,9 @@ const parseScope = (v: string): Scope => {
 
 /** "Ege Depo" for a unit, or the scope's own name. */
 export function scopeLabel(s: Scope, units: ScopeUnits) {
-  if (s.type === "tenant") return "Tüm firma";
-  if (s.type === "own_team") return "Kendi ekibi";
-  return units[s.type].find((u) => u.id === s.id)?.name ?? "Silinmiş birim";
+  if (s.type === "tenant") return t("Tüm firma");
+  if (s.type === "own_team") return t("Kendi ekibi");
+  return units[s.type].find((u) => u.id === s.id)?.name ?? t("Silinmiş birim");
 }
 
 /** Roles of the card's account in this tenant (members.view). */
@@ -148,10 +149,10 @@ export function RoleChoices({
   extra?: (role: Role) => React.ReactNode;
 }) {
   if (roles.length === 0)
-    return <p className="text-sm text-foreground-muted">Atayabileceğiniz bir rol yok.</p>;
+    return <p className="text-sm text-foreground-muted">{t("Atayabileceğiniz bir rol yok.")}</p>;
   return (
     <fieldset className="flex flex-col">
-      <legend className="mb-2 text-sm font-medium">Roller</legend>
+      <legend className="mb-2 text-sm font-medium">{t("Roller")}</legend>
       <div className="flex flex-col overflow-hidden rounded-card border border-border">
         {roles.map((r) => (
           <div key={r.id} className="border-b border-border last:border-0">
@@ -172,12 +173,14 @@ export function RoleChoices({
                 <span className="flex items-center justify-between gap-3 text-sm font-medium">
                   {r.name}
                   <span className="font-mono text-[0.6875rem] font-normal text-foreground-muted">
-                    {r.permissionCount} yetki
+                    {t("{count} yetki", { count: r.permissionCount })}
                   </span>
                 </span>
                 {(r.description || !r.grantable) && (
                   <span className="text-[0.8125rem] text-foreground-muted">
-                    {r.grantable ? r.description : "Bu rol sizin yetkinizden geniş; atayamazsınız."}
+                    {r.grantable
+                      ? r.description
+                      : t("Bu rol sizin yetkinizden geniş; atayamazsınız.")}
                   </span>
                 )}
               </span>
@@ -256,26 +259,31 @@ export function CardRolesDialog({
         : null;
     setBusy(false);
     if (del?.error || ins?.error)
-      return setAlert("Roller kaydedilemedi. Yetkinizi kontrol edip tekrar deneyin.");
+      return setAlert(t("Roller kaydedilemedi. Yetkinizi kontrol edip tekrar deneyin."));
     onClose();
     refresh();
-    toast.success("Roller güncellendi", { description: name });
+    toast.success(t("Roller güncellendi"), { description: name });
   }
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         icon={ShieldCheck}
-        title="Rolleri düzenle"
-        description={`${name} · Panele giriş, rollerden birinde "Firma paneline giriş" yetkisi olmasına bağlıdır.`}
+        title={t("Rolleri düzenle")}
+        description={t(
+          '{name} · Panele giriş, rollerden birinde "Firma paneline giriş" yetkisi olmasına bağlıdır.',
+          {
+            name,
+          },
+        )}
         className="max-w-lg"
         footer={
           <>
             <Button variant="secondary" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button disabled={busy} onClick={save}>
-              {busy ? "Kaydediliyor…" : "Kaydet"}
+              {busy ? t("Kaydediliyor…") : t("Kaydet")}
             </Button>
           </>
         }
@@ -291,14 +299,15 @@ export function CardRolesDialog({
                 units={roles.units}
                 value={scopes[r.id] ?? TENANT}
                 onChange={(v) => setScopes((s) => ({ ...s, [r.id]: v }))}
-                label={`${r.name} kapsamı`}
+                label={t("{name} kapsamı", { name: r.name })}
               />
             )
           }
         />
         <p className="text-[0.8125rem] text-foreground-muted">
-          Kapsam yalnızca personel kartı yetkilerini daraltır. Roller, ayarlar, abonelik ve
-          organizasyon yapısı yetkileri yalnızca "Tüm firma" kapsamında geçerlidir.
+          {t(
+            'Kapsam yalnızca personel kartı yetkilerini daraltır. Roller, ayarlar, abonelik ve organizasyon yapısı yetkileri yalnızca "Tüm firma" kapsamında geçerlidir.',
+          )}
         </p>
       </DialogContent>
     </Dialog>
@@ -318,14 +327,14 @@ function ScopePicker({
 }) {
   return (
     <div className="flex items-center gap-3 px-3.5 pb-3 pl-10">
-      <span className="text-[0.8125rem] text-foreground-muted">Kapsam</span>
+      <span className="text-[0.8125rem] text-foreground-muted">{t("Kapsam")}</span>
       <Select value={scopeValue(value)} onValueChange={(v) => onChange(parseScope(v))}>
         <SelectTrigger aria-label={label} className="h-8 max-w-64 text-[0.8125rem]">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="tenant">Tüm firma</SelectItem>
-          <SelectItem value="own_team">Kendi ekibi (bağlı çalışanlar)</SelectItem>
+          <SelectItem value="tenant">{t("Tüm firma")}</SelectItem>
+          <SelectItem value="own_team">{t("Kendi ekibi (bağlı çalışanlar)")}</SelectItem>
           {(Object.keys(UNIT_LABELS) as (keyof typeof UNIT_LABELS)[]).map(
             (k) =>
               units[k].length > 0 && (

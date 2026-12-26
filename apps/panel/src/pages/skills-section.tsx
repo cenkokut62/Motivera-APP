@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Badge,
   Button,
@@ -23,32 +24,32 @@ import { own } from "./payroll-section";
 
 /** ISO 639-1 codes the card offers, in the order most Turkish firms need them. */
 export const LANGUAGES: Record<string, string> = {
-  en: "İngilizce",
-  de: "Almanca",
-  fr: "Fransızca",
-  ar: "Arapça",
-  ru: "Rusça",
-  es: "İspanyolca",
-  it: "İtalyanca",
-  zh: "Çince",
-  ja: "Japonca",
-  nl: "Felemenkçe",
-  pt: "Portekizce",
-  az: "Azerbaycanca",
-  bg: "Bulgarca",
-  el: "Yunanca",
-  fa: "Farsça",
-  ku: "Kürtçe",
-  tr: "Türkçe",
+  en: t("İngilizce"),
+  de: t("Almanca"),
+  fr: t("Fransızca"),
+  ar: t("Arapça"),
+  ru: t("Rusça"),
+  es: t("İspanyolca"),
+  it: t("İtalyanca"),
+  zh: t("Çince"),
+  ja: t("Japonca"),
+  nl: t("Felemenkçe"),
+  pt: t("Portekizce"),
+  az: t("Azerbaycanca"),
+  bg: t("Bulgarca"),
+  el: t("Yunanca"),
+  fa: t("Farsça"),
+  ku: t("Kürtçe"),
+  tr: t("Türkçe"),
 };
 export const LEVELS: Record<string, string> = {
-  A1: "A1 Başlangıç",
-  A2: "A2 Temel",
-  B1: "B1 Orta",
-  B2: "B2 İyi",
-  C1: "C1 İleri",
-  C2: "C2 Uzman",
-  native: "Anadili",
+  A1: t("A1 Başlangıç"),
+  A2: t("A2 Temel"),
+  B1: t("B1 Orta"),
+  B2: t("B2 İyi"),
+  C1: t("C1 İleri"),
+  C2: t("C2 Uzman"),
+  native: t("Anadili"),
 };
 
 export interface Language {
@@ -63,7 +64,7 @@ export interface Certificate {
   expires_on: string | null;
 }
 
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "medium" });
 const SOON_DAYS = 60;
 
 /** Days until a date (local midnight); negative when past. */
@@ -115,7 +116,7 @@ export function SkillsSection({
         .order("expires_on", { nullsFirst: false }),
     ]).then(([l, c]) => {
       if (cancelled) return;
-      if (l.error || c.error) return toast.error("Dil ve sertifika bilgileri yüklenemedi");
+      if (l.error || c.error) return toast.error(t("Dil ve sertifika bilgileri yüklenemedi"));
       setLanguages(l.data as Language[]);
       setCertificates(c.data as Certificate[]);
     });
@@ -126,8 +127,8 @@ export function SkillsSection({
 
   async function remove(table: "employee_languages" | "employee_certificates", id: string) {
     const { error } = await supabase.from(table).delete().eq("id", id);
-    if (error) return toast.error("Silinemedi. Tekrar deneyin.");
-    toast.success("Silindi", { description: name });
+    if (error) return toast.error(t("Silinemedi. Tekrar deneyin."));
+    toast.success(t("Silindi"), { description: name });
     setTick((t) => t + 1);
   }
 
@@ -137,7 +138,7 @@ export function SkillsSection({
         type="button"
         variant="ghost"
         size="icon-sm"
-        aria-label={`${label} kaydını sil`}
+        aria-label={t("{name} kaydını sil", { name: label })}
         onClick={() => remove(table, id)}
       >
         <Trash2 />
@@ -148,8 +149,8 @@ export function SkillsSection({
     <div className={className}>
       <Skills
         icon={MessageSquareText}
-        title="Yabancı diller"
-        empty="Dil eklenmedi."
+        title={t("Yabancı diller")}
+        empty={t("Dil eklenmedi.")}
         loading={!languages}
         onAdd={canEdit ? () => setAdding("language") : undefined}
       >
@@ -175,8 +176,8 @@ export function SkillsSection({
       </Skills>
       <Skills
         icon={GraduationCap}
-        title="Sertifikalar"
-        empty="Sertifika eklenmedi."
+        title={t("Sertifikalar")}
+        empty={t("Sertifika eklenmedi.")}
         loading={!certificates}
         onAdd={canEdit ? () => setAdding("certificate") : undefined}
       >
@@ -189,16 +190,19 @@ export function SkillsSection({
                 <span className="truncate text-[0.8125rem] text-foreground-muted">
                   {[
                     c.issuer,
-                    c.expires_on && `Bitiş ${dateFmt.format(new Date(`${c.expires_on}T00:00:00`))}`,
+                    c.expires_on &&
+                      t("Bitiş {date}", {
+                        date: dateFmt.format(new Date(`${c.expires_on}T00:00:00`)),
+                      }),
                   ]
                     .filter(Boolean)
-                    .join(" · ") || "Süresiz"}
+                    .join(" · ") || t("Süresiz")}
                 </span>
               </span>
               <span className="flex shrink-0 items-center gap-2">
-                {left !== null && left < 0 && <Badge tone="danger">Süresi doldu</Badge>}
+                {left !== null && left < 0 && <Badge tone="danger">{t("Süresi doldu")}</Badge>}
                 {left !== null && left >= 0 && left <= SOON_DAYS && (
-                  <Badge tone="warning">{left} gün kaldı</Badge>
+                  <Badge tone="warning">{t("{count} gün kaldı", { count: left })}</Badge>
                 )}
                 {del("employee_certificates", c.id, c.name)}
               </span>
@@ -252,13 +256,13 @@ function Skills({
         onAdd && (
           <Button type="button" variant="secondary" size="sm" onClick={onAdd}>
             <Plus />
-            Ekle
+            {t("Ekle")}
           </Button>
         )
       }
     >
       {loading || children.length === 0 ? (
-        <p className="p-2.5 text-sm text-foreground-muted">{loading ? "Yükleniyor…" : empty}</p>
+        <p className="p-2.5 text-sm text-foreground-muted">{loading ? t("Yükleniyor…") : empty}</p>
       ) : (
         <Rows>{children}</Rows>
       )}
@@ -291,28 +295,30 @@ function LanguageDialog({
   }, [open]);
 
   async function save() {
-    if (!language || !level) return setError("Dil ve seviye seçin");
+    if (!language || !level) return setError(t("Dil ve seviye seçin"));
     setBusy(true);
     const { error: e } = await supabase
       .from("employee_languages")
       .insert({ employee_id: employeeId, language, level });
     setBusy(false);
     if (e)
-      return setError(e.code === "23505" ? "Bu dil zaten ekli" : "Kaydedilemedi. Tekrar deneyin.");
-    toast.success("Dil eklendi", { description: LANGUAGES[language] });
+      return setError(
+        e.code === "23505" ? t("Bu dil zaten ekli") : t("Kaydedilemedi. Tekrar deneyin."),
+      );
+    toast.success(t("Dil eklendi"), { description: LANGUAGES[language] });
     onSaved();
   }
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent icon={MessageSquareText} title="Dil ekle">
+      <DialogContent icon={MessageSquareText} title={t("Dil ekle")}>
         <form noValidate onSubmit={own(save)} className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Dil" error={error}>
+            <Field label={t("Dil")} error={error}>
               {(p) => (
                 <Select value={language} onValueChange={setLanguage}>
                   <SelectTrigger {...p}>
-                    <SelectValue placeholder="Seçin" />
+                    <SelectValue placeholder={t("Seçin")} />
                   </SelectTrigger>
                   <SelectContent>
                     {Object.entries(LANGUAGES)
@@ -326,11 +332,11 @@ function LanguageDialog({
                 </Select>
               )}
             </Field>
-            <Field label="Seviye">
+            <Field label={t("Seviye")}>
               {(p) => (
                 <Select value={level} onValueChange={setLevel}>
                   <SelectTrigger {...p}>
-                    <SelectValue placeholder="Seçin" />
+                    <SelectValue placeholder={t("Seçin")} />
                   </SelectTrigger>
                   <SelectContent>
                     {Object.entries(LEVELS).map(([k, v]) => (
@@ -345,10 +351,10 @@ function LanguageDialog({
           </div>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button type="submit" disabled={busy}>
-              {busy ? "Kaydediliyor…" : "Ekle"}
+              {busy ? t("Kaydediliyor…") : t("Ekle")}
             </Button>
           </div>
         </form>
@@ -379,7 +385,7 @@ function CertificateDialog({
 
   async function save() {
     const name = form.name.trim();
-    if (!name) return setError("Sertifika adını yazın");
+    if (!name) return setError(t("Sertifika adını yazın"));
     setBusy(true);
     const { error: e } = await supabase.from("employee_certificates").insert({
       employee_id: employeeId,
@@ -388,8 +394,8 @@ function CertificateDialog({
       expires_on: form.expires_on || null,
     });
     setBusy(false);
-    if (e) return setError("Kaydedilemedi. Tekrar deneyin.");
-    toast.success("Sertifika eklendi", { description: name });
+    if (e) return setError(t("Kaydedilemedi. Tekrar deneyin."));
+    toast.success(t("Sertifika eklendi"), { description: name });
     onSaved();
   }
 
@@ -398,33 +404,33 @@ function CertificateDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent icon={GraduationCap} title="Sertifika ekle">
+      <DialogContent icon={GraduationCap} title={t("Sertifika ekle")}>
         <form noValidate onSubmit={own(save)} className="flex flex-col gap-4">
-          <Field label="Sertifika adı" error={error}>
+          <Field label={t("Sertifika adı")} error={error}>
             {(p) => (
               <Input
                 {...p}
                 autoFocus
                 maxLength={200}
-                placeholder="Forklift operatörlüğü"
+                placeholder={t("Forklift operatörlüğü")}
                 value={form.name}
                 onChange={set("name")}
               />
             )}
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Veren kurum">
+            <Field label={t("Veren kurum")}>
               {(p) => (
                 <Input
                   {...p}
                   maxLength={200}
-                  placeholder="MEB"
+                  placeholder={t("MEB")}
                   value={form.issuer}
                   onChange={set("issuer")}
                 />
               )}
             </Field>
-            <Field label="Geçerlilik bitişi" hint="Süresizse boş bırakın">
+            <Field label={t("Geçerlilik bitişi")} hint={t("Süresizse boş bırakın")}>
               {(p) => (
                 <Input {...p} type="date" value={form.expires_on} onChange={set("expires_on")} />
               )}
@@ -432,10 +438,10 @@ function CertificateDialog({
           </div>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button type="submit" disabled={busy}>
-              {busy ? "Kaydediliyor…" : "Ekle"}
+              {busy ? t("Kaydediliyor…") : t("Ekle")}
             </Button>
           </div>
         </form>

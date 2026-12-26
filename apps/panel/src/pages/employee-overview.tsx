@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Alert,
   Avatar,
@@ -20,6 +21,7 @@ import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import type { Run } from "./checklists-parts";
 import { type CardDate, cardDates, upcoming } from "./employee-dates";
+import { kindLabel } from "./documents";
 import { type Ctx, type Key, fullName, positionOf } from "./employee-form";
 import { fmtDays } from "./leave";
 
@@ -97,7 +99,7 @@ function documentDates(docs: NonNullable<OverviewData["documents"]>): CardDate[]
   const latest = new Map<string, CardDate>();
   for (const d of docs) {
     if (!d.valid_until) continue;
-    const label = d.title || d.kind;
+    const label = d.title || kindLabel(d.kind);
     const known = latest.get(`${d.kind}/${label}`);
     if (!known || known.on < d.valid_until)
       latest.set(`${d.kind}/${label}`, { label, on: d.valid_until, tab: "belgeler", renews: true });
@@ -107,16 +109,16 @@ function documentDates(docs: NonNullable<OverviewData["documents"]>): CardDate[]
 
 /** Worth having on every card though none is required; with its tab and name. */
 const WANTED: [Key, string, string][] = [
-  ["work_email", "iletisim", "İş e-postası"],
-  ["emergency_phone", "iletisim", "Acil durum telefonu"],
-  ["birth_date", "kisisel", "Doğum tarihi"],
-  ["nationality", "kisisel", "Uyruk"],
-  ["city", "kisisel", "Adres"],
-  ["education_level", "egitim", "Öğrenim durumu"],
-  ["sgk_no", "yasal", "SGK sicil no"],
+  ["work_email", "iletisim", t("İş e-postası")],
+  ["emergency_phone", "iletisim", t("Acil durum telefonu")],
+  ["birth_date", "kisisel", t("Doğum tarihi")],
+  ["nationality", "kisisel", t("Uyruk")],
+  ["city", "kisisel", t("Adres")],
+  ["education_level", "egitim", t("Öğrenim durumu")],
+  ["sgk_no", "yasal", t("SGK sicil no")],
 ];
 
-const dateFmt = new Intl.DateTimeFormat("tr-TR", {
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), {
   day: "numeric",
   month: "long",
   year: "numeric",
@@ -124,9 +126,11 @@ const dateFmt = new Intl.DateTimeFormat("tr-TR", {
 const localToday = () => new Date().toLocaleDateString("sv-SE");
 
 function when(days: number) {
-  if (days === 0) return "bugün";
-  if (days === 1) return "yarın";
-  return days < 0 ? `${-days} gün geçti` : `${days} gün kaldı`;
+  if (days === 0) return t("bugün");
+  if (days === 1) return t("yarın");
+  return days < 0
+    ? t("{count} gün geçti", { count: -days })
+    : t("{count} gün kaldı", { count: days });
 }
 
 /** First tab of the personnel card: what is coming up, what is missing, and who they work with. */
@@ -250,37 +254,43 @@ export function EmployeeOverview({
   return (
     <div className="flex flex-col gap-4">
       {more?.failed && (
-        <Alert tone="info">Bilgilerin bir kısmı alınamadı. Sayfayı yenileyin.</Alert>
+        <Alert tone="info">{t("Bilgilerin bir kısmı alınamadı. Sayfayı yenileyin.")}</Alert>
       )}
       {hasFigures && (
         <Figures>
           {advances && (
             <Figure
               icon={MODULE_ICONS.avanslar}
-              label="Açık avans"
+              label={t("Açık avans")}
               value={advances.open}
-              note={`Bu yıl ${advances.year} avans`}
+              note={t("Bu yıl {count} avans", { count: advances.year })}
             />
           )}
           {more?.leave && (
             <Figure
               icon={CalendarDays}
-              label={tabLink("izin", "Kalan izin")}
-              value={`${fmtDays(more.leave.balance)} gün`}
-              note={`${fmtDays(more.leave.used)} gün kullanıldı`}
+              label={tabLink("izin", t("Kalan izin"))}
+              value={t("{days} gün", {
+                days: fmtDays(more.leave.balance),
+                count: more.leave.balance,
+              })}
+              note={t("{days} gün kullanıldı", {
+                days: fmtDays(more.leave.used),
+                count: more.leave.used,
+              })}
             />
           )}
           {openAssets && (
             <Figure
               icon={MODULE_ICONS.zimmet}
-              label={tabLink("zimmet", "Zimmet")}
+              label={tabLink("zimmet", t("Zimmet"))}
               value={openAssets.length}
               note={
                 waiting
-                  ? `${waiting} teslim onayı bekliyor`
+                  ? t("{count} teslim onayı bekliyor", { count: waiting })
                   : openAssets.length
-                    ? "Hepsi teslim alındı"
-                    : "Üzerinde eşya yok"
+                    ? t("Hepsi teslim alındı")
+                    : t("Üzerinde eşya yok")
               }
             />
           )}
@@ -288,10 +298,14 @@ export function EmployeeOverview({
             <Figure
               icon={MODULE_ICONS.surecler}
               tone={late ? "warning" : "accent"}
-              label={tabLink("surecler", "Açık görev")}
+              label={tabLink("surecler", t("Açık görev"))}
               value={tasks}
               note={
-                late ? `${late} görev gecikti` : tasks ? "Zamanında ilerliyor" : "Açık görev yok"
+                late
+                  ? t("{count} görev gecikti", { count: late })
+                  : tasks
+                    ? t("Zamanında ilerliyor")
+                    : t("Açık görev yok")
               }
             />
           )}
@@ -302,9 +316,9 @@ export function EmployeeOverview({
           <div className="flex min-w-0 flex-col gap-4">
             {!left && (
               <Block
-                title="Yaklaşan tarihler"
+                title={t("Yaklaşan tarihler")}
                 icon={CalendarClock}
-                note="Önümüzdeki 90 gün ve süresi geçenler"
+                note={t("Önümüzdeki 90 gün ve süresi geçenler")}
               >
                 {dates.length ? (
                   <Rows>
@@ -345,25 +359,30 @@ export function EmployeeOverview({
                     ))}
                   </Rows>
                 ) : !more ? (
-                  <p className="p-3 text-sm text-foreground-muted">Yükleniyor…</p>
+                  <p className="p-3 text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
                 ) : more.failed ? (
                   <p className="p-3 text-sm text-foreground-muted">
-                    Kartta yaklaşan tarih yok; belge ve sertifika tarihleri alınamadı.
+                    {t("Kartta yaklaşan tarih yok; belge ve sertifika tarihleri alınamadı.")}
                   </p>
                 ) : (
                   <EmptyState
                     illustration="day"
-                    title="Yaklaşan tarih yok"
-                    description="Sözleşme, ehliyet, belge ve sertifika bitişleri burada görünür."
+                    title={t("Yaklaşan tarih yok")}
+                    description={t(
+                      "Sözleşme, ehliyet, belge ve sertifika bitişleri burada görünür.",
+                    )}
                   />
                 )}
               </Block>
             )}
             {missing.length > 0 && (
               <Block
-                title="Eksik bilgiler"
+                title={t("Eksik bilgiler")}
                 icon={ClipboardList}
-                note={`${wanted.length} temel bilgiden ${wanted.length - missing.length} tanesi dolu`}
+                note={t("{total} temel bilgiden {count} tanesi dolu", {
+                  total: wanted.length,
+                  count: wanted.length - missing.length,
+                })}
               >
                 <ul className="flex flex-wrap gap-2 p-3">
                   {missing.map(([k, tab, label]) => (
@@ -373,7 +392,7 @@ export function EmployeeOverview({
                         onClick={() => onOpen(tab, k)}
                         className="h-9 rounded-control border border-dashed border-border-strong bg-background px-3 text-sm transition-colors duration-(--duration-micro) hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        {label} ekle
+                        {t("{label} ekle", { label })}
                       </button>
                     </li>
                   ))}
@@ -383,23 +402,23 @@ export function EmployeeOverview({
           </div>
         )}
         <div className="flex min-w-0 flex-col gap-4">
-          <Block title="Görevi ve ekibi" icon={UsersRound} bodyClassName="p-4 sm:p-5">
+          <Block title={t("Görevi ve ekibi")} icon={UsersRound} bodyClassName="p-4 sm:p-5">
             <dl className="flex flex-col gap-3.5 text-sm">
-              <Line label="Pozisyon">{position?.name}</Line>
-              <Line label="Departman">
+              <Line label={t("Pozisyon")}>{position?.name}</Line>
+              <Line label={t("Departman")}>
                 {[department?.name, team?.name].filter(Boolean).join(", ")}
               </Line>
-              <Line label="Lokasyon">{location?.name}</Line>
-              <Line label="Yönetici">
+              <Line label={t("Lokasyon")}>{location?.name}</Line>
+              <Line label={t("Yönetici")}>
                 {manager ? (
                   <People panel={panel} people={[manager]} />
                 ) : data.manager?.source === "ambiguous" ? (
-                  "Belirsiz"
+                  t("Belirsiz")
                 ) : null}
               </Line>
-              <Line label="Vekil">{deputy && <People panel={panel} people={[deputy]} />}</Line>
+              <Line label={t("Vekil")}>{deputy && <People panel={panel} people={[deputy]} />}</Line>
               {reports.length > 0 && (
-                <Line label={`Ona bağlı ${reports.length} kişi`}>
+                <Line label={t("Ona bağlı {count} kişi", { count: reports.length })}>
                   <People panel={panel} people={reports} />
                 </Line>
               )}
@@ -417,7 +436,7 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
     <div className="grid gap-x-4 gap-y-1 sm:grid-cols-[8rem_minmax(0,1fr)]">
       <dt className="text-foreground-muted">{label}</dt>
       <dd className="min-w-0 font-medium">
-        {children || <span className="font-normal text-foreground-muted">Belirtilmedi</span>}
+        {children || <span className="font-normal text-foreground-muted">{t("Belirtilmedi")}</span>}
       </dd>
     </div>
   );

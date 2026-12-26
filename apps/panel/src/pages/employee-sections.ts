@@ -1,14 +1,19 @@
+import { t } from "@motivera/ui/i18n";
 /** Top level of the card's navigation; the tabs under each keep their own ids (?sekme=…). */
 const SECTIONS_OF_CARD = [
-  { id: "ozet", label: "Özet", tabs: ["ozet"] },
+  { id: "ozet", label: t("Özet"), tabs: ["ozet"] },
   {
     id: "bilgiler",
-    label: "Bilgiler",
+    label: t("Bilgiler"),
     tabs: ["kimlik", "iletisim", "kisisel", "yasal", "egitim", "ek"],
   },
-  { id: "is", label: "İş", tabs: ["organizasyon", "istihdam", "surecler", "zimmet"] },
-  { id: "hak", label: "İzin ve ücret", tabs: ["izin", "ucret", "avans"] },
-  { id: "dosya", label: "Dosya", tabs: ["belgeler", "saglik", "disiplin"] },
+  { id: "is", label: t("İş"), tabs: ["organizasyon", "istihdam", "surecler", "zimmet"] },
+  { id: "hak", label: t("İzin ve ücret"), tabs: ["izin", "ucret", "avans"] },
+  {
+    id: "dosya",
+    label: t("Dosya", undefined, "section"),
+    tabs: ["belgeler", "saglik", "disiplin"],
+  },
 ];
 
 /** The sections holding at least one of the tabs this viewer has, each in its own order. */

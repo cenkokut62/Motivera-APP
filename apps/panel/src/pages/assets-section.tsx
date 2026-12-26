@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import { Badge, Block, EmptyState, IconTile, Row, Rows } from "@motivera/ui";
 import { useEffect, useState } from "react";
 import { MODULE_ICONS } from "../lib/module-icons";
@@ -13,7 +14,7 @@ interface Assignment {
   returned_at: string | null;
   return_note: string | null;
 }
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "medium" });
 const fmt = (iso: string) => dateFmt.format(new Date(iso));
 
 /** A person's items on the personnel card: open ones first, then the returned history. */
@@ -30,10 +31,15 @@ export function AssetsSection({ employeeId }: { employeeId: string }) {
     };
   }, [employeeId]);
 
-  if (rows === undefined) return <p className="text-sm text-foreground-muted">Yükleniyor…</p>;
-  if (rows.length === 0) return <EmptyState title="Bu kişiye zimmetlenmiş eşya yok" />;
+  if (rows === undefined)
+    return <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>;
+  if (rows.length === 0) return <EmptyState title={t("Bu kişiye zimmetlenmiş eşya yok")} />;
   return (
-    <Block title="Zimmet" icon={MODULE_ICONS.zimmet} note="Üzerindeki eşyalar ve iade geçmişi">
+    <Block
+      title={t("Zimmet")}
+      icon={MODULE_ICONS.zimmet}
+      note={t("Üzerindeki eşyalar ve iade geçmişi")}
+    >
       <Rows>
         {rows.map((r) => (
           <Row
@@ -42,19 +48,21 @@ export function AssetsSection({ employeeId }: { employeeId: string }) {
             title={r.name}
             detail={
               <>
-                {r.tag} · {fmt(r.assigned_at)} tarihinde verildi
-                {r.serial_no ? ` · seri no ${r.serial_no}` : ""}
-                {r.returned_at ? ` · ${fmt(r.returned_at)} tarihinde iade edildi` : ""}
+                {r.tag} · {t("{date} tarihinde verildi", { date: fmt(r.assigned_at) })}
+                {r.serial_no ? ` · ${t("seri no {no}", { no: r.serial_no })}` : ""}
+                {r.returned_at
+                  ? ` · ${t("{date} tarihinde iade edildi", { date: fmt(r.returned_at) })}`
+                  : ""}
                 {r.return_note ? ` (${r.return_note})` : ""}
               </>
             }
           >
             {r.returned_at ? (
-              <Badge>İade edildi</Badge>
+              <Badge>{t("İade edildi")}</Badge>
             ) : r.confirmed_at ? (
-              <Badge tone="success">Teslim alındı</Badge>
+              <Badge tone="success">{t("Teslim alındı")}</Badge>
             ) : (
-              <Badge tone="warning">Onay bekliyor</Badge>
+              <Badge tone="warning">{t("Onay bekliyor")}</Badge>
             )}
           </Row>
         ))}
@@ -79,7 +87,9 @@ export function OpenAssetsNotice({ employeeId }: { employeeId: string }) {
   if (open === 0) return null;
   return (
     <p role="status" className="framed px-4 py-3 text-sm">
-      Bu kişi ayrıldı ama üzerinde {open} zimmetli eşya var. Zimmet sekmesinden iade alın.
+      {t("Bu kişi ayrıldı ama üzerinde {count} zimmetli eşya var. Zimmet sekmesinden iade alın.", {
+        count: open ?? 0,
+      })}
     </p>
   );
 }

@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import { Landmark } from "lucide-react";
 import {
   PAY_TYPES,
@@ -51,12 +52,12 @@ interface SalaryRow {
 }
 
 const ERRORS: Record<string, string> = {
-  "invalid national id": "Geçerli bir T.C. kimlik numarası yazın",
-  "invalid iban": "Geçerli bir TR IBAN yazın",
-  "invalid salary": "Tutarları kontrol edin: net brütten büyük olamaz",
-  forbidden: "Bu işlem için yetkiniz yok ya da bölüm kapalı.",
+  "invalid national id": t("Geçerli bir T.C. kimlik numarası yazın"),
+  "invalid iban": t("Geçerli bir TR IBAN yazın"),
+  "invalid salary": t("Tutarları kontrol edin: net brütten büyük olamaz"),
+  forbidden: t("Bu işlem için yetkiniz yok ya da bölüm kapalı."),
 };
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "medium" });
 const fmtDate = (d: string) => dateFmt.format(new Date(`${d}T00:00:00`));
 const money = (v: number | null, currency: string) =>
   v == null ? "—" : new Intl.NumberFormat("tr-TR", { style: "currency", currency }).format(v);
@@ -102,14 +103,14 @@ export function PayrollSection({
       p_employee_id: employeeId,
       p_field: field,
     });
-    if (error) return toast.error("Açılamadı", { description: ERRORS[error.message] });
+    if (error) return toast.error(t("Açılamadı"), { description: ERRORS[error.message] });
     setOpen((o) => ({ ...o, [field]: data }));
   }
 
   async function removeSalary(id: string) {
     const { error } = await supabase.rpc("delete_employee_salary", { p_salary_id: id });
-    if (error) return toast.error("Silinemedi", { description: ERRORS[error.message] });
-    toast.success("Maaş kaydı silindi");
+    if (error) return toast.error(t("Silinemedi"), { description: ERRORS[error.message] });
+    toast.success(t("Maaş kaydı silindi"));
     setOpen({});
     panel.refresh();
   }
@@ -121,21 +122,21 @@ export function PayrollSection({
     canReveal && (
       <Button type="button" variant="ghost" size="sm" onClick={() => reveal(field)}>
         {field in open ? <EyeOff /> : <Eye />}
-        {field in open ? "Gizle" : label}
+        {field in open ? t("Gizle") : label}
       </Button>
     );
 
   return (
     <Block
       id="ucret-ve-banka"
-      title="Ücret ve banka"
+      title={t("Ücret ve banka")}
       icon={Landmark}
-      note="Şifreli saklanır, maskeli görünür. Açık değeri görmek denetim kaydına yazılır."
+      note={t("Şifreli saklanır, maskeli görünür. Açık değeri görmek denetim kaydına yazılır.")}
       action={
         info.enabled &&
         canSwitch && (
           <Button type="button" variant="ghost" size="sm" onClick={() => setDialog("off")}>
-            Firmada kapat
+            {t("Firmada kapat")}
           </Button>
         )
       }
@@ -143,12 +144,12 @@ export function PayrollSection({
       bodyClassName={blockBodyClass}
     >
       {!info.enabled ? (
-        <Alert tone="info" title="Bu firmada kapalı">
+        <Alert tone="info" title={t("Bu firmada kapalı")}>
           <span className="flex flex-col items-start gap-3">
-            TCKN, IBAN ve maaş, firma ayarı açılınca tutulur.
+            {t("TCKN, IBAN ve maaş, firma ayarı açılınca tutulur.")}
             {canSwitch && (
               <Button type="button" size="sm" onClick={() => setDialog("on")}>
-                Ücret ve banka bilgilerini aç
+                {t("Ücret ve banka bilgilerini aç")}
               </Button>
             )}
           </span>
@@ -156,19 +157,19 @@ export function PayrollSection({
       ) : (
         <div className="flex flex-col divide-y divide-border">
           <Row
-            label="T.C. kimlik no"
+            label={t("T.C. kimlik no")}
             value={
               open.national_id ??
               info.national_id_masked ?? (
                 <Badge tone="warning" dot>
-                  Girilmedi, zorunlu
+                  {t("Girilmedi, zorunlu")}
                 </Badge>
               )
             }
-            action={info.national_id_masked && revealButton("national_id", "Göster")}
+            action={info.national_id_masked && revealButton("national_id", t("Göster"))}
           />
           <Row
-            label="IBAN"
+            label={t("IBAN")}
             value={
               info.iban_masked ? (
                 <span className="flex flex-col">
@@ -178,34 +179,34 @@ export function PayrollSection({
                   </span>
                 </span>
               ) : (
-                <span className="text-foreground-muted">Girilmedi</span>
+                <span className="text-foreground-muted">{t("Girilmedi")}</span>
               )
             }
-            action={info.iban_masked && revealButton("iban", "Göster")}
+            action={info.iban_masked && revealButton("iban", t("Göster"))}
           />
           <Row
-            label="Maaş"
+            label={t("Maaş")}
             value={
               info.salary_valid_from ? (
-                `${fmtDate(info.salary_valid_from)} tarihinden beri · ${PAY_TYPES[info.salary_pay_type!]}`
+                `${t("{date} tarihinden beri", { date: fmtDate(info.salary_valid_from) })} · ${t(PAY_TYPES[info.salary_pay_type!])}`
               ) : (
                 <span className="text-foreground-muted">
-                  {info.salary_count ? "Gelecek tarihli kayıt var" : "Girilmedi"}
+                  {info.salary_count ? t("Gelecek tarihli kayıt var") : t("Girilmedi")}
                 </span>
               )
             }
-            action={info.salary_count > 0 && revealButton("salary", "Tutarları göster")}
+            action={info.salary_count > 0 && revealButton("salary", t("Tutarları göster"))}
           />
           {open.salary && (
             <div className="overflow-x-auto py-3">
               <table className="w-full text-left text-sm">
-                <caption className="sr-only">Maaş geçmişi</caption>
+                <caption className="sr-only">{t("Maaş geçmişi")}</caption>
                 <thead className="text-xs text-foreground-muted">
                   <tr>
-                    <th className="py-1.5 font-medium">Geçerlilik</th>
-                    <th className="py-1.5 font-medium">Tip</th>
-                    <th className="py-1.5 text-right font-medium">Net</th>
-                    <th className="py-1.5 text-right font-medium">Brüt</th>
+                    <th className="py-1.5 font-medium">{t("Geçerlilik")}</th>
+                    <th className="py-1.5 font-medium">{t("Tip")}</th>
+                    <th className="py-1.5 text-right font-medium">{t("Net")}</th>
+                    <th className="py-1.5 text-right font-medium">{t("Brüt")}</th>
                     {canEdit && <th className="w-10" />}
                   </tr>
                 </thead>
@@ -213,7 +214,7 @@ export function PayrollSection({
                   {open.salary.map((s) => (
                     <tr key={s.id} className="border-t border-border/70">
                       <td className="py-2">{fmtDate(s.valid_from)}</td>
-                      <td className="py-2">{PAY_TYPES[s.pay_type]}</td>
+                      <td className="py-2">{t(PAY_TYPES[s.pay_type])}</td>
                       <td className="py-2 text-right">{money(s.net, s.currency)}</td>
                       <td className="py-2 text-right">{money(s.gross, s.currency)}</td>
                       {canEdit && (
@@ -222,7 +223,7 @@ export function PayrollSection({
                             type="button"
                             variant="ghost"
                             size="icon-sm"
-                            aria-label={`${fmtDate(s.valid_from)} kaydını sil`}
+                            aria-label={t("{name} kaydını sil", { name: fmtDate(s.valid_from) })}
                             onClick={() => removeSalary(s.id)}
                           >
                             <Trash2 />
@@ -238,7 +239,7 @@ export function PayrollSection({
           {canEdit && (
             <div className="flex flex-wrap gap-2 pt-4">
               <Button type="button" variant="secondary" size="sm" onClick={() => setDialog("ids")}>
-                TCKN ve IBAN düzenle
+                {t("TCKN ve IBAN düzenle")}
               </Button>
               <Button
                 type="button"
@@ -247,7 +248,7 @@ export function PayrollSection({
                 onClick={() => setDialog("salary")}
               >
                 <Plus />
-                Maaş ekle
+                {t("Maaş ekle")}
               </Button>
             </div>
           )}
@@ -341,7 +342,7 @@ function IdsDialog({
     const next: typeof errors = {};
     if (nid && !isValidNationalId(nid.trim())) next.nid = ERRORS["invalid national id"];
     if (iban && !isValidIban(iban)) next.iban = ERRORS["invalid iban"];
-    if (!nid && !iban) next.form = "Değiştirmek istediğiniz alanı doldurun.";
+    if (!nid && !iban) next.form = t("Değiştirmek istediğiniz alanı doldurun.");
     setErrors(next);
     if (Object.keys(next).length) return;
     setBusy(true);
@@ -354,9 +355,9 @@ function IdsDialog({
     });
     setBusy(false);
     if (error)
-      return setErrors({ form: ERRORS[error.message] ?? "Kaydedilemedi. Tekrar deneyin." });
+      return setErrors({ form: ERRORS[error.message] ?? t("Kaydedilemedi. Tekrar deneyin.") });
     onClose();
-    toast.success("Kaydedildi", { description: name });
+    toast.success(t("Kaydedildi"), { description: name });
     onSaved();
   }
 
@@ -364,13 +365,18 @@ function IdsDialog({
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         icon={Landmark}
-        title="TCKN ve IBAN"
-        description={`${name} · Yalnızca değiştirmek istediğiniz alanı doldurun; boş alan olduğu gibi kalır.`}
+        title={t("TCKN ve IBAN")}
+        description={t(
+          "{name} · Yalnızca değiştirmek istediğiniz alanı doldurun; boş alan olduğu gibi kalır.",
+          {
+            name,
+          },
+        )}
         className="max-w-md"
       >
         <form noValidate onSubmit={own(save)} className="flex flex-col gap-4">
           {errors.form && <Alert>{errors.form}</Alert>}
-          <Field label="T.C. kimlik no" error={errors.nid}>
+          <Field label={t("T.C. kimlik no")} error={errors.nid}>
             {(p) => (
               <Input
                 {...p}
@@ -382,12 +388,12 @@ function IdsDialog({
               />
             )}
           </Field>
-          <Field label="IBAN" error={errors.iban}>
+          <Field label={t("IBAN")} error={errors.iban}>
             {(p) => (
               <Input
                 {...p}
                 autoComplete="off"
-                placeholder="TR"
+                placeholder={t("TR")}
                 maxLength={34}
                 value={iban}
                 onChange={(e) => setIban(e.target.value.toUpperCase())}
@@ -396,10 +402,10 @@ function IdsDialog({
           </Field>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button type="submit" disabled={busy}>
-              {busy ? "Kaydediliyor…" : "Kaydet"}
+              {busy ? t("Kaydediliyor…") : t("Kaydet")}
             </Button>
           </div>
         </form>
@@ -440,9 +446,9 @@ function SalaryDialog({
   async function save() {
     const n = parseMoney(net);
     const g = parseMoney(gross);
-    if (!from) return setError("Geçerlilik tarihini seçin.");
+    if (!from) return setError(t("Geçerlilik tarihini seçin."));
     if (Number.isNaN(n) || Number.isNaN(g) || (n == null && g == null))
-      return setError("Net veya brüt tutarı yazın.");
+      return setError(t("Net veya brüt tutarı yazın."));
     setBusy(true);
     const { error: e } = await supabase.rpc("set_employee_salary", {
       p_employee_id: employeeId,
@@ -453,9 +459,9 @@ function SalaryDialog({
       p_gross: g,
     });
     setBusy(false);
-    if (e) return setError(ERRORS[e.message] ?? "Kaydedilemedi. Tekrar deneyin.");
+    if (e) return setError(ERRORS[e.message] ?? t("Kaydedilemedi. Tekrar deneyin."));
     onClose();
-    toast.success("Maaş kaydedildi", { description: name });
+    toast.success(t("Maaş kaydedildi"), { description: name });
     onSaved();
   }
 
@@ -463,19 +469,24 @@ function SalaryDialog({
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         icon={Wallet}
-        title="Maaş ekle"
-        description={`${name} · Aynı tarihte kayıt varsa düzeltilir. Akışlar talep tarihindeki maaşı kullanır.`}
+        title={t("Maaş ekle")}
+        description={t(
+          "{name} · Aynı tarihte kayıt varsa düzeltilir. Akışlar talep tarihindeki maaşı kullanır.",
+          {
+            name,
+          },
+        )}
         className="max-w-md"
       >
         <form noValidate onSubmit={own(save)} className="flex flex-col gap-4">
           {error && <Alert>{error}</Alert>}
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Geçerlilik başlangıcı">
+            <Field label={t("Geçerlilik başlangıcı")}>
               {(p) => (
                 <Input {...p} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
               )}
             </Field>
-            <Field label="Ücret tipi">
+            <Field label={t("Ücret tipi")}>
               {(p) => (
                 <Select value={payType} onValueChange={(v) => setPayType(v as PayType)}>
                   <SelectTrigger {...p}>
@@ -484,14 +495,14 @@ function SalaryDialog({
                   <SelectContent>
                     {Object.entries(PAY_TYPES).map(([k, label]) => (
                       <SelectItem key={k} value={k}>
-                        {label}
+                        {t(label)}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               )}
             </Field>
-            <Field label="Net (TL)">
+            <Field label={t("Net (TL)")}>
               {(p) => (
                 <Input
                   {...p}
@@ -502,7 +513,7 @@ function SalaryDialog({
                 />
               )}
             </Field>
-            <Field label="Brüt (TL)">
+            <Field label={t("Brüt (TL)")}>
               {(p) => (
                 <Input
                   {...p}
@@ -516,10 +527,10 @@ function SalaryDialog({
           </div>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button type="submit" disabled={busy}>
-              {busy ? "Kaydediliyor…" : "Kaydet"}
+              {busy ? t("Kaydediliyor…") : t("Kaydet")}
             </Button>
           </div>
         </form>
@@ -536,14 +547,14 @@ export function SwitchDialog({
   tenantId,
   onSaved,
   column = "payroll_data_enabled",
-  title = "Ücret ve banka bilgileri",
+  title = t("Ücret ve banka bilgileri"),
   onPoints = [
-    "Tüm personel kartlarında TCKN, IBAN ve maaş tutulabilir.",
-    "Değerler şifreli saklanır; yetkili rollere maskeli görünür.",
-    "Açık değeri görmek denetim kaydına yazılır.",
-    "Her kartta TCKN zorunlu olur.",
+    t("Tüm personel kartlarında TCKN, IBAN ve maaş tutulabilir."),
+    t("Değerler şifreli saklanır; yetkili rollere maskeli görünür."),
+    t("Açık değeri görmek denetim kaydına yazılır."),
+    t("Her kartta TCKN zorunlu olur."),
   ],
-  onNote = "Dayanak iş sözleşmesi ve kanuni yükümlülüktür; çalışandan ayrıca rıza istenmez.",
+  onNote = t("Dayanak iş sözleşmesi ve kanuni yükümlülüktür; çalışandan ayrıca rıza istenmez."),
 }: {
   on: boolean;
   open: boolean;
@@ -563,9 +574,9 @@ export function SwitchDialog({
       .update({ [column]: on })
       .eq("id", tenantId);
     setBusy(false);
-    if (error) return toast.error("Kaydedilemedi", { description: "Tekrar deneyin." });
+    if (error) return toast.error(t("Kaydedilemedi"), { description: t("Tekrar deneyin.") });
     onClose();
-    toast.success(on ? `${title} açıldı` : `${title} kapatıldı`);
+    toast.success(on ? t("{title} açıldı", { title }) : t("{title} kapatıldı", { title }));
     onSaved();
   }
   return (
@@ -574,20 +585,20 @@ export function SwitchDialog({
       onOpenChange={(o) => !o && onClose()}
       tone={on ? "primary" : "danger"}
       icon={on ? <LockOpen /> : <Lock />}
-      title={on ? `${title} açılsın mı?` : `${title} kapatılsın mı?`}
-      description="Bu ayar firmadaki tüm personel kartlarını etkiler."
+      title={on ? t("{title} açılsın mı?", { title }) : t("{title} kapatılsın mı?", { title })}
+      description={t("Bu ayar firmadaki tüm personel kartlarını etkiler.")}
       points={
         on
           ? onPoints
           : [
-              "Kayıtlı değerler silinmez.",
-              "Kartlarda kimse bu bilgileri göremez ve değiştiremez.",
-              "Yeniden açtığınızda değerler geri gelir.",
+              t("Kayıtlı değerler silinmez."),
+              t("Kartlarda kimse bu bilgileri göremez ve değiştiremez."),
+              t("Yeniden açtığınızda değerler geri gelir."),
             ]
       }
       note={on ? onNote : undefined}
-      acknowledge={on ? "Okudum, anladım" : undefined}
-      confirmLabel={on ? "Firmada aç" : "Firmada kapat"}
+      acknowledge={on ? t("Okudum, anladım") : undefined}
+      confirmLabel={on ? t("Firmada aç") : t("Firmada kapat")}
       busy={busy}
       onConfirm={save}
     />

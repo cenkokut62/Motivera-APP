@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { Alert } from "@motivera/ui";
 import { useEffect, useState } from "react";
 import type { PanelState } from "../lib/panel";
@@ -24,9 +25,16 @@ export function seatNote(u: SeatUsage | null, adding: number) {
   if (next <= u.seats) return null;
   const pay =
     u.interval === "year"
-      ? "dönemin kalan günlerinin farkı kayıtlı karttan alınır"
-      : "dönemin kalan günlerinin farkı sonraki ödemeye eklenir";
-  return `Aboneliğiniz ${u.seats} çalışanlık. Kaydettiğinizde kendiliğinden ${next} çalışana çıkar, ${pay}.`;
+      ? t("dönemin kalan günlerinin farkı kayıtlı karttan alınır")
+      : t("dönemin kalan günlerinin farkı sonraki ödemeye eklenir");
+  return t(
+    "Aboneliğiniz {seats} çalışanlık. Kaydettiğinizde kendiliğinden {next} çalışana çıkar, {pay}.",
+    {
+      seats: u.seats,
+      next,
+      pay,
+    },
+  );
 }
 
 /** Said before the save, to whoever adds people: the subscription will grow. */
@@ -45,7 +53,7 @@ export function SeatNote({ panel, adding }: { panel: PanelState; adding: number 
   const note = seatNote(usage, adding);
   return (
     note && (
-      <Alert tone="info" title="Abonelik büyüyecek">
+      <Alert tone="info" title={t("Abonelik büyüyecek")}>
         {note}
       </Alert>
     )

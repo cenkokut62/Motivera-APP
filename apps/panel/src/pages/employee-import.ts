@@ -1,3 +1,4 @@
+import { turkishOf } from "@motivera/ui/i18n";
 import {
   type CardData,
   type Ctx,
@@ -34,11 +35,22 @@ export function importSpecs(org: OrgData): Spec[] {
 
 const norm = (s: string) => s.trim().toLocaleLowerCase("tr-TR").replace(/\s+/g, " ");
 
+/** The items named `v` in the screen's language; failing that, by their Turkish wording. */
+function named<T>(items: T[], label: (item: T) => string, v: string) {
+  const shown = items.filter((x) => norm(label(x)) === v);
+  return shown.length ? shown : items.filter((x) => turkishOf(label(x)).some((l) => norm(l) === v));
+}
+
+const turkishCountry = new Intl.DisplayNames(["tr-TR"], { type: "region" });
+
 /** Column titles: the card label, "*" when every row needs it; a custom field clashing with a card label gets a suffix. */
 export function importHeaders(org: OrgData, data: CardData) {
   const specs = importSpecs(org);
   const defaults = toForm(data);
-  const builtIn = new Set(specs.filter((x) => !x.custom).map((x) => norm(x.label)));
+  // A custom field must not share a built-in column's wording, in either language.
+  const builtIn = new Set(
+    specs.filter((x) => !x.custom).flatMap((x) => [x.label, ...turkishOf(x.label)].map(norm)),
+  );
   return specs.map((x) => {
     const label = x.custom && builtIn.has(norm(x.label)) ? `${x.label} (ek alan)` : x.label;
     const required = isRequired(x, defaults) && !defaults[x.key];
@@ -82,8 +94,9 @@ const text = (cell: CellValue) =>
 /** One choice by its label or stored value; a position also by its name alone ("Satış Uzmanı"). */
 function choose(options: [string, string][], raw: string): string | { error: string } {
   const v = norm(raw);
-  let hits = options.filter(([key, label]) => norm(label) === v || norm(key) === v);
-  if (!hits.length) hits = options.filter(([, label]) => norm(label.split(" · ")[0]!) === v);
+  let hits = options.filter(([key]) => norm(key) === v);
+  if (!hits.length) hits = named(options, ([, label]) => label, v);
+  if (!hits.length) hits = named(options, ([, label]) => label.split(" · ")[0]!, v);
   if (hits.length === 1) return hits[0]![0];
   return { error: hits.length ? `"${raw}" birden çok kayda uyuyor` : `"${raw}" listede yok` };
 }
@@ -102,7 +115,11 @@ function convert(x: Spec, cell: CellValue, ctx: Ctx): string | { error: string }
     case "phone":
       return normalizePhone(raw) ?? { error: "Geçerli bir cep telefonu yazın" };
     // A country also by its code: "TR" or "Türkiye".
-    case "country":
+    case "country": {
+      const options = x.options?.(ctx) ?? [];
+      const code = options.find(([k]) => norm(turkishCountry.of(k) ?? "") === norm(raw))?.[0];
+      return code ?? choose(options, raw);
+    }
     case "select":
       return choose(x.options?.(ctx) ?? [], typeof cell === "boolean" ? String(cell) : raw);
     case "multi": {
@@ -150,7 +167,7 @@ export function parseSheet(
   const [head = [], ...body] = sheet;
   const columns = head.map((cell) => {
     const t = norm(text(cell).replace(/\s*\*$/, ""));
-    return headers.find((h) => norm(h.label) === t);
+    return named(headers, (h) => h.label, t)[0];
   });
   const missing = headers
     .filter((h) => h.title.endsWith("*") && !columns.includes(h))

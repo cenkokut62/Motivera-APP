@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Button,
   Dialog,
@@ -34,7 +35,7 @@ interface Entry {
   note: string | null;
 }
 
-const dateFmt = new Intl.DateTimeFormat("tr-TR", {
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), {
   day: "numeric",
   month: "long",
   year: "numeric",
@@ -72,46 +73,58 @@ export function LeaveSection({ panel, employeeId }: { panel: PanelState; employe
 
   return (
     <Block
-      title="Yıllık izin"
+      title={t("Yıllık izin")}
       icon={CalendarDays}
-      note="Hakediş işe giriş tarihinin her yıl dönümünde yönetmeliğe göre eklenir."
+      note={t("Hakediş işe giriş tarihinin her yıl dönümünde yönetmeliğe göre eklenir.")}
       action={
         canEdit && (
           <div className="flex gap-2">
             {!hasOpening && (
               <Button size="sm" variant="secondary" onClick={() => setEditing("opening")}>
-                Başlangıç bakiyesi
+                {t("Başlangıç bakiyesi")}
               </Button>
             )}
             <Button size="sm" variant="secondary" onClick={() => setEditing("adjust")}>
               <Plus />
-              Düzeltme
+              {t("Düzeltme")}
             </Button>
           </div>
         )
       }
       bodyClassName={blockBodyClass}
     >
-      {leave === undefined && <p className="text-sm text-foreground-muted">Yükleniyor…</p>}
-      {leave === null && <p className="text-sm text-foreground-muted">İzin bilgisi alınamadı.</p>}
+      {leave === undefined && <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>}
+      {leave === null && (
+        <p className="text-sm text-foreground-muted">{t("İzin bilgisi alınamadı.")}</p>
+      )}
       {leave && (
         <>
           <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <Stat label="Kalan izin" value={`${fmtDays(leave.balance)} gün`} strong />
-            <Stat label="Hak edilen" value={`${fmtDays(leave.accrued)} gün`} />
-            <Stat label="Kullanılan" value={`${fmtDays(leave.used)} gün`} />
             <Stat
-              label="Sonraki hak"
+              label={t("Kalan izin")}
+              value={t("{days} gün", { days: fmtDays(leave.balance), count: leave.balance })}
+              strong
+            />
+            <Stat
+              label={t("Hak edilen")}
+              value={t("{days} gün", { days: fmtDays(leave.accrued), count: leave.accrued })}
+            />
+            <Stat
+              label={t("Kullanılan")}
+              value={t("{days} gün", { days: fmtDays(leave.used), count: leave.used })}
+            />
+            <Stat
+              label={t("Sonraki hak")}
               value={
                 leave.next_accrual_on
-                  ? `${fmtDays(leave.annual_days ?? 0)} gün · ${fmt(leave.next_accrual_on)}`
+                  ? `${t("{days} gün", { days: fmtDays(leave.annual_days ?? 0), count: leave.annual_days ?? 0 })} · ${fmt(leave.next_accrual_on)}`
                   : "—"
               }
             />
           </dl>
           {!leave.hire_date && (
             <p className="text-[0.8125rem] text-foreground-muted">
-              İşe giriş tarihi girilmediği için hakediş hesaplanamıyor.
+              {t("İşe giriş tarihi girilmediği için hakediş hesaplanamıyor.")}
             </p>
           )}
         </>
@@ -130,7 +143,7 @@ export function LeaveSection({ panel, employeeId }: { panel: PanelState; employe
                 </span>
                 <span className="font-medium tabular-nums">
                   {e.days > 0 ? "+" : ""}
-                  {fmtDays(e.days)} gün
+                  {t("{days} gün", { days: fmtDays(e.days), count: e.days })}
                 </span>
               </li>
             ))}
@@ -186,7 +199,9 @@ function EntryDialog({
     const n = parseDays(days, kind === "opening");
     if (n === null)
       return setError(
-        kind === "opening" ? "Gün sayısını yazın (0 ya da üstü)" : "Sıfırdan farklı bir gün yazın",
+        kind === "opening"
+          ? t("Gün sayısını yazın (0 ya da üstü)")
+          : t("Sıfırdan farklı bir gün yazın"),
       );
     setBusy(true);
     const { error: e } = await supabase.from("leave_entries").insert({
@@ -198,8 +213,12 @@ function EntryDialog({
     });
     setBusy(false);
     if (e)
-      return setError(e.code === "23505" ? "Başlangıç bakiyesi zaten girilmiş" : "Kaydedilemedi");
-    toast.success(kind === "opening" ? "Başlangıç bakiyesi kaydedildi" : "Düzeltme kaydedildi");
+      return setError(
+        e.code === "23505" ? t("Başlangıç bakiyesi zaten girilmiş") : t("Kaydedilemedi"),
+      );
+    toast.success(
+      kind === "opening" ? t("Başlangıç bakiyesi kaydedildi") : t("Düzeltme kaydedildi"),
+    );
     onDone();
   }
 
@@ -207,25 +226,29 @@ function EntryDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         icon={CalendarDays}
-        title={kind === "opening" ? "Başlangıç bakiyesi" : "İzin düzeltmesi"}
+        title={kind === "opening" ? t("Başlangıç bakiyesi") : t("İzin düzeltmesi")}
         description={
           kind === "opening"
-            ? "Bugün itibarıyla kalan izin gününü yazın. Bundan önceki hakediş ve kullanım sayılmaz; bir kez girilir."
-            : "Kalan izne eklemek için artı, düşmek için eksi yazın (örnek: -2). Düzeltme silinemez, ters kayıtla geri alınır."
+            ? t(
+                "Bugün itibarıyla kalan izin gününü yazın. Bundan önceki hakediş ve kullanım sayılmaz; bir kez girilir.",
+              )
+            : t(
+                "Kalan izne eklemek için artı, düşmek için eksi yazın (örnek: -2). Düzeltme silinemez, ters kayıtla geri alınır.",
+              )
         }
         footer={
           <>
             <Button variant="ghost" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button onClick={() => void save()} disabled={busy}>
-              Kaydet
+              {t("Kaydet")}
             </Button>
           </>
         }
       >
         <form onSubmit={own(save)} className="flex flex-col gap-4">
-          <Field label="Gün sayısı" error={error} hint="Yarım gün için 0,5 yazın">
+          <Field label={t("Gün sayısı")} error={error} hint={t("Yarım gün için 0,5 yazın")}>
             {(p) => (
               <Input
                 {...p}
@@ -235,7 +258,7 @@ function EntryDialog({
               />
             )}
           </Field>
-          <Field label="Açıklama" hint="İsteğe bağlı">
+          <Field label={t("Açıklama")} hint={t("İsteğe bağlı")}>
             {(p) => (
               <Textarea
                 {...p}

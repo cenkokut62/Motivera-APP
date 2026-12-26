@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Badge,
   Button,
@@ -23,14 +24,14 @@ import type { CustomField, OrgData } from "./organization";
 import { own } from "./payroll-section";
 
 export const KIND_LABEL: Record<CustomField["kind"], string> = {
-  text: "Metin",
-  number: "Sayı",
-  date: "Tarih",
-  select: "Liste (tek seçim)",
-  multi: "Çoklu seçim",
-  boolean: "Evet / Hayır",
-  person: "Kişi",
-  file: "Dosya",
+  text: t("Metin"),
+  number: t("Sayı"),
+  date: t("Tarih"),
+  select: t("Liste (tek seçim)"),
+  multi: t("Çoklu seçim"),
+  boolean: t("Evet / Hayır"),
+  person: t("Kişi"),
+  file: t("Dosya"),
 };
 const ALL = "all";
 
@@ -57,10 +58,10 @@ const hasOptions = (k: CustomField["kind"]) => k === "select" || k === "multi";
 
 function scopeLabel(x: CustomField, org: OrgData) {
   if (x.department_id)
-    return org.departments.find((d) => d.id === x.department_id)?.name ?? "Departman";
+    return org.departments.find((d) => d.id === x.department_id)?.name ?? t("Departman");
   if (x.organization_id)
-    return org.organizations.find((o) => o.id === x.organization_id)?.name ?? "Organizasyon";
-  return "Tüm firma";
+    return org.organizations.find((o) => o.id === x.organization_id)?.name ?? t("Organizasyon");
+  return t("Tüm firma");
 }
 
 /** "Kart alanları": the tenant's own personnel card fields (PR 2.2b-2); employees.fields.manage. */
@@ -111,9 +112,9 @@ export function CustomFieldsDialog({
     const label = draft.label.trim();
     const options = hasOptions(draft.kind) ? parseOptions(draft.options) : null;
     const e: typeof errors = {};
-    if (!label) e.label = "Alan adı yazın";
-    if (options && options.length === 0) e.options = "En az bir seçenek yazın";
-    if (options && options.length > 100) e.options = "En çok 100 seçenek";
+    if (!label) e.label = t("Alan adı yazın");
+    if (options && options.length === 0) e.options = t("En az bir seçenek yazın");
+    if (options && options.length > 100) e.options = t("En çok 100 seçenek");
     if (e.label || e.options) return setErrors(e);
     const [type, scopeId] = draft.scope.split(":");
     const row = {
@@ -137,9 +138,11 @@ export function CustomFieldsDialog({
     if (error)
       return setErrors({
         label:
-          error.code === "23505" ? "Bu adla bir alan zaten var" : "Kaydedilemedi. Tekrar deneyin.",
+          error.code === "23505"
+            ? t("Bu adla bir alan zaten var")
+            : t("Kaydedilemedi. Tekrar deneyin."),
       });
-    toast.success(draft.id ? "Alan güncellendi" : "Alan eklendi", { description: label });
+    toast.success(draft.id ? t("Alan güncellendi") : t("Alan eklendi"), { description: label });
     setDraft(EMPTY);
     onSaved();
   }
@@ -149,8 +152,8 @@ export function CustomFieldsDialog({
     setBusy(true);
     const { error } = await supabase.from("custom_fields").delete().eq("id", removing.id);
     setBusy(false);
-    if (error) return toast.error("Silinemedi. Tekrar deneyin.");
-    toast.success("Alan silindi", { description: removing.label });
+    if (error) return toast.error(t("Silinemedi. Tekrar deneyin."));
+    toast.success(t("Alan silindi"), { description: removing.label });
     if (draft.id === removing.id) setDraft(EMPTY);
     setRemoving(undefined);
     onSaved();
@@ -160,16 +163,18 @@ export function CustomFieldsDialog({
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         icon={SlidersHorizontal}
-        title="Kart alanları"
-        description="Firmanıza özel personel kartı alanları. Kartta Ek alanlar sekmesinde, personel listesinde sütun olarak görünür."
+        title={t("Kart alanları")}
+        description={t(
+          "Firmanıza özel personel kartı alanları. Kartta Ek alanlar sekmesinde, personel listesinde sütun olarak görünür.",
+        )}
         className="sm:max-w-4xl"
       >
         <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-          <section aria-label="Tanımlı alanlar" className="flex min-w-0 flex-col gap-3">
-            <h3 className="font-heading text-sm font-semibold">Tanımlı alanlar</h3>
+          <section aria-label={t("Tanımlı alanlar")} className="flex min-w-0 flex-col gap-3">
+            <h3 className="font-heading text-sm font-semibold">{t("Tanımlı alanlar")}</h3>
             {fields.length === 0 ? (
               <p className="text-sm text-foreground-muted">
-                Henüz alan yok. Örneğin servis güzergâhı, iş kıyafeti bedeni veya mentor.
+                {t("Henüz alan yok. Örneğin servis güzergâhı, iş kıyafeti bedeni veya mentor.")}
               </p>
             ) : (
               <ul className="flex max-h-[min(24rem,55dvh)] flex-col divide-y divide-border overflow-y-auto">
@@ -183,17 +188,17 @@ export function CustomFieldsDialog({
                       <span className="truncate text-sm font-medium">{x.label}</span>
                       <span className="flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-foreground-muted">
                         <Badge tone={x.personal ? "accent" : "neutral"}>
-                          {x.personal ? "Kişisel" : "İş"}
+                          {x.personal ? t("Kişisel") : t("İş")}
                         </Badge>
                         {KIND_LABEL[x.kind]} · {org ? scopeLabel(x, org) : ""}
-                        {!x.listable && " · Listede yok"}
+                        {!x.listable && ` · ${t("Listede yok")}`}
                       </span>
                     </div>
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={`${x.label} alanını düzenle`}
+                      aria-label={t("{name} alanını düzenle", { name: x.label })}
                       onClick={() => edit(x)}
                     >
                       <Pencil />
@@ -202,7 +207,7 @@ export function CustomFieldsDialog({
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={`${x.label} alanını sil`}
+                      aria-label={t("{name} alanını sil", { name: x.label })}
                       onClick={() => setRemoving(x)}
                     >
                       <Trash2 />
@@ -216,25 +221,25 @@ export function CustomFieldsDialog({
           <form
             noValidate
             onSubmit={own(save)}
-            aria-label={editing ? "Alanı düzenle" : "Yeni alan"}
+            aria-label={editing ? t("Alanı düzenle") : t("Yeni alan")}
             className="flex min-w-0 flex-col gap-4 rounded-card border border-border p-4"
           >
             <h3 className="font-heading text-sm font-semibold">
-              {editing ? `Düzenle: ${editing.label}` : "Yeni alan"}
+              {editing ? t("Düzenle: {name}", { name: editing.label }) : t("Yeni alan")}
             </h3>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Alan adı" error={errors.label}>
+              <Field label={t("Alan adı")} error={errors.label}>
                 {(p) => (
                   <Input
                     {...p}
                     maxLength={100}
-                    placeholder="Servis güzergâhı"
+                    placeholder={t("Servis güzergâhı")}
                     value={draft.label}
                     onChange={(e) => set({ label: e.target.value })}
                   />
                 )}
               </Field>
-              <Field label="Tür" hint={editing ? "Kayıttan sonra değişmez." : undefined}>
+              <Field label={t("Tür")} hint={editing ? t("Kayıttan sonra değişmez.") : undefined}>
                 {(p) => (
                   <Select
                     value={draft.kind}
@@ -256,13 +261,13 @@ export function CustomFieldsDialog({
               </Field>
               {hasOptions(draft.kind) && (
                 <Field
-                  label="Seçenekler"
+                  label={t("Seçenekler")}
                   className="sm:col-span-2"
                   error={errors.options}
                   hint={
                     editing
-                      ? "Her satıra bir seçenek. Kaldırılan seçenek kartlardan da silinir."
-                      : "Her satıra bir seçenek."
+                      ? t("Her satıra bir seçenek. Kaldırılan seçenek kartlardan da silinir.")
+                      : t("Her satıra bir seçenek.")
                   }
                 >
                   {(p) => (
@@ -270,7 +275,7 @@ export function CustomFieldsDialog({
                       {...p}
                       rows={3}
                       className="min-h-20"
-                      placeholder={"Bornova\nKarşıyaka\nBuca"}
+                      placeholder={t("Bornova\nKarşıyaka\nBuca")}
                       value={draft.options}
                       onChange={(e) => set({ options: e.target.value })}
                     />
@@ -279,17 +284,18 @@ export function CustomFieldsDialog({
               )}
               {draft.kind === "file" && (
                 <p className="text-sm text-foreground-muted sm:col-span-2">
-                  Dosya, personel kartının Belgeler sekmesinden yüklenir ve belge yetkisi olanlar
-                  görür.
+                  {t(
+                    "Dosya, personel kartının Belgeler sekmesinden yüklenir ve belge yetkisi olanlar görür.",
+                  )}
                 </p>
               )}
               {draft.kind !== "file" && (
                 <Field
-                  label="Veri türü"
+                  label={t("Veri türü")}
                   hint={
                     draft.personal
-                      ? "Kişisel bilgi yetkisi olanlar görür ve düzenler."
-                      : "Personel kartı yetkisi olanlar görür ve düzenler."
+                      ? t("Kişisel bilgi yetkisi olanlar görür ve düzenler.")
+                      : t("Personel kartı yetkisi olanlar görür ve düzenler.")
                   }
                 >
                   {(p) => (
@@ -302,21 +308,24 @@ export function CustomFieldsDialog({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="work">İş bilgisi</SelectItem>
-                        <SelectItem value="personal">Kişisel bilgi</SelectItem>
+                        <SelectItem value="work">{t("İş bilgisi")}</SelectItem>
+                        <SelectItem value="personal">{t("Kişisel bilgi")}</SelectItem>
                       </SelectContent>
                     </Select>
                   )}
                 </Field>
               )}
-              <Field label="Kimlerin kartında" hint="Pozisyonun departmanına göre gösterilir.">
+              <Field
+                label={t("Kimlerin kartında")}
+                hint={t("Pozisyonun departmanına göre gösterilir.")}
+              >
                 {(p) => (
                   <Select value={draft.scope} onValueChange={(v) => set({ scope: v })}>
                     <SelectTrigger {...p}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value={ALL}>Tüm firma</SelectItem>
+                      <SelectItem value={ALL}>{t("Tüm firma")}</SelectItem>
                       {(org?.organizations ?? []).map((o) => (
                         <SelectItem key={o.id} value={`org:${o.id}`}>
                           {o.name}
@@ -324,7 +333,7 @@ export function CustomFieldsDialog({
                       ))}
                       {(org?.departments ?? []).map((d) => (
                         <SelectItem key={d.id} value={`dep:${d.id}`}>
-                          {d.name} departmanı
+                          {t("{name} departmanı", { name: d.name })}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -338,18 +347,18 @@ export function CustomFieldsDialog({
                   checked={draft.listable}
                   onCheckedChange={(c) => set({ listable: c === true })}
                 />
-                Personel listesinde sütun ve filtre olarak kullanılabilir
+                {t("Personel listesinde sütun ve filtre olarak kullanılabilir")}
               </label>
             )}
             <div className="flex justify-end gap-2">
               {editing && (
                 <Button type="button" variant="secondary" onClick={() => set(EMPTY)}>
-                  Vazgeç
+                  {t("Vazgeç")}
                 </Button>
               )}
               <Button type="submit" disabled={busy}>
                 {!editing && <Plus />}
-                {busy ? "Kaydediliyor…" : editing ? "Kaydet" : "Alan ekle"}
+                {busy ? t("Kaydediliyor…") : editing ? t("Kaydet") : t("Alan ekle")}
               </Button>
             </div>
           </form>
@@ -358,14 +367,14 @@ export function CustomFieldsDialog({
           icon={<Trash2 />}
           open={Boolean(removing)}
           onOpenChange={(o) => !o && setRemoving(undefined)}
-          title={`${removing?.label ?? ""} alanı silinsin mi?`}
+          title={t("{name} alanı silinsin mi?", { name: removing?.label ?? "" })}
           points={[
-            "Alan bütün personel kartlarından kaldırılır.",
-            "Kartlara girilmiş değerler de silinir.",
-            "Bu işlem geri alınamaz.",
+            t("Alan bütün personel kartlarından kaldırılır."),
+            t("Kartlara girilmiş değerler de silinir."),
+            t("Bu işlem geri alınamaz."),
           ]}
-          acknowledge="Değerlerin silineceğini anladım"
-          confirmLabel="Alanı sil"
+          acknowledge={t("Değerlerin silineceğini anladım")}
+          confirmLabel={t("Alanı sil")}
           busy={busy}
           onConfirm={remove}
         />

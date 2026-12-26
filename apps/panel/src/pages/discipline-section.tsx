@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Badge,
   Button,
@@ -54,7 +55,7 @@ export function DisciplineSection({
       .order("issued_on", { ascending: false })
       .then(({ data, error }) => {
         if (cancelled) return;
-        if (error) return toast.error("Disiplin kayıtları yüklenemedi");
+        if (error) return toast.error(t("Disiplin kayıtları yüklenemedi"));
         setRecords(data as DisciplineRecord[]);
       });
     return () => {
@@ -64,15 +65,15 @@ export function DisciplineSection({
 
   async function reveal(r: DisciplineRecord) {
     const { data, error } = await supabase.rpc("discipline_note", { p_id: r.id });
-    if (error) return toast.error("Açıklama açılamadı");
+    if (error) return toast.error(t("Açıklama açılamadı"));
     setNotes((n) => ({ ...n, [r.id]: (data as string | null) ?? "" }));
   }
 
   async function remove() {
     if (!removing) return;
     const { error } = await supabase.rpc("delete_discipline_record", { p_id: removing.id });
-    if (error) return toast.error("Silinemedi. Tekrar deneyin.");
-    toast.success("Disiplin kaydı silindi", { description: name });
+    if (error) return toast.error(t("Silinemedi. Tekrar deneyin."));
+    toast.success(t("Disiplin kaydı silindi"), { description: name });
     setRemoving(undefined);
     setTick((t) => t + 1);
   }
@@ -81,21 +82,23 @@ export function DisciplineSection({
 
   return (
     <Block
-      title="Disiplin kayıtları"
+      title={t("Disiplin kayıtları")}
       icon={OctagonAlert}
-      note="Tarih ve tür onay akışlarında kullanılır. Açıklama şifreli saklanır; her açılışı kaydedilir."
+      note={t(
+        "Tarih ve tür onay akışlarında kullanılır. Açıklama şifreli saklanır; her açılışı kaydedilir.",
+      )}
       action={
         <>
           <div className="flex items-center gap-2">
             {active > 0 && (
               <Badge tone="warning" dot>
-                {active} yürürlükte
+                {t("{count} yürürlükte", { count: active })}
               </Badge>
             )}
             {canEdit && (
               <Button size="sm" variant="secondary" onClick={() => setEditing("new")}>
                 <Plus />
-                Kayıt ekle
+                {t("Kayıt ekle")}
               </Button>
             )}
           </div>
@@ -104,9 +107,9 @@ export function DisciplineSection({
       bodyClassName={blockBodyClass}
     >
       {!records ? (
-        <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+        <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
       ) : records.length === 0 ? (
-        <p className="text-sm text-foreground-muted">Disiplin kaydı yok.</p>
+        <p className="text-sm text-foreground-muted">{t("Disiplin kaydı yok.")}</p>
       ) : (
         <div className="-mx-2.5 max-h-[min(26rem,50dvh)] overflow-y-auto">
           <Rows>
@@ -118,24 +121,25 @@ export function DisciplineSection({
                     <span className="flex min-w-0 flex-col text-sm">
                       <span className="font-medium">{label}</span>
                       <span className="text-[0.8125rem] text-foreground-muted">
-                        {fmt(r.issued_on)} · {r.ends_on ? `Bitiş ${fmt(r.ends_on)}` : "Bitiş yok"}
+                        {fmt(r.issued_on)} ·{" "}
+                        {r.ends_on ? t("Bitiş {date}", { date: fmt(r.ends_on) }) : t("Bitiş yok")}
                       </span>
                     </span>
                     <span className="flex items-center gap-1.5">
                       {inForce(r) ? (
-                        <Badge tone="warning">Yürürlükte</Badge>
+                        <Badge tone="warning">{t("Yürürlükte")}</Badge>
                       ) : (
-                        <Badge tone="neutral">Sona erdi</Badge>
+                        <Badge tone="neutral">{t("Sona erdi")}</Badge>
                       )}
                       {r.has_note && notes[r.id] === undefined && (
                         <Button
                           size="sm"
                           variant="ghost"
                           onClick={() => reveal(r)}
-                          aria-label={`${label} açıklamasını göster`}
+                          aria-label={t("{name} açıklamasını göster", { name: label })}
                         >
                           <Eye />
-                          Açıklama
+                          {t("Açıklama")}
                         </Button>
                       )}
                       {canEdit && (
@@ -143,7 +147,7 @@ export function DisciplineSection({
                           <Button
                             size="icon-sm"
                             variant="ghost"
-                            aria-label={`${label} kaydını düzenle`}
+                            aria-label={t("{name} kaydını düzenle", { name: label })}
                             onClick={() => setEditing(r)}
                           >
                             <Pencil />
@@ -151,7 +155,7 @@ export function DisciplineSection({
                           <Button
                             size="icon-sm"
                             variant="ghost"
-                            aria-label={`${label} kaydını sil`}
+                            aria-label={t("{name} kaydını sil", { name: label })}
                             onClick={() => setRemoving(r)}
                           >
                             <Trash2 />
@@ -166,7 +170,7 @@ export function DisciplineSection({
                         className="mt-0.5 size-3.5 shrink-0 text-foreground-muted"
                         aria-hidden
                       />
-                      {notes[r.id] || "Açıklama yok."}
+                      {notes[r.id] || t("Açıklama yok.")}
                     </p>
                   )}
                 </li>
@@ -191,14 +195,14 @@ export function DisciplineSection({
         icon={<Trash2 />}
         open={Boolean(removing)}
         onOpenChange={(o) => !o && setRemoving(undefined)}
-        title="Disiplin kaydı silinsin mi?"
+        title={t("Disiplin kaydı silinsin mi?")}
         description={`${name} · ${removing ? (DISCIPLINE_KINDS[removing.kind] ?? "") : ""}`}
         points={[
-          "Kayıt açıklamasıyla birlikte karttan silinir.",
-          "Bu kayda bakan akış kuralları onu artık saymaz.",
-          "Bu işlem geri alınamaz.",
+          t("Kayıt açıklamasıyla birlikte karttan silinir."),
+          t("Bu kayda bakan akış kuralları onu artık saymaz."),
+          t("Bu işlem geri alınamaz."),
         ]}
-        confirmLabel="Kaydı sil"
+        confirmLabel={t("Kaydı sil")}
         onConfirm={remove}
       />
     </Block>
@@ -228,7 +232,7 @@ function RecordDialog({
   useEffect(() => {
     if (!record?.has_note) return;
     supabase.rpc("discipline_note", { p_id: record.id }).then(({ data, error }) => {
-      if (error) return setErrors({ form: "Açıklama açılamadı; kayıt şimdi değiştirilemez." });
+      if (error) return setErrors({ form: t("Açıklama açılamadı; kayıt şimdi değiştirilemez.") });
       setNote((data as string | null) ?? "");
       setNoteReady(true);
     });
@@ -236,9 +240,9 @@ function RecordDialog({
 
   async function save() {
     const e: typeof errors = {};
-    if (!issued) e.issued = "Karar tarihini girin";
-    else if (issued > todayIso()) e.issued = "Bugünden sonra olamaz";
-    if (ends && issued && ends < issued) e.ends = "Karar tarihinden önce olamaz";
+    if (!issued) e.issued = t("Karar tarihini girin");
+    else if (issued > todayIso()) e.issued = t("Bugünden sonra olamaz");
+    if (ends && issued && ends < issued) e.ends = t("Karar tarihinden önce olamaz");
     if (e.issued || e.ends) return setErrors(e);
     setBusy(true);
     const { error } = await supabase.rpc("save_discipline_record", {
@@ -252,9 +256,9 @@ function RecordDialog({
     setBusy(false);
     if (error)
       return setErrors({
-        form: error.code === "P0001" ? error.message : "Kaydedilemedi. Tekrar deneyin.",
+        form: error.code === "P0001" ? error.message : t("Kaydedilemedi. Tekrar deneyin."),
       });
-    toast.success(record ? "Disiplin kaydı güncellendi" : "Disiplin kaydı eklendi");
+    toast.success(record ? t("Disiplin kaydı güncellendi") : t("Disiplin kaydı eklendi"));
     onSaved();
   }
 
@@ -262,11 +266,11 @@ function RecordDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         icon={OctagonAlert}
-        title={record ? "Disiplin kaydını düzenle" : "Disiplin kaydı ekle"}
+        title={record ? t("Disiplin kaydını düzenle") : t("Disiplin kaydı ekle")}
       >
         <form noValidate onSubmit={own(save)} className="flex flex-col gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Tür" className="sm:col-span-2">
+            <Field label={t("Tür")} className="sm:col-span-2">
               {(p) => (
                 <Select value={kind} onValueChange={setKind}>
                   <SelectTrigger {...p}>
@@ -282,7 +286,7 @@ function RecordDialog({
                 </Select>
               )}
             </Field>
-            <Field label="Karar tarihi" error={errors.issued}>
+            <Field label={t("Karar tarihi")} error={errors.issued}>
               {(p) => (
                 <Input
                   {...p}
@@ -292,20 +296,23 @@ function RecordDialog({
                 />
               )}
             </Field>
-            <Field label="Bitiş tarihi" hint="Boşsa süresiz" error={errors.ends}>
+            <Field label={t("Bitiş tarihi")} hint={t("Boşsa süresiz")} error={errors.ends}>
               {(p) => (
                 <Input {...p} type="date" value={ends} onChange={(e) => setEnds(e.target.value)} />
               )}
             </Field>
           </div>
-          <Field label="Açıklama" hint="Şifreli saklanır. Tutanak tarihi ve konusu yeterlidir.">
+          <Field
+            label={t("Açıklama")}
+            hint={t("Şifreli saklanır. Tutanak tarihi ve konusu yeterlidir.")}
+          >
             {(p) => (
               <Textarea
                 {...p}
                 rows={4}
                 maxLength={2000}
                 disabled={!noteReady}
-                placeholder={noteReady ? "" : "Açılıyor…"}
+                placeholder={noteReady ? "" : t("Açılıyor…")}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
               />
@@ -314,10 +321,10 @@ function RecordDialog({
           {errors.form && <p className="text-sm font-medium text-danger">{errors.form}</p>}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button type="submit" disabled={busy || !noteReady}>
-              {busy ? "Kaydediliyor…" : "Kaydet"}
+              {busy ? t("Kaydediliyor…") : t("Kaydet")}
             </Button>
           </div>
         </form>

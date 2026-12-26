@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 /** Days as people write them: "14", "0,5", "-2". Returns null when it is not a usable amount. */
 export function parseDays(text: string, allowZero = false): number | null {
   const n = Number(text.trim().replace(",", "."));
@@ -14,6 +15,10 @@ export function fmtDays(n: number): string {
 
 export function entryLabel(e: { kind: string; note: string | null }): string {
   const base =
-    e.kind === "opening" ? "Başlangıç bakiyesi" : e.kind === "used" ? "İzin kullanımı" : "Düzeltme";
+    e.kind === "opening"
+      ? t("Başlangıç bakiyesi")
+      : e.kind === "used"
+        ? t("İzin kullanımı")
+        : t("Düzeltme");
   return e.note ? `${base} · ${e.note}` : base;
 }
