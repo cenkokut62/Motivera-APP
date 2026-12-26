@@ -5598,4 +5598,19 @@ export default {
   "Bu süzgeçte kimse yok.": "Niemand in diesem Filter.",
   "Henüz yayınlanmış sürüm yok.": "Noch keine veröffentlichte Version.",
   "Metni gör": "Text ansehen",
+  "Otomatik hatırlat": "Automatisch erinnern",
+  "Onaylamayana 3 günde bir, en fazla 3 kez bildirim gider.":
+    "Wer nicht bestätigt hat, wird alle 3 Tage benachrichtigt, höchstens 3-mal.",
+  "Bekleyenlere hatırlat": "Ausstehende erinnern",
+  "{count} kişiye hatırlatma gönderildi": "Erinnerung an {count} Personen gesendet",
+  "Bu kişilere bugün zaten hatırlatıldı.": "Diese Personen wurden heute bereits erinnert.",
+  "Hatırlatma gönderilemedi. Tekrar deneyin.":
+    "Die Erinnerung konnte nicht gesendet werden. Versuchen Sie es erneut.",
+  "Hesabı yok": "Kein Konto",
+  Hatırlatıldı: "Erinnert",
+  "Gözden geçirme tarihi": "Prüfdatum",
+  "Bu tarihten 30 gün önce yönetmelik yetkililerine hatırlatma gider.":
+    "Die Richtlinienverantwortlichen werden 30 Tage vor diesem Datum erinnert.",
+  "Yönetmelik onayınız bekleniyor: {title}": "Bitte bestätigen Sie die Richtlinie: {title}",
+  "Yönetmeliği gözden geçirme zamanı: {title}": "Zeit, die Richtlinie zu überprüfen: {title}",
 } satisfies Catalog;

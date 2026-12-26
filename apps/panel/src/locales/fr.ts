@@ -5552,4 +5552,18 @@ export default {
   "Bu süzgeçte kimse yok.": "Personne dans ce filtre.",
   "Henüz yayınlanmış sürüm yok.": "Aucune version publiée pour l’instant.",
   "Metni gör": "Voir le texte",
+  "Otomatik hatırlat": "Rappeler automatiquement",
+  "Onaylamayana 3 günde bir, en fazla 3 kez bildirim gider.":
+    "Les personnes n’ayant pas confirmé sont averties tous les 3 jours, 3 fois au plus.",
+  "Bekleyenlere hatırlat": "Rappeler les personnes en attente",
+  "{count} kişiye hatırlatma gönderildi": "Rappel envoyé à {count} personnes",
+  "Bu kişilere bugün zaten hatırlatıldı.": "Ces personnes ont déjà reçu un rappel aujourd’hui.",
+  "Hatırlatma gönderilemedi. Tekrar deneyin.": "Le rappel n’a pas pu être envoyé. Réessayez.",
+  "Hesabı yok": "Pas de compte",
+  Hatırlatıldı: "Rappelé",
+  "Gözden geçirme tarihi": "Date de révision",
+  "Bu tarihten 30 gün önce yönetmelik yetkililerine hatırlatma gider.":
+    "Les responsables des règlements sont avertis 30 jours avant cette date.",
+  "Yönetmelik onayınız bekleniyor: {title}": "Veuillez confirmer le règlement : {title}",
+  "Yönetmeliği gözden geçirme zamanı: {title}": "Il est temps de réviser le règlement : {title}",
 } satisfies Catalog;

@@ -5505,4 +5505,19 @@ export default {
   "Bu süzgeçte kimse yok.": "No hay nadie en este filtro.",
   "Henüz yayınlanmış sürüm yok.": "Aún no hay versiones publicadas.",
   "Metni gör": "Ver texto",
+  "Otomatik hatırlat": "Recordar automáticamente",
+  "Onaylamayana 3 günde bir, en fazla 3 kez bildirim gider.":
+    "Quien no haya confirmado recibe un aviso cada 3 días, como máximo 3 veces.",
+  "Bekleyenlere hatırlat": "Recordar a los pendientes",
+  "{count} kişiye hatırlatma gönderildi": "Recordatorio enviado a {count} personas",
+  "Bu kişilere bugün zaten hatırlatıldı.": "Estas personas ya recibieron un recordatorio hoy.",
+  "Hatırlatma gönderilemedi. Tekrar deneyin.":
+    "No se pudo enviar el recordatorio. Inténtelo de nuevo.",
+  "Hesabı yok": "Sin cuenta",
+  Hatırlatıldı: "Recordado",
+  "Gözden geçirme tarihi": "Fecha de revisión",
+  "Bu tarihten 30 gün önce yönetmelik yetkililerine hatırlatma gider.":
+    "Los responsables de los reglamentos reciben un aviso 30 días antes de esta fecha.",
+  "Yönetmelik onayınız bekleniyor: {title}": "Confirme el reglamento: {title}",
+  "Yönetmeliği gözden geçirme zamanı: {title}": "Es hora de revisar el reglamento: {title}",
 } satisfies Catalog;

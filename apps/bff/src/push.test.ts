@@ -102,6 +102,15 @@ describe("push", () => {
       body: "Avans Yönetmeliği",
       data: { kind: "policy_published", policyId: "p-1" },
     });
+    await deliverPush(
+      { ...row, kind: "policy_reminder", flowName: "Avans Yönetmeliği", policyId: "p-1" },
+      { sendPush, dropToken: vi.fn() },
+    );
+    expect(sendPush.mock.calls[2]?.[0][0]).toMatchObject({
+      title: "Onayınızı bekleyen bir yönetmelik var",
+      body: "Avans Yönetmeliği",
+      data: { kind: "policy_reminder", policyId: "p-1" },
+    });
   });
 
   it("tells the app which task a comment push opens", async () => {

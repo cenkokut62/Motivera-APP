@@ -136,6 +136,8 @@ const TEXT: Record<string, (flow: string, d: TextData, s: S) => [string, string]
   ],
   document_ack: (t, _d, s) => [s("Okumanız gereken evrak"), t],
   policy_published: (t, _d, s) => [s("Yönetmelik yayınlandı"), t],
+  policy_reminder: (t, _d, s) => [s("Onayınızı bekleyen bir yönetmelik var"), t],
+  policy_review: (t, _d, s) => [s("Yönetmeliği gözden geçirme zamanı"), t],
   advance_reminder: (_f, _d, s) => [
     s("Seyahat avansı kapatılmayı bekliyor"),
     s("Ayrıntı uygulamada"),

@@ -317,7 +317,9 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Yeni görünüm ve "Tuvalde göster" canlı veride henüz denenmedi.
 
 ## Yönetmelikler sayfası (2026-12-26)
-- Sırada (ayrı PR, migration ister): tek tek, toplu ve otomatik onay hatırlatması; onay raporunda departman ve unvan; gözden geçirme tarihi ve hatırlatması.
+- Onay raporunda departmanlar ada göre gruplanır; iki organizasyondaki aynı adlı departmanlar tek oran gösterir.
+- Onay hatırlatmaları canlıda gerçek bildirim ve push ile henüz denenmedi (test firmasında denenecek). Hesabı olmayan çalışana hatırlatma gitmez; e-posta ya da SMS ile hatırlatma yok.
+- Mobil uygulamada `policy_reminder` ve `policy_review` bildirim metinleri mobil ekibe iletilecek.
 - İstenmedikçe yapılmayacak: ileri tarihli yayın, yönetmeliği belirli kişilere gösterme, eski sürümü taslak olarak geri getirme.
 - Yazım ekranı başlık, kalın ve madde düğmesi sunar; elle yazılan alıntı ya da ayraç okuma görünümünde düz satır olur.
 - Mobil uygulamanın `1.` numaralı maddeleri liste olarak göstermesi mobil ekibe iletilecek.

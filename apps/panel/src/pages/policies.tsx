@@ -29,6 +29,7 @@ import { own } from "./payroll-section";
 import {
   type AckRow,
   AckReport,
+  ReviewDate,
   PolicyBody,
   TextAside,
   type VersionEntry,
@@ -54,6 +55,8 @@ export interface Policy {
   template_key: string | null;
   employee_visible: boolean;
   require_ack: boolean;
+  ack_auto_remind: boolean;
+  review_date: string | null;
   draft?: PolicyVersion;
   published?: PolicyVersion;
 }
@@ -127,7 +130,7 @@ async function loadPolicies(tenantId: string, seesFlows: boolean): Promise<Polic
     supabase
       .from("policies")
       .select(
-        "id, name, template_key, employee_visible, require_ack, policy_versions(id, status, version, body, published_at, policy_parameters(id, code, label, topic, sentence, help, type, unit, options, option_labels, value, sort, policy_parameter_overrides(organization_id, value)))",
+        "id, name, template_key, employee_visible, require_ack, ack_auto_remind, review_date, policy_versions(id, status, version, body, published_at, policy_parameters(id, code, label, topic, sentence, help, type, unit, options, option_labels, value, sort, policy_parameter_overrides(organization_id, value)))",
       )
       .eq("tenant_id", tenantId)
       .in("policy_versions.status", ["draft", "published"])
@@ -156,7 +159,10 @@ async function loadPolicies(tenantId: string, seesFlows: boolean): Promise<Polic
       .sort((a, b) => a.sort - b.sort || a.code.localeCompare(b.code, "tr")),
   });
   type Row = Named &
-    Pick<Policy, "template_key" | "employee_visible" | "require_ack"> & {
+    Pick<
+      Policy,
+      "template_key" | "employee_visible" | "require_ack" | "ack_auto_remind" | "review_date"
+    > & {
       policy_versions: VersionRow[];
     };
   type TemplateRow = Omit<PolicyTemplate, "rules" | "topics"> & {
@@ -172,6 +178,8 @@ async function loadPolicies(tenantId: string, seesFlows: boolean): Promise<Polic
         template_key: x.template_key,
         employee_visible: x.employee_visible,
         require_ack: x.require_ack,
+        ack_auto_remind: x.ack_auto_remind,
+        review_date: x.review_date,
         draft: draft && toVersion(draft),
         published: published && toVersion(published),
       };
@@ -482,6 +490,13 @@ function PolicyPanel({
   }
 
   const text = useDraftText(policy.draft, !!data.sample, onChanged);
+  async function saveReview(review_date: string | null) {
+    if (data.sample) return;
+    const { error } = await supabase.from("policies").update({ review_date }).eq("id", policy.id);
+    if (error) return void toast.error(t("Kaydedilemedi. Tekrar deneyin."));
+    toast.success(t("Kaydedildi"), { description: policy.name });
+    onChanged();
+  }
   const diff =
     policy.draft && policy.published
       ? diffRules(policy.published.params, policy.draft.params)
@@ -635,14 +650,22 @@ function PolicyPanel({
             />
           </TabsContent>
           <TabsContent value="history" className="py-5">
-            <VersionHistory
-              key={policy.published?.id}
-              policyId={policy.id}
-              name={policy.name}
-              tenantId={panel.tenantId}
-              roles={new Map(data.roles.map((r) => [r.id, r.name]))}
-              sample={data.sample ? (data.sample.history[policy.id] ?? []) : undefined}
-            />
+            <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
+              <div className="min-w-0">
+                <VersionHistory
+                  key={policy.published?.id}
+                  policyId={policy.id}
+                  name={policy.name}
+                  tenantId={panel.tenantId}
+                  roles={new Map(data.roles.map((r) => [r.id, r.name]))}
+                  sample={data.sample ? (data.sample.history[policy.id] ?? []) : undefined}
+                />
+              </div>
+              <ReviewDate
+                value={policy.review_date}
+                onSave={canManage ? (date) => void saveReview(date) : undefined}
+              />
+            </div>
           </TabsContent>
           <TabsContent value="text" className="py-5">
             <PolicyText
@@ -728,7 +751,9 @@ function EmployeeAccess({
   const [local, setLocal] = useState(policy);
   const shown = sample ? local : policy;
 
-  async function set(change: Partial<Pick<Policy, "employee_visible" | "require_ack">>) {
+  async function set(
+    change: Partial<Pick<Policy, "employee_visible" | "require_ack" | "ack_auto_remind">>,
+  ) {
     if (sample) return setLocal({ ...local, ...change });
     setBusy(true);
     const { error } = await supabase.from("policies").update(change).eq("id", policy.id);
@@ -777,6 +802,9 @@ function EmployeeAccess({
           name={policy.name}
           version={policy.published.version ?? 0}
           sample={sample ? (sample.acks[policy.id] ?? []) : undefined}
+          auto={shown.ack_auto_remind}
+          busy={busy}
+          onAuto={(on) => void set({ ack_auto_remind: on })}
         />
       )}
     </div>

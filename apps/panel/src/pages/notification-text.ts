@@ -41,6 +41,8 @@ export type NotificationKind =
   | "request_withdrawn"
   | "congratulation"
   | "policy_published"
+  | "policy_reminder"
+  | "policy_review"
   | "task_assigned"
   | "task_reminder";
 
@@ -175,6 +177,16 @@ export function describe(n: Pick<Notification, "kind" | "data">): {
       return {
         title: t("Okumanız gereken evrak: {title}", { title: n.data.title ?? "" }),
         to: "evrak",
+      };
+    case "policy_reminder":
+      return {
+        title: t("Yönetmelik onayınız bekleniyor: {title}", { title: n.data.title ?? "" }),
+        to: "yonetmelikler",
+      };
+    case "policy_review":
+      return {
+        title: t("Yönetmeliği gözden geçirme zamanı: {title}", { title: n.data.title ?? "" }),
+        to: "yonetmelikler",
       };
     case "policy_published":
       return {
