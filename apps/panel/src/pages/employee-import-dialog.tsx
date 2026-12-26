@@ -253,7 +253,7 @@ export function EmployeeImportDialog({
 
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => (reset(), onClose())} disabled={busy}>
-              {finished ? t("Kapat") : t("Vazgeç")}
+              {finished ? t("Kapat", undefined, "close") : t("Vazgeç")}
             </Button>
             {sheet && (
               <Button
@@ -292,7 +292,7 @@ function RowList({
             className="grid grid-cols-[4.5rem_minmax(0,10rem)_1fr] gap-3 px-3 py-2 text-sm"
           >
             <span className="text-foreground-muted tabular-nums">
-              {t("Satır {line}", { line: r.line })}
+              {t("Satır {line}", { line: String(r.line) })}
             </span>
             <span className="truncate font-medium">{r.name}</span>
             <span className="text-danger">{r.reason}</span>

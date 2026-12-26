@@ -1893,7 +1893,6 @@ export default {
     "Une demande retirée ne peut pas être rouverte ; vous pouvez en envoyer une nouvelle.",
   "Talebi geri çek": "Retirer la demande",
   "Talep geri çekilemedi": "Impossible de retirer la demande",
-  "onaylayıcı bulunamadı": "aucun valideur trouvé",
   "Talebinizi onaylayacak kimse bulunamadı. Personel kartınıza bir yönetici atanması gerekir; İK'ya başvurun.":
     "Personne ne peut valider votre demande. Un responsable doit figurer sur votre fiche ; contactez les RH.",
   "Talebiniz gönderildi": "Votre demande est envoyée",
@@ -2010,4 +2009,12 @@ export default {
   "Devam etmek için firma sahibinizin aboneliği başlatması gerekir.":
     "Pour continuer, le propriétaire de l’entreprise doit souscrire.",
   "Paketleri görün": "Voir les offres",
+  Taslak: "Brouillon",
+  Zamanlandı: "Programmée",
+  Yayında: "Publiée",
+  Arşivde: "Archivée",
+  "Eski kullanıcı": "Ancien utilisateur",
+  "Kapat|close": "Fermer",
+  "Onay bekliyor|approval": "En attente de validation",
+  "Birim|currency": "Devise",
 } satisfies Catalog;

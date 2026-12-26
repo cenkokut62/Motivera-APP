@@ -222,7 +222,8 @@ export function parseSheet(
     rows.push({
       line: i + 2,
       name:
-        [form.first_name, form.last_name].filter(Boolean).join(" ") || t("Satır {x}", { x: i + 2 }),
+        [form.first_name, form.last_name].filter(Boolean).join(" ") ||
+        t("Satır {x}", { x: String(i + 2) }),
       form,
       errors,
       payload: cardPayload(form, data.org, visible),

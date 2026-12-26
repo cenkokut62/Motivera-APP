@@ -1904,7 +1904,6 @@ export default {
     "Ein zurückgezogener Antrag kann nicht wieder geöffnet werden; stellen Sie bei Bedarf einen neuen.",
   "Talebi geri çek": "Antrag zurückziehen",
   "Talep geri çekilemedi": "Antrag konnte nicht zurückgezogen werden",
-  "onaylayıcı bulunamadı": "keine genehmigende Person gefunden",
   "Talebinizi onaylayacak kimse bulunamadı. Personel kartınıza bir yönetici atanması gerekir; İK'ya başvurun.":
     "Für Ihren Antrag wurde niemand zur Genehmigung gefunden. In Ihrer Personalakte muss eine Führungskraft hinterlegt sein; wenden Sie sich an HR.",
   "Talebiniz gönderildi": "Ihr Antrag wurde gesendet",
@@ -2020,4 +2019,12 @@ export default {
   "Devam etmek için firma sahibinizin aboneliği başlatması gerekir.":
     "Zum Weitermachen muss die Firmeninhaberin oder der Firmeninhaber das Abonnement starten.",
   "Paketleri görün": "Pakete ansehen",
+  Taslak: "Entwurf",
+  Zamanlandı: "Geplant",
+  Yayında: "Veröffentlicht",
+  Arşivde: "Archiviert",
+  "Eski kullanıcı": "Ehemalige Person",
+  "Kapat|close": "Schließen",
+  "Onay bekliyor|approval": "Wartet auf Genehmigung",
+  "Birim|currency": "Währung",
 } satisfies Catalog;

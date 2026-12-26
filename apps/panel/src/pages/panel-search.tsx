@@ -123,7 +123,7 @@ async function loadAnnouncements(panel: PanelState, manage: boolean): Promise<Gl
     label: a.title,
     detail: [
       a.published_at && dateFmt.format(new Date(a.published_at)),
-      a.status && STATUS_LABEL[a.status],
+      a.status && t(STATUS_LABEL[a.status] ?? a.status),
     ]
       .filter(Boolean)
       .join(", "),

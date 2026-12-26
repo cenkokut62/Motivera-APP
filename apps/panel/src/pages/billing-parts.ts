@@ -1,3 +1,4 @@
+import { dateLocale } from "@motivera/ui/i18n";
 import { type CouponTerms, planFromRecord } from "@motivera/shared";
 import { bffPost, supabase } from "../lib/supabase";
 
@@ -12,7 +13,7 @@ export interface Coupon extends CouponTerms {
   until: string | null;
 }
 
-export const dateFmt = new Intl.DateTimeFormat("tr-TR", {
+export const dateFmt = new Intl.DateTimeFormat(dateLocale(), {
   day: "numeric",
   month: "long",
   year: "numeric",

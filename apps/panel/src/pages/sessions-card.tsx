@@ -87,7 +87,7 @@ export function SessionsCard() {
                 <Badge tone="success">{t("Bu cihaz")}</Badge>
               ) : (
                 <Button size="sm" variant="ghost" onClick={() => setEnding(s)}>
-                  {t("Kapat")}
+                  {t("Kapat", undefined, "close")}
                 </Button>
               )}
             </Row>

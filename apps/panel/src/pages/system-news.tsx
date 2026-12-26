@@ -119,7 +119,7 @@ export function SystemNewsStrip({ state }: { state: SystemNews }) {
         actions={
           <>
             <Button size="sm" variant="ghost" onClick={() => void state.read([n.id])}>
-              {t("Kapat")}
+              {t("Kapat", undefined, "close")}
             </Button>
             <Button size="sm" variant="secondary" onClick={() => state.show(true)}>
               {t("Tamamını oku")}

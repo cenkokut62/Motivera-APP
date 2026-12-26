@@ -169,7 +169,7 @@ export function ExpenseLinesInput({
                   />
                 )}
               </Field>
-              <Field label={t("Birim")}>
+              <Field label={t("Birim", undefined, "currency")}>
                 {(p) => (
                   <Choice
                     id={p.id}

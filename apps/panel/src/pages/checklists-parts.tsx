@@ -417,7 +417,7 @@ export function RunDialog({
         footer={
           <>
             <Button variant="ghost" onClick={() => onClose(changed)}>
-              {t("Kapat")}
+              {t("Kapat", undefined, "close")}
             </Button>
             {run.status === "open" && (
               <Button onClick={() => void close()} variant={allDone ? "primary" : "secondary"}>

@@ -1860,7 +1860,6 @@ export default {
     "A withdrawn request cannot be reopened; you can send a new one.",
   "Talebi geri çek": "Withdraw request",
   "Talep geri çekilemedi": "The request could not be withdrawn",
-  "onaylayıcı bulunamadı": "no approver found",
   "Talebinizi onaylayacak kimse bulunamadı. Personel kartınıza bir yönetici atanması gerekir; İK'ya başvurun.":
     "Nobody was found to approve your request. A manager must be assigned on your employee record; contact HR.",
   "Talebiniz gönderildi": "Your request was sent",
@@ -1975,4 +1974,12 @@ export default {
   "Devam etmek için firma sahibinizin aboneliği başlatması gerekir.":
     "To continue, your company owner must start the subscription.",
   "Paketleri görün": "See the plans",
+  Taslak: "Draft",
+  Zamanlandı: "Scheduled",
+  Yayında: "Published",
+  Arşivde: "Archived",
+  "Eski kullanıcı": "Former user",
+  "Kapat|close": "Close",
+  "Onay bekliyor|approval": "Awaiting approval",
+  "Birim|currency": "Currency",
 } satisfies Catalog;

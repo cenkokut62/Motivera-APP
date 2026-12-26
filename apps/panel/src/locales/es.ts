@@ -1867,7 +1867,6 @@ export default {
     "Una solicitud retirada no se reabre; puede enviar otra.",
   "Talebi geri çek": "Retirar solicitud",
   "Talep geri çekilemedi": "No se pudo retirar la solicitud",
-  "onaylayıcı bulunamadı": "no se encontró aprobador",
   "Talebinizi onaylayacak kimse bulunamadı. Personel kartınıza bir yönetici atanması gerekir; İK'ya başvurun.":
     "Nadie puede aprobar su solicitud. Hay que asignar un responsable en su ficha; contacte con RR. HH.",
   "Talebiniz gönderildi": "Su solicitud se envió",
@@ -1982,4 +1981,12 @@ export default {
   "Devam etmek için firma sahibinizin aboneliği başlatması gerekir.":
     "Para continuar, el propietario de la empresa debe activar la suscripción.",
   "Paketleri görün": "Ver los planes",
+  Taslak: "Borrador",
+  Zamanlandı: "Programado",
+  Yayında: "Publicado",
+  Arşivde: "Archivado",
+  "Eski kullanıcı": "Antiguo usuario",
+  "Kapat|close": "Cerrar",
+  "Onay bekliyor|approval": "Pendiente de aprobación",
+  "Birim|currency": "Moneda",
 } satisfies Catalog;

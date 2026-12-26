@@ -145,6 +145,12 @@ describe("translations", () => {
     expect(DONE.flatMap((f) => scan(f).logic.map((b) => `${f}: ${b}`))).toEqual([]);
   });
 
+  it("translated files write dates in the screen's language", () => {
+    const fixed =
+      /(DateTimeFormat|RelativeTimeFormat|toLocaleDateString|toLocaleTimeString)\(\s*"tr-TR"/;
+    expect(DONE.filter((f) => fixed.test(readFileSync(f, "utf8")))).toEqual([]);
+  });
+
   // Form messages live in the shared schemas and are translated where they are shown.
   it("form messages and sign-up options are translated", () => {
     const shared = ["auth", "signup", "tenant-slug"].flatMap(

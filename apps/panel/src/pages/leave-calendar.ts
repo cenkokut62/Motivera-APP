@@ -49,7 +49,9 @@ export function buildRows(rows: CalendarRow[], year: number, month: number): Per
       const mark: DayMark = r.pending
         ? {
             kind: "pending",
-            title: part ? t("Onay bekliyor · {part}", { part }) : t("Onay bekliyor"),
+            title: part
+              ? t("Onay bekliyor · {part}", { part })
+              : t("Onay bekliyor", undefined, "approval"),
           }
         : { kind: part ? "part" : "approved", title: part || t("İzinli") };
       const old = p.days[d - 1];

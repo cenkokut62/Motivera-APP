@@ -50,6 +50,8 @@ interface Exception {
   violations: { id: string; label: string; detail?: unknown }[];
   due_at: string;
 }
+/** The server\'s own wording, searched for and not shown. */
+const NO_APPROVER = "onaylayıcı bulunamadı"; // i18n-stored
 const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long", timeStyle: "short" });
 
 function TimelineDialog({ item, onClose }: { item: MyRequest; onClose: () => void }) {
@@ -393,7 +395,7 @@ function RequestDialog({
     // The database names the flow node here, which means nothing to the person asking.
     if (e)
       return setError(
-        e.message.includes(t("onaylayıcı bulunamadı"))
+        e.message.includes(NO_APPROVER)
           ? t(
               "Talebinizi onaylayacak kimse bulunamadı. Personel kartınıza bir yönetici atanması gerekir; İK'ya başvurun.",
             )
