@@ -1,3 +1,4 @@
+import { serverTexts } from "@motivera/shared";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
@@ -93,6 +94,11 @@ export function createApp(deps: AppDeps) {
   );
 
   app.get("/health", (c) => c.json({ ok: true }));
+  // The app calls the database itself, so it translates what the database says with this list.
+  app.get("/v1/messages/:lang", (c) => {
+    c.header("cache-control", "public, max-age=3600");
+    return c.json(serverTexts(c.req.param("lang")));
+  });
 
   // These answer before the per-path CORS; without the header a browser reads a network error.
   const refuse = (c: Context, error: string, status: 413 | 429) => {
