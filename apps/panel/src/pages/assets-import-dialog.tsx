@@ -1,3 +1,5 @@
+import { storedLocale } from "@motivera/ui/i18n";
+import { serverText } from "@motivera/shared";
 import { t } from "@motivera/ui/i18n";
 import {
   Alert,
@@ -109,10 +111,12 @@ export function ImportDialog({
       return onClose(true);
     }
     // "Satır 3: …" counts the rows that were sent; the person sees the row of the file.
-    const m = /^Satır (\d+): (.+)$/.exec(error.message);
+    const m = /^Satır (\d+): (.+)$/.exec(error.hint || error.message);
     const bad = m && ready[Number(m[1]) - 1];
     if (!bad) return setAlert(t("Kalemler eklenemedi. Tekrar deneyin."));
-    setRows((all) => all!.map((r) => (r === bad ? { ...r, error: m[2] } : r)));
+    setRows((all) =>
+      all!.map((r) => (r === bad ? { ...r, error: serverText(m[2]!, storedLocale()) } : r)),
+    );
     setAlert(
       t("Bir satır kabul edilmedi, hiçbir kalem eklenmedi. Kalanları eklemek için onaylayın."),
     );

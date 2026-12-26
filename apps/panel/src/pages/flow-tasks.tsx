@@ -137,7 +137,7 @@ function TaskDialog({
       if (e.code !== "22023")
         return setError(t("Kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin."));
       // Anything else (a bad answer, a next step that cannot open) keeps what was typed.
-      if (e.message !== TASK_CLOSED) return setError(e.message);
+      if ((e.hint || e.message) !== TASK_CLOSED) return setError(e.message);
       toast.error(e.message);
       return onDone();
     }

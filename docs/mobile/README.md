@@ -512,10 +512,12 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 - Panel aynı değeri okur. Mobil, girişten sonra okuyup uygular; kullanıcı mobilde değiştirirse yazar.
 - **Push** başlığı ve gövdesi sunucuda `user_profiles.locale` diline göre yazılır (akış, duyuru ve evrak adları firmanın yazdığı gibi kalır). `data` alanı değişmedi.
 - `notifications` satırlarının metnini istemci üretir, kendi dilinde yazar. `checklist_task` / `checklist_overdue` için `data.title` "3 görev", `checklist_comment` için "Yeni yorum" olarak Türkçe gelir: sayıyı alıp kendi dilinizde yazın.
-- Sunucudan gelen hata metinleri, SMS ve e-posta şimdilik Türkçedir; sonraki PR'larda bu bölüm güncellenir.
+- **Veritabanı hata metinleri** (`rpc` ve tablo hatalarının `message` alanı) Türkçe gelmeye devam eder; istemci çevirir. Liste: `GET https://api.motivera.app/v1/messages/{en|de|fr|es}` → `{ "<Türkçe metin>": "<çeviri>" }` (herkese açık, 1 saat önbelleklenebilir; `tr` ve bilinmeyen dil boş nesne döner). Anahtardaki her `%` sunucunun doldurduğu bir değerdir; çeviride aynı değerler sırayla `{1}`, `{2}` olarak geçer. Önce tam eşleşmeye, sonra en uzun sabit metinli kalıba bakın; yakalanan değeri de aynı listeden geçirin ("Satır 3: …"). Eşleşmeyen metni olduğu gibi gösterin. Metni karşılaştırmak için Türkçe özgün metni kullanın.
+- SMS ve e-posta şimdilik Türkçedir; sonraki PR'da bu bölüm güncellenir.
 
 ## Değişiklik günlüğü
 
+- **2026-12-26:** Yeni uç `GET /v1/messages/{lang}`: veritabanı hata metinlerinin çevirileri (yukarıdaki "Dil seçimi"). Geriye uyumlu.
 - **2026-12-26:** Push bildirimleri kişinin diline göre yazılır (yukarıdaki "Dil seçimi"). Alan ve uç değişmedi, geriye uyumlu.
 - **2026-12-26:** `user_profiles.locale` eklendi (yukarıdaki "Dil seçimi"). Yeni alan, geriye uyumlu; eski mobil sürümler etkilenmez.
 

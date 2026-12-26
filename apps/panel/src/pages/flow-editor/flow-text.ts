@@ -341,10 +341,13 @@ export function problemsOf(
 export function humanize(message: string, titles: Record<string, string>, form?: FormDef): string {
   const fields = Object.fromEntries((form?.fields ?? []).map((f) => [f.key, f.label]));
   return message
-    .replace(/"([^"]+)"/g, (all, id: string) => {
-      const name = titles[id] ?? fields[id];
-      return name ? `"${name}"` : all;
-    })
+    .replace(
+      /(["„«]\s?)([^"“„«»]+?)(\s?["“»])/g,
+      (all, open: string, id: string, close: string) => {
+        const name = titles[id] ?? fields[id];
+        return name ? `${open}${name}${close}` : all;
+      },
+    )
     .replace(
       /\bdüğüm(\p{L}*)/gu, // i18n-stored
       (_, end: string) => `adım${end.replace(/ü/g, "ı").replace(/e/g, "a")}`, // i18n-stored

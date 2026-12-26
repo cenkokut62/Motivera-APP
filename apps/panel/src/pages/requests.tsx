@@ -395,7 +395,7 @@ function RequestDialog({
     // The database names the flow node here, which means nothing to the person asking.
     if (e)
       return setError(
-        e.message.includes(NO_APPROVER)
+        (e.hint || e.message).includes(NO_APPROVER)
           ? t(
               "Talebinizi onaylayacak kimse bulunamadı. Personel kartınıza bir yönetici atanması gerekir; İK'ya başvurun.",
             )
