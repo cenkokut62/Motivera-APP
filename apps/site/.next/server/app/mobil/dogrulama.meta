@@ -2,11 +2,11 @@
   "headers": {
     "x-nextjs-stale-time": "300",
     "x-nextjs-prerender": "1",
-    "x-next-cache-tags": "_N_T_/layout,_N_T_/mobil/layout,_N_T_/mobil/dogrulama/layout,_N_T_/mobil/dogrulama/page,_N_T_/mobil/dogrulama"
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/(mobil)/layout,_N_T_/(mobil)/mobil/layout,_N_T_/(mobil)/mobil/dogrulama/layout,_N_T_/(mobil)/mobil/dogrulama/page,_N_T_/mobil/dogrulama"
   },
   "segmentPaths": [
     "/_tree",
-    "/mobil/dogrulama/__PAGE__"
+    "/!KG1vYmlsKQ/mobil/dogrulama/__PAGE__"
   ],
   "prefetchHints": {
     "hints": 64,
@@ -18,8 +18,13 @@
             "hints": 96,
             "slots": {
               "children": {
-                "hints": 160,
-                "slots": null
+                "hints": 96,
+                "slots": {
+                  "children": {
+                    "hints": 160,
+                    "slots": null
+                  }
+                }
               }
             }
           }
@@ -28,10 +33,10 @@
     }
   },
   "routeCache": {
-    "key": "/route-cache/APP_PAGE/7a177ed6593b8f1abba4c46c095a308a9d59616b75241a73aaa42d1eee0d97fa/$/mobil/dogrulama",
+    "key": "/route-cache/APP_PAGE/c0e12e656354823843b12bedde64c7934fc3e6db63017c25b2521f4be050a999/$/mobil/dogrulama",
     "owner": {
       "kind": "APP_PAGE",
-      "sourceRoute": "/mobil/dogrulama/page"
+      "sourceRoute": "/(mobil)/mobil/dogrulama/page"
     },
     "isFallback": false
   }

@@ -1,0 +1,80 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/02cx33pvesmmn.js"
+3:I[37982,["$2"],"default"]
+4:I[70026,["$2"],"default"]
+d:"/_next/static/chunks/0zi0cqlx2sjtn.js"
+e:"/_next/static/chunks/0c0f-o_9eorj9.js"
+f:"/_next/static/chunks/1b5bd92vlbjqs.js"
+10:I[24815,["$d","$e","$f"],"default"]
+18:"ViewportBoundary"
+19:I[59869,["$2"],"$18"]
+1a:"MetadataBoundary"
+1b:I[59869,["$2"],"$1a"]
+1c:"$Sreact.suspense"
+1d:I[15540,["$2"],"IconMark"]
+:HL["/_next/static/chunks/1-00cbhlgjybd.css","style"]
+6:X
+6:C
+7:X
+11:T100b,<p>Cette page explique la livraison, la résiliation et les remboursements de l'abonnement Motivera. Toutes les conditions d'achat figurent dans le <a href="/mesafeli-satis-sozlesmesi">contrat de vente à distance</a>.</p>
+<h2>1. Livraison</h2>
+<p>1.1. Motivera est un logiciel cloud : ni colis, ni adresse, ni frais de livraison.</p>
+<p>1.2. <strong>L'essai gratuit</strong> commence après l'inscription et la vérification de l'e-mail. L'adresse du panneau, propre à votre entreprise, est utilisable aussitôt.</p>
+<p>1.3. <strong>L'abonnement payant</strong> est activé après validation du paiement, en général en quelques minutes. Polar envoie confirmation et facture à votre e-mail de facturation.</p>
+<p>1.4. Si vous avez payé mais que l'abonnement n'apparaît pas, écrivez le nom de l'entreprise et l'e-mail de commande à <a href="mailto:hello@motivera.app">hello@motivera.app</a>. N'envoyez pas de numéro de carte.</p>
+<h2>2. Essai gratuit</h2>
+<p>Les nouvelles entreprises essaient 14 jours gratuitement, sans carte ni débit automatique. Sans offre payante, le compte est verrouillé ; la procédure est décrite dans <a href="/kullanim-kosullari">Conditions d'utilisation</a>, article 5.5.</p>
+<h2>3. Résiliation de l'abonnement</h2>
+<p>3.1. Le propriétaire peut résilier à tout moment via le lien de gestion de la page <strong>Abonnement</strong>. Sans accès au panneau, écrivez à <a href="mailto:hello@motivera.app">hello@motivera.app</a> ou <a href="mailto:support@polar.sh">support@polar.sh</a>.</p>
+<p>3.2. La résiliation prend effet à la fin de la période payée. Vous gardez toutes les fonctions jusque-là, sans nouveau débit.</p>
+<p>3.3. Pour éviter le renouvellement, résiliez avant la date indiquée sur la page Abonnement.</p>
+<p>3.4. Désinstaller l'application ou ne plus se connecter ne résilie pas l'abonnement.</p>
+<p>3.5. À la fin, le compte reste verrouillé 30 jours. Nous conseillons de télécharger une copie pendant ce délai depuis la page <strong>Copie des données</strong>.</p>
+<h2>4. Remboursement</h2>
+<p>4.1. Le service visant des entreprises et offrant un essai, les sommes payées <strong>ne sont en principe pas remboursées</strong>. Aucun remboursement des jours restants en cas de résiliation en cours de période.</p>
+<p>4.2. Si le service n'a pu être utilisé à cause d'un défaut grave imputable à Motivera, tout ou partie de la période peut être remboursé sur demande.</p>
+<p>4.3. Les paiements erronés, comme un double débit, sont examinés et le trop-perçu confirmé remboursé.</p>
+<p>4.4. Une baisse d'effectif en cours de période ne donne ni remboursement ni avoir. Vous pouvez réduire le nombre dans le panneau ; effet au renouvellement.</p>
+<p>4.5. Les droits légaux au remboursement sont réservés.</p>
+<h2>5. Comment demander un remboursement ?</h2>
+<p><a href="mailto:hello@motivera.app">hello@motivera.app</a> est l'adresse des demandes. Indiquez :</p>
+<ul>
+<li>Nom de l'entreprise et adresse du panneau</li>
+<li>E-mail de facturation et n° de commande ou de facture</li>
+<li>Date du paiement et motif</li>
+</ul>
+<p>Polar encaissant, le remboursement passe par Polar sur le moyen utilisé. Le délai dépend de votre banque.</p>
+<h2>6. Rétractation pour les consommateurs</h2>
+<p>6.1. L'acheteur agissant à des fins non professionnelles peut se rétracter sous 14 jours sans motif. Les exceptions de l'article 15 du règlement sur les contrats à distance sont réservées.</p>
+<p>6.2. À réception d'une notification valable, la somme est remboursée sous 14 jours au plus, par un moyen correspondant, sans frais et en une fois.</p>
+<p>6.3. Vous pouvez utiliser le texte ci-dessous, sans obligation :</p>
+<blockquote>
+<p>J'exerce mon droit de rétractation pour mon abonnement Motivera.
+Date de commande :
+N° de commande ou de facture :
+E-mail de facturation :
+Nom et adresse :
+Date :</p>
+</blockquote>
+<h2>7. Litiges</h2>
+<p>Écrivez-nous d'abord : <a href="mailto:hello@motivera.app">hello@motivera.app</a>. Les litiges non résolus relèvent de l'article 15 du contrat de vente à distance.</p>
+c:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[[false,["$","$L10",null,{"lang":"fr","id":"y/teslimat-iade","legal":{"title":"conditions de livraison et de remboursement","version":"2.1","updated":"25 décembre 2026","html":"$11","local":true}}]],["$L12","$L13","$L14","$L15"],"$L16"]}],"p":"$@17","v":null,"s":"$7"}}]]
+a:[["children",{"s":{"n":"path","t":"oc","k":"fr/livraison-remboursement","s":["mobil"]},"h":131184,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/1-00cbhlgjybd.css","precedence":"next"}]],["$","html",null,{"lang":"fr","suppressHydrationWarning":true,"children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"document.documentElement.classList.toggle(\"dark\",(localStorage.getItem(\"motivera-theme\")||(matchMedia(\"(prefers-color-scheme: dark)\").matches?\"dark\":\"light\"))===\"dark\")"}}]}],["$","body",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]}]]}]]}],"p":"$@b","v":null,"s":"$7"},"c":"$Qc"}]]
+8:[["children",{"s":"(site)","h":262256,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:style","children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:1:props:style","children":404}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:2:props:style","children":["$","h2",null,{"style":"$0:t:t:d:r:props:children:1:props:notFound:0:1:props:children:props:children:2:props:children:props:style","children":"This page could not be found."}]}]]}]}]],[]]}]]}],"p":"$@9","v":"$6","s":"$7"},"c":"$Qa"}]]
+0:{"t":{"t":{"s":"","h":262224,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]]}],"p":"$@5","v":"$6","s":"$7"},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L19",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L1b",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1c",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Livraison et remboursement | Motivera"}],["$","meta","1",{"name":"description","content":"Personnel, demandes et validations dans un panneau et sur mobile."}],["$","link","2",{"rel":"canonical","href":"https://motivera.app/fr/livraison-remboursement"}],["$","link","3",{"rel":"alternate","hrefLang":"tr","href":"https://motivera.app/teslimat-iade"}],["$","link","4",{"rel":"alternate","hrefLang":"en","href":"https://motivera.app/en/delivery-and-refunds"}],["$","link","5",{"rel":"alternate","hrefLang":"de","href":"https://motivera.app/de/lieferung-erstattung"}],["$","link","6",{"rel":"alternate","hrefLang":"fr","href":"https://motivera.app/fr/livraison-remboursement"}],["$","link","7",{"rel":"alternate","hrefLang":"es","href":"https://motivera.app/es/entrega-y-reembolsos"}],["$","meta","8",{"name":"google-site-verification","content":"hUCJPcw0e8XleIGrCMYm5VY0fpAQvDK2ZxAsIewNlnM"}],["$","meta","9",{"property":"og:title","content":"Livraison et remboursement | Motivera"}],["$","meta","10",{"property":"og:description","content":"Personnel, demandes et validations dans un panneau et sur mobile."}],["$","meta","11",{"property":"og:url","content":"https://motivera.app/fr/livraison-remboursement"}],["$","meta","12",{"property":"og:site_name","content":"Motivera"}],["$","meta","13",{"property":"og:type","content":"website"}],["$","meta","14",{"name":"twitter:card","content":"summary"}],["$","meta","15",{"name":"twitter:title","content":"Livraison et remboursement | Motivera"}],["$","meta","16",{"name":"twitter:description","content":"Personnel, demandes et validations dans un panneau et sur mobile."}],["$","link","17",{"rel":"icon","href":"/assets/motivera-emblem.svg"}],["$","$L1d","18",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1e","v":null,"s":"$7"}},"u":"$@1f","b":"tV6gHXT6t-oY6RHqD4wm3"}
+20:I[59869,["$2"],"OutletBoundary"]
+:HL["/_next/static/chunks/2gg1zegyg1shl.css","style"]
+12:["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/2gg1zegyg1shl.css","precedence":"next"}]
+13:["$","script","script-0",{"src":"/_next/static/chunks/0zi0cqlx2sjtn.js","async":true}]
+14:["$","script","script-1",{"src":"/_next/static/chunks/0c0f-o_9eorj9.js","async":true}]
+15:["$","script","script-2",{"src":"/_next/static/chunks/1b5bd92vlbjqs.js","async":true}]
+16:["$","$L20",null,{"children":["$","$1c",null,{"name":"Next.MetadataOutlet","children":"$@21"}]}]
+7:300
+21:null
+1f:true
+7:C
+b:"$undefined"
+9:"$undefined"
+5:"$undefined"
+1e:"$undefined"
+17:"$undefined"

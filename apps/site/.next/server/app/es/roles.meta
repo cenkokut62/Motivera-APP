@@ -1,0 +1,38 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/(site)/layout,_N_T_/(site)/[[...path]]/layout,_N_T_/(site)/[[...path]]/page,_N_T_/es/roles"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/!KHNpdGUp/$oc$path/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/b836405626d19f7a968876acf4d985758aedd9bc6afedcfd15cff1577993e0f1/$/es/roles",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/(site)/[[...path]]/page"
+    },
+    "isFallback": false
+  }
+}

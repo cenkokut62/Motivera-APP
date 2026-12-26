@@ -2,11 +2,11 @@
   "headers": {
     "x-nextjs-stale-time": "300",
     "x-nextjs-prerender": "1",
-    "x-next-cache-tags": "_N_T_/layout,_N_T_/mesafeli-satis-sozlesmesi/layout,_N_T_/mesafeli-satis-sozlesmesi/page,_N_T_/mesafeli-satis-sozlesmesi"
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/(site)/layout,_N_T_/(site)/[[...path]]/layout,_N_T_/(site)/[[...path]]/page,_N_T_/mesafeli-satis-sozlesmesi"
   },
   "segmentPaths": [
     "/_tree",
-    "/mesafeli-satis-sozlesmesi/__PAGE__"
+    "/!KHNpdGUp/$oc$path/__PAGE__"
   ],
   "prefetchHints": {
     "hints": 64,
@@ -15,18 +15,23 @@
         "hints": 96,
         "slots": {
           "children": {
-            "hints": 160,
-            "slots": null
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
           }
         }
       }
     }
   },
   "routeCache": {
-    "key": "/route-cache/APP_PAGE/714f8d947955a4303a479a9bf267ec1e15c3ac0da56980462f55f6f39aa3ae34/$/mesafeli-satis-sozlesmesi",
+    "key": "/route-cache/APP_PAGE/b836405626d19f7a968876acf4d985758aedd9bc6afedcfd15cff1577993e0f1/$/mesafeli-satis-sozlesmesi",
     "owner": {
       "kind": "APP_PAGE",
-      "sourceRoute": "/mesafeli-satis-sozlesmesi/page"
+      "sourceRoute": "/(site)/[[...path]]/page"
     },
     "isFallback": false
   }

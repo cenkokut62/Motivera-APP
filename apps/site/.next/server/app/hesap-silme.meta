@@ -2,11 +2,11 @@
   "headers": {
     "x-nextjs-stale-time": "300",
     "x-nextjs-prerender": "1",
-    "x-next-cache-tags": "_N_T_/layout,_N_T_/hesap-silme/layout,_N_T_/hesap-silme/page,_N_T_/hesap-silme"
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/(site)/layout,_N_T_/(site)/[[...path]]/layout,_N_T_/(site)/[[...path]]/page,_N_T_/hesap-silme"
   },
   "segmentPaths": [
     "/_tree",
-    "/hesap-silme/__PAGE__"
+    "/!KHNpdGUp/$oc$path/__PAGE__"
   ],
   "prefetchHints": {
     "hints": 64,
@@ -15,18 +15,23 @@
         "hints": 96,
         "slots": {
           "children": {
-            "hints": 160,
-            "slots": null
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
           }
         }
       }
     }
   },
   "routeCache": {
-    "key": "/route-cache/APP_PAGE/fc5f3a6e91442d6a0faef7d311a355709e8004de3592979b0c99bda574f5da46/$/hesap-silme",
+    "key": "/route-cache/APP_PAGE/b836405626d19f7a968876acf4d985758aedd9bc6afedcfd15cff1577993e0f1/$/hesap-silme",
     "owner": {
       "kind": "APP_PAGE",
-      "sourceRoute": "/hesap-silme/page"
+      "sourceRoute": "/(site)/[[...path]]/page"
     },
     "isFallback": false
   }

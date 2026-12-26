@@ -64,14 +64,17 @@
     "afterFiles": [],
     "fallback": []
   },
-  "dynamicRoutes": [],
-  "staticRoutes": [
+  "dynamicRoutes": [
     {
-      "page": "/",
-      "regex": "^/(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/(?:/)?$"
-    },
+      "page": "/[[...path]]",
+      "regex": "^(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPpath": "nxtPpath"
+      },
+      "namedRegex": "^(?:/(?<nxtPpath>.+?))?(?:/)?$"
+    }
+  ],
+  "staticRoutes": [
     {
       "page": "/_global-error",
       "regex": "^/_global\\-error(?:/)?$",
@@ -85,70 +88,10 @@
       "namedRegex": "^/_not\\-found(?:/)?$"
     },
     {
-      "page": "/cerez-politikasi",
-      "regex": "^/cerez\\-politikasi(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/cerez\\-politikasi(?:/)?$"
-    },
-    {
-      "page": "/gizlilik-politikasi",
-      "regex": "^/gizlilik\\-politikasi(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/gizlilik\\-politikasi(?:/)?$"
-    },
-    {
-      "page": "/guven-merkezi",
-      "regex": "^/guven\\-merkezi(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/guven\\-merkezi(?:/)?$"
-    },
-    {
-      "page": "/guvenlik",
-      "regex": "^/guvenlik(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/guvenlik(?:/)?$"
-    },
-    {
-      "page": "/hesap-silme",
-      "regex": "^/hesap\\-silme(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/hesap\\-silme(?:/)?$"
-    },
-    {
       "page": "/icon.svg",
       "regex": "^/icon\\.svg(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/icon\\.svg(?:/)?$"
-    },
-    {
-      "page": "/iletisim",
-      "regex": "^/iletisim(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/iletisim(?:/)?$"
-    },
-    {
-      "page": "/islem-rehberi",
-      "regex": "^/islem\\-rehberi(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/islem\\-rehberi(?:/)?$"
-    },
-    {
-      "page": "/kullanim-kosullari",
-      "regex": "^/kullanim\\-kosullari(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/kullanim\\-kosullari(?:/)?$"
-    },
-    {
-      "page": "/kvkk-aydinlatma",
-      "regex": "^/kvkk\\-aydinlatma(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/kvkk\\-aydinlatma(?:/)?$"
-    },
-    {
-      "page": "/mesafeli-satis-sozlesmesi",
-      "regex": "^/mesafeli\\-satis\\-sozlesmesi(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/mesafeli\\-satis\\-sozlesmesi(?:/)?$"
     },
     {
       "page": "/mobil/dogrulama",
@@ -167,18 +110,6 @@
       "regex": "^/sitemap\\.xml(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/sitemap\\.xml(?:/)?$"
-    },
-    {
-      "page": "/teslimat-iade",
-      "regex": "^/teslimat\\-iade(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/teslimat\\-iade(?:/)?$"
-    },
-    {
-      "page": "/veri-isleme-sozlesmesi",
-      "regex": "^/veri\\-isleme\\-sozlesmesi(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/veri\\-isleme\\-sozlesmesi(?:/)?$"
     }
   ],
   "dataRoutes": [],

@@ -1,21 +1,9 @@
 {
+  "/(mobil)/mobil/dogrulama/page": "app/(mobil)/mobil/dogrulama/page.js",
+  "/(site)/[[...path]]/page": "app/(site)/[[...path]]/page.js",
   "/_global-error/page": "app/_global-error/page.js",
   "/_not-found/page": "app/_not-found/page.js",
-  "/cerez-politikasi/page": "app/cerez-politikasi/page.js",
-  "/gizlilik-politikasi/page": "app/gizlilik-politikasi/page.js",
-  "/guven-merkezi/page": "app/guven-merkezi/page.js",
-  "/guvenlik/page": "app/guvenlik/page.js",
-  "/hesap-silme/page": "app/hesap-silme/page.js",
   "/icon.svg/route": "app/icon.svg/route.js",
-  "/iletisim/page": "app/iletisim/page.js",
-  "/islem-rehberi/page": "app/islem-rehberi/page.js",
-  "/kullanim-kosullari/page": "app/kullanim-kosullari/page.js",
-  "/kvkk-aydinlatma/page": "app/kvkk-aydinlatma/page.js",
-  "/mesafeli-satis-sozlesmesi/page": "app/mesafeli-satis-sozlesmesi/page.js",
-  "/mobil/dogrulama/page": "app/mobil/dogrulama/page.js",
-  "/page": "app/page.js",
   "/robots.txt/route": "app/robots.txt/route.js",
-  "/sitemap.xml/route": "app/sitemap.xml/route.js",
-  "/teslimat-iade/page": "app/teslimat-iade/page.js",
-  "/veri-isleme-sozlesmesi/page": "app/veri-isleme-sozlesmesi/page.js"
+  "/sitemap.xml/route": "app/sitemap.xml/route.js"
 }

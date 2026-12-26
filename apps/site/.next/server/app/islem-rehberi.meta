@@ -2,11 +2,11 @@
   "headers": {
     "x-nextjs-stale-time": "300",
     "x-nextjs-prerender": "1",
-    "x-next-cache-tags": "_N_T_/layout,_N_T_/islem-rehberi/layout,_N_T_/islem-rehberi/page,_N_T_/islem-rehberi"
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/(site)/layout,_N_T_/(site)/[[...path]]/layout,_N_T_/(site)/[[...path]]/page,_N_T_/islem-rehberi"
   },
   "segmentPaths": [
     "/_tree",
-    "/islem-rehberi/__PAGE__"
+    "/!KHNpdGUp/$oc$path/__PAGE__"
   ],
   "prefetchHints": {
     "hints": 64,
@@ -15,18 +15,23 @@
         "hints": 96,
         "slots": {
           "children": {
-            "hints": 160,
-            "slots": null
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
           }
         }
       }
     }
   },
   "routeCache": {
-    "key": "/route-cache/APP_PAGE/3667944f414ebe9872f2e9bd6824192c16a4552a3ef8445b120ec13335663645/$/islem-rehberi",
+    "key": "/route-cache/APP_PAGE/b836405626d19f7a968876acf4d985758aedd9bc6afedcfd15cff1577993e0f1/$/islem-rehberi",
     "owner": {
       "kind": "APP_PAGE",
-      "sourceRoute": "/islem-rehberi/page"
+      "sourceRoute": "/(site)/[[...path]]/page"
     },
     "isFallback": false
   }
