@@ -699,7 +699,8 @@ test("policy confirmations: only people who can be reminded are sent", async ({ 
     rpc: {
       my_permissions: ["panel.access", "policies.view", "policies.manage"],
       policy_ack_report: [
-        person("e1", "Ayşe Demir"),
+        person("e1", "Ayşe Demir", { department: "Satış" }),
+        person("e5", "Burak Şahin"),
         person("e2", "Mehmet Yıldız", { has_account: false }),
         person("e3", "Elif Kaya", { reminded_at: new Date().toISOString() }),
         person("e4", "Can Öztürk", { acked_at: "2026-12-11T08:00:00Z" }),
@@ -712,6 +713,7 @@ test("policy confirmations: only people who can be reminded are sent", async ({ 
   await page.goto("/ornek-tekstil/yonetmelikler");
   await page.getByRole("tab", { name: "Çalışanlar" }).click();
   await expect(page.getByText("Hesabı yok")).toBeVisible();
+  await page.getByRole("button", { name: /^Satış/ }).click();
   await page.getByRole("button", { name: "Bekleyenlere hatırlat" }).click();
   await expect(page.getByText("1 kişiye hatırlatma gönderildi")).toBeVisible();
   expect(calls.remind_policy).toEqual([{ p_policy_id: "pol1", p_employee_ids: ["e1"] }]);
@@ -720,6 +722,7 @@ test("policy confirmations: only people who can be reminded are sent", async ({ 
   await page.getByRole("tab", { name: "Geçmiş" }).click();
   const date = page.getByLabel("Gözden geçirme tarihi");
   await date.fill("2027-06-10");
-  await date.blur();
+  // Straight to another tab: the field must not lose what was typed.
+  await page.getByRole("tab", { name: /Kurallar/ }).click();
   await expect.poll(() => calls["PATCH policies"]?.at(-1)).toEqual({ review_date: "2027-06-10" });
 });
