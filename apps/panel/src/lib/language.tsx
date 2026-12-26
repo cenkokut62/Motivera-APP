@@ -1,5 +1,5 @@
-import { LanguageSelect } from "@motivera/ui";
-import { type Locale, isLocale, storeLocale, storedLocale } from "@motivera/ui/i18n";
+import { LanguageSelect, toast } from "@motivera/ui";
+import { type Locale, isLocale, storeLocale, storedLocale, t } from "@motivera/ui/i18n";
 import { supabase } from "./supabase";
 
 // shortcut: off in production until every panel module is translated, or customers see half-Turkish screens.
@@ -12,7 +12,10 @@ function apply(locale: Locale) {
 }
 
 async function choose(locale: Locale, userId?: string) {
-  if (userId) await supabase.from("user_profiles").update({ locale }).eq("user_id", userId);
+  if (userId) {
+    const { error } = await supabase.from("user_profiles").update({ locale }).eq("user_id", userId);
+    if (error) return toast.error(t("Dil kaydedilemedi, tekrar deneyin"));
+  }
   apply(locale);
 }
 

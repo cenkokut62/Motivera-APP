@@ -47,7 +47,11 @@ export function t(key: string, vars?: Record<string, string | number>, context?:
       ? hit
       : (hit?.[new Intl.PluralRules(current).select(Number(vars?.count))] ?? hit?.other ?? key);
   return vars
-    ? text.replace(/\{(\w+)\}/g, (m, name: string) => (name in vars ? String(vars[name]) : m))
+    ? text.replace(/\{(\w+)\}/g, (m, name: string) => {
+        const v = vars[name];
+        // Numbers are written the Turkish way in every language, like money.
+        return v === undefined ? m : typeof v === "number" ? v.toLocaleString("tr-TR") : v;
+      })
     : text;
 }
 

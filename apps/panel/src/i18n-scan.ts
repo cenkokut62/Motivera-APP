@@ -12,6 +12,25 @@ const LETTERS = /\p{L}{2}/u;
 /** A sentence or a label: "Kaydet", "Devam et". Catches words without a Turkish letter. */
 const WORDY = /^[A-ZÇĞİÖŞÜ][a-zçğıöşü]+([ .…?!,:]|$)/;
 
+function isCompared(node: ts.Node) {
+  const p = node.parent;
+  return (
+    ts.isCaseClause(p) || (ts.isBinaryExpression(p) && /^[!=]==?$/.test(p.operatorToken.getText()))
+  );
+}
+
+/** Written straight into the page: `{a && `…`}` between tags. */
+function isShown(node: ts.Node) {
+  let p: ts.Node = node.parent;
+  while (
+    ts.isBinaryExpression(p) ||
+    ts.isConditionalExpression(p) ||
+    ts.isParenthesizedExpression(p)
+  )
+    p = p.parent;
+  return ts.isJsxExpression(p) && !ts.isJsxAttribute(p.parent);
+}
+
 /** Module names, types, comparisons and keys: strings no person reads. */
 function isCode(node: ts.Node) {
   const p = node.parent;
@@ -38,6 +57,8 @@ export function scan(file: string) {
   );
   const keys: string[] = [];
   const bare: string[] = [];
+  /** Turkish text the code compares against: translating its source would silently break the branch. */
+  const logic: string[] = [];
   const visit = (node: ts.Node) => {
     if (ts.isCallExpression(node) && /^(t|msg|rich)$/.test(node.expression.getText())) {
       const [first, , context] = node.arguments;
@@ -49,6 +70,8 @@ export function scan(file: string) {
             : first.text,
         );
       // The key and context are accounted for; variables may still hold bare text.
+      // `t(x ? "A" : "B")` records no key, so it must show up as bare text.
+      if (first && !ts.isStringLiteralLike(first)) visit(first);
       for (const a of node.arguments.slice(1, 2)) visit(a);
       return;
     }
@@ -63,14 +86,18 @@ export function scan(file: string) {
         ts.isJsxAttribute(parent) || ts.isPropertyAssignment(parent)
           ? parent.name.getText().replace(/["']/g, "")
           : "";
+      if (isCompared(node) && TURKISH.test(text)) logic.push(text);
       if (
         !isCode(node) &&
-        (TURKISH.test(text) || WORDY.test(text) || (SPOKEN.has(name) && LETTERS.test(text)))
+        (TURKISH.test(text) ||
+          WORDY.test(text) ||
+          (SPOKEN.has(name) && LETTERS.test(text)) ||
+          (isShown(node) && LETTERS.test(text)))
       )
         bare.push(text);
     }
     ts.forEachChild(node, visit);
   };
   visit(source);
-  return { keys, bare };
+  return { keys, bare, logic };
 }

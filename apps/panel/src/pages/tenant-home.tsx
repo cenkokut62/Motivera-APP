@@ -91,13 +91,13 @@ const NAV: NavEntry[] = [
   { to: "", label: t("Genel bakış"), icon: <LayoutDashboard /> },
   {
     to: "talepler",
-    label: FEATURE_PAGES.talepler.label,
+    label: t(FEATURE_PAGES.talepler.label),
     icon: <MODULE_ICONS.talepler />,
     group: t("İşlerim"),
   },
   {
     to: "onaylar",
-    label: FEATURE_PAGES.onaylar.label,
+    label: t(FEATURE_PAGES.onaylar.label),
     icon: <MODULE_ICONS.onaylar />,
     group: t("İşlerim"),
   },
@@ -111,91 +111,91 @@ const NAV: NavEntry[] = [
   { to: "organizasyon", label: t("Organizasyon"), icon: <Blocks />, group: t("İnsan kaynakları") },
   {
     to: "surecler",
-    label: FEATURE_PAGES.surecler.label,
+    label: t(FEATURE_PAGES.surecler.label),
     icon: <MODULE_ICONS.surecler />,
     group: t("İnsan kaynakları"),
   },
   {
     to: "izin-takvimi",
-    label: FEATURE_PAGES["izin-takvimi"].label,
+    label: t(FEATURE_PAGES["izin-takvimi"].label),
     icon: <CalendarCheck />,
     group: t("İnsan kaynakları"),
   },
   {
     to: "takvim",
-    label: FEATURE_PAGES.takvim.label,
+    label: t(FEATURE_PAGES.takvim.label),
     icon: <CalendarDays />,
     permission: "calendars.manage",
     group: t("İnsan kaynakları"),
   },
   {
     to: "zimmet",
-    label: FEATURE_PAGES.zimmet.label,
+    label: t(FEATURE_PAGES.zimmet.label),
     icon: <MODULE_ICONS.zimmet />,
     group: t("İnsan kaynakları"),
   },
   {
     to: "avanslar",
-    label: FEATURE_PAGES.avanslar.label,
+    label: t(FEATURE_PAGES.avanslar.label),
     icon: <MODULE_ICONS.avanslar />,
     permission: ["advances.view", "advances.manage"],
     group: t("İnsan kaynakları"),
   },
   {
     to: "disiplin",
-    label: FEATURE_PAGES.disiplin.label,
+    label: t(FEATURE_PAGES.disiplin.label),
     icon: <OctagonAlert />,
     permission: "employees.discipline.view",
     group: t("İnsan kaynakları"),
   },
   {
     to: "performans",
-    label: FEATURE_PAGES.performans.label,
+    label: t(FEATURE_PAGES.performans.label),
     icon: <Activity />,
     group: t("İnsan kaynakları"),
   },
   {
     to: "egitimler",
-    label: FEATURE_PAGES.egitimler.label,
+    label: t(FEATURE_PAGES.egitimler.label),
     icon: <GraduationCap />,
     permission: ["employees.training.view", "employees.training.edit"],
     group: t("İnsan kaynakları"),
   },
   {
     to: "anketler",
-    label: FEATURE_PAGES.anketler.label,
+    label: t(FEATURE_PAGES.anketler.label),
     icon: <MessageSquareText />,
     group: t("İletişim"),
   },
   {
     to: "duyurular",
-    label: FEATURE_PAGES.duyurular.label,
+    label: t(FEATURE_PAGES.duyurular.label),
     icon: <Megaphone />,
     group: t("İletişim"),
   },
   {
     to: "evrak",
-    label: FEATURE_PAGES.evrak.label,
+    label: t(FEATURE_PAGES.evrak.label),
     icon: <MODULE_ICONS.evrak />,
     group: t("İletişim"),
   },
   {
     to: "akislar",
-    label: FEATURE_PAGES.akislar.label,
+    label: t(FEATURE_PAGES.akislar.label),
     icon: <Zap />,
     permission: ["flows.view", "flows.manage"],
     group: t("Onay kuralları"),
   },
   {
     to: "yonetmelikler",
-    label: FEATURE_PAGES.yonetmelikler.label,
+    label: t(FEATURE_PAGES.yonetmelikler.label),
     icon: <Gavel />,
     permission: ["policies.view", "policies.manage"],
     group: t("Onay kuralları"),
   },
   {
     to: "raporlar",
-    label: FEATURE_PAGES.raporlar.label,
+    label: t(FEATURE_PAGES.raporlar.label),
     icon: <ChartColumn />,
     permission: ["employees.view", "employees.leave.view", "assets.manage", "documents.manage"],
   },
@@ -241,7 +241,7 @@ const NAV: NavEntry[] = [
 
 /** Pages opened from the top bar and the account menu; only their name is needed here. */
 const OFF_MENU: { to: string; label: string; icon: ReactNode; group?: string }[] = [
-  { to: "sohbet", label: FEATURE_PAGES.sohbet.label, icon: <MessageSquareMore /> },
+  { to: "sohbet", label: t(FEATURE_PAGES.sohbet.label), icon: <MessageSquareMore /> },
   { to: "profil", label: t("Profilim"), icon: <UserRound /> },
 ];
 
@@ -266,7 +266,7 @@ function PackagePage({ panel }: { panel: PanelState }) {
   const { page } = pageOf(useLocation().pathname);
   if (!pageClosed(panel, page) || ALWAYS_OPEN.has(page)) return <Outlet />;
   return (
-    <Page title={FEATURE_PAGES[page as keyof typeof FEATURE_PAGES].label}>
+    <Page title={t(FEATURE_PAGES[page as keyof typeof FEATURE_PAGES].label)}>
       <div className="flex max-w-xl flex-col items-start gap-4">
         <p className="text-sm text-foreground-muted">
           {t(
@@ -593,7 +593,7 @@ export function PanelLayout() {
     const session = await currentSession();
     if (!session) return navigate("/", { replace: true, state: { from } });
     // A support visit keeps the HQ person's own browser language.
-    if (!supportMode) void followSavedLanguage(session.user.id);
+    if (!supportMode && !loadedRef.current) void followSavedLanguage(session.user.id);
     const { data, error } = await supabase
       .rpc("panel_access", { p_slug: slug })
       .maybeSingle<{ tenant_id: string; tenant_name: string; second_factor?: string }>();

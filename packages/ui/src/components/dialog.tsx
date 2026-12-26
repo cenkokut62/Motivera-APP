@@ -68,7 +68,7 @@ export function DialogContent({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label={t("Kapat")}
+                aria-label={t("Kapat", undefined, "close")}
                 className="-mt-1 -mr-2 text-foreground-muted"
               >
                 <X />
@@ -264,7 +264,7 @@ export function Sheet({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label={t("Kapat")}
+                aria-label={t("Kapat", undefined, "close")}
                 className="-mr-2 text-foreground-muted"
               >
                 <X />

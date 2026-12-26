@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { FEATURE_PAGES } from "@motivera/shared";
 import { t, loadCatalog } from "@motivera/ui/i18n";
 import { describe, expect, it } from "vitest";
 import { scan } from "./i18n-scan";
@@ -58,7 +59,9 @@ describe("translations", () => {
   it.each(Object.entries({ en, de, fr, es }))("%s keeps the placeholders", (_, catalog) => {
     const names = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
     const wrong = Object.entries(catalog).filter(([k, v]) =>
-      Object.values(typeof v === "string" ? [v] : v).some((form) => names(k) !== names(form)),
+      Object.values(typeof v === "string" ? [v] : v).some(
+        (form) => names(k.split("|")[0]!) !== names(form),
+      ),
     );
     expect(wrong).toEqual([]);
   });
@@ -71,6 +74,7 @@ describe("translations", () => {
         .map((b) => `${f}: ${b}`),
     );
     expect(bare).toEqual([]);
+    expect(DONE.flatMap((f) => scan(f).logic.map((b) => `${f}: ${b}`))).toEqual([]);
   });
 
   // Form messages live in the shared schemas and are translated where they are shown.
@@ -78,6 +82,11 @@ describe("translations", () => {
     const shared = ["auth", "signup", "tenant-slug"].flatMap(
       (f) => scan(`../../packages/shared/src/${f}.ts`).bare,
     );
+    const menu = Object.values(FEATURE_PAGES).map((p) => p.label);
+    shared.push(...menu);
+    // The leaked-password message is written by the BFF and translated where the form shows it.
+    shared.push(...scan("../bff/src/breached.ts").bare.filter((b) => b.startsWith("Bu şifre")));
+    expect(shared.length).toBeGreaterThan(menu.length);
     expect(shared.filter((k) => !(k in en))).toEqual([]);
   });
 

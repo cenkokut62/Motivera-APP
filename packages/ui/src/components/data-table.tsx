@@ -1,5 +1,5 @@
 "use client";
-import { t } from "../i18n";
+import { msg, rich, t } from "../i18n";
 
 import {
   type CellData,
@@ -620,20 +620,24 @@ export function DataTable<T extends RowData>({
       {!loading && filtered > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[0.8125rem] text-foreground-muted sm:px-5">
           <p aria-live="polite" className="tabular-nums">
-            {filtered > size ? (
-              <>
-                <span className="font-medium text-foreground">
-                  {countFmt.format(from)}–{countFmt.format(to)}
-                </span>{" "}
-                / {countFmt.format(filtered)} {t("kayıt")}
-              </>
-            ) : (
-              <>
-                <span className="font-medium text-foreground">{countFmt.format(filtered)}</span>{" "}
-                {t("kayıt")}
-              </>
+            {rich(
+              filtered > size ? msg("{range} / {number} kayıt") : msg("{number} kayıt"),
+              {
+                range: (
+                  <span className="font-medium text-foreground">
+                    {countFmt.format(from)}–{countFmt.format(to)}
+                  </span>
+                ),
+                number:
+                  filtered > size ? (
+                    countFmt.format(filtered)
+                  ) : (
+                    <span className="font-medium text-foreground">{countFmt.format(filtered)}</span>
+                  ),
+              },
+              { count: filtered },
             )}
-            {filtered !== data.length && ` (toplam ${countFmt.format(data.length)})`}
+            {filtered !== data.length && ` ${t("(toplam {count})", { count: data.length })}`}
           </p>
           <div className="flex items-center gap-4">
             <label className="flex items-center gap-2">
@@ -718,7 +722,7 @@ export function DataTable<T extends RowData>({
           className="mv-pop sticky bottom-4 z-20 mx-auto flex max-w-full flex-wrap items-center justify-center gap-2 rounded-shell border border-border bg-background p-2.5 shadow-(--shadow-pop)"
         >
           <p role="status" className="px-2 text-sm font-medium tabular-nums">
-            {t("{count} seçili", { count: countFmt.format(chosen.length) })}
+            {t("{count} seçili", { count: chosen.length })}
           </p>
           {selection.bar(
             chosen.map((r) => r.original),

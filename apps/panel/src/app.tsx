@@ -18,18 +18,6 @@ import { LoginPage } from "./pages/login";
 import { PanelLayout, TenantHome } from "./pages/tenant-home";
 import "./index.css";
 
-// After a deploy an open tab still points at old chunk names, which no longer exist (the server answers with
-// index.html). Reload once to pick up the new build; the flag stops a reload loop if the failure is something else.
-window.addEventListener("vite:preloadError", (e) => {
-  if (sessionStorage.getItem("chunk-reload")) return;
-  sessionStorage.setItem("chunk-reload", "1");
-  e.preventDefault();
-  window.location.reload();
-});
-window.addEventListener("load", () =>
-  setTimeout(() => sessionStorage.removeItem("chunk-reload"), 10_000),
-);
-
 // Slugless /dogrula and /sifre-yenile catch e-mail links whose redirect fell back to the site URL.
 /** A page chunk that no longer exists (new deploy) reloads once; any other error gets a plain message. */
 function RouteError() {
