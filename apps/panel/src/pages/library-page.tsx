@@ -310,9 +310,10 @@ export function LibraryPage() {
         )
       }
     >
+      {/* A narrowed list was asked for: it comes first, without my own documents above it. */}
       {mine === undefined ? (
         <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
-      ) : mine.length === 0 && !manage ? (
+      ) : manage && view ? null : mine.length === 0 && !manage ? (
         <EmptyState title={t("Henüz evrak yok")} />
       ) : (
         <Block

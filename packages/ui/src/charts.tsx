@@ -172,27 +172,43 @@ export function BarList({
 
 export const CHART_COLORS = [1, 2, 3, 4, 5].map((n) => `var(--chart-${n})`);
 
-/** A small trend beside a number: decoration only, the number carries the meaning. */
-export function Sparkline({ values }: { values: number[] }) {
+/** A small trend beside a number: it draws itself in, and a point tells its month on hover. */
+export function Sparkline({
+  name,
+  points,
+}: {
+  /** What is counted, for the hover text. */
+  name: string;
+  points: { label: string; value: number }[];
+}) {
   return (
     <ChartContainer
-      config={{ v: { color: "var(--chart-5)" } }}
+      config={{ value: { label: name, color: "var(--chart-5)" } }}
       className="aspect-auto h-10 w-full"
       aria-hidden
     >
       <AreaChart
-        data={values.map((v) => ({ v }))}
-        margin={{ top: 4, bottom: 0, left: 0, right: 0 }}
+        accessibilityLayer={false}
+        data={points}
+        margin={{ top: 4, bottom: 2, left: 3, right: 3 }}
       >
+        <XAxis hide dataKey="label" />
         <YAxis hide domain={["dataMin", "dataMax"]} />
+        <ChartTooltip
+          allowEscapeViewBox={{ x: false, y: true }}
+          wrapperStyle={{ zIndex: 10 }}
+          content={<ChartTooltipContent indicator="line" hideIndicator />}
+        />
         <Area
-          dataKey="v"
+          dataKey="value"
           type="monotone"
-          stroke="var(--color-v)"
+          stroke="var(--color-value)"
           strokeWidth={2}
-          fill="var(--color-v)"
+          fill="var(--color-value)"
           fillOpacity={0.1}
-          isAnimationActive={false}
+          activeDot={{ r: 3 }}
+          isAnimationActive="auto"
+          animationDuration={900}
         />
       </AreaChart>
     </ChartContainer>

@@ -345,7 +345,7 @@
   }
 }
 
-/* Theme switch (ThemeToggle): the new theme is revealed by a clip-path circle, not a crossfade. */
+/* Theme switch (ThemeToggle): the new theme is wiped in from the top, not crossfaded. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;

@@ -373,6 +373,7 @@ test("the start page's numbers open the list they count", async ({ page }) => {
   await page.goto("/ornek-tekstil");
   await page.getByRole("link", { name: "Süresi 30 gün içinde dolan evrak" }).click();
   await expect(page.getByText("Süzülmüş görünüm: 1 kayıt.")).toBeVisible();
+  await expect(page.getByText("Size gönderilenler")).toHaveCount(0);
   await expect(page.getByText("Süresi dolmuş talimat")).toBeVisible();
   await expect(page.getByText("Süresiz yönetmelik")).toHaveCount(0);
   await page.getByRole("link", { name: "Tümünü göster" }).click();

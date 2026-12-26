@@ -1058,6 +1058,8 @@ const person = (id: string, name: string, kind?: "birthday" | "hire" | "annivers
   kind: kind!,
 });
 
+const trend = (values: number[]) => months(values).map((x) => ({ month: x.month, count: x.v }));
+
 const SAMPLE_HOME = {
   data: {
     me: { approvals: 3, tasks: 2, tasks_overdue: 1, documents: 1, assets: 0 },
@@ -1122,12 +1124,18 @@ const SAMPLE_HOME = {
       { id: "a-2", title: "Yeni yemek kartı sağlayıcısı", at: "2026-12-15", read: 60, total: 64 },
     ],
   },
+  trends: {
+    requests_waiting: trend([3, 5, 2, 6, 4, 8, 5, 9, 6, 11, 8, 7]),
+    checklists_open: trend([1, 2, 1, 3, 2, 2, 4, 3, 5, 2, 4, 3]),
+    assets_out: trend([22, 24, 25, 27, 28, 31, 33, 34, 36, 38, 39, 41]),
+  },
 };
 
 /** ?rol=calisan shows what somebody without any firm permission gets. */
 const OWN_HOME = {
   data: { me: { ...SAMPLE_HOME.data.me, approvals: 0 }, firm: {} },
   charts: { announcements: SAMPLE_HOME.charts.announcements },
+  trends: {},
 };
 
 /** ?rol=bos: a firm on its first day. */
@@ -1155,6 +1163,11 @@ const EMPTY_HOME = {
     away_days: SAMPLE_HOME.charts.away_days.map((d) => ({ ...d, count: 0 })),
     announcements: [],
   },
+  trends: {
+    requests_waiting: trend(Array<number>(12).fill(0)),
+    checklists_open: trend(Array<number>(12).fill(0)),
+    assets_out: trend(Array<number>(12).fill(0)),
+  },
 };
 
 /** ?rol=yonetici: somebody who sees the people of one department and nothing else firm-wide. */
@@ -1166,6 +1179,7 @@ const SCOPED_HOME = {
     away_days: SAMPLE_HOME.charts.away_days,
     announcements: SAMPLE_HOME.charts.announcements.map(({ id, title, at }) => ({ id, title, at })),
   },
+  trends: {},
 };
 
 export function PreviewHome() {

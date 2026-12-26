@@ -36,6 +36,12 @@ interface Person {
   can_open: boolean;
 }
 
+type Trend = { month: string; count: number }[];
+/** overview_trends: the last twelve months of the counts at the top. */
+export type Trends12 = Partial<
+  Record<"requests_waiting" | "checklists_open" | "assets_out", Trend>
+>;
+
 export interface Data {
   me?: {
     approvals: number;
@@ -74,7 +80,7 @@ export function Overview({
   initial,
 }: {
   /** Dev preview only: sample numbers instead of a load. */
-  initial?: { data: Data; charts: Charts };
+  initial?: { data: Data; charts: Charts; trends: Trends12 };
 }) {
   const { tenantId, slug } = usePanel();
   const read = useCallback(() => supabase.rpc("overview", { p_tenant_id: tenantId }), [tenantId]);
@@ -83,11 +89,15 @@ export function Overview({
   const { failed } = polled;
   // History moves slowly: once per visit, not with the minute refresh. Without an answer no charts show.
   const [charts, setCharts] = useState(initial?.charts);
+  const [trends, setTrends] = useState(initial?.trends);
   useEffect(() => {
     if (initial) return;
     let on = true;
     void supabase.rpc("overview_charts", { p_tenant_id: tenantId }).then(({ data: d }) => {
       if (on && d) setCharts(d as Charts);
+    });
+    void supabase.rpc("overview_trends", { p_tenant_id: tenantId }).then(({ data: d }) => {
+      if (on && d) setTrends(d as Trends12);
     });
     return () => {
       on = false;
@@ -132,7 +142,7 @@ export function Overview({
                 {t("Genel bakış yenilenemedi. Aşağıdaki bilgi eski olabilir.")}
               </Alert>
             )}
-            <Content data={data} charts={charts} slug={slug} />
+            <Content data={data} charts={charts} trends={trends} slug={slug} />
           </div>
         </MotionConfig>
       )}
@@ -140,7 +150,17 @@ export function Overview({
   );
 }
 
-function Content({ data, charts, slug }: { data: Data; charts?: Charts; slug: string }) {
+function Content({
+  data,
+  charts,
+  trends,
+  slug,
+}: {
+  data: Data;
+  charts?: Charts;
+  trends?: Trends12;
+  slug: string;
+}) {
   const { me, firm: f } = data;
   const to = (page: string) => `/${slug}/${page}`;
 
@@ -183,7 +203,7 @@ function Content({ data, charts, slug }: { data: Data; charts?: Charts; slug: st
 
   return (
     <>
-      <Numbers data={data} charts={charts} slug={slug} />
+      <Numbers data={data} charts={charts} trends={trends} slug={slug} />
       <Suspense fallback={<div className="h-72 rounded-shell bg-surface-muted" />}>
         <Columns
           wide
@@ -216,7 +236,23 @@ function Content({ data, charts, slug }: { data: Data; charts?: Charts; slug: st
   );
 }
 
-function Numbers({ data, charts, slug }: { data: Data; charts?: Charts; slug: string }) {
+const monthName = new Intl.DateTimeFormat(dateLocale(), { month: "long", year: "numeric" });
+const points = (rows: { month: string; value: number }[] | undefined) =>
+  rows?.map((r) => ({ label: monthName.format(new Date(`${r.month}T00:00:00`)), value: r.value }));
+const counts = (rows: Trend | undefined) =>
+  points(rows?.map((r) => ({ month: r.month, value: r.count })));
+
+function Numbers({
+  data,
+  charts,
+  trends,
+  slug,
+}: {
+  data: Data;
+  charts?: Charts;
+  trends?: Trends12;
+  slug: string;
+}) {
   const f = data.firm;
   const figures: {
     page: keyof typeof MODULE_ICONS;
@@ -224,7 +260,7 @@ function Numbers({ data, charts, slug }: { data: Data; charts?: Charts; slug: st
     label: string;
     value: number | undefined;
     note: string;
-    spark?: number[];
+    spark?: { label: string; value: number }[];
   }[] = [
     {
       page: "personel",
@@ -234,13 +270,14 @@ function Numbers({ data, charts, slug }: { data: Data; charts?: Charts; slug: st
       note: f.joined
         ? t("Son 30 günde {count} yeni", { count: f.joined })
         : t("Son 30 günde yeni giriş yok"),
-      spark: charts?.headcount?.map((h) => h.total),
+      spark: points(charts?.headcount?.map((h) => ({ month: h.month, value: h.total }))),
     },
     {
       page: "talepler",
       to: "raporlar",
       label: t("Onay bekleyen talep"),
       value: f.requests_waiting,
+      spark: counts(trends?.requests_waiting),
       note: f.requests_waiting ? t("Firma genelinde") : t("Bekleyen talep yok"),
     },
     {
@@ -248,6 +285,7 @@ function Numbers({ data, charts, slug }: { data: Data; charts?: Charts; slug: st
       to: "surecler?sekme=takip",
       label: t("Açık işe giriş/çıkış listesi"),
       value: f.checklists_open,
+      spark: counts(trends?.checklists_open),
       note: f.checklists_overdue
         ? t("{count} görev gecikmiş", { count: f.checklists_overdue })
         : t("Geciken görev yok"),
@@ -257,6 +295,7 @@ function Numbers({ data, charts, slug }: { data: Data; charts?: Charts; slug: st
       to: "zimmet",
       label: t("Çalışanlardaki zimmet"),
       value: f.assets_out,
+      spark: counts(trends?.assets_out),
       note: f.assets_unconfirmed
         ? t("{count} teslim onayı bekliyor", { count: f.assets_unconfirmed })
         : t("Teslim onayları tamam"),
@@ -284,7 +323,7 @@ function Numbers({ data, charts, slug }: { data: Data; charts?: Charts; slug: st
                 {n.spark && (
                   <span className="min-w-0 flex-1 max-sm:hidden">
                     <Suspense>
-                      <Sparkline values={n.spark} />
+                      <Sparkline name={n.label} points={n.spark} />
                     </Suspense>
                   </span>
                 )}
