@@ -31,6 +31,27 @@ describe("outbox delivery", () => {
     });
   });
 
+  it("writes to the reader in their language, whatever the address", async () => {
+    const mails: unknown[][] = [];
+    const texts: string[] = [];
+    const deps = {
+      sendMail: async (...a: unknown[]) => void mails.push(a),
+      sendSms: async (_to: string, text: string) => void texts.push(text),
+      panelUrl: "https://p.test",
+      apiUrl: "https://a.test",
+      link: async () => "tok123",
+    };
+    await deliver({ ...row, locale: "de" }, deps);
+    await deliver({ ...row, locale: "de", channel: "sms" }, deps);
+    expect(mails[0]![3]).toEqual({ lang: "de" });
+    expect(mails[0]![2]).toMatchObject({
+      actionUrl: "https://a.test/v1/approval/tok123?lang=de",
+    });
+    expect(texts[0]).toContain("wartet auf Ihre Genehmigung");
+    // The SMS links to the panel, which has its own language choice.
+    expect(texts[0]).toContain("https://p.test/kaya-tekstil/onaylar");
+  });
+
   it("puts the firm's logo on its people's mails only", async () => {
     const calls: unknown[][] = [];
     const sendMail = async (...a: unknown[]) => void calls.push(a);

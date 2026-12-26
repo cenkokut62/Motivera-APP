@@ -212,6 +212,14 @@ export async function deliver(
     logo?: (tenantSlug: string) => Promise<MailLogo | null>;
   },
 ): Promise<Delivery> {
+  // The card's address is not always the account's, so the language goes along instead of a lookup.
+  const { sendMail } = deps;
+  if (sendMail && row.locale)
+    deps = {
+      ...deps,
+      sendMail: (to, key, vars, options) =>
+        sendMail(to, key, vars, { ...options, lang: row.locale }),
+    };
   const page = PAGES[row.template];
   if (page === undefined) return { ok: false, error: "unknown_template", final: true };
   let url = `${deps.panelUrl}/${row.tenantSlug}/${page}`;
