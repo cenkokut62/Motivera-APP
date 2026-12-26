@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   type PlanRecord,
   SUBSCRIPTION_STATUS,
@@ -98,7 +99,7 @@ export function BillingPage() {
         row && {
           provider: row.provider,
           locksAt: row.locks_at,
-          planName: row.plans?.name ?? "Paket",
+          planName: row.plans?.name ?? t("Paket"),
           interval: row.billing_interval,
           seats: row.seats,
           nextSeats: row.next_seats,
@@ -116,9 +117,9 @@ export function BillingPage() {
 
   if (!panel.isOwner)
     return (
-      <Page title="Abonelik">
-        <Alert tone="info" title="Bu sayfa Firma Sahibi içindir">
-          Paket ve ödeme işlemlerini yalnızca Firma Sahibi yapabilir.
+      <Page title={t("Abonelik")}>
+        <Alert tone="info" title={t("Bu sayfa Firma Sahibi içindir")}>
+          {t("Paket ve ödeme işlemlerini yalnızca Firma Sahibi yapabilir.")}
         </Alert>
       </Page>
     );
@@ -135,19 +136,19 @@ export function BillingPage() {
   const paid = params.get("odeme") === "tamam" && (!live || canSwitch);
   return (
     <Page
-      title="Abonelik"
+      title={t("Abonelik")}
       description={
         live
-          ? "Paketiniz, kişi sayınız ve sonraki ödemeniz."
-          : "Paketinizi seçin, ekibiniz devam etsin."
+          ? t("Paketiniz, kişi sayınız ve sonraki ödemeniz.")
+          : t("Paketinizi seçin, ekibiniz devam etsin.")
       }
     >
       {paid && (
-        <Alert tone="success" title="Ödemeniz alındı">
-          Onay birkaç saniye içinde burada görünecek.
+        <Alert tone="success" title={t("Ödemeniz alındı")}>
+          {t("Onay birkaç saniye içinde burada görünecek.")}
         </Alert>
       )}
-      {failed && <Alert title="Abonelik bilgisi yüklenemedi">Sayfayı yenileyin.</Alert>}
+      {failed && <Alert title={t("Abonelik bilgisi yüklenemedi")}>{t("Sayfayı yenileyin.")}</Alert>}
       {!failed && (sub === undefined || !plans) && <OverviewSkeleton />}
       {sub === null && !paid && <SalesHero panel={panel} staff={usage?.staff ?? 1} />}
       {sub &&
@@ -157,9 +158,10 @@ export function BillingPage() {
           <CurrentSubscription sub={sub} coupon={coupon} staff={usage?.staff ?? 1} />
         ))}
       {canSwitch && !paid && (
-        <Alert tone="info" title="Kartla da ödeyebilirsiniz">
-          Kart aboneliği ödediğiniz gün başlar ve havale aboneliğinizin yerine geçer. Havaleyle
-          ödediğiniz dönemden kalan günler karta aktarılmaz.
+        <Alert tone="info" title={t("Kartla da ödeyebilirsiniz")}>
+          {t(
+            "Kart aboneliği ödediğiniz gün başlar ve havale aboneliğinizin yerine geçer. Havaleyle ödediğiniz dönemden kalan günler karta aktarılmaz.",
+          )}
         </Alert>
       )}
       {sub !== undefined && (!live || canSwitch) && !(canSwitch && paid) && plans && (
@@ -189,10 +191,10 @@ function CouponNote({ coupon: c }: { coupon: Coupon }) {
       <span className="min-w-0 [overflow-wrap:anywhere]">
         <span className="font-medium">{c.name}</span>: {couponText(c)}.{" "}
         {c.state === "waiting"
-          ? "Sonraki ödemenizde düşülür."
+          ? t("Sonraki ödemenizde düşülür.")
           : starts
-            ? `${starts} günkü ödemenizde başlar.`
-            : c.until && `${day(c.until)} gününe kadar geçerli.`}
+            ? t("{day} günkü ödemenizde başlar.", { day: starts })
+            : c.until && t("{day} gününe kadar geçerli.", { day: day(c.until) })}
       </span>
     </p>
   );
@@ -201,53 +203,61 @@ function CouponNote({ coupon: c }: { coupon: Coupon }) {
 function SubscriptionFacts({ sub, staff }: { sub: Subscription; staff: number }) {
   const s = SUBSCRIPTION_STATUS[sub.status] ?? { label: sub.status, tone: "neutral" as const };
   const ended = ENDED.includes(sub.status);
-  const end = sub.periodEnd ? dateFmt.format(new Date(sub.periodEnd)) : "Belli değil";
+  const end = sub.periodEnd ? dateFmt.format(new Date(sub.periodEnd)) : t("Belli değil");
   return (
-    <Facts label="Aboneliğiniz">
+    <Facts label={t("Aboneliğiniz")}>
       <Fact
         icon={CreditCard}
-        label="Paket"
+        label={t("Paket")}
         value={sub.planName}
-        note={`${sub.interval === "month" ? "Aylık" : "Yıllık"} ödeme, ${sub.provider === "polar" ? "kartla" : "havaleyle"}`}
+        note={
+          sub.interval === "month"
+            ? sub.provider === "polar"
+              ? t("Aylık ödeme, kartla")
+              : t("Aylık ödeme, havaleyle")
+            : sub.provider === "polar"
+              ? t("Yıllık ödeme, kartla")
+              : t("Yıllık ödeme, havaleyle")
+        }
       />
       <Fact
         icon={ShieldCheck}
         tone={s.tone === "accent" ? "neutral" : s.tone}
-        label="Durum"
+        label={t("Durum")}
         value={s.label}
         note={
           ended
-            ? "Devam etmek için paket seçin"
+            ? t("Devam etmek için paket seçin")
             : sub.status === "active" && !sub.cancelAtPeriodEnd
-              ? "Ekibinizin erişimi açık"
-              : "Ayrıntı aşağıda"
+              ? t("Ekibinizin erişimi açık")
+              : t("Ayrıntı aşağıda")
         }
       />
       <Fact
         icon={Users}
-        label="Kişi"
+        label={t("Kişi")}
         value={`${staff} / ${sub.seats}`}
-        note={`${staff} personel, ${sub.seats} kişilik abonelik`}
+        note={t("{staff} personel, {seats} kişilik abonelik", { staff, seats: sub.seats })}
         part={Math.min(1, staff / sub.seats)}
       />
       <Fact
         icon={CalendarClock}
         label={
           ended || sub.cancelAtPeriodEnd
-            ? "Bitiş"
+            ? t("Bitiş")
             : sub.provider === "polar"
-              ? "Sonraki ödeme"
-              : "Ödenmiş dönem"
+              ? t("Sonraki ödeme")
+              : t("Ödenmiş dönem")
         }
         value={end}
         note={
           ended
-            ? "Dönem bitti"
+            ? t("Dönem bitti")
             : sub.cancelAtPeriodEnd
-              ? "Yenilenmeyecek"
+              ? t("Yenilenmeyecek")
               : sub.provider === "polar"
-                ? "Kendiliğinden yenilenir"
-                : "Dönemin son günü"
+                ? t("Kendiliğinden yenilenir")
+                : t("Dönemin son günü")
         }
       />
     </Facts>
@@ -269,31 +279,42 @@ function TransferSubscription({
     <>
       <SubscriptionFacts sub={sub} staff={staff} />
       <Block
-        title="Ödeme"
+        title={t("Ödeme")}
         icon={CreditCard}
-        note="Havale ile ödüyorsunuz."
+        note={t("Havale ile ödüyorsunuz.")}
         bodyClassName={blockBodyClass}
       >
         {sub.status === "past_due" && sub.locksAt ? (
-          <Alert title="Ödemeniz bekleniyor">
-            Ödenmiş döneminiz {end} günü bitti. Ödeme işlenmezse hesap{" "}
-            {dateFmt.format(new Date(sub.locksAt))} günü kilitlenir. Verileriniz silinmez.
+          <Alert title={t("Ödemeniz bekleniyor")}>
+            {t(
+              "Ödenmiş döneminiz {end} günü bitti. Ödeme işlenmezse hesap {day} günü kilitlenir. Verileriniz silinmez.",
+              {
+                end: end ?? "",
+                day: dateFmt.format(new Date(sub.locksAt)),
+              },
+            )}
           </Alert>
         ) : (
           end && (
             <p className="text-sm">
               {ENDED.includes(sub.status)
-                ? `Ödenmiş döneminiz ${end} günü bitti.`
+                ? t("Ödenmiş döneminiz {end} günü bitti.", { end })
                 : sub.cancelAtPeriodEnd
-                  ? `Abonelik ${end} günü sona erecek, sonrasında ekibiniz giriş yapamaz.`
-                  : `Ödenmiş döneminizin son günü ${end}. Bitmeden önce size e-postayla hatırlatırız.`}
+                  ? t("Abonelik {end} günü sona erecek, sonrasında ekibiniz giriş yapamaz.", {
+                      end,
+                    })
+                  : t(
+                      "Ödenmiş döneminizin son günü {end}. Bitmeden önce size e-postayla hatırlatırız.",
+                      { end },
+                    )}
             </p>
           )
         )}
         {coupon && !ENDED.includes(sub.status) && <CouponNote coupon={coupon} />}
         <p className="text-[0.8125rem] text-foreground-muted">
-          Yeni dönemin ücretini havaleyle gönderdiğinizde Motivera ekibi işler, dönem kendiliğinden
-          uzar. Sorularınız için Destek bölümünden yazabilirsiniz.
+          {t(
+            "Yeni dönemin ücretini havaleyle gönderdiğinizde Motivera ekibi işler, dönem kendiliğinden uzar. Sorularınız için Destek bölümünden yazabilirsiniz.",
+          )}
         </p>
       </Block>
     </>
@@ -322,10 +343,10 @@ function CurrentSubscription({
     setBusy(false);
     setAlert(
       status === 404
-        ? "Firmanın kayıtlı aboneliği bulunamadı. Sayfayı yenileyin."
+        ? t("Firmanın kayıtlı aboneliği bulunamadı. Sayfayı yenileyin.")
         : status === 502
-          ? "Abonelik yönetimi açılamadı. Biraz sonra tekrar deneyin."
-          : (ERRORS[status] ?? "Abonelik yönetimi açılamadı, tekrar deneyin."),
+          ? t("Abonelik yönetimi açılamadı. Biraz sonra tekrar deneyin.")
+          : (ERRORS[status] ?? t("Abonelik yönetimi açılamadı, tekrar deneyin.")),
     );
   }
 
@@ -333,15 +354,19 @@ function CurrentSubscription({
     <>
       <SubscriptionFacts sub={sub} staff={staff} />
       <Block
-        title="Kişi sayısı ve ödeme"
+        title={t("Kişi sayısı ve ödeme")}
         icon={CreditCard}
-        note="Kart bilgisi, faturalar ve iptal Polar sayfasında yönetilir."
+        note={t("Kart bilgisi, faturalar ve iptal Polar sayfasında yönetilir.")}
         bodyClassName={blockBodyClass}
       >
         {sub.periodEnd && sub.cancelAtPeriodEnd && !ENDED.includes(sub.status) && (
-          <Alert title="Abonelik sona erecek">
-            {dateFmt.format(new Date(sub.periodEnd))} gününden sonra ekibiniz giriş yapamaz.
-            Vazgeçerseniz aboneliği yönetim sayfasından sürdürebilirsiniz.
+          <Alert title={t("Abonelik sona erecek")}>
+            {t(
+              "{day} gününden sonra ekibiniz giriş yapamaz. Vazgeçerseniz aboneliği yönetim sayfasından sürdürebilirsiniz.",
+              {
+                day: dateFmt.format(new Date(sub.periodEnd)),
+              },
+            )}
           </Alert>
         )}
         {coupon && !ENDED.includes(sub.status) && <CouponNote coupon={coupon} />}
@@ -350,15 +375,20 @@ function CurrentSubscription({
             <Users aria-hidden className="mt-0.5 size-4 shrink-0" />
             <span>
               <span className="font-medium">
-                {sub.seats} kişilik abonelik, {staff} personel.
+                {t("{seats} kişilik abonelik, {staff} personel.", { seats: sub.seats, staff })}
               </span>{" "}
               {sub.nextSeats && sub.periodEnd
-                ? `${dateFmt.format(new Date(sub.periodEnd))} günkü yenilemede ${sub.nextSeats} kişiye iner.`
+                ? t("{date} günkü yenilemede {nextSeats} kişiye iner.", {
+                    date: dateFmt.format(new Date(sub.periodEnd)),
+                    nextSeats: sub.nextSeats,
+                  })
                 : staff > sub.seats && canEdit
-                  ? `Abonelik kendiliğinden ${staff} kişiye çıkacak.`
+                  ? t("Abonelik kendiliğinden {staff} kişiye çıkacak.", { staff })
                   : staff < sub.seats
-                    ? `${sub.seats - staff} boş yeriniz var, yeni personel ek ücret çıkarmaz.`
-                    : canEdit && "Yeni personel eklediğinizde abonelik kendiliğinden büyür."}
+                    ? t("{count} boş yeriniz var, yeni personel ek ücret çıkarmaz.", {
+                        count: sub.seats - staff,
+                      })
+                    : canEdit && t("Yeni personel eklediğinizde abonelik kendiliğinden büyür.")}
             </span>
           </p>
         )}
@@ -366,11 +396,11 @@ function CurrentSubscription({
         <div className="flex flex-wrap gap-2">
           {canEdit && (
             <Button variant="secondary" onClick={() => setEditing(true)}>
-              Kişi sayısını değiştir
+              {t("Kişi sayısını değiştir")}
             </Button>
           )}
           <Button variant="secondary" disabled={busy} onClick={manage}>
-            {busy ? "Açılıyor…" : "Aboneliği yönet"}
+            {busy ? t("Açılıyor…") : t("Aboneliği yönet")}
           </Button>
         </div>
         {editing && <SeatsDialog onClose={() => setEditing(false)} />}
@@ -405,11 +435,14 @@ function SeatsDialog({ onClose }: { onClose: () => void }) {
     void (async () => {
       const { data } = await supabase.auth.getSession();
       const res = await fetch(`${BFF_URL}/v1/tenants/${slug}/billing/seats`, {
-        headers: { authorization: `Bearer ${data.session?.access_token}` },
+        headers: {
+          authorization: `Bearer ${data.session?.access_token}`, // i18n-stored
+        },
       }).catch(() => null);
       const body = res?.ok ? ((await res.json().catch(() => null)) as SeatOffer | null) : null;
       if (cancelled) return;
-      if (!body) return setAlert("Abonelik bilgisi alınamadı. Pencereyi kapatıp tekrar deneyin.");
+      if (!body)
+        return setAlert(t("Abonelik bilgisi alınamadı. Pencereyi kapatıp tekrar deneyin."));
       setOffer(body);
       setSeats(String(body.nextSeats ?? body.seats));
     })();
@@ -420,7 +453,7 @@ function SeatsDialog({ onClose }: { onClose: () => void }) {
 
   const count = Number(seats);
   const valid = offer && Number.isInteger(count) && count >= offer.minSeats && count <= 100_000;
-  const per = offer?.interval === "year" ? "yıl" : "ay";
+  const per = offer?.interval === "year" ? t("yıl") : t("ay");
   const day = offer && dateFmt.format(new Date(offer.periodEnd));
   const same = offer && count === (offer.nextSeats ?? offer.seats);
   const points: ReactNode[] = [];
@@ -428,22 +461,39 @@ function SeatsDialog({ onClose }: { onClose: () => void }) {
     const more = count - offer.seats;
     const price = offer.unitPrice;
     if (more > 0) {
-      points.push(`${more} kişilik yer hemen açılır.`);
+      points.push(t("{count} kişilik yer hemen açılır.", { count: more }));
       const now = price && restOfPeriod(price * more, offer.periodStart, offer.periodEnd);
-      const about = now ? `yaklaşık ${formatKurus(now)}` : "kalan günlerin farkı";
+      const about = now ? t("yaklaşık {x}", { x: formatKurus(now) }) : t("kalan günlerin farkı");
       points.push(
         offer.interval === "year"
-          ? `${day} gününe kadar olan fark (${about}) şimdi kayıtlı kartınızdan alınır.`
-          : `${day} gününe kadar olan fark (${about}) o günkü ödemenize eklenir.`,
+          ? t("{day} gününe kadar olan fark ({about}) şimdi kayıtlı kartınızdan alınır.", {
+              day: day ?? "",
+              about,
+            })
+          : t("{day} gününe kadar olan fark ({about}) o günkü ödemenize eklenir.", {
+              day: day ?? "",
+              about,
+            }),
       );
     } else if (more < 0) {
-      points.push(`${day} gününe kadar ${offer.seats} kişilik yeriniz sürer, para iadesi olmaz.`);
-      points.push(`O günkü yenilemede ${count} kişi üzerinden ödersiniz.`);
-      points.push("O güne kadar personel sayınız artarsa abonelik ona göre büyür.");
-    } else points.push(`Planlanan azaltma iptal olur, abonelik ${offer.seats} kişilik kalır.`);
+      points.push(
+        t("{day} gününe kadar {seats} kişilik yeriniz sürer, para iadesi olmaz.", {
+          day: day ?? "",
+          seats: offer.seats,
+        }),
+      );
+      points.push(t("O günkü yenilemede {count} kişi üzerinden ödersiniz.", { count }));
+      points.push(t("O güne kadar personel sayınız artarsa abonelik ona göre büyür."));
+    } else
+      points.push(
+        t("Planlanan azaltma iptal olur, abonelik {seats} kişilik kalır.", { seats: offer.seats }),
+      );
     if (price && more !== 0)
       points.push(
-        `Yenilemede ödeme: ${formatKurus(price * count)} / ${per} (varsa indiriminiz ayrıca düşülür).`,
+        t("Yenilemede ödeme: {x} / {per} (varsa indiriminiz ayrıca düşülür).", {
+          x: formatKurus(price * count),
+          per,
+        }),
       );
   }
 
@@ -452,8 +502,8 @@ function SeatsDialog({ onClose }: { onClose: () => void }) {
     if (!valid)
       return setError(
         offer.minSeats > offer.staff
-          ? `Paketiniz en az ${offer.minSeats} kişilik`
-          : `${offer.staff} personeliniz var, daha azı seçilemez`,
+          ? t("Paketiniz en az {minSeats} kişilik", { minSeats: offer.minSeats })
+          : t("{count} personeliniz var, daha azı seçilemez", { count: offer.staff }),
       );
     if (same) return onClose();
     setError(undefined);
@@ -467,23 +517,28 @@ function SeatsDialog({ onClose }: { onClose: () => void }) {
     if (status === 200) {
       toast.success(
         count > offer.seats
-          ? `Aboneliğiniz ${count} kişilik oldu`
+          ? t("Aboneliğiniz {count} kişilik oldu", { count })
           : count < offer.seats
-            ? `Kişi sayısı ${day} günü ${count} olacak`
-            : "Planlanan azaltma iptal edildi",
+            ? t("Kişi sayısı {day} günü {count} olacak", { day: day ?? "", count })
+            : t("Planlanan azaltma iptal edildi"),
       );
       refresh();
       return onClose();
     }
-    if (status === 400 && data.minSeats) return setError(`En az ${data.minSeats} kişi seçilmeli`);
+    if (status === 400 && data.minSeats)
+      return setError(t("En az {minSeats} kişi seçilmeli", { minSeats: data.minSeats }));
     setAlert(
       status === 409
-        ? "Abonelik bu sırada değişti. Pencereyi kapatıp yeniden açın."
+        ? t("Abonelik bu sırada değişti. Pencereyi kapatıp yeniden açın.")
         : data.error === "polar"
-          ? "Değişiklik yapılamadı, kartınızdan ödeme alınmadı. Kartınızı “Aboneliği yönet” ile kontrol edip tekrar deneyin."
+          ? t(
+              "Değişiklik yapılamadı, kartınızdan ödeme alınmadı. Kartınızı “Aboneliği yönet” ile kontrol edip tekrar deneyin.",
+            )
           : data.error === "polar_unknown" || status === 0
-            ? "Sonuç öğrenilemedi. Birkaç dakika sonra sayfayı yenileyip kişi sayısına bakın, sonra gerekirse tekrar deneyin."
-            : (ERRORS[status] ?? "Değişiklik yapılamadı, tekrar deneyin."),
+            ? t(
+                "Sonuç öğrenilemedi. Birkaç dakika sonra sayfayı yenileyip kişi sayısına bakın, sonra gerekirse tekrar deneyin.",
+              )
+            : (ERRORS[status] ?? t("Değişiklik yapılamadı, tekrar deneyin.")),
     );
   }
 
@@ -491,17 +546,19 @@ function SeatsDialog({ onClose }: { onClose: () => void }) {
     <ConfirmDialog
       open
       onOpenChange={(o) => !o && !busy && onClose()}
-      title="Aboneliğiniz kaç kişilik olsun?"
-      description="Çalışan sayınızdan fazlasını alıp sonraki işe alımlar için yer ayırabilirsiniz."
+      title={t("Aboneliğiniz kaç kişilik olsun?")}
+      description={t(
+        "Çalışan sayınızdan fazlasını alıp sonraki işe alımlar için yer ayırabilirsiniz.",
+      )}
       icon={<Users />}
       tone="primary"
       points={points}
       confirmLabel={
         busy
-          ? "Kaydediliyor…"
+          ? t("Kaydediliyor…")
           : offer?.interval === "year" && count > offer.seats
-            ? "Onayla ve öde"
-            : "Onayla"
+            ? t("Onayla ve öde")
+            : t("Onayla")
       }
       busy={busy || !offer}
       onConfirm={() => void save()}
@@ -509,11 +566,15 @@ function SeatsDialog({ onClose }: { onClose: () => void }) {
       {alert && <Alert>{alert}</Alert>}
       {!offer && !alert && (
         <p role="status" className="text-sm text-foreground-muted">
-          Abonelik bilgisi yükleniyor…
+          {t("Abonelik bilgisi yükleniyor…")}
         </p>
       )}
       {offer && (
-        <Field label="Kişi sayısı" error={error} hint={`Şu an ${offer.staff} personeliniz var.`}>
+        <Field
+          label={t("Kişi sayısı")}
+          error={error}
+          hint={t("Şu an {staff} personeliniz var.", { staff: offer.staff })}
+        >
           {(p) => (
             <Input
               {...p}

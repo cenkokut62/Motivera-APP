@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   COMPANY_TYPES,
   HAZARD_CLASSES,
@@ -56,7 +57,7 @@ import { RetentionCard } from "./retention-card";
 
 const HOST = "panel.motivera.app";
 const NONE = "none";
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long" });
 
 interface OldSlug {
   slug: string;
@@ -116,12 +117,14 @@ export function CompanyPage() {
 
   return (
     <Page
-      title="Firma profili"
-      description="Firmanızın kimliği: logo, resmi bilgiler, iletişim ve panel adresi. Bu bilgileri panel kullanıcılarınız ve Motivera ekibi görür."
+      title={t("Firma profili")}
+      description={t(
+        "Firmanızın kimliği: logo, resmi bilgiler, iletişim ve panel adresi. Bu bilgileri panel kullanıcılarınız ve Motivera ekibi görür.",
+      )}
     >
       {failed && !data && (
-        <Alert title="Firma profili yüklenemedi">
-          Bağlantınızı kontrol edip sayfayı yenileyin.
+        <Alert title={t("Firma profili yüklenemedi")}>
+          {t("Bağlantınızı kontrol edip sayfayı yenileyin.")}
         </Alert>
       )}
       {data && (
@@ -202,15 +205,15 @@ function Identity({
       await saveLogo(panel.tenantId, file && (await fitLogo(file)), profile.logo_path);
       await onChange();
       panel.refresh();
-      toast.success(file ? "Logo kaydedildi" : "Logo kaldırıldı");
+      toast.success(file ? t("Logo kaydedildi") : t("Logo kaldırıldı"));
     } catch {
-      toast.error("Logo kaydedilemedi. PNG, JPG veya WebP bir görsel deneyin.");
+      toast.error(t("Logo kaydedilemedi. PNG, JPG veya WebP bir görsel deneyin."));
     }
     setBusy(false);
   }
 
   return (
-    <section aria-label="Firma kimliği" className="flex flex-col gap-6 framed p-5 sm:p-7">
+    <section aria-label={t("Firma kimliği")} className="flex flex-col gap-6 framed p-5 sm:p-7">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <TenantLogo name={panel.tenantName} src={logo} className="size-24" />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -239,7 +242,7 @@ function Identity({
                 ref={input}
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
-                aria-label="Logo dosyası"
+                aria-label={t("Logo dosyası")}
                 className="sr-only"
                 tabIndex={-1}
                 onChange={(e) => {
@@ -255,17 +258,21 @@ function Identity({
                 onClick={() => input.current?.click()}
               >
                 <ImageUp />
-                {busy ? "Kaydediliyor…" : profile.logo_path ? "Logoyu değiştir" : "Logo yükle"}
+                {busy
+                  ? t("Kaydediliyor…")
+                  : profile.logo_path
+                    ? t("Logoyu değiştir")
+                    : t("Logo yükle")}
               </Button>
               {profile.logo_path && (
                 <Button variant="ghost" size="sm" disabled={busy} onClick={() => void change(null)}>
                   <Trash2 />
-                  Kaldır
+                  {t("Kaldır")}
                 </Button>
               )}
             </div>
             <p className="text-[0.8125rem] text-foreground-muted">
-              PNG, JPG veya WebP. Saydam zeminli kare logo en iyi durur.
+              {t("PNG, JPG veya WebP. Saydam zeminli kare logo en iyi durur.")}
             </p>
           </div>
         )}
@@ -273,15 +280,15 @@ function Identity({
       <div className="flex flex-col gap-2.5 border-t border-border pt-5">
         <div className="flex items-center justify-between gap-4 text-sm">
           <span className="font-medium">
-            {done === total ? "Profil tamamlandı" : "Profil doluluğu"}
+            {done === total ? t("Profil tamamlandı") : t("Profil doluluğu")}
           </span>
           <span className="text-foreground-muted tabular-nums">
-            {done}/{total} bilgi
+            {t("{done}/{total} bilgi", { done, total })}
           </span>
         </div>
         <div
           role="progressbar"
-          aria-label="Profil doluluğu"
+          aria-label={t("Profil doluluğu")}
           aria-valuemin={0}
           aria-valuemax={total}
           aria-valuenow={done}
@@ -294,7 +301,7 @@ function Identity({
         </div>
         {canEdit && missing.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 pt-1">
-            <span className="text-[0.8125rem] text-foreground-muted">Eksik:</span>
+            <span className="text-[0.8125rem] text-foreground-muted">{t("Eksik:")}</span>
             {missing.slice(0, 5).map((f) => (
               <button
                 key={f}
@@ -307,7 +314,7 @@ function Identity({
             ))}
             {missing.length > 5 && (
               <span className="text-[0.8125rem] text-foreground-muted">
-                ve {missing.length - 5} bilgi daha
+                {t("ve {count} bilgi daha", { count: missing.length - 5 })}
               </span>
             )}
           </div>
@@ -328,17 +335,19 @@ function AddressCard({ data }: { data: Loaded }) {
   const [open, setOpen] = useState(false);
   return (
     <Block
-      title="Panel adresi"
+      title={t("Panel adresi")}
       icon={Link2}
       bodyClassName={blockBodyClass}
       action={
         panel.isOwner && !panel.locked ? (
           <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
             <Link2 />
-            Adresi değiştir
+            {t("Adresi değiştir")}
           </Button>
         ) : (
-          <p className="text-[0.8125rem] text-foreground-muted">Adresi firma sahibi değiştirir.</p>
+          <p className="text-[0.8125rem] text-foreground-muted">
+            {t("Adresi firma sahibi değiştirir.")}
+          </p>
         )
       }
     >
@@ -347,12 +356,12 @@ function AddressCard({ data }: { data: Loaded }) {
           <span className="text-foreground-muted">{HOST}/</span>
           <span className="font-semibold">{panel.slug}</span>
         </span>
-        <CopyButton value={`https://${HOST}/${panel.slug}`} label="Panel adresini" />
+        <CopyButton value={`https://${HOST}/${panel.slug}`} label={t("Panel adresini")} />
       </p>
       {data.oldSlugs.length > 0 && (
         <div className="flex flex-col gap-2 border-t border-border pt-4">
           <h3 className="text-[0.8125rem] font-medium text-foreground-muted">
-            Buraya yönlenen eski adresler
+            {t("Buraya yönlenen eski adresler")}
           </h3>
           <ul className="flex flex-col gap-1.5 text-sm">
             {data.oldSlugs.map((o) => (
@@ -361,7 +370,7 @@ function AddressCard({ data }: { data: Loaded }) {
                   {HOST}/{o.slug}
                 </span>
                 <span className="text-[0.8125rem] text-foreground-muted">
-                  {dateFmt.format(new Date(o.redirects_until))} tarihine kadar
+                  {t("{day} tarihine kadar", { day: dateFmt.format(new Date(o.redirects_until)) })}
                 </span>
               </li>
             ))}
@@ -374,7 +383,7 @@ function AddressCard({ data }: { data: Loaded }) {
 }
 
 type Check = { state: "idle" | "checking" | "free" } | { state: "error"; message: string };
-const TAKEN = "Bu adres alınmış, başka bir adres seçin";
+const TAKEN = t("Bu adres alınmış, başka bir adres seçin");
 
 function AddressDialog({
   open,
@@ -399,15 +408,18 @@ function AddressDialog({
   useEffect(() => {
     if (!slug) return setCheck({ state: "idle" });
     if (slug === panel.slug)
-      return setCheck({ state: "error", message: "Şu anki adresiniz bu. Farklı bir adres yazın" });
+      return setCheck({
+        state: "error",
+        message: t("Şu anki adresiniz bu. Farklı bir adres yazın"),
+      });
     const parsed = tenantSlugSchema.safeParse(slug);
     if (!parsed.success)
       return setCheck({
         state: "error",
         message:
           parsed.error.issues[0]?.code === "custom"
-            ? "Bu adres kullanılamaz, başka bir adres seçin"
-            : "En az 3 karakter; küçük harf, rakam ve arada tire",
+            ? t("Bu adres kullanılamaz, başka bir adres seçin")
+            : t("En az 3 karakter; küçük harf, rakam ve arada tire"),
       });
     setCheck({ state: "checking" });
     let cancelled = false;
@@ -419,7 +431,7 @@ function AddressDialog({
       if (cancelled) return;
       setCheck(
         error
-          ? { state: "error", message: "Adres denetlenemedi. Tekrar deneyin" }
+          ? { state: "error", message: t("Adres denetlenemedi. Tekrar deneyin") }
           : data
             ? { state: "free" }
             : { state: "error", message: TAKEN },
@@ -434,7 +446,7 @@ function AddressDialog({
   async function submit() {
     if (check.state !== "free")
       return check.state === "idle"
-        ? setCheck({ state: "error", message: "Yeni adresi yazın" })
+        ? setCheck({ state: "error", message: t("Yeni adresi yazın") })
         : undefined;
     setBusy(true);
     const { error } = await supabase.rpc("change_tenant_slug", {
@@ -451,11 +463,11 @@ function AddressDialog({
             : error.code === "22023"
               ? error.message
               : error.code === "42501"
-                ? "Adresi yalnızca firma sahibi değiştirebilir"
-                : "Adres değiştirilemedi. Tekrar deneyin",
+                ? t("Adresi yalnızca firma sahibi değiştirebilir")
+                : t("Adres değiştirilemedi. Tekrar deneyin"),
       });
     onOpenChange(false);
-    toast.success("Panel adresi değişti");
+    toast.success(t("Panel adresi değişti"));
     navigate(`/${slug}/firma`, { replace: true });
   }
 
@@ -465,26 +477,28 @@ function AddressDialog({
       onOpenChange={(o) => !busy && onOpenChange(o)}
       tone="primary"
       icon={<Link2 />}
-      title="Panel adresi değiştirilsin mi?"
+      title={t("Panel adresi değiştirilsin mi?")}
       points={[
-        "Açık paneller yeni adrese kendiliğinden geçer; kimse yeniden giriş yapmaz.",
-        `Eski adres ${dateFmt.format(until)} tarihine kadar yenisine yönlenir, başka firma alamaz.`,
-        "Aynı anda en çok 3 eski adres yönlenir.",
+        t("Açık paneller yeni adrese kendiliğinden geçer; kimse yeniden giriş yapmaz."),
+        t("Eski adres {date} tarihine kadar yenisine yönlenir, başka firma alamaz.", {
+          date: dateFmt.format(until),
+        }),
+        t("Aynı anda en çok 3 eski adres yönlenir."),
       ]}
-      confirmLabel="Adresi değiştir"
+      confirmLabel={t("Adresi değiştir")}
       busy={busy}
       onConfirm={submit}
     >
       <div className="flex flex-col gap-3">
         <Field
-          label="Yeni adres"
+          label={t("Yeni adres")}
           error={check.state === "error" ? check.message : undefined}
           hint={
             check.state === "checking"
-              ? "Denetleniyor…"
+              ? t("Denetleniyor…")
               : check.state === "free"
-                ? `Kullanılabilir: ${HOST}/${slug}`
-                : "Küçük harf, rakam ve tire kullanın."
+                ? t("Kullanılabilir: {HOST}/{slug}", { HOST, slug })
+                : t("Küçük harf, rakam ve tire kullanın.")
           }
         >
           {(p) => (
@@ -503,7 +517,7 @@ function AddressDialog({
         </Field>
         {suggestion !== panel.slug && slug !== suggestion && (
           <p className="text-[0.8125rem] text-foreground-muted">
-            Öneri:{" "}
+            {t("Öneri:")}{" "}
             <button
               type="button"
               className="font-mono text-primary underline-offset-4 hover:underline"
@@ -525,20 +539,20 @@ const OPTIONS: Partial<Record<TenantProfileField, Record<string, string>>> = {
   province: Object.fromEntries(PROVINCES.map((p) => [p, p])),
 };
 const HINTS: Partial<Record<TenantProfileField, string>> = {
-  about: "En çok 500 karakter.",
-  tax_no: "10 rakam. Şahıs firmasıysanız TCKN yazmayın, boş bırakın.",
+  about: t("En çok 500 karakter."),
+  tax_no: t("10 rakam. Şahıs firmasıysanız TCKN yazmayın, boş bırakın."),
   mersis_no: "16 rakam.",
-  sgk_workplace_no: "26 rakam. SGK işyeri bildirgenizde yazar.",
-  nace_code: "Örn. 14.13.05",
+  sgk_workplace_no: t("26 rakam. SGK işyeri bildirgenizde yazar."),
+  nace_code: t("Örn. 14.13.05"),
 };
 const PLACEHOLDERS: Partial<Record<TenantProfileField, string>> = {
-  legal_name: "Örn. Kaya Tekstil Sanayi ve Ticaret A.Ş.",
+  legal_name: t("Örn. Kaya Tekstil Sanayi ve Ticaret A.Ş."),
   website: "firmaniz.com.tr",
-  tax_office: "Örn. Fethiye",
-  trade_registry_office: "Örn. Muğla",
+  tax_office: t("Örn. Fethiye"),
+  trade_registry_office: t("Örn. Muğla"),
   kep_address: "firmaniz@hs01.kep.tr",
   email: "bilgi@firmaniz.com.tr",
-  address: "Mahalle, cadde, bina ve kapı no",
+  address: t("Mahalle, cadde, bina ve kapı no"),
 };
 const NUMERIC: TenantProfileField[] = [
   "founded_year",
@@ -606,8 +620,8 @@ function ProfileForm({
     const parsed = tenantProfileSchema.safeParse(draft);
     const next: Record<string, string> = {};
     const name = draft.name.trim();
-    if (!name) next.name = "Firma adını yazın";
-    if (phoneIncomplete()) next.phone = "Telefon numarası eksik";
+    if (!name) next.name = t("Firma adını yazın");
+    if (phoneIncomplete()) next.phone = t("Telefon numarası eksik");
     for (const i of parsed.error?.issues ?? []) next[String(i.path[0])] ??= i.message;
     setErrors(next);
     if (!parsed.success || Object.keys(next).length) {
@@ -634,13 +648,13 @@ function ProfileForm({
     ];
     setBusy(false);
     if (saves.some((s) => s && (s.error || !s.data?.length)))
-      return toast.error("Kaydedilemedi. Bilgileri ve yetkinizi kontrol edip tekrar deneyin.");
+      return toast.error(t("Kaydedilemedi. Bilgileri ve yetkinizi kontrol edip tekrar deneyin."));
     // Show the cleaned values ("https://", digits only).
     const saved = toDraft(name, { ...profile, ...parsed.data });
     setBase(saved);
     setDraft(saved);
     setPhoneText(false);
-    toast.success("Firma profili kaydedildi");
+    toast.success(t("Firma profili kaydedildi"));
     if (changed.includes("name")) panel.refresh();
     await onSaved();
   }
@@ -662,7 +676,7 @@ function ProfileForm({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NONE}>Seçilmedi</SelectItem>
+                <SelectItem value={NONE}>{t("Seçilmedi")}</SelectItem>
                 {Object.entries(options).map(([k, v]) => (
                   <SelectItem key={k} value={k}>
                     {v}
@@ -728,8 +742,8 @@ function ProfileForm({
         >
           {s.id === "genel" && (
             <Field
-              label="Firma adı"
-              hint="Panelde, mobil uygulamada ve e-postalarda görünen ad."
+              label={t("Firma adı")}
+              hint={t("Panelde, mobil uygulamada ve e-postalarda görünen ad.")}
               error={errors.name}
               className="sm:col-span-2"
             >
@@ -750,14 +764,14 @@ function ProfileForm({
       {dirty && (
         <div className="sticky bottom-[calc(0.75rem+var(--support-bar,0px))] z-10 flex flex-wrap items-center justify-between gap-3 rounded-card bg-background px-5 py-3 shadow-(--shadow-pop) ring-1 ring-border">
           <p role="status" className="text-sm font-medium">
-            Kaydedilmemiş değişiklikler var
+            {t("Kaydedilmemiş değişiklikler var")}
           </p>
           <div className="flex gap-2">
             <Button type="button" variant="ghost" disabled={busy} onClick={reset}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button type="submit" disabled={busy}>
-              {busy ? "Kaydediliyor…" : "Kaydet"}
+              {busy ? t("Kaydediliyor…") : t("Kaydet")}
             </Button>
           </div>
         </div>

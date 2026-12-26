@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Avatar,
   AvatarStack,
@@ -92,7 +93,7 @@ export function DepartmentTree({
       if (!d)
         return {
           name: company?.name ?? "",
-          line: `Şirket, ${laid.nodes.length - 1} departman`,
+          line: t("Şirket, {count} departman", { count: laid.nodes.length - 1 }),
           company: true,
           noHead: false,
           edit: canEdit,
@@ -100,7 +101,11 @@ export function DepartmentTree({
         };
       return {
         name: d.name,
-        line: head ? `Müdürü ${head.name}` : data.filled ? "Müdürü seçilmedi" : "",
+        line: head
+          ? t("Müdürü {name}", { name: head.name })
+          : data.filled
+            ? t("Müdürü seçilmedi")
+            : "",
         company: false,
         noHead: canEdit && data.people.length > 0 && !head,
         edit: canEdit,
@@ -118,16 +123,19 @@ export function DepartmentTree({
           height: n.height * rem,
           data: info,
           selected: n.id === (selected ?? organizationId),
-          ariaLabel: info.company ? `${info.name} şirketi` : `${info.name} departmanı`,
+          ariaLabel: info.company
+            ? t("{name} şirketi", { name: info.name })
+            : t("{name} departmanı", { name: info.name }),
         };
       }),
       edges: laid.edges.map((e): Edge => ({
         ...e,
         // Under the company is where a department is when it has no other place.
         deletable: canEdit && e.source !== organizationId,
-        ariaLabel: `${data.departments.find((d) => d.id === e.target)?.name}, ${
-          data.departments.find((d) => d.id === e.source)?.name ?? company?.name
-        } altında`,
+        ariaLabel: t("{x}, {x2} altında", {
+          x: data.departments.find((d) => d.id === e.target)?.name ?? "",
+          x2: data.departments.find((d) => d.id === e.source)?.name ?? company?.name ?? "",
+        }),
       })),
     };
   }, [data, organizationId, canEdit, selected, rem]);
@@ -139,15 +147,17 @@ export function DepartmentTree({
       .update({ parent_department_id: parentId })
       .eq("id", id);
     if (error) {
-      toast.error("Departman taşınamadı", { description: writeError("department", error) });
+      toast.error(t("Departman taşınamadı"), { description: writeError("department", error) });
       return;
     }
     const name = (x: string | null) =>
       data.departments.find((d) => d.id === x)?.name ??
       data.organizations.find((o) => o.id === organizationId)?.name;
-    toast.success(`${name(id)} artık ${name(parentId)} altında`, {
+    toast.success(t("{x} artık {x2} altında", { x: name(id) ?? "", x2: name(parentId) ?? "" }), {
       action:
-        back === undefined ? undefined : { label: "Geri al", onClick: () => void move(id, back) },
+        back === undefined
+          ? undefined
+          : { label: t("Geri al"), onClick: () => void move(id, back) },
     });
     onSaved();
   }
@@ -181,14 +191,14 @@ export function DepartmentTree({
               onValueChange={(v) => setLocationId(v === ALL ? null : v)}
             >
               <SelectTrigger
-                aria-label="Lokasyona göre vurgula"
+                aria-label={t("Lokasyona göre vurgula")}
                 className="h-9 w-auto min-w-44 bg-background shadow-[var(--shadow-control)]"
               >
                 <MapPin className="size-4 text-foreground-muted" />
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={ALL}>Tüm lokasyonlar</SelectItem>
+                <SelectItem value={ALL}>{t("Tüm lokasyonlar")}</SelectItem>
                 {locations.map((l) => (
                   <SelectItem key={l.id} value={l.id}>
                     {l.name}
@@ -247,12 +257,12 @@ function Card({ data, selected }: NodeProps<CardNode>) {
           ))}
           {!data.roles.length && (
             <li className="flex h-11 items-center px-3.5 text-[0.8125rem] text-foreground-muted">
-              Henüz görev yok
+              {t("Henüz görev yok")}
             </li>
           )}
           {more > 0 && (
             <li className="flex h-8 items-center px-3.5 text-[0.8125rem] text-foreground-muted">
-              +{more} görev daha
+              {t("+{count} görev daha", { count: more })}
             </li>
           )}
         </ul>
@@ -262,7 +272,7 @@ function Card({ data, selected }: NodeProps<CardNode>) {
         position={Side.Right}
         className={handle}
         style={level}
-        title={data.edit ? "Sürükleyip altına alacağınız departmana bırakın" : undefined}
+        title={data.edit ? t("Sürükleyip altına alacağınız departmana bırakın") : undefined}
       />
     </div>
   );
@@ -277,7 +287,9 @@ function Role({ position: p, depth, reportsTo, team }: RoleRow) {
   const line = [
     team,
     only ? only.name : staff.text,
-    reportsTo === null ? "Kimseye bağlı değil" : reportsTo && `${reportsTo} görevine bağlı`,
+    reportsTo === null
+      ? t("Kimseye bağlı değil")
+      : reportsTo && t("{name} görevine bağlı", { name: reportsTo }),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -319,7 +331,7 @@ function Role({ position: p, depth, reportsTo, team }: RoleRow) {
               )}
             >
               {line}
-              {staff.over && <span className="sr-only"> (planlanandan fazla)</span>}
+              {staff.over && <span className="sr-only"> {t("(planlanandan fazla)")}</span>}
             </span>
           )}
         </span>

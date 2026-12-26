@@ -1,3 +1,4 @@
+import { dateLocale, rich, t } from "@motivera/ui/i18n";
 import { ownerTransferSchema } from "@motivera/shared";
 import {
   Alert,
@@ -22,7 +23,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { TURNSTILE_SITE_KEY, bffPost, supabase } from "../lib/supabase";
 
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long" });
 
 interface Transfer {
   to_name: string;
@@ -58,8 +59,8 @@ export function OwnerCard() {
     setBusy(false);
     setAsking(null);
     if (error)
-      toast.error("İşlem yapılamadı", {
-        description: error.code === "P0001" ? error.message : "Tekrar deneyin.",
+      toast.error(t("İşlem yapılamadı"), {
+        description: error.code === "P0001" ? error.message : t("Tekrar deneyin."),
       });
     else toast.success(done);
     await load();
@@ -70,25 +71,30 @@ export function OwnerCard() {
   const until = transfer && dateFmt.format(new Date(transfer.expires_at));
   return (
     <Block
-      title="Firma sahipliği"
+      title={t("Firma sahipliği")}
       icon={ShieldCheck}
       bodyClassName={blockBodyClass}
-      action={transfer && <Badge tone="warning">Yanıt bekleniyor</Badge>}
+      action={transfer && <Badge tone="warning">{t("Yanıt bekleniyor")}</Badge>}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="min-w-0 flex-1 basis-60 text-sm text-foreground-muted">
           {transfer?.incoming ? (
             <>
-              Firma sahibi, sahipliği size devretmek istiyor. Yanıt için son gün{" "}
-              <strong className="text-foreground">{until}</strong>.
+              {rich("Firma sahibi, sahipliği size devretmek istiyor. Yanıt için son gün {day}.", {
+                day: <strong className="text-foreground">{until}</strong>,
+              })}
             </>
           ) : transfer ? (
             <>
-              <strong className="text-foreground">{transfer.to_name}</strong> {until} tarihine kadar
-              kabul edebilir. O zamana kadar sahip sizsiniz.
+              {rich("{name} {day} tarihine kadar kabul edebilir. O zamana kadar sahip sizsiniz.", {
+                name: <strong className="text-foreground">{transfer.to_name}</strong>,
+                day: until,
+              })}
             </>
           ) : (
-            "Firmanın sahibi sizsiniz. Aboneliği, veri kopyasını ve panel adresini yalnızca siz yönetirsiniz."
+            t(
+              "Firmanın sahibi sizsiniz. Aboneliği, veri kopyasını ve panel adresini yalnızca siz yönetirsiniz.",
+            )
           )}
         </p>
         {transfer?.incoming ? (
@@ -96,26 +102,26 @@ export function OwnerCard() {
             <Button
               variant="secondary"
               disabled={busy}
-              onClick={() => void answer(false, "Teklifi reddettiniz")}
+              onClick={() => void answer(false, t("Teklifi reddettiniz"))}
             >
-              Reddet
+              {t("Reddet")}
             </Button>
             <Button disabled={busy} onClick={() => setAsking("accept")}>
-              Kabul et
+              {t("Kabul et")}
             </Button>
           </div>
         ) : transfer ? (
           <Button
             variant="secondary"
             disabled={busy}
-            onClick={() => void answer(false, "Devirden vazgeçtiniz")}
+            onClick={() => void answer(false, t("Devirden vazgeçtiniz"))}
           >
-            Vazgeç
+            {t("Vazgeç")}
           </Button>
         ) : (
           !panel.locked && (
             <Button variant="secondary" onClick={() => setAsking("start")}>
-              Sahipliği devret
+              {t("Sahipliği devret")}
             </Button>
           )
         )}
@@ -125,15 +131,15 @@ export function OwnerCard() {
         onOpenChange={(o) => !busy && setAsking(o ? "accept" : null)}
         tone="primary"
         icon={<ShieldCheck />}
-        title={`${panel.tenantName} firmasının sahibi siz olun mu?`}
+        title={t("{tenantName} firmasının sahibi siz olun mu?", { tenantName: panel.tenantName })}
         points={[
-          "Panelin bütün yetkileri size geçer.",
-          "Abonelik ve ödeme sizin sorumluluğunuzda olur.",
-          "Firma sahibiyken hesabınızı silemez, işten ayrıldı olarak işaretlenemezsiniz.",
+          t("Panelin bütün yetkileri size geçer."),
+          t("Abonelik ve ödeme sizin sorumluluğunuzda olur."),
+          t("Firma sahibiyken hesabınızı silemez, işten ayrıldı olarak işaretlenemezsiniz."),
         ]}
-        confirmLabel="Sahipliği kabul et"
+        confirmLabel={t("Sahipliği kabul et")}
         busy={busy}
-        onConfirm={() => void answer(true, "Artık firmanın sahibi sizsiniz")}
+        onConfirm={() => void answer(true, t("Artık firmanın sahibi sizsiniz"))}
       />
       <StartDialog
         open={asking === "start"}
@@ -197,7 +203,7 @@ function StartDialog({
             .order("first_name")
             .returns<Person[]>();
       if (cancelled) return;
-      if (!list?.data) return setAlert("Kişiler yüklenemedi. Pencereyi kapatıp tekrar açın.");
+      if (!list?.data) return setAlert(t("Kişiler yüklenemedi. Pencereyi kapatıp tekrar açın."));
       setPeople(list.data);
     })();
     return () => {
@@ -230,16 +236,16 @@ function StartDialog({
     turnstile.current?.reset();
     setToken("");
     if (status === 200) {
-      toast.success("Devir isteği gönderildi", {
-        description: "Yeni sahip 7 gün içinde kabul ederse sahiplik geçer.",
+      toast.success(t("Devir isteği gönderildi"), {
+        description: t("Yeni sahip 7 gün içinde kabul ederse sahiplik geçer."),
       });
       return onStarted();
     }
     if (data.fields) return setErrors(data.fields);
     setAlert(
       data.error === "locked" || data.error === "rate_limited"
-        ? "Çok fazla deneme yapıldı. Bir süre sonra tekrar deneyin."
-        : "İstek gönderilemedi. Tekrar deneyin.",
+        ? t("Çok fazla deneme yapıldı. Bir süre sonra tekrar deneyin.")
+        : t("İstek gönderilemedi. Tekrar deneyin."),
     );
   }
 
@@ -247,31 +253,37 @@ function StartDialog({
     <ConfirmDialog
       open={open}
       onOpenChange={(o) => !o && !busy && onClose()}
-      title="Firma sahipliği devredilsin mi?"
+      title={t("Firma sahipliği devredilsin mi?")}
       points={[
-        "Seçtiğiniz kişi 7 gün içinde kabul edince sahiplik geçer. O zamana kadar vazgeçebilirsiniz.",
-        "“Firma Sahibi” rolünüz yeni sahibe geçer; diğer rolleriniz kalır.",
-        "Başka rolünüz yoksa web paneline giremezsiniz. Gerekiyorsa önce kendinize bir rol verin.",
+        t(
+          "Seçtiğiniz kişi 7 gün içinde kabul edince sahiplik geçer. O zamana kadar vazgeçebilirsiniz.",
+        ),
+        t("“Firma Sahibi” rolünüz yeni sahibe geçer; diğer rolleriniz kalır."),
+        t(
+          "Başka rolünüz yoksa web paneline giremezsiniz. Gerekiyorsa önce kendinize bir rol verin.",
+        ),
       ]}
-      confirmLabel="Devir isteğini gönder"
+      confirmLabel={t("Devir isteğini gönder")}
       busy={busy}
       onConfirm={() => void submit()}
     >
       <div className="flex flex-col gap-4">
         {alert && <Alert>{alert}</Alert>}
         <Field
-          label="Yeni sahip"
+          label={t("Yeni sahip")}
           error={errors.employeeId}
           hint={
             people?.length === 0
-              ? "Web paneline girebilen başka kimse yok. Önce birine kartından panel yetkisi olan bir rol verin."
-              : "Listede web paneline girebilen çalışanlar var."
+              ? t(
+                  "Web paneline girebilen başka kimse yok. Önce birine kartından panel yetkisi olan bir rol verin.",
+                )
+              : t("Listede web paneline girebilen çalışanlar var.")
           }
         >
           {(p) => (
             <Select value={employeeId} onValueChange={setEmployeeId} disabled={!people?.length}>
               <SelectTrigger {...p}>
-                <SelectValue placeholder="Bir çalışan seçin" />
+                <SelectValue placeholder={t("Bir çalışan seçin")} />
               </SelectTrigger>
               <SelectContent>
                 {people?.map((e) => (
@@ -283,7 +295,7 @@ function StartDialog({
             </Select>
           )}
         </Field>
-        <Field label="Şifreniz" error={errors.password}>
+        <Field label={t("Şifreniz")} error={errors.password}>
           {(p) => (
             <Input
               {...p}

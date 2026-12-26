@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import type { OrgData, OrgPerson, Position } from "./organization";
 
 /** People holding a position, by name. */
@@ -85,8 +86,10 @@ export function orgIssues(data: OrgData, organizationId: string): OrgIssue[] {
     ...tops.map(({ p }): OrgIssue => ({
       kind: "manager",
       id: p.id,
-      title: `${p.name} kime bağlı?`,
-      detail: `${deptName.get(p.department_id)} departmanında. Seçtiğiniz görevdeki kişi onun yöneticisi olur.`,
+      title: t("{name} kime bağlı?", { name: p.name }),
+      detail: t("{department} departmanında. Seçtiğiniz görevdeki kişi onun yöneticisi olur.", {
+        department: deptName.get(p.department_id) ?? "",
+      }),
     })),
     // Without people there is nobody to pick yet.
     ...(data.people.length
@@ -95,8 +98,8 @@ export function orgIssues(data: OrgData, organizationId: string): OrgIssue[] {
           .map((d): OrgIssue => ({
             kind: "head",
             id: d.id,
-            title: `${d.name} departmanının müdürü kim?`,
-            detail: "Departman müdürünün onaylayacağı talepler bu kişiye gider.",
+            title: t("{name} departmanının müdürü kim?", { name: d.name }),
+            detail: t("Departman müdürünün onaylayacağı talepler bu kişiye gider."),
           }))
       : []),
     ...departments
@@ -104,17 +107,21 @@ export function orgIssues(data: OrgData, organizationId: string): OrgIssue[] {
       .map((d): OrgIssue => ({
         kind: "empty",
         id: d.id,
-        title: `${d.name} departmanında hangi görevler var?`,
-        detail:
+        title: t("{name} departmanında hangi görevler var?", { name: d.name }),
+        detail: t(
           "Henüz pozisyon yok. Bu departmana personel ekleyebilmek için en az bir pozisyon gerekir.",
+        ),
       })),
     ...positions
       .filter((p) => p.headcount !== null && (data.filled?.[p.id] ?? 0) > p.headcount)
       .map((p): OrgIssue => ({
         kind: "over",
         id: p.id,
-        title: `${p.name} görevinde kaç kişi olmalı?`,
-        detail: `${p.headcount} kişi planlandı, ${data.filled![p.id]} kişi çalışıyor.`,
+        title: t("{name} görevinde kaç kişi olmalı?", { name: p.name }),
+        detail: t("{headcount} kişi planlandı, {x} kişi çalışıyor.", {
+          headcount: p.headcount ?? "",
+          x: data.filled![p.id] ?? "",
+        }),
       })),
   ];
 }

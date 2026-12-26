@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Alert,
   Block,
@@ -252,24 +253,26 @@ export function OrganizationView({
   return (
     <Page
       width="wide"
-      title="Organizasyon yapısı"
-      description="Hangi departman neyin altında, kim hangi görevde, kime bağlı? Onaylar buradaki yöneticilere gider."
+      title={t("Organizasyon yapısı")}
+      description={t(
+        "Hangi departman neyin altında, kim hangi görevde, kime bağlı? Onaylar buradaki yöneticilere gider.",
+      )}
       actions={
         canEdit &&
         org && (
           <div className="flex items-center gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="secondary">Diğer</Button>
+                <Button variant="secondary">{t("Diğer")}</Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onSelect={() => setImportOpen(true)}>
                   <Upload />
-                  Excel'den aktar
+                  {t("Excel'den aktar")}
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => setListsOpen(true)}>
                   <List />
-                  Maaş bandı ve masraf merkezleri
+                  {t("Maaş bandı ve masraf merkezleri")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -278,7 +281,7 @@ export function OrganizationView({
                 <DropdownMenuTrigger asChild>
                   <Button>
                     <Plus />
-                    Ekle
+                    {t("Ekle")}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-80">
@@ -286,20 +289,20 @@ export function OrganizationView({
                     [
                       [
                         Layers,
-                        "Departman",
-                        "Şirketin ya da başka bir departmanın altına",
+                        t("Departman"),
+                        t("Şirketin ya da başka bir departmanın altına"),
                         () => setAddingDepartments({ parentId: here }),
                       ],
                       [
                         UserRound,
-                        "Pozisyon",
-                        "Departmandaki bir görev ve kime bağlı olduğu",
+                        t("Pozisyon"),
+                        t("Departmandaki bir görev ve kime bağlı olduğu"),
                         () => setAddingPosition({ departmentId: here }),
                       ],
                       [
                         MapPin,
-                        "Lokasyon",
-                        "Şube, ofis, mağaza ya da fabrika",
+                        t("Lokasyon"),
+                        t("Şube, ofis, mağaza ya da fabrika"),
                         () => setNaming({ kind: "location", parentId: org.id, name: "" }),
                       ],
                     ] as const
@@ -324,8 +327,8 @@ export function OrganizationView({
       }
     >
       {failed && (
-        <Alert title="Organizasyon yapısı yüklenemedi">
-          Bağlantınızı kontrol edip sayfayı yenileyin.
+        <Alert title={t("Organizasyon yapısı yüklenemedi")}>
+          {t("Bağlantınızı kontrol edip sayfayı yenileyin.")}
         </Alert>
       )}
       {!data && !failed && <OverviewSkeleton />}
@@ -350,20 +353,22 @@ export function OrganizationView({
             illustration="people"
             title={
               orgs.length > 1
-                ? `${org?.name} için departman ekleyin`
-                : "Yapınızı birkaç dakikada kurun"
+                ? t("{name} için departman ekleyin", { name: org?.name ?? "" })
+                : t("Yapınızı birkaç dakikada kurun")
             }
-            description="Departmanlarınızı seçin, görevleri ekleyin. Şema kendiliğinden çizilir."
+            description={t(
+              "Departmanlarınızı seçin, görevleri ekleyin. Şema kendiliğinden çizilir.",
+            )}
             action={
               canEdit && (
                 <div className="flex flex-wrap justify-center gap-2">
                   <Button onClick={() => setAddingDepartments({ parentId: "" })}>
                     <Layers />
-                    Departmanları seç
+                    {t("Departmanları seç")}
                   </Button>
                   <Button variant="secondary" onClick={() => setImportOpen(true)}>
                     <Upload />
-                    Excel'den aktar
+                    {t("Excel'den aktar")}
                   </Button>
                 </div>
               )
@@ -385,13 +390,13 @@ export function OrganizationView({
             />
             <TabsList className="w-fit max-w-full">
               <TabsTrigger value="build" icon={<PencilLine />}>
-                Kur
+                {t("Kur")}
               </TabsTrigger>
               <TabsTrigger value="departments" icon={<Layers />}>
-                Şema
+                {t("Şema")}
               </TabsTrigger>
               <TabsTrigger value="locations" icon={<MapPin />}>
-                Lokasyonlar
+                {t("Lokasyonlar")}
               </TabsTrigger>
             </TabsList>
             {canEdit && (
@@ -464,7 +469,7 @@ export function OrganizationView({
                     setGaps(false);
                   }}
                 >
-                  Kapat
+                  {t("Kapat")}
                 </Button>
                 <OrgPanel
                   data={data}
@@ -568,7 +573,7 @@ function CompanyMenu({
     <>
       <Building2 aria-hidden className="size-5 shrink-0" />
       <span className="flex min-w-0 flex-col text-left leading-tight">
-        <span className="text-xs text-foreground-muted">Şirket</span>
+        <span className="text-xs text-foreground-muted">{t("Şirket")}</span>
         <span className="truncate text-sm font-semibold">{company.name}</span>
       </span>
     </>
@@ -610,11 +615,11 @@ function CompanyMenu({
               onSelect={() => onName({ kind: "organization", id: company.id, name: company.name })}
             >
               <PencilLine />
-              Adını değiştir
+              {t("Adını değiştir")}
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => onName({ kind: "organization", name: "" })}>
               <Plus />
-              Başka bir şirket ekle
+              {t("Başka bir şirket ekle")}
             </DropdownMenuItem>
             {companies.length > 1 && (
               <DropdownMenuItem
@@ -624,7 +629,7 @@ function CompanyMenu({
                 }
               >
                 <Trash2 />
-                Bu şirketi sil
+                {t("Bu şirketi sil")}
               </DropdownMenuItem>
             )}
           </>
@@ -651,21 +656,23 @@ function Locations({
 }) {
   return (
     <Block
-      title="Lokasyonlar"
+      title={t("Lokasyonlar")}
       icon={MapPin}
-      note="Şube, ofis, mağaza ya da fabrika. Pozisyona seçince kişinin nerede çalıştığı belli olur."
+      note={t(
+        "Şube, ofis, mağaza ya da fabrika. Pozisyona seçince kişinin nerede çalıştığı belli olur.",
+      )}
       action={
         canEdit && (
           <Button variant="secondary" size="sm" onClick={onAdd}>
             <Plus />
-            Lokasyon
+            {t("Lokasyon")}
           </Button>
         )
       }
     >
       {locations.length === 0 ? (
         <p className="px-2.5 py-3 text-sm text-foreground-muted">
-          Henüz lokasyon yok. Tek yerde çalışıyorsanız eklemeniz gerekmez.
+          {t("Henüz lokasyon yok. Tek yerde çalışıyorsanız eklemeniz gerekmez.")}
         </p>
       ) : (
         <Rows>
@@ -676,7 +683,11 @@ function Locations({
                 key={l.id}
                 lead={<IconTile icon={MapPin} />}
                 title={l.name}
-                detail={here.length ? `${here.length} pozisyon` : "Henüz pozisyon seçilmedi"}
+                detail={
+                  here.length
+                    ? t("{count} pozisyon", { count: here.length })
+                    : t("Henüz pozisyon seçilmedi")
+                }
               >
                 {canEdit && (
                   <RowMenu

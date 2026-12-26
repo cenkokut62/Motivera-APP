@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { MODULE_LABELS, PERMISSIONS, type PermissionKey } from "@motivera/shared";
 import {
   Alert,
@@ -43,9 +44,9 @@ const MODULE_OPTIONS = MODULES.map(([m]) => ({ value: m, label: MODULE_LABELS[m]
 
 const nameError = (name: string) =>
   name.trim().length === 0
-    ? "Rol adını yazın"
+    ? t("Rol adını yazın")
     : name.trim().length > 100
-      ? "En fazla 100 karakter"
+      ? t("En fazla 100 karakter")
       : null;
 
 async function loadRoles(tenantId: string): Promise<RoleRow[]> {
@@ -116,7 +117,7 @@ export function RolesView({
     const h = columnHelper<RoleRow>();
     return [
       h.accessor("name", {
-        header: "Rol",
+        header: t("Rol"),
         enableHiding: false,
         sortFn: "text",
         cell: ({ row }) => {
@@ -135,7 +136,7 @@ export function RolesView({
                   {r.name}
                 </span>
                 <span className="line-clamp-1 max-w-md text-[0.8125rem] text-foreground-muted">
-                  {r.description || "Açıklama yok"}
+                  {r.description || t("Açıklama yok")}
                 </span>
               </span>
             </button>
@@ -146,13 +147,15 @@ export function RolesView({
         (r) => MODULES.filter(([, keys]) => keys.some((k) => r.permissions.has(k))).map(([m]) => m),
         {
           id: "modules",
-          header: "Kapsam",
+          header: t("Kapsam"),
           enableSorting: false,
           filterFn: facetFilter,
           cell: ({ getValue }) => {
             const mods = getValue();
             if (mods.length === 0)
-              return <span className="text-[0.8125rem] text-foreground-muted">Yetki yok</span>;
+              return (
+                <span className="text-[0.8125rem] text-foreground-muted">{t("Yetki yok")}</span>
+              );
             return (
               <div className="flex max-w-72 flex-wrap gap-1.5">
                 {mods.slice(0, 3).map((m) => (
@@ -166,7 +169,7 @@ export function RolesView({
       ),
       h.accessor((r) => r.permissions.size, {
         id: "permissions",
-        header: "Yetki",
+        header: t("Yetki"),
         sortFn: "alphanumeric",
         sortDescFirst: true,
         cell: ({ getValue }) => {
@@ -189,12 +192,12 @@ export function RolesView({
       ...(showMembers
         ? [
             h.accessor("members", {
-              header: "Kişi",
+              header: t("Kişi"),
               sortFn: "alphanumeric",
               sortDescFirst: true,
               cell: ({ getValue }) => (
                 <span className="text-[0.8125rem] text-foreground-muted tabular-nums">
-                  {getValue()} kişi
+                  {t("{count} kişi", { count: getValue<number>() })}
                 </span>
               ),
             }),
@@ -202,7 +205,7 @@ export function RolesView({
         : []),
       h.display({
         id: "actions",
-        header: () => <span className="sr-only">İşlemler</span>,
+        header: () => <span className="sr-only">{t("İşlemler")}</span>,
         enableHiding: false,
         cell: ({ row }) => {
           const r = row.original;
@@ -210,21 +213,25 @@ export function RolesView({
             <div className="flex justify-end">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon-sm" aria-label={`${r.name} için işlemler`}>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={t("{name} için işlemler", { name: r.name })}
+                  >
                     <Ellipsis />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem onSelect={() => setOpenId(r.id)}>
                     <PencilLine />
-                    {panel.permissions.has("roles.edit") ? "Düzenle" : "Görüntüle"}
+                    {panel.permissions.has("roles.edit") ? t("Düzenle") : t("Görüntüle")}
                   </DropdownMenuItem>
                   {canDelete(r) && (
                     <>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem tone="danger" onSelect={() => setDeleting(r)}>
                         <Trash2 />
-                        Rolü sil
+                        {t("Rolü sil")}
                       </DropdownMenuItem>
                     </>
                   )}
@@ -242,38 +249,43 @@ export function RolesView({
 
   return (
     <Page
-      title="Roller ve yetkiler"
-      description="Rol, bir yetki setidir. Kimseye kendi yetkinizden geniş bir rol veremezsiniz."
+      title={t("Roller ve yetkiler")}
+      description={t(
+        "Rol, bir yetki setidir. Kimseye kendi yetkinizden geniş bir rol veremezsiniz.",
+      )}
       actions={
         canCreate && (
           <Button onClick={() => setCreating(true)}>
             <Plus />
-            Rol oluştur
+            {t("Rol oluştur")}
           </Button>
         )
       }
     >
       {failed && (
-        <Alert title="Roller yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
+        <Alert title={t("Roller yüklenemedi")}>
+          {t("Bağlantınızı kontrol edip sayfayı yenileyin.")}
+        </Alert>
       )}
       <DataTable
-        caption="Roller"
+        caption={t("Roller")}
         data={roles ?? NO_ROLES}
         loading={!roles && !failed}
         columns={columns}
         getRowId={(r) => r.id}
         initialSort={{ id: "name" }}
         search={SEARCH}
-        filters={[{ column: "modules", title: "Kapsam", options: MODULE_OPTIONS }]}
+        filters={[{ column: "modules", title: t("Kapsam"), options: MODULE_OPTIONS }]}
         empty={{
           illustration: "roles",
-          title: "Henüz rol yok",
-          description:
+          title: t("Henüz rol yok"),
+          description: t(
             "Yetkililere görev vermek için ilk rolü oluşturun; yetkilerini sonra seçersiniz.",
+          ),
           action: canCreate && (
             <Button variant="secondary" onClick={() => setCreating(true)}>
               <Plus />
-              İlk rolü oluştur
+              {t("İlk rolü oluştur")}
             </Button>
           ),
         }}
@@ -304,7 +316,7 @@ export function RolesView({
 }
 
 const NO_ROLES: RoleRow[] = [];
-const SEARCH = { placeholder: "Rol ara", text: (r: RoleRow) => `${r.name} ${r.description}` };
+const SEARCH = { placeholder: t("Rol ara"), text: (r: RoleRow) => `${r.name} ${r.description}` };
 
 function RoleSheet({
   role,
@@ -349,10 +361,10 @@ function RoleSheet({
       .update({ name: name.trim(), description: description.trim() || null })
       .eq("id", role.id);
     setBusyKey(null);
-    if (dbError?.code === "23505") return setError("Bu adla bir rol zaten var");
-    if (dbError) return setAlert("Rol kaydedilemedi. Yetkinizi kontrol edip tekrar deneyin.");
+    if (dbError?.code === "23505") return setError(t("Bu adla bir rol zaten var"));
+    if (dbError) return setAlert(t("Rol kaydedilemedi. Yetkinizi kontrol edip tekrar deneyin."));
     panel.refresh();
-    toast.success("Rol kaydedildi", { description: name.trim() });
+    toast.success(t("Rol kaydedildi"), { description: name.trim() });
   }
 
   async function toggle(key: PermissionKey, on: boolean) {
@@ -370,7 +382,7 @@ function RoleSheet({
     setBusyKey(null);
     // Success needs no message: the switch follows the reloaded role.
     if (!dbError) return panel.refresh();
-    setAlert("Yetki değiştirilemedi. Yetkinizi kontrol edip tekrar deneyin.");
+    setAlert(t("Yetki değiştirilemedi. Yetkinizi kontrol edip tekrar deneyin."));
   }
 
   return (
@@ -379,7 +391,7 @@ function RoleSheet({
       open
       onOpenChange={(o) => !o && onClose()}
       title={role.name}
-      description={`${role.permissions.size} yetki${panel.permissions.has("members.view") ? ` · ${role.members} kişide` : ""}`}
+      description={`${t("{count} yetki", { count: role.permissions.size })}${panel.permissions.has("members.view") ? t(" · {members} kişide", { members: role.members }) : ""}`}
       footer={
         (canEdit || canDelete) && (
           <>
@@ -390,14 +402,14 @@ function RoleSheet({
                 onClick={() => onDelete(role)}
               >
                 <Trash2 />
-                Rolü sil
+                {t("Rolü sil")}
               </Button>
             ) : (
               <span />
             )}
             {canEdit && (
               <Button disabled={!dirty || busyKey === "details"} onClick={save}>
-                {busyKey === "details" ? "Kaydediliyor…" : "Değişiklikleri kaydet"}
+                {busyKey === "details" ? t("Kaydediliyor…") : t("Değişiklikleri kaydet")}
               </Button>
             )}
           </>
@@ -406,7 +418,7 @@ function RoleSheet({
     >
       {alert && <Alert>{alert}</Alert>}
       <div className="flex flex-col gap-4">
-        <Field label="Rol adı" error={error ?? undefined}>
+        <Field label={t("Rol adı")} error={error ?? undefined}>
           {(p) => (
             <Input
               {...p}
@@ -416,7 +428,7 @@ function RoleSheet({
             />
           )}
         </Field>
-        <Field label="Açıklama" hint="Rolün ne için olduğunu bir cümleyle yazın.">
+        <Field label={t("Açıklama")} hint={t("Rolün ne için olduğunu bir cümleyle yazın.")}>
           {(p) => (
             <Textarea
               {...p}
@@ -432,8 +444,8 @@ function RoleSheet({
 
       <div className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between">
-          <h3 className="font-heading text-base font-semibold">Yetkiler</h3>
-          <p className="text-xs text-foreground-muted">Değişiklik anında kaydedilir.</p>
+          <h3 className="font-heading text-base font-semibold">{t("Yetkiler")}</h3>
+          <p className="text-xs text-foreground-muted">{t("Değişiklik anında kaydedilir.")}</p>
         </div>
         {MODULES.map(([module, keys]) => {
           const on = keys.filter((k) => role.permissions.has(k)).length;
@@ -456,9 +468,10 @@ function RoleSheet({
                     <span className={held ? "" : "text-foreground-muted"}>
                       {PERMISSIONS[key].label}
                       {closedByPackage(panel, key) ? (
-                        <span className="ml-1.5 text-xs">(paketinizde yok)</span>
+                        <span className="ml-1.5 text-xs">{t("(paketinizde yok)")}</span>
                       ) : (
-                        canEdit && !held && <span className="ml-1.5 text-xs">(sizde yok)</span>
+                        canEdit &&
+                        !held && <span className="ml-1.5 text-xs">{t("(sizde yok)")}</span>
                       )}
                     </span>
                     <Switch
@@ -511,9 +524,9 @@ function CreateRoleDialog({
     setBusy(false);
     if (dbError)
       return setError(
-        dbError.code === "23505" ? "Bu adla bir rol zaten var" : "Rol oluşturulamadı",
+        dbError.code === "23505" ? t("Bu adla bir rol zaten var") : t("Rol oluşturulamadı"),
       );
-    toast.success("Rol oluşturuldu", { description: "Şimdi yetkilerini seçin." });
+    toast.success(t("Rol oluşturuldu"), { description: t("Şimdi yetkilerini seçin.") });
     onCreated(data.id);
   }
 
@@ -521,15 +534,15 @@ function CreateRoleDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         icon={ShieldCheck}
-        title="Rol oluştur"
-        description="Rol yetkisiz oluşur; yetkileri bir sonraki adımda seçersiniz."
+        title={t("Rol oluştur")}
+        description={t("Rol yetkisiz oluşur; yetkileri bir sonraki adımda seçersiniz.")}
         footer={
           <>
             <Button variant="secondary" onClick={() => onOpenChange(false)}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button form="create-role" type="submit" disabled={busy}>
-              {busy ? "Oluşturuluyor…" : "Oluştur"}
+              {busy ? t("Oluşturuluyor…") : t("Oluştur")}
             </Button>
           </>
         }
@@ -543,17 +556,17 @@ function CreateRoleDialog({
           }}
           className="flex flex-col gap-4"
         >
-          <Field label="Rol adı" error={error ?? undefined}>
+          <Field label={t("Rol adı")} error={error ?? undefined}>
             {(p) => (
               <Input
                 {...p}
-                placeholder="Örn. Bölge müdürü"
+                placeholder={t("Örn. Bölge müdürü")}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
             )}
           </Field>
-          <Field label="Açıklama (isteğe bağlı)">
+          <Field label={t("Açıklama (isteğe bağlı)")}>
             {(p) => (
               <Textarea
                 {...p}
@@ -591,11 +604,11 @@ function DeleteRoleDialog({
     setBusy(false);
     // RLS hides rows the viewer may not delete, so zero rows means "not allowed".
     if (error || !data?.length)
-      return setAlert("Rol silinemedi. Yetkinizi kontrol edip tekrar deneyin.");
+      return setAlert(t("Rol silinemedi. Yetkinizi kontrol edip tekrar deneyin."));
     onClose();
     onDeleted();
     refresh();
-    toast.success(`“${role.name}” rolü silindi`);
+    toast.success(t("“{name}” rolü silindi", { name: role.name }));
   }
 
   return (
@@ -603,18 +616,21 @@ function DeleteRoleDialog({
       icon={<Trash2 />}
       open={role !== null}
       onOpenChange={(o) => !o && onClose()}
-      title={role ? `“${role.name}” rolü silinsin mi?` : ""}
+      title={role ? t("“{name}” rolü silinsin mi?", { name: role.name }) : ""}
       points={
         role
           ? [
               role.members > 0
-                ? `Rol ${role.members} kişiden kaldırılır; bu kişiler rolün verdiği yetkileri kaybeder.`
-                : "Rol henüz kimseye verilmemiş.",
-              "Bu işlem geri alınamaz.",
+                ? t(
+                    "Rol {members} kişiden kaldırılır; bu kişiler rolün verdiği yetkileri kaybeder.",
+                    { members: role.members },
+                  )
+                : t("Rol henüz kimseye verilmemiş."),
+              t("Bu işlem geri alınamaz."),
             ]
           : undefined
       }
-      confirmLabel="Rolü sil"
+      confirmLabel={t("Rolü sil")}
       busy={busy}
       onConfirm={remove}
     >

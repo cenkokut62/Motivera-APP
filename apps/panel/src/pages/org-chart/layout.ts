@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { leadPosition } from "../org-health";
 import type { OrgData } from "../organization";
 
@@ -107,9 +108,14 @@ export function locationCode(name: string) {
 
 /** Staffing line of a position: people holding it when known, and the planned number. */
 export function staffing(headcount: number | null, filled: number | null) {
-  if (filled === null) return { text: headcount ? `${headcount} kişilik` : "", over: false };
+  if (filled === null)
+    return { text: headcount ? t("{count} kişilik", { count: headcount }) : "", over: false };
   return {
-    text: headcount ? `${filled} / ${headcount} kişi` : filled ? `${filled} kişi` : "Kimse yok",
+    text: headcount
+      ? t("{filled} / {headcount} kişi", { filled, headcount })
+      : filled
+        ? t("{count} kişi", { count: filled })
+        : t("Kimse yok"),
     over: headcount !== null && filled > headcount,
   };
 }

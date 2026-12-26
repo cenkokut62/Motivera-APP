@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import "@xyflow/react/dist/base.css";
 import { Button, cn } from "@motivera/ui";
 import { Maximize, Minus, Plus } from "@motivera/ui/icons";
@@ -128,10 +129,10 @@ function Inner({
   }, [rf, placed, selected, there]);
 
   const tools = [
-    { label: "Yakınlaştır", icon: <Plus />, run: () => void rf.zoomIn() },
-    { label: "Uzaklaştır", icon: <Minus />, run: () => void rf.zoomOut() },
+    { label: t("Yakınlaştır"), icon: <Plus />, run: () => void rf.zoomIn() },
+    { label: t("Uzaklaştır"), icon: <Minus />, run: () => void rf.zoomOut() },
     {
-      label: "Tümünü göster",
+      label: t("Tümünü göster"),
       icon: <Maximize />,
       run: () => void rf.fitView({ padding: 0.06, minZoom: 0.2, maxZoom: 1, duration: glide() }),
     },
@@ -168,7 +169,7 @@ function Inner({
           setLine(null);
           list.forEach((e) => onUnlink(e.target));
         }}
-        deleteKeyCode={canEdit ? ["Backspace", "Delete"] : null}
+        deleteKeyCode={canEdit ? ["Backspace", "Delete"] : null} // i18n-stored
         nodesDraggable={false}
         nodesConnectable={canEdit}
         edgesFocusable={canEdit}
@@ -208,9 +209,10 @@ function Inner({
 }
 
 const ARIA = {
-  "node.a11yDescription.default": "Seçmek için Enter veya Boşluk tuşuna basın.",
-  "node.a11yDescription.keyboardDisabled": "Klavyeyle seçim kapalı.",
-  "edge.a11yDescription.default":
+  "node.a11yDescription.default": t("Seçmek için Enter veya Boşluk tuşuna basın."),
+  "node.a11yDescription.keyboardDisabled": t("Klavyeyle seçim kapalı."),
+  "edge.a11yDescription.default": t(
     "Bağlantıyı seçmek için Enter, kaldırmak için Delete tuşuna basın.",
-  "handle.ariaLabel": "Bağlantı noktası",
+  ),
+  "handle.ariaLabel": t("Bağlantı noktası"),
 };

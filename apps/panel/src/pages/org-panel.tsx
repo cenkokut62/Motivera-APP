@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   type AnimatedIcon,
   Avatar,
@@ -67,7 +68,7 @@ export function OrgPanel(props: PanelProps) {
     <aside
       ref={box}
       id="yapi-ayarlari"
-      aria-label={department || position ? "Seçilenin ayarları" : "Yapının durumu"}
+      aria-label={department || position ? t("Seçilenin ayarları") : t("Yapının durumu")}
       className="flex min-w-0 scroll-mt-20 flex-col gap-4 overflow-y-auto rounded-card border border-border bg-surface p-4 lg:max-h-[clamp(28rem,calc(100vh-15rem),52rem)]"
     >
       {department ? (
@@ -102,7 +103,12 @@ function Head({
         <p className="text-[0.8125rem] text-foreground-muted">{detail}</p>
       </div>
       {onDelete && (
-        <Button variant="ghost" size="icon-sm" aria-label={`${title}, sil`} onClick={onDelete}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={t("{name}, sil", { name: title })}
+          onClick={onDelete}
+        >
           <Trash2 />
         </Button>
       )}
@@ -122,7 +128,7 @@ function Overview({ data, company, canEdit, onSelect }: PanelProps) {
         />
         <div className="min-w-0">
           <h2 className="font-heading text-base leading-snug font-semibold">
-            {issues.length ? `${issues.length} eksik var` : "Yapı tamam"}
+            {issues.length ? t("{count} eksik var", { count: issues.length }) : t("Yapı tamam")}
           </h2>
           <p className="text-[0.8125rem] text-foreground-muted [overflow-wrap:anywhere]">
             {company.name}
@@ -152,8 +158,8 @@ function Overview({ data, company, canEdit, onSelect }: PanelProps) {
       )}
       <p className="text-sm text-foreground-muted">
         {canEdit
-          ? "Bir eksiğe tıklayınca ayarı burada açılır. Her değişiklik hemen kaydedilir."
-          : "Bir karta tıklayınca ayrıntıları burada açılır."}
+          ? t("Bir eksiğe tıklayınca ayarı burada açılır. Her değişiklik hemen kaydedilir.")
+          : t("Bir karta tıklayınca ayrıntıları burada açılır.")}
       </p>
     </>
   );
@@ -186,7 +192,7 @@ function DepartmentForm({
       <Head
         icon={Layers}
         title={d.name}
-        detail={`Departman, ${company.name}`}
+        detail={t("Departman, {name}", { name: company.name })}
         onDelete={
           canEdit ? () => onRemove({ kind: "department", id: d.id, name: d.name }) : undefined
         }
@@ -194,17 +200,19 @@ function DepartmentForm({
       {canEdit ? (
         <>
           <TextSetting
-            label="Departman adı"
+            label={t("Departman adı")}
             value={d.name}
             check={checkName}
             onSave={(name) => save({ name })}
           />
           <PickSetting
-            label="Hangi departmanın altında?"
-            hint="Şemadaki yerini belirler. Onaylar bu bağlantıya değil, görevlerin yöneticisine gider."
+            label={t("Hangi departmanın altında?")}
+            hint={t(
+              "Şemadaki yerini belirler. Onaylar bu bağlantıya değil, görevlerin yöneticisine gider.",
+            )}
             value={d.parent_department_id ?? NONE}
             options={[
-              [NONE, `Doğrudan ${company.name}`],
+              [NONE, t("Doğrudan {name}", { name: company.name })],
               ...siblings
                 .filter((x) => x.id !== d.id && !below.has(x.id))
                 .map((x): Option => [x.id, x.name]),
@@ -213,11 +221,11 @@ function DepartmentForm({
           />
           {data.people.length > 0 && (
             <PickSetting
-              label="Müdürü kim?"
-              hint="Akışta onayı departman müdürü veriyorsa talep bu kişiye gider."
+              label={t("Müdürü kim?")}
+              hint={t("Akışta onayı departman müdürü veriyorsa talep bu kişiye gider.")}
               value={d.manager_employee_id ?? NONE}
               options={[
-                [NONE, "Henüz yok"],
+                [NONE, t("Henüz yok")],
                 // The department's own people first.
                 ...[...data.people]
                   .sort((a, b) => Number(own(b.position_id)) - Number(own(a.position_id)))
@@ -231,15 +239,15 @@ function DepartmentForm({
       ) : (
         <Facts
           rows={[
-            ["Neyin altında?", parent?.name ?? company.name],
-            ["Müdürü", head?.name],
+            [t("Neyin altında?"), parent?.name ?? company.name],
+            [t("Müdürü"), head?.name],
           ]}
         />
       )}
       <Group
-        title="Pozisyonlar"
-        empty="Henüz pozisyon yok. Personel eklemek için en az bir pozisyon gerekir."
-        add={canEdit ? { label: "Pozisyon ekle", run: () => onAddPosition(d.id) } : undefined}
+        title={t("Pozisyonlar")}
+        empty={t("Henüz pozisyon yok. Personel eklemek için en az bir pozisyon gerekir.")}
+        add={canEdit ? { label: t("Pozisyon ekle"), run: () => onAddPosition(d.id) } : undefined}
       >
         {positions.map((p) => (
           <Item
@@ -251,10 +259,10 @@ function DepartmentForm({
         ))}
       </Group>
       <Group
-        title="Altındaki departmanlar"
-        empty="Bu departmanın altında departman yok."
+        title={t("Altındaki departmanlar")}
+        empty={t("Bu departmanın altında departman yok.")}
         add={
-          canEdit ? { label: "Alt departman ekle", run: () => onAddDepartment(d.id) } : undefined
+          canEdit ? { label: t("Alt departman ekle"), run: () => onAddDepartment(d.id) } : undefined
         }
       >
         {children.map((x) => (
@@ -267,23 +275,26 @@ function DepartmentForm({
         ))}
       </Group>
       <Group
-        title="Ekipler"
-        empty="Ekip yok. Kalabalık departmanları ekiplere bölebilirsiniz."
+        title={t("Ekipler")}
+        empty={t("Ekip yok. Kalabalık departmanları ekiplere bölebilirsiniz.")}
         add={
           canEdit
-            ? { label: "Ekip ekle", run: () => onName({ kind: "team", parentId: d.id, name: "" }) }
+            ? {
+                label: t("Ekip ekle"),
+                run: () => onName({ kind: "team", parentId: d.id, name: "" }),
+              }
             : undefined
         }
       >
-        {teams.map((t) => (
-          <li key={t.id} className="flex items-center gap-2.5 py-1 pl-2 text-sm">
+        {teams.map((team) => (
+          <li key={team.id} className="flex items-center gap-2.5 py-1 pl-2 text-sm">
             <UsersRound className="size-4 shrink-0 text-foreground-muted" />
-            <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{t.name}</span>
+            <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{team.name}</span>
             {canEdit && (
               <RowMenu
-                label={`${t.name} ekibi`}
-                onEdit={() => onName({ kind: "team", id: t.id, name: t.name })}
-                onDelete={() => onRemove({ kind: "team", id: t.id, name: t.name })}
+                label={t("{name} ekibi", { name: team.name })}
+                onEdit={() => onName({ kind: "team", id: team.id, name: team.name })}
+                onDelete={() => onRemove({ kind: "team", id: team.id, name: team.name })}
               />
             )}
           </li>
@@ -317,7 +328,7 @@ function PositionForm({
       <Head
         icon={UserRound}
         title={p.name}
-        detail={`Pozisyon, ${company.name}`}
+        detail={t("Pozisyon, {name}", { name: company.name })}
         onDelete={
           canEdit ? () => onRemove({ kind: "position", id: p.id, name: p.name }) : undefined
         }
@@ -326,7 +337,7 @@ function PositionForm({
         <ul>
           <Item
             icon={Layers}
-            label={`${department.name} departmanında`}
+            label={t("{name} departmanında", { name: department.name })}
             onClick={() => onSelect({ kind: "department", id: department.id })}
           />
         </ul>
@@ -334,26 +345,26 @@ function PositionForm({
       {canEdit ? (
         <>
           <TextSetting
-            label="Görevin adı"
+            label={t("Görevin adı")}
             value={p.name}
             check={checkName}
             onSave={(name) => save({ name })}
           />
           <PickSetting
-            label="Kime bağlı?"
-            hint="Bu görevdeki kişinin yöneticisi, seçtiğiniz görevdeki kişidir."
+            label={t("Kime bağlı?")}
+            hint={t("Bu görevdeki kişinin yöneticisi, seçtiğiniz görevdeki kişidir.")}
             value={p.parent_position_id ?? NONE}
-            options={[[NONE, "Kimseye, en üstte"], ...managerOptions(data, company.id, p.id)]}
+            options={[[NONE, t("Kimseye, en üstte")], ...managerOptions(data, company.id, p.id)]}
             onSave={(v) => save({ parent_position_id: v === NONE ? null : v })}
           />
           <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium">Kaç kişi çalışacak?</p>
+            <p className="text-sm font-medium">{t("Kaç kişi çalışacak?")}</p>
             <Segment
-              label="Kaç kişi çalışacak?"
+              label={t("Kaç kişi çalışacak?")}
               value={limited ? "count" : "any"}
               options={[
-                ["any", "Sınır yok"],
-                ["count", "Belirli sayıda"],
+                ["any", t("Sınır yok")],
+                ["count", t("Belirli sayıda")],
               ]}
               onChange={async (v) => {
                 setLimited(v === "count");
@@ -367,14 +378,14 @@ function PositionForm({
             />
             {limited && (
               <TextSetting
-                label="Kişi sayısı"
-                hint="Eksik kalan yerler açık kadro olarak görünür."
+                label={t("Kişi sayısı")}
+                hint={t("Eksik kalan yerler açık kadro olarak görünür.")}
                 numeric
                 value={p.headcount ? String(p.headcount) : ""}
                 check={(v) =>
                   /^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 10000
                     ? undefined
-                    : "1 ile 10.000 arasında bir sayı yazın"
+                    : t("1 ile 10.000 arasında bir sayı yazın")
                 }
                 onSave={(v) => save({ headcount: Number(v) })}
               />
@@ -382,17 +393,17 @@ function PositionForm({
           </div>
           {teams.length > 0 && (
             <PickSetting
-              label="Hangi ekipte?"
+              label={t("Hangi ekipte?")}
               value={p.team_id ?? NONE}
-              options={[[NONE, "Ekip yok"], ...teams.map((t): Option => [t.id, t.name])]}
+              options={[[NONE, t("Ekip yok")], ...teams.map((t): Option => [t.id, t.name])]}
               onSave={(v) => save({ team_id: v === NONE ? null : v })}
             />
           )}
           {locations.length > 0 && (
             <PickSetting
-              label="Nerede çalışacak?"
+              label={t("Nerede çalışacak?")}
               value={p.location_id ?? NONE}
-              options={[[NONE, "Belirtilmedi"], ...locations.map((l): Option => [l.id, l.name])]}
+              options={[[NONE, t("Belirtilmedi")], ...locations.map((l): Option => [l.id, l.name])]}
               onSave={(v) => save({ location_id: v === NONE ? null : v })}
             />
           )}
@@ -400,15 +411,18 @@ function PositionForm({
       ) : (
         <Facts
           rows={[
-            ["Kime bağlı?", manager ? managerLabel(data, manager) : "Kimseye, en üstte"],
-            ["Ekip", nameOf(data.teams, p.team_id)],
-            ["Nerede?", nameOf(data.locations, p.location_id)],
-            ["Planlanan", p.headcount ? `${p.headcount} kişi` : "Sınır yok"],
+            [t("Kime bağlı?"), manager ? managerLabel(data, manager) : t("Kimseye, en üstte")],
+            [t("Ekip"), nameOf(data.teams, p.team_id)],
+            [t("Nerede?"), nameOf(data.locations, p.location_id)],
+            [
+              t("Planlanan"),
+              p.headcount ? t("{count} kişi", { count: p.headcount }) : t("Sınır yok"),
+            ],
           ]}
         />
       )}
       {data.filled && (
-        <Group title="Bu görevde çalışanlar" empty="Henüz kimse yok.">
+        <Group title={t("Bu görevde çalışanlar")} empty={t("Henüz kimse yok.")}>
           {people.slice(0, SHOWN_PEOPLE).map((x) => (
             <li key={x.id} className="flex items-center gap-2.5 py-1 pl-2 text-sm">
               <Avatar name={x.name} id={x.id} size={26} />
@@ -417,20 +431,22 @@ function PositionForm({
           ))}
           {people.length > SHOWN_PEOPLE && (
             <li className="pl-2 text-sm text-foreground-muted">
-              ve {people.length - SHOWN_PEOPLE} kişi daha
+              {t("ve {count} kişi daha", { count: people.length - SHOWN_PEOPLE })}
             </li>
           )}
           {people.length > 0 && open > 0 && (
-            <li className="pl-2 text-sm text-foreground-muted">{open} yer boş</li>
+            <li className="pl-2 text-sm text-foreground-muted">
+              {t("{count} yer boş", { count: open })}
+            </li>
           )}
           {p.headcount !== null && open < 0 && (
             <li className="pl-2 text-sm font-medium text-warning">
-              Planlanandan {-open} kişi fazla
+              {t("Planlanandan {count} kişi fazla", { count: -open })}
             </li>
           )}
         </Group>
       )}
-      <Group title="Ona bağlı görevler" empty="Bu göreve bağlı görev yok.">
+      <Group title={t("Ona bağlı görevler")} empty={t("Bu göreve bağlı görev yok.")}>
         {reports.map((x) => (
           <Item
             key={x.id}
@@ -449,7 +465,7 @@ function PositionForm({
   );
 }
 
-const checkName = (v: string) => (v ? undefined : "Adını yazın");
+const checkName = (v: string) => (v ? undefined : t("Adını yazın"));
 
 /** Writes one change; gives back what to show when it is refused. */
 const write =
@@ -460,7 +476,7 @@ const write =
       .update(patch)
       .eq("id", id);
     if (error) return writeError(kind, error);
-    toast.success("Kaydedildi");
+    toast.success(t("Kaydedildi"));
     onSaved();
   };
 
@@ -487,14 +503,16 @@ function Budget({ departmentId }: { departmentId: string }) {
   if (value === undefined) return null;
   return (
     <TextSetting
-      label="Aylık masraf bütçesi (TL)"
-      hint="O ayın bekleyen ve onaylanan masraf talepleri bu tutarı aşarsa departman müdürü de onaylar. Boşsa sınır yoktur."
+      label={t("Aylık masraf bütçesi (TL)")}
+      hint={t(
+        "O ayın bekleyen ve onaylanan masraf talepleri bu tutarı aşarsa departman müdürü de onaylar. Boşsa sınır yoktur.",
+      )}
       numeric
       value={value}
       check={(v) =>
         !v || (Number(v) > 0 && Number(v) < 1e12)
           ? undefined
-          : "0'dan büyük bir tutar yazın ya da boş bırakın"
+          : t("0'dan büyük bir tutar yazın ya da boş bırakın")
       }
       onSave={async (v) => {
         const budgets = supabase.from("department_budgets");
@@ -504,9 +522,9 @@ function Budget({ departmentId }: { departmentId: string }) {
               { onConflict: "department_id,tenant_id" },
             )
           : await budgets.delete().eq("department_id", departmentId);
-        if (error) return "Bütçe kaydedilemedi. Tekrar deneyin.";
+        if (error) return t("Bütçe kaydedilemedi. Tekrar deneyin.");
         setValue(v);
-        toast.success("Kaydedildi");
+        toast.success(t("Kaydedildi"));
       }}
     />
   );
@@ -656,7 +674,7 @@ function Group({
         {add && (
           <Button variant="secondary" size="sm" aria-label={add.label} onClick={add.run}>
             <Plus />
-            Ekle
+            {t("Ekle")}
           </Button>
         )}
       </div>
@@ -716,7 +734,7 @@ export function RowMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label={`${label} için işlemler`}>
+        <Button variant="ghost" size="icon-sm" aria-label={t("{label} için işlemler", { label })}>
           <Ellipsis />
         </Button>
       </DropdownMenuTrigger>
@@ -724,12 +742,12 @@ export function RowMenu({
         {children}
         <DropdownMenuItem onSelect={onEdit}>
           <PencilLine />
-          Düzenle
+          {t("Düzenle")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem tone="danger" onSelect={onDelete}>
           <Trash2 />
-          Sil
+          {t("Sil")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
