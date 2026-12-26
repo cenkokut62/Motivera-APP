@@ -313,6 +313,12 @@ const TEXTS = {
     "Nouvelle étape de la campagne d'évaluation",
     "Nueva fase del periodo de evaluación",
   ],
+  "Anket yanıtınızı bekliyor": [
+    "A survey is waiting for your answer",
+    "Eine Umfrage wartet auf Ihre Antwort",
+    "Une enquête attend votre réponse",
+    "Una encuesta espera su respuesta",
+  ],
   "Yanıtınızı bekleyen bir anket var": [
     "A survey is waiting for your answer",
     "Eine Umfrage wartet auf Ihre Antwort",

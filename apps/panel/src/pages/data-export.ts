@@ -276,6 +276,7 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
       ["opened_on", t("Açıldı")],
       ["closed_on", t("Kapandı")],
       ["results", t("Toplu sonuç")],
+      ["actions", t("Alınan aksiyonlar")],
     ],
   ],
   [

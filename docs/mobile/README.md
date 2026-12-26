@@ -10,8 +10,7 @@ Bu bölüm `motivera-mobile` deposunu açacak oturum içindir. Ayrıntı bu dosy
 - **Teknoloji:** Expo (React Native, TypeScript), `@supabase/supabase-js` yalnızca yayınlanabilir anahtarla. `service_role` ve diğer gizli anahtarlar mobile asla girmez. Oturumun cihazın güvenli deposunda tutulması önerilir (ör. `expo-secure-store`); kütüphane seçimi mobil depoda onaylanır.
 - **Arayüz:** Metinler Türkçe, kod İngilizce. Renk ve yazı tipleri `brand/` ve `design-system/motivera/MASTER.md`'den gelir; açık ve koyu tema, `prefers-reduced-motion` karşılığı (Reduce Motion) desteklenir. CLAUDE.md'deki "yapay zeka tasarımı" yasakları mobil için de geçerlidir.
 - **Hazır olan backend:** giriş, ilk giriş kodu ve şifre belirleme, kodu tekrar gönderme, şifremi unuttum (aşağıda "Giriş"); kendi kartını görme ve acil durum kişisi, dil, sertifika düzenleme ("Kendi kartım"); firma seçimi (`tenants`), yetkiler (`my_permissions`) ve anlık yetki kanalı; özel nitelikli veri rızası.
-- **Henüz olmayan backend (mobil bunları bekler):**
-  - İzin, avans, talep, duyuru, belge modülleri ve flow motoru (karar dokümanı yol haritası).
+- **Modüller:** izin, avans, talep, duyuru, belge ve diğerleri hazırdır; her biri aşağıda kendi başlığında anlatılır.
 - **İlk ekranlar için öneri sırası:** açılış ve Turnstile WebView → telefon + şifre/kod girişi → şifre belirleme → firma seçimi (birden çok firma varsa) → aydınlatma ve rıza metinleri → boş ana sayfa (yetkiye göre menü).
 - **Kural:** Backend'de mobili etkileyen her değişiklik bu dosyayı aynı PR'da günceller; mobil API sürümlü ve geriye uyumludur (CLAUDE.md kural 6).
 
@@ -317,9 +316,15 @@ Akış bir PDF üretince çalışanın `employee_documents` listesine `kind: "Be
 
 `my_features` yeni değer `training`. Kişinin kayıtları `training_records` (`training_id`, `completed_on`, `expires_on`; süresizse `null`), adları `trainings` (`id`, `name`, `valid_months`) tablosundadır; yalnızca okuma. Yeni `notifications.kind`: `training_expiring` (`data: {title, expired, own, subject_name}`; `own: true` kişinin kendi sertifikası), push tercihi `documents` grubunda. Geriye uyumlu.
 
-### Çalışan anketi (2026-12-25)
+### Çalışan anketi (2026-12-25, çok soruluk 2026-12-27)
 
-`my_features` yeni değer `survey`. `rpc('my_surveys', { p_tenant_id })` → yanıt bekleyen anketler (`id`, `title`, `opened_on`). Yanıt: `rpc('answer_survey', { p_id, p_score, p_comment })` (puan 0-10, yorum isteğe bağlı, en çok 1000 karakter; ikinci yanıt `42501`). Soru metni: "Bu işyerini bir tanıdığınıza ne kadar tavsiye edersiniz?". Yanıtın adla saklanmadığını ekranda yazın; yanıtı cihazda saklamayın. Yeni `notifications.kind`: `survey_open` (`data: {title}`), push tercihi `tasks` grubunda. Geriye uyumlu.
+`my_features` değeri `survey`. Yanıtın adla saklanmadığını ekranda yazın; yanıtı cihazda saklamayın.
+
+- `rpc('my_survey_forms', { p_tenant_id })` → yanıt bekleyen bütün anketler: `id`, `title`, `opened_on`, `closes_on` (`null` olabilir), `questions`.
+- `questions`: 1-10 öğe, `{ id, kind, text, options? }`. `kind`: `enps` (0-10), `scale` (1-5), `choice` (`options` içinden biri), `text` (isteğe bağlı, en çok 1000 karakter). Metinleri firma yazar; çevirmeyin.
+- `rpc('answer_survey_form', { p_id, p_answers: { q1: 9, q2: 4, q3: "Servis", q4: "…" } })`. `text` dışındaki her soru zorunludur. İkinci yanıt `42501`; eksik ya da geçersiz yanıt `P0001` ve Türkçe mesaj.
+- Eski `my_surveys` ve `answer_survey(p_id, p_score, p_comment)` değişmedi, ama yalnızca tek soruluk tavsiye anketini (puan + yorum) döner ve yanıtlar. Yeni ekran `my_survey_forms` kullanmalı.
+- Bildirim türleri: `survey_open` ve `survey_reminder` (yanıtlamayana, anket başına günde en çok bir), `data: { title, survey_id }`, push tercihi `tasks` grubunda.
 
 ### Performans (2026-12-25)
 
@@ -481,7 +486,7 @@ Her uygulama içi bildirim (`notifications` satırı, türleri yukarıda) için 
 | `announcements` | Duyurular | `announcement`, `announcement_reminder` |
 | `celebrations` | Kutlamalar | `celebration`, `congratulation` |
 | `documents` | Evrak ve zimmet | `document_ack`, `document_expiring`, `document_reminder`, `asset_assigned`, `policy_published`, `policy_reminder`, `policy_review` |
-| `tasks` | Görevler | `checklist_task`, `checklist_overdue`, `checklist_comment`, `task_assigned`, `task_reminder` |
+| `tasks` | Görevler | `checklist_task`, `checklist_overdue`, `checklist_comment`, `task_assigned`, `task_reminder`, `survey_open`, `survey_reminder` |
 
 Diğer türler (başta `approval_requested`) kapatılamaz; ekranda "Onayınızı bekleyen işler her zaman gelir" yazın. Tanımadığınız bir `topic` gelirse o satırı göstermeyin.
 
@@ -551,6 +556,8 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 
 ## Değişiklik günlüğü
 
+- **2026-12-27:** Anketler çok soruluk oldu: `rpc('my_survey_forms')` ve `rpc('answer_survey_form')`, yeni bildirim türü `survey_reminder` (yukarıda, "Çalışan anketi"). **Mobilde yeni ekran gerekir;** yapılana kadar çok soruluk anketler telefonda görünmez. Eski çağrılar yalnızca tek soruluk tavsiye anketi için çalışmaya devam eder.
+- **2026-12-27:** `request_detail` yeni alanları `can_message`, `can_remind`, `budget` (yukarıda, "Talep yazışması"). Geriye uyumlu.
 - **2026-12-27:** Duyurularda `announcement_details` (yayınlayan, en çok 5 dosya, sistem kayıtlarına bağlantılar) ve `my_announcements.pinned`. Geriye uyumlu: eski `announcement_file` ilk dosyayı döner.
 - **2026-12-27:** Talep yazışması, hatırlatma, vekile devir, göndermeden şart kontrolü ve taslak (yukarıdaki bölüm). Yeni bildirim türü `request_message`; tanımayan sürüm etkilenmez.
 - **2026-12-26** — Yeni bildirim türleri `policy_reminder` (çalışana onay hatırlatması, push `data.policyId`) ve `policy_review` (yetkiliye gözden geçirme tarihi); ikisi de `documents` konusunda. Geriye uyumlu: tanımayan sürüm etkilenmez.

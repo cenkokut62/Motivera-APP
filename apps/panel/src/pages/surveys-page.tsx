@@ -1,105 +1,156 @@
-import { dateLocale, t } from "@motivera/ui/i18n";
+import { t } from "@motivera/ui/i18n";
 import {
-  Badge,
-  Block,
   Button,
-  ConfirmDialog,
   EmptyState,
   Field,
-  Input,
   Page,
+  Tabs,
+  TabsList,
+  TabsTrigger,
   Textarea,
-  blockBodyClass,
+  cn,
   toast,
 } from "@motivera/ui";
-import { MessageSquareText } from "@motivera/ui/icons";
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight, Check, EyeOff, List, Plus, Send } from "@motivera/ui/icons";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useCallback, useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { SurveyEditor } from "./survey-editor";
+import { Manage } from "./survey-manage";
+import { day, type Question, type Survey } from "./survey-model";
 
-interface Summary {
-  responses: number;
-  promoters?: number;
-  passives?: number;
-  detractors?: number;
-  departments?: { name: string; responses: number; score: number }[] | null;
-  comments?: string[] | null;
-}
-interface Survey {
+interface Mine {
   id: string;
   title: string;
-  status: "open" | "closed";
-  opened_on: string;
-  closed_on: string | null;
-  asked: number;
-  summary: Summary;
+  closes_on: string | null;
+  questions: Question[];
 }
 
-const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "medium" });
-const day = (v: string) => dateFmt.format(new Date(`${v}T00:00:00`));
-const SCORES = Array.from({ length: 11 }, (_, i) => i);
-
-/** /:slug/anketler — answer open surveys; with surveys.manage, open them and read the totals. */
+/** /:slug/anketler — answer open surveys; with surveys.manage, prepare them and read the totals. */
 export function SurveysPage() {
   const panel = usePanel();
   const manage = panel.permissions.has("surveys.manage");
-  const [mine, setMine] = useState<{ id: string; title: string }[]>([]);
-  const [all, setAll] = useState<Survey[]>([]);
+  const [mine, setMine] = useState<Mine[]>();
+  const [all, setAll] = useState<Survey[]>();
+  const [tab, setTab] = useState(manage ? "manage" : "mine");
+  const [editing, setEditing] = useState<{ survey?: Survey; copy?: boolean } | null>(null);
 
   const load = useCallback(async () => {
     const args = { p_tenant_id: panel.tenantId };
     const [open, list] = await Promise.all([
-      supabase.rpc("my_surveys", args),
+      supabase.rpc("my_survey_forms", args),
       manage ? supabase.rpc("survey_list", args) : null,
     ]);
-    setMine((open.data ?? []) as typeof mine);
+    if (open.error || list?.error) toast.error(t("Anketler yüklenemedi"));
+    setMine((open.data ?? []) as Mine[]);
     setAll((list?.data ?? []) as Survey[]);
   }, [panel.tenantId, manage]);
   useEffect(() => {
     void load();
   }, [load, panel.revision]);
 
+  if (editing)
+    return (
+      <SurveyEditor
+        survey={editing.survey}
+        copy={editing.copy}
+        onClose={() => {
+          setEditing(null);
+          void load();
+        }}
+      />
+    );
+
   return (
     <Page
       title={t("Anketler")}
-      description={t("İsimsiz tavsiye anketi. Yanıtınız adınızla birlikte saklanmaz.")}
+      description={t("İsimsiz çalışan anketleri. Yanıtlar kimin verdiği bilinmeden saklanır.")}
+      actions={
+        manage && (
+          <Button onClick={() => setEditing({})}>
+            <Plus aria-hidden /> {t("Yeni anket")}
+          </Button>
+        )
+      }
     >
-      {mine.length === 0 && !manage && (
-        <EmptyState title={t("Yanıtınızı bekleyen anket yok")} illustration="clear" />
-      )}
-      {mine.map((s) => (
-        <Answer key={s.id} survey={s} onDone={load} />
-      ))}
       {manage && (
-        <>
-          <NewSurvey onSaved={load} />
-          {all.map((s) => (
-            <Results key={s.id} survey={s} onChanged={load} />
-          ))}
-        </>
+        <Tabs className="self-start" value={tab} onValueChange={setTab}>
+          <TabsList>
+            <TabsTrigger value="mine" icon={<Send aria-hidden />}>
+              {mine?.length ? t("Bana gelen ({count})", { count: mine.length }) : t("Bana gelen")}
+            </TabsTrigger>
+            <TabsTrigger value="manage" icon={<List aria-hidden />}>
+              {t("Anket yönetimi")}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+      )}
+      {!mine || !all ? (
+        <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
+      ) : tab === "manage" && manage ? (
+        <Manage
+          all={all}
+          onChanged={load}
+          onEdit={(survey, copy) => setEditing({ survey, copy })}
+          onNew={() => setEditing({})}
+        />
+      ) : (
+        <Answering mine={mine} onDone={load} />
       )}
     </Page>
   );
 }
 
-function Answer({
-  survey,
-  onDone,
-}: {
-  survey: { id: string; title: string };
-  onDone: () => Promise<void>;
-}) {
-  const [score, setScore] = useState<number>();
-  const [comment, setComment] = useState("");
-  const [busy, setBusy] = useState(false);
+function Answering({ mine, onDone }: { mine: Mine[]; onDone: () => Promise<void> }) {
+  const [picked, setPicked] = useState<string>();
+  const survey = mine.find((s) => s.id === picked) ?? mine[0];
+  if (!survey)
+    return <EmptyState title={t("Yanıtınızı bekleyen anket yok")} illustration="clear" />;
+  return (
+    <div className="grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
+      <ul className="flex flex-col divide-y divide-border self-start lg:border-r lg:border-border lg:pr-4">
+        {mine.map((s) => (
+          <li key={s.id}>
+            <button
+              type="button"
+              aria-current={s.id === survey.id}
+              onClick={() => setPicked(s.id)}
+              className={cn(
+                "w-full border-l-2 py-3.5 pl-3 text-left",
+                s.id === survey.id ? "border-primary" : "border-transparent",
+              )}
+            >
+              <span className="block text-sm font-medium break-words">{s.title}</span>
+              <span className="block text-xs text-foreground-muted">
+                {t("{count} soru", { count: s.questions.length })}
+                {s.closes_on && `, ${t("{date} günü kapanır", { date: day(s.closes_on) })}`}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <Form key={survey.id} survey={survey} onDone={onDone} />
+    </div>
+  );
+}
 
-  async function send(e: FormEvent) {
-    e.preventDefault();
+function Form({ survey, onDone }: { survey: Mine; onDone: () => Promise<void> }) {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const still = useReducedMotion();
+  const q = survey.questions[step]!;
+  const last = step === survey.questions.length - 1;
+  const value = answers[q.id] ?? "";
+  const set = (v: string) => setAnswers((a) => ({ ...a, [q.id]: v }));
+
+  async function next() {
+    if (!last) return setStep(step + 1);
     setBusy(true);
-    const { error } = await supabase.rpc("answer_survey", {
+    const { error } = await supabase.rpc("answer_survey_form", {
       p_id: survey.id,
-      p_score: score,
-      p_comment: comment,
+      p_answers: answers,
     });
     setBusy(false);
     if (error) return toast.error(t("Gönderilemedi. Sayfayı yenileyip tekrar deneyin."));
@@ -108,174 +159,145 @@ function Answer({
   }
 
   return (
-    <Block title={survey.title} icon={MessageSquareText} bodyClassName={blockBodyClass}>
-      <form onSubmit={send} className="flex flex-col gap-4">
-        <fieldset>
-          <legend className="mb-2 text-sm font-medium">
-            {t("Bu işyerini bir tanıdığınıza ne kadar tavsiye edersiniz? (0 hiç, 10 kesinlikle)")}
-          </legend>
-          <div className="flex flex-wrap gap-2">
-            {SCORES.map((n) => (
-              <Button
-                key={n}
-                type="button"
-                size="icon-sm"
-                variant={score === n ? "primary" : "secondary"}
-                aria-pressed={score === n}
-                onClick={() => setScore(n)}
-              >
-                {n}
-              </Button>
-            ))}
-          </div>
-        </fieldset>
-        <Field
-          label={t("Yorumunuz (isteğe bağlı)")}
-          hint={t("Adınızı ya da sizi tanıtacak bir ayrıntıyı yazmayın.")}
+    <form
+      className="flex min-w-0 flex-col gap-7"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void next();
+      }}
+    >
+      <div className="flex items-center gap-4">
+        <div aria-hidden className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-muted">
+          <motion.div
+            className="h-full rounded-full bg-primary"
+            initial={false}
+            animate={{ width: `${((step + 1) / survey.questions.length) * 100}%` }}
+            transition={{ duration: still ? 0 : 0.35 }}
+          />
+        </div>
+        <span className="text-sm text-foreground-muted tabular-nums">
+          {step + 1} / {survey.questions.length}
+        </span>
+      </div>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.fieldset
+          key={q.id}
+          initial={still ? false : { opacity: 0, x: 24 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={still ? undefined : { opacity: 0, x: -24 }}
+          transition={{ duration: 0.2 }}
+          className="flex min-h-56 min-w-0 flex-col gap-6"
         >
-          {(p) => (
-            <Textarea
-              {...p}
-              rows={3}
-              maxLength={1000}
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-            />
+          <legend className="mb-6 font-heading text-2xl font-semibold text-balance break-words">
+            {q.text}
+          </legend>
+          {(q.kind === "enps" || q.kind === "scale") && (
+            <Scale name={q.id} kind={q.kind} value={value} onPick={set} />
           )}
-        </Field>
-        <Button type="submit" className="self-start" disabled={busy || score === undefined}>
-          {t("Gönder")}
-        </Button>
-      </form>
-    </Block>
-  );
-}
-
-function NewSurvey({ onSaved }: { onSaved: () => Promise<void> }) {
-  const panel = usePanel();
-  const [title, setTitle] = useState("");
-
-  async function open(e: FormEvent) {
-    e.preventDefault();
-    const { error } = await supabase.rpc("open_survey", {
-      p_tenant_id: panel.tenantId,
-      p_title: title,
-    });
-    if (error) return toast.error(t("Anket açılamadı. Tekrar deneyin."));
-    setTitle("");
-    toast.success(t("Anket açıldı"));
-    await onSaved();
-  }
-
-  return (
-    <Block
-      title={t("Yeni anket")}
-      icon={MessageSquareText}
-      bodyClassName={blockBodyClass}
-      note={t(
-        "Hesabı olan bütün çalışanlara bildirim gider. Sonuçlar anket kapatılınca ve en az beş yanıt varsa açılır.",
-      )}
-    >
-      <form onSubmit={open} className="flex flex-wrap items-end gap-3">
-        <Field label={t("Anket adı")} className="min-w-56 flex-1">
-          {(p) => (
-            <Input
-              {...p}
-              maxLength={150}
-              placeholder={t("Örn. Ocak tavsiye anketi")}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-            />
+          {q.kind === "choice" && (
+            <div className="grid gap-2 sm:grid-cols-2">
+              {q.options!.map((o) => (
+                <label
+                  key={o}
+                  className={cn(
+                    "flex cursor-pointer items-center justify-between gap-3 rounded-control border px-4 py-3.5 text-sm font-medium has-focus-visible:outline-2 has-focus-visible:outline-primary",
+                    value === o ? "border-primary text-primary" : "border-border",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name={q.id}
+                    className="sr-only"
+                    checked={value === o}
+                    onChange={() => set(o)}
+                  />
+                  <span className="min-w-0 break-words">{o}</span>
+                  {value === o && <Check aria-hidden className="size-4" />}
+                </label>
+              ))}
+            </div>
           )}
-        </Field>
-        <Button type="submit" disabled={!title.trim()}>
-          {t("Anketi aç")}
-        </Button>
-      </form>
-    </Block>
-  );
-}
-
-function Results({ survey, onChanged }: { survey: Survey; onChanged: () => Promise<void> }) {
-  const [confirm, setConfirm] = useState(false);
-  const s = survey.summary;
-  const score =
-    s.promoters === undefined
-      ? null
-      : Math.round((100 * (s.promoters - (s.detractors ?? 0))) / s.responses);
-
-  async function close() {
-    const { error } = await supabase.rpc("close_survey", { p_id: survey.id });
-    setConfirm(false);
-    if (error) toast.error(t("Kapatılamadı", undefined, "close"));
-    await onChanged();
-  }
-
-  return (
-    <Block
-      title={survey.title}
-      icon={MessageSquareText}
-      bodyClassName={blockBodyClass}
-      action={
-        survey.status === "open" ? (
-          <Button size="sm" variant="secondary" onClick={() => setConfirm(true)}>
-            {t("Anketi kapat")}
-          </Button>
-        ) : (
-          <Badge tone="neutral">{t("Kapandı")}</Badge>
-        )
-      }
-    >
-      <p className="text-sm text-foreground-muted">
-        {day(survey.opened_on)},{" "}
-        {t("{asked} kişiden {responses} yanıt", { asked: survey.asked, responses: s.responses })}
-      </p>
-      {score === null ? (
-        <p className="text-sm">
-          {survey.status === "open"
-            ? t("Sonuçlar anket kapatılınca açılır.")
-            : t("Beşten az yanıt var, sonuç gösterilmiyor.")}
+          {q.kind === "text" && (
+            <Field
+              label={t("Yanıtınız (isteğe bağlı)")}
+              hint={t("Adınızı ya da sizi tanıtacak bir ayrıntıyı yazmayın.")}
+            >
+              {(p) => (
+                <Textarea
+                  {...p}
+                  rows={4}
+                  maxLength={1000}
+                  value={value}
+                  onChange={(e) => set(e.target.value)}
+                />
+              )}
+            </Field>
+          )}
+        </motion.fieldset>
+      </AnimatePresence>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+        <p className="flex items-center gap-2 text-sm text-foreground-muted">
+          <EyeOff aria-hidden className="size-4" />
+          {t("Yanıtınız adınızla birlikte saklanmaz.")}
         </p>
-      ) : (
-        <>
-          <p className="text-3xl font-semibold tabular-nums">
-            {score} <span className="text-sm font-normal text-foreground-muted">{t("eNPS")}</span>
-          </p>
-          <p className="text-sm">
-            {t("Tavsiye eden {promoters}, kararsız {passives}, tavsiye etmeyen {detractors}", {
-              promoters: s.promoters ?? 0,
-              passives: s.passives ?? 0,
-              detractors: s.detractors ?? 0,
-            })}
-          </p>
-          {s.departments && (
-            <ul className="text-sm">
-              {s.departments.map((d) => (
-                <li key={d.name}>
-                  {d.name}: {d.score} ({t("{count} yanıt", { count: d.responses })})
-                </li>
-              ))}
-            </ul>
+        <div className="flex gap-2">
+          {step > 0 && (
+            <Button type="button" variant="ghost" onClick={() => setStep(step - 1)}>
+              <ArrowLeft aria-hidden /> {t("Geri")}
+            </Button>
           )}
-          {s.comments && (
-            <ul className="flex flex-col gap-2 text-sm">
-              {s.comments.map((c, i) => (
-                <li key={i} className="border-l-2 border-border pl-3">
-                  {c}
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
-      )}
-      <ConfirmDialog
-        open={confirm}
-        onOpenChange={setConfirm}
-        title={t("Anket kapatılsın mı?")}
-        points={[t("Kapanan anket yeniden açılamaz."), t("Kimse yeni yanıt veremez.")]}
-        confirmLabel={t("Kapat", undefined, "close")}
-        onConfirm={() => void close()}
-      />
-    </Block>
+          <Button type="submit" disabled={busy || (q.kind !== "text" && !value)}>
+            {last ? t("Gönder") : t("Devam")} <ArrowRight aria-hidden />
+          </Button>
+        </div>
+      </div>
+    </form>
+  );
+}
+
+function Scale({
+  name,
+  kind,
+  value,
+  onPick,
+}: {
+  name: string;
+  kind: "enps" | "scale";
+  value: string;
+  onPick: (v: string) => void;
+}) {
+  const [from, to] = kind === "enps" ? [0, 10] : [1, 5];
+  return (
+    <div className="flex flex-col gap-2">
+      <div
+        className={cn("grid gap-1.5", to > 5 ? "grid-cols-6 sm:grid-cols-11" : "grid-cols-5")}
+        role="radiogroup"
+      >
+        {Array.from({ length: to - from + 1 }, (_, i) => String(from + i)).map((n) => (
+          <label
+            key={n}
+            className={cn(
+              "grid h-12 cursor-pointer place-content-center rounded-control border text-base font-medium tabular-nums transition-colors has-focus-visible:outline-2 has-focus-visible:outline-primary",
+              value === n
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border hover:border-primary",
+            )}
+          >
+            <input
+              type="radio"
+              name={name}
+              className="sr-only"
+              checked={value === n}
+              onChange={() => onPick(n)}
+            />
+            {n}
+          </label>
+        ))}
+      </div>
+      <div className="flex justify-between text-xs text-foreground-muted">
+        <span>{kind === "enps" ? t("Hiç tavsiye etmem") : t("Hayır, hiç")}</span>
+        <span>{kind === "enps" ? t("Kesinlikle ederim") : t("Evet, tamamen")}</span>
+      </div>
+    </div>
   );
 }

@@ -113,6 +113,11 @@ function useOwnCard(): PublisherInfo | null | undefined {
   return card;
 }
 
+export interface Start {
+  title: string;
+  body: string;
+}
+
 /**
  * Writing an announcement, on its own page. `id` edits a draft; `copyOf` starts a new one from an existing
  * announcement (its files stay with the original).
@@ -120,17 +125,19 @@ function useOwnCard(): PublisherInfo | null | undefined {
 export function Editor({
   id,
   copyOf,
+  start,
   onClose,
 }: {
   id?: string;
   copyOf?: string;
+  start?: Start;
   onClose: (saved?: Saved) => void;
 }) {
   const panel = usePanel();
   const source = id ?? copyOf;
   const card = useOwnCard();
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
+  const [title, setTitle] = useState(start?.title ?? "");
+  const [body, setBody] = useState(start?.body ?? "");
   const [audience, setAudience] = useState<Audience>("all");
   const [targets, setTargets] = useState<string[]>([]);
   const [ack, setAck] = useState(false);
@@ -147,7 +154,7 @@ export function Editor({
   const [reach, setReach] = useState<number>();
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(source !== undefined);
-  const [dirty, setDirty] = useState(false);
+  const [dirty, setDirty] = useState(start !== undefined);
   const [leaving, setLeaving] = useState(false);
   /** Set once the draft exists, so a retry after a failed upload does not create a second one. */
   const savedId = useRef(id);

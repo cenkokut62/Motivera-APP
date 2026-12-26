@@ -1107,3 +1107,62 @@ test("an announcement is published with a file and a link, and the link opens th
   await page.getByRole("button", { name: /Yıllık izin/ }).click();
   await expect(page.getByRole("dialog").getByLabel("Açıklama")).toBeVisible();
 });
+
+test("a survey is opened, answered and its result handed to the announcement editor", async ({
+  page,
+}) => {
+  const questions = [
+    { id: "q1", kind: "enps", text: "Bu işyerini bir tanıdığınıza ne kadar tavsiye edersiniz?" },
+  ];
+  const survey = {
+    id: "s1",
+    title: "Aralık nabız anketi",
+    status: "closed",
+    opened_on: "2026-12-01",
+    closed_on: "2026-12-10",
+    asked: 42,
+    summary: { responses: 30, promoters: 14, passives: 10, detractors: 6 },
+    questions,
+    audience: "all",
+    targets: [],
+    repeat: "once",
+    days: 7,
+    closes_on: null,
+    remind: true,
+    reminded_at: null,
+    actions: [],
+  };
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_permissions: ["panel.access", "surveys.manage", "announcements.manage"],
+      my_features: ["survey", "announcements"],
+      survey_list: [survey],
+      my_survey_forms: [{ id: "o1", title: "Yıl sonu anketi", closes_on: null, questions }],
+      survey_audience: { all: 42, departments: [], locations: [] },
+    },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/anketler");
+
+  await page.getByRole("button", { name: "Yeni anket" }).click();
+  await page.getByRole("button", { name: /Nabız anketi/ }).click();
+  await page.getByRole("button", { name: "Anketi aç" }).click();
+  await expect.poll(() => calls.save_survey?.length).toBe(1);
+  expect(calls.save_survey![0]).toMatchObject({
+    p_survey: { action: "open", repeat: "monthly", days: 7 },
+  });
+
+  await page.getByRole("tab", { name: /Bana gelen/ }).click();
+  await page.locator("label").filter({ hasText: /^10$/ }).click();
+  await page.getByRole("button", { name: "Gönder" }).click();
+  await expect.poll(() => calls.answer_survey_form?.length).toBe(1);
+  expect(calls.answer_survey_form![0]).toMatchObject({ p_answers: { q1: "10" } });
+
+  await page.getByRole("tab", { name: /Anket yönetimi/ }).click();
+  await page.getByRole("button", { name: "Sonucu duyur" }).click();
+  await expect(page).toHaveURL(/duyurular/);
+  await expect(page.locator('input[value^="Anket sonucu"]')).toBeVisible();
+  // The handed-over text is used once.
+  await page.reload();
+  await expect(page.locator('input[value^="Anket sonucu"]')).toHaveCount(0);
+});

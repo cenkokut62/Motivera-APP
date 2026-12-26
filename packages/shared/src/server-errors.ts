@@ -2111,6 +2111,55 @@ const TEXTS: Record<string, [string, string, string, string]> = {
     "Les évaluations ne sont pas ouvertes actuellement",
     "Ahora no se admiten evaluaciones",
   ],
+  "Ankette 1 ile 10 arasında soru olmalı": [
+    "A survey needs 1 to 10 questions",
+    "Eine Umfrage braucht 1 bis 10 Fragen",
+    "Une enquête doit compter de 1 à 10 questions",
+    "Una encuesta necesita entre 1 y 10 preguntas",
+  ],
+  "Ankette en çok bir tavsiye puanı sorusu olabilir": [
+    "A survey can have only one recommendation score question",
+    "Eine Umfrage darf nur eine Empfehlungsfrage enthalten",
+    "Une enquête ne peut avoir qu'une question de recommandation",
+    "Una encuesta solo puede tener una pregunta de recomendación",
+  ],
+  "Bütün soruları yanıtlayın": [
+    "Answer all the questions",
+    "Beantworten Sie alle Fragen",
+    "Répondez à toutes les questions",
+    "Responda todas las preguntas",
+  ],
+  "Puan geçersiz": ["Invalid score", "Ungültiger Wert", "Note non valide", "Puntuación no válida"],
+  "Seçenek geçersiz": [
+    "Invalid option",
+    "Ungültige Option",
+    "Option non valide",
+    "Opción no válida",
+  ],
+  "Seçenekli soruda 2 ile 8 arasında seçenek olmalı": [
+    "A choice question needs 2 to 8 options",
+    "Eine Auswahlfrage braucht 2 bis 8 Optionen",
+    "Une question à choix doit avoir de 2 à 8 options",
+    "Una pregunta de opciones necesita entre 2 y 8 opciones",
+  ],
+  "Seçilen grupta en az beş hesaplı çalışan olmalı": [
+    "The chosen group needs at least five employees with accounts",
+    "Die gewählte Gruppe braucht mindestens fünf Personen mit Konto",
+    "Le groupe choisi doit compter au moins cinq salariés avec un compte",
+    "El grupo elegido necesita al menos cinco empleados con cuenta",
+  ],
+  "Soru metni ya da türü geçersiz": [
+    "Invalid question text or type",
+    "Fragetext oder Fragetyp ist ungültig",
+    "Texte ou type de question non valide",
+    "Texto o tipo de pregunta no válido",
+  ],
+  "Zamanlama için ileri bir gün seçin": [
+    "Choose a future day to schedule",
+    "Wählen Sie für die Planung einen künftigen Tag",
+    "Choisissez un jour à venir pour programmer",
+    "Elija un día futuro para programar",
+  ],
 };
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
