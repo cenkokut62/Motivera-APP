@@ -99008,7 +99008,13 @@ function accountsRoutes(backend, sendMail, sendSms, panelUrl, tempCodeSecret, no
     const ctx = await context2(c5);
     if (ctx === "rate_limited") return c5.json({ error: "rate_limited" }, 429);
     if (ctx === "forbidden") return c5.json({ error: "forbidden" }, 403);
-    const ids = await backend.unnotified(ctx.actorId, ctx.tenantId);
+    const body = await c5.req.json().catch(() => null);
+    const asked = isObject2(body) ? body.ids : void 0;
+    if (asked !== void 0 && !(Array.isArray(asked) && asked.every((id) => typeof id === "string" && UUID.test(id))))
+      return c5.json({ error: "invalid" }, 400);
+    const waiting = await backend.unnotified(ctx.actorId, ctx.tenantId);
+    const chosen = asked && new Set(asked);
+    const ids = chosen ? waiting.filter((id) => chosen.has(id)) : waiting;
     const counts = { sent: 0, no_email: 0, send_failed: 0 };
     for (const [i, id] of ids.slice(0, BULK).entries()) {
       if (i > 0) await sleep2(600);
