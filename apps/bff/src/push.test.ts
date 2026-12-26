@@ -236,3 +236,15 @@ describe("push queue", () => {
     fetch.mockRestore();
   });
 });
+
+it("writes a push in the reader's language, keeping the firm's own words", () => {
+  expect(pushText("approval_escalated", "Avans talebi", {}, "de")).toEqual([
+    "Eine Genehmigung wurde an Sie übergeben",
+    "Avans talebi: die vorherige Person hat nicht rechtzeitig entschieden",
+  ]);
+  expect(pushText("checklist_overdue", "2 görev", {}, "en")).toEqual([
+    "You have overdue tasks",
+    "2 task(s)",
+  ]);
+  expect(pushText("test", "x", {}, "it")?.[0]).toBe("Deneme bildirimi");
+});

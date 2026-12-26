@@ -510,10 +510,13 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 - **Oku:** `from("user_profiles").select("locale").eq("user_id", <oturum>)`
 - **Yaz:** `from("user_profiles").update({ locale }).eq("user_id", <oturum>)`. Yalnızca bu sütun ve yalnızca kendi satırı yazılabilir; listede olmayan değer `23514`.
 - Panel aynı değeri okur. Mobil, girişten sonra okuyup uygular; kullanıcı mobilde değiştirirse yazar.
-- Sunucudan gelen hata metinleri, bildirim, push, SMS ve e-posta şimdilik Türkçedir; sonraki PR'larda bu bölüm güncellenir.
+- **Push** başlığı ve gövdesi sunucuda `user_profiles.locale` diline göre yazılır (akış, duyuru ve evrak adları firmanın yazdığı gibi kalır). `data` alanı değişmedi.
+- `notifications` satırlarının metnini istemci üretir, kendi dilinde yazar. `checklist_task` / `checklist_overdue` için `data.title` "3 görev", `checklist_comment` için "Yeni yorum" olarak Türkçe gelir: sayıyı alıp kendi dilinizde yazın.
+- Sunucudan gelen hata metinleri, SMS ve e-posta şimdilik Türkçedir; sonraki PR'larda bu bölüm güncellenir.
 
 ## Değişiklik günlüğü
 
+- **2026-12-26:** Push bildirimleri kişinin diline göre yazılır (yukarıdaki "Dil seçimi"). Alan ve uç değişmedi, geriye uyumlu.
 - **2026-12-26:** `user_profiles.locale` eklendi (yukarıdaki "Dil seçimi"). Yeni alan, geriye uyumlu; eski mobil sürümler etkilenmez.
 
 - **2026-12-25** — Güvenlik sınırları. `POST /v1/auth/set-password` ve `change-password`, sızdırılmış şifre listesinde geçen şifreyi `400 validation` ve `fields.password` mesajıyla geri çevirir; mesaj olduğu gibi gösterilir. BFF 1 MB'tan büyük gövdeye `413 too_large`, bir adresten dakikada 600'den çok isteğe `429 rate_limited` döner. Alan ve uç değişmedi, geriye uyumlu.
