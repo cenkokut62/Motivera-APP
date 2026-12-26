@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { Avatar, TabsList, TabsTrigger, cn } from "@motivera/ui";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { cardSections } from "./employee-sections";
@@ -16,7 +17,7 @@ function Dot({ item }: { item: Pick<NavItem, "error" | "changed"> }) {
   return (
     <span className={cn("size-2 rounded-full", item.error ? "bg-danger" : "bg-primary")}>
       <span className="sr-only">
-        {item.error ? "hatalı alan var" : "kaydedilmemiş değişiklik var"}
+        {item.error ? t("hatalı alan var") : t("kaydedilmemiş değişiklik var")}
       </span>
     </span>
   );
@@ -77,7 +78,7 @@ export function CardNav({
         <div className="flex min-w-0 items-center gap-3">
           <nav
             ref={row}
-            aria-label="Kart bölümleri"
+            aria-label={t("Kart bölümleri")}
             className="relative flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]"
           >
             {sections.map((s) => {

@@ -1,12 +1,13 @@
+import { msg, t } from "@motivera/ui/i18n";
 export const DOC_MIME = ["application/pdf", "image/jpeg", "image/png", "image/webp"] as const;
 export const DOC_MAX_BYTES = 10 * 1024 * 1024;
 export const DOC_KINDS = [
-  "Kimlik",
-  "Diploma",
-  "İş sözleşmesi",
-  "Sağlık raporu",
-  "Adli sicil",
-  "Ehliyet",
+  msg("Kimlik"),
+  msg("Diploma"),
+  msg("İş sözleşmesi"),
+  msg("Sağlık raporu"),
+  msg("Adli sicil"),
+  msg("Ehliyet"),
 ];
 
 const EXT: Record<string, string> = {
@@ -19,9 +20,9 @@ const EXT: Record<string, string> = {
 /** Why a file cannot be uploaded, in Turkish; null when it can. */
 export function fileProblem(f: { type: string; size: number }): string | null {
   if (!(DOC_MIME as readonly string[]).includes(f.type))
-    return "Yalnızca PDF, JPEG, PNG veya WebP yüklenebilir";
-  if (f.size === 0) return "Dosya boş";
-  if (f.size > DOC_MAX_BYTES) return "Dosya en fazla 10 MB olabilir";
+    return t("Yalnızca PDF, JPEG, PNG veya WebP yüklenebilir");
+  if (f.size === 0) return t("Dosya boş");
+  if (f.size > DOC_MAX_BYTES) return t("Dosya en fazla 10 MB olabilir");
   return null;
 }
 

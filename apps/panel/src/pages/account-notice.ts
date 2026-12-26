@@ -1,30 +1,31 @@
+import { t } from "@motivera/ui/i18n";
 import { bffPost, currentSession } from "../lib/supabase";
 
 export type Notice = "sent" | "no_email" | "send_failed";
 
 /** Toast text for a temporary-code notice (doc §6). */
 export const NOTICE: Record<Notice, { title: string; description: string; ok: boolean }> = {
-  sent: { title: "Geçici kod gönderildi", description: "Kod 7 gün geçerli.", ok: true },
+  sent: { title: t("Geçici kod gönderildi"), description: t("Kod 7 gün geçerli."), ok: true },
   no_email: {
-    title: "Bildirim gönderilemedi: e-posta yok",
-    description: "Hesap açıldı. Kod için karta e-posta ekleyip yeniden gönderin.",
+    title: t("Bildirim gönderilemedi: e-posta yok"),
+    description: t("Hesap açıldı. Kod için karta e-posta ekleyip yeniden gönderin."),
     ok: false,
   },
   send_failed: {
-    title: "Bildirim gönderilemedi",
-    description: "Hesap açıldı. Karttan yeni geçici kod gönderebilirsiniz.",
+    title: t("Bildirim gönderilemedi"),
+    description: t("Hesap açıldı. Karttan yeni geçici kod gönderebilirsiniz."),
     ok: false,
   },
 };
 
 export const ACCOUNT_ERRORS: Record<string, string> = {
-  "0": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
-  "403": "Bu işlem için yetkiniz yok.",
-  "429": "Kısa sürede çok fazla istek gönderildi. Biraz sonra tekrar deneyin.",
-  "503": "Hesap işlemleri şu an kullanılamıyor. Biraz sonra tekrar deneyin.",
-  account_conflict: "Bu e-posta veya telefon başka bir hesaba ait.",
-  phone_missing: "Önce karta cep telefonu ekleyip kaydedin.",
-  phone_taken: "Karttaki numara başka bir hesapta kayıtlı. Numarayı kontrol edin.",
+  "0": t("Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin."),
+  "403": t("Bu işlem için yetkiniz yok."),
+  "429": t("Kısa sürede çok fazla istek gönderildi. Biraz sonra tekrar deneyin."),
+  "503": t("Hesap işlemleri şu an kullanılamıyor. Biraz sonra tekrar deneyin."),
+  account_conflict: t("Bu e-posta veya telefon başka bir hesaba ait."),
+  phone_missing: t("Önce karta cep telefonu ekleyip kaydedin."),
+  phone_taken: t("Karttaki numara başka bir hesapta kayıtlı. Numarayı kontrol edin."),
 };
 
 /** POST to the BFF with the panel session. */

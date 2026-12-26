@@ -1,3 +1,4 @@
+import { turkishOf } from "@motivera/ui/i18n";
 import {
   type CardData,
   type Ctx,
@@ -33,6 +34,10 @@ export function importSpecs(org: OrgData): Spec[] {
 }
 
 const norm = (s: string) => s.trim().toLocaleLowerCase("tr-TR").replace(/\s+/g, " ");
+
+/** A label matches what is typed in the screen's language or in Turkish. */
+const matches = (label: string, v: string) =>
+  [label, ...turkishOf(label)].some((l) => norm(l) === v);
 
 /** Column titles: the card label, "*" when every row needs it; a custom field clashing with a card label gets a suffix. */
 export function importHeaders(org: OrgData, data: CardData) {
@@ -82,8 +87,8 @@ const text = (cell: CellValue) =>
 /** One choice by its label or stored value; a position also by its name alone ("Satış Uzmanı"). */
 function choose(options: [string, string][], raw: string): string | { error: string } {
   const v = norm(raw);
-  let hits = options.filter(([key, label]) => norm(label) === v || norm(key) === v);
-  if (!hits.length) hits = options.filter(([, label]) => norm(label.split(" · ")[0]!) === v);
+  let hits = options.filter(([key, label]) => matches(label, v) || norm(key) === v);
+  if (!hits.length) hits = options.filter(([, label]) => matches(label.split(" · ")[0]!, v));
   if (hits.length === 1) return hits[0]![0];
   return { error: hits.length ? `"${raw}" birden çok kayda uyuyor` : `"${raw}" listede yok` };
 }
@@ -150,7 +155,7 @@ export function parseSheet(
   const [head = [], ...body] = sheet;
   const columns = head.map((cell) => {
     const t = norm(text(cell).replace(/\s*\*$/, ""));
-    return headers.find((h) => norm(h.label) === t);
+    return headers.find((h) => matches(h.label, t));
   });
   const missing = headers
     .filter((h) => h.title.endsWith("*") && !columns.includes(h))

@@ -39,6 +39,10 @@ export function loadCatalog(locale: Locale, entries: Catalog) {
 /** For dates only: money and numbers stay Turkish, so an amount is never read wrong. */
 export const dateLocale = () => DATE_LOCALES[current];
 
+/** The Turkish wording(s) behind a shown label, for text typed or imported in Turkish. */
+export const turkishOf = (shown: string) =>
+  Object.keys(catalog).filter((k) => catalog[k] === shown);
+
 /** `{name}` is replaced from `vars`; `vars.count` picks the plural form; `context` separates homonyms. */
 export function t(key: string, vars?: Record<string, string | number>, context?: string): string {
   const hit = catalog[context ? `${key}|${context}` : key];

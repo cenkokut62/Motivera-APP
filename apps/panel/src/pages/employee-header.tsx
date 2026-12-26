@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Avatar,
   Badge,
@@ -16,7 +17,7 @@ import { Link } from "react-router";
 import { type Stop, age, lifeline, seniority } from "./employee-dates";
 import type { Form } from "./employee-form";
 
-const dateFmt = new Intl.DateTimeFormat("tr-TR", {
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), {
   day: "numeric",
   month: "short",
   year: "numeric",
@@ -64,8 +65,8 @@ export function CardHeader({
   const today = localToday();
   const stops = lifeline(form, today);
   const facts = [
-    form.employee_no && `Sicil no ${form.employee_no}`,
-    form.birth_date && `${age(form.birth_date, today)} yaşında`,
+    form.employee_no && t("Sicil no {no}", { no: form.employee_no }),
+    form.birth_date && t("{count} yaşında", { count: age(form.birth_date, today) }),
     place,
   ].filter(Boolean);
   // Smaller beside the name on a phone; the size prop is an inline style.
@@ -80,7 +81,7 @@ export function CardHeader({
       <Button variant="ghost" size="sm" asChild className="self-start">
         <Link to={listUrl}>
           <ArrowLeft />
-          Personel listesi
+          {t("Personel listesi")}
         </Link>
       </Button>
       <div className="rounded-frame border border-border bg-card p-2 shadow-shell">
@@ -102,7 +103,7 @@ export function CardHeader({
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    aria-label="Fotoğraf seçenekleri"
+                    aria-label={t("Fotoğraf seçenekleri")}
                     className="group relative rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     {portrait}
@@ -117,12 +118,12 @@ export function CardHeader({
                 <DropdownMenuContent align="start">
                   <DropdownMenuItem onSelect={() => fileRef.current?.click()}>
                     <Camera />
-                    {hasPhoto ? "Fotoğrafı değiştir" : "Fotoğraf yükle"}
+                    {hasPhoto ? t("Fotoğrafı değiştir") : t("Fotoğraf yükle")}
                   </DropdownMenuItem>
                   {hasPhoto && (
                     <DropdownMenuItem tone="danger" onSelect={onRemovePhoto}>
                       <Trash2 />
-                      Fotoğrafı kaldır
+                      {t("Fotoğrafı kaldır")}
                     </DropdownMenuItem>
                   )}
                 </DropdownMenuContent>
@@ -170,9 +171,12 @@ export function CardHeader({
                   asChild
                   className="flex-1 tabular-nums sm:flex-none sm:justify-start"
                 >
-                  <a href={`tel:${form.mobile_phone}`} aria-label={`Ara: ${form.mobile_phone}`}>
+                  <a
+                    href={`tel:${form.mobile_phone}`}
+                    aria-label={t("Ara: {phone}", { phone: form.mobile_phone })}
+                  >
                     <Phone />
-                    <span className="sm:hidden">Ara</span>
+                    <span className="sm:hidden">{t("Ara", undefined, "call")}</span>
                     <span className="hidden sm:inline">{formatPhone(form.mobile_phone)}</span>
                   </a>
                 </Button>
@@ -185,7 +189,7 @@ export function CardHeader({
                 >
                   <a href={`mailto:${form.work_email}`} title={form.work_email}>
                     <Mail />
-                    <span className="sm:hidden">E-posta</span>
+                    <span className="sm:hidden">{t("E-posta")}</span>
                     <span className="hidden truncate sm:inline">{form.work_email}</span>
                   </a>
                 </Button>
@@ -197,13 +201,15 @@ export function CardHeader({
         {unverified && (
           <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-card border border-warning/30 bg-warning/10 px-4 py-2.5 text-sm">
             <p>
-              <span className="font-semibold">İşe giriş tarihi doğrulanmadı.</span> İzin hakedişi bu
-              tarihe dayanır; yanlışsa İş bölümündeki İstihdam sekmesinden düzeltin.
+              <span className="font-semibold">{t("İşe giriş tarihi doğrulanmadı.")}</span>{" "}
+              {t(
+                "İzin hakedişi bu tarihe dayanır; yanlışsa İş bölümündeki İstihdam sekmesinden düzeltin.",
+              )}
             </p>
             {onConfirmHireDate && (
               <Button type="button" size="sm" variant="secondary" onClick={onConfirmHireDate}>
                 <Check />
-                Tarih doğru
+                {t("Tarih doğru")}
               </Button>
             )}
           </div>
@@ -216,24 +222,24 @@ export function CardHeader({
 function stopText(s: Stop, form: Form, today: string): [string, string] {
   switch (s.kind) {
     case "hire":
-      return [s.on > today ? "İşe başlayacak" : "İşe giriş", date(s.on)];
+      return [s.on > today ? t("İşe başlayacak") : t("İşe giriş"), date(s.on)];
     case "probation":
-      return [s.on < today ? "Deneme süresi bitti" : "Deneme süresi biter", date(s.on)];
+      return [s.on < today ? t("Deneme süresi bitti") : t("Deneme süresi biter"), date(s.on)];
     case "today":
-      return ["Bugün", `${seniority(form.hire_date, today)} oldu`];
+      return [t("Bugün"), t("{time} oldu", { time: seniority(form.hire_date, today) })];
     case "anniversary":
-      return [`${s.years}. yıl dolar`, date(s.on)];
+      return [t("{years}. yıl dolar", { years: s.years! }), date(s.on)];
     case "contract":
-      return ["Sözleşme biter", date(s.on)];
+      return [t("Sözleşme biter"), date(s.on)];
     case "leave":
-      return ["İşten ayrıldı", date(s.on)];
+      return [t("İşten ayrıldı"), date(s.on)];
   }
 }
 
 /** Equal columns with the dot in the middle; the stretch already lived is drawn in the accent. */
 function Lifeline({ stops, form, today }: { stops: Stop[]; form: Form; today: string }) {
   return (
-    <ol aria-label="Çalışma süreci" className="flex px-1 pt-4 pb-2">
+    <ol aria-label={t("Çalışma süreci")} className="flex px-1 pt-4 pb-2">
       {stops.map((s, i) => {
         const [label, value] = stopText(s, form, today);
         const past = s.on <= today;

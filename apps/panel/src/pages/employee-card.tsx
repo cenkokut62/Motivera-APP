@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import { MODULE_ICONS } from "../lib/module-icons";
 import {
   Alert,
@@ -141,23 +142,26 @@ const SECTION_ICON: Record<string, AnimatedIcon> = {
   "Ek alanlar": ListPlus,
 };
 const STEP_NOTE: Record<string, string> = {
-  kimlik: "Ad, sicil no ve telefon",
-  is: "Görevi ve sözleşmesi",
-  kisisel: "Adres ve yakını, isteğe bağlı",
-  egitim: "Okul, SGK ve ehliyet, isteğe bağlı",
+  kimlik: t("Ad, sicil no ve telefon"),
+  is: t("Görevi ve sözleşmesi"),
+  kisisel: t("Adres ve yakını, isteğe bağlı"),
+  egitim: t("Okul, SGK ve ehliyet, isteğe bağlı"),
 };
 const SECTION_NOTE: Record<string, string> = {
-  Kimlik: "Listelerde ve onay akışlarında görünen ad ve sicil numarası.",
-  Organizasyon: "Departman ve ekip pozisyondan gelir; yönetici boşsa bağlı pozisyondaki kişidir.",
-  İstihdam: "Sözleşme ve çalışma bilgileri. İzin hakedişi işe giriş tarihine dayanır.",
-  İletişim: "Cep telefonu personelin mobil uygulamaya giriş numarasıdır.",
-  "Kişisel bilgiler": "Yalnızca kişisel bilgi yetkisi olanlar görür.",
-  Adres: "İl, ilçe ve mahalle resmî listelerden gelir; listede yoksa adını yazabilirsiniz.",
-  "Acil durum": "Yakınının bilgisi üçüncü kişi verisidir; yalnızca acil durumda kullanılır.",
-  Yasal: "SGK, emeklilik, askerlik ve ehliyet. Ehliyet araç zimmeti koşulunda kullanılır.",
-  "Eğitim ve İSG": "Öğrenim durumu ve iş sağlığı ve güvenliği eğitimi.",
-  "Ek alanlar":
+  Kimlik: t("Listelerde ve onay akışlarında görünen ad ve sicil numarası."),
+  Organizasyon: t(
+    "Departman ve ekip pozisyondan gelir; yönetici boşsa bağlı pozisyondaki kişidir.",
+  ),
+  İstihdam: t("Sözleşme ve çalışma bilgileri. İzin hakedişi işe giriş tarihine dayanır."),
+  İletişim: t("Cep telefonu personelin mobil uygulamaya giriş numarasıdır."),
+  "Kişisel bilgiler": t("Yalnızca kişisel bilgi yetkisi olanlar görür."),
+  Adres: t("İl, ilçe ve mahalle resmî listelerden gelir; listede yoksa adını yazabilirsiniz."),
+  "Acil durum": t("Yakınının bilgisi üçüncü kişi verisidir; yalnızca acil durumda kullanılır."),
+  Yasal: t("SGK, emeklilik, askerlik ve ehliyet. Ehliyet araç zimmeti koşulunda kullanılır."),
+  "Eğitim ve İSG": t("Öğrenim durumu ve iş sağlığı ve güvenliği eğitimi."),
+  "Ek alanlar": t(
     "Firmanızın tanımladığı alanlar. Personel sayfasındaki Kart alanları'ndan yönetilir.",
+  ),
 };
 const FIELD_ICON: Partial<Record<Key, AnimatedIcon>> = {
   first_name: UserRound,
@@ -209,7 +213,7 @@ const ADVANCE_TAB = "avans";
 const LEAVE_TAB = "izin";
 const ASSETS_TAB = "zimmet";
 const CHECKLIST_TAB = "surecler";
-const dateFmt = new Intl.DateTimeFormat("tr-TR", {
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), {
   day: "numeric",
   month: "long",
   year: "numeric",
@@ -260,27 +264,27 @@ function LookupField({
       value={ctx.form[x.key] ?? ""}
       onChange={onChange}
       disabled={disabled || (waits && !ctx.form[x.key])}
-      placeholder={waits ? lookup.first : own ? "Okul adını yazın" : "Seçin"}
-      searchPlaceholder={own ? "Okul adını yazın" : `${x.label} ara`}
-      clearLabel={ctx.form[x.key] ? "Belirtilmedi" : undefined}
-      empty={own ? "Adını yazın; sonraki kartlarda öneri olarak çıkar." : "Sonuç yok"}
+      placeholder={waits ? lookup.first : own ? t("Okul adını yazın") : t("Seçin")}
+      searchPlaceholder={own ? t("Okul adını yazın") : t("{label} ara", { label: x.label })}
+      clearLabel={ctx.form[x.key] ? t("Belirtilmedi") : undefined}
+      empty={own ? t("Adını yazın; sonraki kartlarda öneri olarak çıkar.") : t("Sonuç yok")}
       custom
       maxLength={x.max}
     />,
   );
 }
 
-const PHONE_TAKEN = "Bu telefon numarası daha önce kaydedilmiş. Numarayı kontrol edin.";
+const PHONE_TAKEN = t("Bu telefon numarası daha önce kaydedilmiş. Numarayı kontrol edin.");
 
-const NO_TAKEN = "Bu sicil numarası başka bir personelde kayıtlı.";
+const NO_TAKEN = t("Bu sicil numarası başka bir personelde kayıtlı.");
 function saveError(error: { code?: string; message: string }) {
   if (error.code === "23505" && /employees_user_idx|tenant_members_pkey/.test(error.message))
-    return "Bu kişinin bu firmada zaten bir personel kartı var.";
+    return t("Bu kişinin bu firmada zaten bir personel kartı var.");
   if (error.code === "23505") return error.message.includes("phone") ? PHONE_TAKEN : NO_TAKEN;
-  if (error.code === "23503") return "Seçilen lokasyon pozisyonun organizasyonunda değil.";
+  if (error.code === "23503") return t("Seçilen lokasyon pozisyonun organizasyonunda değil.");
   if (error.code === "P0001" || error.code === "23502") return error.message;
-  if (error.code === "42501") return "Bu işlem için yetkiniz yok.";
-  return "Kaydedilemedi. Bilgileri kontrol edip tekrar deneyin.";
+  if (error.code === "42501") return t("Bu işlem için yetkiniz yok.");
+  return t("Kaydedilemedi. Bilgileri kontrol edip tekrar deneyin.");
 }
 
 async function saveAvatar(
@@ -470,28 +474,28 @@ export function EmployeeCardView({
     <Button variant="ghost" asChild>
       <Link to={listUrl}>
         <ArrowLeft />
-        Personel listesi
+        {t("Personel listesi")}
       </Link>
     </Button>
   );
   if (failed)
     return (
-      <Page title="Personel kartı" actions={back}>
-        <Alert title="Personel kartı yüklenemedi">
-          Bağlantınızı kontrol edip sayfayı yenileyin.
+      <Page title={t("Personel kartı")} actions={back}>
+        <Alert title={t("Personel kartı yüklenemedi")}>
+          {t("Bağlantınızı kontrol edip sayfayı yenileyin.")}
         </Alert>
       </Page>
     );
   if (data === null)
     return (
-      <Page title="Personel bulunamadı" actions={back}>
-        <Alert tone="info">Bu kayıt yok ya da görme yetkiniz yok.</Alert>
+      <Page title={t("Personel bulunamadı")} actions={back}>
+        <Alert tone="info">{t("Bu kayıt yok ya da görme yetkiniz yok.")}</Alert>
       </Page>
     );
   if (!data || !form)
     return (
-      <Page title="Personel kartı" actions={back}>
-        <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+      <Page title={t("Personel kartı")} actions={back}>
+        <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
       </Page>
     );
 
@@ -504,8 +508,8 @@ export function EmployeeCardView({
   const ctx: Ctx = { form, data, isNew };
   if (isNew && !can("employees.create"))
     return (
-      <Page title="Personel ekle" actions={back}>
-        <Alert tone="info">Personel eklemek için yetkiniz yok.</Alert>
+      <Page title={t("Personel ekle")} actions={back}>
+        <Alert tone="info">{t("Personel eklemek için yetkiniz yok.")}</Alert>
       </Page>
     );
   const sections = allSections(data.org);
@@ -521,7 +525,7 @@ export function EmployeeCardView({
   const groups = cardGroups(visible, sections, isNew ? NEW_STEPS : undefined);
   const current = Math.min(step, groups.length);
   const canSave = isNew || can("employees.edit") || can("employees.personal.edit");
-  const name = isNew ? "Yeni personel" : fullName(form);
+  const name = isNew ? t("Yeni personel") : fullName(form);
   const position = positionOf(ctx);
   const department = data.org.departments.find((d) => d.id === position?.department_id);
   const unverified = !isNew && employee.hire_date_verified === false;
@@ -540,8 +544,8 @@ export function EmployeeCardView({
     );
     setSending(false);
     if (!r.notice)
-      return toast.error("Kod gönderilemedi", {
-        description: ACCOUNT_ERRORS[String(status)] ?? "Tekrar deneyin.",
+      return toast.error(t("Kod gönderilemedi"), {
+        description: ACCOUNT_ERRORS[String(status)] ?? t("Tekrar deneyin."),
       });
     const n = NOTICE[r.notice];
     (n.ok ? toast.success : toast.error)(n.title, { description: n.description });
@@ -555,17 +559,22 @@ export function EmployeeCardView({
     );
     setSending(false);
     if (!r.account)
-      return toast.error("Hesap açılamadı", {
+      return toast.error(t("Hesap açılamadı"), {
         description:
-          ACCOUNT_ERRORS[r.error ?? ""] ?? ACCOUNT_ERRORS[String(status)] ?? "Tekrar deneyin.",
+          ACCOUNT_ERRORS[r.error ?? ""] ?? ACCOUNT_ERRORS[String(status)] ?? t("Tekrar deneyin."),
       });
     if (r.account === "linked")
-      toast.success("Hesap açıldı", { description: "Kişi mevcut Motivera şifresiyle girer." });
+      toast.success(t("Hesap açıldı"), {
+        description: t("Kişi mevcut Motivera şifresiyle girer."),
+      });
     else {
       const n = NOTICE[r.notice ?? "send_failed"];
-      (n.ok ? toast.success : toast.error)(n.ok ? "Hesap açıldı, geçici kod gönderildi" : n.title, {
-        description: n.description,
-      });
+      (n.ok ? toast.success : toast.error)(
+        n.ok ? t("Hesap açıldı, geçici kod gönderildi") : n.title,
+        {
+          description: n.description,
+        },
+      );
     }
     panel.refresh();
   }
@@ -577,11 +586,11 @@ export function EmployeeCardView({
     );
     setSending(false);
     if (!r.ok)
-      return toast.error("Giriş numarası güncellenemedi", {
-        description: ACCOUNT_ERRORS[r.error ?? String(status)] ?? "Tekrar deneyin.",
+      return toast.error(t("Giriş numarası güncellenemedi"), {
+        description: ACCOUNT_ERRORS[r.error ?? String(status)] ?? t("Tekrar deneyin."),
       });
-    toast.success("Giriş numarası güncellendi", {
-      description: "Kişi mobilde artık karttaki numarayla girer.",
+    toast.success(t("Giriş numarası güncellendi"), {
+      description: t("Kişi mobilde artık karttaki numarayla girer."),
     });
     panel.refresh();
   }
@@ -591,8 +600,8 @@ export function EmployeeCardView({
       .from("employees")
       .update({ hire_date_verified: true })
       .eq("id", employee!.id);
-    if (error) return toast.error("Kaydedilemedi", { description: "Tekrar deneyin." });
-    toast.success("İşe giriş tarihi doğrulandı");
+    if (error) return toast.error(t("Kaydedilemedi"), { description: t("Tekrar deneyin.") });
+    toast.success(t("İşe giriş tarihi doğrulandı"));
     panel.refresh();
   }
 
@@ -629,15 +638,15 @@ export function EmployeeCardView({
     try {
       blob = await shrink(file);
     } catch {
-      return toast.error("Bu dosya açılamadı", { description: "JPEG, PNG veya WebP seçin." });
+      return toast.error(t("Bu dosya açılamadı"), { description: t("JPEG, PNG veya WebP seçin.") });
     }
     if (isNew) return setPhoto({ blob, url: URL.createObjectURL(blob) });
     try {
       await saveAvatar(panel.tenantId, employee.id, blob, employee.avatar_path);
-      toast.success("Fotoğraf güncellendi");
+      toast.success(t("Fotoğraf güncellendi"));
       panel.refresh();
     } catch {
-      toast.error("Fotoğraf yüklenemedi", { description: "Tekrar deneyin." });
+      toast.error(t("Fotoğraf yüklenemedi"), { description: t("Tekrar deneyin.") });
     }
   }
 
@@ -645,10 +654,10 @@ export function EmployeeCardView({
     if (isNew) return setPhoto(null);
     try {
       await saveAvatar(panel.tenantId, employee.id, null, employee.avatar_path);
-      toast.success("Fotoğraf kaldırıldı");
+      toast.success(t("Fotoğraf kaldırıldı"));
       panel.refresh();
     } catch {
-      toast.error("Fotoğraf kaldırılamadı", { description: "Tekrar deneyin." });
+      toast.error(t("Fotoğraf kaldırılamadı"), { description: t("Tekrar deneyin.") });
     }
   }
 
@@ -684,9 +693,9 @@ export function EmployeeCardView({
     const idError =
       askId && (here === steps.length || steps[here]!.id === "kimlik")
         ? !nationalId
-          ? "T.C. kimlik numarasını yazın"
+          ? t("T.C. kimlik numarasını yazın")
           : !isValidNationalId(nationalId)
-            ? "Geçerli bir T.C. kimlik numarası yazın"
+            ? t("Geçerli bir T.C. kimlik numarası yazın")
             : undefined
         : undefined;
     setNationalIdError(idError);
@@ -696,7 +705,7 @@ export function EmployeeCardView({
     }
     if (Object.keys(found).length) {
       refuse(found);
-      return setAlert(isNew ? null : "İşaretli alanları kontrol edin.");
+      return setAlert(isNew ? null : t("İşaretli alanları kontrol edin."));
     }
     setErrors({});
     // One number, one person: catch a wrong number before an account (and its SMS) goes to it.
@@ -747,7 +756,7 @@ export function EmployeeCardView({
             ? saveError({ code: r.code, message: r.message ?? "" })
             : (ACCOUNT_ERRORS[r.error ?? ""] ??
                 ACCOUNT_ERRORS[String(status)] ??
-                "Kaydedilemedi. Tekrar deneyin."),
+                t("Kaydedilemedi. Tekrar deneyin.")),
         );
       }
       const id = r.id;
@@ -757,18 +766,18 @@ export function EmployeeCardView({
           p_values: { national_id: nationalId },
         });
         if (error)
-          toast.error("T.C. kimlik no kaydedilemedi", { description: "Kartta tekrar girin." });
+          toast.error("T.C. kimlik no kaydedilemedi", { description: t("Kartta tekrar girin.") });
       }
       if (photo)
         await saveAvatar(panel.tenantId, id as string, photo.blob, null).catch(() =>
-          toast.error("Fotoğraf yüklenemedi", { description: "Kartta tekrar deneyin." }),
+          toast.error(t("Fotoğraf yüklenemedi"), { description: t("Kartta tekrar deneyin.") }),
         );
       setBusy(false);
-      toast.success("Personel eklendi", {
+      toast.success(t("Personel eklendi"), {
         description:
           r.account === "linked"
-            ? `${name} · Mevcut Motivera hesabına bağlandı, eklendiği bildirildi.`
-            : `${name} · Hesap açıldı.`,
+            ? t("{name} · Mevcut Motivera hesabına bağlandı, eklendiği bildirildi.", { name })
+            : t("{name} · Hesap açıldı.", { name }),
       });
       if (r.notice && r.notice !== "sent")
         toast.error(NOTICE[r.notice].title, { description: NOTICE[r.notice].description });
@@ -789,7 +798,7 @@ export function EmployeeCardView({
     }
     setBusy(false);
     loaded.current = null;
-    toast.success("Personel kartı kaydedildi", { description: name });
+    toast.success(t("Personel kartı kaydedildi"), { description: name });
     panel.refresh();
   }
 
@@ -828,7 +837,7 @@ export function EmployeeCardView({
   ];
   const tab = asked && tabIds.includes(asked) ? asked : tabIds[0]!;
   const navItems = [
-    { id: OVERVIEW_TAB, label: "Özet", icon: <LayoutDashboard /> },
+    { id: OVERVIEW_TAB, label: t("Özet"), icon: <LayoutDashboard /> },
     ...groups.map((g) => {
       const Icon = TAB_ICON[g.id] ?? FileText;
       return {
@@ -839,14 +848,14 @@ export function EmployeeCardView({
         changed: groupDirty(g),
       };
     }),
-    showPayroll && { id: PAYROLL_TAB, label: "Ücret", icon: <Landmark /> },
-    showSpecial && { id: SPECIAL_TAB, label: "Sağlık", icon: <HeartPulse /> },
-    showDiscipline && { id: DISCIPLINE_TAB, label: "Disiplin", icon: <OctagonAlert /> },
-    showDocuments && { id: DOCUMENTS_TAB, label: "Belgeler", icon: <FileText /> },
-    showAdvances && { id: ADVANCE_TAB, label: "Avans", icon: <MODULE_ICONS.avanslar /> },
-    showLeave && { id: LEAVE_TAB, label: "İzin", icon: <CalendarDays /> },
-    showAssets && { id: ASSETS_TAB, label: "Zimmet", icon: <Tag /> },
-    showChecklists && { id: CHECKLIST_TAB, label: "Süreçler", icon: <SquareKanban /> },
+    showPayroll && { id: PAYROLL_TAB, label: t("Ücret"), icon: <Landmark /> },
+    showSpecial && { id: SPECIAL_TAB, label: t("Sağlık"), icon: <HeartPulse /> },
+    showDiscipline && { id: DISCIPLINE_TAB, label: t("Disiplin"), icon: <OctagonAlert /> },
+    showDocuments && { id: DOCUMENTS_TAB, label: t("Belgeler"), icon: <FileText /> },
+    showAdvances && { id: ADVANCE_TAB, label: t("Avans"), icon: <MODULE_ICONS.avanslar /> },
+    showLeave && { id: LEAVE_TAB, label: t("İzin"), icon: <CalendarDays /> },
+    showAssets && { id: ASSETS_TAB, label: t("Zimmet"), icon: <Tag /> },
+    showChecklists && { id: CHECKLIST_TAB, label: t("Süreçler"), icon: <SquareKanban /> },
   ].filter((x) => !!x);
   function openTab(id: string) {
     setParams(
@@ -867,7 +876,7 @@ export function EmployeeCardView({
     focusKey.current = k;
     openTab(id);
   }
-  const photoLabel = hasPhoto ? "Fotoğrafı değiştir" : "Fotoğraf yükle";
+  const photoLabel = hasPhoto ? t("Fotoğrafı değiştir") : t("Fotoğraf yükle");
   const photoBlock = (
     <div className="flex items-center gap-4">
       {avatarSrc ? (
@@ -876,7 +885,7 @@ export function EmployeeCardView({
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          aria-label="Fotoğraf seç"
+          aria-label={t("Fotoğraf seç")}
           className="grid size-16 shrink-0 place-items-center rounded-full border border-dashed border-border-strong text-foreground-muted transition-colors duration-(--duration-micro) hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Camera className="size-5" />
@@ -907,12 +916,12 @@ export function EmployeeCardView({
           {hasPhoto && (
             <Button type="button" variant="ghost" size="sm" onClick={() => void removePhoto()}>
               <Trash2 />
-              Kaldır
+              {t("Kaldır")}
             </Button>
           )}
         </div>
         <p className="text-[0.8125rem] text-foreground-muted">
-          JPEG, PNG veya WebP. Kare olarak kırpılır.
+          {t("JPEG, PNG veya WebP. Kare olarak kırpılır.")}
         </p>
       </div>
     </div>
@@ -921,14 +930,16 @@ export function EmployeeCardView({
   const period = data.org.probationPeriod;
   const probationHint = (
     <span className="flex flex-wrap items-center gap-x-1.5">
-      {period ? `İşe girişten ${periodLabel(period)} sonrası dolar.` : "Kendiliğinden dolmaz."}
+      {period
+        ? t("İşe girişten {period} sonrası dolar.", { period: periodLabel(period)! })
+        : t("Kendiliğinden dolmaz.")}
       {can("settings.edit") && (
         <button
           type="button"
           onClick={() => setPeriodOpen(true)}
           className="rounded-sm font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          Süreyi değiştir
+          {t("Süreyi değiştir")}
         </button>
       )}
     </span>
@@ -937,7 +948,7 @@ export function EmployeeCardView({
     <Block
       id={ACCESS_ID}
       tabIndex={-1}
-      title="Hesap ve yetki"
+      title={t("Hesap ve yetki")}
       icon={KeyRound}
       className="scroll-mt-32 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       bodyClassName="p-4 sm:p-5"
@@ -945,7 +956,7 @@ export function EmployeeCardView({
       <div className="flex flex-col gap-3.5 text-sm">
         {data.account && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-foreground-muted">Hesap</span>
+            <span className="text-foreground-muted">{t("Hesap")}</span>
             {account.tone ? (
               <Badge tone={account.tone} dot>
                 {account.label}
@@ -974,11 +985,11 @@ export function EmployeeCardView({
         )}
         {data.roles && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-foreground-muted">Roller</span>
+            <span className="text-foreground-muted">{t("Roller")}</span>
             {data.roles.isOwner ? (
-              <span>Firma sahibi</span>
+              <span>{t("Firma sahibi")}</span>
             ) : data.roles.assigned.length === 0 ? (
-              <span>Rol yok</span>
+              <span>{t("Rol yok")}</span>
             ) : (
               data.roles.options
                 .filter((r) => data.roles!.assigned.includes(r.id))
@@ -998,12 +1009,12 @@ export function EmployeeCardView({
                 })
             )}
             <Badge tone={panelRole ? "success" : undefined} dot>
-              {panelRole ? "Panele girer" : "Yalnızca mobil"}
+              {panelRole ? t("Panele girer") : t("Yalnızca mobil")}
             </Badge>
             {can("members.edit") && !left && !data.roles.isOwner && (
               <Button type="button" variant="ghost" size="sm" onClick={() => setRolesOpen(true)}>
                 <KeyRound />
-                Rolleri düzenle
+                {t("Rolleri düzenle")}
               </Button>
             )}
           </div>
@@ -1021,7 +1032,7 @@ export function EmployeeCardView({
       note: STEP_NOTE[g.id] ?? "",
       error: groupError(g) || (g.id === "kimlik" && Boolean(nationalIdError)),
     })),
-    { id: "kontrol", label: "Kontrol", note: "Gözden geçirin ve ekleyin" },
+    { id: "kontrol", label: t("Kontrol"), note: t("Gözden geçirin ve ekleyin") },
   ];
 
   /** stacked: at most two fields per row, for a tab that shares its width with other blocks. */
@@ -1037,7 +1048,7 @@ export function EmployeeCardView({
         return (
           <Block
             key={section.title}
-            title={section.title}
+            title={t(section.title)}
             note={SECTION_NOTE[section.title]}
             icon={SECTION_ICON[section.title] ?? TAB_ICON[g.id]}
             action={
@@ -1047,14 +1058,14 @@ export function EmployeeCardView({
                   type="button"
                   variant="secondary"
                   size="sm"
-                  aria-label={`${section.title}: düzenle`}
+                  aria-label={t("{title}: düzenle", { title: t(section.title) })}
                   onClick={() => {
                     focusKey.current = section.fields.find((x) => editable(x.key))!.key;
                     setEditing((e) => new Set(e).add(section.title));
                   }}
                 >
                   <Pencil />
-                  Düzenle
+                  {t("Düzenle")}
                 </Button>
               )
             }
@@ -1063,8 +1074,10 @@ export function EmployeeCardView({
             {isNew && section.title === "Kimlik" && photoBlock}
             {section.title === "Organizasyon" && ambiguous && (
               <Alert tone="info" className="py-2">
-                <span className="font-semibold text-foreground">Yönetici belirsiz.</span> Bağlı
-                olduğu pozisyonda kimse yok ya da birden çok kişi var. Doğrudan yönetici seçin.
+                <span className="font-semibold text-foreground">{t("Yönetici belirsiz.")}</span>{" "}
+                {t(
+                  "Bağlı olduğu pozisyonda kimse yok ya da birden çok kişi var. Doğrudan yönetici seçin.",
+                )}
               </Alert>
             )}
             {!open ? (
@@ -1078,8 +1091,8 @@ export function EmployeeCardView({
               >
                 {isNew && section.title === "Kimlik" && data.payrollOn && (
                   <Field
-                    label="T.C. kimlik no"
-                    hint="Şifreli saklanır, kartta maskeli görünür."
+                    label={t("T.C. kimlik no")}
+                    hint={t("Şifreli saklanır, kartta maskeli görünür.")}
                     error={nationalIdError}
                   >
                     {(p) => (
@@ -1100,7 +1113,7 @@ export function EmployeeCardView({
                 {section.fields.map((x) => (
                   <Field
                     key={x.key}
-                    label={required(x) ? x.label : `${x.label} (isteğe bağlı)`}
+                    label={required(x) ? x.label : t("{label} (isteğe bağlı)", { label: x.label })}
                     hint={x.key === "probation_end_date" ? probationHint : x.hint}
                     error={errors[x.key]}
                     className={cn(x.wide && "sm:col-span-2")}
@@ -1146,7 +1159,7 @@ export function EmployeeCardView({
   return (
     <Page
       title={name}
-      description="Zorunlu alanlar işaretsizdir; isteğe bağlı olanlar etiketinde belirtilir."
+      description={t("Zorunlu alanlar işaretsizdir; isteğe bağlı olanlar etiketinde belirtilir.")}
       actions={back}
       header={
         isNew ? undefined : (
@@ -1167,8 +1180,8 @@ export function EmployeeCardView({
                 ? {
                     label:
                       "run" in account && account.run === "phone"
-                        ? "Giriş numarası farklı"
-                        : `Hesap: ${account.label}`,
+                        ? t("Giriş numarası farklı")
+                        : t("Hesap: {state}", { state: account.label }),
                     tone: account.tone,
                     onOpen: () => {
                       openTab(OVERVIEW_TAB);
@@ -1221,22 +1234,22 @@ export function EmployeeCardView({
                   {current > 0 ? (
                     <Button type="button" variant="secondary" onClick={() => goTo(current - 1)}>
                       <ChevronLeft />
-                      Geri
+                      {t("Geri")}
                     </Button>
                   ) : (
                     <Button variant="ghost" asChild>
-                      <Link to={listUrl}>Vazgeç</Link>
+                      <Link to={listUrl}>{t("Vazgeç")}</Link>
                     </Button>
                   )}
                   <div className="flex flex-wrap gap-2">
                     {/* First in the form is the Enter key's button, so the main one is drawn last but comes first. */}
                     <Button type="submit" disabled={busy} className="order-2">
-                      {busy ? "Kaydediliyor…" : last ? "Personeli ekle" : "Devam et"}
+                      {busy ? t("Kaydediliyor…") : last ? t("Personeli ekle") : t("Devam et")}
                       {!last && <ChevronRight />}
                     </Button>
                     {current >= 1 && current < groups.length - 1 && (
                       <Button type="submit" value="skip" variant="ghost" disabled={busy}>
-                        Kalanı sonra doldur
+                        {t("Kalanı sonra doldur")}
                       </Button>
                     )}
                   </div>
@@ -1356,7 +1369,7 @@ export function EmployeeCardView({
           {!isNew && canSave && (dirty || editing.size > 0) && (
             <div className="sticky bottom-[calc(1rem+var(--support-bar,0px))] z-10 flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-background/95 px-4 py-3 shadow-(--shadow-pop) backdrop-blur">
               <p className="text-sm text-foreground-muted" aria-live="polite">
-                {dirty ? "Kaydedilmemiş değişiklikler var" : "Henüz değişiklik yapmadınız"}
+                {dirty ? t("Kaydedilmemiş değişiklikler var") : t("Henüz değişiklik yapmadınız")}
               </p>
               <div className="flex gap-2">
                 <Button
@@ -1369,10 +1382,10 @@ export function EmployeeCardView({
                     setEditing(new Set());
                   }}
                 >
-                  Vazgeç
+                  {t("Vazgeç")}
                 </Button>
                 <Button type="submit" disabled={busy || !dirty}>
-                  {busy ? "Kaydediliyor…" : "Kaydet"}
+                  {busy ? t("Kaydediliyor…") : t("Kaydet")}
                 </Button>
               </div>
             </div>
@@ -1412,42 +1425,50 @@ export function EmployeeCardView({
 function accountState(a: AccountInfo | undefined, left: boolean, canSend: boolean) {
   if (!a?.has_account)
     return {
-      label: "Yok",
-      note: "Bu kartın giriş hesabı yok. Açınca kişiye geçici kod gider.",
-      action: a && canSend && !left ? "Hesap aç" : undefined,
+      label: t("Yok"),
+      note: t("Bu kartın giriş hesabı yok. Açınca kişiye geçici kod gider."),
+      action: a && canSend && !left ? t("Hesap aç") : undefined,
       run: "open" as const,
     };
   if (a.delete_after)
     return {
-      label: `${dateFmt.format(new Date(a.delete_after))} tarihinde silinecek`,
+      label: t("{date} tarihinde silinecek", { date: dateFmt.format(new Date(a.delete_after)) }),
       tone: "danger" as const,
-      note: "Kişi hesabını silmek istedi. O tarihe kadar uygulamadan vazgeçebilir.",
+      note: t("Kişi hesabını silmek istedi. O tarihe kadar uygulamadan vazgeçebilir."),
     };
   if (a.password_set)
     return a.login_phone_differs
       ? {
-          label: "Açık",
+          label: t("Açık", undefined, "account"),
           tone: "warning" as const,
-          note: "Giriş numarası karttaki cep telefonundan farklı. Kişi mobilde eski numarayla girer.",
-          action: canSend && !left ? "Giriş numarasını güncelle" : undefined,
+          note: t(
+            "Giriş numarası karttaki cep telefonundan farklı. Kişi mobilde eski numarayla girer.",
+          ),
+          action: canSend && !left ? t("Giriş numarasını güncelle") : undefined,
           run: "phone" as const,
         }
-      : { label: "Açık", tone: "success" as const, note: "Şifresini belirledi." };
+      : {
+          label: t("Açık", undefined, "account"),
+          tone: "success" as const,
+          note: t("Şifresini belirledi."),
+        };
   const expired = !a.code_expires_at || new Date(a.code_expires_at) < new Date();
   const base =
     a.notify_error === "no_email"
-      ? "Bildirim gönderilemedi: e-posta yok."
+      ? t("Bildirim gönderilemedi: e-posta yok.")
       : a.notify_error === "send_failed"
-        ? "Bildirim gönderilemedi."
+        ? t("Bildirim gönderilemedi.")
         : !a.notified_at || expired
-          ? "Geçerli bir geçici kodu yok."
-          : `Geçici kod ${dateFmt.format(new Date(a.code_expires_at!))} tarihine kadar geçerli.`;
+          ? t("Geçerli bir geçici kodu yok.")
+          : t("Geçici kod {date} tarihine kadar geçerli.", {
+              date: dateFmt.format(new Date(a.code_expires_at!)),
+            });
   const undelivered = a.sms_status === "undelivered";
   return {
-    label: undelivered ? "SMS ulaşmadı" : "Şifre bekleniyor",
+    label: undelivered ? t("SMS ulaşmadı") : t("Şifre bekleniyor"),
     tone: undelivered ? ("danger" as const) : ("warning" as const),
-    note: undelivered ? `${base} Cep telefonunu kontrol edip yeni kod gönderin.` : base,
-    action: canSend && !left ? "Yeni geçici kod gönder" : undefined,
+    note: undelivered ? `${base} ${t("Cep telefonunu kontrol edip yeni kod gönderin.")}` : base,
+    action: canSend && !left ? t("Yeni geçici kod gönder") : undefined,
   };
 }
 
@@ -1528,7 +1549,7 @@ function renderControl(
           value={value}
           onChange={(v) => set(x.key, v)}
           disabled={disabled}
-          searchPlaceholder={`${x.label} ara`}
+          searchPlaceholder={t("{label} ara", { label: x.label })}
           clearLabel={x.none?.(c)}
           options={options.map(([v, label]) => ({ value: v, label }))}
         />,
@@ -1541,7 +1562,7 @@ function renderControl(
         disabled={disabled}
       >
         <SelectTrigger {...p} className={pad}>
-          <SelectValue placeholder="Seçin" />
+          <SelectValue placeholder={t("Seçin")} />
         </SelectTrigger>
         <SelectContent>
           {x.none ? (
@@ -1549,7 +1570,7 @@ function renderControl(
           ) : (
             !value && (
               <SelectItem value={NONE} disabled>
-                Seçin
+                {t("Seçin")}
               </SelectItem>
             )
           )}

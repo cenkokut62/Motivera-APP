@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { Block, blockBodyClass, Row, Rows } from "@motivera/ui";
 import { useEffect, useState } from "react";
 import { MODULE_ICONS } from "../lib/module-icons";
@@ -15,12 +16,16 @@ interface CardAdvance {
 
 const money = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" });
 const day = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
-const KIND = { salary: "Maaş avansı", travel: "Seyahat avansı", emergency: "Acil durum avansı" };
+const KIND = {
+  salary: t("Maaş avansı"),
+  travel: t("Seyahat avansı"),
+  emergency: t("Acil durum avansı"),
+};
 const STATUS = {
-  approved: "Ödenecek",
-  paid: "Ödendi",
-  closed: "Kapandı",
-  cancelled: "İptal edildi",
+  approved: t("Ödenecek"),
+  paid: t("Ödendi"),
+  closed: t("Kapandı"),
+  cancelled: t("İptal edildi"),
 };
 
 /** The person's advances on their card; the table's row rules decide who sees them. */
@@ -41,7 +46,7 @@ export function AdvanceCardSection({ employeeId }: { employeeId: string }) {
     };
   }, [employeeId]);
   return (
-    <Block title="Avanslar" icon={MODULE_ICONS.avanslar}>
+    <Block title={t("Avanslar")} icon={MODULE_ICONS.avanslar}>
       {rows?.length ? (
         <Rows>
           {rows.map((a) => (
@@ -57,10 +62,10 @@ export function AdvanceCardSection({ employeeId }: { employeeId: string }) {
       ) : (
         <p className={blockBodyClass}>
           {rows === undefined
-            ? "Yükleniyor…"
+            ? t("Yükleniyor…")
             : rows === null
-              ? "Avanslar yüklenemedi."
-              : "Bu kişinin avans kaydı yok."}
+              ? t("Avanslar yüklenemedi.")
+              : t("Bu kişinin avans kaydı yok.")}
         </p>
       )}
     </Block>

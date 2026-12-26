@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Button,
   Dialog,
@@ -48,7 +49,9 @@ export function ProbationDialog({
   const n = Number(count);
   const error =
     on && !(n >= 1 && n <= MAX[unit])
-      ? `1 ile ${MAX[unit]} ${unit === "M" ? "ay" : "gün"} arasında olmalı`
+      ? unit === "M"
+        ? t("1 ile {max} ay arasında olmalı", { max: MAX[unit] })
+        : t("1 ile {max} gün arasında olmalı", { max: MAX[unit] })
       : undefined;
 
   async function save() {
@@ -63,8 +66,8 @@ export function ProbationDialog({
       .select("id");
     setBusy(false);
     if (failed || !data.length)
-      return toast.error("Kaydedilemedi", { description: "Tekrar deneyin." });
-    toast.success("Deneme süresi ayarı kaydedildi");
+      return toast.error(t("Kaydedilemedi"), { description: t("Tekrar deneyin.") });
+    toast.success(t("Deneme süresi ayarı kaydedildi"));
     onSaved(next);
     onClose();
   }
@@ -73,18 +76,20 @@ export function ProbationDialog({
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         icon={CalendarClock}
-        title="Deneme süresi"
-        description="İşe giriş tarihi girilince deneme süresi bitişi bu süreyle kendiliğinden dolar. Kartta elle değiştirilebilir, kayıtlı kartlar değişmez."
+        title={t("Deneme süresi")}
+        description={t(
+          "İşe giriş tarihi girilince deneme süresi bitişi bu süreyle kendiliğinden dolar. Kartta elle değiştirilebilir, kayıtlı kartlar değişmez.",
+        )}
         className="sm:max-w-md"
       >
         <div className="flex flex-col gap-5">
           <label className="flex items-center justify-between gap-3 text-sm font-medium">
-            Bitiş tarihi kendiliğinden dolsun
+            {t("Bitiş tarihi kendiliğinden dolsun")}
             <Switch checked={on} onCheckedChange={setOn} />
           </label>
           {on && (
             <div className="grid grid-cols-2 items-start gap-3">
-              <Field label="Süre" error={error}>
+              <Field label={t("Süre")} error={error}>
                 {(p) => (
                   <Input
                     {...p}
@@ -95,31 +100,32 @@ export function ProbationDialog({
                   />
                 )}
               </Field>
-              <Field label="Birim">
+              <Field label={t("Birim")}>
                 {(p) => (
                   <Select value={unit} onValueChange={(v) => setUnit(v as "M" | "D")}>
                     <SelectTrigger {...p}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="M">Ay</SelectItem>
-                      <SelectItem value="D">Gün</SelectItem>
+                      <SelectItem value="M">{t("Ay")}</SelectItem>
+                      <SelectItem value="D">{t("Gün")}</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
               </Field>
               <p className="col-span-2 text-[0.8125rem] text-foreground-muted">
-                İş Kanunu'na göre (madde 15) en çok 2 ay; toplu iş sözleşmesiyle 4 aya kadar
-                uzatılabilir.
+                {t(
+                  "İş Kanunu'na göre (madde 15) en çok 2 ay; toplu iş sözleşmesiyle 4 aya kadar uzatılabilir.",
+                )}
               </p>
             </div>
           )}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button type="button" onClick={() => void save()} disabled={busy || Boolean(error)}>
-              {busy ? "Kaydediliyor…" : "Kaydet"}
+              {busy ? t("Kaydediliyor…") : t("Kaydet")}
             </Button>
           </div>
         </div>

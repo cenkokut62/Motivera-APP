@@ -1,9 +1,10 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import { Avatar, Badge, Block, COUNTRIES, IconTile, Button, cn, formatPhone } from "@motivera/ui";
 import type { AnimatedIcon } from "@motivera/ui";
 import { Check, CircleCheck, Pencil } from "@motivera/ui/icons";
 import type { CardGroup, Ctx, Spec } from "./employee-form";
 
-const dateFmt = new Intl.DateTimeFormat("tr-TR", {
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), {
   day: "numeric",
   month: "long",
   year: "numeric",
@@ -42,9 +43,13 @@ export function StepList({
   onStep: (i: number) => void;
 }) {
   return (
-    <nav aria-label="Adımlar" className="framed p-2 lg:sticky lg:top-6">
+    <nav aria-label={t("Adımlar")} className="framed p-2 lg:sticky lg:top-6">
       <p className="px-2 pt-1 pb-2 text-sm font-medium lg:hidden">
-        {current + 1}. adım, toplam {steps.length}: {steps[current]!.label}
+        {t("{step}. adım, toplam {total}: {label}", {
+          step: current + 1,
+          total: steps.length,
+          label: steps[current]!.label,
+        })}
       </p>
       <ol className="flex gap-1 lg:flex-col">
         {steps.map((s, i) => {
@@ -56,7 +61,7 @@ export function StepList({
                 type="button"
                 disabled={i > reached}
                 aria-current={active ? "step" : undefined}
-                aria-label={`${i + 1}. ${s.label}${s.error ? ", hatalı alan var" : done ? ", tamam" : ""}`}
+                aria-label={`${i + 1}. ${s.label}${s.error ? t(", hatalı alan var") : done ? t(", tamam") : ""}`}
                 onClick={() => onStep(i)}
                 className={cn(
                   "flex w-full items-center justify-center gap-3 rounded-[11px] p-2 text-left transition-colors duration-(--duration-micro) lg:justify-start",
@@ -112,7 +117,7 @@ export function FieldValues({ fields, ctx }: { fields: Spec[]; ctx: Ctx }) {
           <div key={x.key} className={cn("min-w-0", x.wide && "sm:col-span-2")}>
             <dt className="text-[0.8125rem] text-foreground-muted">{x.label}</dt>
             <dd className={cn("break-words", v ? "font-medium" : "text-foreground-muted")}>
-              {v || x.none?.(ctx) || "Belirtilmedi"}
+              {v || x.none?.(ctx) || t("Belirtilmedi")}
             </dd>
           </div>
         );
@@ -170,8 +175,8 @@ export function ReviewStep({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label={`${g.label}: düzenle`}
-                  title="Düzenle"
+                  aria-label={t("{title}: düzenle", { title: g.label })}
+                  title={t("Düzenle")}
                   onClick={() => onEdit(i)}
                 >
                   <Pencil />
@@ -190,7 +195,8 @@ export function ReviewStep({
               )}
               {empty > 0 && (
                 <p className={cn("text-[0.8125rem] text-foreground-muted", rows.length && "mt-4")}>
-                  <Badge>{empty} alan boş</Badge> Sonra karttan doldurabilirsiniz.
+                  <Badge>{t("{count} alan boş", { count: empty })}</Badge>{" "}
+                  {t("Sonra karttan doldurabilirsiniz.")}
                 </p>
               )}
             </Block>

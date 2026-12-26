@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { FEATURE_PAGES } from "@motivera/shared";
-import { t, loadCatalog } from "@motivera/ui/i18n";
+import { loadCatalog, t, turkishOf } from "@motivera/ui/i18n";
 import { describe, expect, it } from "vitest";
 import { scan } from "./i18n-scan";
 import de from "./locales/de";
@@ -38,6 +38,36 @@ const DONE = [
     "two-factor",
   ].map((f) => `src/pages/${f}.tsx`),
   "src/app.tsx",
+  ...[
+    "employee-card",
+    "employee-header",
+    "employee-nav",
+    "employee-steps",
+    "employee-overview",
+    "card-lists",
+    "card-roles",
+    "payroll-section",
+    "skills-section",
+    "special-section",
+    "history-section",
+    "advance-card-section",
+    "leave-section",
+    "assets-section",
+    "documents-section",
+    "discipline-section",
+    "seat-note",
+    "custom-fields",
+    "probation-dialog",
+  ].map((f) => `src/pages/${f}.tsx`),
+  ...[
+    "employee-sections",
+    "employee-form",
+    "employee-dates",
+    "leave",
+    "documents",
+    "discipline",
+    "account-notice",
+  ].map((f) => `src/pages/${f}.ts`),
 ];
 /** Names, addresses and sample initials: the same in every language. */
 const SAME =
@@ -94,6 +124,12 @@ describe("translations", () => {
     loadCatalog("en", en);
     expect(t("Merhaba {name}", { name: "Ayşe" })).toBe("Hello Ayşe");
     expect(t("Henüz çevrilmemiş metin")).toBe("Henüz çevrilmemiş metin");
+    loadCatalog("tr", {});
+  });
+
+  it("finds the Turkish words behind a shown label, for typed or imported text", () => {
+    loadCatalog("de", de);
+    expect(turkishOf(t("Kadın"))).toContain("Kadın");
     loadCatalog("tr", {});
   });
 });

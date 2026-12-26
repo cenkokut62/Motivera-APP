@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import type { Form } from "./employee-form";
 
 export interface CardDate {
@@ -34,8 +35,11 @@ export function seniority(hireDate: string, today: string): string {
   const [y, m, d] = hireDate.split("-").map(Number);
   const [ty, tm, td] = today.split("-").map(Number);
   const months = (ty! - y!) * 12 + (tm! - m!) - (td! < d! ? 1 : 0);
-  if (months < 1) return `${(day(today) - day(hireDate)) / DAY} gün`;
-  return [months >= 12 && `${Math.floor(months / 12)} yıl`, months % 12 > 0 && `${months % 12} ay`]
+  if (months < 1) return t("{count} gün", { count: (day(today) - day(hireDate)) / DAY });
+  return [
+    months >= 12 && t("{count} yıl", { count: Math.floor(months / 12) }),
+    months % 12 > 0 && t("{count} ay", { count: months % 12 }),
+  ]
     .filter(Boolean)
     .join(" ");
 }
@@ -91,16 +95,16 @@ export function cardDates(form: Form, today: string): CardDate[] {
   const dates: CardDate[] = [];
   const add = (label: string, on: string, tab: string, renews?: boolean) =>
     on && dates.push({ label, on, tab, renews });
-  add("Deneme süresi bitiyor", form.probation_end_date, "istihdam");
+  add(t("Deneme süresi bitiyor"), form.probation_end_date, "istihdam");
   // The old end date stays on the card when the contract becomes an open-ended one.
   if (form.contract_type === "fixed_term")
-    add("Sözleşme bitişi", form.contract_end_date, "istihdam", true);
-  add("Ehliyet geçerliliği", form.licence_expiry_date, "yasal", true);
-  if (form.birth_date) add("Doğum günü", nextYearly(form.birth_date, today), "kisisel");
+    add(t("Sözleşme bitişi"), form.contract_end_date, "istihdam", true);
+  add(t("Ehliyet geçerliliği"), form.licence_expiry_date, "yasal", true);
+  if (form.birth_date) add(t("Doğum günü"), nextYearly(form.birth_date, today), "kisisel");
   if (form.hire_date && form.hire_date < today) {
     const next = nextYearly(form.hire_date, today);
     const years = Number(next.slice(0, 4)) - Number(form.hire_date.slice(0, 4));
-    if (years > 0) add(`İşe girişinin ${years}. yılı`, next, "istihdam");
+    if (years > 0) add(t("İşe girişinin {years}. yılı", { years }), next, "istihdam");
   }
   return dates;
 }

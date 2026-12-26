@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Badge,
   Block,
@@ -51,7 +52,7 @@ export function HistorySection({
       .order("valid_from", { ascending: false })
       .then(({ data, error }) => {
         if (cancelled) return;
-        if (error) return toast.error("Görev geçmişi yüklenemedi");
+        if (error) return toast.error(t("Görev geçmişi yüklenemedi"));
         setEntries(data as Entry[]);
       });
     return () => {
@@ -61,17 +62,18 @@ export function HistorySection({
 
   async function save() {
     const { error } = await supabase.rpc("set_history_date", { p_id: editing!.id, p_date: date });
-    if (error) return toast.error(error.code === "22023" ? error.message : "Tarih değiştirilemedi");
-    toast.success("Tarih düzeltildi");
+    if (error)
+      return toast.error(error.code === "22023" ? error.message : t("Tarih değiştirilemedi"));
+    toast.success(t("Tarih düzeltildi"));
     setEditing(undefined);
     setTick((t) => t + 1);
   }
 
   return (
     <Block
-      title="Görev geçmişi"
+      title={t("Görev geçmişi")}
       icon={Route}
-      note="Pozisyon, departman ya da organizasyon değiştikçe kendiliğinden yazılır."
+      note={t("Pozisyon, departman ya da organizasyon değiştikçe kendiliğinden yazılır.")}
     >
       <Rows>
         {(entries ?? []).map((e) => (
@@ -83,14 +85,14 @@ export function HistorySection({
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              {e.baseline && <Badge>Kayıt başlangıcı</Badge>}
+              {e.baseline && <Badge>{t("Kayıt başlangıcı")}</Badge>}
               <span className="text-sm tabular-nums">{fmt(e.valid_from)}</span>
               {canEdit && (
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={`${fmt(e.valid_from)} tarihini düzelt`}
+                  aria-label={t("{date} tarihini düzelt", { date: fmt(e.valid_from) })}
                   onClick={() => {
                     setEditing(e);
                     setDate(e.valid_from);
@@ -104,26 +106,28 @@ export function HistorySection({
         ))}
       </Rows>
       {entries?.length === 0 && (
-        <p className="py-3 text-sm text-foreground-muted">Henüz kayıt yok.</p>
+        <p className="py-3 text-sm text-foreground-muted">{t("Henüz kayıt yok.")}</p>
       )}
       {editing && (
         <Dialog open onOpenChange={(o) => !o && setEditing(undefined)}>
           <DialogContent
             icon={Route}
-            title="Başlangıç tarihini düzelt"
-            description={`${editing.position_name} görevine hangi tarihte başladı?`}
+            title={t("Başlangıç tarihini düzelt")}
+            description={t("{name} görevine hangi tarihte başladı?", {
+              name: editing.position_name,
+            })}
             footer={
               <>
                 <Button variant="ghost" onClick={() => setEditing(undefined)}>
-                  Vazgeç
+                  {t("Vazgeç")}
                 </Button>
                 <Button onClick={save} disabled={!date}>
-                  Kaydet
+                  {t("Kaydet")}
                 </Button>
               </>
             }
           >
-            <Field label="Başlangıç tarihi">
+            <Field label={t("Başlangıç tarihi")}>
               {(props) => (
                 <Input
                   {...props}

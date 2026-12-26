@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { Button, Dialog, DialogContent, Input, toast } from "@motivera/ui";
 import { Plus, Trash2, List } from "@motivera/ui/icons";
 import { useState } from "react";
@@ -9,16 +10,16 @@ const LISTS = [
   {
     table: "salary_bands",
     key: "salaryBands",
-    title: "Maaş bantları",
-    placeholder: "B2 Kıdemli uzman",
-    noun: "Maaş bandı",
+    title: t("Maaş bantları"),
+    placeholder: t("B2 Kıdemli uzman"),
+    noun: t("Maaş bandı"),
   },
   {
     table: "cost_centers",
     key: "costCenters",
-    title: "Masraf merkezleri",
-    placeholder: "770.01 Genel yönetim",
-    noun: "Masraf merkezi",
+    title: t("Masraf merkezleri"),
+    placeholder: t("770.01 Genel yönetim"),
+    noun: t("Masraf merkezi"),
   },
 ] as const;
 
@@ -40,8 +41,10 @@ export function CardListsDialog({
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         icon={List}
-        title="Kart listeleri"
-        description="Personel kartında seçilen maaş bandı ve masraf merkezi. Silinen kayıt kartlardan da kaldırılır."
+        title={t("Kart listeleri")}
+        description={t(
+          "Personel kartında seçilen maaş bandı ve masraf merkezi. Silinen kayıt kartlardan da kaldırılır.",
+        )}
         className="sm:max-w-3xl"
       >
         <div className="grid gap-6 sm:grid-cols-2">
@@ -77,13 +80,14 @@ function ListEditor({
 
   async function add() {
     const value = name.trim();
-    if (!value) return setError("Ad yazın");
+    if (!value) return setError(t("Ad yazın"));
     setBusy(true);
     const { error: e } = await supabase
       .from(list.table)
       .insert({ tenant_id: tenantId, name: value });
     setBusy(false);
-    if (e) return setError(e.code === "23505" ? "Bu ad zaten var" : "Eklenemedi. Tekrar deneyin.");
+    if (e)
+      return setError(e.code === "23505" ? t("Bu ad zaten var") : t("Eklenemedi. Tekrar deneyin."));
     setName("");
     toast.success(`${list.noun} eklendi`, { description: value });
     onSaved();
@@ -91,7 +95,7 @@ function ListEditor({
 
   async function remove(id: string, label: string) {
     const { error: e } = await supabase.from(list.table).delete().eq("id", id);
-    if (e) return toast.error("Silinemedi. Tekrar deneyin.");
+    if (e) return toast.error(t("Silinemedi. Tekrar deneyin."));
     toast.success(`${list.noun} silindi`, { description: label });
     onSaved();
   }
@@ -106,7 +110,7 @@ function ListEditor({
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <Input
             id={inputId}
-            aria-label={`${list.noun} adı`}
+            aria-label={t("{noun} adı", { noun: list.noun })}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? `${inputId}-error` : undefined}
             maxLength={100}
@@ -125,11 +129,11 @@ function ListEditor({
         </div>
         <Button type="submit" variant="secondary" disabled={busy}>
           <Plus />
-          Ekle
+          {t("Ekle")}
         </Button>
       </form>
       {items.length === 0 ? (
-        <p className="text-sm text-foreground-muted">Henüz kayıt yok.</p>
+        <p className="text-sm text-foreground-muted">{t("Henüz kayıt yok.")}</p>
       ) : (
         <ul className="flex max-h-64 flex-col divide-y divide-border overflow-y-auto">
           {items.map((x) => (
@@ -139,7 +143,7 @@ function ListEditor({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`${x.name} kaydını sil`}
+                aria-label={t("{name} kaydını sil", { name: x.name })}
                 onClick={() => remove(x.id, x.name)}
               >
                 <Trash2 />
