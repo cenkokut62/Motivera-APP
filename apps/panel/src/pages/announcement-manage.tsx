@@ -99,7 +99,7 @@ function Figures({ all }: { all: Managed[] }) {
             ? `%${Math.round(reached.reduce((n, a) => n + percent(a.read, a.recipients), 0) / reached.length)}`
             : "-",
         ],
-        [t("Onayı beklenen"), t("{count} kişi", { count: waiting })],
+        [t("Onayı beklenen"), t("{count} onay", { count: waiting })],
         [t("Sıradaki yayın"), next ? short.format(new Date(next)) : "-"],
       ].map(([label, value]) => (
         <div key={label} className="lg:px-5 lg:first:pl-0">

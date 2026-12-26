@@ -80,9 +80,9 @@ function Toggle({
 }
 
 /** The writer's own name, job and department, for the preview of the publisher line. */
-function useOwnCard(): PublisherInfo | undefined {
+function useOwnCard(): PublisherInfo | null | undefined {
   const panel = usePanel();
-  const [card, setCard] = useState<PublisherInfo>();
+  const [card, setCard] = useState<PublisherInfo | null>();
   useEffect(() => {
     let live = true;
     supabase
@@ -91,18 +91,20 @@ function useOwnCard(): PublisherInfo | undefined {
       .eq("tenant_id", panel.tenantId)
       .eq("user_id", panel.userId)
       .maybeSingle()
-      .then(({ data }) => {
+      .then(({ data, error }) => {
         const row = data as unknown as {
           first_name: string;
           last_name: string;
           positions: { name: string; departments: { name: string } | null } | null;
         } | null;
-        if (live && row)
-          setCard({
-            name: `${row.first_name} ${row.last_name}`,
-            job: row.positions?.name ?? null,
-            department: row.positions?.departments?.name ?? null,
-          });
+        if (live && !error)
+          setCard(
+            row && {
+              name: `${row.first_name} ${row.last_name}`,
+              job: row.positions?.name ?? null,
+              department: row.positions?.departments?.name ?? null,
+            },
+          );
       });
     return () => {
       live = false;
@@ -307,7 +309,8 @@ export function Editor({
       update(f.key, { state: "uploading" });
       const sent = await uploadAttachment(panel.tenantId, draft, f.file);
       if ("problem" in sent) {
-        update(f.key, { state: "ready", error: sent.problem });
+        // A passing failure leaves no mark, so saving again retries it.
+        update(f.key, { state: "ready", error: sent.retry ? undefined : sent.problem });
         return fail(t("Taslak kaydedildi ama bir dosya yüklenemedi"));
       }
       update(f.key, { state: "done", path: sent.path, file: undefined });
@@ -316,10 +319,7 @@ export function Editor({
       p_id: draft,
       p_signed: signed,
       p_files: next.map((f) => ({ path: f.path!, name: f.name })),
-      // A link whose record is gone would be refused; it is dropped.
-      p_links: links
-        .filter((l) => !options || options.some((o) => o.kind === l.kind && o.id === l.id))
-        .map((l) => ({ kind: l.kind, id: l.id })),
+      p_links: links.map((l) => ({ kind: l.kind, id: l.id })),
     });
     if (extras.error) return fail(extras.error.message);
     if (pinned !== wasPinned.current) {
@@ -448,7 +448,8 @@ export function Editor({
             {publisher ? (
               <Publisher by={publisher} />
             ) : (
-              signed !== "none" && (
+              signed !== "none" &&
+              card !== undefined && (
                 <p className="text-sm text-foreground-muted">
                   {t("Personel kartınızda bu bilgi yok; duyuruda yayınlayan görünmez.")}
                 </p>

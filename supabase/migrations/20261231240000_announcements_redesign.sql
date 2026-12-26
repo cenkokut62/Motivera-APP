@@ -77,7 +77,8 @@ returns text language sql stable security definer set search_path = '' as $$
         and private.tenant_has_feature(p_tenant, 'survey')
         and (p_emp is null or exists (select 1 from private.survey_participants x
           where x.survey_id = s.id and x.employee_id = p_emp)))
-    when 'training' then (select t.name from public.trainings t where t.id = p_target and t.tenant_id = p_tenant)
+    when 'training' then (select t.name from public.trainings t where t.id = p_target and t.tenant_id = p_tenant
+      and private.tenant_has_feature(p_tenant, 'training'))
     when 'request' then (select f.name from public.flows f
       where f.id = p_target and f.tenant_id = p_tenant
         and private.tenant_has_feature(p_tenant, private.flow_feature(f.id))
@@ -306,7 +307,7 @@ begin
   left join public.announcement_recipients r on r.announcement_id = a.id and not r.late
   where a.tenant_id = p_tenant_id
   group by a.id
-  order by (a.pinned_at is null), a.created_at desc
+  order by (a.pinned_at is null or a.status = 'archived'), a.created_at desc
   limit 200;
 end
 $$;

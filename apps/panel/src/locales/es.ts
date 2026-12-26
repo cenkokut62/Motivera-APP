@@ -5750,4 +5750,5 @@ export default {
   "{count} sa": "{count} h",
   "Duyuru dosyası": "Archivo de anuncio",
   "Duyuru bağlantısı": "Enlace de anuncio",
+  "{count} onay": { one: "{count} confirmación", other: "{count} confirmaciones" },
 } satisfies Catalog;

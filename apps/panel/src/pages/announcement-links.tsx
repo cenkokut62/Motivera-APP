@@ -20,7 +20,7 @@ import { supabase } from "../lib/supabase";
 import { downloadAttachment } from "./announcement-file";
 import { type Audience, matches } from "./audience";
 import { type PolicyParameter, formatValue, sentenceParts } from "./policy-values";
-import { RichText } from "./rich-editor";
+import { PolicyBody } from "./policy-extras";
 
 export type LinkKind = "document" | "policy" | "survey" | "training" | "request";
 export interface LinkItem {
@@ -123,7 +123,7 @@ function PolicyDialog({
           )
         }
       >
-        <RichText markdown={policy.body} />
+        <PolicyBody body={policy.body} />
         <ul className="flex flex-col gap-2 text-sm">
           {policy.rules.map((r) => {
             const [before, after] = sentenceParts(r);

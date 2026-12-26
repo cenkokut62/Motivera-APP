@@ -58,7 +58,11 @@ export function Inbox({
       ]);
       if (latest.current !== id) return;
       const row = (a.data as Opened[] | null)?.[0];
-      if (a.error || !row) return toast.error(t("Duyuru açılamadı"));
+      if (a.error || !row) {
+        setPicked(undefined);
+        setOpen(false);
+        return toast.error(t("Duyuru açılamadı"));
+      }
       if (b.error) toast.error(t("Ekler yüklenemedi"));
       setOpened({ row, details: b.data as unknown as Details | undefined });
       onChanged();

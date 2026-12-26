@@ -1001,3 +1001,109 @@ test("an approver hands over to the deputy while away", async ({ page }) => {
   await page.getByRole("switch", { name: "İzindeyim, Can Öztürk kişisine devret" }).click();
   await expect.poll(() => calls["set_delegation"]?.[0]).toMatchObject({ p_on: true });
 });
+
+test("an announcement is published with a file and a link, and the link opens the form", async ({
+  page,
+}) => {
+  const draft = "00000000-0000-4000-a000-0000000000a1";
+  const row = {
+    id: draft,
+    title: "Yılbaşında yarım gün çalışılacak",
+    published_at: "2026-12-24T09:00:00Z",
+    created_at: "2026-12-24T09:00:00Z",
+    require_ack: false,
+    kind: "general",
+    read_at: null,
+    acked_at: null,
+    pinned: true,
+    status: "published",
+    audience: "all",
+    recipients: 3,
+    read: 0,
+    acked: 0,
+    publish_at: null,
+    last_reminded_at: null,
+    auto_remind: false,
+  };
+  const link = { kind: "request", id: "f1", title: "Yıllık izin" };
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_permissions: ["panel.access", "announcements.manage"],
+      my_features: ["flows", "announcements"],
+      my_announcements: [row],
+      list_announcements: [row],
+      open_announcement: [{ ...row, body: "Mesai 13:00'te biter." }],
+      announcement_details: {
+        audience: "all",
+        signed: "none",
+        publisher: null,
+        files: [],
+        links: [link],
+      },
+      announcement_report: [],
+      announcement_link_options: [link],
+      announcement_reach: 3,
+      celebrations: [],
+      save_announcement: draft,
+      request_flows: [
+        {
+          flow_id: "f1",
+          name: "Yıllık izin",
+          form: { fields: [{ key: "aciklama", label: "Açıklama", type: "text" }] },
+          defaults: {},
+        },
+      ],
+      my_requests: [],
+      my_exceptions: [],
+    },
+  });
+  // The first upload fails; saving again retries it under the same draft.
+  const uploads: string[] = [];
+  await page.route(/storage\/v1\/object\/announcement-files\//, (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    uploads.push(new URL(route.request().url()).pathname);
+    return route.fulfill({
+      status: uploads.length === 1 ? 500 : 200,
+      json: uploads.length === 1 ? { message: "hata" } : { Key: "k" },
+      headers: { "access-control-allow-origin": "*" },
+    });
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/duyurular");
+  await page.getByRole("button", { name: "Yeni duyuru" }).click();
+  await page.getByRole("textbox", { name: "Başlık" }).fill(row.title);
+  await page.locator("[contenteditable=true]").fill("Mesai 13:00'te biter.");
+  await page.locator("input[type=file]").setInputFiles({
+    name: "Nöbet listesi.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4\n%%EOF"),
+  });
+  await page.getByRole("button", { name: "Kayıt ekle" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /Yıllık izin/ })
+    .click();
+  await page.getByRole("dialog").getByRole("button", { name: "Tamam" }).click();
+  await page.getByRole("switch", { name: /Başa sabitle/ }).click();
+  await page.getByRole("button", { name: "Yayınla" }).click();
+  await expect(page.getByText("Taslak kaydedildi ama bir dosya yüklenemedi")).toBeVisible();
+  await page.getByRole("button", { name: "Yayınla" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Yayınla" }).click();
+  await expect.poll(() => calls["publish_announcement"]).toEqual([{ p_id: draft }]);
+  expect(uploads).toHaveLength(2);
+  expect(calls["save_announcement"]).toMatchObject([{ p_id: null }, { p_id: draft }]);
+  expect(calls["set_announcement_extras"]).toMatchObject([
+    {
+      p_id: draft,
+      p_signed: "person",
+      p_files: [{ name: "Nöbet listesi.pdf" }],
+      p_links: [{ kind: "request", id: "f1" }],
+    },
+  ]);
+  expect(calls["pin_announcement"]).toEqual([{ p_id: draft, p_pinned: true }]);
+
+  await page.getByRole("tab", { name: /Bana gelen/ }).click();
+  await page.getByRole("button", { name: /Yılbaşında/ }).click();
+  await page.getByRole("button", { name: /Yıllık izin/ }).click();
+  await expect(page.getByRole("dialog").getByLabel("Açıklama")).toBeVisible();
+});

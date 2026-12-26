@@ -5799,4 +5799,5 @@ export default {
   "{count} sa": "{count} h",
   "Duyuru dosyası": "Fichier d’annonce",
   "Duyuru bağlantısı": "Lien d’annonce",
+  "{count} onay": { one: "{count} confirmation", other: "{count} confirmations" },
 } satisfies Catalog;

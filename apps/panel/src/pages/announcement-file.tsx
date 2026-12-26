@@ -44,7 +44,7 @@ export async function uploadAttachment(
   tenantId: string,
   id: string,
   file: File,
-): Promise<{ path: string } | { problem: string }> {
+): Promise<{ path: string } | { problem: string; retry?: boolean }> {
   const ext = extOf(file.name);
   const problem = await contentProblem(file, file.name);
   if (problem) return { problem };
@@ -52,7 +52,7 @@ export async function uploadAttachment(
   const up = await supabase.storage
     .from("announcement-files")
     .upload(path, file, { contentType: ANNOUNCEMENT_TYPES[ext] });
-  return up.error ? { problem: t("Yüklenemedi. Yeniden deneyin.") } : { path };
+  return up.error ? { problem: t("Yüklenemedi. Yeniden deneyin."), retry: true } : { path };
 }
 
 export async function downloadAttachment(file: { path: string; name: string }) {

@@ -5842,4 +5842,5 @@ export default {
   "{count} sa": "{count} Std.",
   "Duyuru dosyası": "Mitteilungsdatei",
   "Duyuru bağlantısı": "Mitteilungsverknüpfung",
+  "{count} onay": { one: "{count} Bestätigung", other: "{count} Bestätigungen" },
 } satisfies Catalog;
