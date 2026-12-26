@@ -334,6 +334,7 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Telefonda PDF sayfanın içinde gösterilmiyor, yeni sekmede açılıyor.
 
 ## Onay kutusu ve Taleplerim (2026-12-26)
-- İkinci PR'da (tasarım onaylandı): talep üzerinden yazışma, "Hatırlat", vekile devir, form doldururken şart kontrolü, taslak kaydetme, bölüm bütçesi çubuğu.
+- Şart kontrolü yalnızca ilk onaylayıcıyı gösterir; ortalama sonuç süresi gösterilmez (ölçülen veri yok).
+- Vekile devir yalnızca panelden açılır (mobil ekran yok); süre aşımı ve yukarı devir vekile yönlenmez.
 - Sıradaki adımlar yalnızca art arda gelen onay adımları için görünür; bir koşuldan sonrası bilinmez.
 - Yeni ekranlar canlı veriyle henüz gezilmedi.

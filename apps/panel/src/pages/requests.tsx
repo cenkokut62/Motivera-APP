@@ -18,7 +18,16 @@ import {
   TabsList,
   TabsTrigger,
 } from "@motivera/ui";
-import { CalendarDays, Copy, Download, Plus, TriangleAlert, Undo2 } from "@motivera/ui/icons";
+import {
+  Bell,
+  CalendarDays,
+  Check,
+  Copy,
+  Download,
+  Plus,
+  TriangleAlert,
+  Undo2,
+} from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { useWaitingChanged, waitingChanged } from "../lib/waiting";
 import { MODULE_ICONS } from "../lib/module-icons";
@@ -50,6 +59,8 @@ import {
   textOf,
   useRequest,
 } from "./request-view";
+import { type Draft, useCheck, useDraft } from "./request-draft";
+import { Thread, useMessages } from "./request-thread";
 
 interface RequestFlow {
   flow_id: string;
@@ -73,7 +84,8 @@ export function RequestsPage() {
   const [items, setItems] = useState<MyRequest[] | null>();
   const [exceptions, setExceptions] = useState<Exception[]>([]);
   const [answering, setAnswering] = useState<Exception>();
-  const [form, setForm] = useState<RequestFlow>();
+  const [form, setForm] = useState<{ flow: RequestFlow; draft?: Draft }>();
+  const [drafts, setDrafts] = useState<Draft[]>([]);
   const [documentFor, setDocumentFor] = useState<string>();
   const [withdrawing, setWithdrawing] = useState<MyRequest>();
   const [tab, setTab] = useState<"all" | "open" | "done">("all");
@@ -86,6 +98,12 @@ export function RequestsPage() {
     supabase
       .rpc("my_exceptions", { p_tenant_id: panel.tenantId })
       .then(({ data }) => setExceptions((data as unknown as Exception[]) ?? []));
+    supabase
+      .from("request_drafts")
+      .select("id, flow_id, input, updated_at")
+      .eq("tenant_id", panel.tenantId)
+      .order("updated_at", { ascending: false })
+      .then(({ data }) => setDrafts((data as unknown as Draft[] | null) ?? []));
   }, [panel.tenantId]);
   useEffect(() => {
     reload();
@@ -119,7 +137,7 @@ export function RequestsPage() {
               {t("Yeni talep aç")}
             </h2>
             <p className="text-sm text-foreground-muted">
-              {t("Bir tür seçin, formu doldurup gönderin.")}
+              {t("Bir tür seçin; şartlar ve onaylayan, göndermeden önce görünür.")}
             </p>
           </div>
           <div className="grid gap-x-8 border-y border-border sm:grid-cols-2 xl:grid-cols-4">
@@ -127,7 +145,7 @@ export function RequestsPage() {
               <button
                 key={f.flow_id}
                 type="button"
-                onClick={() => setForm(f)}
+                onClick={() => setForm({ flow: f })}
                 className="group flex items-center gap-3 py-4 text-left text-sm focus-visible:outline-2 focus-visible:outline-primary"
               >
                 <MODULE_ICONS.talepler className="size-5 shrink-0 text-foreground-muted" />
@@ -140,6 +158,49 @@ export function RequestsPage() {
               </button>
             ))}
           </div>
+        </section>
+      )}
+      {drafts.some((d) => flows.some((f) => f.flow_id === d.flow_id)) && (
+        <section aria-labelledby="drafts" className="flex flex-col gap-2">
+          <h2 id="drafts" className="font-heading text-base font-semibold">
+            {t("Taslaklar")}
+          </h2>
+          <ul className="flex flex-col divide-y divide-border border-y border-border">
+            {drafts.map((d) => {
+              const flow = flows.find((f) => f.flow_id === d.flow_id);
+              if (!flow) return null;
+              return (
+                <li key={d.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
+                  <span className="flex min-w-0 flex-1 basis-48 flex-col">
+                    <span className="font-medium">{flow.name}</span>
+                    <span className="text-[0.8125rem] text-foreground-muted">
+                      {dateTime.format(new Date(d.updated_at))}
+                    </span>
+                  </span>
+                  <Button variant="secondary" size="sm" onClick={() => setForm({ flow, draft: d })}>
+                    {t("Devam et")}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={async () => {
+                      const { error } = await supabase
+                        .from("request_drafts")
+                        .delete()
+                        .eq("id", d.id);
+                      if (error) toast.error(t("Taslak silinemedi"));
+                      else reload();
+                    }}
+                  >
+                    {t("Taslağı sil")}
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="text-xs text-foreground-muted">
+            {t("Taslaklar 30 gün dokunulmazsa silinir. Dosya ve onay kutuları saklanmaz.")}
+          </p>
         </section>
       )}
       {exceptions.map((x) => (
@@ -251,7 +312,7 @@ export function RequestsPage() {
                 item={item}
                 flows={flows}
                 onWithdraw={() => setWithdrawing(item)}
-                onSimilar={setForm}
+                onSimilar={(flow) => setForm({ flow })}
               />
             ) : null
           }
@@ -279,8 +340,12 @@ export function RequestsPage() {
       )}
       {form && (
         <RequestDialog
-          flow={form}
-          onClose={() => setForm(undefined)}
+          flow={form.flow}
+          draft={form.draft}
+          onClose={(saved) => {
+            setForm(undefined);
+            void saved.then(reload);
+          }}
           onDone={(documentFor) => {
             setForm(undefined);
             setDocumentFor(documentFor);
@@ -324,6 +389,18 @@ function RequestDetailView({
   const range = item.outcome === "approved" ? rangeOf(detail?.input) : undefined;
   const sent = dateTime.format(new Date(item.started_at));
 
+  const { messages, reload: reloadMessages } = useMessages(
+    detail?.can_message ? item.id : undefined,
+  );
+  const [reminded, setReminded] = useState(false);
+
+  async function remind() {
+    const { error } = await supabase.rpc("remind_request", { p_run_id: item.id });
+    if (error) return toast.error(t("Hatırlatma gönderilemedi"));
+    setReminded(true);
+    toast.success(t("Hatırlatma gönderildi"));
+  }
+
   /** The same answers in a new form; files and consents are given again. */
   function similar() {
     if (!flow || !detail) return;
@@ -346,6 +423,12 @@ function RequestDetailView({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {detail?.can_remind && !reminded && (
+            <Button variant="secondary" size="sm" onClick={() => void remind()}>
+              <Bell />
+              {t("Hatırlat")}
+            </Button>
+          )}
           {item.can_withdraw && (
             <Button variant="ghost" size="sm" onClick={onWithdraw}>
               <Undo2 />
@@ -410,6 +493,16 @@ function RequestDetailView({
       {steps.length > 0 && <Path steps={steps} />}
       <Rules rules={detail?.rules ?? []} />
       <AdvanceDocuments id={item.id} />
+      {detail?.can_message && (
+        <Section title={t("Yazışma")}>
+          <Thread
+            runId={item.id}
+            messages={messages}
+            onSent={reloadMessages}
+            canWrite={detail.can_write}
+          />
+        </Section>
+      )}
       {request && request.events.length > 0 && (
         <Section title={t("Geçmiş")}>
           <ol className="flex flex-col gap-3">
@@ -470,20 +563,41 @@ const showError = (el: HTMLElement | null) => el?.scrollIntoView({ block: "neare
 
 function RequestDialog({
   flow,
+  draft,
   onClose,
   onDone,
 }: {
   flow: RequestFlow;
-  onClose: () => void;
+  draft?: Draft;
+  /** `saved` resolves when the draft has reached the server. */
+  onClose: (saved: Promise<unknown>) => void;
   onDone: (documentFor?: string) => void;
 }) {
   const panel = usePanel();
-  const [values, setValues] = useState<Record<string, unknown>>(flow.defaults);
+  const [values, setValues] = useState<Record<string, unknown>>(() => ({
+    ...flow.defaults,
+    // Fields the form no longer has are left behind.
+    ...Object.fromEntries(
+      Object.entries(draft?.input ?? {}).filter(([k]) => flow.form.fields.some((f) => f.key === k)),
+    ),
+  }));
   const [people, setPeople] = useState<{ id: string; name: string }[]>([]);
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [fileNames, setFileNames] = useState<Record<string, string>>({});
   const set = (key: string, v: unknown) => setValues((all) => ({ ...all, [key]: v }));
+  const saving = useDraft(
+    {
+      tenantId: panel.tenantId,
+      userId: panel.userId,
+      flowId: flow.flow_id,
+      fields: flow.form.fields,
+    },
+    values,
+    draft?.id,
+  );
+  const close = () => onClose(saving.flush());
+  const check = useCheck(panel.tenantId, flow.flow_id, flow.form.fields, values);
 
   function fail(message: string) {
     setError(message);
@@ -533,6 +647,7 @@ function RequestDialog({
   async function send() {
     setBusy(true);
     setError(undefined);
+    const draftId = await saving.stop();
     const { data: runId, error: e } = await supabase.rpc("start_request", {
       p_tenant_id: panel.tenantId,
       p_flow_id: flow.flow_id,
@@ -540,6 +655,7 @@ function RequestDialog({
     });
     setBusy(false);
     // The database names the flow node here, which means nothing to the person asking.
+    if (e) saving.resume();
     if (e)
       return setError(
         (e.hint || e.message).includes(NO_APPROVER)
@@ -548,6 +664,7 @@ function RequestDialog({
             )
           : e.message,
       );
+    if (draftId) await supabase.from("request_drafts").delete().eq("id", draftId);
     toast.success(t("Talebiniz gönderildi"));
     // An emergency advance asks for a supporting document: show that right away.
     const { data: doc } = await supabase.rpc("advance_document_state", { p_run_id: runId });
@@ -555,15 +672,20 @@ function RequestDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
+    <Dialog open onOpenChange={(o) => !o && close()}>
       <DialogContent
         icon={MODULE_ICONS.talepler}
         title={flow.name}
         description={t("Alanları doldurup gönderin. Talebiniz onaya gider.")}
         footer={
           <>
-            <Button variant="ghost" onClick={onClose}>
-              {t("Vazgeç")}
+            {saving.saved && (
+              <span className="mr-auto text-xs text-foreground-muted">
+                {t("Taslak kaydedildi")}
+              </span>
+            )}
+            <Button variant="ghost" onClick={close}>
+              {t("Kapat")}
             </Button>
             <Button onClick={send} disabled={busy}>
               {busy ? t("Gönderiliyor…") : t("Gönder")}
@@ -586,6 +708,26 @@ function RequestDialog({
             onFile={(key, file) => void pick(key, file)}
             fileNames={fileNames}
           />
+          <div aria-live="polite" className="flex flex-col gap-2 text-sm">
+            {check?.rules.map((r, i) => (
+              <p key={i} className="flex items-start gap-2">
+                {r.ok ? (
+                  <Check aria-label={t("Uygun")} className="mt-0.5 size-4 shrink-0 text-success" />
+                ) : (
+                  <TriangleAlert
+                    aria-label={t("Sağlanmıyor")}
+                    className="mt-0.5 size-4 shrink-0 text-warning"
+                  />
+                )}
+                {r.label}
+              </p>
+            ))}
+            {check && check.approvers.length > 0 && (
+              <p className="text-foreground-muted">
+                {t("İlk onay: {names}", { names: check.approvers.join(", ") })}
+              </p>
+            )}
+          </div>
         </form>
       </DialogContent>
     </Dialog>

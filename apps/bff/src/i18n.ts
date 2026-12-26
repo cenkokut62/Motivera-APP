@@ -18,6 +18,18 @@ const TEXTS = {
     "Votre délai de validation expire bientôt",
     "Su plazo de aprobación está por vencer",
   ],
+  "Onayınız hatırlatılıyor": [
+    "A reminder about your approval",
+    "Erinnerung an Ihre Genehmigung",
+    "Rappel de validation",
+    "Recordatorio de su aprobación",
+  ],
+  "Bir talepte yeni mesaj var": [
+    "New message on a request",
+    "Neue Nachricht zu einem Antrag",
+    "Nouveau message sur une demande",
+    "Nuevo mensaje en una solicitud",
+  ],
   "Onay size devredildi": [
     "An approval was passed to you",
     "Eine Genehmigung wurde an Sie übergeben",

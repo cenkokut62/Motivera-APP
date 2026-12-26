@@ -22,6 +22,11 @@ export interface RequestDetail {
   upcoming: { kind: string }[][];
   approvals: PathApproval[];
   people: Record<string, string>;
+  can_message: boolean;
+  can_write: boolean;
+  can_remind: boolean;
+  /** Approvers only, for claims in a department with a budget. */
+  budget: null | { budget: number; spent: number; this: number; month: string };
   decider: null | {
     position: string | null;
     department: string | null;

@@ -69,6 +69,19 @@ Web panelinin yeni Onay kutusu ve Taleplerim ekranları için üç salt okuma fo
 - `my_approval_dues(p_tenant_id)` → `id, due_at`: bekleyen onaylarımın süresi.
 - `my_decisions(p_tenant_id)` → verdiğim son 100 karar, kendi notumla.
 
+## Talep yazışması, hatırlatma, devir ve taslak (2026-12-27)
+
+Hepsi isteğe bağlıdır; mevcut çağrıların davranışı değişmedi.
+
+- `request_detail` yeni alanlar döner: `can_message` (formla açılan taleplerde `true`), `can_remind` (talep edene, bekleyen ve son 24 saatte hatırlatılmamış onaylayıcı varsa `true`) ve `budget` (`null` ya da `{budget, spent, this, month}`; yalnızca onaylayıcıya, bölüm bütçesi olan masraf talebinde).
+- `request_messages(p_run_id)` → `id, author_name, mine, body, created_at`. Talebin sahibi ve onaylayıcıları okur, başkası `42501` alır.
+- `send_request_message(p_run_id, p_body)` → 1–1000 karakter, saatte en çok 30. Yalnızca formla açılan talep.
+- `remind_request(p_run_id)` → hatırlatılan kişi sayısı. Yalnızca talep sahibi; kişi başına 24 saatte bir (`22023`).
+- `my_delegation(p_tenant_id)` → `{deputy: ad ya da null, on}`; `set_delegation(p_tenant_id, p_on)`. Açıkken **yeni** onay ve görevler karttaki vekile gider, bekleyenler kişide kalır. Vekil zincirlenmez, kimse kendi talebini onaylamaz, süre aşımında devredilmez.
+- `check_request(p_tenant_id, p_flow_id, p_input)` → `{rules[{label,ok}], approvers[ad]}` ya da `null`. Hiçbir şey kaydetmez.
+- `request_drafts` tablosu (`tenant_id, employee_id, flow_id, input`): kişi yalnızca kendi taslağını okur ve yazar. Dosya yolu ve onay kutusu saklanmaz; 30 gün dokunulmayan silinir.
+- Bildirim: yeni tür `request_message` (`data.run_id`; talep sahibine gidende `own: true`; push "talepler" konusunda, mesaj metni taşımaz). `approval_reminder` talep edenin isteğiyle geldiğinde `data.manual: true` olur; metni "süre doluyor" demez.
+
 ## Güvenlik doğrulaması (CAPTCHA)
 
 Supabase Auth CAPTCHA (Cloudflare Turnstile) açıktır. Doğrudan Auth çağrıları (`signInWithOtp`, `verifyOtp`, şifre sıfırlama) `options.captchaToken` ister; token olmadan `captcha_failed` hatası döner. Mobil giriş ve kod isteği BFF'e `turnstileToken` alanıyla gider.
@@ -419,7 +432,8 @@ Firma duyurusu (yayınla + okundu onayı). Tümü RPC; tablolara doğrudan eriş
 | `kind` | Ne zaman | `data` |
 | --- | --- | --- |
 | `approval_requested` | Onaylayıcıya yeni onay açıldı (`my_approvals` listesini yenile) | `flow_name`, `subject_name` |
-| `approval_reminder` | Onay süresi doluyor, hatırlatma | `flow_name`, `subject_name` |
+| `approval_reminder` | Onay süresi doluyor, ya da talep eden hatırlattı | `flow_name`, `subject_name`, elle ise `manual: true` |
+| `request_message` | Bir talebe mesaj yazıldı (`request_messages` listesini yenile) | `flow_name`, `subject_name`, talep sahibine gidende `own: true`; `run_id` |
 | `approval_escalated` | Onay süresinde karar verilmedi, üst onaylayıcıya geçti | `flow_name`, `subject_name` |
 | `approval_decided` | Talep sonuçlandı (talep edene, bir kez; ara onaylarda gitmez) | `decision` (`approved` ya da `rejected`), `auto` (süre dolunca sistem karar verdiyse `true`) |
 | `exception_offered` | Şartlar sağlanmadı, istisna isteyebilir ya da vazgeçebilir (`my_exceptions` listesini yenile) | `violations` (`[{id, label, detail}]`), `due_at` (son karar zamanı; 2026-12-25 öncesi satırlarda yoktur) |
@@ -532,6 +546,7 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 
 ## Değişiklik günlüğü
 
+- **2026-12-27:** Talep yazışması, hatırlatma, vekile devir, göndermeden şart kontrolü ve taslak (yukarıdaki bölüm). Yeni bildirim türü `request_message`; tanımayan sürüm etkilenmez.
 - **2026-12-26** — Yeni bildirim türleri `policy_reminder` (çalışana onay hatırlatması, push `data.policyId`) ve `policy_review` (yetkiliye gözden geçirme tarihi); ikisi de `documents` konusunda. Geriye uyumlu: tanımayan sürüm etkilenmez.
 - **2026-12-26** — Yeni `rpc('overview_trends', { p_tenant_id })`: panel ana sayfasındaki sayıların son 12 ayı (`requests_waiting`, `checklists_open`, `assets_out`; yetkisi olmayan bölüm cevapta yoktur). Yalnızca okuma, zorunlu mobil iş yok, geriye uyumlu.
 - **2026-12-26** — `rpc('overview')` ve `rpc('overview_charts')` yeni alanlar döner; eskiler aynen kalır. `overview.firm`: `away` ve `away_total` (bugün izinde), `people` (işe yeni giren: son 7 gün; doğum günü ve iş yıl dönümü: bugün), `documents_required`, `checklist_tasks`, `checklist_done`. Kişilerde `can_open` yalnızca kartı açılabiliyorsa `true`. `overview_charts`: `departments_total`, `moves`, `requests_monthly`, `away_days` (14 gün), duyurularda `read`/`total` (yalnızca `announcements.manage`). Zorunlu mobil iş yok, geriye uyumlu.
