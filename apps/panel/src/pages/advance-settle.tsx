@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import { Button, Dialog, DialogContent, Field, Input, Row, Rows } from "@motivera/ui";
 import { useCallback, useEffect, useState } from "react";
 import { MODULE_ICONS } from "../lib/module-icons";
@@ -6,7 +7,7 @@ import { supabase } from "../lib/supabase";
 import type { Advance, Settlement } from "./advances";
 
 const money = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" });
-const day = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
+const day = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "medium" });
 
 interface Candidate {
   run_id: string;
@@ -70,7 +71,7 @@ export function SettleDialog({
         p_amount: amount,
         p_note: null,
       }),
-      "Kapatmaya eklendi",
+      t("Kapatmaya eklendi"),
     );
   const value = parseMoney(cash) ?? 0;
 
@@ -78,24 +79,26 @@ export function SettleDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         icon={MODULE_ICONS.avanslar}
-        title={`${advance.name}: seyahat avansı`}
+        title={t("{name}: seyahat avansı", { name: advance.name })}
         description={`${money.format(advance.amount)} verildi, kalan ${money.format(advance.remaining)}.`}
       >
         {failed && (
           <p role="alert" className="text-sm text-danger">
-            Bilgiler yüklenemedi. Pencereyi kapatıp yeniden açın.
+            {t("Bilgiler yüklenemedi. Pencereyi kapatıp yeniden açın.")}
           </p>
         )}
-        {done.length > 0 && <h3 className="text-sm font-semibold">Avanstan düşülenler</h3>}
+        {done.length > 0 && <h3 className="text-sm font-semibold">{t("Avanstan düşülenler")}</h3>}
         {done.length > 0 && (
           <Rows>
             {done.map((s) => (
               <Row
                 key={s.id}
-                title={`${s.run_id ? "Masraf talebi" : "Nakit iade"} · ${money.format(s.amount)}`}
+                title={`${s.run_id ? t("Masraf talebi") : t("Nakit iade")} · ${money.format(s.amount)}`}
                 detail={`${day.format(new Date(s.created_at))}${
                   s.claimed > s.amount
-                    ? ` · çalışana ${money.format(s.claimed - s.amount)} ödenecek`
+                    ? t(" · çalışana {amount} ödenecek", {
+                        amount: money.format(s.claimed - s.amount),
+                      })
                     : ""
                 }`}
               >
@@ -106,11 +109,11 @@ export function SettleDialog({
                     onClick={() =>
                       void run(
                         supabase.rpc("remove_advance_settlement", { p_id: s.id }),
-                        "Kapatmadan çıkarıldı",
+                        t("Kapatmadan çıkarıldı"),
                       )
                     }
                   >
-                    Geri al
+                    {t("Geri al")}
                   </Button>
                 )}
               </Row>
@@ -119,31 +122,33 @@ export function SettleDialog({
         )}
         {manage && open && (
           <>
-            <h3 className="text-sm font-semibold">Onaylı masraf talepleri</h3>
+            <h3 className="text-sm font-semibold">{t("Onaylı masraf talepleri")}</h3>
             {candidates?.length ? (
               <Rows>
                 {candidates.map((c) => (
                   <Row
                     key={c.run_id}
                     title={`${c.title} · ${money.format(c.total)}`}
-                    detail={`${day.format(new Date(c.started_at))} tarihli onaylı talep`}
+                    detail={t("{date} tarihli onaylı talep", {
+                      date: day.format(new Date(c.started_at)),
+                    })}
                   >
                     <Button
                       variant="secondary"
                       disabled={busy}
                       onClick={() => void settle(c.run_id, null)}
                     >
-                      Avanstan düş
+                      {t("Avanstan düş")}
                     </Button>
                   </Row>
                 ))}
               </Rows>
             ) : (
               <p className="text-sm text-foreground-muted">
-                {candidates ? "Kullanılabilecek onaylı masraf talebi yok." : "Yükleniyor…"}
+                {candidates ? t("Kullanılabilecek onaylı masraf talebi yok.") : t("Yükleniyor…")}
               </p>
             )}
-            <Field label="Geri verilen nakit (TL)">
+            <Field label={t("Geri verilen nakit (TL)")}>
               {(p) => (
                 <span className="flex gap-2">
                   <Input
@@ -156,7 +161,7 @@ export function SettleDialog({
                     disabled={busy || !(value > 0 && value <= advance.remaining)}
                     onClick={() => void settle(null, value)}
                   >
-                    Ekle
+                    {t("Ekle")}
                   </Button>
                 </span>
               )}

@@ -38,6 +38,16 @@ const DONE = [
     "two-factor",
   ].map((f) => `src/pages/${f}.tsx`),
   "src/app.tsx",
+  "src/lib/device-name.ts",
+  "src/lib/tour.ts",
+  "src/pages/advance-documents-state.ts",
+  "src/pages/calendar-week.ts",
+  "src/pages/employee-import.ts",
+  "src/pages/employee-list-fields.ts",
+  "src/pages/leave-calendar.ts",
+  "src/pages/notification-text.ts",
+  "src/pages/request-state.ts",
+  "src/pages/request-timeline.ts",
   ...[
     "employee-card",
     "employee-header",
@@ -59,6 +69,33 @@ const DONE = [
     "custom-fields",
     "probation-dialog",
     "checklists-parts",
+    "absence-block",
+    "advance-documents",
+    "advance-settle",
+    "approvals",
+    "delete-account-card",
+    "employee-import-dialog",
+    "employees",
+    "expense-lines",
+    "flow-tasks",
+    "iban-section",
+    "leave-calendar-page",
+    "notification-bell",
+    "overview",
+    "panel-search",
+    "profile",
+    "push-test-card",
+    "push-topics-card",
+    "quiet-hours-card",
+    "request-fields",
+    "requests",
+    "sales-hero",
+    "sessions-card",
+    "setup-checklist",
+    "storage-menu-item",
+    "support-session",
+    "system-news",
+    "trial-notice",
   ].map((f) => `src/pages/${f}.tsx`),
   ...[
     "employee-sections",
@@ -72,7 +109,7 @@ const DONE = [
 ];
 /** Names, addresses and sample initials: the same in every language. */
 const SAME =
-  /^(Motivera( ·)?|panel\.motivera\.app\/|destek@motivera\.app|ZÇ|SÖ|Türkçe|English|Deutsch|Français|Español)$/;
+  /^(Motivera( ·)?|panel\.motivera\.app\/|destek@motivera\.app|ZÇ|SÖ|Türkçe|English|Deutsch|Français|Español|Android|iPhone \/ iPad|Windows|Mac|Linux|Edge|Opera|Firefox|Chrome|Safari)$/;
 
 const sources = [UI, "src"].flatMap((dir) =>
   readdirSync(dir, { recursive: true, encoding: "utf8" })

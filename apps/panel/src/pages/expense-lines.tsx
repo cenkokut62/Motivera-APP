@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Badge,
   Button,
@@ -117,14 +118,14 @@ export function ExpenseLinesInput({
           <fieldset key={i} className="flex flex-col gap-3 rounded-card border border-border p-3">
             <div className="flex min-h-8 items-center justify-between">
               <legend className="contents">
-                <span className="text-sm font-medium">{i + 1}. harcama</span>
+                <span className="text-sm font-medium">{t("{x}. harcama", { x: i + 1 })}</span>
               </legend>
               {lines.length > 1 && (
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
-                  aria-label={`${i + 1}. harcamayı kaldır`}
+                  aria-label={t("{x}. harcamayı kaldır", { x: i + 1 })}
                   disabled={uploading !== undefined || reading !== undefined}
                   onClick={() => onChange((prev) => orBlank(prev).filter((_, j) => j !== i))}
                 >
@@ -133,7 +134,7 @@ export function ExpenseLinesInput({
               )}
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Tür">
+              <Field label={t("Tür")}>
                 {(p) => (
                   <Choice
                     id={p.id}
@@ -143,7 +144,7 @@ export function ExpenseLinesInput({
                   />
                 )}
               </Field>
-              <Field label="Harcama tarihi">
+              <Field label={t("Harcama tarihi")}>
                 {(p) => (
                   <Input
                     {...p}
@@ -155,7 +156,7 @@ export function ExpenseLinesInput({
               </Field>
             </div>
             <div className="grid grid-cols-[1fr_6.5rem] gap-3">
-              <Field label="Tutar">
+              <Field label={t("Tutar")}>
                 {(p) => (
                   <Input
                     {...p}
@@ -168,7 +169,7 @@ export function ExpenseLinesInput({
                   />
                 )}
               </Field>
-              <Field label="Birim">
+              <Field label={t("Birim")}>
                 {(p) => (
                   <Choice
                     id={p.id}
@@ -179,7 +180,7 @@ export function ExpenseLinesInput({
                 )}
               </Field>
             </div>
-            <Field label="Tutarın içindeki KDV (isteğe bağlı)">
+            <Field label={t("Tutarın içindeki KDV (isteğe bağlı)")}>
               {(p) => (
                 <Input
                   {...p}
@@ -195,16 +196,20 @@ export function ExpenseLinesInput({
             {l.currency !== "TRY" && l.date && rate !== undefined && (
               <p className="text-[0.8125rem] text-foreground-muted">
                 {rate === null
-                  ? "Bu tarih için TCMB kuru bulunamadı."
-                  : `1 ${l.currency} = ${rate.toLocaleString("tr-TR", { maximumFractionDigits: 4 })} TL (TCMB döviz satış), yaklaşık ${money(inTl(l), "TRY")}`}
+                  ? t("Bu tarih için TCMB kuru bulunamadı.")
+                  : t("1 {currency} = {x} TL (TCMB döviz satış), yaklaşık {x2}", {
+                      currency: l.currency,
+                      x: rate.toLocaleString("tr-TR", { maximumFractionDigits: 4 }),
+                      x2: money(inTl(l), "TRY"),
+                    })}
               </p>
             )}
             {upload && (
               <Field
                 label={
                   field.receipt_required === false
-                    ? "Fiş ya da fatura (isteğe bağlı)"
-                    : "Fiş ya da fatura"
+                    ? t("Fiş ya da fatura (isteğe bağlı)")
+                    : t("Fiş ya da fatura")
                 }
               >
                 {(p) => (
@@ -226,23 +231,25 @@ export function ExpenseLinesInput({
                       }}
                     />
                     {uploading === i && (
-                      <span className="text-[0.8125rem] text-foreground-muted">Yükleniyor…</span>
+                      <span className="text-[0.8125rem] text-foreground-muted">
+                        {t("Yükleniyor…")}
+                      </span>
                     )}
                     {reading === i && (
                       <span className="text-[0.8125rem] text-foreground-muted" role="status">
-                        Fişten tutar ve tarih okunuyor. Göndermeden önce denetleyin.
+                        {t("Fişten tutar ve tarih okunuyor. Göndermeden önce denetleyin.")}
                       </span>
                     )}
                     {uploading !== i && l.fileName && (
                       <span className="text-[0.8125rem] text-foreground-muted">
-                        Yüklendi: {l.fileName}
+                        {t("Yüklendi: {file}", { file: l.fileName })}
                       </span>
                     )}
                   </>
                 )}
               </Field>
             )}
-            <Field label="Not (isteğe bağlı)">
+            <Field label={t("Not (isteğe bağlı)")}>
               {(p) => (
                 <Input
                   {...p}
@@ -264,15 +271,15 @@ export function ExpenseLinesInput({
             onClick={() => onChange((prev) => [...orBlank(prev), blank])}
           >
             <Plus />
-            Harcama ekle
+            {t("Harcama ekle")}
           </Button>
         ) : (
           <span className="text-[0.8125rem] text-foreground-muted">
-            Bir talepte en çok {MAX_EXPENSE_LINES} harcama olabilir.
+            {t("Bir talepte en çok {count} harcama olabilir.", { count: MAX_EXPENSE_LINES })}
           </span>
         )}
         <span className="text-sm">
-          Toplam:{" "}
+          {t("Toplam:")}{" "}
           <strong className="tabular-nums">
             {money(
               lines.reduce((s, l) => s + inTl(l), 0),
@@ -299,7 +306,7 @@ function Choice({
   return (
     <Select value={value ?? ""} onValueChange={onChange}>
       <SelectTrigger id={id}>
-        <SelectValue placeholder="Seçin" />
+        <SelectValue placeholder={t("Seçin")} />
       </SelectTrigger>
       <SelectContent>
         {options.map((o) => (
@@ -331,11 +338,11 @@ export function ExpenseLinesView({
               {l.note && <span className="block break-words text-foreground-muted">{l.note}</span>}
               {l.vat !== undefined && (
                 <span className="block text-[0.8125rem] text-foreground-muted">
-                  KDV: {money(l.vat, l.currency)}
+                  {t("KDV: {amount}", { amount: money(l.vat, l.currency) })}
                 </span>
               )}
             </span>
-            {l.over && <Badge tone="warning">Limit üstü</Badge>}
+            {l.over && <Badge tone="warning">{t("Limit üstü")}</Badge>}
             {l.file && file(l.file)}
             <span className="ml-auto text-right tabular-nums">
               {money(l.total, "TRY")}
@@ -350,7 +357,7 @@ export function ExpenseLinesView({
         ))}
       </ul>
       <p className="text-right">
-        Toplam: <strong className="tabular-nums">{money(value.total, "TRY")}</strong>
+        {t("Toplam:")} <strong className="tabular-nums">{money(value.total, "TRY")}</strong>
       </p>
     </div>
   );

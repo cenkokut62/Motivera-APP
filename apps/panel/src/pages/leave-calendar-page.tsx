@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import { Block, Button, EmptyState, Page } from "@motivera/ui";
 import { CalendarDays, ChevronLeft, ChevronRight } from "@motivera/ui/icons";
 import { useEffect, useMemo, useState } from "react";
@@ -11,7 +12,7 @@ const MARK: Record<DayMark["kind"], string> = {
   part: "bg-primary/50",
   pending: "border border-dashed border-primary bg-primary/10",
 };
-const monthFmt = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric" });
+const monthFmt = new Intl.DateTimeFormat(dateLocale(), { month: "long", year: "numeric" });
 
 /** Who is on leave this month: approved (solid), half day or hours (light) and still waiting (dashed). */
 export function LeaveCalendarPage() {
@@ -45,18 +46,30 @@ export function LeaveCalendarPage() {
   };
 
   return (
-    <Page title="İzin takvimi" description="Görebildiğiniz çalışanların izinleri.">
+    <Page title={t("İzin takvimi")} description={t("Görebildiğiniz çalışanların izinleri.")}>
       <Block
         title={<span className="capitalize">{monthFmt.format(new Date(cur.y, cur.m, 1))}</span>}
         icon={CalendarDays}
-        note="Dolu: onaylı izin · açık renk: yarım gün ya da saatlik · kesik çizgili: onay bekliyor"
+        note={t(
+          "Dolu: onaylı izin · açık renk: yarım gün ya da saatlik · kesik çizgili: onay bekliyor",
+        )}
         action={
           <>
             {" "}
-            <Button size="sm" variant="secondary" aria-label="Önceki ay" onClick={() => step(-1)}>
+            <Button
+              size="sm"
+              variant="secondary"
+              aria-label={t("Önceki ay")}
+              onClick={() => step(-1)}
+            >
               <ChevronLeft />
             </Button>
-            <Button size="sm" variant="secondary" aria-label="Sonraki ay" onClick={() => step(1)}>
+            <Button
+              size="sm"
+              variant="secondary"
+              aria-label={t("Sonraki ay")}
+              onClick={() => step(1)}
+            >
               <ChevronRight />
             </Button>
           </>
@@ -64,17 +77,17 @@ export function LeaveCalendarPage() {
         bodyClassName="overflow-x-auto [scrollbar-width:thin]"
       >
         {error ? (
-          <p className="p-3 text-sm text-danger">İzin takvimi yüklenemedi.</p>
+          <p className="p-3 text-sm text-danger">{t("İzin takvimi yüklenemedi.")}</p>
         ) : rows === undefined ? (
-          <p className="p-3 text-sm text-foreground-muted">Yükleniyor…</p>
+          <p className="p-3 text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
         ) : people.length === 0 ? (
-          <EmptyState title="Bu ay izinde kimse yok" />
+          <EmptyState title={t("Bu ay izinde kimse yok")} />
         ) : (
           <table className="w-full border-collapse text-[0.75rem]">
             <thead>
               <tr>
                 <th className="sticky left-0 bg-background px-3 py-2 text-left font-medium">
-                  Çalışan
+                  {t("Çalışan")}
                 </th>
                 {Array.from({ length: last }, (_, i) => {
                   const wd = new Date(cur.y, cur.m, i + 1).getDay();

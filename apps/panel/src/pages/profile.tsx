@@ -17,7 +17,7 @@ import {
   Block,
   blockBodyClass,
 } from "@motivera/ui";
-import { t } from "@motivera/ui/i18n";
+import { dateLocale, t } from "@motivera/ui/i18n";
 import { KeyRound, MessageSquareText, Phone } from "@motivera/ui/icons";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { LANGUAGES_ON, PanelLanguage } from "../lib/language";
@@ -57,7 +57,7 @@ type OwnCardRow = Omit<OwnCard, "employee_personal"> & {
 /** PostgREST returns this embed as an array (its foreign key also holds tenant_id) and would as an object once it is unique. */
 const firstOf = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
 
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long" });
 
 function Panel({
   title,
@@ -104,7 +104,7 @@ export function ProfilePage({
       .maybeSingle<OwnCardRow>()
       .then(async ({ data, error }) => {
         if (cancelled) return;
-        if (error) toast.error("Kart bilgileri yüklenemedi");
+        if (error) toast.error(t("Kart bilgileri yüklenemedi"));
         setCard(data ? { ...data, employee_personal: firstOf(data.employee_personal) } : null);
         if (data?.avatar_path) {
           const signed = await supabase.storage
@@ -135,14 +135,14 @@ export function ProfilePage({
       );
     setSavingPhoto(false);
     if (failed)
-      return toast.error(blob ? "Fotoğraf yüklenemedi" : "Fotoğraf kaldırılamadı", {
-        description: "Tekrar deneyin.",
+      return toast.error(blob ? t("Fotoğraf yüklenemedi") : t("Fotoğraf kaldırılamadı"), {
+        description: t("Tekrar deneyin."),
       });
     // The old file has another name only when the image type changed or the photo was removed.
     if (own.avatar_path && own.avatar_path !== path) await avatars.remove([own.avatar_path]);
     setCard({ ...own, avatar_path: path });
     setAvatar(blob ? URL.createObjectURL(blob) : undefined);
-    toast.success(blob ? "Fotoğrafınız güncellendi" : "Fotoğrafınız kaldırıldı");
+    toast.success(blob ? t("Fotoğrafınız güncellendi") : t("Fotoğrafınız kaldırıldı"));
   }
 
   async function pickPhoto(own: OwnCard, file: File | undefined) {
@@ -151,7 +151,7 @@ export function ProfilePage({
     try {
       blob = await shrink(file);
     } catch {
-      return toast.error("Bu dosya açılamadı", { description: "JPEG, PNG veya WebP seçin." });
+      return toast.error(t("Bu dosya açılamadı"), { description: t("JPEG, PNG veya WebP seçin.") });
     }
     await savePhoto(own, blob);
   }
@@ -159,7 +159,7 @@ export function ProfilePage({
   const name = card ? fullName(card) : panel.fullName || panel.email;
 
   return (
-    <Page title="Profilim" description="Kendi bilgileriniz ve hesabınız.">
+    <Page title={t("Profilim")} description={t("Kendi bilgileriniz ve hesabınız.")}>
       <div className="grid items-start gap-4 xl:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-4">
           <section className="flex items-center gap-4 framed p-5 sm:p-6">
@@ -171,8 +171,10 @@ export function ProfilePage({
               </p>
               {card && (
                 <p className="text-sm text-foreground-muted">
-                  Sicil {card.employee_no} · İşe giriş{" "}
-                  {dateFmt.format(new Date(`${card.hire_date}T00:00:00`))}
+                  {t("Sicil {no} · İşe giriş {date}", {
+                    no: card.employee_no,
+                    date: dateFmt.format(new Date(`${card.hire_date}T00:00:00`)),
+                  })}
                 </p>
               )}
               {card && (
@@ -197,10 +199,10 @@ export function ProfilePage({
                     onClick={() => photoInput.current?.click()}
                   >
                     {savingPhoto
-                      ? "Kaydediliyor…"
+                      ? t("Kaydediliyor…")
                       : card.avatar_path
-                        ? "Fotoğrafı değiştir"
-                        : "Fotoğraf ekle"}
+                        ? t("Fotoğrafı değiştir")
+                        : t("Fotoğraf ekle")}
                   </Button>
                   {card.avatar_path && (
                     <Button
@@ -209,7 +211,7 @@ export function ProfilePage({
                       disabled={savingPhoto}
                       onClick={() => void savePhoto(card, null)}
                     >
-                      Kaldır
+                      {t("Kaldır")}
                     </Button>
                   )}
                 </div>
@@ -234,7 +236,7 @@ export function ProfilePage({
         <div className="flex min-w-0 flex-col gap-4">
           {card === null && (
             <FormAlert>
-              Bu firmada personel kartınız yok. Kart bilgileriniz için İK ile görüşün.
+              {t("Bu firmada personel kartınız yok. Kart bilgileriniz için İK ile görüşün.")}
             </FormAlert>
           )}
           {card && <EmergencyForm card={card} />}
@@ -289,25 +291,25 @@ function PasswordForm() {
     setToken("");
     if (status === 200) {
       setForm({ currentPassword: "", password: "", confirm: "" });
-      return toast.success("Şifreniz değiştirildi");
+      return toast.success(t("Şifreniz değiştirildi"));
     }
     if (data.fields) return setErrors(data.fields);
     setAlert(
       data.error === "locked"
-        ? "Çok fazla hatalı deneme. Bir süre sonra tekrar deneyin."
-        : "Şifre değiştirilemedi. Tekrar deneyin.",
+        ? t("Çok fazla hatalı deneme. Bir süre sonra tekrar deneyin.")
+        : t("Şifre değiştirilemedi. Tekrar deneyin."),
     );
   }
 
   return (
     <Panel
       icon={KeyRound}
-      title="Şifremi değiştir"
-      note="Panel ve mobil uygulamada aynı şifreyi kullanırsınız."
+      title={t("Şifremi değiştir")}
+      note={t("Panel ve mobil uygulamada aynı şifreyi kullanırsınız.")}
     >
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
         {alert && <FormAlert>{alert}</FormAlert>}
-        <Field label="Mevcut şifre" error={errors.currentPassword}>
+        <Field label={t("Mevcut şifre")} error={errors.currentPassword}>
           {(p) => (
             <Input
               {...p}
@@ -320,8 +322,8 @@ function PasswordForm() {
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
-            label="Yeni şifre"
-            hint="En az 10 karakter; büyük, küçük harf ve rakam."
+            label={t("Yeni şifre")}
+            hint={t("En az 10 karakter; büyük, küçük harf ve rakam.")}
             error={errors.password}
           >
             {(p) => (
@@ -334,7 +336,7 @@ function PasswordForm() {
               />
             )}
           </Field>
-          <Field label="Yeni şifre (tekrar)" error={errors.confirm}>
+          <Field label={t("Yeni şifre (tekrar)")} error={errors.confirm}>
             {(p) => (
               <Input
                 {...p}
@@ -354,7 +356,7 @@ function PasswordForm() {
             )}
           </div>
           <Button type="submit" disabled={busy}>
-            {busy ? "Kaydediliyor…" : "Şifremi değiştir"}
+            {busy ? t("Kaydediliyor…") : t("Şifremi değiştir")}
           </Button>
         </div>
       </form>
@@ -385,21 +387,21 @@ function EmergencyForm({ card }: { card: OwnCard }) {
     setBusy(false);
     if (err)
       return setError(
-        err.code === "P0001" ? err.message : "Acil durum kişisi kaydedilemedi. Tekrar deneyin.",
+        err.code === "P0001" ? err.message : t("Acil durum kişisi kaydedilemedi. Tekrar deneyin."),
       );
-    toast.success("Acil durum kişisi kaydedildi");
+    toast.success(t("Acil durum kişisi kaydedildi"));
   }
 
   return (
     <Panel
       icon={Phone}
-      title="Acil durum kişisi"
-      note="Adı, yakınlığı ve telefonu birlikte girilir."
+      title={t("Acil durum kişisi")}
+      note={t("Adı, yakınlığı ve telefonu birlikte girilir.")}
     >
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
         {error && <FormAlert>{error}</FormAlert>}
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Adı soyadı">
+          <Field label={t("Adı soyadı")}>
             {(f) => (
               <Input
                 {...f}
@@ -409,14 +411,14 @@ function EmergencyForm({ card }: { card: OwnCard }) {
               />
             )}
           </Field>
-          <Field label="Yakınlığı">
+          <Field label={t("Yakınlığı")}>
             {(f) => (
               <Select value={relation} onValueChange={setRelation}>
                 <SelectTrigger {...f}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NONE}>Belirtilmedi</SelectItem>
+                  <SelectItem value={NONE}>{t("Belirtilmedi")}</SelectItem>
                   {Object.entries(RELATION).map(([k, v]) => (
                     <SelectItem key={k} value={k}>
                       {v}
@@ -428,11 +430,11 @@ function EmergencyForm({ card }: { card: OwnCard }) {
           </Field>
         </div>
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <Field label="Telefonu" className="min-w-60 flex-1">
+          <Field label={t("Telefonu")} className="min-w-60 flex-1">
             {(f) => <PhoneInput {...f} value={phone} onChange={setPhone} />}
           </Field>
           <Button type="submit" variant="secondary" disabled={busy}>
-            {busy ? "Kaydediliyor…" : "Kaydet"}
+            {busy ? t("Kaydediliyor…") : t("Kaydet")}
           </Button>
         </div>
       </form>

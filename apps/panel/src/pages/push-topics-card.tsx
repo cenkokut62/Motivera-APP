@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { Block, Switch, blockBodyClass, toast } from "@motivera/ui";
 import { BellRing } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
@@ -5,16 +6,19 @@ import { supabase } from "../lib/supabase";
 
 const TOPICS: Record<string, { label: string; hint: string }> = {
   requests: {
-    label: "Taleplerim",
-    hint: "Talebinizin sonucu, size yazılan mesajlar ve geri çekilen talepler",
+    label: t("Taleplerim"),
+    hint: t("Talebinizin sonucu, size yazılan mesajlar ve geri çekilen talepler"),
   },
-  announcements: { label: "Duyurular", hint: "Yeni duyuru ve hatırlatmalar" },
+  announcements: { label: t("Duyurular"), hint: t("Yeni duyuru ve hatırlatmalar") },
   celebrations: {
-    label: "Kutlamalar",
-    hint: "Doğum günü, yeni katılım, yıl dönümü ve size gelen tebrikler",
+    label: t("Kutlamalar"),
+    hint: t("Doğum günü, yeni katılım, yıl dönümü ve size gelen tebrikler"),
   },
-  documents: { label: "Evrak ve zimmet", hint: "Okumanız gereken evrak ve size verilen eşya" },
-  tasks: { label: "Görevler", hint: "Size atanan ve geciken görevler" },
+  documents: {
+    label: t("Evrak ve zimmet"),
+    hint: t("Okumanız gereken evrak ve size verilen eşya"),
+  },
+  tasks: { label: t("Görevler"), hint: t("Size atanan ve geciken görevler") },
 };
 
 interface Topic {
@@ -44,15 +48,17 @@ export function PushTopicsCard() {
     const { error } = await supabase.rpc("set_push_topic", { p_topic: topic, p_enabled: enabled });
     if (!error) return;
     show(topic, !enabled);
-    toast.error("Tercih kaydedilemedi", { description: "Tekrar deneyin." });
+    toast.error(t("Tercih kaydedilemedi"), { description: t("Tekrar deneyin.") });
   }
 
   if (!topics) return null;
   return (
     <Block
-      title="Telefon bildirimleri"
+      title={t("Telefon bildirimleri")}
       icon={BellRing}
-      note="Onayınızı bekleyen işler her zaman gelir. Kapattığınız bildirimler telefonunuza gönderilmez, uygulamada ve panelde görünmeye devam eder."
+      note={t(
+        "Onayınızı bekleyen işler her zaman gelir. Kapattığınız bildirimler telefonunuza gönderilmez, uygulamada ve panelde görünmeye devam eder.",
+      )}
       bodyClassName={blockBodyClass}
     >
       <ul className="flex flex-col divide-y divide-border">

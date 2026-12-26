@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 export interface TimelineEvent {
   at: string;
   kind: string;
@@ -17,39 +18,43 @@ export function timelineText(e: TimelineEvent): string {
   const rules = (e.detail?.violations ?? []).map((v) => v.label).join(", ");
   switch (e.kind) {
     case "started":
-      if (e.detail?.trigger === "manual") return `Akışı elle başlatan: ${who || "yetkili"}`;
-      if (e.detail?.trigger && e.detail.trigger !== "form") return "Akış kendiliğinden başladı";
-      return "Talep gönderildi";
+      if (e.detail?.trigger === "manual")
+        return t("Akışı elle başlatan: {x}", { x: who || "yetkili" });
+      if (e.detail?.trigger && e.detail.trigger !== "form") return t("Akış kendiliğinden başladı");
+      return t("Talep gönderildi");
     case "rules_passed":
-      return "Yönetmelik şartları kontrol edildi, hepsi sağlandı";
+      return t("Yönetmelik şartları kontrol edildi, hepsi sağlandı");
     case "rules_failed":
-      return `Sağlanmayan şart: ${rules || "belirtilmemiş"}`;
+      return t("Sağlanmayan şart: {x}", { x: rules || t("belirtilmemiş") });
     case "exception_offered":
-      return "İstisna isteyebilirsiniz";
+      return t("İstisna isteyebilirsiniz");
     case "exception_requested":
-      return "İstisna istendi";
+      return t("İstisna istendi");
     case "exception_declined":
-      return "İstisnadan vazgeçildi";
+      return t("İstisnadan vazgeçildi");
     case "exception_expired":
-      return "İstisna için süre doldu";
+      return t("İstisna için süre doldu");
     case "approval_requested":
-      return `Onay bekleniyor: ${who}`;
+      return t("Onay bekleniyor: {who}", { who });
     case "approval_approved":
-      return `${who} onayladı${e.detail?.auto ? " (süre dolduğu için kendiliğinden)" : ""}`;
+      return t("{who} onayladı{x}", {
+        who,
+        x: e.detail?.auto ? t(" (süre dolduğu için kendiliğinden)") : "",
+      });
     case "approval_rejected":
-      return `${who} reddetti${e.detail?.auto ? " (süre dolduğu için kendiliğinden)" : ""}`;
+      return `${who} reddetti${e.detail?.auto ? t(" (süre dolduğu için kendiliğinden)") : ""}`;
     case "approval_escalated":
-      return `${who} süresinde karar vermedi, üst onaylayıcıya geçti`;
+      return t("{name} süresinde karar vermedi, üst onaylayıcıya geçti", { name: who });
     case "task_assigned":
-      return `Görev verildi: ${who}`;
+      return t("Görev verildi: {who}", { who });
     case "task_done":
-      return `${who} görevi tamamladı`;
+      return t("{name} görevi tamamladı", { name: who });
     case "finished":
-      if (e.detail?.status === "cancelled") return "Talep geri çekildi";
-      if (e.detail?.status === "failed") return "Talep bir sorun nedeniyle durdu";
-      if (e.detail?.outcome === "approved") return "Talep onaylandı";
-      if (e.detail?.outcome === "rejected") return "Talep reddedildi";
-      return "Talep tamamlandı";
+      if (e.detail?.status === "cancelled") return t("Talep geri çekildi");
+      if (e.detail?.status === "failed") return t("Talep bir sorun nedeniyle durdu");
+      if (e.detail?.outcome === "approved") return t("Talep onaylandı");
+      if (e.detail?.outcome === "rejected") return t("Talep reddedildi");
+      return t("Talep tamamlandı");
     default:
       return e.kind;
   }

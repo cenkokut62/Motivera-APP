@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 // A calendar's week is {"1": [["09:00","18:00"]], …} (ISO weekday → intervals; a missing day is off).
 // The form edits one span per day plus one shared lunch break, which becomes two intervals.
 export type Interval = [string, string];
@@ -18,13 +19,13 @@ export interface WeekForm {
 }
 
 const NAMES = [
-  ["Pazartesi", "Pzt"],
-  ["Salı", "Sal"],
-  ["Çarşamba", "Çar"],
-  ["Perşembe", "Per"],
-  ["Cuma", "Cum"],
-  ["Cumartesi", "Cmt"],
-  ["Pazar", "Paz"],
+  [t("Pazartesi"), t("Pzt")],
+  [t("Salı"), t("Sal")],
+  [t("Çarşamba"), t("Çar")],
+  [t("Perşembe"), t("Per")],
+  [t("Cuma"), t("Cum")],
+  [t("Cumartesi"), t("Cmt")],
+  [t("Pazar"), t("Paz")],
 ] as const;
 
 export function weekToForm(week: Week): WeekForm {
@@ -61,13 +62,13 @@ export function formToWeek({ days, breakFrom, breakTo }: WeekForm): Week {
 }
 
 export function weekError({ days, breakFrom, breakTo }: WeekForm): string | null {
-  if (!days.some((x) => x.on)) return "En az bir çalışma günü seçin";
+  if (!days.some((x) => x.on)) return t("En az bir çalışma günü seçin");
   for (const x of days) {
     if (x.on && !(x.from && x.to && x.from < x.to))
-      return `${x.label}: bitiş saati başlangıçtan sonra olmalı`;
+      return t("{label}: bitiş saati başlangıçtan sonra olmalı", { label: x.label });
   }
-  if (!breakFrom !== !breakTo) return "Öğle arasının başlangıç ve bitişini birlikte girin";
-  if (breakFrom && breakFrom >= breakTo) return "Öğle arası bitişi başlangıçtan sonra olmalı";
+  if (!breakFrom !== !breakTo) return t("Öğle arasının başlangıç ve bitişini birlikte girin");
+  if (breakFrom && breakFrom >= breakTo) return t("Öğle arası bitişi başlangıçtan sonra olmalı");
   return null;
 }
 
@@ -89,5 +90,5 @@ export function summarize(week: Week): string {
   });
   return groups.length
     ? groups.map((g) => `${g.from === g.to ? g.from : `${g.from}–${g.to}`} ${g.hours}`).join(" · ")
-    : "Çalışma günü yok";
+    : t("Çalışma günü yok");
 }

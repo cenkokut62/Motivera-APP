@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { Button, cn } from "@motivera/ui";
 import { ArrowRight } from "@motivera/ui/icons";
 import { Link, useLocation } from "react-router";
@@ -16,7 +17,7 @@ export function TrialNotice({ panel }: { panel: PanelState }) {
   return (
     <div className="mx-auto w-full max-w-[90rem] px-4 pt-5 sm:px-6">
       <section
-        aria-label="Deneme süresi"
+        aria-label={t("Deneme süresi")}
         className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-shell border border-border bg-card p-2.5 shadow-shell sm:flex-nowrap"
       >
         <span
@@ -30,25 +31,27 @@ export function TrialNotice({ panel }: { panel: PanelState }) {
             {days === 1 ? 24 : days}
           </span>
           <span className="mt-0.5 text-[0.6875rem] leading-none font-medium">
-            {days === 1 ? "saat" : "gün"}
+            {days === 1 ? t("saat") : t("gün")}
           </span>
         </span>
         <div className="min-w-0 flex-1 basis-56">
           <p className="font-heading text-[0.9375rem] leading-snug font-semibold">
             {days === 1
-              ? "Denemeniz 24 saat içinde bitiyor"
-              : `Denemenizin bitmesine ${days} gün var`}
+              ? t("Denemeniz 24 saat içinde bitiyor")
+              : t("Denemenizin bitmesine {count} gün var", { count: days })}
           </p>
           <p className="text-[0.8125rem] leading-snug text-foreground-muted">
-            Deneme {dateFmt.format(new Date(panel.trialEndsAt!))} günü bitince ekibiniz panele ve
-            mobil uygulamaya giremez.{" "}
-            {!panel.isOwner && "Devam etmek için firma sahibinizin aboneliği başlatması gerekir."}
+            {t("Deneme {date} günü bitince ekibiniz panele ve mobil uygulamaya giremez.", {
+              date: dateFmt.format(new Date(panel.trialEndsAt!)),
+            })}{" "}
+            {!panel.isOwner &&
+              t("Devam etmek için firma sahibinizin aboneliği başlatması gerekir.")}
           </p>
         </div>
         {panel.isOwner && (
           <Button asChild className="w-full sm:mr-1.5 sm:w-auto">
             <Link to={billing}>
-              Paketleri görün
+              {t("Paketleri görün")}
               <ArrowRight />
             </Link>
           </Button>

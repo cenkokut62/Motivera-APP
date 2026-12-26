@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { Button, toast } from "@motivera/ui";
 import { Headphones } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
@@ -38,7 +39,7 @@ export function SupportBar({
       .rpc("support_page_view", { p_tenant_id: panel.tenantId, p_page: page, p_record_id: record })
       .then(({ error }) => {
         // The firm must see every page that was opened, so a missing record is not silent.
-        if (error) toast.error("Sayfa kaydı yazılamadı. Bağlantınızı kontrol edin.");
+        if (error) toast.error(t("Sayfa kaydı yazılamadı. Bağlantınızı kontrol edin."));
       });
   }, [pathname, panel.tenantId]);
 
@@ -46,24 +47,28 @@ export function SupportBar({
     setBusy(true);
     const { error } = await supabase.rpc("end_support_session", { p_session_id: mode.sessionId });
     setBusy(false);
-    if (error) return toast.error("Oturum bitirilemedi, tekrar deneyin.");
+    if (error) return toast.error(t("Oturum bitirilemedi, tekrar deneyin."));
     onEnd();
   }
 
   return (
     <aside
-      aria-label="Destek oturumu"
+      aria-label={t("Destek oturumu")}
       className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-2xl items-center gap-3 rounded-shell border border-warning/40 bg-background py-2.5 pr-2.5 pl-4 shadow-(--shadow-dialog)"
     >
       <Headphones aria-hidden className="size-5 shrink-0 text-primary" />
       <p className="min-w-0 flex-1 text-sm">
-        <span className="font-semibold">Destek oturumu: {panel.tenantName}</span>
+        <span className="font-semibold">
+          {t("Destek oturumu: {name}", { name: panel.tenantName })}
+        </span>
         <span className="block text-[0.8125rem] text-foreground-muted">
-          {minutes} dakika kaldı. Açtığınız sayfalar ve işlemleriniz firmaya görünür.
+          {t("{count} dakika kaldı. Açtığınız sayfalar ve işlemleriniz firmaya görünür.", {
+            count: minutes,
+          })}
         </span>
       </p>
       <Button variant="secondary" size="sm" disabled={busy} onClick={() => void end()}>
-        {busy ? "Bitiriliyor…" : "Oturumu bitir"}
+        {busy ? t("Bitiriliyor…") : t("Oturumu bitir")}
       </Button>
     </aside>
   );
@@ -73,10 +78,11 @@ export function SupportBar({
 export function SupportEnded() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-2 p-6">
-      <h1 className="font-heading text-lg font-semibold">Destek oturumu bitti</h1>
+      <h1 className="font-heading text-lg font-semibold">{t("Destek oturumu bitti")}</h1>
       <p role="status" className="text-sm text-foreground-muted">
-        Süre doldu, oturumu bitirdiniz ya da firma erişimi kapattı. Devam etmek için firmanın
-        sayfasından yeni bir gerekçeyle girin. Bu sekmeyi kapatabilirsiniz.
+        {t(
+          "Süre doldu, oturumu bitirdiniz ya da firma erişimi kapattı. Devam etmek için firmanın sayfasından yeni bir gerekçeyle girin. Bu sekmeyi kapatabilirsiniz.",
+        )}
       </p>
     </main>
   );

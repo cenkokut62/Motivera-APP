@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { fileSize } from "@motivera/shared";
 import { DropdownMenuItem, Progress } from "@motivera/ui";
 import { HardDrive } from "lucide-react";
@@ -37,23 +38,25 @@ export function StorageMenuItem({ panel }: { panel: PanelState }) {
       <Link to={`/${panel.slug}/abonelik`}>
         <span className="flex items-center gap-2.5">
           <HardDrive aria-hidden />
-          Depolama
+          {t("Depolama")}
           {percent >= 90 && (
-            <span className="ml-auto text-xs font-medium text-warning">%{percent} dolu</span>
+            <span className="ml-auto text-xs font-medium text-warning">
+              {t("%{percent} dolu", { percent })}
+            </span>
           )}
         </span>
         <span className="flex h-5 items-center text-[0.8125rem] text-foreground-muted">
           {failed ? (
-            "Bilgi alınamadı"
+            t("Bilgi alınamadı")
           ) : !data ? null : limit ? (
             <Progress
               value={data.used_bytes}
               max={limit}
-              label="Depolama kullanımı"
+              label={t("Depolama kullanımı")}
               format={fileSize}
             />
           ) : (
-            `${fileSize(data.used_bytes)} kullanılıyor`
+            t("{size} kullanılıyor", { size: fileSize(data.used_bytes) })
           )}
         </span>
       </Link>

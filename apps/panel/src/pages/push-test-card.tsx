@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import { Smartphone } from "@motivera/ui/icons";
 import { Button, toast, Block, blockBodyClass } from "@motivera/ui";
 import { useCallback, useEffect, useState } from "react";
@@ -17,11 +18,11 @@ interface LastPush {
 }
 
 const STATUS: Record<string, string> = {
-  pending: "Gönderim bekliyor",
-  sent: "Gönderildi",
-  failed: "Gönderilemedi",
+  pending: t("Gönderim bekliyor"),
+  sent: t("Gönderildi"),
+  failed: t("Gönderilemedi"),
 };
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeStyle: "short" });
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "medium", timeStyle: "short" });
 
 /** Profile card for testing mobile push: own devices, a test notification and the last push's state. */
 export function PushTestCard() {
@@ -48,47 +49,51 @@ export function PushTestCard() {
     const { error } = await supabase.rpc("send_test_notification", { p_tenant_id: panel.tenantId });
     setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success("Deneme bildirimi gönderildi", {
-      description: "Telefonda birkaç saniye içinde görünür.",
+    toast.success(t("Deneme bildirimi gönderildi"), {
+      description: t("Telefonda birkaç saniye içinde görünür."),
     });
     load();
   }
 
   return (
     <Block
-      title="Mobil bildirim denemesi"
+      title={t("Mobil bildirim denemesi")}
       icon={Smartphone}
-      note="Telefonda giriş yapıp bildirim izni verdikten sonra cihazınız burada görünür."
+      note={t("Telefonda giriş yapıp bildirim izni verdikten sonra cihazınız burada görünür.")}
       bodyClassName={blockBodyClass}
     >
       {devices === undefined ? (
-        <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+        <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
       ) : failed ? (
         <p className="text-sm text-danger">
-          Cihaz listesi yüklenemedi (cihaz yok anlamına gelmez). Sayfayı yenileyip tekrar deneyin.
+          {t(
+            "Cihaz listesi yüklenemedi (cihaz yok anlamına gelmez). Sayfayı yenileyip tekrar deneyin.",
+          )}
         </p>
       ) : devices.length === 0 ? (
-        <p className="text-sm">Kayıtlı cihaz yok. Telefonda giriş yapıp bildirim iznini verin.</p>
+        <p className="text-sm">
+          {t("Kayıtlı cihaz yok. Telefonda giriş yapıp bildirim iznini verin.")}
+        </p>
       ) : (
         <ul className="flex flex-col gap-1 text-sm">
           {devices.map((d, i) => (
             <li key={i}>
-              {d.platform === "ios" ? "iPhone / iPad" : "Android"} · son görülme{" "}
-              {dateFmt.format(new Date(d.updated_at))}
+              {d.platform === "ios" ? "iPhone / iPad" : "Android"} ·{" "}
+              {t("son görülme {date}", { date: dateFmt.format(new Date(d.updated_at)) })}
             </li>
           ))}
         </ul>
       )}
       {last && (
         <p className="text-[0.8125rem] text-foreground-muted">
-          Son bildirim: {STATUS[last.status] ?? last.status}
+          {t("Son bildirim:")} {STATUS[last.status] ?? last.status}
           {last.last_error ? ` (${last.last_error})` : ""} ·{" "}
           {dateFmt.format(new Date(last.created_at))}
         </p>
       )}
       <div>
         <Button size="sm" variant="secondary" onClick={() => void send()} disabled={busy}>
-          Deneme bildirimi gönder
+          {t("Deneme bildirimi gönder")}
         </Button>
       </div>
     </Block>

@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Avatar,
   Alert,
@@ -32,18 +33,18 @@ interface Approval {
   input: Record<string, unknown> | null;
 }
 
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short" });
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long", timeStyle: "short" });
 
 const FILE_PATH = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(pdf|jpg|png|webp)$/;
 
 async function openFile(path: string) {
   const { data, error } = await supabase.storage.from("request-files").createSignedUrl(path, 120);
-  if (error || !data) return toast.error("Dosya açılamadı");
+  if (error || !data) return toast.error(t("Dosya açılamadı"));
   window.open(data.signedUrl, "_blank", "noopener,noreferrer");
 }
 
 function show(v: unknown): ReactNode {
-  if (v === true) return "Onaylandı";
+  if (v === true) return t("Onaylandı");
   if (typeof v === "string" && FILE_PATH.test(v))
     return (
       <button
@@ -51,7 +52,7 @@ function show(v: unknown): ReactNode {
         className="text-accent underline underline-offset-2"
         onClick={() => void openFile(v)}
       >
-        Dosyayı aç
+        {t("Dosyayı aç")}
       </button>
     );
   if (isExpenseValue(v)) return <ExpenseLinesView value={v} file={show} />;
@@ -89,20 +90,24 @@ export function ApprovalsPage() {
 
   return (
     <Page
-      title="Onay kutusu"
-      description="Kararınızı ya da yanıtınızı bekleyen işler. Siz işlem yapınca akış sonraki adıma geçer."
+      title={t("Onay kutusu")}
+      description={t(
+        "Kararınızı ya da yanıtınızı bekleyen işler. Siz işlem yapınca akış sonraki adıma geçer.",
+      )}
     >
       <TaskList onCount={setTaskCount} />
       <IbanRequests panel={panel} onCount={setIbanCount} />
       {items === null && (
-        <Alert title="Onaylar yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
+        <Alert title={t("Onaylar yüklenemedi")}>
+          {t("Bağlantınızı kontrol edip sayfayı yenileyin.")}
+        </Alert>
       )}
-      {items === undefined && <p className="text-sm text-foreground-muted">Yükleniyor…</p>}
+      {items === undefined && <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>}
       {items?.length === 0 && taskCount === 0 && ibanCount === 0 && (
         <EmptyState
           illustration="inbox"
-          title="Bekleyen onay yok"
-          description="Onayınıza gelen işler burada görünür."
+          title={t("Bekleyen onay yok")}
+          description={t("Onayınıza gelen işler burada görünür.")}
         />
       )}
       {items && items.length > 0 && (
@@ -122,7 +127,7 @@ export function ApprovalsPage() {
                       src={photoUrls(photos.find((p) => p.approval_id === a.id)?.avatar_path)}
                     />
                   )}
-                  {a.subject_name ?? "Kişi belirtilmemiş"} ·{" "}
+                  {a.subject_name ?? t("Kişi belirtilmemiş")} ·{" "}
                   {dateFmt.format(new Date(a.requested_at))}
                 </span>
               }
@@ -134,11 +139,11 @@ export function ApprovalsPage() {
                     onClick={() => setDeciding({ item: a, approve: false })}
                   >
                     <X />
-                    Reddet
+                    {t("Reddet")}
                   </Button>
                   <Button onClick={() => setDeciding({ item: a, approve: true })}>
                     <Check />
-                    Onayla
+                    {t("Onayla")}
                   </Button>
                 </>
               }
@@ -153,7 +158,7 @@ export function ApprovalsPage() {
                   ))}
                 </dl>
               ) : (
-                <p className="text-sm text-foreground-muted">Bu talebin formu boş.</p>
+                <p className="text-sm text-foreground-muted">{t("Bu talebin formu boş.")}</p>
               )}
             </Block>
           ))}
@@ -190,7 +195,7 @@ function DecideDialog({
   const [busy, setBusy] = useState(false);
 
   async function save() {
-    if (comment.length > 500) return setError("Açıklama en fazla 500 karakter olabilir");
+    if (comment.length > 500) return setError(t("Açıklama en fazla 500 karakter olabilir"));
     setBusy(true);
     const { error: e } = await supabase.rpc("decide_approval", {
       p_approval_id: item.id,
@@ -202,12 +207,12 @@ function DecideDialog({
     if (e) {
       // 22023: already decided or the request moved on; the list reloads either way.
       if (e.code === "22023") {
-        toast.error("Bu iş artık onay beklemiyor");
+        toast.error(t("Bu iş artık onay beklemiyor"));
         return onDone();
       }
-      return setError("Karar kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.");
+      return setError(t("Karar kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin."));
     }
-    toast.success(approve ? "Onaylandı" : "Reddedildi", {
+    toast.success(approve ? t("Onaylandı") : t("Reddedildi"), {
       description: item.flow_name,
     });
     onDone();
@@ -217,12 +222,12 @@ function DecideDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         icon={approve ? Check : X}
-        title={approve ? "Onaylıyor musunuz?" : "Reddediyor musunuz?"}
+        title={approve ? t("Onaylıyor musunuz?") : t("Reddediyor musunuz?")}
         description={`${item.flow_name}${item.subject_name ? ` · ${item.subject_name}` : ""}`}
         footer={
           <>
             <Button variant="secondary" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button
               type="submit"
@@ -230,7 +235,7 @@ function DecideDialog({
               variant={approve ? "primary" : "danger"}
               disabled={busy}
             >
-              {busy ? "Kaydediliyor…" : approve ? "Onayla" : "Reddet"}
+              {busy ? t("Kaydediliyor…") : approve ? t("Onayla") : t("Reddet")}
             </Button>
           </>
         }
@@ -238,7 +243,7 @@ function DecideDialog({
         <AdvanceDocuments id={item.id} />
         <form id="decide-form" noValidate onSubmit={own(save)} className="flex flex-col gap-4">
           {error && <Alert tone="danger">{error}</Alert>}
-          <Field label="Açıklama (isteğe bağlı)">
+          <Field label={t("Açıklama (isteğe bağlı)")}>
             {(p) => (
               <Textarea
                 {...p}
@@ -250,7 +255,7 @@ function DecideDialog({
             )}
           </Field>
           <p className="text-sm text-foreground-muted">
-            Kararınız geri alınamaz. Açıklamayı yalnızca akış yöneticileri görür.
+            {t("Kararınız geri alınamaz. Açıklamayı yalnızca akış yöneticileri görür.")}
           </p>
         </form>
       </DialogContent>

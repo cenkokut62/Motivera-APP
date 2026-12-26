@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import { contentProblem } from "@motivera/shared";
 import {
   Alert,
@@ -49,7 +50,7 @@ interface Exception {
   violations: { id: string; label: string; detail?: unknown }[];
   due_at: string;
 }
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short" });
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long", timeStyle: "short" });
 
 function TimelineDialog({ item, onClose }: { item: MyRequest; onClose: () => void }) {
   const [events, setEvents] = useState<TimelineEvent[] | null>();
@@ -63,10 +64,14 @@ function TimelineDialog({ item, onClose }: { item: MyRequest; onClose: () => voi
       <DialogContent
         icon={MODULE_ICONS.talepler}
         title={item.flow_name}
-        description="Talebin şu ana kadarki yolu"
+        description={t("Talebin şu ana kadarki yolu")}
       >
-        {events === undefined && <p className="text-sm text-foreground-muted">Yükleniyor…</p>}
-        {events === null && <Alert title="Geçmiş yüklenemedi">Daha sonra tekrar deneyin.</Alert>}
+        {events === undefined && (
+          <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
+        )}
+        {events === null && (
+          <Alert title={t("Geçmiş yüklenemedi")}>{t("Daha sonra tekrar deneyin.")}</Alert>
+        )}
         {events && (
           <ol className="flex flex-col gap-3">
             {events.map((e, i) => (
@@ -123,14 +128,14 @@ export function RequestsPage() {
 
   return (
     <Page
-      title="Taleplerim"
-      description="Açtığınız talepler ve durumları."
+      title={t("Taleplerim")}
+      description={t("Açtığınız talepler ve durumları.")}
       actions={
         flows.length > 0 && (
           <Select value="" onValueChange={(id) => setPicked(flows.find((f) => f.flow_id === id))}>
             <SelectTrigger className="w-56">
               <Plus className="size-4" />
-              <SelectValue placeholder="Yeni talep" />
+              <SelectValue placeholder={t("Yeni talep")} />
             </SelectTrigger>
             <SelectContent>
               {flows.map((f) => (
@@ -147,7 +152,7 @@ export function RequestsPage() {
         <Block
           key={x.id}
           icon={TriangleAlert}
-          title={`${x.flow_name}: şartlar sağlanmıyor`}
+          title={t("{flow_name}: şartlar sağlanmıyor", { flow_name: x.flow_name })}
           note={`${dateFmt.format(new Date(x.due_at))} tarihine kadar karar vermezseniz talep reddedilir.`}
           bodyClassName={blockBodyClass}
         >
@@ -156,13 +161,16 @@ export function RequestsPage() {
               <li key={v.id}>
                 {v.label}
                 {v.detail !== undefined && v.detail !== null && (
-                  <span className="text-foreground-muted"> (değeriniz: {String(v.detail)})</span>
+                  <span className="text-foreground-muted">
+                    {" "}
+                    ({t("değeriniz: {value}", { value: String(v.detail) })})
+                  </span>
                 )}
               </li>
             ))}
           </ul>
           <div className="flex flex-wrap gap-2">
-            <Button onClick={() => setAnswering(x)}>Gerekçemle istisna iste</Button>
+            <Button onClick={() => setAnswering(x)}>{t("Gerekçemle istisna iste")}</Button>
             <Button
               variant="secondary"
               onClick={async () => {
@@ -174,28 +182,30 @@ export function RequestsPage() {
                 else reload();
               }}
             >
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
           </div>
         </Block>
       ))}
       {items === null && (
-        <Alert title="Talepler yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
+        <Alert title={t("Talepler yüklenemedi")}>
+          {t("Bağlantınızı kontrol edip sayfayı yenileyin.")}
+        </Alert>
       )}
-      {items === undefined && <p className="text-sm text-foreground-muted">Yükleniyor…</p>}
+      {items === undefined && <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>}
       {items?.length === 0 && (
         <EmptyState
           illustration="inbox"
-          title="Henüz talebiniz yok"
+          title={t("Henüz talebiniz yok")}
           description={
             flows.length > 0
-              ? "Sağ üstteki listeden yeni bir talep açabilirsiniz."
-              : "Firmanız henüz bir talep türü yayınlamamış."
+              ? t("Sağ üstteki listeden yeni bir talep açabilirsiniz.")
+              : t("Firmanız henüz bir talep türü yayınlamamış.")
           }
         />
       )}
       {items && items.length > 0 && (
-        <Block title="Açtığınız talepler" icon={MODULE_ICONS.talepler}>
+        <Block title={t("Açtığınız talepler")} icon={MODULE_ICONS.talepler}>
           <Rows>
             {items.map((r) => {
               const s = requestState(r);
@@ -209,11 +219,11 @@ export function RequestsPage() {
                   <Badge tone={s.tone}>{s.label}</Badge>
                   {r.can_withdraw && (
                     <Button variant="ghost" size="sm" onClick={() => setWithdrawing(r)}>
-                      Geri çek
+                      {t("Geri çek")}
                     </Button>
                   )}
                   <Button variant="ghost" size="sm" onClick={() => setHistory(r)}>
-                    Geçmiş
+                    {t("Geçmiş")}
                   </Button>
                 </Row>
               );
@@ -256,8 +266,8 @@ export function RequestsPage() {
         <Dialog open onOpenChange={(o) => !o && setDocumentFor(undefined)}>
           <DialogContent
             icon={MODULE_ICONS.talepler}
-            title="Belge gerekiyor"
-            description="Talebiniz gönderildi. Belgeyi şimdi ya da süresi içinde ekleyin."
+            title={t("Belge gerekiyor")}
+            description={t("Talebiniz gönderildi. Belgeyi şimdi ya da süresi içinde ekleyin.")}
           >
             <AdvanceDocuments id={documentFor} />
           </DialogContent>
@@ -278,7 +288,7 @@ function WithdrawDialog({ item, onClose }: { item: MyRequest; onClose: () => voi
     const { error: e } = await supabase.rpc("withdraw_request", { p_run_id: item.id });
     setBusy(false);
     if (e) return setError(e.message);
-    toast.success("Talebiniz geri çekildi");
+    toast.success(t("Talebiniz geri çekildi"));
     onClose();
   }
 
@@ -287,18 +297,18 @@ function WithdrawDialog({ item, onClose }: { item: MyRequest; onClose: () => voi
       open
       onOpenChange={(o) => !o && onClose()}
       icon={<Undo2 />}
-      title={`“${item.flow_name}” geri çekilsin mi?`}
+      title={t("“{flow_name}” geri çekilsin mi?", { flow_name: item.flow_name })}
       points={[
-        "Onay süreci durur, bekleyen onaylar kapanır.",
-        "Onaylayıcılara talebi geri çektiğiniz bildirilir.",
-        "Geri çekilen talep yeniden açılamaz, isterseniz yeni bir talep gönderirsiniz.",
+        t("Onay süreci durur, bekleyen onaylar kapanır."),
+        t("Onaylayıcılara talebi geri çektiğiniz bildirilir."),
+        t("Geri çekilen talep yeniden açılamaz, isterseniz yeni bir talep gönderirsiniz."),
       ]}
-      confirmLabel="Talebi geri çek"
+      confirmLabel={t("Talebi geri çek")}
       busy={busy}
       onConfirm={() => void withdraw()}
     >
       {error && (
-        <Alert title="Talep geri çekilemedi" className="mt-2">
+        <Alert title={t("Talep geri çekilemedi")} className="mt-2">
           {error}
         </Alert>
       )}
@@ -342,12 +352,12 @@ function RequestDialog({
       .eq("tenant_id", panel.tenantId)
       .eq("user_id", panel.userId)
       .single();
-    if (!me) return fail("Dosya yüklenemedi. Tekrar deneyin.");
+    if (!me) return fail(t("Dosya yüklenemedi. Tekrar deneyin."));
     const path = docPath(panel.tenantId, me.id, file.type);
     const up = await supabase.storage
       .from("request-files")
       .upload(path, file, { contentType: file.type });
-    return up.error ? fail("Dosya yüklenemedi. Tekrar deneyin.") : path;
+    return up.error ? fail(t("Dosya yüklenemedi. Tekrar deneyin.")) : path;
   }
 
   async function pick(key: string, file: File | undefined) {
@@ -383,11 +393,13 @@ function RequestDialog({
     // The database names the flow node here, which means nothing to the person asking.
     if (e)
       return setError(
-        e.message.includes("onaylayıcı bulunamadı")
-          ? "Talebinizi onaylayacak kimse bulunamadı. Personel kartınıza bir yönetici atanması gerekir; İK'ya başvurun."
+        e.message.includes(t("onaylayıcı bulunamadı"))
+          ? t(
+              "Talebinizi onaylayacak kimse bulunamadı. Personel kartınıza bir yönetici atanması gerekir; İK'ya başvurun.",
+            )
           : e.message,
       );
-    toast.success("Talebiniz gönderildi");
+    toast.success(t("Talebiniz gönderildi"));
     // An emergency advance asks for a supporting document: show that right away.
     const { data: doc } = await supabase.rpc("advance_document_state", { p_run_id: runId });
     onDone(doc ? (runId as string) : undefined);
@@ -398,14 +410,14 @@ function RequestDialog({
       <DialogContent
         icon={MODULE_ICONS.talepler}
         title={flow.name}
-        description="Alanları doldurup gönderin. Talebiniz onaya gider."
+        description={t("Alanları doldurup gönderin. Talebiniz onaya gider.")}
         footer={
           <>
             <Button variant="ghost" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button onClick={send} disabled={busy}>
-              {busy ? "Gönderiliyor…" : "Gönder"}
+              {busy ? t("Gönderiliyor…") : t("Gönder")}
             </Button>
           </>
         }
@@ -413,7 +425,7 @@ function RequestDialog({
         <form onSubmit={own(send)} className="flex flex-col gap-4">
           {error && (
             <div ref={showError}>
-              <Alert title="Talep gönderilemedi">{error}</Alert>
+              <Alert title={t("Talep gönderilemedi")}>{error}</Alert>
             </div>
           )}
           <RequestFields
@@ -453,7 +465,7 @@ function ExceptionDialog({
     });
     setBusy(false);
     if (e) return setError(e.message);
-    toast.success("İstisna talebiniz onaya gönderildi");
+    toast.success(t("İstisna talebiniz onaya gönderildi"));
     onDone();
   }
 
@@ -461,22 +473,22 @@ function ExceptionDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         icon={TriangleAlert}
-        title="İstisna talebi"
-        description="Gerekçeniz onaylayıcılara gösterilir."
+        title={t("İstisna talebi")}
+        description={t("Gerekçeniz onaylayıcılara gösterilir.")}
         footer={
           <>
             <Button variant="ghost" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button onClick={send} disabled={busy}>
-              {busy ? "Gönderiliyor…" : "Gönder"}
+              {busy ? t("Gönderiliyor…") : t("Gönder")}
             </Button>
           </>
         }
       >
         <form onSubmit={own(send)} className="flex flex-col gap-4">
-          {error && <Alert title="Gönderilemedi">{error}</Alert>}
-          <Field label="Gerekçe">
+          {error && <Alert title={t("Gönderilemedi")}>{error}</Alert>}
+          <Field label={t("Gerekçe")}>
             {(p) => (
               <Textarea
                 {...p}

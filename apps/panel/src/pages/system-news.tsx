@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { Button, Popover, PopoverContent, PopoverTrigger, toast } from "@motivera/ui";
 import { Flag } from "@motivera/ui/icons";
 import { type News, NewsItem, NewsStrip } from "@motivera/ui/system-news";
@@ -44,7 +45,7 @@ export function useSystemNews(panel: PanelState, enabled: boolean) {
     const { error } = await supabase.rpc("read_system_news", { p_tenant_id: tenantId, p_ids: ids });
     if (error) {
       mark(false);
-      toast.error("Duyuru okundu sayılamadı, yeniden deneyin.");
+      toast.error(t("Duyuru okundu sayılamadı, yeniden deneyin."));
     }
   }
   function show(next: boolean) {
@@ -69,7 +70,7 @@ export function SystemNewsButton({ state }: { state: SystemNews }) {
         <Button
           variant="secondary"
           size="icon"
-          aria-label={unread ? `Yenilikler, ${unread} okunmamış` : "Yenilikler"}
+          aria-label={unread ? t("Yenilikler, {unread} okunmamış", { unread }) : t("Yenilikler")}
           className="relative rounded-full"
         >
           <Flag />
@@ -82,18 +83,18 @@ export function SystemNewsButton({ state }: { state: SystemNews }) {
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        aria-label="Yenilikler"
+        aria-label={t("Yenilikler")}
         className="w-[min(26rem,calc(100vw-2rem))] p-0"
       >
         <div className="border-b border-border px-4 py-3">
-          <h2 className="font-heading text-sm font-semibold">Yenilikler</h2>
+          <h2 className="font-heading text-sm font-semibold">{t("Yenilikler")}</h2>
           <p className="text-[0.8125rem] text-foreground-muted">
-            Motivera'daki yeni özellikler, değişiklikler ve bakım haberleri
+            {t("Motivera'daki yeni özellikler, değişiklikler ve bakım haberleri")}
           </p>
         </div>
         <ul
           tabIndex={0}
-          aria-label="Duyurular"
+          aria-label={t("Duyurular")}
           className="max-h-[min(32rem,65vh)] divide-y divide-border overflow-y-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
         >
           {news.map((n) => (
@@ -118,10 +119,10 @@ export function SystemNewsStrip({ state }: { state: SystemNews }) {
         actions={
           <>
             <Button size="sm" variant="ghost" onClick={() => void state.read([n.id])}>
-              Kapat
+              {t("Kapat")}
             </Button>
             <Button size="sm" variant="secondary" onClick={() => state.show(true)}>
-              Tamamını oku
+              {t("Tamamını oku")}
             </Button>
           </>
         }

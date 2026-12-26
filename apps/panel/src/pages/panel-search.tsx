@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import { GlobalSearch, type GlobalSearchItem, useSearchRecords } from "@motivera/ui";
 import { SupportContext } from "@motivera/ui/support";
 import { Headphones, Megaphone, Zap } from "@motivera/ui/icons";
@@ -28,7 +29,7 @@ async function loadEmployees(panel: PanelState): Promise<GlobalSearchItem[]> {
     for (const e of data)
       out.push({
         key: `employee-${e.id}`,
-        group: "Personel",
+        group: t("Personel"),
         label: `${e.first_name} ${e.last_name}`,
         detail: [e.employee_no, e.title].filter(Boolean).join(", "),
         icon: <MODULE_ICONS.personel />,
@@ -48,14 +49,14 @@ async function loadFlows(panel: PanelState): Promise<GlobalSearchItem[]> {
   if (error) throw error;
   return data.map((f) => ({
     key: `flow-${f.id}`,
-    group: "Akışlar",
+    group: t("Akışlar"),
     label: f.name as string,
     icon: <Zap />,
     to: `/${panel.slug}/akislar/${f.id}`,
   }));
 }
 
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long" });
 
 async function rows<T>(fn: string, panel: PanelState): Promise<T[]> {
   const { data, error } = await supabase.rpc(fn, { p_tenant_id: panel.tenantId });
@@ -66,7 +67,7 @@ async function rows<T>(fn: string, panel: PanelState): Promise<T[]> {
 async function loadRequests(panel: PanelState): Promise<GlobalSearchItem[]> {
   return (await rows<MyRequest>("my_requests", panel)).map((r) => ({
     key: `request-${r.id}`,
-    group: "Taleplerim",
+    group: t("Taleplerim"),
     label: r.flow_name,
     detail: `${dateFmt.format(new Date(r.started_at))}, ${requestState(r).label}`,
     icon: <MODULE_ICONS.talepler />,
@@ -81,11 +82,11 @@ async function loadAssets(panel: PanelState, manage: boolean): Promise<GlobalSea
     manage ? rows<Asset & { id: string; holder_name: string | null }>("list_assets", panel) : [],
   ]);
   return [
-    ...mine.map((a) => ({ ...a, id: a.asset_id, holder: "Sizde" })),
+    ...mine.map((a) => ({ ...a, id: a.asset_id, holder: t("Sizde") })),
     ...all.map((a) => ({ ...a, holder: a.holder_name })),
   ].map((a) => ({
     key: `asset-${a.id}`,
-    group: "Zimmet",
+    group: t("Zimmet"),
     label: a.name,
     detail: [a.tag, a.holder].filter(Boolean).join(", "),
     keywords: [a.serial_no, a.category].filter(Boolean).join(" "),
@@ -102,9 +103,9 @@ async function loadDocuments(panel: PanelState, manage: boolean): Promise<Global
   ]);
   return lists.flat().map((d) => ({
     key: `document-${d.id}`,
-    group: "Evrak",
+    group: t("Evrak"),
     label: d.title,
-    detail: [d.category, d.status === "archived" && "arşivde"].filter(Boolean).join(", "),
+    detail: [d.category, d.status === "archived" && t("arşivde")].filter(Boolean).join(", "),
     icon: <MODULE_ICONS.evrak />,
     to: recordLink(`/${panel.slug}/evrak`, d.id),
   }));
@@ -118,7 +119,7 @@ async function loadAnnouncements(panel: PanelState, manage: boolean): Promise<Gl
   ]);
   return lists.flat().map((a) => ({
     key: `announcement-${a.id}`,
-    group: "Duyurular",
+    group: t("Duyurular"),
     label: a.title,
     detail: [
       a.published_at && dateFmt.format(new Date(a.published_at)),
@@ -154,13 +155,13 @@ export function PanelSearch({ panel, pages }: { panel: PanelState; pages: Global
     () => [
       ...pages,
       ...records,
-      ...(tickets ?? []).map((t): GlobalSearchItem => ({
-        key: `ticket-${t.id}`,
-        group: "Destek kayıtları",
-        label: t.subject,
-        detail: `#${t.number}`,
+      ...(tickets ?? []).map((ticket): GlobalSearchItem => ({
+        key: `ticket-${ticket.id}`,
+        group: t("Destek kayıtları"),
+        label: ticket.subject,
+        detail: `#${ticket.number}`,
         icon: <Headphones />,
-        to: `/${panel.slug}/destek/${t.id}`,
+        to: `/${panel.slug}/destek/${ticket.id}`,
       })),
     ],
     [pages, records, tickets, panel.slug],
@@ -172,10 +173,10 @@ export function PanelSearch({ panel, pages }: { panel: PanelState; pages: Global
       suggestions={pages.slice(0, 6)}
       placeholder={
         supportMode || panel.locked
-          ? "Sayfa ara"
+          ? t("Sayfa ara")
           : panel.permissions.has("employees.view")
-            ? "Kişi, sayfa veya kayıt ara"
-            : "Sayfa veya kayıt ara"
+            ? t("Kişi, sayfa veya kayıt ara")
+            : t("Sayfa veya kayıt ara")
       }
       onPick={(to) => navigate(to)}
     />

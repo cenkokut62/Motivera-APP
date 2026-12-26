@@ -1,8 +1,9 @@
+import { t } from "@motivera/ui/i18n";
 /** A readable name for a sign-in from its User-Agent. The mobile app sends its HTTP library's, not a device model. */
 export function deviceName(ua: string | null): { name: string; phone: boolean } {
   const s = ua ?? "";
-  if (/^okhttp\//.test(s)) return { name: "Motivera mobil, Android", phone: true };
-  if (/CFNetwork/.test(s)) return { name: "Motivera mobil, iPhone", phone: true };
+  if (/^okhttp\//.test(s)) return { name: t("Motivera mobil, Android"), phone: true };
+  if (/CFNetwork/.test(s)) return { name: t("Motivera mobil, iPhone"), phone: true };
   const os = /iPhone/.test(s)
     ? "iPhone"
     : /iPad/.test(s)
@@ -28,7 +29,7 @@ export function deviceName(ua: string | null): { name: string; phone: boolean } 
             ? "Safari"
             : null;
   return {
-    name: [browser, os].filter(Boolean).join(", ") || "Bilinmeyen cihaz",
+    name: [browser, os].filter(Boolean).join(", ") || t("Bilinmeyen cihaz"),
     phone: /iPhone|Android.*Mobile/.test(s),
   };
 }

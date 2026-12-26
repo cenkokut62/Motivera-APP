@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 export type NotificationKind =
   | "approval_requested"
   | "approval_reminder"
@@ -44,17 +45,17 @@ export type NotificationKind =
   | "task_reminder";
 
 const CELEBRATION_TEXT: Record<string, string> = {
-  birthday: "Bugün doğum günü olan çalışma arkadaşlarınız var",
-  hire: "Aramıza yeni katılan çalışma arkadaşlarınız var",
-  anniversary: "Bugün çalışma yıl dönümü olan arkadaşlarınız var",
+  birthday: t("Bugün doğum günü olan çalışma arkadaşlarınız var"),
+  hire: t("Aramıza yeni katılan çalışma arkadaşlarınız var"),
+  anniversary: t("Bugün çalışma yıl dönümü olan arkadaşlarınız var"),
 };
 
 /** The fixed messages a colleague can choose (private.congratulate). */
 const CONGRATULATION_TEXT: Record<string, string> = {
-  happy_birthday: "İyi ki doğdun",
-  congrats: "Tebrikler",
-  welcome: "Aramıza hoş geldin",
-  best_wishes: "En iyi dileklerimle",
+  happy_birthday: t("İyi ki doğdun"),
+  congrats: t("Tebrikler"),
+  welcome: t("Aramıza hoş geldin"),
+  best_wishes: t("En iyi dileklerimle"),
 };
 
 export interface Notification {
@@ -90,7 +91,10 @@ export interface Notification {
 }
 
 /** "Avans" → "Avans talebiniz", "Avans talebi" → "Avans talebiniz" (the mobile app words it the same way). */
-const yours = (flow: string) => (/talebi$/i.test(flow) ? `${flow}niz` : `${flow} talebiniz`);
+const yours = (flow: string) =>
+  dateLocale().startsWith("tr") && /talebi$/i.test(flow)
+    ? `${flow}niz`
+    : t("{flow} talebiniz", { flow });
 
 /** Title and the panel path a notification opens (doc §12); wording lives here, not in the database. */
 export function describe(n: Pick<Notification, "kind" | "data">): {
@@ -98,167 +102,234 @@ export function describe(n: Pick<Notification, "kind" | "data">): {
   text?: string;
   to: string;
 } {
-  const flow = n.data.flow_name ?? "Talep";
+  const flow = n.data.flow_name ?? t("Talep");
   const who = n.data.subject_name ? ` · ${n.data.subject_name}` : "";
   switch (n.kind) {
     case "approval_requested":
-      return { title: `Onayınızı bekliyor: ${flow}${who}`, to: "onaylar" };
+      return { title: t("Onayınızı bekliyor: {flow}{who}", { flow, who }), to: "onaylar" };
     case "approval_reminder":
-      return { title: `Hatırlatma, süresi doluyor: ${flow}${who}`, to: "onaylar" };
+      return { title: t("Hatırlatma, süresi doluyor: {flow}{who}", { flow, who }), to: "onaylar" };
     case "approval_escalated":
-      return { title: `Süresi doldu, üst onaylayıcıya geçti: ${flow}${who}`, to: "" };
-    case "approval_decided":
       return {
-        title: `${yours(flow)} ${n.data.decision === "approved" ? "onaylandı" : "reddedildi"}${n.data.auto ? " (süre dolduğu için otomatik)" : ""}`,
+        title: t("Süresi doldu, üst onaylayıcıya geçti: {flow}{who}", { flow, who }),
         to: "",
       };
+    case "approval_decided": {
+      const request = yours(flow);
+      const decided =
+        n.data.decision === "approved"
+          ? t("{request} onaylandı", { request })
+          : t("{request} reddedildi", { request });
+      return {
+        title: `${decided}${n.data.auto ? t(" (süre dolduğu için otomatik)") : ""}`,
+        to: "",
+      };
+    }
     case "exception_offered":
       return {
-        title: `${yours(flow)} şartlara uymuyor. İstisna isteyebilir ya da vazgeçebilirsiniz`,
+        title: t("{request} şartlara uymuyor. İstisna isteyebilir ya da vazgeçebilirsiniz", {
+          request: yours(flow),
+        }),
         to: "talepler",
       };
     case "rules_rejected":
       return {
         title: n.data.expired
-          ? `${yours(flow)}, istisna kararı verilmediği için reddedildi`
-          : `${yours(flow)} şartları sağlamadığı için reddedildi`,
+          ? t("{request}, istisna kararı verilmediği için reddedildi", { request: yours(flow) })
+          : t("{request} şartları sağlamadığı için reddedildi", { request: yours(flow) }),
         to: "talepler",
       };
     case "announcement":
-      return { title: `Yeni duyuru: ${n.data.title ?? ""}`, to: "duyurular" };
+      return { title: t("Yeni duyuru: {title}", { title: n.data.title ?? "" }), to: "duyurular" };
     case "document_expiring":
       return {
-        title: `${n.data.expired ? "Evrakın süresi doldu" : "Evrakın süresi dolmak üzere"}: ${n.data.title ?? ""}`,
+        title: `${n.data.expired ? t("Evrakın süresi doldu") : t("Evrakın süresi dolmak üzere")}: ${n.data.title ?? ""}`,
         to: "evrak",
       };
     case "document_reminder":
-      return { title: `Evrak hatırlatması: ${n.data.title ?? ""}`, to: "evrak" };
+      return {
+        title: t("Evrak hatırlatması: {title}", { title: n.data.title ?? "" }),
+        to: "evrak",
+      };
     case "checklist_task":
-      return { title: `Size yeni görev atandı: ${n.data.title ?? ""}`, to: "surecler" };
+      return {
+        title: t("Size yeni görev atandı: {title}", { title: n.data.title ?? "" }),
+        to: "surecler",
+      };
     case "checklist_overdue":
-      return { title: `Geciken görevleriniz var: ${n.data.title ?? ""}`, to: "surecler" };
+      return {
+        title: t("Geciken görevleriniz var: {title}", { title: n.data.title ?? "" }),
+        to: "surecler",
+      };
     case "checklist_comment":
       return {
-        title: "Bir süreç görevine yorum yazıldı",
+        title: t("Bir süreç görevine yorum yazıldı"),
         to: `surecler?gorev=${n.data.task_id ?? ""}&liste=${n.data.run_id ?? ""}`,
       };
     case "report_ready":
       return {
-        title: `Raporunuz hazır: ${n.data.title ?? ""}`,
+        title: t("Raporunuz hazır: {title}", { title: n.data.title ?? "" }),
         to: `raporlar?kayit=${n.data.report_id ?? ""}`,
       };
     case "document_ack":
-      return { title: `Okumanız gereken evrak: ${n.data.title ?? ""}`, to: "evrak" };
+      return {
+        title: t("Okumanız gereken evrak: {title}", { title: n.data.title ?? "" }),
+        to: "evrak",
+      };
     case "policy_published":
-      return { title: `Yönetmelik yayınlandı: ${n.data.title ?? ""}`, to: "yonetmelikler" };
+      return {
+        title: t("Yönetmelik yayınlandı: {title}", { title: n.data.title ?? "" }),
+        to: "yonetmelikler",
+      };
     case "advance_reminder":
       return n.data.team
-        ? { title: `${n.data.subject_name}: seyahat avansı kapatılmadı`, to: "" }
-        : { title: "Seyahat avansınızı masraf talebiyle kapatın", to: "talepler" };
+        ? {
+            title: t("{name}: seyahat avansı kapatılmadı", { name: n.data.subject_name ?? "" }),
+            to: "",
+          }
+        : { title: t("Seyahat avansınızı masraf talebiyle kapatın"), to: "talepler" };
     case "advance_document":
       return n.data.team
-        ? { title: `${n.data.subject_name}: avans belgesi gecikti`, to: "" }
-        : { title: "Avans belgenizi yükleyin ya da yetkiliye gösterin", to: "talepler" };
+        ? {
+            title: t("{name}: avans belgesi gecikti", { name: n.data.subject_name ?? "" }),
+            to: "",
+          }
+        : { title: t("Avans belgenizi yükleyin ya da yetkiliye gösterin"), to: "talepler" };
     case "advance_payment":
       return {
         title: n.data.late
-          ? `${n.data.subject_name}: avans ödemesinin günü geçti`
-          : `${n.data.subject_name}: ödenecek avans var`,
+          ? t("{name}: avans ödemesinin günü geçti", { name: n.data.subject_name ?? "" })
+          : t("{name}: ödenecek avans var", { name: n.data.subject_name ?? "" }),
         to: "avanslar",
       };
     case "training_expiring": {
-      const what = `${n.data.title}: sertifika süresi ${n.data.expired ? "doldu" : "doluyor"}`;
+      const what = n.data.expired
+        ? t("{title}: sertifika süresi doldu", { title: n.data.title ?? "" })
+        : t("{title}: sertifika süresi doluyor", { title: n.data.title ?? "" });
       return n.data.own
         ? { title: what, to: "" }
         : { title: `${n.data.subject_name}, ${what}`, to: "egitimler" };
     }
     case "performance_stage":
       return {
-        title: `${n.data.title}: ${n.data.stage === "shared" ? "sonuçlar paylaşıldı" : "değerlendirme başladı"}`,
+        title: `${n.data.title}: ${n.data.stage === "shared" ? t("sonuçlar paylaşıldı") : t("değerlendirme başladı")}`,
         to: "performans",
       };
     case "survey_open":
-      return { title: `Anket açıldı: ${n.data.title}`, to: "anketler" };
+      return { title: t("Anket açıldı: {title}", { title: n.data.title ?? "" }), to: "anketler" };
     case "quota_over":
       return {
-        title: `Paket sınırı aşıldı: ${n.data.items}`,
+        title: t("Paket sınırı aşıldı: {items}", { items: n.data.items ?? "" }),
         to: "abonelik",
       };
     case "chat_mention":
-      return { title: `${n.data.from} sizden bahsetti`, to: "sohbet" };
+      return { title: t("{name} sizden bahsetti", { name: n.data.from ?? "" }), to: "sohbet" };
     case "advance_converted":
       return n.data.team
-        ? { title: `${n.data.subject_name}: seyahat avansı maaş avansına dönüştü`, to: "" }
-        : { title: "Seyahat avansınızın kalanı maaş avansına dönüştü", to: "" };
+        ? {
+            title: t("{name}: seyahat avansı maaş avansına dönüştü", {
+              name: n.data.subject_name ?? "",
+            }),
+            to: "",
+          }
+        : { title: t("Seyahat avansınızın kalanı maaş avansına dönüştü"), to: "" };
     case "iban_requested":
-      return { title: `${n.data.subject_name}: IBAN değişikliği onay bekliyor`, to: "onaylar" };
+      return {
+        title: t("{name}: IBAN değişikliği onay bekliyor", { name: n.data.subject_name ?? "" }),
+        to: "onaylar",
+      };
     case "iban_decided":
       return {
-        title: n.data.approved ? "IBAN değişikliğiniz onaylandı" : "IBAN talebiniz reddedildi",
+        title: n.data.approved
+          ? t("IBAN değişikliğiniz onaylandı")
+          : t("IBAN talebiniz reddedildi"),
         to: "profil",
       };
     case "advance_paid":
-      return { title: "Avansınız ödendi olarak işaretlendi", to: "" };
+      return { title: t("Avansınız ödendi olarak işaretlendi"), to: "" };
     case "asset_assigned":
-      return { title: `Size zimmet verildi: ${n.data.title ?? ""}`, to: "zimmet" };
+      return {
+        title: t("Size zimmet verildi: {title}", { title: n.data.title ?? "" }),
+        to: "zimmet",
+      };
     case "announcement_reminder":
-      return { title: `Duyuru hatırlatması: ${n.data.title ?? ""}`, to: "duyurular" };
+      return {
+        title: t("Duyuru hatırlatması: {title}", { title: n.data.title ?? "" }),
+        to: "duyurular",
+      };
     case "celebration":
       return {
-        title: CELEBRATION_TEXT[n.data.celebration ?? ""] ?? "Bugün kutlama var",
+        title: CELEBRATION_TEXT[n.data.celebration ?? ""] ?? t("Bugün kutlama var"),
         to: "duyurular",
       };
     case "support_session":
-      return { title: "Motivera destek ekibi panelinize girdi", to: "destek-erisimi" };
+      return { title: t("Motivera destek ekibi panelinize girdi"), to: "destek-erisimi" };
     case "test":
-      return { title: "Deneme bildirimi: bildirimler çalışıyor", to: "" };
+      return { title: t("Deneme bildirimi: bildirimler çalışıyor"), to: "" };
     case "task_assigned":
-      return { title: `Sizden bir işlem bekleniyor: ${n.data.title ?? ""}`, to: "onaylar" };
+      return {
+        title: t("Sizden bir işlem bekleniyor: {title}", { title: n.data.title ?? "" }),
+        to: "onaylar",
+      };
     case "task_reminder":
-      return { title: `Hatırlatma: ${n.data.title ?? ""} sizi bekliyor`, to: "onaylar" };
+      return {
+        title: t("Hatırlatma: {title} sizi bekliyor", { title: n.data.title ?? "" }),
+        to: "onaylar",
+      };
     case "flow_message":
       if (!n.data.flow_name)
-        return { title: n.data.heading ?? "Yeni mesaj", text: n.data.text, to: "" };
+        return { title: n.data.heading ?? t("Yeni mesaj"), text: n.data.text, to: "" };
       return {
-        title: `${n.data.heading ?? "Yeni mesaj"} (${flow}${n.data.own ? "" : who})`,
+        title: `${n.data.heading ?? t("Yeni mesaj")} (${flow}${n.data.own ? "" : who})`,
         text: n.data.text,
         to: n.data.own ? "talepler" : "",
       };
     case "request_completed":
-      return { title: `${yours(flow)} tamamlandı`, to: "talepler" };
+      return { title: t("{request} tamamlandı", { request: yours(flow) }), to: "talepler" };
     case "request_withdrawn":
-      return { title: `Talep geri çekildi: ${flow}${who}`, to: "onaylar" };
+      return { title: t("Talep geri çekildi: {flow}{who}", { flow, who }), to: "onaylar" };
     case "congratulation":
       return {
-        title: `${n.data.subject_name ?? "Bir çalışma arkadaşınız"} sizi kutladı`,
+        title: t("{name} sizi kutladı", {
+          name: n.data.subject_name ?? t("Bir çalışma arkadaşınız"),
+        }),
         text: CONGRATULATION_TEXT[n.data.message ?? ""],
         to: "",
       };
     case "account_deletion":
       return {
-        title: `Hesabını siliyor: ${n.data.subject_name ?? "Bir çalışan"}`,
-        text: `Giriş hesabı ${n.data.delete_after ? new Date(n.data.delete_after).toLocaleDateString("tr-TR", { day: "numeric", month: "long" }) + " tarihinde" : "7 gün içinde"} silinecek. Personel kartı ve talepleri sizde kalır.`,
+        title: t("Hesabını siliyor: {name}", { name: n.data.subject_name ?? t("Bir çalışan") }),
+        text: n.data.delete_after
+          ? t("Giriş hesabı {date} tarihinde silinecek. Personel kartı ve talepleri sizde kalır.", {
+              date: new Date(n.data.delete_after).toLocaleDateString(dateLocale(), {
+                day: "numeric",
+                month: "long",
+              }),
+            })
+          : t("Giriş hesabı 7 gün içinde silinecek. Personel kartı ve talepleri sizde kalır."),
         to: `personel/${n.data.subject_id ?? ""}`,
       };
     case "owner_offer":
       return {
-        title: "Firma sahipliği size devredilmek isteniyor",
-        text: "Kabul etmek ya da reddetmek için Firma profili sayfasını açın.",
+        title: t("Firma sahipliği size devredilmek isteniyor"),
+        text: t("Kabul etmek ya da reddetmek için Firma profili sayfasını açın."),
         to: "firma",
       };
     case "owner_declined":
-      return { title: "Sahiplik devri kabul edilmedi, firmanın sahibi sizsiniz", to: "firma" };
+      return { title: t("Sahiplik devri kabul edilmedi, firmanın sahibi sizsiniz"), to: "firma" };
     case "owner_changed":
       return {
         title: n.data.own
-          ? "Artık firmanın sahibi sizsiniz"
-          : `Firma sahipliği devredildi: ${n.data.subject_name ?? "yeni sahip"}`,
+          ? t("Artık firmanın sahibi sizsiniz")
+          : t("Firma sahipliği devredildi: {subject_name}", {
+              subject_name: n.data.subject_name ?? t("yeni sahip"),
+            }),
         to: "firma",
       };
     case "flow_failed":
-      return { title: `Akış durdu: ${flow}. Kontrol etmeniz gerekiyor`, to: "" };
+      return { title: t("Akış durdu: {flow}. Kontrol etmeniz gerekiyor", { flow }), to: "" };
     default:
       // A kind added on the server after this page was opened.
-      return { title: `Yeni bildirim: ${flow}`, to: "" };
+      return { title: t("Yeni bildirim: {flow}", { flow }), to: "" };
   }
 }
