@@ -72,8 +72,8 @@ type Item =
   | { key: string; kind: "iban"; name: string; title: string; iban: IbanWaiting };
 
 /** Hours left to decide; negative is late. */
-const hoursLeft = (due: string | undefined) =>
-  due === undefined ? undefined : (Date.parse(due) - Date.now()) / 3_600_000;
+const hoursLeft = (due: string | null | undefined) =>
+  !due ? undefined : (Date.parse(due) - Date.now()) / 3_600_000;
 
 function dueText(hours: number): string {
   if (hours < 0) return t("Süresi geçti");
@@ -81,7 +81,7 @@ function dueText(hours: number): string {
   return t("{n} gün kaldı", { n: Math.round(hours / 24) });
 }
 
-function Due({ at }: { at: string | undefined }) {
+function Due({ at }: { at: string | null | undefined }) {
   const hours = hoursLeft(at);
   if (hours === undefined) return null;
   return (
@@ -231,7 +231,7 @@ export function ApprovalsPage() {
         <Decisions />
       ) : !loaded ? (
         <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
-      ) : all.length === 0 ? (
+      ) : all.length === 0 && approvals && tasks ? (
         <EmptyState
           illustration="inbox"
           title={t("Bekleyen onay yok")}
@@ -398,6 +398,10 @@ export function ApprovalsPage() {
           approve={deciding.approve}
           onClose={() => setDeciding(undefined)}
           onDone={() => {
+            const done = new Set(deciding.items.map((i) => `a:${i.id}`));
+            const at = shown.findIndex((i) => i.key === picked);
+            const rest = shown.filter((i) => !done.has(i.key));
+            if (picked && done.has(picked)) setPicked(rest[Math.min(at, rest.length - 1)]?.key);
             setMarked((m) => m.filter((id) => !deciding.items.some((i) => i.id === id)));
             setDeciding(undefined);
             setOpen(false);
@@ -426,7 +430,7 @@ function ApprovalDetail({
   const detail = request?.detail;
   const decider = detail?.decider;
   const name = approval.subject_name ?? t("Kişi belirtilmemiş");
-  const steps = request ? pathSteps(request.events, detail?.upcoming) : [];
+  const steps = request ? pathSteps(request.events, detail?.approvals, detail?.upcoming) : [];
   const previous = decider?.previous ?? [];
 
   return (
@@ -461,7 +465,7 @@ function ApprovalDetail({
                   [t("Gönderildi"), dateTime.format(new Date(approval.requested_at))],
                   ...Object.entries(approval.input ?? {}).map(([k, v]): [string, string] => [
                     labelOf(detail, k),
-                    textOf(v),
+                    textOf(v, k, detail),
                   ]),
                 ],
                 steps,
@@ -523,24 +527,38 @@ function ApprovalDetail({
       ) : previous.length === 0 ? (
         <p className="text-sm text-foreground-muted">{t("Bu türde daha önce talebi yok.")}</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-border border-t border-border">
-          {previous.map((p, i) => {
-            const state = requestState(p);
-            return (
-              <li key={i} className="flex items-center justify-between gap-3 py-3 text-sm">
-                <span className="flex min-w-0 flex-col">
-                  <span className="font-medium">{dayOnly.format(new Date(p.started_at))}</span>
-                  <span className="truncate text-foreground-muted">
-                    {Object.values(p.input ?? {})
-                      .map(textOf)
-                      .join(" · ")}
+        <>
+          <dl className="flex flex-wrap gap-x-10 gap-y-3">
+            {[
+              [previous.length, t("son talep")],
+              [previous.filter((p) => p.outcome === "approved").length, t("onaylanan")],
+              [previous.filter((p) => p.outcome === "rejected").length, t("reddedilen")],
+            ].map(([n, label]) => (
+              <div key={label} className="flex flex-col-reverse">
+                <dt className="text-[0.8125rem] text-foreground-muted">{label}</dt>
+                <dd className="font-heading text-3xl font-semibold tabular-nums">{n}</dd>
+              </div>
+            ))}
+          </dl>
+          <ul className="flex flex-col divide-y divide-border border-t border-border">
+            {previous.map((p, i) => {
+              const state = requestState(p);
+              return (
+                <li key={i} className="flex items-center justify-between gap-3 py-3 text-sm">
+                  <span className="flex min-w-0 flex-col">
+                    <span className="font-medium">{dayOnly.format(new Date(p.started_at))}</span>
+                    <span className="truncate text-foreground-muted">
+                      {Object.entries(p.input ?? {})
+                        .map(([k, v]) => textOf(v, k, detail))
+                        .join(" · ")}
+                    </span>
                   </span>
-                </span>
-                <Badge tone={state.tone}>{state.label}</Badge>
-              </li>
-            );
-          })}
-        </ul>
+                  <Badge tone={state.tone}>{state.label}</Badge>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
     </>
   );
@@ -581,7 +599,7 @@ function Decisions() {
         [t("Tarih"), dateTime.format(new Date(d.decided_at))],
         ...Object.entries(detail?.input ?? {}).map(([k, v]): [string, string] => [
           labelOf(detail, k),
-          textOf(v),
+          textOf(v, k, detail),
         ]),
       ],
       [],
@@ -643,17 +661,19 @@ function DecideDialog({
   const [comment, setComment] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
-  const single = items.length === 1 ? items[0] : undefined;
+  // What is still to be decided: after a partial failure only the failed ones are sent again.
+  const [left, setLeft] = useState(items);
+  const single = left.length === 1 ? left[0] : undefined;
   const who = (a: Approval) => `${a.flow_name}${a.subject_name ? ` · ${a.subject_name}` : ""}`;
 
   async function save() {
     if (comment.length > 500) return setError(t("Açıklama en fazla 500 karakter olabilir"));
     setBusy(true);
     let done = 0;
-    let gone = 0;
+    const gone: Approval[] = [];
     const failed: Approval[] = [];
     // One by one, so that a refusal names the request it belongs to.
-    for (const item of items) {
+    for (const item of left) {
       const { error: e } = await supabase.rpc("decide_approval", {
         p_approval_id: item.id,
         p_approve: approve,
@@ -661,13 +681,15 @@ function DecideDialog({
       });
       // 22023: already decided or the request moved on.
       if (!e) done += 1;
-      else if (e.code === "22023") gone += 1;
+      else if (e.code === "22023") gone.push(item);
       else failed.push(item);
     }
     setBusy(false);
     waitingChanged();
-    if (gone > 0) toast.error(t("Bu iş artık onay beklemiyor"));
+    if (gone.length > 0)
+      toast.error(t("Bu iş artık onay beklemiyor"), { description: gone.map(who).join(", ") });
     if (failed.length > 0) {
+      setLeft(failed);
       setError(
         single
           ? t("Karar kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.")
@@ -683,14 +705,14 @@ function DecideDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
+    <Dialog open onOpenChange={(o) => !o && !busy && onClose()}>
       <DialogContent
         icon={approve ? Check : X}
         title={approve ? t("Onaylıyor musunuz?") : t("Reddediyor musunuz?")}
-        description={items.map(who).join(", ")}
+        description={left.map(who).join(", ")}
         footer={
           <>
-            <Button variant="secondary" onClick={onClose}>
+            <Button variant="secondary" disabled={busy} onClick={onClose}>
               {t("Vazgeç")}
             </Button>
             <Button
@@ -707,6 +729,21 @@ function DecideDialog({
         {single && <AdvanceDocuments id={single.id} />}
         <form id="decide-form" noValidate onSubmit={own(save)} className="flex flex-col gap-4">
           {error && <Alert tone="danger">{error}</Alert>}
+          <div className="flex flex-wrap gap-2">
+            {[t("Uygundur."), t("Tarih değişirse tekrar bakalım."), t("Belge eksik.")].map(
+              (note) => (
+                <Button
+                  key={note}
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setComment(note)}
+                >
+                  {note}
+                </Button>
+              ),
+            )}
+          </div>
           <Field label={t("Açıklama (isteğe bağlı)")}>
             {(p) => (
               <Textarea

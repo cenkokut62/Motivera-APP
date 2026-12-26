@@ -58,7 +58,11 @@ begin
       'department', d.name,
       -- Earlier requests of the same kind only: an approver of leave learns nothing about advances.
       'previous', coalesce((select jsonb_agg(to_jsonb(x)) from (
-        select o.started_at, o.status, o.outcome, o.context -> 'input' as input
+        -- Dates and amounts only: earlier reasons, files and names are not this approver's to read.
+        select o.started_at, o.status, o.outcome, coalesce((
+          select jsonb_object_agg(f.value ->> 'key', o.context -> 'input' -> (f.value ->> 'key'))
+          from jsonb_array_elements(coalesce(ov.definition -> 'form' -> 'fields', '[]')) f
+          where f.value ->> 'type' in ('date_range', 'money') and o.context -> 'input' ? (f.value ->> 'key')), '{}') as input
         from public.flow_runs o
         join public.flow_versions ov on ov.id = o.flow_version_id and ov.flow_id = v_flow
         where o.tenant_id = v_run.tenant_id and o.subject_employee_id = s.id and o.id <> v_run.id
@@ -97,6 +101,19 @@ begin
       cross join lateral jsonb_array_elements(coalesce(v_def -> 'nodes' -> st.node_id -> 'checks', '[]')) c
       where st.run_id = v_run.id and st.node_type = 'rules'), '[]'),
     'upcoming', v_upcoming,
+    -- Cancelled ones are left out: with "one of them is enough" the others no longer decide.
+    'approvals', coalesce((
+      select jsonb_agg(jsonb_build_object('name', btrim(e.first_name || ' ' || e.last_name),
+        'status', a.status, 'auto', a.auto) order by a.created_at, a.level, e.first_name)
+      from public.flow_approvals a join public.employees e on e.id = a.approver_employee_id
+      where a.run_id = v_run.id and a.status <> 'cancelled'), '[]'),
+    -- Names behind the form's "person" fields.
+    'people', coalesce((
+      select jsonb_object_agg(e.id, btrim(e.first_name || ' ' || e.last_name))
+      from jsonb_array_elements(coalesce(v_def -> 'form' -> 'fields', '[]')) f
+      join public.employees e on e.tenant_id = v_run.tenant_id
+        and e.id::text = v_run.context -> 'input' ->> (f.value ->> 'key')
+      where f.value ->> 'type' = 'person'), '{}'),
     'decider', v_decider);
 end
 $$;

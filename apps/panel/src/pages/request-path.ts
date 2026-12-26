@@ -10,10 +10,22 @@ const isRange = (v: unknown): v is { from: string; to: string } =>
   !!v && typeof v === "object" && "from" in v && "to" in v;
 export const trDay = (iso: string) => iso.split("-").reverse().join(".");
 
+/** What a stored value needs to be read: its field's type and the names behind person ids. */
+export interface ValueContext {
+  fields?: { key: string; type: string }[];
+  people?: Record<string, string>;
+}
+
+const lira = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" });
+
 /** A form value as plain words, for lists and printed files. */
-export function textOf(v: unknown): string {
+export function textOf(v: unknown, key?: string, context?: ValueContext): string {
   if (v === true) return t("Onaylandı");
   if (v === null || v === undefined || v === "") return "—";
+  const type = context?.fields?.find((f) => f.key === key)?.type;
+  if (type === "money" && typeof v === "number") return lira.format(v);
+  if (type === "person" && typeof v === "string") return context?.people?.[v] ?? "—";
+  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) return trDay(v);
   if (isFilePath(v)) return t("Ekli dosya");
   if (isExpense(v))
     return v.items
@@ -45,49 +57,47 @@ const KIND_LABELS: Record<string, string> = {
   person: t("Belirli bir kişi"),
 };
 
+export interface PathApproval {
+  name: string;
+  status: string;
+  auto: boolean;
+}
+
+const decided = (a: PathApproval) => {
+  if (a.status === "pending") return t("Karar bekliyor");
+  if (a.status === "escalated") return t("Süresi doldu, üste geçti");
+  return a.status === "approved" ? t("Onayladı") : t("Reddetti");
+};
+
 /** The approval path: who sent it, who decided or is deciding, and the steps still ahead. */
-export function pathSteps(events: TimelineEvent[], upcoming: { kind: string }[][] = []): Step[] {
+export function pathSteps(
+  events: TimelineEvent[],
+  approvals: PathApproval[] = [],
+  upcoming: { kind: string }[][] = [],
+): Step[] {
+  const started = events.find((e) => e.kind === "started");
   const over = events.some((e) => e.kind === "finished");
-  const used = new Set<TimelineEvent>();
-  const steps: Step[] = [];
-  for (const e of events) {
-    if (e.kind === "started")
-      steps.push({
-        title: e.actor_name ?? t("Akış kendiliğinden başladı"),
-        detail: t("Talep gönderildi"),
-        state: "done",
-      });
-    if (e.kind !== "approval_requested") continue;
-    const answer = events.find(
-      (x) =>
-        !used.has(x) &&
-        x.actor_name === e.actor_name &&
-        x.at >= e.at &&
-        ["approval_approved", "approval_rejected", "approval_escalated"].includes(x.kind),
-    );
-    // A request that ended no longer waits for anyone who did not answer.
-    if (!answer && over) continue;
-    if (answer) used.add(answer);
-    steps.push({
-      title: e.actor_name ?? "",
-      detail: !answer
-        ? t("Karar bekliyor")
-        : answer.kind === "approval_approved"
-          ? t("Onayladı")
-          : answer.kind === "approval_rejected"
-            ? t("Reddetti")
-            : t("Süresi doldu, üste geçti"),
-      state: answer ? "done" : "now",
-    });
-  }
-  if (!over)
-    for (const selectors of upcoming)
-      steps.push({
-        title: selectors.map((s) => KIND_LABELS[s.kind] ?? s.kind).join(", "),
-        detail: t("Sırada"),
-        state: "next",
-      });
-  return steps;
+  return [
+    ...(started
+      ? [
+          {
+            title: started.actor_name ?? t("Akış kendiliğinden başladı"),
+            detail: t("Talep gönderildi"),
+            state: "done" as const,
+          },
+        ]
+      : []),
+    ...approvals.map((a) => ({
+      title: a.name,
+      detail: decided(a),
+      state: a.status === "pending" ? ("now" as const) : ("done" as const),
+    })),
+    ...(over ? [] : upcoming).map((selectors) => ({
+      title: selectors.map((x) => KIND_LABELS[x.kind] ?? x.kind).join(", "),
+      detail: t("Sırada"),
+      state: "next" as const,
+    })),
+  ];
 }
 
 /** A calendar entry for approved days; `to` is the last day, the file wants the day after. */

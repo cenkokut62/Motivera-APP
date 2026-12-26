@@ -5613,4 +5613,10 @@ export default {
   Sonuçlanan: "Finalizadas",
   "Benzerini aç": "Abrir una similar",
   "Takvime ekle": "Añadir al calendario",
+  "son talep": "solicitudes recientes",
+  onaylanan: "aprobadas",
+  reddedilen: "rechazadas",
+  "Uygundur.": "Conforme.",
+  "Tarih değişirse tekrar bakalım.": "Lo revisamos si cambia la fecha.",
+  "Belge eksik.": "Falta un documento.",
 } satisfies Catalog;

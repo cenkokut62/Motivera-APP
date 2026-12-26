@@ -47,6 +47,8 @@ const DETAIL = {
   flow_id: "f1",
   rules: [{ label: "Kalan izin yeterli", ok: true }],
   upcoming: [[{ kind: "top_manager" }]],
+  approvals: [{ name: "Elif Kaya", status: "pending", auto: false }],
+  people: {},
   decider: {
     position: "Satış Uzmanı",
     department: "Satış",
@@ -55,7 +57,7 @@ const DETAIL = {
         started_at: "2026-09-01T09:00:00Z",
         status: "completed",
         outcome: "approved",
-        input: { aciklama: "Düğün" },
+        input: { tarih: { from: "2026-09-02", to: "2026-09-04" } },
       },
     ],
     team_off: [{ name: "Can Öztürk", from: "2027-01-13", to: "2027-01-14" }],
@@ -73,7 +75,7 @@ test("an approval is decided from the inbox", async ({ page }) => {
       my_approvals: [APPROVAL(1, "Mert Aydın"), APPROVAL(2, "Ayşe Demir")],
       my_tasks: [],
       iban_requests: [],
-      my_approval_dues: [],
+      my_approval_dues: [{ id: "00000000-0000-4000-a000-0000000000c1", due_at: null }],
       request_detail: DETAIL,
       request_timeline: TIMELINE,
       my_decisions: [
@@ -95,7 +97,7 @@ test("an approval is decided from the inbox", async ({ page }) => {
   await expect(page.getByText("İzin tarihleri")).toBeVisible();
   await expect(page.getByText("En üst yönetici")).toBeVisible();
   await page.getByRole("tab", { name: "Önceki talepler (1)" }).click();
-  await expect(page.getByText("Düğün")).toBeVisible();
+  await expect(page.getByText("02.09.2026 – 04.09.2026")).toBeVisible();
   await page.getByRole("tab", { name: "Verdiğim kararlar" }).click();
   await expect(page.getByText("Fiş okunmuyor.")).toBeVisible();
   await page.getByRole("tab", { name: /Bekleyen/ }).click();

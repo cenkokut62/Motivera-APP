@@ -5660,4 +5660,10 @@ export default {
   Sonuçlanan: "Terminées",
   "Benzerini aç": "Refaire une demande similaire",
   "Takvime ekle": "Ajouter au calendrier",
+  "son talep": "demandes récentes",
+  onaylanan: "approuvées",
+  reddedilen: "refusées",
+  "Uygundur.": "C’est d’accord.",
+  "Tarih değişirse tekrar bakalım.": "À revoir si la date change.",
+  "Belge eksik.": "Il manque un document.",
 } satisfies Catalog;

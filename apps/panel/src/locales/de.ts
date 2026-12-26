@@ -5707,4 +5707,10 @@ export default {
   Sonuçlanan: "Abgeschlossen",
   "Benzerini aç": "Ähnlichen Antrag stellen",
   "Takvime ekle": "In den Kalender",
+  "son talep": "letzte Anträge",
+  onaylanan: "genehmigt",
+  reddedilen: "abgelehnt",
+  "Uygundur.": "Einverstanden.",
+  "Tarih değişirse tekrar bakalım.": "Bei geändertem Datum schauen wir erneut.",
+  "Belge eksik.": "Ein Dokument fehlt.",
 } satisfies Catalog;

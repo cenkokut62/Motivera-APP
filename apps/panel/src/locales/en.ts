@@ -5587,4 +5587,10 @@ export default {
   Sonuçlanan: "Finished",
   "Benzerini aç": "Open a similar one",
   "Takvime ekle": "Add to calendar",
+  "son talep": "recent requests",
+  onaylanan: "approved",
+  reddedilen: "rejected",
+  "Uygundur.": "Fine with me.",
+  "Tarih değişirse tekrar bakalım.": "Let us look again if the date changes.",
+  "Belge eksik.": "A document is missing.",
 } satisfies Catalog;

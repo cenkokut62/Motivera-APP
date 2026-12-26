@@ -9,7 +9,7 @@ import { ExpenseLinesView, isExpenseValue } from "./expense-lines";
 import { loadFrame } from "./pdf-firm";
 import { RECORD_LOCALE } from "./pdf-frame";
 import type { TimelineEvent } from "./request-timeline";
-import { type Step, isFilePath, textOf } from "./request-path";
+import { type PathApproval, type Step, isFilePath, textOf } from "./request-path";
 
 export * from "./request-path";
 
@@ -20,6 +20,8 @@ export interface RequestDetail {
   rules: { label: string; ok: boolean }[];
   /** Approver selectors of the steps still ahead. */
   upcoming: { kind: string }[][];
+  approvals: PathApproval[];
+  people: Record<string, string>;
   decider: null | {
     position: string | null;
     department: string | null;
@@ -46,7 +48,7 @@ async function openFile(path: string) {
 }
 
 /** A form value on screen: files open, expenses are a table. */
-export function show(v: unknown): ReactNode {
+export function show(v: unknown, key?: string, detail?: RequestDetail): ReactNode {
   if (isFilePath(v))
     return (
       <button
@@ -57,8 +59,8 @@ export function show(v: unknown): ReactNode {
         {t("Dosyayı aç")}
       </button>
     );
-  if (isExpenseValue(v)) return <ExpenseLinesView value={v} file={show} />;
-  return textOf(v);
+  if (isExpenseValue(v)) return <ExpenseLinesView value={v} file={(f) => show(f)} />;
+  return textOf(v, key, detail);
 }
 
 /** The form's own label for a stored key; keys the database adds have a label here. */
@@ -211,7 +213,7 @@ export function Facts({
       {entries.map(([k, v]) => (
         <div key={k} className={isExpenseValue(v) ? "sm:col-span-full" : "min-w-0"}>
           <dt className="text-[0.8125rem] text-foreground-muted">{labelOf(detail, k)}</dt>
-          <dd className="font-medium break-words">{show(v)}</dd>
+          <dd className="font-medium break-words">{show(v, k, detail)}</dd>
         </div>
       ))}
     </dl>

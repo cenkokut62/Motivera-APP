@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(11);
+select plan(16);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000029a0', 'rt-owner-a@example.invalid'),
@@ -92,6 +92,38 @@ select throws_ok('select public.request_detail((select run from ctx))', '42501',
 select pg_temp.as_user('00000000-0000-4000-a000-0000000029b0');
 select throws_ok('select public.request_detail((select run from ctx))', '42501', null, 'another firm is refused');
 select is((select count(*)::int from public.my_approval_dues(pg_temp.tid('rt-test-a'))), 0, 'another firm sees no dues');
+
+reset role;
+-- Two approvers where one is enough, then a second step; a text and a date range in the form.
+insert into public.flows (tenant_id, name) values (pg_temp.tid('rt-test-a'), 'İki adımlı');
+insert into public.flow_versions (tenant_id, flow_id, status, version, definition, published_at)
+select f.tenant_id, f.id, 'published', 1,
+  '{"start": "bir", "form": {"fields": [{"key": "tarih", "label": "Tarih", "type": "date_range"}, {"key": "neden", "label": "Neden", "type": "text"}]},
+    "nodes": {
+    "bir": {"type": "approval", "approvers": [{"kind": "manager"}, {"kind": "top_manager"}], "quorum": "any", "approved": "iki", "rejected": "ret"},
+    "iki": {"type": "approval", "approvers": [{"kind": "top_manager"}], "approved": "ok", "rejected": "ret"},
+    "ok": {"type": "end", "outcome": "approved"}, "ret": {"type": "end", "outcome": "rejected"}}}'::jsonb, now()
+from public.flows f where f.name = 'İki adımlı';
+create temp table two (old uuid, run uuid, appr uuid);
+grant select on two to public;
+insert into two (old) select private.flow_start(f.id, pg_temp.emp('ST'), null,
+  '{"tarih": {"from": "2027-01-02", "to": "2027-01-03"}, "neden": "Gizli neden"}') from public.flows f where f.name = 'İki adımlı';
+update two set run = private.flow_start((select id from public.flows where name = 'İki adımlı'), pg_temp.emp('ST'), null,
+  '{"tarih": {"from": "2027-02-02", "to": "2027-02-03"}, "neden": "Başka"}');
+update two set appr = (select a.id from public.flow_approvals a
+  join public.employees e on e.id = a.approver_employee_id where a.run_id = two.run and e.employee_no = 'MD');
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-4000-a000-0000000029a2');
+select is(public.request_detail((select run from two)) -> 'decider' -> 'previous' -> 0 -> 'input',
+  '{"tarih": {"from": "2027-01-02", "to": "2027-01-03"}}'::jsonb, 'earlier requests carry dates, never free text');
+select is(jsonb_array_length(public.request_detail((select run from two)) -> 'upcoming'), 1, 'the next approval step is listed');
+select is(jsonb_array_length(public.request_detail((select run from two)) -> 'approvals'), 2, 'both may decide');
+select public.decide_approval((select appr from two), true, null);
+select is((select count(*)::int from jsonb_array_elements(public.request_detail((select run from two)) -> 'approvals') x
+  where x ->> 'status' = 'cancelled' or (x ->> 'status' = 'pending' and x ->> 'name' = 'Selin Koç')), 0,
+  'the one who is no longer needed is left out');
+select pg_temp.as_user('00000000-0000-4000-a000-0000000029a3');
+select is(public.request_detail((select run2 from ctx)) -> 'rules' -> 0 ->> 'ok', 'false', 'failed rule is listed');
 
 select * from finish();
 rollback;

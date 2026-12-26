@@ -319,7 +319,7 @@ function RequestDetailView({
   const request = useRequest(item.id);
   const detail = request?.detail;
   const state = requestState(item);
-  const steps = request ? pathSteps(request.events, detail?.upcoming) : [];
+  const steps = request ? pathSteps(request.events, detail?.approvals, detail?.upcoming) : [];
   const flow = flows.find((f) => f.flow_id === detail?.flow_id);
   const range = item.outcome === "approved" ? rangeOf(detail?.input) : undefined;
   const sent = dateTime.format(new Date(item.started_at));
@@ -389,7 +389,7 @@ function RequestDetailView({
                   [t("Gönderildi"), sent],
                   ...Object.entries(detail?.input ?? {}).map(([k, v]): [string, string] => [
                     labelOf(detail, k),
-                    textOf(v),
+                    textOf(v, k, detail),
                   ]),
                 ],
                 steps,
