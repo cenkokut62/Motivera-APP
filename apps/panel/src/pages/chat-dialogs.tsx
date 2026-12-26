@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Alert,
   Avatar,
@@ -57,14 +58,15 @@ function PeoplePicker({
   }, [panel.tenantId]);
 
   if (people === null)
-    return <Alert title="Kişiler yüklenemedi">Pencereyi kapatıp yeniden açın.</Alert>;
-  if (!people) return <p className="text-sm text-foreground-muted">Yükleniyor…</p>;
+    return <Alert title={t("Kişiler yüklenemedi")}>{t("Pencereyi kapatıp yeniden açın.")}</Alert>;
+  if (!people) return <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>;
   const options = people.filter((p) => !except.includes(p.user_id));
   if (options.length === 0)
     return (
       <p className="text-sm leading-relaxed text-foreground-muted">
-        Eklenebilecek başka panel kullanıcısı yok. Bir çalışana panel erişimi vermek için personel
-        kartından rol atayın.
+        {t(
+          "Eklenebilecek başka panel kullanıcısı yok. Bir çalışana panel erişimi vermek için personel kartından rol atayın.",
+        )}
       </p>
     );
   const shown = options.filter((p) => matches(`${p.name ?? ""} ${p.detail ?? ""}`, filter));
@@ -72,12 +74,12 @@ function PeoplePicker({
     <div className="flex flex-col gap-3">
       <Input
         type="search"
-        aria-label="Kişi ara"
-        placeholder="Ad, unvan veya bölüm ara"
+        aria-label={t("Kişi ara")}
+        placeholder={t("Ad, unvan veya bölüm ara")}
         value={filter}
         onChange={(e) => setFilter(e.target.value)}
       />
-      <ul className="-mx-2 flex max-h-72 flex-col overflow-y-auto" aria-label="Kişiler">
+      <ul className="-mx-2 flex max-h-72 flex-col overflow-y-auto" aria-label={t("Kişiler")}>
         {shown.map((p) => (
           <li key={p.user_id}>
             <label className="flex cursor-pointer items-center gap-3 rounded-control px-2 py-2 hover:bg-surface-muted">
@@ -96,7 +98,9 @@ function PeoplePicker({
                 src={url(p.avatar_path)}
               />
               <span className="flex min-w-0 flex-col">
-                <span className="truncate text-sm font-medium">{p.name ?? "Firma yetkilisi"}</span>
+                <span className="truncate text-sm font-medium">
+                  {p.name ?? t("Firma yetkilisi")}
+                </span>
                 {p.detail && (
                   <span className="truncate text-xs text-foreground-muted">{p.detail}</span>
                 )}
@@ -105,7 +109,7 @@ function PeoplePicker({
           </li>
         ))}
         {shown.length === 0 && (
-          <li className="px-2 py-3 text-sm text-foreground-muted">Eşleşen kişi yok.</li>
+          <li className="px-2 py-3 text-sm text-foreground-muted">{t("Eşleşen kişi yok.")}</li>
         )}
       </ul>
     </div>
@@ -137,7 +141,7 @@ export function NewChatDialog({
   const group = picked.length > 1;
 
   async function start() {
-    if (group && !title.trim()) return setError("Gruba bir ad verin");
+    if (group && !title.trim()) return setError(t("Gruba bir ad verin"));
     setBusy(true);
     const { data, error } = await supabase.rpc("chat_start", {
       p_tenant_id: panel.tenantId,
@@ -147,7 +151,9 @@ export function NewChatDialog({
     if (!error) await reload();
     setBusy(false);
     if (error)
-      return setError(error.code === "22023" ? error.message : "Sohbet açılamadı, yeniden deneyin");
+      return setError(
+        error.code === "22023" ? error.message : t("Sohbet açılamadı, yeniden deneyin"),
+      );
     onOpenChange(false);
     onStarted(data as string);
   }
@@ -155,22 +161,28 @@ export function NewChatDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         icon={MessageSquareText}
-        title="Yeni sohbet"
-        description="Bir kişi seçerseniz birebir, birden çok kişi seçerseniz grup sohbeti açılır."
+        title={t("Yeni sohbet")}
+        description={t(
+          "Bir kişi seçerseniz birebir, birden çok kişi seçerseniz grup sohbeti açılır.",
+        )}
         footer={
           <Button disabled={busy || picked.length === 0} onClick={() => void start()}>
-            {busy ? "Açılıyor…" : group ? `Grup kur (${picked.length + 1} kişi)` : "Sohbeti aç"}
+            {busy
+              ? t("Açılıyor…")
+              : group
+                ? t("Grup kur ({count} kişi)", { count: picked.length + 1 })
+                : t("Sohbeti aç")}
           </Button>
         }
       >
         {group && (
-          <Field label="Grup adı" error={error}>
+          <Field label={t("Grup adı")} error={error}>
             {(p) => (
               <Input
                 {...p}
                 value={title}
                 maxLength={80}
-                placeholder="Örneğin: Bordro ekibi"
+                placeholder={t("Örneğin: Bordro ekibi")}
                 onChange={(e) => {
                   setTitle(e.target.value);
                   setError(undefined);
@@ -218,7 +230,7 @@ export function ChatInfo({
     if (!error) await reload();
     setBusy(false);
     if (error) {
-      toast.error(error.code === "22023" ? error.message : "İşlem yapılamadı, yeniden deneyin");
+      toast.error(error.code === "22023" ? error.message : t("İşlem yapılamadı, yeniden deneyin"));
       return false;
     }
     if (done) toast.success(done);
@@ -231,11 +243,13 @@ export function ChatInfo({
         icon={chat.direct ? Info : UsersRound}
         open={open}
         onOpenChange={onOpenChange}
-        title={chat.direct ? "Sohbet bilgisi" : "Grup bilgisi"}
+        title={chat.direct ? t("Sohbet bilgisi") : t("Grup bilgisi")}
         description={
           chat.direct
-            ? "Bu sohbeti yalnızca ikiniz okursunuz."
-            : "Bu grubu yalnızca aşağıdaki kişiler okur. Sonradan eklenen kişi önceki mesajları görmez."
+            ? t("Bu sohbeti yalnızca ikiniz okursunuz.")
+            : t(
+                "Bu grubu yalnızca aşağıdaki kişiler okur. Sonradan eklenen kişi önceki mesajları görmez.",
+              )
         }
         footer={
           !chat.direct && (
@@ -246,22 +260,22 @@ export function ChatInfo({
                 setRemoving(chat.members.find((m) => m.user_id === panel.userId) ?? null)
               }
             >
-              Gruptan ayrıl
+              {t("Gruptan ayrıl")}
             </Button>
           )
         }
       >
         <label className="flex items-center justify-between gap-4">
           <span className="flex flex-col gap-0.5">
-            <span className="text-sm font-medium">Sessize al</span>
+            <span className="text-sm font-medium">{t("Sessize al")}</span>
             <span className="text-xs text-foreground-muted">
-              Yeni mesajda uyarı çıkmaz, okunmamış sayısına eklenmez.
+              {t("Yeni mesajda uyarı çıkmaz, okunmamış sayısına eklenmez.")}
             </span>
           </span>
           <Switch
             checked={chat.muted}
             disabled={busy}
-            aria-label="Sessize al"
+            aria-label={t("Sessize al")}
             onCheckedChange={(on) => void call("chat_mute", { p_muted: on })}
           />
         </label>
@@ -271,10 +285,10 @@ export function ChatInfo({
             className="flex items-end gap-2"
             onSubmit={(e) => {
               e.preventDefault();
-              void call("chat_rename", { p_title: title }, "Grup adı değişti");
+              void call("chat_rename", { p_title: title }, t("Grup adı değişti"));
             }}
           >
-            <Field label="Grup adı" className="flex-1">
+            <Field label={t("Grup adı")} className="flex-1">
               {(p) => (
                 <Input
                   {...p}
@@ -289,14 +303,16 @@ export function ChatInfo({
               variant="secondary"
               disabled={busy || !title.trim() || title.trim() === chat.title}
             >
-              Kaydet
+              {t("Kaydet")}
             </Button>
           </form>
         )}
 
-        <section className="flex flex-col gap-3" aria-label="Kişiler">
+        <section className="flex flex-col gap-3" aria-label={t("Kişiler")}>
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-heading text-sm font-semibold">{chat.members.length} kişi</h3>
+            <h3 className="font-heading text-sm font-semibold">
+              {t("{count} kişi", { count: chat.members.length })}
+            </h3>
             {chat.manageable && (
               <Button
                 size="sm"
@@ -307,7 +323,7 @@ export function ChatInfo({
                   setAdding(!adding);
                 }}
               >
-                {adding ? "Vazgeç" : "Kişi ekle"}
+                {adding ? t("Vazgeç") : t("Kişi ekle")}
               </Button>
             )}
           </div>
@@ -323,11 +339,11 @@ export function ChatInfo({
                 className="self-start"
                 disabled={busy || picked.length === 0}
                 onClick={async () => {
-                  if (await call("chat_add", { p_users: picked }, "Gruba eklendi"))
+                  if (await call("chat_add", { p_users: picked }, t("Gruba eklendi")))
                     setAdding(false);
                 }}
               >
-                Gruba ekle
+                {t("Gruba ekle")}
               </Button>
             </div>
           )}
@@ -343,11 +359,11 @@ export function ChatInfo({
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-sm font-medium">
                     {m.name ?? UNKNOWN_PERSON}
-                    {m.user_id === panel.userId && " (siz)"}
+                    {m.user_id === panel.userId && ` ${t("(siz)")}`}
                   </span>
                   {(m.manager || !m.active) && (
                     <span className="text-xs text-foreground-muted">
-                      {[m.manager && "Grup yöneticisi", !m.active && "Panel erişimi yok"]
+                      {[m.manager && t("Grup yöneticisi"), !m.active && t("Panel erişimi yok")]
                         .filter(Boolean)
                         .join(" · ")}
                     </span>
@@ -357,10 +373,10 @@ export function ChatInfo({
                   <Button
                     size="sm"
                     variant="ghost"
-                    aria-label={`${m.name ?? UNKNOWN_PERSON}: gruptan çıkar`}
+                    aria-label={t("{name}: gruptan çıkar", { name: m.name ?? UNKNOWN_PERSON })}
                     onClick={() => setRemoving(m)}
                   >
-                    Çıkar
+                    {t("Çıkar")}
                   </Button>
                 )}
               </li>
@@ -374,25 +390,25 @@ export function ChatInfo({
         onOpenChange={(o) => !o && setRemoving(null)}
         title={
           leaving
-            ? "Gruptan ayrılmak istiyor musunuz?"
-            : `${removing?.name ?? UNKNOWN_PERSON} gruptan çıkarılsın mı?`
+            ? t("Gruptan ayrılmak istiyor musunuz?")
+            : t("{name} gruptan çıkarılsın mı?", { name: removing?.name ?? UNKNOWN_PERSON })
         }
         points={
           leaving
             ? [
-                "Grubun mesajlarını artık göremezsiniz.",
-                "Yazdığınız mesajlar grupta kalır.",
+                t("Grubun mesajlarını artık göremezsiniz."),
+                t("Yazdığınız mesajlar grupta kalır."),
                 ...(chat.members.length === 1
-                  ? ["Grupta başka kimse yok: grup ve bütün mesajları silinir."]
-                  : ["Yeniden eklenirseniz yalnızca yeni mesajları görürsünüz."]),
+                  ? [t("Grupta başka kimse yok: grup ve bütün mesajları silinir.")]
+                  : [t("Yeniden eklenirseniz yalnızca yeni mesajları görürsünüz.")]),
               ]
             : [
-                "Grubun mesajlarını artık göremez.",
-                "Yazdığı mesajlar grupta kalır.",
-                "Gruptakiler çıkarıldığını görür.",
+                t("Grubun mesajlarını artık göremez."),
+                t("Yazdığı mesajlar grupta kalır."),
+                t("Gruptakiler çıkarıldığını görür."),
               ]
         }
-        confirmLabel={leaving ? "Gruptan ayrıl" : "Gruptan çıkar"}
+        confirmLabel={leaving ? t("Gruptan ayrıl") : t("Gruptan çıkar")}
         busy={busy}
         onConfirm={async () => {
           if (!removing) return;
@@ -411,17 +427,17 @@ export function ChatInfo({
 
 const KEEP = "0";
 const PERIODS: [string, string][] = [
-  [KEEP, "Silinmesin"],
+  [KEEP, t("Silinmesin")],
   ["1", "1 ay"],
   ["3", "3 ay"],
   ["6", "6 ay"],
-  ["12", "1 yıl"],
-  ["24", "2 yıl"],
-  ["36", "3 yıl"],
-  ["60", "5 yıl"],
+  ["12", t("1 yıl")],
+  ["24", t("2 yıl")],
+  ["36", t("3 yıl")],
+  ["60", t("5 yıl")],
 ];
 const periodName = (months: number | null) =>
-  PERIODS.find(([v]) => v === String(months ?? 0))?.[1] ?? `${months} ay`;
+  PERIODS.find(([v]) => v === String(months ?? 0))?.[1] ?? t("{count} ay", { count: months ?? 0 });
 
 /** How long the firm keeps messages: everybody reads it, settings.edit changes it. */
 export function RetentionNote() {
@@ -455,18 +471,18 @@ export function RetentionNote() {
       .eq("id", panel.tenantId)
       .select("id");
     setBusy(false);
-    if (error || !data?.length) return toast.error("Süre kaydedilemedi, yeniden deneyin");
+    if (error || !data?.length) return toast.error(t("Süre kaydedilemedi, yeniden deneyin"));
     setMonths(next);
     setConfirm(false);
     setOpen(false);
-    toast.success("Saklama süresi kaydedildi");
+    toast.success(t("Saklama süresi kaydedildi"));
   }
   return (
     <div className="border-t border-border px-4 py-3 text-xs leading-relaxed text-foreground-muted">
-      Konuşmaları yalnızca içindeki kişiler okur.{" "}
+      {t("Konuşmaları yalnızca içindeki kişiler okur.")}{" "}
       {months === null
-        ? "Mesajlar kendiliğinden silinmez."
-        : `Mesajlar ${periodName(months)} sonra kendiliğinden silinir.`}{" "}
+        ? t("Mesajlar kendiliğinden silinmez.")
+        : t("Mesajlar {period} sonra kendiliğinden silinir.", { period: periodName(months) })}{" "}
       {panel.permissions.has("settings.edit") && (
         <button
           type="button"
@@ -476,24 +492,26 @@ export function RetentionNote() {
             setOpen(true);
           }}
         >
-          Süreyi değiştir
+          {t("Süreyi değiştir")}
         </button>
       )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           icon={Clock}
-          title="Mesajların saklama süresi"
-          description="Firmadaki bütün konuşmalar için geçerlidir. Süreyi veri sorumlusu olarak firmanız belirler."
+          title={t("Mesajların saklama süresi")}
+          description={t(
+            "Firmadaki bütün konuşmalar için geçerlidir. Süreyi veri sorumlusu olarak firmanız belirler.",
+          )}
           footer={
             <Button
               disabled={busy || next === months}
               onClick={() => (deletes ? setConfirm(true) : void save())}
             >
-              Kaydet
+              {t("Kaydet")}
             </Button>
           }
         >
-          <Field label="Mesajlar ne kadar saklansın?">
+          <Field label={t("Mesajlar ne kadar saklansın?")}>
             {(p) => (
               <Select value={value} onValueChange={setValue}>
                 <SelectTrigger id={p.id}>
@@ -515,14 +533,16 @@ export function RetentionNote() {
         icon={<Trash2 />}
         open={confirm}
         onOpenChange={setConfirm}
-        title={`${periodName(next)}dan eski mesajlar silinsin mi?`}
+        title={t("{period} süresini aşan mesajlar silinsin mi?", { period: periodName(next) })}
         points={[
-          `Bütün konuşmalarda ${periodName(next)}dan eski mesajlar ve dosyalar bu gece silinir.`,
-          "Sonrasında süresi dolan mesajlar her gece silinir.",
-          "Silinen mesajlar geri getirilemez.",
+          t("Bütün konuşmalarda {period} süresini aşan mesajlar ve dosyalar bu gece silinir.", {
+            period: periodName(next),
+          }),
+          t("Sonrasında süresi dolan mesajlar her gece silinir."),
+          t("Silinen mesajlar geri getirilemez."),
         ]}
-        acknowledge="Okudum, anladım"
-        confirmLabel="Süreyi kaydet"
+        acknowledge={t("Okudum, anladım")}
+        confirmLabel={t("Süreyi kaydet")}
         busy={busy}
         onConfirm={() => void save()}
       />

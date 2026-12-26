@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { Avatar, Block, Switch, toast } from "@motivera/ui";
 import { PartyPopper } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
@@ -17,16 +18,16 @@ interface Settings {
   anniversary_push: boolean;
 }
 const ROWS: { key: keyof Settings; kind: Today["kind"]; label: string }[] = [
-  { key: "birthday_push", kind: "birthday", label: "Doğum günleri" },
-  { key: "hire_push", kind: "hire", label: "Aramıza yeni katılanlar" },
-  { key: "anniversary_push", kind: "anniversary", label: "Çalışma yıl dönümleri" },
+  { key: "birthday_push", kind: "birthday", label: t("Doğum günleri") },
+  { key: "hire_push", kind: "hire", label: t("Aramıza yeni katılanlar") },
+  { key: "anniversary_push", kind: "anniversary", label: t("Çalışma yıl dönümleri") },
 ];
-const INFO = (t: Today) =>
-  t.kind === "birthday"
-    ? "Doğum günü"
-    : t.kind === "hire"
-      ? "Aramıza katıldı"
-      : `${t.years}. yıl dönümü`;
+const INFO = (p: Today) =>
+  p.kind === "birthday"
+    ? t("Doğum günü")
+    : p.kind === "hire"
+      ? t("Aramıza katıldı")
+      : t("{years}. yıl dönümü", { years: p.years ?? "" });
 
 /** Automatic celebrations: always shown in the app every day; the firm chooses which kinds also send a push. */
 export function CelebrationSettings({ tenantId }: { tenantId: string }) {
@@ -62,16 +63,18 @@ export function CelebrationSettings({ tenantId }: { tenantId: string }) {
       p_hire: next.hire_push,
       p_anniversary: next.anniversary_push,
     });
-    if (error) return toast.error("Ayar kaydedilemedi");
+    if (error) return toast.error(t("Ayar kaydedilemedi"));
     setS(next);
   }
 
   if (!s) return null;
   return (
     <Block
-      title="Otomatik kutlamalar"
+      title={t("Otomatik kutlamalar")}
       icon={PartyPopper}
-      note="Doğum günü, yeni katılım ve yıl dönümü personel kartlarından otomatik gelir ve uygulamada her gün görünür. Hangilerinde bildirim de gitsin?"
+      note={t(
+        "Doğum günü, yeni katılım ve yıl dönümü personel kartlarından otomatik gelir ve uygulamada her gün görünür. Hangilerinde bildirim de gitsin?",
+      )}
       bodyClassName="grid gap-6 p-4 sm:p-5 md:grid-cols-2"
     >
       <div className="flex flex-col gap-3">
@@ -83,9 +86,9 @@ export function CelebrationSettings({ tenantId }: { tenantId: string }) {
         ))}
       </div>
       <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium">Bugün</h3>
+        <h3 className="text-sm font-medium">{t("Bugün")}</h3>
         {today.length === 0 ? (
-          <p className="text-sm text-foreground-muted">Bugün kutlanacak kimse yok.</p>
+          <p className="text-sm text-foreground-muted">{t("Bugün kutlanacak kimse yok.")}</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {today.map((t) => (

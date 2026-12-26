@@ -99,7 +99,9 @@ function choose(options: [string, string][], raw: string): string | { error: str
   if (!hits.length) hits = named(options, ([, label]) => label.split(" · ")[0]!, v);
   if (hits.length === 1) return hits[0]![0];
   return {
-    error: hits.length ? t('"{raw}" birden çok kayda uyuyor', { raw }) : `"${raw}" listede yok`,
+    error: hits.length
+      ? t('"{raw}" birden çok kayda uyuyor', { raw })
+      : t('"{raw}" listede yok', { raw }),
   };
 }
 

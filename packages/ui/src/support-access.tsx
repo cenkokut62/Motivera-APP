@@ -6,14 +6,15 @@ import {
   auditDetail,
   foldAudit,
 } from "@motivera/shared";
+import { dateLocale, t } from "./i18n";
 import { ChevronDown } from "./icons";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { Badge } from "./components/badge";
 import { Rows } from "./components/overview";
 import { cn } from "./lib";
 
-const dayFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
-const timeFmt = new Intl.DateTimeFormat("tr-TR", { timeStyle: "short" });
+const dayFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long" });
+const timeFmt = new Intl.DateTimeFormat(dateLocale(), { timeStyle: "short" });
 
 /** Visits of the Motivera team to a firm's panel, newest first; one opens to what was done. Used by the firm and HQ. */
 export function SupportSessions({
@@ -28,7 +29,9 @@ export function SupportSessions({
   loadEntries: (id: string) => Promise<AuditRow[] | null>;
 }) {
   if (sessions.length === 0)
-    return <p className="text-sm text-foreground-muted">Destek ekibi bu panele henüz girmedi.</p>;
+    return (
+      <p className="text-sm text-foreground-muted">{t("Destek ekibi bu panele henüz girmedi.")}</p>
+    );
   return (
     <Rows>
       {sessions.map((s) => (
@@ -73,7 +76,7 @@ function Session({
             {s.name}
             {s.open && (
               <Badge tone="warning" dot>
-                Şu an içeride
+                {t("Şu an içeride")}
               </Badge>
             )}
           </span>
@@ -81,10 +84,10 @@ function Session({
           <span className="text-[0.8125rem] text-foreground-muted">
             {dayFmt.format(start)}, {timeFmt.format(start)}
             {s.open
-              ? `, en geç ${timeFmt.format(new Date(s.ends_at))}`
+              ? `, ${t("en geç {time}", { time: timeFmt.format(new Date(s.ends_at)) })}`
               : `–${timeFmt.format(new Date(s.ends_at))}`}
             {" · "}
-            {s.actions} işlem, {s.views} sayfa
+            {t("{actions} işlem, {views} sayfa", { actions: s.actions, views: s.views })}
           </span>
         </span>
         <ChevronDown
@@ -98,13 +101,13 @@ function Session({
       {open && (
         <div className="px-2 pb-3">
           {rows === undefined ? (
-            <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+            <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
           ) : rows === null ? (
             <p role="alert" className="text-sm text-danger">
-              Kayıtlar yüklenemedi, tekrar açın.
+              {t("Kayıtlar yüklenemedi, tekrar açın.")}
             </p>
           ) : rows.length === 0 ? (
-            <p className="text-sm text-foreground-muted">Bu oturumda kayıt yok.</p>
+            <p className="text-sm text-foreground-muted">{t("Bu oturumda kayıt yok.")}</p>
           ) : (
             <ol className="flex flex-col gap-2 border-l border-border pl-4">
               {foldAudit(rows).map((e) => (

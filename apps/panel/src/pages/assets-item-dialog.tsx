@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Alert,
   Button,
@@ -21,7 +22,7 @@ import { ASSET_MAX, nextTag, tagKey } from "./assets-import";
 import type { Item } from "./assets-page";
 import { own } from "./payroll-section";
 
-const FIRST_CATEGORIES = ["Bilgisayar", "Telefon", "Araç", "Ekipman", "Anahtar"];
+const FIRST_CATEGORIES = ["Bilgisayar", "Telefon", "Araç", "Ekipman", "Anahtar"]; // i18n-stored
 
 /** The firm's most used categories, or common ones while it has none. */
 function categoriesOf(items: Item[]) {
@@ -57,11 +58,11 @@ export function ItemDialog({
     const same = items.some((a) => a.id !== item.id && tagKey(a.tag) === tagKey(tag));
     const wrong = {
       tag: !tag.trim()
-        ? "Zimmet numarası yazın"
+        ? t("Zimmet numarası yazın")
         : same
-          ? "Bu numara başka bir kalemde kayıtlı"
+          ? t("Bu numara başka bir kalemde kayıtlı")
           : undefined,
-      name: name.trim() ? undefined : "Eşyanın adını yazın",
+      name: name.trim() ? undefined : t("Eşyanın adını yazın"),
     };
     setErrors(wrong);
     setAlert(undefined);
@@ -80,9 +81,9 @@ export function ItemDialog({
     if (error?.code === "23505") return setErrors({ tag: error.message });
     if (error)
       return setAlert(
-        error.code === "22023" ? error.message : "Kalem kaydedilemedi. Tekrar deneyin.",
+        error.code === "22023" ? error.message : t("Kalem kaydedilemedi. Tekrar deneyin."),
       );
-    toast.success(item.id ? "Kalem güncellendi" : `${name.trim()} eklendi`);
+    toast.success(item.id ? t("Kalem güncellendi") : t("{name} eklendi", { name: name.trim() }));
     onClose(true);
   }
 
@@ -90,11 +91,11 @@ export function ItemDialog({
     <Dialog open onOpenChange={(o) => !o && !busy && onClose(false)}>
       <DialogContent
         icon={MODULE_ICONS.zimmet}
-        title={item.id ? "Kalemi düzenle" : "Yeni zimmet kalemi"}
+        title={item.id ? t("Kalemi düzenle") : t("Yeni zimmet kalemi")}
         description={
           item.id
-            ? "Değişiklik, kalemin geçmiş zimmetlerini etkilemez."
-            : "Eşyayı kaydedin, sonra listeden bir kişiye verin."
+            ? t("Değişiklik, kalemin geçmiş zimmetlerini etkilemez.")
+            : t("Eşyayı kaydedin, sonra listeden bir kişiye verin.")
         }
         aside={
           <>
@@ -105,17 +106,17 @@ export function ItemDialog({
         footer={
           <>
             <Button variant="ghost" onClick={() => onClose(false)} disabled={busy}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button onClick={() => void save()} disabled={busy}>
-              {busy ? "Kaydediliyor…" : item.id ? "Değişikliği kaydet" : "Kalemi ekle"}
+              {busy ? t("Kaydediliyor…") : item.id ? t("Değişikliği kaydet") : t("Kalemi ekle")}
             </Button>
           </>
         }
       >
         <form className="flex flex-col gap-5" onSubmit={own(save)} noValidate>
           {alert && <Alert>{alert}</Alert>}
-          <Field label="Eşyanın adı" error={errors.name}>
+          <Field label={t("Eşyanın adı")} error={errors.name}>
             {(p) => (
               <WithIcon icon={<Package />}>
                 <Input
@@ -124,7 +125,7 @@ export function ItemDialog({
                   className="pl-9"
                   value={name}
                   maxLength={ASSET_MAX.name}
-                  placeholder="Lenovo ThinkPad E14"
+                  placeholder={t("Lenovo ThinkPad E14")}
                   onChange={(e) => {
                     setName(e.target.value);
                     setErrors((x) => ({ ...x, name: undefined }));
@@ -133,7 +134,7 @@ export function ItemDialog({
               </WithIcon>
             )}
           </Field>
-          <Field label="Kategori (isteğe bağlı)">
+          <Field label={t("Kategori (isteğe bağlı)")}>
             {(p) => (
               <div className="flex flex-col gap-2.5">
                 <WithIcon icon={<Tag />}>
@@ -142,11 +143,15 @@ export function ItemDialog({
                     className="pl-9"
                     value={category}
                     maxLength={ASSET_MAX.category}
-                    placeholder="Seçin ya da yazın"
+                    placeholder={t("Seçin ya da yazın")}
                     onChange={(e) => setCategory(e.target.value)}
                   />
                 </WithIcon>
-                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Hazır kategoriler">
+                <div
+                  className="flex flex-wrap gap-1.5"
+                  role="group"
+                  aria-label={t("Hazır kategoriler")}
+                >
                   {categoriesOf(items).map((c) => {
                     const on = category === c;
                     return (
@@ -172,12 +177,12 @@ export function ItemDialog({
           </Field>
           <div className="grid gap-5 sm:grid-cols-2">
             <Field
-              label="Zimmet numarası"
+              label={t("Zimmet numarası")}
               error={errors.tag}
               hint={
                 suggested && tag === suggested
-                  ? "Sıradaki numara, değiştirebilirsiniz."
-                  : "Etikette ve tutanakta yazar."
+                  ? t("Sıradaki numara, değiştirebilirsiniz.")
+                  : t("Etikette ve tutanakta yazar.")
               }
             >
               {(p) => (
@@ -187,7 +192,7 @@ export function ItemDialog({
                     className="pl-9"
                     value={tag}
                     maxLength={ASSET_MAX.tag}
-                    placeholder="ZMT-001"
+                    placeholder={t("ZMT-001")}
                     onChange={(e) => {
                       setTag(e.target.value);
                       setErrors((x) => ({ ...x, tag: undefined }));
@@ -196,7 +201,7 @@ export function ItemDialog({
                 </WithIcon>
               )}
             </Field>
-            <Field label="Seri numarası (isteğe bağlı)" hint="Üreticinin verdiği numara.">
+            <Field label={t("Seri numarası (isteğe bağlı)")} hint={t("Üreticinin verdiği numara.")}>
               {(p) => (
                 <WithIcon icon={<ScanBarcode />}>
                   <Input
@@ -210,7 +215,7 @@ export function ItemDialog({
               )}
             </Field>
           </div>
-          <Field label="Not (isteğe bağlı)">
+          <Field label={t("Not (isteğe bağlı)")}>
             {(p) => (
               <Textarea
                 {...p}
@@ -218,7 +223,7 @@ export function ItemDialog({
                 className="min-h-16"
                 value={note}
                 maxLength={ASSET_MAX.note}
-                placeholder="Çantası ve şarj aletiyle birlikte"
+                placeholder={t("Çantası ve şarj aletiyle birlikte")}
                 onChange={(e) => setNote(e.target.value)}
               />
             )}
@@ -271,20 +276,20 @@ function LabelPreview({ tag, name, firm }: { tag: string; name: string; firm: st
           </span>
         )}
         <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="truncate text-sm font-semibold tabular-nums">{tag || "Numara"}</span>
+          <span className="truncate text-sm font-semibold tabular-nums">{tag || t("Numara")}</span>
           <span
             className={cn(
               "line-clamp-2 text-[0.8125rem] leading-snug break-words",
               !name && "text-foreground-muted",
             )}
           >
-            {name || "Eşyanın adı"}
+            {name || t("Eşyanın adı")}
           </span>
           <span className="mt-0.5 truncate text-xs text-foreground-muted">{firm}</span>
         </span>
       </div>
       <figcaption className="text-center text-xs text-foreground-muted">
-        Yazdırılacak etiket
+        {t("Yazdırılacak etiket")}
       </figcaption>
     </figure>
   );

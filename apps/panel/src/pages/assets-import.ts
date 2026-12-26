@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import type { CellValue } from "./employee-import";
 
 export interface AssetRow {
@@ -10,7 +11,7 @@ export interface AssetRow {
   error?: string;
 }
 
-export const ASSET_COLUMNS = ["Zimmet no *", "Ad *", "Kategori", "Seri no"];
+export const ASSET_COLUMNS = [t("Zimmet no *"), t("Ad *"), t("Kategori"), t("Seri no")];
 /** The RPC takes at most this many rows at once and saves all of them or none. */
 export const MAX_ROWS = 200;
 /** Lengths of public.assets. */
@@ -19,8 +20,11 @@ export const ASSET_MAX = { tag: 40, name: 150, category: 60, serial_no: 80, note
 /** Zimmet numbers are unique without regard to case, as in the database index. */
 export const tagKey = (tag: string) => tag.trim().toLowerCase();
 
+const headerKey = (cell: string) => cell.replace(/[.*]/g, "").trim().toLocaleLowerCase("tr-TR");
+/** A title row: the template's first column, in Turkish or in the screen's language. */
 const isHeader = (cell: string) =>
-  /^zimmet\s*(no|numarası)?$/.test(cell.replace(/[.*]/g, "").trim().toLocaleLowerCase("tr-TR"));
+  /^zimmet\s*(no|numarası)?$/.test(headerKey(cell)) || // i18n-stored
+  headerKey(cell) === headerKey(ASSET_COLUMNS[0]!);
 
 /** Cells of pasted or CSV text: tab, else semicolon, else comma; quoted cells may hold the separator. */
 export function textCells(text: string): string[][] {
@@ -71,15 +75,23 @@ export function parseAssets(cells: CellValue[][], taken: Set<string>): AssetRow[
         (k) => r[k].length > ASSET_MAX[k],
       );
       const error = !r.tag
-        ? "Zimmet numarası yok"
+        ? t("Zimmet numarası yok")
         : !r.name
-          ? "Ad yok"
+          ? t("Ad yok")
           : long
-            ? `En çok ${ASSET_MAX[long]} karakter olabilir: ${{ tag: "zimmet no", name: "ad", category: "kategori", serial_no: "seri no" }[long]}`
+            ? t("En çok {max} karakter olabilir: {field}", {
+                max: ASSET_MAX[long],
+                field: {
+                  tag: t("zimmet no"),
+                  name: t("ad"),
+                  category: t("kategori"),
+                  serial_no: t("seri no"),
+                }[long],
+              })
             : taken.has(key)
-              ? "Bu numara firmada kayıtlı"
+              ? t("Bu numara firmada kayıtlı")
               : seen.has(key)
-                ? "Bu numara listede iki kez var"
+                ? t("Bu numara listede iki kez var")
                 : undefined;
       if (key) seen.add(key);
       return error ? { ...r, error } : r;

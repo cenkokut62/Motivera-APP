@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { contentProblem } from "@motivera/shared";
 import { Button, toast } from "@motivera/ui";
 import { FileText } from "@motivera/ui/icons";
@@ -52,7 +53,7 @@ export function AnnouncementFile({ id }: { id: string }) {
     const { data, error } = await supabase.storage
       .from("announcement-files")
       .createSignedUrl(file!.path, 60, { download: file!.name });
-    if (error) return toast.error("Dosya açılamadı");
+    if (error) return toast.error(t("Dosya açılamadı"));
     const a = document.createElement("a");
     a.href = data.signedUrl;
     a.click();
