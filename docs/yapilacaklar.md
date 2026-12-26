@@ -266,3 +266,11 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Tanıtım sitesinde betik kaynağı kısıtlanmadı (Next satır içi betik yazıyor).
 - Firmalar arası saldırı denemesi (üye olmayan, rolsüz çalışan, başka firmanın sahibi) bir kez elle yapıldı; kalıcı test olarak eklenmedi.
 - Ertelendi (kullanıcı kararı 2026-12-25, şimdilik yapılmayacak): hacimsel DDoS koruması (Cloudflare), otomatik yedek, panelde zorunlu iki adımlı giriş, dış sızma testi.
+
+## Yayın öncesi küçük işler (2026-12-26)
+
+- Dosya adresleri `supabase.co` görünüyor: özel alan adı (`dosya.motivera.app`) Pro plan alınınca; DNS'e dokunmadan önce onay alınır.
+- Test firmasındaki üretilmiş yüz fotoğraflarının lisansı ticari kullanıma uygun değil; herkese açık görsellerde kullanılmadan önce değiştirilir.
+- Tanıtım sitesi: sosyal medya bağlantıları eksik.
+- Çerez politikası "motivera.app depolama anahtarı yazmaz" diyor; yeni site tema seçimini `localStorage`'da tutuyor, politika yayından önce güncellenir.
+- Yasal metinlerin İngilizce, Almanca, Fransızca ve İspanyolca çevirileri hukukçu ve ana dili kontrolünden geçmedi; bağlayıcı metin Türkçe.

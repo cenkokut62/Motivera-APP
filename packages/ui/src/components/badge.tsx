@@ -49,7 +49,10 @@ export function Avatar({
   id,
   size = 32,
   src,
+  square,
 }: {
+  /** A portrait with soft corners instead of a circle. */
+  square?: boolean;
   name: string;
   id: string;
   size?: number;
@@ -68,7 +71,10 @@ export function Avatar({
         alt=""
         width={size}
         height={size}
-        className="shrink-0 rounded-full object-cover ring-2 ring-background"
+        className={cn(
+          "shrink-0 object-cover ring-2 ring-background",
+          square ? "rounded-card" : "rounded-full",
+        )}
         style={{ width: `${size / 16}rem`, height: `${size / 16}rem` }}
       />
     );
@@ -77,7 +83,10 @@ export function Avatar({
   return (
     <span
       aria-hidden
-      className="inline-grid shrink-0 place-items-center rounded-full font-medium text-white ring-2 ring-background"
+      className={cn(
+        "inline-grid shrink-0 place-items-center font-medium text-white ring-2 ring-background",
+        square ? "rounded-card" : "rounded-full",
+      )}
       style={{
         width: `${size / 16}rem`,
         height: `${size / 16}rem`,
