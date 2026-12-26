@@ -17,20 +17,21 @@ import { Input } from "./components/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./components/select";
 import { toast } from "./components/toast";
 import { downloadCsv } from "./csv";
+import { dateLocale, msg, t } from "./i18n";
 
 const PAGE = 200;
 const CSV_PAGE = 1000;
 const CSV_LIMIT = 10_000;
 const KINDS: Record<string, { label: string; actions?: string[] }> = {
-  all: { label: "Tüm kayıtlar" },
-  export: { label: "Veri kopyaları", actions: ["export"] },
-  reveal: { label: "Hassas bilgi görüntüleme", actions: ["reveal"] },
-  change: { label: "Değişiklikler", actions: ["insert", "update", "delete"] },
-  view: { label: "Destek ekibinin açtığı sayfalar", actions: ["view"] },
+  all: { label: msg("Tüm kayıtlar") },
+  export: { label: msg("Veri kopyaları"), actions: ["export"] },
+  reveal: { label: msg("Hassas bilgi görüntüleme"), actions: ["reveal"] },
+  change: { label: msg("Değişiklikler"), actions: ["insert", "update", "delete"] },
+  view: { label: msg("Destek ekibinin açtığı sayfalar"), actions: ["view"] },
 };
 const TONE: Record<string, BadgeTone> = { export: "warning", reveal: "accent", delete: "danger" };
-const HEADER = ["Zaman", "Kişi", "İşlem", "Konu", "Ayrıntı"];
-const timeFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeStyle: "short" });
+const HEADER = [msg("Zaman"), msg("Kişi"), msg("İşlem"), msg("Konu"), msg("Ayrıntı")];
+const timeFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "medium", timeStyle: "short" });
 
 /** Start of a local day (yyyy-mm-dd), moved by some days. */
 function dayStart(day: string, add = 0): string | undefined {
@@ -104,19 +105,19 @@ export function AuditLog({
   }, [load, filter]);
 
   const names = useMemo(
-    () => new Map(people?.map((p) => [p.user_id, p.name ?? (p.hq ? "Motivera ekibi" : null)])),
+    () => new Map(people?.map((p) => [p.user_id, p.name ?? (p.hq ? t("Motivera ekibi") : null)])),
     [people],
   );
   const cells = (e: AuditEntry) => [
     timeFmt.format(new Date(e.created_at)),
     // Without the list nobody is called deleted.
     e.actor_user_id
-      ? (names.get(e.actor_user_id) ?? (people ? "Silinmiş kullanıcı" : "—"))
-      : "Sistem",
+      ? (names.get(e.actor_user_id) ?? (people ? t("Silinmiş kullanıcı") : "—"))
+      : t("Sistem"),
     AUDIT_ACTIONS[e.action] ?? e.action,
     // A data copy is logged on "tenants"; the topic is the whole firm.
     e.action === "export" && e.table_name === "tenants"
-      ? "Firma verisi"
+      ? t("Firma verisi")
       : (AUDIT_TABLES[e.table_name] ?? e.table_name),
     auditDetail(e),
   ];
@@ -130,11 +131,15 @@ export function AuditLog({
       if (page) all.push(...page);
     } while (page?.length === CSV_PAGE && all.length < CSV_LIMIT);
     setExporting(false);
-    if (!page) return toast.error("Dosya hazırlanamadı, tekrar deneyin.");
-    downloadCsv("denetim-kayitlari.csv", HEADER, foldAudit(all).map(cells));
+    if (!page) return toast.error(t("Dosya hazırlanamadı, tekrar deneyin."));
+    downloadCsv(
+      "denetim-kayitlari.csv",
+      HEADER.map((h) => t(h)),
+      foldAudit(all).map(cells),
+    );
     if (page.length === CSV_PAGE)
       toast.info(
-        `Dosyada en yeni ${CSV_LIMIT.toLocaleString("tr-TR")} kayıt var. Eskiler için tarih aralığı seçin.`,
+        t("Dosyada en yeni {n} kayıt var. Eskiler için tarih aralığı seçin.", { n: CSV_LIMIT }),
       );
   }
 
@@ -144,7 +149,7 @@ export function AuditLog({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end gap-3">
-        <Field label="Kayıt türü" className="w-full sm:w-56">
+        <Field label={t("Kayıt türü")} className="w-full sm:w-56">
           {(p) => (
             <Select value={kind} onValueChange={setKind}>
               <SelectTrigger {...p}>
@@ -153,24 +158,24 @@ export function AuditLog({
               <SelectContent>
                 {Object.entries(KINDS).map(([k, v]) => (
                   <SelectItem key={k} value={k}>
-                    {v.label}
+                    {t(v.label)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           )}
         </Field>
-        <Field label="Kişi" className="w-full sm:w-56">
+        <Field label={t("Kişi")} className="w-full sm:w-56">
           {(p) => (
             <Select value={who} onValueChange={setWho}>
               <SelectTrigger {...p}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Herkes</SelectItem>
-                <SelectItem value="system">Sistem</SelectItem>
+                <SelectItem value="all">{t("Herkes")}</SelectItem>
+                <SelectItem value="system">{t("Sistem")}</SelectItem>
                 {people?.some((x) => x.hq && !x.name) && (
-                  <SelectItem value="hq">Motivera ekibi</SelectItem>
+                  <SelectItem value="hq">{t("Motivera ekibi")}</SelectItem>
                 )}
                 {people?.map(
                   (x) =>
@@ -184,7 +189,7 @@ export function AuditLog({
             </Select>
           )}
         </Field>
-        <Field label="Başlangıç" className="w-[calc(50%-0.375rem)] sm:w-40">
+        <Field label={t("Başlangıç")} className="w-[calc(50%-0.375rem)] sm:w-40">
           {(p) => (
             <Input
               {...p}
@@ -195,7 +200,7 @@ export function AuditLog({
             />
           )}
         </Field>
-        <Field label="Bitiş" className="w-[calc(50%-0.375rem)] sm:w-40">
+        <Field label={t("Bitiş")} className="w-[calc(50%-0.375rem)] sm:w-40">
           {(p) => (
             <Input
               {...p}
@@ -216,7 +221,7 @@ export function AuditLog({
               setTo("");
             }}
           >
-            Temizle
+            {t("Temizle")}
           </Button>
         )}
         <Button
@@ -225,26 +230,31 @@ export function AuditLog({
           disabled={exporting || !entries.length}
           onClick={() => void csv()}
         >
-          {exporting ? "Hazırlanıyor…" : "CSV indir"}
+          {exporting ? t("Hazırlanıyor…") : t("CSV indir")}
         </Button>
       </div>
       {failed && (
-        <Alert title="Kayıtlar yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
+        <Alert title={t("Kayıtlar yüklenemedi")}>
+          {t("Bağlantınızı kontrol edip sayfayı yenileyin.")}
+        </Alert>
       )}
       {rows === undefined ? (
-        !failed && <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+        !failed && <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
       ) : entries.length === 0 ? (
         <p className="framed px-4 py-6 text-sm text-foreground-muted">
-          {filtered ? "Bu seçime uyan kayıt yok." : "Henüz kayıt yok."}
+          {filtered ? t("Bu seçime uyan kayıt yok.") : t("Henüz kayıt yok.")}
         </p>
       ) : (
         <div className="rounded-shell border border-border bg-card p-2 shadow-shell">
-          <TableFrame label="Denetim kayıtları tablosu" caption="Denetim kayıtları, yeniden eskiye">
+          <TableFrame
+            label={t("Denetim kayıtları tablosu")}
+            caption={t("Denetim kayıtları, yeniden eskiye")}
+          >
             <thead>
               <tr>
                 {HEADER.map((h) => (
                   <th key={h} scope="col">
-                    {h}
+                    {t(h)}
                   </th>
                 ))}
               </tr>
@@ -275,7 +285,7 @@ export function AuditLog({
           disabled={busy}
           onClick={() => void fetchPage(rows)}
         >
-          {busy ? "Yükleniyor…" : "Daha eski kayıtlar"}
+          {busy ? t("Yükleniyor…") : t("Daha eski kayıtlar")}
         </Button>
       )}
     </div>
