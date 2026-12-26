@@ -67,6 +67,6 @@ describe("announcements", () => {
       audience: "all" as const,
       targets: [],
     };
-    expect(draftProblem(d)).toContain("5000");
+    expect(draftProblem(d)).toContain("5.000");
   });
 });

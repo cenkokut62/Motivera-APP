@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Alert,
   Badge,
@@ -86,7 +87,7 @@ interface Row {
   late: boolean;
 }
 
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short" });
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long", timeStyle: "short" });
 
 /** Announcements: everyone reads theirs; people with announcements.manage also write, publish and see who read. */
 export function AnnouncementsPage() {
@@ -116,7 +117,7 @@ export function AnnouncementsPage() {
   async function open(a: Mine) {
     const { data, error } = await supabase.rpc("open_announcement", { p_id: a.id });
     const row = (data as Opened[] | null)?.[0];
-    if (error || !row) return toast.error("Duyuru açılamadı");
+    if (error || !row) return toast.error(t("Duyuru açılamadı"));
     setOpened(row);
     load();
   }
@@ -146,27 +147,27 @@ export function AnnouncementsPage() {
 
   return (
     <Page
-      title="Duyurular"
-      description="Firmanızın size ilettiği duyurular."
+      title={t("Duyurular")}
+      description={t("Firmanızın size ilettiği duyurular.")}
       actions={
         manage && (
           <Button onClick={() => setEditing({})}>
             <Plus className="size-4" />
-            Yeni duyuru
+            {t("Yeni duyuru")}
           </Button>
         )
       }
     >
       {manage && <CelebrationSettings tenantId={panel.tenantId} />}
       {mine === undefined ? (
-        <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+        <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
       ) : mine.length === 0 ? (
-        <EmptyState title="Henüz duyuru yok" />
+        <EmptyState title={t("Henüz duyuru yok")} />
       ) : (
         <Block
-          title="Size gönderilenler"
+          title={t("Size gönderilenler")}
           icon={Megaphone}
-          note={unread > 0 ? `${unread} yeni duyuru` : undefined}
+          note={unread > 0 ? t("{count} yeni duyuru", { count: unread }) : undefined}
         >
           <Rows>
             {mine.map((a) => (
@@ -189,9 +190,9 @@ export function AnnouncementsPage() {
                     </span>
                   </span>
                   {a.require_ack && !a.acked_at ? (
-                    <Badge>Onayınız bekleniyor</Badge>
+                    <Badge>{t("Onayınız bekleniyor")}</Badge>
                   ) : !a.read_at ? (
-                    <Badge>Yeni</Badge>
+                    <Badge>{t("Yeni")}</Badge>
                   ) : null}
                 </button>
               </li>
@@ -202,12 +203,12 @@ export function AnnouncementsPage() {
 
       {manage && (
         <Block
-          title="Duyuru yönetimi"
+          title={t("Duyuru yönetimi")}
           icon={Settings}
-          note="Taslaklar, zamanlananlar ve kimin okuduğu"
+          note={t("Taslaklar, zamanlananlar ve kimin okuduğu")}
         >
           {managed.length === 0 ? (
-            <p className="p-3 text-sm text-foreground-muted">Henüz duyuru hazırlamadınız.</p>
+            <p className="p-3 text-sm text-foreground-muted">{t("Henüz duyuru hazırlamadınız.")}</p>
           ) : (
             <Rows>
               {managed.map((a) => (
@@ -223,8 +224,8 @@ export function AnnouncementsPage() {
                       <span className="text-xs text-foreground-muted">
                         {KIND_LABEL[asKind(a.kind)]} · {STATUS_LABEL[a.status]} ·{" "}
                         {AUDIENCES[a.audience].label}
-                        {a.require_ack ? " · okundu onayı ister" : ""}
-                        {a.auto_remind ? " · otomatik hatırlatır" : ""}
+                        {a.require_ack ? t(" · okundu onayı ister") : ""}
+                        {a.auto_remind ? t(" · otomatik hatırlatır") : ""}
                         {a.publish_at ? ` · ${dateFmt.format(new Date(a.publish_at))}` : ""}
                         {readSummary(a) ? ` · ${readSummary(a)}` : ""}
                       </span>
@@ -238,13 +239,13 @@ export function AnnouncementsPage() {
                           variant="secondary"
                           onClick={() => setEditing({ id: a.id })}
                         >
-                          Düzenle
+                          {t("Düzenle")}
                         </Button>
                         <Button size="sm" variant="secondary" onClick={() => setScheduling(a)}>
-                          Zamanla
+                          {t("Zamanla")}
                         </Button>
                         <Button size="sm" onClick={() => setConfirmId(a.id)}>
-                          Yayınla
+                          {t("Yayınla")}
                         </Button>
                       </>
                     )}
@@ -256,21 +257,21 @@ export function AnnouncementsPage() {
                           void act(
                             "unschedule_announcement",
                             a.id,
-                            "Zamanlama kaldırıldı, duyuru taslakta",
+                            t("Zamanlama kaldırıldı, duyuru taslakta"),
                           )
                         }
                       >
-                        Zamanlamayı kaldır
+                        {t("Zamanlamayı kaldır")}
                       </Button>
                     )}
                     {a.status === "published" && (
                       <>
                         <Button size="sm" variant="secondary" onClick={() => setReport(a)}>
-                          Kim okudu
+                          {t("Kim okudu")}
                         </Button>
                         {a.read < a.recipients || (a.require_ack && a.acked < a.recipients) ? (
                           <Button size="sm" variant="secondary" onClick={() => setRemindId(a.id)}>
-                            Hatırlat
+                            {t("Hatırlat")}
                           </Button>
                         ) : null}
                       </>
@@ -283,11 +284,11 @@ export function AnnouncementsPage() {
                           void act(
                             "archive_announcement",
                             a.id,
-                            a.status === "published" ? "Duyuru arşivlendi" : "Taslak silindi",
+                            a.status === "published" ? t("Duyuru arşivlendi") : t("Taslak silindi"),
                           )
                         }
                       >
-                        {a.status === "published" ? "Arşivle" : "Sil"}
+                        {a.status === "published" ? t("Arşivle") : t("Sil")}
                       </Button>
                     )}
                   </span>
@@ -311,10 +312,12 @@ export function AnnouncementsPage() {
         icon={<BellRing />}
         open={remindId !== null}
         onOpenChange={(o) => !o && setRemindId(null)}
-        title="Hatırlatma gönderilsin mi?"
-        description="Duyuruyu henüz okumayanlara (okundu onayı isteniyorsa onaylamayanlara) bildirim gider."
-        points={["Aynı duyuru için günde en fazla bir kez gönderilebilir."]}
-        confirmLabel="Hatırlat"
+        title={t("Hatırlatma gönderilsin mi?")}
+        description={t(
+          "Duyuruyu henüz okumayanlara (okundu onayı isteniyorsa onaylamayanlara) bildirim gider.",
+        )}
+        points={[t("Aynı duyuru için günde en fazla bir kez gönderilebilir.")]}
+        confirmLabel={t("Hatırlat")}
         tone="primary"
         onConfirm={async () => {
           const id = remindId;
@@ -322,7 +325,7 @@ export function AnnouncementsPage() {
           if (!id) return;
           const { data, error } = await supabase.rpc("remind_announcement", { p_id: id });
           if (error) return toast.error(error.message);
-          toast.success(`${data as number} kişiye hatırlatma gitti`);
+          toast.success(t("{count} kişiye hatırlatma gitti", { count: data as number }));
           load();
         }}
       />
@@ -332,8 +335,8 @@ export function AnnouncementsPage() {
           onClose={() => setOpened(undefined)}
           onAck={async () => {
             const { error } = await supabase.rpc("ack_announcement", { p_id: opened.id });
-            if (error) return toast.error("Onaylanamadı");
-            toast.success("Okudum olarak işaretlendi");
+            if (error) return toast.error(t("Onaylanamadı"));
+            toast.success(t("Okudum olarak işaretlendi"));
             setOpened(undefined);
             load();
           }}
@@ -355,19 +358,21 @@ export function AnnouncementsPage() {
         open={confirmId !== null}
         onOpenChange={(o) => !o && setConfirmId(null)}
         tone="primary"
-        title="Duyuru yayınlansın mı?"
+        title={t("Duyuru yayınlansın mı?")}
         points={[
-          "Seçilen kitledeki herkese bildirim gider.",
-          "Yayınlandıktan sonra metin değiştirilemez, yalnızca arşivlenebilir.",
-          "Bildirim yalnızca bugünkü çalışanlara gider; kitleye sonradan katılanlar duyuruyu listelerinde görür.",
+          t("Seçilen kitledeki herkese bildirim gider."),
+          t("Yayınlandıktan sonra metin değiştirilemez, yalnızca arşivlenebilir."),
+          t(
+            "Bildirim yalnızca bugünkü çalışanlara gider; kitleye sonradan katılanlar duyuruyu listelerinde görür.",
+          ),
         ]}
-        confirmLabel="Yayınla"
+        confirmLabel={t("Yayınla")}
         busy={publishing}
         onConfirm={() => {
           const target = confirmId;
           if (!target) return;
           setPublishing(true);
-          void act("publish_announcement", target, "Duyuru yayınlandı").finally(() => {
+          void act("publish_announcement", target, t("Duyuru yayınlandı")).finally(() => {
             setPublishing(false);
             setConfirmId(null);
           });
@@ -386,10 +391,10 @@ function ReadDialog({ a, onClose, onAck }: { a: Opened; onClose: () => void; onA
         description={dateFmt.format(new Date(a.published_at))}
         footer={
           a.require_ack && !a.acked_at ? (
-            <Button onClick={onAck}>Okudum, anladım</Button>
+            <Button onClick={onAck}>{t("Okudum, anladım")}</Button>
           ) : (
             <Button variant="ghost" onClick={onClose}>
-              Kapat
+              {t("Kapat")}
             </Button>
           )
         }
@@ -404,7 +409,7 @@ function ReadDialog({ a, onClose, onAck }: { a: Opened; onClose: () => void; onA
         <PollBox id={a.id} />
         {a.acked_at && (
           <p className="text-xs text-foreground-muted">
-            {dateFmt.format(new Date(a.acked_at))} tarihinde onayladınız.
+            {t("{date} tarihinde onayladınız.", { date: dateFmt.format(new Date(a.acked_at)) })}
           </p>
         )}
       </DialogContent>
@@ -424,21 +429,25 @@ function ReportDialog({ a, onClose }: { a: Managed; onClose: () => void }) {
       <DialogContent
         icon={ChartColumn}
         title={a.title}
-        description={readSummary(a) || "Henüz alıcı yok"}
+        description={readSummary(a) || t("Henüz alıcı yok")}
       >
         <PollBox id={a.id} report />
-        {rows === undefined && <p className="text-sm text-foreground-muted">Yükleniyor…</p>}
-        {rows === null && <Alert title="Rapor yüklenemedi">Daha sonra tekrar deneyin.</Alert>}
+        {rows === undefined && <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>}
+        {rows === null && (
+          <Alert title={t("Rapor yüklenemedi")}>{t("Daha sonra tekrar deneyin.")}</Alert>
+        )}
         {rows && (
           <div className="flex max-h-96 flex-col gap-5 overflow-y-auto">
             <Readers rows={rows.filter((r) => !r.late)} />
             {rows.some((r) => r.late) && (
               <section aria-labelledby="late" className="flex flex-col gap-1">
                 <h3 id="late" className="text-sm font-semibold">
-                  Sonradan katıldı
+                  {t("Sonradan katıldı")}
                 </h3>
                 <p className="text-xs text-foreground-muted">
-                  Yayından sonra kitleye girenler. Bildirim almazlar, okunma oranına katılmazlar.
+                  {t(
+                    "Yayından sonra kitleye girenler. Bildirim almazlar, okunma oranına katılmazlar.",
+                  )}
                 </p>
                 <Readers rows={rows.filter((r) => r.late)} />
               </section>
@@ -458,10 +467,10 @@ function Readers({ rows }: { rows: Row[] }) {
           <span>{r.full_name}</span>
           <span className="text-xs text-foreground-muted">
             {r.acked_at
-              ? `Onayladı · ${dateFmt.format(new Date(r.acked_at))}`
+              ? t("Onayladı · {date}", { date: dateFmt.format(new Date(r.acked_at)) })
               : r.read_at
-                ? `Okudu · ${dateFmt.format(new Date(r.read_at))}`
-                : "Henüz okumadı"}
+                ? t("Okudu · {date}", { date: dateFmt.format(new Date(r.read_at)) })
+                : t("Henüz okumadı")}
           </span>
         </li>
       ))}
@@ -546,11 +555,11 @@ function EditDialog({
     setBusy(false);
     // The draft is saved; publishing without the file would be a surprise.
     if (!attached) {
-      toast.error("Dosya eklenemedi. Taslağı açıp yeniden deneyin.");
+      toast.error(t("Dosya eklenemedi. Taslağı açıp yeniden deneyin."));
       return onClose(true);
     }
     if (thenPublish) return onClose(true, data as string);
-    toast.success("Taslak kaydedildi", { description: "Listeden yayınlayabilirsiniz." });
+    toast.success(t("Taslak kaydedildi"), { description: t("Listeden yayınlayabilirsiniz.") });
     onClose(true);
   }
 
@@ -561,18 +570,18 @@ function EditDialog({
         className="max-w-5xl"
         // A stray click beside the editor must not throw the text away.
         onInteractOutside={(e) => e.preventDefault()}
-        title={id ? "Duyuruyu düzenle" : "Yeni duyuru"}
-        description="Yayınlandıktan sonra metin değiştirilemez."
+        title={id ? t("Duyuruyu düzenle") : t("Yeni duyuru")}
+        description={t("Yayınlandıktan sonra metin değiştirilemez.")}
         footer={
           <>
             <Button variant="ghost" onClick={() => onClose(false)}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button variant="secondary" onClick={() => void save(false)} disabled={busy}>
-              Taslak olarak kaydet
+              {t("Taslak olarak kaydet")}
             </Button>
             <Button onClick={() => void save(true)} disabled={busy || problem !== null}>
-              Kaydet ve yayınla
+              {t("Kaydet ve yayınla")}
             </Button>
           </>
         }
@@ -584,10 +593,10 @@ function EditDialog({
             className="flex min-w-0 flex-col gap-5"
           >
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1 text-sm font-medium">Duyuru türü</legend>
+              <legend className="mb-1 text-sm font-medium">{t("Duyuru türü")}</legend>
               <div
                 role="radiogroup"
-                aria-label="Duyuru türü"
+                aria-label={t("Duyuru türü")}
                 className="grid grid-cols-2 gap-2 sm:grid-cols-5"
               >
                 {MANUAL_KINDS.map((k) => (
@@ -613,10 +622,10 @@ function EditDialog({
                 ))}
               </div>
               <p className="text-xs text-foreground-muted">
-                Kapak görseli türe göre otomatik seçilir.
+                {t("Kapak görseli türe göre otomatik seçilir.")}
               </p>
             </fieldset>
-            <Field label="Başlık">
+            <Field label={t("Başlık")}>
               {(p) => (
                 <Input
                   {...p}
@@ -627,11 +636,11 @@ function EditDialog({
               )}
             </Field>
             <div className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium">Metin</span>
+              <span className="text-sm font-medium">{t("Metin")}</span>
               <RichEditor
                 value={body}
                 onChange={setBody}
-                placeholder="Duyuru metnini yazın. Başlık, liste ve bağlantı ekleyebilirsiniz."
+                placeholder={t("Duyuru metnini yazın. Başlık, liste ve bağlantı ekleyebilirsiniz.")}
               />
             </div>
             <AudiencePicker
@@ -643,21 +652,23 @@ function EditDialog({
               }}
             />
             <label className="flex items-center justify-between gap-3 text-sm">
-              <span>Okundu onayı iste (alıcı "Okudum, anladım" der)</span>
+              <span>{t('Okundu onayı iste (alıcı "Okudum, anladım" der)')}</span>
               <Switch checked={ack} onCheckedChange={setAck} />
             </label>
             <label className="flex items-center justify-between gap-3 text-sm">
               <span>
-                Okumayana otomatik hatırlat
+                {t("Okumayana otomatik hatırlat")}
                 <span className="block text-xs text-foreground-muted">
-                  Yayından 3 gün sonra, sonra haftada bir; en çok 3 kez.
+                  {t("Yayından 3 gün sonra, sonra haftada bir; en çok 3 kez.")}
                 </span>
               </span>
               <Switch checked={remind} onCheckedChange={setRemind} />
             </label>
             <Field
-              label="Ek dosya (isteğe bağlı)"
-              hint="PDF, görsel, Word ya da Excel; en çok 10 MB. Yeni dosya eskisinin yerine geçer."
+              label={t("Ek dosya (isteğe bağlı)")}
+              hint={t(
+                "PDF, görsel, Word ya da Excel; en çok 10 MB. Yeni dosya eskisinin yerine geçer.",
+              )}
             >
               {(p) => (
                 <Input
@@ -669,7 +680,7 @@ function EditDialog({
                   onChange={(e) => {
                     const picked = e.target.files?.[0];
                     if (picked && picked.size > 10 * 1024 * 1024) {
-                      toast.error("Dosya 10 MB'dan büyük olamaz");
+                      toast.error(t("Dosya 10 MB'dan büyük olamaz"));
                       e.target.value = "";
                       return setFile(undefined);
                     }
@@ -706,7 +717,7 @@ function ScheduleDialog({ a, onClose }: { a: Managed; onClose: (done: boolean) =
     });
     setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success("Duyuru zamanlandı");
+    toast.success(t("Duyuru zamanlandı"));
     onClose(true);
   }
 
@@ -714,21 +725,24 @@ function ScheduleDialog({ a, onClose }: { a: Managed; onClose: (done: boolean) =
     <Dialog open onOpenChange={(o) => !o && onClose(false)}>
       <DialogContent
         icon={CalendarClock}
-        title="Yayın zamanı"
-        description={`"${a.title}" seçtiğiniz zamanda otomatik yayınlanır. Zamanlanan duyuru değiştirilemez; değiştirmek için zamanlamayı kaldırın.`}
+        title={t("Yayın zamanı")}
+        description={t(
+          '"{title}" seçtiğiniz zamanda otomatik yayınlanır. Zamanlanan duyuru değiştirilemez; değiştirmek için zamanlamayı kaldırın.',
+          { title: a.title },
+        )}
         footer={
           <>
             <Button variant="ghost" onClick={() => onClose(false)}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button onClick={() => void save()} disabled={busy || !at}>
-              Zamanla
+              {t("Zamanla")}
             </Button>
           </>
         }
       >
         <label className="flex flex-col gap-1.5 text-sm font-medium">
-          Tarih ve saat
+          {t("Tarih ve saat")}
           <Input type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} />
         </label>
       </DialogContent>

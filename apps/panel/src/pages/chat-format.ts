@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import type { MessageFile } from "@motivera/shared";
 
 export {
@@ -31,23 +32,28 @@ export interface ChatMessage {
   files: MessageFile[] | null;
 }
 
-export const UNKNOWN_PERSON = "Eski kullanıcı";
+export const UNKNOWN_PERSON = t("Eski kullanıcı");
 export function eventText(m: ChatMessage, mine: boolean): string {
-  const who = mine ? "Siz" : (m.author_name ?? UNKNOWN_PERSON);
+  const who = m.author_name ?? UNKNOWN_PERSON;
   const other = m.event_name ?? UNKNOWN_PERSON;
-  // "Siz" takes the second person plural ending.
-  const end = mine ? "nız" : "";
+  // Whole sentences: "Siz" takes its own verb ending, and other languages conjugate too.
   switch (m.event) {
     case "created":
-      return mine ? "Grubu kurdunuz" : `${who} grubu kurdu`;
+      return mine ? t("Grubu kurdunuz") : t("{who} grubu kurdu", { who });
     case "renamed":
-      return mine ? `Grubun adını "${m.body}" yaptınız` : `${who} grubun adını "${m.body}" yaptı`;
+      return mine
+        ? t('Grubun adını "{body}" yaptınız', { body: m.body ?? "" })
+        : t('{who} grubun adını "{body}" yaptı', { who, body: m.body ?? "" });
     case "added":
-      return `${who} gruba ekledi${end && "niz"}: ${other}`;
+      return mine
+        ? t("Siz gruba eklediniz: {other}", { other })
+        : t("{who} gruba ekledi: {other}", { who, other });
     case "removed":
-      return `${who} gruptan çıkardı${end}: ${other}`;
+      return mine
+        ? t("Siz gruptan çıkardınız: {other}", { other })
+        : t("{who} gruptan çıkardı: {other}", { who, other });
     default:
-      return `${who} gruptan ayrıldı${end}`;
+      return mine ? t("Siz gruptan ayrıldınız") : t("{who} gruptan ayrıldı", { who });
   }
 }
 
@@ -62,8 +68,8 @@ export function previewText(
   direct: boolean,
 ): string {
   const text = last.deleted
-    ? "Mesaj silindi"
-    : (last.body ?? (last.files > 1 ? `${last.files} dosya` : "Dosya"));
-  if (last.mine) return `Siz: ${text}`;
+    ? t("Mesaj silindi")
+    : (last.body ?? (last.files > 1 ? t("{count} dosya", { count: last.files }) : t("Dosya")));
+  if (last.mine) return t("Siz: {text}", { text });
   return direct ? text : `${(last.author ?? UNKNOWN_PERSON).split(" ")[0]}: ${text}`;
 }

@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Badge,
   Block,
@@ -34,6 +35,7 @@ import {
   labelSizeProblem,
   printHandover,
   printLabels,
+  RECORD_LOCALE,
 } from "./assets-print";
 import { ImportDialog } from "./assets-import-dialog";
 import { ItemDialog } from "./assets-item-dialog";
@@ -66,12 +68,12 @@ export interface Item {
   confirmed_at: string | null;
 }
 const STATUS: Record<Item["status"], string> = {
-  in_stock: "Depoda",
-  assigned: "Zimmetli",
-  retired: "Kullanım dışı",
+  in_stock: t("Depoda"),
+  assigned: t("Zimmetli"),
+  retired: t("Kullanım dışı"),
 };
-const POPUP_BLOCKED = "Yazdırma penceresi açılamadı, açılır pencerelere izin verin";
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
+const POPUP_BLOCKED = t("Yazdırma penceresi açılamadı, açılır pencerelere izin verin");
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "medium" });
 
 /** Zimmet: everyone sees and confirms their own items; people with assets.manage manage items and handovers. */
 export function AssetsPage() {
@@ -101,8 +103,8 @@ export function AssetsPage() {
 
   async function confirm(m: Mine) {
     const { error } = await supabase.rpc("confirm_asset", { p_assignment_id: m.assignment_id });
-    if (error) return toast.error("Teslim onayı kaydedilemedi");
-    toast.success("Teslim aldığınız kaydedildi");
+    if (error) return toast.error(t("Teslim onayı kaydedilemedi"));
+    toast.success(t("Teslim aldığınız kaydedildi"));
     waitingChanged();
     load();
   }
@@ -112,7 +114,7 @@ export function AssetsPage() {
     const { data, error } = await supabase.rpc("employee_assets", { p_employee_id: a.holder_id });
     const row = (data as Mine[] | null)?.find((r) => r.assignment_id === a.assignment_id);
     if (error || !row) {
-      toast.error("Tutanak hazırlanamadı. Sayfayı yenileyip tekrar deneyin.");
+      toast.error(t("Tutanak hazırlanamadı. Sayfayı yenileyip tekrar deneyin."));
       return null;
     }
     return { ...row, firm: panel.tenantName, person: a.holder_name ?? "" };
@@ -135,71 +137,77 @@ export function AssetsPage() {
     const doc = {
       tenant_id: panel.tenantId,
       employee_id: a.holder_id,
-      kind: "Zimmet tutanağı",
-      title: `${h.tag} · ${h.name} · ${new Date(h.assigned_at).toLocaleDateString("tr-TR")}`,
+      kind: "Zimmet tutanağı", // i18n-stored
+      title: `${h.tag} · ${h.name} · ${new Date(h.assigned_at).toLocaleDateString(RECORD_LOCALE)}`,
     };
     const { data: same } = await supabase
       .from("employee_documents")
       .select("id")
       .match(doc)
       .limit(1);
-    if (same?.length) return toast.info("Bu tutanak kişinin belgelerinde zaten var");
+    if (same?.length) return toast.info(t("Bu tutanak kişinin belgelerinde zaten var"));
     const image = await handoverImage({ ...h, confirmed_at: h.confirmed_at });
-    if (!image) return toast.error("Tutanak hazırlanamadı. Tekrar deneyin.");
+    if (!image) return toast.error(t("Tutanak hazırlanamadı. Tekrar deneyin."));
     const path = docPath(panel.tenantId, a.holder_id, image.type);
     const files = supabase.storage.from("documents");
     const up = await files.upload(path, image, { contentType: image.type });
-    if (up.error) return toast.error("Tutanak yüklenemedi. Tekrar deneyin.");
+    if (up.error) return toast.error(t("Tutanak yüklenemedi. Tekrar deneyin."));
     const { error } = await supabase
       .from("employee_documents")
       .insert({ ...doc, file_path: path, mime_type: image.type, size_bytes: image.size });
     if (error) {
       await files.remove([path]);
-      return toast.error("Tutanak kaydedilemedi. Tekrar deneyin.");
+      return toast.error(t("Tutanak kaydedilemedi. Tekrar deneyin."));
     }
-    toast.success(`Tutanak ${h.person} adlı kişinin belgelerine kaydedildi`);
+    toast.success(t("Tutanak {person} adlı kişinin belgelerine kaydedildi", { person: h.person }));
   }
 
   const unconfirmed = mine?.filter((m) => !m.confirmed_at).length ?? 0;
 
   return (
     <Page
-      title="Zimmet"
-      description="Üzerinize zimmetli eşyalar ve firmanın zimmet kalemleri."
+      title={t("Zimmet")}
+      description={t("Üzerinize zimmetli eşyalar ve firmanın zimmet kalemleri.")}
       actions={
         manage && (
           <span className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={() => setImporting(true)}>
               <Upload />
-              Toplu ekle
+              {t("Toplu ekle")}
             </Button>
             <Button
               variant="secondary"
               disabled={items.every((a) => a.status === "retired")}
               onClick={() => setLabels(true)}
             >
-              Etiketleri yazdır
+              {t("Etiketleri yazdır")}
             </Button>
             <Button onClick={() => setEditing({})}>
               <Plus className="size-4" />
-              Yeni kalem
+              {t("Yeni kalem")}
             </Button>
           </span>
         )
       }
     >
       <Block
-        title="Zimmetlerim"
+        title={t("Zimmetlerim")}
         icon={MODULE_ICONS.zimmet}
-        note={unconfirmed > 0 ? `${unconfirmed} eşya teslim onayınızı bekliyor` : undefined}
+        note={
+          unconfirmed > 0
+            ? t("{count} eşya teslim onayınızı bekliyor", { count: unconfirmed })
+            : undefined
+        }
       >
         {mine === undefined ? (
-          <p className="p-3 text-sm text-foreground-muted">Yükleniyor…</p>
+          <p className="p-3 text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
         ) : mine.length === 0 ? (
           <EmptyState
             illustration="assets"
-            title="Üzerinize zimmetli eşya yok"
-            description="Size bir eşya verildiğinde burada görünür, teslim aldığınızı buradan onaylarsınız."
+            title={t("Üzerinize zimmetli eşya yok")}
+            description={t(
+              "Size bir eşya verildiğinde burada görünür, teslim aldığınızı buradan onaylarsınız.",
+            )}
           />
         ) : (
           <Rows>
@@ -214,13 +222,13 @@ export function AssetsPage() {
                   />
                 }
                 title={m.name}
-                detail={`${m.tag}${m.serial_no ? ` · seri no ${m.serial_no}` : ""} · ${dateFmt.format(new Date(m.assigned_at))} tarihinde verildi`}
+                detail={`${m.tag}${m.serial_no ? ` · ${t("seri no {serial}", { serial: m.serial_no })}` : ""} · ${t("{date} tarihinde verildi", { date: dateFmt.format(new Date(m.assigned_at)) })}`}
               >
                 {m.confirmed_at ? (
-                  <Badge tone="success">Teslim aldınız</Badge>
+                  <Badge tone="success">{t("Teslim aldınız")}</Badge>
                 ) : (
                   <Button size="sm" onClick={() => void confirm(m)}>
-                    Teslim aldım
+                    {t("Teslim aldım")}
                   </Button>
                 )}
               </Row>
@@ -231,24 +239,26 @@ export function AssetsPage() {
 
       {manage && (
         <Block
-          title="Zimmet kalemleri"
+          title={t("Zimmet kalemleri")}
           icon={ClipboardList}
-          note="Firmanın eşyaları ve kimde oldukları"
+          note={t("Firmanın eşyaları ve kimde oldukları")}
         >
           {items.length === 0 ? (
             <EmptyState
               illustration="import"
-              title="Henüz kalem eklenmedi"
-              description="Bilgisayar, telefon, araç gibi eşyaları tek tek ekleyin ya da hazır listenizi yükleyin."
+              title={t("Henüz kalem eklenmedi")}
+              description={t(
+                "Bilgisayar, telefon, araç gibi eşyaları tek tek ekleyin ya da hazır listenizi yükleyin.",
+              )}
               action={
                 <span className="flex flex-wrap justify-center gap-2">
                   <Button variant="secondary" onClick={() => setImporting(true)}>
                     <Upload />
-                    Toplu ekle
+                    {t("Toplu ekle")}
                   </Button>
                   <Button onClick={() => setEditing({})}>
                     <Plus />
-                    Yeni kalem
+                    {t("Yeni kalem")}
                   </Button>
                 </span>
               }
@@ -264,9 +274,9 @@ export function AssetsPage() {
                   detail={[
                     a.tag,
                     a.holder_name,
-                    a.status === "assigned" && !a.confirmed_at && "teslim onayı bekleniyor",
+                    a.status === "assigned" && !a.confirmed_at && t("teslim onayı bekleniyor"),
                     a.category,
-                    a.serial_no && `seri no ${a.serial_no}`,
+                    a.serial_no && t("seri no {serial}", { serial: a.serial_no }),
                   ]
                     .filter(Boolean)
                     .join(" · ")}
@@ -277,20 +287,20 @@ export function AssetsPage() {
                   {a.status === "in_stock" && (
                     <>
                       <Button size="sm" onClick={() => setAssigning(a)}>
-                        Ver
+                        {t("Ver")}
                       </Button>
                       <Button size="sm" variant="secondary" onClick={() => setEditing(a)}>
-                        Düzenle
+                        {t("Düzenle")}
                       </Button>
                       <Button size="sm" variant="ghost" onClick={() => setRetiring(a)}>
-                        Kullanım dışı
+                        {t("Kullanım dışı")}
                       </Button>
                     </>
                   )}
                   {a.status === "assigned" && (
                     <>
                       <Button size="sm" variant="ghost" onClick={() => void print(a)}>
-                        Tutanağı yazdır
+                        {t("Tutanağı yazdır")}
                       </Button>
                       {a.confirmed_at && panel.permissions.has("employees.documents.edit") && (
                         <Button
@@ -302,11 +312,11 @@ export function AssetsPage() {
                             void saveRecord(a).finally(() => setSaving(undefined));
                           }}
                         >
-                          {saving === a.id ? "Kaydediliyor…" : "Belgelere kaydet"}
+                          {saving === a.id ? t("Kaydediliyor…") : t("Belgelere kaydet")}
                         </Button>
                       )}
                       <Button size="sm" variant="secondary" onClick={() => setReturning(a)}>
-                        İade al
+                        {t("İade al")}
                       </Button>
                     </>
                   )}
@@ -364,10 +374,14 @@ export function AssetsPage() {
         icon={<Archive />}
         open={retiring !== null}
         onOpenChange={(o) => !o && setRetiring(null)}
-        title="Kalem kullanım dışı bırakılsın mı?"
-        description={retiring ? `${retiring.name} (${retiring.tag}) artık zimmetlenemez.` : ""}
-        points={["Kayıt ve geçmiş zimmetler silinmez.", "Bu işlem geri alınamaz."]}
-        confirmLabel="Kullanım dışı bırak"
+        title={t("Kalem kullanım dışı bırakılsın mı?")}
+        description={
+          retiring
+            ? t("{name} ({tag}) artık zimmetlenemez.", { name: retiring.name, tag: retiring.tag })
+            : ""
+        }
+        points={[t("Kayıt ve geçmiş zimmetler silinmez."), t("Bu işlem geri alınamaz.")]}
+        confirmLabel={t("Kullanım dışı bırak")}
         tone="danger"
         onConfirm={async () => {
           const a = retiring;
@@ -375,7 +389,7 @@ export function AssetsPage() {
           if (!a) return;
           const { error } = await supabase.rpc("retire_asset", { p_asset_id: a.id });
           if (error) return toast.error(error.message);
-          toast.success("Kalem kullanım dışı bırakıldı");
+          toast.success(t("Kalem kullanım dışı bırakıldı"));
           load();
         }}
       />
@@ -415,19 +429,21 @@ function LabelsDialog({ items, onClose }: { items: Item[]; onClose: () => void }
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         icon={MODULE_ICONS.zimmet}
-        title="Etiketleri yazdır"
-        description={`Kullanım dışı olmayan ${items.length} kalemin etiketi hazırlanır.`}
+        title={t("Etiketleri yazdır")}
+        description={t("Kullanım dışı olmayan {count} kalemin etiketi hazırlanır.", {
+          count: items.length,
+        })}
         footer={
           <>
             <Button variant="ghost" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
-            <Button onClick={() => void print()}>Yazdır</Button>
+            <Button onClick={() => void print()}>{t("Yazdır")}</Button>
           </>
         }
       >
         <form className="flex flex-col gap-4" onSubmit={own(print)}>
-          <Field label="Kağıt">
+          <Field label={t("Kağıt")}>
             {(p) => (
               <Select
                 value={size.printer}
@@ -437,8 +453,8 @@ function LabelsDialog({ items, onClose }: { items: Item[]; onClose: () => void }
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="a4">A4 kağıt, 2 sütun</SelectItem>
-                  <SelectItem value="label">Etiket yazıcısı</SelectItem>
+                  <SelectItem value="a4">{t("A4 kağıt, 2 sütun")}</SelectItem>
+                  <SelectItem value="label">{t("Etiket yazıcısı")}</SelectItem>
                 </SelectContent>
               </Select>
             )}
@@ -447,7 +463,7 @@ function LabelsDialog({ items, onClose }: { items: Item[]; onClose: () => void }
             <>
               <div className="grid grid-cols-2 gap-3">
                 {(["width", "height"] as const).map((k) => (
-                  <Field key={k} label={k === "width" ? "En (mm)" : "Boy (mm)"}>
+                  <Field key={k} label={k === "width" ? t("En (mm)") : t("Boy (mm)")}>
                     {(p) => (
                       <Input
                         {...p}
@@ -469,8 +485,9 @@ function LabelsDialog({ items, onClose }: { items: Item[]; onClose: () => void }
                 </p>
               )}
               <p className="text-sm text-foreground-muted">
-                Her etiket ayrı sayfaya basılır. Yazdırma penceresinde aynı kağıt boyutunu seçin.
-                Ölçü bu tarayıcıda hatırlanır.
+                {t(
+                  "Her etiket ayrı sayfaya basılır. Yazdırma penceresinde aynı kağıt boyutunu seçin. Ölçü bu tarayıcıda hatırlanır.",
+                )}
               </p>
             </>
           )}
@@ -512,7 +529,7 @@ function AssignDialog({ item, onClose }: { item: Item; onClose: (done: boolean) 
     });
     setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success("Zimmet verildi, kişiye bildirim gitti");
+    toast.success(t("Zimmet verildi, kişiye bildirim gitti"));
     onClose(true);
   }
 
@@ -520,25 +537,28 @@ function AssignDialog({ item, onClose }: { item: Item; onClose: (done: boolean) 
     <Dialog open onOpenChange={(o) => !o && onClose(false)}>
       <DialogContent
         icon={Send}
-        title="Zimmet ver"
-        description={`${item.name} (${item.tag}) kime verilsin? Kişi teslim aldığını uygulamadan onaylar.`}
+        title={t("Zimmet ver")}
+        description={t("{name} ({tag}) kime verilsin? Kişi teslim aldığını uygulamadan onaylar.", {
+          name: item.name,
+          tag: item.tag,
+        })}
         footer={
           <>
             <Button variant="ghost" onClick={() => onClose(false)}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button onClick={() => void save()} disabled={busy || !who}>
-              Zimmetle
+              {t("Zimmetle")}
             </Button>
           </>
         }
       >
         <div className="flex flex-col gap-3">
-          <Field label="Kişi">
+          <Field label={t("Kişi")}>
             {(p) => (
               <Select value={who} onValueChange={setWho}>
                 <SelectTrigger id={p.id}>
-                  <SelectValue placeholder="Kişi seçin" />
+                  <SelectValue placeholder={t("Kişi seçin")} />
                 </SelectTrigger>
                 <SelectContent>
                   {people.map((e) => (
@@ -550,7 +570,7 @@ function AssignDialog({ item, onClose }: { item: Item; onClose: (done: boolean) 
               </Select>
             )}
           </Field>
-          <Field label="Not (isteğe bağlı)">
+          <Field label={t("Not (isteğe bağlı)")}>
             {(p) => (
               <Input
                 {...p}
@@ -579,7 +599,7 @@ function ReturnDialog({ item, onClose }: { item: Item; onClose: (done: boolean) 
     });
     setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success("İade alındı, kalem depoya döndü");
+    toast.success(t("İade alındı, kalem depoya döndü"));
     onClose(true);
   }
 
@@ -587,26 +607,30 @@ function ReturnDialog({ item, onClose }: { item: Item; onClose: (done: boolean) 
     <Dialog open onOpenChange={(o) => !o && onClose(false)}>
       <DialogContent
         icon={Undo2}
-        title="İade al"
-        description={`${item.name} (${item.tag}) ${item.holder_name ?? ""} üzerinden depoya alınır.`}
+        title={t("İade al")}
+        description={t("{name} ({tag}) {holder_name} üzerinden depoya alınır.", {
+          name: item.name,
+          tag: item.tag,
+          holder_name: item.holder_name ?? "",
+        })}
         footer={
           <>
             <Button variant="ghost" onClick={() => onClose(false)}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button onClick={() => void save()} disabled={busy}>
-              İade al
+              {t("İade al")}
             </Button>
           </>
         }
       >
-        <Field label="Durum notu (isteğe bağlı)">
+        <Field label={t("Durum notu (isteğe bağlı)")}>
           {(p) => (
             <Input
               {...p}
               value={note}
               maxLength={300}
-              placeholder="Çizik var, şarj aleti eksik…"
+              placeholder={t("Çizik var, şarj aleti eksik…")}
               onChange={(e) => setNote(e.target.value)}
             />
           )}

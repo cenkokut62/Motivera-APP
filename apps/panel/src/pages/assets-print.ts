@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import QRCode from "qrcode";
 
 const esc = (s: string) =>
@@ -30,11 +31,12 @@ export const LABEL_MM = { width: [25, 150], height: [15, 100] } as const;
 export function labelSizeProblem(s: LabelSize): string | null {
   if (s === "a4") return null;
   for (const [k, name] of [
-    ["width", "En"],
-    ["height", "Boy"],
+    ["width", t("En", undefined, "size")],
+    ["height", t("Boy", undefined, "size")],
   ] as const) {
     const [min, max] = LABEL_MM[k];
-    if (!(s[k] >= min && s[k] <= max)) return `${name} ${min} ile ${max} mm arasında olmalı`;
+    if (!(s[k] >= min && s[k] <= max))
+      return t("{name} {min} ile {max} mm arasında olmalı", { name, min, max });
   }
   return null;
 }
@@ -60,7 +62,11 @@ export async function printLabels(
       return `<div class="l">${svg}<div><b>${esc(a.tag)}</b><br>${esc(a.name)}<br><small>${esc(firm)}</small></div></div>`;
     }),
   );
-  return printHtml("Zimmet etiketleri", labelCss(size), `<div class="g">${cells.join("")}</div>`);
+  return printHtml(
+    t("Zimmet etiketleri"),
+    labelCss(size),
+    `<div class="g">${cells.join("")}</div>`,
+  );
 }
 
 export interface Handover {
@@ -75,27 +81,29 @@ export interface Handover {
   confirmed_at: string | null;
   note: string | null;
 }
-const dt = (iso: string) => new Date(iso).toLocaleDateString("tr-TR");
+/** The handover record is a legal document kept with the person, so it is always Turkish. */
+export const RECORD_LOCALE = "tr-TR";
+const dt = (iso: string) => new Date(iso).toLocaleDateString(RECORD_LOCALE);
 
 const handoverRows = (h: Handover): [string, string][] => [
-  ["Teslim alan", h.person],
-  ["Zimmet no", h.tag],
-  ["Eşya", h.name],
-  ["Seri no", h.serial_no ?? "—"],
-  ["Teslim tarihi", dt(h.assigned_at)],
-  ["Not", h.note ?? "—"],
+  ["Teslim alan", h.person], // i18n-stored
+  ["Zimmet no", h.tag], // i18n-stored
+  ["Eşya", h.name], // i18n-stored
+  ["Seri no", h.serial_no ?? "—"], // i18n-stored
+  ["Teslim tarihi", dt(h.assigned_at)], // i18n-stored
+  ["Not", h.note ?? "—"], // i18n-stored
 ];
 
 /** Handover record for one assignment: prints (or saves as PDF from the print dialog). */
 export function printHandover(h: Handover) {
   const rows = [
     ...handoverRows(h),
-    ["Uygulamada teslim onayı", h.confirmed_at ? dt(h.confirmed_at) : "Henüz onaylanmadı"],
+    ["Uygulamada teslim onayı", h.confirmed_at ? dt(h.confirmed_at) : "Henüz onaylanmadı"], // i18n-stored
   ].map(([k, v]) => `<tr><th>${k}</th><td>${esc(v!)}</td></tr>`);
   return printHtml(
-    "Zimmet teslim tutanağı",
+    "Zimmet teslim tutanağı", // i18n-stored
     "h1{font-size:20px}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #999;padding:8px;text-align:left}th{width:30%;background:#f3f1ff}.s{display:flex;gap:48px;margin-top:64px}.s div{flex:1;border-top:1px solid #333;padding-top:6px}",
-    `${h.logo ? `<img alt="" src="${esc(h.logo)}" style="max-height:56px;max-width:220px">` : ""}<h1>Zimmet teslim tutanağı</h1><p>${esc(h.firm)}</p><table>${rows.join("")}</table><p>Yukarıda belirtilen eşyayı sağlam ve eksiksiz teslim aldım.</p><div class="s"><div>Teslim alan</div><div>Teslim eden</div></div>`,
+    `${h.logo ? `<img alt="" src="${esc(h.logo)}" style="max-height:56px;max-width:220px">` : ""}<h1>Zimmet teslim tutanağı</h1><p>${esc(h.firm)}</p><table>${rows.join("")}</table><p>Yukarıda belirtilen eşyayı sağlam ve eksiksiz teslim aldım.</p><div class="s"><div>Teslim alan</div><div>Teslim eden</div></div>`, // i18n-stored
   );
 }
 
@@ -140,7 +148,7 @@ export function handoverImage(h: Handover & { confirmed_at: string }): Promise<B
     }
   };
   font(42, true);
-  write("Zimmet teslim tutanağı", left, right - left, 60);
+  write("Zimmet teslim tutanağı", left, right - left, 60); // i18n-stored
   font(28);
   write(h.firm, left, right - left, 40);
   y += 30;
@@ -156,13 +164,13 @@ export function handoverImage(h: Handover & { confirmed_at: string }): Promise<B
     c.strokeRect(split, top, right - split, y - top);
   }
   y += 40;
-  const at = new Date(h.confirmed_at).toLocaleString("tr-TR", {
+  const at = new Date(h.confirmed_at).toLocaleString(RECORD_LOCALE, {
     dateStyle: "long",
     timeStyle: "short",
     timeZone: "Europe/Istanbul",
   });
   write(
-    `${h.person}, bu eşyayı teslim aldığını ${at} tarihinde Motivera'da kendi hesabıyla onayladı.`,
+    `${h.person}, bu eşyayı teslim aldığını ${at} tarihinde Motivera'da kendi hesabıyla onayladı.`, // i18n-stored
     left,
     right - left,
     38,

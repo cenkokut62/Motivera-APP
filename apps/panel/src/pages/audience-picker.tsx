@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   toast,
   Field,
@@ -70,7 +71,7 @@ export function AudiencePicker({
 
   return (
     <div className="flex flex-col gap-2">
-      <Field label="Kime">
+      <Field label={t("Kime")}>
         {(p) => (
           <Select
             value={audience}
@@ -96,10 +97,10 @@ export function AudiencePicker({
         <fieldset className="flex flex-col gap-2">
           <legend className="sr-only">{label}</legend>
           {!ready ? (
-            <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+            <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
           ) : !loaded.options ? (
             <p className="text-sm text-foreground-muted">
-              Liste yüklenemedi. Pencereyi yeniden açın.
+              {t("Liste yüklenemedi. Pencereyi yeniden açın.")}
             </p>
           ) : options.length === 0 ? (
             <p className="text-sm text-foreground-muted">{empty}</p>
@@ -108,8 +109,8 @@ export function AudiencePicker({
               {options.length > 8 && (
                 <Input
                   type="search"
-                  aria-label="Listede ara"
-                  placeholder="Ara"
+                  aria-label={t("Listede ara")}
+                  placeholder={t("Ara")}
                   value={filter}
                   onChange={(e) => setFilter(e.target.value)}
                 />
@@ -135,7 +136,9 @@ export function AudiencePicker({
                     </label>
                   ))}
               </div>
-              <span className="text-xs text-foreground-muted">{targets.length} seçili</span>
+              <span className="text-xs text-foreground-muted">
+                {t("{count} seçili", { count: targets.length })}
+              </span>
               {audience === "employees" && (
                 <TeamAdd
                   onAdd={(ids) =>
@@ -179,13 +182,13 @@ function TeamAdd({ onAdd }: { onAdd: (employeeIds: string[]) => void }) {
       .select("id, positions!inner(team_id)")
       .eq("positions.team_id", teamId)
       .neq("status", "left");
-    if (error) return toast.error("Ekip yüklenemedi");
+    if (error) return toast.error(t("Ekip yüklenemedi"));
     onAdd(data.map((e) => e.id as string));
   }
   return (
     <Select value="" onValueChange={(v) => void add(v)}>
-      <SelectTrigger aria-label="Bir ekibin tamamını ekle">
-        <SelectValue placeholder="Bir ekibin tamamını ekle" />
+      <SelectTrigger aria-label={t("Bir ekibin tamamını ekle")}>
+        <SelectValue placeholder={t("Bir ekibin tamamını ekle")} />
       </SelectTrigger>
       <SelectContent>
         {teams.map((t) => (

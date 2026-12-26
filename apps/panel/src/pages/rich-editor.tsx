@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { Button, cn } from "@motivera/ui";
 import { Markdown } from "@tiptap/markdown";
 import Placeholder from "@tiptap/extension-placeholder";
@@ -110,12 +111,12 @@ export function LinkRow({
           }
           if (e.key === "Escape") onClose();
         }}
-        placeholder="https://… ya da ornek@firma.com için mailto:"
-        aria-label="Bağlantı adresi"
+        placeholder={t("https://… ya da ornek@firma.com için mailto:")}
+        aria-label={t("Bağlantı adresi")}
         className="h-8 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-sm outline-none focus:border-primary"
       />
       <Button type="button" size="sm" onClick={apply} disabled={!safeUrl(url)}>
-        Ekle
+        {t("Ekle")}
       </Button>
     </div>
   );
@@ -138,7 +139,7 @@ export function RichEditor({
     contentType: "markdown",
     immediatelyRender: true,
     editorProps: {
-      attributes: { class: "min-h-48 px-4 py-3 outline-none", "aria-label": "Duyuru metni" },
+      attributes: { class: "min-h-48 px-4 py-3 outline-none", "aria-label": t("Duyuru metni") },
     },
     onUpdate: ({ editor: e }) => onChange(e.getMarkdown()),
   });
@@ -171,66 +172,82 @@ export function RichEditor({
     <div className="flex flex-col overflow-hidden rounded-card border border-border bg-background focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
       <div
         role="toolbar"
-        aria-label="Metin biçimi"
+        aria-label={t("Metin biçimi")}
         className="flex flex-wrap items-center gap-0.5 border-b border-border bg-surface px-2 py-1.5"
       >
         <Tool
-          label="Başlık"
+          label={t("Başlık")}
           active={s.h2}
           onClick={() => chain().toggleHeading({ level: 2 }).run()}
         >
           <Heading2 />
         </Tool>
         <Tool
-          label="Alt başlık"
+          label={t("Alt başlık")}
           active={s.h3}
           onClick={() => chain().toggleHeading({ level: 3 }).run()}
         >
           <Heading3 />
         </Tool>
         <span aria-hidden className="mx-1 h-5 w-px bg-border" />
-        <Tool label="Kalın (Ctrl+B)" active={s.bold} onClick={() => chain().toggleBold().run()}>
+        <Tool
+          label={t("Kalın (Ctrl+B)")}
+          active={s.bold}
+          onClick={() => chain().toggleBold().run()}
+        >
           <Bold />
         </Tool>
         <Tool
-          label="İtalik (Ctrl+I)"
+          label={t("İtalik (Ctrl+I)")}
           active={s.italic}
           onClick={() => chain().toggleItalic().run()}
         >
           <Italic />
         </Tool>
-        <Tool label="Üstü çizili" active={s.strike} onClick={() => chain().toggleStrike().run()}>
+        <Tool
+          label={t("Üstü çizili")}
+          active={s.strike}
+          onClick={() => chain().toggleStrike().run()}
+        >
           <Strikethrough />
         </Tool>
         <span aria-hidden className="mx-1 h-5 w-px bg-border" />
-        <Tool label="Madde listesi" active={s.ul} onClick={() => chain().toggleBulletList().run()}>
+        <Tool
+          label={t("Madde listesi")}
+          active={s.ul}
+          onClick={() => chain().toggleBulletList().run()}
+        >
           <List />
         </Tool>
         <Tool
-          label="Numaralı liste"
+          label={t("Numaralı liste")}
           active={s.ol}
           onClick={() => chain().toggleOrderedList().run()}
         >
           <ListOrdered />
         </Tool>
-        <Tool label="Alıntı" active={s.quote} onClick={() => chain().toggleBlockquote().run()}>
+        <Tool label={t("Alıntı")} active={s.quote} onClick={() => chain().toggleBlockquote().run()}>
           <Quote />
         </Tool>
-        <Tool label="Ayraç" onClick={() => chain().setHorizontalRule().run()}>
+        <Tool label={t("Ayraç")} onClick={() => chain().setHorizontalRule().run()}>
           <Minus />
         </Tool>
         <Tool
-          label={s.link ? "Bağlantıyı kaldır" : "Bağlantı ekle"}
+          label={s.link ? t("Bağlantıyı kaldır") : t("Bağlantı ekle")}
           active={s.link || linkOpen}
           onClick={() => (s.link ? chain().unsetLink().run() : setLinkOpen((o) => !o))}
         >
           <Link2 />
         </Tool>
         <span className="flex-1" />
-        <Tool label="Geri al (Ctrl+Z)" disabled={!s.undo} onClick={() => chain().undo().run()}>
+        <Tool label={t("Geri al (Ctrl+Z)")} disabled={!s.undo} onClick={() => chain().undo().run()}>
           <Undo2 />
         </Tool>
-        <Tool label="Yinele (Ctrl+Shift+Z)" disabled={!s.redo} onClick={() => chain().redo().run()}>
+        <Tool
+          label={t("Yinele (Ctrl+Shift+Z)")}
+          disabled={!s.redo}
+          onClick={() => chain().redo().run()}
+        >
           <Redo2 />
         </Tool>
       </div>

@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { Alert, Button, Field, Input, Switch, toast } from "@motivera/ui";
 import { Plus, X } from "@motivera/ui/icons";
 import { useEffect, useId, useState } from "react";
@@ -49,9 +50,9 @@ export function PollEditor({
     <div className="flex flex-col gap-4">
       <label className="flex items-center justify-between gap-3 text-sm">
         <span>
-          Anket ekle
+          {t("Anket ekle")}
           <span className="block text-xs text-foreground-muted">
-            Alıcılar duyurunun altında oy verir.
+            {t("Alıcılar duyurunun altında oy verir.")}
           </span>
         </span>
         <Switch
@@ -66,8 +67,8 @@ export function PollEditor({
       </label>
       {poll && (
         <fieldset className="flex flex-col gap-4 rounded-card border border-border p-4">
-          <legend className="sr-only">Anket</legend>
-          <Field label="Soru">
+          <legend className="sr-only">{t("Anket")}</legend>
+          <Field label={t("Soru")}>
             {(p) => (
               <Input
                 {...p}
@@ -78,12 +79,12 @@ export function PollEditor({
             )}
           </Field>
           <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium">Seçenekler</span>
+            <span className="text-sm font-medium">{t("Seçenekler")}</span>
             {poll.options.map((o, i) => (
               <div key={i} className="flex items-center gap-2">
                 <Input
-                  aria-label={`${i + 1}. seçenek`}
-                  placeholder={`${i + 1}. seçenek`}
+                  aria-label={t("{x}. seçenek", { x: i + 1 })}
+                  placeholder={t("{x}. seçenek", { x: i + 1 })}
                   maxLength={100}
                   value={o}
                   onChange={(e) => setOption(i, e.target.value)}
@@ -93,7 +94,7 @@ export function PollEditor({
                     type="button"
                     size="sm"
                     variant="ghost"
-                    aria-label={`${i + 1}. seçeneği sil`}
+                    aria-label={t("{x}. seçeneği sil", { x: i + 1 })}
                     onClick={() =>
                       onChange({ ...poll, options: poll.options.filter((_, n) => n !== i) })
                     }
@@ -112,22 +113,24 @@ export function PollEditor({
                 onClick={() => onChange({ ...poll, options: [...poll.options, ""] })}
               >
                 <Plus className="size-4" />
-                Seçenek ekle
+                {t("Seçenek ekle")}
               </Button>
             )}
           </div>
           <SwitchRow
-            label="Birden çok seçenek seçilebilsin"
-            hint="Kapalıyken herkes tek seçenek işaretler."
+            label={t("Birden çok seçenek seçilebilsin")}
+            hint={t("Kapalıyken herkes tek seçenek işaretler.")}
             checked={poll.multiple}
             onChange={(multiple) => onChange({ ...poll, multiple })}
           />
           <SwitchRow
-            label="Gizli oylama"
+            label={t("Gizli oylama")}
             hint={
               poll.anonymous
-                ? "Kimin neyi seçtiği saklanmaz. Sonuçlar 3 oydan sonra görünür."
-                : "Kimin neyi seçtiğini duyuru yöneticileri görür; çalışana oy vermeden önce söylenir."
+                ? t("Kimin neyi seçtiği saklanmaz. Sonuçlar 3 oydan sonra görünür.")
+                : t(
+                    "Kimin neyi seçtiğini duyuru yöneticileri görür; çalışana oy vermeden önce söylenir.",
+                  )
             }
             checked={poll.anonymous}
             onChange={(anonymous) => onChange({ ...poll, anonymous })}
@@ -142,7 +145,9 @@ function Results({ poll }: { poll: Poll }) {
   if (!poll.counts)
     return (
       <p className="text-sm text-foreground-muted">
-        {poll.voters ?? 0} kişi oy verdi. Gizli oylamada sonuçlar 3 oydan sonra görünür.
+        {t("{count} kişi oy verdi. Gizli oylamada sonuçlar 3 oydan sonra görünür.", {
+          count: poll.voters ?? 0,
+        })}
       </p>
     );
   return (
@@ -156,7 +161,7 @@ function Results({ poll }: { poll: Poll }) {
                 <span className="min-w-0 break-words">
                   {o}
                   {poll.my_choices?.includes(i + 1) && (
-                    <span className="text-foreground-muted"> (sizin oyunuz)</span>
+                    <span className="text-foreground-muted"> {t("(sizin oyunuz)")}</span>
                   )}
                 </span>
                 <span className="shrink-0 tabular-nums text-foreground-muted">
@@ -174,8 +179,8 @@ function Results({ poll }: { poll: Poll }) {
         })}
       </ul>
       <p className="text-xs text-foreground-muted">
-        {poll.voters} kişi oy verdi.
-        {poll.multiple && " Birden çok seçenek seçilebildiği için toplam %100'ü aşabilir."}
+        {t("{count} kişi oy verdi.", { count: poll.voters ?? 0 })}
+        {poll.multiple && t(" Birden çok seçenek seçilebildiği için toplam %100'ü aşabilir.")}
       </p>
     </div>
   );
@@ -208,7 +213,8 @@ export function PollBox({ id, report = false }: { id: string; report?: boolean }
     };
   }, [id, report, version]);
 
-  if (failed) return <Alert title="Anket yüklenemedi">Pencereyi kapatıp yeniden açın.</Alert>;
+  if (failed)
+    return <Alert title={t("Anket yüklenemedi")}>{t("Pencereyi kapatıp yeniden açın.")}</Alert>;
   if (!poll) return null;
 
   async function vote() {
@@ -216,7 +222,7 @@ export function PollBox({ id, report = false }: { id: string; report?: boolean }
     const { error } = await supabase.rpc("vote_announcement", { p_id: id, p_choices: chosen });
     setBusy(false);
     if (error) toast.error(error.message);
-    else toast.success("Oyunuz kaydedildi");
+    else toast.success(t("Oyunuz kaydedildi"));
     setVersion((v) => v + 1);
   }
 
@@ -255,17 +261,17 @@ export function PollBox({ id, report = false }: { id: string; report?: boolean }
           </div>
           <p className="text-xs text-foreground-muted">
             {poll.anonymous
-              ? "Gizli oylama: seçiminiz adınızla birlikte saklanmaz."
-              : "İsimli oylama: duyuru yöneticileri neyi seçtiğinizi görür."}{" "}
-            {poll.multiple && "Birden çok seçenek işaretleyebilirsiniz. "}
-            Oyunuzu sonradan değiştiremezsiniz.
+              ? t("Gizli oylama: seçiminiz adınızla birlikte saklanmaz.")
+              : t("İsimli oylama: duyuru yöneticileri neyi seçtiğinizi görür.")}{" "}
+            {poll.multiple && t("Birden çok seçenek işaretleyebilirsiniz. ")}
+            {t("Oyunuzu sonradan değiştiremezsiniz.")}
           </p>
           <Button
             className="self-start"
             disabled={busy || chosen.length === 0}
             onClick={() => void vote()}
           >
-            Oy ver
+            {t("Oy ver")}
           </Button>
         </>
       )}

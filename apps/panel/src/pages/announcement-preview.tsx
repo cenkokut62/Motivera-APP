@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { AnnouncementCover } from "./announcement-cover";
 import { AnnouncementIcon } from "./announcement-icon";
 import { KIND_LABEL, type Kind } from "./announcements";
@@ -16,8 +17,13 @@ export function AnnouncementPreview({
   ack: boolean;
 }) {
   return (
-    <aside aria-label="Önizleme" className="flex flex-col gap-2 lg:sticky lg:top-0 lg:self-start">
-      <span className="text-xs font-medium text-foreground-muted">Telefonda böyle görünür</span>
+    <aside
+      aria-label={t("Önizleme")}
+      className="flex flex-col gap-2 lg:sticky lg:top-0 lg:self-start"
+    >
+      <span className="text-xs font-medium text-foreground-muted">
+        {t("Telefonda böyle görünür")}
+      </span>
       <div className="rounded-[2rem] border border-border bg-surface p-2.5 shadow-sm">
         <div className="flex max-h-[34rem] flex-col overflow-hidden rounded-[1.5rem] bg-background">
           <AnnouncementCover kind={kind} />
@@ -27,16 +33,16 @@ export function AnnouncementPreview({
               {KIND_LABEL[kind]}
             </span>
             <h3 className="font-heading text-base leading-snug font-semibold">
-              {title.trim() || "Duyuru başlığı"}
+              {title.trim() || t("Duyuru başlığı")}
             </h3>
             {body.trim() ? (
               <RichText markdown={body} />
             ) : (
-              <p className="text-sm text-foreground-muted">Metin burada görünür.</p>
+              <p className="text-sm text-foreground-muted">{t("Metin burada görünür.")}</p>
             )}
             {ack && (
               <span className="mt-1 grid h-9 place-items-center rounded-md bg-primary text-sm font-medium text-on-primary">
-                Okudum, anladım
+                {t("Okudum, anladım")}
               </span>
             )}
           </div>

@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { Alert, Button, EmptyState, Input, cn } from "@motivera/ui";
 import { SquarePen } from "lucide-react";
 import { BellOff } from "@motivera/ui/icons";
@@ -33,12 +34,14 @@ export function ChatPage() {
   if (panel.locked)
     return (
       <div className="p-6">
-        <Alert title="Sohbet kapalı">Firma hesabı kilitliyken sohbet kullanılamaz.</Alert>
+        <Alert title={t("Sohbet kapalı")}>
+          {t("Firma hesabı kilitliyken sohbet kullanılamaz.")}
+        </Alert>
       </div>
     );
   return (
     <div className="mx-auto h-[calc(100dvh-3.5rem)] min-h-96 w-full max-w-[90rem] p-3 md:h-auto md:flex-1">
-      <h1 className="sr-only">Sohbet</h1>
+      <h1 className="sr-only">{t("Sohbet")}</h1>
       <div className="flex h-full overflow-hidden rounded-shell bg-background shadow-(--shadow-shell) ring-1 ring-border/70">
         <div
           className={cn(
@@ -61,11 +64,11 @@ export function ChatPage() {
             <EmptyState
               className="m-auto"
               illustration="search"
-              title="Bu sohbet açılamıyor"
-              description="Gruptan çıkarılmış olabilirsiniz ya da sohbet silinmiştir."
+              title={t("Bu sohbet açılamıyor")}
+              description={t("Gruptan çıkarılmış olabilirsiniz ya da sohbet silinmiştir.")}
               action={
                 <Button asChild variant="secondary">
-                  <Link to={base}>Sohbetlere dön</Link>
+                  <Link to={base}>{t("Sohbetlere dön")}</Link>
                 </Button>
               }
             />
@@ -73,16 +76,16 @@ export function ChatPage() {
             <div className="m-auto flex flex-col items-center gap-3 p-6 text-sm text-foreground-muted">
               {failed ? (
                 <>
-                  <p role="alert">Sohbet yüklenemedi.</p>
+                  <p role="alert">{t("Sohbet yüklenemedi.")}</p>
                   <Button variant="secondary" onClick={() => void reload()}>
-                    Yeniden dene
+                    {t("Yeniden dene")}
                   </Button>
                   <Button asChild variant="link">
-                    <Link to={base}>Sohbetlere dön</Link>
+                    <Link to={base}>{t("Sohbetlere dön")}</Link>
                   </Button>
                 </>
               ) : (
-                "Yükleniyor…"
+                t("Yükleniyor…")
               )}
             </div>
           ) : (
@@ -90,8 +93,8 @@ export function ChatPage() {
               <EmptyState
                 className="m-auto"
                 illustration="people"
-                title="Bir sohbet seçin"
-                description="Soldan bir konuşma açın ya da ekibinizden birine yazın."
+                title={t("Bir sohbet seçin")}
+                description={t("Soldan bir konuşma açın ya da ekibinizden birine yazın.")}
               />
             )
           )}
@@ -153,38 +156,39 @@ function ConversationList({
     <>
       <div className="flex h-16 shrink-0 items-center justify-between gap-2 pr-3 pl-4">
         <p aria-hidden className="font-heading text-lg font-semibold tracking-[-0.01em]">
-          Sohbet
+          {t("Sohbet")}
         </p>
         <Button size="sm" onClick={onNew}>
           <SquarePen />
-          Yeni sohbet
+          {t("Yeni sohbet")}
         </Button>
       </div>
       <div className="px-3 pb-3">
         <Input
           type="search"
-          aria-label="Kişi, grup veya mesaj ara"
-          placeholder="Kişi, grup veya mesaj ara"
+          aria-label={t("Kişi, grup veya mesaj ara")}
+          placeholder={t("Kişi, grup veya mesaj ara")}
           value={query}
           maxLength={100}
           onChange={(e) => setQuery(e.target.value)}
         />
       </div>
-      <nav aria-label="Sohbetler" className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
+      <nav aria-label={t("Sohbetler")} className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
         {failed && !conversations && (
-          <Alert title="Sohbetler yüklenemedi" className="mx-1">
+          <Alert title={t("Sohbetler yüklenemedi")} className="mx-1">
             <button type="button" className="underline" onClick={() => void reload()}>
-              Yeniden dene
+              {t("Yeniden dene")}
             </button>
           </Alert>
         )}
         {!conversations && !failed && (
-          <p className="px-2 py-3 text-sm text-foreground-muted">Yükleniyor…</p>
+          <p className="px-2 py-3 text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
         )}
         {conversations?.length === 0 && (
           <p className="px-2 py-3 text-sm leading-relaxed text-foreground-muted">
-            Henüz sohbetiniz yok. &quot;Yeni sohbet&quot; ile panel kullanan bir çalışma
-            arkadaşınıza yazın ya da grup kurun.
+            {t(
+              "Henüz sohbetiniz yok. “Yeni sohbet” ile panel kullanan bir çalışma arkadaşınıza yazın ya da grup kurun.",
+            )}
           </p>
         )}
         <ul className="flex flex-col gap-0.5">
@@ -219,11 +223,11 @@ function ConversationList({
                           unread ? "text-foreground" : "text-foreground-muted",
                         )}
                       >
-                        {c.last ? previewText(c.last, c.direct) : "Henüz mesaj yok"}
+                        {c.last ? previewText(c.last, c.direct) : t("Henüz mesaj yok")}
                       </span>
                       {c.muted && (
                         <BellOff
-                          aria-label="Sessizde"
+                          aria-label={t("Sessizde")}
                           className="size-3.5 shrink-0 text-foreground-muted"
                         />
                       )}
@@ -235,7 +239,7 @@ function ConversationList({
                           )}
                         >
                           {c.unread > 99 ? "99+" : c.unread}
-                          <span className="sr-only"> okunmamış mesaj</span>
+                          <span className="sr-only"> {t("okunmamış mesaj")}</span>
                         </span>
                       )}
                     </span>
@@ -246,17 +250,17 @@ function ConversationList({
           })}
         </ul>
         {searching && (
-          <section aria-label="Mesajlar" className="mt-3">
+          <section aria-label={t("Mesajlar")} className="mt-3">
             <p className="px-2 pb-1 text-xs font-medium text-foreground-muted">
               {found === undefined
-                ? "Mesajlar aranıyor…"
+                ? t("Mesajlar aranıyor…")
                 : found === null
-                  ? "Mesajlarda arama yapılamadı"
+                  ? t("Mesajlarda arama yapılamadı")
                   : found.length === 0
-                    ? "Eşleşen mesaj yok"
+                    ? t("Eşleşen mesaj yok")
                     : found.length === 50
-                      ? "Mesajlar (en yeni 50)"
-                      : `Mesajlar (${found.length})`}
+                      ? t("Mesajlar (en yeni 50)")
+                      : t("Mesajlar ({count})", { count: found.length })}
             </p>
             <ul className="flex flex-col gap-0.5">
               {found?.map((h) => {

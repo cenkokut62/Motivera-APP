@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   MAX_FILES,
   SUPPORT_CATEGORIES,
@@ -66,7 +67,7 @@ export function SupportPage() {
 
   return (
     <div className="mx-auto h-[calc(100dvh-3.5rem)] min-h-96 w-full max-w-[90rem] p-3 md:h-auto md:flex-1">
-      <h1 className="sr-only">Destek</h1>
+      <h1 className="sr-only">{t("Destek")}</h1>
       <div className="flex h-full overflow-hidden rounded-shell bg-background shadow-(--shadow-shell) ring-1 ring-border/70">
         <div
           className={cn(
@@ -76,50 +77,54 @@ export function SupportPage() {
         >
           <div className="flex h-16 shrink-0 items-center justify-between gap-2 pr-3 pl-4">
             <p aria-hidden className="font-heading text-lg font-semibold tracking-[-0.01em]">
-              Destek
+              {t("Destek")}
             </p>
             <Button size="sm" onClick={() => setOpening(true)}>
               <Plus />
-              Yeni kayıt
+              {t("Yeni kayıt")}
             </Button>
           </div>
           {(tickets?.length ?? 0) > 5 && (
             <div className="px-3 pb-3">
               <Input
                 type="search"
-                aria-label="Konu veya numara ara"
-                placeholder="Konu veya numara ara"
+                aria-label={t("Konu veya numara ara")}
+                placeholder={t("Konu veya numara ara")}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
             </div>
           )}
           <HelpArticles />
-          <nav aria-label="Destek kayıtları" className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
+          <nav
+            aria-label={t("Destek kayıtları")}
+            className="min-h-0 flex-1 overflow-y-auto px-2 pb-2"
+          >
             {failed && !tickets && (
-              <Alert title="Destek kayıtları yüklenemedi" className="mx-1">
+              <Alert title={t("Destek kayıtları yüklenemedi")} className="mx-1">
                 <button type="button" className="underline" onClick={() => void reload()}>
-                  Yeniden dene
+                  {t("Yeniden dene")}
                 </button>
               </Alert>
             )}
             {!tickets && !failed && (
-              <p className="px-2 py-3 text-sm text-foreground-muted">Yükleniyor…</p>
+              <p className="px-2 py-3 text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
             )}
             {tickets?.length === 0 && (
               <p className="px-2 py-3 text-sm leading-relaxed text-foreground-muted">
-                Henüz destek kaydınız yok. Bir sorunuz olduğunda &quot;Yeni kayıt&quot; ile bize
-                yazın, yanıtı burada okuyun.
+                {t(
+                  "Henüz destek kaydınız yok. Bir sorunuz olduğunda “Yeni kayıt” ile bize yazın, yanıtı burada okuyun.",
+                )}
               </p>
             )}
             {q && tickets && shown.length === 0 && (
-              <p className="px-2 py-3 text-sm text-foreground-muted">Eşleşen kayıt yok.</p>
+              <p className="px-2 py-3 text-sm text-foreground-muted">{t("Eşleşen kayıt yok.")}</p>
             )}
             <SupportList tickets={active} openId={ticketId} hq={false} link={link} />
             {done.length > 0 && (
               <>
                 <p className="px-3 pt-4 pb-1 text-xs font-medium text-foreground-muted">
-                  Tamamlananlar
+                  {t("Tamamlananlar")}
                 </p>
                 <SupportList tickets={done} openId={ticketId} hq={false} link={link} />
               </>
@@ -133,19 +138,19 @@ export function SupportPage() {
             <div className="m-auto flex flex-col items-center gap-3 p-6 text-sm text-foreground-muted">
               <p role={tickets || failed ? "alert" : "status"}>
                 {tickets
-                  ? "Bu destek kaydı bulunamadı ya da size açık değil."
+                  ? t("Bu destek kaydı bulunamadı ya da size açık değil.")
                   : failed
-                    ? "Destek kaydı yüklenemedi."
-                    : "Yükleniyor…"}
+                    ? t("Destek kaydı yüklenemedi.")
+                    : t("Yükleniyor…")}
               </p>
               {failed && !tickets && (
                 <Button variant="secondary" onClick={() => void reload()}>
-                  Yeniden dene
+                  {t("Yeniden dene")}
                 </Button>
               )}
               {(tickets || failed) && (
                 <Button asChild variant="link">
-                  <Link to={base}>Destek kayıtlarına dön</Link>
+                  <Link to={base}>{t("Destek kayıtlarına dön")}</Link>
                 </Button>
               )}
             </div>
@@ -154,9 +159,11 @@ export function SupportPage() {
               <EmptyState
                 className="m-auto"
                 illustration="inbox"
-                title="Size nasıl yardımcı olalım?"
-                description="Motivera destek ekibine yazın, ekran görüntüsü ekleyin, yazışmayı buradan sürdürün."
-                action={<Button onClick={() => setOpening(true)}>Destek kaydı aç</Button>}
+                title={t("Size nasıl yardımcı olalım?")}
+                description={t(
+                  "Motivera destek ekibine yazın, ekran görüntüsü ekleyin, yazışmayı buradan sürdürün.",
+                )}
+                action={<Button onClick={() => setOpening(true)}>{t("Destek kaydı aç")}</Button>}
               />
             )
           )}
@@ -201,7 +208,7 @@ function Ticket({
     setBusy(true);
     const { error } = await call;
     setBusy(false);
-    if (error) return toast.error(supportError(error, "Kaydedilemedi, yeniden deneyin"));
+    if (error) return toast.error(supportError(error, t("Kaydedilemedi, yeniden deneyin")));
     await support.reload();
   }
 
@@ -209,7 +216,7 @@ function Ticket({
     <section aria-label={ticket.subject} className="flex min-h-0 min-w-0 flex-1 flex-col">
       <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-3 py-3 sm:px-5">
         <Button asChild variant="ghost" size="icon" className="lg:hidden">
-          <Link to={base} aria-label="Destek kayıtlarına dön">
+          <Link to={base} aria-label={t("Destek kayıtlarına dön")}>
             <ArrowLeft />
           </Link>
         </Button>
@@ -218,9 +225,9 @@ function Ticket({
             {ticket.subject}
           </h2>
           <p className="text-xs text-foreground-muted">
-            #{ticket.number} · {SUPPORT_CATEGORIES[ticket.category]} · Öncelik:{" "}
+            #{ticket.number} · {SUPPORT_CATEGORIES[ticket.category]} · {t("Öncelik:")}{" "}
             {SUPPORT_PRIORITIES[ticket.priority]}
-            {!ticket.mine && ` · ${ticket.opener_name ?? "Eski kullanıcı"}`}
+            {!ticket.mine && ` · ${ticket.opener_name ?? t("Eski kullanıcı")}`}
           </p>
         </div>
         <SupportStatusBadge status={ticket.status} hq={false} />
@@ -239,7 +246,7 @@ function Ticket({
               )
             }
           >
-            Sorunum çözüldü
+            {t("Sorunum çözüldü")}
           </Button>
         )}
       </header>
@@ -249,9 +256,9 @@ function Ticket({
         readOnly={
           closed && (
             <>
-              Bu kayıt kapatıldı.{" "}
+              {t("Bu kayıt kapatıldı.")}{" "}
               <button type="button" className="underline underline-offset-4" onClick={onNew}>
-                Yeni kayıt açın
+                {t("Yeni kayıt açın")}
               </button>
             </>
           )
@@ -259,16 +266,18 @@ function Ticket({
       >
         {solved && closeDays !== null && (
           <p className="border-t border-border px-5 py-3 text-[0.8125rem] text-foreground-muted">
-            Sorun sürüyorsa buraya yazın, kayıt yeniden açılır. Çözüldükten sonra {closeDays} gün
-            içinde yazmazsanız kayıt kendiliğinden kapanır.
+            {t(
+              "Sorun sürüyorsa buraya yazın, kayıt yeniden açılır. Çözüldükten sonra {count} gün içinde yazmazsanız kayıt kendiliğinden kapanır.",
+              { count: closeDays },
+            )}
           </p>
         )}
         {done && ticket.mine && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border px-5 py-3 text-sm">
             <span id="support-rating" className="font-medium">
               {ticket.rating
-                ? "Değerlendirmeniz için teşekkürler"
-                : "Destekten memnun kaldınız mı?"}
+                ? t("Değerlendirmeniz için teşekkürler")
+                : t("Destekten memnun kaldınız mı?")}
             </span>
             <span role="group" aria-labelledby="support-rating" className="flex gap-1">
               {[1, 2, 3, 4, 5].map((n) => (
@@ -277,7 +286,7 @@ function Ticket({
                   type="button"
                   disabled={busy}
                   aria-pressed={ticket.rating === n}
-                  aria-label={`5 üzerinden ${n}`}
+                  aria-label={t("5 üzerinden {n}", { n })}
                   onClick={() =>
                     void run(supabase.rpc("support_rate", { p_ticket_id: ticket.id, p_rating: n }))
                   }
@@ -292,7 +301,7 @@ function Ticket({
                 </button>
               ))}
             </span>
-            <span className="text-xs text-foreground-muted">1 hiç, 5 çok</span>
+            <span className="text-xs text-foreground-muted">{t("1 hiç, 5 çok")}</span>
           </div>
         )}
       </SupportThread>
@@ -332,7 +341,7 @@ function NewTicketDialog({
       return !problem;
     });
     if (files.length + good.length > MAX_FILES)
-      toast.error(`En çok ${MAX_FILES} dosya eklenebilir`);
+      toast.error(t("En çok {MAX_FILES} dosya eklenebilir", { MAX_FILES }));
     setFiles([...files, ...good].slice(0, MAX_FILES));
   }
   async function submit(e: FormEvent) {
@@ -351,7 +360,7 @@ function NewTicketDialog({
     });
     if (error) {
       setBusy(false);
-      return setFailed(supportError(error, "Kayıt açılamadı, yeniden deneyin."));
+      return setFailed(supportError(error, t("Kayıt açılamadı, yeniden deneyin.")));
     }
     // Files need an open ticket: they follow as its second message.
     if (files.length > 0) {
@@ -371,7 +380,7 @@ function NewTicketDialog({
           })
         ).error;
       if (!attached || ready.length < files.length)
-        toast.error("Kayıt açıldı ama bazı dosyalar eklenemedi. Yazışmadan yeniden ekleyin.");
+        toast.error(t("Kayıt açıldı ama bazı dosyalar eklenemedi. Yazışmadan yeniden ekleyin."));
     }
     await reload();
     setBusy(false);
@@ -390,16 +399,18 @@ function NewTicketDialog({
     <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
       <DialogContent
         icon={Headphones}
-        title="Destek kaydı aç"
-        description="Motivera destek ekibine iletilir. Yanıt gelince burada ve e-postayla haber veririz."
+        title={t("Destek kaydı aç")}
+        description={t(
+          "Motivera destek ekibine iletilir. Yanıt gelince burada ve e-postayla haber veririz.",
+        )}
         className="max-w-lg"
         footer={
           <>
             <Button variant="secondary" disabled={busy} onClick={() => onOpenChange(false)}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button type="submit" form="new-ticket" disabled={busy}>
-              {busy ? "Gönderiliyor…" : "Kaydı aç"}
+              {busy ? t("Gönderiliyor…") : t("Kaydı aç")}
             </Button>
           </>
         }
@@ -411,19 +422,22 @@ function NewTicketDialog({
           className="flex flex-col gap-5"
         >
           {failed && <Alert title={failed} />}
-          <Field label="Konu" error={tried && badSubject ? "Kısaca konuyu yazın" : undefined}>
+          <Field
+            label={t("Konu")}
+            error={tried && badSubject ? t("Kısaca konuyu yazın") : undefined}
+          >
             {(p) => (
               <Input
                 {...p}
                 value={subject}
                 maxLength={150}
-                placeholder="Örneğin: İzin bakiyesi eksik görünüyor"
+                placeholder={t("Örneğin: İzin bakiyesi eksik görünüyor")}
                 onChange={(e) => setSubject(e.target.value)}
               />
             )}
           </Field>
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="Tür">
+            <Field label={t("Tür")}>
               {(p) => (
                 <Select
                   value={category}
@@ -442,7 +456,7 @@ function NewTicketDialog({
                 </Select>
               )}
             </Field>
-            <Field label="Öncelik">
+            <Field label={t("Öncelik")}>
               {(p) => (
                 <Select
                   value={priority}
@@ -463,9 +477,11 @@ function NewTicketDialog({
             </Field>
           </div>
           <Field
-            label="Açıklama"
-            hint="Ne yapmak istediğinizi ve ne olduğunu yazın. TCKN, IBAN, maaş veya sağlık bilgisi yazmayın."
-            error={tried && badBody ? "Açıklama yazın" : undefined}
+            label={t("Açıklama")}
+            hint={t(
+              "Ne yapmak istediğinizi ve ne olduğunu yazın. TCKN, IBAN, maaş veya sağlık bilgisi yazmayın.",
+            )}
+            error={tried && badBody ? t("Açıklama yazın") : undefined}
           >
             {(p) => (
               <Textarea
@@ -485,7 +501,7 @@ function NewTicketDialog({
               onClick={() => picker.current?.click()}
             >
               <Paperclip />
-              Dosya ekle
+              {t("Dosya ekle")}
             </Button>
             <input
               ref={picker}
@@ -499,7 +515,7 @@ function NewTicketDialog({
               }}
             />
             {files.length > 0 && (
-              <ul className="flex w-full flex-col gap-1" aria-label="Eklenen dosyalar">
+              <ul className="flex w-full flex-col gap-1" aria-label={t("Eklenen dosyalar")}>
                 {files.map((f, i) => (
                   <li key={i} className="flex min-w-0 items-center gap-2 text-sm">
                     <span className="truncate">{f.name}</span>
@@ -510,7 +526,7 @@ function NewTicketDialog({
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={`${f.name}: kaldır`}
+                      aria-label={t("{name}: kaldır", { name: f.name })}
                       onClick={() => setFiles(files.filter((x) => x !== f))}
                     >
                       <X />
@@ -548,21 +564,21 @@ function HelpArticles() {
   return (
     <div className="px-3 pb-3">
       <Button variant="secondary" className="w-full" onClick={() => setOpen(true)}>
-        Yardım yazıları
+        {t("Yardım yazıları")}
       </Button>
       {open && (
         <Dialog open onOpenChange={setOpen}>
-          <DialogContent icon={MessageSquareText} title="Yardım yazıları">
+          <DialogContent icon={MessageSquareText} title={t("Yardım yazıları")}>
             <Input
               type="search"
-              aria-label="Yazılarda ara"
-              placeholder="Yazılarda ara"
+              aria-label={t("Yazılarda ara")}
+              placeholder={t("Yazılarda ara")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
             <div className="flex max-h-[55dvh] flex-col divide-y divide-border overflow-y-auto">
               {shown.length === 0 && (
-                <p className="py-3 text-sm text-foreground-muted">Eşleşen yazı yok.</p>
+                <p className="py-3 text-sm text-foreground-muted">{t("Eşleşen yazı yok.")}</p>
               )}
               {shown.map((a) => (
                 <details key={a.id} className="py-3 text-sm">

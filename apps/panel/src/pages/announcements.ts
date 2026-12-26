@@ -1,4 +1,4 @@
-import { msg } from "@motivera/ui/i18n";
+import { msg, t } from "@motivera/ui/i18n";
 import { type Audience, AUDIENCES } from "./audience";
 
 export const KINDS = [
@@ -17,16 +17,16 @@ export type Kind = (typeof KINDS)[number];
 /** Birthday, new hire and anniversary come from the staff cards (celebrations); nobody writes them by hand. */
 export const MANUAL_KINDS = KINDS.slice(0, 7);
 export const KIND_LABEL: Record<Kind, string> = {
-  general: "Genel / Şirket İçi",
-  hr: "İnsan Kaynakları",
-  operations: "Operasyon",
-  policy: "Politika ve Prosedür",
-  urgent: "Acil / Önemli",
-  training: "Eğitim",
-  event: "Etkinlik",
-  birthday: "Doğum Günü",
-  hire: "Aramıza Yeni Katılan",
-  anniversary: "Çalışma Yıl Dönümü",
+  general: t("Genel / Şirket İçi"),
+  hr: t("İnsan Kaynakları"),
+  operations: t("Operasyon"),
+  policy: t("Politika ve Prosedür"),
+  urgent: t("Acil / Önemli"),
+  training: t("Eğitim"),
+  event: t("Etkinlik"),
+  birthday: t("Doğum Günü"),
+  hire: t("Aramıza Yeni Katılan"),
+  anniversary: t("Çalışma Yıl Dönümü"),
 };
 /** An unknown or missing type shows the general cover. */
 export const asKind = (k: unknown): Kind =>
@@ -49,8 +49,8 @@ export function readSummary(a: {
   require_ack: boolean;
 }) {
   if (a.recipients === 0) return "";
-  const base = `${a.read} / ${a.recipients} okudu`;
-  return a.require_ack ? `${base} · ${a.acked} onayladı` : base;
+  const base = t("{read} / {recipients} okudu", { read: a.read, recipients: a.recipients });
+  return a.require_ack ? t("{base} · {acked} onayladı", { base, acked: a.acked }) : base;
 }
 
 export const BODY_MAX = 5000;
@@ -77,9 +77,10 @@ export interface PollDraft {
 export const percent = (n: number, total: number) => (total ? Math.round((n / total) * 100) : 0);
 export function pollProblem(p: PollDraft): string | null {
   const options = p.options.map((o) => o.trim());
-  if (!p.question.trim()) return "Anket sorusunu yazın";
-  if (options.some((o) => !o)) return "Boş anket seçeneğini doldurun ya da silin";
-  if (new Set(options).size < options.length) return "Anket seçenekleri birbirinden farklı olmalı";
+  if (!p.question.trim()) return t("Anket sorusunu yazın");
+  if (options.some((o) => !o)) return t("Boş anket seçeneğini doldurun ya da silin");
+  if (new Set(options).size < options.length)
+    return t("Anket seçenekleri birbirinden farklı olmalı");
   return null;
 }
 
@@ -91,10 +92,9 @@ export function draftProblem(d: {
   targets: string[];
   poll?: PollDraft | null;
 }): string | null {
-  if (!d.title.trim()) return "Başlık yazın";
-  if (!d.body.trim()) return "Duyuru metnini yazın";
-  if (d.body.length > BODY_MAX) return `Metin en çok ${BODY_MAX} karakter olabilir`;
-  if (d.audience !== "all" && d.targets.length === 0)
-    return `En az bir ${AUDIENCES[d.audience].unit} seçin`;
+  if (!d.title.trim()) return t("Başlık yazın");
+  if (!d.body.trim()) return t("Duyuru metnini yazın");
+  if (d.body.length > BODY_MAX) return t("Metin en çok {BODY_MAX} karakter olabilir", { BODY_MAX });
+  if (d.audience !== "all" && d.targets.length === 0) return AUDIENCES[d.audience].missing;
   return d.poll ? pollProblem(d.poll) : null;
 }

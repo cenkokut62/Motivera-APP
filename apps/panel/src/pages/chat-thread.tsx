@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { contentProblem } from "@motivera/shared";
 import {
   Alert,
@@ -294,7 +295,7 @@ export function ChatThread({
       for (let i = 0; i < 10 && !loaded.current.some((m) => m.id === id); i++)
         if (!(await older(MAX_PAGE))) break;
       if (!loaded.current.some((m) => m.id === id))
-        return void toast("Mesaj çok eski ya da silinmiş, buradan gösterilemiyor");
+        return void toast(t("Mesaj çok eski ya da silinmiş, buradan gösterilemiyor"));
       atBottom.current = false;
       setHighlight(id);
       requestAnimationFrame(() => {
@@ -327,7 +328,7 @@ export function ChatThread({
       return setPending((all) =>
         all.map((x) =>
           x.id === p.id
-            ? { ...x, failed: error.code === "22023" ? error.message : "Gönderilemedi" }
+            ? { ...x, failed: error.code === "22023" ? error.message : t("Gönderilemedi") }
             : x,
         ),
       );
@@ -343,7 +344,7 @@ export function ChatThread({
     if (!editing) return true;
     const { error } = await supabase.rpc("chat_edit", { p_message_id: editing.id, p_body: body });
     if (error) {
-      toast.error(error.code === "22023" ? error.message : "Mesaj değiştirilemedi");
+      toast.error(error.code === "22023" ? error.message : t("Mesaj değiştirilemedi"));
       return false;
     }
     setEditing(null);
@@ -353,7 +354,7 @@ export function ChatThread({
   async function remove(m: ChatMessage) {
     setDeleting(null);
     const { error } = await supabase.rpc("chat_delete", { p_message_id: m.id });
-    if (error) return toast.error("Mesaj silinemedi, yeniden deneyin");
+    if (error) return toast.error(t("Mesaj silinemedi, yeniden deneyin"));
     if (replyTo?.id === m.id) setReplyTo(null);
     if (editing?.id === m.id) setEditing(null);
     await refresh();
@@ -382,16 +383,18 @@ export function ChatThread({
 
   function receipt(m: ChatMessage) {
     const readers = others.filter((o) => micros(o.last_read_at) >= micros(m.created_at));
-    if (readers.length === 0) return "Gönderildi";
-    if (chat.direct) return "Okundu";
-    return readers.length === others.length ? "Herkes okudu" : `${readers.length} kişi okudu`;
+    if (readers.length === 0) return t("Gönderildi");
+    if (chat.direct) return t("Okundu");
+    return readers.length === others.length
+      ? t("Herkes okudu")
+      : t("{count} kişi okudu", { count: readers.length });
   }
 
   return (
     <section aria-label={name} className="flex min-h-0 min-w-0 flex-1 flex-col">
       <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-3 sm:px-5">
         <Button asChild variant="ghost" size="icon" className="lg:hidden">
-          <Link to={`/${panel.slug}/sohbet`} aria-label="Sohbetlere dön">
+          <Link to={`/${panel.slug}/sohbet`} aria-label={t("Sohbetlere dön")}>
             <ArrowLeft />
           </Link>
         </Button>
@@ -400,16 +403,19 @@ export function ChatThread({
           <h2 className="flex items-center gap-2 font-heading text-[0.9375rem] font-semibold tracking-[-0.01em]">
             <span className="truncate">{name}</span>
             {chat.muted && (
-              <BellOff aria-label="Sessizde" className="size-3.5 shrink-0 text-foreground-muted" />
+              <BellOff
+                aria-label={t("Sessizde")}
+                className="size-3.5 shrink-0 text-foreground-muted"
+              />
             )}
           </h2>
           {(!chat.direct || closed) && (
             <p className="truncate text-xs text-foreground-muted">
               {closed
-                ? "Panel erişimi yok"
+                ? t("Panel erişimi yok")
                 : others.length === 0
-                  ? "Yalnızca siz"
-                  : `Siz, ${others.map((m) => m.name ?? UNKNOWN_PERSON).join(", ")}`}
+                  ? t("Yalnızca siz")
+                  : t("Siz, {x}", { x: others.map((m) => m.name ?? UNKNOWN_PERSON).join(", ") })}
             </p>
           )}
         </div>
@@ -426,7 +432,7 @@ export function ChatThread({
         <Button
           variant="ghost"
           size="icon"
-          aria-label={chat.direct ? "Sohbet bilgisi" : "Grup bilgisi"}
+          aria-label={chat.direct ? t("Sohbet bilgisi") : t("Grup bilgisi")}
           onClick={() => setInfo(true)}
         >
           <Info />
@@ -439,27 +445,27 @@ export function ChatThread({
           onScroll={onScroll}
           tabIndex={0}
           role="log"
-          aria-label="Mesajlar"
+          aria-label={t("Mesajlar")}
           className="flex h-full flex-col [overflow-anchor:none] overflow-y-auto overscroll-contain px-3 py-4 focus-visible:-outline-offset-2 sm:px-5"
         >
           {failed && (
-            <Alert title="Mesajlar yüklenemedi">
+            <Alert title={t("Mesajlar yüklenemedi")}>
               <button type="button" className="underline" onClick={() => void refresh()}>
-                Yeniden dene
+                {t("Yeniden dene")}
               </button>
             </Alert>
           )}
           {!messages && !failed && (
-            <p className="m-auto text-sm text-foreground-muted">Yükleniyor…</p>
+            <p className="m-auto text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
           )}
           {more && (
             <Button size="sm" variant="ghost" className="mx-auto mb-2" onClick={() => void older()}>
-              Önceki mesajlar
+              {t("Önceki mesajlar")}
             </Button>
           )}
           {messages?.length === 0 && pending.length === 0 && (
             <p className="m-auto max-w-xs text-center text-sm leading-relaxed text-foreground-muted">
-              Henüz mesaj yok. İlk mesajı siz yazın.
+              {t("Henüz mesaj yok. İlk mesajı siz yazın.")}
             </p>
           )}
           {/* Short conversations sit above the writing box. */}
@@ -483,7 +489,7 @@ export function ChatThread({
                 )}
                 {divider?.id === m.id && (
                   <p className="my-3 flex items-center gap-3 text-xs font-medium text-primary before:h-px before:flex-1 before:bg-primary/30 after:h-px after:flex-1 after:bg-primary/30">
-                    Yeni mesajlar
+                    {t("Yeni mesajlar")}
                   </p>
                 )}
                 {m.event ? (
@@ -517,7 +523,7 @@ export function ChatThread({
                       void supabase
                         .rpc("chat_react", { p_message_id: m.id, p_reaction: reaction })
                         .then(({ error }) => {
-                          if (error) toast.error("Tepki verilemedi");
+                          if (error) toast.error(t("Tepki verilemedi"));
                           else void loadReactions();
                         })
                     }
@@ -538,19 +544,19 @@ export function ChatThread({
                 ))}
               </div>
               {p.failed === null ? (
-                <p className="mt-1 text-xs text-foreground-muted">Gönderiliyor…</p>
+                <p className="mt-1 text-xs text-foreground-muted">{t("Gönderiliyor…")}</p>
               ) : (
                 <p role="alert" className="mt-1 flex gap-3 text-xs text-danger">
                   {p.failed}
                   <button type="button" className="underline" onClick={() => void deliver(p)}>
-                    Yeniden gönder
+                    {t("Yeniden gönder")}
                   </button>
                   <button
                     type="button"
                     className="underline"
                     onClick={() => setPending((all) => all.filter((x) => x.id !== p.id))}
                   >
-                    Vazgeç
+                    {t("Vazgeç")}
                   </button>
                 </p>
               )}
@@ -565,7 +571,7 @@ export function ChatThread({
             onClick={toBottom}
           >
             <ArrowDown />
-            {chat.unread > 0 ? `${chat.unread} yeni mesaj` : "En yeni"}
+            {chat.unread > 0 ? t("{count} yeni mesaj", { count: chat.unread }) : t("En yeni")}
           </Button>
         )}
       </div>
@@ -573,16 +579,17 @@ export function ChatThread({
       <TypingLine
         text={
           writing.length === 1
-            ? `${writing[0]!.name ?? UNKNOWN_PERSON} yazıyor…`
+            ? t("{name} yazıyor…", { name: writing[0]!.name ?? UNKNOWN_PERSON })
             : writing.length > 1
-              ? `${writing.length} kişi yazıyor…`
+              ? t("{count} kişi yazıyor…", { count: writing.length })
               : ""
         }
       />
       {closed ? (
         <p className="border-t border-border px-5 py-4 text-sm text-foreground-muted">
-          Bu kişinin artık panel erişimi yok. Eski mesajları okuyabilirsiniz, yeni mesaj
-          gönderemezsiniz.
+          {t(
+            "Bu kişinin artık panel erişimi yok. Eski mesajları okuyabilirsiniz, yeni mesaj gönderemezsiniz.",
+          )}
         </p>
       ) : (
         <>
@@ -616,13 +623,13 @@ export function ChatThread({
         icon={<Trash2 />}
         open={deleting !== null}
         onOpenChange={(o) => !o && setDeleting(null)}
-        title="Mesaj silinsin mi?"
+        title={t("Mesaj silinsin mi?")}
         points={[
-          "Mesaj ve dosyaları sohbetteki herkes için silinir.",
-          'Yerinde "Bu mesaj silindi" yazar.',
-          "Bu işlem geri alınamaz.",
+          t("Mesaj ve dosyaları sohbetteki herkes için silinir."),
+          t('Yerinde "Bu mesaj silindi" yazar.'),
+          t("Bu işlem geri alınamaz."),
         ]}
-        confirmLabel="Mesajı sil"
+        confirmLabel={t("Mesajı sil")}
         onConfirm={() => deleting && void remove(deleting)}
       />
     </section>
@@ -637,9 +644,9 @@ interface Reaction {
   names: string;
 }
 const REACTIONS = {
-  done: { label: "Tamam", icon: Check },
-  seen: { label: "Bakıyorum", icon: Eye },
-  party: { label: "Tebrikler", icon: PartyPopper },
+  done: { label: t("Tamam"), icon: Check },
+  seen: { label: t("Bakıyorum"), icon: Eye },
+  party: { label: t("Tebrikler"), icon: PartyPopper },
 };
 
 function MessageRow({
@@ -715,12 +722,12 @@ function MessageRow({
             >
               <span className="font-medium">{m.reply.author ?? UNKNOWN_PERSON}</span>
               <span className="line-clamp-2 break-words">
-                {m.reply.deleted ? "Bu mesaj silindi" : (m.reply.body ?? "Dosya")}
+                {m.reply.deleted ? t("Bu mesaj silindi") : (m.reply.body ?? t("Dosya"))}
               </span>
             </button>
           )}
           {m.deleted ? (
-            <p className="italic opacity-75">Bu mesaj silindi</p>
+            <p className="italic opacity-75">{t("Bu mesaj silindi")}</p>
           ) : (
             m.body && (
               <p className="leading-relaxed break-words whitespace-pre-wrap">
@@ -755,7 +762,11 @@ function MessageRow({
                   key={r.reaction}
                   type="button"
                   aria-pressed={r.mine}
-                  aria-label={`${label}: ${r.count} kişi (${r.names})`}
+                  aria-label={t("{label}: {count} kişi ({names})", {
+                    label,
+                    count: r.count,
+                    names: r.names,
+                  })}
                   title={r.names}
                   onClick={() => onReact(r.reaction)}
                   className={cn(
@@ -772,7 +783,7 @@ function MessageRow({
         )}
         <span className="flex gap-1.5 text-[0.6875rem] text-foreground-muted">
           <time dateTime={m.created_at}>{clock(m.created_at)}</time>
-          {m.edited_at && <span>· düzenlendi</span>}
+          {m.edited_at && <span>{t("· düzenlendi")}</span>}
           {receipt && <span>· {receipt}</span>}
         </span>
       </div>
@@ -782,7 +793,10 @@ function MessageRow({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label={`${mine ? "Mesajınız" : author}, ${clock(m.created_at)}: seçenekler`}
+              aria-label={t("{x}, {x2}: seçenekler", {
+                x: mine ? t("Mesajınız") : author,
+                x2: clock(m.created_at),
+              })}
               className="self-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-60"
             >
               <EllipsisVertical />
@@ -798,32 +812,32 @@ function MessageRow({
             {canWrite && (
               <DropdownMenuItem onSelect={onReply}>
                 <Reply />
-                Yanıtla
+                {t("Yanıtla")}
               </DropdownMenuItem>
             )}
             {m.body && (
               <DropdownMenuItem
                 onSelect={() =>
                   void navigator.clipboard.writeText(m.body!).then(
-                    () => toast.success("Kopyalandı"),
-                    () => toast.error("Kopyalanamadı"),
+                    () => toast.success(t("Kopyalandı")),
+                    () => toast.error(t("Kopyalanamadı")),
                   )
                 }
               >
                 <Copy />
-                Metni kopyala
+                {t("Metni kopyala")}
               </DropdownMenuItem>
             )}
             {mine && m.body && canWrite && (
               <DropdownMenuItem onSelect={onEdit}>
                 <Pencil />
-                Düzenle
+                {t("Düzenle")}
               </DropdownMenuItem>
             )}
             {mine && (
               <DropdownMenuItem tone="danger" onSelect={onDelete}>
                 <Trash2 />
-                Sil
+                {t("Sil")}
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>
@@ -847,7 +861,7 @@ function FileItem({ file, url }: { file: ChatFile; url?: string }) {
     const { data, error } = await supabase.storage
       .from("chat-files")
       .createSignedUrl(file.path, 60, { download: file.name });
-    if (error) return toast.error("Dosya açılamadı");
+    if (error) return toast.error(t("Dosya açılamadı"));
     const a = document.createElement("a");
     a.href = data.signedUrl;
     a.click();
@@ -861,7 +875,9 @@ function FileItem({ file, url }: { file: ChatFile; url?: string }) {
       <FileText aria-hidden className="size-5 shrink-0" />
       <span className="flex min-w-0 flex-col">
         <span className="truncate font-medium">{file.name}</span>
-        <span className="text-xs opacity-75">{fileSize(file.size)} · indir</span>
+        <span className="text-xs opacity-75">
+          {fileSize(file.size)} · {t("indir")}
+        </span>
       </span>
     </button>
   );
@@ -922,7 +938,8 @@ function Composer({
     problems.forEach((problem) => problem && toast.error(problem));
     const good = list.filter((_, i) => !problems[i]);
     const room = MAX_FILES - files.length;
-    if (good.length > room) toast.error(`Bir mesaja en çok ${MAX_FILES} dosya eklenebilir`);
+    if (good.length > room)
+      toast.error(t("Bir mesaja en çok {MAX_FILES} dosya eklenebilir", { MAX_FILES }));
     await Promise.all(
       good.slice(0, room).map(async (file) => {
         const id = crypto.randomUUID();
@@ -932,7 +949,7 @@ function Composer({
         const { error } = await supabase.storage
           .from("chat-files")
           .upload(path, file, { contentType: FILE_TYPES[ext] });
-        if (error) toast.error(`${file.name} yüklenemedi`);
+        if (error) toast.error(t("{name} yüklenemedi", { name: file.name }));
         setFiles((all) =>
           error
             ? all.filter((f) => f.id !== id)
@@ -1018,16 +1035,21 @@ function Composer({
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="font-medium text-primary">
               {editing
-                ? "Mesajı düzenliyorsunuz"
-                : `Yanıt: ${about.author_id === panel.userId ? "Siz" : (about.author_name ?? UNKNOWN_PERSON)}`}
+                ? t("Mesajı düzenliyorsunuz")
+                : t("Yanıt: {x}", {
+                    x:
+                      about.author_id === panel.userId
+                        ? t("Siz")
+                        : (about.author_name ?? UNKNOWN_PERSON),
+                  })}
             </span>
-            <span className="truncate text-foreground-muted">{about.body ?? "Dosya"}</span>
+            <span className="truncate text-foreground-muted">{about.body ?? t("Dosya")}</span>
           </span>
           <Button
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label="Vazgeç"
+            aria-label={t("Vazgeç")}
             onClick={onCancel}
           >
             <X />
@@ -1035,7 +1057,7 @@ function Composer({
         </div>
       )}
       {suggested.length > 0 && (
-        <ul className="mb-2 flex flex-wrap gap-1.5" aria-label="Bahsedilecek kişi">
+        <ul className="mb-2 flex flex-wrap gap-1.5" aria-label={t("Bahsedilecek kişi")}>
           {suggested.map((x) => (
             <li key={x.user_id}>
               <Button
@@ -1054,7 +1076,7 @@ function Composer({
         </ul>
       )}
       {files.length > 0 && (
-        <ul className="mb-2 flex flex-wrap gap-2" aria-label="Eklenen dosyalar">
+        <ul className="mb-2 flex flex-wrap gap-2" aria-label={t("Eklenen dosyalar")}>
           {files.map((f) => (
             <li
               key={f.id}
@@ -1062,13 +1084,13 @@ function Composer({
             >
               <span className="truncate">{f.file.name}</span>
               <span className="shrink-0 text-foreground-muted">
-                {f.path ? fileSize(f.file.size) : "Yükleniyor…"}
+                {f.path ? fileSize(f.file.size) : t("Yükleniyor…")}
               </span>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`${f.file.name}: kaldır`}
+                aria-label={t("{name}: kaldır", { name: f.file.name })}
                 onClick={() => setFiles((all) => all.filter((x) => x.id !== f.id))}
               >
                 <X />
@@ -1084,7 +1106,7 @@ function Composer({
               type="button"
               variant="ghost"
               size="icon"
-              aria-label="Dosya ekle"
+              aria-label={t("Dosya ekle")}
               onClick={() => picker.current?.click()}
             >
               <Paperclip />
@@ -1109,8 +1131,8 @@ function Composer({
           rows={1}
           value={text}
           maxLength={4000}
-          aria-label="Mesaj"
-          placeholder={dragging ? "Dosyayı bırakın" : "Mesaj yazın"}
+          aria-label={t("Mesaj")}
+          placeholder={dragging ? t("Dosyayı bırakın") : t("Mesaj yazın")}
           onChange={(e) => change(e.target.value)}
           onKeyDown={onKeyDown}
           onPaste={onPaste}
@@ -1120,7 +1142,7 @@ function Composer({
           type="submit"
           size="icon"
           disabled={!canSend}
-          aria-label={editing ? "Kaydet" : "Gönder"}
+          aria-label={editing ? t("Kaydet") : t("Gönder")}
         >
           <SendHorizontal />
         </Button>
