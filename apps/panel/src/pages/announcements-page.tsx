@@ -13,11 +13,12 @@ import {
 import { t } from "@motivera/ui/i18n";
 import { BellRing, CalendarClock, Plus, Settings, TriangleAlert } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
+import { useLocation } from "react-router";
 import { useAskedRecord } from "../lib/asked-record";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { CelebrationDialog, CelebrationStrip } from "./announcement-celebrations";
-import { Editor, type Saved } from "./announcement-editor";
+import { Editor, type Saved, type Start } from "./announcement-editor";
 import { Inbox, type Mine } from "./announcement-inbox";
 import { Manage, type ManageActions, type Managed } from "./announcement-manage";
 
@@ -25,13 +26,17 @@ import { Manage, type ManageActions, type Managed } from "./announcement-manage"
 export function AnnouncementsPage() {
   const panel = usePanel();
   const manage = panel.permissions.has("announcements.manage");
+  const compose = (useLocation().state as { compose?: Start } | null)?.compose;
   const [mine, setMine] = useState<Mine[]>();
   const [managed, setManaged] = useState<Managed[]>();
   const [version, setVersion] = useState(0);
   const [tab, setTab] = useState("inbox");
   const [picked, setPicked] = useState<string>();
   const [asked, setAsked] = useState<{ id: string; at: number }>();
-  const [editing, setEditing] = useState<{ id?: string; copyOf?: string } | null>(null);
+  const [editing, setEditing] = useState<{ id?: string; copyOf?: string; start?: Start } | null>(
+    // Another page can hand over a title and a text to start from (survey results).
+    compose && manage ? { start: compose } : null,
+  );
   const [settings, setSettings] = useState(false);
   const [confirm, setConfirm] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
@@ -144,6 +149,7 @@ export function AnnouncementsPage() {
           key={editing.id ?? editing.copyOf ?? "new"}
           id={editing.id}
           copyOf={editing.copyOf}
+          start={editing.start}
           onClose={closeEditor}
         />
       ) : (

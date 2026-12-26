@@ -69,7 +69,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - **Görev yorumu push'u** (2026-12-23): sunucu `data.taskId` gönderir. Mobil uygulama bunu okuyor. Kalan: duyuru, kutlama ve yorum push'u cihazda denenmedi.
 - Çerez politikasında zimmet etiket boyutu (yerel depolama, `assets-page.tsx`) yazmıyor; bir sonraki sürüme eklenmeli.
 - Eğitim ve sertifika takibi yapıldı (2026-12-25): gerçek veriyle ve mobil cihazda denenmedi; eğitim adı ve süresi ekrandan değiştirilemiyor, silinemiyor; mobil "Eğitimlerim" ekranı mobil ekipte.
-- Çalışan anketi (eNPS) yapıldı (2026-12-25): tek soru ve yorum; hedef kitle seçimi, hatırlatma ve dönem karşılaştırması yok; gerçek veriyle denenmedi; panel hakkı olmayan çalışan mobil ekran gelene kadar yanıtlayamaz. Beş yanıt eşiği ve gizlilik metni KVKK avukatına gösterilecek.
+- Çalışan anketi: çok soru, hedef kitle, zamanlama, tekrar, hatırlatma, dönem karşılaştırması ve aksiyonlar yapıldı (2026-12-27). Gerçek veriyle denenmedi; panel hakkı olmayan çalışan, mobil yeni ekranı yapana kadar yalnızca tek soruluk tavsiye anketini yanıtlayabilir. PDF ve CSV indirme tıklanmadı. Beş yanıt eşiği, gizlilik metni ve aksiyon sorumlusu alanı KVKK avukatına gösterilecek.
 - Performans modülü yapıldı (2026-12-25): gerçek veriyle denenmedi; hatırlatma, dönem silme, yetkinlik şablonu, pozisyonsuz çalışan ve dönem sonradan katılanlar yok; panel hakkı olmayan çalışan mobil ekran gelene kadar öz değerlendirme yapamaz. Kimin neyi göreceği KVKK avukatına gösterilecek.
 - Firma API yapıldı (2026-12-25): yalnızca okuma (personel, bölüm, kullanılan yıllık izin); canlı anahtarla denenmedi; hız sınırı tek sunucu belleğinde; geliştirici belgesi yalnızca panel kartındaki açıklama; Veri İşleme Sözleşmesi'ne etkisi KVKK avukatına sorulacak.
 - Fiş okuma yapıldı (2026-12-25): yalnızca görüntü (PDF yok), gerçek fişlerle doğruluk ölçülmedi; ilk kullanımda yaklaşık 6 MB iner. e-Arşiv karekod okuma, alanları doğrulanamadığı için yapılmadı.
@@ -197,7 +197,7 @@ Denenen: izin (ret, onay, bakiye), onay zinciri (ikinci hesap), duyuru, anket, z
 - Diğer dosya seçme alanları hâlâ eski görünümde; `FileDrop` bileşenine geçirilecek (ayrı PR).
 - Duyuru ekleri (2026-12-27, en çok 5 dosya). Yüklemede tür ve makro denetimi tarayıcıda yapılır (2026-12-25); virüs taraması yok, API ile doğrudan yükleme denetimi atlar; saklama duyuruyla aynı.
 - Ekip seçimi kişi listesine kısayol olarak eklendi: kaydederken o anki üyeler yazılır, sonradan ekibe giren alıcı olmaz.
-- Anket: mobil ekranı mobil ekipte (mobil dokümanda yazılı). Panelde gerçek oturumla denenmedi. Firma verisi kopyasında anket ve oylar yok. İsimli oylama firmanın aydınlatma metnine eklenmeli mi, KVKK avukatına sorulacak.
+- Anket: çok soruluk mobil ekranı mobil ekipte (mobil dokümanda yazılı). Panelde gerçek oturumla denenmedi. Firma verisi kopyasında anket ve oylar yok. İsimli oylama firmanın aydınlatma metnine eklenmeli mi, KVKK avukatına sorulacak.
 - Push'ta kapak görseli (herkese açık bir JPG adresi gerekir).
 - Duyuru listesinde `summary` (önizleme) panelde kullanılmıyor; mobil kullanıyor.
 - Lokasyon seçimi ve "Okumayana otomatik hatırlat" oturumlu panelde denenmedi.

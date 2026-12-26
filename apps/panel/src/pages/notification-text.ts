@@ -22,6 +22,7 @@ export type NotificationKind =
   | "chat_mention"
   | "training_expiring"
   | "survey_open"
+  | "survey_reminder"
   | "performance_stage"
   | "quota_over"
   | "iban_requested"
@@ -246,6 +247,11 @@ export function describe(n: Pick<Notification, "kind" | "data">): {
       };
     case "survey_open":
       return { title: t("Anket açıldı: {title}", { title: n.data.title ?? "" }), to: "anketler" };
+    case "survey_reminder":
+      return {
+        title: t("Anket yanıtınızı bekliyor: {title}", { title: n.data.title ?? "" }),
+        to: "anketler",
+      };
     case "quota_over":
       return {
         title: t("Paket sınırı aşıldı: {items}", { items: n.data.items ?? "" }),
