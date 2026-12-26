@@ -5491,4 +5491,10 @@ export default {
   "Akış adı ara": "Rechercher un flux",
   Süren: "En cours",
   "Son 30 gün": "30 jours",
+  "İleri al": "Rétablir",
+  "Onay|line": "Oui",
+  Red: "Refus",
+  "Akış ayarları": "Réglages du flux",
+  "Tuvalde göster": "Voir sur le schéma",
+  "Deneme yolu gösteriliyor": "Parcours de test affiché",
 } satisfies Catalog;

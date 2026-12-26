@@ -5538,4 +5538,10 @@ export default {
   "Akış adı ara": "Nach Ablaufname suchen",
   Süren: "Laufend",
   "Son 30 gün": "30 Tage",
+  "İleri al": "Wiederholen",
+  "Onay|line": "Genehmigt",
+  Red: "Abgelehnt",
+  "Akış ayarları": "Ablaufeinstellungen",
+  "Tuvalde göster": "Auf der Fläche zeigen",
+  "Deneme yolu gösteriliyor": "Testpfad wird angezeigt",
 } satisfies Catalog;

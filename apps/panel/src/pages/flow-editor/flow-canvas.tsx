@@ -4,6 +4,9 @@ import { Button, IconTile, cn } from "@motivera/ui";
 import { Minus, Plus } from "@motivera/ui/icons";
 import {
   Background,
+  BaseEdge,
+  type EdgeProps,
+  getSmoothStepPath,
   BackgroundVariant,
   type Connection,
   type Edge,
@@ -16,7 +19,7 @@ import {
   ReactFlow,
   useReactFlow,
 } from "@xyflow/react";
-import { LayoutGrid, Maximize } from "lucide-react";
+import { LayoutGrid, Maximize, Redo2, Undo2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRemScale } from "../../lib/rem-scale";
 import type { ExprContext } from "./expr";
@@ -24,11 +27,13 @@ import {
   type FlowDef,
   type FlowNode,
   type Port,
+  type RunStep,
   cardWidth,
   layout,
   linksOf,
   portsOf,
   setLink,
+  takenLines,
   targetOf,
   unreachable,
 } from "./flow-model";
@@ -44,6 +49,8 @@ type CardData = {
   start: boolean;
   lost: boolean;
   broken: boolean;
+  /** On the way a dry run took, or off it. */
+  trail?: boolean;
 };
 type CardNode = Node<CardData, "card">;
 
@@ -67,6 +74,8 @@ function Card({ data, selected }: NodeProps<CardNode>) {
         "cursor-pointer rounded-card border bg-surface text-sm shadow-(--shadow-control)",
         selected ? "border-ink ring-1 ring-ink" : "border-border hover:border-border-strong/60",
         data.broken && !selected && "border-danger",
+        data.trail === true && "border-primary ring-2 ring-primary",
+        data.trail === false && "opacity-40",
       )}
     >
       <Handle type="target" position={Side.Top} className={HANDLE} />
@@ -119,7 +128,21 @@ function Card({ data, selected }: NodeProps<CardNode>) {
   );
 }
 
+/**
+ * A rejecting line turns right below its own card and then runs down the right edge, where the
+ * rejected ends sit; halfway down it would pass under other cards and read as leaving them.
+ */
+function NoEdge(p: EdgeProps) {
+  const [path, labelX, labelY] = getSmoothStepPath({
+    ...p,
+    borderRadius: 14,
+    centerY: p.sourceY + 22,
+  });
+  return <BaseEdge {...p} path={path} labelX={labelX} labelY={labelY} />;
+}
+
 const NODE_TYPES = { card: Card };
+const EDGE_TYPES = { no: NoEdge };
 const FIT = { padding: 0.06, minZoom: 0.3, maxZoom: 1 };
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -132,6 +155,8 @@ function Inner({
   lookups,
   problems,
   canEdit = true,
+  trail,
+  history,
 }: {
   def: FlowDef;
   onDef: (d: FlowDef) => void;
@@ -142,6 +167,9 @@ function Inner({
   /** Steps with something missing. */
   problems: ReadonlySet<string>;
   canEdit?: boolean;
+  /** Steps a dry run went through, in order. */
+  trail?: RunStep[] | null;
+  history?: { undo: () => void; redo: () => void; canUndo: boolean; canRedo: boolean };
 }) {
   const rf = useReactFlow();
   // Saved positions are for a 16px root.
@@ -150,7 +178,7 @@ function Inner({
   const pos = useMemo(() => layout(def), [def]);
   const lost = useMemo(() => new Set(unreachable(def)), [def]);
   const titles = useMemo(() => titlesOf(def, lookups), [def, lookups]);
-  /** Ways out that reject the request say so on the card; drawing them all would bury the real path. */
+  /** Ways out that reject the request: drawn dashed and red, so they do not read as the real path. */
   const rejects = (from: string, port: string) => {
     const n = def.nodes[from]!;
     const to = def.nodes[targetOf(n, port) ?? ""];
@@ -180,25 +208,48 @@ function Inner({
       start: def.start === id,
       lost: lost.has(id),
       broken: problems.has(id),
+      trail: trail ? trail.some((s) => s.node === id) : undefined,
     },
   }));
   const [line, setLine] = useState<string | null>(null);
-  const edges: Edge[] = linksOf(def).map((l) => ({
-    id: `${l.from}:${l.port}`,
-    selected: line === `${l.from}:${l.port}`,
-    source: l.from,
-    sourceHandle: l.port,
-    target: l.to,
-    hidden: rejects(l.from, l.port) && selected !== l.from && selected !== l.to,
-    type: "smoothstep",
-    pathOptions: { borderRadius: 14 },
-    markerEnd: { type: MarkerType.ArrowClosed, color: "var(--color-border-strong)" },
-    style: {
-      strokeWidth: line === `${l.from}:${l.port}` ? 2.5 : 1.5,
-      stroke:
-        line === `${l.from}:${l.port}` ? "var(--color-primary)" : "var(--color-border-strong)",
-    },
-  }));
+  const lines = useMemo(() => (trail ? takenLines(def, trail) : null), [def, trail]);
+  const edges: Edge[] = linksOf(def).map((l) => {
+    const id = `${l.from}:${l.port}`;
+    const no = rejects(l.from, l.port);
+    const taken = lines?.has(id) ?? false;
+    const color =
+      line === id || taken
+        ? "var(--color-primary)"
+        : no
+          ? "var(--color-danger)"
+          : "var(--color-border-strong)";
+    const approval = def.nodes[l.from]!.type === "approval";
+    return {
+      id,
+      selected: line === id,
+      source: l.from,
+      sourceHandle: l.port,
+      target: l.to,
+      type: no ? "no" : "smoothstep",
+      pathOptions: { borderRadius: 14 },
+      label: approval
+        ? l.port === "approved"
+          ? t("Onay", undefined, "line")
+          : t("Red")
+        : undefined,
+      labelStyle: { fill: color, fontSize: "0.75rem", fontWeight: 600 },
+      labelBgStyle: { fill: "var(--color-surface)" },
+      labelBgPadding: [8, 4] as [number, number],
+      labelBgBorderRadius: 8,
+      markerEnd: { type: MarkerType.ArrowClosed, color },
+      style: {
+        stroke: color,
+        strokeWidth: line === id || taken ? 2.5 : 1.5,
+        strokeDasharray: no && !taken ? "6 4" : undefined,
+        opacity: trail && !taken ? 0.3 : 1,
+      },
+    };
+  });
 
   const box = useRef<HTMLDivElement>(null);
   const glide = () => (calm() ? 0 : 300);
@@ -251,6 +302,7 @@ function Inner({
       nodes={nodes}
       edges={edges}
       nodeTypes={NODE_TYPES}
+      edgeTypes={EDGE_TYPES}
       onConnect={connect}
       onNodeClick={(_, n) => onSelect(n.id)}
       onPaneClick={() => onSelect(null)}
@@ -282,7 +334,7 @@ function Inner({
       proOptions={{ hideAttribution: true }}
     >
       <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} />
-      <Panel position="bottom-left" className="flex gap-1.5">
+      <Panel position="bottom-left" className="flex gap-1.5 rounded-full bg-surface p-1">
         {tools.map((t) => (
           <Button
             key={t.label}
@@ -306,6 +358,30 @@ function Inner({
             <LayoutGrid />
             {t("Düzenle")}
           </Button>
+        )}
+        {canEdit && history && (
+          <>
+            <Button
+              variant="secondary"
+              size="icon-sm"
+              aria-label={t("Geri al")}
+              title="Ctrl+Z" // i18n-stored
+              disabled={!history.canUndo}
+              onClick={history.undo}
+            >
+              <Undo2 />
+            </Button>
+            <Button
+              variant="secondary"
+              size="icon-sm"
+              aria-label={t("İleri al")}
+              title="Ctrl+Y" // i18n-stored
+              disabled={!history.canRedo}
+              onClick={history.redo}
+            >
+              <Redo2 />
+            </Button>
+          </>
         )}
       </Panel>
     </ReactFlow>

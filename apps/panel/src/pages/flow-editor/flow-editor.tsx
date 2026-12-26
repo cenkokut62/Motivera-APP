@@ -31,11 +31,14 @@ import { supabase } from "../../lib/supabase";
 import { fetchAll } from "./lookups";
 import { Pick } from "./controls";
 import { type Rule, codesIn } from "./expr";
+import { BackToFlow, EditorLayout } from "./editor-layout";
 import { FlowCanvasInner } from "./flow-canvas";
+import { useHistory } from "./history";
 import {
   type FlowDef,
   NODE_LABEL,
   type NodeType,
+  type RunStep,
   STARTER,
   addNode,
   removeNode,
@@ -75,7 +78,10 @@ export function FlowEditorPage() {
   const { flowId } = useParams();
   const [name, setName] = useState("");
   const [versionId, setVersionId] = useState<string>();
-  const [def, setDef] = useState<FlowDef>(STARTER);
+  const history = useHistory<FlowDef>(STARTER);
+  const { value: def, set: setDef, reset } = history;
+  /** The dry run shown on the canvas; it goes once the definition changes. */
+  const [run, setRun] = useState<{ def: FlowDef; path: RunStep[] }>();
   const [saved, setSaved] = useState<string>(JSON.stringify(STARTER));
   const [published, setPublished] = useState<number | null>(null);
   const [liveKind, setLiveKind] = useState<string | null>(null);
@@ -125,7 +131,7 @@ export function FlowEditorPage() {
       }
       const d = (draft?.definition ?? pub?.definition ?? STARTER) as unknown as FlowDef;
       setVersionId(draft?.id);
-      setDef(d);
+      reset(d);
       setSaved(JSON.stringify(d));
     })();
     void fetchAll(panel).then((r) => {
@@ -195,25 +201,40 @@ export function FlowEditorPage() {
     toast.error(t("Yönetmelik bağlanamadı. Tekrar deneyin."));
   }
 
-  async function save(): Promise<boolean> {
-    if (!versionId) return false;
-    const { error: e } = await supabase
-      .from("flow_versions")
-      .update({ definition: def as never })
-      .eq("id", versionId);
+  /** The saved draft's id, or nothing when it could not be saved. */
+  async function save(): Promise<string | undefined> {
+    let e;
+    let id = versionId;
+    if (versionId) {
+      ({ error: e } = await supabase
+        .from("flow_versions")
+        .update({ definition: def as never })
+        .eq("id", versionId));
+    } else {
+      // Publishing froze the last draft; the next change needs a new one.
+      const ins = await supabase
+        .from("flow_versions")
+        .insert({ tenant_id: panel.tenantId, flow_id: flowId!, definition: def as never })
+        .select("id")
+        .single();
+      e = ins.error;
+      id = ins.data?.id;
+      setVersionId(id);
+    }
     if (e) {
       toast.error(t("Kaydedilemedi"));
-      return false;
+      return;
     }
     setSaved(JSON.stringify(def));
-    return true;
+    return id;
   }
 
   async function publish() {
     setBusy(true);
-    if (await save()) {
+    const id = await save();
+    if (id) {
       const { data, error: e } = await supabase.rpc("publish_flow_version", {
-        p_version_id: versionId!,
+        p_version_id: id,
       });
       if (e) toast.error(humanize(e.message, titles, form));
       else {
@@ -230,6 +251,7 @@ export function FlowEditorPage() {
 
   const node = selected ? def.nodes[selected] : undefined;
   const lost = unreachable(def).length;
+  const trail = run?.def === def ? run.path : null;
 
   return (
     <Page
@@ -267,7 +289,7 @@ export function FlowEditorPage() {
                     key={type}
                     className="h-auto items-center gap-3 py-2"
                     onSelect={() => {
-                      const r = addNode(def, type, selected);
+                      const r = addNode(def, type, node ? selected : null);
                       setDef(r.def);
                       setSelected(r.id);
                     }}
@@ -299,7 +321,7 @@ export function FlowEditorPage() {
               {t("Kaydet")}
             </Button>
             <Button
-              disabled={busy || !versionId || problems.length > 0}
+              disabled={busy || (!versionId && !dirty) || problems.length > 0}
               onClick={() => setConfirm(true)}
             >
               {t("Yayınla")}
@@ -309,8 +331,11 @@ export function FlowEditorPage() {
       }
     >
       {error && <Alert title={error}>{t("Sayfayı yenileyip tekrar deneyin.")}</Alert>}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="h-[clamp(28rem,calc(100vh-13rem),52rem)] overflow-hidden rounded-card border border-border bg-surface-muted">
+      <EditorLayout
+        label={node ? t("Adım ayarları") : t("Akışın durumu")}
+        trail={!!trail}
+        onClearTrail={() => setRun(undefined)}
+        canvas={
           <ReactFlowProvider>
             <FlowCanvasInner
               def={def}
@@ -321,15 +346,15 @@ export function FlowEditorPage() {
               lookups={lookups}
               problems={broken}
               canEdit={canEdit}
+              trail={trail}
+              history={history}
             />
           </ReactFlowProvider>
-        </div>
-        <aside
-          className="flex min-w-0 flex-col gap-4 overflow-y-auto rounded-card border border-border bg-surface p-4 lg:max-h-[clamp(28rem,calc(100vh-13rem),52rem)]"
-          aria-label={node ? t("Adım ayarları") : t("Akışın durumu")}
-        >
-          {node && selected ? (
+        }
+        panel={
+          node && selected ? (
             <>
+              <BackToFlow onClick={() => setSelected(null)} />
               <div className="flex items-center gap-3">
                 <IconTile icon={stepIcon(node)} size="md" />
                 <div className="min-w-0 flex-1">
@@ -361,7 +386,11 @@ export function FlowEditorPage() {
                 .map((p) => (
                   <Alert key={p.text} tone="info" title={p.text} />
                 ))}
-              <fieldset key={selected} disabled={!canEdit} className="flex min-w-0 flex-col gap-4">
+              <fieldset
+                key={`${selected}:${history.rev}`}
+                disabled={!canEdit}
+                className="flex min-w-0 flex-col gap-4"
+              >
                 <NodeForm def={def} id={selected} names={names} lookups={lookups} onDef={setDef} />
                 <div className="flex flex-col gap-4 border-t border-border pt-4">
                   <StepName def={def} id={selected} title={titles[selected]!} onDef={setDef} />
@@ -416,6 +445,7 @@ export function FlowEditorPage() {
                 </p>
               )}
               <TriggerPanel
+                key={history.rev}
                 flowId={flowId!}
                 def={def}
                 onDef={setDef}
@@ -471,15 +501,20 @@ export function FlowEditorPage() {
                 </fieldset>
               )}
             </>
-          )}
-        </aside>
-      </div>
+          )
+        }
+      />
       {testOpen && flowId && (
         <TestDialog
           flowId={flowId}
           def={def}
           people={lookups.people}
           titles={titles}
+          onShow={(path) => {
+            setRun({ def, path });
+            setSelected(null);
+            setTestOpen(false);
+          }}
           onClose={() => setTestOpen(false)}
         />
       )}
