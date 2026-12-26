@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Alert,
   Badge,
@@ -54,8 +55,12 @@ interface CalendarData {
   holidays: Holiday[];
 }
 
-const dayFmt = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", weekday: "long" });
-const fullFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
+const dayFmt = new Intl.DateTimeFormat(dateLocale(), {
+  day: "numeric",
+  month: "long",
+  weekday: "long",
+});
+const fullFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long" });
 const at = (iso: string) => new Date(`${iso}T12:00:00`);
 
 async function load(tenantId: string): Promise<CalendarData> {
@@ -84,9 +89,9 @@ async function load(tenantId: string): Promise<CalendarData> {
 }
 
 function saveError(code?: string) {
-  if (code === "23505") return "Bu ad ya da gün için zaten bir kayıt var.";
-  if (code === "42501") return "Bu işlem için yetkiniz yok.";
-  return "Kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.";
+  if (code === "23505") return t("Bu ad ya da gün için zaten bir kayıt var.");
+  if (code === "42501") return t("Bu işlem için yetkiniz yok.");
+  return t("Kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.");
 }
 
 /** /:slug/takvim — working calendars, own days off and Türkiye's public holidays (doc §2.4, PR F2.3b). */
@@ -101,19 +106,23 @@ export function CalendarsPage() {
 
   return (
     <Page
-      title="Çalışma takvimi"
-      description="Onay sürelerinin iş saati olarak sayılması için firmanızın çalışma düzenini ve tatil günlerini buradan belirlersiniz."
+      title={t("Çalışma takvimi")}
+      description={t(
+        "Onay sürelerinin iş saati olarak sayılması için firmanızın çalışma düzenini ve tatil günlerini buradan belirlersiniz.",
+      )}
     >
       {data === null && (
-        <Alert title="Takvim yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
+        <Alert title={t("Takvim yüklenemedi")}>
+          {t("Bağlantınızı kontrol edip sayfayı yenileyin.")}
+        </Alert>
       )}
-      {data === undefined && <p className="text-sm text-foreground-muted">Yükleniyor…</p>}
+      {data === undefined && <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>}
       {data && (
         <Tabs defaultValue="calendars" className="flex flex-col gap-4">
           <TabsList>
-            <TabsTrigger value="calendars">Çalışma düzeni</TabsTrigger>
-            <TabsTrigger value="exceptions">Özel günler</TabsTrigger>
-            <TabsTrigger value="holidays">Resmi tatiller</TabsTrigger>
+            <TabsTrigger value="calendars">{t("Çalışma düzeni")}</TabsTrigger>
+            <TabsTrigger value="exceptions">{t("Özel günler")}</TabsTrigger>
+            <TabsTrigger value="holidays">{t("Resmi tatiller")}</TabsTrigger>
           </TabsList>
           <TabsContent value="calendars">
             <Calendars
@@ -157,23 +166,25 @@ function Calendars({ data, canManage, tenantId, onChanged }: Section) {
     setBusy(true);
     const { error } = await supabase.from("work_calendars").delete().eq("id", deleting.id);
     setBusy(false);
-    if (error) return toast.error("Takvim silinemedi", { description: saveError(error.code) });
-    toast.success("Takvim silindi", { description: deleting.name });
+    if (error) return toast.error(t("Takvim silinemedi"), { description: saveError(error.code) });
+    toast.success(t("Takvim silindi"), { description: deleting.name });
     setDeleting(undefined);
     onChanged();
   }
 
   return (
     <Block
-      title="Çalışma düzeni"
+      title={t("Çalışma düzeni")}
       icon={CalendarDays}
-      note="Personel kartında takvim seçilmediyse varsayılan takvim geçerlidir. Hiç takvim yoksa hafta içi 09:00–18:00 kabul edilir."
+      note={t(
+        "Personel kartında takvim seçilmediyse varsayılan takvim geçerlidir. Hiç takvim yoksa hafta içi 09:00–18:00 kabul edilir.",
+      )}
       action={
         canManage &&
         data.calendars.length > 0 && (
           <Button variant="secondary" onClick={() => setEditing("new")}>
             <Plus />
-            Takvim ekle
+            {t("Takvim ekle")}
           </Button>
         )
       }
@@ -181,13 +192,15 @@ function Calendars({ data, canManage, tenantId, onChanged }: Section) {
       {data.calendars.length === 0 && (
         <EmptyState
           illustration="inbox"
-          title="Henüz çalışma takvimi yok"
-          description="Çalışma günlerinizi ve saatlerinizi ekleyin; yoksa hafta içi 09:00–18:00 varsayılır."
+          title={t("Henüz çalışma takvimi yok")}
+          description={t(
+            "Çalışma günlerinizi ve saatlerinizi ekleyin; yoksa hafta içi 09:00–18:00 varsayılır.",
+          )}
           action={
             canManage ? (
               <Button onClick={() => setEditing("new")}>
                 <Plus />
-                Takvim ekle
+                {t("Takvim ekle")}
               </Button>
             ) : undefined
           }
@@ -200,7 +213,7 @@ function Calendars({ data, canManage, tenantId, onChanged }: Section) {
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="flex flex-wrap items-center gap-2 font-medium">
                   {c.name}
-                  {c.is_default && <Badge tone="accent">Varsayılan</Badge>}
+                  {c.is_default && <Badge tone="accent">{t("Varsayılan")}</Badge>}
                 </span>
                 <span className="text-sm text-foreground-muted">{summarize(c.week)}</span>
               </div>
@@ -208,12 +221,12 @@ function Calendars({ data, canManage, tenantId, onChanged }: Section) {
                 <div className="flex gap-1">
                   <Button variant="ghost" size="sm" onClick={() => setEditing(c)}>
                     <Pencil />
-                    Düzenle
+                    {t("Düzenle")}
                   </Button>
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    aria-label={`${c.name} takvimini sil`}
+                    aria-label={t("{name} takvimini sil", { name: c.name })}
                     onClick={() => setDeleting(c)}
                   >
                     <Trash2 />
@@ -240,12 +253,12 @@ function Calendars({ data, canManage, tenantId, onChanged }: Section) {
         icon={<Trash2 />}
         open={!!deleting}
         onOpenChange={(o) => !o && setDeleting(undefined)}
-        title={`${deleting?.name ?? ""} takvimi silinsin mi?`}
+        title={t("{name} takvimi silinsin mi?", { name: deleting?.name ?? "" })}
         points={[
-          "Bu takvimi kullanan personel varsayılan takvime geçer.",
-          "Takvime bağlı özel günler de silinir.",
+          t("Bu takvimi kullanan personel varsayılan takvime geçer."),
+          t("Takvime bağlı özel günler de silinir."),
         ]}
-        confirmLabel="Takvimi sil"
+        confirmLabel={t("Takvimi sil")}
         busy={busy}
         onConfirm={remove}
       />
@@ -280,7 +293,7 @@ function CalendarDialog({
 
   async function save() {
     const e: Record<string, string> = {};
-    if (!name.trim()) e.name = "Takvime bir ad verin";
+    if (!name.trim()) e.name = t("Takvime bir ad verin");
     const bad = weekError(form);
     if (bad) e.week = bad;
     if (Object.keys(e).length) return setErrors(e);
@@ -303,7 +316,9 @@ function CalendarDialog({
       : await supabase.from("work_calendars").insert({ ...row, tenant_id: tenantId });
     setBusy(false);
     if (error) return setErrors({ form: saveError(error.code) });
-    toast.success(calendar ? "Takvim güncellendi" : "Takvim eklendi", { description: row.name });
+    toast.success(calendar ? t("Takvim güncellendi") : t("Takvim eklendi"), {
+      description: row.name,
+    });
     onSaved();
   }
 
@@ -314,35 +329,35 @@ function CalendarDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         icon={CalendarDays}
-        title={calendar ? "Takvimi düzenle" : "Çalışma takvimi ekle"}
-        description="Hangi günler, hangi saatlerde çalışıldığını seçin."
+        title={calendar ? t("Takvimi düzenle") : t("Çalışma takvimi ekle")}
+        description={t("Hangi günler, hangi saatlerde çalışıldığını seçin.")}
         className="sm:max-w-xl"
         footer={
           <>
             <Button variant="secondary" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button type="submit" form="calendar-form" disabled={busy}>
-              {busy ? "Kaydediliyor…" : "Kaydet"}
+              {busy ? t("Kaydediliyor…") : t("Kaydet")}
             </Button>
           </>
         }
       >
         <form id="calendar-form" noValidate onSubmit={own(save)} className="flex flex-col gap-5">
           {errors.form && <Alert tone="danger">{errors.form}</Alert>}
-          <Field label="Takvim adı" error={errors.name}>
+          <Field label={t("Takvim adı")} error={errors.name}>
             {(p) => (
               <Input
                 {...p}
                 value={name}
-                placeholder="Merkez ofis"
+                placeholder={t("Merkez ofis")}
                 maxLength={100}
                 onChange={(e) => setName(e.target.value)}
               />
             )}
           </Field>
           <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium">Çalışma günleri</span>
+            <span className="text-sm font-medium">{t("Çalışma günleri")}</span>
             <ul className="flex flex-col gap-1.5">
               {form.days.map((x) => (
                 <li key={x.d} className="flex items-center gap-3">
@@ -350,7 +365,7 @@ function CalendarDialog({
                     <Switch
                       checked={x.on}
                       onCheckedChange={(on) => setDay(x.d, { on })}
-                      aria-label={`${x.label} çalışılıyor`}
+                      aria-label={t("{label} çalışılıyor", { label: x.label })}
                     />
                     {x.label}
                   </label>
@@ -358,7 +373,7 @@ function CalendarDialog({
                     <span className="flex items-center gap-2 text-sm">
                       <Input
                         type="time"
-                        aria-label={`${x.label} başlangıç`}
+                        aria-label={t("{label} başlangıç", { label: x.label })}
                         className="h-9 w-28"
                         value={x.from}
                         onChange={(e) => setDay(x.d, { from: e.target.value })}
@@ -366,14 +381,14 @@ function CalendarDialog({
                       –
                       <Input
                         type="time"
-                        aria-label={`${x.label} bitiş`}
+                        aria-label={t("{label} bitiş", { label: x.label })}
                         className="h-9 w-28"
                         value={x.to}
                         onChange={(e) => setDay(x.d, { to: e.target.value })}
                       />
                     </span>
                   ) : (
-                    <span className="text-sm text-foreground-muted">Tatil</span>
+                    <span className="text-sm text-foreground-muted">{t("Tatil")}</span>
                   )}
                 </li>
               ))}
@@ -385,11 +400,11 @@ function CalendarDialog({
             )}
           </div>
           <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium">Öğle arası (isteğe bağlı)</span>
+            <span className="text-sm font-medium">{t("Öğle arası (isteğe bağlı)")}</span>
             <span className="flex items-center gap-2 text-sm">
               <Input
                 type="time"
-                aria-label="Öğle arası başlangıç"
+                aria-label={t("Öğle arası başlangıç")}
                 className="h-9 w-28"
                 value={form.breakFrom}
                 onChange={(e) => setForm({ ...form, breakFrom: e.target.value })}
@@ -397,14 +412,14 @@ function CalendarDialog({
               –
               <Input
                 type="time"
-                aria-label="Öğle arası bitiş"
+                aria-label={t("Öğle arası bitiş")}
                 className="h-9 w-28"
                 value={form.breakTo}
                 onChange={(e) => setForm({ ...form, breakTo: e.target.value })}
               />
             </span>
             <p className="text-sm text-foreground-muted">
-              Mola, çalışma saatinden sayılmaz. Molayı kapsamayan kısa günlerde uygulanmaz.
+              {t("Mola, çalışma saatinden sayılmaz. Molayı kapsamayan kısa günlerde uygulanmaz.")}
             </p>
           </div>
           <label className="flex items-center gap-2.5 text-sm">
@@ -413,7 +428,7 @@ function CalendarDialog({
               disabled={calendar?.is_default}
               onCheckedChange={setIsDefault}
             />
-            Varsayılan takvim yap
+            {t("Varsayılan takvim yap")}
           </label>
         </form>
       </DialogContent>
@@ -432,22 +447,24 @@ function Exceptions({ data, canManage, tenantId, onChanged }: Section) {
     setBusy(true);
     const { error } = await supabase.from("calendar_exceptions").delete().eq("id", deleting.id);
     setBusy(false);
-    if (error) return toast.error("Gün silinemedi", { description: saveError(error.code) });
-    toast.success("Özel gün silindi", { description: deleting.name });
+    if (error) return toast.error(t("Gün silinemedi"), { description: saveError(error.code) });
+    toast.success(t("Özel gün silindi"), { description: deleting.name });
     setDeleting(undefined);
     onChanged();
   }
 
   return (
     <Block
-      title="Özel günler"
+      title={t("Özel günler")}
       icon={CalendarClock}
-      note="Resmi tatile eklemek istediğiniz köprü günü, şirket yıl dönümü ya da tatil gününde çalışma gibi farklı günleri burada belirtin. Takvime özel kayıt, tüm takvimlere yazılanı geçersiz kılar."
+      note={t(
+        "Resmi tatile eklemek istediğiniz köprü günü, şirket yıl dönümü ya da tatil gününde çalışma gibi farklı günleri burada belirtin. Takvime özel kayıt, tüm takvimlere yazılanı geçersiz kılar.",
+      )}
       action={
         canManage && (
           <Button variant="secondary" onClick={() => setAdding(true)}>
             <Plus />
-            Özel gün ekle
+            {t("Özel gün ekle")}
           </Button>
         )
       }
@@ -455,8 +472,10 @@ function Exceptions({ data, canManage, tenantId, onChanged }: Section) {
       {data.exceptions.length === 0 ? (
         <EmptyState
           illustration="inbox"
-          title="Özel gün yok"
-          description="Resmi tatiller kendiliğinden geçerlidir; yalnızca farklı bir günü eklemeniz yeterli."
+          title={t("Özel gün yok")}
+          description={t(
+            "Resmi tatiller kendiliğinden geçerlidir; yalnızca farklı bir günü eklemeniz yeterli.",
+          )}
         />
       ) : (
         <Rows>
@@ -466,17 +485,19 @@ function Exceptions({ data, canManage, tenantId, onChanged }: Section) {
                 <span className="font-medium">{x.name}</span>
                 <span className="text-sm text-foreground-muted">
                   {dayFmt.format(at(x.day))} ·{" "}
-                  {x.calendar_id ? names.get(x.calendar_id) : "Tüm takvimler"}
+                  {x.calendar_id ? names.get(x.calendar_id) : t("Tüm takvimler")}
                 </span>
               </div>
               <Badge tone={x.hours ? "accent" : "neutral"}>
-                {x.hours ? x.hours.map(([a, b]) => `${a}–${b}`).join(", ") : "Kapalı"}
+                {x.hours
+                  ? x.hours.map(([a, b]) => `${a}–${b}`).join(", ")
+                  : t("Kapalı", undefined, "day")}
               </Badge>
               {canManage && (
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={`${x.name} gününü sil`}
+                  aria-label={t("{name} gününü sil", { name: x.name })}
                   onClick={() => setDeleting(x)}
                 >
                   <Trash2 />
@@ -501,9 +522,9 @@ function Exceptions({ data, canManage, tenantId, onChanged }: Section) {
         icon={<Trash2 />}
         open={!!deleting}
         onOpenChange={(o) => !o && setDeleting(undefined)}
-        title="Özel gün silinsin mi?"
-        points={["O gün için çalışma düzeni, takvimin haftalık düzenine döner."]}
-        confirmLabel="Günü sil"
+        title={t("Özel gün silinsin mi?")}
+        points={[t("O gün için çalışma düzeni, takvimin haftalık düzenine döner.")]}
+        confirmLabel={t("Günü sil")}
         busy={busy}
         onConfirm={remove}
       />
@@ -533,9 +554,9 @@ function ExceptionDialog({
 
   async function save() {
     const e: Record<string, string> = {};
-    if (!day) e.day = "Tarih seçin";
-    if (!name.trim()) e.name = "Güne bir ad verin";
-    if (!closed && !(from && to && from < to)) e.hours = "Bitiş saati başlangıçtan sonra olmalı";
+    if (!day) e.day = t("Tarih seçin");
+    if (!name.trim()) e.name = t("Güne bir ad verin");
+    if (!closed && !(from && to && from < to)) e.hours = t("Bitiş saati başlangıçtan sonra olmalı");
     if (Object.keys(e).length) return setErrors(e);
     setBusy(true);
     const { error } = await supabase.from("calendar_exceptions").insert({
@@ -547,7 +568,7 @@ function ExceptionDialog({
     });
     setBusy(false);
     if (error) return setErrors({ form: saveError(error.code) });
-    toast.success("Özel gün eklendi", { description: name.trim() });
+    toast.success(t("Özel gün eklendi"), { description: name.trim() });
     onSaved();
   }
 
@@ -555,46 +576,46 @@ function ExceptionDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         icon={PartyPopper}
-        title="Özel gün ekle"
-        description="Haftalık düzenden ya da resmi tatilden farklı bir gün."
+        title={t("Özel gün ekle")}
+        description={t("Haftalık düzenden ya da resmi tatilden farklı bir gün.")}
         footer={
           <>
             <Button variant="secondary" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button type="submit" form="exception-form" disabled={busy}>
-              {busy ? "Kaydediliyor…" : "Ekle"}
+              {busy ? t("Kaydediliyor…") : t("Ekle")}
             </Button>
           </>
         }
       >
         <form id="exception-form" noValidate onSubmit={own(save)} className="flex flex-col gap-4">
           {errors.form && <Alert tone="danger">{errors.form}</Alert>}
-          <Field label="Tarih" error={errors.day}>
+          <Field label={t("Tarih")} error={errors.day}>
             {(p) => (
               <Input {...p} type="date" value={day} onChange={(e) => setDay(e.target.value)} />
             )}
           </Field>
-          <Field label="Ad" error={errors.name}>
+          <Field label={t("Ad", undefined, "item")} error={errors.name}>
             {(p) => (
               <Input
                 {...p}
                 value={name}
-                placeholder="Köprü günü"
+                placeholder={t("Köprü günü")}
                 maxLength={100}
                 onChange={(e) => setName(e.target.value)}
               />
             )}
           </Field>
           {calendars.length > 0 && (
-            <Field label="Geçerli olduğu takvim">
+            <Field label={t("Geçerli olduğu takvim")}>
               {(p) => (
                 <Select value={scope} onValueChange={setScope}>
                   <SelectTrigger id={p.id}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Tüm takvimler</SelectItem>
+                    <SelectItem value="all">{t("Tüm takvimler")}</SelectItem>
                     {calendars.map((c) => (
                       <SelectItem key={c.id} value={c.id}>
                         {c.name}
@@ -607,15 +628,15 @@ function ExceptionDialog({
           )}
           <label className="flex items-center gap-2.5 text-sm">
             <Switch checked={closed} onCheckedChange={setClosed} />
-            Bu gün çalışılmaz
+            {t("Bu gün çalışılmaz")}
           </label>
           {!closed && (
-            <Field label="Çalışılacak saatler" error={errors.hours}>
+            <Field label={t("Çalışılacak saatler")} error={errors.hours}>
               {() => (
                 <span className="flex items-center gap-2 text-sm">
                   <Input
                     type="time"
-                    aria-label="Başlangıç"
+                    aria-label={t("Başlangıç")}
                     className="w-28"
                     value={from}
                     onChange={(e) => setFrom(e.target.value)}
@@ -623,7 +644,7 @@ function ExceptionDialog({
                   –
                   <Input
                     type="time"
-                    aria-label="Bitiş"
+                    aria-label={t("Bitiş")}
                     className="w-28"
                     value={to}
                     onChange={(e) => setTo(e.target.value)}
@@ -641,19 +662,21 @@ function ExceptionDialog({
 function Holidays({ holidays }: { holidays: Holiday[] }) {
   return (
     <Block
-      title="Resmi tatiller"
+      title={t("Resmi tatiller")}
       icon={PartyPopper}
-      note="Türkiye resmi tatillerini Motivera tutar; tüm firmalar için kendiliğinden geçerlidir. Arife günlerinde çalışma 13:00'te biter."
+      note={t(
+        "Türkiye resmi tatillerini Motivera tutar; tüm firmalar için kendiliğinden geçerlidir. Arife günlerinde çalışma 13:00'te biter.",
+      )}
     >
       {holidays.length === 0 ? (
-        <EmptyState illustration="inbox" title="Kayıtlı resmi tatil yok" description="" />
+        <EmptyState illustration="inbox" title={t("Kayıtlı resmi tatil yok")} description="" />
       ) : (
         <Rows>
           {holidays.map((h) => (
             <li key={h.day} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-2.5 py-2.5">
               <span className="min-w-0 flex-1 font-medium">{h.name}</span>
               <span className="text-sm text-foreground-muted">{fullFmt.format(at(h.day))}</span>
-              {h.half_day && <Badge tone="warning">Yarım gün</Badge>}
+              {h.half_day && <Badge tone="warning">{t("Yarım gün")}</Badge>}
             </li>
           ))}
         </Rows>

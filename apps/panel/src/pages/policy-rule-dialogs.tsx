@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Button,
   Checkbox,
@@ -107,7 +108,7 @@ async function saveOverrides(id: string, tenantId: string, list: Override[], bef
 }
 
 const saveError = (e: { code?: string; message: string }) =>
-  e.code === "22023" ? e.message : "Kaydedilemedi. Tekrar deneyin.";
+  e.code === "22023" ? e.message : t("Kaydedilemedi. Tekrar deneyin.");
 
 /** Change a rule's value, its organization values and, under "Gelişmiş", its wording. */
 export function RuleEditDialog({
@@ -161,8 +162,9 @@ export function RuleEditDialog({
       const m = valueError(rule, o.value);
       if (m) e[o.organization_id] = m;
     }
-    if (!label.trim()) e.label = "Kısa adı yazın";
-    if (slotCount(sentence) > 1) e.sentence = `${VALUE_SLOT_TEXT} yalnızca bir kez geçebilir`;
+    if (!label.trim()) e.label = t("Kısa adı yazın");
+    if (slotCount(sentence) > 1)
+      e.sentence = t("{slot} yalnızca bir kez geçebilir", { slot: VALUE_SLOT_TEXT });
     if (Object.keys(e).length) {
       if (e.label || e.sentence) setAdvanced(true);
       return setErrors(e);
@@ -180,7 +182,7 @@ export function RuleEditDialog({
     const err = error ?? (await saveOverrides(rule.id, tenantId, overrides, rule.overrides));
     setBusy(false);
     if (err) return setErrors({ form: saveError(err) });
-    toast.success("Kural güncellendi", { description: label.trim() });
+    toast.success(t("Kural güncellendi"), { description: label.trim() });
     onSaved();
   }
 
@@ -194,10 +196,10 @@ export function RuleEditDialog({
         footer={
           <>
             <Button variant="secondary" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button type="submit" form="rule-edit" disabled={busy}>
-              {busy ? "Kaydediliyor…" : "Kaydet"}
+              {busy ? t("Kaydediliyor…") : t("Kaydet")}
             </Button>
           </>
         }
@@ -208,7 +210,7 @@ export function RuleEditDialog({
             {rule.help && <p className="text-sm text-foreground-muted">{rule.help}</p>}
           </Preview>
 
-          <Field label="Firmadaki değer" error={errors.value}>
+          <Field label={t("Firmadaki değer")} error={errors.value}>
             {(p) => (
               <ValueInput id={p.id} shape={rule} roles={roles} value={value} onChange={setValue} />
             )}
@@ -218,10 +220,10 @@ export function RuleEditDialog({
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div className="flex flex-col gap-0.5">
                 <h3 id="rule-orgs" className="text-sm font-semibold">
-                  Organizasyona göre farklı değer
+                  {t("Organizasyona göre farklı değer")}
                 </h3>
                 <p className="text-[0.8125rem] text-foreground-muted">
-                  Verilmeyen organizasyonlarda firmadaki değer geçerlidir.
+                  {t("Verilmeyen organizasyonlarda firmadaki değer geçerlidir.")}
                 </p>
               </div>
               {free.length > 0 && (
@@ -231,9 +233,9 @@ export function RuleEditDialog({
                     setOverrides([...overrides, { organization_id: id, value }])
                   }
                 >
-                  <SelectTrigger aria-label="Organizasyon ekle" className="h-9 w-auto gap-1.5">
+                  <SelectTrigger aria-label={t("Organizasyon ekle")} className="h-9 w-auto gap-1.5">
                     <Plus className="size-4" />
-                    <span className="text-sm">Organizasyon ekle</span>
+                    <span className="text-sm">{t("Organizasyon ekle")}</span>
                   </SelectTrigger>
                   <SelectContent>
                     {free.map((o) => (
@@ -248,14 +250,15 @@ export function RuleEditDialog({
             {overrides.length > 0 && (
               <ul className="flex flex-col divide-y divide-border rounded-card border border-border">
                 {overrides.map((o, i) => {
-                  const name = orgs.find((x) => x.id === o.organization_id)?.name ?? "Organizasyon";
+                  const name =
+                    orgs.find((x) => x.id === o.organization_id)?.name ?? t("Organizasyon");
                   return (
                     <li key={o.organization_id} className="flex flex-col gap-1 px-4 py-3">
                       <div className="grid items-center gap-3 sm:grid-cols-[11rem_minmax(0,1fr)_auto]">
                         <span className="truncate text-sm font-medium">{name}</span>
                         <ValueInput
                           id={`ov-${o.organization_id}`}
-                          label={`${name} için değer`}
+                          label={t("{name} için değer", { name })}
                           shape={rule}
                           roles={roles}
                           value={o.value}
@@ -269,7 +272,7 @@ export function RuleEditDialog({
                           type="button"
                           variant="ghost"
                           size="icon-sm"
-                          aria-label={`${name} için değeri kaldır`}
+                          aria-label={t("{name} için değeri kaldır", { name })}
                           onClick={() => setOverrides(overrides.filter((_, j) => j !== i))}
                         >
                           <X />
@@ -295,14 +298,14 @@ export function RuleEditDialog({
               <ChevronDown
                 className={cn("size-4 transition-transform", advanced && "rotate-180")}
               />
-              Gelişmiş: kuralın adı ve cümlesi
+              {t("Gelişmiş: kuralın adı ve cümlesi")}
             </button>
             {advanced && (
               <div className="flex flex-col gap-4">
                 <Field
-                  label="Kısa ad"
+                  label={t("Kısa ad")}
                   error={errors.label}
-                  hint="Listelerde ve akış düzenleyicide bu adla görünür."
+                  hint={t("Listelerde ve akış düzenleyicide bu adla görünür.")}
                 >
                   {(p) => (
                     <Input
@@ -315,8 +318,8 @@ export function RuleEditDialog({
                 </Field>
                 <SentenceField value={sentence} onChange={setSentence} error={errors.sentence} />
                 <Field
-                  label="Açıklama (isteğe bağlı)"
-                  hint="Kuralın altında küçük yazıyla görünür."
+                  label={t("Açıklama (isteğe bağlı)")}
+                  hint={t("Kuralın altında küçük yazıyla görünür.")}
                 >
                   {(p) => (
                     <Textarea
@@ -329,7 +332,7 @@ export function RuleEditDialog({
                   )}
                 </Field>
                 <p className="text-[0.8125rem] text-foreground-muted">
-                  Bu kuralı kullanan akışlar yeni adı ve değeri kendiliğinden gösterir.
+                  {t("Bu kuralı kullanan akışlar yeni adı ve değeri kendiliğinden gösterir.")}
                 </p>
               </div>
             )}
@@ -341,8 +344,9 @@ export function RuleEditDialog({
   );
 }
 
-const UNITS = ["gün", "iş günü", "ay", "saat", "%", "TL", "adet", "kez"];
-const STEPS = ["Kural", "Cevap türü", "Değer"] as const;
+// Saved with the rule and read inside the firm's Turkish sentence, so never translated.
+const UNITS = ["gün", "iş günü", "ay", "saat", "%", "TL", "adet", "kez"]; // i18n-stored
+const STEPS = [t("Kural"), t("Cevap türü"), t("Değer")] as const;
 
 const toSlot = (s: string) => s.trim().replace(VALUE_SLOT_TEXT, VALUE_SLOT);
 const slotCount = (s: string) => s.split(VALUE_SLOT_TEXT).length - 1;
@@ -375,7 +379,7 @@ export function AddRuleDialog({
   const [sentence, setSentence] = useState("");
   const [label, setLabel] = useState("");
   const [type, setType] = useState<ParamType>("number");
-  const [unit, setUnit] = useState("gün");
+  const [unit, setUnit] = useState("gün"); /* i18n-stored */
   const [optionText, setOptionText] = useState("");
   const [value, setValue] = useState<ParamValue>(null);
   const [help, setHelp] = useState("");
@@ -389,7 +393,7 @@ export function AddRuleDialog({
       setSentence("");
       setLabel("");
       setType("number");
-      setUnit("gün");
+      setUnit("gün"); // i18n-stored
       setOptionText("");
       setValue(null);
       setHelp("");
@@ -404,19 +408,19 @@ export function AddRuleDialog({
     unit: type === "number" || type === "range" ? unit.trim() || null : null,
     option_labels: null,
   };
-  const rule = { label: label || "Yeni kural", sentence: toSlot(sentence), ...shape };
+  const rule = { label: label || t("Yeni kural"), sentence: toSlot(sentence), ...shape };
   const chosenTopic = topic === "__new" ? newTopic.trim() : topic;
 
   function next() {
     const e: Record<string, string> = {};
     if (step === 0) {
-      if (!chosenTopic) e.topic = "Bir konu seçin ya da yazın";
-      if (!sentence.trim()) e.sentence = "Kuralı bir cümleyle yazın";
+      if (!chosenTopic) e.topic = t("Bir konu seçin ya da yazın");
+      if (!sentence.trim()) e.sentence = t("Kuralı bir cümleyle yazın");
       else if (slotCount(sentence) > 1)
-        e.sentence = `${VALUE_SLOT_TEXT} yalnızca bir kez geçebilir`;
-      if (!label.trim()) e.label = "Kısa adı yazın";
+        e.sentence = t("{slot} yalnızca bir kez geçebilir", { slot: VALUE_SLOT_TEXT });
+      if (!label.trim()) e.label = t("Kısa adı yazın");
     }
-    if (step === 1 && options && options.length < 2) e.options = "En az iki seçenek yazın";
+    if (step === 1 && options && options.length < 2) e.options = t("En az iki seçenek yazın");
     if (Object.keys(e).length) return setErrors(e);
     setErrors({});
     if (step === 1 && valueError(shape, value)) setValue(emptyValue(type, options ?? []));
@@ -444,7 +448,7 @@ export function AddRuleDialog({
     });
     setBusy(false);
     if (error) return setErrors({ value: saveError(error) });
-    toast.success("Kural eklendi", { description: label.trim() });
+    toast.success(t("Kural eklendi"), { description: label.trim() });
     onSaved();
   }
 
@@ -453,22 +457,22 @@ export function AddRuleDialog({
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         icon={Plus}
-        title="Kendi kuralınızı ekleyin"
-        description="Üç adımda: kuralı yazın, cevabın türünü seçin, değeri girin."
+        title={t("Kendi kuralınızı ekleyin")}
+        description={t("Üç adımda: kuralı yazın, cevabın türünü seçin, değeri girin.")}
         className="sm:max-w-2xl"
         footer={
           <>
             {step > 0 ? (
               <Button variant="secondary" className="mr-auto" onClick={() => setStep(step - 1)}>
-                Geri
+                {t("Geri")}
               </Button>
             ) : (
               <Button variant="secondary" onClick={onClose}>
-                Vazgeç
+                {t("Vazgeç")}
               </Button>
             )}
             <Button type="submit" form="rule-add" disabled={busy}>
-              {last ? (busy ? "Ekleniyor…" : "Kuralı ekle") : "Devam"}
+              {last ? (busy ? t("Ekleniyor…") : t("Kuralı ekle")) : t("Devam")}
             </Button>
           </>
         }
@@ -483,15 +487,15 @@ export function AddRuleDialog({
           {step === 0 && (
             <>
               <Field
-                label="Konu"
+                label={t("Konu", undefined, "topic")}
                 error={errors.topic}
-                hint="Kurallar ekranda konu başlıkları altında listelenir."
+                hint={t("Kurallar ekranda konu başlıkları altında listelenir.")}
               >
                 {(p) => (
                   <div className="flex flex-col gap-2">
                     <Select value={topic} onValueChange={setTopic}>
                       <SelectTrigger id={p.id}>
-                        <SelectValue placeholder="Konu seçin" />
+                        <SelectValue placeholder={t("Konu seçin")} />
                       </SelectTrigger>
                       <SelectContent>
                         {topics.map((t) => (
@@ -499,14 +503,14 @@ export function AddRuleDialog({
                             {t}
                           </SelectItem>
                         ))}
-                        <SelectItem value="__new">Yeni konu…</SelectItem>
+                        <SelectItem value="__new">{t("Yeni konu…")}</SelectItem>
                       </SelectContent>
                     </Select>
                     {topic === "__new" && (
                       <Input
-                        aria-label="Yeni konunun adı"
+                        aria-label={t("Yeni konunun adı")}
                         maxLength={80}
-                        placeholder="Örnek: Yemek kartı"
+                        placeholder={t("Örnek: Yemek kartı")}
                         value={newTopic}
                         onChange={(e) => setNewTopic(e.target.value)}
                       />
@@ -516,15 +520,15 @@ export function AddRuleDialog({
               </Field>
               <SentenceField value={sentence} onChange={setSentence} error={errors.sentence} />
               <Field
-                label="Kısa ad"
+                label={t("Kısa ad")}
                 error={errors.label}
-                hint="Listelerde ve akış düzenleyicide bu adla görünür."
+                hint={t("Listelerde ve akış düzenleyicide bu adla görünür.")}
               >
                 {(p) => (
                   <Input
                     {...p}
                     maxLength={200}
-                    placeholder="Örnek: Asgari avans tutarı"
+                    placeholder={t("Örnek: Asgari avans tutarı")}
                     value={label}
                     onChange={(e) => setLabel(e.target.value)}
                   />
@@ -537,16 +541,16 @@ export function AddRuleDialog({
             <>
               <fieldset className="flex flex-col gap-3">
                 <legend className="mb-1 text-sm font-medium">
-                  Bu kurala nasıl bir cevap verilir?
+                  {t("Bu kurala nasıl bir cevap verilir?")}
                 </legend>
                 <div className="grid gap-2.5 sm:grid-cols-2">
-                  {(Object.keys(PARAM_TYPE_LABEL) as ParamType[]).map((t) => (
+                  {(Object.keys(PARAM_TYPE_LABEL) as ParamType[]).map((kind) => (
                     <label
-                      key={t}
+                      key={kind}
                       className={cn(
                         "flex cursor-pointer items-start gap-3 rounded-card border bg-background px-4 py-3 transition-colors",
                         "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
-                        type === t
+                        type === kind
                           ? "border-primary bg-accent-soft/50"
                           : "border-border hover:border-border-strong",
                       )}
@@ -555,27 +559,27 @@ export function AddRuleDialog({
                         type="radio"
                         name="rule-type"
                         className="sr-only"
-                        checked={type === t}
+                        checked={type === kind}
                         onChange={() => {
-                          setType(t);
-                          setValue(emptyValue(t, options ?? []));
+                          setType(kind);
+                          setValue(emptyValue(kind, options ?? []));
                         }}
                       />
                       <span
                         aria-hidden
                         className={cn(
                           "mt-0.5 grid size-[1.125rem] shrink-0 place-items-center rounded-full border",
-                          type === t
+                          type === kind
                             ? "border-primary bg-primary text-on-primary"
                             : "border-border-input",
                         )}
                       >
-                        {type === t && <Check className="size-3" strokeWidth={3} />}
+                        {type === kind && <Check className="size-3" strokeWidth={3} />}
                       </span>
                       <span className="flex flex-col gap-0.5">
-                        <span className="text-sm font-medium">{PARAM_TYPE_LABEL[t].name}</span>
+                        <span className="text-sm font-medium">{PARAM_TYPE_LABEL[kind].name}</span>
                         <span className="text-[0.8125rem] text-foreground-muted">
-                          Örnek: {PARAM_TYPE_LABEL[t].example}
+                          {t("Örnek: {example}", { example: PARAM_TYPE_LABEL[kind].example })}
                         </span>
                       </span>
                     </label>
@@ -583,13 +587,16 @@ export function AddRuleDialog({
                 </div>
               </fieldset>
               {(type === "number" || type === "range") && (
-                <Field label="Birim" hint="Değerin yanında yazar. Listede yoksa kendiniz yazın.">
+                <Field
+                  label={t("Birim")}
+                  hint={t("Değerin yanında yazar. Listede yoksa kendiniz yazın.")}
+                >
                   {(p) => (
                     <div className="flex flex-col gap-2.5">
                       <div
                         className="flex flex-wrap gap-1.5"
                         role="group"
-                        aria-label="Sık kullanılan birimler"
+                        aria-label={t("Sık kullanılan birimler")}
                       >
                         {UNITS.map((u) => (
                           <button
@@ -607,7 +614,7 @@ export function AddRuleDialog({
                         {...p}
                         maxLength={30}
                         className="max-w-48"
-                        placeholder="Birimsiz"
+                        placeholder={t("Birimsiz")}
                         value={unit}
                         onChange={(e) => setUnit(e.target.value)}
                       />
@@ -616,12 +623,16 @@ export function AddRuleDialog({
                 </Field>
               )}
               {options && (
-                <Field label="Seçenekler" error={errors.options} hint="Her satıra bir seçenek.">
+                <Field
+                  label={t("Seçenekler")}
+                  error={errors.options}
+                  hint={t("Her satıra bir seçenek.")}
+                >
                   {(p) => (
                     <Textarea
                       {...p}
                       rows={4}
-                      placeholder={"İnsan Kaynakları\nGenel müdür"}
+                      placeholder={t("İnsan Kaynakları\nGenel müdür")}
                       value={optionText}
                       onChange={(e) => setOptionText(e.target.value)}
                     />
@@ -640,7 +651,7 @@ export function AddRuleDialog({
                   roles={new Map(roles.map((r) => [r.id, r.name]))}
                 />
               </Preview>
-              <Field label="Firmadaki değer" error={errors.value}>
+              <Field label={t("Firmadaki değer")} error={errors.value}>
                 {(p) => (
                   <ValueInput
                     id={p.id}
@@ -651,21 +662,25 @@ export function AddRuleDialog({
                   />
                 )}
               </Field>
-              <Field label="Açıklama (isteğe bağlı)" hint="Kuralın altında küçük yazıyla görünür.">
+              <Field
+                label={t("Açıklama (isteğe bağlı)")}
+                hint={t("Kuralın altında küçük yazıyla görünür.")}
+              >
                 {(p) => (
                   <Textarea
                     {...p}
                     rows={2}
                     maxLength={600}
-                    placeholder="Örnek: Reddedilen talepler sayılmaz."
+                    placeholder={t("Örnek: Reddedilen talepler sayılmaz.")}
                     value={help}
                     onChange={(e) => setHelp(e.target.value)}
                   />
                 )}
               </Field>
               <p className="text-[0.8125rem] text-foreground-muted">
-                Organizasyona göre farklı değeri, kuralı ekledikten sonra Düzenle ile
-                verebilirsiniz.
+                {t(
+                  "Organizasyona göre farklı değeri, kuralı ekledikten sonra Düzenle ile verebilirsiniz.",
+                )}
               </p>
             </>
           )}
@@ -677,7 +692,7 @@ export function AddRuleDialog({
 
 function Steps({ current }: { current: number }) {
   return (
-    <ol className="flex items-center gap-2" aria-label="Adımlar">
+    <ol className="flex items-center gap-2" aria-label={t("Adımlar")}>
       {STEPS.map((s, i) => (
         <li
           key={s}
@@ -715,7 +730,7 @@ function Preview({ children }: { children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5 rounded-card border border-border bg-background px-4 py-3.5">
       <span className="text-xs font-semibold tracking-[0.06em] text-foreground-muted uppercase">
-        Önizleme
+        {t("Önizleme")}
       </span>
       {children}
     </div>
@@ -733,9 +748,11 @@ function SentenceField({
 }) {
   return (
     <Field
-      label="Kural cümlesi"
+      label={t("Kural cümlesi")}
       error={error}
-      hint={`Değerin geleceği yere ${VALUE_SLOT_TEXT} yazın. Örnek: Bir avans en az ${VALUE_SLOT_TEXT} olabilir.`}
+      hint={t("Değerin geleceği yere {slot} yazın. Örnek: Bir avans en az {slot} olabilir.", {
+        slot: VALUE_SLOT_TEXT,
+      })}
     >
       {(p) => (
         <div className="flex flex-col gap-2">
@@ -743,7 +760,7 @@ function SentenceField({
             {...p}
             rows={2}
             maxLength={300}
-            placeholder={`Bir avans en az ${VALUE_SLOT_TEXT} olabilir.`}
+            placeholder={t("Bir avans en az {slot} olabilir.", { slot: VALUE_SLOT_TEXT })}
             value={value}
             onChange={(e) => onChange(e.target.value)}
           />
@@ -756,7 +773,7 @@ function SentenceField({
               onClick={() => onChange(`${value.trimEnd()} ${VALUE_SLOT_TEXT}`.trimStart())}
             >
               <Plus />
-              {VALUE_SLOT_TEXT} ekle
+              {t("{slot} ekle", { slot: VALUE_SLOT_TEXT })}
             </Button>
           )}
         </div>
@@ -805,14 +822,14 @@ function ValueInput({
       return (
         <label className="flex h-10 items-center gap-2.5 text-sm">
           <Switch id={id} {...aria} checked={value === true} onCheckedChange={onChange} />
-          {value === true ? "Evet" : "Hayır"}
+          {value === true ? t("Evet") : t("Hayır")}
         </label>
       );
     case "choice":
       return (
         <Select value={typeof value === "string" ? value : ""} onValueChange={onChange}>
           <SelectTrigger id={id} {...aria}>
-            <SelectValue placeholder="Seçin" />
+            <SelectValue placeholder={t("Seçin")} />
           </SelectTrigger>
           <SelectContent>
             {(shape.options ?? []).map((o) => (
@@ -845,7 +862,7 @@ function ValueInput({
       return (
         <Select value={typeof value === "string" ? value : ""} onValueChange={onChange}>
           <SelectTrigger id={id} {...aria}>
-            <SelectValue placeholder={roles.length ? "Rol seçin" : "Firmada rol yok"} />
+            <SelectValue placeholder={roles.length ? t("Rol seçin") : t("Firmada rol yok")} />
           </SelectTrigger>
           <SelectContent>
             {roles.map((r) => (
@@ -861,7 +878,11 @@ function ValueInput({
       const part = (k: "min" | "max", text: string) => (
         <Input
           id={k === "min" ? id : undefined}
-          aria-label={`${label ?? "Değer"}: en ${k === "min" ? "az" : "çok"}`}
+          aria-label={
+            k === "min"
+              ? t("{label}: en az", { label: label ?? t("Değer") })
+              : t("{label}: en çok", { label: label ?? t("Değer") })
+          }
           inputMode="decimal"
           className="max-w-28 tabular-nums"
           placeholder={text}
@@ -871,11 +892,11 @@ function ValueInput({
       );
       return (
         <div className="flex items-center gap-2">
-          {part("min", "En az")}
+          {part("min", t("En az"))}
           <span aria-hidden className="text-foreground-muted">
             –
           </span>
-          {part("max", "En çok")}
+          {part("max", t("En çok"))}
           {unit}
         </div>
       );
@@ -887,7 +908,7 @@ function ValueInput({
           <Input
             id={id}
             type="date"
-            aria-label={`${label ?? "Değer"}: başlangıç`}
+            aria-label={t("{label}: başlangıç", { label: label ?? t("Değer") })}
             value={r.from ?? ""}
             onChange={(e) => onChange({ ...r, from: e.target.value })}
           />
@@ -896,7 +917,7 @@ function ValueInput({
           </span>
           <Input
             type="date"
-            aria-label={`${label ?? "Değer"}: bitiş`}
+            aria-label={t("{label}: bitiş", { label: label ?? t("Değer") })}
             value={r.to ?? ""}
             onChange={(e) => onChange({ ...r, to: e.target.value })}
           />
