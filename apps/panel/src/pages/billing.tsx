@@ -244,7 +244,7 @@ function SubscriptionFacts({ sub, staff }: { sub: Subscription; staff: number })
         icon={CalendarClock}
         label={
           ended || sub.cancelAtPeriodEnd
-            ? t("Bitiş")
+            ? t("Bitiş", undefined, "period end")
             : sub.provider === "polar"
               ? t("Sonraki ödeme")
               : t("Ödenmiş dönem")
@@ -558,7 +558,7 @@ function SeatsDialog({ onClose }: { onClose: () => void }) {
           ? t("Kaydediliyor…")
           : offer?.interval === "year" && count > offer.seats
             ? t("Onayla ve öde")
-            : t("Onayla")
+            : t("Onayla", undefined, "confirm")
       }
       busy={busy || !offer}
       onConfirm={() => void save()}

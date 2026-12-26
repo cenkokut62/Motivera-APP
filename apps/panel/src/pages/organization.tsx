@@ -469,7 +469,7 @@ export function OrganizationView({
                     setGaps(false);
                   }}
                 >
-                  {t("Kapat")}
+                  {t("Kapat", undefined, "close")}
                 </Button>
                 <OrgPanel
                   data={data}

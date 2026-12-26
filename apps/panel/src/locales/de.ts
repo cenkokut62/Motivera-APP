@@ -2720,7 +2720,6 @@ export default {
   "Rol kaydedildi": "Rolle gespeichert",
   "Yetki değiştirilemedi. Yetkinizi kontrol edip tekrar deneyin.":
     "Das Recht konnte nicht geändert werden. Prüfen Sie Ihre Berechtigung und versuchen Sie es erneut.",
-  " · {members} kişide": " · {members} Personen",
   "Değişiklikleri kaydet": "Änderungen speichern",
   "Rol adı": "Rollenname",
   "Rolün ne için olduğunu bir cümleyle yazın.":
@@ -2741,8 +2740,71 @@ export default {
     "Die Rolle konnte nicht gelöscht werden. Prüfen Sie Ihre Berechtigung und versuchen Sie es erneut.",
   "“{name}” rolü silindi": "Rolle „{name}“ gelöscht",
   "“{name}” rolü silinsin mi?": "Rolle „{name}“ löschen?",
-  "Rol {members} kişiden kaldırılır; bu kişiler rolün verdiği yetkileri kaybeder.":
     "Die Rolle wird {members} Personen entzogen; sie verlieren deren Rechte.",
   "Rol henüz kimseye verilmemiş.": "Die Rolle wurde noch niemandem gegeben.",
   "{done}/{total} bilgi": "{done}/{total} Angaben",
+  "Bitiş|period end": "Ende",
+  "Onayla|confirm": "Bestätigen",
+  "{count} organizasyon": { one: "{count} Organisation", other: "{count} Organisationen" },
+  "{count} departman": { one: "{count} Abteilung", other: "{count} Abteilungen" },
+  "{count} ekip": { one: "{count} Team", other: "{count} Teams" },
+  "{count} lokasyon": { one: "{count} Standort", other: "{count} Standorte" },
+  "Ödenecek|due": "Zu zahlen",
+  "Var|included": "Enthalten",
+  "Yok|not included": "Nicht enthalten",
+  " · {count} kişide": { one: " · {count} Person", other: " · {count} Personen" },
+  "Açıklama|description": "Beschreibung",
+  "Rol {count} kişiden kaldırılır; bu kişiler rolün verdiği yetkileri kaybeder.": {
+    one: "Die Rolle wird {count} Person entzogen; sie verliert deren Rechte.",
+    other: "Die Rolle wird {count} Personen entzogen; sie verlieren deren Rechte.",
+  },
+  "Kaydedilemedi. 1 ile 50 arasında bir yıl yazın.":
+    "Nicht gespeichert. Geben Sie 1 bis 50 Jahre ein.",
+  "Saklama süresi kaydedildi": "Aufbewahrungsfrist gespeichert",
+  Anonimleştirilemedi: "Anonymisierung fehlgeschlagen",
+  "Kart anonimleştirildi": "Akte anonymisiert",
+  "Kart anonimleştirildi ama bazı dosyaları silinemedi. Sayfayı yenileyin.":
+    "Die Akte wurde anonymisiert, einige Dateien ließen sich nicht löschen. Laden Sie die Seite neu.",
+  "Ayrılan personelin saklama süresi": "Aufbewahrungsfrist für Ausgeschiedene",
+  "Ayrılıştan sonra kaç yıl": "Jahre nach dem Ausscheiden",
+  "Süresi dolan kart yok. Dolduğunda burada listelenir; onaylamadan hiçbir şey silinmez.":
+    "Keine Akte ist abgelaufen. Fällige Akten erscheinen hier; ohne Ihre Bestätigung wird nichts gelöscht.",
+  "{number}, {day} tarihinde ayrıldı": "{number}, ausgeschieden am {day}",
+  Anonimleştir: "Anonymisieren",
+  "{name} anonimleştirilsin mi?": "{name} anonymisieren?",
+  "Ad, iletişim, kişisel bilgiler, belgeler ve talepleri kalıcı olarak silinir.":
+    "Name, Kontakt- und persönliche Daten, Dokumente und Anträge werden endgültig gelöscht.",
+  "Giriş hesabı başka yerde kullanılmıyorsa kapanır.":
+    "Das Anmeldekonto wird geschlossen, wenn es nirgends sonst genutzt wird.",
+  "Kalıcı olarak anonimleştir": "Endgültig anonymisieren",
+  Bölümler: "Abteilungen",
+  "Kullanılan yıllık izinler": "Genommener Jahresurlaub",
+  "Anahtar oluşturulamadı.": "Der Schlüssel konnte nicht erstellt werden.",
+  "İptal edilemedi": "Widerruf fehlgeschlagen",
+  "Firma API": "Firmen-API",
+  "Adres: https://api.motivera.app/firm/v1/employees, departments ya da leave. İstekte “Authorization: Bearer anahtar” başlığı gönderilir. TCKN, IBAN, maaş, doğum tarihi, kişisel telefon ve sağlık bilgisi verilmez.":
+    "Adresse: https://api.motivera.app/firm/v1/employees, departments oder leave. Anfragen senden den Header „Authorization: Bearer Schlüssel“. Ausweisnummer, IBAN, Gehalt, Geburtsdatum, privates Telefon und Gesundheitsdaten werden nicht ausgegeben.",
+  "Anahtarı şimdi kopyalayın, bir daha gösterilmez":
+    "Kopieren Sie den Schlüssel jetzt; er wird nicht erneut angezeigt",
+  "Son kullanım {day}": "Zuletzt genutzt am {day}",
+  "Henüz kullanılmadı": "Noch nicht genutzt",
+  "İptal et": "Widerrufen",
+  "Anahtarın adı": "Name des Schlüssels",
+  "Örn. muhasebe programı": "Z. B. Buchhaltungsprogramm",
+  "Okuyabileceği bilgiler": "Lesbare Daten",
+  "Anahtar oluştur": "Schlüssel erstellen",
+  "“{name}” anahtarı iptal edilsin mi?": "Schlüssel „{name}“ widerrufen?",
+  "Bu anahtarı kullanan program hemen veri alamaz olur.":
+    "Das Programm mit diesem Schlüssel erhält ab sofort keine Daten mehr.",
+  "Yönetmelikte değişince burada da değişir.":
+    "Ändert es sich in der Richtlinie, ändert es sich auch hier.",
+  "Belirli tarih": "Festes Datum",
+  "Sabit değer": "Fester Wert",
+  Yönetmelikten: "Aus der Richtlinie",
+  Hesaplanan: "Berechnet",
+  "{label}: yönetmelik kuralı": "{label}: Regel der Richtlinie",
+  "Yönetmelik kuralı seçin": "Regel wählen",
+  "{label} kopyala": "{label} kopieren",
+  Kopyalanamadı: "Kopieren fehlgeschlagen",
+  Kopyalandı: "Kopiert",
 } satisfies Catalog;

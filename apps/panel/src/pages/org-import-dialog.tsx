@@ -1,4 +1,4 @@
-import { t } from "@motivera/ui/i18n";
+import { msg, t } from "@motivera/ui/i18n";
 import { Alert, Badge, Button, Dialog, DialogContent, toast } from "@motivera/ui";
 import { Download, FileText, Upload } from "@motivera/ui/icons";
 import { useRef, useState } from "react";
@@ -9,11 +9,11 @@ import { ORG_COLUMNS, type ParsedOrg, parseOrgSheet } from "./org-import";
 import type { OrgData } from "./organization";
 
 const ADDS = [
-  ["organizations", "{count} organizasyon"],
-  ["departments", "{count} departman"],
-  ["teams", "{count} ekip"],
-  ["locations", "{count} lokasyon"],
-  ["positions", "{count} pozisyon"],
+  ["organizations", msg("{count} organizasyon")],
+  ["departments", msg("{count} departman")],
+  ["teams", msg("{count} ekip")],
+  ["locations", msg("{count} lokasyon")],
+  ["positions", msg("{count} pozisyon")],
 ] as const;
 
 /** Excel import of the structure (doc §4): one transaction, insert only. */

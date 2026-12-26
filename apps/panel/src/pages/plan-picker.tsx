@@ -194,7 +194,7 @@ export function PlanPicker({
         />
       )}
       <div className="mt-1 flex items-end justify-between gap-3 border-t border-border/70 pt-3">
-        <dt className="pb-1 font-medium">{t("Ödenecek")}</dt>
+        <dt className="pb-1 font-medium">{t("Ödenecek", undefined, "due")}</dt>
         <dd className="text-right">
           <span className="font-heading text-[1.75rem] leading-none font-semibold tracking-[-0.02em] tabular-nums">
             {formatKurus(total)}
@@ -650,10 +650,12 @@ function Compare({ plans, chosen }: { plans: Plan[]; chosen: string }) {
                   {p.features.includes(f) ? (
                     <>
                       <Check aria-hidden className="size-4 text-primary" strokeWidth={2.5} />
-                      <span className="sr-only">{t("Var")}</span>
+                      <span className="sr-only">{t("Var", undefined, "included")}</span>
                     </>
                   ) : (
-                    <span className="text-foreground-muted">{t("Yok")}</span>
+                    <span className="text-foreground-muted">
+                      {t("Yok", undefined, "not included")}
+                    </span>
                   )}
                 </td>
               ))}

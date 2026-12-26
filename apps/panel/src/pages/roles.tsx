@@ -391,7 +391,7 @@ function RoleSheet({
       open
       onOpenChange={(o) => !o && onClose()}
       title={role.name}
-      description={`${t("{count} yetki", { count: role.permissions.size })}${panel.permissions.has("members.view") ? t(" · {members} kişide", { members: role.members }) : ""}`}
+      description={`${t("{count} yetki", { count: role.permissions.size })}${panel.permissions.has("members.view") ? t(" · {count} kişide", { count: role.members }) : ""}`}
       footer={
         (canEdit || canDelete) && (
           <>
@@ -428,7 +428,10 @@ function RoleSheet({
             />
           )}
         </Field>
-        <Field label={t("Açıklama")} hint={t("Rolün ne için olduğunu bir cümleyle yazın.")}>
+        <Field
+          label={t("Açıklama", undefined, "description")}
+          hint={t("Rolün ne için olduğunu bir cümleyle yazın.")}
+        >
           {(p) => (
             <Textarea
               {...p}
@@ -622,8 +625,8 @@ function DeleteRoleDialog({
           ? [
               role.members > 0
                 ? t(
-                    "Rol {members} kişiden kaldırılır; bu kişiler rolün verdiği yetkileri kaybeder.",
-                    { members: role.members },
+                    "Rol {count} kişiden kaldırılır; bu kişiler rolün verdiği yetkileri kaybeder.",
+                    { count: role.members },
                   )
                 : t("Rol henüz kimseye verilmemiş."),
               t("Bu işlem geri alınamaz."),

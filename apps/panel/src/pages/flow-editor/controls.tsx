@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Button,
   Field,
@@ -23,7 +24,7 @@ export function Choose({
   value,
   options,
   onChange,
-  placeholder = "Seçin",
+  placeholder = t("Seçin"),
   className,
 }: {
   label?: string;
@@ -204,7 +205,7 @@ export function Rows<T>({
           {children(it, (v) => onChange(items.map((x, j) => (j === i ? v : x))), i)}
           <button
             type="button"
-            aria-label="Kaldır"
+            aria-label={t("Kaldır")}
             className="absolute top-2 right-2 rounded p-1 text-foreground-muted hover:bg-surface-muted"
             onClick={() => onChange(items.filter((_, j) => j !== i))}
           >
@@ -234,7 +235,7 @@ export function RuleNote({ rule, ctx }: { rule: Rule; ctx: ExprContext }) {
       {before}
       <strong className="font-semibold text-foreground">{ruleValue(rule, ctx)}</strong>
       {after}
-      <span className="block">Yönetmelikte değişince burada da değişir.</span>
+      <span className="block">{t("Yönetmelikte değişince burada da değişir.")}</span>
     </p>
   );
 }
@@ -276,10 +277,10 @@ export function LimitField({
   const rule = o?.param ? findRule(o.param, ctx) : undefined;
   const modes: Option[] = [
     ...(none ? [["none", none] as Option] : []),
-    ["fixed", date ? "Belirli tarih" : "Sabit değer"],
-    ...(date ? [["today", "Bugün"] as Option] : []),
-    ...(rules.length || mode === "rule" ? [["rule", "Yönetmelikten"] as Option] : []),
-    ...(mode === "other" ? [["other", "Hesaplanan"] as Option] : []),
+    ["fixed", date ? t("Belirli tarih") : t("Sabit değer")],
+    ...(date ? [["today", t("Bugün")] as Option] : []),
+    ...(rules.length || mode === "rule" ? [["rule", t("Yönetmelikten")] as Option] : []),
+    ...(mode === "other" ? [["other", t("Hesaplanan")] as Option] : []),
   ];
   return (
     <div className="flex flex-col gap-2">
@@ -298,7 +299,7 @@ export function LimitField({
                   ? { param: rules[0]?.code ?? "" }
                   : m === "fixed"
                     ? date
-                      ? new Date().toLocaleDateString("sv-SE")
+                      ? new Date().toLocaleDateString("sv-SE") // i18n-stored
                       : 1
                     : value,
           )
@@ -323,10 +324,10 @@ export function LimitField({
       {mode === "rule" && (
         <>
           <Choose
-            label={`${label}: yönetmelik kuralı`}
+            label={t("{label}: yönetmelik kuralı", { label })}
             value={o!.param!}
             options={ruleChoices(rules, ctx)}
-            placeholder="Yönetmelik kuralı seçin"
+            placeholder={t("Yönetmelik kuralı seçin")}
             onChange={(code) => onChange({ param: code })}
           />
           {rule && <RuleNote rule={rule} ctx={ctx} />}
