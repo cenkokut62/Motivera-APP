@@ -100,7 +100,7 @@ export const GENDER = {
   unspecified: t("Belirtmek istemiyor"),
 };
 export const MARITAL = {
-  single: "Bekâr",
+  single: t("Bekâr"),
   married: t("Evli"),
   divorced: t("Boşanmış"),
   widowed: t("Dul"),

@@ -102,19 +102,22 @@ export function LeaveSection({ panel, employeeId }: { panel: PanelState; employe
           <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <Stat
               label={t("Kalan izin")}
-              value={t("{days} gün", { days: fmtDays(leave.balance) })}
+              value={t("{days} gün", { days: fmtDays(leave.balance), count: leave.balance })}
               strong
             />
             <Stat
               label={t("Hak edilen")}
-              value={t("{days} gün", { days: fmtDays(leave.accrued) })}
+              value={t("{days} gün", { days: fmtDays(leave.accrued), count: leave.accrued })}
             />
-            <Stat label={t("Kullanılan")} value={t("{days} gün", { days: fmtDays(leave.used) })} />
+            <Stat
+              label={t("Kullanılan")}
+              value={t("{days} gün", { days: fmtDays(leave.used), count: leave.used })}
+            />
             <Stat
               label={t("Sonraki hak")}
               value={
                 leave.next_accrual_on
-                  ? `${t("{days} gün", { days: fmtDays(leave.annual_days ?? 0) })} · ${fmt(leave.next_accrual_on)}`
+                  ? `${t("{days} gün", { days: fmtDays(leave.annual_days ?? 0), count: leave.annual_days ?? 0 })} · ${fmt(leave.next_accrual_on)}`
                   : "—"
               }
             />
@@ -140,7 +143,7 @@ export function LeaveSection({ panel, employeeId }: { panel: PanelState; employe
                 </span>
                 <span className="font-medium tabular-nums">
                   {e.days > 0 ? "+" : ""}
-                  {t("{days} gün", { days: fmtDays(e.days) })}
+                  {t("{days} gün", { days: fmtDays(e.days), count: e.days })}
                 </span>
               </li>
             ))}

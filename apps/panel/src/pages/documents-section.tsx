@@ -22,7 +22,7 @@ import { ExternalLink, FileText, Plus, Trash2 } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
 import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
-import { DOC_KINDS, daysLeft, docPath, fileProblem } from "./documents";
+import { DOC_KINDS, daysLeft, docPath, fileProblem, kindLabel, storedKind } from "./documents";
 import { own } from "./payroll-section";
 
 interface Doc {
@@ -41,6 +41,8 @@ interface Doc {
 interface Target {
   key: string;
   label: string;
+  /** What a document of this target is saved as: Turkish, like every stored type. */
+  kind: string;
 }
 
 const dateFmt = new Intl.DateTimeFormat(dateLocale(), {
@@ -95,10 +97,11 @@ export function DocumentsSection({
   }, [employeeId, tick, panel.revision]);
 
   const targets: Target[] = [
-    ...fields.map((x) => ({ key: `f:${x.id}`, label: x.label })),
+    ...fields.map((x) => ({ key: `f:${x.id}`, label: x.label, kind: x.label })),
     ...certificates.map((x) => ({
       key: `c:${x.id}`,
       label: t("Sertifika: {name}", { name: x.name }),
+      kind: `Sertifika: ${x.name}`, // i18n-stored
     })),
   ];
   const linkOf = (d: Doc) =>
@@ -159,10 +162,10 @@ export function DocumentsSection({
                   className="flex flex-wrap items-center justify-between gap-3 px-2.5 py-3"
                 >
                   <span className="flex min-w-0 flex-col text-sm">
-                    <span className="truncate font-medium">{d.title || t(d.kind)}</span>
+                    <span className="truncate font-medium">{d.title || kindLabel(d.kind)}</span>
                     <span className="text-[0.8125rem] text-foreground-muted">
                       {linkOf(d) ? `${linkOf(d)} · ` : ""}
-                      {d.title ? `${t(d.kind)} · ` : ""}
+                      {d.title ? `${kindLabel(d.kind)} · ` : ""}
                       {t("Yüklendi {date}", { date: fmt(d.created_at) })}
                     </span>
                   </span>
@@ -239,7 +242,7 @@ export function DocumentsSection({
         description={
           removing
             ? t("{name} dosyası kalıcı olarak silinir.", {
-                name: removing.title || t(removing.kind),
+                name: removing.title || kindLabel(removing.kind),
               })
             : ""
         }
@@ -268,9 +271,7 @@ function AddDialog({
   onClose: () => void;
   onDone: () => void;
 }) {
-  const [kind, setKind] = useState(
-    targets.find((t) => t.key === initial)?.label.slice(0, 60) ?? "",
-  );
+  const [kind, setKind] = useState(targets.find((t) => t.key === initial)?.kind.slice(0, 60) ?? "");
   const [link, setLink] = useState(initial);
   const [title, setTitle] = useState("");
   const [validUntil, setValidUntil] = useState("");
@@ -295,7 +296,7 @@ function AddDialog({
     const { error: e } = await supabase.from("employee_documents").insert({
       tenant_id: panel.tenantId,
       employee_id: employeeId,
-      kind: kind.trim(),
+      kind: storedKind(kind),
       title: title.trim() || null,
       file_path: path,
       mime_type: file.type,
@@ -365,7 +366,7 @@ function AddDialog({
                 />
                 <datalist id="doc-kinds">
                   {kinds.map((k) => (
-                    <option key={k} value={k} label={t(k)} />
+                    <option key={k} value={k} label={kindLabel(k)} />
                   ))}
                 </datalist>
               </>

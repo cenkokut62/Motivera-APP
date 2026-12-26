@@ -7,10 +7,10 @@ const SPOKEN = new Set(
     " ",
   ),
 );
-const TURKISH = /[çğıöşüÇĞİÖŞÜ]/;
+const TURKISH = /[çğıöşüâîûÇĞİÖŞÜÂÎÛ]/;
 const LETTERS = /\p{L}{2}/u;
 /** A sentence or a label: "Kaydet", "Devam et". Catches words without a Turkish letter. */
-const WORDY = /^[A-ZÇĞİÖŞÜ][a-zçğıöşü]+([ .…?!,:]|$)/;
+const WORDY = /^[A-ZÇĞİÖŞÜÂ][a-zçğıöşüâîû]+([ .…?!,:]|$)/;
 
 function isCompared(node: ts.Node) {
   const p = node.parent;
@@ -87,7 +87,10 @@ export function scan(file: string) {
           ? parent.name.getText().replace(/["']/g, "")
           : "";
       if (isCompared(node) && TURKISH.test(text)) logic.push(text);
+      const line = source.getLineAndCharacterOfPosition(node.getStart()).line;
+      const stored = source.text.split("\n")[line]!.includes("i18n-stored");
       if (
+        !stored &&
         !isCode(node) &&
         (TURKISH.test(text) ||
           WORDY.test(text) ||

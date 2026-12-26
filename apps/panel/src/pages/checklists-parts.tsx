@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Badge,
   Block,
@@ -28,16 +29,20 @@ import { waitingChanged } from "../lib/waiting";
 
 export type Kind = "onboarding" | "offboarding";
 export const KIND_LABEL: Record<Kind, string> = {
-  onboarding: "İşe giriş",
-  offboarding: "İşten çıkış",
+  onboarding: t("İşe giriş"),
+  offboarding: t("İşten çıkış"),
 };
-export const WHO_LABEL = { hr: "İK", manager: "Yöneticisi", person: "Kişinin kendisi" } as const;
-export const SYSTEM_LABEL = {
-  assets_returned: "Zimmetler iade edilince kendiliğinden tamamlanır",
-  documents_confirmed: "Evraklar onaylanınca kendiliğinden tamamlanır",
+export const WHO_LABEL = {
+  hr: t("İK"),
+  manager: t("Yöneticisi"),
+  person: t("Kişinin kendisi"),
 } as const;
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long" });
-const yearFmt = new Intl.DateTimeFormat("tr-TR", {
+export const SYSTEM_LABEL = {
+  assets_returned: t("Zimmetler iade edilince kendiliğinden tamamlanır"),
+  documents_confirmed: t("Evraklar onaylanınca kendiliğinden tamamlanır"),
+} as const;
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { day: "numeric", month: "long" });
+const yearFmt = new Intl.DateTimeFormat(dateLocale(), {
   day: "numeric",
   month: "long",
   year: "numeric",
@@ -76,8 +81,8 @@ export function Progress({ run }: { run: Run }) {
           style={{ width: `${run.total ? (run.done / run.total) * 100 : 0}%` }}
         />
       </span>
-      {run.done}/{run.total} tamam
-      {run.overdue > 0 && <Badge>{run.overdue} gecikmiş</Badge>}
+      {t("{done}/{total} tamam", { done: run.done, total: run.total })}
+      {run.overdue > 0 && <Badge>{t("{count} gecikmiş", { count: run.overdue })}</Badge>}
     </span>
   );
 }
@@ -111,10 +116,10 @@ function OwnerSelect({
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger id={id} aria-label={label}>
-        <SelectValue placeholder="Yeni sorumluyu seçin" />
+        <SelectValue placeholder={t("Yeni sorumluyu seçin")} />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value={HR}>İK (ortak görev)</SelectItem>
+        <SelectItem value={HR}>{t("İK (ortak görev)")}</SelectItem>
         {people.map((p) => (
           <SelectItem key={p.id} value={p.id}>
             {p.first_name} {p.last_name}
@@ -133,7 +138,10 @@ interface Comment {
   mine: boolean;
   removable: boolean;
 }
-const commentTime = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeStyle: "short" });
+const commentTime = new Intl.DateTimeFormat(dateLocale(), {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
 
 /** Opens a task's comments; the count is part of its name. */
 export function CommentsButton({
@@ -147,7 +155,7 @@ export function CommentsButton({
   open: boolean;
   onClick: () => void;
 }) {
-  const label = count > 0 ? `Yorumlar (${count})` : "Yorum yap";
+  const label = count > 0 ? t("Yorumlar ({total})", { total: count }) : t("Yorum yap");
   return (
     <Button
       size="sm"
@@ -203,12 +211,13 @@ export function TaskComments({
   async function remove(c: Comment) {
     setRemoving(null);
     const { error } = await supabase.rpc("remove_checklist_comment", { p_comment_id: c.id });
-    if (error) return toast.error("Yorum silinemedi");
+    if (error) return toast.error(t("Yorum silinemedi"));
     await reload();
   }
 
-  if (failed) return <p className="text-sm text-foreground-muted">Yorumlar yüklenemedi.</p>;
-  if (rows === undefined) return <p className="text-sm text-foreground-muted">Yükleniyor…</p>;
+  if (failed) return <p className="text-sm text-foreground-muted">{t("Yorumlar yüklenemedi.")}</p>;
+  if (rows === undefined)
+    return <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>;
   return (
     <div className="flex w-full flex-col gap-3 rounded-card border border-border p-3">
       {rows.length > 0 && (
@@ -217,14 +226,14 @@ export function TaskComments({
             <li key={c.id} className="flex items-start justify-between gap-2">
               <span className="flex min-w-0 flex-col">
                 <span className="text-xs text-foreground-muted">
-                  {c.mine ? "Siz" : (c.author_name ?? "Firma yetkilisi")} ·{" "}
+                  {c.mine ? t("Siz") : (c.author_name ?? t("Firma yetkilisi"))} ·{" "}
                   {commentTime.format(new Date(c.created_at))}
                 </span>
                 <span className="text-sm break-words whitespace-pre-line">{c.body}</span>
               </span>
               {c.removable && (
                 <Button size="sm" variant="ghost" onClick={() => setRemoving(c)}>
-                  Sil
+                  {t("Sil")}
                 </Button>
               )}
             </li>
@@ -240,8 +249,8 @@ export function TaskComments({
           }}
         >
           <Field
-            label="Yorum"
-            hint="İK ve görevin sorumlusu görür. Görev devredilirse yeni sorumlu da okur."
+            label={t("Yorum")}
+            hint={t("İK ve görevin sorumlusu görür. Görev devredilirse yeni sorumlu da okur.")}
           >
             {(p) => (
               <Textarea
@@ -259,20 +268,20 @@ export function TaskComments({
             className="self-start"
             disabled={busy || text.trim() === ""}
           >
-            Gönder
+            {t("Gönder")}
           </Button>
         </form>
       ) : (
-        rows.length === 0 && <p className="text-sm text-foreground-muted">Yorum yok.</p>
+        rows.length === 0 && <p className="text-sm text-foreground-muted">{t("Yorum yok.")}</p>
       )}
       <ConfirmDialog
         icon={<Trash2 />}
         open={removing !== null}
         onOpenChange={(o) => !o && setRemoving(null)}
-        title="Yorum silinsin mi?"
+        title={t("Yorum silinsin mi?")}
         description={removing?.body}
-        points={["Yorum herkes için silinir.", "Bu işlem geri alınamaz."]}
-        confirmLabel="Yorumu sil"
+        points={[t("Yorum herkes için silinir."), t("Bu işlem geri alınamaz.")]}
+        confirmLabel={t("Yorumu sil")}
         tone="danger"
         onConfirm={() => removing && void remove(removing)}
       />
@@ -296,7 +305,7 @@ function AddTask({ runId, onAdded }: { runId: string; onAdded: () => void }) {
     });
     setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success("Görev eklendi");
+    toast.success(t("Görev eklendi"));
     onAdded();
   }
   return (
@@ -307,15 +316,15 @@ function AddTask({ runId, onAdded }: { runId: string; onAdded: () => void }) {
         void add();
       }}
     >
-      <Field label="Görev" className="sm:col-span-2">
+      <Field label={t("Görev")} className="sm:col-span-2">
         {(p) => (
           <Input {...p} value={title} maxLength={150} onChange={(e) => setTitle(e.target.value)} />
         )}
       </Field>
-      <Field label="Kim yapar">
-        {(p) => <OwnerSelect id={p.id} label="Kim yapar" value={owner} onChange={setOwner} />}
+      <Field label={t("Kim yapar")}>
+        {(p) => <OwnerSelect id={p.id} label={t("Kim yapar")} value={owner} onChange={setOwner} />}
       </Field>
-      <Field label="Son gün">
+      <Field label={t("Son gün")}>
         {(p) => <Input {...p} type="date" value={due} onChange={(e) => setDue(e.target.value)} />}
       </Field>
       <Button
@@ -324,7 +333,7 @@ function AddTask({ runId, onAdded }: { runId: string; onAdded: () => void }) {
         className="justify-self-start"
         disabled={busy || !title.trim() || !due}
       >
-        Görevi ekle
+        {t("Görevi ekle")}
       </Button>
     </form>
   );
@@ -371,26 +380,26 @@ export function RunDialog({
     waitingChanged();
     load();
   }
-  async function reassign(t: TaskRow, owner: string) {
+  async function reassign(task: TaskRow, owner: string) {
     const { error } = await supabase.rpc("reassign_checklist_task", {
-      p_task_id: t.id,
+      p_task_id: task.id,
       p_assignee_id: owner === HR ? null : owner,
     });
     if (error) return toast.error(error.message);
-    toast.success("Görev devredildi");
+    toast.success(t("Görev devredildi"));
     refresh();
   }
-  async function remove(t: TaskRow) {
+  async function remove(task: TaskRow) {
     setRemoving(null);
-    const { error } = await supabase.rpc("remove_checklist_task", { p_task_id: t.id });
+    const { error } = await supabase.rpc("remove_checklist_task", { p_task_id: task.id });
     if (error) return toast.error(error.message);
-    toast.success("Görev silindi");
+    toast.success(t("Görev silindi"));
     refresh();
   }
   async function close() {
     const { error } = await supabase.rpc("close_checklist", { p_run_id: run.id });
     if (error) return toast.error(error.message);
-    toast.success("Liste kapatıldı");
+    toast.success(t("Liste kapatıldı"));
     waitingChanged();
     onClose(true);
   }
@@ -401,87 +410,93 @@ export function RunDialog({
       <DialogContent
         icon={MODULE_ICONS.surecler}
         title={title}
-        description={`${KIND_LABEL[run.kind]} listesi · ${fmtDay(run.anchor_on)} tarihine göre`}
+        description={t("{kind} listesi · {date} tarihine göre", {
+          kind: KIND_LABEL[run.kind],
+          date: fmtDay(run.anchor_on),
+        })}
         footer={
           <>
             <Button variant="ghost" onClick={() => onClose(changed)}>
-              Kapat
+              {t("Kapat")}
             </Button>
             {run.status === "open" && (
               <Button onClick={() => void close()} variant={allDone ? "primary" : "secondary"}>
-                {allDone ? "Listeyi bitir" : "Listeyi kapat"}
+                {allDone ? t("Listeyi bitir") : t("Listeyi kapat")}
               </Button>
             )}
           </>
         }
       >
         {rows === undefined ? (
-          <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+          <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
         ) : (
           <ul className="flex max-h-96 flex-col divide-y divide-border overflow-auto">
-            {rows.map((t) => (
-              <li key={t.id} className="flex flex-wrap items-start gap-3 py-2.5">
+            {rows.map((task) => (
+              <li key={task.id} className="flex flex-wrap items-start gap-3 py-2.5">
                 <input
                   type="checkbox"
                   className="mt-1 size-4"
-                  aria-label={t.title}
-                  checked={t.done}
-                  disabled={t.auto || run.status === "closed"}
-                  onChange={() => void tick(t)}
+                  aria-label={task.title}
+                  checked={task.done}
+                  disabled={task.auto || run.status === "closed"}
+                  onChange={() => void tick(task)}
                 />
                 <span className="flex min-w-0 flex-1 basis-56 flex-col">
                   <span
-                    className={t.done ? "text-sm text-foreground-muted line-through" : "text-sm"}
+                    className={task.done ? "text-sm text-foreground-muted line-through" : "text-sm"}
                   >
-                    {t.title}
+                    {task.title}
                   </span>
                   <span className="text-xs text-foreground-muted">
-                    {t.assignee_name ?? WHO_LABEL[t.who]} · son gün {fmtDay(t.due_on)}
-                    {t.auto ? " · kendiliğinden izlenir" : ""}
+                    {task.assignee_name ?? WHO_LABEL[task.who]} ·{" "}
+                    {t("son gün {date}", { date: fmtDay(task.due_on) })}
+                    {task.auto ? t(" · kendiliğinden izlenir") : ""}
                   </span>
                 </span>
-                {!t.done && t.due_on < new Date().toLocaleDateString("sv-SE") && (
-                  <Badge>Gecikmiş</Badge>
+                {!task.done && task.due_on < new Date().toLocaleDateString("sv-SE") && (
+                  <Badge>{t("Gecikmiş")}</Badge>
                 )}
                 <CommentsButton
-                  title={t.title}
-                  count={t.comments ?? 0}
-                  open={talking === t.id}
-                  onClick={() => setTalking(talking === t.id ? null : t.id)}
+                  title={task.title}
+                  count={task.comments ?? 0}
+                  open={talking === task.id}
+                  onClick={() => setTalking(talking === task.id ? null : task.id)}
                 />
-                {run.status === "open" && !t.done && (
+                {run.status === "open" && !task.done && (
                   <Button
                     size="sm"
                     variant="ghost"
-                    aria-label={`${t.title}: düzenle`}
-                    aria-expanded={editing === t.id}
-                    onClick={() => setEditing(editing === t.id ? null : t.id)}
+                    aria-label={t("{title}: düzenle", { title: task.title })}
+                    aria-expanded={editing === task.id}
+                    onClick={() => setEditing(editing === task.id ? null : task.id)}
                   >
-                    Düzenle
+                    {t("Düzenle")}
                   </Button>
                 )}
-                {editing === t.id && (
+                {editing === task.id && (
                   <div className="flex w-full flex-wrap items-center gap-2 pl-7">
-                    {!t.auto && (
+                    {!task.auto && (
                       <span className="min-w-52 flex-1">
                         <OwnerSelect
-                          label={`${t.title}: yeni sorumlu`}
+                          label={`${task.title}: yeni sorumlu`}
                           value=""
-                          onChange={(v) => void reassign(t, v)}
+                          onChange={(v) => void reassign(task, v)}
                         />
                       </span>
                     )}
-                    <Button size="sm" variant="secondary" onClick={() => setRemoving(t)}>
-                      Görevi sil
+                    <Button size="sm" variant="secondary" onClick={() => setRemoving(task)}>
+                      {t("Görevi sil")}
                     </Button>
                   </div>
                 )}
-                {talking === t.id && (
+                {talking === task.id && (
                   <TaskComments
-                    taskId={t.id}
+                    taskId={task.id}
                     canWrite={run.status === "open"}
                     onCount={(n) =>
-                      setRows((xs) => xs?.map((x) => (x.id === t.id ? { ...x, comments: n } : x)))
+                      setRows((xs) =>
+                        xs?.map((x) => (x.id === task.id ? { ...x, comments: n } : x)),
+                      )
                     }
                   />
                 )}
@@ -499,17 +514,20 @@ export function RunDialog({
               className="self-start"
               onClick={() => setAdding(true)}
             >
-              Bu kişiye görev ekle
+              {t("Bu kişiye görev ekle")}
             </Button>
           ))}
         <ConfirmDialog
           icon={<Trash2 />}
           open={removing !== null}
           onOpenChange={(o) => !o && setRemoving(null)}
-          title="Görev silinsin mi?"
+          title={t("Görev silinsin mi?")}
           description={removing?.title}
-          points={["Yalnızca bu kişinin listesinden silinir.", "Firmanın hazır listesi değişmez."]}
-          confirmLabel="Görevi sil"
+          points={[
+            t("Yalnızca bu kişinin listesinden silinir."),
+            t("Firmanın hazır listesi değişmez."),
+          ]}
+          confirmLabel={t("Görevi sil")}
           onConfirm={() => removing && void remove(removing)}
         />
       </DialogContent>
@@ -582,7 +600,7 @@ export function StartDialog({
     });
     setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success("Liste başlatıldı, görev sahiplerine bildirim gitti");
+    toast.success(t("Liste başlatıldı, görev sahiplerine bildirim gitti"));
     onClose(true);
   }
 
@@ -590,26 +608,28 @@ export function StartDialog({
     <Dialog open onOpenChange={(o) => !o && onClose(false)}>
       <DialogContent
         icon={MODULE_ICONS.surecler}
-        title="Süreç başlat"
-        description="Seçtiğiniz liste kişi için görevlere dönüşür; her görevin sahibi ve son günü otomatik belirlenir."
+        title={t("Süreç başlat")}
+        description={t(
+          "Seçtiğiniz liste kişi için görevlere dönüşür; her görevin sahibi ve son günü otomatik belirlenir.",
+        )}
         footer={
           <>
             <Button variant="ghost" onClick={() => onClose(false)}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button onClick={() => void start()} disabled={busy || !who}>
-              Başlat
+              {t("Başlat")}
             </Button>
           </>
         }
       >
         <div className="flex flex-col gap-3">
           {!employeeId && (
-            <Field label="Kişi">
+            <Field label={t("Kişi")}>
               {(p) => (
                 <Select value={who} onValueChange={pickPerson}>
                   <SelectTrigger id={p.id}>
-                    <SelectValue placeholder="Kişi seçin" />
+                    <SelectValue placeholder={t("Kişi seçin")} />
                   </SelectTrigger>
                   <SelectContent>
                     {people.map((e) => (
@@ -622,7 +642,7 @@ export function StartDialog({
               )}
             </Field>
           )}
-          <Field label="Hangi liste?">
+          <Field label={t("Hangi liste?")}>
             {(p) => (
               <Select value={kind} onValueChange={(v) => pickKind(v as Kind)}>
                 <SelectTrigger id={p.id}>
@@ -638,13 +658,15 @@ export function StartDialog({
               </Select>
             )}
           </Field>
-          <Field label={kind === "onboarding" ? "İşe başlama tarihi" : "Son çalışma günü"}>
+          <Field label={kind === "onboarding" ? t("İşe başlama tarihi") : t("Son çalışma günü")}>
             {(p) => (
               <Input {...p} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
             )}
           </Field>
           <p className="text-sm text-foreground-muted">
-            {count[kind] ?? "…"} görev oluşturulur. Son günler bu tarihe göre hesaplanır.
+            {t("{total} görev oluşturulur. Son günler bu tarihe göre hesaplanır.", {
+              total: count[kind] ?? "…",
+            })}
           </p>
         </div>
       </DialogContent>
@@ -666,24 +688,24 @@ export function ChecklistSection({ employeeId, name }: { employeeId: string; nam
 
   return (
     <Block
-      title="Süreçler"
+      title={t("Süreçler")}
       icon={MODULE_ICONS.surecler}
-      note="İşe giriş ya da işten çıkış görevlerini tek listede başlatın ve izleyin."
+      note={t("İşe giriş ya da işten çıkış görevlerini tek listede başlatın ve izleyin.")}
       action={
         <>
           <Button variant="secondary" onClick={() => setStarting("onboarding")}>
-            İşe giriş listesi başlat
+            {t("İşe giriş listesi başlat")}
           </Button>
           <Button variant="secondary" onClick={() => setStarting("offboarding")}>
-            İşten çıkış listesi başlat
+            {t("İşten çıkış listesi başlat")}
           </Button>
         </>
       }
     >
       {runs === undefined ? (
-        <p className="p-3 text-sm text-foreground-muted">Yükleniyor…</p>
+        <p className="p-3 text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
       ) : runs.length === 0 ? (
-        <EmptyState title="Bu kişi için başlatılmış liste yok" />
+        <EmptyState title={t("Bu kişi için başlatılmış liste yok")} />
       ) : (
         <Rows>
           {runs.map((r) => (
@@ -691,11 +713,11 @@ export function ChecklistSection({ employeeId, name }: { employeeId: string; nam
               key={r.id}
               lead={<IconTile icon={MODULE_ICONS.surecler} />}
               title={KIND_LABEL[r.kind]}
-              detail={`${fmtDay(r.anchor_on)}${r.status === "closed" ? " · kapandı" : ""}`}
+              detail={`${fmtDay(r.anchor_on)}${r.status === "closed" ? t(" · kapandı") : ""}`}
             >
               <Progress run={r} />
               <Button size="sm" variant="secondary" onClick={() => setOpen(r)}>
-                Görevleri aç
+                {t("Görevleri aç")}
               </Button>
             </Row>
           ))}
@@ -750,9 +772,9 @@ export function LeaverChecklistNotice({
       role="status"
       className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-border bg-background px-4 py-3 text-sm"
     >
-      Bu kişi için işten çıkış listesi başlatılmadı.
+      {t("Bu kişi için işten çıkış listesi başlatılmadı.")}
       <Button size="sm" variant="secondary" onClick={onOpen}>
-        Süreçler sekmesini aç
+        {t("Süreçler sekmesini aç")}
       </Button>
     </p>
   );

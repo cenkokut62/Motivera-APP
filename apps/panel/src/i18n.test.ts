@@ -58,6 +58,7 @@ const DONE = [
     "seat-note",
     "custom-fields",
     "probation-dialog",
+    "checklists-parts",
   ].map((f) => `src/pages/${f}.tsx`),
   ...[
     "employee-sections",

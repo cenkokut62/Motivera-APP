@@ -21,6 +21,7 @@ import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import type { Run } from "./checklists-parts";
 import { type CardDate, cardDates, upcoming } from "./employee-dates";
+import { kindLabel } from "./documents";
 import { type Ctx, type Key, fullName, positionOf } from "./employee-form";
 import { fmtDays } from "./leave";
 
@@ -98,7 +99,7 @@ function documentDates(docs: NonNullable<OverviewData["documents"]>): CardDate[]
   const latest = new Map<string, CardDate>();
   for (const d of docs) {
     if (!d.valid_until) continue;
-    const label = d.title || t(d.kind);
+    const label = d.title || kindLabel(d.kind);
     const known = latest.get(`${d.kind}/${label}`);
     if (!known || known.on < d.valid_until)
       latest.set(`${d.kind}/${label}`, { label, on: d.valid_until, tab: "belgeler", renews: true });
@@ -269,8 +270,14 @@ export function EmployeeOverview({
             <Figure
               icon={CalendarDays}
               label={tabLink("izin", t("Kalan izin"))}
-              value={t("{days} gün", { days: fmtDays(more.leave.balance) })}
-              note={t("{days} gün kullanıldı", { days: fmtDays(more.leave.used) })}
+              value={t("{days} gün", {
+                days: fmtDays(more.leave.balance),
+                count: more.leave.balance,
+              })}
+              note={t("{days} gün kullanıldı", {
+                days: fmtDays(more.leave.used),
+                count: more.leave.used,
+              })}
             />
           )}
           {openAssets && (

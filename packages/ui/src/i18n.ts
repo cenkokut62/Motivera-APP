@@ -29,10 +29,15 @@ export const storeLocale = (l: Locale) => globalThis.localStorage?.setItem(STORE
 
 let current: Locale = "tr";
 let catalog: Catalog = {};
+let turkish = new Map<string, string[]>();
 
 export function loadCatalog(locale: Locale, entries: Catalog) {
   current = locale;
   catalog = entries;
+  turkish = new Map();
+  for (const [key, shown] of Object.entries(entries))
+    if (typeof shown === "string")
+      turkish.set(shown, [...(turkish.get(shown) ?? []), key.split("|")[0]!]);
   if (globalThis.document) globalThis.document.documentElement.lang = locale;
 }
 
@@ -40,8 +45,7 @@ export function loadCatalog(locale: Locale, entries: Catalog) {
 export const dateLocale = () => DATE_LOCALES[current];
 
 /** The Turkish wording(s) behind a shown label, for text typed or imported in Turkish. */
-export const turkishOf = (shown: string) =>
-  Object.keys(catalog).filter((k) => catalog[k] === shown);
+export const turkishOf = (shown: string) => turkish.get(shown) ?? [];
 
 /** `{name}` is replaced from `vars`; `vars.count` picks the plural form; `context` separates homonyms. */
 export function t(key: string, vars?: Record<string, string | number>, context?: string): string {

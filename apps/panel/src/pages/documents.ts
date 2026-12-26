@@ -17,6 +17,14 @@ const EXT: Record<string, string> = {
   "image/webp": "webp",
 };
 
+/** What the screen calls a stored document type. */
+export const kindLabel = (kind: string) =>
+  kind === "Kimlik" ? t("Kimlik", undefined, "document") : t(kind);
+
+/** A typed type in the screen's language goes back to the stored Turkish one. */
+export const storedKind = (typed: string) =>
+  DOC_KINDS.find((k) => kindLabel(k) === typed.trim()) ?? typed.trim();
+
 /** Why a file cannot be uploaded, in Turkish; null when it can. */
 export function fileProblem(f: { type: string; size: number }): string | null {
   if (!(DOC_MIME as readonly string[]).includes(f.type))
