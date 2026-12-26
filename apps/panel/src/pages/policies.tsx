@@ -15,18 +15,27 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-  Textarea,
   cn,
   toast,
-  Rows,
   Switch,
 } from "@motivera/ui";
 import { FilePlus2 } from "lucide-react";
 import { ArrowRight, Check, Pencil, Plus, Trash2, Gavel } from "@motivera/ui/icons";
-import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type PanelState, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { codesIn } from "./flow-editor/expr";
 import { own } from "./payroll-section";
+import {
+  type AckRow,
+  AckReport,
+  PolicyBody,
+  TextAside,
+  type VersionEntry,
+  VersionHistory,
+} from "./policy-extras";
+import { diffRules, diffText, type RuleDiff } from "./policy-diff";
+import { RichEditor } from "./rich-editor";
 import { AddRuleDialog, type Named, RuleEditDialog, RuleSentence } from "./policy-rule-dialogs";
 import { formatValue, type PolicyParameter } from "./policy-values";
 
@@ -62,6 +71,17 @@ export interface PoliciesData {
   templates: PolicyTemplate[];
   orgs: Named[];
   roles: Named[];
+  /** Flows bound to a policy, with the rule codes they read. null without the right to see flows. */
+  flows: LinkedFlow[] | null;
+  /** Sample data for the dev preview: nothing is read or written. */
+  sample?: { acks: Record<string, AckRow[]>; history: Record<string, VersionEntry[]> };
+}
+
+export interface LinkedFlow {
+  id: string;
+  name: string;
+  policy_id: string;
+  codes: string[];
 }
 
 const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long" });
@@ -78,8 +98,32 @@ interface VersionRow {
   })[];
 }
 
-async function loadPolicies(tenantId: string): Promise<PoliciesData | null> {
-  const [p, t, o, r, profile] = await Promise.all([
+async function loadFlows(tenantId: string): Promise<LinkedFlow[] | null> {
+  const [f, v] = await Promise.all([
+    supabase
+      .from("flows")
+      .select("id, name, policy_id")
+      .eq("tenant_id", tenantId)
+      .is("archived_at", null)
+      .not("policy_id", "is", null),
+    supabase
+      .from("flow_versions")
+      .select("flow_id, definition")
+      .eq("tenant_id", tenantId)
+      .eq("status", "published"),
+  ]);
+  // A failed read hides the counts instead of saying "0 flows".
+  if (f.error || v.error) return null;
+  return f.data.map((x) => ({
+    id: x.id,
+    name: x.name,
+    policy_id: x.policy_id!,
+    codes: [...codesIn(v.data?.find((y) => y.flow_id === x.id)?.definition)],
+  }));
+}
+
+async function loadPolicies(tenantId: string, seesFlows: boolean): Promise<PoliciesData | null> {
+  const [p, t, o, r, profile, flows] = await Promise.all([
     supabase
       .from("policies")
       .select(
@@ -95,6 +139,7 @@ async function loadPolicies(tenantId: string): Promise<PoliciesData | null> {
     supabase.from("organizations").select("id, name").eq("tenant_id", tenantId).order("name"),
     supabase.from("roles").select("id, name").eq("tenant_id", tenantId).order("name"),
     supabase.from("tenant_profiles").select("sector").eq("tenant_id", tenantId),
+    seesFlows ? loadFlows(tenantId) : null,
   ]);
   if (p.error || o.error) return null;
   const toVersion = (v: VersionRow): PolicyVersion => ({
@@ -143,6 +188,7 @@ async function loadPolicies(tenantId: string): Promise<PoliciesData | null> {
     orgs: o.data,
     // Roles are listed only with roles.view; without it a role value shows as "Silinmiş rol".
     roles: r.data ?? [],
+    flows,
   };
 }
 
@@ -150,7 +196,11 @@ async function loadPolicies(tenantId: string): Promise<PoliciesData | null> {
 export function PoliciesPage() {
   const panel = usePanel();
   const [data, setData] = useState<PoliciesData | null>();
-  const reload = useCallback(() => loadPolicies(panel.tenantId).then(setData), [panel.tenantId]);
+  const seesFlows = panel.permissions.has("flows.view") || panel.permissions.has("flows.manage");
+  const reload = useCallback(
+    () => loadPolicies(panel.tenantId, seesFlows).then(setData),
+    [panel.tenantId, seesFlows],
+  );
   useEffect(() => {
     void reload();
   }, [reload]);
@@ -162,15 +212,86 @@ export function PoliciesPage() {
   return <PoliciesView panel={panel} data={offered} onChanged={reload} />;
 }
 
-function PolicyStatus({ policy }: { policy: Policy }) {
-  if (!policy.published) return <Badge tone="warning">{t("Taslak")}</Badge>;
+const norm = (x: string) => x.toLocaleLowerCase("tr");
+
+function PolicyList({
+  policies,
+  flows,
+  selected,
+  onSelect,
+}: {
+  policies: Policy[];
+  flows: LinkedFlow[] | null;
+  selected: string;
+  onSelect: (id: string) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const [state, setState] = useState<"all" | "published" | "draft">("all");
+  const shown = policies.filter(
+    (p) =>
+      norm(p.name).includes(norm(query)) &&
+      (state === "all" || (state === "draft" ? p.draft : p.published)),
+  );
   return (
-    <span className="flex flex-wrap items-center gap-1.5">
-      <Badge tone="success">
-        {t("Yayında · Sürüm {version}", { version: policy.published.version ?? 0 })}
-      </Badge>
-      {policy.draft && <Badge tone="warning">{t("Taslak var")}</Badge>}
-    </span>
+    <nav
+      aria-label={t("Yönetmelik listesi")}
+      className="flex min-w-0 flex-col gap-3 pt-5 lg:border-r lg:border-border lg:pr-5"
+    >
+      <Input
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={t("Yönetmelik ara")}
+        aria-label={t("Yönetmelik ara")}
+      />
+      <Tabs value={state} onValueChange={(v) => setState(v as typeof state)}>
+        <TabsList aria-label={t("Duruma göre süz")} className="w-full">
+          <TabsTrigger value="all">{t("Tümü")}</TabsTrigger>
+          <TabsTrigger value="published">{t("Yayında")}</TabsTrigger>
+          <TabsTrigger value="draft">{t("Taslağı olan")}</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <ul className="flex flex-col divide-y divide-border max-lg:max-h-60 max-lg:overflow-y-auto">
+        {shown.map((p) => {
+          const bound = flows?.filter((f) => f.policy_id === p.id).length;
+          return (
+            <li key={p.id}>
+              <button
+                type="button"
+                aria-current={p.id === selected || undefined}
+                onClick={() => onSelect(p.id)}
+                className="group flex w-full items-start gap-3 py-3 text-left"
+              >
+                <span
+                  aria-hidden
+                  className="mt-1 h-9 w-0.5 shrink-0 rounded-full bg-transparent group-aria-[current]:bg-primary"
+                />
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="truncate text-sm font-medium group-hover:text-primary">
+                    {p.name}
+                  </span>
+                  <span className="text-[0.8125rem] text-foreground-muted">
+                    {p.published
+                      ? t("Sürüm {version} · {date}", {
+                          version: p.published.version ?? 0,
+                          date: dateFmt.format(new Date(p.published.published_at!)),
+                        })
+                      : t("Henüz yayınlanmadı")}
+                  </span>
+                  <span className="flex flex-wrap gap-x-3 text-[0.8125rem] text-foreground-muted">
+                    {bound !== undefined && <span>{t("{count} akış", { count: bound })}</span>}
+                    {p.draft && <span className="text-warning">{t("Taslak var")}</span>}
+                  </span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {shown.length === 0 && (
+        <p className="text-sm text-foreground-muted">{t("Aramanıza uyan yönetmelik yok.")}</p>
+      )}
+    </nav>
   );
 }
 
@@ -235,24 +356,13 @@ export function PoliciesView({
         />
       )}
       {data && selected && (
-        <div className="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-          <nav
-            aria-label={t("Yönetmelik listesi")}
-            className="flex flex-col gap-1 rounded-card border border-border bg-background p-2 shadow-shell lg:sticky lg:top-6"
-          >
-            {policies.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                aria-current={p.id === selected.id || undefined}
-                onClick={() => setSelectedId(p.id)}
-                className="flex flex-col items-start gap-1.5 rounded-[10px] px-3 py-2.5 text-left transition-colors duration-120 hover:bg-surface-muted aria-[current]:bg-accent-soft"
-              >
-                <span className="truncate text-sm font-medium">{p.name}</span>
-                <PolicyStatus policy={p} />
-              </button>
-            ))}
-          </nav>
+        <div className="grid gap-x-6 border-t border-border lg:grid-cols-[17rem_minmax(0,1fr)]">
+          <PolicyList
+            policies={policies}
+            flows={data.flows}
+            selected={selected.id}
+            onSelect={setSelectedId}
+          />
           <PolicyPanel
             key={selected.id}
             policy={selected}
@@ -360,7 +470,7 @@ function PolicyPanel({
   const editable = canManage && shown?.status === "draft";
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<"publish" | "discard">();
-  const template = data.templates.find((t) => t.key === policy.template_key);
+  const [tab, setTab] = useState("rules");
 
   async function openDraft() {
     setBusy(true);
@@ -371,9 +481,35 @@ function PolicyPanel({
     onChanged();
   }
 
+  const text = useDraftText(policy.draft, !!data.sample, onChanged);
+  const diff =
+    policy.draft && policy.published
+      ? diffRules(policy.published.params, policy.draft.params)
+      : undefined;
+  const changedText =
+    policy.draft && policy.published ? diffText(policy.published.body, text.body) : undefined;
+  const textChanged = !!changedText && changedText.added.length + changedText.removed.length > 0;
+  const summary = diff
+    ? [
+        diff.changed.size && t("{count} kural değişti", { count: diff.changed.size }),
+        diff.added.size && t("{count} kural eklendi", { count: diff.added.size }),
+        diff.removed.length && t("{count} kural silindi", { count: diff.removed.length }),
+        textChanged && t("metin değişti"),
+      ]
+        .filter(Boolean)
+        .join(", ")
+    : "";
+  const bound = data.flows?.filter((f) => f.policy_id === policy.id);
+  const broken = bound?.filter((f) => diff?.removed.some((p) => f.codes.includes(p.code)));
+
   async function publish() {
     if (!policy.draft) return;
     setBusy(true);
+    if (!(await text.flush())) {
+      setBusy(false);
+      setConfirm(undefined);
+      return;
+    }
     const { data: n, error } = await supabase.rpc("publish_policy_version", {
       p_version_id: policy.draft.id,
     });
@@ -391,91 +527,93 @@ function PolicyPanel({
   async function discard() {
     if (!policy.draft) return;
     setBusy(true);
+    text.hold();
     const { error } = await supabase.from("policy_versions").delete().eq("id", policy.draft.id);
     setBusy(false);
     setConfirm(undefined);
     if (error) return toast.error(t("Taslak silinemedi. Tekrar deneyin."));
+    text.drop();
     toast.success(t("Taslak silindi"), { description: policy.name });
     setView("published");
     onChanged();
   }
 
+  const meta = [
+    policy.published?.published_at
+      ? t("Sürüm {version}, {date} tarihinde yayınlandı.", {
+          version: policy.published.version ?? 0,
+          date: dateFmt.format(new Date(policy.published.published_at)),
+        })
+      : t("Henüz yayınlanmadı. Yayınlayana kadar onay akışları bu kuralları kullanamaz."),
+    bound?.length
+      ? t("Kullanan akışlar: {names}", { names: bound.map((f) => f.name).join(", ") })
+      : "",
+  ];
+
   return (
-    <section aria-label={policy.name} className="framed flex min-w-0 flex-col overflow-hidden">
-      <header className="flex flex-col gap-4 px-5 pt-5 pb-4 sm:px-7 sm:pt-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 flex-col gap-1.5">
-            {template && (
-              <span className="text-xs font-semibold tracking-[0.06em] text-primary uppercase">
-                {t("Motivera şablonu")}
-              </span>
-            )}
-            <h2 className="font-heading text-[1.375rem] leading-tight font-semibold tracking-[-0.015em]">
-              {policy.name}
-            </h2>
-            <p className="text-sm text-foreground-muted">
-              {policy.published?.published_at
-                ? t("Sürüm {version}, {date} tarihinde yayınlandı.", {
-                    version: policy.published.version ?? 0,
-                    date: dateFmt.format(new Date(policy.published.published_at)),
-                  })
-                : t("Henüz yayınlanmadı. Yayınlayana kadar onay akışları bu kuralları kullanamaz.")}
-            </p>
-          </div>
-          {canManage && (
-            <div className="flex flex-wrap gap-2">
-              {policy.draft ? (
-                <>
-                  {policy.published && (
-                    <Button variant="ghost" disabled={busy} onClick={() => setConfirm("discard")}>
-                      {t("Taslağı sil")}
-                    </Button>
-                  )}
-                  <Button
-                    disabled={busy || policy.draft.params.length === 0}
-                    title={
-                      policy.draft.params.length === 0
-                        ? t("Önce en az bir kural ekleyin")
-                        : undefined
-                    }
-                    onClick={() => setConfirm("publish")}
-                  >
-                    {t("Taslağı yayınla")}
-                  </Button>
-                </>
-              ) : (
-                <Button variant="secondary" disabled={busy} onClick={openDraft}>
-                  <Pencil />
-                  {t("Değişiklik yap")}
-                </Button>
-              )}
-            </div>
-          )}
+    <section aria-label={policy.name} className="flex min-w-0 flex-col gap-4 pt-5">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2 className="font-heading text-[1.375rem] leading-tight font-semibold tracking-[-0.015em]">
+            {policy.name}
+          </h2>
+          <p className="text-sm text-foreground-muted">{meta.filter(Boolean).join(" ")}</p>
         </div>
-        {shown?.status === "draft" && canManage && (
-          <p className="flex items-start gap-2.5 rounded-[10px] bg-warning/[0.08] px-3.5 py-2.5 text-[0.8125rem] leading-relaxed ring-1 ring-warning/20">
-            <span aria-hidden className="mt-[0.45em] size-1.5 shrink-0 rounded-full bg-warning" />
-            <span>
-              <strong className="font-semibold">{t("Taslak üzerinde çalışıyorsunuz.")}</strong>{" "}
-              {t(
-                "Değişiklikler siz yayınlayana kadar talepleri etkilemez; başlamış talepler kendi değerleriyle biter.",
-              )}
-            </span>
-          </p>
+        {canManage && (
+          <div className="flex flex-wrap gap-2">
+            {policy.draft ? (
+              <>
+                {policy.published && (
+                  <Button variant="ghost" disabled={busy} onClick={() => setConfirm("discard")}>
+                    {t("Taslağı sil")}
+                  </Button>
+                )}
+                <Button
+                  disabled={busy || policy.draft.params.length === 0}
+                  title={
+                    policy.draft.params.length === 0 ? t("Önce en az bir kural ekleyin") : undefined
+                  }
+                  onClick={() => setConfirm("publish")}
+                >
+                  {t("Taslağı yayınla")}
+                </Button>
+              </>
+            ) : (
+              <Button variant="secondary" disabled={busy} onClick={openDraft}>
+                <Pencil />
+                {t("Değişiklik yap")}
+              </Button>
+            )}
+          </div>
         )}
-        {canManage && <EmployeeAccess policy={policy} onChanged={onChanged} />}
       </header>
+      {shown?.status === "draft" && canManage && (
+        <p className="flex items-baseline gap-2.5 text-[0.8125rem]">
+          <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-warning" />
+          <span>
+            <strong className="font-semibold">{t("Taslak üzerinde çalışıyorsunuz.")}</strong>{" "}
+            <span className="text-foreground-muted">
+              {summary ||
+                t(
+                  "Değişiklikler siz yayınlayana kadar talepleri etkilemez; başlamış talepler kendi değerleriyle biter.",
+                )}
+            </span>
+          </span>
+        </p>
+      )}
 
       {shown && (
-        <Tabs defaultValue="rules" className="flex flex-col">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-y border-border bg-surface px-5 py-2.5 sm:px-7">
+        <Tabs value={tab} onValueChange={setTab} className="flex flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
             <TabsList className="w-auto">
               <TabsTrigger value="rules">
                 {t("Kurallar ({n})", { n: shown.params.length })}
               </TabsTrigger>
               <TabsTrigger value="text">{t("Yönetmelik metni")}</TabsTrigger>
+              {canManage && <TabsTrigger value="people">{t("Çalışanlar")}</TabsTrigger>}
+              <TabsTrigger value="history">{t("Geçmiş")}</TabsTrigger>
             </TabsList>
-            {policy.draft && policy.published && (
+            {policy.draft && policy.published && (tab === "rules" || tab === "text") && (
               <Tabs value={view} onValueChange={(v) => setView(v as typeof view)}>
                 <TabsList aria-label={t("Gösterilen sürüm")} className="w-auto">
                   <TabsTrigger value="draft">{t("Taslak")}</TabsTrigger>
@@ -484,19 +622,47 @@ function PolicyPanel({
               </Tabs>
             )}
           </div>
-          <TabsContent value="rules" className="px-5 py-6 sm:px-7">
+          <TabsContent value="rules" className="py-5">
             <RuleList
               key={shown.id}
               version={shown}
               data={data}
+              flows={bound}
+              diff={shown.status === "draft" ? diff : undefined}
               tenantId={panel.tenantId}
               editable={editable}
               onChanged={onChanged}
             />
           </TabsContent>
-          <TabsContent value="text" className="px-5 py-6 sm:px-7">
-            <PolicyText key={shown.id} version={shown} editable={editable} onChanged={onChanged} />
+          <TabsContent value="history" className="py-5">
+            <VersionHistory
+              key={policy.published?.id}
+              policyId={policy.id}
+              name={policy.name}
+              tenantId={panel.tenantId}
+              roles={new Map(data.roles.map((r) => [r.id, r.name]))}
+              sample={data.sample ? (data.sample.history[policy.id] ?? []) : undefined}
+            />
           </TabsContent>
+          <TabsContent value="text" className="py-5">
+            <PolicyText
+              key={shown.id}
+              name={policy.name}
+              version={shown}
+              body={shown.status === "draft" ? text.body : shown.body}
+              onBody={text.setBody}
+              state={text.state}
+              published={shown.status === "draft" ? policy.published?.body : undefined}
+              diff={shown.status === "draft" ? diff : undefined}
+              roles={data.roles}
+              editable={editable}
+            />
+          </TabsContent>
+          {canManage && (
+            <TabsContent value="people" className="py-5">
+              <EmployeeAccess policy={policy} sample={data.sample} onChanged={onChanged} />
+            </TabsContent>
+          )}
         </Tabs>
       )}
 
@@ -507,6 +673,22 @@ function PolicyPanel({
         tone="primary"
         title={t("{name} yayınlansın mı?", { name: policy.name })}
         points={[
+          ...(summary ? [t("Bu sürümde: {summary}.", { summary })] : []),
+          ...(bound?.length
+            ? [
+                t("Bu yönetmeliği {count} akış kullanıyor: {names}.", {
+                  count: bound.length,
+                  names: bound.map((f) => f.name).join(", "),
+                }),
+              ]
+            : []),
+          ...(broken?.length
+            ? [
+                t("Silinen kural yüzünden hata verecek akış: {names}.", {
+                  names: broken.map((f) => f.name).join(", "),
+                }),
+              ]
+            : []),
           t("Bundan sonra başlayan talepler bu değerlerle işler."),
           t("Başlamış talepler, başladıkları sürümün değerleriyle devam eder."),
           t("Yayınlanan sürüm değiştirilemez; değişiklik için yeni taslak açılır."),
@@ -532,12 +714,22 @@ function PolicyPanel({
   );
 }
 
-/** Whether employees read this policy in the mobile app, and whether they must confirm it. */
-function EmployeeAccess({ policy, onChanged }: { policy: Policy; onChanged: () => void }) {
+/** Whether employees read this policy in the mobile app, and who has confirmed it. */
+function EmployeeAccess({
+  policy,
+  sample,
+  onChanged,
+}: {
+  policy: Policy;
+  sample: PoliciesData["sample"];
+  onChanged: () => void;
+}) {
   const [busy, setBusy] = useState(false);
-  const [report, setReport] = useState(false);
+  const [local, setLocal] = useState(policy);
+  const shown = sample ? local : policy;
 
   async function set(change: Partial<Pick<Policy, "employee_visible" | "require_ack">>) {
+    if (sample) return setLocal({ ...local, ...change });
     setBusy(true);
     const { error } = await supabase.from("policies").update(change).eq("id", policy.id);
     setBusy(false);
@@ -547,23 +739,23 @@ function EmployeeAccess({ policy, onChanged }: { policy: Policy; onChanged: () =
   }
 
   return (
-    <div className="flex flex-col divide-y divide-border rounded-[10px] border border-border">
-      <label className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
-        <span>
-          <span className="font-medium">{t("Çalışanlar okuyabilsin")}</span>
-          <span className="block text-[0.8125rem] text-foreground-muted">
-            {t("Yayındaki metni ve kuralları mobil uygulamada görürler. Taslaklar görünmez.")}
+    <div className="flex flex-col gap-6">
+      <div className="grid gap-x-8 border-b border-border lg:grid-cols-2">
+        <label className="flex items-center justify-between gap-4 py-3 text-sm">
+          <span>
+            <span className="font-medium">{t("Çalışanlar okuyabilsin")}</span>
+            <span className="block text-[0.8125rem] text-foreground-muted">
+              {t("Yayındaki metni ve kuralları mobil uygulamada görürler. Taslaklar görünmez.")}
+            </span>
           </span>
-        </span>
-        <Switch
-          checked={policy.employee_visible}
-          disabled={busy}
-          onCheckedChange={(on) => void set({ employee_visible: on })}
-        />
-      </label>
-      {policy.employee_visible && (
-        <div className="flex flex-col gap-2 px-4 py-3">
-          <label className="flex items-center justify-between gap-4 text-sm">
+          <Switch
+            checked={shown.employee_visible}
+            disabled={busy}
+            onCheckedChange={(on) => void set({ employee_visible: on })}
+          />
+        </label>
+        {shown.employee_visible && (
+          <label className="flex items-center justify-between gap-4 py-3 text-sm">
             <span>
               <span className="font-medium">{t("Okundu onayı istensin")}</span>
               <span className="block text-[0.8125rem] text-foreground-muted">
@@ -571,83 +763,41 @@ function EmployeeAccess({ policy, onChanged }: { policy: Policy; onChanged: () =
               </span>
             </span>
             <Switch
-              checked={policy.require_ack}
+              checked={shown.require_ack}
               disabled={busy}
               onCheckedChange={(on) => void set({ require_ack: on })}
             />
           </label>
-          {policy.require_ack && policy.published && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="self-start"
-              onClick={() => setReport(true)}
-            >
-              {t("Kim onayladı?")}
-            </Button>
-          )}
-        </div>
+        )}
+      </div>
+      {shown.employee_visible && shown.require_ack && policy.published && (
+        <AckReport
+          key={policy.published.id}
+          policyId={policy.id}
+          name={policy.name}
+          version={policy.published.version ?? 0}
+          sample={sample ? (sample.acks[policy.id] ?? []) : undefined}
+        />
       )}
-      {report && <AckReport policy={policy} onClose={() => setReport(false)} />}
     </div>
-  );
-}
-
-function AckReport({ policy, onClose }: { policy: Policy; onClose: () => void }) {
-  const [rows, setRows] = useState<
-    { employee_id: string; full_name: string; acked_at: string | null }[] | null
-  >();
-  useEffect(() => {
-    supabase
-      .rpc("policy_ack_report", { p_policy_id: policy.id })
-      .then(({ data, error }) => setRows(error ? null : data));
-  }, [policy.id]);
-  const done = rows?.filter((r) => r.acked_at).length;
-  return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent
-        icon={Gavel}
-        title={t("Onay durumu: {name}", { name: policy.name })}
-        description={
-          rows
-            ? t("Sürüm {version}: {count} çalışandan {done} kişi onayladı.", {
-                version: policy.published?.version ?? 0,
-                count: rows.length,
-                done: done ?? 0,
-              })
-            : t("Sürüm {version}", { version: policy.published?.version ?? 0 })
-        }
-      >
-        {rows === undefined && <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>}
-        {rows === null && (
-          <Alert title={t("Liste yüklenemedi")}>{t("Daha sonra tekrar deneyin.")}</Alert>
-        )}
-        {rows && (
-          <ul className="flex max-h-96 flex-col divide-y divide-border overflow-y-auto text-sm">
-            {rows.map((r) => (
-              <li key={r.employee_id} className="flex justify-between gap-3 py-2">
-                <span>{r.full_name}</span>
-                <span className="text-foreground-muted">
-                  {r.acked_at ? dateFmt.format(new Date(r.acked_at)) : t("Bekliyor")}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </DialogContent>
-    </Dialog>
   );
 }
 
 function RuleList({
   version,
   data,
+  flows,
+  diff,
   tenantId,
   editable,
   onChanged,
 }: {
   version: PolicyVersion;
   data: PoliciesData;
+  /** The flows that read this policy. */
+  flows: LinkedFlow[] | undefined;
+  /** What this draft does to the published rules. */
+  diff: RuleDiff | undefined;
   tenantId: string;
   editable: boolean;
   onChanged: () => void;
@@ -658,14 +808,21 @@ function RuleList({
   const [busy, setBusy] = useState(false);
   const roleNames = useMemo(() => new Map(data.roles.map((r) => [r.id, r.name])), [data.roles]);
   const orgNames = useMemo(() => new Map(data.orgs.map((o) => [o.id, o.name])), [data.orgs]);
+  const [query, setQuery] = useState("");
+  const [only, setOnly] = useState(false);
+  const differs = (p: PolicyParameter) => diff?.changed.has(p.code) || diff?.added.has(p.code);
+  const touched = diff ? diff.changed.size + diff.added.size : 0;
   const groups = useMemo(() => {
     const m = new Map<string, PolicyParameter[]>();
+    const q = norm(query.trim());
     for (const p of version.params) {
+      if (only && !differs(p)) continue;
+      if (q && !norm(`${p.label} ${p.sentence} ${p.help ?? ""}`).includes(q)) continue;
       const t = p.topic ?? OTHER_TOPIC;
       m.set(t, [...(m.get(t) ?? []), p]);
     }
     return [...m];
-  }, [version.params]);
+  }, [version.params, query, only, diff]);
   const topics = groups.map(([t]) => t).filter((t) => t !== OTHER_TOPIC);
 
   async function remove() {
@@ -704,18 +861,37 @@ function RuleList({
         </div>
       ) : (
         <>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <Input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("Kurallarda ara")}
+              aria-label={t("Kurallarda ara")}
+              className="w-full sm:w-64"
+            />
+            {diff && (touched > 0 || diff.removed.length > 0) && (
+              <label className="flex items-center gap-2 text-sm">
+                <Switch checked={only} onCheckedChange={setOnly} />
+                {t("Yalnızca değişenler")}
+              </label>
+            )}
+          </div>
           {groups.length > 2 && (
-            <nav aria-label={t("Konular")} className="flex flex-wrap gap-1.5">
+            <nav aria-label={t("Konular")} className="flex flex-wrap gap-x-4 gap-y-1">
               {groups.map(([t, rules], i) => (
                 <a
                   key={t}
                   href={`#konu-${i}`}
-                  className="rounded-full border border-border px-3 py-1 text-[0.8125rem] text-foreground-muted transition-colors hover:border-border-strong hover:text-foreground"
+                  className="text-[0.8125rem] text-foreground-muted hover:text-primary"
                 >
                   {t} <span className="tabular-nums">· {rules.length}</span>
                 </a>
               ))}
             </nav>
+          )}
+          {groups.length === 0 && (
+            <p className="text-sm text-foreground-muted">{t("Aramanıza uyan kural yok.")}</p>
           )}
           {groups.map(([topic, rules], i) => (
             <section
@@ -726,22 +902,40 @@ function RuleList({
             >
               <h3
                 id={`konu-${i}-h`}
-                className="mb-3 flex items-baseline gap-2 font-heading text-base font-semibold"
+                className="flex items-baseline gap-2 border-b border-border pb-2 font-heading text-base font-semibold"
               >
                 {topic}
                 <span className="text-[0.8125rem] font-normal text-foreground-muted tabular-nums">
                   {t("{count} kural", { count: rules.length })}
                 </span>
               </h3>
-              <div className="rounded-card border border-border p-1.5">
-                <Rows>
-                  {rules.map((p) => (
+              <ul className="divide-y divide-border">
+                {rules.map((p) => {
+                  const old = diff?.changed.get(p.code);
+                  return (
                     <li
                       key={p.id}
-                      className="group relative flex flex-col gap-3 px-4 py-4 transition-colors sm:flex-row sm:items-start sm:gap-6 sm:px-5"
+                      className="group flex flex-col gap-2 py-4 sm:flex-row sm:items-start sm:gap-6"
                     >
                       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                         <RuleSentence rule={p} value={p.value} roles={roleNames} />
+                        {old && (
+                          <p className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
+                            <Badge tone="warning">{t("Değişti")}</Badge>
+                            <span className="text-foreground-muted">
+                              {JSON.stringify(old.value) !== JSON.stringify(p.value)
+                                ? t("Yayında: {value}", {
+                                    value: formatValue(old, old.value, roleNames),
+                                  })
+                                : t("Cümle ya da organizasyon değerleri farklı")}
+                            </span>
+                          </p>
+                        )}
+                        {diff?.added.has(p.code) && (
+                          <Badge tone="success" className="self-start">
+                            {t("Yeni")}
+                          </Badge>
+                        )}
                         {p.help && (
                           <p className="text-[0.8125rem] leading-relaxed text-foreground-muted">
                             {p.help}
@@ -780,11 +974,37 @@ function RuleList({
                         </div>
                       )}
                     </li>
-                  ))}
-                </Rows>
-              </div>
+                  );
+                })}
+              </ul>
             </section>
           ))}
+          {!!diff?.removed.length && (
+            <section aria-label={t("Silinen kurallar")} className="flex flex-col">
+              <h3 className="border-b border-border pb-2 font-heading text-base font-semibold">
+                {t("Silinen kurallar")}
+              </h3>
+              <ul className="divide-y divide-border">
+                {diff.removed.map((p) => {
+                  const uses = flows?.filter((f) => f.codes.includes(p.code)) ?? [];
+                  return (
+                    <li key={p.code} className="flex flex-col gap-1 py-3">
+                      <span className="text-foreground-muted line-through">
+                        <RuleSentence rule={p} value={p.value} roles={roleNames} />
+                      </span>
+                      {uses.length > 0 && (
+                        <span className="text-[0.8125rem] text-danger">
+                          {t("Bu kuralı okuyan akış hata verecek: {names}", {
+                            names: uses.map((f) => f.name).join(", "),
+                          })}
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
           {addButton && <div>{addButton}</div>}
         </>
       )}
@@ -837,102 +1057,199 @@ function RuleList({
   );
 }
 
-/** "**bold**" inside a line of policy text. */
-function inline(text: string) {
-  return text.split(/\*\*(.+?)\*\*/g).map((part, i) =>
-    i % 2 ? (
-      <strong key={i} className="font-semibold">
-        {part}
-      </strong>
-    ) : (
-      <Fragment key={i}>{part}</Fragment>
-    ),
-  );
+/**
+ * The draft text, saved a moment after typing stops. It lives above the tabs, so switching a tab does not lose it,
+ * and it is written before a publish.
+ */
+function useDraftText(draft: PolicyVersion | undefined, sample: boolean, onSaved: () => void) {
+  const [edit, setEdit] = useState<{ id: string; body: string }>();
+  const [state, setState] = useState<"saved" | "dirty" | "failed">("saved");
+  const dirty = useRef<{ id: string; body: string }>(undefined);
+  const running = useRef(Promise.resolve(true));
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  /** false when the text could not be written. */
+  function flush() {
+    clearTimeout(timer.current);
+    const next = dirty.current;
+    if (!next) return running.current;
+    dirty.current = undefined;
+    running.current = running.current.then(async () => {
+      if (!sample) {
+        // No row back: the draft was published or deleted elsewhere, so nothing was written.
+        const { data, error } = await supabase
+          .from("policy_versions")
+          .update({ body: next.body })
+          .eq("id", next.id)
+          .select("id");
+        if (error || !data?.length) {
+          dirty.current ??= next;
+          setState("failed");
+          toast.error(t("Metin kaydedilemedi. Tekrar deneyin."));
+          return false;
+        }
+        onSaved();
+      }
+      if (!dirty.current) setState("saved");
+      return true;
+    });
+    return running.current;
+  }
+  const latest = useRef(flush);
+  latest.current = flush;
+  useEffect(() => () => void latest.current(), []);
+
+  return {
+    body: edit && edit.id === draft?.id ? edit.body : (draft?.body ?? ""),
+    state,
+    flush,
+    /** Stops the timer, so a save cannot land on a draft that is being deleted. */
+    hold: () => clearTimeout(timer.current),
+    /** Forgets unsaved text, for a draft that was deleted. */
+    drop() {
+      clearTimeout(timer.current);
+      dirty.current = undefined;
+      running.current = Promise.resolve(true);
+      setEdit(undefined);
+      setState("saved");
+    },
+    setBody(body: string) {
+      if (!draft) return;
+      setEdit({ id: draft.id, body });
+      dirty.current = { id: draft.id, body };
+      setState("dirty");
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => void latest.current(), 1200);
+    },
+  };
 }
 
-/** Policy text as written: "## " headings, "- " lists and paragraphs. */
-function PolicyBody({ body }: { body: string }) {
-  return (
-    <div className="flex max-w-3xl flex-col gap-4 text-[0.9375rem] leading-relaxed">
-      {body
-        .trim()
-        .split(/\n\s*\n/)
-        .map((block, i) => {
-          const lines = block.split("\n");
-          if (block.startsWith("## "))
-            return (
-              <div key={i} className="flex flex-col gap-2 pt-2 first:pt-0">
-                <h3 className="font-heading text-base font-semibold">
-                  {block.slice(3).split("\n")[0]}
-                </h3>
-                {lines.slice(1).length > 0 && <p>{inline(lines.slice(1).join(" "))}</p>}
-              </div>
-            );
-          if (lines.every((l) => l.startsWith("- ")))
-            return (
-              <ul
-                key={i}
-                className="flex list-disc flex-col gap-1.5 pl-5 marker:text-foreground-muted"
-              >
-                {lines.map((l, j) => (
-                  <li key={j}>{inline(l.slice(2))}</li>
-                ))}
-              </ul>
-            );
-          return <p key={i}>{inline(lines.join(" "))}</p>;
-        })}
-    </div>
-  );
-}
+/** Whether the text still says a value as a whole: "90 gün" is not found in "190 gün". */
+const says = (text: string, value: string) =>
+  new RegExp(`(?<![\\d.,])${value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(text);
 
 function PolicyText({
+  name,
   version,
+  body,
+  onBody,
+  state,
+  published,
+  diff,
+  roles,
   editable,
-  onChanged,
 }: {
+  name: string;
   version: PolicyVersion;
+  body: string;
+  onBody: (body: string) => void;
+  state: "saved" | "dirty" | "failed";
+  /** The published text, when a draft is shown beside one. */
+  published: string | undefined;
+  diff: RuleDiff | undefined;
+  roles: Named[];
   editable: boolean;
-  onChanged: () => void;
 }) {
-  const [body, setBody] = useState(version.body);
-  const [busy, setBusy] = useState(false);
+  const [compare, setCompare] = useState(false);
+  const roleNames = new Map(roles.map((r) => [r.id, r.name]));
+  // An old value of a changed rule still written in the text.
+  const stale = [...(diff?.changed.values() ?? [])]
+    .filter((p) => ["number", "range"].includes(p.type))
+    .filter((p) => {
+      const now = version.params.find((x) => x.code === p.code);
+      return JSON.stringify(now?.value) !== JSON.stringify(p.value);
+    })
+    .map((p) => formatValue(p, p.value, roleNames))
+    .filter((v) => says(body, v));
+  const changes = published === undefined ? undefined : diffText(published, body);
 
-  async function save() {
-    setBusy(true);
-    const { error } = await supabase.from("policy_versions").update({ body }).eq("id", version.id);
-    setBusy(false);
-    if (error) return toast.error(t("Metin kaydedilemedi. Tekrar deneyin."));
-    toast.success(t("Metin kaydedildi"));
-    onChanged();
-  }
+  const aside = (
+    <TextAside
+      name={name}
+      body={body}
+      rules={version.params.map((p) => ({
+        code: p.code,
+        label: p.label,
+        value: formatValue(p, p.value, roleNames),
+        sentence: <RuleSentence rule={p} value={p.value} roles={roleNames} />,
+      }))}
+      draft={version.status === "draft"}
+    />
+  );
+  const columns = "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]";
 
   if (!editable)
-    return version.body ? (
-      <PolicyBody body={version.body} />
-    ) : (
-      <p className="text-sm text-foreground-muted">{t("Bu sürümde metin yok.")}</p>
+    return (
+      <div className={columns}>
+        {body ? (
+          <div data-policy-text>
+            <PolicyBody body={body} />
+          </div>
+        ) : (
+          <p className="text-sm text-foreground-muted">{t("Bu sürümde metin yok.")}</p>
+        )}
+        {aside}
+      </div>
     );
 
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-sm text-foreground-muted">
-        {t(
-          "Çalışanların okuyacağı metin. Başlık için satırı ## ile, madde için - ile başlatın. Değerleri buraya yazmayın; kurallar güncel değerleriyle ayrıca gösterilir.",
+    <div className={columns}>
+      <div className="flex min-w-0 flex-col gap-3">
+        {stale.length > 0 && (
+          <Alert tone="info" title={t("Metinde eski değer yazıyor")}>
+            {t("Kuralı değiştirdiniz, metinde hâlâ eskisi duruyor: {values}", {
+              values: stale.join(", "),
+            })}
+          </Alert>
         )}
-      </p>
-      <Textarea
-        aria-label={t("Yönetmelik metni")}
-        value={body}
-        maxLength={100000}
-        placeholder={t("## 1. Amaç\nBu yönetmelik…")}
-        onChange={(e) => setBody(e.target.value)}
-        className="min-h-80 font-mono text-[0.8125rem] leading-relaxed"
-      />
-      <div className="flex justify-end">
-        <Button variant="secondary" disabled={busy || body === version.body} onClick={save}>
-          {busy ? t("Kaydediliyor…") : t("Metni kaydet")}
-        </Button>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-foreground-muted">
+            {t(
+              "Çalışanların okuyacağı metin. Değerleri buraya yazmayın; kurallar güncel değerleriyle ayrıca gösterilir.",
+            )}
+          </p>
+          <span role="status" className="text-[0.8125rem] text-foreground-muted">
+            {state === "saved"
+              ? t("Kaydedildi")
+              : state === "dirty"
+                ? t("Kaydediliyor…")
+                : t("Kaydedilemedi")}
+          </span>
+        </div>
+        {changes && changes.added.length + changes.removed.length > 0 && (
+          <label className="flex items-center gap-2 text-sm">
+            <Switch checked={compare} onCheckedChange={setCompare} />
+            {t("Yayındaki metinle farkı göster")}
+          </label>
+        )}
+        {compare && changes ? (
+          <div className="flex flex-col gap-3">
+            {changes.removed.map((p) => (
+              <div
+                key={p}
+                className="border-l-2 border-danger pl-4 text-foreground-muted line-through"
+              >
+                <PolicyBody body={p} />
+              </div>
+            ))}
+            {changes.added.map((p) => (
+              <div key={p} className="border-l-2 border-success pl-4">
+                <PolicyBody body={p} />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <RichEditor
+            basic
+            max={100000}
+            label={t("Yönetmelik metni")}
+            value={body}
+            onChange={onBody}
+            placeholder={t("Metni yazmaya başlayın")}
+          />
+        )}
       </div>
+      {aside}
     </div>
   );
 }

@@ -77,11 +77,11 @@ export function NewsStrip({ news, actions }: { news: News; actions: ReactNode })
   return (
     <section
       aria-label={`${kind.label}: ${news.title}`}
-      className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card border border-border bg-card px-3 py-1.5"
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card border border-border bg-card px-3 py-1"
     >
-      <IconTile icon={kind.icon} tone={kind.tone} size="md" />
-      <div className="min-w-0 flex-1 basis-56">
-        <p className="font-heading text-[0.9375rem] leading-snug font-semibold [overflow-wrap:anywhere]">
+      <IconTile icon={kind.icon} tone={kind.tone} />
+      <div className="flex min-w-0 flex-1 basis-56 flex-wrap items-baseline gap-x-2 md:flex-nowrap">
+        <p className="font-heading text-[0.8125rem] leading-snug font-semibold [overflow-wrap:anywhere] md:shrink-0">
           {news.title}
         </p>
         <p className="line-clamp-1 text-[0.8125rem] leading-snug [overflow-wrap:anywhere] text-foreground-muted">

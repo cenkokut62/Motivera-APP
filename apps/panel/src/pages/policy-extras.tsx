@@ -1,0 +1,460 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
+import {
+  Alert,
+  Avatar,
+  Button,
+  Dialog,
+  DialogContent,
+  Input,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  cn,
+  toast,
+} from "@motivera/ui";
+import { downloadCsv } from "@motivera/ui/csv";
+import { Download, Printer, Smartphone } from "lucide-react";
+import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
+import { supabase } from "../lib/supabase";
+import { PhoneFrame } from "./phone-frame";
+import { splitHeadings, versionChanges } from "./policy-diff";
+import type { PolicyParameter } from "./policy-values";
+
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long" });
+
+export interface AckRow {
+  employee_id: string;
+  full_name: string;
+  acked_at: string | null;
+}
+
+export interface VersionEntry {
+  version: number;
+  published_at: string;
+  /** null when the reader may not see who it was. */
+  publisher: { id: string; name: string } | null;
+  changes: string[];
+  body: string;
+}
+
+async function loadHistory(
+  policyId: string,
+  tenantId: string,
+  roles: ReadonlyMap<string, string>,
+): Promise<VersionEntry[] | null> {
+  const { data, error } = await supabase
+    .from("policy_versions")
+    .select(
+      "version, body, published_at, published_by, policy_parameters(id, code, label, sentence, type, unit, option_labels, value, policy_parameter_overrides(organization_id, value))",
+    )
+    .eq("policy_id", policyId)
+    .neq("status", "draft")
+    .order("version", { ascending: false });
+  if (error) return null;
+  const rows = data as unknown as {
+    version: number;
+    body: string;
+    published_at: string;
+    published_by: string | null;
+    policy_parameters: (PolicyParameter & {
+      policy_parameter_overrides: PolicyParameter["overrides"];
+    })[];
+  }[];
+  // Without the right to see employees the names are simply left out.
+  const people = await supabase
+    .from("employees")
+    .select("id, user_id, first_name, last_name")
+    .eq("tenant_id", tenantId)
+    .in("user_id", [...new Set(rows.flatMap((r) => r.published_by ?? []))]);
+  const versions = rows.map((r) => ({
+    ...r,
+    params: r.policy_parameters.map((p) => ({ ...p, overrides: p.policy_parameter_overrides })),
+  }));
+  return versions.map((v, i) => {
+    const who = people.data?.find((e) => e.user_id === v.published_by);
+    return {
+      version: v.version,
+      published_at: v.published_at,
+      body: v.body,
+      publisher: who ? { id: who.id, name: `${who.first_name} ${who.last_name}` } : null,
+      changes: versionChanges(versions[i + 1], v, roles),
+    };
+  });
+}
+
+/** "**bold**" inside a line of policy text. */
+function inline(text: string) {
+  return text.split(/\*\*(.+?)\*\*/g).map((part, i) =>
+    i % 2 ? (
+      <strong key={i} className="font-semibold">
+        {part}
+      </strong>
+    ) : (
+      <Fragment key={i}>{part}</Fragment>
+    ),
+  );
+}
+
+/** Policy text as written: "## " headings, "- " lists and paragraphs. */
+export function PolicyBody({ body, className }: { body: string; className?: string }) {
+  return (
+    <div className={cn("flex flex-col gap-4 text-[0.9375rem] leading-relaxed", className)}>
+      {splitHeadings(body)
+        .trim()
+        .split(/\n\s*\n/)
+        .map((block, i) => {
+          const lines = block.split("\n");
+          if (block.startsWith("## "))
+            return (
+              <div key={i} className="flex flex-col gap-2 pt-2 first:pt-0">
+                <h3 className="font-heading text-base font-semibold">
+                  {block.slice(3).split("\n")[0]}
+                </h3>
+                {lines.slice(1).length > 0 && <p>{inline(lines.slice(1).join(" "))}</p>}
+              </div>
+            );
+          if (lines.every((l) => l.startsWith("- ")))
+            return (
+              <ul
+                key={i}
+                className="flex list-disc flex-col gap-1.5 pl-5 marker:text-foreground-muted"
+              >
+                {lines.map((l, j) => (
+                  <li key={j}>{inline(l.slice(2))}</li>
+                ))}
+              </ul>
+            );
+          if (lines.every((l) => /^\d+\. /.test(l)))
+            return (
+              <ol
+                key={i}
+                start={parseInt(lines[0]!, 10)}
+                className="flex list-decimal flex-col gap-1.5 pl-5 marker:text-foreground-muted"
+              >
+                {lines.map((l, j) => (
+                  <li key={j}>{inline(l.replace(/^\d+\. /, ""))}</li>
+                ))}
+              </ol>
+            );
+          return <p key={i}>{inline(lines.join(" "))}</p>;
+        })}
+    </div>
+  );
+}
+
+/** A new window holding a copy of the rendered text, so nothing is built from strings. */
+function printNode(title: string, node: HTMLElement) {
+  const w = window.open("", "_blank");
+  if (!w) return void toast.error(t("Yazdırma penceresi açılamadı. Açılır pencereye izin verin."));
+  w.document.title = title;
+  w.document.body.style.fontFamily = "system-ui, sans-serif";
+  const heading = w.document.createElement("h1");
+  heading.textContent = title;
+  w.document.body.append(heading, w.document.importNode(node, true));
+  w.print();
+}
+
+/** Beside the text: its headings, the rule values to write around, and how long it takes to read. */
+export function TextAside({
+  name,
+  body,
+  rules,
+  draft,
+}: {
+  name: string;
+  body: string;
+  rules: { code: string; label: string; value: string; sentence: ReactNode }[];
+  /** Employees do not see this version yet. */
+  draft: boolean;
+}) {
+  const [phone, setPhone] = useState(false);
+  const full = useRef<HTMLDivElement>(null);
+  const headings = [...body.matchAll(/^## (.+)$/gm)].map((m) => m[1]!);
+  const words = body.split(/\s+/).filter((w) => /\p{L}|\p{N}/u.test(w)).length;
+
+  function jump(heading: string) {
+    const all = [...document.querySelectorAll(".tiptap h2, [data-policy-text] h3")];
+    all
+      .find((h) => h.textContent === heading)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  return (
+    <aside className="flex flex-col gap-6 lg:border-l lg:border-border lg:pl-5">
+      <div className="flex flex-wrap gap-2">
+        <Button variant="secondary" size="sm" onClick={() => setPhone(true)}>
+          <Smartphone />
+          {t("Çalışan gözünden")}
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            const text = full.current?.firstElementChild;
+            if (text) printNode(name, text as HTMLElement);
+          }}
+        >
+          <Printer />
+          {t("Yazdır / PDF")}
+        </Button>
+      </div>
+      <div ref={full} hidden>
+        <div>
+          <PolicyBody body={body} />
+          {rules.map((r) => (
+            <div key={r.code}>{r.sentence}</div>
+          ))}
+        </div>
+      </div>
+      {headings.length > 0 && (
+        <nav aria-label={t("İçindekiler")} className="flex flex-col gap-1.5">
+          <h3 className="font-heading text-sm font-semibold">{t("İçindekiler")}</h3>
+          {headings.map((h) => (
+            <button
+              key={h}
+              type="button"
+              onClick={() => jump(h)}
+              className="text-left text-sm text-foreground-muted hover:text-primary"
+            >
+              {h}
+            </button>
+          ))}
+        </nav>
+      )}
+      {rules.length > 0 && (
+        <div className="flex flex-col gap-1">
+          <h3 className="font-heading text-sm font-semibold">{t("Güncel kural değerleri")}</h3>
+          <dl className="flex max-h-72 flex-col divide-y divide-border overflow-y-auto text-[0.8125rem]">
+            {rules.map((r) => (
+              <div key={r.code} className="flex justify-between gap-3 py-2">
+                <dt className="text-foreground-muted">{r.label}</dt>
+                <dd className="text-right font-medium">{r.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+      <p className="text-[0.8125rem] text-foreground-muted tabular-nums">
+        {t("{words} kelime · yaklaşık {minutes} dk okuma", {
+          words,
+          minutes: Math.max(1, Math.round(words / 180)),
+        })}
+      </p>
+      <Dialog open={phone} onOpenChange={setPhone}>
+        <DialogContent
+          title={t("Çalışan gözünden")}
+          description={draft ? t("Taslak: yayınlayana kadar çalışanlar görmez.") : name}
+          className="sm:max-w-md"
+        >
+          <PhoneFrame label={name}>
+            <h2 className="font-heading text-lg font-semibold">{name}</h2>
+            <PolicyBody body={body} className="text-sm" />
+            {rules.length > 0 && (
+              <div className="flex flex-col divide-y divide-border border-t border-border text-sm">
+                {rules.map((r) => (
+                  <div key={r.code} className="py-2">
+                    {r.sentence}
+                  </div>
+                ))}
+              </div>
+            )}
+          </PhoneFrame>
+        </DialogContent>
+      </Dialog>
+    </aside>
+  );
+}
+
+export function AckReport({
+  policyId,
+  name,
+  version,
+  sample,
+}: {
+  policyId: string;
+  name: string;
+  version: number;
+  sample?: AckRow[];
+}) {
+  const [rows, setRows] = useState<AckRow[] | null | undefined>(sample);
+  const [tab, setTab] = useState<"waiting" | "done" | "all">("waiting");
+  const [query, setQuery] = useState("");
+  useEffect(() => {
+    if (sample) return;
+    supabase
+      .rpc("policy_ack_report", { p_policy_id: policyId })
+      .then(({ data, error }) => setRows(error ? null : data));
+  }, [policyId, sample]);
+  if (rows === undefined)
+    return <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>;
+  if (rows === null)
+    return <Alert title={t("Liste yüklenemedi")}>{t("Daha sonra tekrar deneyin.")}</Alert>;
+
+  const waiting = rows.filter((r) => !r.acked_at);
+  const done = rows.length - waiting.length;
+  const rate = rows.length ? Math.round((done / rows.length) * 100) : 0;
+  const lower = query.toLocaleLowerCase("tr");
+  const shown = rows.filter(
+    (r) =>
+      (tab === "all" || (tab === "done") === !!r.acked_at) &&
+      r.full_name.toLocaleLowerCase("tr").includes(lower),
+  );
+  const bar = (percent: number, label: string) => (
+    <div
+      role="progressbar"
+      aria-label={label}
+      aria-valuenow={percent}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      className="h-1.5 overflow-hidden rounded-full bg-surface-muted"
+    >
+      <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+    </div>
+  );
+
+  return (
+    <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-2">
+          <p className="font-heading text-4xl font-semibold tabular-nums">%{rate}</p>
+          <p className="text-sm text-foreground-muted">
+            {t("Sürüm {version}: {count} çalışandan {done} kişi onayladı.", {
+              version,
+              count: rows.length,
+              done,
+            })}
+          </p>
+          {bar(rate, t("Onay oranı"))}
+        </div>
+      </div>
+
+      <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
+            <TabsList aria-label={t("Gösterilen kişiler")} className="w-auto">
+              <TabsTrigger value="waiting">
+                {t("Bekleyenler ({n})", { n: waiting.length })}
+              </TabsTrigger>
+              <TabsTrigger value="done">{t("Onaylayanlar ({n})", { n: done })}</TabsTrigger>
+              <TabsTrigger value="all">{t("Tümü")}</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <Input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t("Kişi ara")}
+            aria-label={t("Kişi ara")}
+            className="w-full sm:w-44"
+          />
+          <div className="ml-auto flex flex-wrap justify-end gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() =>
+                downloadCsv(
+                  `${name} - ${t("onay durumu")}.csv`,
+                  [t("Ad Soyad"), t("Onay tarihi")],
+                  shown.map((r) => [
+                    r.full_name,
+                    r.acked_at ? dateFmt.format(new Date(r.acked_at)) : t("Bekliyor"),
+                  ]),
+                )
+              }
+            >
+              <Download />
+              {t("CSV indir")}
+            </Button>
+          </div>
+        </div>
+        <ul className="flex flex-col divide-y divide-border border-t border-border">
+          {shown.map((r) => (
+            <li key={r.employee_id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
+              <Avatar name={r.full_name} id={r.employee_id} size={36} />
+              <span className="min-w-0 flex-1 truncate font-medium">{r.full_name}</span>
+              <span
+                className={cn(
+                  "text-[0.8125rem]",
+                  r.acked_at ? "text-foreground-muted" : "text-warning",
+                )}
+              >
+                {r.acked_at ? dateFmt.format(new Date(r.acked_at)) : t("Bekliyor")}
+              </span>
+            </li>
+          ))}
+        </ul>
+        {shown.length === 0 && (
+          <p className="text-sm text-foreground-muted">{t("Bu süzgeçte kimse yok.")}</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Published versions, newest first. */
+export function VersionHistory({
+  policyId,
+  name,
+  tenantId,
+  roles,
+  sample,
+}: {
+  policyId: string;
+  name: string;
+  tenantId: string;
+  roles: ReadonlyMap<string, string>;
+  sample?: VersionEntry[];
+}) {
+  const [entries, setEntries] = useState<VersionEntry[] | null | undefined>(sample);
+  const [open, setOpen] = useState<VersionEntry>();
+  useEffect(() => {
+    if (!sample) void loadHistory(policyId, tenantId, roles).then(setEntries);
+  }, [policyId, tenantId]);
+  if (entries === undefined)
+    return <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>;
+  if (entries === null)
+    return <Alert title={t("Liste yüklenemedi")}>{t("Daha sonra tekrar deneyin.")}</Alert>;
+  if (entries.length === 0)
+    return <p className="text-sm text-foreground-muted">{t("Henüz yayınlanmış sürüm yok.")}</p>;
+  return (
+    <>
+      <ol className="flex flex-col divide-y divide-border">
+        {entries.map((e) => (
+          <li key={e.version} className="flex flex-wrap items-start gap-3 py-4 first:pt-0">
+            {e.publisher && <Avatar name={e.publisher.name} id={e.publisher.id} size={36} />}
+            <div className="flex min-w-0 flex-1 basis-60 flex-col gap-1 text-sm">
+              <span className="font-medium">
+                {t("Sürüm {version}", { version: e.version })}
+                <span className="font-normal text-foreground-muted">
+                  {" · "}
+                  {[e.publisher?.name, dateFmt.format(new Date(e.published_at))]
+                    .filter(Boolean)
+                    .join(", ")}
+                </span>
+              </span>
+              <ul className="list-disc pl-5 text-[0.8125rem] text-foreground-muted">
+                {e.changes.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => setOpen(e)}>
+              {t("Metni gör")}
+            </Button>
+          </li>
+        ))}
+      </ol>
+      <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(undefined)}>
+        <DialogContent
+          title={t("Sürüm {version}", { version: open?.version ?? 0 })}
+          description={name}
+          className="sm:max-w-2xl"
+        >
+          <div data-policy-text className="max-h-[60vh] overflow-y-auto">
+            <PolicyBody body={open?.body ?? ""} />
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

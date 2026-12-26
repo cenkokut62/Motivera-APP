@@ -8,6 +8,7 @@ import { Bold, Heading2, Heading3, Italic, ListOrdered, Quote, Strikethrough } f
 import { Link2, List, Minus, Redo2, Undo2 } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
 import { BODY_MAX, safeUrl } from "./announcements";
+import { plainMarkdown } from "./policy-diff";
 
 // The body is stored as Markdown, a small subset every client can render: ## and ### headings, bold, italic,
 // strikethrough, bullet and numbered lists, quotes, links, rules. A single line break is a line break.
@@ -24,13 +25,15 @@ export const LINK = {
   HTMLAttributes: { target: "_blank", rel: "noopener noreferrer nofollow" },
 };
 
-const extensions = (placeholder?: string) => [
+const extensions = (placeholder?: string, basic?: boolean) => [
   StarterKit.configure({
-    heading: { levels: [2, 3] },
+    heading: { levels: basic ? [2] : [2, 3] },
+    ...(basic ? { italic: false as const, strike: false as const } : {}),
     code: false,
     codeBlock: false,
     underline: false,
-    link: LINK,
+    // Basic clients do not render links, so a typed address stays plain text.
+    link: basic ? false : LINK,
   }),
   Markdown.configure({ markedOptions: { breaks: true } }),
   ...(placeholder ? [Placeholder.configure({ placeholder })] : []),
@@ -127,25 +130,33 @@ export function RichEditor({
   value,
   onChange,
   placeholder,
+  label = t("Duyuru metni"),
+  max = BODY_MAX,
+  basic = false,
 }: {
   value: string;
   onChange: (markdown: string) => void;
   placeholder?: string;
+  label?: string;
+  max?: number;
+  /** Only headings, bold and bullet lists: what the policy screens of every client render. */
+  basic?: boolean;
 }) {
   const [linkOpen, setLinkOpen] = useState(false);
+  const read = (markdown: string) => (basic ? plainMarkdown(markdown) : markdown);
   const editor = useEditor({
-    extensions: extensions(placeholder),
+    extensions: extensions(placeholder, basic),
     content: value,
     contentType: "markdown",
     immediatelyRender: true,
     editorProps: {
-      attributes: { class: "min-h-48 px-4 py-3 outline-none", "aria-label": t("Duyuru metni") },
+      attributes: { class: "min-h-48 px-4 py-3 outline-none", "aria-label": label },
     },
-    onUpdate: ({ editor: e }) => onChange(e.getMarkdown()),
+    onUpdate: ({ editor: e }) => onChange(read(e.getMarkdown())),
   });
   // The draft loads after the editor exists.
   useEffect(() => {
-    if (editor && value !== editor.getMarkdown())
+    if (editor && value !== read(editor.getMarkdown()))
       editor.commands.setContent(value, { contentType: "markdown", emitUpdate: false });
   }, [editor, value]);
   const s = useEditorState({
@@ -166,7 +177,7 @@ export function RichEditor({
   });
   if (!editor || !s) return null;
   const chain = () => editor.chain().focus();
-  const over = value.length > BODY_MAX;
+  const over = value.length > max;
 
   return (
     <div className="flex flex-col overflow-hidden rounded-card border border-border bg-background focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
@@ -182,13 +193,15 @@ export function RichEditor({
         >
           <Heading2 />
         </Tool>
-        <Tool
-          label={t("Alt başlık")}
-          active={s.h3}
-          onClick={() => chain().toggleHeading({ level: 3 }).run()}
-        >
-          <Heading3 />
-        </Tool>
+        {!basic && (
+          <Tool
+            label={t("Alt başlık")}
+            active={s.h3}
+            onClick={() => chain().toggleHeading({ level: 3 }).run()}
+          >
+            <Heading3 />
+          </Tool>
+        )}
         <span aria-hidden className="mx-1 h-5 w-px bg-border" />
         <Tool
           label={t("Kalın (Ctrl+B)")}
@@ -197,20 +210,24 @@ export function RichEditor({
         >
           <Bold />
         </Tool>
-        <Tool
-          label={t("İtalik (Ctrl+I)")}
-          active={s.italic}
-          onClick={() => chain().toggleItalic().run()}
-        >
-          <Italic />
-        </Tool>
-        <Tool
-          label={t("Üstü çizili")}
-          active={s.strike}
-          onClick={() => chain().toggleStrike().run()}
-        >
-          <Strikethrough />
-        </Tool>
+        {!basic && (
+          <>
+            <Tool
+              label={t("İtalik (Ctrl+I)")}
+              active={s.italic}
+              onClick={() => chain().toggleItalic().run()}
+            >
+              <Italic />
+            </Tool>
+            <Tool
+              label={t("Üstü çizili")}
+              active={s.strike}
+              onClick={() => chain().toggleStrike().run()}
+            >
+              <Strikethrough />
+            </Tool>
+          </>
+        )}
         <span aria-hidden className="mx-1 h-5 w-px bg-border" />
         <Tool
           label={t("Madde listesi")}
@@ -219,26 +236,34 @@ export function RichEditor({
         >
           <List />
         </Tool>
-        <Tool
-          label={t("Numaralı liste")}
-          active={s.ol}
-          onClick={() => chain().toggleOrderedList().run()}
-        >
-          <ListOrdered />
-        </Tool>
-        <Tool label={t("Alıntı")} active={s.quote} onClick={() => chain().toggleBlockquote().run()}>
-          <Quote />
-        </Tool>
-        <Tool label={t("Ayraç")} onClick={() => chain().setHorizontalRule().run()}>
-          <Minus />
-        </Tool>
-        <Tool
-          label={s.link ? t("Bağlantıyı kaldır") : t("Bağlantı ekle")}
-          active={s.link || linkOpen}
-          onClick={() => (s.link ? chain().unsetLink().run() : setLinkOpen((o) => !o))}
-        >
-          <Link2 />
-        </Tool>
+        {!basic && (
+          <>
+            <Tool
+              label={t("Numaralı liste")}
+              active={s.ol}
+              onClick={() => chain().toggleOrderedList().run()}
+            >
+              <ListOrdered />
+            </Tool>
+            <Tool
+              label={t("Alıntı")}
+              active={s.quote}
+              onClick={() => chain().toggleBlockquote().run()}
+            >
+              <Quote />
+            </Tool>
+            <Tool label={t("Ayraç")} onClick={() => chain().setHorizontalRule().run()}>
+              <Minus />
+            </Tool>
+            <Tool
+              label={s.link ? t("Bağlantıyı kaldır") : t("Bağlantı ekle")}
+              active={s.link || linkOpen}
+              onClick={() => (s.link ? chain().unsetLink().run() : setLinkOpen((o) => !o))}
+            >
+              <Link2 />
+            </Tool>
+          </>
+        )}
         <span className="flex-1" />
         <Tool label={t("Geri al (Ctrl+Z)")} disabled={!s.undo} onClick={() => chain().undo().run()}>
           <Undo2 />
@@ -270,7 +295,7 @@ export function RichEditor({
           over ? "text-danger" : "text-foreground-muted",
         )}
       >
-        {value.length} / {BODY_MAX}
+        {value.length} / {max}
       </div>
     </div>
   );
