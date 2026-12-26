@@ -1181,13 +1181,18 @@ test("documents: the reader confirms, a manager pages the unconfirmed and remind
     file_name: "a.pdf",
     updated_at: "2027-01-02T09:00:00Z",
   };
-  const backend = await mockBackend(page, {
+  const mine = {
+    ...base,
+    id: "d1",
+    title: "Çalışan el kitabı",
+    acked_at: null as string | null,
+    note: "Servis saatleri",
+  };
+  await mockBackend(page, {
     rpc: {
       my_permissions: ["panel.access", "documents.manage"],
       my_features: ["documents"],
-      my_documents: [
-        { ...base, id: "d1", title: "Çalışan el kitabı", acked_at: null, note: "Servis saatleri" },
-      ],
+      my_documents: [mine],
       list_documents: [
         {
           ...base,
@@ -1217,8 +1222,11 @@ test("documents: the reader confirms, a manager pages the unconfirmed and remind
   await page.goto("/ornek-tekstil/evrak");
 
   await expect(page.getByText("Bu sürümde değişen: Servis saatleri")).toBeVisible();
+  mine.acked_at = "2027-01-03T09:00:00Z";
   await page.getByRole("button", { name: "Okudum, onayladım" }).click();
   await expect(page.getByText("Okuduğunuz kaydedildi")).toBeVisible();
+  // The last confirmation must not move the reader to the other tab.
+  await expect(page.getByText("Bu sürümü onayladınız.")).toBeVisible();
 
   await page.getByRole("tab", { name: "Evrak yönetimi" }).click();
   await expect(page.getByRole("heading", { name: "Onaylamayanlar (14)" })).toBeVisible();

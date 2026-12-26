@@ -293,7 +293,7 @@ export function LibraryPage() {
   const [pickedDoc, setPickedDoc] = useState<string>();
   // From the start page: ?goster=suresi, the active documents that run out within 30 days or already have.
   // ?goster=onaysiz: active documents somebody has still not acknowledged.
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const view = manage ? params.get("goster") : null;
 
   const load = useCallback(() => {
@@ -326,8 +326,11 @@ export function LibraryPage() {
   );
 
   const waiting = (mine ?? []).filter((m) => m.requires_ack && !m.acked_at).length;
-  // Something to confirm opens the reader; otherwise a manager starts at the list.
-  const shown = !manage ? "mine" : view ? "manage" : (tab ?? (waiting ? "mine" : "manage"));
+  // Something to confirm opens the reader; otherwise a manager starts at the list. Chosen once: the last
+  // confirmation or leaving a narrowed view must not switch the tab.
+  const first = view ? "manage" : mine && (waiting ? "mine" : "manage");
+  if (!tab && first) setTab(first);
+  const shown = !manage ? "mine" : view ? "manage" : (tab ?? "manage");
 
   return (
     <Page
@@ -376,7 +379,6 @@ export function LibraryPage() {
           picked={pickedDoc}
           onPick={setPickedDoc}
           reload={load}
-          clearView={() => setParams({}, { replace: true })}
         />
       )}
     </Page>
@@ -579,7 +581,6 @@ function Manage({
   picked,
   onPick,
   reload,
-  clearView,
 }: {
   docs: Doc[];
   stats: Stats | undefined;
@@ -587,7 +588,6 @@ function Manage({
   picked: string | undefined;
   onPick: (id: string) => void;
   reload: () => void;
-  clearView: () => void;
 }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
@@ -621,7 +621,10 @@ function Manage({
           picked={doc?.id}
           onPick={onPick}
           query={query}
-          onQuery={setQuery}
+          onQuery={(v) => {
+            setQuery(v);
+            onPick("");
+          }}
           filter={filter}
           onFilter={(v) => {
             setFilter(v);
@@ -661,16 +664,7 @@ function Manage({
             </>
           )}
         </DocList>
-        {doc && (
-          <Detail
-            key={`${doc.id}:${doc.version}`}
-            doc={doc}
-            reload={() => {
-              if (narrowed && doc.status !== "active") clearView();
-              reload();
-            }}
-          />
-        )}
+        {doc && <Detail key={`${doc.id}:${doc.version}`} doc={doc} reload={reload} />}
       </div>
     </>
   );

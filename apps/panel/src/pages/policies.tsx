@@ -1201,16 +1201,11 @@ function PolicyText({
   }));
   const draft = version.status === "draft";
   const printed = <PolicyDocument name={name} body={body} rules={rules} draft={draft} />;
+  const inDocument = body !== "" && (!editable || asDocument);
   const aside = (
-    <TextAside
-      name={name}
-      body={body}
-      rules={rules}
-      draft={draft}
-      printed={body !== "" && (!editable || asDocument)}
-    />
+    <TextAside name={name} body={body} rules={rules} draft={draft} printed={inDocument} />
   );
-  const columns = "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]";
+  const columns = cn("grid items-start gap-6", !inDocument && "lg:grid-cols-[minmax(0,1fr)_17rem]");
 
   if (!editable)
     return (

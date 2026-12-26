@@ -263,7 +263,14 @@ export function TextAside({
   }
 
   return (
-    <aside className="flex flex-col gap-6 lg:border-l lg:border-border lg:pl-5">
+    <aside
+      className={
+        printed
+          ? // Above the document, which takes the whole width.
+            "flex flex-col gap-6 lg:order-first lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-3"
+          : "flex flex-col gap-6 lg:border-l lg:border-border lg:pl-5"
+      }
+    >
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" size="sm" onClick={() => setPhone(true)}>
           <Smartphone />
@@ -311,7 +318,7 @@ export function TextAside({
         </nav>
       )}
       {rules.length > 0 && (
-        <div className="flex flex-col gap-1">
+        <div className={cn("flex flex-col gap-1", printed && "lg:hidden")}>
           <h3 className="font-heading text-sm font-semibold">{t("Güncel kural değerleri")}</h3>
           <dl className="flex max-h-72 flex-col divide-y divide-border overflow-y-auto text-[0.8125rem]">
             {rules.map((r) => (
