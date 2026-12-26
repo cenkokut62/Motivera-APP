@@ -365,7 +365,7 @@ function InviteForm({
           />
           {errors.turnstileToken && (
             <p role="alert" className="text-sm text-danger">
-              {errors.turnstileToken}
+              {t(errors.turnstileToken)}
             </p>
           )}
         </div>

@@ -5323,4 +5323,19 @@ export default {
     "Consentement explicite pour les justificatifs d'avance d'urgence",
   "16 rakam.": "16 chiffres.",
   "İşlem|audit": "Action",
+  "Geçici e-posta adresleri kabul edilmiyor":
+    "Les adresses e-mail temporaires ne sont pas acceptées",
+  "Bu e-posta alan adıyla açılmış bir firma var":
+    "Une entreprise existe déjà avec ce domaine e-mail",
+  "Bu adrese gönderilmiş bir davet var. Listeden yeniden gönderebilirsiniz":
+    "Une invitation a déjà été envoyée à cette adresse. Vous pouvez la renvoyer depuis la liste",
+  "Daha güçlü bir şifre belirleyin": "Choisissez un mot de passe plus robuste",
+  "Güvenlik doğrulaması başarısız, tekrar deneyin":
+    "La vérification de sécurité a échoué, réessayez",
+  "Bu e-posta adresiyle kayıt yapılamıyor. Hesabınız varsa giriş yapın.":
+    "L'inscription est impossible avec cette adresse e-mail. Si vous avez un compte, connectez-vous.",
+  "Şifre yanlış": "Mot de passe incorrect",
+  "Bu telefon numarası veya e-posta alan adıyla daha önce deneme hesabı açılmış. Yardım için destek@motivera.app adresine yazın.":
+    "Un compte d'essai a déjà été ouvert avec ce numéro ou ce domaine e-mail. Pour obtenir de l'aide, écrivez à destek@motivera.app.",
+  "Bu adres alınmış": "Cette adresse est déjà prise",
 } satisfies Catalog;

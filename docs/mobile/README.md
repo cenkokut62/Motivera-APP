@@ -740,3 +740,4 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 - **2026-12-26, saat dilimi:** veritabanı `Europe/Istanbul` saatinde çalışır. REST yanıtlarındaki zaman damgaları `+00:00` yerine `+03:00` ile gelir (aynı an); metin karşılaştırmayın, tarihe çevirin. "Bugün" kontrolleri Türkiye gününe göredir.
 - **2026-12-26** — Personel listesi okuma kuralı hızlandırıldı. Kimin neyi gördüğü, alanlar ve uçlar değişmedi. Geriye uyumlu.
 - **2026-12-26** — Mobil doğrulama sayfası isteğe bağlı `?dil=` alır (yukarıda, "Güvenlik doğrulaması"). Geriye uyumlu.
+- **2026-12-26** — `GET /v1/messages/:lang` listesine güvenlik doğrulaması ve SMS reddi mesajları eklendi. Geriye uyumlu.
