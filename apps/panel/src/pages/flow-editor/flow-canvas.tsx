@@ -138,7 +138,18 @@ function NoEdge(p: EdgeProps) {
     borderRadius: 14,
     centerY: p.sourceY + 22,
   });
-  return <BaseEdge {...p} path={path} labelX={labelX} labelY={labelY} />;
+  // Only what a path and its label take; the rest of the edge's props would land on the DOM.
+  const { id, style, markerStart, markerEnd, interactionWidth } = p;
+  const { label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius } = p;
+  return (
+    <BaseEdge
+      {...{ id, style, markerStart, markerEnd, interactionWidth }}
+      {...{ label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius }}
+      path={path}
+      labelX={labelX}
+      labelY={labelY}
+    />
+  );
 }
 
 const NODE_TYPES = { card: Card };
