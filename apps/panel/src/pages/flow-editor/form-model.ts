@@ -62,3 +62,35 @@ export function uniqueKey(base: string, taken: string[]): string {
     if (!taken.includes(k)) return k;
   }
 }
+
+// What a new field starts with is saved and read by employees, so it is Turkish in every panel language.
+const STARTS_AS: Record<FormFieldDef["type"], string> = {
+  // i18n-stored
+  text: "Açıklama", // i18n-stored
+  money: "Tutar", // i18n-stored
+  number: "Sayı", // i18n-stored
+  date: "Tarih", // i18n-stored
+  date_range: "Tarihler", // i18n-stored
+  list: "Tür", // i18n-stored
+  person: "Kişi", // i18n-stored
+  file: "Belge", // i18n-stored
+  expense_lines: "Masraflar", // i18n-stored
+  consent: "Okudum, onaylıyorum", // i18n-stored
+};
+
+export function newField(type: FormFieldDef["type"], taken: string[]): FormFieldDef {
+  // i18n-stored
+  const label = STARTS_AS[type];
+  const key = uniqueKey(slug(label), taken);
+  const f: FormFieldDef = { key, label, type, required: type !== "text" }; // i18n-stored
+  if (type === "list") f.options = ["Birinci seçenek", "İkinci seçenek"]; // i18n-stored
+  if (type === "expense_lines")
+    Object.assign(f, { options: ["Yemek", "Ulaşım", "Konaklama"], currencies: ["TRY"] }); // i18n-stored
+  return f;
+}
+
+export function nextOption(options: string[]): string {
+  let i = options.length + 1;
+  while (options.includes(`Seçenek ${i}`)) i++; // i18n-stored
+  return `Seçenek ${i}`; // i18n-stored
+}

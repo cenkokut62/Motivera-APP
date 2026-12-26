@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   type AnimatedIcon,
   Button,
@@ -21,6 +22,7 @@ import {
   type Lookups,
   nameFor,
   readFields,
+  fieldLabel,
   SOURCE_LABEL,
   dataKeys,
   freeKey,
@@ -49,12 +51,12 @@ export interface NodeFormProps {
 }
 
 const KINDS: Option[] = [
-  ["manager", "Talep edenin yöneticisi"],
-  ["top_manager", "En üst yönetici"],
-  ["department_head", "Departman müdürü"],
-  ["role", "Bir roldeki herkes"],
-  ["position", "Belirli bir pozisyon"],
-  ["person", "Belirli bir kişi"],
+  ["manager", t("Talep edenin yöneticisi")],
+  ["top_manager", t("En üst yönetici")],
+  ["department_head", t("Departman müdürü")],
+  ["role", t("Bir roldeki herkes")],
+  ["position", t("Belirli bir pozisyon")],
+  ["person", t("Belirli bir kişi")],
 ];
 const NONE = "none";
 
@@ -167,25 +169,25 @@ function RulesForm({ def, id, onDef, names, lookups, n, set }: FormProps) {
   return (
     <>
       <p className="text-sm text-foreground-muted">
-        Talep, aşağıdaki şartların hepsi sağlanıyorsa devam eder.
+        {t("Talep, aşağıdaki şartların hepsi sağlanıyorsa devam eder.")}
       </p>
       <ul className="flex flex-col gap-2">
         {checks.map((c, i) => (
           <SentenceCard
             key={c.id}
-            title={c.label || "Adsız şart"}
+            title={c.label || t("Adsız şart")}
             text={describe(c.ok, names)}
-            note={c.exception && exempt ? "İstisna istenebilir" : undefined}
+            note={c.exception && exempt ? t("İstisna istenebilir") : undefined}
             onOpen={() => setOpen(i)}
             onRemove={() => set({ checks: checks.filter((_, j) => j !== i) })}
           />
         ))}
       </ul>
-      <AddButton onClick={() => setOpen(checks.length)}>Şart ekle</AddButton>
+      <AddButton onClick={() => setOpen(checks.length)}>{t("Şart ekle")}</AddButton>
       {exempt && (
         <Num
-          label="İstisna isteme süresi (saat)"
-          hint="Çalışan bu sürede istisna istemezse talep reddedilir. Boşsa 48 saat."
+          label={t("İstisna isteme süresi (saat)")}
+          hint={t("Çalışan bu sürede istisna istemezse talep reddedilir. Boşsa 48 saat.")}
           min={1}
           max={720}
           value={n.wait_hours}
@@ -212,14 +214,14 @@ function BranchForm({ def, id, onDef, names, lookups, n, set }: FormProps) {
   return (
     <>
       <p className="text-sm text-foreground-muted">
-        Durumlara yukarıdan aşağıya bakılır; ilk uyan yol izlenir.
+        {t("Durumlara yukarıdan aşağıya bakılır; ilk uyan yol izlenir.")}
       </p>
       <ol className="flex flex-col gap-2">
         {branches.map((b, i) => (
           <SentenceCard
             key={i}
-            title={`${i + 1}. durum`}
-            text={b.when === true ? "Henüz seçilmedi" : describe(b.when, names)}
+            title={t("{n}. durum", { n: i + 1 })}
+            text={b.when === true ? t("Henüz seçilmedi") : describe(b.when, names)}
             onOpen={() => setOpen(i)}
             onRemove={() => set({ branches: branches.filter((_, j) => j !== i) })}
             extra={
@@ -228,7 +230,7 @@ function BranchForm({ def, id, onDef, names, lookups, n, set }: FormProps) {
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={`${i + 1}. durumu yukarı taşı`}
+                  aria-label={t("{n}. durumu yukarı taşı", { n: i + 1 })}
                   onClick={() => {
                     const l = [...branches];
                     [l[i - 1], l[i]] = [l[i]!, l[i - 1]!];
@@ -242,12 +244,12 @@ function BranchForm({ def, id, onDef, names, lookups, n, set }: FormProps) {
           />
         ))}
       </ol>
-      <AddButton onClick={() => setOpen(branches.length)}>Durum ekle</AddButton>
+      <AddButton onClick={() => setOpen(branches.length)}>{t("Durum ekle")}</AddButton>
       {open !== null && (
         <ConditionDialog
           key={open}
-          title={`${open + 1}. durum`}
-          description="Talep bu duruma uyuyorsa bu yoldan ilerler."
+          title={t("{n}. durum", { n: open + 1 })}
+          description={t("Talep bu duruma uyuyorsa bu yoldan ilerler.")}
           value={branches[open]?.when === true ? undefined : branches[open]?.when}
           step={{ def, id, names, lookups }}
           onClose={() => setOpen(null)}
@@ -286,7 +288,7 @@ function ComputeForm({ def, id, onDef, names, lookups, n, set }: FormProps) {
           />
         ))}
       </ul>
-      <AddButton onClick={() => setOpen("")}>Hesap ekle</AddButton>
+      <AddButton onClick={() => setOpen("")}>{t("Hesap ekle")}</AddButton>
       {open !== null && (
         <CalcDialog
           key={open}
@@ -328,12 +330,12 @@ function WaitForm({ def, id, onDef, names, lookups, node, n, set }: FormProps) {
   return (
     <>
       <Segment
-        label="Ne kadar beklensin"
+        label={t("Ne kadar beklensin")}
         value={event ? "event" : until ? "until" : "seconds"}
         options={[
-          ["seconds", "Bir süre"],
-          ["until", "Bir tarihe kadar"],
-          ["event", "Bir olaya kadar"],
+          ["seconds", t("Bir süre")],
+          ["until", t("Bir tarihe kadar")],
+          ["event", t("Bir olaya kadar")],
         ]}
         onChange={(k) =>
           onDef(
@@ -350,14 +352,14 @@ function WaitForm({ def, id, onDef, names, lookups, node, n, set }: FormProps) {
       />
       {event ? (
         <Pick
-          label="Hangi olay"
+          label={t("Hangi olay")}
           value={event}
           options={Object.entries(WAIT_EVENTS)}
           onChange={(e) => set({ event: e })}
         />
       ) : until ? (
         <AtomInput
-          label="Beklenecek tarih"
+          label={t("Beklenecek tarih")}
           kind="date"
           value={parseAtom(n.until)}
           env={editorContext(names, pickable(def, id, names, lookups))}
@@ -371,17 +373,17 @@ function WaitForm({ def, id, onDef, names, lookups, node, n, set }: FormProps) {
       ) : (
         <div className="flex items-end gap-2">
           <Num
-            label="Süre"
+            label={t("Süre")}
             min={1}
             value={typeof seconds === "number" ? seconds / size : undefined}
             onChange={(v) => set({ seconds: (v ?? 1) * size })}
           />
           <Segment
-            label="Birim"
+            label={t("Birim")}
             value={unit}
             options={[
-              ["hour", "saat"],
-              ["day", "gün"],
+              ["hour", t("saat")],
+              ["day", t("gün")],
             ]}
             onChange={(u) => {
               setUnit(u);
@@ -422,7 +424,7 @@ function ReadForm({ def, id, names, lookups, n, set, onDef, node }: FormProps) {
   }
   return (
     <>
-      <div role="radiogroup" aria-label="Nereye bakılsın" className="grid grid-cols-2 gap-2">
+      <div role="radiogroup" aria-label={t("Nereye bakılsın")} className="grid grid-cols-2 gap-2">
         {Object.keys(readFields(lookups))
           .filter((s) => s === source || free(s))
           .map((s) => (
@@ -445,8 +447,8 @@ function ReadForm({ def, id, names, lookups, n, set, onDef, node }: FormProps) {
       </div>
       {source === "discipline" && (
         <LimitField
-          label="Ne kadar geriye bakılsın"
-          unit="ay"
+          label={t("Ne kadar geriye bakılsın")}
+          unit={t("ay", undefined, "unit")}
           ctx={names}
           value={n.since_months}
           onChange={(v) => set({ since_months: v })}
@@ -455,20 +457,20 @@ function ReadForm({ def, id, names, lookups, n, set, onDef, node }: FormProps) {
       {source === "runs" && (
         <>
           <LimitField
-            label="Ne kadar geriye bakılsın"
-            unit="gün"
-            none="Hepsi"
+            label={t("Ne kadar geriye bakılsın")}
+            unit={t("gün")}
+            none={t("Hepsi")}
             ctx={names}
             value={n.since_days}
             onChange={(v) => set({ since_days: v })}
           />
           <Pick
-            label="Hangi talepler sayılsın"
+            label={t("Hangi talepler sayılsın")}
             value={String(n.outcome ?? NONE)}
             options={[
-              [NONE, "Tüm talepler"],
-              ["approved", "Onaylananlar"],
-              ["rejected", "Reddedilenler"],
+              [NONE, t("Tüm talepler")],
+              ["approved", t("Onaylananlar")],
+              ["rejected", t("Reddedilenler")],
             ]}
             onChange={(v) => set({ outcome: v === NONE ? undefined : v })}
           />
@@ -477,7 +479,7 @@ function ReadForm({ def, id, names, lookups, n, set, onDef, node }: FormProps) {
       {source === "leave" && (
         <>
           <Pick
-            label="Hangi tarihler sayılsın"
+            label={t("Hangi tarihler sayılsın")}
             value={(n.range as { var?: string } | undefined)?.var ?? ""}
             options={ranges.map((f): Option => [`input.${f.key}`, f.label])}
             onChange={(v) => set({ range: { var: v } })}
@@ -485,10 +487,10 @@ function ReadForm({ def, id, names, lookups, n, set, onDef, node }: FormProps) {
           {(["half", "group"] as const).map((k) => (
             <div key={k} className="flex flex-col gap-1.5">
               <span className="text-sm font-medium">
-                {k === "half" ? "Yarım gün sayılsın" : "Birlikte sayılacak talepler"}
+                {k === "half" ? t("Yarım gün sayılsın") : t("Birlikte sayılacak talepler")}
               </span>
               {n[k] === undefined ? (
-                <AddButton onClick={() => setOpen(k)}>Durum seç</AddButton>
+                <AddButton onClick={() => setOpen(k)}>{t("Durum seç")}</AddButton>
               ) : (
                 <ul>
                   <SentenceCard
@@ -502,13 +504,16 @@ function ReadForm({ def, id, names, lookups, n, set, onDef, node }: FormProps) {
           ))}
           {n.start !== undefined && n.end !== undefined && (
             <p className="text-sm text-foreground-muted">
-              Saatlik izin: {describe(n.start, names)} ile {describe(n.end, names)} arası sayılır.
+              {t("Saatlik izin: {from} ile {to} arası sayılır.", {
+                from: describe(n.start, names),
+                to: describe(n.end, names),
+              })}
             </p>
           )}
         </>
       )}
       <fieldset className="flex flex-col gap-1">
-        <legend className="mb-1.5 text-sm font-medium">Alınacak bilgiler</legend>
+        <legend className="mb-1.5 text-sm font-medium">{t("Alınacak bilgiler")}</legend>
         {Object.entries(readFields(lookups)[source] ?? {}).map(([field, info]) => {
           const key = Object.keys(fields).find((k) => fields[k] === field);
           const hourly = field === "hours" || field === "month_hours";
@@ -526,8 +531,10 @@ function ReadForm({ def, id, names, lookups, n, set, onDef, node }: FormProps) {
                 disabled={locked}
                 onCheckedChange={(c) => toggle(field, c === true)}
               />
-              <span className="flex-1">{info.label}</span>
-              {locked && <span className="text-xs text-foreground-muted">Kullanılıyor</span>}
+              <span className="flex-1">
+                {source === "custom" ? info.label : fieldLabel(info.label)}
+              </span>
+              {locked && <span className="text-xs text-foreground-muted">{t("Kullanılıyor")}</span>}
             </label>
           );
         })}
@@ -535,12 +542,14 @@ function ReadForm({ def, id, names, lookups, n, set, onDef, node }: FormProps) {
       {open && (
         <ConditionDialog
           title={
-            open === "half" ? "Ne zaman yarım gün sayılsın?" : "Hangi talepler birlikte sayılsın?"
+            open === "half"
+              ? t("Ne zaman yarım gün sayılsın?")
+              : t("Hangi talepler birlikte sayılsın?")
           }
           description={
             open === "half"
-              ? "Bu durumda istenen süre yarım gün olarak hesaplanır."
-              : "Ay içindeki toplam hesaplanırken bu duruma uyan talepler toplanır."
+              ? t("Bu durumda istenen süre yarım gün olarak hesaplanır.")
+              : t("Ay içindeki toplam hesaplanırken bu duruma uyan talepler toplanır.")
           }
           value={n[open]}
           step={{
@@ -626,7 +635,9 @@ function PeopleRows({
           />
           {lists[String(a.kind)] && (
             <Pick
-              label={a.kind === "role" ? "Rol" : a.kind === "position" ? "Pozisyon" : "Kişi"}
+              label={
+                a.kind === "role" ? t("Rol") : a.kind === "position" ? t("Pozisyon") : t("Kişi")
+              }
               value={String(a.id ?? "")}
               options={lists[String(a.kind)]!.map((x) => [x.id, x.name])}
               onChange={(v) => put({ ...a, id: v })}
@@ -643,34 +654,38 @@ function NotifyForm({ lookups, n, set }: FormProps) {
   if (n.channel !== "app")
     return (
       <p className="text-sm text-foreground-muted">
-        Kanal: {CHANNEL[String(n.channel)] ?? "seçilmemiş"}. Bu eski bir bildirim adımı; silip
-        yerine yenisini ekleyebilirsiniz.
+        {t(
+          "Kanal: {channel}. Bu eski bir bildirim adımı; silip yerine yenisini ekleyebilirsiniz.",
+          {
+            channel: CHANNEL[String(n.channel)] ?? t("seçilmemiş"),
+          },
+        )}
       </p>
     );
   return (
     <>
       <PeopleRows
         items={(n.recipients as Obj[] | undefined) ?? []}
-        kinds={[["subject", "Talep eden kişi"], ...KINDS]}
-        ask="Kime gitsin"
-        add="Alıcı ekle"
+        kinds={[["subject", t("Talep eden kişi")], ...KINDS]}
+        ask={t("Kime gitsin")}
+        add={t("Alıcı ekle")}
         lookups={lookups}
         onChange={(recipients) => set({ recipients })}
       />
-      <Field label="Başlık">
+      <Field label={t("Başlık")}>
         {(p) => (
           <Input
             {...p}
             maxLength={80}
-            placeholder="Örnek: Avansınız cuma günü yatacak"
+            placeholder={t("Örnek: Avansınız cuma günü yatacak")}
             value={String(n.title ?? "")}
             onChange={(e) => set({ title: e.target.value })}
           />
         )}
       </Field>
       <Field
-        label="Mesaj (isteğe bağlı)"
-        hint="Uygulamada okunur. Telefonun kilit ekranında yalnızca talep türünün adı görünür."
+        label={t("Mesaj (isteğe bağlı)")}
+        hint={t("Uygulamada okunur. Telefonun kilit ekranında yalnızca talep türünün adı görünür.")}
       >
         {(p) => (
           <Textarea
@@ -683,7 +698,7 @@ function NotifyForm({ lookups, n, set }: FormProps) {
         )}
       </Field>
       <p className="text-[0.8125rem] text-foreground-muted">
-        Onay istekleri ve talebin sonucu zaten kendiliğinden bildirilir.
+        {t("Onay istekleri ve talebin sonucu zaten kendiliğinden bildirilir.")}
       </p>
     </>
   );
@@ -697,18 +712,18 @@ function ApprovalForm({ def, id, onDef, lookups, node, n, set }: FormProps) {
       <PeopleRows
         items={approvers}
         kinds={KINDS}
-        ask="Kim onaylasın"
-        add="Onaylayan ekle"
+        ask={t("Kim onaylasın")}
+        add={t("Onaylayan ekle")}
         lookups={lookups}
         onChange={(l) => set({ approvers: l })}
       />
       {(approvers.length > 1 || approvers.some((a) => a.kind === "role")) && (
         <Segment
-          label="Kaç kişinin onayı gerekli"
+          label={t("Kaç kişinin onayı gerekli")}
           value={String(n.quorum ?? "any")}
           options={[
-            ["any", "Birinin onayı yeterli"],
-            ["all", "Hepsi onaylamalı"],
+            ["any", t("Birinin onayı yeterli")],
+            ["all", t("Hepsi onaylamalı")],
           ]}
           onChange={(quorum) => set({ quorum })}
         />
@@ -725,42 +740,44 @@ function ApprovalForm({ def, id, onDef, lookups, node, n, set }: FormProps) {
             )
           }
         />
-        Yanıt için süre tanı
+        {t("Yanıt için süre tanı")}
       </label>
       {sla && (
         <>
           <div className="flex items-end gap-2">
             <Num
-              label="Süre"
+              label={t("Süre")}
               min={1}
               max={2160}
               value={sla.hours}
               hint={
                 typeof sla.hours === "object"
-                  ? "Süre şu an yönetmelikten geliyor. Sayı yazarsanız bu adım sabit süre kullanır."
+                  ? t(
+                      "Süre şu an yönetmelikten geliyor. Sayı yazarsanız bu adım sabit süre kullanır.",
+                    )
                   : undefined
               }
               onChange={(h) => set({ sla: { ...sla, hours: h ?? 1 } })}
             />
             <Segment
-              label="Süre nasıl sayılsın"
+              label={t("Süre nasıl sayılsın")}
               value={sla.mode ?? "business"}
               options={[
-                ["business", "iş saati"],
-                ["calendar", "saat"],
+                ["business", t("iş saati")],
+                ["calendar", t("saat")],
               ]}
               onChange={(mode) => set({ sla: { ...sla, mode } })}
             />
           </div>
           <Pick
-            label="Süre dolarsa"
+            label={t("Süre dolarsa")}
             value={String(n.on_timeout ?? "escalate")}
             options={[
-              ["escalate", "Bir üst yöneticiye geçsin"],
-              ["role", "Bir role geçsin"],
-              ["remind", "Yalnızca hatırlatılsın"],
-              ["approve", "Kendiliğinden onaylansın"],
-              ["reject", "Kendiliğinden reddedilsin"],
+              ["escalate", t("Bir üst yöneticiye geçsin")],
+              ["role", t("Bir role geçsin")],
+              ["remind", t("Yalnızca hatırlatılsın")],
+              ["approve", t("Kendiliğinden onaylansın")],
+              ["reject", t("Kendiliğinden reddedilsin")],
             ]}
             onChange={(on_timeout) =>
               onDef(
@@ -773,7 +790,7 @@ function ApprovalForm({ def, id, onDef, lookups, node, n, set }: FormProps) {
           />
           {n.on_timeout === "role" && (
             <Pick
-              label="Hangi role"
+              label={t("Hangi role")}
               value={String(n.timeout_role ?? "")}
               options={lookups.roles.map((r): [string, string] => [r.id, r.name])}
               onChange={(timeout_role) => set({ timeout_role })}
@@ -781,7 +798,7 @@ function ApprovalForm({ def, id, onDef, lookups, node, n, set }: FormProps) {
           )}
           {n.on_timeout === "remind" && (
             <Num
-              label="Tekrar aralığı (saat; boşsa bir kez, doluysa en çok 10 kez)"
+              label={t("Tekrar aralığı (saat; boşsa bir kez, doluysa en çok 10 kez)")}
               min={1}
               max={720}
               value={n.repeat_hours as number | undefined}
@@ -806,29 +823,31 @@ function TaskForm({ lookups, node, n, set, def }: FormProps) {
     <>
       <PeopleRows
         items={(n.assignee as Obj[] | undefined) ?? []}
-        kinds={[["subject", "Akışın ilgili olduğu kişi"], ...KINDS]}
-        ask={ask ? "Kimden istensin" : "Kim yapsın"}
-        add="Kişi ekle"
+        kinds={[["subject", t("Akışın ilgili olduğu kişi")], ...KINDS]}
+        ask={ask ? t("Kimden istensin") : t("Kim yapsın")}
+        add={t("Kişi ekle")}
         lookups={lookups}
         onChange={(assignee) => set({ assignee })}
       />
       <p className="text-[0.8125rem] text-foreground-muted">
-        Birden fazla kişi seçerseniz ilk yanıtlayan adımı tamamlar. Yanıtlar panelde Onaylar
-        sayfasından verilir; mobil uygulamada henüz bu ekran yok, paneli olmayan çalışan
-        yanıtlayamaz.
+        {t(
+          "Birden fazla kişi seçerseniz ilk yanıtlayan adımı tamamlar. Yanıtlar panelde Onaylar sayfasından verilir; mobil uygulamada henüz bu ekran yok, paneli olmayan çalışan yanıtlayamaz.",
+        )}
       </p>
-      <Field label="Başlık">
+      <Field label={t("Başlık")}>
         {(p) => (
           <Input
             {...p}
             maxLength={80}
-            placeholder={ask ? "Örnek: Yeni adres bilginiz" : "Örnek: Giriş kartını teslim edin"}
+            placeholder={
+              ask ? t("Örnek: Yeni adres bilginiz") : t("Örnek: Giriş kartını teslim edin")
+            }
             value={String(n.title ?? "")}
             onChange={(e) => set({ title: e.target.value })}
           />
         )}
       </Field>
-      <Field label="Açıklama (isteğe bağlı)">
+      <Field label={t("Açıklama (isteğe bağlı)", undefined, "task")}>
         {(p) => (
           <Textarea
             {...p}
@@ -850,12 +869,12 @@ function TaskForm({ lookups, node, n, set, def }: FormProps) {
               required: true,
             } as Obj
           }
-          add="Soru ekle"
+          add={t("Soru ekle")}
           onChange={(l) => set({ fields: l })}
         >
           {(f, put) => (
             <>
-              <Field label="Soru">
+              <Field label={t("Soru")}>
                 {(p) => (
                   <Input
                     {...p}
@@ -866,13 +885,13 @@ function TaskForm({ lookups, node, n, set, def }: FormProps) {
                 )}
               </Field>
               <Pick
-                label="Yanıt türü"
+                label={t("Yanıt türü")}
                 value={String(f.type)}
                 options={[
-                  ["text", "Yazı"],
-                  ["number", "Sayı"],
-                  ["date", "Tarih"],
-                  ["bool", "Evet / Hayır"],
+                  ["text", t("Yazı")],
+                  ["number", t("Sayı")],
+                  ["date", t("Tarih")],
+                  ["bool", t("Evet / Hayır")],
                 ]}
                 onChange={(type) => put({ ...f, type })}
               />
@@ -881,7 +900,7 @@ function TaskForm({ lookups, node, n, set, def }: FormProps) {
                   checked={f.required === true}
                   onCheckedChange={(required) => put({ ...f, required })}
                 />
-                Zorunlu
+                {t("Zorunlu")}
               </label>
             </>
           )}
@@ -889,24 +908,24 @@ function TaskForm({ lookups, node, n, set, def }: FormProps) {
       )}
       <div className="flex items-end gap-2">
         <Num
-          label="Süre"
+          label={t("Süre")}
           min={1}
           max={2160}
           value={sla.hours}
           onChange={(h) => set({ sla: { ...sla, hours: h ?? 1 } })}
         />
         <Segment
-          label="Süre nasıl sayılsın"
+          label={t("Süre nasıl sayılsın")}
           value={sla.mode ?? "business"}
           options={[
-            ["business", "iş saati"],
-            ["calendar", "saat"],
+            ["business", t("iş saati")],
+            ["calendar", t("saat")],
           ]}
           onChange={(mode) => set({ sla: { ...sla, mode } })}
         />
       </div>
       <p className="text-[0.8125rem] text-foreground-muted">
-        Sürenin yarısında hatırlatılır, süre dolunca üst yöneticiye geçer.
+        {t("Sürenin yarısında hatırlatılır, süre dolunca üst yöneticiye geçer.")}
       </p>
     </>
   );
@@ -915,9 +934,9 @@ function TaskForm({ lookups, node, n, set, def }: FormProps) {
 const CARD_OPTIONS: Record<string, [string, string][]> = {
   work_mode: Object.entries(WORK_MODE),
   status: [
-    ["active", "Aktif"],
-    ["on_leave", "İzinde"],
-    ["leaving", "Ayrılacak"],
+    ["active", t("Aktif")],
+    ["on_leave", t("İzinde")],
+    ["leaving", t("Ayrılacak")],
   ],
 };
 
@@ -933,8 +952,9 @@ function UpdateForm({ def, id, onDef, names, lookups, node, n }: FormProps) {
   return (
     <>
       <p className="text-sm text-foreground-muted">
-        Açtığınız alanlar bu adımda karta yazılır. Ücret, banka ve kimlik bilgileri akışla
-        değiştirilemez.
+        {t(
+          "Açtığınız alanlar bu adımda karta yazılır. Ücret, banka ve kimlik bilgileri akışla değiştirilemez.",
+        )}
       </p>
       {Object.entries(CARD_FIELDS).map(([key, label]) => {
         const on = key in values;
@@ -953,7 +973,7 @@ function UpdateForm({ def, id, onDef, names, lookups, node, n }: FormProps) {
             {on &&
               (date ? (
                 <AtomInput
-                  label={`Yeni ${label.toLocaleLowerCase("tr")}`}
+                  label={t("Yeni değer: {field}", { field: label })}
                   kind="date"
                   value={parseAtom(values[key])}
                   env={editorContext(names, pickable(def, id, names, lookups))}
@@ -964,14 +984,14 @@ function UpdateForm({ def, id, onDef, names, lookups, node, n }: FormProps) {
                 />
               ) : choices[key] ? (
                 <Pick
-                  label={`Yeni ${label.toLocaleLowerCase("tr")}`}
+                  label={t("Yeni değer: {field}", { field: label })}
                   value={String(values[key] ?? "")}
                   options={choices[key]}
-                  placeholder="Seçin"
+                  placeholder={t("Seçin")}
                   onChange={(v) => put(def, { ...values, [key]: v })}
                 />
               ) : (
-                <Field label={`Yeni ${label.toLocaleLowerCase("tr")}`}>
+                <Field label={t("Yeni değer: {field}", { field: label })}>
                   {(p) => (
                     <Input
                       {...p}
@@ -994,20 +1014,22 @@ function SubflowForm({ lookups, n, set }: FormProps) {
   if (!flows.length)
     return (
       <p className="text-sm text-foreground-muted">
-        Çalıştırılabilecek akış yok. Önce “Yetkili elle başlatınca” ayarlı bir akış yayınlayın.
+        {t(
+          "Çalıştırılabilecek akış yok. Önce “Yetkili elle başlatınca” ayarlı bir akış yayınlayın.",
+        )}
       </p>
     );
   return (
     <>
       <Pick
-        label="Hangi akış"
+        label={t("Hangi akış")}
         value={String(n.flow_id ?? "")}
         options={flows.map((f) => [f.id, f.name])}
-        placeholder="Akış seçin"
+        placeholder={t("Akış seçin")}
         onChange={(flow_id) => set({ flow_id })}
       />
       <p className="text-[0.8125rem] text-foreground-muted">
-        Aynı çalışan için başlar. Bu akış o bitene kadar bekler; o durursa bu da durur.
+        {t("Aynı çalışan için başlar. Bu akış o bitene kadar bekler; o durursa bu da durur.")}
       </p>
     </>
   );
@@ -1019,27 +1041,29 @@ function WebhookForm({ def, lookups, n, set }: FormProps) {
   if (!endpoints.length)
     return (
       <p className="text-sm text-foreground-muted">
-        Henüz adres yok. Firma sahibi, Akışlar sayfasındaki “Webhook adresleri”nden ekler.
+        {t("Henüz adres yok. Firma sahibi, Akışlar sayfasındaki “Webhook adresleri”nden ekler.")}
       </p>
     );
   return (
     <>
       <Pick
-        label="Nereye gönderilsin"
+        label={t("Nereye gönderilsin")}
         value={String(n.endpoint_id ?? "")}
         options={endpoints.map((e) => [e.id, e.name])}
-        placeholder="Adres seçin"
+        placeholder={t("Adres seçin")}
         onChange={(endpoint_id) => set({ endpoint_id })}
       />
       <p className="text-[0.8125rem] text-foreground-muted">
-        Yalnızca işaretledikleriniz gider. Ücret, banka, kimlik ve sağlık bilgisi gönderilemez.
+        {t(
+          "Yalnızca işaretledikleriniz gider. Ücret, banka, kimlik ve sağlık bilgisi gönderilemez.",
+        )}
       </p>
       {[
         ...dataKeys(def),
         // Chosen earlier, gone since: shown so it can be unticked.
         ...chosen
           .filter((k) => !dataKeys(def).some(([key]) => key === k))
-          .map((k): [string, string] => [k, "Silinmiş bilgi"]),
+          .map((k): [string, string] => [k, t("Silinmiş bilgi")]),
       ].map(([key, label]) => (
         <label key={key} className="flex items-center gap-2.5 text-sm">
           <Checkbox
@@ -1059,31 +1083,36 @@ function DocumentForm({ def, n, set }: FormProps) {
   const text = String(n.text ?? "");
   return (
     <>
-      <Field label="Belgenin başlığı">
+      <Field label={t("Belgenin başlığı")}>
         {(p) => (
           <Input
             {...p}
             maxLength={120}
-            placeholder="Çalışma Belgesi"
+            placeholder={t("Çalışma Belgesi")}
             value={String(n.title ?? "")}
             onChange={(e) => set({ title: e.target.value })}
           />
         )}
       </Field>
-      <Field label="Metin" hint="Süslü parantezli yerler, belge yapılırken gerçek bilgiyle dolar.">
+      <Field
+        label={t("Metin")}
+        hint={t("Süslü parantezli yerler, belge yapılırken gerçek bilgiyle dolar.")}
+      >
         {(p) => (
           <Textarea
             {...p}
             rows={10}
             maxLength={4000}
-            placeholder="{ad_soyad}, {ise_giris} tarihinden bu yana şirketimizde {unvan} olarak çalışmaktadır."
+            placeholder={t(
+              "{ad_soyad}, {ise_giris} tarihinden bu yana şirketimizde {unvan} olarak çalışmaktadır.",
+            )}
             value={text}
             onChange={(e) => set({ text: e.target.value })}
           />
         )}
       </Field>
       <div className="flex flex-col gap-1.5">
-        <p className="text-[0.8125rem] text-foreground-muted">Metne bilgi ekleyin</p>
+        <p className="text-[0.8125rem] text-foreground-muted">{t("Metne bilgi ekleyin")}</p>
         <div className="flex flex-wrap gap-1.5">
           {dataKeys(def).map(([key, label]) => (
             <Button
@@ -1102,8 +1131,9 @@ function DocumentForm({ def, n, set }: FormProps) {
         </div>
       </div>
       <p className="text-[0.8125rem] text-foreground-muted">
-        PDF çalışanın kartındaki belgelere eklenir, çalışan da görür. Akış, belge hazır olunca devam
-        eder.
+        {t(
+          "PDF çalışanın kartındaki belgelere eklenir, çalışan da görür. Akış, belge hazır olunca devam eder.",
+        )}
       </p>
     </>
   );
@@ -1150,12 +1180,12 @@ function EndForm({ def, id, onDef, lookups, node, n }: FormProps) {
   return (
     <>
       <Segment
-        label="Talebin sonucu"
+        label={t("Talebin sonucu")}
         value={String(n.outcome)}
         options={[
-          ["approved", "Onaylandı"],
-          ["rejected", "Reddedildi"],
-          ["completed", "Tamamlandı"],
+          ["approved", t("Onaylandı")],
+          ["rejected", t("Reddedildi")],
+          ["completed", t("Tamamlandı")],
         ]}
         onChange={(outcome) => {
           const base = outcome === "approved" ? node : (omit(node, "effect") as FlowNode);
@@ -1179,9 +1209,9 @@ function EndForm({ def, id, onDef, lookups, node, n }: FormProps) {
             }}
           />
           <span className="flex flex-col">
-            Günler izin bakiyesinden düşsün
+            {t("Günler izin bakiyesinden düşsün")}
             <span className="text-[0.8125rem] text-foreground-muted">
-              Formdaki tarihler arasındaki iş günleri düşülür.
+              {t("Formdaki tarihler arasındaki iş günleri düşülür.")}
             </span>
           </span>
         </label>
@@ -1196,9 +1226,9 @@ function EndForm({ def, id, onDef, lookups, node, n }: FormProps) {
             }
           />
           <span className="flex flex-col">
-            Avans kaydı açılsın
+            {t("Avans kaydı açılsın")}
             <span className="text-[0.8125rem] text-foreground-muted">
-              Onaylanan tutar Avanslar sayfasına ödeme bekleyen olarak düşer.
+              {t("Onaylanan tutar Avanslar sayfasına ödeme bekleyen olarak düşer.")}
             </span>
           </span>
         </label>
@@ -1206,31 +1236,31 @@ function EndForm({ def, id, onDef, lookups, node, n }: FormProps) {
       {n.outcome === "approved" && advances && money && (
         <>
           <Segment
-            label="Avans türü"
+            label={t("Avans türü")}
             value={kind}
             options={[
-              ["salary", "Maaş avansı"],
-              ["emergency", "Acil durum avansı"],
-              ...(dates.length ? [["travel", "İş / seyahat avansı"] as [string, string]] : []),
+              ["salary", t("Maaş avansı")],
+              ["emergency", t("Acil durum avansı")],
+              ...(dates.length ? [["travel", t("İş / seyahat avansı")] as [string, string]] : []),
             ]}
             onChange={(v) => setAdvance(v)}
           />
           {kind !== "travel" && numbers.length > 0 && (
             <Pick
-              label="Taksit sayısı alanı"
+              label={t("Taksit sayısı alanı")}
               value={parts ?? "none"}
               options={[
-                ["none", "Tek seferde kesilsin"],
-                ...numbers.map((f): [string, string] => [f.key, f.label || "Adsız alan"]),
+                ["none", t("Tek seferde kesilsin")],
+                ...numbers.map((f): [string, string] => [f.key, f.label || t("Adsız alan")]),
               ]}
               onChange={(v) => setAdvance(kind, undefined, v === "none" ? "" : v)}
             />
           )}
           {kind === "travel" && (
             <Pick
-              label="Dönüş tarihi alanı"
+              label={t("Dönüş tarihi alanı")}
               value={advance?.return_on?.var?.slice("input.".length) ?? ""}
-              options={dates.map((f): [string, string] => [f.key, f.label || "Adsız alan"])}
+              options={dates.map((f): [string, string] => [f.key, f.label || t("Adsız alan")])}
               onChange={(v) => setAdvance("travel", v)}
             />
           )}
@@ -1250,7 +1280,7 @@ function Exits({ def, id, onDef, names, lookups, node }: FormProps) {
     .map((k): Option => [k, titles[k]!]);
   return (
     <div className="flex flex-col gap-3 border-t border-border pt-4">
-      <h3 className="text-sm font-semibold">Sonra ne olsun?</h3>
+      <h3 className="text-sm font-semibold">{t("Sonra ne olsun?")}</h3>
       {exits.map((x) => {
         const branch = x.id.startsWith("branch:");
         const to = branch
@@ -1263,8 +1293,8 @@ function Exits({ def, id, onDef, names, lookups, node }: FormProps) {
             label={x.label}
             hint={x.detail}
             value={to ?? (optional ? NONE : "")}
-            options={[...(optional ? [[NONE, "İstisna istenemesin"] as Option] : []), ...steps]}
-            placeholder="Bir adım seçin"
+            options={[...(optional ? [[NONE, t("İstisna istenemesin")] as Option] : []), ...steps]}
+            placeholder={t("Bir adım seçin")}
             onChange={(v) => onDef(setLink(def, id, x.id, v === NONE ? null : v))}
           />
         );
@@ -1286,7 +1316,7 @@ export function StepName({
   title: string;
 }) {
   return (
-    <Field label="Adımın adı">
+    <Field label={t("Adımın adı")}>
       {(p) => (
         <Input
           {...p}

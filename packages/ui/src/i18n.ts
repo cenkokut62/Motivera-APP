@@ -47,6 +47,22 @@ export const dateLocale = () => DATE_LOCALES[current];
 /** The Turkish wording(s) behind a shown label, for text typed or imported in Turkish. */
 export const turkishOf = (shown: string) => turkish.get(shown) ?? [];
 
+/** Runs `fn` as if the panel were Turkish: for sentences that are saved and others will read. */
+export function inTurkish<T>(fn: () => T): T {
+  const shown = [current, catalog] as const;
+  current = "tr";
+  catalog = {};
+  try {
+    return fn();
+  } finally {
+    [current, catalog] = shown;
+  }
+}
+
+/** For labels translated at module level: gives the Turkish one back while `inTurkish` runs. */
+export const asShown = (label: string) =>
+  current === "tr" ? (turkish.get(label)?.[0] ?? label) : label;
+
 /** `{name}` is replaced from `vars`; `vars.count` picks the plural form; `context` separates homonyms. */
 export function t(key: string, vars?: Record<string, string | number>, context?: string): string {
   const hit = catalog[context ? `${key}|${context}` : key];

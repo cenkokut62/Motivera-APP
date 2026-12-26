@@ -1,5 +1,6 @@
 // What a flow knows, by human name: the form's fields, what earlier steps collected, and what can still be
 // collected (doc §8.1). Names come from where a value is read; only a name the user typed is stored.
+import { asShown, msg, t } from "@motivera/ui/i18n";
 import { CONTRACT, EDUCATION, GENDER, MARITAL, STATUS, WORK_MODE } from "../employee-form";
 import {
   type ExprContext,
@@ -99,107 +100,107 @@ export function readFields(lookups: Lookups): Record<string, Record<string, Fiel
 // Mirrors private.flow_read_fields (database): the readable fields per source.
 export const READ_FIELDS: Record<string, Record<string, FieldInfo>> = {
   employee: {
-    contract_type: { label: "Sözleşme türü", kind: "choice", options: opts(CONTRACT) },
-    hire_date: { label: "İşe giriş tarihi", kind: "date" },
-    probation_end_date: { label: "Deneme süresi bitişi", kind: "date" },
-    contract_end_date: { label: "Sözleşme bitişi", kind: "date" },
-    group_seniority_date: { label: "Grup kıdem başlangıcı", kind: "date" },
-    department_id: { label: "Departman", kind: "choice", from: "departments" },
-    position_id: { label: "Pozisyon", kind: "choice", from: "positions" },
-    location_id: { label: "Lokasyon", kind: "choice", from: "locations" },
-    organization_id: { label: "Şirket / şube", kind: "choice", from: "organizations" },
-    work_mode: { label: "Çalışma şekli", kind: "choice", options: opts(WORK_MODE) },
+    contract_type: { label: msg("Sözleşme türü"), kind: "choice", options: opts(CONTRACT) },
+    hire_date: { label: msg("İşe giriş tarihi"), kind: "date" },
+    probation_end_date: { label: msg("Deneme süresi bitişi"), kind: "date" },
+    contract_end_date: { label: msg("Sözleşme bitişi"), kind: "date" },
+    group_seniority_date: { label: msg("Grup kıdem başlangıcı"), kind: "date" },
+    department_id: { label: msg("Departman"), kind: "choice", from: "departments" },
+    position_id: { label: msg("Pozisyon"), kind: "choice", from: "positions" },
+    location_id: { label: msg("Lokasyon"), kind: "choice", from: "locations" },
+    organization_id: { label: msg("Şirket / şube"), kind: "choice", from: "organizations" },
+    work_mode: { label: msg("Çalışma şekli"), kind: "choice", options: opts(WORK_MODE) },
     status: {
-      label: "Çalışma durumu",
+      label: msg("Çalışma durumu"),
       kind: "choice",
       options: Object.entries(STATUS).map(([k, s]) => [k, s.label]),
     },
-    manager_employee_id: { label: "Yöneticisi", kind: "choice", from: "people" },
-    deputy_employee_id: { label: "Vekili", kind: "choice", from: "people" },
-    first_name: { label: "Adı", kind: "text" },
-    last_name: { label: "Soyadı", kind: "text" },
-    employee_no: { label: "Sicil no", kind: "text" },
-    title: { label: "Unvan", kind: "text" },
-    education_level: { label: "Eğitim durumu", kind: "choice", options: opts(EDUCATION) },
-    birth_date: { label: "Doğum tarihi", kind: "date" },
-    gender: { label: "Cinsiyet", kind: "choice", options: opts(GENDER) },
-    marital_status: { label: "Medeni durum", kind: "choice", options: opts(MARITAL) },
-    children_count: { label: "Çocuk sayısı", kind: "number" },
-    nationality: { label: "Uyruk", kind: "text" },
-    city: { label: "İl", kind: "text" },
-    retired: { label: "Emekli", kind: "bool" },
-    leave_date: { label: "Ayrılış tarihi", kind: "date" },
-    licence_expiry_date: { label: "Ehliyet geçerlilik bitişi", kind: "date" },
-    osh_training_date: { label: "İSG eğitimi tarihi", kind: "date" },
-    leave_reason: { label: "SGK çıkış kodu", kind: "text", hidden: true },
-    team_id: { label: "Ekip", kind: "text", hidden: true },
-    salary_band_id: { label: "Ücret bandı", kind: "text", hidden: true },
-    cost_center_id: { label: "Masraf merkezi", kind: "text", hidden: true },
-    driving_licences: { label: "Ehliyet sınıfları", kind: "text", hidden: true },
+    manager_employee_id: { label: msg("Yöneticisi"), kind: "choice", from: "people" },
+    deputy_employee_id: { label: msg("Vekili"), kind: "choice", from: "people" },
+    first_name: { label: msg("Adı|first"), kind: "text" },
+    last_name: { label: msg("Soyadı"), kind: "text" },
+    employee_no: { label: msg("Sicil no"), kind: "text" },
+    title: { label: msg("Unvan"), kind: "text" },
+    education_level: { label: msg("Eğitim durumu"), kind: "choice", options: opts(EDUCATION) },
+    birth_date: { label: msg("Doğum tarihi"), kind: "date" },
+    gender: { label: msg("Cinsiyet"), kind: "choice", options: opts(GENDER) },
+    marital_status: { label: msg("Medeni durum"), kind: "choice", options: opts(MARITAL) },
+    children_count: { label: msg("Çocuk sayısı"), kind: "number" },
+    nationality: { label: msg("Uyruk"), kind: "text" },
+    city: { label: msg("İl"), kind: "text" },
+    retired: { label: msg("Emekli"), kind: "bool" },
+    leave_date: { label: msg("Ayrılış tarihi"), kind: "date" },
+    licence_expiry_date: { label: msg("Ehliyet geçerlilik bitişi"), kind: "date" },
+    osh_training_date: { label: msg("İSG eğitimi tarihi"), kind: "date" },
+    leave_reason: { label: msg("SGK çıkış kodu"), kind: "text", hidden: true },
+    team_id: { label: msg("Ekip"), kind: "text", hidden: true },
+    salary_band_id: { label: msg("Ücret bandı"), kind: "text", hidden: true },
+    cost_center_id: { label: msg("Masraf merkezi"), kind: "text", hidden: true },
+    driving_licences: { label: msg("Ehliyet sınıfları"), kind: "text", hidden: true },
   },
   salary: {
-    net: { label: "Net maaş", kind: "money" },
-    gross: { label: "Brüt maaş", kind: "money" },
-    currency: { label: "Maaşın para birimi", kind: "text", hidden: true },
-    pay_type: { label: "Ücret türü", kind: "text", hidden: true },
-    valid_from: { label: "Maaşın geçerlilik başlangıcı", kind: "date" },
+    net: { label: msg("Net maaş"), kind: "money" },
+    gross: { label: msg("Brüt maaş"), kind: "money" },
+    currency: { label: msg("Maaşın para birimi"), kind: "text", hidden: true },
+    pay_type: { label: msg("Ücret türü"), kind: "text", hidden: true },
+    valid_from: { label: msg("Maaşın geçerlilik başlangıcı"), kind: "date" },
   },
   discipline: {
-    count: { label: "Disiplin cezası sayısı", kind: "number" },
-    last_issued_on: { label: "Son disiplin cezasının tarihi", kind: "date" },
+    count: { label: msg("Disiplin cezası sayısı"), kind: "number" },
+    last_issued_on: { label: msg("Son disiplin cezasının tarihi"), kind: "date" },
   },
   runs: {
-    count: { label: "Bu türdeki talep sayısı", kind: "number" },
-    last_started_at: { label: "Bu türdeki son talebin tarihi", kind: "date", hidden: true },
+    count: { label: msg("Bu türdeki talep sayısı"), kind: "number" },
+    last_started_at: { label: msg("Bu türdeki son talebin tarihi"), kind: "date", hidden: true },
   },
   leave: {
-    balance: { label: "Kalan izin", kind: "number", unit: "gün" },
-    pending: { label: "Onay bekleyen izin", kind: "number", unit: "gün" },
-    days: { label: "İstenen iş günü", kind: "number", unit: "gün" },
-    single: { label: "Tek bir gün istendi", kind: "bool" },
-    overlap: { label: "Aynı tarihlerdeki başka talep sayısı", kind: "number" },
-    span: { label: "İstenen takvim günü", kind: "number", unit: "gün" },
-    hours: { label: "İstenen çalışma saati", kind: "number", unit: "saat" },
-    month_hours: { label: "Bu ay daha önce istenen saat", kind: "number", unit: "saat" },
+    balance: { label: msg("Kalan izin"), kind: "number", unit: "gün" }, // i18n-stored
+    pending: { label: msg("Onay bekleyen izin"), kind: "number", unit: "gün" }, // i18n-stored
+    days: { label: msg("İstenen iş günü"), kind: "number", unit: "gün" }, // i18n-stored
+    single: { label: msg("Tek bir gün istendi"), kind: "bool" },
+    overlap: { label: msg("Aynı tarihlerdeki başka talep sayısı"), kind: "number" },
+    span: { label: msg("İstenen takvim günü"), kind: "number", unit: "gün" }, // i18n-stored
+    hours: { label: msg("İstenen çalışma saati"), kind: "number", unit: "saat" },
+    month_hours: { label: msg("Bu ay daha önce istenen saat"), kind: "number", unit: "saat" },
   },
   advance: {
-    open: { label: "Kapanmamış avans sayısı", kind: "number" },
+    open: { label: msg("Kapanmamış avans sayısı"), kind: "number" },
   },
   expense: {
-    over: { label: "Bölümün masraf bütçesi aşıldı", kind: "bool" },
-    budget: { label: "Bölümün aylık masraf bütçesi", kind: "money" },
-    spent: { label: "Bölümün bu ay kullandığı masraf", kind: "money" },
+    over: { label: msg("Bölümün masraf bütçesi aşıldı"), kind: "bool" },
+    budget: { label: msg("Bölümün aylık masraf bütçesi"), kind: "money" },
+    spent: { label: msg("Bölümün bu ay kullandığı masraf"), kind: "money" },
   },
 };
 export const SOURCE_LABEL: Record<string, string> = {
-  employee: "Personel kartı",
-  salary: "Maaş",
-  discipline: "Disiplin kayıtları",
-  runs: "Önceki talepler",
-  leave: "İzin durumu",
-  expense: "Masraf bütçesi",
-  advance: "Açık avans",
-  custom: "Ek alanlar",
+  employee: t("Personel kartı"),
+  salary: t("Maaş"),
+  discipline: t("Disiplin kayıtları"),
+  runs: t("Önceki talepler"),
+  leave: t("İzin durumu"),
+  expense: t("Masraf bütçesi"),
+  advance: t("Açık avans"),
+  custom: t("Ek alanlar"),
 };
 /** What a reading step is called on the canvas. */
 export const SOURCE_TITLE: Record<string, string> = {
-  custom: "Ek alanlara bak",
-  employee: "Personel kartına bak",
-  salary: "Maaşa bak",
-  discipline: "Disiplin kayıtlarına bak",
-  runs: "Önceki taleplere bak",
-  leave: "İzin durumunu hesapla",
-  expense: "Masraf bütçesine bak",
-  advance: "Açık avansa bak",
+  custom: t("Ek alanlara bak"),
+  employee: t("Personel kartına bak"),
+  salary: t("Maaşa bak"),
+  discipline: t("Disiplin kayıtlarına bak"),
+  runs: t("Önceki taleplere bak"),
+  leave: t("İzin durumunu hesapla"),
+  expense: t("Masraf bütçesine bak"),
+  advance: t("Açık avansa bak"),
 };
-const FORM = "Talep formu";
-const COMPUTED = "Hesaplananlar";
+const FORM = t("Talep formu");
+const COMPUTED = t("Hesaplananlar");
 
 const EXPENSE_PARTS: Record<string, Omit<FlowValue, "ref" | "group">> = {
-  total: { label: "toplam tutar", kind: "money" },
-  over: { label: "limiti aşan fiş sayısı", kind: "number" },
-  first_date: { label: "en eski harcama tarihi", kind: "date" },
-  last_date: { label: "en yeni harcama tarihi", kind: "date" },
+  total: { label: msg("toplam tutar"), kind: "money" },
+  over: { label: msg("limiti aşan fiş sayısı"), kind: "number" },
+  first_date: { label: msg("en eski harcama tarihi"), kind: "date" },
+  last_date: { label: msg("en yeni harcama tarihi"), kind: "date" },
 };
 const FIELD_KIND: Record<string, ValueKind> = {
   number: "number",
@@ -213,18 +214,18 @@ const FIELD_KIND: Record<string, ValueKind> = {
 /** What the form gives, with a date range as its two ends. */
 /** Card details a flow may send or print. No pay, bank, identity or special data (doc §8.1). */
 const CARD_DATA: [string, string][] = [
-  ["ad_soyad", "Ad soyad"],
-  ["sicil_no", "Sicil no"],
-  ["unvan", "Unvan"],
-  ["pozisyon", "Pozisyon"],
-  ["departman", "Departman"],
-  ["yonetici", "Yönetici"],
-  ["is_eposta", "İş e-postası"],
-  ["ise_giris", "İşe giriş tarihi"],
-  ["calisma_sekli", "Çalışma şekli"],
-  ["sozlesme_bitis", "Sözleşme bitişi"],
-  ["deneme_bitis", "Deneme süresi bitişi"],
-  ["bugun", "Bugünün tarihi"],
+  ["ad_soyad", t("Ad soyad")],
+  ["sicil_no", t("Sicil no")],
+  ["unvan", t("Unvan")],
+  ["pozisyon", t("Pozisyon")],
+  ["departman", t("Departman")],
+  ["yonetici", t("Yönetici")],
+  ["is_eposta", t("İş e-postası")],
+  ["ise_giris", t("İşe giriş tarihi")],
+  ["calisma_sekli", t("Çalışma şekli")],
+  ["sozlesme_bitis", t("Sözleşme bitişi")],
+  ["deneme_bitis", t("Deneme süresi bitişi")],
+  ["bugun", t("Bugünün tarihi")],
 ];
 
 /** What the webhook and document steps can carry, mirroring private.flow_key_allowed. */
@@ -241,30 +242,40 @@ export function dataKeys(def: FlowDef): [string, string][] {
     ...CARD_DATA,
     ...((def.form as FormDef | undefined)?.fields ?? [])
       .filter((f) => !["file", "expense_lines", "person"].includes(f.type))
-      .map((f): [string, string] => [`form.${f.key}`, f.label || "Adsız alan"]),
+      .map((f): [string, string] => [`form.${f.key}`, f.label || t("Adsız alan")]),
     ...nodes
       .filter((n) => n.type === "ask")
       .flatMap((n) => (n.fields as AskField[] | undefined) ?? [])
       .filter((f) => !written.has(f.key))
-      .map((f): [string, string] => [`yanit.${f.key}`, f.label || "Adsız soru"]),
+      .map((f): [string, string] => [`yanit.${f.key}`, f.label || t("Adsız soru")]),
   ];
 }
 
 export function formValues(form: FormDef | undefined, lookups: Lookups = NO_LOOKUPS): FlowValue[] {
   return (form?.fields ?? []).flatMap((f): FlowValue[] => {
     const ref = `input.${f.key}`;
-    const label = f.label || "Adsız alan";
+    const label = f.label || t("Adsız alan");
     if (f.type === "expense_lines")
       return Object.entries(EXPENSE_PARTS).map(([k, p]) => ({
         ...p,
         ref: `${ref}.${k}`,
-        label: `${label}: ${p.label}`,
+        label: `${label}: ${t(p.label)}`,
         group: FORM,
       }));
     if (f.type === "date_range")
       return [
-        { ref: `${ref}.from`, label: `${label} (başlangıç)`, kind: "date", group: FORM },
-        { ref: `${ref}.to`, label: `${label} (bitiş)`, kind: "date", group: FORM },
+        {
+          ref: `${ref}.from`,
+          label: t("{field} (başlangıç)", { field: label }),
+          kind: "date",
+          group: FORM,
+        },
+        {
+          ref: `${ref}.to`,
+          label: t("{field} (bitiş)", { field: label }),
+          kind: "date",
+          group: FORM,
+        },
       ];
     return [
       {
@@ -283,29 +294,48 @@ export function formValues(form: FormDef | undefined, lookups: Lookups = NO_LOOK
   });
 }
 
+/** Our field names as shown; "word|context" keeps homonyms apart. */
+export function fieldLabel(marked: string) {
+  const [key, context] = marked.split("|");
+  return t(key!, undefined, context);
+}
+
 function fieldValue(source: string, field: string, lookups: Lookups): Omit<FlowValue, "ref"> {
   const f = readFields(lookups)[source]?.[field];
+  // The firm's own names are shown as typed; only ours are translated.
+  const own = source === "custom";
   return {
-    label: f?.label ?? "Bilinmeyen bilgi",
+    label: f ? (own ? f.label : fieldLabel(f.label)) : t("Bilinmeyen bilgi"),
     kind: f?.kind ?? "text",
     unit: f?.unit,
-    options: f?.from ? lookups[f.from].map((x) => [x.id, x.name]) : f?.options,
-    group: SOURCE_LABEL[source] ?? "Diğer",
+    options: f?.from
+      ? lookups[f.from].map((x) => [x.id, x.name])
+      : own
+        ? f?.options
+        : f?.options?.map(([k, v]) => [k, asShown(v)]),
+    group: SOURCE_LABEL[source] ?? t("Diğer"),
   };
 }
+
+/** "son 12 ay"; both lists of facts must word it alike, since equal labels mean the same fact. */
+const lastPeriod = (source: string, n: number) =>
+  source === "discipline" ? t("son {count} ay", { count: n }) : t("son {count} gün", { count: n });
+const withPeriod = (label: string, period: string) => t("{label} ({period})", { label, period });
 
 /** "son 12 ay": how far back a step looks, whether typed or taken from the policy. */
 function since(node: FlowNode, ctx: Pick<ExprContext, "rules" | "roles">): string {
   const v = node.source === "discipline" ? node.since_months : node.since_days;
   if (v === undefined || v === null) return "";
-  if (typeof v === "number") return `son ${v} ${node.source === "discipline" ? "ay" : "gün"}`;
+  if (typeof v === "number") return lastPeriod(String(node.source), v);
   const code = (v as { param?: string }).param;
   const r = code ? findRule(code, { values: [], ...ctx }) : undefined;
-  return r ? `son ${ruleValue(r, { values: [], ...ctx })}` : "yönetmelikteki süre";
+  return r
+    ? t("son {value}", { value: ruleValue(r, { values: [], ...ctx }) })
+    : t("yönetmelikteki süre");
 }
 const RUN_LABEL: Record<string, string> = {
-  approved: "Onaylanan önceki talep sayısı",
-  rejected: "Reddedilen önceki talep sayısı",
+  approved: msg("Onaylanan önceki talep sayısı"),
+  rejected: msg("Reddedilen önceki talep sayısı"),
 };
 
 /** Names of everything the flow already has, wherever it is collected. */
@@ -326,14 +356,13 @@ export function namesOf(def: FlowDef, rules: Rule[], lookups: Lookups = NO_LOOKU
     const period = since(n, { rules, roles });
     for (const [key, field] of Object.entries((n.fields as Record<string, string>) ?? {})) {
       const v = fieldValue(source, field, lookups);
-      const label =
-        source === "runs" && field === "count"
-          ? (RUN_LABEL[String(n.outcome)] ?? v.label)
-          : v.label;
+      const counted =
+        source === "runs" && field === "count" ? RUN_LABEL[String(n.outcome)] : undefined;
+      const label = counted ? t(counted) : v.label;
       add({
         ...v,
         ref: `${source === "salary" ? "secret" : "vars"}.${key}`,
-        label: period ? `${label} (${period})` : label,
+        label: period ? withPeriod(label, period) : label,
       });
     }
   }
@@ -342,21 +371,21 @@ export function namesOf(def: FlowDef, rules: Rule[], lookups: Lookups = NO_LOOKU
       for (const f of (n.fields as AskField[] | undefined) ?? [])
         add({
           ref: `vars.${f.key}`,
-          label: f.label || "Adsız soru",
+          label: f.label || t("Adsız soru"),
           kind: f.type,
-          group: "İstenen bilgiler",
+          group: t("İstenen bilgiler"),
         });
     if (n.type === "subflow")
       add({
         ref: "vars.sub_outcome",
-        label: "Çalıştırılan akışın sonucu",
+        label: t("Çalıştırılan akışın sonucu"),
         kind: "choice",
         options: [
-          ["approved", "Onaylandı"],
-          ["rejected", "Reddedildi"],
-          ["completed", "Tamamlandı"],
+          ["approved", t("Onaylandı")],
+          ["rejected", t("Reddedildi")],
+          ["completed", t("Tamamlandı")],
         ],
-        group: "Diğer",
+        group: t("Diğer"),
       });
   }
   const ctx = { values, rules, roles };
@@ -375,7 +404,12 @@ export function namesOf(def: FlowDef, rules: Rule[], lookups: Lookups = NO_LOOKU
           group: COMPUTED,
         });
     }
-  add({ ref: "vars.exception_reason", label: "İstisna gerekçesi", kind: "text", group: "Diğer" });
+  add({
+    ref: "vars.exception_reason",
+    label: t("İstisna gerekçesi"),
+    kind: "text",
+    group: t("Diğer"),
+  });
   return ctx;
 }
 const isRef = (x: unknown) => !!x && typeof x === "object" && ("var" in x || "param" in x);
@@ -448,12 +482,14 @@ export function facts(def: FlowDef, lookups: Lookups): FlowValue[] {
       if (f.hidden || field === "hours" || field === "month_hours") return [];
       const v = fieldValue(source, field, lookups);
       if (v.kind === "choice" && !v.options?.length) return [];
-      const unit = source === "discipline" ? "ay" : "gün";
       return PERIODS[source]
         ? PERIODS[source].map((n) => ({
             ...v,
             ref: `fact:${source}.${field}:${n}`,
-            label: `${source === "runs" ? RUN_LABEL.approved : v.label} (son ${n} ${unit})`,
+            label: withPeriod(
+              source === "runs" ? t(RUN_LABEL.approved!) : v.label,
+              lastPeriod(source, n),
+            ),
           }))
         : [{ ...v, ref: `fact:${source}.${field}` }];
     }),

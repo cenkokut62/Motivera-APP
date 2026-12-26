@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Button,
   Dialog,
@@ -29,29 +30,29 @@ import { Chips, Choose, LimitField, Num, type Option, Pick } from "./controls";
 import { type ExprContext, describe, refsIn, renameOption } from "./expr";
 import { type FlowDef, omit } from "./flow-model";
 import { titlesOf } from "./flow-text";
-import { type Lookups, READ_FIELDS } from "./flow-values";
-import { type FormDef, type FormFieldDef, slug, uniqueKey } from "./form-model";
+import { type Lookups, READ_FIELDS, fieldLabel } from "./flow-values";
+import { type FormDef, type FormFieldDef, newField, nextOption } from "./form-model";
 import { FIELD_ICON } from "./step-icons";
 
 type FieldType = FormFieldDef["type"];
-/** Name, what it is for, and the label a new field starts with. */
-const TYPES: Record<FieldType, [name: string, hint: string, label: string]> = {
-  text: ["Yazı", "Açıklama, gerekçe", "Açıklama"],
-  money: ["Tutar", "TL olarak para", "Tutar"],
-  number: ["Sayı", "Adet, taksit", "Sayı"],
-  date: ["Tarih", "Tek bir gün", "Tarih"],
-  date_range: ["Tarih aralığı", "Başlangıç ve bitiş", "Tarihler"],
-  list: ["Seçenekler", "Listeden biri seçilir", "Tür"],
-  person: ["Kişi", "Çalışanlardan biri", "Kişi"],
-  file: ["Dosya", "PDF ya da fotoğraf", "Belge"],
-  expense_lines: ["Masraflar", "Tür, tutar ve fiş", "Masraflar"],
-  consent: ["Onay kutusu", "Okudum, onaylıyorum", "Okudum, onaylıyorum"],
+/** Name and what it is for. */
+const TYPES: Record<FieldType, [name: string, hint: string]> = {
+  text: [t("Yazı"), t("Açıklama, gerekçe")],
+  money: [t("Tutar"), "TL olarak para"],
+  number: [t("Sayı"), t("Adet, taksit")],
+  date: [t("Tarih"), t("Tek bir gün")],
+  date_range: [t("Tarih aralığı"), t("Başlangıç ve bitiş")],
+  list: [t("Seçenekler"), t("Listeden biri seçilir")],
+  person: [t("Kişi"), t("Çalışanlardan biri")],
+  file: [t("Dosya"), t("PDF ya da fotoğraf")],
+  expense_lines: [t("Masraflar"), t("Tür, tutar ve fiş")],
+  consent: [t("Onay kutusu", undefined, "field"), t("Okudum, onaylıyorum")],
 };
 const CURRENCIES: Option[] = [
-  ["TRY", "Türk lirası"],
-  ["USD", "ABD doları"],
-  ["EUR", "Euro"],
-  ["GBP", "Sterlin"],
+  ["TRY", t("Türk lirası")],
+  ["USD", t("ABD doları")],
+  ["EUR", t("Euro")],
+  ["GBP", t("Sterlin")],
 ];
 
 const refOf = (key: string) => `input.${key}`;
@@ -61,9 +62,9 @@ const reads = (x: unknown, key: string) =>
 /** Where a field is used, so removing it never breaks a rule silently. */
 function usedBy(def: FlowDef, form: FormDef, key: string, titles: Record<string, string>) {
   const step = Object.keys(def.nodes).find((id) => reads(def.nodes[id], key));
-  if (step) return `"${titles[step]}" adımı`;
+  if (step) return t('"{name}" adımı', { name: titles[step] ?? "" });
   const field = form.fields.find((f) => f.key !== key && reads(omit(f, "key"), key));
-  return field ? `"${field.label}" alanı` : null;
+  return field ? t('"{name}" alanı', { name: field.label }) : null;
 }
 const optionUsed = (def: FlowDef, key: string, option: string) =>
   JSON.stringify(renameOption(def, refOf(key), option, "\u0000")) !== JSON.stringify(def);
@@ -101,17 +102,12 @@ export function FormDialog({
     set({ fields: fields.map((x) => (x.key === key ? f : x)) });
 
   function add(type: FieldType) {
-    const label = TYPES[type][2];
-    const key = uniqueKey(
-      slug(label),
-      fields.map((f) => f.key),
+    const f = newField(
+      type,
+      fields.map((x) => x.key),
     );
-    const f: FormFieldDef = { key, label, type, required: type !== "text" };
-    if (type === "list") f.options = ["Birinci seçenek", "İkinci seçenek"];
-    if (type === "expense_lines")
-      Object.assign(f, { options: ["Yemek", "Ulaşım", "Konaklama"], currencies: ["TRY"] });
     set({ fields: [...fields, f] });
-    setOpen(key);
+    setOpen(f.key);
     setAdding(false);
   }
   function move(i: number, by: number) {
@@ -122,17 +118,17 @@ export function FormDialog({
 
   const palette = (
     <ul className="grid gap-2 sm:grid-cols-2">
-      {(Object.keys(TYPES) as FieldType[]).map((t) => (
-        <li key={t}>
+      {(Object.keys(TYPES) as FieldType[]).map((kind) => (
+        <li key={kind}>
           <button
             type="button"
-            onClick={() => add(t)}
+            onClick={() => add(kind)}
             className="flex w-full items-center gap-3 rounded-card border border-border bg-background p-2.5 text-left hover:border-border-strong/60 hover:bg-surface-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            <IconTile icon={FIELD_ICON[t]} />
+            <IconTile icon={FIELD_ICON[kind]} />
             <span className="flex min-w-0 flex-col">
-              <span className="text-sm font-medium">{TYPES[t][0]}</span>
-              <span className="text-[0.8125rem] text-foreground-muted">{TYPES[t][1]}</span>
+              <span className="text-sm font-medium">{TYPES[kind][0]}</span>
+              <span className="text-[0.8125rem] text-foreground-muted">{TYPES[kind][1]}</span>
             </span>
           </button>
         </li>
@@ -145,17 +141,17 @@ export function FormDialog({
       <DialogContent
         icon={ClipboardList}
         className="sm:max-w-5xl"
-        title="Talep formu"
-        description="Çalışanın talep açarken dolduracağı alanlar."
-        footer={<Button onClick={onClose}>Tamam</Button>}
+        title={t("Talep formu")}
+        description={t("Çalışanın talep açarken dolduracağı alanlar.")}
+        footer={<Button onClick={onClose}>{t("Tamam")}</Button>}
       >
         <Tabs defaultValue="fields">
           <TabsList>
             <TabsTrigger value="fields" icon={<ClipboardList />}>
-              Alanlar
+              {t("Alanlar")}
             </TabsTrigger>
             <TabsTrigger value="limits" icon={<ShieldCheck />}>
-              Gönderim sınırları
+              {t("Gönderim sınırları")}
             </TabsTrigger>
           </TabsList>
           <TabsContent value="fields">
@@ -164,9 +160,9 @@ export function FormDialog({
                 {fields.length === 0 && (
                   <div className="flex flex-col items-center gap-1 py-2 text-center">
                     <Illustration name="form" className="w-48" />
-                    <p className="font-medium">Çalışandan ne isteyeceksiniz?</p>
+                    <p className="font-medium">{t("Çalışandan ne isteyeceksiniz?")}</p>
                     <p className="text-sm text-foreground-muted">
-                      İlk alanı seçin. Form boşken bu akıştan talep açılamaz.
+                      {t("İlk alanı seçin. Form boşken bu akıştan talep açılamaz.")}
                     </p>
                   </div>
                 )}
@@ -194,12 +190,12 @@ export function FormDialog({
                             <IconTile icon={FIELD_ICON[f.type]} />
                             <span className="flex min-w-0 flex-col">
                               <span className="truncate text-sm font-medium">
-                                {f.label || "Adsız alan"}
+                                {f.label || t("Adsız alan")}
                               </span>
                               <span className="truncate text-[0.8125rem] text-foreground-muted">
                                 {TYPES[f.type][0]}
-                                {f.required ? ", zorunlu" : ""}
-                                {f.show_if !== undefined ? ", duruma bağlı" : ""}
+                                {f.required ? t(", zorunlu") : ""}
+                                {f.show_if !== undefined ? t(", duruma bağlı") : ""}
                               </span>
                             </span>
                           </button>
@@ -208,7 +204,7 @@ export function FormDialog({
                             variant="ghost"
                             size="icon-sm"
                             disabled={i === 0}
-                            aria-label={`${f.label}: yukarı taşı`}
+                            aria-label={t("{field}: yukarı taşı", { field: f.label })}
                             onClick={() => move(i, -1)}
                           >
                             <ArrowUp />
@@ -218,7 +214,7 @@ export function FormDialog({
                             variant="ghost"
                             size="icon-sm"
                             disabled={i === fields.length - 1}
-                            aria-label={`${f.label}: aşağı taşı`}
+                            aria-label={t("{field}: aşağı taşı", { field: f.label })}
                             onClick={() => move(i, 1)}
                           >
                             <ArrowDown />
@@ -250,7 +246,10 @@ export function FormDialog({
                             />
                             {used && (
                               <p className="text-[0.8125rem] text-foreground-muted">
-                                Bu alanı {used} kullanıyor; önce oradan çıkarırsanız silebilirsiniz.
+                                {t(
+                                  "Bu alanı {by} kullanıyor; önce oradan çıkarırsanız silebilirsiniz.",
+                                  { by: used },
+                                )}
                               </p>
                             )}
                           </div>
@@ -270,15 +269,15 @@ export function FormDialog({
                       onClick={() => setAdding(true)}
                     >
                       <Plus />
-                      Alan ekle
+                      {t("Alan ekle")}
                     </Button>
                   ))}
               </fieldset>
               <section
-                aria-label="Çalışan böyle görür"
+                aria-label={t("Çalışan böyle görür")}
                 className="flex flex-col gap-4 rounded-card bg-surface-muted p-4 lg:sticky lg:top-0"
               >
-                <h3 className="text-sm font-semibold">Çalışan böyle görür</h3>
+                <h3 className="text-sm font-semibold">{t("Çalışan böyle görür")}</h3>
                 <div className="flex flex-col gap-4 rounded-card border border-border bg-background p-4">
                   {fields.length ? (
                     <RequestFields
@@ -289,7 +288,7 @@ export function FormDialog({
                     />
                   ) : (
                     <p className="text-sm text-foreground-muted">
-                      Eklediğiniz alanlar burada görünür.
+                      {t("Eklediğiniz alanlar burada görünür.")}
                     </p>
                   )}
                 </div>
@@ -318,16 +317,16 @@ function Limits({
   return (
     <fieldset disabled={disabled} className="flex max-w-xl flex-col gap-5">
       <Num
-        label="Aynı talep yeniden gönderilmeden önce kaç dakika geçsin"
-        hint="Yanlışlıkla iki kez göndermeyi önler. Boşsa 10 dakika; 0 yazarsanız beklenmez."
+        label={t("Aynı talep yeniden gönderilmeden önce kaç dakika geçsin")}
+        hint={t("Yanlışlıkla iki kez göndermeyi önler. Boşsa 10 dakika; 0 yazarsanız beklenmez.")}
         min={0}
         max={1440}
         value={form.duplicate_minutes}
         onChange={(v) => set({ duplicate_minutes: v })}
       />
       <Num
-        label="Bir kişi bir saatte en çok kaç talep açabilsin"
-        hint="Boşsa 10."
+        label={t("Bir kişi bir saatte en çok kaç talep açabilsin")}
+        hint={t("Boşsa 10.")}
         min={1}
         max={100}
         value={form.limit_per_hour}
@@ -340,19 +339,19 @@ function Limits({
             set({ reject_cooldown: on ? { count: 3, hours: 24 } : undefined })
           }
         />
-        Üst üste reddedilen kişi bir süre beklesin
+        {t("Üst üste reddedilen kişi bir süre beklesin")}
       </label>
       {cool && (
         <div className="grid grid-cols-2 gap-3">
           <Num
-            label="Kaç ret"
+            label={t("Kaç ret")}
             min={1}
             max={20}
             value={cool.count}
             onChange={(v) => set({ reject_cooldown: { ...cool, count: v ?? 1 } })}
           />
           <Num
-            label="Kaç saat içinde"
+            label={t("Kaç saat içinde")}
             min={1}
             max={720}
             value={cool.hours}
@@ -417,7 +416,7 @@ function FieldSettings({
   }
   return (
     <>
-      <Field label="Alanın adı">
+      <Field label={t("Alanın adı")}>
         {(p) => (
           <Input
             {...p}
@@ -432,7 +431,7 @@ function FieldSettings({
       {(f.type === "list" || f.type === "expense_lines") && (
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium">
-            {f.type === "list" ? "Seçenekler" : "Masraf türleri"}
+            {f.type === "list" ? t("Seçenekler") : t("Masraf türleri")}
           </span>
           <ul className="flex flex-col gap-2">
             {options.map((o, i) => (
@@ -447,8 +446,8 @@ function FieldSettings({
                 {f.type === "expense_lines" && (
                   <div className="ml-3 border-l border-border pl-3">
                     <LimitField
-                      label="Bir fişte en çok"
-                      none="Sınır yok"
+                      label={t("Bir fişte en çok")}
+                      none={t("Sınır yok")}
                       unit="TL"
                       ctx={names}
                       value={f.limits?.[o]}
@@ -469,25 +468,25 @@ function FieldSettings({
             size="sm"
             className="self-start"
             disabled={options.length >= 50}
-            onClick={() => onChange({ ...f, options: [...options, freeOption(options)] })}
+            onClick={() => onChange({ ...f, options: [...options, nextOption(options)] })}
           >
             <Plus />
-            Seçenek ekle
+            {t("Seçenek ekle")}
           </Button>
         </div>
       )}
       {f.type === "expense_lines" && (
         <>
           <div className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium">Para birimleri</span>
+            <span className="text-sm font-medium">{t("Para birimleri")}</span>
             <Chips
-              label="Para birimleri"
+              label={t("Para birimleri")}
               options={CURRENCIES}
               value={f.currencies ?? ["TRY"]}
               onChange={(v) => onChange({ ...f, currencies: v.length ? v : ["TRY"] })}
             />
             <span className="text-[0.8125rem] text-foreground-muted">
-              Döviz tutarları Merkez Bankası kuruyla TL&apos;ye çevrilir.
+              {t("Döviz tutarları Merkez Bankası kuruyla TL'ye çevrilir.")}
             </span>
           </div>
           <label className="flex items-center gap-2.5 text-sm">
@@ -497,7 +496,7 @@ function FieldSettings({
                 onChange(withKey(f, "receipt_required", c ? undefined : false))
               }
             />
-            Her harcamada fiş istensin
+            {t("Her harcamada fiş istensin")}
           </label>
         </>
       )}
@@ -506,14 +505,22 @@ function FieldSettings({
           checked={f.required === true}
           onCheckedChange={(required) => onChange({ ...f, required })}
         />
-        Doldurulması zorunlu
+        {t("Doldurulması zorunlu")}
       </label>
       {ranged &&
         (["min", "max"] as const).map((k) => (
           <LimitField
             key={k}
-            label={dated ? (k === "min" ? "En erken" : "En geç") : k === "min" ? "En az" : "En çok"}
-            none="Sınır yok"
+            label={
+              dated
+                ? k === "min"
+                  ? t("En erken")
+                  : t("En geç")
+                : k === "min"
+                  ? t("En az")
+                  : t("En çok")
+            }
+            none={t("Sınır yok")}
             unit={unit}
             date={dated}
             ctx={names}
@@ -523,9 +530,12 @@ function FieldSettings({
         ))}
       {prefill.length > 0 && (
         <Pick
-          label="Personel kartından hazır gelsin"
+          label={t("Personel kartından hazır gelsin")}
           value={f.prefill ?? "none"}
-          options={[["none", "Boş gelsin"], ...prefill.map(([k, i]): Option => [k, i.label])]}
+          options={[
+            ["none", t("Boş gelsin")],
+            ...prefill.map(([k, i]): Option => [k, fieldLabel(i.label)]),
+          ]}
           onChange={(v) => onChange(withKey(f, "prefill", v === "none" ? undefined : v))}
         />
       )}
@@ -537,12 +547,6 @@ function FieldSettings({
       />
     </>
   );
-}
-
-function freeOption(options: string[]): string {
-  let i = options.length + 1;
-  while (options.includes(`Seçenek ${i}`)) i++;
-  return `Seçenek ${i}`;
 }
 
 /** Renamed when the box is left: half-typed text could match another option and mix up the rules. */
@@ -566,7 +570,7 @@ function OptionRow({
     <div className="flex flex-col gap-1">
       <div className="flex items-center gap-1.5">
         <Input
-          aria-label="Seçenek"
+          aria-label={t("Seçenek")}
           aria-invalid={clash}
           maxLength={100}
           value={draft ?? value}
@@ -582,14 +586,14 @@ function OptionRow({
           variant="ghost"
           size="icon-sm"
           disabled={locked}
-          title={locked ? "Bir şart bu seçeneği kullanıyor ya da tek seçenek bu" : undefined}
-          aria-label={`${value} seçeneğini sil`}
+          title={locked ? t("Bir şart bu seçeneği kullanıyor ya da tek seçenek bu") : undefined}
+          aria-label={t("{name} seçeneğini sil", { name: value })}
           onClick={onRemove}
         >
           <X />
         </Button>
       </div>
-      {clash && <p className="text-[0.8125rem] text-danger">Bu seçenek zaten var.</p>}
+      {clash && <p className="text-[0.8125rem] text-danger">{t("Bu seçenek zaten var.")}</p>}
     </div>
   );
 }
@@ -625,36 +629,36 @@ function ShowIf({
           checked={e !== undefined}
           onCheckedChange={(on) => onChange(on ? first(askable[0]!) : undefined)}
         />
-        Yalnızca belirli bir durumda görünsün
+        {t("Yalnızca belirli bir durumda görünsün")}
       </label>
       {e !== undefined && !plain && <p className="text-sm">{describe(e, names)}</p>}
       {plain && (
         <div className="grid gap-2 sm:grid-cols-3">
           <Choose
-            label="Hangi alan"
+            label={t("Hangi alan")}
             value={source.key}
             options={askable.map((x): Option => [x.key, x.label])}
             onChange={(k) => onChange(first(askable.find((x) => x.key === k)!))}
           />
           <Choose
-            label="Durum"
+            label={t("Durum", undefined, "case")}
             value={e.op!}
             options={
               source.type === "consent"
                 ? [
-                    ["eq", "işaretliyse"],
-                    ["ne", "işaretli değilse"],
+                    ["eq", t("işaretliyse")],
+                    ["ne", t("işaretli değilse")],
                   ]
                 : [
-                    ["eq", "şu ise"],
-                    ["ne", "şu değilse"],
+                    ["eq", t("şu ise")],
+                    ["ne", t("şu değilse")],
                   ]
             }
             onChange={(op) => onChange({ ...e, op })}
           />
           {source.type === "list" && (
             <Choose
-              label="Seçenek"
+              label={t("Seçenek")}
               value={String(e.args![1])}
               options={source.options!.map((o): Option => [o, o])}
               onChange={(v) => onChange({ ...e, args: [e.args![0], v] })}

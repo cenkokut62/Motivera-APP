@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Button,
   Input,
@@ -41,9 +42,9 @@ export interface EditorContext {
 }
 const BLANK: Cond = { a: null, op: "eq" };
 const CALC: Option[] = [
-  ["calc:days", "İki tarih arasındaki gün"],
-  ["calc:ratio", "Bir tutarın diğerine oranı (%)"],
-  ["calc:math", "Topla, çıkar, çarp, böl"],
+  ["calc:days", t("İki tarih arasındaki gün")],
+  ["calc:ratio", t("Bir tutarın diğerine oranı (%)")],
+  ["calc:math", t("Topla, çıkar, çarp, böl")],
 ];
 
 const refAtom = (ref: string): Atom => ({ kind: "ref", ref });
@@ -94,14 +95,15 @@ export function ValuePicker({
     for (const v of picks) {
       if (!kinds || kinds.includes(v.kind)) add(v.group, [v.ref, v.label]);
       if (calc && v.kind === "date") {
-        add(v.group, [`since:${v.ref}`, `${v.label} üzerinden geçen gün`]);
-        add(v.group, [`until:${v.ref}`, `${v.label} için kalan gün`]);
+        add(v.group, [`since:${v.ref}`, t("{field} üzerinden geçen gün", { field: v.label })]);
+        add(v.group, [`until:${v.ref}`, t("{field} için kalan gün", { field: v.label })]);
       }
     }
     if (calc) {
       for (const r of ctx.rules)
-        if (r.type === "boolean") add("Yönetmelik", [`rule:${r.code}`, `"${r.label}" kuralı`]);
-      for (const o of CALC) add("İki bilgiyle hesapla", o);
+        if (r.type === "boolean")
+          add(t("Yönetmelik"), [`rule:${r.code}`, t('"{rule}" kuralı', { rule: r.label })]);
+      for (const o of CALC) add(t("İki bilgiyle hesapla"), o);
     }
     return g;
   }, [picks, ctx.rules, kinds, calc]);
@@ -110,7 +112,7 @@ export function ValuePicker({
   return (
     <Select value={id} onValueChange={(v) => v !== id && onChange(calcFrom(v))}>
       <SelectTrigger aria-label={label} className="w-full min-w-0">
-        <SelectValue placeholder="Neye bakılsın?" />
+        <SelectValue placeholder={t("Neye bakılsın?")} />
       </SelectTrigger>
       <SelectContent className="max-h-80">
         {value && id !== "" && !listed && <SelectItem value={id}>{sayCalc(value, ctx)}</SelectItem>}
@@ -132,10 +134,10 @@ export function ValuePicker({
 }
 
 const SOURCES: Record<string, string> = {
-  fixed: "Ben yazayım",
-  rule: "Yönetmelikten",
-  ref: "Başka bilgi",
-  day: "Belirli tarih",
+  fixed: t("Ben yazayım"),
+  rule: t("Yönetmelikten"),
+  ref: t("Başka bilgi"),
+  day: t("Belirli tarih"),
 };
 
 /** The other side: typed, taken from a policy rule, or another value of the flow. */
@@ -200,7 +202,7 @@ export function AtomInput({
           value={mode}
           options={modes.map((m): Option => [
             m,
-            m === "fixed" && kind === "date" ? "Bugün" : SOURCES[m]!,
+            m === "fixed" && kind === "date" ? t("Bugün") : SOURCES[m]!,
           ])}
           onChange={(m) =>
             onChange(
@@ -224,17 +226,17 @@ export function AtomInput({
             size="sm"
             onClick={() => onChange(startAtom(kind, many))}
           >
-            Değiştir
+            {t("Değiştir")}
           </Button>
         </div>
       )}
       {mode === "rule" && (
         <>
           <Choose
-            label={`${label}: yönetmelik kuralı`}
+            label={t("{field}: yönetmelik kuralı", { field: label })}
             value={(value as { code: string }).code}
             options={ruleChoices(rules, ctx)}
-            placeholder="Yönetmelik kuralı seçin"
+            placeholder={t("Yönetmelik kuralı seçin")}
             onChange={(code) => onChange({ kind: "param", code })}
           />
           {rule && <RuleNote rule={rule} ctx={ctx} />}
@@ -296,7 +298,7 @@ export function AtomInput({
             />
             {number && (kind === "money" || of?.unit) && (
               <span className="text-sm text-foreground-muted">
-                {kind === "money" ? "TL" : of!.unit}
+                {kind === "money" ? "TL" : t(of!.unit!, undefined, "unit") /* i18n-stored */}
               </span>
             )}
           </div>
@@ -313,13 +315,13 @@ function startAtom(kind: ValueKind, many?: boolean): Atom {
     : { kind: "text", v: "" };
 }
 
-const DAYS: FlowValue = { ref: "", label: "", kind: "number", unit: "gün", group: "" };
+const DAYS: FlowValue = { ref: "", label: "", kind: "number", unit: "gün", group: "" }; // i18n-stored
 const PERCENT: FlowValue = { ref: "", label: "", kind: "number", unit: "%", group: "" };
 const MATH: Option[] = [
-  ["add", "artı"],
-  ["sub", "eksi"],
-  ["mul", "çarpı"],
-  ["div", "bölü"],
+  ["add", t("artı")],
+  ["sub", t("eksi")],
+  ["mul", t("çarpı")],
+  ["div", t("bölü")],
 ];
 
 /** The two sides of a calculation, shown only when one was chosen. */
@@ -350,11 +352,15 @@ export function CalcFields({
     <div className="flex flex-col gap-3 rounded-control bg-surface-muted/60 p-3">
       {side(
         "a",
-        value.kind === "days" ? "İlk tarih" : value.kind === "ratio" ? "Bu tutar" : "İlk değer",
+        value.kind === "days"
+          ? t("İlk tarih")
+          : value.kind === "ratio"
+            ? t("Bu tutar")
+            : t("İlk değer"),
       )}
       {value.kind === "math" && (
         <Choose
-          label="İşlem"
+          label={t("İşlem")}
           value={value.op}
           options={MATH}
           className="w-32"
@@ -364,10 +370,10 @@ export function CalcFields({
       {side(
         "b",
         value.kind === "days"
-          ? "Son tarih"
+          ? t("Son tarih")
           : value.kind === "ratio"
-            ? "Şu tutarın yüzde kaçı"
-            : "İkinci değer",
+            ? t("Şu tutarın yüzde kaçı")
+            : t("İkinci değer"),
       )}
     </div>
   );
@@ -431,7 +437,7 @@ function CondRow({
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label={`${label}: kaldır`}
+            aria-label={t("{field}: kaldır", { field: label })}
             onClick={onRemove}
           >
             <X />
@@ -442,10 +448,15 @@ function CondRow({
         <>
           <CalcFields value={value.a} env={env} onChange={(a) => onChange({ ...value, a })} />
           <div className="grid items-start gap-2 sm:grid-cols-[13rem_minmax(0,1fr)]">
-            <Choose label={`${label}: karşılaştırma`} value={op} options={ops} onChange={pickOp} />
+            <Choose
+              label={t("{field}: karşılaştırma", { field: label })}
+              value={op}
+              options={ops}
+              onChange={pickOp}
+            />
             {!UNARY.includes(op) && (
               <AtomInput
-                label={`${label}: değer`}
+                label={t("{field}: değer", { field: label })}
                 value={value.b}
                 env={env}
                 kind={kind}
@@ -476,11 +487,11 @@ export function ConditionEditor({
     <div className="flex flex-col gap-3">
       {items.length > 1 && (
         <Segment
-          label="Birden fazla şart"
+          label={t("Birden fazla şart")}
           value={value.join}
           options={[
-            ["and", "Hepsi sağlanmalı"],
-            ["or", "Biri yeterli"],
+            ["and", t("Hepsi sağlanmalı")],
+            ["or", t("Biri yeterli")],
           ]}
           onChange={(j) => onChange({ ...value, join: j as "and" | "or" })}
         />
@@ -488,7 +499,7 @@ export function ConditionEditor({
       {items.map((c, i) => (
         <CondRow
           key={i}
-          label={`${i + 1}. şart`}
+          label={t("{n}. şart", { n: i + 1 })}
           value={c}
           env={env}
           onChange={(x) => onChange({ ...value, items: items.map((y, j) => (j === i ? x : y)) })}
@@ -507,25 +518,25 @@ export function ConditionEditor({
         onClick={() => onChange({ ...value, items: [...items, BLANK] })}
       >
         <Plus />
-        Bir şart daha
+        {t("Bir şart daha")}
       </Button>
       <label className="flex items-center gap-2.5 text-sm">
         <Switch
           checked={only !== null}
           onCheckedChange={(on) => onChange({ ...value, only: on ? BLANK : null })}
         />
-        Yalnızca belirli bir durumda uygulansın
+        {t("Yalnızca belirli bir durumda uygulansın")}
       </label>
       {only && (
         <CondRow
-          label="Hangi durumda"
+          label={t("Hangi durumda")}
           value={only}
           env={env}
           onChange={(x) => onChange({ ...value, only: x })}
         />
       )}
       <p aria-live="polite" className="rounded-control bg-surface-muted px-3.5 py-2.5 text-sm">
-        {items.some((c) => c.a) ? sayCondition(value, env.ctx) : "Neye bakılacağını seçin."}
+        {items.some((c) => c.a) ? sayCondition(value, env.ctx) : t("Neye bakılacağını seçin.")}
       </p>
     </div>
   );

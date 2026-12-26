@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { Alert, Badge, Button, Dialog, DialogContent, IconTile, Switch } from "@motivera/ui";
 import { Eye } from "@motivera/ui/icons";
 import { useState } from "react";
@@ -20,24 +21,24 @@ interface Result {
 }
 
 const STATUS: Record<string, string> = {
-  failed: "Akış durdu",
-  waiting: "Bekliyor",
-  running: "Sürüyor",
-  cancelled: "İptal edildi",
+  failed: t("Akış durdu"),
+  waiting: t("Bekliyor"),
+  running: t("Sürüyor"),
+  cancelled: t("İptal edildi"),
 };
 /** What the sent messages are about, by the template the engine uses. */
 const MESSAGE: Record<string, string> = {
-  approval_requested: "onay isteği",
-  approval_reminder: "onay hatırlatması",
-  task_assigned: "yeni görev",
-  flow_webhook: "bilgi gönderimi (denemede gönderilmez)",
-  flow_document: "belge (denemede üretilmez)",
-  flow_failed: "akış durdu uyarısı",
+  approval_requested: t("onay isteği"),
+  approval_reminder: t("onay hatırlatması"),
+  task_assigned: t("yeni görev"),
+  flow_webhook: t("bilgi gönderimi (denemede gönderilmez)"),
+  flow_document: t("belge (denemede üretilmez)"),
+  flow_failed: t("akış durdu uyarısı"),
   approval_decided: "talebin sonucu",
   rules_rejected: "talebin sonucu",
   request_completed: "talebin sonucu",
   exception_offered: "istisna teklifi",
-  flow_message: "sizin yazdığınız mesaj",
+  flow_message: t("sizin yazdığınız mesaj"),
 };
 
 /** Dry run of the open draft with a sample person and form values (doc §8.4). Nothing is saved or sent. */
@@ -86,7 +87,9 @@ export function TestDialog({
       [
         ...(res?.messages ?? []).filter((m) => m.channel !== "push"),
         ...(res?.notifications ?? []).map((template) => ({ channel: "app", template })),
-      ].map((m) => `${CHANNEL[m.channel] ?? "Mesaj"}: ${MESSAGE[m.template] ?? "bilgilendirme"}`),
+      ].map(
+        (m) => `${CHANNEL[m.channel] ?? t("Mesaj")}: ${MESSAGE[m.template] ?? t("bilgilendirme")}`,
+      ),
     ),
   ];
   return (
@@ -94,22 +97,24 @@ export function TestDialog({
       <DialogContent
         icon={Eye}
         className="sm:max-w-xl"
-        title="Akışı dene"
-        description="Seçtiğiniz kişi talep açmış gibi çalışır. Gerçek talep, bildirim ya da mesaj oluşmaz."
+        title={t("Akışı dene")}
+        description={t(
+          "Seçtiğiniz kişi talep açmış gibi çalışır. Gerçek talep, bildirim ya da mesaj oluşmaz.",
+        )}
         footer={
           <>
             <Button variant="secondary" onClick={onClose}>
-              Kapat
+              {t("Kapat", undefined, "close")}
             </Button>
             <Button onClick={() => void run()} disabled={busy || !who}>
-              {busy ? "Deneniyor…" : "Dene"}
+              {busy ? t("Deneniyor…") : t("Dene")}
             </Button>
           </>
         }
       >
         <div className="flex flex-col gap-4">
           <Pick
-            label="Talep eden kişi"
+            label={t("Talep eden kişi")}
             value={who}
             options={people.map((p): [string, string] => [p.id, p.name])}
             onChange={setWho}
@@ -117,7 +122,7 @@ export function TestDialog({
           <RequestFields fields={fields} values={values} onChange={setValues} />
           {deciders.length > 0 && (
             <fieldset className="flex flex-col gap-2.5">
-              <legend className="mb-2 text-sm font-medium">Kararlar</legend>
+              <legend className="mb-2 text-sm font-medium">{t("Kararlar")}</legend>
               {deciders.map(([id, n]) => (
                 <label key={id} className="flex items-center gap-2.5 text-sm">
                   <Switch
@@ -125,28 +130,28 @@ export function TestDialog({
                     onCheckedChange={(c) => setDec({ ...dec, [id]: c })}
                   />
                   {n.type === "approval"
-                    ? `${titles[id]}: onaylansın`
-                    : `${titles[id]}: şart sağlanmazsa istisna istensin`}
+                    ? t("{step}: onaylansın", { step: titles[id] ?? "" })
+                    : t("{step}: şart sağlanmazsa istisna istensin", { step: titles[id] ?? "" })}
                 </label>
               ))}
             </fieldset>
           )}
           {res?.error && (
-            <Alert tone="danger" title="Denenemedi">
+            <Alert tone="danger" title={t("Denenemedi")}>
               {humanize(res.error, titles, form)}
             </Alert>
           )}
           {res && !res.error && (
             <section
-              aria-label="Sonuç"
+              aria-label={t("Sonuç")}
               className="flex flex-col gap-3 rounded-card border border-border p-4 text-sm"
             >
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-semibold">Talebin izlediği yol</h3>
+                <h3 className="font-semibold">{t("Talebin izlediği yol")}</h3>
                 <Badge
                   tone={res.outcome === "rejected" ? "danger" : res.outcome ? "success" : "warning"}
                 >
-                  {OUTCOME[res.outcome ?? ""] ?? STATUS[res.status ?? ""] ?? "Tamamlanmadı"}
+                  {OUTCOME[res.outcome ?? ""] ?? STATUS[res.status ?? ""] ?? t("Tamamlanmadı")}
                 </Badge>
               </div>
               <ol className="flex flex-col gap-2">
@@ -155,14 +160,14 @@ export function TestDialog({
                   return (
                     <li key={i} className="flex items-center gap-2.5">
                       {n && <IconTile icon={stepIcon(n)} />}
-                      {titles[s.node] ?? "Adım"}
+                      {titles[s.node] ?? t("Adım")}
                     </li>
                   );
                 })}
               </ol>
               {messages.length > 0 && (
                 <p className="text-foreground-muted">
-                  Gerçek talepte şunlar da gider: {messages.join(", ")}.
+                  {t("Gerçek talepte şunlar da gider: {list}.", { list: messages.join(", ") })}
                 </p>
               )}
             </section>

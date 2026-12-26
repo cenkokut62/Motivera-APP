@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 // Pure model of a flow definition for the editor (doc §8.1). The database (flow_validate) stays the
 // judge; this only reads and rewrites the shapes the engine understands.
 
@@ -43,17 +44,17 @@ export type Trigger =
   | { kind: "date"; field: string; offset_days: number };
 
 export const TRIGGER_LABEL: Record<Trigger["kind"] | "form", string> = {
-  form: "Çalışan talep açınca",
-  manual: "Yetkili elle başlatınca",
-  hired: "Yeni çalışan eklenince",
-  status: "Çalışanın durumu değişince",
-  date: "Karttaki bir tarihe göre",
+  form: t("Çalışan talep açınca"),
+  manual: t("Yetkili elle başlatınca"),
+  hired: t("Yeni çalışan eklenince"),
+  status: t("Çalışanın durumu değişince"),
+  date: t("Karttaki bir tarihe göre"),
 };
 
 export const DATE_FIELDS: [string, string][] = [
-  ["contract_end_date", "Sözleşme bitişi"],
-  ["probation_end_date", "Deneme süresi bitişi"],
-  ["hire_date", "İşe giriş"],
+  ["contract_end_date", t("Sözleşme bitişi")],
+  ["probation_end_date", t("Deneme süresi bitişi")],
+  ["hire_date", t("İşe giriş")],
 ];
 
 /** The definition with another way of starting; a request form goes with requests only. */
@@ -86,20 +87,20 @@ export const STARTER: FlowDef = {
 };
 
 export const NODE_LABEL: Record<NodeType, string> = {
-  compute: "Hesapla",
-  condition: "Duruma göre ayır",
-  wait: "Bekle",
-  notify: "Bildirim gönder",
-  read: "Bilgi al",
-  approval: "Onay iste",
-  task: "Görev ata",
-  ask: "Bilgi iste",
-  update: "Personel kartını güncelle",
-  subflow: "Başka bir akışı çalıştır",
-  webhook: "Başka sisteme gönder",
-  document: "Belge üret",
-  rules: "Şartları kontrol et",
-  end: "Bitir",
+  compute: t("Hesapla"),
+  condition: t("Duruma göre ayır"),
+  wait: t("Bekle"),
+  notify: t("Bildirim gönder"),
+  read: t("Bilgi al"),
+  approval: t("Onay iste"),
+  task: t("Görev ata"),
+  ask: t("Bilgi iste"),
+  update: t("Personel kartını güncelle"),
+  subflow: t("Başka bir akışı çalıştır"),
+  webhook: t("Başka sisteme gönder"),
+  document: t("Belge üret"),
+  rules: t("Şartları kontrol et"),
+  end: t("Bitir"),
 };
 
 export interface Port {
@@ -114,25 +115,28 @@ export function portsOf(node: FlowNode): Port[] {
     case "condition": {
       const n = Array.isArray(node.branches) ? node.branches.length : 0;
       return [
-        ...Array.from({ length: n }, (_, i) => ({ id: `branch:${i}`, label: `${i + 1}. durum` })),
-        { id: "else", label: "Diğer hâllerde" },
+        ...Array.from({ length: n }, (_, i) => ({
+          id: `branch:${i}`,
+          label: t("{n}. durum", { n: i + 1 }),
+        })),
+        { id: "else", label: t("Diğer hâllerde") },
       ];
     }
     case "approval":
       return [
-        { id: "approved", label: "Onaylanırsa" },
-        { id: "rejected", label: "Reddedilirse" },
+        { id: "approved", label: t("Onaylanırsa") },
+        { id: "rejected", label: t("Reddedilirse") },
       ];
     case "rules":
       return [
-        { id: "pass", label: "Şartlar sağlanırsa" },
-        { id: "reject", label: "Sağlanmazsa" },
-        { id: "exception", label: "İstisna istenirse" },
+        { id: "pass", label: t("Şartlar sağlanırsa") },
+        { id: "reject", label: t("Sağlanmazsa") },
+        { id: "exception", label: t("İstisna istenirse") },
       ];
     case "end":
       return [];
     default:
-      return [{ id: "next", label: "Sonraki" }];
+      return [{ id: "next", label: t("Sonraki") }];
   }
 }
 
@@ -427,6 +431,6 @@ export function dominates(def: FlowDef, a: string, b: string): boolean {
 
 /** What a waiting step can wait for (private.flow_event_met). */
 export const WAIT_EVENTS: Record<string, string> = {
-  assets_returned: "Kişi bütün zimmetlerini iade edene kadar",
-  documents_acknowledged: "Kişi onay isteyen bütün evrakı onaylayana kadar",
+  assets_returned: t("Kişi bütün zimmetlerini iade edene kadar"),
+  documents_acknowledged: t("Kişi onay isteyen bütün evrakı onaylayana kadar"),
 };
