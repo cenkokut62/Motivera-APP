@@ -30,7 +30,7 @@ const KINDS: Record<string, { label: string; actions?: string[] }> = {
   view: { label: msg("Destek ekibinin açtığı sayfalar"), actions: ["view"] },
 };
 const TONE: Record<string, BadgeTone> = { export: "warning", reveal: "accent", delete: "danger" };
-const HEADER = [msg("Zaman"), msg("Kişi"), msg("İşlem"), msg("Konu"), msg("Ayrıntı")];
+const HEADER = [t("Zaman"), t("Kişi"), t("İşlem", undefined, "audit"), t("Konu"), t("Ayrıntı")];
 const timeFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "medium", timeStyle: "short" });
 
 /** Start of a local day (yyyy-mm-dd), moved by some days. */
@@ -118,7 +118,11 @@ export function AuditLog({
     // A data copy is logged on "tenants"; the topic is the whole firm.
     e.action === "export" && e.table_name === "tenants"
       ? t("Firma verisi")
-      : t(AUDIT_TABLES[e.table_name] ?? e.table_name),
+      : t(
+          AUDIT_TABLES[e.table_name] ?? e.table_name,
+          undefined,
+          e.table_name === "departments" ? "department" : undefined,
+        ),
     auditDetail(e),
   ];
 
@@ -132,11 +136,7 @@ export function AuditLog({
     } while (page?.length === CSV_PAGE && all.length < CSV_LIMIT);
     setExporting(false);
     if (!page) return toast.error(t("Dosya hazırlanamadı, tekrar deneyin."));
-    downloadCsv(
-      "denetim-kayitlari.csv",
-      HEADER.map((h) => t(h)),
-      foldAudit(all).map(cells),
-    );
+    downloadCsv("denetim-kayitlari.csv", HEADER, foldAudit(all).map(cells));
     if (page.length === CSV_PAGE)
       toast.info(
         t("Dosyada en yeni {n} kayıt var. Eskiler için tarih aralığı seçin.", { n: CSV_LIMIT }),
@@ -254,7 +254,7 @@ export function AuditLog({
               <tr>
                 {HEADER.map((h) => (
                   <th key={h} scope="col">
-                    {t(h)}
+                    {h}
                   </th>
                 ))}
               </tr>

@@ -1,3 +1,4 @@
+import { phrase } from "./say";
 import { z } from "zod";
 import { FEATURE_KEYS, withNeeds } from "./features";
 
@@ -191,8 +192,12 @@ export const couponFits = (c: CouponTerms, interval: "month" | "year") =>
   c.duration !== "months" || interval === "month" || c.months! % 12 === 0;
 
 /** "%20, tek ödemede" */
-export const couponText = (c: CouponTerms) =>
-  `%${c.percent}, ${c.duration === "once" ? "tek ödemede" : c.duration === "forever" ? "her ödemede" : `${c.months} ay boyunca`}`;
+export const couponText = (c: CouponTerms) => {
+  const percent = c.percent;
+  if (c.duration === "once") return phrase("%{percent}, tek ödemede", { percent });
+  if (c.duration === "forever") return phrase("%{percent}, her ödemede", { percent });
+  return phrase("%{percent}, {count} ay boyunca", { percent, count: c.months ?? 0 });
+};
 
 /** A price in kuruş after the coupon. */
 export const withCoupon = (amount: number, percent: number) =>

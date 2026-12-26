@@ -8,8 +8,10 @@ import {
   FEATURES,
   FEATURE_PAGES,
   HAZARD_CLASSES,
+  LEGAL_TEXT_LABELS,
   MODULE_LABELS,
   PACKAGE_MODULES,
+  PAY_TYPES,
   PERMISSIONS,
   SUBSCRIPTION_STATUS,
   SUPPORT_CATEGORIES,
@@ -219,7 +221,7 @@ const sources = [UI, "src"].flatMap((dir) =>
     .map((f) => join(dir, f)),
 );
 // Sentences the shared package builds for a screen are keys too.
-const SAID = ["audit", "file-check", "messages", "support", "tenant-profile"].map(
+const SAID = ["audit", "file-check", "messages", "plans", "support", "tenant-profile"].map(
   (f) => `../../packages/shared/src/${f}.ts`,
 );
 
@@ -270,8 +272,9 @@ describe("translations", () => {
     expect(shared.filter((k) => !(k in en))).toEqual([]);
   });
 
+  const PLACES = /^(Adana|Bayburt|Erzincan|Karabük|Mardin|Tekirdağ),/;
   // Lists the shared package keeps in Turkish and the panel translates where it shows them.
-  it("shared labels are translated", () => {
+  it.each(Object.entries({ en, de, fr, es }))("%s has every shared label", (_, catalog) => {
     const shared = [
       ...Object.values(PERMISSIONS).map((p) => p.label),
       ...[MODULE_LABELS, AUDIT_ACTIONS, AUDIT_TABLES].flatMap((o) => Object.values(o)),
@@ -283,11 +286,12 @@ describe("translations", () => {
       ...Object.values(FEATURES).flatMap((f) => [f.label, f.description]),
       ...PACKAGE_MODULES.map((m) => m.label),
       ...CORE_FEATURES,
+      ...[PAY_TYPES, LEGAL_TEXT_LABELS].flatMap((o) => Object.values(o)),
       // Words that audit details are made of, and the form messages of the firm profile.
       ...["audit", "tenant-profile"].flatMap((f) => scan(`../../packages/shared/src/${f}.ts`).bare),
     ];
     // Province names are written the same in every language.
-    const missing = [...new Set(shared)].filter((k) => k.split(",").length < 5 && !(k in en));
+    const missing = [...new Set(shared)].filter((k) => !PLACES.test(k) && !(k in catalog));
     expect(missing).toEqual([]);
   });
 

@@ -569,7 +569,7 @@ function CreateRoleDialog({
               />
             )}
           </Field>
-          <Field label={t("Açıklama (isteğe bağlı)")}>
+          <Field label={t("Açıklama (isteğe bağlı)", undefined, "task")}>
             {(p) => (
               <Textarea
                 {...p}

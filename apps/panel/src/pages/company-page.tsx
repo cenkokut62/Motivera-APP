@@ -541,7 +541,7 @@ const OPTIONS: Partial<Record<TenantProfileField, Record<string, string>>> = {
 const HINTS: Partial<Record<TenantProfileField, string>> = {
   about: t("En çok 500 karakter."),
   tax_no: t("10 rakam. Şahıs firmasıysanız TCKN yazmayın, boş bırakın."),
-  mersis_no: "16 rakam.",
+  mersis_no: t("16 rakam."),
   sgk_workplace_no: t("26 rakam. SGK işyeri bildirgenizde yazar."),
   nace_code: t("Örn. 14.13.05"),
 };
