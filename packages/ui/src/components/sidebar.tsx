@@ -161,7 +161,8 @@ const row =
   "flex w-full min-w-0 items-center overflow-hidden rounded-[0.6875rem] text-left text-sm focus-visible:-outline-offset-2 [&_svg]:shrink-0";
 const paint = (active: boolean) =>
   active
-    ? "bg-primary font-medium text-on-primary focus-visible:-outline-offset-4 focus-visible:outline-on-primary"
+    ? // Dark: a tint and an edge line instead of the solid violet, which glares there.
+      "bg-primary font-medium text-on-primary focus-visible:-outline-offset-4 focus-visible:outline-on-primary dark:bg-primary/15 dark:text-foreground dark:shadow-[inset_3px_0_0_var(--primary)] dark:focus-visible:outline-primary"
     : "hover:bg-foreground/[0.06] focus-visible:bg-foreground/[0.06] data-[state=open]:data-[slot=dropdown-menu-trigger]:bg-foreground/[0.06]";
 
 export function SidebarMenuButton({

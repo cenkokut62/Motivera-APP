@@ -56,6 +56,8 @@ Nötrler saf gridir (karar 2026-12-23, örnek pano görüntüsünden ölçüldü
 | `--success` | `#067647` | `#47CD89` | 5.2:1+ |
 | `--warning` | `#B54708` | `#FDB022` | 5.0:1+ |
 
+Koyu temada seçili menü satırı dolu mor değildir: %15 mor zemin, solda 3 px mor çizgi, normal metin rengi (karar 2026-12-26). Hesap bloğu yalnızca üst çubuktadır, kenar menüde tekrar etmez.
+
 Kurallar:
 - Koda hex yazılmaz; yalnızca anlamsal token. Yeni renk gerekiyorsa önce bu tabloya eklenir.
 - Durum renkleri (onaylandı/reddedildi/bekliyor) asla tek başına anlam taşımaz: metin etiketi veya ikonla birlikte.

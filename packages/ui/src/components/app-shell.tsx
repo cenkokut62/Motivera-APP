@@ -104,7 +104,7 @@ function TwoLines({ title, detail }: { title: string; detail: string }) {
   );
 }
 
-/** Firm at the top and person at the bottom of the sidebar. */
+/** Firm block at the top of the sidebar. */
 function BlockMenu({
   title,
   detail,
@@ -214,7 +214,7 @@ function Count({ n, active }: { n: number; active?: boolean }) {
     <span
       className={cn(
         "h-5 min-w-5 shrink-0 rounded-full px-1.5 text-center text-xs leading-5 font-medium tabular-nums",
-        active ? "bg-on-primary/20" : "bg-foreground/10",
+        active ? "bg-on-primary/20 dark:bg-primary/30" : "bg-foreground/10",
       )}
     >
       <span aria-hidden>{n > 99 ? "99+" : n}</span>
@@ -231,7 +231,7 @@ function RailDot({ n, active }: { n: number; active: boolean }) {
       aria-hidden
       className={cn(
         "pointer-events-none absolute top-1 right-1 hidden size-2 rounded-full group-data-[collapsible=icon]:block",
-        active ? "bg-on-primary" : "bg-foreground",
+        active ? "bg-on-primary dark:bg-primary" : "bg-foreground",
       )}
     />
   );
@@ -255,8 +255,9 @@ interface MenuProps {
   items: NavItem[];
   groupIcons: Record<string, ReactNode>;
   activeKey?: string;
-  /** Above the person: a SidebarPanel. */
+  /** At the foot of the sidebar: a SidebarPanel. */
   bottom?: ReactNode;
+  /** Shown in the top bar. */
   user?: ShellUser;
 }
 
@@ -268,7 +269,6 @@ function MenuContent({
   groupIcons,
   activeKey,
   bottom,
-  user,
   onNavigate,
 }: MenuProps & { onNavigate?: () => void }) {
   const { state, isMobile, setOpen: setSidebar } = useSidebar();
@@ -411,24 +411,8 @@ function MenuContent({
         </SidebarGroup>
       </nav>
 
-      {(bottom || user) && (
-        <SidebarFooter>
-          {bottom}
-          {user && (
-            <BlockMenu
-              title={user.name}
-              detail={user.email}
-              mark={
-                <span data-slot="avatar" className="shrink-0">
-                  <Avatar name={user.name} id={user.id} size={36} src={user.avatar} />
-                </span>
-              }
-              side="top"
-              menu={user.menu}
-            />
-          )}
-        </SidebarFooter>
-      )}
+      {/* The account is in the top bar only: one place for the profile. */}
+      {bottom && <SidebarFooter>{bottom}</SidebarFooter>}
     </div>
   );
 }
