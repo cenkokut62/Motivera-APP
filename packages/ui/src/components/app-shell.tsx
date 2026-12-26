@@ -616,10 +616,13 @@ export function Page({
   lead,
   badge,
   illustration,
+  header,
   children,
   width = "wide",
 }: {
   title: string;
+  /** A record page with its own heading block (it must hold the h1): replaces the standard one. */
+  header?: ReactNode;
   /** Page of one record: its logo or photo; the heading becomes a card. */
   lead?: ReactNode;
   /** Status beside the title. */
@@ -639,42 +642,44 @@ export function Page({
         width === "wide" ? "max-w-[90rem]" : "max-w-5xl",
       )}
     >
-      <div
-        className={cn(
-          "flex justify-between gap-x-6 gap-y-4",
-          illustration
-            ? "items-center rounded-shell border border-border bg-card px-5 py-4 shadow-shell sm:px-8"
-            : lead
-              ? "flex-wrap items-center rounded-shell border border-border bg-card p-4 shadow-shell sm:p-5"
-              : "flex-wrap items-end",
-        )}
-      >
+      {header ?? (
         <div
           className={cn(
-            "flex min-w-0 gap-4 sm:gap-5",
-            lead && "flex-1 basis-80 items-start sm:items-center",
+            "flex justify-between gap-x-6 gap-y-4",
+            illustration
+              ? "items-center rounded-shell border border-border bg-card px-5 py-4 shadow-shell sm:px-8"
+              : lead
+                ? "flex-wrap items-center rounded-shell border border-border bg-card p-4 shadow-shell sm:p-5"
+                : "flex-wrap items-end",
           )}
         >
-          {lead}
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-              <h1 className="font-heading text-2xl leading-tight font-medium tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-[1.6875rem]">
-                {title}
-              </h1>
-              {badge}
-            </div>
-            {description && (
-              <div className="max-w-2xl text-sm leading-relaxed text-foreground-muted">
-                {description}
-              </div>
+          <div
+            className={cn(
+              "flex min-w-0 gap-4 sm:gap-5",
+              lead && "flex-1 basis-80 items-start sm:items-center",
             )}
+          >
+            {lead}
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <h1 className="font-heading text-2xl leading-tight font-medium tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-[1.6875rem]">
+                  {title}
+                </h1>
+                {badge}
+              </div>
+              {description && (
+                <div className="max-w-2xl text-sm leading-relaxed text-foreground-muted">
+                  {description}
+                </div>
+              )}
+            </div>
           </div>
+          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+          {illustration && (
+            <Illustration name={illustration} className="hidden w-52 shrink-0 sm:block" />
+          )}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-        {illustration && (
-          <Illustration name={illustration} className="hidden w-52 shrink-0 sm:block" />
-        )}
-      </div>
+      )}
       {children}
     </div>
   );

@@ -9,7 +9,6 @@ import {
   Input,
   Page,
   PhoneInput,
-  formatPhone,
   SearchSelect,
   Select,
   SelectContent,
@@ -18,8 +17,6 @@ import {
   SelectValue,
   Tabs,
   TabsContent,
-  TabsList,
-  TabsTrigger,
   cn,
   toast,
   Block,
@@ -43,7 +40,6 @@ import {
   Blocks,
   CalendarDays,
   Camera,
-  Check,
   ChevronLeft,
   ChevronRight,
   CircleUserRound,
@@ -120,6 +116,8 @@ import { isValidNationalId } from "@motivera/shared";
 import { useList } from "../lib/lists";
 import { FieldValues, ReviewStep, type StepInfo, StepList } from "./employee-steps";
 import { EmployeeOverview } from "./employee-overview";
+import { CardHeader } from "./employee-header";
+import { CardNav } from "./employee-nav";
 import { ProbationDialog } from "./probation-dialog";
 
 const TAB_ICON: Record<string, AnimatedIcon> = {
@@ -210,22 +208,11 @@ const ADVANCE_TAB = "avans";
 const LEAVE_TAB = "izin";
 const ASSETS_TAB = "zimmet";
 const CHECKLIST_TAB = "surecler";
-const contactClass =
-  "rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const dateFmt = new Intl.DateTimeFormat("tr-TR", {
   day: "numeric",
   month: "long",
   year: "numeric",
 });
-
-/** Small status dot on a tab or step; the label is for screen readers. */
-function Dot({ tone, label }: { tone: "danger" | "primary"; label: string }) {
-  return (
-    <span className={cn("size-2 rounded-full", tone === "danger" ? "bg-danger" : "bg-primary")}>
-      <span className="sr-only">{label}</span>
-    </span>
-  );
-}
 
 /** Leading field icon: decorative, the label names the field. */
 function withIcon(key: Key, control: ReactNode) {
@@ -523,7 +510,6 @@ export function EmployeeCardView({
   const name = isNew ? "Yeni personel" : fullName(form);
   const position = positionOf(ctx);
   const department = data.org.departments.find((d) => d.id === position?.department_id);
-  const status = STATUS[form.status];
   const unverified = !isNew && employee.hire_date_verified === false;
   const left = form.status === "left";
   const panelRole =
@@ -795,10 +781,13 @@ export function EmployeeCardView({
 
   const avatarSrc = isNew ? photo?.url : data.avatarUrl;
   const hasPhoto = Boolean(photo || employee?.avatar_path);
-  const canPhoto = isNew || can("employees.edit");
   const last = current === groups.length;
   const saved = toForm(data);
   const dirty = !isNew && JSON.stringify(form) !== JSON.stringify(saved);
+  const savedPosition = data.org.positions.find((p) => p.id === saved.position_id);
+  const place = data.org.locations.find(
+    (l) => l.id === (saved.location_id || savedPosition?.location_id),
+  )?.name;
   const groupError = (g: CardGroup) => g.fields.some((x) => errors[x.key]);
   const groupDirty = (g: CardGroup) => !isNew && g.fields.some((x) => form[x.key] !== saved[x.key]);
   const showPayroll = !isNew && can("employees.payroll.view");
@@ -824,6 +813,27 @@ export function EmployeeCardView({
     ...(showChecklists ? [CHECKLIST_TAB] : []),
   ];
   const tab = asked && tabIds.includes(asked) ? asked : tabIds[0]!;
+  const navItems = [
+    { id: OVERVIEW_TAB, label: "Özet", icon: <LayoutDashboard /> },
+    ...groups.map((g) => {
+      const Icon = TAB_ICON[g.id] ?? FileText;
+      return {
+        id: g.id,
+        label: g.label,
+        icon: <Icon />,
+        error: groupError(g),
+        changed: groupDirty(g),
+      };
+    }),
+    showPayroll && { id: PAYROLL_TAB, label: "Ücret", icon: <Landmark /> },
+    showSpecial && { id: SPECIAL_TAB, label: "Sağlık", icon: <HeartPulse /> },
+    showDiscipline && { id: DISCIPLINE_TAB, label: "Disiplin", icon: <OctagonAlert /> },
+    showDocuments && { id: DOCUMENTS_TAB, label: "Belgeler", icon: <FileText /> },
+    showAdvances && { id: ADVANCE_TAB, label: "Avans", icon: <MODULE_ICONS.avanslar /> },
+    showLeave && { id: LEAVE_TAB, label: "İzin", icon: <CalendarDays /> },
+    showAssets && { id: ASSETS_TAB, label: "Zimmet", icon: <Tag /> },
+    showChecklists && { id: CHECKLIST_TAB, label: "Süreçler", icon: <SquareKanban /> },
+  ].filter((x) => !!x);
   function openTab(id: string) {
     setParams(
       (prev) => {
@@ -844,10 +854,10 @@ export function EmployeeCardView({
     openTab(id);
   }
   const photoLabel = hasPhoto ? "Fotoğrafı değiştir" : "Fotoğraf yükle";
-  const photoBlock = canPhoto ? (
+  const photoBlock = (
     <div className="flex items-center gap-4">
-      {avatarSrc || !isNew ? (
-        <Avatar name={name} id={employee?.id ?? "new"} size={isNew ? 64 : 48} src={avatarSrc} />
+      {avatarSrc ? (
+        <Avatar name={name} id="new" size={64} src={avatarSrc} />
       ) : (
         <button
           type="button"
@@ -876,33 +886,22 @@ export function EmployeeCardView({
             variant="secondary"
             size="sm"
             onClick={() => fileRef.current?.click()}
-            {...(!isNew && { "aria-label": photoLabel, title: photoLabel })}
           >
             <Camera />
-            {isNew && photoLabel}
+            {photoLabel}
           </Button>
           {hasPhoto && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => void removePhoto()}
-              {...(!isNew && { "aria-label": "Fotoğrafı kaldır", title: "Fotoğrafı kaldır" })}
-            >
+            <Button type="button" variant="ghost" size="sm" onClick={() => void removePhoto()}>
               <Trash2 />
-              {isNew && "Kaldır"}
+              Kaldır
             </Button>
           )}
         </div>
-        {isNew && (
-          <p className="text-[0.8125rem] text-foreground-muted">
-            JPEG, PNG veya WebP. Kare olarak kırpılır.
-          </p>
-        )}
+        <p className="text-[0.8125rem] text-foreground-muted">
+          JPEG, PNG veya WebP. Kare olarak kırpılır.
+        </p>
       </div>
     </div>
-  ) : (
-    <Avatar name={name} id={employee?.id ?? "new"} size={isNew ? 64 : 48} src={avatarSrc} />
   );
 
   const period = data.org.probationPeriod;
@@ -919,6 +918,80 @@ export function EmployeeCardView({
         </button>
       )}
     </span>
+  );
+  const access = (data.account || data.roles) && (
+    <Block title="Hesap ve yetki" icon={KeyRound} bodyClassName="p-4 sm:p-5">
+      <div className="flex flex-col gap-3.5 text-sm">
+        {data.account && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-foreground-muted">Hesap</span>
+            {account.tone ? (
+              <Badge tone={account.tone} dot>
+                {account.label}
+              </Badge>
+            ) : (
+              <span>{account.label}</span>
+            )}
+            {account.action && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={
+                  { open: openAccount, phone: updateLoginPhone, code: sendCode }[
+                    ("run" in account && account.run) || "code"
+                  ]
+                }
+                disabled={sending}
+                title={account.note}
+              >
+                <Send />
+                {account.action}
+              </Button>
+            )}
+          </div>
+        )}
+        {data.roles && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-foreground-muted">Roller</span>
+            {data.roles.isOwner ? (
+              <span>Firma sahibi</span>
+            ) : data.roles.assigned.length === 0 ? (
+              <span>Rol yok</span>
+            ) : (
+              data.roles.options
+                .filter((r) => data.roles!.assigned.includes(r.id))
+                .map((r) => {
+                  const scope = data.roles!.scopes[r.id];
+                  return (
+                    <Badge key={r.id}>
+                      {r.name}
+                      {scope && scope.type !== "tenant" && (
+                        <span className="text-foreground-muted">
+                          {" · "}
+                          {scopeLabel(scope, data.roles!.units)}
+                        </span>
+                      )}
+                    </Badge>
+                  );
+                })
+            )}
+            <Badge tone={panelRole ? "success" : undefined} dot>
+              {panelRole ? "Panele girer" : "Yalnızca mobil"}
+            </Badge>
+            {can("members.edit") && !left && !data.roles.isOwner && (
+              <Button type="button" variant="ghost" size="sm" onClick={() => setRolesOpen(true)}>
+                <KeyRound />
+                Rolleri düzenle
+              </Button>
+            )}
+          </div>
+        )}
+        {data.account && account.note && (
+          <p className="text-[0.8125rem] text-foreground-muted">{account.note}</p>
+        )}
+      </div>
+    </Block>
   );
   const stepInfo: StepInfo[] = [
     ...groups.map((g) => ({
@@ -1052,22 +1125,40 @@ export function EmployeeCardView({
   return (
     <Page
       title={name}
-      description={
-        isNew ? (
-          "Zorunlu alanlar işaretsizdir; isteğe bağlı olanlar etiketinde belirtilir."
-        ) : (
-          <span className="inline-flex flex-wrap items-center gap-2">
-            {position?.name}
-            {department && ` · ${department.name}`}
-            {status && (
-              <Badge tone={status.tone} dot>
-                {status.label}
-              </Badge>
-            )}
-          </span>
+      description="Zorunlu alanlar işaretsizdir; isteğe bağlı olanlar etiketinde belirtilir."
+      actions={back}
+      header={
+        isNew ? undefined : (
+          <CardHeader
+            // Links lead from card to card: nothing of the last person stays.
+            key={employee.id}
+            id={employee.id}
+            name={name}
+            photo={data.avatarUrl}
+            hasPhoto={hasPhoto}
+            role={[position?.name, department?.name].filter(Boolean).join(" · ")}
+            place={place}
+            status={STATUS[saved.status]}
+            form={saved}
+            listUrl={listUrl}
+            attention={
+              data.account && account.tone && account.tone !== "success"
+                ? {
+                    label: data.account.login_phone_differs
+                      ? "Giriş numarası farklı"
+                      : `Hesap: ${account.label}`,
+                    tone: account.tone,
+                    onOpen: () => openTab(OVERVIEW_TAB),
+                  }
+                : undefined
+            }
+            unverified={unverified}
+            onPickPhoto={can("employees.edit") ? (file) => void pickPhoto(file) : undefined}
+            onRemovePhoto={() => void removePhoto()}
+            onConfirmHireDate={can("employees.edit") ? () => void confirmHireDate() : undefined}
+          />
         )
       }
-      actions={back}
     >
       <form ref={formRef} onSubmit={submit} noValidate className="scroll-mt-20 md:scroll-mt-4">
         <div className="flex min-w-0 flex-col gap-4">
@@ -1079,142 +1170,6 @@ export function EmployeeCardView({
           {showChecklists && left && (
             <LeaverChecklistNotice employeeId={employee.id} onOpen={() => openTab(CHECKLIST_TAB)} />
           )}
-          {!isNew && (
-            <div className="grid gap-4 framed p-4 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-8">
-              {photoBlock}
-              <dl className="grid gap-x-8 gap-y-3 text-sm min-[420px]:grid-cols-2 lg:grid-cols-[auto_minmax(0,1fr)]">
-                {(
-                  [
-                    ["Sicil no", saved.employee_no || "—"],
-                    ["İşe giriş", saved.hire_date && dateFmt.format(new Date(saved.hire_date))],
-                    [
-                      "Telefon",
-                      saved.mobile_phone && (
-                        <a href={`tel:${saved.mobile_phone}`} className={contactClass}>
-                          {formatPhone(saved.mobile_phone)}
-                        </a>
-                      ),
-                    ],
-                    [
-                      "E-posta",
-                      saved.work_email && (
-                        <a href={`mailto:${saved.work_email}`} className={contactClass}>
-                          {saved.work_email.split("@")[0]}
-                          <wbr />@{saved.work_email.split("@")[1]}
-                        </a>
-                      ),
-                    ],
-                  ] as [string, ReactNode][]
-                )
-                  .filter(([, v]) => v)
-                  .map(([k, v]) => (
-                    <div key={k} className="flex min-w-0 flex-col gap-0.5">
-                      <dt className="text-[0.8125rem] text-foreground-muted">{k}</dt>
-                      <dd className="font-medium [overflow-wrap:anywhere] tabular-nums">{v}</dd>
-                    </div>
-                  ))}
-              </dl>
-              {(data.account || data.roles) && (
-                <div className="flex flex-col gap-2 border-t border-border pt-4 text-sm lg:items-end lg:border-t-0 lg:pt-0">
-                  {data.account && (
-                    <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-                      <span className="text-foreground-muted">Hesap</span>
-                      {account.tone ? (
-                        <Badge tone={account.tone} dot>
-                          {account.label}
-                        </Badge>
-                      ) : (
-                        <span>{account.label}</span>
-                      )}
-                      {account.action && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={
-                            { open: openAccount, phone: updateLoginPhone, code: sendCode }[
-                              ("run" in account && account.run) || "code"
-                            ]
-                          }
-                          disabled={sending}
-                          title={account.note}
-                        >
-                          <Send />
-                          {account.action}
-                        </Button>
-                      )}
-                    </div>
-                  )}
-                  {data.roles && (
-                    <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-                      <span className="text-foreground-muted">Roller</span>
-                      {data.roles.isOwner ? (
-                        <span>Firma sahibi</span>
-                      ) : data.roles.assigned.length === 0 ? (
-                        <span>Rol yok</span>
-                      ) : (
-                        data.roles.options
-                          .filter((r) => data.roles!.assigned.includes(r.id))
-                          .map((r) => {
-                            const scope = data.roles!.scopes[r.id];
-                            return (
-                              <Badge key={r.id}>
-                                {r.name}
-                                {scope && scope.type !== "tenant" && (
-                                  <span className="text-foreground-muted">
-                                    {" · "}
-                                    {scopeLabel(scope, data.roles!.units)}
-                                  </span>
-                                )}
-                              </Badge>
-                            );
-                          })
-                      )}
-                      <Badge tone={panelRole ? "success" : undefined} dot>
-                        {panelRole ? "Panele girer" : "Yalnızca mobil"}
-                      </Badge>
-                      {can("members.edit") && !left && !data.roles.isOwner && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setRolesOpen(true)}
-                        >
-                          <KeyRound />
-                          Rolleri düzenle
-                        </Button>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-          {unverified && (
-            <Alert tone="info" className="py-2">
-              <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                <span>
-                  <span className="font-semibold text-foreground">
-                    İşe giriş tarihi doğrulanmadı.
-                  </span>{" "}
-                  İzin hakedişi bu tarihe dayanır: doğruysa onaylayın, değilse İstihdam sekmesinde
-                  düzeltin.
-                </span>
-                {can("employees.edit") && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => void confirmHireDate()}
-                  >
-                    <Check />
-                    Tarih doğru
-                  </Button>
-                )}
-              </span>
-            </Alert>
-          )}
-
           {isNew ? (
             <div className="grid items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)]">
               <StepList steps={stepInfo} current={current} reached={reached} onStep={goTo} />
@@ -1267,77 +1222,16 @@ export function EmployeeCardView({
             <Tabs
               value={tab}
               onValueChange={openTab}
-              orientation="vertical"
-              // minmax(0,…): on a phone the row of tabs scrolls inside itself.
-              className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[13rem_minmax(0,1fr)] [&_[role=tabpanel]]:mt-0"
+              className="flex min-w-0 flex-col gap-4 [&_[role=tabpanel]]:mt-0"
             >
-              <TabsList
-                aria-label="Kart bölümleri"
-                className="lg:sticky lg:top-6 lg:flex-col [&>[role=tab]]:px-2.5"
-              >
-                <TabsTrigger value={OVERVIEW_TAB} icon={<LayoutDashboard />}>
-                  Özet
-                </TabsTrigger>
-                {groups.map((g) => {
-                  const Icon = TAB_ICON[g.id] ?? FileText;
-                  return (
-                    <TabsTrigger
-                      key={g.id}
-                      value={g.id}
-                      icon={<Icon />}
-                      marker={
-                        groupError(g) ? (
-                          <Dot tone="danger" label="hatalı alan var" />
-                        ) : groupDirty(g) ? (
-                          <Dot tone="primary" label="kaydedilmemiş değişiklik var" />
-                        ) : null
-                      }
-                    >
-                      {g.label}
-                    </TabsTrigger>
-                  );
-                })}
-                {showPayroll && (
-                  <TabsTrigger value={PAYROLL_TAB} icon={<Landmark />}>
-                    Ücret
-                  </TabsTrigger>
-                )}
-                {showSpecial && (
-                  <TabsTrigger value={SPECIAL_TAB} icon={<HeartPulse />}>
-                    Sağlık
-                  </TabsTrigger>
-                )}
-                {showDiscipline && (
-                  <TabsTrigger value={DISCIPLINE_TAB} icon={<OctagonAlert />}>
-                    Disiplin
-                  </TabsTrigger>
-                )}
-                {showDocuments && (
-                  <TabsTrigger value={DOCUMENTS_TAB} icon={<FileText />}>
-                    Belgeler
-                  </TabsTrigger>
-                )}
-                {showAdvances && (
-                  <TabsTrigger value={ADVANCE_TAB} icon={<MODULE_ICONS.avanslar />}>
-                    Avans
-                  </TabsTrigger>
-                )}
-                {showLeave && (
-                  <TabsTrigger value={LEAVE_TAB} icon={<CalendarDays />}>
-                    İzin
-                  </TabsTrigger>
-                )}
-                {showAssets && (
-                  <TabsTrigger value={ASSETS_TAB} icon={<Tag />}>
-                    Zimmet
-                  </TabsTrigger>
-                )}
-                {showChecklists && (
-                  <TabsTrigger value={CHECKLIST_TAB} icon={<SquareKanban />}>
-                    Süreçler
-                  </TabsTrigger>
-                )}
-              </TabsList>
+              <CardNav
+                items={navItems}
+                active={tab}
+                onOpen={openTab}
+                name={name}
+                photo={data.avatarUrl}
+                id={employee.id}
+              />
               <TabsContent value={OVERVIEW_TAB}>
                 <EmployeeOverview
                   // Links lead from card to card: the last person's figures must not stay.
@@ -1353,6 +1247,7 @@ export function EmployeeCardView({
                   canEdit={(k) => visible(k) && editable(k)}
                   onOpen={(id, k) => (k ? editField(id, k) : openTab(id))}
                   initial={data.overview}
+                  access={access}
                 />
               </TabsContent>
               {groups.map((g) => (

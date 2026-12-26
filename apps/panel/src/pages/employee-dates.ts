@@ -45,6 +45,47 @@ export function age(birthDate: string, today: string): number {
   return today.slice(5) < birthDate.slice(5) ? years - 1 : years;
 }
 
+export interface Stop {
+  kind: "hire" | "probation" | "today" | "anniversary" | "contract" | "leave";
+  /** YYYY-MM-DD */
+  on: string;
+  /** For an anniversary: which year of service it completes. */
+  years?: number;
+}
+
+/** The working life shown on the card header: from hiring, through today, to the next milestone. */
+export function lifeline(form: Form, today: string): Stop[] {
+  const hire = form.hire_date;
+  if (!hire) return [];
+  const stops: Stop[] = [{ kind: "hire", on: hire }];
+  const end = form.status === "left" ? form.leave_date : "";
+  const probation = form.probation_end_date;
+  if (probation && probation > hire && (!end || probation < end))
+    stops.push({ kind: "probation", on: probation });
+  if (form.status === "left") {
+    if (end) stops.push({ kind: "leave", on: end });
+    return stops;
+  }
+  if (hire <= today) {
+    stops.push({ kind: "today", on: today });
+    let next = nextYearly(hire, today);
+    // The hiring day itself is not an anniversary.
+    if (next === hire)
+      next = nextYearly(hire, new Date(day(today) + DAY).toISOString().slice(0, 10));
+    const contract = form.contract_type === "fixed_term" ? form.contract_end_date : "";
+    if (contract && contract >= today && contract <= next)
+      stops.push({ kind: "contract", on: contract });
+    else
+      stops.push({
+        kind: "anniversary",
+        on: next,
+        years: Number(next.slice(0, 4)) - Number(hire.slice(0, 4)),
+      });
+  }
+  // Stable: on equal days hiring stays first and today comes before what ends today.
+  return stops.sort((a, b) => a.on.localeCompare(b.on));
+}
+
 /** Dates of the card itself; the viewer's hidden fields are empty in `form`. */
 export function cardDates(form: Form, today: string): CardDate[] {
   const dates: CardDate[] = [];

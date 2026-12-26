@@ -12,21 +12,14 @@ import {
   cn,
   figureLinkClass,
 } from "@motivera/ui";
-import {
-  CalendarClock,
-  CalendarDays,
-  Clock,
-  ClipboardList,
-  UsersRound,
-  UserRound,
-} from "@motivera/ui/icons";
+import { CalendarClock, CalendarDays, ClipboardList, UsersRound } from "@motivera/ui/icons";
 import { type ReactNode, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { MODULE_ICONS } from "../lib/module-icons";
 import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import type { Run } from "./checklists-parts";
-import { type CardDate, age, cardDates, seniority, upcoming } from "./employee-dates";
+import { type CardDate, cardDates, upcoming } from "./employee-dates";
 import { type Ctx, type Key, fullName, positionOf } from "./employee-form";
 import { fmtDays } from "./leave";
 
@@ -144,7 +137,10 @@ export function EmployeeOverview({
   canEdit,
   onOpen,
   initial,
+  access,
 }: {
+  /** Sign-in account and roles of the person, with their actions. */
+  access?: ReactNode;
   panel: PanelState;
   /** Filled from the saved card, not from what is being typed. */
   ctx: Ctx;
@@ -248,7 +244,7 @@ export function EmployeeOverview({
     </button>
   );
 
-  const hasFigures = Boolean((!left && form.hire_date) || more?.leave || openAssets || openRuns);
+  const hasFigures = Boolean(advances || more?.leave || openAssets || openRuns);
   const hasMain = !left || missing.length > 0;
 
   return (
@@ -258,22 +254,6 @@ export function EmployeeOverview({
       )}
       {hasFigures && (
         <Figures>
-          {!left && form.hire_date && (
-            <Figure
-              icon={Clock}
-              label={tabLink("istihdam", "Kıdem")}
-              value={seniority(form.hire_date, today) || "Başlamadı"}
-              note={`İşe giriş ${dateFmt.format(new Date(`${form.hire_date}T00:00:00`))}`}
-            />
-          )}
-          {form.birth_date && (
-            <Figure
-              icon={UserRound}
-              label={tabLink("kisisel", "Yaş")}
-              value={age(form.birth_date, today)}
-              note={dateFmt.format(new Date(`${form.birth_date}T00:00:00`))}
-            />
-          )}
           {advances && (
             <Figure
               icon={MODULE_ICONS.avanslar}
@@ -402,28 +382,31 @@ export function EmployeeOverview({
             )}
           </div>
         )}
-        <Block title="Görevi ve ekibi" icon={UsersRound} bodyClassName="p-4 sm:p-5">
-          <dl className="flex flex-col gap-3.5 text-sm">
-            <Line label="Pozisyon">{position?.name}</Line>
-            <Line label="Departman">
-              {[department?.name, team?.name].filter(Boolean).join(", ")}
-            </Line>
-            <Line label="Lokasyon">{location?.name}</Line>
-            <Line label="Yönetici">
-              {manager ? (
-                <People panel={panel} people={[manager]} />
-              ) : data.manager?.source === "ambiguous" ? (
-                "Belirsiz"
-              ) : null}
-            </Line>
-            <Line label="Vekil">{deputy && <People panel={panel} people={[deputy]} />}</Line>
-            {reports.length > 0 && (
-              <Line label={`Ona bağlı ${reports.length} kişi`}>
-                <People panel={panel} people={reports} />
+        <div className="flex min-w-0 flex-col gap-4">
+          <Block title="Görevi ve ekibi" icon={UsersRound} bodyClassName="p-4 sm:p-5">
+            <dl className="flex flex-col gap-3.5 text-sm">
+              <Line label="Pozisyon">{position?.name}</Line>
+              <Line label="Departman">
+                {[department?.name, team?.name].filter(Boolean).join(", ")}
               </Line>
-            )}
-          </dl>
-        </Block>
+              <Line label="Lokasyon">{location?.name}</Line>
+              <Line label="Yönetici">
+                {manager ? (
+                  <People panel={panel} people={[manager]} />
+                ) : data.manager?.source === "ambiguous" ? (
+                  "Belirsiz"
+                ) : null}
+              </Line>
+              <Line label="Vekil">{deputy && <People panel={panel} people={[deputy]} />}</Line>
+              {reports.length > 0 && (
+                <Line label={`Ona bağlı ${reports.length} kişi`}>
+                  <People panel={panel} people={reports} />
+                </Line>
+              )}
+            </dl>
+          </Block>
+          {access}
+        </div>
       </div>
     </div>
   );
