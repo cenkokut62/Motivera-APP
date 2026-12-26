@@ -1,6 +1,6 @@
 ---
 title: Kullanım Koşulları
-version: 2.0
+version: 2.1
 updated: 25 Aralık 2026
 ---
 
