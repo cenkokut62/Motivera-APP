@@ -208,10 +208,17 @@ test("a new firm's owner is walked through the setup and each step is saved", as
   await expect(page.getByRole("heading", { name: "Ekipleriniz nasıl ayrılıyor?" })).toBeVisible();
   expect(sent.employees).toEqual([{ hire_date: "2019-03-04", hire_date_verified: true }]);
   await page.getByRole("button", { name: "Üretim" }).click();
+  // A name typed and not yet added is saved too.
+  await page.getByLabel("Listede olmayan departman").fill("Ar-Ge");
   await page.getByRole("button", { name: "Devam et" }).click();
 
   await expect(page.getByRole("heading", { name: "Haftanız nasıl geçiyor?" })).toBeVisible();
-  expect(sent.departments).toEqual([[{ name: "Üretim", organization_id: "o1" }]]);
+  expect(sent.departments).toEqual([
+    [
+      { name: "Üretim", organization_id: "o1" },
+      { name: "Ar-Ge", organization_id: "o1" },
+    ],
+  ]);
   expect(sent.positions).toEqual([[{ department_id: "new-1", name: "Çalışan" }]]);
   await page.getByRole("button", { name: "Devam et" }).click();
 
@@ -258,10 +265,61 @@ test("the setup wizard fits a phone", async ({ page }) => {
     await page.goto(`/ornek-tekstil/kurulum?adim=${step}`);
     await expect(page.getByText(`${step} / 6`)).toBeVisible();
     await page.waitForTimeout(1200);
-    if (process.env.SHOTS)
-      await page.screenshot({ path: `${process.env.SHOTS}/m-${step}.png`, fullPage: true });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       390,
     );
   }
+});
+
+test("the wizard imports staff, publishes the privacy notice and the first flow", async ({
+  page,
+}) => {
+  const definition = {
+    start: "a",
+    nodes: { a: { type: "approval", approvers: [{ kind: "manager" }] } },
+  };
+  const template = (key: string, name: string, policy_template_key: string | null) => ({
+    key,
+    name,
+    policy_template_key,
+    definition,
+    hidden: false,
+    sectors: null,
+  });
+  const calls = await mockBackend(page, {
+    rpc: { ...FRESH.rpc, create_flow_from_template: "flow-1" },
+    tables: {
+      ...FRESH.tables,
+      departments: [{ id: "d1", organization_id: "o1", name: "Üretim" }],
+      positions: [{ id: "p1", department_id: "d1", name: "Çalışan" }],
+      flow_templates: [
+        template("general_request", "Genel talep", null),
+        template("annual_leave", "Yıllık izin", "annual_leave"),
+      ],
+      flow_versions: [{ id: "version-1", status: "draft" }],
+    },
+  });
+  await signIn(page).catch(() => {});
+  await page.waitForURL("**/ornek-tekstil/kurulum");
+
+  await page.goto("/ornek-tekstil/kurulum?adim=4");
+  await page.getByRole("button", { name: "Excel'den aktar" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.goto("/ornek-tekstil/kurulum?adim=5");
+  await page.getByLabel("Şirket adresi").fill("Organize Sanayi Bölgesi 3. Cadde, Aydın");
+  await page.getByLabel("KVKK başvuruları için e-posta adresi").fill("kvkk@ornektekstil.test");
+  await page.getByLabel(/başvuru yöntemi/).fill("e-posta");
+  await page.getByRole("checkbox", { name: "Okudum" }).click();
+  await page.getByRole("button", { name: "Devam et" }).click();
+
+  await expect(page.getByRole("radio", { name: "Genel talep" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Yıllık izin" })).toHaveCount(0);
+  expect(calls.publish_legal_text).toHaveLength(1);
+  expect(JSON.stringify(calls.publish_legal_text)).not.toMatch(/"p_body":"[^"]*\[/);
+  await page.getByRole("button", { name: "Kurulumu bitir" }).click();
+  await expect(page.getByRole("button", { name: "Panele geç" })).toBeVisible();
+  expect(calls.create_flow_from_template).toHaveLength(1);
+  expect(calls.publish_flow_version).toEqual([{ p_version_id: "version-1" }]);
 });

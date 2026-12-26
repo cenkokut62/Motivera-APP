@@ -5391,7 +5391,7 @@ export default {
     "Votre date d'embauche (vos congés sont calculés à partir d'elle)",
   "Listede olmayan departman": "Service absent de la liste",
   "Personel kartı pozisyon ister: her yeni departmana bir “Çalışan” pozisyonu açılır. Adını ve sayısını Organizasyon ekranından değiştirebilirsiniz.":
-    "Une fiche exige un poste : chaque nouveau service reçoit un poste « Employé ». Vous pouvez le modifier dans Organisation.",
+    "Une fiche exige un poste : chaque nouveau service reçoit un poste « Çalışan ». Vous pouvez le modifier dans Organisation.",
   "Çalışılan günler": "Jours travaillés",
   "Mesai başlar": "Début de journée",
   "Mesai biter": "Fin de journée",
@@ -5441,4 +5441,6 @@ export default {
     "L'assistant vous aide à définir votre logo, vos services et le premier flux.",
   "Kurulum sihirbazını aç": "Ouvrir l'assistant de configuration",
   "isteğe bağlı": "facultatif",
+  "Logo yüklenemedi. Başka bir görsel deneyin.":
+    "Impossible de charger le logo. Essayez une autre image.",
 } satisfies Catalog;

@@ -74,7 +74,11 @@ export async function loadWizard(panel: PanelState): Promise<WizardData> {
         .select("template_key, policy_versions!inner(status)")
         .eq("tenant_id", id)
         .eq("policy_versions.status", "published"),
-      supabase.from("flows").select("id, name, flow_versions(status)").eq("tenant_id", id),
+      supabase
+        .from("flows")
+        .select("id, name, flow_versions(status)")
+        .eq("tenant_id", id)
+        .is("archived_at", null),
     ]);
   const sector = read(profile)?.[0]?.sector as string | null | undefined;
   const list = sector
@@ -118,7 +122,12 @@ export async function saveFirm(
     must(await supabase.from("tenants").update({ name }).eq("id", panel.tenantId).select("id"));
     panel.refresh();
   }
-  if (draft.logo) await saveLogo(panel.tenantId, await fitLogo(draft.logo), data.logoPath);
+  if (draft.logo)
+    try {
+      await saveLogo(panel.tenantId, await fitLogo(draft.logo), data.logoPath);
+    } catch {
+      throw new Error(t("Logo yüklenemedi. Başka bir görsel deneyin."));
+    }
   const me = data.owner;
   if (me && draft.hired && (draft.hired !== me.hired || !me.verified))
     must(
@@ -134,7 +143,9 @@ export async function saveFirm(
 export async function saveDepartments(panel: PanelState, data: WizardData, picked: string[]) {
   if (!picked.length && !data.org.departments.length)
     throw new Error(t("En az bir departman seçin ya da yazın"));
-  if (!picked.length) return;
+  // With no position anywhere no card can be made, so the departments already there get one too.
+  const none = !data.org.positions.length;
+  if (!picked.length && !none) return;
   let organizationId = data.org.organizations[0]?.id;
   organizationId ??= must<{ id: string }>(
     await supabase
@@ -143,7 +154,7 @@ export async function saveDepartments(panel: PanelState, data: WizardData, picke
       .select("id")
       .single(),
   ).id;
-  const existing = data.org.departments.filter((d) => picked.some((p) => same(p, d.name)));
+  const existing = data.org.departments.filter((d) => none || picked.some((p) => same(p, d.name)));
   const missing = picked.filter((p) => !data.org.departments.some((d) => same(p, d.name)));
   const made = missing.length
     ? must(

@@ -5438,7 +5438,7 @@ export default {
     "Ihr Eintrittsdatum (daraus wird Ihr Urlaubsanspruch berechnet)",
   "Listede olmayan departman": "Abteilung nicht in der Liste",
   "Personel kartı pozisyon ister: her yeni departmana bir “Çalışan” pozisyonu açılır. Adını ve sayısını Organizasyon ekranından değiştirebilirsiniz.":
-    "Eine Personalkarte braucht eine Position: Jede neue Abteilung erhält die Position „Mitarbeiter“. Name und Anzahl ändern Sie unter Organisation.",
+    "Eine Personalkarte braucht eine Position: Jede neue Abteilung erhält die Position „Çalışan“. Name und Anzahl ändern Sie unter Organisation.",
   "Çalışılan günler": "Arbeitstage",
   "Mesai başlar": "Arbeitsbeginn",
   "Mesai biter": "Arbeitsende",
@@ -5488,4 +5488,6 @@ export default {
     "Der Einrichtungsassistent hilft, Logo, Abteilungen und ersten Ablauf festzulegen.",
   "Kurulum sihirbazını aç": "Einrichtungsassistent öffnen",
   "isteğe bağlı": "optional",
+  "Logo yüklenemedi. Başka bir görsel deneyin.":
+    "Das Logo konnte nicht hochgeladen werden. Versuchen Sie ein anderes Bild.",
 } satisfies Catalog;

@@ -307,7 +307,6 @@ function OrgFields({ data, d, set }: FieldsProps) {
               e.stopPropagation();
               add();
             }}
-            onBlur={add}
           />
         )}
       </Labeled>
@@ -713,13 +712,18 @@ function Wizard({ panel }: { panel: PanelState }) {
       const now = await load();
       if (!now) throw new Error(t("Kaydedilemedi. Tekrar deneyin."));
       if (key === "firm") await saveFirm(panel, now, d);
-      if (key === "org") await saveDepartments(panel, now, d.picked);
+      if (key === "org") {
+        // A name still in the box counts as picked.
+        const own = d.own.trim();
+        const typed = own && !d.picked.some((p) => same(p, own)) ? [own] : [];
+        await saveDepartments(panel, now, [...d.picked, ...typed]);
+      }
       if (key === "calendar") await saveCalendar(panel, now, d.week, d.weekTouched);
       if (key === "team" && d.send) await sendNotices(panel);
       if (key === "legal") await saveLegal(panel, now, d.values, d.read);
       if (key === "flow") await publishTemplate(panel, now, d.flow);
       await load();
-      set({ logo: null, picked: [], weekTouched: false, send: false });
+      set({ logo: null, picked: [], own: "", weekTouched: false, send: false });
       go(at + 1);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t("Kaydedilemedi. Tekrar deneyin."));

@@ -5322,7 +5322,7 @@ export default {
     "Your own hire date (your leave entitlement is counted from it)",
   "Listede olmayan departman": "Department not in the list",
   "Personel kartı pozisyon ister: her yeni departmana bir “Çalışan” pozisyonu açılır. Adını ve sayısını Organizasyon ekranından değiştirebilirsiniz.":
-    "A staff record needs a position: each new department gets one “Employee” position. You can change its name and count on the Organisation page.",
+    "A staff record needs a position: each new department gets one “Çalışan” position. You can change its name and count on the Organisation page.",
   "Çalışılan günler": "Working days",
   "Mesai başlar": "Work starts",
   "Mesai biter": "Work ends",
@@ -5372,4 +5372,6 @@ export default {
     "The setup wizard helps you define your logo, departments and first flow together.",
   "Kurulum sihirbazını aç": "Open the setup wizard",
   "isteğe bağlı": "optional",
+  "Logo yüklenemedi. Başka bir görsel deneyin.":
+    "The logo could not be uploaded. Try another image.",
 } satisfies Catalog;

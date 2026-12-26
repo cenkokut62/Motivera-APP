@@ -5344,7 +5344,7 @@ export default {
     "Su fecha de ingreso (de ella se calculan sus vacaciones)",
   "Listede olmayan departman": "Departamento que no está en la lista",
   "Personel kartı pozisyon ister: her yeni departmana bir “Çalışan” pozisyonu açılır. Adını ve sayısını Organizasyon ekranından değiştirebilirsiniz.":
-    "Una ficha necesita un puesto: cada departamento nuevo recibe un puesto «Empleado». Puede cambiarlo en Organización.",
+    "Una ficha necesita un puesto: cada departamento nuevo recibe un puesto «Çalışan». Puede cambiarlo en Organización.",
   "Çalışılan günler": "Días laborables",
   "Mesai başlar": "Inicio de jornada",
   "Mesai biter": "Fin de jornada",
@@ -5394,4 +5394,6 @@ export default {
     "El asistente le ayuda a definir su logotipo, departamentos y primer flujo.",
   "Kurulum sihirbazını aç": "Abrir el asistente de configuración",
   "isteğe bağlı": "opcional",
+  "Logo yüklenemedi. Başka bir görsel deneyin.":
+    "No se pudo subir el logotipo. Pruebe con otra imagen.",
 } satisfies Catalog;
