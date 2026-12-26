@@ -3,4 +3,4 @@
 :HL["/motivera-logo-on-light.svg","image"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"mesafeli-satis-sozlesmesi","h":96,"c":"$Q2"}]]
-0:{"b":"1bWB5ymUhxahKxuhaPLYD","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"Uemr3SuZuOk2S84BpDQTv","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
