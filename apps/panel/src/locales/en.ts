@@ -5480,4 +5480,18 @@ export default {
   "Bu süzgeçte kimse yok.": "Nobody in this filter.",
   "Henüz yayınlanmış sürüm yok.": "No published version yet.",
   "Metni gör": "View text",
+  "Otomatik hatırlat": "Remind automatically",
+  "Onaylamayana 3 günde bir, en fazla 3 kez bildirim gider.":
+    "Those who have not confirmed are notified every 3 days, at most 3 times.",
+  "Bekleyenlere hatırlat": "Remind those waiting",
+  "{count} kişiye hatırlatma gönderildi": "Reminder sent to {count} people",
+  "Bu kişilere bugün zaten hatırlatıldı.": "These people were already reminded today.",
+  "Hatırlatma gönderilemedi. Tekrar deneyin.": "The reminder could not be sent. Try again.",
+  "Hesabı yok": "No account",
+  Hatırlatıldı: "Reminded",
+  "Gözden geçirme tarihi": "Review date",
+  "Bu tarihten 30 gün önce yönetmelik yetkililerine hatırlatma gider.":
+    "Policy managers are reminded 30 days before this date.",
+  "Yönetmelik onayınız bekleniyor: {title}": "Please confirm the policy: {title}",
+  "Yönetmeliği gözden geçirme zamanı: {title}": "Time to review the policy: {title}",
 } satisfies Catalog;

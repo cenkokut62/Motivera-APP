@@ -259,6 +259,18 @@ const TEXTS = {
     "Document à lire",
     "Documento por leer",
   ],
+  "Onayınızı bekleyen bir yönetmelik var": [
+    "A policy is waiting for your confirmation",
+    "Eine Richtlinie wartet auf Ihre Bestätigung",
+    "Un règlement attend votre confirmation",
+    "Un reglamento espera su confirmación",
+  ],
+  "Yönetmeliği gözden geçirme zamanı": [
+    "Time to review a policy",
+    "Zeit, eine Richtlinie zu überprüfen",
+    "Il est temps de réviser un règlement",
+    "Es hora de revisar un reglamento",
+  ],
   "Yönetmelik yayınlandı": [
     "A policy was published",
     "Eine Richtlinie wurde veröffentlicht",

@@ -5,7 +5,9 @@ import {
   Button,
   Dialog,
   DialogContent,
+  Field,
   Input,
+  Switch,
   Tabs,
   TabsList,
   TabsTrigger,
@@ -13,8 +15,8 @@ import {
   toast,
 } from "@motivera/ui";
 import { downloadCsv } from "@motivera/ui/csv";
-import { Download, Printer, Smartphone } from "lucide-react";
-import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
+import { Download, Printer, Send, Smartphone } from "lucide-react";
+import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { PhoneFrame } from "./phone-frame";
 import { splitHeadings, versionChanges } from "./policy-diff";
@@ -26,6 +28,10 @@ export interface AckRow {
   employee_id: string;
   full_name: string;
   acked_at: string | null;
+  department: string;
+  job: string;
+  reminded_at: string | null;
+  has_account: boolean;
 }
 
 export interface VersionEntry {
@@ -265,26 +271,42 @@ export function TextAside({
   );
 }
 
+/** The server sends one reminder a day; the same window hides the button. */
+const remindedToday = (r: AckRow) =>
+  !!r.reminded_at && Date.now() - new Date(r.reminded_at).getTime() < 23 * 3_600_000;
+
 export function AckReport({
   policyId,
   name,
   version,
   sample,
+  auto,
+  busy,
+  onAuto,
 }: {
   policyId: string;
   name: string;
   version: number;
   sample?: AckRow[];
+  auto: boolean;
+  busy: boolean;
+  onAuto: (on: boolean) => void;
 }) {
   const [rows, setRows] = useState<AckRow[] | null | undefined>(sample);
   const [tab, setTab] = useState<"waiting" | "done" | "all">("waiting");
   const [query, setQuery] = useState("");
+  const [department, setDepartment] = useState<string>();
+  const [sending, setSending] = useState(false);
+  const load = useCallback(
+    () =>
+      supabase
+        .rpc("policy_ack_report", { p_policy_id: policyId })
+        .then(({ data, error }) => setRows(error ? null : data)),
+    [policyId],
+  );
   useEffect(() => {
-    if (sample) return;
-    supabase
-      .rpc("policy_ack_report", { p_policy_id: policyId })
-      .then(({ data, error }) => setRows(error ? null : data));
-  }, [policyId, sample]);
+    if (!sample) void load();
+  }, [load, sample]);
   if (rows === undefined)
     return <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>;
   if (rows === null)
@@ -293,12 +315,39 @@ export function AckReport({
   const waiting = rows.filter((r) => !r.acked_at);
   const done = rows.length - waiting.length;
   const rate = rows.length ? Math.round((done / rows.length) * 100) : 0;
+  const departments = [...new Set(rows.map((r) => r.department))].map((d) => {
+    const all = rows.filter((r) => r.department === d);
+    return { name: d, total: all.length, done: all.filter((r) => r.acked_at).length };
+  });
   const lower = query.toLocaleLowerCase("tr");
   const shown = rows.filter(
     (r) =>
       (tab === "all" || (tab === "done") === !!r.acked_at) &&
+      (!department || r.department === department) &&
       r.full_name.toLocaleLowerCase("tr").includes(lower),
   );
+  const remindable = shown.filter((r) => !r.acked_at && r.has_account && !remindedToday(r));
+
+  async function remind(people: AckRow[]) {
+    const ids = people.map((p) => p.employee_id);
+    let count = ids.length;
+    if (sample) {
+      const now = new Date().toISOString();
+      setRows(rows!.map((r) => (ids.includes(r.employee_id) ? { ...r, reminded_at: now } : r)));
+    } else {
+      setSending(true);
+      const { data, error } = await supabase.rpc("remind_policy", {
+        p_policy_id: policyId,
+        p_employee_ids: ids,
+      });
+      setSending(false);
+      if (error) return toast.error(t("Hatırlatma gönderilemedi. Tekrar deneyin."));
+      count = data as number;
+      void load();
+    }
+    if (count) toast.success(t("{count} kişiye hatırlatma gönderildi", { count }));
+    else toast.info(t("Bu kişilere bugün zaten hatırlatıldı."));
+  }
   const bar = (percent: number, label: string) => (
     <div
       role="progressbar"
@@ -326,6 +375,37 @@ export function AckReport({
           </p>
           {bar(rate, t("Onay oranı"))}
         </div>
+        {departments.length > 1 && (
+          <div className="flex flex-col gap-1">
+            <h3 className="font-heading text-sm font-semibold">{t("Departmanlar")}</h3>
+            {departments.map((d) => (
+              <button
+                key={d.name}
+                type="button"
+                aria-pressed={department === d.name}
+                onClick={() => setDepartment(department === d.name ? undefined : d.name)}
+                className="flex flex-col gap-1.5 py-2 text-left text-sm hover:text-primary aria-pressed:text-primary"
+              >
+                <span className="flex justify-between gap-3">
+                  <span className="font-medium">{d.name}</span>
+                  <span className="text-foreground-muted tabular-nums">
+                    {d.done}/{d.total}
+                  </span>
+                </span>
+                {bar(Math.round((d.done / d.total) * 100), d.name)}
+              </button>
+            ))}
+          </div>
+        )}
+        <label className="flex items-start justify-between gap-3 border-t border-border pt-4 text-sm">
+          <span>
+            <span className="font-medium">{t("Otomatik hatırlat")}</span>
+            <span className="block text-[0.8125rem] text-foreground-muted">
+              {t("Onaylamayana 3 günde bir, en fazla 3 kez bildirim gider.")}
+            </span>
+          </span>
+          <Switch checked={auto} disabled={busy} onCheckedChange={onAuto} />
+        </label>
       </div>
 
       <div className="flex min-w-0 flex-col gap-3">
@@ -354,9 +434,10 @@ export function AckReport({
               onClick={() =>
                 downloadCsv(
                   `${name} - ${t("onay durumu")}.csv`,
-                  [t("Ad Soyad"), t("Onay tarihi")],
+                  [t("Ad Soyad"), t("Departman"), t("Onay tarihi")],
                   shown.map((r) => [
                     r.full_name,
+                    r.department,
                     r.acked_at ? dateFmt.format(new Date(r.acked_at)) : t("Bekliyor"),
                   ]),
                 )
@@ -365,13 +446,29 @@ export function AckReport({
               <Download />
               {t("CSV indir")}
             </Button>
+            {remindable.length > 0 && (
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={sending}
+                onClick={() => void remind(remindable)}
+              >
+                <Send />
+                {t("Bekleyenlere hatırlat")}
+              </Button>
+            )}
           </div>
         </div>
         <ul className="flex flex-col divide-y divide-border border-t border-border">
           {shown.map((r) => (
             <li key={r.employee_id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
               <Avatar name={r.full_name} id={r.employee_id} size={36} />
-              <span className="min-w-0 flex-1 truncate font-medium">{r.full_name}</span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate font-medium">{r.full_name}</span>
+                <span className="truncate text-[0.8125rem] text-foreground-muted">
+                  {r.job} · {r.department}
+                </span>
+              </span>
               <span
                 className={cn(
                   "text-[0.8125rem]",
@@ -379,6 +476,22 @@ export function AckReport({
                 )}
               >
                 {r.acked_at ? dateFmt.format(new Date(r.acked_at)) : t("Bekliyor")}
+              </span>
+              <span className="flex w-28 justify-end text-[0.8125rem] text-foreground-muted">
+                {r.acked_at ? null : !r.has_account ? (
+                  t("Hesabı yok")
+                ) : remindedToday(r) ? (
+                  t("Hatırlatıldı")
+                ) : (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={sending}
+                    onClick={() => void remind([r])}
+                  >
+                    {t("Hatırlat")}
+                  </Button>
+                )}
               </span>
             </li>
           ))}
@@ -456,5 +569,38 @@ export function VersionHistory({
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+/** When the policy is due for another look; saved on leaving the field, a half-typed year is not a date yet. */
+export function ReviewDate({
+  value,
+  onSave,
+}: {
+  value: string | null;
+  /** Absent for a reader who may not change the date. */
+  onSave?: (date: string | null) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-2 lg:border-l lg:border-border lg:pl-5">
+      <Field label={t("Gözden geçirme tarihi")}>
+        {(p) => (
+          <Input
+            {...p}
+            key={value}
+            type="date"
+            defaultValue={value ?? ""}
+            disabled={!onSave}
+            onBlur={(e) => {
+              const next = e.target.value || null;
+              if (next !== value && (!next || next > "2000")) onSave?.(next);
+            }}
+          />
+        )}
+      </Field>
+      <p className="text-[0.8125rem] text-foreground-muted">
+        {t("Bu tarihten 30 gün önce yönetmelik yetkililerine hatırlatma gider.")}
+      </p>
+    </div>
   );
 }

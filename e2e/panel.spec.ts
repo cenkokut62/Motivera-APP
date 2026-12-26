@@ -663,3 +663,63 @@ test("policy text is kept when a draft is opened and written before publishing",
   await page.getByRole("button", { name: "Metni gör" }).click();
   await expect(page.getByRole("dialog")).toContainText("Avans.");
 });
+
+test("policy confirmations: only people who can be reminded are sent", async ({ page }) => {
+  const person = (id: string, full_name: string, extra: Record<string, unknown> = {}) => ({
+    employee_id: id,
+    full_name,
+    acked_at: null,
+    department: "Üretim",
+    job: "Operatör",
+    reminded_at: null,
+    has_account: true,
+    ...extra,
+  });
+  const policy = {
+    id: "pol1",
+    name: "Avans Yönetmeliği",
+    template_key: null,
+    employee_visible: true,
+    require_ack: true,
+    ack_auto_remind: false,
+    review_date: null,
+    policy_versions: [
+      {
+        id: "v1",
+        status: "published",
+        version: 1,
+        body: "Avans.",
+        published_at: "2026-12-10T09:00:00Z",
+        published_by: null,
+        policy_parameters: [],
+      },
+    ],
+  };
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_permissions: ["panel.access", "policies.view", "policies.manage"],
+      policy_ack_report: [
+        person("e1", "Ayşe Demir"),
+        person("e2", "Mehmet Yıldız", { has_account: false }),
+        person("e3", "Elif Kaya", { reminded_at: new Date().toISOString() }),
+        person("e4", "Can Öztürk", { acked_at: "2026-12-11T08:00:00Z" }),
+      ],
+      remind_policy: 1,
+    },
+    tables: { policies: [policy] },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/yonetmelikler");
+  await page.getByRole("tab", { name: "Çalışanlar" }).click();
+  await expect(page.getByText("Hesabı yok")).toBeVisible();
+  await page.getByRole("button", { name: "Bekleyenlere hatırlat" }).click();
+  await expect(page.getByText("1 kişiye hatırlatma gönderildi")).toBeVisible();
+  expect(calls.remind_policy).toEqual([{ p_policy_id: "pol1", p_employee_ids: ["e1"] }]);
+  await page.getByRole("switch", { name: /Otomatik hatırlat/ }).click();
+  await expect.poll(() => calls["PATCH policies"]).toEqual([{ ack_auto_remind: true }]);
+  await page.getByRole("tab", { name: "Geçmiş" }).click();
+  const date = page.getByLabel("Gözden geçirme tarihi");
+  await date.fill("2027-06-10");
+  await date.blur();
+  await expect.poll(() => calls["PATCH policies"]?.at(-1)).toEqual({ review_date: "2027-06-10" });
+});
