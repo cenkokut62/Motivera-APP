@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(18);
+select plan(20);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000029a0', 'rt-owner-a@example.invalid'),
@@ -138,9 +138,39 @@ select pg_temp.as_user('00000000-0000-4000-a000-0000000029b0');
 select throws_ok('insert into public.request_drafts (tenant_id, employee_id, flow_id, input) values (pg_temp.tid(''rt-test-a''), pg_temp.emp(''ST''), (select flow from ctx), ''{}'')',
   '42501', null, 'nobody writes a draft for another');
 reset role;
-select is((select count(*)::int from pg_constraint where confrelid = 'public.employees'::regclass and confdeltype = 'c'
-  and conrelid in ('private.request_messages'::regclass, 'private.approval_delegations'::regclass, 'public.request_drafts'::regclass)),
-  3, 'anonymising a card removes its messages, switch and drafts');
+-- A task goes to the deputy too.
+insert into public.flows (tenant_id, name) values (pg_temp.tid('rt-test-a'), 'Görevli');
+insert into public.flow_versions (tenant_id, flow_id, status, version, definition, published_at)
+select f.tenant_id, f.id, 'published', 1,
+  '{"start": "a", "nodes": {"a": {"type": "task", "assignee": [{"kind": "manager"}], "title": "Kartı teslim al", "next": "ok"},
+    "ok": {"type": "end", "outcome": "approved"}}}'::jsonb, now()
+from public.flows f where f.name = 'Görevli';
+update public.employees set manager_employee_id = pg_temp.emp('MD') where id = pg_temp.emp('ST');
+select private.flow_start(f.id, pg_temp.emp('ST'), null, '{}') from public.flows f where f.name = 'Görevli';
+select is((select t.assignee_employee_id from public.flow_tasks t where t.tenant_id = pg_temp.tid('rt-test-a')), pg_temp.emp('DP'),
+  'the deputy gets the task');
+
+-- A finished request can still be read, but the requester has nobody to write to.
+update public.flow_approvals set status = 'cancelled' where run_id = (select run from ctx);
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-4000-a000-0000000029a3');
+select throws_ok('select public.send_request_message((select run from ctx), ''x'')', '22023', null, 'nobody left to read it');
+reset role;
+
+-- Anonymising a card: the leaver's message, draft and switch are gone.
+update public.tenants set employee_retention_years = 1 where id = pg_temp.tid('rt-test-a');
+update public.employees set status = 'left', hire_date = date '2023-01-01', leave_date = date '2024-01-01', leave_reason = '03'
+  where id in (pg_temp.emp('ST'), pg_temp.emp('DP'));
+select set_config('motivera.st', pg_temp.emp('ST')::text, true), set_config('motivera.dp', pg_temp.emp('DP')::text, true);
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-4000-a000-0000000029a0');
+select public.anonymize_employee(current_setting('motivera.st')::uuid);
+select public.anonymize_employee(current_setting('motivera.dp')::uuid);
+reset role;
+select is((select count(*)::int from private.request_messages where author_employee_id = current_setting('motivera.st')::uuid)
+  + (select count(*)::int from public.request_drafts where employee_id = current_setting('motivera.st')::uuid)
+  + (select count(*)::int from private.approval_delegations where employee_id = current_setting('motivera.dp')::uuid),
+  0, 'anonymising a card removes its messages, drafts and switch');
 
 select * from finish();
 rollback;

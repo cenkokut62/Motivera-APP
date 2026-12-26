@@ -49,6 +49,10 @@ const DETAIL = {
   upcoming: [[{ kind: "top_manager" }]],
   approvals: [{ name: "Elif Kaya", status: "pending", auto: false }],
   people: {},
+  can_message: true,
+  can_write: true,
+  can_remind: false,
+  budget: null,
   decider: {
     position: "Satış Uzmanı",
     department: "Satış",
@@ -906,4 +910,94 @@ test("the firm sets the frame of its PDFs and sees the real file", async ({ page
   expect(calls["style"]).toEqual([
     expect.objectContaining({ confidential: true, signatures: true }),
   ]);
+});
+
+test("a message is sent, the requester reminds, a draft is kept and rules show", async ({
+  page,
+}) => {
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_requests: [
+        {
+          id: "00000000-0000-4000-a000-0000000000d1",
+          flow_name: "Yıllık izin",
+          status: "waiting",
+          outcome: null,
+          started_at: "2026-12-24T09:00:00Z",
+          ended_at: null,
+          can_withdraw: false,
+        },
+      ],
+      request_flows: [
+        {
+          flow_id: "f1",
+          name: "Yıllık izin",
+          form: { fields: [{ key: "aciklama", label: "Açıklama", type: "text", required: true }] },
+          defaults: {},
+        },
+      ],
+      my_exceptions: [],
+      request_detail: { ...DETAIL, decider: null, can_remind: true },
+      request_timeline: TIMELINE,
+      request_messages: [
+        {
+          id: "m1",
+          author_name: "Elif Kaya",
+          mine: false,
+          body: "Tarih kesin mi?",
+          created_at: "2026-12-24T10:00:00Z",
+        },
+      ],
+      remind_request: 1,
+      check_request: {
+        rules: [{ label: "Kalan izin yeterli", ok: false }],
+        approvers: ["Elif Kaya"],
+      },
+    },
+    tables: {
+      request_drafts: [
+        {
+          id: "00000000-0000-4000-a000-0000000000e1",
+          flow_id: "f1",
+          input: { aciklama: "Yarım kalan" },
+          updated_at: "2026-12-23T09:00:00Z",
+        },
+      ],
+      employees: [{ id: "00000000-0000-4000-a000-0000000000f1" }],
+    },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/talepler");
+  await expect(page.getByText("Tarih kesin mi?")).toBeVisible();
+  await page.getByRole("textbox", { name: "Mesajınız" }).fill("Evet, kesin.");
+  await page.getByRole("button", { name: "Gönder" }).click();
+  await expect.poll(() => calls["send_request_message"]?.length).toBe(1);
+  await page.getByRole("button", { name: "Hatırlat" }).click();
+  await expect(page.getByText("Hatırlatma gönderildi")).toBeVisible();
+  await page.getByRole("button", { name: "Devam et" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Açıklama")).toHaveValue("Yarım kalan");
+  await expect(dialog.getByText("İlk onay: Elif Kaya")).toBeVisible();
+  await dialog.getByLabel("Açıklama").fill("Tamamlandı");
+  await expect(dialog.getByText("Taslak kaydedildi")).toBeVisible();
+  expect(calls["PATCH request_drafts"]?.at(-1)).toMatchObject({
+    input: { aciklama: "Tamamlandı" },
+  });
+  await dialog.getByRole("button", { name: "Gönder" }).click();
+  await expect.poll(() => calls["DELETE request_drafts"]?.length).toBe(1);
+});
+
+test("an approver hands over to the deputy while away", async ({ page }) => {
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_approvals: [],
+      my_tasks: [],
+      iban_requests: [],
+      my_delegation: { deputy: "Can Öztürk", on: false },
+    },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/onaylar");
+  await page.getByRole("switch", { name: "İzindeyim, Can Öztürk kişisine devret" }).click();
+  await expect.poll(() => calls["set_delegation"]?.[0]).toMatchObject({ p_on: true });
 });

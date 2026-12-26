@@ -342,10 +342,9 @@ export function RequestsPage() {
         <RequestDialog
           flow={form.flow}
           draft={form.draft}
-          onClose={() => {
+          onClose={(saved) => {
             setForm(undefined);
-            // The window saves once more as it closes.
-            setTimeout(reload, 500);
+            void saved.then(reload);
           }}
           onDone={(documentFor) => {
             setForm(undefined);
@@ -496,7 +495,12 @@ function RequestDetailView({
       <AdvanceDocuments id={item.id} />
       {detail?.can_message && (
         <Section title={t("Yazışma")}>
-          <Thread runId={item.id} messages={messages} onSent={reloadMessages} />
+          <Thread
+            runId={item.id}
+            messages={messages}
+            onSent={reloadMessages}
+            canWrite={detail.can_write}
+          />
         </Section>
       )}
       {request && request.events.length > 0 && (
@@ -565,7 +569,8 @@ function RequestDialog({
 }: {
   flow: RequestFlow;
   draft?: Draft;
-  onClose: () => void;
+  /** `saved` resolves when the draft has reached the server. */
+  onClose: (saved: Promise<unknown>) => void;
   onDone: (documentFor?: string) => void;
 }) {
   const panel = usePanel();
@@ -591,6 +596,7 @@ function RequestDialog({
     values,
     draft?.id,
   );
+  const close = () => onClose(saving.flush());
   const check = useCheck(panel.tenantId, flow.flow_id, flow.form.fields, values);
 
   function fail(message: string) {
@@ -666,7 +672,7 @@ function RequestDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
+    <Dialog open onOpenChange={(o) => !o && close()}>
       <DialogContent
         icon={MODULE_ICONS.talepler}
         title={flow.name}
@@ -678,7 +684,7 @@ function RequestDialog({
                 {t("Taslak kaydedildi")}
               </span>
             )}
-            <Button variant="ghost" onClick={onClose}>
+            <Button variant="ghost" onClick={close}>
               {t("Kapat")}
             </Button>
             <Button onClick={send} disabled={busy}>

@@ -115,9 +115,16 @@ export function useDraft(
   /** After a refused send the form is saved again as it changes. */
   const resume = useCallback(() => {
     stopped.current = false;
-  }, []);
+    if (latest.current !== first.current) save();
+  }, [save]);
 
-  return { saved, stop, resume };
+  /** Saves what is waiting; resolves when every save has reached the server. */
+  const flush = useCallback(() => {
+    if (timer.current && !stopped.current) save();
+    return queue.current;
+  }, [save]);
+
+  return { saved, stop, resume, flush };
 }
 
 export interface Check {

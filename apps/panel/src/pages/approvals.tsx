@@ -527,7 +527,12 @@ function ApprovalDetail({
         </Tabs>
       )}
       {view === "talk" ? (
-        <Thread runId={approval.run_id} messages={messages} onSent={reloadMessages} />
+        <Thread
+          runId={approval.run_id}
+          messages={messages}
+          onSent={reloadMessages}
+          canWrite={!!detail?.can_write}
+        />
       ) : view === "request" ? (
         <div className="flex flex-col gap-5">
           <Facts detail={detail} input={approval.input} />

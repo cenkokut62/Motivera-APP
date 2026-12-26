@@ -32,14 +32,31 @@ export function Thread({
   runId,
   messages,
   onSent,
+  canWrite,
 }: {
   runId: string;
   messages: Message[];
+  canWrite: boolean;
   onSent: () => void;
 }) {
   const [text, setText] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+
+  // The thread on screen is read: its notice is cleared, so that the next message sends a new one. A notice
+  // still unread here means messages arrived without a reload.
+  useEffect(() => {
+    supabase
+      .from("notifications")
+      .update({ read_at: new Date().toISOString() })
+      .eq("run_id", runId)
+      .eq("kind", "request_message")
+      .is("read_at", null)
+      .select("id")
+      .then(({ data }) => {
+        if (data?.length) onSent();
+      });
+  }, [runId, messages, onSent]);
 
   async function send() {
     if (!text.trim() || busy) return;
@@ -82,20 +99,22 @@ export function Thread({
         </div>
       ))}
       {error && <Alert tone="danger">{error}</Alert>}
-      <form onSubmit={own(send)} className="flex items-end gap-3">
-        <Textarea
-          className="min-w-0 flex-1"
-          rows={2}
-          maxLength={1000}
-          value={text}
-          aria-label={t("Mesajınız")}
-          placeholder={t("Mesajınız")}
-          onChange={(e) => setText(e.target.value)}
-        />
-        <Button type="submit" disabled={busy || !text.trim()}>
-          {t("Gönder")}
-        </Button>
-      </form>
+      {canWrite && (
+        <form onSubmit={own(send)} className="flex items-end gap-3">
+          <Textarea
+            className="min-w-0 flex-1"
+            rows={2}
+            maxLength={1000}
+            value={text}
+            aria-label={t("Mesajınız")}
+            placeholder={t("Mesajınız")}
+            onChange={(e) => setText(e.target.value)}
+          />
+          <Button type="submit" disabled={busy || !text.trim()}>
+            {t("Gönder")}
+          </Button>
+        </form>
+      )}
       <p className="text-xs text-foreground-muted">
         {t("Yazışmayı talebi açan ve onaylayıcılar görür.")}
       </p>

@@ -155,6 +155,9 @@ begin
 
   return jsonb_build_object(
     'can_message', v_run.trigger = 'form',
+    -- A requester writes only while somebody still has to decide.
+    'can_write', v_run.trigger = 'form' and (v_run.subject_employee_id <> v_me or exists (
+      select 1 from public.flow_approvals a where a.run_id = v_run.id and a.status = 'pending')),
     'can_remind', v_run.trigger = 'form' and v_run.status = 'waiting' and v_run.subject_employee_id = v_me
       and exists (select 1 from public.flow_approvals a where a.run_id = v_run.id and a.status = 'pending'
         and not private.reminded_today(a.run_id, a.approver_employee_id)),
@@ -237,6 +240,10 @@ begin
   end if;
   if char_length(btrim(coalesce(p_body, ''))) not between 1 and 1000 then
     raise exception 'Mesaj 1 ile 1000 karakter arasında olmalı' using errcode = '22023';
+  end if;
+  if v_me = v_run.subject_employee_id and not exists (
+    select 1 from public.flow_approvals a where a.run_id = v_run.id and a.status = 'pending') then
+    raise exception 'Bu talepte mesajı okuyacak bir onaylayıcı yok' using errcode = '22023';
   end if;
   if (select count(*) from private.request_messages m
     where m.author_employee_id = v_me and m.created_at > now() - interval '1 hour') >= 30 then
@@ -487,3 +494,9 @@ grant execute on function private.request_messages(uuid), public.request_message
   private.set_delegation(uuid,boolean), public.set_delegation(uuid,boolean),
   private.check_request(uuid,uuid,jsonb), public.check_request(uuid,uuid,jsonb)
   to authenticated;
+
+select pg_temp.patch('private.shred_anonymized_tenant()', $a$delete from private.tenant_keys where tenant_id = new.id;$a$,
+  $b$delete from private.request_messages where tenant_id = new.id;
+  delete from public.request_drafts where tenant_id = new.id;
+  delete from private.approval_delegations where tenant_id = new.id;
+  delete from private.tenant_keys where tenant_id = new.id;$b$);
