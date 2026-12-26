@@ -1,7 +1,6 @@
-import { dateLocale, t } from "@motivera/ui/i18n";
+import { t } from "@motivera/ui/i18n";
 import {
   Alert,
-  Block,
   Button,
   Dialog,
   DialogContent,
@@ -12,16 +11,14 @@ import {
   toast,
 } from "@motivera/ui";
 import { Check } from "@motivera/ui/icons";
-import { useCallback, useEffect, useState } from "react";
-import { MODULE_ICONS } from "../lib/module-icons";
-import { usePanel } from "../lib/panel";
+import { useState } from "react";
 import { supabase } from "../lib/supabase";
-import { useWaitingChanged, waitingChanged } from "../lib/waiting";
+import { waitingChanged } from "../lib/waiting";
 import type { AskField } from "./flow-editor/flow-values";
 import { parseAnswerNumber } from "./flow-answer";
 import { own } from "./payroll-section";
 
-interface Task {
+export interface Task {
   id: string;
   kind: "task" | "ask";
   title: string;
@@ -34,72 +31,9 @@ interface Task {
 
 /** The server\'s own wording, compared not shown. */
 const TASK_CLOSED = "Bu görev artık açık değil"; // i18n-stored
-const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long", timeStyle: "short" });
 
-/** Tasks and questions a flow gave the signed-in person (doc §8.1). Nothing is drawn when there are none. */
-export function TaskList({ onCount }: { onCount: (n: number) => void }) {
-  const panel = usePanel();
-  const [items, setItems] = useState<Task[] | null>([]);
-  const [open, setOpen] = useState<Task>();
-  const reload = useCallback(() => {
-    supabase.rpc("my_tasks", { p_tenant_id: panel.tenantId }).then(({ data, error }) => {
-      setItems(error ? null : (data as unknown as Task[]));
-      onCount((data as unknown as Task[] | null)?.length ?? 0);
-    });
-  }, [panel.tenantId, onCount]);
-  useEffect(reload, [reload]);
-  useWaitingChanged(reload);
-  if (items === null)
-    return (
-      <Alert title={t("Görevler yüklenemedi")}>
-        {t("Bağlantınızı kontrol edip sayfayı yenileyin.")}
-      </Alert>
-    );
-  return (
-    <>
-      {items.map((task) => (
-        <Block
-          key={task.id}
-          icon={MODULE_ICONS.talepler}
-          title={task.title}
-          note={[
-            task.flow_name,
-            task.subject_name,
-            t("Son gün {date}", { date: dateFmt.format(new Date(task.due_at)) }),
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-          bodyClassName="px-4 py-3"
-          action={
-            <Button onClick={() => setOpen(task)}>
-              <Check />
-              {task.kind === "ask" ? t("Yanıtla") : t("Tamamladım")}
-            </Button>
-          }
-        >
-          <p className="whitespace-pre-line text-sm text-foreground-muted">
-            {task.note ??
-              (task.kind === "ask"
-                ? t("Sizden bilgi isteniyor.")
-                : t("Sizden bir işlem bekleniyor."))}
-          </p>
-        </Block>
-      ))}
-      {open && (
-        <TaskDialog
-          task={open}
-          onClose={() => setOpen(undefined)}
-          onDone={() => {
-            setOpen(undefined);
-            reload();
-          }}
-        />
-      )}
-    </>
-  );
-}
-
-function TaskDialog({
+/** Answers a task or a question a flow gave the signed-in person (doc §8.1). */
+export function TaskDialog({
   task,
   onClose,
   onDone,

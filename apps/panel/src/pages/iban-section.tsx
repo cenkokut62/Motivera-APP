@@ -6,16 +6,15 @@ import {
   Dialog,
   DialogContent,
   Input,
-  Rows,
   Textarea,
   blockBodyClass,
   toast,
 } from "@motivera/ui";
 import { CreditCard } from "@motivera/ui/icons";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { PanelState } from "../lib/panel";
 import { supabase } from "../lib/supabase";
-import { useWaitingChanged, waitingChanged } from "../lib/waiting";
+import { waitingChanged } from "../lib/waiting";
 import { Field } from "../lib/ui";
 import { own } from "./payroll-section";
 
@@ -125,98 +124,66 @@ export function MyIban({ panel }: { panel: PanelState }) {
   );
 }
 
-interface Waiting {
+export interface IbanWaiting {
   id: string;
   name: string;
   masked: string;
 }
 
-/** Onay kutusu: IBAN changes waiting for a payroll editor. Renders nothing when there are none. */
-export function IbanRequests({
-  panel,
-  onCount,
-}: {
-  panel: PanelState;
-  onCount: (n: number) => void;
-}) {
-  const [items, setItems] = useState<Waiting[]>([]);
-  const [opened, setOpened] = useState<Record<string, string>>({});
-  const [refusing, setRefusing] = useState<Waiting>();
+/** One IBAN change waiting for a decision; the number stays masked until asked for. */
+export function IbanDetail({ item, onDone }: { item: IbanWaiting; onDone: () => void }) {
+  const [opened, setOpened] = useState<string>();
+  const [refusing, setRefusing] = useState(false);
   const [note, setNote] = useState("");
-  const [tick, setTick] = useState(0);
 
-  const again = useCallback(() => setTick((t) => t + 1), []);
-  useWaitingChanged(again);
-
-  useEffect(() => {
-    supabase.rpc("iban_requests", { p_tenant_id: panel.tenantId }).then(({ data }) => {
-      const rows = (data as Waiting[] | null) ?? [];
-      setItems(rows);
-      onCount(rows.length);
-    });
-  }, [panel.tenantId, panel.revision, tick, onCount]);
-
-  async function reveal(id: string) {
-    const { data, error } = await supabase.rpc("reveal_iban_request", { p_id: id });
+  async function reveal() {
+    const { data, error } = await supabase.rpc("reveal_iban_request", { p_id: item.id });
     if (error) return toast.error(t("IBAN açılamadı"));
-    setOpened((o) => ({ ...o, [id]: data as string }));
+    setOpened(data as string);
   }
 
-  async function decide(item: Waiting, approve: boolean) {
+  async function decide(approve: boolean) {
     const { error } = await supabase.rpc("decide_iban_change", {
       p_id: item.id,
       p_approve: approve,
-      p_note: approve ? null : note,
+      p_note: (approve ? null : note) as never,
     });
     if (error) return toast.error(error.code === "22023" ? error.message : t("Kaydedilemedi"));
     toast.success(approve ? t("IBAN güncellendi") : t("Talep reddedildi"), {
       description: item.name,
     });
-    setRefusing(undefined);
+    setRefusing(false);
     waitingChanged();
-    setTick((t) => t + 1);
+    onDone();
   }
 
-  if (items.length === 0) return null;
   return (
-    <Block title={t("IBAN değişikliği talepleri")} icon={CreditCard} bodyClassName={blockBodyClass}>
-      <Rows>
-        {items.map((x) => (
-          <li key={x.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-            <span className="flex flex-col text-sm">
-              <span className="font-medium">{x.name}</span>
-              <span className="tabular-nums text-foreground-muted">{opened[x.id] ?? x.masked}</span>
-            </span>
-            <span className="flex gap-2">
-              {!opened[x.id] && (
-                <Button variant="ghost" size="sm" onClick={() => void reveal(x.id)}>
-                  {t("Göster")}
-                </Button>
-              )}
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  setNote("");
-                  setRefusing(x);
-                }}
-              >
-                {t("Reddet")}
-              </Button>
-              <Button size="sm" onClick={() => void decide(x, true)}>
-                {t("Onayla")}
-              </Button>
-            </span>
-          </li>
-        ))}
-      </Rows>
+    <>
+      <header className="flex flex-wrap items-center gap-3">
+        <div className="flex min-w-0 flex-1 basis-56 flex-col">
+          <h2 className="font-heading text-xl font-semibold">{t("IBAN değişikliği")}</h2>
+          <p className="text-sm text-foreground-muted">{item.name}</p>
+        </div>
+        <Button variant="secondary" onClick={() => setRefusing(true)}>
+          {t("Reddet")}
+        </Button>
+        <Button onClick={() => void decide(true)}>{t("Onayla")}</Button>
+      </header>
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <span className="font-medium tabular-nums">{opened ?? item.masked}</span>
+        {!opened && (
+          <Button variant="ghost" size="sm" onClick={() => void reveal()}>
+            {t("Göster")}
+          </Button>
+        )}
+      </div>
       {refusing && (
-        <Dialog open onOpenChange={(o) => !o && setRefusing(undefined)}>
+        <Dialog open onOpenChange={(o) => !o && setRefusing(false)}>
           <DialogContent
             icon={CreditCard}
             title={t("Talebi reddet")}
-            description={t("{name} nedeni görür.", { name: refusing.name })}
-            footer={<Button onClick={() => void decide(refusing, false)}>{t("Reddet")}</Button>}
+            description={t("{name} nedeni görür.", { name: item.name })}
+            footer={<Button onClick={() => void decide(false)}>{t("Reddet")}</Button>}
           >
             <Field label={t("Neden")}>
               {(props) => (
@@ -231,6 +198,6 @@ export function IbanRequests({
           </DialogContent>
         </Dialog>
       )}
-    </Block>
+    </>
   );
 }

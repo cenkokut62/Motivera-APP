@@ -5,6 +5,7 @@ export interface MyRequest {
   status: string;
   outcome: string | null;
   started_at: string;
+  ended_at: string | null;
   can_withdraw: boolean;
 }
 

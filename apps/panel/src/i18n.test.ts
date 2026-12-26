@@ -113,6 +113,8 @@ const DONE = [
   "src/pages/document-editor.tsx",
   "src/pages/document-design-page.tsx",
   "src/pages/pdf-frame.ts",
+  "src/pages/request-view.tsx",
+  "src/pages/request-path.ts",
   "src/pages/pdf-firm.ts",
   "src/pages/document-pdf.ts",
   "src/pages/document-publish-page.tsx",

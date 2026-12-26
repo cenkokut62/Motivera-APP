@@ -1,176 +1,406 @@
-import { dateLocale, t } from "@motivera/ui/i18n";
+import { t } from "@motivera/ui/i18n";
 import {
-  Avatar,
   Alert,
-  Block,
+  Avatar,
+  Badge,
   Button,
   Dialog,
   DialogContent,
   EmptyState,
   Field,
+  Input,
   Page,
+  Tabs,
+  TabsList,
+  TabsTrigger,
   Textarea,
+  cn,
   toast,
 } from "@motivera/ui";
-import { IbanRequests } from "./iban-section";
-import { Check, X } from "@motivera/ui/icons";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { Check, Download, X } from "@motivera/ui/icons";
+import { useCallback, useEffect, useState } from "react";
 import { useSignedUrls } from "../lib/chat";
-import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { useWaitingChanged, waitingChanged } from "../lib/waiting";
-import { ExpenseLinesView, isExpenseValue } from "./expense-lines";
 import { AdvanceDocuments } from "./advance-documents";
-import { TaskList } from "./flow-tasks";
+import { type Task, TaskDialog } from "./flow-tasks";
+import { type IbanWaiting, IbanDetail } from "./iban-section";
 import { own } from "./payroll-section";
+import {
+  IBAN,
+  PDF,
+  Facts,
+  Path,
+  type RequestDetail,
+  Rules,
+  Section,
+  Split,
+  dateTime,
+  dayOnly,
+  labelOf,
+  pathSteps,
+  recordPdf,
+  textOf,
+  trDay,
+  useRequest,
+} from "./request-view";
+import { requestState } from "./request-state";
 
 interface Approval {
   id: string;
+  run_id: string;
   flow_name: string;
   subject_name: string | null;
   requested_at: string;
   input: Record<string, unknown> | null;
 }
 
-const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long", timeStyle: "short" });
-
-const FILE_PATH = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(pdf|jpg|png|webp)$/;
-
-async function openFile(path: string) {
-  const { data, error } = await supabase.storage.from("request-files").createSignedUrl(path, 120);
-  if (error || !data) return toast.error(t("Dosya açılamadı"));
-  window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+interface Decision {
+  id: string;
+  run_id: string;
+  flow_name: string;
+  subject_name: string | null;
+  decision: "approved" | "rejected";
+  note: string | null;
+  decided_at: string;
 }
 
-function show(v: unknown): ReactNode {
-  if (v === true) return t("Onaylandı");
-  if (typeof v === "string" && FILE_PATH.test(v))
-    return (
-      <button
-        type="button"
-        className="text-accent underline underline-offset-2"
-        onClick={() => void openFile(v)}
-      >
-        {t("Dosyayı aç")}
-      </button>
-    );
-  if (isExpenseValue(v)) return <ExpenseLinesView value={v} file={show} />;
-  if (v === null || v === undefined || v === "") return "—";
-  if (typeof v === "object" && "from" in v && "to" in v) {
-    const [from, to] = [v.from, v.to].map((d) => String(d).split("-").reverse().join("."));
-    return from === to ? from : `${from} – ${to}`;
-  }
-  return typeof v === "object" ? JSON.stringify(v) : String(v);
+type Item =
+  | { key: string; kind: "approval"; name: string; title: string; approval: Approval }
+  | { key: string; kind: "task"; name: string; title: string; task: Task }
+  | { key: string; kind: "iban"; name: string; title: string; iban: IbanWaiting };
+
+/** Hours left to decide; negative is late. */
+const hoursLeft = (due: string | undefined) =>
+  due === undefined ? undefined : (Date.parse(due) - Date.now()) / 3_600_000;
+
+function dueText(hours: number): string {
+  if (hours < 0) return t("Süresi geçti");
+  if (hours < 24) return t("{n} saat kaldı", { n: Math.max(1, Math.round(hours)) });
+  return t("{n} gün kaldı", { n: Math.round(hours / 24) });
 }
 
-/** /:slug/onaylar — what waits for the signed-in person: decisions and flow tasks (doc §8.2). */
+function Due({ at }: { at: string | undefined }) {
+  const hours = hoursLeft(at);
+  if (hours === undefined) return null;
+  return (
+    <span
+      className={cn("text-xs tabular-nums", hours < 24 ? "text-warning" : "text-foreground-muted")}
+    >
+      {dueText(hours)}
+    </span>
+  );
+}
+
+/** /:slug/onaylar — what waits for the signed-in person: decisions, flow tasks, IBAN changes. */
 export function ApprovalsPage() {
   const panel = usePanel();
-  const [items, setItems] = useState<Approval[] | null>();
-  const [taskCount, setTaskCount] = useState(0);
+  const [approvals, setApprovals] = useState<Approval[] | null>();
+  const [tasks, setTasks] = useState<Task[] | null>();
+  const [ibans, setIbans] = useState<IbanWaiting[]>();
+  const [dues, setDues] = useState<Record<string, string>>({});
   const [photos, setPhotos] = useState<{ approval_id: string; avatar_path: string }[]>([]);
   const photoUrls = useSignedUrls(
     "avatars",
     photos.map((p) => p.avatar_path),
   );
-  const [ibanCount, setIbanCount] = useState(0);
-  const [deciding, setDeciding] = useState<{ item: Approval; approve: boolean }>();
+  const [box, setBox] = useState<"waiting" | "decided">("waiting");
+  const [kind, setKind] = useState<"all" | Item["kind"]>("all");
+  const [query, setQuery] = useState("");
+  const [picked, setPicked] = useState<string>();
+  const [open, setOpen] = useState(false);
+  const [marked, setMarked] = useState<string[]>([]);
+  // The dialog holds its own records: the list may refresh while it is open.
+  const [deciding, setDeciding] = useState<{ items: Approval[]; approve: boolean }>();
+  const [answering, setAnswering] = useState<Task>();
+
   const reload = useCallback(() => {
     supabase.rpc("my_approvals", { p_tenant_id: panel.tenantId }).then(({ data, error }) => {
-      setItems(error ? null : (data as unknown as Approval[]));
+      setApprovals(error ? null : (data as unknown as Approval[]));
+    });
+    supabase.rpc("my_tasks", { p_tenant_id: panel.tenantId }).then(({ data, error }) => {
+      setTasks(error ? null : (data as unknown as Task[]));
+    });
+    supabase.rpc("iban_requests", { p_tenant_id: panel.tenantId }).then(({ data }) => {
+      setIbans((data as IbanWaiting[] | null) ?? []);
+    });
+    supabase.rpc("my_approval_dues", { p_tenant_id: panel.tenantId }).then(({ data }) => {
+      setDues(
+        Object.fromEntries(
+          ((data ?? []) as { id: string; due_at: string }[]).map((d) => [d.id, d.due_at]),
+        ),
+      );
     });
     // Only for cards the approver may see; a failure leaves the initials.
     supabase
       .rpc("approval_photos", { p_tenant_id: panel.tenantId })
       .then(({ data }) => setPhotos((data as typeof photos | null) ?? []));
   }, [panel.tenantId]);
-  useEffect(reload, [reload]);
+  useEffect(reload, [reload, panel.revision]);
   useWaitingChanged(reload);
+
+  const nobody = t("Kişi belirtilmemiş");
+  const all: Item[] = [
+    ...(approvals ?? []).map((a): Item => ({
+      key: `a:${a.id}`,
+      kind: "approval",
+      name: a.subject_name ?? nobody,
+      title: a.flow_name,
+      approval: a,
+    })),
+    ...(tasks ?? []).map((task): Item => ({
+      key: `t:${task.id}`,
+      kind: "task",
+      name: task.subject_name ?? task.flow_name ?? nobody,
+      title: task.title,
+      task,
+    })),
+    ...(ibans ?? []).map((iban): Item => ({
+      key: `i:${iban.id}`,
+      kind: "iban",
+      name: iban.name,
+      title: t("IBAN değişikliği"),
+      iban,
+    })),
+  ];
+  const shown = all.filter(
+    (i) =>
+      (kind === "all" || i.kind === kind) &&
+      `${i.name} ${i.title}`
+        .toLocaleLowerCase(dateTime.resolvedOptions().locale)
+        .includes(query.toLocaleLowerCase(dateTime.resolvedOptions().locale)),
+  );
+  const loaded = approvals !== undefined && tasks !== undefined && ibans !== undefined;
+
+  // The first record is picked once; after that a record that leaves the list is not
+  // silently replaced by another person's.
+  const first = loaded ? shown[0]?.key : undefined;
+  useEffect(() => {
+    if (first) setPicked((p) => p ?? first);
+  }, [first]);
+  const item = shown.find((i) => i.key === picked);
+  const bulk = (approvals ?? []).filter((a) => marked.includes(a.id));
+
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (box !== "waiting" || deciding || answering) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target instanceof Element ? e.target : null;
+      if (target?.closest("input, textarea, select, [role=dialog]")) return;
+      const at = shown.findIndex((i) => i.key === picked);
+      const k = e.key.toLowerCase();
+      if (k === "j" || k === "k") {
+        const next = shown[Math.min(Math.max(at + (k === "j" ? 1 : -1), 0), shown.length - 1)];
+        if (next) setPicked(next.key);
+      }
+      const current = shown[at];
+      if (current?.kind === "approval" && (k === "o" || k === "r")) {
+        e.preventDefault();
+        setDeciding({ items: [current.approval], approve: k === "o" });
+      }
+    }
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  });
+
+  const photoOf = (i: Item) =>
+    i.kind === "approval"
+      ? photoUrls(photos.find((p) => p.approval_id === i.approval.id)?.avatar_path)
+      : undefined;
 
   return (
     <Page
       title={t("Onay kutusu")}
       description={t(
-        "Kararınızı ya da yanıtınızı bekleyen işler. Siz işlem yapınca akış sonraki adıma geçer.",
+        "Kararınızı ya da yanıtınızı bekleyen işler. Liste kendiliğinden güncellenir.",
       )}
     >
-      <TaskList onCount={setTaskCount} />
-      <IbanRequests panel={panel} onCount={setIbanCount} />
-      {items === null && (
+      {(approvals === null || tasks === null) && (
         <Alert title={t("Onaylar yüklenemedi")}>
           {t("Bağlantınızı kontrol edip sayfayı yenileyin.")}
         </Alert>
       )}
-      {items === undefined && <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>}
-      {items?.length === 0 && taskCount === 0 && ibanCount === 0 && (
+      <Tabs className="self-start" value={box} onValueChange={(v) => setBox(v as typeof box)}>
+        <TabsList aria-label={t("Görünüm")} className="w-auto self-start">
+          <TabsTrigger value="waiting">{t("Bekleyen ({n})", { n: all.length })}</TabsTrigger>
+          <TabsTrigger value="decided">{t("Verdiğim kararlar")}</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      {box === "decided" ? (
+        <Decisions />
+      ) : !loaded ? (
+        <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
+      ) : all.length === 0 ? (
         <EmptyState
           illustration="inbox"
           title={t("Bekleyen onay yok")}
           description={t("Onayınıza gelen işler burada görünür.")}
         />
-      )}
-      {items && items.length > 0 && (
-        <div className="flex flex-col gap-4">
-          {items.map((a) => (
-            <Block
-              key={a.id}
-              icon={MODULE_ICONS.talepler}
-              title={a.flow_name}
-              note={
-                <span className="flex items-center gap-2">
-                  {a.subject_name && (
-                    <Avatar
-                      name={a.subject_name}
-                      id={a.subject_name}
-                      size={24}
-                      src={photoUrls(photos.find((p) => p.approval_id === a.id)?.avatar_path)}
-                    />
-                  )}
-                  {a.subject_name ?? t("Kişi belirtilmemiş")} ·{" "}
-                  {dateFmt.format(new Date(a.requested_at))}
-                </span>
-              }
-              bodyClassName="px-4 py-3"
-              action={
-                <>
-                  <Button
-                    variant="secondary"
-                    onClick={() => setDeciding({ item: a, approve: false })}
-                  >
-                    <X />
-                    {t("Reddet")}
-                  </Button>
-                  <Button onClick={() => setDeciding({ item: a, approve: true })}>
+      ) : (
+        <Split
+          open={open}
+          onBack={() => setOpen(false)}
+          list={
+            <>
+              <Input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t("Kişi ya da konu ara")}
+                aria-label={t("Kişi ya da konu ara")}
+              />
+              <Tabs value={kind} onValueChange={(v) => setKind(v as typeof kind)}>
+                <TabsList aria-label={t("Tür")}>
+                  <TabsTrigger value="all" className="flex-1">
+                    {t("Tümü")}
+                  </TabsTrigger>
+                  <TabsTrigger value="approval" className="flex-1">
+                    {t("Onay")}
+                  </TabsTrigger>
+                  <TabsTrigger value="task" className="flex-1">
+                    {t("Görev")}
+                  </TabsTrigger>
+                  <TabsTrigger value="iban" className="flex-1">
+                    {IBAN}
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+              {bulk.length > 0 && (
+                <div className="flex items-center justify-between gap-2 text-sm">
+                  <span>{t("{n} seçili", { n: bulk.length })}</span>
+                  <Button size="sm" onClick={() => setDeciding({ items: bulk, approve: true })}>
                     <Check />
-                    {t("Onayla")}
+                    {t("Seçilenleri onayla")}
                   </Button>
-                </>
-              }
-            >
-              {a.input && Object.keys(a.input).length > 0 ? (
-                <dl className="grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
-                  {Object.entries(a.input).map(([k, v]) => (
-                    <div key={k} className={isExpenseValue(v) ? "sm:col-span-2" : "flex gap-2"}>
-                      <dt className="text-foreground-muted">{k}:</dt>
-                      <dd className="min-w-0 break-words">{show(v)}</dd>
-                    </div>
-                  ))}
-                </dl>
-              ) : (
-                <p className="text-sm text-foreground-muted">{t("Bu talebin formu boş.")}</p>
+                </div>
               )}
-            </Block>
-          ))}
-        </div>
+              <ul className="flex flex-col divide-y divide-border">
+                {shown.map((i) => (
+                  <li key={i.key} className="flex items-center gap-3">
+                    {i.kind === "approval" ? (
+                      <input
+                        type="checkbox"
+                        className="size-4 accent-primary"
+                        aria-label={t("{name} seç", { name: i.name })}
+                        checked={marked.includes(i.approval.id)}
+                        onChange={(e) =>
+                          setMarked(
+                            e.target.checked
+                              ? [...marked, i.approval.id]
+                              : marked.filter((m) => m !== i.approval.id),
+                          )
+                        }
+                      />
+                    ) : (
+                      <span className="size-4" />
+                    )}
+                    <button
+                      type="button"
+                      aria-current={picked === i.key}
+                      onClick={() => {
+                        setPicked(i.key);
+                        setOpen(true);
+                      }}
+                      className="flex min-w-0 flex-1 items-center gap-3 border-l-2 border-transparent py-3 pl-3 text-left text-sm aria-[current=true]:border-primary"
+                    >
+                      <Avatar name={i.name} id={i.name} size={36} src={photoOf(i)} />
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="truncate font-medium">{i.name}</span>
+                        <span className="truncate text-[0.8125rem] text-foreground-muted">
+                          {i.title}
+                        </span>
+                      </span>
+                      <Due
+                        at={
+                          i.kind === "approval"
+                            ? dues[i.approval.id]
+                            : i.kind === "task"
+                              ? i.task.due_at
+                              : undefined
+                        }
+                      />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {shown.length === 0 && (
+                <p className="text-sm text-foreground-muted">{t("Sonuç yok.")}</p>
+              )}
+              <p className="text-xs text-foreground-muted max-lg:hidden">
+                {t("J ve K: gezin · O: onayla · R: reddet")}
+              </p>
+            </>
+          }
+          detail={
+            !item ? (
+              <p className="text-sm text-foreground-muted">
+                {picked && !all.some((i) => i.key === picked)
+                  ? t("Bu iş artık bekleyenler arasında değil. Listeden başka bir iş seçin.")
+                  : t("Listeden bir iş seçin.")}
+              </p>
+            ) : item.kind === "approval" ? (
+              <ApprovalDetail
+                key={item.key}
+                approval={item.approval}
+                photo={photoOf(item)}
+                due={dues[item.approval.id]}
+                onDecide={(approve) => setDeciding({ items: [item.approval], approve })}
+              />
+            ) : item.kind === "task" ? (
+              <>
+                <header className="flex flex-wrap items-center gap-3">
+                  <div className="flex min-w-0 flex-1 basis-56 flex-col">
+                    <h2 className="font-heading text-xl font-semibold">{item.task.title}</h2>
+                    <p className="text-sm text-foreground-muted">
+                      {[
+                        item.task.flow_name,
+                        item.task.subject_name,
+                        t("Son gün {date}", {
+                          date: dateTime.format(new Date(item.task.due_at)),
+                        }),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  </div>
+                  <Button onClick={() => setAnswering(item.task)}>
+                    <Check />
+                    {item.task.kind === "ask" ? t("Yanıtla") : t("Tamamladım")}
+                  </Button>
+                </header>
+                <p className="whitespace-pre-line text-sm">
+                  {item.task.note ??
+                    (item.task.kind === "ask"
+                      ? t("Sizden bilgi isteniyor.")
+                      : t("Sizden bir işlem bekleniyor."))}
+                </p>
+              </>
+            ) : (
+              <IbanDetail key={item.key} item={item.iban} onDone={reload} />
+            )
+          }
+        />
+      )}
+      {answering && (
+        <TaskDialog
+          task={answering}
+          onClose={() => setAnswering(undefined)}
+          onDone={() => {
+            setAnswering(undefined);
+            reload();
+          }}
+        />
       )}
       {deciding && (
         <DecideDialog
-          item={deciding.item}
+          items={deciding.items}
           approve={deciding.approve}
           onClose={() => setDeciding(undefined)}
           onDone={() => {
+            setMarked((m) => m.filter((id) => !deciding.items.some((i) => i.id === id)));
             setDeciding(undefined);
+            setOpen(false);
             reload();
           }}
         />
@@ -179,13 +409,233 @@ export function ApprovalsPage() {
   );
 }
 
+function ApprovalDetail({
+  approval,
+  photo,
+  due,
+  onDecide,
+}: {
+  approval: Approval;
+  photo: string | undefined;
+  due: string | undefined;
+  onDecide: (approve: boolean) => void;
+}) {
+  const panel = usePanel();
+  const request = useRequest(approval.run_id);
+  const [view, setView] = useState("request");
+  const detail = request?.detail;
+  const decider = detail?.decider;
+  const name = approval.subject_name ?? t("Kişi belirtilmemiş");
+  const steps = request ? pathSteps(request.events, detail?.upcoming) : [];
+  const previous = decider?.previous ?? [];
+
+  return (
+    <>
+      <header className="flex flex-wrap items-center gap-3">
+        <Avatar name={name} id={name} size={48} src={photo} />
+        <div className="flex min-w-0 flex-1 basis-56 flex-col">
+          <h2 className="font-heading text-xl font-semibold">{approval.flow_name}</h2>
+          <p className="text-sm text-foreground-muted">
+            {[
+              name,
+              decider?.position,
+              decider?.department,
+              dateTime.format(new Date(approval.requested_at)),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={!request}
+            onClick={() =>
+              void recordPdf(
+                panel.tenantId,
+                panel.tenantName,
+                approval.flow_name,
+                [
+                  [t("Talep eden"), name],
+                  [t("Gönderildi"), dateTime.format(new Date(approval.requested_at))],
+                  ...Object.entries(approval.input ?? {}).map(([k, v]): [string, string] => [
+                    labelOf(detail, k),
+                    textOf(v),
+                  ]),
+                ],
+                steps,
+                [name, t("Onaylayan")],
+              )
+            }
+          >
+            <Download />
+            {PDF}
+          </Button>
+          <Button variant="secondary" onClick={() => onDecide(false)}>
+            <X />
+            {t("Reddet")}
+          </Button>
+          <Button onClick={() => onDecide(true)}>
+            <Check />
+            {t("Onayla")}
+          </Button>
+        </div>
+      </header>
+      {request?.failed && (
+        <Alert title={t("Ayrıntılar yüklenemedi")}>{t("Daha sonra tekrar deneyin.")}</Alert>
+      )}
+      {steps.length > 0 && <Path steps={steps} aside={<Due at={due} />} />}
+      {decider && (
+        <Tabs className="self-start" value={view} onValueChange={setView}>
+          <TabsList aria-label={t("Ayrıntı")} className="w-auto self-start">
+            <TabsTrigger value="request">{t("Talep")}</TabsTrigger>
+            <TabsTrigger value="past">
+              {t("Önceki talepler ({n})", { n: previous.length })}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+      )}
+      {view === "request" ? (
+        <div className="flex flex-col gap-5">
+          <Facts detail={detail} input={approval.input} />
+          <Rules rules={detail?.rules ?? []} />
+          {decider && decider.team_off.length > 0 && (
+            <Section title={t("Aynı tarihlerde ekipte izinli")}>
+              <ul className="flex flex-wrap gap-4 text-sm">
+                {decider.team_off.map((p, i) => (
+                  <li key={i} className="flex items-center gap-2">
+                    <Avatar name={p.name} id={p.name} size={28} />
+                    <span>
+                      {p.name}
+                      <span className="text-foreground-muted">
+                        {" "}
+                        {trDay(p.from)} – {trDay(p.to)}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+          <AdvanceDocuments id={approval.id} />
+        </div>
+      ) : previous.length === 0 ? (
+        <p className="text-sm text-foreground-muted">{t("Bu türde daha önce talebi yok.")}</p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-border border-t border-border">
+          {previous.map((p, i) => {
+            const state = requestState(p);
+            return (
+              <li key={i} className="flex items-center justify-between gap-3 py-3 text-sm">
+                <span className="flex min-w-0 flex-col">
+                  <span className="font-medium">{dayOnly.format(new Date(p.started_at))}</span>
+                  <span className="truncate text-foreground-muted">
+                    {Object.values(p.input ?? {})
+                      .map(textOf)
+                      .join(" · ")}
+                  </span>
+                </span>
+                <Badge tone={state.tone}>{state.label}</Badge>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+}
+
+/** What the signed-in person decided, with their own note. */
+function Decisions() {
+  const panel = usePanel();
+  const [items, setItems] = useState<Decision[] | null>();
+  useEffect(() => {
+    supabase.rpc("my_decisions", { p_tenant_id: panel.tenantId }).then(({ data, error }) => {
+      setItems(error ? null : (data as unknown as Decision[]));
+    });
+  }, [panel.tenantId]);
+  if (items === undefined)
+    return <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>;
+  if (items === null)
+    return (
+      <Alert title={t("Kararlar yüklenemedi")}>
+        {t("Bağlantınızı kontrol edip sayfayı yenileyin.")}
+      </Alert>
+    );
+  if (items.length === 0)
+    return <p className="text-sm text-foreground-muted">{t("Henüz karar vermediniz.")}</p>;
+
+  async function print(d: Decision) {
+    const { data } = await supabase.rpc("request_detail", { p_run_id: d.run_id });
+    const detail = (data as unknown as RequestDetail | null) ?? undefined;
+    const name = d.subject_name ?? t("Kişi belirtilmemiş");
+    await recordPdf(
+      panel.tenantId,
+      panel.tenantName,
+      t("Onay kararı"),
+      [
+        [t("Talep eden"), name],
+        [t("Konu"), d.flow_name],
+        [t("Karar"), d.decision === "approved" ? t("Onaylandı") : t("Reddedildi")],
+        [t("Tarih"), dateTime.format(new Date(d.decided_at))],
+        ...Object.entries(detail?.input ?? {}).map(([k, v]): [string, string] => [
+          labelOf(detail, k),
+          textOf(v),
+        ]),
+      ],
+      [],
+      [name, t("Onaylayan")],
+    );
+  }
+
+  return (
+    <ul className="flex flex-col divide-y divide-border border-t border-border">
+      {items.map((d) => {
+        const name = d.subject_name ?? t("Kişi belirtilmemiş");
+        return (
+          <li
+            key={d.id}
+            className="grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-1 py-3 text-sm lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.5fr)_8rem_12rem_auto]"
+          >
+            <Avatar name={name} id={name} size={36} />
+            <span className="font-medium">{name}</span>
+            <span className="max-lg:col-start-2">{d.flow_name}</span>
+            <span className="text-foreground-muted max-lg:col-start-2">
+              {d.note ?? t("Not yok")}
+            </span>
+            <span className="max-lg:col-start-2">
+              <Badge tone={d.decision === "approved" ? "success" : "danger"}>
+                {d.decision === "approved" ? t("Onayladınız") : t("Reddettiniz")}
+              </Badge>
+            </span>
+            <span className="text-foreground-muted max-lg:col-start-2">
+              {dateTime.format(new Date(d.decided_at))}
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="max-lg:col-start-3 max-lg:row-start-1"
+              aria-label={t("{name} kararını PDF indir", { name })}
+              onClick={() => void print(d)}
+            >
+              <Download />
+              {PDF}
+            </Button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function DecideDialog({
-  item,
+  items,
   approve,
   onClose,
   onDone,
 }: {
-  item: Approval;
+  items: Approval[];
   approve: boolean;
   onClose: () => void;
   onDone: () => void;
@@ -193,28 +643,42 @@ function DecideDialog({
   const [comment, setComment] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const single = items.length === 1 ? items[0] : undefined;
+  const who = (a: Approval) => `${a.flow_name}${a.subject_name ? ` · ${a.subject_name}` : ""}`;
 
   async function save() {
     if (comment.length > 500) return setError(t("Açıklama en fazla 500 karakter olabilir"));
     setBusy(true);
-    const { error: e } = await supabase.rpc("decide_approval", {
-      p_approval_id: item.id,
-      p_approve: approve,
-      p_comment: comment.trim() || undefined,
-    });
+    let done = 0;
+    let gone = 0;
+    const failed: Approval[] = [];
+    // One by one, so that a refusal names the request it belongs to.
+    for (const item of items) {
+      const { error: e } = await supabase.rpc("decide_approval", {
+        p_approval_id: item.id,
+        p_approve: approve,
+        p_comment: comment.trim() || undefined,
+      });
+      // 22023: already decided or the request moved on.
+      if (!e) done += 1;
+      else if (e.code === "22023") gone += 1;
+      else failed.push(item);
+    }
     setBusy(false);
     waitingChanged();
-    if (e) {
-      // 22023: already decided or the request moved on; the list reloads either way.
-      if (e.code === "22023") {
-        toast.error(t("Bu iş artık onay beklemiyor"));
-        return onDone();
-      }
-      return setError(t("Karar kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin."));
+    if (gone > 0) toast.error(t("Bu iş artık onay beklemiyor"));
+    if (failed.length > 0) {
+      setError(
+        single
+          ? t("Karar kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.")
+          : t("Şunlar kaydedilemedi: {list}", { list: failed.map(who).join(", ") }),
+      );
+      return;
     }
-    toast.success(approve ? t("Onaylandı") : t("Reddedildi"), {
-      description: item.flow_name,
-    });
+    if (done > 0)
+      toast.success(approve ? t("Onaylandı") : t("Reddedildi"), {
+        description: single ? single.flow_name : t("{n} talep", { n: done }),
+      });
     onDone();
   }
 
@@ -223,7 +687,7 @@ function DecideDialog({
       <DialogContent
         icon={approve ? Check : X}
         title={approve ? t("Onaylıyor musunuz?") : t("Reddediyor musunuz?")}
-        description={`${item.flow_name}${item.subject_name ? ` · ${item.subject_name}` : ""}`}
+        description={items.map(who).join(", ")}
         footer={
           <>
             <Button variant="secondary" onClick={onClose}>
@@ -240,7 +704,7 @@ function DecideDialog({
           </>
         }
       >
-        <AdvanceDocuments id={item.id} />
+        {single && <AdvanceDocuments id={single.id} />}
         <form id="decide-form" noValidate onSubmit={own(save)} className="flex flex-col gap-4">
           {error && <Alert tone="danger">{error}</Alert>}
           <Field label={t("Açıklama (isteğe bağlı)")}>
