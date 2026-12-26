@@ -1257,6 +1257,30 @@ const TEXTS: Record<string, [string, string, string, string]> = {
     "Le nom de variable doit être un texte",
     "El nombre de variable debe ser texto",
   ],
+  "Geçersiz yayınlayan seçimi": [
+    "Invalid publisher choice",
+    "Ungültige Absenderauswahl",
+    "Choix d'émetteur non valide",
+    "Opción de publicador no válida",
+  ],
+  "En çok 5 dosya ekleyebilirsiniz": [
+    "You can add at most 5 files",
+    "Höchstens 5 Dateien möglich",
+    "Vous pouvez ajouter au plus 5 fichiers",
+    "Puede añadir como máximo 5 archivos",
+  ],
+  "En çok 8 bağlantı ekleyebilirsiniz": [
+    "You can add at most 8 links",
+    "Höchstens 8 Verknüpfungen möglich",
+    "Vous pouvez ajouter au plus 8 liens",
+    "Puede añadir como máximo 8 enlaces",
+  ],
+  "Bağlantı verilen kayıt bulunamadı": [
+    "The linked record was not found",
+    "Der verknüpfte Eintrag wurde nicht gefunden",
+    "L'élément lié est introuvable",
+    "No se encontró el registro enlazado",
+  ],
   "Dosya bulunamadı, yeniden ekleyin": [
     "File not found, add it again",
     "Datei nicht gefunden, bitte erneut hinzufügen",

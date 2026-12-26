@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router";
 import { t } from "@motivera/ui/i18n";
 import { contentProblem } from "@motivera/shared";
 import {
@@ -125,6 +126,21 @@ export function RequestsPage() {
         }
       : undefined,
   );
+  // An announcement links straight to a request form.
+  const [params, setParams] = useSearchParams();
+  const wanted = params.get("yeni");
+  useEffect(() => {
+    const flow = wanted && flows.find((f) => f.flow_id === wanted);
+    if (!flow) return;
+    setForm({ flow });
+    setParams(
+      (p) => {
+        p.delete("yeni");
+        return p;
+      },
+      { replace: true },
+    );
+  }, [wanted, flows, setParams]);
   const shown = (items ?? []).filter((r) => tab === "all" || (tab === "open") === !r.ended_at);
   const item = shown.find((r) => r.id === picked) ?? shown[0];
 

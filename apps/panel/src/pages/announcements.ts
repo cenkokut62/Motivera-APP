@@ -98,3 +98,55 @@ export function draftProblem(d: {
   if (d.audience !== "all" && d.targets.length === 0) return AUDIENCES[d.audience].missing;
   return d.poll ? pollProblem(d.poll) : null;
 }
+
+/** Minutes to read a text, at about 180 words a minute. */
+export const readingMinutes = (body: string) =>
+  Math.max(1, Math.ceil(body.split(/\s+/).filter(Boolean).length / 180));
+
+export interface ReportRow {
+  employee_id: string;
+  full_name: string;
+  read_at: string | null;
+  acked_at: string | null;
+  /** Was not in the audience when it was published. */
+  late: boolean;
+  department: string | null;
+}
+
+/** Read share per department, best first; late joiners do not count. */
+export function departmentStats(rows: ReportRow[]) {
+  const by = new Map<string | null, { read: number; total: number }>();
+  for (const r of rows) {
+    if (r.late) continue;
+    const d = by.get(r.department) ?? { read: 0, total: 0 };
+    d.total += 1;
+    if (r.read_at) d.read += 1;
+    by.set(r.department, d);
+  }
+  return [...by]
+    .map(([name, d]) => ({ name, ...d, share: percent(d.read, d.total) }))
+    .sort((a, b) => b.share - a.share || b.total - a.total);
+}
+
+const HOUR = 3_600_000;
+const STEPS = [0.25, 1, 2, 4, 8, 24, 72, 168, 720].map((h) => h * HOUR);
+
+/** How many had read it by each step after publishing; the last point is `now`. */
+export function readTimeline(rows: ReportRow[], publishedAt: string, now = Date.now()) {
+  const from = new Date(publishedAt).getTime();
+  const reads = rows
+    .filter((r) => !r.late && r.read_at)
+    .map((r) => new Date(r.read_at!).getTime() - from);
+  const age = Math.max(0, now - from);
+  return [...STEPS.filter((s) => s < age), age].map((after) => ({
+    after,
+    read: reads.filter((r) => r <= after).length,
+  }));
+}
+
+/** "15 dk", "2 sa", "3 gün" */
+export function durationLabel(ms: number) {
+  if (ms < HOUR) return t("{count} dk", { count: Math.max(1, Math.round(ms / 60_000)) });
+  if (ms < 48 * HOUR) return t("{count} sa", { count: Math.round(ms / HOUR) });
+  return t("{count} gün", { count: Math.round(ms / (24 * HOUR)) });
+}

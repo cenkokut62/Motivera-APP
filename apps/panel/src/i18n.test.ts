@@ -138,7 +138,13 @@ const DONE = [
   "src/pages/assets-print.ts",
   "src/pages/audience-picker.tsx",
   "src/pages/audience.ts",
-  "src/pages/celebration-settings.tsx",
+  "src/pages/announcement-celebrations.tsx",
+  "src/pages/announcement-editor.tsx",
+  "src/pages/announcement-inbox.tsx",
+  "src/pages/announcement-links.tsx",
+  "src/pages/announcement-manage.tsx",
+  "src/pages/announcement-parts.tsx",
+  "src/pages/announcement-report-export.ts",
   "src/pages/chat-dialogs.tsx",
   "src/pages/chat-format.ts",
   "src/pages/chat-page.tsx",
@@ -230,7 +236,7 @@ const DONE = [
 ];
 /** Names, addresses and sample initials: the same in every language. */
 const SAME =
-  /^(Motivera( ·)?|panel\.motivera\.app\/|destek@motivera\.app|ZÇ|SÖ|Türkçe|English|Deutsch|Français|Español|Android|iPhone \/ iPad|Windows|Mac|Linux|Edge|Opera|Firefox|Chrome|Safari)$/;
+  /^(Motivera( ·)?|panel\.motivera\.app\/|destek@motivera\.app|ZÇ|SÖ|Türkçe|English|Deutsch|Français|Español|Android|iPhone \/ iPad|Windows|Mac|Linux|Edge|Opera|Firefox|Chrome|Safari|CSV|PDF)$/;
 
 const sources = [UI, "src"].flatMap((dir) =>
   readdirSync(dir, { recursive: true, encoding: "utf8" })

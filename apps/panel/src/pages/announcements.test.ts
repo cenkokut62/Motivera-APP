@@ -7,6 +7,9 @@ import {
   percent,
   readSummary,
   safeUrl,
+  departmentStats,
+  readTimeline,
+  readingMinutes,
 } from "./announcements";
 
 describe("announcements", () => {
@@ -68,5 +71,40 @@ describe("announcements", () => {
       targets: [],
     };
     expect(draftProblem(d)).toContain("5.000");
+  });
+});
+
+describe("report figures", () => {
+  const row = (department: string | null, read_at: string | null, late = false) => ({
+    employee_id: department + String(read_at) + late,
+    full_name: "Elif Demir",
+    read_at,
+    acked_at: null,
+    late,
+    department,
+  });
+  const rows = [
+    row("Satış", "2026-12-01T09:10:00Z"),
+    row("Satış", null),
+    row("Depo", "2026-12-01T12:00:00Z"),
+    row("Depo", "2026-12-01T12:00:00Z", true),
+  ];
+
+  it("counts departments without late joiners, best first", () => {
+    expect(departmentStats(rows).map((d) => [d.name, d.read, d.total, d.share])).toEqual([
+      ["Depo", 1, 1, 100],
+      ["Satış", 1, 2, 50],
+    ]);
+  });
+
+  it("piles up reads after publishing and ends now", () => {
+    const line = readTimeline(rows, "2026-12-01T09:00:00Z", Date.parse("2026-12-01T14:00:00Z"));
+    expect(line.map((p) => p.read)).toEqual([1, 1, 1, 2, 2]);
+    expect(line.at(-1)!.after).toBe(5 * 3_600_000);
+  });
+
+  it("reads at least a minute", () => {
+    expect(readingMinutes("kısa")).toBe(1);
+    expect(readingMinutes("söz ".repeat(400))).toBe(3);
   });
 });
