@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(24);
+select plan(27);
 
 insert into auth.users (id, email, phone, raw_user_meta_data) values
   ('00000000-0000-4000-a000-000000000da0', 'ca-owner-a@example.invalid', null, '{"full_name":"Lale Çınar"}'),
@@ -138,6 +138,15 @@ select throws_ok(
   $$update public.employees set status = 'left', leave_date = current_date, leave_reason = '03'
     where user_id = '00000000-0000-4000-a000-000000000da0'$$,
   'P0001', null, 'the owner''s card cannot be set to left');
+
+-- 25-27: who waits for the notice (personnel list)
+select is(cardinality(public.unnotified_account_ids((select tenant_a from ids))),
+  public.unnotified_account_count((select tenant_a from ids)),
+  'the ids are the accounts the count counts');
+select is(public.unnotified_account_ids((select tenant_b from ids)), '{}'::uuid[],
+  'another firm''s waiting accounts are not listed');
+select ok(not has_function_privilege('anon', 'public.unnotified_account_ids(uuid)', 'execute'),
+  'anon cannot ask');
 
 select * from finish();
 rollback;

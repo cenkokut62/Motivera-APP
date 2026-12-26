@@ -5407,4 +5407,13 @@ export default {
   "Eksik evrak onayı": "Missing document acknowledgements",
   "Deneme süresi 30 gün içinde bitiyor": "Probation ends within 30 days",
   "Dikkat gerekenler": "Needs attention",
+  "{name}: sütun genişliği": "{name}: column width",
+  "{count} kişinin e-posta adresi yok.": "{count} people have no e-mail address.",
+  "Denemesi 30 günde biten": "Probation ending in 30 days",
+  "Panele girebilen": "With panel access",
+  "Bildirim bekleyen": "Waiting for the notice",
+  "Bildirim gönderiliyor: {done} / {total}": "Sending notices: {done} / {total}",
+  "Excel'e aktar": "Export to Excel",
+  "Bildirim gönder ({count})": "Send notice ({count})",
+  "Bu görünümde kimse yok": "No one in this view",
 } satisfies Catalog;

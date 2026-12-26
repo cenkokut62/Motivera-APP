@@ -87,9 +87,9 @@ Kurallar:
 - Arama (`GlobalSearch`, ⌘K): yazdıkça sonuç verir, Türkçe harf ayrımı yapmaz. Yalnızca kişinin açabildiği sayfa ve kayıtları gösterir; yazılan metin sunucuya gitmez. Destek oturumunda yalnızca sayfalar aranır.
 - Büyük ekran: kök yazı boyutu 1680px'te 17, 1920px'te 18, 2560px'te 21px olur; ikon, metin ve boşluk birlikte büyür. Bu yüzden ölçüler `rem` yazılır, `px` yazılmaz.
 - Tam boy sayfalar (sohbet, destek) büyük ekranda `md:flex-1` ile çerçeveyi doldurur; yapışkan yan sütun `lg:top-6` kullanır.
-- Girdi ve butonlar 40px, açık çizgi (`--border-input`) ve yumuşak gölgeyle.
+- Girdiler 40px, açık çizgi (`--border-input`) ve yumuşak gölgeyle. Butonlar 40px, hap biçiminde ve gölgesiz (karar 2026-12-26).
 - Panel yoğunluğu: tablo satırı 40px (kompakt 32px), kart iç boşluğu 16px, sayfa kenarı 24px (mobil 16px).
-- Köşe her yerde aynı değil — bilinçli kademe: girdi ve buton `10px`, kart ve menü `14px`, menü satırı `11px`, diyalog ve içerik kartı `18px`, sayfa çerçevesi `22px`, avatar ve rozet tam yuvarlak. Tablo hücreleri köşesiz.
+- Köşe her yerde aynı değil — bilinçli kademe: girdi `10px`, buton tam yuvarlak, kart ve menü `14px`, menü satırı `11px`, diyalog ve içerik kartı `18px`, sayfa çerçevesi `22px`, avatar ve rozet tam yuvarlak. Tablo hücreleri köşesiz.
 - Gölgeler nötrdür ve yalnızca açılır katmanlarda belirgindir: `--shadow-control` girdi ve buton, `--shadow-shell` içerik kartları, `--shadow-pop` açılır katmanlar, `--shadow-dialog` diyalog. Yeni gölge değeri yazma, bu token'ları kullan.
 - Dokunma hedefi en az 44×44px (mobil), panelde en az 32px yükseklik + yeterli aralık.
 
@@ -123,7 +123,7 @@ Kurallar:
 ## 8. Bileşen kuralları (shadcn/ui özelleştirme)
 
 - shadcn bileşenleri varsayılan haliyle bırakılmaz: renk, köşe, yoğunluk bu dosyadaki token'lara bağlanır.
-- Birincil buton sayfada en fazla bir tane. İkincil: kenarlıklı nötr. Tehlikeli eylem: `--danger` + onay diyaloğu.
+- Birincil buton sayfada en fazla bir tane ve düz mor. İkincil: zeminsiz, ince çizgili; üzerine gelince `--surface-muted`. Tehlikeli eylem: `--danger` + onay diyaloğu.
 - **Onay diyaloğu (`ConfirmDialog`, karar 2026-12-17):** Başlık bir sorudur ("… silinsin mi?", "… açılsın mı?"). Sonuçlar "Ne olacak" altında kısa maddelerle yazılır, paragraf yazılmaz. Gerekçe veya hukuki dayanak ayrı bir not satırıdır. Kişisel veriyi açan, veri silen veya personele gösterilecek metni yayınlayan işlemlerde "Okudum, anladım" kutusu işaretlenmeden düğme çalışmaz. Düğme fiil söyler ("Alanı sil", "Firmada aç"); "Tamam", "Evet" kullanılmaz.
 - **Kart (`Block`, karar 2026-12-23):** Gri çerçeve içinde beyaz gövde. Başlık satırında ikon, başlık, kısa açıklama ve işlem düğmeleri durur; gövdede satırlar, form ya da metin. Bölüm başlığı kartın dışına yazılmaz. Satırlar `Rows` + `Row` ile çizilir: çizgi yok, üzerine gelinen satıra zemin kayarak gelir. Başlığı olmayan tek kart `framed` sınıfını alır; kart içindeki küçük kutular düz kenarlıklıdır.
 - **Açık bölüm (karar 2026-12-26, yeni ve yeniden tasarlanan ekranlarda `Block` yerine):** Kart ve çerçeve yok. Bölüm sayfanın üstünde durur: üstte ince çizgi, modül ikonlu başlık, sağda "… gör" bağlantısı. Yan yana sütunlar dikey çizgiyle ayrılır, aralar geniştir (48px). Yan yana sütunlarda etiket, sayı ve not aynı hizadadır; küçük eğilim çizgisi yalnızca anlamlı göstergede. Grafik, sayı, avatar ve satır tıklanır ve ilgili süzülmüş sayfaya götürür; kişiler avatar grubuyla gösterilir. Kabuktaki uyarılar tek satır şerittir. İlk örnek: panel Genel bakış.

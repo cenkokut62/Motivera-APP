@@ -97,7 +97,8 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
  * POST /v1/tenants/:slug/employees/:employeeId/temp-code: "Yeni geçici kod gönder".
  * POST /v1/tenants/:slug/employees/:employeeId/account: "Hesap aç" on a card without an account.
  * POST /v1/tenants/:slug/employees/:employeeId/login-phone: "Giriş numarasını güncelle".
- * POST /v1/tenants/:slug/account-notices: "Bildirimleri gönder" for cards not yet notified.
+ * POST /v1/tenants/:slug/account-notices: "Bildirimleri gönder" for cards not yet notified;
+ *   optional { ids } narrows it to those people.
  * Bearer: the panel session of the person doing it.
  */
 export function accountsRoutes(
@@ -345,7 +346,17 @@ export function accountsRoutes(
     const ctx = await context(c);
     if (ctx === "rate_limited") return c.json({ error: "rate_limited" }, 429);
     if (ctx === "forbidden") return c.json({ error: "forbidden" }, 403);
-    const ids = await backend.unnotified(ctx.actorId, ctx.tenantId);
+    const body = await c.req.json().catch(() => null);
+    const asked = isObject(body) ? body.ids : undefined;
+    if (
+      asked !== undefined &&
+      !(Array.isArray(asked) && asked.every((id) => typeof id === "string" && UUID.test(id)))
+    )
+      return c.json({ error: "invalid" }, 400);
+    // Only ever a part of those who wait: an id from elsewhere sends nothing.
+    const waiting = await backend.unnotified(ctx.actorId, ctx.tenantId);
+    const chosen = asked && new Set(asked as string[]);
+    const ids = chosen ? waiting.filter((id) => chosen.has(id)) : waiting;
     const counts: Record<Notice, number> = { sent: 0, no_email: 0, send_failed: 0 };
     // shortcut: 25 per click, spaced for the Resend free-tier rate (2/s); a queue when imports grow.
     for (const [i, id] of ids.slice(0, BULK).entries()) {

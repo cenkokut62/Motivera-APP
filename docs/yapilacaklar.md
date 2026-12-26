@@ -301,3 +301,8 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - "Onay bekleyen talep" sayısı Raporlar'a gider: firma genelinde taleplerin listelendiği bir ekran yok, sayı ile açılan liste birebir örtüşmez.
 - "Eksik evrak onayı" kişi × evrak sayısıdır; açılan liste onayı eksik evrakları gösterir, satır sayısı bu sayıyla aynı olmaz.
 - "Aktif çalışan" grafiğinden açılan personel listesi "ayrıldı" dışındaki herkesi gösterir.
+
+## Personel listesi (2026-12-26)
+- Adrese yalnızca arama, durum, departman, lokasyon ve panel süzgeçleri yazılıyor; diğer sütun süzgeçleri yazılmıyor.
+- `?ara=` aranan adı adres çubuğuna koyar; tam sayfa yüklemede sunucu erişim kaydına düşebilir. Sorun sayılırsa arama `#` kısmına taşınır.
+- Yeni liste görünümü ve seçilenlere gönderim canlıda denenmedi.

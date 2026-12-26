@@ -744,3 +744,4 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 - **2026-12-26** — Personel listesi okuma kuralı hızlandırıldı. Kimin neyi gördüğü, alanlar ve uçlar değişmedi. Geriye uyumlu.
 - **2026-12-26** — Mobil doğrulama sayfası isteğe bağlı `?dil=` alır (yukarıda, "Güvenlik doğrulaması"). Geriye uyumlu.
 - **2026-12-26** — `GET /v1/messages/:lang` listesine güvenlik doğrulaması ve SMS reddi mesajları eklendi. Geriye uyumlu.
+- **2026-12-26** — Personel listesi: `rpc('unnotified_account_ids')` eklendi; `POST /v1/tenants/{slug}/account-notices` isteğe bağlı `{ ids }` alır. Yalnızca web paneli kullanır; mobil etkilenmez. Geriye uyumlu.

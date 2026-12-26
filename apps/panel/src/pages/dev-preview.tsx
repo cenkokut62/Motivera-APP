@@ -558,6 +558,44 @@ const staff: [string, string, string, string, string, string, string][] = [
   ["S-005", "Burak", "Şahin", "p-ss", "l-brs", "active", "ambiguous"],
   ["S-006", "Can", "Öztürk", "p-ih", "l-brs", "leaving", "ambiguous"],
   ["S-007", "Deniz", "Aksoy", "p-ik", "l-ist", "left", "position"],
+  ...[
+    "Selin Koç",
+    "Onur Çetin",
+    "Hande Güneş",
+    "Emre Polat",
+    "Gizem Aydın",
+    "Kemal Arslan",
+    "Seda Yıldız",
+    "Umut Kara",
+    "İpek Şen",
+    "Barış Özkan",
+    "Ece Doğan",
+    "Tolga Aksu",
+    "Merve Çelik",
+    "Sinan Ünal",
+    "Büşra Kurt",
+    "Okan Eren",
+    "Pınar Taş",
+    "Cem Bulut",
+    "Nazlı Acar",
+    "Yusuf Demir",
+    "Derya Güler",
+    "Alper Şimşek",
+    "Melis Uçar",
+    "Kaan Erdem",
+  ].map((full, i): [string, string, string, string, string, string, string] => {
+    const [first, last] = full.split(" ");
+    const pos = ["p-ks", "p-ss", "p-ss", "p-ih", "p-ik", "p-sm"][i % 6]!;
+    return [
+      `S-${String(i + 8).padStart(3, "0")}`,
+      first!,
+      last!,
+      pos,
+      i % 3 ? "l-ist" : "l-brs",
+      "active",
+      "position",
+    ];
+  }),
 ];
 const employeeRows: EmployeeRow[] = staff.map(([no, first, last, pos, loc, status, source], i) => {
   const p = org.positions.find((x) => x.id === pos)!;
@@ -573,10 +611,13 @@ const employeeRows: EmployeeRow[] = staff.map(([no, first, last, pos, loc, statu
     manager: source === "position" ? "Ayşe Yıldırım" : null,
     managerSource: source as EmployeeRow["managerSource"],
     status,
-    panel: i < 2,
+    panel: i < 2 || i % 9 === 0,
+    unnotified: i % 4 === 3,
+    probationEnd:
+      i % 7 === 2 ? new Date(Date.now() + (i % 20) * 86_400_000).toISOString().slice(0, 10) : null,
     fields: {
       employee_no: no,
-      hire_date: `20${18 + i}-0${(i % 9) + 1}-15`,
+      hire_date: `20${18 + (i % 8)}-0${(i % 9) + 1}-15`,
       contract_type: i === 5 ? "fixed_term" : "indefinite",
       work_mode: (["office", "hybrid", "remote", "field"] as const)[i % 4],
       work_email: `${first.toLocaleLowerCase("tr-TR")}@kayatekstil.com.tr`,
@@ -596,6 +637,13 @@ export function PreviewEmployees() {
       rows={employeeRows}
       org={org}
       fields={listFields(true, allSections(org))}
+      // Sample sending: one person at a time, so the progress bar can be seen.
+      sendNotices={async (ids, done) => {
+        for (let i = 1; i <= ids.length; i++) {
+          await new Promise((r) => setTimeout(r, 600));
+          done(i);
+        }
+      }}
     />
   );
 }

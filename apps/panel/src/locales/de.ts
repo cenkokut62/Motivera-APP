@@ -5523,4 +5523,13 @@ export default {
   "Eksik evrak onayı": "Fehlende Dokumentbestätigungen",
   "Deneme süresi 30 gün içinde bitiyor": "Probezeit endet in 30 Tagen",
   "Dikkat gerekenler": "Braucht Aufmerksamkeit",
+  "{name}: sütun genişliği": "{name}: Spaltenbreite",
+  "{count} kişinin e-posta adresi yok.": "{count} Personen haben keine E-Mail-Adresse.",
+  "Denemesi 30 günde biten": "Probezeit endet in 30 Tagen",
+  "Panele girebilen": "Mit Panel-Zugang",
+  "Bildirim bekleyen": "Warten auf die Benachrichtigung",
+  "Bildirim gönderiliyor: {done} / {total}": "Benachrichtigungen werden gesendet: {done} / {total}",
+  "Excel'e aktar": "Nach Excel exportieren",
+  "Bildirim gönder ({count})": "Benachrichtigung senden ({count})",
+  "Bu görünümde kimse yok": "Niemand in dieser Ansicht",
 } satisfies Catalog;

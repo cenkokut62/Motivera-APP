@@ -5429,4 +5429,13 @@ export default {
   "Eksik evrak onayı": "Confirmaciones de documentos pendientes",
   "Deneme süresi 30 gün içinde bitiyor": "Periodo de prueba termina en 30 días",
   "Dikkat gerekenler": "Requiere atención",
+  "{name}: sütun genişliği": "{name}: ancho de columna",
+  "{count} kişinin e-posta adresi yok.": "{count} personas no tienen correo electrónico.",
+  "Denemesi 30 günde biten": "Prueba que termina en 30 días",
+  "Panele girebilen": "Con acceso al panel",
+  "Bildirim bekleyen": "Pendientes del aviso",
+  "Bildirim gönderiliyor: {done} / {total}": "Enviando avisos: {done} / {total}",
+  "Excel'e aktar": "Exportar a Excel",
+  "Bildirim gönder ({count})": "Enviar aviso ({count})",
+  "Bu görünümde kimse yok": "Nadie en esta vista",
 } satisfies Catalog;
