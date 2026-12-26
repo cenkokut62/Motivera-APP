@@ -18,6 +18,7 @@ import type { SendSms } from "../sms";
 import { type TenantInviteBackend, acceptInviteRoutes } from "./tenant-invite";
 import { newTempCode, newTicket, sha256, tempCodeHash } from "../temp-code";
 import { verifyTurnstile } from "../turnstile";
+import { resetCodeSms, tempCodeSms } from "../sms-texts";
 
 export type SignInResult =
   | { userId: string; accessToken: string; refreshToken: string }
@@ -63,12 +64,12 @@ export interface AuthBackend {
   resendTempCode(
     phone: string,
     codeHash: string,
-  ): Promise<{ userId: string; phone: string; tenantName: string } | null>;
+  ): Promise<{ userId: string; phone: string; tenantName: string; locale?: string } | null>;
   /** 30-minute reset code for an account that has a password and a card, else null (PR 2.4c). */
   resetPasswordCode(
     phone: string,
     codeHash: string,
-  ): Promise<{ userId: string; phone: string; tenantName: string } | null>;
+  ): Promise<{ userId: string; phone: string; tenantName: string; locale?: string } | null>;
   markNotified(userId: string, error: "send_failed" | null, smsOrderId?: string): Promise<void>;
   /** Whether this session has panel.access in at least one tenant. */
   hasPanel(accessToken: string): Promise<boolean>;
@@ -317,9 +318,7 @@ export function authRoutes(
         try {
           const orderId = await sendSms(
             `+${issued.phone.replace(/^\+/, "")}`,
-            resetFor
-              ? `${issued.tenantName} personel hesabınız için şifre yenileme kodunuz: ${code} (30 dakika geçerli). Kodu kimseyle paylaşmayın.`
-              : `${issued.tenantName} personel hesabınız için yeni geçici kodunuz: ${code} (7 gün geçerli). Kodu kimseyle paylaşmayın.`,
+            (resetFor ? resetCodeSms : tempCodeSms)(issued.locale, issued.tenantName, code),
           );
           await backend!.markNotified(issued.userId, null, orderId);
         } catch (err) {

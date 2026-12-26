@@ -18,6 +18,8 @@ export interface MailOptions {
   logo?: MailLogo;
   /** Read the language of this address instead (a new address has no profile yet). */
   localeOf?: string;
+  /** The language, when the caller knows it (a deleted account has no profile left). */
+  lang?: string;
 }
 
 export interface MailLogo {
@@ -67,7 +69,9 @@ export function createMailer(
 ): SendMail | null {
   if (!apiKey) return null;
   return async (to, key, vars, { content, html: page, idempotencyKey, logo, ...rest } = {}) => {
-    const lang = content ? null : await localeOf(rest.localeOf ?? to).catch(() => null);
+    const lang = content
+      ? null
+      : (rest.lang ?? (await localeOf(rest.localeOf ?? to).catch(() => null)));
     const translated = translatedContent(key, lang);
     const values = translated
       ? (Object.fromEntries(

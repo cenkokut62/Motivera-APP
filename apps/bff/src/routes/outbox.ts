@@ -5,6 +5,8 @@ import { PUSH_BATCH, type PushMessage, type SendPush, pushText, sendAll } from "
 import type { SendSms } from "../sms";
 import { type HookBackend, runHooks } from "../hooks";
 import { sameSecret } from "./cron";
+import { translatedValue } from "../mail-texts";
+import { approvalSms, reminderSms } from "../sms-texts";
 
 export interface OutboxRow {
   id: string;
@@ -17,6 +19,8 @@ export interface OutboxRow {
   tenantSlug: string;
   flowName: string | null;
   subjectName: string | null;
+  /** The reader's chosen language; absent = Turkish. */
+  locale?: string;
   /** report_ready: the saved report to open. */
   report?: { id: string; name: string };
   /** support_*: the ticket to open. */
@@ -178,11 +182,20 @@ const PAGES: Record<string, string> = {
   firm_message: "",
 };
 
+/** A name the database did not give, in the reader's language. */
+const named = (value: string | null, tr: string, key: string, standIn: string, lang?: string) =>
+  value ?? (lang && lang !== "tr" ? translatedValue(key, standIn, lang) : tr);
+
 const SMS_TEXT: Record<string, (r: OutboxRow, url: string) => string> = {
   approval_requested: (r, url) =>
-    `Motivera: ${r.subjectName ?? "Bir çalışan"} için "${r.flowName ?? "talep"}" onayınızı bekliyor. ${url}`,
+    approvalSms(
+      r.locale,
+      named(r.subjectName, "Bir çalışan", "subjectName", "Bir çalışan", r.locale),
+      named(r.flowName, "talep", "flowName", "Talep", r.locale),
+      url,
+    ),
   approval_reminder: (r, url) =>
-    `Motivera: "${r.flowName ?? "talep"}" için yanıt süresi doluyor. ${url}`,
+    reminderSms(r.locale, named(r.flowName, "talep", "flowName", "Talep", r.locale), url),
 };
 
 export type Delivery = { ok: true } | { ok: false; error: string; final: boolean };
@@ -271,7 +284,8 @@ export async function deliver(
       }
       if (deps.link && deps.apiUrl && row.template.startsWith("approval_")) {
         const token = await deps.link(row.id);
-        if (token) url = `${deps.apiUrl}/v1/approval/${token}`;
+        if (token)
+          url = `${deps.apiUrl}/v1/approval/${token}${row.locale && row.locale !== "tr" ? `?lang=${row.locale}` : ""}`;
       }
       // A missing logo never holds a mail back.
       const logo = (await deps.logo?.(row.tenantSlug).catch(() => null)) ?? undefined;
