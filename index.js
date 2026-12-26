@@ -2481,8 +2481,8 @@ var require_fontkit_umd = __commonJS({
       var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       function timestamp() {
         var d2 = /* @__PURE__ */ new Date();
-        var time4 = [pad(d2.getHours()), pad(d2.getMinutes()), pad(d2.getSeconds())].join(":");
-        return [d2.getDate(), months[d2.getMonth()], time4].join(" ");
+        var time3 = [pad(d2.getHours()), pad(d2.getMinutes()), pad(d2.getSeconds())].join(":");
+        return [d2.getDate(), months[d2.getMonth()], time3].join(" ");
       }
       function log2() {
         console.log("%s - %s", timestamp(), format2.apply(null, arguments));
@@ -30052,7 +30052,7 @@ var require_fontkit_umd = __commonJS({
             return [x, y];
           });
         };
-        _proto.translate = function translate(x, y) {
+        _proto.translate = function translate2(x, y) {
           return this.transform(1, 0, 0, 1, x, y);
         };
         _proto.rotate = function rotate(angle) {
@@ -46301,7 +46301,7 @@ var require_UPNG = __commonJS({
       var bf = new Uint8Array(area * 4), bf32 = new Uint32Array(bf.buffer);
       var ctype = out.ctype, depth = out.depth;
       var rs = UPNG._bin.readUshort;
-      var time4 = Date.now();
+      var time3 = Date.now();
       if (ctype == 6) {
         var qarea = area << 2;
         if (depth == 8) for (var i = 0; i < qarea; i += 4) {
@@ -46531,10 +46531,10 @@ var require_UPNG = __commonJS({
       return out;
     };
     UPNG.decode._decompress = function(out, dd, w, h) {
-      var time4 = Date.now();
+      var time3 = Date.now();
       var bpp = UPNG.decode._getBPP(out), bpl = Math.ceil(w * bpp / 8), buff = new Uint8Array((bpl + 1 + out.interlace) * h);
       dd = UPNG.decode._inflate(dd, buff);
-      var time4 = Date.now();
+      var time3 = Date.now();
       if (out.interlace == 0) dd = UPNG.decode._filterZero(dd, out, 0, w, h);
       else if (out.interlace == 1) dd = UPNG.decode._readInterlace(dd, out);
       return dd;
@@ -47037,7 +47037,7 @@ var require_UPNG = __commonJS({
         depth,
         frames: []
       };
-      var time4 = Date.now();
+      var time3 = Date.now();
       var bipp = (cc2 + ac2) * depth, bipl = bipp * w;
       for (var i = 0; i < bufs.length; i++) nimg.frames.push({
         rect: {
@@ -64442,9 +64442,9 @@ var require_helpers = __commonJS({
       };
       return data;
     }
-    async function sleep2(time4) {
+    async function sleep2(time3) {
       return await new Promise((accept) => {
-        setTimeout(() => accept(null), time4);
+        setTimeout(() => accept(null), time3);
       });
     }
     function retryable(fn, isRetryable) {
@@ -95269,6 +95269,10 @@ var acceptInviteSchema = signupSchema.pick({
 }).extend({ token: external_exports.string().min(20).max(100) });
 var acceptInviteAccountSchema = acceptInviteSchema.omit({ fullName: true }).extend({ password: external_exports.string().min(1, "\u015Eifrenizi yaz\u0131n").max(72) });
 
+// ../../packages/shared/src/say.ts
+var translate = (text3, vars) => text3.replace(/\{(\w+)\}/g, (m2, name) => String(vars?.[name] ?? m2));
+var phrase = (text3, vars) => translate(text3, vars);
+
 // ../../packages/shared/src/tenant-profile.ts
 var COMPANY_TYPES = {
   joint_stock: "Anonim \u015Firket",
@@ -95288,9 +95292,9 @@ var HAZARD_CLASSES = {
 };
 var PROVINCES = "Adana,Ad\u0131yaman,Afyonkarahisar,A\u011Fr\u0131,Aksaray,Amasya,Ankara,Antalya,Ardahan,Artvin,Ayd\u0131n,Bal\u0131kesir,Bart\u0131n,Batman,Bayburt,Bilecik,Bing\xF6l,Bitlis,Bolu,Burdur,Bursa,\xC7anakkale,\xC7ank\u0131r\u0131,\xC7orum,Denizli,Diyarbak\u0131r,D\xFCzce,Edirne,Elaz\u0131\u011F,Erzincan,Erzurum,Eski\u015Fehir,Gaziantep,Giresun,G\xFCm\xFC\u015Fhane,Hakk\xE2ri,Hatay,I\u011Fd\u0131r,Isparta,\u0130stanbul,\u0130zmir,Kahramanmara\u015F,Karab\xFCk,Karaman,Kars,Kastamonu,Kayseri,K\u0131r\u0131kkale,K\u0131rklareli,K\u0131r\u015Fehir,Kilis,Kocaeli,Konya,K\xFCtahya,Malatya,Manisa,Mardin,Mersin,Mu\u011Fla,Mu\u015F,Nev\u015Fehir,Ni\u011Fde,Ordu,Osmaniye,Rize,Sakarya,Samsun,Siirt,Sinop,Sivas,\u015Eanl\u0131urfa,\u015E\u0131rnak,Tekirda\u011F,Tokat,Trabzon,Tunceli,U\u015Fak,Van,Yalova,Yozgat,Zonguldak".split(",");
 var keys2 = (o) => Object.keys(o);
-var text = (max) => external_exports.string().trim().max(max, `En \xE7ok ${max} karakter`).transform((v) => v || null);
-var pattern = (clean, re2, message) => external_exports.string().transform((v) => clean(v.trim())).refine((v) => !v || re2.test(v), message).transform((v) => v || null);
-var digits = (n, message = `${n} rakam yaz\u0131n`) => pattern((v) => v.replace(/[\s.-]/g, ""), new RegExp(`^\\d{${n}}$`), message);
+var text = (max) => external_exports.string().trim().max(max, { error: () => phrase("En \xE7ok {count} karakter", { count: max }) }).transform((v) => v || null);
+var pattern = (clean, re2, message) => external_exports.string().transform((v) => clean(v.trim())).refine((v) => !v || re2.test(v), { error: message }).transform((v) => v || null);
+var digits = (n, message = () => phrase("{count} rakam yaz\u0131n", { count: n })) => pattern((v) => v.replace(/[\s.-]/g, ""), new RegExp(`^\\d{${n}}$`), message);
 var mail = pattern(
   (v) => v,
   /^(?=.{1,254}$)[^@\s]+@[^@\s]+\.[^@\s]+$/,
@@ -96580,14 +96584,6 @@ var couponSchema = external_exports.object({
 
 // ../../packages/shared/src/messages.ts
 var MAX_FILE_BYTES = 20 * 1024 * 1024;
-var time3 = new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" });
-var shortDay = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short" });
-var longDay = new Intl.DateTimeFormat("tr-TR", {
-  day: "numeric",
-  month: "long",
-  weekday: "long"
-});
-var longDayYear = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
 
 // ../../packages/shared/src/search.ts
 var fold = (s) => s.toLocaleLowerCase("tr-TR").normalize("NFD").replace(new RegExp("\\p{M}", "gu"), "").replaceAll("\u0131", "i");
@@ -102812,11 +102808,11 @@ var SentrySpan = class {
   addEvent(name, attributesOrStartTime, startTime) {
     if (this._frozen) return this;
     DEBUG_BUILD && debug.log("[Tracing] Adding an event to span:", name);
-    const time4 = isSpanTimeInput(attributesOrStartTime) ? attributesOrStartTime : startTime || void 0;
+    const time3 = isSpanTimeInput(attributesOrStartTime) ? attributesOrStartTime : startTime || void 0;
     const attributes = isSpanTimeInput(attributesOrStartTime) ? {} : attributesOrStartTime || {};
     const event = {
       name,
-      time: timeInputToSeconds(this, time4),
+      time: timeInputToSeconds(this, time3),
       attributes
     };
     this._events.push(event);
