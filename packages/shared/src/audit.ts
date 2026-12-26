@@ -139,6 +139,8 @@ export const AUDIT_TABLES: Record<string, string> = {
   announcements: "Duyuru",
   announcement_polls: "Duyuru anketi",
   announcement_targets: "Duyuru hedefi",
+  announcement_files: "Duyuru dosyası",
+  announcement_links: "Duyuru bağlantısı",
   celebration_settings: "Kutlama ayarları",
   cost_centers: "Masraf merkezi",
   salary_bands: "Ücret bandı",

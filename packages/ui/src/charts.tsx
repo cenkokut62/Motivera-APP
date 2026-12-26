@@ -276,3 +276,94 @@ export function Ring({ value, color }: { value: number; color: string }) {
     </ChartContainer>
   );
 }
+
+/** Two nested rings: who opened it, and inside it who confirmed. */
+export function ReadRings({
+  read,
+  acked,
+  total,
+  label,
+}: {
+  read: number;
+  /** undefined when no confirmation was asked for. */
+  acked?: number;
+  total: number;
+  /** Word under the percentage. */
+  label: string;
+}) {
+  const share = (n: number) => (total ? (n / total) * 100 : 0);
+  const data = [
+    ...(acked === undefined ? [] : [{ value: share(acked), fill: "var(--color-success)" }]),
+    { value: share(read), fill: "var(--color-primary)" },
+  ];
+  return (
+    <div className="relative size-44 shrink-0">
+      <ChartContainer config={{}} className="aspect-square size-44">
+        <RadialBarChart
+          data={data}
+          innerRadius={acked === undefined ? 68 : 54}
+          outerRadius={86}
+          startAngle={90}
+          endAngle={-270}
+          barSize={12}
+        >
+          <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
+          <RadialBar dataKey="value" background cornerRadius={8} />
+        </RadialBarChart>
+      </ChartContainer>
+      <div className="pointer-events-none absolute inset-0 grid place-content-center text-center">
+        <span className="font-heading text-3xl font-semibold tabular-nums">
+          %{Math.round(share(read))}
+        </span>
+        <span className="text-xs text-foreground-muted">{label}</span>
+      </div>
+    </div>
+  );
+}
+
+/** A count piling up over time (reads after publishing). */
+export function ReadTimeline({
+  data,
+  label,
+}: {
+  data: { x: string; read: number }[];
+  label: string;
+}) {
+  return (
+    <>
+      <ChartContainer config={{ read: { label } }} className="aspect-auto h-44 w-full">
+        <AreaChart data={data} margin={{ left: -20, right: 8, top: 8 }}>
+          <defs>
+            <linearGradient id="reads" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--color-primary)" stopOpacity={0.28} />
+              <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid vertical={false} strokeDasharray="3 4" />
+          <XAxis dataKey="x" tickLine={false} axisLine={false} tickMargin={8} />
+          <YAxis tickLine={false} axisLine={false} width={48} allowDecimals={false} />
+          <ChartTooltip content={<ChartTooltipContent />} />
+          <Area
+            dataKey="read"
+            type="monotone"
+            stroke="var(--color-primary)"
+            strokeWidth={2.5}
+            fill="url(#reads)"
+            activeDot={{ r: 5 }}
+          />
+        </AreaChart>
+      </ChartContainer>
+      <table className="sr-only">
+        <caption>{label}</caption>
+        <tbody>
+          {data.map((d) => (
+            <tr key={d.x}>
+              <th scope="row">{d.x}</th>
+              <td>{d.read}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  );
+}

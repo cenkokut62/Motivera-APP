@@ -193,7 +193,9 @@ Denenen: izin (ret, onay, bakiye), onay zinciri (ikinci hesap), duyuru, anket, z
 - Mazeret izni gün sayıları örnek değerdir; firma kendi mevzuatını kontrol etmeli (şablonda not var).
 
 ## Duyuru
-- Duyuru eki eklendi (2026-12-25, tek dosya). Yüklemede tür ve makro denetimi tarayıcıda yapılır (2026-12-25); virüs taraması yok, API ile doğrudan yükleme denetimi atlar; saklama duyuruyla aynı. Arayüz tarayıcıda denenmedi.
+- Yeni duyuru ekranı (2026-12-27): canlı veriyle denenmedi (sahte veriyle okuma ekranı 390 pikselde bakıldı); anket ve eğitim bağlantısı kaydı değil liste sayfasını açar; CSV ve PDF indirme tıklanmadı. Alıcı tarafındaki yönetmelik penceresi panelde yalnızca duyurudan açılır, ayrı bir yönetmelik okuma sayfası yok.
+- Diğer dosya seçme alanları hâlâ eski görünümde; `FileDrop` bileşenine geçirilecek (ayrı PR).
+- Duyuru ekleri (2026-12-27, en çok 5 dosya). Yüklemede tür ve makro denetimi tarayıcıda yapılır (2026-12-25); virüs taraması yok, API ile doğrudan yükleme denetimi atlar; saklama duyuruyla aynı.
 - Ekip seçimi kişi listesine kısayol olarak eklendi: kaydederken o anki üyeler yazılır, sonradan ekibe giren alıcı olmaz.
 - Anket: mobil ekranı mobil ekipte (mobil dokümanda yazılı). Panelde gerçek oturumla denenmedi. Firma verisi kopyasında anket ve oylar yok. İsimli oylama firmanın aydınlatma metnine eklenmeli mi, KVKK avukatına sorulacak.
 - Push'ta kapak görseli (herkese açık bir JPG adresi gerekir).
