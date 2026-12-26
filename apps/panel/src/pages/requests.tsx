@@ -1,4 +1,4 @@
-import { dateLocale, t } from "@motivera/ui/i18n";
+import { t } from "@motivera/ui/i18n";
 import { contentProblem } from "@motivera/shared";
 import {
   Alert,
@@ -11,21 +11,16 @@ import {
   Field,
   Page,
   Textarea,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   toast,
   Block,
   blockBodyClass,
-  IconTile,
-  Row,
-  Rows,
+  Tabs,
+  TabsList,
+  TabsTrigger,
 } from "@motivera/ui";
-import { Plus, TriangleAlert, Undo2 } from "@motivera/ui/icons";
+import { CalendarDays, Copy, Download, Plus, TriangleAlert, Undo2 } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
-import { useWaitingChanged } from "../lib/waiting";
+import { useWaitingChanged, waitingChanged } from "../lib/waiting";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
 import { useAskedRecord } from "../lib/asked-record";
@@ -36,7 +31,25 @@ import { RequestFields } from "./request-fields";
 import { type FormField, cleanValues } from "./request-form";
 import { own } from "./payroll-section";
 import { AdvanceDocuments } from "./advance-documents";
-import { type TimelineEvent, timelineText } from "./request-timeline";
+import { timelineText } from "./request-timeline";
+import {
+  PDF,
+  Facts,
+  Path,
+  Rules,
+  Section,
+  Split,
+  calendarFile,
+  dateTime,
+  isFilePath,
+  labelOf,
+  pathSteps,
+  rangeOf,
+  recordPdf,
+  saveFile,
+  textOf,
+  useRequest,
+} from "./request-view";
 
 interface RequestFlow {
   flow_id: string;
@@ -52,57 +65,20 @@ interface Exception {
 }
 /** The server\'s own wording, searched for and not shown. */
 const NO_APPROVER = "onaylayıcı bulunamadı"; // i18n-stored
-const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long", timeStyle: "short" });
 
-function TimelineDialog({ item, onClose }: { item: MyRequest; onClose: () => void }) {
-  const [events, setEvents] = useState<TimelineEvent[] | null>();
-  useEffect(() => {
-    supabase.rpc("request_timeline", { p_run_id: item.id }).then(({ data, error }) => {
-      setEvents(error ? null : (data as unknown as TimelineEvent[]));
-    });
-  }, [item.id]);
-  return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent
-        icon={MODULE_ICONS.talepler}
-        title={item.flow_name}
-        description={t("Talebin şu ana kadarki yolu")}
-      >
-        {events === undefined && (
-          <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
-        )}
-        {events === null && (
-          <Alert title={t("Geçmiş yüklenemedi")}>{t("Daha sonra tekrar deneyin.")}</Alert>
-        )}
-        {events && (
-          <ol className="flex flex-col gap-3">
-            {events.map((e, i) => (
-              <li key={i} className="flex flex-col">
-                <span className="text-sm">{timelineText(e)}</span>
-                <span className="text-xs text-foreground-muted">
-                  {dateFmt.format(new Date(e.at))}
-                </span>
-              </li>
-            ))}
-          </ol>
-        )}
-        <AdvanceDocuments id={item.id} />
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-/** /:slug/talepler — the signed-in person's own requests and the form to open one (doc §9, PR F2.5a). */
+/** /:slug/talepler — the signed-in person's own requests and the form to open one (doc §9). */
 export function RequestsPage() {
   const panel = usePanel();
   const [flows, setFlows] = useState<RequestFlow[]>([]);
   const [items, setItems] = useState<MyRequest[] | null>();
-  const [picked, setPicked] = useState<RequestFlow>();
   const [exceptions, setExceptions] = useState<Exception[]>([]);
   const [answering, setAnswering] = useState<Exception>();
-  const [history, setHistory] = useState<MyRequest>();
+  const [form, setForm] = useState<RequestFlow>();
   const [documentFor, setDocumentFor] = useState<string>();
   const [withdrawing, setWithdrawing] = useState<MyRequest>();
+  const [tab, setTab] = useState<"all" | "open" | "done">("all");
+  const [picked, setPicked] = useState<string>();
+  const [open, setOpen] = useState(false);
   const reload = useCallback(() => {
     supabase.rpc("my_requests", { p_tenant_id: panel.tenantId }).then(({ data, error }) => {
       setItems(error ? null : (data as unknown as MyRequest[]));
@@ -121,41 +97,59 @@ export function RequestsPage() {
   useAskedRecord(
     items
       ? (id) => {
-          const asked = items.find((r) => r.id === id);
-          setHistory(asked);
-          return asked !== undefined;
+          const asked = items.some((r) => r.id === id);
+          if (asked) {
+            setTab("all");
+            setPicked(id);
+            setOpen(true);
+          }
+          return asked;
         }
       : undefined,
   );
+  const shown = (items ?? []).filter((r) => tab === "all" || (tab === "open") === !r.ended_at);
+  const item = shown.find((r) => r.id === picked) ?? shown[0];
 
   return (
-    <Page
-      title={t("Taleplerim")}
-      description={t("Açtığınız talepler ve durumları.")}
-      actions={
-        flows.length > 0 && (
-          <Select value="" onValueChange={(id) => setPicked(flows.find((f) => f.flow_id === id))}>
-            <SelectTrigger className="w-56">
-              <Plus className="size-4" />
-              <SelectValue placeholder={t("Yeni talep")} />
-            </SelectTrigger>
-            <SelectContent>
-              {flows.map((f) => (
-                <SelectItem key={f.flow_id} value={f.flow_id}>
+    <Page title={t("Taleplerim")} description={t("Açtığınız taleplerin nerede olduğunu görün.")}>
+      {flows.length > 0 && (
+        <section aria-labelledby="new-request" className="flex flex-col gap-3">
+          <div>
+            <h2 id="new-request" className="font-heading text-base font-semibold">
+              {t("Yeni talep aç")}
+            </h2>
+            <p className="text-sm text-foreground-muted">
+              {t("Bir tür seçin, formu doldurup gönderin.")}
+            </p>
+          </div>
+          <div className="grid gap-x-8 border-y border-border sm:grid-cols-2 xl:grid-cols-4">
+            {flows.map((f) => (
+              <button
+                key={f.flow_id}
+                type="button"
+                onClick={() => setForm(f)}
+                className="group flex items-center gap-3 py-4 text-left text-sm focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                <MODULE_ICONS.talepler className="size-5 shrink-0 text-foreground-muted" />
+                <span className="min-w-0 flex-1 font-medium group-hover:text-primary">
                   {f.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )
-      }
-    >
+                </span>
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
+                  <Plus className="size-4" />
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
       {exceptions.map((x) => (
         <Block
           key={x.id}
           icon={TriangleAlert}
           title={t("{flow_name}: şartlar sağlanmıyor", { flow_name: x.flow_name })}
-          note={`${dateFmt.format(new Date(x.due_at))} tarihine kadar karar vermezseniz talep reddedilir.`}
+          note={t("{date} tarihine kadar karar vermezseniz talep reddedilir.", {
+            date: dateTime.format(new Date(x.due_at)),
+          })}
           bodyClassName={blockBodyClass}
         >
           <ul className="flex flex-col gap-1 text-sm">
@@ -201,44 +195,74 @@ export function RequestsPage() {
           title={t("Henüz talebiniz yok")}
           description={
             flows.length > 0
-              ? t("Sağ üstteki listeden yeni bir talep açabilirsiniz.")
+              ? t("Yukarıdan bir tür seçerek ilk talebinizi açabilirsiniz.")
               : t("Firmanız henüz bir talep türü yayınlamamış.")
           }
         />
       )}
       {items && items.length > 0 && (
-        <Block title={t("Açtığınız talepler")} icon={MODULE_ICONS.talepler}>
-          <Rows>
-            {items.map((r) => {
-              const s = requestState(r);
-              return (
-                <Row
-                  key={r.id}
-                  lead={<IconTile icon={MODULE_ICONS.talepler} tone={s.tone} />}
-                  title={r.flow_name}
-                  detail={dateFmt.format(new Date(r.started_at))}
-                >
-                  <Badge tone={s.tone}>{s.label}</Badge>
-                  {r.can_withdraw && (
-                    <Button variant="ghost" size="sm" onClick={() => setWithdrawing(r)}>
-                      {t("Geri çek")}
-                    </Button>
-                  )}
-                  <Button variant="ghost" size="sm" onClick={() => setHistory(r)}>
-                    {t("Geçmiş")}
-                  </Button>
-                </Row>
-              );
-            })}
-          </Rows>
-        </Block>
+        <Split
+          open={open}
+          onBack={() => setOpen(false)}
+          list={
+            <>
+              <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
+                <TabsList aria-label={t("Durum")}>
+                  <TabsTrigger value="all">{t("Tümü")}</TabsTrigger>
+                  <TabsTrigger value="open">{t("Süreçte")}</TabsTrigger>
+                  <TabsTrigger value="done">{t("Sonuçlanan")}</TabsTrigger>
+                </TabsList>
+              </Tabs>
+              <ul className="flex flex-col divide-y divide-border">
+                {shown.map((r) => {
+                  const s = requestState(r);
+                  return (
+                    <li key={r.id} data-record={r.id}>
+                      <button
+                        type="button"
+                        aria-current={item?.id === r.id}
+                        onClick={() => {
+                          setPicked(r.id);
+                          setOpen(true);
+                        }}
+                        className="flex w-full items-center gap-3 border-l-2 border-transparent py-3 pl-3 text-left text-sm aria-[current=true]:border-primary"
+                      >
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <span className="truncate font-medium">{r.flow_name}</span>
+                          <span className="text-[0.8125rem] text-foreground-muted">
+                            {dateTime.format(new Date(r.started_at))}
+                          </span>
+                        </span>
+                        <Badge tone={s.tone}>{s.label}</Badge>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              {shown.length === 0 && (
+                <p className="text-sm text-foreground-muted">{t("Sonuç yok.")}</p>
+              )}
+            </>
+          }
+          detail={
+            item ? (
+              <RequestDetailView
+                key={item.id}
+                item={item}
+                flows={flows}
+                onWithdraw={() => setWithdrawing(item)}
+                onSimilar={setForm}
+              />
+            ) : null
+          }
+        />
       )}
-      {history && <TimelineDialog item={history} onClose={() => setHistory(undefined)} />}
       {withdrawing && (
         <WithdrawDialog
           item={withdrawing}
           onClose={() => {
             setWithdrawing(undefined);
+            waitingChanged();
             reload();
           }}
         />
@@ -253,13 +277,14 @@ export function RequestsPage() {
           }}
         />
       )}
-      {picked && (
+      {form && (
         <RequestDialog
-          flow={picked}
-          onClose={() => setPicked(undefined)}
+          flow={form}
+          onClose={() => setForm(undefined)}
           onDone={(documentFor) => {
-            setPicked(undefined);
+            setForm(undefined);
             setDocumentFor(documentFor);
+            setPicked(undefined);
             reload();
           }}
         />
@@ -276,6 +301,128 @@ export function RequestsPage() {
         </Dialog>
       )}
     </Page>
+  );
+}
+
+function RequestDetailView({
+  item,
+  flows,
+  onWithdraw,
+  onSimilar,
+}: {
+  item: MyRequest;
+  flows: RequestFlow[];
+  onWithdraw: () => void;
+  onSimilar: (flow: RequestFlow) => void;
+}) {
+  const panel = usePanel();
+  const request = useRequest(item.id);
+  const detail = request?.detail;
+  const state = requestState(item);
+  const steps = request ? pathSteps(request.events, detail?.approvals, detail?.upcoming) : [];
+  const flow = flows.find((f) => f.flow_id === detail?.flow_id);
+  const range = item.outcome === "approved" ? rangeOf(detail?.input) : undefined;
+  const sent = dateTime.format(new Date(item.started_at));
+
+  /** The same answers in a new form; files and consents are given again. */
+  function similar() {
+    if (!flow || !detail) return;
+    const again = Object.entries(detail.input ?? {}).filter(([key, v]) => {
+      const type = detail.fields.find((f) => f.key === key)?.type;
+      return (
+        type && type !== "file" && type !== "consent" && type !== "expense_lines" && !isFilePath(v)
+      );
+    });
+    onSimilar({ ...flow, defaults: { ...flow.defaults, ...Object.fromEntries(again) } });
+  }
+
+  return (
+    <>
+      <header className="flex flex-wrap items-center gap-3">
+        <div className="flex min-w-0 flex-1 basis-56 flex-col">
+          <h2 className="font-heading text-xl font-semibold">{item.flow_name}</h2>
+          <p className="text-sm text-foreground-muted">
+            {state.label} · {sent}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {item.can_withdraw && (
+            <Button variant="ghost" size="sm" onClick={onWithdraw}>
+              <Undo2 />
+              {t("Geri çek")}
+            </Button>
+          )}
+          {flow && (
+            <Button variant="ghost" size="sm" onClick={similar}>
+              <Copy />
+              {t("Benzerini aç")}
+            </Button>
+          )}
+          {range && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() =>
+                saveFile(
+                  new Blob([calendarFile(item.id, item.flow_name, range.from, range.to)], {
+                    type: "text/calendar",
+                  }),
+                  `${item.flow_name}.ics`,
+                )
+              }
+            >
+              <CalendarDays />
+              {t("Takvime ekle")}
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={!detail}
+            onClick={() =>
+              void recordPdf(
+                panel.tenantId,
+                panel.tenantName,
+                item.flow_name,
+                [
+                  [t("Durum"), state.label],
+                  [t("Gönderildi"), sent],
+                  ...Object.entries(detail?.input ?? {}).map(([k, v]): [string, string] => [
+                    labelOf(detail, k),
+                    textOf(v, k, detail),
+                  ]),
+                ],
+                steps,
+                [t("Talep eden"), t("Onaylayan")],
+              )
+            }
+          >
+            <Download />
+            {PDF}
+          </Button>
+        </div>
+      </header>
+      {request?.failed && (
+        <Alert title={t("Ayrıntılar yüklenemedi")}>{t("Daha sonra tekrar deneyin.")}</Alert>
+      )}
+      {!request && <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>}
+      {detail && <Facts detail={detail} input={detail.input} />}
+      {steps.length > 0 && <Path steps={steps} />}
+      <Rules rules={detail?.rules ?? []} />
+      <AdvanceDocuments id={item.id} />
+      {request && request.events.length > 0 && (
+        <Section title={t("Geçmiş")}>
+          <ol className="flex flex-col gap-3">
+            {request.events.map((e, i) => (
+              <li key={i} className="flex flex-wrap justify-between gap-x-4 text-sm">
+                <span>{timelineText(e)}</span>
+                <span className="text-foreground-muted">{dateTime.format(new Date(e.at))}</span>
+              </li>
+            ))}
+          </ol>
+        </Section>
+      )}
+    </>
   );
 }
 

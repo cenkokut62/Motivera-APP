@@ -29,29 +29,151 @@ test("sign-up refuses an empty form without sending it", async ({ page }) => {
   expect(Object.keys(calls).filter((k) => k.startsWith("/v1/"))).toEqual([]);
 });
 
+const APPROVAL = (n: number, name: string) => ({
+  id: `00000000-0000-4000-a000-0000000000c${n}`,
+  run_id: `00000000-0000-4000-a000-0000000000d${n}`,
+  flow_name: "Yıllık izin",
+  subject_name: name,
+  requested_at: "2026-12-24T09:00:00Z",
+  input: { tarih: { from: "2027-01-12", to: "2027-01-16" }, aciklama: "Aile ziyareti" },
+});
+
+const DETAIL = {
+  input: { tarih: { from: "2027-01-12", to: "2027-01-16" }, aciklama: "Aile ziyareti" },
+  fields: [
+    { key: "tarih", label: "İzin tarihleri", type: "date_range" },
+    { key: "aciklama", label: "Açıklama", type: "text" },
+  ],
+  flow_id: "f1",
+  rules: [{ label: "Kalan izin yeterli", ok: true }],
+  upcoming: [[{ kind: "top_manager" }]],
+  approvals: [{ name: "Elif Kaya", status: "pending", auto: false }],
+  people: {},
+  decider: {
+    position: "Satış Uzmanı",
+    department: "Satış",
+    previous: [
+      {
+        started_at: "2026-09-01T09:00:00Z",
+        status: "completed",
+        outcome: "approved",
+        input: { tarih: { from: "2026-09-02", to: "2026-09-04" } },
+      },
+    ],
+    team_off: [{ name: "Can Öztürk", from: "2027-01-13", to: "2027-01-14" }],
+  },
+};
+
+const TIMELINE = [
+  { at: "2026-12-24T09:00:00Z", kind: "started", actor_name: "Mert Aydın", detail: null },
+  { at: "2026-12-24T09:00:00Z", kind: "approval_requested", actor_name: "Elif Kaya", detail: null },
+];
+
 test("an approval is decided from the inbox", async ({ page }) => {
   const calls = await mockBackend(page, {
     rpc: {
-      my_approvals: [
+      my_approvals: [APPROVAL(1, "Mert Aydın"), APPROVAL(2, "Ayşe Demir")],
+      my_tasks: [],
+      iban_requests: [],
+      my_approval_dues: [{ id: "00000000-0000-4000-a000-0000000000c1", due_at: null }],
+      request_detail: DETAIL,
+      request_timeline: TIMELINE,
+      my_decisions: [
         {
-          id: "00000000-0000-4000-a000-0000000000c1",
-          flow_name: "Avans talebi",
-          subject_name: "Mert Aydın",
-          requested_at: "2026-12-24T09:00:00Z",
-          input: { Tutar: 5000 },
+          id: "x",
+          run_id: "r",
+          flow_name: "Masraf",
+          subject_name: "Burak Şahin",
+          decision: "rejected",
+          note: "Fiş okunmuyor.",
+          decided_at: "2026-12-22T10:00:00Z",
         },
       ],
     },
   });
   await signIn(page);
   await page.goto("/ornek-tekstil/onaylar");
+  await expect(page.getByText("Kalan izin yeterli")).toBeVisible();
+  await expect(page.getByText("İzin tarihleri")).toBeVisible();
+  await expect(page.getByText("En üst yönetici")).toBeVisible();
+  await page.getByRole("tab", { name: "Önceki talepler (1)" }).click();
+  await expect(page.getByText("02.09.2026 – 04.09.2026")).toBeVisible();
+  await page.getByRole("tab", { name: "Verdiğim kararlar" }).click();
+  await expect(page.getByText("Fiş okunmuyor.")).toBeVisible();
+  await page.getByRole("tab", { name: /Bekleyen/ }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: /Mert Aydın/ }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   await page.getByRole("button", { name: "Onayla" }).click();
   await page.getByLabel("Açıklama (isteğe bağlı)").fill("Uygun");
   await page.getByRole("dialog").getByRole("button", { name: "Onayla" }).click();
-  await expect(page.getByText("Onaylandı")).toBeVisible();
+  await expect(page.getByText("Onaylandı").first()).toBeVisible();
   expect(calls["decide_approval"]).toEqual([
     { p_approval_id: "00000000-0000-4000-a000-0000000000c1", p_approve: true, p_comment: "Uygun" },
   ]);
+});
+
+test("marked approvals are approved together and a refused one is named", async ({ page }) => {
+  await mockBackend(page, {
+    rpc: {
+      my_approvals: [APPROVAL(1, "Mert Aydın"), APPROVAL(2, "Ayşe Demir")],
+      my_tasks: [],
+      iban_requests: [],
+    },
+  });
+  let tried = 0;
+  await page.route(/rest\/v1\/rpc\/decide_approval/, (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    tried += 1;
+    return route.fulfill({
+      status: tried === 2 ? 500 : 200,
+      json: tried === 2 ? { code: "XX000", message: "hata" } : "approved",
+      headers: { "access-control-allow-origin": "*" },
+    });
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/onaylar");
+  await page.getByRole("checkbox", { name: "Mert Aydın seç" }).check();
+  await page.getByRole("checkbox", { name: "Ayşe Demir seç" }).check();
+  await page.getByRole("button", { name: "Seçilenleri onayla" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Onayla" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Şunlar kaydedilemedi: Yıllık izin · Ayşe");
+  expect(tried).toBe(2);
+});
+
+test("my requests shows the path and opens a similar one", async ({ page }) => {
+  await mockBackend(page, {
+    rpc: {
+      my_requests: [
+        {
+          id: "00000000-0000-4000-a000-0000000000d1",
+          flow_name: "Yıllık izin",
+          status: "completed",
+          outcome: "approved",
+          started_at: "2026-12-24T09:00:00Z",
+          ended_at: "2026-12-25T09:00:00Z",
+          can_withdraw: false,
+        },
+      ],
+      request_flows: [
+        {
+          flow_id: "f1",
+          name: "Yıllık izin",
+          form: { fields: [{ key: "aciklama", label: "Açıklama", type: "text" }] },
+          defaults: {},
+        },
+      ],
+      my_exceptions: [],
+      request_detail: { ...DETAIL, decider: null, upcoming: [] },
+      request_timeline: TIMELINE,
+    },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/talepler");
+  await expect(page.getByRole("heading", { name: "Yeni talep aç" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Takvime ekle" })).toBeVisible();
+  await page.getByRole("button", { name: "Benzerini aç" }).click();
+  await expect(page.getByRole("dialog").getByLabel("Açıklama")).toHaveValue("Aile ziyareti");
 });
 
 test("an empty firm builds its structure from nothing and sees it as one chart", async ({
@@ -654,7 +776,7 @@ test("policy text is kept when a draft is opened and written before publishing",
   // The PDF and an old version's text.
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "PDF indir" }).click();
-  await (await download).saveAs("test-results-keep/yonetmelik.pdf");
+  expect((await download).suggestedFilename()).toContain(".pdf");
   await page.getByRole("tab", { name: "Geçmiş" }).click();
   await page.getByRole("button", { name: "Metni gör" }).click();
   await expect(page.getByRole("dialog")).toContainText("Avans.");

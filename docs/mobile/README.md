@@ -61,6 +61,14 @@ Biten derleme ya da gönderim `latestVersion`'ı değiştirmez; HQ ekibi "Mağaz
 
 Firmanın PDF çerçevesi `tenant_document_styles` tablosunda durur ve yalnızca web paneli okur (`panel.access`). Mobil uygulamada değişiklik yok: yayınlanan evraklar hazır PDF dosyası olarak indirilmeye devam eder.
 
+## Talep ayrıntısı (2026-12-26)
+
+Web panelinin yeni Onay kutusu ve Taleplerim ekranları için üç salt okuma fonksiyonu eklendi; mobil isterse kullanabilir. `my_approvals` ve `my_requests` değişmedi.
+
+- `request_detail(p_run_id)` → `{ input, fields, flow_id, rules[{label,ok}], upcoming[[{kind}]], approvals[{name,status,auto}], people{id:ad}, decider }`. `approvals` iptal edilenleri içermez; `people` formdaki kişi alanlarının adlarıdır. Talebin sahibi ve onaylayıcıları çağırabilir, başkasına `42501` döner. `decider` yalnızca onaylayıcıya doludur: `position`, `department`, aynı akıştaki son 5 talep (`previous`; girdiden yalnızca tarih aralığı ve tutar alanları) ve aynı bölümde aynı tarihlerde onaylı izni olanlar (`team_off`: ad ve tarih, neden yok). Onaylayıcı açıklamaları hiçbir zaman dönmez.
+- `my_approval_dues(p_tenant_id)` → `id, due_at`: bekleyen onaylarımın süresi.
+- `my_decisions(p_tenant_id)` → verdiğim son 100 karar, kendi notumla.
+
 ## Güvenlik doğrulaması (CAPTCHA)
 
 Supabase Auth CAPTCHA (Cloudflare Turnstile) açıktır. Doğrudan Auth çağrıları (`signInWithOtp`, `verifyOtp`, şifre sıfırlama) `options.captchaToken` ister; token olmadan `captcha_failed` hatası döner. Mobil giriş ve kod isteği BFF'e `turnstileToken` alanıyla gider.

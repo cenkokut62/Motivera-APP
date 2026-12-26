@@ -330,6 +330,10 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Akışın sunucuda ürettiği belgeler (`apps/bff/src/document.ts`, pdf-lib) henüz firma çerçevesini kullanmıyor.
 - Yönetmelik onay raporu PDF'i de o aşamada gelecek.
 - Firma veri kopyasına belge tasarımı ayarları eklenmedi (kişisel veri içermiyor).
-- Onay, talep, izin ve avans PDF'leri Onay kutusu ve Taleplerim ekranlarıyla birlikte gelecek (tasarım onaylandı).
 - Uzun firma adı ve çok geniş logo ile canlıda deneme yapılmadı.
 - Telefonda PDF sayfanın içinde gösterilmiyor, yeni sekmede açılıyor.
+
+## Onay kutusu ve Taleplerim (2026-12-26)
+- İkinci PR'da (tasarım onaylandı): talep üzerinden yazışma, "Hatırlat", vekile devir, form doldururken şart kontrolü, taslak kaydetme, bölüm bütçesi çubuğu.
+- Sıradaki adımlar yalnızca art arda gelen onay adımları için görünür; bir koşuldan sonrası bilinmez.
+- Yeni ekranlar canlı veriyle henüz gezilmedi.
