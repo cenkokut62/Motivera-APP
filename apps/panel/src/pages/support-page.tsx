@@ -477,7 +477,7 @@ function NewTicketDialog({
             </Field>
           </div>
           <Field
-            label={t("Açıklama")}
+            label={t("Açıklama", undefined, "description")}
             hint={t(
               "Ne yapmak istediğinizi ve ne olduğunu yazın. TCKN, IBAN, maaş veya sağlık bilgisi yazmayın.",
             )}

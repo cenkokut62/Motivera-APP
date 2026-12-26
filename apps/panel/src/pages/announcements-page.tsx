@@ -394,7 +394,7 @@ function ReadDialog({ a, onClose, onAck }: { a: Opened; onClose: () => void; onA
             <Button onClick={onAck}>{t("Okudum, anladım")}</Button>
           ) : (
             <Button variant="ghost" onClick={onClose}>
-              {t("Kapat")}
+              {t("Kapat", undefined, "close")}
             </Button>
           )
         }

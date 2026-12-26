@@ -3041,7 +3041,7 @@ export default {
   "Aramıza yeni katılanlar": "New joiners",
   "Çalışma yıl dönümleri": "Work anniversaries",
   "Aramıza katıldı": "Joined us",
-  "{years}. yıl dönümü": "{years}. work anniversary",
+  "{years}. yıl dönümü": "{years}-year work anniversary",
   "Ayar kaydedilemedi": "Could not save the setting",
   "Otomatik kutlamalar": "Automatic celebrations",
   "Doğum günü, yeni katılım ve yıl dönümü personel kartlarından otomatik gelir ve uygulamada her gün görünür. Hangilerinde bildirim de gitsin?":
@@ -3307,4 +3307,13 @@ export default {
   "Yardım yazıları": "Help articles",
   "Yazılarda ara": "Search articles",
   "Eşleşen yazı yok.": "No matching article.",
+  "Ad|item": "Name",
+  "Eğitim|training": "Training",
+  '"{raw}" listede yok': '"{raw}" is not in the list',
+  "Destek ekibi bu panele henüz girmedi.": "The support team has not entered this panel yet.",
+  "Şu an içeride": "Inside now",
+  "en geç {time}": "until {time} at the latest",
+  "{actions} işlem, {views} sayfa": "Actions: {actions}, pages: {views}",
+  "Kayıtlar yüklenemedi, tekrar açın.": "Could not load the records, open it again.",
+  "Bu oturumda kayıt yok.": "No records in this session.",
 } satisfies Catalog;

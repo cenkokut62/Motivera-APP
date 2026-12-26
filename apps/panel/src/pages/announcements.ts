@@ -22,7 +22,7 @@ export const KIND_LABEL: Record<Kind, string> = {
   operations: t("Operasyon"),
   policy: t("Politika ve Prosedür"),
   urgent: t("Acil / Önemli"),
-  training: t("Eğitim"),
+  training: t("Eğitim", undefined, "training"),
   event: t("Etkinlik"),
   birthday: t("Doğum Günü"),
   hire: t("Aramıza Yeni Katılan"),

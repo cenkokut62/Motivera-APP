@@ -284,7 +284,13 @@ function RowTable({ rows }: { rows: AssetRow[] }) {
       <table className="w-full min-w-136 text-left text-sm">
         <thead className="sticky top-0 bg-surface text-[0.8125rem] text-foreground-muted">
           <tr>
-            {[t("Satır"), t("Zimmet no"), t("Ad"), t("Kategori"), t("Seri no")].map((h) => (
+            {[
+              t("Satır"),
+              t("Zimmet no"),
+              t("Ad", undefined, "item"),
+              t("Kategori"),
+              t("Seri no"),
+            ].map((h) => (
               <th key={h} scope="col" className="px-3 py-2 font-medium whitespace-nowrap">
                 {h}
               </th>

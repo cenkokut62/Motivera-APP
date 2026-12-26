@@ -3322,4 +3322,13 @@ export default {
   "Yardım yazıları": "Artículos de ayuda",
   "Yazılarda ara": "Buscar en los artículos",
   "Eşleşen yazı yok.": "Ningún artículo coincide.",
+  "Ad|item": "Nombre",
+  "Eğitim|training": "Formación",
+  '"{raw}" listede yok': "«{raw}» no está en la lista",
+  "Destek ekibi bu panele henüz girmedi.": "El equipo de soporte aún no ha entrado en este panel.",
+  "Şu an içeride": "Dentro ahora",
+  "en geç {time}": "como tarde {time}",
+  "{actions} işlem, {views} sayfa": "Acciones: {actions}, páginas: {views}",
+  "Kayıtlar yüklenemedi, tekrar açın.": "No se cargaron los registros, ábralo de nuevo.",
+  "Bu oturumda kayıt yok.": "No hay registros en esta sesión.",
 } satisfies Catalog;
