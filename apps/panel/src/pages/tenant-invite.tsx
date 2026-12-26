@@ -19,6 +19,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { Logo } from "../lib/logo";
+import { PanelLanguage } from "../lib/language";
 import { SITE_URL, TURNSTILE_SITE_KEY, bffPost, supabase } from "../lib/supabase";
 import { linkClass } from "../lib/ui";
 import { Choice, Consents, Fieldset, useFocusFirstError } from "./signup-form";
@@ -83,6 +84,7 @@ export function TenantInvitePage() {
       }
       footer={`© ${new Date().getFullYear()} Motivera`}
     >
+      <PanelLanguage className="self-end" />
       {invite ? (
         <InviteForm key={String(invite.hasAccount)} token={token} invite={invite} reload={load} />
       ) : problem === "gone" ? (

@@ -2,6 +2,7 @@ import { t, rich } from "@motivera/ui/i18n";
 import { AuthShell } from "@motivera/ui";
 import { Link } from "react-router";
 import { Logo } from "../lib/logo";
+import { PanelLanguage } from "../lib/language";
 import { SITE_URL } from "../lib/supabase";
 import { linkClass } from "../lib/ui";
 import { SignupForm } from "./signup-form";
@@ -45,6 +46,7 @@ export function SignupPage() {
       }
     >
       <section aria-labelledby="signup-heading" className="flex flex-col gap-8">
+        <PanelLanguage className="self-end" />
         <h2 id="signup-heading" className="sr-only">
           {t("Kayıt formu")}
         </h2>

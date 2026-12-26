@@ -1,5 +1,5 @@
 /**
- * What the database says to a person, in the other four languages. The database speaks Turkish; a
+ * What the database (and the BFF's sign-in routes) say to a person, in the other four languages. Both speak Turkish; a
  * "%" in a key is a value it fills in, {1}, {2} in a translation are those values in order.
  * A message that is not listed stays as it came.
  */
@@ -7,6 +7,97 @@ const LANGS = ["en", "de", "fr", "es"] as const;
 
 /** [en, de, fr, es] */
 const TEXTS: Record<string, [string, string, string, string]> = {
+  // Said by the BFF sign-in and password routes, which the mobile app shows.
+  "Geçerli bir telefon numarası yazın": [
+    "Enter a valid phone number",
+    "Geben Sie eine gültige Telefonnummer ein",
+    "Saisissez un numéro de téléphone valide",
+    "Escriba un número de teléfono válido",
+  ],
+  "Şifrenizi yazın": [
+    "Enter your password",
+    "Geben Sie Ihr Passwort ein",
+    "Saisissez votre mot de passe",
+    "Escriba su contraseña",
+  ],
+  "Güvenlik doğrulamasını tamamlayın": [
+    "Complete the security check",
+    "Schließen Sie die Sicherheitsprüfung ab",
+    "Effectuez la vérification de sécurité",
+    "Complete la verificación de seguridad",
+  ],
+  "6 haneli kodu yazın": [
+    "Enter the 6-digit code",
+    "Geben Sie den 6-stelligen Code ein",
+    "Saisissez le code à 6 chiffres",
+    "Escriba el código de 6 dígitos",
+  ],
+  "Şifre en az 10 karakter olmalı": [
+    "The password must be at least 10 characters",
+    "Das Passwort muss mindestens 10 Zeichen haben",
+    "Le mot de passe doit contenir au moins 10 caractères",
+    "La contraseña debe tener al menos 10 caracteres",
+  ],
+  "Şifre en fazla 72 karakter olabilir": [
+    "The password can be at most 72 characters",
+    "Das Passwort darf höchstens 72 Zeichen haben",
+    "Le mot de passe ne peut pas dépasser 72 caractères",
+    "La contraseña puede tener como máximo 72 caracteres",
+  ],
+  "Şifrede en az bir küçük harf olmalı": [
+    "The password needs at least one lowercase letter",
+    "Das Passwort braucht mindestens einen Kleinbuchstaben",
+    "Le mot de passe doit contenir au moins une minuscule",
+    "La contraseña necesita al menos una minúscula",
+  ],
+  "Şifrede en az bir büyük harf olmalı": [
+    "The password needs at least one uppercase letter",
+    "Das Passwort braucht mindestens einen Großbuchstaben",
+    "Le mot de passe doit contenir au moins une majuscule",
+    "La contraseña necesita al menos una mayúscula",
+  ],
+  "Şifrede en az bir rakam olmalı": [
+    "The password needs at least one digit",
+    "Das Passwort braucht mindestens eine Ziffer",
+    "Le mot de passe doit contenir au moins un chiffre",
+    "La contraseña necesita al menos un número",
+  ],
+  "Şifreler aynı değil": [
+    "The passwords do not match",
+    "Die Passwörter stimmen nicht überein",
+    "Les mots de passe ne correspondent pas",
+    "Las contraseñas no coinciden",
+  ],
+  "Mevcut şifrenizi yazın": [
+    "Enter your current password",
+    "Geben Sie Ihr aktuelles Passwort ein",
+    "Saisissez votre mot de passe actuel",
+    "Escriba su contraseña actual",
+  ],
+  "Yeni şifre mevcut şifreden farklı olmalı": [
+    "The new password must differ from the current one",
+    "Das neue Passwort muss sich vom aktuellen unterscheiden",
+    "Le nouveau mot de passe doit être différent de l'actuel",
+    "La nueva contraseña debe ser distinta de la actual",
+  ],
+  "Mevcut şifre yanlış": [
+    "The current password is wrong",
+    "Das aktuelle Passwort ist falsch",
+    "Le mot de passe actuel est incorrect",
+    "La contraseña actual es incorrecta",
+  ],
+  "Bu şifre kabul edilmedi, başka bir şifre seçin": [
+    "This password was not accepted, choose another one",
+    "Dieses Passwort wurde nicht angenommen, wählen Sie ein anderes",
+    "Ce mot de passe a été refusé, choisissez-en un autre",
+    "Esta contraseña no se ha aceptado, elija otra",
+  ],
+  "Bu şifre daha önce sızdırılmış şifre listelerinde geçiyor, başka bir şifre seçin": [
+    "This password appears in lists of leaked passwords, choose another one",
+    "Dieses Passwort steht in Listen geleakter Passwörter, wählen Sie ein anderes",
+    "Ce mot de passe figure dans des listes de mots de passe divulgués, choisissez-en un autre",
+    "Esta contraseña figura en listas de contraseñas filtradas, elija otra",
+  ],
   '"%" adımını yapacak kimse bulunamadı': [
     'Nobody was found to do the step "{1}"',
     "Für den Schritt „{1}“ wurde niemand gefunden",

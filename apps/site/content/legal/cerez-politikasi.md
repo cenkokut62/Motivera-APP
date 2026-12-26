@@ -1,7 +1,7 @@
 ---
 title: Çerez Politikası
-version: 1.9
-updated: 25 Aralık 2026
+version: 2.0
+updated: 26 Aralık 2026
 ---
 
 Bu politika, Cera Bilgi ve İletişim Hizmetleri Limited Şirketi'nin ("Motivera") işlettiği motivera.app, panel.motivera.app ve hq.motivera.app sitelerinde çerez ve benzeri teknolojilerin nasıl kullanıldığını açıklar. Kişisel verilerinizin işlenmesi için [KVKK Aydınlatma Metni](/kvkk-aydinlatma)'ne bakınız.
@@ -18,17 +18,18 @@ Motivera yalnızca **siteyi çalıştırmak için zorunlu** çerezleri kullanır
 |---|---|---|---|
 | Oturum (kimlik doğrulama) | Giriş yaptığınızda oturumunuzu açık tutmak, yetkinizi doğrulamak | Oturum süresi kadar (yenilenebilir) | Hayır, zorunlu |
 | Güvenlik ve bot koruması | Giriş ve kayıt formlarını otomatik saldırılardan korumak (Cloudflare Turnstile) | Oturum veya kısa süre | Hayır, zorunlu |
-| Görünüm tercihi | Seçtiğiniz temayı ve tablo düzenini hatırlamak | Siz değiştirene veya silene kadar | Hayır, sizin istediğiniz ayar |
+| Görünüm ve dil tercihi | Seçtiğiniz temayı, dili ve tablo düzenini hatırlamak | Siz değiştirene veya silene kadar | Hayır, sizin istediğiniz ayar |
 | Ödeme | Polar ödeme formunu göstermek; yalnızca Abonelik sayfasında formu açtığınızda | Polar tarafından belirlenir | Hayır, istediğiniz ödeme için gerekli |
 
 ### Cihazınıza yazılan anahtarlar
 
-motivera.app sayfaları ve kayıt formu cihazınıza kendi çerezini veya depolama anahtarını yazmaz.
+motivera.app sayfaları cihazınıza kendi çerezini veya depolama anahtarını yazmaz. Kayıt formu yalnızca dili değiştirdiğinizde dil tercihini yazar.
 
 | Anahtar | Tür | Nerede | Amaç | Süre |
 |---|---|---|---|---|
 | `sb-ldjvptizivbtorntlgio-auth-token` | Yerel depolama | panel.motivera.app, hq.motivera.app | Oturum: yalnızca giriş yaptığınızda oluşur | Çıkış yapana kadar; oturum belirteci düzenli olarak yenilenir |
 | `motivera-theme` | Yerel depolama | panel.motivera.app, hq.motivera.app | Görünüm tercihi: açık veya koyu tema. Yalnızca temayı değiştirdiğinizde oluşur | Siz değiştirene veya tarayıcıdan silene kadar |
+| `motivera.lang` | Yerel depolama | panel.motivera.app, hq.motivera.app | Dil tercihi. Yalnızca dili değiştirdiğinizde veya hesabınızda kayıtlı bir dil olduğunda oluşur | Siz değiştirene veya tarayıcıdan silene kadar |
 | `motivera:table:…` | Yerel depolama | panel.motivera.app | Personel tablosunda seçtiğiniz sütunlar ve sıralama. Anahtar adında firma ve kullanıcı kimliği bulunur | Tarayıcıdan silene kadar |
 | `chunk-reload` | Oturum depolaması | panel.motivera.app | Yeni sürüm yayınlandığında sayfanın yalnızca bir kez yenilenmesini sağlamak | Yaklaşık 10 saniye; en geç sekme kapanınca |
 | `support-session` | Oturum depolaması | panel.motivera.app | Yalnızca Motivera destek ekibinin cihazında: firmanın izniyle açılan destek oturumu | En çok 1 saat; en geç sekme kapanınca |
@@ -52,7 +53,7 @@ Tarayıcınızın ayarlarından çerezleri silebilir veya engelleyebilirsiniz. Y
 - **Firefox:** Ayarlar, Gizlilik ve Güvenlik
 - **Edge:** Ayarlar, Gizlilik, arama ve hizmetler
 
-Site verilerini sildiğinizde oturumunuz kapanır, tema ve tablo tercihleriniz sıfırlanır. Oturumu panelden çıkış yaparak da kapatabilirsiniz.
+Site verilerini sildiğinizde oturumunuz kapanır, tema, dil ve tablo tercihleriniz sıfırlanır. Oturumu panelden çıkış yaparak da kapatabilirsiniz.
 
 ## 6. Üçüncü taraflar
 
