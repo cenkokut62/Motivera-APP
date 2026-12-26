@@ -35332,7 +35332,7 @@ var require_fontkit_umd = __commonJS({
         p2[i2 + 2] ^= 5;
         return 3;
       }
-      var transformDictionaryWord = function transformDictionaryWord2(dst, idx, word, len2, transform3) {
+      var transformDictionaryWord = function transformDictionaryWord2(dst, idx, word2, len2, transform3) {
         var prefix2 = kTransforms[transform3].prefix;
         var suffix = kTransforms[transform3].suffix;
         var t2 = kTransforms[transform3].transform;
@@ -35347,13 +35347,13 @@ var require_fontkit_umd = __commonJS({
         while (prefix_pos < prefix2.length) {
           dst[idx++] = prefix2[prefix_pos++];
         }
-        word += skip;
+        word2 += skip;
         len2 -= skip;
         if (t2 <= kOmitLast9) {
           len2 -= t2;
         }
         for (i2 = 0; i2 < len2; i2++) {
-          dst[idx++] = dictionary.dictionary[word + i2];
+          dst[idx++] = dictionary.dictionary[word2 + i2];
         }
         uppercase2 = idx - len2;
         if (t2 === kUppercaseFirst) {
@@ -37123,14 +37123,14 @@ var require_strings = __commonJS({
         currWidth = 0;
       };
       for (var idx = 0, len = words.length; idx < len; idx++) {
-        var word = words[idx];
-        if (exports.isNewlineChar(word)) {
+        var word2 = words[idx];
+        if (exports.isNewlineChar(word2)) {
           pushCurrLine();
         } else {
-          var width = computeWidthOfText(word);
+          var width = computeWidthOfText(word2);
           if (currWidth + width > maxWidth)
             pushCurrLine();
-          currLine += word;
+          currLine += word2;
           currWidth += width;
         }
       }
@@ -54280,8 +54280,8 @@ var require_layout = __commonJS({
           var spaceInLineRemaining = bounds.width;
           for (var idx = 0, len = words.length; idx < len; idx++) {
             var isLastWord = idx === len - 1;
-            var word = isLastWord ? words[idx] : words[idx] + " ";
-            var widthOfWord = font2.widthOfTextAtSize(word, fontSize);
+            var word2 = isLastWord ? words[idx] : words[idx] + " ";
+            var widthOfWord = font2.widthOfTextAtSize(word2, fontSize);
             spaceInLineRemaining -= widthOfWord;
             if (spaceInLineRemaining <= 0) {
               linesUsed += 1;
@@ -82207,12 +82207,12 @@ function hu_default() {
 function getArmenianPlural(count, one2, many) {
   return Math.abs(count) === 1 ? one2 : many;
 }
-function withDefiniteArticle(word) {
-  if (!word)
+function withDefiniteArticle(word2) {
+  if (!word2)
     return "";
   const vowels = ["\u0561", "\u0565", "\u0568", "\u056B", "\u0578", "\u0578\u0582", "\u0585"];
-  const lastChar = word[word.length - 1];
-  return word + (vowels.includes(lastChar) ? "\u0576" : "\u0568");
+  const lastChar = word2[word2.length - 1];
+  return word2 + (vowels.includes(lastChar) ? "\u0576" : "\u0568");
 }
 var error24 = () => {
   const Sizable = {
@@ -97147,6 +97147,20 @@ var TEXTS = {
 };
 var escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 var PATTERNS = Object.keys(TEXTS).filter((k) => k.includes("%")).sort((a, b2) => b2.replaceAll("%", "").length - a.replaceAll("%", "").length).map((k) => [new RegExp(`^${k.split("%").map(escape).join("([\\s\\S]+?)")}$`), k]);
+function serverText(message, lang) {
+  const i = LANGS.indexOf(lang);
+  if (i < 0) return message;
+  if (Object.hasOwn(TEXTS, message)) return TEXTS[message][i];
+  for (const [pattern2, key] of PATTERNS) {
+    const hit = pattern2.exec(message);
+    if (hit)
+      return TEXTS[key][i].replace(
+        /\{(\d)\}/g,
+        (_, n) => serverText(hit[Number(n)], lang)
+      );
+  }
+  return message;
+}
 function serverTexts(lang) {
   const i = LANGS.indexOf(lang);
   return Object.fromEntries(i < 0 ? [] : Object.entries(TEXTS).map(([k, v]) => [k, v[i]]));
@@ -99136,6 +99150,47 @@ async function verifyTurnstile(secret, token, ip, fetchImpl = fetch) {
   }
 }
 
+// src/sms-texts.ts
+var of = (lang, tr, others) => others[lang] ?? tr;
+var resetCodeSms = (lang, firm, code) => of(
+  lang,
+  `${firm} personel hesab\u0131n\u0131z i\xE7in \u015Fifre yenileme kodunuz: ${code} (30 dakika ge\xE7erli). Kodu kimseyle payla\u015Fmay\u0131n.`,
+  {
+    en: `${firm}: your password reset code is ${code} (valid 30 minutes). Do not share it.`,
+    de: `${firm}: Ihr Code zum Zur\xFCcksetzen des Passworts: ${code} (30 Minuten g\xFCltig). Nicht weitergeben.`,
+    fr: `${firm}: votre code de r\xE9initialisation: ${code} (valable 30 minutes). Ne le partagez pas.`,
+    es: `${firm}: su clave para cambiar la contrase\xF1a: ${code} (30 minutos). No la comparta.`
+  }
+);
+var tempCodeSms = (lang, firm, code) => of(
+  lang,
+  `${firm} personel hesab\u0131n\u0131z i\xE7in yeni ge\xE7ici kodunuz: ${code} (7 g\xFCn ge\xE7erli). Kodu kimseyle payla\u015Fmay\u0131n.`,
+  {
+    en: `${firm}: your new temporary code is ${code} (valid 7 days). Do not share it.`,
+    de: `${firm}: Ihr neuer vorl\xE4ufiger Code: ${code} (7 Tage g\xFCltig). Nicht weitergeben.`,
+    fr: `${firm}: votre nouveau code provisoire: ${code} (valable 7 jours). Ne le partagez pas.`,
+    es: `${firm}: su nueva clave temporal: ${code} (vale una semana). No la comparta.`
+  }
+);
+var accountDeletedSms = (lang) => of(lang, "Motivera hesab\u0131n\u0131z talebiniz \xFCzerine silindi. Personel kayd\u0131n\u0131z firman\u0131zda kal\u0131r.", {
+  en: "Your Motivera account was deleted at your request. Your employee record stays with your company.",
+  de: "Ihr Motivera-Konto wurde auf Ihren Wunsch gel\xF6scht. Ihre Personalakte bleibt bei Ihrer Firma.",
+  fr: "Votre compte Motivera a \xE9t\xE9 supprim\xE9 \xE0 votre demande. Votre fiche salari\xE9 reste dans votre entreprise.",
+  es: "Su cuenta de Motivera se ha eliminado por solicitud suya. Su ficha sigue en su empresa."
+});
+var approvalSms = (lang, who, flow, url2) => of(lang, `Motivera: ${who} i\xE7in "${flow}" onay\u0131n\u0131z\u0131 bekliyor. ${url2}`, {
+  en: `Motivera: "${flow}" for ${who} is waiting for your approval. ${url2}`,
+  de: `Motivera: "${flow}" f\xFCr ${who} wartet auf Ihre Genehmigung. ${url2}`,
+  fr: `Motivera: "${flow}" pour ${who} attend votre validation. ${url2}`,
+  es: `Motivera: "${flow}" de ${who} espera su visto bueno. ${url2}`
+});
+var reminderSms = (lang, flow, url2) => of(lang, `Motivera: "${flow}" i\xE7in yan\u0131t s\xFCresi doluyor. ${url2}`, {
+  en: `Motivera: the time to answer "${flow}" is running out. ${url2}`,
+  de: `Motivera: die Frist f\xFCr "${flow}" l\xE4uft ab. ${url2}`,
+  fr: `Motivera: le d\xE9lai pour "${flow}" arrive \xE0 sa fin. ${url2}`,
+  es: `Motivera: vence el plazo para responder "${flow}". ${url2}`
+});
+
 // src/routes/auth.ts
 var CAPTCHA_FIELD = {
   error: "validation",
@@ -99301,7 +99356,7 @@ function authRoutes(backend, sendMail, panelUrl, hqUrl, now, tempCodeSecret, sen
         try {
           const orderId = await sendSms(
             `+${issued.phone.replace(/^\+/, "")}`,
-            resetFor ? `${issued.tenantName} personel hesab\u0131n\u0131z i\xE7in \u015Fifre yenileme kodunuz: ${code} (30 dakika ge\xE7erli). Kodu kimseyle payla\u015Fmay\u0131n.` : `${issued.tenantName} personel hesab\u0131n\u0131z i\xE7in yeni ge\xE7ici kodunuz: ${code} (7 g\xFCn ge\xE7erli). Kodu kimseyle payla\u015Fmay\u0131n.`
+            (resetFor ? resetCodeSms : tempCodeSms)(issued.locale, issued.tenantName, code)
           );
           await backend.markNotified(issued.userId, null, orderId);
         } catch (err) {
@@ -100059,14 +100114,16 @@ function cronRoutes(secret, backend, sendMail, panelUrl, polar = null, updateRat
         continue;
       }
       if (a.email)
-        await sendMail(a.email, "account_deleted", {
-          privacyUrl: "https://motivera.app/kvkk-aydinlatma"
-        }).catch((err) => console.error("cron accounts: mail failed", err.message));
+        await sendMail(
+          a.email,
+          "account_deleted",
+          { privacyUrl: "https://motivera.app/kvkk-aydinlatma" },
+          { lang: a.locale }
+        ).catch((err) => console.error("cron accounts: mail failed", err.message));
       else if (a.phone && sendSms)
-        await sendSms(
-          `+${a.phone.replace(/^\+/, "")}`,
-          "Motivera hesab\u0131n\u0131z talebiniz \xFCzerine silindi. Personel kayd\u0131n\u0131z firman\u0131zda kal\u0131r."
-        ).catch((err) => console.error("cron accounts: sms failed", err.message));
+        await sendSms(`+${a.phone.replace(/^\+/, "")}`, accountDeletedSms(a.locale)).catch(
+          (err) => console.error("cron accounts: sms failed", err.message)
+        );
     }
     const rateDays = await updateRates(backend).catch((err) => {
       console.error("cron rates: update failed", err.message);
@@ -100916,25 +100973,25 @@ function wrap(text3, f, size, width) {
   const fits = (s) => f.widthOfTextAtSize(s, size) <= width;
   for (const paragraph of text3.replace(/\r/g, "").replace(/\t/g, " ").split("\n")) {
     let line = "";
-    for (let word of paragraph.split(" ")) {
-      const next = line ? `${line} ${word}` : word;
+    for (let word2 of paragraph.split(" ")) {
+      const next = line ? `${line} ${word2}` : word2;
       if (fits(next)) {
         line = next;
         continue;
       }
       if (line) lines.push(line);
-      while (!fits(word)) {
+      while (!fits(word2)) {
         let low = 1;
-        let high = Math.min(word.length, 200);
+        let high = Math.min(word2.length, 200);
         while (low < high) {
           const mid = Math.ceil((low + high) / 2);
-          if (fits(word.slice(0, mid))) low = mid;
+          if (fits(word2.slice(0, mid))) low = mid;
           else high = mid - 1;
         }
-        lines.push(word.slice(0, low));
-        word = word.slice(low);
+        lines.push(word2.slice(0, low));
+        word2 = word2.slice(low);
       }
-      line = word;
+      line = word2;
     }
     lines.push(line);
   }
@@ -101101,6 +101158,713 @@ async function runHooks(backend, post2 = postWebhook) {
   return { sent, failed: rows.length - sent };
 }
 
+// src/mail-texts.ts
+var LANGS3 = ["en", "de", "fr", "es"];
+var TURKISH_ONLY = /* @__PURE__ */ new Set([
+  "auth_invite",
+  "security_alert",
+  "hq_staff_added",
+  "support_assigned",
+  "support_message",
+  "tenant_assigned",
+  "automation_alert",
+  // What HQ writes to a firm is Turkish.
+  "firm_message"
+]);
+var MAIL_TEXTS = {
+  "Motivera hesab\u0131n\u0131z\u0131 do\u011Frulay\u0131n": [
+    "Verify your Motivera account",
+    "Best\xE4tigen Sie Ihr Motivera-Konto",
+    "Confirmez votre compte Motivera",
+    "Verifique su cuenta de Motivera"
+  ],
+  "E-posta adresinizi do\u011Frulay\u0131n": [
+    "Verify your e-mail address",
+    "Best\xE4tigen Sie Ihre E-Mail-Adresse",
+    "Confirmez votre adresse e-mail",
+    "Verifique su direcci\xF3n de correo"
+  ],
+  "Motivera hesab\u0131n\u0131z\u0131 a\xE7mak i\xE7in e-posta adresinizi do\u011Frulay\u0131n. Do\u011Frulad\u0131ktan sonra firman\u0131z\u0131n paneline giri\u015F yapabilirsiniz.": [
+    "Verify your e-mail address to open your Motivera account. Once verified, you can sign in to your company's panel.",
+    "Best\xE4tigen Sie Ihre E-Mail-Adresse, um Ihr Motivera-Konto zu er\xF6ffnen. Danach k\xF6nnen Sie sich im Portal Ihrer Firma anmelden.",
+    "Confirmez votre adresse e-mail pour ouvrir votre compte Motivera. Vous pourrez ensuite vous connecter \xE0 l'espace de votre entreprise.",
+    "Verifique su correo para abrir su cuenta de Motivera. Despu\xE9s podr\xE1 iniciar sesi\xF3n en el panel de su empresa."
+  ],
+  "E-postam\u0131 do\u011Frula": [
+    "Verify my e-mail",
+    "E-Mail best\xE4tigen",
+    "Confirmer mon e-mail",
+    "Verificar mi correo"
+  ],
+  "Bu iste\u011Fi siz yapmad\u0131ysan\u0131z bu e-postay\u0131 yok sayabilirsiniz. Ba\u011Flant\u0131 tek kullan\u0131ml\u0131kt\u0131r ve 1 saat ge\xE7erlidir.": [
+    "If you did not ask for this, you can ignore this e-mail. The link works once and is valid for 1 hour.",
+    "Wenn Sie das nicht angefordert haben, k\xF6nnen Sie diese E-Mail ignorieren. Der Link ist einmalig und 1 Stunde g\xFCltig.",
+    "Si vous n'\xEAtes pas \xE0 l'origine de cette demande, ignorez cet e-mail. Le lien est \xE0 usage unique et valable 1 heure.",
+    "Si no lo ha solicitado, puede ignorar este correo. El enlace sirve una sola vez y caduca en 1 hora."
+  ],
+  "E-postam\u0131 do\u011Frula: {{actionUrl}}": [
+    "Verify my e-mail: {{actionUrl}}",
+    "E-Mail best\xE4tigen: {{actionUrl}}",
+    "Confirmer mon e-mail : {{actionUrl}}",
+    "Verificar mi correo: {{actionUrl}}"
+  ],
+  "Daveti kabul et": [
+    "Accept the invitation",
+    "Einladung annehmen",
+    "Accepter l'invitation",
+    "Aceptar la invitaci\xF3n"
+  ],
+  "Motivera \u015Fifre s\u0131f\u0131rlama": [
+    "Motivera password reset",
+    "Motivera-Passwort zur\xFCcksetzen",
+    "R\xE9initialisation du mot de passe Motivera",
+    "Restablecer la contrase\xF1a de Motivera"
+  ],
+  "\u015Eifrenizi s\u0131f\u0131rlay\u0131n": [
+    "Reset your password",
+    "Setzen Sie Ihr Passwort zur\xFCck",
+    "R\xE9initialisez votre mot de passe",
+    "Restablezca su contrase\xF1a"
+  ],
+  "Motivera hesab\u0131n\u0131z i\xE7in \u015Fifre s\u0131f\u0131rlama iste\u011Fi ald\u0131k. Yeni \u015Fifrenizi belirlemek i\xE7in a\u015Fa\u011F\u0131daki ba\u011Flant\u0131y\u0131 kullan\u0131n.": [
+    "We received a request to reset the password of your Motivera account. Use the link below to set a new password.",
+    "F\xFCr Ihr Motivera-Konto wurde das Zur\xFCcksetzen des Passworts angefordert. Legen Sie \xFCber den folgenden Link ein neues fest.",
+    "Nous avons re\xE7u une demande de r\xE9initialisation du mot de passe de votre compte Motivera. Utilisez le lien ci-dessous pour en d\xE9finir un nouveau.",
+    "Hemos recibido una solicitud para restablecer la contrase\xF1a de su cuenta de Motivera. Use el enlace para definir una nueva."
+  ],
+  "Yeni \u015Fifre belirle": [
+    "Set a new password",
+    "Neues Passwort festlegen",
+    "D\xE9finir un nouveau mot de passe",
+    "Definir nueva contrase\xF1a"
+  ],
+  "Yeni \u015Fifre belirle: {{actionUrl}}": [
+    "Set a new password: {{actionUrl}}",
+    "Neues Passwort festlegen: {{actionUrl}}",
+    "D\xE9finir un nouveau mot de passe : {{actionUrl}}",
+    "Definir nueva contrase\xF1a: {{actionUrl}}"
+  ],
+  "Yeni e-posta adresinizi do\u011Frulay\u0131n": [
+    "Verify your new e-mail address",
+    "Best\xE4tigen Sie Ihre neue E-Mail-Adresse",
+    "Confirmez votre nouvelle adresse e-mail",
+    "Verifique su nueva direcci\xF3n de correo"
+  ],
+  "Motivera hesab\u0131n\u0131z\u0131n e-posta adresini {{newEmail}} olarak de\u011Fi\u015Ftirmek istediniz. De\u011Fi\u015Fikli\u011Fi tamamlamak i\xE7in do\u011Frulay\u0131n.": [
+    "You asked to change the e-mail address of your Motivera account to {{newEmail}}. Verify it to complete the change.",
+    "Sie m\xF6chten die E-Mail-Adresse Ihres Motivera-Kontos in {{newEmail}} \xE4ndern. Best\xE4tigen Sie, um die \xC4nderung abzuschlie\xDFen.",
+    "Vous avez demand\xE9 \xE0 remplacer l'adresse de votre compte Motivera par {{newEmail}}. Confirmez pour terminer.",
+    "Ha pedido cambiar el correo de su cuenta de Motivera a {{newEmail}}. Verif\xEDquelo para completar el cambio."
+  ],
+  "De\u011Fi\u015Fikli\u011Fi onayla": [
+    "Confirm the change",
+    "\xC4nderung best\xE4tigen",
+    "Confirmer la modification",
+    "Confirmar el cambio"
+  ],
+  "De\u011Fi\u015Fikli\u011Fi onayla: {{actionUrl}}": [
+    "Confirm the change: {{actionUrl}}",
+    "\xC4nderung best\xE4tigen: {{actionUrl}}",
+    "Confirmer la modification : {{actionUrl}}",
+    "Confirmar el cambio: {{actionUrl}}"
+  ],
+  "Motivera \u015Fifreniz de\u011Fi\u015Ftirildi": [
+    "Your Motivera password was changed",
+    "Ihr Motivera-Passwort wurde ge\xE4ndert",
+    "Votre mot de passe Motivera a \xE9t\xE9 modifi\xE9",
+    "Se cambi\xF3 su contrase\xF1a de Motivera"
+  ],
+  "\u015Eifreniz de\u011Fi\u015Ftirildi": [
+    "Your password was changed",
+    "Ihr Passwort wurde ge\xE4ndert",
+    "Votre mot de passe a \xE9t\xE9 modifi\xE9",
+    "Se cambi\xF3 su contrase\xF1a"
+  ],
+  "{{email}} hesab\u0131n\u0131z\u0131n \u015Fifresi az \xF6nce de\u011Fi\u015Ftirildi.": [
+    "The password of your account {{email}} has just been changed.",
+    "Das Passwort Ihres Kontos {{email}} wurde gerade ge\xE4ndert.",
+    "Le mot de passe de votre compte {{email}} vient d'\xEAtre modifi\xE9.",
+    "Acaba de cambiarse la contrase\xF1a de su cuenta {{email}}."
+  ],
+  "Bu de\u011Fi\u015Fikli\u011Fi siz yapmad\u0131ysan\u0131z hemen \u015Fifre s\u0131f\u0131rlama yap\u0131n ve destek@motivera.app adresine yaz\u0131n.": [
+    "If you did not make this change, reset your password now and write to destek@motivera.app.",
+    "Falls Sie das nicht waren, setzen Sie Ihr Passwort sofort zur\xFCck und schreiben Sie an destek@motivera.app.",
+    "Si vous n'\xEAtes pas \xE0 l'origine de ce changement, r\xE9initialisez votre mot de passe et \xE9crivez \xE0 destek@motivera.app.",
+    "Si no ha sido usted, restablezca su contrase\xF1a de inmediato y escriba a destek@motivera.app."
+  ],
+  "Motivera hesab\u0131n\u0131zda hatal\u0131 giri\u015F denemeleri": [
+    "Failed sign-in attempts on your Motivera account",
+    "Fehlgeschlagene Anmeldeversuche bei Ihrem Motivera-Konto",
+    "Tentatives de connexion \xE9chou\xE9es sur votre compte Motivera",
+    "Intentos fallidos de acceso en su cuenta de Motivera"
+  ],
+  "Giri\u015Finiz ge\xE7ici olarak kilitlendi": [
+    "Your sign-in is temporarily locked",
+    "Ihre Anmeldung ist vor\xFCbergehend gesperrt",
+    "Votre connexion est temporairement bloqu\xE9e",
+    "Su acceso est\xE1 bloqueado temporalmente"
+  ],
+  "Hesab\u0131n\u0131za art arda hatal\u0131 \u015Fifreyle giri\u015F denendi. G\xFCvenli\u011Finiz i\xE7in giri\u015Fi {{lockedUntil}} saatine kadar durdurduk.": [
+    "Several sign-in attempts were made on your account with a wrong password. For your safety we have paused sign-in until {{lockedUntil}}.",
+    "Bei Ihrem Konto wurde mehrfach ein falsches Passwort eingegeben. Zu Ihrer Sicherheit ist die Anmeldung bis {{lockedUntil}} gesperrt.",
+    "Plusieurs tentatives avec un mot de passe erron\xE9 ont eu lieu sur votre compte. Par s\xE9curit\xE9, la connexion est suspendue jusqu'\xE0 {{lockedUntil}}.",
+    "Se intent\xF3 acceder varias veces a su cuenta con una contrase\xF1a err\xF3nea. Por seguridad, el acceso queda pausado hasta {{lockedUntil}}."
+  ],
+  "Denemeleri siz yapmad\u0131ysan\u0131z \u015Fifrenizi de\u011Fi\u015Ftirmenizi \xF6neririz.": [
+    "If you did not make these attempts, we recommend changing your password.",
+    "Wenn diese Versuche nicht von Ihnen stammen, empfehlen wir, das Passwort zu \xE4ndern.",
+    "Si ces tentatives ne viennent pas de vous, nous vous conseillons de changer de mot de passe.",
+    "Si no ha sido usted, le recomendamos cambiar la contrase\xF1a."
+  ],
+  "\u015Eifremi s\u0131f\u0131rla": [
+    "Reset my password",
+    "Passwort zur\xFCcksetzen",
+    "R\xE9initialiser mon mot de passe",
+    "Restablecer mi contrase\xF1a"
+  ],
+  "Bu e-posta bir g\xFCvenlik bildirimidir; yan\u0131tlaman\u0131z gerekmez.": [
+    "This is a security notice; you do not need to reply.",
+    "Dies ist ein Sicherheitshinweis; Sie m\xFCssen nicht antworten.",
+    "Ceci est une notification de s\xE9curit\xE9 ; aucune r\xE9ponse n'est n\xE9cessaire.",
+    "Este es un aviso de seguridad; no necesita responder."
+  ],
+  "Denemeleri siz yapmad\u0131ysan\u0131z \u015Fifrenizi de\u011Fi\u015Ftirmenizi \xF6neririz: {{resetUrl}}": [
+    "If you did not make these attempts, we recommend changing your password: {{resetUrl}}",
+    "Wenn diese Versuche nicht von Ihnen stammen, \xE4ndern Sie Ihr Passwort: {{resetUrl}}",
+    "Si ces tentatives ne viennent pas de vous, changez de mot de passe : {{resetUrl}}",
+    "Si no ha sido usted, cambie la contrase\xF1a: {{resetUrl}}"
+  ],
+  "{{tenantName}} personel hesab\u0131n\u0131z a\xE7\u0131ld\u0131": [
+    "Your {{tenantName}} employee account is open",
+    "Ihr Mitarbeiterkonto bei {{tenantName}} ist er\xF6ffnet",
+    "Votre compte salari\xE9 {{tenantName}} est ouvert",
+    "Su cuenta de empleado de {{tenantName}} est\xE1 abierta"
+  ],
+  "Personel hesab\u0131n\u0131z a\xE7\u0131ld\u0131": [
+    "Your employee account is open",
+    "Ihr Mitarbeiterkonto ist er\xF6ffnet",
+    "Votre compte salari\xE9 est ouvert",
+    "Su cuenta de empleado est\xE1 abierta"
+  ],
+  "{{tenantName}} firmas\u0131nda personel hesab\u0131n\u0131z a\xE7\u0131ld\u0131. Ge\xE7ici kodunuz 7 g\xFCn ge\xE7erlidir:": [
+    "Your employee account at {{tenantName}} is open. Your temporary code is valid for 7 days:",
+    "Ihr Mitarbeiterkonto bei {{tenantName}} ist er\xF6ffnet. Ihr vorl\xE4ufiger Code ist 7 Tage g\xFCltig:",
+    "Votre compte salari\xE9 chez {{tenantName}} est ouvert. Votre code provisoire est valable 7 jours :",
+    "Su cuenta de empleado en {{tenantName}} est\xE1 abierta. Su c\xF3digo temporal vale 7 d\xEDas:"
+  ],
+  "Motivera mobil uygulamas\u0131nda telefon numaran\u0131zla ya da a\u015Fa\u011F\u0131daki sayfada e-posta adresinizle, \u015Fifre yerine bu kodu yazarak girin. \u0130lk giri\u015Fte yeni \u015Fifre belirlemeniz istenecek.": [
+    "Sign in to the Motivera mobile app with your phone number, or on the page below with your e-mail address, typing this code instead of a password. You will be asked to set a new password at first sign-in.",
+    "Melden Sie sich in der Motivera-App mit Ihrer Telefonnummer oder auf der folgenden Seite mit Ihrer E-Mail-Adresse an und geben Sie statt des Passworts diesen Code ein. Bei der ersten Anmeldung legen Sie ein neues Passwort fest.",
+    "Connectez-vous \xE0 l'application Motivera avec votre num\xE9ro de t\xE9l\xE9phone, ou sur la page ci-dessous avec votre e-mail, en saisissant ce code \xE0 la place du mot de passe. Un nouveau mot de passe vous sera demand\xE9 \xE0 la premi\xE8re connexion.",
+    "Entre en la app de Motivera con su tel\xE9fono, o en la p\xE1gina de abajo con su correo, escribiendo este c\xF3digo en lugar de la contrase\xF1a. En el primer acceso deber\xE1 definir una nueva."
+  ],
+  "Giri\u015F sayfas\u0131n\u0131 a\xE7": [
+    "Open the sign-in page",
+    "Anmeldeseite \xF6ffnen",
+    "Ouvrir la page de connexion",
+    "Abrir la p\xE1gina de acceso"
+  ],
+  "Kodu kimseyle payla\u015Fmay\u0131n. Motivera ve firman\u0131z kodu hi\xE7bir zaman sizden istemez.": [
+    "Do not share the code with anyone. Motivera and your company will never ask you for it.",
+    "Geben Sie den Code an niemanden weiter. Motivera und Ihre Firma fragen nie danach.",
+    "Ne communiquez ce code \xE0 personne. Ni Motivera ni votre entreprise ne vous le demanderont.",
+    "No comparta el c\xF3digo con nadie. Motivera y su empresa nunca se lo pedir\xE1n."
+  ],
+  "{{tenantName}} firmas\u0131nda personel hesab\u0131n\u0131z a\xE7\u0131ld\u0131. Ge\xE7ici kodunuz: {{code}} (7 g\xFCn ge\xE7erli).": [
+    "Your employee account at {{tenantName}} is open. Your temporary code: {{code}} (valid for 7 days).",
+    "Ihr Mitarbeiterkonto bei {{tenantName}} ist er\xF6ffnet. Ihr vorl\xE4ufiger Code: {{code}} (7 Tage g\xFCltig).",
+    "Votre compte salari\xE9 chez {{tenantName}} est ouvert. Code provisoire : {{code}} (valable 7 jours).",
+    "Su cuenta de empleado en {{tenantName}} est\xE1 abierta. C\xF3digo temporal: {{code}} (v\xE1lido 7 d\xEDas)."
+  ],
+  "Motivera mobil uygulamas\u0131nda telefon numaran\u0131zla ya da {{loginUrl}} adresinde e-posta adresinizle, \u015Fifre yerine bu kodu yazarak girin. \u0130lk giri\u015Fte yeni \u015Fifre belirlemeniz istenecek.": [
+    "Sign in to the Motivera mobile app with your phone number, or at {{loginUrl}} with your e-mail address, typing this code instead of a password. You will be asked to set a new password at first sign-in.",
+    "Melden Sie sich in der Motivera-App mit Ihrer Telefonnummer oder unter {{loginUrl}} mit Ihrer E-Mail-Adresse an, mit diesem Code statt Passwort. Bei der ersten Anmeldung legen Sie ein neues Passwort fest.",
+    "Connectez-vous \xE0 l'application Motivera avec votre t\xE9l\xE9phone, ou sur {{loginUrl}} avec votre e-mail, en saisissant ce code \xE0 la place du mot de passe. Un nouveau mot de passe sera demand\xE9 \xE0 la premi\xE8re connexion.",
+    "Entre en la app de Motivera con su tel\xE9fono, o en {{loginUrl}} con su correo, con este c\xF3digo en lugar de la contrase\xF1a. En el primer acceso deber\xE1 definir una nueva."
+  ],
+  "{{tenantName}} firmas\u0131na eklendiniz": [
+    "You were added to {{tenantName}}",
+    "Sie wurden zu {{tenantName}} hinzugef\xFCgt",
+    "Vous avez \xE9t\xE9 ajout\xE9 \xE0 {{tenantName}}",
+    "Se le ha a\xF1adido a {{tenantName}}"
+  ],
+  "{{tenantName}}, mevcut Motivera hesab\u0131n\u0131za bir personel kart\u0131 ba\u011Flad\u0131. Mevcut \u015Fifrenizle giri\u015F yapabilirsiniz.": [
+    "{{tenantName}} linked an employee record to your existing Motivera account. You can sign in with your current password.",
+    "{{tenantName}} hat Ihrem bestehenden Motivera-Konto eine Personalakte zugeordnet. Melden Sie sich mit Ihrem bisherigen Passwort an.",
+    "{{tenantName}} a li\xE9 une fiche salari\xE9 \xE0 votre compte Motivera existant. Connectez-vous avec votre mot de passe actuel.",
+    "{{tenantName}} ha vinculado una ficha de empleado a su cuenta de Motivera. Entre con su contrase\xF1a actual."
+  ],
+  "Bu firmada \xE7al\u0131\u015Fm\u0131yorsan\u0131z firman\u0131n \u0130K birimine bildirin.": [
+    "If you do not work at this company, tell its HR department.",
+    "Wenn Sie nicht f\xFCr diese Firma arbeiten, informieren Sie deren Personalabteilung.",
+    "Si vous ne travaillez pas dans cette entreprise, pr\xE9venez son service RH.",
+    "Si no trabaja en esta empresa, avise a su departamento de RR. HH."
+  ],
+  "{{tenantName}}, mevcut Motivera hesab\u0131n\u0131za bir personel kart\u0131 ba\u011Flad\u0131. Mevcut \u015Fifrenizle giri\u015F yapabilirsiniz: {{loginUrl}}": [
+    "{{tenantName}} linked an employee record to your existing Motivera account. You can sign in with your current password: {{loginUrl}}",
+    "{{tenantName}} hat Ihrem Motivera-Konto eine Personalakte zugeordnet. Anmeldung mit Ihrem bisherigen Passwort: {{loginUrl}}",
+    "{{tenantName}} a li\xE9 une fiche salari\xE9 \xE0 votre compte Motivera. Connectez-vous avec votre mot de passe actuel : {{loginUrl}}",
+    "{{tenantName}} ha vinculado una ficha de empleado a su cuenta. Entre con su contrase\xF1a actual: {{loginUrl}}"
+  ],
+  "{{companyName}} i\xE7in Motivera davetiniz": [
+    "Your Motivera invitation for {{companyName}}",
+    "Ihre Motivera-Einladung f\xFCr {{companyName}}",
+    "Votre invitation Motivera pour {{companyName}}",
+    "Su invitaci\xF3n a Motivera para {{companyName}}"
+  ],
+  "{{companyName}} Motivera'ya davet edildi": [
+    "{{companyName}} was invited to Motivera",
+    "{{companyName}} wurde zu Motivera eingeladen",
+    "{{companyName}} est invit\xE9e sur Motivera",
+    "{{companyName}} ha sido invitada a Motivera"
+  ],
+  "Merhaba {{ownerName}}, {{companyName}} i\xE7in bir Motivera hesab\u0131 haz\u0131rlad\u0131k. Daveti kabul edip \u015Fifrenizi belirledi\u011Finizde firman\u0131z\u0131n paneli a\xE7\u0131l\u0131r.": [
+    "Hello {{ownerName}}, we prepared a Motivera account for {{companyName}}. Your company's panel opens once you accept the invitation and set your password.",
+    "Hallo {{ownerName}}, wir haben ein Motivera-Konto f\xFCr {{companyName}} vorbereitet. Das Portal \xF6ffnet sich, sobald Sie die Einladung annehmen und Ihr Passwort festlegen.",
+    "Bonjour {{ownerName}}, nous avons pr\xE9par\xE9 un compte Motivera pour {{companyName}}. L'espace de votre entreprise s'ouvre d\xE8s que vous acceptez l'invitation et d\xE9finissez votre mot de passe.",
+    "Hola, {{ownerName}}: hemos preparado una cuenta de Motivera para {{companyName}}. El panel se abre al aceptar la invitaci\xF3n y definir su contrase\xF1a."
+  ],
+  "14 g\xFCnl\xFCk \xFCcretsiz deneme o an ba\u015Flar. Kredi kart\u0131 istenmez.": [
+    "The 14-day free trial starts then. No credit card is needed.",
+    "Dann beginnt die 14-t\xE4gige kostenlose Testphase. Eine Kreditkarte ist nicht n\xF6tig.",
+    "L'essai gratuit de 14 jours commence alors. Aucune carte bancaire n'est demand\xE9e.",
+    "Entonces empieza la prueba gratuita de 14 d\xEDas. No se pide tarjeta."
+  ],
+  "Ba\u011Flant\u0131 7 g\xFCn ge\xE7erlidir ve size \xF6zeldir, ba\u015Fkas\u0131yla payla\u015Fmay\u0131n. Bu daveti beklemiyorsan\u0131z e-postay\u0131 yok sayabilirsiniz; hesap a\xE7\u0131lmaz. Ad\u0131n\u0131z\u0131n ve e-posta adresinizin nas\u0131l i\u015Flendi\u011Fi": [
+    "The link is valid for 7 days and is yours alone; do not share it. If you were not expecting this invitation, you can ignore the e-mail; no account is opened. How your name and e-mail address are processed is written in the",
+    "Der Link ist 7 Tage g\xFCltig und nur f\xFCr Sie; geben Sie ihn nicht weiter. Wenn Sie diese Einladung nicht erwartet haben, ignorieren Sie die E-Mail; es wird kein Konto er\xF6ffnet. Wie Ihr Name und Ihre E-Mail-Adresse verarbeitet werden, steht in der",
+    "Le lien est valable 7 jours et vous est personnel ; ne le partagez pas. Si vous n'attendiez pas cette invitation, ignorez cet e-mail ; aucun compte n'est ouvert. Le traitement de votre nom et de votre e-mail est d\xE9crit dans la",
+    "El enlace vale 7 d\xEDas y es personal; no lo comparta. Si no esperaba esta invitaci\xF3n, ignore el correo; no se abre ninguna cuenta. El tratamiento de su nombre y correo se explica en el"
+  ],
+  "KVKK Ayd\u0131nlatma Metni": [
+    "KVKK Privacy Notice",
+    "KVKK-Datenschutzhinweis",
+    "Notice d'information KVKK",
+    "Aviso de privacidad KVKK"
+  ],
+  "'nde yaz\u0131l\u0131d\u0131r.": [".", ".", ".", "."],
+  "Daveti kabul et: {{inviteUrl}}": [
+    "Accept the invitation: {{inviteUrl}}",
+    "Einladung annehmen: {{inviteUrl}}",
+    "Accepter l'invitation : {{inviteUrl}}",
+    "Aceptar la invitaci\xF3n: {{inviteUrl}}"
+  ],
+  "Ba\u011Flant\u0131 7 g\xFCn ge\xE7erlidir ve size \xF6zeldir, ba\u015Fkas\u0131yla payla\u015Fmay\u0131n. Bu daveti beklemiyorsan\u0131z e-postay\u0131 yok sayabilirsiniz; hesap a\xE7\u0131lmaz.": [
+    "The link is valid for 7 days and is yours alone; do not share it. If you were not expecting this invitation, you can ignore the e-mail; no account is opened.",
+    "Der Link ist 7 Tage g\xFCltig und nur f\xFCr Sie; geben Sie ihn nicht weiter. Wenn Sie diese Einladung nicht erwartet haben, ignorieren Sie die E-Mail; es wird kein Konto er\xF6ffnet.",
+    "Le lien est valable 7 jours et vous est personnel ; ne le partagez pas. Si vous n'attendiez pas cette invitation, ignorez cet e-mail ; aucun compte n'est ouvert.",
+    "El enlace vale 7 d\xEDas y es personal; no lo comparta. Si no esperaba esta invitaci\xF3n, ignore el correo; no se abre ninguna cuenta."
+  ],
+  "Ad\u0131n\u0131z\u0131n ve e-posta adresinizin nas\u0131l i\u015Flendi\u011Fi: https://motivera.app/kvkk-aydinlatma": [
+    "How your name and e-mail address are processed: https://motivera.app/kvkk-aydinlatma",
+    "So werden Ihr Name und Ihre E-Mail-Adresse verarbeitet: https://motivera.app/kvkk-aydinlatma",
+    "Traitement de votre nom et de votre e-mail : https://motivera.app/kvkk-aydinlatma",
+    "Tratamiento de su nombre y correo: https://motivera.app/kvkk-aydinlatma"
+  ],
+  "{{tenantName}}: deneme s\xFCrenizin bitmesine {{daysLeft}} g\xFCn kald\u0131": [
+    "{{tenantName}}: {{daysLeft}} day(s) left in your trial",
+    "{{tenantName}}: Ihre Testphase endet in {{daysLeft}} Tag(en)",
+    "{{tenantName}} : plus que {{daysLeft}} jour(s) d'essai",
+    "{{tenantName}}: quedan {{daysLeft}} d\xEDa(s) de prueba"
+  ],
+  "Deneme s\xFCrenizin bitmesine {{daysLeft}} g\xFCn kald\u0131": [
+    "{{daysLeft}} day(s) left in your trial",
+    "Ihre Testphase endet in {{daysLeft}} Tag(en)",
+    "Plus que {{daysLeft}} jour(s) d'essai",
+    "Quedan {{daysLeft}} d\xEDa(s) de prueba"
+  ],
+  "{{tenantName}} i\xE7in Motivera denemesi {{endDate}} tarihinde bitiyor. Bu tarihten sonra ekibiniz panele ve mobil uygulamaya giri\u015F yapamaz.": [
+    "The Motivera trial for {{tenantName}} ends on {{endDate}}. After that your team cannot sign in to the panel or the mobile app.",
+    "Die Motivera-Testphase f\xFCr {{tenantName}} endet am {{endDate}}. Danach kann sich Ihr Team weder im Portal noch in der App anmelden.",
+    "L'essai Motivera de {{tenantName}} se termine le {{endDate}}. Ensuite, votre \xE9quipe ne pourra plus se connecter \xE0 l'espace web ni \xE0 l'application.",
+    "La prueba de Motivera de {{tenantName}} termina el {{endDate}}. Despu\xE9s su equipo no podr\xE1 entrar en el panel ni en la app."
+  ],
+  "Kesintisiz devam etmek i\xE7in paketinizi se\xE7ip aboneli\u011Finizi ba\u015Flat\u0131n. Verileriniz oldu\u011Fu gibi kal\u0131r.": [
+    "To continue without a break, choose your plan and start your subscription. Your data stays as it is.",
+    "Um ohne Unterbrechung weiterzumachen, w\xE4hlen Sie Ihren Tarif und starten Sie das Abonnement. Ihre Daten bleiben erhalten.",
+    "Pour continuer sans interruption, choisissez votre offre et d\xE9marrez l'abonnement. Vos donn\xE9es sont conserv\xE9es.",
+    "Para seguir sin interrupci\xF3n, elija su plan y active la suscripci\xF3n. Sus datos se conservan."
+  ],
+  "Aboneli\u011Fi ba\u015Flat": [
+    "Start the subscription",
+    "Abonnement starten",
+    "D\xE9marrer l'abonnement",
+    "Activar la suscripci\xF3n"
+  ],
+  "Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z.": [
+    "You received this e-mail because you own the company.",
+    "Sie erhalten diese E-Mail als Inhaberin oder Inhaber der Firma.",
+    "Vous recevez cet e-mail en tant que propri\xE9taire de l'entreprise.",
+    "Recibe este correo por ser titular de la empresa."
+  ],
+  "Kesintisiz devam etmek i\xE7in paketinizi se\xE7ip aboneli\u011Finizi ba\u015Flat\u0131n: {{billingUrl}}": [
+    "To continue without a break, choose your plan and start your subscription: {{billingUrl}}",
+    "Um ohne Unterbrechung weiterzumachen, w\xE4hlen Sie Ihren Tarif und starten Sie das Abonnement: {{billingUrl}}",
+    "Pour continuer sans interruption, choisissez votre offre et abonnez-vous : {{billingUrl}}",
+    "Para seguir sin interrupci\xF3n, elija su plan y suscr\xEDbase: {{billingUrl}}"
+  ],
+  "{{tenantName}}: abonelik d\xF6neminizin bitmesine {{daysLeft}} g\xFCn kald\u0131": [
+    "{{tenantName}}: {{daysLeft}} day(s) left in your subscription period",
+    "{{tenantName}}: Ihr Abrechnungszeitraum endet in {{daysLeft}} Tag(en)",
+    "{{tenantName}} : plus que {{daysLeft}} jour(s) sur votre p\xE9riode d'abonnement",
+    "{{tenantName}}: quedan {{daysLeft}} d\xEDa(s) de su periodo de suscripci\xF3n"
+  ],
+  "Abonelik d\xF6neminizin bitmesine {{daysLeft}} g\xFCn kald\u0131": [
+    "{{daysLeft}} day(s) left in your subscription period",
+    "Ihr Abrechnungszeitraum endet in {{daysLeft}} Tag(en)",
+    "Plus que {{daysLeft}} jour(s) sur votre p\xE9riode d'abonnement",
+    "Quedan {{daysLeft}} d\xEDa(s) de su periodo de suscripci\xF3n"
+  ],
+  "{{tenantName}} i\xE7in \xF6denmi\u015F Motivera d\xF6nemi {{endDate}} tarihinde bitiyor.": [
+    "The paid Motivera period for {{tenantName}} ends on {{endDate}}.",
+    "Der bezahlte Motivera-Zeitraum f\xFCr {{tenantName}} endet am {{endDate}}.",
+    "La p\xE9riode Motivera pay\xE9e de {{tenantName}} se termine le {{endDate}}.",
+    "El periodo pagado de Motivera de {{tenantName}} termina el {{endDate}}."
+  ],
+  "Yeni d\xF6nemin \xFCcretini havaleyle g\xF6nderdiyseniz bir \u015Fey yapman\u0131z gerekmez; \xF6demeniz hesab\u0131n\u0131za i\u015Flenince d\xF6nem uzar. Dilerseniz kartla \xF6demeye de ge\xE7ebilirsiniz.": [
+    "If you have sent the fee for the new period by bank transfer, you need do nothing; the period extends once the payment is recorded. You can also switch to card payment.",
+    "Wenn Sie den Betrag f\xFCr den neuen Zeitraum \xFCberwiesen haben, m\xFCssen Sie nichts tun; nach der Verbuchung verl\xE4ngert er sich. Sie k\xF6nnen auch auf Kartenzahlung umstellen.",
+    "Si vous avez vir\xE9 le montant de la nouvelle p\xE9riode, vous n'avez rien \xE0 faire ; elle sera prolong\xE9e \xE0 l'enregistrement du paiement. Vous pouvez aussi passer au paiement par carte.",
+    "Si ya ha enviado la transferencia del nuevo periodo, no tiene que hacer nada; se ampliar\xE1 al registrar el pago. Tambi\xE9n puede pasar al pago con tarjeta."
+  ],
+  "Aboneli\u011Fi a\xE7": [
+    "Open the subscription",
+    "Abonnement \xF6ffnen",
+    "Ouvrir l'abonnement",
+    "Abrir la suscripci\xF3n"
+  ],
+  "Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z. Sorunuz varsa hello@motivera.app adresine yaz\u0131n.": [
+    "You received this e-mail because you own the company. If you have questions, write to hello@motivera.app.",
+    "Sie erhalten diese E-Mail als Inhaberin oder Inhaber der Firma. Fragen an hello@motivera.app.",
+    "Vous recevez cet e-mail en tant que propri\xE9taire de l'entreprise. Une question : hello@motivera.app.",
+    "Recibe este correo por ser titular de la empresa. Para dudas, escriba a hello@motivera.app."
+  ],
+  "Aboneli\u011Fi a\xE7: {{billingUrl}}": [
+    "Open the subscription: {{billingUrl}}",
+    "Abonnement \xF6ffnen: {{billingUrl}}",
+    "Ouvrir l'abonnement : {{billingUrl}}",
+    "Abrir la suscripci\xF3n: {{billingUrl}}"
+  ],
+  "{{tenantName}}: abonelik \xF6demeniz bekleniyor": [
+    "{{tenantName}}: your subscription payment is due",
+    "{{tenantName}}: Ihre Abonnementzahlung steht aus",
+    "{{tenantName}} : le paiement de votre abonnement est attendu",
+    "{{tenantName}}: pago de la suscripci\xF3n pendiente"
+  ],
+  "Abonelik \xF6demeniz bekleniyor": [
+    "Your subscription payment is due",
+    "Ihre Abonnementzahlung steht aus",
+    "Le paiement de votre abonnement est attendu",
+    "Pago de la suscripci\xF3n pendiente"
+  ],
+  "{{tenantName}} i\xE7in \xF6denmi\u015F Motivera d\xF6nemi bitti. Ekibiniz {{lockDate}} tarihine kadar \xE7al\u0131\u015Fmaya devam edebilir.": [
+    "The paid Motivera period for {{tenantName}} has ended. Your team can keep working until {{lockDate}}.",
+    "Der bezahlte Motivera-Zeitraum f\xFCr {{tenantName}} ist abgelaufen. Ihr Team kann bis {{lockDate}} weiterarbeiten.",
+    "La p\xE9riode Motivera pay\xE9e de {{tenantName}} est termin\xE9e. Votre \xE9quipe peut continuer jusqu'au {{lockDate}}.",
+    "El periodo pagado de Motivera de {{tenantName}} ha terminado. Su equipo puede seguir hasta el {{lockDate}}."
+  ],
+  "Bu tarihe kadar \xF6deme i\u015Flenmezse hesap kilitlenir ve ekibiniz giri\u015F yapamaz. Verileriniz silinmez.": [
+    "If no payment is recorded by then, the account is locked and your team cannot sign in. Your data is not deleted.",
+    "Wird bis dahin keine Zahlung verbucht, wird das Konto gesperrt und Ihr Team kann sich nicht anmelden. Ihre Daten werden nicht gel\xF6scht.",
+    "Sans paiement enregistr\xE9 d'ici l\xE0, le compte est verrouill\xE9 et votre \xE9quipe ne peut plus se connecter. Vos donn\xE9es ne sont pas supprim\xE9es.",
+    "Si para entonces no se registra el pago, la cuenta se bloquea y su equipo no podr\xE1 entrar. Sus datos no se borran."
+  ],
+  "{{tenantName}}: Motivera hesab\u0131n\u0131z kilitli": [
+    "{{tenantName}}: your Motivera account is locked",
+    "{{tenantName}}: Ihr Motivera-Konto ist gesperrt",
+    "{{tenantName}} : votre compte Motivera est verrouill\xE9",
+    "{{tenantName}}: su cuenta de Motivera est\xE1 bloqueada"
+  ],
+  "Motivera hesab\u0131n\u0131z kilitli": [
+    "Your Motivera account is locked",
+    "Ihr Motivera-Konto ist gesperrt",
+    "Votre compte Motivera est verrouill\xE9",
+    "Su cuenta de Motivera est\xE1 bloqueada"
+  ],
+  "{{tenantName}} hesab\u0131 kilitli; ekibiniz panele ve mobil uygulamaya giri\u015F yapam\u0131yor. Firma sahibi olarak giri\u015F yap\u0131p aboneli\u011Fi ba\u015Flatabilir veya verilerinizi d\u0131\u015Fa aktarabilirsiniz.": [
+    "The {{tenantName}} account is locked; your team cannot sign in to the panel or the mobile app. As the owner you can sign in to start the subscription or export your data.",
+    "Das Konto {{tenantName}} ist gesperrt; Ihr Team kann sich weder im Portal noch in der App anmelden. Als Inhaberin oder Inhaber k\xF6nnen Sie sich anmelden, um das Abonnement zu starten oder Ihre Daten zu exportieren.",
+    "Le compte {{tenantName}} est verrouill\xE9 ; votre \xE9quipe ne peut plus se connecter \xE0 l'espace web ni \xE0 l'application. En tant que propri\xE9taire, vous pouvez vous connecter pour vous abonner ou exporter vos donn\xE9es.",
+    "La cuenta {{tenantName}} est\xE1 bloqueada; su equipo no puede entrar en el panel ni en la app. Como titular puede entrar para suscribirse o exportar sus datos."
+  ],
+  "Hesap {{queueDate}} tarihine kadar a\xE7\u0131lmazsa verileriniz anonimle\u015Ftirme s\u0131ras\u0131na al\u0131n\u0131r.": [
+    "If the account is not reopened by {{queueDate}}, your data is queued for anonymisation.",
+    "Wird das Konto nicht bis {{queueDate}} wieder freigeschaltet, werden Ihre Daten zur Anonymisierung vorgemerkt.",
+    "Si le compte n'est pas rouvert avant le {{queueDate}}, vos donn\xE9es seront plac\xE9es en file d'anonymisation.",
+    "Si la cuenta no se reabre antes del {{queueDate}}, sus datos pasar\xE1n a la cola de anonimizaci\xF3n."
+  ],
+  "Aboneli\u011Fi ba\u015Flat\u0131n: {{billingUrl}}": [
+    "Start the subscription: {{billingUrl}}",
+    "Abonnement starten: {{billingUrl}}",
+    "D\xE9marrer l'abonnement : {{billingUrl}}",
+    "Activar la suscripci\xF3n: {{billingUrl}}"
+  ],
+  "Onay\u0131n\u0131z bekleniyor: {{flowName}}": [
+    "Your approval is needed: {{flowName}}",
+    "Ihre Genehmigung wird ben\xF6tigt: {{flowName}}",
+    "Votre validation est attendue : {{flowName}}",
+    "Se necesita su aprobaci\xF3n: {{flowName}}"
+  ],
+  "Onay\u0131n\u0131z bekleniyor": [
+    "Your approval is needed",
+    "Ihre Genehmigung wird ben\xF6tigt",
+    "Votre validation est attendue",
+    "Se necesita su aprobaci\xF3n"
+  ],
+  'Merhaba {{recipientName}}, {{subjectName}} i\xE7in "{{flowName}}" karar\u0131n\u0131z\u0131 bekliyor.': [
+    'Hello {{recipientName}}, "{{flowName}}" for {{subjectName}} is waiting for your decision.',
+    "Hallo {{recipientName}}, \u201E{{flowName}}\u201C f\xFCr {{subjectName}} wartet auf Ihre Entscheidung.",
+    "Bonjour {{recipientName}}, \xAB {{flowName}} \xBB pour {{subjectName}} attend votre d\xE9cision.",
+    "Hola, {{recipientName}}: \xAB{{flowName}}\xBB de {{subjectName}} espera su decisi\xF3n."
+  ],
+  A\u00E7: ["Open", "\xD6ffnen", "Ouvrir", "Abrir"],
+  "A\xE7: {{actionUrl}}": [
+    "Open: {{actionUrl}}",
+    "\xD6ffnen: {{actionUrl}}",
+    "Ouvrir : {{actionUrl}}",
+    "Abrir: {{actionUrl}}"
+  ],
+  "Hat\u0131rlatma: {{flowName}} karar\u0131n\u0131z\u0131 bekliyor": [
+    "Reminder: {{flowName}} is waiting for your decision",
+    "Erinnerung: {{flowName}} wartet auf Ihre Entscheidung",
+    "Rappel : {{flowName}} attend votre d\xE9cision",
+    "Recordatorio: {{flowName}} espera su decisi\xF3n"
+  ],
+  "Karar s\xFCresi doluyor": [
+    "The time to decide is running out",
+    "Die Entscheidungsfrist l\xE4uft ab",
+    "Le d\xE9lai de d\xE9cision expire bient\xF4t",
+    "El plazo de decisi\xF3n est\xE1 por vencer"
+  ],
+  'Merhaba {{recipientName}}, {{subjectName}} i\xE7in "{{flowName}}" yan\u0131t s\xFCresi doluyor.': [
+    'Hello {{recipientName}}, the time to answer "{{flowName}}" for {{subjectName}} is running out.',
+    "Hallo {{recipientName}}, die Frist f\xFCr \u201E{{flowName}}\u201C zu {{subjectName}} l\xE4uft ab.",
+    "Bonjour {{recipientName}}, le d\xE9lai de r\xE9ponse \xE0 \xAB {{flowName}} \xBB pour {{subjectName}} expire bient\xF4t.",
+    "Hola, {{recipientName}}: vence el plazo para responder a \xAB{{flowName}}\xBB de {{subjectName}}."
+  ],
+  "Ak\u0131\u015F durdu: {{flowName}}": [
+    "A flow stopped: {{flowName}}",
+    "Ablauf angehalten: {{flowName}}",
+    "Circuit arr\xEAt\xE9 : {{flowName}}",
+    "Flujo detenido: {{flowName}}"
+  ],
+  "Bir ak\u0131\u015F durdu": [
+    "A flow has stopped",
+    "Ein Ablauf wurde angehalten",
+    "Un circuit s'est arr\xEAt\xE9",
+    "Un flujo se ha detenido"
+  ],
+  'Merhaba {{recipientName}}, "{{flowName}}" ak\u0131\u015F\u0131n\u0131n bir \xE7al\u0131\u015Fmas\u0131 hata nedeniyle durdu. Kontrol etmeniz gerekiyor.': [
+    'Hello {{recipientName}}, a run of the flow "{{flowName}}" stopped because of an error. You need to check it.',
+    "Hallo {{recipientName}}, ein Lauf des Ablaufs \u201E{{flowName}}\u201C wurde wegen eines Fehlers angehalten. Bitte pr\xFCfen Sie ihn.",
+    "Bonjour {{recipientName}}, une ex\xE9cution du circuit \xAB {{flowName}} \xBB s'est arr\xEAt\xE9e sur une erreur. V\xE9rifiez-la.",
+    "Hola, {{recipientName}}: una ejecuci\xF3n del flujo \xAB{{flowName}}\xBB se detuvo por un error. Debe revisarla."
+  ],
+  "Paneli a\xE7": ["Open the panel", "Portal \xF6ffnen", "Ouvrir l'espace web", "Abrir el panel"],
+  "Paneli a\xE7: {{actionUrl}}": [
+    "Open the panel: {{actionUrl}}",
+    "Portal \xF6ffnen: {{actionUrl}}",
+    "Ouvrir l'espace web : {{actionUrl}}",
+    "Abrir el panel: {{actionUrl}}"
+  ],
+  "Raporunuz haz\u0131r: {{reportName}}": [
+    "Your report is ready: {{reportName}}",
+    "Ihr Bericht ist fertig: {{reportName}}",
+    "Votre rapport est pr\xEAt : {{reportName}}",
+    "Su informe est\xE1 listo: {{reportName}}"
+  ],
+  "Raporunuz haz\u0131r": [
+    "Your report is ready",
+    "Ihr Bericht ist fertig",
+    "Votre rapport est pr\xEAt",
+    "Su informe est\xE1 listo"
+  ],
+  'Merhaba {{recipientName}}, "{{reportName}}" raporunuzu g\xFCncel verilerle panelde a\xE7abilirsiniz.': [
+    'Hello {{recipientName}}, you can open your report "{{reportName}}" with current data in the panel.',
+    "Hallo {{recipientName}}, Ihren Bericht \u201E{{reportName}}\u201C k\xF6nnen Sie mit aktuellen Daten im Portal \xF6ffnen.",
+    "Bonjour {{recipientName}}, ouvrez votre rapport \xAB {{reportName}} \xBB avec les donn\xE9es \xE0 jour dans l'espace web.",
+    "Hola, {{recipientName}}: puede abrir su informe \xAB{{reportName}}\xBB con datos actuales en el panel."
+  ],
+  "Raporu a\xE7": ["Open the report", "Bericht \xF6ffnen", "Ouvrir le rapport", "Abrir el informe"],
+  'Bu hat\u0131rlatmay\u0131 Raporlar sayfas\u0131ndaki "Kay\u0131tl\u0131 raporlar\u0131m" b\xF6l\xFCm\xFCnden kapatabilirsiniz.': [
+    'You can turn off this reminder in "My saved reports" on the Reports page.',
+    "Diese Erinnerung schalten Sie auf der Seite Berichte unter \u201EMeine gespeicherten Berichte\u201C ab.",
+    "D\xE9sactivez ce rappel dans \xAB Mes rapports enregistr\xE9s \xBB sur la page Rapports.",
+    "Puede desactivar este recordatorio en \xABMis informes guardados\xBB, en la p\xE1gina Informes."
+  ],
+  "Raporu a\xE7: {{actionUrl}}": [
+    "Open the report: {{actionUrl}}",
+    "Bericht \xF6ffnen: {{actionUrl}}",
+    "Ouvrir le rapport : {{actionUrl}}",
+    "Abrir el informe: {{actionUrl}}"
+  ],
+  "Okunmam\u0131\u015F mesaj\u0131n\u0131z var": [
+    "You have unread messages",
+    "Sie haben ungelesene Nachrichten",
+    "Vous avez des messages non lus",
+    "Tiene mensajes sin leer"
+  ],
+  "Merhaba {{recipientName}}, ekip sohbetinde okumad\u0131\u011F\u0131n\u0131z mesajlar var.": [
+    "Hello {{recipientName}}, you have unread messages in the team chat.",
+    "Hallo {{recipientName}}, im Teamchat warten ungelesene Nachrichten auf Sie.",
+    "Bonjour {{recipientName}}, des messages non lus vous attendent dans la messagerie d'\xE9quipe.",
+    "Hola, {{recipientName}}: tiene mensajes sin leer en el chat del equipo."
+  ],
+  "Destek kayd\u0131n\u0131za yan\u0131t geldi: #{{ticketNumber}}": [
+    "There is a reply on your support request: #{{ticketNumber}}",
+    "Antwort auf Ihre Support-Anfrage: #{{ticketNumber}}",
+    "R\xE9ponse \xE0 votre demande d'assistance : #{{ticketNumber}}",
+    "Respuesta a su consulta de soporte: #{{ticketNumber}}"
+  ],
+  "Destek kayd\u0131n\u0131za yan\u0131t geldi": [
+    "There is a reply on your support request",
+    "Es gibt eine Antwort auf Ihre Support-Anfrage",
+    "Vous avez une r\xE9ponse \xE0 votre demande d'assistance",
+    "Hay una respuesta a su consulta"
+  ],
+  "Merhaba, Motivera destek ekibi #{{ticketNumber}} numaral\u0131 kayd\u0131n\u0131za yan\u0131t yazd\u0131.": [
+    "Hello, the Motivera support team replied to your request #{{ticketNumber}}.",
+    "Hallo, das Motivera-Support-Team hat auf Ihre Anfrage #{{ticketNumber}} geantwortet.",
+    "Bonjour, l'assistance Motivera a r\xE9pondu \xE0 votre demande #{{ticketNumber}}.",
+    "Hola: el soporte de Motivera ha respondido a su consulta #{{ticketNumber}}."
+  ],
+  "Yan\u0131t\u0131 oku": ["Read the reply", "Antwort lesen", "Lire la r\xE9ponse", "Leer la respuesta"],
+  "Yan\u0131t\u0131 oku: {{actionUrl}}": [
+    "Read the reply: {{actionUrl}}",
+    "Antwort lesen: {{actionUrl}}",
+    "Lire la r\xE9ponse : {{actionUrl}}",
+    "Leer la respuesta: {{actionUrl}}"
+  ],
+  "Motivera hesab\u0131n\u0131z silindi": [
+    "Your Motivera account was deleted",
+    "Ihr Motivera-Konto wurde gel\xF6scht",
+    "Votre compte Motivera a \xE9t\xE9 supprim\xE9",
+    "Su cuenta de Motivera se ha eliminado"
+  ],
+  "Hesab\u0131n\u0131z silindi": [
+    "Your account was deleted",
+    "Ihr Konto wurde gel\xF6scht",
+    "Votre compte a \xE9t\xE9 supprim\xE9",
+    "Su cuenta se ha eliminado"
+  ],
+  "Talebiniz \xFCzerine Motivera giri\u015F hesab\u0131n\u0131z\u0131, kay\u0131tl\u0131 telefonlar\u0131n\u0131z\u0131, bildirimlerinizi ve profil foto\u011Fraf\u0131n\u0131z\u0131 sildik. Bu hesapla art\u0131k giri\u015F yap\u0131lamaz.": [
+    "At your request we deleted your Motivera sign-in account, your registered phones, your notifications and your profile photo. This account can no longer be used to sign in.",
+    "Auf Ihren Wunsch haben wir Ihr Motivera-Anmeldekonto, Ihre registrierten Telefone, Ihre Benachrichtigungen und Ihr Profilfoto gel\xF6scht. Eine Anmeldung mit diesem Konto ist nicht mehr m\xF6glich.",
+    "\xC0 votre demande, nous avons supprim\xE9 votre compte de connexion Motivera, vos t\xE9l\xE9phones enregistr\xE9s, vos notifications et votre photo. Ce compte ne permet plus de se connecter.",
+    "A petici\xF3n suya hemos eliminado su cuenta de acceso, sus tel\xE9fonos registrados, sus notificaciones y su foto de perfil. Ya no se puede entrar con esta cuenta."
+  ],
+  "Personel kart\u0131n\u0131z ve talepleriniz \xE7al\u0131\u015Ft\u0131\u011F\u0131n\u0131z firmada, firman\u0131n saklama s\xFCresi boyunca kal\u0131r. Bu kay\u0131tlarla ilgili sorular\u0131n\u0131z\u0131 firman\u0131z\u0131n \u0130K birimine iletebilirsiniz.": [
+    "Your employee record and requests stay with your employer for the company's retention period. Send questions about these records to your company's HR department.",
+    "Ihre Personalakte und Antr\xE4ge bleiben w\xE4hrend der Aufbewahrungsfrist bei Ihrer Firma. Fragen dazu richten Sie an deren Personalabteilung.",
+    "Votre fiche salari\xE9 et vos demandes restent chez votre employeur pendant sa dur\xE9e de conservation. Adressez vos questions \xE0 son service RH.",
+    "Su ficha y sus solicitudes permanecen en su empresa durante el plazo de conservaci\xF3n. Dirija sus preguntas a RR. HH."
+  ],
+  "Ki\u015Fisel verileriniz hakk\u0131nda bilgi:": [
+    "Information about your personal data:",
+    "Informationen zu Ihren personenbezogenen Daten:",
+    "Informations sur vos donn\xE9es personnelles :",
+    "Informaci\xF3n sobre sus datos personales:"
+  ],
+  "Ki\u015Fisel verileriniz hakk\u0131nda bilgi: {{privacyUrl}}": [
+    "Information about your personal data: {{privacyUrl}}",
+    "Informationen zu Ihren personenbezogenen Daten: {{privacyUrl}}",
+    "Informations sur vos donn\xE9es personnelles : {{privacyUrl}}",
+    "Informaci\xF3n sobre sus datos personales: {{privacyUrl}}"
+  ],
+  "{{tenantName}} firmas\u0131n\u0131n sahipli\u011Fi size devredilmek isteniyor": [
+    "The ownership of {{tenantName}} is being offered to you",
+    "Ihnen soll die Inhaberschaft von {{tenantName}} \xFCbertragen werden",
+    "On souhaite vous transf\xE9rer la propri\xE9t\xE9 de {{tenantName}}",
+    "Quieren transferirle la titularidad de {{tenantName}}"
+  ],
+  "Firma sahipli\u011Fi size devredilmek isteniyor": [
+    "Company ownership is being offered to you",
+    "Ihnen soll die Firmeninhaberschaft \xFCbertragen werden",
+    "On souhaite vous transf\xE9rer la propri\xE9t\xE9 de l'entreprise",
+    "Quieren transferirle la titularidad de la empresa"
+  ],
+  "{{tenantName}} firmas\u0131n\u0131n sahibi, sahipli\u011Fi size devretmek istiyor. Kabul ederseniz panelin b\xFCt\xFCn yetkileri, abonelik ve veri kopyas\u0131 sizin sorumlulu\u011Funuza ge\xE7er.": [
+    "The owner of {{tenantName}} wants to transfer the ownership to you. If you accept, all panel permissions, the subscription and the data copy become your responsibility.",
+    "Die Inhaberin oder der Inhaber von {{tenantName}} m\xF6chte Ihnen die Inhaberschaft \xFCbertragen. Mit der Annahme liegen alle Rechte im Portal, das Abonnement und die Datenkopie bei Ihnen.",
+    "Le propri\xE9taire de {{tenantName}} souhaite vous transf\xE9rer la propri\xE9t\xE9. Si vous acceptez, tous les droits, l'abonnement et la copie des donn\xE9es rel\xE8veront de vous.",
+    "La persona titular de {{tenantName}} quiere transferirle la titularidad. Si acepta, todos los permisos, la suscripci\xF3n y la copia de datos pasan a ser su responsabilidad."
+  ],
+  "Panele girip 7 g\xFCn i\xE7inde kabul edebilir ya da reddedebilirsiniz. Yan\u0131t vermezseniz istek kendili\u011Finden d\xFC\u015Fer.": [
+    "You can accept or refuse in the panel within 7 days. If you do not answer, the request lapses.",
+    "Sie k\xF6nnen innerhalb von 7 Tagen im Portal annehmen oder ablehnen. Ohne Antwort verf\xE4llt die Anfrage.",
+    "Vous pouvez accepter ou refuser dans l'espace web sous 7 jours. Sans r\xE9ponse, la demande expire.",
+    "Puede aceptar o rechazar en el panel en 7 d\xEDas. Si no responde, la solicitud caduca."
+  ],
+  "Teklifi incele": [
+    "Review the offer",
+    "Angebot ansehen",
+    "Examiner la demande",
+    "Revisar la propuesta"
+  ],
+  "Teklifi incele: {{actionUrl}}": [
+    "Review the offer: {{actionUrl}}",
+    "Angebot ansehen: {{actionUrl}}",
+    "Examiner la demande : {{actionUrl}}",
+    "Revisar la propuesta: {{actionUrl}}"
+  ],
+  "{{tenantName}} firmas\u0131n\u0131n sahibi de\u011Fi\u015Fti": [
+    "The owner of {{tenantName}} changed",
+    "Die Inhaberschaft von {{tenantName}} hat gewechselt",
+    "Le propri\xE9taire de {{tenantName}} a chang\xE9",
+    "Cambi\xF3 el titular de {{tenantName}}"
+  ],
+  "Firma sahibi de\u011Fi\u015Fti": [
+    "The company owner changed",
+    "Die Firmeninhaberschaft hat gewechselt",
+    "Le propri\xE9taire de l'entreprise a chang\xE9",
+    "Cambi\xF3 el titular de la empresa"
+  ],
+  "{{tenantName}} firmas\u0131n\u0131n sahipli\u011Fi devredildi. Bu e-posta eski ve yeni sahibe g\xF6nderilir.": [
+    "The ownership of {{tenantName}} was transferred. This e-mail goes to the old and the new owner.",
+    "Die Inhaberschaft von {{tenantName}} wurde \xFCbertragen. Diese E-Mail geht an die bisherige und die neue Person.",
+    "La propri\xE9t\xE9 de {{tenantName}} a \xE9t\xE9 transf\xE9r\xE9e. Cet e-mail est envoy\xE9 \xE0 l'ancien et au nouveau propri\xE9taire.",
+    "La titularidad de {{tenantName}} se ha transferido. Este correo se env\xEDa a la persona anterior y a la nueva."
+  ],
+  "Bu de\u011Fi\u015Fiklikten haberiniz yoksa hello@motivera.app adresine yaz\u0131n.": [
+    "If you did not know of this change, write to hello@motivera.app.",
+    "Wenn Ihnen diese \xC4nderung nicht bekannt ist, schreiben Sie an hello@motivera.app.",
+    "Si vous n'\xE9tiez pas inform\xE9 de ce changement, \xE9crivez \xE0 hello@motivera.app.",
+    "Si no sab\xEDa de este cambio, escriba a hello@motivera.app."
+  ]
+};
+function translatedContent(key, lang) {
+  const i = LANGS3.indexOf(lang);
+  if (i < 0 || TURKISH_ONLY.has(key)) return null;
+  const word2 = (s) => {
+    const t = s.trim();
+    return Object.hasOwn(MAIL_TEXTS, t) ? s.replace(t, () => MAIL_TEXTS[t][i]) : s;
+  };
+  const source = EMAIL_TEMPLATES[key];
+  return {
+    subject: word2(source.subject),
+    html: source.html.replace('<html lang="tr">', `<html lang="${lang}">`).replace(/>([^<>]+)</g, (_, s) => `>${word2(s)}<`),
+    text: source.text.split("\n").map(word2).join("\n")
+  };
+}
+var MONTHS = "Ocak \u015Eubat Mart Nisan May\u0131s Haziran Temmuz A\u011Fustos Eyl\xFCl Ekim Kas\u0131m Aral\u0131k".split(
+  " "
+);
+var WRITTEN_BY_US = /* @__PURE__ */ new Set(["endDate", "lockDate", "queueDate", "flowName", "subjectName"]);
+function translatedValue(name, value, lang) {
+  if (!WRITTEN_BY_US.has(name)) return value;
+  const date5 = new RegExp("^(\\d{1,2}) (\\p{L}+) (\\d{4})$", "u").exec(value);
+  const month = date5 ? MONTHS.indexOf(date5[2]) : -1;
+  if (month >= 0)
+    return new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" }).format(
+      Date.UTC(Number(date5[3]), month, Number(date5[1]))
+    );
+  return value === "Talep" || value === "Bir \xE7al\u0131\u015Fan" ? STAND_INS[value][lang] ?? value : value;
+}
+var STAND_INS = {
+  Talep: { en: "Request", de: "Antrag", fr: "Demande", es: "Solicitud" },
+  "Bir \xE7al\u0131\u015Fan": { en: "An employee", de: "Jemand", fr: "Un salari\xE9", es: "Una persona" }
+};
+
 // src/routes/outbox.ts
 async function deliverPushes(rows, deps) {
   const messages = [];
@@ -101195,11 +101959,23 @@ var PAGES = {
   automation_alert: "",
   firm_message: ""
 };
+var named = (value, tr, key, standIn, lang) => value ?? (lang && lang !== "tr" ? translatedValue(key, standIn, lang) : tr);
 var SMS_TEXT = {
-  approval_requested: (r, url2) => `Motivera: ${r.subjectName ?? "Bir \xE7al\u0131\u015Fan"} i\xE7in "${r.flowName ?? "talep"}" onay\u0131n\u0131z\u0131 bekliyor. ${url2}`,
-  approval_reminder: (r, url2) => `Motivera: "${r.flowName ?? "talep"}" i\xE7in yan\u0131t s\xFCresi doluyor. ${url2}`
+  approval_requested: (r, url2) => approvalSms(
+    r.locale,
+    named(r.subjectName, "Bir \xE7al\u0131\u015Fan", "subjectName", "Bir \xE7al\u0131\u015Fan", r.locale),
+    named(r.flowName, "talep", "flowName", "Talep", r.locale),
+    url2
+  ),
+  approval_reminder: (r, url2) => reminderSms(r.locale, named(r.flowName, "talep", "flowName", "Talep", r.locale), url2)
 };
 async function deliver(row, deps) {
+  const { sendMail } = deps;
+  if (sendMail && row.locale)
+    deps = {
+      ...deps,
+      sendMail: (to, key, vars, options) => sendMail(to, key, vars, { ...options, lang: row.locale })
+    };
   const page3 = PAGES[row.template];
   if (page3 === void 0) return { ok: false, error: "unknown_template", final: true };
   let url2 = `${deps.panelUrl}/${row.tenantSlug}/${page3}`;
@@ -101272,7 +102048,8 @@ async function deliver(row, deps) {
       }
       if (deps.link && deps.apiUrl && row.template.startsWith("approval_")) {
         const token = await deps.link(row.id);
-        if (token) url2 = `${deps.apiUrl}/v1/approval/${token}`;
+        if (token)
+          url2 = `${deps.apiUrl}/v1/approval/${token}${row.locale && row.locale !== "tr" ? `?lang=${row.locale}` : ""}`;
       }
       const logo2 = await deps.logo?.(row.tenantSlug).catch(() => null) ?? void 0;
       const vars = {
@@ -101350,14 +102127,84 @@ function outboxRoutes(secret, backend, sendMail, sendSms, panelUrl, apiUrl, hqUr
   return app2;
 }
 
+// src/routes/approval-texts.ts
+var LANGS4 = ["en", "de", "fr", "es"];
+var TEXTS3 = {
+  Onay: ["Approval", "Genehmigung", "Validation", "Aprobaci\xF3n"],
+  Onayland\u0131: ["Confirmed", "Best\xE4tigt", "Confirm\xE9", "Confirmado"],
+  "Ek dosya var (panelde a\xE7\u0131l\u0131r)": [
+    "Has an attachment (opens in the panel)",
+    "Mit Anhang (im Portal zu \xF6ffnen)",
+    "Pi\xE8ce jointe (\xE0 ouvrir dans l'espace web)",
+    "Tiene un archivo adjunto (se abre en el panel)"
+  ],
+  "limit \xFCst\xFC": ["over the limit", "\xFCber dem Limit", "hors plafond", "supera el l\xEDmite"],
+  Toplam: ["Total", "Summe", "Total", "Total"],
+  "Bu ba\u011Flant\u0131 art\u0131k ge\xE7erli de\u011Fil": [
+    "This link is no longer valid",
+    "Dieser Link ist nicht mehr g\xFCltig",
+    "Ce lien n'est plus valable",
+    "Este enlace ya no es v\xE1lido"
+  ],
+  "Karar verilmi\u015F, s\xFCresi dolmu\u015F ya da bu i\u015F art\u0131k onay beklemiyor olabilir. Bekleyen onaylar\u0131n\u0131z\u0131 Motivera panelindeki Onay kutusunda g\xF6rebilirsiniz.": [
+    "It may already be decided, expired or no longer waiting. Your pending approvals are in the Approvals inbox of the Motivera panel.",
+    "Vielleicht wurde bereits entschieden, die Frist ist abgelaufen oder es wartet nichts mehr. Offene Genehmigungen finden Sie im Genehmigungseingang des Motivera-Portals.",
+    "La d\xE9cision a peut-\xEAtre d\xE9j\xE0 \xE9t\xE9 prise, le d\xE9lai a expir\xE9 ou rien n'est plus en attente. Vos validations en attente sont dans la bo\xEEte Validations de l'espace Motivera.",
+    "Puede que ya est\xE9 decidido, haya caducado o no espere aprobaci\xF3n. Sus aprobaciones pendientes est\xE1n en la bandeja de Aprobaciones del panel de Motivera."
+  ],
+  "Bir \xE7al\u0131\u015Fan": ["An employee", "Eine Person", "Un salari\xE9", "Una persona"],
+  "{who} i\xE7in karar\u0131n\u0131z\u0131 bekliyor": [
+    "Waiting for your decision for {who}",
+    "Wartet auf Ihre Entscheidung zu {who}",
+    "Attend votre d\xE9cision pour {who}",
+    "Espera su decisi\xF3n sobre {who}"
+  ],
+  "A\xE7\u0131klama (iste\u011Fe ba\u011Fl\u0131)": [
+    "Comment (optional)",
+    "Kommentar (optional)",
+    "Commentaire (facultatif)",
+    "Comentario (opcional)"
+  ],
+  Onayla: ["Approve", "Genehmigen", "Valider", "Aprobar"],
+  Reddet: ["Reject", "Ablehnen", "Refuser", "Rechazar"],
+  "Karar verilemedi": [
+    "The decision was not saved",
+    "Entscheidung nicht m\xF6glich",
+    "D\xE9cision impossible",
+    "No se pudo decidir"
+  ],
+  "Bir sorun olu\u015Ftu": [
+    "Something went wrong",
+    "Etwas ist schiefgelaufen",
+    "Un probl\xE8me est survenu",
+    "Algo ha fallado"
+  ],
+  Onaylad\u0131n\u0131z: ["Approved", "Genehmigt", "Valid\xE9", "Aprobado"],
+  Reddettiniz: ["Rejected", "Abgelehnt", "Refus\xE9", "Rechazado"],
+  "Karar\u0131n\u0131z kaydedildi. Bu sayfay\u0131 kapatabilirsiniz.": [
+    "Your decision is saved. You can close this page.",
+    "Ihre Entscheidung wurde gespeichert. Sie k\xF6nnen die Seite schlie\xDFen.",
+    "Votre d\xE9cision est enregistr\xE9e. Vous pouvez fermer cette page.",
+    "Su decisi\xF3n se ha guardado. Puede cerrar esta p\xE1gina."
+  ]
+};
+function pageLang(value) {
+  return LANGS4.find((l2) => l2 === value) ?? "tr";
+}
+function word(lang, text3) {
+  const i = LANGS4.indexOf(lang);
+  return i < 0 ? text3 : TEXTS3[text3][i];
+}
+
 // src/routes/approval-link.ts
 var esc2 = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 var FILE_PATH = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(pdf|jpg|png|webp)$/;
 var day2 = (iso) => String(iso).split("-").reverse().join(".");
-var money = (n, currency = "TRY") => `${Number(n).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency === "TRY" ? "TL" : currency}`;
-function show(v) {
-  if (v === true) return "Onayland\u0131";
-  if (typeof v === "string" && FILE_PATH.test(v)) return "Ek dosya var (panelde a\xE7\u0131l\u0131r)";
+var money = (lang, n, currency = "TRY") => `${Number(n).toLocaleString(lang === "tr" ? "tr-TR" : lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency === "TRY" ? "TL" : currency}`;
+function show(v, lang = "tr") {
+  if (v === true) return word(lang, "Onayland\u0131");
+  if (typeof v === "string" && FILE_PATH.test(v))
+    return word(lang, "Ek dosya var (panelde a\xE7\u0131l\u0131r)");
   if (v === null || v === void 0 || v === "") return "\u2014";
   if (typeof v === "object") {
     const o = v;
@@ -101368,12 +102215,12 @@ function show(v) {
           (l2) => [
             l2.category,
             day2(l2.date),
-            l2.currency === "TRY" ? money(l2.total) : `${money(l2.total)} (${money(l2.amount, String(l2.currency))})`,
-            l2.over && "limit \xFCst\xFC",
+            l2.currency === "TRY" ? money(lang, l2.total) : `${money(lang, l2.total)} (${money(lang, l2.amount, String(l2.currency))})`,
+            l2.over && word(lang, "limit \xFCst\xFC"),
             l2.note
           ].filter(Boolean).join(" \xB7 ")
         ),
-        `Toplam: ${money(o.total)}`
+        `${word(lang, "Toplam")}: ${money(lang, o.total)}`
       ].join("\n");
     return JSON.stringify(v);
   }
@@ -101385,11 +102232,12 @@ h1{font-size:20px;margin:0 0 4px}p{margin:0 0 12px}dl{margin:16px 0}dt{font-size
 textarea{width:100%;box-sizing:border-box;min-height:72px;font:inherit;padding:8px;border:1px solid #bbb;border-radius:8px}
 button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 20px;cursor:pointer;margin:8px 8px 0 0}
 .ok{background:#6956e5;color:#fff}.no{background:#fff;color:#06123c;border:1px solid #06123c}`;
-function page2(body) {
-  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Motivera \xB7 Onay</title><style>${STYLE}</style></head><body><main>${body}</main></body></html>`;
+function page2(lang, body) {
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Motivera \xB7 ${word(lang, "Onay")}</title><style>${STYLE}</style></head><body><main>${body}</main></body></html>`;
 }
-var closed = page2(
-  "<h1>Bu ba\u011Flant\u0131 art\u0131k ge\xE7erli de\u011Fil</h1><p>Karar verilmi\u015F, s\xFCresi dolmu\u015F ya da bu i\u015F art\u0131k onay beklemiyor olabilir. Bekleyen onaylar\u0131n\u0131z\u0131 Motivera panelindeki Onay kutusunda g\xF6rebilirsiniz.</p>"
+var closed = (lang) => page2(
+  lang,
+  `<h1>${word(lang, "Bu ba\u011Flant\u0131 art\u0131k ge\xE7erli de\u011Fil")}</h1><p>${word(lang, "Karar verilmi\u015F, s\xFCresi dolmu\u015F ya da bu i\u015F art\u0131k onay beklemiyor olabilir. Bekleyen onaylar\u0131n\u0131z\u0131 Motivera panelindeki Onay kutusunda g\xF6rebilirsiniz.")}</p>`
 );
 function approvalLinkRoutes(backend) {
   const app2 = new Hono3();
@@ -101404,39 +102252,48 @@ function approvalLinkRoutes(backend) {
     );
   });
   app2.get("/:token", async (c5) => {
-    if (!backend) return c5.html(closed, 503);
+    const lang = pageLang(c5.req.query("lang"));
+    if (!backend) return c5.html(closed(lang), 503);
     const v = await backend.show(c5.req.param("token"));
-    if (!v || v.state === "closed") return c5.html(closed, 404);
-    const rows = v.fields.map((f) => `<dt>${esc2(f.label)}</dt><dd>${esc2(show(f.value))}</dd>`).join("");
+    if (!v || v.state === "closed") return c5.html(closed(lang), 404);
+    const rows = v.fields.map((f) => `<dt>${esc2(f.label)}</dt><dd>${esc2(show(f.value, lang))}</dd>`).join("");
     return c5.html(
-      page2(`<h1>${esc2(v.flowName)}</h1>
-<p>${esc2(v.subjectName ?? "Bir \xE7al\u0131\u015Fan")} i\xE7in karar\u0131n\u0131z\u0131 bekliyor${v.approverName ? `, ${esc2(v.approverName)}` : ""}.</p>
+      page2(
+        lang,
+        `<h1>${esc2(v.flowName)}</h1>
+<p>${word(lang, "{who} i\xE7in karar\u0131n\u0131z\u0131 bekliyor").replace("{who}", () => esc2(v.subjectName ?? word(lang, "Bir \xE7al\u0131\u015Fan")))}${v.approverName ? `, ${esc2(v.approverName)}` : ""}.</p>
 <dl>${rows}</dl>
-<form method="post"><label for="c">A\xE7\u0131klama (iste\u011Fe ba\u011Fl\u0131)</label>
+<form method="post"><label for="c">${word(lang, "A\xE7\u0131klama (iste\u011Fe ba\u011Fl\u0131)")}</label>
 <textarea id="c" name="comment" maxlength="500"></textarea>
-<button class="ok" name="decision" value="approve">Onayla</button>
-<button class="no" name="decision" value="reject">Reddet</button></form>`)
+<button class="ok" name="decision" value="approve">${word(lang, "Onayla")}</button>
+<button class="no" name="decision" value="reject">${word(lang, "Reddet")}</button></form>`
+      )
     );
   });
   app2.post("/:token", async (c5) => {
-    if (!backend) return c5.html(closed, 503);
+    const lang = pageLang(c5.req.query("lang"));
+    if (!backend) return c5.html(closed(lang), 503);
     const form = await c5.req.parseBody();
     const decision = form.decision;
-    if (decision !== "approve" && decision !== "reject") return c5.html(closed, 400);
+    if (decision !== "approve" && decision !== "reject") return c5.html(closed(lang), 400);
     const comment = typeof form.comment === "string" ? form.comment.slice(0, 500) : "";
     try {
       await backend.decide(c5.req.param("token"), decision === "approve", comment);
     } catch (err) {
       const e = err;
-      if (e.code === "forbidden") return c5.html(closed, 404);
+      if (e.code === "forbidden") return c5.html(closed(lang), 404);
       return c5.html(
-        page2(`<h1>Karar verilemedi</h1><p>${esc2(e.message ?? "Bir sorun olu\u015Ftu")}</p>`),
+        page2(
+          lang,
+          `<h1>${word(lang, "Karar verilemedi")}</h1><p>${esc2(e.message ? serverText(e.message, lang) : word(lang, "Bir sorun olu\u015Ftu"))}</p>`
+        ),
         409
       );
     }
     return c5.html(
       page2(
-        `<h1>${decision === "approve" ? "Onaylad\u0131n\u0131z" : "Reddettiniz"}</h1><p>Karar\u0131n\u0131z kaydedildi. Bu sayfay\u0131 kapatabilirsiniz.</p>`
+        lang,
+        `<h1>${word(lang, decision === "approve" ? "Onaylad\u0131n\u0131z" : "Reddettiniz")}</h1><p>${word(lang, "Karar\u0131n\u0131z kaydedildi. Bu sayfay\u0131 kapatabilirsiniz.")}</p>`
       )
     );
   });
@@ -114243,713 +115100,6 @@ function startErrorTracking(dsn, transport) {
   });
 }
 
-// src/mail-texts.ts
-var LANGS3 = ["en", "de", "fr", "es"];
-var TURKISH_ONLY = /* @__PURE__ */ new Set([
-  "auth_invite",
-  "security_alert",
-  "hq_staff_added",
-  "support_assigned",
-  "support_message",
-  "tenant_assigned",
-  "automation_alert",
-  // What HQ writes to a firm is Turkish.
-  "firm_message"
-]);
-var MAIL_TEXTS = {
-  "Motivera hesab\u0131n\u0131z\u0131 do\u011Frulay\u0131n": [
-    "Verify your Motivera account",
-    "Best\xE4tigen Sie Ihr Motivera-Konto",
-    "Confirmez votre compte Motivera",
-    "Verifique su cuenta de Motivera"
-  ],
-  "E-posta adresinizi do\u011Frulay\u0131n": [
-    "Verify your e-mail address",
-    "Best\xE4tigen Sie Ihre E-Mail-Adresse",
-    "Confirmez votre adresse e-mail",
-    "Verifique su direcci\xF3n de correo"
-  ],
-  "Motivera hesab\u0131n\u0131z\u0131 a\xE7mak i\xE7in e-posta adresinizi do\u011Frulay\u0131n. Do\u011Frulad\u0131ktan sonra firman\u0131z\u0131n paneline giri\u015F yapabilirsiniz.": [
-    "Verify your e-mail address to open your Motivera account. Once verified, you can sign in to your company's panel.",
-    "Best\xE4tigen Sie Ihre E-Mail-Adresse, um Ihr Motivera-Konto zu er\xF6ffnen. Danach k\xF6nnen Sie sich im Portal Ihrer Firma anmelden.",
-    "Confirmez votre adresse e-mail pour ouvrir votre compte Motivera. Vous pourrez ensuite vous connecter \xE0 l'espace de votre entreprise.",
-    "Verifique su correo para abrir su cuenta de Motivera. Despu\xE9s podr\xE1 iniciar sesi\xF3n en el panel de su empresa."
-  ],
-  "E-postam\u0131 do\u011Frula": [
-    "Verify my e-mail",
-    "E-Mail best\xE4tigen",
-    "Confirmer mon e-mail",
-    "Verificar mi correo"
-  ],
-  "Bu iste\u011Fi siz yapmad\u0131ysan\u0131z bu e-postay\u0131 yok sayabilirsiniz. Ba\u011Flant\u0131 tek kullan\u0131ml\u0131kt\u0131r ve 1 saat ge\xE7erlidir.": [
-    "If you did not ask for this, you can ignore this e-mail. The link works once and is valid for 1 hour.",
-    "Wenn Sie das nicht angefordert haben, k\xF6nnen Sie diese E-Mail ignorieren. Der Link ist einmalig und 1 Stunde g\xFCltig.",
-    "Si vous n'\xEAtes pas \xE0 l'origine de cette demande, ignorez cet e-mail. Le lien est \xE0 usage unique et valable 1 heure.",
-    "Si no lo ha solicitado, puede ignorar este correo. El enlace sirve una sola vez y caduca en 1 hora."
-  ],
-  "E-postam\u0131 do\u011Frula: {{actionUrl}}": [
-    "Verify my e-mail: {{actionUrl}}",
-    "E-Mail best\xE4tigen: {{actionUrl}}",
-    "Confirmer mon e-mail : {{actionUrl}}",
-    "Verificar mi correo: {{actionUrl}}"
-  ],
-  "Daveti kabul et": [
-    "Accept the invitation",
-    "Einladung annehmen",
-    "Accepter l'invitation",
-    "Aceptar la invitaci\xF3n"
-  ],
-  "Motivera \u015Fifre s\u0131f\u0131rlama": [
-    "Motivera password reset",
-    "Motivera-Passwort zur\xFCcksetzen",
-    "R\xE9initialisation du mot de passe Motivera",
-    "Restablecer la contrase\xF1a de Motivera"
-  ],
-  "\u015Eifrenizi s\u0131f\u0131rlay\u0131n": [
-    "Reset your password",
-    "Setzen Sie Ihr Passwort zur\xFCck",
-    "R\xE9initialisez votre mot de passe",
-    "Restablezca su contrase\xF1a"
-  ],
-  "Motivera hesab\u0131n\u0131z i\xE7in \u015Fifre s\u0131f\u0131rlama iste\u011Fi ald\u0131k. Yeni \u015Fifrenizi belirlemek i\xE7in a\u015Fa\u011F\u0131daki ba\u011Flant\u0131y\u0131 kullan\u0131n.": [
-    "We received a request to reset the password of your Motivera account. Use the link below to set a new password.",
-    "F\xFCr Ihr Motivera-Konto wurde das Zur\xFCcksetzen des Passworts angefordert. Legen Sie \xFCber den folgenden Link ein neues fest.",
-    "Nous avons re\xE7u une demande de r\xE9initialisation du mot de passe de votre compte Motivera. Utilisez le lien ci-dessous pour en d\xE9finir un nouveau.",
-    "Hemos recibido una solicitud para restablecer la contrase\xF1a de su cuenta de Motivera. Use el enlace para definir una nueva."
-  ],
-  "Yeni \u015Fifre belirle": [
-    "Set a new password",
-    "Neues Passwort festlegen",
-    "D\xE9finir un nouveau mot de passe",
-    "Definir nueva contrase\xF1a"
-  ],
-  "Yeni \u015Fifre belirle: {{actionUrl}}": [
-    "Set a new password: {{actionUrl}}",
-    "Neues Passwort festlegen: {{actionUrl}}",
-    "D\xE9finir un nouveau mot de passe : {{actionUrl}}",
-    "Definir nueva contrase\xF1a: {{actionUrl}}"
-  ],
-  "Yeni e-posta adresinizi do\u011Frulay\u0131n": [
-    "Verify your new e-mail address",
-    "Best\xE4tigen Sie Ihre neue E-Mail-Adresse",
-    "Confirmez votre nouvelle adresse e-mail",
-    "Verifique su nueva direcci\xF3n de correo"
-  ],
-  "Motivera hesab\u0131n\u0131z\u0131n e-posta adresini {{newEmail}} olarak de\u011Fi\u015Ftirmek istediniz. De\u011Fi\u015Fikli\u011Fi tamamlamak i\xE7in do\u011Frulay\u0131n.": [
-    "You asked to change the e-mail address of your Motivera account to {{newEmail}}. Verify it to complete the change.",
-    "Sie m\xF6chten die E-Mail-Adresse Ihres Motivera-Kontos in {{newEmail}} \xE4ndern. Best\xE4tigen Sie, um die \xC4nderung abzuschlie\xDFen.",
-    "Vous avez demand\xE9 \xE0 remplacer l'adresse de votre compte Motivera par {{newEmail}}. Confirmez pour terminer.",
-    "Ha pedido cambiar el correo de su cuenta de Motivera a {{newEmail}}. Verif\xEDquelo para completar el cambio."
-  ],
-  "De\u011Fi\u015Fikli\u011Fi onayla": [
-    "Confirm the change",
-    "\xC4nderung best\xE4tigen",
-    "Confirmer la modification",
-    "Confirmar el cambio"
-  ],
-  "De\u011Fi\u015Fikli\u011Fi onayla: {{actionUrl}}": [
-    "Confirm the change: {{actionUrl}}",
-    "\xC4nderung best\xE4tigen: {{actionUrl}}",
-    "Confirmer la modification : {{actionUrl}}",
-    "Confirmar el cambio: {{actionUrl}}"
-  ],
-  "Motivera \u015Fifreniz de\u011Fi\u015Ftirildi": [
-    "Your Motivera password was changed",
-    "Ihr Motivera-Passwort wurde ge\xE4ndert",
-    "Votre mot de passe Motivera a \xE9t\xE9 modifi\xE9",
-    "Se cambi\xF3 su contrase\xF1a de Motivera"
-  ],
-  "\u015Eifreniz de\u011Fi\u015Ftirildi": [
-    "Your password was changed",
-    "Ihr Passwort wurde ge\xE4ndert",
-    "Votre mot de passe a \xE9t\xE9 modifi\xE9",
-    "Se cambi\xF3 su contrase\xF1a"
-  ],
-  "{{email}} hesab\u0131n\u0131z\u0131n \u015Fifresi az \xF6nce de\u011Fi\u015Ftirildi.": [
-    "The password of your account {{email}} has just been changed.",
-    "Das Passwort Ihres Kontos {{email}} wurde gerade ge\xE4ndert.",
-    "Le mot de passe de votre compte {{email}} vient d'\xEAtre modifi\xE9.",
-    "Acaba de cambiarse la contrase\xF1a de su cuenta {{email}}."
-  ],
-  "Bu de\u011Fi\u015Fikli\u011Fi siz yapmad\u0131ysan\u0131z hemen \u015Fifre s\u0131f\u0131rlama yap\u0131n ve destek@motivera.app adresine yaz\u0131n.": [
-    "If you did not make this change, reset your password now and write to destek@motivera.app.",
-    "Falls Sie das nicht waren, setzen Sie Ihr Passwort sofort zur\xFCck und schreiben Sie an destek@motivera.app.",
-    "Si vous n'\xEAtes pas \xE0 l'origine de ce changement, r\xE9initialisez votre mot de passe et \xE9crivez \xE0 destek@motivera.app.",
-    "Si no ha sido usted, restablezca su contrase\xF1a de inmediato y escriba a destek@motivera.app."
-  ],
-  "Motivera hesab\u0131n\u0131zda hatal\u0131 giri\u015F denemeleri": [
-    "Failed sign-in attempts on your Motivera account",
-    "Fehlgeschlagene Anmeldeversuche bei Ihrem Motivera-Konto",
-    "Tentatives de connexion \xE9chou\xE9es sur votre compte Motivera",
-    "Intentos fallidos de acceso en su cuenta de Motivera"
-  ],
-  "Giri\u015Finiz ge\xE7ici olarak kilitlendi": [
-    "Your sign-in is temporarily locked",
-    "Ihre Anmeldung ist vor\xFCbergehend gesperrt",
-    "Votre connexion est temporairement bloqu\xE9e",
-    "Su acceso est\xE1 bloqueado temporalmente"
-  ],
-  "Hesab\u0131n\u0131za art arda hatal\u0131 \u015Fifreyle giri\u015F denendi. G\xFCvenli\u011Finiz i\xE7in giri\u015Fi {{lockedUntil}} saatine kadar durdurduk.": [
-    "Several sign-in attempts were made on your account with a wrong password. For your safety we have paused sign-in until {{lockedUntil}}.",
-    "Bei Ihrem Konto wurde mehrfach ein falsches Passwort eingegeben. Zu Ihrer Sicherheit ist die Anmeldung bis {{lockedUntil}} gesperrt.",
-    "Plusieurs tentatives avec un mot de passe erron\xE9 ont eu lieu sur votre compte. Par s\xE9curit\xE9, la connexion est suspendue jusqu'\xE0 {{lockedUntil}}.",
-    "Se intent\xF3 acceder varias veces a su cuenta con una contrase\xF1a err\xF3nea. Por seguridad, el acceso queda pausado hasta {{lockedUntil}}."
-  ],
-  "Denemeleri siz yapmad\u0131ysan\u0131z \u015Fifrenizi de\u011Fi\u015Ftirmenizi \xF6neririz.": [
-    "If you did not make these attempts, we recommend changing your password.",
-    "Wenn diese Versuche nicht von Ihnen stammen, empfehlen wir, das Passwort zu \xE4ndern.",
-    "Si ces tentatives ne viennent pas de vous, nous vous conseillons de changer de mot de passe.",
-    "Si no ha sido usted, le recomendamos cambiar la contrase\xF1a."
-  ],
-  "\u015Eifremi s\u0131f\u0131rla": [
-    "Reset my password",
-    "Passwort zur\xFCcksetzen",
-    "R\xE9initialiser mon mot de passe",
-    "Restablecer mi contrase\xF1a"
-  ],
-  "Bu e-posta bir g\xFCvenlik bildirimidir; yan\u0131tlaman\u0131z gerekmez.": [
-    "This is a security notice; you do not need to reply.",
-    "Dies ist ein Sicherheitshinweis; Sie m\xFCssen nicht antworten.",
-    "Ceci est une notification de s\xE9curit\xE9 ; aucune r\xE9ponse n'est n\xE9cessaire.",
-    "Este es un aviso de seguridad; no necesita responder."
-  ],
-  "Denemeleri siz yapmad\u0131ysan\u0131z \u015Fifrenizi de\u011Fi\u015Ftirmenizi \xF6neririz: {{resetUrl}}": [
-    "If you did not make these attempts, we recommend changing your password: {{resetUrl}}",
-    "Wenn diese Versuche nicht von Ihnen stammen, \xE4ndern Sie Ihr Passwort: {{resetUrl}}",
-    "Si ces tentatives ne viennent pas de vous, changez de mot de passe : {{resetUrl}}",
-    "Si no ha sido usted, cambie la contrase\xF1a: {{resetUrl}}"
-  ],
-  "{{tenantName}} personel hesab\u0131n\u0131z a\xE7\u0131ld\u0131": [
-    "Your {{tenantName}} employee account is open",
-    "Ihr Mitarbeiterkonto bei {{tenantName}} ist er\xF6ffnet",
-    "Votre compte salari\xE9 {{tenantName}} est ouvert",
-    "Su cuenta de empleado de {{tenantName}} est\xE1 abierta"
-  ],
-  "Personel hesab\u0131n\u0131z a\xE7\u0131ld\u0131": [
-    "Your employee account is open",
-    "Ihr Mitarbeiterkonto ist er\xF6ffnet",
-    "Votre compte salari\xE9 est ouvert",
-    "Su cuenta de empleado est\xE1 abierta"
-  ],
-  "{{tenantName}} firmas\u0131nda personel hesab\u0131n\u0131z a\xE7\u0131ld\u0131. Ge\xE7ici kodunuz 7 g\xFCn ge\xE7erlidir:": [
-    "Your employee account at {{tenantName}} is open. Your temporary code is valid for 7 days:",
-    "Ihr Mitarbeiterkonto bei {{tenantName}} ist er\xF6ffnet. Ihr vorl\xE4ufiger Code ist 7 Tage g\xFCltig:",
-    "Votre compte salari\xE9 chez {{tenantName}} est ouvert. Votre code provisoire est valable 7 jours :",
-    "Su cuenta de empleado en {{tenantName}} est\xE1 abierta. Su c\xF3digo temporal vale 7 d\xEDas:"
-  ],
-  "Motivera mobil uygulamas\u0131nda telefon numaran\u0131zla ya da a\u015Fa\u011F\u0131daki sayfada e-posta adresinizle, \u015Fifre yerine bu kodu yazarak girin. \u0130lk giri\u015Fte yeni \u015Fifre belirlemeniz istenecek.": [
-    "Sign in to the Motivera mobile app with your phone number, or on the page below with your e-mail address, typing this code instead of a password. You will be asked to set a new password at first sign-in.",
-    "Melden Sie sich in der Motivera-App mit Ihrer Telefonnummer oder auf der folgenden Seite mit Ihrer E-Mail-Adresse an und geben Sie statt des Passworts diesen Code ein. Bei der ersten Anmeldung legen Sie ein neues Passwort fest.",
-    "Connectez-vous \xE0 l'application Motivera avec votre num\xE9ro de t\xE9l\xE9phone, ou sur la page ci-dessous avec votre e-mail, en saisissant ce code \xE0 la place du mot de passe. Un nouveau mot de passe vous sera demand\xE9 \xE0 la premi\xE8re connexion.",
-    "Entre en la app de Motivera con su tel\xE9fono, o en la p\xE1gina de abajo con su correo, escribiendo este c\xF3digo en lugar de la contrase\xF1a. En el primer acceso deber\xE1 definir una nueva."
-  ],
-  "Giri\u015F sayfas\u0131n\u0131 a\xE7": [
-    "Open the sign-in page",
-    "Anmeldeseite \xF6ffnen",
-    "Ouvrir la page de connexion",
-    "Abrir la p\xE1gina de acceso"
-  ],
-  "Kodu kimseyle payla\u015Fmay\u0131n. Motivera ve firman\u0131z kodu hi\xE7bir zaman sizden istemez.": [
-    "Do not share the code with anyone. Motivera and your company will never ask you for it.",
-    "Geben Sie den Code an niemanden weiter. Motivera und Ihre Firma fragen nie danach.",
-    "Ne communiquez ce code \xE0 personne. Ni Motivera ni votre entreprise ne vous le demanderont.",
-    "No comparta el c\xF3digo con nadie. Motivera y su empresa nunca se lo pedir\xE1n."
-  ],
-  "{{tenantName}} firmas\u0131nda personel hesab\u0131n\u0131z a\xE7\u0131ld\u0131. Ge\xE7ici kodunuz: {{code}} (7 g\xFCn ge\xE7erli).": [
-    "Your employee account at {{tenantName}} is open. Your temporary code: {{code}} (valid for 7 days).",
-    "Ihr Mitarbeiterkonto bei {{tenantName}} ist er\xF6ffnet. Ihr vorl\xE4ufiger Code: {{code}} (7 Tage g\xFCltig).",
-    "Votre compte salari\xE9 chez {{tenantName}} est ouvert. Code provisoire : {{code}} (valable 7 jours).",
-    "Su cuenta de empleado en {{tenantName}} est\xE1 abierta. C\xF3digo temporal: {{code}} (v\xE1lido 7 d\xEDas)."
-  ],
-  "Motivera mobil uygulamas\u0131nda telefon numaran\u0131zla ya da {{loginUrl}} adresinde e-posta adresinizle, \u015Fifre yerine bu kodu yazarak girin. \u0130lk giri\u015Fte yeni \u015Fifre belirlemeniz istenecek.": [
-    "Sign in to the Motivera mobile app with your phone number, or at {{loginUrl}} with your e-mail address, typing this code instead of a password. You will be asked to set a new password at first sign-in.",
-    "Melden Sie sich in der Motivera-App mit Ihrer Telefonnummer oder unter {{loginUrl}} mit Ihrer E-Mail-Adresse an, mit diesem Code statt Passwort. Bei der ersten Anmeldung legen Sie ein neues Passwort fest.",
-    "Connectez-vous \xE0 l'application Motivera avec votre t\xE9l\xE9phone, ou sur {{loginUrl}} avec votre e-mail, en saisissant ce code \xE0 la place du mot de passe. Un nouveau mot de passe sera demand\xE9 \xE0 la premi\xE8re connexion.",
-    "Entre en la app de Motivera con su tel\xE9fono, o en {{loginUrl}} con su correo, con este c\xF3digo en lugar de la contrase\xF1a. En el primer acceso deber\xE1 definir una nueva."
-  ],
-  "{{tenantName}} firmas\u0131na eklendiniz": [
-    "You were added to {{tenantName}}",
-    "Sie wurden zu {{tenantName}} hinzugef\xFCgt",
-    "Vous avez \xE9t\xE9 ajout\xE9 \xE0 {{tenantName}}",
-    "Se le ha a\xF1adido a {{tenantName}}"
-  ],
-  "{{tenantName}}, mevcut Motivera hesab\u0131n\u0131za bir personel kart\u0131 ba\u011Flad\u0131. Mevcut \u015Fifrenizle giri\u015F yapabilirsiniz.": [
-    "{{tenantName}} linked an employee record to your existing Motivera account. You can sign in with your current password.",
-    "{{tenantName}} hat Ihrem bestehenden Motivera-Konto eine Personalakte zugeordnet. Melden Sie sich mit Ihrem bisherigen Passwort an.",
-    "{{tenantName}} a li\xE9 une fiche salari\xE9 \xE0 votre compte Motivera existant. Connectez-vous avec votre mot de passe actuel.",
-    "{{tenantName}} ha vinculado una ficha de empleado a su cuenta de Motivera. Entre con su contrase\xF1a actual."
-  ],
-  "Bu firmada \xE7al\u0131\u015Fm\u0131yorsan\u0131z firman\u0131n \u0130K birimine bildirin.": [
-    "If you do not work at this company, tell its HR department.",
-    "Wenn Sie nicht f\xFCr diese Firma arbeiten, informieren Sie deren Personalabteilung.",
-    "Si vous ne travaillez pas dans cette entreprise, pr\xE9venez son service RH.",
-    "Si no trabaja en esta empresa, avise a su departamento de RR. HH."
-  ],
-  "{{tenantName}}, mevcut Motivera hesab\u0131n\u0131za bir personel kart\u0131 ba\u011Flad\u0131. Mevcut \u015Fifrenizle giri\u015F yapabilirsiniz: {{loginUrl}}": [
-    "{{tenantName}} linked an employee record to your existing Motivera account. You can sign in with your current password: {{loginUrl}}",
-    "{{tenantName}} hat Ihrem Motivera-Konto eine Personalakte zugeordnet. Anmeldung mit Ihrem bisherigen Passwort: {{loginUrl}}",
-    "{{tenantName}} a li\xE9 une fiche salari\xE9 \xE0 votre compte Motivera. Connectez-vous avec votre mot de passe actuel : {{loginUrl}}",
-    "{{tenantName}} ha vinculado una ficha de empleado a su cuenta. Entre con su contrase\xF1a actual: {{loginUrl}}"
-  ],
-  "{{companyName}} i\xE7in Motivera davetiniz": [
-    "Your Motivera invitation for {{companyName}}",
-    "Ihre Motivera-Einladung f\xFCr {{companyName}}",
-    "Votre invitation Motivera pour {{companyName}}",
-    "Su invitaci\xF3n a Motivera para {{companyName}}"
-  ],
-  "{{companyName}} Motivera'ya davet edildi": [
-    "{{companyName}} was invited to Motivera",
-    "{{companyName}} wurde zu Motivera eingeladen",
-    "{{companyName}} est invit\xE9e sur Motivera",
-    "{{companyName}} ha sido invitada a Motivera"
-  ],
-  "Merhaba {{ownerName}}, {{companyName}} i\xE7in bir Motivera hesab\u0131 haz\u0131rlad\u0131k. Daveti kabul edip \u015Fifrenizi belirledi\u011Finizde firman\u0131z\u0131n paneli a\xE7\u0131l\u0131r.": [
-    "Hello {{ownerName}}, we prepared a Motivera account for {{companyName}}. Your company's panel opens once you accept the invitation and set your password.",
-    "Hallo {{ownerName}}, wir haben ein Motivera-Konto f\xFCr {{companyName}} vorbereitet. Das Portal \xF6ffnet sich, sobald Sie die Einladung annehmen und Ihr Passwort festlegen.",
-    "Bonjour {{ownerName}}, nous avons pr\xE9par\xE9 un compte Motivera pour {{companyName}}. L'espace de votre entreprise s'ouvre d\xE8s que vous acceptez l'invitation et d\xE9finissez votre mot de passe.",
-    "Hola, {{ownerName}}: hemos preparado una cuenta de Motivera para {{companyName}}. El panel se abre al aceptar la invitaci\xF3n y definir su contrase\xF1a."
-  ],
-  "14 g\xFCnl\xFCk \xFCcretsiz deneme o an ba\u015Flar. Kredi kart\u0131 istenmez.": [
-    "The 14-day free trial starts then. No credit card is needed.",
-    "Dann beginnt die 14-t\xE4gige kostenlose Testphase. Eine Kreditkarte ist nicht n\xF6tig.",
-    "L'essai gratuit de 14 jours commence alors. Aucune carte bancaire n'est demand\xE9e.",
-    "Entonces empieza la prueba gratuita de 14 d\xEDas. No se pide tarjeta."
-  ],
-  "Ba\u011Flant\u0131 7 g\xFCn ge\xE7erlidir ve size \xF6zeldir, ba\u015Fkas\u0131yla payla\u015Fmay\u0131n. Bu daveti beklemiyorsan\u0131z e-postay\u0131 yok sayabilirsiniz; hesap a\xE7\u0131lmaz. Ad\u0131n\u0131z\u0131n ve e-posta adresinizin nas\u0131l i\u015Flendi\u011Fi": [
-    "The link is valid for 7 days and is yours alone; do not share it. If you were not expecting this invitation, you can ignore the e-mail; no account is opened. How your name and e-mail address are processed is written in the",
-    "Der Link ist 7 Tage g\xFCltig und nur f\xFCr Sie; geben Sie ihn nicht weiter. Wenn Sie diese Einladung nicht erwartet haben, ignorieren Sie die E-Mail; es wird kein Konto er\xF6ffnet. Wie Ihr Name und Ihre E-Mail-Adresse verarbeitet werden, steht in der",
-    "Le lien est valable 7 jours et vous est personnel ; ne le partagez pas. Si vous n'attendiez pas cette invitation, ignorez cet e-mail ; aucun compte n'est ouvert. Le traitement de votre nom et de votre e-mail est d\xE9crit dans la",
-    "El enlace vale 7 d\xEDas y es personal; no lo comparta. Si no esperaba esta invitaci\xF3n, ignore el correo; no se abre ninguna cuenta. El tratamiento de su nombre y correo se explica en el"
-  ],
-  "KVKK Ayd\u0131nlatma Metni": [
-    "KVKK Privacy Notice",
-    "KVKK-Datenschutzhinweis",
-    "Notice d'information KVKK",
-    "Aviso de privacidad KVKK"
-  ],
-  "'nde yaz\u0131l\u0131d\u0131r.": [".", ".", ".", "."],
-  "Daveti kabul et: {{inviteUrl}}": [
-    "Accept the invitation: {{inviteUrl}}",
-    "Einladung annehmen: {{inviteUrl}}",
-    "Accepter l'invitation : {{inviteUrl}}",
-    "Aceptar la invitaci\xF3n: {{inviteUrl}}"
-  ],
-  "Ba\u011Flant\u0131 7 g\xFCn ge\xE7erlidir ve size \xF6zeldir, ba\u015Fkas\u0131yla payla\u015Fmay\u0131n. Bu daveti beklemiyorsan\u0131z e-postay\u0131 yok sayabilirsiniz; hesap a\xE7\u0131lmaz.": [
-    "The link is valid for 7 days and is yours alone; do not share it. If you were not expecting this invitation, you can ignore the e-mail; no account is opened.",
-    "Der Link ist 7 Tage g\xFCltig und nur f\xFCr Sie; geben Sie ihn nicht weiter. Wenn Sie diese Einladung nicht erwartet haben, ignorieren Sie die E-Mail; es wird kein Konto er\xF6ffnet.",
-    "Le lien est valable 7 jours et vous est personnel ; ne le partagez pas. Si vous n'attendiez pas cette invitation, ignorez cet e-mail ; aucun compte n'est ouvert.",
-    "El enlace vale 7 d\xEDas y es personal; no lo comparta. Si no esperaba esta invitaci\xF3n, ignore el correo; no se abre ninguna cuenta."
-  ],
-  "Ad\u0131n\u0131z\u0131n ve e-posta adresinizin nas\u0131l i\u015Flendi\u011Fi: https://motivera.app/kvkk-aydinlatma": [
-    "How your name and e-mail address are processed: https://motivera.app/kvkk-aydinlatma",
-    "So werden Ihr Name und Ihre E-Mail-Adresse verarbeitet: https://motivera.app/kvkk-aydinlatma",
-    "Traitement de votre nom et de votre e-mail : https://motivera.app/kvkk-aydinlatma",
-    "Tratamiento de su nombre y correo: https://motivera.app/kvkk-aydinlatma"
-  ],
-  "{{tenantName}}: deneme s\xFCrenizin bitmesine {{daysLeft}} g\xFCn kald\u0131": [
-    "{{tenantName}}: {{daysLeft}} day(s) left in your trial",
-    "{{tenantName}}: Ihre Testphase endet in {{daysLeft}} Tag(en)",
-    "{{tenantName}} : plus que {{daysLeft}} jour(s) d'essai",
-    "{{tenantName}}: quedan {{daysLeft}} d\xEDa(s) de prueba"
-  ],
-  "Deneme s\xFCrenizin bitmesine {{daysLeft}} g\xFCn kald\u0131": [
-    "{{daysLeft}} day(s) left in your trial",
-    "Ihre Testphase endet in {{daysLeft}} Tag(en)",
-    "Plus que {{daysLeft}} jour(s) d'essai",
-    "Quedan {{daysLeft}} d\xEDa(s) de prueba"
-  ],
-  "{{tenantName}} i\xE7in Motivera denemesi {{endDate}} tarihinde bitiyor. Bu tarihten sonra ekibiniz panele ve mobil uygulamaya giri\u015F yapamaz.": [
-    "The Motivera trial for {{tenantName}} ends on {{endDate}}. After that your team cannot sign in to the panel or the mobile app.",
-    "Die Motivera-Testphase f\xFCr {{tenantName}} endet am {{endDate}}. Danach kann sich Ihr Team weder im Portal noch in der App anmelden.",
-    "L'essai Motivera de {{tenantName}} se termine le {{endDate}}. Ensuite, votre \xE9quipe ne pourra plus se connecter \xE0 l'espace web ni \xE0 l'application.",
-    "La prueba de Motivera de {{tenantName}} termina el {{endDate}}. Despu\xE9s su equipo no podr\xE1 entrar en el panel ni en la app."
-  ],
-  "Kesintisiz devam etmek i\xE7in paketinizi se\xE7ip aboneli\u011Finizi ba\u015Flat\u0131n. Verileriniz oldu\u011Fu gibi kal\u0131r.": [
-    "To continue without a break, choose your plan and start your subscription. Your data stays as it is.",
-    "Um ohne Unterbrechung weiterzumachen, w\xE4hlen Sie Ihren Tarif und starten Sie das Abonnement. Ihre Daten bleiben erhalten.",
-    "Pour continuer sans interruption, choisissez votre offre et d\xE9marrez l'abonnement. Vos donn\xE9es sont conserv\xE9es.",
-    "Para seguir sin interrupci\xF3n, elija su plan y active la suscripci\xF3n. Sus datos se conservan."
-  ],
-  "Aboneli\u011Fi ba\u015Flat": [
-    "Start the subscription",
-    "Abonnement starten",
-    "D\xE9marrer l'abonnement",
-    "Activar la suscripci\xF3n"
-  ],
-  "Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z.": [
-    "You received this e-mail because you own the company.",
-    "Sie erhalten diese E-Mail als Inhaberin oder Inhaber der Firma.",
-    "Vous recevez cet e-mail en tant que propri\xE9taire de l'entreprise.",
-    "Recibe este correo por ser titular de la empresa."
-  ],
-  "Kesintisiz devam etmek i\xE7in paketinizi se\xE7ip aboneli\u011Finizi ba\u015Flat\u0131n: {{billingUrl}}": [
-    "To continue without a break, choose your plan and start your subscription: {{billingUrl}}",
-    "Um ohne Unterbrechung weiterzumachen, w\xE4hlen Sie Ihren Tarif und starten Sie das Abonnement: {{billingUrl}}",
-    "Pour continuer sans interruption, choisissez votre offre et abonnez-vous : {{billingUrl}}",
-    "Para seguir sin interrupci\xF3n, elija su plan y suscr\xEDbase: {{billingUrl}}"
-  ],
-  "{{tenantName}}: abonelik d\xF6neminizin bitmesine {{daysLeft}} g\xFCn kald\u0131": [
-    "{{tenantName}}: {{daysLeft}} day(s) left in your subscription period",
-    "{{tenantName}}: Ihr Abrechnungszeitraum endet in {{daysLeft}} Tag(en)",
-    "{{tenantName}} : plus que {{daysLeft}} jour(s) sur votre p\xE9riode d'abonnement",
-    "{{tenantName}}: quedan {{daysLeft}} d\xEDa(s) de su periodo de suscripci\xF3n"
-  ],
-  "Abonelik d\xF6neminizin bitmesine {{daysLeft}} g\xFCn kald\u0131": [
-    "{{daysLeft}} day(s) left in your subscription period",
-    "Ihr Abrechnungszeitraum endet in {{daysLeft}} Tag(en)",
-    "Plus que {{daysLeft}} jour(s) sur votre p\xE9riode d'abonnement",
-    "Quedan {{daysLeft}} d\xEDa(s) de su periodo de suscripci\xF3n"
-  ],
-  "{{tenantName}} i\xE7in \xF6denmi\u015F Motivera d\xF6nemi {{endDate}} tarihinde bitiyor.": [
-    "The paid Motivera period for {{tenantName}} ends on {{endDate}}.",
-    "Der bezahlte Motivera-Zeitraum f\xFCr {{tenantName}} endet am {{endDate}}.",
-    "La p\xE9riode Motivera pay\xE9e de {{tenantName}} se termine le {{endDate}}.",
-    "El periodo pagado de Motivera de {{tenantName}} termina el {{endDate}}."
-  ],
-  "Yeni d\xF6nemin \xFCcretini havaleyle g\xF6nderdiyseniz bir \u015Fey yapman\u0131z gerekmez; \xF6demeniz hesab\u0131n\u0131za i\u015Flenince d\xF6nem uzar. Dilerseniz kartla \xF6demeye de ge\xE7ebilirsiniz.": [
-    "If you have sent the fee for the new period by bank transfer, you need do nothing; the period extends once the payment is recorded. You can also switch to card payment.",
-    "Wenn Sie den Betrag f\xFCr den neuen Zeitraum \xFCberwiesen haben, m\xFCssen Sie nichts tun; nach der Verbuchung verl\xE4ngert er sich. Sie k\xF6nnen auch auf Kartenzahlung umstellen.",
-    "Si vous avez vir\xE9 le montant de la nouvelle p\xE9riode, vous n'avez rien \xE0 faire ; elle sera prolong\xE9e \xE0 l'enregistrement du paiement. Vous pouvez aussi passer au paiement par carte.",
-    "Si ya ha enviado la transferencia del nuevo periodo, no tiene que hacer nada; se ampliar\xE1 al registrar el pago. Tambi\xE9n puede pasar al pago con tarjeta."
-  ],
-  "Aboneli\u011Fi a\xE7": [
-    "Open the subscription",
-    "Abonnement \xF6ffnen",
-    "Ouvrir l'abonnement",
-    "Abrir la suscripci\xF3n"
-  ],
-  "Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z. Sorunuz varsa hello@motivera.app adresine yaz\u0131n.": [
-    "You received this e-mail because you own the company. If you have questions, write to hello@motivera.app.",
-    "Sie erhalten diese E-Mail als Inhaberin oder Inhaber der Firma. Fragen an hello@motivera.app.",
-    "Vous recevez cet e-mail en tant que propri\xE9taire de l'entreprise. Une question : hello@motivera.app.",
-    "Recibe este correo por ser titular de la empresa. Para dudas, escriba a hello@motivera.app."
-  ],
-  "Aboneli\u011Fi a\xE7: {{billingUrl}}": [
-    "Open the subscription: {{billingUrl}}",
-    "Abonnement \xF6ffnen: {{billingUrl}}",
-    "Ouvrir l'abonnement : {{billingUrl}}",
-    "Abrir la suscripci\xF3n: {{billingUrl}}"
-  ],
-  "{{tenantName}}: abonelik \xF6demeniz bekleniyor": [
-    "{{tenantName}}: your subscription payment is due",
-    "{{tenantName}}: Ihre Abonnementzahlung steht aus",
-    "{{tenantName}} : le paiement de votre abonnement est attendu",
-    "{{tenantName}}: pago de la suscripci\xF3n pendiente"
-  ],
-  "Abonelik \xF6demeniz bekleniyor": [
-    "Your subscription payment is due",
-    "Ihre Abonnementzahlung steht aus",
-    "Le paiement de votre abonnement est attendu",
-    "Pago de la suscripci\xF3n pendiente"
-  ],
-  "{{tenantName}} i\xE7in \xF6denmi\u015F Motivera d\xF6nemi bitti. Ekibiniz {{lockDate}} tarihine kadar \xE7al\u0131\u015Fmaya devam edebilir.": [
-    "The paid Motivera period for {{tenantName}} has ended. Your team can keep working until {{lockDate}}.",
-    "Der bezahlte Motivera-Zeitraum f\xFCr {{tenantName}} ist abgelaufen. Ihr Team kann bis {{lockDate}} weiterarbeiten.",
-    "La p\xE9riode Motivera pay\xE9e de {{tenantName}} est termin\xE9e. Votre \xE9quipe peut continuer jusqu'au {{lockDate}}.",
-    "El periodo pagado de Motivera de {{tenantName}} ha terminado. Su equipo puede seguir hasta el {{lockDate}}."
-  ],
-  "Bu tarihe kadar \xF6deme i\u015Flenmezse hesap kilitlenir ve ekibiniz giri\u015F yapamaz. Verileriniz silinmez.": [
-    "If no payment is recorded by then, the account is locked and your team cannot sign in. Your data is not deleted.",
-    "Wird bis dahin keine Zahlung verbucht, wird das Konto gesperrt und Ihr Team kann sich nicht anmelden. Ihre Daten werden nicht gel\xF6scht.",
-    "Sans paiement enregistr\xE9 d'ici l\xE0, le compte est verrouill\xE9 et votre \xE9quipe ne peut plus se connecter. Vos donn\xE9es ne sont pas supprim\xE9es.",
-    "Si para entonces no se registra el pago, la cuenta se bloquea y su equipo no podr\xE1 entrar. Sus datos no se borran."
-  ],
-  "{{tenantName}}: Motivera hesab\u0131n\u0131z kilitli": [
-    "{{tenantName}}: your Motivera account is locked",
-    "{{tenantName}}: Ihr Motivera-Konto ist gesperrt",
-    "{{tenantName}} : votre compte Motivera est verrouill\xE9",
-    "{{tenantName}}: su cuenta de Motivera est\xE1 bloqueada"
-  ],
-  "Motivera hesab\u0131n\u0131z kilitli": [
-    "Your Motivera account is locked",
-    "Ihr Motivera-Konto ist gesperrt",
-    "Votre compte Motivera est verrouill\xE9",
-    "Su cuenta de Motivera est\xE1 bloqueada"
-  ],
-  "{{tenantName}} hesab\u0131 kilitli; ekibiniz panele ve mobil uygulamaya giri\u015F yapam\u0131yor. Firma sahibi olarak giri\u015F yap\u0131p aboneli\u011Fi ba\u015Flatabilir veya verilerinizi d\u0131\u015Fa aktarabilirsiniz.": [
-    "The {{tenantName}} account is locked; your team cannot sign in to the panel or the mobile app. As the owner you can sign in to start the subscription or export your data.",
-    "Das Konto {{tenantName}} ist gesperrt; Ihr Team kann sich weder im Portal noch in der App anmelden. Als Inhaberin oder Inhaber k\xF6nnen Sie sich anmelden, um das Abonnement zu starten oder Ihre Daten zu exportieren.",
-    "Le compte {{tenantName}} est verrouill\xE9 ; votre \xE9quipe ne peut plus se connecter \xE0 l'espace web ni \xE0 l'application. En tant que propri\xE9taire, vous pouvez vous connecter pour vous abonner ou exporter vos donn\xE9es.",
-    "La cuenta {{tenantName}} est\xE1 bloqueada; su equipo no puede entrar en el panel ni en la app. Como titular puede entrar para suscribirse o exportar sus datos."
-  ],
-  "Hesap {{queueDate}} tarihine kadar a\xE7\u0131lmazsa verileriniz anonimle\u015Ftirme s\u0131ras\u0131na al\u0131n\u0131r.": [
-    "If the account is not reopened by {{queueDate}}, your data is queued for anonymisation.",
-    "Wird das Konto nicht bis {{queueDate}} wieder freigeschaltet, werden Ihre Daten zur Anonymisierung vorgemerkt.",
-    "Si le compte n'est pas rouvert avant le {{queueDate}}, vos donn\xE9es seront plac\xE9es en file d'anonymisation.",
-    "Si la cuenta no se reabre antes del {{queueDate}}, sus datos pasar\xE1n a la cola de anonimizaci\xF3n."
-  ],
-  "Aboneli\u011Fi ba\u015Flat\u0131n: {{billingUrl}}": [
-    "Start the subscription: {{billingUrl}}",
-    "Abonnement starten: {{billingUrl}}",
-    "D\xE9marrer l'abonnement : {{billingUrl}}",
-    "Activar la suscripci\xF3n: {{billingUrl}}"
-  ],
-  "Onay\u0131n\u0131z bekleniyor: {{flowName}}": [
-    "Your approval is needed: {{flowName}}",
-    "Ihre Genehmigung wird ben\xF6tigt: {{flowName}}",
-    "Votre validation est attendue : {{flowName}}",
-    "Se necesita su aprobaci\xF3n: {{flowName}}"
-  ],
-  "Onay\u0131n\u0131z bekleniyor": [
-    "Your approval is needed",
-    "Ihre Genehmigung wird ben\xF6tigt",
-    "Votre validation est attendue",
-    "Se necesita su aprobaci\xF3n"
-  ],
-  'Merhaba {{recipientName}}, {{subjectName}} i\xE7in "{{flowName}}" karar\u0131n\u0131z\u0131 bekliyor.': [
-    'Hello {{recipientName}}, "{{flowName}}" for {{subjectName}} is waiting for your decision.',
-    "Hallo {{recipientName}}, \u201E{{flowName}}\u201C f\xFCr {{subjectName}} wartet auf Ihre Entscheidung.",
-    "Bonjour {{recipientName}}, \xAB {{flowName}} \xBB pour {{subjectName}} attend votre d\xE9cision.",
-    "Hola, {{recipientName}}: \xAB{{flowName}}\xBB de {{subjectName}} espera su decisi\xF3n."
-  ],
-  A\u00E7: ["Open", "\xD6ffnen", "Ouvrir", "Abrir"],
-  "A\xE7: {{actionUrl}}": [
-    "Open: {{actionUrl}}",
-    "\xD6ffnen: {{actionUrl}}",
-    "Ouvrir : {{actionUrl}}",
-    "Abrir: {{actionUrl}}"
-  ],
-  "Hat\u0131rlatma: {{flowName}} karar\u0131n\u0131z\u0131 bekliyor": [
-    "Reminder: {{flowName}} is waiting for your decision",
-    "Erinnerung: {{flowName}} wartet auf Ihre Entscheidung",
-    "Rappel : {{flowName}} attend votre d\xE9cision",
-    "Recordatorio: {{flowName}} espera su decisi\xF3n"
-  ],
-  "Karar s\xFCresi doluyor": [
-    "The time to decide is running out",
-    "Die Entscheidungsfrist l\xE4uft ab",
-    "Le d\xE9lai de d\xE9cision expire bient\xF4t",
-    "El plazo de decisi\xF3n est\xE1 por vencer"
-  ],
-  'Merhaba {{recipientName}}, {{subjectName}} i\xE7in "{{flowName}}" yan\u0131t s\xFCresi doluyor.': [
-    'Hello {{recipientName}}, the time to answer "{{flowName}}" for {{subjectName}} is running out.',
-    "Hallo {{recipientName}}, die Frist f\xFCr \u201E{{flowName}}\u201C zu {{subjectName}} l\xE4uft ab.",
-    "Bonjour {{recipientName}}, le d\xE9lai de r\xE9ponse \xE0 \xAB {{flowName}} \xBB pour {{subjectName}} expire bient\xF4t.",
-    "Hola, {{recipientName}}: vence el plazo para responder a \xAB{{flowName}}\xBB de {{subjectName}}."
-  ],
-  "Ak\u0131\u015F durdu: {{flowName}}": [
-    "A flow stopped: {{flowName}}",
-    "Ablauf angehalten: {{flowName}}",
-    "Circuit arr\xEAt\xE9 : {{flowName}}",
-    "Flujo detenido: {{flowName}}"
-  ],
-  "Bir ak\u0131\u015F durdu": [
-    "A flow has stopped",
-    "Ein Ablauf wurde angehalten",
-    "Un circuit s'est arr\xEAt\xE9",
-    "Un flujo se ha detenido"
-  ],
-  'Merhaba {{recipientName}}, "{{flowName}}" ak\u0131\u015F\u0131n\u0131n bir \xE7al\u0131\u015Fmas\u0131 hata nedeniyle durdu. Kontrol etmeniz gerekiyor.': [
-    'Hello {{recipientName}}, a run of the flow "{{flowName}}" stopped because of an error. You need to check it.',
-    "Hallo {{recipientName}}, ein Lauf des Ablaufs \u201E{{flowName}}\u201C wurde wegen eines Fehlers angehalten. Bitte pr\xFCfen Sie ihn.",
-    "Bonjour {{recipientName}}, une ex\xE9cution du circuit \xAB {{flowName}} \xBB s'est arr\xEAt\xE9e sur une erreur. V\xE9rifiez-la.",
-    "Hola, {{recipientName}}: una ejecuci\xF3n del flujo \xAB{{flowName}}\xBB se detuvo por un error. Debe revisarla."
-  ],
-  "Paneli a\xE7": ["Open the panel", "Portal \xF6ffnen", "Ouvrir l'espace web", "Abrir el panel"],
-  "Paneli a\xE7: {{actionUrl}}": [
-    "Open the panel: {{actionUrl}}",
-    "Portal \xF6ffnen: {{actionUrl}}",
-    "Ouvrir l'espace web : {{actionUrl}}",
-    "Abrir el panel: {{actionUrl}}"
-  ],
-  "Raporunuz haz\u0131r: {{reportName}}": [
-    "Your report is ready: {{reportName}}",
-    "Ihr Bericht ist fertig: {{reportName}}",
-    "Votre rapport est pr\xEAt : {{reportName}}",
-    "Su informe est\xE1 listo: {{reportName}}"
-  ],
-  "Raporunuz haz\u0131r": [
-    "Your report is ready",
-    "Ihr Bericht ist fertig",
-    "Votre rapport est pr\xEAt",
-    "Su informe est\xE1 listo"
-  ],
-  'Merhaba {{recipientName}}, "{{reportName}}" raporunuzu g\xFCncel verilerle panelde a\xE7abilirsiniz.': [
-    'Hello {{recipientName}}, you can open your report "{{reportName}}" with current data in the panel.',
-    "Hallo {{recipientName}}, Ihren Bericht \u201E{{reportName}}\u201C k\xF6nnen Sie mit aktuellen Daten im Portal \xF6ffnen.",
-    "Bonjour {{recipientName}}, ouvrez votre rapport \xAB {{reportName}} \xBB avec les donn\xE9es \xE0 jour dans l'espace web.",
-    "Hola, {{recipientName}}: puede abrir su informe \xAB{{reportName}}\xBB con datos actuales en el panel."
-  ],
-  "Raporu a\xE7": ["Open the report", "Bericht \xF6ffnen", "Ouvrir le rapport", "Abrir el informe"],
-  'Bu hat\u0131rlatmay\u0131 Raporlar sayfas\u0131ndaki "Kay\u0131tl\u0131 raporlar\u0131m" b\xF6l\xFCm\xFCnden kapatabilirsiniz.': [
-    'You can turn off this reminder in "My saved reports" on the Reports page.',
-    "Diese Erinnerung schalten Sie auf der Seite Berichte unter \u201EMeine gespeicherten Berichte\u201C ab.",
-    "D\xE9sactivez ce rappel dans \xAB Mes rapports enregistr\xE9s \xBB sur la page Rapports.",
-    "Puede desactivar este recordatorio en \xABMis informes guardados\xBB, en la p\xE1gina Informes."
-  ],
-  "Raporu a\xE7: {{actionUrl}}": [
-    "Open the report: {{actionUrl}}",
-    "Bericht \xF6ffnen: {{actionUrl}}",
-    "Ouvrir le rapport : {{actionUrl}}",
-    "Abrir el informe: {{actionUrl}}"
-  ],
-  "Okunmam\u0131\u015F mesaj\u0131n\u0131z var": [
-    "You have unread messages",
-    "Sie haben ungelesene Nachrichten",
-    "Vous avez des messages non lus",
-    "Tiene mensajes sin leer"
-  ],
-  "Merhaba {{recipientName}}, ekip sohbetinde okumad\u0131\u011F\u0131n\u0131z mesajlar var.": [
-    "Hello {{recipientName}}, you have unread messages in the team chat.",
-    "Hallo {{recipientName}}, im Teamchat warten ungelesene Nachrichten auf Sie.",
-    "Bonjour {{recipientName}}, des messages non lus vous attendent dans la messagerie d'\xE9quipe.",
-    "Hola, {{recipientName}}: tiene mensajes sin leer en el chat del equipo."
-  ],
-  "Destek kayd\u0131n\u0131za yan\u0131t geldi: #{{ticketNumber}}": [
-    "There is a reply on your support request: #{{ticketNumber}}",
-    "Antwort auf Ihre Support-Anfrage: #{{ticketNumber}}",
-    "R\xE9ponse \xE0 votre demande d'assistance : #{{ticketNumber}}",
-    "Respuesta a su consulta de soporte: #{{ticketNumber}}"
-  ],
-  "Destek kayd\u0131n\u0131za yan\u0131t geldi": [
-    "There is a reply on your support request",
-    "Es gibt eine Antwort auf Ihre Support-Anfrage",
-    "Vous avez une r\xE9ponse \xE0 votre demande d'assistance",
-    "Hay una respuesta a su consulta"
-  ],
-  "Merhaba, Motivera destek ekibi #{{ticketNumber}} numaral\u0131 kayd\u0131n\u0131za yan\u0131t yazd\u0131.": [
-    "Hello, the Motivera support team replied to your request #{{ticketNumber}}.",
-    "Hallo, das Motivera-Support-Team hat auf Ihre Anfrage #{{ticketNumber}} geantwortet.",
-    "Bonjour, l'assistance Motivera a r\xE9pondu \xE0 votre demande #{{ticketNumber}}.",
-    "Hola: el soporte de Motivera ha respondido a su consulta #{{ticketNumber}}."
-  ],
-  "Yan\u0131t\u0131 oku": ["Read the reply", "Antwort lesen", "Lire la r\xE9ponse", "Leer la respuesta"],
-  "Yan\u0131t\u0131 oku: {{actionUrl}}": [
-    "Read the reply: {{actionUrl}}",
-    "Antwort lesen: {{actionUrl}}",
-    "Lire la r\xE9ponse : {{actionUrl}}",
-    "Leer la respuesta: {{actionUrl}}"
-  ],
-  "Motivera hesab\u0131n\u0131z silindi": [
-    "Your Motivera account was deleted",
-    "Ihr Motivera-Konto wurde gel\xF6scht",
-    "Votre compte Motivera a \xE9t\xE9 supprim\xE9",
-    "Su cuenta de Motivera se ha eliminado"
-  ],
-  "Hesab\u0131n\u0131z silindi": [
-    "Your account was deleted",
-    "Ihr Konto wurde gel\xF6scht",
-    "Votre compte a \xE9t\xE9 supprim\xE9",
-    "Su cuenta se ha eliminado"
-  ],
-  "Talebiniz \xFCzerine Motivera giri\u015F hesab\u0131n\u0131z\u0131, kay\u0131tl\u0131 telefonlar\u0131n\u0131z\u0131, bildirimlerinizi ve profil foto\u011Fraf\u0131n\u0131z\u0131 sildik. Bu hesapla art\u0131k giri\u015F yap\u0131lamaz.": [
-    "At your request we deleted your Motivera sign-in account, your registered phones, your notifications and your profile photo. This account can no longer be used to sign in.",
-    "Auf Ihren Wunsch haben wir Ihr Motivera-Anmeldekonto, Ihre registrierten Telefone, Ihre Benachrichtigungen und Ihr Profilfoto gel\xF6scht. Eine Anmeldung mit diesem Konto ist nicht mehr m\xF6glich.",
-    "\xC0 votre demande, nous avons supprim\xE9 votre compte de connexion Motivera, vos t\xE9l\xE9phones enregistr\xE9s, vos notifications et votre photo. Ce compte ne permet plus de se connecter.",
-    "A petici\xF3n suya hemos eliminado su cuenta de acceso, sus tel\xE9fonos registrados, sus notificaciones y su foto de perfil. Ya no se puede entrar con esta cuenta."
-  ],
-  "Personel kart\u0131n\u0131z ve talepleriniz \xE7al\u0131\u015Ft\u0131\u011F\u0131n\u0131z firmada, firman\u0131n saklama s\xFCresi boyunca kal\u0131r. Bu kay\u0131tlarla ilgili sorular\u0131n\u0131z\u0131 firman\u0131z\u0131n \u0130K birimine iletebilirsiniz.": [
-    "Your employee record and requests stay with your employer for the company's retention period. Send questions about these records to your company's HR department.",
-    "Ihre Personalakte und Antr\xE4ge bleiben w\xE4hrend der Aufbewahrungsfrist bei Ihrer Firma. Fragen dazu richten Sie an deren Personalabteilung.",
-    "Votre fiche salari\xE9 et vos demandes restent chez votre employeur pendant sa dur\xE9e de conservation. Adressez vos questions \xE0 son service RH.",
-    "Su ficha y sus solicitudes permanecen en su empresa durante el plazo de conservaci\xF3n. Dirija sus preguntas a RR. HH."
-  ],
-  "Ki\u015Fisel verileriniz hakk\u0131nda bilgi:": [
-    "Information about your personal data:",
-    "Informationen zu Ihren personenbezogenen Daten:",
-    "Informations sur vos donn\xE9es personnelles :",
-    "Informaci\xF3n sobre sus datos personales:"
-  ],
-  "Ki\u015Fisel verileriniz hakk\u0131nda bilgi: {{privacyUrl}}": [
-    "Information about your personal data: {{privacyUrl}}",
-    "Informationen zu Ihren personenbezogenen Daten: {{privacyUrl}}",
-    "Informations sur vos donn\xE9es personnelles : {{privacyUrl}}",
-    "Informaci\xF3n sobre sus datos personales: {{privacyUrl}}"
-  ],
-  "{{tenantName}} firmas\u0131n\u0131n sahipli\u011Fi size devredilmek isteniyor": [
-    "The ownership of {{tenantName}} is being offered to you",
-    "Ihnen soll die Inhaberschaft von {{tenantName}} \xFCbertragen werden",
-    "On souhaite vous transf\xE9rer la propri\xE9t\xE9 de {{tenantName}}",
-    "Quieren transferirle la titularidad de {{tenantName}}"
-  ],
-  "Firma sahipli\u011Fi size devredilmek isteniyor": [
-    "Company ownership is being offered to you",
-    "Ihnen soll die Firmeninhaberschaft \xFCbertragen werden",
-    "On souhaite vous transf\xE9rer la propri\xE9t\xE9 de l'entreprise",
-    "Quieren transferirle la titularidad de la empresa"
-  ],
-  "{{tenantName}} firmas\u0131n\u0131n sahibi, sahipli\u011Fi size devretmek istiyor. Kabul ederseniz panelin b\xFCt\xFCn yetkileri, abonelik ve veri kopyas\u0131 sizin sorumlulu\u011Funuza ge\xE7er.": [
-    "The owner of {{tenantName}} wants to transfer the ownership to you. If you accept, all panel permissions, the subscription and the data copy become your responsibility.",
-    "Die Inhaberin oder der Inhaber von {{tenantName}} m\xF6chte Ihnen die Inhaberschaft \xFCbertragen. Mit der Annahme liegen alle Rechte im Portal, das Abonnement und die Datenkopie bei Ihnen.",
-    "Le propri\xE9taire de {{tenantName}} souhaite vous transf\xE9rer la propri\xE9t\xE9. Si vous acceptez, tous les droits, l'abonnement et la copie des donn\xE9es rel\xE8veront de vous.",
-    "La persona titular de {{tenantName}} quiere transferirle la titularidad. Si acepta, todos los permisos, la suscripci\xF3n y la copia de datos pasan a ser su responsabilidad."
-  ],
-  "Panele girip 7 g\xFCn i\xE7inde kabul edebilir ya da reddedebilirsiniz. Yan\u0131t vermezseniz istek kendili\u011Finden d\xFC\u015Fer.": [
-    "You can accept or refuse in the panel within 7 days. If you do not answer, the request lapses.",
-    "Sie k\xF6nnen innerhalb von 7 Tagen im Portal annehmen oder ablehnen. Ohne Antwort verf\xE4llt die Anfrage.",
-    "Vous pouvez accepter ou refuser dans l'espace web sous 7 jours. Sans r\xE9ponse, la demande expire.",
-    "Puede aceptar o rechazar en el panel en 7 d\xEDas. Si no responde, la solicitud caduca."
-  ],
-  "Teklifi incele": [
-    "Review the offer",
-    "Angebot ansehen",
-    "Examiner la demande",
-    "Revisar la propuesta"
-  ],
-  "Teklifi incele: {{actionUrl}}": [
-    "Review the offer: {{actionUrl}}",
-    "Angebot ansehen: {{actionUrl}}",
-    "Examiner la demande : {{actionUrl}}",
-    "Revisar la propuesta: {{actionUrl}}"
-  ],
-  "{{tenantName}} firmas\u0131n\u0131n sahibi de\u011Fi\u015Fti": [
-    "The owner of {{tenantName}} changed",
-    "Die Inhaberschaft von {{tenantName}} hat gewechselt",
-    "Le propri\xE9taire de {{tenantName}} a chang\xE9",
-    "Cambi\xF3 el titular de {{tenantName}}"
-  ],
-  "Firma sahibi de\u011Fi\u015Fti": [
-    "The company owner changed",
-    "Die Firmeninhaberschaft hat gewechselt",
-    "Le propri\xE9taire de l'entreprise a chang\xE9",
-    "Cambi\xF3 el titular de la empresa"
-  ],
-  "{{tenantName}} firmas\u0131n\u0131n sahipli\u011Fi devredildi. Bu e-posta eski ve yeni sahibe g\xF6nderilir.": [
-    "The ownership of {{tenantName}} was transferred. This e-mail goes to the old and the new owner.",
-    "Die Inhaberschaft von {{tenantName}} wurde \xFCbertragen. Diese E-Mail geht an die bisherige und die neue Person.",
-    "La propri\xE9t\xE9 de {{tenantName}} a \xE9t\xE9 transf\xE9r\xE9e. Cet e-mail est envoy\xE9 \xE0 l'ancien et au nouveau propri\xE9taire.",
-    "La titularidad de {{tenantName}} se ha transferido. Este correo se env\xEDa a la persona anterior y a la nueva."
-  ],
-  "Bu de\u011Fi\u015Fiklikten haberiniz yoksa hello@motivera.app adresine yaz\u0131n.": [
-    "If you did not know of this change, write to hello@motivera.app.",
-    "Wenn Ihnen diese \xC4nderung nicht bekannt ist, schreiben Sie an hello@motivera.app.",
-    "Si vous n'\xE9tiez pas inform\xE9 de ce changement, \xE9crivez \xE0 hello@motivera.app.",
-    "Si no sab\xEDa de este cambio, escriba a hello@motivera.app."
-  ]
-};
-function translatedContent(key, lang) {
-  const i = LANGS3.indexOf(lang);
-  if (i < 0 || TURKISH_ONLY.has(key)) return null;
-  const word = (s) => {
-    const t = s.trim();
-    return Object.hasOwn(MAIL_TEXTS, t) ? s.replace(t, () => MAIL_TEXTS[t][i]) : s;
-  };
-  const source = EMAIL_TEMPLATES[key];
-  return {
-    subject: word(source.subject),
-    html: source.html.replace('<html lang="tr">', `<html lang="${lang}">`).replace(/>([^<>]+)</g, (_, s) => `>${word(s)}<`),
-    text: source.text.split("\n").map(word).join("\n")
-  };
-}
-var MONTHS = "Ocak \u015Eubat Mart Nisan May\u0131s Haziran Temmuz A\u011Fustos Eyl\xFCl Ekim Kas\u0131m Aral\u0131k".split(
-  " "
-);
-var WRITTEN_BY_US = /* @__PURE__ */ new Set(["endDate", "lockDate", "queueDate", "flowName", "subjectName"]);
-function translatedValue(name, value, lang) {
-  if (!WRITTEN_BY_US.has(name)) return value;
-  const date5 = new RegExp("^(\\d{1,2}) (\\p{L}+) (\\d{4})$", "u").exec(value);
-  const month = date5 ? MONTHS.indexOf(date5[2]) : -1;
-  if (month >= 0)
-    return new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" }).format(
-      Date.UTC(Number(date5[3]), month, Number(date5[1]))
-    );
-  return value === "Talep" || value === "Bir \xE7al\u0131\u015Fan" ? STAND_INS[value][lang] ?? value : value;
-}
-var STAND_INS = {
-  Talep: { en: "Request", de: "Antrag", fr: "Demande", es: "Solicitud" },
-  "Bir \xE7al\u0131\u015Fan": { en: "An employee", de: "Jemand", fr: "Un salari\xE9", es: "Una persona" }
-};
-
 // src/mail.ts
 var FROM = "Motivera <no-reply@motivera.app>";
 async function savedText(load2, key) {
@@ -114966,7 +115116,7 @@ var withLogo = (html) => /<body[^>]*>/i.test(html) ? html.replace(/<body[^>]*>/i
 function createMailer(apiKey, load2, localeOf = async () => null) {
   if (!apiKey) return null;
   return async (to, key, vars, { content, html: page3, idempotencyKey, logo: logo2, ...rest } = {}) => {
-    const lang = content ? null : await localeOf(rest.localeOf ?? to).catch(() => null);
+    const lang = content ? null : rest.lang ?? await localeOf(rest.localeOf ?? to).catch(() => null);
     const translated = translatedContent(key, lang);
     const values = translated ? Object.fromEntries(
       Object.entries(vars).map(([k, v]) => [
@@ -123543,12 +123693,22 @@ function createSupabaseAuthBackend(url2, publishableKey, secretKey) {
     async resetPasswordCode(phone, codeHash) {
       const { data, error: error63 } = await admin.rpc("reset_code_by_phone", { p_phone: phone, p_code_hash: codeHash }).maybeSingle();
       if (error63) throw error63;
-      return data ? { userId: data.user_id, phone: data.phone, tenantName: data.tenant_name } : null;
+      return data ? {
+        userId: data.user_id,
+        phone: data.phone,
+        tenantName: data.tenant_name,
+        locale: await localeOfUser(admin, data.user_id)
+      } : null;
     },
     async resendTempCode(phone, codeHash) {
       const { data, error: error63 } = await admin.rpc("resend_temp_code", { p_phone: phone, p_code_hash: codeHash }).maybeSingle();
       if (error63) throw error63;
-      return data ? { userId: data.user_id, phone: data.phone, tenantName: data.tenant_name } : null;
+      return data ? {
+        userId: data.user_id,
+        phone: data.phone,
+        tenantName: data.tenant_name,
+        locale: await localeOfUser(admin, data.user_id)
+      } : null;
     },
     async markNotified(userId, err, smsOrderId) {
       const { error: error63 } = await admin.rpc("mark_temp_code_notified", {
@@ -123806,6 +123966,10 @@ function createSupabaseTemplateLoader(url2, secretKey) {
     if (error63) throw new Error(error63.code || "unreachable");
     return data;
   };
+}
+async function localeOfUser(admin, userId) {
+  const { data } = await admin.from("user_profiles").select("locale").eq("user_id", userId).maybeSingle();
+  return data?.locale ?? void 0;
 }
 function createSupabaseLocaleLoader(url2, secretKey) {
   const admin = createClient(url2, secretKey, {
@@ -124072,7 +124236,16 @@ function createSupabaseLifecycleBackend(url2, secretKey) {
     async dueAccounts() {
       const { data, error: error63 } = await admin.rpc("due_account_deletions");
       if (error63) throw error63;
-      return (data ?? []).map((r) => ({ userId: r.user_id, email: r.email, phone: r.phone, avatars: r.avatars }));
+      return Promise.all(
+        (data ?? []).map(async (r) => ({
+          userId: r.user_id,
+          email: r.email,
+          phone: r.phone,
+          avatars: r.avatars,
+          // Read now: the profile goes with the account.
+          locale: await localeOfUser(admin, r.user_id)
+        }))
+      );
     },
     async deleteAccount(a) {
       if (a.avatars.length > 0) {
@@ -124292,6 +124465,7 @@ function createSupabaseOutboxBackend(url2, secretKey) {
         tenantSlug: r.tenant_slug,
         flowName: r.flow_name,
         subjectName: r.subject_name,
+        locale: r.data?.locale,
         ...r.data?.report_id && {
           report: { id: r.data.report_id, name: r.data.title ?? "Rapor" }
         },
