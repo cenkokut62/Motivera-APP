@@ -96418,6 +96418,30 @@ var TEXTS = {
     "Le nom de variable doit \xEAtre un texte",
     "El nombre de variable debe ser texto"
   ],
+  "Ge\xE7ersiz yay\u0131nlayan se\xE7imi": [
+    "Invalid publisher choice",
+    "Ung\xFCltige Absenderauswahl",
+    "Choix d'\xE9metteur non valide",
+    "Opci\xF3n de publicador no v\xE1lida"
+  ],
+  "En \xE7ok 5 dosya ekleyebilirsiniz": [
+    "You can add at most 5 files",
+    "H\xF6chstens 5 Dateien m\xF6glich",
+    "Vous pouvez ajouter au plus 5 fichiers",
+    "Puede a\xF1adir como m\xE1ximo 5 archivos"
+  ],
+  "En \xE7ok 8 ba\u011Flant\u0131 ekleyebilirsiniz": [
+    "You can add at most 8 links",
+    "H\xF6chstens 8 Verkn\xFCpfungen m\xF6glich",
+    "Vous pouvez ajouter au plus 8 liens",
+    "Puede a\xF1adir como m\xE1ximo 8 enlaces"
+  ],
+  "Ba\u011Flant\u0131 verilen kay\u0131t bulunamad\u0131": [
+    "The linked record was not found",
+    "Der verkn\xFCpfte Eintrag wurde nicht gefunden",
+    "L'\xE9l\xE9ment li\xE9 est introuvable",
+    "No se encontr\xF3 el registro enlazado"
+  ],
   "Dosya bulunamad\u0131, yeniden ekleyin": [
     "File not found, add it again",
     "Datei nicht gefunden, bitte erneut hinzuf\xFCgen",
