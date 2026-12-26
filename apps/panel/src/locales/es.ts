@@ -2688,7 +2688,6 @@ export default {
     "No se pudo eliminar el rol. Revise su permiso e inténtelo de nuevo.",
   "“{name}” rolü silindi": "Rol «{name}» eliminado",
   "“{name}” rolü silinsin mi?": "¿Eliminar el rol «{name}»?",
-    "El rol se quita a {members} personas; pierden los permisos que da.",
   "Rol henüz kimseye verilmemiş.": "El rol aún no se ha asignado a nadie.",
   "{done}/{total} bilgi": "{done}/{total} datos",
   "Bitiş|period end": "Fin",

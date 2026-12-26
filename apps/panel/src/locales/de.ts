@@ -2740,7 +2740,6 @@ export default {
     "Die Rolle konnte nicht gelöscht werden. Prüfen Sie Ihre Berechtigung und versuchen Sie es erneut.",
   "“{name}” rolü silindi": "Rolle „{name}“ gelöscht",
   "“{name}” rolü silinsin mi?": "Rolle „{name}“ löschen?",
-    "Die Rolle wird {members} Personen entzogen; sie verlieren deren Rechte.",
   "Rol henüz kimseye verilmemiş.": "Die Rolle wurde noch niemandem gegeben.",
   "{done}/{total} bilgi": "{done}/{total} Angaben",
   "Bitiş|period end": "Ende",

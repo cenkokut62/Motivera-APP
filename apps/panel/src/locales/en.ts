@@ -2676,7 +2676,6 @@ export default {
     "The role could not be deleted. Check your permission and try again.",
   "“{name}” rolü silindi": "Role “{name}” deleted",
   "“{name}” rolü silinsin mi?": "Delete role “{name}”?",
-    "The role is removed from {members} people; they lose the permissions it gives.",
   "Rol henüz kimseye verilmemiş.": "The role has not been given to anyone yet.",
   "{done}/{total} bilgi": "{done}/{total} details",
   "Bitiş|period end": "Ends",

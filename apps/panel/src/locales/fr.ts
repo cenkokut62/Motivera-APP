@@ -2716,7 +2716,6 @@ export default {
     "Le rôle n’a pas été supprimé. Vérifiez vos droits et réessayez.",
   "“{name}” rolü silindi": "Rôle « {name} » supprimé",
   "“{name}” rolü silinsin mi?": "Supprimer le rôle « {name} » ?",
-    "Le rôle est retiré à {members} personnes ; elles perdent les droits qu’il donne.",
   "Rol henüz kimseye verilmemiş.": "Le rôle n’est encore attribué à personne.",
   "{done}/{total} bilgi": "{done}/{total} informations",
   "Bitiş|period end": "Fin",
