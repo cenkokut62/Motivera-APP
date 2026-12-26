@@ -1317,6 +1317,7 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
             celebration?: string;
             task_id?: string;
             tenant_id?: string;
+            locale?: string | null;
           } | null;
           tokens: string[];
           tenant_slug: string;
@@ -1334,6 +1335,7 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
         celebration: r.data?.celebration,
         taskId: r.data?.task_id,
         tenantId: r.data?.tenant_id,
+        locale: r.data?.locale ?? undefined,
         tokens: r.tokens,
         tenantSlug: r.tenant_slug,
         runId: r.run_id,

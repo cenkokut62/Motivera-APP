@@ -61,6 +61,8 @@ export interface PushRow {
   policyId?: string;
   celebration?: string;
   taskId?: string;
+  /** The reader's language; empty is Turkish. */
+  locale?: string;
   tokens: string[];
   tenantId?: string;
   tenantSlug: string;
@@ -75,10 +77,12 @@ export async function deliverPushes(
 ): Promise<Delivery[]> {
   const messages: PushMessage[] = [];
   const plan = rows.map((row): Delivery | { from: number; to: number } => {
-    const text = pushText(row.kind, row.flowName ?? "Talep", {
-      decision: row.decision,
-      own: row.own,
-    });
+    const text = pushText(
+      row.kind,
+      row.flowName ?? "Talep",
+      { decision: row.decision, own: row.own },
+      row.locale,
+    );
     if (!text) return { ok: false, error: "unknown_kind", final: true };
     if (row.tokens.length === 0) return { ok: true };
     if (!deps.sendPush) return { ok: false, error: "push_off", final: false };

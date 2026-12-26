@@ -32,5 +32,10 @@ export async function followSavedLanguage(userId: string) {
     .select("locale")
     .eq("user_id", userId)
     .maybeSingle<{ locale: string | null }>();
-  if (isLocale(data?.locale) && data.locale !== storedLocale()) apply(data.locale);
+  if (isLocale(data?.locale)) {
+    if (data.locale !== storedLocale()) apply(data.locale);
+  } else if (data && storedLocale() !== "tr") {
+    // Chosen on the sign-in screen, before there was anyone to save it for.
+    await supabase.from("user_profiles").update({ locale: storedLocale() }).eq("user_id", userId);
+  }
 }
