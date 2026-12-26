@@ -1,4 +1,6 @@
+import { serverText } from "@motivera/shared";
 import { Hono } from "hono";
+import { pageLang, word } from "./approval-texts";
 
 export interface ApprovalLinkView {
   state: "open" | "closed";
@@ -25,13 +27,14 @@ const esc = (v: unknown) =>
 const FILE_PATH = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(pdf|jpg|png|webp)$/;
 
 const day = (iso: unknown) => String(iso).split("-").reverse().join(".");
-const money = (n: unknown, currency = "TRY") =>
-  `${Number(n).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency === "TRY" ? "TL" : currency}`;
+const money = (lang: string, n: unknown, currency = "TRY") =>
+  `${Number(n).toLocaleString(lang === "tr" ? "tr-TR" : lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency === "TRY" ? "TL" : currency}`;
 
 /** A form value as plain text, one line per expense receipt; the caller escapes it. */
-export function show(v: unknown): string {
-  if (v === true) return "Onaylandı";
-  if (typeof v === "string" && FILE_PATH.test(v)) return "Ek dosya var (panelde açılır)";
+export function show(v: unknown, lang = "tr"): string {
+  if (v === true) return word(lang, "Onaylandı");
+  if (typeof v === "string" && FILE_PATH.test(v))
+    return word(lang, "Ek dosya var (panelde açılır)");
   if (v === null || v === undefined || v === "") return "—";
   if (typeof v === "object") {
     const o = v as Record<string, unknown>;
@@ -43,15 +46,15 @@ export function show(v: unknown): string {
             l.category,
             day(l.date),
             l.currency === "TRY"
-              ? money(l.total)
-              : `${money(l.total)} (${money(l.amount, String(l.currency))})`,
-            l.over && "limit üstü",
+              ? money(lang, l.total)
+              : `${money(lang, l.total)} (${money(lang, l.amount, String(l.currency))})`,
+            l.over && word(lang, "limit üstü"),
             l.note,
           ]
             .filter(Boolean)
             .join(" · "),
         ),
-        `Toplam: ${money(o.total)}`,
+        `${word(lang, "Toplam")}: ${money(lang, o.total)}`,
       ].join("\n");
     return JSON.stringify(v);
   }
@@ -65,13 +68,15 @@ textarea{width:100%;box-sizing:border-box;min-height:72px;font:inherit;padding:8
 button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 20px;cursor:pointer;margin:8px 8px 0 0}
 .ok{background:#6956e5;color:#fff}.no{background:#fff;color:#06123c;border:1px solid #06123c}`;
 
-function page(body: string): string {
-  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Motivera · Onay</title><style>${STYLE}</style></head><body><main>${body}</main></body></html>`;
+function page(lang: string, body: string): string {
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Motivera · ${word(lang, "Onay")}</title><style>${STYLE}</style></head><body><main>${body}</main></body></html>`;
 }
 
-const closed = page(
-  "<h1>Bu bağlantı artık geçerli değil</h1><p>Karar verilmiş, süresi dolmuş ya da bu iş artık onay beklemiyor olabilir. Bekleyen onaylarınızı Motivera panelindeki Onay kutusunda görebilirsiniz.</p>",
-);
+const closed = (lang: string) =>
+  page(
+    lang,
+    `<h1>${word(lang, "Bu bağlantı artık geçerli değil")}</h1><p>${word(lang, "Karar verilmiş, süresi dolmuş ya da bu iş artık onay beklemiyor olabilir. Bekleyen onaylarınızı Motivera panelindeki Onay kutusunda görebilirsiniz.")}</p>`,
+  );
 
 /** Public approval page opened from the approval e-mail: GET shows it, only POST decides (scanners only GET). */
 export function approvalLinkRoutes(backend: ApprovalLinkBackend | null) {
@@ -88,41 +93,50 @@ export function approvalLinkRoutes(backend: ApprovalLinkBackend | null) {
     );
   });
   app.get("/:token", async (c) => {
-    if (!backend) return c.html(closed, 503);
+    const lang = pageLang(c.req.query("lang"));
+    if (!backend) return c.html(closed(lang), 503);
     const v = await backend.show(c.req.param("token"));
-    if (!v || v.state === "closed") return c.html(closed, 404);
+    if (!v || v.state === "closed") return c.html(closed(lang), 404);
     const rows = v.fields
-      .map((f) => `<dt>${esc(f.label)}</dt><dd>${esc(show(f.value))}</dd>`)
+      .map((f) => `<dt>${esc(f.label)}</dt><dd>${esc(show(f.value, lang))}</dd>`)
       .join("");
     return c.html(
-      page(`<h1>${esc(v.flowName)}</h1>
-<p>${esc(v.subjectName ?? "Bir çalışan")} için kararınızı bekliyor${v.approverName ? `, ${esc(v.approverName)}` : ""}.</p>
+      page(
+        lang,
+        `<h1>${esc(v.flowName)}</h1>
+<p>${word(lang, "{who} için kararınızı bekliyor").replace("{who}", () => esc(v.subjectName ?? word(lang, "Bir çalışan")))}${v.approverName ? `, ${esc(v.approverName)}` : ""}.</p>
 <dl>${rows}</dl>
-<form method="post"><label for="c">Açıklama (isteğe bağlı)</label>
+<form method="post"><label for="c">${word(lang, "Açıklama (isteğe bağlı)")}</label>
 <textarea id="c" name="comment" maxlength="500"></textarea>
-<button class="ok" name="decision" value="approve">Onayla</button>
-<button class="no" name="decision" value="reject">Reddet</button></form>`),
+<button class="ok" name="decision" value="approve">${word(lang, "Onayla")}</button>
+<button class="no" name="decision" value="reject">${word(lang, "Reddet")}</button></form>`,
+      ),
     );
   });
   app.post("/:token", async (c) => {
-    if (!backend) return c.html(closed, 503);
+    const lang = pageLang(c.req.query("lang"));
+    if (!backend) return c.html(closed(lang), 503);
     const form = await c.req.parseBody();
     const decision = form.decision;
-    if (decision !== "approve" && decision !== "reject") return c.html(closed, 400);
+    if (decision !== "approve" && decision !== "reject") return c.html(closed(lang), 400);
     const comment = typeof form.comment === "string" ? form.comment.slice(0, 500) : "";
     try {
       await backend.decide(c.req.param("token"), decision === "approve", comment);
     } catch (err) {
       const e = err as { code?: string; message?: string };
-      if (e.code === "forbidden") return c.html(closed, 404);
+      if (e.code === "forbidden") return c.html(closed(lang), 404);
       return c.html(
-        page(`<h1>Karar verilemedi</h1><p>${esc(e.message ?? "Bir sorun oluştu")}</p>`),
+        page(
+          lang,
+          `<h1>${word(lang, "Karar verilemedi")}</h1><p>${esc(e.message ? serverText(e.message, lang) : word(lang, "Bir sorun oluştu"))}</p>`,
+        ),
         409,
       );
     }
     return c.html(
       page(
-        `<h1>${decision === "approve" ? "Onayladınız" : "Reddettiniz"}</h1><p>Kararınız kaydedildi. Bu sayfayı kapatabilirsiniz.</p>`,
+        lang,
+        `<h1>${word(lang, decision === "approve" ? "Onayladınız" : "Reddettiniz")}</h1><p>${word(lang, "Kararınız kaydedildi. Bu sayfayı kapatabilirsiniz.")}</p>`,
       ),
     );
   });

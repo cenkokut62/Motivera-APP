@@ -5,6 +5,7 @@ import { type ReferenceBackend, refreshLists } from "../reference-lists";
 import type { SendMail } from "../mail";
 import type { SendSms } from "../sms";
 import { type Polar, growth } from "../polar";
+import { accountDeletedSms } from "../sms-texts";
 
 export interface TenantNotice {
   tenantId: string;
@@ -26,6 +27,7 @@ export interface DueAccount {
   email: string | null;
   phone: string | null;
   avatars: string[];
+  locale?: string;
 }
 
 export interface LifecycleBackend extends RatesBackend, ReferenceBackend {
@@ -151,14 +153,16 @@ export function cronRoutes(
       }
       // The account is gone, so this notice cannot be retried; the app told the date beforehand.
       if (a.email)
-        await sendMail(a.email, "account_deleted", {
-          privacyUrl: "https://motivera.app/kvkk-aydinlatma",
-        }).catch((err: Error) => console.error("cron accounts: mail failed", err.message));
+        await sendMail(
+          a.email,
+          "account_deleted",
+          { privacyUrl: "https://motivera.app/kvkk-aydinlatma" },
+          { lang: a.locale },
+        ).catch((err: Error) => console.error("cron accounts: mail failed", err.message));
       else if (a.phone && sendSms)
-        await sendSms(
-          `+${a.phone.replace(/^\+/, "")}`,
-          "Motivera hesabınız talebiniz üzerine silindi. Personel kaydınız firmanızda kalır.",
-        ).catch((err: Error) => console.error("cron accounts: sms failed", err.message));
+        await sendSms(`+${a.phone.replace(/^\+/, "")}`, accountDeletedSms(a.locale)).catch(
+          (err: Error) => console.error("cron accounts: sms failed", err.message),
+        );
     }
     // TCMB bulletins for expense claims; null: failed, the next run retries the missing days.
     const rateDays = await updateRates(backend).catch((err: Error) => {

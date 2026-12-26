@@ -1,6 +1,6 @@
 import { type PlanRecord, planFromRecord } from "@motivera/shared";
 import { createHash, randomBytes } from "node:crypto";
-import { createClient } from "@supabase/supabase-js";
+import { type SupabaseClient, createClient } from "@supabase/supabase-js";
 import type { AccountsBackend, IssuedCode } from "./routes/accounts";
 import type { AuthBackend } from "./routes/auth";
 import type { BillingBackend } from "./routes/billing";
@@ -233,7 +233,12 @@ export function createSupabaseAuthBackend(
         .maybeSingle<{ user_id: string; phone: string; tenant_name: string }>();
       if (error) throw error;
       return data
-        ? { userId: data.user_id, phone: data.phone, tenantName: data.tenant_name }
+        ? {
+            userId: data.user_id,
+            phone: data.phone,
+            tenantName: data.tenant_name,
+            locale: await localeOfUser(admin, data.user_id),
+          }
         : null;
     },
 
@@ -243,7 +248,12 @@ export function createSupabaseAuthBackend(
         .maybeSingle<{ user_id: string; phone: string; tenant_name: string }>();
       if (error) throw error;
       return data
-        ? { userId: data.user_id, phone: data.phone, tenantName: data.tenant_name }
+        ? {
+            userId: data.user_id,
+            phone: data.phone,
+            tenantName: data.tenant_name,
+            locale: await localeOfUser(admin, data.user_id),
+          }
         : null;
     },
 
@@ -566,6 +576,16 @@ export function createSupabaseTemplateLoader(url: string, secretKey: string): Lo
     if (error) throw new Error(error.code || "unreachable");
     return data as Awaited<ReturnType<LoadTemplate>>;
   };
+}
+
+/** A person's chosen language; none, or a failed read, is Turkish and never holds a message back. */
+async function localeOfUser(admin: SupabaseClient, userId: string) {
+  const { data } = await admin
+    .from("user_profiles")
+    .select("locale")
+    .eq("user_id", userId)
+    .maybeSingle();
+  return (data as { locale?: string | null } | null)?.locale ?? undefined;
 }
 
 /** user_profiles.locale by address, for the mailer. */
@@ -952,14 +972,23 @@ export function createSupabaseLifecycleBackend(url: string, secretKey: string): 
     async dueAccounts() {
       const { data, error } = await admin.rpc("due_account_deletions");
       if (error) throw error;
-      return (
-        (data ?? []) as {
-          user_id: string;
-          email: string | null;
-          phone: string | null;
-          avatars: string[];
-        }[]
-      ).map((r) => ({ userId: r.user_id, email: r.email, phone: r.phone, avatars: r.avatars }));
+      return Promise.all(
+        (
+          (data ?? []) as {
+            user_id: string;
+            email: string | null;
+            phone: string | null;
+            avatars: string[];
+          }[]
+        ).map(async (r) => ({
+          userId: r.user_id,
+          email: r.email,
+          phone: r.phone,
+          avatars: r.avatars,
+          // Read now: the profile goes with the account.
+          locale: await localeOfUser(admin, r.user_id),
+        })),
+      );
     },
     async deleteAccount(a) {
       if (a.avatars.length > 0) {
@@ -1231,6 +1260,7 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
             rule_name?: string;
             event?: string;
             threshold?: number | null;
+            locale?: string;
             subject?: string;
             body?: string;
             html?: string;
@@ -1256,6 +1286,7 @@ export function createSupabaseOutboxBackend(url: string, secretKey: string): Out
         tenantSlug: r.tenant_slug,
         flowName: r.flow_name,
         subjectName: r.subject_name,
+        locale: r.data?.locale,
         ...(r.data?.report_id && {
           report: { id: r.data.report_id, name: r.data.title ?? "Rapor" },
         }),
