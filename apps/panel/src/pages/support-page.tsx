@@ -1,4 +1,4 @@
-import { t } from "@motivera/ui/i18n";
+import { storedLocale, t } from "@motivera/ui/i18n";
 import {
   MAX_FILES,
   SUPPORT_CATEGORIES,
@@ -39,6 +39,15 @@ import { Link, useNavigate, useParams } from "react-router";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { matches } from "./audience";
+
+/** The public help centre, in the panel's language (slugs: apps/site/src/mk/i18n/core.js). */
+const HELP_CENTRE = {
+  tr: "sik-sorulanlar",
+  en: "en/faq",
+  de: "de/haeufige-fragen",
+  fr: "fr/questions",
+  es: "es/preguntas",
+};
 
 /** /:slug/destek/:ticketId? — tickets on the left, the open one on the right; one at a time on a phone. */
 export function SupportPage() {
@@ -96,6 +105,14 @@ export function SupportPage() {
             </div>
           )}
           <HelpArticles />
+          <a
+            href={`https://motivera.app/${HELP_CENTRE[storedLocale()]}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-4 pb-3 text-sm text-primary underline underline-offset-2"
+          >
+            {t("Yardım merkezi")}
+          </a>
           <nav
             aria-label={t("Destek kayıtları")}
             className="min-h-0 flex-1 overflow-y-auto px-2 pb-2"

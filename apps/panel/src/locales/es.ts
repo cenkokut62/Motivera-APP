@@ -5291,4 +5291,5 @@ export default {
   "Bu telefon numarası veya e-posta alan adıyla daha önce deneme hesabı açılmış. Yardım için destek@motivera.app adresine yazın.":
     "Ya se abrió una cuenta de prueba con este teléfono o dominio de correo. Para obtener ayuda, escriba a destek@motivera.app.",
   "Bu adres alınmış": "Esta dirección ya está en uso",
+  "Yardım merkezi": "Centro de ayuda",
 } satisfies Catalog;

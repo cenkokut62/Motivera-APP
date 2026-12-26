@@ -9,6 +9,9 @@ export default tseslint.config(
       "**/.next/**",
       "**/node_modules/**",
       "**/next-env.d.ts",
+      // The marketing pages came from the design mockup as plain JSX.
+      "apps/site/src/mk/**",
+      "apps/site/public/**",
     ],
   },
   js.configs.recommended,
