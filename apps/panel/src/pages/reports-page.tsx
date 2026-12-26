@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Button,
   Field,
@@ -35,37 +36,37 @@ interface Report {
   columns: [key: string, label: string, map?: (v: unknown) => unknown][];
 }
 
-const dateFmt = new Intl.DateTimeFormat("tr-TR");
+const dateFmt = new Intl.DateTimeFormat(dateLocale());
 // A plain date as it is, a time as the day it falls on here.
 const date = (v: unknown) =>
   v ? dateFmt.format(new Date(String(v).length > 10 ? String(v) : `${String(v)}T00:00:00`)) : "";
 const RESULT: Record<string, string> = {
-  waiting: "Bekliyor",
-  approved: "Onaylandı",
-  rejected: "Reddedildi",
-  completed: "Tamamlandı",
-  cancelled: "Geri çekildi",
-  failed: "Hata",
+  waiting: t("Bekliyor"),
+  approved: t("Onaylandı"),
+  rejected: t("Reddedildi"),
+  completed: t("Tamamlandı"),
+  cancelled: t("Geri çekildi"),
+  failed: t("Hata"),
 };
 const STATUS: Record<string, string> = {
-  active: "Çalışıyor",
-  on_leave: "İzinde",
-  suspended: "Askıda",
-  leaving: "Ayrılıyor",
-  left: "Ayrıldı",
+  active: t("Çalışıyor"),
+  on_leave: t("İzinde"),
+  suspended: t("Askıda"),
+  leaving: t("Ayrılıyor"),
+  left: t("Ayrıldı"),
 };
 const CONTRACT: Record<string, string> = {
-  indefinite: "Belirsiz süreli",
-  fixed_term: "Belirli süreli",
-  part_time: "Kısmi süreli",
-  intern: "Stajyer",
-  consultant: "Danışman",
+  indefinite: t("Belirsiz süreli"),
+  fixed_term: t("Belirli süreli"),
+  part_time: t("Kısmi süreli"),
+  intern: t("Stajyer"),
+  consultant: t("Danışman"),
 };
 const WORK: Record<string, string> = {
-  office: "Ofis",
-  hybrid: "Hibrit",
-  remote: "Uzaktan",
-  field: "Saha",
+  office: t("Ofis"),
+  hybrid: t("Hibrit"),
+  remote: t("Uzaktan"),
+  field: t("Saha"),
 };
 const lookup = (m: Record<string, string>) => (v: unknown) => m[String(v)] ?? "";
 const num = (v: unknown) => (v === null || v === undefined ? "" : String(v).replace(".", ","));
@@ -73,177 +74,195 @@ const num = (v: unknown) => (v === null || v === undefined ? "" : String(v).repl
 const REPORTS: Report[] = [
   {
     id: "personel",
-    title: "Personel listesi",
-    about:
+    title: t("Personel listesi"),
+    about: t(
       "Herkes tek tabloda: bölüm, pozisyon, yönetici, durum ve tarihler. Maaş, banka ve kimlik bilgisi yoktur.",
+    ),
     permission: "employees.view",
     rpc: "employee_report",
     file: "personel-listesi.csv",
     columns: [
-      ["employee_no", "Sicil"],
-      ["full_name", "Ad soyad"],
-      ["department", "Bölüm"],
-      ["position_name", "Pozisyon"],
-      ["manager_name", "Yönetici"],
-      ["status", "Durum", lookup(STATUS)],
-      ["hire_date", "İşe giriş", date],
-      ["leave_date", "Ayrılış", date],
-      ["contract_type", "Sözleşme", lookup(CONTRACT)],
-      ["work_mode", "Çalışma şekli", lookup(WORK)],
+      ["employee_no", t("Sicil")],
+      ["full_name", t("Ad soyad")],
+      ["department", t("Bölüm", undefined, "department")],
+      ["position_name", t("Pozisyon")],
+      ["manager_name", t("Yönetici")],
+      ["status", t("Durum"), lookup(STATUS)],
+      ["hire_date", t("İşe giriş"), date],
+      ["leave_date", t("Ayrılış"), date],
+      ["contract_type", t("Sözleşme"), lookup(CONTRACT)],
+      ["work_mode", t("Çalışma şekli"), lookup(WORK)],
     ],
   },
   {
     id: "avans",
-    title: "Avanslar",
-    about: "Onaylanan, ödenen ve kapanan avanslar; kalan tutar.",
+    title: t("Avanslar"),
+    about: t("Onaylanan, ödenen ve kapanan avanslar; kalan tutar."),
     permission: "advances.view",
     rpc: "advance_list",
     file: "avanslar.csv",
     columns: [
-      ["employee_no", "Sicil"],
-      ["name", "Ad soyad"],
-      ["kind", "Tür", lookup({ salary: "Maaş", travel: "Seyahat", emergency: "Acil durum" })],
-      ["amount", "Tutar", num],
-      ["installments", "Taksit", num],
+      ["employee_no", t("Sicil")],
+      ["name", t("Ad soyad")],
+      [
+        "kind",
+        t("Tür"),
+        lookup({ salary: t("Maaş"), travel: t("Seyahat"), emergency: t("Acil durum") }),
+      ],
+      ["amount", t("Tutar"), num],
+      ["installments", t("Taksit"), num],
       [
         "status",
-        "Durum",
-        lookup({ approved: "Ödenecek", paid: "Ödendi", closed: "Kapandı", cancelled: "İptal" }),
+        t("Durum"),
+        lookup({
+          approved: t("Ödenecek"),
+          paid: t("Ödendi"),
+          closed: t("Kapandı"),
+          cancelled: t("İptal"),
+        }),
       ],
-      ["paid_on", "Ödeme tarihi", date],
-      ["remaining", "Kalan", num],
+      ["paid_on", t("Ödeme tarihi"), date],
+      ["remaining", t("Kalan"), num],
     ],
   },
   {
     id: "izin",
-    title: "Yıllık izin bakiyeleri",
-    about: "Çalışanların kazandığı, kullandığı ve kalan yıllık izin günleri.",
+    title: t("Yıllık izin bakiyeleri"),
+    about: t("Çalışanların kazandığı, kullandığı ve kalan yıllık izin günleri."),
     permission: "employees.leave.view",
     rpc: "leave_report",
     file: "izin-bakiyeleri.csv",
     columns: [
-      ["employee_no", "Sicil"],
-      ["full_name", "Ad soyad"],
-      ["department", "Bölüm"],
-      ["hire_date", "İşe giriş", date],
-      ["accrued", "Hak edilen", num],
-      ["adjusted", "Düzeltme", num],
-      ["used", "Kullanılan", num],
-      ["balance", "Kalan", num],
-      ["next_accrual_on", "Sonraki hak", date],
+      ["employee_no", t("Sicil")],
+      ["full_name", t("Ad soyad")],
+      ["department", t("Bölüm", undefined, "department")],
+      ["hire_date", t("İşe giriş"), date],
+      ["accrued", t("Hak edilen"), num],
+      ["adjusted", t("Düzeltme"), num],
+      ["used", t("Kullanılan"), num],
+      ["balance", t("Kalan"), num],
+      ["next_accrual_on", t("Sonraki hak"), date],
     ],
   },
   {
     id: "devamsizlik",
-    title: "Devamsızlık",
-    about: "Elle işlenen gelmeme, geç gelme ve erken çıkma kayıtları. İzinler bu listede yoktur.",
+    title: t("Devamsızlık"),
+    about: t(
+      "Elle işlenen gelmeme, geç gelme ve erken çıkma kayıtları. İzinler bu listede yoktur.",
+    ),
     permission: "employees.leave.view",
     rpc: "absence_report",
     file: "devamsizlik.csv",
     range: true,
     columns: [
-      ["employee_no", "Sicil"],
-      ["full_name", "Ad soyad"],
-      ["department", "Bölüm"],
-      ["kind", "Tür", lookup({ no_show: "Gelmedi", late: "Geç geldi", left_early: "Erken çıktı" })],
-      ["from_date", "Başlangıç", date],
-      ["to_date", "Bitiş", date],
+      ["employee_no", t("Sicil")],
+      ["full_name", t("Ad soyad")],
+      ["department", t("Bölüm", undefined, "department")],
+      [
+        "kind",
+        t("Tür"),
+        lookup({ no_show: t("Gelmedi"), late: t("Geç geldi"), left_early: t("Erken çıktı") }),
+      ],
+      ["from_date", t("Başlangıç"), date],
+      ["to_date", t("Bitiş"), date],
     ],
   },
   {
     id: "izin-kullanim",
-    title: "İzin kullanımı",
-    about:
+    title: t("İzin kullanımı"),
+    about: t(
       "Seçilen tarihlere denk gelen onaylanmış izinler: yıllık, mazeret, ücretsiz ve firmanızın diğer izin akışları. Gün sayısı talebin tamamı içindir.",
+    ),
     permission: "employees.leave.view",
     rpc: "leave_usage_report",
     range: true,
     file: "izin-kullanimi.csv",
     columns: [
-      ["employee_no", "Sicil"],
-      ["full_name", "Ad soyad"],
-      ["department", "Bölüm"],
-      ["flow_name", "İzin"],
-      ["from_date", "Başlangıç", date],
-      ["to_date", "Bitiş", date],
-      ["days", "İş günü", num],
-      ["approved_at", "Onay tarihi", date],
+      ["employee_no", t("Sicil")],
+      ["full_name", t("Ad soyad")],
+      ["department", t("Bölüm", undefined, "department")],
+      ["flow_name", t("İzin")],
+      ["from_date", t("Başlangıç"), date],
+      ["to_date", t("Bitiş"), date],
+      ["days", t("İş günü"), num],
+      ["approved_at", t("Onay tarihi"), date],
     ],
   },
   {
     id: "tutar",
-    title: "Avans ve masraf talepleri",
-    about: "Seçilen tarihlerde açılan, formunda tutar olan bütün talepler ve sonuçları.",
+    title: t("Avans ve masraf talepleri"),
+    about: t("Seçilen tarihlerde açılan, formunda tutar olan bütün talepler ve sonuçları."),
     permission: "flows.view",
     rpc: "money_request_report",
     range: true,
     file: "avans-masraf-talepleri.csv",
     columns: [
-      ["started_at", "Talep tarihi", date],
-      ["employee_no", "Sicil"],
-      ["full_name", "Ad soyad"],
-      ["department", "Bölüm"],
-      ["flow_name", "Talep"],
-      ["detail", "Tür"],
-      ["field_label", "Tutar alanı"],
-      ["amount", "Tutar (TL)", num],
-      ["state", "Sonuç", lookup(RESULT)],
-      ["ended_at", "Sonuç tarihi", date],
+      ["started_at", t("Talep tarihi"), date],
+      ["employee_no", t("Sicil")],
+      ["full_name", t("Ad soyad")],
+      ["department", t("Bölüm", undefined, "department")],
+      ["flow_name", t("Talep")],
+      ["detail", t("Tür")],
+      ["field_label", t("Tutar alanı")],
+      ["amount", t("Tutar (TL)"), num],
+      ["state", t("Sonuç"), lookup(RESULT)],
+      ["ended_at", t("Sonuç tarihi"), date],
     ],
   },
   {
     id: "butce",
-    title: "Bölüm bütçesi kullanımı",
-    about:
+    title: t("Bölüm bütçesi kullanımı"),
+    about: t(
       "Masraf bütçesinin ne kadarı kullanıldı. Geçmiş aylar da bugünkü bütçeyle karşılaştırılır.",
+    ),
     permission: "org.edit",
     rpc: "department_budget_report",
     range: true,
     file: "bolum-butcesi.csv",
     columns: [
-      ["month", "Ay", (v) => String(v).slice(0, 7).split("-").reverse().join(".")],
-      ["department", "Bölüm"],
-      ["budget", "Bütçe (TL)", num],
-      ["approved", "Onaylanan", num],
-      ["waiting", "Onay bekleyen", num],
-      ["remaining", "Kalan", num],
+      ["month", t("Ay"), (v) => String(v).slice(0, 7).split("-").reverse().join(".")],
+      ["department", t("Bölüm", undefined, "department")],
+      ["budget", t("Bütçe (TL)"), num],
+      ["approved", t("Onaylanan"), num],
+      ["waiting", t("Onay bekleyen"), num],
+      ["remaining", t("Kalan"), num],
     ],
   },
   {
     id: "zimmet",
-    title: "Zimmet durumu",
-    about: "Her kalem, kimin üzerinde olduğu ve teslim onayı.",
+    title: t("Zimmet durumu"),
+    about: t("Her kalem, kimin üzerinde olduğu ve teslim onayı."),
     permission: "assets.manage",
     rpc: "list_assets",
     file: "zimmet-durumu.csv",
     columns: [
-      ["tag", "Zimmet no"],
-      ["name", "Kalem"],
-      ["category", "Kategori"],
-      ["serial_no", "Seri no"],
+      ["tag", t("Zimmet no")],
+      ["name", t("Kalem")],
+      ["category", t("Kategori")],
+      ["serial_no", t("Seri no")],
       [
         "status",
-        "Durum",
-        lookup({ in_stock: "Depoda", assigned: "Zimmetli", retired: "Kullanım dışı" }),
+        t("Durum"),
+        lookup({ in_stock: t("Depoda"), assigned: t("Zimmetli"), retired: t("Kullanım dışı") }),
       ],
-      ["holder_name", "Kimde"],
-      ["assigned_at", "Veriliş", date],
-      ["confirmed_at", "Teslim onayı", date],
+      ["holder_name", t("Kimde")],
+      ["assigned_at", t("Veriliş"), date],
+      ["confirmed_at", t("Teslim onayı"), date],
     ],
   },
   {
     id: "evrak",
-    title: "Evrak onayları",
-    about: "Onay isteyen her evrak için kimin onayladığı, kimin onaylamadığı.",
+    title: t("Evrak onayları"),
+    about: t("Onay isteyen her evrak için kimin onayladığı, kimin onaylamadığı."),
     permission: "documents.manage",
     rpc: "document_ack_report",
     file: "evrak-onaylari.csv",
     columns: [
-      ["title", "Evrak"],
-      ["version", "Sürüm"],
-      ["employee_no", "Sicil"],
-      ["full_name", "Ad soyad"],
-      ["acked_at", "Onay tarihi", date],
+      ["title", t("Evrak")],
+      ["version", t("Sürüm")],
+      ["employee_no", t("Sicil")],
+      ["full_name", t("Ad soyad")],
+      ["acked_at", t("Onay tarihi"), date],
     ],
   },
 ];
@@ -285,12 +304,14 @@ export function ReportsPage() {
   const readable = saved.filter((s) => mine.some((r) => r.id === s.report));
   return (
     <Page
-      title="Raporlar"
-      description="Hazır tablolar. Ekranda önizleyin, Excel'de açılan CSV olarak indirin."
+      title={t("Raporlar")}
+      description={t("Hazır tablolar. Ekranda önizleyin, Excel'de açılan CSV olarak indirin.")}
     >
       {mine.length === 0 ? (
         <p className="framed px-4 py-6 text-sm text-foreground-muted">
-          Görebileceğiniz bir rapor yok. Raporlar, ilgili bilgiyi görme yetkisi olanlara açılır.
+          {t(
+            "Görebileceğiniz bir rapor yok. Raporlar, ilgili bilgiyi görme yetkisi olanlara açılır.",
+          )}
         </p>
       ) : (
         <div className="flex flex-col gap-6">
@@ -391,7 +412,7 @@ function ReportCard({
         <>
           <div className="flex flex-wrap gap-2">
             <Button variant="ghost" disabled={badRange} onClick={() => setSaving(true)}>
-              Kaydet
+              {t("Kaydet")}
             </Button>
             <Button
               variant="secondary"
@@ -405,7 +426,7 @@ function ReportCard({
                 )
               }
             >
-              CSV indir
+              {t("CSV indir")}
             </Button>
           </div>
         </>
@@ -415,7 +436,7 @@ function ReportCard({
     >
       <div className="flex flex-wrap gap-3">
         {report.range && (
-          <Field label="Dönem" className="w-full sm:w-40">
+          <Field label={t("Dönem")} className="w-full sm:w-40">
             {(p) => (
               <Select
                 value={period}
@@ -440,7 +461,7 @@ function ReportCard({
         )}
         {report.range && period === "custom" && (
           <>
-            <Field label="Başlangıç" className="w-[calc(50%-0.375rem)] sm:w-40">
+            <Field label={t("Başlangıç")} className="w-[calc(50%-0.375rem)] sm:w-40">
               {(p) => (
                 <Input
                   {...p}
@@ -450,7 +471,7 @@ function ReportCard({
                 />
               )}
             </Field>
-            <Field label="Bitiş" className="w-[calc(50%-0.375rem)] sm:w-40">
+            <Field label={t("Bitiş")} className="w-[calc(50%-0.375rem)] sm:w-40">
               {(p) => (
                 <Input
                   {...p}
@@ -463,7 +484,7 @@ function ReportCard({
           </>
         )}
         {hasDepartment && (
-          <Field label="Bölüm" className="w-full sm:w-52">
+          <Field label={t("Bölüm", undefined, "department")} className="w-full sm:w-52">
             {(p) => (
               <Select
                 value={department || ALL}
@@ -473,7 +494,7 @@ function ReportCard({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={ALL}>Tüm bölümler</SelectItem>
+                  <SelectItem value={ALL}>{t("Tüm bölümler")}</SelectItem>
                   {departments.map((d) => (
                     <SelectItem key={d} value={d}>
                       {d}
@@ -485,12 +506,12 @@ function ReportCard({
           </Field>
         )}
         {report.id !== "butce" && (
-          <Field label="Kişi" className="w-full sm:w-52">
+          <Field label={t("Kişi")} className="w-full sm:w-52">
             {(p) => (
               <Input
                 {...p}
                 type="search"
-                placeholder={report.id === "zimmet" ? "Ad soyad" : "Ad soyad ya da sicil"}
+                placeholder={report.id === "zimmet" ? t("Ad soyad") : t("Ad soyad ya da sicil")}
                 value={person}
                 maxLength={100}
                 onChange={(e) => setPerson(e.target.value)}
@@ -501,21 +522,23 @@ function ReportCard({
       </div>
       {badRange ? (
         <p className="text-sm text-foreground-muted">
-          Başlangıç ve bitiş tarihini seçin; bitiş, başlangıçtan önce olamaz.
+          {t("Başlangıç ve bitiş tarihini seçin; bitiş, başlangıçtan önce olamaz.")}
         </p>
       ) : failed ? (
-        <p className="text-sm text-foreground-muted">Rapor yüklenemedi. Sayfayı yenileyin.</p>
+        <p className="text-sm text-foreground-muted">
+          {t("Rapor yüklenemedi. Sayfayı yenileyin.")}
+        </p>
       ) : rows === undefined || shown === undefined ? (
-        <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+        <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
       ) : rows.length === 0 ? (
         <p className="text-sm text-foreground-muted">
-          {report.range ? "Bu tarihlerde kayıt yok." : "Bu raporda henüz satır yok."}
+          {report.range ? t("Bu tarihlerde kayıt yok.") : t("Bu raporda henüz satır yok.")}
         </p>
       ) : shown.length === 0 ? (
-        <p className="text-sm text-foreground-muted">Bu filtreye uyan satır yok.</p>
+        <p className="text-sm text-foreground-muted">{t("Bu filtreye uyan satır yok.")}</p>
       ) : (
         <>
-          <TableFrame label={`${report.title} tablosu`} caption={report.title}>
+          <TableFrame label={t("{title} tablosu", { title: report.title })} caption={report.title}>
             <thead>
               <tr>
                 {report.columns.map((c) => (
@@ -536,10 +559,10 @@ function ReportCard({
             </tbody>
           </TableFrame>
           <p className="text-xs text-foreground-muted">
-            {shown.length} satır
-            {shown.length > 8 ? ", ilk 8 tanesi gösteriliyor; tamamı CSV'de" : ""}
+            {t("{count} satır", { count: shown.length })}
+            {shown.length > 8 ? t(", ilk 8 tanesi gösteriliyor; tamamı CSV'de") : ""}
             {rows.length >= LIMIT
-              ? `. En çok ${LIMIT} satır listelenir, filtre bu satırlarda arar.`
+              ? t(". En çok {LIMIT} satır listelenir, filtre bu satırlarda arar.", { LIMIT })
               : "."}
           </p>
         </>

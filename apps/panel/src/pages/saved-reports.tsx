@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Button,
   ConfirmDialog,
@@ -44,11 +45,11 @@ export const SAVED_COLUMNS =
 
 const NONE = "none";
 const SCHEDULE_LABEL: Record<string, string> = {
-  [NONE]: "Hatırlatma yok",
-  weekly: "Her pazartesi",
-  monthly: "Her ayın 1'i",
+  [NONE]: t("Hatırlatma yok"),
+  weekly: t("Her pazartesi"),
+  monthly: t("Her ayın 1'i"),
 };
-const day = (v: string) => new Intl.DateTimeFormat("tr-TR").format(new Date(`${v}T00:00:00`));
+const day = (v: string) => new Intl.DateTimeFormat(dateLocale()).format(new Date(`${v}T00:00:00`));
 
 /** Department, person and period of a view in one line. */
 function filterText(v: ReportView): string {
@@ -114,8 +115,9 @@ export function SaveReportDialog({
       .from("saved_reports")
       .insert({ ...view, tenant_id: panel.tenantId, name: name.trim(), schedule, shared });
     setBusy(false);
-    if (error) return toast.error(error.code === "22023" ? error.message : "Rapor kaydedilemedi");
-    toast.success("Rapor kaydedildi");
+    if (error)
+      return toast.error(error.code === "22023" ? error.message : t("Rapor kaydedilemedi"));
+    toast.success(t("Rapor kaydedildi"));
     onClose(true);
   }
 
@@ -123,15 +125,15 @@ export function SaveReportDialog({
     <Dialog open onOpenChange={(o) => !o && onClose(false)}>
       <DialogContent
         icon={ChartColumn}
-        title="Raporu kaydet"
+        title={t("Raporu kaydet")}
         description={filters ? `${title}: ${filters}` : title}
         footer={
           <>
             <Button variant="ghost" onClick={() => onClose(false)}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button type="submit" form="save-report" disabled={busy || name.trim() === ""}>
-              Kaydet
+              {t("Kaydet")}
             </Button>
           </>
         }
@@ -144,7 +146,7 @@ export function SaveReportDialog({
             void save();
           }}
         >
-          <Field label="Adı">
+          <Field label={t("Adı")}>
             {(p) => (
               <Input {...p} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
             )}
@@ -157,18 +159,22 @@ export function SaveReportDialog({
               onChange={(e) => setShared(e.target.checked)}
             />
             <span>
-              Panel yetkililerine açık olsun
+              {t("Panel yetkililerine açık olsun")}
               <span className="block text-xs text-foreground-muted">
-                Herkes yalnızca kendi yetkisinin izin verdiği satırları görür.
+                {t("Herkes yalnızca kendi yetkisinin izin verdiği satırları görür.")}
               </span>
             </span>
           </label>
           <Field
-            label="Hatırlatma"
+            label={t("Hatırlatma")}
             hint={
               fixed
-                ? "Sabit tarihli rapora hatırlatma konmaz. Dönem olarak örneğin “Geçen ay” seçin."
-                : "Saat 09.00'da bildirim ve e-posta gelir. E-postada dosya yoktur, raporu panelde açan bağlantı vardır."
+                ? t(
+                    "Sabit tarihli rapora hatırlatma konmaz. Dönem olarak örneğin “Geçen ay” seçin.",
+                  )
+                : t(
+                    "Saat 09.00'da bildirim ve e-posta gelir. E-postada dosya yoktur, raporu panelde açan bağlantı vardır.",
+                  )
             }
           >
             {(p) => (
@@ -197,32 +203,32 @@ export function SavedReports({
 
   async function reschedule(r: SavedReport, schedule: Schedule | null) {
     const { error } = await supabase.from("saved_reports").update({ schedule }).eq("id", r.id);
-    if (error) return toast.error("Hatırlatma değiştirilemedi");
+    if (error) return toast.error(t("Hatırlatma değiştirilemedi"));
     onChanged();
   }
   async function remove(r: SavedReport) {
     setRemoving(null);
     const { error } = await supabase.from("saved_reports").delete().eq("id", r.id);
-    if (error) return toast.error("Rapor silinemedi");
+    if (error) return toast.error(t("Rapor silinemedi"));
     onChanged();
   }
 
   return (
     <>
-      <Block title="Kayıtlı raporlar" icon={ChartColumn}>
+      <Block title={t("Kayıtlı raporlar")} icon={ChartColumn}>
         <Rows>
           {items.map((r) => (
             <Row
               key={r.id}
               lead={<IconTile icon={ChartColumn} />}
               title={r.name}
-              detail={[titleOf(r.report), filterText(r), r.shared && "Paylaşılan"]
+              detail={[titleOf(r.report), filterText(r), r.shared && t("Paylaşılan")]
                 .filter(Boolean)
                 .join(" · ")}
             >
               <span className={r.owner_id === panel.userId ? "w-44" : "hidden"}>
                 <ScheduleSelect
-                  aria-label={`${r.name}: hatırlatma`}
+                  aria-label={t("{name}: hatırlatma", { name: r.name })}
                   value={r.schedule}
                   disabled={r.period === "custom"}
                   onChange={(s) => void reschedule(r, s)}
@@ -231,19 +237,19 @@ export function SavedReports({
               <Button
                 size="sm"
                 variant="secondary"
-                aria-label={`${r.name}: aç`}
+                aria-label={t("{name}: aç", { name: r.name })}
                 onClick={() => onOpen(r)}
               >
-                Aç
+                {t("Aç")}
               </Button>
               {r.owner_id === panel.userId && (
                 <Button
                   size="sm"
                   variant="ghost"
-                  aria-label={`${r.name}: sil`}
+                  aria-label={t("{name}: sil", { name: r.name })}
                   onClick={() => setRemoving(r)}
                 >
-                  Sil
+                  {t("Sil")}
                 </Button>
               )}
             </Row>
@@ -254,10 +260,10 @@ export function SavedReports({
         icon={<Trash2 />}
         open={removing !== null}
         onOpenChange={(o) => !o && setRemoving(null)}
-        title="Kayıtlı rapor silinsin mi?"
+        title={t("Kayıtlı rapor silinsin mi?")}
         description={removing?.name}
-        points={["Hatırlatması durur.", "Raporun kendisi ve verileri silinmez."]}
-        confirmLabel="Raporu sil"
+        points={[t("Hatırlatması durur."), t("Raporun kendisi ve verileri silinmez.")]}
+        confirmLabel={t("Raporu sil")}
         tone="danger"
         onConfirm={() => removing && void remove(removing)}
       />
