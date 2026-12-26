@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(15);
+select plan(17);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000046a0', 'eb-owner-a@example.invalid'),
@@ -119,6 +119,15 @@ select is((select a.input - 'masraflar' from public.my_approvals(pg_temp.tid('eb
 reset role;
 select is(pg_temp.node('a') || ' ' || pg_temp.node('md'), 'onay_yonetici onay_yonetici', 'within the budget the manager is enough');
 select is(pg_temp.node('c') || ' ' || pg_temp.var('c', 'butce_kullanilan'), 'onay_yonetici_buyuk 900.00', 'over the budget the department head approves too');
+
+-- the new detail screen: the approver sees the figures, the claimant does not
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-4000-a000-0000000046a2');
+select is((select (b ->> 'budget') || ' ' || (b ->> 'spent') || ' ' || (b ->> 'this')
+  from (select public.request_detail((select id from runs where k = 'c')) -> 'budget' as b) x), '1000.00 900.00 200.00', 'approver sees the budget');
+select pg_temp.as_user('00000000-0000-4000-a000-0000000046a3');
+select is(public.request_detail((select id from runs where k = 'c')) -> 'budget', 'null'::jsonb, 'the claimant does not');
+reset role;
 
 -- rejected claims, other months and other departments do not count
 update public.flow_runs set status = 'completed', outcome = 'rejected', ended_at = now() where id = (select id from runs where k = 'a');
