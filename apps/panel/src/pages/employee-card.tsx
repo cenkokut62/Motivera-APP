@@ -200,6 +200,7 @@ const FIELD_ICON: Partial<Record<Key, AnimatedIcon>> = {
   emergency_name: UserRound,
 };
 const OVERVIEW_TAB = "ozet";
+const ACCESS_ID = "hesap-yetki";
 const PAYROLL_TAB = "ucret";
 const SPECIAL_TAB = "saglik";
 const DISCIPLINE_TAB = "disiplin";
@@ -310,6 +311,19 @@ function focusWhenShown(find: () => HTMLElement | null | undefined, frames = 60)
     const el = find();
     if (el?.getClientRects().length) el.focus();
     else if (frames > 0) focusWhenShown(find, frames - 1);
+  });
+}
+
+/** Scrolls to a block once its tab has finished coming in: until then its place keeps moving. */
+function focusWhenSettled(id: string, last?: number, same = 0, frames = 120) {
+  requestAnimationFrame(() => {
+    const el = document.getElementById(id);
+    const top = el?.getClientRects().length ? el.getBoundingClientRect().top : undefined;
+    const still = top !== undefined && top === last ? same + 1 : 0;
+    if (el && (still >= 12 || (frames <= 0 && top !== undefined))) {
+      el.scrollIntoView({ block: "start" });
+      el.focus({ preventScroll: true });
+    } else if (frames > 0) focusWhenSettled(id, top, still, frames - 1);
   });
 }
 
@@ -920,7 +934,14 @@ export function EmployeeCardView({
     </span>
   );
   const access = (data.account || data.roles) && (
-    <Block title="Hesap ve yetki" icon={KeyRound} bodyClassName="p-4 sm:p-5">
+    <Block
+      id={ACCESS_ID}
+      tabIndex={-1}
+      title="Hesap ve yetki"
+      icon={KeyRound}
+      className="scroll-mt-32 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      bodyClassName="p-4 sm:p-5"
+    >
       <div className="flex flex-col gap-3.5 text-sm">
         {data.account && (
           <div className="flex flex-wrap items-center gap-2">
@@ -1144,11 +1165,15 @@ export function EmployeeCardView({
             attention={
               data.account && account.tone && account.tone !== "success"
                 ? {
-                    label: data.account.login_phone_differs
-                      ? "Giriş numarası farklı"
-                      : `Hesap: ${account.label}`,
+                    label:
+                      "run" in account && account.run === "phone"
+                        ? "Giriş numarası farklı"
+                        : `Hesap: ${account.label}`,
                     tone: account.tone,
-                    onOpen: () => openTab(OVERVIEW_TAB),
+                    onOpen: () => {
+                      openTab(OVERVIEW_TAB);
+                      focusWhenSettled(ACCESS_ID);
+                    },
                   }
                 : undefined
             }

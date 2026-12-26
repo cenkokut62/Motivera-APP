@@ -68,7 +68,12 @@ export function CardHeader({
     form.birth_date && `${age(form.birth_date, today)} yaşında`,
     place,
   ].filter(Boolean);
-  const portrait = <Avatar name={name} id={id} size={112} src={photo} square />;
+  // Smaller beside the name on a phone; the size prop is an inline style.
+  const portrait = (
+    <span className="flex max-sm:[&>*]:size-16! max-sm:[&>span]:text-xl!">
+      <Avatar name={name} id={id} size={112} src={photo} square />
+    </span>
+  );
 
   return (
     <header className="flex flex-col gap-2">
@@ -79,7 +84,7 @@ export function CardHeader({
         </Link>
       </Button>
       <div className="rounded-frame border border-border bg-card p-2 shadow-shell">
-        <div className="flex flex-col gap-5 rounded-shell border border-border/70 bg-background p-4 sm:flex-row sm:items-center sm:p-5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-4 rounded-shell border border-border/70 bg-background p-4 sm:flex-nowrap sm:gap-5 sm:p-5">
           {onPickPhoto ? (
             <>
               <input
@@ -98,7 +103,7 @@ export function CardHeader({
                   <button
                     type="button"
                     aria-label="Fotoğraf seçenekleri"
-                    className="group relative self-start rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:self-center"
+                    className="group relative rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     {portrait}
                     <span
@@ -124,11 +129,11 @@ export function CardHeader({
               </DropdownMenu>
             </>
           ) : (
-            <span className="self-start sm:self-center">{portrait}</span>
+            <span>{portrait}</span>
           )}
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <div className="flex min-w-0 flex-1 basis-40 flex-col gap-1.5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-              <h1 className="font-heading text-[1.75rem] leading-tight font-semibold tracking-[-0.025em] [overflow-wrap:anywhere] sm:text-[2.25rem]">
+              <h1 className="font-heading text-2xl leading-tight font-semibold tracking-[-0.025em] [overflow-wrap:anywhere] sm:text-[2.25rem]">
                 {name}
               </h1>
               {status && (
@@ -158,20 +163,30 @@ export function CardHeader({
             )}
           </div>
           {(form.mobile_phone || form.work_email) && (
-            <div className="flex min-w-0 flex-col gap-2 sm:items-stretch">
+            <div className="flex w-full min-w-0 gap-2 sm:w-auto sm:flex-col">
               {form.mobile_phone && (
-                <Button variant="secondary" asChild className="justify-start tabular-nums">
+                <Button
+                  variant="secondary"
+                  asChild
+                  className="flex-1 tabular-nums sm:flex-none sm:justify-start"
+                >
                   <a href={`tel:${form.mobile_phone}`} aria-label={`Ara: ${form.mobile_phone}`}>
                     <Phone />
-                    {formatPhone(form.mobile_phone)}
+                    <span className="sm:hidden">Ara</span>
+                    <span className="hidden sm:inline">{formatPhone(form.mobile_phone)}</span>
                   </a>
                 </Button>
               )}
               {form.work_email && (
-                <Button variant="secondary" asChild className="max-w-full justify-start">
+                <Button
+                  variant="secondary"
+                  asChild
+                  className="max-w-full flex-1 sm:flex-none sm:justify-start"
+                >
                   <a href={`mailto:${form.work_email}`} title={form.work_email}>
                     <Mail />
-                    <span className="truncate">{form.work_email}</span>
+                    <span className="sm:hidden">E-posta</span>
+                    <span className="hidden truncate sm:inline">{form.work_email}</span>
                   </a>
                 </Button>
               )}
@@ -215,10 +230,10 @@ function stopText(s: Stop, form: Form, today: string): [string, string] {
   }
 }
 
-/** A line on a wide screen, a column on a phone; the stretch already lived is drawn in the accent. */
+/** Equal columns with the dot in the middle; the stretch already lived is drawn in the accent. */
 function Lifeline({ stops, form, today }: { stops: Stop[]; form: Form; today: string }) {
   return (
-    <ol aria-label="Çalışma süreci" className="flex flex-col px-3 pt-4 pb-2 sm:flex-row">
+    <ol aria-label="Çalışma süreci" className="flex px-1 pt-4 pb-2">
       {stops.map((s, i) => {
         const [label, value] = stopText(s, form, today);
         const past = s.on <= today;
@@ -228,13 +243,13 @@ function Lifeline({ stops, form, today }: { stops: Stop[]; form: Form; today: st
           <li
             key={s.kind}
             aria-current={now ? "date" : undefined}
-            className="relative flex gap-3 pb-3 last:pb-0 sm:flex-1 sm:flex-col sm:gap-2 sm:pb-0 sm:last:flex-none sm:last:items-end sm:last:text-right"
+            className="relative flex min-w-0 flex-1 flex-col items-center gap-2 px-1 text-center"
           >
             {next && (
               <span
                 aria-hidden
                 className={cn(
-                  "absolute top-4 bottom-0 left-[0.4375rem] w-0.5 sm:top-[0.4375rem] sm:right-0 sm:bottom-auto sm:left-4 sm:h-0.5 sm:w-auto",
+                  "absolute top-[0.4375rem] left-1/2 h-0.5 w-full",
                   next.on <= today ? "bg-primary" : "bg-border-input",
                 )}
               />
@@ -242,7 +257,7 @@ function Lifeline({ stops, form, today }: { stops: Stop[]; form: Form; today: st
             <span
               aria-hidden
               className={cn(
-                "relative mt-0.5 size-4 shrink-0 rounded-full border-2 sm:mt-0",
+                "relative z-10 size-4 shrink-0 rounded-full border-2",
                 now
                   ? "border-primary bg-primary ring-4 ring-primary/20"
                   : past
@@ -250,9 +265,13 @@ function Lifeline({ stops, form, today }: { stops: Stop[]; form: Form; today: st
                     : "border-border-strong bg-background",
               )}
             />
-            <span className="flex flex-col sm:pr-3 sm:last:pr-0">
-              <span className={cn("text-sm", now ? "font-semibold" : "font-medium")}>{label}</span>
-              <span className="text-[0.8125rem] text-foreground-muted tabular-nums">{value}</span>
+            <span className="flex min-w-0 flex-col">
+              <span className={cn("text-xs sm:text-sm", now ? "font-semibold" : "font-medium")}>
+                {label}
+              </span>
+              <span className="text-xs text-foreground-muted tabular-nums sm:text-[0.8125rem]">
+                {value}
+              </span>
             </span>
           </li>
         );

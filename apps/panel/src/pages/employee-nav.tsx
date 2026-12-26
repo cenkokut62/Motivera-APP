@@ -51,6 +51,11 @@ export function CardNav({
   const sections = cardSections(items.map((x) => x.id));
   const current = sections.find((s) => s.tabs.includes(active)) ?? sections[0]!;
   const item = (tab: string) => items.find((x) => x.id === tab)!;
+  /** Chosen from far down: the new panel starts at its top. */
+  const open = (tab: string) => {
+    if (stuck) mark.current?.scrollIntoView({ block: "start" });
+    onOpen(tab);
+  };
   // On a phone the sections are one scrolling row: the open one must be in sight.
   const row = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -60,7 +65,7 @@ export function CardNav({
 
   return (
     <>
-      <div ref={mark} aria-hidden className="-mb-4 h-px" />
+      <div ref={mark} aria-hidden className="-mb-4 h-px scroll-mt-14 md:scroll-mt-0" />
       <div
         className={cn(
           "sticky top-14 z-20 flex flex-col gap-1.5 rounded-shell border p-1.5 transition-[background-color,box-shadow] duration-(--duration-panel) md:top-2",
@@ -83,7 +88,7 @@ export function CardNav({
                   key={s.id}
                   type="button"
                   aria-current={on ? "true" : undefined}
-                  onClick={() => !on && onOpen(s.tabs[0]!)}
+                  onClick={() => !on && open(s.tabs[0]!)}
                   className={cn(
                     "flex h-10 shrink-0 items-center gap-2 rounded-card px-4 text-sm font-medium whitespace-nowrap transition-colors duration-(--duration-micro)",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
@@ -119,7 +124,13 @@ export function CardNav({
           {current.tabs.map((tab) => {
             const x = item(tab);
             return (
-              <TabsTrigger key={x.id} value={x.id} icon={x.icon} marker={<Dot item={x} />}>
+              <TabsTrigger
+                key={x.id}
+                value={x.id}
+                icon={x.icon}
+                marker={<Dot item={x} />}
+                onClick={() => stuck && mark.current?.scrollIntoView({ block: "start" })}
+              >
                 {x.label}
               </TabsTrigger>
             );

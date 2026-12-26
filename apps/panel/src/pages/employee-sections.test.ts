@@ -62,7 +62,7 @@ describe("lifeline", () => {
     expect(lifeline(form({ hire_date: "" }), "2026-12-26")).toEqual([]);
   });
 
-  it("starts with today for someone not yet started", () => {
+  it("shows only the hiring day for someone not yet started", () => {
     expect(kinds(form({ hire_date: "2027-01-04" }))).toEqual(["hire:2027-01-04"]);
   });
 });
