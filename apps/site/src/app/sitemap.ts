@@ -1,12 +1,11 @@
-import { readdirSync } from "node:fs";
-import path from "node:path";
 import type { MetadataRoute } from "next";
+import { LANGS, ROUTES, path } from "../mk/i18n/core";
 
-/** The home page and every legal page; each legal text has a route of the same name. */
+const SECTIONS = ["ozellikler", "yolculuk", "roller"];
+
+/** Every page in every language; section pages of the home page are left out. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const legal = readdirSync(path.join(process.cwd(), "content/legal"))
-    .filter((f) => f.endsWith(".md"))
-    .map((f) => f.slice(0, -3))
-    .sort();
-  return ["", ...legal].map((slug) => ({ url: `https://motivera.app/${slug}` }));
+  return ["home", ...ROUTES.filter((id) => !SECTIONS.includes(id))].flatMap((id) =>
+    LANGS.map(([lang]) => ({ url: `https://motivera.app${path(id, lang)}` })),
+  );
 }
