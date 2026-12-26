@@ -219,7 +219,7 @@ export function ProfilePage({
 
   const name = card ? fullName(card) : panel.fullName || panel.email;
   const [params, setParams] = useSearchParams();
-  const sections = profileSections(Boolean(card));
+  const sections = profileSections(card !== null);
   const active = sections.find((x) => x.id === params.get("bolum")) ?? sections[0]!;
   // A section is built when first opened and then stays, so typed values survive switching.
   const [seen, setSeen] = useState<SectionId[]>([]);

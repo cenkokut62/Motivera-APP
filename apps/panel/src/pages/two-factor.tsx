@@ -377,7 +377,7 @@ export function RequireTwoFactorCard() {
         <p className="text-sm text-foreground-muted">
           {rich("Önce {profile} sayfasından kendi hesabınızda iki adımlı doğrulamayı kurun.", {
             profile: (
-              <Link to={`/${slug}/profil`} className={linkClass}>
+              <Link to={`/${slug}/profil?bolum=guvenlik`} className={linkClass}>
                 {t("Profilim")}
               </Link>
             ),
