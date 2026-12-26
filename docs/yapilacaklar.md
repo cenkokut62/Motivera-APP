@@ -295,7 +295,8 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Koyu tema, az hareket ayarı ve dokunmatik cihaz sihirbazda gözle denenmedi.
 
 ## Genel bakış yenilemesi (2026-12-26)
-- Canlıdaki gerçek veriyle tarayıcıda gezilmedi (örnek veriyle gezildi): boş firma, kapsamlı yönetici ve kartı olmayan sahip görünümleri dahil. Grafik çubuğuna ve halka dilimine fareyle tıklama elle denenmedi.
+- Canlıda test firmasının sahibiyle gezildi (2026-12-26); boş firma, kapsamlı yönetici, kartı olmayan sahip ve çalışan hesabıyla gezilmedi. Telefon görünümü, grafik çubuğuna ve halka dilimine fareyle tıklama canlıda denenmedi.
+- Sayıların altındaki 12 aylık çizgiler ve yeni tema geçişi yalnızca örnek veriyle denendi; HQ'da tema geçişine bakılmadı.
 - "Onay bekleyen talep" sayısı Raporlar'a gider: firma genelinde taleplerin listelendiği bir ekran yok, sayı ile açılan liste birebir örtüşmez.
 - "Eksik evrak onayı" kişi × evrak sayısıdır; açılan liste onayı eksik evrakları gösterir, satır sayısı bu sayıyla aynı olmaz.
 - "Aktif çalışan" grafiğinden açılan personel listesi "ayrıldı" dışındaki herkesi gösterir.

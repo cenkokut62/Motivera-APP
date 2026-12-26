@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(16);
+select plan(20);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000071a0', 'db-owner-a@example.invalid'),
@@ -96,6 +96,14 @@ select pg_temp.as_user('a1');
 select throws_ok($$select public.asset_leavers(pg_temp.tid('db-test-a'))$$, '42501', null, 'needs assets.manage');
 select pg_temp.as_user('b0');
 select throws_ok($$select public.asset_leavers(pg_temp.tid('db-test-a'))$$, '42501', null, 'not another firm''s');
+select pg_temp.as_user('a0');
+select is(public.overview_trends(pg_temp.tid('db-test-a')) #>> '{assets_out,11,count}', '1',
+  'the last point of a trend is the number above it');
+select is(public.overview_trends(pg_temp.tid('db-test-a')) #>> '{assets_out,10,count}', '0', 'and last month had none');
+select pg_temp.as_user('a1');
+select is(public.overview_trends(pg_temp.tid('db-test-a')), '{}'::jsonb, 'no trends without the permissions');
+select pg_temp.as_user('b0');
+select is(public.overview_trends(pg_temp.tid('db-test-a')), '{}'::jsonb, 'nor for another firm');
 reset role;
 
 select * from finish();

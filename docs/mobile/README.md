@@ -518,6 +518,7 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 
 ## Değişiklik günlüğü
 
+- **2026-12-26** — Yeni `rpc('overview_trends', { p_tenant_id })`: panel ana sayfasındaki sayıların son 12 ayı (`requests_waiting`, `checklists_open`, `assets_out`; yetkisi olmayan bölüm cevapta yoktur). Yalnızca okuma, zorunlu mobil iş yok, geriye uyumlu.
 - **2026-12-26** — `rpc('overview')` ve `rpc('overview_charts')` yeni alanlar döner; eskiler aynen kalır. `overview.firm`: `away` ve `away_total` (bugün izinde), `people` (işe yeni giren: son 7 gün; doğum günü ve iş yıl dönümü: bugün), `documents_required`, `checklist_tasks`, `checklist_done`. Kişilerde `can_open` yalnızca kartı açılabiliyorsa `true`. `overview_charts`: `departments_total`, `moves`, `requests_monthly`, `away_days` (14 gün), duyurularda `read`/`total` (yalnızca `announcements.manage`). Zorunlu mobil iş yok, geriye uyumlu.
 - **2026-12-26** — Yeni `rpc('overview_charts', { p_tenant_id })`: panel ana sayfasının grafik verisi (`headcount`, `departments`, `requests`, `leave`, `upcoming`, `announcements`; yetkisi olmayan bölüm cevapta yoktur). Yalnızca okuma, zorunlu mobil iş yok, geriye uyumlu. `hq_overview_charts` yalnızca HQ.
 - **2026-12-26:** `GET /v1/messages/{lang}` listesine BFF giriş ve şifre uçlarının mesajları eklendi. Geriye uyumlu. Panelde dil seçimi canlıda açıldı: mobilde seçilen dil panelde de uygulanır.

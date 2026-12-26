@@ -25,7 +25,7 @@ function apply(theme: Theme) {
 }
 
 /**
- * Light/dark switch for the top bar. The new theme spreads as a circle from the switch
+ * Light/dark switch for the top bar. The new theme wipes down from the top, as on the site
  * (View Transitions API); without the API, or with reduced motion, it changes at once.
  */
 export function ThemeToggle({ className }: { className?: string }) {
@@ -51,7 +51,7 @@ export function ThemeToggle({ className }: { className?: string }) {
     };
   }, []);
 
-  function toggle(e: React.MouseEvent<HTMLButtonElement>) {
+  function toggle() {
     const next: Theme = dark ? "light" : "dark";
     localStorage.setItem(THEME_KEY, next);
     const change = () => {
@@ -61,18 +61,11 @@ export function ThemeToggle({ className }: { className?: string }) {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!document.startViewTransition || reduced) return change();
 
-    const box = e.currentTarget.getBoundingClientRect();
-    const x = box.left + box.width / 2;
-    const y = box.top + box.height / 2;
-    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    document.startViewTransition(change).ready.then(() => {
+    // Same wipe as the site's animate-ui ThemeToggler with direction="ttb".
+    void document.startViewTransition(change).ready.then(() => {
       document.documentElement.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-        {
-          duration: 520,
-          easing: "cubic-bezier(0.2, 0, 0, 1)",
-          pseudoElement: "::view-transition-new(root)",
-        },
+        { clipPath: ["inset(0 0 100% 0)", "inset(0 0 0 0)"] },
+        { duration: 700, easing: "ease-in-out", pseudoElement: "::view-transition-new(root)" },
       );
     });
   }

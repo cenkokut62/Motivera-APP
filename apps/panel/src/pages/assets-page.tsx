@@ -207,52 +207,55 @@ export function AssetsPage() {
         )
       }
     >
-      <Block
-        title={t("Zimmetlerim")}
-        icon={MODULE_ICONS.zimmet}
-        note={
-          unconfirmed > 0
-            ? t("{count} eşya teslim onayınızı bekliyor", { count: unconfirmed })
-            : undefined
-        }
-      >
-        {mine === undefined ? (
-          <p className="p-3 text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
-        ) : mine.length === 0 ? (
-          <EmptyState
-            illustration="assets"
-            title={t("Üzerinize zimmetli eşya yok")}
-            description={t(
-              "Size bir eşya verildiğinde burada görünür, teslim aldığınızı buradan onaylarsınız.",
-            )}
-          />
-        ) : (
-          <Rows>
-            {mine.map((m) => (
-              <Row
-                key={m.assignment_id}
-                data-record={m.asset_id}
-                lead={
-                  <IconTile
-                    icon={MODULE_ICONS.zimmet}
-                    tone={m.confirmed_at ? "success" : "neutral"}
-                  />
-                }
-                title={m.name}
-                detail={`${m.tag}${m.serial_no ? ` · ${t("seri no {serial}", { serial: m.serial_no })}` : ""} · ${t("{date} tarihinde verildi", { date: dateFmt.format(new Date(m.assigned_at)) })}`}
-              >
-                {m.confirmed_at ? (
-                  <Badge tone="success">{t("Teslim aldınız")}</Badge>
-                ) : (
-                  <Button size="sm" onClick={() => void confirm(m)}>
-                    {t("Teslim aldım")}
-                  </Button>
-                )}
-              </Row>
-            ))}
-          </Rows>
-        )}
-      </Block>
+      {/* A narrowed list was asked for: it comes first, without my own things above it. */}
+      {!(manage && view) && (
+        <Block
+          title={t("Zimmetlerim")}
+          icon={MODULE_ICONS.zimmet}
+          note={
+            unconfirmed > 0
+              ? t("{count} eşya teslim onayınızı bekliyor", { count: unconfirmed })
+              : undefined
+          }
+        >
+          {mine === undefined ? (
+            <p className="p-3 text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
+          ) : mine.length === 0 ? (
+            <EmptyState
+              illustration="assets"
+              title={t("Üzerinize zimmetli eşya yok")}
+              description={t(
+                "Size bir eşya verildiğinde burada görünür, teslim aldığınızı buradan onaylarsınız.",
+              )}
+            />
+          ) : (
+            <Rows>
+              {mine.map((m) => (
+                <Row
+                  key={m.assignment_id}
+                  data-record={m.asset_id}
+                  lead={
+                    <IconTile
+                      icon={MODULE_ICONS.zimmet}
+                      tone={m.confirmed_at ? "success" : "neutral"}
+                    />
+                  }
+                  title={m.name}
+                  detail={`${m.tag}${m.serial_no ? ` · ${t("seri no {serial}", { serial: m.serial_no })}` : ""} · ${t("{date} tarihinde verildi", { date: dateFmt.format(new Date(m.assigned_at)) })}`}
+                >
+                  {m.confirmed_at ? (
+                    <Badge tone="success">{t("Teslim aldınız")}</Badge>
+                  ) : (
+                    <Button size="sm" onClick={() => void confirm(m)}>
+                      {t("Teslim aldım")}
+                    </Button>
+                  )}
+                </Row>
+              ))}
+            </Rows>
+          )}
+        </Block>
+      )}
 
       {manage && (
         <Block
