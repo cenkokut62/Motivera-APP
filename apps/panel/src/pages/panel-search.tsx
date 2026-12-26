@@ -1,5 +1,5 @@
 import { dateLocale, t } from "@motivera/ui/i18n";
-import { GlobalSearch, type GlobalSearchItem, useSearchRecords } from "@motivera/ui";
+import { Avatar, GlobalSearch, type GlobalSearchItem, useSearchRecords } from "@motivera/ui";
 import { SupportContext } from "@motivera/ui/support";
 import { Headphones, Megaphone, Zap } from "@motivera/ui/icons";
 import { useCallback, useContext, useMemo } from "react";
@@ -32,7 +32,9 @@ async function loadEmployees(panel: PanelState): Promise<GlobalSearchItem[]> {
         group: t("Personel"),
         label: `${e.first_name} ${e.last_name}`,
         detail: [e.employee_no, e.title].filter(Boolean).join(", "),
-        icon: <MODULE_ICONS.personel />,
+        // The photo comes by card id from PanelPhotos; initials without one.
+        icon: <Avatar name={`${e.first_name} ${e.last_name}`} id={e.id} size={32} />,
+        avatar: true,
         to: `/${panel.slug}/personel/${e.id}`,
       });
     if (data.length < PAGE_ROWS) return out;

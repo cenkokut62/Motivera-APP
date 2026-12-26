@@ -249,6 +249,25 @@ describe("temporary code resend and bulk notices", () => {
     expect(await res.json()).toEqual({ sent: 25, no_email: 0, send_failed: 0, remaining: 5 });
     expect(backend.issueCode).toHaveBeenCalledTimes(25);
   });
+
+  it("sends only to the chosen people who wait", async () => {
+    const other = "3d0e5f2a-6b7c-4d8e-9f0a-1b2c3d4e5f60";
+    const { app, backend } = setup({ unnotified: vi.fn(async () => [CARD, "id-2"]) });
+    const res = await post(app, "/v1/tenants/kaya-tekstil/account-notices", { ids: [CARD, other] });
+    expect(await res.json()).toEqual({ sent: 1, no_email: 0, send_failed: 0, remaining: 0 });
+    expect(backend.issueCode).toHaveBeenCalledTimes(1);
+  });
+
+  it("never turns an empty or broken choice into everyone", async () => {
+    const { app, backend } = setup({ unnotified: vi.fn(async () => [CARD]) });
+    const empty = await post(app, "/v1/tenants/kaya-tekstil/account-notices", { ids: [] });
+    expect(await empty.json()).toEqual({ sent: 0, no_email: 0, send_failed: 0, remaining: 0 });
+    for (const ids of [CARD, [1], ["x"], null])
+      expect((await post(app, "/v1/tenants/kaya-tekstil/account-notices", { ids })).status).toBe(
+        400,
+      );
+    expect(backend.issueCode).not.toHaveBeenCalled();
+  });
 });
 
 describe("POST /v1/tenants/:slug/employees/import", () => {

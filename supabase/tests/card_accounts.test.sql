@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(24);
+select plan(27);
 
 insert into auth.users (id, email, phone, raw_user_meta_data) values
   ('00000000-0000-4000-a000-000000000da0', 'ca-owner-a@example.invalid', null, '{"full_name":"Lale Çınar"}'),
@@ -138,6 +138,26 @@ select throws_ok(
   $$update public.employees set status = 'left', leave_date = current_date, leave_reason = '03'
     where user_id = '00000000-0000-4000-a000-000000000da0'$$,
   'P0001', null, 'the owner''s card cannot be set to left');
+
+-- 25-27: who waits for the notice (personnel list): two in firm A, one of them without e-mail,
+-- one in firm B.
+select public.create_employee_account('00000000-0000-4000-a000-000000000db0', (select tenant_b from ids),
+  '00000000-0000-4000-a000-000000000dd0', true, pg_temp.card('20', (select pos_b from ids), null, null),
+  '{"mobile_phone":"+905321119202"}');
+insert into private.temp_codes (user_id, tenant_id, employee_id, notify_error)
+select e.user_id, e.tenant_id, e.id, case when e.employee_no = '13' then 'no_email' end
+from public.employees e where e.tenant_id = (select tenant_a from ids) and e.employee_no in ('10', '13')
+on conflict (user_id) do update set notified_at = null, kind = 'first', notify_error = excluded.notify_error;
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-a000-000000000da0","role":"authenticated","aal":"aal1"}', true);
+select results_eq(
+  $$select unnest(public.unnotified_account_ids((select tenant_a from ids))) order by 1$$,
+  $$select id from public.employees where tenant_id = (select tenant_a from ids) and employee_no in ('10', '13') order by 1$$,
+  'everyone waiting is listed, those without e-mail too');
+select is(public.unnotified_account_ids((select tenant_b from ids)), '{}'::uuid[],
+  'another firm''s waiting accounts are not listed');
+select ok(not has_function_privilege('anon', 'public.unnotified_account_ids(uuid)', 'execute'),
+  'anon cannot ask');
 
 select * from finish();
 rollback;

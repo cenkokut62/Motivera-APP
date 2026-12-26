@@ -172,7 +172,9 @@ export function pageList(current: number, count: number): (number | "gap")[] {
     return p - before === 2 ? [p - 1, p] : ["gap" as const, p];
   });
 }
-const norm = (s: string) => s.toLocaleLowerCase("tr-TR");
+/** Lower case with Turkish rules, then without its letters' marks: "koc" finds "Koç", "sahin" finds "Şahin". */
+export const norm = (s: string) =>
+  s.toLocaleLowerCase("tr-TR").replace(/ı/g, "i").normalize("NFD").replace(/\p{M}/gu, "");
 const countFmt = new Intl.NumberFormat("tr-TR");
 
 export function DataTable<T extends RowData>({
@@ -199,6 +201,8 @@ export function DataTable<T extends RowData>({
   selection,
   live = false,
   fitViewport = false,
+  flush = false,
+  resizable = false,
 }: {
   data: T[];
   columns: DataTableColumn<T>[];
@@ -248,6 +252,10 @@ export function DataTable<T extends RowData>({
   live?: boolean;
   /** Keep the page from scrolling: rows scroll inside the table under a sticky header. */
   fitViewport?: boolean;
+  /** No frame around it: the table sits on the page. */
+  flush?: boolean;
+  /** Column widths by dragging the header's edge (or its arrow keys); kept with the column choice. */
+  resizable?: boolean;
 }) {
   const [query, setQuery] = useState(initialFilters?.query ?? "");
   const rows = useMemo(() => {
@@ -281,6 +289,19 @@ export function DataTable<T extends RowData>({
   });
 
   const { columnVisibility, sorting } = table.state;
+  const [widths, setWidths] = useState<Record<string, number>>(() =>
+    resizable && storageKey ? readWidths(safeRead(`${storageKey}:widths`)) : {},
+  );
+  const resize = (id: string, width: number) =>
+    setWidths((all) => {
+      const next = { ...all, [id]: Math.round(Math.max(96, Math.min(640, width))) };
+      try {
+        if (storageKey) localStorage.setItem(`${storageKey}:widths`, JSON.stringify(next));
+      } catch {
+        // as above: the width lasts until reload
+      }
+      return next;
+    });
   useEffect(() => {
     if (!storageKey) return;
     try {
@@ -349,14 +370,20 @@ export function DataTable<T extends RowData>({
   }, [fitViewport, loading]);
 
   const frame = (
-    <div className="flex min-w-0 flex-col overflow-hidden rounded-shell border border-border bg-card shadow-(--shadow-shell)">
+    <div
+      className={cn(
+        "flex min-w-0 flex-col",
+        !flush &&
+          "overflow-hidden rounded-shell border border-border bg-card shadow-(--shadow-shell)",
+      )}
+    >
       {title && (
         <div className="px-4.5 pt-3.5">
           <h2 className="font-heading text-base leading-snug font-semibold">{title}</h2>
           {note && <p className="text-[0.8125rem] text-foreground-muted">{note}</p>}
         </div>
       )}
-      <div className="flex flex-wrap items-center gap-2 p-2.5">
+      <div className={cn("flex flex-wrap items-center gap-2", flush ? "pb-4" : "p-2.5")}>
         {search && (
           <div className="relative w-full sm:w-72">
             <Search
@@ -432,7 +459,8 @@ export function DataTable<T extends RowData>({
       <div
         ref={bodyRef}
         className={cn(
-          "relative mx-2 overflow-x-auto rounded-card border border-border/70 bg-background p-1.5 pt-0 [scrollbar-width:thin]",
+          "relative overflow-x-auto [scrollbar-width:thin]",
+          !flush && "mx-2 rounded-card border border-border/70 bg-background p-1.5 pt-0",
           maxBody && "overflow-y-auto",
         )}
         style={maxBody ? { maxHeight: maxBody } : undefined}
@@ -490,7 +518,8 @@ export function DataTable<T extends RowData>({
                               ? "descending"
                               : undefined
                         }
-                        className={HEAD}
+                        className={cn(HEAD, resizable && "group/head relative")}
+                        style={widths[col.id] ? { width: widths[col.id] } : undefined}
                       >
                         <span className="gap-0.5">
                           {header.isPlaceholder ? null : col.getCanSort() ? (
@@ -519,6 +548,12 @@ export function DataTable<T extends RowData>({
                             />
                           )}
                         </span>
+                        {resizable && (
+                          <ResizeHandle
+                            label={String(col.columnDef.header ?? col.id)}
+                            onResize={(width) => resize(col.id, width)}
+                          />
+                        )}
                       </th>
                     );
                   })}
@@ -604,7 +639,17 @@ export function DataTable<T extends RowData>({
                         )}
                         {row.getVisibleCells().map((cell) => (
                           <td key={cell.id} className="h-16 px-4 align-middle">
-                            <table.FlexRender cell={cell} />
+                            {widths[cell.column.id] ? (
+                              <div
+                                className="truncate"
+                                // The cell's padding is part of the chosen width.
+                                style={{ width: widths[cell.column.id]! - 32 }}
+                              >
+                                <table.FlexRender cell={cell} />
+                              </div>
+                            ) : (
+                              <table.FlexRender cell={cell} />
+                            )}
                           </td>
                         ))}
                       </tr>
@@ -618,7 +663,12 @@ export function DataTable<T extends RowData>({
       </div>
 
       {!loading && filtered > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[0.8125rem] text-foreground-muted sm:px-5">
+        <div
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-3 py-3 text-[0.8125rem] text-foreground-muted",
+            !flush && "px-4 sm:px-5",
+          )}
+        >
           <p aria-live="polite" className="tabular-nums">
             {rich(
               filtered > size ? msg("{range} / {number} kayıt") : msg("{number} kayıt"),
@@ -739,6 +789,46 @@ export function DataTable<T extends RowData>({
         </div>
       )}
     </div>
+  );
+}
+
+function readWidths(raw: string | null): Record<string, number> {
+  try {
+    const v = JSON.parse(raw ?? "{}") as Record<string, unknown>;
+    return Object.fromEntries(
+      Object.entries(v).filter((e): e is [string, number] => typeof e[1] === "number"),
+    );
+  } catch {
+    return {};
+  }
+}
+
+/** The right edge of a header cell. Measures the cell itself, so the first drag does not jump. */
+function ResizeHandle({ label, onResize }: { label: string; onResize: (width: number) => void }) {
+  const cell = (el: Element) => el.parentElement!.getBoundingClientRect().width;
+  return (
+    <button
+      type="button"
+      aria-label={t("{name}: sütun genişliği", { name: label })}
+      className="absolute top-3 right-0 h-8 w-2 cursor-col-resize touch-none rounded-full opacity-0 group-hover/head:opacity-100 focus-visible:opacity-100 after:absolute after:inset-y-1.5 after:left-[3px] after:w-0.5 after:rounded-full after:bg-primary"
+      onKeyDown={(e) => {
+        const step = e.key === "ArrowRight" ? 16 : e.key === "ArrowLeft" ? -16 : 0;
+        if (!step) return;
+        e.preventDefault();
+        onResize(cell(e.currentTarget) + step);
+      }}
+      onPointerDown={(e) => {
+        const start = e.clientX;
+        const width = cell(e.currentTarget);
+        const move = (m: PointerEvent) => onResize(width + m.clientX - start);
+        const up = () => {
+          window.removeEventListener("pointermove", move);
+          window.removeEventListener("pointerup", up);
+        };
+        window.addEventListener("pointermove", move);
+        window.addEventListener("pointerup", up);
+      }}
+    />
   );
 }
 

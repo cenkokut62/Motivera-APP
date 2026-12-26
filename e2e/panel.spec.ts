@@ -388,3 +388,42 @@ test("the start page's numbers open the list they count", async ({ page }) => {
   await page.getByRole("link", { name: /kişi izinde/ }).click();
   await expect(page).toHaveURL(/izin-takvimi\?gun=2027-01-05/);
 });
+
+test("the notice goes only to the chosen person, and search shows their picture", async ({
+  page,
+}) => {
+  const person = (id: string, first_name: string, last_name: string, employee_no: string) => ({
+    id,
+    first_name,
+    last_name,
+    employee_no,
+    title: "Satış uzmanı",
+    status: "active",
+  });
+  const selin = "00000000-0000-4000-a000-0000000000e1";
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_permissions: ["panel.access", "employees.view", "members.invite"],
+      unnotified_account_ids: [selin, "00000000-0000-4000-a000-0000000000e2"],
+    },
+    tables: {
+      employees: [
+        person(selin, "Selin", "Koç", "S-001"),
+        person("00000000-0000-4000-a000-0000000000e2", "Mert", "Aydın", "S-002"),
+      ],
+    },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/personel");
+  await page.getByRole("checkbox", { name: "Selin Koç: seç" }).click();
+  await page.getByRole("button", { name: "Bildirim gönder (1)" }).click();
+  await expect
+    .poll(() => calls["/v1/tenants/ornek-tekstil/account-notices"])
+    .toEqual([{ ids: [selin] }]);
+
+  await page.getByRole("searchbox").fill("koc");
+  await expect(page).toHaveURL(/\?ara=koc$/);
+
+  await page.getByRole("combobox", { name: "Kişi, sayfa veya kayıt ara" }).fill("selin");
+  await expect(page.getByRole("option", { name: /Selin Koç/ })).toBeVisible();
+});

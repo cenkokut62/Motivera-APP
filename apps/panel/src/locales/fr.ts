@@ -5476,4 +5476,13 @@ export default {
   "Eksik evrak onayı": "Approbations de documents manquantes",
   "Deneme süresi 30 gün içinde bitiyor": "Période d'essai se terminant sous 30 jours",
   "Dikkat gerekenler": "À surveiller",
+  "{name}: sütun genişliği": "{name} : largeur de colonne",
+  "{count} kişinin e-posta adresi yok.": "{count} personnes n'ont pas d'adresse e-mail.",
+  "Denemesi 30 günde biten": "Essai se terminant sous 30 jours",
+  "Panele girebilen": "Avec accès au panneau",
+  "Bildirim bekleyen": "En attente de la notification",
+  "Bildirim gönderiliyor: {done} / {total}": "Envoi des notifications : {done} / {total}",
+  "Excel'e aktar": "Exporter vers Excel",
+  "Bildirim gönder ({count})": "Envoyer la notification ({count})",
+  "Bu görünümde kimse yok": "Personne dans cette vue",
 } satisfies Catalog;

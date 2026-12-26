@@ -12,6 +12,8 @@ import { Button } from "./button";
 
 export interface GlobalSearchItem extends SearchItem {
   icon: ReactNode;
+  /** The icon is a person's picture: shown as it is, without the tile around it. */
+  avatar?: boolean;
   to: string;
 }
 
@@ -242,7 +244,11 @@ function SearchBox({
                     >
                       <span
                         aria-hidden
-                        className="grid size-8 shrink-0 place-items-center rounded-[0.5rem] bg-background text-foreground ring-1 ring-border [&>svg]:size-[1.125rem]"
+                        className={cn(
+                          "grid size-8 shrink-0 place-items-center",
+                          !item.avatar &&
+                            "rounded-[0.5rem] bg-background text-foreground ring-1 ring-border [&>svg]:size-[1.125rem]",
+                        )}
                       >
                         {item.icon}
                       </span>

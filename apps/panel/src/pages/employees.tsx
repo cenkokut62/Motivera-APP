@@ -1,3 +1,4 @@
+import { downloadCsv } from "@motivera/ui/csv";
 import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Alert,
@@ -12,11 +13,13 @@ import {
   formatPhone,
   textFilter,
   rangeFilter,
+  cn,
   toast,
 } from "@motivera/ui";
+import { SlidingNumber } from "@animate-ui/react/primitives/texts/sliding-number";
 import { ListPlus, UserPlus } from "lucide-react";
-import { Send, Upload } from "@motivera/ui/icons";
-import { useEffect, useMemo, useState } from "react";
+import { Download, Send, Upload } from "@motivera/ui/icons";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { type PanelState, usePanel } from "../lib/panel";
 import {
@@ -29,6 +32,7 @@ import {
   fullName,
   isCustom,
 } from "./employee-form";
+import { type ListFilters, readAddress, writeAddress } from "./employee-address";
 import { type ListField, listFields, listSelect } from "./employee-list-fields";
 import { Narrowed } from "./narrowed";
 import { daysLeft } from "./documents";
@@ -54,6 +58,8 @@ export interface EmployeeRow {
   panel: boolean;
   avatarUrl?: string;
   probationEnd?: string | null;
+  /** Has an account whose temporary code has not gone out yet. */
+  unnotified?: boolean;
   /** Values of the catalog columns (listFields); nothing else is loaded. */
   fields: Partial<Record<Key, string | number | boolean | string[] | null>>;
 }
@@ -72,9 +78,10 @@ type Loaded = Record<string, string | number | null>;
 export async function loadEmployees(
   tenantId: string,
   canPersonal: boolean,
+  canInvite = false,
 ): Promise<{ rows: EmployeeRow[]; org: OrgData; fields: ListField[] }> {
   const select = listSelect(listFields(canPersonal));
-  const [people, managers, org, panelIds, personal] = await Promise.all([
+  const [people, managers, org, panelIds, personal, waiting] = await Promise.all([
     supabase
       .from("employees")
       .select(select.employees)
@@ -94,7 +101,10 @@ export async function loadEmployees(
           .eq("tenant_id", tenantId)
           .returns<(Loaded & { employee_id: string })[]>()
       : { data: [], error: null },
+    canInvite ? supabase.rpc("unnotified_account_ids", { p_tenant_id: tenantId }) : null,
   ]);
+  // Without the answer the list still stands, only the notice figure and buttons stay away.
+  const due = waiting?.data ? new Set(waiting.data as string[]) : undefined;
   if (personal.error) throw personal.error;
   const personalOf = new Map((personal.data ?? []).map((p) => [p.employee_id, p]));
   if (people.error) throw people.error;
@@ -130,59 +140,55 @@ export async function loadEmployees(
       probationEnd: e.probation_end_date as string | null,
       panel: inPanel.has(e.id),
       avatarUrl: avatar(e) && urls.get(avatar(e)!),
+      unnotified: due?.has(e.id),
       fields: Object.fromEntries(fields.map((f) => [f.key, read(f.personal ? p : e, f.key)])),
     };
   });
   return { rows, org, fields };
 }
 
-/** "Bildirimleri gönder": temporary codes for accounts whose notice has not gone out (doc §6). */
-function NoticeButton({ panel }: { panel: PanelState }) {
-  const [count, setCount] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const allowed = panel.permissions.has("members.invite");
+/** People per call: the server mails them one by one, and the bar moves after each call. */
+const CHUNK = 5;
 
-  useEffect(() => {
-    if (!allowed) return;
-    let cancelled = false;
-    supabase
-      .rpc("unnotified_account_count", { p_tenant_id: panel.tenantId })
-      .then(({ data }) => !cancelled && setCount((data as number | null) ?? 0));
-    return () => {
-      cancelled = true;
-    };
-  }, [allowed, panel.tenantId, panel.revision]);
-
-  if (!allowed || count === 0) return null;
-
-  async function send() {
-    setBusy(true);
-    const { status, data } = await accountPost<{
-      sent?: number;
-      send_failed?: number;
-      remaining?: number;
-    }>(`/v1/tenants/${encodeURIComponent(panel.slug)}/account-notices`);
-    setBusy(false);
-    if (data.sent === undefined)
-      return toast.error(t("Bildirimler gönderilemedi"), {
-        description: ACCOUNT_ERRORS[String(status)] ?? t("Tekrar deneyin."),
-      });
-    const parts = [t("{count} kişiye geçici kod gönderildi.", { count: data.sent })];
-    if (data.send_failed) parts.push(t("{count} gönderim başarısız.", { count: data.send_failed }));
-    if (data.remaining)
-      parts.push(t("{count} kişi kaldı; tekrar gönderin.", { count: data.remaining }));
-    (data.send_failed ? toast.error : toast.success)(t("Bildirimler gönderildi"), {
-      description: parts.join(" "),
-    });
-    panel.refresh();
+/** Sends the sign-in notice to these people and tells what happened. */
+async function sendNotices(panel: PanelState, ids: string[], done: (count: number) => void) {
+  const total = { sent: 0, send_failed: 0, no_email: 0 };
+  let handled = 0;
+  let failure: string | undefined;
+  while (handled < ids.length) {
+    if (handled) await new Promise((r) => setTimeout(r, 600));
+    const chunk = ids.slice(handled, handled + CHUNK);
+    const { status, data } = await accountPost<Partial<typeof total>>(
+      `/v1/tenants/${encodeURIComponent(panel.slug)}/account-notices`,
+      { ids: chunk },
+    );
+    if (data.sent === undefined) {
+      failure = ACCOUNT_ERRORS[String(status)] ?? t("Tekrar deneyin.");
+      break;
+    }
+    total.sent += data.sent;
+    total.send_failed += data.send_failed ?? 0;
+    total.no_email += data.no_email ?? 0;
+    handled += chunk.length;
+    done(handled);
   }
-
-  return (
-    <Button variant="secondary" onClick={send} disabled={busy}>
-      <Send />
-      {t("Bildirimleri gönder ({count})", { count })}
-    </Button>
+  const parts = [];
+  if (total.sent || !failure)
+    parts.push(t("{count} kişiye geçici kod gönderildi.", { count: total.sent }));
+  if (total.send_failed) parts.push(t("{count} gönderim başarısız.", { count: total.send_failed }));
+  if (total.no_email)
+    parts.push(t("{count} kişinin e-posta adresi yok.", { count: total.no_email }));
+  if (handled < ids.length)
+    parts.push(
+      t("{count} kişi kaldı; tekrar gönderin.", { count: ids.length - handled }),
+      failure!,
+    );
+  const bad = total.send_failed > 0 || handled < ids.length;
+  (bad ? toast.error : toast.success)(
+    handled || !failure ? t("Bildirimler gönderildi") : t("Bildirimler gönderilemedi"),
+    { description: parts.join(" ") },
   );
+  panel.refresh();
 }
 
 /** /:slug/personel — every employee of the tenant (doc §6). */
@@ -195,9 +201,11 @@ export function EmployeesPage() {
   const canPersonal = panel.permissions.has("employees.personal.view");
   const fields = useMemo(() => data?.fields ?? listFields(canPersonal), [data, canPersonal]);
 
+  const canInvite = panel.permissions.has("members.invite");
+
   useEffect(() => {
     let cancelled = false;
-    loadEmployees(panel.tenantId, canPersonal).then(
+    loadEmployees(panel.tenantId, canPersonal, canInvite).then(
       (r) => {
         if (cancelled) return;
         setData(r);
@@ -209,7 +217,7 @@ export function EmployeesPage() {
       cancelled = true;
     };
     // revision grows on every personnel or structure change in the tenant
-  }, [panel.tenantId, panel.revision, canPersonal]);
+  }, [panel.tenantId, panel.revision, canPersonal, canInvite]);
 
   return (
     <EmployeesView
@@ -218,6 +226,7 @@ export function EmployeesPage() {
       org={data?.org}
       fields={fields}
       failed={failed}
+      sendNotices={canInvite ? (ids, done) => sendNotices(panel, ids, done) : undefined}
     />
   );
 }
@@ -234,6 +243,14 @@ function endsWithin(date: string | null | undefined, days: number) {
   return left !== null && left >= 0 && left <= days;
 }
 
+function exportRows(rows: EmployeeRow[]) {
+  downloadCsv(
+    "personel.csv",
+    [t("Personel"), t("Sicil no"), t("Unvan"), t("Departman"), t("Lokasyon"), t("Yönetici")],
+    rows.map((r) => [r.name, r.employeeNo, r.title, r.department, r.location, r.manager]),
+  );
+}
+
 /** The list itself; the dev preview renders it with sample data. */
 export function EmployeesView({
   panel,
@@ -241,6 +258,7 @@ export function EmployeesView({
   org,
   fields,
   failed,
+  sendNotices,
 }: {
   panel: PanelState;
   rows: EmployeeRow[] | undefined;
@@ -248,19 +266,59 @@ export function EmployeesView({
   /** Catalog columns (listFields), already cut to the viewer's permissions. */
   fields: ListField[];
   failed?: boolean;
+  /** Sends the notice to these people, telling how many are done. Without it there is no such action. */
+  sendNotices?: (ids: string[], done: (count: number) => void) => Promise<void>;
 }) {
   const base = `/${panel.slug}/personel`;
-  // From the start page: ?departman=, ?durum=calisan (everyone still here), ?deneme=1 (probation ends in 30 days).
-  const [query] = useSearchParams();
-  const asked = query.get("departman");
+  // The list's filters live in the address, so a filtered list can be shared (and the start page can ask one):
+  // ?departman=, ?durum=calisan (everyone still here), ?lokasyon=, ?panel=, ?ara=, ?deneme=1, ?bildirim=1.
+  const [query, setQuery] = useSearchParams();
+  const address = query.toString();
+  // A new address from outside starts the table again; what the table wrote itself does not.
+  const written = useRef(address);
+  const [seen, setSeen] = useState({ address, version: 0 });
+  if (seen.address !== address)
+    setSeen({ address, version: seen.version + (written.current === address ? 0 : 1) });
   const probation = query.has("deneme");
+  const waiting = query.has("bildirim");
   const shownRows = useMemo(
     () =>
-      probation && rows
-        ? rows.filter((r) => r.status !== "left" && endsWithin(r.probationEnd, 30))
-        : rows,
-    [rows, probation],
+      rows?.filter(
+        (r) =>
+          (!probation || (r.status !== "left" && endsWithin(r.probationEnd, 30))) &&
+          (!waiting || r.unnotified),
+      ),
+    [rows, probation, waiting],
   );
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // A write still waiting must not undo a newer address or follow the reader to another page.
+  useEffect(() => () => clearTimeout(timer.current), [address]);
+  const save = useCallback(
+    (filters: ListFilters) => {
+      clearTimeout(timer.current);
+      const next = writeAddress(new URLSearchParams(address), filters);
+      if (next.toString() === address) return;
+      // Typing writes once it rests: browsers limit how often the address may change.
+      timer.current = setTimeout(() => {
+        written.current = next.toString();
+        setQuery(next, { replace: true });
+      }, 300);
+    },
+    [address, setQuery],
+  );
+  const [sending, setSending] = useState<{ done: number; total: number }>();
+  async function send(chosen: EmployeeRow[]) {
+    const total = chosen.length;
+    setSending({ done: 0, total });
+    try {
+      await sendNotices!(
+        chosen.map((r) => r.id),
+        (done) => setSending({ done, total }),
+      );
+    } finally {
+      setSending(undefined);
+    }
+  }
   // Choices of the catalog's select fields, as the card labels them.
   const labels = useMemo(() => {
     const ctx = {
@@ -486,6 +544,32 @@ export function EmployeesView({
     </Button>
   );
 
+  const here = rows?.filter((r) => r.status !== "left") ?? [];
+  const due = here.filter((r) => r.unnotified);
+  const figures = [
+    {
+      to: "durum=calisan",
+      on: !probation && !waiting && !query.has("panel") && query.get("durum") === "calisan",
+      label: t("Aktif çalışan"),
+      value: here.length,
+    },
+    {
+      to: "deneme=1",
+      on: probation,
+      label: t("Denemesi 30 günde biten"),
+      value: here.filter((r) => endsWithin(r.probationEnd, 30)).length,
+    },
+    {
+      to: "durum=calisan&panel=yes",
+      on: query.get("panel") === "yes",
+      label: t("Panele girebilen"),
+      value: here.filter((r) => r.panel).length,
+    },
+    ...(rows?.some((r) => r.unnotified !== undefined)
+      ? [{ to: "bildirim=1", on: waiting, label: t("Bildirim bekleyen"), value: due.length }]
+      : []),
+  ];
+
   return (
     <Page
       title={t("Personel")}
@@ -502,7 +586,12 @@ export function EmployeesView({
       }
       actions={
         <>
-          <NoticeButton panel={panel} />
+          {sendNotices && due.length > 0 && (
+            <Button variant="secondary" onClick={() => void send(due)} disabled={!!sending}>
+              <Send />
+              {t("Bildirimleri gönder ({count})", { count: due.length })}
+            </Button>
+          )}
           {fieldsButton}
           {canImport && (
             <Button
@@ -539,21 +628,81 @@ export function EmployeesView({
           {t("Bağlantınızı kontrol edip sayfayı yenileyin.")}
         </Alert>
       )}
-      {probation && shownRows && <Narrowed count={shownRows.length} />}
+      {rows && rows.length > 0 && (
+        <ul className="grid grid-cols-2 gap-y-6 border-y border-border py-5 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none lg:divide-x lg:divide-border">
+          {figures.map((f) => {
+            const on = f.on;
+            return (
+              <li key={f.to} className="min-w-0 pr-4 lg:px-8 lg:first:pl-0">
+                {/* A second click shows everyone again. */}
+                <Link
+                  to={on ? base : `${base}?${f.to}`}
+                  aria-current={on ? "true" : undefined}
+                  className="group flex h-full flex-col justify-between gap-1 rounded-control"
+                >
+                  <span
+                    className={cn(
+                      "text-sm group-hover:text-foreground",
+                      on ? "font-medium text-primary" : "text-foreground-muted",
+                    )}
+                  >
+                    {f.label}
+                  </span>
+                  <span className="font-heading text-4xl font-semibold tracking-tight tabular-nums">
+                    <SlidingNumber number={f.value} />
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {(probation || waiting) && shownRows && <Narrowed count={shownRows.length} />}
+      {sending && (
+        <div className="flex flex-col gap-1.5" role="status">
+          <span className="text-sm">{t("Bildirim gönderiliyor: {done} / {total}", sending)}</span>
+          <span className="h-1.5 overflow-hidden rounded-full bg-surface-muted">
+            <span
+              className="block h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none"
+              style={{ width: `${(sending.done / sending.total) * 100}%` }}
+            />
+          </span>
+        </div>
+      )}
       <DataTable
         caption={t("Personel")}
-        fitViewport
+        flush
+        resizable
         data={shownRows ?? []}
-        // Filters of the address apply when the table starts: a new address, a new table.
-        key={query.toString()}
-        initialFilters={{
-          query: "",
-          columns: [
-            ...(asked ? [{ id: "department", value: [asked] }] : []),
-            ...(query.get("durum") === "calisan"
-              ? [{ id: "status", value: Object.keys(STATUS).filter((s) => s !== "left") }]
-              : []),
-          ],
+        key={seen.version}
+        onFiltersChange={save}
+        initialFilters={readAddress(query)}
+        selection={{
+          label: (r) => r.name,
+          bar: (chosen, clear) => {
+            const due = chosen.filter((r) => r.unnotified);
+            return (
+              <>
+                <Button variant="secondary" size="sm" onClick={() => exportRows(chosen)}>
+                  <Download />
+                  {t("Excel'e aktar")}
+                </Button>
+                {sendNotices && due.length > 0 && (
+                  <Button
+                    size="sm"
+                    disabled={!!sending}
+                    onClick={() => {
+                      clear();
+                      void send(due);
+                    }}
+                  >
+                    <Send />
+                    {t("Bildirim gönder ({count})", { count: due.length })}
+                  </Button>
+                )}
+              </>
+            );
+          },
         }}
         columns={columns}
         getRowId={(r) => r.id}
@@ -565,14 +714,18 @@ export function EmployeesView({
         storageKey={`motivera:table:${panel.tenantId}:${panel.userId}:personel`}
         initialSort={{ id: "name" }}
         rowClassName={(r) => (r.status === "left" ? "text-foreground-muted" : undefined)}
-        empty={{
-          title: t("Henüz personel yok"),
-          description: t(
-            "Personel eklemeden önce Organizasyon sayfasında pozisyonları tanımlayın; her çalışan bir pozisyona bağlıdır.",
-          ),
-          illustration: "people",
-          action: addButton || undefined,
-        }}
+        empty={
+          (probation || waiting) && rows?.length
+            ? { title: t("Bu görünümde kimse yok"), illustration: "clear" as const }
+            : {
+                title: t("Henüz personel yok"),
+                description: t(
+                  "Personel eklemeden önce Organizasyon sayfasında pozisyonları tanımlayın; her çalışan bir pozisyona bağlıdır.",
+                ),
+                illustration: "people",
+                action: addButton || undefined,
+              }
+        }
       />
     </Page>
   );
