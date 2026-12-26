@@ -108,13 +108,13 @@ describe("Supabase Send Email hook", () => {
         "yeni@example.com",
         "auth_email_change",
         { newEmail: "yeni@example.com", actionUrl: url("h1") },
-        { idempotencyKey: "msg_1-new" },
+        { idempotencyKey: "msg_1-new", localeOf: "selin@example.com" },
       ],
       [
         "selin@example.com",
         "auth_email_change",
         { newEmail: "yeni@example.com", actionUrl: url("h2") },
-        { idempotencyKey: "msg_1-current" },
+        { idempotencyKey: "msg_1-current", localeOf: "selin@example.com" },
       ],
     ]);
     vi.mocked(send!).mockClear();
