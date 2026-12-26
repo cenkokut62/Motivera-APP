@@ -1,3 +1,4 @@
+import { t, rich } from "@motivera/ui/i18n";
 import { startTour } from "../lib/tour";
 import {
   FEATURE_KEYS,
@@ -59,6 +60,7 @@ import { ChatProvider, useChat } from "../lib/chat";
 import { Logo } from "../lib/logo";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { PanelContext, type PanelState, useAccessChanges, usePanel } from "../lib/panel";
+import { followSavedLanguage } from "../lib/language";
 import { currentSession, supabase } from "../lib/supabase";
 import { PanelPhotos } from "../lib/photos";
 import { CLOSED_IN_SUPPORT, clearSupportMode, pageOf, supportMode } from "../lib/support-mode";
@@ -86,161 +88,161 @@ type NavEntry = {
 };
 
 const NAV: NavEntry[] = [
-  { to: "", label: "Genel bakış", icon: <LayoutDashboard /> },
+  { to: "", label: t("Genel bakış"), icon: <LayoutDashboard /> },
   {
     to: "talepler",
-    label: FEATURE_PAGES.talepler.label,
+    label: t(FEATURE_PAGES.talepler.label),
     icon: <MODULE_ICONS.talepler />,
-    group: "İşlerim",
+    group: t("İşlerim"),
   },
   {
     to: "onaylar",
-    label: FEATURE_PAGES.onaylar.label,
+    label: t(FEATURE_PAGES.onaylar.label),
     icon: <MODULE_ICONS.onaylar />,
-    group: "İşlerim",
+    group: t("İşlerim"),
   },
   {
     to: "personel",
-    label: "Personel",
+    label: t("Personel"),
     icon: <MODULE_ICONS.personel />,
     permission: "employees.view",
-    group: "İnsan kaynakları",
+    group: t("İnsan kaynakları"),
   },
-  { to: "organizasyon", label: "Organizasyon", icon: <Blocks />, group: "İnsan kaynakları" },
+  { to: "organizasyon", label: t("Organizasyon"), icon: <Blocks />, group: t("İnsan kaynakları") },
   {
     to: "surecler",
-    label: FEATURE_PAGES.surecler.label,
+    label: t(FEATURE_PAGES.surecler.label),
     icon: <MODULE_ICONS.surecler />,
-    group: "İnsan kaynakları",
+    group: t("İnsan kaynakları"),
   },
   {
     to: "izin-takvimi",
-    label: FEATURE_PAGES["izin-takvimi"].label,
+    label: t(FEATURE_PAGES["izin-takvimi"].label),
     icon: <CalendarCheck />,
-    group: "İnsan kaynakları",
+    group: t("İnsan kaynakları"),
   },
   {
     to: "takvim",
-    label: FEATURE_PAGES.takvim.label,
+    label: t(FEATURE_PAGES.takvim.label),
     icon: <CalendarDays />,
     permission: "calendars.manage",
-    group: "İnsan kaynakları",
+    group: t("İnsan kaynakları"),
   },
   {
     to: "zimmet",
-    label: FEATURE_PAGES.zimmet.label,
+    label: t(FEATURE_PAGES.zimmet.label),
     icon: <MODULE_ICONS.zimmet />,
-    group: "İnsan kaynakları",
+    group: t("İnsan kaynakları"),
   },
   {
     to: "avanslar",
-    label: FEATURE_PAGES.avanslar.label,
+    label: t(FEATURE_PAGES.avanslar.label),
     icon: <MODULE_ICONS.avanslar />,
     permission: ["advances.view", "advances.manage"],
-    group: "İnsan kaynakları",
+    group: t("İnsan kaynakları"),
   },
   {
     to: "disiplin",
-    label: FEATURE_PAGES.disiplin.label,
+    label: t(FEATURE_PAGES.disiplin.label),
     icon: <OctagonAlert />,
     permission: "employees.discipline.view",
-    group: "İnsan kaynakları",
+    group: t("İnsan kaynakları"),
   },
   {
     to: "performans",
-    label: FEATURE_PAGES.performans.label,
+    label: t(FEATURE_PAGES.performans.label),
     icon: <Activity />,
-    group: "İnsan kaynakları",
+    group: t("İnsan kaynakları"),
   },
   {
     to: "egitimler",
-    label: FEATURE_PAGES.egitimler.label,
+    label: t(FEATURE_PAGES.egitimler.label),
     icon: <GraduationCap />,
     permission: ["employees.training.view", "employees.training.edit"],
-    group: "İnsan kaynakları",
+    group: t("İnsan kaynakları"),
   },
   {
     to: "anketler",
-    label: FEATURE_PAGES.anketler.label,
+    label: t(FEATURE_PAGES.anketler.label),
     icon: <MessageSquareText />,
-    group: "İletişim",
+    group: t("İletişim"),
   },
   {
     to: "duyurular",
-    label: FEATURE_PAGES.duyurular.label,
+    label: t(FEATURE_PAGES.duyurular.label),
     icon: <Megaphone />,
-    group: "İletişim",
+    group: t("İletişim"),
   },
   {
     to: "evrak",
-    label: FEATURE_PAGES.evrak.label,
+    label: t(FEATURE_PAGES.evrak.label),
     icon: <MODULE_ICONS.evrak />,
-    group: "İletişim",
+    group: t("İletişim"),
   },
   {
     to: "akislar",
-    label: FEATURE_PAGES.akislar.label,
+    label: t(FEATURE_PAGES.akislar.label),
     icon: <Zap />,
     permission: ["flows.view", "flows.manage"],
-    group: "Onay kuralları",
+    group: t("Onay kuralları"),
   },
   {
     to: "yonetmelikler",
-    label: FEATURE_PAGES.yonetmelikler.label,
+    label: t(FEATURE_PAGES.yonetmelikler.label),
     icon: <Gavel />,
     permission: ["policies.view", "policies.manage"],
-    group: "Onay kuralları",
+    group: t("Onay kuralları"),
   },
   {
     to: "raporlar",
-    label: FEATURE_PAGES.raporlar.label,
+    label: t(FEATURE_PAGES.raporlar.label),
     icon: <ChartColumn />,
     permission: ["employees.view", "employees.leave.view", "assets.manage", "documents.manage"],
   },
-  { to: "firma", label: "Firma profili", icon: <House />, group: "Yönetim" },
+  { to: "firma", label: t("Firma profili"), icon: <House />, group: t("Yönetim") },
   {
     to: "roller",
-    label: "Roller ve yetkiler",
+    label: t("Roller ve yetkiler"),
     icon: <ShieldCheck />,
     permission: "roles.view",
-    group: "Yönetim",
+    group: t("Yönetim"),
   },
-  { to: "abonelik", label: "Abonelik", icon: <CreditCard />, owner: true, group: "Yönetim" },
+  { to: "abonelik", label: t("Abonelik"), icon: <CreditCard />, owner: true, group: t("Yönetim") },
   {
     to: "yasal-metinler",
-    label: "Yasal metinler",
+    label: t("Yasal metinler"),
     icon: <BookText />,
     permission: "settings.edit",
-    group: "Yönetim",
+    group: t("Yönetim"),
   },
   {
     to: "denetim",
-    label: "Denetim kayıtları",
+    label: t("Denetim kayıtları"),
     icon: <FileClock />,
     permission: "audit.view",
-    group: "Yönetim",
+    group: t("Yönetim"),
   },
   {
     to: "destek-erisimi",
-    label: "Destek erişimi",
+    label: t("Destek erişimi"),
     icon: <LockKeyholeOpen />,
     permission: ["settings.edit", "audit.view"],
-    group: "Yönetim",
+    group: t("Yönetim"),
   },
   {
     to: "veri-kopyasi",
-    label: "Veri kopyası",
+    label: t("Veri kopyası"),
     icon: <CloudDownload />,
     owner: true,
-    group: "Yönetim",
+    group: t("Yönetim"),
   },
-  { to: "destek", label: "Destek", icon: <Headphones /> },
+  { to: "destek", label: t("Destek"), icon: <Headphones /> },
 ];
 
 /** Pages opened from the top bar and the account menu; only their name is needed here. */
 const OFF_MENU: { to: string; label: string; icon: ReactNode; group?: string }[] = [
-  { to: "sohbet", label: FEATURE_PAGES.sohbet.label, icon: <MessageSquareMore /> },
-  { to: "profil", label: "Profilim", icon: <UserRound /> },
+  { to: "sohbet", label: t(FEATURE_PAGES.sohbet.label), icon: <MessageSquareMore /> },
+  { to: "profil", label: t("Profilim"), icon: <UserRound /> },
 ];
 
 const GROUP_ICONS = {
@@ -264,16 +266,17 @@ function PackagePage({ panel }: { panel: PanelState }) {
   const { page } = pageOf(useLocation().pathname);
   if (!pageClosed(panel, page) || ALWAYS_OPEN.has(page)) return <Outlet />;
   return (
-    <Page title={FEATURE_PAGES[page as keyof typeof FEATURE_PAGES].label}>
+    <Page title={t(FEATURE_PAGES[page as keyof typeof FEATURE_PAGES].label)}>
       <div className="flex max-w-xl flex-col items-start gap-4">
         <p className="text-sm text-foreground-muted">
-          Bu modül firmanızın paketinde yok. Daha önce girilen bilgiler silinmedi; modül pakete
-          eklenince kaldığı yerden devam eder.
-          {!panel.isOwner && " Paketi Firma Sahibi yönetir."}
+          {t(
+            "Bu modül firmanızın paketinde yok. Daha önce girilen bilgiler silinmedi; modül pakete eklenince kaldığı yerden devam eder.",
+          )}
+          {!panel.isOwner && ` ${t("Paketi Firma Sahibi yönetir.")}`}
         </p>
         {panel.isOwner && !supportMode && (
           <Button asChild>
-            <Link to={`/${panel.slug}/abonelik`}>Aboneliği görüntüle</Link>
+            <Link to={`/${panel.slug}/abonelik`}>{t("Aboneliği görüntüle")}</Link>
           </Button>
         )}
       </div>
@@ -354,7 +357,10 @@ function ChatButton({ slug }: { slug: string }) {
   const { unread } = useChat();
   return (
     <Button asChild variant="secondary" size="icon" className="relative rounded-full">
-      <Link to={`/${slug}/sohbet`} aria-label={unread ? `Sohbet, ${unread} okunmamış` : "Sohbet"}>
+      <Link
+        to={`/${slug}/sohbet`}
+        aria-label={unread ? t("Sohbet, {count} okunmamış", { count: unread }) : t("Sohbet")}
+      >
         <MessageSquareMore />
         {unread > 0 && (
           <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[0.625rem] font-semibold text-on-primary">
@@ -374,7 +380,7 @@ function SupportButton({ slug }: { slug: string }) {
     <Button asChild variant="secondary" size="icon" className="relative rounded-full">
       <Link
         to={`/${slug}/destek${unread.length === 1 ? `/${unread[0]!.id}` : ""}`}
-        aria-label={`Destek, ${unread.length} kayıtta yeni yanıt`}
+        aria-label={t("Destek, {count} kayıtta yeni yanıt", { count: unread.length })}
       >
         <Headphones />
         <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[0.625rem] font-semibold text-on-primary">
@@ -392,14 +398,14 @@ function SupportProvider({ panel, children }: { panel: PanelState; children: Rea
     client: supabase,
     tenantId: panel.tenantId,
     userId: panel.userId,
-    onMessage: (t) => {
+    onMessage: (ticket) => {
       const base = `/${panel.slug}/destek`;
       if (document.visibilityState === "visible" && window.location.pathname.startsWith(base))
         return;
-      toast("Destek kaydınıza yanıt geldi", {
-        id: `support-${t.id}`,
-        description: t.subject,
-        action: { label: "Aç", onClick: () => navigate(`${base}/${t.id}`) },
+      toast(t("Destek kaydınıza yanıt geldi"), {
+        id: `support-${ticket.id}`,
+        description: ticket.subject,
+        action: { label: t("Aç"), onClick: () => navigate(`${base}/${ticket.id}`) },
       });
     },
   });
@@ -442,7 +448,7 @@ export function PanelFrame({
     ...(supportMode ? [] : OFF_MENU.filter((n) => !pageClosed(panel, n.to))),
   ].map((n) => ({
     key: `page-${n.to}`,
-    group: "Sayfalar",
+    group: t("Sayfalar"),
     label: n.label,
     detail: n.group,
     icon: n.icon,
@@ -471,9 +477,9 @@ export function PanelFrame({
             name: panel.tenantName,
             detail:
               daysLeft > 0
-                ? `Deneme, ${daysLeft} gün kaldı`
+                ? t("Deneme, {count} gün kaldı", { count: daysLeft })
                 : plan
-                  ? `${plan} paketi`
+                  ? t("{plan} paketi", { plan })
                   : `panel.motivera.app/${panel.slug}`,
             logo,
             menu: (
@@ -482,21 +488,21 @@ export function PanelFrame({
                 <DropdownMenuItem asChild>
                   <Link to={`/${panel.slug}/firma`}>
                     <House />
-                    Firma profili
+                    {t("Firma profili")}
                   </Link>
                 </DropdownMenuItem>
                 {panel.isOwner && !supportMode && (
                   <DropdownMenuItem asChild>
                     <Link to={`/${panel.slug}/abonelik`}>
                       <CreditCard />
-                      Aboneliği yönet
+                      {t("Aboneliği yönet")}
                     </Link>
                   </DropdownMenuItem>
                 )}
                 {panel.isOwner && setup?.hidden && (
                   <DropdownMenuItem onSelect={() => void setup.setHidden(false)}>
                     <ClipboardList />
-                    Kurulum adımlarını göster
+                    {t("Kurulum adımlarını göster")}
                   </DropdownMenuItem>
                 )}
               </>
@@ -521,17 +527,17 @@ export function PanelFrame({
                       <DropdownMenuItem asChild>
                         <Link to={`/${panel.slug}/profil`}>
                           <UserRound />
-                          Profilim
+                          {t("Profilim")}
                         </Link>
                       </DropdownMenuItem>
                       {/* After the menu closed, or the tour opens behind its focus trap. */}
                       <DropdownMenuItem onSelect={() => setTimeout(() => void startTour(), 100)}>
                         <ClipboardList />
-                        Paneli tanı
+                        {t("Paneli tanı")}
                       </DropdownMenuItem>
                       <DropdownMenuItem onSelect={onSignOut}>
                         <LogOut />
-                        Çıkış yap
+                        {t("Çıkış yap")}
                       </DropdownMenuItem>
                     </>
                   ),
@@ -586,6 +592,8 @@ export function PanelLayout() {
     const from = window.location.pathname + window.location.search + window.location.hash;
     const session = await currentSession();
     if (!session) return navigate("/", { replace: true, state: { from } });
+    // A support visit keeps the HQ person's own browser language.
+    if (!supportMode && !loadedRef.current) void followSavedLanguage(session.user.id);
     const { data, error } = await supabase
       .rpc("panel_access", { p_slug: slug })
       .maybeSingle<{ tenant_id: string; tenant_name: string; second_factor?: string }>();
@@ -599,7 +607,7 @@ export function PanelLayout() {
       if (!failed) await supabase.auth.signOut({ scope: "local" });
       return navigate("/", {
         replace: true,
-        state: failed ? { from } : { notice: "Bu firmanın paneline giriş yetkiniz yok." },
+        state: failed ? { from } : { notice: t("Bu firmanın paneline giriş yetkiniz yok.") },
       });
     }
     // Asked of people with an authenticator app and in firms that require one (doc §16).
@@ -646,14 +654,14 @@ export function PanelLayout() {
 
   async function signOut() {
     await supabase.auth.signOut({ scope: "local" });
-    navigate("/", { replace: true, state: { notice: "Çıkış yaptınız." } });
+    navigate("/", { replace: true, state: { notice: t("Çıkış yaptınız.") } });
   }
 
   if (ended) return <SupportEnded />;
   if (!panel)
     return (
       <p role="status" className="sr-only">
-        Yükleniyor
+        {t("Yükleniyor")}
       </p>
     );
 
@@ -664,9 +672,9 @@ export function PanelLayout() {
         <div className="[--support-bar:8rem] sm:[--support-bar:5rem]">
           <PanelFrame panel={panel} onSignOut={end}>
             {CLOSED_IN_SUPPORT.has(pageOf(pathname).page) ? (
-              <Page title="Bu sayfa destek oturumunda kapalı">
+              <Page title={t("Bu sayfa destek oturumunda kapalı")}>
                 <p className="text-sm text-foreground-muted">
-                  Yalnızca firmanın kendi yetkilileri açabilir.
+                  {t("Yalnızca firmanın kendi yetkilileri açabilir.")}
                 </p>
               </Page>
             ) : (
@@ -701,32 +709,48 @@ export function HomeView({ panel, children }: { panel: PanelState; children?: Re
   const first = panel.fullName.split(" ")[0];
   return (
     <Page
-      title={first ? `Merhaba ${first}` : "Hoş geldiniz"}
-      description={`${panel.tenantName} paneli. Sizi bekleyenler ve firmanın bugünkü durumu burada.`}
+      title={first ? t("Merhaba {name}", { name: first }) : t("Hoş geldiniz")}
+      description={t("{firm} paneli. Sizi bekleyenler ve firmanın bugünkü durumu burada.", {
+        firm: panel.tenantName,
+      })}
       illustration="day"
     >
       {panel.locked && (
-        <Alert title="Firma hesabınız kilitli">
-          Ekibiniz panele ve mobil uygulamaya giriş yapamıyor. Erişimi açmak için{" "}
-          <Link to={`/${panel.slug}/abonelik`} className="font-medium underline underline-offset-4">
-            aboneliğinizi başlatın
-          </Link>{" "}
-          veya{" "}
-          <Link to={`/${panel.slug}/destek`} className="font-medium underline underline-offset-4">
-            destek kaydı açın
-          </Link>
-          .
+        <Alert title={t("Firma hesabınız kilitli")}>
+          {rich(
+            "Ekibiniz panele ve mobil uygulamaya giriş yapamıyor. Erişimi açmak için {start} veya {ticket}.",
+            {
+              start: (
+                <Link
+                  to={`/${panel.slug}/abonelik`}
+                  className="font-medium underline underline-offset-4"
+                >
+                  {t("aboneliğinizi başlatın")}
+                </Link>
+              ),
+              ticket: (
+                <Link
+                  to={`/${panel.slug}/destek`}
+                  className="font-medium underline underline-offset-4"
+                >
+                  {t("destek kaydı açın")}
+                </Link>
+              ),
+            },
+          )}
           {panel.isOwner && (
             <>
               {" "}
-              Verilerinize ihtiyacınız varsa{" "}
-              <Link
-                to={`/${panel.slug}/veri-kopyasi`}
-                className="font-medium underline underline-offset-4"
-              >
-                kopyasını indirin
-              </Link>
-              .
+              {rich("Verilerinize ihtiyacınız varsa {copy}.", {
+                copy: (
+                  <Link
+                    to={`/${panel.slug}/veri-kopyasi`}
+                    className="font-medium underline underline-offset-4"
+                  >
+                    {t("kopyasını indirin")}
+                  </Link>
+                ),
+              })}
             </>
           )}
         </Alert>

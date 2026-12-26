@@ -1,0 +1,99 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { FEATURE_PAGES } from "@motivera/shared";
+import { t, loadCatalog } from "@motivera/ui/i18n";
+import { describe, expect, it } from "vitest";
+import { scan } from "./i18n-scan";
+import de from "./locales/de";
+import en from "./locales/en";
+import es from "./locales/es";
+import fr from "./locales/fr";
+
+const UI = "../../packages/ui/src/components";
+/** Files already translated. Each batch adds its files; the guard then keeps them that way. */
+const DONE = [
+  ...[
+    "app-shell",
+    "auth-shell",
+    "avatar-stack",
+    "data-table",
+    "dialog",
+    "global-search",
+    "language-select",
+    "phone",
+    "plan-card",
+    "search-select",
+    "sidebar",
+    "theme-toggle",
+  ].map((f) => `${UI}/${f}.tsx`),
+  ...[
+    "email-link",
+    "forgot-password",
+    "login",
+    "signup",
+    "signup-form",
+    "support-entry",
+    "tenant-home",
+    "tenant-invite",
+    "two-factor",
+  ].map((f) => `src/pages/${f}.tsx`),
+  "src/app.tsx",
+];
+/** Names, addresses and sample initials: the same in every language. */
+const SAME =
+  /^(Motivera( ·)?|panel\.motivera\.app\/|destek@motivera\.app|ZÇ|SÖ|Türkçe|English|Deutsch|Français|Español)$/;
+
+const sources = [UI, "src"].flatMap((dir) =>
+  readdirSync(dir, { recursive: true, encoding: "utf8" })
+    .filter((f) => /\.tsx?$/.test(f) && !f.includes(".test.") && !f.startsWith("locales"))
+    .map((f) => join(dir, f)),
+);
+
+describe("translations", () => {
+  const keys = [...new Set(sources.flatMap((f) => scan(f).keys))];
+
+  it.each(Object.entries({ en, de, fr, es }))("%s has every key", (_, catalog) => {
+    expect(keys.filter((k) => !(k in catalog))).toEqual([]);
+  });
+
+  it.each(Object.entries({ en, de, fr, es }))("%s keeps the placeholders", (_, catalog) => {
+    const names = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
+    const wrong = Object.entries(catalog).filter(([k, v]) =>
+      Object.values(typeof v === "string" ? [v] : v).some(
+        (form) => names(k.split("|")[0]!) !== names(form),
+      ),
+    );
+    expect(wrong).toEqual([]);
+  });
+
+  it("translated files hold no bare text", () => {
+    expect(readFileSync(DONE[0]!, "utf8")).toContain("t(");
+    const bare = DONE.flatMap((f) =>
+      scan(f)
+        .bare.filter((b) => !SAME.test(b))
+        .map((b) => `${f}: ${b}`),
+    );
+    expect(bare).toEqual([]);
+    expect(DONE.flatMap((f) => scan(f).logic.map((b) => `${f}: ${b}`))).toEqual([]);
+  });
+
+  // Form messages live in the shared schemas and are translated where they are shown.
+  it("form messages and sign-up options are translated", () => {
+    const shared = ["auth", "signup", "tenant-slug"].flatMap(
+      (f) => scan(`../../packages/shared/src/${f}.ts`).bare,
+    );
+    const menu = Object.values(FEATURE_PAGES).map((p) => p.label);
+    shared.push(...menu);
+    // The leaked-password message is written by the BFF and translated where the form shows it.
+    shared.push(...scan("../bff/src/breached.ts").bare.filter((b) => b.startsWith("Bu şifre")));
+    expect(shared.length).toBeGreaterThan(menu.length);
+    expect(shared.filter((k) => !(k in en))).toEqual([]);
+  });
+
+  it("falls back to Turkish and fills placeholders", () => {
+    loadCatalog("en", en);
+    expect(t("Merhaba {name}", { name: "Ayşe" })).toBe("Hello Ayşe");
+    expect(t("Henüz çevrilmemiş metin")).toBe("Henüz çevrilmemiş metin");
+    loadCatalog("tr", {});
+  });
+});

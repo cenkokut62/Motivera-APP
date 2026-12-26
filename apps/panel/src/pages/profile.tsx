@@ -17,8 +17,10 @@ import {
   Block,
   blockBodyClass,
 } from "@motivera/ui";
-import { KeyRound, Phone } from "@motivera/ui/icons";
+import { t } from "@motivera/ui/i18n";
+import { KeyRound, MessageSquareText, Phone } from "@motivera/ui/icons";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { LANGUAGES_ON, PanelLanguage } from "../lib/language";
 import { usePanel } from "../lib/panel";
 import { shrink } from "../lib/photo";
 import { TURNSTILE_SITE_KEY, bffPost, supabase } from "../lib/supabase";
@@ -214,6 +216,15 @@ export function ProfilePage({
               )}
             </div>
           </section>
+          {LANGUAGES_ON && !supportMode && (
+            <Panel
+              title={t("Dil")}
+              note={t("Panel ve mobil uygulama bu dilde açılır.")}
+              icon={MessageSquareText}
+            >
+              <PanelLanguage userId={panel.userId} />
+            </Panel>
+          )}
           <TwoFactorCard />
           {/* A support visit signs in as the HQ person: their sessions are not the firm's business. */}
           {!supportMode && <SessionsCard />}

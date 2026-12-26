@@ -503,7 +503,18 @@ Akışlar artık talep dışında da başlar (yeni çalışan, durum değişikli
 
 Firma paneli girişi BFF üzerinden geçer: `POST /v1/auth/login`, `POST /v1/auth/recover`, `GET /v1/tenants/{slug}/public`. Bu uçlar yalnızca web paneli içindir; personel mobilde `POST /v1/auth/mobile/login` ile girer. `public.panel_access(slug)` ve `public.panel_employee_ids(tenant)` web paneli içindir, mobil kullanmaz. 2026-12-22'den beri giriş ortaktır: `login` ve `recover` gövdesinde `slug` yoktur, `login` yanıtında `tenant` yoktur; firma girişten sonra bulunur. Panel erişimi yalnızca roldür: rollerinden birinde `panel.access` olan kart hesabı panele girer; roller personel kartından atanır (`role_assignments`). Doğrulama e-postasındaki bağlantı `panel.motivera.app/{slug}/dogrula`, şifre sıfırlama e-postasındaki bağlantı `panel.motivera.app/sifre-yenile` sayfasına gider (`token_hash`); mobilde e-posta bağlantısı akışı yoktur.
 
+## Dil seçimi (2026-12-26)
+
+Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firmaya değil): `user_profiles.locale`, hiç seçilmediyse `null` ve Türkçe sayılır.
+
+- **Oku:** `from("user_profiles").select("locale").eq("user_id", <oturum>)`
+- **Yaz:** `from("user_profiles").update({ locale }).eq("user_id", <oturum>)`. Yalnızca bu sütun ve yalnızca kendi satırı yazılabilir; listede olmayan değer `23514`.
+- Panel aynı değeri okur. Mobil, girişten sonra okuyup uygular; kullanıcı mobilde değiştirirse yazar.
+- Sunucudan gelen hata metinleri, bildirim, push, SMS ve e-posta şimdilik Türkçedir; sonraki PR'larda bu bölüm güncellenir.
+
 ## Değişiklik günlüğü
+
+- **2026-12-26:** `user_profiles.locale` eklendi (yukarıdaki "Dil seçimi"). Yeni alan, geriye uyumlu; eski mobil sürümler etkilenmez.
 
 - **2026-12-25** — Güvenlik sınırları. `POST /v1/auth/set-password` ve `change-password`, sızdırılmış şifre listesinde geçen şifreyi `400 validation` ve `fields.password` mesajıyla geri çevirir; mesaj olduğu gibi gösterilir. BFF 1 MB'tan büyük gövdeye `413 too_large`, bir adresten dakikada 600'den çok isteğe `429 rate_limited` döner. Alan ve uç değişmedi, geriye uyumlu.
 

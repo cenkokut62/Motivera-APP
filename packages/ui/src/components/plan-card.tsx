@@ -1,4 +1,5 @@
 "use client";
+import { t } from "../i18n";
 
 import {
   CORE_FEATURES,
@@ -36,9 +37,9 @@ function Line({ title, detail }: { title: ReactNode; detail?: ReactNode }) {
 export function PlanContents({ plan, className }: { plan: PlanInput; className?: string }) {
   const open = new Set(plan.features);
   const limits = [
-    plan.storageGb !== null && `${count(plan.storageGb)} GB depolama`,
-    plan.smsPerMonth !== null && `Ayda ${count(plan.smsPerMonth)} SMS`,
-    plan.flowLimit !== null && `${count(plan.flowLimit)} akış`,
+    plan.storageGb !== null && t("{size} GB depolama", { size: count(plan.storageGb) }),
+    plan.smsPerMonth !== null && t("Ayda {sms} SMS", { sms: count(plan.smsPerMonth) }),
+    plan.flowLimit !== null && t("{flows} akış", { flows: count(plan.flowLimit) }),
   ].filter(Boolean);
   return (
     <div className={cn("flex flex-col gap-4", className)}>
@@ -65,7 +66,7 @@ export function PlanContents({ plan, className }: { plan: PlanInput; className?:
         {limits.length > 0 && <Line title={limits.join(", ")} />}
       </ul>
       <p className="border-t border-border/70 pt-3 text-[0.8125rem] leading-relaxed text-foreground-muted">
-        <span className="font-medium text-foreground">Her pakette: </span>
+        <span className="font-medium text-foreground">{t("Her pakette:")} </span>
         {CORE_FEATURES.join(", ")}
       </p>
     </div>
@@ -81,13 +82,16 @@ export function PlanPrice({ plan, interval }: { plan: PlanInput; interval: "mont
         <span className="font-heading text-[2rem] leading-none font-semibold tracking-[-0.02em] tabular-nums">
           {formatKurus(interval === "month" ? plan.monthlyPrice : plan.yearlyPrice / 12)}
         </span>
-        <span className="text-sm text-foreground-muted">çalışan / ay</span>
+        <span className="text-sm text-foreground-muted">{t("çalışan / ay")}</span>
       </p>
       <p className="text-[0.8125rem] text-foreground-muted">
         {interval === "month"
-          ? "Aylık ödenir"
-          : `Yılda ${formatKurus(plan.yearlyPrice)} ödenir${off > 0 ? `, aylığa göre %${count(off)} indirim` : ""}`}
-        {plan.minSeats > 1 && `. En az ${count(plan.minSeats)} çalışan`}
+          ? t("Aylık ödenir")
+          : t("Yılda {price} ödenir", { price: formatKurus(plan.yearlyPrice) })}
+        {interval !== "month" &&
+          off > 0 &&
+          `, ${t("aylığa göre %{rate} indirim", { rate: count(off) })}`}
+        {plan.minSeats > 1 && `. ${t("En az {seats} çalışan", { seats: count(plan.minSeats) })}`}
       </p>
     </div>
   );
@@ -113,7 +117,7 @@ export function PlanCard({
       <header className="flex flex-col gap-1.5">
         <div className="flex items-start justify-between gap-3">
           <h3 className="min-w-0 font-heading text-xl font-semibold break-words">
-            {plan.name || "Paket adı"}
+            {plan.name || t("Paket adı")}
           </h3>
           {plan.badge && <Badge tone="accent">{plan.badge}</Badge>}
         </div>

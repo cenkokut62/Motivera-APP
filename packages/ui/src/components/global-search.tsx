@@ -1,4 +1,5 @@
 "use client";
+import { t } from "../i18n";
 
 import { type SearchItem, searchItems } from "@motivera/shared";
 import { CornerDownLeft } from "lucide-react";
@@ -54,7 +55,7 @@ export function GlobalSearch(props: Props) {
           <Button
             variant="secondary"
             size="icon"
-            aria-label="Ara"
+            aria-label={t("Ara")}
             className="rounded-full md:hidden"
           >
             <Search />
@@ -66,7 +67,7 @@ export function GlobalSearch(props: Props) {
             aria-describedby={undefined}
             className="fixed inset-x-3 top-3 z-50 outline-none"
           >
-            <D.Title className="sr-only">Ara</D.Title>
+            <D.Title className="sr-only">{t("Ara")}</D.Title>
             <SearchBox
               {...props}
               autoFocus
@@ -215,7 +216,7 @@ function SearchBox({
             ref={list}
             id={`${id}-list`}
             role="listbox"
-            aria-label="Sonuçlar"
+            aria-label={t("Sonuçlar")}
             className="max-h-[min(28rem,70dvh)] overflow-y-auto p-1.5 [scrollbar-width:thin]"
           >
             {groups.map((g) => (
@@ -273,14 +274,14 @@ function SearchBox({
             )}
           >
             {failed
-              ? "Kayıtların bir kısmı yüklenemedi, sonuçlar eksik olabilir."
+              ? t("Kayıtların bir kısmı yüklenemedi, sonuçlar eksik olabilir.")
               : !typed
                 ? ""
                 : results.length
-                  ? `${results.length} sonuç`
+                  ? t("{count} sonuç", { count: results.length })
                   : loading
-                    ? "Kayıtlar yükleniyor…"
-                    : "Sonuç bulunamadı. Farklı bir kelime deneyin."}
+                    ? t("Kayıtlar yükleniyor…")
+                    : t("Sonuç bulunamadı. Farklı bir kelime deneyin.")}
           </p>
         </div>
       )}

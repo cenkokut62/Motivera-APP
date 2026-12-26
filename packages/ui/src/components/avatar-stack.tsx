@@ -1,4 +1,5 @@
 "use client";
+import { t } from "../i18n";
 import { AvatarGroup, AvatarGroupTooltip } from "@animate-ui/react/primitives/avatar-group";
 import { useReducedMotion } from "motion/react";
 import { cn } from "../lib";
@@ -27,7 +28,9 @@ export function AvatarStack({
   const shown = people.slice(0, max);
   const more = people.length - shown.length;
   const names = people.slice(0, 10).map((p) => p.name);
-  const text = names.join(", ") + (people.length > 10 ? ` ve ${people.length - 10} kişi daha` : "");
+  const text =
+    names.join(", ") +
+    (people.length > 10 ? ` ${t("ve {count} kişi daha", { count: people.length - 10 })}` : "");
   return (
     <span className={cn("inline-flex items-center", className)}>
       <span className="sr-only">{text}</span>

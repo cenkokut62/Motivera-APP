@@ -1,3 +1,4 @@
+import { t, rich } from "@motivera/ui/i18n";
 import {
   EMPLOYEE_RANGES,
   REFERRAL_SOURCES,
@@ -134,12 +135,12 @@ export function SignupForm() {
       if (res.status === 201) return setDoneEmail(parsed.data.email);
       const data = (await res.json().catch(() => ({}))) as { fields?: Errors; message?: string };
       if (res.status === 429)
-        setErrors({ form: "Çok fazla deneme yapıldı. Lütfen bir saat sonra tekrar deneyin." });
+        setErrors({ form: t("Çok fazla deneme yapıldı. Lütfen bir saat sonra tekrar deneyin.") });
       else if (data.fields) setErrors(data.fields);
-      else setErrors({ form: data.message ?? "Kayıt tamamlanamadı. Lütfen tekrar deneyin." });
+      else setErrors({ form: data.message ?? t("Kayıt tamamlanamadı. Lütfen tekrar deneyin.") });
     } catch {
       setErrors({
-        form: "Bağlantı kurulamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+        form: t("Bağlantı kurulamadı. İnternet bağlantınızı kontrol edip tekrar deneyin."),
       });
     } finally {
       setSubmitting(false);
@@ -155,12 +156,13 @@ export function SignupForm() {
         className="flex flex-col gap-3 rounded-card bg-accent-soft/50 p-6 ring-1 ring-primary/15"
       >
         <h3 className="font-heading text-2xl font-semibold tracking-tight">
-          E-postanızı kontrol edin
+          {t("E-postanızı kontrol edin")}
         </h3>
         <p className="text-base text-foreground-muted">
-          <span className="font-medium text-foreground">{doneEmail}</span> adresine bir doğrulama
-          bağlantısı gönderdik. Bağlantı 1 saat geçerli. Gelen kutunuzda yoksa istenmeyen e-postalar
-          klasörüne bakın.
+          {rich(
+            "{email} adresine bir doğrulama bağlantısı gönderdik. Bağlantı 1 saat geçerli. Gelen kutunuzda yoksa istenmeyen e-postalar klasörüne bakın.",
+            { email: <span className="font-medium text-foreground">{doneEmail}</span> },
+          )}
         </p>
       </div>
     );
@@ -168,8 +170,8 @@ export function SignupForm() {
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-9">
-      <Fieldset legend="Sizin bilgileriniz">
-        <Field label="Ad soyad" error={errors.fullName}>
+      <Fieldset legend={t("Sizin bilgileriniz")}>
+        <Field label={t("Ad soyad")} error={errors.fullName}>
           {(p) => (
             <Input
               {...p}
@@ -180,20 +182,20 @@ export function SignupForm() {
             />
           )}
         </Field>
-        <Field label="Unvanınız" error={errors.title}>
+        <Field label={t("Unvanınız")} error={errors.title}>
           {(p) => (
             <Choice
               {...p}
               value={form.title}
               onChange={(v) => set("title", v)}
               options={SIGNUP_TITLES}
-              placeholder="Seçin"
+              placeholder={t("Seçin")}
             />
           )}
         </Field>
         <Field
-          label="İş e-postası"
-          hint="Doğrulama bağlantısını buraya göndereceğiz."
+          label={t("İş e-postası")}
+          hint={t("Doğrulama bağlantısını buraya göndereceğiz.")}
           error={errors.email}
         >
           {(p) => (
@@ -203,15 +205,15 @@ export function SignupForm() {
               type="email"
               autoComplete="email"
               inputMode="email"
-              placeholder="ayse.demir@firmaniz.com.tr"
+              placeholder={t("ayse.demir@firmaniz.com.tr")}
               value={form.email}
               onChange={(e) => set("email", e.target.value)}
             />
           )}
         </Field>
         <Field
-          label="Cep telefonu"
-          hint="Yalnızca Türkiye (+90). İlk girişte SMS ile doğrulanır."
+          label={t("Cep telefonu")}
+          hint={t("Yalnızca Türkiye (+90). İlk girişte SMS ile doğrulanır.")}
           error={errors.phone}
         >
           {(p) => (
@@ -225,8 +227,8 @@ export function SignupForm() {
           )}
         </Field>
         <Field
-          label="Şifre"
-          hint="En az 10 karakter; büyük harf, küçük harf ve rakam içersin."
+          label={t("Şifre")}
+          hint={t("En az 10 karakter; büyük harf, küçük harf ve rakam içersin.")}
           error={errors.password}
           className="sm:col-span-2"
         >
@@ -243,27 +245,27 @@ export function SignupForm() {
         </Field>
       </Fieldset>
 
-      <Fieldset legend="Firmanız">
-        <Field label="Firma adı" error={errors.companyName} className="sm:col-span-2">
+      <Fieldset legend={t("Firmanız")}>
+        <Field label={t("Firma adı")} error={errors.companyName} className="sm:col-span-2">
           {(p) => (
             <Input
               {...p}
               size="lg"
               autoComplete="organization"
-              placeholder="Demir Lojistik A.Ş."
+              placeholder={t("Demir Lojistik A.Ş.")}
               value={form.companyName}
               onChange={(e) => set("companyName", e.target.value)}
             />
           )}
         </Field>
         <Field
-          label="Panel adresi"
+          label={t("Panel adresi")}
           hint={
             slugStatus === "checking"
-              ? "Kontrol ediliyor…"
+              ? t("Kontrol ediliyor…")
               : slugStatus === "free"
-                ? "Bu adres kullanılabilir."
-                : "Küçük harf, rakam ve tire. Daha sonra değiştirilebilir."
+                ? t("Bu adres kullanılabilir.")
+                : t("Küçük harf, rakam ve tire. Daha sonra değiştirilebilir.")
           }
           error={errors.slug}
           className="sm:col-span-2"
@@ -271,7 +273,7 @@ export function SignupForm() {
           {(p) => (
             <div className="flex h-12 items-stretch overflow-hidden rounded-control bg-background shadow-(--shadow-control) ring-1 ring-border-input ring-inset focus-within:ring-2 focus-within:ring-primary/70 has-[[aria-invalid=true]]:ring-danger/70">
               <span className="flex items-center border-r border-border-input bg-surface px-3.5 font-mono text-sm text-foreground-muted">
-                panel.motivera.app/
+                {t("panel.motivera.app/")}
               </span>
               <input
                 {...p}
@@ -287,33 +289,33 @@ export function SignupForm() {
             </div>
           )}
         </Field>
-        <Field label="Çalışan sayısı" error={errors.employeeRange}>
+        <Field label={t("Çalışan sayısı")} error={errors.employeeRange}>
           {(p) => (
             <Choice
               {...p}
               value={form.employeeRange}
               onChange={(v) => set("employeeRange", v)}
               options={EMPLOYEE_RANGES}
-              placeholder="Seçin"
+              placeholder={t("Seçin")}
             />
           )}
         </Field>
-        <Field label="Sektör" error={errors.sector}>
+        <Field label={t("Sektör")} error={errors.sector}>
           {(p) => (
             <Choice
               {...p}
               value={form.sector}
               onChange={(v) => set("sector", v)}
               options={SECTORS}
-              placeholder="Seçin"
+              placeholder={t("Seçin")}
             />
           )}
         </Field>
       </Fieldset>
 
-      <Fieldset legend="Son adım">
+      <Fieldset legend={t("Son adım")}>
         <Field
-          label="Bizi nereden duydunuz? (isteğe bağlı)"
+          label={t("Bizi nereden duydunuz? (isteğe bağlı)")}
           error={errors.referralSource}
           className="sm:col-span-2"
         >
@@ -323,7 +325,7 @@ export function SignupForm() {
               value={form.referralSource}
               onChange={(v) => set("referralSource", v)}
               options={REFERRAL_SOURCES}
-              placeholder="Seçmek istemiyorum"
+              placeholder={t("Seçmek istemiyorum")}
             />
           )}
         </Field>
@@ -339,7 +341,7 @@ export function SignupForm() {
         {/* Honeypot (doc §16): off-screen, skipped by keyboard and screen readers. */}
         <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
           <label>
-            Web sitesi
+            {t("Web sitesi")}
             <input
               tabIndex={-1}
               autoComplete="off"
@@ -367,7 +369,7 @@ export function SignupForm() {
           disabled={submitting}
           className="w-full sm:w-auto sm:self-start"
         >
-          {submitting ? "Hesabınız açılıyor…" : "Ücretsiz denemeyi başlat"}
+          {submitting ? t("Hesabınız açılıyor…") : t("Ücretsiz denemeyi başlat")}
         </Button>
       </div>
     </form>
@@ -403,46 +405,57 @@ export function Consents({
   return (
     <div className="flex flex-col gap-4 sm:col-span-2">
       <Check checked={terms} onChange={onTerms} error={termsError}>
-        <a
-          href={`${SITE_URL}/kullanim-kosullari`}
-          target="_blank"
-          className="font-medium text-primary underline underline-offset-4"
-        >
-          Kullanım Koşulları
-        </a>
-        &apos;nı okudum, kabul ediyorum. Kullanım Koşulları,{" "}
-        <a
-          href={`${SITE_URL}/veri-isleme-sozlesmesi`}
-          target="_blank"
-          className="font-medium text-primary underline underline-offset-4"
-        >
-          Veri İşleme Sözleşmesi
-        </a>
-        &apos;ni de kapsar.
+        {rich("{terms}'nı okudum, kabul ediyorum. Kullanım Koşulları, {dpa}'ni de kapsar.", {
+          terms: (
+            <a
+              href={`${SITE_URL}/kullanim-kosullari`}
+              target="_blank"
+              className="font-medium text-primary underline underline-offset-4"
+            >
+              {t("Kullanım Koşulları")}
+            </a>
+          ),
+          dpa: (
+            <a
+              href={`${SITE_URL}/veri-isleme-sozlesmesi`}
+              target="_blank"
+              className="font-medium text-primary underline underline-offset-4"
+            >
+              {t("Veri İşleme Sözleşmesi")}
+            </a>
+          ),
+        })}
       </Check>
       {/* KVKK notice is informational only: never bundled into an "accept" checkbox. */}
       <p className="text-sm text-foreground-muted">
-        Kişisel verilerinizin nasıl işlendiği{" "}
-        <a
-          href={`${SITE_URL}/kvkk-aydinlatma`}
-          target="_blank"
-          className="font-medium text-primary underline underline-offset-4"
-        >
-          KVKK Aydınlatma Metni
-        </a>
-        &apos;nde, çerez kullanımı{" "}
-        <a
-          href={`${SITE_URL}/cerez-politikasi`}
-          target="_blank"
-          className="font-medium text-primary underline underline-offset-4"
-        >
-          Çerez Politikası
-        </a>
-        &apos;nda anlatılır.
+        {rich(
+          "Kişisel verilerinizin nasıl işlendiği {notice}'nde, çerez kullanımı {cookies}'nda anlatılır.",
+          {
+            notice: (
+              <a
+                href={`${SITE_URL}/kvkk-aydinlatma`}
+                target="_blank"
+                className="font-medium text-primary underline underline-offset-4"
+              >
+                {t("KVKK Aydınlatma Metni")}
+              </a>
+            ),
+            cookies: (
+              <a
+                href={`${SITE_URL}/cerez-politikasi`}
+                target="_blank"
+                className="font-medium text-primary underline underline-offset-4"
+              >
+                {t("Çerez Politikası")}
+              </a>
+            ),
+          },
+        )}
       </p>
       <Check checked={marketing} onChange={onMarketing}>
-        Motivera&apos;dan ürün haberleri ve kampanyalarla ilgili ticari ileti almak istiyorum.
-        (İsteğe bağlı, istediğiniz zaman vazgeçebilirsiniz.)
+        {t(
+          "Motivera'dan ürün haberleri ve kampanyalarla ilgili ticari ileti almak istiyorum. (İsteğe bağlı, istediğiniz zaman vazgeçebilirsiniz.)",
+        )}
       </Check>
     </div>
   );
@@ -478,10 +491,12 @@ export function Choice({
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>
-        {placeholder.startsWith("Seçmek") && <SelectItem value={NONE}>{placeholder}</SelectItem>}
+        {placeholder === t("Seçmek istemiyorum") && (
+          <SelectItem value={NONE}>{placeholder}</SelectItem>
+        )}
         {Object.entries(options).map(([v, l]) => (
           <SelectItem key={v} value={v}>
-            {l}
+            {t(l)}
           </SelectItem>
         ))}
       </SelectContent>
@@ -520,7 +535,7 @@ function Check({
       </div>
       {error && (
         <p id={`${id}-error`} className="pl-[1.875rem] text-[0.8125rem] font-medium text-danger">
-          {error}
+          {t(error)}
         </p>
       )}
     </div>

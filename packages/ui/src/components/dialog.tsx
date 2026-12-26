@@ -1,4 +1,5 @@
 "use client";
+import { t } from "../i18n";
 
 import { CircleCheck, TriangleAlert, X } from "../icons";
 import { AlertDialog as Alert, Dialog as D } from "radix-ui";
@@ -67,7 +68,7 @@ export function DialogContent({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Kapat"
+                aria-label={t("Kapat", undefined, "close")}
                 className="-mt-1 -mr-2 text-foreground-muted"
               >
                 <X />
@@ -169,7 +170,7 @@ export function ConfirmDialog({
             {points?.length ? (
               <div className="flex flex-col gap-2.5 rounded-card border border-border bg-surface px-4 py-3.5">
                 <p className="text-xs font-semibold tracking-[0.06em] text-foreground-muted uppercase">
-                  Ne olacak
+                  {t("Ne olacak")}
                 </p>
                 <ul className="flex flex-col gap-2">
                   {points.map((p, i) => (
@@ -202,7 +203,7 @@ export function ConfirmDialog({
           </div>
           <div className="flex flex-wrap justify-end gap-2 border-t border-border bg-surface px-6 py-3.5">
             <Alert.Cancel asChild>
-              <Button variant="secondary">Vazgeç</Button>
+              <Button variant="secondary">{t("Vazgeç")}</Button>
             </Alert.Cancel>
             <Button
               variant={tone}
@@ -212,7 +213,7 @@ export function ConfirmDialog({
                 onConfirm();
               }}
             >
-              {busy ? "Lütfen bekleyin…" : confirmLabel}
+              {busy ? t("Lütfen bekleyin…") : confirmLabel}
             </Button>
           </div>
         </Alert.Content>
@@ -263,7 +264,7 @@ export function Sheet({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Kapat"
+                aria-label={t("Kapat", undefined, "close")}
                 className="-mr-2 text-foreground-muted"
               >
                 <X />

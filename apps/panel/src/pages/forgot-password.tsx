@@ -1,3 +1,4 @@
+import { t, rich } from "@motivera/ui/i18n";
 import { recoverSchema } from "@motivera/shared";
 import { useRef, useState } from "react";
 import { Link } from "react-router";
@@ -33,23 +34,26 @@ export function ForgotPasswordPage() {
     setBusy(false);
     if (status === 200) return setSentTo(parsed.data.email);
     if (data.fields) return setErrors(data.fields);
-    setAlert("Bağlantı kurulamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.");
+    setAlert(t("Bağlantı kurulamadı. İnternet bağlantınızı kontrol edip tekrar deneyin."));
   }
 
   return (
-    <AuthLayout title="Şifremi unuttum">
+    <AuthLayout title={t("Şifremi unuttum")}>
       {sentTo ? (
         <FormAlert tone="success">
-          <span className="font-medium">{sentTo}</span> adresine kayıtlı bir hesap varsa şifre
-          sıfırlama bağlantısı gönderdik. Bağlantı 1 saat geçerlidir; e-posta birkaç dakikada
-          gelmezse istenmeyen klasörüne bakın.
+          {rich(
+            "{email} adresine kayıtlı bir hesap varsa şifre sıfırlama bağlantısı gönderdik. Bağlantı 1 saat geçerlidir; e-posta birkaç dakikada gelmezse istenmeyen klasörüne bakın.",
+            { email: <span className="font-medium">{sentTo}</span> },
+          )}
         </FormAlert>
       ) : (
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
           <p className="text-base text-foreground-muted">
-            Hesabınızın e-posta adresini yazın, şifrenizi yenilemeniz için bir bağlantı gönderelim.
+            {t(
+              "Hesabınızın e-posta adresini yazın, şifrenizi yenilemeniz için bir bağlantı gönderelim.",
+            )}
           </p>
-          <Field label="E-posta" error={errors.email}>
+          <Field label={t("E-posta")} error={errors.email}>
             {(p) => (
               <Input
                 {...p}
@@ -70,12 +74,12 @@ export function ForgotPasswordPage() {
           </div>
           {alert && <FormAlert>{alert}</FormAlert>}
           <Button type="submit" disabled={busy} size="lg" className="w-full">
-            {busy ? "Gönderiliyor…" : "Bağlantı gönder"}
+            {busy ? t("Gönderiliyor…") : t("Bağlantı gönder")}
           </Button>
         </form>
       )}
       <Link to="/" className={`self-start text-sm ${linkClass}`}>
-        Girişe dön
+        {t("Girişe dön")}
       </Link>
     </AuthLayout>
   );

@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { CalendarCheck2 } from "lucide-react";
 import { Check, Clock3, Wallet } from "../icons";
 import type { ReactNode } from "react";
@@ -68,19 +69,19 @@ function Scene() {
             <CalendarCheck2 className="size-[1.125rem]" />
           </span>
           <div className="flex min-w-0 flex-col">
-            <span className="text-[0.8125rem] font-semibold">Yıllık izin talebi</span>
-            <span className="text-xs text-foreground-muted">Ayşe Demir · 3 gün</span>
+            <span className="text-[0.8125rem] font-semibold">{t("Yıllık izin talebi")}</span>
+            <span className="text-xs text-foreground-muted">{t("Ayşe Demir · 3 gün")}</span>
           </div>
           <span className="ml-auto inline-flex h-6 items-center gap-1 rounded-full bg-success/10 px-2 text-[0.6875rem] font-semibold text-success">
             <Check className="size-3" strokeWidth={3} />
-            Onaylandı
+            {t("Onaylandı")}
           </span>
         </div>
         <div className="mt-3 flex items-center gap-2 text-[0.6875rem] text-foreground-muted">
           <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-muted">
             <span className="block h-full w-full rounded-full bg-primary" />
           </span>
-          2/2 onay
+          {t("2/2 onay")}
         </div>
       </div>
 
@@ -95,15 +96,15 @@ function Scene() {
             <Wallet className="size-[1.125rem]" />
           </span>
           <div className="flex flex-col">
-            <span className="text-[0.8125rem] font-semibold">Avans talebi</span>
-            <span className="text-xs text-foreground-muted">Burak Şahin · Üretim</span>
+            <span className="text-[0.8125rem] font-semibold">{t("Avans talebi")}</span>
+            <span className="text-xs text-foreground-muted">{t("Burak Şahin · Üretim")}</span>
           </div>
         </div>
         <div className="mt-3 flex items-end justify-between">
           <span className="font-heading text-xl font-semibold tracking-[-0.02em]">₺12.500</span>
           <span className="inline-flex h-6 items-center gap-1 rounded-full bg-warning/10 px-2 text-[0.6875rem] font-semibold text-warning">
             <Clock3 className="size-3" />
-            İK onayında
+            {t("İK onayında")}
           </span>
         </div>
       </div>
@@ -126,8 +127,8 @@ function Scene() {
           ))}
         </span>
         <span className="text-xs">
-          <span className="font-semibold">3 talep</span>{" "}
-          <span className="text-foreground-muted">onayınızı bekliyor</span>
+          <span className="font-semibold">{t("3 talep")}</span>{" "}
+          <span className="text-foreground-muted">{t("onayınızı bekliyor")}</span>
         </span>
       </div>
     </div>
@@ -192,12 +193,14 @@ export function AuthShell({
           <Scene />
           <div className="flex flex-col gap-3 text-white">
             <p className="font-heading text-[1.75rem] leading-tight font-semibold tracking-[-0.02em]">
-              İzin, avans ve talepler
+              {t("İzin, avans ve talepler")}
               <br />
-              tek akışta, tek panelde.
+              {t("tek akışta, tek panelde.")}
             </p>
             <p className="max-w-sm text-[0.9375rem] leading-relaxed text-white/70">
-              Onay zincirleri firmanızın kurallarıyla çalışır; kim neyi bekliyor, her an görünür.
+              {t(
+                "Onay zincirleri firmanızın kurallarıyla çalışır; kim neyi bekliyor, her an görünür.",
+              )}
             </p>
           </div>
         </div>

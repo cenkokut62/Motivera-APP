@@ -1,7 +1,9 @@
+import { t, dateLocale } from "@motivera/ui/i18n";
 import { loginSchema, newPasswordSchema } from "@motivera/shared";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { TURNSTILE_SITE_KEY, bffPost, supabase } from "../lib/supabase";
+import { PanelLanguage } from "../lib/language";
 import { supportMode } from "../lib/support-mode";
 import { type PanelTenant, movedPath, myPanels } from "../lib/tenant";
 import { Button, Input, Turnstile, type TurnstileHandle } from "@motivera/ui";
@@ -17,11 +19,12 @@ type LoginResponse = {
   ticket?: string;
 };
 
-const timeFmt = new Intl.DateTimeFormat("tr-TR", { timeStyle: "short" });
+const timeFmt = new Intl.DateTimeFormat(dateLocale(), { timeStyle: "short" });
 
-const OFFLINE = "Bağlantı kurulamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.";
-const NO_PANEL =
-  "Bu hesabın web paneline giriş yetkisi yok. Personel işlemleri için Motivera mobil uygulamasını kullanın.";
+const OFFLINE = t("Bağlantı kurulamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.");
+const NO_PANEL = t(
+  "Bu hesabın web paneline giriş yetkisi yok. Personel işlemleri için Motivera mobil uygulamasını kullanın.",
+);
 
 /** / — the common sign-in page. The tenant is found after sign-in, so nobody has to know an address. */
 export function LoginPage() {
@@ -33,7 +36,7 @@ export function LoginPage() {
   const [checking, setChecking] = useState(true);
   const [ticket, setTicket] = useState<string | null>(null);
   const [passwordSet, setPasswordSet] = useState(false);
-  const notice = passwordSet ? "Şifreniz belirlendi. Yeni şifrenizle giriş yapın." : routeNotice;
+  const notice = passwordSet ? t("Şifreniz belirlendi. Yeni şifrenizle giriş yapın.") : routeNotice;
   const turnstile = useRef<TurnstileHandle>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -92,7 +95,7 @@ export function LoginPage() {
     }
     if (status === 200 && data.session) {
       const { error } = await supabase.auth.setSession(data.session);
-      if (error) setAlert("Oturum açılamadı. Sayfayı yenileyip tekrar deneyin.");
+      if (error) setAlert(t("Oturum açılamadı. Sayfayı yenileyip tekrar deneyin."));
       else await openPanel();
       return setBusy(false);
     }
@@ -101,15 +104,20 @@ export function LoginPage() {
     if (data.fields) return setErrors(data.fields);
     setAlert(
       data.error === "invalid_credentials"
-        ? "E-posta veya şifre hatalı."
+        ? t("E-posta veya şifre hatalı.")
         : data.error === "locked" && data.until
-          ? `Çok sayıda hatalı deneme yapıldı. Girişiniz ${timeFmt.format(new Date(data.until))} saatine kadar kilitli. Beklemek istemiyorsanız şifrenizi sıfırlayın.`
+          ? t(
+              "Çok sayıda hatalı deneme yapıldı. Girişiniz {time} saatine kadar kilitli. Beklemek istemiyorsanız şifrenizi sıfırlayın.",
+              { time: timeFmt.format(new Date(data.until)) },
+            )
           : data.error === "email_not_confirmed"
-            ? "E-posta adresiniz henüz doğrulanmadı. Gelen kutunuzdaki doğrulama bağlantısına tıklayın."
+            ? t(
+                "E-posta adresiniz henüz doğrulanmadı. Gelen kutunuzdaki doğrulama bağlantısına tıklayın.",
+              )
             : data.error === "no_access"
               ? NO_PANEL
               : data.error === "rate_limited"
-                ? "Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar deneyin."
+                ? t("Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar deneyin.")
                 : OFFLINE,
     );
   }
@@ -117,14 +125,14 @@ export function LoginPage() {
   if (checking)
     return (
       <p role="status" className="sr-only">
-        Yükleniyor
+        {t("Yükleniyor")}
       </p>
     );
   if (panels)
     return (
       <AuthLayout
-        title="Firma seçin"
-        description="Hesabınız birden fazla firmanın panelini açıyor."
+        title={t("Firma seçin")}
+        description={t("Hesabınız birden fazla firmanın panelini açıyor.")}
       >
         <ul className="flex flex-col gap-2">
           {panels.map((t) => (
@@ -149,7 +157,7 @@ export function LoginPage() {
             setPanels(null);
           }}
         >
-          Çıkış yap
+          {t("Çıkış yap")}
         </button>
       </AuthLayout>
     );
@@ -160,16 +168,17 @@ export function LoginPage() {
         onDone={(ok) => {
           setTicket(null);
           setPasswordSet(ok);
-          if (!ok) setAlert("Süre doldu. Geçici kodunuzla yeniden giriş yapın.");
+          if (!ok) setAlert(t("Süre doldu. Geçici kodunuzla yeniden giriş yapın."));
         }}
       />
     );
 
   return (
-    <AuthLayout title="Panele giriş">
+    <AuthLayout title={t("Panele giriş")}>
+      <PanelLanguage className="self-end" />
       {notice && <FormAlert tone="success">{notice}</FormAlert>}
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
-        <Field label="E-posta" error={errors.email}>
+        <Field label={t("E-posta")} error={errors.email}>
           {(p) => (
             <Input
               {...p}
@@ -183,8 +192,8 @@ export function LoginPage() {
           )}
         </Field>
         <Field
-          label="Şifre"
-          hint="İlk girişte size gönderilen 6 haneli geçici kodu yazın."
+          label={t("Şifre")}
+          hint={t("İlk girişte size gönderilen 6 haneli geçici kodu yazın.")}
           error={errors.password}
         >
           {(p) => (
@@ -204,16 +213,16 @@ export function LoginPage() {
         </div>
         {alert && <FormAlert>{alert}</FormAlert>}
         <Button type="submit" disabled={busy} size="lg" className="w-full">
-          {busy ? "Giriş yapılıyor…" : "Giriş yap"}
+          {busy ? t("Giriş yapılıyor…") : t("Giriş yap")}
         </Button>
       </form>
       <Link to="/sifremi-unuttum" className={`self-start text-sm ${linkClass}`}>
-        Şifremi unuttum
+        {t("Şifremi unuttum")}
       </Link>
       <p className="border-t border-border pt-5 text-sm text-foreground-muted">
-        Firmanız henüz Motivera kullanmıyor mu?{" "}
+        {t("Firmanız henüz Motivera kullanmıyor mu?")}{" "}
         <Link to="/kayit" className={linkClass}>
-          14 gün ücretsiz deneyin
+          {t("14 gün ücretsiz deneyin")}
         </Link>
       </p>
     </AuthLayout>
@@ -250,19 +259,20 @@ function SetPasswordForm({ ticket, onDone }: { ticket: string; onDone: (ok: bool
     if (data.fields) return setErrors(data.fields);
     setAlert(
       status === 429
-        ? "Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar deneyin."
-        : "Bağlantı kurulamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+        ? t("Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar deneyin.")
+        : t("Bağlantı kurulamadı. İnternet bağlantınızı kontrol edip tekrar deneyin."),
     );
   }
 
   return (
-    <AuthLayout title="Yeni şifre belirleyin">
+    <AuthLayout title={t("Yeni şifre belirleyin")}>
       <p className="text-base text-foreground-muted">
-        Geçici kodunuz doğrulandı. Devam etmek için kendi şifrenizi belirleyin: en az 10 karakter,
-        büyük harf, küçük harf ve rakam.
+        {t(
+          "Geçici kodunuz doğrulandı. Devam etmek için kendi şifrenizi belirleyin: en az 10 karakter, büyük harf, küçük harf ve rakam.",
+        )}
       </p>
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
-        <Field label="Yeni şifre" error={errors.password}>
+        <Field label={t("Yeni şifre")} error={errors.password}>
           {(p) => (
             <Input
               {...p}
@@ -275,7 +285,7 @@ function SetPasswordForm({ ticket, onDone }: { ticket: string; onDone: (ok: bool
             />
           )}
         </Field>
-        <Field label="Yeni şifre (tekrar)" error={errors.confirm}>
+        <Field label={t("Yeni şifre (tekrar)")} error={errors.confirm}>
           {(p) => (
             <Input
               {...p}
@@ -289,7 +299,7 @@ function SetPasswordForm({ ticket, onDone }: { ticket: string; onDone: (ok: bool
         </Field>
         {alert && <FormAlert>{alert}</FormAlert>}
         <Button type="submit" disabled={busy} size="lg" className="w-full">
-          {busy ? "Kaydediliyor…" : "Şifreyi kaydet"}
+          {busy ? t("Kaydediliyor…") : t("Şifreyi kaydet")}
         </Button>
       </form>
     </AuthLayout>

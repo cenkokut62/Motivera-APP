@@ -1,3 +1,4 @@
+import { t, rich } from "@motivera/ui/i18n";
 import {
   Alert,
   Badge,
@@ -73,7 +74,7 @@ export function TwoFactorForm({ onDone }: { onDone: () => void }) {
 
   async function verify(value: string) {
     if (busy || (step.kind !== "verify" && step.kind !== "enroll")) return;
-    if (!/^\d{6}$/.test(value)) return setError("Uygulamadaki 6 haneli kodu yazın");
+    if (!/^\d{6}$/.test(value)) return setError(t("Uygulamadaki 6 haneli kodu yazın"));
     setBusy(true);
     const { error: verifyError } = await supabase.auth.mfa.challengeAndVerify({
       factorId: step.factorId,
@@ -84,19 +85,19 @@ export function TwoFactorForm({ onDone }: { onDone: () => void }) {
     setCode("");
     setError(
       verifyError.status === 429
-        ? "Çok fazla deneme yapıldı. Biraz bekleyip tekrar deneyin."
-        : "Kod geçersiz veya süresi doldu. Uygulamadaki güncel kodu yazın.",
+        ? t("Çok fazla deneme yapıldı. Biraz bekleyip tekrar deneyin.")
+        : t("Kod geçersiz veya süresi doldu. Uygulamadaki güncel kodu yazın."),
     );
   }
 
   if (step.kind === "loading")
     return (
       <p role="status" className="text-sm text-foreground-muted">
-        Hazırlanıyor…
+        {t("Hazırlanıyor…")}
       </p>
     );
   if (step.kind === "error")
-    return <Alert>Doğrulama hazırlanamadı. Sayfayı yenileyip tekrar deneyin.</Alert>;
+    return <Alert>{t("Doğrulama hazırlanamadı. Sayfayı yenileyip tekrar deneyin.")}</Alert>;
   return (
     <form
       noValidate
@@ -110,17 +111,19 @@ export function TwoFactorForm({ onDone }: { onDone: () => void }) {
         <ol className="flex flex-col gap-4 text-sm">
           <li className="flex flex-col gap-3">
             <span>
-              <strong className="font-semibold">1.</strong> Telefonunuzda Google Authenticator veya
-              Microsoft Authenticator gibi bir doğrulama uygulaması açın ve bu kodu okutun.
+              <strong className="font-semibold">1.</strong>{" "}
+              {t(
+                "Telefonunuzda Google Authenticator veya Microsoft Authenticator gibi bir doğrulama uygulaması açın ve bu kodu okutun.",
+              )}
             </span>
             <span className="flex flex-wrap items-center gap-4 rounded-card bg-surface p-3 ring-1 ring-border/70">
               <img
                 src={step.qr}
-                alt="Doğrulama uygulaması için QR kod"
+                alt={t("Doğrulama uygulaması için QR kod")}
                 className="size-36 shrink-0 rounded-[10px] bg-white p-1.5"
               />
               <span className="flex min-w-0 flex-1 basis-40 flex-col gap-1 text-[0.8125rem] text-foreground-muted">
-                Okutamıyorsanız bu anahtarı uygulamaya elle girin:
+                {t("Okutamıyorsanız bu anahtarı uygulamaya elle girin:")}
                 <code className="font-mono text-xs break-all text-foreground select-all">
                   {step.secret}
                 </code>
@@ -128,13 +131,13 @@ export function TwoFactorForm({ onDone }: { onDone: () => void }) {
             </span>
           </li>
           <li>
-            <strong className="font-semibold">2.</strong> Uygulamanın gösterdiği 6 haneli kodu
-            yazın.
+            <strong className="font-semibold">2.</strong>{" "}
+            {t("Uygulamanın gösterdiği 6 haneli kodu yazın.")}
           </li>
         </ol>
       )}
       {/* The sixth digit submits by itself; the button stays for keyboard users and retries. */}
-      <Field label="Doğrulama kodu" error={error ?? undefined}>
+      <Field label={t("Doğrulama kodu")} error={error ?? undefined}>
         {(p) => (
           <CodeInput
             id={p.id}
@@ -152,12 +155,16 @@ export function TwoFactorForm({ onDone }: { onDone: () => void }) {
         )}
       </Field>
       <Button type="submit" disabled={busy} size="lg" className="w-full">
-        {busy ? "Doğrulanıyor…" : step.kind === "enroll" ? "Kurulumu tamamla" : "Doğrula"}
+        {busy ? t("Doğrulanıyor…") : step.kind === "enroll" ? t("Kurulumu tamamla") : t("Doğrula")}
       </Button>
       <p className="text-[0.8125rem] text-foreground-muted">
         {step.kind === "enroll"
-          ? "Kod girdiğinizde mobil uygulamadaki oturumunuz kapanır. Telefon numaranız ve şifrenizle yeniden girersiniz."
-          : "Telefonunuzu kaybettiyseniz destek@motivera.app adresine yazın. Kimliğinizi doğrulayıp sıfırlarız."}
+          ? t(
+              "Kod girdiğinizde mobil uygulamadaki oturumunuz kapanır. Telefon numaranız ve şifrenizle yeniden girersiniz.",
+            )
+          : t(
+              "Telefonunuzu kaybettiyseniz destek@motivera.app adresine yazın. Kimliğinizi doğrulayıp sıfırlarız.",
+            )}
       </p>
     </form>
   );
@@ -179,11 +186,11 @@ export function TwoFactorPage() {
   if (!ready) return null;
   return (
     <AuthLayout
-      title={state?.enroll ? "İki adımlı doğrulamayı kurun" : "İki adımlı doğrulama"}
+      title={state?.enroll ? t("İki adımlı doğrulamayı kurun") : t("İki adımlı doğrulama")}
       description={
         state?.enroll
-          ? "Firmanız, panele giren herkesin telefonundaki kodla doğrulama yapmasını istiyor."
-          : "Doğrulama uygulamanızdaki 6 haneli kodu yazın."
+          ? t("Firmanız, panele giren herkesin telefonundaki kodla doğrulama yapmasını istiyor.")
+          : t("Doğrulama uygulamanızdaki 6 haneli kodu yazın.")
       }
     >
       <TwoFactorForm onDone={() => void navigate(state?.from ?? "/", { replace: true })} />
@@ -195,7 +202,7 @@ export function TwoFactorPage() {
         }}
         className={`self-start text-sm ${linkClass}`}
       >
-        Farklı hesapla giriş yap
+        {t("Farklı hesapla giriş yap")}
       </button>
     </AuthLayout>
   );
@@ -241,14 +248,14 @@ export function TwoFactorCard() {
       const { error } = await supabase.auth.mfa.unenroll({ factorId });
       if (error) {
         setBusy(false);
-        return void toast.error("Kapatılamadı", { description: "Tekrar deneyin." });
+        return void toast.error(t("Kapatılamadı"), { description: t("Tekrar deneyin.") });
       }
     }
     // The open session still says it was confirmed by the app that is gone.
     await supabase.auth.refreshSession();
     setBusy(false);
     setDialog(null);
-    toast.success("İki adımlı doğrulama kapatıldı");
+    toast.success(t("İki adımlı doğrulama kapatıldı"));
     void load();
   }
 
@@ -256,41 +263,45 @@ export function TwoFactorCard() {
   const on = factorIds.length > 0;
   return (
     <Block
-      title="İki adımlı doğrulama"
+      title={t("İki adımlı doğrulama")}
       icon={Smartphone}
-      note="Şifreniz başkasının eline geçse bile paneliniz açılmaz."
+      note={t("Şifreniz başkasının eline geçse bile paneliniz açılmaz.")}
       bodyClassName={blockBodyClass}
-      action={<Badge tone={on ? "success" : "neutral"}>{on ? "Açık" : "Kapalı"}</Badge>}
+      action={<Badge tone={on ? "success" : "neutral"}>{on ? t("Açık") : t("Kapalı")}</Badge>}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="min-w-0 flex-1 basis-60 text-sm text-foreground-muted">
           {on
             ? required
-              ? "Panele girerken telefonunuzdaki kod istenir. Firmanız bunu zorunlu tuttuğu için kapatamazsınız."
-              : "Panele girerken telefonunuzdaki kod istenir."
-            : "Panele girerken şifrenizden sonra telefonunuzdaki doğrulama uygulamasının gösterdiği kod da istenir. Açmanızı öneririz."}
+              ? t(
+                  "Panele girerken telefonunuzdaki kod istenir. Firmanız bunu zorunlu tuttuğu için kapatamazsınız.",
+                )
+              : t("Panele girerken telefonunuzdaki kod istenir.")
+            : t(
+                "Panele girerken şifrenizden sonra telefonunuzdaki doğrulama uygulamasının gösterdiği kod da istenir. Açmanızı öneririz.",
+              )}
         </p>
         {on ? (
           !required && (
             <Button type="button" variant="secondary" onClick={() => setDialog("remove")}>
-              Kapat
+              {t("Kapat")}
             </Button>
           )
         ) : (
           <Button type="button" onClick={() => setDialog("setup")}>
-            Kurun
+            {t("Kurun")}
           </Button>
         )}
       </div>
       <Dialog open={dialog === "setup"} onOpenChange={(o) => !o && setDialog(null)}>
         <DialogContent
-          title="İki adımlı doğrulamayı kurun"
-          description="Bir dakika sürer, bir kez yapılır."
+          title={t("İki adımlı doğrulamayı kurun")}
+          description={t("Bir dakika sürer, bir kez yapılır.")}
         >
           <TwoFactorForm
             onDone={() => {
               setDialog(null);
-              toast.success("İki adımlı doğrulama açıldı");
+              toast.success(t("İki adımlı doğrulama açıldı"));
               void load();
             }}
           />
@@ -300,12 +311,12 @@ export function TwoFactorCard() {
         open={dialog === "remove"}
         onOpenChange={(o) => !busy && !o && setDialog(null)}
         icon={<Smartphone />}
-        title="İki adımlı doğrulama kapatılsın mı?"
+        title={t("İki adımlı doğrulama kapatılsın mı?")}
         points={[
-          "Panele yalnızca e-posta ve şifreyle girilir.",
-          "Uygulamadaki Motivera kaydı artık çalışmaz; yeniden açarsanız yeni kod okutursunuz.",
+          t("Panele yalnızca e-posta ve şifreyle girilir."),
+          t("Uygulamadaki Motivera kaydı artık çalışmaz; yeniden açarsanız yeni kod okutursunuz."),
         ]}
-        confirmLabel="Doğrulamayı kapat"
+        confirmLabel={t("Doğrulamayı kapat")}
         busy={busy}
         onConfirm={() => void remove()}
       />
@@ -337,23 +348,25 @@ export function RequireTwoFactorCard() {
     setBusy(false);
     setAsking(false);
     if (error)
-      return void toast.error("Ayar değiştirilemedi", {
-        description: error.code === "P0001" ? error.message : "Tekrar deneyin.",
+      return void toast.error(t("Ayar değiştirilemedi"), {
+        description: error.code === "P0001" ? error.message : t("Tekrar deneyin."),
       });
-    toast.success(on ? "Artık herkesten kod istenecek" : "Kod zorunluluğu kaldırıldı");
+    toast.success(on ? t("Artık herkesten kod istenecek") : t("Kod zorunluluğu kaldırıldı"));
     void reload();
   }
 
   if (required === undefined || own === undefined) return null;
   return (
     <Block
-      title="Panel girişinin güvenliği"
+      title={t("Panel girişinin güvenliği")}
       icon={ShieldCheck}
-      note="Panelde personel, maaş ve sağlık bilgileri bulunur. Kod, çalınan bir şifreyle girilmesini önler."
+      note={t(
+        "Panelde personel, maaş ve sağlık bilgileri bulunur. Kod, çalınan bir şifreyle girilmesini önler.",
+      )}
       bodyClassName={blockBodyClass}
     >
       <label className="flex items-center justify-between gap-3 text-sm font-medium">
-        Panele giren herkes telefonundaki kodla doğrulasın
+        {t("Panele giren herkes telefonundaki kodla doğrulasın")}
         <Switch
           checked={required}
           disabled={busy || !own}
@@ -362,11 +375,13 @@ export function RequireTwoFactorCard() {
       </label>
       {!own && (
         <p className="text-sm text-foreground-muted">
-          Önce{" "}
-          <Link to={`/${slug}/profil`} className={linkClass}>
-            Profilim
-          </Link>{" "}
-          sayfasından kendi hesabınızda iki adımlı doğrulamayı kurun.
+          {rich("Önce {profile} sayfasından kendi hesabınızda iki adımlı doğrulamayı kurun.", {
+            profile: (
+              <Link to={`/${slug}/profil`} className={linkClass}>
+                {t("Profilim")}
+              </Link>
+            ),
+          })}
         </p>
       )}
       <ConfirmDialog
@@ -374,14 +389,18 @@ export function RequireTwoFactorCard() {
         onOpenChange={(o) => !busy && setAsking(o)}
         tone="primary"
         icon={<ShieldCheck />}
-        title="Panele giren herkesten kod istensin mi?"
+        title={t("Panele giren herkesten kod istensin mi?")}
         points={[
-          "Doğrulaması olmayanlar, açık olan paneller dahil, hemen kurulum ekranına yönlendirilir. Kaydedilmemiş değişiklikleri kaybolur.",
-          "Kurmayan kişi panele giremez.",
-          "Paneli kullanan kişiler mobil uygulamada yönetici yetkisi isteyen bilgileri göremez. Kendi talepleri ve onayları çalışır.",
-          "Panele girmeyen çalışanlar etkilenmez.",
+          t(
+            "Doğrulaması olmayanlar, açık olan paneller dahil, hemen kurulum ekranına yönlendirilir. Kaydedilmemiş değişiklikleri kaybolur.",
+          ),
+          t("Kurmayan kişi panele giremez."),
+          t(
+            "Paneli kullanan kişiler mobil uygulamada yönetici yetkisi isteyen bilgileri göremez. Kendi talepleri ve onayları çalışır.",
+          ),
+          t("Panele girmeyen çalışanlar etkilenmez."),
         ]}
-        confirmLabel="Herkesten kod iste"
+        confirmLabel={t("Herkesten kod iste")}
         busy={busy}
         onConfirm={() => void change(true)}
       />

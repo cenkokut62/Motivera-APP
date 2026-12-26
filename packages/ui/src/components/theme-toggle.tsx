@@ -1,4 +1,5 @@
 "use client";
+import { t } from "../i18n";
 
 import { Moon, Sun } from "../icons";
 import { useEffect, useState } from "react";
@@ -81,8 +82,8 @@ export function ThemeToggle({ className }: { className?: string }) {
       type="button"
       role="switch"
       aria-checked={dark}
-      aria-label="Koyu tema"
-      title={dark ? "Açık temaya geç" : "Koyu temaya geç"}
+      aria-label={t("Koyu tema")}
+      title={dark ? t("Açık temaya geç") : t("Koyu temaya geç")}
       onClick={toggle}
       className={cn(
         "group relative inline-flex h-8 w-[3.75rem] shrink-0 items-center rounded-full border border-border p-[0.1875rem] " +

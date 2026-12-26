@@ -1,4 +1,5 @@
 "use client";
+import { t } from "../i18n";
 
 // The animate-ui Sidebar (animate-ui.com/docs/primitives/base-ui/sidebar, Radix edition, MIT + Commons Clause),
 // only the parts the panels use, on our tokens. The gliding highlight and the collapse motion come from the
@@ -86,8 +87,8 @@ export function SidebarTrigger({ className }: { className?: string }) {
       data-sidebar="trigger"
       variant="ghost"
       size="icon"
-      aria-label={open ? "Menüyü daralt" : "Menüyü genişlet"}
-      title={open ? "Menüyü daralt (⌘B)" : "Menüyü genişlet (⌘B)"}
+      aria-label={open ? t("Menüyü daralt") : t("Menüyü genişlet")}
+      title={open ? t("Menüyü daralt (⌘B)") : t("Menüyü genişlet (⌘B)")}
       onClick={toggleSidebar}
       className={className}
     >

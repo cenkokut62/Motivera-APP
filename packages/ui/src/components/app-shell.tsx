@@ -1,4 +1,5 @@
 "use client";
+import { t } from "../i18n";
 
 import {
   CollapsibleContent,
@@ -204,7 +205,8 @@ export function SidebarPanel({
   );
 }
 
-const withCount = (label: string, n: number) => (n > 0 ? `${label}, ${n} bekliyor` : label);
+const withCount = (label: string, n: number) =>
+  n > 0 ? t("{label}, {count} bekliyor", { label, count: n }) : label;
 
 function Count({ n, active }: { n: number; active?: boolean }) {
   if (n === 0) return null;
@@ -216,7 +218,7 @@ function Count({ n, active }: { n: number; active?: boolean }) {
       )}
     >
       <span aria-hidden>{n > 99 ? "99+" : n}</span>
-      <span className="sr-only">, {n} bekliyor</span>
+      <span className="sr-only">, {t("{count} bekliyor", { count: n })}</span>
     </span>
   );
 }
@@ -332,11 +334,11 @@ function MenuContent({
 
       <nav
         ref={nav}
-        aria-label="Ana menü"
+        aria-label={t("Ana menü")}
         className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto [scrollbar-width:thin]"
       >
         <SidebarGroup>
-          <SidebarGroupLabel aria-hidden>Ana menü</SidebarGroupLabel>
+          <SidebarGroupLabel aria-hidden>{t("Ana menü")}</SidebarGroupLabel>
           <SidebarMenu>
             {sections(items).map(({ group, items: pages }) => {
               if (!group || pages.length === 1) {
@@ -436,7 +438,7 @@ function TopbarProfile({ user }: { user: ShellUser }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={`Hesap: ${user.name}`}
+        aria-label={t("Hesap: {name}", { name: user.name })}
         className="flex items-center gap-2.5 rounded-full p-0.5 transition-colors duration-(--duration-micro) hover:bg-foreground/[0.05] data-[state=open]:bg-foreground/[0.05] xl:rounded-control xl:py-1 xl:pr-2.5 xl:pl-1.5"
       >
         <Avatar name={user.name} id={user.id} size={36} src={user.avatar} />
@@ -524,7 +526,7 @@ function Frame({
         <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-1 border-b border-border bg-surface px-3 md:relative md:h-16 md:gap-3 md:px-4">
           <div className="flex min-w-0 items-center gap-2 md:flex-1">
             <D.Trigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Menüyü aç" className="md:hidden">
+              <Button variant="ghost" size="icon" aria-label={t("Menüyü aç")} className="md:hidden">
                 <Menu />
               </Button>
             </D.Trigger>
@@ -540,8 +542,8 @@ function Frame({
         <D.Portal>
           <D.Overlay className="mv-fade fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] md:hidden" />
           <D.Content className="mv-sheet fixed inset-y-3 left-3 z-50 w-[min(19rem,calc(100vw-1.5rem))] overflow-hidden rounded-frame bg-canvas shadow-(--shadow-dialog) ring-1 ring-border md:hidden">
-            <D.Title className="sr-only">Menü</D.Title>
-            <D.Description className="sr-only">Panel bölümleri</D.Description>
+            <D.Title className="sr-only">{t("Menü")}</D.Title>
+            <D.Description className="sr-only">{t("Panel bölümleri")}</D.Description>
             <SidebarBody>
               <MenuContent {...menu} onNavigate={() => setOpenMobile(false)} />
             </SidebarBody>
@@ -549,7 +551,7 @@ function Frame({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Menüyü kapat"
+                aria-label={t("Menüyü kapat")}
                 className="absolute top-4 right-3"
               >
                 <X />
@@ -577,7 +579,7 @@ function Frame({
 /** Where the user is: "Yönetim / Yetkililer". Last item is the current page. */
 export function Breadcrumb({ items }: { items: string[] }) {
   return (
-    <nav aria-label="Konum">
+    <nav aria-label={t("Konum")}>
       <ol className="flex items-center gap-1.5 text-sm">
         {items.map((it, i) => {
           const last = i === items.length - 1;

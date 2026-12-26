@@ -3,7 +3,7 @@
 Bu dosya her oturumda okunur. Kısa tutulur; ayrıntı `docs/karar-dokumani.md` içindedir (tek gerçek kaynak, v1.7). Çelişki olursa doküman geçerlidir. Şüphede kal ve sor, varsayım yapma.
 
 ## Ürün
-Motivera: çok kiracılı (multi-tenant) İK ve süreç SaaS'ı (izin, avans, talep, duyuru, belge, zimmet, org şeması, flow motoru). Motivera veri işleyen, firmalar veri sorumlusudur (KVKK). Dil: arayüz ve kullanıcıya dönük metinler Türkçe; kod, değişken ve commit mesajları İngilizce.
+Motivera: çok kiracılı (multi-tenant) İK ve süreç SaaS'ı (izin, avans, talep, duyuru, belge, zimmet, org şeması, flow motoru). Motivera veri işleyen, firmalar veri sorumlusudur (KVKK). Dil: kaynak dil Türkçe; panel ve mobil beş dillidir (çevrilen dosyalarda yeni metin `t()` ile yazılır ve dört kataloga eklenir). Kod, değişken ve commit mesajları İngilizce.
 
 **Adlandırma:** Kiracı kodda ve veritabanında `tenants` / `tenant_id`; arayüzde ve dokümanda "Firma". Tablo, sütun, tip ve fonksiyon adları İngilizce. Dokümandaki `firma_id` kodda `tenant_id` demektir.
 

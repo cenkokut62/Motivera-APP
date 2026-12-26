@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useId } from "react";
+import { t } from "../i18n";
 import { cn } from "../lib";
 
 export interface FieldControlProps {
@@ -42,7 +43,7 @@ export function Field({
       )}
       {error && (
         <p id={`${id}-error`} className="text-[0.8125rem] font-medium text-danger">
-          {error}
+          {t(error)}
         </p>
       )}
     </div>

@@ -12,6 +12,7 @@ export * from "./components/empty-state";
 export * from "./components/field";
 export * from "./components/global-search";
 export * from "./components/input";
+export * from "./components/language-select";
 export * from "./components/menu";
 export * from "./components/overview";
 export * from "./components/phone";

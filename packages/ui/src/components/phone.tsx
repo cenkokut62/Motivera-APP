@@ -1,6 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference -- typings must travel with the source to every app
 /// <reference path="../flags.d.ts" />
 "use client";
+import { dateLocale, t } from "../i18n";
 import {
   AsYouType,
   type CountryCode,
@@ -37,7 +38,7 @@ function Flag({ country, flags }: { country: string; flags: FlagSet | null }) {
   );
 }
 
-const regionNames = new Intl.DisplayNames(["tr"], { type: "region" });
+const regionNames = new Intl.DisplayNames([dateLocale()], { type: "region" });
 const countryName = (c: string) => regionNames.of(c) ?? c;
 const turkeyFirst = (a: { code: string; name: string }, b: { code: string; name: string }) =>
   a.code === "TR" ? -1 : b.code === "TR" ? 1 : a.name.localeCompare(b.name, "tr");
@@ -75,8 +76,8 @@ export function CountrySelect(
   return (
     <SearchSelect
       {...props}
-      label="Ülkeler"
-      searchPlaceholder="Ülke veya kod ara"
+      label={t("Ülkeler")}
+      searchPlaceholder={t("Ülke veya kod ara")}
       options={options}
       onOpen={load}
     />
@@ -224,7 +225,7 @@ function CountryPicker({
     <button
       type="button"
       disabled={single}
-      aria-label={`Ülke kodu: ${countryName(value)} +${getCountryCallingCode(value)}`}
+      aria-label={`${t("Ülke kodu")}: ${countryName(value)} +${getCountryCallingCode(value)}`}
       className={cn(
         "relative inline-flex shrink-0 items-center gap-2 rounded-l-control bg-surface px-3 text-foreground shadow-(--shadow-control) ring-1 ring-border-input ring-inset " +
           "transition-colors duration-(--duration-micro) hover:bg-surface-muted focus-visible:z-10 disabled:cursor-default disabled:hover:bg-surface",
@@ -249,8 +250,8 @@ function CountryPicker({
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent className="w-72 p-0">
         <SearchList
-          label="Ülkeler"
-          placeholder="Ülke veya kod ara"
+          label={t("Ülkeler")}
+          placeholder={t("Ülke veya kod ara")}
           options={all.map((c) => ({
             value: c.code,
             label: c.name,

@@ -1,3 +1,4 @@
+import { t, dateLocale } from "@motivera/ui/i18n";
 import {
   EMPLOYEE_RANGES,
   SECTORS,
@@ -31,8 +32,8 @@ interface Invite {
   hasPhone: boolean;
 }
 
-const OFFLINE = "Bağlantı kurulamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.";
-const timeFmt = new Intl.DateTimeFormat("tr-TR", { timeStyle: "short" });
+const OFFLINE = t("Bağlantı kurulamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.");
+const timeFmt = new Intl.DateTimeFormat(dateLocale(), { timeStyle: "short" });
 
 /** /davet#<token> — the owner of a firm HQ invited (doc §18). The link is spent only by the form. */
 export function TenantInvitePage() {
@@ -53,25 +54,31 @@ export function TenantInvitePage() {
     <AuthShell
       wide={Boolean(invite)}
       logo={
-        <a href={SITE_URL} aria-label="Motivera ana sayfa" className="inline-block">
+        <a href={SITE_URL} aria-label={t("Motivera ana sayfa")} className="inline-block">
           <Logo className="h-7 w-auto" />
         </a>
       }
-      eyebrow={invite && "14 gün ücretsiz · Kredi kartı gerekmez"}
+      eyebrow={invite && t("14 gün ücretsiz · Kredi kartı gerekmez")}
       title={
         invite
-          ? `${invite.companyName} panelini açın`
+          ? t("{firm} panelini açın", { firm: invite.companyName })
           : problem === "gone"
-            ? "Bu davet artık geçerli değil"
-            : "Firma davetiniz"
+            ? t("Bu davet artık geçerli değil")
+            : t("Firma davetiniz")
       }
       description={
         invite
           ? invite.hasAccount
-            ? `${invite.ownerEmail} adresiyle bir Motivera hesabınız var. Firmayı bu hesapla açarsınız.`
-            : `Merhaba ${invite.ownerName}, birkaç bilgiyle firmanızın hesabı hazır olur.`
+            ? t("{email} adresiyle bir Motivera hesabınız var. Firmayı bu hesapla açarsınız.", {
+                email: invite.ownerEmail,
+              })
+            : t("Merhaba {name}, birkaç bilgiyle firmanızın hesabı hazır olur.", {
+                name: invite.ownerName,
+              })
           : problem === "gone"
-            ? "Davet kabul edilmiş, iptal edilmiş ya da süresi dolmuş olabilir. Yeni bir davet için sizi davet eden kişiye ya da destek@motivera.app adresine yazın."
+            ? t(
+                "Davet kabul edilmiş, iptal edilmiş ya da süresi dolmuş olabilir. Yeni bir davet için sizi davet eden kişiye ya da destek@motivera.app adresine yazın.",
+              )
             : undefined
       }
       footer={`© ${new Date().getFullYear()} Motivera`}
@@ -80,9 +87,9 @@ export function TenantInvitePage() {
         <InviteForm key={String(invite.hasAccount)} token={token} invite={invite} reload={load} />
       ) : problem === "gone" ? (
         <p className="text-sm">
-          Daveti kabul ettiyseniz{" "}
+          {t("Daveti kabul ettiyseniz")}{" "}
           <Link to="/" className={linkClass}>
-            giriş yapın
+            {t("giriş yapın")}
           </Link>
           .
         </p>
@@ -91,15 +98,15 @@ export function TenantInvitePage() {
           <Alert>
             {problem === "offline"
               ? OFFLINE
-              : "Davetiniz şu an yüklenemedi. Birkaç dakika sonra tekrar deneyin."}
+              : t("Davetiniz şu an yüklenemedi. Birkaç dakika sonra tekrar deneyin.")}
           </Alert>
           <Button className="self-start" variant="secondary" onClick={() => void load()}>
-            Yeniden dene
+            {t("Yeniden dene")}
           </Button>
         </>
       ) : (
         <p role="status" className="text-sm text-foreground-muted">
-          Davetiniz yükleniyor…
+          {t("Davetiniz yükleniyor…")}
         </p>
       )}
     </AuthShell>
@@ -169,7 +176,9 @@ function InviteForm({
         : { error: true };
       return navigate(error ? "/" : `/${data.slug}`, {
         replace: true,
-        state: error ? { notice: "Firmanız açıldı. E-postanız ve şifrenizle giriş yapın." } : null,
+        state: error
+          ? { notice: t("Firmanız açıldı. E-postanız ve şifrenizle giriş yapın.") }
+          : null,
       });
     }
     turnstile.current?.reset();
@@ -177,29 +186,38 @@ function InviteForm({
     // Cancelled, or an account was opened meanwhile: the page shows how things are now.
     if (data.error === "not_found" || data.error === "account_exists") return reload();
     if (data.fields) return fail(data.fields);
-    if (data.error === "invalid_credentials") return fail({ password: "Şifre hatalı" });
+    if (data.error === "invalid_credentials") return fail({ password: t("Şifre hatalı") });
     fail({
       form:
         data.error === "in_use"
           ? invite.hasPhone
-            ? "Bu hesapla ya da e-posta alan adıyla daha önce bir firma açılmış. İkinci bir firma için destek@motivera.app adresine yazın."
-            : "Bu telefon numarası ya da e-posta alan adı başka bir firma hesabında kayıtlı. Başka bir numara yazın ya da destek@motivera.app adresine yazın."
+            ? t(
+                "Bu hesapla ya da e-posta alan adıyla daha önce bir firma açılmış. İkinci bir firma için destek@motivera.app adresine yazın.",
+              )
+            : t(
+                "Bu telefon numarası ya da e-posta alan adı başka bir firma hesabında kayıtlı. Başka bir numara yazın ya da destek@motivera.app adresine yazın.",
+              )
           : data.error === "locked" && data.until
-            ? `Çok sayıda hatalı deneme yapıldı. ${timeFmt.format(new Date(data.until))} saatinden sonra tekrar deneyin ya da şifrenizi sıfırlayın.`
+            ? t(
+                "Çok sayıda hatalı deneme yapıldı. {time} saatinden sonra tekrar deneyin ya da şifrenizi sıfırlayın.",
+                { time: timeFmt.format(new Date(data.until)) },
+              )
             : data.error === "email_not_confirmed"
-              ? "Hesabınızın e-posta adresi henüz doğrulanmadı. Gelen kutunuzdaki doğrulama bağlantısına tıklayıp bu sayfaya dönün."
+              ? t(
+                  "Hesabınızın e-posta adresi henüz doğrulanmadı. Gelen kutunuzdaki doğrulama bağlantısına tıklayıp bu sayfaya dönün.",
+                )
               : data.error === "rate_limited"
-                ? "Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar deneyin."
+                ? t("Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar deneyin.")
                 : status === 0
                   ? OFFLINE
-                  : "Firmanız açılamadı. Lütfen tekrar deneyin.",
+                  : t("Firmanız açılamadı. Lütfen tekrar deneyin."),
     });
   }
 
   const phone = !invite.hasPhone && (
     <Field
-      label="Cep telefonu"
-      hint="Yalnızca Türkiye (+90). Mobil uygulamaya bu numarayla girersiniz."
+      label={t("Cep telefonu")}
+      hint={t("Yalnızca Türkiye (+90). Mobil uygulamaya bu numarayla girersiniz.")}
       error={errors.phone}
     >
       {(p) => (
@@ -214,23 +232,23 @@ function InviteForm({
     </Field>
   );
   const title = (
-    <Field label="Unvanınız" error={errors.title}>
+    <Field label={t("Unvanınız")} error={errors.title}>
       {(p) => (
         <Choice
           {...p}
           value={form.title}
           onChange={(v) => set("title", v)}
           options={SIGNUP_TITLES}
-          placeholder="Seçin"
+          placeholder={t("Seçin")}
         />
       )}
     </Field>
   );
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-9">
-      <Fieldset legend="Sizin bilgileriniz">
+      <Fieldset legend={t("Sizin bilgileriniz")}>
         {!invite.hasAccount && (
-          <Field label="Ad soyad" error={errors.fullName}>
+          <Field label={t("Ad soyad")} error={errors.fullName}>
             {(p) => (
               <Input
                 {...p}
@@ -243,7 +261,10 @@ function InviteForm({
           </Field>
         )}
         {title}
-        <Field label="E-posta" hint="Davet bu adrese gönderildi; panele bununla girersiniz.">
+        <Field
+          label={t("E-posta")}
+          hint={t("Davet bu adrese gönderildi; panele bununla girersiniz.")}
+        >
           {(p) => (
             <Input
               {...p}
@@ -257,11 +278,11 @@ function InviteForm({
         </Field>
         {phone}
         <Field
-          label={invite.hasAccount ? "Motivera şifreniz" : "Şifre"}
+          label={invite.hasAccount ? t("Motivera şifreniz") : t("Şifre")}
           hint={
             invite.hasAccount
-              ? "Bu adresle kullandığınız mevcut şifre."
-              : "En az 10 karakter; büyük harf, küçük harf ve rakam içersin."
+              ? t("Bu adresle kullandığınız mevcut şifre.")
+              : t("En az 10 karakter; büyük harf, küçük harf ve rakam içersin.")
           }
           error={errors.password}
           className="sm:col-span-2"
@@ -283,46 +304,46 @@ function InviteForm({
             target="_blank"
             className={`text-sm sm:col-span-2 ${linkClass}`}
           >
-            Şifremi unuttum
+            {t("Şifremi unuttum")}
           </Link>
         )}
       </Fieldset>
 
-      <Fieldset legend="Firmanız">
+      <Fieldset legend={t("Firmanız")}>
         <div className="flex flex-col gap-0.5 rounded-card bg-surface px-4 py-3 ring-1 ring-border/70 sm:col-span-2">
           <span className="font-medium [overflow-wrap:anywhere]">{invite.companyName}</span>
           <span className="font-mono text-sm text-foreground-muted [overflow-wrap:anywhere]">
             panel.motivera.app/{invite.slug}
           </span>
           <span className="text-[0.8125rem] text-foreground-muted">
-            İkisini de panelinizden daha sonra değiştirebilirsiniz.
+            {t("İkisini de panelinizden daha sonra değiştirebilirsiniz.")}
           </span>
         </div>
-        <Field label="Çalışan sayısı" error={errors.employeeRange}>
+        <Field label={t("Çalışan sayısı")} error={errors.employeeRange}>
           {(p) => (
             <Choice
               {...p}
               value={form.employeeRange}
               onChange={(v) => set("employeeRange", v)}
               options={EMPLOYEE_RANGES}
-              placeholder="Seçin"
+              placeholder={t("Seçin")}
             />
           )}
         </Field>
-        <Field label="Sektör" error={errors.sector}>
+        <Field label={t("Sektör")} error={errors.sector}>
           {(p) => (
             <Choice
               {...p}
               value={form.sector}
               onChange={(v) => set("sector", v)}
               options={SECTORS}
-              placeholder="Seçin"
+              placeholder={t("Seçin")}
             />
           )}
         </Field>
       </Fieldset>
 
-      <Fieldset legend="Onaylar">
+      <Fieldset legend={t("Onaylar")}>
         <Consents
           terms={form.acceptTerms}
           onTerms={(v) => set("acceptTerms", v)}
@@ -351,7 +372,7 @@ function InviteForm({
       <div className="flex flex-col gap-3 border-t border-border pt-6">
         {errors.form && <Alert>{errors.form}</Alert>}
         <Button type="submit" size="lg" disabled={busy} className="w-full sm:w-auto sm:self-start">
-          {busy ? "Firmanız açılıyor…" : "Daveti kabul et ve başla"}
+          {busy ? t("Firmanız açılıyor…") : t("Daveti kabul et ve başla")}
         </Button>
       </div>
     </form>
