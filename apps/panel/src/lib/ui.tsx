@@ -1,4 +1,5 @@
 import { Alert, AuthShell } from "@motivera/ui";
+import { t } from "@motivera/ui/i18n";
 import type { ReactNode } from "react";
 import { Logo } from "./logo";
 
@@ -24,7 +25,7 @@ export function AuthLayout({
       eyebrow={tenantName}
       title={title}
       description={description}
-      footer={`© ${new Date().getFullYear()} Motivera · Firma paneli`}
+      footer={`© ${new Date().getFullYear()} Motivera · ${t("Firma paneli")}`}
     >
       {children}
     </AuthShell>

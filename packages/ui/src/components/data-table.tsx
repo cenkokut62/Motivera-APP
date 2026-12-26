@@ -1,4 +1,5 @@
 "use client";
+import { t } from "../i18n";
 
 import {
   type CellData,
@@ -390,7 +391,7 @@ export function DataTable<T extends RowData>({
               table.resetColumnFilters();
             }}
           >
-            Filtreleri temizle
+            {t("Filtreleri temizle")}
             <X />
           </Button>
         )}
@@ -401,16 +402,16 @@ export function DataTable<T extends RowData>({
           {hideable.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="secondary" size="sm" aria-label="Sütunları seç">
+                <Button variant="secondary" size="sm" aria-label={t("Sütunları seç")}>
                   <Columns3 />
-                  <span className="hidden sm:inline">Sütunlar</span>
+                  <span className="hidden sm:inline">{t("Sütunlar")}</span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="end"
                 className="max-h-(--radix-dropdown-menu-content-available-height) overflow-y-auto"
               >
-                <DropdownMenuLabel>Gösterilen sütunlar</DropdownMenuLabel>
+                <DropdownMenuLabel>{t("Gösterilen sütunlar")}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {hideable.map((c) => (
                   <DropdownMenuCheckboxItem
@@ -454,8 +455,10 @@ export function DataTable<T extends RowData>({
                         <Checkbox
                           aria-label={
                             chosen.length === selectable.length && chosen.length > 0
-                              ? "Seçimi kaldır"
-                              : `Listedeki ${selectable.length} kaydın hepsini seç`
+                              ? t("Seçimi kaldır")
+                              : t("Listedeki {count} kaydın hepsini seç", {
+                                  count: selectable.length,
+                                })
                           }
                           disabled={selectable.length === 0}
                           checked={
@@ -544,8 +547,8 @@ export function DataTable<T extends RowData>({
                     ) : (
                       <EmptyState
                         illustration="search"
-                        title="Aramanıza uyan kayıt yok"
-                        description="Farklı bir kelime deneyin ya da filtreleri kaldırın."
+                        title={t("Aramanıza uyan kayıt yok")}
+                        description={t("Farklı bir kelime deneyin ya da filtreleri kaldırın.")}
                         action={
                           <Button
                             variant="secondary"
@@ -555,7 +558,7 @@ export function DataTable<T extends RowData>({
                               table.resetColumnFilters();
                             }}
                           >
-                            Filtreleri temizle
+                            {t("Filtreleri temizle")}
                           </Button>
                         }
                       />
@@ -589,7 +592,9 @@ export function DataTable<T extends RowData>({
                               // The whole cell is the target, so a near miss does not open the row.
                               <label className="flex h-16 cursor-pointer items-center px-4">
                                 <Checkbox
-                                  aria-label={`${selection.label(row.original)}: seç`}
+                                  aria-label={t("{name}: seç", {
+                                    name: selection.label(row.original),
+                                  })}
                                   checked={picked.has(row.id)}
                                   onCheckedChange={(on) => pick([row.id], on === true)}
                                 />
@@ -620,21 +625,25 @@ export function DataTable<T extends RowData>({
                 <span className="font-medium text-foreground">
                   {countFmt.format(from)}–{countFmt.format(to)}
                 </span>{" "}
-                / {countFmt.format(filtered)} kayıt
+                / {countFmt.format(filtered)} {t("kayıt")}
               </>
             ) : (
               <>
                 <span className="font-medium text-foreground">{countFmt.format(filtered)}</span>{" "}
-                kayıt
+                {t("kayıt")}
               </>
             )}
             {filtered !== data.length && ` (toplam ${countFmt.format(data.length)})`}
           </p>
           <div className="flex items-center gap-4">
             <label className="flex items-center gap-2">
-              <span className="hidden sm:inline">Sayfa başına</span>
+              <span className="hidden sm:inline">{t("Sayfa başına")}</span>
               <Select value={String(size)} onValueChange={(v) => table.setPageSize(Number(v))}>
-                <SelectTrigger size="sm" className="w-[4.5rem]" aria-label="Sayfa başına kayıt">
+                <SelectTrigger
+                  size="sm"
+                  className="w-[4.5rem]"
+                  aria-label={t("Sayfa başına kayıt")}
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -647,9 +656,9 @@ export function DataTable<T extends RowData>({
               </Select>
             </label>
             {table.getPageCount() > 1 && (
-              <Pagination aria-label="Sayfalar" className="relative flex items-center gap-1">
+              <Pagination aria-label={t("Sayfalar")} className="relative flex items-center gap-1">
                 <PageStep
-                  label="Önceki sayfa"
+                  label={t("Önceki sayfa")}
                   disabled={!table.getCanPreviousPage()}
                   onClick={() => table.previousPage()}
                 >
@@ -670,7 +679,7 @@ export function DataTable<T extends RowData>({
                       key={p}
                       type="button"
                       data-slot="pagination-link"
-                      aria-label={`Sayfa ${p + 1}`}
+                      aria-label={t("Sayfa {page}", { page: p + 1 })}
                       aria-current={p === pageIndex ? "page" : undefined}
                       onClick={() => table.setPageIndex(p)}
                       className={cn(
@@ -685,7 +694,7 @@ export function DataTable<T extends RowData>({
                   ),
                 )}
                 <PageStep
-                  label="Sonraki sayfa"
+                  label={t("Sonraki sayfa")}
                   disabled={!table.getCanNextPage()}
                   onClick={() => table.nextPage()}
                 >
@@ -705,11 +714,11 @@ export function DataTable<T extends RowData>({
       {chosen.length > 0 && (
         <div
           role="region"
-          aria-label="Seçilen kayıtlar"
+          aria-label={t("Seçilen kayıtlar")}
           className="mv-pop sticky bottom-4 z-20 mx-auto flex max-w-full flex-wrap items-center justify-center gap-2 rounded-shell border border-border bg-background p-2.5 shadow-(--shadow-pop)"
         >
           <p role="status" className="px-2 text-sm font-medium tabular-nums">
-            {countFmt.format(chosen.length)} seçili
+            {t("{count} seçili", { count: countFmt.format(chosen.length) })}
           </p>
           {selection.bar(
             chosen.map((r) => r.original),
@@ -718,7 +727,7 @@ export function DataTable<T extends RowData>({
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Seçimi kaldır"
+            aria-label={t("Seçimi kaldır")}
             onClick={() => setPicked(NONE)}
           >
             <X />
@@ -787,7 +796,7 @@ function HeaderFilter<T extends RowData>({
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={`${filter.title} filtresi${active ? " (açık)" : ""}`}
+          aria-label={`${t("{name} filtresi", { name: filter.title })}${active ? ` (${t("açık")})` : ""}`}
           className={cn(
             "inline-flex size-7 items-center justify-center rounded-[5px] hover:bg-surface-muted hover:text-foreground",
             active && "text-primary",
@@ -803,8 +812,8 @@ function HeaderFilter<T extends RowData>({
           <div className="p-2">
             <Input
               autoFocus
-              aria-label={`${filter.title} içerir`}
-              placeholder="İçerir…"
+              aria-label={t("{name} içerir", { name: filter.title })}
+              placeholder={t("İçerir…")}
               value={typeof value === "string" ? value : ""}
               onChange={(e) => column.setFilterValue(e.target.value || undefined)}
             />
@@ -812,11 +821,11 @@ function HeaderFilter<T extends RowData>({
         ) : (
           <div className="grid grid-cols-2 gap-2 p-2 text-xs text-foreground-muted">
             <label className="flex flex-col gap-1">
-              {type === "date" ? "Başlangıç" : "En az"}
+              {type === "date" ? t("Başlangıç") : t("En az")}
               <Input type={bound} value={range[0]} onChange={(e) => setRange(0, e.target.value)} />
             </label>
             <label className="flex flex-col gap-1">
-              {type === "date" ? "Bitiş" : "En çok"}
+              {type === "date" ? t("Bitiş") : t("En çok")}
               <Input type={bound} value={range[1]} onChange={(e) => setRange(1, e.target.value)} />
             </label>
           </div>
@@ -829,7 +838,7 @@ function HeaderFilter<T extends RowData>({
               className="w-full"
               onClick={() => column.setFilterValue(undefined)}
             >
-              Filtreyi temizle
+              {t("Filtreyi temizle")}
             </Button>
           </div>
         )}
@@ -868,7 +877,7 @@ function FacetFilter<T extends RowData>({
               <span className="max-w-40 truncate font-normal text-on-accent-soft">
                 {chosen.length <= 2
                   ? chosen.map((o) => o.label).join(", ")
-                  : `${chosen.length} seçili`}
+                  : t("{count} seçili", { count: chosen.length })}
               </span>
             </>
           )}
@@ -884,7 +893,7 @@ function FacetFilter<T extends RowData>({
               className="w-full"
               onClick={() => column.setFilterValue(undefined)}
             >
-              Seçimi temizle
+              {t("Seçimi temizle")}
             </Button>
           </div>
         )}
@@ -927,8 +936,8 @@ function FacetList<T extends RowData>({
         <div className="border-b border-border p-1.5">
           <Input
             autoFocus
-            aria-label={`${filter.title} içinde ara`}
-            placeholder={`${filter.title} ara`}
+            aria-label={t("{name} içinde ara", { name: filter.title })}
+            placeholder={t("{name} ara", { name: filter.title })}
             value={find}
             onChange={(e) => setFind(e.target.value)}
             className="h-8 border-0 shadow-none focus-visible:shadow-none"
@@ -937,7 +946,7 @@ function FacetList<T extends RowData>({
       )}
       <div role="group" aria-label={filter.title} className="max-h-72 overflow-y-auto p-1">
         {options.length === 0 && (
-          <p className="px-2.5 py-3 text-sm text-foreground-muted">Sonuç yok</p>
+          <p className="px-2.5 py-3 text-sm text-foreground-muted">{t("Sonuç yok")}</p>
         )}
         {options.map((o) => {
           const on = selected.has(o.value);

@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { newPasswordSchema } from "@motivera/shared";
 import { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
@@ -11,7 +12,7 @@ import { TwoFactorForm, needsCode } from "./two-factor";
 // E-mail links land here with ?token_hash=… (supabase/templates). The token is spent only on a click,
 // so mail scanners that open links (Outlook Safe Links) cannot use it up.
 
-const EXPIRED = "Bağlantı geçersiz veya süresi dolmuş.";
+const EXPIRED = t("Bağlantı geçersiz veya süresi dolmuş.");
 
 /** /:slug/dogrula — sign-up e-mail confirmation. */
 export function ConfirmEmailPage() {
@@ -27,23 +28,23 @@ export function ConfirmEmailPage() {
     setBusy(true);
     const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "email" });
     setBusy(false);
-    if (error) return setAlert(`${EXPIRED} Doğrulanmış hesabınızla giriş yapmayı deneyin.`);
+    if (error) return setAlert(`${EXPIRED} ${t("Doğrulanmış hesabınızla giriş yapmayı deneyin.")}`);
     navigate(slug ? `/${slug}` : "/", { replace: true });
   }
 
   return (
-    <AuthLayout tenantName={tenantName} title="E-posta adresinizi doğrulayın">
+    <AuthLayout tenantName={tenantName} title={t("E-posta adresinizi doğrulayın")}>
       <p className="text-base text-foreground-muted">
-        Doğruladıktan sonra firmanızın paneline yönlendirileceksiniz.
+        {t("Doğruladıktan sonra firmanızın paneline yönlendirileceksiniz.")}
       </p>
       {alert && <FormAlert>{alert}</FormAlert>}
       {tokenHash && !alert && (
         <Button type="button" onClick={confirm} disabled={busy} size="lg" className="w-full">
-          {busy ? "Doğrulanıyor…" : "E-postamı doğrula"}
+          {busy ? t("Doğrulanıyor…") : t("E-postamı doğrula")}
         </Button>
       )}
       <Link to="/" className={`self-start text-sm ${linkClass}`}>
-        Girişe git
+        {t("Girişe git")}
       </Link>
     </AuthLayout>
   );
@@ -105,28 +106,28 @@ export function ResetPasswordPage() {
       return setErrors({
         password:
           error.code === "same_password"
-            ? "Yeni şifre eskisiyle aynı olamaz"
+            ? t("Yeni şifre eskisiyle aynı olamaz")
             : error.code === "weak_password"
-              ? "Bu şifre yeterince güçlü değil, başka bir şifre seçin"
-              : "Şifre kaydedilemedi, tekrar deneyin",
+              ? t("Bu şifre yeterince güçlü değil, başka bir şifre seçin")
+              : t("Şifre kaydedilemedi, tekrar deneyin"),
       });
     navigate(slug ? `/${slug}` : "/", { replace: true });
   }
 
   return (
-    <AuthLayout tenantName={tenantName} title="Yeni şifre belirleyin">
+    <AuthLayout tenantName={tenantName} title={t("Yeni şifre belirleyin")}>
       {alert ? (
         <>
           <FormAlert>{alert}</FormAlert>
           <Link to="/sifremi-unuttum" className={`self-start text-sm ${linkClass}`}>
-            Yeni bağlantı iste
+            {t("Yeni bağlantı iste")}
           </Link>
         </>
       ) : askCode ? (
         <TwoFactorForm onDone={() => void save(password)} />
       ) : (
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
-          <Field label="Yeni şifre" error={errors.password}>
+          <Field label={t("Yeni şifre")} error={errors.password}>
             {(p) => (
               <Input
                 {...p}
@@ -139,9 +140,9 @@ export function ResetPasswordPage() {
             )}
           </Field>
           <p className="-mt-3 text-sm text-foreground-muted">
-            En az 10 karakter; büyük harf, küçük harf ve rakam içersin.
+            {t("En az 10 karakter; büyük harf, küçük harf ve rakam içersin.")}
           </p>
-          <Field label="Yeni şifre (tekrar)" error={errors.confirm}>
+          <Field label={t("Yeni şifre (tekrar)")} error={errors.confirm}>
             {(p) => (
               <Input
                 {...p}
@@ -154,7 +155,7 @@ export function ResetPasswordPage() {
             )}
           </Field>
           <Button type="submit" disabled={busy} size="lg" className="w-full">
-            {busy ? "Kaydediliyor…" : "Şifremi kaydet"}
+            {busy ? t("Kaydediliyor…") : t("Şifremi kaydet")}
           </Button>
         </form>
       )}

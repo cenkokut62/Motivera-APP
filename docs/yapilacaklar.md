@@ -274,3 +274,7 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Tanıtım sitesi: sosyal medya bağlantıları eksik.
 - Çerez politikası "motivera.app depolama anahtarı yazmaz" diyor; yeni site tema seçimini `localStorage`'da tutuyor, politika yayından önce güncellenir.
 - Yasal metinlerin İngilizce, Almanca, Fransızca ve İspanyolca çevirileri hukukçu ve ana dili kontrolünden geçmedi; bağlayıcı metin Türkçe.
+- Dil seçimi canlıda kapalı (`LANGUAGES_ON`, `apps/panel/src/lib/language.tsx`): yalnızca kabuk, giriş, kayıt, davet ve iki adımlı doğrulama çevrildi. Panel modülleri bitince açılır.
+- Dil, kalan işler: panel modülleri; paylaşılan paket etiketleri; sunucu hata, bildirim, push, SMS ve e-posta metinleri; destek, sistem duyurusu, denetim kaydı ve firma profili ortak ekranları.
+- Dil seçimi açılmadan önce çerez politikasına `motivera.lang` tarayıcı anahtarı eklenir.
+- Panel çevirileri (EN/DE/FR/ES) ana dili kontrolünden geçmedi.

@@ -1,4 +1,5 @@
 "use client";
+import { t } from "../i18n";
 
 import { fold } from "@motivera/shared";
 import { Check, ChevronDown, Pencil, Search } from "../icons";
@@ -37,7 +38,7 @@ export function SearchList({
   custom,
   loading,
   failed,
-  empty = "Sonuç yok",
+  empty = t("Sonuç yok"),
   maxLength,
 }: {
   label: string;
@@ -72,7 +73,13 @@ export function SearchList({
     const typed = find.trim();
     const own: SearchOption[] =
       custom && typed && !options.some((o) => fold(o.label) === q)
-        ? [{ value: typed, label: `"${typed}" olarak yaz`, icon: <Pencil className="size-4" /> }]
+        ? [
+            {
+              value: typed,
+              label: t('"{value}" olarak yaz', { value: typed }),
+              icon: <Pencil className="size-4" />,
+            },
+          ]
         : [];
     const list = found.slice(0, SHOWN);
     // The chosen one stays in reach, or opening the list and pressing Enter would pick another.
@@ -164,16 +171,17 @@ export function SearchList({
       </ul>
       <p role="status" className="px-3.5 text-[0.8125rem] text-foreground-muted">
         {loading ? (
-          <span className="block pb-3">Liste yükleniyor…</span>
+          <span className="block pb-3">{t("Liste yükleniyor…")}</span>
         ) : failed ? (
           <span className="block pb-3">
-            Liste alınamadı.{custom && " Adı yazıp devam edebilirsiniz."}
+            {t("Liste alınamadı.")}
+            {custom && ` ${t("Adı yazıp devam edebilirsiniz.")}`}
           </span>
         ) : rows.list.length === 0 ? (
           <span className="block pb-3">{empty}</span>
         ) : rows.more > 0 ? (
           <span className="block border-t border-border py-2">
-            {rows.more} sonuç daha var, yazarak daraltın.
+            {t("{count} sonuç daha var, yazarak daraltın.", { count: rows.more })}
           </span>
         ) : null}
       </p>
@@ -190,8 +198,8 @@ export function SearchSelect({
   onChange,
   options,
   label,
-  placeholder = "Seçin",
-  searchPlaceholder = "Ara",
+  placeholder = t("Seçin"),
+  searchPlaceholder = t("Ara"),
   clearLabel,
   custom,
   loading,

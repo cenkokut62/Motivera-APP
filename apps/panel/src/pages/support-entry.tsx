@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { useEffect, useState } from "react";
 import { parseSupportMode, storeSupportMode } from "../lib/support-mode";
 
@@ -32,12 +33,12 @@ export function SupportEntryPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-2 p-6">
       <h1 className="font-heading text-lg font-semibold">
-        {failed ? "Panele geçilemedi" : "Panele geçiliyor"}
+        {failed ? t("Panele geçilemedi") : t("Panele geçiliyor")}
       </h1>
       <p role="status" className="text-sm text-foreground-muted">
         {failed
-          ? "Bu sekmeyi kapatın ve firmanın sayfasından yeniden girin."
-          : "Destek oturumu açılıyor, bu sekmeyi kapatmayın."}
+          ? t("Bu sekmeyi kapatın ve firmanın sayfasından yeniden girin.")
+          : t("Destek oturumu açılıyor, bu sekmeyi kapatmayın.")}
       </p>
     </main>
   );
