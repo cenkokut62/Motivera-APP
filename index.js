@@ -95176,6 +95176,18 @@ var TEXTS = {
     "Saisissez un num\xE9ro de t\xE9l\xE9phone valide",
     "Escriba un n\xFAmero de tel\xE9fono v\xE1lido"
   ],
+  "G\xFCvenlik do\u011Frulamas\u0131 ba\u015Far\u0131s\u0131z, tekrar deneyin": [
+    "Security check failed, try again",
+    "Sicherheitspr\xFCfung fehlgeschlagen, versuchen Sie es erneut",
+    "La v\xE9rification de s\xE9curit\xE9 a \xE9chou\xE9, r\xE9essayez",
+    "La verificaci\xF3n de seguridad fall\xF3, int\xE9ntelo de nuevo"
+  ],
+  "Bu i\u015Flem SMS ile yap\u0131lamaz.": [
+    "This action cannot be done by SMS.",
+    "Dieser Vorgang ist per SMS nicht m\xF6glich.",
+    "Cette op\xE9ration ne peut pas \xEAtre effectu\xE9e par SMS.",
+    "Esta operaci\xF3n no se puede hacer por SMS."
+  ],
   "\u015Eifrenizi yaz\u0131n": [
     "Enter your password",
     "Geben Sie Ihr Passwort ein",
