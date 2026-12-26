@@ -175,7 +175,10 @@ export function ChecklistsPage() {
           ))}
         </ol>
       )}
-      <Tabs defaultValue="gorevler">
+      <Tabs
+        key={query.get("sekme")}
+        defaultValue={manage && query.get("sekme") === "takip" ? "takip" : "gorevler"}
+      >
         <TabsList>
           <TabsTrigger value="gorevler">
             {t("Görevlerim")}

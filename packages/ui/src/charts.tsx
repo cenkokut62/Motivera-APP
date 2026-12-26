@@ -2,7 +2,21 @@
  * Dashboard charts on shadcn's chart (recharts). Import from "@motivera/ui/charts" and load lazily.
  * Series colours are --chart-1..5 in their fixed order; each chart carries its numbers as a hidden table.
  */
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Area, AreaChart } from "recharts";
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  PolarAngleAxis,
+  RadialBar,
+  RadialBarChart,
+  XAxis,
+  YAxis,
+} from "recharts";
 import {
   type ChartConfig,
   ChartContainer,
@@ -25,7 +39,13 @@ export function TimeChart({
   stacked = true,
   caption,
   empty,
+  flush = false,
+  onSelect,
 }: {
+  /** No padding of its own: the section around it already has the space. */
+  flush?: boolean;
+  /** A click on a bar or on a point of a line. Give the same destination as a link too (keyboard). */
+  onSelect?: () => void;
   /** One row per period; `x` is the already formatted axis label. */
   data: ({ x: string } & Record<string, number | string>)[];
   series: Series[];
@@ -54,7 +74,7 @@ export function TimeChart({
     </>
   );
   return (
-    <figure className="min-w-0 p-3 sm:p-4">
+    <figure className={flush ? "min-w-0" : "min-w-0 p-3 sm:p-4"}>
       <ChartContainer config={config} className="aspect-auto h-56 w-full">
         {kind === "area" ? (
           <AreaChart accessibilityLayer data={data} margin={{ left: 0, right: 8, top: 8 }}>
@@ -69,6 +89,7 @@ export function TimeChart({
                 fill={`var(--color-${s.key})`}
                 fillOpacity={0.12}
                 isAnimationActive={false}
+                activeDot={onSelect && { r: 6, cursor: "pointer", onClick: onSelect }}
               />
             ))}
           </AreaChart>
@@ -86,6 +107,8 @@ export function TimeChart({
                 stroke="var(--background)"
                 strokeWidth={stacked && series.length > 1 ? 1 : 0}
                 maxBarSize={28}
+                cursor={onSelect && "pointer"}
+                onClick={onSelect}
                 isAnimationActive={false}
               />
             ))}
@@ -144,5 +167,102 @@ export function BarList({
         </li>
       ))}
     </ul>
+  );
+}
+
+export const CHART_COLORS = [1, 2, 3, 4, 5].map((n) => `var(--chart-${n})`);
+
+/** A small trend beside a number: decoration only, the number carries the meaning. */
+export function Sparkline({ values }: { values: number[] }) {
+  return (
+    <ChartContainer
+      config={{ v: { color: "var(--chart-5)" } }}
+      className="aspect-auto h-10 w-full"
+      aria-hidden
+    >
+      <AreaChart
+        data={values.map((v) => ({ v }))}
+        margin={{ top: 4, bottom: 0, left: 0, right: 0 }}
+      >
+        <YAxis hide domain={["dataMin", "dataMax"]} />
+        <Area
+          dataKey="v"
+          type="monotone"
+          stroke="var(--color-v)"
+          strokeWidth={2}
+          fill="var(--color-v)"
+          fillOpacity={0.1}
+          isAnimationActive={false}
+        />
+      </AreaChart>
+    </ChartContainer>
+  );
+}
+
+/** Parts of a whole, at most five. Decoration for the list beside it, which has the same links. */
+export function Donut({
+  parts,
+  active,
+  onActive,
+  onSelect,
+}: {
+  parts: { name: string; count: number }[];
+  active?: number;
+  onActive: (index?: number) => void;
+  onSelect: (index: number) => void;
+}) {
+  return (
+    <ChartContainer config={{ count: {} }} className="size-44" aria-hidden>
+      <PieChart accessibilityLayer={false}>
+        <Pie
+          data={parts}
+          dataKey="count"
+          nameKey="name"
+          innerRadius={62}
+          outerRadius={84}
+          paddingAngle={2}
+          cornerRadius={4}
+          isAnimationActive={false}
+          rootTabIndex={-1}
+          cursor="pointer"
+          onClick={(_, i) => onSelect(i)}
+          onMouseEnter={(_, i) => onActive(i)}
+          onMouseLeave={() => onActive(undefined)}
+        >
+          {parts.map((p, i) => (
+            <Cell
+              key={p.name}
+              fill={CHART_COLORS[i]}
+              opacity={active === undefined || active === i ? 1 : 0.3}
+            />
+          ))}
+        </Pie>
+      </PieChart>
+    </ChartContainer>
+  );
+}
+
+/** How much of something is done, 0 to 100; the caller writes the number inside. */
+export function Ring({ value, color }: { value: number; color: string }) {
+  return (
+    <ChartContainer config={{ value: {} }} className="size-24" aria-hidden>
+      <RadialBarChart
+        accessibilityLayer={false}
+        data={[{ value }]}
+        innerRadius={36}
+        outerRadius={46}
+        startAngle={90}
+        endAngle={-270}
+      >
+        <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
+        <RadialBar
+          dataKey="value"
+          background
+          cornerRadius={8}
+          fill={color}
+          isAnimationActive={false}
+        />
+      </RadialBarChart>
+    </ChartContainer>
   );
 }

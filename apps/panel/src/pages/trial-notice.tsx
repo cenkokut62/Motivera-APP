@@ -1,6 +1,6 @@
 import { t } from "@motivera/ui/i18n";
-import { Button, cn } from "@motivera/ui";
-import { ArrowRight } from "@motivera/ui/icons";
+import { cn } from "@motivera/ui";
+import { ArrowRight, Hourglass } from "@motivera/ui/icons";
 import { Link, useLocation } from "react-router";
 import type { PanelState } from "../lib/panel";
 import { dateFmt } from "./billing-parts";
@@ -15,46 +15,36 @@ export function TrialNotice({ panel }: { panel: PanelState }) {
   if (days > 7 || days < 1 || (panel.isOwner && pathname === billing)) return null;
   const last = days <= 2;
   return (
-    <div className="mx-auto w-full max-w-[90rem] px-4 pt-5 sm:px-6">
+    <div className="mx-auto w-full max-w-[90rem] px-4 pt-4 sm:px-6">
       <section
         aria-label={t("Deneme süresi")}
-        className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-shell border border-border bg-card p-2.5 shadow-shell sm:flex-nowrap"
+        className={cn(
+          "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card px-3 py-2 text-[0.8125rem]",
+          last ? "bg-warning/10" : "bg-accent-soft",
+        )}
       >
-        <span
+        <Hourglass
           aria-hidden
-          className={cn(
-            "grid size-14 shrink-0 place-content-center rounded-card text-center",
-            last ? "bg-warning/10 text-warning" : "bg-accent-soft text-on-accent-soft",
-          )}
-        >
-          <span className="font-heading text-[1.375rem] leading-none font-semibold tabular-nums">
-            {days === 1 ? 24 : days}
-          </span>
-          <span className="mt-0.5 text-[0.6875rem] leading-none font-medium">
-            {days === 1 ? t("saat") : t("gün")}
-          </span>
-        </span>
-        <div className="min-w-0 flex-1 basis-56">
-          <p className="font-heading text-[0.9375rem] leading-snug font-semibold">
+          className={cn("size-4 shrink-0", last ? "text-warning" : "text-on-accent-soft")}
+        />
+        <p className="min-w-0 flex-1 basis-56">
+          <strong className="font-semibold">
             {days === 1
               ? t("Denemeniz 24 saat içinde bitiyor")
               : t("Denemenizin bitmesine {count} gün var", { count: days })}
-          </p>
-          <p className="text-[0.8125rem] leading-snug text-foreground-muted">
+          </strong>{" "}
+          <span className="text-foreground-muted max-lg:hidden">
             {t("Deneme {date} günü bitince ekibiniz panele ve mobil uygulamaya giremez.", {
               date: dateFmt.format(new Date(panel.trialEndsAt!)),
-            })}{" "}
-            {!panel.isOwner &&
-              t("Devam etmek için firma sahibinizin aboneliği başlatması gerekir.")}
-          </p>
-        </div>
+            })}
+          </span>{" "}
+          {!panel.isOwner && t("Devam etmek için firma sahibinizin aboneliği başlatması gerekir.")}
+        </p>
         {panel.isOwner && (
-          <Button asChild className="w-full sm:mr-1.5 sm:w-auto">
-            <Link to={billing}>
-              {t("Paketleri görün")}
-              <ArrowRight />
-            </Link>
-          </Button>
+          <Link to={billing} className="flex min-h-8 items-center gap-1 font-semibold text-primary">
+            {t("Paketleri görün")}
+            <ArrowRight className="size-4" />
+          </Link>
         )}
       </section>
     </div>

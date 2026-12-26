@@ -40,7 +40,7 @@ import { type PoliciesData, PoliciesView } from "./policies";
 import type { PolicyParameter } from "./policy-values";
 import { type RoleRow, RolesView } from "./roles";
 import { Overview } from "./overview";
-import { HomeView, PanelFrame } from "./tenant-home";
+import { PanelFrame } from "./tenant-home";
 import { supabase } from "../lib/supabase";
 
 // Sample answers for the payroll RPCs; generated check-valid values, not a real person.
@@ -1051,21 +1051,38 @@ export function PreviewPolicies() {
 const months = (values: number[]) =>
   values.map((v, i) => ({ month: new Date(Date.UTC(2026, i, 1)).toISOString().slice(0, 10), v }));
 
+const person = (id: string, name: string, kind?: "birthday" | "hire" | "anniversary") => ({
+  id,
+  name,
+  can_open: true,
+  kind: kind!,
+});
+
 const SAMPLE_HOME = {
   data: {
     me: { approvals: 3, tasks: 2, tasks_overdue: 1, documents: 1, assets: 0 },
     firm: {
+      away: [person("p1", "Mehmet Yıldız"), person("p2", "Zeynep Arslan")],
+      away_total: 2,
+      people: [
+        person("p3", "Elif Şahin", "hire"),
+        person("p4", "Burak Kılıç", "hire"),
+        person("p5", "Can Öztürk", "birthday"),
+      ],
       headcount: 64,
       joined: 4,
       requests_waiting: 7,
       checklists_open: 3,
       checklists_overdue: 1,
+      checklist_tasks: 24,
+      checklist_done: 17,
       assets_out: 41,
       assets_unconfirmed: 2,
+      assets_with_leavers: 1,
       documents_expiring: 5,
+      documents_required: 180,
+      documents_unconfirmed: 23,
       probation_ending: 2,
-      on_leave: ["Mehmet Yıldız", "Zeynep Arslan"],
-      celebrations: [{ name: "Can Öztürk", kind: "birthday" }],
     },
   },
   charts: {
@@ -1080,32 +1097,29 @@ const SAMPLE_HOME = {
       { name: "Muhasebe", count: 6 },
       { name: "İnsan kaynakları", count: 5 },
     ],
-    requests: [
-      [9, 1, 1],
-      [12, 0, 2],
-      [8, 0, 1],
-      [15, 1, 0],
-      [11, 0, 1],
-      [14, 2, 2],
-      [10, 3, 1],
-      [6, 7, 0],
-    ].map(([approved, waiting, rejected], i) => ({
-      week: new Date(Date.UTC(2026, 10, 2 + i * 7)).toISOString().slice(0, 10),
-      approved: approved!,
-      waiting: waiting!,
-      rejected: rejected!,
+    departments_total: 64,
+    moves: months([2, 1, 3, 1, 0, 4, 2, 1, 3, 1, 2, 4]).map((x, i) => ({
+      month: x.month,
+      joined: x.v,
+      left: i % 4 === 0 ? 1 : 0,
+    })),
+    requests_monthly: months([9, 12, 8, 15, 11, 14, 10, 16, 13, 18, 12, 6]).map((x, i) => ({
+      month: x.month,
+      approved: x.v,
+      waiting: i === 11 ? 7 : 0,
+      rejected: i % 3,
     })),
     leave: months([22, 18, 31, 40, 35, 62, 118, 134, 57, 38, 29, 44]).map((x) => ({
       month: x.month,
       days: x.v,
     })),
-    upcoming: [
-      { name: "Elif Şahin", from: "2026-12-29", to: "2027-01-02" },
-      { name: "Burak Kılıç", from: "2027-01-04", to: "2027-01-04" },
-    ],
+    away_days: [2, 2, 3, 0, 0, 4, 5, 3, 2, 1, 0, 0, 2, 3].map((count, i) => ({
+      date: new Date(Date.UTC(2026, 11, 28 + i)).toISOString().slice(0, 10),
+      count,
+    })),
     announcements: [
-      { id: "a-1", title: "Yılbaşı çalışma düzeni", at: "2026-12-22" },
-      { id: "a-2", title: "Yeni yemek kartı sağlayıcısı", at: "2026-12-15" },
+      { id: "a-1", title: "Yılbaşı çalışma düzeni", at: "2026-12-22", read: 41, total: 64 },
+      { id: "a-2", title: "Yeni yemek kartı sağlayıcısı", at: "2026-12-15", read: 60, total: 64 },
     ],
   },
 };
@@ -1116,13 +1130,48 @@ const OWN_HOME = {
   charts: { announcements: SAMPLE_HOME.charts.announcements },
 };
 
+/** ?rol=bos: a firm on its first day. */
+const EMPTY_HOME = {
+  data: {
+    me: { approvals: 0, tasks: 0, tasks_overdue: 0, documents: 0, assets: 0 },
+    firm: {
+      people: [],
+      headcount: 1,
+      joined: 1,
+      requests_waiting: 0,
+      checklists_open: 0,
+      checklists_overdue: 0,
+      checklist_tasks: 0,
+      assets_out: 0,
+      documents_required: 0,
+      documents_expiring: 0,
+      probation_ending: 0,
+    },
+  },
+  charts: {
+    headcount: months(Array<number>(12).fill(1)).map((x) => ({ month: x.month, total: x.v })),
+    departments: [],
+    departments_total: 1,
+    away_days: SAMPLE_HOME.charts.away_days.map((d) => ({ ...d, count: 0 })),
+    announcements: [],
+  },
+};
+
+/** ?rol=yonetici: somebody who sees the people of one department and nothing else firm-wide. */
+const SCOPED_HOME = {
+  data: { me: SAMPLE_HOME.data.me, firm: { people: SAMPLE_HOME.data.firm.people } },
+  charts: {
+    departments: [{ name: "Satış", count: 14 }],
+    departments_total: 14,
+    away_days: SAMPLE_HOME.charts.away_days,
+    announcements: SAMPLE_HOME.charts.announcements.map(({ id, title, at }) => ({ id, title, at })),
+  },
+};
+
 export function PreviewHome() {
-  const own = new URLSearchParams(location.search).get("rol") === "calisan";
-  return (
-    <HomeView panel={panel}>
-      <Overview initial={own ? OWN_HOME : SAMPLE_HOME} />
-    </HomeView>
-  );
+  const role = new URLSearchParams(location.search).get("rol");
+  const views = { calisan: OWN_HOME, bos: EMPTY_HOME, yonetici: SCOPED_HOME };
+  return <Overview initial={views[role as keyof typeof views] ?? SAMPLE_HOME} />;
 }
 
 const SAMPLE_FLOW: FlowDef = {

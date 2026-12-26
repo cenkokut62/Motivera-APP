@@ -2,6 +2,7 @@ import { dateLocale, t } from "@motivera/ui/i18n";
 import { Block, Button, EmptyState, Page } from "@motivera/ui";
 import { CalendarDays, ChevronLeft, ChevronRight } from "@motivera/ui/icons";
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { AbsenceBlock } from "./absence-block";
@@ -18,7 +19,13 @@ const monthFmt = new Intl.DateTimeFormat(dateLocale(), { month: "long", year: "n
 export function LeaveCalendarPage() {
   const panel = usePanel();
   const now = new Date();
-  const [cur, setCur] = useState({ y: now.getFullYear(), m: now.getMonth() });
+  const asked = useSearchParams()[0].get("gun");
+  const day = asked && /^\d{4}-\d{2}-\d{2}$/.test(asked) ? new Date(`${asked}T00:00:00`) : null;
+  const [cur, setCur] = useState({
+    y: (day ?? now).getFullYear(),
+    m: (day ?? now).getMonth(),
+  });
+  const marked = day && day.getFullYear() === cur.y && day.getMonth() === cur.m ? day.getDate() : 0;
   const [rows, setRows] = useState<CalendarRow[]>();
   const [error, setError] = useState(false);
 
@@ -94,7 +101,8 @@ export function LeaveCalendarPage() {
                   return (
                     <th
                       key={i}
-                      className={`w-6 min-w-6 px-0 py-2 text-center font-normal ${wd === 0 || wd === 6 ? "text-foreground-muted" : ""}`}
+                      aria-current={marked === i + 1 ? "date" : undefined}
+                      className={`w-6 min-w-6 px-0 py-2 text-center ${marked === i + 1 ? "rounded-sm bg-accent-soft font-semibold text-on-accent-soft" : "font-normal"} ${wd === 0 || wd === 6 ? "text-foreground-muted" : ""}`}
                     >
                       {i + 1}
                     </th>
@@ -109,7 +117,7 @@ export function LeaveCalendarPage() {
                     {p.name}
                   </th>
                   {p.days.map((d, i) => (
-                    <td key={i} className="p-0.5">
+                    <td key={i} className={`p-0.5 ${marked === i + 1 ? "bg-accent-soft" : ""}`}>
                       <div className={`h-5 rounded-sm ${d ? MARK[d.kind] : ""}`} title={d?.title} />
                     </td>
                   ))}

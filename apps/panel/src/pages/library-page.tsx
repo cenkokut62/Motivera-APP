@@ -35,7 +35,8 @@ import {
   SlidersHorizontal,
 } from "@motivera/ui/icons";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
+import { Narrowed } from "./narrowed";
 import { usePanel } from "../lib/panel";
 import { useAskedRecord } from "../lib/asked-record";
 import { supabase } from "../lib/supabase";
@@ -126,6 +127,15 @@ export function LibraryPage() {
   const [report, setReport] = useState<Doc | null>(null);
   const [history, setHistory] = useState<Doc | null>(null);
   const [archiving, setArchiving] = useState<Doc | null>(null);
+  // From the start page: ?goster=suresi, the active documents that run out within 30 days or already have.
+  // ?goster=onaysiz: active documents somebody has still not acknowledged.
+  const view = useSearchParams()[0].get("goster");
+  const shownDocs =
+    view === "suresi"
+      ? docs?.filter((d) => d.status === "active" && (daysLeft(d.valid_until) ?? 31) <= 30)
+      : view === "onaysiz"
+        ? docs?.filter((d) => d.status === "active" && d.requires_ack && d.acked < d.people)
+        : docs;
 
   const load = useCallback(() => {
     supabase.rpc("my_documents", { p_tenant_id: panel.tenantId }).then(({ data }) => {
@@ -368,12 +378,13 @@ export function LibraryPage() {
         </Block>
       )}
 
+      {manage && view && shownDocs && <Narrowed count={shownDocs.length} />}
       {manage && (
         <DataTable
           caption={t("Evrak yönetimi")}
           title={t("Evrak yönetimi")}
           note={t("Yüklenen evrak, kimlerin gördüğü ve onay durumu")}
-          data={docs ?? NO_DOCS}
+          data={shownDocs ?? NO_DOCS}
           loading={!docs}
           columns={columns}
           getRowId={(d) => d.id}

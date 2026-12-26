@@ -287,9 +287,15 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Yardım merkezi: yazılardaki sayfa ve düğme adları panel koduyla karşılaştırıldı, adımlar tek tek tıklanarak denenmedi; çevirilerin ana dili kontrolü yapılmadı.
 
 ## Kurulum sihirbazı (2026-12-26)
-- Gerçek veriyle tarayıcıda denenmedi (yalnızca sahte Supabase ile uçtan uca test). Yayından sonra test firmasında bir kez baştan sona yürünecek: logo, departman, takvim, aydınlatma yayını, akış yayını.
+- Canlıda test firmasında altı adım yürüdü (2026-12-26). Logo yükleme ve yeni departman açma gerçek veriyle denenmedi (mevcut logo ve departmanlar değiştirilmedi).
 - Sihirbazdan SMS gönderimi hiç denenmedi; gerçek gönderim onay ister.
-- Excel aktarımı ve "Tek tek ekle" dönüşü sihirbaz içinden denenmedi.
+- Excel penceresi canlıda açıldı; dosya aktarımı ve "Tek tek ekle" dönüşü sihirbaz içinden denenmedi.
 - Doküman §14.2'deki rol ve firma adresi (slug) adımları sihirbazda yok; Roller ve Firma ekranlarından yapılır.
 - Yıllık izin, avans, masraf gibi akışlar sihirbazdan yayınlanamaz: önce yönetmelik yayınlanmalı.
 - Koyu tema, az hareket ayarı ve dokunmatik cihaz sihirbazda gözle denenmedi.
+
+## Genel bakış yenilemesi (2026-12-26)
+- Canlıdaki gerçek veriyle tarayıcıda gezilmedi (örnek veriyle gezildi): boş firma, kapsamlı yönetici ve kartı olmayan sahip görünümleri dahil. Grafik çubuğuna ve halka dilimine fareyle tıklama elle denenmedi.
+- "Onay bekleyen talep" sayısı Raporlar'a gider: firma genelinde taleplerin listelendiği bir ekran yok, sayı ile açılan liste birebir örtüşmez.
+- "Eksik evrak onayı" kişi × evrak sayısıdır; açılan liste onayı eksik evrakları gösterir, satır sayısı bu sayıyla aynı olmaz.
+- "Aktif çalışan" grafiğinden açılan personel listesi "ayrıldı" dışındaki herkesi gösterir.
