@@ -5532,4 +5532,10 @@ export default {
   "Excel'e aktar": "Nach Excel exportieren",
   "Bildirim gönder ({count})": "Benachrichtigung senden ({count})",
   "Bu görünümde kimse yok": "Niemand in dieser Ansicht",
+  "Taslağı olan": "Mit Entwurf",
+  "Süren talep": "Laufende Anträge",
+  Kullan: "Verwenden",
+  "Akış adı ara": "Nach Ablaufname suchen",
+  Süren: "Laufend",
+  "Son 30 gün": "30 Tage",
 } satisfies Catalog;

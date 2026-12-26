@@ -5438,4 +5438,10 @@ export default {
   "Excel'e aktar": "Exportar a Excel",
   "Bildirim gönder ({count})": "Enviar aviso ({count})",
   "Bu görünümde kimse yok": "Nadie en esta vista",
+  "Taslağı olan": "Con borrador",
+  "Süren talep": "Solicitudes en curso",
+  Kullan: "Usar",
+  "Akış adı ara": "Buscar flujo por nombre",
+  Süren: "En curso",
+  "Son 30 gün": "30 días",
 } satisfies Catalog;

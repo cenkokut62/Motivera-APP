@@ -295,6 +295,12 @@ const router = createBrowserRouter([
               }),
             },
             {
+              path: "akislar",
+              lazy: async () => ({
+                Component: (await import("./pages/dev-preview")).PreviewFlows,
+              }),
+            },
+            {
               path: "akis-editoru",
               lazy: async () => ({
                 Component: (await import("./pages/dev-preview")).PreviewFlowEditor,

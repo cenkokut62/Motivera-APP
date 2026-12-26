@@ -5416,4 +5416,10 @@ export default {
   "Excel'e aktar": "Export to Excel",
   "Bildirim gönder ({count})": "Send notice ({count})",
   "Bu görünümde kimse yok": "No one in this view",
+  "Taslağı olan": "With a draft",
+  "Süren talep": "Open requests",
+  Kullan: "Use",
+  "Akış adı ara": "Search by flow name",
+  Süren: "Open",
+  "Son 30 gün": "Last 30 days",
 } satisfies Catalog;

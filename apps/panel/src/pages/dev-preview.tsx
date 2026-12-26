@@ -33,6 +33,7 @@ import { PanelContext, type PanelState } from "../lib/panel";
 import { EmployeeCardView } from "./employee-card";
 import { type CardData, allSections } from "./employee-form";
 import { type EmployeeRow, EmployeesView } from "./employees";
+import { type FlowRow, FlowsView } from "./flow-editor/flows";
 import { listFields } from "./employee-list-fields";
 import type { Role } from "./card-roles";
 import { type CustomField, type OrgData, OrganizationView } from "./organization";
@@ -1339,5 +1340,58 @@ export function PreviewAnnouncementEditor() {
       <RichEditor value={body} onChange={setBody} placeholder="Duyuru metnini yazın." />
       <AnnouncementPreview kind="policy" title="Haftalık çalışma düzeni" body={body} ack />
     </div>
+  );
+}
+
+// [name, trigger, published version, draft, enabled, open runs, runs in 30 days]
+const flowSample: [string, FlowRow["kind"], number | null, boolean, boolean, number, number][] = [
+  ["Avans talebi", "form", 3, false, true, 4, 18],
+  ["Deneme süresi değerlendirmesi", "date", 1, false, true, 2, 3],
+  ["Fazla mesai onayı", "form", 2, true, true, 7, 41],
+  ["İşe giriş hazırlığı", "hired", 4, false, true, 1, 5],
+  ["İşten ayrılış teslimleri", "status", 2, false, false, 0, 0],
+  ["Masraf talebi", "form", 2, false, true, 3, 26],
+  ["Yıllık izin talebi", "form", 5, false, true, 9, 64],
+  ["Zimmet sayımı", "manual", null, true, true, 0, 0],
+];
+
+export function PreviewFlows() {
+  // ?bos: a firm with no flow yet.
+  const empty = new URLSearchParams(window.location.search).has("bos");
+  return (
+    <FlowsView
+      rows={
+        empty
+          ? []
+          : flowSample.map(([name, kind, published, draft, enabled, open, recent], i) => ({
+              id: `f-${i + 1}`,
+              name,
+              kind,
+              published,
+              draft,
+              enabled,
+              open,
+              recent,
+            }))
+      }
+      templates={[
+        {
+          key: "advance",
+          name: "Avans talebi",
+          summary: "Tutar ve taksit sorulur, yönetmelik şartları kontrol edilir, yönetici onaylar.",
+          policy_template_key: "advance",
+        },
+        {
+          key: "leave",
+          name: "Yıllık izin talebi",
+          summary: "Bakiye kontrol edilir, yönetici onaylar.",
+          policy_template_key: "leave",
+        },
+      ]}
+      canEdit
+      onAdd={() => {}}
+      onHooks={() => {}}
+      onRemove={() => {}}
+    />
   );
 }
