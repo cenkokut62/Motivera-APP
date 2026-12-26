@@ -320,10 +320,13 @@ function Numbers({
                 <span className="font-heading text-5xl font-semibold tracking-tight tabular-nums">
                   <SlidingNumber number={n.value!} />
                 </span>
-                {n.spark && (
+                {n.spark && n.spark.length > 0 && (
                   <span className="min-w-0 flex-1 max-sm:hidden">
                     <Suspense>
-                      <Sparkline name={n.label} points={n.spark} />
+                      {/* The number refreshes every minute, the history once: the line ends on the number. */}
+                      <Sparkline
+                        points={[...n.spark.slice(0, -1), { ...n.spark.at(-1)!, value: n.value! }]}
+                      />
                     </Suspense>
                   </span>
                 )}

@@ -173,17 +173,10 @@ export function BarList({
 export const CHART_COLORS = [1, 2, 3, 4, 5].map((n) => `var(--chart-${n})`);
 
 /** A small trend beside a number: it draws itself in, and a point tells its month on hover. */
-export function Sparkline({
-  name,
-  points,
-}: {
-  /** What is counted, for the hover text. */
-  name: string;
-  points: { label: string; value: number }[];
-}) {
+export function Sparkline({ points }: { points: { label: string; value: number }[] }) {
   return (
     <ChartContainer
-      config={{ value: { label: name, color: "var(--chart-5)" } }}
+      config={{ value: { color: "var(--chart-5)" } }}
       className="aspect-auto h-10 w-full"
       aria-hidden
     >
@@ -197,7 +190,8 @@ export function Sparkline({
         <ChartTooltip
           allowEscapeViewBox={{ x: false, y: true }}
           wrapperStyle={{ zIndex: 10 }}
-          content={<ChartTooltipContent indicator="line" hideIndicator />}
+          // The figure's name is right above the line: the month and the number are enough.
+          content={<ChartTooltipContent formatter={(value) => String(value)} />}
         />
         <Area
           dataKey="value"
