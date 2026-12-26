@@ -93714,7 +93714,7 @@ var REFERRAL_SOURCES = {
   ad: "Reklam",
   other: "Di\u011Fer"
 };
-var TERMS_VERSION = "1.9";
+var TERMS_VERSION = "2.0";
 var keys = (o) => Object.keys(o);
 function normalizeTrMobile(input2) {
   const digits2 = input2.replace(/\D/g, "");
@@ -95169,6 +95169,97 @@ var VBA_STORAGE = "_VBA_PROJECT".split("").join("\0");
 // ../../packages/shared/src/server-errors.ts
 var LANGS = ["en", "de", "fr", "es"];
 var TEXTS = {
+  // Said by the BFF sign-in and password routes, which the mobile app shows.
+  "Ge\xE7erli bir telefon numaras\u0131 yaz\u0131n": [
+    "Enter a valid phone number",
+    "Geben Sie eine g\xFCltige Telefonnummer ein",
+    "Saisissez un num\xE9ro de t\xE9l\xE9phone valide",
+    "Escriba un n\xFAmero de tel\xE9fono v\xE1lido"
+  ],
+  "\u015Eifrenizi yaz\u0131n": [
+    "Enter your password",
+    "Geben Sie Ihr Passwort ein",
+    "Saisissez votre mot de passe",
+    "Escriba su contrase\xF1a"
+  ],
+  "G\xFCvenlik do\u011Frulamas\u0131n\u0131 tamamlay\u0131n": [
+    "Complete the security check",
+    "Schlie\xDFen Sie die Sicherheitspr\xFCfung ab",
+    "Effectuez la v\xE9rification de s\xE9curit\xE9",
+    "Complete la verificaci\xF3n de seguridad"
+  ],
+  "6 haneli kodu yaz\u0131n": [
+    "Enter the 6-digit code",
+    "Geben Sie den 6-stelligen Code ein",
+    "Saisissez le code \xE0 6 chiffres",
+    "Escriba el c\xF3digo de 6 d\xEDgitos"
+  ],
+  "\u015Eifre en az 10 karakter olmal\u0131": [
+    "The password must be at least 10 characters",
+    "Das Passwort muss mindestens 10 Zeichen haben",
+    "Le mot de passe doit contenir au moins 10 caract\xE8res",
+    "La contrase\xF1a debe tener al menos 10 caracteres"
+  ],
+  "\u015Eifre en fazla 72 karakter olabilir": [
+    "The password can be at most 72 characters",
+    "Das Passwort darf h\xF6chstens 72 Zeichen haben",
+    "Le mot de passe ne peut pas d\xE9passer 72 caract\xE8res",
+    "La contrase\xF1a puede tener como m\xE1ximo 72 caracteres"
+  ],
+  "\u015Eifrede en az bir k\xFC\xE7\xFCk harf olmal\u0131": [
+    "The password needs at least one lowercase letter",
+    "Das Passwort braucht mindestens einen Kleinbuchstaben",
+    "Le mot de passe doit contenir au moins une minuscule",
+    "La contrase\xF1a necesita al menos una min\xFAscula"
+  ],
+  "\u015Eifrede en az bir b\xFCy\xFCk harf olmal\u0131": [
+    "The password needs at least one uppercase letter",
+    "Das Passwort braucht mindestens einen Gro\xDFbuchstaben",
+    "Le mot de passe doit contenir au moins une majuscule",
+    "La contrase\xF1a necesita al menos una may\xFAscula"
+  ],
+  "\u015Eifrede en az bir rakam olmal\u0131": [
+    "The password needs at least one digit",
+    "Das Passwort braucht mindestens eine Ziffer",
+    "Le mot de passe doit contenir au moins un chiffre",
+    "La contrase\xF1a necesita al menos un n\xFAmero"
+  ],
+  "\u015Eifreler ayn\u0131 de\u011Fil": [
+    "The passwords do not match",
+    "Die Passw\xF6rter stimmen nicht \xFCberein",
+    "Les mots de passe ne correspondent pas",
+    "Las contrase\xF1as no coinciden"
+  ],
+  "Mevcut \u015Fifrenizi yaz\u0131n": [
+    "Enter your current password",
+    "Geben Sie Ihr aktuelles Passwort ein",
+    "Saisissez votre mot de passe actuel",
+    "Escriba su contrase\xF1a actual"
+  ],
+  "Yeni \u015Fifre mevcut \u015Fifreden farkl\u0131 olmal\u0131": [
+    "The new password must differ from the current one",
+    "Das neue Passwort muss sich vom aktuellen unterscheiden",
+    "Le nouveau mot de passe doit \xEAtre diff\xE9rent de l'actuel",
+    "La nueva contrase\xF1a debe ser distinta de la actual"
+  ],
+  "Mevcut \u015Fifre yanl\u0131\u015F": [
+    "The current password is wrong",
+    "Das aktuelle Passwort ist falsch",
+    "Le mot de passe actuel est incorrect",
+    "La contrase\xF1a actual es incorrecta"
+  ],
+  "Bu \u015Fifre kabul edilmedi, ba\u015Fka bir \u015Fifre se\xE7in": [
+    "This password was not accepted, choose another one",
+    "Dieses Passwort wurde nicht angenommen, w\xE4hlen Sie ein anderes",
+    "Ce mot de passe a \xE9t\xE9 refus\xE9, choisissez-en un autre",
+    "Esta contrase\xF1a no se ha aceptado, elija otra"
+  ],
+  "Bu \u015Fifre daha \xF6nce s\u0131zd\u0131r\u0131lm\u0131\u015F \u015Fifre listelerinde ge\xE7iyor, ba\u015Fka bir \u015Fifre se\xE7in": [
+    "This password appears in lists of leaked passwords, choose another one",
+    "Dieses Passwort steht in Listen geleakter Passw\xF6rter, w\xE4hlen Sie ein anderes",
+    "Ce mot de passe figure dans des listes de mots de passe divulgu\xE9s, choisissez-en un autre",
+    "Esta contrase\xF1a figura en listas de contrase\xF1as filtradas, elija otra"
+  ],
   '"%" ad\u0131m\u0131n\u0131 yapacak kimse bulunamad\u0131': [
     'Nobody was found to do the step "{1}"',
     "F\xFCr den Schritt \u201E{1}\u201C wurde niemand gefunden",
