@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
+import { storedLocale } from "../i18n";
 
 type TurnstileApi = {
   render: (el: HTMLElement, opts: Record<string, unknown>) => string;
@@ -39,7 +40,7 @@ export const Turnstile = forwardRef<
       if (!window.turnstile || !el.current || widgetId.current) return;
       widgetId.current = window.turnstile.render(el.current, {
         sitekey: siteKey,
-        language: "tr",
+        language: storedLocale(),
         callback: (token: string) => onTokenRef.current(token),
         "expired-callback": () => onTokenRef.current(""),
       });

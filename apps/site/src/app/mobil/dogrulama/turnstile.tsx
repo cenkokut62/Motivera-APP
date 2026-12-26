@@ -22,11 +22,13 @@ export function MobileTurnstile() {
     let id: string | undefined;
     const render = () => {
       if (!window.turnstile || !box.current || id) return;
-      const theme = new URLSearchParams(location.search).get("tema") === "koyu" ? "dark" : "light";
+      const params = new URLSearchParams(location.search);
+      const theme = params.get("tema") === "koyu" ? "dark" : "light";
+      const dil = params.get("dil") ?? "";
       document.documentElement.dataset.theme = theme;
       id = window.turnstile.render(box.current, {
         sitekey: TURNSTILE_SITE_KEY,
-        language: "tr",
+        language: ["en", "de", "fr", "es"].includes(dil) ? dil : "tr",
         theme,
         callback: (token: string) => send({ type: "token", token }),
         "expired-callback": () => send({ type: "expired" }),

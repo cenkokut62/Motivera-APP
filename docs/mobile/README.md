@@ -63,6 +63,7 @@ Supabase Auth CAPTCHA (Cloudflare Turnstile) açıktır. Doğrudan Auth çağrı
 
 - Mobil uygulama Turnstile'ı WebView'de `https://motivera.app/mobil/dogrulama` adresini açarak gösterir. Site key yalnızca Motivera alan adlarında çalıştığından widget bu sayfadan yüklenir; uygulama site key tutmaz.
   - Sayfa sonucu `window.ReactNativeWebView.postMessage` ile JSON olarak verir: `{ "type": "token", "token" }`, `{ "type": "expired" }` (token'ı at, yenisini bekle) veya `{ "type": "error", "code" }`.
+  - Widget dili için `?dil=en|de|fr|es` eklenir (`?tema=koyu&dil=de` gibi); parametre yoksa Türkçedir.
   - Koyu tema için `?tema=koyu` eklenir. Sayfa yalnızca widget'ı gösterir, arama motorlarına kapalıdır.
 - Token tek kullanımlıktır ve yaklaşık 5 dakika geçerlidir; her denemede yenilenir.
 
@@ -738,3 +739,4 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 - **2026-12-25** — Pozisyonu olmayan çalışanın (ör. kayıtla açılan firma sahibi) karttaki doğrudan yöneticisi artık `employee_managers` görünümünde ve onay akışlarında geçerli. Alan ve uç değişmedi. Geriye uyumlu.
 - **2026-12-26, saat dilimi:** veritabanı `Europe/Istanbul` saatinde çalışır. REST yanıtlarındaki zaman damgaları `+00:00` yerine `+03:00` ile gelir (aynı an); metin karşılaştırmayın, tarihe çevirin. "Bugün" kontrolleri Türkiye gününe göredir.
 - **2026-12-26** — Personel listesi okuma kuralı hızlandırıldı. Kimin neyi gördüğü, alanlar ve uçlar değişmedi. Geriye uyumlu.
+- **2026-12-26** — Mobil doğrulama sayfası isteğe bağlı `?dil=` alır (yukarıda, "Güvenlik doğrulaması"). Geriye uyumlu.
