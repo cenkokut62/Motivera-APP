@@ -1979,7 +1979,6 @@ export default {
   Yayında: "Published",
   Arşivde: "Archived",
   "Eski kullanıcı": "Former user",
-  "Kapat|close": "Close",
   "Onay bekliyor|approval": "Awaiting approval",
   "Birim|currency": "Currency",
 } satisfies Catalog;

@@ -2014,7 +2014,6 @@ export default {
   Yayında: "Publiée",
   Arşivde: "Archivée",
   "Eski kullanıcı": "Ancien utilisateur",
-  "Kapat|close": "Fermer",
   "Onay bekliyor|approval": "En attente de validation",
   "Birim|currency": "Devise",
 } satisfies Catalog;

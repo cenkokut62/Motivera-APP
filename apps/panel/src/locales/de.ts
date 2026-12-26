@@ -2024,7 +2024,6 @@ export default {
   Yayında: "Veröffentlicht",
   Arşivde: "Archiviert",
   "Eski kullanıcı": "Ehemalige Person",
-  "Kapat|close": "Schließen",
   "Onay bekliyor|approval": "Wartet auf Genehmigung",
   "Birim|currency": "Währung",
 } satisfies Catalog;
