@@ -97270,6 +97270,55 @@ var TEXTS = {
     "Derzeit werden keine Beurteilungen angenommen",
     "Les \xE9valuations ne sont pas ouvertes actuellement",
     "Ahora no se admiten evaluaciones"
+  ],
+  "Ankette 1 ile 10 aras\u0131nda soru olmal\u0131": [
+    "A survey needs 1 to 10 questions",
+    "Eine Umfrage braucht 1 bis 10 Fragen",
+    "Une enqu\xEAte doit compter de 1 \xE0 10 questions",
+    "Una encuesta necesita entre 1 y 10 preguntas"
+  ],
+  "Ankette en \xE7ok bir tavsiye puan\u0131 sorusu olabilir": [
+    "A survey can have only one recommendation score question",
+    "Eine Umfrage darf nur eine Empfehlungsfrage enthalten",
+    "Une enqu\xEAte ne peut avoir qu'une question de recommandation",
+    "Una encuesta solo puede tener una pregunta de recomendaci\xF3n"
+  ],
+  "B\xFCt\xFCn sorular\u0131 yan\u0131tlay\u0131n": [
+    "Answer all the questions",
+    "Beantworten Sie alle Fragen",
+    "R\xE9pondez \xE0 toutes les questions",
+    "Responda todas las preguntas"
+  ],
+  "Puan ge\xE7ersiz": ["Invalid score", "Ung\xFCltiger Wert", "Note non valide", "Puntuaci\xF3n no v\xE1lida"],
+  "Se\xE7enek ge\xE7ersiz": [
+    "Invalid option",
+    "Ung\xFCltige Option",
+    "Option non valide",
+    "Opci\xF3n no v\xE1lida"
+  ],
+  "Se\xE7enekli soruda 2 ile 8 aras\u0131nda se\xE7enek olmal\u0131": [
+    "A choice question needs 2 to 8 options",
+    "Eine Auswahlfrage braucht 2 bis 8 Optionen",
+    "Une question \xE0 choix doit avoir de 2 \xE0 8 options",
+    "Una pregunta de opciones necesita entre 2 y 8 opciones"
+  ],
+  "Se\xE7ilen grupta en az be\u015F hesapl\u0131 \xE7al\u0131\u015Fan olmal\u0131": [
+    "The chosen group needs at least five employees with accounts",
+    "Die gew\xE4hlte Gruppe braucht mindestens f\xFCnf Personen mit Konto",
+    "Le groupe choisi doit compter au moins cinq salari\xE9s avec un compte",
+    "El grupo elegido necesita al menos cinco empleados con cuenta"
+  ],
+  "Soru metni ya da t\xFCr\xFC ge\xE7ersiz": [
+    "Invalid question text or type",
+    "Fragetext oder Fragetyp ist ung\xFCltig",
+    "Texte ou type de question non valide",
+    "Texto o tipo de pregunta no v\xE1lido"
+  ],
+  "Zamanlama i\xE7in ileri bir g\xFCn se\xE7in": [
+    "Choose a future day to schedule",
+    "W\xE4hlen Sie f\xFCr die Planung einen k\xFCnftigen Tag",
+    "Choisissez un jour \xE0 venir pour programmer",
+    "Elija un d\xEDa futuro para programar"
   ]
 };
 var escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -100836,6 +100885,12 @@ var TEXTS2 = {
     "Nouvelle \xE9tape de la campagne d'\xE9valuation",
     "Nueva fase del periodo de evaluaci\xF3n"
   ],
+  "Anket yan\u0131t\u0131n\u0131z\u0131 bekliyor": [
+    "A survey is waiting for your answer",
+    "Eine Umfrage wartet auf Ihre Antwort",
+    "Une enqu\xEAte attend votre r\xE9ponse",
+    "Una encuesta espera su respuesta"
+  ],
   "Yan\u0131t\u0131n\u0131z\u0131 bekleyen bir anket var": [
     "A survey is waiting for your answer",
     "Eine Umfrage wartet auf Ihre Antwort",
@@ -101059,6 +101114,7 @@ var TEXT = {
   advance_payment: (_f, _d, s) => [s("Avans \xF6demesi bekliyor"), s("Ayr\u0131nt\u0131 panelde")],
   performance_stage: (t, _d, s) => [s("Performans d\xF6neminde yeni a\u015Fama"), t],
   survey_open: (t, _d, s) => [s("Yan\u0131t\u0131n\u0131z\u0131 bekleyen bir anket var"), t],
+  survey_reminder: (t, _d, s) => [s("Anket yan\u0131t\u0131n\u0131z\u0131 bekliyor"), t],
   training_expiring: (t, _d, s) => [s("Sertifika s\xFCresini kontrol edin"), t],
   advance_converted: (_f, _d, s) => [
     s("Seyahat avans\u0131 maa\u015F avans\u0131na d\xF6n\xFC\u015Ft\xFC"),
