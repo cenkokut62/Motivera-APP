@@ -17,7 +17,11 @@ import {
 import { downloadCsv } from "@motivera/ui/csv";
 import { Download, Printer, Send, Smartphone } from "lucide-react";
 import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { framed, pdfBlob, renderedContent } from "./document-pdf";
+import { loadFrame } from "./pdf-firm";
+import { RECORD_LOCALE } from "./pdf-frame";
 import { PhoneFrame } from "./phone-frame";
 import { splitHeadings, versionChanges } from "./policy-diff";
 import type { PolicyParameter } from "./policy-values";
@@ -148,18 +152,6 @@ export function PolicyBody({ body, className }: { body: string; className?: stri
   );
 }
 
-/** A new window holding a copy of the rendered text, so nothing is built from strings. */
-function printNode(title: string, node: HTMLElement) {
-  const w = window.open("", "_blank");
-  if (!w) return void toast.error(t("Yazdırma penceresi açılamadı. Açılır pencereye izin verin."));
-  w.document.title = title;
-  w.document.body.style.fontFamily = "system-ui, sans-serif";
-  const heading = w.document.createElement("h1");
-  heading.textContent = title;
-  w.document.body.append(heading, w.document.importNode(node, true));
-  w.print();
-}
-
 /** Beside the text: its headings, the rule values to write around, and how long it takes to read. */
 export function TextAside({
   name,
@@ -173,7 +165,9 @@ export function TextAside({
   /** Employees do not see this version yet. */
   draft: boolean;
 }) {
+  const panel = usePanel();
   const [phone, setPhone] = useState(false);
+  const [printing, setPrinting] = useState(false);
   const full = useRef<HTMLDivElement>(null);
   const headings = [...body.matchAll(/^## (.+)$/gm)].map((m) => m[1]!);
   const words = body.split(/\s+/).filter((w) => /\p{L}|\p{N}/u.test(w)).length;
@@ -183,6 +177,31 @@ export function TextAside({
     all
       .find((h) => h.textContent === heading)
       ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  /** The text as shown, printed in the firm's frame. */
+  async function print(text: Element) {
+    setPrinting(true);
+    try {
+      const frame = await loadFrame(panel.tenantId, panel.tenantName);
+      const info = {
+        title: name,
+        // The file keeps the date it was printed on, in the language of the record.
+        date: new Intl.DateTimeFormat(RECORD_LOCALE, { dateStyle: "long" }).format(new Date()),
+        letterhead: true,
+        signers: ["Çalışan", "Firma yetkilisi"] /* i18n-stored */,
+        draft,
+      };
+      const blob = await pdfBlob(framed(frame, info, renderedContent(text)));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${name.replace(/[\\/:*?"<>|]+/g, " ")}.pdf`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    } catch {
+      toast.error(t("PDF hazırlanamadı, tekrar deneyin"));
+    }
+    setPrinting(false);
   }
 
   return (
@@ -195,13 +214,14 @@ export function TextAside({
         <Button
           variant="ghost"
           size="sm"
+          disabled={printing}
           onClick={() => {
             const text = full.current?.firstElementChild;
-            if (text) printNode(name, text as HTMLElement);
+            if (text) void print(text);
           }}
         >
           <Printer />
-          {t("Yazdır / PDF")}
+          {t("PDF indir")}
         </Button>
       </div>
       <div ref={full} hidden>

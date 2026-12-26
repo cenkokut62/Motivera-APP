@@ -1,6 +1,7 @@
 import { t } from "@motivera/ui/i18n";
 import type { JSONContent } from "@tiptap/react";
 import type { Content, TDocumentDefinitions, TableCell } from "pdfmake/interfaces";
+import { DEFAULT_STYLE, FRAME_WIDTH, type Frame, type FrameInfo, framePdf } from "./pdf-frame";
 import bold from "../assets/plex/IBMPlexSans-Bold.woff?url";
 import boldItalic from "../assets/plex/IBMPlexSans-BoldItalic.woff?url";
 import italic from "../assets/plex/IBMPlexSans-Italic.woff?url";
@@ -23,11 +24,14 @@ export interface PdfInfo {
   logo?: string | undefined;
   letterhead: boolean;
   date: string;
+  /** The firm's style and details; the default frame without it. */
+  frame?: Frame | undefined;
+  signers?: string[];
+  draft?: boolean;
 }
 
-// A4 in points; paper has its own ink, not the theme's.
-const MARGIN = 56;
-const WIDTH = 595.28 - 2 * MARGIN;
+// Paper has its own ink, not the theme's.
+const WIDTH = FRAME_WIDTH;
 const MAX_IMAGE_HEIGHT = 620;
 const INK = "#1c1c1f";
 const MUTED = "#66666e";
@@ -190,59 +194,53 @@ function blocks(nodes: JSONContent[] = [], width = WIDTH, tight = false): Block[
   return out;
 }
 
-function letterhead({ firm, logo, date }: PdfInfo): Content[] {
-  return [
-    {
-      columns: [
-        logo
-          ? { stack: [{ image: logo, fit: [150, 34] }], width: "*" }
-          : { text: firm, bold: true, fontSize: 12, width: "*" },
-        {
-          text: logo ? `${firm}\n${date}` : date,
-          alignment: "right",
-          fontSize: 8.5,
-          color: MUTED,
-          width: "auto",
-        },
-      ],
-    },
-    {
-      canvas: [{ type: "line", x1: 0, y1: 0, x2: WIDTH, y2: 0, lineWidth: 0.6, lineColor: LINE }],
-      margin: [0, 10, 0, 22],
-    },
-  ];
+export function pdfDefinition(doc: JSONContent, info: PdfInfo): TDocumentDefinitions {
+  const frame: Frame = info.frame ?? {
+    style: DEFAULT_STYLE,
+    details: [],
+    firm: info.firm,
+    logo: info.logo,
+  };
+  return framed(frame, info, blocks(doc.content));
 }
 
-export function pdfDefinition(doc: JSONContent, info: PdfInfo): TDocumentDefinitions {
+const BLOCKS = /^(DIV|P|UL|OL|H[1-6])$/;
+
+/** Text already rendered on screen (headings, paragraphs, lists, bold), as PDF content. */
+export function renderedContent(root: Node): Content[] {
+  const run = (n: Node): Content => {
+    if (!n.childNodes.length) return { text: n.textContent ?? "" };
+    const text = [...n.childNodes].map(run);
+    if (n.nodeName === "STRONG" || n.nodeName === "B") return { text, bold: true };
+    if (n.nodeName === "EM" || n.nodeName === "I") return { text, italics: true };
+    return { text };
+  };
+  return [...root.childNodes].flatMap((n): Content[] => {
+    const margin: [number, number, number, number] = [0, 0, 0, 8];
+    const children = [...n.childNodes];
+    if (/^H[1-6]$/.test(n.nodeName))
+      return [{ ...(run(n) as object), bold: true, headlineLevel: 2, ...HEADINGS[2]! } as Content];
+    if (n.nodeName === "UL") return [{ ul: children.map(run), margin }];
+    if (n.nodeName === "OL") return [{ ol: children.map(run), margin }];
+    if (n.nodeName === "DIV" && children.every((c) => BLOCKS.test(c.nodeName)))
+      return renderedContent(n);
+    return n.textContent?.trim() ? [{ ...(run(n) as object), margin } as Content] : [];
+  });
+}
+
+/** Any content in the firm's frame. */
+export function framed(frame: Frame, info: FrameInfo, body: Content[]): TDocumentDefinitions {
   return {
-    pageSize: "A4",
-    pageMargins: [MARGIN, MARGIN, MARGIN, 64],
-    info: { title: info.title, author: info.firm },
+    ...framePdf(frame, info, body),
+    info: { title: info.title, author: frame.firm },
     defaultStyle: { font: t("Plex"), fontSize: 10.5, lineHeight: 1.3, color: INK },
-    // A heading never ends a page alone.
-    pageBreakBefore: (node, q) =>
-      Boolean(node.headlineLevel) &&
-      q.getFollowingNodesOnPage().length === 0 &&
-      q.getNodesOnNextPage().length > 0,
-    footer: (page, pages) => ({
-      margin: [MARGIN, 24, MARGIN, 0],
-      fontSize: 8,
-      color: MUTED,
-      columns: [
-        { text: info.title, width: "*" },
-        { text: `Sayfa ${page} / ${pages}` /* i18n-stored */, alignment: "right", width: "auto" },
-      ],
-    }),
-    content: [
-      ...(info.letterhead ? letterhead(info) : []),
-      { text: info.title, fontSize: 21, bold: true, lineHeight: 1.15, margin: [0, 0, 0, 14] },
-      ...blocks(doc.content),
-    ],
   };
 }
 
+export const renderPdf = (doc: JSONContent, info: PdfInfo) => pdfBlob(pdfDefinition(doc, info));
+
 /** Runs in the browser; the library and the fonts load with the first PDF. */
-export async function renderPdf(doc: JSONContent, info: PdfInfo): Promise<Blob> {
+export async function pdfBlob(definition: TDocumentDefinitions): Promise<Blob> {
   const { default: pdfMake } = await import("pdfmake/build/pdfmake");
   const abs = (url: string) => new URL(url, window.location.href).href;
   pdfMake.setFonts({
@@ -255,7 +253,7 @@ export async function renderPdf(doc: JSONContent, info: PdfInfo): Promise<Blob> 
   });
   // Pictures are inside the document; nothing but our own fonts is fetched.
   pdfMake.setUrlAccessPolicy((url) => new URL(url).origin === window.location.origin);
-  return pdfMake.createPdf(pdfDefinition(doc, info)).getBlob();
+  return pdfMake.createPdf(definition).getBlob();
 }
 
 const MAX_SIDE = 1600;

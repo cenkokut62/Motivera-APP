@@ -324,5 +324,12 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Yazım ekranı başlık, kalın ve madde düğmesi sunar; elle yazılan alıntı ya da ayraç okuma görünümünde düz satır olur.
 - Mobil uygulamanın `1.` numaralı maddeleri liste olarak göstermesi mobil ekibe iletilecek.
 - Kaydedilmemiş metin, yazmayı bıraktıktan 1,2 saniye dolmadan sekme kapatılırsa kaybolur.
-- "Yazdır / PDF" yeni pencere açar; tarayıcıda gerçek yazdırma henüz denenmedi.
 - Yeni görünüm canlı veride henüz gezilmedi.
+
+## Belge tasarımı (2026-12-26)
+- Akışın sunucuda ürettiği belgeler (`apps/bff/src/document.ts`, pdf-lib) henüz firma çerçevesini kullanmıyor.
+- Yönetmelik onay raporu PDF'i de o aşamada gelecek.
+- Firma veri kopyasına belge tasarımı ayarları eklenmedi (kişisel veri içermiyor).
+- Onay, talep, izin ve avans PDF'leri Onay kutusu ve Taleplerim ekranlarıyla birlikte gelecek (tasarım onaylandı).
+- Uzun firma adı ve çok geniş logo ile canlıda deneme yapılmadı.
+- Telefonda PDF sayfanın içinde gösterilmiyor, yeni sekmede açılıyor.

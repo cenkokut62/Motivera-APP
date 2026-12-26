@@ -34,10 +34,11 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useBlocker, useNavigate, useParams } from "react-router";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
-import { logoUrl } from "../lib/tenant";
 import { audienceText } from "./audience";
 import { DocumentEditor } from "./document-editor";
 import { type DocSource, pictureDataUrl, renderPdf } from "./document-pdf";
+import { loadFrame } from "./pdf-firm";
+import { logoUrl } from "../lib/tenant";
 import {
   type DocSettings,
   SettingsFields,
@@ -215,13 +216,15 @@ function Publish({ doc, source, sourceLost }: Loaded) {
     settingsProblem(settings) ??
     (mode === "upload" ? pdfProblem(file) : text.empty ? t("Evrak metnini yazın") : null);
 
-  async function asFile(): Promise<File> {
+  async function asFile(draft = false): Promise<File> {
     if (mode === "upload") return file!;
     const blob = await renderPdf(text.doc, {
       title,
       firm: panel.tenantName,
-      logo,
+      frame: await loadFrame(panel.tenantId, panel.tenantName),
+      signers: ["Çalışan", "Firma yetkilisi"] /* i18n-stored */,
       letterhead,
+      draft,
       date: today(),
     });
     const name = title.replace(/[\\/:*?"<>|]+/g, " ").slice(0, 190);
@@ -233,7 +236,7 @@ function Publish({ doc, source, sourceLost }: Loaded) {
     if (p) return toast.error(p);
     setBusy("preview");
     try {
-      setPreview(URL.createObjectURL(await asFile()));
+      setPreview(URL.createObjectURL(await asFile(true)));
     } catch {
       toast.error(t("PDF hazırlanamadı, tekrar deneyin"));
     }

@@ -1,6 +1,6 @@
 import type { JSONContent } from "@tiptap/react";
 import { describe, expect, it } from "vitest";
-import { pdfDefinition } from "./document-pdf";
+import { pdfDefinition, renderedContent } from "./document-pdf";
 
 const info = {
   title: "Avans yönetmeliği",
@@ -61,7 +61,7 @@ describe("pdfDefinition", () => {
     expect(out[4]!.table).toBeDefined();
     expect(out[5]!.canvas).toBeDefined();
     expect(out[6]).toMatchObject({ alignment: "right" });
-    expect(out[6]!.fit).toEqual([expect.closeTo(169.1, 1), 620]);
+    expect(out[6]!.fit).toEqual([expect.closeTo(171.9, 1), 620]);
   });
 
   it("starts a page where asked, but adds no empty last page", () => {
@@ -88,5 +88,35 @@ describe("pdfDefinition", () => {
       [true, true, true],
       [false, true, true],
     ]);
+  });
+});
+
+describe("renderedContent", () => {
+  // Stand-ins for DOM nodes; only what the converter reads.
+  const text = (value: string) =>
+    ({ nodeName: "#text", childNodes: [], textContent: value }) as unknown as Node;
+  const el = (nodeName: string, ...childNodes: Node[]) =>
+    ({
+      nodeName,
+      childNodes,
+      textContent: childNodes.map((c) => c.textContent).join(""),
+    }) as unknown as Node;
+
+  it("keeps headings, lists and words that stand directly in a box", () => {
+    const out = renderedContent(
+      el(
+        "DIV",
+        el("DIV", el("H3", text("Amaç")), el("P", text("Metin"))),
+        el("UL", el("LI", text("Madde"))),
+        el("DIV", text("Limit "), el("STRONG", text("5.000 TL"))),
+      ),
+    ) as unknown as Record<string, unknown>[];
+    expect(out).toHaveLength(4);
+    expect(out[0]).toMatchObject({ headlineLevel: 2, text: [{ text: "Amaç" }] });
+    expect(out[1]).toMatchObject({ text: [{ text: "Metin" }] });
+    expect(out[2]!.ul).toEqual([{ text: [{ text: "Madde" }] }]);
+    expect(out[3]).toMatchObject({
+      text: [{ text: "Limit " }, { text: [{ text: "5.000 TL" }], bold: true }],
+    });
   });
 });

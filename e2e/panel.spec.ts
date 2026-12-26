@@ -1,3 +1,4 @@
+import { writeFileSync } from "node:fs";
 import { type Page, expect, test } from "@playwright/test";
 import { mockBackend, signIn } from "./mock";
 
@@ -650,15 +651,10 @@ test("policy text is kept when a draft is opened and written before publishing",
   expect(written).toContain("1. Birinci");
   expect(written).not.toMatch(/&amp;|&nbsp;|\]\(/);
 
-  // The printout and an old version's text.
-  await page.addInitScript(() => (window.print = () => {}));
-  await page.context().addInitScript(() => (window.print = () => {}));
-  const popup = page.waitForEvent("popup");
-  await page.getByRole("button", { name: "Yazdır / PDF" }).click();
-  const sheet = await popup;
-  await expect(sheet.locator("body")).toContainText("Avans kuralları.");
-  await expect(sheet.locator("body")).toContainText("çalışmış olmalı");
-  await sheet.close();
+  // The PDF and an old version's text.
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "PDF indir" }).click();
+  await (await download).saveAs("test-results-keep/yonetmelik.pdf");
   await page.getByRole("tab", { name: "Geçmiş" }).click();
   await page.getByRole("button", { name: "Metni gör" }).click();
   await expect(page.getByRole("dialog")).toContainText("Avans.");
@@ -725,4 +721,67 @@ test("policy confirmations: only people who can be reminded are sent", async ({ 
   // Straight to another tab: the field must not lose what was typed.
   await page.getByRole("tab", { name: /Kurallar/ }).click();
   await expect.poll(() => calls["PATCH policies"]?.at(-1)).toEqual({ review_date: "2027-06-10" });
+});
+
+test("the firm sets the frame of its PDFs and sees the real file", async ({ page }) => {
+  const calls = await mockBackend(page, {
+    rpc: { my_permissions: ["panel.access", "settings.edit"] },
+    tables: {
+      tenant_document_styles: [],
+      tenant_profiles: [
+        {
+          logo_path: null,
+          legal_name: "Örnek Tekstil Sanayi ve Dış Ticaret Anonim Şirketi Bursa Şubesi",
+          address: "Organize Sanayi Bölgesi 4. Cadde No: 12",
+          district: "Nilüfer",
+          province: "Bursa",
+          phone: "+902240000000",
+          email: "info@ornektekstil.test",
+          tax_office: "Uludağ",
+          tax_no: "0000000000",
+        },
+      ],
+    },
+  });
+  await page.route(/rest\/v1\/tenant_document_styles/, (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    calls["style"] = [route.request().postDataJSON()];
+    return route.fulfill({
+      json: [{ tenant_id: "t" }],
+      headers: { "access-control-allow-origin": "*" },
+    });
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/belge-tasarimi");
+  const sheet = page.locator('iframe[title="PDF önizlemesi"]');
+  await expect(sheet).toHaveAttribute("src", /^blob:/);
+  await page.getByLabel("Alt yazı (en çok 3 satır)").fill("{firma} İK\nİkinci satır\nÜçüncü satır");
+  await page.getByRole("switch", { name: "Gizlilik notu" }).click();
+  await page.getByRole("switch", { name: "İmza alanları" }).click();
+  // The file itself, to look at.
+  await page.waitForTimeout(1500);
+  const bytes = await page.evaluate(async () => {
+    const src = document.querySelector("iframe")!.src.split("#")[0]!;
+    return [...new Uint8Array(await (await fetch(src)).arrayBuffer())];
+  });
+  writeFileSync("test-results/belge.pdf", Buffer.from(bytes));
+  await page.getByRole("tab", { name: "Genişliğe sığdır" }).click();
+  await expect(sheet).toHaveAttribute("src", /view=FitH/);
+  await page.getByRole("button", { name: "Ayarları gizle" }).click();
+  await expect(page.getByLabel("Üst yazı")).toBeHidden();
+  await page.screenshot({ path: "test-results/belge-genis.png" });
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await page.getByRole("tab", { name: "Tam sayfa" }).click();
+  await page.getByRole("button", { name: "Ayarları göster" }).click();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: "test-results/belge-1920.png" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: "test-results/belge-390.png", fullPage: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  await page.getByRole("button", { name: "Kaydet" }).click();
+  await expect(page.getByText("Kaydedildi")).toBeVisible();
+  expect(calls["style"]).toEqual([
+    expect.objectContaining({ confidential: true, signatures: true }),
+  ]);
 });
