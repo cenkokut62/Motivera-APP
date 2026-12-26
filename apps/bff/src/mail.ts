@@ -16,6 +16,8 @@ export interface MailOptions {
   idempotencyKey?: string;
   /** The firm's logo, shown at the top; it travels inside the mail, so the logo bucket stays private. */
   logo?: MailLogo;
+  /** Read the language of this address instead (a new address has no profile yet). */
+  localeOf?: string;
 }
 
 export interface MailLogo {
@@ -64,8 +66,8 @@ export function createMailer(
   localeOf: LoadLocale = async () => null,
 ): SendMail | null {
   if (!apiKey) return null;
-  return async (to, key, vars, { content, html: page, idempotencyKey, logo } = {}) => {
-    const lang = content ? null : await localeOf(to).catch(() => null);
+  return async (to, key, vars, { content, html: page, idempotencyKey, logo, ...rest } = {}) => {
+    const lang = content ? null : await localeOf(rest.localeOf ?? to).catch(() => null);
     const translated = translatedContent(key, lang);
     const values = translated
       ? (Object.fromEntries(

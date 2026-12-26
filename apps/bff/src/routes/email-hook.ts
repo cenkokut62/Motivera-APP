@@ -80,7 +80,7 @@ export function emailHookRoutes(
           to,
           "auth_email_change",
           { newEmail, actionUrl },
-          { idempotencyKey: `${id}-${part}` },
+          { idempotencyKey: `${id}-${part}`, localeOf: email },
         );
       };
       // The names are reversed on purpose (Supabase docs): token_hash belongs to the new address and

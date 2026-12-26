@@ -21,6 +21,12 @@ describe("mailer language", () => {
     expect(last().subject).toBe("Motivera-Passwort zurücksetzen");
     expect(last().text).toContain(vars.actionUrl);
 
+    const owner = async (address: string) => (address === "old@example.com" ? "fr" : null);
+    await createMailer("k", saved, owner)!("new@example.com", "auth_recovery", vars, {
+      localeOf: "old@example.com",
+    });
+    expect(last().subject).toBe("Réinitialisation du mot de passe Motivera");
+
     const broken = async () => {
       throw new Error("down");
     };
