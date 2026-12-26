@@ -4287,4 +4287,5 @@ export default {
   "Kopyayı indir": "Descargar copia",
   "{progress} Bu sayfayı kapatmayın.": "{progress} No cierre esta página.",
   "Bölüm|department": "Departamento",
+  "Gün|days": "Días",
 } satisfies Catalog;

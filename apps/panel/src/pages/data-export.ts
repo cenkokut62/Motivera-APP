@@ -385,7 +385,7 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
         t("Tür"),
         { opening: t("Başlangıç bakiyesi"), adjust: t("Düzeltme"), used: t("Kullanım") },
       ],
-      ["days", t("Gün")],
+      ["days", t("Gün", undefined, "days")],
       ["on_date", t("Tarih")],
       ["note", t("Not")],
     ],

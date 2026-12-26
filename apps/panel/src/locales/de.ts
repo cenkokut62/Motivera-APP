@@ -4362,4 +4362,5 @@ export default {
   "Kopyayı indir": "Kopie herunterladen",
   "{progress} Bu sayfayı kapatmayın.": "{progress} Diese Seite nicht schließen.",
   "Bölüm|department": "Abteilung",
+  "Gün|days": "Tage",
 } satisfies Catalog;

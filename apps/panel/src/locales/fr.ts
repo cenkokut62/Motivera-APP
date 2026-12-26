@@ -4322,4 +4322,5 @@ export default {
   "Kopyayı indir": "Télécharger la copie",
   "{progress} Bu sayfayı kapatmayın.": "{progress} Ne fermez pas cette page.",
   "Bölüm|department": "Service",
+  "Gün|days": "Jours",
 } satisfies Catalog;
