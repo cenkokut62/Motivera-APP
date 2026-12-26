@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "radix-nova",
+  "rsc": true,
+  "tsx": true,
+  "iconLibrary": "lucide",
+  "tailwind": {
+    "config": "",
+    "css": "src/app/globals.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "aliases": {
+    "components": "@motivera/ui/shadcn",
+    "ui": "@motivera/ui/shadcn",
+    "utils": "@motivera/ui/lib",
+    "lib": "@motivera/ui",
+    "hooks": "@motivera/ui/shadcn"
+  }
+}

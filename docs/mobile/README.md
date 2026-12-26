@@ -518,6 +518,7 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 
 ## Değişiklik günlüğü
 
+- **2026-12-26** — Yeni `rpc('overview_charts', { p_tenant_id })`: panel ana sayfasının grafik verisi (`headcount`, `departments`, `requests`, `leave`, `upcoming`, `announcements`; yetkisi olmayan bölüm cevapta yoktur). Yalnızca okuma, zorunlu mobil iş yok, geriye uyumlu. `hq_overview_charts` yalnızca HQ.
 - **2026-12-26:** `GET /v1/messages/{lang}` listesine BFF giriş ve şifre uçlarının mesajları eklendi. Geriye uyumlu. Panelde dil seçimi canlıda açıldı: mobilde seçilen dil panelde de uygulanır.
 - **2026-12-26:** Yeni uç `GET /v1/messages/{lang}`: veritabanı hata metinlerinin çevirileri (yukarıdaki "Dil seçimi"). Geriye uyumlu.
 - **2026-12-26:** Push bildirimleri kişinin diline göre yazılır (yukarıdaki "Dil seçimi"). Alan ve uç değişmedi, geriye uyumlu.

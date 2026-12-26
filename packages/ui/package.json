@@ -14,7 +14,10 @@
     "./support-access": "./src/support-access.tsx",
     "./tenant-profile": "./src/tenant-profile.tsx",
     "./tokens.css": "./src/tokens.css",
-    "./fonts.css": "./src/fonts.css"
+    "./fonts.css": "./src/fonts.css",
+    "./lib": "./src/lib.ts",
+    "./shadcn/*": "./src/shadcn/*.tsx",
+    "./charts": "./src/charts.tsx"
   },
   "dependencies": {
     "@animate-ui/react": "^2.5.1",
@@ -33,6 +36,7 @@
     "lucide-react": "^1.91.0",
     "motion": "^15.0.2",
     "radix-ui": "^1.8.4",
+    "recharts": "3.8.0",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3"
   },

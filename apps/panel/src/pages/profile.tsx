@@ -16,10 +16,21 @@ import {
   toast,
   Block,
   blockBodyClass,
+  cn,
 } from "@motivera/ui";
 import { dateLocale, t } from "@motivera/ui/i18n";
-import { KeyRound, MessageSquareText, Phone } from "@motivera/ui/icons";
+import {
+  Bell,
+  GraduationCap,
+  KeyRound,
+  MessageSquareText,
+  Phone,
+  ShieldCheck,
+  SlidersHorizontal,
+  UserRound,
+} from "@motivera/ui/icons";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
 import { PanelLanguage } from "../lib/language";
 import { usePanel } from "../lib/panel";
 import { shrink } from "../lib/photo";
@@ -75,6 +86,56 @@ function Panel({
       {children}
     </Block>
   );
+}
+
+type SectionId = "kisisel" | "yetkinlik" | "guvenlik" | "bildirim" | "tercih";
+
+/** The profile's sections. Without a personnel card only the account ones exist. */
+function profileSections(hasCard: boolean) {
+  const all: {
+    id: SectionId;
+    label: string;
+    note: string;
+    icon: AnimatedIcon;
+    show: boolean;
+  }[] = [
+    {
+      id: "kisisel",
+      label: t("Kişisel"),
+      note: t("Acil durum kişisi ve banka"),
+      icon: UserRound,
+      show: hasCard,
+    },
+    {
+      id: "yetkinlik",
+      label: t("Yetkinlikler"),
+      note: t("Diller ve sertifikalar"),
+      icon: GraduationCap,
+      show: hasCard,
+    },
+    {
+      id: "guvenlik",
+      label: t("Güvenlik"),
+      note: t("Şifre, iki adım, oturumlar"),
+      icon: ShieldCheck,
+      show: true,
+    },
+    {
+      id: "bildirim",
+      label: t("Bildirimler"),
+      note: t("Telefona gelen bildirimler"),
+      icon: Bell,
+      show: hasCard,
+    },
+    {
+      id: "tercih",
+      label: t("Tercihler"),
+      note: t("Panel dili"),
+      icon: SlidersHorizontal,
+      show: !supportMode,
+    },
+  ];
+  return all.filter((x) => x.show);
 }
 
 /** /:slug/profil — the signed-in person's own card, password and emergency contact (PR 2.4d). */
@@ -157,103 +218,172 @@ export function ProfilePage({
   }
 
   const name = card ? fullName(card) : panel.fullName || panel.email;
+  const [params, setParams] = useSearchParams();
+  const sections = profileSections(card !== null);
+  const active = sections.find((x) => x.id === params.get("bolum")) ?? sections[0]!;
+  // A section is built when first opened and then stays, so typed values survive switching.
+  const [seen, setSeen] = useState<SectionId[]>([]);
+  if (card !== undefined && !seen.includes(active.id)) setSeen([...seen, active.id]);
+  const facts: [string, string][] = [
+    ...(card
+      ? ([
+          [t("Sicil no"), card.employee_no],
+          [t("İşe giriş"), dateFmt.format(new Date(`${card.hire_date}T00:00:00`))],
+        ] as [string, string][])
+      : []),
+    [t("E-posta"), panel.email],
+  ];
+
+  const body: Record<SectionId, ReactNode> = {
+    kisisel: card && (
+      <>
+        <EmergencyForm card={card} />
+        <MyIban panel={panel} />
+      </>
+    ),
+    yetkinlik: card && (
+      <SkillsSection
+        panel={panel}
+        employeeId={card.id}
+        name={name}
+        own
+        initial={initial}
+        className="col-span-full grid grid-cols-[repeat(auto-fit,minmax(min(100%,24rem),1fr))] items-start gap-4"
+      />
+    ),
+    guvenlik: (
+      <>
+        <div className="flex min-w-0 flex-col gap-4">
+          <PasswordForm />
+          <TwoFactorCard />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          {/* A support visit signs in as the HQ person: their sessions are not the firm's business. */}
+          {!supportMode && <SessionsCard />}
+          <DeleteAccountCard />
+        </div>
+      </>
+    ),
+    bildirim: card && (
+      <>
+        <PushTopicsCard />
+        <PushTestCard />
+      </>
+    ),
+    tercih: (
+      <Panel
+        title={t("Dil")}
+        note={t("Panel ve mobil uygulama bu dilde açılır.")}
+        icon={MessageSquareText}
+      >
+        <PanelLanguage userId={panel.userId} />
+      </Panel>
+    ),
+  };
 
   return (
     <Page title={t("Profilim")} description={t("Kendi bilgileriniz ve hesabınız.")}>
-      <div className="grid items-start gap-4 xl:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-4">
-          <section className="flex items-center gap-4 framed p-5 sm:p-6">
-            <Avatar name={name} id={card?.id ?? panel.userId} size={64} src={avatar} />
-            <div className="flex min-w-0 flex-col gap-0.5">
-              <p className="truncate font-heading text-lg font-semibold">{name}</p>
-              <p className="truncate text-sm text-foreground-muted">
-                {[card?.position?.name, panel.email].filter(Boolean).join(" · ")}
-              </p>
-              {card && (
-                <p className="text-sm text-foreground-muted">
-                  {t("Sicil {no} · İşe giriş {date}", {
-                    no: card.employee_no,
-                    date: dateFmt.format(new Date(`${card.hire_date}T00:00:00`)),
-                  })}
-                </p>
-              )}
-              {card && (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  <input
-                    ref={photoInput}
-                    type="file"
-                    accept="image/webp,image/jpeg,image/png"
-                    className="sr-only"
-                    tabIndex={-1}
-                    aria-hidden
-                    onChange={(e) => {
-                      void pickPhoto(card, e.target.files?.[0]);
-                      // The same file can be chosen again after an error.
-                      e.target.value = "";
-                    }}
-                  />
+      <section className="flex flex-col gap-5 framed p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 items-center gap-4 sm:gap-5">
+          <Avatar name={name} id={card?.id ?? panel.userId} size={88} src={avatar} />
+          <div className="flex min-w-0 flex-col gap-1">
+            <p className="truncate font-heading text-2xl font-semibold tracking-tight">{name}</p>
+            {card?.position?.name && (
+              <p className="truncate text-sm text-foreground-muted">{card.position.name}</p>
+            )}
+            {card && (
+              <div className="mt-2 flex flex-wrap gap-2">
+                <input
+                  ref={photoInput}
+                  type="file"
+                  accept="image/webp,image/jpeg,image/png"
+                  className="sr-only"
+                  tabIndex={-1}
+                  aria-hidden
+                  onChange={(e) => {
+                    void pickPhoto(card, e.target.files?.[0]);
+                    // The same file can be chosen again after an error.
+                    e.target.value = "";
+                  }}
+                />
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={savingPhoto}
+                  onClick={() => photoInput.current?.click()}
+                >
+                  {savingPhoto
+                    ? t("Kaydediliyor…")
+                    : card.avatar_path
+                      ? t("Fotoğrafı değiştir")
+                      : t("Fotoğraf ekle")}
+                </Button>
+                {card.avatar_path && (
                   <Button
-                    variant="secondary"
+                    variant="ghost"
                     size="sm"
                     disabled={savingPhoto}
-                    onClick={() => photoInput.current?.click()}
+                    onClick={() => void savePhoto(card, null)}
                   >
-                    {savingPhoto
-                      ? t("Kaydediliyor…")
-                      : card.avatar_path
-                        ? t("Fotoğrafı değiştir")
-                        : t("Fotoğraf ekle")}
+                    {t("Kaldır")}
                   </Button>
-                  {card.avatar_path && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      disabled={savingPhoto}
-                      onClick={() => void savePhoto(card, null)}
-                    >
-                      {t("Kaldır")}
-                    </Button>
-                  )}
-                </div>
-              )}
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+        <dl className="flex min-w-0 flex-wrap gap-x-10 gap-y-3 border-t border-border pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
+          {facts.map(([label, value]) => (
+            <div key={label} className="min-w-0">
+              <dt className="text-[0.8125rem] text-foreground-muted">{label}</dt>
+              <dd className="truncate font-medium tabular-nums">{value}</dd>
             </div>
-          </section>
-          {!supportMode && (
-            <Panel
-              title={t("Dil")}
-              note={t("Panel ve mobil uygulama bu dilde açılır.")}
-              icon={MessageSquareText}
+          ))}
+        </dl>
+      </section>
+      {card === null && (
+        <FormAlert>
+          {t("Bu firmada personel kartınız yok. Kart bilgileriniz için İK ile görüşün.")}
+        </FormAlert>
+      )}
+      <div className="grid items-start gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <nav
+          aria-label={t("Profil bölümleri")}
+          className="flex gap-1 overflow-x-auto rounded-shell border border-border bg-card p-1.5 [scrollbar-width:none] lg:sticky lg:top-2 lg:flex-col"
+        >
+          {sections.map(({ id, label, note, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              aria-current={id === active.id ? "page" : undefined}
+              onClick={() => setParams({ bolum: id }, { replace: true })}
+              className={cn(
+                "flex shrink-0 items-center gap-3 rounded-control px-3 py-2.5 text-left transition-colors duration-(--duration-micro)",
+                "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                id === active.id
+                  ? "bg-accent-soft text-on-accent-soft"
+                  : "text-foreground-muted hover:bg-surface-muted hover:text-foreground",
+              )}
             >
-              <PanelLanguage userId={panel.userId} />
-            </Panel>
-          )}
-          <TwoFactorCard />
-          {/* A support visit signs in as the HQ person: their sessions are not the firm's business. */}
-          {!supportMode && <SessionsCard />}
-          <PasswordForm />
-          <DeleteAccountCard />
-        </div>
-        <div className="flex min-w-0 flex-col gap-4">
-          {card === null && (
-            <FormAlert>
-              {t("Bu firmada personel kartınız yok. Kart bilgileriniz için İK ile görüşün.")}
-            </FormAlert>
-          )}
-          {card && <EmergencyForm card={card} />}
-          {card && <MyIban panel={panel} />}
-          {card && <PushTopicsCard />}
-          {card && <PushTestCard />}
-          {card && (
-            <SkillsSection
-              panel={panel}
-              employeeId={card.id}
-              name={name}
-              own
-              initial={initial}
-              className="grid grid-cols-1 gap-4"
-            />
-          )}
-        </div>
+              <Icon className="size-[1.125rem] shrink-0" />
+              <span className="min-w-0">
+                <span className="block text-sm font-medium whitespace-nowrap">{label}</span>
+                <span className="hidden text-xs opacity-80 lg:block">{note}</span>
+              </span>
+            </button>
+          ))}
+        </nav>
+        {sections
+          .filter((x) => seen.includes(x.id))
+          .map((x) => (
+            <div
+              key={x.id}
+              hidden={x.id !== active.id}
+              className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,24rem),1fr))] items-start gap-4 [&[hidden]]:hidden"
+            >
+              {body[x.id]}
+            </div>
+          ))}
       </div>
     </Page>
   );

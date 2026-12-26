@@ -39,6 +39,7 @@ import { type CustomField, type OrgData, OrganizationView } from "./organization
 import { type PoliciesData, PoliciesView } from "./policies";
 import type { PolicyParameter } from "./policy-values";
 import { type RoleRow, RolesView } from "./roles";
+import { Overview } from "./overview";
 import { HomeView, PanelFrame } from "./tenant-home";
 import { supabase } from "../lib/supabase";
 
@@ -1047,8 +1048,81 @@ export function PreviewPolicies() {
   );
 }
 
+const months = (values: number[]) =>
+  values.map((v, i) => ({ month: new Date(Date.UTC(2026, i, 1)).toISOString().slice(0, 10), v }));
+
+const SAMPLE_HOME = {
+  data: {
+    me: { approvals: 3, tasks: 2, tasks_overdue: 1, documents: 1, assets: 0 },
+    firm: {
+      headcount: 64,
+      joined: 4,
+      requests_waiting: 7,
+      checklists_open: 3,
+      checklists_overdue: 1,
+      assets_out: 41,
+      assets_unconfirmed: 2,
+      documents_expiring: 5,
+      probation_ending: 2,
+      on_leave: ["Mehmet Yıldız", "Zeynep Arslan"],
+      celebrations: [{ name: "Can Öztürk", kind: "birthday" }],
+    },
+  },
+  charts: {
+    headcount: months([48, 49, 51, 52, 52, 55, 57, 58, 60, 61, 62, 64]).map((x) => ({
+      month: x.month,
+      total: x.v,
+    })),
+    departments: [
+      { name: "Üretim", count: 28 },
+      { name: "Satış", count: 14 },
+      { name: "Depo ve lojistik", count: 11 },
+      { name: "Muhasebe", count: 6 },
+      { name: "İnsan kaynakları", count: 5 },
+    ],
+    requests: [
+      [9, 1, 1],
+      [12, 0, 2],
+      [8, 0, 1],
+      [15, 1, 0],
+      [11, 0, 1],
+      [14, 2, 2],
+      [10, 3, 1],
+      [6, 7, 0],
+    ].map(([approved, waiting, rejected], i) => ({
+      week: new Date(Date.UTC(2026, 10, 2 + i * 7)).toISOString().slice(0, 10),
+      approved: approved!,
+      waiting: waiting!,
+      rejected: rejected!,
+    })),
+    leave: months([22, 18, 31, 40, 35, 62, 118, 134, 57, 38, 29, 44]).map((x) => ({
+      month: x.month,
+      days: x.v,
+    })),
+    upcoming: [
+      { name: "Elif Şahin", from: "2026-12-29", to: "2027-01-02" },
+      { name: "Burak Kılıç", from: "2027-01-04", to: "2027-01-04" },
+    ],
+    announcements: [
+      { id: "a-1", title: "Yılbaşı çalışma düzeni", at: "2026-12-22" },
+      { id: "a-2", title: "Yeni yemek kartı sağlayıcısı", at: "2026-12-15" },
+    ],
+  },
+};
+
+/** ?rol=calisan shows what somebody without any firm permission gets. */
+const OWN_HOME = {
+  data: { me: { ...SAMPLE_HOME.data.me, approvals: 0 }, firm: {} },
+  charts: { announcements: SAMPLE_HOME.charts.announcements },
+};
+
 export function PreviewHome() {
-  return <HomeView panel={panel} />;
+  const own = new URLSearchParams(location.search).get("rol") === "calisan";
+  return (
+    <HomeView panel={panel}>
+      <Overview initial={own ? OWN_HOME : SAMPLE_HOME} />
+    </HomeView>
+  );
 }
 
 const SAMPLE_FLOW: FlowDef = {
