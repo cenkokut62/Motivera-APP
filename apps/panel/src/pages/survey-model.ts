@@ -70,6 +70,14 @@ const classic = (): Question[] => [
   { id: "q2", kind: "text", text: "Yorumunuz" /* i18n-stored */ },
 ];
 
+/** Mirrors the server: only this shape is offered to phones that have not been updated. */
+export const isClassic = (questions: Question[]) =>
+  questions.length >= 1 &&
+  questions.length <= 2 &&
+  questions[0]!.kind === "enps" &&
+  questions[0]!.text.trim() === ENPS_TEXT &&
+  (questions.length === 1 || questions[1]!.kind === "text");
+
 export interface Template {
   key: string;
   name: string;
@@ -137,7 +145,7 @@ export const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 
 /** Closed surveys with a score, asked of the same people, oldest first. */
 export function history(all: Survey[], like: Survey) {
-  const key = (s: Survey) => `${s.audience}:${[...s.targets].sort().join()}`;
+  const key = (s: Survey) => `${s.repeat === "hire"}:${s.audience}:${[...s.targets].sort().join()}`;
   return all
     .filter((s) => s.status === "closed" && enps(s.summary) !== null && key(s) === key(like))
     .sort((a, b) => (a.closed_on ?? "").localeCompare(b.closed_on ?? ""))

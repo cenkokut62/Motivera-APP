@@ -4,7 +4,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(32);
+select plan(38);
 
 insert into auth.users (id, email)
 select ('00000000-0000-4000-a000-0000000051' || lpad(n::text, 2, '0'))::uuid, 'sv' || n || '@example.invalid'
@@ -133,6 +133,67 @@ reset role;
 update private.surveys set closes_on = current_date - 1 where id = pg_temp.s('plan');
 select private.run_surveys();
 select is((select status from private.surveys where id = pg_temp.s('plan')), 'closed', 'overdue ones close');
+
+-- Under five answers only the count is ever shown; the old call still writes its score and comment.
+set local role authenticated;
+select pg_temp.as_user(1);
+select lives_ok($$select public.answer_survey(pg_temp.s('classic'), 9, 'yorum')$$, 'the old call still answers');
+reset role;
+select is((select array_agg(question || ':' || coalesce(score::text, comment) order by question)
+  from private.survey_answers where survey_id = pg_temp.s('classic')), array['q1:9', 'q2:yorum'], 'as q1 and q2');
+set local role authenticated;
+select pg_temp.as_user(0);
+select public.close_survey(pg_temp.s('classic'));
+select is((select summary from public.survey_list(pg_temp.a()) where id = pg_temp.s('classic')), '{"responses": 1}'::jsonb,
+  'closed under five shows only the count');
+
+-- One automatic reminder, two days before closing.
+select set_config('motivera.late', public.save_survey(pg_temp.a(), jsonb_build_object('title', 'Hatırlatmalı', 'action', 'open',
+  'days', 7, 'remind', true, 'questions', jsonb_build_array(jsonb_build_object('kind', 'scale', 'text', 'Nasıl?'))))::text, true);
+reset role;
+update private.surveys set opened_on = current_date - 5, closes_on = current_date + 2 where id = pg_temp.s('late');
+select private.run_surveys();
+select private.run_surveys();
+select is((select count(*)::int from public.notifications where tenant_id = pg_temp.a() and kind = 'survey_reminder'
+  and data ->> 'survey_id' = pg_temp.s('late')::text), 8, 'each is reminded once');
+
+-- Two departments of five or more are both shown.
+insert into auth.users (id, email)
+select ('00000000-0000-4000-a000-0000000051' || n)::uuid, 'sv' || n || '@example.invalid' from generate_series(10, 12) n;
+insert into public.tenant_members (tenant_id, user_id)
+select pg_temp.a(), ('00000000-0000-4000-a000-0000000051' || n)::uuid from generate_series(10, 12) n;
+insert into public.employees (position_id, employee_no, first_name, last_name, hire_date, contract_type, user_id)
+select '51000000-0000-4000-a000-0000000000a2', 'S' || n, 'Çalışan', n::text, date '2025-01-01', 'indefinite',
+  ('00000000-0000-4000-a000-0000000051' || n)::uuid from generate_series(10, 12) n;
+set local role authenticated;
+select pg_temp.as_user(0);
+select set_config('motivera.two', public.save_survey(pg_temp.a(), jsonb_build_object('title', 'İki bölüm', 'action', 'open',
+  'questions', jsonb_build_array(jsonb_build_object('kind', 'enps', 'text', 'Tavsiye?'),
+    jsonb_build_object('kind', 'scale', 'text', 'Memnun musunuz?'))))::text, true);
+do $$
+declare
+  n int;
+begin
+  foreach n in array array[1, 2, 3, 4, 5, 6] loop
+    perform pg_temp.as_user(n);
+    perform public.answer_survey_form(pg_temp.s('two'), '{"q1":10,"q2":5}');
+  end loop;
+  foreach n in array array[7, 8, 10, 11, 12] loop
+    perform pg_temp.as_user(n);
+    perform public.answer_survey_form(pg_temp.s('two'), '{"q1":0,"q2":2}');
+  end loop;
+end $$;
+select pg_temp.as_user(0);
+select public.close_survey(pg_temp.s('two'));
+select set_config('motivera.departments', (select summary ->> 'departments' from public.survey_list(pg_temp.a())
+  where id = pg_temp.s('two')), true);
+select is((select jsonb_agg(jsonb_build_array(d ->> 'name', (d ->> 'responses')::int, (d ->> 'score')::int) order by d ->> 'name')
+  from jsonb_array_elements(current_setting('motivera.departments')::jsonb) d),
+  '[["Depo", 5, -100], ["Satış", 6, 100]]'::jsonb, 'both departments with their scores');
+select is((select jsonb_agg(jsonb_build_array((d #>> '{values,q1}')::numeric, (d #>> '{values,q2}')::numeric) order by d ->> 'name')
+  from jsonb_array_elements(current_setting('motivera.departments')::jsonb) d),
+  '[[-100, 2], [100, 5]]'::jsonb, 'and a value per question');
+reset role;
 
 select * from finish();
 rollback;

@@ -29,6 +29,7 @@ import { PhoneFrame } from "./phone-frame";
 import {
   KINDS,
   TEMPLATES,
+  isClassic,
   type Audience,
   type Kind,
   type Question,
@@ -93,9 +94,7 @@ export function SurveyEditor({
         q.text.trim() !== "" &&
         (q.kind !== "choice" || (q.options ?? []).filter((o) => o.trim()).length >= 2),
     );
-  // Old phones only show the fixed score question with its comment.
-  const phoneNeedsUpdate =
-    questions.length > 2 || (questions.length > 0 && questions[0]!.kind !== "enps");
+  const phoneNeedsUpdate = questions.length > 0 && !isClassic(questions);
 
   const patch = (id: string, change: Partial<Question>) =>
     setQuestions((qs) => qs.map((q) => (q.id === id ? { ...q, ...change } : q)));

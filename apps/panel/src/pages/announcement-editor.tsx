@@ -154,7 +154,7 @@ export function Editor({
   const [reach, setReach] = useState<number>();
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(source !== undefined);
-  const [dirty, setDirty] = useState(false);
+  const [dirty, setDirty] = useState(start !== undefined);
   const [leaving, setLeaving] = useState(false);
   /** Set once the draft exists, so a retry after a failed upload does not create a second one. */
   const savedId = useRef(id);

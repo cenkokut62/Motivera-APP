@@ -13,7 +13,7 @@ import {
 import { t } from "@motivera/ui/i18n";
 import { BellRing, CalendarClock, Plus, Settings, TriangleAlert } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
-import { useLocation } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { useAskedRecord } from "../lib/asked-record";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -27,6 +27,11 @@ export function AnnouncementsPage() {
   const panel = usePanel();
   const manage = panel.permissions.has("announcements.manage");
   const compose = (useLocation().state as { compose?: Start } | null)?.compose;
+  const navigate = useNavigate();
+  // Taken once: a reload after publishing must not open the same text again.
+  useEffect(() => {
+    if (compose) void navigate(".", { replace: true, state: null });
+  }, [compose, navigate]);
   const [mine, setMine] = useState<Mine[]>();
   const [managed, setManaged] = useState<Managed[]>();
   const [version, setVersion] = useState(0);

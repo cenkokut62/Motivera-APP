@@ -55,7 +55,7 @@ export function TimeChart({
   caption: string;
   empty: string;
 }) {
-  if (!data.some((row) => series.some((s) => Number(row[s.key]) !== 0)))
+  if (!data.some((row) => series.some((s) => Boolean(Number(row[s.key])))))
     return (
       <p className="flex h-56 items-center justify-center p-4 text-center text-sm text-foreground-muted">
         {empty}

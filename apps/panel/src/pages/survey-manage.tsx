@@ -98,10 +98,10 @@ function Stats({ all }: { all: Survey[] }) {
   const closed = all
     .filter((s) => s.status === "closed" && s.asked)
     .sort((a, b) => b.closed_on!.localeCompare(a.closed_on!));
+  const mean = (list: Survey[]) =>
+    Math.round(list.reduce((sum, s) => sum + rate(s), 0) / list.length);
   const recent = closed.slice(0, 4);
-  const average = recent.length
-    ? Math.round(recent.reduce((sum, s) => sum + rate(s), 0) / recent.length)
-    : null;
+  const average = recent.length ? mean(recent) : null;
   const next = all
     .filter((s) => s.status === "planned")
     .sort((a, b) => a.opened_on.localeCompare(b.opened_on))[0];
@@ -123,7 +123,8 @@ function Stats({ all }: { all: Survey[] }) {
       <Stat
         label={t("Ortalama katılım")}
         value={average === null ? "–" : `%${average}`}
-        delta={closed.length > 1 ? Math.round(rate(closed[0]!) - rate(closed[1]!)) : undefined}
+        // The same four-survey window, one survey earlier.
+        delta={closed.length > 1 ? average! - mean(closed.slice(1, 5)) : undefined}
         note={t("son {count} anket", { count: recent.length })}
       />
       <Stat
