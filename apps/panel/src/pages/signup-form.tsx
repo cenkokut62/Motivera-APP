@@ -491,7 +491,7 @@ export function Choice({
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>
-        {placeholder === t("Seçmek istemiyorum") && (
+        {placeholder === t("Seçmek istemiyorum") && ( // i18n-shown
           <SelectItem value={NONE}>{placeholder}</SelectItem>
         )}
         {Object.entries(options).map(([v, l]) => (

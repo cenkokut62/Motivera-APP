@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Alert,
   Block,
@@ -31,7 +32,9 @@ interface Task {
   due_at: string;
 }
 
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short" });
+/** The server\'s own wording, compared not shown. */
+const TASK_CLOSED = "Bu görev artık açık değil"; // i18n-stored
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long", timeStyle: "short" });
 
 /** Tasks and questions a flow gave the signed-in person (doc §8.1). Nothing is drawn when there are none. */
 export function TaskList({ onCount }: { onCount: (n: number) => void }) {
@@ -47,28 +50,38 @@ export function TaskList({ onCount }: { onCount: (n: number) => void }) {
   useEffect(reload, [reload]);
   useWaitingChanged(reload);
   if (items === null)
-    return <Alert title="Görevler yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>;
+    return (
+      <Alert title={t("Görevler yüklenemedi")}>
+        {t("Bağlantınızı kontrol edip sayfayı yenileyin.")}
+      </Alert>
+    );
   return (
     <>
-      {items.map((t) => (
+      {items.map((task) => (
         <Block
-          key={t.id}
+          key={task.id}
           icon={MODULE_ICONS.talepler}
-          title={t.title}
-          note={[t.flow_name, t.subject_name, `Son gün ${dateFmt.format(new Date(t.due_at))}`]
+          title={task.title}
+          note={[
+            task.flow_name,
+            task.subject_name,
+            t("Son gün {date}", { date: dateFmt.format(new Date(task.due_at)) }),
+          ]
             .filter(Boolean)
             .join(" · ")}
           bodyClassName="px-4 py-3"
           action={
-            <Button onClick={() => setOpen(t)}>
+            <Button onClick={() => setOpen(task)}>
               <Check />
-              {t.kind === "ask" ? "Yanıtla" : "Tamamladım"}
+              {task.kind === "ask" ? t("Yanıtla") : t("Tamamladım")}
             </Button>
           }
         >
           <p className="whitespace-pre-line text-sm text-foreground-muted">
-            {t.note ??
-              (t.kind === "ask" ? "Sizden bilgi isteniyor." : "Sizden bir işlem bekleniyor.")}
+            {task.note ??
+              (task.kind === "ask"
+                ? t("Sizden bilgi isteniyor.")
+                : t("Sizden bir işlem bekleniyor."))}
           </p>
         </Block>
       ))}
@@ -107,9 +120,11 @@ function TaskDialog({
       else if (typeof v === "string" && v.trim() !== "") {
         const n = f.type === "number" ? parseAnswerNumber(v) : undefined;
         if (n === null)
-          return setError(`"${f.label}" alanına binlik ayraç kullanmadan bir sayı yazın`);
+          return setError(
+            t('"{label}" alanına binlik ayraç kullanmadan bir sayı yazın', { label: f.label }),
+          );
         answer[f.key] = n ?? v.trim();
-      } else if (f.required) return setError(`"${f.label}" alanını doldurun`);
+      } else if (f.required) return setError(t('"{label}" alanını doldurun', { label: f.label }));
     }
     setBusy(true);
     const { error: e } = await supabase.rpc("complete_task", {
@@ -120,13 +135,13 @@ function TaskDialog({
     waitingChanged();
     if (e) {
       if (e.code !== "22023")
-        return setError("Kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.");
+        return setError(t("Kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin."));
       // Anything else (a bad answer, a next step that cannot open) keeps what was typed.
-      if (e.message !== "Bu görev artık açık değil") return setError(e.message);
+      if (e.message !== TASK_CLOSED) return setError(e.message);
       toast.error(e.message);
       return onDone();
     }
-    toast.success(task.kind === "ask" ? "Yanıtınız gönderildi" : "Görev tamamlandı");
+    toast.success(task.kind === "ask" ? t("Yanıtınız gönderildi") : t("Görev tamamlandı"));
     onDone();
   }
 
@@ -139,10 +154,10 @@ function TaskDialog({
         footer={
           <>
             <Button variant="secondary" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button type="submit" form="task-form" disabled={busy}>
-              {busy ? "Kaydediliyor…" : task.kind === "ask" ? "Gönder" : "Tamamladım"}
+              {busy ? t("Kaydediliyor…") : task.kind === "ask" ? t("Gönder") : t("Tamamladım")}
             </Button>
           </>
         }
@@ -159,7 +174,10 @@ function TaskDialog({
                 {f.label}
               </label>
             ) : (
-              <Field key={f.key} label={f.required ? f.label : `${f.label} (isteğe bağlı)`}>
+              <Field
+                key={f.key}
+                label={f.required ? f.label : t("{label} (isteğe bağlı)", { label: f.label })}
+              >
                 {(p) => {
                   const common = {
                     ...p,
@@ -180,7 +198,7 @@ function TaskDialog({
               </Field>
             ),
           )}
-          <p className="text-sm text-foreground-muted">Gönderdikten sonra değiştirilemez.</p>
+          <p className="text-sm text-foreground-muted">{t("Gönderdikten sonra değiştirilemez.")}</p>
         </form>
       </DialogContent>
     </Dialog>

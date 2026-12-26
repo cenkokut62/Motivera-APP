@@ -47,6 +47,23 @@ function isCode(node: ts.Node) {
   );
 }
 
+/** `x.includes(t(…))`, `x === t(…)`, or a `t(…)` somewhere inside what is sent to the database. */
+function isMatchedOrSaved(node: ts.Node) {
+  if (isCompared(node)) return true;
+  const p = node.parent;
+  if (
+    ts.isCallExpression(p) &&
+    /\.(includes|startsWith|endsWith|indexOf|test|has)$/.test(p.expression.getText())
+  )
+    return true;
+  for (let up = node.parent; up.parent; up = up.parent) {
+    if (ts.isFunctionLike(up)) return false;
+    if (ts.isCallExpression(up) && /\.(rpc|insert|update|upsert)$/.test(up.expression.getText()))
+      return true;
+  }
+  return false;
+}
+
 /** Keys passed to t()/msg()/rich(), and texts that should have been but were not. */
 export function scan(file: string) {
   const source = ts.createSourceFile(
@@ -69,6 +86,12 @@ export function scan(file: string) {
             ? `${first.text}|${context.text}`
             : first.text,
         );
+      // A translated string must not be searched for in server text, or saved.
+      if (node.expression.getText() === "t" && first && ts.isStringLiteralLike(first)) {
+        const line = source.getLineAndCharacterOfPosition(node.getStart()).line;
+        if (isMatchedOrSaved(node) && !source.text.split("\n")[line]!.includes("i18n-shown"))
+          logic.push(`t(${first.text})`);
+      }
       // The key and context are accounted for; variables may still hold bare text.
       // `t(x ? "A" : "B")` records no key, so it must show up as bare text.
       if (first && !ts.isStringLiteralLike(first)) visit(first);

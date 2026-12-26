@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Alert,
   Avatar,
@@ -159,13 +160,14 @@ function NoticeButton({ panel }: { panel: PanelState }) {
     }>(`/v1/tenants/${encodeURIComponent(panel.slug)}/account-notices`);
     setBusy(false);
     if (data.sent === undefined)
-      return toast.error("Bildirimler gönderilemedi", {
-        description: ACCOUNT_ERRORS[String(status)] ?? "Tekrar deneyin.",
+      return toast.error(t("Bildirimler gönderilemedi"), {
+        description: ACCOUNT_ERRORS[String(status)] ?? t("Tekrar deneyin."),
       });
-    const parts = [`${data.sent} kişiye geçici kod gönderildi.`];
-    if (data.send_failed) parts.push(`${data.send_failed} gönderim başarısız.`);
-    if (data.remaining) parts.push(`${data.remaining} kişi kaldı; tekrar gönderin.`);
-    (data.send_failed ? toast.error : toast.success)("Bildirimler gönderildi", {
+    const parts = [t("{count} kişiye geçici kod gönderildi.", { count: data.sent })];
+    if (data.send_failed) parts.push(t("{count} gönderim başarısız.", { count: data.send_failed }));
+    if (data.remaining)
+      parts.push(t("{count} kişi kaldı; tekrar gönderin.", { count: data.remaining }));
+    (data.send_failed ? toast.error : toast.success)(t("Bildirimler gönderildi"), {
       description: parts.join(" "),
     });
     panel.refresh();
@@ -174,7 +176,7 @@ function NoticeButton({ panel }: { panel: PanelState }) {
   return (
     <Button variant="secondary" onClick={send} disabled={busy}>
       <Send />
-      Bildirimleri gönder ({count})
+      {t("Bildirimleri gönder ({count})", { count })}
     </Button>
   );
 }
@@ -216,10 +218,10 @@ export function EmployeesPage() {
   );
 }
 
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "medium" });
 
 const SEARCH = {
-  placeholder: "Ad, sicil no veya unvan ara",
+  placeholder: t("Ad, sicil no veya unvan ara"),
   text: (r: EmployeeRow) => `${r.name} ${r.employeeNo} ${r.title}`,
 };
 
@@ -297,7 +299,7 @@ export function EmployeesView({
     });
     return [
       h.accessor("name", {
-        header: "Personel",
+        header: t("Personel"),
         enableHiding: false,
         sortFn: "text",
         filterFn: textFilter,
@@ -322,26 +324,28 @@ export function EmployeesView({
         },
       }),
       h.accessor("employeeNo", {
-        header: "Sicil no",
+        header: t("Sicil no"),
         sortFn: "alphanumeric",
         cell: ({ getValue }) => <span className="tabular-nums">{getValue()}</span>,
       }),
       h.accessor("department", {
-        header: "Departman",
+        header: t("Departman"),
         sortFn: "text",
         filterFn: facetFilter,
       }),
       h.accessor((r) => r.location ?? "", {
         id: "location",
-        header: "Lokasyon",
+        header: t("Lokasyon"),
         sortFn: "text",
         filterFn: facetFilter,
         cell: ({ row }) =>
-          row.original.location ?? <span className="text-foreground-muted">Belirtilmedi</span>,
+          row.original.location ?? (
+            <span className="text-foreground-muted">{t("Belirtilmedi")}</span>
+          ),
       }),
       h.accessor((r) => r.manager ?? "", {
         id: "manager",
-        header: "Yönetici",
+        header: t("Yönetici"),
         sortFn: "text",
         filterFn: textFilter,
         cell: ({ row }) => {
@@ -349,27 +353,27 @@ export function EmployeesView({
           if (r.managerSource === "ambiguous")
             return (
               <Badge tone="warning" dot>
-                Belirsiz
+                {t("Belirsiz")}
               </Badge>
             );
-          return r.manager ?? <span className="text-foreground-muted">Yok</span>;
+          return r.manager ?? <span className="text-foreground-muted">{t("Yok")}</span>;
         },
       }),
       h.accessor((r) => (r.panel ? "yes" : "no"), {
         id: "panel",
-        header: "Panel",
+        header: t("Panel"),
         filterFn: facetFilter,
         cell: ({ row }) =>
           row.original.panel ? (
             <Badge tone="success" dot>
-              Girer
+              {t("Girer")}
             </Badge>
           ) : (
-            <span className="text-foreground-muted">Yalnızca mobil</span>
+            <span className="text-foreground-muted">{t("Yalnızca mobil")}</span>
           ),
       }),
       h.accessor("status", {
-        header: "Durum",
+        header: t("Durum"),
         filterFn: facetFilter,
         cell: ({ row }) => {
           const s = STATUS[row.original.status];
@@ -394,33 +398,33 @@ export function EmployeesView({
     });
     const status: DataTableFilter = {
       column: "status",
-      title: "Durum",
+      title: t("Durum"),
       options: Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label })),
     };
     const panelAccess: DataTableFilter = {
       column: "panel",
-      title: "Panel erişimi",
+      title: t("Panel erişimi"),
       options: [
-        { value: "yes", label: "Panele girebilenler" },
-        { value: "no", label: "Yalnızca mobil" },
+        { value: "yes", label: t("Panele girebilenler") },
+        { value: "no", label: t("Yalnızca mobil") },
       ],
     };
     const department = facet(
       "department",
-      "Departman",
+      t("Departman"),
       (rows ?? []).map((r) => r.department),
     );
     return {
       toolbar: [status, panelAccess, department],
       columns: [
-        { column: "name", title: "Personel", type: "text" as const },
+        { column: "name", title: t("Personel"), type: "text" as const },
         department,
         facet(
           "location",
-          "Lokasyon",
+          t("Lokasyon"),
           (rows ?? []).map((r) => r.location ?? ""),
         ),
-        { column: "manager", title: "Yönetici", type: "text" as const },
+        { column: "manager", title: t("Yönetici"), type: "text" as const },
         panelAccess,
         status,
         ...fields.map((f): DataTableFilter =>
@@ -450,25 +454,31 @@ export function EmployeesView({
   const fieldsButton = panel.permissions.has("employees.fields.manage") && (
     <Button variant="secondary" onClick={() => setFieldsOpen(true)} disabled={!org}>
       <ListPlus />
-      Kart alanları
+      {t("Kart alanları")}
     </Button>
   );
   const addButton = panel.permissions.has("employees.create") && (
     <Button asChild>
       <Link to={`${base}/yeni`}>
         <UserPlus />
-        Personel ekle
+        {t("Personel ekle")}
       </Link>
     </Button>
   );
 
   return (
     <Page
-      title="Personel"
+      title={t("Personel")}
       description={
         rows
-          ? `${active} çalışan${rows.length > active ? `; ${rows.length - active} kişi ayrıldı` : ""}. Departman ve ekip pozisyondan gelir.`
-          : "Firmanızdaki çalışanlar, pozisyonları ve yöneticileri."
+          ? t("{count} çalışan{x}. Departman ve ekip pozisyondan gelir.", {
+              count: active,
+              x:
+                rows.length > active
+                  ? t("; {count} kişi ayrıldı", { count: rows.length - active })
+                  : "",
+            })
+          : t("Firmanızdaki çalışanlar, pozisyonları ve yöneticileri.")
       }
       actions={
         <>
@@ -481,7 +491,7 @@ export function EmployeesView({
               disabled={!org || !rows}
             >
               <Upload />
-              Excel'den aktar
+              {t("Excel'den aktar")}
             </Button>
           )}
           {addButton}
@@ -505,12 +515,12 @@ export function EmployeesView({
         onSaved={panel.refresh}
       />
       {failed && (
-        <Alert title="Personel listesi yüklenemedi">
-          Bağlantınızı kontrol edip sayfayı yenileyin.
+        <Alert title={t("Personel listesi yüklenemedi")}>
+          {t("Bağlantınızı kontrol edip sayfayı yenileyin.")}
         </Alert>
       )}
       <DataTable
-        caption="Personel"
+        caption={t("Personel")}
         fitViewport
         data={rows ?? []}
         columns={columns}
@@ -524,9 +534,10 @@ export function EmployeesView({
         initialSort={{ id: "name" }}
         rowClassName={(r) => (r.status === "left" ? "text-foreground-muted" : undefined)}
         empty={{
-          title: "Henüz personel yok",
-          description:
+          title: t("Henüz personel yok"),
+          description: t(
             "Personel eklemeden önce Organizasyon sayfasında pozisyonları tanımlayın; her çalışan bir pozisyona bağlıdır.",
+          ),
           illustration: "people",
           action: addButton || undefined,
         }}

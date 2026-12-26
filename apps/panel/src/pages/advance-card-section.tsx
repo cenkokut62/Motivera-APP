@@ -1,4 +1,4 @@
-import { t } from "@motivera/ui/i18n";
+import { dateLocale, t } from "@motivera/ui/i18n";
 import { Block, blockBodyClass, Row, Rows } from "@motivera/ui";
 import { useEffect, useState } from "react";
 import { MODULE_ICONS } from "../lib/module-icons";
@@ -15,7 +15,7 @@ interface CardAdvance {
 }
 
 const money = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" });
-const day = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
+const day = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "medium" });
 const KIND = {
   salary: t("Maaş avansı"),
   travel: t("Seyahat avansı"),

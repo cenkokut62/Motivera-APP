@@ -1,3 +1,4 @@
+import { rich, t } from "@motivera/ui/i18n";
 import { Alert, Badge, Button, Dialog, DialogContent, toast } from "@motivera/ui";
 import { Download, FileText, Upload } from "@motivera/ui/icons";
 import { useRef, useState } from "react";
@@ -18,11 +19,12 @@ type Result = { id: string } | Failure;
 
 function failure(r: Failure) {
   if (r.error === "save_failed") {
-    if (r.code === "23505") return "Sicil no veya cep telefonu firmada başka bir kartta kayıtlı.";
-    return r.message || "Kaydedilemedi.";
+    if (r.code === "23505")
+      return t("Sicil no veya cep telefonu firmada başka bir kartta kayıtlı.");
+    return r.message || t("Kaydedilemedi.");
   }
-  if (r.error === "validation") return "Cep telefonu eksik veya geçersiz.";
-  return ACCOUNT_ERRORS[r.error] ?? "Kaydedilemedi.";
+  if (r.error === "validation") return t("Cep telefonu eksik veya geçersiz.");
+  return ACCOUNT_ERRORS[r.error] ?? t("Kaydedilemedi.");
 }
 
 /** Excel import (PR 2.3, doc §6): cards and accounts per row; notices go later, in bulk. */
@@ -73,13 +75,13 @@ export function EmployeeImportDialog({
     const depth = Math.max(0, ...choices.map((c) => c.length));
     await writeXlsxFile([
       {
-        sheet: "Personel",
+        sheet: t("Personel"),
         data: [headers.map((h) => ({ value: h.title, fontWeight: "bold" as const }))],
         columns: headers.map((h) => ({ width: Math.max(14, h.title.length + 4) })),
         stickyRowsCount: 1,
       },
       {
-        sheet: "Seçenekler",
+        sheet: t("Seçenekler"),
         data: [
           lists.map((h) => ({ value: h.label, fontWeight: "bold" as const })),
           ...Array.from({ length: depth }, (_, i) => choices.map((c) => c[i] ?? null)),
@@ -98,10 +100,10 @@ export function EmployeeImportDialog({
       const parsed = parseSheet(rows, data, {
         employeeNos: new Set(people.map((p) => p.employeeNo)),
       });
-      if (parsed.rows.length === 0) return setReadError("Dosyada personel satırı bulunamadı.");
+      if (parsed.rows.length === 0) return setReadError(t("Dosyada personel satırı bulunamadı."));
       setSheet({ ...parsed, file: file.name });
     } catch {
-      setReadError("Dosya okunamadı. Şablondaki gibi bir .xlsx dosyası seçin.");
+      setReadError(t("Dosya okunamadı. Şablondaki gibi bir .xlsx dosyası seçin."));
     }
   }
 
@@ -118,7 +120,7 @@ export function EmployeeImportDialog({
       );
       if (!r.results) {
         // The rest is not sent: the reason (rights, rate limit, server) applies to them too.
-        const reason = ACCOUNT_ERRORS[String(status)] ?? "Aktarım durdu. Tekrar deneyin.";
+        const reason = ACCOUNT_ERRORS[String(status)] ?? t("Aktarım durdu. Tekrar deneyin.");
         for (const x of ready.slice(i)) failed.push({ line: x.line, name: x.name, reason });
         break;
       }
@@ -132,8 +134,8 @@ export function EmployeeImportDialog({
     setSheet(null);
     setFinished({ created, failed });
     if (created) {
-      toast.success(`${created} personel kartı açıldı`, {
-        description: "Geçici kodları Bildirimleri gönder ile gönderin.",
+      toast.success(t("{count} personel kartı açıldı", { count: created }), {
+        description: t("Geçici kodları Bildirimleri gönder ile gönderin."),
       });
       panel.refresh();
     }
@@ -143,27 +145,34 @@ export function EmployeeImportDialog({
     <Dialog open={open} onOpenChange={(o) => !o && !busy && (reset(), onClose())}>
       <DialogContent
         icon={Upload}
-        title="Excel'den personel aktar"
-        description="Her satır bir personel kartı ve giriş hesabı açar. Aktarımda bildirim gönderilmez; sonra Bildirimleri gönder ile geçici kodları gönderin."
+        title={t("Excel'den personel aktar")}
+        description={t(
+          "Her satır bir personel kartı ve giriş hesabı açar. Aktarımda bildirim gönderilmez; sonra Bildirimleri gönder ile geçici kodları gönderin.",
+        )}
         className="sm:max-w-3xl"
       >
         <div className="flex flex-col gap-4">
           <ol className="grid gap-3 sm:grid-cols-2">
             <li className="flex flex-col gap-2 rounded-card border border-border p-4">
-              <span className="text-[0.8125rem] font-medium text-foreground-muted">1. Şablon</span>
+              <span className="text-[0.8125rem] font-medium text-foreground-muted">
+                {t("1. Şablon")}
+              </span>
               <p className="text-sm">
-                Sütunlar kart alanlarıdır; * işaretliler zorunludur. Liste alanlarının geçerli
-                değerleri Seçenekler sayfasındadır.
+                {t(
+                  "Sütunlar kart alanlarıdır; * işaretliler zorunludur. Liste alanlarının geçerli değerleri Seçenekler sayfasındadır.",
+                )}
               </p>
               <Button variant="secondary" className="self-start" onClick={downloadTemplate}>
                 <Download />
-                Şablonu indir
+                {t("Şablonu indir")}
               </Button>
             </li>
             <li className="flex flex-col gap-2 rounded-card border border-border p-4">
-              <span className="text-[0.8125rem] font-medium text-foreground-muted">2. Dosya</span>
+              <span className="text-[0.8125rem] font-medium text-foreground-muted">
+                {t("2. Dosya")}
+              </span>
               <p className="text-sm">
-                Sicil numarası firmada zaten olan satır aktarılmaz. Mevcut kartlar değişmez.
+                {t("Sicil numarası firmada zaten olan satır aktarılmaz. Mevcut kartlar değişmez.")}
               </p>
               <input
                 ref={fileRef}
@@ -177,7 +186,7 @@ export function EmployeeImportDialog({
               <Button asChild variant="secondary" className="self-start" disabled={busy}>
                 <label htmlFor="personel-excel" className="cursor-pointer">
                   <Upload />
-                  {sheet ? "Başka dosya seç" : "Dosya seç"}
+                  {sheet ? t("Başka dosya seç") : t("Dosya seç")}
                 </label>
               </Button>
             </li>
@@ -186,33 +195,37 @@ export function EmployeeImportDialog({
           {readError && <Alert>{readError}</Alert>}
 
           {sheet && (
-            <section aria-label="Önizleme" className="flex flex-col gap-3">
+            <section aria-label={t("Önizleme")} className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <FileText className="size-4 text-foreground-muted" aria-hidden />
                 <span className="font-medium">{sheet.file}</span>
                 <Badge tone="success" dot>
-                  {ready.length} satır hazır
+                  {t("{count} satır hazır", { count: ready.length })}
                 </Badge>
                 {broken.length > 0 && (
                   <Badge tone="danger" dot>
-                    {broken.length} satırda hata
+                    {t("{count} satırda hata", { count: broken.length })}
                   </Badge>
                 )}
               </div>
               {sheet.missing.length > 0 && (
-                <Alert title="Zorunlu sütun eksik">
-                  {sheet.missing.join(", ")}. Şablonu indirip sütun başlıklarını aynen kullanın.
+                <Alert title={t("Zorunlu sütun eksik")}>
+                  {t("{columns}. Şablonu indirip sütun başlıklarını aynen kullanın.", {
+                    columns: sheet.missing.join(", "),
+                  })}
                 </Alert>
               )}
               {sheet.unknown.length > 0 && (
                 <p className="text-[0.8125rem] text-foreground-muted">
-                  Tanınmayan sütunlar okunmadı: {sheet.unknown.join(", ")}.
+                  {t("Tanınmayan sütunlar okunmadı: {columns}.", {
+                    columns: sheet.unknown.join(", "),
+                  })}
                 </p>
               )}
               {!busy && <SeatNote panel={panel} adding={ready.length} />}
               {broken.length > 0 && (
                 <RowList
-                  title="Hatalı satırlar aktarılmaz"
+                  title={t("Hatalı satırlar aktarılmaz")}
                   rows={broken.map((r) => ({
                     line: r.line,
                     name: r.name,
@@ -226,18 +239,21 @@ export function EmployeeImportDialog({
           {finished && (
             <section aria-live="polite" className="flex flex-col gap-3">
               <p className="text-sm">
-                <strong>{finished.created}</strong> kart ve hesap açıldı.
-                {finished.failed.length > 0 && ` ${finished.failed.length} satır aktarılamadı.`}
+                {rich("{total} kart ve hesap açıldı.", {
+                  total: <strong>{finished.created}</strong>,
+                })}
+                {finished.failed.length > 0 &&
+                  t(" {count} satır aktarılamadı.", { count: finished.failed.length })}
               </p>
               {finished.failed.length > 0 && (
-                <RowList title="Aktarılamayan satırlar" rows={finished.failed} />
+                <RowList title={t("Aktarılamayan satırlar")} rows={finished.failed} />
               )}
             </section>
           )}
 
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => (reset(), onClose())} disabled={busy}>
-              {finished ? "Kapat" : "Vazgeç"}
+              {finished ? t("Kapat", undefined, "close") : t("Vazgeç")}
             </Button>
             {sheet && (
               <Button
@@ -245,8 +261,11 @@ export function EmployeeImportDialog({
                 disabled={busy || ready.length === 0 || sheet.missing.length > 0}
               >
                 {progress
-                  ? `Aktarılıyor… ${progress.done} / ${progress.total}`
-                  : `${ready.length} kişiyi aktar`}
+                  ? t("Aktarılıyor… {done} / {total}", {
+                      done: progress.done,
+                      total: progress.total,
+                    })
+                  : t("{count} kişiyi aktar", { count: ready.length })}
               </Button>
             )}
           </div>
@@ -272,7 +291,9 @@ function RowList({
             key={r.line}
             className="grid grid-cols-[4.5rem_minmax(0,10rem)_1fr] gap-3 px-3 py-2 text-sm"
           >
-            <span className="text-foreground-muted tabular-nums">Satır {r.line}</span>
+            <span className="text-foreground-muted tabular-nums">
+              {t("Satır {line}", { line: String(r.line) })}
+            </span>
             <span className="truncate font-medium">{r.name}</span>
             <span className="text-danger">{r.reason}</span>
           </li>

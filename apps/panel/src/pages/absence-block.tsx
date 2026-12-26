@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Block,
   Button,
@@ -18,12 +19,12 @@ import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 
 export const ABSENCE_KINDS = {
-  no_show: "Gelmedi",
-  late: "Geç geldi",
-  left_early: "Erken çıktı",
+  no_show: t("Gelmedi"),
+  late: t("Geç geldi"),
+  left_early: t("Erken çıktı"),
 } as const;
 type Kind = keyof typeof ABSENCE_KINDS;
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long" });
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { day: "numeric", month: "long" });
 const day = (v: string) => dateFmt.format(new Date(`${v}T00:00:00`));
 
 interface Absence {
@@ -83,22 +84,22 @@ export function AbsenceBlock({ from, to }: { from: string; to: string }) {
     if (error)
       return toast.error(
         error.code === "23505"
-          ? "Bu gün için aynı kayıt var"
-          : "Kaydedilemedi. Tarihleri denetleyin.",
+          ? t("Bu gün için aynı kayıt var")
+          : t("Kaydedilemedi. Tarihleri denetleyin."),
       );
-    toast.success("Devamsızlık kaydedildi");
+    toast.success(t("Devamsızlık kaydedildi"));
     setForm((f) => ({ ...f, employee: "", on: "", ends: "" }));
     await load();
   }
 
   async function remove(id: string) {
     const { error } = await supabase.from("absences").delete().eq("id", id);
-    if (error) toast.error("Silinemedi");
+    if (error) toast.error(t("Silinemedi"));
     await load();
   }
 
   return (
-    <Block title="Devamsızlık" icon={CalendarDays} bodyClassName={blockBodyClass}>
+    <Block title={t("Devamsızlık")} icon={CalendarDays} bodyClassName={blockBodyClass}>
       {canEdit && (
         <form
           className="flex flex-wrap items-end gap-3"
@@ -107,14 +108,14 @@ export function AbsenceBlock({ from, to }: { from: string; to: string }) {
             void add();
           }}
         >
-          <Field label="Çalışan" className="min-w-48 flex-1">
+          <Field label={t("Çalışan")} className="min-w-48 flex-1">
             {(control) => (
               <Select
                 value={form.employee}
                 onValueChange={(v) => setForm({ ...form, employee: v })}
               >
                 <SelectTrigger {...control}>
-                  <SelectValue placeholder="Seçin" />
+                  <SelectValue placeholder={t("Seçin")} />
                 </SelectTrigger>
                 <SelectContent>
                   {people.map((p) => (
@@ -126,7 +127,7 @@ export function AbsenceBlock({ from, to }: { from: string; to: string }) {
               </Select>
             )}
           </Field>
-          <Field label="Tür">
+          <Field label={t("Tür")}>
             {(control) => (
               <Select
                 value={form.kind}
@@ -145,7 +146,7 @@ export function AbsenceBlock({ from, to }: { from: string; to: string }) {
               </Select>
             )}
           </Field>
-          <Field label="Tarih">
+          <Field label={t("Tarih")}>
             {(control) => (
               <Input
                 {...control}
@@ -156,7 +157,7 @@ export function AbsenceBlock({ from, to }: { from: string; to: string }) {
             )}
           </Field>
           {form.kind === "no_show" && (
-            <Field label="Bitiş (isteğe bağlı)">
+            <Field label={t("Bitiş (isteğe bağlı)")}>
               {(control) => (
                 <Input
                   {...control}
@@ -169,12 +170,12 @@ export function AbsenceBlock({ from, to }: { from: string; to: string }) {
             </Field>
           )}
           <Button type="submit" disabled={busy || !form.employee || !form.on}>
-            Kaydet
+            {t("Kaydet")}
           </Button>
         </form>
       )}
       {rows.length === 0 ? (
-        <EmptyState title="Bu ay devamsızlık kaydı yok" />
+        <EmptyState title={t("Bu ay devamsızlık kaydı yok")} />
       ) : (
         <ul className="divide-y divide-border">
           {rows.map((r) => (
@@ -184,7 +185,9 @@ export function AbsenceBlock({ from, to }: { from: string; to: string }) {
             >
               <span>
                 <span className="font-medium">
-                  {r.employees ? `${r.employees.first_name} ${r.employees.last_name}` : "Çalışan"}
+                  {r.employees
+                    ? `${r.employees.first_name} ${r.employees.last_name}`
+                    : t("Çalışan")}
                 </span>{" "}
                 <span className="text-foreground-muted">
                   {ABSENCE_KINDS[r.kind]}, {day(r.on_date)}
@@ -193,7 +196,7 @@ export function AbsenceBlock({ from, to }: { from: string; to: string }) {
               </span>
               {canEdit && (
                 <Button size="sm" variant="secondary" onClick={() => void remove(r.id)}>
-                  Sil
+                  {t("Sil")}
                 </Button>
               )}
             </li>

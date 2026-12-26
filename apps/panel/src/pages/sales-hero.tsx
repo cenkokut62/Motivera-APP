@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { Illustration, type AnimatedIcon } from "@motivera/ui";
 import { Megaphone, Users } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
@@ -14,9 +15,9 @@ export const trialDaysLeft = (panel: Pick<PanelState, "trialEndsAt">) =>
 
 /** What the firm has made so far; only what the owner may read counts, a failed count is left out. */
 const MADE: { table: string; label: string; icon: AnimatedIcon }[] = [
-  { table: "flow_runs", label: "talep", icon: MODULE_ICONS.talepler },
-  { table: "announcements", label: "duyuru", icon: Megaphone },
-  { table: "assets", label: "zimmet kalemi", icon: MODULE_ICONS.zimmet },
+  { table: "flow_runs", label: t("talep"), icon: MODULE_ICONS.talepler },
+  { table: "announcements", label: t("duyuru"), icon: Megaphone },
+  { table: "assets", label: t("zimmet kalemi"), icon: MODULE_ICONS.zimmet },
 ];
 
 /** Top of the billing page of a firm without a subscription: what is at stake, in its own numbers. */
@@ -39,7 +40,7 @@ export function SalesHero({ panel, staff }: { panel: PanelState; staff: number }
 
   const days = trialDaysLeft(panel);
   const numbers = [
-    { label: "personel", icon: Users as AnimatedIcon, n: staff },
+    { label: t("personel"), icon: Users as AnimatedIcon, n: staff },
     ...MADE.map((m, i) => ({ ...m, n: made[i] ?? 0 })),
   ].filter((x) => x.n > 0);
   return (
@@ -51,29 +52,38 @@ export function SalesHero({ panel, staff }: { panel: PanelState; staff: number }
         <div className="flex flex-col gap-2.5">
           <p className="text-sm font-medium text-primary">
             {panel.locked
-              ? "Hesabınız kilitli, kayıtlarınız duruyor"
+              ? t("Hesabınız kilitli, kayıtlarınız duruyor")
               : days > 1
-                ? `Denemenizin bitmesine ${days} gün var`
-                : "Denemeniz 24 saat içinde bitiyor"}
+                ? t("Denemenizin bitmesine {count} gün var", { count: days })
+                : t("Denemeniz 24 saat içinde bitiyor")}
           </p>
           <h2
             id="sales-hero"
             className="max-w-xl font-heading text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.025em] text-balance sm:text-[2.25rem]"
           >
             {panel.locked
-              ? "Kaldığınız yerden devam edin"
-              : "Kurduğunuz düzen bir gün bile durmasın"}
+              ? t("Kaldığınız yerden devam edin")
+              : t("Kurduğunuz düzen bir gün bile durmasın")}
           </h2>
           <p className="max-w-xl text-[0.9375rem] leading-relaxed text-foreground-muted">
             {panel.locked
-              ? "Ödeme onaylandığında ekibiniz birkaç dakika içinde yeniden giriş yapar. Hiçbir şeyi baştan kurmazsınız."
-              : `Deneme ${panel.trialEndsAt ? `${dateFmt.format(new Date(panel.trialEndsAt))} günü ` : ""}bitince ekibiniz panele ve mobil uygulamaya giremez. Aboneliği başlattığınızda her şey olduğu gibi sürer.`}
+              ? t(
+                  "Ödeme onaylandığında ekibiniz birkaç dakika içinde yeniden giriş yapar. Hiçbir şeyi baştan kurmazsınız.",
+                )
+              : panel.trialEndsAt
+                ? t(
+                    "Deneme {date} günü bitince ekibiniz panele ve mobil uygulamaya giremez. Aboneliği başlattığınızda her şey olduğu gibi sürer.",
+                    { date: dateFmt.format(new Date(panel.trialEndsAt)) },
+                  )
+                : t(
+                    "Deneme bitince ekibiniz panele ve mobil uygulamaya giremez. Aboneliği başlattığınızda her şey olduğu gibi sürer.",
+                  )}
           </p>
         </div>
         {numbers.length > 0 && (
           <div className="flex flex-col gap-2.5">
             <p className="text-[0.8125rem] text-foreground-muted">
-              {panel.tenantName} şu ana kadar Motivera'da
+              {t("{name} şu ana kadar Motivera'da", { name: panel.tenantName })}
             </p>
             <ul className="flex flex-wrap gap-2">
               {numbers.map(({ label, icon: Icon, n }) => (

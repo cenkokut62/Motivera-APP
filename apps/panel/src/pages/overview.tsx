@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Alert,
   Avatar,
@@ -62,9 +63,9 @@ interface Item {
 }
 
 const CELEBRATION: Record<string, { label: string; icon: AnimatedIcon }> = {
-  birthday: { label: "Doğum günü", icon: Gift },
-  hire: { label: "İşe giriş günü", icon: PartyPopper },
-  anniversary: { label: "İş yıldönümü", icon: PartyPopper },
+  birthday: { label: t("Doğum günü"), icon: Gift },
+  hire: { label: t("İşe giriş günü"), icon: PartyPopper },
+  anniversary: { label: t("İş yıldönümü"), icon: PartyPopper },
 };
 
 /** private.overview returns at most this many names. */
@@ -77,53 +78,75 @@ export function Overview() {
   const { data, failed } = usePolled<Data>(load);
   if (!data)
     return failed ? (
-      <Alert tone="danger">Genel bakış yüklenemedi. Sayfayı yenileyin.</Alert>
+      <Alert tone="danger">{t("Genel bakış yüklenemedi. Sayfayı yenileyin.")}</Alert>
     ) : (
       <OverviewSkeleton />
     );
 
   const { me, firm: f } = data;
   const mine: Item[] = [];
-  if (me?.approvals) mine.push({ to: "onaylar", text: `${me.approvals} onayınız bekliyor` });
-  if (me?.flow_tasks) mine.push({ to: "onaylar", text: `${me.flow_tasks} iş yanıtınızı bekliyor` });
+  if (me?.approvals)
+    mine.push({ to: "onaylar", text: t("{count} onayınız bekliyor", { count: me.approvals }) });
+  if (me?.flow_tasks)
+    mine.push({
+      to: "onaylar",
+      text: t("{count} iş yanıtınızı bekliyor", { count: me.flow_tasks }),
+    });
   if (me?.tasks)
     mine.push({
       to: "surecler",
-      text: `${me.tasks} göreviniz var${me.tasks_overdue ? `, ${me.tasks_overdue} tanesi gecikmiş` : ""}`,
+      text: t("{count} göreviniz var{x}", {
+        count: me.tasks,
+        x: me.tasks_overdue ? t(", {count} tanesi gecikmiş", { count: me.tasks_overdue }) : "",
+      }),
       warn: !!me.tasks_overdue,
     });
   if (me?.documents)
-    mine.push({ to: "evrak", text: `${me.documents} evrakı onaylamanız gerekiyor` });
+    mine.push({
+      to: "evrak",
+      text: t("{count} evrakı onaylamanız gerekiyor", { count: me.documents }),
+    });
   if (me?.assets)
-    mine.push({ to: "zimmet", text: `${me.assets} zimmeti teslim aldığınızı onaylayın` });
+    mine.push({
+      to: "zimmet",
+      text: t("{count} zimmeti teslim aldığınızı onaylayın", { count: me.assets }),
+    });
 
   const firm: Item[] = [];
   if (f.checklists_overdue)
     firm.push({
       to: "surecler",
-      text: `${f.checklists_overdue} süreç görevi gecikmiş`,
+      text: t("{count} süreç görevi gecikmiş", { count: f.checklists_overdue }),
       warn: true,
     });
   if (f.assets_with_leavers)
     firm.push({
       to: "zimmet",
-      text: `Ayrılan kişilerde ${f.assets_with_leavers} zimmet duruyor`,
+      text: t("Ayrılan kişilerde {count} zimmet duruyor", {
+        count: f.assets_with_leavers,
+      }),
       warn: true,
     });
   if (f.documents_expiring)
     firm.push({
       to: "evrak",
-      text: `${f.documents_expiring} evrakın süresi 30 gün içinde doluyor`,
+      text: t("{count} evrakın süresi 30 gün içinde doluyor", { count: f.documents_expiring }),
       warn: true,
     });
   if (f.assets_unconfirmed)
-    firm.push({ to: "zimmet", text: `${f.assets_unconfirmed} zimmet teslim onayı bekliyor` });
+    firm.push({
+      to: "zimmet",
+      text: t("{count} zimmet teslim onayı bekliyor", { count: f.assets_unconfirmed }),
+    });
   if (f.documents_unconfirmed)
-    firm.push({ to: "evrak", text: `${f.documents_unconfirmed} evrak onayı eksik` });
+    firm.push({
+      to: "evrak",
+      text: t("{count} evrak onayı eksik", { count: f.documents_unconfirmed }),
+    });
   if (f.probation_ending)
     firm.push({
       to: "personel",
-      text: `${f.probation_ending} kişinin deneme süresi 30 gün içinde bitiyor`,
+      text: t("{count} kişinin deneme süresi 30 gün içinde bitiyor", { count: f.probation_ending }),
     });
 
   const figures: {
@@ -134,29 +157,33 @@ export function Overview() {
   }[] = [
     {
       to: "personel",
-      label: "Aktif çalışan",
+      label: t("Aktif çalışan"),
       value: f.headcount,
-      note: f.joined ? `Son 30 günde ${f.joined} yeni` : "Son 30 günde yeni giriş yok",
+      note: f.joined
+        ? t("Son 30 günde {count} yeni", { count: f.joined })
+        : t("Son 30 günde yeni giriş yok"),
     },
     {
       to: "talepler",
-      label: "Onay bekleyen talep",
+      label: t("Onay bekleyen talep"),
       value: f.requests_waiting,
-      note: f.requests_waiting ? "Firma genelinde" : "Bekleyen talep yok",
+      note: f.requests_waiting ? t("Firma genelinde") : t("Bekleyen talep yok"),
     },
     {
       to: "surecler",
-      label: "Açık işe giriş/çıkış listesi",
+      label: t("Açık işe giriş/çıkış listesi"),
       value: f.checklists_open,
-      note: f.checklists_overdue ? `${f.checklists_overdue} görev gecikmiş` : "Geciken görev yok",
+      note: f.checklists_overdue
+        ? t("{count} görev gecikmiş", { count: f.checklists_overdue })
+        : t("Geciken görev yok"),
     },
     {
       to: "zimmet",
-      label: "Çalışanlardaki zimmet",
+      label: t("Çalışanlardaki zimmet"),
       value: f.assets_out,
       note: f.assets_unconfirmed
-        ? `${f.assets_unconfirmed} teslim onayı bekliyor`
-        : "Teslim onayları tamam",
+        ? t("{count} teslim onayı bekliyor", { count: f.assets_unconfirmed })
+        : t("Teslim onayları tamam"),
     },
   ];
   const shown = figures.filter((x) => x.value !== undefined);
@@ -166,7 +193,7 @@ export function Overview() {
   return (
     <div className="flex flex-col gap-4">
       {failed && (
-        <Alert tone="danger">Genel bakış yenilenemedi. Aşağıdaki bilgi eski olabilir.</Alert>
+        <Alert tone="danger">{t("Genel bakış yenilenemedi. Aşağıdaki bilgi eski olabilir.")}</Alert>
       )}
       {shown.length > 0 && (
         <Figures>
@@ -188,12 +215,12 @@ export function Overview() {
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[3fr_2fr]">
         <div className="flex min-w-0 flex-col gap-4">
           {me && (
-            <Block title="Sizi bekleyenler" icon={Hourglass}>
+            <Block title={t("Sizi bekleyenler")} icon={Hourglass}>
               {mine.length === 0 ? (
                 <EmptyState
                   illustration="clear"
-                  title="Hepsi tamam"
-                  description="Şu an sizi bekleyen bir iş yok."
+                  title={t("Hepsi tamam")}
+                  description={t("Şu an sizi bekleyen bir iş yok.")}
                 />
               ) : (
                 <Todo rows={mine} slug={slug} />
@@ -201,10 +228,10 @@ export function Overview() {
             </Block>
           )}
           {managesFirm && (
-            <Block title="Firmada dikkat gerekenler" icon={TriangleAlert}>
+            <Block title={t("Firmada dikkat gerekenler")} icon={TriangleAlert}>
               {firm.length === 0 ? (
                 <p className="p-2.5 text-sm text-foreground-muted">
-                  Dikkat gerektiren bir şey yok.
+                  {t("Dikkat gerektiren bir şey yok.")}
                 </p>
               ) : (
                 <Todo rows={firm} slug={slug} />
@@ -213,7 +240,7 @@ export function Overview() {
           )}
         </div>
         {leave && (
-          <Block title="Bugün" icon={CalendarDays}>
+          <Block title={t("Bugün")} icon={CalendarDays}>
             {leave.length + celebrations.length > 0 && (
               <Rows>
                 {celebrations.map((c) => {
@@ -232,7 +259,7 @@ export function Overview() {
                     key={name}
                     lead={<Avatar name={name} id={name} size={40} />}
                     title={name}
-                    detail="İzinde"
+                    detail={t("İzinde")}
                   >
                     <Umbrella className="size-[1.125rem] text-foreground-muted" />
                   </Row>
@@ -241,12 +268,12 @@ export function Overview() {
             )}
             {leave.length === LEAVE_LIMIT && (
               <p className="px-2.5 py-1 text-xs text-foreground-muted">
-                İlk {LEAVE_LIMIT} kişi gösteriliyor.
+                {t("İlk {count} kişi gösteriliyor.", { count: LEAVE_LIMIT })}
               </p>
             )}
             {leave.length === 0 && celebrations.length === 0 && (
               <p className="p-2.5 text-sm text-foreground-muted">
-                Bugün izinde olan veya kutlaması olan kimse yok.
+                {t("Bugün izinde olan veya kutlaması olan kimse yok.")}
               </p>
             )}
           </Block>
@@ -269,12 +296,12 @@ function Todo({ rows, slug }: { rows: Item[]; slug: string }) {
         >
           {r.warn && (
             <Badge tone="warning" dot>
-              Dikkat
+              {t("Dikkat")}
             </Badge>
           )}
           <Button asChild size="sm" variant="secondary">
-            <Link to={`/${slug}/${r.to}`} aria-label={`${r.text}: aç`}>
-              Aç
+            <Link to={`/${slug}/${r.to}`} aria-label={t("{text}: aç", { text: r.text })}>
+              {t("Aç")}
             </Link>
           </Button>
         </Row>

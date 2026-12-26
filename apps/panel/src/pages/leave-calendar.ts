@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 export interface CalendarRow {
   employee_id: string;
   full_name: string;
@@ -44,10 +45,15 @@ export function buildRows(rows: CalendarRow[], year: number, month: number): Per
     for (let d = 1; d <= last; d++) {
       const iso = from.slice(0, 8) + String(d).padStart(2, "0");
       if (iso < r.from_date || iso > r.to_date) continue;
-      const part = r.start_time ? `${r.start_time}–${r.end_time}` : r.half ? "Yarım gün" : "";
+      const part = r.start_time ? `${r.start_time}–${r.end_time}` : r.half ? t("Yarım gün") : "";
       const mark: DayMark = r.pending
-        ? { kind: "pending", title: part ? `Onay bekliyor · ${part}` : "Onay bekliyor" }
-        : { kind: part ? "part" : "approved", title: part || "İzinli" };
+        ? {
+            kind: "pending",
+            title: part
+              ? t("Onay bekliyor · {part}", { part })
+              : t("Onay bekliyor", undefined, "approval"),
+          }
+        : { kind: part ? "part" : "approved", title: part || t("İzinli") };
       const old = p.days[d - 1];
       // Several hourly leaves can share a day: the title lists them all.
       if (old?.kind === "approved") continue;

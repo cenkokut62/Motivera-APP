@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { toast } from "@motivera/ui";
 import {
   type ReactNode,
@@ -73,7 +74,7 @@ export const useChat = () => useContext(ChatContext);
 
 export function conversationName(c: Conversation, me: string): string {
   if (!c.direct) return c.title ?? "";
-  return c.members.find((m) => m.user_id !== me)?.name ?? "Eski kullanıcı";
+  return c.members.find((m) => m.user_id !== me)?.name ?? t("Eski kullanıcı");
 }
 
 /** Conversations, unread count and the one realtime channel of the chat, for every page of the panel. */
@@ -105,7 +106,7 @@ export function ChatProvider({ panel, children }: { panel: PanelState; children:
       toast(conversationName(c, userId), {
         id: `chat-${id}`,
         description: previewText(c.last, c.direct),
-        action: { label: "Aç", onClick: () => navigate(`/${slug}/sohbet/${id}`) },
+        action: { label: t("Aç"), onClick: () => navigate(`/${slug}/sohbet/${id}`) },
       });
     }
     announce.current.clear();

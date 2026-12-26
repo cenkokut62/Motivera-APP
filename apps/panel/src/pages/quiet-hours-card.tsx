@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { Alert, Block, Button, Field, Input, Switch, blockBodyClass, toast } from "@motivera/ui";
 import { BellRing } from "@motivera/ui/icons";
 import { type FormEvent, useEffect, useState } from "react";
@@ -43,7 +44,7 @@ export function QuietHoursCard() {
 
   const wrong =
     hours?.on && (!hours.from || !hours.until || hours.from === hours.until)
-      ? "Başlangıç ve bitiş için iki farklı saat seçin"
+      ? t("Başlangıç ve bitiş için iki farklı saat seçin")
       : undefined;
 
   async function save(next: Hours) {
@@ -58,10 +59,10 @@ export function QuietHoursCard() {
       .select("id");
     setBusy(false);
     if (error || data.length === 0) {
-      toast.error("Sessiz saatler kaydedilemedi", { description: "Tekrar deneyin." });
+      toast.error(t("Sessiz saatler kaydedilemedi"), { description: t("Tekrar deneyin.") });
       return false;
     }
-    toast.success(next.on ? "Sessiz saatler kaydedildi" : "Sessiz saatler kapatıldı");
+    toast.success(next.on ? t("Sessiz saatler kaydedildi") : t("Sessiz saatler kapatıldı"));
     return true;
   }
   async function toggle(on: boolean) {
@@ -76,24 +77,28 @@ export function QuietHoursCard() {
 
   if (failed)
     return (
-      <Alert title="Sessiz saatler yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
+      <Alert title={t("Sessiz saatler yüklenemedi")}>
+        {t("Bağlantınızı kontrol edip sayfayı yenileyin.")}
+      </Alert>
     );
   if (!hours) return null;
   return (
     <Block
-      title="Sessiz saatler"
+      title={t("Sessiz saatler")}
       icon={BellRing}
-      note="Duyuru, kutlama, evrak ve görev gibi telefon bildirimleri bu saatlerde gönderilmez, bitince gider. Onay bekleyen işler hemen gelir."
+      note={t(
+        "Duyuru, kutlama, evrak ve görev gibi telefon bildirimleri bu saatlerde gönderilmez, bitince gider. Onay bekleyen işler hemen gelir.",
+      )}
       bodyClassName={blockBodyClass}
     >
       <form onSubmit={submit} className="flex flex-col gap-4">
         <label className="flex items-center justify-between gap-3 text-sm font-medium">
-          Gece telefon bildirimlerini beklet
+          {t("Gece telefon bildirimlerini beklet")}
           <Switch checked={hours.on} disabled={busy} onCheckedChange={(on) => void toggle(on)} />
         </label>
         {hours.on && (
           <div className="flex flex-wrap items-end gap-3">
-            <Field label="Başlangıç" error={wrong}>
+            <Field label={t("Başlangıç")} error={wrong}>
               {(p) => (
                 <Input
                   {...p}
@@ -104,7 +109,7 @@ export function QuietHoursCard() {
                 />
               )}
             </Field>
-            <Field label="Bitiş">
+            <Field label={t("Bitiş")}>
               {(p) => (
                 <Input
                   {...p}
@@ -116,7 +121,7 @@ export function QuietHoursCard() {
               )}
             </Field>
             <Button type="submit" variant="secondary" disabled={busy || Boolean(wrong)}>
-              Saatleri kaydet
+              {t("Saatleri kaydet")}
             </Button>
           </div>
         )}

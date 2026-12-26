@@ -1,3 +1,4 @@
+import { dateLocale, rich, t } from "@motivera/ui/i18n";
 import { Block, Button, ConfirmDialog, blockBodyClass, toast } from "@motivera/ui";
 import { Trash2 } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
@@ -6,10 +7,10 @@ import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { linkClass } from "../lib/ui";
 
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long" });
 /** Database messages with this code are Turkish and written for the person. */
 const say = (e: { code?: string; message: string }) =>
-  e.code === "P0001" ? e.message : "Tekrar deneyin.";
+  e.code === "P0001" ? e.message : t("Tekrar deneyin.");
 
 /** The person deletes their own sign-in account; seven days to change their mind (doc §13). */
 export function DeleteAccountCard() {
@@ -33,11 +34,13 @@ export function DeleteAccountCard() {
     setBusy(true);
     const { data, error } = await supabase.rpc("request_account_deletion");
     setBusy(false);
-    if (error) return toast.error("Hesap silinemedi", { description: say(error) });
+    if (error) return toast.error(t("Hesap silinemedi"), { description: say(error) });
     setAsking(false);
     setAfter(data as string);
-    toast.success("Talebiniz alındı", {
-      description: `Hesabınız ${dateFmt.format(new Date(data as string))} tarihinde silinecek.`,
+    toast.success(t("Talebiniz alındı"), {
+      description: t("Hesabınız {date} tarihinde silinecek.", {
+        date: dateFmt.format(new Date(data as string)),
+      }),
     });
   }
 
@@ -45,57 +48,61 @@ export function DeleteAccountCard() {
     setBusy(true);
     const { error } = await supabase.rpc("cancel_account_deletion");
     setBusy(false);
-    if (error) return toast.error("Vazgeçilemedi", { description: say(error) });
+    if (error) return toast.error(t("Vazgeçilemedi"), { description: say(error) });
     setAfter(null);
-    toast.success("Hesabınız silinmeyecek");
+    toast.success(t("Hesabınız silinmeyecek"));
   }
 
   if (after === undefined) return null;
   return (
-    <Block title="Hesabımı sil" icon={Trash2} bodyClassName={blockBodyClass}>
+    <Block title={t("Hesabımı sil")} icon={Trash2} bodyClassName={blockBodyClass}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="min-w-0 flex-1 basis-60 text-sm text-foreground-muted">
           {panel.isOwner ? (
             <>
-              Firma sahibi hesabını silemez. Önce{" "}
-              <Link to={`/${panel.slug}/firma`} className={linkClass}>
-                Firma profili
-              </Link>{" "}
-              sayfasından sahipliği devredin.
+              {rich("Firma sahibi hesabını silemez. Önce {link} sayfasından sahipliği devredin.", {
+                link: (
+                  <Link to={`/${panel.slug}/firma`} className={linkClass}>
+                    {t("Firma profili")}
+                  </Link>
+                ),
+              })}
             </>
           ) : after ? (
             <>
-              Hesabınız{" "}
-              <strong className="text-foreground">{dateFmt.format(new Date(after))}</strong>{" "}
-              tarihinde silinecek. O güne kadar vazgeçebilirsiniz.
+              {rich("Hesabınız {date} tarihinde silinecek. O güne kadar vazgeçebilirsiniz.", {
+                date: (
+                  <strong className="text-foreground">{dateFmt.format(new Date(after))}</strong>
+                ),
+              })}
             </>
           ) : (
-            "Panel ve mobil girişiniz kapanır. Personel kartınız ve talepleriniz firmada kalır."
+            t("Panel ve mobil girişiniz kapanır. Personel kartınız ve talepleriniz firmada kalır.")
           )}
         </p>
         {!panel.isOwner &&
           (after ? (
             <Button type="button" variant="secondary" disabled={busy} onClick={cancel}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
           ) : (
             <Button type="button" variant="secondary" onClick={() => setAsking(true)}>
-              Hesabımı sil
+              {t("Hesabımı sil")}
             </Button>
           ))}
       </div>
       <ConfirmDialog
         open={asking}
         onOpenChange={setAsking}
-        title="Hesabınız silinsin mi?"
+        title={t("Hesabınız silinsin mi?")}
         points={[
-          "Hesap 7 gün sonra silinir, o güne kadar vazgeçebilirsiniz.",
-          "Şifreniz, rolleriniz, bildirimleriniz ve profil fotoğrafınız silinir.",
-          "Personel kartınız, talepleriniz ve belgeleriniz firmanızda kalır.",
-          "Birden çok firmada çalışıyorsanız hepsine girişiniz kapanır.",
+          t("Hesap 7 gün sonra silinir, o güne kadar vazgeçebilirsiniz."),
+          t("Şifreniz, rolleriniz, bildirimleriniz ve profil fotoğrafınız silinir."),
+          t("Personel kartınız, talepleriniz ve belgeleriniz firmanızda kalır."),
+          t("Birden çok firmada çalışıyorsanız hepsine girişiniz kapanır."),
         ]}
-        acknowledge="Okudum, anladım"
-        confirmLabel="Hesabımı sil"
+        acknowledge={t("Okudum, anladım")}
+        confirmLabel={t("Hesabımı sil")}
         busy={busy}
         onConfirm={request}
       />

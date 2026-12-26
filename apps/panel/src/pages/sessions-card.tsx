@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Badge,
   Block,
@@ -22,7 +23,7 @@ interface Session {
   is_current: boolean;
 }
 
-const fmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short" });
+const fmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long", timeStyle: "short" });
 
 /** Profilim: where the person's account is signed in, panel and mobile, and signing the others out. */
 export function SessionsCard() {
@@ -48,9 +49,10 @@ export function SessionsCard() {
         ? await supabase.rpc("end_other_sessions")
         : await supabase.rpc("end_session", { p_session_id: ending.id });
     setBusy(false);
-    if (error) return void toast.error("Oturum kapatılamadı", { description: "Tekrar deneyin." });
+    if (error)
+      return void toast.error(t("Oturum kapatılamadı"), { description: t("Tekrar deneyin.") });
     setEnding(null);
-    toast.success(ending === "others" ? "Diğer oturumlar kapatıldı" : "Oturum kapatıldı");
+    toast.success(ending === "others" ? t("Diğer oturumlar kapatıldı") : t("Oturum kapatıldı"));
     void load();
   }
 
@@ -58,14 +60,14 @@ export function SessionsCard() {
   const others = sessions.filter((s) => !s.is_current).length;
   return (
     <Block
-      title="Açık oturumlar"
+      title={t("Açık oturumlar")}
       icon={Monitor}
-      note="Tanımadığınız bir cihaz görürseniz oturumunu kapatın ve şifrenizi değiştirin."
+      note={t("Tanımadığınız bir cihaz görürseniz oturumunu kapatın ve şifrenizi değiştirin.")}
       bodyClassName={blockBodyClass}
       action={
         others > 0 ? (
           <Button size="sm" variant="secondary" onClick={() => setEnding("others")}>
-            Diğerlerini kapat
+            {t("Diğerlerini kapat")}
           </Button>
         ) : undefined
       }
@@ -79,13 +81,13 @@ export function SessionsCard() {
               key={s.id}
               lead={<Icon aria-hidden className="size-5 shrink-0 text-foreground-muted" />}
               title={device.name}
-              detail={`Son kullanım ${fmt.format(new Date(s.last_seen_at))}`}
+              detail={t("Son kullanım {date}", { date: fmt.format(new Date(s.last_seen_at)) })}
             >
               {s.is_current ? (
-                <Badge tone="success">Bu cihaz</Badge>
+                <Badge tone="success">{t("Bu cihaz")}</Badge>
               ) : (
                 <Button size="sm" variant="ghost" onClick={() => setEnding(s)}>
-                  Kapat
+                  {t("Kapat", undefined, "close")}
                 </Button>
               )}
             </Row>
@@ -96,12 +98,14 @@ export function SessionsCard() {
         open={ending !== null}
         onOpenChange={(o) => !busy && !o && setEnding(null)}
         icon={<Monitor />}
-        title={ending === "others" ? "Diğer oturumlar kapatılsın mı?" : "Bu oturum kapatılsın mı?"}
+        title={
+          ending === "others" ? t("Diğer oturumlar kapatılsın mı?") : t("Bu oturum kapatılsın mı?")
+        }
         points={[
-          "O cihazda yeniden şifreyle giriş istenir.",
-          "Açık kalan ekran en geç bir saat içinde kapanır; bildirim gitmesi hemen durur.",
+          t("O cihazda yeniden şifreyle giriş istenir."),
+          t("Açık kalan ekran en geç bir saat içinde kapanır; bildirim gitmesi hemen durur."),
         ]}
-        confirmLabel={ending === "others" ? "Diğerlerini kapat" : "Oturumu kapat"}
+        confirmLabel={ending === "others" ? t("Diğerlerini kapat") : t("Oturumu kapat")}
         busy={busy}
         onConfirm={() => void end()}
       />

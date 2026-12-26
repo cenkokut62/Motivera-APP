@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Alert,
   Block,
@@ -50,21 +51,21 @@ export function MyIban({ panel }: { panel: PanelState }) {
       p_tenant_id: panel.tenantId,
       p_iban: iban,
     });
-    if (e) return setError(e.code === "22023" ? e.message : "Talep gönderilemedi");
-    toast.success("Talebiniz maaş yetkilisine gönderildi");
+    if (e) return setError(e.code === "22023" ? e.message : t("Talep gönderilemedi"));
+    toast.success(t("Talebiniz maaş yetkilisine gönderildi"));
     setOpen(false);
     setTick((t) => t + 1);
   }
 
   async function cancel() {
     const { error: e } = await supabase.rpc("cancel_iban_change", { p_id: request!.id });
-    if (e) return toast.error("Geri çekilemedi");
+    if (e) return toast.error(t("Geri çekilemedi"));
     setTick((t) => t + 1);
   }
 
   return (
     <Block
-      title="Maaş hesabı"
+      title={t("Maaş hesabı")}
       icon={CreditCard}
       bodyClassName={blockBodyClass}
       action={
@@ -77,38 +78,40 @@ export function MyIban({ panel }: { panel: PanelState }) {
             setOpen(true);
           }}
         >
-          Değiştir
+          {t("Değiştir")}
         </Button>
       }
     >
-      <p className="text-sm tabular-nums">{mine.current ?? "IBAN kayıtlı değil."}</p>
+      <p className="text-sm tabular-nums">{mine.current ?? t("IBAN kayıtlı değil.")}</p>
       {request?.status === "pending" && (
         <p className="flex items-center justify-between gap-3 text-sm text-foreground-muted">
-          Sonu {request.iban} olan IBAN onay bekliyor.
+          {t("Sonu {iban} olan IBAN onay bekliyor.", { iban: request.iban ?? "" })}
           <Button variant="ghost" size="sm" onClick={() => void cancel()}>
-            Geri çek
+            {t("Geri çek")}
           </Button>
         </p>
       )}
       {request?.status === "rejected" && (
-        <Alert tone="info">Son talebiniz reddedildi: {request.note}</Alert>
+        <Alert tone="info">
+          {t("Son talebiniz reddedildi: {note}", { note: request.note ?? "" })}
+        </Alert>
       )}
       {open && (
         <Dialog open onOpenChange={(o) => !o && setOpen(false)}>
           <DialogContent
             icon={CreditCard}
-            title="IBAN değişikliği iste"
-            description="Maaş yetkilisi onaylayınca kartınıza yazılır."
-            footer={<Button onClick={() => void send()}>Gönder</Button>}
+            title={t("IBAN değişikliği iste")}
+            description={t("Maaş yetkilisi onaylayınca kartınıza yazılır.")}
+            footer={<Button onClick={() => void send()}>{t("Gönder")}</Button>}
           >
             <form onSubmit={own(send)}>
-              <Field label="Yeni IBAN" error={error}>
+              <Field label={t("Yeni IBAN")} error={error}>
                 {(props) => (
                   <Input
                     {...props}
                     autoComplete="off"
                     maxLength={40}
-                    placeholder="TR.."
+                    placeholder={t("TR..")}
                     value={iban}
                     onChange={(e) => setIban(e.target.value)}
                   />
@@ -155,7 +158,7 @@ export function IbanRequests({
 
   async function reveal(id: string) {
     const { data, error } = await supabase.rpc("reveal_iban_request", { p_id: id });
-    if (error) return toast.error("IBAN açılamadı");
+    if (error) return toast.error(t("IBAN açılamadı"));
     setOpened((o) => ({ ...o, [id]: data as string }));
   }
 
@@ -165,8 +168,10 @@ export function IbanRequests({
       p_approve: approve,
       p_note: approve ? null : note,
     });
-    if (error) return toast.error(error.code === "22023" ? error.message : "Kaydedilemedi");
-    toast.success(approve ? "IBAN güncellendi" : "Talep reddedildi", { description: item.name });
+    if (error) return toast.error(error.code === "22023" ? error.message : t("Kaydedilemedi"));
+    toast.success(approve ? t("IBAN güncellendi") : t("Talep reddedildi"), {
+      description: item.name,
+    });
     setRefusing(undefined);
     waitingChanged();
     setTick((t) => t + 1);
@@ -174,7 +179,7 @@ export function IbanRequests({
 
   if (items.length === 0) return null;
   return (
-    <Block title="IBAN değişikliği talepleri" icon={CreditCard} bodyClassName={blockBodyClass}>
+    <Block title={t("IBAN değişikliği talepleri")} icon={CreditCard} bodyClassName={blockBodyClass}>
       <Rows>
         {items.map((x) => (
           <li key={x.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -185,7 +190,7 @@ export function IbanRequests({
             <span className="flex gap-2">
               {!opened[x.id] && (
                 <Button variant="ghost" size="sm" onClick={() => void reveal(x.id)}>
-                  Göster
+                  {t("Göster")}
                 </Button>
               )}
               <Button
@@ -196,10 +201,10 @@ export function IbanRequests({
                   setRefusing(x);
                 }}
               >
-                Reddet
+                {t("Reddet")}
               </Button>
               <Button size="sm" onClick={() => void decide(x, true)}>
-                Onayla
+                {t("Onayla")}
               </Button>
             </span>
           </li>
@@ -209,11 +214,11 @@ export function IbanRequests({
         <Dialog open onOpenChange={(o) => !o && setRefusing(undefined)}>
           <DialogContent
             icon={CreditCard}
-            title="Talebi reddet"
-            description={`${refusing.name} nedeni görür.`}
-            footer={<Button onClick={() => void decide(refusing, false)}>Reddet</Button>}
+            title={t("Talebi reddet")}
+            description={t("{name} nedeni görür.", { name: refusing.name })}
+            footer={<Button onClick={() => void decide(refusing, false)}>{t("Reddet")}</Button>}
           >
-            <Field label="Neden">
+            <Field label={t("Neden")}>
               {(props) => (
                 <Textarea
                   {...props}

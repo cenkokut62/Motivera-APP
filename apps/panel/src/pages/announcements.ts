@@ -1,3 +1,4 @@
+import { msg } from "@motivera/ui/i18n";
 import { type Audience, AUDIENCES } from "./audience";
 
 export const KINDS = [
@@ -34,10 +35,10 @@ export const asKind = (k: unknown): Kind =>
 export const defaultAck = (k: Kind) => k === "policy" || k === "urgent";
 
 export const STATUS_LABEL: Record<string, string> = {
-  draft: "Taslak",
-  scheduled: "Zamanlandı",
-  published: "Yayında",
-  archived: "Arşivde",
+  draft: msg("Taslak"),
+  scheduled: msg("Zamanlandı"),
+  published: msg("Yayında"),
+  archived: msg("Arşivde"),
 };
 
 /** "12 / 40 okudu" style summary for the manager's list. */

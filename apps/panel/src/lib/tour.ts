@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 /** A short walk through the panel frame. Steps whose element is not on screen (narrow window) are left out. */
 export async function startTour() {
   const [{ driver }] = await Promise.all([
@@ -5,9 +6,13 @@ export async function startTour() {
     import("driver.js/dist/driver.css"),
   ]);
   const steps = [
-    ['nav[aria-label="Ana menü"]', "Menü", "Bütün bölümler burada. Yetkiniz olanları görürsünüz."],
-    ['[data-tour="arama"] > *', "Arama", "Kişi, sayfa ya da kayıt arayın."],
-    ['[aria-label^="Hesap:"]', "Hesabınız", "Profiliniz, güvenlik ayarlarınız ve çıkış."],
+    [
+      `nav[aria-label="${t("Ana menü")}"]`,
+      t("Menü"),
+      t("Bütün bölümler burada. Yetkiniz olanları görürsünüz."),
+    ],
+    ['[data-tour="arama"] > *', t("Arama"), t("Kişi, sayfa ya da kayıt arayın.")],
+    ['[aria-label^="Hesap:"]', t("Hesabınız"), t("Profiliniz, güvenlik ayarlarınız ve çıkış.")],
   ]
     .filter(([selector]) => document.querySelector(selector!)?.getClientRects().length)
     .map(([element, title, description]) => ({ element, popover: { title, description } }));
@@ -15,9 +20,9 @@ export async function startTour() {
     steps,
     showProgress: true,
     animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    nextBtnText: "İleri",
-    prevBtnText: "Geri",
-    doneBtnText: "Bitti",
+    nextBtnText: t("İleri"),
+    prevBtnText: t("Geri"),
+    doneBtnText: t("Bitti"),
     progressText: "{{current}} / {{total}}",
   }).drive();
 }

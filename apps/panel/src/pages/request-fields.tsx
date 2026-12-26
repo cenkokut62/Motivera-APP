@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Field,
   Input,
@@ -51,7 +52,7 @@ export function RequestFields({
       ) : (
         <Field
           key={f.key}
-          label={f.label + (f.required || f.type === "consent" ? "" : " (isteğe bağlı)")}
+          label={f.label + (f.required || f.type === "consent" ? "" : t(" (isteğe bağlı)"))}
         >
           {(p) => {
             const v = values[f.key];
@@ -63,7 +64,7 @@ export function RequestFields({
               return (
                 <Select value={(v as string) ?? ""} onValueChange={(x) => set(f.key, x)}>
                   <SelectTrigger id={p.id}>
-                    <SelectValue placeholder="Seçin" />
+                    <SelectValue placeholder={t("Seçin")} />
                   </SelectTrigger>
                   <SelectContent>
                     {opts.map((o) => (
@@ -92,7 +93,7 @@ export function RequestFields({
                   />
                   {fileNames[f.key] && (
                     <span className="text-[0.8125rem] text-foreground-muted">
-                      Yüklendi: {fileNames[f.key]}
+                      {t("Yüklendi: {file}", { file: fileNames[f.key]! })}
                     </span>
                   )}
                 </>
@@ -105,13 +106,13 @@ export function RequestFields({
                   <Input
                     {...p}
                     type="date"
-                    aria-label={`${f.label}, başlangıç`}
+                    aria-label={t("{label}, başlangıç", { label: f.label })}
                     value={r.from ?? ""}
                     onChange={(e) => set(f.key, { ...r, from: e.target.value })}
                   />
                   <Input
                     type="date"
-                    aria-label={`${f.label}, bitiş`}
+                    aria-label={t("{label}, bitiş", { label: f.label })}
                     value={r.to ?? ""}
                     onChange={(e) => set(f.key, { ...r, to: e.target.value })}
                   />

@@ -1,4 +1,4 @@
-import { turkishOf } from "@motivera/ui/i18n";
+import { turkishOf, t } from "@motivera/ui/i18n";
 import {
   type CardData,
   type Ctx,
@@ -98,7 +98,9 @@ function choose(options: [string, string][], raw: string): string | { error: str
   if (!hits.length) hits = named(options, ([, label]) => label, v);
   if (!hits.length) hits = named(options, ([, label]) => label.split(" · ")[0]!, v);
   if (hits.length === 1) return hits[0]![0];
-  return { error: hits.length ? `"${raw}" birden çok kayda uyuyor` : `"${raw}" listede yok` };
+  return {
+    error: hits.length ? t('"{raw}" birden çok kayda uyuyor', { raw }) : `"${raw}" listede yok`,
+  };
 }
 
 /** A cell as the card form's text for this field, or why it cannot be. */
@@ -107,13 +109,13 @@ function convert(x: Spec, cell: CellValue, ctx: Ctx): string | { error: string }
   if (raw === "") return "";
   switch (x.kind) {
     case "date":
-      return parseDate(cell) ?? { error: "Tarih GG.AA.YYYY biçiminde olmalı" };
+      return parseDate(cell) ?? { error: t("Tarih GG.AA.YYYY biçiminde olmalı") };
     case "number": {
       const n = typeof cell === "number" ? cell : Number(raw.replace(",", "."));
-      return Number.isFinite(n) ? String(n) : { error: "Sayı olmalı" };
+      return Number.isFinite(n) ? String(n) : { error: t("Sayı olmalı") };
     }
     case "phone":
-      return normalizePhone(raw) ?? { error: "Geçerli bir cep telefonu yazın" };
+      return normalizePhone(raw) ?? { error: t("Geçerli bir cep telefonu yazın") };
     // A country also by its code: "TR" or "Türkiye".
     case "country": {
       const options = x.options?.(ctx) ?? [];
@@ -132,7 +134,9 @@ function convert(x: Spec, cell: CellValue, ctx: Ctx): string | { error: string }
       return [...new Set(out)].join(",");
     }
     default:
-      return x.max && raw.length > x.max ? { error: `En çok ${x.max} karakter` } : raw;
+      return x.max && raw.length > x.max
+        ? { error: t("En çok {max} karakter", { max: x.max }) }
+        : raw;
   }
 }
 
@@ -210,14 +214,16 @@ export function parseSheet(
         errors.push(`${h.label}: ${found[h.spec.key]}`);
     const no = form.employee_no.trim();
     if (no && (taken.employeeNos.has(no) || seenNos.has(no)))
-      errors.push(`Sicil no: ${no} zaten kullanılıyor`);
+      errors.push(t("Sicil no: {no} zaten kullanılıyor", { no }));
     if (form.mobile_phone && seenPhones.has(form.mobile_phone))
-      errors.push("Cep telefonu: dosyada başka bir satırda da var");
+      errors.push(t("Cep telefonu: dosyada başka bir satırda da var"));
     seenNos.add(no);
     if (form.mobile_phone) seenPhones.add(form.mobile_phone);
     rows.push({
       line: i + 2,
-      name: [form.first_name, form.last_name].filter(Boolean).join(" ") || `Satır ${i + 2}`,
+      name:
+        [form.first_name, form.last_name].filter(Boolean).join(" ") ||
+        t("Satır {x}", { x: String(i + 2) }),
       form,
       errors,
       payload: cardPayload(form, data.org, visible),

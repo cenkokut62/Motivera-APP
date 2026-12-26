@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import type { PermissionKey } from "@motivera/shared";
 import { Button, SidebarPanel, buttonVariants, cn, toast } from "@motivera/ui";
 import { ArrowRight, Check, ChevronRight } from "@motivera/ui/icons";
@@ -37,64 +38,78 @@ const STEPS: {
 }[] = [
   {
     key: "profile",
-    title: "Firma profilinizi doldurun",
-    body: "Logonuzu yükleyin; unvan, vergi ve iletişim bilgilerinizi girin. Unvan girilince adım tamamlanır.",
+    title: t("Firma profilinizi doldurun"),
+    body: t(
+      "Logonuzu yükleyin; unvan, vergi ve iletişim bilgilerinizi girin. Unvan girilince adım tamamlanır.",
+    ),
     to: "firma",
     permission: "settings.edit",
   },
   {
     key: "organization",
-    title: "Organizasyonu kurun",
-    body: "Şirketlerinizi, departmanları ve pozisyonları ekleyin. Her personel bir pozisyona bağlanır.",
+    title: t("Organizasyonu kurun"),
+    body: t(
+      "Şirketlerinizi, departmanları ve pozisyonları ekleyin. Her personel bir pozisyona bağlanır.",
+    ),
     to: "organizasyon",
     permission: "org.edit",
   },
   {
     key: "hire_date",
-    title: "İşe giriş tarihinizi doğrulayın",
-    body: "Kartınıza kayıt günü yazıldı. Kartınızı açıp doğru tarihi girin ya da doğrulayın.",
+    title: t("İşe giriş tarihinizi doğrulayın"),
+    body: t("Kartınıza kayıt günü yazıldı. Kartınızı açıp doğru tarihi girin ya da doğrulayın."),
     to: "personel",
     permission: "employees.edit",
   },
   {
     key: "calendar",
-    title: "Çalışma takvimini belirleyin",
-    body: "Hafta içi çalışma saatlerini girin; izin günleri ve akış süreleri buna göre hesaplanır.",
+    title: t("Çalışma takvimini belirleyin"),
+    body: t(
+      "Hafta içi çalışma saatlerini girin; izin günleri ve akış süreleri buna göre hesaplanır.",
+    ),
     to: "takvim",
     permission: "calendars.manage",
   },
   {
     key: "roles",
-    title: "Rolleri belirleyin",
-    body: "İnsan Kaynakları, yönetici gibi roller oluşturup kimin neyi göreceğini ve yöneteceğini seçin.",
+    title: t("Rolleri belirleyin"),
+    body: t(
+      "İnsan Kaynakları, yönetici gibi roller oluşturup kimin neyi göreceğini ve yöneteceğini seçin.",
+    ),
     to: "roller",
     permission: "roles.create",
   },
   {
     key: "employees",
-    title: "Personelinizi ekleyin",
-    body: "Tek tek ya da Excel'den toplu ekleyin. Her personel mobil uygulamaya kendi telefonuyla girer.",
+    title: t("Personelinizi ekleyin"),
+    body: t(
+      "Tek tek ya da Excel'den toplu ekleyin. Her personel mobil uygulamaya kendi telefonuyla girer.",
+    ),
     to: "personel",
     permission: "employees.create",
   },
   {
     key: "legal_texts",
-    title: "Aydınlatma metnini yayınlayın",
-    body: "Çalışanlarınız uygulamaya ilk girişte firmanızın KVKK aydınlatma metnini okur ve onaylar.",
+    title: t("Aydınlatma metnini yayınlayın"),
+    body: t(
+      "Çalışanlarınız uygulamaya ilk girişte firmanızın KVKK aydınlatma metnini okur ve onaylar.",
+    ),
     to: "yasal-metinler",
     permission: "settings.edit",
   },
   {
     key: "policies",
-    title: "İlk yönetmeliğinizi yayınlayın",
-    body: "Hazır Avans Yönetmeliği şablonuyla başlayın; değerleri firmanıza göre değiştirip yayınlayın.",
+    title: t("İlk yönetmeliğinizi yayınlayın"),
+    body: t(
+      "Hazır Avans Yönetmeliği şablonuyla başlayın; değerleri firmanıza göre değiştirip yayınlayın.",
+    ),
     to: "yonetmelikler",
     permission: "policies.manage",
   },
   {
     key: "flows",
-    title: "İlk akışınızı yayınlayın",
-    body: "Hazır bir şablonu seçin; talep ve onay yolu o andan itibaren çalışır.",
+    title: t("İlk akışınızı yayınlayın"),
+    body: t("Hazır bir şablonu seçin; talep ve onay yolu o andan itibaren çalışır."),
     to: "akislar",
     permission: "flows.manage",
   },
@@ -136,7 +151,7 @@ export function useSetup(panel: PanelState, path: string): Setup | null {
         p_tenant_id: tenantId,
         p_hidden: hidden,
       });
-      if (error) toast.error("Değiştirilemedi. Tekrar deneyin.");
+      if (error) toast.error(t("Değiştirilemedi. Tekrar deneyin."));
       else await load();
     },
     [tenantId, load],
@@ -206,8 +221,8 @@ export function SetupPanel({ panel, setup }: { panel: PanelState; setup: Setup }
 
   return (
     <SidebarPanel
-      title="Firmanızı kurun"
-      detail={`${steps.length - doneCount} adım kaldı`}
+      title={t("Firmanızı kurun")}
+      detail={t("{count} adım kaldı", { count: steps.length - doneCount })}
       mark={<Ring value={doneCount} max={steps.length} />}
       open={open}
       onOpenChange={(o) => {
@@ -217,13 +232,13 @@ export function SetupPanel({ panel, setup }: { panel: PanelState; setup: Setup }
     >
       <div className="flex flex-col gap-1 border-b border-border px-4 pt-4 pb-3.5">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="font-heading text-base font-semibold">Firmanızı kurun</h2>
+          <h2 className="font-heading text-base font-semibold">{t("Firmanızı kurun")}</h2>
           <span className="text-[0.8125rem] text-foreground-muted tabular-nums">
-            {doneCount}/{steps.length} adım
+            {t("{done}/{total} adım", { done: doneCount, total: steps.length })}
           </span>
         </div>
         <p className="text-[0.8125rem] leading-relaxed text-foreground-muted">
-          Adımlar bitince paneliniz ve ekibinizin mobil uygulaması kullanıma hazır olur.
+          {t("Adımlar bitince paneliniz ve ekibinizin mobil uygulaması kullanıma hazır olur.")}
         </p>
       </div>
       <ol className="flex flex-col p-1.5">
@@ -247,16 +262,16 @@ export function SetupPanel({ panel, setup }: { panel: PanelState; setup: Setup }
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className={cn("text-sm font-medium", s.done && "text-foreground-muted")}>
                   {s.title}
-                  {s.done && <span className="sr-only"> (tamamlandı)</span>}
+                  {s.done && <span className="sr-only"> {t("(tamamlandı)")}</span>}
                 </span>
                 {!s.done && (
                   <span className="text-[0.8125rem] leading-snug text-foreground-muted">
-                    {s.can ? s.body : "Bu adımı yetkili kişi yapar."}
+                    {s.can ? s.body : t("Bu adımı yetkili kişi yapar.")}
                   </span>
                 )}
                 {current && (
                   <span className={cn(buttonVariants({ size: "sm" }), "mt-2 self-start")}>
-                    Başla
+                    {t("Başla")}
                     <ArrowRight />
                   </span>
                 )}
@@ -290,10 +305,10 @@ export function SetupPanel({ panel, setup }: { panel: PanelState; setup: Setup }
       {panel.isOwner && (
         <div className="flex items-center justify-between gap-3 border-t border-border py-2 pr-2 pl-4">
           <span className="text-xs text-foreground-muted">
-            Firma menüsünden yeniden açabilirsiniz.
+            {t("Firma menüsünden yeniden açabilirsiniz.")}
           </span>
           <Button variant="ghost" size="sm" className="shrink-0" disabled={busy} onClick={hide}>
-            Listeyi gizle
+            {t("Listeyi gizle")}
           </Button>
         </div>
       )}

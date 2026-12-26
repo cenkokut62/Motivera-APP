@@ -274,8 +274,9 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Tanıtım sitesi: sosyal medya bağlantıları eksik.
 - Çerez politikası "motivera.app depolama anahtarı yazmaz" diyor; yeni site tema seçimini `localStorage`'da tutuyor, politika yayından önce güncellenir.
 - Yasal metinlerin İngilizce, Almanca, Fransızca ve İspanyolca çevirileri hukukçu ve ana dili kontrolünden geçmedi; bağlayıcı metin Türkçe.
-- Dil seçimi canlıda kapalı (`LANGUAGES_ON`, `apps/panel/src/lib/language.tsx`): yalnızca kabuk, giriş, kayıt, davet, iki adımlı doğrulama ve personel kartı çevrildi. Panel modülleri bitince açılır.
-- Dil, kalan işler: panel araması, bildirim çanı, ana sayfa kutuları ve kurulum listesi; kalan panel modülleri (personel listesi ve Excel içe aktarma dahil); paylaşılan paket etiketleri; sunucu hata, bildirim, push, SMS ve e-posta metinleri; destek, sistem duyurusu, denetim kaydı ve firma profili ortak ekranları.
+- Dil seçimi canlıda kapalı (`LANGUAGES_ON`, `apps/panel/src/lib/language.tsx`): yalnızca kabuk, giriş, kayıt, davet, iki adımlı doğrulama, personel kartı ve günlük ekranlar (ana sayfa, arama, bildirimler, talepler, onaylar, profil, personel listesi ve Excel içe aktarma, izin takvimi) çevrildi. Panel modülleri bitince açılır.
+- Dil, kalan işler: akış düzenleyici, raporlar ve veri dışa aktarma, yönetmelik, avanslar, organizasyon, abonelik, takvimler, duyurular, sohbet, zimmet, kütüphane, firma profili, performans, disiplin, roller, destek ve diğer modül ekranları; paylaşılan paket etiketleri; sunucu hata, bildirim, push, SMS ve e-posta metinleri.
+- Excel içe aktarma penceresi ve talep formu penceresi Almanca ekranda gezilmedi (e2e sahte verisi açmıyor).
 - Dil seçimi açılmadan önce çerez politikasına `motivera.lang` tarayıcı anahtarı eklenir.
 - Personel kartında hâlâ Türkçe: SGK çıkış kodu adları, banka adları, sunucudan gelen kayıt hata mesajları. Çeviri testi yalnızca Türkçe harfsiz metinleri kaçırabiliyor; yeni parti çevrilince Almanca ekranda gezilir.
 - Panel çevirileri (EN/DE/FR/ES) ana dili kontrolünden geçmedi.

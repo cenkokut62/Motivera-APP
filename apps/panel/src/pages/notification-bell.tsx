@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import { Button, Popover, PopoverContent, PopoverTrigger, cn } from "@motivera/ui";
 import { Bell } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
@@ -7,7 +8,7 @@ import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { type Notification, describe } from "./notification-text";
 
-const rel = new Intl.RelativeTimeFormat("tr-TR", { numeric: "auto" });
+const rel = new Intl.RelativeTimeFormat(dateLocale(), { numeric: "auto" });
 function ago(iso: string) {
   const min = Math.round((new Date(iso).getTime() - Date.now()) / 60000);
   if (Math.abs(min) < 60) return rel.format(min, "minute");
@@ -68,7 +69,7 @@ export function NotificationBell() {
         <Button
           variant="secondary"
           size="icon"
-          aria-label={unread ? `Bildirimler, ${unread} okunmamış` : "Bildirimler"}
+          aria-label={unread ? t("Bildirimler, {unread} okunmamış", { unread }) : t("Bildirimler")}
           className="relative rounded-full"
         >
           <Bell />
@@ -81,20 +82,20 @@ export function NotificationBell() {
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[min(24rem,calc(100vw-2rem))] p-0">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
-          <span className="font-heading text-sm font-semibold">Bildirimler</span>
+          <span className="font-heading text-sm font-semibold">{t("Bildirimler")}</span>
           {unread > 0 && (
             <button
               type="button"
               className="text-sm text-primary hover:underline"
               onClick={() => markRead(items.filter((n) => !n.read_at).map((n) => n.id))}
             >
-              Tümünü okundu say
+              {t("Tümünü okundu say")}
             </button>
           )}
         </div>
         {items.length === 0 ? (
           <p className="px-4 py-8 text-center text-sm text-foreground-muted">
-            Henüz bildiriminiz yok.
+            {t("Henüz bildiriminiz yok.")}
           </p>
         ) : (
           <ul className="max-h-96 divide-y divide-border overflow-y-auto">
