@@ -98350,6 +98350,397 @@ function firmApiRoutes(backend, now) {
   return app2;
 }
 
+// src/i18n.ts
+var LANGS = ["en", "de", "fr", "es"];
+var TEXTS = {
+  "Onay\u0131n\u0131z bekleniyor": [
+    "Your approval is needed",
+    "Ihre Genehmigung wird ben\xF6tigt",
+    "Votre validation est attendue",
+    "Se necesita su aprobaci\xF3n"
+  ],
+  "Onay s\xFCreniz dolmak \xFCzere": [
+    "Your approval time is running out",
+    "Ihre Genehmigungsfrist l\xE4uft bald ab",
+    "Votre d\xE9lai de validation expire bient\xF4t",
+    "Su plazo de aprobaci\xF3n est\xE1 por vencer"
+  ],
+  "Onay size devredildi": [
+    "An approval was passed to you",
+    "Eine Genehmigung wurde an Sie \xFCbergeben",
+    "Une validation vous a \xE9t\xE9 transmise",
+    "Se le ha transferido una aprobaci\xF3n"
+  ],
+  "\xF6nceki onaylay\u0131c\u0131 s\xFCresinde karar vermedi": [
+    "the previous approver did not decide in time",
+    "die vorherige Person hat nicht rechtzeitig entschieden",
+    "le pr\xE9c\xE9dent valideur n'a pas d\xE9cid\xE9 \xE0 temps",
+    "la persona anterior no decidi\xF3 a tiempo"
+  ],
+  "Talebiniz onayland\u0131": [
+    "Your request was approved",
+    "Ihr Antrag wurde genehmigt",
+    "Votre demande a \xE9t\xE9 approuv\xE9e",
+    "Su solicitud fue aprobada"
+  ],
+  "Talebiniz reddedildi": [
+    "Your request was rejected",
+    "Ihr Antrag wurde abgelehnt",
+    "Votre demande a \xE9t\xE9 refus\xE9e",
+    "Su solicitud fue rechazada"
+  ],
+  "Talebiniz \u015Fartlara uymuyor": [
+    "Your request does not meet the conditions",
+    "Ihr Antrag erf\xFCllt die Bedingungen nicht",
+    "Votre demande ne remplit pas les conditions",
+    "Su solicitud no cumple las condiciones"
+  ],
+  "istisna isteyebilir ya da vazge\xE7ebilirsiniz": [
+    "you can ask for an exception or withdraw",
+    "Sie k\xF6nnen eine Ausnahme beantragen oder zur\xFCckziehen",
+    "vous pouvez demander une d\xE9rogation ou renoncer",
+    "puede pedir una excepci\xF3n o desistir"
+  ],
+  "\u015Fartlar sa\u011Flanmad\u0131": [
+    "the conditions were not met",
+    "die Bedingungen wurden nicht erf\xFCllt",
+    "les conditions ne sont pas remplies",
+    "no se cumplen las condiciones"
+  ],
+  "Bir taleple ilgili mesaj var": [
+    "There is a message about a request",
+    "Es gibt eine Nachricht zu einem Antrag",
+    "Un message concerne une demande",
+    "Hay un mensaje sobre una solicitud"
+  ],
+  "Talebinizle ilgili mesaj var": [
+    "There is a message about your request",
+    "Es gibt eine Nachricht zu Ihrem Antrag",
+    "Un message concerne votre demande",
+    "Hay un mensaje sobre su solicitud"
+  ],
+  "mesaj\u0131 uygulamada okuyun": [
+    "read the message in the app",
+    "lesen Sie die Nachricht in der App",
+    "lisez le message dans l'application",
+    "lea el mensaje en la aplicaci\xF3n"
+  ],
+  "Yeni mesaj\u0131n\u0131z var": [
+    "You have a new message",
+    "Sie haben eine neue Nachricht",
+    "Vous avez un nouveau message",
+    "Tiene un mensaje nuevo"
+  ],
+  "Mesaj\u0131 uygulamada okuyun": [
+    "Read the message in the app",
+    "Lesen Sie die Nachricht in der App",
+    "Lisez le message dans l'application",
+    "Lea el mensaje en la aplicaci\xF3n"
+  ],
+  "Talebiniz tamamland\u0131": [
+    "Your request is complete",
+    "Ihr Antrag ist abgeschlossen",
+    "Votre demande est termin\xE9e",
+    "Su solicitud se ha completado"
+  ],
+  "Onay\u0131n\u0131z\u0131 bekleyen talep geri \xE7ekildi": [
+    "A request awaiting your approval was withdrawn",
+    "Ein Antrag zu Ihrer Genehmigung wurde zur\xFCckgezogen",
+    "Une demande \xE0 valider a \xE9t\xE9 retir\xE9e",
+    "Se retir\xF3 una solicitud pendiente de su aprobaci\xF3n"
+  ],
+  "Yeni tebrikleriniz var": [
+    "You have new congratulations",
+    "Sie haben neue Gl\xFCckw\xFCnsche",
+    "Vous avez de nouvelles f\xE9licitations",
+    "Tiene nuevas felicitaciones"
+  ],
+  "Uygulamada okuyabilirsiniz": [
+    "You can read them in the app",
+    "Sie k\xF6nnen sie in der App lesen",
+    "Vous pouvez les lire dans l'application",
+    "Puede leerlas en la aplicaci\xF3n"
+  ],
+  "Hesap silme talebi": [
+    "Account deletion request",
+    "Antrag auf Kontol\xF6schung",
+    "Demande de suppression de compte",
+    "Solicitud de eliminaci\xF3n de cuenta"
+  ],
+  "Bir \xE7al\u0131\u015Fan Motivera hesab\u0131n\u0131 siliyor": [
+    "An employee is deleting their Motivera account",
+    "Jemand aus der Belegschaft l\xF6scht sein Motivera-Konto",
+    "Un salari\xE9 supprime son compte Motivera",
+    "Una persona de la plantilla est\xE1 eliminando su cuenta de Motivera"
+  ],
+  "Firma sahipli\u011Fi size devredilmek isteniyor": [
+    "Company ownership is being offered to you",
+    "Ihnen soll die Firmeninhaberschaft \xFCbertragen werden",
+    "On souhaite vous transf\xE9rer la propri\xE9t\xE9 de l'entreprise",
+    "Quieren transferirle la titularidad de la empresa"
+  ],
+  "Web panelinde Firma profili sayfas\u0131ndan yan\u0131tlayabilirsiniz": [
+    "Answer on the Company profile page in the web panel",
+    "Antworten Sie im Webportal auf der Seite Firmenprofil",
+    "R\xE9pondez sur la page Profil de l'entreprise de l'espace web",
+    "Responda en la p\xE1gina Perfil de la empresa del panel web"
+  ],
+  "Sahiplik devri kabul edilmedi": [
+    "The ownership transfer was not accepted",
+    "Die \xDCbertragung der Inhaberschaft wurde nicht angenommen",
+    "Le transfert de propri\xE9t\xE9 n'a pas \xE9t\xE9 accept\xE9",
+    "No se acept\xF3 el traspaso de titularidad"
+  ],
+  "Firman\u0131n sahibi sizsiniz": [
+    "You are still the owner of the company",
+    "Sie bleiben Inhaber der Firma",
+    "Vous restez propri\xE9taire de l'entreprise",
+    "Usted sigue siendo titular de la empresa"
+  ],
+  "Firma sahibi de\u011Fi\u015Fti": [
+    "The company owner changed",
+    "Die Firmeninhaberschaft hat gewechselt",
+    "Le propri\xE9taire de l'entreprise a chang\xE9",
+    "Cambi\xF3 el titular de la empresa"
+  ],
+  "Sahiplik devri tamamland\u0131": [
+    "The ownership transfer is complete",
+    "Die \xDCbertragung ist abgeschlossen",
+    "Le transfert de propri\xE9t\xE9 est termin\xE9",
+    "El traspaso de titularidad se ha completado"
+  ],
+  "Bir ak\u0131\u015F durdu": [
+    "A flow has stopped",
+    "Ein Ablauf wurde angehalten",
+    "Un circuit s'est arr\xEAt\xE9",
+    "Un flujo se ha detenido"
+  ],
+  "kontrol etmeniz gerekiyor": [
+    "you need to check it",
+    "Sie m\xFCssen ihn pr\xFCfen",
+    "vous devez le v\xE9rifier",
+    "debe revisarlo"
+  ],
+  "Yeni duyuru": ["New announcement", "Neue Mitteilung", "Nouvelle annonce", "Nuevo anuncio"],
+  "Evrak\u0131n ge\xE7erlilik s\xFCresini kontrol edin": [
+    "Check the document's validity date",
+    "Pr\xFCfen Sie die G\xFCltigkeit des Dokuments",
+    "V\xE9rifiez la validit\xE9 du document",
+    "Revise la vigencia del documento"
+  ],
+  "Okuman\u0131z gereken evrak (hat\u0131rlatma)": [
+    "A document to read (reminder)",
+    "Ein Dokument zum Lesen (Erinnerung)",
+    "Document \xE0 lire (rappel)",
+    "Documento por leer (recordatorio)"
+  ],
+  "Size yeni g\xF6rev atand\u0131": [
+    "You have been given a new task",
+    "Ihnen wurde eine neue Aufgabe zugewiesen",
+    "Une nouvelle t\xE2che vous a \xE9t\xE9 attribu\xE9e",
+    "Se le ha asignado una tarea nueva"
+  ],
+  "Sizden bir i\u015Flem bekleniyor": [
+    "An action is expected from you",
+    "Von Ihnen wird eine Aktion erwartet",
+    "Une action de votre part est attendue",
+    "Se espera una acci\xF3n por su parte"
+  ],
+  "Ayr\u0131nt\u0131 uygulamada": [
+    "Details in the app",
+    "Details in der App",
+    "D\xE9tails dans l'application",
+    "Detalles en la aplicaci\xF3n"
+  ],
+  "Bir g\xF6rev sizi bekliyor": [
+    "A task is waiting for you",
+    "Eine Aufgabe wartet auf Sie",
+    "Une t\xE2che vous attend",
+    "Una tarea le espera"
+  ],
+  "S\xFCre dolmadan yan\u0131tlay\u0131n": [
+    "Answer before the time runs out",
+    "Antworten Sie vor Fristende",
+    "R\xE9pondez avant l'\xE9ch\xE9ance",
+    "Responda antes de que venza el plazo"
+  ],
+  "Geciken g\xF6revleriniz var": [
+    "You have overdue tasks",
+    "Sie haben \xFCberf\xE4llige Aufgaben",
+    "Vous avez des t\xE2ches en retard",
+    "Tiene tareas atrasadas"
+  ],
+  "Bir s\xFCre\xE7 g\xF6revine yorum yaz\u0131ld\u0131": [
+    "A comment was added to a checklist task",
+    "Eine Aufgabe wurde kommentiert",
+    "Un commentaire a \xE9t\xE9 ajout\xE9 \xE0 une t\xE2che",
+    "Se coment\xF3 una tarea de proceso"
+  ],
+  "Raporunuz haz\u0131r": [
+    "Your report is ready",
+    "Ihr Bericht ist fertig",
+    "Votre rapport est pr\xEAt",
+    "Su informe est\xE1 listo"
+  ],
+  "Panelde Raporlar sayfas\u0131ndan a\xE7abilirsiniz": [
+    "Open it on the Reports page in the panel",
+    "\xD6ffnen Sie ihn im Portal auf der Seite Berichte",
+    "Ouvrez-le sur la page Rapports de l'espace",
+    "\xC1bralo en la p\xE1gina Informes del panel"
+  ],
+  "Destek ekibi panelinize girdi": [
+    "The support team entered your panel",
+    "Das Support-Team hat Ihr Portal ge\xF6ffnet",
+    "L'\xE9quipe d'assistance est entr\xE9e dans votre espace",
+    "El equipo de soporte entr\xF3 en su panel"
+  ],
+  "Ne yap\u0131ld\u0131\u011F\u0131n\u0131 panelde Destek eri\u015Fimi sayfas\u0131ndan g\xF6rebilirsiniz": [
+    "See what was done on the Support access page in the panel",
+    "Was getan wurde, sehen Sie im Portal unter Supportzugriff",
+    "Consultez la page Acc\xE8s de l'assistance de l'espace",
+    "Vea lo que se hizo en la p\xE1gina Acceso de soporte del panel"
+  ],
+  "Okuman\u0131z gereken evrak": [
+    "A document to read",
+    "Ein Dokument zum Lesen",
+    "Document \xE0 lire",
+    "Documento por leer"
+  ],
+  "Y\xF6netmelik yay\u0131nland\u0131": [
+    "A policy was published",
+    "Eine Richtlinie wurde ver\xF6ffentlicht",
+    "Un r\xE8glement a \xE9t\xE9 publi\xE9",
+    "Se public\xF3 un reglamento"
+  ],
+  "Seyahat avans\u0131 kapat\u0131lmay\u0131 bekliyor": [
+    "A travel advance is waiting to be settled",
+    "Ein Reisevorschuss wartet auf Abrechnung",
+    "Une avance de voyage attend d'\xEAtre cl\xF4tur\xE9e",
+    "Un anticipo de viaje espera liquidaci\xF3n"
+  ],
+  "Avans \xF6demesi bekliyor": [
+    "An advance payment is waiting",
+    "Eine Vorschusszahlung steht aus",
+    "Une avance attend d'\xEAtre pay\xE9e",
+    "Hay un anticipo pendiente de pago"
+  ],
+  "Ayr\u0131nt\u0131 panelde": [
+    "Details in the panel",
+    "Details im Portal",
+    "D\xE9tails dans l'espace web",
+    "Detalles en el panel"
+  ],
+  "Performans d\xF6neminde yeni a\u015Fama": [
+    "A new stage in the performance period",
+    "Neue Phase im Beurteilungszeitraum",
+    "Nouvelle \xE9tape de la campagne d'\xE9valuation",
+    "Nueva fase del periodo de evaluaci\xF3n"
+  ],
+  "Yan\u0131t\u0131n\u0131z\u0131 bekleyen bir anket var": [
+    "A survey is waiting for your answer",
+    "Eine Umfrage wartet auf Ihre Antwort",
+    "Une enqu\xEAte attend votre r\xE9ponse",
+    "Una encuesta espera su respuesta"
+  ],
+  "Sertifika s\xFCresini kontrol edin": [
+    "Check the certificate's validity",
+    "Pr\xFCfen Sie die G\xFCltigkeit des Zertifikats",
+    "V\xE9rifiez la validit\xE9 du certificat",
+    "Revise la vigencia del certificado"
+  ],
+  "Seyahat avans\u0131 maa\u015F avans\u0131na d\xF6n\xFC\u015Ft\xFC": [
+    "The travel advance became a salary advance",
+    "Der Reisevorschuss wurde zum Gehaltsvorschuss",
+    "L'avance de voyage est devenue une avance sur salaire",
+    "El anticipo de viaje pas\xF3 a ser anticipo de sueldo"
+  ],
+  "Avans belgesi bekleniyor": [
+    "An advance document is needed",
+    "Ein Beleg zum Vorschuss wird ben\xF6tigt",
+    "Un justificatif d'avance est attendu",
+    "Se espera el documento del anticipo"
+  ],
+  "IBAN de\u011Fi\u015Fikli\u011Fi onay bekliyor": [
+    "An IBAN change is waiting for approval",
+    "Eine IBAN-\xC4nderung wartet auf Genehmigung",
+    "Un changement d'IBAN attend une validation",
+    "Un cambio de IBAN espera aprobaci\xF3n"
+  ],
+  "Panelde Onay kutusundan bakabilirsiniz": [
+    "See it in the Approvals box in the panel",
+    "Sie finden sie im Portal unter Genehmigungen",
+    "Consultez la bo\xEEte Validations de l'espace",
+    "Cons\xFAltelo en la bandeja de aprobaciones del panel"
+  ],
+  "IBAN talebiniz sonu\xE7land\u0131": [
+    "Your IBAN request has been decided",
+    "\xDCber Ihren IBAN-Antrag wurde entschieden",
+    "Votre demande d'IBAN a \xE9t\xE9 trait\xE9e",
+    "Su solicitud de IBAN ya est\xE1 resuelta"
+  ],
+  "Avans\u0131n\u0131z \xF6dendi olarak i\u015Faretlendi": [
+    "Your advance was marked as paid",
+    "Ihr Vorschuss wurde als bezahlt markiert",
+    "Votre avance a \xE9t\xE9 marqu\xE9e comme pay\xE9e",
+    "Su anticipo se marc\xF3 como pagado"
+  ],
+  "Size zimmet verildi": [
+    "An asset was assigned to you",
+    "Ihnen wurde Inventar \xFCbergeben",
+    "Du mat\xE9riel vous a \xE9t\xE9 remis",
+    "Se le ha entregado un equipo"
+  ],
+  "Duyuru hat\u0131rlatmas\u0131": [
+    "Announcement reminder",
+    "Erinnerung an eine Mitteilung",
+    "Rappel d'annonce",
+    "Recordatorio de anuncio"
+  ],
+  "Bug\xFCn kutlama var": [
+    "There is something to celebrate today",
+    "Heute gibt es etwas zu feiern",
+    "Il y a une c\xE9l\xE9bration aujourd'hui",
+    "Hoy hay algo que celebrar"
+  ],
+  "Bug\xFCn do\u011Fum g\xFCn\xFC olan \xE7al\u0131\u015Fma arkada\u015Flar\u0131n\u0131z var": [
+    "Some colleagues have a birthday today",
+    "Heute haben Kolleginnen und Kollegen Geburtstag",
+    "Des coll\xE8gues f\xEAtent leur anniversaire aujourd'hui",
+    "Hoy cumplen a\xF1os algunos compa\xF1eros"
+  ],
+  "Aram\u0131za yeni kat\u0131lan \xE7al\u0131\u015Fma arkada\u015Flar\u0131n\u0131z var": [
+    "New colleagues have joined us",
+    "Neue Kolleginnen und Kollegen sind dabei",
+    "De nouveaux coll\xE8gues nous ont rejoints",
+    "Se han incorporado nuevos compa\xF1eros"
+  ],
+  "Bug\xFCn \xE7al\u0131\u015Fma y\u0131l d\xF6n\xFCm\xFC olan arkada\u015Flar\u0131n\u0131z var": [
+    "Some colleagues have a work anniversary today",
+    "Heute haben Kolleginnen und Kollegen Dienstjubil\xE4um",
+    "Des coll\xE8gues f\xEAtent leur anniversaire d'anciennet\xE9",
+    "Hoy algunos compa\xF1eros celebran su aniversario laboral"
+  ],
+  "Deneme bildirimi": [
+    "Test notification",
+    "Testbenachrichtigung",
+    "Notification de test",
+    "Notificaci\xF3n de prueba"
+  ],
+  "Motivera bildirimleri bu cihazda \xE7al\u0131\u015F\u0131yor": [
+    "Motivera notifications work on this device",
+    "Motivera-Benachrichtigungen funktionieren auf diesem Ger\xE4t",
+    "Les notifications Motivera fonctionnent sur cet appareil",
+    "Las notificaciones de Motivera funcionan en este dispositivo"
+  ],
+  Talep: ["Request", "Antrag", "Demande", "Solicitud"],
+  "Yeni yorum": ["New comment", "Neuer Kommentar", "Nouveau commentaire", "Nuevo comentario"],
+  g\u00F6rev: ["task(s)", "Aufgabe(n)", "t\xE2che(s)", "tarea(s)"]
+};
+function say(lang, text3) {
+  const i = LANGS.indexOf(lang);
+  return i < 0 ? text3 : TEXTS[text3][i];
+}
+
 // src/push.ts
 function createPusher(accessToken, enabled = true) {
   if (!enabled) return null;
@@ -98395,80 +98786,100 @@ async function sendAll(sendPush, messages) {
   return results;
 }
 var TEXT = {
-  approval_requested: (f) => ["Onay\u0131n\u0131z bekleniyor", f],
-  approval_reminder: (f) => ["Onay s\xFCreniz dolmak \xFCzere", f],
-  approval_escalated: (f) => [
-    "Onay size devredildi",
-    `${f}: \xF6nceki onaylay\u0131c\u0131 s\xFCresinde karar vermedi`
+  approval_requested: (f, _d, s) => [s("Onay\u0131n\u0131z bekleniyor"), f],
+  approval_reminder: (f, _d, s) => [s("Onay s\xFCreniz dolmak \xFCzere"), f],
+  approval_escalated: (f, _d, s) => [
+    s("Onay size devredildi"),
+    `${f}: ${s("\xF6nceki onaylay\u0131c\u0131 s\xFCresinde karar vermedi")}`
   ],
-  approval_decided: (f, d2) => [
-    d2.decision === "approved" ? "Talebiniz onayland\u0131" : "Talebiniz reddedildi",
+  approval_decided: (f, d2, s) => [
+    d2.decision === "approved" ? s("Talebiniz onayland\u0131") : s("Talebiniz reddedildi"),
     f
   ],
-  exception_offered: (f) => [
-    "Talebiniz \u015Fartlara uymuyor",
-    `${f}: istisna isteyebilir ya da vazge\xE7ebilirsiniz`
+  exception_offered: (f, _d, s) => [
+    s("Talebiniz \u015Fartlara uymuyor"),
+    `${f}: ${s("istisna isteyebilir ya da vazge\xE7ebilirsiniz")}`
   ],
-  rules_rejected: (f) => ["Talebiniz reddedildi", `${f}: \u015Fartlar sa\u011Flanmad\u0131`],
+  rules_rejected: (f, _d, s) => [s("Talebiniz reddedildi"), `${f}: ${s("\u015Fartlar sa\u011Flanmad\u0131")}`],
   // The firm's own words may hold personal data: they are read in the app, not on the lock screen.
   // No flow name: a flow the person did not start, so nothing about a request.
-  flow_message: (f, d2) => f ? [
-    d2.own === false ? "Bir taleple ilgili mesaj var" : "Talebinizle ilgili mesaj var",
-    `${f}: mesaj\u0131 uygulamada okuyun`
-  ] : ["Yeni mesaj\u0131n\u0131z var", "Mesaj\u0131 uygulamada okuyun"],
-  request_completed: (f) => ["Talebiniz tamamland\u0131", f],
-  request_withdrawn: (f) => ["Onay\u0131n\u0131z\u0131 bekleyen talep geri \xE7ekildi", f],
+  flow_message: (f, d2, s) => f ? [
+    d2.own === false ? s("Bir taleple ilgili mesaj var") : s("Talebinizle ilgili mesaj var"),
+    `${f}: ${s("mesaj\u0131 uygulamada okuyun")}`
+  ] : [s("Yeni mesaj\u0131n\u0131z var"), s("Mesaj\u0131 uygulamada okuyun")],
+  request_completed: (f, _d, s) => [s("Talebiniz tamamland\u0131"), f],
+  request_withdrawn: (f, _d, s) => [s("Onay\u0131n\u0131z\u0131 bekleyen talep geri \xE7ekildi"), f],
   // Who it is stays out of the lock screen.
-  congratulation: () => ["Yeni tebrikleriniz var", "Uygulamada okuyabilirsiniz"],
-  account_deletion: () => ["Hesap silme talebi", "Bir \xE7al\u0131\u015Fan Motivera hesab\u0131n\u0131 siliyor"],
-  owner_offer: () => [
-    "Firma sahipli\u011Fi size devredilmek isteniyor",
-    "Web panelinde Firma profili sayfas\u0131ndan yan\u0131tlayabilirsiniz"
+  congratulation: (_f, _d, s) => [s("Yeni tebrikleriniz var"), s("Uygulamada okuyabilirsiniz")],
+  account_deletion: (_f, _d, s) => [
+    s("Hesap silme talebi"),
+    s("Bir \xE7al\u0131\u015Fan Motivera hesab\u0131n\u0131 siliyor")
   ],
-  owner_declined: () => ["Sahiplik devri kabul edilmedi", "Firman\u0131n sahibi sizsiniz"],
-  owner_changed: () => ["Firma sahibi de\u011Fi\u015Fti", "Sahiplik devri tamamland\u0131"],
-  flow_failed: (f) => ["Bir ak\u0131\u015F durdu", `${f}: kontrol etmeniz gerekiyor`],
-  announcement: (t) => ["Yeni duyuru", t],
-  document_expiring: (t) => ["Evrak\u0131n ge\xE7erlilik s\xFCresini kontrol edin", t],
-  document_reminder: (t) => ["Okuman\u0131z gereken evrak (hat\u0131rlatma)", t],
-  checklist_task: (t) => ["Size yeni g\xF6rev atand\u0131", t],
+  owner_offer: (_f, _d, s) => [
+    s("Firma sahipli\u011Fi size devredilmek isteniyor"),
+    s("Web panelinde Firma profili sayfas\u0131ndan yan\u0131tlayabilirsiniz")
+  ],
+  owner_declined: (_f, _d, s) => [
+    s("Sahiplik devri kabul edilmedi"),
+    s("Firman\u0131n sahibi sizsiniz")
+  ],
+  owner_changed: (_f, _d, s) => [s("Firma sahibi de\u011Fi\u015Fti"), s("Sahiplik devri tamamland\u0131")],
+  flow_failed: (f, _d, s) => [s("Bir ak\u0131\u015F durdu"), `${f}: ${s("kontrol etmeniz gerekiyor")}`],
+  announcement: (t, _d, s) => [s("Yeni duyuru"), t],
+  document_expiring: (t, _d, s) => [s("Evrak\u0131n ge\xE7erlilik s\xFCresini kontrol edin"), t],
+  document_reminder: (t, _d, s) => [s("Okuman\u0131z gereken evrak (hat\u0131rlatma)"), t],
+  checklist_task: (t, _d, s) => [s("Size yeni g\xF6rev atand\u0131"), t],
   // The firm's own title stays out of the lock screen.
-  task_assigned: () => ["Sizden bir i\u015Flem bekleniyor", "Ayr\u0131nt\u0131 uygulamada"],
-  task_reminder: () => ["Bir g\xF6rev sizi bekliyor", "S\xFCre dolmadan yan\u0131tlay\u0131n"],
-  checklist_overdue: (t) => ["Geciken g\xF6revleriniz var", t],
-  checklist_comment: (t) => ["Bir s\xFCre\xE7 g\xF6revine yorum yaz\u0131ld\u0131", t],
+  task_assigned: (_f, _d, s) => [s("Sizden bir i\u015Flem bekleniyor"), s("Ayr\u0131nt\u0131 uygulamada")],
+  task_reminder: (_f, _d, s) => [s("Bir g\xF6rev sizi bekliyor"), s("S\xFCre dolmadan yan\u0131tlay\u0131n")],
+  checklist_overdue: (t, _d, s) => [s("Geciken g\xF6revleriniz var"), t],
+  checklist_comment: (t, _d, s) => [s("Bir s\xFCre\xE7 g\xF6revine yorum yaz\u0131ld\u0131"), t],
   // The name is the person's own text, so it stays out of the push.
-  report_ready: () => ["Raporunuz haz\u0131r", "Panelde Raporlar sayfas\u0131ndan a\xE7abilirsiniz"],
-  support_session: () => [
-    "Destek ekibi panelinize girdi",
-    "Ne yap\u0131ld\u0131\u011F\u0131n\u0131 panelde Destek eri\u015Fimi sayfas\u0131ndan g\xF6rebilirsiniz"
+  report_ready: (_f, _d, s) => [
+    s("Raporunuz haz\u0131r"),
+    s("Panelde Raporlar sayfas\u0131ndan a\xE7abilirsiniz")
   ],
-  document_ack: (t) => ["Okuman\u0131z gereken evrak", t],
-  policy_published: (t) => ["Y\xF6netmelik yay\u0131nland\u0131", t],
-  advance_reminder: () => ["Seyahat avans\u0131 kapat\u0131lmay\u0131 bekliyor", "Ayr\u0131nt\u0131 uygulamada"],
-  advance_payment: () => ["Avans \xF6demesi bekliyor", "Ayr\u0131nt\u0131 panelde"],
-  performance_stage: (t) => ["Performans d\xF6neminde yeni a\u015Fama", t],
-  survey_open: (t) => ["Yan\u0131t\u0131n\u0131z\u0131 bekleyen bir anket var", t],
-  training_expiring: (t) => ["Sertifika s\xFCresini kontrol edin", t],
-  advance_converted: () => ["Seyahat avans\u0131 maa\u015F avans\u0131na d\xF6n\xFC\u015Ft\xFC", "Ayr\u0131nt\u0131 uygulamada"],
-  advance_document: () => ["Avans belgesi bekleniyor", "Ayr\u0131nt\u0131 uygulamada"],
-  iban_requested: () => [
-    "IBAN de\u011Fi\u015Fikli\u011Fi onay bekliyor",
-    "Panelde Onay kutusundan bakabilirsiniz"
+  support_session: (_f, _d, s) => [
+    s("Destek ekibi panelinize girdi"),
+    s("Ne yap\u0131ld\u0131\u011F\u0131n\u0131 panelde Destek eri\u015Fimi sayfas\u0131ndan g\xF6rebilirsiniz")
   ],
-  iban_decided: () => ["IBAN talebiniz sonu\xE7land\u0131", "Ayr\u0131nt\u0131 uygulamada"],
-  advance_paid: () => ["Avans\u0131n\u0131z \xF6dendi olarak i\u015Faretlendi", "Ayr\u0131nt\u0131 uygulamada"],
-  asset_assigned: (t) => ["Size zimmet verildi", t],
-  announcement_reminder: (t) => ["Duyuru hat\u0131rlatmas\u0131", t],
+  document_ack: (t, _d, s) => [s("Okuman\u0131z gereken evrak"), t],
+  policy_published: (t, _d, s) => [s("Y\xF6netmelik yay\u0131nland\u0131"), t],
+  advance_reminder: (_f, _d, s) => [
+    s("Seyahat avans\u0131 kapat\u0131lmay\u0131 bekliyor"),
+    s("Ayr\u0131nt\u0131 uygulamada")
+  ],
+  advance_payment: (_f, _d, s) => [s("Avans \xF6demesi bekliyor"), s("Ayr\u0131nt\u0131 panelde")],
+  performance_stage: (t, _d, s) => [s("Performans d\xF6neminde yeni a\u015Fama"), t],
+  survey_open: (t, _d, s) => [s("Yan\u0131t\u0131n\u0131z\u0131 bekleyen bir anket var"), t],
+  training_expiring: (t, _d, s) => [s("Sertifika s\xFCresini kontrol edin"), t],
+  advance_converted: (_f, _d, s) => [
+    s("Seyahat avans\u0131 maa\u015F avans\u0131na d\xF6n\xFC\u015Ft\xFC"),
+    s("Ayr\u0131nt\u0131 uygulamada")
+  ],
+  advance_document: (_f, _d, s) => [s("Avans belgesi bekleniyor"), s("Ayr\u0131nt\u0131 uygulamada")],
+  iban_requested: (_f, _d, s) => [
+    s("IBAN de\u011Fi\u015Fikli\u011Fi onay bekliyor"),
+    s("Panelde Onay kutusundan bakabilirsiniz")
+  ],
+  iban_decided: (_f, _d, s) => [s("IBAN talebiniz sonu\xE7land\u0131"), s("Ayr\u0131nt\u0131 uygulamada")],
+  advance_paid: (_f, _d, s) => [s("Avans\u0131n\u0131z \xF6dendi olarak i\u015Faretlendi"), s("Ayr\u0131nt\u0131 uygulamada")],
+  asset_assigned: (t, _d, s) => [s("Size zimmet verildi"), t],
+  announcement_reminder: (t, _d, s) => [s("Duyuru hat\u0131rlatmas\u0131"), t],
   // data.title carries the kind (birthday | hire | anniversary); texts hold no names.
-  celebration: (k) => [
-    "Bug\xFCn kutlama var",
-    k === "birthday" ? "Bug\xFCn do\u011Fum g\xFCn\xFC olan \xE7al\u0131\u015Fma arkada\u015Flar\u0131n\u0131z var" : k === "hire" ? "Aram\u0131za yeni kat\u0131lan \xE7al\u0131\u015Fma arkada\u015Flar\u0131n\u0131z var" : "Bug\xFCn \xE7al\u0131\u015Fma y\u0131l d\xF6n\xFCm\xFC olan arkada\u015Flar\u0131n\u0131z var"
+  celebration: (k, _d, s) => [
+    s("Bug\xFCn kutlama var"),
+    k === "birthday" ? s("Bug\xFCn do\u011Fum g\xFCn\xFC olan \xE7al\u0131\u015Fma arkada\u015Flar\u0131n\u0131z var") : k === "hire" ? s("Aram\u0131za yeni kat\u0131lan \xE7al\u0131\u015Fma arkada\u015Flar\u0131n\u0131z var") : s("Bug\xFCn \xE7al\u0131\u015Fma y\u0131l d\xF6n\xFCm\xFC olan arkada\u015Flar\u0131n\u0131z var")
   ],
-  test: () => ["Deneme bildirimi", "Motivera bildirimleri bu cihazda \xE7al\u0131\u015F\u0131yor"]
+  test: (_f, _d, s) => [s("Deneme bildirimi"), s("Motivera bildirimleri bu cihazda \xE7al\u0131\u015F\u0131yor")]
 };
-function pushText(kind, flowName, data) {
-  return TEXT[kind]?.(flowName, data) ?? null;
+function ownWords(title, lang) {
+  if (title === "Yeni yorum" || title === "Talep") return say(lang, title);
+  return title.replace(/^(\d+) görev$/, (_, n) => `${n} ${say(lang, "g\xF6rev")}`);
+}
+function pushText(kind, flowName, data, lang) {
+  const s = (text3) => say(lang, text3);
+  return TEXT[kind]?.(ownWords(flowName, lang), data, s) ?? null;
 }
 
 // src/hooks.ts
@@ -98708,10 +99119,12 @@ async function runHooks(backend, post2 = postWebhook) {
 async function deliverPushes(rows, deps) {
   const messages = [];
   const plan = rows.map((row) => {
-    const text3 = pushText(row.kind, row.flowName ?? "Talep", {
-      decision: row.decision,
-      own: row.own
-    });
+    const text3 = pushText(
+      row.kind,
+      row.flowName ?? "Talep",
+      { decision: row.decision, own: row.own },
+      row.locale
+    );
     if (!text3) return { ok: false, error: "unknown_kind", final: true };
     if (row.tokens.length === 0) return { ok: true };
     if (!deps.sendPush) return { ok: false, error: "push_off", final: false };
@@ -121232,6 +121645,7 @@ function createSupabaseOutboxBackend(url2, secretKey) {
         celebration: r.data?.celebration,
         taskId: r.data?.task_id,
         tenantId: r.data?.tenant_id,
+        locale: r.data?.locale ?? void 0,
         tokens: r.tokens,
         tenantSlug: r.tenant_slug,
         runId: r.run_id,
