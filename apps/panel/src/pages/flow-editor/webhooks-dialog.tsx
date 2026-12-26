@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Alert,
   Button,
@@ -24,18 +25,23 @@ export interface Endpoint {
 }
 
 const ERRORS: Record<string, string> = {
-  blocked_address: "adres dışarıya açık değil",
-  timeout: "10 saniyede yanıt vermedi",
-  unreachable: "adrese ulaşılamadı",
+  blocked_address: t("adres dışarıya açık değil"),
+  timeout: t("10 saniyede yanıt vermedi"),
+  unreachable: t("adrese ulaşılamadı"),
 };
 const when = (v: string) =>
-  new Date(v).toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" });
+  new Date(v).toLocaleString(dateLocale(), { dateStyle: "medium", timeStyle: "short" });
 
 /** What happened the last time something was sent. */
 function state(e: Endpoint) {
   if (e.last_error && e.last_error_at)
-    return `Son deneme başarısız (${when(e.last_error_at)}): ${ERRORS[e.last_error] ?? e.last_error.replace("http_", "yanıt kodu ")}`;
-  return e.last_ok_at ? `Son gönderim ${when(e.last_ok_at)}` : "Henüz gönderim olmadı";
+    return t("Son deneme başarısız ({when}): {reason}", {
+      when: when(e.last_error_at),
+      reason: ERRORS[e.last_error] ?? e.last_error.replace("http_", `${t("yanıt kodu")} `),
+    });
+  return e.last_ok_at
+    ? t("Son gönderim {when}", { when: when(e.last_ok_at) })
+    : t("Henüz gönderim olmadı");
 }
 
 /** The addresses flows may send to. The owner alone opens this. */
@@ -51,7 +57,7 @@ export function WebhooksDialog({ onClose }: { onClose: () => void }) {
 
   const load = useCallback(() => {
     supabase.rpc("webhook_endpoints", { p_tenant_id: panel.tenantId }).then(({ data, error }) => {
-      if (error) setError("Adresler yüklenemedi.");
+      if (error) setError(t("Adresler yüklenemedi."));
       setItems(data as Endpoint[] | null);
     });
   }, [panel.tenantId]);
@@ -67,7 +73,7 @@ export function WebhooksDialog({ onClose }: { onClose: () => void }) {
       p_url: url,
     });
     setBusy(false);
-    if (error) return setError(error.code === "22023" ? error.message : "Adres eklenemedi.");
+    if (error) return setError(error.code === "22023" ? error.message : t("Adres eklenemedi."));
     setSecret((data as { secret: string }).secret);
     setName("");
     setUrl("");
@@ -77,7 +83,7 @@ export function WebhooksDialog({ onClose }: { onClose: () => void }) {
   async function remove(item: Endpoint) {
     const { error } = await supabase.rpc("delete_webhook_endpoint", { p_id: item.id });
     setRemoving(null);
-    if (error) return setError(error.code === "22023" ? error.message : "Adres silinemedi.");
+    if (error) return setError(error.code === "22023" ? error.message : t("Adres silinemedi."));
     load();
   }
 
@@ -86,27 +92,27 @@ export function WebhooksDialog({ onClose }: { onClose: () => void }) {
       <DialogContent
         icon={Send}
         className="sm:max-w-xl"
-        title="Webhook adresleri"
-        description="Akışlar, seçtiğiniz bilgileri yalnızca bu adreslere gönderebilir."
+        title={t("Webhook adresleri")}
+        description={t("Akışlar, seçtiğiniz bilgileri yalnızca bu adreslere gönderebilir.")}
       >
         <div className="flex flex-col gap-4">
           {error && <Alert tone="danger">{error}</Alert>}
           {secret && (
             <div className="flex flex-col gap-2 rounded-card border border-border bg-surface p-3 text-sm">
               <p>
-                İmza anahtarı yalnızca şimdi görünür. Alan sistemde saklayın. İstekler Standard
-                Webhooks biçiminde imzalanır (webhook-id, webhook-timestamp, webhook-signature
-                başlıkları); yazılımcınız bu anahtarla doğrular.
+                {t(
+                  "İmza anahtarı yalnızca şimdi görünür. Alan sistemde saklayın. İstekler Standard Webhooks biçiminde imzalanır (webhook-id, webhook-timestamp, webhook-signature başlıkları); yazılımcınız bu anahtarla doğrular.",
+                )}
               </p>
               <code className="break-all font-mono text-[0.8125rem]">{secret}</code>
               <Button
                 variant="secondary"
                 className="self-start"
                 onClick={() =>
-                  navigator.clipboard.writeText(secret).then(() => toast("Anahtar kopyalandı"))
+                  navigator.clipboard.writeText(secret).then(() => toast(t("Anahtar kopyalandı")))
                 }
               >
-                Kopyala
+                {t("Kopyala")}
               </Button>
             </div>
           )}
@@ -131,33 +137,33 @@ export function WebhooksDialog({ onClose }: { onClose: () => void }) {
             </div>
           ))}
           <form onSubmit={add} className="flex flex-col gap-3 border-t border-border pt-4">
-            <Field label="Adı">
+            <Field label={t("Adı")}>
               {(p) => (
                 <Input
                   {...p}
                   required
                   maxLength={60}
-                  placeholder="Muhasebe programı"
+                  placeholder={t("Muhasebe programı")}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
               )}
             </Field>
-            <Field label="Adres">
+            <Field label={t("Adres")}>
               {(p) => (
                 <Input
                   {...p}
                   required
                   type="url"
                   maxLength={500}
-                  placeholder="https://ornek.com.tr/motivera"
+                  placeholder={t("https://ornek.com.tr/motivera")}
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
                 />
               )}
             </Field>
             <Button type="submit" className="self-start" disabled={busy}>
-              {busy ? "Ekleniyor…" : "Adres ekle"}
+              {busy ? t("Ekleniyor…") : t("Adres ekle")}
             </Button>
           </form>
         </div>
@@ -167,9 +173,9 @@ export function WebhooksDialog({ onClose }: { onClose: () => void }) {
           icon={<Trash2 />}
           open
           onOpenChange={(o) => !o && setRemoving(null)}
-          title="Bu adres silinsin mi?"
-          points={[`${removing.name} adresine artık gönderim yapılmaz.`]}
-          confirmLabel="Sil"
+          title={t("Bu adres silinsin mi?")}
+          points={[t("{name} adresine artık gönderim yapılmaz.", { name: removing.name })]}
+          confirmLabel={t("Sil")}
           onConfirm={() => remove(removing)}
         />
       )}

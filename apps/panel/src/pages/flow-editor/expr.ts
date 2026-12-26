@@ -1,5 +1,6 @@
 // Flow expressions as people read them (doc §8.4). The stored shapes stay the engine's (private.flow_eval);
 // this turns them into editable conditions and Turkish sentences. Nothing here ever shows a code or JSON.
+import { msg, t } from "@motivera/ui/i18n";
 import { type PolicyParameter, formatValue } from "../policy-values";
 
 export type ValueKind = "text" | "number" | "money" | "date" | "choice" | "multi" | "bool";
@@ -117,7 +118,7 @@ export function parseCalc(x: unknown): Calc {
 const FLIP: Partial<Record<CondOp, CondOp>> = {
   in: "notin",
   has: "hasnot",
-  empty: "filled",
+  empty: "filled", // i18n-stored
   yes: "no",
 };
 
@@ -251,7 +252,8 @@ export const isComplete = (c: Condition): boolean =>
 
 const num = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 });
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
-const DATE_PARTS: Record<string, string> = { from: "başlangıç", to: "bitiş" };
+/** Units a value can carry, translated where the number is shown. */
+export const UNIT_WORDS = [msg("gün|unit"), msg("saat|unit")];
 
 export function findValue(ref: string, ctx: ExprContext): FlowValue | undefined {
   const v = ctx.values.find((x) => x.ref === ref);
@@ -259,7 +261,15 @@ export function findValue(ref: string, ctx: ExprContext): FlowValue | undefined 
   const [, base, part] = /^(.+)\.(from|to)$/.exec(ref) ?? [];
   const whole = base && ctx.values.find((x) => x.ref === base);
   return whole
-    ? { ...whole, ref, kind: "date", label: `${whole.label} (${DATE_PARTS[part!]})` }
+    ? {
+        ...whole,
+        ref,
+        kind: "date",
+        label:
+          part === "from"
+            ? t("{field} (başlangıç)", { field: whole.label })
+            : t("{field} (bitiş)", { field: whole.label }),
+      }
     : undefined;
 }
 export const findRule = (code: string, ctx: ExprContext) => ctx.rules.find((r) => r.code === code);
@@ -285,19 +295,25 @@ export function calcValue(c: Calc | null, ctx: ExprContext): FlowValue | undefin
 function sayAtom(a: Atom, ctx: ExprContext, of?: FlowValue, subject = false): string {
   switch (a.kind) {
     case "ref":
-      return findValue(a.ref, ctx)?.label ?? "silinmiş bilgi";
+      return findValue(a.ref, ctx)?.label ?? t("silinmiş bilgi");
     case "param": {
       const r = findRule(a.code, ctx);
-      if (!r) return "yönetmelikteki değer";
-      return subject ? `"${r.label}" kuralı` : `${ruleValue(r, ctx)} (yönetmelik)`;
+      if (!r) return t("yönetmelikteki değer");
+      return subject
+        ? t('"{rule}" kuralı', { rule: r.label })
+        : t("{value} (yönetmelik)", { value: ruleValue(r, ctx) });
     }
     case "today":
-      return "bugün";
+      return t("bugün");
     case "bool":
-      return a.v ? "evet" : "hayır";
+      return a.v ? t("evet", undefined, "op") : t("hayır", undefined, "op");
     case "number": {
       const n = a.v === null ? "…" : num.format(a.v);
-      return of?.kind === "money" ? `${n} TL` : of?.unit ? `${n} ${of.unit}` : n;
+      return of?.kind === "money"
+        ? `${n} TL`
+        : of?.unit
+          ? `${n} ${t(of.unit, { count: a.v ?? 0 }, "unit")}`
+          : n;
     }
     case "text":
       return of?.options?.find(([k]) => k === a.v)?.[1] ?? (sayDate(a.v) || "…");
@@ -315,11 +331,11 @@ export function sayCalc(c: Calc, ctx: ExprContext): string {
   const a = sayAtom(c.a, ctx, undefined, true);
   if (c.kind === "one") return a;
   if (c.kind === "days") {
-    if (c.b.kind === "today") return `${a} üzerinden geçen gün`;
-    if (c.a.kind === "today") return `${sayAtom(c.b, ctx)} için kalan gün`;
-    return `${a} ile ${sayAtom(c.b, ctx)} arasındaki gün`;
+    if (c.b.kind === "today") return t("{field} üzerinden geçen gün", { field: a });
+    if (c.a.kind === "today") return t("{field} için kalan gün", { field: sayAtom(c.b, ctx) });
+    return t("{a} ile {b} arasındaki gün", { a, b: sayAtom(c.b, ctx) });
   }
-  if (c.kind === "ratio") return `${a} / ${sayAtom(c.b, ctx)} oranı (%)`;
+  if (c.kind === "ratio") return t("{a} / {b} oranı (%)", { a, b: sayAtom(c.b, ctx) });
   const wrap = (x: Atom, s: string) => (x.kind === "raw" ? `(${s})` : s);
   // Policy values in a sum read as their value, not their name.
   return `${wrap(c.a, sayAtom(c.a, ctx))} ${SIGN[c.op]} ${wrap(c.b, sayAtom(c.b, ctx))}`;
@@ -330,106 +346,114 @@ export function opsFor(kind: ValueKind): [CondOp, string][] {
   switch (kind) {
     case "bool":
       return [
-        ["yes", "evet"],
-        ["no", "hayır"],
+        ["yes", t("evet", undefined, "op")],
+        ["no", t("hayır", undefined, "op")],
       ];
     case "choice":
       return [
-        ["in", "şunlardan biri"],
-        ["notin", "şunlardan biri değil"],
-        ["eq", "şu"],
-        ["ne", "şundan farklı"],
-        ["filled", "dolu"],
-        ["empty", "boş"],
+        ["in", t("şunlardan biri", undefined, "op")],
+        ["notin", t("şunlardan biri değil", undefined, "op")],
+        ["eq", t("şu", undefined, "op")],
+        ["ne", t("şundan farklı", undefined, "op")],
+        ["filled", t("dolu", undefined, "op")],
+        ["empty", t("boş", undefined, "op")],
       ];
     case "multi":
       return [
-        ["has", "şunu içeriyor"],
-        ["hasnot", "şunu içermiyor"],
-        ["filled", "dolu"],
-        ["empty", "boş"],
+        ["has", t("şunu içeriyor", undefined, "op")],
+        ["hasnot", t("şunu içermiyor", undefined, "op")],
+        ["filled", t("dolu", undefined, "op")],
+        ["empty", t("boş", undefined, "op")],
       ];
     case "date":
       return [
-        ["gte", "şu tarihte ya da sonra"],
-        ["lte", "şu tarihte ya da önce"],
-        ["gt", "şu tarihten sonra"],
-        ["lt", "şu tarihten önce"],
-        ["filled", "dolu"],
-        ["empty", "boş"],
+        ["gte", t("şu tarihte ya da sonra", undefined, "op")],
+        ["lte", t("şu tarihte ya da önce", undefined, "op")],
+        ["gt", t("şu tarihten sonra", undefined, "op")],
+        ["lt", t("şu tarihten önce", undefined, "op")],
+        ["filled", t("dolu", undefined, "op")],
+        ["empty", t("boş", undefined, "op")],
       ];
     case "text":
       return [
-        ["eq", "şu"],
-        ["ne", "şundan farklı"],
-        ["filled", "dolu"],
-        ["empty", "boş"],
+        ["eq", t("şu", undefined, "op")],
+        ["ne", t("şundan farklı", undefined, "op")],
+        ["filled", t("dolu", undefined, "op")],
+        ["empty", t("boş", undefined, "op")],
       ];
     default:
       return [
-        ["gte", "en az"],
-        ["lte", "en çok"],
-        ["gt", "şundan fazla"],
-        ["lt", "şundan az"],
-        ["eq", "eşittir"],
-        ["ne", "eşit değildir"],
+        ["gte", t("en az", undefined, "op")],
+        ["lte", t("en çok", undefined, "op")],
+        ["gt", t("şundan fazla", undefined, "op")],
+        ["lt", t("şundan az", undefined, "op")],
+        ["eq", t("eşittir", undefined, "op")],
+        ["ne", t("eşit değildir", undefined, "op")],
       ];
   }
 }
 /** The name of a comparison, also for one a kind does not normally offer (a time list that says "önce"). */
 export function opName(kind: ValueKind, op: CondOp): string {
   const own = opsFor(kind).find(([k]) => k === op)?.[1];
-  const early: Partial<Record<CondOp, string>> = { lt: "şundan önce", gt: "şundan sonra" };
+  const early: Partial<Record<CondOp, string>> = {
+    lt: t("şundan önce", undefined, "op"),
+    gt: t("şundan sonra", undefined, "op"),
+  };
   return (
     own ??
     (kind === "choice" || kind === "text" ? early[op] : undefined) ??
     opsFor("number").find(([k]) => k === op)?.[1] ??
     opsFor("choice").find(([k]) => k === op)?.[1] ??
-    (op === "yes" ? "evet" : "hayır")
+    (op === "yes" ? t("evet", undefined, "op") : t("hayır", undefined, "op"))
   );
 }
 
 function sayCompare(kind: ValueKind, op: CondOp, a: string, b: string): string {
-  if (op === "in") return `${a} şunlardan biri: ${b}`;
-  if (op === "notin") return `${a} şunların dışında: ${b}`;
+  const v = { a, b };
+  if (op === "in") return t("{a} şunlardan biri: {b}", v);
+  if (op === "notin") return t("{a} şunların dışında: {b}", v);
   if (op === "eq") return `${a}: ${b}`;
-  if (op === "has") return `${a} içinde ${b} var`;
-  if (op === "hasnot") return `${a} içinde ${b} yok`;
-  if (op === "ne") return `${a} şundan farklı: ${b}`;
+  if (op === "has") return t("{a} içinde {b} var", v);
+  if (op === "hasnot") return t("{a} içinde {b} yok", v);
+  if (op === "ne") return t("{a} şundan farklı: {b}", v);
   const number = kind === "number" || kind === "money";
   switch (op) {
     case "gte":
-      return number ? `${a} en az ${b}` : `${a} ${b} ya da sonrası`;
+      return number ? t("{a} en az {b}", v) : t("{a} {b} ya da sonrası", v);
     case "lte":
-      return number ? `${a} en çok ${b}` : `${a} ${b} ya da öncesi`;
+      return number ? t("{a} en çok {b}", v) : t("{a} {b} ya da öncesi", v);
     case "gt":
-      return number ? `${a} ${b} değerinden fazla` : `${a}, ${b} sonrasında`;
+      return number ? t("{a} {b} değerinden fazla", v) : t("{a}, {b} sonrasında", v);
     default:
-      return number ? `${a} ${b} değerinden az` : `${a}, ${b} öncesinde`;
+      return number ? t("{a} {b} değerinden az", v) : t("{a}, {b} öncesinde", v);
   }
 }
 
 function sayCond(c: Cond, ctx: ExprContext): string {
-  if (!c.a) return "henüz seçilmedi";
+  if (!c.a) return t("henüz seçilmedi");
   const kind = calcKind(c.a, ctx);
   const a = sayCalc(c.a, ctx);
   if (c.op === "yes" || c.op === "no") return `${a}: ${opName("bool", c.op)}`;
-  if (c.op === "empty" || c.op === "filled") return `${a} ${opName("choice", c.op)}`;
+  if (c.op === "empty") return t("{a} boş", { a });
+  if (c.op === "filled") return t("{a} dolu", { a });
   const of: FlowValue | undefined =
     calcValue(c.a, ctx) ??
     (c.a.kind === "days"
-      ? { ref: "", label: "", kind: "number", unit: "gün", group: "" }
+      ? { ref: "", label: "", kind: "number", unit: "gün", group: "" } // i18n-stored
       : undefined);
   const b = c.b ? sayAtom(c.b, ctx, of) : "…";
   // Yes/no compared with a literal, whichever way it was written.
   if (c.b?.kind === "bool" && (c.op === "eq" || c.op === "ne"))
-    return `${a}: ${c.b.v === (c.op === "eq") ? "evet" : "hayır"}`;
+    return `${a}: ${opName("bool", c.b.v === (c.op === "eq") ? "yes" : "no")}`;
   return sayCompare(kind, c.op, a, b);
 }
 
 export function sayCondition(c: Condition, ctx: ExprContext): string {
-  const body = c.items.map((x) => sayCond(x, ctx)).join(c.join === "and" ? " ve " : " ya da ");
-  return c.only ? `Yalnızca şu durumda (${sayCond(c.only, ctx)}): ${body}` : body;
+  const join = c.join === "and" ? t("ve", undefined, "join") : t("ya da", undefined, "join");
+  const body = c.items.map((x) => sayCond(x, ctx)).join(` ${join} `);
+  return c.only
+    ? t("Yalnızca şu durumda ({case}): {body}", { case: sayCond(c.only, ctx), body })
+    : body;
 }
 
 /** Any expression the engine accepts, as a Turkish sentence. */
@@ -443,18 +467,18 @@ export function describe(x: unknown, ctx: ExprContext): string {
   const args = o.args.map((a) => describe(a, ctx));
   switch (o.op) {
     case "and":
-      return args.map((a) => `(${a})`).join(" ve ");
+      return args.map((a) => `(${a})`).join(` ${t("ve", undefined, "join")} `);
     case "or":
-      return args.map((a) => `(${a})`).join(" ya da ");
+      return args.map((a) => `(${a})`).join(` ${t("ya da", undefined, "join")} `);
     case "not":
-      return `şu geçerli değil: ${args[0]}`;
+      return t("şu geçerli değil: {a}", { a: args[0]! });
     case "coalesce":
-      return `${args[0]} (boşsa ${args.slice(1).join(", ")})`;
+      return t("{a} (boşsa {b})", { a: args[0]!, b: args.slice(1).join(", ") });
     case "round":
-      return `${args[0]} (yuvarlanmış)`;
+      return t("{a} (yuvarlanmış)", { a: args[0]! });
     case "today":
     case "now":
-      return "bugün";
+      return t("bugün");
     default:
       return args.join(", ");
   }

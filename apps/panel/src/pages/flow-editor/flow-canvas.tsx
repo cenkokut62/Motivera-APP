@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import "@xyflow/react/dist/base.css";
 import { Button, IconTile, cn } from "@motivera/ui";
 import { Minus, Plus } from "@motivera/ui/icons";
@@ -73,14 +74,14 @@ function Card({ data, selected }: NodeProps<CardNode>) {
         <IconTile icon={stepIcon(node)} tone={tone} />
         <div className="flex min-w-0 flex-1 flex-col">
           {data.start && (
-            <span className="text-xs text-foreground-muted">Talep buradan başlar</span>
+            <span className="text-xs text-foreground-muted">{t("Talep buradan başlar")}</span>
           )}
           <span className="leading-snug font-medium">{data.title}</span>
           <span className="line-clamp-2 text-[0.8125rem] text-foreground-muted">
             {data.summary}
           </span>
-          {data.lost && <span className="text-xs text-warning">Bu adıma giden yol yok</span>}
-          {data.broken && <span className="text-xs text-danger">Eksik var</span>}
+          {data.lost && <span className="text-xs text-warning">{t("Bu adıma giden yol yok")}</span>}
+          {data.broken && <span className="text-xs text-danger">{t("Eksik var")}</span>}
         </div>
       </div>
       {data.exits.length === 1 && (
@@ -102,7 +103,7 @@ function Card({ data, selected }: NodeProps<CardNode>) {
             >
               <span className="flex flex-col">
                 <span className="line-clamp-4">{p.detail ?? p.label}</span>
-                {p.ends && <span className="text-danger">Talep reddedilir</span>}
+                {p.ends && <span className="text-danger">{t("Talep reddedilir")}</span>}
               </span>
               <Handle
                 id={p.id}
@@ -221,7 +222,7 @@ function Inner({
     const grew = count > last.current;
     last.current = count;
     if (!grew || !selected) return;
-    const t = setTimeout(
+    const timer = setTimeout(
       () =>
         void rf.fitView({
           nodes: [{ id: selected }],
@@ -231,7 +232,7 @@ function Inner({
         }),
       60,
     );
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   });
 
   const connect = (c: Connection) => {
@@ -239,9 +240,9 @@ function Inner({
       onDef(setLink(def, c.source, c.sourceHandle, c.target));
   };
   const tools = [
-    { label: "Yakınlaştır", icon: <Plus />, run: () => void rf.zoomIn() },
-    { label: "Uzaklaştır", icon: <Minus />, run: () => void rf.zoomOut() },
-    { label: "Tümünü göster", icon: <Maximize />, run: fit },
+    { label: t("Yakınlaştır"), icon: <Plus />, run: () => void rf.zoomIn() },
+    { label: t("Uzaklaştır"), icon: <Minus />, run: () => void rf.zoomOut() },
+    { label: t("Tümünü göster"), icon: <Maximize />, run: fit },
   ];
   return (
     <ReactFlow
@@ -269,7 +270,7 @@ function Inner({
         for (const e of list) if (e.sourceHandle) d = setLink(d, e.source, e.sourceHandle, null);
         onDef(d);
       }}
-      deleteKeyCode={canEdit ? ["Backspace", "Delete"] : null}
+      deleteKeyCode={canEdit ? ["Backspace", "Delete"] : null} // i18n-stored
       nodesDraggable={canEdit}
       nodesConnectable={canEdit}
       // The wheel moves along the flow; ctrl or pinch zooms.
@@ -303,7 +304,7 @@ function Inner({
             }}
           >
             <LayoutGrid />
-            Düzenle
+            {t("Düzenle")}
           </Button>
         )}
       </Panel>

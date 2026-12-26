@@ -1,3 +1,4 @@
+import { inTurkish, t } from "@motivera/ui/i18n";
 import {
   type AnimatedIcon,
   Button,
@@ -49,7 +50,7 @@ import {
   sayCondition,
 } from "./expr";
 import type { FlowDef } from "./flow-model";
-import { type Lookups, facts, pickable } from "./flow-values";
+import { type Lookups, facts, namesOf, pickable } from "./flow-values";
 import type { FormDef } from "./form-model";
 
 export interface StepContext {
@@ -85,11 +86,12 @@ function Unreadable({
     <div className="flex flex-col items-start gap-3 rounded-card border border-border p-4 text-sm">
       <p>{describe(value, ctx)}</p>
       <p className="text-foreground-muted">
-        Bu şart birkaç şartın iç içe kullanımıyla kurulmuş. Olduğu gibi çalışır; değiştirmek için
-        yeniden kurmanız gerekir.
+        {t(
+          "Bu şart birkaç şartın iç içe kullanımıyla kurulmuş. Olduğu gibi çalışır; değiştirmek için yeniden kurmanız gerekir.",
+        )}
       </p>
       <Button type="button" variant="secondary" size="sm" onClick={onReset}>
-        Yeniden kur
+        {t("Yeniden kur")}
       </Button>
     </div>
   );
@@ -124,10 +126,10 @@ export function ConditionDialog({
         footer={
           <>
             <Button variant="secondary" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button disabled={!ready} onClick={() => ready && onSave(build(cond))}>
-              Tamam
+              {t("Tamam")}
             </Button>
           </>
         }
@@ -184,9 +186,9 @@ function presetsFor(step: StepContext, env: EditorContext): Preset[] {
   out.push(
     contract !== null && {
       icon: FileText,
-      title: "Sözleşme türü",
-      text: "Yalnızca seçtiğiniz sözleşme türleri isteyebilir",
-      label: "Sözleşme türü uygun",
+      title: t("Sözleşme türü"),
+      text: t("Yalnızca seçtiğiniz sözleşme türleri isteyebilir"),
+      label: "Sözleşme türü uygun", // i18n-stored
       cond: when({
         a: one(contract),
         op: "in",
@@ -198,9 +200,9 @@ function presetsFor(step: StepContext, env: EditorContext): Preset[] {
   out.push(
     hired !== null && {
       icon: CalendarClock,
-      title: "En az çalışma süresi",
-      text: "İşe girişten bu yana belirli bir gün geçmiş olsun",
-      label: "En az çalışma süresi dolmuş",
+      title: t("En az çalışma süresi"),
+      text: t("İşe girişten bu yana belirli bir gün geçmiş olsun"),
+      label: "En az çalışma süresi dolmuş", // i18n-stored
       cond: when({ a: { kind: "days", a: ref(hired), b: { kind: "today" } }, op: "gte", b: n(90) }),
     },
   );
@@ -208,9 +210,9 @@ function presetsFor(step: StepContext, env: EditorContext): Preset[] {
   out.push(
     trial !== null && {
       icon: Hourglass,
-      title: "Deneme süresi",
-      text: "Deneme süresi bitmiş olsun",
-      label: "Deneme süresi bitmiş",
+      title: t("Deneme süresi"),
+      text: t("Deneme süresi bitmiş olsun"),
+      label: "Deneme süresi bitmiş", // i18n-stored
       cond: {
         only: null,
         join: "or",
@@ -225,9 +227,9 @@ function presetsFor(step: StepContext, env: EditorContext): Preset[] {
   out.push(
     discipline !== null && {
       icon: Gavel,
-      title: "Disiplin kaydı",
-      text: "Son 12 ayda disiplin cezası olmasın",
-      label: "Disiplin kaydı yok",
+      title: t("Disiplin kaydı"),
+      text: t("Son 12 ayda disiplin cezası olmasın"),
+      label: "Disiplin kaydı yok", // i18n-stored
       cond: when({ a: one(discipline), op: "eq", b: n(0) }),
     },
   );
@@ -235,9 +237,9 @@ function presetsFor(step: StepContext, env: EditorContext): Preset[] {
   out.push(
     yearly !== null && {
       icon: ClipboardList,
-      title: "Yıllık talep sınırı",
-      text: "Bir yılda en çok kaç kez istenebilir",
-      label: "Yıllık talep sınırı aşılmamış",
+      title: t("Yıllık talep sınırı"),
+      text: t("Bir yılda en çok kaç kez istenebilir"),
+      label: "Yıllık talep sınırı aşılmamış", // i18n-stored
       cond: when({ a: one(yearly), op: "lt", b: n(3) }),
     },
   );
@@ -245,9 +247,9 @@ function presetsFor(step: StepContext, env: EditorContext): Preset[] {
   out.push(
     recent !== null && {
       icon: CalendarCheck,
-      title: "Talepler arası süre",
-      text: "Önceki onaylı talebin üzerinden süre geçsin",
-      label: "Önceki talepten yeterli süre geçmiş",
+      title: t("Talepler arası süre"),
+      text: t("Önceki onaylı talebin üzerinden süre geçsin"),
+      label: "Önceki talepten yeterli süre geçmiş", // i18n-stored
       cond: when({ a: one(recent), op: "eq", b: n(0) }),
     },
   );
@@ -255,17 +257,17 @@ function presetsFor(step: StepContext, env: EditorContext): Preset[] {
   out.push(
     money && {
       icon: Wallet,
-      title: "Tutar sınırı",
-      text: `${money.label} belirli bir tutarı aşmasın`,
-      label: "Tutar sınırı aşılmamış",
+      title: t("Tutar sınırı"),
+      text: t("{field} belirli bir tutarı aşmasın", { field: money.label }),
+      label: "Tutar sınırı aşılmamış", // i18n-stored
       cond: when({ a: one(money.ref), op: "lte", b: n(null) }),
     },
     money &&
       net !== null && {
         icon: ChartColumn,
-        title: "Maaşa oran",
-        text: "Tutar, net maaşın belirli bir yüzdesini aşmasın",
-        label: "Net maaşa oranı sınırı aşmıyor",
+        title: t("Maaşa oran"),
+        text: t("Tutar, net maaşın belirli bir yüzdesini aşmasın"),
+        label: "Net maaşa oranı sınırı aşmıyor", // i18n-stored
         cond: when({
           a: { kind: "ratio", a: ref(money.ref), b: ref(net), digits: 1 },
           op: "lte",
@@ -280,9 +282,9 @@ function presetsFor(step: StepContext, env: EditorContext): Preset[] {
     out.push(
       {
         icon: Umbrella,
-        title: "Kalan izin",
-        text: "İstenen gün, kalan izinden çok olmasın",
-        label: "Kalan izin yeterli",
+        title: t("Kalan izin"),
+        text: t("İstenen gün, kalan izinden çok olmasın"),
+        label: "Kalan izin yeterli", // i18n-stored
         cond: when({
           a: { kind: "math", op: "sub", a: ref(left), b: ref(waiting) },
           op: "gte",
@@ -291,9 +293,9 @@ function presetsFor(step: StepContext, env: EditorContext): Preset[] {
       },
       {
         icon: CalendarDays,
-        title: "Tarih çakışması",
-        text: "Aynı tarihlerde başka talep olmasın",
-        label: "Aynı tarihlerde başka talep yok",
+        title: t("Tarih çakışması"),
+        text: t("Aynı tarihlerde başka talep olmasın"),
+        label: "Aynı tarihlerde başka talep yok", // i18n-stored
         cond: when({ a: one(clash), op: "eq", b: n(0) }),
       },
     );
@@ -301,9 +303,9 @@ function presetsFor(step: StepContext, env: EditorContext): Preset[] {
   out.push(
     team !== null && {
       icon: Building2,
-      title: "Departman",
-      text: "Yalnızca seçtiğiniz departmanlar isteyebilir",
-      label: "Departman uygun",
+      title: t("Departman"),
+      text: t("Yalnızca seçtiğiniz departmanlar isteyebilir"),
+      label: "Departman uygun", // i18n-stored
       cond: when({ a: one(team), op: "in", b: { kind: "list", v: [] } }),
     },
   );
@@ -332,12 +334,19 @@ export function CheckDialog({
   const [exception, setException] = useState(value ? value.exception === true : canExempt);
   const [picking, setPicking] = useState(!value);
   const ready = cond !== null && isComplete(cond);
-  const auto = cond && isComplete(cond) ? sayCondition(cond, env.ctx).slice(0, 200) : "";
+  // Saved and read by employees, so it is worded in Turkish whatever language the editor is in.
+  const auto =
+    cond && isComplete(cond)
+      ? inTurkish(() => {
+          const names = namesOf(step.def, step.names.rules, step.lookups);
+          return sayCondition(cond, envOf({ ...step, names }).ctx).slice(0, 200);
+        })
+      : "";
 
   function save() {
     // A rule that cannot be taken apart keeps its shape when only its name changes.
     const ok = cond ? build(cond) : value!.ok;
-    onSave({ label: label.trim() || auto || "Şart", ok, ...(exception ? { exception } : {}) });
+    onSave({ label: label.trim() || auto || "Şart", ok, ...(exception ? { exception } : {}) }); // i18n-stored
   }
   const presets = picking ? presetsFor(step, env) : [];
   return (
@@ -345,20 +354,20 @@ export function CheckDialog({
       <DialogContent
         icon={ShieldCheck}
         className="sm:max-w-2xl"
-        title={value ? "Şartı düzenle" : picking ? "Hangi şart aransın?" : "Şartı ayarla"}
+        title={value ? t("Şartı düzenle") : picking ? t("Hangi şart aransın?") : t("Şartı ayarla")}
         description={
           picking
-            ? "Hazır bir şart seçip değerini değiştirin ya da kendiniz kurun."
-            : "Talep, bu şart sağlanıyorsa devam eder."
+            ? t("Hazır bir şart seçip değerini değiştirin ya da kendiniz kurun.")
+            : t("Talep, bu şart sağlanıyorsa devam eder.")
         }
         footer={
           <>
             <Button variant="secondary" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             {!picking && (
               <Button disabled={cond !== null && !ready} onClick={save}>
-                {value ? "Tamam" : "Şartı ekle"}
+                {value ? t("Tamam") : t("Şartı ekle")}
               </Button>
             )}
           </>
@@ -370,8 +379,8 @@ export function CheckDialog({
               ...presets,
               {
                 icon: Pencil,
-                title: "Kendim kurayım",
-                text: "Formdan ya da personel kartından bir bilgi seçin",
+                title: t("Kendim kurayım"),
+                text: t("Formdan ya da personel kartından bir bilgi seçin"),
                 label: "",
                 cond: BLANK,
               },
@@ -403,8 +412,10 @@ export function CheckDialog({
               <Unreadable value={value?.ok} ctx={env.ctx} onReset={() => setCond(BLANK)} />
             )}
             <Field
-              label="Çalışanın göreceği ad"
-              hint="Şart sağlanmazsa çalışan bu cümleyi görür. Boş bırakırsanız yukarıdaki cümle kullanılır."
+              label={t("Çalışanın göreceği ad")}
+              hint={t(
+                "Şart sağlanmazsa çalışan bu cümleyi görür. Boş bırakırsanız yukarıdaki cümle kullanılır.",
+              )}
             >
               {(p) => (
                 <Input
@@ -420,9 +431,9 @@ export function CheckDialog({
               <label className="flex items-start gap-2.5 text-sm">
                 <Switch className="mt-0.5" checked={exception} onCheckedChange={setException} />
                 <span className="flex flex-col">
-                  Bu şart için istisna istenebilsin
+                  {t("Bu şart için istisna istenebilsin")}
                   <span className="text-[0.8125rem] text-foreground-muted">
-                    Çalışan gerekçesini yazar, talep istisna yolundan onaya gider.
+                    {t("Çalışan gerekçesini yazar, talep istisna yolundan onaya gider.")}
                   </span>
                 </span>
               </label>
@@ -459,26 +470,31 @@ export function CalcDialog({
       <DialogContent
         icon={Calculator}
         className="sm:max-w-xl"
-        title="Ne hesaplansın?"
-        description="Sonuç, sonraki adımların şartlarında kullanılabilir."
+        title={t("Ne hesaplansın?")}
+        description={t("Sonuç, sonraki adımların şartlarında kullanılabilir.")}
         footer={
           <>
             <Button variant="secondary" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button disabled={!ready} onClick={() => ready && onSave(buildCalc(calc), name.trim())}>
-              Tamam
+              {t("Tamam")}
             </Button>
           </>
         }
       >
         <div className="flex flex-col gap-4">
-          <ValuePicker label="Hesap" value={calc} env={env} onChange={setCalc} />
+          <ValuePicker
+            label={t("Hesap", undefined, "calc")}
+            value={calc}
+            env={env}
+            onChange={setCalc}
+          />
           {calc && <CalcFields value={calc} env={env} onChange={setCalc} />}
           <p aria-live="polite" className="rounded-control bg-surface-muted px-3.5 py-2.5 text-sm">
-            {calc ? sayCalc(calc, env.ctx) : "Bir hesap seçin."}
+            {calc ? sayCalc(calc, env.ctx) : t("Bir hesap seçin.")}
           </p>
-          <Field label="Adı (isteğe bağlı)" hint="Boşsa yukarıdaki cümleyle görünür.">
+          <Field label={t("Adı (isteğe bağlı)")} hint={t("Boşsa yukarıdaki cümleyle görünür.")}>
             {(p) => (
               <Input
                 {...p}

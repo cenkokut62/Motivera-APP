@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Alert,
   Badge,
@@ -51,20 +52,20 @@ import { TriggerPanel } from "./trigger-panel";
 
 /** What can be added, in the order people think of it. */
 const ADDABLE: [NodeType, string][] = [
-  ["approval", "Bir kişinin ya da rolün onayı beklenir"],
-  ["rules", "Şartlar sağlanmıyorsa talep reddedilir"],
-  ["condition", "Tutara ya da türe göre yol değişir"],
-  ["task", "Bir kişiye yapılacak iş verir, bitmesini bekler"],
-  ["ask", "Sorularınızın yanıtını bekler"],
-  ["update", "Unvan, pozisyon, durum gibi alanlar değişir"],
-  ["subflow", "Yayındaki bir akışı başlatır, bitmesini bekler"],
-  ["document", "Metninizden PDF yapar, çalışanın kartına ekler"],
-  ["webhook", "Seçtiğiniz bilgileri kendi sisteminize yollar"],
-  ["notify", "Seçtiğiniz kişiye mesajınız gider"],
-  ["wait", "Bir süre ya da tarihe kadar durur"],
-  ["read", "Personel kartı, maaş, izin gibi bilgiler"],
-  ["compute", "İki bilgiden yeni bir değer çıkarır"],
-  ["end", "Talep burada sonuçlanır"],
+  ["approval", t("Bir kişinin ya da rolün onayı beklenir")],
+  ["rules", t("Şartlar sağlanmıyorsa talep reddedilir")],
+  ["condition", t("Tutara ya da türe göre yol değişir")],
+  ["task", t("Bir kişiye yapılacak iş verir, bitmesini bekler")],
+  ["ask", t("Sorularınızın yanıtını bekler")],
+  ["update", t("Unvan, pozisyon, durum gibi alanlar değişir")],
+  ["subflow", t("Yayındaki bir akışı başlatır, bitmesini bekler")],
+  ["document", t("Metninizden PDF yapar, çalışanın kartına ekler")],
+  ["webhook", t("Seçtiğiniz bilgileri kendi sisteminize yollar")],
+  ["notify", t("Seçtiğiniz kişiye mesajınız gider")],
+  ["wait", t("Bir süre ya da tarihe kadar durur")],
+  ["read", t("Personel kartı, maaş, izin gibi bilgiler")],
+  ["compute", t("İki bilgiden yeni bir değer çıkarır")],
+  ["end", t("Talep burada sonuçlanır")],
 ];
 const NO_POLICY = "none";
 
@@ -101,7 +102,7 @@ export function FlowEditorPage() {
           .select("id, status, version, definition")
           .eq("flow_id", flowId),
       ]);
-      if (f.error || v.error) return setError("Akış yüklenemedi");
+      if (f.error || v.error) return setError(t("Akış yüklenemedi"));
       setName(f.data.name);
       setPolicyId(f.data.policy_id);
       const pub = v.data.find((x) => x.status === "published");
@@ -119,7 +120,7 @@ export function FlowEditorPage() {
           })
           .select("id, status, version, definition")
           .single();
-        if (ins.error) return setError("Taslak açılamadı");
+        if (ins.error) return setError(t("Taslak açılamadı"));
         draft = ins.data;
       }
       const d = (draft?.definition ?? pub?.definition ?? STARTER) as unknown as FlowDef;
@@ -136,12 +137,12 @@ export function FlowEditorPage() {
   // Live check: the database is the judge (flow_validate); the message names the node when it can.
   useEffect(() => {
     if (!versionId) return;
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       supabase.rpc("check_flow_definition", { p_def: def as never }).then(({ data }) => {
         setProblem(data ?? null);
       });
     }, 400);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [def, versionId]);
 
   const policy = policies.find((p) => p.id === policyId);
@@ -156,7 +157,7 @@ export function FlowEditorPage() {
     if (!policyId && codesIn(def).size > 0)
       list.push({
         at: "policy",
-        text: "Akış bir yönetmelik kuralı kullanıyor; yönetmeliği seçin.",
+        text: t("Akış bir yönetmelik kuralı kullanıyor; yönetmeliği seçin."),
       });
     // The database's own finding matters only when nothing above explains it already.
     if (!list.length && problem) {
@@ -177,19 +178,21 @@ export function FlowEditorPage() {
     const { error: e } = await supabase.from("flows").update({ name: next }).eq("id", flowId!);
     if (e)
       return toast.error(
-        e.code === "23505" ? "Bu adla bir akış zaten var" : "Ad değiştirilemedi. Tekrar deneyin.",
+        e.code === "23505"
+          ? t("Bu adla bir akış zaten var")
+          : t("Ad değiştirilemedi. Tekrar deneyin."),
       );
     setName(next);
-    toast.success("Akışın adı değişti");
+    toast.success(t("Akışın adı değişti"));
   }
 
   async function linkPolicy(id: string | null) {
     const before = policyId;
     setPolicyId(id);
     const { error: e } = await supabase.from("flows").update({ policy_id: id }).eq("id", flowId!);
-    if (!e) return toast.success(id ? "Yönetmelik bağlandı" : "Yönetmelik bağı kaldırıldı");
+    if (!e) return toast.success(id ? t("Yönetmelik bağlandı") : t("Yönetmelik bağı kaldırıldı"));
     setPolicyId(before);
-    toast.error("Yönetmelik bağlanamadı. Tekrar deneyin.");
+    toast.error(t("Yönetmelik bağlanamadı. Tekrar deneyin."));
   }
 
   async function save(): Promise<boolean> {
@@ -199,7 +202,7 @@ export function FlowEditorPage() {
       .update({ definition: def as never })
       .eq("id", versionId);
     if (e) {
-      toast.error("Kaydedilemedi");
+      toast.error(t("Kaydedilemedi"));
       return false;
     }
     setSaved(JSON.stringify(def));
@@ -214,7 +217,7 @@ export function FlowEditorPage() {
       });
       if (e) toast.error(humanize(e.message, titles, form));
       else {
-        toast.success(`Akış yayınlandı (sürüm ${data})`);
+        toast.success(t("Akış yayınlandı (sürüm {version})", { version: String(data) }));
         setPublished(data);
         setLiveKind(def.trigger?.kind ?? "form");
         // The published version is frozen; the next edit opens a fresh draft.
@@ -230,7 +233,7 @@ export function FlowEditorPage() {
 
   return (
     <Page
-      title={name || "Akış"}
+      title={name || t("Akış")}
       description={
         <span className="flex flex-wrap items-center gap-2">
           <Link
@@ -238,11 +241,13 @@ export function FlowEditorPage() {
             className="inline-flex items-center gap-1 text-primary hover:underline"
           >
             <ArrowLeft className="size-4" />
-            Akışlar
+            {t("Akışlar")}
           </Link>
-          {published !== null && <Badge tone="success">Yayında: sürüm {published}</Badge>}
+          {published !== null && (
+            <Badge tone="success">{t("Yayında: sürüm {version}", { version: published })}</Badge>
+          )}
           <Badge tone={dirty ? "warning" : "neutral"}>
-            {dirty ? "Kaydedilmemiş değişiklik" : "Taslak kayıtlı"}
+            {dirty ? t("Kaydedilmemiş değişiklik") : t("Taslak kayıtlı")}
           </Badge>
         </span>
       }
@@ -253,7 +258,7 @@ export function FlowEditorPage() {
               <DropdownMenuTrigger asChild>
                 <Button variant="secondary">
                   <Plus />
-                  Adım ekle
+                  {t("Adım ekle")}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-80">
@@ -279,31 +284,31 @@ export function FlowEditorPage() {
             {requested && (
               <Button variant="secondary" onClick={() => setFormOpen(true)}>
                 <ClipboardList />
-                Talep formu
+                {t("Talep formu")}
               </Button>
             )}
             <Button variant="secondary" onClick={() => setTestOpen(true)}>
               <Eye />
-              Dene
+              {t("Dene")}
             </Button>
             <Button
               variant="secondary"
               disabled={!dirty || busy}
-              onClick={() => void save().then((ok) => ok && toast.success("Taslak kaydedildi"))}
+              onClick={() => void save().then((ok) => ok && toast.success(t("Taslak kaydedildi")))}
             >
-              Kaydet
+              {t("Kaydet")}
             </Button>
             <Button
               disabled={busy || !versionId || problems.length > 0}
               onClick={() => setConfirm(true)}
             >
-              Yayınla
+              {t("Yayınla")}
             </Button>
           </div>
         )
       }
     >
-      {error && <Alert title={error}>Sayfayı yenileyip tekrar deneyin.</Alert>}
+      {error && <Alert title={error}>{t("Sayfayı yenileyip tekrar deneyin.")}</Alert>}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="h-[clamp(28rem,calc(100vh-13rem),52rem)] overflow-hidden rounded-card border border-border bg-surface-muted">
           <ReactFlowProvider>
@@ -321,7 +326,7 @@ export function FlowEditorPage() {
         </div>
         <aside
           className="flex min-w-0 flex-col gap-4 overflow-y-auto rounded-card border border-border bg-surface p-4 lg:max-h-[clamp(28rem,calc(100vh-13rem),52rem)]"
-          aria-label={node ? "Adım ayarları" : "Akışın durumu"}
+          aria-label={node ? t("Adım ayarları") : t("Akışın durumu")}
         >
           {node && selected ? (
             <>
@@ -341,7 +346,7 @@ export function FlowEditorPage() {
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    aria-label="Adımı sil"
+                    aria-label={t("Adımı sil")}
                     onClick={() => {
                       setDef(removeNode(def, selected));
                       setSelected(null);
@@ -368,7 +373,7 @@ export function FlowEditorPage() {
                       className="self-start"
                       onClick={() => setDef({ ...def, start: selected })}
                     >
-                      Akış bu adımdan başlasın
+                      {t("Akış bu adımdan başlasın")}
                     </Button>
                   )}
                 </div>
@@ -384,10 +389,10 @@ export function FlowEditorPage() {
                 />
                 <h2 className="font-heading text-base leading-snug font-semibold">
                   {problems.length
-                    ? `${problems.length} eksik var`
+                    ? t("{count} eksik var", { count: problems.length })
                     : !needsForm
-                      ? "Akış yayına hazır"
-                      : "Talep formu boş"}
+                      ? t("Akış yayına hazır")
+                      : t("Talep formu boş")}
                 </h2>
               </div>
               {problems.length > 0 && (
@@ -407,7 +412,7 @@ export function FlowEditorPage() {
               )}
               {lost > 0 && (
                 <p className="text-sm text-foreground-muted">
-                  {lost} adıma giden yol yok; bu adımlar hiç çalışmaz.
+                  {t("{count} adıma giden yol yok; bu adımlar hiç çalışmaz.", { count: lost })}
                 </p>
               )}
               <TriggerPanel
@@ -421,22 +426,23 @@ export function FlowEditorPage() {
               {needsForm && (
                 <div className="flex flex-col items-start gap-3">
                   <p className="text-sm text-foreground-muted">
-                    Form eklenmeden çalışanlar bu akıştan talep açamaz.
+                    {t("Form eklenmeden çalışanlar bu akıştan talep açamaz.")}
                   </p>
                   {canEdit && (
                     <Button variant="secondary" size="sm" onClick={() => setFormOpen(true)}>
                       <ClipboardList />
-                      Talep formunu kur
+                      {t("Talep formunu kur")}
                     </Button>
                   )}
                 </div>
               )}
               <p className="text-sm text-foreground-muted">
-                Bir adıma tıklayınca ayarları burada açılır. Yeni adım, seçili adımın arkasına
-                eklenir.
+                {t(
+                  "Bir adıma tıklayınca ayarları burada açılır. Yeni adım, seçili adımın arkasına eklenir.",
+                )}
               </p>
               {canEdit && (
-                <Field label="Akışın adı">
+                <Field label={t("Akışın adı")}>
                   {(p) => (
                     <Input
                       {...p}
@@ -451,11 +457,13 @@ export function FlowEditorPage() {
               {(policies.length > 0 || policyId) && (
                 <fieldset disabled={!canEdit}>
                   <Pick
-                    label="Bağlı yönetmelik"
-                    hint="Şartlarda bu yönetmeliğin değerlerini kullanabilirsiniz. Yönetmelik değişince akış da güncel değeri kullanır."
+                    label={t("Bağlı yönetmelik")}
+                    hint={t(
+                      "Şartlarda bu yönetmeliğin değerlerini kullanabilirsiniz. Yönetmelik değişince akış da güncel değeri kullanır.",
+                    )}
                     value={policyId ?? NO_POLICY}
                     options={[
-                      [NO_POLICY, "Yönetmelik yok"],
+                      [NO_POLICY, t("Yönetmelik yok")],
                       ...policies.map((p): [string, string] => [p.id, p.name]),
                     ]}
                     onChange={(v) => void linkPolicy(v === NO_POLICY ? null : v)}
@@ -489,15 +497,15 @@ export function FlowEditorPage() {
         open={confirm}
         onOpenChange={setConfirm}
         illustration="flow"
-        title="Akış yayınlansın mı?"
+        title={t("Akış yayınlansın mı?")}
         points={[
           requested
-            ? "Yeni talepler bu sürümle başlar."
-            : "Akış bundan sonra kendi koşulunda bu sürümle başlar.",
-          "Süren çalışmalar başladıkları sürümle devam eder.",
-          "Önceki yayın arşive alınır.",
+            ? t("Yeni talepler bu sürümle başlar.")
+            : t("Akış bundan sonra kendi koşulunda bu sürümle başlar."),
+          t("Süren çalışmalar başladıkları sürümle devam eder."),
+          t("Önceki yayın arşive alınır."),
         ]}
-        confirmLabel="Yayınla"
+        confirmLabel={t("Yayınla")}
         tone="primary"
         busy={busy}
         onConfirm={publish}

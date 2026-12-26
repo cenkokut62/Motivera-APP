@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import { Alert, Button, Field, Input, SearchSelect, Switch, toast } from "@motivera/ui";
 import { useCallback, useEffect, useState } from "react";
 import { usePanel } from "../../lib/panel";
@@ -6,18 +7,18 @@ import { Pick, Segment } from "./controls";
 import { DATE_FIELDS, type FlowDef, TRIGGER_LABEL, type Trigger, withTrigger } from "./flow-model";
 
 const STATUSES: [string, string][] = [
-  ["on_leave", "İzinde"],
-  ["leaving", "Ayrılacak"],
-  ["left", "Ayrıldı"],
-  ["active", "Aktif"],
+  ["on_leave", t("İzinde")],
+  ["leaving", t("Ayrılacak")],
+  ["left", t("Ayrıldı")],
+  ["active", t("Aktif")],
 ];
 
 const RUN_LABEL: Record<string, string> = {
-  running: "Sürüyor",
-  waiting: "Bekliyor",
-  completed: "Bitti",
-  failed: "Durdu",
-  cancelled: "İptal",
+  running: t("Sürüyor"),
+  waiting: t("Bekliyor"),
+  completed: t("Bitti"),
+  failed: t("Durdu"),
+  cancelled: t("İptal"),
 };
 
 interface Run {
@@ -78,9 +79,9 @@ export function TriggerPanel({
   async function toggle(on: boolean) {
     setEnabled(on);
     const { error } = await supabase.from("flows").update({ enabled: on }).eq("id", flowId);
-    if (!error) return toast.success(on ? "Akış açıldı" : "Akış kapatıldı");
+    if (!error) return toast.success(on ? t("Akış açıldı") : t("Akış kapatıldı"));
     setEnabled(!on);
-    toast.error("Değiştirilemedi. Tekrar deneyin.");
+    toast.error(t("Değiştirilemedi. Tekrar deneyin."));
   }
 
   async function start() {
@@ -90,8 +91,8 @@ export function TriggerPanel({
       p_employee_id: person,
     });
     setBusy(false);
-    if (error) return toast.error(error.code === "42501" ? "Yetkiniz yok" : error.message);
-    toast.success("Akış başlatıldı");
+    if (error) return toast.error(error.code === "42501" ? t("Yetkiniz yok") : error.message);
+    toast.success(t("Akış başlatıldı"));
     setPerson("");
     void load();
   }
@@ -101,15 +102,15 @@ export function TriggerPanel({
     <div className="flex flex-col gap-4">
       <fieldset disabled={!canEdit} className="flex min-w-0 flex-col gap-4">
         <Pick
-          label="Bu akış ne zaman başlar?"
-          hint={def.form ? "Başka bir seçim talep formunu taslaktan kaldırır." : undefined}
+          label={t("Bu akış ne zaman başlar?")}
+          hint={def.form ? t("Başka bir seçim talep formunu taslaktan kaldırır.") : undefined}
           value={kind}
           options={Object.entries(TRIGGER_LABEL) as [string, string][]}
           onChange={(v) => onDef(withTrigger(def, v as Trigger["kind"] | "form"))}
         />
         {trigger?.kind === "status" && (
           <Pick
-            label="Yeni durum"
+            label={t("Yeni durum")}
             value={trigger.status}
             options={STATUSES}
             onChange={(status) => set({ ...trigger, status })}
@@ -118,17 +119,17 @@ export function TriggerPanel({
         {trigger?.kind === "date" && (
           <>
             <Pick
-              label="Hangi tarih"
+              label={t("Hangi tarih")}
               value={trigger.field}
               options={DATE_FIELDS}
               onChange={(field) => set({ ...trigger, field })}
             />
             <Segment
-              label="Zamanı"
+              label={t("Zamanı")}
               value={trigger.offset_days < 0 ? "before" : "after"}
               options={[
-                ["before", "Gün kala"],
-                ["after", "Gün sonra"],
+                ["before", t("Gün kala")],
+                ["after", t("Gün sonra")],
               ]}
               onChange={(v) =>
                 set({
@@ -137,7 +138,7 @@ export function TriggerPanel({
                 })
               }
             />
-            <Field label="Kaç gün">
+            <Field label={t("Kaç gün")}>
               {(p) => (
                 <Input
                   {...p}
@@ -161,16 +162,19 @@ export function TriggerPanel({
       </fieldset>
       {kind !== "form" && (
         <p className="text-sm text-foreground-muted">
-          Çalışan bu akışı görmez ve sonucu kendisine bildirilmez. Haber vermek için akışa mesaj
-          adımı ekleyin.
-          {kind === "hired" && " Excel ile toplu aktarılan kişiler için başlamaz."}
+          {t(
+            "Çalışan bu akışı görmez ve sonucu kendisine bildirilmez. Haber vermek için akışa mesaj adımı ekleyin.",
+          )}
+          {kind === "hired" && ` ${t("Excel ile toplu aktarılan kişiler için başlamaz.")}`}
         </p>
       )}
       {published && published !== "form" && (
         <>
-          {broken && <Alert title="Çalışma bilgileri yüklenemedi">Sayfayı yenileyin.</Alert>}
+          {broken && (
+            <Alert title={t("Çalışma bilgileri yüklenemedi")}>{t("Sayfayı yenileyin.")}</Alert>
+          )}
           <label className="flex items-center justify-between gap-3 text-sm font-medium">
-            Yayındaki akış açık
+            {t("Yayındaki akış açık")}
             <Switch
               checked={enabled ?? true}
               disabled={!canEdit || enabled === undefined}
@@ -179,36 +183,37 @@ export function TriggerPanel({
           </label>
           {published === "manual" && canEdit && panel.permissions.has("employees.view") && (
             <div className="flex flex-col items-start gap-2">
-              <Field label="Kimin için başlatılsın">
+              <Field label={t("Kimin için başlatılsın")}>
                 {(p) => (
                   <SearchSelect
                     {...p}
-                    label="Çalışanlar"
+                    label={t("Çalışanlar")}
                     value={person}
                     onChange={setPerson}
                     options={people.map((x) => ({ value: x.id, label: x.name }))}
-                    placeholder="Çalışan seçin"
+                    placeholder={t("Çalışan seçin")}
                   />
                 )}
               </Field>
               <Button size="sm" disabled={!person || busy || !enabled} onClick={() => void start()}>
-                {busy ? "Başlatılıyor…" : "Başlat"}
+                {busy ? t("Başlatılıyor…") : t("Başlat")}
               </Button>
             </div>
           )}
           {runs.length > 0 && (
             <div className="flex flex-col gap-1.5">
-              <h3 className="text-sm font-medium">Son çalışmalar</h3>
+              <h3 className="text-sm font-medium">{t("Son çalışmalar")}</h3>
               <ul className="flex flex-col gap-1 text-sm">
                 {runs.map((r) => (
                   <li key={r.id} className="flex justify-between gap-3">
                     <span className="min-w-0 truncate">
                       {r.employees
                         ? `${r.employees.first_name} ${r.employees.last_name}`
-                        : "Silinen kişi"}
+                        : t("Silinen kişi")}
                     </span>
                     <span className="shrink-0 text-foreground-muted">
-                      {new Date(r.started_at).toLocaleDateString("tr-TR")} · {RUN_LABEL[r.status]}
+                      {new Date(r.started_at).toLocaleDateString(dateLocale())} ·{" "}
+                      {RUN_LABEL[r.status]}
                     </span>
                   </li>
                 ))}
@@ -216,7 +221,10 @@ export function TriggerPanel({
             </div>
           )}
           {runs.some((r) => r.status === "failed") && (
-            <Alert tone="info" title="Duran bir çalışma var; akışın adımlarını kontrol edin." />
+            <Alert
+              tone="info"
+              title={t("Duran bir çalışma var; akışın adımlarını kontrol edin.")}
+            />
           )}
         </>
       )}

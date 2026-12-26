@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Alert,
   Badge,
@@ -92,38 +93,42 @@ export function FlowsPage() {
 
   return (
     <Page
-      title="Akışlar"
-      description="Neyin ne zaman başlayacağı, şartları ve kimin onaylayacağı."
+      title={t("Akışlar")}
+      description={t("Neyin ne zaman başlayacağı, şartları ve kimin onaylayacağı.")}
       actions={
         canEdit && (
           <>
             {panel.isOwner && (
               <Button variant="secondary" onClick={() => setHooks(true)}>
                 <Send />
-                Webhook adresleri
+                {t("Webhook adresleri")}
               </Button>
             )}
             <Button onClick={() => setAdding(true)}>
               <Plus />
-              Yeni akış
+              {t("Yeni akış")}
             </Button>
           </>
         )
       }
     >
       {rows === null && (
-        <Alert title="Akışlar yüklenemedi">Bağlantınızı kontrol edip sayfayı yenileyin.</Alert>
+        <Alert title={t("Akışlar yüklenemedi")}>
+          {t("Bağlantınızı kontrol edip sayfayı yenileyin.")}
+        </Alert>
       )}
-      {rows === undefined && <p className="text-sm text-foreground-muted">Yükleniyor…</p>}
+      {rows === undefined && <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>}
       {rows?.length === 0 && (
         <EmptyState
           illustration="flow"
-          title="Henüz akış yok"
-          description="Hazır bir akışla başlayın; formunu ve şartlarını firmanıza göre değiştirin."
+          title={t("Henüz akış yok")}
+          description={t(
+            "Hazır bir akışla başlayın; formunu ve şartlarını firmanıza göre değiştirin.",
+          )}
         />
       )}
       {rows && rows.length > 0 && (
-        <Block title="Akışlar" icon={Route}>
+        <Block title={t("Akışlar")} icon={Route}>
           <Rows>
             {rows.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-2.5 py-2.5">
@@ -131,15 +136,19 @@ export function FlowsPage() {
                 <Link to={r.id} className="min-w-0 flex-1 font-medium hover:text-primary">
                   {r.name}
                 </Link>
-                {r.published !== null && <Badge tone="success">Yayında: sürüm {r.published}</Badge>}
-                {r.draft && <Badge tone="warning">Taslak var</Badge>}
+                {r.published !== null && (
+                  <Badge tone="success">
+                    {t("Yayında: sürüm {version}", { version: r.published })}
+                  </Badge>
+                )}
+                {r.draft && <Badge tone="warning">{t("Taslak var")}</Badge>}
                 {r.starts && <Badge tone="neutral">{r.starts}</Badge>}
-                {r.starts && !r.enabled && <Badge tone="warning">Kapalı</Badge>}
+                {r.starts && !r.enabled && <Badge tone="warning">{t("Kapalı")}</Badge>}
                 {canEdit && (
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    aria-label={`${r.name} akışını sil`}
+                    aria-label={t("{name} akışını sil", { name: r.name })}
                     onClick={() => setRemoving(r)}
                   >
                     <Trash2 />
@@ -155,19 +164,21 @@ export function FlowsPage() {
         icon={<Trash2 />}
         open={!!removing}
         onOpenChange={(o) => !o && setRemoving(undefined)}
-        title={`"${removing?.name}" akışı silinsin mi?`}
+        title={t('"{name}" akışı silinsin mi?', { name: removing?.name ?? "" })}
         points={[
-          "Akışın tüm sürümleri silinir; bu geri alınamaz.",
-          "Daha önce çalışmış akış silinmez, arşivlenir: yeni talep açılmaz, süren talepler biter, geçmiş durur.",
+          t("Akışın tüm sürümleri silinir; bu geri alınamaz."),
+          t(
+            "Daha önce çalışmış akış silinmez, arşivlenir: yeni talep açılmaz, süren talepler biter, geçmiş durur.",
+          ),
         ]}
-        confirmLabel="Sil"
+        confirmLabel={t("Sil")}
         onConfirm={async () => {
           let { error } = await supabase.from("flows").delete().eq("id", removing!.id);
           // 23503: it has run, so its history holds it; it is archived instead.
           if (error?.code === "23503")
             ({ error } = await supabase.rpc("archive_flow", { p_flow_id: removing!.id }));
           if (error)
-            toast.error("Silinemedi", {
+            toast.error(t("Silinemedi"), {
               description: error.code === "P0001" ? error.message : undefined,
             });
           setRemoving(undefined);
@@ -226,7 +237,7 @@ function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: stri
       if (e) return setError(e.message);
       return onDone(data as string);
     }
-    if (!name.trim()) return setError("Akışa bir ad verin");
+    if (!name.trim()) return setError(t("Akışa bir ad verin"));
     setBusy(true);
     const { data, error: e } = await supabase
       .from("flows")
@@ -235,7 +246,9 @@ function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: stri
       .single();
     setBusy(false);
     if (e)
-      return setError(e.code === "23505" ? "Bu adla bir akış zaten var" : "Akış oluşturulamadı");
+      return setError(
+        e.code === "23505" ? t("Bu adla bir akış zaten var") : t("Akış oluşturulamadı"),
+      );
     onDone(data.id);
   }
   return (
@@ -243,8 +256,10 @@ function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: stri
       <DialogContent
         icon={Route}
         className="sm:max-w-2xl"
-        title="Yeni akış"
-        description="Hazır akışların formu, şartları ve onayları kurulu gelir; hepsini değiştirebilirsiniz."
+        title={t("Yeni akış")}
+        description={t(
+          "Hazır akışların formu, şartları ve onayları kurulu gelir; hepsini değiştirebilirsiniz.",
+        )}
         footer={
           <>
             {/* The name field can be scrolled out of view under the templates. */}
@@ -254,21 +269,25 @@ function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: stri
               </p>
             )}
             <Button variant="secondary" onClick={onClose}>
-              Vazgeç
+              {t("Vazgeç")}
             </Button>
             <Button onClick={create} disabled={busy}>
-              {busy ? "Oluşturuluyor…" : "Oluştur"}
+              {busy ? t("Oluşturuluyor…") : t("Oluştur")}
             </Button>
           </>
         }
       >
         <form onSubmit={own(create)} className="flex flex-col gap-5">
-          <div role="radiogroup" aria-label="Nasıl başlansın" className="grid gap-2 sm:grid-cols-2">
+          <div
+            role="radiogroup"
+            aria-label={t("Nasıl başlansın")}
+            className="grid gap-2 sm:grid-cols-2"
+          >
             {[
               {
                 key: "none",
-                name: "Boş akış",
-                summary: "Yönetici onayıyla başlar; form ve şartları siz eklersiniz.",
+                name: t("Boş akış"),
+                summary: t("Yönetici onayıyla başlar; form ve şartları siz eklersiniz."),
                 icon: FileText,
               },
               ...templates.map((t) => ({
@@ -302,12 +321,12 @@ function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: stri
           </div>
           {tpl !== "none" && (
             <p className="text-sm text-foreground-muted">
-              Bu akış, firmanızın yayındaki yönetmeliğine bağlanır.
+              {t("Bu akış, firmanızın yayındaki yönetmeliğine bağlanır.")}
             </p>
           )}
           <Field
-            label="Akışın adı"
-            hint={tpl !== "none" ? "Boşsa şablonun adı kullanılır" : undefined}
+            label={t("Akışın adı")}
+            hint={tpl !== "none" ? t("Boşsa şablonun adı kullanılır") : undefined}
           >
             {(p) => (
               <Input
