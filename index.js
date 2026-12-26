@@ -100758,6 +100758,18 @@ var TEXTS2 = {
     "Document \xE0 lire",
     "Documento por leer"
   ],
+  "Onay\u0131n\u0131z\u0131 bekleyen bir y\xF6netmelik var": [
+    "A policy is waiting for your confirmation",
+    "Eine Richtlinie wartet auf Ihre Best\xE4tigung",
+    "Un r\xE8glement attend votre confirmation",
+    "Un reglamento espera su confirmaci\xF3n"
+  ],
+  "Y\xF6netmeli\u011Fi g\xF6zden ge\xE7irme zaman\u0131": [
+    "Time to review a policy",
+    "Zeit, eine Richtlinie zu \xFCberpr\xFCfen",
+    "Il est temps de r\xE9viser un r\xE8glement",
+    "Es hora de revisar un reglamento"
+  ],
   "Y\xF6netmelik yay\u0131nland\u0131": [
     "A policy was published",
     "Eine Richtlinie wurde ver\xF6ffentlicht",
@@ -100997,6 +101009,8 @@ var TEXT = {
   ],
   document_ack: (t, _d, s) => [s("Okuman\u0131z gereken evrak"), t],
   policy_published: (t, _d, s) => [s("Y\xF6netmelik yay\u0131nland\u0131"), t],
+  policy_reminder: (t, _d, s) => [s("Onay\u0131n\u0131z\u0131 bekleyen bir y\xF6netmelik var"), t],
+  policy_review: (t, _d, s) => [s("Y\xF6netmeli\u011Fi g\xF6zden ge\xE7irme zaman\u0131"), t],
   advance_reminder: (_f, _d, s) => [
     s("Seyahat avans\u0131 kapat\u0131lmay\u0131 bekliyor"),
     s("Ayr\u0131nt\u0131 uygulamada")
