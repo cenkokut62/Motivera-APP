@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import "../shadcn.css";
 import "../../../mk/style.css";
 import { parse } from "../../../mk/i18n/core";
 

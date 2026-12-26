@@ -713,7 +713,6 @@ export function HomeView({ panel, children }: { panel: PanelState; children?: Re
       description={t("{firm} paneli. Sizi bekleyenler ve firmanın bugünkü durumu burada.", {
         firm: panel.tenantName,
       })}
-      illustration="day"
     >
       {panel.locked && (
         <Alert title={t("Firma hesabınız kilitli")}>

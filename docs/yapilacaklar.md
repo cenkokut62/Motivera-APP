@@ -201,6 +201,7 @@ Denenen: izin (ret, onay, bakiye), onay zinciri (ikinci hesap), duyuru, anket, z
 - Lokasyon seçimi ve "Okumayana otomatik hatırlat" oturumlu panelde denenmedi.
 
 ## Doğrulanmamış (tarayıcıda ya da cihazda denenmedi)
+- Profil ekranının yeni düzeni ve panel/HQ özet grafikleri (2026-12-26): örnek veriyle bakıldı, gerçek oturumda denenmedi. İzin grafiği günleri iznin başladığı aya yazar.
 - Yönetmelik anahtarları ve "Profilim" fotoğraf düğmesi (2026-12-25) örnek veriyle görüldü. Canlı oturumda bakılacak: anahtarı kaydetme, onay listesi, fotoğraf yükleme ve kaldırma, "Kim okudu" raporunda "Sonradan katıldı"; `policy_published` push'u cihazda.
 - Personel ekleme adımları ve aramalı listeler (2026-12-25) örnek veriyle gezildi. Canlıda bakılacak: ilk yenilemede listelerin dolması (HQ "Sistem izleme": yaklaşık 51.000 adres, 223 üniversite), YÖK'ün sunucumuzdan gelen isteği kabul etmesi (etmezse okul adı elle yazılır, HQ uyarır), gerçek oturumla personel ekleme.
 - Personel kartının yeni sayfası (2026-12-25: Özet sekmesi, önce okunan bölümler) örnek veriyle gezildi. Canlı oturumda bakılacak: Özet'teki gerçek izin, zimmet, süreç ve belge bilgisi; kısıtlı yetkili bir kullanıcıda gizli kalan parçalar; bölüm düzenleyip kaydetme.
@@ -252,6 +253,7 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Paylaşım görseli (og:image) eklenmedi.
 
 ## Sonraki modüller (karar dokümanı §20)
+- Panelde her sayfaya "Nasıl çalışır?" görselli yardım alanı (driver.js turu şu an yalnızca menü, arama ve hesap adımlarını gösterir). Acelesi yok (2026-12-26).
 - Zimmet tamamlandı: kalem, zimmet, teslim onayı, iade, kart sekmesi, ayrılan uyarısı, toplu ekleme (Excel, CSV ya da yapıştırma; önizlemede hatalı satırlar ayrılır, kalanlar tek istekte hep ya da hiç), kategori önerisi, QR etiket sayfası (A4 ya da etiket yazıcısı ölçüsünde), teslim tutanağı (yazdırma penceresinden PDF kaydedilir) ve onaylanan tutanağı Belgeler'e kaydetme. Kalanlar: QR yalnızca zimmet numarasını taşır (mobilde okutup kalemi açma yok), etiket basılacak kalemler seçilemiyor (hepsi basılır).
 - Evrak kütüphanesi ilk parça yapıldı. Bölüm, lokasyon ve kişi hedefleme yapıldı (canlıda; oturumlu panelde denenmedi). Firma verisi kopyasında evrakın kimlere gösterildiği yok. Kalanlar: arşivdeki dosyaların silinmesi (saklama süresi KVKK kararı), virüs taraması ve kota (kişi belgeleriyle ortak), DOCX desteği, sürüm karşılaştırma. Panelde evrak yazma editörü eklendi (2026-12-24); oturumlu panelde yayınlama ve metinden yeni sürüm denenmedi, editörde taslak saklama yok.
 - Evrak okundu/onay kayıtlarının saklama süresi (kişisel veri) KVKK avukatına sorulacak.

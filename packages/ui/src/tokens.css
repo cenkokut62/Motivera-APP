@@ -41,6 +41,12 @@
   --on-accent-soft: #3c3f9e;
   --tint: #bfc6fe;
   --ring: var(--mv-violet-500);
+  /* Chart series, in this order (checked for colour-blind separation on white and on the dark card). */
+  --chart-1: var(--mv-violet-500);
+  --chart-2: #0f9b8e;
+  --chart-3: #c2740a;
+  --chart-4: #2a78d6;
+  --chart-5: #8a8a90;
   --danger: #b42318;
   --success: #067647;
   --warning: #b54708;
@@ -87,6 +93,10 @@
   --primary: #9d90f7;
   --primary-hover: #b3a9f9;
   --on-primary: #121212;
+  --chart-1: #8b7cf0;
+  --chart-2: #14a394;
+  --chart-3: #c98312;
+  --chart-4: #3d8fe8;
   --ink: #f2f2f2;
   --on-ink: #121212;
   --accent-soft: #282b45;
@@ -140,6 +150,25 @@
   --color-danger: var(--danger);
   --color-success: var(--success);
   --color-warning: var(--warning);
+
+  /* The names shadcn components use, on the same values: there is no second palette. */
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--background);
+  --color-popover-foreground: var(--foreground);
+  --color-primary-foreground: var(--on-primary);
+  --color-secondary: var(--surface-muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--surface-muted);
+  --color-muted-foreground: var(--foreground-muted);
+  --color-accent: var(--surface-muted);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--danger);
+  --color-input: var(--border-input);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
 
   --radius-control: var(--mv-radius-control);
   --radius-card: var(--mv-radius-card);

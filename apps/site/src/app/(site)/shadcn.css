@@ -1,0 +1,26 @@
+/*
+ * Tailwind for shadcn components on the marketing pages: utilities only (no preflight),
+ * only for packages/ui/src/shadcn, coloured from mk/style.css.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../../../../../packages/ui/src/shadcn";
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --color-card: var(--card);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--violet);
+  --color-primary-foreground: #fff;
+  --color-muted: var(--mist);
+  --color-muted-foreground: var(--mute);
+  --color-accent: var(--mist);
+  --color-accent-foreground: var(--ink);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--violet);
+}

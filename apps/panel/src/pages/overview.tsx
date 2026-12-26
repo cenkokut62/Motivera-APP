@@ -11,6 +11,7 @@ import {
   OverviewSkeleton,
   figureLinkClass,
   usePolled,
+  cn,
   Button,
   Row,
   Rows,
@@ -24,13 +25,17 @@ import {
   TriangleAlert,
 } from "@motivera/ui/icons";
 import type { AnimatedIcon } from "@motivera/ui";
-import { useCallback } from "react";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import type { Charts } from "./overview-charts";
 
-interface Data {
+// The chart library loads only when there is something to draw.
+const OverviewCharts = lazy(() => import("./overview-charts"));
+
+export interface Data {
   me?: {
     approvals: number;
     flow_tasks?: number;
@@ -72,10 +77,29 @@ const CELEBRATION: Record<string, { label: string; icon: AnimatedIcon }> = {
 const LEAVE_LIMIT = 8;
 
 /** Özet: what waits for me, and what the firm looks like today. Rows appear only when there is something to say. */
-export function Overview() {
+export function Overview({
+  initial,
+}: {
+  /** Dev preview only: sample numbers instead of a load. */
+  initial?: { data: Data; charts: Charts };
+}) {
   const { tenantId, slug } = usePanel();
   const load = useCallback(() => supabase.rpc("overview", { p_tenant_id: tenantId }), [tenantId]);
-  const { data, failed } = usePolled<Data>(load);
+  const polled = usePolled<Data>(initial ? null : load);
+  const data = initial?.data ?? polled.data;
+  const { failed } = polled;
+  // History moves slowly: once per visit, not with the minute refresh. Without an answer no charts show.
+  const [charts, setCharts] = useState(initial?.charts);
+  useEffect(() => {
+    if (initial) return;
+    let on = true;
+    void supabase.rpc("overview_charts", { p_tenant_id: tenantId }).then(({ data: d }) => {
+      if (on && d) setCharts(d as Charts);
+    });
+    return () => {
+      on = false;
+    };
+  }, [initial, tenantId]);
   if (!data)
     return failed ? (
       <Alert tone="danger">{t("Genel bakış yüklenemedi. Sayfayı yenileyin.")}</Alert>
@@ -212,7 +236,12 @@ export function Overview() {
           ))}
         </Figures>
       )}
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[3fr_2fr]">
+      {charts && (
+        <Suspense fallback={<div className="h-72 rounded-shell bg-surface-muted" />}>
+          <OverviewCharts charts={charts} slug={slug} />
+        </Suspense>
+      )}
+      <div className={cn("grid grid-cols-1 items-start gap-4", leave && "lg:grid-cols-[3fr_2fr]")}>
         <div className="flex min-w-0 flex-col gap-4">
           {me && (
             <Block title={t("Sizi bekleyenler")} icon={Hourglass}>

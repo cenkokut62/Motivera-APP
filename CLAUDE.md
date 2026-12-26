@@ -49,7 +49,7 @@ Hedef: markaya özgü, ince işlenmiş, premium bir arayüz. Sıradan şablon g�
 
 **Panel renkleri (karar 2026-12-23, seçili satır 2026-12-25):** Zemin nötr gri ve beyaz; mor yalnızca birincil düğme, seçili menü satırı, adım ve ilerleme, bağlantı ve odakta; pembe ve leylak yok. Değerler: `design-system/motivera/MASTER.md` §2.
 
-**İkon ve illüstrasyon (karar 2026-12-23):** Paneller canlı ve premium görünür. Her modülün, göstergenin ve durumun tek ve sabit bir ikonu vardır (menüdekiyle aynı), metnin yanında kullanılır. Karşılama alanında ve boş ya da "her şey yolunda" durumlarında marka illüstrasyonu bulunur, blok başına en fazla bir tane. Ayrıntı: `design-system/motivera/MASTER.md` §7.
+**İkon ve illüstrasyon (karar 2026-12-23):** Paneller canlı ve premium görünür. Her modülün, göstergenin ve durumun tek ve sabit bir ikonu vardır (menüdekiyle aynı), metnin yanında kullanılır. Boş ya da "her şey yolunda" durumlarında marka illüstrasyonu bulunur (özet ekranlarında karşılama kartı yoktur, yalnızca sade başlık; karar 2026-12-26), blok başına en fazla bir tane. Ayrıntı: `design-system/motivera/MASTER.md` §7.
 
 **İstenen:** Güçlü tipografi ve boşluk ritmi, sınırlı ve disiplinli renk kullanımı (mor vurgudur, zemin değil), gerçek ürün ekranları ve veri, ince mikro etkileşimler, erişilebilirlik (kontrast, klavye, odak halkası), mobilde kusursuz görünüm. shadcn/ui bileşenleri olduğu gibi bırakılmaz, tasarım sistemine göre özelleştirilir. `animate-ui` ve benzeri bileşen kütüphaneleri kullanılabilir, lisansı uyumluysa ve markaya uyarlanarak.
 

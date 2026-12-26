@@ -32,12 +32,16 @@ import {
   Zap,
 } from "@motivera/ui/icons";
 import type { AnimatedIcon } from "@motivera/ui";
-import { type ReactNode, useCallback } from "react";
+import { type ReactNode, Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useHq } from "../lib/hq";
 import { supabase } from "../lib/supabase";
+import type { HqCharts } from "./overview-charts";
 import { MyTasks } from "./tenant-care";
 import { STATUS, type Tenant } from "./tenants";
+
+// The chart library loads only when there is something to draw.
+const OverviewCharts = lazy(() => import("./overview-charts"));
 
 type Kind =
   | "past_due"
@@ -133,6 +137,17 @@ export function OverviewPage() {
     return supabase.rpc("hq_overview");
   }, [hq.revision]);
   const { data, failed } = usePolled<Overview>(load);
+  // History moves slowly: once per visit. Without an answer no charts show.
+  const [charts, setCharts] = useState<HqCharts>();
+  useEffect(() => {
+    let on = true;
+    void supabase.rpc("hq_overview_charts").then(({ data: d }) => {
+      if (on) setCharts((d as HqCharts | null) ?? undefined);
+    });
+    return () => {
+      on = false;
+    };
+  }, [hq.revision]);
 
   const first = hq.fullName.split(" ")[0];
   const { firms, income, attention, recent, system, support } = data ?? {};
@@ -141,7 +156,6 @@ export function OverviewPage() {
     <Page
       title={first ? `Merhaba ${first}` : "Genel bakış"}
       description="İlgilenmeniz gerekenler ve Motivera'nın bugünkü durumu. Sayfa dakikada bir yenilenir."
-      illustration="firms"
     >
       {failed && (
         <Alert tone="danger">
@@ -191,6 +205,12 @@ export function OverviewPage() {
                 />
               )}
             </Figures>
+          )}
+
+          {charts && (
+            <Suspense fallback={<div className="h-72 rounded-shell bg-surface-muted" />}>
+              <OverviewCharts charts={charts} status={firms} />
+            </Suspense>
           )}
 
           <div
