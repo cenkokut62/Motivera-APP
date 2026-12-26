@@ -32,6 +32,7 @@ import {
   ReviewDate,
   PolicyBody,
   TextAside,
+  PolicyDocument,
   type VersionEntry,
   VersionHistory,
 } from "./policy-extras";
@@ -1179,6 +1180,7 @@ function PolicyText({
   editable: boolean;
 }) {
   const [compare, setCompare] = useState(false);
+  const [asDocument, setAsDocument] = useState(false);
   const roleNames = new Map(roles.map((r) => [r.id, r.name]));
   // An old value of a changed rule still written in the text.
   const stale = [...(diff?.changed.values() ?? [])]
@@ -1191,28 +1193,25 @@ function PolicyText({
     .filter((v) => says(body, v));
   const changes = published === undefined ? undefined : diffText(published, body);
 
+  const rules = version.params.map((p) => ({
+    code: p.code,
+    label: p.label,
+    value: formatValue(p, p.value, roleNames),
+    sentence: <RuleSentence rule={p} value={p.value} roles={roleNames} />,
+  }));
+  const draft = version.status === "draft";
+  const printed = <PolicyDocument name={name} body={body} rules={rules} draft={draft} />;
+  const inDocument = body !== "" && (!editable || asDocument);
   const aside = (
-    <TextAside
-      name={name}
-      body={body}
-      rules={version.params.map((p) => ({
-        code: p.code,
-        label: p.label,
-        value: formatValue(p, p.value, roleNames),
-        sentence: <RuleSentence rule={p} value={p.value} roles={roleNames} />,
-      }))}
-      draft={version.status === "draft"}
-    />
+    <TextAside name={name} body={body} rules={rules} draft={draft} printed={inDocument} />
   );
-  const columns = "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]";
+  const columns = cn("grid items-start gap-6", !inDocument && "lg:grid-cols-[minmax(0,1fr)_17rem]");
 
   if (!editable)
     return (
       <div className={columns}>
         {body ? (
-          <div data-policy-text>
-            <PolicyBody body={body} />
-          </div>
+          printed
         ) : (
           <p className="text-sm text-foreground-muted">{t("Bu sürümde metin yok.")}</p>
         )}
@@ -1250,7 +1249,13 @@ function PolicyText({
             {t("Yayındaki metinle farkı göster")}
           </label>
         )}
-        {compare && changes ? (
+        <label className="flex items-center gap-2 text-sm">
+          <Switch checked={asDocument} onCheckedChange={setAsDocument} />
+          {t("Belge olarak göster")}
+        </label>
+        {asDocument ? (
+          printed
+        ) : compare && changes ? (
           <div className="flex flex-col gap-3">
             {changes.removed.map((p) => (
               <div

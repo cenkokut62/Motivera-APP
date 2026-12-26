@@ -123,6 +123,7 @@ const DONE = [
   "src/pages/document-settings.tsx",
   "src/pages/legal-texts.tsx",
   "src/pages/library-page.tsx",
+  "src/pages/pdf-pane.tsx",
   "src/pages/performance-page.tsx",
   "src/pages/surveys-page.tsx",
   "src/pages/survey-editor.tsx",

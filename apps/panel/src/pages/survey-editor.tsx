@@ -384,30 +384,32 @@ export function SurveyEditor({
             </p>
           )}
 
-          <div className="bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background py-4 sm:sticky">
-            <span className="text-sm text-foreground-muted">
-              {!hire && reach && t("{count} kişiye gidecek", { count: people })}
-            </span>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant="ghost"
-                disabled={busy || !complete}
-                onClick={() => void save("draft")}
-              >
-                {t("Taslak kaydet")}
-              </Button>
-              {!hire && (
+          <div className="bg-surface sm:sticky sm:bottom-0 sm:pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-background py-3 pr-3 pl-5 shadow-lg">
+              <span className="text-sm text-foreground-muted">
+                {!hire && reach && t("{count} kişiye gidecek", { count: people })}
+              </span>
+              <div className="flex flex-wrap gap-2">
                 <Button
-                  variant="secondary"
-                  disabled={busy || !complete || !openOn || tooFew}
-                  onClick={() => void save("schedule")}
+                  variant="ghost"
+                  disabled={busy || !complete}
+                  onClick={() => void save("draft")}
                 >
-                  <CalendarClock aria-hidden /> {t("Zamanla")}
+                  {t("Taslak kaydet")}
                 </Button>
-              )}
-              <Button disabled={busy || !complete || tooFew} onClick={() => void save("open")}>
-                {t("Anketi aç")}
-              </Button>
+                {!hire && (
+                  <Button
+                    variant="secondary"
+                    disabled={busy || !complete || !openOn || tooFew}
+                    onClick={() => void save("schedule")}
+                  >
+                    <CalendarClock aria-hidden /> {t("Zamanla")}
+                  </Button>
+                )}
+                <Button disabled={busy || !complete || tooFew} onClick={() => void save("open")}>
+                  {t("Anketi aç")}
+                </Button>
+              </div>
             </div>
           </div>
         </div>

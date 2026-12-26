@@ -363,11 +363,11 @@ Onaylanan maaş avansı `advances` tablosuna düşer; çalışan yalnızca kendi
 
 ## Evrak (2026-12-22)
 
-- `rpc('my_documents', {p_tenant_id})`: kişiye gösterilen etkin evraklar (tüm firma ya da kişinin bölümü, lokasyonu veya kendisi seçilmişse): `id, title, category, description, requires_ack, valid_until, version, file_path, file_name, size_bytes, updated_at, acked_at`. Onay isteyen ve `acked_at` boş olanlar önde gelir. Hesabı olmayan ya da ayrılmış kişide `42501`.
+- `rpc('my_documents', {p_tenant_id})`: kişiye gösterilen etkin evraklar (tüm firma ya da kişinin bölümü, lokasyonu veya kendisi seçilmişse): `id, title, category, description, requires_ack, valid_until, version, file_path, file_name, size_bytes, updated_at, acked_at, note`. `note` (2026-12-27): güncel sürümde neyin değiştiği; boş olabilir, doluysa ve `version` > 1 ise "Bu sürümde değişen: …" diye gösterin. Onay isteyen ve `acked_at` boş olanlar önde gelir. Hesabı olmayan ya da ayrılmış kişide `42501`.
 - Dosya: özel `library` Storage alanı, `supabase.storage.from('library').createSignedUrl(file_path, 120)` (kişinin kendi oturumuyla; yalnızca kendi firmasının dosyası okunur). Yalnızca PDF.
 - `rpc('ack_document', {p_document_id, p_version})`: sürümü "okudum, onayladım" diye kaydeder (tekrar çağrı zararsız). **`p_version` (2026-12-23):** kişinin açıp okuduğu sürümü, yani `my_documents` cevabındaki `version` değerini gönderin. Arada yeni sürüm yayınlandıysa onay kaydedilmez ve `55000` döner: `my_documents` listesini yenileyin ve "Bu evrakın yeni sürümü yayınlandı. Yeni sürümü okuyup onaylayın." deyin. `p_version` göndermeyen eski uygulama çalışmaya devam eder ama onayı o anki güncel sürüme yazılır; bu yüzden göndermeniz gerekir. Onay istemeyen ya da arşivdeki evrakta hata. İlgili `document_ack` bildirimi okundu olur.
 - Bildirim `kind: 'document_ack'`, `data: {title, document_id, version}`; push başlığı "Okumanız gereken evrak", gövde evrak başlığı. Dokunulunca Evrak ekranını açın. Bildirim metni: "Okumanız gereken evrak: {title}".
-- Hatırlatma: onay vermeyene `kind: 'document_reminder'` (`data: {title, document_id, version}`, push "Okumanız gereken evrak (hatırlatma)"); `ack_document` hatırlatma bildirimini de okundu yapar. Yönetici için `kind: 'document_expiring'` (`data: {title, document_id, expired}`), Evrak ekranına açılır.
+- Hatırlatma (2026-12-27'den beri yönetici panelden elle de gönderir, evrak başına günde en çok bir kez): onay vermeyene `kind: 'document_reminder'` (`data: {title, document_id, version}`, push "Okumanız gereken evrak (hatırlatma)"); `ack_document` hatırlatma bildirimini de okundu yapar. Yönetici için `kind: 'document_expiring'` (`data: {title, document_id, expired}`), Evrak ekranına açılır.
 - Yönetim (yazma, yükleme, sürüm, arşiv, rapor) yalnızca web panelindedir. Panelin editöründe yazılan evrak da mobile PDF olarak gelir.
 
 ## Zimmet (2026-12-22)
@@ -555,6 +555,8 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 - Sistem e-postaları kişinin `user_profiles.locale` diliyle gider (Motivera ekibine ve HQ'nun firmaya yazdıkları Türkçe kalır). SMS'ler ve e-postadaki onay sayfası da bu dille gider; yeni eklenen (henüz dil seçmemiş) personele Türkçe gider.
 
 ## Değişiklik günlüğü
+
+- **2026-12-27** — Evrak: `rpc('my_documents')` cevabına `note` eklendi (sürüm notu); `document_reminder` artık yönetici elle de gönderebilir, veri şekli aynı. Panel tarafında `document_report` bölüm döndürür, `remind_document` ve `document_stats` yalnızca web. Geriye uyumlu.
 
 - **2026-12-27:** Anketler çok soruluk oldu: `rpc('my_survey_forms')` ve `rpc('answer_survey_form')`, yeni bildirim türü `survey_reminder` (yukarıda, "Çalışan anketi"). **Mobilde yeni ekran gerekir;** yapılana kadar çok soruluk anketler telefonda görünmez. Eski çağrılar yalnızca tek soruluk tavsiye anketi için çalışmaya devam eder.
 - **2026-12-27:** `request_detail` yeni alanları `can_message`, `can_remind`, `budget` (yukarıda, "Talep yazışması"). Geriye uyumlu.
