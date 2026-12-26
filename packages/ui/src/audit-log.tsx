@@ -114,11 +114,11 @@ export function AuditLog({
     e.actor_user_id
       ? (names.get(e.actor_user_id) ?? (people ? t("Silinmiş kullanıcı") : "—"))
       : t("Sistem"),
-    AUDIT_ACTIONS[e.action] ?? e.action,
+    t(AUDIT_ACTIONS[e.action] ?? e.action),
     // A data copy is logged on "tenants"; the topic is the whole firm.
     e.action === "export" && e.table_name === "tenants"
       ? t("Firma verisi")
-      : (AUDIT_TABLES[e.table_name] ?? e.table_name),
+      : t(AUDIT_TABLES[e.table_name] ?? e.table_name),
     auditDetail(e),
   ];
 

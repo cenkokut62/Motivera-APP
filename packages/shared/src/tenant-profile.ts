@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { phrase } from "./say";
 import { SECTORS } from "./signup";
 
 export const COMPANY_TYPES = {
@@ -36,16 +37,18 @@ const text = (max: number) =>
   z
     .string()
     .trim()
-    .max(max, `En çok ${max} karakter`)
+    .max(max, { error: () => phrase("En çok {count} karakter", { count: max }) })
     .transform((v) => v || null);
-const pattern = (clean: (v: string) => string, re: RegExp, message: string) =>
+const pattern = (clean: (v: string) => string, re: RegExp, message: string | (() => string)) =>
   z
     .string()
     .transform((v) => clean(v.trim()))
-    .refine((v) => !v || re.test(v), message)
+    .refine((v) => !v || re.test(v), { error: message })
     .transform((v) => v || null);
-const digits = (n: number, message = `${n} rakam yazın`) =>
-  pattern((v) => v.replace(/[\s.-]/g, ""), new RegExp(`^\\d{${n}}$`), message);
+const digits = (
+  n: number,
+  message: string | (() => string) = () => phrase("{count} rakam yazın", { count: n }),
+) => pattern((v) => v.replace(/[\s.-]/g, ""), new RegExp(`^\\d{${n}}$`), message);
 const mail = pattern(
   (v) => v,
   /^(?=.{1,254}$)[^@\s]+@[^@\s]+\.[^@\s]+$/,
@@ -180,5 +183,7 @@ export function tenantProfileText(
     company_type: COMPANY_TYPES,
     hazard_class: HAZARD_CLASSES,
   };
-  return map[field]?.[String(v)] ?? String(v);
+  // Only the fixed choices are translated; what a person typed is shown as typed.
+  const choice = map[field]?.[String(v)];
+  return choice ? phrase(choice) : String(v);
 }

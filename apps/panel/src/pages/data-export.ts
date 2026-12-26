@@ -46,10 +46,11 @@ const asText = (v: string) => `'${v}`;
 const decimal = (v: string) => v.replace(".", ",");
 const NO: Column = ["employee_no", t("Sicil")];
 const NAME: Column = ["name", t("Ad soyad")];
+const shown = (o: Map): Map => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, t(v)]));
 const PROFILE_FORMAT: Partial<Record<TenantProfileField, Column[2]>> = {
-  sector: SECTORS,
-  company_type: COMPANY_TYPES,
-  hazard_class: HAZARD_CLASSES,
+  sector: shown(SECTORS),
+  company_type: shown(COMPANY_TYPES),
+  hazard_class: shown(HAZARD_CLASSES),
   tax_no: asText,
   mersis_no: asText,
   postal_code: asText,
@@ -61,7 +62,7 @@ export const SHEETS: [key: string, file: string, columns: Column[]][] = [
   [
     "tenant_profile",
     "firma-profili",
-    TENANT_PROFILE_FIELDS.map((f): Column => [f, TENANT_PROFILE_LABELS[f], PROFILE_FORMAT[f]]),
+    TENANT_PROFILE_FIELDS.map((f): Column => [f, t(TENANT_PROFILE_LABELS[f]), PROFILE_FORMAT[f]]),
   ],
   [
     "employees",

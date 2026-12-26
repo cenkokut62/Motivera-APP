@@ -309,7 +309,7 @@ function Identity({
                 onClick={() => focusField(f)}
                 className="min-h-8 rounded-full px-3 text-[0.8125rem] ring-1 ring-border-input transition-colors ring-inset hover:bg-surface-muted"
               >
-                {TENANT_PROFILE_LABELS[f]}
+                {t(TENANT_PROFILE_LABELS[f])}
               </button>
             ))}
             {missing.length > 5 && (
@@ -622,7 +622,7 @@ function ProfileForm({
     const name = draft.name.trim();
     if (!name) next.name = t("Firma adını yazın");
     if (phoneIncomplete()) next.phone = t("Telefon numarası eksik");
-    for (const i of parsed.error?.issues ?? []) next[String(i.path[0])] ??= i.message;
+    for (const i of parsed.error?.issues ?? []) next[String(i.path[0])] ??= t(i.message);
     setErrors(next);
     if (!parsed.success || Object.keys(next).length) {
       const first = ["name", ...TENANT_PROFILE_FIELDS].find((f) => next[f]);
@@ -664,7 +664,7 @@ function ProfileForm({
     return (
       <Field
         key={f}
-        label={TENANT_PROFILE_LABELS[f]}
+        label={t(TENANT_PROFILE_LABELS[f])}
         hint={HINTS[f]}
         error={errors[f]}
         className={cn(WIDE.includes(f) && "sm:col-span-2")}
@@ -679,7 +679,7 @@ function ProfileForm({
                 <SelectItem value={NONE}>{t("Seçilmedi")}</SelectItem>
                 {Object.entries(options).map(([k, v]) => (
                   <SelectItem key={k} value={k}>
-                    {v}
+                    {t(v)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -735,8 +735,8 @@ function ProfileForm({
       {TENANT_PROFILE_SECTIONS.map((s) => (
         <Block
           key={s.id}
-          title={s.title}
-          note={s.note}
+          title={t(s.title)}
+          note={t(s.note)}
           icon={SECTION_ICONS[s.id]}
           bodyClassName="grid gap-4 p-4 sm:grid-cols-2 sm:p-5"
         >

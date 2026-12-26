@@ -1,3 +1,4 @@
+import { setSharedLanguage } from "@motivera/shared";
 import { Fragment, type ReactNode, createElement } from "react";
 
 /**
@@ -91,3 +92,6 @@ export function rich(
 
 /** Marks a label that is translated later, where it is shown: `t(SECTION.title)`. */
 export const msg = (key: string) => key;
+
+// Sentences the shared package builds follow the screen's language.
+setSharedLanguage(t, dateLocale);

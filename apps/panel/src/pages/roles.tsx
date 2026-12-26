@@ -40,7 +40,7 @@ const ALL_KEYS = Object.keys(PERMISSIONS) as PermissionKey[];
 const MODULES = Object.keys(MODULE_LABELS).map(
   (module) => [module, ALL_KEYS.filter((k) => PERMISSIONS[k].module === module)] as const,
 );
-const MODULE_OPTIONS = MODULES.map(([m]) => ({ value: m, label: MODULE_LABELS[m] ?? m }));
+const MODULE_OPTIONS = MODULES.map(([m]) => ({ value: m, label: t(MODULE_LABELS[m] ?? m) }));
 
 const nameError = (name: string) =>
   name.trim().length === 0
@@ -159,7 +159,7 @@ export function RolesView({
             return (
               <div className="flex max-w-72 flex-wrap gap-1.5">
                 {mods.slice(0, 3).map((m) => (
-                  <Badge key={m}>{MODULE_LABELS[m] ?? m}</Badge>
+                  <Badge key={m}>{t(MODULE_LABELS[m] ?? m)}</Badge>
                 ))}
                 {mods.length > 3 && <Badge>+{mods.length - 3}</Badge>}
               </div>
@@ -454,9 +454,9 @@ function RoleSheet({
           const on = keys.filter((k) => role.permissions.has(k)).length;
           return (
             <fieldset key={module} className="overflow-hidden rounded-card ring-1 ring-border/80">
-              <legend className="sr-only">{MODULE_LABELS[module] ?? module}</legend>
+              <legend className="sr-only">{t(MODULE_LABELS[module] ?? module)}</legend>
               <div aria-hidden className="flex items-center justify-between bg-surface px-4 py-2.5">
-                <span className="text-sm font-semibold">{MODULE_LABELS[module] ?? module}</span>
+                <span className="text-sm font-semibold">{t(MODULE_LABELS[module] ?? module)}</span>
                 <span className="text-xs text-foreground-muted tabular-nums">
                   {on}/{keys.length}
                 </span>
@@ -469,7 +469,7 @@ function RoleSheet({
                     className="flex min-h-12 cursor-pointer items-center justify-between gap-4 border-t border-border/70 px-4 py-2 text-sm has-[:disabled]:cursor-not-allowed"
                   >
                     <span className={held ? "" : "text-foreground-muted"}>
-                      {PERMISSIONS[key].label}
+                      {t(PERMISSIONS[key].label)}
                       {closedByPackage(panel, key) ? (
                         <span className="ml-1.5 text-xs">{t("(paketinizde yok)")}</span>
                       ) : (

@@ -54,11 +54,11 @@ export function PlanContents({ plan, className }: { plan: PlanInput; className?:
           return (
             <Line
               key={m.key}
-              title={single ? FEATURES[features[0]!].label : m.label}
+              title={t(single ? FEATURES[features[0]!].label : m.label)}
               detail={
                 single
-                  ? FEATURES[features[0]!].description
-                  : features.map((f) => FEATURES[f].label).join(", ")
+                  ? t(FEATURES[features[0]!].description)
+                  : features.map((f) => t(FEATURES[f].label)).join(", ")
               }
             />
           );
@@ -67,7 +67,7 @@ export function PlanContents({ plan, className }: { plan: PlanInput; className?:
       </ul>
       <p className="border-t border-border/70 pt-3 text-[0.8125rem] leading-relaxed text-foreground-muted">
         <span className="font-medium text-foreground">{t("Her pakette:")} </span>
-        {CORE_FEATURES.join(", ")}
+        {CORE_FEATURES.map((f) => t(f)).join(", ")}
       </p>
     </div>
   );

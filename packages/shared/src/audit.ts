@@ -1,3 +1,5 @@
+import { phrase } from "./say";
+
 /** One audit_log row as a screen reads it. The values (old_data, new_data) are closed to clients. */
 export interface AuditRow {
   id: number;
@@ -194,21 +196,24 @@ const FIELDS: Record<string, string> = {
 
 /** Extra line under a row; empty when there is nothing to add. */
 export function auditDetail(r: AuditEntry): string {
-  if (r.table_name === "tenant_list") return `${r.files ?? 0} firma`;
+  if (r.table_name === "tenant_list") return phrase("{count} firma", { count: r.files ?? 0 });
   if (r.action === "export")
-    return `${r.sensitive ? "Hassas bilgiler dahil" : "Hassas bilgiler hariç"}, ${r.files ?? 0} dosya`;
+    return [
+      r.sensitive ? phrase("Hassas bilgiler dahil") : phrase("Hassas bilgiler hariç"),
+      phrase("{count} dosya", { count: r.files ?? 0 }),
+    ].join(", ");
   if (r.action === "reveal")
     return [r.field ?? []]
       .flat()
-      .map((f) => FIELDS[f] ?? f)
+      .map((f) => (FIELDS[f] ? phrase(FIELDS[f]) : f))
       .join(", ");
   if (r.action === "view")
     return [r.field ?? []]
       .flat()
-      .map((f) => PANEL_PAGES[f] ?? f)
+      .map((f) => (PANEL_PAGES[f] ? phrase(PANEL_PAGES[f]) : f))
       .join(", ");
-  if (r.count > 1) return `${r.count} kayıt`;
-  return r.changed?.length ? `${r.changed.length} alan` : "";
+  if (r.count > 1) return phrase("{count} kayıt", { count: r.count });
+  return r.changed?.length ? phrase("{count} alan", { count: r.changed.length }) : "";
 }
 
 /** Rows of one transaction (same time, person, action and table) become one entry; order is kept. */

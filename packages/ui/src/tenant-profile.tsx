@@ -133,7 +133,7 @@ function Value({ field, profile }: { field: TenantProfileField; profile: TenantP
           {shown}
         </span>
       )}
-      {COPY.includes(field) && <CopyButton value={v} label={TENANT_PROFILE_LABELS[field]} />}
+      {COPY.includes(field) && <CopyButton value={v} label={t(TENANT_PROFILE_LABELS[field])} />}
     </span>
   );
 }
@@ -151,7 +151,12 @@ export function TenantProfileDetails({ profile }: { profile: TenantProfile }) {
   return (
     <div className="grid items-start gap-4 lg:grid-cols-2">
       {TENANT_PROFILE_SECTIONS.map((s) => (
-        <Block key={s.id} title={s.title} icon={SECTION_ICONS[s.id]} bodyClassName={blockBodyClass}>
+        <Block
+          key={s.id}
+          title={t(s.title)}
+          icon={SECTION_ICONS[s.id]}
+          bodyClassName={blockBodyClass}
+        >
           <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
             {s.fields.map((f) => (
               <div
@@ -163,7 +168,7 @@ export function TenantProfileDetails({ profile }: { profile: TenantProfile }) {
                 )}
               >
                 <dt className="text-[0.8125rem] text-foreground-muted">
-                  {TENANT_PROFILE_LABELS[f]}
+                  {t(TENANT_PROFILE_LABELS[f])}
                 </dt>
                 <dd className="flex min-h-8 items-center text-sm">
                   <Value field={f} profile={profile} />

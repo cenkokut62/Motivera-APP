@@ -224,7 +224,7 @@ function SubscriptionFacts({ sub, staff }: { sub: Subscription; staff: number })
         icon={ShieldCheck}
         tone={s.tone === "accent" ? "neutral" : s.tone}
         label={t("Durum")}
-        value={s.label}
+        value={t(s.label)}
         note={
           ended
             ? t("Devam etmek için paket seçin")
