@@ -1,3 +1,4 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Badge,
   Block,
@@ -42,7 +43,7 @@ interface Person {
   last_name: string;
 }
 
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "medium" });
 const day = (v: string) => dateFmt.format(new Date(`${v}T00:00:00`));
 const inDays = (days: number) => new Date(Date.now() + days * 864e5).toLocaleDateString("sv-SE");
 
@@ -110,20 +111,22 @@ export function TrainingPage() {
 
   return (
     <Page
-      title="Eğitimler"
-      description="Alınan eğitimler ve sertifikalar. Süresi dolmadan 30 gün önce kişiye ve yetkiliye bildirim gider."
+      title={t("Eğitimler")}
+      description={t(
+        "Alınan eğitimler ve sertifikalar. Süresi dolmadan 30 gün önce kişiye ve yetkiliye bildirim gider.",
+      )}
     >
       <Block
-        title="Kayıtlar"
+        title={t("Kayıtlar")}
         icon={GraduationCap}
         bodyClassName={blockBodyClass}
-        note="Belgenin dosyasını çalışanın kartındaki Belgeler bölümüne yükleyin."
+        note={t("Belgenin dosyasını çalışanın kartındaki Belgeler bölümüne yükleyin.")}
       >
-        <div className="flex gap-2" role="group" aria-label="Kayıt süzgeci">
+        <div className="flex gap-2" role="group" aria-label={t("Kayıt süzgeci")}>
           {(
             [
-              ["due", "Süresi dolan ve yaklaşan"],
-              ["all", "Tümü"],
+              ["due", t("Süresi dolan ve yaklaşan")],
+              ["all", t("Tümü")],
             ] as const
           ).map(([value, label]) => (
             <Button
@@ -139,7 +142,7 @@ export function TrainingPage() {
         </div>
         {shown.length === 0 ? (
           <EmptyState
-            title={filter === "all" ? "Henüz kayıt yok" : "Süresi yaklaşan sertifika yok"}
+            title={filter === "all" ? t("Henüz kayıt yok") : t("Süresi yaklaşan sertifika yok")}
           />
         ) : (
           <Rows>
@@ -147,15 +150,15 @@ export function TrainingPage() {
               <Row
                 key={r.id}
                 title={
-                  r.employees ? `${r.employees.first_name} ${r.employees.last_name}` : "Çalışan"
+                  r.employees ? `${r.employees.first_name} ${r.employees.last_name}` : t("Çalışan")
                 }
                 detail={`${name(r.training_id)}, ${day(r.completed_on)}${
-                  r.expires_on ? `. Geçerlilik sonu ${day(r.expires_on)}` : ""
+                  r.expires_on ? t(". Geçerlilik sonu {x}", { x: day(r.expires_on) }) : ""
                 }`}
               >
                 {r.expires_on && r.expires_on <= soon && (
                   <Badge tone={r.expires_on < today ? "danger" : "warning"}>
-                    {r.expires_on < today ? "Süresi doldu" : "Yaklaşıyor"}
+                    {r.expires_on < today ? t("Süresi doldu") : t("Yaklaşıyor")}
                   </Badge>
                 )}
                 {canEdit && <RemoveRecord id={r.id} onDone={load} />}
@@ -177,19 +180,19 @@ function RemoveRecord({ id, onDone }: { id: string; onDone: () => Promise<void> 
   async function remove() {
     const { error } = await supabase.from("training_records").delete().eq("id", id);
     setOpen(false);
-    if (error) toast.error("Silinemedi");
+    if (error) toast.error(t("Silinemedi"));
     await onDone();
   }
   return (
     <>
       <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>
-        Sil
+        {t("Sil")}
       </Button>
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
-        title="Bu eğitim kaydı silinsin mi?"
-        confirmLabel="Sil"
+        title={t("Bu eğitim kaydı silinsin mi?")}
+        confirmLabel={t("Sil")}
         onConfirm={() => void remove()}
       />
     </>
@@ -226,40 +229,40 @@ function AddRecords({
     if (error)
       return toast.error(
         error.code === "23505"
-          ? "Seçilenlerden birinin bu tarihte aynı kaydı var"
-          : "Kaydedilemedi. Tekrar deneyin.",
+          ? t("Seçilenlerden birinin bu tarihte aynı kaydı var")
+          : t("Kaydedilemedi. Tekrar deneyin."),
       );
-    toast.success(`${chosen.length} kayıt eklendi`);
+    toast.success(t("{count} kayıt eklendi", { count: chosen.length }));
     setChosen([]);
     await onSaved();
   }
 
   return (
-    <Block title="Katılım ekle" icon={GraduationCap} bodyClassName={blockBodyClass}>
+    <Block title={t("Katılım ekle")} icon={GraduationCap} bodyClassName={blockBodyClass}>
       <form onSubmit={save} className="flex flex-col gap-4">
         <div className="flex flex-wrap gap-3">
-          <Field label="Eğitim" className="min-w-56 flex-1">
+          <Field label={t("Eğitim", undefined, "training")} className="min-w-56 flex-1">
             {(p) => (
               <Select value={training} onValueChange={setTraining}>
                 <SelectTrigger {...p}>
-                  <SelectValue placeholder="Seçin" />
+                  <SelectValue placeholder={t("Seçin")} />
                 </SelectTrigger>
                 <SelectContent>
-                  {trainings.map((t) => (
-                    <SelectItem key={t.id} value={t.id}>
-                      {t.name}
+                  {trainings.map((item) => (
+                    <SelectItem key={item.id} value={item.id}>
+                      {item.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             )}
           </Field>
-          <Field label="Tamamlandığı tarih">
+          <Field label={t("Tamamlandığı tarih")}>
             {(p) => <Input {...p} type="date" value={on} onChange={(e) => setOn(e.target.value)} />}
           </Field>
         </div>
         <fieldset className="flex max-h-64 flex-col gap-2 overflow-y-auto">
-          <legend className="mb-2 text-sm font-medium">Katılanlar</legend>
+          <legend className="mb-2 text-sm font-medium">{t("Katılanlar")}</legend>
           {people.map((person) => (
             <label key={person.id} className="flex items-center gap-2 text-sm">
               <Checkbox
@@ -279,7 +282,7 @@ function AddRecords({
           className="self-start"
           disabled={busy || !training || !on || chosen.length === 0}
         >
-          Kaydet
+          {t("Kaydet")}
         </Button>
       </form>
     </Block>
@@ -309,8 +312,8 @@ function Catalogue({
     if (error)
       return toast.error(
         error.code === "23505"
-          ? "Bu adla bir eğitim var"
-          : "Kaydedilemedi. Ad ve ay sayısını denetleyin.",
+          ? t("Bu adla bir eğitim var")
+          : t("Kaydedilemedi. Ad ve ay sayısını denetleyin."),
       );
     setTitle("");
     setMonths("");
@@ -318,34 +321,38 @@ function Catalogue({
   }
 
   return (
-    <Block title="Eğitim listesi" icon={GraduationCap} bodyClassName={blockBodyClass}>
+    <Block title={t("Eğitim listesi")} icon={GraduationCap} bodyClassName={blockBodyClass}>
       {trainings.length === 0 ? (
-        <EmptyState title="Henüz eğitim tanımlanmadı" />
+        <EmptyState title={t("Henüz eğitim tanımlanmadı")} />
       ) : (
         <Rows>
-          {trainings.map((t) => (
+          {trainings.map((item) => (
             <Row
-              key={t.id}
-              title={t.name}
-              detail={t.valid_months ? `${t.valid_months} ay geçerli` : "Süresiz"}
+              key={item.id}
+              title={item.name}
+              detail={
+                item.valid_months
+                  ? t("{count} ay geçerli", { count: item.valid_months })
+                  : t("Süresiz")
+              }
             />
           ))}
         </Rows>
       )}
       {canEdit && (
         <form onSubmit={add} className="flex flex-wrap items-end gap-3">
-          <Field label="Eğitim adı" className="min-w-56 flex-1">
+          <Field label={t("Eğitim adı")} className="min-w-56 flex-1">
             {(p) => (
               <Input
                 {...p}
                 maxLength={150}
-                placeholder="Örn. Yüksekte çalışma"
+                placeholder={t("Örn. Yüksekte çalışma")}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
               />
             )}
           </Field>
-          <Field label="Geçerlilik (ay, isteğe bağlı)">
+          <Field label={t("Geçerlilik (ay, isteğe bağlı)")}>
             {(p) => (
               <Input
                 {...p}
@@ -358,7 +365,7 @@ function Catalogue({
             )}
           </Field>
           <Button type="submit" disabled={!title.trim()}>
-            Eğitim ekle
+            {t("Eğitim ekle")}
           </Button>
         </form>
       )}

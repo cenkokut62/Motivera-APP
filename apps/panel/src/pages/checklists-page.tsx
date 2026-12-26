@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Badge,
   Button,
@@ -71,12 +72,16 @@ interface Template {
 
 const AUTO_START: Record<Kind, { label: string; hint: string }> = {
   onboarding: {
-    label: "Yeni personel eklenince kendiliğinden başlat",
-    hint: "İşe giriş tarihi en çok 7 gün önce ya da ileride olan kişilerde başlar; Excel aktarımı da buna dahildir.",
+    label: t("Yeni personel eklenince kendiliğinden başlat"),
+    hint: t(
+      "İşe giriş tarihi en çok 7 gün önce ya da ileride olan kişilerde başlar; Excel aktarımı da buna dahildir.",
+    ),
   },
   offboarding: {
-    label: "Ayrılış girilince kendiliğinden başlat",
-    hint: "Personel kartında durum “Ayrılış sürecinde” ya da “Ayrıldı” olup ayrılış tarihi girilince başlar.",
+    label: t("Ayrılış girilince kendiliğinden başlat"),
+    hint: t(
+      "Personel kartında durum “Ayrılış sürecinde” ya da “Ayrıldı” olup ayrılış tarihi girilince başlar.",
+    ),
   },
 };
 
@@ -132,24 +137,30 @@ export function ChecklistsPage() {
 
   return (
     <Page
-      title="Süreçler"
-      description="Yeni gelen ve ayrılan kişiler için yapılacak işleri tek listede toplar."
-      actions={manage && <Button onClick={() => setStarting(true)}>Süreç başlat</Button>}
+      title={t("Süreçler")}
+      description={t("Yeni gelen ve ayrılan kişiler için yapılacak işleri tek listede toplar.")}
+      actions={manage && <Button onClick={() => setStarting(true)}>{t("Süreç başlat")}</Button>}
     >
       {manage && (
         <ol className="grid gap-3 framed p-4 text-sm sm:grid-cols-3">
           {[
             [
-              "Listeyi hazırlayın",
-              "İşe giriş ve işten çıkış için hazır bir örnek var; “Listeler” sekmesinden kendinize göre değiştirin.",
+              t("Listeyi hazırlayın"),
+              t(
+                "İşe giriş ve işten çıkış için hazır bir örnek var; “Listeler” sekmesinden kendinize göre değiştirin.",
+              ),
             ],
             [
-              "Kişi için başlatın",
-              "“Süreç başlat”: kişiyi ve tarihi seçin. Görevler, sahipleri ve son günleriyle açılır; herkese bildirim gider.",
+              t("Kişi için başlatın"),
+              t(
+                "“Süreç başlat”: kişiyi ve tarihi seçin. Görevler, sahipleri ve son günleriyle açılır; herkese bildirim gider.",
+              ),
             ],
             [
-              "İzleyin",
-              "Görev sahipleri kendi işini işaretler; “Takip” sekmesinde kimin neyi beklettiğini görürsünüz.",
+              t("İzleyin"),
+              t(
+                "Görev sahipleri kendi işini işaretler; “Takip” sekmesinde kimin neyi beklettiğini görürsünüz.",
+              ),
             ],
           ].map(([h, t], i) => (
             <li key={h} className="flex gap-3">
@@ -167,52 +178,56 @@ export function ChecklistsPage() {
       <Tabs defaultValue="gorevler">
         <TabsList>
           <TabsTrigger value="gorevler">
-            Görevlerim{mine?.length ? ` (${mine.length})` : ""}
+            {t("Görevlerim")}
+            {mine?.length ? ` (${mine.length})` : ""}
           </TabsTrigger>
-          {manage && <TabsTrigger value="takip">Takip</TabsTrigger>}
-          {manage && <TabsTrigger value="listeler">Listeler</TabsTrigger>}
+          {manage && <TabsTrigger value="takip">{t("Takip")}</TabsTrigger>}
+          {manage && <TabsTrigger value="listeler">{t("Listeler")}</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="gorevler">
           {mine === undefined ? (
-            <p className="text-sm text-foreground-muted">Yükleniyor…</p>
+            <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
           ) : mine.length === 0 ? (
             <p className="framed px-4 py-6 text-sm text-foreground-muted">
-              Sizi bekleyen görev yok. Size bir görev atandığında burada ve bildirimlerde görünür.
+              {t(
+                "Sizi bekleyen görev yok. Size bir görev atandığında burada ve bildirimlerde görünür.",
+              )}
             </p>
           ) : (
-            <Block title="Sizi bekleyen görevler" icon={MODULE_ICONS.surecler}>
+            <Block title={t("Sizi bekleyen görevler")} icon={MODULE_ICONS.surecler}>
               <Rows>
-                {mine.map((t) => (
-                  <li key={t.id} className="flex flex-wrap items-start gap-3 px-2.5 py-2.5">
+                {mine.map((task) => (
+                  <li key={task.id} className="flex flex-wrap items-start gap-3 px-2.5 py-2.5">
                     <input
                       type="checkbox"
                       className="mt-1 size-4"
-                      aria-label={`${t.title} tamamlandı`}
+                      aria-label={t("{title} tamamlandı", { title: task.title })}
                       checked={false}
-                      onChange={() => void tick(t)}
+                      onChange={() => void tick(task)}
                     />
                     <span className="flex min-w-0 flex-1 basis-56 flex-col">
-                      <span className="text-sm font-medium">{t.title}</span>
+                      <span className="text-sm font-medium">{task.title}</span>
                       <span className="text-xs text-foreground-muted">
-                        {t.person_name} · {KIND_LABEL[t.kind]} · son gün {fmtDay(t.due_on)}
-                        {t.shared ? " · İK ortak görevi" : ""}
+                        {task.person_name} · {KIND_LABEL[task.kind]} ·{" "}
+                        {t("son gün {day}", { day: fmtDay(task.due_on) })}
+                        {task.shared ? t(" · İK ortak görevi") : ""}
                       </span>
                     </span>
-                    {t.overdue && <Badge tone="danger">Gecikmiş</Badge>}
+                    {task.overdue && <Badge tone="danger">{t("Gecikmiş")}</Badge>}
                     <CommentsButton
-                      title={t.title}
-                      count={t.comments ?? 0}
-                      open={talking === t.id}
-                      onClick={() => setTalking(talking === t.id ? null : t.id)}
+                      title={task.title}
+                      count={task.comments ?? 0}
+                      open={talking === task.id}
+                      onClick={() => setTalking(talking === task.id ? null : task.id)}
                     />
-                    {talking === t.id && (
+                    {talking === task.id && (
                       <TaskComments
-                        taskId={t.id}
+                        taskId={task.id}
                         canWrite
                         onCount={(n) =>
                           setMine((xs) =>
-                            xs?.map((x) => (x.id === t.id ? { ...x, comments: n } : x)),
+                            xs?.map((x) => (x.id === task.id ? { ...x, comments: n } : x)),
                           )
                         }
                       />
@@ -228,21 +243,21 @@ export function ChecklistsPage() {
           <TabsContent value="takip">
             {runs.length === 0 ? (
               <p className="framed px-4 py-6 text-sm text-foreground-muted">
-                Henüz başlatılmış liste yok. Sağ üstteki “Süreç başlat” ile ilk listeyi açın.
+                {t("Henüz başlatılmış liste yok. Sağ üstteki “Süreç başlat” ile ilk listeyi açın.")}
               </p>
             ) : (
-              <Block title="Başlatılan listeler" icon={MODULE_ICONS.surecler}>
+              <Block title={t("Başlatılan listeler")} icon={MODULE_ICONS.surecler}>
                 <Rows>
                   {runs.map((r) => (
                     <Row
                       key={r.id}
                       lead={<IconTile icon={MODULE_ICONS.surecler} />}
                       title={r.full_name}
-                      detail={`${KIND_LABEL[r.kind]} · ${fmtDay(r.anchor_on)}${r.status === "closed" ? " · kapandı" : ""}`}
+                      detail={`${KIND_LABEL[r.kind]} · ${fmtDay(r.anchor_on)}${r.status === "closed" ? t(" · kapandı") : ""}`}
                     >
                       <Progress run={r} />
                       <Button size="sm" variant="secondary" onClick={() => setOpen(r)}>
-                        Görevleri aç
+                        {t("Görevleri aç")}
                       </Button>
                     </Row>
                   ))}
@@ -317,7 +332,7 @@ function TemplateEditor({
       setAuto(!on);
       return toast.error(error.message);
     }
-    toast.success(on ? "Liste kendiliğinden başlayacak" : "Liste yalnızca elle başlatılacak");
+    toast.success(on ? t("Liste kendiliğinden başlayacak") : t("Liste yalnızca elle başlatılacak"));
   }
 
   const set = (i: number, patch: Partial<Item>) =>
@@ -332,7 +347,7 @@ function TemplateEditor({
     });
 
   async function save() {
-    if (items.some((x) => !x.title.trim())) return toast.error("Boş madde var");
+    if (items.some((x) => !x.title.trim())) return toast.error(t("Boş madde var"));
     setBusy(true);
     const { error } = await supabase.rpc("save_checklist_template", {
       p_tenant_id: panel.tenantId,
@@ -341,13 +356,13 @@ function TemplateEditor({
     });
     setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success("Liste kaydedildi. Başlamış listeler değişmez, yenileri bunu kullanır.");
+    toast.success(t("Liste kaydedildi. Başlamış listeler değişmez, yenileri bunu kullanır."));
     onSaved();
   }
 
   return (
     <Block
-      title={`${KIND_LABEL[kind]} listesi`}
+      title={t("{kind} listesi", { kind: KIND_LABEL[kind] })}
       icon={ClipboardList}
       bodyClassName={blockBodyClass}
       action={
@@ -360,10 +375,10 @@ function TemplateEditor({
             }
           >
             <Plus className="size-4" />
-            Madde ekle
+            {t("Madde ekle")}
           </Button>
           <Button size="sm" onClick={() => void save()} disabled={busy}>
-            Kaydet
+            {t("Kaydet")}
           </Button>
         </>
       }
@@ -381,17 +396,22 @@ function TemplateEditor({
         </span>
       </label>
       <p className="text-xs text-foreground-muted">
-        Gün sayısı {kind === "onboarding" ? "işe başlama" : "son çalışma"} gününe göredir; eksi
-        değer öncesini gösterir (−3 = 3 gün önce).
+        {kind === "onboarding"
+          ? t(
+              "Gün sayısı işe başlama gününe göredir; eksi değer öncesini gösterir (−3 = 3 gün önce).",
+            )
+          : t(
+              "Gün sayısı son çalışma gününe göredir; eksi değer öncesini gösterir (−3 = 3 gün önce).",
+            )}
       </p>
       {items.length > 0 && (
         <div
           aria-hidden
           className="hidden gap-2 px-[calc(0.75rem+1px)] text-xs font-medium text-foreground-muted md:grid md:grid-cols-[minmax(0,1fr)_9rem_6rem_6.5rem]"
         >
-          <span>Ne yapılacak</span>
-          <span>Kim yapar</span>
-          <span>Kaç gün</span>
+          <span>{t("Ne yapılacak")}</span>
+          <span>{t("Kim yapar")}</span>
+          <span>{t("Kaç gün")}</span>
           <span />
         </div>
       )}
@@ -403,7 +423,7 @@ function TemplateEditor({
           >
             <span className="flex min-w-0 flex-col gap-1">
               <Input
-                aria-label="Madde"
+                aria-label={t("Madde")}
                 value={it.title}
                 maxLength={150}
                 onChange={(e) => set(i, { title: e.target.value })}
@@ -415,7 +435,7 @@ function TemplateEditor({
               )}
             </span>
             <Select value={it.who} onValueChange={(v) => set(i, { who: v as Item["who"] })}>
-              <SelectTrigger aria-label="Kim yapar">
+              <SelectTrigger aria-label={t("Kim yapar")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -427,7 +447,7 @@ function TemplateEditor({
               </SelectContent>
             </Select>
             <Input
-              aria-label="Gün"
+              aria-label={t("Gün")}
               type="number"
               min={-60}
               max={365}
@@ -435,16 +455,21 @@ function TemplateEditor({
               onChange={(e) => set(i, { due_days: Math.trunc(Number(e.target.value) || 0) })}
             />
             <span className="flex">
-              <Button size="sm" variant="ghost" aria-label="Yukarı" onClick={() => move(i, -1)}>
+              <Button
+                size="sm"
+                variant="ghost"
+                aria-label={t("Yukarı")}
+                onClick={() => move(i, -1)}
+              >
                 <ArrowUp className="size-4" />
               </Button>
-              <Button size="sm" variant="ghost" aria-label="Aşağı" onClick={() => move(i, 1)}>
+              <Button size="sm" variant="ghost" aria-label={t("Aşağı")} onClick={() => move(i, 1)}>
                 <ArrowDown className="size-4" />
               </Button>
               <Button
                 size="sm"
                 variant="ghost"
-                aria-label="Maddeyi sil"
+                aria-label={t("Maddeyi sil")}
                 onClick={() => setItems((xs) => xs.filter((_, j) => j !== i))}
               >
                 <X className="size-4" />

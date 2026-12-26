@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   Button,
   Select,
@@ -70,7 +71,7 @@ const PageBreak = Node.create({
   renderHTML: ({ HTMLAttributes }) => [
     "div",
     mergeAttributes(HTMLAttributes, { "data-page-break": "" }),
-    "Yeni sayfa",
+    t("Yeni sayfa"),
   ],
 });
 
@@ -84,7 +85,9 @@ const extensions = [
   TextAlign.configure({ types: ["heading", "paragraph"] }),
   TableKit.configure({ table: { resizable: false } }),
   Placeholder.configure({
-    placeholder: "Yazmaya başlayın ya da Word'den yapıştırın. Resmi sürükleyip bırakabilirsiniz.",
+    placeholder: t(
+      "Yazmaya başlayın ya da Word'den yapıştırın. Resmi sürükleyip bırakabilirsiniz.",
+    ),
   }),
   Picture,
   PageBreak,
@@ -107,21 +110,21 @@ const SHEET =
   "[&_.is-editor-empty:first-child::before]:pointer-events-none [&_.is-editor-empty:first-child::before]:float-left [&_.is-editor-empty:first-child::before]:h-0 [&_.is-editor-empty:first-child::before]:text-foreground-muted [&_.is-editor-empty:first-child::before]:content-[attr(data-placeholder)]";
 
 const STYLES = [
-  { value: "0", label: "Metin" },
-  { value: "1", label: "Büyük başlık" },
-  { value: "2", label: "Başlık" },
-  { value: "3", label: "Alt başlık" },
+  { value: "0", label: t("Metin") },
+  { value: "1", label: t("Büyük başlık") },
+  { value: "2", label: t("Başlık") },
+  { value: "3", label: t("Alt başlık") },
 ];
 const ALIGNMENTS = [
-  { value: "left", label: "Sola yasla", icon: <AlignLeft /> },
-  { value: "center", label: "Ortala", icon: <AlignCenter /> },
-  { value: "right", label: "Sağa yasla", icon: <AlignRight /> },
-  { value: "justify", label: "İki yana yasla", icon: <AlignJustify /> },
+  { value: "left", label: t("Sola yasla"), icon: <AlignLeft /> },
+  { value: "center", label: t("Ortala"), icon: <AlignCenter /> },
+  { value: "right", label: t("Sağa yasla"), icon: <AlignRight /> },
+  { value: "justify", label: t("İki yana yasla"), icon: <AlignJustify /> },
 ];
 const SIZES = [
-  { value: 35, label: "Küçük" },
-  { value: 65, label: "Orta" },
-  { value: 100, label: "Tam genişlik" },
+  { value: 35, label: t("Küçük") },
+  { value: 65, label: t("Orta") },
+  { value: 100, label: t("Tam genişlik") },
 ];
 
 async function addPictures(editor: Editor, files: File[], at?: number) {
@@ -134,7 +137,7 @@ async function addPictures(editor: Editor, files: File[], at?: number) {
       else editor.chain().focus().insertContentAt(pos, image).run();
       pos = undefined;
     } catch {
-      toast.error(`${file.name} eklenemedi`, { description: "PNG, JPG ya da WebP deneyin." });
+      toast.error(`${file.name} eklenemedi`, { description: t("PNG, JPG ya da WebP deneyin.") });
     }
   }
 }
@@ -161,7 +164,7 @@ export function DocumentEditor({
     content: initial,
     immediatelyRender: true,
     editorProps: {
-      attributes: { "aria-label": "Evrak metni", role: "textbox", "aria-multiline": "true" },
+      attributes: { "aria-label": t("Evrak metni"), role: "textbox", "aria-multiline": "true" },
       handlePaste: (_view, e) => {
         const files = pictures(e.clipboardData?.files);
         // Word and Excel put a picture of the text next to the text; a copied web picture comes with bare HTML.
@@ -211,7 +214,7 @@ export function DocumentEditor({
       <div className="sticky top-0 z-10 rounded-t-shell border-b border-border bg-card">
         <div
           role="toolbar"
-          aria-label="Metin araçları"
+          aria-label={t("Metin araçları")}
           className="flex flex-wrap items-center gap-px px-2 py-2"
         >
           <Select
@@ -222,7 +225,7 @@ export function DocumentEditor({
               else chain().setParagraph().run();
             }}
           >
-            <SelectTrigger aria-label="Metin stili" className="mr-1 h-8 w-32 text-sm">
+            <SelectTrigger aria-label={t("Metin stili")} className="mr-1 h-8 w-32 text-sm">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -233,24 +236,32 @@ export function DocumentEditor({
               ))}
             </SelectContent>
           </Select>
-          <Tool label="Kalın (Ctrl+B)" active={s.bold} onClick={() => chain().toggleBold().run()}>
+          <Tool
+            label={t("Kalın (Ctrl+B)")}
+            active={s.bold}
+            onClick={() => chain().toggleBold().run()}
+          >
             <Bold />
           </Tool>
           <Tool
-            label="İtalik (Ctrl+I)"
+            label={t("İtalik (Ctrl+I)")}
             active={s.italic}
             onClick={() => chain().toggleItalic().run()}
           >
             <Italic />
           </Tool>
           <Tool
-            label="Altı çizili (Ctrl+U)"
+            label={t("Altı çizili (Ctrl+U)")}
             active={s.underline}
             onClick={() => chain().toggleUnderline().run()}
           >
             <Underline />
           </Tool>
-          <Tool label="Üstü çizili" active={s.strike} onClick={() => chain().toggleStrike().run()}>
+          <Tool
+            label={t("Üstü çizili")}
+            active={s.strike}
+            onClick={() => chain().toggleStrike().run()}
+          >
             <Strikethrough />
           </Tool>
           <Gap />
@@ -267,45 +278,49 @@ export function DocumentEditor({
           ))}
           <Gap />
           <Tool
-            label="Madde listesi"
+            label={t("Madde listesi")}
             active={s.ul}
             onClick={() => chain().toggleBulletList().run()}
           >
             <List />
           </Tool>
           <Tool
-            label="Numaralı liste"
+            label={t("Numaralı liste")}
             active={s.ol}
             onClick={() => chain().toggleOrderedList().run()}
           >
             <ListOrdered />
           </Tool>
-          <Tool label="Alıntı" active={s.quote} onClick={() => chain().toggleBlockquote().run()}>
+          <Tool
+            label={t("Alıntı")}
+            active={s.quote}
+            onClick={() => chain().toggleBlockquote().run()}
+          >
             <Quote />
           </Tool>
           <Gap />
-          <Tool label="Resim ekle" onClick={() => picker.current?.click()}>
+          <Tool label={t("Resim ekle")} onClick={() => picker.current?.click()}>
             <ImageIcon />
           </Tool>
           <Tool
-            label="Tablo ekle"
+            label={t("Tablo ekle")}
             disabled={s.table}
             onClick={() => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
           >
             <TableIcon />
           </Tool>
           <Tool
-            label={s.link ? "Bağlantıyı kaldır" : "Bağlantı ekle"}
+            label={s.link ? t("Bağlantıyı kaldır") : t("Bağlantı ekle")}
             active={s.link || linkOpen}
             onClick={() => (s.link ? chain().unsetLink().run() : setLinkOpen((o) => !o))}
           >
             <Link2 />
           </Tool>
-          <Tool label="Ayraç çizgisi" onClick={() => chain().setHorizontalRule().run()}>
+          <Tool label={t("Ayraç çizgisi")} onClick={() => chain().setHorizontalRule().run()}>
             <Minus />
           </Tool>
           <Tool
-            label="Buradan yeni sayfaya geç"
+            label={t("Buradan yeni sayfaya geç")}
             onClick={() =>
               chain()
                 .insertContent([{ type: "pageBreak" }, { type: "paragraph" }])
@@ -315,11 +330,15 @@ export function DocumentEditor({
             <SeparatorHorizontal />
           </Tool>
           <span className="ml-auto flex gap-px">
-            <Tool label="Geri al (Ctrl+Z)" disabled={!s.undo} onClick={() => chain().undo().run()}>
+            <Tool
+              label={t("Geri al (Ctrl+Z)")}
+              disabled={!s.undo}
+              onClick={() => chain().undo().run()}
+            >
               <Undo2 />
             </Tool>
             <Tool
-              label="Yinele (Ctrl+Shift+Z)"
+              label={t("Yinele (Ctrl+Shift+Z)")}
               disabled={!s.redo}
               onClick={() => chain().redo().run()}
             >
@@ -355,27 +374,27 @@ export function DocumentEditor({
           />
         )}
         {s.table && !s.image && (
-          <Extras label="Tablo">
+          <Extras label={t("Tablo")}>
             <Small onClick={() => chain().addRowAfter().run()}>
-              <Plus /> Satır
+              <Plus /> {t("Satır")}
             </Small>
             <Small onClick={() => chain().addColumnAfter().run()}>
-              <Plus /> Sütun
+              <Plus /> {t("Sütun")}
             </Small>
             <Small onClick={() => chain().deleteRow().run()}>
-              <Minus /> Satır
+              <Minus /> {t("Satır")}
             </Small>
             <Small onClick={() => chain().deleteColumn().run()}>
-              <Minus /> Sütun
+              <Minus /> {t("Sütun")}
             </Small>
-            <Small onClick={() => chain().toggleHeaderRow().run()}>Başlık satırı</Small>
+            <Small onClick={() => chain().toggleHeaderRow().run()}>{t("Başlık satırı")}</Small>
             <Small onClick={() => chain().deleteTable().run()}>
-              <Trash2 /> Tabloyu sil
+              <Trash2 /> {t("Tabloyu sil")}
             </Small>
           </Extras>
         )}
         {s.image && (
-          <Extras label="Resim">
+          <Extras label={t("Resim")}>
             {SIZES.map((x) => (
               <Small
                 key={x.value}
@@ -389,7 +408,7 @@ export function DocumentEditor({
             {ALIGNMENTS.slice(0, 3).map((a) => (
               <Tool
                 key={a.value}
-                label={`Resmi ${a.label.toLocaleLowerCase("tr")}`}
+                label={t("Resmi {x}", { x: a.label.toLocaleLowerCase("tr") })}
                 active={s.image?.align === a.value}
                 onClick={() => chain().updateAttributes("image", { align: a.value }).run()}
               >
@@ -398,7 +417,7 @@ export function DocumentEditor({
             ))}
             <Gap />
             <Small onClick={() => chain().deleteSelection().run()}>
-              <Trash2 /> Resmi sil
+              <Trash2 /> {t("Resmi sil")}
             </Small>
           </Extras>
         )}
@@ -417,7 +436,7 @@ function Extras({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div
       role="toolbar"
-      aria-label={`${label} araçları`}
+      aria-label={t("{label} araçları", { label })}
       className="flex flex-wrap items-center gap-1 border-t border-border px-3.5 py-1.5"
     >
       <span className="mr-1.5 text-[0.8125rem] font-medium text-foreground-muted">{label}</span>

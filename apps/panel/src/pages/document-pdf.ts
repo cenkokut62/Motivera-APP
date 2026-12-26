@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import type { JSONContent } from "@tiptap/react";
 import type { Content, TDocumentDefinitions, TableCell } from "pdfmake/interfaces";
 import bold from "../assets/plex/IBMPlexSans-Bold.woff?url";
@@ -217,7 +218,7 @@ export function pdfDefinition(doc: JSONContent, info: PdfInfo): TDocumentDefinit
     pageSize: "A4",
     pageMargins: [MARGIN, MARGIN, MARGIN, 64],
     info: { title: info.title, author: info.firm },
-    defaultStyle: { font: "Plex", fontSize: 10.5, lineHeight: 1.3, color: INK },
+    defaultStyle: { font: t("Plex"), fontSize: 10.5, lineHeight: 1.3, color: INK },
     // A heading never ends a page alone.
     pageBreakBefore: (node, q) =>
       Boolean(node.headlineLevel) &&
@@ -229,7 +230,7 @@ export function pdfDefinition(doc: JSONContent, info: PdfInfo): TDocumentDefinit
       color: MUTED,
       columns: [
         { text: info.title, width: "*" },
-        { text: `Sayfa ${page} / ${pages}`, alignment: "right", width: "auto" },
+        { text: `Sayfa ${page} / ${pages}` /* i18n-stored */, alignment: "right", width: "auto" },
       ],
     }),
     content: [
