@@ -1,11 +1,12 @@
+import { t } from "@motivera/ui/i18n";
 export type Period = "this_month" | "last_week" | "last_month" | "this_year" | "custom";
 
 export const PERIOD_LABEL: Record<Period, string> = {
-  this_year: "Bu yıl",
-  this_month: "Bu ay",
-  last_month: "Geçen ay",
-  last_week: "Geçen hafta",
-  custom: "Tarih seç",
+  this_year: t("Bu yıl"),
+  this_month: t("Bu ay"),
+  last_month: t("Geçen ay"),
+  last_week: t("Geçen hafta"),
+  custom: t("Tarih seç"),
 };
 
 const iso = (d: Date) =>

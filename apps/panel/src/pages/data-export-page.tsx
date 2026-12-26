@@ -1,3 +1,4 @@
+import { t, dateLocale } from "@motivera/ui/i18n";
 import {
   Block,
   blockBodyClass,
@@ -21,18 +22,18 @@ import { type ExportData, exportTables, zipPaths } from "./data-export";
 import { TwoFactorForm, needsCode } from "./two-factor";
 
 const CONTENTS = [
-  ["Personel", "Kartlar, özel alanlar, diller, sertifikalar, onam kayıtları, disiplin"],
-  ["Organizasyon", "Bölümler, pozisyonlar, lokasyonlar"],
-  ["İzin ve talepler", "Bakiyeler, izin hareketleri, talepler, form bilgileri, onaylar"],
-  ["Duyuru ve evrak", "Duyurular, okunma kayıtları, evrak sürümleri ve dosyaları"],
-  ["Zimmet ve süreçler", "Kalemler, teslim ve iadeler, işe giriş ve çıkış görevleri"],
-  ["Kurallar", "Yönetmelikler, parametreler, yasal metinler"],
+  [t("Personel"), t("Kartlar, özel alanlar, diller, sertifikalar, onam kayıtları, disiplin")],
+  [t("Organizasyon"), t("Bölümler, pozisyonlar, lokasyonlar")],
+  [t("İzin ve talepler"), t("Bakiyeler, izin hareketleri, talepler, form bilgileri, onaylar")],
+  [t("Duyuru ve evrak"), t("Duyurular, okunma kayıtları, evrak sürümleri ve dosyaları")],
+  [t("Zimmet ve süreçler"), t("Kalemler, teslim ve iadeler, işe giriş ve çıkış görevleri")],
+  [t("Kurallar"), t("Yönetmelikler, parametreler, yasal metinler")],
 ];
 
 const LOGIN_ERRORS: Record<string, string> = {
-  invalid_credentials: "Şifre hatalı.",
-  locked: "Çok fazla hatalı deneme. Bir süre sonra tekrar deneyin.",
-  rate_limited: "Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar deneyin.",
+  invalid_credentials: t("Şifre hatalı."),
+  locked: t("Çok fazla hatalı deneme. Bir süre sonra tekrar deneyin."),
+  rate_limited: t("Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar deneyin."),
 };
 
 /** /:slug/veri-kopyasi — the owner downloads the firm's data as one ZIP; works while the firm is locked. */
@@ -53,13 +54,13 @@ export function DataExportPage() {
     setAlert(null);
     setDone(null);
     const next = {
-      password: password ? undefined : "Şifrenizi yazın",
-      token: token ? undefined : "Güvenlik doğrulamasını tamamlayın",
+      password: password ? undefined : t("Şifrenizi yazın"),
+      token: token ? undefined : t("Güvenlik doğrulamasını tamamlayın"),
     };
     setErrors(next);
     if (next.password || next.token) return;
     try {
-      setProgress("Şifreniz doğrulanıyor…");
+      setProgress(t("Şifreniz doğrulanıyor…"));
       const { data: login } = await bffPost<{
         error?: string;
         session?: { access_token: string; refresh_token: string };
@@ -75,13 +76,15 @@ export function DataExportPage() {
       // The server accepts an export only from a session with a fresh password entry.
       const before = (await supabase.auth.getClaims()).data?.claims.session_id;
       if (!login.session || (await supabase.auth.setSession(login.session)).error)
-        return setAlert(LOGIN_ERRORS[login.error ?? ""] ?? "Şifre doğrulanamadı. Tekrar deneyin.");
+        return setAlert(
+          LOGIN_ERRORS[login.error ?? ""] ?? t("Şifre doğrulanamadı. Tekrar deneyin."),
+        );
       // The new sign-in replaces the old one; without this the list of open sessions grows with every copy.
       if (before) await supabase.rpc("end_session", { p_session_id: before });
       // The new sign-in has not entered the authenticator code yet.
       if (await needsCode()) return setAskCode(true);
     } catch {
-      return setAlert("Kopya hazırlanamadı. Bağlantınızı kontrol edip tekrar deneyin.");
+      return setAlert(t("Kopya hazırlanamadı. Bağlantınızı kontrol edip tekrar deneyin."));
     } finally {
       setProgress(null);
     }
@@ -91,12 +94,12 @@ export function DataExportPage() {
   async function download() {
     setAskCode(false);
     try {
-      setProgress("Tablolar hazırlanıyor…");
+      setProgress(t("Tablolar hazırlanıyor…"));
       const { data, error } = await supabase.rpc("export_tenant_data", {
         p_tenant_id: panel.tenantId,
         p_sensitive: sensitive,
       });
-      if (error) return setAlert("Veriler hazırlanamadı. Tekrar deneyin.");
+      if (error) return setAlert(t("Veriler hazırlanamadı. Tekrar deneyin."));
       const result = data as ExportData;
       const zip = exportTables(result);
 
@@ -104,7 +107,9 @@ export function DataExportPage() {
       const paths = zipPaths(result.files);
       const missing: string[] = [];
       for (const [i, f] of result.files.entries()) {
-        setProgress(`Dosyalar indiriliyor: ${i + 1} / ${result.files.length}`);
+        setProgress(
+          t("Dosyalar indiriliyor: {x} / {count}", { x: i + 1, count: result.files.length }),
+        );
         const { data: blob } = await supabase.storage.from(f.bucket).download(f.path);
         // Photos and PDFs are already compressed.
         if (blob) zip[paths[i]!] = [new Uint8Array(await blob.arrayBuffer()), { level: 0 }];
@@ -112,15 +117,15 @@ export function DataExportPage() {
       }
       zip["OKUBENI.txt"] = strToU8(
         [
-          `${panel.tenantName}, firma verisi kopyası`,
-          `Hazırlanma: ${new Date().toLocaleString("tr-TR")}`,
-          `Hassas bilgiler: ${sensitive ? "dahil" : "dahil değil"}`,
-          "Tablolar Excel'de açılır. Kaydı olmayan bölümün tablosu yoktur.",
-          ...(missing.length ? ["", "İndirilemeyen dosyalar:", ...missing] : []),
+          t("{tenantName}, firma verisi kopyası", { tenantName: panel.tenantName }),
+          t("Hazırlanma: {x}", { x: new Date().toLocaleString(dateLocale()) }),
+          t("Hassas bilgiler: {x}", { x: sensitive ? t("dahil") : t("dahil değil") }),
+          t("Tablolar Excel'de açılır. Kaydı olmayan bölümün tablosu yoktur."),
+          ...(missing.length ? ["", t("İndirilemeyen dosyalar:"), ...missing] : []),
           "",
         ].join("\r\n"),
       );
-      setProgress("ZIP hazırlanıyor…");
+      setProgress(t("ZIP hazırlanıyor…"));
       const url = URL.createObjectURL(
         new Blob([zipSync(zip) as Uint8Array<ArrayBuffer>], { type: "application/zip" }),
       );
@@ -131,7 +136,7 @@ export function DataExportPage() {
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
       setDone({ files: result.files.length - missing.length, missing });
     } catch {
-      setAlert("Kopya hazırlanamadı. Bağlantınızı kontrol edip tekrar deneyin.");
+      setAlert(t("Kopya hazırlanamadı. Bağlantınızı kontrol edip tekrar deneyin."));
     } finally {
       setProgress(null);
     }
@@ -139,17 +144,17 @@ export function DataExportPage() {
 
   if (!panel.isOwner)
     return (
-      <Page title="Veri kopyası">
+      <Page title={t("Veri kopyası")}>
         <p className="text-sm text-foreground-muted">
-          Firma verisinin kopyasını yalnızca Firma Sahibi indirebilir.
+          {t("Firma verisinin kopyasını yalnızca Firma Sahibi indirebilir.")}
         </p>
       </Page>
     );
 
   return (
     <Page
-      title="Veri kopyası"
-      description="Firmanızın Motivera'daki kayıtlarını tek bir ZIP dosyası olarak indirin."
+      title={t("Veri kopyası")}
+      description={t("Firmanızın Motivera'daki kayıtlarını tek bir ZIP dosyası olarak indirin.")}
     >
       {/* Closing it leaves a session without the code: the panel asks for it again. */}
       <Dialog
@@ -161,14 +166,14 @@ export function DataExportPage() {
         }}
       >
         <DialogContent
-          title="İki adımlı doğrulama"
-          description="Kopyayı indirmek için doğrulama uygulamanızdaki kodu yazın."
+          title={t("İki adımlı doğrulama")}
+          description={t("Kopyayı indirmek için doğrulama uygulamanızdaki kodu yazın.")}
         >
           <TwoFactorForm onDone={() => void download()} />
         </DialogContent>
       </Dialog>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
-        <Block title="Dosyada neler var" icon={Archive} bodyClassName={blockBodyClass}>
+        <Block title={t("Dosyada neler var")} icon={Archive} bodyClassName={blockBodyClass}>
           <dl className="divide-y divide-border text-sm">
             {CONTENTS.map(([title, text]) => (
               <div key={title} className="grid gap-1 py-3 sm:grid-cols-[11rem_1fr] sm:gap-4">
@@ -178,16 +183,15 @@ export function DataExportPage() {
             ))}
           </dl>
           <p className="text-sm text-foreground-muted">
-            Tablolar Excel&apos;de açılan CSV biçimindedir. Her indirme, kimin ne zaman ve hangi
-            kapsamda indirdiğiyle denetim kaydına yazılır. Ekip içi sohbet mesajları kopyada yer
-            almaz; onları yalnızca konuşmanın içindeki kişiler okur. Motivera destek kayıtları da
-            kopyada yer almaz.
+            {t(
+              "Tablolar Excel'de açılan CSV biçimindedir. Her indirme, kimin ne zaman ve hangi kapsamda indirdiğiyle denetim kaydına yazılır. Ekip içi sohbet mesajları kopyada yer almaz; onları yalnızca konuşmanın içindeki kişiler okur. Motivera destek kayıtları da kopyada yer almaz.",
+            )}
           </p>
         </Block>
 
         <Block
           as="form"
-          title="Kopyayı indirin"
+          title={t("Kopyayı indirin")}
           icon={CloudDownload}
           noValidate
           onSubmit={onSubmit}
@@ -197,8 +201,13 @@ export function DataExportPage() {
           {done && (
             <FormAlert tone={done.missing.length ? "danger" : "success"}>
               {done.missing.length
-                ? `Kopya indirildi, ancak ${done.missing.length} dosya alınamadı. Listesi ZIP içindeki OKUBENI.txt dosyasında. Tekrar deneyebilirsiniz.`
-                : `Kopya indirildi. Tabloların yanında ${done.files} dosya var.`}
+                ? t(
+                    "Kopya indirildi, ancak {count} dosya alınamadı. Listesi ZIP içindeki OKUBENI.txt dosyasında. Tekrar deneyebilirsiniz.",
+                    { count: done.missing.length },
+                  )
+                : t("Kopya indirildi. Tabloların yanında {files} dosya var.", {
+                    files: done.files,
+                  })}
             </FormAlert>
           )}
           <label
@@ -216,16 +225,17 @@ export function DataExportPage() {
               className="mt-0.5"
             />
             <span className="flex flex-col gap-1">
-              <span className="font-medium">Hassas bilgileri de ekle</span>
+              <span className="font-medium">{t("Hassas bilgileri de ekle")}</span>
               <span className="text-foreground-muted">
-                TCKN, SGK sicil no, IBAN, maaş, sağlık bilgisi, disiplin açıklamaları, personel
-                belgeleri ve taleplere eklenen dosyalar. Dosyayı şifreli bir yerde saklayın.
+                {t(
+                  "TCKN, SGK sicil no, IBAN, maaş, sağlık bilgisi, disiplin açıklamaları, personel belgeleri ve taleplere eklenen dosyalar. Dosyayı şifreli bir yerde saklayın.",
+                )}
               </span>
             </span>
           </label>
           <Field
-            label="Şifreniz"
-            hint="Güvenlik için panel şifrenizi yeniden yazın."
+            label={t("Şifreniz")}
+            hint={t("Güvenlik için panel şifrenizi yeniden yazın.")}
             error={errors.password}
           >
             {(p) => (
@@ -243,10 +253,10 @@ export function DataExportPage() {
             {errors.token && <p className="text-sm text-danger">{errors.token}</p>}
           </div>
           <Button type="submit" disabled={progress !== null}>
-            {progress ? "Hazırlanıyor…" : "Kopyayı indir"}
+            {progress ? t("Hazırlanıyor…") : t("Kopyayı indir")}
           </Button>
           <p aria-live="polite" className="text-sm text-foreground-muted empty:hidden">
-            {progress && `${progress} Bu sayfayı kapatmayın.`}
+            {progress && t("{progress} Bu sayfayı kapatmayın.", { progress })}
           </p>
         </Block>
       </div>
