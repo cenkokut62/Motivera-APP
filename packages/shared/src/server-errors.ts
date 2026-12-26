@@ -14,6 +14,18 @@ const TEXTS: Record<string, [string, string, string, string]> = {
     "Saisissez un numéro de téléphone valide",
     "Escriba un número de teléfono válido",
   ],
+  "Güvenlik doğrulaması başarısız, tekrar deneyin": [
+    "Security check failed, try again",
+    "Sicherheitsprüfung fehlgeschlagen, versuchen Sie es erneut",
+    "La vérification de sécurité a échoué, réessayez",
+    "La verificación de seguridad falló, inténtelo de nuevo",
+  ],
+  "Bu işlem SMS ile yapılamaz.": [
+    "This action cannot be done by SMS.",
+    "Dieser Vorgang ist per SMS nicht möglich.",
+    "Cette opération ne peut pas être effectuée par SMS.",
+    "Esta operación no se puede hacer por SMS.",
+  ],
   "Şifrenizi yazın": [
     "Enter your password",
     "Geben Sie Ihr Passwort ein",

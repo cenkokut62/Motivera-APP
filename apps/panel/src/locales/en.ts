@@ -5256,4 +5256,17 @@ export default {
   "Acil durum avansı belgesi açık rıza metni": "Explicit consent for emergency advance documents",
   "16 rakam.": "16 digits.",
   "İşlem|audit": "Action",
+  "Geçici e-posta adresleri kabul edilmiyor": "Temporary e-mail addresses are not accepted",
+  "Bu e-posta alan adıyla açılmış bir firma var":
+    "A company already exists with this e-mail domain",
+  "Bu adrese gönderilmiş bir davet var. Listeden yeniden gönderebilirsiniz":
+    "An invitation was already sent to this address. You can resend it from the list",
+  "Daha güçlü bir şifre belirleyin": "Choose a stronger password",
+  "Güvenlik doğrulaması başarısız, tekrar deneyin": "Security check failed, try again",
+  "Bu e-posta adresiyle kayıt yapılamıyor. Hesabınız varsa giriş yapın.":
+    "You cannot sign up with this e-mail address. If you have an account, sign in.",
+  "Şifre yanlış": "Wrong password",
+  "Bu telefon numarası veya e-posta alan adıyla daha önce deneme hesabı açılmış. Yardım için destek@motivera.app adresine yazın.":
+    "A trial account was already opened with this phone number or e-mail domain. For help, write to destek@motivera.app.",
+  "Bu adres alınmış": "This address is taken",
 } satisfies Catalog;

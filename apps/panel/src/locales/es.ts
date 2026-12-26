@@ -5277,4 +5277,18 @@ export default {
     "Consentimiento expreso para documentos de anticipo de emergencia",
   "16 rakam.": "16 cifras.",
   "İşlem|audit": "Acción",
+  "Geçici e-posta adresleri kabul edilmiyor": "No se aceptan direcciones de correo temporales",
+  "Bu e-posta alan adıyla açılmış bir firma var":
+    "Ya existe una empresa con este dominio de correo",
+  "Bu adrese gönderilmiş bir davet var. Listeden yeniden gönderebilirsiniz":
+    "Ya se envió una invitación a esta dirección. Puede reenviarla desde la lista",
+  "Daha güçlü bir şifre belirleyin": "Elija una contraseña más segura",
+  "Güvenlik doğrulaması başarısız, tekrar deneyin":
+    "La verificación de seguridad falló, inténtelo de nuevo",
+  "Bu e-posta adresiyle kayıt yapılamıyor. Hesabınız varsa giriş yapın.":
+    "No es posible registrarse con este correo. Si ya tiene una cuenta, inicie sesión.",
+  "Şifre yanlış": "Contraseña incorrecta",
+  "Bu telefon numarası veya e-posta alan adıyla daha önce deneme hesabı açılmış. Yardım için destek@motivera.app adresine yazın.":
+    "Ya se abrió una cuenta de prueba con este teléfono o dominio de correo. Para obtener ayuda, escriba a destek@motivera.app.",
+  "Bu adres alınmış": "Esta dirección ya está en uso",
 } satisfies Catalog;

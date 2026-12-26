@@ -209,7 +209,9 @@ export function LoginPage() {
         </Field>
         <div className="flex flex-col gap-1.5">
           <Turnstile ref={turnstile} siteKey={TURNSTILE_SITE_KEY} onToken={setToken} />
-          {errors.turnstileToken && <p className="text-sm text-danger">{errors.turnstileToken}</p>}
+          {errors.turnstileToken && (
+            <p className="text-sm text-danger">{t(errors.turnstileToken)}</p>
+          )}
         </div>
         {alert && <FormAlert>{alert}</FormAlert>}
         <Button type="submit" disabled={busy} size="lg" className="w-full">

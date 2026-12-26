@@ -5371,4 +5371,18 @@ export default {
     "Ausdrückliche Einwilligung für Belege zum Notfallvorschuss",
   "16 rakam.": "16 Ziffern.",
   "İşlem|audit": "Aktion",
+  "Geçici e-posta adresleri kabul edilmiyor": "Wegwerf-E-Mail-Adressen werden nicht akzeptiert",
+  "Bu e-posta alan adıyla açılmış bir firma var":
+    "Mit dieser E-Mail-Domain gibt es bereits eine Firma",
+  "Bu adrese gönderilmiş bir davet var. Listeden yeniden gönderebilirsiniz":
+    "An diese Adresse wurde bereits eine Einladung gesendet. Sie können sie aus der Liste erneut senden",
+  "Daha güçlü bir şifre belirleyin": "Wählen Sie ein stärkeres Passwort",
+  "Güvenlik doğrulaması başarısız, tekrar deneyin":
+    "Sicherheitsprüfung fehlgeschlagen, versuchen Sie es erneut",
+  "Bu e-posta adresiyle kayıt yapılamıyor. Hesabınız varsa giriş yapın.":
+    "Mit dieser E-Mail-Adresse ist keine Registrierung möglich. Wenn Sie ein Konto haben, melden Sie sich an.",
+  "Şifre yanlış": "Falsches Passwort",
+  "Bu telefon numarası veya e-posta alan adıyla daha önce deneme hesabı açılmış. Yardım için destek@motivera.app adresine yazın.":
+    "Mit dieser Telefonnummer oder E-Mail-Domain wurde bereits ein Testkonto eröffnet. Schreiben Sie für Hilfe an destek@motivera.app.",
+  "Bu adres alınmış": "Diese Adresse ist vergeben",
 } satisfies Catalog;

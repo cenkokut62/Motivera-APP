@@ -355,14 +355,14 @@ export function SignupForm() {
           <Turnstile ref={turnstile} siteKey={TURNSTILE_SITE_KEY} onToken={onToken} />
           {errors.turnstileToken && (
             <p role="alert" className="text-sm text-danger">
-              {errors.turnstileToken}
+              {t(errors.turnstileToken)}
             </p>
           )}
         </div>
       </Fieldset>
 
       <div className="flex flex-col gap-3 border-t border-border pt-6">
-        {errors.form && <Alert>{errors.form}</Alert>}
+        {errors.form && <Alert>{t(errors.form)}</Alert>}
         <Button
           type="submit"
           size="lg"
