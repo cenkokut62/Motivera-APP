@@ -1,4 +1,5 @@
 "use client";
+import { t } from "./i18n";
 
 import {
   FILE_TYPES,
@@ -64,7 +65,8 @@ const MAX_PAGE = 200;
 /** Messages of one person within five minutes read as one block. */
 const BLOCK = 5 * 60 * 1e6;
 const BUCKET = "support-files";
-const UNKNOWN = "Eski kullanıcı";
+const KEYS = ["Enter", "Tab", "Escape"]; // i18n-stored: key names
+const UNKNOWN = t("Eski kullanıcı");
 
 /** Broadcast from the database: ids only. "resync" is local, after a (re)connect. */
 export interface SupportEvent {
@@ -122,8 +124,8 @@ export function useSupport({
     const list = data as SupportTicket[];
     setTickets(list);
     for (const id of announce.current) {
-      const t = list.find((x) => x.id === id);
-      if (t && t.unread > 0) tell.current(t);
+      const found = list.find((x) => x.id === id);
+      if (found && found.unread > 0) tell.current(found);
     }
     announce.current.clear();
   }, [client, tenantId, enabled]);
@@ -228,31 +230,35 @@ export function SupportList({
 }) {
   return (
     <ul className="flex flex-col gap-0.5">
-      {tickets.map((t) => {
-        const unread = t.unread > 0;
-        const last = t.last;
-        const text = last?.body ?? (last && last.files > 1 ? `${last.files} dosya` : "Dosya");
+      {tickets.map((row) => {
+        const unread = row.unread > 0;
+        const last = row.last;
+        const text =
+          last?.body ??
+          (last && last.files > 1 ? t("{count} dosya", { count: last.files }) : t("Dosya"));
         return (
-          <li key={t.id}>
+          <li key={row.id}>
             {link({
-              id: t.id,
-              current: t.id === openId,
+              id: row.id,
+              current: row.id === openId,
               className: cn(
                 "flex flex-col gap-1 rounded-[12px] px-3 py-2.5 transition-colors duration-(--duration-micro)",
-                t.id === openId ? "bg-accent-soft" : "hover:bg-surface-muted",
+                row.id === openId ? "bg-accent-soft" : "hover:bg-surface-muted",
               ),
               children: (
                 <>
                   <span className="flex items-baseline justify-between gap-2 text-[0.6875rem] text-foreground-muted">
                     <span className="truncate">
-                      {hq ? t.tenant_name : `#${t.number} · ${SUPPORT_CATEGORIES[t.category]}`}
+                      {hq
+                        ? row.tenant_name
+                        : `#${row.number} · ${SUPPORT_CATEGORIES[row.category]}`}
                     </span>
-                    <span className="shrink-0">{listTime(t.last_message_at)}</span>
+                    <span className="shrink-0">{listTime(row.last_message_at)}</span>
                   </span>
                   <span
                     className={cn("truncate text-sm", unread ? "font-semibold" : "font-medium")}
                   >
-                    {t.subject}
+                    {row.subject}
                   </span>
                   <span className="flex items-center justify-between gap-2">
                     <span
@@ -263,35 +269,35 @@ export function SupportList({
                     >
                       {last && last.hq === hq
                         ? hq
-                          ? "Ekip: "
-                          : t.mine
-                            ? "Siz: "
-                            : "Ekibiniz: "
+                          ? t("Ekip: ")
+                          : row.mine
+                            ? t("Siz: ")
+                            : t("Ekibiniz: ")
                         : ""}
                       {text}
                     </span>
                     {unread && (
                       <span className="grid h-[1.125rem] min-w-[1.125rem] shrink-0 place-items-center rounded-full bg-primary px-1 text-[0.6875rem] font-semibold text-on-primary tabular-nums">
-                        {t.unread > 99 ? "99+" : t.unread}
-                        <span className="sr-only"> okunmamış mesaj</span>
+                        {row.unread > 99 ? "99+" : row.unread}
+                        <span className="sr-only"> {t("okunmamış mesaj")}</span>
                       </span>
                     )}
                   </span>
                   <span className="mt-0.5 flex flex-wrap items-center gap-1.5">
-                    <SupportStatusBadge status={t.status} hq={hq} />
-                    {(t.priority === "urgent" || t.priority === "high") && (
-                      <Badge tone={t.priority === "urgent" ? "danger" : "warning"}>
-                        {SUPPORT_PRIORITIES[t.priority]}
+                    <SupportStatusBadge status={row.status} hq={hq} />
+                    {(row.priority === "urgent" || row.priority === "high") && (
+                      <Badge tone={row.priority === "urgent" ? "danger" : "warning"}>
+                        {SUPPORT_PRIORITIES[row.priority]}
                       </Badge>
                     )}
                     {hq && (
                       <span className="truncate text-xs text-foreground-muted">
-                        {t.assignee_name ?? "Atanmamış"}
+                        {row.assignee_name ?? t("Atanmamış")}
                       </span>
                     )}
-                    {!hq && !t.mine && (
+                    {!hq && !row.mine && (
                       <span className="truncate text-xs text-foreground-muted">
-                        {t.opener_name ?? UNKNOWN}
+                        {row.opener_name ?? UNKNOWN}
                       </span>
                     )}
                   </span>
@@ -427,8 +433,8 @@ export function SupportThread({
   // The typing sign goes away on its own.
   useEffect(() => {
     if (!typingAt) return;
-    const t = setTimeout(() => setTypingAt(0), 4500);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setTypingAt(0), 4500);
+    return () => clearTimeout(timer);
   }, [typingAt]);
 
   const images = (messages ?? [])
@@ -506,7 +512,7 @@ export function SupportThread({
     if (error)
       return setPending((all) =>
         all.map((x) =>
-          x.id === p.id ? { ...x, failed: supportError(error, "Gönderilemedi") } : x,
+          x.id === p.id ? { ...x, failed: supportError(error, t("Gönderilemedi")) } : x,
         ),
       );
     await refresh();
@@ -516,7 +522,7 @@ export function SupportThread({
     const { data, error } = await client.storage
       .from(BUCKET)
       .createSignedUrl(file.path, 60, { download: file.name });
-    if (error) return toast.error("Dosya açılamadı");
+    if (error) return toast.error(t("Dosya açılamadı"));
     const a = document.createElement("a");
     a.href = data.signedUrl;
     a.click();
@@ -531,22 +537,22 @@ export function SupportThread({
           onScroll={onScroll}
           tabIndex={0}
           role="log"
-          aria-label="Mesajlar"
+          aria-label={t("Mesajlar")}
           className="flex h-full flex-col [overflow-anchor:none] overflow-y-auto overscroll-contain px-3 py-4 focus-visible:-outline-offset-2 sm:px-5"
         >
           {failed && (
-            <Alert title="Mesajlar yüklenemedi">
+            <Alert title={t("Mesajlar yüklenemedi")}>
               <button type="button" className="underline" onClick={() => void refresh()}>
-                Yeniden dene
+                {t("Yeniden dene")}
               </button>
             </Alert>
           )}
           {!messages && !failed && (
-            <p className="m-auto text-sm text-foreground-muted">Yükleniyor…</p>
+            <p className="m-auto text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
           )}
           {more && (
             <Button size="sm" variant="ghost" className="mx-auto mb-2" onClick={() => void older()}>
-              Önceki mesajlar
+              {t("Önceki mesajlar")}
             </Button>
           )}
           <div className="mt-auto" />
@@ -580,11 +586,11 @@ export function SupportThread({
                     onDownload={(f) => void download(f)}
                     receipt={
                       m.event === "auto"
-                        ? "Otomatik mesaj"
+                        ? t("Otomatik mesaj")
                         : m.id === lastMine?.id
                           ? ticket.read_at && micros(ticket.read_at) >= micros(m.created_at)
-                            ? "Okundu"
-                            : "Gönderildi"
+                            ? t("Okundu")
+                            : t("Gönderildi")
                           : undefined
                     }
                   />
@@ -608,19 +614,19 @@ export function SupportThread({
                 ))}
               </div>
               {p.failed === null ? (
-                <p className="mt-1 text-xs text-foreground-muted">Gönderiliyor…</p>
+                <p className="mt-1 text-xs text-foreground-muted">{t("Gönderiliyor…")}</p>
               ) : (
                 <p role="alert" className="mt-1 flex gap-3 text-xs text-danger">
                   {p.failed}
                   <button type="button" className="underline" onClick={() => void deliver(p)}>
-                    Yeniden gönder
+                    {t("Yeniden gönder")}
                   </button>
                   <button
                     type="button"
                     className="underline"
                     onClick={() => setPending((all) => all.filter((x) => x.id !== p.id))}
                   >
-                    Vazgeç
+                    {t("Vazgeç")}
                   </button>
                 </p>
               )}
@@ -638,11 +644,15 @@ export function SupportThread({
             }}
           >
             <ArrowDown />
-            {ticket.unread > 0 ? `${ticket.unread} yeni mesaj` : "En yeni"}
+            {ticket.unread > 0 ? t("{count} yeni mesaj", { count: ticket.unread }) : t("En yeni")}
           </Button>
         )}
       </div>
-      <TypingLine text={typingAt ? `${hq ? ticket.tenant_name : SUPPORT_TEAM} yazıyor…` : ""} />
+      <TypingLine
+        text={
+          typingAt ? t("{name} yazıyor…", { name: hq ? ticket.tenant_name : SUPPORT_TEAM }) : ""
+        }
+      />
       {children}
       {readOnly ? (
         <p className="border-t border-border px-5 py-4 text-sm text-foreground-muted">{readOnly}</p>
@@ -719,7 +729,7 @@ function Row({
           {m.internal && (
             <p className="flex items-center gap-1.5 text-xs font-medium text-warning">
               <LockKeyhole aria-hidden className="size-3.5" />
-              İç not, firma görmez
+              {t("İç not, firma görmez")}
             </p>
           )}
           {m.body && (
@@ -764,7 +774,9 @@ function Row({
                 <FileText aria-hidden className="size-5 shrink-0" />
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate font-medium">{f.name}</span>
-                  <span className="text-xs opacity-75">{fileSize(f.size)} · indir</span>
+                  <span className="text-xs opacity-75">
+                    {fileSize(f.size)} · {t("indir")}
+                  </span>
                 </span>
               </button>
             ),
@@ -807,7 +819,7 @@ function Composer({
   const menuId = useId();
   const low = (s: string) => s.toLocaleLowerCase("tr-TR");
   const found =
-    slash && templates ? templates.filter((t) => low(t.title).includes(low(slash.query))) : [];
+    slash && templates ? templates.filter((x) => low(x.title).includes(low(slash.query))) : [];
   const picked = found[Math.min(active, found.length - 1)];
   // What is typed after "/" decides; the arrow keys then move in the list.
   function look() {
@@ -832,8 +844,8 @@ function Composer({
       look();
     });
   }
-  function choose(t: SupportTemplate) {
-    put(supportText(t.body, ticket), slash!.at);
+  function choose(tpl: SupportTemplate) {
+    put(supportText(tpl.body, ticket), slash!.at);
     setSlash(null);
   }
   const canSend = files.every((f) => f.done) && (text.trim() !== "" || files.length > 0);
@@ -863,13 +875,14 @@ function Composer({
       return !problem;
     });
     const room = MAX_FILES - files.length;
-    if (good.length > room) toast.error(`Bir mesaja en çok ${MAX_FILES} dosya eklenebilir`);
+    if (good.length > room)
+      toast.error(t("Bir mesaja en çok {n} dosya eklenebilir", { n: MAX_FILES }));
     await Promise.all(
       good.slice(0, room).map(async (file) => {
         const id = crypto.randomUUID();
         setFiles((all) => [...all, { id, file, done: null }]);
         const done = await uploadSupportFile(client, ticket, file);
-        if (!done) toast.error(`${file.name} yüklenemedi`);
+        if (!done) toast.error(t("{name} yüklenemedi", { name: file.name }));
         setFiles((all) =>
           done
             ? all.map((f) => (f.id === id ? { ...f, done } : f))
@@ -896,7 +909,7 @@ function Composer({
       if (step) setActive((found.indexOf(picked) + step + found.length) % found.length);
       else if (!e.shiftKey && (e.key === "Enter" || e.key === "Tab")) choose(picked);
       else if (e.key === "Escape") setSlash(null);
-      if (step || ["Enter", "Tab", "Escape"].includes(e.key)) {
+      if (step || KEYS.includes(e.key)) {
         if (!e.shiftKey) e.preventDefault();
         return;
       }
@@ -940,33 +953,33 @@ function Composer({
         <ul
           id={menuId}
           role="listbox"
-          aria-label="Şablon yanıtlar"
+          aria-label={t("Şablon yanıtlar")}
           className="absolute inset-x-3 bottom-full z-10 mb-2 max-h-72 overflow-y-auto rounded-card border border-border bg-background p-1.5 shadow-(--shadow-pop) sm:inset-x-5"
         >
-          {found.map((t) => (
+          {found.map((tpl) => (
             <li
-              key={t.id}
-              id={`${menuId}-${t.id}`}
+              key={tpl.id}
+              id={`${menuId}-${tpl.id}`}
               role="option"
-              aria-selected={t === picked}
-              ref={t === picked ? (el) => el?.scrollIntoView({ block: "nearest" }) : undefined}
+              aria-selected={tpl === picked}
+              ref={tpl === picked ? (el) => el?.scrollIntoView({ block: "nearest" }) : undefined}
               // The writing box keeps the focus.
               onMouseDown={(e) => e.preventDefault()}
-              onMouseMove={() => setActive(found.indexOf(t))}
-              onClick={() => choose(t)}
+              onMouseMove={() => setActive(found.indexOf(tpl))}
+              onClick={() => choose(tpl)}
               className={cn(
                 "flex cursor-pointer flex-col gap-0.5 rounded-control px-3 py-2",
-                t === picked && "bg-accent-soft text-on-accent-soft",
+                tpl === picked && "bg-accent-soft text-on-accent-soft",
               )}
             >
-              <span className="truncate text-sm font-medium">{t.title}</span>
-              <span className="truncate text-xs opacity-80">{supportText(t.body, ticket)}</span>
+              <span className="truncate text-sm font-medium">{tpl.title}</span>
+              <span className="truncate text-xs opacity-80">{supportText(tpl.body, ticket)}</span>
             </li>
           ))}
         </ul>
       )}
       {hq && (
-        <div role="group" aria-label="Kime yazıyorsunuz" className="mb-2 flex gap-1">
+        <div role="group" aria-label={t("Kime yazıyorsunuz")} className="mb-2 flex gap-1">
           {[false, true].map((v) => (
             <button
               key={String(v)}
@@ -986,13 +999,13 @@ function Composer({
                     : "bg-accent-soft text-on-accent-soft",
               )}
             >
-              {v ? "İç not" : "Firmaya yanıt"}
+              {v ? t("İç not") : t("Firmaya yanıt")}
             </button>
           ))}
         </div>
       )}
       {files.length > 0 && (
-        <ul className="mb-2 flex flex-wrap gap-2" aria-label="Eklenen dosyalar">
+        <ul className="mb-2 flex flex-wrap gap-2" aria-label={t("Eklenen dosyalar")}>
           {files.map((f) => (
             <li
               key={f.id}
@@ -1000,13 +1013,13 @@ function Composer({
             >
               <span className="truncate">{f.file.name}</span>
               <span className="shrink-0 text-foreground-muted">
-                {f.done ? fileSize(f.file.size) : "Yükleniyor…"}
+                {f.done ? fileSize(f.file.size) : t("Yükleniyor…")}
               </span>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`${f.file.name}: kaldır`}
+                aria-label={t("{name}: kaldır", { name: f.file.name })}
                 onClick={() => setFiles((all) => all.filter((x) => x.id !== f.id))}
               >
                 <X />
@@ -1025,7 +1038,7 @@ function Composer({
           type="button"
           variant="ghost"
           size="icon"
-          aria-label="Dosya ekle"
+          aria-label={t("Dosya ekle")}
           onClick={() => picker.current?.click()}
         >
           <Paperclip />
@@ -1035,7 +1048,7 @@ function Composer({
             type="button"
             variant="ghost"
             size="icon"
-            aria-label="Şablon yanıt seç"
+            aria-label={t("Şablon yanıt seç")}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
               if (slash) return setSlash(null);
@@ -1062,15 +1075,15 @@ function Composer({
           rows={1}
           value={text}
           maxLength={4000}
-          aria-label={internal ? "İç not" : "Mesaj"}
+          aria-label={internal ? t("İç not") : t("Mesaj")}
           placeholder={
             dragging
-              ? "Dosyayı bırakın"
+              ? t("Dosyayı bırakın")
               : internal
-                ? "Yalnızca ekip görür"
+                ? t("Yalnızca ekip görür")
                 : templates?.length
-                  ? "Mesaj yazın, şablon için /"
-                  : "Mesaj yazın"
+                  ? t("Mesaj yazın, şablon için /")
+                  : t("Mesaj yazın")
           }
           aria-autocomplete={templates && "list"}
           aria-controls={picked && menuId}
@@ -1085,7 +1098,7 @@ function Composer({
           onPaste={onPaste}
           className="max-h-[12.5rem] min-h-10 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm leading-5 outline-none placeholder:text-foreground-muted/70 pointer-coarse:text-base"
         />
-        <Button type="submit" size="icon" disabled={!canSend} aria-label="Gönder">
+        <Button type="submit" size="icon" disabled={!canSend} aria-label={t("Gönder")}>
           <SendHorizontal />
         </Button>
       </div>

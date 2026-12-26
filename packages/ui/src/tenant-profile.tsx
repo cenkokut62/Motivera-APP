@@ -98,7 +98,7 @@ const MONO: TenantProfileField[] = [
 
 function Value({ field, profile }: { field: TenantProfileField; profile: TenantProfile }) {
   const v = tenantProfileText(field, profile);
-  if (v === null) return <span className="text-foreground-muted">Girilmedi</span>;
+  if (v === null) return <span className="text-foreground-muted">{t("Girilmedi")}</span>;
   const link =
     field === "website"
       ? v

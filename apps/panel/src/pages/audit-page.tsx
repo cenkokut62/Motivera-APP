@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import type { AuditFilter } from "@motivera/shared";
 import { Page } from "@motivera/ui";
 import { AuditLog } from "@motivera/ui/audit-log";
@@ -16,13 +17,17 @@ export function AuditPage() {
 
   return (
     <Page
-      title="Denetim kayıtları"
-      description="Firmanızda kimin ne zaman ne yaptığı. İşlem yapılan verinin içeriği burada gösterilmez."
+      title={t("Denetim kayıtları")}
+      description={t(
+        "Firmanızda kimin ne zaman ne yaptığı. İşlem yapılan verinin içeriği burada gösterilmez.",
+      )}
     >
       {permissions.has("audit.view") ? (
         <AuditLog load={load} loadPeople={loadPeople} />
       ) : (
-        <p className="text-sm text-foreground-muted">Denetim kayıtlarını görme yetkiniz yok.</p>
+        <p className="text-sm text-foreground-muted">
+          {t("Denetim kayıtlarını görme yetkiniz yok.")}
+        </p>
       )}
     </Page>
   );
