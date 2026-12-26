@@ -38,6 +38,7 @@ import {
   OctagonAlert,
   Headphones,
   House,
+  Layers,
   LayoutDashboard,
   List,
   LockKeyholeOpen,
@@ -201,6 +202,13 @@ const NAV: NavEntry[] = [
     permission: ["employees.view", "employees.leave.view", "assets.manage", "documents.manage"],
   },
   { to: "firma", label: t("Firma profili"), icon: <House />, group: t("Yönetim") },
+  {
+    to: "belge-tasarimi",
+    label: t("Belge tasarımı"),
+    icon: <Layers />,
+    permission: "settings.edit",
+    group: t("Yönetim"),
+  },
   {
     to: "roller",
     label: t("Roller ve yetkiler"),

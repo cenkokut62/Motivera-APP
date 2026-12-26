@@ -122,6 +122,12 @@ const router = createBrowserRouter([
         lazy: async () => ({ Component: (await import("./pages/company-page")).CompanyPage }),
       },
       {
+        path: "belge-tasarimi",
+        lazy: async () => ({
+          Component: (await import("./pages/document-design-page")).DocumentDesignPage,
+        }),
+      },
+      {
         path: "yasal-metinler",
         lazy: async () => ({ Component: (await import("./pages/legal-texts")).LegalTextsPage }),
       },

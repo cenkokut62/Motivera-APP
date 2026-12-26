@@ -63,6 +63,7 @@ export const AUDIT_TABLES: Record<string, string> = {
   mobile_app_versions: "Mobil sürüm ayarı",
   mobile_releases: "Mağazada yayında işareti",
   tenant_profiles: "Firma profili",
+  tenant_document_styles: "Belge tasarımı",
   tenant_members: "Panel yetkilisi",
   owner_transfers: "Firma sahipliği devir isteği",
   two_factor: "İki adımlı doğrulama",

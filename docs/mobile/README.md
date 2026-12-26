@@ -57,6 +57,10 @@ EAS Update'in webhook'u yoktur. Yayın komutu `eas update` bittikten sonra her p
 
 Biten derleme ya da gönderim `latestVersion`'ı değiştirmez; HQ ekibi "Mağazada yayında" der.
 
+## Belge tasarımı (2026-12-26)
+
+Firmanın PDF çerçevesi `tenant_document_styles` tablosunda durur ve yalnızca web paneli okur (`panel.access`). Mobil uygulamada değişiklik yok: yayınlanan evraklar hazır PDF dosyası olarak indirilmeye devam eder.
+
 ## Güvenlik doğrulaması (CAPTCHA)
 
 Supabase Auth CAPTCHA (Cloudflare Turnstile) açıktır. Doğrudan Auth çağrıları (`signInWithOtp`, `verifyOtp`, şifre sıfırlama) `options.captchaToken` ister; token olmadan `captcha_failed` hatası döner. Mobil giriş ve kod isteği BFF'e `turnstileToken` alanıyla gider.
