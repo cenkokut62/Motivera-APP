@@ -100517,6 +100517,18 @@ var TEXTS2 = {
     "Votre d\xE9lai de validation expire bient\xF4t",
     "Su plazo de aprobaci\xF3n est\xE1 por vencer"
   ],
+  "Onay\u0131n\u0131z hat\u0131rlat\u0131l\u0131yor": [
+    "A reminder about your approval",
+    "Erinnerung an Ihre Genehmigung",
+    "Rappel de validation",
+    "Recordatorio de su aprobaci\xF3n"
+  ],
+  "Bir talepte yeni mesaj var": [
+    "New message on a request",
+    "Neue Nachricht zu einem Antrag",
+    "Nouveau message sur une demande",
+    "Nuevo mensaje en una solicitud"
+  ],
   "Onay size devredildi": [
     "An approval was passed to you",
     "Eine Genehmigung wurde an Sie \xFCbergeben",
@@ -100951,7 +100963,12 @@ async function sendAll(sendPush, messages) {
 }
 var TEXT = {
   approval_requested: (f, _d, s) => [s("Onay\u0131n\u0131z bekleniyor"), f],
-  approval_reminder: (f, _d, s) => [s("Onay s\xFCreniz dolmak \xFCzere"), f],
+  approval_reminder: (f, d2, s) => [
+    d2.manual ? s("Onay\u0131n\u0131z hat\u0131rlat\u0131l\u0131yor") : s("Onay s\xFCreniz dolmak \xFCzere"),
+    f
+  ],
+  // What was written is read in the app.
+  request_message: (f, _d, s) => [s("Bir talepte yeni mesaj var"), f],
   approval_escalated: (f, _d, s) => [
     s("Onay size devredildi"),
     `${f}: ${s("\xF6nceki onaylay\u0131c\u0131 s\xFCresinde karar vermedi")}`
