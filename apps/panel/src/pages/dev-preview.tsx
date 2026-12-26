@@ -3,8 +3,10 @@
 import { AnnouncementPreview } from "./announcement-preview";
 import { RichEditor } from "./rich-editor";
 import { ReactFlowProvider } from "@xyflow/react";
+import { BackToFlow, EditorLayout } from "./flow-editor/editor-layout";
+import { useHistory } from "./flow-editor/history";
 import { FlowCanvasInner } from "./flow-editor/flow-canvas";
-import type { FlowDef } from "./flow-editor/flow-model";
+import type { FlowDef, RunStep } from "./flow-editor/flow-model";
 import { FormDialog } from "./flow-editor/form-editor";
 import { NO_LOOKUPS, namesOf } from "./flow-editor/flow-values";
 import { NodeForm } from "./flow-editor/node-forms";
@@ -1283,18 +1285,42 @@ const SAMPLE_FLOW: FlowDef = {
 };
 
 export function PreviewFlowEditor() {
-  const [def, setDef] = useState<FlowDef>(SAMPLE_FLOW);
-  const [sel, setSel] = useState<string | null>("kural");
-  const [formOpen, setFormOpen] = useState(true);
+  const history = useHistory<FlowDef>(SAMPLE_FLOW);
+  const { value: def, set: setDef } = history;
+  const [sel, setSel] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [run, setRun] = useState<{ def: FlowDef; path: RunStep[] }>();
+  const trail = run?.def === def ? run.path : null;
   const names = namesOf(def, []);
   return (
     <Page
       title="Avans talebi"
       description="Akış düzenleyici önizlemesi"
       actions={
-        <Button variant="secondary" onClick={() => setFormOpen(true)}>
-          Talep formu
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => setFormOpen(true)}>
+            Talep formu
+          </Button>
+          {/* Sample path: the preview has no database to run the flow. */}
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setRun({
+                def,
+                path: [
+                  { node: "oku" },
+                  { node: "kural", output: { violations: [] } },
+                  { node: "onay" },
+                  { node: "tamam" },
+                ],
+              });
+              setSel(null);
+            }}
+          >
+            Dene
+          </Button>
+          <Button>Yayınla</Button>
+        </div>
       }
     >
       {formOpen && (
@@ -1307,8 +1333,11 @@ export function PreviewFlowEditor() {
           onClose={() => setFormOpen(false)}
         />
       )}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="h-[600px] overflow-hidden rounded-card border border-border bg-surface-muted">
+      <EditorLayout
+        label="Akış ayarları"
+        trail={!!trail}
+        onClearTrail={() => setRun(undefined)}
+        canvas={
           <ReactFlowProvider>
             <FlowCanvasInner
               def={def}
@@ -1318,15 +1347,27 @@ export function PreviewFlowEditor() {
               names={names}
               lookups={NO_LOOKUPS}
               problems={new Set()}
+              trail={trail}
+              history={history}
             />
           </ReactFlowProvider>
-        </div>
-        <aside className="flex flex-col gap-4 rounded-card border border-border bg-surface p-4">
-          {sel && def.nodes[sel] && (
-            <NodeForm def={def} id={sel} onDef={setDef} names={names} lookups={NO_LOOKUPS} />
-          )}
-        </aside>
-      </div>
+        }
+        panel={
+          sel && def.nodes[sel] ? (
+            <>
+              <BackToFlow onClick={() => setSel(null)} />
+              <NodeForm def={def} id={sel} onDef={setDef} names={names} lookups={NO_LOOKUPS} />
+            </>
+          ) : (
+            <>
+              <h2 className="font-heading text-base font-semibold">Akış yayına hazır</h2>
+              <p className="text-sm text-foreground-muted">
+                Bir adıma tıklayınca ayarları burada açılır.
+              </p>
+            </>
+          )
+        }
+      />
     </Page>
   );
 }

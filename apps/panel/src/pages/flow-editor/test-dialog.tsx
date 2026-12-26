@@ -6,7 +6,7 @@ import { supabase } from "../../lib/supabase";
 import { RequestFields } from "../request-fields";
 import { type FormField, cleanValues } from "../request-form";
 import { Pick } from "./controls";
-import type { FlowDef } from "./flow-model";
+import type { FlowDef, RunStep } from "./flow-model";
 import { CHANNEL, OUTCOME, humanize } from "./flow-text";
 import type { FormDef } from "./form-model";
 import { stepIcon } from "./step-icons";
@@ -15,7 +15,7 @@ interface Result {
   error?: string;
   status?: string;
   outcome?: string | null;
-  steps?: { node: string; type: string }[];
+  steps?: (RunStep & { type: string })[];
   messages?: { channel: string; template: string }[];
   notifications?: string[];
 }
@@ -47,12 +47,15 @@ export function TestDialog({
   def,
   people,
   titles,
+  onShow,
   onClose,
 }: {
   flowId: string;
   def: FlowDef;
   people: { id: string; name: string }[];
   titles: Record<string, string>;
+  /** Draws the path of the last run on the canvas. */
+  onShow: (path: RunStep[]) => void;
   onClose: () => void;
 }) {
   const form = def.form as FormDef | undefined;
@@ -165,6 +168,16 @@ export function TestDialog({
                   );
                 })}
               </ol>
+              {!!res.steps?.length && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="self-start"
+                  onClick={() => onShow(res.steps!)}
+                >
+                  {t("Tuvalde göster")}
+                </Button>
+              )}
               {messages.length > 0 && (
                 <p className="text-foreground-muted">
                   {t("Gerçek talepte şunlar da gider: {list}.", { list: messages.join(", ") })}

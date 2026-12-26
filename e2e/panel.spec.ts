@@ -476,3 +476,101 @@ test("the flow list counts runs across versions and filters by its figures", asy
   await row.click({ position: { x: 400, y: 20 } });
   await expect(page).toHaveURL(new RegExp(`akislar/${id("f1")}$`));
 });
+
+test("the flow editor undoes, shows a dry run and saves after publishing", async ({ page }) => {
+  const def = {
+    start: "onay",
+    form: { fields: [{ key: "tutar", label: "Tutar", type: "money", required: true }] },
+    nodes: {
+      onay: {
+        type: "approval",
+        approvers: [{ kind: "manager" }],
+        quorum: "any",
+        approved: "tamam",
+        rejected: "ret",
+      },
+      tamam: { type: "end", outcome: "approved" },
+      ret: { type: "end", outcome: "rejected" },
+    },
+  };
+  await mockBackend(page, {
+    rpc: {
+      my_permissions: ["panel.access", "flows.view", "flows.manage"],
+      check_flow_definition: null,
+      publish_flow_version: 2,
+      test_flow: {
+        status: "completed",
+        outcome: "approved",
+        steps: [
+          { node: "onay", type: "approval", output: {} },
+          { node: "tamam", type: "end", output: { outcome: "approved" } },
+        ],
+      },
+    },
+    tables: {
+      flows: [{ id: "f1", name: "Avans talebi", policy_id: null }],
+      flow_versions: [
+        {
+          id: "v1",
+          flow_id: "f1",
+          status: "draft",
+          version: null,
+          definition: def,
+          flows: { id: "f2", name: "Başka akış" },
+        },
+      ],
+      employees: [{ id: "e1", first_name: "Elif", last_name: "Kaya", status: "active" }],
+    },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/akislar/f1");
+  const cards = page.locator(".react-flow__node");
+  await expect(cards).toHaveCount(3);
+  const add = async () => {
+    await page.getByRole("button", { name: "Adım ekle" }).click();
+    await page.getByRole("menuitem", { name: /Bir süre ya da tarihe/ }).click();
+  };
+  await add();
+  await expect(cards).toHaveCount(4);
+  await page.getByRole("button", { name: "Geri al" }).click();
+  await expect(cards).toHaveCount(3);
+  await page.getByRole("button", { name: "İleri al" }).click();
+  await expect(cards).toHaveCount(4);
+  await page.keyboard.press("Control+z");
+  await expect(cards).toHaveCount(3);
+  await add();
+  await expect(cards).toHaveCount(4);
+  await page.keyboard.press("Control+z");
+
+  await cards.filter({ hasText: "Onaylandı" }).click();
+  await page.getByRole("button", { name: "Akış ayarları" }).click();
+  await expect(page.getByLabel("Akışın adı")).toBeVisible();
+
+  await page.getByRole("button", { name: "Dene" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Dene" }).click();
+  await page.getByRole("button", { name: "Tuvalde göster" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Deneme yolu" })).toBeVisible();
+  await add();
+  await expect(page.getByRole("status").filter({ hasText: "Deneme yolu" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Geri al" }).click();
+  await expect(cards).toHaveCount(3);
+
+  // The question in front keeps the keys: what is about to be published does not change under it.
+  await add();
+  await page.getByRole("button", { name: "Yayınla" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Vazgeç" }).focus();
+  await page.keyboard.press("Control+z");
+  await expect(cards).toHaveCount(4);
+  await page.getByRole("alertdialog").getByRole("button", { name: "Vazgeç" }).click();
+  // Publishing freezes the draft; the next change still has somewhere to be saved.
+  await page.getByRole("button", { name: "Yayınla" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Yayınla" }).click();
+  await expect(page.getByText("Akış yayınlandı (sürüm 2)")).toBeVisible();
+  await add();
+  const created = page.waitForRequest(
+    (r) => r.method() === "POST" && r.url().includes("/rest/v1/flow_versions"),
+  );
+  await page.getByRole("button", { name: "Kaydet" }).click();
+  await created;
+  await expect(page.getByText("Taslak kaydedildi")).toBeVisible();
+});

@@ -5444,4 +5444,10 @@ export default {
   "Akış adı ara": "Buscar flujo por nombre",
   Süren: "En curso",
   "Son 30 gün": "30 días",
+  "İleri al": "Rehacer",
+  "Onay|line": "Aprobado",
+  Red: "Rechazado",
+  "Akış ayarları": "Ajustes del flujo",
+  "Tuvalde göster": "Ver en el lienzo",
+  "Deneme yolu gösteriliyor": "Mostrando la ruta de prueba",
 } satisfies Catalog;

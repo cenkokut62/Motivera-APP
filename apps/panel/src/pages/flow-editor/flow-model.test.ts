@@ -11,6 +11,7 @@ import {
   setLink,
   unreachable,
   withTrigger,
+  takenLines,
 } from "./flow-model";
 
 const base: FlowDef = {
@@ -111,5 +112,29 @@ describe("addNode: questions", () => {
     const two = addNode(one.def, "ask", null);
     const key = (id: string) => (two.def.nodes[id]!.fields as { key: string }[])[0]!.key;
     expect(key(one.id)).not.toBe(key(two.id));
+  });
+});
+
+describe("takenLines", () => {
+  const def: FlowDef = {
+    start: "kural",
+    nodes: {
+      kural: { type: "rules", checks: [], pass: "onay", reject: "ret", exception: "onay" },
+      onay: { type: "approval", approved: "tamam", rejected: "ret" },
+      tamam: { type: "end", outcome: "approved" },
+      ret: { type: "end", outcome: "rejected" },
+    },
+  };
+  it("marks only the way out the run took", () => {
+    const steps = [
+      { node: "kural", output: { violations: [] } },
+      { node: "onay" },
+      { node: "onay" },
+      { node: "tamam" },
+    ];
+    expect([...takenLines(def, steps)]).toEqual(["kural:pass", "onay:approved"]);
+  });
+  it("marks none when it cannot tell", () => {
+    expect([...takenLines(def, [{ node: "kural" }, { node: "onay" }])]).toEqual([]);
   });
 });

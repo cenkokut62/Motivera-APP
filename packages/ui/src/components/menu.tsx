@@ -11,7 +11,7 @@ export const DropdownMenuTrigger = Menu.Trigger;
 export const DropdownMenuGroup = Menu.Group;
 
 const panel =
-  "z-50 min-w-48 overflow-hidden rounded-card border border-border bg-background p-1 text-foreground shadow-(--shadow-pop)";
+  "z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-48 overflow-x-hidden overflow-y-auto rounded-card border border-border bg-background p-1 text-foreground shadow-(--shadow-pop)";
 
 export function DropdownMenuContent({
   className,

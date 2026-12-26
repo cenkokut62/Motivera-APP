@@ -77,6 +77,7 @@ const DONE = [
   "src/pages/flow-editor/test-dialog.tsx",
   "src/pages/flow-editor/condition-editor.tsx",
   "src/pages/flow-editor/expr.ts",
+  "src/pages/flow-editor/editor-layout.tsx",
   "src/pages/flow-editor/flow-canvas.tsx",
   "src/pages/flow-editor/flow-editor.tsx",
   "src/pages/flow-editor/flow-model.ts",

@@ -310,3 +310,8 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 ## Akışlar listesi (2026-12-26)
 - Süren ve son 30 gün sayıları tarayıcıda sayılıyor; binlerce talebi olan firmada bir sorguya (RPC) taşınmalı.
 - Yeni görünüm canlı veride henüz gezilmedi.
+
+## Akış düzenleyici (2026-12-26)
+- Red çizgisi kendi kartının hemen altından sağa döner; aynı sırada daha uzun bir kart ya da elle taşınmış kart varsa üstünden geçebilir.
+- Deneme yolu: aynı adıma giden birden çok çıkıştan hangisinin izlendiği bilinmiyorsa (şartlar dışında) çizgi boyanmaz.
+- Yeni görünüm ve "Tuvalde göster" canlı veride henüz denenmedi.

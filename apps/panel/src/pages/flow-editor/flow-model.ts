@@ -434,3 +434,27 @@ export const WAIT_EVENTS: Record<string, string> = {
   assets_returned: t("Kişi bütün zimmetlerini iade edene kadar"),
   documents_acknowledged: t("Kişi onay isteyen bütün evrakı onaylayana kadar"),
 };
+
+export interface RunStep {
+  node: string;
+  output?: { violations?: unknown[] } | null;
+}
+
+/**
+ * The lines a dry run went along, as "from:port". Where several ways out lead to the same step and
+ * the run does not say which one it took, none is marked.
+ */
+export function takenLines(def: FlowDef, steps: RunStep[]): Set<string> {
+  const out = new Set<string>();
+  const links = linksOf(def);
+  steps.forEach((s, i) => {
+    const to = steps.slice(i + 1).find((x) => x.node !== s.node)?.node;
+    let found = links.filter((l) => l.from === s.node && l.to === to);
+    if (found.length > 1 && def.nodes[s.node]?.type === "rules" && s.output?.violations) {
+      const failed = s.output.violations.length > 0;
+      found = found.filter((l) => (failed ? l.port !== "pass" : l.port === "pass"));
+    }
+    if (found.length === 1) out.add(`${found[0]!.from}:${found[0]!.port}`);
+  });
+  return out;
+}

@@ -5422,4 +5422,10 @@ export default {
   "Akış adı ara": "Search by flow name",
   Süren: "Open",
   "Son 30 gün": "Last 30 days",
+  "İleri al": "Redo",
+  "Onay|line": "Approve",
+  Red: "Reject",
+  "Akış ayarları": "Flow settings",
+  "Tuvalde göster": "Show on the canvas",
+  "Deneme yolu gösteriliyor": "Showing the test path",
 } satisfies Catalog;
