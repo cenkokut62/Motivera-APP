@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import {
   AvatarStack,
   Badge,
@@ -56,7 +57,7 @@ type Department = OrgData["departments"][number];
 
 const fold = (s: string) => s.toLocaleLowerCase("tr-TR");
 /** Ready names for an empty department: one tap each. */
-const SUGGESTED = ["Müdürü", "Sorumlusu", "Uzmanı"];
+const SUGGESTED = ["Müdürü", "Sorumlusu", "Uzmanı"]; // i18n-stored
 const NONE = "none";
 /** A longer list starts closed: the names are found first. */
 const OPEN_UP_TO = 12;
@@ -169,8 +170,8 @@ export function OrgBuilder(props: Props) {
         />
         <Input
           type="search"
-          aria-label="Kişi, görev veya departman ara"
-          placeholder="Kişi, görev veya departman ara"
+          aria-label={t("Kişi, görev veya departman ara")}
+          placeholder={t("Kişi, görev veya departman ara")}
           className="pl-9"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -180,8 +181,8 @@ export function OrgBuilder(props: Props) {
         <div className="framed py-6">
           <EmptyState
             illustration="search"
-            title="Sonuç yok"
-            description="Yazımı kontrol edin ya da daha kısa bir arama deneyin."
+            title={t("Sonuç yok")}
+            description={t("Yazımı kontrol edin ya da daha kısa bir arama deneyin.")}
           />
         </div>
       )}
@@ -193,8 +194,8 @@ export function OrgBuilder(props: Props) {
       </ul>
       {canEdit && !q && (
         <QuickAdd
-          label="Departman ekle"
-          placeholder="Departmanın adı, örn. Muhasebe"
+          label={t("Departman ekle")}
+          placeholder={t("Departmanın adı, örn. Muhasebe")}
           onAdd={(name) => addDepartment(name, null)}
           className="h-12 w-full justify-center border border-dashed border-border-strong/60"
         />
@@ -239,7 +240,7 @@ function Card({
   const bossesOf = (id: string) => {
     const below = positionsBelow(data.positions, id);
     return [
-      { value: NONE, label: "Kimseye, en üstte" },
+      { value: NONE, label: t("Kimseye, en üstte") },
       ...data.positions
         .filter((x) => inCompany.has(x.department_id) && x.id !== id && !below.has(x.id))
         .map((x) => ({ value: x.id, label: managerLabel(data, x) })),
@@ -261,7 +262,7 @@ function Card({
     data.departments.filter((x) => x.organization_id === d.organization_id).map((x) => x.id),
   );
   const bosses: Option[] = [
-    [NONE, "Kimseye, en üstte"],
+    [NONE, t("Kimseye, en üstte")],
     ...data.positions
       .filter((p) => inCompany.has(p.department_id))
       .map((p): Option => [p.id, managerLabel(data, p)]),
@@ -286,12 +287,12 @@ function Card({
     const loose = top
       ? positions.filter((p) => !p.parent_position_id && p.id !== top.id && !above.has(p.id))
       : [];
-    toast.success(`${chosen?.name} artık ${d.name} müdürü`, {
+    toast.success(t("{name} artık {name2} müdürü", { name: chosen?.name ?? "", name2: d.name }), {
       duration: loose.length ? 10_000 : undefined,
       action:
         top && loose.length
           ? {
-              label: `${loose.length} görevi ona bağla`,
+              label: t("{count} görevi ona bağla", { count: loose.length }),
               onClick: () => {
                 void write(
                   "position",
@@ -319,8 +320,8 @@ function Card({
       .select("id");
     setMove(null);
     if (error) return toast.error(writeError("position", error));
-    if (!rows?.length) return toast.error("Bu kişiyi taşıma yetkiniz yok");
-    toast.success("Kişi yeni görevine alındı");
+    if (!rows?.length) return toast.error(t("Bu kişiyi taşıma yetkiniz yok"));
+    toast.success(t("Kişi yeni görevine alındı"));
     onSaved();
   }
 
@@ -336,7 +337,7 @@ function Card({
     if (ok) onSaved();
   }
   const places = [
-    { value: NONE, label: "En üste, doğrudan şirketin altına" },
+    { value: NONE, label: t("En üste, doğrudan şirketin altına") },
     ...data.departments
       .filter(
         (x) =>
@@ -355,13 +356,20 @@ function Card({
   }));
 
   return (
-    <section aria-label={`${d.name} departmanı`} className="framed overflow-hidden">
+    <section
+      aria-label={t("{name} departmanı", { name: d.name })}
+      className="framed overflow-hidden"
+    >
       <header className="flex flex-wrap items-center gap-3 px-4 py-3">
         <Button
           variant="ghost"
           size="icon-sm"
           aria-expanded={open}
-          aria-label={`${d.name}: görevleri ${open ? "gizle" : "göster"}`}
+          aria-label={
+            open
+              ? t("{name}: görevleri gizle", { name: d.name })
+              : t("{name}: görevleri göster", { name: d.name })
+          }
           onClick={() => setOpen(!open)}
         >
           {open ? <ChevronDown /> : <ChevronRight />}
@@ -371,16 +379,16 @@ function Card({
           <h2 className="font-heading text-base font-semibold">
             <InlineName
               value={d.name}
-              label="Departman adı"
+              label={t("Departman adı")}
               canEdit={canEdit}
               onSave={(name) => void rename("department", d.id, name)}
             />
           </h2>
           <p className="text-[0.8125rem] text-foreground-muted">
             {[
-              `${positions.length} görev`,
-              data.filled && `${members.length} kişi`,
-              below > 0 && `${below} alt departman`,
+              t("{count} görev", { count: positions.length }),
+              data.filled && t("{count} kişi", { count: members.length }),
+              below > 0 && t("{count} alt departman", { count: below }),
             ]
               .filter(Boolean)
               .join(", ")}
@@ -395,11 +403,11 @@ function Card({
             >
               <DropdownMenuItem onSelect={() => onName({ kind: "team", parentId: d.id, name: "" })}>
                 <UsersRound />
-                Ekip ekle
+                {t("Ekip ekle")}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setMoving(true)}>
                 <Route />
-                Başka departmanın altına taşı
+                {t("Başka departmanın altına taşı")}
               </DropdownMenuItem>
             </RowMenu>
           </span>
@@ -407,7 +415,7 @@ function Card({
         <AvatarStack people={members} max={4} size={28} />
         {canEdit && data.people.length > 0 ? (
           <PersonPicker
-            label={`${d.name} müdürü`}
+            label={t("{name} müdürü", { name: d.name })}
             options={everyone}
             value={d.manager_employee_id ?? ""}
             onPick={(id) => void setHead(id)}
@@ -418,11 +426,11 @@ function Card({
               className={cn(!head && "border-warning/50 text-warning")}
             >
               <UserRound />
-              {head ? `Müdür: ${head.name}` : "Müdürü seç"}
+              {head ? t("Müdür: {name}", { name: head.name }) : t("Müdürü seç")}
             </Button>
           </PersonPicker>
         ) : (
-          head && <Badge tone="neutral">Müdür: {head.name}</Badge>
+          head && <Badge tone="neutral">{t("Müdür: {name}", { name: head.name })}</Badge>
         )}
       </header>
 
@@ -442,7 +450,7 @@ function Card({
               picker={
                 canAssign && (
                   <PersonPicker
-                    label={`${p.name} görevine kişi ekle`}
+                    label={t("{name} görevine kişi ekle", { name: p.name })}
                     options={everyone.filter(
                       (o) => !holders(data, p.id).some((x) => x.id === o.value),
                     )}
@@ -451,7 +459,7 @@ function Card({
                   >
                     <Button variant="ghost" size="sm">
                       <Plus />
-                      Kişi
+                      {t("Kişi")}
                     </Button>
                   </PersonPicker>
                 )
@@ -473,15 +481,15 @@ function Card({
       {canEdit && open && (
         <footer className="flex flex-wrap items-center gap-2 border-t border-border bg-surface px-3 py-2">
           <QuickAdd
-            label="Görev ekle"
-            placeholder="Görevin adı, örn. Satış Temsilcisi"
+            label={t("Görev ekle")}
+            placeholder={t("Görevin adı, örn. Satış Temsilcisi")}
             onAdd={addPosition}
             extra={
               bosses.length > 1 && (
                 <label className="flex w-full flex-wrap items-center gap-2 text-[0.8125rem] text-foreground-muted">
-                  Kime bağlı?
+                  {t("Kime bağlı?")}
                   <Choose
-                    label="Yeni görev kime bağlı"
+                    label={t("Yeni görev kime bağlı")}
                     value={parentId}
                     options={bosses}
                     onChange={setBoss}
@@ -492,8 +500,8 @@ function Card({
             }
           />
           <QuickAdd
-            label="Alt departman"
-            placeholder="Alt departmanın adı"
+            label={t("Alt departman")}
+            placeholder={t("Alt departmanın adı")}
             onAdd={onSubDepartment}
           />
           {positions.length < SUGGESTED.length && (
@@ -521,23 +529,30 @@ function Card({
       <ConfirmDialog
         open={move !== null}
         onOpenChange={(o) => !o && setMove(null)}
-        title={`${mover?.name} “${move?.to.name}” görevine alınsın mı?`}
+        title={t("{name} “{name2}” görevine alınsın mı?", {
+          name: mover?.name ?? "",
+          name2: move?.to.name ?? "",
+        })}
         points={[
-          `Şu anki görevi: ${data.positions.find((p) => p.id === mover?.position_id)?.name ?? "yok"}. Bir kişi tek görevde olur.`,
-          "Yöneticisi ve ona bağlı kişilerin onay akışı yeni göreve göre değişir.",
+          t("Şu anki görevi: {x}. Bir kişi tek görevde olur.", {
+            x: data.positions.find((p) => p.id === mover?.position_id)?.name ?? "yok",
+          }),
+          t("Yöneticisi ve ona bağlı kişilerin onay akışı yeni göreve göre değişir."),
         ]}
-        confirmLabel="Göreve al"
+        confirmLabel={t("Göreve al")}
         onConfirm={() => move && void assign(move.person, move.to)}
       />
       <Dialog open={moving} onOpenChange={setMoving}>
         <DialogContent
           icon={Route}
-          title={`${d.name} neyin altında olsun?`}
-          description="Şemadaki yeri değişir. Onaylar görevlerin yöneticisine gitmeye devam eder."
+          title={t("{name} neyin altında olsun?", { name: d.name })}
+          description={t(
+            "Şemadaki yeri değişir. Onaylar görevlerin yöneticisine gitmeye devam eder.",
+          )}
         >
           <SearchList
-            label="Departman"
-            placeholder="Departman adı yazın"
+            label={t("Departman")}
+            placeholder={t("Departman adı yazın")}
             options={places}
             value={d.parent_department_id ?? NONE}
             onPick={(v) => void moveDepartment(v)}
@@ -557,9 +572,9 @@ function TopRole({
   onAdd: (departmentId: string, name: string, parent: null) => Promise<boolean>;
 }) {
   const roots = departments.filter((d) => !d.parent_department_id);
-  const [name, setName] = useState("Genel Müdür");
+  const [name, setName] = useState("Genel Müdür"); /* i18n-stored */
   const [at, setAt] = useState(
-    (roots.find((d) => d.name === "Yönetim") ?? roots[0] ?? departments[0]!).id,
+    (roots.find((d) => d.name === "Yönetim") ?? roots[0] ?? departments[0]!).id, // i18n-stored
   );
   const [saving, setSaving] = useState(false);
   return (
@@ -573,20 +588,20 @@ function TopRole({
       }}
     >
       <label className="flex min-w-56 flex-1 flex-col gap-1.5 text-sm font-medium">
-        Şirketin en üstündeki görev ne?
+        {t("Şirketin en üstündeki görev ne?")}
         <Input maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
       </label>
       <label className="flex min-w-48 flex-col gap-1.5 text-sm font-medium">
-        Hangi departmanda?
+        {t("Hangi departmanda?")}
         <Choose
-          label="En üst görevin departmanı"
+          label={t("En üst görevin departmanı")}
           value={at}
           options={departments.map((d): Option => [d.id, d.name])}
           onChange={setAt}
         />
       </label>
       <Button type="submit" disabled={saving || !name.trim()}>
-        En üst görevi ekle
+        {t("En üst görevi ekle")}
       </Button>
     </form>
   );
@@ -623,17 +638,17 @@ function Role({
     <li className="flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm">
       <div className="min-w-48 flex-1">
         <span className="flex items-center gap-2 font-medium">
-          <InlineName value={p.name} label="Görevin adı" canEdit={canEdit} onSave={onRename} />
-          {isHead && <Badge tone="accent">Müdür</Badge>}
+          <InlineName value={p.name} label={t("Görevin adı")} canEdit={canEdit} onSave={onRename} />
+          {isHead && <Badge tone="accent">{t("Müdür")}</Badge>}
         </span>
         <span className="block text-[0.8125rem] text-foreground-muted">
           {(() => {
             const line = manager
-              ? `${managerLabel(data, manager)} görevine bağlı`
-              : "Kimseye bağlı değil";
+              ? t("{name} görevine bağlı", { name: managerLabel(data, manager) })
+              : t("Kimseye bağlı değil");
             return canEdit && bosses.length > 1 ? (
               <PersonPicker
-                label={`${p.name} kime bağlı`}
+                label={t("{name} kime bağlı", { name: p.name })}
                 options={bosses}
                 value={p.parent_position_id ?? NONE}
                 onPick={onBoss}
@@ -649,7 +664,7 @@ function Role({
               line
             );
           })()}
-          {[team && `, ${team} ekibi`, location && `, ${location.name}`]}
+          {[team && `, ${t("{name} ekibi", { name: team })}`, location && `, ${location.name}`]}
         </span>
       </div>
       {people.length === 1 && (
@@ -685,7 +700,7 @@ function PersonPicker({
       <PopoverContent align="end" className="w-72 p-0">
         <SearchList
           label={label}
-          placeholder="Ad ya da görev yazın"
+          placeholder={t("Ad ya da görev yazın")}
           options={options}
           value={value}
           onPick={(id) => {
@@ -716,7 +731,7 @@ function InlineName({
     return (
       <button
         type="button"
-        title="Adı değiştirmek için tıklayın"
+        title={t("Adı değiştirmek için tıklayın")}
         onClick={() => setDraft(value)}
         className="rounded-[6px] text-left [overflow-wrap:anywhere] hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
@@ -794,10 +809,10 @@ function QuickAdd({
         onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
       />
       <Button type="submit" size="sm" disabled={busy || !name.trim()}>
-        Ekle
+        {t("Ekle")}
       </Button>
       <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>
-        Bitti
+        {t("Bitti")}
       </Button>
       {extra}
     </form>

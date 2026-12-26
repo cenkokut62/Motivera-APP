@@ -1,3 +1,4 @@
+import { rich, t } from "@motivera/ui/i18n";
 import {
   CORE_FEATURES,
   FEATURES,
@@ -123,8 +124,8 @@ export function PlanPicker({
 
   if (!plan)
     return (
-      <Alert tone="info" title="Henüz paket yok">
-        Paketler tanımlanınca burada görünecek.
+      <Alert tone="info" title={t("Henüz paket yok")}>
+        {t("Paketler tanımlanınca burada görünecek.")}
       </Alert>
     );
 
@@ -132,7 +133,7 @@ export function PlanPicker({
   const valid = Number.isInteger(count) && count > 0;
   const minSeats = Math.max(plan.minSeats, staff);
   const unit = priceOf(plan, interval);
-  const per = interval === "month" ? "ay" : "yıl";
+  const per = interval === "month" ? t("ay") : t("yıl");
   const off = coupon && couponFits(coupon, interval) ? coupon : null;
   const full = unit * count;
   const total = off ? withCoupon(full, off.percent) : full;
@@ -145,11 +146,11 @@ export function PlanPicker({
     if (!valid || count < minSeats)
       next.seats =
         staff >= plan.minSeats
-          ? `${staff} personeliniz var, daha azı seçilemez`
-          : `Bu pakette en az ${minSeats} çalışan seçilmeli`;
+          ? t("{count} personeliniz var, daha azı seçilemez", { count: staff })
+          : t("Bu pakette en az {minSeats} çalışan seçilmeli", { minSeats });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(billingEmail.trim()))
-      next.billingEmail = "Geçerli bir e-posta adresi girin";
-    if (!accepted) next.accepted = "Devam etmek için sözleşmeyi ve iade koşullarını onaylayın";
+      next.billingEmail = t("Geçerli bir e-posta adresi girin");
+    if (!accepted) next.accepted = t("Devam etmek için sözleşmeyi ve iade koşullarını onaylayın");
     setErrors(next);
     if (next.seats || next.billingEmail || next.accepted) return;
     setAlert(null);
@@ -167,17 +168,24 @@ export function PlanPicker({
       return setCheckoutUrl(data.url);
     }
     if (status === 400 && data.minSeats)
-      return setErrors({ seats: `En az ${data.minSeats} çalışan seçilmeli` });
+      return setErrors({
+        seats: t("En az {minSeats} çalışan seçilmeli", { minSeats: data.minSeats }),
+      });
     if (data.error === "polar_coupon")
       return setAlert(
-        "İndiriminiz ödeme sayfasına aktarılamadı, bu yüzden sayfa açılmadı. Biraz sonra tekrar deneyin, sürerse Destek bölümünden yazın.",
+        t(
+          "İndiriminiz ödeme sayfasına aktarılamadı, bu yüzden sayfa açılmadı. Biraz sonra tekrar deneyin, sürerse Destek bölümünden yazın.",
+        ),
       );
-    setAlert(ERRORS[status] ?? "Ödeme sayfası açılamadı, tekrar deneyin.");
+    setAlert(ERRORS[status] ?? t("Ödeme sayfası açılamadı, tekrar deneyin."));
   }
 
   const sums = valid && (
     <dl className="flex flex-col gap-2 text-sm">
-      <Sum label={`${count} çalışan × ${formatKurus(unit)}`} value={formatKurus(full)} />
+      <Sum
+        label={t("{count} çalışan × {x}", { count, x: formatKurus(unit) })}
+        value={formatKurus(full)}
+      />
       {off && (
         <Sum
           label={`${off.name} (${couponText(off)})`}
@@ -186,7 +194,7 @@ export function PlanPicker({
         />
       )}
       <div className="mt-1 flex items-end justify-between gap-3 border-t border-border/70 pt-3">
-        <dt className="pb-1 font-medium">Ödenecek</dt>
+        <dt className="pb-1 font-medium">{t("Ödenecek", undefined, "due")}</dt>
         <dd className="text-right">
           <span className="font-heading text-[1.75rem] leading-none font-semibold tracking-[-0.02em] tabular-nums">
             {formatKurus(total)}
@@ -195,14 +203,16 @@ export function PlanPicker({
         </dd>
       </div>
       <div className="flex flex-col text-right text-[0.8125rem] text-foreground-muted">
-        <dt className="sr-only">Not</dt>
+        <dt className="sr-only">{t("Not")}</dt>
         {off && off.duration !== "forever" && (
           <dd>
-            {off.duration === "once" ? "İlk ödemeden" : `${off.months} aydan`} sonra{" "}
-            {formatKurus(full)} / {per}
+            {off.duration === "once"
+              ? t("İlk ödemeden")
+              : t("{count} aydan", { count: off.months ?? "" })}{" "}
+            {t("sonra {price} / {per}", { price: formatKurus(full), per })}
           </dd>
         )}
-        <dd>Türkiye’de vergiler dahil</dd>
+        <dd>{t("Türkiye’de vergiler dahil")}</dd>
       </div>
     </dl>
   );
@@ -212,12 +222,12 @@ export function PlanPicker({
       <section
         ref={form}
         tabIndex={-1}
-        aria-label="Ödeme"
+        aria-label={t("Ödeme")}
         className="grid items-start gap-5 outline-none lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]"
       >
         <Block
-          title={`${plan.name} paketi`}
-          note={`${interval === "month" ? "Aylık" : "Yıllık"} ödeme`}
+          title={t("{name} paketi", { name: plan.name })}
+          note={interval === "month" ? t("Aylık ödeme") : t("Yıllık ödeme")}
           icon={Layers}
           className="lg:sticky lg:top-6"
           bodyClassName={blockBodyClass}
@@ -225,7 +235,7 @@ export function PlanPicker({
           {sums}
           <Button variant="secondary" onClick={() => setCheckoutUrl(null)}>
             <ArrowLeft />
-            Seçimi değiştir
+            {t("Seçimi değiştir")}
           </Button>
           <Promises />
         </Block>
@@ -236,23 +246,23 @@ export function PlanPicker({
                 role="status"
                 className="absolute inset-0 grid place-items-center text-sm text-foreground-muted"
               >
-                Ödeme formu yükleniyor…
+                {t("Ödeme formu yükleniyor…")}
               </p>
             )}
             <iframe
-              title="Polar ödeme formu"
+              title={t("Polar ödeme formu")}
               src={embedUrl(checkoutUrl)}
               allow="payment 'self' https://polar.sh https://sandbox.polar.sh; publickey-credentials-get 'self' https://polar.sh https://sandbox.polar.sh"
               className="relative size-full border-0"
             />
           </div>
           <p className="text-[0.8125rem] text-foreground-muted">
-            Form açılmadıysa{" "}
+            {t("Form açılmadıysa")}{" "}
             <a
               href={checkoutUrl}
               className="font-medium text-foreground underline underline-offset-4"
             >
-              ödemeye Polar sayfasında devam edin
+              {t("ödemeye Polar sayfasında devam edin")}
             </a>
             .
           </p>
@@ -265,11 +275,11 @@ export function PlanPicker({
       <section aria-labelledby="packages" className="flex min-w-0 flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="packages" className="font-heading text-xl font-semibold tracking-[-0.015em]">
-            Ekibinize uyan paketi seçin
+            {t("Ekibinize uyan paketi seçin")}
           </h2>
           <div
             role="radiogroup"
-            aria-label="Ödeme dönemi"
+            aria-label={t("Ödeme dönemi")}
             className="inline-flex w-fit rounded-full border border-border bg-card p-1"
           >
             {(["month", "year"] as const).map((i) => (
@@ -287,10 +297,12 @@ export function PlanPicker({
                     : "text-foreground-muted hover:text-foreground",
                 )}
               >
-                {i === "month" ? "Aylık" : "Yıllık"}
+                {i === "month" ? t("Aylık") : t("Yıllık")}
                 {i === "year" && bestOff > 0 && (
                   <span className="rounded-full bg-success/10 px-2 py-0.5 text-xs font-semibold text-success">
-                    %{bestOff.toLocaleString("tr-TR")} {plans.length > 1 && "varan "}indirim
+                    {plans.length > 1
+                      ? t("%{x} varan indirim", { x: bestOff.toLocaleString("tr-TR") })
+                      : t("%{x} indirim", { x: bestOff.toLocaleString("tr-TR") })}
                   </span>
                 )}
               </button>
@@ -299,7 +311,7 @@ export function PlanPicker({
         </div>
         <div
           role="radiogroup"
-          aria-label="Paket"
+          aria-label={t("Paket")}
           className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))]"
         >
           {plans.map((p) => (
@@ -317,22 +329,28 @@ export function PlanPicker({
           ))}
         </div>
         <p className="text-[0.8125rem] leading-relaxed text-foreground-muted">
-          <span className="font-medium text-foreground">Her pakette: </span>
+          <span className="font-medium text-foreground">{t("Her pakette:")} </span>
           {CORE_FEATURES.join(", ")}
         </p>
       </section>
 
       <Block
-        title="Siparişiniz"
-        note={`${plan.name}, ${interval === "month" ? "aylık" : "yıllık"} ödeme`}
+        title={t("Siparişiniz")}
+        note={
+          interval === "month"
+            ? t("{name}, aylık ödeme", { name: plan.name })
+            : t("{name}, yıllık ödeme", { name: plan.name })
+        }
         icon={CreditCard}
         className="xl:sticky xl:top-6 xl:col-start-2 xl:row-span-2 xl:row-start-1"
         bodyClassName={blockBodyClass}
       >
         <Field
-          label="Çalışan sayısı"
+          label={t("Çalışan sayısı")}
           error={errors.seats}
-          hint={`Şu an ${staff} personeliniz var. Yeni alımlar için fazlasını seçebilirsiniz.`}
+          hint={t("Şu an {staff} personeliniz var. Yeni alımlar için fazlasını seçebilirsiniz.", {
+            staff,
+          })}
         >
           {(p) => (
             <span className="flex items-center gap-2">
@@ -340,7 +358,7 @@ export function PlanPicker({
                 type="button"
                 variant="secondary"
                 size="icon"
-                aria-label="Bir kişi azalt"
+                aria-label={t("Bir kişi azalt")}
                 disabled={!valid || count <= minSeats}
                 onClick={() => setSeats(String(count - 1))}
               >
@@ -359,7 +377,7 @@ export function PlanPicker({
                 type="button"
                 variant="secondary"
                 size="icon"
-                aria-label="Bir kişi artır"
+                aria-label={t("Bir kişi artır")}
                 onClick={() => setSeats(String((valid ? count : minSeats) + 1))}
               >
                 <Plus />
@@ -368,9 +386,9 @@ export function PlanPicker({
           )}
         </Field>
         <Field
-          label="Fatura e-postası"
+          label={t("Fatura e-postası")}
           error={errors.billingEmail}
-          hint="Birden fazla firmanız varsa her biri için ayrı adres kullanın."
+          hint={t("Birden fazla firmanız varsa her biri için ayrı adres kullanın.")}
         >
           {(p) => (
             <Input
@@ -386,8 +404,10 @@ export function PlanPicker({
           <p className="flex items-start gap-2.5 rounded-control bg-surface-muted px-3.5 py-3 text-sm">
             <Tag aria-hidden className="mt-0.5 size-4 shrink-0" />
             <span className="min-w-0 [overflow-wrap:anywhere]">
-              <span className="font-medium">{coupon.name}</span> ({couponText(coupon)}) yalnızca
-              aylık ödemede geçerli.
+              {rich("{name} ({value}) yalnızca aylık ödemede geçerli.", {
+                name: <span className="font-medium">{coupon.name}</span>,
+                value: couponText(coupon),
+              })}
             </span>
           </p>
         )}
@@ -398,8 +418,8 @@ export function PlanPicker({
             className="rounded-control bg-success/10 px-3.5 py-2.5 text-[0.8125rem] font-medium text-success"
           >
             {interval === "year"
-              ? `Aylık ödemeye göre yılda ${formatKurus(saved)} daha az ödersiniz.`
-              : `Yıllık ödeseniz yılda ${formatKurus(saved)} daha az ödersiniz.`}
+              ? t("Aylık ödemeye göre yılda {x} daha az ödersiniz.", { x: formatKurus(saved) })
+              : t("Yıllık ödeseniz yılda {x} daha az ödersiniz.", { x: formatKurus(saved) })}
           </p>
         )}
         <div className="flex flex-col gap-1">
@@ -413,11 +433,16 @@ export function PlanPicker({
               className="mt-0.5"
             />
             <label htmlFor="accept-terms" className="text-[0.8125rem] leading-normal">
-              <LegalLink slug="mesafeli-satis-sozlesmesi">
-                Ön bilgilendirmeyi ve Mesafeli Satış Sözleşmesi
-              </LegalLink>
-              ’ni, <LegalLink slug="teslimat-iade">Teslimat ve İade Koşulları</LegalLink>’nı okudum
-              ve kabul ediyorum.
+              {rich("{terms}’ni, {delivery}’nı okudum ve kabul ediyorum.", {
+                terms: (
+                  <LegalLink slug="mesafeli-satis-sozlesmesi">
+                    {t("Ön bilgilendirmeyi ve Mesafeli Satış Sözleşmesi")}
+                  </LegalLink>
+                ),
+                delivery: (
+                  <LegalLink slug="teslimat-iade">{t("Teslimat ve İade Koşulları")}</LegalLink>
+                ),
+              })}
             </label>
           </div>
           {errors.accepted && (
@@ -431,11 +456,13 @@ export function PlanPicker({
         </div>
         {alert && <Alert>{alert}</Alert>}
         <Button size="lg" className="w-full" disabled={busy} onClick={() => void pay()}>
-          {busy ? "Ödeme formu hazırlanıyor…" : "Ödemeye geç"}
+          {busy ? t("Ödeme formu hazırlanıyor…") : t("Ödemeye geç")}
         </Button>
         <p className="text-xs leading-relaxed text-foreground-muted">
-          Ödeme formunda siparişi onaylamanız ödeme yükümlülüğü doğurur. Abonelik, iptal edilene
-          kadar her {per} sonunda yenilenir.
+          {t(
+            "Ödeme formunda siparişi onaylamanız ödeme yükümlülüğü doğurur. Abonelik, iptal edilene kadar her {per} sonunda yenilenir.",
+            { per },
+          )}
         </p>
         <Promises />
       </Block>
@@ -445,7 +472,7 @@ export function PlanPicker({
           <Compare plans={plans} chosen={planId} />
         ) : (
           <Block
-            title={`${plan.name} paketinde neler var`}
+            title={t("{name} paketinde neler var", { name: plan.name })}
             icon={Layers}
             bodyClassName={blockBodyClass}
           >
@@ -474,15 +501,15 @@ function Promises() {
     <ul className="flex flex-col gap-2.5 border-t border-border/70 pt-4 text-[0.8125rem] leading-snug text-foreground-muted">
       <li className="flex gap-2.5">
         <ShieldCheck aria-hidden className="size-4 shrink-0 text-foreground" />
-        Kart bilgileriniz Polar ve Stripe tarafından işlenir, Motivera'ya ulaşmaz.
+        {t("Kart bilgileriniz Polar ve Stripe tarafından işlenir, Motivera'ya ulaşmaz.")}
       </li>
       <li className="flex gap-2.5">
         <CalendarCheck aria-hidden className="size-4 shrink-0 text-foreground" />
-        Dilediğiniz zaman iptal edin, ödediğiniz dönemin sonuna kadar kullanın.
+        {t("Dilediğiniz zaman iptal edin, ödediğiniz dönemin sonuna kadar kullanın.")}
       </li>
       <li className="flex gap-2.5">
         <FileText aria-hidden className="size-4 shrink-0 text-foreground" />
-        Faturanız fatura e-postanıza gelir.
+        {t("Faturanız fatura e-postanıza gelir.")}
       </li>
     </ul>
   );
@@ -550,10 +577,12 @@ function PlanOption({
           <span className="font-heading text-[2rem] leading-none font-semibold tracking-[-0.03em] tabular-nums">
             {formatKurus(interval === "month" ? plan.monthlyPrice : plan.yearlyPrice / 12)}
           </span>
-          <span className="text-sm text-foreground-muted">çalışan / ay</span>
+          <span className="text-sm text-foreground-muted">{t("çalışan / ay")}</span>
         </span>
         <span className="text-[0.8125rem] text-foreground-muted">
-          {count.toLocaleString("tr-TR")} kişi için {interval === "month" ? "ayda" : "yılda"}{" "}
+          {interval === "month"
+            ? t("{count} kişi için ayda", { count })
+            : t("{count} kişi için yılda", { count })}{" "}
           <span className="font-medium text-foreground tabular-nums">
             {formatKurus(priceOf(plan, interval) * count)}
           </span>
@@ -573,15 +602,15 @@ function PlanOption({
 
 const rowHead = "h-12 border-border/60 px-4 font-normal [tr:not(:last-child)>&]:border-b";
 const amount = (n: number | null, unit: string) =>
-  n === null ? "Sınırsız" : `${n.toLocaleString("tr-TR")} ${unit}`.trim();
+  n === null ? t("Sınırsız") : `${n.toLocaleString("tr-TR")} ${unit}`.trim();
 
 function Compare({ plans, chosen }: { plans: Plan[]; chosen: string }) {
   const [open, setOpen] = useState(false);
   const cell = (id: string) => cn(id === chosen && "font-medium text-foreground");
   return (
     <Block
-      title="Paketleri karşılaştırın"
-      note="Her özelliğin hangi pakette olduğu tek tabloda."
+      title={t("Paketleri karşılaştırın")}
+      note={t("Her özelliğin hangi pakette olduğu tek tabloda.")}
       icon={Layers}
       action={
         <Button
@@ -590,16 +619,19 @@ function Compare({ plans, chosen }: { plans: Plan[]; chosen: string }) {
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
         >
-          {open ? "Tabloyu kapat" : "Tabloyu aç"}
+          {open ? t("Tabloyu kapat") : t("Tabloyu aç")}
           <ChevronDown className={cn("transition-transform", open && "rotate-180")} />
         </Button>
       }
       bodyClassName={open ? "border-0 p-0" : "hidden"}
     >
-      <TableFrame label="Paket karşılaştırması" caption="Paketlerin özellikleri ve sınırları">
+      <TableFrame
+        label={t("Paket karşılaştırması")}
+        caption={t("Paketlerin özellikleri ve sınırları")}
+      >
         <thead>
           <tr>
-            <th scope="col">Özellik</th>
+            <th scope="col">{t("Özellik")}</th>
             {plans.map((p) => (
               <th key={p.id} scope="col">
                 {p.name}
@@ -618,10 +650,12 @@ function Compare({ plans, chosen }: { plans: Plan[]; chosen: string }) {
                   {p.features.includes(f) ? (
                     <>
                       <Check aria-hidden className="size-4 text-primary" strokeWidth={2.5} />
-                      <span className="sr-only">Var</span>
+                      <span className="sr-only">{t("Var", undefined, "included")}</span>
                     </>
                   ) : (
-                    <span className="text-foreground-muted">Yok</span>
+                    <span className="text-foreground-muted">
+                      {t("Yok", undefined, "not included")}
+                    </span>
                   )}
                 </td>
               ))}
@@ -629,10 +663,10 @@ function Compare({ plans, chosen }: { plans: Plan[]; chosen: string }) {
           ))}
           {(
             [
-              ["Depolama", (p: Plan) => amount(p.storageGb, "GB")],
-              ["Aylık SMS", (p: Plan) => amount(p.smsPerMonth, "")],
-              ["Akış", (p: Plan) => amount(p.flowLimit, "")],
-              ["En az çalışan", (p: Plan) => String(p.minSeats)],
+              [t("Depolama"), (p: Plan) => amount(p.storageGb, "GB")],
+              [t("Aylık SMS"), (p: Plan) => amount(p.smsPerMonth, "")],
+              [t("Akış"), (p: Plan) => amount(p.flowLimit, "")],
+              [t("En az çalışan"), (p: Plan) => String(p.minSeats)],
             ] as const
           ).map(([label, value]) => (
             <tr key={label}>
@@ -655,36 +689,46 @@ function Compare({ plans, chosen }: { plans: Plan[]; chosen: string }) {
 // Same facts as the distance sales contract and the refund terms (apps/site/content/legal).
 const QUESTIONS = [
   {
-    q: "Abonelik ne zaman başlar?",
-    a: "Ödediğiniz gün. Ödeme onaylandıktan sonra birkaç dakika içinde firma hesabınıza tanımlanır, kurduğunuz hiçbir şey değişmez.",
+    q: t("Abonelik ne zaman başlar?"),
+    a: t(
+      "Ödediğiniz gün. Ödeme onaylandıktan sonra birkaç dakika içinde firma hesabınıza tanımlanır, kurduğunuz hiçbir şey değişmez.",
+    ),
   },
   {
-    q: "Yeni personel alırsam ne olur?",
-    a: "Abonelik kendiliğinden büyür. Aylık ödemede kalan günlerin farkı sonraki faturanıza eklenir, yıllık ödemede kartınızdan alınır.",
+    q: t("Yeni personel alırsam ne olur?"),
+    a: t(
+      "Abonelik kendiliğinden büyür. Aylık ödemede kalan günlerin farkı sonraki faturanıza eklenir, yıllık ödemede kartınızdan alınır.",
+    ),
   },
   {
-    q: "Personel sayım azalırsa?",
-    a: "Kişi sayısını bu sayfadan azaltırsınız, yeni sayı sonraki yenilemede geçerli olur. İçinde bulunduğunuz dönem için iade yapılmaz.",
+    q: t("Personel sayım azalırsa?"),
+    a: t(
+      "Kişi sayısını bu sayfadan azaltırsınız, yeni sayı sonraki yenilemede geçerli olur. İçinde bulunduğunuz dönem için iade yapılmaz.",
+    ),
   },
   {
-    q: "İptal edebilir miyim?",
-    a: "Evet, dilediğiniz zaman. Ödediğiniz dönemin sonuna kadar kullanmaya devam edersiniz, yeni dönem için ücret alınmaz. Ödenmiş dönemin ücreti kural olarak iade edilmez.",
+    q: t("İptal edebilir miyim?"),
+    a: t(
+      "Evet, dilediğiniz zaman. Ödediğiniz dönemin sonuna kadar kullanmaya devam edersiniz, yeni dönem için ücret alınmaz. Ödenmiş dönemin ücreti kural olarak iade edilmez.",
+    ),
   },
   {
-    q: "Abonelik başlatmazsam verilerime ne olur?",
-    a: "Hesap kilitlenir ve ekibiniz giriş yapamaz. Firma sahibi 30 gün boyunca girip ödeme yapabilir ya da verilerinin kopyasını indirebilir.",
+    q: t("Abonelik başlatmazsam verilerime ne olur?"),
+    a: t(
+      "Hesap kilitlenir ve ekibiniz giriş yapamaz. Firma sahibi 30 gün boyunca girip ödeme yapabilir ya da verilerinin kopyasını indirebilir.",
+    ),
   },
 ];
 
 function Questions({ slug }: { slug: string }) {
   return (
     <Block
-      title="Karar vermeden önce"
-      note="Aklınıza takılan başka bir şey varsa bize yazın."
+      title={t("Karar vermeden önce")}
+      note={t("Aklınıza takılan başka bir şey varsa bize yazın.")}
       icon={Headphones}
       action={
         <Button asChild size="sm" variant="secondary">
-          <Link to={`/${slug}/destek`}>Destek ekibine yazın</Link>
+          <Link to={`/${slug}/destek`}>{t("Destek ekibine yazın")}</Link>
         </Button>
       }
       bodyClassName="px-4 py-1 sm:px-5"

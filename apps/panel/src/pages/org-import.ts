@@ -1,16 +1,17 @@
+import { t, turkishOf } from "@motivera/ui/i18n";
 import type { CellValue } from "./employee-import";
 import type { OrgData } from "./organization";
 
 /** Template columns, in order. Each row adds what it names; what already exists is matched by name. */
 export const ORG_COLUMNS = {
-  organization: "Organizasyon",
-  department: "Departman",
-  above: "Üst departman",
-  team: "Ekip",
-  location: "Lokasyon",
-  position: "Pozisyon",
-  parent: "Bağlı olduğu pozisyon",
-  headcount: "Kadro",
+  organization: t("Organizasyon"),
+  department: t("Departman"),
+  above: t("Üst departman"),
+  team: t("Ekip"),
+  location: t("Lokasyon"),
+  position: t("Pozisyon"),
+  parent: t("Bağlı olduğu pozisyon"),
+  headcount: t("Kadro"),
 } as const;
 type Col = keyof typeof ORG_COLUMNS;
 
@@ -70,7 +71,9 @@ export function parseOrgSheet(sheet: CellValue[][], org: OrgData): ParsedOrg {
   head.forEach((h, i) => {
     const t = text(h).replace(/\s*\*$/, "");
     if (!t) return;
-    const col = (Object.keys(ORG_COLUMNS) as Col[]).find((c) => norm(ORG_COLUMNS[c]) === norm(t));
+    const col = (Object.keys(ORG_COLUMNS) as Col[]).find((c) =>
+      [ORG_COLUMNS[c], ...turkishOf(ORG_COLUMNS[c])].some((label) => norm(label) === norm(t)),
+    );
     if (col) index.set(col, i);
     else unknown.push(t);
   });
@@ -127,40 +130,40 @@ export function parseOrgSheet(sheet: CellValue[][], org: OrgData): ParsedOrg {
     const long = [v.organization, v.department, v.team, v.location, v.position].some(
       (x) => x.length > 100,
     );
-    if (long) d.errors.push("Adlar en çok 100 karakter olabilir");
+    if (long) d.errors.push(t("Adlar en çok 100 karakter olabilir"));
     if (d.org) d.orgRef = orgKey(d.org);
     else if (org.organizations.length === 1) d.orgRef = { id: org.organizations[0]!.id };
-    else if (d.dep || d.loc) d.errors.push("Organizasyon yazın: firmada birden fazla var");
-    if (d.above && !d.dep) d.errors.push("Üst departman için departman yazın");
-    if (d.team && !d.dep) d.errors.push("Ekip için departman yazın");
-    if (d.pos && !d.dep) d.errors.push("Pozisyon için departman yazın");
+    else if (d.dep || d.loc) d.errors.push(t("Organizasyon yazın: firmada birden fazla var"));
+    if (d.above && !d.dep) d.errors.push(t("Üst departman için departman yazın"));
+    if (d.team && !d.dep) d.errors.push(t("Ekip için departman yazın"));
+    if (d.pos && !d.dep) d.errors.push(t("Pozisyon için departman yazın"));
     if ((d.parent || v.headcount) && !d.pos)
-      d.errors.push("Bağlı pozisyon ve kadro için pozisyon yazın");
+      d.errors.push(t("Bağlı pozisyon ve kadro için pozisyon yazın"));
     if (v.headcount) {
       const n = Number(v.headcount);
       if (Number.isInteger(n) && n >= 1 && n <= 10000) d.headcount = n;
-      else d.errors.push("Kadro 1 ile 10000 arasında tam sayı olmalı");
+      else d.errors.push(t("Kadro 1 ile 10000 arasında tam sayı olmalı"));
     }
     if (d.orgRef && d.dep) d.depRef = depKey(d.orgRef, d.dep);
     if (d.depRef && d.above) {
       const up = depKey(d.orgRef!, d.above);
       d.aboveRef = up;
-      if (refKey(up) === refKey(d.depRef)) d.errors.push("Departman kendi altında olamaz");
+      if (refKey(up) === refKey(d.depRef)) d.errors.push(t("Departman kendi altında olamaz"));
       else if ("id" in d.depRef) {
         // An import only adds; what exists is moved on the chart.
         if (above.get(d.depRef.id) !== refKey(up))
-          d.errors.push("Bu departman zaten var: üst departmanını şemadan değiştirin");
+          d.errors.push(t("Bu departman zaten var: üst departmanını şemadan değiştirin"));
       } else {
         const said = aboveNew.get(d.depRef.new);
         if (said && refKey(said) !== refKey(up))
-          d.errors.push("Bu departman için dosyada iki farklı üst departman yazıyor");
+          d.errors.push(t("Bu departman için dosyada iki farklı üst departman yazıyor"));
         else if (!d.errors.length) aboveNew.set(d.depRef.new, up);
       }
     }
     if (d.depRef && d.pos) {
       d.posKey = `p|${refKey(d.depRef)}|${norm(d.pos)}`;
-      if (existingPos.has(d.posKey)) d.errors.push("Bu pozisyon bu departmanda zaten var");
-      else if (filePos.has(d.posKey)) d.errors.push("Bu pozisyon dosyada tekrar ediyor");
+      if (existingPos.has(d.posKey)) d.errors.push(t("Bu pozisyon bu departmanda zaten var"));
+      else if (filePos.has(d.posKey)) d.errors.push(t("Bu pozisyon dosyada tekrar ediyor"));
       if (!d.errors.length) filePos.add(d.posKey);
     }
     drafts.push(d);
@@ -185,7 +188,7 @@ export function parseOrgSheet(sheet: CellValue[][], org: OrgData): ParsedOrg {
     );
     for (const d of drafts) {
       if (!d.errors.length && d.aboveRef && "new" in d.aboveRef && !added.has(d.aboveRef.new)) {
-        d.errors.push("Üst departman bulunamadı");
+        d.errors.push(t("Üst departman bulunamadı"));
         changed = true;
       }
       if (!d.parent || d.errors.length) continue;
@@ -193,11 +196,11 @@ export function parseOrgSheet(sheet: CellValue[][], org: OrgData): ParsedOrg {
       const hits = pool.filter((p) => p.name === norm(name) && (!dep || p.dep === norm(dep)));
       const err =
         hits.length === 0
-          ? "Bağlı olduğu pozisyon bulunamadı"
+          ? t("Bağlı olduğu pozisyon bulunamadı")
           : hits.length > 1
-            ? "Bu adla birden fazla pozisyon var: “Pozisyon · Departman” yazın"
+            ? t("Bu adla birden fazla pozisyon var: “Pozisyon · Departman” yazın")
             : refKey(hits[0]!.ref) === d.posKey
-              ? "Pozisyon kendine bağlanamaz"
+              ? t("Pozisyon kendine bağlanamaz")
               : null;
       if (err) {
         d.errors.push(err);

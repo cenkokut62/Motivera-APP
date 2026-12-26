@@ -1,4 +1,4 @@
-import { dateLocale } from "@motivera/ui/i18n";
+import { dateLocale, t } from "@motivera/ui/i18n";
 import { type CouponTerms, planFromRecord } from "@motivera/shared";
 import { bffPost, supabase } from "../lib/supabase";
 
@@ -20,12 +20,12 @@ export const dateFmt = new Intl.DateTimeFormat(dateLocale(), {
 });
 
 export const ERRORS: Record<number, string> = {
-  0: "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
-  403: "Aboneliği yalnızca Firma Sahibi yönetebilir.",
-  404: "Bu paket artık sunulmuyor. Sayfayı yenileyin.",
-  409: "Firmanızın zaten bir aboneliği var. Değişiklik için aboneliği yönetin.",
-  502: "Ödeme sayfası açılamadı. Biraz sonra tekrar deneyin.",
-  503: "Ödeme altyapısı şu an kullanılamıyor.",
+  0: t("Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin."),
+  403: t("Aboneliği yalnızca Firma Sahibi yönetebilir."),
+  404: t("Bu paket artık sunulmuyor. Sayfayı yenileyin."),
+  409: t("Firmanızın zaten bir aboneliği var. Değişiklik için aboneliği yönetin."),
+  502: t("Ödeme sayfası açılamadı. Biraz sonra tekrar deneyin."),
+  503: t("Ödeme altyapısı şu an kullanılamıyor."),
 };
 
 export async function post<T>(path: string, body: unknown) {

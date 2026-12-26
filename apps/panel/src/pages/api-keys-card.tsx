@@ -1,3 +1,4 @@
+import { dateLocale, t, msg } from "@motivera/ui/i18n";
 import {
   Alert,
   Block,
@@ -17,11 +18,11 @@ import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 
 const SCOPES = {
-  employees: "Personel",
-  departments: "Bölümler",
-  leave: "Kullanılan yıllık izinler",
+  employees: msg("Personel"),
+  departments: msg("Bölümler"),
+  leave: msg("Kullanılan yıllık izinler"),
 } as const;
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium" });
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "medium" });
 
 interface Key {
   id: string;
@@ -59,7 +60,7 @@ export function ApiKeysCard() {
       p_scopes: scopes,
     });
     if (error)
-      return toast.error(error.code === "22023" ? error.message : "Anahtar oluşturulamadı.");
+      return toast.error(error.code === "22023" ? error.message : t("Anahtar oluşturulamadı."));
     setMade(data as string);
     setName("");
     await load();
@@ -68,19 +69,21 @@ export function ApiKeysCard() {
   async function revoke(id: string) {
     const { error } = await supabase.rpc("revoke_api_key", { p_id: id });
     setRevoking(undefined);
-    if (error) toast.error("İptal edilemedi");
+    if (error) toast.error(t("İptal edilemedi"));
     await load();
   }
 
   return (
     <Block
-      title="Firma API"
+      title={t("Firma API")}
       icon={KeyRound}
       bodyClassName={blockBodyClass}
-      note="Adres: https://api.motivera.app/firm/v1/employees, departments ya da leave. İstekte “Authorization: Bearer anahtar” başlığı gönderilir. TCKN, IBAN, maaş, doğum tarihi, kişisel telefon ve sağlık bilgisi verilmez."
+      note={t(
+        "Adres: https://api.motivera.app/firm/v1/employees, departments ya da leave. İstekte “Authorization: Bearer anahtar” başlığı gönderilir. TCKN, IBAN, maaş, doğum tarihi, kişisel telefon ve sağlık bilgisi verilmez.",
+      )}
     >
       {made && (
-        <Alert tone="success" title="Anahtarı şimdi kopyalayın, bir daha gösterilmez">
+        <Alert tone="success" title={t("Anahtarı şimdi kopyalayın, bir daha gösterilmez")}>
           <code className="break-all">{made}</code>
         </Alert>
       )}
@@ -90,17 +93,17 @@ export function ApiKeysCard() {
             <Row
               key={k.id}
               title={k.name}
-              detail={`${k.prefix}…, ${k.scopes.map((s) => SCOPES[s]).join(", ")}. ${
+              detail={`${k.prefix}…, ${k.scopes.map((s) => t(SCOPES[s])).join(", ")}. ${
                 k.revoked_at
-                  ? "İptal edildi"
+                  ? t("İptal edildi")
                   : k.last_used_at
-                    ? `Son kullanım ${dateFmt.format(new Date(k.last_used_at))}`
-                    : "Henüz kullanılmadı"
+                    ? t("Son kullanım {day}", { day: dateFmt.format(new Date(k.last_used_at)) })
+                    : t("Henüz kullanılmadı")
               }`}
             >
               {!k.revoked_at && (
                 <Button size="sm" variant="secondary" onClick={() => setRevoking(k)}>
-                  İptal et
+                  {t("İptal et")}
                 </Button>
               )}
             </Row>
@@ -108,19 +111,19 @@ export function ApiKeysCard() {
         </Rows>
       )}
       <form onSubmit={create} className="flex flex-col gap-3">
-        <Field label="Anahtarın adı">
+        <Field label={t("Anahtarın adı")}>
           {(p) => (
             <Input
               {...p}
               maxLength={80}
-              placeholder="Örn. muhasebe programı"
+              placeholder={t("Örn. muhasebe programı")}
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
           )}
         </Field>
         <fieldset className="flex flex-wrap gap-4">
-          <legend className="mb-2 text-sm font-medium">Okuyabileceği bilgiler</legend>
+          <legend className="mb-2 text-sm font-medium">{t("Okuyabileceği bilgiler")}</legend>
           {Object.entries(SCOPES).map(([value, label]) => (
             <label key={value} className="flex items-center gap-2 text-sm">
               <Checkbox
@@ -129,20 +132,20 @@ export function ApiKeysCard() {
                   setScopes((s) => (v === true ? [...s, value] : s.filter((x) => x !== value)))
                 }
               />
-              {label}
+              {t(label)}
             </label>
           ))}
         </fieldset>
         <Button type="submit" className="self-start" disabled={!name.trim() || !scopes.length}>
-          Anahtar oluştur
+          {t("Anahtar oluştur")}
         </Button>
       </form>
       <ConfirmDialog
         open={Boolean(revoking)}
         onOpenChange={(o) => !o && setRevoking(undefined)}
-        title={`“${revoking?.name ?? ""}” anahtarı iptal edilsin mi?`}
-        points={["Bu anahtarı kullanan program hemen veri alamaz olur."]}
-        confirmLabel="İptal et"
+        title={t("“{name}” anahtarı iptal edilsin mi?", { name: revoking?.name ?? "" })}
+        points={[t("Bu anahtarı kullanan program hemen veri alamaz olur.")]}
+        confirmLabel={t("İptal et")}
         onConfirm={() => void revoke(revoking!.id)}
       />
     </Block>

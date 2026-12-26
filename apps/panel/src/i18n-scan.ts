@@ -109,9 +109,10 @@ export function scan(file: string) {
         ts.isJsxAttribute(parent) || ts.isPropertyAssignment(parent)
           ? parent.name.getText().replace(/["']/g, "")
           : "";
-      if (isCompared(node) && TURKISH.test(text)) logic.push(text);
       const line = source.getLineAndCharacterOfPosition(node.getStart()).line;
       const stored = source.text.split("\n")[line]!.includes("i18n-stored");
+      // Comparing with a saved name is right: the line says so with i18n-stored.
+      if (!stored && isCompared(node) && TURKISH.test(text)) logic.push(text);
       if (
         !stored &&
         !isCode(node) &&

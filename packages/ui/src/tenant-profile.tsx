@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { type AnimatedIcon, Block, blockBodyClass } from "./components/overview";
 import {
   TENANT_PROFILE_FIELDS,
@@ -53,20 +54,20 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
       type="button"
       variant="ghost"
       size="icon-sm"
-      aria-label={`${label} kopyala`}
+      aria-label={t("{label} kopyala", { label })}
       onClick={() =>
         navigator.clipboard.writeText(value).then(
           () => {
             setCopied(true);
             setTimeout(() => setCopied(false), 1500);
           },
-          () => toast.error("Kopyalanamadı"),
+          () => toast.error(t("Kopyalanamadı")),
         )
       }
     >
       {copied ? <Check className="size-4 text-success" /> : <Copy className="size-4" />}
       <span role="status" className="sr-only">
-        {copied && "Kopyalandı"}
+        {copied && t("Kopyalandı")}
       </span>
     </Button>
   );

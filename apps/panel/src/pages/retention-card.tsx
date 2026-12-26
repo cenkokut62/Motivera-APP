@@ -1,10 +1,11 @@
+import { dateLocale, t } from "@motivera/ui/i18n";
 import { Block, Button, ConfirmDialog, Field, Input, blockBodyClass, toast } from "@motivera/ui";
 import { Archive } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 
-const dateFmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
+const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long" });
 
 interface Due {
   id: string;
@@ -63,8 +64,8 @@ export function RetentionCard() {
       .update({ employee_retention_years: Number(draft) })
       .eq("id", panel.tenantId);
     setBusy(false);
-    if (error) return toast.error("Kaydedilemedi. 1 ile 50 arasında bir yıl yazın.");
-    toast.success("Saklama süresi kaydedildi");
+    if (error) return toast.error(t("Kaydedilemedi. 1 ile 50 arasında bir yıl yazın."));
+    toast.success(t("Saklama süresi kaydedildi"));
     await load();
   }
 
@@ -75,19 +76,23 @@ export function RetentionCard() {
     setBusy(false);
     setAsking(null);
     if (error)
-      return toast.error("Anonimleştirilemedi", {
-        description: error.code === "22023" ? error.message : "Tekrar deneyin.",
+      return toast.error(t("Anonimleştirilemedi"), {
+        description: error.code === "22023" ? error.message : t("Tekrar deneyin."),
       });
-    if (cleaned) toast.success("Kart anonimleştirildi");
-    else toast.error("Kart anonimleştirildi ama bazı dosyaları silinemedi. Sayfayı yenileyin.");
+    if (cleaned) toast.success(t("Kart anonimleştirildi"));
+    else toast.error(t("Kart anonimleştirildi ama bazı dosyaları silinemedi. Sayfayı yenileyin."));
     await load();
   }
 
   if (!panel.isOwner || years === undefined) return null;
   return (
-    <Block title="Ayrılan personelin saklama süresi" icon={Archive} bodyClassName={blockBodyClass}>
+    <Block
+      title={t("Ayrılan personelin saklama süresi")}
+      icon={Archive}
+      bodyClassName={blockBodyClass}
+    >
       <div className="flex flex-wrap items-end gap-3">
-        <Field label="Ayrılıştan sonra kaç yıl">
+        <Field label={t("Ayrılıştan sonra kaç yıl")}>
           {(control) => (
             <Input
               {...control}
@@ -105,12 +110,14 @@ export function RetentionCard() {
           disabled={busy || Number(draft) === years || !draft}
           onClick={() => void saveYears()}
         >
-          Kaydet
+          {t("Kaydet")}
         </Button>
       </div>
       {due.length === 0 ? (
         <p className="text-sm text-foreground-muted">
-          Süresi dolan kart yok. Dolduğunda burada listelenir; onaylamadan hiçbir şey silinmez.
+          {t(
+            "Süresi dolan kart yok. Dolduğunda burada listelenir; onaylamadan hiçbir şey silinmez.",
+          )}
         </p>
       ) : (
         <ul className="divide-y divide-border">
@@ -119,11 +126,14 @@ export function RetentionCard() {
               <span className="min-w-0 text-sm">
                 <span className="font-medium text-foreground">{p.full_name}</span>{" "}
                 <span className="text-foreground-muted">
-                  {p.employee_no}, {dateFmt.format(new Date(p.leave_date))} tarihinde ayrıldı
+                  {t("{number}, {day} tarihinde ayrıldı", {
+                    number: p.employee_no,
+                    day: dateFmt.format(new Date(p.leave_date)),
+                  })}
                 </span>
               </span>
               <Button variant="secondary" onClick={() => setAsking(p)}>
-                Anonimleştir
+                {t("Anonimleştir")}
               </Button>
             </li>
           ))}
@@ -134,13 +144,13 @@ export function RetentionCard() {
         onOpenChange={(o) => !o && !busy && setAsking(null)}
         tone="danger"
         icon={<Archive />}
-        title={`${asking?.full_name ?? ""} anonimleştirilsin mi?`}
+        title={t("{name} anonimleştirilsin mi?", { name: asking?.full_name ?? "" })}
         points={[
-          "Ad, iletişim, kişisel bilgiler, belgeler ve talepleri kalıcı olarak silinir.",
-          "Giriş hesabı başka yerde kullanılmıyorsa kapanır.",
-          "Bu işlem geri alınamaz.",
+          t("Ad, iletişim, kişisel bilgiler, belgeler ve talepleri kalıcı olarak silinir."),
+          t("Giriş hesabı başka yerde kullanılmıyorsa kapanır."),
+          t("Bu işlem geri alınamaz."),
         ]}
-        confirmLabel="Kalıcı olarak anonimleştir"
+        confirmLabel={t("Kalıcı olarak anonimleştir")}
         busy={busy}
         onConfirm={() => asking && void anonymize(asking)}
       />

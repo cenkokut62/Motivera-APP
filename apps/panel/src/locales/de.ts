@@ -2026,4 +2026,784 @@ export default {
   "Eski kullanıcı": "Ehemalige Person",
   "Onay bekliyor|approval": "Wartet auf Genehmigung",
   "Birim|currency": "Währung",
+  "Aboneliği yalnızca Firma Sahibi yönetebilir.":
+    "Nur der Firmeninhaber kann das Abonnement verwalten.",
+  "Bu paket artık sunulmuyor. Sayfayı yenileyin.":
+    "Dieser Tarif wird nicht mehr angeboten. Laden Sie die Seite neu.",
+  "Firmanızın zaten bir aboneliği var. Değişiklik için aboneliği yönetin.":
+    "Ihre Firma hat bereits ein Abonnement. Verwalten Sie es, um etwas zu ändern.",
+  "Ödeme sayfası açılamadı. Biraz sonra tekrar deneyin.":
+    "Die Zahlungsseite konnte nicht geöffnet werden. Versuchen Sie es gleich noch einmal.",
+  "Ödeme altyapısı şu an kullanılamıyor.": "Der Zahlungsdienst ist derzeit nicht verfügbar.",
+  Paket: "Tarif",
+  "Bu sayfa Firma Sahibi içindir": "Diese Seite ist für den Firmeninhaber",
+  "Paket ve ödeme işlemlerini yalnızca Firma Sahibi yapabilir.":
+    "Tarif und Zahlungen kann nur der Firmeninhaber verwalten.",
+  "Paketiniz, kişi sayınız ve sonraki ödemeniz.":
+    "Ihr Tarif, die Personenzahl und die nächste Zahlung.",
+  "Paketinizi seçin, ekibiniz devam etsin.":
+    "Wählen Sie Ihren Tarif, damit Ihr Team weiterarbeiten kann.",
+  "Ödemeniz alındı": "Ihre Zahlung ist eingegangen",
+  "Onay birkaç saniye içinde burada görünecek.":
+    "Die Bestätigung erscheint hier in wenigen Sekunden.",
+  "Abonelik bilgisi yüklenemedi": "Abonnementdaten konnten nicht geladen werden",
+  "Sayfayı yenileyin.": "Laden Sie die Seite neu.",
+  "Kartla da ödeyebilirsiniz": "Sie können auch mit Karte zahlen",
+  "Kart aboneliği ödediğiniz gün başlar ve havale aboneliğinizin yerine geçer. Havaleyle ödediğiniz dönemden kalan günler karta aktarılmaz.":
+    "Ein Kartenabonnement beginnt am Zahltag und ersetzt Ihr Überweisungsabonnement. Resttage eines per Überweisung bezahlten Zeitraums werden nicht übertragen.",
+  "Sonraki ödemenizde düşülür.": "Wird von Ihrer nächsten Zahlung abgezogen.",
+  "{day} günkü ödemenizde başlar.": "Gilt ab Ihrer Zahlung am {day}.",
+  "{day} gününe kadar geçerli.": "Gültig bis {day}.",
+  "Belli değil": "Nicht festgelegt",
+  Aboneliğiniz: "Ihr Abonnement",
+  "Aylık ödeme, kartla": "Monatliche Zahlung, per Karte",
+  "Aylık ödeme, havaleyle": "Monatliche Zahlung, per Überweisung",
+  "Yıllık ödeme, kartla": "Jährliche Zahlung, per Karte",
+  "Yıllık ödeme, havaleyle": "Jährliche Zahlung, per Überweisung",
+  "Devam etmek için paket seçin": "Wählen Sie einen Tarif, um fortzufahren",
+  "Ekibinizin erişimi açık": "Ihr Team hat Zugriff",
+  "Ayrıntı aşağıda": "Details unten",
+  "{staff} personel, {seats} kişilik abonelik": "{staff} Mitarbeitende, Abonnement für {seats}",
+  "Sonraki ödeme": "Nächste Zahlung",
+  "Ödenmiş dönem": "Bezahlter Zeitraum",
+  "Dönem bitti": "Zeitraum beendet",
+  Yenilenmeyecek: "Wird nicht verlängert",
+  "Kendiliğinden yenilenir": "Verlängert sich automatisch",
+  "Dönemin son günü": "Letzter Tag des Zeitraums",
+  Ödeme: "Zahlung",
+  "Havale ile ödüyorsunuz.": "Sie zahlen per Überweisung.",
+  "Ödemeniz bekleniyor": "Ihre Zahlung steht aus",
+  "Ödenmiş döneminiz {end} günü bitti. Ödeme işlenmezse hesap {day} günü kilitlenir. Verileriniz silinmez.":
+    "Ihr bezahlter Zeitraum endete am {end}. Wird die Zahlung nicht verarbeitet, wird das Konto am {day} gesperrt. Ihre Daten werden nicht gelöscht.",
+  "Ödenmiş döneminiz {end} günü bitti.": "Ihr bezahlter Zeitraum endete am {end}.",
+  "Abonelik {end} günü sona erecek, sonrasında ekibiniz giriş yapamaz.":
+    "Das Abonnement endet am {end}; danach kann sich Ihr Team nicht mehr anmelden.",
+  "Ödenmiş döneminizin son günü {end}. Bitmeden önce size e-postayla hatırlatırız.":
+    "Der letzte Tag Ihres bezahlten Zeitraums ist der {end}. Wir erinnern Sie vorher per E-Mail.",
+  "Yeni dönemin ücretini havaleyle gönderdiğinizde Motivera ekibi işler, dönem kendiliğinden uzar. Sorularınız için Destek bölümünden yazabilirsiniz.":
+    "Sobald Sie den Betrag für den neuen Zeitraum überweisen, verbucht ihn das Motivera-Team und der Zeitraum verlängert sich automatisch. Fragen senden Sie über den Bereich Support.",
+  "Firmanın kayıtlı aboneliği bulunamadı. Sayfayı yenileyin.":
+    "Für die Firma wurde kein Abonnement gefunden. Laden Sie die Seite neu.",
+  "Abonelik yönetimi açılamadı. Biraz sonra tekrar deneyin.":
+    "Die Abonnementverwaltung konnte nicht geöffnet werden. Versuchen Sie es gleich noch einmal.",
+  "Abonelik yönetimi açılamadı, tekrar deneyin.":
+    "Die Abonnementverwaltung konnte nicht geöffnet werden, versuchen Sie es erneut.",
+  "Kişi sayısı ve ödeme": "Personenzahl und Zahlung",
+  "Kart bilgisi, faturalar ve iptal Polar sayfasında yönetilir.":
+    "Kartendaten, Rechnungen und Kündigung werden auf der Polar-Seite verwaltet.",
+  "Abonelik sona erecek": "Das Abonnement läuft aus",
+  "{day} gününden sonra ekibiniz giriş yapamaz. Vazgeçerseniz aboneliği yönetim sayfasından sürdürebilirsiniz.":
+    "Nach dem {day} kann sich Ihr Team nicht mehr anmelden. Falls Sie es sich anders überlegen, setzen Sie das Abonnement auf der Verwaltungsseite fort.",
+  "{seats} kişilik abonelik, {staff} personel.":
+    "Abonnement für {seats} Personen, {staff} Mitarbeitende.",
+  "{date} günkü yenilemede {nextSeats} kişiye iner.":
+    "Bei der Verlängerung am {date} sinkt es auf {nextSeats}.",
+  "Abonelik kendiliğinden {staff} kişiye çıkacak.":
+    "Das Abonnement steigt automatisch auf {staff}.",
+  "{count} boş yeriniz var, yeni personel ek ücret çıkarmaz.": {
+    one: "Sie haben {count} freien Platz; eine neue Person kostet nichts extra.",
+    other: "Sie haben {count} freie Plätze; neue Personen kosten nichts extra.",
+  },
+  "Yeni personel eklediğinizde abonelik kendiliğinden büyür.":
+    "Wenn Sie Personal hinzufügen, wächst das Abonnement automatisch.",
+  "Kişi sayısını değiştir": "Personenzahl ändern",
+  "Abonelik bilgisi alınamadı. Pencereyi kapatıp tekrar deneyin.":
+    "Abonnementdaten konnten nicht abgerufen werden. Schließen Sie das Fenster und versuchen Sie es erneut.",
+  yıl: "Jahr",
+  ay: "Monat",
+  "{count} kişilik yer hemen açılır.": {
+    one: "{count} Platz wird sofort freigeschaltet.",
+    other: "{count} Plätze werden sofort freigeschaltet.",
+  },
+  "yaklaşık {x}": "etwa {x}",
+  "kalan günlerin farkı": "die Differenz für die restlichen Tage",
+  "{day} gününe kadar olan fark ({about}) şimdi kayıtlı kartınızdan alınır.":
+    "Die Differenz bis {day} ({about}) wird jetzt von Ihrer hinterlegten Karte abgebucht.",
+  "{day} gününe kadar olan fark ({about}) o günkü ödemenize eklenir.":
+    "Die Differenz bis {day} ({about}) wird zur Zahlung an diesem Tag addiert.",
+  "{day} gününe kadar {seats} kişilik yeriniz sürer, para iadesi olmaz.":
+    "Ihre {seats} Plätze bleiben bis {day}; eine Erstattung gibt es nicht.",
+  "O günkü yenilemede {count} kişi üzerinden ödersiniz.": {
+    one: "Bei dieser Verlängerung zahlen Sie für {count} Person.",
+    other: "Bei dieser Verlängerung zahlen Sie für {count} Personen.",
+  },
+  "O güne kadar personel sayınız artarsa abonelik ona göre büyür.":
+    "Wächst Ihre Belegschaft bis dahin, wächst das Abonnement mit.",
+  "Planlanan azaltma iptal olur, abonelik {seats} kişilik kalır.":
+    "Die geplante Verringerung entfällt; das Abonnement bleibt bei {seats}.",
+  "Yenilemede ödeme: {x} / {per} (varsa indiriminiz ayrıca düşülür).":
+    "Zahlung bei Verlängerung: {x} / {per} (ein Rabatt wird zusätzlich abgezogen).",
+  "Paketiniz en az {minSeats} kişilik": "Ihr Tarif erfordert mindestens {minSeats} Personen",
+  "{count} personeliniz var, daha azı seçilemez": {
+    one: "Sie haben {count} Person; weniger ist nicht wählbar",
+    other: "Sie haben {count} Mitarbeitende; weniger ist nicht wählbar",
+  },
+  "Aboneliğiniz {count} kişilik oldu": {
+    one: "Ihr Abonnement umfasst jetzt {count} Person",
+    other: "Ihr Abonnement umfasst jetzt {count} Personen",
+  },
+  "Kişi sayısı {day} günü {count} olacak": {
+    one: "Am {day} beträgt die Personenzahl {count}",
+    other: "Am {day} beträgt die Personenzahl {count}",
+  },
+  "Planlanan azaltma iptal edildi": "Die geplante Verringerung wurde aufgehoben",
+  "En az {minSeats} kişi seçilmeli": "Wählen Sie mindestens {minSeats} Personen",
+  "Abonelik bu sırada değişti. Pencereyi kapatıp yeniden açın.":
+    "Das Abonnement hat sich inzwischen geändert. Schließen und öffnen Sie das Fenster erneut.",
+  "Değişiklik yapılamadı, kartınızdan ödeme alınmadı. Kartınızı “Aboneliği yönet” ile kontrol edip tekrar deneyin.":
+    "Die Änderung war nicht möglich, Ihre Karte wurde nicht belastet. Prüfen Sie die Karte über „Abonnement verwalten“ und versuchen Sie es erneut.",
+  "Sonuç öğrenilemedi. Birkaç dakika sonra sayfayı yenileyip kişi sayısına bakın, sonra gerekirse tekrar deneyin.":
+    "Das Ergebnis ist unbekannt. Laden Sie in ein paar Minuten die Seite neu, prüfen Sie die Personenzahl und versuchen Sie es bei Bedarf erneut.",
+  "Değişiklik yapılamadı, tekrar deneyin.":
+    "Die Änderung war nicht möglich, versuchen Sie es erneut.",
+  "Aboneliğiniz kaç kişilik olsun?": "Für wie viele Personen soll Ihr Abonnement gelten?",
+  "Çalışan sayınızdan fazlasını alıp sonraki işe alımlar için yer ayırabilirsiniz.":
+    "Sie können mehr als Ihre Belegschaft buchen und Plätze für Neueinstellungen reservieren.",
+  "Onayla ve öde": "Bestätigen und zahlen",
+  "Abonelik bilgisi yükleniyor…": "Abonnementdaten werden geladen…",
+  "Kişi sayısı": "Personenzahl",
+  "Şu an {staff} personeliniz var.": "Sie haben derzeit {staff} Mitarbeitende.",
+  "Firmanızın kimliği: logo, resmi bilgiler, iletişim ve panel adresi. Bu bilgileri panel kullanıcılarınız ve Motivera ekibi görür.":
+    "Die Identität Ihrer Firma: Logo, amtliche Angaben, Kontakt und Panel-Adresse. Ihre Panel-Nutzer und das Motivera-Team sehen diese Angaben.",
+  "Firma profili yüklenemedi": "Das Firmenprofil konnte nicht geladen werden",
+  "Logo kaydedildi": "Logo gespeichert",
+  "Logo kaldırıldı": "Logo entfernt",
+  "Logo kaydedilemedi. PNG, JPG veya WebP bir görsel deneyin.":
+    "Das Logo konnte nicht gespeichert werden. Versuchen Sie ein PNG-, JPG- oder WebP-Bild.",
+  "Firma kimliği": "Firmenidentität",
+  "Logo dosyası": "Logodatei",
+  "Logoyu değiştir": "Logo ändern",
+  "Logo yükle": "Logo hochladen",
+  "PNG, JPG veya WebP. Saydam zeminli kare logo en iyi durur.":
+    "PNG, JPG oder WebP. Ein quadratisches Logo mit transparentem Hintergrund wirkt am besten.",
+  "Profil tamamlandı": "Profil vollständig",
+  "Profil doluluğu": "Vollständigkeit des Profils",
+  "Eksik:": "Fehlt:",
+  "ve {count} bilgi daha": {
+    one: "und {count} weitere Angabe",
+    other: "und {count} weitere Angaben",
+  },
+  "Adresi değiştir": "Adresse ändern",
+  "Adresi firma sahibi değiştirir.": "Die Adresse ändert der Firmeninhaber.",
+  "Panel adresini": "Panel-Adresse",
+  "Buraya yönlenen eski adresler": "Alte Adressen, die hierher weiterleiten",
+  "{day} tarihine kadar": "bis {day}",
+  "Bu adres alınmış, başka bir adres seçin": "Diese Adresse ist vergeben, wählen Sie eine andere",
+  "Şu anki adresiniz bu. Farklı bir adres yazın":
+    "Das ist Ihre aktuelle Adresse. Geben Sie eine andere ein",
+  "Bu adres kullanılamaz, başka bir adres seçin":
+    "Diese Adresse ist nicht zulässig, wählen Sie eine andere",
+  "En az 3 karakter; küçük harf, rakam ve arada tire":
+    "Mindestens 3 Zeichen; Kleinbuchstaben, Ziffern und Bindestriche dazwischen",
+  "Adres denetlenemedi. Tekrar deneyin":
+    "Die Adresse konnte nicht geprüft werden. Versuchen Sie es erneut",
+  "Yeni adresi yazın": "Geben Sie die neue Adresse ein",
+  "Adresi yalnızca firma sahibi değiştirebilir": "Nur der Firmeninhaber kann die Adresse ändern",
+  "Adres değiştirilemedi. Tekrar deneyin":
+    "Die Adresse konnte nicht geändert werden. Versuchen Sie es erneut",
+  "Panel adresi değişti": "Panel-Adresse geändert",
+  "Panel adresi değiştirilsin mi?": "Panel-Adresse ändern?",
+  "Açık paneller yeni adrese kendiliğinden geçer; kimse yeniden giriş yapmaz.":
+    "Geöffnete Panels wechseln selbst zur neuen Adresse; niemand muss sich neu anmelden.",
+  "Eski adres {date} tarihine kadar yenisine yönlenir, başka firma alamaz.":
+    "Die alte Adresse leitet bis {date} zur neuen weiter; keine andere Firma kann sie nutzen.",
+  "Aynı anda en çok 3 eski adres yönlenir.":
+    "Höchstens 3 alte Adressen leiten gleichzeitig weiter.",
+  "Yeni adres": "Neue Adresse",
+  "Denetleniyor…": "Wird geprüft…",
+  "Kullanılabilir: {HOST}/{slug}": "Verfügbar: {HOST}/{slug}",
+  "Küçük harf, rakam ve tire kullanın.": "Verwenden Sie Kleinbuchstaben, Ziffern und Bindestriche.",
+  "Öneri:": "Vorschlag:",
+  "En çok 500 karakter.": "Höchstens 500 Zeichen.",
+  "10 rakam. Şahıs firmasıysanız TCKN yazmayın, boş bırakın.":
+    "10 Ziffern. Als Einzelunternehmen keine Personalausweisnummer eintragen, leer lassen.",
+  "26 rakam. SGK işyeri bildirgenizde yazar.":
+    "26 Ziffern. Steht in der Betriebsmeldung der Sozialversicherung.",
+  "Örn. 14.13.05": "Z. B. 14.13.05",
+  "Örn. Kaya Tekstil Sanayi ve Ticaret A.Ş.": "Z. B. Kaya Tekstil Sanayi ve Ticaret A.Ş.",
+  "Örn. Fethiye": "Z. B. Fethiye",
+  "Örn. Muğla": "Z. B. Muğla",
+  "Mahalle, cadde, bina ve kapı no": "Viertel, Straße, Gebäude und Hausnummer",
+  "Telefon numarası eksik": "Telefonnummer unvollständig",
+  "Kaydedilemedi. Bilgileri ve yetkinizi kontrol edip tekrar deneyin.":
+    "Nicht gespeichert. Prüfen Sie die Angaben und Ihre Berechtigung und versuchen Sie es erneut.",
+  "Firma profili kaydedildi": "Firmenprofil gespeichert",
+  "Panelde, mobil uygulamada ve e-postalarda görünen ad.":
+    "Der Name, der im Panel, in der App und in E-Mails erscheint.",
+  "Kişi, görev veya departman ara": "Person, Stelle oder Abteilung suchen",
+  "Yazımı kontrol edin ya da daha kısa bir arama deneyin.":
+    "Prüfen Sie die Schreibweise oder suchen Sie kürzer.",
+  "Departman ekle": "Abteilung hinzufügen",
+  "Departmanın adı, örn. Muhasebe": "Name der Abteilung, z. B. Buchhaltung",
+  "Kimseye, en üstte": "Niemandem, ganz oben",
+  "{name} artık {name2} müdürü": "{name} leitet jetzt {name2}",
+  "{count} görevi ona bağla": { one: "{count} Stelle zuordnen", other: "{count} Stellen zuordnen" },
+  "Bu kişiyi taşıma yetkiniz yok": "Sie dürfen diese Person nicht versetzen",
+  "Kişi yeni görevine alındı": "Die Person wurde auf die neue Stelle versetzt",
+  "En üste, doğrudan şirketin altına": "Ganz oben, direkt unter der Firma",
+  "{name}: görevleri gizle": "{name}: Stellen ausblenden",
+  "{name}: görevleri göster": "{name}: Stellen anzeigen",
+  "Departman adı": "Name der Abteilung",
+  "{count} görev": { one: "{count} Stelle", other: "{count} Stellen" },
+  "{count} kişi": { one: "{count} Person", other: "{count} Personen" },
+  "{count} alt departman": { one: "{count} Unterabteilung", other: "{count} Unterabteilungen" },
+  "Ekip ekle": "Team hinzufügen",
+  "Başka departmanın altına taşı": "Unter eine andere Abteilung verschieben",
+  "{name} müdürü": "Leitung von {name}",
+  "Müdür: {name}": "Leitung: {name}",
+  "Müdürü seç": "Leitung wählen",
+  "{name} görevine kişi ekle": "Person zur Stelle {name} hinzufügen",
+  "Görev ekle": "Stelle hinzufügen",
+  "Görevin adı, örn. Satış Temsilcisi": "Name der Stelle, z. B. Vertriebsmitarbeiter",
+  "Kime bağlı?": "Wem unterstellt?",
+  "Yeni görev kime bağlı": "Wem die neue Stelle unterstellt ist",
+  "Alt departman": "Unterabteilung",
+  "Alt departmanın adı": "Name der Unterabteilung",
+  "{name} “{name2}” görevine alınsın mı?": "{name} auf die Stelle „{name2}“ versetzen?",
+  "Şu anki görevi: {x}. Bir kişi tek görevde olur.":
+    "Aktuelle Stelle: {x}. Eine Person hat nur eine Stelle.",
+  "Yöneticisi ve ona bağlı kişilerin onay akışı yeni göreve göre değişir.":
+    "Die Führungskraft und der Genehmigungsweg der Unterstellten ändern sich mit der neuen Stelle.",
+  "Göreve al": "Versetzen",
+  "{name} neyin altında olsun?": "Worunter soll {name} stehen?",
+  "Şemadaki yeri değişir. Onaylar görevlerin yöneticisine gitmeye devam eder.":
+    "Der Platz im Organigramm ändert sich. Genehmigungen gehen weiter an die Vorgesetzten der Stellen.",
+  "Departman adı yazın": "Abteilungsname eingeben",
+  "Genel Müdür": "Geschäftsführung",
+  "Şirketin en üstündeki görev ne?": "Welche ist die oberste Stelle der Firma?",
+  "Hangi departmanda?": "In welcher Abteilung?",
+  "En üst görevin departmanı": "Abteilung der obersten Stelle",
+  "En üst görevi ekle": "Oberste Stelle hinzufügen",
+  "Görevin adı": "Name der Stelle",
+  Müdür: "Leitung",
+  "{name} görevine bağlı": "{name} unterstellt",
+  "Kimseye bağlı değil": "Niemandem unterstellt",
+  "{name} kime bağlı": "Wem {name} unterstellt ist",
+  "{name} ekibi": "Team {name}",
+  "Ad ya da görev yazın": "Name oder Stelle eingeben",
+  "Adı değiştirmek için tıklayın": "Zum Umbenennen klicken",
+  Yakınlaştır: "Vergrößern",
+  Uzaklaştır: "Verkleinern",
+  "Tümünü göster": "Alles anzeigen",
+  "Seçmek için Enter veya Boşluk tuşuna basın.": "Zum Auswählen Eingabe oder Leertaste drücken.",
+  "Klavyeyle seçim kapalı.": "Tastaturauswahl ist deaktiviert.",
+  "Bağlantıyı seçmek için Enter, kaldırmak için Delete tuşuna basın.":
+    "Eingabe wählt eine Verbindung, Entf entfernt sie.",
+  "Bağlantı noktası": "Verbindungspunkt",
+  "Şirket, {count} departman": {
+    one: "Firma, {count} Abteilung",
+    other: "Firma, {count} Abteilungen",
+  },
+  "Müdürü {name}": "Leitung {name}",
+  "Müdürü seçilmedi": "Keine Leitung gewählt",
+  "{name} şirketi": "Firma {name}",
+  "{x}, {x2} altında": "{x}, unter {x2}",
+  "Departman taşınamadı": "Die Abteilung konnte nicht verschoben werden",
+  "{x} artık {x2} altında": "{x} steht jetzt unter {x2}",
+  "Lokasyona göre vurgula": "Nach Standort hervorheben",
+  "Tüm lokasyonlar": "Alle Standorte",
+  "Henüz görev yok": "Noch keine Stellen",
+  "+{count} görev daha": { one: "+{count} weitere Stelle", other: "+{count} weitere Stellen" },
+  "Sürükleyip altına alacağınız departmana bırakın":
+    "Auf die übergeordnete Abteilung ziehen und loslassen",
+  "(planlanandan fazla)": "(mehr als geplant)",
+  "{count} kişilik": { one: "{count} Person", other: "{count} Personen" },
+  "{filled} / {headcount} kişi": "{filled} / {headcount} Personen",
+  "Kimse yok": "Niemand",
+  "Bu adla bir şirket zaten var.": "Eine Firma mit diesem Namen gibt es bereits.",
+  "Bu şirkette bu adla bir lokasyon zaten var.":
+    "In dieser Firma gibt es bereits einen Standort mit diesem Namen.",
+  "Bu şirkette bu adla bir departman zaten var.":
+    "In dieser Firma gibt es bereits eine Abteilung mit diesem Namen.",
+  "Bu adla bir ekip zaten var.": "Ein Team mit diesem Namen gibt es bereits.",
+  "Bu adla bir pozisyon zaten var.": "Eine Stelle mit diesem Namen gibt es bereits.",
+  "Şirket yalnızca boşsa silinir. Doluysa hiçbir şey değişmez, önce ne yapacağınız burada yazar.":
+    "Eine Firma wird nur gelöscht, wenn sie leer ist. Andernfalls ändert sich nichts und hier steht, was zuerst zu tun ist.",
+  "Lokasyon yalnızca boşsa silinir. Doluysa hiçbir şey değişmez, önce ne yapacağınız burada yazar.":
+    "Ein Standort wird nur gelöscht, wenn er leer ist. Andernfalls ändert sich nichts und hier steht, was zuerst zu tun ist.",
+  "Departman yalnızca boşsa silinir. Doluysa hiçbir şey değişmez, önce ne yapacağınız burada yazar.":
+    "Eine Abteilung wird nur gelöscht, wenn sie leer ist. Andernfalls ändert sich nichts und hier steht, was zuerst zu tun ist.",
+  "Ekip yalnızca boşsa silinir. Doluysa hiçbir şey değişmez, önce ne yapacağınız burada yazar.":
+    "Ein Team wird nur gelöscht, wenn es leer ist. Andernfalls ändert sich nichts und hier steht, was zuerst zu tun ist.",
+  "Pozisyon yalnızca boşsa silinir. Doluysa hiçbir şey değişmez, önce ne yapacağınız burada yazar.":
+    "Eine Stelle wird nur gelöscht, wenn sie leer ist. Andernfalls ändert sich nichts und hier steht, was zuerst zu tun ist.",
+  "Şirket silinsin mi?": "Firma löschen?",
+  "Lokasyon silinsin mi?": "Standort löschen?",
+  "Departman silinsin mi?": "Abteilung löschen?",
+  "Ekip silinsin mi?": "Team löschen?",
+  "Pozisyon silinsin mi?": "Stelle löschen?",
+  "Şirket adını yazın": "Firmenname eingeben",
+  "Lokasyon adını yazın": "Standortname eingeben",
+  "Ekip adını yazın": "Teamname eingeben",
+  "Şirket adını değiştir": "Firma umbenennen",
+  "Lokasyon adını değiştir": "Standort umbenennen",
+  "Ekip adını değiştir": "Team umbenennen",
+  "Şirket ekle": "Firma hinzufügen",
+  "Lokasyon ekle": "Standort hinzufügen",
+  "Şirket adı ne?": "Wie heißt die Firma?",
+  "Lokasyon adı ne?": "Wie heißt der Standort?",
+  "Ekip adı ne?": "Wie heißt das Team?",
+  "Şirket kaydedildi": "Firma gespeichert",
+  "Lokasyon kaydedildi": "Standort gespeichert",
+  "Ekip kaydedildi": "Team gespeichert",
+  "Şirket eklendi": "Firma hinzugefügt",
+  "Lokasyon eklendi": "Standort hinzugefügt",
+  "Ekip eklendi": "Team hinzugefügt",
+  "Önce bu şirketteki departmanları ve lokasyonları silin.":
+    "Löschen Sie zuerst die Abteilungen und Standorte dieser Firma.",
+  "Bu lokasyonda pozisyon var. Önce pozisyonların lokasyonunu değiştirin.":
+    "An diesem Standort gibt es Stellen. Ändern Sie zuerst deren Standort.",
+  "Önce altındaki departmanları başka yere taşıyın, içindeki pozisyonları ve ekipleri silin.":
+    "Verschieben Sie zuerst die Unterabteilungen und löschen Sie die Stellen und Teams darin.",
+  "Bu ekipte pozisyon var. Önce pozisyonların ekibini değiştirin.":
+    "Dieses Team hat Stellen. Ändern Sie zuerst deren Team.",
+  "Bu pozisyonda personel var. Önce personelin pozisyonunu değiştirin.":
+    "Auf dieser Stelle sind Personen. Ändern Sie zuerst deren Stelle.",
+  "Şirketi sil": "Firma löschen",
+  "Lokasyonu sil": "Standort löschen",
+  "Departmanı sil": "Abteilung löschen",
+  "Ekibi sil": "Team löschen",
+  "Pozisyonu sil": "Stelle löschen",
+  "Değişiklik kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.":
+    "Die Änderung konnte nicht gespeichert werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+  "En fazla 100 karakter": "Höchstens 100 Zeichen",
+  "Kaya Tekstil Ankara": "Kaya Tekstil Ankara",
+  "İstanbul Merkez": "Zentrale Istanbul",
+  "Kurumsal Satış": "Firmenkundenvertrieb",
+  "Pozisyon adını yazın": "Stellenname eingeben",
+  "Departmanı seçin": "Abteilung wählen",
+  "1 ile 10.000 arasında bir sayı yazın": "Zahl von 1 bis 10.000 eingeben",
+  "Pozisyon eklendi": "Stelle hinzugefügt",
+  "Pozisyon ekle": "Stelle hinzufügen",
+  "Görevin adı ne?": "Wie heißt die Stelle?",
+  "Kişinin değil, yaptığı işin adı. Aynı işi yapan herkes tek pozisyondadır.":
+    "Der Name der Aufgabe, nicht der Person. Alle mit derselben Aufgabe teilen sich eine Stelle.",
+  "Örn. Saha Satış Uzmanı": "Z. B. Außendienstmitarbeiter",
+  "Departman seçin": "Abteilung wählen",
+  "Bu görevdeki kişinin yöneticisi, seçtiğiniz görevdeki kişidir.":
+    "Vorgesetzte Person dieser Stelle ist die Person auf der gewählten Stelle.",
+  "Bu görevde kaç kişi çalışacak?": "Wie viele Personen arbeiten auf dieser Stelle?",
+  "Sınır yok": "Ohne Grenze",
+  "Belirli sayıda": "Feste Anzahl",
+  "Eksik kalan yerler açık kadro olarak görünür.":
+    "Unbesetzte Plätze erscheinen als offene Stellen.",
+  "Örn. 4": "Z. B. 4",
+  "Hangi ekipte?": "In welchem Team?",
+  "Ekip yok": "Kein Team",
+  "Nerede çalışacak?": "Wo wird gearbeitet?",
+  "Bu şirkette “{value}” zaten var": "„{value}“ gibt es in dieser Firma bereits",
+  "En az bir departman seçin ya da yazın": "Wählen oder schreiben Sie mindestens eine Abteilung",
+  "{count} departman eklendi": {
+    one: "{count} Abteilung hinzugefügt",
+    other: "{count} Abteilungen hinzugefügt",
+  },
+  "Yapınızı kurun": "Bauen Sie Ihre Struktur auf",
+  "Departmanlarınızı seçin. Pozisyonları ve kişileri sonra eklersiniz.":
+    "Wählen Sie Ihre Abteilungen. Stellen und Personen ergänzen Sie später.",
+  "Ekleniyor…": "Wird hinzugefügt…",
+  "{count} departmanı ekle": {
+    one: "{count} Abteilung hinzufügen",
+    other: "{count} Abteilungen hinzufügen",
+  },
+  "Şirketinizin adı ne?": "Wie heißt Ihre Firma?",
+  "Neyin altına eklensin?": "Worunter einfügen?",
+  "Birden çok departman seçerseniz hepsi buraya eklenir. Sonra şemada taşıyabilirsiniz.":
+    "Bei mehreren Abteilungen landen alle hier. Sie können sie später im Organigramm verschieben.",
+  "Doğrudan {name}": "Direkt {name}",
+  "Hangi departmanlar?": "Welche Abteilungen?",
+  "Listede yok mu?": "Nicht in der Liste?",
+  "Örn. İhracat": "Z. B. Export",
+  "Listeye ekle": "Zur Liste hinzufügen",
+  "“{name}” silindi": "„{name}“ gelöscht",
+  "Pozisyon şemadan silinir.": "Die Stelle wird aus dem Organigramm entfernt.",
+  "Ona bağlı pozisyonlar en üst pozisyon olur; yöneticilerini yeniden seçmeniz gerekir.":
+    "Unterstellte Stellen rücken ganz nach oben; wählen Sie deren Vorgesetzte neu.",
+  "eksik var": "fehlt",
+  "{name} kime bağlı?": "Wem ist {name} unterstellt?",
+  "{department} departmanında. Seçtiğiniz görevdeki kişi onun yöneticisi olur.":
+    "In der Abteilung {department}. Die Person auf der gewählten Stelle wird vorgesetzt.",
+  "{name} departmanının müdürü kim?": "Wer leitet die Abteilung {name}?",
+  "Departman müdürünün onaylayacağı talepler bu kişiye gider.":
+    "Anträge, die die Abteilungsleitung genehmigt, gehen an diese Person.",
+  "{name} departmanında hangi görevler var?": "Welche Stellen gibt es in der Abteilung {name}?",
+  "Henüz pozisyon yok. Bu departmana personel ekleyebilmek için en az bir pozisyon gerekir.":
+    "Noch keine Stellen. Für Personal in dieser Abteilung braucht es mindestens eine.",
+  "{name} görevinde kaç kişi olmalı?": "Wie viele Personen soll die Stelle {name} haben?",
+  "{headcount} kişi planlandı, {x} kişi çalışıyor.": "{headcount} geplant, {x} tätig.",
+  Yapı: "Struktur",
+  "Mevcut pozisyonlar": "Vorhandene Stellen",
+  "Dosyada satır bulunamadı.": "Keine Zeilen in der Datei gefunden.",
+  "{message}. Hiçbir kayıt eklenmedi.": "{message}. Es wurde nichts hinzugefügt.",
+  "Dosyadaki bir ad firmada başka bir kayıtta kullanılıyor. Hiçbir kayıt eklenmedi.":
+    "Ein Name aus der Datei wird in der Firma bereits verwendet. Es wurde nichts hinzugefügt.",
+  "Aktarım tamamlanamadı; hiçbir kayıt eklenmedi. Tekrar deneyin.":
+    "Der Import konnte nicht abgeschlossen werden; nichts wurde hinzugefügt. Versuchen Sie es erneut.",
+  "Organizasyon yapısı aktarıldı": "Organisationsstruktur importiert",
+  "Excel'den yapı aktar": "Struktur aus Excel importieren",
+  "Departman, ekip, lokasyon ve pozisyonları tek dosyayla ekleyin. Var olan kayıtlar adıyla eşleşir ve değişmez; yalnızca yeniler eklenir.":
+    "Abteilungen, Teams, Standorte und Stellen mit einer Datei anlegen. Vorhandenes wird am Namen erkannt und bleibt unverändert; nur Neues kommt hinzu.",
+  "Her satır bir pozisyondur. Yalnızca departman veya lokasyon yazılan satır onu ekler. “Üst departman” sütunu, departmanın neyin altında olduğunu söyler. Bağlı pozisyonun adı aynıysa “Pozisyon · Departman” yazın.":
+    "Jede Zeile ist eine Stelle. Eine Zeile nur mit Abteilung oder Standort legt diese an. Die Spalte „Übergeordnete Abteilung“ gibt an, worunter eine Abteilung steht. Ist der Name der übergeordneten Stelle mehrfach vorhanden, schreiben Sie „Stelle · Abteilung“.",
+  "Aktarım tek seferde yapılır: bir hata olursa hiçbir kayıt eklenmez.":
+    "Der Import erfolgt in einem Schritt: Bei einem Fehler wird nichts hinzugefügt.",
+  "Yeni: {list}": "Neu: {list}",
+  "Eklenecek yeni kayıt yok": "Keine neuen Einträge",
+  "{list}. Şablonu indirip sütun başlıklarını aynen kullanın.":
+    "{list}. Laden Sie die Vorlage herunter und übernehmen Sie die Spaltenüberschriften genau.",
+  "Tanınmayan sütunlar okunmadı: {list}.": "Unbekannte Spalten wurden nicht gelesen: {list}.",
+  "Aktarılıyor…": "Wird importiert…",
+  "Yapıyı aktar": "Struktur importieren",
+  "Üst departman": "Übergeordnete Abteilung",
+  Ekip: "Team",
+  "Bağlı olduğu pozisyon": "Übergeordnete Stelle",
+  Kadro: "Sollstärke",
+  "Adlar en çok 100 karakter olabilir": "Namen dürfen höchstens 100 Zeichen haben",
+  "Organizasyon yazın: firmada birden fazla var": "Organisation angeben: Die Firma hat mehrere",
+  "Üst departman için departman yazın": "Für die übergeordnete Abteilung eine Abteilung angeben",
+  "Ekip için departman yazın": "Für das Team eine Abteilung angeben",
+  "Pozisyon için departman yazın": "Für die Stelle eine Abteilung angeben",
+  "Bağlı pozisyon ve kadro için pozisyon yazın":
+    "Für übergeordnete Stelle und Sollstärke eine Stelle angeben",
+  "Kadro 1 ile 10000 arasında tam sayı olmalı":
+    "Die Sollstärke muss eine ganze Zahl von 1 bis 10000 sein",
+  "Departman kendi altında olamaz": "Eine Abteilung kann nicht unter sich selbst stehen",
+  "Bu departman zaten var: üst departmanını şemadan değiştirin":
+    "Diese Abteilung gibt es schon: Ändern Sie die Zuordnung im Organigramm",
+  "Bu departman için dosyada iki farklı üst departman yazıyor":
+    "Die Datei nennt für diese Abteilung zwei verschiedene übergeordnete Abteilungen",
+  "Bu pozisyon bu departmanda zaten var": "Diese Stelle gibt es in dieser Abteilung bereits",
+  "Bu pozisyon dosyada tekrar ediyor": "Diese Stelle kommt in der Datei doppelt vor",
+  "Üst departman bulunamadı": "Übergeordnete Abteilung nicht gefunden",
+  "Bağlı olduğu pozisyon bulunamadı": "Übergeordnete Stelle nicht gefunden",
+  "Bu adla birden fazla pozisyon var: “Pozisyon · Departman” yazın":
+    "Mehrere Stellen haben diesen Namen: Schreiben Sie „Stelle · Abteilung“",
+  "Pozisyon kendine bağlanamaz": "Eine Stelle kann sich nicht selbst unterstellt sein",
+  "Seçilenin ayarları": "Einstellungen der Auswahl",
+  "Yapının durumu": "Stand der Struktur",
+  "{name}, sil": "{name}, löschen",
+  "{count} eksik var": { one: "{count} Angabe fehlt", other: "{count} Angaben fehlen" },
+  "Yapı tamam": "Struktur vollständig",
+  "Bir eksiğe tıklayınca ayarı burada açılır. Her değişiklik hemen kaydedilir.":
+    "Klicken Sie auf eine fehlende Angabe, um sie hier einzustellen. Jede Änderung wird sofort gespeichert.",
+  "Bir karta tıklayınca ayrıntıları burada açılır.":
+    "Klicken Sie auf eine Karte, um Details hier zu sehen.",
+  "Departman, {name}": "Abteilung, {name}",
+  "Hangi departmanın altında?": "Unter welcher Abteilung?",
+  "Şemadaki yerini belirler. Onaylar bu bağlantıya değil, görevlerin yöneticisine gider.":
+    "Bestimmt den Platz im Organigramm. Genehmigungen folgen nicht dieser Verbindung, sondern gehen an die Vorgesetzten der Stellen.",
+  "Müdürü kim?": "Wer leitet?",
+  "Akışta onayı departman müdürü veriyorsa talep bu kişiye gider.":
+    "Wenn im Ablauf die Abteilungsleitung genehmigt, geht der Antrag an diese Person.",
+  "Henüz yok": "Noch nicht vorhanden",
+  "Neyin altında?": "Worunter?",
+  Müdürü: "Leitung",
+  Pozisyonlar: "Stellen",
+  "Henüz pozisyon yok. Personel eklemek için en az bir pozisyon gerekir.":
+    "Noch keine Stellen. Für Personal braucht es mindestens eine.",
+  "Altındaki departmanlar": "Unterabteilungen",
+  "Bu departmanın altında departman yok.": "Keine Abteilungen darunter.",
+  "Alt departman ekle": "Unterabteilung hinzufügen",
+  "Ekip yok. Kalabalık departmanları ekiplere bölebilirsiniz.":
+    "Kein Team. Große Abteilungen können Sie in Teams aufteilen.",
+  "Pozisyon, {name}": "Stelle, {name}",
+  "{name} departmanında": "in der Abteilung {name}",
+  "Kaç kişi çalışacak?": "Wie viele Personen arbeiten hier?",
+  "Nerede?": "Wo?",
+  Planlanan: "Geplant",
+  "Bu görevde çalışanlar": "Personen auf dieser Stelle",
+  "Henüz kimse yok.": "Noch niemand.",
+  "{count} yer boş": { one: "{count} Platz frei", other: "{count} Plätze frei" },
+  "Planlanandan {count} kişi fazla": {
+    one: "{count} Person mehr als geplant",
+    other: "{count} Personen mehr als geplant",
+  },
+  "Ona bağlı görevler": "Unterstellte Stellen",
+  "Bu göreve bağlı görev yok.": "Dieser Stelle ist keine unterstellt.",
+  "Adını yazın": "Namen eingeben",
+  "Aylık masraf bütçesi (TL)": "Monatliches Spesenbudget (TRY)",
+  "O ayın bekleyen ve onaylanan masraf talepleri bu tutarı aşarsa departman müdürü de onaylar. Boşsa sınır yoktur.":
+    "Übersteigen die offenen und genehmigten Spesenanträge des Monats diesen Betrag, genehmigt auch die Abteilungsleitung. Leer bedeutet keine Grenze.",
+  "0'dan büyük bir tutar yazın ya da boş bırakın": "Betrag über 0 eingeben oder leer lassen",
+  "Bütçe kaydedilemedi. Tekrar deneyin.":
+    "Das Budget konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+  "{label} için işlemler": "Aktionen für {label}",
+  "Organizasyon yapısı": "Organisationsstruktur",
+  "Hangi departman neyin altında, kim hangi görevde, kime bağlı? Onaylar buradaki yöneticilere gider.":
+    "Welche Abteilung steht worunter, wer hat welche Stelle und wem ist er unterstellt? Genehmigungen gehen an diese Vorgesetzten.",
+  "Maaş bandı ve masraf merkezleri": "Gehaltsbänder und Kostenstellen",
+  "Şirketin ya da başka bir departmanın altına": "Unter der Firma oder einer anderen Abteilung",
+  "Departmandaki bir görev ve kime bağlı olduğu":
+    "Eine Stelle in der Abteilung und wem sie unterstellt ist",
+  "Şube, ofis, mağaza ya da fabrika": "Filiale, Büro, Laden oder Werk",
+  "Organizasyon yapısı yüklenemedi": "Die Organisationsstruktur konnte nicht geladen werden",
+  "{name} için departman ekleyin": "Fügen Sie für {name} eine Abteilung hinzu",
+  "Yapınızı birkaç dakikada kurun": "Richten Sie Ihre Struktur in wenigen Minuten ein",
+  "Departmanlarınızı seçin, görevleri ekleyin. Şema kendiliğinden çizilir.":
+    "Wählen Sie Abteilungen und ergänzen Sie Stellen. Das Organigramm entsteht von selbst.",
+  "Departmanları seç": "Abteilungen wählen",
+  Kur: "Aufbauen",
+  Şema: "Organigramm",
+  Şirket: "Firma",
+  "Adını değiştir": "Umbenennen",
+  "Başka bir şirket ekle": "Weitere Firma hinzufügen",
+  "Bu şirketi sil": "Diese Firma löschen",
+  "Şube, ofis, mağaza ya da fabrika. Pozisyona seçince kişinin nerede çalıştığı belli olur.":
+    "Filiale, Büro, Laden oder Werk. Bei der Stelle gewählt, zeigt es den Arbeitsort.",
+  "Henüz lokasyon yok. Tek yerde çalışıyorsanız eklemeniz gerekmez.":
+    "Noch keine Standorte. Bei nur einem Arbeitsort brauchen Sie keinen.",
+  "{count} pozisyon": { one: "{count} Stelle", other: "{count} Stellen" },
+  "Henüz pozisyon seçilmedi": "Noch keine Stelle gewählt",
+  "Firma sahipliği": "Firmeninhaberschaft",
+  "Yanıt bekleniyor": "Antwort ausstehend",
+  "Firma sahibi, sahipliği size devretmek istiyor. Yanıt için son gün {day}.":
+    "Der Firmeninhaber möchte Ihnen die Inhaberschaft übertragen. Antworten Sie bis {day}.",
+  "{name} {day} tarihine kadar kabul edebilir. O zamana kadar sahip sizsiniz.":
+    "{name} kann bis {day} annehmen. Bis dahin sind Sie Inhaber.",
+  "Firmanın sahibi sizsiniz. Aboneliği, veri kopyasını ve panel adresini yalnızca siz yönetirsiniz.":
+    "Sie sind Inhaber der Firma. Nur Sie verwalten Abonnement, Datenkopie und Panel-Adresse.",
+  "Teklifi reddettiniz": "Sie haben das Angebot abgelehnt",
+  "Kabul et": "Annehmen",
+  "Devirden vazgeçtiniz": "Sie haben die Übertragung zurückgezogen",
+  "Sahipliği devret": "Inhaberschaft übertragen",
+  "{tenantName} firmasının sahibi siz olun mu?": "Inhaber von {tenantName} werden?",
+  "Panelin bütün yetkileri size geçer.": "Alle Panel-Rechte gehen an Sie über.",
+  "Abonelik ve ödeme sizin sorumluluğunuzda olur.":
+    "Abonnement und Zahlung liegen in Ihrer Verantwortung.",
+  "Firma sahibiyken hesabınızı silemez, işten ayrıldı olarak işaretlenemezsiniz.":
+    "Als Firmeninhaber können Sie Ihr Konto nicht löschen und nicht als ausgeschieden markiert werden.",
+  "Sahipliği kabul et": "Inhaberschaft annehmen",
+  "Kişiler yüklenemedi. Pencereyi kapatıp tekrar açın.":
+    "Personen konnten nicht geladen werden. Schließen und öffnen Sie das Fenster erneut.",
+  "Devir isteği gönderildi": "Übertragungsanfrage gesendet",
+  "Yeni sahip 7 gün içinde kabul ederse sahiplik geçer.":
+    "Die Inhaberschaft geht über, wenn der neue Inhaber innerhalb von 7 Tagen annimmt.",
+  "Çok fazla deneme yapıldı. Bir süre sonra tekrar deneyin.":
+    "Zu viele Versuche. Versuchen Sie es später erneut.",
+  "İstek gönderilemedi. Tekrar deneyin.":
+    "Die Anfrage konnte nicht gesendet werden. Versuchen Sie es erneut.",
+  "Firma sahipliği devredilsin mi?": "Firmeninhaberschaft übertragen?",
+  "Seçtiğiniz kişi 7 gün içinde kabul edince sahiplik geçer. O zamana kadar vazgeçebilirsiniz.":
+    "Die Inhaberschaft geht über, sobald die gewählte Person innerhalb von 7 Tagen annimmt. Bis dahin können Sie zurückziehen.",
+  "“Firma Sahibi” rolünüz yeni sahibe geçer; diğer rolleriniz kalır.":
+    "Ihre Rolle „Firmeninhaber“ geht an den neuen Inhaber; Ihre anderen Rollen bleiben.",
+  "Başka rolünüz yoksa web paneline giremezsiniz. Gerekiyorsa önce kendinize bir rol verin.":
+    "Ohne weitere Rolle kommen Sie nicht ins Web-Panel. Geben Sie sich bei Bedarf zuerst eine Rolle.",
+  "Devir isteğini gönder": "Übertragungsanfrage senden",
+  "Yeni sahip": "Neuer Inhaber",
+  "Web paneline girebilen başka kimse yok. Önce birine kartından panel yetkisi olan bir rol verin.":
+    "Sonst kann niemand ins Web-Panel. Geben Sie zuerst jemandem über die Akte eine Rolle mit Panel-Zugriff.",
+  "Listede web paneline girebilen çalışanlar var.":
+    "Die Liste zeigt Mitarbeitende mit Zugang zum Web-Panel.",
+  "Bir çalışan seçin": "Person wählen",
+  Şifreniz: "Ihr Passwort",
+  "Henüz paket yok": "Noch keine Tarife",
+  "Paketler tanımlanınca burada görünecek.": "Sobald Tarife angelegt sind, erscheinen sie hier.",
+  "Bu pakette en az {minSeats} çalışan seçilmeli":
+    "Wählen Sie für diesen Tarif mindestens {minSeats} Personen",
+  "Geçerli bir e-posta adresi girin": "Gültige E-Mail-Adresse eingeben",
+  "Devam etmek için sözleşmeyi ve iade koşullarını onaylayın":
+    "Bestätigen Sie Vertrag und Rückgabebedingungen, um fortzufahren",
+  "En az {minSeats} çalışan seçilmeli": "Wählen Sie mindestens {minSeats} Personen",
+  "İndiriminiz ödeme sayfasına aktarılamadı, bu yüzden sayfa açılmadı. Biraz sonra tekrar deneyin, sürerse Destek bölümünden yazın.":
+    "Ihr Rabatt konnte nicht auf die Zahlungsseite übertragen werden, daher wurde sie nicht geöffnet. Versuchen Sie es gleich erneut; sonst schreiben Sie dem Support.",
+  "Ödeme sayfası açılamadı, tekrar deneyin.":
+    "Die Zahlungsseite konnte nicht geöffnet werden, versuchen Sie es erneut.",
+  "{count} çalışan × {x}": { one: "{count} Person × {x}", other: "{count} Personen × {x}" },
+  Not: "Hinweis",
+  "İlk ödemeden": "Ab der ersten Zahlung",
+  "{count} aydan": { one: "Nach {count} Monat", other: "Nach {count} Monaten" },
+  "sonra {price} / {per}": "danach {price} / {per}",
+  "Türkiye’de vergiler dahil": "In der Türkei inkl. Steuern",
+  "{name} paketi": "Tarif {name}",
+  "Aylık ödeme": "Monatliche Zahlung",
+  "Yıllık ödeme": "Jährliche Zahlung",
+  "Seçimi değiştir": "Auswahl ändern",
+  "Ödeme formu yükleniyor…": "Zahlungsformular wird geladen…",
+  "Polar ödeme formu": "Polar-Zahlungsformular",
+  "Form açılmadıysa": "Falls sich das Formular nicht öffnet",
+  "ödemeye Polar sayfasında devam edin": "zahlen Sie auf der Polar-Seite weiter",
+  "Ekibinize uyan paketi seçin": "Wählen Sie den passenden Tarif für Ihr Team",
+  "Ödeme dönemi": "Zahlungszeitraum",
+  Yıllık: "Jährlich",
+  "%{x} varan indirim": "bis zu {x} % Rabatt",
+  "%{x} indirim": "{x} % Rabatt",
+  Siparişiniz: "Ihre Bestellung",
+  "{name}, aylık ödeme": "{name}, monatliche Zahlung",
+  "{name}, yıllık ödeme": "{name}, jährliche Zahlung",
+  "Şu an {staff} personeliniz var. Yeni alımlar için fazlasını seçebilirsiniz.":
+    "Sie haben derzeit {staff} Mitarbeitende. Für Neueinstellungen können Sie mehr wählen.",
+  "Bir kişi azalt": "Eine Person weniger",
+  "Bir kişi artır": "Eine Person mehr",
+  "Fatura e-postası": "Rechnungs-E-Mail",
+  "Birden fazla firmanız varsa her biri için ayrı adres kullanın.":
+    "Bei mehreren Firmen nutzen Sie für jede eine eigene Adresse.",
+  "{name} ({value}) yalnızca aylık ödemede geçerli.":
+    "{name} ({value}) gilt nur bei monatlicher Zahlung.",
+  "Aylık ödemeye göre yılda {x} daha az ödersiniz.":
+    "Im Jahr zahlen Sie {x} weniger als monatlich.",
+  "Yıllık ödeseniz yılda {x} daha az ödersiniz.": "Bei jährlicher Zahlung sparen Sie {x} im Jahr.",
+  "{terms}’ni, {delivery}’nı okudum ve kabul ediyorum.":
+    "Ich habe {terms} und {delivery} gelesen und akzeptiere sie.",
+  "Ön bilgilendirmeyi ve Mesafeli Satış Sözleşmesi":
+    "die Vorabinformation und den Fernabsatzvertrag",
+  "Teslimat ve İade Koşulları": "die Liefer- und Rückgabebedingungen",
+  "Ödeme formu hazırlanıyor…": "Zahlungsformular wird vorbereitet…",
+  "Ödemeye geç": "Zur Zahlung",
+  "Ödeme formunda siparişi onaylamanız ödeme yükümlülüğü doğurur. Abonelik, iptal edilene kadar her {per} sonunda yenilenir.":
+    "Mit der Bestätigung im Zahlungsformular entsteht eine Zahlungspflicht. Das Abonnement verlängert sich bis zur Kündigung nach jedem {per}.",
+  "{name} paketinde neler var": "Was der Tarif {name} enthält",
+  "Kart bilgileriniz Polar ve Stripe tarafından işlenir, Motivera'ya ulaşmaz.":
+    "Ihre Kartendaten verarbeiten Polar und Stripe; Motivera erhält sie nicht.",
+  "Dilediğiniz zaman iptal edin, ödediğiniz dönemin sonuna kadar kullanın.":
+    "Jederzeit kündbar; Nutzung bis zum Ende des bezahlten Zeitraums.",
+  "Faturanız fatura e-postanıza gelir.": "Die Rechnung geht an Ihre Rechnungs-E-Mail.",
+  "{count} kişi için ayda": {
+    one: "pro Monat für {count} Person",
+    other: "pro Monat für {count} Personen",
+  },
+  "{count} kişi için yılda": {
+    one: "pro Jahr für {count} Person",
+    other: "pro Jahr für {count} Personen",
+  },
+  Sınırsız: "Unbegrenzt",
+  "Paketleri karşılaştırın": "Tarife vergleichen",
+  "Her özelliğin hangi pakette olduğu tek tabloda.":
+    "Welche Funktion in welchem Tarif steckt, in einer Tabelle.",
+  "Tabloyu kapat": "Tabelle schließen",
+  "Tabloyu aç": "Tabelle öffnen",
+  "Paket karşılaştırması": "Tarifvergleich",
+  "Paketlerin özellikleri ve sınırları": "Funktionen und Grenzen der Tarife",
+  Özellik: "Funktion",
+  "Aylık SMS": "SMS pro Monat",
+  Akış: "Ablauf",
+  "En az çalışan": "Mindestpersonenzahl",
+  "Abonelik ne zaman başlar?": "Wann beginnt das Abonnement?",
+  "Ödediğiniz gün. Ödeme onaylandıktan sonra birkaç dakika içinde firma hesabınıza tanımlanır, kurduğunuz hiçbir şey değişmez.":
+    "Am Zahltag. Wenige Minuten nach der Bestätigung gilt es für Ihr Firmenkonto; nichts Eingerichtetes ändert sich.",
+  "Yeni personel alırsam ne olur?": "Was, wenn ich neues Personal einstelle?",
+  "Abonelik kendiliğinden büyür. Aylık ödemede kalan günlerin farkı sonraki faturanıza eklenir, yıllık ödemede kartınızdan alınır.":
+    "Das Abonnement wächst automatisch. Monatlich kommt die Differenz der Resttage auf die nächste Rechnung, jährlich wird sie von der Karte abgebucht.",
+  "Personel sayım azalırsa?": "Und wenn die Belegschaft sinkt?",
+  "Kişi sayısını bu sayfadan azaltırsınız, yeni sayı sonraki yenilemede geçerli olur. İçinde bulunduğunuz dönem için iade yapılmaz.":
+    "Sie verringern die Zahl auf dieser Seite; sie gilt ab der nächsten Verlängerung. Für den laufenden Zeitraum gibt es keine Erstattung.",
+  "İptal edebilir miyim?": "Kann ich kündigen?",
+  "Evet, dilediğiniz zaman. Ödediğiniz dönemin sonuna kadar kullanmaya devam edersiniz, yeni dönem için ücret alınmaz. Ödenmiş dönemin ücreti kural olarak iade edilmez.":
+    "Ja, jederzeit. Sie nutzen es bis zum Ende des bezahlten Zeitraums; danach fällt nichts an. Bezahlte Zeiträume werden in der Regel nicht erstattet.",
+  "Abonelik başlatmazsam verilerime ne olur?": "Was passiert mit meinen Daten ohne Abonnement?",
+  "Hesap kilitlenir ve ekibiniz giriş yapamaz. Firma sahibi 30 gün boyunca girip ödeme yapabilir ya da verilerinin kopyasını indirebilir.":
+    "Das Konto wird gesperrt, Ihr Team kann sich nicht anmelden. 30 Tage lang kann der Inhaber zahlen oder eine Datenkopie herunterladen.",
+  "Karar vermeden önce": "Vor der Entscheidung",
+  "Aklınıza takılan başka bir şey varsa bize yazın.":
+    "Wenn Sie noch Fragen haben, schreiben Sie uns.",
+  "Destek ekibine yazın": "Support-Team schreiben",
+  "Rol adını yazın": "Rollennamen eingeben",
+  Rol: "Rolle",
+  "Açıklama yok": "Keine Beschreibung",
+  "Yetki yok": "Keine Rechte",
+  Yetki: "Recht",
+  İşlemler: "Aktionen",
+  "{name} için işlemler": "Aktionen für {name}",
+  Görüntüle: "Ansehen",
+  "Rolü sil": "Rolle löschen",
+  "Rol, bir yetki setidir. Kimseye kendi yetkinizden geniş bir rol veremezsiniz.":
+    "Eine Rolle ist ein Bündel von Rechten. Sie können niemandem eine Rolle geben, die weiter reicht als Ihre.",
+  "Rol oluştur": "Rolle erstellen",
+  "Roller yüklenemedi": "Rollen konnten nicht geladen werden",
+  "Henüz rol yok": "Noch keine Rollen",
+  "Yetkililere görev vermek için ilk rolü oluşturun; yetkilerini sonra seçersiniz.":
+    "Erstellen Sie die erste Rolle, um Aufgaben zu vergeben; die Rechte wählen Sie danach.",
+  "İlk rolü oluştur": "Erste Rolle erstellen",
+  "Rol ara": "Rolle suchen",
+  "Bu adla bir rol zaten var": "Eine Rolle mit diesem Namen gibt es bereits",
+  "Rol kaydedilemedi. Yetkinizi kontrol edip tekrar deneyin.":
+    "Die Rolle konnte nicht gespeichert werden. Prüfen Sie Ihre Berechtigung und versuchen Sie es erneut.",
+  "Rol kaydedildi": "Rolle gespeichert",
+  "Yetki değiştirilemedi. Yetkinizi kontrol edip tekrar deneyin.":
+    "Das Recht konnte nicht geändert werden. Prüfen Sie Ihre Berechtigung und versuchen Sie es erneut.",
+  "Değişiklikleri kaydet": "Änderungen speichern",
+  "Rol adı": "Rollenname",
+  "Rolün ne için olduğunu bir cümleyle yazın.":
+    "Beschreiben Sie in einem Satz, wofür die Rolle da ist.",
+  Yetkiler: "Rechte",
+  "Değişiklik anında kaydedilir.": "Änderungen werden sofort gespeichert.",
+  "(paketinizde yok)": "(nicht in Ihrem Tarif)",
+  "(sizde yok)": "(haben Sie nicht)",
+  "Rol oluşturulamadı": "Die Rolle konnte nicht erstellt werden",
+  "Rol oluşturuldu": "Rolle erstellt",
+  "Şimdi yetkilerini seçin.": "Wählen Sie jetzt die Rechte.",
+  "Rol yetkisiz oluşur; yetkileri bir sonraki adımda seçersiniz.":
+    "Die Rolle entsteht ohne Rechte; diese wählen Sie im nächsten Schritt.",
+  "Oluşturuluyor…": "Wird erstellt…",
+  Oluştur: "Erstellen",
+  "Örn. Bölge müdürü": "Z. B. Regionalleitung",
+  "Rol silinemedi. Yetkinizi kontrol edip tekrar deneyin.":
+    "Die Rolle konnte nicht gelöscht werden. Prüfen Sie Ihre Berechtigung und versuchen Sie es erneut.",
+  "“{name}” rolü silindi": "Rolle „{name}“ gelöscht",
+  "“{name}” rolü silinsin mi?": "Rolle „{name}“ löschen?",
+  "Rol henüz kimseye verilmemiş.": "Die Rolle wurde noch niemandem gegeben.",
+  "{done}/{total} bilgi": "{done}/{total} Angaben",
+  "Bitiş|period end": "Ende",
+  "Onayla|confirm": "Bestätigen",
+  "{count} organizasyon": { one: "{count} Organisation", other: "{count} Organisationen" },
+  "{count} departman": { one: "{count} Abteilung", other: "{count} Abteilungen" },
+  "{count} ekip": { one: "{count} Team", other: "{count} Teams" },
+  "{count} lokasyon": { one: "{count} Standort", other: "{count} Standorte" },
+  "Ödenecek|due": "Zu zahlen",
+  "Var|included": "Enthalten",
+  "Yok|not included": "Nicht enthalten",
+  " · {count} kişide": { one: " · {count} Person", other: " · {count} Personen" },
+  "Açıklama|description": "Beschreibung",
+  "Rol {count} kişiden kaldırılır; bu kişiler rolün verdiği yetkileri kaybeder.": {
+    one: "Die Rolle wird {count} Person entzogen; sie verliert deren Rechte.",
+    other: "Die Rolle wird {count} Personen entzogen; sie verlieren deren Rechte.",
+  },
+  "Kaydedilemedi. 1 ile 50 arasında bir yıl yazın.":
+    "Nicht gespeichert. Geben Sie 1 bis 50 Jahre ein.",
+  "Saklama süresi kaydedildi": "Aufbewahrungsfrist gespeichert",
+  Anonimleştirilemedi: "Anonymisierung fehlgeschlagen",
+  "Kart anonimleştirildi": "Akte anonymisiert",
+  "Kart anonimleştirildi ama bazı dosyaları silinemedi. Sayfayı yenileyin.":
+    "Die Akte wurde anonymisiert, einige Dateien ließen sich nicht löschen. Laden Sie die Seite neu.",
+  "Ayrılan personelin saklama süresi": "Aufbewahrungsfrist für Ausgeschiedene",
+  "Ayrılıştan sonra kaç yıl": "Jahre nach dem Ausscheiden",
+  "Süresi dolan kart yok. Dolduğunda burada listelenir; onaylamadan hiçbir şey silinmez.":
+    "Keine Akte ist abgelaufen. Fällige Akten erscheinen hier; ohne Ihre Bestätigung wird nichts gelöscht.",
+  "{number}, {day} tarihinde ayrıldı": "{number}, ausgeschieden am {day}",
+  Anonimleştir: "Anonymisieren",
+  "{name} anonimleştirilsin mi?": "{name} anonymisieren?",
+  "Ad, iletişim, kişisel bilgiler, belgeler ve talepleri kalıcı olarak silinir.":
+    "Name, Kontakt- und persönliche Daten, Dokumente und Anträge werden endgültig gelöscht.",
+  "Giriş hesabı başka yerde kullanılmıyorsa kapanır.":
+    "Das Anmeldekonto wird geschlossen, wenn es nirgends sonst genutzt wird.",
+  "Kalıcı olarak anonimleştir": "Endgültig anonymisieren",
+  Bölümler: "Abteilungen",
+  "Kullanılan yıllık izinler": "Genommener Jahresurlaub",
+  "Anahtar oluşturulamadı.": "Der Schlüssel konnte nicht erstellt werden.",
+  "İptal edilemedi": "Widerruf fehlgeschlagen",
+  "Firma API": "Firmen-API",
+  "Adres: https://api.motivera.app/firm/v1/employees, departments ya da leave. İstekte “Authorization: Bearer anahtar” başlığı gönderilir. TCKN, IBAN, maaş, doğum tarihi, kişisel telefon ve sağlık bilgisi verilmez.":
+    "Adresse: https://api.motivera.app/firm/v1/employees, departments oder leave. Anfragen senden den Header „Authorization: Bearer Schlüssel“. Ausweisnummer, IBAN, Gehalt, Geburtsdatum, privates Telefon und Gesundheitsdaten werden nicht ausgegeben.",
+  "Anahtarı şimdi kopyalayın, bir daha gösterilmez":
+    "Kopieren Sie den Schlüssel jetzt; er wird nicht erneut angezeigt",
+  "Son kullanım {day}": "Zuletzt genutzt am {day}",
+  "Henüz kullanılmadı": "Noch nicht genutzt",
+  "İptal et": "Widerrufen",
+  "Anahtarın adı": "Name des Schlüssels",
+  "Örn. muhasebe programı": "Z. B. Buchhaltungsprogramm",
+  "Okuyabileceği bilgiler": "Lesbare Daten",
+  "Anahtar oluştur": "Schlüssel erstellen",
+  "“{name}” anahtarı iptal edilsin mi?": "Schlüssel „{name}“ widerrufen?",
+  "Bu anahtarı kullanan program hemen veri alamaz olur.":
+    "Das Programm mit diesem Schlüssel erhält ab sofort keine Daten mehr.",
+  "Yönetmelikte değişince burada da değişir.":
+    "Ändert es sich in der Richtlinie, ändert es sich auch hier.",
+  "Belirli tarih": "Festes Datum",
+  "Sabit değer": "Fester Wert",
+  Yönetmelikten: "Aus der Richtlinie",
+  Hesaplanan: "Berechnet",
+  "{label}: yönetmelik kuralı": "{label}: Regel der Richtlinie",
+  "Yönetmelik kuralı seçin": "Regel wählen",
+  "{label} kopyala": "{label} kopieren",
+  Kopyalanamadı: "Kopieren fehlgeschlagen",
+  Kopyalandı: "Kopiert",
 } satisfies Catalog;

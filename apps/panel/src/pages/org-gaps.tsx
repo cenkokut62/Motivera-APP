@@ -1,3 +1,4 @@
+import { t } from "@motivera/ui/i18n";
 import { cn } from "@motivera/ui";
 import { ChevronRight } from "@motivera/ui/icons";
 import { orgChecks, orgIssues } from "./org-health";
@@ -36,7 +37,7 @@ export function OrgGaps({
       />
       <span className="font-medium text-warning">
         <span className="sr-only">{missing} </span>
-        eksik var
+        {t("eksik var")}
       </span>
       <ChevronRight aria-hidden className="size-4 text-warning" />
     </button>
