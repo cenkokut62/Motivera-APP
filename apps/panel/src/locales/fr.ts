@@ -5666,4 +5666,33 @@ export default {
   "Uygundur.": "C’est d’accord.",
   "Tarih değişirse tekrar bakalım.": "À revoir si la date change.",
   "Belge eksik.": "Il manque un document.",
+  "Talep eden hatırlatıyor: {flow}{who}": "Rappel du demandeur : {flow}{who}",
+  "Talepte yeni mesaj: {flow}{who}": "Nouveau message sur la demande : {flow}{who}",
+  "Mesaj gönderilemedi. Tekrar deneyin.": "Message non envoyé. Réessayez.",
+  "Henüz yazışma yok.": "Aucun message pour l’instant.",
+  "Yazışmayı talebi açan ve onaylayıcılar görür.":
+    "Le demandeur et les valideurs voient la conversation.",
+  "Yazışma ({n})": "Messages ({n})",
+  Yazışma: "Messages",
+  "Bölüm bütçesi, {month}": "Budget du service, {month}",
+  "Kullanılan {used}, bu talep {this}, bütçe {total}.":
+    "Utilisé {used}, cette demande {this}, budget {total}.",
+  "Bütçe aşılıyor.": "Budget dépassé.",
+  "İzindeyken devredebilmek için kartınızda vekil tanımlı olmalı.":
+    "Pour déléguer, votre fiche doit indiquer un suppléant.",
+  "Devir açıldı": "Délégation activée",
+  "Devir kapatıldı": "Délégation désactivée",
+  "Yeni onay ve görevler {name} kişisine gider. Bekleyenler sizde kalır.":
+    "Les nouvelles validations et tâches vont à {name}. Celles en attente restent chez vous.",
+  "İzindeyim, {name} kişisine devret": "Je suis absent, déléguer à {name}",
+  "İzindeyim, vekilime devret": "Je suis absent, déléguer à mon suppléant",
+  "Hatırlatma gönderilemedi": "Rappel non envoyé",
+  "Hatırlatma gönderildi": "Rappel envoyé",
+  Taslaklar: "Brouillons",
+  "Taslak silinemedi": "Brouillon non supprimé",
+  "Taslaklar 30 gün dokunulmazsa silinir. Dosya ve onay kutuları saklanmaz.":
+    "Les brouillons sont supprimés après 30 jours sans modification. Fichiers et consentements ne sont pas conservés.",
+  "İlk onay: {names}": "Première validation : {names}",
+  "Bir tür seçin; şartlar ve onaylayan, göndermeden önce görünür.":
+    "Choisissez un type ; les règles et le valideur apparaissent avant l’envoi.",
 } satisfies Catalog;

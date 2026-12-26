@@ -5713,4 +5713,33 @@ export default {
   "Uygundur.": "Einverstanden.",
   "Tarih değişirse tekrar bakalım.": "Bei geändertem Datum schauen wir erneut.",
   "Belge eksik.": "Ein Dokument fehlt.",
+  "Talep eden hatırlatıyor: {flow}{who}": "Erinnerung vom Antragsteller: {flow}{who}",
+  "Talepte yeni mesaj: {flow}{who}": "Neue Nachricht zum Antrag: {flow}{who}",
+  "Mesaj gönderilemedi. Tekrar deneyin.": "Nachricht nicht gesendet. Erneut versuchen.",
+  "Henüz yazışma yok.": "Noch keine Nachrichten.",
+  "Yazışmayı talebi açan ve onaylayıcılar görür.":
+    "Antragsteller und Genehmiger lesen den Verlauf.",
+  "Yazışma ({n})": "Nachrichten ({n})",
+  Yazışma: "Nachrichten",
+  "Bölüm bütçesi, {month}": "Abteilungsbudget, {month}",
+  "Kullanılan {used}, bu talep {this}, bütçe {total}.":
+    "Verbraucht {used}, dieser Antrag {this}, Budget {total}.",
+  "Bütçe aşılıyor.": "Budget überschritten.",
+  "İzindeyken devredebilmek için kartınızda vekil tanımlı olmalı.":
+    "Zum Übergeben brauchen Sie eine Vertretung auf Ihrer Karte.",
+  "Devir açıldı": "Übergabe aktiv",
+  "Devir kapatıldı": "Übergabe beendet",
+  "Yeni onay ve görevler {name} kişisine gider. Bekleyenler sizde kalır.":
+    "Neue Genehmigungen und Aufgaben gehen an {name}. Offene bleiben bei Ihnen.",
+  "İzindeyim, {name} kişisine devret": "Ich bin weg, an {name} übergeben",
+  "İzindeyim, vekilime devret": "Ich bin weg, an meine Vertretung",
+  "Hatırlatma gönderilemedi": "Erinnerung nicht gesendet",
+  "Hatırlatma gönderildi": "Erinnerung gesendet",
+  Taslaklar: "Entwürfe",
+  "Taslak silinemedi": "Entwurf nicht gelöscht",
+  "Taslaklar 30 gün dokunulmazsa silinir. Dosya ve onay kutuları saklanmaz.":
+    "Entwürfe werden nach 30 Tagen ohne Änderung gelöscht. Dateien und Einwilligungen werden nicht gespeichert.",
+  "İlk onay: {names}": "Erste Genehmigung: {names}",
+  "Bir tür seçin; şartlar ve onaylayan, göndermeden önce görünür.":
+    "Art wählen; Regeln und Genehmiger sehen Sie vor dem Senden.",
 } satisfies Catalog;

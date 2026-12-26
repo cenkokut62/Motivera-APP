@@ -1,7 +1,9 @@
+import { recordLink } from "../lib/asked-record";
 import { dateLocale, t } from "@motivera/ui/i18n";
 export type NotificationKind =
   | "approval_requested"
   | "approval_reminder"
+  | "request_message"
   | "approval_escalated"
   | "approval_decided"
   | "flow_failed"
@@ -87,6 +89,8 @@ export interface Notification {
     own?: boolean;
     subject_id?: string;
     delete_after?: string;
+    /** approval_reminder: the requester pressed "Hatırlat". */
+    manual?: boolean;
   };
   created_at: string;
   read_at: string | null;
@@ -110,7 +114,20 @@ export function describe(n: Pick<Notification, "kind" | "data">): {
     case "approval_requested":
       return { title: t("Onayınızı bekliyor: {flow}{who}", { flow, who }), to: "onaylar" };
     case "approval_reminder":
-      return { title: t("Hatırlatma, süresi doluyor: {flow}{who}", { flow, who }), to: "onaylar" };
+      return {
+        title: n.data.manual
+          ? t("Talep eden hatırlatıyor: {flow}{who}", { flow, who })
+          : t("Hatırlatma, süresi doluyor: {flow}{who}", { flow, who }),
+        to: "onaylar",
+      };
+    case "request_message": {
+      // The requester reads it on their own request, an approver in the inbox.
+      const page = n.data.own ? "talepler" : "onaylar";
+      return {
+        title: t("Talepte yeni mesaj: {flow}{who}", { flow, who: n.data.own ? "" : who }),
+        to: n.data.run_id ? recordLink(page, n.data.run_id) : page,
+      };
+    }
     case "approval_escalated":
       return {
         title: t("Süresi doldu, üst onaylayıcıya geçti: {flow}{who}", { flow, who }),

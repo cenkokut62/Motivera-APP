@@ -5593,4 +5593,33 @@ export default {
   "Uygundur.": "Fine with me.",
   "Tarih değişirse tekrar bakalım.": "Let us look again if the date changes.",
   "Belge eksik.": "A document is missing.",
+  "Talep eden hatırlatıyor: {flow}{who}": "Reminder from the requester: {flow}{who}",
+  "Talepte yeni mesaj: {flow}{who}": "New message on a request: {flow}{who}",
+  "Mesaj gönderilemedi. Tekrar deneyin.": "Could not send the message. Try again.",
+  "Henüz yazışma yok.": "No messages yet.",
+  "Yazışmayı talebi açan ve onaylayıcılar görür.":
+    "The requester and the approvers can read the conversation.",
+  "Yazışma ({n})": "Messages ({n})",
+  Yazışma: "Messages",
+  "Bölüm bütçesi, {month}": "Department budget, {month}",
+  "Kullanılan {used}, bu talep {this}, bütçe {total}.":
+    "Used {used}, this request {this}, budget {total}.",
+  "Bütçe aşılıyor.": "Over budget.",
+  "İzindeyken devredebilmek için kartınızda vekil tanımlı olmalı.":
+    "To hand over while away, your card needs a deputy.",
+  "Devir açıldı": "Hand-over on",
+  "Devir kapatıldı": "Hand-over off",
+  "Yeni onay ve görevler {name} kişisine gider. Bekleyenler sizde kalır.":
+    "New approvals and tasks go to {name}. Waiting ones stay with you.",
+  "İzindeyim, {name} kişisine devret": "I am away, hand over to {name}",
+  "İzindeyim, vekilime devret": "I am away, hand over to my deputy",
+  "Hatırlatma gönderilemedi": "Could not send the reminder",
+  "Hatırlatma gönderildi": "Reminder sent",
+  Taslaklar: "Drafts",
+  "Taslak silinemedi": "Could not delete the draft",
+  "Taslaklar 30 gün dokunulmazsa silinir. Dosya ve onay kutuları saklanmaz.":
+    "Drafts untouched for 30 days are deleted. Files and consent boxes are not kept.",
+  "İlk onay: {names}": "First approval: {names}",
+  "Bir tür seçin; şartlar ve onaylayan, göndermeden önce görünür.":
+    "Pick a type; the rules and the approver show before you send.",
 } satisfies Catalog;

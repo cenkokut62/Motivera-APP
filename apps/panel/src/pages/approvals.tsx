@@ -12,6 +12,7 @@ import {
   Page,
   Tabs,
   TabsList,
+  Switch,
   TabsTrigger,
   Textarea,
   cn,
@@ -19,6 +20,7 @@ import {
 } from "@motivera/ui";
 import { Check, Download, X } from "@motivera/ui/icons";
 import { useCallback, useEffect, useState } from "react";
+import { useAskedRecord } from "../lib/asked-record";
 import { useSignedUrls } from "../lib/chat";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -27,6 +29,7 @@ import { AdvanceDocuments } from "./advance-documents";
 import { type Task, TaskDialog } from "./flow-tasks";
 import { type IbanWaiting, IbanDetail } from "./iban-section";
 import { own } from "./payroll-section";
+import { Thread, useMessages } from "./request-thread";
 import {
   IBAN,
   PDF,
@@ -180,6 +183,22 @@ export function ApprovalsPage() {
     if (first) setPicked((p) => p ?? first);
   }, [first]);
   const item = shown.find((i) => i.key === picked);
+  // A notification about a message leads here with the request's id.
+  useAskedRecord(
+    loaded
+      ? (runId) => {
+          const asked = (approvals ?? []).find((a) => a.run_id === runId);
+          if (asked) {
+            setBox("waiting");
+            setKind("all");
+            setQuery("");
+            setPicked(`a:${asked.id}`);
+            setOpen(true);
+          }
+          return true;
+        }
+      : undefined,
+  );
   const bulk = (approvals ?? []).filter((a) => marked.includes(a.id));
 
   useEffect(() => {
@@ -212,6 +231,7 @@ export function ApprovalsPage() {
   return (
     <Page
       title={t("Onay kutusu")}
+      actions={<Delegation />}
       description={t(
         "Kararınızı ya da yanıtınızı bekleyen işler. Liste kendiliğinden güncellenir.",
       )}
@@ -432,6 +452,9 @@ function ApprovalDetail({
   const name = approval.subject_name ?? t("Kişi belirtilmemiş");
   const steps = request ? pathSteps(request.events, detail?.approvals, detail?.upcoming) : [];
   const previous = decider?.previous ?? [];
+  const { messages, reload: reloadMessages } = useMessages(
+    detail?.can_message ? approval.run_id : undefined,
+  );
 
   return (
     <>
@@ -497,10 +520,15 @@ function ApprovalDetail({
             <TabsTrigger value="past">
               {t("Önceki talepler ({n})", { n: previous.length })}
             </TabsTrigger>
+            {detail?.can_message && (
+              <TabsTrigger value="talk">{t("Yazışma ({n})", { n: messages.length })}</TabsTrigger>
+            )}
           </TabsList>
         </Tabs>
       )}
-      {view === "request" ? (
+      {view === "talk" ? (
+        <Thread runId={approval.run_id} messages={messages} onSent={reloadMessages} />
+      ) : view === "request" ? (
         <div className="flex flex-col gap-5">
           <Facts detail={detail} input={approval.input} />
           <Rules rules={detail?.rules ?? []} />
@@ -522,6 +550,7 @@ function ApprovalDetail({
               </ul>
             </Section>
           )}
+          {detail?.budget && <Budget budget={detail.budget} />}
           <AdvanceDocuments id={approval.id} />
         </div>
       ) : previous.length === 0 ? (
@@ -561,6 +590,84 @@ function ApprovalDetail({
         </>
       )}
     </>
+  );
+}
+
+const lira = new Intl.NumberFormat(dateTime.resolvedOptions().locale, {
+  style: "currency",
+  currency: "TRY",
+});
+const month = new Intl.DateTimeFormat(dateTime.resolvedOptions().locale, {
+  month: "long",
+  year: "numeric",
+});
+
+function Budget({ budget }: { budget: NonNullable<RequestDetail["budget"]> }) {
+  const share = (n: number) => `${Math.min(100, (n / Math.max(budget.budget, 1)) * 100)}%`;
+  const over = budget.spent + budget.this > budget.budget;
+  return (
+    <Section title={t("Bölüm bütçesi, {month}", { month: month.format(new Date(budget.month)) })}>
+      <div aria-hidden className="flex h-2 overflow-hidden rounded-full bg-surface-muted">
+        <div className="shrink-0 bg-primary" style={{ width: share(budget.spent) }} />
+        <div
+          className={over ? "bg-warning" : "bg-primary/40"}
+          style={{ width: share(budget.this) }}
+        />
+      </div>
+      <p className="text-sm text-foreground-muted">
+        {t("Kullanılan {used}, bu talep {this}, bütçe {total}.", {
+          used: lira.format(budget.spent),
+          this: lira.format(budget.this),
+          total: lira.format(budget.budget),
+        })}
+        {over && <span className="text-warning"> {t("Bütçe aşılıyor.")}</span>}
+      </p>
+    </Section>
+  );
+}
+
+/** "I am away": new approvals and tasks go to the deputy on the card. */
+function Delegation() {
+  const panel = usePanel();
+  const [state, setState] = useState<{ deputy: string | null; on: boolean } | null>();
+  const load = useCallback(() => {
+    supabase
+      .rpc("my_delegation", { p_tenant_id: panel.tenantId })
+      .then(({ data }) => setState(data as unknown as typeof state));
+  }, [panel.tenantId]);
+  useEffect(load, [load]);
+  if (!state) return null;
+  if (!state.deputy && !state.on)
+    return (
+      <p className="text-sm text-foreground-muted">
+        {t("İzindeyken devredebilmek için kartınızda vekil tanımlı olmalı.")}
+      </p>
+    );
+
+  async function toggle(on: boolean) {
+    const { error } = await supabase.rpc("set_delegation", {
+      p_tenant_id: panel.tenantId,
+      p_on: on,
+    });
+    if (error) toast.error(t("Kaydedilemedi"));
+    else
+      toast.success(on ? t("Devir açıldı") : t("Devir kapatıldı"), {
+        description: on
+          ? t("Yeni onay ve görevler {name} kişisine gider. Bekleyenler sizde kalır.", {
+              name: state!.deputy ?? "",
+            })
+          : undefined,
+      });
+    load();
+  }
+
+  return (
+    <label className="flex items-center gap-2 text-sm">
+      <Switch checked={state.on} onCheckedChange={(on) => void toggle(on)} />
+      {state.deputy
+        ? t("İzindeyim, {name} kişisine devret", { name: state.deputy })
+        : t("İzindeyim, vekilime devret")}
+    </label>
   );
 }
 

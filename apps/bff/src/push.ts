@@ -68,6 +68,8 @@ interface TextData {
   decision?: string;
   /** flow_message: false when it is about somebody else's request. */
   own?: boolean;
+  /** approval_reminder: asked for by the requester, not by the deadline. */
+  manual?: boolean;
 }
 
 /** Lock-screen text per notification kind: the firm's flow name at most, never a person or a form value. */
@@ -75,7 +77,12 @@ type S = (text: ServerText) => string;
 
 const TEXT: Record<string, (flow: string, d: TextData, s: S) => [string, string]> = {
   approval_requested: (f, _d, s) => [s("Onayınız bekleniyor"), f],
-  approval_reminder: (f, _d, s) => [s("Onay süreniz dolmak üzere"), f],
+  approval_reminder: (f, d, s) => [
+    d.manual ? s("Onayınız hatırlatılıyor") : s("Onay süreniz dolmak üzere"),
+    f,
+  ],
+  // What was written is read in the app.
+  request_message: (f, _d, s) => [s("Bir talepte yeni mesaj var"), f],
   approval_escalated: (f, _d, s) => [
     s("Onay size devredildi"),
     `${f}: ${s("önceki onaylayıcı süresinde karar vermedi")}`,

@@ -5619,4 +5619,33 @@ export default {
   "Uygundur.": "Conforme.",
   "Tarih değişirse tekrar bakalım.": "Lo revisamos si cambia la fecha.",
   "Belge eksik.": "Falta un documento.",
+  "Talep eden hatırlatıyor: {flow}{who}": "Recordatorio del solicitante: {flow}{who}",
+  "Talepte yeni mesaj: {flow}{who}": "Nuevo mensaje en la solicitud: {flow}{who}",
+  "Mesaj gönderilemedi. Tekrar deneyin.": "No se envió el mensaje. Inténtelo de nuevo.",
+  "Henüz yazışma yok.": "Aún no hay mensajes.",
+  "Yazışmayı talebi açan ve onaylayıcılar görür.":
+    "La conversación la ven el solicitante y los aprobadores.",
+  "Yazışma ({n})": "Mensajes ({n})",
+  Yazışma: "Mensajes",
+  "Bölüm bütçesi, {month}": "Presupuesto del departamento, {month}",
+  "Kullanılan {used}, bu talep {this}, bütçe {total}.":
+    "Usado {used}, esta solicitud {this}, presupuesto {total}.",
+  "Bütçe aşılıyor.": "Supera el presupuesto.",
+  "İzindeyken devredebilmek için kartınızda vekil tanımlı olmalı.":
+    "Para delegar, su ficha necesita un suplente.",
+  "Devir açıldı": "Delegación activada",
+  "Devir kapatıldı": "Delegación desactivada",
+  "Yeni onay ve görevler {name} kişisine gider. Bekleyenler sizde kalır.":
+    "Las nuevas aprobaciones y tareas van a {name}. Las pendientes siguen con usted.",
+  "İzindeyim, {name} kişisine devret": "Estoy fuera, delegar en {name}",
+  "İzindeyim, vekilime devret": "Estoy fuera, delegar en mi suplente",
+  "Hatırlatma gönderilemedi": "No se envió el recordatorio",
+  "Hatırlatma gönderildi": "Recordatorio enviado",
+  Taslaklar: "Borradores",
+  "Taslak silinemedi": "No se eliminó el borrador",
+  "Taslaklar 30 gün dokunulmazsa silinir. Dosya ve onay kutuları saklanmaz.":
+    "Los borradores se eliminan tras 30 días sin cambios. No se guardan archivos ni casillas de consentimiento.",
+  "İlk onay: {names}": "Primera aprobación: {names}",
+  "Bir tür seçin; şartlar ve onaylayan, göndermeden önce görünür.":
+    "Elija un tipo; las reglas y el aprobador se ven antes de enviar.",
 } satisfies Catalog;
