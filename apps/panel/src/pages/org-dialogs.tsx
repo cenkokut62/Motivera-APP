@@ -423,7 +423,7 @@ export function PositionDialog({
   );
 }
 
-const COMMON_DEPARTMENTS = [
+export const COMMON_DEPARTMENTS = [
   "Yönetim", // i18n-stored
   "İnsan Kaynakları", // i18n-stored
   "Muhasebe ve Finans", // i18n-stored

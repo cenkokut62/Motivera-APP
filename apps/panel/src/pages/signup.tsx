@@ -14,7 +14,7 @@ const STEPS = [
   t(
     "Doğruladıktan sonra firmanızın paneli açılıyor. Sonraki girişlerde panel.motivera.app adresi yeterli.",
   ),
-  t("Kurulum sihirbazı logo, departman ve rolleri birlikte tanımlamanıza yardım ediyor."),
+  t("Kurulum sihirbazı logo, departman ve ilk akışı birlikte tanımlamanıza yardım ediyor."),
 ];
 
 /** /kayit — opens a trial tenant (doc §14.1). */

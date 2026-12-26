@@ -253,6 +253,7 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Paylaşım görseli (og:image) eklenmedi.
 
 ## Sonraki modüller (karar dokümanı §20)
+- Paneldeki beyaz zeminli kart düzeni değişecek (kullanıcı isteği 2026-12-26); kurulum sihirbazından sonra ele alınır. Sihirbazda beyaz kart kullanılmaz.
 - Panelde her sayfaya "Nasıl çalışır?" görselli yardım alanı (driver.js turu şu an yalnızca menü, arama ve hesap adımlarını gösterir). Acelesi yok (2026-12-26).
 - Zimmet tamamlandı: kalem, zimmet, teslim onayı, iade, kart sekmesi, ayrılan uyarısı, toplu ekleme (Excel, CSV ya da yapıştırma; önizlemede hatalı satırlar ayrılır, kalanlar tek istekte hep ya da hiç), kategori önerisi, QR etiket sayfası (A4 ya da etiket yazıcısı ölçüsünde), teslim tutanağı (yazdırma penceresinden PDF kaydedilir) ve onaylanan tutanağı Belgeler'e kaydetme. Kalanlar: QR yalnızca zimmet numarasını taşır (mobilde okutup kalemi açma yok), etiket basılacak kalemler seçilemiyor (hepsi basılır).
 - Evrak kütüphanesi ilk parça yapıldı. Bölüm, lokasyon ve kişi hedefleme yapıldı (canlıda; oturumlu panelde denenmedi). Firma verisi kopyasında evrakın kimlere gösterildiği yok. Kalanlar: arşivdeki dosyaların silinmesi (saklama süresi KVKK kararı), virüs taraması ve kota (kişi belgeleriyle ortak), DOCX desteği, sürüm karşılaştırma. Panelde evrak yazma editörü eklendi (2026-12-24); oturumlu panelde yayınlama ve metinden yeni sürüm denenmedi, editörde taslak saklama yok.
@@ -284,3 +285,11 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Personel kartında hâlâ Türkçe: SGK çıkış kodu adları, banka adları, sunucudan gelen kayıt hata mesajları. Çeviri testi yalnızca Türkçe harfsiz metinleri kaçırabiliyor; yeni parti çevrilince Almanca ekranda gezilir.
 - Panel çevirileri (EN/DE/FR/ES) ana dili kontrolünden geçmedi.
 - Yardım merkezi: yazılardaki sayfa ve düğme adları panel koduyla karşılaştırıldı, adımlar tek tek tıklanarak denenmedi; çevirilerin ana dili kontrolü yapılmadı.
+
+## Kurulum sihirbazı (2026-12-26)
+- Gerçek veriyle tarayıcıda denenmedi (yalnızca sahte Supabase ile uçtan uca test). Yayından sonra test firmasında bir kez baştan sona yürünecek: logo, departman, takvim, aydınlatma yayını, akış yayını.
+- Sihirbazdan SMS gönderimi hiç denenmedi; gerçek gönderim onay ister.
+- Excel aktarımı ve "Tek tek ekle" dönüşü sihirbaz içinden denenmedi.
+- Doküman §14.2'deki rol ve firma adresi (slug) adımları sihirbazda yok; Roller ve Firma ekranlarından yapılır.
+- Yıllık izin, avans, masraf gibi akışlar sihirbazdan yayınlanamaz: önce yönetmelik yayınlanmalı.
+- Koyu tema, az hareket ayarı ve dokunmatik cihaz sihirbazda gözle denenmedi.

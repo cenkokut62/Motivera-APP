@@ -83,6 +83,10 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <TenantHome /> },
       {
+        path: "kurulum",
+        lazy: async () => ({ Component: (await import("./pages/setup-wizard")).SetupWizardPage }),
+      },
+      {
         path: "roller",
         lazy: async () => ({ Component: (await import("./pages/roles")).RolesPage }),
       },

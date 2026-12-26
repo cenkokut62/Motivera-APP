@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@animate-ui/react": "^2.5.1",
     "@motivera/shared": "workspace:*",
     "@motivera/ui": "workspace:*",
     "@supabase/supabase-js": "^2.120.0",
@@ -27,6 +28,7 @@
     "driver.js": "^1.14.0",
     "fflate": "^0.8.4",
     "lucide-react": "^1.91.0",
+    "motion": "^15.0.2",
     "pdfmake": "^0.3.16",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",

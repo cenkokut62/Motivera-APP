@@ -53,7 +53,7 @@ import {
   Zap,
 } from "@motivera/ui/icons";
 import { type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Link, Outlet, useLocation, useNavigate, useParams } from "react-router";
+import { Link, Outlet, useLocation, useNavigate, useParams, Navigate } from "react-router";
 import { SupportContext, useSupport } from "@motivera/ui/support";
 import emblem from "../../../../brand/motivera-emblem.svg";
 import { ChatProvider, useChat } from "../lib/chat";
@@ -72,6 +72,7 @@ import { Overview } from "./overview";
 import { PanelSearch } from "./panel-search";
 import { SupportBar, SupportEnded } from "./support-session";
 import { SetupPanel, useSetup } from "./setup-checklist";
+import { dismissedKey, isFresh } from "./setup-wizard-steps";
 import { SystemNewsButton, SystemNewsStrip, useSystemNews } from "./system-news";
 import { trialDaysLeft } from "./sales-hero";
 import { TrialNotice } from "./trial-notice";
@@ -467,6 +468,17 @@ export function PanelFrame({
   const daysLeft = trialDaysLeft(panel);
   const news = useSystemNews(panel, !supportMode);
 
+  // A firm where nothing is set up yet meets the wizard once, on the home page.
+  if (
+    panel.isOwner &&
+    setup &&
+    !setup.hidden &&
+    pageOf(location.pathname).page === "genel-bakis" &&
+    isFresh(setup.steps) &&
+    !localStorage.getItem(dismissedKey(panel.tenantId))
+  )
+    return <Navigate to={`/${panel.slug}/kurulum`} replace />;
+
   return (
     <TooltipProvider>
       <PanelPhotos tenantId={panel.tenantId} revision={panel.revision}>
@@ -683,6 +695,14 @@ export function PanelLayout() {
           </PanelFrame>
         </div>
         <SupportBar mode={supportMode} panel={panel} onEnd={end} />
+      </PanelContext.Provider>
+    );
+
+  // The first-run wizard has the whole screen; it sends everyone but the owner away itself.
+  if (pageOf(pathname).page === "kurulum")
+    return (
+      <PanelContext.Provider value={panel}>
+        <Outlet />
       </PanelContext.Provider>
     );
 
