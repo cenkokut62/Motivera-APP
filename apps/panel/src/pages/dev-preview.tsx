@@ -1130,9 +1130,48 @@ const OWN_HOME = {
   charts: { announcements: SAMPLE_HOME.charts.announcements },
 };
 
+/** ?rol=bos: a firm on its first day. */
+const EMPTY_HOME = {
+  data: {
+    me: { approvals: 0, tasks: 0, tasks_overdue: 0, documents: 0, assets: 0 },
+    firm: {
+      people: [],
+      headcount: 1,
+      joined: 1,
+      requests_waiting: 0,
+      checklists_open: 0,
+      checklists_overdue: 0,
+      checklist_tasks: 0,
+      assets_out: 0,
+      documents_required: 0,
+      documents_expiring: 0,
+      probation_ending: 0,
+    },
+  },
+  charts: {
+    headcount: months(Array<number>(12).fill(1)).map((x) => ({ month: x.month, total: x.v })),
+    departments: [],
+    departments_total: 1,
+    away_days: SAMPLE_HOME.charts.away_days.map((d) => ({ ...d, count: 0 })),
+    announcements: [],
+  },
+};
+
+/** ?rol=yonetici: somebody who sees the people of one department and nothing else firm-wide. */
+const SCOPED_HOME = {
+  data: { me: SAMPLE_HOME.data.me, firm: { people: SAMPLE_HOME.data.firm.people } },
+  charts: {
+    departments: [{ name: "Satış", count: 14 }],
+    departments_total: 14,
+    away_days: SAMPLE_HOME.charts.away_days,
+    announcements: SAMPLE_HOME.charts.announcements.map(({ id, title, at }) => ({ id, title, at })),
+  },
+};
+
 export function PreviewHome() {
-  const own = new URLSearchParams(location.search).get("rol") === "calisan";
-  return <Overview initial={own ? OWN_HOME : SAMPLE_HOME} />;
+  const role = new URLSearchParams(location.search).get("rol");
+  const views = { calisan: OWN_HOME, bos: EMPTY_HOME, yonetici: SCOPED_HOME };
+  return <Overview initial={views[role as keyof typeof views] ?? SAMPLE_HOME} />;
 }
 
 const SAMPLE_FLOW: FlowDef = {

@@ -1,5 +1,5 @@
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from "@motivera/ui";
-import { CHART_COLORS, DayBars, Donut, Ring, TimeChart } from "@motivera/ui/charts";
+import { CHART_COLORS, Donut, Ring, TimeChart } from "@motivera/ui/charts";
 import { dateLocale, t } from "@motivera/ui/i18n";
 import { CalendarDays, ChartColumn, Megaphone, SquareKanban, UsersRound } from "@motivera/ui/icons";
 import { useState } from "react";
@@ -174,8 +174,7 @@ export function Departments({ charts, slug }: { charts: Charts; slug: string }) 
 }
 
 export function AwayDays({ days, slug }: { days: NonNullable<Charts["away_days"]>; slug: string }) {
-  const navigate = useNavigate();
-  const to = (date: string) => `/${slug}/izin-takvimi?gun=${date}`;
+  const max = Math.max(1, ...days.map((d) => d.count));
   return (
     <Part
       title={t("14 günlük izin")}
@@ -183,22 +182,25 @@ export function AwayDays({ days, slug }: { days: NonNullable<Charts["away_days"]
       to={`/${slug}/izin-takvimi`}
       link={t("İzin takvimi")}
     >
-      <DayBars
-        label={t("Kişi")}
-        days={days.map((d) => ({ x: day.format(at(d.date)), count: d.count }))}
-        onSelect={(i) => void navigate(to(days[i]!.date))}
-      />
-      <ul className="-mt-4 grid grid-cols-[repeat(14,minmax(0,1fr))]">
+      {/* Every day keeps its track, so a quiet fortnight still reads as fourteen days. */}
+      <ul className="grid grid-cols-[repeat(14,minmax(0,1fr))]">
         {days.map((d) => (
           <li key={d.date}>
             <Link
-              to={to(d.date)}
+              to={`/${slug}/izin-takvimi?gun=${d.date}`}
               aria-label={t("{date}: {count} kişi izinde", {
                 date: day.format(at(d.date)),
                 count: d.count,
               })}
-              className="flex flex-col items-center rounded-control py-1 text-xs text-foreground-muted hover:bg-surface-muted hover:text-foreground"
+              className="group flex flex-col items-center gap-1.5 rounded-control py-1 text-xs text-foreground-muted hover:text-foreground"
             >
+              <span className="h-4 tabular-nums">{d.count || ""}</span>
+              <span className="flex h-36 w-full max-w-8 items-end overflow-hidden rounded-md bg-surface-muted">
+                <span
+                  className="w-full rounded-md bg-chart-1 transition-opacity group-hover:opacity-80"
+                  style={{ height: `${(d.count / max) * 100}%` }}
+                />
+              </span>
               <span className="tabular-nums">{dayNumber.format(at(d.date))}</span>
               <span>{weekday.format(at(d.date))}</span>
             </Link>
@@ -266,7 +268,10 @@ export function News({
       ) : (
         <ul className="grid gap-y-6 md:grid-cols-2 md:gap-x-8 xl:grid-cols-4">
           {items.map((n) => (
-            <li key={n.id} className="min-w-0 md:border-l md:border-border md:pl-6">
+            <li
+              key={n.id}
+              className="min-w-0 border-border md:even:border-l md:even:pl-6 xl:[&:nth-child(3)]:border-l xl:[&:nth-child(3)]:pl-6"
+            >
               <Button asChild variant="ghost" className="h-auto w-full justify-start p-0">
                 <Link to={recordLink(`/${slug}/duyurular`, n.id)}>
                   <span className="flex w-full min-w-0 flex-col items-start gap-2 text-left">

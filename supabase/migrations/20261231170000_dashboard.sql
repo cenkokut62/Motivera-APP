@@ -1,6 +1,7 @@
 -- Data of the redesigned start page. Both functions only gain keys; what they returned before is unchanged.
 -- * overview(): people with ids for the avatar groups, and the totals behind the completion rings.
 -- * overview_charts(): monthly requests, joiners and leavers, people away per day, announcement read counts.
+-- * asset_leavers(): new, the assets still with people who left.
 
 create or replace function private.overview(p_tenant_id uuid)
 returns jsonb
@@ -261,3 +262,23 @@ begin
   return v;
 end
 $$;
+
+-- Which open handovers are with somebody who has left. assets.manage alone cannot read those employee cards,
+-- so the zimmet page cannot work it out itself; same predicate as overview().firm.assets_with_leavers.
+create function private.asset_leavers(p_tenant_id uuid)
+returns setof uuid language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not private.has_permission(p_tenant_id, 'assets.manage') then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  return query
+  select s.asset_id from public.asset_assignments s
+  join public.employees e on e.id = s.employee_id
+  where s.tenant_id = p_tenant_id and s.returned_at is null and e.status = 'left';
+end
+$$;
+create function public.asset_leavers(p_tenant_id uuid)
+returns setof uuid language sql stable security invoker set search_path = ''
+as $$ select private.asset_leavers(p_tenant_id) $$;
+revoke all on function private.asset_leavers(uuid), public.asset_leavers(uuid) from public, anon;
+grant execute on function private.asset_leavers(uuid), public.asset_leavers(uuid) to authenticated;

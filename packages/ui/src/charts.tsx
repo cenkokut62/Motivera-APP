@@ -266,37 +266,3 @@ export function Ring({ value, color }: { value: number; color: string }) {
     </ChartContainer>
   );
 }
-
-/** One bar per day; the caller puts a link for each day underneath, in the same order. */
-export function DayBars({
-  days,
-  label,
-  onSelect,
-}: {
-  days: { x: string; count: number }[];
-  label: string;
-  onSelect: (index: number) => void;
-}) {
-  return (
-    <ChartContainer
-      config={{ count: { label, color: "var(--chart-1)" } }}
-      className="aspect-auto h-44 w-full"
-      aria-hidden
-    >
-      <BarChart accessibilityLayer={false} data={days} margin={{ top: 8, left: 0, right: 0 }}>
-        <XAxis dataKey="x" hide />
-        <ChartTooltip content={<ChartTooltipContent />} />
-        <Bar
-          dataKey="count"
-          fill="var(--color-count)"
-          radius={6}
-          maxBarSize={34}
-          background={{ fill: "var(--surface-muted)", radius: 6 }}
-          cursor="pointer"
-          onClick={(_, i) => onSelect(i)}
-          isAnimationActive={false}
-        />
-      </BarChart>
-    </ChartContainer>
-  );
-}

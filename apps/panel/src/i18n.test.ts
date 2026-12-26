@@ -190,6 +190,7 @@ const DONE = [
     "notification-bell",
     "overview",
     "overview-parts",
+    "overview-charts",
     "narrowed",
     "panel-search",
     "profile",

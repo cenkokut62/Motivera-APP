@@ -170,7 +170,7 @@ function Content({ data, charts, slug }: { data: Data; charts?: Charts; slug: st
       done: f.documents_required - (f.documents_unconfirmed ?? 0),
       total: f.documents_required,
       note: t("{count} evrak onayı eksik", { count: f.documents_unconfirmed ?? 0 }),
-      to: to("evrak"),
+      to: to("evrak?goster=onaysiz"),
     });
 
   // Any firm-wide number means the person looks after something.
@@ -265,7 +265,7 @@ function Numbers({ data, charts, slug }: { data: Data; charts?: Charts; slug: st
   const shown = figures.filter((x) => x.value !== undefined);
   if (!shown.length) return null;
   return (
-    <ul className="grid grid-cols-2 gap-y-8 border-t border-border pt-7 lg:grid-cols-4 lg:divide-x lg:divide-border">
+    <ul className="grid grid-cols-2 gap-y-8 border-t border-border pt-7 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none lg:divide-x lg:divide-border">
       {shown.map((n) => {
         const Icon = MODULE_ICONS[n.page];
         return (
@@ -313,40 +313,46 @@ function Today({ people, slug }: { people: NonNullable<Data["firm"]["people"]>; 
       to={`/${slug}/izin-takvimi?gun=${iso()}`}
       link={t("İzin takvimi")}
     >
-      <ul className="flex flex-col divide-y divide-border">
-        {groups.map((g) => {
-          const list = people.filter((p) => p.kind === g.kind);
-          const rest = list.slice(SHOWN);
-          return (
-            <li key={g.kind} className="flex flex-col gap-3 py-5 first:pt-0 last:pb-0">
-              <p className="flex items-center gap-2 text-sm">
-                <g.icon aria-hidden className="size-4 text-foreground-muted" />
-                <span className="font-medium">{g.title}</span>
-                <span className="ml-auto text-xs text-foreground-muted">{g.when}</span>
-              </p>
-              {list.length === 0 ? (
-                <p className="flex h-11 items-center text-sm text-foreground-muted">
-                  {t("Kimse yok")}
+      {/* Alone on its row (no charts to sit beside) the three groups stand next to each other. */}
+      <div className="@container">
+        <ul className="flex flex-col divide-y divide-border @2xl:grid @2xl:grid-cols-3 @2xl:divide-x @2xl:divide-y-0">
+          {groups.map((g) => {
+            const list = people.filter((p) => p.kind === g.kind);
+            const rest = list.slice(SHOWN);
+            return (
+              <li
+                key={g.kind}
+                className="flex flex-col gap-3 py-5 first:pt-0 last:pb-0 @2xl:px-8 @2xl:py-0 @2xl:first:pl-0 @2xl:last:pr-0"
+              >
+                <p className="flex items-center gap-2 text-sm">
+                  <g.icon aria-hidden className="size-4 text-foreground-muted" />
+                  <span className="font-medium">{g.title}</span>
+                  <span className="ml-auto text-xs text-foreground-muted">{g.when}</span>
                 </p>
-              ) : (
-                <div className="flex items-center gap-3">
-                  <AvatarGroup side="top" sideOffset={6} className="flex [&>*+*]:-ml-2">
-                    {list.slice(0, SHOWN).map((p) => (
-                      <Face key={p.id} person={p} slug={slug} />
-                    ))}
-                  </AvatarGroup>
-                  <span
-                    className="ml-auto text-sm text-foreground-muted tabular-nums"
-                    title={rest.map((p) => p.name).join(", ") || undefined}
-                  >
-                    {t("{count} kişi", { count: list.length })}
-                  </span>
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+                {list.length === 0 ? (
+                  <p className="flex h-11 items-center text-sm text-foreground-muted">
+                    {t("Kimse yok")}
+                  </p>
+                ) : (
+                  <div className="flex items-center gap-3">
+                    <AvatarGroup side="top" sideOffset={6} className="flex [&>*+*]:-ml-2">
+                      {list.slice(0, SHOWN).map((p) => (
+                        <Face key={p.id} person={p} slug={slug} />
+                      ))}
+                    </AvatarGroup>
+                    <span
+                      className="ml-auto text-sm text-foreground-muted tabular-nums"
+                      title={rest.map((p) => p.name).join(", ") || undefined}
+                    >
+                      {t("{count} kişi", { count: list.length })}
+                    </span>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </Part>
   );
 }
@@ -483,7 +489,7 @@ function Attention({ firm: f, slug }: { firm: Data["firm"]; slug: string }) {
       icon: MODULE_ICONS.evrak,
       text: t("Eksik evrak onayı"),
       count: f.documents_unconfirmed,
-      to: "evrak",
+      to: "evrak?goster=onaysiz",
     },
     {
       icon: MODULE_ICONS.personel,

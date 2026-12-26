@@ -128,10 +128,14 @@ export function LibraryPage() {
   const [history, setHistory] = useState<Doc | null>(null);
   const [archiving, setArchiving] = useState<Doc | null>(null);
   // From the start page: ?goster=suresi, the active documents that run out within 30 days or already have.
-  const expiring = useSearchParams()[0].get("goster") === "suresi";
-  const shownDocs = expiring
-    ? docs?.filter((d) => d.status === "active" && (daysLeft(d.valid_until) ?? 31) <= 30)
-    : docs;
+  // ?goster=onaysiz: active documents somebody has still not acknowledged.
+  const view = useSearchParams()[0].get("goster");
+  const shownDocs =
+    view === "suresi"
+      ? docs?.filter((d) => d.status === "active" && (daysLeft(d.valid_until) ?? 31) <= 30)
+      : view === "onaysiz"
+        ? docs?.filter((d) => d.status === "active" && d.requires_ack && d.acked < d.people)
+        : docs;
 
   const load = useCallback(() => {
     supabase.rpc("my_documents", { p_tenant_id: panel.tenantId }).then(({ data }) => {
@@ -374,7 +378,7 @@ export function LibraryPage() {
         </Block>
       )}
 
-      {manage && expiring && shownDocs && <Narrowed count={shownDocs.length} />}
+      {manage && view && shownDocs && <Narrowed count={shownDocs.length} />}
       {manage && (
         <DataTable
           caption={t("Evrak yönetimi")}

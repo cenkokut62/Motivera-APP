@@ -31,6 +31,7 @@ import {
 } from "./employee-form";
 import { type ListField, listFields, listSelect } from "./employee-list-fields";
 import { Narrowed } from "./narrowed";
+import { daysLeft } from "./documents";
 import { supabase } from "../lib/supabase";
 import { ACCOUNT_ERRORS, accountPost } from "./account-notice";
 import { type OrgData, loadOrg } from "./organization";
@@ -229,9 +230,8 @@ const SEARCH = {
 };
 
 function endsWithin(date: string | null | undefined, days: number) {
-  if (!date) return false;
-  const left = (Date.parse(date) - Date.parse(new Date().toISOString().slice(0, 10))) / 864e5;
-  return left >= 0 && left <= days;
+  const left = daysLeft(date ?? null);
+  return left !== null && left >= 0 && left <= days;
 }
 
 /** The list itself; the dev preview renders it with sample data. */

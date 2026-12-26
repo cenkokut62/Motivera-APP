@@ -94,19 +94,16 @@ export function AssetsPage() {
   const view = useSearchParams()[0].get("goster");
   const [leavers, setLeavers] = useState<Set<string>>();
   useEffect(() => {
-    if (view !== "ayrilanda") return;
+    if (view !== "ayrilanda" || !manage) return;
     void supabase
-      .from("employees")
-      .select("id")
-      .eq("tenant_id", panel.tenantId)
-      .eq("status", "left")
-      .then(({ data }) => setLeavers(new Set((data ?? []).map((e) => e.id as string))));
-  }, [panel.tenantId, view]);
+      .rpc("asset_leavers", { p_tenant_id: panel.tenantId })
+      .then(({ data }) => setLeavers(new Set((data as string[] | null) ?? [])));
+  }, [panel.tenantId, view, manage]);
   const shown =
     view === "onaysiz"
       ? items.filter((a) => a.status === "assigned" && !a.confirmed_at)
       : view === "ayrilanda"
-        ? items.filter((a) => a.holder_id && leavers?.has(a.holder_id))
+        ? items.filter((a) => leavers?.has(a.id))
         : items;
 
   const load = useCallback(() => {

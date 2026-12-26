@@ -325,34 +325,65 @@ test("the wizard imports staff, publishes the privacy notice and the first flow"
 });
 
 test("the start page's numbers open the list they count", async ({ page }) => {
+  const doc = (id: string, title: string, validUntil: string | null) => ({
+    id,
+    title,
+    category: null,
+    version: 1,
+    audience: "all",
+    target_ids: [],
+    requires_ack: false,
+    valid_until: validUntil,
+    status: "active",
+    acked: 0,
+    people: 0,
+    source_path: null,
+  });
   await mockBackend(page, {
     rpc: {
       overview: {
         me: { approvals: 2, tasks: 0, tasks_overdue: 0, documents: 0, assets: 0 },
-        firm: { documents_expiring: 1, assets_out: 3, assets_unconfirmed: 1 },
+        firm: { documents_expiring: 1, assets_with_leavers: 1 },
       },
       overview_charts: {
         departments: [{ name: "Satış", count: 4 }],
         departments_total: 4,
         away_days: [{ date: "2027-01-05", count: 1 }],
       },
+      list_documents: [
+        doc("d1", "Süresi dolmuş talimat", "2020-01-01"),
+        doc("d2", "Süresiz yönetmelik", null),
+      ],
+      my_documents: [],
+      list_assets: [
+        { id: "a1", tag: "PC-1", name: "Ayrılandaki bilgisayar", status: "assigned" },
+        { id: "a2", tag: "PC-2", name: "Depodaki bilgisayar", status: "in_stock" },
+      ],
+      my_assets: [],
+      asset_leavers: ["a1"],
       my_permissions: ["panel.access", "employees.view", "assets.manage", "documents.manage"],
       my_features: ["flows", "leave", "assets", "documents"],
     },
   });
   await signIn(page);
 
-  // Departments: the list arrives narrowed to the clicked one.
   await page.getByRole("link", { name: "Satış" }).click();
   await expect(page).toHaveURL(/personel\?durum=calisan&departman=Sat/);
 
   await page.goto("/ornek-tekstil");
   await page.getByRole("link", { name: "Süresi 30 gün içinde dolan evrak" }).click();
-  await expect(page.getByText("Süzülmüş görünüm: 0 kayıt.")).toBeVisible();
+  await expect(page.getByText("Süzülmüş görünüm: 1 kayıt.")).toBeVisible();
+  await expect(page.getByText("Süresi dolmuş talimat")).toBeVisible();
+  await expect(page.getByText("Süresiz yönetmelik")).toHaveCount(0);
   await page.getByRole("link", { name: "Tümünü göster" }).click();
-  await expect(page.getByText("Süzülmüş görünüm")).toHaveCount(0);
+  await expect(page.getByText("Süresiz yönetmelik")).toBeVisible();
 
   await page.goto("/ornek-tekstil");
-  await page.getByRole("link", { name: /5 Oca 2027|5 Oca/ }).click();
+  await page.getByRole("link", { name: "Ayrılan kişilerde zimmet" }).click();
+  await expect(page.getByText("Ayrılandaki bilgisayar")).toBeVisible();
+  await expect(page.getByText("Depodaki bilgisayar")).toHaveCount(0);
+
+  await page.goto("/ornek-tekstil");
+  await page.getByRole("link", { name: /kişi izinde/ }).click();
   await expect(page).toHaveURL(/izin-takvimi\?gun=2027-01-05/);
 });

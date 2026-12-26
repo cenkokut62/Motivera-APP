@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(13);
+select plan(16);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000071a0', 'db-owner-a@example.invalid'),
@@ -80,6 +80,22 @@ select is((public.overview_charts(pg_temp.tid('db-test-a')) #>> '{moves,11,joine
 select is((public.overview_charts(pg_temp.tid('db-test-a')) ->> 'departments_total')::int, 1, 'also in the total');
 select pg_temp.as_user('b0');
 select throws_ok($$select public.overview(pg_temp.tid('db-test-a'))$$, '42501', null, 'another firm sees nothing');
+reset role;
+
+insert into public.assets (id, tenant_id, tag, name, status)
+  values ('60000000-0000-4000-a000-0000000071a1', pg_temp.tid('db-test-a'), 'PC-1', 'Dizüstü', 'assigned');
+insert into public.asset_assignments (tenant_id, asset_id, employee_id)
+  select pg_temp.tid('db-test-a'), '60000000-0000-4000-a000-0000000071a1', id from public.employees
+  where tenant_id = pg_temp.tid('db-test-a') and employee_no = 'PR';
+update public.employees set status = 'left', leave_reason = '03', leave_date = hire_date
+  where tenant_id = pg_temp.tid('db-test-a') and employee_no = 'PR';
+set local role authenticated;
+select pg_temp.as_user('a0');
+select is((select count(*)::int from public.asset_leavers(pg_temp.tid('db-test-a'))), 1, 'the asset still with a leaver');
+select pg_temp.as_user('a1');
+select throws_ok($$select public.asset_leavers(pg_temp.tid('db-test-a'))$$, '42501', null, 'needs assets.manage');
+select pg_temp.as_user('b0');
+select throws_ok($$select public.asset_leavers(pg_temp.tid('db-test-a'))$$, '42501', null, 'not another firm''s');
 reset role;
 
 select * from finish();
