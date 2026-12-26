@@ -306,3 +306,7 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Adrese yalnızca arama, durum, departman, lokasyon ve panel süzgeçleri yazılıyor; diğer sütun süzgeçleri yazılmıyor.
 - `?ara=` aranan adı adres çubuğuna koyar; tam sayfa yüklemede sunucu erişim kaydına düşebilir. Sorun sayılırsa arama `#` kısmına taşınır.
 - Yeni liste görünümü ve seçilenlere gönderim canlıda denenmedi.
+
+## Akışlar listesi (2026-12-26)
+- Süren ve son 30 gün sayıları tarayıcıda sayılıyor; binlerce talebi olan firmada bir sorguya (RPC) taşınmalı.
+- Yeni görünüm canlı veride henüz gezilmedi.

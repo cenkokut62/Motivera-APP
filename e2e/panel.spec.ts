@@ -427,3 +427,52 @@ test("the notice goes only to the chosen person, and search shows their picture"
   await page.getByRole("combobox", { name: "Kişi, sayfa veya kayıt ara" }).fill("selin");
   await expect(page.getByRole("option", { name: /Selin Koç/ })).toBeVisible();
 });
+
+test("the flow list counts runs across versions and filters by its figures", async ({ page }) => {
+  const id = (n: string) => `00000000-0000-4000-a000-0000000000${n}`;
+  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
+  const version = (v: string, flow: string, status: string, n: number | null) => ({
+    id: v,
+    flow_id: flow,
+    status,
+    version: n,
+    trigger: null,
+  });
+  await mockBackend(page, {
+    rpc: { my_permissions: ["panel.access", "flows.view", "flows.manage"] },
+    tables: {
+      flows: [
+        { id: id("f1"), name: "Avans talebi", enabled: true },
+        { id: id("f2"), name: "Zimmet sayımı", enabled: true },
+      ],
+      flow_versions: [
+        version(id("a1"), id("f1"), "archived", 1),
+        version(id("a2"), id("f1"), "published", 2),
+        version(id("b1"), id("f2"), "draft", null),
+      ],
+      flow_runs: [
+        { flow_version_id: id("a1"), status: "waiting", started_at: daysAgo(90) },
+        { flow_version_id: id("a2"), status: "completed", started_at: daysAgo(2) },
+        { flow_version_id: id("a2"), status: "completed", started_at: daysAgo(3) },
+      ],
+    },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/akislar");
+  const row = page.getByRole("listitem").filter({ hasText: "Avans talebi" });
+  await expect(row).toContainText(/Süren\s*1/);
+  await expect(row).toContainText(/Son 30 gün\s*2/);
+
+  await page.getByRole("button", { name: /Taslağı olan/ }).click();
+  await expect(page).toHaveURL(/durum=taslak/);
+  await expect(row).toHaveCount(0);
+  await page.getByRole("button", { name: /Taslağı olan/ }).click();
+
+  await page.getByRole("button", { name: "Avans talebi akışını sil" }).click();
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await expect(page).toHaveURL(/akislar$/);
+  await page.keyboard.press("Escape");
+
+  await row.click({ position: { x: 400, y: 20 } });
+  await expect(page).toHaveURL(new RegExp(`akislar/${id("f1")}$`));
+});

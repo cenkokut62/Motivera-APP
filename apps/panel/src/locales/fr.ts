@@ -5485,4 +5485,10 @@ export default {
   "Excel'e aktar": "Exporter vers Excel",
   "Bildirim gönder ({count})": "Envoyer la notification ({count})",
   "Bu görünümde kimse yok": "Personne dans cette vue",
+  "Taslağı olan": "Avec brouillon",
+  "Süren talep": "Demandes en cours",
+  Kullan: "Utiliser",
+  "Akış adı ara": "Rechercher un flux",
+  Süren: "En cours",
+  "Son 30 gün": "30 jours",
 } satisfies Catalog;
