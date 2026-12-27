@@ -108,7 +108,7 @@ Hepsi isteğe bağlıdır; mevcut çağrıların davranışı değişmedi.
 
 ## Ekip içi sohbet (yalnızca `panel.access`, 2026-12-27)
 
-Yalnızca `panel.access` yetkisi olan kişiler; modül `my_features` içinde `chat`. Tablolara doğrudan erişim yok, her şey RPC. Mobil ekranı henüz istenmiyor (yukarıda).
+Yalnızca `panel.access` yetkisi olan kişiler; modül `my_features` içinde `chat`. Tablolara doğrudan erişim yok, her şey RPC. Mobilde de yalnızca yetkililere yapılacak; iki adımlı doğrulama isteyen firmada nasıl açılacağı karara bağlanınca başlanır.
 
 **Liste ve konuşma**
 
