@@ -1,46 +1,51 @@
 import { t } from "@motivera/ui/i18n";
-import { MODULE_LABELS, PERMISSIONS, type PermissionKey } from "@motivera/shared";
+import { PERMISSIONS, type PermissionKey, fold } from "@motivera/shared";
 import {
   Alert,
-  Badge,
+  AvatarStack,
   Button,
   ConfirmDialog,
-  DataTable,
   Dialog,
   DialogContent,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  EmptyState,
   Field,
   Input,
   Page,
-  Sheet,
-  Switch,
+  SearchSelect,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
   Textarea,
-  columnHelper,
-  facetFilter,
+  cn,
   toast,
 } from "@motivera/ui";
-import { Ellipsis, PencilLine, Plus, ShieldCheck, Trash2 } from "@motivera/ui/icons";
-import { useEffect, useMemo, useState } from "react";
-import { type PanelState, closedByPackage, mayGrant, usePanel } from "../lib/panel";
+import {
+  ChartColumn,
+  Copy,
+  LayoutDashboard,
+  PencilLine,
+  Plus,
+  ShieldCheck,
+  Trash2,
+  Users,
+} from "@motivera/ui/icons";
+import { useEffect, useState } from "react";
+import { type PanelState, mayGrant, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import {
+  Compare,
+  type Editor,
+  Holders,
+  MenuPreview,
+  Permissions,
+  type RoleHolder,
+  type RoleRow,
+} from "./roles-detail";
 
-export interface RoleRow {
-  id: string;
-  name: string;
-  description: string;
-  permissions: Set<PermissionKey>;
-  members: number;
-}
+export type { RoleHolder, RoleRow };
 
 const ALL_KEYS = Object.keys(PERMISSIONS) as PermissionKey[];
-const MODULES = Object.keys(MODULE_LABELS).map(
-  (module) => [module, ALL_KEYS.filter((k) => PERMISSIONS[k].module === module)] as const,
-);
-const MODULE_OPTIONS = MODULES.map(([m]) => ({ value: m, label: t(MODULE_LABELS[m] ?? m) }));
 
 const nameError = (name: string) =>
   name.trim().length === 0
@@ -49,14 +54,58 @@ const nameError = (name: string) =>
       ? t("En fazla 100 karakter")
       : null;
 
-async function loadRoles(tenantId: string): Promise<RoleRow[]> {
-  const [roleRes, grantRes, assignRes] = await Promise.all([
-    supabase.from("roles").select("id, name, description").eq("tenant_id", tenantId).order("name"),
-    supabase.from("role_permissions").select("role_id, permission_key").eq("tenant_id", tenantId),
-    supabase.from("role_assignments").select("role_id").eq("tenant_id", tenantId),
+const SCOPES: Record<string, string> = {
+  team_of_self: t("Sadece kendi ekibi"),
+  organization: t("Organizasyon"),
+  location: t("Lokasyon"),
+  department: t("Departman"),
+  team: t("Ekip"),
+};
+const UNIT_TABLES = ["organizations", "locations", "departments", "teams"] as const;
+
+async function loadRoles(panel: PanelState) {
+  const tenant = panel.tenantId;
+  const showMembers = panel.permissions.has("members.view");
+  const [roleRes, grantRes, assignRes, peopleRes, ...units] = await Promise.all([
+    supabase.from("roles").select("id, name, description").eq("tenant_id", tenant).order("name"),
+    supabase.from("role_permissions").select("role_id, permission_key").eq("tenant_id", tenant),
+    supabase
+      .from("role_assignments")
+      .select("role_id, user_id, scope_type, scope_id")
+      .eq("tenant_id", tenant),
+    // RLS keeps cards the viewer may not see; those holders stay nameless.
+    supabase
+      .from("employees")
+      .select("id, user_id, first_name, last_name, title")
+      .eq("tenant_id", tenant)
+      .not("user_id", "is", null),
+    ...UNIT_TABLES.map((table) => supabase.from(table).select("id, name").eq("tenant_id", tenant)),
   ]);
   if (roleRes.error || grantRes.error) throw roleRes.error ?? grantRes.error;
-  return (roleRes.data ?? []).map((r) => ({
+  const cards = new Map((peopleRes.data ?? []).map((e) => [e.user_id as string, e]));
+  const unitNames = new Map(
+    units.flatMap((u) => (u.data ?? []).map((x) => [x.id as string, x.name as string])),
+  );
+  const holders = new Map<string, RoleHolder>();
+  for (const a of assignRes.data ?? []) {
+    const card = cards.get(a.user_id);
+    const key = `${a.role_id} ${a.user_id}`;
+    // One row per person and role; further scopes of the same role are joined.
+    const scope = unitNames.get(a.scope_id) ?? SCOPES[a.scope_type] ?? t("Tüm firma");
+    const known = holders.get(key);
+    if (known) known.scope = `${known.scope}, ${scope}`;
+    else
+      holders.set(key, {
+        roleId: a.role_id,
+        userId: a.user_id,
+        employeeId: card?.id,
+        name: card ? `${card.first_name} ${card.last_name}` : t("Personel kartı görünmüyor"),
+        title: card?.title ?? "",
+        scope,
+      });
+  }
+  const people = showMembers ? [...holders.values()] : [];
+  const roles: RoleRow[] = (roleRes.data ?? []).map((r) => ({
     id: r.id,
     name: r.name,
     description: r.description ?? "",
@@ -65,22 +114,23 @@ async function loadRoles(tenantId: string): Promise<RoleRow[]> {
         .filter((g) => g.role_id === r.id)
         .map((g) => g.permission_key as PermissionKey),
     ),
-    members: (assignRes.data ?? []).filter((a) => a.role_id === r.id).length,
+    members: people.filter((p) => p.roleId === r.id).length,
   }));
+  return { roles, people };
 }
 
 /** /:slug/roller — the tenant's own roles and the permissions in each (doc §5). */
 export function RolesPage() {
   const panel = usePanel();
-  const [roles, setRoles] = useState<RoleRow[] | undefined>();
+  const [data, setData] = useState<{ roles: RoleRow[]; people: RoleHolder[] }>();
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    loadRoles(panel.tenantId).then(
-      (list) => {
+    loadRoles(panel).then(
+      (next) => {
         if (cancelled) return;
-        setRoles(list);
+        setData(next);
         setFailed(false);
       },
       () => !cancelled && setFailed(true),
@@ -91,161 +141,80 @@ export function RolesPage() {
     // revision grows on every access change in the tenant
   }, [panel.tenantId, panel.revision]);
 
-  return <RolesView panel={panel} roles={roles} failed={failed} />;
+  return <RolesView panel={panel} roles={data?.roles} people={data?.people} failed={failed} />;
 }
 
-/** The roles list itself; the dev preview page renders it with sample data. */
+type Form = { mode: "create" | "edit"; role?: RoleRow; copy?: RoleRow } | null;
+
+/** The screen itself; the dev preview page renders it with sample data. */
 export function RolesView({
   panel,
   roles,
+  people = [],
   failed,
 }: {
   panel: PanelState;
   roles: RoleRow[] | undefined;
+  people?: RoleHolder[];
   failed?: boolean;
 }) {
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [creating, setCreating] = useState(false);
+  const [openId, setOpenId] = useState<string>();
+  const [find, setFind] = useState("");
+  const [form, setForm] = useState<Form>(null);
   const [deleting, setDeleting] = useState<RoleRow | null>(null);
-  const showMembers = panel.permissions.has("members.view");
-  const canCreate = panel.permissions.has("roles.create");
-  // Holding a permission the viewer lacks blocks deleting the role and changing that permission.
-  const grantable = (r: RoleRow) => [...r.permissions].every((k) => mayGrant(panel, k));
-  const canDelete = (r: RoleRow) => panel.permissions.has("roles.delete") && grantable(r);
+  const [busy, setBusy] = useState(false);
+  const [alert, setAlert] = useState<string | null>(null);
+  const can = (k: PermissionKey) => panel.permissions.has(k);
+  const role = roles?.find((r) => r.id === openId) ?? roles?.[0];
+  const holdersOf = (r: RoleRow) => people.filter((p) => p.roleId === r.id);
+  // Holding a permission the viewer lacks blocks deleting the role.
+  const canDelete =
+    !!role && can("roles.delete") && [...role.permissions].every((k) => mayGrant(panel, k));
 
-  const columns = useMemo(() => {
-    const h = columnHelper<RoleRow>();
-    return [
-      h.accessor("name", {
-        header: t("Rol"),
-        enableHiding: false,
-        sortFn: "text",
-        cell: ({ row }) => {
-          const r = row.original;
-          return (
-            <button
-              type="button"
-              onClick={() => setOpenId(r.id)}
-              className="group flex min-w-64 items-center gap-3 rounded-[10px] text-left"
-            >
-              <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-accent-soft text-primary">
-                <ShieldCheck className="size-[1.125rem]" />
-              </span>
-              <span className="flex min-w-0 flex-col">
-                <span className="truncate font-medium text-foreground group-hover:text-primary">
-                  {r.name}
-                </span>
-                <span className="line-clamp-1 max-w-md text-[0.8125rem] text-foreground-muted">
-                  {r.description || t("Açıklama yok")}
-                </span>
-              </span>
-            </button>
-          );
-        },
-      }),
-      h.accessor(
-        (r) => MODULES.filter(([, keys]) => keys.some((k) => r.permissions.has(k))).map(([m]) => m),
-        {
-          id: "modules",
-          header: t("Kapsam"),
-          enableSorting: false,
-          filterFn: facetFilter,
-          cell: ({ getValue }) => {
-            const mods = getValue();
-            if (mods.length === 0)
-              return (
-                <span className="text-[0.8125rem] text-foreground-muted">{t("Yetki yok")}</span>
-              );
-            return (
-              <div className="flex max-w-72 flex-wrap gap-1.5">
-                {mods.slice(0, 3).map((m) => (
-                  <Badge key={m}>{t(MODULE_LABELS[m] ?? m)}</Badge>
-                ))}
-                {mods.length > 3 && <Badge>+{mods.length - 3}</Badge>}
-              </div>
-            );
-          },
-        },
-      ),
-      h.accessor((r) => r.permissions.size, {
-        id: "permissions",
-        header: t("Yetki"),
-        sortFn: "alphanumeric",
-        sortDescFirst: true,
-        cell: ({ getValue }) => {
-          const n = getValue();
-          return (
-            <div className="flex min-w-28 items-center gap-2.5">
-              <span className="h-1.5 w-16 overflow-hidden rounded-full bg-surface-muted">
-                <span
-                  className="block h-full rounded-full bg-primary"
-                  style={{ width: `${(n / ALL_KEYS.length) * 100}%` }}
-                />
-              </span>
-              <span className="text-[0.8125rem] text-foreground-muted tabular-nums">
-                {n}/{ALL_KEYS.length}
-              </span>
-            </div>
-          );
-        },
-      }),
-      ...(showMembers
-        ? [
-            h.accessor("members", {
-              header: t("Kişi"),
-              sortFn: "alphanumeric",
-              sortDescFirst: true,
-              cell: ({ getValue }) => (
-                <span className="text-[0.8125rem] text-foreground-muted tabular-nums">
-                  {t("{count} kişi", { count: getValue<number>() })}
-                </span>
-              ),
-            }),
-          ]
-        : []),
-      h.display({
-        id: "actions",
-        header: () => <span className="sr-only">{t("İşlemler")}</span>,
-        enableHiding: false,
-        cell: ({ row }) => {
-          const r = row.original;
-          return (
-            <div className="flex justify-end">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={t("{name} için işlemler", { name: r.name })}
-                  >
-                    <Ellipsis />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onSelect={() => setOpenId(r.id)}>
-                    <PencilLine />
-                    {panel.permissions.has("roles.edit") ? t("Düzenle") : t("Görüntüle")}
-                  </DropdownMenuItem>
-                  {canDelete(r) && (
-                    <>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem tone="danger" onSelect={() => setDeleting(r)}>
-                        <Trash2 />
-                        {t("Rolü sil")}
-                      </DropdownMenuItem>
-                    </>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          );
-        },
-      }),
-    ];
-    // canDelete reads panel only
-  }, [panel, showMembers]);
+  async function write(r: RoleRow, keys: PermissionKey[], on: boolean) {
+    const { error } = on
+      ? await supabase
+          .from("role_permissions")
+          .insert(
+            keys.map((k) => ({ role_id: r.id, tenant_id: panel.tenantId, permission_key: k })),
+          )
+      : await supabase
+          .from("role_permissions")
+          .delete()
+          .eq("role_id", r.id)
+          .in("permission_key", keys);
+    if (error) setAlert(t("Yetki değiştirilemedi. Yetkinizi kontrol edip tekrar deneyin."));
+    else {
+      setAlert(null);
+      panel.refresh();
+    }
+    return !error;
+  }
 
-  const open = roles?.find((r) => r.id === openId) ?? null;
+  const editor: Editor = {
+    canEdit: can("roles.edit"),
+    may: can,
+    busy,
+    change: async (r, keys, on, label) => {
+      if (!keys.length) return;
+      setBusy(true);
+      const ok = await write(r, keys, on);
+      setBusy(false);
+      if (ok)
+        toast.success(on ? t("Yetki açıldı") : t("Yetki kapatıldı"), {
+          description: `${r.name}: ${label}`,
+          action: { label: t("Geri al"), onClick: () => void write(r, keys, !on) },
+        });
+    },
+  };
+
+  const createButton = can("roles.create") && (
+    <Button onClick={() => setForm({ mode: "create" })}>
+      <Plus />
+      {t("Rol oluştur")}
+    </Button>
+  );
+  const shown = (roles ?? []).filter((r) => fold(r.name).includes(fold(find)));
 
   return (
     <Page
@@ -253,305 +222,264 @@ export function RolesView({
       description={t(
         "Rol, bir yetki setidir. Kimseye kendi yetkinizden geniş bir rol veremezsiniz.",
       )}
-      actions={
-        canCreate && (
-          <Button onClick={() => setCreating(true)}>
-            <Plus />
-            {t("Rol oluştur")}
-          </Button>
-        )
-      }
+      actions={createButton}
     >
       {failed && (
         <Alert title={t("Roller yüklenemedi")}>
           {t("Bağlantınızı kontrol edip sayfayı yenileyin.")}
         </Alert>
       )}
-      <DataTable
-        caption={t("Roller")}
-        data={roles ?? NO_ROLES}
-        loading={!roles && !failed}
-        columns={columns}
-        getRowId={(r) => r.id}
-        initialSort={{ id: "name" }}
-        search={SEARCH}
-        filters={[{ column: "modules", title: t("Kapsam"), options: MODULE_OPTIONS }]}
-        empty={{
-          illustration: "roles",
-          title: t("Henüz rol yok"),
-          description: t(
+      {!roles && !failed && <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>}
+      {roles && !role && (
+        <EmptyState
+          illustration="roles"
+          title={t("Henüz rol yok")}
+          description={t(
             "Yetkililere görev vermek için ilk rolü oluşturun; yetkilerini sonra seçersiniz.",
-          ),
-          action: canCreate && (
-            <Button variant="secondary" onClick={() => setCreating(true)}>
-              <Plus />
-              {t("İlk rolü oluştur")}
-            </Button>
-          ),
-        }}
-      />
+          )}
+          action={createButton}
+        />
+      )}
+      {roles && role && (
+        <div className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-0">
+          <div className="lg:hidden">
+            <SearchSelect
+              aria-label={t("Rol")}
+              label={t("Rol ara")}
+              value={role.id}
+              onChange={setOpenId}
+              options={roles.map((r) => ({ value: r.id, label: r.name }))}
+            />
+          </div>
+          <nav
+            aria-label={t("Roller")}
+            className="hidden self-start border-r border-border pr-5 lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100dvh-6rem)] lg:flex-col lg:gap-3"
+          >
+            <Input
+              type="search"
+              aria-label={t("Rol ara")}
+              placeholder={t("{count} rol içinde ara", { count: roles.length })}
+              value={find}
+              onChange={(e) => setFind(e.target.value)}
+            />
+            <ul className="flex min-h-0 flex-col gap-0.5 overflow-y-auto">
+              {shown.map((r) => (
+                <li key={r.id}>
+                  <button
+                    type="button"
+                    aria-current={r.id === role.id}
+                    onClick={() => setOpenId(r.id)}
+                    className={cn(
+                      "flex w-full items-center justify-between gap-2 rounded-control px-3 py-2 text-left transition-colors",
+                      "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                      r.id === role.id ? "bg-accent-soft" : "hover:bg-surface-muted",
+                    )}
+                  >
+                    <span className="flex min-w-0 flex-col">
+                      <span
+                        className={cn(
+                          "truncate text-sm font-medium",
+                          r.id === role.id && "text-primary",
+                        )}
+                      >
+                        {r.name}
+                      </span>
+                      <span className="text-xs text-foreground-muted tabular-nums">
+                        {t("{count} yetki", { count: r.permissions.size })}
+                      </span>
+                    </span>
+                    <AvatarStack
+                      people={holdersOf(r).map((p) => ({
+                        id: p.employeeId ?? p.userId,
+                        name: p.name,
+                      }))}
+                      max={2}
+                      size={22}
+                    />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-      <RoleSheet
-        role={open}
-        canDelete={open ? canDelete(open) : false}
-        onClose={() => setOpenId(null)}
-        onDelete={(r) => setDeleting(r)}
-      />
-      <CreateRoleDialog
-        open={creating}
-        onOpenChange={setCreating}
-        onCreated={(id) => {
-          setCreating(false);
+          <section aria-label={role.name} className="min-w-0 lg:pl-8">
+            <header className="flex flex-wrap items-start justify-between gap-4">
+              <div className="min-w-0">
+                <h2 className="font-heading text-2xl font-semibold">{role.name}</h2>
+                <p className="mt-1 text-sm text-foreground-muted">
+                  {role.description || t("Açıklama yok")}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {can("roles.edit") && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setForm({ mode: "edit", role })}
+                  >
+                    <PencilLine />
+                    {t("Düzenle")}
+                  </Button>
+                )}
+                {can("roles.create") && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setForm({ mode: "create", copy: role })}
+                  >
+                    <Copy />
+                    {t("Kopyala")}
+                  </Button>
+                )}
+                {canDelete && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-danger hover:bg-danger/[0.07] hover:text-danger"
+                    onClick={() => setDeleting(role)}
+                  >
+                    <Trash2 />
+                    {t("Rolü sil")}
+                  </Button>
+                )}
+              </div>
+            </header>
+
+            {alert && <Alert className="mt-4">{alert}</Alert>}
+
+            <Tabs defaultValue="perms" className="mt-6">
+              <TabsList className="max-w-full overflow-x-auto">
+                <TabsTrigger value="perms" icon={<ShieldCheck />}>
+                  {t("Yetkiler")}
+                </TabsTrigger>
+                {can("members.view") && (
+                  <TabsTrigger value="people" icon={<Users />}>
+                    {t("Kişiler")} ({role.members})
+                  </TabsTrigger>
+                )}
+                <TabsTrigger value="compare" icon={<ChartColumn />}>
+                  {t("Karşılaştır")}
+                </TabsTrigger>
+                <TabsTrigger value="menu" icon={<LayoutDashboard />}>
+                  {t("Menü önizlemesi")}
+                </TabsTrigger>
+              </TabsList>
+              <TabsContent value="perms">
+                <Permissions panel={panel} role={role} editor={editor} />
+              </TabsContent>
+              {can("members.view") && (
+                <TabsContent value="people">
+                  <Holders panel={panel} holders={holdersOf(role)} />
+                </TabsContent>
+              )}
+              <TabsContent value="compare">
+                <Compare key={role.id} roles={roles} current={role} editor={editor} />
+              </TabsContent>
+              <TabsContent value="menu">
+                <MenuPreview panel={panel} role={role} />
+              </TabsContent>
+            </Tabs>
+          </section>
+        </div>
+      )}
+
+      <RoleDialog
+        form={form}
+        onClose={() => setForm(null)}
+        onSaved={(id) => {
+          setForm(null);
           setOpenId(id);
           panel.refresh();
         }}
       />
-      <DeleteRoleDialog
-        role={deleting}
-        onClose={() => setDeleting(null)}
-        onDeleted={() => setOpenId(null)}
-      />
+      <DeleteRoleDialog role={deleting} onClose={() => setDeleting(null)} />
     </Page>
   );
 }
 
-const NO_ROLES: RoleRow[] = [];
-const SEARCH = { placeholder: t("Rol ara"), text: (r: RoleRow) => `${r.name} ${r.description}` };
-
-function RoleSheet({
-  role,
-  canDelete,
+function RoleDialog({
+  form,
   onClose,
-  onDelete,
+  onSaved,
 }: {
-  role: RoleRow | null;
-  canDelete: boolean;
+  form: Form;
   onClose: () => void;
-  onDelete: (r: RoleRow) => void;
+  onSaved: (id: string) => void;
 }) {
-  const panel = usePanel();
-  const canEdit = panel.permissions.has("roles.edit");
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [alert, setAlert] = useState<string | null>(null);
-  const [busyKey, setBusyKey] = useState<string | null>(null);
-
-  // Reset the form when another role opens; permission changes on the same role keep typed text.
-  const roleId = role?.id;
-  useEffect(() => {
-    if (!role) return;
-    setName(role.name);
-    setDescription(role.description);
-    setError(null);
-    setAlert(null);
-  }, [roleId]);
-
-  if (!role) return null;
-  const dirty = name.trim() !== role.name || description.trim() !== role.description;
-
-  async function save() {
-    if (!role) return;
-    const err = nameError(name);
-    setError(err);
-    if (err) return;
-    setBusyKey("details");
-    const { error: dbError } = await supabase
-      .from("roles")
-      .update({ name: name.trim(), description: description.trim() || null })
-      .eq("id", role.id);
-    setBusyKey(null);
-    if (dbError?.code === "23505") return setError(t("Bu adla bir rol zaten var"));
-    if (dbError) return setAlert(t("Rol kaydedilemedi. Yetkinizi kontrol edip tekrar deneyin."));
-    panel.refresh();
-    toast.success(t("Rol kaydedildi"), { description: name.trim() });
-  }
-
-  async function toggle(key: PermissionKey, on: boolean) {
-    if (!role) return;
-    setBusyKey(key);
-    const { error: dbError } = on
-      ? await supabase
-          .from("role_permissions")
-          .insert({ role_id: role.id, tenant_id: panel.tenantId, permission_key: key })
-      : await supabase
-          .from("role_permissions")
-          .delete()
-          .eq("role_id", role.id)
-          .eq("permission_key", key);
-    setBusyKey(null);
-    // Success needs no message: the switch follows the reloaded role.
-    if (!dbError) return panel.refresh();
-    setAlert(t("Yetki değiştirilemedi. Yetkinizi kontrol edip tekrar deneyin."));
-  }
-
-  return (
-    <Sheet
-      icon={ShieldCheck}
-      open
-      onOpenChange={(o) => !o && onClose()}
-      title={role.name}
-      description={`${t("{count} yetki", { count: role.permissions.size })}${panel.permissions.has("members.view") ? t(" · {count} kişide", { count: role.members }) : ""}`}
-      footer={
-        (canEdit || canDelete) && (
-          <>
-            {canDelete ? (
-              <Button
-                variant="ghost"
-                className="text-danger hover:bg-danger/[0.07] hover:text-danger"
-                onClick={() => onDelete(role)}
-              >
-                <Trash2 />
-                {t("Rolü sil")}
-              </Button>
-            ) : (
-              <span />
-            )}
-            {canEdit && (
-              <Button disabled={!dirty || busyKey === "details"} onClick={save}>
-                {busyKey === "details" ? t("Kaydediliyor…") : t("Değişiklikleri kaydet")}
-              </Button>
-            )}
-          </>
-        )
-      }
-    >
-      {alert && <Alert>{alert}</Alert>}
-      <div className="flex flex-col gap-4">
-        <Field label={t("Rol adı")} error={error ?? undefined}>
-          {(p) => (
-            <Input
-              {...p}
-              value={name}
-              disabled={!canEdit}
-              onChange={(e) => setName(e.target.value)}
-            />
-          )}
-        </Field>
-        <Field
-          label={t("Açıklama", undefined, "description")}
-          hint={t("Rolün ne için olduğunu bir cümleyle yazın.")}
-        >
-          {(p) => (
-            <Textarea
-              {...p}
-              rows={2}
-              maxLength={500}
-              value={description}
-              disabled={!canEdit}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-          )}
-        </Field>
-      </div>
-
-      <div className="flex flex-col gap-3">
-        <div className="flex items-baseline justify-between">
-          <h3 className="font-heading text-base font-semibold">{t("Yetkiler")}</h3>
-          <p className="text-xs text-foreground-muted">{t("Değişiklik anında kaydedilir.")}</p>
-        </div>
-        {MODULES.map(([module, keys]) => {
-          const on = keys.filter((k) => role.permissions.has(k)).length;
-          return (
-            <fieldset key={module} className="overflow-hidden rounded-card ring-1 ring-border/80">
-              <legend className="sr-only">{t(MODULE_LABELS[module] ?? module)}</legend>
-              <div aria-hidden className="flex items-center justify-between bg-surface px-4 py-2.5">
-                <span className="text-sm font-semibold">{t(MODULE_LABELS[module] ?? module)}</span>
-                <span className="text-xs text-foreground-muted tabular-nums">
-                  {on}/{keys.length}
-                </span>
-              </div>
-              {keys.map((key) => {
-                const held = panel.permissions.has(key);
-                return (
-                  <label
-                    key={key}
-                    className="flex min-h-12 cursor-pointer items-center justify-between gap-4 border-t border-border/70 px-4 py-2 text-sm has-[:disabled]:cursor-not-allowed"
-                  >
-                    <span className={held ? "" : "text-foreground-muted"}>
-                      {t(PERMISSIONS[key].label)}
-                      {closedByPackage(panel, key) ? (
-                        <span className="ml-1.5 text-xs">{t("(paketinizde yok)")}</span>
-                      ) : (
-                        canEdit &&
-                        !held && <span className="ml-1.5 text-xs">{t("(sizde yok)")}</span>
-                      )}
-                    </span>
-                    <Switch
-                      checked={role.permissions.has(key)}
-                      disabled={!canEdit || !held || busyKey === key}
-                      onCheckedChange={(v) => toggle(key, v)}
-                    />
-                  </label>
-                );
-              })}
-            </fieldset>
-          );
-        })}
-      </div>
-    </Sheet>
-  );
-}
-
-function CreateRoleDialog({
-  open,
-  onOpenChange,
-  onCreated,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onCreated: (id: string) => void;
-}) {
-  const { tenantId } = usePanel();
+  const { tenantId, permissions } = usePanel();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const edit = form?.mode === "edit";
+  const copy = form?.copy;
 
   useEffect(() => {
-    if (!open) return;
-    setName("");
-    setDescription("");
+    if (!form) return;
+    setName(form.role?.name ?? (form.copy ? t("{name} (kopya)", { name: form.copy.name }) : ""));
+    setDescription(form.role?.description ?? form.copy?.description ?? "");
     setError(null);
-  }, [open]);
+  }, [form]);
 
   async function submit() {
     const err = nameError(name);
     if (err) return setError(err);
     setBusy(true);
-    const { data, error: dbError } = await supabase
-      .from("roles")
-      .insert({ tenant_id: tenantId, name: name.trim(), description: description.trim() || null })
-      .select("id")
-      .single();
-    setBusy(false);
-    if (dbError)
+    const fields = { name: name.trim(), description: description.trim() || null };
+    const query = edit
+      ? supabase.from("roles").update(fields).eq("id", form!.role!.id)
+      : supabase.from("roles").insert({ tenant_id: tenantId, ...fields });
+    const { data, error: dbError } = await query.select("id").maybeSingle();
+    if (dbError || !data) {
+      setBusy(false);
       return setError(
-        dbError.code === "23505" ? t("Bu adla bir rol zaten var") : t("Rol oluşturulamadı"),
+        dbError?.code === "23505" ? t("Bu adla bir rol zaten var") : t("Rol kaydedilemedi."),
       );
-    toast.success(t("Rol oluşturuldu"), { description: t("Şimdi yetkilerini seçin.") });
-    onCreated(data.id);
+    }
+    // A copy carries only what the person creating it holds.
+    const keys = ALL_KEYS.filter((k) => copy?.permissions.has(k) && permissions.has(k));
+    const skipped = (copy?.permissions.size ?? 0) - keys.length;
+    const { error: grantError } = keys.length
+      ? await supabase
+          .from("role_permissions")
+          .insert(keys.map((k) => ({ role_id: data.id, tenant_id: tenantId, permission_key: k })))
+      : { error: null };
+    setBusy(false);
+    toast.success(edit ? t("Rol kaydedildi") : t("Rol oluşturuldu"), {
+      description: grantError
+        ? t("Yetkiler kopyalanamadı; rol boş oluşturuldu.")
+        : skipped
+          ? t("Sizde olmayan {count} yetki kopyalanmadı.", { count: skipped })
+          : name.trim(),
+    });
+    onSaved(data.id);
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={form !== null} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         icon={ShieldCheck}
-        title={t("Rol oluştur")}
-        description={t("Rol yetkisiz oluşur; yetkileri bir sonraki adımda seçersiniz.")}
+        title={edit ? t("Rolü düzenle") : t("Rol oluştur")}
+        description={
+          copy
+            ? t("“{name}” rolünün yetkileriyle başlar.", { name: copy.name })
+            : edit
+              ? t("Rolün adını ve ne için olduğunu yazın.")
+              : t("Rol yetkisiz oluşur; yetkileri bir sonraki adımda seçersiniz.")
+        }
         footer={
           <>
-            <Button variant="secondary" onClick={() => onOpenChange(false)}>
+            <Button variant="secondary" onClick={onClose}>
               {t("Vazgeç")}
             </Button>
-            <Button form="create-role" type="submit" disabled={busy}>
-              {busy ? t("Oluşturuluyor…") : t("Oluştur")}
+            <Button form="role-form" type="submit" disabled={busy}>
+              {busy ? t("Kaydediliyor…") : edit ? t("Kaydet") : t("Oluştur")}
             </Button>
           </>
         }
       >
         <form
-          id="create-role"
+          id="role-form"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -586,15 +514,7 @@ function CreateRoleDialog({
   );
 }
 
-function DeleteRoleDialog({
-  role,
-  onClose,
-  onDeleted,
-}: {
-  role: RoleRow | null;
-  onClose: () => void;
-  onDeleted: () => void;
-}) {
+function DeleteRoleDialog({ role, onClose }: { role: RoleRow | null; onClose: () => void }) {
   const { refresh } = usePanel();
   const [alert, setAlert] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -609,7 +529,6 @@ function DeleteRoleDialog({
     if (error || !data?.length)
       return setAlert(t("Rol silinemedi. Yetkinizi kontrol edip tekrar deneyin."));
     onClose();
-    onDeleted();
     refresh();
     toast.success(t("“{name}” rolü silindi", { name: role.name }));
   }

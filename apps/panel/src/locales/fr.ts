@@ -6846,4 +6846,38 @@ export default {
     "Marquer les avances comme payées ; confirmer les retenues, reporter, clôturer et annuler ; ajouter des avances reportées",
   "Sohbette grup kur": "Créer des groupes de discussion",
   "Sohbet etmek istediğiniz kişiyi seçin.": "Choisissez la personne avec qui vous voulez discuter.",
+  "Sadece kendi ekibi": "Sa propre équipe uniquement",
+  "Personel kartı görünmüyor": "Fiche du personnel non visible",
+  "Yetki açıldı": "Autorisation activée",
+  "Yetki kapatıldı": "Autorisation désactivée",
+  "{count} rol içinde ara": "Rechercher parmi {count} rôles",
+  Karşılaştır: "Comparer",
+  "Menü önizlemesi": "Aperçu du menu",
+  "{name} (kopya)": "{name} (copie)",
+  "Rol kaydedilemedi.": "Impossible d'enregistrer le rôle.",
+  "Yetkiler kopyalanamadı; rol boş oluşturuldu.":
+    "Les autorisations n'ont pas pu être copiées ; le rôle a été créé vide.",
+  "Sizde olmayan {count} yetki kopyalanmadı.":
+    "{count} autorisations que vous n'avez pas n'ont pas été copiées.",
+  "Rolü düzenle": "Modifier le rôle",
+  "“{name}” rolünün yetkileriyle başlar.": "Reprend les autorisations de « {name} ».",
+  "Rolün adını ve ne için olduğunu yazın.": "Indiquez le nom du rôle et son utilité.",
+  "Yetki ara": "Rechercher une autorisation",
+  "Yalnızca açık olanlar": "Seulement les actives",
+  "Tümünü daralt": "Tout réduire",
+  "Tümünü genişlet": "Tout développer",
+  "Eşleşen yetki yok.": "Aucune autorisation correspondante.",
+  "hassas veri açık": "données sensibles activées",
+  "{name}: hassas olmayan yetkilerin tümü": "{name} : toutes les autorisations non sensibles",
+  "hassas veri": "données sensibles",
+  "Bu rol henüz kimseye verilmedi. Personel kartından atayabilirsiniz.":
+    "Personne n'a encore ce rôle. Vous pouvez l'attribuer depuis la fiche du personnel.",
+  "“Firma paneline giriş” kapalı: bu rol web paneline giremez.":
+    "« Se connecter à l'espace entreprise » est désactivé : ce rôle ne peut pas utiliser le panneau web.",
+  "Yalnızca “{name}” rolü olan bir kişinin sol menüsü:":
+    "Menu latéral d'une personne dont le seul rôle est « {name} » :",
+  "{name} rolünü karşılaştırmadan çıkar": "Retirer {name} de la comparaison",
+  "Karşılaştırmaya rol ekle": "Ajouter un rôle à comparer",
+  "Rol ekle": "Ajouter un rôle",
+  "Yalnızca farklı olanlar": "Seulement les différences",
 } satisfies Catalog;

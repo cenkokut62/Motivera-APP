@@ -6896,4 +6896,38 @@ export default {
   "Sohbette grup kur": "Chatgruppen erstellen",
   "Sohbet etmek istediğiniz kişiyi seçin.":
     "Wählen Sie die Person aus, mit der Sie chatten möchten.",
+  "Sadece kendi ekibi": "Nur eigenes Team",
+  "Personel kartı görünmüyor": "Personalakte nicht sichtbar",
+  "Yetki açıldı": "Berechtigung aktiviert",
+  "Yetki kapatıldı": "Berechtigung deaktiviert",
+  "{count} rol içinde ara": "In {count} Rollen suchen",
+  Karşılaştır: "Vergleichen",
+  "Menü önizlemesi": "Menüvorschau",
+  "{name} (kopya)": "{name} (Kopie)",
+  "Rol kaydedilemedi.": "Die Rolle konnte nicht gespeichert werden.",
+  "Yetkiler kopyalanamadı; rol boş oluşturuldu.":
+    "Die Berechtigungen konnten nicht kopiert werden; die Rolle wurde leer angelegt.",
+  "Sizde olmayan {count} yetki kopyalanmadı.":
+    "{count} Berechtigungen, die Sie nicht haben, wurden nicht kopiert.",
+  "Rolü düzenle": "Rolle bearbeiten",
+  "“{name}” rolünün yetkileriyle başlar.": "Beginnt mit den Berechtigungen von „{name}“.",
+  "Rolün adını ve ne için olduğunu yazın.": "Geben Sie den Namen der Rolle und ihren Zweck an.",
+  "Yetki ara": "Berechtigung suchen",
+  "Yalnızca açık olanlar": "Nur aktivierte",
+  "Tümünü daralt": "Alle einklappen",
+  "Tümünü genişlet": "Alle ausklappen",
+  "Eşleşen yetki yok.": "Keine passende Berechtigung.",
+  "hassas veri açık": "sensible Daten aktiviert",
+  "{name}: hassas olmayan yetkilerin tümü": "{name}: alle nicht sensiblen Berechtigungen",
+  "hassas veri": "sensible Daten",
+  "Bu rol henüz kimseye verilmedi. Personel kartından atayabilirsiniz.":
+    "Diese Rolle hat noch niemand. Sie können sie in der Personalakte zuweisen.",
+  "“Firma paneline giriş” kapalı: bu rol web paneline giremez.":
+    "„Am Firmenpanel anmelden“ ist aus: Diese Rolle kann das Web-Panel nicht nutzen.",
+  "Yalnızca “{name}” rolü olan bir kişinin sol menüsü:":
+    "Linkes Menü einer Person, die nur die Rolle „{name}“ hat:",
+  "{name} rolünü karşılaştırmadan çıkar": "{name} aus dem Vergleich entfernen",
+  "Karşılaştırmaya rol ekle": "Rolle zum Vergleich hinzufügen",
+  "Rol ekle": "Rolle hinzufügen",
+  "Yalnızca farklı olanlar": "Nur Unterschiede",
 } satisfies Catalog;

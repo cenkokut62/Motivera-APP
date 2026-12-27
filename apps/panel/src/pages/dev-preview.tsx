@@ -461,7 +461,17 @@ const roleRows: RoleRow[] = roles.map((r, i) => ({
 }));
 
 export function PreviewRoles() {
-  return <RolesView panel={panel} roles={roleRows} />;
+  const holders = people.flatMap(([name, userId, roleIds]) =>
+    roleIds.map((roleId) => ({
+      roleId,
+      userId,
+      employeeId: userId,
+      name,
+      title: "",
+      scope: "Tüm firma",
+    })),
+  );
+  return <RolesView panel={panel} roles={roleRows} people={holders} />;
 }
 
 const o = "o-1";
