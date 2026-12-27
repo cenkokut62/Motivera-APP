@@ -867,6 +867,30 @@ const TEXTS: Record<string, [string, string, string, string]> = {
     "Opération inconnue : {1}",
     "Operación desconocida: {1}",
   ],
+  "Grupta en az bir yönetici kalmalı": [
+    "The group needs at least one admin",
+    "Die Gruppe braucht mindestens einen Admin",
+    "Le groupe doit garder au moins un admin",
+    "El grupo necesita al menos un administrador",
+  ],
+  "Açıklama en çok 500 karakter olabilir": [
+    "The description can be at most 500 characters",
+    "Die Beschreibung darf höchstens 500 Zeichen lang sein",
+    "La description ne doit pas dépasser 500 caractères",
+    "La descripción puede tener como máximo 500 caracteres",
+  ],
+  "Fotoğraf bulunamadı, yeniden ekleyin": [
+    "Photo not found, add it again",
+    "Foto nicht gefunden, fügen Sie es erneut hinzu",
+    "Photo introuvable, ajoutez-la de nouveau",
+    "No se encontró la foto, añádala de nuevo",
+  ],
+  "Bu grupta yalnızca yöneticiler yazabilir": [
+    "Only admins can write in this group",
+    "In dieser Gruppe dürfen nur Admins schreiben",
+    "Seuls les admins peuvent écrire dans ce groupe",
+    "En este grupo solo escriben los administradores",
+  ],
   "Bir grupta en çok 100 kişi olabilir": [
     "A group can have at most 100 people",
     "Eine Gruppe kann höchstens 100 Personen haben",

@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(16);
+select plan(17);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000043a0', 'cg-owner-a@example.invalid'),
@@ -73,6 +73,13 @@ update ctx set chat = public.chat_start(pg_temp.tid('cg-test-a'), array['0000000
 select public.chat_send((select chat from ctx), '70000000-0000-4000-a000-000000004301', 'Merhaba @Burak Yıldız');
 reset role;
 select is((select count(*)::int from public.notifications where kind = 'chat_mention' and employee_id = pg_temp.emp('ST')), 1, 'the mentioned person is told');
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-4000-a000-0000000043a2');
+select public.chat_send((select chat from ctx), '70000000-0000-4000-a000-000000004302', 'Bakar mısın', null, '[]',
+  array['00000000-0000-4000-a000-0000000043a3']::uuid[]);
+reset role;
+select is((select count(*)::int from public.notifications where kind = 'chat_mention' and employee_id = pg_temp.emp('ST')), 2,
+  'and by id, without the name in the text');
 set local role authenticated;
 select pg_temp.as_user('00000000-0000-4000-a000-0000000043a3');
 select lives_ok($$select public.chat_react('70000000-0000-4000-a000-000000004301', 'done')$$, 'a member reacts');

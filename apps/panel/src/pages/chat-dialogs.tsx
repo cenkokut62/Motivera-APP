@@ -18,13 +18,14 @@ import {
   Switch,
   toast,
 } from "@motivera/ui";
-import { Clock, Info, LogOut, MessageSquareText, Trash2, UsersRound, X } from "@motivera/ui/icons";
+import { Clock, Info, MessageSquareText, Trash2, UsersRound } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
-import { type ChatMember, type Conversation, useChat, useSignedUrls } from "../lib/chat";
+import { type Conversation, useChat, useSignedUrls } from "../lib/chat";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { matches } from "./audience";
 import { UNKNOWN_PERSON } from "./chat-format";
+import { GroupManage } from "./chat-group";
 
 interface Person {
   user_id: string;
@@ -34,7 +35,7 @@ interface Person {
 }
 
 /** Colleagues with panel access, to pick from; people in `except` are left out. */
-function PeoplePicker({
+export function PeoplePicker({
   except,
   picked,
   onChange,
@@ -210,218 +211,56 @@ export function ChatInfo({
   onOpenChange: (open: boolean) => void;
   onLeft: () => void;
 }) {
-  const panel = usePanel();
   const { reload } = useChat();
-  const [title, setTitle] = useState(chat.title ?? "");
-  const [adding, setAdding] = useState(false);
-  const [picked, setPicked] = useState<string[]>([]);
-  const [removing, setRemoving] = useState<ChatMember | null>(null);
   const [busy, setBusy] = useState(false);
-  const url = useSignedUrls(
-    "avatars",
-    chat.members.map((m) => m.avatar_path),
-  );
-  useEffect(() => setTitle(chat.title ?? ""), [chat.title, open]);
-  const leaving = removing?.user_id === panel.userId;
-
-  async function call(fn: string, args: Record<string, unknown>, done?: string) {
+  async function mute(on: boolean) {
     setBusy(true);
-    const { error } = await supabase.rpc(fn, { p_conversation_id: chat.id, ...args });
+    const { error } = await supabase.rpc("chat_mute", {
+      p_conversation_id: chat.id,
+      p_muted: on,
+    });
     if (!error) await reload();
     setBusy(false);
-    if (error) {
-      toast.error(error.code === "22023" ? error.message : t("İşlem yapılamadı, yeniden deneyin"));
-      return false;
-    }
-    if (done) toast.success(done);
-    return true;
+    if (error) toast.error(t("İşlem yapılamadı, yeniden deneyin"));
   }
-
   return (
-    <>
-      <Sheet
-        icon={chat.direct ? Info : UsersRound}
-        open={open}
-        onOpenChange={onOpenChange}
-        title={chat.direct ? t("Sohbet bilgisi") : t("Grup bilgisi")}
-        description={
-          chat.direct
-            ? t("Bu sohbeti yalnızca ikiniz okursunuz.")
-            : t(
-                "Bu grubu yalnızca aşağıdaki kişiler okur. Sonradan eklenen kişi önceki mesajları görmez.",
-              )
-        }
-        footer={
-          !chat.direct && (
-            <Button
-              variant="secondary"
-              className="text-danger"
-              onClick={() =>
-                setRemoving(chat.members.find((m) => m.user_id === panel.userId) ?? null)
-              }
-            >
-              {t("Gruptan ayrıl")}
-            </Button>
-          )
-        }
-      >
-        <label className="flex items-center justify-between gap-4">
-          <span className="flex flex-col gap-0.5">
-            <span className="text-sm font-medium">{t("Sessize al")}</span>
-            <span className="text-xs text-foreground-muted">
-              {t("Yeni mesajda uyarı çıkmaz, okunmamış sayısına eklenmez.")}
-            </span>
+    <Sheet
+      icon={chat.direct ? Info : UsersRound}
+      open={open}
+      onOpenChange={onOpenChange}
+      title={chat.direct ? t("Sohbet bilgisi") : t("Grup bilgisi")}
+      description={
+        chat.direct
+          ? t("Bu sohbeti yalnızca ikiniz okursunuz.")
+          : t(
+              "Bu grubu yalnızca aşağıdaki kişiler okur. Sonradan eklenen kişi önceki mesajları görmez.",
+            )
+      }
+    >
+      <label className="flex items-center justify-between gap-4">
+        <span className="flex flex-col gap-0.5">
+          <span className="text-sm font-medium">{t("Sessize al")}</span>
+          <span className="text-xs text-foreground-muted">
+            {t("Yeni mesajda uyarı çıkmaz, okunmamış sayısına eklenmez.")}
           </span>
-          <Switch
-            checked={chat.muted}
-            disabled={busy}
-            aria-label={t("Sessize al")}
-            onCheckedChange={(on) => void call("chat_mute", { p_muted: on })}
-          />
-        </label>
-
-        {chat.manageable && (
-          <form
-            className="flex items-end gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void call("chat_rename", { p_title: title }, t("Grup adı değişti"));
-            }}
-          >
-            <Field label={t("Grup adı")} className="flex-1">
-              {(p) => (
-                <Input
-                  {...p}
-                  value={title}
-                  maxLength={80}
-                  onChange={(e) => setTitle(e.target.value)}
-                />
-              )}
-            </Field>
-            <Button
-              type="submit"
-              variant="secondary"
-              disabled={busy || !title.trim() || title.trim() === chat.title}
-            >
-              {t("Kaydet")}
-            </Button>
-          </form>
-        )}
-
-        <section className="flex flex-col gap-3" aria-label={t("Kişiler")}>
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="font-heading text-sm font-semibold">
-              {t("{count} kişi", { count: chat.members.length })}
-            </h3>
-            {chat.manageable && (
-              <Button
-                size="sm"
-                variant="ghost"
-                aria-expanded={adding}
-                onClick={() => {
-                  setPicked([]);
-                  setAdding(!adding);
-                }}
-              >
-                {adding ? t("Vazgeç") : t("Kişi ekle")}
-              </Button>
-            )}
-          </div>
-          {adding && (
-            <div className="flex flex-col gap-3 rounded-card border border-border p-3">
-              <PeoplePicker
-                except={chat.members.map((m) => m.user_id)}
-                picked={picked}
-                onChange={setPicked}
-              />
-              <Button
-                size="sm"
-                className="self-start"
-                disabled={busy || picked.length === 0}
-                onClick={async () => {
-                  if (await call("chat_add", { p_users: picked }, t("Gruba eklendi")))
-                    setAdding(false);
-                }}
-              >
-                {t("Gruba ekle")}
-              </Button>
-            </div>
-          )}
-          <ul className="flex flex-col">
-            {chat.members.map((m) => (
-              <li key={m.user_id} className="flex items-center gap-3 py-2">
-                <Avatar
-                  name={m.name ?? UNKNOWN_PERSON}
-                  id={m.user_id}
-                  size={34}
-                  src={url(m.avatar_path)}
-                />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-sm font-medium">
-                    {m.name ?? UNKNOWN_PERSON}
-                    {m.user_id === panel.userId && ` ${t("(siz)")}`}
-                  </span>
-                  {(m.manager || !m.active) && (
-                    <span className="text-xs text-foreground-muted">
-                      {[m.manager && t("Grup yöneticisi"), !m.active && t("Panel erişimi yok")]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </span>
-                  )}
-                </span>
-                {chat.manageable && m.user_id !== panel.userId && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    aria-label={t("{name}: gruptan çıkar", { name: m.name ?? UNKNOWN_PERSON })}
-                    onClick={() => setRemoving(m)}
-                  >
-                    {t("Çıkar")}
-                  </Button>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      </Sheet>
-      <ConfirmDialog
-        icon={leaving ? <LogOut /> : <X />}
-        open={removing !== null}
-        onOpenChange={(o) => !o && setRemoving(null)}
-        title={
-          leaving
-            ? t("Gruptan ayrılmak istiyor musunuz?")
-            : t("{name} gruptan çıkarılsın mı?", { name: removing?.name ?? UNKNOWN_PERSON })
-        }
-        points={
-          leaving
-            ? [
-                t("Grubun mesajlarını artık göremezsiniz."),
-                t("Yazdığınız mesajlar grupta kalır."),
-                ...(chat.members.length === 1
-                  ? [t("Grupta başka kimse yok: grup ve bütün mesajları silinir.")]
-                  : [t("Yeniden eklenirseniz yalnızca yeni mesajları görürsünüz.")]),
-              ]
-            : [
-                t("Grubun mesajlarını artık göremez."),
-                t("Yazdığı mesajlar grupta kalır."),
-                t("Gruptakiler çıkarıldığını görür."),
-              ]
-        }
-        confirmLabel={leaving ? t("Gruptan ayrıl") : t("Gruptan çıkar")}
-        busy={busy}
-        onConfirm={async () => {
-          if (!removing) return;
-          const self = leaving;
-          if (!(await call("chat_remove", { p_user_id: removing.user_id }))) return;
-          setRemoving(null);
-          if (self) {
+        </span>
+        <Switch
+          checked={chat.muted}
+          disabled={busy}
+          aria-label={t("Sessize al")}
+          onCheckedChange={(on) => void mute(on)}
+        />
+      </label>
+      {!chat.direct && (
+        <GroupManage
+          chat={chat}
+          onLeft={() => {
             onOpenChange(false);
             onLeft();
-          }
-        }}
-      />
-    </>
+          }}
+        />
+      )}
+    </Sheet>
   );
 }
 

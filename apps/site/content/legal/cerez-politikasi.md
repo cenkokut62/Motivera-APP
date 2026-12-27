@@ -30,6 +30,7 @@ motivera.app sayfaları cihazınıza çerez yazmaz; yalnızca temayı değiştir
 | `sb-ldjvptizivbtorntlgio-auth-token` | Yerel depolama | panel.motivera.app, hq.motivera.app | Oturum: yalnızca giriş yaptığınızda oluşur | Çıkış yapana kadar; oturum belirteci düzenli olarak yenilenir |
 | `motivera-theme` | Yerel depolama | motivera.app, panel.motivera.app, hq.motivera.app | Görünüm tercihi: açık veya koyu tema. Yalnızca temayı değiştirdiğinizde oluşur | Siz değiştirene veya tarayıcıdan silene kadar |
 | `motivera.lang` | Yerel depolama | panel.motivera.app, hq.motivera.app | Dil tercihi. Yalnızca dili değiştirdiğinizde veya hesabınızda kayıtlı bir dil olduğunda oluşur | Siz değiştirene veya tarayıcıdan silene kadar |
+| `motivera-chat-sound` | Yerel depolama | panel.motivera.app | Sohbet bildirim sesi tercihi. Yalnızca sesi değiştirdiğinizde oluşur | Siz değiştirene veya tarayıcıdan silene kadar |
 | `motivera:table:…` | Yerel depolama | panel.motivera.app | Personel tablosunda seçtiğiniz sütunlar ve sıralama. Anahtar adında firma ve kullanıcı kimliği bulunur | Tarayıcıdan silene kadar |
 | `chunk-reload` | Oturum depolaması | panel.motivera.app | Yeni sürüm yayınlandığında sayfanın yalnızca bir kez yenilenmesini sağlamak | Yaklaşık 10 saniye; en geç sekme kapanınca |
 | `support-session` | Oturum depolaması | panel.motivera.app | Yalnızca Motivera destek ekibinin cihazında: firmanın izniyle açılan destek oturumu | En çok 1 saat; en geç sekme kapanınca |

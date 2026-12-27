@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(38);
+select plan(62);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000056a0', 'tc-owner-a@example.invalid'),
@@ -119,6 +119,87 @@ select throws_ok($$select public.chat_send(pg_temp.c('direct'), gen_random_uuid(
 select ok(private.can_join_chat_topic('tenant:' || pg_temp.tid('tc-test-a') || ':chat:00000000-0000-4000-a000-0000000056a2')
   and not private.can_join_chat_topic('tenant:' || pg_temp.tid('tc-test-a') || ':chat:00000000-0000-4000-a000-0000000056a0'), 'people listen to their own events only');
 
+-- Group management
+reset role;
+insert into public.role_assignments (tenant_id, user_id, role_id)
+  select r.tenant_id, '00000000-0000-4000-a000-0000000056a1', r.id from public.roles r
+  where r.tenant_id = pg_temp.tid('tc-test-a') and r.name = 'Ofis';
+set local role authenticated;
+select pg_temp.as_user('a1');
+insert into c select 'team', public.chat_start(pg_temp.tid('tc-test-a'), array['00000000-0000-4000-a000-0000000056a0',
+  '00000000-0000-4000-a000-0000000056a2']::uuid[], 'Puantaj');
+select throws_ok($$select public.chat_add(pg_temp.c('direct'), array['00000000-0000-4000-a000-0000000056a0']::uuid[])$$, '42501', null, 'nobody is added to a direct conversation');
+select throws_ok($$select public.chat_set_about(pg_temp.c('direct'), 'x')$$, '42501', null, 'which has no group details');
+select throws_ok($$select public.chat_set_admin(pg_temp.c('team'), '00000000-0000-4000-a000-0000000056a1', false)$$, '22023', null, 'the last admin does not step down');
+
+select pg_temp.as_user('a2');
+select throws_ok($$select public.chat_set_about(pg_temp.c('team'), 'x')$$, '42501', null, 'details are for admins at first');
+select throws_ok($$select public.chat_set_rules(pg_temp.c('team'), true)$$, '42501', null, 'so are the permissions');
+select throws_ok($$select public.chat_set_admin(pg_temp.c('team'), '00000000-0000-4000-a000-0000000056a2', true)$$, '42501', null, 'and admin rights');
+select throws_ok($$select public.chat_delete_group(pg_temp.c('team'))$$, '42501', null, 'and deleting');
+
+select pg_temp.as_user('a1');
+select lives_ok($$select public.chat_set_rules(pg_temp.c('team'), true, false, null)$$, 'an admin changes the permissions');
+select pg_temp.as_user('a2');
+select lives_ok($$select public.chat_set_about(pg_temp.c('team'), 'Ay sonu puantajı')$$, 'then a member edits the details');
+select throws_ok($$select public.chat_send(pg_temp.c('team'), gen_random_uuid(), 'x')$$, '22023', null, 'but only admins write');
+select throws_ok($$select public.chat_add(pg_temp.c('team'), array['00000000-0000-4000-a000-0000000056a0']::uuid[])$$, '42501', null, 'and only admins add');
+
+select pg_temp.as_user('b0');
+select throws_ok($$select public.chat_set_about(pg_temp.c('team'), 'x')$$, '42501', null, 'another firm changes nothing');
+select throws_ok($$select public.chat_set_rules(pg_temp.c('team'), false)$$, '42501', null, 'no permission');
+select throws_ok($$select public.chat_set_photo(pg_temp.c('team'))$$, '42501', null, 'no photo');
+select throws_ok($$select public.chat_delete_group(pg_temp.c('team'))$$, '42501', null, 'and no delete');
+
+-- Group photo: two uploads, the second replaces the first
+reset role;
+insert into storage.objects (bucket_id, name, owner_id, metadata, created_at)
+select 'chat-files', pg_temp.tid('tc-test-a') || '/' || pg_temp.c('team') || '/56000000-0000-4000-a000-0000000000e' || n || '.webp',
+  '00000000-0000-4000-a000-0000000056a1', '{"mimetype": "image/webp", "size": 900}', now() - interval '2 days'
+from unnest(array[1, 2]) n;
+set local role authenticated;
+select pg_temp.as_user('a1');
+select public.chat_set_photo(pg_temp.c('team'), pg_temp.tid('tc-test-a') || '/' || pg_temp.c('team') || '/56000000-0000-4000-a000-0000000000e1.webp');
+select public.chat_set_photo(pg_temp.c('team'), pg_temp.tid('tc-test-a') || '/' || pg_temp.c('team') || '/56000000-0000-4000-a000-0000000000e2.webp');
+select throws_ok($$select public.chat_set_photo(pg_temp.c('team'), 'baska/yol.webp')$$, '22023', null, 'only a photo uploaded to this group');
+select pg_temp.as_user('a2');
+select is((select count(*)::int from storage.objects where name like '%0000000000e2.webp'), 1, 'members see the photo');
+reset role;
+select is((select string_agg(right(name, 7), ',') from public.anonymized_tenant_files() where name like '%' || pg_temp.c('team') || '/%'),
+  'e1.webp', 'the replaced photo goes, the one in use stays');
+
+-- Mentions: the id decides, not the text
+set local role authenticated;
+select pg_temp.as_user('a1');
+select public.chat_send(pg_temp.c('team'), '56000000-0000-4000-a000-000000000009', '@biri bakar mısın', null, '[]',
+  array['00000000-0000-4000-a000-0000000056a2', '00000000-0000-4000-a000-0000000056a3']::uuid[]);
+reset role;
+select is((select mentions from private.chat_messages where id = '56000000-0000-4000-a000-000000000009'),
+  array['00000000-0000-4000-a000-0000000056a2']::uuid[], 'only members are mentioned');
+set local role authenticated;
+select pg_temp.as_user('a1');
+select public.chat_delete('56000000-0000-4000-a000-000000000009');
+reset role;
+select is((select mentions from private.chat_messages where id = '56000000-0000-4000-a000-000000000009'), null,
+  'a deleted message forgets whom it mentioned');
+
+-- Leaving hands the group on
+set local role authenticated;
+select pg_temp.as_user('a1');
+select public.chat_remove(pg_temp.c('team'), '00000000-0000-4000-a000-0000000056a1');
+select pg_temp.as_user('a2');
+select ok((select manageable or exists (select 1 from jsonb_array_elements(members) m where (m ->> 'manager')::boolean)
+  from public.chat_list(pg_temp.tid('tc-test-a')) where id = pg_temp.c('team')), 'somebody is admin after the last one leaves');
+select pg_temp.as_user('a0');
+select is((select count(*)::int from public.chat_list(pg_temp.tid('tc-test-a')) l, jsonb_array_elements(l.members) m
+  where l.id = pg_temp.c('team') and (m ->> 'manager')::boolean), 1, 'exactly one');
+reset role;
+insert into c select 'heir', user_id from private.chat_members where conversation_id = pg_temp.c('team') and is_manager;
+set local role authenticated;
+select set_config('request.jwt.claims', jsonb_build_object('sub', pg_temp.c('heir'), 'role', 'authenticated')::text, true);
+select lives_ok($$select public.chat_delete_group(pg_temp.c('team'))$$, 'who may delete the group');
+select is((select count(*)::int from public.chat_list(pg_temp.tid('tc-test-a')) where id = pg_temp.c('team')), 0, 'and it is gone');
+
 -- Retention
 update public.tenants set chat_retention_months = 6 where id = pg_temp.tid('tc-test-a');
 reset role;
@@ -128,7 +209,7 @@ select private.chat_cleanup();
 select is((select count(*)::int from private.chat_messages where id = '56000000-0000-4000-a000-000000000001'), 0, 'messages past the firm''s period are deleted');
 select is((select count(*)::int from private.chat_messages where id = '56000000-0000-4000-a000-000000000003'), 1, 'younger ones stay');
 update storage.objects set created_at = now() - interval '2 days' where bucket_id = 'chat-files';
-select is((select count(*)::int from public.anonymized_tenant_files() where bucket_id = 'chat-files'), 1, 'files without a message are handed to the file job');
+select is((select count(*)::int from public.anonymized_tenant_files() where bucket_id = 'chat-files'), 3, 'files without a message are handed to the file job, a deleted group''s photos too');
 
 select * from finish();
 rollback;

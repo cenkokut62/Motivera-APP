@@ -12,6 +12,7 @@ import {
 } from "react";
 import { useNavigate } from "react-router";
 import { previewText } from "../pages/chat-format";
+import { ring, shouldRing, unlockSound } from "./chat-sound";
 import type { PanelState } from "./panel";
 import { supabase } from "./supabase";
 
@@ -19,6 +20,8 @@ export interface ChatMember {
   user_id: string;
   name: string | null;
   avatar_path: string | null;
+  /** Title and department. */
+  detail: string | null;
   manager: boolean;
   /** Still has panel access. */
   active: boolean;
@@ -42,6 +45,11 @@ export interface Conversation {
   muted: boolean;
   manageable: boolean;
   members: ChatMember[];
+  about: string | null;
+  photo_path: string | null;
+  send_admins_only: boolean;
+  info_admins_only: boolean;
+  add_admins_only: boolean;
 }
 /** Broadcast from the database: ids only. "resync" is local, after a (re)connect. */
 export interface ChatEvent {
@@ -118,6 +126,9 @@ export function ChatProvider({ panel, children }: { panel: PanelState; children:
 
   const latest = useRef(reload);
   latest.current = reload;
+  const known = useRef(conversations);
+  known.current = conversations;
+  useEffect(() => unlockSound(), []);
   useEffect(() => {
     if (locked) return;
     const emit = (e: ChatEvent) => listeners.current.forEach((fn) => fn(e));
@@ -144,8 +155,18 @@ export function ChatProvider({ panel, children }: { panel: PanelState; children:
           const e = payload as ChatEvent;
           emit(e);
           if (e.type === "typing") return;
-          if (e.type === "message" && e.user !== userId && e.conversation)
+          if (e.type === "message" && e.user !== userId && e.conversation) {
             announce.current.add(e.conversation);
+            // Rings from the broadcast itself: a hidden tab would delay anything after a timer.
+            const rings = shouldRing({
+              mine: false,
+              muted: !!known.current?.find((c) => c.id === e.conversation)?.muted,
+              watching:
+                document.hasFocus() &&
+                window.location.pathname.endsWith(`/sohbet/${e.conversation}`),
+            });
+            if (rings && e.message) void ring(e.message, e.conversation);
+          }
           soon();
         })
         // Broadcasts sent while the connection was down are lost.

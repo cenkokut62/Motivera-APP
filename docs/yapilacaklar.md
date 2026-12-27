@@ -29,7 +29,11 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 **2. Sıra: ekip içi sohbet** (yapıldı 2026-12-22)
 - Aynı firmanın panel kullanıcıları arasında (`panel.access`), gerçek zamanlı: birebir ve grup konuşması, okundu bilgisi, dosya ekleme, arama, bildirim. Mobil kapsam dışı.
 - Kararlar: saklama süresini firma seçer (seçmedikçe silinmez); Firma Sahibi içinde olmadığı konuşmayı okuyamaz.
-- Kalanlar: paneli kapalı olan kişiye haber gitmez (e-posta ya da push yok), çevrimiçi durumu, mobil sohbet. Arama dizinsizdir; çok mesajı olan firmada yavaşlarsa dizin eklenir.
+- Kalanlar: paneli kapalı olan kişiye push gitmez, mobil sohbet (yalnızca yetkililer). Arama dizinsizdir; çok mesajı olan firmada yavaşlarsa dizin eklenir.
+- Yapıldı 2026-12-27: grup yönetimi, "@" listesi, bildirim sesi.
+- Onaylanan önizlemeden kalanlar, sırayla (2026-12-27): (2) izin durumu ("İzinde", dönüş tarihi; firma anahtarı, KVKK maddesi ve aydınlatma metni taslağı) ve çevrimiçi durumu; (3) sabitleme, kaydetme, mesaj yanıt dizisi, iletme, önemli mesaj onayı, hatırlatma, görev oluşturma; (4) kayıt kartları (talep, evrak), anket, "/" komutları; (5) zamanlanmış gönderim, "döndüğünde gönder", birim sohbetleri, liste sekmeleri, kısayollar, arama süzgeçleri, taslak etiketi, sabitlenen sohbet ve okunmadı işaretleme; (6) tarayıcı bildirimi (push, yeni gizli anahtarı kullanıcı girer). Üye satırından kişi kartı açma, tam genişlik mesaj satırları, yana yerleşen bilgi paneli (Dosyalar ve Bağlantılar sekmeleri) ve görsel görüntüleyici de kalan işlerdendir.
+- İki adımlı doğrulama isteyen firmada mobil sohbetin nasıl açılacağı mobil ekranlardan önce karara bağlanacak.
+- Bildirim sesi gerçek tarayıcıda, sekme 5 dakikadan uzun arkadayken denenmedi; yayından sonra denenecek.
 
 **3. Sıra: destek sistemi** (kullanıcı isteği 2026-12-22)
 1. Destek kaydı, otomatik atama, anlık yazışma, HQ'dan yönetilen otomatik mesajlar ve "/" ile seçilen şablon yanıtlar (yapıldı). Otomatik mesajlar konuya ya da mesai saatine göre ayrılmaz. Çözülen kaydın kendiliğinden kapanması ve HQ destek raporu da yapıldı (2026-12-24, rapor örnek veriyle gezildi; canlı oturumda denenmedi). Yardım yazıları HQ'dan yazılıyor (2026-12-25). Kalanlar: mobil. Liste en çok 500 kayıt getirir (önce devam edenler, sonra en yeniler); buna yaklaşınca sayfalanır.
