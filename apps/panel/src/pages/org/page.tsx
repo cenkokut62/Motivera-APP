@@ -84,6 +84,9 @@ import { Setup } from "./setup";
 import { Choice, Ctx, PersonPick, Text, chip } from "./ui";
 import { DraftBar, Locations, Staffing } from "./views";
 
+/** Saves finished in this tab: a load that started before the latest one holds old rows. */
+let saves = 0;
+
 /** /:slug/organizasyon — the firm's units, who manages them and who works where (doc §4). */
 export function OrganizationPage() {
   const panel = usePanel();
@@ -92,9 +95,11 @@ export function OrganizationPage() {
 
   useEffect(() => {
     let cancelled = false;
+    const at = saves;
     loadOrg(panel.tenantId, panel.permissions.has("employees.view")).then(
       (d) => {
-        if (cancelled) return;
+        // Every save ends in a refresh, so a newer load follows the one dropped here.
+        if (cancelled || at !== saves) return;
         setData(d);
         setFailed(false);
       },
@@ -242,6 +247,7 @@ function useOrgState(panel: PanelState, data: OrgData, orgId: string) {
         p_changes: changes,
       });
       waiting.current -= 1;
+      saves += 1;
       if (error) {
         stale.current = true;
         toast.error(
