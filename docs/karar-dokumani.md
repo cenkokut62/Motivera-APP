@@ -489,10 +489,12 @@ Tüm modüller flow motoru üzerinde kurulur.
 
 ## 11. Bordro Yaklaşımı
 
-- Motivera **bordro hesaplamaz.** Bordronun **girdilerini** üretir: izin, avans kesintisi, fazla mesai, prim, eksik gün.
-- Ay sonunda girdiler bir **bordro dönemi** olarak kilitlenir. Excel olarak veya Logo/Mikro içe aktarma formatında dışa aktarılır.
-- **İleride:** API ile Logo, Mikro, Netsis gibi bordro yazılımlarına otomatik aktarım.
-- **İleride (bilgilendirme amaçlı):** Net-brüt hesaplayıcı ve tahmini bordro görünümü.
+**Karar 2026-12-27:** Motivera bordroyu kendisi hesaplar (önceki "bordro hesaplamaz, yalnızca girdi üretir" kararının yerine geçer). Kapsam, yasal dayanak, hazırlık durumu ve fazlar: `docs/bordro-yol-haritasi.md`.
+
+- Oran, tavan, dilim ve istisnalar tarihli parametredir, koda yazılmaz.
+- Ay sonunda girdiler bir **bordro dönemi** olarak kilitlenir; kilitli dönem değişmez, düzeltme ayrı bordrodur.
+- Bordro yayını, mali müşavirin örnek bordrolarıyla kuruşu kuruşuna tutmadan ve bir paralel dönem çalışılmadan yapılmaz.
+- Logo/Mikro aktarımı ve banka dosyası biçimleri sonraki fazdır.
 
 ---
 
@@ -854,7 +856,7 @@ Fazların güncel durumu ve kararı verilmiş ama yapılmamış işlerin tam lis
 | **3. Talep deneyimi** | Talep API'si (Expo için); web onay kutusu; bildirimler (Resend, Expo Push); talep zaman çizelgesi; e-postadan onay | Avans uçtan uca çalışır, Expo uygulaması bağlanabilir |
 | **4. Genelleme** | İzin modülü; şablon kütüphanesi; duyuru | Motorun genel olduğu kanıtlanır |
 | **5. Ticarileşme** | Paketler, ödeme, e-fatura, kurulum sihirbazı, tanıtım sitesi, SMS sağlayıcısı ve Spechy (sesli) entegrasyonu, yasal metinler | Satışa hazır ürün, pilot firmalar |
-| **6. Genişleme** | Disiplin, evrak, zimmet, masraf, işe giriş/çıkış, raporlar, bordro dışa aktarma | Tam idari paket |
+| **6. Genişleme** | Disiplin, evrak, zimmet, masraf, işe giriş/çıkış, raporlar, bordro (bkz. §11) | Tam idari paket |
 | **7. Büyüme** | Logo/Mikro API, PDKS/vardiya, motivasyon modülü, AI destekli akış kurma, white-label | Rekabet avantajı |
 
 ---
