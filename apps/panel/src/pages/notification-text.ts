@@ -20,6 +20,8 @@ export type NotificationKind =
   | "advance_document"
   | "advance_payment"
   | "chat_mention"
+  | "chat_reminder"
+  | "chat_task"
   | "training_expiring"
   | "survey_open"
   | "survey_reminder"
@@ -92,6 +94,7 @@ export interface Notification {
     delete_after?: string;
     /** approval_reminder: the requester pressed "Hatırlat". */
     manual?: boolean;
+    conversation?: string;
   };
   created_at: string;
   read_at: string | null;
@@ -258,7 +261,23 @@ export function describe(n: Pick<Notification, "kind" | "data">): {
         to: "abonelik",
       };
     case "chat_mention":
-      return { title: t("{name} sizden bahsetti", { name: n.data.from ?? "" }), to: "sohbet" };
+      return {
+        title: t("{name} sizden bahsetti", { name: n.data.from ?? "" }),
+        to: `sohbet/${n.data.conversation ?? ""}`,
+      };
+    case "chat_reminder":
+      return {
+        title: t("Hatırlatma: sohbette bir mesaj"),
+        to: `sohbet/${n.data.conversation ?? ""}?mesaj=${n.data.message ?? ""}`,
+      };
+    case "chat_task":
+      return {
+        title: t("{name} size görev verdi: {title}", {
+          name: n.data.from ?? "",
+          title: n.data.title ?? "",
+        }),
+        to: "onaylar",
+      };
     case "advance_converted":
       return n.data.team
         ? {

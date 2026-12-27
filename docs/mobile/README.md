@@ -12,7 +12,7 @@ Expo uygulaması (`motivera-mobile` deposu) için backend sözleşmesi. Backend'
 2. **Talep ayrıntısı:** `request_detail` (`can_message`, `can_remind`, `budget`), `request_messages`, `send_request_message`, `remind_request`; bildirim türü `request_message` ("Talep yazışması").
 3. **Duyuru ayrıntısı:** `announcement_details` (yayınlayan, en çok 5 dosya, bağlantılar) ve `my_announcements.pinned` ("Duyurular"). Bugün yalnızca ilk dosya açılıyor.
 4. **Evrak sürüm notu:** `my_documents.note`; `version` > 1 ise "Bu sürümde değişen: …".
-5. **Bildirim metni ve dokununca açılacak ekran:** `survey_reminder`, `request_message`, `policy_reminder` (push `data.policyId`), `policy_review`.
+5. **Bildirim metni ve dokununca açılacak ekran:** `survey_reminder`, `request_message`, `policy_reminder` (push `data.policyId`), `policy_review`; yetkililerin listesinde ayrıca `chat_reminder`, `chat_task` (push yok).
 6. **Hatırlatma metni:** `approval_reminder` içinde `data.manual: true` ise "süresi doluyor" denmez.
 
 **İsteğe bağlı**
@@ -124,6 +124,8 @@ Yalnızca `panel.access` yetkisi olan kişiler; modül `my_features` içinde `ch
 - `chat_send(p_conversation_id, p_id, p_body, p_reply_to?, p_files?, p_mentions?, p_important?, p_forwarded?)`. `p_id` istemcinin ürettiği uuid; aynı kimlikle tekrar zararsız. Metin en çok 4000 karakter; `p_files` en çok 10 `{path, name}`.
 - `chat_edit(p_message_id, p_body)`, `chat_delete(p_message_id)`, `chat_mark_read(p_conversation_id, p_at)`, `chat_mute(p_conversation_id, p_muted)`, `chat_typing(p_conversation_id)`.
 - Yanıt dizisi: `chat_send` isteğe bağlı `p_thread` (ilk mesajın kimliği) alır; dizi yanıtı `chat_messages_of` listesinde ve `last` içinde görünmez. `chat_thread_of(p_root)` ilk mesaj ve yanıtları eskiden yeniye verir (en son 200), `chat_threads_of(p_conversation_id, p_since)` → `root_id, replies, unread`, `chat_thread_read(p_root)` diziyi okundu yapar. `chat_root(p_message_id)` arama, bahsetme ya da kayıttan gelen mesajın dizisini söyler (konuşmadaysa boş). `chat_list.unread` takip edilen dizilerin okunmamışlarını da sayar. Realtime `message` olayında dizi yanıtı `thread` ve `followers` taşır: sesi yalnızca `followers` içindeyseniz çalın.
+- Hatırlatma: `chat_remind(p_message_id, p_at)` (`p_at` boş: kaldırır), `chat_reminders_of(p_conversation_id)` → `message_id, remind_at`. Bildirim `kind: 'chat_reminder'`, `data: {conversation, message}`; push yok.
+- Mesajdan görev: `chat_task_create(p_message_id, p_title, p_assignee, p_due_on?)`, `chat_tasks_of(p_conversation_id)` → `id, message_id, title, assignee_name, due_on, done, can_close, can_delete`, `chat_my_tasks(p_tenant_id)` → `id, conversation_id, message_id, title, from_name, due_on, created_at` (açık görevlerim; konuşma ve mesaj boş olabilir), `chat_task_close(p_task_id, p_delete?)`. Bildirim `kind: 'chat_task'`, `data: {conversation, message, title, from}`; push yok. `my_tasks` içinde görünmez.
 - Tepki: `chat_react(p_message_id, p_reaction)` (`done`, `seen`, `party`), `chat_reactions_of(p_conversation_id, p_since)`.
 - İşaretler: `chat_pin(p_message_id, p_on)`, `chat_save(p_message_id, p_on)`, `chat_ack(p_message_id)` ("Okudum"), `chat_marks_of(p_conversation_id, p_since)` → `message_id, important, forwarded, pinned, saved, acked, ack_count, ack_total, ack_users`, `chat_pins(p_conversation_id)`.
 - İletme: dosyayı hedef konuşmanın yoluna yeniden yükleyin, `p_forwarded: true` ve `p_mentions: []` gönderin.

@@ -26,6 +26,7 @@ import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { useWaitingChanged, waitingChanged } from "../lib/waiting";
 import { AdvanceDocuments } from "./advance-documents";
+import { type ChatTask, ChatTaskDetail } from "./chat-tasks";
 import { type Task, TaskDialog } from "./flow-tasks";
 import { type IbanWaiting, IbanDetail } from "./iban-section";
 import { own } from "./payroll-section";
@@ -72,7 +73,8 @@ interface Decision {
 type Item =
   | { key: string; kind: "approval"; name: string; title: string; approval: Approval }
   | { key: string; kind: "task"; name: string; title: string; task: Task }
-  | { key: string; kind: "iban"; name: string; title: string; iban: IbanWaiting };
+  | { key: string; kind: "iban"; name: string; title: string; iban: IbanWaiting }
+  | { key: string; kind: "chat"; name: string; title: string; chat: ChatTask };
 
 /** Hours left to decide; negative is late. */
 const hoursLeft = (due: string | null | undefined) =>
@@ -102,6 +104,7 @@ export function ApprovalsPage() {
   const [approvals, setApprovals] = useState<Approval[] | null>();
   const [tasks, setTasks] = useState<Task[] | null>();
   const [ibans, setIbans] = useState<IbanWaiting[]>();
+  const [chatTasks, setChatTasks] = useState<ChatTask[]>([]);
   const [dues, setDues] = useState<Record<string, string>>({});
   const [photos, setPhotos] = useState<{ approval_id: string; avatar_path: string }[]>([]);
   const photoUrls = useSignedUrls(
@@ -125,6 +128,11 @@ export function ApprovalsPage() {
     supabase.rpc("my_tasks", { p_tenant_id: panel.tenantId }).then(({ data, error }) => {
       setTasks(error ? null : (data as unknown as Task[]));
     });
+    // A firm without chat, or a failure, leaves the box without chat tasks.
+    if (panel.features.has("chat"))
+      supabase.rpc("chat_my_tasks", { p_tenant_id: panel.tenantId }).then(({ data }) => {
+        setChatTasks((data as ChatTask[] | null) ?? []);
+      });
     supabase.rpc("iban_requests", { p_tenant_id: panel.tenantId }).then(({ data }) => {
       setIbans((data as IbanWaiting[] | null) ?? []);
     });
@@ -139,7 +147,7 @@ export function ApprovalsPage() {
     supabase
       .rpc("approval_photos", { p_tenant_id: panel.tenantId })
       .then(({ data }) => setPhotos((data as typeof photos | null) ?? []));
-  }, [panel.tenantId]);
+  }, [panel.tenantId, panel.features]);
   useEffect(reload, [reload, panel.revision]);
   useWaitingChanged(reload);
 
@@ -159,6 +167,13 @@ export function ApprovalsPage() {
       title: task.title,
       task,
     })),
+    ...chatTasks.map((chat): Item => ({
+      key: `c:${chat.id}`,
+      kind: "chat",
+      name: chat.from_name ?? nobody,
+      title: chat.title,
+      chat,
+    })),
     ...(ibans ?? []).map((iban): Item => ({
       key: `i:${iban.id}`,
       kind: "iban",
@@ -169,7 +184,7 @@ export function ApprovalsPage() {
   ];
   const shown = all.filter(
     (i) =>
-      (kind === "all" || i.kind === kind) &&
+      (kind === "all" || (i.kind === "chat" ? kind === "task" : i.kind === kind)) &&
       `${i.name} ${i.title}`
         .toLocaleLowerCase(dateTime.resolvedOptions().locale)
         .includes(query.toLocaleLowerCase(dateTime.resolvedOptions().locale)),
@@ -337,7 +352,9 @@ export function ApprovalsPage() {
                             ? dues[i.approval.id]
                             : i.kind === "task"
                               ? i.task.due_at
-                              : undefined
+                              : i.kind === "chat" && i.chat.due_on
+                                ? `${i.chat.due_on}T23:59:00`
+                                : undefined
                         }
                       />
                     </button>
@@ -396,6 +413,8 @@ export function ApprovalsPage() {
                       : t("Sizden bir işlem bekleniyor."))}
                 </p>
               </>
+            ) : item.kind === "chat" ? (
+              <ChatTaskDetail key={item.key} task={item.chat} onDone={reload} />
             ) : (
               <IbanDetail key={item.key} item={item.iban} onDone={reload} />
             )
