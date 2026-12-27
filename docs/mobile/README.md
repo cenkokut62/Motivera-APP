@@ -18,8 +18,10 @@ Expo uygulaması (`motivera-mobile` deposu) için backend sözleşmesi. Backend'
 **İsteğe bağlı**
 
 - Vekile devir (`my_delegation`, `set_delegation`), gönderim öncesi şart kontrolü (`check_request`), sunucu taslağı (`request_drafts` tablosu; uygulama taslağı bugün yalnızca cihazda tutuyor), sekme rozetleri (`my_waiting`).
+- Onay kutusunda süre ve geçmiş kararlar (`my_approval_dues`, `my_decisions`, "Talep ayrıntısı").
+- Kartta `employee_personal.neighborhood` ve `school_department`, firmanın özel kart alanları (`custom_fields`; `kind = 'file'` atlanır).
 
-**Henüz başlamayın:** ekip içi sohbet (yalnızca `panel.access` yetkilileri). İki adımlı doğrulama isteyen firmada nasıl açılacağı karara bağlanmadı.
+**Henüz başlamayın:** ekip içi sohbet (yalnızca `panel.access` yetkilileri; sözleşme "Ekip içi sohbet" bölümünde). İki adımlı doğrulama isteyen firmada nasıl açılacağı karara bağlanmadı.
 
 ## Mobil uygulamaya başlarken (2026-12-16)
 
@@ -103,6 +105,38 @@ Hepsi isteğe bağlıdır; mevcut çağrıların davranışı değişmedi.
 - `check_request(p_tenant_id, p_flow_id, p_input)` → `{rules[{label,ok}], approvers[ad]}` ya da `null`. Hiçbir şey kaydetmez.
 - `request_drafts` tablosu (`tenant_id, employee_id, flow_id, input`): kişi yalnızca kendi taslağını okur ve yazar. Dosya yolu ve onay kutusu saklanmaz; 30 gün dokunulmayan silinir.
 - Bildirim: yeni tür `request_message` (`data.run_id`; talep sahibine gidende `own: true`; push "talepler" konusunda, mesaj metni taşımaz). `approval_reminder` talep edenin isteğiyle geldiğinde `data.manual: true` olur; metni "süre doluyor" demez.
+
+## Ekip içi sohbet (yalnızca `panel.access`, 2026-12-27)
+
+Yalnızca `panel.access` yetkisi olan kişiler; modül `my_features` içinde `chat`. Tablolara doğrudan erişim yok, her şey RPC. Mobil ekranı henüz istenmiyor (yukarıda).
+
+**Liste ve konuşma**
+
+- `chat_people(p_tenant_id)` → `user_id, name, detail, avatar_path`.
+- `chat_list(p_tenant_id)` → `id, title, direct, last_message_at, last, unread, muted, manageable, members, about, photo_path, send_admins_only, info_admins_only, add_admins_only`. `members`: `{user_id, name, avatar_path, detail, manager, active, last_read_at}`.
+- `chat_start(p_tenant_id, p_users[], p_title?)` → konuşma kimliği. Grup adı en çok 80 karakter, grupta en çok 100 kişi.
+- `chat_messages_of(p_conversation_id, p_before?, p_limit = 50)` → `id, author_id, author_name, body, event, event_name, created_at, edited_at, deleted, reply, files`. `created_at` mikrosaniyelidir: değiştirmeden geri gönderin.
+- `event` değerleri: `created, renamed, added, removed, left, about, photo, admin, unadmin, settings` (tanımadığınızı göstermeyin).
+- `chat_search(p_tenant_id, p_query)`, `chat_mentions(p_tenant_id)`, `chat_saved(p_tenant_id)` → `id, conversation_id, author_name, body, created_at`.
+
+**Mesaj**
+
+- `chat_send(p_conversation_id, p_id, p_body, p_reply_to?, p_files?, p_mentions?, p_important?, p_forwarded?)`. `p_id` istemcinin ürettiği uuid; aynı kimlikle tekrar zararsız. Metin en çok 4000 karakter; `p_files` en çok 10 `{path, name}`.
+- `chat_edit(p_message_id, p_body)`, `chat_delete(p_message_id)`, `chat_mark_read(p_conversation_id, p_at)`, `chat_mute(p_conversation_id, p_muted)`, `chat_typing(p_conversation_id)`.
+- Tepki: `chat_react(p_message_id, p_reaction)` (`done`, `seen`, `party`), `chat_reactions_of(p_conversation_id, p_since)`.
+- İşaretler: `chat_pin(p_message_id, p_on)`, `chat_save(p_message_id, p_on)`, `chat_ack(p_message_id)` ("Okudum"), `chat_marks_of(p_conversation_id, p_since)` → `message_id, important, forwarded, pinned, saved, acked, ack_count, ack_total, ack_users`, `chat_pins(p_conversation_id)`.
+- İletme: dosyayı hedef konuşmanın yoluna yeniden yükleyin, `p_forwarded: true` ve `p_mentions: []` gönderin.
+
+**Grup yönetimi**
+
+- `chat_rename`, `chat_add`, `chat_remove(p_conversation_id, p_user_id)` (kendiniz: ayrılma), `chat_set_admin`, `chat_set_about` (en çok 500 karakter), `chat_set_photo`, `chat_set_rules`, `chat_delete_group`.
+
+**Dosya, anlık bağlantı, durum**
+
+- Depolama: özel `chat-files`, yol `<tenant_id>/<conversation_id>/<uuid>.<uzantı>`, en çok 20 MB; PDF, JPEG, PNG, WebP, GIF, TXT, CSV, Word, Excel, PowerPoint. Okuma imzalı adresle.
+- Realtime: özel kanal `tenant:<tenant_id>:chat:<user_id>`, broadcast olayı `chat`, yük `{type, conversation, …}`. `typing` ve `ack` dışında listeyi yenileyin; `ack` yalnızca işaretleri yeniler. Bağlantı kurulunca her şeyi yeniden okuyun (kopukken gelenler kaybolur).
+- Çevrimiçi: özel kanal `tenant:<tenant_id>:online`, Presence (anahtar kullanıcı kimliği).
+- İzinde: `chat_leave(p_tenant_id)` → `user_id, back_on`.
 
 ## Güvenlik doğrulaması (CAPTCHA)
 
