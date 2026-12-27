@@ -1843,3 +1843,68 @@ test("a full chat keeps the confirmation button on screen", async ({ page }) => 
   await page.waitForTimeout(600);
   await page.screenshot({ path: "test-results/chat-full.png" });
 });
+
+test("chat answers in a thread beside the conversation", async ({ page }) => {
+  const message = (id: string, body: string) => ({
+    id: `00000000-0000-4000-a000-000000000c${id}`,
+    author_id: CHAT_MERT,
+    author_name: "Mert Aksoy",
+    body,
+    reply: null,
+    files: [],
+    deleted: false,
+    edited_at: null,
+    created_at: `2026-12-27T09:${id}:00.000000+00:00`,
+    event: null,
+    event_name: null,
+  });
+  const root = message("01", "Yeni dönem hedeflerini yayınladım, herkes okuyabilir.");
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_features: ["chat"],
+      my_permissions: ["panel.access"],
+      chat_list: [CHAT_GROUP],
+      chat_messages_of: [root],
+      chat_threads_of: [
+        // An older thread whose first message is not among the loaded ones.
+        { root_id: "00000000-0000-4000-a000-000000000c00", replies: 1, unread: 1 },
+        { root_id: root.id, replies: 2, unread: 1 },
+      ],
+      chat_thread_of: [
+        root,
+        message("02", "Ankara hedefi geçen yıla göre yüksek, konuşalım mı?"),
+        message("03", "Salı 10:00 uygun."),
+      ],
+    },
+  });
+  await signIn(page);
+  await page.goto(`/ornek-tekstil/sohbet/${CHAT_GROUP.id}`);
+  const chat = page.getByRole("region", { name: "Ocak bordrosu" });
+  await expect(chat.getByText("1 yeni")).toBeVisible();
+  const thread = page.getByRole("region", { name: "Yanıt dizisi" });
+  await chat.getByRole("button", { name: "2 dizide yeni yanıt" }).click();
+  await expect
+    .poll(() => calls.chat_thread_of?.[0])
+    .toEqual({ p_root: "00000000-0000-4000-a000-000000000c00" });
+  await page.keyboard.press("Escape");
+  await expect(thread).toHaveCount(0);
+  calls.chat_thread_read = [];
+  await chat.getByRole("button", { name: /2 yanıt/ }).click();
+
+  await expect(thread.getByText("Salı 10:00 uygun.")).toBeVisible();
+  await expect.poll(() => calls.chat_thread_read?.[0]).toEqual({ p_root: root.id });
+  await thread.getByRole("textbox", { name: "Diziye yanıt" }).fill("Takvime ekledim.");
+  await thread.getByRole("button", { name: "Gönder", exact: true }).click();
+  await expect
+    .poll(() => calls.chat_send?.[0])
+    .toMatchObject({ p_body: "Takvime ekledim.", p_thread: root.id });
+  await page.screenshot({ path: "test-results/chat-thread-1280.png" });
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.screenshot({ path: "test-results/chat-thread-1600.png" });
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.screenshot({ path: "test-results/chat-thread-375.png" });
+  await page.evaluate(() => document.documentElement.classList.add("dark"));
+  await page.screenshot({ path: "test-results/chat-thread-375-dark.png" });
+  await thread.getByRole("button", { name: "Diziyi kapat" }).click();
+  await expect(thread).toHaveCount(0);
+});

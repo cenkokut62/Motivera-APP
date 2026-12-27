@@ -6432,4 +6432,11 @@ export default {
   Kaydettiklerim: "Guardados",
   "Kaydettiğiniz mesaj yok.": "No tiene mensajes guardados.",
   "Mesajlar yüklenemedi.": "No se pudieron cargar los mensajes.",
+  "Yanıt dizisi": "Hilo de respuestas",
+  "Diziyi kapat": "Cerrar el hilo",
+  "Dizideki mesajlar": "Mensajes del hilo",
+  "Diziye yanıt": "Responder en el hilo",
+  "Diziye yanıt yazın": "Escriba una respuesta en el hilo",
+  "{count} yeni": "Nuevos: {count}",
+  "{count} dizide yeni yanıt": "Hilos con respuestas nuevas: {count}",
 } satisfies Catalog;

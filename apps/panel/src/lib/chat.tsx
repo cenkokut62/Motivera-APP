@@ -58,6 +58,9 @@ export interface ChatEvent {
   message?: string;
   user?: string;
   at?: string;
+  /** On a reply in a thread: the first message, and who is told of replies. */
+  thread?: string;
+  followers?: string[];
 }
 
 interface ChatState {
@@ -163,8 +166,14 @@ export function ChatProvider({ panel, children }: { panel: PanelState; children:
           const e = payload as ChatEvent;
           emit(e);
           if (e.type === "typing" || e.type === "ack") return;
-          if (e.type === "message" && e.user !== userId && e.conversation) {
-            announce.current.add(e.conversation);
+          if (
+            e.type === "message" &&
+            e.user !== userId &&
+            e.conversation &&
+            (!e.thread || e.followers?.includes(userId))
+          ) {
+            // The toast shows the last message of the conversation, which a reply is not.
+            if (!e.thread) announce.current.add(e.conversation);
             // Rings from the broadcast itself: a hidden tab would delay anything after a timer.
             const rings = shouldRing({
               mine: false,
