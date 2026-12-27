@@ -109,6 +109,7 @@ import { DocumentsSection } from "./documents-section";
 import { AssetsSection, OpenAssetsNotice } from "./assets-section";
 import { ChecklistSection, LeaverChecklistNotice } from "./checklists-parts";
 import { LeaveSection } from "./leave-section";
+import { AbsenceSection } from "./absence-section";
 import { AdvanceCardSection } from "./advance-card-section";
 import { PayrollSection } from "./payroll-section";
 import { HistorySection } from "./history-section";
@@ -1339,8 +1340,9 @@ export function EmployeeCardView({
                 </TabsContent>
               )}
               {showLeave && (
-                <TabsContent value={LEAVE_TAB}>
+                <TabsContent value={LEAVE_TAB} className="flex flex-col gap-4">
                   <LeaveSection panel={panel} employeeId={employee.id} />
+                  <AbsenceSection employeeId={employee.id} />
                 </TabsContent>
               )}
               {showAssets && (

@@ -198,6 +198,8 @@ const DONE = [
     "probation-dialog",
     "checklists-parts",
     "absence-block",
+    "absence-dialog",
+    "absence-section",
     "advance-documents",
     "advance-settle",
     "approvals",

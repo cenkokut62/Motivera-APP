@@ -382,6 +382,8 @@ Akış bir PDF üretince çalışanın `employee_documents` listesine `kind: "Be
 
 İK'nın elle işlediği kayıtlar `absences` tablosundadır: `id`, `employee_id`, `kind` (`no_show` gelmedi, `late` geç geldi, `left_early` erken çıktı), `on_date`, `ends_on`. Kişi yalnızca kendi kayıtlarını okur, yazma yoktur. Ekran zorunlu değildir. Geriye uyumlu.
 
+2026-12-27: yeni sütunlar `at_time` (geç gelmede geliş, erken çıkmada çıkış saati), `minutes` (vardiyaya göre kaçırılan dakika) ve `days` (`no_show` için iş günü sayısı). Eski kayıtlarda `at_time` ve `minutes` boştur.
+
 ### Eğitim ve sertifika (2026-12-25)
 
 `my_features` yeni değer `training`. Kişinin kayıtları `training_records` (`training_id`, `completed_on`, `expires_on`; süresizse `null`), adları `trainings` (`id`, `name`, `valid_months`) tablosundadır; yalnızca okuma. Yeni `notifications.kind`: `training_expiring` (`data: {title, expired, own, subject_name}`; `own: true` kişinin kendi sertifikası), push tercihi `documents` grubunda. Geriye uyumlu.
@@ -626,6 +628,7 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 
 ## Değişiklik günlüğü
 
+- **2026-12-27** — İzin takvimi: `absences` tablosuna `at_time`, `minutes`, `days`; `leave_calendar` satırlarının sonuna `department_id` ve `department`. Yalnızca ek alan, geriye uyumlu; mobilde zorunlu iş yok.
 - **2026-12-27** — Evrak: `rpc('my_documents')` cevabına `note` eklendi (sürüm notu); `document_reminder` artık yönetici elle de gönderebilir, veri şekli aynı. Panel tarafında `document_report` bölüm döndürür, `remind_document` ve `document_stats` yalnızca web. Geriye uyumlu.
 
 - **2026-12-27:** Anketler çok soruluk oldu: `rpc('my_survey_forms')` ve `rpc('answer_survey_form')`, yeni bildirim türü `survey_reminder` (yukarıda, "Çalışan anketi"). **Mobilde yeni ekran gerekir;** yapılana kadar çok soruluk anketler telefonda görünmez. Eski çağrılar yalnızca tek soruluk tavsiye anketi için çalışmaya devam eder.
