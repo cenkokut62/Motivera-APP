@@ -15,7 +15,15 @@ import { WithStatus, useStatus } from "./chat-status";
 type Confirm = { kind: "leave" } | { kind: "delete" } | { kind: "remove"; member: ChatMember };
 
 /** A group's photo, details, members, admins and permissions. */
-export function GroupManage({ chat, onLeft }: { chat: Conversation; onLeft: () => void }) {
+export function GroupManage({
+  chat,
+  onLeft,
+  onPerson,
+}: {
+  chat: Conversation;
+  onLeft: () => void;
+  onPerson: (userId: string) => void;
+}) {
   const status = useStatus();
   const panel = usePanel();
   const { reload } = useChat();
@@ -242,9 +250,16 @@ export function GroupManage({ chat, onLeft }: { chat: Conversation; onLeft: () =
               const name = m.name ?? UNKNOWN_PERSON;
               return (
                 <li key={m.user_id} className="flex items-center gap-2 py-1.5">
-                  <WithStatus id={m.user_id}>
-                    <Avatar name={name} id={m.user_id} size={34} src={avatar(m.avatar_path)} />
-                  </WithStatus>
+                  <button
+                    type="button"
+                    aria-label={t("{name}: kişi kartı", { name })}
+                    onClick={() => onPerson(m.user_id)}
+                    className="rounded-full"
+                  >
+                    <WithStatus id={m.user_id}>
+                      <Avatar name={name} id={m.user_id} size={34} src={avatar(m.avatar_path)} />
+                    </WithStatus>
+                  </button>
                   <span className="flex min-w-0 flex-1 flex-col pl-1">
                     <span className="truncate text-sm font-medium">
                       {name}

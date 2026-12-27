@@ -2399,3 +2399,105 @@ test("chat schedules, pins, marks unread and narrows a search", async ({ page })
     .poll(() => calls.chat_unschedule)
     .toEqual([{ p_id: "00000000-0000-4000-a000-000000000e02" }]);
 });
+
+test("chat lists shared files and links, views them in place and shows who a member is", async ({
+  page,
+}) => {
+  const file = (n: number, name: string, mime: string) => ({
+    path: `ornek/${n}`,
+    name,
+    mime,
+    size: 248_000,
+  });
+  const at = (n: number) => `2026-12-27T09:0${n}:00.000000+00:00`;
+  const message = (n: number, body: string, files: ReturnType<typeof file>[] = []) => ({
+    id: `00000000-0000-4000-a000-000000000d0${n}`,
+    author_id: n % 2 ? CHAT_ME : CHAT_MERT,
+    author_name: n % 2 ? "Elif Kaya" : "Mert Aksoy",
+    body,
+    reply: null,
+    files,
+    deleted: false,
+    edited_at: null,
+    created_at: at(n),
+    event: null,
+    event_name: null,
+  });
+  const photos = [file(1, "fuar-standi.jpg", "image/jpeg"), file(2, "vitrin.png", "image/png")];
+  const group = {
+    ...CHAT_GROUP,
+    members: CHAT_GROUP.members.map((m) =>
+      m.user_id === CHAT_MERT ? { ...m, employee_id: "00000000-0000-4000-a000-000000000d99" } : m,
+    ),
+  };
+  await mockBackend(page, {
+    rpc: {
+      my_features: ["chat"],
+      my_permissions: ["panel.access", "employees.view"],
+      chat_list: [group],
+      chat_messages_of: [
+        message(3, "@Mert Aksoy fuar fotoğrafları ektedir.", photos),
+        message(2, "Plan burada: https://motivera.app/yardim"),
+        message(1, "Fuar hazırlığı için buradan yazalım."),
+      ],
+      chat_files_of: photos.map((f) => ({
+        ...f,
+        message_id: message(3, "").id,
+        author_name: "Elif Kaya",
+        created_at: at(3),
+      })),
+      chat_links_of: [
+        {
+          message_id: message(2, "").id,
+          body: "Plan burada: https://motivera.app/yardim",
+          author_name: "Mert Aksoy",
+          created_at: at(2),
+        },
+      ],
+    },
+  });
+  await signIn(page);
+  await page.goto(`/ornek-tekstil/sohbet/${group.id}`);
+  const chat = page.getByRole("region", { name: "Ocak bordrosu" });
+  const box = chat.getByRole("textbox", { name: "Mesaj" });
+  await box.fill("Yarım kalan cümle");
+  const address = page.url();
+  await page.screenshot({ path: "test-results/chat-rows-1280.png" });
+
+  await chat.getByRole("button", { name: "Grup bilgisi" }).click();
+  const info = page.getByRole("complementary", { name: "Grup bilgisi" });
+  await page.screenshot({ path: "test-results/chat-info-1280.png" });
+  await info.getByRole("tab", { name: "Dosyalar" }).click();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "test-results/chat-info-files.png" });
+  await info.getByRole("button", { name: "fuar-standi.jpg" }).click();
+  const viewer = page.getByRole("dialog");
+  await expect(viewer.getByText("1 / 2")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(viewer.getByRole("heading", { name: "vitrin.png" })).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "test-results/chat-image-viewer.png" });
+  await page.keyboard.press("Escape");
+  await info.getByRole("tab", { name: "Bağlantılar" }).click();
+  await expect(info.getByRole("link", { name: "https://motivera.app/yardim" })).toBeVisible();
+
+  await info.getByRole("tab", { name: "Grup" }).click();
+  await info.getByRole("button", { name: "Mert Aksoy: kişi kartı" }).click();
+  const card = page.getByRole("dialog");
+  await expect(card.getByRole("link", { name: "Personel kartını aç" })).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "test-results/chat-person.png" });
+  await page.keyboard.press("Escape");
+  await expect(card).toHaveCount(0);
+  await info.getByRole("button", { name: "Kapat" }).click();
+  expect(page.url()).toBe(address);
+  await expect(box).toHaveValue("Yarım kalan cümle");
+
+  await page.setViewportSize({ width: 375, height: 760 });
+  await page.screenshot({ path: "test-results/chat-rows-375.png" });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.evaluate(() => document.documentElement.classList.add("dark"));
+  await page.screenshot({ path: "test-results/chat-rows-375-dark.png" });
+  await chat.getByRole("button", { name: "Grup bilgisi" }).click();
+  await page.screenshot({ path: "test-results/chat-info-375-dark.png" });
+});

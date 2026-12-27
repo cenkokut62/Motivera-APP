@@ -54,7 +54,6 @@ import { holdWatching } from "../lib/chat-sound";
 import { WithStatus, lastSeenLabel, useStatus } from "./chat-status";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
-import { ChatInfo } from "./chat-dialogs";
 import {
   type ChatFile,
   type ChatMessage,
@@ -81,6 +80,9 @@ import {
 } from "./chat-marks";
 import { type Card, CardBox, type CardKind, QuickReplies, ShareDialog } from "./chat-cards";
 import { RecordViewer } from "./chat-viewer";
+import { FileViewer, downloadFile, viewable } from "./chat-files";
+import { InfoPanel } from "./chat-info";
+import { PersonCard } from "./chat-person";
 import { draftOf, setDraft } from "./chat-drafts";
 import { ScheduleDialog, morningOf, scheduleMessage } from "./chat-later";
 import { CommandList, type CommandName, matchCommands } from "./chat-commands";
@@ -183,6 +185,9 @@ export function ChatThread({
   const [editing, setEditing] = useState<ChatMessage | null>(null);
   const [deleting, setDeleting] = useState<ChatMessage | null>(null);
   const [info, setInfo] = useState(false);
+  const [person, setPerson] = useState<string | null>(null);
+  // The open file and the list the arrows walk through.
+  const [viewer, setViewer] = useState<{ files: ChatFile[]; path: string } | null>(null);
   const [typing, setTyping] = useState<Record<string, number>>({});
   const [away, setAway] = useState(false);
   const [highlight, setHighlight] = useState<string | null>(null);
@@ -397,6 +402,7 @@ export function ChatThread({
   const opener = useRef<HTMLElement | null>(null);
   const openThread = useCallback((id: string, to: string | null = null) => {
     opener.current = document.activeElement as HTMLElement | null;
+    setInfo(false);
     setThread({ root: id, target: to });
   }, []);
   function closeThread() {
@@ -568,7 +574,18 @@ export function ChatThread({
               <ArrowLeft />
             </Link>
           </Button>
-          <ChatIcon chat={chat} me={me} url={avatar} size={38} />
+          {chat.direct && others[0] ? (
+            <button
+              type="button"
+              aria-label={t("{name}: kişi kartı", { name })}
+              onClick={() => setPerson(others[0]!.user_id)}
+              className="shrink-0 rounded-full"
+            >
+              <ChatIcon chat={chat} me={me} url={avatar} size={38} />
+            </button>
+          ) : (
+            <ChatIcon chat={chat} me={me} url={avatar} size={38} />
+          )}
           <div className="flex min-w-0 flex-1 flex-col">
             <h2 className="flex items-center gap-2 font-heading text-[0.9375rem] font-semibold tracking-[-0.01em]">
               <span className="max-w-[80%] shrink-0 truncate">{name}</span>
@@ -614,7 +631,11 @@ export function ChatThread({
             variant="ghost"
             size="icon"
             aria-label={chat.direct ? t("Sohbet bilgisi") : t("Grup bilgisi")}
-            onClick={() => setInfo(true)}
+            aria-expanded={info}
+            onClick={() => {
+              setThread(null);
+              setInfo(!info);
+            }}
           >
             <Info />
           </Button>
@@ -694,7 +715,14 @@ export function ChatThread({
                     m={m}
                     mine={mine}
                     starts={starts}
-                    showAuthor={root ? true : !chat.direct}
+                    onPerson={setPerson}
+                    me={chat.members.find((x) => x.user_id === panel.userId)?.name}
+                    onView={(path) =>
+                      setViewer({
+                        files: (messages ?? []).flatMap((x) => x.files ?? []).filter(viewable),
+                        path,
+                      })
+                    }
                     replies={root ? undefined : threads.find((x) => x.root_id === m.id)}
                     onThread={root ? undefined : () => openThread(m.id)}
                     avatar={avatar(
@@ -782,8 +810,8 @@ export function ChatThread({
             );
           })}
           {pending.map((p) => (
-            <div key={p.id} className="mt-1 flex flex-col items-end">
-              <div className="max-w-[min(36rem,85%)] rounded-card bg-accent-soft px-3.5 py-2 text-sm text-on-accent-soft opacity-70">
+            <div key={p.id} className="mt-1 flex flex-col items-start pl-11">
+              <div className="max-w-[75ch] text-sm opacity-70">
                 {p.body && <p className="break-words whitespace-pre-wrap">{p.body}</p>}
                 {p.files.map((f) => (
                   <p key={f.path} className="truncate">
@@ -943,7 +971,14 @@ export function ChatThread({
           }}
         />
       )}
-      {!root && <ChatInfo chat={chat} open={info} onOpenChange={setInfo} onLeft={onLeft} />}
+      {person && <PersonCard chat={chat} userId={person} onClose={() => setPerson(null)} />}
+      {viewer && (
+        <FileViewer
+          files={viewer.files}
+          path={viewer.path}
+          onPath={(path) => setViewer(path ? { ...viewer, path } : null)}
+        />
+      )}
       <ConfirmDialog
         icon={<Trash2 />}
         open={deleting !== null}
@@ -963,6 +998,18 @@ export function ChatThread({
   return (
     <div className="relative flex min-h-0 min-w-0 flex-1">
       {view}
+      {info && (
+        <InfoPanel
+          chat={chat}
+          pins={pins}
+          version={`${messages?.at(-1)?.id}:${messages?.filter((m) => m.deleted).length}`}
+          onClose={() => setInfo(false)}
+          onLeft={onLeft}
+          onJump={(id) => void jump(id)}
+          onPerson={setPerson}
+          onView={(files, path) => setViewer({ files, path })}
+        />
+      )}
       {thread && (
         <ChatThread
           key={thread.root}
@@ -1001,7 +1048,6 @@ function MessageRow({
   m,
   mine,
   starts,
-  showAuthor,
   avatar,
   fileUrl,
   highlighted,
@@ -1033,7 +1079,14 @@ function MessageRow({
   detail,
   card,
   onOpenCard,
+  onPerson,
+  onView,
+  me,
 }: {
+  /** My own name, to mark where I am mentioned. */
+  me?: string | null;
+  onPerson: (userId: string) => void;
+  onView: (path: string) => void;
   card?: Card;
   onOpenCard: () => void;
   poll?: Poll;
@@ -1062,7 +1115,6 @@ function MessageRow({
   mine: boolean;
   /** First of a block: carries the name, the photo and more space above. */
   starts: boolean;
-  showAuthor: boolean;
   avatar?: string;
   fileUrl: (path: string) => string | undefined;
   highlighted: boolean;
@@ -1076,36 +1128,40 @@ function MessageRow({
   detail?: string | null;
 }) {
   const author = m.author_name ?? UNKNOWN_PERSON;
+  const toMe = !mine && !m.deleted && !!me && !!m.body?.includes(`@${me}`);
   return (
     <div
       id={`mesaj-${m.id}`}
       className={cn(
-        "group flex items-end gap-2",
-        mine ? "flex-row-reverse" : "flex-row",
-        starts ? "mt-3" : "mt-1",
+        "group -mx-3 flex items-start gap-3 px-3 py-0.5 hover:bg-surface-muted/60 sm:-mx-5 sm:px-5",
+        starts && "mt-3",
+        toMe && "bg-accent-soft/40",
       )}
     >
-      {showAuthor && !mine && (
-        <span className="w-8 shrink-0 self-start">
-          {starts && <Avatar name={author} id={m.author_id ?? m.id} size={32} src={avatar} />}
-        </span>
-      )}
-      <div
-        className={cn(
-          "flex max-w-[min(36rem,82%)] min-w-0 flex-col gap-1",
-          mine ? "items-end" : "items-start",
+      <span className="w-8 shrink-0">
+        {starts && (
+          <button
+            type="button"
+            aria-label={t("{name}: kişi kartı", { name: author })}
+            onClick={() => m.author_id && onPerson(m.author_id)}
+            className="block rounded-full"
+          >
+            <Avatar name={author} id={m.author_id ?? m.id} size={32} src={avatar} />
+          </button>
         )}
-      >
-        {showAuthor && !mine && starts && (
-          <span className="max-w-full truncate text-xs font-medium text-foreground-muted">
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+        {starts && (
+          <span className="max-w-full truncate text-sm font-semibold">
             {author}
-            {detail && <span className="font-normal"> - {detail}</span>}
+            {detail && (
+              <span className="text-xs font-normal text-foreground-muted"> - {detail}</span>
+            )}
           </span>
         )}
         <div
           className={cn(
-            "flex max-w-full min-w-0 flex-col gap-1.5 rounded-card px-3.5 py-2 text-sm transition-shadow duration-(--duration-panel)",
-            mine ? "bg-accent-soft text-on-accent-soft" : "bg-surface-muted text-foreground",
+            "flex max-w-[75ch] min-w-0 flex-col items-start gap-1.5 rounded-control text-sm transition-shadow duration-(--duration-panel)",
             highlighted && "ring-2 ring-primary",
           )}
         >
@@ -1169,7 +1225,7 @@ function MessageRow({
             )
           )}
           {m.files?.map((f) => (
-            <FileItem key={f.path} file={f} url={fileUrl(f.path)} />
+            <FileItem key={f.path} file={f} url={fileUrl(f.path)} onView={onView} />
           ))}
         </div>
         {mark?.important && !m.deleted && (
@@ -1250,12 +1306,12 @@ function MessageRow({
                 x: mine ? t("Mesajınız") : author,
                 x2: clock(m.created_at),
               })}
-              className="self-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-60"
+              className="self-start opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-60"
             >
               <EllipsisVertical />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align={mine ? "end" : "start"}>
+          <DropdownMenuContent align="end">
             <div className="flex">
               {Object.entries(REACTIONS).map(([key, { label, icon: Icon }]) => (
                 <DropdownMenuItem
@@ -1345,36 +1401,35 @@ function MessageRow({
   );
 }
 
-function FileItem({ file, url }: { file: ChatFile; url?: string }) {
+function FileItem({
+  file,
+  url,
+  onView,
+}: {
+  file: ChatFile;
+  url?: string;
+  onView: (path: string) => void;
+}) {
   if (file.mime.startsWith("image/"))
     return (
-      <a href={url} target="_blank" rel="noopener noreferrer" className="block">
+      <button type="button" aria-label={file.name} onClick={() => onView(file.path)}>
         {/* Fixed box: the list does not move while the picture loads. */}
-        <span className="grid h-48 w-64 max-w-full place-items-center overflow-hidden rounded-control bg-background/60">
+        <span className="grid h-48 w-64 max-w-full place-items-center overflow-hidden rounded-control bg-surface-muted">
           {url && <img src={url} alt={file.name} className="size-full object-contain" />}
         </span>
-      </a>
+      </button>
     );
-  async function download() {
-    const { data, error } = await supabase.storage
-      .from("chat-files")
-      .createSignedUrl(file.path, 60, { download: file.name });
-    if (error) return toast.error(t("Dosya açılamadı"));
-    const a = document.createElement("a");
-    a.href = data.signedUrl;
-    a.click();
-  }
   return (
     <button
       type="button"
-      onClick={() => void download()}
-      className="flex max-w-full min-w-0 items-center gap-2.5 rounded-control bg-background/60 px-3 py-2 text-left hover:bg-background"
+      onClick={() => (viewable(file) ? onView(file.path) : void downloadFile(file))}
+      className="flex max-w-full min-w-0 items-center gap-2.5 rounded-control border border-border px-3 py-2 text-left hover:bg-surface-muted"
     >
       <FileText aria-hidden className="size-5 shrink-0" />
       <span className="flex min-w-0 flex-col">
         <span className="truncate font-medium">{file.name}</span>
-        <span className="text-xs opacity-75">
-          {fileSize(file.size)} · {t("indir")}
+        <span className="text-xs text-foreground-muted">
+          {fileSize(file.size)} · {viewable(file) ? t("aç") : t("indir")}
         </span>
       </span>
     </button>

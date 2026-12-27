@@ -18,6 +18,8 @@ import { supabase } from "./supabase";
 
 export interface ChatMember {
   user_id: string;
+  /** The personnel record, if there is one. */
+  employee_id?: string | null;
   name: string | null;
   avatar_path: string | null;
   /** Title and department. */
