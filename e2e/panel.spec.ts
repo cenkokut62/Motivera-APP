@@ -2103,7 +2103,7 @@ test("chat starts a poll and a task from the slash commands", async ({ page }) =
 
   const box = chat.getByRole("textbox", { name: "Mesaj" });
   await box.fill("/");
-  await expect(page.getByRole("option")).toHaveCount(2);
+  await expect(page.getByRole("option")).toHaveCount(4);
   await page.screenshot({ path: "test-results/chat-commands.png" });
   // The button does not wipe what was typed.
   await box.fill("/klasör/dosya");
@@ -2139,4 +2139,95 @@ test("chat starts a poll and a task from the slash commands", async ({ page }) =
   await page.evaluate(() => document.documentElement.classList.add("dark"));
   await box.fill("/");
   await page.screenshot({ path: "test-results/chat-poll-phone.png" });
+});
+
+test("chat shares a record, decides it from the card and keeps quick replies", async ({ page }) => {
+  const message = (n: number, body: string) => ({
+    id: `00000000-0000-4000-a000-000000000f0${n}`,
+    author_id: CHAT_MERT,
+    author_name: "Mert Aksoy",
+    body,
+    reply: null,
+    files: [],
+    deleted: false,
+    edited_at: null,
+    created_at: `2026-12-27T09:0${n}:00.000000+00:00`,
+    event: null,
+    event_name: null,
+  });
+  const direct = {
+    ...CHAT_GROUP,
+    id: "00000000-0000-4000-a000-000000000f10",
+    title: null,
+    direct: true,
+    members: CHAT_GROUP.members
+      .filter((m) => m.user_id === CHAT_ME || m.user_id === CHAT_MERT)
+      .map((m) => (m.user_id === CHAT_MERT ? { ...m, detail: "Muhasebe Uzmanı · Finans" } : m)),
+  };
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_features: ["chat", "documents", "announcements"],
+      my_permissions: ["panel.access"],
+      chat_list: [direct],
+      chat_last_seen: "2026-12-20T14:12:00+00:00",
+      chat_messages_of: [message(2, "Bir evrak paylaştı"), message(1, "Bir talep paylaştı")],
+      chat_cards_of: [
+        {
+          message_id: message(1, "").id,
+          kind: "request",
+          ref_id: "00000000-0000-4000-a000-000000000f21",
+          info: {
+            title: "Seyahat avansı",
+            person: "Burak Şahin",
+            status: "waiting",
+            outcome: null,
+            date: "2026-12-26T09:00:00+00:00",
+            mine: false,
+            approval_id: "00000000-0000-4000-a000-000000000f31",
+          },
+        },
+        { message_id: message(2, "").id, kind: "document", ref_id: null, info: null },
+      ],
+      my_announcements: [
+        {
+          id: "00000000-0000-4000-a000-000000000f41",
+          title: "Yılbaşı tatili",
+          published_at: "2026-12-24T09:00:00+00:00",
+        },
+      ],
+      chat_quick_replies_of: [
+        { id: "00000000-0000-4000-a000-000000000f51", body: "Bakıyorum, döneceğim." },
+      ],
+    },
+  });
+  await signIn(page);
+  await page.goto(`/ornek-tekstil/sohbet/${direct.id}`);
+  const chat = page.getByRole("region", { name: "Mert Aksoy" });
+  await expect(chat.getByRole("heading")).toContainText("- Muhasebe Uzmanı · Finans");
+  await expect(chat.getByText(/Son görülme 20 Aralık/)).toBeVisible();
+  await expect(chat.getByText("Bu kaydı görme yetkiniz yok")).toBeVisible();
+  await page.screenshot({ path: "test-results/chat-cards.png" });
+  await chat.getByRole("button", { name: "Onayla" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Onayla" }).click();
+  await expect
+    .poll(() => calls.decide_approval?.[0])
+    .toMatchObject({ p_approve: true, p_approval_id: "00000000-0000-4000-a000-000000000f31" });
+
+  const box = chat.getByRole("textbox", { name: "Mesaj" });
+  await box.fill("/duyuru");
+  await box.press("Enter");
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: /Yılbaşı tatili/ }).click();
+  await page.screenshot({ path: "test-results/chat-share.png" });
+  await dialog.getByRole("button", { name: "Paylaş" }).click();
+  await expect
+    .poll(() => calls.chat_card_send?.[0])
+    .toMatchObject({ p_kind: "announcement", p_ref: "00000000-0000-4000-a000-000000000f41" });
+
+  await box.fill("/hazır");
+  await box.press("Enter");
+  await page.screenshot({ path: "test-results/chat-reply.png" });
+  await dialog.getByRole("button", { name: "Bakıyorum, döneceğim.", exact: true }).click();
+  await expect(box).toHaveValue("Bakıyorum, döneceğim.");
+  await expect(box).toBeFocused();
 });

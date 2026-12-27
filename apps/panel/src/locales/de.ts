@@ -6591,4 +6591,32 @@ export default {
   "Son görülme bugün {time}": "Zuletzt heute um {time} gesehen",
   "Son görülme dün {time}": "Zuletzt gestern um {time} gesehen",
   "Son görülme {date} {time}": "Zuletzt gesehen {date} {time}",
+  "Bu kaydı görme yetkiniz yok": "Sie haben keinen Zugriff auf diesen Eintrag",
+  "Paylaşılan kayıt yalnızca yetkisi olana açılır.":
+    "Ein geteilter Eintrag öffnet sich nur mit Berechtigung.",
+  "Karar kaydedilemedi": "Die Entscheidung konnte nicht gespeichert werden",
+  "Talep onaylansın mı?": "Antrag genehmigen?",
+  "Talep reddedilsin mi?": "Antrag ablehnen?",
+  "Ayrıntıları Onay kutusunda görebilirsiniz.": "Details finden Sie im Genehmigungseingang.",
+  "Talep paylaş": "Antrag teilen",
+  "Evrak paylaş": "Dokument teilen",
+  "Duyuru paylaş": "Ankündigung teilen",
+  "Kayıt paylaşılamadı": "Der Eintrag konnte nicht geteilt werden",
+  "Sohbettekilerden yalnızca yetkisi olan açabilir.":
+    "Im Chat kann es nur öffnen, wer berechtigt ist.",
+  Paylaş: "Teilen",
+  "Liste yüklenemedi, yeniden deneyin.":
+    "Die Liste konnte nicht geladen werden, bitte erneut versuchen.",
+  "Paylaşılacak kayıt yok.": "Es gibt nichts zu teilen.",
+  "Hazır yanıt": "Textbaustein",
+  "Yalnızca siz görürsünüz. Seçtiğiniz metin yazma kutusuna gelir.":
+    "Nur Sie sehen diese. Der gewählte Text erscheint im Eingabefeld.",
+  "Hazır yanıt kaydedilemedi": "Der Textbaustein konnte nicht gespeichert werden",
+  "Hazır yanıt silinemedi": "Der Textbaustein konnte nicht gelöscht werden",
+  "{x} yanıtını sil": "Textbaustein {x} löschen",
+  "Yeni hazır yanıt": "Neuer Textbaustein",
+  "Bekleyen ya da sizin talepleriniz": "Offene oder eigene Anträge",
+  "Okuma onayıyla birlikte": "Mit Lesebestätigung",
+  "Yayındaki duyurular": "Veröffentlichte Ankündigungen",
+  "Sık yazdığınız metinler": "Häufig geschriebene Texte",
 } satisfies Catalog;
