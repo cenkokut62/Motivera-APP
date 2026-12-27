@@ -118,7 +118,9 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
    - Acil avans belgeleri veritabanında durur (dosya başına en çok 5 MB). Ücretsiz planda veritabanı sınırı 500 MB, 2026-12-25'te 103 MB; büyürse dosya sınırı düşürülmeli, fotoğraf küçültülmeli ya da plan yükseltilmeli.
    - Var olan firmaların avans akışlarında onay süresi 48 saat olarak kalır; `P-13` yalnızca yeni kopyalanan şablonda okunur. "Finans" ayrı alıcı değil (`advances.manage` yetkilileri). `P-16` yalnızca talepten açılan avansta işler.
    - Var olan firmaların İK rolüne yeni avans yetkileri kendiliğinden eklenmez; eski şablondan kopyalanmış akışlar, onay adımında "Avans kaydı açılsın" açılmadan kayıt açmaz.
-   - Bordro kesintisi hesabı kapsam dışıdır. Kart sekmesi, avans raporu ve elle kapatma tarayıcıda gerçek veriyle denenmedi.
+   - 2026-12-27: yeni Avanslar ekranı, taksit erteleme, kesinti dönemi ve kaynağı. Yalnızca sahte veriyle görüntülendi; canlıda denenmedi. Kısmi kesinti veritabanında hazır, ekranı yok (bordro kullanacak). Toplu banka ödemesi yok. Yeni taksit alanları firma veri kopyasında yok.
+   - `advance_emergency.test.sql` "within the API time limit" (5 MB belge, 8 sn) `main` üzerinde de düşüyor; incelenmedi.
+   - Bordro kesintisi hesabı henüz yok. Kart sekmesi, avans raporu ve elle kapatma tarayıcıda gerçek veriyle denenmedi.
 5. **Yönetmeliklerin çalışana açılması** (§7): sunucu ve panel yapıldı 2026-12-25; mobil ekran kodda var, cihazda denenmedi. Panele giren ama `policies.view` yetkisi olmayan kişi yönetmeliği panelde göremez, mobilde görür. Onaylamayana hatırlatma yok.
 6. **Personel kartı** (§4, §6):
    - Görev geçmişi (2026-12-25) yapıldı; kartta tarayıcıda görülmedi. İleri tarihli transfer yok; çalışan kendi geçmişini göremez.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseMoney } from "../lib/money";
-import { dueBy, nextMonth, type Installment } from "./advances";
+import { dueBy, nextMonth, splitPlan, type Installment } from "./advances";
 
 const row = (month: string, deducted_on: string | null = null): Installment => ({
   id: month,
@@ -9,6 +9,9 @@ const row = (month: string, deducted_on: string | null = null): Installment => (
   month,
   amount: 100,
   deducted_on,
+  original_month: null,
+  moved_reason: null,
+  deducted_source: null,
 });
 
 describe("advance deductions", () => {
@@ -38,5 +41,15 @@ describe("money typed in Turkish", () => {
       null,
     ]);
     expect(parseMoney("on bin")).toBeNaN();
+  });
+});
+
+describe("installment plan", () => {
+  it("splits like the database: no float drift, the rest goes to the last", () => {
+    expect(splitPlan(8.7, 2, "2026-12")).toEqual([
+      { seq: 1, month: "2026-12", amount: 4.35 },
+      { seq: 2, month: "2027-01", amount: 4.35 },
+    ]);
+    expect(splitPlan(1000, 3, "2026-12").map((p) => p.amount)).toEqual([333.33, 333.33, 333.34]);
   });
 });

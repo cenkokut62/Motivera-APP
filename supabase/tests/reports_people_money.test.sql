@@ -50,11 +50,11 @@ from (values ('eski', current_date - 100), ('yeni', current_date + 200)) v (n, d
 insert into public.advances (id, tenant_id, employee_id, amount, installments, status, payable_from, kind)
 values ('80000000-0000-4000-a000-0000000047a1', pg_temp.tid(), '70000000-0000-4000-a000-0000000047a1', 900, 2,
   'cancelled', current_date, 'salary');
-insert into public.advance_installments (tenant_id, advance_id, employee_id, seq, month, amount, deducted_on) values
+insert into public.advance_installments (tenant_id, advance_id, employee_id, seq, month, amount, deducted_on, deducted_period, deducted_source) values
   (pg_temp.tid(), '80000000-0000-4000-a000-0000000047a1', '70000000-0000-4000-a000-0000000047a1', 1,
-    date_trunc('month', current_date), 450, current_date),
+    date_trunc('month', current_date), 450, current_date, date_trunc('month', current_date), 'manual'),
   (pg_temp.tid(), '80000000-0000-4000-a000-0000000047a1', '70000000-0000-4000-a000-0000000047a1', 2,
-    date_trunc('month', current_date) + interval '1 month', 450, null);
+    date_trunc('month', current_date) + interval '1 month', 450, null, null, null);
 
 -- A travel advance settled with cash, a leaver and a returned asset.
 insert into public.advances (id, tenant_id, employee_id, amount, installments, status, payable_from, kind, return_on, paid_on)

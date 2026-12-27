@@ -1,63 +1,86 @@
-import { dateLocale, t } from "@motivera/ui/i18n";
-import type { AdvanceExtra } from "./advances";
+import { t } from "@motivera/ui/i18n";
 import {
   Badge,
-  Block,
   Button,
   Checkbox,
   Dialog,
   DialogContent,
   EmptyState,
-  Field,
-  IconTile,
   Input,
   Page,
-  Row,
-  Rows,
-  SearchSelect,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  cn,
   toast,
 } from "@motivera/ui";
 import { downloadCsv } from "@motivera/ui/csv";
-import { Plus } from "@motivera/ui/icons";
+import { Plus, Search } from "@motivera/ui/icons";
+import { Banknote, CalendarClock, Download, FileText, List, Scissors } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { parseMoney } from "../lib/money";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { AdvanceDocuments } from "./advance-documents";
-import { SettleDialog } from "./advance-settle";
-import { type Advance, type Installment, dueBy, monthOf, nextMonth } from "./advances";
+import { type Advance, type AdvanceExtra, type Installment, addMonths, monthOf } from "./advances";
+import {
+  AddDialog,
+  Bar,
+  CloseDialog,
+  Detail,
+  KIND,
+  PayDialog,
+  Person,
+  PostponeDialog,
+  ReasonDialog,
+  SeenDialog,
+  type Write,
+  day,
+  docNote,
+  money,
+  monthName,
+  state,
+  today,
+} from "./advances-dialogs";
+import { Pager } from "./pager";
+import { recordPdf } from "./request-view";
 
-const money = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" });
-const day = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "medium" });
-const month = new Intl.DateTimeFormat(dateLocale(), { month: "long", year: "numeric" });
-// A date is kept as it is; a timestamp is shown on the local day, not the UTC one.
-const fmtDay = (iso: string) => day.format(new Date(iso.length > 10 ? iso : `${iso}T12:00:00`));
-const fmtMonth = (iso: string) => month.format(new Date(`${iso.slice(0, 10)}T12:00:00`));
-const today = () => new Date().toLocaleDateString("sv-SE");
-
-const STATUS: Record<Advance["status"], [string, "success" | "warning" | undefined]> = {
-  approved: [t("Ödeme bekliyor"), "warning"],
-  paid: [t("Kesiliyor"), undefined],
-  closed: [t("Kapandı"), "success"],
-  cancelled: [t("İptal"), undefined],
-};
+const PAGE = 10;
+const rowClass =
+  "grid items-center gap-x-6 gap-y-3 py-3.5 lg:grid-cols-[15rem_minmax(0,1fr)_8rem_18rem]";
+const sum = <T,>(list: T[], of: (x: T) => number) =>
+  Math.round(list.reduce((s, x) => s + Number(of(x)) * 100, 0)) / 100;
 
 type Open =
-  | { kind: "pay" | "cancel" | "close" | "plan" | "settle" | "document" | "seen"; advance: Advance }
-  | { kind: "add" }
+  | { what: "pay" | "cancel" | "close" | "settle" | "seen" | "document"; id: string }
+  | { what: "postpone"; id: string; part: Installment }
+  | { what: "add" }
   | null;
 
-/** Avanslar: payments waiting, this month's pay deductions, and every advance with its plan. */
+/** Avanslar: payments waiting, pay deductions by month, what needs following up, and every advance. */
 export function AdvancesPage() {
   const panel = usePanel();
   const manage = panel.permissions.has("advances.manage");
   const [rows, setRows] = useState<Advance[]>();
-  const [parts, setParts] = useState<Installment[]>([]);
-  const [skipped, setSkipped] = useState<Set<string>>(new Set());
-  const [open, setOpen] = useState<Open>(null);
+  const [allParts, setParts] = useState<Installment[]>([]);
   const [extra, setExtra] = useState<Map<string, AdvanceExtra>>(new Map());
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState("odemeler");
+  const [detail, setDetail] = useState<string>();
+  const [open, setOpen] = useState<Open>(null);
+  const [skipped, setSkipped] = useState<string[]>([]);
+  const thisMonth = monthOf(new Date());
+  const [month, setMonth] = useState(thisMonth);
+  const [q, setQ] = useState("");
+  const [kind, setKind] = useState("all");
+  const [status, setStatus] = useState("all");
+  const [pages, setPages] = useState<Record<string, number>>({});
 
   const load = useCallback(async () => {
     const all: Installment[] = [];
@@ -65,9 +88,12 @@ export function AdvancesPage() {
     for (let from = 0; ; from += 1000) {
       const { data, error } = await supabase
         .from("advance_installments")
-        .select("id, advance_id, seq, month, amount, deducted_on")
+        .select(
+          "id, advance_id, seq, month, amount, deducted_on, original_month, moved_reason, deducted_source",
+        )
         .eq("tenant_id", panel.tenantId)
         .order("month")
+        .order("seq")
         .order("id")
         .range(from, from + 999);
       failed = Boolean(error);
@@ -89,22 +115,8 @@ export function AdvancesPage() {
     void load();
   }, [load]);
 
-  const byId = new Map(rows?.map((a) => [a.id, a]));
-  const waiting = rows?.filter((a) => a.status === "approved") ?? [];
-  const thisMonth = monthOf(new Date());
-  const due = dueBy(parts, thisMonth).filter((p) => byId.get(p.advance_id)?.status === "paid");
-  const trips = rows?.filter((a) => a.kind === "travel" && a.status === "paid") ?? [];
-  const documents =
-    rows?.filter(
-      (a) => a.kind === "emergency" && a.status !== "cancelled" && a.doc_status !== "seen",
-    ) ?? [];
-  const picked = due.filter((p) => byId.get(p.advance_id)?.can_manage && !skipped.has(p.id));
-
   /** Runs one write, says what happened and reloads; false when it failed. */
-  async function write(
-    call: PromiseLike<{ error: { message: string; code?: string } | null }>,
-    done: string,
-  ) {
+  const write: Write = async (call, done) => {
     setBusy(true);
     const { error } = await call;
     setBusy(false);
@@ -118,239 +130,321 @@ export function AdvancesPage() {
     toast.success(done);
     await load();
     return true;
+  };
+
+  const list = rows ?? [];
+  const byId = new Map(list.map((a) => [a.id, a]));
+  const payBy = (a: Advance) => extra.get(a.id)?.pay_by ?? null;
+  const late = (a: Advance) => a.status === "approved" && (payBy(a) ?? "9") < today();
+  const waiting = list
+    .filter((a) => a.status === "approved")
+    .sort((x, y) => (payBy(x) ?? "9").localeCompare(payBy(y) ?? "9"));
+  const parts = allParts.filter((p) => !p.deducted_on && byId.get(p.advance_id)?.status === "paid");
+  // This month also carries what was not confirmed in earlier months.
+  const inMonth = (m: string) =>
+    parts.filter((p) => {
+      const at = p.month.slice(0, 7);
+      return m === thisMonth ? at <= m : at === m;
+    });
+  const due = inMonth(month);
+  const selectable = manage && month <= thisMonth;
+  const mine = due.filter((p) => byId.get(p.advance_id)?.can_manage);
+  const picked = mine.filter((p) => !skipped.includes(p.id));
+  const months = Array.from({ length: 6 }, (_, i) => addMonths(thisMonth, i));
+  const top = Math.max(1, ...months.map((m) => sum(inMonth(m), (p) => p.amount)));
+  const follow = list.filter(
+    (a) =>
+      (a.kind === "travel" && a.status === "paid") ||
+      (a.kind === "emergency" && a.status !== "cancelled" && a.doc_status !== "seen"),
+  );
+  const lateIds = new Set([
+    ...waiting.filter(late).map((a) => a.id),
+    ...parts.filter((p) => p.month.slice(0, 7) < thisMonth).map((p) => p.advance_id),
+    ...follow.filter((a) => a.status === "paid" && (a.due_on ?? "9") < today()).map((a) => a.id),
+  ]);
+  const found = list.filter(
+    (a) =>
+      (kind === "all" || a.kind === kind) &&
+      (status === "all" || (status === "late" ? lateIds.has(a.id) : a.status === status)) &&
+      `${a.name} ${a.employee_no}`.toLocaleLowerCase("tr").includes(q.toLocaleLowerCase("tr")),
+  );
+
+  /** A figure opens its tab; the list figures also set the filter they count. */
+  function go(to: string, filter?: string) {
+    setTab(to);
+    if (!filter) return;
+    setStatus(filter);
+    setKind("all");
+    setQ("");
+    setPages((p) => ({ ...p, all: 0 }));
   }
+  function paged<T>(key: string, items: T[]) {
+    const count = Math.max(1, Math.ceil(items.length / PAGE));
+    const page = Math.min(pages[key] ?? 0, count - 1);
+    return {
+      shown: items.slice(page * PAGE, (page + 1) * PAGE),
+      pager: (
+        <Pager page={page} pages={count} onPage={(n) => setPages((p) => ({ ...p, [key]: n }))} />
+      ),
+    };
+  }
+  const W = paged("waiting", waiting);
+  const D = paged("due", due);
+  const F = paged("follow", follow);
+  const A = paged("all", found);
 
-  const confirm = (ids: string[], isDone: boolean) =>
-    write(
-      supabase.rpc("deduct_advance_installments", { p_ids: ids, p_done: isDone }),
-      isDone
-        ? t("{count} kesinti onaylandı", { count: ids.length })
-        : t("Kesinti onayı geri alındı"),
-    );
+  const figures: [string, string, string, string, string?, boolean?][] = [
+    [
+      "odemeler",
+      t("Ödenecek"),
+      money.format(sum(waiting, (a) => a.amount)),
+      t("{count} avans", { count: waiting.length }),
+    ],
+    [
+      "kesintiler",
+      t("Bu ay kesilecek"),
+      money.format(sum(inMonth(thisMonth), (p) => p.amount)),
+      t("{count} taksit", { count: inMonth(thisMonth).length }),
+    ],
+    [
+      "tumu",
+      t("Açık bakiye"),
+      money.format(
+        sum(
+          list.filter((a) => a.status === "paid"),
+          (a) => a.remaining,
+        ),
+      ),
+      t("Ödenmiş, henüz kapanmamış"),
+      "paid",
+    ],
+    [
+      "tumu",
+      t("Geciken"),
+      String(lateIds.size),
+      t("Gecikmesi olan avans"),
+      "late",
+      lateIds.size > 0,
+    ],
+  ];
+  const tabs = [
+    ["odemeler", t("Ödemeler"), Banknote, waiting.length],
+    ["kesintiler", t("Kesintiler"), Scissors, inMonth(thisMonth).length],
+    ["takip", t("Takip bekleyenler"), CalendarClock, follow.length],
+    ["tumu", t("Tüm avanslar"), List, list.length],
+  ] as const;
 
+  const share = (p: Installment) => {
+    const a = byId.get(p.advance_id)!;
+    const n = allParts.filter((x) => x.advance_id === a.id).length;
+    return { a, n: Math.max(a.installments, n) };
+  };
   function csv() {
     downloadCsv(
-      `avans-kesintileri-${thisMonth}.csv`,
+      `avans-kesintileri-${month}.csv`,
       [t("Sicil"), t("Ad soyad"), t("Kesinti ayı"), t("Tutar")],
       due.map((p) => {
-        const a = byId.get(p.advance_id)!;
+        const { a } = share(p);
         return [a.employee_no, a.name, p.month.slice(0, 7), p.amount.toString().replace(".", ",")];
       }),
     );
   }
+  /** The list payroll works from, on the firm's page design; records are kept in Turkish. */
+  const pdf = () =>
+    void recordPdf(
+      panel.tenantId,
+      panel.tenantName,
+      `Avans kesinti listesi ${month}`, // i18n-stored
+      [
+        ...due.map((p) => {
+          const { a, n } = share(p);
+          return [`${a.name} (${a.employee_no}) · ${p.seq}/${n}`, money.format(p.amount)] as [
+            string,
+            string,
+          ];
+        }),
+        ["Toplam", money.format(sum(due, (p) => p.amount))], // i18n-stored
+      ],
+      [],
+      ["Hazırlayan", "Onaylayan"], // i18n-stored
+    );
+
+  const shown = detail ? byId.get(detail) : undefined;
+  const target = open && open.what !== "add" ? byId.get(open.id) : undefined;
+  const dialog = { busy, write, onClose: () => setOpen(null) };
+  /** An action from a row or the side panel; the panel closes so the two never stack. */
+  const act = (what: Exclude<NonNullable<Open>["what"], "add" | "postpone">, id: string) => {
+    setDetail(undefined);
+    setOpen({ what, id });
+  };
 
   return (
     <Page
       title={t("Avanslar")}
-      description={t("Onaylanan avansların ödemesi, kapatılması ve maaştan kesintileri.")}
+      description={t("Onaylanan avansların ödemesi, kesintileri ve kapatılması.")}
       actions={
         manage && (
-          <Button onClick={() => setOpen({ kind: "add" })}>
+          <Button variant="secondary" onClick={() => setOpen({ what: "add" })}>
             <Plus className="size-4" />
             {t("Devreden avans ekle")}
           </Button>
         )
       }
     >
-      <Block
-        title={t("Ödeme bekleyenler")}
-        icon={MODULE_ICONS.avanslar}
-        note={waiting.length ? t("{count} avans ödenecek", { count: waiting.length }) : undefined}
-      >
-        {rows === undefined ? (
-          <p className="p-3 text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
-        ) : waiting.length === 0 ? (
-          <EmptyState
-            title={t("Ödeme bekleyen avans yok")}
-            description={t("Onaylanan avans talepleri burada görünür.")}
-          />
-        ) : (
-          <Rows>
-            {waiting.map((a) => (
-              <Row
-                key={a.id}
-                lead={<IconTile icon={MODULE_ICONS.avanslar} />}
-                title={`${a.name} · ${money.format(a.amount)}`}
-                detail={`${a.employee_no} · ${
-                  a.kind === "travel"
-                    ? t("seyahat avansı")
-                    : `${a.kind === "emergency" ? t("acil durum · ") : ""}${t("{count} taksit", { count: a.installments })}`
-                } · ${
-                  a.payable_from > today()
-                    ? t("{amount} ödeme dönemi", { amount: fmtMonth(a.payable_from) })
-                    : t("{date} tarihinde onaylandı", { date: fmtDay(a.created_at) })
-                }${a.departed ? t(" · işten ayrıldı") : ""}${
-                  extra.get(a.id)?.pay_by
-                    ? t(" · son ödeme günü {date}", { date: fmtDay(extra.get(a.id)!.pay_by!) })
-                    : ""
-                }`}
-              >
-                {(extra.get(a.id)?.pay_by ?? today()) < today() && (
-                  <Badge tone="warning">{t("Ödeme gecikti")}</Badge>
-                )}
-                {a.can_manage && (
-                  <span className="flex flex-wrap gap-2">
-                    <Button variant="ghost" onClick={() => setOpen({ kind: "cancel", advance: a })}>
-                      {t("İptal et", undefined, "advance")}
-                    </Button>
-                    <Button onClick={() => setOpen({ kind: "pay", advance: a })}>
-                      {t("Ödendi")}
-                    </Button>
-                  </span>
-                )}
-              </Row>
-            ))}
-          </Rows>
-        )}
-      </Block>
+      <div className="grid grid-cols-2 gap-4 border-t border-border pt-5 sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-border">
+        {figures.map(([to, label, value, note, filter, danger]) => (
+          <button
+            key={label}
+            type="button"
+            onClick={() => go(to, filter)}
+            className="flex min-w-0 flex-col gap-1 text-left sm:px-6 sm:first:pl-0"
+          >
+            <span className="text-sm text-foreground-muted">{label}</span>
+            <span
+              className={cn(
+                "font-heading text-xl font-semibold tabular-nums sm:text-2xl",
+                danger && "text-danger",
+              )}
+            >
+              {value}
+            </span>
+            <span className="text-xs text-foreground-muted">{note}</span>
+          </button>
+        ))}
+      </div>
 
-      {trips.length > 0 && (
-        <Block
-          title={t("Kapatılacak seyahat avansları")}
-          icon={MODULE_ICONS.avanslar}
-          note={t(
-            "Masraf talebiyle ya da geri verilen nakitle kapatılır. Süresinde kapatılmayan, maaş avansına dönüşür.",
-          )}
-        >
-          <Rows>
-            {trips.map((a) => (
-              <Row
-                key={a.id}
-                lead={<IconTile icon={MODULE_ICONS.avanslar} />}
-                title={t("{name} · kalan {amount}", {
-                  name: a.name,
-                  amount: money.format(a.remaining),
-                })}
-                detail={t(
-                  "{employee_no} · dönüş {date} · son gün {date2} · {date3} günü maaş avansı olur",
-                  {
-                    employee_no: a.employee_no,
-                    date: fmtDay(a.return_on!),
-                    date2: fmtDay(a.due_on!),
-                    date3: fmtDay(a.converts_on!),
-                  },
-                )}
-              >
-                <span className="flex flex-wrap items-center gap-2">
-                  {a.due_on! < today() && <Badge tone="warning">{t("Gecikmiş")}</Badge>}
-                  {a.flag === "over_limit" && <Badge tone="warning">{t("Limit aşımı")}</Badge>}
-                  {a.can_manage && (
-                    <Button onClick={() => setOpen({ kind: "settle", advance: a })}>
-                      {t("Kapat", undefined, "advance")}
-                    </Button>
-                  )}
-                </span>
-              </Row>
-            ))}
-          </Rows>
-        </Block>
-      )}
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList className="max-w-full overflow-x-auto">
+          {tabs.map(([value, label, Icon, count]) => (
+            <TabsTrigger key={value} value={value}>
+              <Icon className="size-4" />
+              {label} ({count})
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
-      {documents.length > 0 && (
-        <Block
-          title={t("Acil durum avansı belgeleri")}
-          icon={MODULE_ICONS.avanslar}
-          note={t(
-            "Belge yüklenmemişse elden görüp işaretleyebilirsiniz. Süre dolsa da avans engellenmez.",
-          )}
-        >
-          <Rows>
-            {documents.map((a) => (
-              <Row
-                key={a.id}
-                lead={<IconTile icon={MODULE_ICONS.avanslar} />}
-                title={`${a.name} · ${money.format(a.amount)}`}
-                detail={t("{employee_no} · son gün {date}", {
-                  employee_no: a.employee_no,
-                  date: fmtDay(a.doc_due_on!),
-                })}
-              >
-                <span className="flex flex-wrap items-center gap-2">
-                  <Badge tone={a.doc_status === "uploaded" ? "success" : undefined}>
-                    {a.doc_status === "uploaded" ? t("Yüklendi") : t("Bekleniyor")}
-                  </Badge>
-                  {a.doc_status === "waiting" && a.doc_due_on! < today() && (
-                    <Badge tone="warning">{t("Gecikmiş")}</Badge>
-                  )}
-                  {a.doc_can_open && a.doc_count > 0 && (
-                    <Button
-                      variant="ghost"
-                      onClick={() => setOpen({ kind: "document", advance: a })}
-                    >
-                      {t("Belgeyi aç")}
-                    </Button>
-                  )}
-                  {a.doc_can_mark && (
-                    <Button
-                      variant="secondary"
-                      onClick={() => setOpen({ kind: "seen", advance: a })}
-                    >
-                      {t("Belge görüldü")}
-                    </Button>
-                  )}
-                </span>
-              </Row>
-            ))}
-          </Rows>
-        </Block>
-      )}
-
-      {due.length > 0 && (
-        <Block
-          title={t("{month} kesintileri", { month: fmtMonth(`${thisMonth}-01`) })}
-          icon={MODULE_ICONS.avanslar}
-          note={t(
-            "Bordroda kestiklerinizi onaylayın. Önceki aylardan onaylanmayanlar da listededir.",
-          )}
-        >
-          <Rows>
-            {due.map((p) => {
-              const a = byId.get(p.advance_id)!;
-              return (
-                <Row
-                  key={p.id}
-                  lead={
-                    <Checkbox
-                      aria-label={t("{name}, {month} kesintisi", {
-                        name: a.name,
-                        month: fmtMonth(p.month),
-                      })}
-                      disabled={!a.can_manage}
-                      checked={a.can_manage && !skipped.has(p.id)}
-                      onCheckedChange={(on) =>
-                        setSkipped((s) => {
-                          const next = new Set(s);
-                          if (on) next.delete(p.id);
-                          else next.add(p.id);
-                          return next;
-                        })
-                      }
+        <TabsContent value="odemeler">
+          {!rows ? (
+            <p className="py-6 text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
+          ) : waiting.length === 0 ? (
+            <EmptyState
+              illustration="clear"
+              title={t("Ödeme bekleyen avans yok")}
+              description={t("Onaylanan avans talepleri burada görünür.")}
+            />
+          ) : (
+            <ul className="divide-y divide-border border-t border-border">
+              {W.shown.map((a) => (
+                <li key={a.id} className={rowClass}>
+                  <button type="button" className="text-left" onClick={() => setDetail(a.id)}>
+                    <Person
+                      a={a}
+                      note={`${a.employee_no} · ${t("{date} tarihinde onaylandı", { date: day(a.created_at) })}`}
                     />
-                  }
-                  title={`${a.name} · ${money.format(p.amount)}`}
-                  detail={t("{employee_no} · {month} · {seq}/{n}. taksit", {
-                    employee_no: a.employee_no,
-                    month: fmtMonth(p.month),
-                    seq: p.seq,
-                    n: a.installments,
-                  })}
+                  </button>
+                  <span className="text-sm">
+                    {KIND[a.kind]}
+                    <span className="block text-xs text-foreground-muted">
+                      {a.kind === "travel"
+                        ? t("Masrafla kapatılır")
+                        : t("{count} taksit", { count: a.installments })}
+                      {a.payable_from > today() &&
+                        ` · ${t("{amount} ödeme dönemi", { amount: monthName(a.payable_from) })}`}
+                      {payBy(a) && t(" · son ödeme günü {date}", { date: day(payBy(a)!) })}
+                      {a.departed && t(" · işten ayrıldı")}
+                    </span>
+                  </span>
+                  <b className="font-heading text-base tabular-nums lg:text-right">
+                    {money.format(a.amount)}
+                  </b>
+                  <span className="flex min-w-44 items-center justify-end gap-2">
+                    {late(a) && <Badge tone="danger">{t("Ödeme gecikti")}</Badge>}
+                    {a.can_manage && (
+                      <Button size="sm" onClick={() => act("pay", a.id)}>
+                        {t("Ödendi")}
+                      </Button>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {W.pager}
+        </TabsContent>
+
+        <TabsContent value="kesintiler" className="flex flex-col gap-5">
+          <div className="grid grid-cols-6 items-end gap-2" role="group" aria-label={t("Ay seçin")}>
+            {months.map((m) => {
+              const total = sum(inMonth(m), (p) => p.amount);
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={m === month}
+                  onClick={() => {
+                    setMonth(m);
+                    setSkipped([]);
+                    setPages((p) => ({ ...p, due: 0 }));
+                  }}
+                  className={cn(
+                    "flex min-w-0 flex-col items-center gap-1 rounded-control p-2 hover:bg-surface-muted",
+                    m === month && "bg-surface-muted",
+                  )}
                 >
-                  {p.month.slice(0, 7) < thisMonth && <Badge tone="warning">{t("Gecikmiş")}</Badge>}
-                </Row>
+                  <span className="hidden text-xs font-medium tabular-nums sm:block">
+                    {money.format(total)}
+                  </span>
+                  <span className="flex h-16 w-full items-end justify-center">
+                    <span
+                      className={cn(
+                        "w-full max-w-10 rounded-t-[4px]",
+                        m === month ? "bg-primary" : "bg-border-strong/30",
+                      )}
+                      style={{ height: `${Math.max(3, (total / top) * 100)}%` }}
+                    />
+                  </span>
+                  <span className="text-xs whitespace-nowrap text-foreground-muted">
+                    {monthName(m, true)}
+                  </span>
+                </button>
               );
             })}
-          </Rows>
-          <div className="flex flex-wrap justify-end gap-2 p-3">
-            <Button variant="secondary" onClick={csv}>
-              {t("CSV indir")}
+          </div>
+          <div className="flex flex-wrap items-center gap-3 border-y border-border py-3">
+            {selectable && (
+              <label className="flex items-center gap-2 text-sm">
+                <Checkbox
+                  checked={picked.length > 0 && picked.length === mine.length}
+                  onCheckedChange={(on) => setSkipped(on === true ? [] : mine.map((p) => p.id))}
+                />
+                {t("Hepsini seç")}
+              </label>
+            )}
+            <span className="basis-full text-sm text-foreground-muted sm:basis-0 sm:grow">
+              {monthName(month)}: {t("{count} taksit", { count: due.length })},{" "}
+              <b className="text-foreground tabular-nums">
+                {money.format(sum(due, (p) => p.amount))}
+              </b>
+            </span>
+            <Button size="sm" variant="ghost" disabled={!due.length} onClick={csv}>
+              <Download />
+              CSV
             </Button>
-            {manage && (
+            <Button size="sm" variant="ghost" disabled={!due.length} onClick={pdf}>
+              <FileText />
+              {t("Kesinti listesi (PDF)")}
+            </Button>
+            {selectable && (
               <Button
+                size="sm"
                 disabled={busy || picked.length === 0}
                 onClick={() =>
-                  void confirm(
-                    picked.map((p) => p.id),
-                    true,
+                  void write(
+                    supabase.rpc("deduct_advance_installments", {
+                      p_ids: picked.map((p) => p.id),
+                      p_done: true,
+                    }),
+                    t("{count} kesinti onaylandı", { count: picked.length }),
                   )
                 }
               >
@@ -358,464 +452,248 @@ export function AdvancesPage() {
               </Button>
             )}
           </div>
-        </Block>
-      )}
-
-      <Block title={t("Bütün avanslar")} icon={MODULE_ICONS.avanslar}>
-        {rows?.length ? (
-          <Rows>
-            {rows.map((a) => (
-              <Row
-                key={a.id}
-                lead={<IconTile icon={MODULE_ICONS.avanslar} />}
-                title={`${a.name} · ${money.format(a.amount)}`}
-                detail={
-                  a.status === "paid"
-                    ? t("{x}Kalan {amount} · {date} tarihinde ödendi", {
-                        x: a.kind === "travel" ? t("Seyahat avansı · ") : "",
-                        amount: money.format(a.remaining),
-                        date: fmtDay(a.paid_on!),
-                      })
-                    : a.status === "cancelled"
-                      ? t("İptal nedeni: {note}", { note: a.note ?? t("yazılmamış") })
-                      : extra.get(a.id)?.closed_reason
-                        ? t("Elle kapatıldı: {x}", { x: extra.get(a.id)!.closed_reason! })
-                        : `${fmtDay(a.created_at)}${a.note ? ` · ${a.note}` : ""}`
-                }
-              >
-                <span className="flex flex-wrap items-center gap-2">
-                  {a.departed && a.status === "paid" && (
-                    <Badge tone="warning">{t("Ayrıldı, borcu var")}</Badge>
-                  )}
-                  {a.converted_on && (
-                    <Badge>
-                      {a.flag === "over_limit"
-                        ? t("Limit aşımlı dönüşüm")
-                        : a.flag === "no_salary"
-                          ? t("Dönüşüm, maaş kayıtlı değil")
-                          : t("Seyahat avansından dönüştü")}
-                    </Badge>
-                  )}
-                  <Badge tone={STATUS[a.status][1]}>
-                    {a.kind === "travel" && a.status === "paid"
-                      ? t("Kapatılacak")
-                      : STATUS[a.status][0]}
-                  </Badge>
-                  {(a.converted_on || (a.kind === "travel" && a.status === "closed")) && (
-                    <Button variant="ghost" onClick={() => setOpen({ kind: "settle", advance: a })}>
-                      {t("Kapatma")}
-                    </Button>
-                  )}
-                  {a.can_manage && a.status === "paid" && (a.departed || a.converted_on) && (
-                    <Button variant="ghost" onClick={() => setOpen({ kind: "close", advance: a })}>
-                      {t("Elle kapat")}
-                    </Button>
-                  )}
-                  {a.kind === "emergency" && a.doc_can_open && a.doc_count > 0 && (
-                    <Button
-                      variant="ghost"
-                      onClick={() => setOpen({ kind: "document", advance: a })}
+          {due.length === 0 ? (
+            <EmptyState illustration="clear" title={t("Bu ayda kesinti yok")} />
+          ) : (
+            <ul className="divide-y divide-border">
+              {D.shown.map((p) => {
+                const { a, n } = share(p);
+                const can = a.can_manage && selectable;
+                return (
+                  <li key={p.id} className="flex items-center gap-4 py-3">
+                    <Checkbox
+                      aria-label={t("{name}, {month} kesintisi", {
+                        name: a.name,
+                        month: monthName(p.month),
+                      })}
+                      disabled={!can}
+                      checked={can && !skipped.includes(p.id)}
+                      onCheckedChange={(on) =>
+                        setSkipped((s) =>
+                          on === true ? s.filter((x) => x !== p.id) : [...s, p.id],
+                        )
+                      }
+                    />
+                    <button
+                      type="button"
+                      className="min-w-0 flex-1 text-left"
+                      onClick={() => setDetail(a.id)}
                     >
-                      {t("Belge")}
-                    </Button>
-                  )}
-                  {a.kind !== "travel" && (a.status === "paid" || a.status === "closed") && (
-                    <Button variant="ghost" onClick={() => setOpen({ kind: "plan", advance: a })}>
-                      {t("Taksitler")}
-                    </Button>
-                  )}
-                </span>
-              </Row>
-            ))}
-          </Rows>
-        ) : (
-          <p className="p-3 text-sm text-foreground-muted">
-            {rows ? t("Henüz avans kaydı yok.") : t("Yükleniyor…")}
-          </p>
-        )}
-      </Block>
-
-      {open?.kind === "pay" && (
-        <PayDialog
-          advance={open.advance}
-          busy={busy}
-          onClose={() => setOpen(null)}
-          onSave={async (paid, first) => {
-            const ok = await write(
-              supabase.rpc("pay_advance", {
-                p_id: open.advance.id,
-                p_paid_on: paid,
-                p_first_month: first,
-              }),
-              t("Ödendi olarak işaretlendi"),
-            );
-            if (ok) setOpen(null);
-          }}
-        />
-      )}
-      {open?.kind === "cancel" && (
-        <ReasonDialog
-          advance={open.advance}
-          title={t("Avansı iptal et")}
-          action={t("İptal et", undefined, "advance")}
-          note={t("Kayıt silinmez, iptal olarak kalır.")}
-          busy={busy}
-          onClose={() => setOpen(null)}
-          onSave={async (reason) => {
-            const ok = await write(
-              supabase.rpc("cancel_advance", { p_id: open.advance.id, p_reason: reason }),
-              t("Avans iptal edildi"),
-            );
-            if (ok) setOpen(null);
-          }}
-        />
-      )}
-      {open?.kind === "close" && (
-        <ReasonDialog
-          advance={open.advance}
-          title={t("Avansı elle kapat")}
-          action={t("Kapat", undefined, "advance")}
-          note={t("Kalan {amount} artık kesinti ya da kapatma beklemez. Geri alınamaz.", {
-            amount: money.format(open.advance.remaining),
-          })}
-          busy={busy}
-          onClose={() => setOpen(null)}
-          onSave={async (reason) => {
-            const ok = await write(
-              supabase.rpc("close_advance", { p_id: open.advance.id, p_reason: reason }),
-              t("Avans kapatıldı"),
-            );
-            if (ok) setOpen(null);
-          }}
-        />
-      )}
-      {open?.kind === "plan" && (
-        <Dialog open onOpenChange={(o) => !o && setOpen(null)}>
-          <DialogContent
-            icon={MODULE_ICONS.avanslar}
-            title={t("{name}: taksitler", { name: open.advance.name })}
-            description={`${money.format(
-              parts
-                .filter((p) => p.advance_id === open.advance.id)
-                .reduce((sum, p) => sum + Number(p.amount), 0),
-            )}, ${t("{count} taksit", { count: open.advance.installments })}${
-              open.advance.converted_on
-                ? t(" · {amount} seyahat avansının kalanı", {
-                    amount: money.format(open.advance.amount),
-                  })
-                : ""
-            }`}
-          >
-            <Rows>
-              {parts
-                .filter((p) => p.advance_id === open.advance.id)
-                .map((p) => (
-                  <Row
-                    key={p.id}
-                    title={`${fmtMonth(p.month)} · ${money.format(p.amount)}`}
-                    detail={
-                      p.deducted_on
-                        ? t("{date} tarihinde onaylandı", { date: fmtDay(p.deducted_on) })
-                        : t("Bekliyor")
-                    }
-                  >
-                    {open.advance.can_manage && (
-                      <Button
-                        variant="ghost"
-                        disabled={busy}
-                        onClick={() => void confirm([p.id], !p.deducted_on)}
-                      >
-                        {p.deducted_on ? t("Geri al") : t("Kesildi")}
-                      </Button>
+                      <Person
+                        a={a}
+                        note={`${monthName(p.month)} · ${t("{seq}/{n}. taksit", { seq: p.seq, n })}`}
+                      />
+                    </button>
+                    {p.month.slice(0, 7) < thisMonth && (
+                      <Badge tone="danger">{t("Gecikmiş")}</Badge>
                     )}
-                  </Row>
-                ))}
-            </Rows>
-          </DialogContent>
-        </Dialog>
+                    <b className="text-sm tabular-nums">{money.format(p.amount)}</b>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {D.pager}
+        </TabsContent>
+
+        <TabsContent value="takip">
+          {follow.length === 0 ? (
+            <EmptyState illustration="clear" title={t("Takip bekleyen avans yok")} />
+          ) : (
+            <ul className="divide-y divide-border border-t border-border">
+              {F.shown.map((a) => {
+                const travel = a.kind === "travel";
+                return (
+                  <li key={a.id} className={rowClass}>
+                    <button type="button" className="text-left" onClick={() => setDetail(a.id)}>
+                      <Person a={a} />
+                    </button>
+                    <span className="text-sm">
+                      {travel ? t("Seyahat avansı kapatılacak") : t("Acil durum belgesi")}
+                      <span className="block text-xs text-foreground-muted">
+                        {travel
+                          ? t("Dönüş {date} · son gün {date2} · {date3} günü maaş avansı olur", {
+                              date: day(a.return_on!),
+                              date2: day(a.due_on!),
+                              date3: day(a.converts_on!),
+                            })
+                          : a.doc_due_on &&
+                            t("Son gün {date} · süre dolsa da avans engellenmez", {
+                              date: day(a.doc_due_on),
+                            })}
+                      </span>
+                    </span>
+                    <b className="text-sm tabular-nums lg:text-right">
+                      {money.format(travel ? a.remaining : a.amount)}
+                    </b>
+                    <span className="flex min-w-44 flex-wrap items-center justify-end gap-2">
+                      {travel ? (
+                        <>
+                          {a.due_on! < today() && <Badge tone="danger">{t("Gecikmiş")}</Badge>}
+                          {a.flag === "over_limit" && (
+                            <Badge tone="warning">{t("Limit aşımı")}</Badge>
+                          )}
+                          {a.can_manage && (
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => act("settle", a.id)}
+                            >
+                              {t("Kapat", undefined, "advance")}
+                            </Button>
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          <Badge tone={a.doc_status === "uploaded" ? "success" : "neutral"}>
+                            {a.doc_status === "uploaded"
+                              ? t("Belge yüklendi")
+                              : t("Belge bekleniyor")}
+                          </Badge>
+                          {a.doc_can_open && a.doc_count > 0 && (
+                            <Button size="sm" variant="ghost" onClick={() => act("document", a.id)}>
+                              {t("Belgeyi aç")}
+                            </Button>
+                          )}
+                          {a.doc_can_mark && (
+                            <Button size="sm" variant="secondary" onClick={() => act("seen", a.id)}>
+                              {t("Belge görüldü")}
+                            </Button>
+                          )}
+                        </>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {follow.some((a) => a.doc_can_open && a.doc_count > 0) && (
+            <p className="mt-2 text-xs text-foreground-muted">{docNote()}</p>
+          )}
+          {F.pager}
+        </TabsContent>
+
+        <TabsContent value="tumu" className="flex flex-col gap-4">
+          <div className="flex flex-wrap gap-2">
+            <label className="relative min-w-56 flex-1">
+              <span className="sr-only">{t("Kişi ara")}</span>
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-foreground-muted" />
+              <Input
+                className="pl-9"
+                placeholder={t("Ad ya da sicil ara")}
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </label>
+            {(
+              [
+                [t("Tür"), kind, setKind, { all: t("Bütün türler"), ...KIND }],
+                [
+                  t("Durum"),
+                  status,
+                  setStatus,
+                  {
+                    all: t("Bütün durumlar"),
+                    approved: t("Ödeme bekliyor"),
+                    paid: t("Açık"),
+                    late: t("Geciken"),
+                    closed: t("Kapandı"),
+                    cancelled: t("İptal"),
+                  },
+                ],
+              ] as const
+            ).map(([label, value, set, options]) => (
+              <Select key={label} value={value} onValueChange={set}>
+                <SelectTrigger className="w-44" aria-label={label}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(options).map(([k, v]) => (
+                    <SelectItem key={k} value={k}>
+                      {v}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ))}
+          </div>
+          {found.length === 0 ? (
+            <EmptyState
+              illustration="search"
+              title={list.length ? t("Bu süzgeçle avans yok") : t("Henüz avans kaydı yok.")}
+            />
+          ) : (
+            <ul className="divide-y divide-border border-t border-border">
+              {A.shown.map((a) => (
+                <li key={a.id}>
+                  <button
+                    type="button"
+                    onClick={() => setDetail(a.id)}
+                    className={cn(rowClass, "w-full text-left hover:bg-card")}
+                  >
+                    <Person a={a} note={`${a.employee_no} · ${KIND[a.kind]}`} />
+                    <Bar a={a} />
+                    <b className="text-sm tabular-nums lg:text-right">{money.format(a.amount)}</b>
+                    <span className="flex min-w-44 flex-wrap justify-end gap-1">
+                      {a.departed && a.status === "paid" && (
+                        <Badge tone="danger">{t("Ayrıldı, borcu var")}</Badge>
+                      )}
+                      {a.converted_on && (
+                        <Badge tone="warning">
+                          {a.flag === "over_limit"
+                            ? t("Limit aşımlı dönüşüm")
+                            : a.flag === "no_salary"
+                              ? t("Dönüşüm, maaş kayıtlı değil")
+                              : t("Seyahat avansından dönüştü")}
+                        </Badge>
+                      )}
+                      <Badge tone={state(a)[1]}>{state(a)[0]}</Badge>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {A.pager}
+        </TabsContent>
+      </Tabs>
+
+      <Detail
+        advance={shown}
+        extra={shown && extra.get(shown.id)}
+        parts={shown ? allParts.filter((p) => p.advance_id === shown.id) : []}
+        busy={busy}
+        write={write}
+        onClose={() => setDetail(undefined)}
+        onAction={(what, part) => {
+          if (!shown) return;
+          if (what !== "postpone") return act(what, shown.id);
+          setDetail(undefined);
+          setOpen({ what, id: shown.id, part: part! });
+        }}
+      />
+      {open?.what === "add" && <AddDialog {...dialog} />}
+      {target && open?.what === "pay" && <PayDialog {...dialog} advance={target} />}
+      {target && (open?.what === "cancel" || open?.what === "close") && (
+        <ReasonDialog {...dialog} advance={target} what={open.what} />
       )}
-      {open?.kind === "document" && open.advance.run_id && (
+      {target && open?.what === "settle" && <CloseDialog {...dialog} advance={target} />}
+      {target && open?.what === "seen" && <SeenDialog {...dialog} advance={target} />}
+      {target && open?.what === "postpone" && (
+        <PostponeDialog {...dialog} advance={target} part={open.part} />
+      )}
+      {target?.run_id && open?.what === "document" && (
         <Dialog open onOpenChange={(o) => !o && setOpen(null)}>
           <DialogContent
             icon={MODULE_ICONS.avanslar}
-            title={t("{name}: belge", { name: open.advance.name })}
-            description={t(
-              "Belgeyi yalnızca özel nitelikli veri yetkisi olanlar açabilir; her açılış kayda geçer.",
-            )}
+            title={t("{name}: belge", { name: target.name })}
+            description={docNote()}
           >
-            <AdvanceDocuments id={open.advance.run_id} onChange={() => void load()} />
+            <AdvanceDocuments id={target.run_id} onChange={() => void load()} />
           </DialogContent>
         </Dialog>
-      )}
-      {open?.kind === "seen" && (
-        <Dialog open onOpenChange={(o) => !o && setOpen(null)}>
-          <DialogContent
-            icon={MODULE_ICONS.avanslar}
-            title={t("Belgeyi gördünüz mü?")}
-            description={t(
-              "{name}. Bu işaret geri alınamaz; çalışan bu talebe artık belge yükleyemez.",
-              { name: open.advance.name },
-            )}
-            footer={
-              <Button
-                disabled={busy}
-                onClick={async () => {
-                  const ok = await write(
-                    supabase.rpc("mark_advance_document_seen", { p_advance_id: open.advance.id }),
-                    t("Belge görüldü olarak işaretlendi"),
-                  );
-                  if (ok) setOpen(null);
-                }}
-              >
-                {t("Evet, gördüm")}
-              </Button>
-            }
-          />
-        </Dialog>
-      )}
-      {open?.kind === "settle" && (
-        <SettleDialog
-          advance={rows?.find((a) => a.id === open.advance.id) ?? open.advance}
-          busy={busy}
-          write={write}
-          onClose={() => setOpen(null)}
-        />
-      )}
-      {open?.kind === "add" && (
-        <AddDialog
-          busy={busy}
-          onClose={() => setOpen(null)}
-          onSave={async (args) => {
-            const ok = await write(supabase.rpc("add_advance", args), t("Avans eklendi"));
-            if (ok) setOpen(null);
-          }}
-        />
       )}
     </Page>
-  );
-}
-
-function PayDialog({
-  advance,
-  busy,
-  onClose,
-  onSave,
-}: {
-  advance: Advance;
-  busy: boolean;
-  onClose: () => void;
-  onSave: (paid: string, first: string) => void;
-}) {
-  const [paid, setPaid] = useState(today);
-  const [first, setFirst] = useState<string>();
-  const firstMonth = first ?? nextMonth(paid || today()).slice(0, 7);
-  return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent
-        icon={MODULE_ICONS.avanslar}
-        title={t("Ödendi olarak işaretle")}
-        description={t("{name}, {amount}. Çalışana bildirim gider.", {
-          name: advance.name,
-          amount: money.format(advance.amount),
-        })}
-        footer={
-          <Button
-            disabled={busy || !paid || !firstMonth}
-            onClick={() => onSave(paid, `${firstMonth}-01`)}
-          >
-            {t("Ödendi")}
-          </Button>
-        }
-      >
-        <Field label={t("Ödeme tarihi")}>
-          {(p) => (
-            <Input
-              {...p}
-              type="date"
-              max={today()}
-              value={paid}
-              onChange={(e) => setPaid(e.target.value)}
-            />
-          )}
-        </Field>
-        {advance.kind !== "travel" && (
-          <Field label={advance.installments > 1 ? t("İlk kesinti ayı") : t("Kesinti ayı")}>
-            {(p) => (
-              <Input
-                {...p}
-                type="month"
-                value={firstMonth}
-                onChange={(e) => setFirst(e.target.value)}
-              />
-            )}
-          </Field>
-        )}
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-function ReasonDialog({
-  advance,
-  title,
-  action,
-  note,
-  busy,
-  onClose,
-  onSave,
-}: {
-  advance: Advance;
-  title: string;
-  action: string;
-  note: string;
-  busy: boolean;
-  onClose: () => void;
-  onSave: (reason: string) => void;
-}) {
-  const [reason, setReason] = useState("");
-  return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent
-        icon={MODULE_ICONS.avanslar}
-        title={title}
-        description={`${advance.name}, ${money.format(advance.amount)}. ${note}`}
-        footer={
-          <Button disabled={busy || !reason.trim()} onClick={() => onSave(reason)}>
-            {action}
-          </Button>
-        }
-      >
-        <Field label={t("Nedeni")}>
-          {(p) => (
-            <Input
-              {...p}
-              maxLength={200}
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-            />
-          )}
-        </Field>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-/** A debt that existed before Motivera, or one approved outside a flow. */
-function AddDialog({
-  busy,
-  onClose,
-  onSave,
-}: {
-  busy: boolean;
-  onClose: () => void;
-  onSave: (args: Record<string, unknown>) => void;
-}) {
-  const panel = usePanel();
-  const [people, setPeople] = useState<{ value: string; label: string; detail: string }[]>();
-  const [person, setPerson] = useState("");
-  const [amount, setAmount] = useState("");
-  const [count, setCount] = useState("1");
-  const [paid, setPaid] = useState(today);
-  const [first, setFirst] = useState(() => monthOf(new Date()));
-  const [note, setNote] = useState("");
-  useEffect(() => {
-    supabase
-      .from("employees")
-      .select("id, employee_no, first_name, last_name")
-      .eq("tenant_id", panel.tenantId)
-      .order("first_name")
-      .then(({ data }) =>
-        setPeople(
-          (data ?? []).map((e) => ({
-            value: e.id,
-            label: `${e.first_name} ${e.last_name}`,
-            detail: e.employee_no,
-          })),
-        ),
-      );
-  }, [panel.tenantId]);
-  const value = parseMoney(amount) ?? 0;
-  const n = Number(count);
-  const ready = person && value > 0 && Number.isInteger(n) && n >= 1 && n <= 36 && paid && first;
-  return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent
-        icon={MODULE_ICONS.avanslar}
-        title={t("Devreden avans ekle")}
-        description={t("Daha önce ödenmiş ve kesintisi süren avansı kaydedin. Kalan tutarı yazın.")}
-        footer={
-          <Button
-            disabled={busy || !ready}
-            onClick={() =>
-              onSave({
-                p_employee_id: person,
-                p_amount: value,
-                p_installments: n,
-                p_paid_on: paid,
-                p_first_month: `${first}-01`,
-                p_note: note,
-              })
-            }
-          >
-            {t("Ekle")}
-          </Button>
-        }
-      >
-        <Field label={t("Kişi")}>
-          {(p) => (
-            <SearchSelect
-              {...p}
-              label={t("Kişi")}
-              placeholder={t("Kişi seçin")}
-              loading={!people}
-              options={people ?? []}
-              value={person}
-              onChange={setPerson}
-            />
-          )}
-        </Field>
-        <Field label={t("Kalan tutar (TL)")}>
-          {(p) => (
-            <Input
-              {...p}
-              inputMode="decimal"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-            />
-          )}
-        </Field>
-        <Field label={t("Kalan taksit sayısı")}>
-          {(p) => (
-            <Input
-              {...p}
-              inputMode="numeric"
-              value={count}
-              onChange={(e) => setCount(e.target.value)}
-            />
-          )}
-        </Field>
-        <Field label={t("Ödendiği tarih")}>
-          {(p) => (
-            <Input
-              {...p}
-              type="date"
-              max={today()}
-              value={paid}
-              onChange={(e) => setPaid(e.target.value)}
-            />
-          )}
-        </Field>
-        <Field label={t("İlk kesinti ayı")}>
-          {(p) => (
-            <Input {...p} type="month" value={first} onChange={(e) => setFirst(e.target.value)} />
-          )}
-        </Field>
-        <Field label={t("Not (isteğe bağlı)")}>
-          {(p) => (
-            <Input {...p} maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
-          )}
-        </Field>
-      </DialogContent>
-    </Dialog>
   );
 }
