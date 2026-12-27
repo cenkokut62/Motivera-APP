@@ -2,13 +2,32 @@
 
 Expo uygulaması (`motivera-mobile` deposu) için backend sözleşmesi. Backend'deki her değişiklik bu klasörü aynı PR'da günceller (CLAUDE.md kural 6).
 
+## Mobil ekip için yapılacaklar (2026-12-27)
+
+`motivera-mobile` `main` (`8fcc636`) kodu okunarak çıkarıldı; hiçbiri cihazda denenmedi. Ayrıntı ilgili bölümlerdedir.
+
+**Eksik (sunucu hazır, uygulamada yok)**
+
+1. **Çok soruluk anket:** `my_survey_forms`, `answer_survey_form`, `survey_reminder`. Bu ekran olmadan çok soruluk anketler telefonda görünmez ("Çalışan anketi").
+2. **Talep ayrıntısı:** `request_detail` (`can_message`, `can_remind`, `budget`), `request_messages`, `send_request_message`, `remind_request`; bildirim türü `request_message` ("Talep yazışması").
+3. **Duyuru ayrıntısı:** `announcement_details` (yayınlayan, en çok 5 dosya, bağlantılar) ve `my_announcements.pinned` ("Duyurular"). Bugün yalnızca ilk dosya açılıyor.
+4. **Evrak sürüm notu:** `my_documents.note`; `version` > 1 ise "Bu sürümde değişen: …".
+5. **Bildirim metni ve dokununca açılacak ekran:** `survey_reminder`, `request_message`, `policy_reminder` (push `data.policyId`), `policy_review`.
+6. **Hatırlatma metni:** `approval_reminder` içinde `data.manual: true` ise "süresi doluyor" denmez.
+
+**İsteğe bağlı**
+
+- Vekile devir (`my_delegation`, `set_delegation`), gönderim öncesi şart kontrolü (`check_request`), sunucu taslağı (`request_drafts` tablosu; uygulama taslağı bugün yalnızca cihazda tutuyor), sekme rozetleri (`my_waiting`).
+
+**Henüz başlamayın:** ekip içi sohbet (yalnızca `panel.access` yetkilileri). İki adımlı doğrulama isteyen firmada nasıl açılacağı karara bağlanmadı.
+
 ## Mobil uygulamaya başlarken (2026-12-16)
 
 Bu bölüm `motivera-mobile` deposunu açacak oturum içindir. Ayrıntı bu dosyanın kalanında ve karar dokümanındadır; çelişkide karar dokümanı geçerlidir.
 
 - **Kimin için:** Personel kartı olan herkes, yetkililer dahil (CLAUDE.md kural 5). Kişi başına tek hesap; giriş telefon + şifre, SMS yalnızca ilk girişte ve şifre unutulunca.
 - **Teknoloji:** Expo (React Native, TypeScript), `@supabase/supabase-js` yalnızca yayınlanabilir anahtarla. `service_role` ve diğer gizli anahtarlar mobile asla girmez. Oturumun cihazın güvenli deposunda tutulması önerilir (ör. `expo-secure-store`); kütüphane seçimi mobil depoda onaylanır.
-- **Arayüz:** Metinler Türkçe, kod İngilizce. Renk ve yazı tipleri `brand/` ve `design-system/motivera/MASTER.md`'den gelir; açık ve koyu tema, `prefers-reduced-motion` karşılığı (Reduce Motion) desteklenir. CLAUDE.md'deki "yapay zeka tasarımı" yasakları mobil için de geçerlidir.
+- **Arayüz:** Kaynak dil Türkçe, arayüz beş dilli ("Dil seçimi"), kod İngilizce. Renk ve yazı tipleri `brand/` ve `design-system/motivera/MASTER.md`'den gelir; açık ve koyu tema, `prefers-reduced-motion` karşılığı (Reduce Motion) desteklenir. CLAUDE.md'deki "yapay zeka tasarımı" yasakları mobil için de geçerlidir.
 - **Hazır olan backend:** giriş, ilk giriş kodu ve şifre belirleme, kodu tekrar gönderme, şifremi unuttum (aşağıda "Giriş"); kendi kartını görme ve acil durum kişisi, dil, sertifika düzenleme ("Kendi kartım"); firma seçimi (`tenants`), yetkiler (`my_permissions`) ve anlık yetki kanalı; özel nitelikli veri rızası.
 - **Modüller:** izin, avans, talep, duyuru, belge ve diğerleri hazırdır; her biri aşağıda kendi başlığında anlatılır.
 - **İlk ekranlar için öneri sırası:** açılış ve Turnstile WebView → telefon + şifre/kod girişi → şifre belirleme → firma seçimi (birden çok firma varsa) → aydınlatma ve rıza metinleri → boş ana sayfa (yetkiye göre menü).

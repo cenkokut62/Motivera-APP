@@ -63,9 +63,9 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - Hata izleme (Sentry): HQ, panel ve API'de açık; üç deneme hatası canlıda geldi, içinde IP ve kişisel veri yoktu (2026-12-23); IP'den çıkarılan şehir ve bölge de Sentry kuralıyla siliniyor, HQ'nun yeni kaydında doğrulandı; panel ve API kaydında bakılmadı. Kalan: ekran çizim hatalarının bağlantısı (`main.tsx`) tarayıcıda denenmedi; kaynak haritaları HQ ve panel için Sentry'ye yükleniyor (2026-12-25); gerçek bir hatada okunaklı yığın izi görülmedi; tanıtım sitesi izlenmiyor; hata kayıtlarının saklama süresi aydınlatma metninde yok, KVKK avukatına sorulacak.
 - **"Belge üret" ve webhook adımları** yapıldı (2026-12-25). Canlıda gerçek adresle ve gerçek çalışanla denenmedi. Belgede maaş, IBAN, TCKN yazılamaz (maaş yazısı gerekirse ayrı karar). Webhook adresleri firma dışa aktarımına girmez.
 - **Akışta "Bildirim gönder" adımı** yapıldı (2026-12-23). Kalan: adımda e-posta ve SMS yok; metne form değeri konamaz; canlı oturumda ve cihazda denenmedi.
-- **Hesap silme** sunucuda, panelde ve sitede hazır (2026-12-23). Kalan: mobil ekran (mobil ekip); Google Play "Data safety" formuna `motivera.app/hesap-silme` adresini yazmak (mağaza başvurusunda); canlıda gerçek hesapla denenmedi.
+- **Hesap silme** sunucuda, panelde ve sitede hazır (2026-12-23). Kalan: mobil ekran kodda var (`8fcc636`), cihazda denenmedi; Google Play "Data safety" formuna `motivera.app/hesap-silme` adresini yazmak (mağaza başvurusunda); canlıda gerçek hesapla denenmedi.
 - **Firma sahipliği devri** panelde ve HQ'da hazır (2026-12-24). Kalan: canlıda gerçek iki hesapla denenmedi
-- **Bildirim tercihleri** sunucuda ve panelde hazır (2026-12-24). Kalan: mobil ekran (mobil ekip)
+- **Bildirim tercihleri** sunucuda ve panelde hazır (2026-12-24). Kalan: mobil ekran kodda var (`8fcc636`), cihazda denenmedi
 - **Sade akış kurulumu ve talep formu** yapıldı (2026-12-23), örnek veriyle gezildi. Kalan: canlı oturumda görülmedi; dokunmatik telefonda akış tuvali denenmedi. Pencerelerin tamamına ikon eklendi, tek tek açılıp bakılmadı.
 - HQ Genel bakış yapıldı (2026-12-23). Kalan: canlı oturumda görülmedi; gelir geçmişi ve grafik yok.
 - **İkon ve illüstrasyon kuralı** (MASTER §7) HQ ve firma panelinin Genel bakış sayfaları ile Sistem izlemede uygulandı; ikon kısmı iki panelin bütün kartlarında tamamlandı (2026-12-23). Kalan: boş durumların bir kısmında illüstrasyon yok.
@@ -76,7 +76,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - **Üst arama** talep, zimmet, evrak ve duyuruları da bulur (2026-12-24, örnek veriyle gezildi). Kalan: canlı oturumda görülmedi; sohbet mesajları ve başkalarının talepleri aranmaz. Personel listesi tarayıcıya yüklenip orada aranır; birkaç bin çalışanı olan firmada sunucuda aramaya geçilmeli.
 - **Görev yorumu push'u** (2026-12-23): sunucu `data.taskId` gönderir. Mobil uygulama bunu okuyor. Kalan: duyuru, kutlama ve yorum push'u cihazda denenmedi.
 - Çerez politikasında zimmet etiket boyutu (yerel depolama, `assets-page.tsx`) yazmıyor; bir sonraki sürüme eklenmeli.
-- Eğitim ve sertifika takibi yapıldı (2026-12-25): gerçek veriyle ve mobil cihazda denenmedi; eğitim adı ve süresi ekrandan değiştirilemiyor, silinemiyor; mobil "Eğitimlerim" ekranı mobil ekipte.
+- Eğitim ve sertifika takibi yapıldı (2026-12-25): gerçek veriyle ve mobil cihazda denenmedi; eğitim adı ve süresi ekrandan değiştirilemiyor, silinemiyor; mobil "Eğitimlerim" ekranı kodda var, cihazda denenmedi.
 - Çalışan anketi: çok soru, hedef kitle, zamanlama, tekrar, hatırlatma, dönem karşılaştırması ve aksiyonlar yapıldı (2026-12-27). Gerçek veriyle denenmedi; panel hakkı olmayan çalışan, mobil yeni ekranı yapana kadar yalnızca tek soruluk tavsiye anketini yanıtlayabilir. PDF ve CSV indirme tıklanmadı. Beş yanıt eşiği, gizlilik metni ve aksiyon sorumlusu alanı KVKK avukatına gösterilecek.
 - Performans modülü yapıldı (2026-12-25): gerçek veriyle denenmedi; hatırlatma, dönem silme, yetkinlik şablonu, pozisyonsuz çalışan ve dönem sonradan katılanlar yok; panel hakkı olmayan çalışan mobil ekran gelene kadar öz değerlendirme yapamaz. Kimin neyi göreceği KVKK avukatına gösterilecek.
 - Firma API yapıldı (2026-12-25): yalnızca okuma (personel, bölüm, kullanılan yıllık izin); canlı anahtarla denenmedi; hız sınırı tek sunucu belleğinde; geliştirici belgesi yalnızca panel kartındaki açıklama; Veri İşleme Sözleşmesi'ne etkisi KVKK avukatına sorulacak.
@@ -112,18 +112,18 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
    - Başlatma (zamana, olaya bağlı ve elle) yapıldı 2026-12-25; canlıda gerçek akışla ve tarayıcıda görülerek denenmedi. Tarih listesinde doğum günü ve yıllık tekrar yok; elle başlatma yalnızca akış editöründen.
    - Süre dolunca role gönderme, aralıklı hatırlatma, olaya kadar bekleme (zimmet iadesi, evrak onayı), çalışmış akışı arşivleme ve çoklu seçim koşulu yapıldı (2026-12-25; canlıda denenmedi). Kalan: görev adımında aralıklı tekrar, ikinci süre aşımı davranışı, başka olaylar.
    - Onay kutusunda fotoğraf yalnızca kartı görebilen onaylayıcıda çıkar; talep geçmişinde yok. Başkası adına talep açılmayacak (karar 2026-12-25).
-   - Görev ve bilgi isteme (2026-12-25): mobilde ekran yok (mobil ekip); e-posta gitmez, yalnızca uygulama içi ve push; canlıda gerçek akışla denenmedi. Alt akış "Dene" içinde izlenmez.
+   - Görev ve bilgi isteme (2026-12-25): mobil görev ekranı kodda var, cihazda denenmedi; e-posta gitmez, yalnızca uygulama içi ve push; canlıda gerçek akışla denenmedi. Alt akış "Dene" içinde izlenmez.
 4. **Avans modülünün kalanı** (§10): maaş avansı kaydı, ödeme ve taksit takibi yapıldı 2026-12-25. Kalanlar:
    - Acil durum avansı (2026-12-25): çalışanın belge yükleme ekranı mobilde yok (panelde Taleplerim'de var); gerçek dosyayla tarayıcıda yükleme ve indirme denenmedi; avukat: rıza metni şablonu ve onaylanan avansın belgesi için saklama süresi (şu an kendiliğinden silinmiyor).
    - Acil avans belgeleri veritabanında durur (dosya başına en çok 5 MB). Ücretsiz planda veritabanı sınırı 500 MB, 2026-12-25'te 103 MB; büyürse dosya sınırı düşürülmeli, fotoğraf küçültülmeli ya da plan yükseltilmeli.
    - Var olan firmaların avans akışlarında onay süresi 48 saat olarak kalır; `P-13` yalnızca yeni kopyalanan şablonda okunur. "Finans" ayrı alıcı değil (`advances.manage` yetkilileri). `P-16` yalnızca talepten açılan avansta işler.
    - Var olan firmaların İK rolüne yeni avans yetkileri kendiliğinden eklenmez; eski şablondan kopyalanmış akışlar, onay adımında "Avans kaydı açılsın" açılmadan kayıt açmaz.
    - Bordro kesintisi hesabı kapsam dışıdır. Kart sekmesi, avans raporu ve elle kapatma tarayıcıda gerçek veriyle denenmedi.
-5. **Yönetmeliklerin çalışana açılması** (§7): sunucu ve panel yapıldı 2026-12-25; mobil ekran mobil ekipte. Panele giren ama `policies.view` yetkisi olmayan kişi yönetmeliği panelde göremez, mobilde görür. Onaylamayana hatırlatma yok.
+5. **Yönetmeliklerin çalışana açılması** (§7): sunucu ve panel yapıldı 2026-12-25; mobil ekran kodda var, cihazda denenmedi. Panele giren ama `policies.view` yetkisi olmayan kişi yönetmeliği panelde göremez, mobilde görür. Onaylamayana hatırlatma yok.
 6. **Personel kartı** (§4, §6):
    - Görev geçmişi (2026-12-25) yapıldı; kartta tarayıcıda görülmedi. İleri tarihli transfer yok; çalışan kendi geçmişini göremez.
    - Özel alanlar akışta okunuyor (2026-12-25); kalan: akışta kullanılan listeden seçenek silinirse koşul sessizce tutmaz, tarayıcıda denenmedi. Dosya türünde özel alan ve sertifika dosyası yapıldı (2026-12-25; tarayıcıda denenmedi, firma verisi kopyasında dosyanın neye bağlı olduğu yazmıyor).
-   - Çalışanın IBAN talebi yapıldı (2026-12-25; örnek veriyle gezildi, canlıda denenmedi, mobil ekran mobil ekipte; yalnızca firma genelinde yetkili olanlara bildirim gider).
+   - Çalışanın IBAN talebi yapıldı (2026-12-25; örnek veriyle gezildi, canlıda denenmedi, mobil ekran kodda var (`8fcc636`), cihazda denenmedi; yalnızca firma genelinde yetkili olanlara bildirim gider).
    - Hesaplanan alanlar (kıdem, yaş, açık avans, yıllık avans sayısı) kart özetinde (2026-12-25; tarayıcıda görülmedi).
 7. **Disiplin süreci** (§10): yapıldı 2026-12-25 (örnek veriyle gezildi, canlıda denenmedi). Kalan: kanuni süreler ve tebliğin geçerliliği için avukat görüşü (süre koda yazılmadı, İK girer); dosyaya belge eklenmiyor; çalışan savunmasını uygulamadan veremiyor; firma verisinin kopyasında dosyalar yok (yalnızca karttaki kayıtlar var).
 8. **Hazır şablonlar** (§8.4, §18): genel talep ve zimmet iadesi akışları, HQ "Hazır şablonlar" ekranı (ad, açıklama, sıra, gizleme, sektör) ve sektöre göre departman önerisi yapıldı (2026-12-25; HQ ekranı örnek veriyle açıldı, firma tarafındaki öneri penceresi tarayıcıda denenmedi). Kalan: HQ yalnızca demo firmadaki akıştan yeni şablon ekler; var olan şablonun adımları ve yönetmelik metni düzenlenemiyor (migration ile); zimmet iadesi onayı zimmet kaydını kendiliğinden kapatmaz.
@@ -147,7 +147,7 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
 - KVKK avukatı: saklama süreleri ve süresi dolanı anonimleştiren görev, özel nitelikli veri yeniden rızası, aydınlatma metni, raporlu izin, dosya eklerinin saklanması.
 - Ticari kararlar: paket isimleri ve fiyatlar (açık karar 3), Hostinger planı (açık karar 6), SLA.
 - Resmî işler: ETBİS ve İYS kayıtları, yurt dışı aktarım sözleşmeleri.
-- Mobil ekip: pakette olmayan modülün ekranını gizlemek (`my_features`), hesap silme ekranı, devredilenler listesi ve yeni bildirim türleri (`account_deletion`, `asset_assigned`, `document_*`, `checklist_task`, `checklist_overdue`, `checklist_comment`, `report_ready`).
+- Mobil ekibe bırakılanların güncel listesi `docs/mobile/README.md` başındadır ("Mobil ekip için yapılacaklar").
 
 **Sonra: Faz 7 (başlamadı)**
 Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış kurma, white-label. Bordro uzun vadeli beklemede.
@@ -278,8 +278,8 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Evrak kütüphanesi ilk parça yapıldı. Bölüm, lokasyon ve kişi hedefleme yapıldı (canlıda; oturumlu panelde denenmedi). Firma verisi kopyasında evrakın kimlere gösterildiği yok. Kalanlar: arşivdeki dosyaların silinmesi (saklama süresi KVKK kararı), virüs taraması ve kota (kişi belgeleriyle ortak), DOCX desteği, sürüm karşılaştırma. Panelde evrak yazma editörü eklendi (2026-12-24); oturumlu panelde yayınlama ve metinden yeni sürüm denenmedi, editörde taslak saklama yok.
 - Evrak okundu/onay kayıtlarının saklama süresi (kişisel veri) KVKK avukatına sorulacak.
 - Masraf satırları, tür limiti, döviz ve bölüm bütçesi yapıldı. Bütçe kullanım raporu, veri kopyasında bütçeler ve satırda KDV tutarı eklendi (2026-12-25, tarayıcıda denenmedi). Kalanlar: ödeme görevi (firma akışa ekler), muhasebe ya da bordro dışa aktarma, harcama kart/avans mahsubu.
-- Süreçler (işe giriş/çıkış listeleri) ilk parça yapıldı. Kalanlar: firma verisi kopyasında görev yorumları, dış sistem adımları (hesap kapatma, bordro bildirimi), mobilde Görevlerim ekranı.
-- Firma profili kalanları: marka rengi (kullanılacağı yer belli olunca), logo onay e-postalarına eklenir (2026-12-25, gerçek gelen kutusunda denenmedi); teklif, destek ve rapor e-postalarında yok, mobil ana sayfada gösterimi (sunucu hazır, `my_tenant_logos`; ekran mobil ekipte), kaydedilmemiş değişiklik varken panel içinde sayfa değiştirme uyarısı (şu an yalnızca sekme kapatılırken uyarır). Müşteri aydınlatma metninin firma profili alanlarını (telefon, KEP, adres) kapsayıp kapsamadığı bir sonraki metin sürümünde denetlenir.
+- Süreçler (işe giriş/çıkış listeleri) ilk parça yapıldı. Kalanlar: firma verisi kopyasında görev yorumları, dış sistem adımları (hesap kapatma, bordro bildirimi).
+- Firma profili kalanları: marka rengi (kullanılacağı yer belli olunca), logo onay e-postalarına eklenir (2026-12-25, gerçek gelen kutusunda denenmedi); teklif, destek ve rapor e-postalarında yok, mobil ana sayfada gösterimi (uygulama `my_tenant_logos` çağırıyor, cihazda denenmedi), kaydedilmemiş değişiklik varken panel içinde sayfa değiştirme uyarısı (şu an yalnızca sekme kapatılırken uyarır). Müşteri aydınlatma metninin firma profili alanlarını (telefon, KEP, adres) kapsayıp kapsamadığı bir sonraki metin sürümünde denetlenir.
 - Ürün turu: `data-tour` bağlantı noktaları (`arama`) korunmalı.
 
 ## Güvenlik (2026-12-25 incelemesinden kalanlar)
