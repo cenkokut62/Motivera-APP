@@ -568,7 +568,7 @@ export function ChatThread({
           <ChatIcon chat={chat} me={me} url={avatar} size={38} />
           <div className="flex min-w-0 flex-1 flex-col">
             <h2 className="flex items-center gap-2 font-heading text-[0.9375rem] font-semibold tracking-[-0.01em]">
-              <span className="truncate">{name}</span>
+              <span className="max-w-[80%] shrink-0 truncate">{name}</span>
               {chat.direct && others[0]?.detail && (
                 <span className="min-w-0 truncate text-xs font-normal tracking-normal text-foreground-muted">
                   - {others[0].detail}

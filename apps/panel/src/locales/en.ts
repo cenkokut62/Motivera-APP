@@ -6484,4 +6484,7 @@ export default {
   "Okuma onayıyla birlikte": "With read confirmation",
   "Yayındaki duyurular": "Published announcements",
   "Sık yazdığınız metinler": "Texts you write often",
+  "Bir talep paylaştı": "Shared a request",
+  "Bir evrak paylaştı": "Shared a document",
+  "Bir duyuru paylaştı": "Shared an announcement",
 } satisfies Catalog;

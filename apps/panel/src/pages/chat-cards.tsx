@@ -17,6 +17,7 @@ import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { waitingChanged } from "../lib/waiting";
 import { own } from "./payroll-section";
+import { textOf } from "./request-path";
 import { requestState } from "./request-state";
 
 export type CardKind = "request" | "document" | "announcement";
@@ -34,6 +35,8 @@ export interface Card {
     date?: string;
     mine?: boolean;
     approval_id?: string | null;
+    /** The form's amounts and dates, in the form's order. */
+    values?: { key: string; type: string; value: unknown }[] | null;
     category?: string | null;
     requires_ack?: boolean;
     acked?: boolean;
@@ -91,6 +94,9 @@ export function CardBox({ card, onDone }: { card: Card; onDone: () => void }) {
             info.date && day.format(new Date(info.date)),
             info.requires_ack && (info.acked ? t("Onayladınız") : t("Onayınız bekleniyor")),
           ];
+  const amounts = (info.values ?? [])
+    .map((v) => textOf(v.value, v.key, { fields: [v] }))
+    .join(" · ");
   async function decide(approve: boolean) {
     const { error } = await supabase.rpc("decide_approval", {
       p_approval_id: info!.approval_id!,
@@ -107,6 +113,7 @@ export function CardBox({ card, onDone }: { card: Card; onDone: () => void }) {
       <Link to={to} className="font-medium break-words hover:underline">
         {info.title}
       </Link>
+      {amounts && <p className="font-medium">{amounts}</p>}
       <p className="text-foreground-muted">{line.filter(Boolean).join(" · ")}</p>
       {info.approval_id && (
         <div className="mt-1.5 flex flex-wrap gap-2">
@@ -124,7 +131,7 @@ export function CardBox({ card, onDone }: { card: Card; onDone: () => void }) {
         onOpenChange={(o) => !o && setDeciding(null)}
         title={deciding ? t("Talep onaylansın mı?") : t("Talep reddedilsin mi?")}
         points={[
-          [info.title, info.person].filter(Boolean).join(" · "),
+          [info.title, info.person, amounts].filter(Boolean).join(" · "),
           t("Ayrıntıları Onay kutusunda görebilirsiniz."),
           t("Bu işlem geri alınamaz."),
         ]}
@@ -189,6 +196,12 @@ async function load(kind: CardKind, tenantId: string): Promise<Choice[] | null> 
   }));
 }
 
+const DEFAULT_NOTES = () => ({
+  request: t("Bir talep paylaştı"),
+  document: t("Bir evrak paylaştı"),
+  announcement: t("Bir duyuru paylaştı"),
+});
+
 const TITLES = () => ({
   request: t("Talep paylaş"),
   document: t("Evrak paylaş"),
@@ -225,7 +238,8 @@ export function ShareDialog({
       p_id: id.current,
       p_kind: kind,
       p_ref: picked,
-      p_note: note,
+      // In the sharer's language; the database has a fallback for other clients.
+      p_note: note.trim() || DEFAULT_NOTES()[kind],
       p_thread: thread ?? null,
     });
     setBusy(false);

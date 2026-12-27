@@ -2183,6 +2183,7 @@ test("chat shares a record, decides it from the card and keeps quick replies", a
             outcome: null,
             date: "2026-12-26T09:00:00+00:00",
             mine: false,
+            values: [{ key: "tutar", type: "money", value: 12500 }],
             approval_id: "00000000-0000-4000-a000-000000000f31",
           },
         },
@@ -2206,6 +2207,7 @@ test("chat shares a record, decides it from the card and keeps quick replies", a
   await expect(chat.getByRole("heading")).toContainText("- Muhasebe Uzmanı · Finans");
   await expect(chat.getByText(/Son görülme 20 Aralık/)).toBeVisible();
   await expect(chat.getByText("Bu kaydı görme yetkiniz yok")).toBeVisible();
+  await expect(chat.getByText(/12\.500/)).toBeVisible();
   await page.screenshot({ path: "test-results/chat-cards.png" });
   await chat.getByRole("button", { name: "Onayla" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Onayla" }).click();
@@ -2219,10 +2221,17 @@ test("chat shares a record, decides it from the card and keeps quick replies", a
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: /Yılbaşı tatili/ }).click();
   await page.screenshot({ path: "test-results/chat-share.png" });
+  const asked = calls.chat_cards_of!.length;
   await dialog.getByRole("button", { name: "Paylaş" }).click();
   await expect
     .poll(() => calls.chat_card_send?.[0])
-    .toMatchObject({ p_kind: "announcement", p_ref: "00000000-0000-4000-a000-000000000f41" });
+    .toMatchObject({
+      p_kind: "announcement",
+      p_ref: "00000000-0000-4000-a000-000000000f41",
+      p_note: "Bir duyuru paylaştı",
+    });
+  // The cards are read again, so the new one shows without a reload.
+  await expect.poll(() => calls.chat_cards_of!.length).toBeGreaterThan(asked);
 
   await box.fill("/hazır");
   await box.press("Enter");
@@ -2230,4 +2239,7 @@ test("chat shares a record, decides it from the card and keeps quick replies", a
   await dialog.getByRole("button", { name: "Bakıyorum, döneceğim.", exact: true }).click();
   await expect(box).toHaveValue("Bakıyorum, döneceğim.");
   await expect(box).toBeFocused();
+  // The name stays whole on a phone; the unit gives way.
+  await page.setViewportSize({ width: 375, height: 760 });
+  await page.screenshot({ path: "test-results/chat-header-phone.png" });
 });

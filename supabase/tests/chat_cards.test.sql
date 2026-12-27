@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(18);
+select plan(21);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000058a0', 'cn-owner-a@example.invalid'),
@@ -51,11 +51,11 @@ grant execute on function pg_temp.c(), pg_temp.m(int) to authenticated;
 -- A request by a1 waiting for a2, a document for everybody and a published announcement.
 insert into public.flows (tenant_id, name) values (pg_temp.tid('cn-test-a'), 'Seyahat avansı');
 insert into public.flow_versions (tenant_id, flow_id, status, version, definition, published_at)
-select tenant_id, id, 'published', 1, '{"start": "ok", "nodes": {"ok": {"type": "end", "outcome": "approved"}}}', now()
+select tenant_id, id, 'published', 1, '{"start": "ok", "form": {"fields": [{"key": "tutar", "label": "Tutar", "type": "money"}]}, "nodes": {"ok": {"type": "end", "outcome": "approved"}}}', now()
 from public.flows where tenant_id = pg_temp.tid('cn-test-a');
 insert into public.flow_runs (id, tenant_id, flow_version_id, subject_employee_id, started_by, status, current_node,
   trigger, context)
-select '00000000-0000-4000-a000-0000000058f1', e.tenant_id, v.id, e.id, e.user_id, 'waiting', 'ok', 'form', '{}'
+select '00000000-0000-4000-a000-0000000058f1', e.tenant_id, v.id, e.id, e.user_id, 'waiting', 'ok', 'form', '{"input": {"tutar": 12500}}'
 from public.employees e join public.flow_versions v on v.tenant_id = e.tenant_id
 where e.user_id = '00000000-0000-4000-a000-0000000058a1' and e.tenant_id = pg_temp.tid('cn-test-a');
 insert into public.flow_approvals (tenant_id, run_id, step_seq, node_id, approver_employee_id, level)
@@ -66,6 +66,15 @@ values ('00000000-0000-4000-a000-0000000058d1', pg_temp.tid('cn-test-a'), 'Satı
 insert into public.document_versions (document_id, tenant_id, version, file_path, file_name, size_bytes)
 values ('00000000-0000-4000-a000-0000000058d1', pg_temp.tid('cn-test-a'), 1,
   pg_temp.tid('cn-test-a')::text || '/' || gen_random_uuid()::text || '.pdf', 'h.pdf', 10);
+
+-- One announcement for a2 only.
+insert into public.announcements (id, tenant_id, title, body, audience, status, published_at)
+values ('00000000-0000-4000-a000-0000000058e1', pg_temp.tid('cn-test-a'), 'Yılbaşı tatili', 'x', 'employees',
+  'published', now());
+insert into public.announcement_targets (tenant_id, announcement_id, employee_id)
+select e.tenant_id, '00000000-0000-4000-a000-0000000058e1', e.id from public.employees e
+where e.user_id in ('00000000-0000-4000-a000-0000000058a1', '00000000-0000-4000-a000-0000000058a2')
+  and e.tenant_id = pg_temp.tid('cn-test-a');
 
 create function pg_temp.card(n int) returns table (kind text, ref_id uuid, title text) language sql as $f$
   select k.kind, k.ref_id, k.info ->> 'title' from public.chat_cards_of(pg_temp.c()) k where k.message_id = pg_temp.m(n)
@@ -83,6 +92,8 @@ select is((select title from pg_temp.card(1)), 'Seyahat avansı', 'the requester
 select pg_temp.as_user('a2');
 select ok((select info ->> 'approval_id' is not null from public.chat_cards_of(pg_temp.c())
   where message_id = pg_temp.m(1)), 'the approver may decide');
+select is((select info -> 'values' -> 0 ->> 'value' from public.chat_cards_of(pg_temp.c())
+  where message_id = pg_temp.m(1)), '12500', 'and sees the amount');
 select pg_temp.as_user('a3');
 select is((select array[kind, ref_id::text, title] from pg_temp.card(1)), array['request', null, null],
   'anyone else only learns that a request was shared');
@@ -102,6 +113,13 @@ update public.company_documents set status = 'archived' where id = '00000000-000
 set local role authenticated;
 select pg_temp.as_user('a3');
 select is((select title from pg_temp.card(3)), null, 'and closed again once it is archived');
+
+select pg_temp.as_user('a1');
+select public.chat_card_send(pg_temp.c(), pg_temp.m(5), 'announcement', '00000000-0000-4000-a000-0000000058e1');
+select pg_temp.as_user('a2');
+select is((select title from pg_temp.card(5)), 'Yılbaşı tatili', 'a targeted reader sees the announcement');
+select pg_temp.as_user('a3');
+select is((select title from pg_temp.card(5)), null, 'others do not');
 
 select pg_temp.as_user('b0');
 select throws_ok($$ select * from public.chat_cards_of(pg_temp.c()) $$, '42501', null, 'another firm cannot read');

@@ -6569,4 +6569,7 @@ export default {
   "Okuma onayıyla birlikte": "Avec confirmation de lecture",
   "Yayındaki duyurular": "Annonces publiées",
   "Sık yazdığınız metinler": "Textes que vous écrivez souvent",
+  "Bir talep paylaştı": "A partagé une demande",
+  "Bir evrak paylaştı": "A partagé un document",
+  "Bir duyuru paylaştı": "A partagé une annonce",
 } satisfies Catalog;

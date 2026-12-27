@@ -6619,4 +6619,7 @@ export default {
   "Okuma onayıyla birlikte": "Mit Lesebestätigung",
   "Yayındaki duyurular": "Veröffentlichte Ankündigungen",
   "Sık yazdığınız metinler": "Häufig geschriebene Texte",
+  "Bir talep paylaştı": "Hat einen Antrag geteilt",
+  "Bir evrak paylaştı": "Hat ein Dokument geteilt",
+  "Bir duyuru paylaştı": "Hat eine Ankündigung geteilt",
 } satisfies Catalog;

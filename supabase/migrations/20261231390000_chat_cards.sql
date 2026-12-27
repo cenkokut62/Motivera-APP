@@ -44,6 +44,10 @@ begin
     v_me := private.request_party(p_ref);
     select jsonb_build_object('title', f.name, 'person', nullif(btrim(s.first_name || ' ' || s.last_name), ''),
       'status', r.status, 'outcome', r.outcome, 'date', r.started_at, 'mine', r.subject_employee_id = v_me,
+      'values', (select jsonb_agg(jsonb_build_object('key', q.f ->> 'key', 'type', q.f ->> 'type',
+          'value', r.context -> 'input' -> (q.f ->> 'key')) order by q.n)
+        from jsonb_array_elements(coalesce(v.definition -> 'form' -> 'fields', '[]')) with ordinality q(f, n)
+        where q.f ->> 'type' in ('money', 'date_range') and r.context -> 'input' ? (q.f ->> 'key')),
       'approval_id', (select a.id from public.flow_approvals a
         where a.run_id = r.id and a.approver_employee_id = v_me and a.status = 'pending' limit 1))
     into v_info
@@ -53,13 +57,27 @@ begin
     left join public.employees s on s.id = r.subject_employee_id
     where r.id = p_ref and r.tenant_id = p_tenant_id;
   elsif p_kind = 'document' then
+    -- The conditions of my_documents, for one record: that list stops at 500.
     select jsonb_build_object('title', d.title, 'category', d.category, 'requires_ack', d.requires_ack,
-      'acked', d.acked_at is not null)
-    into v_info from private.my_documents(p_tenant_id) d where d.id = p_ref;
+      'acked', k.acked_at is not null)
+    into v_info
+    from public.company_documents d
+    join public.document_versions v on v.document_id = d.id and v.version = d.current_version
+    left join public.employees e on e.tenant_id = d.tenant_id and e.user_id = (select auth.uid())
+    left join public.document_acks k on k.document_id = d.id and k.version = d.current_version
+      and k.employee_id = e.id
+    where d.id = p_ref and d.tenant_id = p_tenant_id and private.is_active_member_of(p_tenant_id)
+      and private.tenant_has_feature(p_tenant_id, 'documents') and d.status = 'active'
+      and (d.audience = 'all' or private.document_targets_employee(d.id, e.id));
   elsif p_kind = 'announcement' then
+    -- announcement_reader is the announcement page's own rule; my_announcements stops at 100.
     select jsonb_build_object('title', a.title, 'date', a.published_at, 'requires_ack', a.require_ack,
-      'acked', a.acked_at is not null)
-    into v_info from private.my_announcements(p_tenant_id) a where a.id = p_ref;
+      'acked', r.acked_at is not null)
+    into v_info
+    from public.announcements a
+    cross join lateral (select private.announcement_reader(a.id) as employee_id) me
+    left join public.announcement_recipients r on r.announcement_id = a.id and r.employee_id = me.employee_id
+    where a.id = p_ref and a.tenant_id = p_tenant_id and me.employee_id is not null;
   end if;
   return v_info;
 exception when insufficient_privilege then
