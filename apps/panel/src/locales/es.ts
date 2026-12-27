@@ -6792,4 +6792,39 @@ export default {
     "Marcar anticipos como pagados; confirmar descuentos, aplazar, cerrar y anular; añadir anticipos arrastrados",
   "Sohbette grup kur": "Crear grupos de chat",
   "Sohbet etmek istediğiniz kişiyi seçin.": "Elija la persona con la que quiere chatear.",
+  "Personel kartı görünmüyor": "Ficha de personal no visible",
+  "Yetki açıldı": "Permiso activado",
+  "Yetki kapatıldı": "Permiso desactivado",
+  "{count} rol içinde ara": "Buscar entre {count} roles",
+  Karşılaştır: "Comparar",
+  "Menü önizlemesi": "Vista previa del menú",
+  "{name} (kopya)": "{name} (copia)",
+  "Rol kaydedilemedi.": "No se pudo guardar el rol.",
+  "Yetkiler kopyalanamadı; rol boş oluşturuldu.":
+    "No se pudieron copiar los permisos; el rol se creó vacío.",
+  "Sizde olmayan {count} yetki kopyalanmadı.":
+    "No se copiaron {count} permisos que usted no tiene.",
+  "Rolü düzenle": "Editar rol",
+  "“{name}” rolünün yetkileriyle başlar.": "Empieza con los permisos de «{name}».",
+  "Rolün adını ve ne için olduğunu yazın.": "Escriba el nombre del rol y para qué sirve.",
+  "Yetki ara": "Buscar permiso",
+  "Yalnızca açık olanlar": "Solo los activados",
+  "Tümünü daralt": "Contraer todo",
+  "Tümünü genişlet": "Expandir todo",
+  "Eşleşen yetki yok.": "Ningún permiso coincide.",
+  "hassas veri açık": "datos sensibles activados",
+  "{name}: hassas olmayan yetkilerin tümü": "{name}: todos los permisos no sensibles",
+  "hassas veri": "datos sensibles",
+  "Bu rol henüz kimseye verilmedi. Personel kartından atayabilirsiniz.":
+    "Nadie tiene todavía este rol. Puede asignarlo desde la ficha de personal.",
+  "“Firma paneline giriş” kapalı: bu rol web paneline giremez.":
+    "«Entrar en el panel de la empresa» está desactivado: este rol no puede usar el panel web.",
+  "Yalnızca “{name}” rolü olan bir kişinin sol menüsü:":
+    "Menú lateral de una persona cuyo único rol es «{name}»:",
+  "{name} rolünü karşılaştırmadan çıkar": "Quitar {name} de la comparación",
+  "Karşılaştırmaya rol ekle": "Añadir un rol a la comparación",
+  "Rol ekle": "Añadir rol",
+  "Yalnızca farklı olanlar": "Solo las diferencias",
+  "Bu rolü taşıyan herkes, rolün verdiği yetkileri kaybeder.":
+    "Todas las personas con este rol pierden sus permisos.",
 } satisfies Catalog;

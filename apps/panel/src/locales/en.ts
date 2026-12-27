@@ -6757,4 +6757,39 @@ export default {
     "Mark advances paid; confirm, postpone, close and cancel deductions and advances; add carried-over advances",
   "Sohbette grup kur": "Create chat groups",
   "Sohbet etmek istediğiniz kişiyi seçin.": "Pick the person you want to chat with.",
+  "Personel kartı görünmüyor": "Personnel card not visible",
+  "Yetki açıldı": "Permission on",
+  "Yetki kapatıldı": "Permission off",
+  "{count} rol içinde ara": "Search {count} roles",
+  Karşılaştır: "Compare",
+  "Menü önizlemesi": "Menu preview",
+  "{name} (kopya)": "{name} (copy)",
+  "Rol kaydedilemedi.": "The role could not be saved.",
+  "Yetkiler kopyalanamadı; rol boş oluşturuldu.":
+    "The permissions could not be copied; the role was created empty.",
+  "Sizde olmayan {count} yetki kopyalanmadı.":
+    "{count} permissions you do not hold were not copied.",
+  "Rolü düzenle": "Edit role",
+  "“{name}” rolünün yetkileriyle başlar.": "Starts with the permissions of “{name}”.",
+  "Rolün adını ve ne için olduğunu yazın.": "Write the role's name and what it is for.",
+  "Yetki ara": "Search permissions",
+  "Yalnızca açık olanlar": "Only the ones that are on",
+  "Tümünü daralt": "Collapse all",
+  "Tümünü genişlet": "Expand all",
+  "Eşleşen yetki yok.": "No matching permission.",
+  "hassas veri açık": "sensitive data on",
+  "{name}: hassas olmayan yetkilerin tümü": "{name}: all non-sensitive permissions",
+  "hassas veri": "sensitive data",
+  "Bu rol henüz kimseye verilmedi. Personel kartından atayabilirsiniz.":
+    "Nobody has this role yet. You can assign it from a personnel card.",
+  "“Firma paneline giriş” kapalı: bu rol web paneline giremez.":
+    "“Sign in to the company panel” is off: this role cannot use the web panel.",
+  "Yalnızca “{name}” rolü olan bir kişinin sol menüsü:":
+    "Left menu of a person whose only role is “{name}”:",
+  "{name} rolünü karşılaştırmadan çıkar": "Remove {name} from the comparison",
+  "Karşılaştırmaya rol ekle": "Add a role to compare",
+  "Rol ekle": "Add role",
+  "Yalnızca farklı olanlar": "Only differences",
+  "Bu rolü taşıyan herkes, rolün verdiği yetkileri kaybeder.":
+    "Everyone holding this role loses its permissions.",
 } satisfies Catalog;

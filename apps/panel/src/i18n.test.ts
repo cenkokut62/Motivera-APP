@@ -176,6 +176,9 @@ const DONE = [
   "src/pages/owner-card.tsx",
   "src/pages/plan-picker.tsx",
   "src/pages/roles.tsx",
+  "src/pages/roles-detail.tsx",
+  "src/pages/roles-areas.ts",
+  "src/lib/nav.tsx",
   ...[
     "employee-card",
     "employee-header",
