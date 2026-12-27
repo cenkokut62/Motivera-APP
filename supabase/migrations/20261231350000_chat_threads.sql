@@ -22,7 +22,21 @@ create table private.chat_thread_reads (
 alter table private.chat_thread_reads enable row level security;
 revoke all on private.chat_thread_reads from public, anon, authenticated;
 
+create index chat_messages_thread_conversation on private.chat_messages (conversation_id, created_at)
+  where thread_id is not null;
+
 ------------------------------------------------------------------------------
+create function private.chat_in_reach(p_thread uuid, p_joined timestamptz)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select p_thread is null or exists (select 1 from private.chat_messages r
+    where r.id = p_thread and r.created_at >= p_joined)
+$$;
+
 -- Who hears of replies: the author of the first message, who replied, who was mentioned.
 create function private.chat_follows(p_root uuid, p_user uuid)
 returns boolean
@@ -108,9 +122,13 @@ begin
     forwarded, thread_id)
   values (p_id, c.tenant_id, c.id, me.user_id, v_body,
     (select r.id from private.chat_messages r where r.id = p_reply_to and r.conversation_id = c.id
-      and r.created_at >= me.joined_at and r.event is null),
-    case when p_mentions is not null then array(select m.user_id from private.chat_members m
-      where m.conversation_id = c.id and m.user_id = any (p_mentions)) end,
+      and r.created_at >= me.joined_at and r.event is null
+      and (r.thread_id is not distinct from p_thread or r.id = p_thread)),
+    -- In a thread only those who can open it are mentioned, and never by the text alone.
+    case when p_mentions is not null or p_thread is not null then array(select m.user_id from private.chat_members m
+      where m.conversation_id = c.id and m.user_id = any (coalesce(p_mentions, '{}'))
+        and (p_thread is null or m.joined_at <= (select r.created_at from private.chat_messages r
+          where r.id = p_thread))) end,
     coalesce(p_important, false) and p_thread is null, coalesce(p_forwarded, false), p_thread);
   -- Type and size come from the stored object, only the shown name from the sender.
   insert into private.chat_files (path, tenant_id, message_id, file_name, mime, size)
@@ -123,7 +141,10 @@ begin
   if v_count <> jsonb_array_length(v_files) then
     raise exception 'Dosya bulunamadı, yeniden ekleyin' using errcode = '22023';
   end if;
-  update private.chat_conversations set last_message_at = clock_timestamp() where id = c.id;
+  -- A reply does not move the conversation up for people who do not follow the thread.
+  if p_thread is null then
+    update private.chat_conversations set last_message_at = clock_timestamp() where id = c.id;
+  end if;
   if p_thread is not null then
     -- Writing in a thread means having read it.
     perform private.chat_see_thread(p_thread, me.user_id);
@@ -160,7 +181,7 @@ begin
     raise exception 'forbidden' using errcode = '42501';
   end if;
   me := private.my_chat(x.conversation_id);
-  if x.created_at < me.joined_at then
+  if x.created_at < me.joined_at or not private.chat_in_reach(x.thread_id, me.joined_at) then
     raise exception 'forbidden' using errcode = '42501';
   end if;
   return x.thread_id;
@@ -223,9 +244,13 @@ begin
     count(*) filter (where x.author_id is distinct from me.user_id
       and private.chat_unseen_reply(x.thread_id, x.created_at, me.user_id, me.joined_at))::int
   from private.chat_messages x
-  join private.chat_messages r on r.id = x.thread_id and r.created_at >= greatest(me.joined_at, p_since)
+  join private.chat_messages r on r.id = x.thread_id and r.created_at >= me.joined_at
   where x.conversation_id = me.conversation_id and x.thread_id is not null and x.deleted_at is null
-  group by x.thread_id;
+  group by x.thread_id, r.created_at
+  -- Also an older thread with something unread, or nobody could open it from the loaded messages.
+  having r.created_at >= p_since or count(*) filter (where x.author_id is distinct from me.user_id
+    and private.chat_unseen_reply(x.thread_id, x.created_at, me.user_id, me.joined_at)) > 0
+  order by r.created_at;
 end
 $$;
 
@@ -256,11 +281,47 @@ select pg_temp.patch('private.chat_messages_of(uuid,timestamptz,integer)',
 select pg_temp.patch('private.chat_list(uuid)',
   'where x.conversation_id = c.id and x.created_at >= me.joined_at and x.event is null',
   'where x.conversation_id = c.id and x.created_at >= me.joined_at and x.event is null and x.thread_id is null');
+-- Two branches: the conversation's own messages keep their index range on last_read_at.
+-- shortcut: the reply branch looks at every reply of the conversation; keep a per-thread last reply time if it shows.
 select pg_temp.patch('private.chat_list(uuid)',
   'where x.conversation_id = c.id and x.created_at > me.last_read_at and x.created_at >= me.joined_at',
-  'where x.conversation_id = c.id and x.created_at >= me.joined_at
-        and case when x.thread_id is null then x.created_at > me.last_read_at
-          else private.chat_unseen_reply(x.thread_id, x.created_at, v_me, me.joined_at) end');
+  'where x.thread_id is null and x.conversation_id = c.id and x.created_at > me.last_read_at
+        and x.created_at >= me.joined_at');
+select pg_temp.patch('private.chat_list(uuid)', 'x.deleted_at is null limit 100) n)',
+  'x.deleted_at is null
+      union all select 1 from private.chat_messages y
+      where y.conversation_id = c.id and y.thread_id is not null and y.created_at >= me.joined_at
+        and y.author_id is distinct from v_me and y.event is null and y.deleted_at is null
+        and private.chat_unseen_reply(y.thread_id, y.created_at, v_me, me.joined_at)
+      limit 100) n)');
+-- A reply from before somebody joined is out of their reach, wherever messages are read.
+select pg_temp.patch('private.chat_search(uuid,text)',
+  $a$x.created_at >= m.joined_at$a$,
+  $b$x.created_at >= m.joined_at and private.chat_in_reach(x.thread_id, m.joined_at)$b$);
+select pg_temp.patch('private.chat_mentions(uuid)',
+  $a$x.created_at >= m.joined_at$a$,
+  $b$x.created_at >= m.joined_at and private.chat_in_reach(x.thread_id, m.joined_at)$b$);
+select pg_temp.patch('private.chat_saved(uuid)',
+  $a$x.created_at >= m.joined_at$a$,
+  $b$x.created_at >= m.joined_at and private.chat_in_reach(x.thread_id, m.joined_at)$b$);
+select pg_temp.patch('private.chat_file_readable(text)',
+  $a$x.created_at >= m.joined_at$a$,
+  $b$x.created_at >= m.joined_at and private.chat_in_reach(x.thread_id, m.joined_at)$b$);
+select pg_temp.patch('private.chat_pins(uuid)',
+  $a$x.created_at >= me.joined_at$a$,
+  $b$x.created_at >= me.joined_at and private.chat_in_reach(x.thread_id, me.joined_at)$b$);
+select pg_temp.patch('private.chat_marks_of(uuid,timestamptz)',
+  $a$x.created_at >= greatest(me.joined_at, p_since)$a$,
+  $b$x.created_at >= greatest(me.joined_at, p_since) and private.chat_in_reach(x.thread_id, me.joined_at)$b$);
+select pg_temp.patch('private.chat_reactions_of(uuid,timestamptz)',
+  $a$x.created_at >= greatest(me.joined_at, p_since)$a$,
+  $b$x.created_at >= greatest(me.joined_at, p_since) and private.chat_in_reach(x.thread_id, me.joined_at)$b$);
+select pg_temp.patch('private.chat_seen_message(uuid)',
+  $a$x.created_at < me.joined_at or$a$,
+  $b$x.created_at < me.joined_at or not private.chat_in_reach(x.thread_id, me.joined_at) or$b$);
+select pg_temp.patch('private.chat_react(uuid,text)',
+  $a$m.created_at < me.joined_at or$a$,
+  $b$m.created_at < me.joined_at or not private.chat_in_reach(m.thread_id, me.joined_at) or$b$);
 select pg_temp.patch('private.run_chat_unread(timestamptz)',
   'and x.event is null and x.deleted_at is null and x.created_at > m.last_read_at',
   'and x.event is null and x.deleted_at is null
@@ -285,7 +346,7 @@ returns void
 language sql security invoker set search_path = ''
 as $$ select private.chat_thread_read(p_root) $$;
 
-revoke all on function private.chat_follows(uuid, uuid), private.chat_see_thread(uuid, uuid),
+revoke all on function private.chat_in_reach(uuid, timestamptz), private.chat_follows(uuid, uuid), private.chat_see_thread(uuid, uuid),
   private.chat_unseen_reply(uuid, timestamptz, uuid, timestamptz),
   private.chat_send(uuid, uuid, text, uuid, jsonb, uuid[], boolean, boolean, uuid),
   public.chat_send(uuid, uuid, text, uuid, jsonb, uuid[], boolean, boolean, uuid),

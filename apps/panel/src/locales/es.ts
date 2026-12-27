@@ -6438,4 +6438,5 @@ export default {
   "Diziye yanıt": "Responder en el hilo",
   "Diziye yanıt yazın": "Escriba una respuesta en el hilo",
   "{count} yeni": "Nuevos: {count}",
+  "{count} dizide yeni yanıt": "Hilos con respuestas nuevas: {count}",
 } satisfies Catalog;

@@ -6540,4 +6540,5 @@ export default {
   "Diziye yanıt": "Im Verlauf antworten",
   "Diziye yanıt yazın": "Antwort im Verlauf schreiben",
   "{count} yeni": "{count} neu",
+  "{count} dizide yeni yanıt": "Verläufe mit neuen Antworten: {count}",
 } satisfies Catalog;

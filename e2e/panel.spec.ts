@@ -1865,7 +1865,11 @@ test("chat answers in a thread beside the conversation", async ({ page }) => {
       my_permissions: ["panel.access"],
       chat_list: [CHAT_GROUP],
       chat_messages_of: [root],
-      chat_threads_of: [{ root_id: root.id, replies: 2, unread: 1 }],
+      chat_threads_of: [
+        // An older thread whose first message is not among the loaded ones.
+        { root_id: "00000000-0000-4000-a000-000000000c00", replies: 1, unread: 1 },
+        { root_id: root.id, replies: 2, unread: 1 },
+      ],
       chat_thread_of: [
         root,
         message("02", "Ankara hedefi geçen yıla göre yüksek, konuşalım mı?"),
@@ -1877,9 +1881,16 @@ test("chat answers in a thread beside the conversation", async ({ page }) => {
   await page.goto(`/ornek-tekstil/sohbet/${CHAT_GROUP.id}`);
   const chat = page.getByRole("region", { name: "Ocak bordrosu" });
   await expect(chat.getByText("1 yeni")).toBeVisible();
+  const thread = page.getByRole("region", { name: "Yanıt dizisi" });
+  await chat.getByRole("button", { name: "2 dizide yeni yanıt" }).click();
+  await expect
+    .poll(() => calls.chat_thread_of?.[0])
+    .toEqual({ p_root: "00000000-0000-4000-a000-000000000c00" });
+  await page.keyboard.press("Escape");
+  await expect(thread).toHaveCount(0);
+  calls.chat_thread_read = [];
   await chat.getByRole("button", { name: /2 yanıt/ }).click();
 
-  const thread = page.getByRole("region", { name: "Yanıt dizisi" });
   await expect(thread.getByText("Salı 10:00 uygun.")).toBeVisible();
   await expect.poll(() => calls.chat_thread_read?.[0]).toEqual({ p_root: root.id });
   await thread.getByRole("textbox", { name: "Diziye yanıt" }).fill("Takvime ekledim.");

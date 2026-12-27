@@ -370,11 +370,23 @@ export function ChatThread({
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight });
   }
 
+  const opener = useRef<HTMLElement | null>(null);
+  const openThread = useCallback((id: string, to: string | null = null) => {
+    opener.current = document.activeElement as HTMLElement | null;
+    setThread({ root: id, target: to });
+  }, []);
+  function closeThread() {
+    setThread(null);
+    opener.current?.focus();
+  }
+
   const jump = useCallback(
     async (id: string) => {
+      if (root && !loaded.current.some((m) => m.id === id))
+        return void toast(t("Mesaj çok eski ya da silinmiş, buradan gösterilemiyor"));
       if (!root && !loaded.current.some((m) => m.id === id)) {
         const { data } = await supabase.rpc("chat_root", { p_message_id: id });
-        if (data) return setThread({ root: data as string, target: id });
+        if (data) return openThread(data as string, id);
       }
       // shortcut: looks back at most 2,000 messages.
       for (let i = 0; i < 10 && !loaded.current.some((m) => m.id === id); i++)
@@ -384,7 +396,8 @@ export function ChatThread({
       atBottom.current = false;
       setHighlight(id);
       requestAnimationFrame(() => {
-        document.getElementById(`mesaj-${id}`)?.scrollIntoView({ block: "center" });
+        // The first message of a thread is on screen twice; each view scrolls its own.
+        scroller.current?.querySelector(`#mesaj-${id}`)?.scrollIntoView({ block: "center" });
         // No scroll event comes when the message was already in view.
         const el = scroller.current;
         if (!el) return;
@@ -393,7 +406,7 @@ export function ChatThread({
       });
       setTimeout(() => setHighlight(null), 2000);
     },
-    [older, root],
+    [older, root, openThread],
   );
   const ready = messages !== undefined;
   useEffect(() => {
@@ -482,6 +495,10 @@ export function ChatThread({
       ? undefined
       : messages?.find((m) => m.author_id !== me && !m.event && micros(m.created_at) > readUntil);
 
+  // Replies are counted in chat.unread but are not below in this list.
+  const unreadThreads = threads.filter((x) => x.unread > 0);
+  const below = chat.unread - unreadThreads.reduce((sum, x) => sum + x.unread, 0);
+
   function receipt(m: ChatMessage) {
     const readers = others.filter((o) => micros(o.last_read_at) >= micros(m.created_at));
     if (readers.length === 0) return t("Gönderildi");
@@ -494,6 +511,8 @@ export function ChatThread({
   const view = (
     <section
       aria-label={root ? t("Yanıt dizisi") : name}
+      // Menus, dialogs and the writing box take their own Escape first.
+      onKeyDown={(e) => root && e.key === "Escape" && !e.defaultPrevented && onClose?.()}
       className={cn(
         "flex min-h-0 min-w-0 flex-col",
         // Over the conversation on narrow screens, beside it where both fit.
@@ -564,6 +583,16 @@ export function ChatThread({
         </header>
       )}
       {!root && <PinBar pins={pins} onJump={(id) => void jump(id)} />}
+      {unreadThreads.length > 0 && (
+        <button
+          type="button"
+          onClick={() => openThread(unreadThreads[0]!.root_id)}
+          className="flex shrink-0 items-center gap-2 border-b border-border px-5 py-2 text-left text-xs font-medium text-primary hover:bg-surface-muted"
+        >
+          <MessageSquareMore aria-hidden className="size-3.5" />
+          {t("{count} dizide yeni yanıt", { count: unreadThreads.length })}
+        </button>
+      )}
 
       <div className="relative min-h-0 flex-1">
         <div
@@ -629,7 +658,7 @@ export function ChatThread({
                     starts={starts}
                     showAuthor={root ? true : !chat.direct}
                     replies={root ? undefined : threads.find((x) => x.root_id === m.id)}
-                    onThread={root ? undefined : () => setThread({ root: m.id, target: null })}
+                    onThread={root ? undefined : () => openThread(m.id)}
                     avatar={avatar(
                       chat.members.find((x) => x.user_id === m.author_id)?.avatar_path,
                     )}
@@ -686,6 +715,7 @@ export function ChatThread({
                     names={mentionNames}
                   />
                 )}
+                {root === m.id && <hr className="my-3 border-border" />}
               </div>
             );
           })}
@@ -727,20 +757,22 @@ export function ChatThread({
             onClick={toBottom}
           >
             <ArrowDown />
-            {chat.unread > 0 ? t("{count} yeni mesaj", { count: chat.unread }) : t("En yeni")}
+            {!root && below > 0 ? t("{count} yeni mesaj", { count: below }) : t("En yeni")}
           </Button>
         )}
       </div>
 
-      <TypingLine
-        text={
-          writing.length === 1
-            ? t("{name} yazıyor…", { name: writing[0]!.name ?? UNKNOWN_PERSON })
-            : writing.length > 1
-              ? t("{count} kişi yazıyor…", { count: writing.length })
-              : ""
-        }
-      />
+      {!root && (
+        <TypingLine
+          text={
+            writing.length === 1
+              ? t("{name} yazıyor…", { name: writing[0]!.name ?? UNKNOWN_PERSON })
+              : writing.length > 1
+                ? t("{count} kişi yazıyor…", { count: writing.length })
+                : ""
+          }
+        />
+      )}
       {closed || readOnly ? (
         <p className="border-t border-border px-5 py-4 text-sm text-foreground-muted">
           {closed
@@ -805,7 +837,7 @@ export function ChatThread({
           chat={chat}
           root={thread.root}
           target={thread.target}
-          onClose={() => setThread(null)}
+          onClose={closeThread}
           onLeft={onLeft}
         />
       )}
@@ -1226,8 +1258,8 @@ function Composer({
     el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
   }, [text]);
   useEffect(() => {
-    if (replyTo || editing) box.current?.focus();
-  }, [replyTo, editing]);
+    if (replyTo || editing || root) box.current?.focus();
+  }, [replyTo, editing, root]);
 
   function change(value: string) {
     setText(value);

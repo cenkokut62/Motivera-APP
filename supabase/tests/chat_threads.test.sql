@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(15);
+select plan(21);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000058a0', 'cn-owner-a@example.invalid'),
@@ -85,14 +85,37 @@ select throws_ok($$ select * from public.chat_thread_of(pg_temp.m(1)) $$, '42501
   'no thread from before joining');
 select public.chat_send(pg_temp.c(), pg_temp.m(4), 'yeni mesaj');
 
+-- A reply that mentions the late joiner: still out of their reach
+select pg_temp.as_user('a2');
+select public.chat_send(pg_temp.c(), pg_temp.m(5), 'gizli yanıt', null, '[]',
+  array['00000000-0000-4000-a000-0000000058a3']::uuid[], false, false, pg_temp.m(1));
+select public.chat_pin(pg_temp.m(5), true);
+select pg_temp.as_user('a3');
+select is((select count(*)::int from public.chat_search(pg_temp.tid('cn-test-a'), 'gizli')), 0, 'not in search');
+select is((select count(*)::int from public.chat_mentions(pg_temp.tid('cn-test-a'))), 0, 'not in mentions');
+select is((select count(*)::int from public.chat_pins(pg_temp.c())), 0, 'not in pins');
+select throws_ok($$ select public.chat_react(pg_temp.m(5), 'done') $$, '42501', 'forbidden', 'nor reacted to');
+select is((select unread from public.chat_list(pg_temp.tid('cn-test-a'))), 0, 'nor counted');
+
+-- Who follows: a mention makes a follower, a plain member is not one
+select pg_temp.as_user('a1');
+select public.chat_thread_read(pg_temp.m(1));
+select public.chat_mark_read(pg_temp.c(), clock_timestamp());
+select public.chat_send(pg_temp.c(), pg_temp.m(6), 'ikinci konu');
+select public.chat_send(pg_temp.c(), pg_temp.m(7), 'bak', null, '[]',
+  array['00000000-0000-4000-a000-0000000058a3']::uuid[], false, false, pg_temp.m(6));
+select pg_temp.as_user('a3');
+select public.chat_mark_read(pg_temp.c(), clock_timestamp());
+select is((select unread from public.chat_list(pg_temp.tid('cn-test-a'))), 1, 'a mentioned person follows');
+select pg_temp.as_user('a2');
+select public.chat_mark_read(pg_temp.c(), clock_timestamp());
+select is((select unread from public.chat_list(pg_temp.tid('cn-test-a'))), 0, 'who does not follow counts nothing');
+
 -- Not a member, another firm
 select pg_temp.as_user('b0');
 select throws_ok($$ select * from public.chat_thread_of(pg_temp.m(1)) $$, '42501', null, 'another firm cannot read');
 select throws_ok($$ select public.chat_root(pg_temp.m(2)) $$, '42501', null, 'nor ask where a message is');
 select throws_ok($$ select public.chat_thread_read(pg_temp.m(1)) $$, '42501', null, 'nor mark it');
-select pg_temp.as_user('a2');
-select is((select unread from public.chat_list(pg_temp.tid('cn-test-a'))), 1,
-  'a new conversation message counts, the own reply does not');
 
 select * from finish();
 rollback;

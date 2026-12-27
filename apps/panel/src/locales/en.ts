@@ -6407,4 +6407,5 @@ export default {
   "Diziye yanıt": "Reply in thread",
   "Diziye yanıt yazın": "Write a reply in the thread",
   "{count} yeni": "{count} new",
+  "{count} dizide yeni yanıt": "Threads with new replies: {count}",
 } satisfies Catalog;

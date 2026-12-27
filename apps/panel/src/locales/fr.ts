@@ -6491,4 +6491,5 @@ export default {
   "Diziye yanıt": "Répondre dans le fil",
   "Diziye yanıt yazın": "Écrivez une réponse dans le fil",
   "{count} yeni": "Nouveaux : {count}",
+  "{count} dizide yeni yanıt": "Fils avec de nouvelles réponses : {count}",
 } satisfies Catalog;
