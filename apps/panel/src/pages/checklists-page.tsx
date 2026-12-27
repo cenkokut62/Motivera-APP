@@ -1,7 +1,10 @@
 import { t } from "@motivera/ui/i18n";
 import {
+  Avatar,
+  AvatarStack,
   Badge,
   Button,
+  EmptyState,
   Input,
   Page,
   Select,
@@ -9,38 +12,36 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Switch,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
+  cn,
   toast,
-  Block,
-  blockBodyClass,
-  IconTile,
-  Row,
-  Rows,
 } from "@motivera/ui";
-import { ArrowDown, ArrowUp, ClipboardList, Plus, X } from "@motivera/ui/icons";
+import { Check, ClipboardList, Plus, Search, SquareKanban } from "@motivera/ui/icons";
+import { AnimatePresence } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
-import { MODULE_ICONS } from "../lib/module-icons";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { waitingChanged } from "../lib/waiting";
 import {
-  CommentsButton,
   KIND_LABEL,
   type Kind,
+  OwnerAvatar,
   Progress,
   type Run,
-  RunDialog,
+  RunSheet,
   StartDialog,
-  SYSTEM_LABEL,
-  TaskComments,
-  WHO_LABEL,
+  TaskLine,
+  type Who,
+  dayText,
+  daysUntil,
   fmtDay,
+  ownerText,
 } from "./checklists-parts";
+import { type Drafts, type Template, TemplateTab } from "./checklists-template";
 
 interface MyTask {
   id: string;
@@ -48,57 +49,49 @@ interface MyTask {
   due_on: string;
   kind: Kind;
   person_name: string;
-  overdue: boolean;
+  employee_id: string;
   shared: boolean;
+  owner_name: string | null;
   comments: number;
+  run_id: string;
 }
 interface RunRow extends Run {
   employee_id: string;
   full_name: string;
+  next_title: string | null;
+  next_due: string | null;
+  next_who: Who | null;
+  next_assignee_id: string | null;
+  next_assignee: string | null;
+  next_owner: string | null;
+  waiting: { id: string; name: string }[];
   openTask?: string;
 }
-interface Item {
-  title: string;
-  who: keyof typeof WHO_LABEL;
-  due_days: number;
-  system_check: keyof typeof SYSTEM_LABEL | null;
-}
 
-interface Template {
-  kind: Kind;
-  items: Item[];
-  auto_start: boolean;
-}
-
-const AUTO_START: Record<Kind, { label: string; hint: string }> = {
-  onboarding: {
-    label: t("Yeni personel eklenince kendiliğinden başlat"),
-    hint: t(
-      "İşe giriş tarihi en çok 7 gün önce ya da ileride olan kişilerde başlar; Excel aktarımı da buna dahildir.",
-    ),
-  },
-  offboarding: {
-    label: t("Ayrılış girilince kendiliğinden başlat"),
-    hint: t(
-      "Personel kartında durum “Ayrılış sürecinde” ya da “Ayrıldı” olup ayrılış tarihi girilince başlar.",
-    ),
-  },
-};
+const PAGE = 10;
+type State = "open" | "late" | "closed";
 
 /** Süreçler: onboarding / offboarding lists. Everyone ticks their own tasks; HR prepares the lists and follows progress. */
 export function ChecklistsPage() {
   const panel = usePanel();
   const manage = panel.permissions.has("checklists.manage");
   const [mine, setMine] = useState<MyTask[]>();
-  const [runs, setRuns] = useState<RunRow[]>([]);
+  const [runs, setRuns] = useState<RunRow[]>();
   const [templates, setTemplates] = useState<Partial<Record<Kind, Template>>>({});
+  const [drafts, setDrafts] = useState<Drafts>({});
   const [starting, setStarting] = useState(false);
   const [open, setOpen] = useState<RunRow | null>(null);
   const [talking, setTalking] = useState<string | null>(null);
+  const [state, setState] = useState<State>("open");
   // A comment notification opens /surecler?gorev=<task>&liste=<run>.
   const [query, setQuery] = useSearchParams();
   const askedTask = query.get("gorev");
   const askedRun = query.get("liste");
+  const askedTab = query.get("sekme");
+  const [tab, setTab] = useState("gorevler");
+  useEffect(() => {
+    if (manage && askedTab === "takip") setTab("takip");
+  }, [manage, askedTab]);
 
   const load = useCallback(() => {
     supabase.rpc("my_checklist_tasks", { p_tenant_id: panel.tenantId }).then(({ data }) => {
@@ -110,7 +103,7 @@ export function ChecklistsPage() {
       .then(({ data }) => setRuns((data as RunRow[] | null) ?? []));
     supabase.rpc("list_checklist_templates", { p_tenant_id: panel.tenantId }).then(({ data }) => {
       const m: Partial<Record<Kind, Template>> = {};
-      for (const t of (data as Template[] | null) ?? []) m[t.kind] = t;
+      for (const x of (data as Template[] | null) ?? []) m[x.kind] = x;
       setTemplates(m);
     });
   }, [panel.tenantId, manage]);
@@ -118,16 +111,18 @@ export function ChecklistsPage() {
 
   useEffect(() => {
     if (!askedTask || !mine) return;
-    const run = runs.find((r) => r.id === askedRun);
-    if (mine.some((t) => t.id === askedTask)) setTalking(askedTask);
-    else if (run) setOpen({ ...run, openTask: askedTask });
+    const run = runs?.find((r) => r.id === askedRun);
+    if (mine.some((x) => x.id === askedTask)) {
+      setTab("gorevler");
+      setTalking(askedTask);
+    } else if (run) setOpen({ ...run, openTask: askedTask });
     else return;
     setQuery({}, { replace: true });
   }, [askedTask, askedRun, mine, runs, setQuery]);
 
-  async function tick(t: MyTask) {
+  async function tick(task: MyTask) {
     const { error } = await supabase.rpc("complete_checklist_task", {
-      p_task_id: t.id,
+      p_task_id: task.id,
       p_done: true,
     });
     if (error) return toast.error(error.message);
@@ -135,14 +130,50 @@ export function ChecklistsPage() {
     load();
   }
 
+  const openRuns = runs?.filter((r) => r.status === "open") ?? [];
+  const late = openRuns.reduce((n, r) => n + r.overdue, 0);
+  const figures = [
+    {
+      label: t("Açık süreç"),
+      value: openRuns.length,
+      note: t("Giriş ve ayrılış"),
+      go: () => (setTab("takip"), setState("open")),
+    },
+    {
+      label: t("Sizi bekleyen görev"),
+      value: mine?.length ?? 0,
+      note: t("Birim görevleri dahil"),
+      go: () => setTab("gorevler"),
+    },
+    {
+      label: t("Geciken görev"),
+      value: late,
+      note: t("Tüm süreçlerde"),
+      danger: late > 0,
+      go: () => (setTab("takip"), setState("late")),
+    },
+  ];
+  const groups: [string, (d: number) => boolean, boolean?][] = [
+    [t("Geciken"), (d) => d < 0, true],
+    [t("Bu hafta"), (d) => d >= 0 && d <= 7],
+    [t("Sonra"), (d) => d > 7],
+  ];
+
   return (
     <Page
       title={t("Süreçler")}
       description={t("Yeni gelen ve ayrılan kişiler için yapılacak işleri tek listede toplar.")}
-      actions={manage && <Button onClick={() => setStarting(true)}>{t("Süreç başlat")}</Button>}
+      actions={
+        manage && (
+          <Button onClick={() => setStarting(true)}>
+            <Plus />
+            {t("Süreç başlat")}
+          </Button>
+        )
+      }
     >
-      {manage && (
-        <ol className="grid gap-3 framed p-4 text-sm sm:grid-cols-3">
+      {manage && runs?.length === 0 && (
+        <ol className="grid gap-6 border-t border-border pt-5 text-sm sm:grid-cols-3">
           {[
             [
               t("Listeyi hazırlayın"),
@@ -162,121 +193,161 @@ export function ChecklistsPage() {
                 "Görev sahipleri kendi işini işaretler; “Takip” sekmesinde kimin neyi beklettiğini görürsünüz.",
               ),
             ],
-          ].map(([h, t], i) => (
+          ].map(([h, p], i) => (
             <li key={h} className="flex gap-3">
               <span className="flex size-6 flex-none items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
                 {i + 1}
               </span>
-              <span className="flex flex-col gap-0.5">
-                <span className="font-medium">{h}</span>
-                <span className="text-foreground-muted">{t}</span>
+              <span>
+                <b className="block font-medium">{h}</b>
+                <span className="text-foreground-muted">{p}</span>
               </span>
             </li>
           ))}
         </ol>
       )}
-      <Tabs
-        key={query.get("sekme")}
-        defaultValue={manage && query.get("sekme") === "takip" ? "takip" : "gorevler"}
-      >
+      {manage && !!runs?.length && (
+        <div className="grid gap-6 border-t border-border pt-5 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-border">
+          {figures.map((f) => (
+            <button
+              key={f.label}
+              type="button"
+              onClick={f.go}
+              className="flex flex-col gap-1 text-left sm:px-6 sm:first:pl-0"
+            >
+              <span className="text-sm text-foreground-muted">{f.label}</span>
+              <span
+                className={cn(
+                  "font-heading text-2xl font-semibold tabular-nums",
+                  f.danger && "text-danger",
+                )}
+              >
+                {f.value}
+              </span>
+              <span className="text-xs text-foreground-muted">{f.note}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
           <TabsTrigger value="gorevler">
+            <Check className="size-4" />
             {t("Görevlerim")}
             {mine?.length ? ` (${mine.length})` : ""}
           </TabsTrigger>
-          {manage && <TabsTrigger value="takip">{t("Takip")}</TabsTrigger>}
-          {manage && <TabsTrigger value="listeler">{t("Listeler")}</TabsTrigger>}
+          {manage && (
+            <TabsTrigger value="takip">
+              <SquareKanban className="size-4" />
+              {t("Takip")}
+            </TabsTrigger>
+          )}
+          {manage && (
+            <TabsTrigger value="listeler">
+              <ClipboardList className="size-4" />
+              {t("Listeler")}
+            </TabsTrigger>
+          )}
         </TabsList>
 
         <TabsContent value="gorevler">
           {mine === undefined ? (
             <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
           ) : mine.length === 0 ? (
-            <p className="framed px-4 py-6 text-sm text-foreground-muted">
-              {t(
+            <EmptyState
+              title={t(
                 "Sizi bekleyen görev yok. Size bir görev atandığında burada ve bildirimlerde görünür.",
               )}
-            </p>
+            />
           ) : (
-            <Block title={t("Sizi bekleyen görevler")} icon={MODULE_ICONS.surecler}>
-              <Rows>
-                {mine.map((task) => (
-                  <li key={task.id} className="flex flex-wrap items-start gap-3 px-2.5 py-2.5">
-                    <input
-                      type="checkbox"
-                      className="mt-1 size-4"
-                      aria-label={t("{title} tamamlandı", { title: task.title })}
-                      checked={false}
-                      onChange={() => void tick(task)}
-                    />
-                    <span className="flex min-w-0 flex-1 basis-56 flex-col">
-                      <span className="text-sm font-medium">{task.title}</span>
-                      <span className="text-xs text-foreground-muted">
-                        {task.person_name} · {KIND_LABEL[task.kind]} ·{" "}
-                        {t("son gün {day}", { day: fmtDay(task.due_on) })}
-                        {task.shared ? t(" · İK ortak görevi") : ""}
-                      </span>
-                    </span>
-                    {task.overdue && <Badge tone="danger">{t("Gecikmiş")}</Badge>}
-                    <CommentsButton
-                      title={task.title}
-                      count={task.comments ?? 0}
-                      open={talking === task.id}
-                      onClick={() => setTalking(talking === task.id ? null : task.id)}
-                    />
-                    {talking === task.id && (
-                      <TaskComments
-                        taskId={task.id}
-                        canWrite
-                        onCount={(n) =>
-                          setMine((xs) =>
-                            xs?.map((x) => (x.id === task.id ? { ...x, comments: n } : x)),
-                          )
-                        }
-                      />
-                    )}
-                  </li>
-                ))}
-              </Rows>
-            </Block>
+            <div className="flex flex-col gap-6 pt-2">
+              {groups.map(([title, match, danger]) => {
+                const list = mine.filter((m) => match(daysUntil(m.due_on)));
+                if (!list.length) return null;
+                return (
+                  <section key={title}>
+                    <h2
+                      className={cn(
+                        "border-b border-border pb-2 font-heading text-base font-semibold",
+                        danger && "text-danger",
+                      )}
+                    >
+                      {title} <span className="text-foreground-muted">{list.length}</span>
+                    </h2>
+                    <ul className="divide-y divide-border">
+                      <AnimatePresence initial={false}>
+                        {list.map((task) => {
+                          const run = runs?.find((r) => r.id === task.run_id);
+                          const face = (
+                            <Avatar name={task.person_name} id={task.employee_id} size={36} />
+                          );
+                          return (
+                            <TaskLine
+                              key={task.id}
+                              taskId={task.id}
+                              title={task.title}
+                              sub={[
+                                task.person_name,
+                                KIND_LABEL[task.kind],
+                                task.shared &&
+                                  (task.owner_name
+                                    ? t("{name} ortak görevi", { name: task.owner_name })
+                                    : t("Süreç yetkilileri ortak görevi")),
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                              lead={
+                                run ? (
+                                  <button
+                                    type="button"
+                                    className="rounded-full"
+                                    onClick={() => setOpen(run)}
+                                    aria-label={t("{name} sürecini aç", { name: task.person_name })}
+                                  >
+                                    {face}
+                                  </button>
+                                ) : (
+                                  face
+                                )
+                              }
+                              done={false}
+                              due={task.due_on}
+                              count={task.comments ?? 0}
+                              talking={talking === task.id}
+                              canWrite
+                              onTick={() => void tick(task)}
+                              onTalk={() => setTalking(talking === task.id ? null : task.id)}
+                              onCount={(n) =>
+                                setMine((xs) =>
+                                  xs?.map((x) => (x.id === task.id ? { ...x, comments: n } : x)),
+                                )
+                              }
+                            />
+                          );
+                        })}
+                      </AnimatePresence>
+                    </ul>
+                  </section>
+                );
+              })}
+            </div>
           )}
         </TabsContent>
 
         {manage && (
           <TabsContent value="takip">
-            {runs.length === 0 ? (
-              <p className="framed px-4 py-6 text-sm text-foreground-muted">
-                {t("Henüz başlatılmış liste yok. Sağ üstteki “Süreç başlat” ile ilk listeyi açın.")}
-              </p>
-            ) : (
-              <Block title={t("Başlatılan listeler")} icon={MODULE_ICONS.surecler}>
-                <Rows>
-                  {runs.map((r) => (
-                    <Row
-                      key={r.id}
-                      lead={<IconTile icon={MODULE_ICONS.surecler} />}
-                      title={r.full_name}
-                      detail={`${KIND_LABEL[r.kind]} · ${fmtDay(r.anchor_on)}${r.status === "closed" ? t(" · kapandı") : ""}`}
-                    >
-                      <Progress run={r} />
-                      <Button size="sm" variant="secondary" onClick={() => setOpen(r)}>
-                        {t("Görevleri aç")}
-                      </Button>
-                    </Row>
-                  ))}
-                </Rows>
-              </Block>
-            )}
+            <FollowUp runs={runs} state={state} setState={setState} onOpen={setOpen} />
           </TabsContent>
         )}
-
         {manage && (
           <TabsContent value="listeler">
-            <div className="flex flex-col gap-4">
-              {(Object.keys(KIND_LABEL) as Kind[]).map((k) => (
-                <TemplateEditor key={k} kind={k} template={templates[k]} onSaved={load} />
-              ))}
-            </div>
+            <TemplateTab
+              templates={templates}
+              drafts={drafts}
+              setDrafts={setDrafts}
+              onSaved={load}
+            />
           </TabsContent>
         )}
       </Tabs>
@@ -290,7 +361,7 @@ export function ChecklistsPage() {
         />
       )}
       {open && (
-        <RunDialog
+        <RunSheet
           run={open}
           title={open.full_name}
           openTask={open.openTask}
@@ -304,183 +375,156 @@ export function ChecklistsPage() {
   );
 }
 
-function TemplateEditor({
-  kind,
-  template,
-  onSaved,
+function FollowUp({
+  runs,
+  state,
+  setState,
+  onOpen,
 }: {
-  kind: Kind;
-  template: Template | undefined;
-  onSaved: () => void;
+  runs: RunRow[] | undefined;
+  state: State;
+  setState: (s: State) => void;
+  onOpen: (r: RunRow) => void;
 }) {
-  const panel = usePanel();
-  const [items, setItems] = useState<Item[]>([]);
-  const [auto, setAuto] = useState(false);
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    if (!template) return;
-    setItems(template.items);
-    setAuto(template.auto_start);
-  }, [template]);
+  const [find, setFind] = useState("");
+  const [kind, setKind] = useState<Kind | "all">("all");
+  const [page, setPage] = useState(1);
+  useEffect(() => setPage(1), [find, kind, state]);
 
-  // Saved at once and without a reload: unsaved items below must survive.
-  async function switchAuto(on: boolean) {
-    setAuto(on);
-    const { error } = await supabase.rpc("set_checklist_auto_start", {
-      p_tenant_id: panel.tenantId,
-      p_kind: kind,
-      p_on: on,
-    });
-    if (error) {
-      setAuto(!on);
-      return toast.error(error.message);
-    }
-    toast.success(on ? t("Liste kendiliğinden başlayacak") : t("Liste yalnızca elle başlatılacak"));
-  }
-
-  const set = (i: number, patch: Partial<Item>) =>
-    setItems((xs) => xs.map((x, j) => (j === i ? { ...x, ...patch } : x)));
-  const move = (i: number, d: number) =>
-    setItems((xs) => {
-      const j = i + d;
-      if (j < 0 || j >= xs.length) return xs;
-      const c = [...xs];
-      [c[i], c[j]] = [c[j]!, c[i]!];
-      return c;
-    });
-
-  async function save() {
-    if (items.some((x) => !x.title.trim())) return toast.error(t("Boş madde var"));
-    setBusy(true);
-    const { error } = await supabase.rpc("save_checklist_template", {
-      p_tenant_id: panel.tenantId,
-      p_kind: kind,
-      p_items: items,
-    });
-    setBusy(false);
-    if (error) return toast.error(error.message);
-    toast.success(t("Liste kaydedildi. Başlamış listeler değişmez, yenileri bunu kullanır."));
-    onSaved();
-  }
+  if (runs === undefined)
+    return <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>;
+  if (runs.length === 0)
+    return (
+      <EmptyState
+        title={t("Henüz başlatılmış liste yok. Sağ üstteki “Süreç başlat” ile ilk listeyi açın.")}
+      />
+    );
+  const q = find.trim().toLocaleLowerCase("tr");
+  const shown = runs.filter(
+    (r) =>
+      (kind === "all" || r.kind === kind) &&
+      (state === "closed"
+        ? r.status === "closed"
+        : r.status === "open" && (state === "open" || r.overdue > 0)) &&
+      r.full_name.toLocaleLowerCase("tr").includes(q),
+  );
+  const pages = Math.max(1, Math.ceil(shown.length / PAGE));
+  const at = Math.min(page, pages);
 
   return (
-    <Block
-      title={t("{kind} listesi", { kind: KIND_LABEL[kind] })}
-      icon={ClipboardList}
-      bodyClassName={blockBodyClass}
-      action={
-        <>
+    <>
+      <div className="flex flex-wrap items-center gap-2 py-3">
+        <div className="relative min-w-44 flex-1">
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-foreground-muted"
+          />
+          <Input
+            aria-label={t("Kişi ara")}
+            placeholder={t("Kişi ara")}
+            className="pl-9"
+            value={find}
+            onChange={(e) => setFind(e.target.value)}
+          />
+        </div>
+        <Select value={kind} onValueChange={(v) => setKind(v as Kind | "all")}>
+          <SelectTrigger aria-label={t("Tür")} className="w-full sm:w-48">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t("Tüm türler")}</SelectItem>
+            {(Object.keys(KIND_LABEL) as Kind[]).map((k) => (
+              <SelectItem key={k} value={k}>
+                {KIND_LABEL[k]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={state} onValueChange={(v) => setState(v as State)}>
+          <SelectTrigger aria-label={t("Durum")} className="w-full sm:w-48">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="open">{t("Açık")}</SelectItem>
+            <SelectItem value="late">{t("Gecikmesi olan")}</SelectItem>
+            <SelectItem value="closed">{t("Kapanmış")}</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      {shown.length === 0 ? (
+        <EmptyState title={t("Bu süzgeçle süreç yok")} />
+      ) : (
+        <ul className="divide-y divide-border border-t border-border">
+          {shown.slice((at - 1) * PAGE, at * PAGE).map((r) => {
+            const owner = r.next_who && ownerText(r.next_who, r.next_assignee, r.next_owner);
+            return (
+              <li key={r.id}>
+                <button
+                  type="button"
+                  onClick={() => onOpen(r)}
+                  className="grid w-full items-center gap-x-6 gap-y-2 py-4 text-left hover:bg-card lg:grid-cols-[minmax(0,1.2fr)_17rem_minmax(0,1.4fr)_5rem]"
+                >
+                  <span className="flex min-w-0 items-center gap-3">
+                    <Avatar name={r.full_name} id={r.employee_id} size={40} />
+                    <span className="min-w-0">
+                      <b className="block truncate text-sm font-medium">{r.full_name}</b>
+                      <span className="text-xs text-foreground-muted">
+                        {KIND_LABEL[r.kind]} · {fmtDay(r.anchor_on)}
+                      </span>
+                    </span>
+                  </span>
+                  <Progress run={r} />
+                  <span className="flex min-w-0 items-center gap-2">
+                    {r.status === "closed" ? (
+                      <Badge tone="neutral">{t("Kapanmış")}</Badge>
+                    ) : r.next_title && r.next_due ? (
+                      <>
+                        <OwnerAvatar id={r.next_assignee_id} name={r.next_assignee} />
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm">{r.next_title}</span>
+                          <span
+                            className={cn(
+                              "text-xs",
+                              daysUntil(r.next_due) < 0 ? "text-danger" : "text-foreground-muted",
+                            )}
+                          >
+                            {owner} · {dayText(daysUntil(r.next_due))}
+                          </span>
+                        </span>
+                      </>
+                    ) : (
+                      <Badge tone="success">{t("Tamamlandı")}</Badge>
+                    )}
+                  </span>
+                  <span>
+                    {r.status === "open" && !!r.waiting?.length && (
+                      <AvatarStack size={24} max={3} people={r.waiting} />
+                    )}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {pages > 1 && (
+        <div className="flex items-center justify-end gap-2 pt-3 text-sm">
+          <span className="text-foreground-muted">
+            {t("Sayfa {page}/{pages}", { page: at, pages })}
+          </span>
+          <Button variant="secondary" size="sm" disabled={at === 1} onClick={() => setPage(at - 1)}>
+            {t("Önceki")}
+          </Button>
           <Button
-            size="sm"
             variant="secondary"
-            onClick={() =>
-              setItems((xs) => [...xs, { title: "", who: "hr", due_days: 0, system_check: null }])
-            }
+            size="sm"
+            disabled={at === pages}
+            onClick={() => setPage(at + 1)}
           >
-            <Plus className="size-4" />
-            {t("Madde ekle")}
+            {t("Sonraki")}
           </Button>
-          <Button size="sm" onClick={() => void save()} disabled={busy}>
-            {t("Kaydet")}
-          </Button>
-        </>
-      }
-    >
-      <label className="flex items-start gap-3 rounded-card border border-border bg-background p-3 text-sm">
-        <Switch
-          checked={auto}
-          disabled={!template}
-          onCheckedChange={(on) => void switchAuto(on)}
-          aria-label={AUTO_START[kind].label}
-        />
-        <span className="flex flex-col gap-0.5">
-          <span className="font-medium">{AUTO_START[kind].label}</span>
-          <span className="text-xs text-foreground-muted">{AUTO_START[kind].hint}</span>
-        </span>
-      </label>
-      <p className="text-xs text-foreground-muted">
-        {kind === "onboarding"
-          ? t(
-              "Gün sayısı işe başlama gününe göredir; eksi değer öncesini gösterir (−3 = 3 gün önce).",
-            )
-          : t(
-              "Gün sayısı son çalışma gününe göredir; eksi değer öncesini gösterir (−3 = 3 gün önce).",
-            )}
-      </p>
-      {items.length > 0 && (
-        <div
-          aria-hidden
-          className="hidden gap-2 px-[calc(0.75rem+1px)] text-xs font-medium text-foreground-muted md:grid md:grid-cols-[minmax(0,1fr)_9rem_6rem_6.5rem]"
-        >
-          <span>{t("Ne yapılacak")}</span>
-          <span>{t("Kim yapar")}</span>
-          <span>{t("Kaç gün")}</span>
-          <span />
         </div>
       )}
-      <ul className="flex flex-col gap-2">
-        {items.map((it, i) => (
-          <li
-            key={i}
-            className="grid items-center gap-2 rounded-card border border-border bg-background p-3 md:grid-cols-[minmax(0,1fr)_9rem_6rem_6.5rem]"
-          >
-            <span className="flex min-w-0 flex-col gap-1">
-              <Input
-                aria-label={t("Madde")}
-                value={it.title}
-                maxLength={150}
-                onChange={(e) => set(i, { title: e.target.value })}
-              />
-              {it.system_check && (
-                <span className="text-xs text-foreground-muted">
-                  {SYSTEM_LABEL[it.system_check]}
-                </span>
-              )}
-            </span>
-            <Select value={it.who} onValueChange={(v) => set(i, { who: v as Item["who"] })}>
-              <SelectTrigger aria-label={t("Kim yapar")}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {(Object.keys(WHO_LABEL) as (keyof typeof WHO_LABEL)[]).map((w) => (
-                  <SelectItem key={w} value={w}>
-                    {WHO_LABEL[w]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Input
-              aria-label={t("Gün")}
-              type="number"
-              min={-60}
-              max={365}
-              value={it.due_days}
-              onChange={(e) => set(i, { due_days: Math.trunc(Number(e.target.value) || 0) })}
-            />
-            <span className="flex">
-              <Button
-                size="sm"
-                variant="ghost"
-                aria-label={t("Yukarı")}
-                onClick={() => move(i, -1)}
-              >
-                <ArrowUp className="size-4" />
-              </Button>
-              <Button size="sm" variant="ghost" aria-label={t("Aşağı")} onClick={() => move(i, 1)}>
-                <ArrowDown className="size-4" />
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                aria-label={t("Maddeyi sil")}
-                onClick={() => setItems((xs) => xs.filter((_, j) => j !== i))}
-              >
-                <X className="size-4" />
-              </Button>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </Block>
+    </>
   );
 }

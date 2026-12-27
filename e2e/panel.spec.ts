@@ -2675,3 +2675,87 @@ test("the leave calendar draws people on the month and records a late arrival ag
   await expect.poll(() => calls["POST absences"]).toHaveLength(1);
   expect(calls["POST absences"]![0]).toMatchObject({ kind: "late", at_time: "10:25" });
 });
+
+test("processes: tasks by due date, follow-up, and an owner taken from the organisation", async ({
+  page,
+}) => {
+  const ayse = { id: "00000000-0000-4000-a000-0000000000e1", name: "Ayşe Demirtaş" };
+  const unit = "00000000-0000-4000-a000-0000000000a1";
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_permissions: ["panel.access", "checklists.manage", "employees.view"],
+      my_features: ["flows", "hr_checklists"],
+      my_checklist_tasks: [
+        {
+          id: "t1",
+          title: "Bilgisayar ve telefon hazırla",
+          due_on: "2026-01-05",
+          kind: "onboarding",
+          person_name: ayse.name,
+          employee_id: ayse.id,
+          shared: true,
+          owner_name: "Bilgi İşlem",
+          comments: 0,
+          run_id: "r1",
+        },
+      ],
+      list_checklist_runs: [
+        {
+          id: "r1",
+          employee_id: ayse.id,
+          full_name: ayse.name,
+          kind: "onboarding",
+          anchor_on: "2026-01-07",
+          status: "open",
+          total: 3,
+          done: 1,
+          overdue: 1,
+          next_title: "Bilgisayar ve telefon hazırla",
+          next_due: "2026-01-05",
+          next_who: "unit",
+          next_assignee_id: null,
+          next_assignee: null,
+          next_owner: "Bilgi İşlem",
+          waiting: [],
+        },
+      ],
+      list_checklist_templates: [
+        {
+          kind: "onboarding",
+          auto_start: false,
+          items: [
+            {
+              title: "Oryantasyon",
+              who: "manager",
+              owner_id: null,
+              due_days: 0,
+              system_check: null,
+            },
+          ],
+        },
+      ],
+      checklist_owner_options: [
+        { who: "hr", owner_id: null, name: null, people: [ayse] },
+        { who: "unit", owner_id: unit, name: "Bilgi İşlem", people: [ayse] },
+      ],
+    },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/surecler");
+
+  await expect(page.getByRole("heading", { name: /Geciken 1/ })).toBeVisible();
+  await expect(page.getByText("Bilgi İşlem ortak görevi")).toBeVisible();
+
+  await page.getByRole("button", { name: /Geciken görev/ }).click();
+  await expect(page.getByText(/Bilgi İşlem birimi · \d+ gün gecikti/)).toBeVisible();
+
+  await page.getByRole("tab", { name: "Listeler" }).click();
+  await page.getByRole("button", { name: "Kim yapar" }).click();
+  await page.getByRole("option", { name: /Bilgi İşlem birimi/ }).click();
+  await expect(page.getByText("Bugün: Ayşe Demirtaş")).toBeVisible();
+  await page.getByRole("button", { name: "Kaydet" }).click();
+  await expect.poll(() => calls["save_checklist_template"]).toHaveLength(1);
+  expect(calls["save_checklist_template"]![0]).toMatchObject({
+    p_items: [{ who: "unit", owner_id: unit }],
+  });
+});
