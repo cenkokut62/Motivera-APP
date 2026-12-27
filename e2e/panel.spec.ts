@@ -1908,3 +1908,82 @@ test("chat answers in a thread beside the conversation", async ({ page }) => {
   await thread.getByRole("button", { name: "Diziyi kapat" }).click();
   await expect(thread).toHaveCount(0);
 });
+
+test("chat sets a reminder and makes a task from a message", async ({ page }) => {
+  const message = {
+    id: "00000000-0000-4000-a000-000000000d01",
+    author_id: CHAT_MERT,
+    author_name: "Mert Aksoy",
+    body: "Bayi fiyat listesini güncelleyelim.",
+    reply: null,
+    files: [],
+    deleted: false,
+    edited_at: null,
+    created_at: "2026-12-27T09:00:00.000000+00:00",
+    event: null,
+    event_name: null,
+  };
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_features: ["chat"],
+      my_permissions: ["panel.access"],
+      chat_list: [CHAT_GROUP],
+      chat_messages_of: [message],
+      chat_tasks_of: [
+        {
+          id: "00000000-0000-4000-a000-000000000d02",
+          message_id: message.id,
+          title: "Fiyat listesini gözden geçir",
+          assignee_name: "Elif Kaya",
+          due_on: "2026-12-30",
+          done: false,
+          can_close: true,
+          can_delete: true,
+        },
+      ],
+      chat_my_tasks: [
+        {
+          id: "00000000-0000-4000-a000-000000000d02",
+          conversation_id: CHAT_GROUP.id,
+          message_id: message.id,
+          title: "Fiyat listesini gözden geçir",
+          from_name: "Mert Aksoy",
+          due_on: "2026-12-30",
+          created_at: message.created_at,
+        },
+      ],
+    },
+  });
+  await signIn(page);
+  await page.goto(`/ornek-tekstil/sohbet/${CHAT_GROUP.id}`);
+  const chat = page.getByRole("region", { name: "Ocak bordrosu" });
+  await expect(chat.getByText("Fiyat listesini gözden geçir")).toBeVisible();
+  const menu = () => chat.getByRole("button", { name: /seçenekler/ }).click();
+
+  await menu();
+  await page.getByRole("menuitem", { name: "Bana hatırlat" }).click();
+  await page.screenshot({ path: "test-results/chat-remind.png" });
+  await page.getByRole("dialog").getByRole("button", { name: "Yarın 09:00" }).click();
+  await expect.poll(() => calls.chat_remind?.[0]).toMatchObject({ p_message_id: message.id });
+
+  await menu();
+  await page.getByRole("menuitem", { name: "Görev oluştur" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("textbox", { name: "Görev" }).fill("Listeyi bayilere gönder");
+  await dialog.getByRole("combobox", { name: "Kime" }).click();
+  await page.getByRole("option", { name: "Mert Aksoy" }).click();
+  await page.screenshot({ path: "test-results/chat-task.png" });
+  await dialog.getByRole("button", { name: "Görevi ver" }).click();
+  await expect
+    .poll(() => calls.chat_task_create?.[0])
+    .toMatchObject({ p_title: "Listeyi bayilere gönder", p_assignee: CHAT_MERT });
+  await page.screenshot({ path: "test-results/chat-task-line.png" });
+
+  await page.goto("/ornek-tekstil/onaylar");
+  await expect(page.getByRole("heading", { name: "Fiyat listesini gözden geçir" })).toBeVisible();
+  await page.screenshot({ path: "test-results/chat-task-inbox.png" });
+  await page.getByRole("button", { name: "Tamamladım" }).click();
+  await expect
+    .poll(() => calls.chat_task_close?.[0])
+    .toEqual({ p_task_id: "00000000-0000-4000-a000-000000000d02" });
+});

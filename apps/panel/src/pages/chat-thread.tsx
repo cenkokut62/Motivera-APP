@@ -23,6 +23,8 @@ import {
   EllipsisVertical,
   Eye,
   FileText,
+  CalendarClock,
+  CircleCheck,
   Info,
   MessageSquareMore,
   Paperclip,
@@ -77,6 +79,7 @@ import {
   type PinnedMessage,
   SAVED_CHANGED,
 } from "./chat-marks";
+import { MessageTasks, type MessageTask, NewTaskDialog, RemindDialog } from "./chat-tasks";
 import { ALL, mentionAt, mentionIds, mentionMatches, mentionParts } from "./chat-mention";
 import { MentionList, type Offer } from "./chat-mention-list";
 
@@ -203,6 +206,10 @@ export function ChatThread({
   const [marks, setMarks] = useState<Mark[]>([]);
   const [pins, setPins] = useState<PinnedMessage[]>([]);
   const [forwarding, setForwarding] = useState<ChatMessage | null>(null);
+  const [tasks, setTasks] = useState<MessageTask[]>([]);
+  const [reminders, setReminders] = useState<{ message_id: string; remind_at: string }[]>([]);
+  const [reminding, setReminding] = useState<ChatMessage | null>(null);
+  const [assigning, setAssigning] = useState<ChatMessage | null>(null);
   const [threads, setThreads] = useState<Replies[]>([]);
   const [thread, setThread] = useState<{ root: string; target: string | null } | null>(null);
   const loadThreads = useCallback(async () => {
@@ -214,13 +221,17 @@ export function ChatThread({
     if (data) setThreads(data as Replies[]);
   }, [chat.id, root]);
   const loadMarks = useCallback(async () => {
-    const [marked, pinned] = await Promise.all([
+    const [marked, pinned, assigned, waiting] = await Promise.all([
       supabase.rpc("chat_marks_of", {
         p_conversation_id: chat.id,
         p_since: loaded.current[0]?.created_at ?? "-infinity",
       }),
       supabase.rpc("chat_pins", { p_conversation_id: chat.id }),
+      supabase.rpc("chat_tasks_of", { p_conversation_id: chat.id }),
+      supabase.rpc("chat_reminders_of", { p_conversation_id: chat.id }),
     ]);
+    if (assigned.data) setTasks(assigned.data as MessageTask[]);
+    if (waiting.data) setReminders(waiting.data as typeof reminders);
     if (marked.data) setMarks(marked.data as Mark[]);
     if (pinned.data) setPins(pinned.data as PinnedMessage[]);
   }, [chat.id]);
@@ -333,7 +344,7 @@ export function ChatThread({
       heightBefore.current = null;
     } else if (atBottom.current) el.scrollTop = el.scrollHeight;
     // Marks, pins and reactions arrive after the messages and change the height.
-  }, [messages, pending, typing, marks, pins, reactions, threads]);
+  }, [messages, pending, typing, marks, pins, reactions, threads, tasks]);
 
   // Read once the newest message is really on screen.
   const newest = messages?.at(-1);
@@ -702,6 +713,11 @@ export function ChatThread({
                       void mark("chat_ack", { p_message_id: m.id }, t("Onay kaydedilemedi"))
                     }
                     onForward={() => setForwarding(m)}
+                    reminded={reminders.some((x) => x.message_id === m.id)}
+                    onRemind={() => setReminding(m)}
+                    onTask={() => setAssigning(m)}
+                    tasks={tasks.filter((x) => x.message_id === m.id)}
+                    onTasksChanged={() => void loadMarks()}
                     reactions={reactions.filter((r) => r.message_id === m.id)}
                     onReact={(reaction) =>
                       void supabase
@@ -811,6 +827,30 @@ export function ChatThread({
       )}
 
       <ForwardDialog message={forwarding} onClose={() => setForwarding(null)} />
+      {reminding && (
+        <RemindDialog
+          messageId={reminding.id}
+          at={reminders.find((x) => x.message_id === reminding.id)?.remind_at}
+          onClose={() => setReminding(null)}
+          onDone={() => {
+            setReminding(null);
+            void loadMarks();
+          }}
+        />
+      )}
+      {assigning && (
+        <NewTaskDialog
+          messageId={assigning.id}
+          people={chat.members.flatMap((x) =>
+            x.active && x.name ? [{ id: x.user_id, name: x.name }] : [],
+          )}
+          onClose={() => setAssigning(null)}
+          onDone={() => {
+            setAssigning(null);
+            void loadMarks();
+          }}
+        />
+      )}
       {!root && <ChatInfo chat={chat} open={info} onOpenChange={setInfo} onLeft={onLeft} />}
       <ConfirmDialog
         icon={<Trash2 />}
@@ -890,7 +930,17 @@ function MessageRow({
   onForward,
   replies,
   onThread,
+  reminded,
+  onRemind,
+  onTask,
+  tasks,
+  onTasksChanged,
 }: {
+  reminded: boolean;
+  onRemind: () => void;
+  onTask: () => void;
+  tasks: MessageTask[];
+  onTasksChanged: () => void;
   replies?: Replies;
   /** Absent inside a thread: a thread has no threads of its own. */
   onThread?: () => void;
@@ -1044,6 +1094,7 @@ function MessageRow({
             })}
           </span>
         )}
+        {tasks.length > 0 && !m.deleted && <MessageTasks tasks={tasks} onDone={onTasksChanged} />}
         {replies && (
           <button
             type="button"
@@ -1065,6 +1116,13 @@ function MessageRow({
           )}
           {mark?.saved && !m.deleted && (
             <Bookmark role="img" aria-label={t("Kaydedildi")} className="size-3.5 text-primary" />
+          )}
+          {reminded && !m.deleted && (
+            <CalendarClock
+              role="img"
+              aria-label={t("Hatırlatma kurulu")}
+              className="size-3.5 text-primary"
+            />
           )}
           <time dateTime={m.created_at}>{clock(m.created_at)}</time>
           {m.edited_at && <span>{t("· düzenlendi")}</span>}
@@ -1134,6 +1192,14 @@ function MessageRow({
             <DropdownMenuItem onSelect={() => onSave(!mark?.saved)}>
               <Bookmark />
               {mark?.saved ? t("Kaydedilenlerden çıkar") : t("Kaydet")}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={onRemind}>
+              <CalendarClock />
+              {t("Bana hatırlat")}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={onTask}>
+              <CircleCheck />
+              {t("Görev oluştur")}
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={onForward}>
               <Forward />

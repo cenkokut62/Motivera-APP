@@ -12,6 +12,8 @@ interface Waiting {
   documents?: number;
   assets?: number;
   iban?: number;
+  /** Open tasks from the chat. */
+  chat?: number;
 }
 
 const CHANGED = "motivera:waiting";
@@ -43,9 +45,12 @@ export function useWaiting(
     const iban = panel.permissions.has("employees.payroll.edit")
       ? ((await supabase.rpc("iban_requests", { p_tenant_id: tenantId })).data?.length ?? 0)
       : 0;
-    return { data: { ...data, tenantId, iban }, error };
+    const chat = panel.features.has("chat")
+      ? ((await supabase.rpc("chat_my_tasks", { p_tenant_id: tenantId })).data?.length ?? 0)
+      : 0;
+    return { data: { ...data, tenantId, iban, chat }, error };
     // asked: a new function makes usePolled load again.
-  }, [tenantId, asked, panel.permissions]);
+  }, [tenantId, asked, panel.permissions, panel.features]);
   const { data } = usePolled<Waiting>(enabled ? load : null);
   // After a switch to another firm the old counts stay until the new ones arrive.
   if (!enabled || data?.tenantId !== tenantId) return {};
@@ -53,7 +58,7 @@ export function useWaiting(
     onaylar:
       data.approvals === undefined
         ? undefined
-        : data.approvals + (data.flow_tasks ?? 0) + (data.iban ?? 0),
+        : data.approvals + (data.flow_tasks ?? 0) + (data.iban ?? 0) + (data.chat ?? 0),
     surecler: data.tasks,
     evrak: data.documents,
     zimmet: data.assets,
