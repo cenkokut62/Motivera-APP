@@ -6547,7 +6547,7 @@ export default {
   "Kaç dakika": "Minutes",
   "{time} geç geldi.": "Arrived {time} late.",
   "{time} erken çıktı.": "Left {time} early.",
-  "{n} iş günü": "{n} working days",
+  "{count} iş günü": { one: "{count} working day", other: "{count} working days" },
   "Geliş {time}": "Arrived {time}",
   "Çıkış {time}": "Left {time}",
   "Devamsızlık ({year})": "Absences ({year})",
@@ -6564,8 +6564,14 @@ export default {
   "Tüm durumlar": "All statuses",
   "Onaylı izin": "Approved leave",
   "Yarım gün ya da saatlik": "Half day or hourly",
-  "{days}: {n} kişi onay bekliyor": "{days}: {n} people waiting for approval",
-  "{days}: {n} kişi izinde": "{days}: {n} people on leave",
+  "{days}: {count} kişi onay bekliyor": {
+    one: "{days}: {count} person waiting for approval",
+    other: "{days}: {count} people waiting for approval",
+  },
+  "{days}: {count} kişi izinde": {
+    one: "{days}: {count} person on leave",
+    other: "{days}: {count} people on leave",
+  },
   "Bu gün izinde kimse yok": "Nobody is on leave that day",
   "Süzgece uyan izin yok": "No leave matches the filter",
   "Hafta sonu ve tatil": "Weekend and holiday",
@@ -6574,4 +6580,5 @@ export default {
   Kart: "Card",
   "{n} saat": "{n} h",
   "{n} dakika": "{n} min",
+  "Devamsızlık kayıtları yüklenemedi.": "Absence records could not be loaded.",
 } satisfies Catalog;

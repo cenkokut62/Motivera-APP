@@ -6682,7 +6682,7 @@ export default {
   "Kaç dakika": "Minuten",
   "{time} geç geldi.": "{time} zu spät gekommen.",
   "{time} erken çıktı.": "{time} früher gegangen.",
-  "{n} iş günü": "{n} Arbeitstage",
+  "{count} iş günü": { one: "{count} Arbeitstag", other: "{count} Arbeitstage" },
   "Geliş {time}": "Gekommen {time}",
   "Çıkış {time}": "Gegangen {time}",
   "Devamsızlık ({year})": "Fehlzeiten ({year})",
@@ -6699,8 +6699,14 @@ export default {
   "Tüm durumlar": "Alle Status",
   "Onaylı izin": "Genehmigter Urlaub",
   "Yarım gün ya da saatlik": "Halbtags oder stundenweise",
-  "{days}: {n} kişi onay bekliyor": "{days}: {n} Personen warten auf Genehmigung",
-  "{days}: {n} kişi izinde": "{days}: {n} Personen abwesend",
+  "{days}: {count} kişi onay bekliyor": {
+    one: "{days}: {count} Person wartet auf Genehmigung",
+    other: "{days}: {count} Personen warten auf Genehmigung",
+  },
+  "{days}: {count} kişi izinde": {
+    one: "{days}: {count} Person abwesend",
+    other: "{days}: {count} Personen abwesend",
+  },
   "Bu gün izinde kimse yok": "An diesem Tag ist niemand abwesend",
   "Süzgece uyan izin yok": "Kein Urlaub passt zum Filter",
   "Hafta sonu ve tatil": "Wochenende und Feiertag",
@@ -6709,4 +6715,5 @@ export default {
   Kart: "Akte",
   "{n} saat": "{n} Std.",
   "{n} dakika": "{n} Min.",
+  "Devamsızlık kayıtları yüklenemedi.": "Die Fehlzeiten konnten nicht geladen werden.",
 } satisfies Catalog;

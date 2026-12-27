@@ -6632,7 +6632,7 @@ export default {
   "Kaç dakika": "Minutes",
   "{time} geç geldi.": "Arrivée avec {time} de retard.",
   "{time} erken çıktı.": "Départ {time} en avance.",
-  "{n} iş günü": "{n} jours ouvrés",
+  "{count} iş günü": { one: "{count} jour ouvré", other: "{count} jours ouvrés" },
   "Geliş {time}": "Arrivée {time}",
   "Çıkış {time}": "Départ {time}",
   "Devamsızlık ({year})": "Absences ({year})",
@@ -6649,8 +6649,14 @@ export default {
   "Tüm durumlar": "Tous les statuts",
   "Onaylı izin": "Congé approuvé",
   "Yarım gün ya da saatlik": "Demi-journée ou à l'heure",
-  "{days}: {n} kişi onay bekliyor": "{days} : {n} personnes en attente d'accord",
-  "{days}: {n} kişi izinde": "{days} : {n} personnes en congé",
+  "{days}: {count} kişi onay bekliyor": {
+    one: "{days} : {count} personne en attente d'accord",
+    other: "{days} : {count} personnes en attente d'accord",
+  },
+  "{days}: {count} kişi izinde": {
+    one: "{days} : {count} personne en congé",
+    other: "{days} : {count} personnes en congé",
+  },
   "Bu gün izinde kimse yok": "Personne n'est en congé ce jour-là",
   "Süzgece uyan izin yok": "Aucun congé ne correspond au filtre",
   "Hafta sonu ve tatil": "Week-end et jour férié",
@@ -6659,4 +6665,5 @@ export default {
   Kart: "Fiche",
   "{n} saat": "{n} h",
   "{n} dakika": "{n} min",
+  "Devamsızlık kayıtları yüklenemedi.": "Les absences n'ont pas pu être chargées.",
 } satisfies Catalog;

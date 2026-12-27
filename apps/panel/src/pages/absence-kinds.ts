@@ -23,7 +23,7 @@ export const ABSENCE_COLUMNS = "id, employee_id, kind, on_date, ends_on, at_time
 
 /** "40 dakika · Geliş 09:40"; empty when there is nothing beyond the date. */
 export function absenceDetail(a: Absence) {
-  if (a.kind === "no_show") return a.days ? t("{n} iş günü", { n: a.days }) : "";
+  if (a.kind === "no_show") return a.days ? t("{count} iş günü", { count: a.days }) : "";
   if (!a.at_time) return "";
   const at = a.at_time.slice(0, 5);
   const when =

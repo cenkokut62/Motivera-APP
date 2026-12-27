@@ -19,11 +19,12 @@ type Row = Absence & { employees: { first_name: string; last_name: string } | nu
 export function AbsenceBlock({ from, to, version }: { from: string; to: string; version: number }) {
   const panel = usePanel();
   const canEdit = panel.permissions.has("employees.leave.edit");
-  const [rows, setRows] = useState<Row[]>([]);
+  /** undefined: loading; null: could not be read. */
+  const [rows, setRows] = useState<Row[] | null>();
   const [removing, setRemoving] = useState<Row>();
 
   const load = useCallback(async () => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("absences")
       .select(`${ABSENCE_COLUMNS}, employees(first_name, last_name)`)
       .eq("tenant_id", panel.tenantId)
@@ -31,7 +32,7 @@ export function AbsenceBlock({ from, to, version }: { from: string; to: string; 
       .gte("ends_on", from)
       .order("on_date")
       .returns<Row[]>();
-    setRows(data ?? []);
+    setRows(error ? null : (data ?? []));
   }, [panel.tenantId, from, to]);
   useEffect(() => {
     void load();
@@ -53,7 +54,11 @@ export function AbsenceBlock({ from, to, version }: { from: string; to: string; 
         <CalendarDays className="size-4" />
         {t("Devamsızlık")}
       </h2>
-      {rows.length === 0 ? (
+      {!rows ? (
+        <p className={rows === null ? "text-sm text-danger" : "text-sm text-foreground-muted"}>
+          {rows === null ? t("Devamsızlık kayıtları yüklenemedi.") : t("Yükleniyor…")}
+        </p>
+      ) : rows.length === 0 ? (
         <EmptyState title={t("Bu ay devamsızlık kaydı yok")} />
       ) : (
         <ul className="divide-y divide-border">

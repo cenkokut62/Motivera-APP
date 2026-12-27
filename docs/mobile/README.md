@@ -628,6 +628,7 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 
 ## Değişiklik günlüğü
 
+- **2026-12-27** — İzin takvimi: `absences` tablosuna `at_time`, `minutes`, `days`; `leave_calendar` satırlarının sonuna `department_id` ve `department`. Yalnızca ek alan, geriye uyumlu; mobilde zorunlu iş yok.
 - **2026-12-27** — Evrak: `rpc('my_documents')` cevabına `note` eklendi (sürüm notu); `document_reminder` artık yönetici elle de gönderebilir, veri şekli aynı. Panel tarafında `document_report` bölüm döndürür, `remind_document` ve `document_stats` yalnızca web. Geriye uyumlu.
 
 - **2026-12-27:** Anketler çok soruluk oldu: `rpc('my_survey_forms')` ve `rpc('answer_survey_form')`, yeni bildirim türü `survey_reminder` (yukarıda, "Çalışan anketi"). **Mobilde yeni ekran gerekir;** yapılana kadar çok soruluk anketler telefonda görünmez. Eski çağrılar yalnızca tek soruluk tavsiye anketi için çalışmaya devam eder.
@@ -703,8 +704,6 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 - **2026-12-23** — Yeni bildirim türü `support_session` (firma ayarlarını yönetebilen kişiye): `data` boş, push "Destek ekibi panelinize girdi". Ekranı yok; mobilde yalnızca metni göstermek yeter. Mobil API değişmedi.
 - **2026-12-22** — Firma profili: firma panel adresini (`tenants.slug`) ve adını değiştirebilir. `slug` kalıcı bir kimlik değildir: saklanan veride `tenants.id` kullanın. Push verisindeki `tenant` alanı gönderim anındaki slug'dır; eşleşmezse firma listesini yenileyip bir kez daha bakın. Yeni `logos` depolama alanı üyelere açıktır, ancak logo yolunu veren `tenant_profiles` yalnızca panel yetkililerine açıktır; mobilde logo gösterilecekse ayrıca istenir. Zorunlu mobil iş yok.
 - **2026-12-22** — Yeni bildirim türü `report_ready` (panelde rapor hatırlatması koyan yetkiliye): `data: {title, report_id}`, push "Raporunuz hazır". Raporlar yalnızca paneldedir; dokununca bir ekran açmayın, "Panelde Raporlar sayfasından açabilirsiniz" gösterin. Geriye uyumlu.
-
-- **2026-12-27** — İzin takvimi: `absences` tablosuna `at_time`, `minutes`, `days`; `leave_calendar` satırlarının sonuna `department_id` ve `department`. Yalnızca ek alan, geriye uyumlu; mobilde zorunlu iş yok.
 
 - **2026-12-22** — Süreçler: görev yorumları (`checklist_comments_of`, `add_checklist_comment`, `remove_checklist_comment`), `my_checklist_tasks` dönüşüne `comments` ve `run_id`, yeni bildirim türü `checklist_comment`. Geriye uyumlu.
 

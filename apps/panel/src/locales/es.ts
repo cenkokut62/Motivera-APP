@@ -6579,7 +6579,7 @@ export default {
   "Kaç dakika": "Minutos",
   "{time} geç geldi.": "Llegó {time} tarde.",
   "{time} erken çıktı.": "Salió {time} antes.",
-  "{n} iş günü": "{n} días laborables",
+  "{count} iş günü": { one: "{count} día laborable", other: "{count} días laborables" },
   "Geliş {time}": "Llegada {time}",
   "Çıkış {time}": "Salida {time}",
   "Devamsızlık ({year})": "Ausencias ({year})",
@@ -6596,8 +6596,14 @@ export default {
   "Tüm durumlar": "Todos los estados",
   "Onaylı izin": "Permiso aprobado",
   "Yarım gün ya da saatlik": "Medio día o por horas",
-  "{days}: {n} kişi onay bekliyor": "{days}: {n} personas pendientes de aprobación",
-  "{days}: {n} kişi izinde": "{days}: {n} personas de permiso",
+  "{days}: {count} kişi onay bekliyor": {
+    one: "{days}: {count} persona pendiente de aprobación",
+    other: "{days}: {count} personas pendientes de aprobación",
+  },
+  "{days}: {count} kişi izinde": {
+    one: "{days}: {count} persona de permiso",
+    other: "{days}: {count} personas de permiso",
+  },
   "Bu gün izinde kimse yok": "Nadie está de permiso ese día",
   "Süzgece uyan izin yok": "Ningún permiso coincide con el filtro",
   "Hafta sonu ve tatil": "Fin de semana y festivo",
@@ -6606,4 +6612,5 @@ export default {
   Kart: "Ficha",
   "{n} saat": "{n} h",
   "{n} dakika": "{n} min",
+  "Devamsızlık kayıtları yüklenemedi.": "No se pudieron cargar las ausencias.",
 } satisfies Catalog;

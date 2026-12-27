@@ -135,7 +135,7 @@ export function LeaveCalendarPage() {
   const shown = (rows ?? []).filter(
     (r) =>
       (status === "all" ||
-        (status === "pending" ? r.pending : !r.pending && (status === "part") === isPart(r))) &&
+        (status === "pending" ? r.pending : status === "part" ? isPart(r) : !r.pending)) &&
       (unit === "all" || r.department_id === unit) &&
       r.full_name.toLocaleLowerCase("tr").includes(query.trim().toLocaleLowerCase("tr")),
   );
@@ -175,6 +175,7 @@ export function LeaveCalendarPage() {
 
   const go = (d: Date) => {
     setRows(undefined);
+    setUnit("all");
     setCur({ y: d.getFullYear(), m: d.getMonth() });
   };
   const goToday = () => {
@@ -363,13 +364,13 @@ export function LeaveCalendarPage() {
                             onClick={() => setOpen(bar)}
                             aria-label={
                               lane
-                                ? t("{days}: {n} kişi onay bekliyor", {
+                                ? t("{days}: {count} kişi onay bekliyor", {
                                     days: span(bar.from, bar.to),
-                                    n: who.length,
+                                    count: who.length,
                                   })
-                                : t("{days}: {n} kişi izinde", {
+                                : t("{days}: {count} kişi izinde", {
                                     days: span(bar.from, bar.to),
-                                    n: who.length,
+                                    count: who.length,
                                   })
                             }
                             style={{

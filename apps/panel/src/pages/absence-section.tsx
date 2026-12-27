@@ -11,7 +11,8 @@ import { lasts } from "./leave-calendar";
 /** This year's absences on the personnel card. */
 export function AbsenceSection({ employeeId }: { employeeId: string }) {
   const panel = usePanel();
-  const [rows, setRows] = useState<Absence[]>([]);
+  /** undefined: loading; null: could not be read. A failed read must not look like a clean record. */
+  const [rows, setRows] = useState<Absence[] | null>();
   const year = new Date().getFullYear();
 
   useEffect(() => {
@@ -21,17 +22,18 @@ export function AbsenceSection({ employeeId }: { employeeId: string }) {
       .select(ABSENCE_COLUMNS)
       .eq("employee_id", employeeId)
       .gte("ends_on", `${year}-01-01`)
+      .lte("on_date", `${year}-12-31`)
       .order("on_date", { ascending: false })
       .returns<Absence[]>()
-      .then(({ data }) => {
-        if (!off) setRows(data ?? []);
+      .then(({ data, error }) => {
+        if (!off) setRows(error ? null : (data ?? []));
       });
     return () => {
       off = true;
     };
   }, [employeeId, year, panel.revision]);
 
-  const of = (kind: Absence["kind"]) => rows.filter((r) => r.kind === kind);
+  const of = (kind: Absence["kind"]) => (rows ?? []).filter((r) => r.kind === kind);
   const sum = (list: Absence[], key: "days" | "minutes") =>
     list.reduce((n, r) => n + (r[key] ?? 0), 0);
   const totals = [
@@ -53,7 +55,11 @@ export function AbsenceSection({ employeeId }: { employeeId: string }) {
       icon={CalendarDays}
       bodyClassName={blockBodyClass}
     >
-      {rows.length === 0 ? (
+      {!rows ? (
+        <p className={rows === null ? "text-sm text-danger" : "text-sm text-foreground-muted"}>
+          {rows === null ? t("Devamsızlık kayıtları yüklenemedi.") : t("Yükleniyor…")}
+        </p>
+      ) : rows.length === 0 ? (
         <EmptyState title={t("Bu yıl devamsızlık kaydı yok")} />
       ) : (
         <>
