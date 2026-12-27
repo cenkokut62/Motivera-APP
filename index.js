@@ -96052,6 +96052,30 @@ var TEXTS = {
     "Seuls les admins peuvent \xE9crire dans ce groupe",
     "En este grupo solo escriben los administradores"
   ],
+  "En \xE7ok 50 mesaj zamanlayabilirsiniz": [
+    "You can schedule at most 50 messages",
+    "Sie k\xF6nnen h\xF6chstens 50 Nachrichten planen",
+    "Vous pouvez programmer 50 messages au plus",
+    "Puede programar 50 mensajes como m\xE1ximo"
+  ],
+  "Gelecekte, en \xE7ok bir y\u0131l sonras\u0131nda bir zaman se\xE7in": [
+    "Choose a time in the future, at most a year ahead",
+    "W\xE4hlen Sie einen Zeitpunkt in der Zukunft, h\xF6chstens ein Jahr voraus",
+    "Choisissez un moment futur, dans un an au plus",
+    "Elija un momento futuro, como m\xE1ximo dentro de un a\xF1o"
+  ],
+  "Sohbete eri\u015Fiminiz yok": [
+    "You no longer have access to the chat",
+    "Sie haben keinen Zugriff auf den Chat",
+    "Vous n\u2019avez plus acc\xE8s \xE0 la discussion",
+    "Ya no tiene acceso al chat"
+  ],
+  "Mesaj g\xF6nderilemedi": [
+    "The message could not be sent",
+    "Die Nachricht konnte nicht gesendet werden",
+    "Le message n\u2019a pas pu \xEAtre envoy\xE9",
+    "No se pudo enviar el mensaje"
+  ],
   "Bir grupta en \xE7ok 100 ki\u015Fi olabilir": [
     "A group can have at most 100 people",
     "Eine Gruppe kann h\xF6chstens 100 Personen haben",
