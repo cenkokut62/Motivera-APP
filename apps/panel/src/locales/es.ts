@@ -5019,8 +5019,6 @@ export default {
     "Añadir, editar y eliminar expedientes disciplinarios",
   "Personel belgelerini görüntüle": "Ver documentos del empleado",
   "Personel belgesi yükle ve sil": "Subir y eliminar documentos del empleado",
-  "Yıllık izin bakiyesini görüntüle": "Ver el saldo de vacaciones",
-  "Yıllık izin bakiyesini düzelt": "Corregir el saldo de vacaciones",
   "Eğitim ve sertifika kayıtlarını görüntüle": "Ver formaciones y certificados",
   "Eğitim ekle ve kayıtları düzenle": "Añadir formaciones y editar registros",
   "Çalışan anketi aç, kapat ve sonuçlarını gör": "Abrir y cerrar encuestas y ver resultados",
@@ -5040,8 +5038,6 @@ export default {
   "Yönetmelikleri ve parametrelerini görüntüle": "Ver reglamentos y sus parámetros",
   "Yönetmelik ve parametreleri düzenle ve yayınla": "Editar y publicar reglamentos y parámetros",
   "Avans kayıtlarını ve kesintileri görüntüle": "Ver anticipos y descuentos",
-  "Avansı ödendi işaretle, kesintileri onayla, devreden avans ekle":
-    "Marcar anticipos como pagados, confirmar descuentos, añadir anticipos anteriores",
   "Çalışma takvimlerini ve firma tatillerini düzenle":
     "Editar calendarios laborales y festivos de empresa",
   Yetkililer: "Usuarios autorizados",
@@ -5264,8 +5260,6 @@ export default {
   "{by} kaydı yeniden açtı": "{by} reabrió la consulta",
   "En çok {count} karakter": "Máximo {count} caracteres",
   "{count} rakam yazın": "Escriba {count} cifras",
-  "Organizasyon yapısını düzenle (departman, ekip, lokasyon, pozisyon, maaş bandı, masraf merkezi)":
-    "Editar la estructura (departamento, equipo, ubicación, puesto, banda salarial, centro de coste)",
   "%{percent}, tek ödemede": "{percent} % en un pago",
   "%{percent}, her ödemede": "{percent} % en cada pago",
   "%{percent}, {count} ay boyunca": {
@@ -6788,4 +6782,14 @@ export default {
   kesildi: "descontada",
   bekliyor: "pendiente",
   "ilk plan {month}": "prevista en {month}",
+  "İzin bakiyesini ve devamsızlık kayıtlarını görüntüle":
+    "Ver el saldo de vacaciones y las ausencias",
+  "İzin bakiyesini düzelt, devamsızlık ekle ve sil":
+    "Corregir el saldo de vacaciones, añadir y eliminar ausencias",
+  "Organizasyon yapısını düzenle (departman, ekip, lokasyon, pozisyon, maaş bandı, masraf merkezi, bölüm bütçesi)":
+    "Editar la estructura organizativa (departamento, equipo, ubicación, puesto, banda salarial, centro de coste, presupuesto del departamento)",
+  "Avansı ödendi işaretle; kesintileri onayla, ertele, kapat ve iptal et; devreden avans ekle":
+    "Marcar anticipos como pagados; confirmar descuentos, aplazar, cerrar y anular; añadir anticipos arrastrados",
+  "Sohbette grup kur": "Crear grupos de chat",
+  "Sohbet etmek istediğiniz kişiyi seçin.": "Elija la persona con la que quiere chatear.",
 } satisfies Catalog;

@@ -114,7 +114,7 @@ Yalnızca `panel.access` yetkisi olan kişiler; modül `my_features` içinde `ch
 
 - `chat_people(p_tenant_id)` → `user_id, name, detail, avatar_path`.
 - `chat_list(p_tenant_id)` → `id, title, direct, last_message_at, last, unread, muted, manageable, members, about, photo_path, send_admins_only, info_admins_only, add_admins_only`. `members`: `{user_id, name, avatar_path, detail, manager, active, last_read_at}`.
-- `chat_start(p_tenant_id, p_users[], p_title?)` → konuşma kimliği. Grup adı en çok 80 karakter, grupta en çok 100 kişi.
+- `chat_start(p_tenant_id, p_users[], p_title?)` → konuşma kimliği. Grup adı en çok 80 karakter, grupta en çok 100 kişi. Grup açmak (`p_title` dolu) `chat.groups` yetkisi ister, yoksa `42501`; birebir sohbet istemez. Yetki yoksa grup kurma seçeneğini gizleyin (`my_permissions`).
 - `chat_messages_of(p_conversation_id, p_before?, p_limit = 50)` → `id, author_id, author_name, body, event, event_name, created_at, edited_at, deleted, reply, files`. `created_at` mikrosaniyelidir: değiştirmeden geri gönderin.
 - `event` değerleri: `created, renamed, added, removed, left, about, photo, admin, unadmin, settings` (tanımadığınızı göstermeyin).
 - `chat_search(p_tenant_id, p_query)`, `chat_mentions(p_tenant_id)`, `chat_saved(p_tenant_id)` → `id, conversation_id, author_name, body, created_at`.
@@ -628,6 +628,8 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 - Sistem e-postaları kişinin `user_profiles.locale` diliyle gider (Motivera ekibine ve HQ'nun firmaya yazdıkları Türkçe kalır). SMS'ler ve e-postadaki onay sayfası da bu dille gider; yeni eklenen (henüz dil seçmemiş) personele Türkçe gider.
 
 ## Değişiklik günlüğü
+
+- **2026-12-28** — Yeni yetki `chat.groups` (Sohbette grup kur): `chat_start` ile grup açmak bu yetkiyi ister (`42501`). Bugün panele girebilen her rol bu yetkiyi aldı; firma kaldırabilir. Birebir sohbet ve mevcut gruplar etkilenmez.
 
 - **2026-12-27** — Süreçler: görev sahibi organizasyondan gelir (birim, pozisyon, birim yöneticisi, kişi). `my_checklist_tasks` dönüşüne sona `owner_name` ve `employee_id` eklendi; `shared` anlamı genişledi: etiketi `owner_name` üzerinden yazın ("İK" sabit metnini kaldırın). Geriye uyumlu: eski uygulama çalışır, yalnızca ortak görevi "İK" diye yanlış adlandırır.
 - **2026-12-27** — İzin takvimi: `absences` tablosuna `at_time`, `minutes`, `days`; `leave_calendar` satırlarının sonuna `department_id` ve `department`. Yalnızca ek alan, geriye uyumlu; mobilde zorunlu iş yok.

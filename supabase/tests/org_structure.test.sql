@@ -96,7 +96,7 @@ select throws_ok($$insert into public.positions (department_id, parent_position_
   '23503', null, 'cannot report to a position in another tenant');
 update public.positions set name = 'ele geçirildi' where name = 'Satış Uzmanı';
 reset role;
-select results_eq($$select count(*)::int from public.positions where name = 'Satış Uzmanı'$$, $$values (1)$$,
+select results_eq($$select count(*)::int from public.positions where name = 'Satış Uzmanı' and tenant_id = (select id from public.tenants where slug = 'org-test-a')$$, $$values (1)$$,
   'other tenant cannot rename positions');
 
 -- A member without org.edit reads but cannot write.
@@ -109,8 +109,9 @@ select throws_ok($$insert into public.departments (organization_id, name)
   select id, 'Finans' from public.organizations limit 1$$, '42501', null, 'members without org.edit cannot add');
 reset role;
 
+select set_config('t.tenant_a', id::text, true) from public.tenants where slug = 'org-test-a';
 delete from public.tenants where slug = 'org-test-a';
-select is_empty($$select 1 from public.positions where name like 'Satış%'$$,
+select is_empty($$select 1 from public.positions where tenant_id = current_setting('t.tenant_a')::uuid$$,
   'deleting a tenant removes its structure');
 
 select * from finish();

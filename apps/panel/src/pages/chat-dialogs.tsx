@@ -145,6 +145,7 @@ export function NewChatDialog({
     setError(undefined);
   }, [open]);
   const group = picked.length > 1;
+  const canGroup = panel.permissions.has("chat.groups");
 
   async function start() {
     if (group && !title.trim()) return setError(t("Gruba bir ad verin"));
@@ -168,9 +169,11 @@ export function NewChatDialog({
       <DialogContent
         icon={MessageSquareText}
         title={t("Yeni sohbet")}
-        description={t(
-          "Bir kişi seçerseniz birebir, birden çok kişi seçerseniz grup sohbeti açılır.",
-        )}
+        description={
+          canGroup
+            ? t("Bir kişi seçerseniz birebir, birden çok kişi seçerseniz grup sohbeti açılır.")
+            : t("Sohbet etmek istediğiniz kişiyi seçin.")
+        }
         footer={
           <Button disabled={busy || picked.length === 0} onClick={() => void start()}>
             {busy
@@ -198,7 +201,11 @@ export function NewChatDialog({
           </Field>
         )}
         {error && !group && <Alert>{error}</Alert>}
-        <PeoplePicker except={[panel.userId]} picked={picked} onChange={setPicked} />
+        <PeoplePicker
+          except={[panel.userId]}
+          picked={picked}
+          onChange={(ids) => setPicked(canGroup ? ids : ids.slice(-1))}
+        />
       </DialogContent>
     </Dialog>
   );

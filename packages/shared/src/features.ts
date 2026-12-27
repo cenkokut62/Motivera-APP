@@ -160,6 +160,7 @@ export function permissionFeature(key: PermissionKey): FeatureKey | undefined {
   if (key.startsWith("surveys.")) return "survey";
   if (key.startsWith("performance.")) return "performance";
   if (key.startsWith("api.")) return "api";
+  if (key.startsWith("chat.")) return "chat";
   if (key.startsWith("flows.") || key.startsWith("policies.")) return "flows";
   const single: Partial<Record<PermissionKey, FeatureKey>> = {
     "employees.fields.manage": "hr_fields",

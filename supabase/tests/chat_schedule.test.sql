@@ -21,7 +21,7 @@ select pg_temp.tid('cn-test-a'), u.id from auth.users u
 where u.email in ('cn-ik@example.invalid', 'cn-finans@example.invalid', 'cn-mobil@example.invalid');
 insert into public.roles (tenant_id, name) values (pg_temp.tid('cn-test-a'), 'Ofis');
 insert into public.role_permissions (role_id, tenant_id, permission_key)
-  select id, tenant_id, 'panel.access' from public.roles where tenant_id = pg_temp.tid('cn-test-a') and name = 'Ofis';
+  select id, tenant_id, unnest(array['panel.access', 'chat.groups']) from public.roles where tenant_id = pg_temp.tid('cn-test-a') and name = 'Ofis';
 insert into public.role_assignments (tenant_id, user_id, role_id)
   select r.tenant_id, u::uuid, r.id from public.roles r,
     unnest(array['00000000-0000-4000-a000-0000000058a1', '00000000-0000-4000-a000-0000000058a2', '00000000-0000-4000-a000-0000000058a3']) u
