@@ -53,7 +53,7 @@ export interface Conversation {
 }
 /** Broadcast from the database: ids only. "resync" is local, after a (re)connect. */
 export interface ChatEvent {
-  type: "message" | "edit" | "read" | "typing" | "change" | "resync";
+  type: "message" | "edit" | "read" | "typing" | "change" | "ack" | "resync";
   conversation?: string;
   message?: string;
   user?: string;
@@ -162,7 +162,7 @@ export function ChatProvider({ panel, children }: { panel: PanelState; children:
         .on("broadcast", { event: "chat" }, ({ payload }) => {
           const e = payload as ChatEvent;
           emit(e);
-          if (e.type === "typing") return;
+          if (e.type === "typing" || e.type === "ack") return;
           if (e.type === "message" && e.user !== userId && e.conversation) {
             announce.current.add(e.conversation);
             // Rings from the broadcast itself: a hidden tab would delay anything after a timer.

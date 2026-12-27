@@ -1699,3 +1699,147 @@ test("chat settings are one dialog for the firm's editor", async ({ page }) => {
   await page.waitForTimeout(600);
   await page.screenshot({ path: "test-results/chat-filter-375.png" });
 });
+
+test("chat pins, saves, forwards and asks for a confirmation", async ({ page }) => {
+  const message = {
+    id: "00000000-0000-4000-a000-0000000000a1",
+    conversation_id: CHAT_GROUP.id,
+    author_id: CHAT_MERT,
+    author_name: "Mert Aksoy",
+    body: "Puantajı cuma 17:00'ye kadar kontrol edin.",
+    reply: null,
+    files: [],
+    edited: false,
+    deleted: false,
+    created_at: "2026-12-27T09:00:00.000000+00:00",
+    event: null,
+    subject_name: null,
+  };
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_features: ["chat"],
+      my_permissions: ["panel.access"],
+      chat_list: [CHAT_GROUP],
+      chat_messages_of: [message],
+      chat_marks_of: [
+        {
+          message_id: message.id,
+          important: true,
+          forwarded: false,
+          pinned: true,
+          saved: false,
+          acked: false,
+          ack_count: 1,
+          ack_total: 3,
+          ack_users: [CHAT_ME],
+        },
+      ],
+      chat_pins: [{ id: message.id, author_name: "Mert Aksoy", body: message.body }],
+      chat_saved: [message],
+    },
+  });
+  await signIn(page);
+  await page.goto(`/ornek-tekstil/sohbet/${CHAT_GROUP.id}`);
+  const chat = page.getByRole("region", { name: "Ocak bordrosu" });
+  await expect(chat.getByText("1 / 3 kişi onayladı")).toBeVisible();
+  await expect(chat.getByText("Sabitlenen mesaj")).toBeAttached();
+  await page.screenshot({ path: "test-results/chat-pins-1280.png" });
+  await chat.getByRole("button", { name: "Okudum" }).click();
+  await expect.poll(() => calls.chat_ack).toEqual([{ p_message_id: message.id }]);
+
+  const menu = () => chat.getByRole("button", { name: /seçenekler/ }).click();
+  await menu();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "test-results/chat-menu.png" });
+  await page.getByRole("menuitem", { name: "Kaydet", exact: true }).click();
+  await expect.poll(() => calls.chat_save).toEqual([{ p_message_id: message.id, p_on: true }]);
+  await menu();
+  await page.getByRole("menuitem", { name: "Sabiti kaldır" }).click();
+  await expect.poll(() => calls.chat_pin).toEqual([{ p_message_id: message.id, p_on: false }]);
+  await menu();
+  await page.getByRole("menuitem", { name: "İlet" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Ocak bordrosu" }).click();
+  await expect
+    .poll(() => calls.chat_send?.[0])
+    .toMatchObject({ p_body: message.body, p_forwarded: true, p_mentions: [] });
+
+  await chat.getByRole("button", { name: "Önemli: okuyanlardan onay iste" }).click();
+  await chat.getByRole("textbox", { name: "Mesaj" }).fill("Herkes onaylasın.");
+  await chat.getByRole("button", { name: "Gönder", exact: true }).click();
+  await expect.poll(() => calls.chat_send?.[1]).toMatchObject({ p_important: true });
+
+  await page.getByRole("combobox", { name: "Sohbetleri süz" }).click();
+  await page.getByRole("option", { name: "Kaydettiklerim" }).click();
+  await expect(page.getByRole("navigation", { name: "Sohbetler" }).getByRole("link")).toContainText(
+    "Puantajı",
+  );
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.screenshot({ path: "test-results/chat-pins-375.png" });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.evaluate(() => document.documentElement.classList.add("dark"));
+  await page.screenshot({ path: "test-results/chat-pins-375-dark.png" });
+});
+
+test("a full chat keeps the confirmation button on screen", async ({ page }) => {
+  const message = (n: number, author: string, name: string) => ({
+    id: `00000000-0000-4000-a000-000000000b${String(n).padStart(2, "0")}`,
+    conversation_id: CHAT_GROUP.id,
+    author_id: author,
+    author_name: name,
+    body: n === 30 ? "Fuar nöbet listesini onaylayın." : `Puantaj notu ${n}`,
+    reply: null,
+    files: [],
+    edited: false,
+    deleted: false,
+    created_at: `2026-12-27T09:${String(n).padStart(2, "0")}:00.000000+00:00`,
+    event: null,
+    subject_name: null,
+  });
+  const all = Array.from({ length: 30 }, (_, i) =>
+    i === 27 || i === 28
+      ? message(i + 1, CHAT_ME, "Elif Kaya")
+      : message(i + 1, CHAT_MERT, "Mert Aksoy"),
+  );
+  const mark = (id: string, more: object) => ({
+    message_id: id,
+    important: false,
+    forwarded: false,
+    pinned: false,
+    saved: false,
+    acked: false,
+    ack_count: null,
+    ack_total: null,
+    ack_users: null,
+    ...more,
+  });
+  await mockBackend(page, {
+    rpc: {
+      my_features: ["chat"],
+      my_permissions: ["panel.access"],
+      chat_list: [CHAT_GROUP],
+      // Newest first, as the database sends them.
+      chat_messages_of: [...all].reverse(),
+      chat_marks_of: [
+        mark(all[27]!.id, { forwarded: true, saved: true }),
+        mark(all[28]!.id, {
+          important: true,
+          ack_count: 1,
+          ack_total: 1,
+          ack_users: [CHAT_MERT],
+        }),
+        mark(all[29]!.id, {
+          important: true,
+          pinned: true,
+          ack_count: 0,
+          ack_total: 1,
+        }),
+      ],
+      chat_pins: [{ id: all[29]!.id, author_name: "Mert Aksoy", body: all[29]!.body }],
+    },
+  });
+  await signIn(page);
+  await page.goto(`/ornek-tekstil/sohbet/${CHAT_GROUP.id}`);
+  await expect(page.getByRole("button", { name: "Okudum" })).toBeInViewport({ ratio: 1 });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "test-results/chat-full.png" });
+});
