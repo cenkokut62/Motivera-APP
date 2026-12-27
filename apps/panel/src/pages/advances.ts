@@ -48,6 +48,9 @@ export interface Installment {
   month: string;
   amount: number;
   deducted_on: string | null;
+  original_month: string | null;
+  moved_reason: string | null;
+  deducted_source: "manual" | "payroll" | null;
 }
 
 /** "2026-12" of a date, in local time. */
@@ -63,3 +66,20 @@ export function nextMonth(date: string): string {
 /** Deductions waiting for confirmation up to and including this month, late ones too. */
 export const dueBy = (rows: Installment[], month: string) =>
   rows.filter((r) => !r.deducted_on && r.month.slice(0, 7) <= month);
+
+/** "2026-12" moved forward by whole months. */
+export function addMonths(month: string, count: number): string {
+  const [y = 0, m = 1] = month.split("-").map(Number);
+  return monthOf(new Date(y, m - 1 + count, 1));
+}
+
+/** As private.advance_plan splits it: equal parts cut to the kurus, the last takes the rest. */
+export function splitPlan(amount: number, n: number, first: string) {
+  const cents = Math.round(amount * 100);
+  const part = Math.floor(cents / n);
+  return Array.from({ length: n }, (_, i) => ({
+    seq: i + 1,
+    month: addMonths(first, i),
+    amount: (i < n - 1 ? part : cents - part * (n - 1)) / 100,
+  }));
+}
