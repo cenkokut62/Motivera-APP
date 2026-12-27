@@ -1,5 +1,15 @@
 import { dateLocale, t } from "@motivera/ui/i18n";
+import {
+  Activity,
+  Archive,
+  CalendarDays,
+  ChartColumn,
+  FileText,
+  UsersRound,
+  Wallet,
+} from "@motivera/ui/icons";
 import type { PermissionKey } from "@motivera/shared";
+import { DISCIPLINE_KINDS } from "./discipline";
 import { DOC_KINDS, kindLabel } from "./documents";
 import { type ColumnKind, dayOf, type ReportRow } from "./report-filter";
 
@@ -13,6 +23,8 @@ export interface ReportColumn {
   subject?: boolean;
   /** Person columns: where the row carries the person's card id. */
   idKey?: string;
+  /** Shown where the row has no value. */
+  blank?: string;
   /** Hidden until picked under "Sütunlar". */
   hidden?: boolean;
 }
@@ -30,11 +42,12 @@ export interface ReportDef {
   order: string[];
   columns: ReportColumn[];
   figures: [label: string, value: (rows: ReportRow[]) => number][];
-  chart: { title: string; key: string; sum?: string };
+  chart: { title: string; key: string; sum?: string; only?: (row: ReportRow) => boolean };
 }
 
 export interface ReportGroup {
   name: string;
+  icon: typeof Archive;
   ids: string[];
 }
 
@@ -77,6 +90,26 @@ const totalOf = (key: string, value: string) => (rows: ReportRow[]) =>
   sum("amount")(rows.filter((r) => r[key] === value));
 const people = (rows: ReportRow[]) => new Set(rows.map((r) => r["employee_no"])).size;
 const count = (rows: ReportRow[]) => rows.length;
+/** Mean of the rows that carry a value; an empty cell is not a zero. */
+const average = (key: string, only?: (row: ReportRow) => boolean) => (rows: ReportRow[]) => {
+  const values = rows
+    .filter((r) => r[key] != null && (!only || only(r)))
+    .map((r) => Number(r[key]));
+  return values.length
+    ? Math.round((values.reduce((n, v) => n + v, 0) / values.length) * 10) / 10
+    : 0;
+};
+const requestState = () =>
+  pick("state", t("Sonuç"), {
+    options: {
+      waiting: t("Bekliyor"),
+      approved: t("Onaylandı"),
+      rejected: t("Reddedildi"),
+      completed: t("Tamamlandı"),
+      cancelled: t("Geri çekildi"),
+      failed: t("Hata"),
+    },
+  });
 
 export const REPORTS: ReportDef[] = [
   {
@@ -420,16 +453,7 @@ export const REPORTS: ReportDef[] = [
       pick("detail", t("Tür")),
       pick("field_label", t("Tutar alanı"), { hidden: true }),
       number("amount", t("Tutar (TL)")),
-      pick("state", t("Sonuç"), {
-        options: {
-          waiting: t("Bekliyor"),
-          approved: t("Onaylandı"),
-          rejected: t("Reddedildi"),
-          completed: t("Tamamlandı"),
-          cancelled: t("Geri çekildi"),
-          failed: t("Hata"),
-        },
-      }),
+      requestState(),
       date("ended_at", t("Sonuç tarihi")),
     ],
     figures: [
@@ -516,7 +540,11 @@ export const REPORTS: ReportDef[] = [
       [t("Onayladı"), where("ack", "yes")],
       [t("Onaylamadı"), where("ack", "no")],
     ],
-    chart: { title: t("Onaylamayanlar, evraka göre"), key: "title" },
+    chart: {
+      title: t("Onaylamayanlar, evraka göre"),
+      key: "title",
+      only: (r) => r["ack"] === "no",
+    },
   },
   {
     id: "zimmet-gecmis",
@@ -575,17 +603,320 @@ export const REPORTS: ReportDef[] = [
     ],
     chart: { title: t("Role göre kişi"), key: "role_name" },
   },
+  {
+    id: "talep",
+    title: t("Tüm talepler"),
+    about: t("Seçilen tarihlerde kişilerin açtığı talepler ve sonuçları. Form içeriği yoktur."),
+    permission: "flows.view",
+    rpc: "request_report",
+    range: true,
+    file: "talepler",
+    order: ["started_at!", "id"],
+    columns: [
+      sicil,
+      employee(),
+      department,
+      pick("flow_name", t("Talep")),
+      requestState(),
+      date("started_at", t("Talep tarihi")),
+      date("ended_at", t("Sonuç tarihi")),
+    ],
+    figures: [
+      [t("Talep"), count],
+      [t("Bekliyor"), where("state", "waiting")],
+      [t("Onaylandı"), where("state", "approved")],
+      [t("Reddedildi"), where("state", "rejected")],
+    ],
+    chart: { title: t("Talebe göre adet"), key: "flow_name" },
+  },
+  {
+    id: "onay",
+    title: t("Onay süreleri"),
+    about: t(
+      "Seçilen tarihlerde istenen onaylar: kimde, ne kadar bekledi. Süre takvim saatidir; otomatik ve aktarılan adımlarda süre yoktur.",
+    ),
+    permission: "flows.view",
+    rpc: "approval_time_report",
+    range: true,
+    file: "onay-sureleri",
+    order: ["asked_at!", "id"],
+    columns: [
+      sicil,
+      person("full_name", t("Onaylayan"), { subject: true, idKey: "employee_id" }),
+      department,
+      pick("flow_name", t("Talep")),
+      person("requester_name", t("Talep eden")),
+      pick("state", t("Durum"), {
+        options: {
+          waiting: t("Bekliyor"),
+          approved: t("Onaylandı"),
+          rejected: t("Reddedildi"),
+          escalated: t("Üste aktarıldı"),
+          auto: t("Otomatik"),
+          cancelled: t("İptal"),
+        },
+      }),
+      date("asked_at", t("İstendi")),
+      date("decided_at", t("Sonuç tarihi")),
+      number("hours", t("Süre (saat)")),
+    ],
+    figures: [
+      [t("Adım"), count],
+      [t("Bekliyor"), where("state", "waiting")],
+      [
+        t("Ortalama karar (saat)"),
+        average("hours", (r) => r["state"] === "approved" || r["state"] === "rejected"),
+      ],
+    ],
+    chart: {
+      title: t("Bekleyen adım, onaylayana göre"),
+      key: "full_name",
+      only: (r) => r["state"] === "waiting",
+    },
+  },
+  {
+    id: "gorev",
+    title: t("Süreç görevleri"),
+    about: t(
+      "İşe giriş ve ayrılış listelerindeki görevler: açık listeler ve son 60 günde kapananlar.",
+    ),
+    permission: "checklists.manage",
+    rpc: "checklist_task_report",
+    file: "surec-gorevleri",
+    order: ["due_on", "id"],
+    columns: [
+      sicil,
+      employee(),
+      department,
+      pick("kind", t("Süreç"), {
+        options: { onboarding: t("İşe giriş"), offboarding: t("İşten ayrılış") },
+      }),
+      text("title", t("Görev")),
+      person("owner_name", t("Sorumlu")),
+      pick("state", t("Durum"), {
+        options: {
+          open: t("Açık"),
+          overdue: t("Gecikmiş"),
+          done: t("Tamamlandı"),
+          not_done: t("Yapılmadan kapandı"),
+        },
+      }),
+      date("due_on", t("Son tarih")),
+    ],
+    figures: [
+      [t("Görev"), count],
+      [t("Tamamlandı"), where("state", "done")],
+      [t("Gecikmiş"), where("state", "overdue")],
+    ],
+    chart: {
+      title: t("Gecikmiş görev, bölüme göre"),
+      key: "department",
+      only: (r) => r["state"] === "overdue",
+    },
+  },
+  {
+    id: "duyuru",
+    title: t("Duyuru okunma"),
+    about: t(
+      "Seçilen tarihlerde yayınlanan duyuruları kim okudu. Sonradan katılanlar sayılara girmez.",
+    ),
+    permission: "announcements.manage",
+    rpc: "announcement_read_report",
+    range: true,
+    file: "duyuru-okunma",
+    order: ["read_at!", "published_on!", "id"],
+    columns: [
+      pick("title", t("Duyuru")),
+      date("published_on", t("Yayın tarihi")),
+      sicil,
+      employee(),
+      department,
+      pick("state", t("Durum"), {
+        options: {
+          acked: t("Onayladı"),
+          read: t("Okudu"),
+          unread: t("Okumadı"),
+          late: t("Sonradan katıldı"),
+        },
+      }),
+      date("read_at", t("Okuma tarihi")),
+      date("acked_at", t("Onay tarihi")),
+    ],
+    figures: [
+      [t("Alıcı"), where("state", "acked", "read", "unread")],
+      [t("Okudu"), where("state", "acked", "read")],
+      [t("Okumadı"), where("state", "unread")],
+    ],
+    chart: {
+      title: t("Okumayanlar, duyuruya göre"),
+      key: "title",
+      only: (r) => r["state"] === "unread",
+    },
+  },
+  {
+    id: "anket",
+    title: t("Anket katılımı"),
+    about: t(
+      "Kişi gösterilmez. Bölüm, anket kapandıktan sonra ve en az beş yanıt varsa ayrılır; diğerleri tek satırdadır.",
+    ),
+    permission: "surveys.manage",
+    rpc: "survey_participation_report",
+    file: "anket-katilimi",
+    order: ["opened_on!", "id"],
+    columns: [
+      pick("title", t("Anket")),
+      date("opened_on", t("Açılış")),
+      pick("department", t("Bölüm", undefined, "department"), { blank: t("Bölüm ayrımı yok") }),
+      number("asked", t("Davet edilen")),
+      number("answered", t("Yanıtlayan")),
+      number("rate", t("Katılım %")),
+    ],
+    figures: [
+      [t("Davet edilen"), sum("asked")],
+      [t("Yanıtlayan"), sum("answered")],
+      [
+        t("Katılım %"),
+        (rows) => {
+          const asked = sum("asked")(rows);
+          return asked ? Math.min(100, Math.round((sum("answered")(rows) / asked) * 100)) : 0;
+        },
+      ],
+    ],
+    chart: { title: t("Ankete göre yanıt"), key: "title", sum: "answered" },
+  },
+  {
+    id: "yonetmelik",
+    title: t("Yönetmelik onayları"),
+    about: t("Onay isteyen yönetmeliklerin yayındaki sürümünü kim onayladı."),
+    permission: "policies.manage",
+    rpc: "policy_ack_overview",
+    file: "yonetmelik-onaylari",
+    order: ["acked_at!", "title", "employee_no", "id"],
+    columns: [
+      pick("title", t("Yönetmelik")),
+      text("version", t("Sürüm")),
+      sicil,
+      employee(),
+      department,
+      pick("state", t("Durum"), { options: { acked: t("Onayladı"), waiting: t("Bekliyor") } }),
+      date("acked_at", t("Onay tarihi")),
+    ],
+    figures: [
+      [t("Satır"), count],
+      [t("Onayladı"), where("state", "acked")],
+      [t("Bekliyor"), where("state", "waiting")],
+    ],
+    chart: {
+      title: t("Bekleyenler, yönetmeliğe göre"),
+      key: "title",
+      only: (r) => r["state"] === "waiting",
+    },
+  },
+  {
+    id: "egitim",
+    title: t("Eğitim kayıtları"),
+    about: t("Her kişinin her eğitimdeki son tamamlaması ve geçerliliği."),
+    permission: "employees.training.view",
+    rpc: "training_record_report",
+    file: "egitim-kayitlari",
+    order: ["completed_on!", "id"],
+    columns: [
+      sicil,
+      employee(),
+      department,
+      pick("training", t("Eğitim")),
+      date("completed_on", t("Tamamlanma")),
+      date("expires_on", t("Geçerlilik bitişi")),
+      validity,
+    ],
+    figures: [
+      [t("Kayıt"), count],
+      [t("Süresi doldu"), where("validity", "expired")],
+      [t("30 gün içinde bitiyor"), where("validity", "expiring")],
+    ],
+    chart: { title: t("Eğitime göre kişi"), key: "training" },
+  },
+  {
+    id: "performans",
+    title: t("Performans değerlendirme"),
+    about: t(
+      "Dönem puanları. Kendi puanınız sonuçlar paylaşılınca, ekibinizinki kalibrasyondan itibaren görünür.",
+    ),
+    permission: "performance.manage",
+    rpc: "performance_report",
+    file: "performans",
+    order: ["period", "employee_no", "id"],
+    columns: [
+      pick("period", t("Dönem")),
+      pick("stage", t("Aşama"), {
+        options: {
+          goals: t("Hedefler"),
+          review: t("Değerlendirme"),
+          calibration: t("Kalibrasyon"),
+          shared: t("Paylaşıldı"),
+        },
+      }),
+      sicil,
+      employee(),
+      department,
+      person("manager_name", t("Yönetici")),
+      number("score", t("Puan")),
+    ],
+    figures: [
+      [t("Kişi"), people],
+      [t("Puanı görünen"), (rows) => rows.filter((r) => r["score"] != null).length],
+      [t("Ortalama puan"), average("score")],
+    ],
+    chart: { title: t("Döneme göre kişi"), key: "period" },
+  },
+  {
+    id: "disiplin",
+    title: t("Disiplin kayıtları"),
+    about: t("Dosyalar ve elle girilen kayıtlar. Olay, savunma ve not metinleri yoktur."),
+    permission: "employees.discipline.view",
+    rpc: "discipline_report",
+    file: "disiplin-kayitlari",
+    order: ["incident_on!", "employee_no", "id"],
+    columns: [
+      sicil,
+      employee(),
+      department,
+      pick("stage", t("Aşama"), {
+        options: {
+          open: t("Tutanak tutuldu"),
+          defence_requested: t("Savunma bekleniyor"),
+          defence_done: t("Karar bekliyor"),
+          decided: t("Tebliğ edilecek"),
+          served: t("Tebliğ edildi"),
+          cancelled: t("İptal edildi"),
+          recorded: t("Elle kayıt"),
+        },
+      }),
+      pick("kind", t("Ceza türü"), { options: DISCIPLINE_KINDS }),
+      date("incident_on", t("Olay tarihi")),
+      date("decided_on", t("Karar tarihi")),
+      date("served_on", t("Tebliğ tarihi")),
+    ],
+    figures: [
+      [t("Kayıt"), count],
+      [t("Açık dosya"), where("stage", "open", "defence_requested", "defence_done", "decided")],
+    ],
+    chart: { title: t("Bölüme göre kayıt"), key: "department" },
+  },
 ];
 
 export const GROUPS: ReportGroup[] = [
   {
     name: t("Personel ve organizasyon"),
+    icon: UsersRound,
     ids: ["personel", "hareket", "belge", "sertifika", "gunler", "kadro", "butce"],
   },
-  { name: t("İzin ve devam"), ids: ["izin", "izin-kullanim", "devamsizlik"] },
-  { name: t("Para"), ids: ["avans", "taksit", "tutar"] },
-  { name: t("Evrak ve zimmet"), ids: ["evrak", "zimmet", "zimmet-gecmis"] },
-  { name: t("Yönetim"), ids: ["kullanici"] },
+  { name: t("İzin ve devam"), icon: CalendarDays, ids: ["izin", "izin-kullanim", "devamsizlik"] },
+  { name: t("Para"), icon: Wallet, ids: ["avans", "taksit", "tutar"] },
+  { name: t("Onay ve süreçler"), icon: Activity, ids: ["talep", "onay", "gorev"] },
+  { name: t("İletişim ve evrak"), icon: FileText, ids: ["duyuru", "anket", "evrak", "yonetmelik"] },
+  { name: t("Gelişim ve uyum"), icon: ChartColumn, ids: ["egitim", "performans", "disiplin"] },
+  { name: t("Zimmet ve yönetim"), icon: Archive, ids: ["zimmet", "zimmet-gecmis", "kullanici"] },
 ];
 
 const dayFmt = new Intl.DateTimeFormat(dateLocale());
@@ -600,7 +931,7 @@ export const formatDay = (v: unknown) => dayFmt.format(asDate(v));
 /** The text of a cell as it is read on screen and in files. */
 export function shown(column: ReportColumn, row: ReportRow): string {
   const v = row[column.key];
-  if (v === null || v === undefined || v === "") return "";
+  if (v === null || v === undefined || v === "") return column.blank ?? "";
   if (column.options) return column.options[String(v)] ?? String(v);
   if (column.kind === "date") return formatDay(v);
   if (column.kind === "month") return monthFmt.format(asDate(v));
@@ -615,7 +946,8 @@ export const csvValue = (column: ReportColumn, row: ReportRow) =>
 /** A number stays a number and a date a date, so the sheet can sum and sort them. */
 export function excelCell(column: ReportColumn, row: ReportRow) {
   const v = row[column.key];
-  if (v === null || v === undefined || v === "") return null;
+  if (v === null || v === undefined || v === "")
+    return column.blank ? { value: column.blank, type: String } : null;
   if (column.kind === "number") return { value: Number(v), type: Number };
   if (column.kind === "date" || column.kind === "month") {
     const [y, m, d] = dayOf(v).split("-").map(Number) as [number, number, number];

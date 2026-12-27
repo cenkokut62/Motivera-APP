@@ -1301,6 +1301,63 @@ test("a new report opens from the list and is logged when downloaded", async ({ 
   ]);
 });
 
+test("the approval, communication and compliance reports open under their own keys", async ({
+  page,
+}) => {
+  const person = { id: "a", employee_id: "e1", employee_no: "1001", full_name: "Zeynep Şahin" };
+  await mockBackend(page, {
+    rpc: {
+      my_permissions: [
+        "panel.access",
+        "flows.view",
+        "checklists.manage",
+        "announcements.manage",
+        "surveys.manage",
+        "policies.manage",
+        "employees.training.view",
+        "performance.manage",
+        "employees.discipline.view",
+      ],
+      my_features: [
+        "flows",
+        "reports",
+        "hr_checklists",
+        "announcements",
+        "survey",
+        "training",
+        "performance",
+        "hr_discipline",
+      ],
+      request_report: [{ ...person, flow_name: "Yıllık izin", state: "approved" }],
+      approval_time_report: [{ ...person, flow_name: "Yıllık izin", state: "approved", hours: 3 }],
+      checklist_task_report: [{ ...person, title: "Kart teslimi", state: "overdue" }],
+      announcement_read_report: [{ ...person, title: "Yangın tatbikatı", state: "unread" }],
+      survey_participation_report: [{ id: "s", title: "Nabız", asked: 7, answered: 5, rate: 71 }],
+      policy_ack_overview: [{ ...person, title: "KVKK", version: 1, state: "waiting" }],
+      training_record_report: [{ ...person, training: "İş güvenliği", validity: "valid" }],
+      performance_report: [{ ...person, period: "2026 yıl sonu", stage: "shared", score: 4 }],
+      discipline_report: [{ ...person, stage: "recorded", kind: "written_warning" }],
+    },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/raporlar");
+  for (const [group, title, cell] of [
+    ["Onay ve süreçler", "Tüm talepler", "Yıllık izin"],
+    ["", "Onay süreleri", "Yıllık izin"],
+    ["", "Süreç görevleri", "Kart teslimi"],
+    ["İletişim ve evrak", "Duyuru okunma", "Yangın tatbikatı"],
+    ["", "Anket katılımı", "Bölüm ayrımı yok"],
+    ["", "Yönetmelik onayları", "KVKK"],
+    ["Gelişim ve uyum", "Eğitim kayıtları", "İş güvenliği"],
+    ["", "Performans değerlendirme", "2026 yıl sonu"],
+    ["", "Disiplin kayıtları", "Elle kayıt"],
+  ] as const) {
+    if (group) await page.getByText(group, { exact: true }).click();
+    await page.getByRole("button", { name: title, exact: true }).click();
+    await expect(page.getByRole("cell", { name: cell }).first()).toBeVisible();
+  }
+});
+
 test("reports filter the table and log every download", async ({ page }) => {
   const calls = await mockBackend(page, {
     rpc: {

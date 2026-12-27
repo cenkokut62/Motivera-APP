@@ -16,7 +16,7 @@ Bu bölüm `motivera-mobile` deposunu açacak oturum içindir. Ayrıntı bu dosy
 
 ## Raporlar (2026-12-27)
 
-Panelin Raporlar sayfası yenilendi (`report_exports`, `saved_reports.view`). Mobil uygulama rapor sunmadığı için mobil sözleşme değişmedi. Aynı gün eklenen sekiz rapor fonksiyonu (`movement_report`, `panel_user_report` vb.) da yalnızca panel içindir.
+Panelin Raporlar sayfası yenilendi (`report_exports`, `saved_reports.view`). Mobil uygulama rapor sunmadığı için mobil sözleşme değişmedi. Aynı gün eklenen sekiz rapor fonksiyonu (`movement_report`, `panel_user_report` vb.) ve sonraki dokuz rapor fonksiyonu (`request_report`, `approval_time_report`, `discipline_report` vb.) da yalnızca panel içindir.
 
 ## Bağlantı
 

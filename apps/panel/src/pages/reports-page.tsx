@@ -22,19 +22,7 @@ import {
   toast,
 } from "@motivera/ui";
 import { BarList } from "@motivera/ui/charts";
-import {
-  Activity,
-  Archive,
-  CalendarDays,
-  ChartColumn,
-  Clock3,
-  Download,
-  FileText,
-  List,
-  Search,
-  UsersRound,
-  Wallet,
-} from "@motivera/ui/icons";
+import { Activity, ChartColumn, Clock3, Download, List, Search } from "@motivera/ui/icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { closedByPackage, usePanel } from "../lib/panel";
@@ -132,9 +120,6 @@ function usePeople(tenantId: string): People {
   }, [tenantId]);
   return people;
 }
-
-/** The icon of each group, in the order of GROUPS. */
-const GROUP_ICONS = [UsersRound, CalendarDays, Wallet, FileText, Archive];
 
 /** Raporlar: ready tables with filters and downloads; each one appears only for people who may read that data. */
 export function ReportsPage() {
@@ -246,8 +231,7 @@ export function ReportsPage() {
                     onChange={(e) => setFind(e.target.value)}
                   />
                 </label>
-                {GROUPS.map((g, index) => {
-                  const Icon = GROUP_ICONS[index];
+                {GROUPS.map((g) => {
                   const items = mine.filter(
                     (r) => g.ids.includes(r.id) && r.title.toLocaleLowerCase("tr").includes(q),
                   );
@@ -259,7 +243,7 @@ export function ReportsPage() {
                       className="border-b border-border"
                     >
                       <summary className="flex cursor-pointer items-center gap-3 px-2 py-3 text-sm font-medium">
-                        {Icon && <Icon className="size-4 shrink-0" />}
+                        <g.icon className="size-4 shrink-0" />
                         <span className="flex-1">{g.name}</span>
                         <span className="text-xs text-foreground-muted">{items.length}</span>
                       </summary>
@@ -517,8 +501,7 @@ function ReportView({
             <div className="-mx-4 sm:-mx-5">
               <BarList
                 rows={countBy(
-                  // The documents chart counts who has not confirmed.
-                  report.id === "evrak" ? rows.filter((r) => r["ack"] === "no") : rows,
+                  report.chart.only ? rows.filter(report.chart.only) : rows,
                   report.chart.key,
                   report.chart.sum,
                 )
