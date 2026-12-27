@@ -6436,4 +6436,21 @@ export default {
   "{name} verdi": "From {name}",
   "{x} görevini sil": "Delete the task {x}",
   "Görev verilen kişinin listesinden de kalkar.": "It also leaves the assignee's list.",
+  "Oyunuz kaydedilemedi": "Your vote could not be saved",
+  "{count} oy": "{count} votes",
+  "Anket başlatılamadı": "The poll could not be started",
+  "Anket başlat": "Start a poll",
+  "Herkes bir seçeneğe oy verir. Kimin neyi seçtiği gösterilmez.":
+    "Everyone votes for one option. Who chose what is not shown.",
+  "Anketi gönder": "Send poll",
+  "{n}. seçenek": "Option {n}",
+  "{n}. seçeneği kaldır": "Remove option {n}",
+  Komutlar: "Commands",
+  "Sohbet içinde oylama": "Vote inside the chat",
+  "Görev ver": "Give a task",
+  "Kişi ve son tarih seçin": "Pick a person and a due date",
+  "Başlık sohbete mesaj olarak gider, görev ona bağlanır.":
+    "The title is posted as a message and the task is linked to it.",
+  "Mesaj gönderildi ama görev açılamadı. Mesajın menüsünden yeniden deneyin.":
+    "The message was sent but the task could not be created. Try again from the message menu.",
 } satisfies Catalog;

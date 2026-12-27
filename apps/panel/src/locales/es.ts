@@ -6468,4 +6468,21 @@ export default {
   "{x} görevini sil": "Eliminar la tarea {x}",
   "Görev verilen kişinin listesinden de kalkar.":
     "También desaparece de la lista de la persona asignada.",
+  "Oyunuz kaydedilemedi": "No se pudo guardar su voto",
+  "{count} oy": "{count} votos",
+  "Anket başlatılamadı": "No se pudo iniciar la encuesta",
+  "Anket başlat": "Iniciar encuesta",
+  "Herkes bir seçeneğe oy verir. Kimin neyi seçtiği gösterilmez.":
+    "Cada persona vota una opción. No se muestra quién eligió qué.",
+  "Anketi gönder": "Enviar encuesta",
+  "{n}. seçenek": "Opción {n}",
+  "{n}. seçeneği kaldır": "Quitar la opción {n}",
+  Komutlar: "Comandos",
+  "Sohbet içinde oylama": "Votación en el chat",
+  "Görev ver": "Asignar una tarea",
+  "Kişi ve son tarih seçin": "Elija la persona y la fecha límite",
+  "Başlık sohbete mesaj olarak gider, görev ona bağlanır.":
+    "El título se envía como mensaje y la tarea queda vinculada a él.",
+  "Mesaj gönderildi ama görev açılamadı. Mesajın menüsünden yeniden deneyin.":
+    "El mensaje se envió pero no se pudo crear la tarea. Inténtelo de nuevo desde el menú del mensaje.",
 } satisfies Catalog;

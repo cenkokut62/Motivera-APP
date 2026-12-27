@@ -6570,4 +6570,21 @@ export default {
   "{x} görevini sil": "Aufgabe {x} löschen",
   "Görev verilen kişinin listesinden de kalkar.":
     "Sie verschwindet auch aus der Liste der zuständigen Person.",
+  "Oyunuz kaydedilemedi": "Ihre Stimme konnte nicht gespeichert werden",
+  "{count} oy": "{count} Stimmen",
+  "Anket başlatılamadı": "Die Umfrage konnte nicht gestartet werden",
+  "Anket başlat": "Umfrage starten",
+  "Herkes bir seçeneğe oy verir. Kimin neyi seçtiği gösterilmez.":
+    "Alle stimmen für eine Option. Wer was gewählt hat, wird nicht angezeigt.",
+  "Anketi gönder": "Umfrage senden",
+  "{n}. seçenek": "Option {n}",
+  "{n}. seçeneği kaldır": "Option {n} entfernen",
+  Komutlar: "Befehle",
+  "Sohbet içinde oylama": "Abstimmung im Chat",
+  "Görev ver": "Aufgabe vergeben",
+  "Kişi ve son tarih seçin": "Person und Fälligkeit wählen",
+  "Başlık sohbete mesaj olarak gider, görev ona bağlanır.":
+    "Der Titel wird als Nachricht gesendet und die Aufgabe damit verknüpft.",
+  "Mesaj gönderildi ama görev açılamadı. Mesajın menüsünden yeniden deneyin.":
+    "Die Nachricht wurde gesendet, die Aufgabe aber nicht erstellt. Versuchen Sie es über das Nachrichtenmenü erneut.",
 } satisfies Catalog;

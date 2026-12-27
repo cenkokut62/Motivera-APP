@@ -79,6 +79,8 @@ import {
   type PinnedMessage,
   SAVED_CHANGED,
 } from "./chat-marks";
+import { CommandList, type CommandName, matchCommands } from "./chat-commands";
+import { NewPollDialog, type Poll, PollBox } from "./chat-polls";
 import { MessageTasks, type MessageTask, NewTaskDialog, RemindDialog } from "./chat-tasks";
 import { ALL, mentionAt, mentionIds, mentionMatches, mentionParts } from "./chat-mention";
 import { MentionList, type Offer } from "./chat-mention-list";
@@ -210,6 +212,8 @@ export function ChatThread({
   const [reminders, setReminders] = useState<{ message_id: string; remind_at: string }[]>([]);
   const [reminding, setReminding] = useState<ChatMessage | null>(null);
   const [assigning, setAssigning] = useState<ChatMessage | null>(null);
+  const [polls, setPolls] = useState<Poll[]>([]);
+  const [command, setCommand] = useState<CommandName | null>(null);
   const [threads, setThreads] = useState<Replies[]>([]);
   const [thread, setThread] = useState<{ root: string; target: string | null } | null>(null);
   const loadThreads = useCallback(async () => {
@@ -221,7 +225,7 @@ export function ChatThread({
     if (data) setThreads(data as Replies[]);
   }, [chat.id, root]);
   const loadMarks = useCallback(async () => {
-    const [marked, pinned, assigned, waiting] = await Promise.all([
+    const [marked, pinned, assigned, waiting, voted] = await Promise.all([
       supabase.rpc("chat_marks_of", {
         p_conversation_id: chat.id,
         p_since: loaded.current[0]?.created_at ?? "-infinity",
@@ -229,7 +233,9 @@ export function ChatThread({
       supabase.rpc("chat_pins", { p_conversation_id: chat.id }),
       supabase.rpc("chat_tasks_of", { p_conversation_id: chat.id }),
       supabase.rpc("chat_reminders_of", { p_conversation_id: chat.id }),
+      supabase.rpc("chat_polls_of", { p_conversation_id: chat.id }),
     ]);
+    if (voted.data) setPolls(voted.data as Poll[]);
     if (assigned.data) setTasks(assigned.data as MessageTask[]);
     if (waiting.data) setReminders(waiting.data as typeof reminders);
     if (marked.data) setMarks(marked.data as Mark[]);
@@ -344,7 +350,7 @@ export function ChatThread({
       heightBefore.current = null;
     } else if (atBottom.current) el.scrollTop = el.scrollHeight;
     // Marks, pins and reactions arrive after the messages and change the height.
-  }, [messages, pending, typing, marks, pins, reactions, threads, tasks]);
+  }, [messages, pending, typing, marks, pins, reactions, threads, tasks, polls]);
 
   // Read once the newest message is really on screen.
   const newest = messages?.at(-1);
@@ -716,6 +722,8 @@ export function ChatThread({
                     reminded={reminders.some((x) => x.message_id === m.id)}
                     onRemind={() => setReminding(m)}
                     onTask={() => setAssigning(m)}
+                    poll={polls.find((x) => x.message_id === m.id)}
+                    onVoted={() => void loadMarks()}
                     tasks={tasks.filter((x) => x.message_id === m.id)}
                     onTasksChanged={() => void loadMarks()}
                     reactions={reactions.filter((r) => r.message_id === m.id)}
@@ -806,6 +814,7 @@ export function ChatThread({
               root={root}
               replyTo={null}
               editing={editing}
+              onCommand={setCommand}
               onCancel={() => setEditing(null)}
               onSend={send}
               onSave={saveEdit}
@@ -818,6 +827,7 @@ export function ChatThread({
               root={root}
               replyTo={replyTo}
               editing={null}
+              onCommand={setCommand}
               onCancel={() => setReplyTo(null)}
               onSend={send}
               onSave={saveEdit}
@@ -835,6 +845,33 @@ export function ChatThread({
           onDone={() => {
             setReminding(null);
             void loadMarks();
+          }}
+        />
+      )}
+      {command === "poll" && (
+        <NewPollDialog
+          conversationId={chat.id}
+          thread={root}
+          onClose={() => setCommand(null)}
+          onDone={() => {
+            setCommand(null);
+            void refresh();
+            void reload();
+          }}
+        />
+      )}
+      {command === "task" && (
+        <NewTaskDialog
+          messageId={null}
+          compose={{ conversationId: chat.id, thread: root }}
+          people={chat.members.flatMap((x) =>
+            x.active && x.name ? [{ id: x.user_id, name: x.name }] : [],
+          )}
+          onClose={() => setCommand(null)}
+          onDone={() => {
+            setCommand(null);
+            void refresh();
+            void reload();
           }}
         />
       )}
@@ -935,7 +972,11 @@ function MessageRow({
   onTask,
   tasks,
   onTasksChanged,
+  poll,
+  onVoted,
 }: {
+  poll?: Poll;
+  onVoted: () => void;
   reminded: boolean;
   onRemind: () => void;
   onTask: () => void;
@@ -1094,6 +1135,7 @@ function MessageRow({
             })}
           </span>
         )}
+        {poll && !m.deleted && <PollBox poll={poll} onDone={onVoted} />}
         {tasks.length > 0 && <MessageTasks tasks={tasks} onDone={onTasksChanged} />}
         {replies && (
           <button
@@ -1203,11 +1245,13 @@ function MessageRow({
                 {t("Görev oluştur")}
               </DropdownMenuItem>
             )}
-            <DropdownMenuItem onSelect={onForward}>
-              <Forward />
-              {t("İlet")}
-            </DropdownMenuItem>
-            {mine && m.body && canWrite && (
+            {!poll && (
+              <DropdownMenuItem onSelect={onForward}>
+                <Forward />
+                {t("İlet")}
+              </DropdownMenuItem>
+            )}
+            {mine && m.body && canWrite && !poll && (
               <DropdownMenuItem onSelect={onEdit}>
                 <Pencil />
                 {t("Düzenle")}
@@ -1270,7 +1314,9 @@ function Composer({
   onSend,
   onSave,
   root,
+  onCommand,
 }: {
+  onCommand: (name: CommandName) => void;
   chat: Conversation;
   root?: string;
   replyTo: ChatMessage | null;
@@ -1314,7 +1360,10 @@ function Composer({
         at.query,
       )
     : [];
-  const index = Math.min(active, Math.max(0, offers.length - 1));
+  // "/" as the first character offers commands; anything that matches none is an ordinary message.
+  const commands = dismissed || editing ? [] : matchCommands(text);
+  const listed = commands.length || offers.length;
+  const index = Math.min(active, Math.max(0, listed - 1));
   const uploading = files.some((f) => !f.path);
   const canSend = !busy && !uploading && (text.trim() !== "" || (!editing && files.length > 0));
 
@@ -1406,7 +1455,26 @@ function Composer({
       box.current?.setSelectionRange(pos, pos);
     });
   }
+  function run(name: CommandName) {
+    change("");
+    onCommand(name);
+  }
   function onKeyDown(e: KeyboardEvent) {
+    if (commands.length > 0 && !e.nativeEvent.isComposing) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const step = e.key === "ArrowDown" ? 1 : -1;
+        return setActive((index + step + commands.length) % commands.length);
+      }
+      if ((e.key === "Enter" && !e.shiftKey) || e.key === "Tab") {
+        e.preventDefault();
+        return run(commands[index]!.name);
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        return setDismissed(true);
+      }
+    }
     if (offers.length > 0 && !e.nativeEvent.isComposing) {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
@@ -1553,6 +1621,26 @@ function Composer({
             <TriangleAlert />
           </Button>
         )}
+        {!editing && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={t("Komutlar")}
+            title={t("Komutlar")}
+            disabled={text.trim() !== "" && !text.startsWith("/")}
+            onClick={() => {
+              setDismissed(false);
+              setActive(0);
+              change(text.startsWith("/") ? "" : "/");
+              box.current?.focus();
+            }}
+          >
+            <span aria-hidden className="font-heading text-lg leading-none">
+              /
+            </span>
+          </Button>
+        )}
         <textarea
           ref={box}
           rows={1}
@@ -1567,8 +1655,8 @@ function Composer({
                 : t("Mesaj yazın, @ ile bahsedin")
           }
           aria-autocomplete="list"
-          aria-controls={offers.length > 0 ? listId : undefined}
-          aria-activedescendant={offers.length > 0 ? `${listId}-${index}` : undefined}
+          aria-controls={listed > 0 ? listId : undefined}
+          aria-activedescendant={listed > 0 ? `${listId}-${index}` : undefined}
           onChange={(e) => {
             change(e.target.value);
             setCaret(e.target.selectionStart);
@@ -1589,6 +1677,9 @@ function Composer({
           <SendHorizontal />
         </Button>
       </div>
+      {commands.length > 0 && (
+        <CommandList id={listId} commands={commands} active={index} onPick={run} />
+      )}
       {offers.length > 0 && (
         <MentionList
           id={listId}

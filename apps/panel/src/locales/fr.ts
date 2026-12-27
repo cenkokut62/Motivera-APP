@@ -6521,4 +6521,21 @@ export default {
   "{x} görevini sil": "Supprimer la tâche {x}",
   "Görev verilen kişinin listesinden de kalkar.":
     "Elle disparaît aussi de la liste de la personne chargée.",
+  "Oyunuz kaydedilemedi": "Votre vote n'a pas pu être enregistré",
+  "{count} oy": "{count} votes",
+  "Anket başlatılamadı": "Le sondage n'a pas pu être lancé",
+  "Anket başlat": "Lancer un sondage",
+  "Herkes bir seçeneğe oy verir. Kimin neyi seçtiği gösterilmez.":
+    "Chacun vote pour une option. Les choix de chacun ne sont pas affichés.",
+  "Anketi gönder": "Envoyer le sondage",
+  "{n}. seçenek": "Option {n}",
+  "{n}. seçeneği kaldır": "Supprimer l'option {n}",
+  Komutlar: "Commandes",
+  "Sohbet içinde oylama": "Vote dans la discussion",
+  "Görev ver": "Attribuer une tâche",
+  "Kişi ve son tarih seçin": "Choisissez la personne et l'échéance",
+  "Başlık sohbete mesaj olarak gider, görev ona bağlanır.":
+    "Le titre est publié comme message et la tâche y est liée.",
+  "Mesaj gönderildi ama görev açılamadı. Mesajın menüsünden yeniden deneyin.":
+    "Le message est envoyé mais la tâche n'a pas pu être créée. Réessayez depuis le menu du message.",
 } satisfies Catalog;
