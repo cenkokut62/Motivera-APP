@@ -131,8 +131,8 @@ revoke all on function private.postpone_advance_installment(uuid, date, text),
 grant execute on function private.postpone_advance_installment(uuid, date, text),
   public.postpone_advance_installment(uuid, date, text) to authenticated;
 
--- Several expense requests and cash in one go: all of it or none. Requests left over once the advance is covered
--- stay usable.
+-- Several expense requests and cash in one go: all of it or none. Anything past the point where the advance is
+-- covered is refused, so what the screen showed is what was recorded.
 create function public.settle_advance_many(p_advance_id uuid, p_run_ids uuid[], p_cash numeric, p_note text)
 returns void
 language plpgsql security invoker set search_path = ''
@@ -144,7 +144,6 @@ begin
     raise exception 'Masraf talebi ya da geri verilen tutar seçin' using errcode = '22023';
   end if;
   foreach v_run in array coalesce(p_run_ids, '{}') loop
-    exit when exists (select 1 from public.advances where id = p_advance_id and status = 'closed');
     perform private.settle_advance(p_advance_id, v_run, null, p_note);
   end loop;
   if p_cash is not null then

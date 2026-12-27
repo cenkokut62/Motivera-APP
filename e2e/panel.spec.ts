@@ -2823,3 +2823,103 @@ test("items are paged, and a damaged return needs a note", async ({ page }) => {
     .poll(() => calls.return_assets?.[0])
     .toEqual({ p_items: [{ id: "s1", condition: "damaged", note: "Ekran çatlak" }] });
 });
+
+test("advances: postpone, confirm deductions and close a travel advance", async ({ page }) => {
+  const base = {
+    departed: false,
+    status: "paid",
+    payable_from: "2026-10-01",
+    paid_on: "2026-10-05",
+    note: null,
+    run_id: null,
+    created_at: "2026-10-02T10:00:00Z",
+    can_manage: true,
+    return_on: null,
+    due_on: null,
+    converts_on: null,
+    converted_on: null,
+    flag: null,
+    doc_due_on: null,
+    doc_status: null,
+    doc_count: 0,
+    doc_can_open: false,
+    doc_can_mark: false,
+  };
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_permissions: ["panel.access", "advances.view", "advances.manage"],
+      my_features: ["advance"],
+      advance_list: [
+        {
+          ...base,
+          id: "a1",
+          employee_id: "e1",
+          employee_no: "EMP-101",
+          name: "Emre Şahin",
+          kind: "salary",
+          amount: 3000,
+          installments: 1,
+          remaining: 3000,
+        },
+        {
+          ...base,
+          id: "a2",
+          employee_id: "e2",
+          employee_no: "EMP-102",
+          name: "Burak Yıldız",
+          kind: "travel",
+          amount: 7500,
+          installments: 1,
+          remaining: 7000,
+          return_on: "2026-12-05",
+          due_on: "2026-12-12",
+          converts_on: "2026-12-31",
+        },
+      ],
+      settlement_candidates: [
+        { run_id: "r1", title: "Ankara ziyareti", started_at: "2026-12-09T09:00:00Z", total: 4820 },
+      ],
+    },
+    tables: {
+      advance_installments: [
+        {
+          id: "i1",
+          advance_id: "a1",
+          seq: 1,
+          month: "2026-12-01",
+          amount: 3000,
+          deducted_on: null,
+          original_month: null,
+          moved_reason: null,
+          deducted_source: null,
+        },
+      ],
+    },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/avanslar");
+
+  await page.getByRole("tab", { name: /Kesintiler/ }).click();
+  const tab = page.getByRole("tabpanel");
+  await tab.getByRole("button", { name: "1 kesintiyi onayla" }).click();
+  await expect
+    .poll(() => calls.deduct_advance_installments)
+    .toEqual([{ p_ids: ["i1"], p_done: true }]);
+
+  await tab.getByRole("button", { name: /Emre/ }).click();
+  await page.getByRole("button", { name: "Ertele" }).click();
+  await page.getByLabel("Nedeni").fill("Ücretsiz izinde");
+  await page.getByRole("dialog").getByRole("button", { name: "Ertele" }).click();
+  await expect
+    .poll(() => calls.postpone_advance_installment)
+    .toMatchObject([{ p_id: "i1", p_reason: "Ücretsiz izinde" }]);
+
+  await page.getByRole("tab", { name: /Takip/ }).click();
+  await tab.getByRole("button", { name: "Kapat" }).click();
+  await page.getByText("Ankara ziyareti").click();
+  await page.getByLabel("Geri verilen nakit (TL)").fill("180");
+  await page.getByRole("button", { name: "Kapatmaya ekle" }).click();
+  await expect
+    .poll(() => calls.settle_advance_many)
+    .toEqual([{ p_advance_id: "a2", p_run_ids: ["r1"], p_cash: 180, p_note: null }]);
+});

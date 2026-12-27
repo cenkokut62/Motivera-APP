@@ -564,6 +564,7 @@ export function CloseDialog({ advance: a, ...s }: Saving & { advance: Advance })
                 <li key={c.run_id}>
                   <label className="flex cursor-pointer items-center gap-3 py-3 text-sm">
                     <Checkbox
+                      disabled={!used.includes(c.run_id) && claimed >= a.remaining}
                       checked={used.includes(c.run_id)}
                       onCheckedChange={(on) =>
                         setUsed((u) =>
@@ -913,7 +914,11 @@ export function Detail({
           <Used
             rows={used}
             onUndo={
-              a.can_manage && travel
+              // A closed travel advance reopens when something is taken back.
+              a.can_manage &&
+              a.kind === "travel" &&
+              (a.status === "paid" || a.status === "closed") &&
+              !extra?.closed_reason
                 ? (id) =>
                     void write(
                       supabase.rpc("remove_advance_settlement", { p_id: id }),

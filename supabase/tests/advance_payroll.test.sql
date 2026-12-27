@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(19);
+select plan(25);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000026a0', 'av-owner-a@example.invalid'),
@@ -118,6 +118,36 @@ select is((select status from public.advances where id = (select adv from ids)),
 select pg_temp.as_user('00000000-0000-4000-a000-0000000026a1');
 select throws_ok($$select public.postpone_advance_installment((select gm from ids), '2027-06-01', 'x')$$, '42501', null, 'not their own, whatever the role');
 select throws_ok($$select public.settle_advance_many((select adv from ids), '{}', null, null)$$, '22023', null, 'nothing to settle with');
+reset role;
+
+-- A travel advance closed in one go.
+insert into public.advances (id, tenant_id, employee_id, amount, installments, status, payable_from, kind, return_on, paid_on)
+values ('80000000-0000-4000-a000-0000000026a9', pg_temp.tid('av-test-a'), pg_temp.emp('MD'), 1000, 1, 'paid', current_date,
+  'travel', current_date, current_date);
+insert into public.flows (id, tenant_id, name) values ('60000000-0000-4000-a000-0000000026a9', pg_temp.tid('av-test-a'), 'Masraf denemesi');
+insert into public.flow_versions (id, tenant_id, flow_id, definition) values
+  ('61000000-0000-4000-a000-0000000026a9', pg_temp.tid('av-test-a'), '60000000-0000-4000-a000-0000000026a9',
+   '{"form": {"fields": [{"key": "masraflar", "label": "Masraflar", "type": "expense_lines"}]}, "nodes": {}}');
+insert into public.flow_runs (id, tenant_id, flow_version_id, subject_employee_id, status, outcome, context)
+select id::uuid, pg_temp.tid('av-test-a'), '61000000-0000-4000-a000-0000000026a9', pg_temp.emp(who), 'completed', 'approved',
+  jsonb_build_object('input', jsonb_build_object('masraflar', jsonb_build_object('total', total)))
+from (values ('62000000-0000-4000-a000-0000000026a1', 'MD', 300), ('62000000-0000-4000-a000-0000000026a2', 'MD', 400),
+  ('62000000-0000-4000-a000-0000000026a3', 'ST', 50)) x(id, who, total);
+create function pg_temp.many(p_runs text, p_cash numeric) returns void language sql as $$
+  select public.settle_advance_many('80000000-0000-4000-a000-0000000026a9',
+    (select coalesce(array_agg(('62000000-0000-4000-a000-0000000026' || x)::uuid), '{}') from unnest(string_to_array(p_runs, ',')) x),
+    p_cash, null)
+$$;
+grant execute on function pg_temp.many(text, numeric) to public;
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-4000-a000-0000000026b0');
+select throws_ok($$select pg_temp.many('a1', null)$$, '42501', null, 'another firm cannot close it');
+select pg_temp.as_user('00000000-0000-4000-a000-0000000026a0');
+select throws_ok($$select pg_temp.many('a1,a3', null)$$, '22023', null, 'one bad request refuses the lot');
+select is((select count(*)::int from public.advance_settlements where advance_id = '80000000-0000-4000-a000-0000000026a9'), 0, 'and nothing is left behind');
+select lives_ok($$select pg_temp.many('a1,a2', 300)$$, 'two requests and cash');
+select is((select status from public.advances where id = '80000000-0000-4000-a000-0000000026a9'), 'closed', 'closed when covered');
+select throws_ok($$select pg_temp.many('a1', null)$$, '55000', null, 'a closed one is not reported as done');
 reset role;
 
 select * from finish();

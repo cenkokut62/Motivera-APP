@@ -157,7 +157,9 @@ export function AdvancesPage() {
       (a.kind === "travel" && a.status === "paid") ||
       (a.kind === "emergency" && a.status !== "cancelled" && a.doc_status !== "seen"),
   );
+  const docLate = (a: Advance) => a.doc_status === "waiting" && (a.doc_due_on ?? "9") < today();
   const lateIds = new Set([
+    ...follow.filter(docLate).map((a) => a.id),
     ...waiting.filter(late).map((a) => a.id),
     ...parts.filter((p) => p.month.slice(0, 7) < thisMonth).map((p) => p.advance_id),
     ...follow.filter((a) => a.status === "paid" && (a.due_on ?? "9") < today()).map((a) => a.id),
@@ -545,6 +547,7 @@ export function AdvancesPage() {
                         </>
                       ) : (
                         <>
+                          {docLate(a) && <Badge tone="danger">{t("Gecikmiş")}</Badge>}
                           <Badge tone={a.doc_status === "uploaded" ? "success" : "neutral"}>
                             {a.doc_status === "uploaded"
                               ? t("Belge yüklendi")

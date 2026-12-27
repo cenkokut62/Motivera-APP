@@ -120,6 +120,7 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
    - Var olan firmaların İK rolüne yeni avans yetkileri kendiliğinden eklenmez; eski şablondan kopyalanmış akışlar, onay adımında "Avans kaydı açılsın" açılmadan kayıt açmaz.
    - 2026-12-27: yeni Avanslar ekranı, taksit erteleme, kesinti dönemi ve kaynağı. Yalnızca sahte veriyle görüntülendi; canlıda denenmedi. Kısmi kesinti veritabanında hazır, ekranı yok (bordro kullanacak). Toplu banka ödemesi yok. Yeni taksit alanları firma veri kopyasında yok.
    - `advance_emergency.test.sql` "within the API time limit" (5 MB belge, 8 sn) `main` üzerinde de düşüyor; incelenmedi.
+   - Avans ödeme belgesine mahsup/kesinti rızası cümlesi konmadı: metni avukat verecek (6098 md. 407).
    - Bordro kesintisi hesabı henüz yok. Kart sekmesi, avans raporu ve elle kapatma tarayıcıda gerçek veriyle denenmedi.
 5. **Yönetmeliklerin çalışana açılması** (§7): sunucu ve panel yapıldı 2026-12-25; mobil ekran kodda var, cihazda denenmedi. Panele giren ama `policies.view` yetkisi olmayan kişi yönetmeliği panelde göremez, mobilde görür. Onaylamayana hatırlatma yok.
 6. **Personel kartı** (§4, §6):
