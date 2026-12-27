@@ -6181,4 +6181,23 @@ export default {
   "Gelişim ve uyum": "Entwicklung und Compliance",
   "Zimmet ve yönetim": "Inventar und Verwaltung",
   "Sorumlu rolü": "Rolle der Zuständigen",
+  "Görevi seçilmemiş": "Noch keine Funktion",
+  "{name} bir birimde kalmalı. Önce başka bir birime taşıyın.":
+    "{name} muss in einer Einheit bleiben. Verschieben Sie die Person zuerst in eine andere.",
+  "Üst yönetici": "Geschäftsleitung",
+  "{name} Müdürü": "Leitung {name}",
+  Proje: "Projekt",
+  "Proje Yöneticisi": "Projektleitung",
+  Bölge: "Region",
+  "Bölge Müdürü": "Regionalleitung",
+  "Takım Lideri": "Teamleitung",
+  "{name} izinde, vekili onaylar": "{name} ist abwesend, die Vertretung genehmigt",
+  "Ekip {n}": "Team {n}",
+  "Saha Satış Temsilcisi": "Außendienstmitarbeiter",
+  "Sırada personel eklemek var; yöneticileri onlardan seçersiniz.":
+    "Als Nächstes Personal hinzufügen; daraus wählen Sie die Leitungen.",
+  "{title} kim?": "Wer ist {title}?",
+  "{unit} için {title} kim?": "Wer ist {title} für {unit}?",
+  "{unit}: {role} görevinde {n} kişi, planlanan {plan}.":
+    "{unit}: {n} Personen als {role}, geplant {plan}.",
 } satisfies Catalog;

@@ -587,6 +587,7 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 
 - **2026-12-25:** Akışlar firmanın özel kart alanlarını okuyabiliyor. Mobil API değişmedi, mobil tarafta iş yok.
 
+- **2026-12-27:** `positions.seat` (`head`, `unassigned`, boş): organizasyon ekranının yönetici ve görevi seçilmemiş kişi için oluşturduğu pozisyon; görev seçtirilen listelerde `unassigned` gösterilmez. `organizations.head_approval` açıkken `employee_managers` pozisyon bağlantısına bakmaz (`source`: `direct`, `unit`, `top`). Yeni uç `rpc('apply_org_changes')` yalnızca panel içindir. Geriye uyumlu.
 - **2026-12-27:** Organizasyon birimleri: `departments` satırlarında `kind` (`executive`, `department`, `project`, `region`, `team`; eski kayıtlar `department`), `manager_title` ve `serves_all` sütunları; yeni `department_services` tablosu. Aynı ad artık farklı üst birimlerin altında tekrar edebilir: departmanı adıyla eşleştirmeyin, `id` kullanın. `employee_managers.source` yeni `unit` değeri döner (yalnızca `organizations.head_approval` açık organizasyonlarda; şimdilik hepsinde kapalı). Geriye uyumlu.
 - **2026-12-25:** `employee_history` tablosu (görev geçmişi) eklendi. Yalnızca `employees.view` yetkisiyle okunur; mobilde kullanılmıyor, mobil tarafta iş yok.
 
