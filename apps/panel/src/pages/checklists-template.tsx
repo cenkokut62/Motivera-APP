@@ -40,6 +40,7 @@ interface Owner {
   owner_id: string | null;
   name: string | null;
   people: { id: string; name: string }[];
+  unit?: string | null;
 }
 
 const AUTO_START: Record<Kind, { label: string; hint: string }> = {
@@ -67,7 +68,7 @@ function ownerLabel(o: Owner): { label: string; detail?: string } {
     case "unit":
       return { label: t("{name} birimi", { name }), detail: t("Biri tamamlar") };
     case "position":
-      return { label: name, detail: t("Pozisyon") };
+      return { label: name, detail: [t("Pozisyon"), o.unit].filter(Boolean).join(" · ") };
     case "employee":
       return { label: name, detail: t("Kişi") };
     case "hr":

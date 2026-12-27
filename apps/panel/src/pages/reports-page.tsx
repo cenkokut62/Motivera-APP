@@ -394,7 +394,9 @@ function ReportView({
           // An explicit "cell: undefined" would blank the column: the key is left out instead.
           ...(c.kind === "person" && {
             cell: (x) =>
-              x.getValue() ? (
+              c.orText && !x.row.original[c.idKey!] ? (
+                String(x.getValue() ?? "")
+              ) : x.getValue() ? (
                 <Person
                   name={String(x.getValue())}
                   id={x.row.original[c.idKey!] as string | undefined}

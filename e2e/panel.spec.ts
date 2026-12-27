@@ -2683,7 +2683,7 @@ test("processes: tasks by due date, follow-up, and an owner taken from the organ
   const unit = "00000000-0000-4000-a000-0000000000a1";
   const calls = await mockBackend(page, {
     rpc: {
-      my_permissions: ["panel.access", "checklists.manage"],
+      my_permissions: ["panel.access", "checklists.manage", "employees.view"],
       my_features: ["flows", "hr_checklists"],
       my_checklist_tasks: [
         {

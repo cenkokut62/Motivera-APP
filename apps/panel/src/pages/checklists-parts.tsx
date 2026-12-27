@@ -112,21 +112,30 @@ export interface TaskRow {
 export function Progress({ run }: { run: Run }) {
   return (
     <span className="flex items-center gap-2 text-xs whitespace-nowrap text-foreground-muted tabular-nums">
-      <span aria-hidden className="flex h-1.5 w-24 gap-0.5">
-        {Array.from({ length: run.total }, (_, i) => (
+      {run.total > 15 ? (
+        <span aria-hidden className="h-1.5 w-24 overflow-hidden rounded-full bg-border">
           <span
-            key={i}
-            className={cn(
-              "flex-1 rounded-full",
-              i < run.done
-                ? "bg-primary"
-                : run.overdue && i === run.done
-                  ? "bg-danger"
-                  : "bg-border",
-            )}
+            className="block h-full rounded-full bg-primary"
+            style={{ width: `${(run.done / run.total) * 100}%` }}
           />
-        ))}
-      </span>
+        </span>
+      ) : (
+        <span aria-hidden className="flex h-1.5 w-24 gap-0.5">
+          {Array.from({ length: run.total }, (_, i) => (
+            <span
+              key={i}
+              className={cn(
+                "flex-1 rounded-full",
+                i < run.done
+                  ? "bg-primary"
+                  : run.overdue && i === run.done
+                    ? "bg-danger"
+                    : "bg-border",
+              )}
+            />
+          ))}
+        </span>
+      )}
       {t("{done}/{total} tamam", { done: run.done, total: run.total })}
       {run.overdue > 0 && (
         <Badge tone="danger">{t("{count} gecikmiş", { count: run.overdue })}</Badge>
@@ -199,6 +208,7 @@ interface Comment {
   created_at: string;
   mine: boolean;
   removable: boolean;
+  author_employee_id: string | null;
 }
 const commentTime = new Intl.DateTimeFormat(dateLocale(), {
   dateStyle: "medium",
@@ -281,12 +291,17 @@ export function TaskComments({
   if (rows === undefined)
     return <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>;
   return (
-    <div className="flex w-full flex-col gap-3 rounded-card border border-border p-3">
+    <div className="flex w-full flex-col gap-3 pl-8">
       {rows.length > 0 && (
         <ul className="flex flex-col gap-3">
           {rows.map((c) => (
-            <li key={c.id} className="flex items-start justify-between gap-2">
-              <span className="flex min-w-0 flex-col">
+            <li key={c.id} className="flex items-start gap-2.5">
+              <Avatar
+                name={c.author_name ?? t("Firma yetkilisi")}
+                id={c.author_employee_id ?? c.id}
+                size={24}
+              />
+              <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-xs text-foreground-muted">
                   {c.mine ? t("Siz") : (c.author_name ?? t("Firma yetkilisi"))} ·{" "}
                   {commentTime.format(new Date(c.created_at))}
@@ -304,36 +319,31 @@ export function TaskComments({
       )}
       {canWrite ? (
         <form
-          className="flex flex-col gap-2"
+          className="flex flex-col gap-1.5"
           onSubmit={(e) => {
             e.preventDefault();
             void add();
           }}
         >
-          <Field
-            label={t("Yorum")}
-            hint={t(
+          <div className="flex items-end gap-2">
+            <Textarea
+              aria-label={t("Yorum")}
+              placeholder={t("Yorum yaz")}
+              rows={1}
+              className="min-h-10 flex-1"
+              value={text}
+              maxLength={1000}
+              onChange={(e) => setText(e.target.value)}
+            />
+            <Button type="submit" variant="secondary" disabled={busy || text.trim() === ""}>
+              {t("Gönder")}
+            </Button>
+          </div>
+          <p className="text-xs text-foreground-muted">
+            {t(
               "Süreç yetkilileri ve görevin sorumluları görür. Görev devredilirse yeni sorumlu da okur.",
             )}
-          >
-            {(p) => (
-              <Textarea
-                {...p}
-                rows={2}
-                value={text}
-                maxLength={1000}
-                onChange={(e) => setText(e.target.value)}
-              />
-            )}
-          </Field>
-          <Button
-            type="submit"
-            size="sm"
-            className="self-start"
-            disabled={busy || text.trim() === ""}
-          >
-            {t("Gönder")}
-          </Button>
+          </p>
         </form>
       ) : (
         rows.length === 0 && <p className="text-sm text-foreground-muted">{t("Yorum yok.")}</p>
@@ -612,21 +622,29 @@ export function RunSheet({
                     setRows((xs) => xs?.map((x) => (x.id === task.id ? { ...x, comments: n } : x)))
                   }
                 >
-                  {open && !task.done && (
+                  {open && !task.done && task.auto && (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={t("{title}: sil", { title: task.title })}
+                      onClick={() => setRemoving(task)}
+                    >
+                      <Trash2 />
+                    </Button>
+                  )}
+                  {open && !task.done && !task.auto && (
                     <span className="order-last flex w-full items-center gap-2 pl-8">
-                      {!task.auto && (
-                        <span className="w-64 max-w-full">
-                          <SearchSelect
-                            label={t("{title}: yeni sorumlu", { title: task.title })}
-                            aria-label={t("{title}: yeni sorumlu", { title: task.title })}
-                            searchPlaceholder={t("Kişi ara")}
-                            placeholder={owner}
-                            value={task.assignee_id ?? (task.who === HR ? HR : "")}
-                            onChange={(v) => void reassign(task, v)}
-                            options={ownerOptions(people)}
-                          />
-                        </span>
-                      )}
+                      <span className="w-64 max-w-full">
+                        <SearchSelect
+                          label={t("{title}: yeni sorumlu", { title: task.title })}
+                          aria-label={t("{title}: yeni sorumlu", { title: task.title })}
+                          searchPlaceholder={t("Kişi ara")}
+                          placeholder={owner}
+                          value={task.assignee_id ?? (task.who === HR ? HR : "")}
+                          onChange={(v) => void reassign(task, v)}
+                          options={ownerOptions(people)}
+                        />
+                      </span>
                       <Button
                         variant="ghost"
                         size="icon-sm"

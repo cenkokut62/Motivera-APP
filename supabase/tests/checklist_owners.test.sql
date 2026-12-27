@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(20);
+select plan(22);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-000000004aa0', 'co-owner-a@example.invalid'),
@@ -146,6 +146,15 @@ set local role authenticated;
 select pg_temp.as_user('00000000-0000-4000-a000-000000004aa1');
 select is((select count(*)::int from public.my_checklist_tasks(pg_temp.tid('co-test-a')) where id = (select t1 from ctx)),
   1, 'a task of someone without an account is listed for the holders');
+reset role;
+
+set local role authenticated;
+select pg_temp.as_user('00000000-0000-4000-a000-000000004aa1');
+select public.close_checklist((select run1 from ctx));
+update ctx set run2 = public.start_checklist((select st from ids), 'offboarding', current_date);
+select is((select status from public.list_checklist_runs(pg_temp.tid('co-test-a')) limit 1), 'open', 'open runs come first');
+select results_eq($$select author_name, author_employee_id is not null from public.checklist_comments_of((select t1 from ctx))$$,
+  $$values ('Ayşe Kaya', true)$$, 'a comment names its author''s card');
 reset role;
 
 select * from finish();

@@ -6666,4 +6666,5 @@ export default {
   "Bugün: {names}": "Hoy: {names}",
   "Burada şu an kimse yok; görev süreci yönetme yetkisi olanlara düşer ({names}).":
     "Ahora no hay nadie; la tarea pasa a los responsables de procesos ({names}).",
+  "Yorum yaz": "Escribe un comentario",
 } satisfies Catalog;

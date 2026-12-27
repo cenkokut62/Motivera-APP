@@ -207,7 +207,7 @@ select pg_temp.patch('private.list_checklist_templates(uuid)', $q$'who', i.who,$
 
 -- The choices for "who does it", each with the people it means today.
 create function private.checklist_owner_options(p_tenant_id uuid)
-returns table (who text, owner_id uuid, name text, people jsonb)
+returns table (who text, owner_id uuid, name text, people jsonb, unit text)
 language plpgsql stable security definer set search_path = '' as $$
 #variable_conflict use_column
 begin
@@ -215,21 +215,26 @@ begin
     raise exception 'forbidden' using errcode = '42501';
   end if;
   return query
-  with o(who, owner_id, name, rank) as (
-    select 'hr', null::uuid, null::text, 0
-    union all select w.who, d.id, d.name, 1 from public.departments d, (values ('head'), ('unit')) w(who)
+  with o(who, owner_id, name, rank, unit) as (
+    select 'hr', null::uuid, null::text, 0, null::text
+    union all select w.who, d.id, d.name, 1, null from public.departments d, (values ('head'), ('unit')) w(who)
       where d.tenant_id = p_tenant_id
-    union all select 'position', p.id, p.name, 2 from public.positions p
+    union all select 'position', p.id, p.name, 2, d.name from public.positions p
+      left join public.departments d on d.id = p.department_id
       where p.tenant_id = p_tenant_id and p.seat is distinct from 'unassigned'
-    union all select 'employee', e.id, e.first_name || ' ' || e.last_name, 3 from public.employees e
+    union all select 'employee', e.id, e.first_name || ' ' || e.last_name, 3, null from public.employees e
       where e.tenant_id = p_tenant_id and e.status <> 'left' and e.user_id is not null
   )
-  select o.who, o.owner_id, o.name, coalesce((
-    select jsonb_agg(jsonb_build_object('id', e.id, 'name', e.first_name || ' ' || e.last_name) order by e.first_name, e.last_name)
-    from public.employees e
-    where case when o.who = 'employee' then e.id = o.owner_id else e.id in (
-      select private.checklist_holders(p_tenant_id) where o.who = 'hr'
-      union all select private.checklist_members(p_tenant_id, o.who, o.owner_id) where o.who <> 'hr') end), '[]'::jsonb)
+  select o.who, o.owner_id, o.name, case
+    -- One person is their own list: no lookup, or a large firm pays for it once per employee.
+    when o.who = 'employee' then jsonb_build_array(jsonb_build_object('id', o.owner_id, 'name', o.name))
+    else coalesce((
+      select jsonb_agg(jsonb_build_object('id', e.id, 'name', e.first_name || ' ' || e.last_name) order by e.first_name, e.last_name)
+      from public.employees e
+      where e.tenant_id = p_tenant_id and e.id in (
+        select private.checklist_holders(p_tenant_id) where o.who = 'hr'
+        union all select private.checklist_members(p_tenant_id, o.who, o.owner_id) where o.who <> 'hr')), '[]'::jsonb)
+    end, o.unit
   from o order by o.rank, o.name, o.who;
 end
 $$;
@@ -289,6 +294,35 @@ select pg_temp.patch('private.reassign_checklist_task(uuid, uuid)',
   $q$assignee_id = p_assignee_id$q$, $q$assignee_id = p_assignee_id, owner_id = null$q$);
 select pg_temp.patch('private.checklists_on_employee()',
   $q$set assignee_id = null, who = 'hr'$q$, $q$set assignee_id = null, who = 'hr', owner_id = null$q$);
+
+-- The author's card is appended for the avatar.
+drop function public.checklist_comments_of(uuid), private.checklist_comments_of(uuid);
+create function private.checklist_comments_of(p_task_id uuid)
+returns table (id uuid, author_name text, body text, created_at timestamptz, mine boolean, removable boolean, author_employee_id uuid)
+language plpgsql security definer set search_path = '' as $$
+#variable_conflict use_column
+declare
+  t public.checklist_tasks := private.commentable_checklist_task(p_task_id);
+  v_me uuid := (select auth.uid());
+  v_hr boolean := private.has_permission(t.tenant_id, 'checklists.manage');
+begin
+  update public.notifications n set read_at = now()
+  from public.employees e
+  where e.tenant_id = t.tenant_id and e.user_id = v_me and n.employee_id = e.id
+    and n.kind = 'checklist_comment' and n.read_at is null and n.data ->> 'task_id' = t.id::text;
+  return query
+  select c.id, a.name, c.body, c.created_at, c.author_id is not distinct from v_me,
+    v_hr or c.author_id is not distinct from v_me, a.id
+  from public.checklist_task_comments c
+  left join lateral (select e.id, e.first_name || ' ' || e.last_name as name from public.employees e
+    where e.tenant_id = c.tenant_id and e.user_id = c.author_id limit 1) a on true
+  where c.task_id = t.id order by c.created_at, c.id;
+end
+$$;
+create function public.checklist_comments_of(p_task_id uuid)
+returns table (id uuid, author_name text, body text, created_at timestamptz, mine boolean, removable boolean, author_employee_id uuid)
+language sql security invoker set search_path = ''
+as $$ select * from private.checklist_comments_of(p_task_id) $$;
 
 create or replace function private.run_checklist_reminders()
 returns integer language plpgsql security definer set search_path = '' as $$
@@ -394,7 +428,7 @@ begin
     from public.checklist_tasks t join public.employees a on a.id = t.assignee_id
     where t.run_id = r.id and not private.checklist_task_done(t, r.employee_id)) w on true
   where r.tenant_id = p_tenant_id and (r.status = 'open' or r.closed_at > now() - interval '60 days')
-  order by r.status, r.anchor_on desc
+  order by r.status desc, r.anchor_on desc  -- open first: the limit must not cut them
   limit 200;
 end
 $$;
@@ -416,7 +450,7 @@ returns table (id uuid, employee_id uuid, full_name text, kind text, anchor_on d
 language sql stable security invoker set search_path = ''
 as $$ select * from private.list_checklist_runs(p_tenant_id) $$;
 create function public.checklist_owner_options(p_tenant_id uuid)
-returns table (who text, owner_id uuid, name text, people jsonb)
+returns table (who text, owner_id uuid, name text, people jsonb, unit text)
 language sql stable security invoker set search_path = ''
 as $$ select * from private.checklist_owner_options(p_tenant_id) $$;
 
@@ -431,10 +465,11 @@ revoke all on function
   private.checklist_unowned(public.checklist_tasks), private.checklist_owner_options(uuid),
   private.my_checklist_tasks(uuid), private.checklist_tasks_of(uuid), private.list_checklist_runs(uuid),
   public.checklist_owner_options(uuid), public.my_checklist_tasks(uuid), public.checklist_tasks_of(uuid),
-  public.list_checklist_runs(uuid)
+  public.list_checklist_runs(uuid), private.checklist_comments_of(uuid), public.checklist_comments_of(uuid)
   from public, anon, authenticated;
 grant execute on function
   private.checklist_owner_options(uuid), private.my_checklist_tasks(uuid), private.checklist_tasks_of(uuid),
   private.list_checklist_runs(uuid), public.checklist_owner_options(uuid), public.my_checklist_tasks(uuid),
-  public.checklist_tasks_of(uuid), public.list_checklist_runs(uuid)
+  public.checklist_tasks_of(uuid), public.list_checklist_runs(uuid), private.checklist_comments_of(uuid),
+  public.checklist_comments_of(uuid)
   to authenticated;

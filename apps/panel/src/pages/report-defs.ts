@@ -23,6 +23,8 @@ export interface ReportColumn {
   subject?: boolean;
   /** Person columns: where the row carries the person's card id. */
   idKey?: string;
+  /** Person columns that may hold something else (a unit, a position): plain text when no card matches. */
+  orText?: boolean;
   /** Shown where the row has no value. */
   blank?: string;
   /** Hidden until picked under "Sütunlar". */
@@ -703,7 +705,7 @@ export const REPORTS: ReportDef[] = [
           employee: t("Kişi"),
         },
       }),
-      text("owner_name", t("Sorumlu")),
+      person("owner_name", t("Sorumlu"), { orText: true }),
       pick("state", t("Durum"), {
         options: {
           open: t("Açık"),
