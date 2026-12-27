@@ -7,7 +7,7 @@ const esc = (s: string) =>
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!,
   );
 
-/** Opens a plain print window (no app code in it) and prints; every value goes through esc. */
+/** QR labels are stickers, not documents. Opens a plain print window (no app code in it) and prints; every value goes through esc. */
 function printHtml(title: string, css: string, body: string) {
   const w = window.open("", "_blank");
   if (!w) return false;
@@ -16,10 +16,7 @@ function printHtml(title: string, css: string, body: string) {
   );
   w.document.close();
   w.focus();
-  // A picture that is still loading would print as an empty box.
-  const img = w.document.querySelector("img");
-  if (img && !img.complete) img.onload = img.onerror = () => w.print();
-  else w.print();
+  w.print();
   return true;
 }
 
@@ -67,113 +64,4 @@ export async function printLabels(
     labelCss(size),
     `<div class="g">${cells.join("")}</div>`,
   );
-}
-
-export interface Handover {
-  firm: string;
-  /** Signed URL of the firm logo. */
-  logo?: string;
-  person: string;
-  tag: string;
-  name: string;
-  serial_no: string | null;
-  assigned_at: string;
-  confirmed_at: string | null;
-  note: string | null;
-}
-/** The handover record is a legal document kept with the person, so it is always Turkish. */
-export const RECORD_LOCALE = "tr-TR";
-const dt = (iso: string) => new Date(iso).toLocaleDateString(RECORD_LOCALE);
-
-const handoverRows = (h: Handover): [string, string][] => [
-  ["Teslim alan", h.person], // i18n-stored
-  ["Zimmet no", h.tag], // i18n-stored
-  ["Eşya", h.name], // i18n-stored
-  ["Seri no", h.serial_no ?? "—"], // i18n-stored
-  ["Teslim tarihi", dt(h.assigned_at)], // i18n-stored
-  ["Not", h.note ?? "—"], // i18n-stored
-];
-
-/** Handover record for one assignment: prints (or saves as PDF from the print dialog). */
-export function printHandover(h: Handover) {
-  const rows = [
-    ...handoverRows(h),
-    ["Uygulamada teslim onayı", h.confirmed_at ? dt(h.confirmed_at) : "Henüz onaylanmadı"], // i18n-stored
-  ].map(([k, v]) => `<tr><th>${k}</th><td>${esc(v!)}</td></tr>`);
-  return printHtml(
-    "Zimmet teslim tutanağı", // i18n-stored
-    "h1{font-size:20px}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #999;padding:8px;text-align:left}th{width:30%;background:#f3f1ff}.s{display:flex;gap:48px;margin-top:64px}.s div{flex:1;border-top:1px solid #333;padding-top:6px}",
-    `${h.logo ? `<img alt="" src="${esc(h.logo)}" style="max-height:56px;max-width:220px">` : ""}<h1>Zimmet teslim tutanağı</h1><p>${esc(h.firm)}</p><table>${rows.join("")}</table><p>Yukarıda belirtilen eşyayı sağlam ve eksiksiz teslim aldım.</p><div class="s"><div>Teslim alan</div><div>Teslim eden</div></div>`, // i18n-stored
-  );
-}
-
-/** Words of `text` in lines no wider than `max`; a longer single word is cut. */
-export function wrapText(text: string, max: number, width: (s: string) => number): string[] {
-  const lines = [""];
-  for (const word of text.split(/\s+/)) {
-    const line = `${lines.at(-1)} ${word}`.trim();
-    if (width(line) <= max) {
-      lines[lines.length - 1] = line;
-      continue;
-    }
-    if (lines.at(-1)) lines.push("");
-    for (const ch of word) {
-      if (width(lines.at(-1) + ch) > max) lines.push("");
-      lines[lines.length - 1] += ch;
-    }
-  }
-  return lines;
-}
-
-/** The record of a handover the person confirmed in Motivera, as an A4 PNG for the person's documents. */
-export function handoverImage(h: Handover & { confirmed_at: string }): Promise<Blob | null> {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1240;
-  canvas.height = 1754;
-  const c = canvas.getContext("2d")!;
-  const left = 100;
-  const split = 420;
-  const right = 1140;
-  c.fillStyle = "#fff";
-  c.fillRect(0, 0, canvas.width, canvas.height);
-  c.fillStyle = "#000";
-  c.textBaseline = "top";
-  const font = (px: number, bold = false) =>
-    (c.font = `${bold ? "bold " : ""}${px}px system-ui, sans-serif`);
-  let y = 100;
-  const write = (text: string, x: number, max: number, lineHeight: number) => {
-    for (const line of wrapText(text, max, (s) => c.measureText(s).width)) {
-      c.fillText(line, x, y);
-      y += lineHeight;
-    }
-  };
-  font(42, true);
-  write("Zimmet teslim tutanağı", left, right - left, 60); // i18n-stored
-  font(28);
-  write(h.firm, left, right - left, 40);
-  y += 30;
-  for (const [k, v] of handoverRows(h)) {
-    const top = y;
-    y += 16;
-    font(26, true);
-    c.fillText(k, left + 16, y);
-    font(26);
-    write(v, split + 16, right - split - 32, 36);
-    y += 12;
-    c.strokeRect(left, top, split - left, y - top);
-    c.strokeRect(split, top, right - split, y - top);
-  }
-  y += 40;
-  const at = new Date(h.confirmed_at).toLocaleString(RECORD_LOCALE, {
-    dateStyle: "long",
-    timeStyle: "short",
-    timeZone: "Europe/Istanbul",
-  });
-  write(
-    `${h.person}, bu eşyayı teslim aldığını ${at} tarihinde Motivera'da kendi hesabıyla onayladı.`, // i18n-stored
-    left,
-    right - left,
-    38,
-  );
-  return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 }

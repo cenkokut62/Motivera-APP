@@ -448,6 +448,7 @@ Onaylanan maaş avansı `advances` tablosuna düşer; çalışan yalnızca kendi
 - `rpc('confirm_asset', {p_assignment_id})`: dijital teslim onayı; yalnızca zimmetin sahibi çağırabilir (`42501` değilse), iade edilmiş zimmette `22023`. Onay, ilgili `asset_assigned` bildirimini de okundu yapar.
 - Bildirim `kind: 'asset_assigned'`, `data: {title: <kalem adı>, assignment_id}`; push başlığı "Size zimmet verildi", gövde kalem adı. Dokunulunca Zimmet ekranını açın. Bildirimler ekranı metni: "Size zimmet verildi: {title}".
 - Yönetici işlemleri (kalem ekleme, zimmet verme, iade) yalnızca web panelindedir.
+- Zimmet ekranı yenilemesi (2026-12-27): mobil çağrılar (`my_assets`, `confirm_asset`) değişmedi. Panelden birden çok eşya tek seferde verildiğinde kişiye eşya başına bir `asset_assigned` bildirimi gelir. `employee_assets` yanıtının sonuna `return_condition` (`ok` / `damaged` / `missing` ya da boş) eklendi; geriye uyumlu.
 
 ## Yönetmelikler (2026-12-25)
 
@@ -869,3 +870,4 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 - **2026-12-26** — Mobil doğrulama sayfası isteğe bağlı `?dil=` alır (yukarıda, "Güvenlik doğrulaması"). Geriye uyumlu.
 - **2026-12-26** — `GET /v1/messages/:lang` listesine güvenlik doğrulaması ve SMS reddi mesajları eklendi. Geriye uyumlu.
 - **2026-12-26** — Personel listesi: `rpc('unnotified_account_ids')` eklendi; `POST /v1/tenants/{slug}/account-notices` isteğe bağlı `{ ids }` alır. Yalnızca web paneli kullanır; mobil etkilenmez. Geriye uyumlu.
+- **2026-12-27** — Zimmet: `employee_assets` yanıtına `return_condition` eklendi (yukarıda, "Zimmet"); `my_assets` ve `confirm_asset` değişmedi. `overview` yanıtındaki `firm.assets_with_leavers` artık işten ayrılacak (`leaving`) kişileri de sayar. Geriye uyumlu.

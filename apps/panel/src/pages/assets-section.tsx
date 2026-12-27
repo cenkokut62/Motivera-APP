@@ -13,6 +13,7 @@ interface Assignment {
   confirmed_at: string | null;
   returned_at: string | null;
   return_note: string | null;
+  return_condition: string | null;
 }
 const dateFmt = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "medium" });
 const fmt = (iso: string) => dateFmt.format(new Date(iso));
@@ -53,6 +54,8 @@ export function AssetsSection({ employeeId }: { employeeId: string }) {
                 {r.returned_at
                   ? ` · ${t("{date} tarihinde iade edildi", { date: fmt(r.returned_at) })}`
                   : ""}
+                {r.return_condition === "damaged" ? ` · ${t("Hasarlı")}` : ""}
+                {r.return_condition === "missing" ? ` · ${t("Eksik parça")}` : ""}
                 {r.return_note ? ` (${r.return_note})` : ""}
               </>
             }

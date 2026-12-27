@@ -675,7 +675,16 @@ test("the start page's numbers open the list they count", async ({ page }) => {
       ],
       my_documents: [],
       list_assets: [
-        { id: "a1", tag: "PC-1", name: "Ayrılandaki bilgisayar", status: "assigned" },
+        {
+          id: "a1",
+          tag: "PC-1",
+          name: "Ayrılandaki bilgisayar",
+          status: "assigned",
+          holder_id: "00000000-0000-4000-a000-0000000000e1",
+          holder_name: "Burak Yıldız",
+          holder_status: "left",
+          assigned_at: "2026-11-01T09:00:00Z",
+        },
         { id: "a2", tag: "PC-2", name: "Depodaki bilgisayar", status: "in_stock" },
       ],
       my_assets: [],
@@ -2758,4 +2767,59 @@ test("processes: tasks by due date, follow-up, and an owner taken from the organ
   expect(calls["save_checklist_template"]![0]).toMatchObject({
     p_items: [{ who: "unit", owner_id: unit }],
   });
+});
+
+test("items are paged, and a damaged return needs a note", async ({ page }) => {
+  const item = (n: number) => ({
+    id: `a${n}`,
+    tag: `ZMT-${String(n).padStart(3, "0")}`,
+    name: `Dizüstü ${n}`,
+    category: "Bilgisayar",
+    serial_no: null,
+    status: "in_stock",
+    holder_id: null,
+    assignment_id: null,
+    warranty_until: null,
+  });
+  const held = {
+    ...item(1),
+    status: "assigned",
+    holder_id: "00000000-0000-4000-a000-0000000000e1",
+    holder_name: "Burak Yıldız",
+    holder_status: "active",
+    assignment_id: "s1",
+    assigned_at: "2026-11-01T09:00:00Z",
+    confirmed_at: "2026-11-02T09:00:00Z",
+  };
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_permissions: ["panel.access", "assets.manage"],
+      my_features: ["assets"],
+      list_assets: [held, ...Array.from({ length: 12 }, (_, i) => item(i + 2))],
+      my_assets: [],
+      return_assets: 1,
+      employee_assets: [{ ...held, note: null }],
+    },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/zimmet");
+
+  await expect(page.getByText("Dizüstü 10", { exact: true })).toBeVisible();
+  await expect(page.getByText("Dizüstü 11", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Sonraki" }).click();
+  await expect(page.getByText("Dizüstü 11", { exact: true })).toBeVisible();
+
+  await page.getByRole("tab", { name: "Kişiler" }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Tutanak" }).click();
+  expect((await download).suggestedFilename()).toBe("Zimmet tutanağı Burak Yıldız.pdf");
+  await page.getByRole("button", { name: "İade al" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("radio", { name: "Hasarlı" }).click();
+  await expect(dialog.getByRole("button", { name: "İade al" })).toBeDisabled();
+  await dialog.getByLabel("Dizüstü 1: ne olduğunu yazın").fill("Ekran çatlak");
+  await dialog.getByRole("button", { name: "İade al" }).click();
+  await expect
+    .poll(() => calls.return_assets?.[0])
+    .toEqual({ p_items: [{ id: "s1", condition: "damaged", note: "Ekran çatlak" }] });
 });
