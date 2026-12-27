@@ -548,7 +548,6 @@ export function ChatThread({
       : t("{count} kişi okudu", { count: readers.length });
   }
 
-  const self = chat.members.find((x) => x.user_id === panel.userId);
   const view = (
     <section
       aria-label={root ? t("Yanıt dizisi") : name}
@@ -719,9 +718,9 @@ export function ChatThread({
                     m={m}
                     mine={mine}
                     starts={starts}
+                    showAuthor={root ? true : !chat.direct}
                     onPerson={setPerson}
                     member={chat.members.some((x) => x.user_id === m.author_id)}
-                    me={chat.members.find((x) => x.user_id === panel.userId)?.name}
                     onView={(path) =>
                       setViewer({
                         files: (messages ?? []).flatMap((x) => x.files ?? []).filter(viewable),
@@ -814,22 +813,9 @@ export function ChatThread({
               </div>
             );
           })}
-          {pending.map((p, i) => (
-            <div key={p.id} className="relative mt-1 flex flex-col items-start pl-11">
-              {i === 0 && (messages?.at(-1)?.author_id !== me || !!messages?.at(-1)?.event) && (
-                <>
-                  <span className="absolute top-2 left-0">
-                    <Avatar
-                      name={self?.name ?? UNKNOWN_PERSON}
-                      id={me}
-                      size={32}
-                      src={avatar(self?.avatar_path)}
-                    />
-                  </span>
-                  <span className="mt-2 text-sm font-semibold">{self?.name ?? UNKNOWN_PERSON}</span>
-                </>
-              )}
-              <div className="max-w-[75ch] text-sm opacity-70">
+          {pending.map((p) => (
+            <div key={p.id} className="mt-1 flex flex-col items-end">
+              <div className="max-w-[min(36rem,85%)] rounded-card bg-accent-soft px-3.5 py-2 text-sm text-on-accent-soft opacity-70">
                 {p.body && <p className="break-words whitespace-pre-wrap">{p.body}</p>}
                 {p.files.map((f) => (
                   <p key={f.path} className="truncate">
@@ -1074,6 +1060,7 @@ function MessageRow({
   m,
   mine,
   starts,
+  showAuthor,
   avatar,
   fileUrl,
   highlighted,
@@ -1107,12 +1094,9 @@ function MessageRow({
   onOpenCard,
   onPerson,
   onView,
-  me,
   member,
 }: {
   member: boolean;
-  /** My own name, to mark where I am mentioned. */
-  me?: string | null;
   onPerson: (userId: string) => void;
   onView: (path: string) => void;
   card?: Card;
@@ -1143,6 +1127,7 @@ function MessageRow({
   mine: boolean;
   /** First of a block: carries the name, the photo and more space above. */
   starts: boolean;
+  showAuthor: boolean;
   avatar?: string;
   fileUrl: (path: string) => string | undefined;
   highlighted: boolean;
@@ -1156,43 +1141,47 @@ function MessageRow({
   detail?: string | null;
 }) {
   const author = m.author_name ?? UNKNOWN_PERSON;
-  const toMe =
-    !mine && !m.deleted && !!me && !!m.body && mentionParts(m.body, [me]).some((p) => p.mention);
   return (
     <div
       id={`mesaj-${m.id}`}
       className={cn(
-        "group -mx-3 flex items-start gap-3 px-3 py-0.5 hover:bg-surface-muted/60 sm:-mx-5 sm:px-5",
-        starts && "mt-3",
-        toMe && "bg-accent-soft/40",
+        "group flex items-end gap-2",
+        mine ? "flex-row-reverse" : "flex-row",
+        starts ? "mt-3" : "mt-1",
       )}
     >
-      <span className="w-8 shrink-0">
-        {starts && (
-          <button
-            type="button"
-            aria-label={t("{name}: kişi kartı", { name: author })}
-            // Someone who left the conversation has no card here.
-            disabled={!member}
-            onClick={() => m.author_id && onPerson(m.author_id)}
-            className="block rounded-full"
-          >
-            <Avatar name={author} id={m.author_id ?? m.id} size={32} src={avatar} />
-          </button>
+      {showAuthor && !mine && (
+        <span className="w-8 shrink-0 self-start">
+          {starts && (
+            <button
+              type="button"
+              aria-label={t("{name}: kişi kartı", { name: author })}
+              // Someone who left the conversation has no card here.
+              disabled={!member}
+              onClick={() => m.author_id && onPerson(m.author_id)}
+              className="block rounded-full"
+            >
+              <Avatar name={author} id={m.author_id ?? m.id} size={32} src={avatar} />
+            </button>
+          )}
+        </span>
+      )}
+      <div
+        className={cn(
+          "flex max-w-[min(36rem,82%)] min-w-0 flex-col gap-1",
+          mine ? "items-end" : "items-start",
         )}
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-        {starts && (
-          <span className="max-w-full truncate text-sm font-semibold">
+      >
+        {showAuthor && !mine && starts && (
+          <span className="max-w-full truncate text-xs font-medium text-foreground-muted">
             {author}
-            {detail && (
-              <span className="text-xs font-normal text-foreground-muted"> - {detail}</span>
-            )}
+            {detail && <span className="font-normal"> - {detail}</span>}
           </span>
         )}
         <div
           className={cn(
-            "flex max-w-[75ch] min-w-0 flex-col items-start gap-1.5 rounded-control text-sm transition-shadow duration-(--duration-panel)",
+            "flex max-w-full min-w-0 flex-col gap-1.5 rounded-card px-3.5 py-2 text-sm transition-shadow duration-(--duration-panel)",
+            mine ? "bg-accent-soft text-on-accent-soft" : "bg-surface-muted text-foreground",
             highlighted && "ring-2 ring-primary",
           )}
         >
@@ -1337,12 +1326,12 @@ function MessageRow({
                 x: mine ? t("Mesajınız") : author,
                 x2: clock(m.created_at),
               })}
-              className="self-start opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-60"
+              className="self-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-60"
             >
               <EllipsisVertical />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align={mine ? "end" : "start"}>
             <div className="flex">
               {Object.entries(REACTIONS).map(([key, { label, icon: Icon }]) => (
                 <DropdownMenuItem
@@ -1445,7 +1434,7 @@ function FileItem({
     return (
       <button type="button" aria-label={file.name} onClick={() => onView(file.path)}>
         {/* Fixed box: the list does not move while the picture loads. */}
-        <span className="grid h-48 w-64 max-w-full place-items-center overflow-hidden rounded-control bg-surface-muted">
+        <span className="grid h-48 w-64 max-w-full place-items-center overflow-hidden rounded-control bg-background/60">
           {url && <img src={url} alt={file.name} className="size-full object-contain" />}
         </span>
       </button>
@@ -1454,12 +1443,12 @@ function FileItem({
     <button
       type="button"
       onClick={() => (viewable(file) ? onView(file.path) : void downloadFile(file))}
-      className="flex max-w-full min-w-0 items-center gap-2.5 rounded-control border border-border px-3 py-2 text-left hover:bg-surface-muted"
+      className="flex max-w-full min-w-0 items-center gap-2.5 rounded-control bg-background/60 px-3 py-2 text-left hover:bg-background"
     >
       <FileText aria-hidden className="size-5 shrink-0" />
       <span className="flex min-w-0 flex-col">
         <span className="truncate font-medium">{file.name}</span>
-        <span className="text-xs text-foreground-muted">
+        <span className="text-xs opacity-75">
           {fileSize(file.size)} · {viewable(file) ? t("aç") : t("indir")}
         </span>
       </span>

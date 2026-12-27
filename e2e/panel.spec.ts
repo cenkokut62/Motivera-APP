@@ -2547,6 +2547,9 @@ test("chat opens a PDF in place and writes to a member without offering the pers
   await page.goto(`/ornek-tekstil/sohbet/${CHAT_GROUP.id}`);
   const chat = page.getByRole("region", { name: "Ocak bordrosu" });
   await expect(chat.getByText("Ben de bakıyorum.")).toBeVisible();
+  // Mine on the right, theirs on the left.
+  const left = async (text: string) => (await chat.getByText(text).boundingBox())!.x;
+  expect(await left("Ben de bakıyorum.")).toBeGreaterThan((await left("Plan ektedir.")) + 100);
   await page.screenshot({ path: "test-results/chat-rows-talk.png" });
   await chat.getByRole("button", { name: /fuar-plani.pdf/ }).click();
   await expect(page.getByRole("dialog").getByRole("heading", { name: pdf.name })).toBeVisible();
