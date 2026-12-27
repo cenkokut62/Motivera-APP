@@ -144,11 +144,24 @@ Kurallar:
 4. Kaynak erişilemez, biçimi değişmiş ya da belirlenen süredir kontrol edilememişse alarm verilir (sessizlik "değişiklik yok" sayılmaz).
 5. Kaynak dosya ve özeti (hash) saklanır; yayım ve yürürlük tarihi ayrı tutulur; geriye dönük değişiklik düzeltme bordrosuyla işlenir.
 
-**Karar bekliyor:** yeni değerin yürürlüğe alınması. Öneri: tespit, taslak parametre ve etkilenen firmaların listesi otomatik; yayın için tek insan onayı; sonrası otomatik. Onaysız tam otomatik yayın, yanlış okunan bir belgeyi bütün firmaların bordrosuna uygular.
+**Karar (2026-12-28):** tespit, taslak parametre ve etkilenen firmaların listesi otomatik; yeni değer **tek insan onayıyla** yayınlanır; sonrası otomatik. Onaysız yayın yapılmaz.
 
-### Beyanname gönderimi (Faz 6 için seçenek)
+### Beyanname gönderimi: GİB e-Beyan entegrasyonu (Faz 6)
 
-GİB'in e-Beyan REST API'si MUHSGK'yı kapsıyor; test ve canlı ortamı var. Entegrasyon başvurusu Dijital Vergi Dairesi'nden yapılır, istekte mükellef ve entegratör VKN'si gönderilir [resmi]. Motivera'nın başvurabileceği **doğrulanmadı**; şartlar başvuru kılavuzundan okunacak. O zamana kadar plan dosya üretmektir.
+GİB e-Beyan REST API'si MUHSGK'yı kapsar: beyanname verisi gönderilir, tahakkuklar SGK'ya iletilir, onay (süre dışıysa özel onay) ve PDF alınır. Kaynak: e-Beyan Entegrasyon Kılavuzu (2025) ve entegratör portalı [resmi].
+
+Başvuru: Dijital Vergi Dairesi, "e-Beyan Entegrasyon Başvurusu", SMS onaylı. Cera Bilgi ve İletişim Hizmetleri Ltd. Şti. tüzel kişi olduğu için başvurabilir; onay GİB'in takdirindedir.
+
+| Şart (kılavuz) | Bizim durum |
+| --- | --- |
+| Başvuranın e-beyanname gönderme yetkisi; yetkisi olmayan aracı için önce entegrasyonla gönderebilecek altyapı ve GİB'in uygun görmesi | Cera'nın yetkisi olup olmadığı bilinmiyor; altyapı henüz yok |
+| Başka GİB uygulamasında kullanılmayan gerçek (statik) IP; asıl, yedek ve test adresleri farklı | Paylaşımlı Hostinger uygulamasının çıkış IP'si bize ait değil (doğrulanacak); büyük olasılıkla sabit IP'li sunucu gerekir (ücretli, onay ister) |
+| Yetkili kişi ve teknik sorumlu; cep telefonları farklı | belirlenecek |
+| Ortam: test, gerçek ya da ikisi; her ortam için ayrı API anahtarı | anahtar gizli tutulur, depoya ve sohbete girmez |
+
+Doğrulanmayanlar: MUHSGK'nın canlı (prod) ortamda açık olup olmadığı; entegratörün bir müşteri adına nasıl yetkilendirildiği (meslek mensubu ya da aracılık sözleşmesi); yetkisi olmayan başvurana test ortamının açılıp açılmadığı (kılavuz, uygulamaya yalnızca yetkililerin girebildiğini de yazar). Sorular: ebeyanentegrasyon@gelirler.gov.tr.
+
+Başvuru onaylanana kadar plan dosya üretmektir. Entegrasyona geçilirse personel verisi GİB'e Motivera sunucusundan gider: KVKK metinleri ve karar dokümanı saklama bölümü o işle güncellenir.
 
 ## 7. Açık sorular
 
@@ -187,6 +200,7 @@ Saklama süresi dolan çalışanın kartı anonimleştirilirken (`20261227100000
 - https://www.mevzuat.gov.tr/MevzuatMetin/1.5.3308.pdf
 - https://www.mevzuat.gov.tr/File/GeneratePdf?mevzuatNo=13973&mevzuatTur=KurumVeKurulusYonetmeligi&mevzuatTertip=5
 - https://ebeyan.gib.gov.tr/entegrator/docs/giris
+- https://ebeyan.gib.gov.tr/entegrator/files/e-Beyan%20Entegrasyon%20K%C4%B1lavuzu.pdf
 - https://ebeyan.gib.gov.tr/entegrator/docs/muhsgk/intro
 - https://www.resmigazete.gov.tr/eskiler/2026/12/20261225.htm
 - https://www.cnbce.com/haberler/2027-asgari-ucret-karari-resmi-gazetede-h44806
