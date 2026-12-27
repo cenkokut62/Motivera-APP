@@ -46,6 +46,7 @@ import {
 } from "react";
 import { Link } from "react-router";
 import { type Conversation, conversationName, useChat, useSignedUrls } from "../lib/chat";
+import { holdWatching } from "../lib/chat-sound";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { ChatInfo } from "./chat-dialogs";
@@ -235,6 +236,7 @@ export function ChatThread({
   useEffect(() => void refresh(), [refresh]);
 
   useEffect(() => dismiss(chat.id), [chat.id, dismiss]);
+  useEffect(() => holdWatching(chat.id), [chat.id]);
 
   useEffect(
     () =>
@@ -956,13 +958,16 @@ function Composer({
   );
   const people = chat.members.flatMap((m) =>
     m.user_id !== panel.userId && m.name && m.active
-      ? [{ id: m.user_id, name: m.name, src: avatar(m.avatar_path) }]
+      ? [{ id: m.user_id, name: m.name, detail: m.detail, src: avatar(m.avatar_path) }]
       : [],
   );
   const at = dismissed ? null : mentionAt(text, caret);
   const offers = at
     ? mentionMatches(
-        [...people, ...(chat.direct ? [] : [{ id: ALL, name: EVERYONE, src: undefined }])],
+        [
+          ...people,
+          ...(chat.direct ? [] : [{ id: ALL, name: EVERYONE, detail: null, src: undefined }]),
+        ],
         at.query,
       )
     : [];

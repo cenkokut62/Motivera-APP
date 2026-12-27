@@ -101,11 +101,39 @@ export function unlockSound() {
   return () => events.forEach((e) => document.removeEventListener(e, unlock));
 }
 
-/** One tab rings, however many are open. */
-export function ring(messageId: string) {
+const openLock = (conversationId: string) => `chat-open:${conversationId}`;
+
+/** Tells the other tabs while this one shows the conversation and has the focus. */
+export function holdWatching(conversationId: string) {
+  if (!navigator.locks) return () => {};
+  let release: (() => void) | undefined;
+  const leave = () => {
+    release?.();
+    release = undefined;
+  };
+  const watch = () => {
+    if (release || !document.hasFocus()) return;
+    const held = new Promise<void>((done) => (release = done));
+    void navigator.locks.request(openLock(conversationId), { mode: "shared" }, () => held);
+  };
+  window.addEventListener("focus", watch);
+  window.addEventListener("blur", leave);
+  watch();
+  return () => {
+    window.removeEventListener("focus", watch);
+    window.removeEventListener("blur", leave);
+    leave();
+  };
+}
+
+/** One tab rings, however many are open, and none while another tab is reading the conversation. */
+export async function ring(messageId: string, conversationId: string) {
   const prefs = soundPrefs();
-  if (!prefs.on) return;
+  // A tab nobody has clicked cannot play: it must leave the turn to one that can.
+  if (!prefs.on || audio?.state !== "running") return;
   if (!navigator.locks) return play(prefs.sound, prefs.volume);
+  const { held } = await navigator.locks.query();
+  if (held?.some((l) => l.name === openLock(conversationId))) return;
   void navigator.locks.request(`chat-sound:${messageId}`, { ifAvailable: true }, async (lock) => {
     if (!lock) return;
     play(prefs.sound, prefs.volume);

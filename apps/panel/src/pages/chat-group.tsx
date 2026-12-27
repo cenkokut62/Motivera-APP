@@ -246,9 +246,9 @@ export function GroupManage({ chat, onLeft }: { chat: Conversation; onLeft: () =
                       {name}
                       {m.user_id === panel.userId && ` ${t("(siz)")}`}
                     </span>
-                    {!m.active && (
-                      <span className="text-xs text-foreground-muted">
-                        {t("Panel erişimi yok")}
+                    {(!m.active || m.detail) && (
+                      <span className="truncate text-xs text-foreground-muted">
+                        {m.active ? m.detail : t("Panel erişimi yok")}
                       </span>
                     )}
                   </span>

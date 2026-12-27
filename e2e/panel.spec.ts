@@ -1542,6 +1542,7 @@ const chatMember = (user_id: string, name: string, manager: boolean) => ({
   name,
   avatar_path: null,
   manager,
+  detail: "Muhasebe Uzmanı",
   active: true,
   last_read_at: "2026-12-27T09:00:00Z",
 });
@@ -1593,7 +1594,6 @@ test("chat mentions by id and manages a group", async ({ page }) => {
   await expect
     .poll(() => calls["chat_set_rules"])
     .toEqual([{ p_conversation_id: CHAT_GROUP.id, p_send_admins: true }]);
-  await page.screenshot({ path: "test-results/chat-group.png" });
   await page.keyboard.press("Escape");
 
   await page.getByRole("button", { name: "Bildirim sesi" }).click();

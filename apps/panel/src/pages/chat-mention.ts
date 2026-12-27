@@ -6,6 +6,8 @@ export interface Mentionable {
 }
 export const ALL = "all";
 
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const lower = (s: string) => s.toLocaleLowerCase("tr");
 
 /** The "@…" being typed just before the caret, with where its "@" stands. */
@@ -31,7 +33,8 @@ export function mentionIds(
   all?: string,
 ): string[] {
   const text = lower(body);
-  const has = (name: string) => text.includes(`@${lower(name)}`);
+  // No letter may follow: "@tous" is not in "@Toussaint", nor "Ali Demir" in "@Ali Demirci".
+  const has = (name: string) => new RegExp(`@${escape(lower(name))}(?!\\p{L})`, "u").test(text);
   if (all && has(all)) return people.map((p) => p.id);
   return people
     .filter((p) => {
@@ -45,11 +48,9 @@ export function mentionIds(
 /** The text cut into plain and mentioned parts, longest name first. */
 export function mentionParts(text: string, names: string[]): { text: string; mention: boolean }[] {
   if (names.length === 0) return [{ text, mention: false }];
-  const escaped = [...names]
-    .sort((a, b) => b.length - a.length)
-    .map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const escaped = [...names].sort((a, b) => b.length - a.length).map(escape);
   return text
-    .split(new RegExp(`(@(?:${escaped.join("|")}))`, "giu"))
+    .split(new RegExp(`(@(?:${escaped.join("|")})(?!\\p{L}))`, "giu"))
     .map((part, i) => ({ text: part, mention: i % 2 === 1 }))
     .filter((p) => p.text);
 }

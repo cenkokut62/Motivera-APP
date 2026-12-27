@@ -123,7 +123,8 @@ begin
   else
     perform private.chat_note(c.id, 'removed', p_user_id);
   end if;
-  if not exists (select 1 from private.chat_members m where m.conversation_id = c.id and m.is_manager) then
+  if not exists (select 1 from private.chat_members m where m.conversation_id = c.id and m.is_manager
+      and m.user_id in (select private.chat_users(c.tenant_id))) then
     select m.user_id into v_heir from private.chat_members m
     where m.conversation_id = c.id and m.user_id in (select private.chat_users(c.tenant_id))
     order by m.joined_at, m.user_id limit 1;
@@ -154,7 +155,8 @@ begin
     raise exception 'Panel erişimi olan kişiler seçin' using errcode = '22023';
   end if;
   if not p_admin and not exists (select 1 from private.chat_members m
-      where m.conversation_id = c.id and m.is_manager and m.user_id <> p_user_id) then
+      where m.conversation_id = c.id and m.is_manager and m.user_id <> p_user_id
+        and m.user_id in (select private.chat_users(c.tenant_id))) then
     raise exception 'Grupta en az bir yönetici kalmalı' using errcode = '22023';
   end if;
   update private.chat_members set is_manager = p_admin where conversation_id = c.id and user_id = p_user_id;
@@ -284,10 +286,13 @@ begin
         and x.author_id is distinct from v_me and x.event is null and x.deleted_at is null limit 100) n),
     me.muted, private.chat_manageable(c.id, v_me),
     (select jsonb_agg(jsonb_build_object('user_id', m.user_id, 'name', e.first_name || ' ' || e.last_name,
-        'avatar_path', e.avatar_path, 'manager', m.is_manager, 'active', m.user_id = any (v_users),
+        'avatar_path', e.avatar_path, 'detail', concat_ws(' · ', coalesce(e.title, p.name), d.name),
+        'manager', m.is_manager, 'active', m.user_id = any (v_users),
         'last_read_at', m.last_read_at) order by e.first_name, e.last_name, m.user_id)
       from private.chat_members m
       left join public.employees e on e.tenant_id = m.tenant_id and e.user_id = m.user_id
+      left join public.positions p on p.id = e.position_id
+      left join public.departments d on d.id = p.department_id
       where m.conversation_id = c.id),
     c.about, c.photo_path, c.send_admins_only, c.info_admins_only, c.add_admins_only
   from private.chat_members me
@@ -393,6 +398,9 @@ drop trigger chat_tell_mentions on private.chat_messages;
 create trigger chat_tell_mentions after insert on private.chat_messages
   for each row when (new.event is null and (cardinality(new.mentions) > 0 or new.mentions is null and new.body like '%@%'))
   execute function private.chat_tell_mentions();
+
+-- A deleted message keeps no content, the mentioned ids included.
+select pg_temp.patch('private.chat_delete(uuid)', 'set body = null,', 'set body = null, mentions = null,');
 
 ------------------------------------------------------------------------------
 -- Group photos in "chat-files"

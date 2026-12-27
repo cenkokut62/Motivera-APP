@@ -20,6 +20,8 @@ export interface ChatMember {
   user_id: string;
   name: string | null;
   avatar_path: string | null;
+  /** Title and department. */
+  detail: string | null;
   manager: boolean;
   /** Still has panel access. */
   active: boolean;
@@ -163,7 +165,7 @@ export function ChatProvider({ panel, children }: { panel: PanelState; children:
                 document.hasFocus() &&
                 window.location.pathname.endsWith(`/sohbet/${e.conversation}`),
             });
-            if (rings && e.message) ring(e.message);
+            if (rings && e.message) void ring(e.message, e.conversation);
           }
           soon();
         })

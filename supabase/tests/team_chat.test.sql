@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(61);
+select plan(62);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000056a0', 'tc-owner-a@example.invalid'),
@@ -176,6 +176,12 @@ select public.chat_send(pg_temp.c('team'), '56000000-0000-4000-a000-000000000009
 reset role;
 select is((select mentions from private.chat_messages where id = '56000000-0000-4000-a000-000000000009'),
   array['00000000-0000-4000-a000-0000000056a2']::uuid[], 'only members are mentioned');
+set local role authenticated;
+select pg_temp.as_user('a1');
+select public.chat_delete('56000000-0000-4000-a000-000000000009');
+reset role;
+select is((select mentions from private.chat_messages where id = '56000000-0000-4000-a000-000000000009'), null,
+  'a deleted message forgets whom it mentioned');
 
 -- Leaving hands the group on
 set local role authenticated;

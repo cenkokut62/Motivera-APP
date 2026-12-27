@@ -4,6 +4,7 @@ import { AtSign } from "lucide-react";
 import { ALL, type Mentionable } from "./chat-mention";
 
 export interface Offer extends Mentionable {
+  detail: string | null;
   src?: string;
 }
 
@@ -52,9 +53,9 @@ export function MentionList({
           )}
           <span className="flex min-w-0 flex-col">
             <span className="truncate text-sm font-medium">{o.name}</span>
-            {o.id === ALL && (
+            {(o.id === ALL || o.detail) && (
               <span className="truncate text-xs text-foreground-muted">
-                {t("Sohbetteki herkese bildirim gider")}
+                {o.id === ALL ? t("Sohbetteki herkese bildirim gider") : o.detail}
               </span>
             )}
           </span>

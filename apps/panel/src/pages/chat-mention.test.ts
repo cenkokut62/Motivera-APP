@@ -24,6 +24,14 @@ describe("chat mentions", () => {
     expect(mentionIds("@herkes bak", people, new Set(), "herkes")).toHaveLength(4);
     expect(mentionIds("bak", people, new Set(["1"]))).toEqual([]);
   });
+  it("does not take the start of a longer word for a name", () => {
+    expect(mentionIds("@Ali Demirci bak", people, new Set())).toEqual([]);
+    expect(mentionIds("@Toussaint", people, new Set(), "tous")).toEqual([]);
+    expect(mentionIds("@Ece Yıldız'a sor", people, new Set())).toEqual(["1"]);
+    expect(mentionParts("@Ali Demirci", ["Ali Demir"])).toEqual([
+      { text: "@Ali Demirci", mention: false },
+    ]);
+  });
   it("marks mentioned names in a sent text", () => {
     expect(mentionParts("Selam @Ece Yıldız!", ["Ece Yıldız"])).toEqual([
       { text: "Selam ", mention: false },
