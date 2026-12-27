@@ -6788,8 +6788,8 @@ export default {
     "Corregir el saldo de vacaciones, añadir y eliminar ausencias",
   "Organizasyon yapısını düzenle (departman, ekip, lokasyon, pozisyon, maaş bandı, masraf merkezi, bölüm bütçesi)":
     "Editar la estructura organizativa (departamento, equipo, ubicación, puesto, banda salarial, centro de coste, presupuesto del departamento)",
-  "Avansı öde, kes, ertele, kapat ve iptal et; devreden avans ekle":
-    "Pagar, descontar, aplazar, cerrar y anular anticipos; añadir anticipos arrastrados",
+  "Avansı ödendi işaretle; kesintileri onayla, ertele, kapat ve iptal et; devreden avans ekle":
+    "Marcar anticipos como pagados; confirmar descuentos, aplazar, cerrar y anular; añadir anticipos arrastrados",
   "Sohbette grup kur": "Crear grupos de chat",
   "Sohbet etmek istediğiniz kişiyi seçin.": "Elija la persona con la que quiere chatear.",
 } satisfies Catalog;

@@ -6753,8 +6753,8 @@ export default {
     "Correct leave balance, add and delete absences",
   "Organizasyon yapısını düzenle (departman, ekip, lokasyon, pozisyon, maaş bandı, masraf merkezi, bölüm bütçesi)":
     "Edit the organization structure (department, team, location, position, salary band, cost centre, department budget)",
-  "Avansı öde, kes, ertele, kapat ve iptal et; devreden avans ekle":
-    "Pay, deduct, postpone, close and cancel advances; add carried-over advances",
+  "Avansı ödendi işaretle; kesintileri onayla, ertele, kapat ve iptal et; devreden avans ekle":
+    "Mark advances paid; confirm, postpone, close and cancel deductions and advances; add carried-over advances",
   "Sohbette grup kur": "Create chat groups",
   "Sohbet etmek istediğiniz kişiyi seçin.": "Pick the person you want to chat with.",
 } satisfies Catalog;

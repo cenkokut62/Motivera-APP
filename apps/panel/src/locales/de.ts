@@ -6891,8 +6891,8 @@ export default {
     "Urlaubssaldo korrigieren, Abwesenheiten hinzufügen und löschen",
   "Organizasyon yapısını düzenle (departman, ekip, lokasyon, pozisyon, maaş bandı, masraf merkezi, bölüm bütçesi)":
     "Organisationsstruktur bearbeiten (Abteilung, Team, Standort, Position, Gehaltsband, Kostenstelle, Abteilungsbudget)",
-  "Avansı öde, kes, ertele, kapat ve iptal et; devreden avans ekle":
-    "Vorschüsse auszahlen, abziehen, verschieben, abschließen und stornieren; übertragene Vorschüsse erfassen",
+  "Avansı ödendi işaretle; kesintileri onayla, ertele, kapat ve iptal et; devreden avans ekle":
+    "Vorschüsse als ausgezahlt markieren; Abzüge bestätigen, verschieben, abschließen und stornieren; übertragene Vorschüsse erfassen",
   "Sohbette grup kur": "Chatgruppen erstellen",
   "Sohbet etmek istediğiniz kişiyi seçin.":
     "Wählen Sie die Person aus, mit der Sie chatten möchten.",

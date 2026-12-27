@@ -107,7 +107,8 @@ export const PERMISSIONS = {
   "advances.view": { module: "advances", label: "Avans kayıtlarını ve kesintileri görüntüle" },
   "advances.manage": {
     module: "advances",
-    label: "Avansı öde, kes, ertele, kapat ve iptal et; devreden avans ekle",
+    label:
+      "Avansı ödendi işaretle; kesintileri onayla, ertele, kapat ve iptal et; devreden avans ekle",
   },
   "calendars.manage": {
     module: "calendars",

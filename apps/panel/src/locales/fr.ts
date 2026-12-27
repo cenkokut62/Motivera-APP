@@ -6842,8 +6842,8 @@ export default {
     "Corriger le solde de congés, ajouter et supprimer des absences",
   "Organizasyon yapısını düzenle (departman, ekip, lokasyon, pozisyon, maaş bandı, masraf merkezi, bölüm bütçesi)":
     "Modifier la structure de l’organisation (service, équipe, site, poste, grille salariale, centre de coûts, budget du service)",
-  "Avansı öde, kes, ertele, kapat ve iptal et; devreden avans ekle":
-    "Payer, retenir, reporter, clôturer et annuler des avances ; ajouter des avances reportées",
+  "Avansı ödendi işaretle; kesintileri onayla, ertele, kapat ve iptal et; devreden avans ekle":
+    "Marquer les avances comme payées ; confirmer les retenues, reporter, clôturer et annuler ; ajouter des avances reportées",
   "Sohbette grup kur": "Créer des groupes de discussion",
   "Sohbet etmek istediğiniz kişiyi seçin.": "Choisissez la personne avec qui vous voulez discuter.",
 } satisfies Catalog;
