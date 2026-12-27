@@ -1,7 +1,7 @@
-import { Button, Dialog, DialogContent, Field, Input, toast } from "@motivera/ui";
+import { Button, Dialog, DialogContent, Field, Input, Textarea, toast } from "@motivera/ui";
 import { dateLocale, storedLocale, t } from "@motivera/ui/i18n";
 import { serverText } from "@motivera/shared";
-import { CalendarClock, Trash2 } from "@motivera/ui/icons";
+import { CalendarClock, Pencil, Trash2 } from "@motivera/ui/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { usePanel } from "../lib/panel";
@@ -18,10 +18,16 @@ export function morningOf(day: string) {
   return new Date(y!, m! - 1, d!, 9);
 }
 
-export async function scheduleMessage(
-  m: { conversationId: string; id: string; body: string; mentions: string[]; important: boolean },
-  when: Date,
-) {
+export interface Waiting {
+  conversationId: string;
+  body: string;
+  mentions: string[];
+  important: boolean;
+  replyTo?: string | null;
+  files?: { path: string; name: string }[];
+}
+
+export async function scheduleMessage(m: Waiting & { id: string }, when: Date) {
   const { error } = await supabase.rpc("chat_schedule", {
     p_conversation_id: m.conversationId,
     p_id: m.id,
@@ -29,6 +35,8 @@ export async function scheduleMessage(
     p_send_at: when.toISOString(),
     p_mentions: m.mentions,
     p_important: m.important,
+    p_reply_to: m.replyTo ?? null,
+    p_files: m.files ?? [],
   });
   if (error) {
     toast.error(error.code === "22023" ? error.message : t("Mesaj zamanlanamadı"));
@@ -40,18 +48,12 @@ export async function scheduleMessage(
 }
 
 export function ScheduleDialog({
-  conversationId,
-  body,
-  mentions,
-  important,
+  message,
   back,
   onClose,
   onDone,
 }: {
-  conversationId: string;
-  body: string;
-  mentions: string[];
-  important: boolean;
+  message: Waiting;
   /** The day the other person is back from leave. */
   back?: string | null;
   onClose: () => void;
@@ -62,10 +64,7 @@ export function ScheduleDialog({
   const id = useRef(crypto.randomUUID());
   async function schedule(when: Date) {
     setBusy(true);
-    const ok = await scheduleMessage(
-      { conversationId, id: id.current, body, mentions, important },
-      when,
-    );
+    const ok = await scheduleMessage({ ...message, id: id.current }, when);
     setBusy(false);
     if (ok) onDone();
   }
@@ -125,6 +124,74 @@ interface Scheduled {
   body: string;
   send_at: string;
   failed: string | null;
+  files: { path: string; name: string }[];
+  reply_to: string | null;
+}
+
+/** A `datetime-local` value on this device's clock. */
+function local(iso: string) {
+  const d = new Date(iso);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
+function EditScheduled({ message, onClose }: { message: Scheduled; onClose: () => void }) {
+  const [body, setBody] = useState(message.body);
+  const [when, setWhen] = useState(() => local(message.send_at));
+  const [busy, setBusy] = useState(false);
+  async function save() {
+    setBusy(true);
+    const { data, error } = await supabase.rpc("chat_reschedule", {
+      p_id: message.id,
+      p_body: body,
+      p_send_at: new Date(when).toISOString(),
+    });
+    setBusy(false);
+    if (error)
+      return void toast.error(error.code === "22023" ? error.message : t("Mesaj zamanlanamadı"));
+    if (data === false) toast.info(t("Bu mesaj zaten gönderilmiş"));
+    window.dispatchEvent(new Event(SCHEDULED_CHANGED));
+    onClose();
+  }
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent
+        icon={CalendarClock}
+        title={t("Zamanlanmış mesajı düzenle")}
+        aria-describedby={undefined}
+      >
+        <form onSubmit={own(() => void save())} className="flex flex-col gap-4">
+          <Field label={t("Mesaj")}>
+            {(p) => (
+              <Textarea
+                {...p}
+                rows={4}
+                maxLength={4000}
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+              />
+            )}
+          </Field>
+          <Field label={t("Gönderim zamanı")}>
+            {(p) => (
+              <Input
+                {...p}
+                type="datetime-local"
+                value={when}
+                onChange={(e) => setWhen(e.target.value)}
+              />
+            )}
+          </Field>
+          <Button
+            type="submit"
+            className="self-end"
+            disabled={busy || !when || (!body.trim() && message.files.length === 0)}
+          >
+            {t("Kaydet")}
+          </Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
 }
 
 /** The person's waiting messages, in place of the conversation list. */
@@ -137,6 +204,7 @@ export function ScheduledList({
 }) {
   const { tenantId } = usePanel();
   const [list, setList] = useState<Scheduled[] | null>();
+  const [editing, setEditing] = useState<Scheduled | null>(null);
   const load = useCallback(() => {
     void supabase.rpc("chat_scheduled_of", { p_tenant_id: tenantId }).then(({ data, error }) => {
       setList(error ? null : ((data ?? []) as Scheduled[]));
@@ -168,7 +236,12 @@ export function ScheduledList({
             <span className="truncate text-xs text-foreground-muted">
               {nameOf(s.conversation_id)} · {moment.format(new Date(s.send_at))}
             </span>
-            <span className="line-clamp-2 text-sm break-words">{s.body}</span>
+            {s.body && <span className="line-clamp-2 text-sm break-words">{s.body}</span>}
+            {s.files.length > 0 && (
+              <span className="truncate text-xs text-foreground-muted">
+                {t("Dosya")}: {s.files.map((f) => f.name).join(", ")}
+              </span>
+            )}
             {s.failed && (
               <span className="text-xs font-medium text-danger">
                 {t("Gönderilemedi: {reason}", { reason: serverText(s.failed, storedLocale()) })}
@@ -178,13 +251,26 @@ export function ScheduledList({
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={t("{x} mesajını iptal et", { x: s.body.slice(0, 40) })}
+            aria-label={t("{x} mesajını düzenle", {
+              x: s.body.slice(0, 40) || (s.files[0]?.name ?? ""),
+            })}
+            onClick={() => setEditing(s)}
+          >
+            <Pencil />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("{x} mesajını iptal et", {
+              x: s.body.slice(0, 40) || (s.files[0]?.name ?? ""),
+            })}
             onClick={() => void cancel(s.id)}
           >
             <Trash2 />
           </Button>
         </li>
       ))}
+      {editing && <EditScheduled message={editing} onClose={() => setEditing(null)} />}
     </ul>
   );
 }

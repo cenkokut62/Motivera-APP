@@ -263,7 +263,8 @@ export function describe(n: Pick<Notification, "kind" | "data">): {
     case "chat_mention":
       return {
         title: t("{name} sizden bahsetti", { name: n.data.from ?? "" }),
-        to: `sohbet/${n.data.conversation ?? ""}`,
+        // Older notifications carry no message.
+        to: `sohbet/${n.data.conversation ?? ""}${n.data.message ? `?mesaj=${n.data.message}` : ""}`,
       };
     case "chat_reminder":
       return {

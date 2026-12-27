@@ -84,7 +84,7 @@ import { FileViewer, downloadFile, viewable } from "./chat-files";
 import { InfoPanel } from "./chat-info";
 import { PersonCard } from "./chat-person";
 import { draftOf, setDraft } from "./chat-drafts";
-import { ScheduleDialog, morningOf, scheduleMessage } from "./chat-later";
+import { ScheduleDialog, morningOf, scheduleMessage, type Waiting } from "./chat-later";
 import { CommandList, type CommandName, matchCommands } from "./chat-commands";
 import { NewPollDialog, type Poll, PollBox } from "./chat-polls";
 import { MessageTasks, type MessageTask, NewTaskDialog, RemindDialog } from "./chat-tasks";
@@ -1514,18 +1514,17 @@ function Composer({
   const commands = dismissed || editing ? [] : matchCommands(text, panel.features);
   const [replying, setReplying] = useState(false);
   // "Send later": text of the conversation itself, never with files (they would not be kept).
-  const [later, setLater] = useState<{ body: string; mentions: string[] }>();
+  const [later, setLater] = useState<Waiting>();
   const { away } = useChat();
   const other = chat.direct ? chat.members.find((m) => m.user_id !== panel.userId) : undefined;
   const back = other ? away.get(other.user_id) : undefined;
-  // A reply's quote would not be kept, so replies are not scheduled.
-  const canSchedule =
-    !editing && !root && !replyTo && !busy && files.length === 0 && text.trim() !== "";
   const [sendingBack, setSendingBack] = useState(false);
   const listed = commands.length || offers.length;
   const index = Math.min(active, Math.max(0, listed - 1));
   const uploading = files.some((f) => !f.path);
   const canSend = !busy && !uploading && (text.trim() !== "" || (!editing && files.length > 0));
+  // Replies inside a thread are not scheduled.
+  const canSchedule = canSend && !editing && !root;
 
   // Grows with the text up to about eight lines.
   useLayoutEffect(() => {
@@ -1576,30 +1575,28 @@ function Composer({
       }),
     );
   }
-  function openLater() {
-    setLater({
-      body: text.trim(),
-      mentions: mentionIds(text, people, picked.current, chat.direct ? undefined : EVERYONE),
-    });
+  const waiting = (): Waiting => ({
+    conversationId: chat.id,
+    body: text.trim(),
+    mentions: mentionIds(text, people, picked.current, chat.direct ? undefined : EVERYONE),
+    important,
+    replyTo: replyTo?.id,
+    files: files.map(({ file, path }) => ({ path: path!, name: file.name })),
+  });
+  /** Everything typed is now waiting on the server. */
+  function scheduled() {
+    change("");
+    setImportant(false);
+    setFiles([]);
+    picked.current.clear();
+    if (replyTo) onCancel();
   }
 
   async function sendOnReturn() {
     setSendingBack(true);
-    const ok = await scheduleMessage(
-      {
-        conversationId: chat.id,
-        id: crypto.randomUUID(),
-        body: text.trim(),
-        mentions: mentionIds(text, people, picked.current, chat.direct ? undefined : EVERYONE),
-        important,
-      },
-      morningOf(back!),
-    );
+    const ok = await scheduleMessage({ ...waiting(), id: crypto.randomUUID() }, morningOf(back!));
     setSendingBack(false);
-    if (ok) {
-      change("");
-      setImportant(false);
-    }
+    if (ok) scheduled();
   }
 
   async function submit() {
@@ -1887,9 +1884,9 @@ function Composer({
             aria-label={t("Sonra gönder")}
             title={t("Sonra gönder")}
             // Phones show it once there is something to send.
-            className={text.trim() === "" ? "max-sm:hidden" : undefined}
+            className={text.trim() === "" && files.length === 0 ? "max-sm:hidden" : undefined}
             disabled={!canSchedule}
-            onClick={openLater}
+            onClick={() => setLater(waiting())}
           >
             <CalendarClock />
           </Button>
@@ -1908,16 +1905,12 @@ function Composer({
       )}
       {later && (
         <ScheduleDialog
-          conversationId={chat.id}
-          body={later.body}
-          mentions={later.mentions}
-          important={important}
+          message={later}
           back={back}
           onClose={() => setLater(undefined)}
           onDone={() => {
             setLater(undefined);
-            change("");
-            setImportant(false);
+            scheduled();
           }}
         />
       )}

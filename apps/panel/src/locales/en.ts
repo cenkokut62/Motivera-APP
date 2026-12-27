@@ -6528,4 +6528,7 @@ export default {
   "Bu sohbette dosya paylaşılmadı.": "No files have been shared here.",
   "Bu sohbette bağlantı paylaşılmadı.": "No links have been shared here.",
   "Sabitlenen mesaj yok.": "No pinned messages.",
+  "Zamanlanmış mesajı düzenle": "Edit scheduled message",
+  "Gönderim zamanı": "Send time",
+  "{x} mesajını düzenle": "Edit message {x}",
 } satisfies Catalog;

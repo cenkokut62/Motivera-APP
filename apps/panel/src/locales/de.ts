@@ -6663,4 +6663,7 @@ export default {
   "Bu sohbette dosya paylaşılmadı.": "Hier wurden keine Dateien geteilt.",
   "Bu sohbette bağlantı paylaşılmadı.": "Hier wurden keine Links geteilt.",
   "Sabitlenen mesaj yok.": "Keine angehefteten Nachrichten.",
+  "Zamanlanmış mesajı düzenle": "Geplante Nachricht bearbeiten",
+  "Gönderim zamanı": "Sendezeit",
+  "{x} mesajını düzenle": "Nachricht {x} bearbeiten",
 } satisfies Catalog;

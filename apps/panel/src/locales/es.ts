@@ -6560,4 +6560,7 @@ export default {
   "Bu sohbette dosya paylaşılmadı.": "No se han compartido archivos aquí.",
   "Bu sohbette bağlantı paylaşılmadı.": "No se han compartido enlaces aquí.",
   "Sabitlenen mesaj yok.": "No hay mensajes fijados.",
+  "Zamanlanmış mesajı düzenle": "Editar mensaje programado",
+  "Gönderim zamanı": "Hora de envío",
+  "{x} mesajını düzenle": "Editar el mensaje {x}",
 } satisfies Catalog;
