@@ -51,7 +51,7 @@ import {
 import { Link } from "react-router";
 import { type Conversation, conversationName, useChat, useSignedUrls } from "../lib/chat";
 import { holdWatching } from "../lib/chat-sound";
-import { WithStatus, useStatus } from "./chat-status";
+import { WithStatus, lastSeenLabel, useStatus } from "./chat-status";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { ChatInfo } from "./chat-dialogs";
@@ -79,6 +79,7 @@ import {
   type PinnedMessage,
   SAVED_CHANGED,
 } from "./chat-marks";
+import { type Card, CardBox, type CardKind, QuickReplies, ShareDialog } from "./chat-cards";
 import { CommandList, type CommandName, matchCommands } from "./chat-commands";
 import { NewPollDialog, type Poll, PollBox } from "./chat-polls";
 import { MessageTasks, type MessageTask, NewTaskDialog, RemindDialog } from "./chat-tasks";
@@ -213,7 +214,8 @@ export function ChatThread({
   const [reminding, setReminding] = useState<ChatMessage | null>(null);
   const [assigning, setAssigning] = useState<ChatMessage | null>(null);
   const [polls, setPolls] = useState<Poll[]>([]);
-  const [command, setCommand] = useState<CommandName | null>(null);
+  const [command, setCommand] = useState<CardKind | "poll" | "task" | null>(null);
+  const [cards, setCards] = useState<Card[]>([]);
   const [threads, setThreads] = useState<Replies[]>([]);
   const [thread, setThread] = useState<{ root: string; target: string | null } | null>(null);
   const loadThreads = useCallback(async () => {
@@ -225,7 +227,7 @@ export function ChatThread({
     if (data) setThreads(data as Replies[]);
   }, [chat.id, root]);
   const loadMarks = useCallback(async () => {
-    const [marked, pinned, assigned, waiting, voted] = await Promise.all([
+    const [marked, pinned, assigned, waiting, voted, shared] = await Promise.all([
       supabase.rpc("chat_marks_of", {
         p_conversation_id: chat.id,
         p_since: loaded.current[0]?.created_at ?? "-infinity",
@@ -234,7 +236,9 @@ export function ChatThread({
       supabase.rpc("chat_tasks_of", { p_conversation_id: chat.id }),
       supabase.rpc("chat_reminders_of", { p_conversation_id: chat.id }),
       supabase.rpc("chat_polls_of", { p_conversation_id: chat.id }),
+      supabase.rpc("chat_cards_of", { p_conversation_id: chat.id }),
     ]);
+    if (shared.data) setCards(shared.data as Card[]);
     if (voted.data) setPolls(voted.data as Poll[]);
     if (assigned.data) setTasks(assigned.data as MessageTask[]);
     if (waiting.data) setReminders(waiting.data as typeof reminders);
@@ -350,7 +354,7 @@ export function ChatThread({
       heightBefore.current = null;
     } else if (atBottom.current) el.scrollTop = el.scrollHeight;
     // Marks, pins and reactions arrive after the messages and change the height.
-  }, [messages, pending, typing, marks, pins, reactions, threads, tasks, polls]);
+  }, [messages, pending, typing, marks, pins, reactions, threads, tasks, polls, cards]);
 
   // Read once the newest message is really on screen.
   const newest = messages?.at(-1);
@@ -500,6 +504,15 @@ export function ChatThread({
   const name = conversationName(chat, me);
   const closed = chat.direct && !others.some((m) => m.active);
   const otherStatus = chat.direct ? status(others[0]?.user_id) : null;
+  const [seenAt, setSeenAt] = useState<string | null>(null);
+  const offline = chat.direct && !root && !otherStatus;
+  useEffect(() => {
+    if (!offline) return;
+    void supabase.rpc("chat_last_seen", { p_conversation_id: chat.id }).then(({ data }) => {
+      setSeenAt(data as string | null);
+    });
+  }, [chat.id, offline]);
+  const seen = offline && seenAt ? lastSeenLabel(seenAt) : null;
   const readOnly = chat.send_admins_only && !chat.manageable;
   const mentionNames = [
     ...chat.members.flatMap((m) => (m.name ? [m.name] : [])),
@@ -555,7 +568,12 @@ export function ChatThread({
           <ChatIcon chat={chat} me={me} url={avatar} size={38} />
           <div className="flex min-w-0 flex-1 flex-col">
             <h2 className="flex items-center gap-2 font-heading text-[0.9375rem] font-semibold tracking-[-0.01em]">
-              <span className="truncate">{name}</span>
+              <span className="max-w-[80%] shrink-0 truncate">{name}</span>
+              {chat.direct && others[0]?.detail && (
+                <span className="min-w-0 truncate text-xs font-normal tracking-normal text-foreground-muted">
+                  - {others[0].detail}
+                </span>
+              )}
               {chat.muted && (
                 <BellOff
                   aria-label={t("Sessizde")}
@@ -563,12 +581,12 @@ export function ChatThread({
                 />
               )}
             </h2>
-            {(!chat.direct || closed || otherStatus) && (
+            {(!chat.direct || closed || otherStatus || seen) && (
               <p className="truncate text-xs text-foreground-muted">
                 {closed
                   ? t("Panel erişimi yok")
                   : chat.direct
-                    ? otherStatus?.label
+                    ? (otherStatus?.label ?? seen)
                     : chat.about
                       ? chat.about
                       : others.length === 0
@@ -723,6 +741,8 @@ export function ChatThread({
                     onRemind={() => setReminding(m)}
                     onTask={() => setAssigning(m)}
                     poll={polls.find((x) => x.message_id === m.id)}
+                    card={cards.find((x) => x.message_id === m.id)}
+                    detail={chat.members.find((x) => x.user_id === m.author_id)?.detail}
                     onVoted={() => void loadMarks()}
                     tasks={tasks.filter((x) => x.message_id === m.id)}
                     onTasksChanged={() => void loadMarks()}
@@ -845,6 +865,19 @@ export function ChatThread({
           onDone={() => {
             setReminding(null);
             void loadMarks();
+          }}
+        />
+      )}
+      {(command === "request" || command === "document" || command === "announcement") && (
+        <ShareDialog
+          kind={command}
+          conversationId={chat.id}
+          thread={root}
+          onClose={() => setCommand(null)}
+          onDone={() => {
+            setCommand(null);
+            void refresh();
+            void reload();
           }}
         />
       )}
@@ -975,7 +1008,10 @@ function MessageRow({
   onTasksChanged,
   poll,
   onVoted,
+  detail,
+  card,
 }: {
+  card?: Card;
   poll?: Poll;
   onVoted: () => void;
   reminded: boolean;
@@ -1010,6 +1046,8 @@ function MessageRow({
   onEdit: () => void;
   onDelete: () => void;
   onJump: (id: string) => void;
+  /** The writer's title and department, shown beside the name in groups. */
+  detail?: string | null;
 }) {
   const author = m.author_name ?? UNKNOWN_PERSON;
   return (
@@ -1033,7 +1071,10 @@ function MessageRow({
         )}
       >
         {showAuthor && !mine && starts && (
-          <span className="text-xs font-medium text-foreground-muted">{author}</span>
+          <span className="max-w-full truncate text-xs font-medium text-foreground-muted">
+            {author}
+            {detail && <span className="font-normal"> - {detail}</span>}
+          </span>
         )}
         <div
           className={cn(
@@ -1137,6 +1178,7 @@ function MessageRow({
           </span>
         )}
         {poll && !m.deleted && <PollBox poll={poll} onDone={onVoted} />}
+        {card && !m.deleted && <CardBox card={card} onDone={onVoted} />}
         {tasks.length > 0 && <MessageTasks tasks={tasks} onDone={onTasksChanged} />}
         {replies && (
           <button
@@ -1246,7 +1288,7 @@ function MessageRow({
                 {t("Görev oluştur")}
               </DropdownMenuItem>
             )}
-            {!poll && (
+            {!poll && !card && (
               <DropdownMenuItem onSelect={onForward}>
                 <Forward />
                 {t("İlet")}
@@ -1317,7 +1359,7 @@ function Composer({
   root,
   onCommand,
 }: {
-  onCommand: (name: CommandName) => void;
+  onCommand: (name: Exclude<CommandName, "reply">) => void;
   chat: Conversation;
   root?: string;
   replyTo: ChatMessage | null;
@@ -1362,7 +1404,8 @@ function Composer({
       )
     : [];
   // "/" as the first character offers commands; anything that matches none is an ordinary message.
-  const commands = dismissed || editing ? [] : matchCommands(text);
+  const commands = dismissed || editing ? [] : matchCommands(text, panel.features);
+  const [replying, setReplying] = useState(false);
   const listed = commands.length || offers.length;
   const index = Math.min(active, Math.max(0, listed - 1));
   const uploading = files.some((f) => !f.path);
@@ -1458,7 +1501,8 @@ function Composer({
   }
   function run(name: CommandName) {
     change("");
-    onCommand(name);
+    if (name === "reply") setReplying(true);
+    else onCommand(name);
   }
   function onKeyDown(e: KeyboardEvent) {
     if (commands.length > 0 && !e.nativeEvent.isComposing) {
@@ -1682,6 +1726,17 @@ function Composer({
       </div>
       {commands.length > 0 && (
         <CommandList id={listId} commands={commands} active={index} onPick={run} />
+      )}
+      {replying && (
+        <QuickReplies
+          onClose={() => setReplying(false)}
+          onPick={(body) => {
+            change(body);
+            setReplying(false);
+            // After the dialog has given the focus back.
+            setTimeout(() => box.current?.focus(), 50);
+          }}
+        />
       )}
       {offers.length > 0 && (
         <MentionList

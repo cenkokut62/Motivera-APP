@@ -1,10 +1,37 @@
 import { t } from "@motivera/ui/i18n";
 import { cn } from "@motivera/ui";
-import { ChartColumn, CircleCheck } from "@motivera/ui/icons";
+import {
+  ChartColumn,
+  CircleCheck,
+  FileText,
+  ClipboardList,
+  Megaphone,
+  MessageSquareMore,
+} from "@motivera/ui/icons";
 
-export type CommandName = "poll" | "task";
+export type CommandName = "request" | "document" | "announcement" | "poll" | "task" | "reply";
 
 const all = () => [
+  {
+    name: "request" as const,
+    Icon: ClipboardList,
+    label: t("Talep paylaş"),
+    hint: t("Bekleyen ya da sizin talepleriniz"),
+  },
+  {
+    name: "document" as const,
+    feature: "documents",
+    Icon: FileText,
+    label: t("Evrak paylaş"),
+    hint: t("Okuma onayıyla birlikte"),
+  },
+  {
+    name: "announcement" as const,
+    feature: "announcements",
+    Icon: Megaphone,
+    label: t("Duyuru paylaş"),
+    hint: t("Yayındaki duyurular"),
+  },
   {
     name: "poll" as const,
     Icon: ChartColumn,
@@ -17,13 +44,23 @@ const all = () => [
     label: t("Görev ver"),
     hint: t("Kişi ve son tarih seçin"),
   },
+  {
+    name: "reply" as const,
+    Icon: MessageSquareMore,
+    label: t("Hazır yanıt"),
+    hint: t("Sık yazdığınız metinler"),
+  },
 ];
 
 /** The commands a text asks for: it starts with "/" and the rest is part of a command's name. */
-export function matchCommands(text: string) {
+export function matchCommands(text: string, features: ReadonlySet<string>) {
   if (!text.startsWith("/") || text.includes("\n")) return [];
   const query = text.slice(1).toLocaleLowerCase();
-  return all().filter((c) => c.label.toLocaleLowerCase().includes(query));
+  return all().filter(
+    (c) =>
+      (!("feature" in c) || features.has(c.feature!)) &&
+      c.label.toLocaleLowerCase().includes(query),
+  );
 }
 
 export function CommandList({
