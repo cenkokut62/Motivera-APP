@@ -5063,8 +5063,6 @@ export default {
     "Ajouter, modifier et supprimer des dossiers disciplinaires",
   "Personel belgelerini görüntüle": "Consulter les documents du salarié",
   "Personel belgesi yükle ve sil": "Téléverser et supprimer les documents du salarié",
-  "Yıllık izin bakiyesini görüntüle": "Consulter le solde de congés",
-  "Yıllık izin bakiyesini düzelt": "Corriger le solde de congés",
   "Eğitim ve sertifika kayıtlarını görüntüle": "Consulter formations et certificats",
   "Eğitim ekle ve kayıtları düzenle": "Ajouter des formations et modifier les dossiers",
   "Çalışan anketi aç, kapat ve sonuçlarını gör": "Ouvrir, clore les enquêtes et voir les résultats",
@@ -5085,8 +5083,6 @@ export default {
   "Yönetmelikleri ve parametrelerini görüntüle": "Consulter les règlements et leurs paramètres",
   "Yönetmelik ve parametreleri düzenle ve yayınla": "Modifier et publier règlements et paramètres",
   "Avans kayıtlarını ve kesintileri görüntüle": "Consulter les avances et retenues",
-  "Avansı ödendi işaretle, kesintileri onayla, devreden avans ekle":
-    "Marquer les avances payées, valider les retenues, ajouter les avances reportées",
   "Çalışma takvimlerini ve firma tatillerini düzenle":
     "Modifier les calendriers de travail et jours fériés de l'entreprise",
   Yetkililer: "Utilisateurs habilités",
@@ -5310,8 +5306,6 @@ export default {
   "{by} kaydı yeniden açtı": "{by} a rouvert la demande",
   "En çok {count} karakter": "{count} caractères au maximum",
   "{count} rakam yazın": "Saisissez {count} chiffres",
-  "Organizasyon yapısını düzenle (departman, ekip, lokasyon, pozisyon, maaş bandı, masraf merkezi)":
-    "Modifier l'organisation (service, équipe, site, poste, tranche salariale, centre de coûts)",
   "%{percent}, tek ödemede": "-{percent} % sur un paiement",
   "%{percent}, her ödemede": "-{percent} % sur chaque paiement",
   "%{percent}, {count} ay boyunca": {
@@ -6843,4 +6837,13 @@ export default {
   kesildi: "retenue",
   bekliyor: "en attente",
   "ilk plan {month}": "prévue en {month}",
+  "İzin bakiyesini ve devamsızlık kayıtlarını görüntüle": "Voir le solde de congés et les absences",
+  "İzin bakiyesini düzelt, devamsızlık ekle ve sil":
+    "Corriger le solde de congés, ajouter et supprimer des absences",
+  "Organizasyon yapısını düzenle (departman, ekip, lokasyon, pozisyon, maaş bandı, masraf merkezi, bölüm bütçesi)":
+    "Modifier la structure de l’organisation (service, équipe, site, poste, grille salariale, centre de coûts, budget du service)",
+  "Avansı öde, kes, ertele, kapat ve iptal et; devreden avans ekle":
+    "Payer, retenir, reporter, clôturer et annuler des avances ; ajouter des avances reportées",
+  "Sohbette grup kur": "Créer des groupes de discussion",
+  "Sohbet etmek istediğiniz kişiyi seçin.": "Choisissez la personne avec qui vous voulez discuter.",
 } satisfies Catalog;

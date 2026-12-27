@@ -15,7 +15,7 @@ export const PERMISSIONS = {
   "org.edit": {
     module: "org",
     label:
-      "Organizasyon yapısını düzenle (departman, ekip, lokasyon, pozisyon, maaş bandı, masraf merkezi)",
+      "Organizasyon yapısını düzenle (departman, ekip, lokasyon, pozisyon, maaş bandı, masraf merkezi, bölüm bütçesi)",
   },
   "employees.view": { module: "employees", label: "Personel kartlarını görüntüle" },
   "employees.create": { module: "employees", label: "Personel ekle" },
@@ -61,8 +61,14 @@ export const PERMISSIONS = {
   },
   "employees.documents.view": { module: "employees", label: "Personel belgelerini görüntüle" },
   "employees.documents.edit": { module: "employees", label: "Personel belgesi yükle ve sil" },
-  "employees.leave.view": { module: "employees", label: "Yıllık izin bakiyesini görüntüle" },
-  "employees.leave.edit": { module: "employees", label: "Yıllık izin bakiyesini düzelt" },
+  "employees.leave.view": {
+    module: "employees",
+    label: "İzin bakiyesini ve devamsızlık kayıtlarını görüntüle",
+  },
+  "employees.leave.edit": {
+    module: "employees",
+    label: "İzin bakiyesini düzelt, devamsızlık ekle ve sil",
+  },
   "employees.training.view": {
     module: "employees",
     label: "Eğitim ve sertifika kayıtlarını görüntüle",
@@ -101,12 +107,13 @@ export const PERMISSIONS = {
   "advances.view": { module: "advances", label: "Avans kayıtlarını ve kesintileri görüntüle" },
   "advances.manage": {
     module: "advances",
-    label: "Avansı ödendi işaretle, kesintileri onayla, devreden avans ekle",
+    label: "Avansı öde, kes, ertele, kapat ve iptal et; devreden avans ekle",
   },
   "calendars.manage": {
     module: "calendars",
     label: "Çalışma takvimlerini ve firma tatillerini düzenle",
   },
+  "chat.groups": { module: "chat", label: "Sohbette grup kur" },
 } as const satisfies Record<string, { module: string; label: string }>;
 
 export type PermissionKey = keyof typeof PERMISSIONS;
@@ -130,6 +137,7 @@ export const MODULE_LABELS: Record<string, string> = {
   flows: "Akışlar",
   policies: "Yönetmelikler",
   calendars: "Çalışma takvimleri",
+  chat: "Sohbet",
 };
 
 // HQ permission keys (Motivera team, doc §18). Seeded into public.hq_permissions; sync.test.ts keeps both equal.

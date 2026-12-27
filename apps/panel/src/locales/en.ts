@@ -5000,8 +5000,6 @@ export default {
   "Disiplin kayıtlarını ekle, düzenle ve sil": "Add, edit and delete disciplinary records",
   "Personel belgelerini görüntüle": "View employee documents",
   "Personel belgesi yükle ve sil": "Upload and delete employee documents",
-  "Yıllık izin bakiyesini görüntüle": "View annual leave balance",
-  "Yıllık izin bakiyesini düzelt": "Correct annual leave balance",
   "Eğitim ve sertifika kayıtlarını görüntüle": "View training and certificate records",
   "Eğitim ekle ve kayıtları düzenle": "Add training and edit records",
   "Çalışan anketi aç, kapat ve sonuçlarını gör": "Open and close employee surveys and see results",
@@ -5022,8 +5020,6 @@ export default {
   "Yönetmelikleri ve parametrelerini görüntüle": "View policies and their parameters",
   "Yönetmelik ve parametreleri düzenle ve yayınla": "Edit and publish policies and parameters",
   "Avans kayıtlarını ve kesintileri görüntüle": "View advances and deductions",
-  "Avansı ödendi işaretle, kesintileri onayla, devreden avans ekle":
-    "Mark advances paid, confirm deductions, add carried-over advances",
   "Çalışma takvimlerini ve firma tatillerini düzenle": "Edit work calendars and company holidays",
   Yetkililer: "Panel users",
   "Firma ayarları": "Company settings",
@@ -5244,8 +5240,6 @@ export default {
   "{by} kaydı yeniden açtı": "{by} reopened the ticket",
   "En çok {count} karakter": "At most {count} characters",
   "{count} rakam yazın": "Enter {count} digits",
-  "Organizasyon yapısını düzenle (departman, ekip, lokasyon, pozisyon, maaş bandı, masraf merkezi)":
-    "Edit the organisation structure (department, team, location, position, salary band, cost centre)",
   "%{percent}, tek ödemede": "{percent}% off one payment",
   "%{percent}, her ödemede": "{percent}% off every payment",
   "%{percent}, {count} ay boyunca": {
@@ -6754,4 +6748,13 @@ export default {
   kesildi: "deducted",
   bekliyor: "waiting",
   "ilk plan {month}": "first planned {month}",
+  "İzin bakiyesini ve devamsızlık kayıtlarını görüntüle": "View leave balance and absence records",
+  "İzin bakiyesini düzelt, devamsızlık ekle ve sil":
+    "Correct leave balance, add and delete absences",
+  "Organizasyon yapısını düzenle (departman, ekip, lokasyon, pozisyon, maaş bandı, masraf merkezi, bölüm bütçesi)":
+    "Edit the organization structure (department, team, location, position, salary band, cost centre, department budget)",
+  "Avansı öde, kes, ertele, kapat ve iptal et; devreden avans ekle":
+    "Pay, deduct, postpone, close and cancel advances; add carried-over advances",
+  "Sohbette grup kur": "Create chat groups",
+  "Sohbet etmek istediğiniz kişiyi seçin.": "Pick the person you want to chat with.",
 } satisfies Catalog;

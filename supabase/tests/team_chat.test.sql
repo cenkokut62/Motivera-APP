@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(62);
+select plan(64);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000056a0', 'tc-owner-a@example.invalid'),
@@ -21,7 +21,7 @@ select pg_temp.tid('tc-test-a'), u.id from auth.users u
 where u.email in ('tc-ik@example.invalid', 'tc-finans@example.invalid', 'tc-mobil@example.invalid');
 insert into public.roles (tenant_id, name) values (pg_temp.tid('tc-test-a'), 'Ofis');
 insert into public.role_permissions (role_id, tenant_id, permission_key)
-  select id, tenant_id, k from public.roles, unnest(array['panel.access', 'audit.view', 'settings.edit']) k
+  select id, tenant_id, k from public.roles, unnest(array['panel.access', 'audit.view', 'settings.edit', 'chat.groups']) k
   where tenant_id = pg_temp.tid('tc-test-a') and name = 'Ofis';
 insert into public.role_assignments (tenant_id, user_id, role_id)
   select r.tenant_id, u::uuid, r.id from public.roles r,
@@ -210,6 +210,14 @@ select is((select count(*)::int from private.chat_messages where id = '56000000-
 select is((select count(*)::int from private.chat_messages where id = '56000000-0000-4000-a000-000000000003'), 1, 'younger ones stay');
 update storage.objects set created_at = now() - interval '2 days' where bucket_id = 'chat-files';
 select is((select count(*)::int from public.anonymized_tenant_files() where bucket_id = 'chat-files'), 3, 'files without a message are handed to the file job, a deleted group''s photos too');
+
+-- Without chat.groups: direct conversations only.
+reset role;
+delete from public.role_permissions where tenant_id = pg_temp.tid('tc-test-a') and permission_key = 'chat.groups';
+set local role authenticated;
+select pg_temp.as_user('a1');
+select throws_ok($$select public.chat_start(pg_temp.tid('tc-test-a'), array['00000000-0000-4000-a000-0000000056a2']::uuid[], 'Yeni grup')$$, '42501', null, 'no group without chat.groups');
+select lives_ok($$select public.chat_start(pg_temp.tid('tc-test-a'), array['00000000-0000-4000-a000-0000000056a2']::uuid[])$$, 'a direct conversation still opens');
 
 select * from finish();
 rollback;

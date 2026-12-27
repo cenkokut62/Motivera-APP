@@ -5110,8 +5110,6 @@ export default {
     "Disziplinareinträge anlegen, bearbeiten und löschen",
   "Personel belgelerini görüntüle": "Personaldokumente ansehen",
   "Personel belgesi yükle ve sil": "Personaldokumente hochladen und löschen",
-  "Yıllık izin bakiyesini görüntüle": "Urlaubssaldo ansehen",
-  "Yıllık izin bakiyesini düzelt": "Urlaubssaldo korrigieren",
   "Eğitim ve sertifika kayıtlarını görüntüle": "Schulungen und Zertifikate ansehen",
   "Eğitim ekle ve kayıtları düzenle": "Schulungen hinzufügen und Einträge bearbeiten",
   "Çalışan anketi aç, kapat ve sonuçlarını gör":
@@ -5134,8 +5132,6 @@ export default {
   "Yönetmelik ve parametreleri düzenle ve yayınla":
     "Richtlinien und Parameter bearbeiten und veröffentlichen",
   "Avans kayıtlarını ve kesintileri görüntüle": "Vorschüsse und Abzüge ansehen",
-  "Avansı ödendi işaretle, kesintileri onayla, devreden avans ekle":
-    "Vorschüsse als bezahlt markieren, Abzüge bestätigen, übernommene Vorschüsse erfassen",
   "Çalışma takvimlerini ve firma tatillerini düzenle":
     "Arbeitskalender und Betriebsfeiertage bearbeiten",
   Yetkililer: "Berechtigte Personen",
@@ -5358,8 +5354,6 @@ export default {
   "{by} kaydı yeniden açtı": "{by} hat die Anfrage wieder geöffnet",
   "En çok {count} karakter": "Höchstens {count} Zeichen",
   "{count} rakam yazın": "{count} Ziffern eingeben",
-  "Organizasyon yapısını düzenle (departman, ekip, lokasyon, pozisyon, maaş bandı, masraf merkezi)":
-    "Organisationsstruktur bearbeiten (Abteilung, Team, Standort, Stelle, Gehaltsband, Kostenstelle)",
   "%{percent}, tek ödemede": "{percent} % auf eine Zahlung",
   "%{percent}, her ödemede": "{percent} % auf jede Zahlung",
   "%{percent}, {count} ay boyunca": {
@@ -6892,4 +6886,14 @@ export default {
   kesildi: "einbehalten",
   bekliyor: "offen",
   "ilk plan {month}": "ursprünglich {month}",
+  "İzin bakiyesini ve devamsızlık kayıtlarını görüntüle": "Urlaubssaldo und Abwesenheiten ansehen",
+  "İzin bakiyesini düzelt, devamsızlık ekle ve sil":
+    "Urlaubssaldo korrigieren, Abwesenheiten hinzufügen und löschen",
+  "Organizasyon yapısını düzenle (departman, ekip, lokasyon, pozisyon, maaş bandı, masraf merkezi, bölüm bütçesi)":
+    "Organisationsstruktur bearbeiten (Abteilung, Team, Standort, Position, Gehaltsband, Kostenstelle, Abteilungsbudget)",
+  "Avansı öde, kes, ertele, kapat ve iptal et; devreden avans ekle":
+    "Vorschüsse auszahlen, abziehen, verschieben, abschließen und stornieren; übertragene Vorschüsse erfassen",
+  "Sohbette grup kur": "Chatgruppen erstellen",
+  "Sohbet etmek istediğiniz kişiyi seçin.":
+    "Wählen Sie die Person aus, mit der Sie chatten möchten.",
 } satisfies Catalog;
