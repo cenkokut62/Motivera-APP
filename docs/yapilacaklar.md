@@ -78,7 +78,7 @@ Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olan
 - Çerez politikasında zimmet etiket boyutu (yerel depolama, `assets-page.tsx`) yazmıyor; bir sonraki sürüme eklenmeli.
 - Eğitim ve sertifika takibi yapıldı (2026-12-25): gerçek veriyle ve mobil cihazda denenmedi; eğitim adı ve süresi ekrandan değiştirilemiyor, silinemiyor; mobil "Eğitimlerim" ekranı kodda var, cihazda denenmedi.
 - Çalışan anketi: çok soru, hedef kitle, zamanlama, tekrar, hatırlatma, dönem karşılaştırması ve aksiyonlar yapıldı (2026-12-27). Gerçek veriyle denenmedi; panel hakkı olmayan çalışan, mobil yeni ekranı yapana kadar yalnızca tek soruluk tavsiye anketini yanıtlayabilir. PDF ve CSV indirme tıklanmadı. Beş yanıt eşiği, gizlilik metni ve aksiyon sorumlusu alanı KVKK avukatına gösterilecek.
-- Performans modülü yapıldı (2026-12-25): gerçek veriyle denenmedi; hatırlatma, dönem silme, yetkinlik şablonu, pozisyonsuz çalışan ve dönem sonradan katılanlar yok; panel hakkı olmayan çalışan mobil ekran gelene kadar öz değerlendirme yapamaz. Kimin neyi göreceği KVKK avukatına gösterilecek.
+- Performans modülü yapıldı (2026-12-25): gerçek veriyle denenmedi; hatırlatma, dönem silme, yetkinlik şablonu, pozisyonsuz çalışan ve dönem sonradan katılanlar yok; mobil öz değerlendirme ekranı kodda var, cihazda denenmedi. Kimin neyi göreceği KVKK avukatına gösterilecek.
 - Firma API yapıldı (2026-12-25): yalnızca okuma (personel, bölüm, kullanılan yıllık izin); canlı anahtarla denenmedi; hız sınırı tek sunucu belleğinde; geliştirici belgesi yalnızca panel kartındaki açıklama; Veri İşleme Sözleşmesi'ne etkisi KVKK avukatına sorulacak.
 - Fiş okuma yapıldı (2026-12-25): yalnızca görüntü (PDF yok), gerçek fişlerle doğruluk ölçülmedi; ilk kullanımda yaklaşık 6 MB iner. e-Arşiv karekod okuma, alanları doğrulanamadığı için yapılmadı.
 - Demo firma: HQ'da boş firmaya "Örnek veri yükle" düğmesi ve demo akışından hazır şablon ekleme yapıldı (2026-12-25); canlıda denenmedi. Ürün turu eklendi (hesap menüsü, "Paneli tanı"); örnek veriyle masaüstünde görüldü, dar ekranda denenmedi.
@@ -114,7 +114,7 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
    - Onay kutusunda fotoğraf yalnızca kartı görebilen onaylayıcıda çıkar; talep geçmişinde yok. Başkası adına talep açılmayacak (karar 2026-12-25).
    - Görev ve bilgi isteme (2026-12-25): mobil görev ekranı kodda var, cihazda denenmedi; e-posta gitmez, yalnızca uygulama içi ve push; canlıda gerçek akışla denenmedi. Alt akış "Dene" içinde izlenmez.
 4. **Avans modülünün kalanı** (§10): maaş avansı kaydı, ödeme ve taksit takibi yapıldı 2026-12-25. Kalanlar:
-   - Acil durum avansı (2026-12-25): çalışanın belge yükleme ekranı mobilde yok (panelde Taleplerim'de var); gerçek dosyayla tarayıcıda yükleme ve indirme denenmedi; avukat: rıza metni şablonu ve onaylanan avansın belgesi için saklama süresi (şu an kendiliğinden silinmiyor).
+   - Acil durum avansı (2026-12-25): belge yükleme panelde Taleplerim'de ve mobil kodda var (mobil cihazda denenmedi); gerçek dosyayla tarayıcıda yükleme ve indirme denenmedi; avukat: rıza metni şablonu ve onaylanan avansın belgesi için saklama süresi (şu an kendiliğinden silinmiyor).
    - Acil avans belgeleri veritabanında durur (dosya başına en çok 5 MB). Ücretsiz planda veritabanı sınırı 500 MB, 2026-12-25'te 103 MB; büyürse dosya sınırı düşürülmeli, fotoğraf küçültülmeli ya da plan yükseltilmeli.
    - Var olan firmaların avans akışlarında onay süresi 48 saat olarak kalır; `P-13` yalnızca yeni kopyalanan şablonda okunur. "Finans" ayrı alıcı değil (`advances.manage` yetkilileri). `P-16` yalnızca talepten açılan avansta işler.
    - Var olan firmaların İK rolüne yeni avans yetkileri kendiliğinden eklenmez; eski şablondan kopyalanmış akışlar, onay adımında "Avans kaydı açılsın" açılmadan kayıt açmaz.
@@ -256,7 +256,7 @@ Denenen: izin (ret, onay, bakiye), onay zinciri (ikinci hesap), duyuru, anket, z
 - Canlı veritabanında yerel yedek ve otomatik yedek yok (ücretsiz plan); manuel `pnpm db:backup`.
 
 ## Mobil sohbete devredilenler (ayrı depo: `motivera-mobile`)
-Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ekranların çoğu `motivera-mobile` kodunda var; cihazda denendiği doğrulanmadı. Kodda bulunmayan: destek talebi ekranı.
+Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ekranların çoğu `motivera-mobile` kodunda var; cihazda denendiği doğrulanmadı. Destek kayıtları yalnızca web paneli ve HQ içindir (mobil doküman), mobilde ekranı istenmiyor.
 - Duyuru metnini Markdown alt kümesi olarak çizmek; tür ikonlarını ve kapakları paketlemek; liste satırında `summary` kullanmak.
 - "Bugün" kutlama bölümü (`celebrations`) ve kutlama bildirimi; `announcement_reminder` bildirimi; push `announcementId` ile doğrudan duyuruyu açmak.
 - Taleplerim'de "Geri çek" (`withdraw_request`, `can_withdraw`), kutlama kartında tebrik gönderme ve gelen tebrikler ekranı (`congratulate`, `my_congratulations`).
@@ -341,7 +341,6 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Mobil uygulamada `policy_reminder` ve `policy_review` bildirim metinleri mobil ekibe iletilecek.
 - İstenmedikçe yapılmayacak: ileri tarihli yayın, yönetmeliği belirli kişilere gösterme, eski sürümü taslak olarak geri getirme.
 - Yazım ekranı başlık, kalın ve madde düğmesi sunar; elle yazılan alıntı ya da ayraç okuma görünümünde düz satır olur.
-- Mobil uygulamanın `1.` numaralı maddeleri liste olarak göstermesi mobil ekibe iletilecek.
 - Kaydedilmemiş metin, yazmayı bıraktıktan 1,2 saniye dolmadan sekme kapatılırsa kaybolur.
 - Yeni görünüm canlı veride henüz gezilmedi.
 
