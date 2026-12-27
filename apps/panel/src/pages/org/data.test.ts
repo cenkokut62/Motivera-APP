@@ -60,6 +60,25 @@ describe("organization changes", () => {
     expect(back.del_units).toEqual([team]);
   });
 
+  it("writes reporting lines back when a deletion is undone", () => {
+    const linked = {
+      ...base,
+      roles: [
+        ...base.roles,
+        { id: "boss", unit: "d", name: "Müdür", headcount: null, location: null, parent: null },
+        { id: "clerk", unit: "d", name: "Memur", headcount: null, location: null, parent: "boss" },
+      ],
+    };
+    const { state } = diff(linked, {
+      ...linked,
+      roles: linked.roles.filter((r) => r.id !== "boss"),
+    });
+    expect(state.roles.find((r) => r.id === "clerk")!.parent).toBeNull();
+    const back = diff(state, linked).changes;
+    expect(back.add_roles).toEqual([expect.objectContaining({ id: "boss" })]);
+    expect(back.set_roles).toEqual([{ id: "clerk", parent: "boss" }]);
+  });
+
   it("follows the chart for the manager", () => {
     expect(managerOf(base, base.people[1]!)?.id).toBe("a");
   });

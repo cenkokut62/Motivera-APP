@@ -44,6 +44,7 @@ export function toState(data: OrgData, orgId: string): State {
         headcount: p.headcount,
         location: p.location_id,
         parent: p.parent_position_id,
+        team: p.team_id,
       })),
     seats: inOrg.flatMap((p) =>
       p.seat
@@ -54,6 +55,7 @@ export function toState(data: OrgData, orgId: string): State {
               kind: p.seat,
               name: p.name,
               parent: p.parent_position_id,
+              team: p.team_id,
             },
           ]
         : [],
@@ -191,12 +193,15 @@ export function diff(
         headcount: r.headcount,
         location_id: r.location,
         seat: r.seat,
+        parent: r.parent,
+        team_id: r.team ?? null,
       });
     else {
       const set: Row = {};
       if (old.name !== r.name) set.name = r.name;
       if (old.headcount !== r.headcount) set.headcount = r.headcount;
       if (old.location !== r.location) set.location_id = r.location;
+      if (old.parent !== r.parent) set.parent = r.parent;
       if (Object.keys(set).length) push("set_roles", { id: r.id, ...set });
     }
   }
@@ -230,5 +235,12 @@ export function diff(
   for (const [key, row] of has)
     if (!had.has(key) || had.get(key)!.contact !== row.contact) push("services", row);
 
-  return { changes: c, state: { ...next, people } };
+  // The database empties a reporting line whose manager position is deleted: do the same here,
+  // so that undo sees the difference and writes the line back.
+  const cut = <T extends { parent: string | null }>(list: T[]) =>
+    list.map((r) =>
+      r.parent && !after.has(r.parent) && before.has(r.parent) ? { ...r, parent: null } : r,
+    );
+
+  return { changes: c, state: { ...next, people, roles: cut(next.roles), seats: cut(next.seats) } };
 }
