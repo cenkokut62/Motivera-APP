@@ -3,7 +3,7 @@
 Bu dosya geliştirme sırasında bilerek ertelenen, denenmeden bırakılan ve karar bekleyen işlerin tek listesidir. Karar dokümanı (`karar-dokumani.md`) geçerli kaynaktır; burada karar yoktur, yalnızca iş listesi vardır. "Açık Kararlar" bölümüne dokunulmaz. Bir iş yapılınca satır silinir ya da "Yapıldı" bölümüne taşınır. Son güncelleme: 2026-12-25 (karar dokümanının tamamı kodla karşılaştırıldı).
 
 ## Yol haritası (2026-12-25)
-Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olandır; tarayıcı ve cihaz doğrulaması aşağıdaki "Doğrulanmamış" bölümünde ayrı izlenir. Bordro (dışa aktarma, ücret kesintisi, bordro bildirimi) uzun vadeli beklemeye alındı; hiçbir sıraya girmez.
+Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olandır; tarayıcı ve cihaz doğrulaması aşağıdaki "Doğrulanmamış" bölümünde ayrı izlenir. Bordro 2026-12-27 kararıyla tam kapsamlı modül olarak sıraya alındı: `docs/bordro-yol-haritasi.md` (saklama süresi çelişkisi karar bekliyor; 2027 SGK, gelir vergisi dilimi ve kıdem tavanı henüz doğrulanmadı).
 
 **Yapıldı**
 - Faz 0 ve 1: monorepo, CI/CD, çok kiracılı yapı, HQ paneli, kayıt ve bot koruması, organizasyon, dinamik RBAC, personel kartı (özel alanlar, maaş geçmişi, özel nitelikli veri), Excel aktarımı, org şeması.
@@ -150,7 +150,7 @@ Karar dokümanında yazan ama kodda olmayan ya da yarım olan işler. Sıra öne
 - Mobil ekibe bırakılanların güncel listesi `docs/mobile/README.md` başındadır ("Mobil ekip için yapılacaklar").
 
 **Sonra: Faz 7 (başlamadı)**
-Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış kurma, white-label. Bordro uzun vadeli beklemede.
+Logo/Mikro API, PDKS ve vardiya, motivasyon modülü, yapay zeka destekli akış kurma, white-label.
 
 ## Canlı test (25-26 Aralık, "Motivera Test A.Ş.")
 
