@@ -6056,4 +6056,23 @@ export default {
   "Gelişim ve uyum": "Development and compliance",
   "Zimmet ve yönetim": "Assets and administration",
   "Sorumlu rolü": "Owner role",
+  "Görevi seçilmemiş": "No job title yet",
+  "{name} bir birimde kalmalı. Önce başka bir birime taşıyın.":
+    "{name} must stay in a unit. Move them to another unit first.",
+  "Üst yönetici": "Executive",
+  "{name} Müdürü": "{name} Manager",
+  Proje: "Project",
+  "Proje Yöneticisi": "Project Manager",
+  Bölge: "Region",
+  "Bölge Müdürü": "Regional Manager",
+  "Takım Lideri": "Team Lead",
+  "{name} izinde, vekili onaylar": "{name} is on leave, the deputy approves",
+  "Ekip {n}": "Team {n}",
+  "Saha Satış Temsilcisi": "Field Sales Representative",
+  "Sırada personel eklemek var; yöneticileri onlardan seçersiniz.":
+    "Next, add your staff; you pick managers from them.",
+  "{title} kim?": "Who is the {title}?",
+  "{unit} için {title} kim?": "Who is the {title} for {unit}?",
+  "{unit}: {role} görevinde {n} kişi, planlanan {plan}.":
+    "{unit}: {n} people as {role}, {plan} planned.",
 } satisfies Catalog;

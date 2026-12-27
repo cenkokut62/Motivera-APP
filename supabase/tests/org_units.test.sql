@@ -92,14 +92,13 @@ select set_config('request.jwt.claims',
 select is((select manager_employee_id::text from public.employee_managers
   where employee_id = current_setting('t.st')::uuid), current_setting('t.tl'), 'a member sees their manager');
 select is((select count(*)::int from public.department_services), 1, 'members read shared departments');
--- The parent position still wins for a plain member, who cannot see its holder's card.
+-- With the switch on, a reporting line between positions does not override the chart.
 reset role;
 update public.positions set parent_position_id = '50000000-0000-4000-a000-000000003001'
 where id = '50000000-0000-4000-a000-000000003004';
-select set_config('t.sm', pg_temp.emp('SM')::text, true);
 set local role authenticated;
 select is((select source from public.employee_managers where employee_id = current_setting('t.st')::uuid),
-  'ambiguous', 'a hidden position holder is not replaced by the unit head');
+  'unit', 'the chart wins over position reporting lines');
 select throws_ok($$insert into public.department_services (department_id, project_id, tenant_id)
   select '70000000-0000-4000-a000-000000003001', '70000000-0000-4000-a000-000000003005', id from public.tenants$$,
   '42501', null, 'members without org.edit cannot link');
