@@ -49,6 +49,7 @@ export function ItemDialog({
   const [category, setCategory] = useState(item.category ?? "");
   const [serial, setSerial] = useState(item.serial_no ?? "");
   const [note, setNote] = useState(item.note ?? "");
+  const [warranty, setWarranty] = useState(item.warranty_until ?? "");
   const [errors, setErrors] = useState<{ tag?: string; name?: string }>({});
   const [alert, setAlert] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -76,6 +77,7 @@ export function ItemDialog({
       p_category: category,
       p_serial_no: serial,
       p_note: note,
+      p_warranty_until: warranty || null,
     });
     setBusy(false);
     if (error?.code === "23505") return setErrors({ tag: error.message });
@@ -215,6 +217,16 @@ export function ItemDialog({
               )}
             </Field>
           </div>
+          <Field label={t("Garanti bitişi (isteğe bağlı)")}>
+            {(p) => (
+              <Input
+                {...p}
+                type="date"
+                value={warranty}
+                onChange={(e) => setWarranty(e.target.value)}
+              />
+            )}
+          </Field>
           <Field label={t("Not (isteğe bağlı)")}>
             {(p) => (
               <Textarea

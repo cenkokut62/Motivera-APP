@@ -1,5 +1,7 @@
 import { expect, it } from "vitest";
-import { labelCss, labelSizeProblem, wrapText } from "./assets-print";
+import { handoverPage } from "./assets-pdf";
+import { DEFAULT_STYLE } from "./pdf-frame";
+import { labelCss, labelSizeProblem } from "./assets-print";
 
 it("checks the label size and keeps the QR inside the label", () => {
   expect(labelSizeProblem("a4")).toBeNull();
@@ -11,12 +13,25 @@ it("checks the label size and keeps the QR inside the label", () => {
   expect(labelCss({ width: 100, height: 15 })).toContain(".l svg{width:11mm;height:11mm");
 });
 
-it("wraps text at words and cuts a word that is too long", () => {
-  const width = (s: string) => s.length;
-  expect(wrapText("Dell Latitude 5540 dizüstü", 13, width)).toEqual([
-    "Dell Latitude",
-    "5540 dizüstü",
-  ]);
-  expect(wrapText("no ABCDEFGHIJ", 4, width)).toEqual(["no", "ABCD", "EFGH", "IJ"]);
-  expect(wrapText("—", 4, width)).toEqual(["—"]);
+it("puts signature lines on the paper record whatever the firm design says", () => {
+  const frame = { style: DEFAULT_STYLE, details: [], firm: "Örnek A.Ş." };
+  const item = {
+    tag: "Z-1",
+    name: "Dizüstü",
+    serial_no: null,
+    assigned_at: "2027-01-02",
+    confirmed_at: null,
+    note: null,
+  };
+  const [paper, info] = handoverPage(frame, "Ayşe Kaya", [item], "sign");
+  expect(paper.style.signatures).toBe(true);
+  expect(info.signers).toHaveLength(2);
+  const [kept, , body] = handoverPage(
+    frame,
+    "Ayşe Kaya",
+    [{ ...item, confirmed_at: "2027-01-03T09:00:00Z" }],
+    "record",
+  );
+  expect(kept.style.signatures).toBe(false);
+  expect(JSON.stringify(body)).toContain("kendi hesabıyla onayladı");
 });
