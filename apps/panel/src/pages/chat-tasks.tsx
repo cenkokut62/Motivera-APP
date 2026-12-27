@@ -1,6 +1,7 @@
 import { dateLocale, t } from "@motivera/ui/i18n";
 import {
   Button,
+  ConfirmDialog,
   Dialog,
   DialogContent,
   Field,
@@ -215,24 +216,25 @@ export function NewTaskDialog({
 
 /** The tasks made from one message, under it. */
 export function MessageTasks({ tasks, onDone }: { tasks: MessageTask[]; onDone: () => void }) {
+  const [deleting, setDeleting] = useState<MessageTask | null>(null);
   async function close(id: string, remove: boolean) {
     const { error } = await supabase.rpc("chat_task_close", { p_task_id: id, p_delete: remove });
     if (error) return void toast.error(t("Görev güncellenemedi"));
     onDone();
   }
   return (
-    <ul className="flex w-full min-w-0 flex-col gap-1">
+    <ul className="flex w-80 max-w-full min-w-0 flex-col gap-1">
       {tasks.map((task) => (
         <li
           key={task.id}
-          className="flex min-w-0 items-center gap-2 rounded-control border border-border px-2.5 py-1.5 text-xs"
+          className="flex min-w-0 flex-wrap items-center justify-end gap-x-2 rounded-control border border-border px-2.5 py-1.5 text-xs"
         >
           <CircleCheck
             aria-hidden
             className={task.done ? "size-4 shrink-0 text-success" : "size-4 shrink-0 text-primary"}
           />
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate font-medium">{task.title}</span>
+          <span className="flex min-w-0 flex-1 basis-40 flex-col">
+            <span className="line-clamp-2 font-medium break-words">{task.title}</span>
             <span className="truncate text-foreground-muted">
               {[
                 task.assignee_name,
@@ -253,13 +255,25 @@ export function MessageTasks({ tasks, onDone }: { tasks: MessageTask[]; onDone: 
               size="icon-sm"
               variant="ghost"
               aria-label={t("{x} görevini sil", { x: task.title })}
-              onClick={() => void close(task.id, true)}
+              onClick={() => setDeleting(task)}
             >
               <Trash2 />
             </Button>
           )}
         </li>
       ))}
+      <ConfirmDialog
+        icon={<Trash2 />}
+        open={deleting !== null}
+        onOpenChange={(o) => !o && setDeleting(null)}
+        title={t("Görev silinsin mi?")}
+        points={[t("Görev verilen kişinin listesinden de kalkar."), t("Bu işlem geri alınamaz.")]}
+        confirmLabel={t("Görevi sil")}
+        onConfirm={async () => {
+          if (deleting) await close(deleting.id, true);
+          setDeleting(null);
+        }}
+      />
     </ul>
   );
 }

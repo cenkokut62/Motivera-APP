@@ -6435,4 +6435,5 @@ export default {
   "{name} size görev verdi: {title}": "{name} gave you a task: {title}",
   "{name} verdi": "From {name}",
   "{x} görevini sil": "Delete the task {x}",
+  "Görev verilen kişinin listesinden de kalkar.": "It also leaves the assignee's list.",
 } satisfies Catalog;

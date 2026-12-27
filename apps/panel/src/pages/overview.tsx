@@ -426,9 +426,18 @@ function Face({ person, slug, ...rest }: { person: Person; slug: string }) {
 }
 
 function Mine({ me, slug }: { me: NonNullable<Data["me"]>; slug: string }) {
+  // Open tasks from the chat count as waiting work, as in the inbox badge.
+  const { tenantId, features } = usePanel();
+  const [chat, setChat] = useState(0);
+  useEffect(() => {
+    if (features.has("chat"))
+      void supabase.rpc("chat_my_tasks", { p_tenant_id: tenantId }).then(({ data }) => {
+        setChat((data as unknown[] | null)?.length ?? 0);
+      });
+  }, [tenantId, features]);
   const rows = [
     { label: t("Onayınızı bekleyen"), count: me.approvals, to: "onaylar" },
-    { label: t("Yanıtınızı bekleyen iş"), count: me.flow_tasks ?? 0, to: "onaylar" },
+    { label: t("Yanıtınızı bekleyen iş"), count: (me.flow_tasks ?? 0) + chat, to: "onaylar" },
     {
       label: me.tasks_overdue
         ? t("Göreviniz, {count} tanesi gecikmiş", { count: me.tasks_overdue })

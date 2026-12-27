@@ -6466,4 +6466,6 @@ export default {
   "{name} size görev verdi: {title}": "{name} le ha asignado una tarea: {title}",
   "{name} verdi": "De {name}",
   "{x} görevini sil": "Eliminar la tarea {x}",
+  "Görev verilen kişinin listesinden de kalkar.":
+    "También desaparece de la lista de la persona asignada.",
 } satisfies Catalog;

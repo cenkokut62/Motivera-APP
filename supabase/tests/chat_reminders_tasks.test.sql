@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(18);
+select plan(22);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000058a0', 'cn-owner-a@example.invalid'),
@@ -106,6 +106,36 @@ select public.chat_delete(pg_temp.m(1));
 reset role;
 select is((select count(*)::int from private.chat_tasks where tenant_id = pg_temp.tid('cn-test-a')), 1,
   'the task stays when its message is deleted');
+
+-- Kept as long as the firm keeps chat: closed ones leave, open ones wait.
+update private.chat_tasks set created_at = now() - interval '2 months' where tenant_id = pg_temp.tid('cn-test-a');
+update public.tenants set chat_retention_months = 1 where id = pg_temp.tid('cn-test-a');
+insert into private.chat_tasks (tenant_id, conversation_id, created_by, assignee_id, title, created_at)
+select tenant_id, conversation_id, created_by, assignee_id, 'Açık kalan', now() - interval '2 months'
+from private.chat_tasks where tenant_id = pg_temp.tid('cn-test-a');
+select private.chat_cleanup();
+select is((select array_agg(title) from private.chat_tasks where tenant_id = pg_temp.tid('cn-test-a')),
+  array['Açık kalan'], 'the closed task is cleaned, the open one stays');
+
+-- No push for chat.
+insert into private.push_tokens (user_id, token, platform)
+values ('00000000-0000-4000-a000-0000000058a2', 'ExponentPushToken[test-chat-tasks]', 'ios');
+insert into public.notifications (tenant_id, employee_id, kind, data)
+select tenant_id, id, k, '{}' from public.employees, unnest(array['chat_task', 'chat_reminder', 'chat_mention']) k
+where user_id = '00000000-0000-4000-a000-0000000058a2';
+select is((select count(*)::int from private.outbox where tenant_id = pg_temp.tid('cn-test-a')
+  and channel = 'push' and template like 'chat%'), 0, 'chat never queues a push');
+
+set local role authenticated;
+select pg_temp.as_user('a1');
+select public.chat_set_rules(pg_temp.c(), p_send_admins => true);
+select public.chat_send(pg_temp.c(), pg_temp.m(3), 'duyuru');
+select pg_temp.as_user('a2');
+select throws_ok($$ select public.chat_task_create(pg_temp.m(3), 'x', '00000000-0000-4000-a000-0000000058a2') $$,
+  '42501', null, 'only who may write makes a task');
+select pg_temp.as_user('a1');
+select lives_ok($$ select public.chat_task_create(pg_temp.m(3), 'x', '00000000-0000-4000-a000-0000000058a2') $$,
+  'the admin does');
 
 select * from finish();
 rollback;

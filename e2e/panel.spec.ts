@@ -1979,6 +1979,24 @@ test("chat sets a reminder and makes a task from a message", async ({ page }) =>
     .toMatchObject({ p_title: "Listeyi bayilere gönder", p_assignee: CHAT_MERT });
   await page.screenshot({ path: "test-results/chat-task-line.png" });
 
+  await chat.getByRole("button", { name: "Fiyat listesini gözden geçir görevini sil" }).click();
+  await page.getByRole("button", { name: "Vazgeç" }).click();
+
+  // Phone, dark.
+  await page.setViewportSize({ width: 375, height: 760 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.evaluate(() => document.documentElement.classList.add("dark"));
+  await page.screenshot({ path: "test-results/chat-task-line-phone.png" });
+  await menu();
+  await page.getByRole("menuitem", { name: "Bana hatırlat" }).click();
+  await page.screenshot({ path: "test-results/chat-remind-phone.png" });
+  await page.keyboard.press("Escape");
+  await menu();
+  await page.getByRole("menuitem", { name: "Görev oluştur" }).click();
+  await page.screenshot({ path: "test-results/chat-task-phone.png" });
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1280, height: 720 });
+
   await page.goto("/ornek-tekstil/onaylar");
   await expect(page.getByRole("heading", { name: "Fiyat listesini gözden geçir" })).toBeVisible();
   await page.screenshot({ path: "test-results/chat-task-inbox.png" });

@@ -12,7 +12,7 @@ Expo uygulaması (`motivera-mobile` deposu) için backend sözleşmesi. Backend'
 2. **Talep ayrıntısı:** `request_detail` (`can_message`, `can_remind`, `budget`), `request_messages`, `send_request_message`, `remind_request`; bildirim türü `request_message` ("Talep yazışması").
 3. **Duyuru ayrıntısı:** `announcement_details` (yayınlayan, en çok 5 dosya, bağlantılar) ve `my_announcements.pinned` ("Duyurular"). Bugün yalnızca ilk dosya açılıyor.
 4. **Evrak sürüm notu:** `my_documents.note`; `version` > 1 ise "Bu sürümde değişen: …".
-5. **Bildirim metni ve dokununca açılacak ekran:** `survey_reminder`, `request_message`, `policy_reminder` (push `data.policyId`), `policy_review`.
+5. **Bildirim metni ve dokununca açılacak ekran:** `survey_reminder`, `request_message`, `policy_reminder` (push `data.policyId`), `policy_review`; yetkililerin listesinde ayrıca `chat_reminder`, `chat_task` (push yok).
 6. **Hatırlatma metni:** `approval_reminder` içinde `data.manual: true` ise "süresi doluyor" denmez.
 
 **İsteğe bağlı**

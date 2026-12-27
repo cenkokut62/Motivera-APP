@@ -6568,4 +6568,6 @@ export default {
   "{name} size görev verdi: {title}": "{name} hat Ihnen eine Aufgabe gegeben: {title}",
   "{name} verdi": "Von {name}",
   "{x} görevini sil": "Aufgabe {x} löschen",
+  "Görev verilen kişinin listesinden de kalkar.":
+    "Sie verschwindet auch aus der Liste der zuständigen Person.",
 } satisfies Catalog;

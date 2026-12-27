@@ -1094,7 +1094,7 @@ function MessageRow({
             })}
           </span>
         )}
-        {tasks.length > 0 && !m.deleted && <MessageTasks tasks={tasks} onDone={onTasksChanged} />}
+        {tasks.length > 0 && <MessageTasks tasks={tasks} onDone={onTasksChanged} />}
         {replies && (
           <button
             type="button"
@@ -1197,10 +1197,12 @@ function MessageRow({
               <CalendarClock />
               {t("Bana hatırlat")}
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={onTask}>
-              <CircleCheck />
-              {t("Görev oluştur")}
-            </DropdownMenuItem>
+            {canWrite && (
+              <DropdownMenuItem onSelect={onTask}>
+                <CircleCheck />
+                {t("Görev oluştur")}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onSelect={onForward}>
               <Forward />
               {t("İlet")}

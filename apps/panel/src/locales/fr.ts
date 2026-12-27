@@ -6519,4 +6519,6 @@ export default {
   "{name} size görev verdi: {title}": "{name} vous a attribué une tâche : {title}",
   "{name} verdi": "De la part de {name}",
   "{x} görevini sil": "Supprimer la tâche {x}",
+  "Görev verilen kişinin listesinden de kalkar.":
+    "Elle disparaît aussi de la liste de la personne chargée.",
 } satisfies Catalog;

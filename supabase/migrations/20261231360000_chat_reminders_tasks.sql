@@ -135,6 +135,10 @@ begin
   if v_title is null or length(v_title) > 200 then
     raise exception 'Görev başlığı 1 ile 200 karakter arasında olmalı' using errcode = '22023';
   end if;
+  if (select c.send_admins_only from private.chat_conversations c where c.id = x.conversation_id)
+      and not private.chat_manageable(x.conversation_id, v_me) then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
   -- The assignee must be able to open the message.
   if not exists (select 1 from private.chat_members m where m.conversation_id = x.conversation_id
       and m.user_id = p_assignee and x.created_at >= m.joined_at and private.chat_in_reach(x.thread_id, m.joined_at)
@@ -236,6 +240,26 @@ $$;
 select pg_temp.patch('private.chat_delete(uuid)', 'delete from private.chat_saves where message_id = x.id;',
   'delete from private.chat_saves where message_id = x.id;
   delete from private.chat_reminders where message_id = x.id;');
+
+-- Closed tasks leave with the firm's retention period; open ones stay until someone closes them.
+create or replace function private.chat_cleanup()
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from private.chat_messages x using public.tenants t
+  where t.id = x.tenant_id and t.chat_retention_months is not null
+    and x.created_at < now() - make_interval(months => t.chat_retention_months);
+  delete from private.chat_tasks k using public.tenants t
+  where t.id = k.tenant_id and t.chat_retention_months is not null and k.done_at is not null
+    and k.created_at < now() - make_interval(months => t.chat_retention_months);
+$$;
+
+-- Chat notifications stay in the app: there is no push text for them, and a task title is the writer's own words.
+-- Like mentions, both stay in the app: no push, and a task title is the writer's own words.
+select pg_temp.patch('private.queue_push()', 'new.kind not in (''chat_mention'', ''quota_over'')',
+  'new.kind not in (''chat_mention'', ''chat_reminder'', ''chat_task'', ''quota_over'')');
 
 create function public.chat_remind(p_message_id uuid, p_at timestamptz)
 returns void
