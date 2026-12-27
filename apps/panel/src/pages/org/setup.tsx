@@ -1,5 +1,5 @@
 import { t } from "@motivera/ui/i18n";
-import { Button, Textarea, cn } from "@motivera/ui";
+import { Button, ConfirmDialog, Textarea, cn } from "@motivera/ui";
 import { Check, List, Plus, Upload, X } from "@motivera/ui/icons";
 import { useState } from "react";
 import {
@@ -10,6 +10,7 @@ import {
   byId,
   childrenOf,
   fullName,
+  members,
   newId,
   quickBuild,
   rank,
@@ -52,7 +53,16 @@ export function Setup({
   const anchor = anchorOf(s, company.id);
   const hasProjects = usesProjects ?? projects.length > 0;
   const addExec = (title: string) => set(addTop(s, company.id, title));
-  const remove = (u: Unit) => set(removeUnit(s, u.id), t("{name} kaldırıldı", { name: u.name }));
+  const [removing, setRemoving] = useState<Unit | null>(null);
+  const drop = (u: Unit) => set(removeUnit(s, u.id), t("{name} kaldırıldı", { name: u.name }));
+  /** A unit with somebody or something in it asks first; this step is open to firms in use. */
+  const remove = (u: Unit) =>
+    u.head ||
+    members(s, u.id).length ||
+    childrenOf(s, u.id).length ||
+    s.roles.some((r) => r.unit === u.id)
+      ? setRemoving(u)
+      : drop(u);
   /** Indented lines: two spaces put a line under the one above. */
   const pasteList = () => {
     let next = s;
@@ -390,6 +400,18 @@ export function Setup({
           </ul>
         </>
       )}
+      <ConfirmDialog
+        open={!!removing}
+        onOpenChange={(open) => !open && setRemoving(null)}
+        title={t("{name} silinsin mi?", { name: removing?.name ?? "" })}
+        points={[
+          t("İçindeki kişiler ve alt birimler bir üst birime geçer."),
+          t("Görevleri kaldırılır. Bu birimi hedefleyen duyuru ve evraklardan da çıkar."),
+          t("Geri al birimi ve kişileri geri getirir; duyuru ve evrak hedefleri geri gelmez."),
+        ]}
+        confirmLabel={t("Sil")}
+        onConfirm={() => removing && drop(removing)}
+      />
     </div>
   );
 }

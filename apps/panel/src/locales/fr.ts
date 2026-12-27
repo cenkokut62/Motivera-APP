@@ -6390,4 +6390,6 @@ export default {
     "Les noms comptent au plus 100 caractères ; l'effectif doit être un entier de 1 à 10 000.",
   "Kadroyu görmek için personel görüntüleme yetkisi gerekir.":
     "Voir l'effectif nécessite l'autorisation de consulter le personnel.",
+  "Bu lokasyonu hedefleyen evraklardan da çıkar; geri al bu hedefi getirmez.":
+    "Le site est aussi retiré des documents qui le ciblent ; l'annulation ne rétablit pas ce ciblage.",
 } satisfies Catalog;

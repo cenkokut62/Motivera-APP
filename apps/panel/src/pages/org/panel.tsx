@@ -299,15 +299,17 @@ export function Panel({ u }: { u: Unit }) {
                   <span className="block truncate text-sm text-foreground-muted">{u.title}</span>
                 )}
               </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-expanded={editHead}
-                onClick={() => setEditHead(!editHead)}
-              >
-                <PencilLine />
-                {t("Değiştir")}
-              </Button>
+              {canEdit && canMove && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-expanded={editHead}
+                  onClick={() => setEditHead(!editHead)}
+                >
+                  <PencilLine />
+                  {t("Değiştir")}
+                </Button>
+              )}
             </div>
           )}
           {canEdit && canMove && (!head || editHead) && <Manager u={u} />}

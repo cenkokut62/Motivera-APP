@@ -6435,4 +6435,6 @@ export default {
     "Namen dürfen höchstens 100 Zeichen haben; die Stellenzahl muss eine ganze Zahl von 1 bis 10.000 sein.",
   "Kadroyu görmek için personel görüntüleme yetkisi gerekir.":
     "Für den Stellenplan brauchen Sie das Recht, Personal anzusehen.",
+  "Bu lokasyonu hedefleyen evraklardan da çıkar; geri al bu hedefi getirmez.":
+    "Der Standort entfällt auch aus Dokumenten, die ihn adressieren; Rückgängig stellt das nicht wieder her.",
 } satisfies Catalog;

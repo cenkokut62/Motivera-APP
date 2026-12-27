@@ -6306,4 +6306,6 @@ export default {
     "Names can have at most 100 characters; headcount must be a whole number from 1 to 10,000.",
   "Kadroyu görmek için personel görüntüleme yetkisi gerekir.":
     "You need permission to view personnel to see headcount.",
+  "Bu lokasyonu hedefleyen evraklardan da çıkar; geri al bu hedefi getirmez.":
+    "It also leaves the documents that target this location; undo does not bring that target back.",
 } satisfies Catalog;

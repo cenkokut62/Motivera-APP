@@ -572,10 +572,14 @@ const org: OrgData = {
 
 export function PreviewOrganization() {
   // ?bos: a firm right after signup, with no structure yet.
-  const empty = new URLSearchParams(window.location.search).has("bos");
-  const data = empty
-    ? { ...org, organizations: [], locations: [], departments: [], teams: [], positions: [] }
-    : org;
+  // ?kur: the company is there, the step by step setup is next.
+  const query = new URLSearchParams(window.location.search);
+  const bare = { ...org, locations: [], departments: [], teams: [], positions: [] };
+  const data = query.has("bos")
+    ? { ...bare, organizations: [] }
+    : query.has("kur")
+      ? { ...bare, people: [] }
+      : org;
   return <OrganizationView panel={panel} data={data} />;
 }
 

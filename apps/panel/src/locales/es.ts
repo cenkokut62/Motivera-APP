@@ -6337,4 +6337,6 @@ export default {
     "Los nombres admiten 100 caracteres como máximo; la plantilla debe ser un entero de 1 a 10 000.",
   "Kadroyu görmek için personel görüntüleme yetkisi gerekir.":
     "Para ver la plantilla necesita permiso para ver el personal.",
+  "Bu lokasyonu hedefleyen evraklardan da çıkar; geri al bu hedefi getirmez.":
+    "También se quita de los documentos dirigidos a este lugar; deshacer no recupera ese destino.",
 } satisfies Catalog;

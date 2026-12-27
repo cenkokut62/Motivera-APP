@@ -1,5 +1,5 @@
 import { t } from "@motivera/ui/i18n";
-import { Avatar, AvatarStack, Button, IconTile, cn } from "@motivera/ui";
+import { ConfirmDialog, Avatar, AvatarStack, Button, IconTile, cn } from "@motivera/ui";
 import { MapPin, PencilLine, Trash2 } from "@motivera/ui/icons";
 import { useState } from "react";
 import {
@@ -157,8 +157,9 @@ export function Staffing() {
 }
 
 export function Locations() {
-  const { s, set, company, seesStaff } = use();
+  const { s, set, company, seesStaff, canEdit } = use();
   const [editing, setEditing] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null);
   return (
     <div>
       <ul>
@@ -184,15 +185,17 @@ export function Locations() {
                   )}
                 </span>
                 <AvatarStack people={people} max={6} size={26} />
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-expanded={editing === l.id}
-                  aria-label={t("{name} düzenle", { name: l.name })}
-                  onClick={() => setEditing(editing === l.id ? null : l.id)}
-                >
-                  <PencilLine />
-                </Button>
+                {canEdit && (
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-expanded={editing === l.id}
+                    aria-label={t("{name} düzenle", { name: l.name })}
+                    onClick={() => setEditing(editing === l.id ? null : l.id)}
+                  >
+                    <PencilLine />
+                  </Button>
+                )}
                 {editing === l.id && (
                   <div className="flex w-full max-w-sm items-center gap-2">
                     <Text
@@ -213,12 +216,7 @@ export function Locations() {
                       size="sm"
                       className="text-danger"
                       disabled={people.length > 0 || roles.length > 0}
-                      onClick={() =>
-                        set(
-                          { ...s, locations: s.locations.filter((x) => x.id !== l.id) },
-                          t("{name} silindi", { name: l.name }),
-                        )
-                      }
+                      onClick={() => setRemoving(l)}
                     >
                       <Trash2 />
                       {t("Sil")}
@@ -229,11 +227,27 @@ export function Locations() {
             );
           })}
       </ul>
-      <AddLine
-        hint={t("Lokasyon ekle, Enter")}
-        className="max-w-sm border-t border-border pt-3"
-        onAdd={(name) =>
-          set({ ...s, locations: [...s.locations, { id: newId(), org: company.id, name }] })
+      {canEdit && (
+        <AddLine
+          hint={t("Lokasyon ekle, Enter")}
+          className="max-w-sm border-t border-border pt-3"
+          onAdd={(name) =>
+            set({ ...s, locations: [...s.locations, { id: newId(), org: company.id, name }] })
+          }
+        />
+      )}
+      <ConfirmDialog
+        open={!!removing}
+        onOpenChange={(open) => !open && setRemoving(null)}
+        title={t("{name} silinsin mi?", { name: removing?.name ?? "" })}
+        points={[t("Bu lokasyonu hedefleyen evraklardan da çıkar; geri al bu hedefi getirmez.")]}
+        confirmLabel={t("Sil")}
+        onConfirm={() =>
+          removing &&
+          set(
+            { ...s, locations: s.locations.filter((x) => x.id !== removing.id) },
+            t("{name} silindi", { name: removing.name }),
+          )
         }
       />
     </div>
