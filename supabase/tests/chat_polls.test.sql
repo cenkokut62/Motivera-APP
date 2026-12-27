@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(14);
+select plan(18);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000058a0', 'cn-owner-a@example.invalid'),
@@ -72,6 +72,17 @@ select public.chat_vote(pg_temp.m(1), null);
 select is((select counts[2] from public.chat_polls_of(pg_temp.c())), 1, 'and can be taken back');
 select throws_ok($$ select public.chat_vote(pg_temp.m(1), 2) $$, '42501', null, 'no such option');
 select throws_ok($$ select public.chat_vote(pg_temp.m(2), 0) $$, '42501', null, 'not a poll');
+
+select pg_temp.as_user('a3');
+select throws_ok($$ select public.chat_vote(pg_temp.m(1), 0) $$, '42501', null, 'not a member: no vote');
+select throws_ok($$ select * from public.chat_polls_of(pg_temp.c()) $$, '42501', null, 'and no reading');
+reset role;
+insert into private.chat_members (conversation_id, tenant_id, user_id, joined_at)
+select pg_temp.c(), pg_temp.tid('cn-test-a'), '00000000-0000-4000-a000-0000000058a3', clock_timestamp();
+set local role authenticated;
+select pg_temp.as_user('a3');
+select throws_ok($$ select public.chat_vote(pg_temp.m(1), 0) $$, '42501', null, 'joined later: no vote');
+select is((select count(*)::int from public.chat_polls_of(pg_temp.c())), 0, 'and the poll is not listed');
 
 select pg_temp.as_user('b0');
 select throws_ok($$ select public.chat_vote(pg_temp.m(1), 0) $$, '42501', null, 'another firm cannot vote');

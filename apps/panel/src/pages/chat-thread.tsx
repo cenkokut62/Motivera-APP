@@ -852,6 +852,7 @@ export function ChatThread({
         <NewPollDialog
           conversationId={chat.id}
           thread={root}
+          direct={chat.direct}
           onClose={() => setCommand(null)}
           onDone={() => {
             setCommand(null);
@@ -1628,11 +1629,13 @@ function Composer({
             size="icon"
             aria-label={t("Komutlar")}
             title={t("Komutlar")}
-            disabled={text.trim() !== "" && !text.startsWith("/")}
+            // Phones have no room for it; typing "/" does the same.
+            className="max-sm:hidden"
+            disabled={text !== "" && text !== "/"}
             onClick={() => {
               setDismissed(false);
               setActive(0);
-              change(text.startsWith("/") ? "" : "/");
+              change(text === "/" ? "" : "/");
               box.current?.focus();
             }}
           >

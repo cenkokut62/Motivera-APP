@@ -6485,4 +6485,5 @@ export default {
     "El título se envía como mensaje y la tarea queda vinculada a él.",
   "Mesaj gönderildi ama görev açılamadı. Mesajın menüsünden yeniden deneyin.":
     "El mensaje se envió pero no se pudo crear la tarea. Inténtelo de nuevo desde el menú del mensaje.",
+  "Herkes bir seçeneğe oy verir.": "Cada persona vota una opción.",
 } satisfies Catalog;

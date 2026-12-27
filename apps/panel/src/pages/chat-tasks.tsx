@@ -14,7 +14,7 @@ import {
   toast,
 } from "@motivera/ui";
 import { CalendarClock, CircleCheck, Trash2 } from "@motivera/ui/icons";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -147,17 +147,20 @@ export function NewTaskDialog({
   const [assignee, setAssignee] = useState(people.length === 1 ? people[0]!.id : "");
   const [due, setDue] = useState("");
   const [busy, setBusy] = useState(false);
+  // One id for the posted title, so a retry after a lost answer does not post it twice.
+  const posted = useRef(crypto.randomUUID());
   async function save() {
     if (!title.trim() || !assignee) return;
     setBusy(true);
     let target = messageId;
     if (!target) {
-      target = crypto.randomUUID();
+      target = posted.current;
       const sent = await supabase.rpc("chat_send", {
         p_conversation_id: compose!.conversationId,
         p_id: target,
         p_body: title.trim(),
         p_thread: compose!.thread ?? null,
+        p_mentions: [],
       });
       if (sent.error) {
         setBusy(false);
@@ -177,7 +180,9 @@ export function NewTaskDialog({
       if (messageId)
         return void toast.error(error.code === "22023" ? error.message : t("Görev oluşturulamadı"));
       // The message is already there: close, so that a second try does not post it again.
-      toast.error(t("Mesaj gönderildi ama görev açılamadı. Mesajın menüsünden yeniden deneyin."));
+      toast.error(t("Mesaj gönderildi ama görev açılamadı. Mesajın menüsünden yeniden deneyin."), {
+        description: error.code === "22023" ? error.message : undefined,
+      });
       return onDone();
     }
     toast.success(t("Görev verildi"));

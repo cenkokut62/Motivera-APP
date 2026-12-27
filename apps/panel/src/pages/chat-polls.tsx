@@ -1,6 +1,6 @@
 import { t } from "@motivera/ui/i18n";
 import { Button, Dialog, DialogContent, Field, Input, cn, toast } from "@motivera/ui";
-import { ChartColumn, Plus, Trash2 } from "@motivera/ui/icons";
+import { ChartColumn, Check, Plus, Trash2 } from "@motivera/ui/icons";
 import { useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { own } from "./payroll-section";
@@ -42,7 +42,10 @@ export function PollBox({ poll, onDone }: { poll: Poll; onDone: () => void }) {
             className="absolute inset-y-0 left-0 bg-accent-soft transition-[width] motion-reduce:transition-none"
             style={{ width: `${total ? ((poll.counts[i] ?? 0) / total) * 100 : 0}%` }}
           />
-          <span className="relative min-w-0 break-words">{label}</span>
+          <span className="relative flex min-w-0 flex-1 items-center gap-1.5 break-words">
+            {poll.mine === i && <Check aria-hidden className="size-3.5 shrink-0 text-primary" />}
+            {label}
+          </span>
           <span className="relative tabular-nums">{poll.counts[i] ?? 0}</span>
         </button>
       ))}
@@ -57,11 +60,14 @@ export function PollBox({ poll, onDone }: { poll: Poll; onDone: () => void }) {
 export function NewPollDialog({
   conversationId,
   thread,
+  direct,
   onClose,
   onDone,
 }: {
   conversationId: string;
   thread?: string;
+  /** With two people the totals give the other vote away. */
+  direct: boolean;
   onClose: () => void;
   onDone: () => void;
 }) {
@@ -91,7 +97,11 @@ export function NewPollDialog({
       <DialogContent
         icon={ChartColumn}
         title={t("Anket başlat")}
-        description={t("Herkes bir seçeneğe oy verir. Kimin neyi seçtiği gösterilmez.")}
+        description={
+          direct
+            ? t("Herkes bir seçeneğe oy verir.")
+            : t("Herkes bir seçeneğe oy verir. Kimin neyi seçtiği gösterilmez.")
+        }
         footer={
           <>
             <Button variant="secondary" onClick={onClose}>

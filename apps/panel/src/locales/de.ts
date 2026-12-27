@@ -6587,4 +6587,5 @@ export default {
     "Der Titel wird als Nachricht gesendet und die Aufgabe damit verknüpft.",
   "Mesaj gönderildi ama görev açılamadı. Mesajın menüsünden yeniden deneyin.":
     "Die Nachricht wurde gesendet, die Aufgabe aber nicht erstellt. Versuchen Sie es über das Nachrichtenmenü erneut.",
+  "Herkes bir seçeneğe oy verir.": "Alle stimmen für eine Option.",
 } satisfies Catalog;

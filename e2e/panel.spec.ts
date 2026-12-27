@@ -2104,8 +2104,10 @@ test("chat starts a poll and a task from the slash commands", async ({ page }) =
   const box = chat.getByRole("textbox", { name: "Mesaj" });
   await box.fill("/");
   await expect(page.getByRole("option")).toHaveCount(2);
-  await page.waitForTimeout(600);
   await page.screenshot({ path: "test-results/chat-commands.png" });
+  // The button does not wipe what was typed.
+  await box.fill("/klasör/dosya");
+  await expect(chat.getByRole("button", { name: "Komutlar" })).toBeDisabled();
   // A path is an ordinary message.
   await box.fill("/klasör/dosya");
   await expect(page.getByRole("option")).toHaveCount(0);
@@ -2118,7 +2120,6 @@ test("chat starts a poll and a task from the slash commands", async ({ page }) =
   await dialog.getByRole("textbox", { name: "Soru" }).fill("Toplantı ne zaman?");
   await dialog.getByRole("textbox", { name: "1. seçenek" }).fill("Sabah");
   await dialog.getByRole("textbox", { name: "2. seçenek" }).fill("Öğleden sonra");
-  await page.waitForTimeout(600);
   await page.screenshot({ path: "test-results/chat-poll-new.png" });
   await dialog.getByRole("button", { name: "Anketi gönder" }).click();
   await expect
@@ -2137,6 +2138,5 @@ test("chat starts a poll and a task from the slash commands", async ({ page }) =
   await page.setViewportSize({ width: 375, height: 760 });
   await page.evaluate(() => document.documentElement.classList.add("dark"));
   await box.fill("/");
-  await page.waitForTimeout(900);
   await page.screenshot({ path: "test-results/chat-poll-phone.png" });
 });

@@ -6453,4 +6453,5 @@ export default {
     "The title is posted as a message and the task is linked to it.",
   "Mesaj gönderildi ama görev açılamadı. Mesajın menüsünden yeniden deneyin.":
     "The message was sent but the task could not be created. Try again from the message menu.",
+  "Herkes bir seçeneğe oy verir.": "Everyone votes for one option.",
 } satisfies Catalog;

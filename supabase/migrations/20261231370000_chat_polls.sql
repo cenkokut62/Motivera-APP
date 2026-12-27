@@ -49,7 +49,7 @@ begin
     end if;
     return;
   end if;
-  perform private.chat_send(p_conversation_id, p_id, p_question, null, '[]'::jsonb, null, false, false, p_thread);
+  perform private.chat_send(p_conversation_id, p_id, p_question, null, '[]'::jsonb, '{}'::uuid[], false, false, p_thread);
   insert into private.chat_polls (message_id, options) values (p_id, v_options) on conflict do nothing;
 end
 $$;

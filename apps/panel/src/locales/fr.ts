@@ -6538,4 +6538,5 @@ export default {
     "Le titre est publié comme message et la tâche y est liée.",
   "Mesaj gönderildi ama görev açılamadı. Mesajın menüsünden yeniden deneyin.":
     "Le message est envoyé mais la tâche n'a pas pu être créée. Réessayez depuis le menu du message.",
+  "Herkes bir seçeneğe oy verir.": "Chacun vote pour une option.",
 } satisfies Catalog;
