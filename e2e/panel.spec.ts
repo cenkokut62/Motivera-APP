@@ -2331,11 +2331,21 @@ test("chat schedules, pins, marks unread and narrows a search", async ({ page })
           body: "Pazartesi puantajı kapatıyoruz.",
           send_at: "2027-01-04T06:00:00+00:00",
           failed: null,
+          files: [{ path: "ornek/z", name: "puantaj.xlsx" }],
+          reply_to: null,
+          mentions: [],
         },
       ],
+      chat_reschedule: true,
       chat_search: [],
     },
   });
+  // The upload is not JSON, so it does not go through the fake RPCs.
+  await page.route("**/storage/v1/object/chat-files/**", (route) =>
+    route.request().method() === "POST"
+      ? route.fulfill({ json: { Key: "k" }, headers: { "access-control-allow-origin": "*" } })
+      : route.fallback(),
+  );
   await signIn(page);
   await page.goto(`/ornek-tekstil/sohbet/${CHAT_DIRECT.id}`);
   const list = page.getByRole("navigation", { name: "Sohbetler" });
@@ -2349,6 +2359,35 @@ test("chat schedules, pins, marks unread and narrows a search", async ({ page })
     .toMatchObject({ p_conversation_id: CHAT_DIRECT.id, p_body: "Dönünce bakar mısın?" });
   await expect(box).toHaveValue("");
   expect(calls.chat_send).toBeUndefined();
+
+  // A reply keeps its quote when it waits.
+  await chat.getByRole("button", { name: /seçenekler/ }).click();
+  await page.getByRole("menuitem", { name: "Yanıtla" }).click();
+  await box.fill("Hazır olunca gönderirim.");
+  await chat.getByRole("button", { name: "Sonra gönder" }).click();
+  await page.getByRole("dialog").getByRole("button").nth(1).click();
+  await expect
+    .poll(() => calls.chat_schedule?.[1])
+    .toMatchObject({ p_reply_to: "00000000-0000-4000-a000-000000000e01", p_files: [] });
+  await expect(box).toHaveValue("");
+
+  // A file without a word can wait too.
+  await chat.locator("input[type=file]").setInputFiles({
+    name: "puantaj.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Ocak puantajı"),
+  });
+  const attached = chat.getByRole("list", { name: "Eklenen dosyalar" });
+  await expect(attached.getByText("puantaj.txt")).toBeVisible();
+  await chat.getByRole("button", { name: "Sonra gönder" }).click();
+  await page.getByRole("dialog").getByRole("button").nth(1).click();
+  await expect
+    .poll(() => calls.chat_schedule?.[2])
+    .toMatchObject({ p_body: "", p_files: [{ name: "puantaj.txt" }] });
+  expect((calls.chat_schedule![2] as { p_files: { path: string }[] }).p_files[0]!.path).toMatch(
+    /\.txt$/,
+  );
+  await expect(attached).toHaveCount(0);
 
   await chat.getByRole("button", { name: "Sohbet bilgisi" }).click();
   await page.getByRole("switch", { name: "Sohbeti üste sabitle" }).click();
@@ -2392,6 +2431,19 @@ test("chat schedules, pins, marks unread and narrows a search", async ({ page })
 
   await page.getByRole("combobox", { name: "Sohbetleri süz" }).click();
   await page.getByRole("option", { name: "Zamanlanmış" }).click();
+  await expect(list.getByText("Dosya: puantaj.xlsx")).toBeVisible();
+  await list.getByRole("button", { name: /mesajını düzenle/ }).click();
+  const edit = page.getByRole("dialog");
+  await edit.getByLabel("Mesaj").fill("Salı puantajı kapatıyoruz.");
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "test-results/chat-scheduled-edit.png" });
+  await edit.getByRole("button", { name: "Kaydet" }).click();
+  await expect
+    .poll(() => calls.chat_reschedule?.[0])
+    .toMatchObject({
+      p_id: "00000000-0000-4000-a000-000000000e02",
+      p_body: "Salı puantajı kapatıyoruz.",
+    });
   await expect(list.getByText("Pazartesi puantajı kapatıyoruz.")).toBeVisible();
   await page.screenshot({ path: "test-results/chat-scheduled.png" });
   await list.getByRole("button", { name: /mesajını iptal et/ }).click();
