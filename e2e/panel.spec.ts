@@ -2615,3 +2615,63 @@ test("chat opens a PDF in place and writes to a member without offering the pers
   await expect.poll(() => calls.chat_start?.[0]).toMatchObject({ p_users: [CHAT_MERT] });
   await expect(page).toHaveURL(new RegExp(`/sohbet/${CHAT_DIRECT.id}$`));
 });
+
+test("the leave calendar draws people on the month and records a late arrival against the shift", async ({
+  page,
+}) => {
+  const person = {
+    id: "00000000-0000-4000-a000-0000000000e1",
+    first_name: "Ayşe",
+    last_name: "Demirtaş",
+    positions: { departments: { name: "Üretim" } },
+  };
+  const leave = {
+    employee_id: person.id,
+    full_name: "Ayşe Demirtaş",
+    from_date: "2027-01-12",
+    to_date: "2027-01-14",
+    half: false,
+    pending: false,
+    run_id: "00000000-0000-4000-a000-0000000000f1",
+    start_time: null,
+    end_time: null,
+    department_id: "d1",
+    department: "Üretim",
+  };
+  const calls = await mockBackend(page, {
+    rpc: {
+      leave_calendar: [leave],
+      firm_days_off: [{ day: "2027-01-01", name: "Yılbaşı" }],
+      employee_shift: [
+        {
+          calendar: "Merkez ofis",
+          hours: [
+            ["09:00", "12:30"],
+            ["13:30", "18:00"],
+          ],
+        },
+      ],
+      my_permissions: ["panel.access", "employees.leave.view", "employees.leave.edit"],
+      my_features: ["flows", "leave"],
+    },
+    tables: { employees: [person] },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/izin-takvimi?gun=2027-01-12");
+
+  await page.getByRole("button", { name: /1 kişi izinde/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("Ayşe Demirtaş");
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: "Devamsızlık ekle" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Geç geldi" }).click();
+  await dialog.getByLabel("Tarih").fill("2027-01-12");
+  await dialog.getByLabel("Çalışan").click();
+  await page.getByRole("option", { name: /Ayşe Demirtaş/ }).click();
+  await dialog.getByLabel("Geldiği saat").fill("10:25");
+  await expect(dialog.getByText("1 saat 25 dakika geç geldi.")).toBeVisible();
+  await dialog.getByRole("button", { name: "Kaydet" }).click();
+  await expect.poll(() => calls["POST absences"]).toHaveLength(1);
+  expect(calls["POST absences"]![0]).toMatchObject({ kind: "late", at_time: "10:25" });
+});

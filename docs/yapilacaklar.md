@@ -190,6 +190,9 @@ Denenen: izin (ret, onay, bakiye), onay zinciri (ikinci hesap), duyuru, anket, z
 - **`security.txt`** 2027-12-01'de sona erer, tarih yenilenmeli; ilk dağıtımdan sonra canlı adreste açıldığı kontrol edilmeli.
 
 ## İzin
+
+- Devamsızlık raporu ve CSV'si (`absence_report`) geliş/çıkış saatini ve süreyi henüz göstermiyor (firma verisi kopyasında var).
+- İzin takvimindeki tek bir talebi açan ekran yok; yan panelde onay bekleyen izin yalnızca Onay kutusu'na, kişi karta bağlanır.
 - Raporlu izin (KVKK kararı bekliyor). Koruyucu aile izni şablonu yok. Engelli çocuk izninde yıllık toplam denetlenmez, sınır tek talep içindir.
 - Analık izni uzatması ayrı taleptir; onaylı talep değiştirilmez.
 - Analık, evlat edinme ve engelli çocuk izni türlerinin yöneticiye ve izin yetkililerine görünmesi, aydınlatma metnine eklenmesi KVKK avukatına sorulacak.
