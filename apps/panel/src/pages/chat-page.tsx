@@ -10,6 +10,7 @@ import { supabase } from "../lib/supabase";
 import { matches } from "./audience";
 import { NewChatDialog, RetentionNote } from "./chat-dialogs";
 import { UNKNOWN_PERSON, listTime, previewText } from "./chat-format";
+import { SoundSettings } from "./chat-notify";
 import { ChatIcon, ChatThread } from "./chat-thread";
 
 interface Hit {
@@ -50,6 +51,7 @@ export function ChatPage() {
           )}
         >
           <ConversationList base={base} openId={conversationId} onNew={() => setStarting(true)} />
+          <SoundSettings />
           <RetentionNote />
         </div>
         <div className={cn("min-w-0 flex-1", conversationId ? "flex" : "hidden lg:flex")}>

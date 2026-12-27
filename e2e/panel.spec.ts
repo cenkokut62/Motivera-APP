@@ -1534,3 +1534,69 @@ test("reports filter the table and log every download", async ({ page }) => {
     expect.objectContaining({ p_report: "izin", p_format: "csv", p_rows: 2 }),
   ]);
 });
+
+const CHAT_ME = "00000000-0000-4000-a000-000000000001";
+const CHAT_MERT = "00000000-0000-4000-a000-0000000000e1";
+const chatMember = (user_id: string, name: string, manager: boolean) => ({
+  user_id,
+  name,
+  avatar_path: null,
+  manager,
+  active: true,
+  last_read_at: "2026-12-27T09:00:00Z",
+});
+const CHAT_GROUP = {
+  id: "00000000-0000-4000-a000-0000000000f1",
+  title: "Ocak bordrosu",
+  direct: false,
+  last_message_at: "2026-12-27T09:00:00Z",
+  last: null,
+  unread: 0,
+  muted: false,
+  manageable: true,
+  members: [chatMember(CHAT_ME, "Elif Kaya", true), chatMember(CHAT_MERT, "Mert Aksoy", false)],
+  about: "Puantaj ve ödeme hazırlığı",
+  photo_path: null,
+  send_admins_only: false,
+  info_admins_only: true,
+  add_admins_only: true,
+};
+
+test("chat mentions by id and manages a group", async ({ page }) => {
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_features: ["chat"],
+      chat_list: [CHAT_GROUP],
+      chat_messages_of: [],
+      chat_reactions_of: [],
+    },
+  });
+  await signIn(page);
+  await page.goto(`/ornek-tekstil/sohbet/${CHAT_GROUP.id}`);
+
+  const box = page.getByRole("textbox", { name: "Mesaj", exact: true });
+  await box.pressSequentially("Merhaba @me");
+  await expect(page.getByRole("option", { name: /Mert Aksoy/ })).toBeVisible();
+  await box.press("Enter");
+  await expect(box).toHaveValue("Merhaba @Mert Aksoy ");
+  expect(calls["chat_send"]).toBeUndefined();
+  await box.press("Enter");
+  await expect.poll(() => calls["chat_send"]?.length).toBe(1);
+  expect(calls["chat_send"]![0]).toMatchObject({ p_mentions: [CHAT_MERT] });
+
+  await page.getByRole("button", { name: "Grup bilgisi" }).click();
+  await page.getByRole("button", { name: "Mert Aksoy: yönetici yap" }).click();
+  await expect
+    .poll(() => calls["chat_set_admin"])
+    .toEqual([{ p_conversation_id: CHAT_GROUP.id, p_user_id: CHAT_MERT, p_admin: true }]);
+  await page.getByRole("switch", { name: "Yalnızca yöneticiler yazsın" }).click();
+  await expect
+    .poll(() => calls["chat_set_rules"])
+    .toEqual([{ p_conversation_id: CHAT_GROUP.id, p_send_admins: true }]);
+  await page.screenshot({ path: "test-results/chat-group.png" });
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: "Bildirim sesi" }).click();
+  await page.getByRole("button", { name: "Damla" }).click();
+  expect(await page.evaluate(() => localStorage.getItem("motivera-chat-sound"))).toContain("damla");
+});

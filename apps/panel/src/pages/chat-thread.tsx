@@ -39,6 +39,7 @@ import {
   type KeyboardEvent,
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -64,11 +65,15 @@ import {
   mergeLatest,
   micros,
 } from "./chat-format";
+import { ALL, mentionAt, mentionIds, mentionMatches, mentionParts } from "./chat-mention";
+import { MentionList, type Offer } from "./chat-mention-list";
 
 const PAGE = 50;
 const MAX_PAGE = 200;
 /** Messages of one person within five minutes read as one block. */
 const BLOCK = 5 * 60 * 1e6;
+/** "@herkes": everybody in a group. */
+const EVERYONE = t("herkes");
 
 /** Sent from this tab and not confirmed yet. */
 interface Pending {
@@ -76,6 +81,7 @@ interface Pending {
   body: string;
   replyTo: ChatMessage | null;
   files: ChatFile[];
+  mentions: string[];
   failed: string | null;
 }
 interface Attachment {
@@ -99,6 +105,16 @@ export function ChatIcon({
   size?: number;
 }) {
   const other = chat.direct ? chat.members.find((m) => m.user_id !== me) : undefined;
+  const photo = useSignedUrls("chat-files", [chat.photo_path]);
+  if (photo(chat.photo_path))
+    return (
+      <img
+        src={photo(chat.photo_path)}
+        alt=""
+        className="shrink-0 rounded-full object-cover"
+        style={{ width: size, height: size }}
+      />
+    );
   if (chat.direct)
     return (
       <Avatar
@@ -323,6 +339,7 @@ export function ChatThread({
       p_body: p.body,
       p_reply_to: p.replyTo?.id ?? null,
       p_files: p.files.map((f) => ({ path: f.path, name: f.name })),
+      p_mentions: p.mentions,
     });
     if (error)
       return setPending((all) =>
@@ -335,9 +352,9 @@ export function ChatThread({
     await refresh();
     void reload();
   }
-  function send(body: string, files: ChatFile[]) {
+  function send(body: string, files: ChatFile[], mentions: string[]) {
     atBottom.current = true;
-    void deliver({ id: crypto.randomUUID(), body, replyTo, files, failed: null });
+    void deliver({ id: crypto.randomUUID(), body, replyTo, files, mentions, failed: null });
     setReplyTo(null);
   }
   async function saveEdit(body: string) {
@@ -374,6 +391,11 @@ export function ChatThread({
   const others = chat.members.filter((m) => m.user_id !== me);
   const name = conversationName(chat, me);
   const closed = chat.direct && !others.some((m) => m.active);
+  const readOnly = chat.send_admins_only && !chat.manageable;
+  const mentionNames = [
+    ...chat.members.flatMap((m) => (m.name ? [m.name] : [])),
+    ...(chat.direct ? [] : [EVERYONE]),
+  ];
   const writing = others.filter((m) => Date.now() - (typing[m.user_id] ?? 0) < 4500);
   const lastMine = messages?.findLast((m) => m.author_id === me && !m.event && !m.deleted);
   const divider =
@@ -413,9 +435,11 @@ export function ChatThread({
             <p className="truncate text-xs text-foreground-muted">
               {closed
                 ? t("Panel erişimi yok")
-                : others.length === 0
-                  ? t("Yalnızca siz")
-                  : t("Siz, {x}", { x: others.map((m) => m.name ?? UNKNOWN_PERSON).join(", ") })}
+                : chat.about
+                  ? chat.about
+                  : others.length === 0
+                    ? t("Yalnızca siz")
+                    : t("Siz, {x}", { x: others.map((m) => m.name ?? UNKNOWN_PERSON).join(", ") })}
             </p>
           )}
         </div>
@@ -508,7 +532,7 @@ export function ChatThread({
                     fileUrl={fileUrl}
                     highlighted={highlight === m.id}
                     receipt={m.id === lastMine?.id ? receipt(m) : undefined}
-                    canWrite={!closed}
+                    canWrite={!closed && !readOnly}
                     onReply={() => {
                       setEditing(null);
                       setReplyTo(m);
@@ -528,6 +552,7 @@ export function ChatThread({
                         })
                     }
                     onJump={(id) => void jump(id)}
+                    names={mentionNames}
                   />
                 )}
               </div>
@@ -585,11 +610,13 @@ export function ChatThread({
               : ""
         }
       />
-      {closed ? (
+      {closed || readOnly ? (
         <p className="border-t border-border px-5 py-4 text-sm text-foreground-muted">
-          {t(
-            "Bu kişinin artık panel erişimi yok. Eski mesajları okuyabilirsiniz, yeni mesaj gönderemezsiniz.",
-          )}
+          {closed
+            ? t(
+                "Bu kişinin artık panel erişimi yok. Eski mesajları okuyabilirsiniz, yeni mesaj gönderemezsiniz.",
+              )
+            : t("Bu grupta yalnızca yöneticiler yazabilir.")}
         </p>
       ) : (
         <>
@@ -665,7 +692,10 @@ function MessageRow({
   onJump,
   reactions,
   onReact,
+  names,
 }: {
+  /** Whose "@name" is marked. */
+  names: string[];
   reactions: Reaction[];
   onReact: (reaction: Reaction["reaction"]) => void;
   m: ChatMessage;
@@ -743,7 +773,15 @@ function MessageRow({
                       {p.text}
                     </a>
                   ) : (
-                    p.text
+                    mentionParts(p.text, names).map((part, j) =>
+                      part.mention ? (
+                        <span key={`${i}-${j}`} className="font-semibold text-primary">
+                          {part.text}
+                        </span>
+                      ) : (
+                        part.text
+                      ),
+                    )
                   ),
                 )}
               </p>
@@ -895,7 +933,7 @@ function Composer({
   replyTo: ChatMessage | null;
   editing: ChatMessage | null;
   onCancel: () => void;
-  onSend: (body: string, files: ChatFile[]) => void;
+  onSend: (body: string, files: ChatFile[], mentions: string[]) => void;
   onSave: (body: string) => Promise<boolean>;
 }) {
   const panel = usePanel();
@@ -906,6 +944,29 @@ function Composer({
   const box = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const typedAt = useRef(0);
+  // The list of people for "@": where the caret is, the highlighted row, closed with Escape.
+  const [caret, setCaret] = useState(0);
+  const [active, setActive] = useState(0);
+  const [dismissed, setDismissed] = useState(false);
+  const picked = useRef(new Set<string>());
+  const listId = useId();
+  const avatar = useSignedUrls(
+    "avatars",
+    chat.members.map((m) => m.avatar_path),
+  );
+  const people = chat.members.flatMap((m) =>
+    m.user_id !== panel.userId && m.name && m.active
+      ? [{ id: m.user_id, name: m.name, src: avatar(m.avatar_path) }]
+      : [],
+  );
+  const at = dismissed ? null : mentionAt(text, caret);
+  const offers = at
+    ? mentionMatches(
+        [...people, ...(chat.direct ? [] : [{ id: ALL, name: EVERYONE, src: undefined }])],
+        at.query,
+      )
+    : [];
+  const index = Math.min(active, Math.max(0, offers.length - 1));
   const uploading = files.some((f) => !f.path);
   const canSend = !busy && !uploading && (text.trim() !== "" || (!editing && files.length > 0));
 
@@ -973,13 +1034,43 @@ function Composer({
         mime: file.type,
         size: file.size,
       })),
+      mentionIds(text, people, picked.current, chat.direct ? undefined : EVERYONE),
     );
+    picked.current.clear();
     setFiles([]);
     change("");
     typedAt.current = 0;
     box.current?.focus();
   }
+  function mention(offer: Offer) {
+    if (!at) return;
+    if (offer.id !== ALL) picked.current.add(offer.id);
+    const next = `${text.slice(0, at.start)}@${offer.name} ${text.slice(caret)}`;
+    const pos = at.start + offer.name.length + 2;
+    change(next);
+    setCaret(pos);
+    setDismissed(true);
+    requestAnimationFrame(() => {
+      box.current?.focus();
+      box.current?.setSelectionRange(pos, pos);
+    });
+  }
   function onKeyDown(e: KeyboardEvent) {
+    if (offers.length > 0 && !e.nativeEvent.isComposing) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const step = e.key === "ArrowDown" ? 1 : -1;
+        return setActive((index + step + offers.length) % offers.length);
+      }
+      if ((e.key === "Enter" && !e.shiftKey) || e.key === "Tab") {
+        e.preventDefault();
+        return mention(offers[index]!);
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        return setDismissed(true);
+      }
+    }
     if (e.key === "Escape" && (editing || replyTo)) {
       e.preventDefault();
       return onCancel();
@@ -1003,22 +1094,12 @@ function Composer({
   }
 
   const about = editing ?? replyTo;
-  // "@" at the end of the text offers the members; the full name is what the server looks for.
-  const at = /(?:^|\s)@([^@\n]{0,30})$/.exec(text);
-  const suggested = at
-    ? chat.members
-        .filter(
-          (x) =>
-            x.user_id !== panel.userId &&
-            x.name &&
-            x.name.toLocaleLowerCase("tr").startsWith(at[1]!.toLocaleLowerCase("tr")) &&
-            x.name !== at[1]!.trimEnd(),
-        )
-        .slice(0, 5)
-    : [];
   return (
     <form
-      className={cn("shrink-0 border-t border-border p-3 sm:px-5", dragging && "bg-accent-soft/50")}
+      className={cn(
+        "relative shrink-0 border-t border-border p-3 sm:px-5",
+        dragging && "bg-accent-soft/50",
+      )}
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
@@ -1055,25 +1136,6 @@ function Composer({
             <X />
           </Button>
         </div>
-      )}
-      {suggested.length > 0 && (
-        <ul className="mb-2 flex flex-wrap gap-1.5" aria-label={t("Bahsedilecek kişi")}>
-          {suggested.map((x) => (
-            <li key={x.user_id}>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  change(`${text.slice(0, text.length - at![1]!.length)}${x.name} `);
-                  box.current?.focus();
-                }}
-              >
-                @{x.name}
-              </Button>
-            </li>
-          ))}
-        </ul>
       )}
       {files.length > 0 && (
         <ul className="mb-2 flex flex-wrap gap-2" aria-label={t("Eklenen dosyalar")}>
@@ -1132,8 +1194,17 @@ function Composer({
           value={text}
           maxLength={4000}
           aria-label={t("Mesaj")}
-          placeholder={dragging ? t("Dosyayı bırakın") : t("Mesaj yazın")}
-          onChange={(e) => change(e.target.value)}
+          placeholder={dragging ? t("Dosyayı bırakın") : t("Mesaj yazın, @ ile bahsedin")}
+          aria-autocomplete="list"
+          aria-controls={offers.length > 0 ? listId : undefined}
+          aria-activedescendant={offers.length > 0 ? `${listId}-${index}` : undefined}
+          onChange={(e) => {
+            change(e.target.value);
+            setCaret(e.target.selectionStart);
+            setDismissed(false);
+            setActive(0);
+          }}
+          onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
           onKeyDown={onKeyDown}
           onPaste={onPaste}
           className="max-h-[12.5rem] min-h-10 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm leading-5 outline-none placeholder:text-foreground-muted/70 pointer-coarse:text-base"
@@ -1147,6 +1218,15 @@ function Composer({
           <SendHorizontal />
         </Button>
       </div>
+      {offers.length > 0 && (
+        <MentionList
+          id={listId}
+          offers={offers}
+          index={index}
+          onHover={setActive}
+          onPick={mention}
+        />
+      )}
     </form>
   );
 }

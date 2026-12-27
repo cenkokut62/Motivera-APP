@@ -22,7 +22,18 @@ export interface ChatMessage {
   author_id: string | null;
   author_name: string | null;
   body: string | null;
-  event: "created" | "renamed" | "added" | "removed" | "left" | null;
+  event:
+    | "created"
+    | "renamed"
+    | "added"
+    | "removed"
+    | "left"
+    | "about"
+    | "photo"
+    | "admin"
+    | "unadmin"
+    | "settings"
+    | null;
   event_name: string | null;
   /** Server text with microseconds; send it back unchanged, a JS date would round it down. */
   created_at: string;
@@ -52,6 +63,23 @@ export function eventText(m: ChatMessage, mine: boolean): string {
       return mine
         ? t("Siz gruptan çıkardınız: {other}", { other })
         : t("{who} gruptan çıkardı: {other}", { who, other });
+    case "about":
+      return mine
+        ? t("Grup açıklamasını değiştirdiniz")
+        : t("{who} grup açıklamasını değiştirdi", { who });
+    case "photo":
+      return mine
+        ? t("Grup fotoğrafını değiştirdiniz")
+        : t("{who} grup fotoğrafını değiştirdi", { who });
+    case "settings":
+      return mine
+        ? t("Grup izinlerini değiştirdiniz")
+        : t("{who} grup izinlerini değiştirdi", { who });
+    // No "who": the last admin leaving hands the group on without choosing anybody.
+    case "admin":
+      return t("{other} artık yönetici", { other });
+    case "unadmin":
+      return t("{other} artık yönetici değil", { other });
     default:
       return mine ? t("Siz gruptan ayrıldınız") : t("{who} gruptan ayrıldı", { who });
   }

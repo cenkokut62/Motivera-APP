@@ -10,6 +10,8 @@ export const supabase = createClient(
   {
     // A new language reloads the page, so reading it once is enough.
     global: { fetch: translatingFetch(storedLocale()) },
+    // Browsers slow the timers of hidden tabs; the heartbeat runs in a worker so messages still arrive (and ring).
+    realtime: { worker: true },
     ...(supportMode
       ? // The handed-over token alone: no refresh token, and supabase.auth is closed (use currentSession).
         { accessToken: () => Promise.resolve(supportMode!.token) }
