@@ -1600,3 +1600,59 @@ test("chat mentions by id and manages a group", async ({ page }) => {
   await page.getByRole("button", { name: "Damla" }).click();
   expect(await page.evaluate(() => localStorage.getItem("motivera-chat-sound"))).toContain("damla");
 });
+
+const CHAT_DIRECT = {
+  ...CHAT_GROUP,
+  id: "00000000-0000-4000-a000-0000000000f2",
+  title: null,
+  direct: true,
+  manageable: false,
+  unread: 2,
+  about: null,
+};
+
+test("chat filters its list and shows who is away", async ({ page }) => {
+  await mockBackend(page, {
+    rpc: {
+      my_features: ["chat", "leave"],
+      chat_list: [CHAT_DIRECT, CHAT_GROUP],
+      chat_messages_of: [],
+      chat_reactions_of: [],
+      chat_leave: [{ user_id: CHAT_MERT, back_on: "2027-01-04" }],
+      chat_mentions: [
+        {
+          id: "00000000-0000-4000-a000-0000000000b1",
+          conversation_id: CHAT_GROUP.id,
+          author_name: "Mert Aksoy",
+          body: "@Elif Kaya puantaj hazır",
+          created_at: "2026-12-27T09:00:00Z",
+        },
+      ],
+    },
+  });
+  await signIn(page);
+  await page.goto(`/ornek-tekstil/sohbet/${CHAT_DIRECT.id}`);
+  await expect(page.getByRole("heading", { name: "Mert Aksoy" })).toBeVisible();
+  await expect(page.getByText("İzinde · dönüş 4 Ocak").first()).toBeVisible();
+
+  const list = page.getByRole("navigation", { name: "Sohbetler" });
+  const filter = page.getByRole("combobox", { name: "Sohbetleri süz" });
+  const pick = async (name: string) => {
+    await filter.click();
+    await page.getByRole("option", { name }).click();
+  };
+  await pick("Gruplar");
+  await expect(list.getByRole("link")).toHaveCount(1);
+  await expect(list.getByRole("link", { name: /Ocak bordrosu/ })).toBeVisible();
+  // The open conversation stays although the group has nothing unread.
+  await pick("Okunmayanlar");
+  await expect(list.getByRole("link")).toHaveCount(1);
+  await expect(list.getByRole("link", { name: /Mert Aksoy/ })).toBeVisible();
+  await pick("Bahsetmeler");
+  await expect(list.getByRole("link", { name: /puantaj hazır/ })).toBeVisible();
+  await page.screenshot({ path: "test-results/chat-1280.png" });
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.goto("/ornek-tekstil/sohbet");
+  await filter.click();
+  await page.screenshot({ path: "test-results/chat-375.png" });
+});

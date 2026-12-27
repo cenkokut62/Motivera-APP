@@ -6441,4 +6441,23 @@ export default {
   herkes: "tous",
   "Bu grupta yalnızca yöneticiler yazabilir.": "Seuls les admins peuvent écrire dans ce groupe.",
   "Mesaj yazın, @ ile bahsedin": "Écrivez un message, mentionnez avec @",
+  Okunmayanlar: "Non lus",
+  Bahsetmeler: "Mentions",
+  Gruplar: "Groupes",
+  "Okunmamış mesajınız yok.": "Vous n'avez aucun message non lu.",
+  "Sizden henüz bahsedilmedi.": "Personne ne vous a encore mentionné.",
+  "Henüz bir grupta değilsiniz.": "Vous n'êtes encore dans aucun groupe.",
+  "Sohbetleri süz": "Filtrer les discussions",
+  "Bahsetmeler yüklenemedi.": "Impossible de charger les mentions.",
+  "İzinde · dönüş {date}": "En congé · retour le {date}",
+  Çevrimiçi: "En ligne",
+  "Panel kullanan çalışma arkadaşlarınız, onaylı tam günlük izinde olduğunuz günlerde sohbette adınızın yanında “İzinde” ibaresini ve dönüş tarihinizi görür. İzin türü, başlangıç tarihi ve açıklamanız gösterilmez. Paneliniz açıkken çevrimiçi görünürsünüz; çevrimiçi bilgisi saklanmaz. Bu bilgiler ekip içi iletişimi planlamak için gösterilir.":
+    "Les jours où vous êtes en congé approuvé à la journée entière, vos collègues qui utilisent le panneau voient « En congé » et votre date de retour à côté de votre nom dans le chat. Le type de congé, sa date de début et votre commentaire ne sont pas affichés. Vous apparaissez en ligne tant que votre panneau est ouvert ; ce statut n'est pas enregistré. Ces informations servent à organiser la communication de l'équipe.",
+  "Ayar kaydedilemedi, yeniden deneyin": "Le réglage n'a pas pu être enregistré, réessayez",
+  "Açıkken, onaylı izindeki kişinin yanında “İzinde” ve dönüş tarihi görünür. İzin türü gösterilmez.":
+    "Activé, « En congé » et la date de retour apparaissent à côté des personnes en congé approuvé. Le type de congé n'est pas affiché.",
+  "Sohbette izin durumunu göster": "Afficher les congés dans le chat",
+  "Çalışanlarınıza iletebileceğiniz bilgilendirme": "Information à transmettre à vos employés",
+  "Metin kopyalandı": "Texte copié",
+  "Metin kopyalanamadı": "Impossible de copier le texte",
 } satisfies Catalog;

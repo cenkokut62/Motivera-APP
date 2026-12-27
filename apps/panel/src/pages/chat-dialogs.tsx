@@ -26,6 +26,7 @@ import { supabase } from "../lib/supabase";
 import { matches } from "./audience";
 import { UNKNOWN_PERSON } from "./chat-format";
 import { GroupManage } from "./chat-group";
+import { WithStatus, useStatus } from "./chat-status";
 
 interface Person {
   user_id: string;
@@ -47,6 +48,7 @@ export function PeoplePicker({
   const panel = usePanel();
   const [people, setPeople] = useState<Person[] | null>();
   const [filter, setFilter] = useState("");
+  const status = useStatus();
   const url = useSignedUrls("avatars", people?.map((p) => p.avatar_path) ?? []);
   useEffect(() => {
     let live = true;
@@ -92,18 +94,22 @@ export function PeoplePicker({
                   )
                 }
               />
-              <Avatar
-                name={p.name ?? UNKNOWN_PERSON}
-                id={p.user_id}
-                size={34}
-                src={url(p.avatar_path)}
-              />
+              <WithStatus id={p.user_id}>
+                <Avatar
+                  name={p.name ?? UNKNOWN_PERSON}
+                  id={p.user_id}
+                  size={34}
+                  src={url(p.avatar_path)}
+                />
+              </WithStatus>
               <span className="flex min-w-0 flex-col">
                 <span className="truncate text-sm font-medium">
                   {p.name ?? t("Firma yetkilisi")}
                 </span>
-                {p.detail && (
-                  <span className="truncate text-xs text-foreground-muted">{p.detail}</span>
+                {(status(p.user_id)?.away || p.detail) && (
+                  <span className="truncate text-xs text-foreground-muted">
+                    {status(p.user_id)?.away ? status(p.user_id)!.label : p.detail}
+                  </span>
                 )}
               </span>
             </label>

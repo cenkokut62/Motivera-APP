@@ -2,6 +2,7 @@ import { t } from "@motivera/ui/i18n";
 import { Avatar, cn } from "@motivera/ui";
 import { AtSign } from "lucide-react";
 import { ALL, type Mentionable } from "./chat-mention";
+import { WithStatus, useStatus } from "./chat-status";
 
 export interface Offer extends Mentionable {
   detail: string | null;
@@ -22,6 +23,8 @@ export function MentionList({
   onHover: (index: number) => void;
   onPick: (offer: Offer) => void;
 }) {
+  const status = useStatus();
+  const away = (id: string) => (status(id)?.away ? status(id)!.label : null);
   return (
     <ul
       id={id}
@@ -49,13 +52,15 @@ export function MentionList({
               <AtSign aria-hidden className="size-4" />
             </span>
           ) : (
-            <Avatar name={o.name} id={o.id} size={32} src={o.src} />
+            <WithStatus id={o.id}>
+              <Avatar name={o.name} id={o.id} size={32} src={o.src} />
+            </WithStatus>
           )}
           <span className="flex min-w-0 flex-col">
             <span className="truncate text-sm font-medium">{o.name}</span>
-            {(o.id === ALL || o.detail) && (
+            {(o.id === ALL || away(o.id) || o.detail) && (
               <span className="truncate text-xs text-foreground-muted">
-                {o.id === ALL ? t("Sohbetteki herkese bildirim gider") : o.detail}
+                {o.id === ALL ? t("Sohbetteki herkese bildirim gider") : (away(o.id) ?? o.detail)}
               </span>
             )}
           </span>

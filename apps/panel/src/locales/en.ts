@@ -6357,4 +6357,23 @@ export default {
   herkes: "everyone",
   "Bu grupta yalnızca yöneticiler yazabilir.": "Only admins can write in this group.",
   "Mesaj yazın, @ ile bahsedin": "Write a message, mention with @",
+  Okunmayanlar: "Unread",
+  Bahsetmeler: "Mentions",
+  Gruplar: "Groups",
+  "Okunmamış mesajınız yok.": "You have no unread messages.",
+  "Sizden henüz bahsedilmedi.": "Nobody has mentioned you yet.",
+  "Henüz bir grupta değilsiniz.": "You are not in a group yet.",
+  "Sohbetleri süz": "Filter chats",
+  "Bahsetmeler yüklenemedi.": "Mentions could not be loaded.",
+  "İzinde · dönüş {date}": "On leave · back {date}",
+  Çevrimiçi: "Online",
+  "Panel kullanan çalışma arkadaşlarınız, onaylı tam günlük izinde olduğunuz günlerde sohbette adınızın yanında “İzinde” ibaresini ve dönüş tarihinizi görür. İzin türü, başlangıç tarihi ve açıklamanız gösterilmez. Paneliniz açıkken çevrimiçi görünürsünüz; çevrimiçi bilgisi saklanmaz. Bu bilgiler ekip içi iletişimi planlamak için gösterilir.":
+    "On days you are on approved full-day leave, colleagues who use the panel see “On leave” and your return date next to your name in chat. The kind of leave, its start date and your note are not shown. You appear online while your panel is open; online status is not stored. This information is shown to help the team plan its communication.",
+  "Ayar kaydedilemedi, yeniden deneyin": "The setting could not be saved, try again",
+  "Açıkken, onaylı izindeki kişinin yanında “İzinde” ve dönüş tarihi görünür. İzin türü gösterilmez.":
+    "When on, “On leave” and the return date appear next to people on approved leave. The kind of leave is not shown.",
+  "Sohbette izin durumunu göster": "Show leave status in chat",
+  "Çalışanlarınıza iletebileceğiniz bilgilendirme": "A notice you can pass on to your employees",
+  "Metin kopyalandı": "Text copied",
+  "Metin kopyalanamadı": "The text could not be copied",
 } satisfies Catalog;

@@ -47,6 +47,7 @@ import {
 import { Link } from "react-router";
 import { type Conversation, conversationName, useChat, useSignedUrls } from "../lib/chat";
 import { holdWatching } from "../lib/chat-sound";
+import { WithStatus, useStatus } from "./chat-status";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { ChatInfo } from "./chat-dialogs";
@@ -118,12 +119,14 @@ export function ChatIcon({
     );
   if (chat.direct)
     return (
-      <Avatar
-        name={conversationName(chat, me)}
-        id={other?.user_id ?? chat.id}
-        size={size}
-        src={url(other?.avatar_path)}
-      />
+      <WithStatus id={other?.user_id}>
+        <Avatar
+          name={conversationName(chat, me)}
+          id={other?.user_id ?? chat.id}
+          size={size}
+          src={url(other?.avatar_path)}
+        />
+      </WithStatus>
     );
   return (
     <span
@@ -237,6 +240,7 @@ export function ChatThread({
 
   useEffect(() => dismiss(chat.id), [chat.id, dismiss]);
   useEffect(() => holdWatching(chat.id), [chat.id]);
+  const status = useStatus();
 
   useEffect(
     () =>
@@ -393,6 +397,7 @@ export function ChatThread({
   const others = chat.members.filter((m) => m.user_id !== me);
   const name = conversationName(chat, me);
   const closed = chat.direct && !others.some((m) => m.active);
+  const otherStatus = chat.direct ? status(others[0]?.user_id) : null;
   const readOnly = chat.send_admins_only && !chat.manageable;
   const mentionNames = [
     ...chat.members.flatMap((m) => (m.name ? [m.name] : [])),
@@ -433,15 +438,19 @@ export function ChatThread({
               />
             )}
           </h2>
-          {(!chat.direct || closed) && (
+          {(!chat.direct || closed || otherStatus) && (
             <p className="truncate text-xs text-foreground-muted">
               {closed
                 ? t("Panel erişimi yok")
-                : chat.about
-                  ? chat.about
-                  : others.length === 0
-                    ? t("Yalnızca siz")
-                    : t("Siz, {x}", { x: others.map((m) => m.name ?? UNKNOWN_PERSON).join(", ") })}
+                : chat.direct
+                  ? otherStatus?.label
+                  : chat.about
+                    ? chat.about
+                    : others.length === 0
+                      ? t("Yalnızca siz")
+                      : t("Siz, {x}", {
+                          x: others.map((m) => m.name ?? UNKNOWN_PERSON).join(", "),
+                        })}
             </p>
           )}
         </div>

@@ -6487,4 +6487,25 @@ export default {
   herkes: "alle",
   "Bu grupta yalnızca yöneticiler yazabilir.": "In dieser Gruppe dürfen nur Admins schreiben.",
   "Mesaj yazın, @ ile bahsedin": "Nachricht schreiben, mit @ erwähnen",
+  Okunmayanlar: "Ungelesen",
+  Bahsetmeler: "Erwähnungen",
+  Gruplar: "Gruppen",
+  "Okunmamış mesajınız yok.": "Sie haben keine ungelesenen Nachrichten.",
+  "Sizden henüz bahsedilmedi.": "Sie wurden noch nicht erwähnt.",
+  "Henüz bir grupta değilsiniz.": "Sie sind noch in keiner Gruppe.",
+  "Sohbetleri süz": "Chats filtern",
+  "Bahsetmeler yüklenemedi.": "Erwähnungen konnten nicht geladen werden.",
+  "İzinde · dönüş {date}": "Abwesend · zurück am {date}",
+  Çevrimiçi: "Online",
+  "Panel kullanan çalışma arkadaşlarınız, onaylı tam günlük izinde olduğunuz günlerde sohbette adınızın yanında “İzinde” ibaresini ve dönüş tarihinizi görür. İzin türü, başlangıç tarihi ve açıklamanız gösterilmez. Paneliniz açıkken çevrimiçi görünürsünüz; çevrimiçi bilgisi saklanmaz. Bu bilgiler ekip içi iletişimi planlamak için gösterilir.":
+    "An Tagen mit genehmigtem ganztägigem Urlaub sehen Kollegen, die das Panel nutzen, im Chat neben Ihrem Namen „Abwesend“ und Ihr Rückkehrdatum. Die Urlaubsart, das Startdatum und Ihre Notiz werden nicht angezeigt. Solange Ihr Panel geöffnet ist, erscheinen Sie als online; der Online-Status wird nicht gespeichert. Diese Angaben werden angezeigt, damit das Team seine Kommunikation planen kann.",
+  "Ayar kaydedilemedi, yeniden deneyin":
+    "Die Einstellung konnte nicht gespeichert werden, versuchen Sie es erneut",
+  "Açıkken, onaylı izindeki kişinin yanında “İzinde” ve dönüş tarihi görünür. İzin türü gösterilmez.":
+    "Wenn aktiv, erscheinen „Abwesend“ und das Rückkehrdatum neben Personen im genehmigten Urlaub. Die Urlaubsart wird nicht angezeigt.",
+  "Sohbette izin durumunu göster": "Abwesenheit im Chat anzeigen",
+  "Çalışanlarınıza iletebileceğiniz bilgilendirme":
+    "Hinweis, den Sie an Ihre Mitarbeiter weitergeben können",
+  "Metin kopyalandı": "Text kopiert",
+  "Metin kopyalanamadı": "Der Text konnte nicht kopiert werden",
 } satisfies Catalog;
