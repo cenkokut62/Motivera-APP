@@ -80,7 +80,7 @@ end
 $$;
 
 -- false: there was nothing left to change (already sent).
-create function private.chat_reschedule(p_id uuid, p_body text, p_send_at timestamptz)
+create function private.chat_reschedule(p_id uuid, p_body text, p_send_at timestamptz, p_mentions uuid[])
 returns boolean
 language plpgsql
 security definer
@@ -109,10 +109,9 @@ begin
       and not private.chat_manageable(me.conversation_id, me.user_id) then
     raise exception 'Bu grupta yalnızca yöneticiler yazabilir' using errcode = '22023';
   end if;
-  -- shortcut: a name newly typed here does not notify; take the composer's "@" list into the edit box if asked.
+  -- As when first written, the panel says who is meant; chat_send keeps members only.
   update private.chat_scheduled set body = v_body, send_at = p_send_at, failed = null,
-    mentions = array(select u from unnest(s.mentions) u
-      where position('@' || private.chat_name(s.tenant_id, u) in coalesce(v_body, '')) > 0)
+    mentions = coalesce(p_mentions, '{}')
   where id = s.id;
   return true;
 end
@@ -121,7 +120,7 @@ $$;
 drop function public.chat_scheduled_of(uuid);
 drop function private.chat_scheduled_of(uuid);
 create function private.chat_scheduled_of(p_tenant_id uuid)
-returns table (id uuid, conversation_id uuid, body text, send_at timestamptz, failed text, files jsonb, reply_to uuid)
+returns table (id uuid, conversation_id uuid, body text, send_at timestamptz, failed text, files jsonb, reply_to uuid, mentions uuid[])
 language plpgsql
 stable
 security definer
@@ -132,7 +131,7 @@ declare
   v_me uuid := private.require_chat_user(p_tenant_id);
 begin
   -- Empty rather than null: tabs still open on the older panel cut the text.
-  return query select s.id, s.conversation_id, coalesce(s.body, ''), s.send_at, s.failed, s.files, s.reply_to
+  return query select s.id, s.conversation_id, coalesce(s.body, ''), s.send_at, s.failed, s.files, s.reply_to, s.mentions
   from private.chat_scheduled s where s.tenant_id = p_tenant_id and s.user_id = v_me order by s.send_at;
 end
 $$;
@@ -146,21 +145,21 @@ create function public.chat_schedule(p_conversation_id uuid, p_id uuid, p_body t
 returns void language sql security invoker set search_path = ''
 as $$ select private.chat_schedule(p_conversation_id, p_id, p_body, p_send_at, p_mentions, p_important, p_reply_to,
   p_files) $$;
-create function public.chat_reschedule(p_id uuid, p_body text, p_send_at timestamptz)
+create function public.chat_reschedule(p_id uuid, p_body text, p_send_at timestamptz, p_mentions uuid[] default '{}')
 returns boolean language sql security invoker set search_path = ''
-as $$ select private.chat_reschedule(p_id, p_body, p_send_at) $$;
+as $$ select private.chat_reschedule(p_id, p_body, p_send_at, p_mentions) $$;
 create function public.chat_scheduled_of(p_tenant_id uuid)
-returns table (id uuid, conversation_id uuid, body text, send_at timestamptz, failed text, files jsonb, reply_to uuid)
+returns table (id uuid, conversation_id uuid, body text, send_at timestamptz, failed text, files jsonb, reply_to uuid, mentions uuid[])
 language sql stable security invoker set search_path = ''
 as $$ select * from private.chat_scheduled_of(p_tenant_id) $$;
 
 revoke all on function
   private.chat_schedule(uuid, uuid, text, timestamptz, uuid[], boolean, uuid, jsonb),
   public.chat_schedule(uuid, uuid, text, timestamptz, uuid[], boolean, uuid, jsonb),
-  private.chat_reschedule(uuid, text, timestamptz), public.chat_reschedule(uuid, text, timestamptz),
+  private.chat_reschedule(uuid, text, timestamptz, uuid[]), public.chat_reschedule(uuid, text, timestamptz, uuid[]),
   private.chat_scheduled_of(uuid), public.chat_scheduled_of(uuid) from public, anon, authenticated;
 grant execute on function
   private.chat_schedule(uuid, uuid, text, timestamptz, uuid[], boolean, uuid, jsonb),
   public.chat_schedule(uuid, uuid, text, timestamptz, uuid[], boolean, uuid, jsonb),
-  private.chat_reschedule(uuid, text, timestamptz), public.chat_reschedule(uuid, text, timestamptz),
+  private.chat_reschedule(uuid, text, timestamptz, uuid[]), public.chat_reschedule(uuid, text, timestamptz, uuid[]),
   private.chat_scheduled_of(uuid), public.chat_scheduled_of(uuid) to authenticated;

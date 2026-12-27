@@ -2333,12 +2333,19 @@ test("chat schedules, pins, marks unread and narrows a search", async ({ page })
           failed: null,
           files: [{ path: "ornek/z", name: "puantaj.xlsx" }],
           reply_to: null,
+          mentions: [],
         },
       ],
       chat_reschedule: true,
       chat_search: [],
     },
   });
+  // The upload is not JSON, so it does not go through the fake RPCs.
+  await page.route("**/storage/v1/object/chat-files/**", (route) =>
+    route.request().method() === "POST"
+      ? route.fulfill({ json: { Key: "k" }, headers: { "access-control-allow-origin": "*" } })
+      : route.fallback(),
+  );
   await signIn(page);
   await page.goto(`/ornek-tekstil/sohbet/${CHAT_DIRECT.id}`);
   const list = page.getByRole("navigation", { name: "Sohbetler" });
@@ -2363,6 +2370,24 @@ test("chat schedules, pins, marks unread and narrows a search", async ({ page })
     .poll(() => calls.chat_schedule?.[1])
     .toMatchObject({ p_reply_to: "00000000-0000-4000-a000-000000000e01", p_files: [] });
   await expect(box).toHaveValue("");
+
+  // A file without a word can wait too.
+  await chat.locator("input[type=file]").setInputFiles({
+    name: "puantaj.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Ocak puantajı"),
+  });
+  const attached = chat.getByRole("list", { name: "Eklenen dosyalar" });
+  await expect(attached.getByText("puantaj.txt")).toBeVisible();
+  await chat.getByRole("button", { name: "Sonra gönder" }).click();
+  await page.getByRole("dialog").getByRole("button").nth(1).click();
+  await expect
+    .poll(() => calls.chat_schedule?.[2])
+    .toMatchObject({ p_body: "", p_files: [{ name: "puantaj.txt" }] });
+  expect((calls.chat_schedule![2] as { p_files: { path: string }[] }).p_files[0]!.path).toMatch(
+    /\.txt$/,
+  );
+  await expect(attached).toHaveCount(0);
 
   await chat.getByRole("button", { name: "Sohbet bilgisi" }).click();
   await page.getByRole("switch", { name: "Sohbeti üste sabitle" }).click();

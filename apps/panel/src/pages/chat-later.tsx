@@ -4,8 +4,10 @@ import { serverText } from "@motivera/shared";
 import { CalendarClock, Pencil, Trash2 } from "@motivera/ui/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
+import { useChat } from "../lib/chat";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { mentionIds } from "./chat-mention";
 import { reminderTimes } from "./chat-tasks";
 import { own } from "./payroll-section";
 
@@ -126,6 +128,7 @@ interface Scheduled {
   failed: string | null;
   files: { path: string; name: string }[];
   reply_to: string | null;
+  mentions: string[];
 }
 
 /** A `datetime-local` value on this device's clock. */
@@ -138,12 +141,26 @@ function EditScheduled({ message, onClose }: { message: Scheduled; onClose: () =
   const [body, setBody] = useState(message.body);
   const [when, setWhen] = useState(() => local(message.send_at));
   const [busy, setBusy] = useState(false);
+  const { userId } = usePanel();
+  const chat = useChat().conversations?.find((c) => c.id === message.conversation_id);
+  /** Who the text names now, read as the writing box reads it. */
+  function mentions() {
+    if (!chat) return message.mentions;
+    const people = chat.members.flatMap((m) =>
+      m.user_id !== userId && m.name && m.active
+        ? [{ id: m.user_id, name: m.name, detail: m.detail }]
+        : [],
+    );
+    const picked = new Set(message.mentions);
+    return mentionIds(body, people, picked, chat.direct ? undefined : t("herkes"));
+  }
   async function save() {
     setBusy(true);
     const { data, error } = await supabase.rpc("chat_reschedule", {
       p_id: message.id,
       p_body: body,
       p_send_at: new Date(when).toISOString(),
+      p_mentions: mentions(),
     });
     setBusy(false);
     if (error)

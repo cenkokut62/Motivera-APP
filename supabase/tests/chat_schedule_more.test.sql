@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(11);
+select plan(13);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000058a0', 'cn-owner-a@example.invalid'),
@@ -93,6 +93,16 @@ select is((select count(*)::int from private.chat_files where message_id = pg_te
 set local role authenticated;
 select pg_temp.as_user('a1');
 select is(public.chat_reschedule(pg_temp.m(2), 'geç', now() + interval '1 hour'), false, 'a sent one cannot be edited');
+
+-- "@herkes" stays meant when only the time changes; who is meant is what the panel says.
+select public.chat_schedule(pg_temp.c(), pg_temp.m(4), '@herkes yarın', now() + interval '1 hour',
+  array['00000000-0000-4000-a000-0000000058a2', '00000000-0000-4000-a000-0000000058a3']::uuid[]);
+select public.chat_reschedule(pg_temp.m(4), '@herkes yarın', now() + interval '2 hours',
+  array['00000000-0000-4000-a000-0000000058a2', '00000000-0000-4000-a000-0000000058a3']::uuid[]);
+select is((select cardinality(mentions) from public.chat_scheduled_of(pg_temp.tid('cn-test-a'))), 2, 'both stay');
+select public.chat_reschedule(pg_temp.m(4), 'yarın', now() + interval '2 hours');
+select is((select cardinality(mentions) from public.chat_scheduled_of(pg_temp.tid('cn-test-a'))), 0, 'and can go');
+select public.chat_unschedule(pg_temp.m(4));
 
 -- Cancelled: the file is the job's again.
 select public.chat_schedule(pg_temp.c(), pg_temp.m(3), '', now() + interval '1 hour', p_files => pg_temp.f('mine.pdf'));
