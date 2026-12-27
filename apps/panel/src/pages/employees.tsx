@@ -38,6 +38,7 @@ import { Narrowed } from "./narrowed";
 import { daysLeft } from "./documents";
 import { supabase } from "../lib/supabase";
 import { ACCOUNT_ERRORS, accountPost } from "./account-notice";
+import { unitPath } from "./org/data";
 import { type OrgData, loadOrg } from "./organization";
 import { CustomFieldsDialog } from "./custom-fields";
 import { EmployeeImportDialog } from "./employee-import-dialog";
@@ -132,7 +133,7 @@ export async function loadEmployees(
       last_name: e.last_name,
       employeeNo: String(e.employee_no),
       title: (e.title as string | null) ?? position?.name ?? "",
-      department: org.departments.find((d) => d.id === position?.department_id)?.name ?? "",
+      department: unitPath(org.departments, position?.department_id),
       location: org.locations.find((l) => l.id === m?.location_id)?.name ?? null,
       manager: boss ? fullName(boss) : null,
       managerSource: (m?.source ?? "top") as ManagerSource,

@@ -6376,4 +6376,6 @@ export default {
   "{n} kişinin onay yolu değişiyor": "Le circuit change pour {n} personnes",
   "Açık kadro: {n}": "Postes vacants : {n}",
   Uygula: "Appliquer",
+  "Bu adda birden fazla birim var: bunu organizasyon ekranından ekleyin":
+    "Plusieurs unités portent ce nom : ajoutez-le depuis l'écran d'organisation",
 } satisfies Catalog;

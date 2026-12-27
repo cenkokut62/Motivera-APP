@@ -2,6 +2,7 @@ import { msg, t } from "@motivera/ui/i18n";
 import { SGK_LEAVE_REASONS } from "@motivera/shared";
 import { type BadgeTone, COUNTRIES } from "@motivera/ui";
 import type { CardRoles } from "./card-roles";
+import { unitPath } from "./org/data";
 import type { CustomField, OrgData } from "./organization";
 import type { Certificate, Language } from "./skills-section";
 import type { DisciplineRecord } from "./discipline";
@@ -287,11 +288,11 @@ export const SECTIONS: { title: string; fields: Spec[] }[] = [
         kind: "select",
         required: true,
         wide: true,
-        options: ({ data: { org } }) =>
-          org.positions.map((p) => [
-            p.id,
-            `${p.name} · ${org.departments.find((d) => d.id === p.department_id)?.name ?? ""}`,
-          ]),
+        options: ({ form, data: { org } }) =>
+          org.positions
+            // The structure screen's holding position is offered only to who already has it.
+            .filter((p) => p.seat !== "unassigned" || p.id === form.position_id)
+            .map((p) => [p.id, `${p.name} · ${unitPath(org.departments, p.department_id)}`]),
       },
       {
         key: "location_id",

@@ -6421,4 +6421,6 @@ export default {
   "{n} kişinin onay yolu değişiyor": "Für {n} Personen ändert sich der Genehmigungsweg",
   "Açık kadro: {n}": "Offene Stellen: {n}",
   Uygula: "Übernehmen",
+  "Bu adda birden fazla birim var: bunu organizasyon ekranından ekleyin":
+    "Mehrere Einheiten tragen diesen Namen: fügen Sie sie im Organisationsbildschirm hinzu",
 } satisfies Catalog;

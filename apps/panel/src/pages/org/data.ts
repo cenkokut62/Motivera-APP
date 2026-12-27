@@ -79,6 +79,18 @@ export function toState(data: OrgData, orgId: string): State {
   };
 }
 
+/** "Proje A / Marmara": regions and teams repeat their names under different parents. */
+export function unitPath(departments: OrgData["departments"], id: string | undefined): string {
+  const names: string[] = [];
+  // Bounded, so a broken parent loop cannot hang the page.
+  for (let d = departments.find((x) => x.id === id); d && names.length < 20;) {
+    names.unshift(d.name);
+    const up: string | null | undefined = d.parent_department_id;
+    d = departments.find((x) => x.id === up);
+  }
+  return names.join(" / ");
+}
+
 const depth = (s: State, id: string) => above(s, id).length;
 const byKey = <T extends { id: string }>(list: T[]) => new Map(list.map((x) => [x.id, x]));
 const pairs = (s: State) =>

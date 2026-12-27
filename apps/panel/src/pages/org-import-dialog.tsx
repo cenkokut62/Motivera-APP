@@ -50,10 +50,12 @@ export function OrgImportDialog({
     const headers = Object.values(ORG_COLUMNS);
     const depOf = new Map(data.departments.map((d) => [d.id, d]));
     const orgName = new Map(data.organizations.map((o) => [o.id, o.name]));
-    const current = data.positions.map((p) => {
-      const d = depOf.get(p.department_id);
-      return [orgName.get(d?.organization_id ?? "") ?? "", d?.name ?? "", p.name];
-    });
+    const current = data.positions
+      .filter((p) => !p.seat)
+      .map((p) => {
+        const d = depOf.get(p.department_id);
+        return [orgName.get(d?.organization_id ?? "") ?? "", d?.name ?? "", p.name];
+      });
     await writeXlsxFile([
       {
         sheet: t("Yapı"),

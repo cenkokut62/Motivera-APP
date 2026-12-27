@@ -36,6 +36,15 @@ const HEAD = [
 ];
 
 describe("org structure import", () => {
+  it("refuses a row that could mean either of two units with one name", () => {
+    const twice = {
+      ...org,
+      departments: [...org.departments, { id: "d2", name: "Yönetim", organization_id: "o1" }],
+    };
+    const { rows } = parseOrgSheet([HEAD, ["", "Yönetim", "", "", "Asistan", "", ""]], twice);
+    expect(rows[0]!.errors).toHaveLength(1);
+  });
+
   it("reuses what exists and links parents created later in the file", () => {
     const { rows, plan } = parseOrgSheet(
       [

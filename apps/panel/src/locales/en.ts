@@ -6292,4 +6292,6 @@ export default {
   "{n} kişinin onay yolu değişiyor": "The approval path changes for {n} people",
   "Açık kadro: {n}": "Open positions: {n}",
   Uygula: "Apply",
+  "Bu adda birden fazla birim var: bunu organizasyon ekranından ekleyin":
+    "More than one unit has this name: add it from the organization screen",
 } satisfies Catalog;
