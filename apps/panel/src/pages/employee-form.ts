@@ -16,7 +16,7 @@ export const STATUS: Record<string, { label: string; tone: BadgeTone }> = {
 };
 
 /** How employee_managers found the line manager (migration employees_core). */
-export type ManagerSource = "direct" | "position" | "top" | "ambiguous";
+export type ManagerSource = "direct" | "position" | "unit" | "top" | "ambiguous";
 
 export const fullName = (e: { first_name: string; last_name: string }) =>
   `${e.first_name} ${e.last_name}`;
@@ -255,6 +255,8 @@ function managerLabel(c: Ctx) {
   if (m.source === "top") return t("Yok (en üst pozisyon)");
   if (m.source === "ambiguous") return t("Pozisyondan: belirsiz");
   const boss = c.data.people.find((p) => p.id === m.manager_employee_id);
+  if (m.source === "unit" && boss)
+    return t("Birim yöneticisinden: {name}", { name: fullName(boss) });
   return m.source === "position" && boss
     ? t("Pozisyondan: {name}", { name: fullName(boss) })
     : t("Pozisyondan belirlenir");

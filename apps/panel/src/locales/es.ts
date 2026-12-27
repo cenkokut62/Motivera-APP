@@ -1240,6 +1240,7 @@ export default {
   "{name} departmanı": "Departamento {name}",
   "{count} yürürlükte": "{count} en vigor",
   "Sertifika: {name}": "Certificado: {name}",
+  "Birim yöneticisinden: {name}": "Del responsable de la unidad: {name}",
   "Pozisyondan: {name}": "Según el puesto: {name}",
   belirtilmedi: "sin especificar",
   "Ara: {phone}": "Llamar: {phone}",
