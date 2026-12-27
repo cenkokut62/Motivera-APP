@@ -5979,4 +5979,48 @@ export default {
     "Se guardan juntos los filtros, las columnas visibles y el orden. {what}",
   "Kayıtlı rapor yok. Bir raporu süzüp “Kaydet” deyin.":
     "No hay informes guardados. Filtre un informe y elija «Guardar».",
+  Geçerli: "Vigente",
+  "30 gün içinde bitiyor": "Vence en 30 días",
+  "İşe giriş ve ayrılış": "Altas y bajas",
+  "Seçilen tarihlerde işe başlayanlar ve ayrılanlar.":
+    "Quienes se incorporaron o se fueron en las fechas elegidas.",
+  Hareket: "Movimiento",
+  "Bölüme göre hareket": "Movimientos por departamento",
+  "Karttaki belgeler ve geçerlilikleri. Yenilenen belgenin eskisi listelenmez.":
+    "Documentos de la ficha y su vigencia. Un documento renovado sustituye al anterior.",
+  "Türe göre belge": "Documentos por tipo",
+  "Kimde hangi sertifika var, hangisinin yenilenmesi gerekiyor.":
+    "Quién tiene qué certificado y cuál hay que renovar.",
+  "Sertifikaya göre kişi": "Personas por certificado",
+  "Doğum günü ve yıl dönümü": "Cumpleaños y aniversarios",
+  "Herkesin sıradaki günü. Doğum yılı ve yaş gösterilmez. Doğum günleri için kişisel bilgi yetkisi gerekir.":
+    "La próxima fecha de cada persona. No se muestran el año de nacimiento ni la edad. Los cumpleaños requieren permiso sobre datos personales.",
+  "İş yıl dönümü": "Aniversario laboral",
+  "Sıradaki tarih": "Próxima fecha",
+  Yıl: "Años",
+  "Bölüme göre gün": "Fechas por departamento",
+  "Kadro dağılımı": "Distribución de la plantilla",
+  "Bölüm, pozisyon ve lokasyona göre çalışan sayısı. Ayrılanlar sayılmaz.":
+    "Número de empleados por departamento, puesto y ubicación. No se cuentan las bajas.",
+  "Avans taksitleri ve mahsup": "Plazos y compensaciones de anticipos",
+  "Hangi ay ne kadar kesilecek, neler kesildi ve neler masrafla kapatıldı.":
+    "Cuánto se descontará cada mes, qué se descontó y qué se saldó con gastos.",
+  "Satır türü": "Tipo de línea",
+  Mahsup: "Compensación",
+  Vade: "Vencimiento",
+  "Kesinti tarihi": "Fecha de descuento",
+  "Mahsup edildi": "Compensado",
+  "Bekleyen (TL)": "Pendiente (TL)",
+  "Kesilen (TL)": "Descontado (TL)",
+  "Mahsup (TL)": "Compensado (TL)",
+  "Bölüme göre tutar (TL)": "Importe por departamento (TL)",
+  "Zimmet geçmişi": "Historial de equipos",
+  "Seçilen tarihlerde kimin üzerinde hangi kalem vardı: veriliş, teslim onayı ve iade.":
+    "Quién tenía qué artículo en las fechas elegidas: entrega, confirmación y devolución.",
+  "Kategoriye göre kayıt": "Registros por categoría",
+  "Panel kullanıcıları ve roller": "Usuarios del panel y roles",
+  "Panele kimin, hangi rol ve kapsamla girebildiği.":
+    "Quién puede entrar en el panel, con qué rol y alcance.",
+  "Atama tarihi": "Asignado el",
+  "Role göre kişi": "Personas por rol",
 } satisfies Catalog;

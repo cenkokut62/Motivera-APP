@@ -6074,4 +6074,48 @@ export default {
     "Filter, sichtbare Spalten und Sortierung werden zusammen gespeichert. {what}",
   "Kayıtlı rapor yok. Bir raporu süzüp “Kaydet” deyin.":
     "Keine gespeicherten Berichte. Filtern Sie einen Bericht und wählen Sie „Speichern“.",
+  Geçerli: "Gültig",
+  "30 gün içinde bitiyor": "Läuft in 30 Tagen ab",
+  "İşe giriş ve ayrılış": "Ein- und Austritte",
+  "Seçilen tarihlerde işe başlayanlar ve ayrılanlar.":
+    "Wer im gewählten Zeitraum begonnen oder das Unternehmen verlassen hat.",
+  Hareket: "Bewegung",
+  "Bölüme göre hareket": "Bewegungen je Abteilung",
+  "Karttaki belgeler ve geçerlilikleri. Yenilenen belgenin eskisi listelenmez.":
+    "Dokumente der Personalakte und ihre Gültigkeit. Ein erneuertes Dokument ersetzt das alte.",
+  "Türe göre belge": "Dokumente je Art",
+  "Kimde hangi sertifika var, hangisinin yenilenmesi gerekiyor.":
+    "Wer welches Zertifikat hat und welches erneuert werden muss.",
+  "Sertifikaya göre kişi": "Personen je Zertifikat",
+  "Doğum günü ve yıl dönümü": "Geburtstage und Jubiläen",
+  "Herkesin sıradaki günü. Doğum yılı ve yaş gösterilmez. Doğum günleri için kişisel bilgi yetkisi gerekir.":
+    "Der nächste Termin jeder Person. Geburtsjahr und Alter werden nicht angezeigt. Für Geburtstage ist die Berechtigung für persönliche Daten nötig.",
+  "İş yıl dönümü": "Dienstjubiläum",
+  "Sıradaki tarih": "Nächster Termin",
+  Yıl: "Jahre",
+  "Bölüme göre gün": "Termine je Abteilung",
+  "Kadro dağılımı": "Personalverteilung",
+  "Bölüm, pozisyon ve lokasyona göre çalışan sayısı. Ayrılanlar sayılmaz.":
+    "Zahl der Beschäftigten je Abteilung, Position und Standort. Ausgeschiedene zählen nicht.",
+  "Avans taksitleri ve mahsup": "Vorschussraten und Verrechnungen",
+  "Hangi ay ne kadar kesilecek, neler kesildi ve neler masrafla kapatıldı.":
+    "Was in welchem Monat fällig ist, was abgezogen und was mit Auslagen verrechnet wurde.",
+  "Satır türü": "Zeilenart",
+  Mahsup: "Verrechnung",
+  Vade: "Fälligkeit",
+  "Kesinti tarihi": "Abzugsdatum",
+  "Mahsup edildi": "Verrechnet",
+  "Bekleyen (TL)": "Offen (TL)",
+  "Kesilen (TL)": "Abgezogen (TL)",
+  "Mahsup (TL)": "Verrechnet (TL)",
+  "Bölüme göre tutar (TL)": "Betrag je Abteilung (TL)",
+  "Zimmet geçmişi": "Inventarverlauf",
+  "Seçilen tarihlerde kimin üzerinde hangi kalem vardı: veriliş, teslim onayı ve iade.":
+    "Wer im gewählten Zeitraum welchen Gegenstand hatte: Ausgabe, Bestätigung und Rückgabe.",
+  "Kategoriye göre kayıt": "Einträge je Kategorie",
+  "Panel kullanıcıları ve roller": "Panel-Benutzer und Rollen",
+  "Panele kimin, hangi rol ve kapsamla girebildiği.":
+    "Wer sich mit welcher Rolle und welchem Geltungsbereich im Panel anmelden kann.",
+  "Atama tarihi": "Zugewiesen am",
+  "Role göre kişi": "Personen je Rolle",
 } satisfies Catalog;

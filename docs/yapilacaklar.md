@@ -236,7 +236,7 @@ Denenen: izin (ret, onay, bakiye), onay zinciri (ikinci hesap), duyuru, anket, z
 
 ## Raporlar sayfası (2026-12-27)
 
-- Taslakta gösterilen 17 yeni rapor (işe giriş ve ayrılış, personel belgeleri, sertifikalar, özel günler, kadro dağılımı, taksitler, tüm talepler, onay süreleri, süreç görevleri, duyuru okunma, anket katılımı, yönetmelik onayları, eğitim, performans, disiplin, zimmet geçmişi, panel kullanıcıları) iki ayrı PR'da eklenecek.
+- Taslaktaki yeni raporlardan 9'u kaldı: tüm talepler, onay süreleri, süreç görevleri, duyuru okunma, anket katılımı, yönetmelik onayları, eğitim, performans, disiplin.
 - Canlıda denenecek: Excel ve PDF dosyasının açılması, hatırlatma bağlantısından kayıtlı raporu açma.
 - Personel listesinde Lokasyon, yıllık izin bakiyelerinde Yönetici sütunu yok.
 - `report_exports` firma verisinin kopyasına girmiyor; saklama süresi KVKK kararına bağlı.

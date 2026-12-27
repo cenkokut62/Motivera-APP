@@ -5949,4 +5949,48 @@ export default {
     "Filters, shown columns and sort are saved together. {what}",
   "Kayıtlı rapor yok. Bir raporu süzüp “Kaydet” deyin.":
     "No saved reports. Filter a report and choose “Save”.",
+  Geçerli: "Valid",
+  "30 gün içinde bitiyor": "Ends within 30 days",
+  "İşe giriş ve ayrılış": "Joiners and leavers",
+  "Seçilen tarihlerde işe başlayanlar ve ayrılanlar.":
+    "People who joined or left on the chosen dates.",
+  Hareket: "Movement",
+  "Bölüme göre hareket": "Movements by department",
+  "Karttaki belgeler ve geçerlilikleri. Yenilenen belgenin eskisi listelenmez.":
+    "Documents on the card and their validity. A renewed document replaces the old one.",
+  "Türe göre belge": "Documents by type",
+  "Kimde hangi sertifika var, hangisinin yenilenmesi gerekiyor.":
+    "Who holds which certificate and which needs renewal.",
+  "Sertifikaya göre kişi": "People by certificate",
+  "Doğum günü ve yıl dönümü": "Birthdays and anniversaries",
+  "Herkesin sıradaki günü. Doğum yılı ve yaş gösterilmez. Doğum günleri için kişisel bilgi yetkisi gerekir.":
+    "Everyone’s next date. Birth year and age are not shown. Birthdays need permission for personal data.",
+  "İş yıl dönümü": "Work anniversary",
+  "Sıradaki tarih": "Next date",
+  Yıl: "Years",
+  "Bölüme göre gün": "Dates by department",
+  "Kadro dağılımı": "Headcount breakdown",
+  "Bölüm, pozisyon ve lokasyona göre çalışan sayısı. Ayrılanlar sayılmaz.":
+    "Number of employees by department, position and location. Leavers are not counted.",
+  "Avans taksitleri ve mahsup": "Advance instalments and settlements",
+  "Hangi ay ne kadar kesilecek, neler kesildi ve neler masrafla kapatıldı.":
+    "What is due each month, what was deducted and what was settled with expenses.",
+  "Satır türü": "Line type",
+  Mahsup: "Settlement",
+  Vade: "Due date",
+  "Kesinti tarihi": "Deduction date",
+  "Mahsup edildi": "Settled",
+  "Bekleyen (TL)": "Pending (TL)",
+  "Kesilen (TL)": "Deducted (TL)",
+  "Mahsup (TL)": "Settled (TL)",
+  "Bölüme göre tutar (TL)": "Amount by department (TL)",
+  "Zimmet geçmişi": "Asset history",
+  "Seçilen tarihlerde kimin üzerinde hangi kalem vardı: veriliş, teslim onayı ve iade.":
+    "Who held which item on the chosen dates: handover, confirmation and return.",
+  "Kategoriye göre kayıt": "Records by category",
+  "Panel kullanıcıları ve roller": "Panel users and roles",
+  "Panele kimin, hangi rol ve kapsamla girebildiği.":
+    "Who can sign in to the panel, with which role and scope.",
+  "Atama tarihi": "Assigned on",
+  "Role göre kişi": "People by role",
 } satisfies Catalog;
