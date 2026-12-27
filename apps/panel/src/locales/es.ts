@@ -6544,4 +6544,5 @@ export default {
   "{name} izinde, dönüş {date}.": "{name} está de permiso, vuelve el {date}.",
   "Döndüğünde gönder": "Enviar al volver",
   "Yalnızca sizin listenizde en üstte durur.": "Solo se mantiene arriba en su lista.",
+  "Bu mesaj zaten gönderilmiş": "Este mensaje ya se envió",
 } satisfies Catalog;

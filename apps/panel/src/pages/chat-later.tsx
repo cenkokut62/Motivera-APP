@@ -1,5 +1,6 @@
 import { Button, Dialog, DialogContent, Field, Input, toast } from "@motivera/ui";
-import { dateLocale, t } from "@motivera/ui/i18n";
+import { dateLocale, storedLocale, t } from "@motivera/ui/i18n";
+import { serverText } from "@motivera/shared";
 import { CalendarClock, Trash2 } from "@motivera/ui/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
@@ -15,6 +16,27 @@ export const SCHEDULED_CHANGED = "motivera-chat-scheduled";
 export function morningOf(day: string) {
   const [y, m, d] = day.slice(0, 10).split("-").map(Number);
   return new Date(y!, m! - 1, d!, 9);
+}
+
+export async function scheduleMessage(
+  m: { conversationId: string; id: string; body: string; mentions: string[]; important: boolean },
+  when: Date,
+) {
+  const { error } = await supabase.rpc("chat_schedule", {
+    p_conversation_id: m.conversationId,
+    p_id: m.id,
+    p_body: m.body,
+    p_send_at: when.toISOString(),
+    p_mentions: m.mentions,
+    p_important: m.important,
+  });
+  if (error) {
+    toast.error(error.code === "22023" ? error.message : t("Mesaj zamanlanamadı"));
+    return false;
+  }
+  toast.success(t("Mesaj {date} tarihinde gönderilecek", { date: moment.format(when) }));
+  window.dispatchEvent(new Event(SCHEDULED_CHANGED));
+  return true;
 }
 
 export function ScheduleDialog({
@@ -40,20 +62,12 @@ export function ScheduleDialog({
   const id = useRef(crypto.randomUUID());
   async function schedule(when: Date) {
     setBusy(true);
-    const { error } = await supabase.rpc("chat_schedule", {
-      p_conversation_id: conversationId,
-      p_id: id.current,
-      p_body: body,
-      p_send_at: when.toISOString(),
-      p_mentions: mentions,
-      p_important: important,
-    });
+    const ok = await scheduleMessage(
+      { conversationId, id: id.current, body, mentions, important },
+      when,
+    );
     setBusy(false);
-    if (error)
-      return void toast.error(error.code === "22023" ? error.message : t("Mesaj zamanlanamadı"));
-    toast.success(t("Mesaj {date} tarihinde gönderilecek", { date: moment.format(when) }));
-    window.dispatchEvent(new Event(SCHEDULED_CHANGED));
-    onDone();
+    if (ok) onDone();
   }
   const times: [string, Date][] = [
     ...(back && morningOf(back) > new Date()
@@ -134,8 +148,9 @@ export function ScheduledList({
     return () => window.removeEventListener(SCHEDULED_CHANGED, load);
   }, [load]);
   async function cancel(id: string) {
-    const { error } = await supabase.rpc("chat_unschedule", { p_id: id });
+    const { data, error } = await supabase.rpc("chat_unschedule", { p_id: id });
     if (error) return void toast.error(t("Zamanlanmış mesaj silinemedi"));
+    if (data === false) toast.info(t("Bu mesaj zaten gönderilmiş"));
     load();
   }
   const note = "px-2 py-3 text-sm text-foreground-muted";
@@ -156,7 +171,7 @@ export function ScheduledList({
             <span className="line-clamp-2 text-sm break-words">{s.body}</span>
             {s.failed && (
               <span className="text-xs font-medium text-danger">
-                {t("Gönderilemedi: {reason}", { reason: s.failed })}
+                {t("Gönderilemedi: {reason}", { reason: serverText(s.failed, storedLocale()) })}
               </span>
             )}
           </Link>

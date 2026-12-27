@@ -891,6 +891,30 @@ const TEXTS: Record<string, [string, string, string, string]> = {
     "Seuls les admins peuvent écrire dans ce groupe",
     "En este grupo solo escriben los administradores",
   ],
+  "En çok 50 mesaj zamanlayabilirsiniz": [
+    "You can schedule at most 50 messages",
+    "Sie können höchstens 50 Nachrichten planen",
+    "Vous pouvez programmer 50 messages au plus",
+    "Puede programar 50 mensajes como máximo",
+  ],
+  "Gelecekte, en çok bir yıl sonrasında bir zaman seçin": [
+    "Choose a time in the future, at most a year ahead",
+    "Wählen Sie einen Zeitpunkt in der Zukunft, höchstens ein Jahr voraus",
+    "Choisissez un moment futur, dans un an au plus",
+    "Elija un momento futuro, como máximo dentro de un año",
+  ],
+  "Sohbete erişiminiz yok": [
+    "You no longer have access to the chat",
+    "Sie haben keinen Zugriff auf den Chat",
+    "Vous n’avez plus accès à la discussion",
+    "Ya no tiene acceso al chat",
+  ],
+  "Mesaj gönderilemedi": [
+    "The message could not be sent",
+    "Die Nachricht konnte nicht gesendet werden",
+    "Le message n’a pas pu être envoyé",
+    "No se pudo enviar el mensaje",
+  ],
   "Bir grupta en çok 100 kişi olabilir": [
     "A group can have at most 100 people",
     "Eine Gruppe kann höchstens 100 Personen haben",

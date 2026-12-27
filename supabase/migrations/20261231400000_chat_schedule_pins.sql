@@ -50,7 +50,7 @@ select pg_temp.patch('private.chat_mark_read(uuid,timestamptz)', $a$update priva
   $b$update private.chat_members set unread_from = null
   where conversation_id = me.conversation_id and user_id = me.user_id and unread_from is not null;
   if found then
-    perform private.chat_emit(me.conversation_id, 'read', jsonb_build_object('user', me.user_id));
+    perform private.chat_emit(me.conversation_id, 'read', jsonb_build_object('user', me.user_id, 'at', me.last_read_at));
   end if;
   update private.chat_members set last_read_at$b$);
 
@@ -68,7 +68,6 @@ begin
   end if;
   update private.chat_members set unread_from = x.created_at - interval '1 microsecond'
   where conversation_id = x.conversation_id and user_id = (select auth.uid());
-  perform private.chat_emit(x.conversation_id, 'change');
 end
 $$;
 
@@ -83,7 +82,6 @@ declare
 begin
   update private.chat_members set pinned = coalesce(p_on, false)
   where conversation_id = me.conversation_id and user_id = me.user_id;
-  perform private.chat_emit(me.conversation_id, 'change');
 end
 $$;
 
@@ -108,12 +106,16 @@ begin
     return;
   end if;
   return query
-  select x.id, x.conversation_id, private.chat_name(x.tenant_id, x.author_id), x.body, x.created_at
+  select x.id, x.conversation_id, private.chat_name(x.tenant_id, x.author_id),
+    -- A message of files only reads as their names.
+    coalesce(nullif(x.body, ''), (select string_agg(f.file_name, ', ') from private.chat_files f where f.message_id = x.id)),
+    x.created_at
   from private.chat_members m
   join private.chat_messages x on x.conversation_id = m.conversation_id and x.created_at >= m.joined_at
     and private.chat_in_reach(x.thread_id, m.joined_at)
   where m.user_id = v_me and m.tenant_id = p_tenant_id and x.event is null and x.deleted_at is null
-    and (v_q = '' or strpos(lower(x.body collate "tr-x-icu"), v_q) > 0)
+    and (v_q = '' or strpos(lower(x.body collate "tr-x-icu"), v_q) > 0 or exists (select 1 from private.chat_files f
+      where f.message_id = x.id and strpos(lower(f.file_name collate "tr-x-icu"), v_q) > 0))
     and (p_author is null or x.author_id = p_author)
     and (p_since is null or x.created_at >= p_since)
     and (not coalesce(p_files, false) or exists (select 1 from private.chat_files f where f.message_id = x.id))
@@ -194,13 +196,15 @@ begin
 end
 $$;
 
+-- false: there was nothing left to cancel (already sent).
 create function private.chat_unschedule(p_id uuid)
-returns void
+returns boolean
 language sql
 security definer
 set search_path = ''
 as $$
-  delete from private.chat_scheduled where id = p_id and user_id = (select auth.uid())
+  with gone as (delete from private.chat_scheduled where id = p_id and user_id = (select auth.uid()) returning 1)
+  select exists (select 1 from gone)
 $$;
 
 -- Sends as the writer, so every rule of chat_send is checked again at that moment. The second factor was passed
@@ -216,6 +220,8 @@ declare
   v_claims text := current_setting('request.jwt.claims', true);
   v_count integer := 0;
 begin
+  -- A failed message is kept a month for its writer to see.
+  delete from private.chat_scheduled where failed is not null and send_at < p_now - interval '30 days';
   for s in select * from private.chat_scheduled
     where send_at <= p_now and failed is null order by send_at limit 200 for update skip locked
   loop
@@ -227,7 +233,8 @@ begin
       v_count := v_count + 1;
     exception when others then
       update private.chat_scheduled
-      set failed = case when sqlstate = '22023' then sqlerrm else 'Sohbete erişiminiz yok' end
+      set failed = case sqlstate when '22023' then sqlerrm when '42501' then 'Sohbete erişiminiz yok'
+        else 'Mesaj gönderilemedi' end
       where id = s.id;
     end;
   end loop;
@@ -257,7 +264,7 @@ returns table (id uuid, conversation_id uuid, body text, send_at timestamptz, fa
 language sql stable security invoker set search_path = ''
 as $$ select * from private.chat_scheduled_of(p_tenant_id) $$;
 create function public.chat_unschedule(p_id uuid)
-returns void language sql security invoker set search_path = ''
+returns boolean language sql security invoker set search_path = ''
 as $$ select private.chat_unschedule(p_id) $$;
 
 revoke all on function private.run_chat_scheduled(timestamptz),

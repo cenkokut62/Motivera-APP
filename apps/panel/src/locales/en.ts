@@ -6512,4 +6512,5 @@ export default {
   "{name} izinde, dönüş {date}.": "{name} is on leave, back on {date}.",
   "Döndüğünde gönder": "Send on their return",
   "Yalnızca sizin listenizde en üstte durur.": "It stays at the top of your list only.",
+  "Bu mesaj zaten gönderilmiş": "This message has already been sent",
 } satisfies Catalog;

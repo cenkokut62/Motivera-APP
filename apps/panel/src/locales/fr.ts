@@ -6597,4 +6597,5 @@ export default {
   "{name} izinde, dönüş {date}.": "{name} est en congé, retour le {date}.",
   "Döndüğünde gönder": "Envoyer à son retour",
   "Yalnızca sizin listenizde en üstte durur.": "Elle reste en haut de votre liste uniquement.",
+  "Bu mesaj zaten gönderilmiş": "Ce message a déjà été envoyé",
 } satisfies Catalog;

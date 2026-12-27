@@ -2344,9 +2344,6 @@ test("chat schedules, pins, marks unread and narrows a search", async ({ page })
   const box = chat.getByRole("textbox", { name: "Mesaj" });
   await box.fill("Dönünce bakar mısın?");
   await chat.getByRole("button", { name: "Döndüğünde gönder" }).click();
-  await page.waitForTimeout(600);
-  await page.screenshot({ path: "test-results/chat-schedule.png" });
-  await page.getByRole("dialog").getByRole("button", { name: "Döndüğü gün 09:00" }).click();
   await expect
     .poll(() => calls.chat_schedule?.[0])
     .toMatchObject({ p_conversation_id: CHAT_DIRECT.id, p_body: "Dönünce bakar mısın?" });
@@ -2373,6 +2370,17 @@ test("chat schedules, pins, marks unread and narrows a search", async ({ page })
     .poll(() => calls.chat_mark_unread)
     .toEqual([{ p_message_id: "00000000-0000-4000-a000-000000000e01" }]);
   await expect(page).toHaveURL(/\/sohbet$/);
+  // Opening it again reads it.
+  const read = calls.chat_mark_read?.length ?? 0;
+  await list.getByRole("link", { name: /Ocak bordrosu/ }).click();
+  await expect.poll(() => calls.chat_mark_read?.length ?? 0).toBeGreaterThan(read);
+  await list.getByRole("link", { name: /Mert Aksoy/ }).click();
+  await page.setViewportSize({ width: 375, height: 700 });
+  await chat.getByRole("textbox", { name: "Mesaj" }).fill("Telefonda da sığıyor mu?");
+  await page.waitForTimeout(5000);
+  await page.screenshot({ path: "test-results/chat-composer-375.png" });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await chat.getByRole("textbox", { name: "Mesaj" }).fill("");
 
   await page.getByRole("searchbox").fill("puantaj");
   await page.getByRole("button", { name: "Dosyalı" }).click();

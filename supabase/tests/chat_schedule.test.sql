@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(17);
+select plan(20);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000058a0', 'cn-owner-a@example.invalid'),
@@ -101,9 +101,27 @@ set local role authenticated;
 select public.chat_mark_read(pg_temp.c(), now() + interval '1 day');
 select is((select unread from public.chat_list(pg_temp.tid('cn-test-a')) where id = pg_temp.c()), 0, 'reading clears it');
 
+-- A file-only message is found by its name and reads as it.
+reset role;
+insert into private.chat_messages (id, conversation_id, tenant_id, author_id, body)
+values (pg_temp.m(6), pg_temp.c(), pg_temp.tid('cn-test-a'), '00000000-0000-4000-a000-0000000058a1', '');
+insert into private.chat_files (path, tenant_id, message_id, file_name, mime, size)
+values ('t/puantaj', pg_temp.tid('cn-test-a'), pg_temp.m(6), 'Puantaj.pdf', 'application/pdf', 10);
+set local role authenticated;
+select is((select body from public.chat_search(pg_temp.tid('cn-test-a'), 'puantaj')), 'Puantaj.pdf', 'by file name');
+
+-- A late cancel says so; an old failure is dropped.
+select pg_temp.as_user('a1');
+select ok(not public.chat_unschedule(pg_temp.m(1)), 'already sent');
+reset role;
+select private.run_chat_scheduled(now() + interval '40 days');
+select is((select count(*)::int from private.chat_scheduled where id = pg_temp.m(2)), 0, 'old failures go');
+set local role authenticated;
+select pg_temp.as_user('a2');
+
 -- Search
 select is((select count(*)::int from public.chat_search(pg_temp.tid('cn-test-a'), '',
-  '00000000-0000-4000-a000-0000000058a1')), 1, 'by writer');
+  '00000000-0000-4000-a000-0000000058a1')), 2, 'by writer');
 select is((select count(*)::int from public.chat_search(pg_temp.tid('cn-test-a'), 'toplantı', null, null, true)), 0,
   'with a file only');
 select pg_temp.as_user('a3');

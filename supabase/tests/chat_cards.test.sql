@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(21);
+select plan(22);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000058a0', 'cn-owner-a@example.invalid'),
@@ -108,6 +108,9 @@ select pg_temp.as_user('a1');
 select public.chat_card_send(pg_temp.c(), pg_temp.m(3), 'document', '00000000-0000-4000-a000-0000000058d1', 'Bakın');
 select pg_temp.as_user('a3');
 select is((select title from pg_temp.card(3)), 'Satış hedefleri', 'a document for everybody is open to all');
+select is((select array[info ->> 'file_name', info ->> 'version', (info ->> 'file_path' is not null)::text]
+  from public.chat_cards_of(pg_temp.c()) where message_id = pg_temp.m(3)), array['h.pdf', '1', 'true'],
+  'with what reading it in the chat needs');
 reset role;
 update public.company_documents set status = 'archived' where id = '00000000-0000-4000-a000-0000000058d1';
 set local role authenticated;

@@ -15,6 +15,7 @@ import {
   AtSign,
   Bookmark,
   CalendarClock,
+  Paperclip,
   Pin,
   type LucideIcon,
   MailOpen,
@@ -326,7 +327,7 @@ function ConversationList({
         </Select>
       </div>
       {!listed && !scheduled && (q || narrowed) && (
-        <div className="grid grid-cols-2 gap-2 px-3 pb-3">
+        <div className="grid grid-cols-[1fr_1fr_auto] gap-2 px-3 pb-3">
           <Select value={by} onValueChange={setBy}>
             <SelectTrigger aria-label={t("Kimden")} className="min-w-0 flex-1">
               <SelectValue />
@@ -353,13 +354,14 @@ function ConversationList({
             </SelectContent>
           </Select>
           <Button
-            size="sm"
-            className="col-span-2 justify-self-start"
+            size="icon"
             variant={withFile ? "primary" : "secondary"}
             aria-pressed={withFile}
+            aria-label={t("Dosyalı")}
+            title={t("Dosyalı")}
             onClick={() => setWithFile(!withFile)}
           >
-            {t("Dosyalı")}
+            <Paperclip />
           </Button>
         </div>
       )}

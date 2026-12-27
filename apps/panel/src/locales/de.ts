@@ -6647,4 +6647,5 @@ export default {
   "{name} izinde, dönüş {date}.": "{name} ist im Urlaub, zurück am {date}.",
   "Döndüğünde gönder": "Bei Rückkehr senden",
   "Yalnızca sizin listenizde en üstte durur.": "Er bleibt nur in Ihrer Liste oben.",
+  "Bu mesaj zaten gönderilmiş": "Diese Nachricht wurde bereits gesendet",
 } satisfies Catalog;
