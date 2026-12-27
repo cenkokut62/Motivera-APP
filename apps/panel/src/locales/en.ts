@@ -1228,6 +1228,7 @@ export default {
   "{name} departmanı": "{name} department",
   "{count} yürürlükte": "{count} in force",
   "Sertifika: {name}": "Certificate: {name}",
+  "Birim yöneticisinden: {name}": "From the unit head: {name}",
   "Pozisyondan: {name}": "From position: {name}",
   belirtilmedi: "not specified",
   "Ara: {phone}": "Call: {phone}",

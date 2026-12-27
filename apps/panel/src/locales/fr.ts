@@ -1251,6 +1251,7 @@ export default {
   "{name} departmanı": "Service {name}",
   "{count} yürürlükte": "{count} en vigueur",
   "Sertifika: {name}": "Certificat : {name}",
+  "Birim yöneticisinden: {name}": "Du responsable d’unité : {name}",
   "Pozisyondan: {name}": "Selon le poste : {name}",
   belirtilmedi: "non renseigné",
   "Ara: {phone}": "Appeler : {phone}",

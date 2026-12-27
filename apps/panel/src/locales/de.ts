@@ -1254,6 +1254,7 @@ export default {
   "{name} departmanı": "Abteilung {name}",
   "{count} yürürlükte": "{count} in Kraft",
   "Sertifika: {name}": "Zertifikat: {name}",
+  "Birim yöneticisinden: {name}": "Von der Einheitsleitung: {name}",
   "Pozisyondan: {name}": "Aus der Stelle: {name}",
   belirtilmedi: "keine Angabe",
   "Ara: {phone}": "Anrufen: {phone}",
