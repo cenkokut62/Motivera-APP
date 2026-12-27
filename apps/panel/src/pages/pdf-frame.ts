@@ -47,6 +47,8 @@ export interface FrameInfo {
   letterhead: boolean;
   signers?: string[];
   draft?: boolean;
+  /** A wide table: A4 on its side. */
+  landscape?: boolean;
 }
 
 /** Printed files keep the language of the record. */
@@ -64,6 +66,7 @@ export function framePdf(
   body: Content[],
 ): Omit<TDocumentDefinitions, "defaultStyle" | "info"> {
   const s = f.style;
+  const width = info.landscape ? 841.89 - 2 * SIDE : FRAME_WIDTH;
   const values: Record<string, string> = { firma: f.firm, belge: info.title, tarih: info.date };
   const fill = (text: string) =>
     text.replace(/\{(firma|belge|tarih)\}/g, (_, key: string) => values[key]!);
@@ -107,7 +110,7 @@ export function framePdf(
   const head: Content[] = [
     top,
     {
-      canvas: [{ type: "rect", x: 0, y: 0, w: FRAME_WIDTH, h: 2.5, color: s.accent }],
+      canvas: [{ type: "rect", x: 0, y: 0, w: width, h: 2.5, color: s.accent }],
       margin: [0, 12, 0, 10],
     },
     {
@@ -165,6 +168,7 @@ export function framePdf(
 
   return {
     pageSize: "A4",
+    ...(info.landscape && { pageOrientation: "landscape" as const }),
     pageMargins: [SIDE, 52, SIDE, 46 + footer.length * 11],
     ...(s.draft_mark && info.draft
       ? {
@@ -197,7 +201,7 @@ export function framePdf(
       stack: [
         {
           canvas: [
-            { type: "line", x1: 0, y1: 0, x2: FRAME_WIDTH, y2: 0, lineWidth: 0.6, lineColor: LINE },
+            { type: "line", x1: 0, y1: 0, x2: width, y2: 0, lineWidth: 0.6, lineColor: LINE },
           ],
           margin: [0, 0, 0, 6],
         },

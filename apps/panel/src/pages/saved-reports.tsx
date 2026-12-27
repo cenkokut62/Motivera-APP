@@ -12,16 +12,15 @@ import {
   SelectTrigger,
   SelectValue,
   toast,
-  Block,
-  IconTile,
-  Row,
-  Rows,
 } from "@motivera/ui";
 import { ChartColumn, Trash2 } from "@motivera/ui/icons";
 import { useState } from "react";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { REPORTS } from "./report-defs";
+import { chosenText } from "./report-filters";
 import { PERIOD_LABEL, type Period } from "./report-period";
+import { Person } from "./report-people";
 
 export type Schedule = "weekly" | "monthly";
 
@@ -37,11 +36,21 @@ export interface SavedReport {
   schedule: Schedule | null;
   owner_id: string;
   shared: boolean;
+  view: {
+    filters?: Record<string, string[]>;
+    columns?: string[];
+    sort?: { id: string; desc: boolean }[];
+  };
+}
+export interface People {
+  byNo: Map<string, string>;
+  byName: Map<string, string>;
+  byUser: Map<string, { id: string; name: string }>;
 }
 export type ReportView = Omit<SavedReport, "id" | "name" | "schedule" | "owner_id" | "shared">;
 
 export const SAVED_COLUMNS =
-  "id, report, name, department, person, period, from_on, to_on, schedule, owner_id, shared";
+  "id, report, name, department, person, period, from_on, to_on, schedule, owner_id, shared, view";
 
 const NONE = "none";
 const SCHEDULE_LABEL: Record<string, string> = {
@@ -51,13 +60,21 @@ const SCHEDULE_LABEL: Record<string, string> = {
 };
 const day = (v: string) => new Intl.DateTimeFormat(dateLocale()).format(new Date(`${v}T00:00:00`));
 
-/** Department, person and period of a view in one line. */
-function filterText(v: ReportView): string {
+/** Period, filters and searched text of a saved report in one line. */
+function filterText(v: SavedReport): string {
   const period =
     v.period === "custom" && v.from_on && v.to_on
       ? `${day(v.from_on)} – ${day(v.to_on)}`
       : v.period && PERIOD_LABEL[v.period];
-  return [period, v.department, v.person && `“${v.person}”`].filter(Boolean).join(" · ");
+  const columns = REPORTS.find((r) => r.id === v.report)?.columns ?? [];
+  return [
+    period,
+    v.department,
+    chosenText(columns, v.view?.filters ?? {}),
+    v.person && `“${v.person}”`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 function ScheduleSelect({
@@ -95,14 +112,15 @@ function ScheduleSelect({
 export function SaveReportDialog({
   title,
   view,
+  summary,
   onClose,
 }: {
   title: string;
   view: ReportView;
+  summary: string;
   onClose: (saved: boolean) => void;
 }) {
   const panel = usePanel();
-  const filters = filterText(view);
   const [name, setName] = useState(title);
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [busy, setBusy] = useState(false);
@@ -126,7 +144,9 @@ export function SaveReportDialog({
       <DialogContent
         icon={ChartColumn}
         title={t("Raporu kaydet")}
-        description={filters ? `${title}: ${filters}` : title}
+        description={t("Filtreler, görünen sütunlar ve sıralama birlikte saklanır. {what}", {
+          what: summary ? `${title}: ${summary}` : title,
+        })}
         footer={
           <>
             <Button variant="ghost" onClick={() => onClose(false)}>
@@ -189,11 +209,13 @@ export function SaveReportDialog({
 
 export function SavedReports({
   items,
+  people,
   titleOf,
   onOpen,
   onChanged,
 }: {
   items: SavedReport[];
+  people: People;
   titleOf: (report: string) => string;
   onOpen: (r: SavedReport) => void;
   onChanged: () => void;
@@ -215,17 +237,30 @@ export function SavedReports({
 
   return (
     <>
-      <Block title={t("Kayıtlı raporlar")} icon={ChartColumn}>
-        <Rows>
+      {items.length === 0 ? (
+        <p className="text-sm text-foreground-muted">
+          {t("Kayıtlı rapor yok. Bir raporu süzüp “Kaydet” deyin.")}
+        </p>
+      ) : (
+        <ul
+          aria-label={t("Kayıtlı raporlar")}
+          className="divide-y divide-border border-y border-border"
+        >
           {items.map((r) => (
-            <Row
-              key={r.id}
-              lead={<IconTile icon={ChartColumn} />}
-              title={r.name}
-              detail={[titleOf(r.report), filterText(r), r.shared && t("Paylaşılan")]
-                .filter(Boolean)
-                .join(" · ")}
-            >
+            <li key={r.id} className="flex flex-wrap items-center gap-x-6 gap-y-2 py-4">
+              <span className="min-w-56 flex-1">
+                <span className="block text-sm font-medium">{r.name}</span>
+                <span className="block text-xs text-foreground-muted">
+                  {[titleOf(r.report), filterText(r), r.shared && t("Paylaşılan")]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </span>
+              {people.byUser.get(r.owner_id) && (
+                <span className="text-sm">
+                  <Person {...people.byUser.get(r.owner_id)!} />
+                </span>
+              )}
               <span className={r.owner_id === panel.userId ? "w-44" : "hidden"}>
                 <ScheduleSelect
                   aria-label={t("{name}: hatırlatma", { name: r.name })}
@@ -252,10 +287,10 @@ export function SavedReports({
                   {t("Sil")}
                 </Button>
               )}
-            </Row>
+            </li>
           ))}
-        </Rows>
-      </Block>
+        </ul>
+      )}
       <ConfirmDialog
         icon={<Trash2 />}
         open={removing !== null}

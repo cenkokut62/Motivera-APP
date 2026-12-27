@@ -190,6 +190,7 @@ export function DataTable<T extends RowData>({
   initialSort,
   pageSize = 20,
   toolbar,
+  below,
   initialFilters,
   onFiltersChange,
   empty,
@@ -220,8 +221,15 @@ export function DataTable<T extends RowData>({
   storageKey?: string;
   initialSort?: { id: string; desc?: boolean };
   pageSize?: number;
-  /** Extra controls on the right of the toolbar (export, view switch); a function gets the rows left by search and filters, sorted. */
-  toolbar?: ReactNode | ((rows: T[]) => ReactNode);
+  /** Extra controls on the right of the toolbar (export, view switch); a function gets the rows left by search and filters, sorted, and the shown columns and sort. */
+  toolbar?:
+    | ReactNode
+    | ((
+        rows: T[],
+        view: { columns: string[]; sorting: { id: string; desc: boolean }[] },
+      ) => ReactNode);
+  /** Between the toolbar and the rows, such as an open filter area. */
+  below?: ReactNode;
   /** Search text and column filters to start with, e.g. from the address. */
   initialFilters?: { query: string; columns: { id: string; value: unknown }[] };
   /** Told about every change of them; keep it stable (useCallback). */
@@ -424,7 +432,10 @@ export function DataTable<T extends RowData>({
         )}
         <div className="ml-auto flex items-center gap-2">
           {typeof toolbar === "function"
-            ? toolbar(table.getSortedRowModel().rows.map((r) => r.original))
+            ? toolbar(
+                table.getSortedRowModel().rows.map((r) => r.original),
+                { columns: table.getVisibleLeafColumns().map((c) => c.id), sorting },
+              )
             : toolbar}
           {hideable.length > 0 && (
             <DropdownMenu>
@@ -455,6 +466,7 @@ export function DataTable<T extends RowData>({
           )}
         </div>
       </div>
+      {below}
 
       <div
         ref={bodyRef}
