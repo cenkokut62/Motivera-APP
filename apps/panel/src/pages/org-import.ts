@@ -94,6 +94,13 @@ export function parseOrgSheet(sheet: CellValue[][], org: OrgData): ParsedOrg {
   for (const d of org.departments)
     known.set(`d|${d.organization_id}|${norm(d.name)}`, { id: d.id });
   for (const t of org.teams) known.set(`t|${t.department_id}|${norm(t.name)}`, { id: t.id });
+  // Regions and teams may share a name; a file row cannot say which one it means.
+  const seen = new Set<string>();
+  const twice = new Set<string>();
+  for (const d of org.departments) {
+    const key = `d|${d.organization_id}|${norm(d.name)}`;
+    (seen.has(key) ? twice : seen).add(key);
+  }
   const existingPos = new Set(org.positions.map((p) => `p|${p.department_id}|${norm(p.name)}`));
   const depName = new Map(org.departments.map((d) => [d.id, d.name]));
   const orgKey = (name: string): Ref => known.get(`o|${norm(name)}`) ?? { new: `o|${norm(name)}` };
@@ -145,6 +152,11 @@ export function parseOrgSheet(sheet: CellValue[][], org: OrgData): ParsedOrg {
       else d.errors.push(t("Kadro 1 ile 10000 arasında tam sayı olmalı"));
     }
     if (d.orgRef && d.dep) d.depRef = depKey(d.orgRef, d.dep);
+    if (
+      d.orgRef &&
+      [d.dep, d.above].some((n) => n && twice.has(`d|${refKey(d.orgRef!)}|${norm(n)}`))
+    )
+      d.errors.push(t("Bu adda birden fazla birim var: bunu organizasyon ekranından ekleyin"));
     if (d.depRef && d.above) {
       const up = depKey(d.orgRef!, d.above);
       d.aboveRef = up;

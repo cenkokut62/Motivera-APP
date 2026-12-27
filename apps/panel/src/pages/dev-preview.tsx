@@ -39,7 +39,8 @@ import { type EmployeeRow, EmployeesView } from "./employees";
 import { type FlowRow, FlowsView } from "./flow-editor/flows";
 import { listFields } from "./employee-list-fields";
 import type { Role } from "./card-roles";
-import { type CustomField, type OrgData, OrganizationView } from "./organization";
+import { OrganizationView } from "./org/page";
+import type { CustomField, OrgData } from "./organization";
 import { type PoliciesData, PoliciesView } from "./policies";
 import type { PolicyParameter } from "./policy-values";
 import { type RoleRow, RolesView } from "./roles";
@@ -464,7 +465,16 @@ export function PreviewRoles() {
 }
 
 const o = "o-1";
-const UNDER: Record<string, string> = { "d-sat": "d-yon", "d-ik": "d-yon" };
+const UNDER: Record<string, string> = {
+  "d-sat": "d-yon",
+  "d-ik": "d-yon",
+  "pr-0": "d-sat",
+  "pr-1": "d-sat",
+  "rg-0": "pr-0",
+  "rg-1": "pr-0",
+  "tm-0": "rg-0",
+  "tm-1": "rg-1",
+};
 const org: OrgData = {
   organizations: [
     { id: o, name: "Kaya Tekstil A.Ş." },
@@ -480,6 +490,16 @@ const org: OrgData = {
     { id: "d-ik", name: "İnsan Kaynakları", organization_id: o },
     { id: "d-ure", name: "Üretim", organization_id: o },
     { id: "d-dep", name: "Depo", organization_id: "o-2" },
+    ...["GarantiBBVA", "Turkcell"].map((name, i) => ({
+      id: `pr-${i}`,
+      name,
+      organization_id: o,
+      kind: "project" as const,
+    })),
+    ...["Marmara", "Ege"].flatMap((name, i) => [
+      { id: `rg-${i}`, name, organization_id: o, kind: "region" as const },
+      { id: `tm-${i}`, name: "Ekip 1", organization_id: o, kind: "team" as const },
+    ]),
   ].map((d) => ({ ...d, parent_department_id: UNDER[d.id] ?? null })),
   teams: [
     { id: "t-kur", name: "Kurumsal Satış", department_id: "d-sat" },
@@ -552,10 +572,14 @@ const org: OrgData = {
 
 export function PreviewOrganization() {
   // ?bos: a firm right after signup, with no structure yet.
-  const empty = new URLSearchParams(window.location.search).has("bos");
-  const data = empty
-    ? { ...org, organizations: [], locations: [], departments: [], teams: [], positions: [] }
-    : org;
+  // ?kur: the company is there, the step by step setup is next.
+  const query = new URLSearchParams(window.location.search);
+  const bare = { ...org, locations: [], departments: [], teams: [], positions: [] };
+  const data = query.has("bos")
+    ? { ...bare, organizations: [] }
+    : query.has("kur")
+      ? { ...bare, people: [] }
+      : org;
   return <OrganizationView panel={panel} data={data} />;
 }
 

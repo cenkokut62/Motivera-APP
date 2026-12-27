@@ -29,6 +29,7 @@ export function toState(data: OrgData, orgId: string): State {
   });
   const inOrg = data.positions.filter((p) => own.has(p.department_id));
   return {
+    org: orgId,
     companies: data.organizations.map((o) => ({
       id: o.id,
       name: o.name,
@@ -81,6 +82,18 @@ export function toState(data: OrgData, orgId: string): State {
   };
 }
 
+/** "Proje A / Marmara": regions and teams repeat their names under different parents. */
+export function unitPath(departments: OrgData["departments"], id: string | undefined): string {
+  const names: string[] = [];
+  // Bounded, so a broken parent loop cannot hang the page.
+  for (let d = departments.find((x) => x.id === id); d && names.length < 20;) {
+    names.unshift(d.name);
+    const up: string | null | undefined = d.parent_department_id;
+    d = departments.find((x) => x.id === up);
+  }
+  return names.join(" / ");
+}
+
 const depth = (s: State, id: string) => above(s, id).length;
 const byKey = <T extends { id: string }>(list: T[]) => new Map(list.map((x) => [x.id, x]));
 const pairs = (s: State) =>
@@ -108,7 +121,7 @@ function seated(base: State, next: State): State {
     if (!p.unit || p.role) continue;
     const kind = units.get(p.unit)?.head === p.id ? "head" : "unassigned";
     if (seats.some((x) => x.unit === p.unit && x.kind === kind)) continue;
-    const name = kind === "head" ? units.get(p.unit)!.title : t("Görevi seçilmemiş");
+    const name = kind === "head" ? units.get(p.unit)!.title : "Görevi seçilmemiş"; /* i18n-stored */
     seats.push({ id: crypto.randomUUID(), unit: p.unit, kind, name, parent: null });
   }
   return { ...next, seats };
@@ -130,10 +143,10 @@ export function diff(
     if (old && old.headApproval !== o.headApproval)
       push("orgs", { id: o.id, head_approval: o.headApproval });
   }
-  const org = next.units[0]?.org ?? base.units[0]?.org;
-  if (org && JSON.stringify(base.ladder ?? {}) !== JSON.stringify(next.ladder ?? {}))
-    push("orgs", { id: org, ladder: next.ladder ?? {} });
-  if (org && base.limit !== next.limit) push("orgs", { id: org, report_limit: next.limit ?? 8 });
+  // The database hands keys back in its own order.
+  const ladder = (s: State) => JSON.stringify(Object.entries(s.ladder ?? {}).sort());
+  if (ladder(base) !== ladder(next)) push("orgs", { id: next.org, ladder: next.ladder ?? {} });
+  if (base.limit !== next.limit) push("orgs", { id: next.org, report_limit: next.limit ?? 8 });
 
   const oldPlaces = byKey(base.locations);
   for (const l of next.locations) {

@@ -59,6 +59,8 @@ export interface Company {
   headApproval: boolean;
 }
 export interface State {
+  /** The organization on screen. */
+  org: string;
   companies: Company[];
   units: Unit[];
   roles: Role[];
@@ -73,13 +75,15 @@ export interface State {
 
 export const newId = (): string => crypto.randomUUID();
 
-export const KIND: Record<Kind, { label: string; title: (name: string) => string }> = {
-  executive: { label: t("Üst yönetici"), title: (n) => n },
-  department: { label: t("Departman"), title: (n) => t("{name} Müdürü", { name: n }) },
-  project: { label: t("Proje"), title: () => t("Proje Yöneticisi") },
-  region: { label: t("Bölge"), title: () => t("Bölge Müdürü") },
-  team: { label: t("Ekip"), title: () => t("Takım Lideri") },
-};
+/** `label` is shown; `blank` and `title` are saved in the firm's records, so they stay Turkish. */
+export const KIND: Record<Kind, { label: string; blank: string; title: (name: string) => string }> =
+  {
+    executive: { label: t("Üst yönetici"), blank: "Yeni üst yönetici", title: (n) => n }, // i18n-stored
+    department: { label: t("Departman"), blank: "Yeni departman", title: (n) => `${n} Müdürü` }, // i18n-stored
+    project: { label: t("Proje"), blank: "Yeni proje", title: () => "Proje Yöneticisi" }, // i18n-stored
+    region: { label: t("Bölge"), blank: "Yeni bölge", title: () => "Bölge Müdürü" }, // i18n-stored
+    team: { label: t("Ekip"), blank: "Yeni ekip", title: () => "Takım Lideri" }, // i18n-stored
+  };
 export const LADDER = ["project", "region", "team"] as const;
 export const titleFor = (s: State, kind: Kind, name: string) =>
   s.ladder?.[kind] ?? KIND[kind].title(name);
@@ -252,6 +256,16 @@ export function seatIn(s: State, who: string, at: string, r: string | null): Sta
   };
 }
 
+/** "Yeni ekip", then "Yeni ekip 2": two units under one parent cannot share a name. */
+export function freeName(s: State, org: string, parent: string | null, base: string) {
+  const taken = new Set(
+    s.units.filter((u) => u.org === org && u.parent === parent).map((u) => u.name),
+  );
+  let name = base;
+  for (let n = 2; taken.has(name); n++) name = `${base} ${n}`;
+  return name;
+}
+
 /** Same name under another parent is another unit. */
 export function addUnit(
   s: State,
@@ -275,12 +289,15 @@ export function quickBuild(s: State, org: string, project: string, line: string)
     const [withRegion, region] = addUnit(next, org, "region", name, project);
     next = withRegion;
     for (let i = 1; i <= Math.min(Number(count), 20); i++) {
-      const [withTeam, team] = addUnit(next, org, "team", t("Ekip {n}", { n: i }), region);
+      const [withTeam, team] = addUnit(next, org, "team", `Ekip ${i}` /* i18n-stored */, region);
       next = withTeam.roles.some((r) => r.unit === team)
         ? withTeam
         : {
             ...withTeam,
-            roles: [...withTeam.roles, role(newId(), team, t("Saha Satış Temsilcisi"), null)],
+            roles: [
+              ...withTeam.roles,
+              role(newId(), team, "Saha Satış Temsilcisi" /* i18n-stored */, null),
+            ],
           };
     }
   }
