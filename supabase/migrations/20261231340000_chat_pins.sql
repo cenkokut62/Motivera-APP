@@ -196,7 +196,7 @@ $$;
 -- What is marked on the loaded messages. "Total" is who was there when the message came and still has access.
 create function private.chat_marks_of(p_conversation_id uuid, p_since timestamptz)
 returns table (message_id uuid, important boolean, forwarded boolean, pinned boolean, saved boolean, acked boolean,
-  ack_count integer, ack_total integer, ack_names text)
+  ack_count integer, ack_total integer, ack_users uuid[])
 language plpgsql
 stable
 security definer
@@ -210,12 +210,12 @@ begin
   return query
   select x.id, x.important, x.forwarded, x.pinned_at is not null, s.message_id is not null,
     exists (select 1 from private.chat_acks a where a.message_id = x.id and a.user_id = me.user_id),
-    n.count, n.total, n.names
+    n.count, n.total, n.users
   from private.chat_messages x
   left join private.chat_saves s on s.message_id = x.id and s.user_id = me.user_id
   left join lateral (
     select count(a.user_id)::int as count, count(*)::int as total,
-      string_agg(private.chat_name(me.tenant_id, a.user_id), ', ' order by a.created_at) as names
+      array_agg(a.user_id order by a.created_at) filter (where a.user_id is not null) as users
     from private.chat_members m
     left join private.chat_acks a on a.message_id = x.id and a.user_id = m.user_id
     where x.important and m.conversation_id = x.conversation_id and m.joined_at <= x.created_at
@@ -265,7 +265,7 @@ begin
   join private.chat_members m on m.conversation_id = x.conversation_id and m.user_id = s.user_id
     and x.created_at >= m.joined_at
   where s.user_id = v_me and x.tenant_id = p_tenant_id
-  order by s.created_at desc limit 50;
+  order by s.created_at desc limit 200;
 end
 $$;
 
@@ -299,7 +299,7 @@ language sql security invoker set search_path = ''
 as $$ select private.chat_ack(p_message_id) $$;
 create function public.chat_marks_of(p_conversation_id uuid, p_since timestamptz)
 returns table (message_id uuid, important boolean, forwarded boolean, pinned boolean, saved boolean, acked boolean,
-  ack_count integer, ack_total integer, ack_names text)
+  ack_count integer, ack_total integer, ack_users uuid[])
 language sql stable security invoker set search_path = ''
 as $$ select * from private.chat_marks_of(p_conversation_id, p_since) $$;
 create function public.chat_pins(p_conversation_id uuid)

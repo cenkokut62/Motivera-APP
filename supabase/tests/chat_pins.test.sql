@@ -73,7 +73,7 @@ select is((select array[ack_count, ack_total] from public.chat_marks_of(pg_temp.
   array[0, 1], 'one person to acknowledge');
 select public.chat_ack(pg_temp.m(1));
 select public.chat_ack(pg_temp.m(1));
-select ok((select acked and ack_count = 1 and ack_names is not null from public.chat_marks_of(pg_temp.c(), '-infinity') where message_id = pg_temp.m(1)), 'acknowledged once');
+select ok((select acked and ack_count = 1 and ack_users = array['00000000-0000-4000-a000-0000000058a2']::uuid[] from public.chat_marks_of(pg_temp.c(), '-infinity') where message_id = pg_temp.m(1)), 'acknowledged once');
 select throws_ok($$select public.chat_ack(pg_temp.m(2))$$, '42501', null, 'only important messages');
 select pg_temp.as_user('a1');
 select throws_ok($$select public.chat_ack(pg_temp.m(1))$$, '42501', null, 'not the author');

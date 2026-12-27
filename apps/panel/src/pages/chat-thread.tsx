@@ -303,7 +303,8 @@ export function ChatThread({
       el.scrollTop += el.scrollHeight - heightBefore.current;
       heightBefore.current = null;
     } else if (atBottom.current) el.scrollTop = el.scrollHeight;
-  }, [messages, pending, typing]);
+    // Marks, pins and reactions arrive after the messages and change the height.
+  }, [messages, pending, typing, marks, pins, reactions]);
 
   // Read once the newest message is really on screen.
   const newest = messages?.at(-1);
@@ -590,6 +591,14 @@ export function ChatThread({
                     }}
                     onDelete={() => setDeleting(m)}
                     mark={marks.find((x) => x.message_id === m.id)}
+                    ackPeople={(marks.find((x) => x.message_id === m.id)?.ack_users ?? []).flatMap(
+                      (id) => {
+                        const x = chat.members.find((y) => y.user_id === id);
+                        return x
+                          ? [{ id, name: x.name ?? UNKNOWN_PERSON, src: avatar(x.avatar_path) }]
+                          : [];
+                      },
+                    )}
                     onPin={(on) =>
                       void mark(
                         "chat_pin",
@@ -761,12 +770,14 @@ function MessageRow({
   onReact,
   names,
   mark,
+  ackPeople,
   onPin,
   onSave,
   onAck,
   onForward,
 }: {
   mark?: Mark;
+  ackPeople: { id: string; name: string; src?: string }[];
   onPin: (on: boolean) => void;
   onSave: (on: boolean) => void;
   onAck: () => void;
@@ -884,7 +895,9 @@ function MessageRow({
             <FileItem key={f.path} file={f} url={fileUrl(f.path)} />
           ))}
         </div>
-        {mark?.important && !m.deleted && <Ack mark={mark} mine={mine} onAck={onAck} />}
+        {mark?.important && !m.deleted && (
+          <Ack mark={mark} people={ackPeople} mine={mine} onAck={onAck} />
+        )}
         {reactions.length > 0 && !m.deleted && (
           <span className="flex flex-wrap gap-1">
             {reactions.map((r) => {

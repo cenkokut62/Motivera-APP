@@ -1731,7 +1731,7 @@ test("chat pins, saves, forwards and asks for a confirmation", async ({ page }) 
           acked: false,
           ack_count: 1,
           ack_total: 3,
-          ack_names: "Selin Kurt",
+          ack_users: [CHAT_ME],
         },
       ],
       chat_pins: [{ id: message.id, author_name: "Mert Aksoy", body: message.body }],
@@ -1778,4 +1778,68 @@ test("chat pins, saves, forwards and asks for a confirmation", async ({ page }) 
   await page.emulateMedia({ colorScheme: "dark" });
   await page.evaluate(() => document.documentElement.classList.add("dark"));
   await page.screenshot({ path: "test-results/chat-pins-375-dark.png" });
+});
+
+test("a full chat keeps the confirmation button on screen", async ({ page }) => {
+  const message = (n: number, author: string, name: string) => ({
+    id: `00000000-0000-4000-a000-000000000b${String(n).padStart(2, "0")}`,
+    conversation_id: CHAT_GROUP.id,
+    author_id: author,
+    author_name: name,
+    body: n === 30 ? "Fuar nöbet listesini onaylayın." : `Puantaj notu ${n}`,
+    reply: null,
+    files: [],
+    edited: false,
+    deleted: false,
+    created_at: `2026-12-27T09:${String(n).padStart(2, "0")}:00.000000+00:00`,
+    event: null,
+    subject_name: null,
+  });
+  const all = Array.from({ length: 30 }, (_, i) =>
+    i === 27 || i === 28
+      ? message(i + 1, CHAT_ME, "Elif Kaya")
+      : message(i + 1, CHAT_MERT, "Mert Aksoy"),
+  );
+  const mark = (id: string, more: object) => ({
+    message_id: id,
+    important: false,
+    forwarded: false,
+    pinned: false,
+    saved: false,
+    acked: false,
+    ack_count: null,
+    ack_total: null,
+    ack_users: null,
+    ...more,
+  });
+  await mockBackend(page, {
+    rpc: {
+      my_features: ["chat"],
+      my_permissions: ["panel.access"],
+      chat_list: [CHAT_GROUP],
+      // Newest first, as the database sends them.
+      chat_messages_of: [...all].reverse(),
+      chat_marks_of: [
+        mark(all[27]!.id, { forwarded: true, saved: true }),
+        mark(all[28]!.id, {
+          important: true,
+          ack_count: 1,
+          ack_total: 1,
+          ack_users: [CHAT_MERT],
+        }),
+        mark(all[29]!.id, {
+          important: true,
+          pinned: true,
+          ack_count: 0,
+          ack_total: 1,
+        }),
+      ],
+      chat_pins: [{ id: all[29]!.id, author_name: "Mert Aksoy", body: all[29]!.body }],
+    },
+  });
+  await signIn(page);
+  await page.goto(`/ornek-tekstil/sohbet/${CHAT_GROUP.id}`);
+  await expect(page.getByRole("button", { name: "Okudum" })).toBeInViewport({ ratio: 1 });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "test-results/chat-full.png" });
 });

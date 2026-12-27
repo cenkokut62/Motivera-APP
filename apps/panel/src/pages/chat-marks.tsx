@@ -1,5 +1,5 @@
 import { t } from "@motivera/ui/i18n";
-import { Button, Dialog, DialogContent, cn, toast } from "@motivera/ui";
+import { AvatarStack, Button, Dialog, DialogContent, cn, toast } from "@motivera/ui";
 import { Check, Pin } from "lucide-react";
 import { useState } from "react";
 import { type Conversation, conversationName, useChat, useSignedUrls } from "../lib/chat";
@@ -18,7 +18,7 @@ export interface Mark {
   acked: boolean;
   ack_count: number | null;
   ack_total: number | null;
-  ack_names: string | null;
+  ack_users: string[] | null;
 }
 export interface PinnedMessage {
   id: string;
@@ -60,7 +60,18 @@ export function PinBar({ pins, onJump }: { pins: PinnedMessage[]; onJump: (id: s
   );
 }
 
-export function Ack({ mark, mine, onAck }: { mark: Mark; mine: boolean; onAck: () => void }) {
+export function Ack({
+  mark,
+  people,
+  mine,
+  onAck,
+}: {
+  mark: Mark;
+  /** Who has confirmed, in order. */
+  people: { id: string; name: string; src?: string }[];
+  mine: boolean;
+  onAck: () => void;
+}) {
   return (
     <span className={cn("flex flex-wrap items-center gap-2 text-xs", mine && "justify-end")}>
       {!mine &&
@@ -75,7 +86,8 @@ export function Ack({ mark, mine, onAck }: { mark: Mark; mine: boolean; onAck: (
             {t("Okudum")}
           </Button>
         ))}
-      <span className="text-foreground-muted" title={mark.ack_names ?? undefined}>
+      <AvatarStack people={people} size={22} />
+      <span className="text-foreground-muted">
         {t("{count} / {total} kişi onayladı", {
           count: mark.ack_count ?? 0,
           total: mark.ack_total ?? 0,
@@ -113,7 +125,8 @@ export function ForwardDialog({
       const bucket = supabase.storage.from("chat-files");
       const { data, error } = await bucket.download(f.path);
       if (error) return false;
-      const ext = extension(f.name);
+      // The stored path always has the extension; the shown name may have been cut.
+      const ext = extension(f.path);
       const path = `${panel.tenantId}/${target.id}/${crypto.randomUUID()}.${ext}`;
       const up = await bucket.upload(path, data, { contentType: FILE_TYPES[ext] });
       if (up.error) return false;
