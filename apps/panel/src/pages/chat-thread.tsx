@@ -33,6 +33,7 @@ import {
   UsersRound,
   X,
 } from "@motivera/ui/icons";
+import { Bookmark, Forward, Pin, TriangleAlert } from "lucide-react";
 import {
   type ClipboardEvent,
   type DragEvent,
@@ -67,6 +68,14 @@ import {
   mergeLatest,
   micros,
 } from "./chat-format";
+import {
+  Ack,
+  ForwardDialog,
+  type Mark,
+  PinBar,
+  type PinnedMessage,
+  SAVED_CHANGED,
+} from "./chat-marks";
 import { ALL, mentionAt, mentionIds, mentionMatches, mentionParts } from "./chat-mention";
 import { MentionList, type Offer } from "./chat-mention-list";
 
@@ -84,6 +93,7 @@ interface Pending {
   replyTo: ChatMessage | null;
   files: ChatFile[];
   mentions: string[];
+  important: boolean;
   failed: string | null;
 }
 interface Attachment {
@@ -184,6 +194,20 @@ export function ChatThread({
     setPending((p) => p.filter((x) => !list.some((m) => m.id === x.id)));
   }, []);
   const [reactions, setReactions] = useState<Reaction[]>([]);
+  const [marks, setMarks] = useState<Mark[]>([]);
+  const [pins, setPins] = useState<PinnedMessage[]>([]);
+  const [forwarding, setForwarding] = useState<ChatMessage | null>(null);
+  const loadMarks = useCallback(async () => {
+    const [marked, pinned] = await Promise.all([
+      supabase.rpc("chat_marks_of", {
+        p_conversation_id: chat.id,
+        p_since: loaded.current[0]?.created_at ?? "-infinity",
+      }),
+      supabase.rpc("chat_pins", { p_conversation_id: chat.id }),
+    ]);
+    if (marked.data) setMarks(marked.data as Mark[]);
+    if (pinned.data) setPins(pinned.data as PinnedMessage[]);
+  }, [chat.id]);
   const loadReactions = useCallback(async () => {
     const { data } = await supabase.rpc("chat_reactions_of", {
       p_conversation_id: chat.id,
@@ -217,7 +241,8 @@ export function ChatThread({
     if (next.length < loaded.current.length) setMore(true);
     show(next);
     void loadReactions();
-  }, [fetchPage, show, loadReactions]);
+    void loadMarks();
+  }, [fetchPage, show, loadReactions, loadMarks]);
 
   const older = useCallback(
     async (limit = PAGE) => {
@@ -231,9 +256,10 @@ export function ChatThread({
       setMore(page.length === limit);
       show([...page.reverse(), ...loaded.current]);
       void loadReactions();
+      void loadMarks();
       return page.length === limit;
     },
-    [fetchPage, show, loadReactions],
+    [fetchPage, show, loadReactions, loadMarks],
   );
 
   useEffect(() => void refresh(), [refresh]);
@@ -248,11 +274,12 @@ export function ChatThread({
         if (e.type === "resync") return void refresh();
         if (e.conversation !== chat.id) return;
         if (e.type === "message" || e.type === "edit" || e.type === "change") void refresh();
+        if (e.type === "ack") void loadMarks();
         if (e.type === "typing" && e.user && e.user !== me)
           setTyping((t) => ({ ...t, [e.user!]: Date.now() }));
         if (e.type === "message" && e.user) setTyping((t) => ({ ...t, [e.user!]: 0 }));
       }),
-    [listen, refresh, chat.id, me],
+    [listen, refresh, loadMarks, chat.id, me],
   );
   // A typing sign goes away on its own.
   useEffect(() => {
@@ -346,6 +373,7 @@ export function ChatThread({
       p_reply_to: p.replyTo?.id ?? null,
       p_files: p.files.map((f) => ({ path: f.path, name: f.name })),
       p_mentions: p.mentions,
+      p_important: p.important,
     });
     if (error)
       return setPending((all) =>
@@ -358,9 +386,16 @@ export function ChatThread({
     await refresh();
     void reload();
   }
-  function send(body: string, files: ChatFile[], mentions: string[]) {
+  async function mark(rpc: "chat_pin" | "chat_save" | "chat_ack", args: object, failure: string) {
+    const { error } = await supabase.rpc(rpc, args);
+    if (error) return void toast.error(failure);
+    await loadMarks();
+    if (rpc === "chat_save") window.dispatchEvent(new Event(SAVED_CHANGED));
+  }
+  function send(body: string, files: ChatFile[], mentions: string[], important: boolean) {
     atBottom.current = true;
-    void deliver({ id: crypto.randomUUID(), body, replyTo, files, mentions, failed: null });
+    const id = crypto.randomUUID();
+    void deliver({ id, body, replyTo, files, mentions, important, failed: null });
     setReplyTo(null);
   }
   async function saveEdit(body: string) {
@@ -473,6 +508,7 @@ export function ChatThread({
           <Info />
         </Button>
       </header>
+      <PinBar pins={pins} onJump={(id) => void jump(id)} />
 
       <div className="relative min-h-0 flex-1">
         <div
@@ -553,6 +589,25 @@ export function ChatThread({
                       setEditing(m);
                     }}
                     onDelete={() => setDeleting(m)}
+                    mark={marks.find((x) => x.message_id === m.id)}
+                    onPin={(on) =>
+                      void mark(
+                        "chat_pin",
+                        { p_message_id: m.id, p_on: on },
+                        t("Mesaj sabitlenemedi"),
+                      )
+                    }
+                    onSave={(on) =>
+                      void mark(
+                        "chat_save",
+                        { p_message_id: m.id, p_on: on },
+                        t("Mesaj kaydedilemedi"),
+                      )
+                    }
+                    onAck={() =>
+                      void mark("chat_ack", { p_message_id: m.id }, t("Onay kaydedilemedi"))
+                    }
+                    onForward={() => setForwarding(m)}
                     reactions={reactions.filter((r) => r.message_id === m.id)}
                     onReact={(reaction) =>
                       void supabase
@@ -656,6 +711,7 @@ export function ChatThread({
         </>
       )}
 
+      <ForwardDialog message={forwarding} onClose={() => setForwarding(null)} />
       <ChatInfo chat={chat} open={info} onOpenChange={setInfo} onLeft={onLeft} />
       <ConfirmDialog
         icon={<Trash2 />}
@@ -704,7 +760,17 @@ function MessageRow({
   reactions,
   onReact,
   names,
+  mark,
+  onPin,
+  onSave,
+  onAck,
+  onForward,
 }: {
+  mark?: Mark;
+  onPin: (on: boolean) => void;
+  onSave: (on: boolean) => void;
+  onAck: () => void;
+  onForward: () => void;
   /** Whose "@name" is marked. */
   names: string[];
   reactions: Reaction[];
@@ -755,6 +821,22 @@ function MessageRow({
             highlighted && "ring-2 ring-primary",
           )}
         >
+          {!m.deleted && (mark?.forwarded || mark?.important) && (
+            <span className="flex gap-3 text-xs font-medium">
+              {mark.important && (
+                <span className="flex items-center gap-1 text-warning">
+                  <TriangleAlert aria-hidden className="size-3.5" />
+                  {t("Önemli")}
+                </span>
+              )}
+              {mark.forwarded && (
+                <span className="flex items-center gap-1 italic opacity-75">
+                  <Forward aria-hidden className="size-3.5" />
+                  {t("İletildi")}
+                </span>
+              )}
+            </span>
+          )}
           {m.reply && !m.deleted && (
             <button
               type="button"
@@ -802,6 +884,7 @@ function MessageRow({
             <FileItem key={f.path} file={f} url={fileUrl(f.path)} />
           ))}
         </div>
+        {mark?.important && !m.deleted && <Ack mark={mark} mine={mine} onAck={onAck} />}
         {reactions.length > 0 && !m.deleted && (
           <span className="flex flex-wrap gap-1">
             {reactions.map((r) => {
@@ -831,6 +914,12 @@ function MessageRow({
           </span>
         )}
         <span className="flex gap-1.5 text-[0.6875rem] text-foreground-muted">
+          {mark?.pinned && !m.deleted && (
+            <Pin role="img" aria-label={t("Sabitlendi")} className="size-3.5 text-primary" />
+          )}
+          {mark?.saved && !m.deleted && (
+            <Bookmark role="img" aria-label={t("Kaydedildi")} className="size-3.5 text-primary" />
+          )}
           <time dateTime={m.created_at}>{clock(m.created_at)}</time>
           {m.edited_at && <span>{t("· düzenlendi")}</span>}
           {receipt && <span>· {receipt}</span>}
@@ -852,12 +941,19 @@ function MessageRow({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align={mine ? "end" : "start"}>
-            {Object.entries(REACTIONS).map(([key, { label, icon: Icon }]) => (
-              <DropdownMenuItem key={key} onSelect={() => onReact(key as Reaction["reaction"])}>
-                <Icon />
-                {label}
-              </DropdownMenuItem>
-            ))}
+            <div className="flex">
+              {Object.entries(REACTIONS).map(([key, { label, icon: Icon }]) => (
+                <DropdownMenuItem
+                  key={key}
+                  aria-label={label}
+                  title={label}
+                  className="flex-1 justify-center"
+                  onSelect={() => onReact(key as Reaction["reaction"])}
+                >
+                  <Icon />
+                </DropdownMenuItem>
+              ))}
+            </div>
             {canWrite && (
               <DropdownMenuItem onSelect={onReply}>
                 <Reply />
@@ -877,6 +973,20 @@ function MessageRow({
                 {t("Metni kopyala")}
               </DropdownMenuItem>
             )}
+            {canWrite && (
+              <DropdownMenuItem onSelect={() => onPin(!mark?.pinned)}>
+                <Pin />
+                {mark?.pinned ? t("Sabiti kaldır") : t("Sabitle")}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem onSelect={() => onSave(!mark?.saved)}>
+              <Bookmark />
+              {mark?.saved ? t("Kaydedilenlerden çıkar") : t("Kaydet")}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={onForward}>
+              <Forward />
+              {t("İlet")}
+            </DropdownMenuItem>
             {mine && m.body && canWrite && (
               <DropdownMenuItem onSelect={onEdit}>
                 <Pencil />
@@ -944,13 +1054,14 @@ function Composer({
   replyTo: ChatMessage | null;
   editing: ChatMessage | null;
   onCancel: () => void;
-  onSend: (body: string, files: ChatFile[], mentions: string[]) => void;
+  onSend: (body: string, files: ChatFile[], mentions: string[], important: boolean) => void;
   onSave: (body: string) => Promise<boolean>;
 }) {
   const panel = usePanel();
   const [text, setText] = useState(() => editing?.body ?? drafts.get(chat.id) ?? "");
   const [files, setFiles] = useState<Attachment[]>([]);
   const [busy, setBusy] = useState(false);
+  const [important, setImportant] = useState(false);
   const [dragging, setDragging] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
@@ -1049,7 +1160,9 @@ function Composer({
         size: file.size,
       })),
       mentionIds(text, people, picked.current, chat.direct ? undefined : EVERYONE),
+      important,
     );
+    setImportant(false);
     picked.current.clear();
     setFiles([]);
     change("");
@@ -1202,6 +1315,20 @@ function Composer({
             />
           </>
         )}
+        {!editing && (
+          <Button
+            type="button"
+            variant={important ? "secondary" : "ghost"}
+            size="icon"
+            aria-pressed={important}
+            aria-label={t("Önemli: okuyanlardan onay iste")}
+            title={t("Önemli: okuyanlardan onay iste")}
+            className={important ? "text-warning" : undefined}
+            onClick={() => setImportant(!important)}
+          >
+            <TriangleAlert />
+          </Button>
+        )}
         <textarea
           ref={box}
           rows={1}
@@ -1221,7 +1348,7 @@ function Composer({
           onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
           onKeyDown={onKeyDown}
           onPaste={onPaste}
-          className="max-h-[12.5rem] min-h-10 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm leading-5 outline-none placeholder:text-foreground-muted/70 pointer-coarse:text-base"
+          className="max-h-[12.5rem] min-h-10 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm leading-5 outline-none placeholder:truncate placeholder:text-foreground-muted/70 pointer-coarse:text-base"
         />
         <Button
           type="submit"

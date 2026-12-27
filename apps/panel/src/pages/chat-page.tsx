@@ -13,6 +13,7 @@ import {
 } from "@motivera/ui";
 import {
   AtSign,
+  Bookmark,
   type LucideIcon,
   MailOpen,
   MessagesSquare,
@@ -28,20 +29,23 @@ import { supabase } from "../lib/supabase";
 import { matches } from "./audience";
 import { NewChatDialog, ChatSettings } from "./chat-dialogs";
 import { UNKNOWN_PERSON, listTime, previewText } from "./chat-format";
+import { SAVED_CHANGED } from "./chat-marks";
 import { SoundSettings } from "./chat-notify";
 import { ChatIcon, ChatThread } from "./chat-thread";
 
-const FILTERS = ["all", "unread", "mentions", "groups"] as const;
+const FILTERS = ["all", "unread", "mentions", "saved", "groups"] as const;
 type Filter = (typeof FILTERS)[number];
 const FILTER_LABELS: Record<Filter, [LucideIcon, string]> = {
   all: [MessagesSquare, t("Tümü")],
   unread: [MailOpen, t("Okunmayanlar")],
   mentions: [AtSign, t("Bahsetmeler")],
+  saved: [Bookmark, t("Kaydettiklerim")],
   groups: [UsersRound, t("Gruplar")],
 };
 const EMPTY: Record<Exclude<Filter, "all">, string> = {
   unread: t("Okunmamış mesajınız yok."),
   mentions: t("Sizden henüz bahsedilmedi."),
+  saved: t("Kaydettiğiniz mesaj yok."),
   groups: t("Henüz bir grupta değilsiniz."),
 };
 
@@ -49,7 +53,7 @@ interface Hit {
   id: string;
   conversation_id: string;
   author_name: string | null;
-  body: string;
+  body: string | null;
   created_at: string;
 }
 
@@ -166,19 +170,29 @@ function ConversationList({
   );
   const q = query.trim();
   const [filter, setFilter] = useState<Filter>("all");
-  const [mentions, setMentions] = useState<Hit[] | null>();
+  // "Mentions" and "saved" list messages instead of conversations.
+  const listed = filter === "mentions" || filter === "saved" ? filter : null;
+  const [messages, setMessages] = useState<{ of: Filter; rows: Hit[] | null }>();
+  const [saves, setSaves] = useState(0);
   useEffect(() => {
-    if (filter !== "mentions") return;
+    const changed = () => setSaves((n) => n + 1);
+    window.addEventListener(SAVED_CHANGED, changed);
+    return () => window.removeEventListener(SAVED_CHANGED, changed);
+  }, []);
+  useEffect(() => {
+    if (!listed) return;
     let live = true;
     void supabase
-      .rpc("chat_mentions", { p_tenant_id: panel.tenantId })
-      .then(({ data, error }) => live && setMentions(error ? null : ((data ?? []) as Hit[])));
+      .rpc(listed === "saved" ? "chat_saved" : "chat_mentions", { p_tenant_id: panel.tenantId })
+      .then(({ data, error }) => {
+        if (live) setMessages({ of: listed, rows: error ? null : ((data ?? []) as Hit[]) });
+      });
     return () => {
       live = false;
     };
     // The list changes when a message arrives, so does who was mentioned.
-  }, [filter, panel.tenantId, conversations]);
-  const searching = q.length >= 2 && filter !== "mentions";
+  }, [listed, panel.tenantId, conversations, saves]);
+  const searching = q.length >= 2 && !listed;
   useEffect(() => {
     if (!searching) return;
     let live = true;
@@ -199,7 +213,7 @@ function ConversationList({
   // The open conversation stays listed, or reading it would take it away.
   const inFilter = (c: Conversation) =>
     filter === "groups" ? !c.direct : filter !== "unread" || c.unread > 0 || c.id === openId;
-  const shown = (filter === "mentions" ? [] : (conversations ?? [])).filter(
+  const shown = (listed ? [] : (conversations ?? [])).filter(
     (c) =>
       inFilter(c) &&
       (!q || matches(`${name(c)} ${c.members.map((m) => m.name ?? "").join(" ")}`, q)),
@@ -212,7 +226,8 @@ function ConversationList({
           return filter === "all" || (!!c && inFilter(c));
         })
       : undefined;
-  const mentioned = mentions?.filter((h) => !q || matches(`${h.author_name ?? ""} ${h.body}`, q));
+  const rows = messages?.of === listed ? messages.rows : undefined;
+  const inList = rows?.filter((h) => !q || matches(`${h.author_name ?? ""} ${h.body ?? ""}`, q));
   const hitRows = (rows: Hit[]) => (
     <ul className="flex flex-col gap-0.5">
       {rows.map((h) => {
@@ -230,7 +245,9 @@ function ConversationList({
                 </span>
                 <span className="shrink-0">{listTime(h.created_at)}</span>
               </span>
-              <span className="line-clamp-2 text-sm break-words">{excerpt(h.body, q)}</span>
+              <span className="line-clamp-2 text-sm break-words">
+                {h.body ? excerpt(h.body, q) : t("Dosya")}
+              </span>
             </Link>
           </li>
         );
@@ -353,22 +370,20 @@ function ConversationList({
             );
           })}
         </ul>
-        {filter !== "all" &&
-          filter !== "mentions" &&
-          !!conversations?.length &&
-          shown.length === 0 &&
-          !q && <p className="px-2 py-3 text-sm text-foreground-muted">{EMPTY[filter]}</p>}
-        {filter === "mentions" &&
-          (mentioned === undefined ? (
+        {filter !== "all" && !listed && !!conversations?.length && shown.length === 0 && !q && (
+          <p className="px-2 py-3 text-sm text-foreground-muted">{EMPTY[filter]}</p>
+        )}
+        {listed &&
+          (inList === undefined ? (
             <p className="px-2 py-3 text-sm text-foreground-muted">
-              {mentions === null ? t("Bahsetmeler yüklenemedi.") : t("Yükleniyor…")}
+              {rows === null ? t("Mesajlar yüklenemedi.") : t("Yükleniyor…")}
             </p>
-          ) : mentioned.length === 0 ? (
+          ) : inList.length === 0 ? (
             <p className="px-2 py-3 text-sm text-foreground-muted">
-              {q ? t("Eşleşen mesaj yok") : EMPTY.mentions}
+              {q ? t("Eşleşen mesaj yok") : EMPTY[listed]}
             </p>
           ) : (
-            hitRows(mentioned)
+            hitRows(inList)
           ))}
         {searching && (
           <section aria-label={t("Mesajlar")} className="mt-3">
