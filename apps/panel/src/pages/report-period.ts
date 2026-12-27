@@ -1,8 +1,10 @@
 import { t } from "@motivera/ui/i18n";
-export type Period = "this_month" | "last_week" | "last_month" | "this_year" | "custom";
+export type Period =
+  "this_month" | "last_week" | "last_month" | "last_30_days" | "this_year" | "custom";
 
 export const PERIOD_LABEL: Record<Period, string> = {
   this_year: t("Bu yıl"),
+  last_30_days: t("Son 30 gün"),
   this_month: t("Bu ay"),
   last_month: t("Geçen ay"),
   last_week: t("Geçen hafta"),
@@ -21,6 +23,7 @@ export function periodRange(period: Exclude<Period, "custom">, today = new Date(
     this_month: [new Date(y, m, 1), new Date(y, m + 1, 0)],
     last_month: [new Date(y, m - 1, 1), new Date(y, m, 0)],
     last_week: [new Date(y, m, monday - 7), new Date(y, m, monday - 1)],
+    last_30_days: [new Date(y, m, d - 29), new Date(y, m, d)],
   }[period] as [Date, Date];
   return { from: iso(from), to: iso(to) };
 }

@@ -1241,3 +1241,84 @@ test("documents: the reader confirms, a manager pages the unconfirmed and remind
   await page.getByRole("option", { name: "Arşivde" }).click();
   await expect(page.getByText("Eşleşen evrak yok")).toBeVisible();
 });
+
+test("an old saved report opens from its link with its department", async ({ page }) => {
+  await mockBackend(page, {
+    rpc: {
+      my_permissions: ["panel.access", "employees.view"],
+      my_features: ["flows", "reports"],
+      employee_report: [
+        ["1001", "Zeynep Şahin", "Satış"],
+        ["1002", "Burak Çelik", "Üretim"],
+      ].map(([employee_no, full_name, department]) => ({ employee_no, full_name, department })),
+    },
+    tables: {
+      saved_reports: [
+        {
+          id: "s1",
+          report: "personel",
+          name: "Satış ekibi",
+          department: "Satış",
+          person: "",
+          period: null,
+          from_on: null,
+          to_on: null,
+          schedule: null,
+          owner_id: "00000000-0000-4000-a000-000000000001",
+          shared: false,
+          view: {},
+        },
+      ],
+    },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/raporlar?kayit=s1");
+  await expect(page.getByRole("cell", { name: "Zeynep Şahin" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Burak Çelik" })).toBeHidden();
+  await expect(page.getByText("Bölüm: Satış")).toBeVisible();
+});
+
+test("reports filter the table and log every download", async ({ page }) => {
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_permissions: ["panel.access", "employees.view", "employees.leave.view"],
+      my_features: ["flows", "leave", "reports"],
+      leave_report: [
+        ["1001", "Zeynep Şahin", "Satış", 14, -2],
+        ["1002", "Burak Çelik", "Üretim", 20, 8],
+        ["1003", "Selin Arslan", "Üretim", 26, 11],
+      ].map(([employee_no, full_name, department, accrued, balance]) => ({
+        employee_no,
+        full_name,
+        department,
+        hire_date: "2024-03-01",
+        accrued,
+        adjusted: 0,
+        used: 4,
+        balance,
+        next_accrual_on: "2027-03-01",
+      })),
+      report_export_list: [],
+    },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/raporlar");
+  await page.getByText("İzin ve devam").click();
+  await page.getByRole("button", { name: "Yıllık izin bakiyeleri" }).click();
+  await expect(page.getByRole("cell", { name: "Zeynep Şahin" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "1001" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Filtrele" }).click();
+  await page.getByLabel("Bölüm", { exact: true }).click();
+  await page.getByRole("checkbox", { name: "Üretim" }).check();
+  await expect(page.getByRole("cell", { name: "Zeynep Şahin" })).toBeHidden();
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: "İndir" }).click();
+  const file = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "CSV" }).click();
+  expect((await file).suggestedFilename()).toMatch(/^izin-bakiyeleri-.*\.csv$/);
+  expect(calls["log_report_export"]).toEqual([
+    expect.objectContaining({ p_report: "izin", p_format: "csv", p_rows: 2 }),
+  ]);
+});

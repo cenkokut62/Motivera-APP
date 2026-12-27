@@ -234,6 +234,13 @@ Denenen: izin (ret, onay, bakiye), onay zinciri (ikinci hesap), duyuru, anket, z
 - **Organizasyon ekranı** (2026-12-25) örnek veriyle gezildi. Kalan: gerçek oturumla departman taşıma, geri alma ve "Üst departman" sütunlu Excel aktarımı.
 - **HQ Mobil uygulama sayfası** (2026-12-25) örnek veriyle gezildi. Anahtarlar girildi ve gerçek uzaktan güncelleme bildirimi canlıda kaydedildi (2026-12-25). Kalan: gerçek EAS BUILD ve SUBMIT olayı henüz gelmedi; "Mağazada yayında" düğmesi canlıda denenmedi. Günlük istek toplamları silinmez (kişisel veri yok, satır sayısı küçük).
 
+## Raporlar sayfası (2026-12-27)
+
+- Taslakta gösterilen 17 yeni rapor (işe giriş ve ayrılış, personel belgeleri, sertifikalar, özel günler, kadro dağılımı, taksitler, tüm talepler, onay süreleri, süreç görevleri, duyuru okunma, anket katılımı, yönetmelik onayları, eğitim, performans, disiplin, zimmet geçmişi, panel kullanıcıları) iki ayrı PR'da eklenecek.
+- Canlıda denenecek: Excel ve PDF dosyasının açılması, hatırlatma bağlantısından kayıtlı raporu açma.
+- Personel listesinde Lokasyon, yıllık izin bakiyelerinde Yönetici sütunu yok.
+- `report_exports` firma verisinin kopyasına girmiyor; saklama süresi KVKK kararına bağlı.
+
 ## Veritabanı ve arka uç
 - `employee_personal` ilişkisini nesne yapmak için `unique (employee_id, tenant_id)` eklenebilir; mobilin `448e9a2` sürümü (dizi ve nesneyi ikisini de okur) yayınlandıktan sonra.
 - Advisors: "sızan parola koruması" Supabase panelinden açılmalı (kullanıcı yapar); 25 `authenticated_security_definer_function_executable` uyarısı bilinen taban çizgisi.

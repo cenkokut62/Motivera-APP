@@ -1,7 +1,14 @@
-import { dateLocale, t } from "@motivera/ui/i18n";
+import { t } from "@motivera/ui/i18n";
 import {
   Button,
-  Field,
+  cn,
+  columnHelper,
+  DataTable,
+  type DataTableColumn,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
   Input,
   Page,
   Select,
@@ -9,275 +16,122 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Block,
-  blockBodyClass,
-  TableFrame,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  toast,
 } from "@motivera/ui";
-import { ChartColumn } from "@motivera/ui/icons";
-import type { PermissionKey } from "@motivera/shared";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { BarList } from "@motivera/ui/charts";
+import { ChartColumn, Clock3, Download, List, Search } from "@motivera/ui/icons";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
-import { usePanel } from "../lib/panel";
+import { closedByPackage, usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
-import { downloadCsv } from "@motivera/ui/csv";
-import { type ReportRow as Row, departmentsOf, filterReport } from "./report-filter";
+import {
+  formatDay,
+  formatNumber,
+  GROUPS,
+  type ReportColumn,
+  type ReportDef,
+  REPORTS,
+  shown,
+} from "./report-defs";
+import { download, type Format } from "./report-export";
+import { type Chosen, countBy, filterRows, type ReportRow as Row } from "./report-filter";
+import { chosenCount, chosenText, FilterPanel } from "./report-filters";
+import { ReportLog } from "./report-log";
+import { Person } from "./report-people";
 import { PERIOD_LABEL, type Period, periodRange } from "./report-period";
-import { SAVED_COLUMNS, type SavedReport, SaveReportDialog, SavedReports } from "./saved-reports";
+import {
+  type People,
+  SAVED_COLUMNS,
+  type SavedReport,
+  SaveReportDialog,
+  SavedReports,
+} from "./saved-reports";
 
-interface Report {
-  id: string;
-  title: string;
-  about: string;
-  permission: PermissionKey;
-  rpc: string;
-  file: string;
-  /** Takes a date range (p_from, p_to). */
-  range?: true;
-  columns: [key: string, label: string, map?: (v: unknown) => unknown][];
+/** The database stops here; the page says so when a report reaches it. */
+const LIMIT = 2000;
+const PAGE = 1000;
+
+/** The API answers at most a page at a time. */
+async function readAll(report: ReportDef, args: Record<string, string>): Promise<Row[]> {
+  const rows: Row[] = [];
+  for (let from = 0; from < LIMIT; from += PAGE) {
+    let query = supabase.rpc(report.rpc, args);
+    for (const key of report.order)
+      query = query.order(key.replace("!", ""), { ascending: !key.endsWith("!") });
+    const { data, error } = await query.range(from, from + PAGE - 1);
+    if (error) throw error;
+    const page = (data as Row[] | null) ?? [];
+    rows.push(...page);
+    if (page.length < PAGE) break;
+  }
+  return rows;
 }
 
-const dateFmt = new Intl.DateTimeFormat(dateLocale());
-// A plain date as it is, a time as the day it falls on here.
-const date = (v: unknown) =>
-  v ? dateFmt.format(new Date(String(v).length > 10 ? String(v) : `${String(v)}T00:00:00`)) : "";
-const RESULT: Record<string, string> = {
-  waiting: t("Bekliyor"),
-  approved: t("Onaylandı"),
-  rejected: t("Reddedildi"),
-  completed: t("Tamamlandı"),
-  cancelled: t("Geri çekildi"),
-  failed: t("Hata"),
-};
-const STATUS: Record<string, string> = {
-  active: t("Çalışıyor"),
-  on_leave: t("İzinde"),
-  suspended: t("Askıda"),
-  leaving: t("Ayrılıyor"),
-  left: t("Ayrıldı"),
-};
-const CONTRACT: Record<string, string> = {
-  indefinite: t("Belirsiz süreli"),
-  fixed_term: t("Belirli süreli"),
-  part_time: t("Kısmi süreli"),
-  intern: t("Stajyer"),
-  consultant: t("Danışman"),
-};
-const WORK: Record<string, string> = {
-  office: t("Ofis"),
-  hybrid: t("Hibrit"),
-  remote: t("Uzaktan"),
-  field: t("Saha"),
-};
-const lookup = (m: Record<string, string>) => (v: unknown) => m[String(v)] ?? "";
-const num = (v: unknown) => (v === null || v === undefined ? "" : String(v).replace(".", ","));
+/** Cards of the people the viewer may read, for pictures and links. */
+function usePeople(tenantId: string): People {
+  const [people, setPeople] = useState<People>({
+    byNo: new Map(),
+    byName: new Map(),
+    byUser: new Map(),
+  });
+  useEffect(() => {
+    let current = true;
+    void (async () => {
+      const list: {
+        id: string;
+        user_id: string | null;
+        employee_no: string;
+        first_name: string;
+        last_name: string;
+      }[] = [];
+      for (let from = 0; ; from += PAGE) {
+        const { data } = await supabase
+          .from("employees")
+          .select("id, user_id, employee_no, first_name, last_name")
+          .eq("tenant_id", tenantId)
+          .order("id")
+          .range(from, from + PAGE - 1);
+        list.push(...((data as typeof list | null) ?? []));
+        if ((data?.length ?? 0) < PAGE) break;
+      }
+      if (!current) return;
+      const byName = new Map<string, string>();
+      // Two people of one name: neither is linked.
+      for (const e of list) {
+        const name = `${e.first_name} ${e.last_name}`;
+        byName.set(name, byName.has(name) ? "" : e.id);
+      }
+      setPeople({
+        byNo: new Map(list.map((e) => [e.employee_no, e.id])),
+        byName,
+        byUser: new Map(
+          list.flatMap((e) =>
+            e.user_id ? [[e.user_id, { id: e.id, name: `${e.first_name} ${e.last_name}` }]] : [],
+          ),
+        ),
+      });
+    })();
+    return () => {
+      current = false;
+    };
+  }, [tenantId]);
+  return people;
+}
 
-const REPORTS: Report[] = [
-  {
-    id: "personel",
-    title: t("Personel listesi"),
-    about: t(
-      "Herkes tek tabloda: bölüm, pozisyon, yönetici, durum ve tarihler. Maaş, banka ve kimlik bilgisi yoktur.",
-    ),
-    permission: "employees.view",
-    rpc: "employee_report",
-    file: "personel-listesi.csv",
-    columns: [
-      ["employee_no", t("Sicil")],
-      ["full_name", t("Ad soyad")],
-      ["department", t("Bölüm", undefined, "department")],
-      ["position_name", t("Pozisyon")],
-      ["manager_name", t("Yönetici")],
-      ["status", t("Durum"), lookup(STATUS)],
-      ["hire_date", t("İşe giriş"), date],
-      ["leave_date", t("Ayrılış"), date],
-      ["contract_type", t("Sözleşme"), lookup(CONTRACT)],
-      ["work_mode", t("Çalışma şekli"), lookup(WORK)],
-    ],
-  },
-  {
-    id: "avans",
-    title: t("Avanslar"),
-    about: t("Onaylanan, ödenen ve kapanan avanslar; kalan tutar."),
-    permission: "advances.view",
-    rpc: "advance_list",
-    file: "avanslar.csv",
-    columns: [
-      ["employee_no", t("Sicil")],
-      ["name", t("Ad soyad")],
-      [
-        "kind",
-        t("Tür"),
-        lookup({ salary: t("Maaş"), travel: t("Seyahat"), emergency: t("Acil durum") }),
-      ],
-      ["amount", t("Tutar"), num],
-      ["installments", t("Taksit"), num],
-      [
-        "status",
-        t("Durum"),
-        lookup({
-          approved: t("Ödenecek"),
-          paid: t("Ödendi"),
-          closed: t("Kapandı"),
-          cancelled: t("İptal"),
-        }),
-      ],
-      ["paid_on", t("Ödeme tarihi"), date],
-      ["remaining", t("Kalan"), num],
-    ],
-  },
-  {
-    id: "izin",
-    title: t("Yıllık izin bakiyeleri"),
-    about: t("Çalışanların kazandığı, kullandığı ve kalan yıllık izin günleri."),
-    permission: "employees.leave.view",
-    rpc: "leave_report",
-    file: "izin-bakiyeleri.csv",
-    columns: [
-      ["employee_no", t("Sicil")],
-      ["full_name", t("Ad soyad")],
-      ["department", t("Bölüm", undefined, "department")],
-      ["hire_date", t("İşe giriş"), date],
-      ["accrued", t("Hak edilen"), num],
-      ["adjusted", t("Düzeltme"), num],
-      ["used", t("Kullanılan"), num],
-      ["balance", t("Kalan"), num],
-      ["next_accrual_on", t("Sonraki hak"), date],
-    ],
-  },
-  {
-    id: "devamsizlik",
-    title: t("Devamsızlık"),
-    about: t(
-      "Elle işlenen gelmeme, geç gelme ve erken çıkma kayıtları. İzinler bu listede yoktur.",
-    ),
-    permission: "employees.leave.view",
-    rpc: "absence_report",
-    file: "devamsizlik.csv",
-    range: true,
-    columns: [
-      ["employee_no", t("Sicil")],
-      ["full_name", t("Ad soyad")],
-      ["department", t("Bölüm", undefined, "department")],
-      [
-        "kind",
-        t("Tür"),
-        lookup({ no_show: t("Gelmedi"), late: t("Geç geldi"), left_early: t("Erken çıktı") }),
-      ],
-      ["from_date", t("Başlangıç"), date],
-      ["to_date", t("Bitiş"), date],
-    ],
-  },
-  {
-    id: "izin-kullanim",
-    title: t("İzin kullanımı"),
-    about: t(
-      "Seçilen tarihlere denk gelen onaylanmış izinler: yıllık, mazeret, ücretsiz ve firmanızın diğer izin akışları. Gün sayısı talebin tamamı içindir.",
-    ),
-    permission: "employees.leave.view",
-    rpc: "leave_usage_report",
-    range: true,
-    file: "izin-kullanimi.csv",
-    columns: [
-      ["employee_no", t("Sicil")],
-      ["full_name", t("Ad soyad")],
-      ["department", t("Bölüm", undefined, "department")],
-      ["flow_name", t("İzin")],
-      ["from_date", t("Başlangıç"), date],
-      ["to_date", t("Bitiş"), date],
-      ["days", t("İş günü"), num],
-      ["approved_at", t("Onay tarihi"), date],
-    ],
-  },
-  {
-    id: "tutar",
-    title: t("Avans ve masraf talepleri"),
-    about: t("Seçilen tarihlerde açılan, formunda tutar olan bütün talepler ve sonuçları."),
-    permission: "flows.view",
-    rpc: "money_request_report",
-    range: true,
-    file: "avans-masraf-talepleri.csv",
-    columns: [
-      ["started_at", t("Talep tarihi"), date],
-      ["employee_no", t("Sicil")],
-      ["full_name", t("Ad soyad")],
-      ["department", t("Bölüm", undefined, "department")],
-      ["flow_name", t("Talep")],
-      ["detail", t("Tür")],
-      ["field_label", t("Tutar alanı")],
-      ["amount", t("Tutar (TL)"), num],
-      ["state", t("Sonuç"), lookup(RESULT)],
-      ["ended_at", t("Sonuç tarihi"), date],
-    ],
-  },
-  {
-    id: "butce",
-    title: t("Bölüm bütçesi kullanımı"),
-    about: t(
-      "Masraf bütçesinin ne kadarı kullanıldı. Geçmiş aylar da bugünkü bütçeyle karşılaştırılır.",
-    ),
-    permission: "org.edit",
-    rpc: "department_budget_report",
-    range: true,
-    file: "bolum-butcesi.csv",
-    columns: [
-      ["month", t("Ay"), (v) => String(v).slice(0, 7).split("-").reverse().join(".")],
-      ["department", t("Bölüm", undefined, "department")],
-      ["budget", t("Bütçe (TL)"), num],
-      ["approved", t("Onaylanan"), num],
-      ["waiting", t("Onay bekleyen"), num],
-      ["remaining", t("Kalan"), num],
-    ],
-  },
-  {
-    id: "zimmet",
-    title: t("Zimmet durumu"),
-    about: t("Her kalem, kimin üzerinde olduğu ve teslim onayı."),
-    permission: "assets.manage",
-    rpc: "list_assets",
-    file: "zimmet-durumu.csv",
-    columns: [
-      ["tag", t("Zimmet no")],
-      ["name", t("Kalem")],
-      ["category", t("Kategori")],
-      ["serial_no", t("Seri no")],
-      [
-        "status",
-        t("Durum"),
-        lookup({ in_stock: t("Depoda"), assigned: t("Zimmetli"), retired: t("Kullanım dışı") }),
-      ],
-      ["holder_name", t("Kimde")],
-      ["assigned_at", t("Veriliş"), date],
-      ["confirmed_at", t("Teslim onayı"), date],
-    ],
-  },
-  {
-    id: "evrak",
-    title: t("Evrak onayları"),
-    about: t("Onay isteyen her evrak için kimin onayladığı, kimin onaylamadığı."),
-    permission: "documents.manage",
-    rpc: "document_ack_report",
-    file: "evrak-onaylari.csv",
-    columns: [
-      ["title", t("Evrak")],
-      ["version", t("Sürüm")],
-      ["employee_no", t("Sicil")],
-      ["full_name", t("Ad soyad")],
-      ["acked_at", t("Onay tarihi"), date],
-    ],
-  },
-];
-
-const LIMIT = 2000;
-// Radix items cannot carry "".
-const ALL = "__all";
-
-/** Raporlar: ready tables with CSV download; each one appears only for people who may read that data. */
+/** Raporlar: ready tables with filters and downloads; each one appears only for people who may read that data. */
 export function ReportsPage() {
   const panel = usePanel();
-  const mine = REPORTS.filter((r) => panel.permissions.has(r.permission));
+  const mine = REPORTS.filter(
+    (r) => panel.permissions.has(r.permission) && !closedByPackage(panel, r.permission),
+  );
+  const [tab, setTab] = useState("reports");
+  const [open, setOpen] = useState<{ id: string; view?: SavedReport; nonce: number }>();
   const [saved, setSaved] = useState<SavedReport[]>([]);
-  // Opening a saved report starts its card again with those filters.
-  const [opened, setOpened] = useState<{ view: SavedReport; nonce: number }>();
+  const [find, setFind] = useState("");
+  const people = usePeople(panel.tenantId);
   // A report_ready message opens /raporlar?kayit=<id>.
   const [query, setQuery] = useSearchParams();
   const asked = query.get("kayit");
@@ -293,70 +147,163 @@ export function ReportsPage() {
     [panel.tenantId],
   );
   useEffect(load, [load]);
-  const open = (view: SavedReport) => setOpened((o) => ({ view, nonce: (o?.nonce ?? 0) + 1 }));
+  const show = useCallback((id: string, view?: SavedReport) => {
+    setTab("reports");
+    setOpen((o) => ({ id, view, nonce: (o?.nonce ?? 0) + 1 }));
+  }, []);
   useEffect(() => {
     const view = asked && saved.find((s) => s.id === asked);
     if (!view) return;
-    open(view);
+    show(view.report, view);
     setQuery({}, { replace: true });
-  }, [asked, saved, setQuery]);
+  }, [asked, saved, setQuery, show]);
 
+  const report = mine.find((r) => r.id === open?.id) ?? mine[0];
   const readable = saved.filter((s) => mine.some((r) => r.id === s.report));
+  const q = find.trim().toLocaleLowerCase("tr");
+
   return (
     <Page
       title={t("Raporlar")}
-      description={t("Hazır tablolar. Ekranda önizleyin, Excel'de açılan CSV olarak indirin.")}
+      description={t("Firmanın verisinden hazır tablolar. Süzün, sıralayın, indirin.")}
     >
-      {mine.length === 0 ? (
+      {!report ? (
         <p className="framed px-4 py-6 text-sm text-foreground-muted">
           {t(
             "Görebileceğiniz bir rapor yok. Raporlar, ilgili bilgiyi görme yetkisi olanlara açılır.",
           )}
         </p>
       ) : (
-        <div className="flex flex-col gap-6">
-          {readable.length > 0 && (
+        <>
+          <Tabs value={tab} onValueChange={setTab}>
+            <TabsList>
+              <TabsTrigger value="reports">
+                <ChartColumn className="size-4" /> {t("Raporlar")}
+              </TabsTrigger>
+              <TabsTrigger value="saved">
+                <List className="size-4" /> {t("Kayıtlı ({count})", { count: readable.length })}
+              </TabsTrigger>
+              <TabsTrigger value="log">
+                <Clock3 className="size-4" /> {t("İndirme geçmişi")}
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+
+          {tab === "saved" && (
             <SavedReports
               items={readable}
+              people={people}
               titleOf={(id) => mine.find((r) => r.id === id)?.title ?? ""}
-              onOpen={open}
+              onOpen={(view) => show(view.report, view)}
               onChanged={load}
             />
           )}
-          {mine.map((r) => {
-            const view = opened?.view.report === r.id ? opened.view : undefined;
-            return (
-              <ReportCard
-                key={view ? `${r.id}:${opened?.nonce}` : r.id}
-                report={r}
-                view={view}
+          {tab === "log" && <ReportLog />}
+          {tab === "reports" && (
+            <div className="grid items-start gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
+              <Select value={report.id} onValueChange={(id) => show(id)}>
+                <SelectTrigger aria-label={t("Rapor")} className="lg:hidden">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {mine.map((r) => (
+                    <SelectItem key={r.id} value={r.id}>
+                      {r.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <nav
+                aria-label={t("Rapor listesi")}
+                className="hidden flex-col gap-1 lg:flex lg:border-r lg:border-border lg:pr-4"
+              >
+                <label className="relative mb-3">
+                  <Search
+                    aria-hidden
+                    className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-foreground-muted"
+                  />
+                  <Input
+                    type="search"
+                    className="pl-9"
+                    aria-label={t("Raporlarda ara")}
+                    placeholder={t("Raporlarda ara")}
+                    value={find}
+                    onChange={(e) => setFind(e.target.value)}
+                  />
+                </label>
+                {GROUPS.map((g) => {
+                  const items = mine.filter(
+                    (r) => g.ids.includes(r.id) && r.title.toLocaleLowerCase("tr").includes(q),
+                  );
+                  if (!items.length) return null;
+                  return (
+                    <details
+                      key={`${g.name}${q}${g.ids.includes(report.id)}`}
+                      open={Boolean(q) || g.ids.includes(report.id)}
+                      className="border-b border-border"
+                    >
+                      <summary className="flex cursor-pointer items-center gap-3 px-2 py-3 text-sm font-medium">
+                        <span className="flex-1">{g.name}</span>
+                        <span className="text-xs text-foreground-muted">{items.length}</span>
+                      </summary>
+                      <div className="flex flex-col pb-2">
+                        {items.map((r) => (
+                          <button
+                            key={r.id}
+                            type="button"
+                            aria-current={r.id === report.id}
+                            onClick={() => show(r.id)}
+                            className={cn(
+                              "border-l-2 border-transparent py-1.5 pr-3 pl-4 text-left text-sm hover:bg-surface-muted",
+                              r.id === report.id && "border-primary font-medium text-primary",
+                            )}
+                          >
+                            {r.title}
+                          </button>
+                        ))}
+                      </div>
+                    </details>
+                  );
+                })}
+              </nav>
+              <ReportView
+                key={`${report.id}:${open?.nonce ?? 0}`}
+                report={report}
+                view={open?.id === report.id ? open.view : undefined}
+                people={people}
                 onSaved={load}
               />
-            );
-          })}
-        </div>
+            </div>
+          )}
+        </>
       )}
     </Page>
   );
 }
 
-function ReportCard({
+const helper = columnHelper<Row>();
+
+function ReportView({
   report,
   view,
+  people,
   onSaved,
 }: {
-  report: Report;
+  report: ReportDef;
   view?: SavedReport;
+  people: People;
   onSaved: () => void;
 }) {
   const panel = usePanel();
-  const card = useRef<HTMLElement>(null);
+  const [chosen, setChosen] = useState<Chosen>(() => ({
+    // Reports saved before the redesign kept the department on its own.
+    ...(view?.department && { department: [view.department] }),
+    ...view?.view?.filters,
+  }));
+  const [query, setQuery] = useState(view?.person ?? "");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  useEffect(() => {
-    if (view) card.current?.scrollIntoView({ block: "start" });
-  }, [view]);
-  const [rows, setRows] = useState<Row[]>();
-  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [period, setPeriod] = useState<Period>(view?.period ?? "this_year");
   const [range, setRange] = useState(() =>
     view?.from_on && view.to_on
@@ -364,226 +311,335 @@ function ReportCard({
       : periodRange(period === "custom" ? "this_year" : period),
   );
   const { from, to } = range;
-  const [department, setDepartment] = useState(view?.department ?? "");
-  const [person, setPerson] = useState(view?.person ?? "");
-  const badRange = report.range && !(from && to && from <= to);
+  const badRange = Boolean(report.range) && !(from && to && from <= to);
+
+  const [loaded, setLoaded] = useState<Row[]>();
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
-    setRows(undefined);
+    setLoaded(undefined);
     setFailed(false);
     if (badRange) return;
     // Only the newest request may write: the range can change while one is on its way.
     let current = true;
-    void supabase
-      .rpc(report.rpc, {
-        p_tenant_id: panel.tenantId,
-        ...(report.range && { p_from: from, p_to: to }),
-      })
-      .then(({ data, error }) => {
-        if (!current) return;
-        if (error) setFailed(true);
-        else setRows((data as Row[] | null) ?? []);
-      });
+    readAll(report, {
+      p_tenant_id: panel.tenantId,
+      ...(report.range && { p_from: from, p_to: to }),
+    }).then(
+      (rows) => current && setLoaded(rows),
+      () => current && setFailed(true),
+    );
     return () => {
       current = false;
     };
   }, [report, panel.tenantId, from, to, badRange]);
 
-  const hasDepartment = report.columns.some((c) => c[0] === "department");
-  const departments = rows ? departmentsOf(rows) : [];
-  // A chosen department stays in the list when a new date range has no row for it.
-  if (department && !departments.includes(department)) departments.unshift(department);
-  const shown = rows && filterReport(rows, department, person);
+  const all = useMemo(
+    () =>
+      (loaded ?? []).map((row) => {
+        const next: Row = { ...row };
+        if (report.id === "evrak") next["ack"] = row["acked_at"] ? "yes" : "no";
+        for (const c of report.columns) {
+          if (c.kind !== "person") continue;
+          const id = c.idKey
+            ? row[c.idKey]
+            : c.subject
+              ? people.byNo.get(String(row["employee_no"]))
+              : people.byName.get(String(row[c.key]));
+          next[`${c.key}:id`] = id || undefined;
+        }
+        return next;
+      }),
+    [loaded, people, report],
+  );
+  // Card ids were put under "<column>:id".
+  const columns: ReportColumn[] = useMemo(
+    () => report.columns.map((c) => (c.kind === "person" ? { ...c, idKey: `${c.key}:id` } : c)),
+    [report],
+  );
+  const kinds = useMemo(() => Object.fromEntries(columns.map((c) => [c.key, c.kind])), [columns]);
+  // Names, codes and choices are searched as they are read on screen.
+  const search = useMemo(() => {
+    const searched = columns.filter((c) => ["person", "text", "pick"].includes(c.kind));
+    return {
+      placeholder: t("Tabloda ara"),
+      text: (row: Row) => searched.map((c) => shown(c, row)).join(" "),
+    };
+  }, [columns]);
+  // Kept between renders: new data would send the table back to its first page.
+  const filtered = useMemo(
+    () => filterRows(all, kinds, chosen, "", search.text),
+    [all, kinds, chosen, search],
+  );
+  // The figures, the chart and the files follow the search box too.
+  const rows = filterRows(filtered, kinds, {}, query, search.text);
 
-  const cell = (row: Row, c: Report["columns"][number]) =>
-    c[2] ? c[2](row[c[0]]) : (row[c[0]] ?? "");
+  const tableColumns: DataTableColumn<Row>[] = useMemo(
+    () =>
+      columns.map((c) =>
+        helper.accessor((row) => shown(c, row), {
+          id: c.key,
+          header: c.label,
+          sortFn: (a, b) => {
+            const [x, y] = [a.original[c.key], b.original[c.key]];
+            if (c.kind === "number") return Number(x ?? -Infinity) - Number(y ?? -Infinity);
+            if (c.kind === "date" || c.kind === "month")
+              return String(x ?? "").localeCompare(String(y ?? ""));
+            return shown(c, a.original).localeCompare(shown(c, b.original), "tr", {
+              numeric: true,
+            });
+          },
+          // An explicit "cell: undefined" would blank the column: the key is left out instead.
+          ...(c.kind === "person" && {
+            cell: (x) =>
+              x.getValue() ? (
+                <Person
+                  name={String(x.getValue())}
+                  id={x.row.original[c.idKey!] as string | undefined}
+                />
+              ) : null,
+          }),
+        }),
+      ),
+    [columns],
+  );
+  const onFilters = useCallback((f: { query: string }) => setQuery(f.query), []);
+  // What the table shows right now: the files and the saved view take it from here.
+  const table = useRef({ rows: [] as Row[], columns: [] as string[], sort: [] as Sort });
 
+  const periodText = report.range
+    ? period === "custom"
+      ? `${formatDay(from)} – ${formatDay(to)}`
+      : PERIOD_LABEL[period]
+    : "";
+  const limit =
+    all.length >= LIMIT
+      ? t("En çok {LIMIT} satır listelenir, filtre bu satırlarda arar.", { LIMIT })
+      : "";
+
+  async function save(format: Format) {
+    setBusy(true);
+    try {
+      const out = table.current;
+      // Only the period and the chosen departments go into the log: never a name or the searched text.
+      const scope = [periodText, ...(chosen["department"] ?? [])].filter(Boolean).join(" · ");
+      const { error } = await supabase.rpc("log_report_export", {
+        p_tenant_id: panel.tenantId,
+        p_report: report.id,
+        p_format: format,
+        p_rows: out.rows.length,
+        p_scope: scope,
+      });
+      if (error) return void toast.error(t("İndirme kaydedilemedi, dosya oluşturulmadı."));
+      await download(
+        format,
+        {
+          title: report.title,
+          file: report.file,
+          summary: [periodText, chosenText(columns, chosen), limit].filter(Boolean).join(" · "),
+          columns: out.columns.flatMap((id) => columns.find((c) => c.key === id) ?? []),
+          rows: out.rows,
+        },
+        panel,
+      );
+    } catch {
+      toast.error(t("Dosya oluşturulamadı"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const active = chosenCount(chosen);
   return (
-    <Block
-      ref={card}
-      icon={ChartColumn}
-      title={
-        <>
-          {report.title}
-          {view && <span className="font-normal text-foreground-muted"> · {view.name}</span>}
-        </>
-      }
-      note={report.about}
-      action={
-        <>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="ghost" disabled={badRange} onClick={() => setSaving(true)}>
-              {t("Kaydet")}
+    <section className="flex min-w-0 flex-col gap-6" aria-labelledby="rapor-basligi">
+      <header className="flex flex-wrap items-start gap-3">
+        <div className="min-w-64 flex-1">
+          <h2 id="rapor-basligi" className="font-heading text-xl font-semibold">
+            {report.title}
+            {view && <span className="font-normal text-foreground-muted"> · {view.name}</span>}
+          </h2>
+          <p className="text-sm text-foreground-muted">{report.about}</p>
+        </div>
+        <Button variant="ghost" disabled={badRange} onClick={() => setSaving(true)}>
+          {t("Kaydet")}
+        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button disabled={busy || !rows.length}>
+              <Download className="size-4" /> {t("İndir")}
             </Button>
-            <Button
-              variant="secondary"
-              disabled={!shown?.length}
-              onClick={() =>
-                shown &&
-                downloadCsv(
-                  report.file,
-                  report.columns.map((c) => c[1]),
-                  shown.map((r) => report.columns.map((c) => cell(r, c))),
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={() => void save("xlsx")}>
+              {t("Excel (.xlsx)")}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => void save("pdf")}>
+              {t("PDF, firma antetiyle")}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => void save("csv")}>CSV</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </header>
+
+      {loaded && (
+        <div className="grid gap-6 border-y border-border py-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <dl className="grid grid-cols-2 content-center gap-y-5">
+            {report.figures.map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-xs text-foreground-muted">{label}</dt>
+                <dd className="font-heading text-2xl font-semibold tabular-nums">
+                  {formatNumber(value(rows))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <figure className="min-w-0 xl:border-l xl:border-border xl:pl-6">
+            <figcaption className="text-sm font-medium">{report.chart.title}</figcaption>
+            <div className="-mx-4 sm:-mx-5">
+              <BarList
+                rows={countBy(
+                  // The documents chart counts who has not confirmed.
+                  report.id === "evrak" ? rows.filter((r) => r["ack"] === "no") : rows,
+                  report.chart.key,
+                  report.chart.sum,
                 )
-              }
-            >
-              {t("CSV indir")}
-            </Button>
-          </div>
-        </>
-      }
-      className="scroll-mt-20"
-      bodyClassName={blockBodyClass}
-    >
-      <div className="flex flex-wrap gap-3">
-        {report.range && (
-          <Field label={t("Dönem")} className="w-full sm:w-40">
-            {(p) => (
-              <Select
-                value={period}
-                onValueChange={(v) => {
-                  setPeriod(v as Period);
-                  if (v !== "custom") setRange(periodRange(v as Exclude<Period, "custom">));
-                }}
-              >
-                <SelectTrigger {...p}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.entries(PERIOD_LABEL).map(([k, label]) => (
-                    <SelectItem key={k} value={k}>
-                      {label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </Field>
-        )}
-        {report.range && period === "custom" && (
-          <>
-            <Field label={t("Başlangıç")} className="w-[calc(50%-0.375rem)] sm:w-40">
-              {(p) => (
-                <Input
-                  {...p}
-                  type="date"
-                  value={from}
-                  onChange={(e) => setRange({ from: e.target.value, to })}
-                />
-              )}
-            </Field>
-            <Field label={t("Bitiş")} className="w-[calc(50%-0.375rem)] sm:w-40">
-              {(p) => (
-                <Input
-                  {...p}
-                  type="date"
-                  value={to}
-                  onChange={(e) => setRange({ from, to: e.target.value })}
-                />
-              )}
-            </Field>
-          </>
-        )}
-        {hasDepartment && (
-          <Field label={t("Bölüm", undefined, "department")} className="w-full sm:w-52">
-            {(p) => (
-              <Select
-                value={department || ALL}
-                onValueChange={(v) => setDepartment(v === ALL ? "" : v)}
-              >
-                <SelectTrigger {...p}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ALL}>{t("Tüm bölümler")}</SelectItem>
-                  {departments.map((d) => (
-                    <SelectItem key={d} value={d}>
-                      {d}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </Field>
-        )}
-        {report.id !== "butce" && (
-          <Field label={t("Kişi")} className="w-full sm:w-52">
-            {(p) => (
-              <Input
-                {...p}
-                type="search"
-                placeholder={report.id === "zimmet" ? t("Ad soyad") : t("Ad soyad ya da sicil")}
-                value={person}
-                maxLength={100}
-                onChange={(e) => setPerson(e.target.value)}
+                  .slice(0, 6)
+                  .map((b) => ({
+                    name:
+                      columns.find((c) => c.key === report.chart.key)?.options?.[b.value] ??
+                      b.value,
+                    count: b.count,
+                  }))}
+                empty={t("Veri yok")}
               />
-            )}
-          </Field>
-        )}
-      </div>
-      {badRange ? (
+            </div>
+          </figure>
+        </div>
+      )}
+
+      {active > 0 && !filtersOpen && (
+        <p className="flex flex-wrap items-center gap-x-3 text-sm text-foreground-muted">
+          {chosenText(columns, chosen)}
+          <Button size="sm" variant="ghost" onClick={() => setChosen({})}>
+            {t("Filtreleri temizle")}
+          </Button>
+        </p>
+      )}
+
+      {badRange && (
         <p className="text-sm text-foreground-muted">
           {t("Başlangıç ve bitiş tarihini seçin; bitiş, başlangıçtan önce olamaz.")}
         </p>
-      ) : failed ? (
+      )}
+      {failed ? (
         <p className="text-sm text-foreground-muted">
           {t("Rapor yüklenemedi. Sayfayı yenileyin.")}
         </p>
-      ) : rows === undefined || shown === undefined ? (
-        <p className="text-sm text-foreground-muted">{t("Yükleniyor…")}</p>
-      ) : rows.length === 0 ? (
-        <p className="text-sm text-foreground-muted">
-          {report.range ? t("Bu tarihlerde kayıt yok.") : t("Bu raporda henüz satır yok.")}
-        </p>
-      ) : shown.length === 0 ? (
-        <p className="text-sm text-foreground-muted">{t("Bu filtreye uyan satır yok.")}</p>
       ) : (
-        <>
-          <TableFrame label={t("{title} tablosu", { title: report.title })} caption={report.title}>
-            <thead>
-              <tr>
-                {report.columns.map((c) => (
-                  <th key={c[0]} scope="col">
-                    {c[1]}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {shown.slice(0, 8).map((r, i) => (
-                <tr key={i}>
-                  {report.columns.map((c) => (
-                    <td key={c[0]}>{String(cell(r, c))}</td>
+        <DataTable
+          flush
+          caption={report.title}
+          data={filtered}
+          loading={!loaded && !badRange}
+          columns={tableColumns}
+          getRowId={(row) => String(all.indexOf(row))}
+          pageSize={15}
+          hiddenColumns={
+            view?.view?.columns
+              ? columns.map((c) => c.key).filter((k) => !view.view.columns!.includes(k))
+              : columns.filter((c) => c.hidden).map((c) => c.key)
+          }
+          initialSort={view?.view?.sort?.[0]}
+          initialFilters={{ query: view?.person ?? "", columns: [] }}
+          onFiltersChange={onFilters}
+          search={search}
+          empty={{
+            title: active
+              ? t("Bu filtreye uyan satır yok")
+              : report.range
+                ? t("Bu tarihlerde kayıt yok.")
+                : t("Bu raporda henüz satır yok."),
+          }}
+          toolbar={(sorted, state) => {
+            table.current = { rows: sorted, columns: state.columns, sort: state.sorting };
+            return (
+              <>
+                {report.range && (
+                  <Select
+                    value={period}
+                    onValueChange={(v) => {
+                      setPeriod(v as Period);
+                      if (v !== "custom") setRange(periodRange(v as Exclude<Period, "custom">));
+                    }}
+                  >
+                    <SelectTrigger aria-label={t("Dönem")} className="w-36">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(PERIOD_LABEL).map(([k, label]) => (
+                        <SelectItem key={k} value={k}>
+                          {label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  aria-expanded={filtersOpen}
+                  onClick={() => setFiltersOpen((o) => !o)}
+                >
+                  <List /> {active ? t("Filtrele ({count})", { count: active }) : t("Filtrele")}
+                </Button>
+              </>
+            );
+          }}
+          below={
+            <>
+              {report.range && period === "custom" && (
+                <div className="mb-4 flex flex-wrap gap-3">
+                  {(["from", "to"] as const).map((key) => (
+                    <label key={key} className="flex items-center gap-2 text-sm">
+                      {key === "from" ? t("Başlangıç") : t("Bitiş")}
+                      <Input
+                        type="date"
+                        className="w-40"
+                        value={range[key]}
+                        onChange={(e) => setRange({ ...range, [key]: e.target.value })}
+                      />
+                    </label>
                   ))}
-                </tr>
-              ))}
-            </tbody>
-          </TableFrame>
-          <p className="text-xs text-foreground-muted">
-            {t("{count} satır", { count: shown.length })}
-            {shown.length > 8 ? t(", ilk 8 tanesi gösteriliyor; tamamı CSV'de") : ""}
-            {rows.length >= LIMIT
-              ? t(". En çok {LIMIT} satır listelenir, filtre bu satırlarda arar.", { LIMIT })
-              : "."}
-          </p>
-        </>
+                </div>
+              )}
+              {filtersOpen && (
+                <FilterPanel columns={columns} rows={all} chosen={chosen} onChange={setChosen} />
+              )}
+              {limit && <p className="pb-3 text-xs text-foreground-muted">{limit}</p>}
+            </>
+          }
+        />
       )}
       {saving && (
         <SaveReportDialog
           title={report.title}
           view={{
             report: report.id,
-            department,
-            person: person.trim(),
+            department: "",
+            person: query.trim().slice(0, 100),
             period: report.range ? period : null,
             from_on: report.range && period === "custom" ? from : null,
             to_on: report.range && period === "custom" ? to : null,
+            view: { filters: chosen, columns: table.current.columns, sort: table.current.sort },
           }}
+          summary={[periodText, chosenText(columns, chosen)].filter(Boolean).join(" · ")}
           onClose={(done) => {
             setSaving(false);
             if (done) onSaved();
           }}
         />
       )}
-    </Block>
+    </section>
   );
 }
+
+type Sort = { id: string; desc: boolean }[];

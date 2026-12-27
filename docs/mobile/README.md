@@ -14,6 +14,10 @@ Bu bölüm `motivera-mobile` deposunu açacak oturum içindir. Ayrıntı bu dosy
 - **İlk ekranlar için öneri sırası:** açılış ve Turnstile WebView → telefon + şifre/kod girişi → şifre belirleme → firma seçimi (birden çok firma varsa) → aydınlatma ve rıza metinleri → boş ana sayfa (yetkiye göre menü).
 - **Kural:** Backend'de mobili etkileyen her değişiklik bu dosyayı aynı PR'da günceller; mobil API sürümlü ve geriye uyumludur (CLAUDE.md kural 6).
 
+## Raporlar (2026-12-27)
+
+Panelin Raporlar sayfası yenilendi (`report_exports`, `saved_reports.view`). Mobil uygulama rapor sunmadığı için mobil sözleşme değişmedi.
+
 ## Bağlantı
 
 - Supabase URL: `https://ldjvptizivbtorntlgio.supabase.co`, yalnızca yayınlanabilir (publishable) anahtar. `service_role` mobilde asla bulunmaz.
