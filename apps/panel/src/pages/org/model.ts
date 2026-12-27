@@ -26,6 +26,8 @@ export interface Role {
   location: string | null;
   /** The position this one reports to; decides approvals only while head approval is off. */
   parent: string | null;
+  /** Kept so that undo writes it back; the old team records are not edited here. */
+  team?: string | null;
 }
 /** The position behind a head, or behind somebody placed without a job title. Never listed. */
 export interface Seat {
@@ -34,6 +36,8 @@ export interface Seat {
   kind: "head" | "unassigned";
   name: string;
   parent: string | null;
+  /** Kept so that undo writes it back; the old team records are not edited here. */
+  team?: string | null;
 }
 export interface Person {
   id: string;
@@ -320,7 +324,10 @@ export function copyUnit(s: State, id: string, parent: string | null, name?: str
     units: [...s.units, u],
     roles: [
       ...s.roles,
-      ...s.roles.filter((r) => r.unit === id).map((r) => ({ ...r, id: newId(), unit: u.id })),
+      ...s.roles
+        .filter((r) => r.unit === id)
+        // A copy starts with its own reporting lines: none.
+        .map((r) => ({ ...r, id: newId(), unit: u.id, parent: null, team: null })),
     ],
   };
   for (const child of childrenOf(s, id)) next = copyUnit(next, child.id, u.id);

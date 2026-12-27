@@ -114,15 +114,24 @@ begin
   end loop;
 
   for v in select value from jsonb_array_elements(coalesce(p_changes -> 'add_roles', '[]')) loop
-    insert into public.positions (id, department_id, name, headcount, location_id, seat)
+    insert into public.positions (id, department_id, name, headcount, location_id, seat, team_id)
     values ((v ->> 'id')::uuid, (v ->> 'unit')::uuid, v ->> 'name', (v ->> 'headcount')::int,
-      (v ->> 'location_id')::uuid, v ->> 'seat');
+      (v ->> 'location_id')::uuid, v ->> 'seat', (v ->> 'team_id')::uuid);
+  end loop;
+  -- Reporting lines after every insert: a manager may be in the same batch. Undo restores them this way.
+  for v in select value from jsonb_array_elements(coalesce(p_changes -> 'add_roles', '[]'))
+    where value ->> 'parent' is not null loop
+    update public.positions set parent_position_id = (v ->> 'parent')::uuid
+    where id = (v ->> 'id')::uuid and tenant_id = p_tenant_id;
+    get diagnostics n = row_count;
+    if n <> 1 then raise exception '%', denied using errcode = '42501'; end if;
   end loop;
   for v in select value from jsonb_array_elements(coalesce(p_changes -> 'set_roles', '[]')) loop
     update public.positions set
       name = case when v ? 'name' then v ->> 'name' else name end,
       headcount = case when v ? 'headcount' then (v ->> 'headcount')::int else headcount end,
-      location_id = case when v ? 'location_id' then (v ->> 'location_id')::uuid else location_id end
+      location_id = case when v ? 'location_id' then (v ->> 'location_id')::uuid else location_id end,
+      parent_position_id = case when v ? 'parent' then (v ->> 'parent')::uuid else parent_position_id end
     where id = (v ->> 'id')::uuid and tenant_id = p_tenant_id;
     get diagnostics n = row_count;
     if n <> 1 then raise exception '%', denied using errcode = '42501'; end if;

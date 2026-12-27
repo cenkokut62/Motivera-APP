@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(8);
+select plan(10);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000031a0', 'os-owner-a@example.invalid'),
@@ -72,7 +72,17 @@ select pg_temp.as_user('00000000-0000-4000-a000-0000000031b0');
 select throws_ok($$select public.apply_org_changes(current_setting('t.a')::uuid,
   '{"set_units": [{"id": "70000000-0000-4000-a000-000000003101", "name": "Sızma"}]}')$$,
   '42501', null, 'another tenant is refused');
+-- Undo of a deleted unit: the positions come back with who reports to whom.
+select pg_temp.as_user('00000000-0000-4000-a000-0000000031a0');
+select lives_ok($$select public.apply_org_changes(current_setting('t.a')::uuid, $j${
+  "add_units": [{"id": "70000000-0000-4000-a000-000000003103", "organization_id": "60000000-0000-4000-a000-000000003100", "parent": null, "kind": "department", "name": "Depo"}],
+  "add_roles": [
+    {"id": "50000000-0000-4000-a000-000000003103", "unit": "70000000-0000-4000-a000-000000003103", "name": "Memur", "parent": "50000000-0000-4000-a000-000000003104"},
+    {"id": "50000000-0000-4000-a000-000000003104", "unit": "70000000-0000-4000-a000-000000003103", "name": "Müdür"}]
+}$j$)$$, 'a role may report to one added after it in the same call');
 reset role;
+select is((select parent_position_id from public.positions where id = '50000000-0000-4000-a000-000000003103'),
+  '50000000-0000-4000-a000-000000003104'::uuid, 'the reporting line is written');
 
 select * from finish();
 rollback;
