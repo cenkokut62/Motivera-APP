@@ -6401,4 +6401,10 @@ export default {
   Kaydettiklerim: "Saved",
   "Kaydettiğiniz mesaj yok.": "You have no saved messages.",
   "Mesajlar yüklenemedi.": "Messages could not be loaded.",
+  "Yanıt dizisi": "Thread",
+  "Diziyi kapat": "Close thread",
+  "Dizideki mesajlar": "Messages in the thread",
+  "Diziye yanıt": "Reply in thread",
+  "Diziye yanıt yazın": "Write a reply in the thread",
+  "{count} yeni": "{count} new",
 } satisfies Catalog;

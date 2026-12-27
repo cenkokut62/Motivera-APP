@@ -24,6 +24,7 @@ import {
   Eye,
   FileText,
   Info,
+  MessageSquareMore,
   Paperclip,
   PartyPopper,
   Pencil,
@@ -154,11 +155,16 @@ export function ChatThread({
   chat,
   target,
   onLeft,
+  root,
+  onClose,
 }: {
   chat: Conversation;
   /** A message to show, from the search. */
   target: string | null;
   onLeft: () => void;
+  /** Set for a reply thread: the same view on its first message and the replies. */
+  root?: string;
+  onClose?: () => void;
 }) {
   const panel = usePanel();
   const { listen, dismiss, reload } = useChat();
@@ -176,7 +182,7 @@ export function ChatThread({
   const [highlight, setHighlight] = useState<string | null>(null);
   // Where the person had stopped reading when the conversation was opened.
   const [readUntil] = useState(() =>
-    chat.unread > 0
+    !root && chat.unread > 0
       ? micros(chat.members.find((m) => m.user_id === me)?.last_read_at ?? chat.last_message_at)
       : null,
   );
@@ -197,6 +203,16 @@ export function ChatThread({
   const [marks, setMarks] = useState<Mark[]>([]);
   const [pins, setPins] = useState<PinnedMessage[]>([]);
   const [forwarding, setForwarding] = useState<ChatMessage | null>(null);
+  const [threads, setThreads] = useState<Replies[]>([]);
+  const [thread, setThread] = useState<{ root: string; target: string | null } | null>(null);
+  const loadThreads = useCallback(async () => {
+    if (root) return;
+    const { data } = await supabase.rpc("chat_threads_of", {
+      p_conversation_id: chat.id,
+      p_since: loaded.current[0]?.created_at ?? "-infinity",
+    });
+    if (data) setThreads(data as Replies[]);
+  }, [chat.id, root]);
   const loadMarks = useCallback(async () => {
     const [marked, pinned] = await Promise.all([
       supabase.rpc("chat_marks_of", {
@@ -217,14 +233,18 @@ export function ChatThread({
   }, [chat.id]);
   const fetchPage = useCallback(
     async (limit: number, before: string | null) => {
-      const { data, error } = await supabase.rpc("chat_messages_of", {
-        p_conversation_id: chat.id,
-        p_before: before,
-        p_limit: limit,
-      });
-      return error ? null : (data as ChatMessage[]);
+      const { data, error } = root
+        ? await supabase.rpc("chat_thread_of", { p_root: root })
+        : await supabase.rpc("chat_messages_of", {
+            p_conversation_id: chat.id,
+            p_before: before,
+            p_limit: limit,
+          });
+      // A thread comes whole and oldest first; a page of the conversation newest first.
+      if (error) return null;
+      return root ? (data as ChatMessage[]).toReversed() : (data as ChatMessage[]);
     },
-    [chat.id],
+    [chat.id, root],
   );
 
   /** The newest messages again, as many as are on screen (at most one large page). */
@@ -236,13 +256,17 @@ export function ChatThread({
     if (turn !== asked.current) return;
     if (!page) return setFailed(loaded.current.length === 0);
     setFailed(false);
-    if (loaded.current.length === 0) setMore(page.length === limit);
-    const next = mergeLatest(loaded.current, page, limit);
-    if (next.length < loaded.current.length) setMore(true);
-    show(next);
+    if (root) show(page.toReversed());
+    else {
+      if (loaded.current.length === 0) setMore(page.length === limit);
+      const next = mergeLatest(loaded.current, page, limit);
+      if (next.length < loaded.current.length) setMore(true);
+      show(next);
+    }
     void loadReactions();
     void loadMarks();
-  }, [fetchPage, show, loadReactions, loadMarks]);
+    void loadThreads();
+  }, [fetchPage, show, loadReactions, loadMarks, loadThreads, root]);
 
   const older = useCallback(
     async (limit = PAGE) => {
@@ -257,15 +281,18 @@ export function ChatThread({
       show([...page.reverse(), ...loaded.current]);
       void loadReactions();
       void loadMarks();
+      void loadThreads();
       return page.length === limit;
     },
-    [fetchPage, show, loadReactions, loadMarks],
+    [fetchPage, show, loadReactions, loadMarks, loadThreads],
   );
 
   useEffect(() => void refresh(), [refresh]);
 
-  useEffect(() => dismiss(chat.id), [chat.id, dismiss]);
-  useEffect(() => holdWatching(chat.id), [chat.id]);
+  useEffect(() => {
+    if (!root) dismiss(chat.id);
+  }, [chat.id, dismiss, root]);
+  useEffect(() => (root ? undefined : holdWatching(chat.id)), [chat.id, root]);
   const status = useStatus();
 
   useEffect(
@@ -274,12 +301,14 @@ export function ChatThread({
         if (e.type === "resync") return void refresh();
         if (e.conversation !== chat.id) return;
         if (e.type === "message" || e.type === "edit" || e.type === "change") void refresh();
+        // Reading a thread elsewhere changes its "new" number here.
+        if (e.type === "read" && e.user === me) void loadThreads();
         if (e.type === "ack") void loadMarks();
         if (e.type === "typing" && e.user && e.user !== me)
           setTyping((t) => ({ ...t, [e.user!]: Date.now() }));
         if (e.type === "message" && e.user) setTyping((t) => ({ ...t, [e.user!]: 0 }));
       }),
-    [listen, refresh, loadMarks, chat.id, me],
+    [listen, refresh, loadMarks, loadThreads, chat.id, me],
   );
   // A typing sign goes away on its own.
   useEffect(() => {
@@ -304,7 +333,7 @@ export function ChatThread({
       heightBefore.current = null;
     } else if (atBottom.current) el.scrollTop = el.scrollHeight;
     // Marks, pins and reactions arrive after the messages and change the height.
-  }, [messages, pending, typing, marks, pins, reactions]);
+  }, [messages, pending, typing, marks, pins, reactions, threads]);
 
   // Read once the newest message is really on screen.
   const newest = messages?.at(-1);
@@ -313,12 +342,14 @@ export function ChatThread({
     if (!last || !atBottom.current || document.visibilityState !== "visible") return;
     if (marked.current === last.id) return;
     marked.current = last.id;
-    const { error } = await supabase.rpc("chat_mark_read", {
-      p_conversation_id: chat.id,
-      p_at: last.created_at,
-    });
+    const { error } = root
+      ? await supabase.rpc("chat_thread_read", { p_root: root })
+      : await supabase.rpc("chat_mark_read", {
+          p_conversation_id: chat.id,
+          p_at: last.created_at,
+        });
     if (error) marked.current = null;
-  }, [chat.id]);
+  }, [chat.id, root]);
   useEffect(() => void markRead(), [markRead, newest?.id]);
   useEffect(() => {
     const again = () => void markRead();
@@ -341,6 +372,10 @@ export function ChatThread({
 
   const jump = useCallback(
     async (id: string) => {
+      if (!root && !loaded.current.some((m) => m.id === id)) {
+        const { data } = await supabase.rpc("chat_root", { p_message_id: id });
+        if (data) return setThread({ root: data as string, target: id });
+      }
       // shortcut: looks back at most 2,000 messages.
       for (let i = 0; i < 10 && !loaded.current.some((m) => m.id === id); i++)
         if (!(await older(MAX_PAGE))) break;
@@ -358,7 +393,7 @@ export function ChatThread({
       });
       setTimeout(() => setHighlight(null), 2000);
     },
-    [older],
+    [older, root],
   );
   const ready = messages !== undefined;
   useEffect(() => {
@@ -375,6 +410,7 @@ export function ChatThread({
       p_files: p.files.map((f) => ({ path: f.path, name: f.name })),
       p_mentions: p.mentions,
       p_important: p.important,
+      ...(root && { p_thread: root }),
     });
     if (error)
       return setPending((all) =>
@@ -455,61 +491,79 @@ export function ChatThread({
       : t("{count} kişi okudu", { count: readers.length });
   }
 
-  return (
-    <section aria-label={name} className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-3 sm:px-5">
-        <Button asChild variant="ghost" size="icon" className="lg:hidden">
-          <Link to={`/${panel.slug}/sohbet`} aria-label={t("Sohbetlere dön")}>
-            <ArrowLeft />
-          </Link>
-        </Button>
-        <ChatIcon chat={chat} me={me} url={avatar} size={38} />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <h2 className="flex items-center gap-2 font-heading text-[0.9375rem] font-semibold tracking-[-0.01em]">
-            <span className="truncate">{name}</span>
-            {chat.muted && (
-              <BellOff
-                aria-label={t("Sessizde")}
-                className="size-3.5 shrink-0 text-foreground-muted"
-              />
+  const view = (
+    <section
+      aria-label={root ? t("Yanıt dizisi") : name}
+      className={cn(
+        "flex min-h-0 min-w-0 flex-col",
+        // Over the conversation on narrow screens, beside it where both fit.
+        root
+          ? "absolute inset-y-0 right-0 z-20 w-full border-border bg-background shadow-(--shadow-pop) sm:w-[24rem] sm:border-l 2xl:static 2xl:shrink-0 2xl:shadow-none"
+          : "flex-1",
+      )}
+    >
+      {root ? (
+        <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border px-4">
+          <h3 className="font-heading text-[0.9375rem] font-semibold">{t("Yanıt dizisi")}</h3>
+          <Button variant="ghost" size="icon" aria-label={t("Diziyi kapat")} onClick={onClose}>
+            <X />
+          </Button>
+        </header>
+      ) : (
+        <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-3 sm:px-5">
+          <Button asChild variant="ghost" size="icon" className="lg:hidden">
+            <Link to={`/${panel.slug}/sohbet`} aria-label={t("Sohbetlere dön")}>
+              <ArrowLeft />
+            </Link>
+          </Button>
+          <ChatIcon chat={chat} me={me} url={avatar} size={38} />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <h2 className="flex items-center gap-2 font-heading text-[0.9375rem] font-semibold tracking-[-0.01em]">
+              <span className="truncate">{name}</span>
+              {chat.muted && (
+                <BellOff
+                  aria-label={t("Sessizde")}
+                  className="size-3.5 shrink-0 text-foreground-muted"
+                />
+              )}
+            </h2>
+            {(!chat.direct || closed || otherStatus) && (
+              <p className="truncate text-xs text-foreground-muted">
+                {closed
+                  ? t("Panel erişimi yok")
+                  : chat.direct
+                    ? otherStatus?.label
+                    : chat.about
+                      ? chat.about
+                      : others.length === 0
+                        ? t("Yalnızca siz")
+                        : t("Siz, {x}", {
+                            x: others.map((m) => m.name ?? UNKNOWN_PERSON).join(", "),
+                          })}
+              </p>
             )}
-          </h2>
-          {(!chat.direct || closed || otherStatus) && (
-            <p className="truncate text-xs text-foreground-muted">
-              {closed
-                ? t("Panel erişimi yok")
-                : chat.direct
-                  ? otherStatus?.label
-                  : chat.about
-                    ? chat.about
-                    : others.length === 0
-                      ? t("Yalnızca siz")
-                      : t("Siz, {x}", {
-                          x: others.map((m) => m.name ?? UNKNOWN_PERSON).join(", "),
-                        })}
-            </p>
+          </div>
+          {!chat.direct && (
+            <AvatarStack
+              people={others.map((m) => ({
+                id: m.user_id,
+                name: m.name ?? UNKNOWN_PERSON,
+                src: avatar(m.avatar_path),
+              }))}
+              className="hidden sm:flex"
+            />
           )}
-        </div>
-        {!chat.direct && (
-          <AvatarStack
-            people={others.map((m) => ({
-              id: m.user_id,
-              name: m.name ?? UNKNOWN_PERSON,
-              src: avatar(m.avatar_path),
-            }))}
-            className="hidden sm:flex"
-          />
-        )}
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={chat.direct ? t("Sohbet bilgisi") : t("Grup bilgisi")}
-          onClick={() => setInfo(true)}
-        >
-          <Info />
-        </Button>
-      </header>
-      <PinBar pins={pins} onJump={(id) => void jump(id)} />
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={chat.direct ? t("Sohbet bilgisi") : t("Grup bilgisi")}
+            onClick={() => setInfo(true)}
+          >
+            <Info />
+          </Button>
+        </header>
+      )}
+      {!root && <PinBar pins={pins} onJump={(id) => void jump(id)} />}
 
       <div className="relative min-h-0 flex-1">
         <div
@@ -517,7 +571,7 @@ export function ChatThread({
           onScroll={onScroll}
           tabIndex={0}
           role="log"
-          aria-label={t("Mesajlar")}
+          aria-label={root ? t("Dizideki mesajlar") : t("Mesajlar")}
           className="flex h-full flex-col [overflow-anchor:none] overflow-y-auto overscroll-contain px-3 py-4 focus-visible:-outline-offset-2 sm:px-5"
         >
           {failed && (
@@ -573,13 +627,15 @@ export function ChatThread({
                     m={m}
                     mine={mine}
                     starts={starts}
-                    showAuthor={!chat.direct}
+                    showAuthor={root ? true : !chat.direct}
+                    replies={root ? undefined : threads.find((x) => x.root_id === m.id)}
+                    onThread={root ? undefined : () => setThread({ root: m.id, target: null })}
                     avatar={avatar(
                       chat.members.find((x) => x.user_id === m.author_id)?.avatar_path,
                     )}
                     fileUrl={fileUrl}
                     highlighted={highlight === m.id}
-                    receipt={m.id === lastMine?.id ? receipt(m) : undefined}
+                    receipt={!root && m.id === lastMine?.id ? receipt(m) : undefined}
                     canWrite={!closed && !readOnly}
                     onReply={() => {
                       setEditing(null);
@@ -699,6 +755,7 @@ export function ChatThread({
             <Composer
               key={editing.id}
               chat={chat}
+              root={root}
               replyTo={null}
               editing={editing}
               onCancel={() => setEditing(null)}
@@ -710,6 +767,7 @@ export function ChatThread({
           <div hidden={editing !== null}>
             <Composer
               chat={chat}
+              root={root}
               replyTo={replyTo}
               editing={null}
               onCancel={() => setReplyTo(null)}
@@ -721,7 +779,7 @@ export function ChatThread({
       )}
 
       <ForwardDialog message={forwarding} onClose={() => setForwarding(null)} />
-      <ChatInfo chat={chat} open={info} onOpenChange={setInfo} onLeft={onLeft} />
+      {!root && <ChatInfo chat={chat} open={info} onOpenChange={setInfo} onLeft={onLeft} />}
       <ConfirmDialog
         icon={<Trash2 />}
         open={deleting !== null}
@@ -737,6 +795,29 @@ export function ChatThread({
       />
     </section>
   );
+  if (root) return view;
+  return (
+    <div className="relative flex min-h-0 min-w-0 flex-1">
+      {view}
+      {thread && (
+        <ChatThread
+          key={thread.root}
+          chat={chat}
+          root={thread.root}
+          target={thread.target}
+          onClose={() => setThread(null)}
+          onLeft={onLeft}
+        />
+      )}
+    </div>
+  );
+}
+
+/** What chat_threads_of says about one message of the conversation. */
+interface Replies {
+  root_id: string;
+  replies: number;
+  unread: number;
 }
 
 interface Reaction {
@@ -775,7 +856,12 @@ function MessageRow({
   onSave,
   onAck,
   onForward,
+  replies,
+  onThread,
 }: {
+  replies?: Replies;
+  /** Absent inside a thread: a thread has no threads of its own. */
+  onThread?: () => void;
   mark?: Mark;
   ackPeople: { id: string; name: string; src?: string }[];
   onPin: (on: boolean) => void;
@@ -926,6 +1012,21 @@ function MessageRow({
             })}
           </span>
         )}
+        {replies && (
+          <button
+            type="button"
+            onClick={onThread}
+            className="flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+          >
+            <MessageSquareMore aria-hidden className="size-3.5" />
+            {t("{count} yanıt", { count: replies.replies })}
+            {replies.unread > 0 && (
+              <span className="rounded-full bg-primary px-1.5 text-[0.6875rem] text-primary-foreground">
+                {t("{count} yeni", { count: replies.unread })}
+              </span>
+            )}
+          </button>
+        )}
         <span className="flex gap-1.5 text-[0.6875rem] text-foreground-muted">
           {mark?.pinned && !m.deleted && (
             <Pin role="img" aria-label={t("Sabitlendi")} className="size-3.5 text-primary" />
@@ -984,6 +1085,12 @@ function MessageRow({
               >
                 <Copy />
                 {t("Metni kopyala")}
+              </DropdownMenuItem>
+            )}
+            {onThread && (canWrite || replies) && (
+              <DropdownMenuItem onSelect={onThread}>
+                <MessageSquareMore />
+                {t("Yanıt dizisi")}
               </DropdownMenuItem>
             )}
             {canWrite && (
@@ -1062,8 +1169,10 @@ function Composer({
   onCancel,
   onSend,
   onSave,
+  root,
 }: {
   chat: Conversation;
+  root?: string;
   replyTo: ChatMessage | null;
   editing: ChatMessage | null;
   onCancel: () => void;
@@ -1071,7 +1180,8 @@ function Composer({
   onSave: (body: string) => Promise<boolean>;
 }) {
   const panel = usePanel();
-  const [text, setText] = useState(() => editing?.body ?? drafts.get(chat.id) ?? "");
+  const draft = root ? `${chat.id}:${root}` : chat.id;
+  const [text, setText] = useState(() => editing?.body ?? drafts.get(draft) ?? "");
   const [files, setFiles] = useState<Attachment[]>([]);
   const [busy, setBusy] = useState(false);
   const [important, setImportant] = useState(false);
@@ -1122,9 +1232,10 @@ function Composer({
   function change(value: string) {
     setText(value);
     if (editing) return;
-    if (value) drafts.set(chat.id, value);
-    else drafts.delete(chat.id);
-    if (value.trim() && Date.now() - typedAt.current > 3000) {
+    if (value) drafts.set(draft, value);
+    else drafts.delete(draft);
+    // "Writing…" belongs to the conversation, not to a thread.
+    if (!root && value.trim() && Date.now() - typedAt.current > 3000) {
       typedAt.current = Date.now();
       void supabase.rpc("chat_typing", { p_conversation_id: chat.id }).then(() => {});
     }
@@ -1328,7 +1439,7 @@ function Composer({
             />
           </>
         )}
-        {!editing && (
+        {!editing && !root && (
           <Button
             type="button"
             variant={important ? "secondary" : "ghost"}
@@ -1347,8 +1458,14 @@ function Composer({
           rows={1}
           value={text}
           maxLength={4000}
-          aria-label={t("Mesaj")}
-          placeholder={dragging ? t("Dosyayı bırakın") : t("Mesaj yazın, @ ile bahsedin")}
+          aria-label={root ? t("Diziye yanıt") : t("Mesaj")}
+          placeholder={
+            dragging
+              ? t("Dosyayı bırakın")
+              : root
+                ? t("Diziye yanıt yazın")
+                : t("Mesaj yazın, @ ile bahsedin")
+          }
           aria-autocomplete="list"
           aria-controls={offers.length > 0 ? listId : undefined}
           aria-activedescendant={offers.length > 0 ? `${listId}-${index}` : undefined}

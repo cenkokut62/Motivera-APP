@@ -6534,4 +6534,10 @@ export default {
   Kaydettiklerim: "Gespeicherte",
   "Kaydettiğiniz mesaj yok.": "Sie haben keine gespeicherten Nachrichten.",
   "Mesajlar yüklenemedi.": "Nachrichten konnten nicht geladen werden.",
+  "Yanıt dizisi": "Antwortverlauf",
+  "Diziyi kapat": "Verlauf schließen",
+  "Dizideki mesajlar": "Nachrichten im Verlauf",
+  "Diziye yanıt": "Im Verlauf antworten",
+  "Diziye yanıt yazın": "Antwort im Verlauf schreiben",
+  "{count} yeni": "{count} neu",
 } satisfies Catalog;

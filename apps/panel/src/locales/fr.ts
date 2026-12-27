@@ -6485,4 +6485,10 @@ export default {
   Kaydettiklerim: "Enregistrés",
   "Kaydettiğiniz mesaj yok.": "Vous n'avez aucun message enregistré.",
   "Mesajlar yüklenemedi.": "Impossible de charger les messages.",
+  "Yanıt dizisi": "Fil de réponses",
+  "Diziyi kapat": "Fermer le fil",
+  "Dizideki mesajlar": "Messages du fil",
+  "Diziye yanıt": "Répondre dans le fil",
+  "Diziye yanıt yazın": "Écrivez une réponse dans le fil",
+  "{count} yeni": "Nouveaux : {count}",
 } satisfies Catalog;
