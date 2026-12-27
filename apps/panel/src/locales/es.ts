@@ -6388,4 +6388,29 @@ export default {
   herkes: "todos",
   "Bu grupta yalnızca yöneticiler yazabilir.": "En este grupo solo escriben los administradores.",
   "Mesaj yazın, @ ile bahsedin": "Escriba un mensaje, mencione con @",
+  Okunmayanlar: "No leídos",
+  Bahsetmeler: "Menciones",
+  Gruplar: "Grupos",
+  "Okunmamış mesajınız yok.": "No tiene mensajes sin leer.",
+  "Sizden henüz bahsedilmedi.": "Nadie le ha mencionado todavía.",
+  "Henüz bir grupta değilsiniz.": "Todavía no está en ningún grupo.",
+  "Sohbetleri süz": "Filtrar chats",
+  "Bahsetmeler yüklenemedi.": "No se pudieron cargar las menciones.",
+  "İzinde · dönüş {date}": "De permiso · vuelve el {date}",
+  Çevrimiçi: "En línea",
+  "Panel kullanan çalışma arkadaşlarınız, onaylı tam günlük izinde olduğunuz günlerde sohbette adınızın yanında “İzinde” ibaresini ve dönüş tarihinizi görür. İzin türü, başlangıç tarihi ve açıklamanız gösterilmez. Paneliniz açıkken çevrimiçi görünürsünüz; çevrimiçi bilgisi saklanmaz. Bu bilgiler ekip içi iletişimi planlamak için gösterilir.":
+    "Los días que esté de permiso aprobado de jornada completa, sus compañeros que usan el panel ven en el chat «De permiso» y su fecha de vuelta junto a su nombre. No se muestran el tipo de permiso, la fecha de inicio ni su nota. Aparece en línea mientras tenga el panel abierto; ese estado no se guarda. Esta información se muestra para organizar la comunicación del equipo.",
+  "Ayar kaydedilemedi, yeniden deneyin": "No se pudo guardar el ajuste, inténtelo de nuevo",
+  "Açıkken, onaylı izindeki kişinin yanında “İzinde” ve dönüş tarihi görünür. İzin türü gösterilmez.":
+    "Si está activado, junto a quien está de permiso aprobado aparecen «De permiso» y la fecha de vuelta. No se muestra el tipo.",
+  "Sohbette izin durumunu göster": "Mostrar permisos en el chat",
+  "Çalışanlarınıza iletebileceğiniz bilgilendirme": "Aviso que puede enviar a sus empleados",
+  "Metin kopyalandı": "Texto copiado",
+  "Metin kopyalanamadı": "No se pudo copiar el texto",
+  "Onaylı tam günlük izinde olduğunuz günlerde panel kullanan çalışma arkadaşlarınız sohbette adınızın yanında “İzinde” ibaresini ve dönüş tarihinizi görür. İzin türü, başlangıç tarihi ve açıklamanız gösterilmez.":
+    "Los días que esté de permiso aprobado de jornada completa, sus compañeros que usan el panel ven en el chat «De permiso» y su fecha de vuelta junto a su nombre. No se muestran el tipo de permiso, la fecha de inicio ni su nota.",
+  "Paneliniz açıkken çalışma arkadaşlarınız sizi çevrimiçi görür; bu bilgi saklanmaz.":
+    "Mientras tenga el panel abierto, sus compañeros le ven en línea; esto no se guarda.",
+  "Sohbet ayarları": "Ajustes del chat",
+  "Çalışma arkadaşlarınız ne görür?": "¿Qué ven sus compañeros?",
 } satisfies Catalog;

@@ -1,6 +1,24 @@
 import { t } from "@motivera/ui/i18n";
-import { Alert, Button, EmptyState, Input, cn } from "@motivera/ui";
-import { SquarePen } from "lucide-react";
+import {
+  Alert,
+  Button,
+  EmptyState,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  cn,
+} from "@motivera/ui";
+import {
+  AtSign,
+  type LucideIcon,
+  MailOpen,
+  MessagesSquare,
+  SquarePen,
+  UsersRound,
+} from "lucide-react";
 import { BellOff } from "@motivera/ui/icons";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
@@ -8,10 +26,24 @@ import { type Conversation, conversationName, useChat, useSignedUrls } from "../
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { matches } from "./audience";
-import { NewChatDialog, RetentionNote } from "./chat-dialogs";
+import { NewChatDialog, ChatSettings } from "./chat-dialogs";
 import { UNKNOWN_PERSON, listTime, previewText } from "./chat-format";
 import { SoundSettings } from "./chat-notify";
 import { ChatIcon, ChatThread } from "./chat-thread";
+
+const FILTERS = ["all", "unread", "mentions", "groups"] as const;
+type Filter = (typeof FILTERS)[number];
+const FILTER_LABELS: Record<Filter, [LucideIcon, string]> = {
+  all: [MessagesSquare, t("Tümü")],
+  unread: [MailOpen, t("Okunmayanlar")],
+  mentions: [AtSign, t("Bahsetmeler")],
+  groups: [UsersRound, t("Gruplar")],
+};
+const EMPTY: Record<Exclude<Filter, "all">, string> = {
+  unread: t("Okunmamış mesajınız yok."),
+  mentions: t("Sizden henüz bahsedilmedi."),
+  groups: t("Henüz bir grupta değilsiniz."),
+};
 
 interface Hit {
   id: string;
@@ -51,8 +83,10 @@ export function ChatPage() {
           )}
         >
           <ConversationList base={base} openId={conversationId} onNew={() => setStarting(true)} />
-          <SoundSettings />
-          <RetentionNote />
+          <div className="flex border-t border-border">
+            <SoundSettings />
+            <ChatSettings />
+          </div>
         </div>
         <div className={cn("min-w-0 flex-1", conversationId ? "flex" : "hidden lg:flex")}>
           {chat ? (
@@ -131,7 +165,20 @@ function ConversationList({
     ),
   );
   const q = query.trim();
-  const searching = q.length >= 2;
+  const [filter, setFilter] = useState<Filter>("all");
+  const [mentions, setMentions] = useState<Hit[] | null>();
+  useEffect(() => {
+    if (filter !== "mentions") return;
+    let live = true;
+    void supabase
+      .rpc("chat_mentions", { p_tenant_id: panel.tenantId })
+      .then(({ data, error }) => live && setMentions(error ? null : ((data ?? []) as Hit[])));
+    return () => {
+      live = false;
+    };
+    // The list changes when a message arrives, so does who was mentioned.
+  }, [filter, panel.tenantId, conversations]);
+  const searching = q.length >= 2 && filter !== "mentions";
   useEffect(() => {
     if (!searching) return;
     let live = true;
@@ -149,10 +196,47 @@ function ConversationList({
   }, [q, searching, panel.tenantId]);
 
   const name = (c: Conversation) => conversationName(c, panel.userId);
-  const shown = (conversations ?? []).filter(
-    (c) => !q || matches(`${name(c)} ${c.members.map((m) => m.name ?? "").join(" ")}`, q),
+  // The open conversation stays listed, or reading it would take it away.
+  const inFilter = (c: Conversation) =>
+    filter === "groups" ? !c.direct : filter !== "unread" || c.unread > 0 || c.id === openId;
+  const shown = (filter === "mentions" ? [] : (conversations ?? [])).filter(
+    (c) =>
+      inFilter(c) &&
+      (!q || matches(`${name(c)} ${c.members.map((m) => m.name ?? "").join(" ")}`, q)),
   );
-  const found = hits?.query === q ? hits.rows : undefined;
+  const found =
+    hits?.query === q
+      ? hits.rows &&
+        hits.rows.filter((h) => {
+          const c = conversations?.find((x) => x.id === h.conversation_id);
+          return filter === "all" || (!!c && inFilter(c));
+        })
+      : undefined;
+  const mentioned = mentions?.filter((h) => !q || matches(`${h.author_name ?? ""} ${h.body}`, q));
+  const hitRows = (rows: Hit[]) => (
+    <ul className="flex flex-col gap-0.5">
+      {rows.map((h) => {
+        const c = conversations?.find((x) => x.id === h.conversation_id);
+        return (
+          <li key={h.id}>
+            <Link
+              to={`${base}/${h.conversation_id}?mesaj=${h.id}`}
+              className="flex flex-col gap-0.5 rounded-[12px] px-2 py-2 hover:bg-surface-muted"
+            >
+              <span className="flex justify-between gap-2 text-xs text-foreground-muted">
+                <span className="truncate">
+                  {h.author_name ?? UNKNOWN_PERSON}
+                  {c && !c.direct ? ` · ${name(c)}` : ""}
+                </span>
+                <span className="shrink-0">{listTime(h.created_at)}</span>
+              </span>
+              <span className="line-clamp-2 text-sm break-words">{excerpt(h.body, q)}</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
 
   return (
     <>
@@ -165,15 +249,33 @@ function ConversationList({
           {t("Yeni sohbet")}
         </Button>
       </div>
-      <div className="px-3 pb-3">
+      <div className="grid grid-cols-2 gap-2 px-3 pb-3">
         <Input
           type="search"
           aria-label={t("Kişi, grup veya mesaj ara")}
-          placeholder={t("Kişi, grup veya mesaj ara")}
+          placeholder={t("Ara")}
           value={query}
           maxLength={100}
           onChange={(e) => setQuery(e.target.value)}
         />
+        <Select value={filter} onValueChange={(v) => setFilter(v as Filter)}>
+          <SelectTrigger aria-label={t("Sohbetleri süz")}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {FILTERS.map((key) => {
+              const [Icon, label] = FILTER_LABELS[key];
+              return (
+                <SelectItem key={key} value={key}>
+                  <span className="flex items-center gap-2">
+                    <Icon aria-hidden className="size-4" />
+                    {label}
+                  </span>
+                </SelectItem>
+              );
+            })}
+          </SelectContent>
+        </Select>
       </div>
       <nav aria-label={t("Sohbetler")} className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
         {failed && !conversations && (
@@ -251,6 +353,23 @@ function ConversationList({
             );
           })}
         </ul>
+        {filter !== "all" &&
+          filter !== "mentions" &&
+          !!conversations?.length &&
+          shown.length === 0 &&
+          !q && <p className="px-2 py-3 text-sm text-foreground-muted">{EMPTY[filter]}</p>}
+        {filter === "mentions" &&
+          (mentioned === undefined ? (
+            <p className="px-2 py-3 text-sm text-foreground-muted">
+              {mentions === null ? t("Bahsetmeler yüklenemedi.") : t("Yükleniyor…")}
+            </p>
+          ) : mentioned.length === 0 ? (
+            <p className="px-2 py-3 text-sm text-foreground-muted">
+              {q ? t("Eşleşen mesaj yok") : EMPTY.mentions}
+            </p>
+          ) : (
+            hitRows(mentioned)
+          ))}
         {searching && (
           <section aria-label={t("Mesajlar")} className="mt-3">
             <p className="px-2 pb-1 text-xs font-medium text-foreground-muted">
@@ -264,28 +383,7 @@ function ConversationList({
                       ? t("Mesajlar (en yeni 50)")
                       : t("Mesajlar ({count})", { count: found.length })}
             </p>
-            <ul className="flex flex-col gap-0.5">
-              {found?.map((h) => {
-                const c = conversations?.find((x) => x.id === h.conversation_id);
-                return (
-                  <li key={h.id}>
-                    <Link
-                      to={`${base}/${h.conversation_id}?mesaj=${h.id}`}
-                      className="flex flex-col gap-0.5 rounded-[12px] px-2 py-2 hover:bg-surface-muted"
-                    >
-                      <span className="flex justify-between gap-2 text-xs text-foreground-muted">
-                        <span className="truncate">
-                          {h.author_name ?? UNKNOWN_PERSON}
-                          {c && !c.direct ? ` · ${name(c)}` : ""}
-                        </span>
-                        <span className="shrink-0">{listTime(h.created_at)}</span>
-                      </span>
-                      <span className="line-clamp-2 text-sm break-words">{excerpt(h.body, q)}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            {found && hitRows(found)}
           </section>
         )}
       </nav>

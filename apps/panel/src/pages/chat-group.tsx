@@ -10,11 +10,13 @@ import { supabase } from "../lib/supabase";
 import { matches } from "./audience";
 import { PeoplePicker } from "./chat-dialogs";
 import { UNKNOWN_PERSON } from "./chat-format";
+import { WithStatus, useStatus } from "./chat-status";
 
 type Confirm = { kind: "leave" } | { kind: "delete" } | { kind: "remove"; member: ChatMember };
 
 /** A group's photo, details, members, admins and permissions. */
 export function GroupManage({ chat, onLeft }: { chat: Conversation; onLeft: () => void }) {
+  const status = useStatus();
   const panel = usePanel();
   const { reload } = useChat();
   const admin = chat.manageable;
@@ -240,15 +242,21 @@ export function GroupManage({ chat, onLeft }: { chat: Conversation; onLeft: () =
               const name = m.name ?? UNKNOWN_PERSON;
               return (
                 <li key={m.user_id} className="flex items-center gap-2 py-1.5">
-                  <Avatar name={name} id={m.user_id} size={34} src={avatar(m.avatar_path)} />
+                  <WithStatus id={m.user_id}>
+                    <Avatar name={name} id={m.user_id} size={34} src={avatar(m.avatar_path)} />
+                  </WithStatus>
                   <span className="flex min-w-0 flex-1 flex-col pl-1">
                     <span className="truncate text-sm font-medium">
                       {name}
                       {m.user_id === panel.userId && ` ${t("(siz)")}`}
                     </span>
-                    {(!m.active || m.detail) && (
+                    {(!m.active || status(m.user_id)?.away || m.detail) && (
                       <span className="truncate text-xs text-foreground-muted">
-                        {m.active ? m.detail : t("Panel erişimi yok")}
+                        {!m.active
+                          ? t("Panel erişimi yok")
+                          : status(m.user_id)?.away
+                            ? status(m.user_id)!.label
+                            : m.detail}
                       </span>
                     )}
                   </span>

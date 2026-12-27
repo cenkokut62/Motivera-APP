@@ -18,7 +18,8 @@ import {
   Switch,
   toast,
 } from "@motivera/ui";
-import { Clock, Info, MessageSquareText, Trash2, UsersRound } from "@motivera/ui/icons";
+import { Info, MessageSquareText, Trash2, UsersRound } from "@motivera/ui/icons";
+import { Copy, Settings2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { type Conversation, useChat, useSignedUrls } from "../lib/chat";
 import { usePanel } from "../lib/panel";
@@ -26,6 +27,7 @@ import { supabase } from "../lib/supabase";
 import { matches } from "./audience";
 import { UNKNOWN_PERSON } from "./chat-format";
 import { GroupManage } from "./chat-group";
+import { WithStatus, useStatus } from "./chat-status";
 
 interface Person {
   user_id: string;
@@ -47,6 +49,7 @@ export function PeoplePicker({
   const panel = usePanel();
   const [people, setPeople] = useState<Person[] | null>();
   const [filter, setFilter] = useState("");
+  const status = useStatus();
   const url = useSignedUrls("avatars", people?.map((p) => p.avatar_path) ?? []);
   useEffect(() => {
     let live = true;
@@ -92,18 +95,22 @@ export function PeoplePicker({
                   )
                 }
               />
-              <Avatar
-                name={p.name ?? UNKNOWN_PERSON}
-                id={p.user_id}
-                size={34}
-                src={url(p.avatar_path)}
-              />
+              <WithStatus id={p.user_id}>
+                <Avatar
+                  name={p.name ?? UNKNOWN_PERSON}
+                  id={p.user_id}
+                  size={34}
+                  src={url(p.avatar_path)}
+                />
+              </WithStatus>
               <span className="flex min-w-0 flex-col">
                 <span className="truncate text-sm font-medium">
                   {p.name ?? t("Firma yetkilisi")}
                 </span>
-                {p.detail && (
-                  <span className="truncate text-xs text-foreground-muted">{p.detail}</span>
+                {(status(p.user_id)?.away || p.detail) && (
+                  <span className="truncate text-xs text-foreground-muted">
+                    {status(p.user_id)?.away ? status(p.user_id)!.label : p.detail}
+                  </span>
                 )}
               </span>
             </label>
@@ -278,104 +285,183 @@ const PERIODS: [string, string][] = [
 const periodName = (months: number | null) =>
   PERIODS.find(([v]) => v === String(months ?? 0))?.[1] ?? t("{count} ay", { count: months ?? 0 });
 
-/** How long the firm keeps messages: everybody reads it, settings.edit changes it. */
-export function RetentionNote() {
+const LEAVE_NOTICE = t(
+  "Onaylı tam günlük izinde olduğunuz günlerde panel kullanan çalışma arkadaşlarınız sohbette adınızın yanında “İzinde” ibaresini ve dönüş tarihinizi görür. İzin türü, başlangıç tarihi ve açıklamanız gösterilmez.",
+);
+const ONLINE_NOTICE = t(
+  "Paneliniz açıkken çalışma arkadaşlarınız sizi çevrimiçi görür; bu bilgi saklanmaz.",
+);
+
+/** Who reads, how long messages stay and what colleagues see: everybody reads it, settings.edit changes it. */
+export function ChatSettings() {
   const panel = usePanel();
-  const [months, setMonths] = useState<number | null>();
+  const { reloadAway } = useChat();
+  const [saved, setSaved] = useState<{ months: number | null; leave: boolean }>();
   const [open, setOpen] = useState(false);
-  const [confirm, setConfirm] = useState(false);
-  const [value, setValue] = useState(KEEP);
+  const [next, setNext] = useState<number | null>();
   const [busy, setBusy] = useState(false);
+  const editor = panel.permissions.has("settings.edit");
+  const hasLeave = panel.features.has("leave");
   useEffect(() => {
     let live = true;
     supabase
       .from("tenants")
-      .select("chat_retention_months")
+      .select("chat_retention_months, chat_leave_status")
       .eq("id", panel.tenantId)
       .single()
-      .then(({ data }) => live && data && setMonths(data.chat_retention_months as number | null));
+      .then(
+        ({ data }) =>
+          live &&
+          data &&
+          setSaved({
+            months: data.chat_retention_months as number | null,
+            leave: !!data.chat_leave_status,
+          }),
+      );
     return () => {
       live = false;
     };
   }, [panel.tenantId, panel.revision]);
-  if (months === undefined) return null;
 
-  const next = value === KEEP ? null : Number(value);
-  const deletes = next !== null && (months === null || next < months);
-  async function save() {
+  async function save(change: {
+    chat_retention_months?: number | null;
+    chat_leave_status?: boolean;
+  }) {
     setBusy(true);
     const { data, error } = await supabase
       .from("tenants")
-      .update({ chat_retention_months: next })
+      .update(change)
       .eq("id", panel.tenantId)
       .select("id");
     setBusy(false);
-    if (error || !data?.length) return toast.error(t("Süre kaydedilemedi, yeniden deneyin"));
-    setMonths(next);
-    setConfirm(false);
-    setOpen(false);
-    toast.success(t("Saklama süresi kaydedildi"));
+    if (error || !data?.length) {
+      toast.error(t("Ayar kaydedilemedi, yeniden deneyin"));
+      return false;
+    }
+    setSaved((now) =>
+      now
+        ? {
+            months:
+              change.chat_retention_months === undefined
+                ? now.months
+                : change.chat_retention_months,
+            leave: change.chat_leave_status ?? now.leave,
+          }
+        : now,
+    );
+    return true;
   }
+  async function keep(months: number | null) {
+    if (await save({ chat_retention_months: months })) {
+      setNext(undefined);
+      toast.success(t("Saklama süresi kaydedildi"));
+    }
+  }
+  if (!saved) return null;
+  const { months, leave } = saved;
+  const notice = leave && hasLeave ? `${LEAVE_NOTICE} ${ONLINE_NOTICE}` : ONLINE_NOTICE;
   return (
-    <div className="border-t border-border px-4 py-3 text-xs leading-relaxed text-foreground-muted">
-      {t("Konuşmaları yalnızca içindeki kişiler okur.")}{" "}
-      {months === null
-        ? t("Mesajlar kendiliğinden silinmez.")
-        : t("Mesajlar {period} sonra kendiliğinden silinir.", { period: periodName(months) })}{" "}
-      {panel.permissions.has("settings.edit") && (
-        <button
-          type="button"
-          className="font-medium text-primary underline-offset-4 hover:underline"
-          onClick={() => {
-            setValue(String(months ?? 0));
-            setOpen(true);
-          }}
-        >
-          {t("Süreyi değiştir")}
-        </button>
-      )}
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex items-center gap-2 border-l border-border px-4 py-2.5 text-xs font-medium hover:bg-surface-muted"
+      >
+        <Settings2 aria-hidden className="size-4 text-foreground-muted" />
+        {t("Sohbet ayarları")}
+      </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
-          icon={Clock}
-          title={t("Mesajların saklama süresi")}
-          description={t(
-            "Firmadaki bütün konuşmalar için geçerlidir. Süreyi veri sorumlusu olarak firmanız belirler.",
-          )}
-          footer={
-            <Button
-              disabled={busy || next === months}
-              onClick={() => (deletes ? setConfirm(true) : void save())}
-            >
-              {t("Kaydet")}
-            </Button>
-          }
+          icon={Settings2}
+          title={t("Sohbet ayarları")}
+          description={t("Konuşmaları yalnızca içindeki kişiler okur.")}
         >
-          <Field label={t("Mesajlar ne kadar saklansın?")}>
-            {(p) => (
-              <Select value={value} onValueChange={setValue}>
-                <SelectTrigger id={p.id}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PERIODS.map(([v, label]) => (
-                    <SelectItem key={v} value={v}>
-                      {label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          {editor ? (
+            <Field label={t("Mesajlar ne kadar saklansın?")}>
+              {(p) => (
+                <Select
+                  value={String(months ?? 0)}
+                  disabled={busy}
+                  onValueChange={(v) => {
+                    const to = v === KEEP ? null : Number(v);
+                    // Shortening deletes messages: asked first.
+                    if (to !== null && (months === null || to < months)) setNext(to);
+                    else void keep(to);
+                  }}
+                >
+                  <SelectTrigger id={p.id}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PERIODS.map(([v, label]) => (
+                      <SelectItem key={v} value={v}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </Field>
+          ) : (
+            <p className="text-sm">
+              {months === null
+                ? t("Mesajlar kendiliğinden silinmez.")
+                : t("Mesajlar {period} sonra kendiliğinden silinir.", {
+                    period: periodName(months),
+                  })}
+            </p>
+          )}
+          {editor && hasLeave && (
+            <label className="flex items-center justify-between gap-3 text-sm font-medium">
+              {t("Sohbette izin durumunu göster")}
+              <Switch
+                checked={leave}
+                disabled={busy}
+                aria-label={t("Sohbette izin durumunu göster")}
+                onCheckedChange={(on) =>
+                  void save({ chat_leave_status: on }).then((ok) => {
+                    if (ok) void reloadAway();
+                  })
+                }
+              />
+            </label>
+          )}
+          <div className="flex flex-col gap-2 rounded-card bg-surface-muted p-3 text-sm leading-relaxed">
+            <p className="font-medium">
+              {editor
+                ? t("Çalışanlarınıza iletebileceğiniz bilgilendirme")
+                : t("Çalışma arkadaşlarınız ne görür?")}
+            </p>
+            <p className="text-foreground-muted">{notice}</p>
+            {editor && (
+              <Button
+                variant="secondary"
+                size="sm"
+                className="self-start"
+                onClick={() =>
+                  void navigator.clipboard.writeText(notice).then(
+                    () => toast.success(t("Metin kopyalandı")),
+                    () => toast.error(t("Metin kopyalanamadı")),
+                  )
+                }
+              >
+                <Copy />
+                {t("Metni kopyala")}
+              </Button>
             )}
-          </Field>
+          </div>
         </DialogContent>
       </Dialog>
       <ConfirmDialog
         icon={<Trash2 />}
-        open={confirm}
-        onOpenChange={setConfirm}
-        title={t("{period} süresini aşan mesajlar silinsin mi?", { period: periodName(next) })}
+        open={next !== undefined}
+        onOpenChange={(o) => !o && setNext(undefined)}
+        title={t("{period} süresini aşan mesajlar silinsin mi?", {
+          period: periodName(next ?? null),
+        })}
         points={[
           t("Bütün konuşmalarda {period} süresini aşan mesajlar ve dosyalar bu gece silinir.", {
-            period: periodName(next),
+            period: periodName(next ?? null),
           }),
           t("Sonrasında süresi dolan mesajlar her gece silinir."),
           t("Silinen mesajlar geri getirilemez."),
@@ -383,8 +469,8 @@ export function RetentionNote() {
         acknowledge={t("Okudum, anladım")}
         confirmLabel={t("Süreyi kaydet")}
         busy={busy}
-        onConfirm={() => void save()}
+        onConfirm={() => void keep(next ?? null)}
       />
-    </div>
+    </>
   );
 }

@@ -67,6 +67,11 @@ interface ChatState {
   unread: number;
   reload: () => Promise<void>;
   listen: (fn: (e: ChatEvent) => void) => () => void;
+  /** People on approved leave today, with the day they are back (null when far off). */
+  away: Map<string, string | null>;
+  /** People with a panel open right now. */
+  online: Set<string>;
+  reloadAway: () => Promise<void>;
   /** The conversation on screen: its waiting toast goes away. */
   dismiss: (id: string) => void;
 }
@@ -76,6 +81,9 @@ const ChatContext = createContext<ChatState>({
   unread: 0,
   reload: async () => {},
   listen: () => () => {},
+  away: new Map(),
+  online: new Set(),
+  reloadAway: async () => {},
   dismiss: () => {},
 });
 export const useChat = () => useContext(ChatContext);
@@ -182,6 +190,50 @@ export function ChatProvider({ panel, children }: { panel: PanelState; children:
     };
   }, [tenantId, userId, locked]);
 
+  const [away, setAway] = useState(new Map<string, string | null>());
+  const reloadAway = useCallback(async () => {
+    if (locked) return;
+    const { data } = await supabase.rpc("chat_leave", { p_tenant_id: tenantId });
+    if (data)
+      setAway(
+        new Map(
+          (data as { user_id: string; back_on: string | null }[]).map((r) => [
+            r.user_id,
+            r.back_on,
+          ]),
+        ),
+      );
+  }, [tenantId, locked]);
+  useEffect(() => {
+    void reloadAway();
+    // Asked again when the tab is looked at: leave changes by the day, not by the message.
+    const visible = () => document.visibilityState === "visible" && void reloadAway();
+    document.addEventListener("visibilitychange", visible);
+    return () => document.removeEventListener("visibilitychange", visible);
+  }, [reloadAway, revision]);
+
+  // Who is online lives only in the realtime channel; nothing is stored.
+  const [online, setOnline] = useState(new Set<string>());
+  useEffect(() => {
+    if (locked) return;
+    let live = true;
+    const channel = supabase.channel(`tenant:${tenantId}:online`, {
+      config: { private: true, presence: { key: userId } },
+    });
+    void supabase.realtime.setAuth().then(() => {
+      if (!live) return;
+      channel
+        .on("presence", { event: "sync" }, () =>
+          setOnline(new Set(Object.keys(channel.presenceState()))),
+        )
+        .subscribe((status) => status === "SUBSCRIBED" && void channel.track({}));
+    });
+    return () => {
+      live = false;
+      void supabase.removeChannel(channel);
+    };
+  }, [tenantId, userId, locked]);
+
   const listen = useCallback((fn: (e: ChatEvent) => void) => {
     listeners.current.add(fn);
     return () => void listeners.current.delete(fn);
@@ -194,9 +246,12 @@ export function ChatProvider({ panel, children }: { panel: PanelState; children:
       unread: (conversations ?? []).reduce((n, c) => n + (c.muted ? 0 : c.unread), 0),
       reload,
       listen,
+      away,
+      online,
+      reloadAway,
       dismiss,
     }),
-    [conversations, failed, reload, listen, dismiss],
+    [conversations, failed, reload, listen, away, online, reloadAway, dismiss],
   );
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;
 }
