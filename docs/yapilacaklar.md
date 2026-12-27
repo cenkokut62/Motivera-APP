@@ -3,7 +3,7 @@
 Bu dosya geliştirme sırasında bilerek ertelenen, denenmeden bırakılan ve karar bekleyen işlerin tek listesidir. Karar dokümanı (`karar-dokumani.md`) geçerli kaynaktır; burada karar yoktur, yalnızca iş listesi vardır. "Açık Kararlar" bölümüne dokunulmaz. Bir iş yapılınca satır silinir ya da "Yapıldı" bölümüne taşınır. Son güncelleme: 2026-12-25 (karar dokümanının tamamı kodla karşılaştırıldı).
 
 ## Yol haritası (2026-12-25)
-Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olandır; tarayıcı ve cihaz doğrulaması aşağıdaki "Doğrulanmamış" bölümünde ayrı izlenir. Bordro 2026-12-27 kararıyla tam kapsamlı modül olarak sıraya alındı: `docs/bordro-yol-haritasi.md` (saklama süresi çelişkisi karar bekliyor; 2027 SGK, gelir vergisi dilimi ve kıdem tavanı henüz doğrulanmadı).
+Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olandır; tarayıcı ve cihaz doğrulaması aşağıdaki "Doğrulanmamış" bölümünde ayrı izlenir. Bordro 2026-12-27 kararıyla tam kapsamlı modül olarak sıraya alındı: `docs/bordro-yol-haritasi.md` (saklama süresi çelişkisi karar bekliyor; 2027 gelir vergisi dilimi ve istisnaları ile kıdem tavanı henüz yayımlanmadı; 2027 SGK taban/tavanı hesaplandı, genelgesi görülmedi; MUHSGK süresi ve kodları resmi kaynaktan okunmadı; bunlar kapanmadan bordro kodu yazılmaz).
 
 **Yapıldı**
 - Faz 0 ve 1: monorepo, CI/CD, çok kiracılı yapı, HQ paneli, kayıt ve bot koruması, organizasyon, dinamik RBAC, personel kartı (özel alanlar, maaş geçmişi, özel nitelikli veri), Excel aktarımı, org şeması.
@@ -168,6 +168,8 @@ Denenen: izin (ret, onay, bakiye), onay zinciri (ikinci hesap), duyuru, anket, z
 - **Denenmedi:** mobil, masraf onayı (talep açık, ikinci hesap onaylayacak), maaş avansının yönetici onaylı kolu, avansın maaştan kesilmesi, performans kalibrasyonu ve sonuç paylaşımı, sohbette karşı tarafın görmesi ve dosya, ödeme.
 
 ## Karar veya dış cevap bekleyenler
+
+- **Bordro parametresinde yayın onayı (2026-12-28):** resmi kaynak takibi yeni değeri kendiliğinden mi yayınlayacak, tek insan onayıyla mı? Takip henüz yapılmadı (`docs/bordro-yol-haritasi.md` §6).
 - **Yasal metinlerin avukat onayı (2026-12-22):** Sürüm 1.2 (11 sayfa) ve firma şablonları hukuk danışmanı gözden geçirmeden nihai değildir. Sorulacaklar: (1) yurt dışı aktarım dayanağı ve standart sözleşme bildiriminin kimde olduğu, (2) mesafeli satışta Polar satıcı, Motivera hizmet sağlayıcı kurgusu ve tüketici istisnaları, (3) çalışanın mobilde aydınlatma metnini "kabul etmesi" yerine okundu kaydı mı tutulmalı, (4) özel nitelikli veride açık rıza yerine m.6/3 istihdam bendi, (5) VERBİS yükümlülüğü (eşikler yalnızca ikincil kaynaktan görüldü), (6) saklama süreleri, (7) `/guvenlik` 6. bölümdeki iyi niyetli araştırma beyanı, (8) 5651 sayılı Kanun bakımından Motivera'nın konumu.
 - **ETBİS kaydı ve İYS:** ETBİS kaydının gerekip gerekmediği ve yapılıp yapılmadığı bilinmiyor. Ticari ileti göndermeden önce İYS kaydı ve onayların aktarımı gerekir; şu an ticari ileti gönderimi yok. Firma sahibine HQ'dan hizmet e-postası gider (2026-12-25); "bir süredir giriş yapılmadı" gibi metinlerin hizmet iletisi sayılıp sayılmadığı avukata sorulacak. HQ'nun firma daveti de (2026-12-25) kayıtlı olmayan birine ücretsiz deneme önerir; ticari ileti sayılıp sayılmayacağı aynı görüşte sorulacak.
 - **Havale ile ödeme:** Havalede Polar devrede değildir; ekran fatura kesildiğini söylemez. Bu durumda faturayı kimin keseceği muhasebeciye sorulmalı.
