@@ -338,6 +338,8 @@ function ReportView({
       (loaded ?? []).map((row) => {
         const next: Row = { ...row };
         if (report.id === "evrak") next["ack"] = row["acked_at"] ? "yes" : "no";
+        // The owner holds no role: the database sends none.
+        if (report.id === "kullanici") next["role_name"] ??= t("Firma sahibi");
         for (const c of report.columns) {
           if (c.kind !== "person") continue;
           const id = c.idKey
@@ -542,7 +544,7 @@ function ReportView({
           loading={!loaded && !badRange}
           columns={tableColumns}
           getRowId={(row) => String(all.indexOf(row))}
-          pageSize={15}
+          pageSize={20}
           hiddenColumns={
             view?.view?.columns
               ? columns.map((c) => c.key).filter((k) => !view.view.columns!.includes(k))

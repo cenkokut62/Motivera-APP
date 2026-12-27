@@ -1278,6 +1278,29 @@ test("an old saved report opens from its link with its department", async ({ pag
   await expect(page.getByText("Bölüm: Satış")).toBeVisible();
 });
 
+test("a new report opens from the list and is logged when downloaded", async ({ page }) => {
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_permissions: ["panel.access", "employees.view"],
+      my_features: ["flows", "reports"],
+      headcount_report: [
+        { id: "a", department: "Satış", position_name: "Uzman", location: "Merkez", people: 3 },
+      ],
+    },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/raporlar");
+  await page.getByRole("button", { name: "Kadro dağılımı" }).click();
+  await expect(page.getByRole("cell", { name: "Uzman" })).toBeVisible();
+  await page.getByRole("button", { name: "İndir", exact: true }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "CSV" }).click();
+  await download;
+  expect(calls["log_report_export"]).toEqual([
+    expect.objectContaining({ p_report: "kadro", p_format: "csv" }),
+  ]);
+});
+
 test("reports filter the table and log every download", async ({ page }) => {
   const calls = await mockBackend(page, {
     rpc: {

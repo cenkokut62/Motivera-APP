@@ -6031,4 +6031,48 @@ export default {
     "Les filtres, les colonnes affichées et le tri sont enregistrés ensemble. {what}",
   "Kayıtlı rapor yok. Bir raporu süzüp “Kaydet” deyin.":
     "Aucun rapport enregistré. Filtrez un rapport puis choisissez « Enregistrer ».",
+  Geçerli: "Valide",
+  "30 gün içinde bitiyor": "Expire sous 30 jours",
+  "İşe giriş ve ayrılış": "Arrivées et départs",
+  "Seçilen tarihlerde işe başlayanlar ve ayrılanlar.":
+    "Les personnes arrivées ou parties aux dates choisies.",
+  Hareket: "Mouvement",
+  "Bölüme göre hareket": "Mouvements par service",
+  "Karttaki belgeler ve geçerlilikleri. Yenilenen belgenin eskisi listelenmez.":
+    "Les documents de la fiche et leur validité. Un document renouvelé remplace l’ancien.",
+  "Türe göre belge": "Documents par type",
+  "Kimde hangi sertifika var, hangisinin yenilenmesi gerekiyor.":
+    "Qui détient quel certificat et lequel est à renouveler.",
+  "Sertifikaya göre kişi": "Personnes par certificat",
+  "Doğum günü ve yıl dönümü": "Anniversaires et ancienneté",
+  "Herkesin sıradaki günü. Doğum yılı ve yaş gösterilmez. Doğum günleri için kişisel bilgi yetkisi gerekir.":
+    "La prochaine date de chaque personne. L’année de naissance et l’âge ne sont pas affichés. Les anniversaires exigent l’accès aux données personnelles.",
+  "İş yıl dönümü": "Anniversaire d’ancienneté",
+  "Sıradaki tarih": "Prochaine date",
+  Yıl: "Années",
+  "Bölüme göre gün": "Dates par service",
+  "Kadro dağılımı": "Répartition des effectifs",
+  "Bölüm, pozisyon ve lokasyona göre çalışan sayısı. Ayrılanlar sayılmaz.":
+    "Nombre de salariés par service, poste et site. Les personnes parties ne sont pas comptées.",
+  "Avans taksitleri ve mahsup": "Échéances et imputations des avances",
+  "Hangi ay ne kadar kesilecek, neler kesildi ve neler masraf ya da nakit iadeyle kapatıldı.":
+    "Ce qui est dû chaque mois, ce qui a été retenu et ce qui a été soldé par des frais ou un retour d’espèces.",
+  "Satır türü": "Type de ligne",
+  Mahsup: "Imputation",
+  Vade: "Échéance",
+  "Kesinti tarihi": "Date de retenue",
+  "Mahsup edildi": "Imputé",
+  "Bekleyen (TL)": "En attente (TL)",
+  "Kesilen (TL)": "Retenu (TL)",
+  "Mahsup (TL)": "Imputé (TL)",
+  "Bölüme göre tutar (TL)": "Montant par service (TL)",
+  "Zimmet geçmişi": "Historique du matériel",
+  "Seçilen tarihlerde kimin üzerinde hangi kalem vardı: veriliş, teslim onayı ve iade.":
+    "Qui détenait quel article aux dates choisies : remise, confirmation et retour.",
+  "Kategoriye göre kayıt": "Lignes par catégorie",
+  "Panel kullanıcıları ve roller": "Utilisateurs du panneau et rôles",
+  "Panele kimin, hangi rol ve kapsamla girebildiği.":
+    "Qui peut accéder au panneau, avec quel rôle et quelle portée.",
+  "Atama tarihi": "Attribué le",
+  "Role göre kişi": "Personnes par rôle",
 } satisfies Catalog;
