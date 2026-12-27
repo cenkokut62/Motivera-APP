@@ -228,7 +228,7 @@ export function TemplateTab({
               ? t("Örnek: {date} günü işe başlayan biri için", { date: dayDate(0) })
               : t("Örnek: son çalışma günü {date} olan biri için", { date: dayDate(0) })}
           </p>
-          <ol className="flex overflow-x-auto pt-2 pb-2 [scrollbar-width:thin]">
+          <ol className="flex overflow-x-auto pt-2 pb-2">
             {days.map((d) => (
               <li
                 key={d}

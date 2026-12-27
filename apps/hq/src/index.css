@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@motivera/ui/fonts.css";
 @import "@motivera/ui/tokens.css";
+@import "@motivera/ui/scrollbar.css";
 
 /* Shared components ship as source; let Tailwind see their classes. */
 @source "../../../packages/ui/src";

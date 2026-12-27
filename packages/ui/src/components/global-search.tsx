@@ -219,7 +219,7 @@ function SearchBox({
             id={`${id}-list`}
             role="listbox"
             aria-label={t("Sonuçlar")}
-            className="max-h-[min(28rem,70dvh)] overflow-y-auto p-1.5 [scrollbar-width:thin]"
+            className="max-h-[min(28rem,70dvh)] overflow-y-auto p-1.5"
           >
             {groups.map((g) => (
               <div key={g.name} role="group" aria-label={g.name}>
