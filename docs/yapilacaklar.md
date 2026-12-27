@@ -3,7 +3,7 @@
 Bu dosya geliştirme sırasında bilerek ertelenen, denenmeden bırakılan ve karar bekleyen işlerin tek listesidir. Karar dokümanı (`karar-dokumani.md`) geçerli kaynaktır; burada karar yoktur, yalnızca iş listesi vardır. "Açık Kararlar" bölümüne dokunulmaz. Bir iş yapılınca satır silinir ya da "Yapıldı" bölümüne taşınır. Son güncelleme: 2026-12-25 (karar dokümanının tamamı kodla karşılaştırıldı).
 
 ## Yol haritası (2026-12-25)
-Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olandır; tarayıcı ve cihaz doğrulaması aşağıdaki "Doğrulanmamış" bölümünde ayrı izlenir. Bordro 2026-12-27 kararıyla tam kapsamlı modül olarak sıraya alındı: `docs/bordro-yol-haritasi.md` (saklama süresi çelişkisi karar bekliyor; 2027 gelir vergisi dilimi ve istisnaları ile kıdem tavanı henüz yayımlanmadı; 2027 SGK taban/tavanı hesaplandı, genelgesi görülmedi; MUHSGK süresi ve kodları resmi kaynaktan okunmadı; bunlar kapanmadan bordro kodu yazılmaz).
+Karar dokümanı §20 fazlarına göre durum. "Yapıldı" kodda ve canlıda olandır; tarayıcı ve cihaz doğrulaması aşağıdaki "Doğrulanmamış" bölümünde ayrı izlenir. Bordro 2026-12-27 kararıyla tam kapsamlı modül olarak sıraya alındı: `docs/bordro-yol-haritasi.md` (saklama süresi çelişkisi karar bekliyor; 2027 gelir vergisi dilimi ve istisnaları ile kıdem tavanı henüz yayımlanmadı; 2027 SGK taban/tavanı hesaplandı, genelgesi görülmedi; eksik gün/teşvik kodlarının tam listesi, MUHSGK API başvuru şartları ve çırak Devlet katkısı uzatma kararı okunmadı; bunlar kapanmadan bordro kodu yazılmaz).
 
 **Yapıldı**
 - Faz 0 ve 1: monorepo, CI/CD, çok kiracılı yapı, HQ paneli, kayıt ve bot koruması, organizasyon, dinamik RBAC, personel kartı (özel alanlar, maaş geçmişi, özel nitelikli veri), Excel aktarımı, org şeması.

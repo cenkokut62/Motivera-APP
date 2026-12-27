@@ -22,7 +22,11 @@ Kaynak etiketleri: **[resmi]** metin resmi siteden okundu · **[hesaplandı]** r
 | Takas | İşçinin rızası olmadan işveren alacağı ücretle takas edilemez | 6098 md. 407 [resmi] |
 | Prime esas kazanç | Ücret, prim, ikramiye; yemek bedelinin günlük 300 TL'ye kadarı (tutarın yılı kaynakta açık değil; tutar her yıl yeniden değerleme ile artar, güncel yılın tutarı mali müşavirle doğrulanacak), asgari ücretin %30'una kadar özel sağlık ve BES işveren payı hariç | 5510 md. 80 [resmi] |
 | Saklama | İşveren kayıtları **10 yıl** saklar | 5510 md. 86 [resmi] |
-| Beyanname | Muhtasar ve Prim Hizmet Beyannamesi, izleyen ayın 26'sı; 30 günden az çalışanda eksik gün kodu (ör. 01 rapor, 15 devamsızlık, 21 ücretsiz izin, 12 birden fazla) | süre ve kodlar [ikincil] |
+| Beyanname | Özel işyeri, ilgili ayı izleyen ayın 26'sına kadar Muhtasar ve Prim Hizmet Beyannamesi verir (ayın 15'inden 14'üne ücret ödenende de 26'sı) | Sosyal Sigorta İşlemleri Yönetmeliği md. 102 [resmi] |
+| Eksik gün | Eksik gün sayısı ve nedeni beyannamede yazılır; belgeler Kuruma verilmez, işveren saklar. Kodları SGK belirler; güncel tam liste okunmadı (görülen örnekler: 01 istirahat, 19 ücretsiz doğum izni, 20 ücretsiz yol izni, 21 diğer ücretsiz izin) | aynı yönetmelik; SGK E-Bildirge sayfası [resmi] |
+| Çırak, stajyer ücreti | Net asgari ücretin en az: 20+ personelde %30, 20'den azda %15 (işletmedeki mesleki eğitim ve ortaöğretim stajı); aday çırak ve çırak %30, kalfalık yeterliği olan 12. sınıf %50. Vergiden istisna | 3308 md. 25 [resmi] |
+| Çırak, stajyer primi | Asgari ücretin %50'si üzerinden (2027: 21.483 TL [hesaplandı]), Bakanlık veya üniversite bütçesinden | 3308 md. 25 [resmi]; genel sağlık oranı çırakta %6, kursiyerde %5,5: 5510 md. 81 ve CB Kararı 10602 (karar metni okunmadı) |
+| Çırak, stajyer Devlet katkısı | İşsizlik Fonu'ndan ücretin bir kısmı ya da tamamı ödenir; süre Cumhurbaşkanı kararıyla uzatılır (7599 sayılı Kanun, 3.12.2026). **Yürürlükteki uzatma kararı okunmadı** | 3308 geçici md. 12 [resmi] |
 | Ücret istisnası | Asgari ücrete isabet eden kısım gelir vergisinden istisna; dilim hesabında dikkate alınır | 193 md. 23/18 [resmi] |
 | Ücrette damga vergisi | Binde 7,59; asgari ücrete isabet eden kısım istisna | 488 (1) ve (2) sayılı tablolar [resmi] |
 | İşsizlik primi | Sigortalı %1, işveren %2, Devlet %1; prime esas kazanç üzerinden. Devlet payını Cumhurbaşkanı değiştirebilir | 4447 md. 49 [resmi] |
@@ -59,8 +63,8 @@ Kaynak etiketleri: **[resmi]** metin resmi siteden okundu · **[hesaplandı]** r
 
 Karar (2026-12-28): aşağıdakiler kesinleşmeden bordro hesap kodu yazılmaz.
 
-- **Yayımlanmayı bekleyen:** 2027 gelir vergisi dilimleri ve istisnalar, 2027 kıdem tavanı, 2027 SGK genelgesi.
-- **Resmi kaynaktan henüz okunmayan:** MUHSGK süresi, biçimi ve eksik gün kodlarının güncel listesi; 2026 SGK taban/tavanı; güncel BES kesinti oranı ve cayma süresi kararları; BES idari para cezası tutarı.
+- **Yayımlanmayı bekleyen:** 2027 gelir vergisi dilimleri ve istisnalar, 2027 kıdem tavanı, 2027 SGK genelgesi ve SGK yemek bedeli istisnası (5510 md. 80, gelir vergisinden ayrı); 2027 asgari ücret desteği (yalnızca komisyon önerisi).
+- **Resmi kaynaktan henüz okunmayan:** eksik gün ve teşvik kodlarının güncel tam listesi; MUHSGK API alan yapısı ve başvuru şartları; çırak/stajyer Devlet katkısının yürürlükteki uzatma kararı; SGK genelgelerinin yayımlandığı adres; 2026 SGK taban/tavanı; güncel BES kesinti oranı ve cayma süresi kararları; BES idari para cezası tutarı.
 - **Mali müşavir ve avukat onayı:** §7.
 
 ## 2. Diğer platformlar
@@ -125,9 +129,10 @@ Denenen (2026-12-28, düz HTTP isteği):
 | Kaynak | Durum | İzlenecek |
 | --- | --- | --- |
 | Resmî Gazete günlük fihrist `eskiler/YYYY/AA/YYYYAAGG.htm` | okunuyor; ana tetikleyici | kanun, Cumhurbaşkanı kararı, tebliğ, yönetmelik |
-| SGK `/duyuru`, ÇSGB `/duyurular` | okunuyor | genelge ve duyurular |
+| mevzuat.gov.tr güncel kanun metinleri | okunuyor; ikinci doğrulama | 5510, 4447, 193, 488, 4857, 1475, 4632, 3308: özet (hash) ve fark. Güncellenme gecikmesi bilinmiyor, ilk tespit için kullanılmaz |
+| SGK `/duyuru`, ÇSGB `/duyurular` | okunuyor | duyurular. SGK genelgelerinin listelendiği adres bulunamadı |
 | EGM işveren rehberi | okunuyor | BES |
-| GİB | sayfalar JavaScript ile doluyor | düz istekle içerik alınamadı |
+| GİB duyuruları ve e-Beyan portalı | sayfalar JavaScript ile doluyor, tarayıcıda okunuyor | düz istek yetmez |
 | Hazine (kıdem tavanı genelgesi) | `ms.hmb.gov.tr` 403 | engel aşılmaz; elle kontrol görevi |
 | Resmî Gazete `/rss` | yanıt RSS değil, sayfa | kullanılmaz |
 
@@ -140,6 +145,10 @@ Kurallar:
 5. Kaynak dosya ve özeti (hash) saklanır; yayım ve yürürlük tarihi ayrı tutulur; geriye dönük değişiklik düzeltme bordrosuyla işlenir.
 
 **Karar bekliyor:** yeni değerin yürürlüğe alınması. Öneri: tespit, taslak parametre ve etkilenen firmaların listesi otomatik; yayın için tek insan onayı; sonrası otomatik. Onaysız tam otomatik yayın, yanlış okunan bir belgeyi bütün firmaların bordrosuna uygular.
+
+### Beyanname gönderimi (Faz 6 için seçenek)
+
+GİB'in e-Beyan REST API'si MUHSGK'yı kapsıyor; test ve canlı ortamı var. Entegrasyon başvurusu Dijital Vergi Dairesi'nden yapılır, istekte mükellef ve entegratör VKN'si gönderilir [resmi]. Motivera'nın başvurabileceği **doğrulanmadı**; şartlar başvuru kılavuzundan okunacak. O zamana kadar plan dosya üretmektir.
 
 ## 7. Açık sorular
 
@@ -175,6 +184,10 @@ Saklama süresi dolan çalışanın kartı anonimleştirilirken (`20261227100000
 - https://www.resmigazete.gov.tr/eskiler/2025/06/20250604.htm
 - https://egm.org.tr/isverenler/isveren-bilgilendirme-rehberi/
 - https://kolayik.com/blog/sgk-tavan-ve-taban-ucreti
+- https://www.mevzuat.gov.tr/MevzuatMetin/1.5.3308.pdf
+- https://www.mevzuat.gov.tr/File/GeneratePdf?mevzuatNo=13973&mevzuatTur=KurumVeKurulusYonetmeligi&mevzuatTertip=5
+- https://ebeyan.gib.gov.tr/entegrator/docs/giris
+- https://ebeyan.gib.gov.tr/entegrator/docs/muhsgk/intro
 - https://www.resmigazete.gov.tr/eskiler/2026/12/20261225.htm
 - https://www.cnbce.com/haberler/2027-asgari-ucret-karari-resmi-gazetede-h44806
 - https://www.alomaliye.com/2026/07/29/sgk-primleri-rehberi-2026/
