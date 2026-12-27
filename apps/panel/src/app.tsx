@@ -104,7 +104,7 @@ const router = createBrowserRouter([
       },
       {
         path: "organizasyon",
-        lazy: async () => ({ Component: (await import("./pages/organization")).OrganizationPage }),
+        lazy: async () => ({ Component: (await import("./pages/org/page")).OrganizationPage }),
       },
       {
         path: "abonelik",

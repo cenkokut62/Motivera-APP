@@ -248,6 +248,16 @@ export function seatIn(s: State, who: string, at: string, r: string | null): Sta
   };
 }
 
+/** "Yeni ekip", then "Yeni ekip 2": two units under one parent cannot share a name. */
+export function freeName(s: State, org: string, parent: string | null, base: string) {
+  const taken = new Set(
+    s.units.filter((u) => u.org === org && u.parent === parent).map((u) => u.name),
+  );
+  let name = base;
+  for (let n = 2; taken.has(name); n++) name = `${base} ${n}`;
+  return name;
+}
+
 /** Same name under another parent is another unit. */
 export function addUnit(
   s: State,
