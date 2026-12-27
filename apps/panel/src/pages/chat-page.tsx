@@ -14,6 +14,8 @@ import {
 import {
   AtSign,
   Bookmark,
+  CalendarClock,
+  Pin,
   type LucideIcon,
   MailOpen,
   MessagesSquare,
@@ -31,18 +33,28 @@ import { NewChatDialog, ChatSettings } from "./chat-dialogs";
 import { UNKNOWN_PERSON, listTime, previewText } from "./chat-format";
 import { SAVED_CHANGED } from "./chat-marks";
 import { SoundSettings } from "./chat-notify";
+import { useDrafts } from "./chat-drafts";
+import { ScheduledList } from "./chat-later";
 import { ChatIcon, ChatThread } from "./chat-thread";
 
-const FILTERS = ["all", "unread", "mentions", "saved", "groups"] as const;
+const FILTERS = ["all", "unread", "mentions", "saved", "scheduled", "groups"] as const;
 type Filter = (typeof FILTERS)[number];
 const FILTER_LABELS: Record<Filter, [LucideIcon, string]> = {
   all: [MessagesSquare, t("Tümü")],
   unread: [MailOpen, t("Okunmayanlar")],
   mentions: [AtSign, t("Bahsetmeler")],
   saved: [Bookmark, t("Kaydettiklerim")],
+  scheduled: [CalendarClock, t("Zamanlanmış")],
   groups: [UsersRound, t("Gruplar")],
 };
-const EMPTY: Record<Exclude<Filter, "all">, string> = {
+/** Days back a search can be narrowed to; "0" is any time. */
+const SINCE: [string, string][] = [
+  ["0", t("Her zaman")],
+  ["7", t("Son 7 gün")],
+  ["30", t("Son 30 gün")],
+  ["365", t("Son 1 yıl")],
+];
+const EMPTY: Record<Exclude<Filter, "all" | "scheduled">, string> = {
   unread: t("Okunmamış mesajınız yok."),
   mentions: t("Sizden henüz bahsedilmedi."),
   saved: t("Kaydettiğiniz mesaj yok."),
@@ -192,7 +204,20 @@ function ConversationList({
     };
     // The list changes when a message arrives, so does who was mentioned.
   }, [listed, panel.tenantId, conversations, saves]);
-  const searching = q.length >= 2 && !listed;
+  const drafts = useDrafts();
+  const [by, setBy] = useState("any");
+  const [since, setSince] = useState("0");
+  const [withFile, setWithFile] = useState(false);
+  const scheduled = filter === "scheduled";
+  const narrowed = by !== "any" || since !== "0" || withFile;
+  const searching = (q.length >= 2 || narrowed) && !listed && !scheduled;
+  // What the answer on screen was asked with.
+  const asked = [q, by, since, withFile].join("|");
+  const writers = new Map(
+    (conversations ?? []).flatMap((c) =>
+      c.members.flatMap((m) => (m.name ? [[m.user_id, m.name] as const] : [])),
+    ),
+  );
   useEffect(() => {
     if (!searching) return;
     let live = true;
@@ -200,26 +225,32 @@ function ConversationList({
       const { data, error } = await supabase.rpc("chat_search", {
         p_tenant_id: panel.tenantId,
         p_query: q,
+        p_author: by === "any" ? null : by,
+        p_since: since === "0" ? null : new Date(Date.now() - +since * 86_400_000).toISOString(),
+        p_files: withFile,
       });
-      if (live) setHits({ query: q, rows: error ? null : (data as Hit[]) });
+      if (live) setHits({ query: asked, rows: error ? null : (data as Hit[]) });
     }, 300);
     return () => {
       live = false;
       clearTimeout(t);
     };
-  }, [q, searching, panel.tenantId]);
+  }, [asked, q, by, since, withFile, searching, panel.tenantId]);
 
   const name = (c: Conversation) => conversationName(c, panel.userId);
   // The open conversation stays listed, or reading it would take it away.
   const inFilter = (c: Conversation) =>
     filter === "groups" ? !c.direct : filter !== "unread" || c.unread > 0 || c.id === openId;
-  const shown = (listed ? [] : (conversations ?? [])).filter(
-    (c) =>
-      inFilter(c) &&
-      (!q || matches(`${name(c)} ${c.members.map((m) => m.name ?? "").join(" ")}`, q)),
-  );
+  const shown = (listed || scheduled ? [] : (conversations ?? []))
+    .filter(
+      (c) =>
+        inFilter(c) &&
+        (!q || matches(`${name(c)} ${c.members.map((m) => m.name ?? "").join(" ")}`, q)),
+    )
+    // Pinned first; the order within stays the server's (newest first).
+    .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
   const found =
-    hits?.query === q
+    hits?.query === asked
       ? hits.rows &&
         hits.rows.filter((h) => {
           const c = conversations?.find((x) => x.id === h.conversation_id);
@@ -294,6 +325,44 @@ function ConversationList({
           </SelectContent>
         </Select>
       </div>
+      {!listed && !scheduled && (q || narrowed) && (
+        <div className="grid grid-cols-2 gap-2 px-3 pb-3">
+          <Select value={by} onValueChange={setBy}>
+            <SelectTrigger aria-label={t("Kimden")} className="min-w-0 flex-1">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="any">{t("Herkesten")}</SelectItem>
+              {[...writers].map(([id, writer]) => (
+                <SelectItem key={id} value={id}>
+                  {writer}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={since} onValueChange={setSince}>
+            <SelectTrigger aria-label={t("Tarih")} className="min-w-0 flex-1">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {SINCE.map(([value, label]) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button
+            size="sm"
+            className="col-span-2 justify-self-start"
+            variant={withFile ? "primary" : "secondary"}
+            aria-pressed={withFile}
+            onClick={() => setWithFile(!withFile)}
+          >
+            {t("Dosyalı")}
+          </Button>
+        </div>
+      )}
       <nav aria-label={t("Sohbetler")} className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
         {failed && !conversations && (
           <Alert title={t("Sohbetler yüklenemedi")} className="mx-1">
@@ -344,8 +413,24 @@ function ConversationList({
                           unread ? "text-foreground" : "text-foreground-muted",
                         )}
                       >
-                        {c.last ? previewText(c.last, c.direct) : t("Henüz mesaj yok")}
+                        {drafts(c.id) && c.id !== openId ? (
+                          <>
+                            <span className="font-medium text-danger">{t("Taslak:")} </span>
+                            {drafts(c.id)}
+                          </>
+                        ) : c.last ? (
+                          previewText(c.last, c.direct)
+                        ) : (
+                          t("Henüz mesaj yok")
+                        )}
                       </span>
+                      {c.pinned && (
+                        <Pin
+                          role="img"
+                          aria-label={t("Sabitlenmiş sohbet")}
+                          className="size-3.5 shrink-0 text-foreground-muted"
+                        />
+                      )}
                       {c.muted && (
                         <BellOff
                           aria-label={t("Sessizde")}
@@ -370,9 +455,21 @@ function ConversationList({
             );
           })}
         </ul>
-        {filter !== "all" && !listed && !!conversations?.length && shown.length === 0 && !q && (
-          <p className="px-2 py-3 text-sm text-foreground-muted">{EMPTY[filter]}</p>
+        {scheduled && (
+          <ScheduledList
+            base={base}
+            nameOf={(id) => {
+              const c = conversations?.find((x) => x.id === id);
+              return c ? name(c) : "";
+            }}
+          />
         )}
+        {filter !== "all" &&
+          filter !== "scheduled" &&
+          !listed &&
+          !!conversations?.length &&
+          shown.length === 0 &&
+          !q && <p className="px-2 py-3 text-sm text-foreground-muted">{EMPTY[filter]}</p>}
         {listed &&
           (inList === undefined ? (
             <p className="px-2 py-3 text-sm text-foreground-muted">
