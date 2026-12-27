@@ -96028,6 +96028,30 @@ var TEXTS = {
     "Op\xE9ration inconnue : {1}",
     "Operaci\xF3n desconocida: {1}"
   ],
+  "Grupta en az bir y\xF6netici kalmal\u0131": [
+    "The group needs at least one admin",
+    "Die Gruppe braucht mindestens einen Admin",
+    "Le groupe doit garder au moins un admin",
+    "El grupo necesita al menos un administrador"
+  ],
+  "A\xE7\u0131klama en \xE7ok 500 karakter olabilir": [
+    "The description can be at most 500 characters",
+    "Die Beschreibung darf h\xF6chstens 500 Zeichen lang sein",
+    "La description ne doit pas d\xE9passer 500 caract\xE8res",
+    "La descripci\xF3n puede tener como m\xE1ximo 500 caracteres"
+  ],
+  "Foto\u011Fraf bulunamad\u0131, yeniden ekleyin": [
+    "Photo not found, add it again",
+    "Foto nicht gefunden, f\xFCgen Sie es erneut hinzu",
+    "Photo introuvable, ajoutez-la de nouveau",
+    "No se encontr\xF3 la foto, a\xF1\xE1dala de nuevo"
+  ],
+  "Bu grupta yaln\u0131zca y\xF6neticiler yazabilir": [
+    "Only admins can write in this group",
+    "In dieser Gruppe d\xFCrfen nur Admins schreiben",
+    "Seuls les admins peuvent \xE9crire dans ce groupe",
+    "En este grupo solo escriben los administradores"
+  ],
   "Bir grupta en \xE7ok 100 ki\u015Fi olabilir": [
     "A group can have at most 100 people",
     "Eine Gruppe kann h\xF6chstens 100 Personen haben",
