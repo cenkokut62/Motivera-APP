@@ -6055,8 +6055,8 @@ export default {
   "Bölüm, pozisyon ve lokasyona göre çalışan sayısı. Ayrılanlar sayılmaz.":
     "Nombre de salariés par service, poste et site. Les personnes parties ne sont pas comptées.",
   "Avans taksitleri ve mahsup": "Échéances et imputations des avances",
-  "Hangi ay ne kadar kesilecek, neler kesildi ve neler masrafla kapatıldı.":
-    "Ce qui est dû chaque mois, ce qui a été retenu et ce qui a été soldé par des frais.",
+  "Hangi ay ne kadar kesilecek, neler kesildi ve neler masraf ya da nakit iadeyle kapatıldı.":
+    "Ce qui est dû chaque mois, ce qui a été retenu et ce qui a été soldé par des frais ou un retour d’espèces.",
   "Satır türü": "Type de ligne",
   Mahsup: "Imputation",
   Vade: "Échéance",

@@ -1,6 +1,7 @@
 -- Eight more reports (doc §10): hires and leavers, personnel documents, certificates, birthdays and anniversaries,
 -- headcount, advance instalments, asset history, panel users.
--- Each function checks its report's permission itself; person rows are limited to the people the caller may see.
+-- Each function checks its report's permission itself. Person rows are limited to the people the caller may see,
+-- except asset history and panel users, which are firm-wide under their own permission.
 -- No report returns a birth date, birth year, age, leave reason, file, e-mail address or identity or pay data.
 
 create function private.movement_report(p_tenant_id uuid, p_from date, p_to date)
@@ -319,7 +320,8 @@ declare
   v_key text := private.report_permission(p_report);
 begin
   if v_key is null or not private.has_permission(p_tenant_id, 'panel.access')
-    or not private.has_permission(p_tenant_id, v_key) then
+    -- A department or location role opens the report too, so its download is logged.
+    or not private.has_permission_somewhere(p_tenant_id, v_key) then
     raise exception 'forbidden' using errcode = '42501';
   end if;
   insert into public.report_exports (tenant_id, user_id, report, format, row_count, scope)

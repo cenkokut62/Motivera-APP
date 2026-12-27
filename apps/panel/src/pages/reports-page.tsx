@@ -544,7 +544,7 @@ function ReportView({
           loading={!loaded && !badRange}
           columns={tableColumns}
           getRowId={(row) => String(all.indexOf(row))}
-          pageSize={15}
+          pageSize={20}
           hiddenColumns={
             view?.view?.columns
               ? columns.map((c) => c.key).filter((k) => !view.view.columns!.includes(k))

@@ -5973,8 +5973,8 @@ export default {
   "Bölüm, pozisyon ve lokasyona göre çalışan sayısı. Ayrılanlar sayılmaz.":
     "Number of employees by department, position and location. Leavers are not counted.",
   "Avans taksitleri ve mahsup": "Advance instalments and settlements",
-  "Hangi ay ne kadar kesilecek, neler kesildi ve neler masrafla kapatıldı.":
-    "What is due each month, what was deducted and what was settled with expenses.",
+  "Hangi ay ne kadar kesilecek, neler kesildi ve neler masraf ya da nakit iadeyle kapatıldı.":
+    "What is due each month, what was deducted and what was settled with expenses or returned cash.",
   "Satır türü": "Line type",
   Mahsup: "Settlement",
   Vade: "Due date",

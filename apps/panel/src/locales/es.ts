@@ -6003,8 +6003,8 @@ export default {
   "Bölüm, pozisyon ve lokasyona göre çalışan sayısı. Ayrılanlar sayılmaz.":
     "Número de empleados por departamento, puesto y ubicación. No se cuentan las bajas.",
   "Avans taksitleri ve mahsup": "Plazos y compensaciones de anticipos",
-  "Hangi ay ne kadar kesilecek, neler kesildi ve neler masrafla kapatıldı.":
-    "Cuánto se descontará cada mes, qué se descontó y qué se saldó con gastos.",
+  "Hangi ay ne kadar kesilecek, neler kesildi ve neler masraf ya da nakit iadeyle kapatıldı.":
+    "Cuánto se descontará cada mes, qué se descontó y qué se saldó con gastos o devolución en efectivo.",
   "Satır türü": "Tipo de línea",
   Mahsup: "Compensación",
   Vade: "Vencimiento",

@@ -372,7 +372,9 @@ export const REPORTS: ReportDef[] = [
   {
     id: "taksit",
     title: t("Avans taksitleri ve mahsup"),
-    about: t("Hangi ay ne kadar kesilecek, neler kesildi ve neler masrafla kapatıldı."),
+    about: t(
+      "Hangi ay ne kadar kesilecek, neler kesildi ve neler masraf ya da nakit iadeyle kapatıldı.",
+    ),
     permission: "advances.view",
     rpc: "installment_report",
     file: "avans-taksitleri",

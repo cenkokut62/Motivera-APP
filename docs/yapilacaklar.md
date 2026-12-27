@@ -237,6 +237,7 @@ Denenen: izin (ret, onay, bakiye), onay zinciri (ikinci hesap), duyuru, anket, z
 ## Raporlar sayfası (2026-12-27)
 
 - Taslaktaki yeni raporlardan 9'u kaldı: tüm talepler, onay süreleri, süreç görevleri, duyuru okunma, anket katılımı, yönetmelik onayları, eğitim, performans, disiplin.
+- Kapsamlı (bölüm, lokasyon) yetkisi olan kişinin zamanlanmış rapor e-postası gönderilmez: zamanlayıcı firma genelinde yetki arar.
 - Canlıda denenecek: Excel ve PDF dosyasının açılması, hatırlatma bağlantısından kayıtlı raporu açma.
 - Personel listesinde Lokasyon, yıllık izin bakiyelerinde Yönetici sütunu yok.
 - `report_exports` firma verisinin kopyasına girmiyor; saklama süresi KVKK kararına bağlı.

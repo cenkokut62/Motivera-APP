@@ -6098,8 +6098,8 @@ export default {
   "Bölüm, pozisyon ve lokasyona göre çalışan sayısı. Ayrılanlar sayılmaz.":
     "Zahl der Beschäftigten je Abteilung, Position und Standort. Ausgeschiedene zählen nicht.",
   "Avans taksitleri ve mahsup": "Vorschussraten und Verrechnungen",
-  "Hangi ay ne kadar kesilecek, neler kesildi ve neler masrafla kapatıldı.":
-    "Was in welchem Monat fällig ist, was abgezogen und was mit Auslagen verrechnet wurde.",
+  "Hangi ay ne kadar kesilecek, neler kesildi ve neler masraf ya da nakit iadeyle kapatıldı.":
+    "Was in welchem Monat fällig ist, was abgezogen und was mit Auslagen oder Barrückgabe verrechnet wurde.",
   "Satır türü": "Zeilenart",
   Mahsup: "Verrechnung",
   Vade: "Fälligkeit",
