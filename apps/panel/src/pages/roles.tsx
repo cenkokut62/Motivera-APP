@@ -1,5 +1,5 @@
 import { t } from "@motivera/ui/i18n";
-import { PERMISSIONS, type PermissionKey, fold } from "@motivera/shared";
+import { type PermissionKey, fold } from "@motivera/shared";
 import {
   Alert,
   AvatarStack,
