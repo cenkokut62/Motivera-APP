@@ -22,7 +22,19 @@ import {
   toast,
 } from "@motivera/ui";
 import { BarList } from "@motivera/ui/charts";
-import { ChartColumn, Clock3, Download, List, Search } from "@motivera/ui/icons";
+import {
+  Activity,
+  Archive,
+  CalendarDays,
+  ChartColumn,
+  Clock3,
+  Download,
+  FileText,
+  List,
+  Search,
+  UsersRound,
+  Wallet,
+} from "@motivera/ui/icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { closedByPackage, usePanel } from "../lib/panel";
@@ -120,6 +132,9 @@ function usePeople(tenantId: string): People {
   }, [tenantId]);
   return people;
 }
+
+/** The icon of each group, in the order of GROUPS. */
+const GROUP_ICONS = [UsersRound, CalendarDays, Wallet, FileText, Archive];
 
 /** Raporlar: ready tables with filters and downloads; each one appears only for people who may read that data. */
 export function ReportsPage() {
@@ -231,7 +246,8 @@ export function ReportsPage() {
                     onChange={(e) => setFind(e.target.value)}
                   />
                 </label>
-                {GROUPS.map((g) => {
+                {GROUPS.map((g, index) => {
+                  const Icon = GROUP_ICONS[index];
                   const items = mine.filter(
                     (r) => g.ids.includes(r.id) && r.title.toLocaleLowerCase("tr").includes(q),
                   );
@@ -243,6 +259,7 @@ export function ReportsPage() {
                       className="border-b border-border"
                     >
                       <summary className="flex cursor-pointer items-center gap-3 px-2 py-3 text-sm font-medium">
+                        {Icon && <Icon className="size-4 shrink-0" />}
                         <span className="flex-1">{g.name}</span>
                         <span className="text-xs text-foreground-muted">{items.length}</span>
                       </summary>
@@ -254,7 +271,7 @@ export function ReportsPage() {
                             aria-current={r.id === report.id}
                             onClick={() => show(r.id)}
                             className={cn(
-                              "border-l-2 border-transparent py-1.5 pr-3 pl-4 text-left text-sm hover:bg-surface-muted",
+                              "border-l-2 border-transparent py-1.5 pr-3 pl-7 text-left text-sm hover:bg-surface-muted",
                               r.id === report.id && "border-primary font-medium text-primary",
                             )}
                           >
@@ -462,7 +479,7 @@ function ReportView({
           <p className="text-sm text-foreground-muted">{report.about}</p>
         </div>
         <Button variant="ghost" disabled={badRange} onClick={() => setSaving(true)}>
-          {t("Kaydet")}
+          <Activity className="size-4" /> {t("Kaydet")}
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -482,11 +499,12 @@ function ReportView({
         </DropdownMenu>
       </header>
 
+      {/* The figures and the chart sit under each other: a long chart never stretches the figures. */}
       {loaded && (
-        <div className="grid gap-6 border-y border-border py-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <dl className="grid grid-cols-2 content-center gap-y-5">
+        <div className="flex flex-col gap-5 border-y border-border py-5">
+          <dl className="flex flex-wrap gap-x-12 gap-y-4">
             {report.figures.map(([label, value]) => (
-              <div key={label}>
+              <div key={label} className="min-w-24">
                 <dt className="text-xs text-foreground-muted">{label}</dt>
                 <dd className="font-heading text-2xl font-semibold tabular-nums">
                   {formatNumber(value(rows))}
@@ -494,7 +512,7 @@ function ReportView({
               </div>
             ))}
           </dl>
-          <figure className="min-w-0 xl:border-l xl:border-border xl:pl-6">
+          <figure className="min-w-0 border-t border-border pt-4">
             <figcaption className="text-sm font-medium">{report.chart.title}</figcaption>
             <div className="-mx-4 sm:-mx-5">
               <BarList
@@ -512,6 +530,7 @@ function ReportView({
                     count: b.count,
                   }))}
                 empty={t("Veri yok")}
+                className="grid gap-x-10 sm:grid-cols-2 xl:grid-cols-3"
               />
             </div>
           </figure>

@@ -25,6 +25,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "./shadcn/chart";
+import { cn } from "./lib";
 
 export interface Series {
   key: string;
@@ -144,14 +145,17 @@ export function TimeChart({
 export function BarList({
   rows,
   empty,
+  className,
 }: {
   rows: { name: string; count: number }[];
   empty: string;
+  /** Lays the bars out differently, for example in columns. */
+  className?: string;
 }) {
   const top = Math.max(0, ...rows.map((r) => r.count));
   if (!top) return <p className="p-4 text-sm text-foreground-muted">{empty}</p>;
   return (
-    <ul className="flex flex-col gap-3.5 p-4 sm:p-5">
+    <ul className={cn("flex flex-col gap-3.5 p-4 sm:p-5", className)}>
       {rows.map((r) => (
         <li key={r.name} className="flex flex-col gap-1.5">
           <span className="flex justify-between gap-3 text-sm">
