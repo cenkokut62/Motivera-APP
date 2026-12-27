@@ -55,6 +55,9 @@ values ('61000000-0000-4000-a000-000000004801', pg_temp.tid(), '60000000-0000-40
     'form', 'cancelled', '{}');
 insert into public.flow_runs (tenant_id, flow_version_id, subject_employee_id, trigger, status, context)
 values (pg_temp.tid(), '60000000-0000-4000-a000-0000000048f2', pg_temp.emp(4), 'hired', 'waiting', '{}');
+insert into public.flow_runs (tenant_id, flow_version_id, subject_employee_id, status, context, parent_run_id)
+values (pg_temp.tid(), '60000000-0000-4000-a000-0000000048f2', pg_temp.emp(5), 'waiting', '{}',
+  '61000000-0000-4000-a000-000000004801');
 -- The trigger is taken from the flow on insert, so the automatic run is marked afterwards.
 update public.flow_runs set trigger = 'hired' where subject_employee_id = pg_temp.emp(4);
 insert into public.flow_approvals (tenant_id, run_id, step_seq, node_id, approver_employee_id, status, created_at, decided_at)
@@ -132,7 +135,7 @@ from public.departments where tenant_id = pg_temp.tid() and name = 'Satış';
 set local role authenticated;
 select pg_temp.as_user('a0');
 select results_eq($$ select employee_no, state from public.request_report(pg_temp.tid(), current_date - 1, current_date + 1)
-  order by 1 $$, $$ values ('S2', 'waiting'), ('S3', 'cancelled') $$, 'requests people opened, not automatic runs');
+  order by 1 $$, $$ values ('S2', 'waiting'), ('S3', 'cancelled') $$, 'requests people opened, not automatic runs or sub-flows');
 select results_eq($$ select state, hours from
   public.approval_time_report(pg_temp.tid(), current_date - 1, current_date + 1) where state <> 'cancelled'
   order by asked_at $$, $$ values ('approved', 3.0), ('waiting', 1.0) $$, 'how long each step took');

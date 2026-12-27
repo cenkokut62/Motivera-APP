@@ -692,6 +692,9 @@ export const REPORTS: ReportDef[] = [
         options: { onboarding: t("İşe giriş"), offboarding: t("İşten ayrılış") },
       }),
       text("title", t("Görev")),
+      pick("who", t("Sorumlu rolü"), {
+        options: { hr: t("İK"), manager: t("Yöneticisi"), person: t("Kişinin kendisi") },
+      }),
       person("owner_name", t("Sorumlu")),
       pick("state", t("Durum"), {
         options: {

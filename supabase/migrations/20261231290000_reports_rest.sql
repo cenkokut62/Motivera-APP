@@ -88,7 +88,7 @@ revoke all on function private.approval_time_report(uuid, date, date), public.ap
 grant execute on function private.approval_time_report(uuid, date, date), public.approval_time_report(uuid, date, date) to authenticated;
 
 create function private.checklist_task_report(p_tenant_id uuid)
-returns table (id uuid, employee_id uuid, employee_no text, full_name text, department text, kind text, title text, owner_name text, state text, due_on date)
+returns table (id uuid, employee_id uuid, employee_no text, full_name text, department text, kind text, title text, who text, owner_name text, state text, due_on date)
 language plpgsql
 stable
 security definer
@@ -101,7 +101,7 @@ begin
     raise exception 'forbidden' using errcode = '42501';
   end if;
   return query
-  select t.id, e.id, e.employee_no, e.first_name || ' ' || e.last_name, d.name, r.kind, t.title, o.first_name || ' ' || o.last_name,
+  select t.id, e.id, e.employee_no, e.first_name || ' ' || e.last_name, d.name, r.kind, t.title, t.who, o.first_name || ' ' || o.last_name,
     case when private.checklist_task_done(t, r.employee_id) then 'done'
       when r.status = 'closed' then 'not_done'
       when t.due_on < (now() at time zone 'Europe/Istanbul')::date then 'overdue'
@@ -118,7 +118,7 @@ begin
 end
 $$;
 create function public.checklist_task_report(p_tenant_id uuid)
-returns table (id uuid, employee_id uuid, employee_no text, full_name text, department text, kind text, title text, owner_name text, state text, due_on date)
+returns table (id uuid, employee_id uuid, employee_no text, full_name text, department text, kind text, title text, who text, owner_name text, state text, due_on date)
 language sql stable security invoker set search_path = ''
 as $$ select * from private.checklist_task_report(p_tenant_id) $$;
 revoke all on function private.checklist_task_report(uuid), public.checklist_task_report(uuid) from public, anon, authenticated;
@@ -184,14 +184,17 @@ begin
     where q.tenant_id = p_tenant_id and q.status in ('open', 'closed') and not (q.repeat = 'hire' and q.status = 'open')
   ),
   -- Departments only as the results screen shows them (closed, five or more, nothing to work out by subtraction).
+  -- Two departments of the same name are one line, as the summary names them.
   dept as (
-    select s.id, j.v ->> 'name' as name, (j.v ->> 'responses')::int as answered,
+    select g.id, g.name, g.answered,
       (select count(*)::int from private.survey_participants x
         join public.employees e on e.id = x.employee_id
         join public.positions p on p.id = e.position_id
         join public.departments d on d.id = p.department_id
-        where x.survey_id = s.id and d.name = j.v ->> 'name') as asked
-    from s cross join lateral jsonb_array_elements(coalesce(s.shown, '[]'::jsonb)) j(v)
+        where x.survey_id = g.id and d.name = g.name) as asked
+    from (select s.id, j.v ->> 'name' as name, sum((j.v ->> 'responses')::int)::int as answered
+      from s cross join lateral jsonb_array_elements(coalesce(s.shown, '[]'::jsonb)) j(v)
+      group by 1, 2) g
   ),
   line as (
     select dept.id, dept.name, dept.asked, dept.answered from dept

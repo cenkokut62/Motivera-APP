@@ -6054,4 +6054,5 @@ export default {
   "İletişim ve evrak": "Communication and documents",
   "Gelişim ve uyum": "Development and compliance",
   "Zimmet ve yönetim": "Assets and administration",
+  "Sorumlu rolü": "Owner role",
 } satisfies Catalog;

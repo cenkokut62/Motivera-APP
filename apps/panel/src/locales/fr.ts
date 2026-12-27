@@ -6136,4 +6136,5 @@ export default {
   "İletişim ve evrak": "Communication et documents",
   "Gelişim ve uyum": "Développement et conformité",
   "Zimmet ve yönetim": "Matériel et administration",
+  "Sorumlu rolü": "Rôle responsable",
 } satisfies Catalog;

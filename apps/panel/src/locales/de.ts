@@ -6179,4 +6179,5 @@ export default {
   "İletişim ve evrak": "Kommunikation und Dokumente",
   "Gelişim ve uyum": "Entwicklung und Compliance",
   "Zimmet ve yönetim": "Inventar und Verwaltung",
+  "Sorumlu rolü": "Rolle der Zuständigen",
 } satisfies Catalog;
