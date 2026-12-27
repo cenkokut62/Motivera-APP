@@ -20,7 +20,7 @@ Kaynak etiketleri: **[resmi]** metin resmi siteden okundu · **[ikincil]** yaln�
 | Özlük dosyası | İşveren her işçi için tutar, gizliliği korur | 4857 md. 75 [resmi] |
 | Avans | Zorunlu ihtiyaçta, hizmetle orantılı avans verme yükümlülüğü | 6098 md. 406 [resmi] |
 | Takas | İşçinin rızası olmadan işveren alacağı ücretle takas edilemez | 6098 md. 407 [resmi] |
-| Prime esas kazanç | Ücret, prim, ikramiye; yemek bedelinin günlük 300 TL'ye kadarı, asgari ücretin %30'una kadar özel sağlık ve BES işveren payı hariç | 5510 md. 80 [resmi] |
+| Prime esas kazanç | Ücret, prim, ikramiye; yemek bedelinin günlük 300 TL'ye kadarı (tutarın yılı kaynakta açık değil; tutar her yıl yeniden değerleme ile artar, güncel yılın tutarı mali müşavirle doğrulanacak), asgari ücretin %30'una kadar özel sağlık ve BES işveren payı hariç | 5510 md. 80 [resmi] |
 | Saklama | İşveren kayıtları **10 yıl** saklar | 5510 md. 86 [resmi] |
 | Beyanname | Muhtasar ve Prim Hizmet Beyannamesi, izleyen ayın 26'sı; 30 günden az çalışanda eksik gün kodu (ör. 01 rapor, 15 devamsızlık, 21 ücretsiz izin, 12 birden fazla) | süre ve kodlar [ikincil] |
 | Ücret istisnası | Asgari ücrete isabet eden kısım gelir vergisinden istisna; dilim hesabında dikkate alınır | 193 md. 23/18 [resmi] |
@@ -40,8 +40,12 @@ Kaynak etiketleri: **[resmi]** metin resmi siteden okundu · **[ikincil]** yaln�
 | SGK 2027 taban / tavan / oranlar | | [yok] |
 | Kıdem tavanı Tem–Ara 2026 | 73.729,87 TL | [ikincil] |
 | Kıdem tavanı 2027, engellilik indirimi 2027, yemek/yol istisnası 2027 | | [yok] |
-| BES otomatik katılım kuralları | | [yok], araştırılacak |
-| Fazla çalışma yönetmeliği (onay, yıllık üst sınır) | | [yok], resmi metin okunacak |
+| BES otomatik katılım: kapsam | 45 yaşını doldurmamış Türk vatandaşı (ve 5901 md. 28 kapsamındaki) 4/a ve 4/c çalışanları; 45 üstü isterse | 4632 ek md. 2 [resmi]; hangi işyerlerinin kapsandığı Cumhurbaşkanı kararında [yok] |
+| BES kesintisi | Prime esas kazancın %3'ü (çalışan daha fazlasını isteyebilir); en geç ücretin ödendiği günü izleyen iş günü şirkete aktarılır; gecikmede çalışanın kaybından işveren sorumlu; her ihlal için idari para cezası (metindeki tutar 100 TL, güncel tutar [yok]) | 4632 ek md. 2 [resmi] |
+| BES cayma ve ara verme | Bildirimden sonra 2 ay içinde cayma (süre üç katına kadar artırılabilir), iade 10 iş günü; cayma yoksa ara verme talep edilebilir | 4632 ek md. 2 [resmi] |
+| Fazla çalışma sınırı ve onay | Yılda kişi başı en çok 270 saat; yarım saatten az süre yarım saat, yarım saati aşan bir saat sayılır; yazılı onay (zorunlu neden hariç), çalışan 30 gün önceden bildirerek geri alabilir; saatler imzalı belgeyle özlük dosyasında | Fazla Çalışma Yönetmeliği md. 5, 9, 10 [resmi, ÇSGB kopyası] |
+| Serbest zaman | İşçi yazılı isterse zamlı ücret yerine: her fazla çalışma saati 1 sa 30 dk, fazla süreli 1 sa 15 dk; 6 ay içinde kullanılır | md. 6 [resmi] |
+| Fazla çalışma yaptırılamayanlar | 18 yaş altı; sağlık raporu olan; gebe, yeni doğum yapmış, emziren; kısmi süreli; yeraltı maden işleri (zorunlu ve olağanüstü hâl hariç); ayrıca gece çalışması ve md. 7'deki işler | md. 7, 8 [resmi] |
 
 ## 2. Diğer platformlar
 
@@ -128,3 +132,5 @@ Saklama süresi dolan çalışanın kartı anonimleştirilirken (`20261227100000
 - https://www.pwc.com.tr/tr/hizmetlerimiz/insan-yonetimi-ve-organizasyon-danismanligi/sosyal-guvenlik-hizmetleri/bultenler/2025/ucret-prim-ikramiye-odemelerinin-bankalar-araciligiyla-odenmesinde-degisiklik.html
 - https://www.harbiyehukuk.com/sgk-eksik-gun-nedenleri/
 - https://parsekpro.com/degerler/kidem-tazminati-tavani-2027
+- [4632 sayılı Kanun](https://www.mevzuat.gov.tr/MevzuatMetin/1.5.4632.pdf)
+- [Fazla Çalışma ve Fazla Sürelerle Çalışma Yönetmeliği (ÇSGB)](https://csgb.gov.tr/Media/gekgpqcm/i%C5%9F-kanununa-ili%C5%9Fkin-fazla-%C3%A7al%C4%B1%C5%9Fma-ve-fazla-s%C3%BCrelerle-%C3%A7al%C4%B1%C5%9Fma-y%C3%B6netmeli%C4%9Fi.pdf)
