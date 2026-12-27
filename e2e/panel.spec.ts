@@ -1,5 +1,5 @@
 import { writeFileSync } from "node:fs";
-import { type Page, expect, test } from "@playwright/test";
+import { type Page, type Route, expect, test } from "@playwright/test";
 import { mockBackend, signIn } from "./mock";
 
 test("sign-in opens the firm's panel", async ({ page }) => {
@@ -290,6 +290,65 @@ test("an empty firm builds its structure; typing saves once and undo takes it ba
   expect(calls).toHaveLength(sent);
   await page.getByRole("button", { name: "Uygula" }).click();
   await expect.poll(() => names(rows)).toEqual(["Muhasebe", "Satış", "Depo"]);
+});
+
+test("a load that started before the last save does not clear undo", async ({ page }) => {
+  await mockBackend(page, {
+    rpc: { my_permissions: ["panel.access", "org.view", "org.edit", "employees.view"] },
+    tables: { organizations: [{ id: "o1", name: "Örnek Tekstil A.Ş." }] },
+  });
+  const { rows, calls } = await structure(page);
+  rows.organizations!.push({ id: "o1", name: "Örnek Tekstil A.Ş.", head_approval: true });
+  rows.departments!.push({ id: "d1", organization_id: "o1", name: "Muhasebe" });
+
+  // Holds matching requests once armed; `release` lets them answer with what they read then.
+  const hold = async (url: RegExp, answer: (route: Route) => () => Promise<void>) => {
+    const gate = { armed: false, held: [] as (() => Promise<void>)[] };
+    await page.route(url, async (route) => {
+      if (!gate.armed || route.request().method() === "OPTIONS") return route.fallback();
+      gate.held.push(answer(route));
+    });
+    return {
+      gate,
+      release: async () => {
+        gate.armed = false;
+        for (const send of gate.held.splice(0)) await send();
+      },
+    };
+  };
+  const load = await hold(/supabase\.test\/rest\/v1\/departments/, (route) => {
+    const json = structuredClone(rows.departments);
+    return () => route.fulfill({ json, headers: { "access-control-allow-origin": "*" } });
+  });
+  const access = await hold(
+    /supabase\.test\/rest\/v1\/rpc\/panel_access/,
+    (route) => () => route.fallback(),
+  );
+
+  await signIn(page);
+  await page.goto("/ornek-tekstil/organizasyon");
+  await page.getByRole("button", { name: "Liste", exact: true }).click();
+  const add = page.getByLabel("Departman ekle, Enter");
+
+  // The reload after the first save is under way when the second save finishes.
+  load.gate.armed = true;
+  await add.fill("Satış");
+  await add.press("Enter");
+  await expect.poll(() => load.gate.held.length).toBe(1);
+  access.gate.armed = true;
+  await add.fill("Depo");
+  await add.press("Enter");
+  await expect.poll(() => access.gate.held.length).toBe(1);
+  expect(calls).toHaveLength(2);
+  const answered = page.waitForResponse(/rest\/v1\/departments/);
+  await load.release();
+  await answered;
+
+  await expect(page.getByLabel("Birim adı")).toHaveCount(3);
+  await expect(page.getByRole("button", { name: "Geri al" })).toBeEnabled();
+  await access.release();
+  await page.getByRole("button", { name: "Geri al" }).click();
+  await expect.poll(() => names(rows)).toEqual(["Muhasebe", "Satış"]);
 });
 
 test("a refused change is taken back and someone without the right cannot edit", async ({
