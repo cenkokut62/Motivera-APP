@@ -423,14 +423,14 @@ Onaylanan maaş avansı `advances` tablosuna düşer; çalışan yalnızca kendi
 
 ### Süreçler: görevlerim (2026-12-22)
 
-- `rpc('my_checklist_tasks', {p_tenant_id})`: bana atanan açık görevler (ve İK yetkisi varsa ortak İK görevleri): `id, title, due_on, kind ('onboarding'|'offboarding'), person_name, overdue, shared, comments, run_id` (`comments`: yorum sayısı). Yönetici maddesi yöneticisi olmayan kişide İK'ya düşer.
+- `rpc('my_checklist_tasks', {p_tenant_id})`: bana düşen açık görevler: `id, title, due_on, kind ('onboarding'|'offboarding'), person_name, overdue, shared, comments, run_id, owner_name, employee_id` (`comments`: yorum sayısı; `employee_id`: süreci yürüyen kişi). **2026-12-27:** görev sahibi organizasyondan gelir. `shared: true` artık "İK ortak görevi" demek değildir: `owner_name` doluysa o birimin ya da pozisyonun ortak görevidir ("{owner_name} ortak görevi", biri tamamlar), boşsa süreç yetkililerinindir ("Süreç yetkilileri ortak görevi"). Birim görevi alt birimlerdeki kişilere de görünür; birimden ayrılan artık görmez.
 - `rpc('complete_checklist_task', {p_task_id, p_done})`: görevi işaretler ya da geri alır (`42501`: görev sizin değil; `22023`: kendiliğinden izlenen madde ya da kapalı liste).
-- Görev yorumları: `rpc('checklist_comments_of', {p_task_id})` → `id, author_name (null olabilir), body, created_at, mine, removable`, eskiden yeniye; çağrı o görevin yorum bildirimini okundu yapar. `rpc('add_checklist_comment', {p_task_id, p_body})` (1–1000 karakter), `rpc('remove_checklist_comment', {p_comment_id})` (`removable` ise). Hatalar: `42501` görev artık sizin değil, `22023` boş/uzun yorum ya da kapalı liste. Yazma alanında "İK ve görevin sorumlusu görür" notunu gösterin.
+- Görev yorumları: `rpc('checklist_comments_of', {p_task_id})` → `id, author_name (null olabilir), body, created_at, mine, removable`, eskiden yeniye; çağrı o görevin yorum bildirimini okundu yapar. `rpc('add_checklist_comment', {p_task_id, p_body})` (1–1000 karakter), `rpc('remove_checklist_comment', {p_comment_id})` (`removable` ise). Hatalar: `42501` görev artık sizin değil, `22023` boş/uzun yorum ya da kapalı liste. Yazma alanında "Süreç yetkilileri ve görevin sorumluları görür" notunu gösterin.
 - Yorum bildirimi: `kind: 'checklist_comment'`, `data: {title: 'Yeni yorum', run_id, task_id}`; push başlığı "Bir süreç görevine yorum yazıldı", push `data` alanında görev kimliği `taskId` adıyla gelir. `task_id` Görevlerim listesindeyse o görevin yorumlarını açın, değilse Görevlerim ekranını.
 - Bildirim `kind: 'checklist_task'`, `data: {title: 'N görev', run_id}`; push başlığı "Size yeni görev atandı", gövde "N görev". Dokunulunca Görevlerim ekranını açın. Liste kapanınca bildirim okundu olur.
 - Geciken görev: `kind: 'checklist_overdue'`, `data: {title: 'N görev'}` (kişinin bütün geciken görevleri; `run_id` yok); push başlığı "Geciken görevleriniz var". Görevlerim ekranını açın.
-- İK başlamış listeye görev ekleyebilir, görevi devredebilir ya da silebilir: açık görev listeden kaybolabilir (`complete_checklist_task` o zaman `42501` döner, listeyi yenileyin). Yeni sorumluya `checklist_task` bildirimi `title: '1 görev'` ile gider.
-- Liste, personel kartı eklenince ya da ayrılış girilince kendiliğinden de başlayabilir (firma ayarı); bildirim aynıdır. Biri ayrılınca bitmemiş görevleri İK'ya geçer: İK'ya giden `checklist_task` bildiriminde `run_id` olmayabilir, Görevlerim ekranını açın.
+- Süreç yetkilisi başlamış listeye görev ekleyebilir, görevi devredebilir ya da silebilir: açık görev listeden kaybolabilir (`complete_checklist_task` o zaman `42501` döner, listeyi yenileyin). Yeni sorumluya `checklist_task` bildirimi `title: '1 görev'` ile gider.
+- Liste, personel kartı eklenince ya da ayrılış girilince kendiliğinden de başlayabilir (firma ayarı); bildirim aynıdır. Biri ayrılınca bitmemiş görevleri süreç yetkililerine geçer: onlara giden `checklist_task` bildiriminde `run_id` olmayabilir, Görevlerim ekranını açın.
 - Listeleri hazırlama, başlatma, düzenleme ve izleme yalnızca web panelindedir.
 
 ## Evrak (2026-12-22)
@@ -628,6 +628,7 @@ Arayüz beş dildedir: `tr`, `en`, `de`, `fr`, `es`. Tercih kişiye aittir (firm
 
 ## Değişiklik günlüğü
 
+- **2026-12-27** — Süreçler: görev sahibi organizasyondan gelir (birim, pozisyon, birim yöneticisi, kişi). `my_checklist_tasks` dönüşüne sona `owner_name` ve `employee_id` eklendi; `shared` anlamı genişledi: etiketi `owner_name` üzerinden yazın ("İK" sabit metnini kaldırın). Geriye uyumlu: eski uygulama çalışır, yalnızca ortak görevi "İK" diye yanlış adlandırır.
 - **2026-12-27** — İzin takvimi: `absences` tablosuna `at_time`, `minutes`, `days`; `leave_calendar` satırlarının sonuna `department_id` ve `department`. Yalnızca ek alan, geriye uyumlu; mobilde zorunlu iş yok.
 - **2026-12-27** — Evrak: `rpc('my_documents')` cevabına `note` eklendi (sürüm notu); `document_reminder` artık yönetici elle de gönderebilir, veri şekli aynı. Panel tarafında `document_report` bölüm döndürür, `remind_document` ve `document_stats` yalnızca web. Geriye uyumlu.
 

@@ -693,9 +693,17 @@ export const REPORTS: ReportDef[] = [
       }),
       text("title", t("Görev")),
       pick("who", t("Sorumlu rolü"), {
-        options: { hr: t("İK"), manager: t("Yöneticisi"), person: t("Kişinin kendisi") },
+        options: {
+          hr: t("Süreç yetkilileri"),
+          manager: t("Yöneticisi"),
+          person: t("Kişinin kendisi"),
+          head: t("Birim yöneticisi"),
+          unit: t("Birim"),
+          position: t("Pozisyon"),
+          employee: t("Kişi"),
+        },
       }),
-      person("owner_name", t("Sorumlu")),
+      text("owner_name", t("Sorumlu")),
       pick("state", t("Durum"), {
         options: {
           open: t("Açık"),

@@ -282,6 +282,7 @@ Not (2026-12-25, depo okunarak): aşağıdakilerin ve mobil ekibe bırakılan ek
 - Evrak okundu/onay kayıtlarının saklama süresi (kişisel veri) KVKK avukatına sorulacak.
 - Masraf satırları, tür limiti, döviz ve bölüm bütçesi yapıldı. Bütçe kullanım raporu, veri kopyasında bütçeler ve satırda KDV tutarı eklendi (2026-12-25, tarayıcıda denenmedi). Kalanlar: ödeme görevi (firma akışa ekler), muhasebe ya da bordro dışa aktarma, harcama kart/avans mahsubu.
 - Süreçler (işe giriş/çıkış listeleri) ilk parça yapıldı. Kalanlar: firma verisi kopyasında görev yorumları, dış sistem adımları (hesap kapatma, bordro bildirimi).
+- Süreç görev sahipleri organizasyondan (2026-12-27): canlı oturumda denenmedi; mobil "İK ortak görevi" etiketini `owner_name` ile değiştirmeli.
 - Firma profili kalanları: marka rengi (kullanılacağı yer belli olunca), logo onay e-postalarına eklenir (2026-12-25, gerçek gelen kutusunda denenmedi); teklif, destek ve rapor e-postalarında yok, mobil ana sayfada gösterimi (uygulama `my_tenant_logos` çağırıyor, cihazda denenmedi), kaydedilmemiş değişiklik varken panel içinde sayfa değiştirme uyarısı (şu an yalnızca sekme kapatılırken uyarır). Müşteri aydınlatma metninin firma profili alanlarını (telefon, KEP, adres) kapsayıp kapsamadığı bir sonraki metin sürümünde denetlenir.
 - Ürün turu: `data-tour` bağlantı noktaları (`arama`) korunmalı.
 

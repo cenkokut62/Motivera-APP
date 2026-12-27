@@ -196,6 +196,7 @@ const DONE = [
     "seat-note",
     "custom-fields",
     "probation-dialog",
+    "checklists-template",
     "checklists-parts",
     "absence-block",
     "absence-dialog",
