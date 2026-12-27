@@ -227,6 +227,7 @@ const DONE = [
     "support-session",
     "system-news",
     "trial-notice",
+    ...["chart", "page", "panel", "setup", "ui", "views"].map((f) => `org/${f}`),
   ].map((f) => `src/pages/${f}.tsx`),
   ...[
     "employee-sections",
@@ -236,6 +237,9 @@ const DONE = [
     "documents",
     "discipline",
     "account-notice",
+    "org/model",
+    "org/data",
+    "org/export",
   ].map((f) => `src/pages/${f}.ts`),
 ];
 /** Names, addresses and sample initials: the same in every language. */

@@ -174,12 +174,13 @@ function Card({ u }: { u: Unit }) {
     location !== "" && head?.location !== location && !roles.some((r) => r.location === location);
   const hasProjects = s.units.some((x) => x.org === company.id && x.kind === "project");
   const add = (kind: Kind) => {
-    const name = freeName(s, company.id, u.id, t("Yeni {kind}", { kind: KIND[kind].label }));
+    const name = freeName(s, company.id, u.id, KIND[kind].blank);
     const u2 = unit(newId(), company.id, kind, name, u.id, null, {
       title: titleFor(s, kind, name),
     });
-    set({ ...s, units: [...s.units, u2] });
-    select(u2.id);
+    const next = { ...s, units: [...s.units, u2] };
+    set(next);
+    select(u2.id, next);
   };
   return (
     <div
@@ -441,7 +442,8 @@ function Branch({ kids }: { kids: Unit[] }) {
   const [width, setWidth] = useState(0);
   useEffect(() => {
     const el = box.current!;
-    const seen = new ResizeObserver(() => setWidth(el.clientWidth));
+    // A frame later, or the browser reports a resize loop while the rows reflow.
+    const seen = new ResizeObserver(() => requestAnimationFrame(() => setWidth(el.clientWidth)));
     seen.observe(el);
     return () => seen.disconnect();
   }, []);
@@ -611,16 +613,19 @@ type Pending = { after: string; parent: string | null; kind: Kind };
 function LineInput({
   id,
   value,
+  reset,
   onCommit,
   onKeys,
 }: {
   id: string;
   value: string;
+  /** Changing it empties the line for the next name. */
+  reset?: string;
   onCommit: (name: string) => void;
   onKeys: (e: KeyboardEvent<HTMLInputElement>, name: string) => void;
 }) {
   const [name, setName] = useState(value);
-  useEffect(() => setName(value), [value]);
+  useEffect(() => setName(value), [value, reset]);
   return (
     <input
       id={id}
@@ -628,7 +633,8 @@ function LineInput({
       aria-label={t("Birim adı")}
       value={name}
       onChange={(e) => setName(e.target.value)}
-      onBlur={() => onCommit(name.trim())}
+      // The DOM value, so a line emptied by Escape is not saved on its way out.
+      onBlur={(e) => onCommit(e.currentTarget.value.trim())}
       onKeyDown={(e) => onKeys(e, name.trim())}
       className="h-9 min-w-0 flex-1 rounded-control bg-transparent px-2 text-sm focus:bg-surface-muted focus:outline-2 focus:outline-ring"
     />
@@ -658,11 +664,9 @@ export function ListView() {
   walk(null, 0);
   const depthOf = (id: string | null) => (id ? above(s, id).length + 1 : 0);
   /** The sibling a Tab would move this row under. */
-  const before = (parent: string | null, id?: string) => {
+  const before = (parent: string | null, id: string) => {
     const siblings = s.units.filter((x) => x.org === company.id && x.parent === parent);
-    return id
-      ? siblings[siblings.findIndex((x) => x.id === id) - 1]
-      : siblings[siblings.length - 1];
+    return siblings[siblings.findIndex((x) => x.id === id) - 1];
   };
   const add = (p: Pending, name: string) => {
     const [next, id] = addUnit(s, company.id, p.kind, name, p.parent);
@@ -678,6 +682,7 @@ export function ListView() {
       <LineInput
         id="line-new"
         value=""
+        reset={pending.after}
         onCommit={(name) => (name && add(pending, name), setPending(null))}
         onKeys={(e, name) => {
           if (e.key === "Escape") {
@@ -693,7 +698,8 @@ export function ListView() {
           }
           if (e.key !== "Tab") return;
           const up = byId(s, pending.parent);
-          const prev = before(pending.parent);
+          const row = byId(s, pending.after);
+          const prev = row && [row, ...above(s, row.id)].find((x) => x.parent === pending.parent);
           if (e.shiftKey ? !up : !prev) return;
           e.preventDefault();
           setPending({ ...pending, parent: e.shiftKey ? up!.parent : prev!.id });

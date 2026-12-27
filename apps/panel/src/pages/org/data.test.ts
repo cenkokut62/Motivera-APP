@@ -60,6 +60,15 @@ describe("organization changes", () => {
     expect(back.del_units).toEqual([team]);
   });
 
+  it("saves ladder titles without units, and ignores their order", () => {
+    const empty = { ...base, units: [], roles: [], seats: [], people: [] };
+    expect(diff(empty, { ...empty, ladder: { team: "Lider" } }).changes.orgs).toEqual([
+      { id: "o", ladder: { team: "Lider" } },
+    ]);
+    const a = { ...base, ladder: { team: "A", region: "B" } };
+    expect(diff(a, { ...base, ladder: { region: "B", team: "A" } }).changes).toEqual({});
+  });
+
   it("follows the chart for the manager", () => {
     expect(managerOf(base, base.people[1]!)?.id).toBe("a");
   });

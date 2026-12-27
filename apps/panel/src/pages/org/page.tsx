@@ -245,11 +245,18 @@ function useOrgState(panel: PanelState, data: OrgData, orgId: string) {
       if (error) {
         stale.current = true;
         toast.error(
-          error.code === "23505"
-            ? t("Aynı üst birimde bu adda bir kayıt var.")
-            : error.code === "23503"
-              ? t("Silinemedi: bu kayıt başka yerlerde kullanılıyor (ör. işten ayrılan personel).")
-              : t("Kaydedilemedi. Yetkiniz olmayabilir ya da kayıt değişmiş olabilir."),
+          // Raised by our own triggers with a sentence for the user.
+          error.code === "P0001"
+            ? error.message
+            : error.code === "23514"
+              ? t("Adlar en çok 100 karakter olabilir; kadro 1 ile 10000 arasında tam sayı olmalı.")
+              : error.code === "23505"
+                ? t("Aynı üst birimde bu adda bir kayıt var.")
+                : error.code === "23503"
+                  ? t(
+                      "Silinemedi: bu kayıt başka yerlerde kullanılıyor (ör. işten ayrılan personel).",
+                    )
+                  : t("Kaydedilemedi. Yetkiniz olmayabilir ya da kayıt değişmiş olabilir."),
         );
       }
       panel.refresh();
@@ -376,21 +383,25 @@ function Screen({
   const [listsOpen, setListsOpen] = useState(false);
   const [switching, setSwitching] = useState(false);
 
-  const select = (id: string | null) => {
+  /** `at` is the tree that holds `id`: a unit just added is not in `s` yet. */
+  const select = (id: string | null, at = s) => {
     setSelected(id);
     setPerson(null);
     setTrying(null);
     if (!id) return;
     setTab("build");
-    const up = above(s, id).map((u) => u.id);
-    const target = byId(s, id);
-    const project = above(s, id).find((u) => u.kind === "project");
+    const up = above(at, id).map((u) => u.id);
+    const target = byId(at, id);
+    const project = above(at, id).find((u) => u.kind === "project");
     setFolds((f) => ({
       ...unfold(f, project?.id),
       ...Object.fromEntries(up.filter((x) => x !== project?.id).map((x) => [x, false])),
     }));
     if (project) setScope(project.id);
-    else if (scope && (!target || !shown(target))) setScope("");
+    else if (scope) {
+      const inside = [scope, ...below(at, scope), ...above(at, scope).map((u) => u.id)];
+      if (!target || !(inside.includes(target.id) || supports(target, scope))) setScope("");
+    }
     setTimeout(() => {
       const narrow = window.innerWidth < 1024;
       const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -579,20 +590,14 @@ function Screen({
                           newId(),
                           orgId,
                           "project",
-                          freeName(
-                            s,
-                            orgId,
-                            anchorOf(s, orgId),
-                            t("Yeni {kind}", { kind: KIND.project.label }),
-                          ),
+                          freeName(s, orgId, anchorOf(s, orgId), KIND.project.blank),
                           anchorOf(s, orgId),
                           null,
                           { title: titleFor(s, "project", "") },
                         );
-                        set({ ...s, units: [...s.units, u] });
-                        setSelected(u.id);
-                        setPerson(null);
-                        setTab("build");
+                        const next = { ...s, units: [...s.units, u] };
+                        set(next);
+                        select(u.id, next);
                       }}
                     >
                       <Briefcase />

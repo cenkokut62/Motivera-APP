@@ -22,7 +22,7 @@ import { use, AddLine, Text, chip } from "./ui";
 /* ---------------------------------------------------------------- staffing and locations */
 
 export function Staffing() {
-  const { s, set, company, select, canEdit } = use();
+  const { s, set, company, select, canEdit, seesStaff } = use();
   const [scope, setScope] = useState("");
   const projects = s.units.filter((u) => u.org === company.id && u.kind === "project");
   const within = scope ? [scope, ...below(s, scope)] : null;
@@ -42,6 +42,12 @@ export function Staffing() {
     if (boss) teams.set(boss.id, (teams.get(boss.id) ?? 0) + 1);
   }
   const helpers = scope ? s.units.filter((u) => supports(u, scope)) : [];
+  if (!seesStaff)
+    return (
+      <p className="text-sm text-foreground-muted">
+        {t("Kadroyu görmek için personel görüntüleme yetkisi gerekir.")}
+      </p>
+    );
   return (
     <div>
       {projects.length > 0 && (
@@ -151,7 +157,7 @@ export function Staffing() {
 }
 
 export function Locations() {
-  const { s, set, company } = use();
+  const { s, set, company, seesStaff } = use();
   const [editing, setEditing] = useState<string | null>(null);
   return (
     <div>
@@ -171,9 +177,11 @@ export function Locations() {
                 <IconTile icon={MapPin} size="md" />
                 <span className="min-w-40 flex-1">
                   <span className="block font-semibold">{l.name}</span>
-                  <span className="block text-sm text-foreground-muted">
-                    {t("{n} kişi", { n: people.length })}
-                  </span>
+                  {seesStaff && (
+                    <span className="block text-sm text-foreground-muted">
+                      {t("{n} kişi", { n: people.length })}
+                    </span>
+                  )}
                 </span>
                 <AvatarStack people={people} max={6} size={26} />
                 <Button

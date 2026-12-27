@@ -6294,4 +6294,16 @@ export default {
   Uygula: "Apply",
   "Bu adda birden fazla birim var: bunu organizasyon ekranından ekleyin":
     "More than one unit has this name: add it from the organization screen",
+  "Görevleri kaldırılır. Bu birimi hedefleyen duyuru ve evraklardan da çıkar.":
+    "Its job titles are removed. It also leaves the announcements and documents that target this unit.",
+  "Geri al birimi ve kişileri geri getirir; duyuru ve evrak hedefleri geri gelmez.":
+    "Undo brings back the unit and the people; announcement and document targets do not come back.",
+  "Projenin ekipleri ve görevleri kaldırılır; duyuru ve evrak hedeflerinden de çıkar.":
+    "The project's teams and job titles are removed; it also leaves announcement and document targets.",
+  "Geri al birimleri ve kişileri geri getirir; duyuru ve evrak hedefleri geri gelmez.":
+    "Undo brings back the units and the people; announcement and document targets do not come back.",
+  "Adlar en çok 100 karakter olabilir; kadro 1 ile 10000 arasında tam sayı olmalı.":
+    "Names can have at most 100 characters; headcount must be a whole number from 1 to 10,000.",
+  "Kadroyu görmek için personel görüntüleme yetkisi gerekir.":
+    "You need permission to view personnel to see headcount.",
 } satisfies Catalog;

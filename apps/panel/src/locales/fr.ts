@@ -6378,4 +6378,16 @@ export default {
   Uygula: "Appliquer",
   "Bu adda birden fazla birim var: bunu organizasyon ekranından ekleyin":
     "Plusieurs unités portent ce nom : ajoutez-le depuis l'écran d'organisation",
+  "Görevleri kaldırılır. Bu birimi hedefleyen duyuru ve evraklardan da çıkar.":
+    "Ses postes sont supprimés. L'unité est aussi retirée des annonces et documents qui la ciblent.",
+  "Geri al birimi ve kişileri geri getirir; duyuru ve evrak hedefleri geri gelmez.":
+    "Annuler rétablit l'unité et les personnes ; le ciblage des annonces et documents ne revient pas.",
+  "Projenin ekipleri ve görevleri kaldırılır; duyuru ve evrak hedeflerinden de çıkar.":
+    "Les équipes et postes du projet sont supprimés ; il est aussi retiré du ciblage des annonces et documents.",
+  "Geri al birimleri ve kişileri geri getirir; duyuru ve evrak hedefleri geri gelmez.":
+    "Annuler rétablit les unités et les personnes ; le ciblage des annonces et documents ne revient pas.",
+  "Adlar en çok 100 karakter olabilir; kadro 1 ile 10000 arasında tam sayı olmalı.":
+    "Les noms comptent au plus 100 caractères ; l'effectif doit être un entier de 1 à 10 000.",
+  "Kadroyu görmek için personel görüntüleme yetkisi gerekir.":
+    "Voir l'effectif nécessite l'autorisation de consulter le personnel.",
 } satisfies Catalog;

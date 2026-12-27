@@ -162,12 +162,13 @@ function RoleRow({ r }: { r: Role }) {
   );
 }
 
+/** Saved as position names, so they stay Turkish. */
 const SUGGEST: Record<Kind, (name: string) => string[]> = {
   executive: () => [],
-  department: (n) => [t("{name} Uzmanı", { name: n }), t("{name} Sorumlusu", { name: n })],
-  project: () => [t("Proje Uzmanı"), t("Operasyon Sorumlusu")],
-  region: () => [t("Satış Destek Uzmanı")],
-  team: () => [t("Saha Satış Temsilcisi"), t("Uzman")],
+  department: (n) => [`${n} Uzmanı`, `${n} Sorumlusu`], // i18n-stored
+  project: () => ["Proje Uzmanı", "Operasyon Sorumlusu"], // i18n-stored
+  region: () => ["Satış Destek Uzmanı"], // i18n-stored
+  team: () => ["Saha Satış Temsilcisi", "Uzman"], // i18n-stored
 };
 
 /** Who is above whom, top to bottom; the open unit or person is the last, larger step. */
@@ -181,7 +182,7 @@ export function Hierarchy({
   include?: boolean;
   children: ReactNode;
 }) {
-  const { s, select, company } = use();
+  const { s, select, company, seesStaff } = use();
   const at = byId(s, unitId);
   const steps = at ? [...above(s, at.id)].reverse() : [];
   if (at && include) steps.push(at);
@@ -208,7 +209,7 @@ export function Hierarchy({
               onClick={() => select(x.id)}
               className="flex w-full items-center gap-3 rounded-md px-1 text-left hover:bg-surface-muted"
             >
-              {boss ? (
+              {!seesStaff ? null : boss ? (
                 <Face p={boss} size={32} />
               ) : (
                 <span className="size-8 shrink-0 rounded-full border border-dashed border-border-strong" />
@@ -217,7 +218,12 @@ export function Hierarchy({
                 <span className="block truncate text-sm font-medium">
                   {x.kind === "executive" ? x.title : x.name}
                 </span>
-                <span className="block truncate text-xs text-foreground-muted">
+                <span
+                  className={cn(
+                    "block truncate text-xs text-foreground-muted",
+                    !seesStaff && "hidden",
+                  )}
+                >
                   {boss
                     ? x.kind === "executive"
                       ? boss.name
@@ -269,7 +275,7 @@ export function Panel({ u }: { u: Unit }) {
             key={u.id}
             label={t("Adı")}
             value={u.name}
-            focus={u.name === t("Yeni {kind}", { kind: KIND[u.kind].label })}
+            focus={u.name.startsWith(KIND[u.kind].blank)}
             className="font-heading text-lg font-semibold"
             onSave={(name) => name && set(rename(s, u.id, name))}
           />
@@ -514,10 +520,10 @@ export function Panel({ u }: { u: Unit }) {
             variant="secondary"
             size="sm"
             onClick={() => {
-              const copy = freeName(s, company.id, u.parent, t("{name} kopyası", { name: u.name }));
+              const copy = freeName(s, company.id, u.parent, `${u.name} kopyası` /* i18n-stored */);
               const next = copyUnit(s, u.id, u.parent, copy);
               set(next, t("Yapı kopyalandı; kadrolar boş, adını değiştirin"));
-              select(next.units[s.units.length]!.id);
+              select(next.units[s.units.length]!.id, next);
             }}
           >
             <Copy />
@@ -611,7 +617,8 @@ export function Panel({ u }: { u: Unit }) {
         title={t("{name} silinsin mi?", { name: u.name })}
         points={[
           t("İçindeki kişiler ve alt birimler bir üst birime geçer."),
-          t("Görevleri kaldırılır. Geri al ile dönebilirsiniz."),
+          t("Görevleri kaldırılır. Bu birimi hedefleyen duyuru ve evraklardan da çıkar."),
+          t("Geri al birimi ve kişileri geri getirir; duyuru ve evrak hedefleri geri gelmez."),
         ]}
         confirmLabel={t("Sil")}
         onConfirm={() => (
@@ -628,7 +635,8 @@ export function Panel({ u }: { u: Unit }) {
             n: headcount(s, u.id),
             name: byId(s, u.parent)?.name ?? company.name,
           }),
-          t("Projenin ekipleri ve görevleri kaldırılır. Geri al ile dönebilirsiniz."),
+          t("Projenin ekipleri ve görevleri kaldırılır; duyuru ve evrak hedeflerinden de çıkar."),
+          t("Geri al birimleri ve kişileri geri getirir; duyuru ve evrak hedefleri geri gelmez."),
         ]}
         confirmLabel={t("Kapat")}
         onConfirm={() => {

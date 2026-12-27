@@ -34,7 +34,7 @@ interface Ctxt {
   set: (next: State, message?: string) => void;
   company: Company;
   selected: string | null;
-  select: (id: string | null) => void;
+  select: (id: string | null, at?: State) => void;
   showPerson: (id: string) => void;
   move: (id: string, parent: string | null) => void;
   place: (person: string, at: string, role: string | null, base?: State) => void;

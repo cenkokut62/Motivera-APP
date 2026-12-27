@@ -6325,4 +6325,16 @@ export default {
   Uygula: "Aplicar",
   "Bu adda birden fazla birim var: bunu organizasyon ekranından ekleyin":
     "Varias unidades tienen este nombre: añádalo desde la pantalla de organización",
+  "Görevleri kaldırılır. Bu birimi hedefleyen duyuru ve evraklardan da çıkar.":
+    "Se eliminan sus puestos. La unidad también se quita de los anuncios y documentos dirigidos a ella.",
+  "Geri al birimi ve kişileri geri getirir; duyuru ve evrak hedefleri geri gelmez.":
+    "Deshacer recupera la unidad y las personas; los destinatarios de anuncios y documentos no vuelven.",
+  "Projenin ekipleri ve görevleri kaldırılır; duyuru ve evrak hedeflerinden de çıkar.":
+    "Se eliminan los equipos y puestos del proyecto; también se quita de los destinatarios de anuncios y documentos.",
+  "Geri al birimleri ve kişileri geri getirir; duyuru ve evrak hedefleri geri gelmez.":
+    "Deshacer recupera las unidades y las personas; los destinatarios de anuncios y documentos no vuelven.",
+  "Adlar en çok 100 karakter olabilir; kadro 1 ile 10000 arasında tam sayı olmalı.":
+    "Los nombres admiten 100 caracteres como máximo; la plantilla debe ser un entero de 1 a 10 000.",
+  "Kadroyu görmek için personel görüntüleme yetkisi gerekir.":
+    "Para ver la plantilla necesita permiso para ver el personal.",
 } satisfies Catalog;

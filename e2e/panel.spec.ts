@@ -253,6 +253,22 @@ test("an empty firm builds its structure; typing saves once and undo takes it ba
   await add.press("Enter");
   await expect.poll(() => names(rows)).toEqual(["Muhasebe", "Satış"]);
 
+  // A new row indented with Tab goes under the row above it, not under the last one.
+  await page.getByLabel("Birim adı").first().press("Enter");
+  const fresh = page.locator("#line-new");
+  await fresh.press("Tab");
+  await fresh.fill("Bordro");
+  await fresh.press("Enter");
+  await expect.poll(() => names(rows)).toEqual(["Muhasebe", "Satış", "Bordro"]);
+  const id = (name: string) => rows.departments!.find((d) => d.name === name)!.id;
+  expect(rows.departments!.find((d) => d.name === "Bordro")!.parent_department_id).toBe(
+    id("Muhasebe"),
+  );
+  await expect(fresh).toHaveValue("");
+  await page.locator("#line-new").press("Escape");
+  await page.getByRole("button", { name: "Geri al" }).click();
+  await expect.poll(() => names(rows)).toEqual(["Muhasebe", "Satış"]);
+
   const before = calls.length;
   const line = page.getByLabel("Birim adı").first();
   await line.press("End");
@@ -301,12 +317,67 @@ test("a refused change is taken back and someone without the right cannot edit",
   await expect(page.getByLabel("Birim adı")).toHaveCount(0);
   expect(calls).toHaveLength(1);
   refuse = false;
+  await add.fill("Muhasebe");
+  await add.press("Enter");
+  await expect(page.getByLabel("Birim adı")).toHaveCount(1);
 
   await mockBackend(page, { rpc: { my_permissions: ["panel.access", "org.view"] } });
+  const seen = await structure(page);
+  seen.rows.organizations!.push({ id: "o1", name: "Örnek Tekstil A.Ş." });
+  seen.rows.departments!.push({ id: "d1", name: "Muhasebe", organization_id: "o1" });
   await page.reload();
   await expect(page.getByRole("heading", { name: "Organizasyon yapısı" })).toBeVisible();
+  // Without the right to see staff, an open unit claims nothing about who is in it.
+  await page.getByRole("button", { name: "Muhasebe", exact: true }).click();
+  await expect(page.getByRole("list", { name: "Hiyerarşi" })).toBeVisible();
+  await expect(page.getByText("yönetici yok")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Taslakta dene" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Geri al" })).toHaveCount(0);
+});
+
+test("a unit and a person can be dragged on the chart", async ({ page }) => {
+  await mockBackend(page, {
+    rpc: {
+      my_permissions: ["panel.access", "org.view", "org.edit", "employees.view", "employees.edit"],
+    },
+    tables: {
+      employees: [
+        { id: "e9", first_name: "Deniz", last_name: "Aksoy", position_id: "p1", status: "active" },
+      ],
+    },
+  });
+  const { rows, calls } = await structure(page);
+  rows.organizations!.push({ id: "o1", name: "Örnek Tekstil A.Ş." });
+  for (const [id, name] of [
+    ["d1", "Muhasebe"],
+    ["d2", "Satış"],
+  ])
+    rows.departments!.push({
+      id,
+      name,
+      organization_id: "o1",
+      kind: "department",
+      parent_department_id: null,
+    });
+  rows.positions!.push({ id: "p1", name: "Uzman", department_id: "d1" });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/organizasyon");
+
+  await page
+    .locator("#unit-d1")
+    .getByRole("button", { name: "Deniz Aksoy kartını aç" })
+    .dragTo(page.locator("#unit-d2"));
+  // Moving somebody out of a unit asks first.
+  await page.getByRole("alertdialog").getByRole("button").last().click();
+  await expect.poll(() => calls.flatMap((c) => c.people ?? [])).toHaveLength(1);
+
+  await page
+    .locator("#unit-d2")
+    .getByTitle("Sürükleyip başka kartın üstüne bırakın")
+    .dragTo(page.locator("#unit-d1"));
+  await expect
+    .poll(() => rows.departments!.find((d) => d.id === "d2")!.parent_department_id)
+    .toBe("d1");
 });
 
 const ME = "00000000-0000-4000-a000-000000000001";

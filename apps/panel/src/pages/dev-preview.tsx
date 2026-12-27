@@ -465,7 +465,16 @@ export function PreviewRoles() {
 }
 
 const o = "o-1";
-const UNDER: Record<string, string> = { "d-sat": "d-yon", "d-ik": "d-yon" };
+const UNDER: Record<string, string> = {
+  "d-sat": "d-yon",
+  "d-ik": "d-yon",
+  "pr-0": "d-sat",
+  "pr-1": "d-sat",
+  "rg-0": "pr-0",
+  "rg-1": "pr-0",
+  "tm-0": "rg-0",
+  "tm-1": "rg-1",
+};
 const org: OrgData = {
   organizations: [
     { id: o, name: "Kaya Tekstil A.Ş." },
@@ -481,6 +490,16 @@ const org: OrgData = {
     { id: "d-ik", name: "İnsan Kaynakları", organization_id: o },
     { id: "d-ure", name: "Üretim", organization_id: o },
     { id: "d-dep", name: "Depo", organization_id: "o-2" },
+    ...["GarantiBBVA", "Turkcell"].map((name, i) => ({
+      id: `pr-${i}`,
+      name,
+      organization_id: o,
+      kind: "project" as const,
+    })),
+    ...["Marmara", "Ege"].flatMap((name, i) => [
+      { id: `rg-${i}`, name, organization_id: o, kind: "region" as const },
+      { id: `tm-${i}`, name: "Ekip 1", organization_id: o, kind: "team" as const },
+    ]),
   ].map((d) => ({ ...d, parent_department_id: UNDER[d.id] ?? null })),
   teams: [
     { id: "t-kur", name: "Kurumsal Satış", department_id: "d-sat" },

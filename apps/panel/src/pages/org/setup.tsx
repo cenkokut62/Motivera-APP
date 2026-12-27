@@ -17,21 +17,20 @@ import {
   role,
   type Unit,
 } from "./model";
+import { COMMON_DEPARTMENTS } from "../org-dialogs";
 import { use, AddLine, Choice, Manager, chip } from "./ui";
 
 /* ---------------------------------------------------------------- guided setup */
 
 const STEPS = [t("Tepe"), t("Departmanlar"), t("Projeler"), t("Ekipler")];
-const DEPTS = [
-  t("Satış"),
-  t("İnsan Kaynakları"),
-  t("Muhasebe"),
-  t("Operasyon"),
-  t("Üretim"),
-  t("Depo"),
-  t("Satın Alma"),
-  t("Pazarlama"),
-  t("Bilgi Teknolojileri"),
+// Executives are their own step.
+const DEPTS = COMMON_DEPARTMENTS.filter((n) => n !== "Yönetim"); // i18n-stored
+/** Saved as the unit's name, so they stay Turkish. */
+const TOPS = [
+  "Yönetim Kurulu Başkanı", // i18n-stored
+  "Genel Müdür", // i18n-stored
+  "Firma Sahibi", // i18n-stored
+  "Genel Müdür Yardımcısı", // i18n-stored
 ];
 export function Setup({
   step,
@@ -168,19 +167,12 @@ export function Setup({
           </p>
           {rows(tops)}
           <div className="flex flex-wrap gap-1.5">
-            {[
-              t("Yönetim Kurulu Başkanı"),
-              t("Genel Müdür"),
-              t("Firma Sahibi"),
-              t("Genel Müdür Yardımcısı"),
-            ]
-              .filter((x) => !tops.some((u) => u.name === x))
-              .map((x) => (
-                <button key={x} type="button" className={chip(false)} onClick={() => addExec(x)}>
-                  <Plus className="size-3.5" />
-                  {x}
-                </button>
-              ))}
+            {TOPS.filter((x) => !tops.some((u) => u.name === x)).map((x) => (
+              <button key={x} type="button" className={chip(false)} onClick={() => addExec(x)}>
+                <Plus className="size-3.5" />
+                {x}
+              </button>
+            ))}
           </div>
           <AddLine hint={t("Başka unvan, Enter")} onAdd={addExec} />
         </>
@@ -273,7 +265,7 @@ export function Setup({
                       company.id,
                       "project",
                       n,
-                      depts.find((d) => d.name === t("Satış"))?.id ?? anchor,
+                      depts.find((d) => d.name === "Satış")?.id /* i18n-stored */ ?? anchor,
                     )[0],
                   )
                 }
