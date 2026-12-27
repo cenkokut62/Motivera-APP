@@ -6508,4 +6508,10 @@ export default {
     "Hinweis, den Sie an Ihre Mitarbeiter weitergeben können",
   "Metin kopyalandı": "Text kopiert",
   "Metin kopyalanamadı": "Der Text konnte nicht kopiert werden",
+  "Onaylı tam günlük izinde olduğunuz günlerde panel kullanan çalışma arkadaşlarınız sohbette adınızın yanında “İzinde” ibaresini ve dönüş tarihinizi görür. İzin türü, başlangıç tarihi ve açıklamanız gösterilmez.":
+    "An Tagen mit genehmigtem ganztägigem Urlaub sehen Kollegen, die das Panel nutzen, im Chat neben Ihrem Namen „Abwesend“ und Ihr Rückkehrdatum. Die Urlaubsart, das Startdatum und Ihre Notiz werden nicht angezeigt.",
+  "Paneliniz açıkken çalışma arkadaşlarınız sizi çevrimiçi görür; bu bilgi saklanmaz.":
+    "Solange Ihr Panel geöffnet ist, sehen Kollegen Sie als online; das wird nicht gespeichert.",
+  "Sohbet ayarları": "Chat-Einstellungen",
+  "Çalışma arkadaşlarınız ne görür?": "Was sehen Ihre Kollegen?",
 } satisfies Catalog;

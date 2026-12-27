@@ -6407,4 +6407,10 @@ export default {
   "Çalışanlarınıza iletebileceğiniz bilgilendirme": "Aviso que puede enviar a sus empleados",
   "Metin kopyalandı": "Texto copiado",
   "Metin kopyalanamadı": "No se pudo copiar el texto",
+  "Onaylı tam günlük izinde olduğunuz günlerde panel kullanan çalışma arkadaşlarınız sohbette adınızın yanında “İzinde” ibaresini ve dönüş tarihinizi görür. İzin türü, başlangıç tarihi ve açıklamanız gösterilmez.":
+    "Los días que esté de permiso aprobado de jornada completa, sus compañeros que usan el panel ven en el chat «De permiso» y su fecha de vuelta junto a su nombre. No se muestran el tipo de permiso, la fecha de inicio ni su nota.",
+  "Paneliniz açıkken çalışma arkadaşlarınız sizi çevrimiçi görür; bu bilgi saklanmaz.":
+    "Mientras tenga el panel abierto, sus compañeros le ven en línea; esto no se guarda.",
+  "Sohbet ayarları": "Ajustes del chat",
+  "Çalışma arkadaşlarınız ne görür?": "¿Qué ven sus compañeros?",
 } satisfies Catalog;

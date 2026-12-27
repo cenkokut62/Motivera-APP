@@ -6460,4 +6460,10 @@ export default {
   "Çalışanlarınıza iletebileceğiniz bilgilendirme": "Information à transmettre à vos employés",
   "Metin kopyalandı": "Texte copié",
   "Metin kopyalanamadı": "Impossible de copier le texte",
+  "Onaylı tam günlük izinde olduğunuz günlerde panel kullanan çalışma arkadaşlarınız sohbette adınızın yanında “İzinde” ibaresini ve dönüş tarihinizi görür. İzin türü, başlangıç tarihi ve açıklamanız gösterilmez.":
+    "Les jours où vous êtes en congé approuvé à la journée entière, vos collègues qui utilisent le panneau voient « En congé » et votre date de retour à côté de votre nom dans le chat. Le type de congé, sa date de début et votre commentaire ne sont pas affichés.",
+  "Paneliniz açıkken çalışma arkadaşlarınız sizi çevrimiçi görür; bu bilgi saklanmaz.":
+    "Tant que votre panneau est ouvert, vos collègues vous voient en ligne ; cette information n'est pas enregistrée.",
+  "Sohbet ayarları": "Paramètres du chat",
+  "Çalışma arkadaşlarınız ne görür?": "Que voient vos collègues ?",
 } satisfies Catalog;

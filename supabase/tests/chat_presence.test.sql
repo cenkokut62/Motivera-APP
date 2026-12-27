@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(16);
+select plan(22);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000057a0', 'cp-owner-a@example.invalid'),
@@ -129,9 +129,34 @@ select ok(not private.can_join_online_topic('tenant:' || pg_temp.tid('cp-test-a'
 select pg_temp.as_user('b0');
 select ok(not private.can_join_online_topic('tenant:' || pg_temp.tid('cp-test-a') || ':online'), 'not another firm');
 reset role;
-select is((select count(*)::int from pg_policies where schemaname = 'realtime' and tablename = 'messages'
-  and policyname in ('chat users see who is online', 'chat users say they are online')
-  and coalesce(qual, with_check) like '%''presence''%'), 2, 'both online policies are for presence only');
+-- The policies themselves, as Realtime asks them.
+create function pg_temp.say(kind text) returns void language sql as $$
+  insert into realtime.messages (topic, extension, private) values (realtime.topic(), kind, true)
+$$;
+grant execute on function pg_temp.say(text) to public;
+select set_config('realtime.topic', 'tenant:' || pg_temp.tid('cp-test-a') || ':online', true);
+set local role authenticated;
+select pg_temp.as_user('a1');
+select lives_ok($$select pg_temp.say('presence')$$, 'a panel user says they are online');
+select throws_ok($$select pg_temp.say('broadcast')$$, '42501', null, 'but cannot broadcast there');
+select pg_temp.as_user('a3');
+select throws_ok($$select pg_temp.say('presence')$$, '42501', null, 'nor without panel access');
+select pg_temp.as_user('b0');
+select throws_ok($$select pg_temp.say('presence')$$, '42501', null, 'nor from another firm');
+
+-- The switch
+create function pg_temp.flip() returns integer language sql as $$
+  with done as (update public.tenants set chat_leave_status = false where id = pg_temp.tid('cp-test-a') returning 1)
+  select count(*)::int from done
+$$;
+grant execute on function pg_temp.flip() to public;
+select pg_temp.as_user('a1');
+select is(pg_temp.flip(), 0, 'not without settings.edit');
+select pg_temp.as_user('b0');
+select is(pg_temp.flip(), 0, 'not another firm');
+select pg_temp.as_user('a0');
+select is(pg_temp.flip(), 1, 'the owner switches it');
+reset role;
 select ok(not has_column_privilege('anon', 'public.tenants', 'chat_leave_status', 'update'), 'anon cannot switch it');
 
 select * from finish();

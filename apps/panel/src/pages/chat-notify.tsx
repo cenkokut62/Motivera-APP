@@ -35,7 +35,7 @@ export function SoundSettings() {
           setPrefs(soundPrefs());
           setOpen(true);
         }}
-        className="flex items-center justify-between gap-3 border-t border-border px-4 py-2.5 text-xs font-medium hover:bg-surface-muted"
+        className="flex min-w-0 flex-1 items-center justify-between gap-2 px-4 py-2.5 text-xs font-medium hover:bg-surface-muted"
       >
         <span className="flex items-center gap-2">
           <BellRing aria-hidden className="size-4 text-foreground-muted" />

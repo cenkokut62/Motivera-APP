@@ -1656,3 +1656,46 @@ test("chat filters its list and shows who is away", async ({ page }) => {
   await filter.click();
   await page.screenshot({ path: "test-results/chat-375.png" });
 });
+
+test("chat settings are one dialog for the firm's editor", async ({ page }) => {
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_features: ["chat", "leave"],
+      my_permissions: ["panel.access", "settings.edit"],
+      chat_list: [CHAT_GROUP],
+    },
+    tables: {
+      tenants: [
+        {
+          slug: "ornek-tekstil",
+          name: "Örnek Tekstil A.Ş.",
+          status: "active",
+          owner_user_id: CHAT_ME,
+          trial_ends_at: null,
+          chat_retention_months: null,
+          chat_leave_status: false,
+        },
+      ],
+    },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/sohbet");
+  await page.getByRole("button", { name: "Sohbet ayarları" }).click();
+  await expect(page.getByText("çevrimiçi görür")).toBeVisible();
+  await expect(page.getByText("“İzinde” ibaresini")).toHaveCount(0);
+  await page.getByRole("switch", { name: "Sohbette izin durumunu göster" }).click();
+  await expect.poll(() => calls["PATCH tenants"]).toEqual([{ chat_leave_status: true }]);
+  await expect(page.getByText("“İzinde” ibaresini")).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "test-results/chat-settings.png" });
+  await page.keyboard.press("Escape");
+  const filter = page.getByRole("combobox", { name: "Sohbetleri süz" });
+  await filter.click();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "test-results/chat-filter-1280.png" });
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 375, height: 700 });
+  await filter.click();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "test-results/chat-filter-375.png" });
+});

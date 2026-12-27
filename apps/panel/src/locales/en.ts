@@ -6376,4 +6376,10 @@ export default {
   "Çalışanlarınıza iletebileceğiniz bilgilendirme": "A notice you can pass on to your employees",
   "Metin kopyalandı": "Text copied",
   "Metin kopyalanamadı": "The text could not be copied",
+  "Onaylı tam günlük izinde olduğunuz günlerde panel kullanan çalışma arkadaşlarınız sohbette adınızın yanında “İzinde” ibaresini ve dönüş tarihinizi görür. İzin türü, başlangıç tarihi ve açıklamanız gösterilmez.":
+    "On days you are on approved full-day leave, colleagues who use the panel see “On leave” and your return date next to your name in chat. The kind of leave, its start date and your note are not shown.",
+  "Paneliniz açıkken çalışma arkadaşlarınız sizi çevrimiçi görür; bu bilgi saklanmaz.":
+    "While your panel is open, colleagues see you as online; this is not stored.",
+  "Sohbet ayarları": "Chat settings",
+  "Çalışma arkadaşlarınız ne görür?": "What do your colleagues see?",
 } satisfies Catalog;

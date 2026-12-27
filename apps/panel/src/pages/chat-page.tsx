@@ -26,10 +26,9 @@ import { type Conversation, conversationName, useChat, useSignedUrls } from "../
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { matches } from "./audience";
-import { NewChatDialog, RetentionNote } from "./chat-dialogs";
+import { NewChatDialog, ChatSettings } from "./chat-dialogs";
 import { UNKNOWN_PERSON, listTime, previewText } from "./chat-format";
 import { SoundSettings } from "./chat-notify";
-import { LeaveStatusSetting } from "./chat-status";
 import { ChatIcon, ChatThread } from "./chat-thread";
 
 const FILTERS = ["all", "unread", "mentions", "groups"] as const;
@@ -84,9 +83,10 @@ export function ChatPage() {
           )}
         >
           <ConversationList base={base} openId={conversationId} onNew={() => setStarting(true)} />
-          <SoundSettings />
-          <LeaveStatusSetting />
-          <RetentionNote />
+          <div className="flex border-t border-border">
+            <SoundSettings />
+            <ChatSettings />
+          </div>
         </div>
         <div className={cn("min-w-0 flex-1", conversationId ? "flex" : "hidden lg:flex")}>
           {chat ? (
@@ -353,9 +353,11 @@ function ConversationList({
             );
           })}
         </ul>
-        {filter !== "all" && filter !== "mentions" && conversations && shown.length === 0 && !q && (
-          <p className="px-2 py-3 text-sm text-foreground-muted">{EMPTY[filter]}</p>
-        )}
+        {filter !== "all" &&
+          filter !== "mentions" &&
+          !!conversations?.length &&
+          shown.length === 0 &&
+          !q && <p className="px-2 py-3 text-sm text-foreground-muted">{EMPTY[filter]}</p>}
         {filter === "mentions" &&
           (mentioned === undefined ? (
             <p className="px-2 py-3 text-sm text-foreground-muted">
