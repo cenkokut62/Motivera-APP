@@ -2170,7 +2170,25 @@ test("chat shares a record, decides it from the card and keeps quick replies", a
       my_permissions: ["panel.access"],
       chat_list: [direct],
       chat_last_seen: "2026-12-20T14:12:00+00:00",
-      chat_messages_of: [message(2, "Bir evrak paylaştı"), message(1, "Bir talep paylaştı")],
+      chat_messages_of: [
+        message(4, "Bir duyuru paylaştı"),
+        message(3, "Prosedüre bakın"),
+        message(2, "Bir evrak paylaştı"),
+        message(1, "Bir talep paylaştı"),
+      ],
+      open_announcement: [
+        {
+          id: "00000000-0000-4000-a000-000000000f41",
+          title: "Yılbaşı tatili",
+          body: "31 Aralık öğleden sonra ofis kapalı.",
+          published_at: "2026-12-24T09:00:00+00:00",
+          require_ack: true,
+          kind: "general",
+          read_at: "2026-12-27T09:00:00+00:00",
+          acked_at: null,
+        },
+      ],
+      announcement_details: { audience: "all", publisher: null, files: [], links: [] },
       chat_cards_of: [
         {
           message_id: message(1, "").id,
@@ -2188,6 +2206,26 @@ test("chat shares a record, decides it from the card and keeps quick replies", a
           },
         },
         { message_id: message(2, "").id, kind: "document", ref_id: null, info: null },
+        {
+          message_id: message(3, "").id,
+          kind: "document",
+          ref_id: "00000000-0000-4000-a000-000000000f61",
+          info: {
+            title: "Yıllık izin prosedürü",
+            requires_ack: true,
+            acked: false,
+            version: 3,
+            file_path: "ornek/izin.pdf",
+            file_name: "izin.pdf",
+            updated_at: "2026-12-20T09:00:00+00:00",
+          },
+        },
+        {
+          message_id: message(4, "").id,
+          kind: "announcement",
+          ref_id: "00000000-0000-4000-a000-000000000f41",
+          info: { title: "Yılbaşı tatili", require_ack: true, acked: false },
+        },
       ],
       my_announcements: [
         {
@@ -2216,6 +2254,26 @@ test("chat shares a record, decides it from the card and keeps quick replies", a
     .toMatchObject({ p_approve: true, p_approval_id: "00000000-0000-4000-a000-000000000f31" });
 
   const box = chat.getByRole("textbox", { name: "Mesaj" });
+  // A shared record opens over the chat: same address, and what was being written stays.
+  await box.fill("Yarım kalan cümle");
+  const address = page.url();
+  const reader = page.getByRole("dialog");
+  await chat.getByRole("button", { name: "Yılbaşı tatili" }).click();
+  await expect(reader.getByText("31 Aralık öğleden sonra ofis kapalı.")).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "test-results/chat-view-announcement.png" });
+  await page.keyboard.press("Escape");
+  await chat.getByRole("button", { name: "Yıllık izin prosedürü" }).click();
+  await expect(reader.getByRole("heading", { name: "Yıllık izin prosedürü" })).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "test-results/chat-view-document.png" });
+  await reader.getByRole("button", { name: /onaylıyorum|Okudum/i }).click();
+  await expect
+    .poll(() => calls.ack_document?.[0])
+    .toEqual({ p_document_id: "00000000-0000-4000-a000-000000000f61", p_version: 3 });
+  await page.keyboard.press("Escape");
+  expect(page.url()).toBe(address);
+  await expect(box).toHaveValue("Yarım kalan cümle");
   await box.fill("/duyuru");
   await box.press("Enter");
   const dialog = page.getByRole("dialog");
@@ -2242,4 +2300,102 @@ test("chat shares a record, decides it from the card and keeps quick replies", a
   // The name stays whole on a phone; the unit gives way.
   await page.setViewportSize({ width: 375, height: 760 });
   await page.screenshot({ path: "test-results/chat-header-phone.png" });
+});
+
+test("chat schedules, pins, marks unread and narrows a search", async ({ page }) => {
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_features: ["chat", "leave"],
+      my_permissions: ["panel.access"],
+      chat_list: [CHAT_GROUP, { ...CHAT_DIRECT, unread: 0, pinned: true }],
+      chat_messages_of: [
+        {
+          id: "00000000-0000-4000-a000-000000000e01",
+          author_id: CHAT_MERT,
+          author_name: "Mert Aksoy",
+          body: "Puantaj dosyası hazır mı?",
+          reply: null,
+          files: [],
+          deleted: false,
+          edited_at: null,
+          created_at: "2026-12-27T09:00:00.000000+00:00",
+          event: null,
+          event_name: null,
+        },
+      ],
+      chat_leave: [{ user_id: CHAT_MERT, back_on: "2099-01-04" }],
+      chat_scheduled_of: [
+        {
+          id: "00000000-0000-4000-a000-000000000e02",
+          conversation_id: CHAT_GROUP.id,
+          body: "Pazartesi puantajı kapatıyoruz.",
+          send_at: "2027-01-04T06:00:00+00:00",
+          failed: null,
+        },
+      ],
+      chat_search: [],
+    },
+  });
+  await signIn(page);
+  await page.goto(`/ornek-tekstil/sohbet/${CHAT_DIRECT.id}`);
+  const list = page.getByRole("navigation", { name: "Sohbetler" });
+  await expect(list.getByRole("link").first()).toContainText("Mert Aksoy");
+  const chat = page.getByRole("region", { name: "Mert Aksoy" });
+  const box = chat.getByRole("textbox", { name: "Mesaj" });
+  await box.fill("Dönünce bakar mısın?");
+  await chat.getByRole("button", { name: "Döndüğünde gönder" }).click();
+  await expect
+    .poll(() => calls.chat_schedule?.[0])
+    .toMatchObject({ p_conversation_id: CHAT_DIRECT.id, p_body: "Dönünce bakar mısın?" });
+  await expect(box).toHaveValue("");
+  expect(calls.chat_send).toBeUndefined();
+
+  await chat.getByRole("button", { name: "Sohbet bilgisi" }).click();
+  await page.getByRole("switch", { name: "Sohbeti üste sabitle" }).click();
+  await expect
+    .poll(() => calls.chat_pin_chat)
+    .toEqual([{ p_conversation_id: CHAT_DIRECT.id, p_on: false }]);
+  await page.keyboard.press("Escape");
+
+  await box.fill("Yarım kalan cümle");
+  await list.getByRole("link", { name: /Ocak bordrosu/ }).click();
+  await expect(list.getByRole("link", { name: /Mert Aksoy/ })).toContainText(
+    "Taslak: Yarım kalan cümle",
+  );
+  await page.screenshot({ path: "test-results/chat-list-draft.png" });
+
+  await page.getByRole("button", { name: /seçenekler/ }).click();
+  await page.getByRole("menuitem", { name: "Buradan itibaren okunmadı" }).click();
+  await expect
+    .poll(() => calls.chat_mark_unread)
+    .toEqual([{ p_message_id: "00000000-0000-4000-a000-000000000e01" }]);
+  await expect(page).toHaveURL(/\/sohbet$/);
+  // Opening it again reads it.
+  const read = calls.chat_mark_read?.length ?? 0;
+  await list.getByRole("link", { name: /Ocak bordrosu/ }).click();
+  await expect.poll(() => calls.chat_mark_read?.length ?? 0).toBeGreaterThan(read);
+  await list.getByRole("link", { name: /Mert Aksoy/ }).click();
+  await page.setViewportSize({ width: 375, height: 700 });
+  await chat.getByRole("textbox", { name: "Mesaj" }).fill("Telefonda da sığıyor mu?");
+  await page.waitForTimeout(5000);
+  await page.screenshot({ path: "test-results/chat-composer-375.png" });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await chat.getByRole("textbox", { name: "Mesaj" }).fill("");
+
+  await page.getByRole("searchbox").fill("puantaj");
+  await page.getByRole("button", { name: "Dosyalı" }).click();
+  await expect.poll(() => calls.chat_search?.at(-1)).toMatchObject({ p_files: true });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "test-results/chat-search.png" });
+  await page.getByRole("searchbox").fill("");
+  await page.getByRole("button", { name: "Dosyalı" }).click();
+
+  await page.getByRole("combobox", { name: "Sohbetleri süz" }).click();
+  await page.getByRole("option", { name: "Zamanlanmış" }).click();
+  await expect(list.getByText("Pazartesi puantajı kapatıyoruz.")).toBeVisible();
+  await page.screenshot({ path: "test-results/chat-scheduled.png" });
+  await list.getByRole("button", { name: /mesajını iptal et/ }).click();
+  await expect
+    .poll(() => calls.chat_unschedule)
+    .toEqual([{ p_id: "00000000-0000-4000-a000-000000000e02" }]);
 });

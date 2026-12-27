@@ -1,15 +1,11 @@
-import { Button, EmptyState, Input, Tabs, TabsList, TabsTrigger, toast } from "@motivera/ui";
+import { EmptyState, Input, Tabs, TabsList, TabsTrigger, toast } from "@motivera/ui";
 import { dateLocale, t } from "@motivera/ui/i18n";
-import { Check } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
-import { AnnouncementIcon } from "./announcement-icon";
-import { Attachments, type Details, Publisher } from "./announcement-links";
-import { Row, Section, Split } from "./announcement-parts";
-import { PollBox } from "./announcement-poll";
-import { KIND_LABEL, asKind, readingMinutes } from "./announcements";
-import { AUDIENCES, matches } from "./audience";
-import { RichText } from "./rich-editor";
+import type { Details } from "./announcement-links";
+import { Row, Split } from "./announcement-parts";
+import { AnnouncementReader } from "./announcement-reader";
+import { matches } from "./audience";
 
 export interface Mine {
   id: string;
@@ -21,12 +17,11 @@ export interface Mine {
   acked_at: string | null;
   pinned: boolean;
 }
-interface Opened extends Mine {
+export interface Opened extends Mine {
   body: string;
 }
 
 const short = new Intl.DateTimeFormat(dateLocale(), { day: "numeric", month: "long" });
-const long = new Intl.DateTimeFormat(dateLocale(), { dateStyle: "long", timeStyle: "short" });
 
 /** "Bana gelen": nothing opens by itself, because opening marks it as read. */
 export function Inbox({
@@ -136,62 +131,12 @@ export function Inbox({
             {picked ? t("Yükleniyor…") : t("Okumak için soldan bir duyuru seçin.")}
           </p>
         ) : (
-          <>
-            <header className="flex flex-col gap-5">
-              <div className="flex items-center gap-3">
-                <AnnouncementIcon kind={item.row.kind} className="size-11" />
-                <span className="text-sm font-medium text-primary">
-                  {KIND_LABEL[asKind(item.row.kind)]}
-                </span>
-              </div>
-              <h2 className="font-heading text-3xl leading-tight font-semibold text-balance break-words">
-                {item.row.title}
-              </h2>
-              <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-y border-border py-4">
-                {item.details?.publisher && <Publisher by={item.details.publisher} />}
-                <dl className="flex flex-wrap divide-x divide-border text-sm">
-                  {[
-                    [t("Yayın"), long.format(new Date(item.row.published_at))],
-                    [t("Kime"), item.details && AUDIENCES[item.details.audience].label],
-                    [t("Okuma süresi"), t("{count} dk", { count: readingMinutes(item.row.body) })],
-                  ].map(
-                    ([label, value]) =>
-                      value && (
-                        <div key={label} className="px-4 first:pl-0 last:pr-0">
-                          <dt className="text-xs text-foreground-muted">{label}</dt>
-                          <dd className="font-medium">{value}</dd>
-                        </div>
-                      ),
-                  )}
-                </dl>
-              </div>
-            </header>
-            <RichText markdown={item.row.body} className="max-w-[68ch] text-base leading-7" />
-            {item.details && item.details.files.length + item.details.links.length > 0 && (
-              <Section title={t("Ekler ve bağlantılar")}>
-                <Attachments details={item.details} />
-              </Section>
-            )}
-            <PollBox key={item.row.id} id={item.row.id} />
-            {item.row.require_ack && (
-              <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t-2 border-primary bg-surface py-4">
-                <p className="flex items-center gap-2 text-sm">
-                  {item.row.acked_at && <Check className="size-4 text-success" />}
-                  {item.row.acked_at
-                    ? t("{date} tarihinde onayladınız.", {
-                        date: long.format(new Date(item.row.acked_at)),
-                      })
-                    : t("Okuduysanız onaylayın; yayınlayan bunu görür.")}
-                </p>
-                {!item.row.acked_at && (
-                  <Button onClick={() => void ack(item.row.id)} disabled={busy}>
-                    <Check />
-                    {t("Okudum, anladım")}
-                  </Button>
-                )}
-              </div>
-            )}
-          </>
+          <AnnouncementReader
+            row={item.row}
+            details={item.details}
+            busy={busy}
+            onAck={() => void ack(item.row.id)}
+          />
         )
       }
     />

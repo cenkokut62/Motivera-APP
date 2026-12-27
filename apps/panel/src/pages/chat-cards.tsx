@@ -40,6 +40,13 @@ export interface Card {
     category?: string | null;
     requires_ack?: boolean;
     acked?: boolean;
+    description?: string | null;
+    note?: string | null;
+    valid_until?: string | null;
+    version?: number;
+    file_path?: string;
+    file_name?: string;
+    updated_at?: string;
   };
 }
 
@@ -54,14 +61,22 @@ function Box({
   children: ReactNode;
 }) {
   return (
-    <div className="flex w-80 max-w-full gap-2.5 rounded-control border border-border p-2.5 text-xs">
+    <div className="relative flex w-80 max-w-full gap-2.5 rounded-control border border-border p-2.5 text-xs">
       <Icon aria-hidden className="size-4 shrink-0 text-primary" />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">{children}</div>
     </div>
   );
 }
 
-export function CardBox({ card, onDone }: { card: Card; onDone: () => void }) {
+export function CardBox({
+  card,
+  onDone,
+  onOpen,
+}: {
+  card: Card;
+  onDone: () => void;
+  onOpen: () => void;
+}) {
   const { slug } = usePanel();
   const [deciding, setDeciding] = useState<boolean | null>(null);
   const { info, kind, ref_id } = card;
@@ -74,8 +89,7 @@ export function CardBox({ card, onDone }: { card: Card; onDone: () => void }) {
         </p>
       </Box>
     );
-  const page = `/${slug}/${kind === "request" ? "talepler" : kind === "document" ? "evrak" : "duyurular"}`;
-  const to = kind === "request" && !info.mine ? `/${slug}/onaylar` : recordLink(page, ref_id);
+  const to = info.mine ? recordLink(`/${slug}/talepler`, ref_id) : `/${slug}/onaylar`;
   const line =
     kind === "request"
       ? [
@@ -110,9 +124,20 @@ export function CardBox({ card, onDone }: { card: Card; onDone: () => void }) {
   }
   return (
     <Box icon={ICONS[kind]}>
-      <Link to={to} className="font-medium break-words hover:underline">
-        {info.title}
-      </Link>
+      {kind === "request" ? (
+        <Link to={to} className="font-medium break-words hover:underline">
+          {info.title}
+        </Link>
+      ) : (
+        // The whole card opens the record; the chat stays.
+        <button
+          type="button"
+          onClick={onOpen}
+          className="text-left font-medium break-words after:absolute after:inset-0 after:rounded-control hover:underline"
+        >
+          {info.title}
+        </button>
+      )}
       {amounts && <p className="font-medium">{amounts}</p>}
       <p className="text-foreground-muted">{line.filter(Boolean).join(" · ")}</p>
       {info.approval_id && (

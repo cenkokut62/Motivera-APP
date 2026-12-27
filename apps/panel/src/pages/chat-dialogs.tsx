@@ -220,12 +220,10 @@ export function ChatInfo({
 }) {
   const { reload } = useChat();
   const [busy, setBusy] = useState(false);
-  async function mute(on: boolean) {
+  // Both are this person's own settings of the conversation.
+  async function set(rpc: "chat_mute" | "chat_pin_chat", args: object) {
     setBusy(true);
-    const { error } = await supabase.rpc("chat_mute", {
-      p_conversation_id: chat.id,
-      p_muted: on,
-    });
+    const { error } = await supabase.rpc(rpc, { p_conversation_id: chat.id, ...args });
     if (!error) await reload();
     setBusy(false);
     if (error) toast.error(t("İşlem yapılamadı, yeniden deneyin"));
@@ -255,7 +253,21 @@ export function ChatInfo({
           checked={chat.muted}
           disabled={busy}
           aria-label={t("Sessize al")}
-          onCheckedChange={(on) => void mute(on)}
+          onCheckedChange={(on) => void set("chat_mute", { p_muted: on })}
+        />
+      </label>
+      <label className="flex items-center justify-between gap-4">
+        <span className="flex flex-col gap-0.5">
+          <span className="text-sm font-medium">{t("Sohbeti üste sabitle")}</span>
+          <span className="text-xs text-foreground-muted">
+            {t("Yalnızca sizin listenizde en üstte durur.")}
+          </span>
+        </span>
+        <Switch
+          checked={!!chat.pinned}
+          disabled={busy}
+          aria-label={t("Sohbeti üste sabitle")}
+          onCheckedChange={(on) => void set("chat_pin_chat", { p_on: on })}
         />
       </label>
       {!chat.direct && (

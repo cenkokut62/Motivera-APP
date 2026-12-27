@@ -1,4 +1,4 @@
-import { t } from "@motivera/ui/i18n";
+import { dateLocale, t } from "@motivera/ui/i18n";
 import { contentProblem } from "@motivera/shared";
 import {
   Alert,
@@ -36,7 +36,7 @@ import {
   UsersRound,
   X,
 } from "@motivera/ui/icons";
-import { Bookmark, Forward, Pin, TriangleAlert } from "lucide-react";
+import { Bookmark, Forward, MailOpen, Pin, TriangleAlert } from "lucide-react";
 import {
   type ClipboardEvent,
   type DragEvent,
@@ -80,6 +80,9 @@ import {
   SAVED_CHANGED,
 } from "./chat-marks";
 import { type Card, CardBox, type CardKind, QuickReplies, ShareDialog } from "./chat-cards";
+import { RecordViewer } from "./chat-viewer";
+import { draftOf, setDraft } from "./chat-drafts";
+import { ScheduleDialog, morningOf, scheduleMessage } from "./chat-later";
 import { CommandList, type CommandName, matchCommands } from "./chat-commands";
 import { NewPollDialog, type Poll, PollBox } from "./chat-polls";
 import { MessageTasks, type MessageTask, NewTaskDialog, RemindDialog } from "./chat-tasks";
@@ -108,9 +111,6 @@ interface Attachment {
   file: File;
   path: string | null;
 }
-
-/** Text written but not sent, by conversation, while the panel stays open. */
-const drafts = new Map<string, string>();
 
 export function ChatIcon({
   chat,
@@ -216,6 +216,9 @@ export function ChatThread({
   const [polls, setPolls] = useState<Poll[]>([]);
   const [command, setCommand] = useState<CardKind | "poll" | "task" | null>(null);
   const [cards, setCards] = useState<Card[]>([]);
+  const [viewing, setViewing] = useState<string>();
+  const viewed = cards.find((x) => x.message_id === viewing && x.info);
+  const closeViewer = useCallback(() => setViewing(undefined), []);
   const [threads, setThreads] = useState<Replies[]>([]);
   const [thread, setThread] = useState<{ root: string; target: string | null } | null>(null);
   const loadThreads = useCallback(async () => {
@@ -739,9 +742,24 @@ export function ChatThread({
                     onForward={() => setForwarding(m)}
                     reminded={reminders.some((x) => x.message_id === m.id)}
                     onRemind={() => setReminding(m)}
+                    onUnread={
+                      root || mine
+                        ? undefined
+                        : () => {
+                            // Leaves first: an open conversation would mark itself read again.
+                            onLeft();
+                            void supabase
+                              .rpc("chat_mark_unread", { p_message_id: m.id })
+                              .then(({ error }) => {
+                                if (error) toast.error(t("Okunmadı olarak işaretlenemedi"));
+                                else void reload();
+                              });
+                          }
+                    }
                     onTask={() => setAssigning(m)}
                     poll={polls.find((x) => x.message_id === m.id)}
                     card={cards.find((x) => x.message_id === m.id)}
+                    onOpenCard={() => setViewing(m.id)}
                     detail={chat.members.find((x) => x.user_id === m.author_id)?.detail}
                     onVoted={() => void loadMarks()}
                     tasks={tasks.filter((x) => x.message_id === m.id)}
@@ -881,6 +899,9 @@ export function ChatThread({
           }}
         />
       )}
+      {viewed && (
+        <RecordViewer card={viewed} onClose={closeViewer} onChanged={() => void loadMarks()} />
+      )}
       {command === "poll" && (
         <NewPollDialog
           conversationId={chat.id}
@@ -1003,6 +1024,7 @@ function MessageRow({
   onThread,
   reminded,
   onRemind,
+  onUnread,
   onTask,
   tasks,
   onTasksChanged,
@@ -1010,12 +1032,16 @@ function MessageRow({
   onVoted,
   detail,
   card,
+  onOpenCard,
 }: {
   card?: Card;
+  onOpenCard: () => void;
   poll?: Poll;
   onVoted: () => void;
   reminded: boolean;
   onRemind: () => void;
+  /** Absent for my own messages and in threads. */
+  onUnread?: () => void;
   onTask: () => void;
   tasks: MessageTask[];
   onTasksChanged: () => void;
@@ -1178,7 +1204,7 @@ function MessageRow({
           </span>
         )}
         {poll && !m.deleted && <PollBox poll={poll} onDone={onVoted} />}
-        {card && !m.deleted && <CardBox card={card} onDone={onVoted} />}
+        {card && !m.deleted && <CardBox card={card} onDone={onVoted} onOpen={onOpenCard} />}
         {tasks.length > 0 && <MessageTasks tasks={tasks} onDone={onTasksChanged} />}
         {replies && (
           <button
@@ -1282,6 +1308,12 @@ function MessageRow({
               <CalendarClock />
               {t("Bana hatırlat")}
             </DropdownMenuItem>
+            {onUnread && (
+              <DropdownMenuItem onSelect={onUnread}>
+                <MailOpen />
+                {t("Buradan itibaren okunmadı")}
+              </DropdownMenuItem>
+            )}
             {canWrite && (
               <DropdownMenuItem onSelect={onTask}>
                 <CircleCheck />
@@ -1370,7 +1402,7 @@ function Composer({
 }) {
   const panel = usePanel();
   const draft = root ? `${chat.id}:${root}` : chat.id;
-  const [text, setText] = useState(() => editing?.body ?? drafts.get(draft) ?? "");
+  const [text, setText] = useState(() => editing?.body ?? draftOf(draft) ?? "");
   const [files, setFiles] = useState<Attachment[]>([]);
   const [busy, setBusy] = useState(false);
   const [important, setImportant] = useState(false);
@@ -1406,6 +1438,15 @@ function Composer({
   // "/" as the first character offers commands; anything that matches none is an ordinary message.
   const commands = dismissed || editing ? [] : matchCommands(text, panel.features);
   const [replying, setReplying] = useState(false);
+  // "Send later": text of the conversation itself, never with files (they would not be kept).
+  const [later, setLater] = useState<{ body: string; mentions: string[] }>();
+  const { away } = useChat();
+  const other = chat.direct ? chat.members.find((m) => m.user_id !== panel.userId) : undefined;
+  const back = other ? away.get(other.user_id) : undefined;
+  // A reply's quote would not be kept, so replies are not scheduled.
+  const canSchedule =
+    !editing && !root && !replyTo && !busy && files.length === 0 && text.trim() !== "";
+  const [sendingBack, setSendingBack] = useState(false);
   const listed = commands.length || offers.length;
   const index = Math.min(active, Math.max(0, listed - 1));
   const uploading = files.some((f) => !f.path);
@@ -1425,8 +1466,7 @@ function Composer({
   function change(value: string) {
     setText(value);
     if (editing) return;
-    if (value) drafts.set(draft, value);
-    else drafts.delete(draft);
+    setDraft(draft, value);
     // "Writing…" belongs to the conversation, not to a thread.
     if (!root && value.trim() && Date.now() - typedAt.current > 3000) {
       typedAt.current = Date.now();
@@ -1461,6 +1501,32 @@ function Composer({
       }),
     );
   }
+  function openLater() {
+    setLater({
+      body: text.trim(),
+      mentions: mentionIds(text, people, picked.current, chat.direct ? undefined : EVERYONE),
+    });
+  }
+
+  async function sendOnReturn() {
+    setSendingBack(true);
+    const ok = await scheduleMessage(
+      {
+        conversationId: chat.id,
+        id: crypto.randomUUID(),
+        body: text.trim(),
+        mentions: mentionIds(text, people, picked.current, chat.direct ? undefined : EVERYONE),
+        important,
+      },
+      morningOf(back!),
+    );
+    setSendingBack(false);
+    if (ok) {
+      change("");
+      setImportant(false);
+    }
+  }
+
   async function submit() {
     if (!canSend) return;
     if (editing) {
@@ -1601,6 +1667,29 @@ function Composer({
           </Button>
         </div>
       )}
+      {!editing && !root && back && morningOf(back) > new Date() && (
+        <p className="mb-2 flex flex-wrap items-center gap-2 rounded-control bg-surface-muted px-3 py-2 text-xs">
+          <CalendarClock aria-hidden className="size-4 shrink-0 text-warning" />
+          <span className="min-w-0 flex-1">
+            {t("{name} izinde, dönüş {date}.", {
+              name: other?.name ?? UNKNOWN_PERSON,
+              date: morningOf(back).toLocaleDateString(dateLocale(), {
+                day: "numeric",
+                month: "long",
+              }),
+            })}
+          </span>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            disabled={!canSchedule || sendingBack}
+            onClick={() => void sendOnReturn()}
+          >
+            {t("Döndüğünde gönder")}
+          </Button>
+        </p>
+      )}
       {files.length > 0 && (
         <ul className="mb-2 flex flex-wrap gap-2" aria-label={t("Eklenen dosyalar")}>
           {files.map((f) => (
@@ -1715,6 +1804,21 @@ function Composer({
           onPaste={onPaste}
           className="max-h-[12.5rem] min-h-10 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm leading-5 outline-none placeholder:truncate placeholder:text-foreground-muted/70 pointer-coarse:text-base"
         />
+        {!editing && !root && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={t("Sonra gönder")}
+            title={t("Sonra gönder")}
+            // Phones show it once there is something to send.
+            className={text.trim() === "" ? "max-sm:hidden" : undefined}
+            disabled={!canSchedule}
+            onClick={openLater}
+          >
+            <CalendarClock />
+          </Button>
+        )}
         <Button
           type="submit"
           size="icon"
@@ -1726,6 +1830,21 @@ function Composer({
       </div>
       {commands.length > 0 && (
         <CommandList id={listId} commands={commands} active={index} onPick={run} />
+      )}
+      {later && (
+        <ScheduleDialog
+          conversationId={chat.id}
+          body={later.body}
+          mentions={later.mentions}
+          important={important}
+          back={back}
+          onClose={() => setLater(undefined)}
+          onDone={() => {
+            setLater(undefined);
+            change("");
+            setImportant(false);
+          }}
+        />
       )}
       {replying && (
         <QuickReplies

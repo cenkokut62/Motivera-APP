@@ -29,6 +29,8 @@ export interface ChatMember {
 }
 export interface Conversation {
   id: string;
+  /** Kept at the top of this person's list. */
+  pinned?: boolean;
   title: string | null;
   direct: boolean;
   last_message_at: string;
