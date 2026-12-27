@@ -6896,7 +6896,6 @@ export default {
   "Sohbette grup kur": "Chatgruppen erstellen",
   "Sohbet etmek istediğiniz kişiyi seçin.":
     "Wählen Sie die Person aus, mit der Sie chatten möchten.",
-  "Sadece kendi ekibi": "Nur eigenes Team",
   "Personel kartı görünmüyor": "Personalakte nicht sichtbar",
   "Yetki açıldı": "Berechtigung aktiviert",
   "Yetki kapatıldı": "Berechtigung deaktiviert",
@@ -6930,4 +6929,6 @@ export default {
   "Karşılaştırmaya rol ekle": "Rolle zum Vergleich hinzufügen",
   "Rol ekle": "Rolle hinzufügen",
   "Yalnızca farklı olanlar": "Nur Unterschiede",
+  "Bu rolü taşıyan herkes, rolün verdiği yetkileri kaybeder.":
+    "Alle mit dieser Rolle verlieren deren Berechtigungen.",
 } satisfies Catalog;

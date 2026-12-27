@@ -6792,7 +6792,6 @@ export default {
     "Marcar anticipos como pagados; confirmar descuentos, aplazar, cerrar y anular; añadir anticipos arrastrados",
   "Sohbette grup kur": "Crear grupos de chat",
   "Sohbet etmek istediğiniz kişiyi seçin.": "Elija la persona con la que quiere chatear.",
-  "Sadece kendi ekibi": "Solo su propio equipo",
   "Personel kartı görünmüyor": "Ficha de personal no visible",
   "Yetki açıldı": "Permiso activado",
   "Yetki kapatıldı": "Permiso desactivado",
@@ -6826,4 +6825,6 @@ export default {
   "Karşılaştırmaya rol ekle": "Añadir un rol a la comparación",
   "Rol ekle": "Añadir rol",
   "Yalnızca farklı olanlar": "Solo las diferencias",
+  "Bu rolü taşıyan herkes, rolün verdiği yetkileri kaybeder.":
+    "Todas las personas con este rol pierden sus permisos.",
 } satisfies Catalog;

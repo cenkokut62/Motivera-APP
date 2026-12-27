@@ -6846,7 +6846,6 @@ export default {
     "Marquer les avances comme payées ; confirmer les retenues, reporter, clôturer et annuler ; ajouter des avances reportées",
   "Sohbette grup kur": "Créer des groupes de discussion",
   "Sohbet etmek istediğiniz kişiyi seçin.": "Choisissez la personne avec qui vous voulez discuter.",
-  "Sadece kendi ekibi": "Sa propre équipe uniquement",
   "Personel kartı görünmüyor": "Fiche du personnel non visible",
   "Yetki açıldı": "Autorisation activée",
   "Yetki kapatıldı": "Autorisation désactivée",
@@ -6880,4 +6879,6 @@ export default {
   "Karşılaştırmaya rol ekle": "Ajouter un rôle à comparer",
   "Rol ekle": "Ajouter un rôle",
   "Yalnızca farklı olanlar": "Seulement les différences",
+  "Bu rolü taşıyan herkes, rolün verdiği yetkileri kaybeder.":
+    "Toutes les personnes ayant ce rôle perdent ses autorisations.",
 } satisfies Catalog;

@@ -29,6 +29,7 @@ import { Link } from "react-router";
 import { MODULE_ICONS } from "../lib/module-icons";
 import { visibleNav } from "../lib/nav";
 import { type PanelState, closedByPackage } from "../lib/panel";
+import { ALL_KEYS, AREAS, SENSITIVE, bulkKeys } from "./roles-areas";
 
 export interface RoleRow {
   id: string;
@@ -70,20 +71,7 @@ const ICONS: Record<string, typeof ShieldCheck> = {
   chat: MessageSquareMore,
 };
 
-/** Modules under the headings a firm thinks in. */
-export const AREAS: [string, string[]][] = [
-  [
-    t("İnsan kaynakları"),
-    ["employees", "org", "checklists", "calendars", "assets", "advances", "performance"],
-  ],
-  [t("İletişim"), ["announcements", "documents", "surveys", "chat"]],
-  [t("Onay kuralları"), ["flows", "policies"]],
-  [t("Yönetim"), ["panel", "roles", "members", "settings", "audit", "api"]],
-];
-const ALL = Object.keys(PERMISSIONS) as PermissionKey[];
-const keysOf = (module: string) => ALL.filter((k) => PERMISSIONS[k].module === module);
-/** Opening these shows or changes pay, health or discipline data. */
-export const SENSITIVE = /^employees\.(payroll|special|discipline)\./;
+const keysOf = (module: string) => ALL_KEYS.filter((k) => PERMISSIONS[k].module === module);
 
 export interface Editor {
   canEdit: boolean;
@@ -207,9 +195,7 @@ export function Permissions({
                         onCheckedChange={(v) =>
                           editor.change(
                             role,
-                            (v ? bulk : keys.filter(editor.may)).filter(
-                              (k) => role.permissions.has(k) !== v,
-                            ),
+                            bulkKeys(keys, role.permissions, editor.may, v),
                             v,
                             label,
                           )

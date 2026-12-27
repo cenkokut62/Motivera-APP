@@ -6757,7 +6757,6 @@ export default {
     "Mark advances paid; confirm, postpone, close and cancel deductions and advances; add carried-over advances",
   "Sohbette grup kur": "Create chat groups",
   "Sohbet etmek istediğiniz kişiyi seçin.": "Pick the person you want to chat with.",
-  "Sadece kendi ekibi": "Own team only",
   "Personel kartı görünmüyor": "Personnel card not visible",
   "Yetki açıldı": "Permission on",
   "Yetki kapatıldı": "Permission off",
@@ -6791,4 +6790,6 @@ export default {
   "Karşılaştırmaya rol ekle": "Add a role to compare",
   "Rol ekle": "Add role",
   "Yalnızca farklı olanlar": "Only differences",
+  "Bu rolü taşıyan herkes, rolün verdiği yetkileri kaybeder.":
+    "Everyone holding this role loses its permissions.",
 } satisfies Catalog;

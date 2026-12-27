@@ -42,10 +42,10 @@ import {
   type RoleHolder,
   type RoleRow,
 } from "./roles-detail";
+import { ALL_KEYS } from "./roles-areas";
+import { type ScopeType, type ScopeUnits, scopeLabel } from "./card-roles";
 
 export type { RoleHolder, RoleRow };
-
-const ALL_KEYS = Object.keys(PERMISSIONS) as PermissionKey[];
 
 const nameError = (name: string) =>
   name.trim().length === 0
@@ -54,44 +54,90 @@ const nameError = (name: string) =>
       ? t("En fazla 100 karakter")
       : null;
 
-const SCOPES: Record<string, string> = {
-  team_of_self: t("Sadece kendi ekibi"),
-  organization: t("Organizasyon"),
-  location: t("Lokasyon"),
-  department: t("Departman"),
-  team: t("Ekip"),
-};
-const UNIT_TABLES = ["organizations", "locations", "departments", "teams"] as const;
+const UNITS = {
+  organization: "organizations",
+  location: "locations",
+  department: "departments",
+  team: "teams",
+} as const;
+
+/** Every row: the API stops at 1000, which a few dozen roles already pass. */
+async function every<T>(
+  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+) {
+  const rows: T[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await page(from, from + 999);
+    if (error) throw error;
+    rows.push(...(data ?? []));
+    if ((data?.length ?? 0) < 1000) return rows;
+  }
+}
 
 async function loadRoles(panel: PanelState) {
   const tenant = panel.tenantId;
   const showMembers = panel.permissions.has("members.view");
-  const [roleRes, grantRes, assignRes, peopleRes, ...units] = await Promise.all([
-    supabase.from("roles").select("id, name, description").eq("tenant_id", tenant).order("name"),
-    supabase.from("role_permissions").select("role_id, permission_key").eq("tenant_id", tenant),
-    supabase
-      .from("role_assignments")
-      .select("role_id, user_id, scope_type, scope_id")
-      .eq("tenant_id", tenant),
+  const units = {} as ScopeUnits;
+  const [roleRows, grants, assigned, employees] = await Promise.all([
+    every<{ id: string; name: string; description: string | null }>((from, to) =>
+      supabase
+        .from("roles")
+        .select("id, name, description")
+        .eq("tenant_id", tenant)
+        .order("name")
+        .range(from, to),
+    ),
+    every<{ role_id: string; permission_key: string }>((from, to) =>
+      supabase
+        .from("role_permissions")
+        .select("role_id, permission_key")
+        .eq("tenant_id", tenant)
+        .order("role_id")
+        .order("permission_key")
+        .range(from, to),
+    ),
+    !showMembers
+      ? []
+      : every<{ role_id: string; user_id: string; scope_type: ScopeType; scope_id: string | null }>(
+          (from, to) =>
+            supabase
+              .from("role_assignments")
+              .select("role_id, user_id, scope_type, scope_id")
+              .eq("tenant_id", tenant)
+              .order("id")
+              .range(from, to),
+        ),
     // RLS keeps cards the viewer may not see; those holders stay nameless.
-    supabase
-      .from("employees")
-      .select("id, user_id, first_name, last_name, title")
-      .eq("tenant_id", tenant)
-      .not("user_id", "is", null),
-    ...UNIT_TABLES.map((table) => supabase.from(table).select("id, name").eq("tenant_id", tenant)),
+    !showMembers
+      ? []
+      : every<{
+          id: string;
+          user_id: string;
+          first_name: string;
+          last_name: string;
+          title: string | null;
+        }>((from, to) =>
+          supabase
+            .from("employees")
+            .select("id, user_id, first_name, last_name, title")
+            .eq("tenant_id", tenant)
+            .not("user_id", "is", null)
+            .order("id")
+            .range(from, to),
+        ),
+    ...Object.entries(UNITS).map(async ([type, table]) => {
+      const { data } = await supabase.from(table).select("id, name").eq("tenant_id", tenant);
+      units[type as keyof ScopeUnits] = data ?? [];
+      return [];
+    }),
   ]);
-  if (roleRes.error || grantRes.error) throw roleRes.error ?? grantRes.error;
-  const cards = new Map((peopleRes.data ?? []).map((e) => [e.user_id as string, e]));
-  const unitNames = new Map(
-    units.flatMap((u) => (u.data ?? []).map((x) => [x.id as string, x.name as string])),
-  );
+  const cards = new Map(employees.map((e) => [e.user_id, e]));
   const holders = new Map<string, RoleHolder>();
-  for (const a of assignRes.data ?? []) {
+  for (const a of assigned) {
     const card = cards.get(a.user_id);
     const key = `${a.role_id} ${a.user_id}`;
     // One row per person and role; further scopes of the same role are joined.
-    const scope = unitNames.get(a.scope_id) ?? SCOPES[a.scope_type] ?? t("Tüm firma");
+    const scope = scopeLabel({ type: a.scope_type, id: a.scope_id }, units);
     const known = holders.get(key);
     if (known) known.scope = `${known.scope}, ${scope}`;
     else
@@ -104,15 +150,13 @@ async function loadRoles(panel: PanelState) {
         scope,
       });
   }
-  const people = showMembers ? [...holders.values()] : [];
-  const roles: RoleRow[] = (roleRes.data ?? []).map((r) => ({
+  const people = [...holders.values()];
+  const roles: RoleRow[] = roleRows.map((r) => ({
     id: r.id,
     name: r.name,
     description: r.description ?? "",
     permissions: new Set(
-      (grantRes.data ?? [])
-        .filter((g) => g.role_id === r.id)
-        .map((g) => g.permission_key as PermissionKey),
+      grants.filter((g) => g.role_id === r.id).map((g) => g.permission_key as PermissionKey),
     ),
     members: people.filter((p) => p.roleId === r.id).length,
   }));
@@ -515,7 +559,7 @@ function RoleDialog({
 }
 
 function DeleteRoleDialog({ role, onClose }: { role: RoleRow | null; onClose: () => void }) {
-  const { refresh } = usePanel();
+  const { refresh, permissions } = usePanel();
   const [alert, setAlert] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => setAlert(null), [role]);
@@ -542,12 +586,14 @@ function DeleteRoleDialog({ role, onClose }: { role: RoleRow | null; onClose: ()
       points={
         role
           ? [
-              role.members > 0
-                ? t(
-                    "Rol {count} kişiden kaldırılır; bu kişiler rolün verdiği yetkileri kaybeder.",
-                    { count: role.members },
-                  )
-                : t("Rol henüz kimseye verilmemiş."),
+              !permissions.has("members.view")
+                ? t("Bu rolü taşıyan herkes, rolün verdiği yetkileri kaybeder.")
+                : role.members > 0
+                  ? t(
+                      "Rol {count} kişiden kaldırılır; bu kişiler rolün verdiği yetkileri kaybeder.",
+                      { count: role.members },
+                    )
+                  : t("Rol henüz kimseye verilmemiş."),
               t("Bu işlem geri alınamaz."),
             ]
           : undefined
