@@ -80,6 +80,7 @@ import {
   SAVED_CHANGED,
 } from "./chat-marks";
 import { type Card, CardBox, type CardKind, QuickReplies, ShareDialog } from "./chat-cards";
+import { RecordViewer } from "./chat-viewer";
 import { CommandList, type CommandName, matchCommands } from "./chat-commands";
 import { NewPollDialog, type Poll, PollBox } from "./chat-polls";
 import { MessageTasks, type MessageTask, NewTaskDialog, RemindDialog } from "./chat-tasks";
@@ -216,6 +217,9 @@ export function ChatThread({
   const [polls, setPolls] = useState<Poll[]>([]);
   const [command, setCommand] = useState<CardKind | "poll" | "task" | null>(null);
   const [cards, setCards] = useState<Card[]>([]);
+  const [viewing, setViewing] = useState<string>();
+  const viewed = cards.find((x) => x.message_id === viewing && x.info);
+  const closeViewer = useCallback(() => setViewing(undefined), []);
   const [threads, setThreads] = useState<Replies[]>([]);
   const [thread, setThread] = useState<{ root: string; target: string | null } | null>(null);
   const loadThreads = useCallback(async () => {
@@ -742,6 +746,7 @@ export function ChatThread({
                     onTask={() => setAssigning(m)}
                     poll={polls.find((x) => x.message_id === m.id)}
                     card={cards.find((x) => x.message_id === m.id)}
+                    onOpenCard={() => setViewing(m.id)}
                     detail={chat.members.find((x) => x.user_id === m.author_id)?.detail}
                     onVoted={() => void loadMarks()}
                     tasks={tasks.filter((x) => x.message_id === m.id)}
@@ -881,6 +886,9 @@ export function ChatThread({
           }}
         />
       )}
+      {viewed && (
+        <RecordViewer card={viewed} onClose={closeViewer} onChanged={() => void loadMarks()} />
+      )}
       {command === "poll" && (
         <NewPollDialog
           conversationId={chat.id}
@@ -1010,8 +1018,10 @@ function MessageRow({
   onVoted,
   detail,
   card,
+  onOpenCard,
 }: {
   card?: Card;
+  onOpenCard: () => void;
   poll?: Poll;
   onVoted: () => void;
   reminded: boolean;
@@ -1178,7 +1188,7 @@ function MessageRow({
           </span>
         )}
         {poll && !m.deleted && <PollBox poll={poll} onDone={onVoted} />}
-        {card && !m.deleted && <CardBox card={card} onDone={onVoted} />}
+        {card && !m.deleted && <CardBox card={card} onDone={onVoted} onOpen={onOpenCard} />}
         {tasks.length > 0 && <MessageTasks tasks={tasks} onDone={onTasksChanged} />}
         {replies && (
           <button
