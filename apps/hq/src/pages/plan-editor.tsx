@@ -383,7 +383,7 @@ function Editor({ existing, start }: { existing: Plan | null; start: Form }) {
           </Section>
         </div>
 
-        <aside className="lg:sticky lg:top-6 lg:-m-1 lg:max-h-[calc(100dvh-12rem)] lg:overflow-y-auto lg:p-1 lg:[scrollbar-width:thin]">
+        <aside className="lg:sticky lg:top-6 lg:-m-1 lg:max-h-[calc(100dvh-12rem)] lg:overflow-y-auto lg:p-1 lg:">
           <Preview plan={input} />
         </aside>
 

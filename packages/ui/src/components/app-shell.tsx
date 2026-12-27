@@ -195,7 +195,7 @@ export function SidebarPanel({
             align={isMobile ? "start" : "end"}
             collisionPadding={12}
             aria-label={title}
-            className="max-h-(--radix-popover-content-available-height) w-[min(24rem,calc(100vw-1.5rem))] overflow-y-auto [scrollbar-width:thin]"
+            className="max-h-(--radix-popover-content-available-height) w-[min(24rem,calc(100vw-1.5rem))] overflow-y-auto"
           >
             {children}
           </PopoverContent>
@@ -335,7 +335,7 @@ function MenuContent({
       <nav
         ref={nav}
         aria-label={t("Ana menü")}
-        className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto [scrollbar-width:thin]"
+        className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto"
       >
         <SidebarGroup>
           <SidebarGroupLabel aria-hidden>{t("Ana menü")}</SidebarGroupLabel>
@@ -550,7 +550,7 @@ function Frame({
         ref={main}
         id="icerik"
         tabIndex={-1}
-        className="relative flex min-w-0 flex-1 flex-col outline-none md:min-h-0 md:overflow-y-auto md:[scrollbar-width:thin]"
+        className="relative flex min-w-0 flex-1 flex-col outline-none md:min-h-0 md:overflow-y-auto"
       >
         {children}
         {/* Room for the bar of a support session. */}

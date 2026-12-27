@@ -324,7 +324,7 @@ export function TableFrame({
       aria-label={label}
       tabIndex={0}
       className={cn(
-        "min-w-0 overflow-auto rounded-card border border-border/70 bg-background p-1.5 [scrollbar-width:thin]",
+        "min-w-0 overflow-auto rounded-card border border-border/70 bg-background p-1.5",
         className,
       )}
     >

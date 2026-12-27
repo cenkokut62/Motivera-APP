@@ -471,7 +471,7 @@ export function DataTable<T extends RowData>({
       <div
         ref={bodyRef}
         className={cn(
-          "relative overflow-x-auto [scrollbar-width:thin]",
+          "relative overflow-x-auto",
           !flush && "mx-2 rounded-card border border-border/70 bg-background p-1.5 pt-0",
           maxBody && "overflow-y-auto",
         )}
