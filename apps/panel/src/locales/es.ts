@@ -6486,4 +6486,7 @@ export default {
   "Mesaj gönderildi ama görev açılamadı. Mesajın menüsünden yeniden deneyin.":
     "El mensaje se envió pero no se pudo crear la tarea. Inténtelo de nuevo desde el menú del mensaje.",
   "Herkes bir seçeneğe oy verir.": "Cada persona vota una opción.",
+  "Son görülme bugün {time}": "Visto hoy a las {time}",
+  "Son görülme dün {time}": "Visto ayer a las {time}",
+  "Son görülme {date} {time}": "Visto el {date} {time}",
 } satisfies Catalog;

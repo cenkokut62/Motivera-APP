@@ -221,6 +221,15 @@ export function ChatProvider({ panel, children }: { panel: PanelState; children:
     return () => document.removeEventListener("visibilitychange", visible);
   }, [reloadAway, revision]);
 
+  // "Last seen" for direct conversations: the open panel says so every two minutes.
+  useEffect(() => {
+    if (locked) return;
+    const ping = () => void supabase.rpc("chat_ping", { p_tenant_id: tenantId }).then(() => {});
+    ping();
+    const timer = setInterval(ping, 120_000);
+    return () => clearInterval(timer);
+  }, [tenantId, locked]);
+
   // Who is online lives only in the realtime channel; nothing is stored.
   const [online, setOnline] = useState(new Set<string>());
   useEffect(() => {

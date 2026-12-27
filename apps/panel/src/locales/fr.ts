@@ -6539,4 +6539,7 @@ export default {
   "Mesaj gönderildi ama görev açılamadı. Mesajın menüsünden yeniden deneyin.":
     "Le message est envoyé mais la tâche n'a pas pu être créée. Réessayez depuis le menu du message.",
   "Herkes bir seçeneğe oy verir.": "Chacun vote pour une option.",
+  "Son görülme bugün {time}": "Vu aujourd'hui à {time}",
+  "Son görülme dün {time}": "Vu hier à {time}",
+  "Son görülme {date} {time}": "Vu le {date} à {time}",
 } satisfies Catalog;

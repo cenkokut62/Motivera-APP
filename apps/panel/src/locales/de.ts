@@ -6588,4 +6588,7 @@ export default {
   "Mesaj gönderildi ama görev açılamadı. Mesajın menüsünden yeniden deneyin.":
     "Die Nachricht wurde gesendet, die Aufgabe aber nicht erstellt. Versuchen Sie es über das Nachrichtenmenü erneut.",
   "Herkes bir seçeneğe oy verir.": "Alle stimmen für eine Option.",
+  "Son görülme bugün {time}": "Zuletzt heute um {time} gesehen",
+  "Son görülme dün {time}": "Zuletzt gestern um {time} gesehen",
+  "Son görülme {date} {time}": "Zuletzt gesehen {date} {time}",
 } satisfies Catalog;

@@ -6454,4 +6454,7 @@ export default {
   "Mesaj gönderildi ama görev açılamadı. Mesajın menüsünden yeniden deneyin.":
     "The message was sent but the task could not be created. Try again from the message menu.",
   "Herkes bir seçeneğe oy verir.": "Everyone votes for one option.",
+  "Son görülme bugün {time}": "Last seen today at {time}",
+  "Son görülme dün {time}": "Last seen yesterday at {time}",
+  "Son görülme {date} {time}": "Last seen {date} {time}",
 } satisfies Catalog;

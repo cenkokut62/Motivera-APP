@@ -51,7 +51,7 @@ import {
 import { Link } from "react-router";
 import { type Conversation, conversationName, useChat, useSignedUrls } from "../lib/chat";
 import { holdWatching } from "../lib/chat-sound";
-import { WithStatus, useStatus } from "./chat-status";
+import { WithStatus, lastSeenLabel, useStatus } from "./chat-status";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
 import { ChatInfo } from "./chat-dialogs";
@@ -500,6 +500,15 @@ export function ChatThread({
   const name = conversationName(chat, me);
   const closed = chat.direct && !others.some((m) => m.active);
   const otherStatus = chat.direct ? status(others[0]?.user_id) : null;
+  const [seenAt, setSeenAt] = useState<string | null>(null);
+  const offline = chat.direct && !root && !otherStatus;
+  useEffect(() => {
+    if (!offline) return;
+    void supabase.rpc("chat_last_seen", { p_conversation_id: chat.id }).then(({ data }) => {
+      setSeenAt(data as string | null);
+    });
+  }, [chat.id, offline]);
+  const seen = offline && seenAt ? lastSeenLabel(seenAt) : null;
   const readOnly = chat.send_admins_only && !chat.manageable;
   const mentionNames = [
     ...chat.members.flatMap((m) => (m.name ? [m.name] : [])),
@@ -556,6 +565,11 @@ export function ChatThread({
           <div className="flex min-w-0 flex-1 flex-col">
             <h2 className="flex items-center gap-2 font-heading text-[0.9375rem] font-semibold tracking-[-0.01em]">
               <span className="truncate">{name}</span>
+              {chat.direct && others[0]?.detail && (
+                <span className="min-w-0 truncate text-xs font-normal tracking-normal text-foreground-muted">
+                  - {others[0].detail}
+                </span>
+              )}
               {chat.muted && (
                 <BellOff
                   aria-label={t("Sessizde")}
@@ -563,12 +577,12 @@ export function ChatThread({
                 />
               )}
             </h2>
-            {(!chat.direct || closed || otherStatus) && (
+            {(!chat.direct || closed || otherStatus || seen) && (
               <p className="truncate text-xs text-foreground-muted">
                 {closed
                   ? t("Panel erişimi yok")
                   : chat.direct
-                    ? otherStatus?.label
+                    ? (otherStatus?.label ?? seen)
                     : chat.about
                       ? chat.about
                       : others.length === 0
@@ -723,6 +737,7 @@ export function ChatThread({
                     onRemind={() => setReminding(m)}
                     onTask={() => setAssigning(m)}
                     poll={polls.find((x) => x.message_id === m.id)}
+                    detail={chat.members.find((x) => x.user_id === m.author_id)?.detail}
                     onVoted={() => void loadMarks()}
                     tasks={tasks.filter((x) => x.message_id === m.id)}
                     onTasksChanged={() => void loadMarks()}
@@ -975,6 +990,7 @@ function MessageRow({
   onTasksChanged,
   poll,
   onVoted,
+  detail,
 }: {
   poll?: Poll;
   onVoted: () => void;
@@ -1010,6 +1026,8 @@ function MessageRow({
   onEdit: () => void;
   onDelete: () => void;
   onJump: (id: string) => void;
+  /** The writer's title and department, shown beside the name in groups. */
+  detail?: string | null;
 }) {
   const author = m.author_name ?? UNKNOWN_PERSON;
   return (
@@ -1033,7 +1051,10 @@ function MessageRow({
         )}
       >
         {showAuthor && !mine && starts && (
-          <span className="text-xs font-medium text-foreground-muted">{author}</span>
+          <span className="max-w-full truncate text-xs font-medium text-foreground-muted">
+            {author}
+            {detail && <span className="font-normal"> - {detail}</span>}
+          </span>
         )}
         <div
           className={cn(
