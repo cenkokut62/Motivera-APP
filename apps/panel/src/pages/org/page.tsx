@@ -167,7 +167,7 @@ export function OrganizationView({
           title={t("Önce şirketinizi ekleyin")}
           action={
             panel.permissions.has("org.edit") ? (
-              <Button onClick={() => setNaming({ kind: "organization", name: "" })}>
+              <Button onClick={() => setNaming({ kind: "organization", name: panel.tenantName })}>
                 <Plus />
                 {t("Şirket ekle")}
               </Button>

@@ -180,72 +180,133 @@ test("my requests shows the path and opens a similar one", async ({ page }) => {
   await expect(page.getByRole("dialog").getByLabel("Açıklama")).toHaveValue("Aile ziyareti");
 });
 
-test("an empty firm builds its structure from nothing and sees it as one chart", async ({
-  page,
-}) => {
-  await mockBackend(page, {
-    rpc: { my_permissions: ["panel.access", "org.view", "org.edit"] },
-  });
-  // The three tables the structure lives in remember what is written to them.
-  const rows: Record<string, Record<string, unknown>[]> = {
-    organizations: [],
-    departments: [],
-    positions: [],
+type Line = Record<string, unknown>;
+
+/** The organization tables, with apply_org_changes writing to them; `calls` is what it was sent. */
+async function structure(page: Page, { fail = () => false } = {}) {
+  const rows: Record<string, Line[]> = { organizations: [], departments: [], positions: [] };
+  const calls: Record<string, Line[]>[] = [];
+  const headers = {
+    "access-control-allow-origin": "*",
+    "access-control-allow-headers": "*",
+    "access-control-allow-methods": "*",
   };
-  let next = 0;
   await page.route(/supabase\.test\/rest\/v1\/(organizations|departments|positions)/, (route) => {
     const request = route.request();
-    const table = new URL(request.url()).pathname.split("/").pop()!;
-    const headers = {
-      "access-control-allow-origin": "*",
-      "access-control-allow-headers": "*",
-      "access-control-allow-methods": "*",
-    };
     if (request.method() === "OPTIONS") return route.fulfill({ json: {}, headers });
+    const table = new URL(request.url()).pathname.split("/").pop()!;
     let out = rows[table]!;
     if (request.method() === "POST") {
-      out = [request.postDataJSON()].flat().map((row) => ({
-        parent_department_id: null,
-        parent_position_id: null,
-        manager_employee_id: null,
-        team_id: null,
-        location_id: null,
-        headcount: null,
-        ...row,
-        id: `00000000-0000-4000-a000-${String(++next).padStart(12, "0")}`,
-      }));
+      out = [request.postDataJSON()].flat().map((row) => ({ ...row, id: "o1" }));
       rows[table]!.push(...out);
     }
     const one = request.headers().accept?.includes("vnd.pgrst.object");
     return route.fulfill({ json: one ? out[0] : out, headers });
   });
+  await page.route(/supabase\.test\/rest\/v1\/rpc\/apply_org_changes/, (route) => {
+    const request = route.request();
+    if (request.method() === "OPTIONS") return route.fulfill({ json: {}, headers });
+    const changes = request.postDataJSON().p_changes as Record<string, Line[]>;
+    calls.push(changes);
+    if (fail()) return route.fulfill({ status: 403, json: { code: "42501" }, headers });
+    for (const u of changes.add_units ?? [])
+      rows.departments!.push({
+        id: u.id,
+        organization_id: u.organization_id,
+        parent_department_id: u.parent,
+        kind: u.kind,
+        name: u.name,
+        manager_title: u.title,
+      });
+    for (const u of changes.set_units ?? []) {
+      const row = rows.departments!.find((d) => d.id === u.id)!;
+      if ("name" in u) row.name = u.name;
+      if ("title" in u) row.manager_title = u.title;
+      if ("parent" in u) row.parent_department_id = u.parent;
+    }
+    for (const id of changes.del_units ?? [])
+      rows.departments = rows.departments!.filter((d) => d.id !== (id as unknown));
+    return route.fulfill({ json: null, headers });
+  });
+  return { rows, calls };
+}
+
+const names = (rows: Record<string, Line[]>) => rows.departments!.map((d) => d.name);
+
+test("an empty firm builds its structure; typing saves once and undo takes it back", async ({
+  page,
+}) => {
+  await mockBackend(page, {
+    rpc: { my_permissions: ["panel.access", "org.view", "org.edit", "employees.view"] },
+  });
+  const { rows, calls } = await structure(page);
   await signIn(page);
   await page.goto("/ornek-tekstil/organizasyon");
-  await page.getByRole("button", { name: "Departmanları seç" }).click();
-  const dialog = page.getByRole("dialog");
-  for (const name of ["Muhasebe", "Satış"]) {
-    await dialog.getByLabel("Listede yok mu?").fill(name);
-    await dialog.getByLabel("Listede yok mu?").press("Enter");
-  }
-  await dialog.getByRole("button", { name: "2 departmanı ekle" }).click();
-  await expect(page.getByRole("region", { name: "Satış departmanı" })).toBeVisible();
-  expect(rows.organizations).toHaveLength(1);
-  expect(rows.departments!.map((d) => d.name)).toEqual(["Muhasebe", "Satış"]);
+  await page.getByRole("button", { name: "Şirket ekle" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Ekle", exact: true }).click();
 
-  // Roles: one click opens the field, then only typing; it stays open for the next one.
-  const sales = page.getByRole("region", { name: "Satış departmanı" });
-  await sales.getByRole("button", { name: "Görev ekle" }).click();
-  for (const name of ["Satış Müdürü", "Satış Temsilcisi"]) {
-    await sales.getByLabel("Görev ekle").fill(name);
-    // Enabled once the previous one is saved; Enter before that keeps the text and does nothing.
-    await expect(sales.getByRole("button", { name: "Ekle", exact: true })).toBeEnabled();
-    await sales.getByLabel("Görev ekle").press("Enter");
-    await expect(sales.getByText(name).first()).toBeVisible();
-  }
+  await page.getByRole("button", { name: "Liste", exact: true }).click();
+  const add = page.getByLabel("Departman ekle, Enter");
+  await add.fill("Muhasebe");
+  await add.press("Enter");
+  await add.fill("Satış");
+  await add.press("Enter");
+  await expect.poll(() => names(rows)).toEqual(["Muhasebe", "Satış"]);
 
-  await page.getByRole("tab", { name: "Şema" }).click();
-  const card = page.getByRole("group", { name: "Satış departmanı" });
-  await expect(card.getByRole("button", { name: /Satış Temsilcisi/ })).toBeVisible();
+  const before = calls.length;
+  const line = page.getByLabel("Birim adı").first();
+  await line.press("End");
+  await line.pressSequentially(" Birimi");
+  expect(calls).toHaveLength(before);
+  await line.blur();
+  await expect.poll(() => names(rows)).toEqual(["Muhasebe Birimi", "Satış"]);
+  expect(calls).toHaveLength(before + 1);
+
+  await page.getByRole("button", { name: "Geri al" }).click();
+  await expect.poll(() => names(rows)).toEqual(["Muhasebe", "Satış"]);
+
+  // A draft writes nothing until it is applied.
+  await page.getByRole("button", { name: "Taslakta dene" }).click();
+  const sent = calls.length;
+  await add.fill("Depo");
+  await add.press("Enter");
+  await expect(page.getByLabel("Birim adı")).toHaveCount(3);
+  expect(calls).toHaveLength(sent);
+  await page.getByRole("button", { name: "Uygula" }).click();
+  await expect.poll(() => names(rows)).toEqual(["Muhasebe", "Satış", "Depo"]);
+});
+
+test("a refused change is taken back and someone without the right cannot edit", async ({
+  page,
+}) => {
+  await mockBackend(page, {
+    rpc: { my_permissions: ["panel.access", "org.view", "org.edit", "employees.view"] },
+    tables: { organizations: [{ id: "o1", name: "Örnek Tekstil A.Ş." }] },
+  });
+  let refuse = true;
+  const { calls } = await structure(page, { fail: () => refuse });
+  await page.route(/supabase\.test\/rest\/v1\/organizations/, (route) =>
+    route.fulfill({
+      json: [{ id: "o1", name: "Örnek Tekstil A.Ş." }],
+      headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" },
+    }),
+  );
+  await signIn(page);
+  await page.goto("/ornek-tekstil/organizasyon");
+  await page.getByRole("button", { name: "Liste", exact: true }).click();
+  const add = page.getByLabel("Departman ekle, Enter");
+  await add.fill("Muhasebe");
+  await add.press("Enter");
+  await expect(page.getByText("Kaydedilemedi.", { exact: false })).toBeVisible();
+  await expect(page.getByLabel("Birim adı")).toHaveCount(0);
+  expect(calls).toHaveLength(1);
+  refuse = false;
+
+  await mockBackend(page, { rpc: { my_permissions: ["panel.access", "org.view"] } });
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Organizasyon yapısı" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Taslakta dene" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Geri al" })).toHaveCount(0);
 });
 
 const ME = "00000000-0000-4000-a000-000000000001";
