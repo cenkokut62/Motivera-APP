@@ -14,7 +14,7 @@ import {
   toast,
 } from "@motivera/ui";
 import { CalendarClock, CircleCheck, Trash2 } from "@motivera/ui/icons";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
@@ -131,11 +131,14 @@ export function RemindDialog({
 
 export function NewTaskDialog({
   messageId,
+  compose,
   people,
   onClose,
   onDone,
 }: {
-  messageId: string;
+  /** null: the task has no message yet; its title is posted first and the task hangs on that. */
+  messageId: string | null;
+  compose?: { conversationId: string; thread?: string };
   people: { id: string; name: string }[];
   onClose: () => void;
   onDone: () => void;
@@ -144,18 +147,44 @@ export function NewTaskDialog({
   const [assignee, setAssignee] = useState(people.length === 1 ? people[0]!.id : "");
   const [due, setDue] = useState("");
   const [busy, setBusy] = useState(false);
+  // One id for the posted title, so a retry after a lost answer does not post it twice.
+  const posted = useRef(crypto.randomUUID());
   async function save() {
     if (!title.trim() || !assignee) return;
     setBusy(true);
+    let target = messageId;
+    if (!target) {
+      target = posted.current;
+      const sent = await supabase.rpc("chat_send", {
+        p_conversation_id: compose!.conversationId,
+        p_id: target,
+        p_body: title.trim(),
+        p_thread: compose!.thread ?? null,
+        p_mentions: [],
+      });
+      if (sent.error) {
+        setBusy(false);
+        return void toast.error(
+          sent.error.code === "22023" ? sent.error.message : t("Görev oluşturulamadı"),
+        );
+      }
+    }
     const { error } = await supabase.rpc("chat_task_create", {
-      p_message_id: messageId,
+      p_message_id: target,
       p_title: title,
       p_assignee: assignee,
       p_due_on: due || null,
     });
     setBusy(false);
-    if (error)
-      return void toast.error(error.code === "22023" ? error.message : t("Görev oluşturulamadı"));
+    if (error) {
+      if (messageId)
+        return void toast.error(error.code === "22023" ? error.message : t("Görev oluşturulamadı"));
+      // The message is already there: close, so that a second try does not post it again.
+      toast.error(t("Mesaj gönderildi ama görev açılamadı. Mesajın menüsünden yeniden deneyin."), {
+        description: error.code === "22023" ? error.message : undefined,
+      });
+      return onDone();
+    }
     toast.success(t("Görev verildi"));
     onDone();
   }
@@ -164,7 +193,11 @@ export function NewTaskDialog({
       <DialogContent
         icon={CircleCheck}
         title={t("Görev oluştur")}
-        description={t("Başlığı siz yazarsınız, görev mesaja bağlanır.")}
+        description={
+          messageId
+            ? t("Başlığı siz yazarsınız, görev mesaja bağlanır.")
+            : t("Başlık sohbete mesaj olarak gider, görev ona bağlanır.")
+        }
         footer={
           <>
             <Button variant="secondary" onClick={onClose}>

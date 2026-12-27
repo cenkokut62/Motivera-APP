@@ -2064,3 +2064,79 @@ test("chat sets a reminder and makes a task from a message", async ({ page }) =>
     .poll(() => calls.chat_task_close?.[0])
     .toEqual({ p_task_id: "00000000-0000-4000-a000-000000000d02" });
 });
+
+test("chat starts a poll and a task from the slash commands", async ({ page }) => {
+  const message = {
+    id: "00000000-0000-4000-a000-000000000e01",
+    author_id: CHAT_MERT,
+    author_name: "Mert Aksoy",
+    body: "Ekip yemeği hangi gün olsun?",
+    reply: null,
+    files: [],
+    deleted: false,
+    edited_at: null,
+    created_at: "2026-12-27T09:00:00.000000+00:00",
+    event: null,
+    event_name: null,
+  };
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_features: ["chat"],
+      my_permissions: ["panel.access"],
+      chat_list: [CHAT_GROUP],
+      chat_messages_of: [message],
+      chat_polls_of: [
+        {
+          message_id: message.id,
+          options: ["7 Ocak Perşembe", "8 Ocak Cuma"],
+          counts: [5, 8],
+          mine: null,
+        },
+      ],
+    },
+  });
+  await signIn(page);
+  await page.goto(`/ornek-tekstil/sohbet/${CHAT_GROUP.id}`);
+  const chat = page.getByRole("region", { name: "Ocak bordrosu" });
+  await chat.getByRole("button", { name: /8 Ocak Cuma/ }).click();
+  await expect.poll(() => calls.chat_vote?.[0]).toEqual({ p_message_id: message.id, p_choice: 1 });
+
+  const box = chat.getByRole("textbox", { name: "Mesaj" });
+  await box.fill("/");
+  await expect(page.getByRole("option")).toHaveCount(2);
+  await page.screenshot({ path: "test-results/chat-commands.png" });
+  // The button does not wipe what was typed.
+  await box.fill("/klasör/dosya");
+  await expect(chat.getByRole("button", { name: "Komutlar" })).toBeDisabled();
+  // A path is an ordinary message.
+  await box.fill("/klasör/dosya");
+  await expect(page.getByRole("option")).toHaveCount(0);
+  await box.press("Enter");
+  await expect.poll(() => calls.chat_send?.[0]).toMatchObject({ p_body: "/klasör/dosya" });
+
+  await box.fill("/anket");
+  await box.press("Enter");
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("textbox", { name: "Soru" }).fill("Toplantı ne zaman?");
+  await dialog.getByRole("textbox", { name: "1. seçenek" }).fill("Sabah");
+  await dialog.getByRole("textbox", { name: "2. seçenek" }).fill("Öğleden sonra");
+  await page.screenshot({ path: "test-results/chat-poll-new.png" });
+  await dialog.getByRole("button", { name: "Anketi gönder" }).click();
+  await expect
+    .poll(() => calls.chat_poll_create?.[0])
+    .toMatchObject({ p_question: "Toplantı ne zaman?", p_options: ["Sabah", "Öğleden sonra"] });
+
+  await chat.getByRole("button", { name: "Komutlar" }).click();
+  await page.getByRole("option", { name: /Görev ver/ }).click();
+  await dialog.getByRole("textbox", { name: "Görev" }).fill("Salonu ayırt");
+  await dialog.getByRole("combobox", { name: "Kime" }).click();
+  await page.getByRole("option", { name: "Mert Aksoy" }).click();
+  await dialog.getByRole("button", { name: "Görevi ver" }).click();
+  await expect.poll(() => calls.chat_task_create?.[0]).toMatchObject({ p_title: "Salonu ayırt" });
+  expect(calls.chat_task_create![0]!.p_message_id).toBe(calls.chat_send![1]!.p_id);
+
+  await page.setViewportSize({ width: 375, height: 760 });
+  await page.evaluate(() => document.documentElement.classList.add("dark"));
+  await box.fill("/");
+  await page.screenshot({ path: "test-results/chat-poll-phone.png" });
+});
