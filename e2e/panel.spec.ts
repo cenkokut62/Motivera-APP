@@ -2500,4 +2500,63 @@ test("chat lists shared files and links, views them in place and shows who a mem
   await page.screenshot({ path: "test-results/chat-rows-375-dark.png" });
   await chat.getByRole("button", { name: "Grup bilgisi" }).click();
   await page.screenshot({ path: "test-results/chat-info-375-dark.png" });
+  // On a phone the panel makes way for the message it jumps to.
+  await info.getByRole("tab", { name: "Bağlantılar" }).click();
+  await info.getByRole("button", { name: "Mesaja git" }).click();
+  await expect(info).toHaveCount(0);
+  await expect(chat.getByRole("link", { name: "https://motivera.app/yardim" })).toBeInViewport();
+});
+
+test("chat opens a PDF in place and writes to a member without offering the personnel card", async ({
+  page,
+}) => {
+  const message = (
+    n: number,
+    author: string,
+    name: string,
+    body: string,
+    files: unknown[] = [],
+  ) => ({
+    id: `00000000-0000-4000-a000-000000000e0${n}`,
+    author_id: author,
+    author_name: name,
+    body,
+    reply: null,
+    files,
+    deleted: false,
+    edited_at: null,
+    created_at: `2026-12-27T09:0${n}:00.000000+00:00`,
+    event: null,
+    event_name: null,
+  });
+  const pdf = { path: "ornek/p", name: "fuar-plani.pdf", mime: "application/pdf", size: 180_000 };
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_features: ["chat"],
+      my_permissions: ["panel.access"],
+      chat_list: [CHAT_GROUP],
+      chat_messages_of: [
+        message(3, CHAT_ME, "Elif Kaya", "Ben de bakıyorum."),
+        message(2, CHAT_MERT, "Mert Aksoy", "Plan ektedir.", [pdf]),
+        message(1, CHAT_ME, "Elif Kaya", "Fuar hazırlığı için buradan yazalım."),
+      ],
+      chat_start: CHAT_DIRECT.id,
+    },
+  });
+  await signIn(page);
+  await page.goto(`/ornek-tekstil/sohbet/${CHAT_GROUP.id}`);
+  const chat = page.getByRole("region", { name: "Ocak bordrosu" });
+  await expect(chat.getByText("Ben de bakıyorum.")).toBeVisible();
+  await page.screenshot({ path: "test-results/chat-rows-talk.png" });
+  await chat.getByRole("button", { name: /fuar-plani.pdf/ }).click();
+  await expect(page.getByRole("dialog").getByRole("heading", { name: pdf.name })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await chat.getByRole("button", { name: "Mert Aksoy: kişi kartı" }).click();
+  const card = page.getByRole("dialog");
+  await expect(card.getByRole("button", { name: "Mesaj gönder" })).toBeVisible();
+  await expect(card.getByRole("link", { name: "Personel kartını aç" })).toHaveCount(0);
+  await card.getByRole("button", { name: "Mesaj gönder" }).click();
+  await expect.poll(() => calls.chat_start?.[0]).toMatchObject({ p_users: [CHAT_MERT] });
+  await expect(page).toHaveURL(new RegExp(`/sohbet/${CHAT_DIRECT.id}$`));
 });

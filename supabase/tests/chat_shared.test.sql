@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(7);
+select plan(8);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000058a0', 'cn-owner-a@example.invalid'),
@@ -75,8 +75,15 @@ select ok((select bool_and(m ->> 'employee_id' is not null) from public.chat_lis
 select pg_temp.as_user('a3');
 select is((select name from public.chat_files_of(pg_temp.c())), 'dosya2.pdf', 'nothing from before joining');
 reset role;
+update private.chat_messages set thread_id = pg_temp.m(1) where id = pg_temp.m(2);
+set local role authenticated;
+select pg_temp.as_user('a1');
+select is((select thread_id from public.chat_files_of(pg_temp.c()) where name = 'dosya2.pdf'), pg_temp.m(1),
+  'a file in a reply names its thread');
+reset role;
 update private.chat_messages set deleted_at = now(), body = null where id = pg_temp.m(2);
 set local role authenticated;
+select pg_temp.as_user('a3');
 select is((select count(*)::int from public.chat_links_of(pg_temp.c())), 0, 'deleted and earlier ones are gone');
 select pg_temp.as_user('b0');
 select throws_ok($$ select public.chat_files_of(pg_temp.c()) $$, '42501', null, 'another firm cannot read files');

@@ -185,6 +185,7 @@ export function ChatThread({
   const [editing, setEditing] = useState<ChatMessage | null>(null);
   const [deleting, setDeleting] = useState<ChatMessage | null>(null);
   const [info, setInfo] = useState(false);
+  const infoButton = useRef<HTMLButtonElement>(null);
   const [person, setPerson] = useState<string | null>(null);
   // The open file and the list the arrows walk through.
   const [viewer, setViewer] = useState<{ files: ChatFile[]; path: string } | null>(null);
@@ -547,6 +548,7 @@ export function ChatThread({
       : t("{count} kişi okudu", { count: readers.length });
   }
 
+  const self = chat.members.find((x) => x.user_id === panel.userId);
   const view = (
     <section
       aria-label={root ? t("Yanıt dizisi") : name}
@@ -631,6 +633,7 @@ export function ChatThread({
             variant="ghost"
             size="icon"
             aria-label={chat.direct ? t("Sohbet bilgisi") : t("Grup bilgisi")}
+            ref={infoButton}
             aria-expanded={info}
             onClick={() => {
               setThread(null);
@@ -691,6 +694,7 @@ export function ChatThread({
             const starts =
               newDay ||
               divider?.id === m.id ||
+              (!!root && prev?.id === root) ||
               !!prev?.event ||
               prev?.author_id !== m.author_id ||
               micros(m.created_at) - micros(prev.created_at) > BLOCK;
@@ -716,6 +720,7 @@ export function ChatThread({
                     mine={mine}
                     starts={starts}
                     onPerson={setPerson}
+                    member={chat.members.some((x) => x.user_id === m.author_id)}
                     me={chat.members.find((x) => x.user_id === panel.userId)?.name}
                     onView={(path) =>
                       setViewer({
@@ -809,8 +814,21 @@ export function ChatThread({
               </div>
             );
           })}
-          {pending.map((p) => (
-            <div key={p.id} className="mt-1 flex flex-col items-start pl-11">
+          {pending.map((p, i) => (
+            <div key={p.id} className="relative mt-1 flex flex-col items-start pl-11">
+              {i === 0 && (messages?.at(-1)?.author_id !== me || !!messages?.at(-1)?.event) && (
+                <>
+                  <span className="absolute top-2 left-0">
+                    <Avatar
+                      name={self?.name ?? UNKNOWN_PERSON}
+                      id={me}
+                      size={32}
+                      src={avatar(self?.avatar_path)}
+                    />
+                  </span>
+                  <span className="mt-2 text-sm font-semibold">{self?.name ?? UNKNOWN_PERSON}</span>
+                </>
+              )}
               <div className="max-w-[75ch] text-sm opacity-70">
                 {p.body && <p className="break-words whitespace-pre-wrap">{p.body}</p>}
                 {p.files.map((f) => (
@@ -1003,9 +1021,17 @@ export function ChatThread({
           chat={chat}
           pins={pins}
           version={`${messages?.at(-1)?.id}:${messages?.filter((m) => m.deleted).length}`}
-          onClose={() => setInfo(false)}
+          onClose={() => {
+            setInfo(false);
+            infoButton.current?.focus();
+          }}
           onLeft={onLeft}
-          onJump={(id) => void jump(id)}
+          onJump={(id, replyOf) => {
+            // Over the conversation the panel would hide what it jumps to.
+            if (!window.matchMedia("(min-width: 1536px)").matches) setInfo(false);
+            if (replyOf) openThread(replyOf, id);
+            else void jump(id);
+          }}
           onPerson={setPerson}
           onView={(files, path) => setViewer({ files, path })}
         />
@@ -1082,7 +1108,9 @@ function MessageRow({
   onPerson,
   onView,
   me,
+  member,
 }: {
+  member: boolean;
   /** My own name, to mark where I am mentioned. */
   me?: string | null;
   onPerson: (userId: string) => void;
@@ -1128,7 +1156,8 @@ function MessageRow({
   detail?: string | null;
 }) {
   const author = m.author_name ?? UNKNOWN_PERSON;
-  const toMe = !mine && !m.deleted && !!me && !!m.body?.includes(`@${me}`);
+  const toMe =
+    !mine && !m.deleted && !!me && !!m.body && mentionParts(m.body, [me]).some((p) => p.mention);
   return (
     <div
       id={`mesaj-${m.id}`}
@@ -1143,6 +1172,8 @@ function MessageRow({
           <button
             type="button"
             aria-label={t("{name}: kişi kartı", { name: author })}
+            // Someone who left the conversation has no card here.
+            disabled={!member}
             onClick={() => m.author_id && onPerson(m.author_id)}
             className="block rounded-full"
           >

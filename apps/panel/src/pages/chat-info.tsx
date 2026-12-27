@@ -12,11 +12,13 @@ import { WithStatus } from "./chat-status";
 
 interface SharedFile extends ChatFile {
   message_id: string;
+  thread_id: string | null;
   author_name: string | null;
   created_at: string;
 }
 interface SharedLink {
   message_id: string;
+  thread_id: string | null;
   body: string;
   author_name: string | null;
   created_at: string;
@@ -44,7 +46,8 @@ export function InfoPanel({
   version: string;
   onClose: () => void;
   onLeft: () => void;
-  onJump: (id: string) => void;
+  /** `thread` is set when the message is a reply in one. */
+  onJump: (id: string, thread?: string | null) => void;
   onPerson: (userId: string) => void;
   onView: (files: ChatFile[], path: string) => void;
 }) {
@@ -89,8 +92,8 @@ export function InfoPanel({
       : list === null
         ? note(t("Liste yüklenemedi."))
         : list.length === 0 && note(empty);
-  const jumpTo = (id: string) => (
-    <Button variant="link" size="sm" className="h-auto" onClick={() => onJump(id)}>
+  const jumpTo = (id: string, thread?: string | null) => (
+    <Button variant="link" size="sm" className="h-auto" onClick={() => onJump(id, thread)}>
       {t("Mesaja git")}
     </Button>
   );
@@ -99,7 +102,8 @@ export function InfoPanel({
     <aside
       aria-label={title}
       onKeyDown={(e) => e.key === "Escape" && !e.defaultPrevented && onClose()}
-      className="absolute inset-y-0 right-0 z-20 flex w-full max-w-[24rem] flex-col border-l border-border bg-background shadow-(--shadow-pop) min-[1700px]:static min-[1700px]:shadow-none"
+      // Docks at the same width as the reply thread.
+      className="absolute inset-y-0 right-0 z-20 flex w-full flex-col border-border bg-background shadow-(--shadow-pop) sm:w-[24rem] sm:border-l 2xl:static 2xl:shrink-0 2xl:shadow-none"
     >
       <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border px-4">
         <h2 className="font-heading text-[0.9375rem] font-semibold">{title}</h2>
@@ -181,7 +185,7 @@ export function InfoPanel({
                       {fileSize(f.size)} · {f.author_name ?? UNKNOWN_PERSON} · {when(f.created_at)}
                     </span>
                   </span>
-                  {jumpTo(f.message_id)}
+                  {jumpTo(f.message_id, f.thread_id)}
                 </li>
               ))}
             </ul>
@@ -209,7 +213,7 @@ export function InfoPanel({
                           {l.author_name ?? UNKNOWN_PERSON} · {when(l.created_at)}
                         </span>
                       </span>
-                      {jumpTo(l.message_id)}
+                      {jumpTo(l.message_id, l.thread_id)}
                     </li>
                   )),
               )}

@@ -93,10 +93,13 @@ export function FileViewer({
               <ArrowRight />
             </Button>
           </div>
-          <Button variant="secondary" onClick={() => void downloadFile(file)}>
-            <Download />
-            {t("İndir")}
-          </Button>
+          {/* The PDF pane has its own download. */}
+          {image && (
+            <Button variant="secondary" onClick={() => void downloadFile(file)}>
+              <Download />
+              {t("İndir")}
+            </Button>
+          )}
         </div>
       </DialogContent>
     </Dialog>
