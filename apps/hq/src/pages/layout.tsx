@@ -11,7 +11,7 @@ import {
   ThemeToggle,
   TooltipProvider,
 } from "@motivera/ui";
-import { Contact, Handshake, ServerCog, ShieldAlert } from "lucide-react";
+import { Contact, Handshake, Landmark, ServerCog, ShieldAlert } from "lucide-react";
 import {
   Activity,
   FileClock,
@@ -85,6 +85,13 @@ const NAV: {
     icon: <Mail />,
     permission: "hq.email_templates.edit",
     group: "Müşteriler",
+  },
+  {
+    to: "/odemeler",
+    label: "Ödemeler",
+    icon: <Landmark />,
+    permission: ["hq.billing.manage", "hq.bank.manage"],
+    group: "Gelir",
   },
   {
     to: "/paketler",
