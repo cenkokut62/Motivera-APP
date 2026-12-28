@@ -7101,4 +7101,5 @@ export default {
   Değerlendirici: "Beurteilende Person",
   "Düzeltilen puan": "Angepasste Bewertung",
   "Görüş verenler": "Feedbackgeber",
+  "Banka hesabı": "Bankkonto",
 } satisfies Catalog;

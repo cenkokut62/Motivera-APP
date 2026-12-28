@@ -7051,4 +7051,5 @@ export default {
   Değerlendirici: "Évaluateur",
   "Düzeltilen puan": "Note ajustée",
   "Görüş verenler": "Évaluateurs",
+  "Banka hesabı": "Compte bancaire",
 } satisfies Catalog;

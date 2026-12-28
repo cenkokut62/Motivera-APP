@@ -6962,4 +6962,5 @@ export default {
   Değerlendirici: "Reviewer",
   "Düzeltilen puan": "Adjusted score",
   "Görüş verenler": "Reviewers",
+  "Banka hesabı": "Bank account",
 } satisfies Catalog;
