@@ -1,6 +1,6 @@
 ---
 title: İşlem Rehberi
-version: 2.2
+version: 2.3
 updated: 28 Aralık 2026
 ---
 
