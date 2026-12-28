@@ -3240,6 +3240,19 @@ test("subscription: a transfer order shows the account and code, then opens the 
   await page.getByRole("button", { name: "Ödemeyi yaptım, bildir" }).click();
   await page.getByRole("button", { name: "Bildirimi gönder" }).click();
   await expect(page.getByText("Dekontu ekleyin")).toBeVisible();
+  // Typed the Turkish way: dots group thousands, the dot key is the comma, deleting works.
+  const amount = page.getByLabel("Gönderdiğiniz tutar (TRY)");
+  await expect(amount).toHaveValue("1.192,00");
+  await amount.fill("");
+  await amount.pressSequentially("11925.5");
+  await expect(amount).toHaveValue("11.925,5");
+  await amount.press("Home");
+  await amount.press("ArrowRight");
+  await amount.press("Delete");
+  await expect(amount).toHaveValue("1.925,5");
+  await amount.fill("1192");
+  await amount.blur();
+  await expect(amount).toHaveValue("1.192,00");
   await page.getByLabel("Gönderdiğiniz banka").click();
   await page.getByRole("option", { name: "Akbank" }).click();
   await page.getByLabel("İşlem saati").fill("10:30");
@@ -3400,4 +3413,42 @@ test("subscription: a paid transfer period renews early by transfer only", async
   await expect(page.getByRole("button", { name: "Fatura" })).toBeVisible();
   await expect(page.getByRole("radio", { name: "Kredi / banka kartı" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Havale bilgilerini göster" })).toBeVisible();
+});
+
+test("profile: an IBAN is typed in groups and sent without spaces", async ({ page }) => {
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_iban: { current: "TR** **** **** **** **** 1326", request: null },
+      request_iban_change: null,
+    },
+    tables: {
+      employees: [
+        {
+          id: "00000000-0000-4000-a000-0000000000e1",
+          first_name: "Elif",
+          last_name: "Kaya",
+          employee_no: "S-001",
+          hire_date: "2024-01-02",
+          avatar_path: null,
+          position: null,
+          employee_personal: [],
+        },
+      ],
+    },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/profil");
+  await expect(page.getByText("TR** **** **** **** **** **13 26")).toBeVisible();
+  await page.getByRole("button", { name: "Değiştir" }).last().click();
+  const box = page.getByLabel("Yeni IBAN");
+  await box.pressSequentially("tr330006100519786457841326");
+  await expect(box).toHaveValue("TR33 0006 1005 1978 6457 8413 26");
+  // Backspace on a space takes the digit before it, not nothing.
+  for (let i = 0; i < 2; i++) await box.press("ArrowLeft");
+  await box.press("Backspace");
+  await expect(box).toHaveValue("TR33 0006 1005 1978 6457 8412 6");
+  await box.fill("TR33 0006 1005 1978 6457 8413 26");
+  await page.getByRole("button", { name: "Gönder" }).click();
+  await expect.poll(() => calls.request_iban_change?.length).toBe(1);
+  expect(calls.request_iban_change![0]).toMatchObject({ p_iban: "TR330006100519786457841326" });
 });
