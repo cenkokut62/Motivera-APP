@@ -1,111 +1,84 @@
-import { t } from "@motivera/ui/i18n";
 import {
+  Avatar,
   Badge,
-  Block,
   Button,
   Checkbox,
   ConfirmDialog,
   EmptyState,
   Field,
+  Illustration,
   Input,
   Page,
-  Row,
-  Rows,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Tabs,
+  TabsList,
+  TabsTrigger,
   Textarea,
-  blockBodyClass,
+  cn,
   toast,
 } from "@motivera/ui";
-import { Activity } from "@motivera/ui/icons";
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import {
+  Activity,
+  ArrowRight,
+  Bell,
+  Check,
+  Download,
+  MessageSquareText,
+  Plus,
+  TriangleAlert,
+  Users,
+} from "@motivera/ui/icons";
+import { t } from "@motivera/ui/i18n";
+import { type ComponentType, useCallback, useEffect, useState } from "react";
+import { Link } from "react-router";
 import { usePanel } from "../lib/panel";
 import { supabase } from "../lib/supabase";
+import { Calibration } from "./performance-calibration";
+import {
+  type Colleague,
+  day,
+  fail,
+  gap,
+  type Period,
+  type Person,
+  type Role,
+  type Row,
+  STAGE,
+  type Stage,
+} from "./performance-data";
+import { Detail } from "./performance-detail";
+import { NewPeriod } from "./performance-new";
 
-const STAGE = {
-  goals: t("Hedef belirleme"),
-  review: t("Değerlendirme"),
-  calibration: t("Kalibrasyon"),
-  shared: t("Paylaşıldı"),
-} as const;
-type Stage = keyof typeof STAGE;
-const NEXT: Partial<Record<Stage, { label: string; point: string }>> = {
-  goals: {
-    label: t("Değerlendirmeyi başlat"),
-    point: t("Hedefler artık değiştirilemez. Çalışanlara bildirim gider."),
-  },
-  review: {
-    label: t("Kalibrasyona geç"),
-    point: t("Yeni değerlendirme alınmaz, puanlar yönetici değerlendirmesinden hesaplanır."),
-  },
-  calibration: {
-    label: t("Sonuçları paylaş"),
-    point: t("Herkes kendi puanını ve yönetici değerlendirmesini görür."),
-  },
-};
-const ROLE = {
+const ROLE: Record<Role, string> = {
   self: t("Ben"),
   manager: t("Ekibim"),
   peer: t("Görüşüm istendi"),
   hr: t("Diğer"),
-} as const;
-
-interface Period {
-  id: string;
-  name: string;
-  stage: Stage;
-  goal_weight: number;
-}
-interface Person {
-  employee_id: string;
-  full_name: string;
-  role: keyof typeof ROLE;
-  done: boolean;
-  score: number | null;
-}
-interface Item {
-  id: string;
-  weight: number;
-  title?: string;
-  name?: string;
-}
-interface Review {
-  scores: Record<string, number>;
-  comment: string | null;
-}
-interface View {
-  goals: Item[];
-  competencies: Item[];
-  mine: Review | null;
-  self: Review | null;
-  manager: Review | null;
-  peers: {
-    count: number;
-    scores: Record<string, number> | null;
-    comments: string[] | null;
-    names: string[] | null;
-  } | null;
-  peer_ids: string[] | null;
-  score: number | null;
-  calibration_reason: string | null;
-}
-
-const fail = (error: { code?: string; message: string }) =>
-  toast.error(error.code === "22023" ? error.message : t("Kaydedilemedi. Tekrar deneyin."));
+};
+type Stat = [ComponentType<{ className?: string; "aria-hidden"?: boolean }>, string, string];
 
 /** /:slug/performans — periods, goals, self, manager and colleague reviews, score and calibration. */
 export function PerformancePage() {
   const panel = usePanel();
   const manage = panel.permissions.has("performance.manage");
-  const [periods, setPeriods] = useState<Period[]>([]);
+  const [periods, setPeriods] = useState<Period[]>();
   const [chosen, setChosen] = useState("");
-  const [people, setPeople] = useState<Person[]>([]);
-  const [open, setOpen] = useState<Person>();
-  const [confirm, setConfirm] = useState(false);
-  const period = periods.find((p) => p.id === chosen) ?? periods[0];
+  // What is loaded belongs to one period; another period starts empty.
+  const [data, setData] = useState<{ period: string; people: Person[]; rows: Row[] }>();
+  const [colleagues, setColleagues] = useState<Colleague[]>([]);
+  const [selfId, setSelfId] = useState<string>();
+  const [selected, setSelected] = useState("");
+  const [find, setFind] = useState("");
+  const [tab, setTab] = useState("people");
+  const [dialog, setDialog] = useState<"next" | "back" | "new">();
+  const [exempt, setExempt] = useState<string[]>([]);
+  const [reason, setReason] = useState("");
+  const period = periods?.find((p) => p.id === chosen) ?? periods?.[0];
+  const id = period?.id;
 
   const load = useCallback(async () => {
     const { data } = await supabase.rpc("perf_periods", { p_tenant_id: panel.tenantId });
@@ -115,578 +88,488 @@ export function PerformancePage() {
     void load();
   }, [load, panel.revision]);
 
+  useEffect(() => {
+    void supabase
+      .from("employees")
+      .select("id, first_name, last_name, user_id")
+      .eq("tenant_id", panel.tenantId)
+      .neq("status", "left")
+      .order("first_name")
+      .returns<(Colleague & { user_id: string | null })[]>()
+      .then(({ data }) => setColleagues(data ?? []));
+  }, [panel.tenantId]);
+  useEffect(() => {
+    void supabase.auth
+      .getUser()
+      .then(({ data }) =>
+        setSelfId(
+          (colleagues as (Colleague & { user_id?: string | null })[]).find(
+            (c) => c.user_id && c.user_id === data.user?.id,
+          )?.id,
+        ),
+      );
+  }, [colleagues]);
+
   const loadPeople = useCallback(async () => {
-    if (!period) return;
-    const { data } = await supabase.rpc("perf_people", { p_period_id: period.id });
-    setPeople((data ?? []) as Person[]);
-  }, [period]);
+    if (!id) return;
+    const [people, rows] = await Promise.all([
+      supabase.rpc("perf_people", { p_period_id: id }),
+      manage ? supabase.rpc("perf_overview", { p_period_id: id }) : Promise.resolve({ data: [] }),
+    ]);
+    setData({
+      period: id,
+      people: (people.data ?? []) as Person[],
+      rows: (rows.data ?? []) as Row[],
+    });
+  }, [id, manage]);
   useEffect(() => {
     void loadPeople();
   }, [loadPeople]);
 
+  const current = data && data.period === id ? data : undefined;
+  const rows = current?.rows ?? [];
+  // One line per person: what the caller owes them wins over the HR view.
+  const list = [
+    ...new Map(
+      [...(current?.people ?? [])]
+        .sort((a, b) => Number(a.role !== "hr") - Number(b.role !== "hr"))
+        .map((p) => [p.employee_id, p]),
+    ).values(),
+  ].sort(
+    (a, b) =>
+      Number(b.role === "self") - Number(a.role === "self") ||
+      a.full_name.localeCompare(b.full_name, "tr"),
+  );
+  const q = find.trim().toLocaleLowerCase("tr");
+  const shown = list.filter((p) => p.full_name.toLocaleLowerCase("tr").includes(q));
+  // Start on someone the caller owes a review.
+  const person =
+    list.find((p) => p.employee_id === selected) ??
+    (period?.stage === "review" ? list.find((p) => p.role !== "hr" && !p.done) : undefined) ??
+    list[0];
+  const stage = period?.stage;
+  const stages = (Object.keys(STAGE) as Stage[]).filter(
+    (s) => s !== "calibration" || period?.use_calibration,
+  );
+  const at = stage ? stages.indexOf(stage) : 0;
+  const noGoals = rows.filter(
+    (r) => r.goals === 0 && !r.exempt && period && period.goal_weight > 0,
+  );
+  // Who would get no score if the reviews closed now or are already closed.
+  const unscored = rows.filter((r) =>
+    stage === "review"
+      ? !r.manager_done || (r.goals === 0 && !r.exempt && period!.goal_weight > 0)
+      : r.employee_id !== selfId && r.raw_score === null,
+  );
+  const calibrating = manage && stage === "calibration";
+  const view = calibrating && tab === "cal" ? "cal" : "people";
+  const next =
+    stage &&
+    {
+      goals: t("Değerlendirmeyi başlat"),
+      review: period.use_calibration ? t("Kalibrasyona geç") : t("Sonuçları paylaş"),
+      calibration: t("Sonuçları paylaş"),
+      shared: "",
+    }[stage];
+  const sharing = stage === "calibration" || (stage === "review" && !period?.use_calibration);
+
   async function advance() {
-    const { error } = await supabase.rpc("perf_advance", { p_period_id: period!.id });
-    setConfirm(false);
-    if (error) return fail(error);
-    setOpen(undefined);
+    if (stage === "goals") {
+      for (const employee of exempt) {
+        const { error } = await supabase.rpc("perf_exempt", {
+          p_period_id: id,
+          p_employee_id: employee,
+          p_exempt: true,
+        });
+        if (error) return void fail(error);
+      }
+    }
+    const { error } = await supabase.rpc("perf_advance", {
+      p_period_id: id,
+      p_accept_missing: stage === "goals",
+    });
+    if (error) return void fail(error);
+    setDialog(undefined);
+    setExempt([]);
     await load();
+    await loadPeople();
   }
 
-  const next = period && NEXT[period.stage];
-  const isOpen = (p: Person) => open?.employee_id === p.employee_id && open.role === p.role;
+  async function back() {
+    const { error } = await supabase.rpc("perf_back", { p_period_id: id, p_reason: reason });
+    if (error) return void fail(error);
+    setDialog(undefined);
+    setReason("");
+    await load();
+    await loadPeople();
+  }
+
+  async function remind() {
+    const { data, error } = await supabase.rpc("perf_remind", { p_period_id: id });
+    if (error) return void fail(error);
+    toast.success(t("{n} kişiye hatırlatma gitti.", { n: Number(data) }));
+  }
+
+  const count = (test: (r: Row) => boolean) => String(rows.filter(test).length);
+  const of = (test: (r: Row) => boolean) => `${count(test)} / ${rows.length}`;
+  const stats: Stat[] =
+    !period || !rows.length
+      ? []
+      : ({
+          goals: [
+            [Activity, of((r) => r.goals > 0), t("Hedefi girilen")],
+            [TriangleAlert, String(noGoals.length), t("Hedefi eksik")],
+            [Users, count((r) => r.exempt), t("Muaf")],
+          ],
+          review: [
+            [Users, of((r) => r.self_done), t("Öz değerlendirme")],
+            [Check, of((r) => r.manager_done), t("Yönetici değerlendirmesi")],
+            ...(period.use_peers
+              ? [
+                  [
+                    MessageSquareText,
+                    `${rows.reduce((n, r) => n + r.peers_done, 0)} / ${rows.reduce((n, r) => n + r.peers_total, 0)}`,
+                    t("Arkadaş görüşü"),
+                  ] as Stat,
+                ]
+              : []),
+          ],
+          calibration: [
+            [TriangleAlert, count(gap), t("Büyük fark")],
+            [Activity, String(unscored.length), t("Puanı hesaplanamayan")],
+            [Check, count((r) => r.calibrated_score !== null), t("Düzeltilen")],
+          ],
+          shared: [
+            [Check, of((r) => r.acknowledged_on !== null), t("Okuyan")],
+            [MessageSquareText, of((r) => r.planned), t("Gelişim planı")],
+            [Activity, String(unscored.length), t("Puanı hesaplanamayan")],
+          ],
+        }[period.stage] as Stat[]);
+  const due = period && {
+    goals: period.goals_due,
+    review: period.review_due,
+    calibration: period.calibration_due,
+    shared: null,
+  };
+
   return (
     <Page
       title={t("Performans")}
-      description={t("Hedefler, yetkinlikler ve çok yönlü değerlendirme.")}
+      description={
+        period
+          ? [
+              period.name,
+              current && t("{n} kişi", { n: list.length }),
+              t("hedeflerin payı %{n}", { n: period.goal_weight }),
+            ]
+              .filter(Boolean)
+              .join(" · ")
+          : t("Hedefler, yetkinlikler ve çok yönlü değerlendirme.")
+      }
+      actions={
+        <div className="flex flex-wrap items-center gap-2">
+          {periods && periods.length > 1 && (
+            <Select
+              value={id}
+              onValueChange={(v) => {
+                setChosen(v);
+                setSelected("");
+              }}
+            >
+              <SelectTrigger className="w-52" aria-label={t("Dönem")}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {periods.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>
+                    {p.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+          {manage && (
+            <Button variant="secondary" onClick={() => setDialog("new")}>
+              <Plus />
+              {t("Yeni dönem")}
+            </Button>
+          )}
+          {manage && (stage === "review" || stage === "calibration") && (
+            <Button variant="ghost" onClick={() => setDialog("back")}>
+              {t("Aşamayı geri al")}
+            </Button>
+          )}
+          {manage && next && (
+            <Button
+              disabled={!current}
+              onClick={() => {
+                setExempt([]);
+                setDialog("next");
+              }}
+            >
+              {next}
+              <ArrowRight />
+            </Button>
+          )}
+          {manage && stage === "shared" && (
+            <Button asChild>
+              <Link to={`/${panel.slug}/raporlar?rapor=performans`}>
+                <Download />
+                {t("Dönem özeti")}
+              </Link>
+            </Button>
+          )}
+        </div>
+      }
     >
-      {!period && <EmptyState title={t("Henüz değerlendirme dönemi yok")} />}
+      {periods && !period && <EmptyState title={t("Henüz değerlendirme dönemi yok")} />}
       {period && (
-        <Block
-          title={period.name}
-          icon={Activity}
-          bodyClassName={blockBodyClass}
-          action={
-            <Badge tone={period.stage === "shared" ? "success" : "neutral"}>
-              {STAGE[period.stage]}
-            </Badge>
-          }
-        >
-          <div className="flex flex-wrap items-center gap-3">
-            {periods.length > 1 && (
-              <Select
-                value={period.id}
-                onValueChange={(v) => {
-                  setChosen(v);
-                  setOpen(undefined);
-                }}
-              >
-                <SelectTrigger className="w-64" aria-label={t("Dönem")}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {periods.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-            {manage && next && (
-              <Button variant="secondary" onClick={() => setConfirm(true)}>
-                {next.label}
-              </Button>
-            )}
-          </div>
-          <Rows>
-            {people.map((p) => (
-              <Row key={`${p.employee_id}:${p.role}`} title={p.full_name} detail={ROLE[p.role]}>
-                {period.stage === "review" && p.done && (
-                  <Badge tone="success">{t("Gönderildi")}</Badge>
-                )}
-                {p.score !== null && (
-                  <Badge tone="neutral">{t("Puan {score}", { score: p.score })}</Badge>
-                )}
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  aria-expanded={isOpen(p)}
-                  onClick={() => setOpen(isOpen(p) ? undefined : p)}
+        <>
+          <div>
+            <ol
+              className="grid gap-2"
+              style={{ gridTemplateColumns: `repeat(${stages.length}, minmax(0, 1fr))` }}
+            >
+              {stages.map((s, i) => (
+                <li
+                  key={s}
+                  className="flex min-w-0 flex-col gap-2"
+                  aria-current={i === at ? "step" : undefined}
                 >
-                  {isOpen(p) ? t("Kapat", undefined, "close") : t("Aç")}
+                  <span
+                    className={cn(
+                      "h-1.5 rounded-full",
+                      i < at || stage === "shared"
+                        ? "bg-primary"
+                        : i === at
+                          ? "bg-primary/40"
+                          : "bg-border",
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      "text-sm max-sm:sr-only",
+                      i === at ? "font-semibold" : "text-foreground-muted",
+                    )}
+                  >
+                    {STAGE[s]}
+                  </span>
+                  {due?.[s] && (
+                    <span className="text-xs text-foreground-muted max-sm:sr-only">
+                      {t("Son gün {date}", { date: day(due[s]!) })}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ol>
+            <p className="mt-2 text-sm font-medium sm:hidden">
+              {t("Aşama {n}/{total}: {name}", {
+                n: at + 1,
+                total: stages.length,
+                name: STAGE[period.stage],
+              })}
+              {due?.[period.stage] &&
+                ` · ${t("Son gün {date}", { date: day(due[period.stage]!) })}`}
+            </p>
+          </div>
+
+          {stats.length > 0 && (
+            <div className="grid grid-cols-3 items-start gap-4 border-b border-border pb-6 sm:flex sm:flex-wrap sm:items-center sm:gap-x-12">
+              <Illustration name="people" className="h-20 w-auto max-sm:hidden" />
+              {stats.map(([Icon, value, label]) => (
+                <div key={label} className="flex min-w-0 items-center gap-3">
+                  <Icon className="size-5 shrink-0 text-primary max-sm:hidden" aria-hidden />
+                  <p>
+                    <span className="block text-xl font-semibold tabular-nums">{value}</span>
+                    <span className="text-sm text-foreground-muted">{label}</span>
+                  </p>
+                </div>
+              ))}
+              {(stage === "goals" || stage === "review") && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="col-span-3 justify-self-start sm:ml-auto"
+                  onClick={() => void remind()}
+                >
+                  <Bell />
+                  {t("Bekleyenlere hatırlat")}
                 </Button>
-              </Row>
-            ))}
-          </Rows>
-        </Block>
+              )}
+            </div>
+          )}
+
+          {calibrating && (
+            <Tabs value={view} onValueChange={setTab}>
+              <TabsList className="w-fit max-w-full">
+                <TabsTrigger value="people">{t("Kişiler")}</TabsTrigger>
+                <TabsTrigger value="cal">{t("Kalibrasyon tablosu")}</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          )}
+
+          {view === "cal" ? (
+            <Calibration
+              period={period}
+              rows={rows}
+              selfId={selfId}
+              onPick={(p) => {
+                setSelected(p);
+                setTab("people");
+              }}
+              onSaved={loadPeople}
+            />
+          ) : (
+            current &&
+            person && (
+              <div className="grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
+                <div className="flex min-w-0 flex-col gap-3 lg:border-r lg:border-border lg:pr-4">
+                  {list.length > 5 && (
+                    <Input
+                      type="search"
+                      aria-label={t("Kişi ara")}
+                      placeholder={t("Kişi ara")}
+                      value={find}
+                      onChange={(e) => setFind(e.target.value)}
+                    />
+                  )}
+                  <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto lg:max-h-[36rem]">
+                    {shown.map((p) => {
+                      const row = rows.find((r) => r.employee_id === p.employee_id);
+                      const owes = stage === "review" && p.role !== "hr" && !p.done;
+                      return (
+                        <li key={p.employee_id}>
+                          <button
+                            type="button"
+                            aria-current={p.employee_id === person.employee_id}
+                            onClick={() => setSelected(p.employee_id)}
+                            className={cn(
+                              "flex w-full items-center gap-3 rounded-control px-3 py-2 text-left hover:bg-surface-muted",
+                              p.employee_id === person.employee_id && "bg-primary/10",
+                            )}
+                          >
+                            <Avatar name={p.full_name} id={p.employee_id} size={36} />
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-sm font-medium">
+                                {p.full_name}
+                              </span>
+                              <span className="block truncate text-xs text-foreground-muted">
+                                {p.role === "hr" ? row?.team : ROLE[p.role]}
+                              </span>
+                            </span>
+                            {owes && <Badge tone="accent">{t("Sırada siz")}</Badge>}
+                            {manage && stage === "goals" && row && noGoals.includes(row) && (
+                              <TriangleAlert
+                                className="size-4 text-warning"
+                                aria-label={t("Hedefi yok")}
+                              />
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+                <Detail
+                  key={`${period.id}:${person.employee_id}:${period.stage}`}
+                  period={period}
+                  id={person.employee_id}
+                  name={person.full_name}
+                  role={person.role}
+                  manage={manage}
+                  selfId={selfId}
+                  row={rows.find((r) => r.employee_id === person.employee_id)}
+                  people={colleagues}
+                  onChanged={loadPeople}
+                />
+              </div>
+            )
+          )}
+        </>
       )}
-      {period && open && (
-        <PersonReview
-          key={`${period.id}:${open.employee_id}:${open.role}:${period.stage}`}
-          period={period}
-          person={open}
-          onChanged={loadPeople}
+
+      {manage && (
+        <NewPeriod
+          open={dialog === "new"}
+          onOpenChange={(o) => setDialog(o ? "new" : undefined)}
+          people={colleagues}
+          onSaved={async () => {
+            setChosen("");
+            await load();
+          }}
         />
       )}
-      {manage && <NewPeriod onSaved={load} />}
       <ConfirmDialog
-        open={confirm}
-        onOpenChange={setConfirm}
-        title={`${next?.label ?? ""}?`}
-        points={[next?.point ?? "", t("Bir önceki aşamaya dönülemez.")]}
+        open={dialog === "next"}
+        onOpenChange={(o) => !o && setDialog(undefined)}
+        tone="primary"
+        title={`${next}?`}
+        points={[
+          ...(stage === "goals"
+            ? [t("Hedefler değiştirilemez. Çalışanlara bildirim gider.")]
+            : stage === "review"
+              ? [t("Yeni değerlendirme alınmaz, puanlar yönetici değerlendirmesinden hesaplanır.")]
+              : []),
+          ...(sharing ? [t("Herkes kendi puanını görür. Paylaşımdan sonra geri alınamaz.")] : []),
+          ...(stage !== "goals" && unscored.length
+            ? [t("{n} kişinin puanı eksik veri nedeniyle hesaplanmaz.", { n: unscored.length })]
+            : []),
+          ...(stage === "goals" && noGoals.length
+            ? [
+                t("{n} kişinin hedefi yok. Muaf işaretlemediğinizin puanı hesaplanmaz.", {
+                  n: noGoals.length,
+                }),
+              ]
+            : []),
+        ]}
         confirmLabel={t("Devam et")}
         onConfirm={() => void advance()}
-      />
-    </Page>
-  );
-}
-
-function PersonReview({
-  period,
-  person,
-  onChanged,
-}: {
-  period: Period;
-  person: Person;
-  onChanged: () => Promise<void>;
-}) {
-  const panel = usePanel();
-  const manage = panel.permissions.has("performance.manage");
-  const [view, setView] = useState<View>();
-  const args = { p_period_id: period.id, p_employee_id: person.employee_id };
-
-  const load = useCallback(async () => {
-    const { data } = await supabase.rpc("perf_view", {
-      p_period_id: period.id,
-      p_employee_id: person.employee_id,
-    });
-    setView(data as View);
-  }, [period.id, person.employee_id]);
-  useEffect(() => {
-    void load();
-  }, [load]);
-  // The detail sits under the whole list; bring it into view when it opens.
-  const show = useCallback((el: HTMLElement | null) => el?.scrollIntoView({ block: "start" }), []);
-  const saved = async () => {
-    toast.success(t("Kaydedildi"));
-    await load();
-    await onChanged();
-  };
-
-  if (!view) return null;
-  const items = [...view.goals, ...view.competencies];
-  const boss = person.role === "manager" || (manage && person.role !== "self");
-  const writes = period.stage === "review" && person.role !== "hr";
-
-  return (
-    <div ref={show}>
-      <Block title={person.full_name} icon={Activity} bodyClassName={blockBodyClass}>
-        {period.stage === "goals" && person.role !== "peer" && (
-          <Goals
-            initial={view.goals}
-            onSave={async (goals) => {
-              const { error } = await supabase.rpc("perf_save_goals", { ...args, p_goals: goals });
-              if (error) fail(error);
-              else await saved();
-            }}
-          />
+      >
+        {stage === "goals" && noGoals.length > 0 && period!.goal_weight < 100 && (
+          <fieldset className="flex max-h-56 flex-col gap-2 overflow-y-auto">
+            <legend className="mb-2 text-sm font-medium">{t("Hedeften muaf tutulacaklar")}</legend>
+            {noGoals.map((r) => (
+              <label key={r.employee_id} className="flex items-center gap-3 text-sm">
+                <Checkbox
+                  disabled={r.employee_id === selfId}
+                  checked={exempt.includes(r.employee_id)}
+                  onCheckedChange={(v) =>
+                    setExempt((c) =>
+                      v === true ? [...c, r.employee_id] : c.filter((x) => x !== r.employee_id),
+                    )
+                  }
+                />
+                <Avatar name={r.full_name} id={r.employee_id} size={28} />
+                {r.full_name}
+              </label>
+            ))}
+          </fieldset>
         )}
-        {period.stage !== "goals" && items.length > 0 && <Results view={view} items={items} />}
-        {writes && (
-          <ScoreForm
-            items={items}
-            initial={view.mine}
-            onSave={async (scores, comment) => {
-              const { error } = await supabase.rpc("perf_submit", {
-                ...args,
-                p_kind: person.role,
-                p_scores: scores,
-                p_comment: comment,
-              });
-              if (error) fail(error);
-              else await saved();
-            }}
-          />
-        )}
-        {boss && view.peer_ids && (period.stage === "goals" || period.stage === "review") && (
-          <Peers
-            employeeId={person.employee_id}
-            initial={view.peer_ids}
-            onSave={async (ids) => {
-              const { error } = await supabase.rpc("perf_set_peers", { ...args, p_peers: ids });
-              if (error) fail(error);
-              else await saved();
-            }}
-          />
-        )}
-        {manage &&
-          person.role !== "self" &&
-          person.role !== "peer" &&
-          period.stage === "calibration" && (
-            <Calibrate
-              view={view}
-              onSave={async (score, reason) => {
-                const { error } = await supabase.rpc("perf_calibrate", {
-                  ...args,
-                  p_score: score,
-                  p_reason: reason,
-                });
-                if (error) fail(error);
-                else await saved();
-              }}
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={dialog === "back"}
+        onOpenChange={(o) => !o && setDialog(undefined)}
+        tone="primary"
+        title={t("Bir önceki aşamaya dönülsün mü?")}
+        points={[
+          t("Gönderilen değerlendirmeler ve düzeltmeler saklanır."),
+          t("Gerekçe denetim kaydına yazılır."),
+        ]}
+        confirmLabel={t("Geri al")}
+        onConfirm={() => void back()}
+      >
+        <Field label={t("Gerekçe")}>
+          {(p) => (
+            <Textarea
+              {...p}
+              rows={2}
+              maxLength={300}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
             />
           )}
-      </Block>
-    </div>
-  );
-}
-
-function Results({ view, items }: { view: View; items: Item[] }) {
-  const columns = [
-    [t("Kendisi"), view.self?.scores],
-    [t("Yönetici"), view.manager?.scores],
-    [t("Çalışma arkadaşları"), view.peers?.scores ?? undefined],
-  ].filter(([, v]) => v) as [string, Record<string, number>][];
-  const comments = [
-    [t("Kendisi"), view.self?.comment],
-    [t("Yönetici"), view.manager?.comment],
-    ...(view.peers?.comments ?? []).map((c) => [t("Çalışma arkadaşı"), c]),
-  ].filter(([, c]) => c) as [string, string][];
-  if (columns.length === 0 && view.score === null) return null;
-  return (
-    <div className="flex flex-col gap-3 text-sm">
-      {view.score !== null && (
-        <p className="text-3xl font-semibold tabular-nums">
-          {view.score} <span className="text-sm font-normal text-foreground-muted">/ 5</span>
-        </p>
-      )}
-      {view.calibration_reason && (
-        <p>{t("Kalibrasyon gerekçesi: {reason}", { reason: view.calibration_reason })}</p>
-      )}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left">
-          <thead>
-            <tr>
-              <th className="py-1 font-medium">{t("Başlık")}</th>
-              {columns.map(([label]) => (
-                <th key={label} className="py-1 font-medium">
-                  {label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {items.map((i) => (
-              <tr key={i.id}>
-                <td className="py-1.5">{i.title ?? i.name}</td>
-                {columns.map(([label, scores]) => (
-                  <td key={label} className="py-1.5 tabular-nums">
-                    {scores[i.id] ?? ""}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {view.peers?.names && (
-        <p>{t("Görüş verenler: {names}", { names: view.peers.names.join(", ") })}</p>
-      )}
-      {comments.map(([who, text], i) => (
-        <p key={i} className="border-l-2 border-border pl-3">
-          <span className="font-medium">{who}:</span> {text}
-        </p>
-      ))}
-    </div>
-  );
-}
-
-type Draft = { title: string; weight: string };
-const sum = (list: Draft[]) => list.reduce((total, x) => total + Number(x.weight || 0), 0);
-const complete = (list: Draft[]) => sum(list) === 100 && list.every((x) => x.title.trim());
-
-/** Name and weight rows; the weights must add up to 100. */
-function WeightedList({
-  noun,
-  value,
-  onChange,
-}: {
-  noun: string;
-  value: Draft[];
-  onChange: (next: Draft[]) => void;
-}) {
-  const set = (i: number, patch: Partial<Draft>) =>
-    onChange(value.map((x, j) => (i === j ? { ...x, ...patch } : x)));
-  return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">
-        {t("{noun} (ağırlık toplamı {sum}/100)", { noun, sum: sum(value) })}
-      </legend>
-      {value.map((x, i) => (
-        <div key={i} className="flex flex-wrap gap-2">
-          <Input
-            className="min-w-56 flex-1"
-            aria-label={t("{x}. satır adı", { x: i + 1 })}
-            maxLength={200}
-            value={x.title}
-            onChange={(e) => set(i, { title: e.target.value })}
-          />
-          <Input
-            className="w-24"
-            type="number"
-            min={1}
-            max={100}
-            aria-label={t("{x}. satır ağırlığı", { x: i + 1 })}
-            value={x.weight}
-            onChange={(e) => set(i, { weight: e.target.value })}
-          />
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => onChange(value.filter((_, j) => j !== i))}
-          >
-            {t("Sil")}
-          </Button>
-        </div>
-      ))}
-      <Button
-        type="button"
-        variant="secondary"
-        className="self-start"
-        onClick={() => onChange([...value, { title: "", weight: "" }])}
-      >
-        {t("Satır ekle")}
-      </Button>
-    </fieldset>
-  );
-}
-
-function Goals({
-  initial,
-  onSave,
-}: {
-  initial: Item[];
-  onSave: (goals: { title: string; weight: number }[]) => Promise<void>;
-}) {
-  const [goals, setGoals] = useState<Draft[]>(
-    initial.map((g) => ({ title: g.title ?? "", weight: String(g.weight) })),
-  );
-  return (
-    <form
-      className="flex flex-col gap-3"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void onSave(goals.map((g) => ({ title: g.title, weight: Number(g.weight) })));
-      }}
-    >
-      <WeightedList noun={t("Hedefler")} value={goals} onChange={setGoals} />
-      <Button type="submit" className="self-start" disabled={goals.length > 0 && !complete(goals)}>
-        {t("Hedefleri kaydet")}
-      </Button>
-    </form>
-  );
-}
-
-function ScoreForm({
-  items,
-  initial,
-  onSave,
-}: {
-  items: Item[];
-  initial: Review | null;
-  onSave: (scores: Record<string, number>, comment: string) => Promise<void>;
-}) {
-  const [scores, setScores] = useState(initial?.scores ?? {});
-  const [comment, setComment] = useState(initial?.comment ?? "");
-  return (
-    <form
-      className="flex flex-col gap-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void onSave(scores, comment);
-      }}
-    >
-      <p className="text-sm font-medium">{t("Değerlendirmem (1 zayıf, 5 çok iyi)")}</p>
-      {items.map((item) => (
-        <fieldset key={item.id} className="flex flex-wrap items-center justify-between gap-2">
-          <legend className="sr-only">{item.title ?? item.name}</legend>
-          <span className="text-sm">{item.title ?? item.name}</span>
-          <div className="flex gap-1">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <Button
-                key={n}
-                type="button"
-                size="icon-sm"
-                variant={scores[item.id] === n ? "primary" : "secondary"}
-                aria-pressed={scores[item.id] === n}
-                aria-label={`${item.title ?? item.name}: ${n}`}
-                onClick={() => setScores({ ...scores, [item.id]: n })}
-              >
-                {n}
-              </Button>
-            ))}
-          </div>
-        </fieldset>
-      ))}
-      <Field label={t("Yorum (isteğe bağlı)")}>
-        {(p) => (
-          <Textarea
-            {...p}
-            rows={3}
-            maxLength={2000}
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-          />
-        )}
-      </Field>
-      <Button type="submit" className="self-start" disabled={items.some((i) => !scores[i.id])}>
-        {t("Değerlendirmeyi gönder")}
-      </Button>
-    </form>
-  );
-}
-
-function Peers({
-  employeeId,
-  initial,
-  onSave,
-}: {
-  employeeId: string;
-  initial: string[];
-  onSave: (ids: string[]) => Promise<void>;
-}) {
-  const panel = usePanel();
-  const [people, setPeople] = useState<{ id: string; first_name: string; last_name: string }[]>([]);
-  const [ids, setIds] = useState(initial);
-  useEffect(() => {
-    void supabase
-      .from("employees")
-      .select("id, first_name, last_name")
-      .eq("tenant_id", panel.tenantId)
-      .neq("status", "left")
-      .neq("id", employeeId)
-      .order("first_name")
-      .returns<typeof people>()
-      .then(({ data }) => setPeople(data ?? []));
-  }, [panel.tenantId, employeeId]);
-  return (
-    <div className="flex flex-col gap-2">
-      <fieldset className="flex max-h-48 flex-col gap-2 overflow-y-auto">
-        <legend className="mb-2 text-sm font-medium">
-          {t("Görüş verecek arkadaşlar (ortalama en az üç görüşle gösterilir)")}
-        </legend>
-        {people.map((p) => (
-          <label key={p.id} className="flex items-center gap-2 text-sm">
-            <Checkbox
-              checked={ids.includes(p.id)}
-              onCheckedChange={(v) =>
-                setIds((c) => (v === true ? [...c, p.id] : c.filter((x) => x !== p.id)))
-              }
-            />
-            {p.first_name} {p.last_name}
-          </label>
-        ))}
-      </fieldset>
-      <Button variant="secondary" className="self-start" onClick={() => void onSave(ids)}>
-        {t("Seçimi kaydet")}
-      </Button>
-    </div>
-  );
-}
-
-function Calibrate({
-  view,
-  onSave,
-}: {
-  view: View;
-  onSave: (score: number | null, reason: string) => Promise<void>;
-}) {
-  const [score, setScore] = useState("");
-  const [reason, setReason] = useState(view.calibration_reason ?? "");
-  return (
-    <form
-      className="flex flex-wrap items-end gap-3"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void onSave(Number(score.replace(",", ".")), reason);
-      }}
-    >
-      <Field label={t("Yeni puan (1-5)")}>
-        {(p) => (
-          <Input
-            {...p}
-            inputMode="decimal"
-            value={score}
-            onChange={(e) => setScore(e.target.value)}
-          />
-        )}
-      </Field>
-      <Field label={t("Gerekçe")} className="min-w-56 flex-1">
-        {(p) => (
-          <Input
-            {...p}
-            maxLength={500}
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-          />
-        )}
-      </Field>
-      <Button type="submit" disabled={!score || !reason.trim()}>
-        {t("Puanı değiştir")}
-      </Button>
-    </form>
-  );
-}
-
-function NewPeriod({ onSaved }: { onSaved: () => Promise<void> }) {
-  const panel = usePanel();
-  const [name, setName] = useState("");
-  const [goalWeight, setGoalWeight] = useState("60");
-  const [list, setList] = useState<Draft[]>([
-    { title: t("İletişim"), weight: "40" }, // i18n-stored
-    { title: t("Ekip çalışması"), weight: "30" }, // i18n-stored
-    { title: t("Sorumluluk"), weight: "30" }, // i18n-stored
-  ]);
-
-  async function save(e: FormEvent) {
-    e.preventDefault();
-    const competencies = list.map((c) => ({ name: c.title, weight: Number(c.weight) }));
-    const { error } = await supabase.rpc("perf_create", {
-      p_tenant_id: panel.tenantId,
-      p_name: name,
-      p_goal_weight: Number(goalWeight),
-      p_competencies: competencies,
-    });
-    if (error) return fail(error);
-    setName("");
-    toast.success(t("Dönem açıldı"));
-    await onSaved();
-  }
-
-  return (
-    <Block
-      title={t("Yeni dönem")}
-      icon={Activity}
-      bodyClassName={blockBodyClass}
-      note={t("Pozisyonu olan herkes döneme alınır; yönetici bu anda sabitlenir.")}
-    >
-      <form onSubmit={save} className="flex flex-col gap-4">
-        <div className="flex flex-wrap gap-3">
-          <Field label={t("Dönem adı")} className="min-w-56 flex-1">
-            {(p) => (
-              <Input
-                {...p}
-                maxLength={100}
-                placeholder={t("Örn. 2027 ilk yarı")}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            )}
-          </Field>
-          <Field label={t("Hedeflerin payı (%)")}>
-            {(p) => (
-              <Input
-                {...p}
-                type="number"
-                min={0}
-                max={100}
-                value={goalWeight}
-                onChange={(e) => setGoalWeight(e.target.value)}
-              />
-            )}
-          </Field>
-        </div>
-        {Number(goalWeight) < 100 && (
-          <WeightedList noun={t("Yetkinlikler")} value={list} onChange={setList} />
-        )}
-        <Button
-          type="submit"
-          className="self-start"
-          disabled={!name.trim() || (Number(goalWeight) < 100 && !complete(list))}
-        >
-          {t("Dönemi aç")}
-        </Button>
-      </form>
-    </Block>
+        </Field>
+      </ConfirmDialog>
+    </Page>
   );
 }

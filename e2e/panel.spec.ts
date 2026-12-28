@@ -1602,6 +1602,49 @@ test("asking for a defence uploads the notice and sends it with the step", async
   expect(uploads[0]).toContain(sent.p_values.files[0]!);
 });
 
+test("performance: people without goals are asked about before reviews start", async ({ page }) => {
+  const calls = await mockBackend(page, {
+    rpc: {
+      my_permissions: ["panel.access", "performance.manage"],
+      my_features: ["performance"],
+      perf_periods: [
+        {
+          id: "p1",
+          name: "2027 ilk yarı",
+          stage: "goals",
+          goal_weight: 60,
+          goals_due: null,
+          review_due: null,
+          calibration_due: null,
+          use_peers: true,
+          use_calibration: true,
+        },
+      ],
+      perf_people: [
+        { employee_id: "e1", full_name: "Deniz Acar", role: "hr", done: false, score: null },
+      ],
+      perf_overview: [{ employee_id: "e1", full_name: "Deniz Acar", goals: 0, exempt: false }],
+      perf_view: {
+        goals: [],
+        competencies: [],
+        peer_ids: [],
+        history: [],
+        exempt: false,
+        score: null,
+      },
+    },
+  });
+  await signIn(page);
+  await page.goto("/ornek-tekstil/performans");
+  await page.getByRole("button", { name: "Değerlendirmeyi başlat" }).click();
+  await expect(page.getByText("1 kişinin hedefi yok", { exact: false })).toBeVisible();
+  await page.getByRole("checkbox", { name: /Deniz Acar/ }).check();
+  await page.getByRole("button", { name: "Devam et" }).click();
+  await expect.poll(() => calls.perf_advance?.length).toBe(1);
+  expect(calls.perf_exempt![0]).toMatchObject({ p_employee_id: "e1", p_exempt: true });
+  expect(calls.perf_advance![0]).toMatchObject({ p_accept_missing: true });
+});
+
 test("reports filter the table and log every download", async ({ page }) => {
   const calls = await mockBackend(page, {
     rpc: {
