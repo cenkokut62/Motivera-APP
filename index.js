@@ -101151,6 +101151,8 @@ var TEXT = {
   checklist_task: (t, _d, s) => [s("Size yeni g\xF6rev atand\u0131"), t],
   // The firm's own title stays out of the lock screen.
   task_assigned: (_f, _d, s) => [s("Sizden bir i\u015Flem bekleniyor"), s("Ayr\u0131nt\u0131 uygulamada")],
+  // What it is about stays out of the lock screen.
+  defence_requested: (_f, _d, s) => [s("Sizden bir i\u015Flem bekleniyor"), s("Ayr\u0131nt\u0131 uygulamada")],
   task_reminder: (_f, _d, s) => [s("Bir g\xF6rev sizi bekliyor"), s("S\xFCre dolmadan yan\u0131tlay\u0131n")],
   checklist_overdue: (t, _d, s) => [s("Geciken g\xF6revleriniz var"), t],
   checklist_comment: (t, _d, s) => [s("Bir s\xFCre\xE7 g\xF6revine yorum yaz\u0131ld\u0131"), t],
