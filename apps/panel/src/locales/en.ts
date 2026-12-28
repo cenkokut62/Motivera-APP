@@ -507,6 +507,7 @@ export default {
   "İade edildi": "Returned",
   "Teslim alındı": "Received",
   "Onay bekliyor": "Awaiting confirmation",
+  "Geri alındı": "Reversed",
   "Bu kişi ayrıldı ama üzerinde {count} zimmetli eşya var. Zimmet sekmesinden iade alın.": {
     one: "This person has left but still holds {count} assigned item. Collect it from the Assets tab.",
     other:

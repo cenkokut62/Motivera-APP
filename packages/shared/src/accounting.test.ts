@@ -69,4 +69,20 @@ describe("accounting rows", () => {
     expect(rows[3]!.taxNo).toBe("");
     expect(rows[3]!.reason).toBe("Reddedilen bildirim (tahsilatı bu kayıtlarda yok)");
   });
+
+  it("says so on money taken from the bank statement only", () => {
+    const [row] = accountingRows(
+      {
+        transfers: [{ ...line, on: "2026-03-07", amount: 70, plan: "Profesyonel", surplus: true }],
+        refunds: [],
+        cards: [],
+      },
+      { orders: [], earlier: [], refunds: [] },
+    );
+    expect(row).toMatchObject({
+      kind: "Tahsilat",
+      total: 70,
+      reason: "Kayda alınmayan giriş (banka ekstresinden)",
+    });
+  });
 });

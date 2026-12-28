@@ -461,10 +461,22 @@ export function TransferHistory({
           <li key={n.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
             <IconTile
               icon={
-                n.status === "approved" ? CircleCheck : n.status === "rejected" ? CircleX : Clock
+                n.voided
+                  ? CircleX
+                  : n.status === "approved"
+                    ? CircleCheck
+                    : n.status === "rejected"
+                      ? CircleX
+                      : Clock
               }
               tone={
-                n.status === "approved" ? "success" : n.status === "rejected" ? "danger" : "warning"
+                n.voided
+                  ? "neutral"
+                  : n.status === "approved"
+                    ? "success"
+                    : n.status === "rejected"
+                      ? "danger"
+                      : "warning"
               }
               size="md"
             />
@@ -485,8 +497,8 @@ export function TransferHistory({
                 <p className="text-sm text-foreground-muted">{t("Bu ödeme geri alındı.")}</p>
               )}
             </div>
-            <Badge dot tone={STATUS[n.status][1]}>
-              {STATUS[n.status][0]}
+            <Badge dot tone={n.voided ? "neutral" : STATUS[n.status][1]}>
+              {n.voided ? t("Geri alındı") : STATUS[n.status][0]}
             </Badge>
             {n.status === "approved" && n.invoice_path && (
               <Button size="sm" variant="secondary" onClick={() => void download(n.invoice_path!)}>

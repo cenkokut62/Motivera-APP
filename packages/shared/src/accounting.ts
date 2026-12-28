@@ -40,6 +40,8 @@ interface TransferLine {
   reason?: RefundReason;
   /** Refunds only: the money paid back is also in the file as taken. */
   recorded?: boolean;
+  /** Transfers only: on the bank statement but in no payment record. */
+  surplus?: boolean;
 }
 
 /** private.hq_accounting_export(). */
@@ -59,7 +61,7 @@ export interface AccountingRow {
   taxNo: string;
   invoice: string;
   plan: string;
-  /** Why money went back; says so when the file has no matching collection. */
+  /** Why money went back, or why a collection has no payment record. */
   reason: string;
   currency: string;
   /** Null for transfers: their VAT is on the invoice Motivera writes. */
@@ -86,7 +88,9 @@ export function accountingRows(db: TransferExport, card: CardExport): Accounting
     plan: l.plan ?? "",
     reason: l.reason
       ? REFUND_REASONS[l.reason] + (l.recorded ? "" : " (tahsilatı bu kayıtlarda yok)")
-      : "",
+      : l.surplus
+        ? "Kayda alınmayan giriş (banka ekstresinden)"
+        : "",
     currency: "TRY",
     net: null,
     tax: null,

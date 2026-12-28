@@ -515,6 +515,7 @@ export default {
   "İade edildi": "Zurückgegeben",
   "Teslim alındı": "Erhalten",
   "Onay bekliyor": "Bestätigung ausstehend",
+  "Geri alındı": "Storniert",
   "Bu kişi ayrıldı ama üzerinde {count} zimmetli eşya var. Zimmet sekmesinden iade alın.": {
     one: "Diese Person ist ausgeschieden, hat aber noch {count} Gegenstand. Fordern Sie ihn im Reiter Inventar zurück.",
     other:

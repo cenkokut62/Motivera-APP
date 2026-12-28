@@ -510,6 +510,7 @@ export default {
   "İade edildi": "Devuelto",
   "Teslim alındı": "Recibido",
   "Onay bekliyor": "Pendiente de confirmación",
+  "Geri alındı": "Anulado",
   "Bu kişi ayrıldı ama üzerinde {count} zimmetli eşya var. Zimmet sekmesinden iade alın.": {
     one: "Esta persona se ha ido pero aún tiene {count} equipo. Recupérelo en la pestaña Equipos.",
     other:
