@@ -55,6 +55,7 @@ import { Landmark } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useHq } from "../lib/hq";
+import { RefundDialog, Refunds } from "./refunds";
 import { bffPost, fieldErrors, supabase } from "../lib/supabase";
 
 const BankIcon = Landmark as unknown as AnimatedIcon;
@@ -191,15 +192,21 @@ export function PaymentsPage() {
   const hq = useHq();
   const billing = hq.permissions.has("hq.billing.manage") && hq.permissions.has("hq.tenants.view");
   const banks = hq.permissions.has("hq.bank.manage");
-  if (!billing && !banks)
+  const refunds =
+    hq.permissions.has("hq.tenants.view") &&
+    (hq.permissions.has("hq.refunds.open") || hq.permissions.has("hq.refunds.approve"));
+  if (!billing && !banks && !refunds)
     return (
       <Page title="Ödemeler">
         <p className="text-sm text-foreground-muted">Ödemeleri görme yetkiniz yok.</p>
       </Page>
     );
   return (
-    <Page title="Ödemeler" description="Havale bildirimleri ve ödeme alınan banka hesapları.">
-      <Tabs defaultValue={billing ? "notices" : "accounts"}>
+    <Page
+      title="Ödemeler"
+      description="Havale bildirimleri, iadeler ve ödeme alınan banka hesapları."
+    >
+      <Tabs defaultValue={billing ? "notices" : refunds ? "refunds" : "accounts"}>
         <TabsList>
           {billing && (
             <TabsTrigger value="notices">
@@ -207,19 +214,34 @@ export function PaymentsPage() {
               Bildirimler
             </TabsTrigger>
           )}
-          <TabsTrigger value="accounts">
-            <CreditCard />
-            Banka hesapları
-          </TabsTrigger>
+          {refunds && (
+            <TabsTrigger value="refunds">
+              <Send />
+              İadeler
+            </TabsTrigger>
+          )}
+          {(billing || banks) && (
+            <TabsTrigger value="accounts">
+              <CreditCard />
+              Banka hesapları
+            </TabsTrigger>
+          )}
         </TabsList>
         {billing && (
           <TabsContent value="notices" className="flex flex-col gap-5 pt-5">
             <Notices />
           </TabsContent>
         )}
-        <TabsContent value="accounts" className="pt-5">
-          <Accounts />
-        </TabsContent>
+        {refunds && (
+          <TabsContent value="refunds" className="pt-5">
+            <Refunds />
+          </TabsContent>
+        )}
+        {(billing || banks) && (
+          <TabsContent value="accounts" className="pt-5">
+            <Accounts />
+          </TabsContent>
+        )}
       </Tabs>
     </Page>
   );
@@ -320,6 +342,8 @@ function Notices() {
 }
 
 function Detail({ n, reload }: { n: Notice; reload: () => Promise<void> }) {
+  const { permissions } = useHq();
+  const [refund, setRefund] = useState(false);
   const [dialog, setDialog] = useState<"approve" | "reject">();
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -511,6 +535,25 @@ function Detail({ n, reload }: { n: Notice; reload: () => Promise<void> }) {
         <FileText />
         Dekontu aç
       </Button>
+
+      {!open && permissions.has("hq.refunds.open") && (
+        <Button variant="secondary" className="self-start" onClick={() => setRefund(true)}>
+          <Send />
+          İade kaydı aç
+        </Button>
+      )}
+      {refund && (
+        <RefundDialog
+          notice={{
+            id: n.id,
+            tenantId: n.tenant_id,
+            tenant: n.tenant,
+            amount: n.amount,
+            rejected: n.status === "rejected",
+          }}
+          onClose={() => setRefund(false)}
+        />
+      )}
 
       {open && (
         <div className="flex flex-wrap gap-2 border-t border-border pt-4">

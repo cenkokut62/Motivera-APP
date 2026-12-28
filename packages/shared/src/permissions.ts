@@ -159,6 +159,11 @@ export const HQ_PERMISSIONS = {
     module: "tenants",
     label: "Havale alınan banka hesaplarını yönet (IBAN ekleme, değiştirme)",
   },
+  "hq.refunds.open": { module: "tenants", label: "Havale iadesi kaydı aç" },
+  "hq.refunds.approve": {
+    module: "tenants",
+    label: "Havale iadesini onayla ve gönderildi olarak işaretle",
+  },
   "hq.tenants.care": {
     module: "tenants",
     label: "Firma takibini yönet (sorumlu, etiket, ekip içi not, görev)",

@@ -86,3 +86,16 @@ export const transferInvoiceSchema = z.object({
   number: z.string().trim().min(3, "Fatura numarasını girin").max(40),
   path: z.string().max(200),
 });
+
+/** Why money goes back (private.refunds.reason). */
+export const REFUND_REASONS = {
+  duplicate: "Mükerrer ödeme",
+  excess: "Fazla ödeme",
+  rejected: "Reddedilen bildirim",
+  withdrawal: "Cayma",
+  defect: "Hizmet kusuru",
+} as const;
+export type RefundReason = keyof typeof REFUND_REASONS;
+
+/** The refund left the bank (BFF POST /v1/hq/refunds/:id/sent). */
+export const refundSentSchema = z.object({ sentOn: z.iso.date() });
