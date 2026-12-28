@@ -94338,6 +94338,26 @@ Bu e-postay\u0131 firman\u0131n sahibi oldu\u011Funuz i\xE7in ald\u0131n\u0131z.
       OWNER_FOOT
     )
   },
+  refund_sent: {
+    name: "Havale iadesi g\xF6nderildi",
+    description: "Motivera ekibi bir iadeyi g\xF6nderildi olarak i\u015Faretleyince firma sahibine gider.",
+    placeholders: {
+      tenantName: FIRM,
+      amount: { label: "\u0130ade edilen tutar", example: "1.192,00 TL" },
+      sentDate: { label: "G\xF6nderildi\u011Fi g\xFCn", example: "28 Aral\u0131k 2026" },
+      billingUrl: PANEL_URL
+    },
+    subject: "{{tenantName}}: iadeniz g\xF6nderildi",
+    ...mail2(
+      "\u0130adeniz g\xF6nderildi",
+      [
+        "{{tenantName}} i\xE7in {{amount}} tutar\u0131ndaki iade {{sentDate}} tarihinde banka havalesiyle g\xF6nderildi.",
+        "Tutar\u0131n hesab\u0131n\u0131za yans\u0131ma s\xFCresi bankan\u0131za ba\u011Fl\u0131d\u0131r."
+      ],
+      ["Aboneli\u011Fi a\xE7", "{{billingUrl}}"],
+      OWNER_FOOT
+    )
+  },
   transfer_rejected: {
     name: "Havale \xF6demesi reddedildi",
     description: "Motivera ekibi bildirilen \xF6demeyi reddedince firma sahibine gerek\xE7esiyle gider.",
@@ -95268,6 +95288,7 @@ var transferInvoiceSchema = external_exports.object({
   number: external_exports.string().trim().min(3, "Fatura numaras\u0131n\u0131 girin").max(40),
   path: external_exports.string().max(200)
 });
+var refundSentSchema = external_exports.object({ sentOn: external_exports.iso.date() });
 
 // ../../packages/shared/src/messages.ts
 var MAX_FILE_BYTES = 20 * 1024 * 1024;
@@ -99996,6 +100017,29 @@ function bankTransferRoutes(backend, sendMail, panelUrl, hqUrl) {
       );
     return c5.json({ id: n.id }, 201);
   });
+  app2.post("/hq/refunds/:id/sent", async (c5) => {
+    const id = c5.req.param("id");
+    const body = refundSentSchema.safeParse(await c5.req.json().catch(() => null));
+    if (!UUID2.test(id) || !body.success) return c5.json({ error: "validation" }, 400);
+    const res = await call(c5, "hq_refund_sent", { p_id: id, p_sent_on: body.data.sentOn });
+    if ("response" in res) return res.response;
+    const n = res.data;
+    const mailed = !!n.email && await mail3(
+      "refund",
+      (send) => send(
+        n.email,
+        "refund_sent",
+        {
+          tenantName: n.tenant,
+          amount: tl(n.amount),
+          sentDate: dayText(n.sent_on),
+          billingUrl: `${panelUrl}/${n.slug}/abonelik`
+        },
+        { idempotencyKey: `refund-sent-${n.id}` }
+      )
+    );
+    return c5.json({ mailed });
+  });
   app2.post("/hq/transfers/:id/approve", async (c5) => {
     const id = c5.req.param("id");
     const body = transferApproveSchema.safeParse(await c5.req.json().catch(() => null));
@@ -102516,6 +102560,30 @@ var MAIL_TEXTS = {
     "Cotejaremos el pago con nuestro extracto bancario y le enviaremos el resultado por correo."
   ],
   "Bildirimi g\xF6r\xFCnt\xFCle": ["View the notice", "Meldung ansehen", "Voir l'avis", "Ver el aviso"],
+  "{{tenantName}}: iadeniz g\xF6nderildi": [
+    "{{tenantName}}: your refund has been sent",
+    "{{tenantName}}: Ihre R\xFCckerstattung wurde gesendet",
+    "{{tenantName}} : votre remboursement a \xE9t\xE9 envoy\xE9",
+    "{{tenantName}}: su reembolso ha sido enviado"
+  ],
+  "\u0130adeniz g\xF6nderildi": [
+    "Your refund has been sent",
+    "Ihre R\xFCckerstattung wurde gesendet",
+    "Votre remboursement a \xE9t\xE9 envoy\xE9",
+    "Su reembolso ha sido enviado"
+  ],
+  "{{tenantName}} i\xE7in {{amount}} tutar\u0131ndaki iade {{sentDate}} tarihinde banka havalesiyle g\xF6nderildi.": [
+    "The refund of {{amount}} for {{tenantName}} was sent by bank transfer on {{sentDate}}.",
+    "Die R\xFCckerstattung von {{amount}} f\xFCr {{tenantName}} wurde am {{sentDate}} per Bank\xFCberweisung gesendet.",
+    "Le remboursement de {{amount}} pour {{tenantName}} a \xE9t\xE9 envoy\xE9 par virement bancaire le {{sentDate}}.",
+    "El reembolso de {{amount}} para {{tenantName}} se envi\xF3 por transferencia bancaria el {{sentDate}}."
+  ],
+  "Tutar\u0131n hesab\u0131n\u0131za yans\u0131ma s\xFCresi bankan\u0131za ba\u011Fl\u0131d\u0131r.": [
+    "When the amount reaches your account depends on your bank.",
+    "Wann der Betrag auf Ihrem Konto eingeht, h\xE4ngt von Ihrer Bank ab.",
+    "Le d\xE9lai d'arriv\xE9e sur votre compte d\xE9pend de votre banque.",
+    "El plazo en que el importe llega a su cuenta depende de su banco."
+  ],
   "{{tenantName}}: \xF6demeniz onayland\u0131": [
     "{{tenantName}}: your payment is approved",
     "{{tenantName}}: Ihre Zahlung ist best\xE4tigt",
