@@ -520,6 +520,26 @@ Bu e-postayı firmanın sahibi olduğunuz için aldınız. Sorunuz varsa hello@m
       "Bu e-postayı Motivera ekibinde ödemeleri yönettiğiniz için aldınız.",
     ),
   } satisfies EmailTemplate<"tenantName" | "code" | "amount" | "hqUrl">,
+  bank_account_pending: {
+    name: "IBAN onay bekliyor (ekip)",
+    description: "Yeni ya da değişen bir IBAN onay bekleyince IBAN onaylayabilen HQ ekibine gider.",
+    placeholders: {
+      bankName: { label: "Banka", example: "Test Bankası" },
+      ibanEnd: { label: "IBAN'ın son dört hanesi", example: "1326" },
+      changedBy: { label: "İsteyen", example: "Ece Yılmaz" },
+      hqUrl: HQ_URL,
+    },
+    subject: "IBAN onayınızı bekliyor: {{bankName}}",
+    ...mail(
+      "IBAN onayınızı bekliyor",
+      [
+        "{{changedBy}}, {{bankName}} için bir IBAN ekledi ya da değiştirdi. Son dört hane: {{ibanEnd}}",
+        "Onaylanana kadar firmalar bu IBAN'ı görmez. Bu isteği beklemiyorsanız onaylamayın, geri alın.",
+      ],
+      ["İsteği aç", "{{hqUrl}}"],
+      "Bu e-postayı Motivera ekibinde IBAN onaylayabildiğiniz için aldınız.",
+    ),
+  } satisfies EmailTemplate<"bankName" | "ibanEnd" | "changedBy" | "hqUrl">,
   bank_account_changed: {
     name: "Banka hesabı değişti (ekip)",
     description:
@@ -936,6 +956,7 @@ export const EMAIL_GROUPS: { title: string; keys: EmailTemplateKey[] }[] = [
       "transfer_invoice",
       "refund_sent",
       "transfer_new_hq",
+      "bank_account_pending",
       "bank_account_changed",
       "locked_reminder",
       "owner_offer",

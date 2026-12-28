@@ -10,17 +10,21 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000077a0', 'bt-owner@example.invalid'),
   ('00000000-0000-4000-a000-0000000077b0', 'bt-other@example.invalid'),
   ('00000000-0000-4000-a000-0000000077c1', 'bt-hq-view@example.invalid'),
-  ('00000000-0000-4000-a000-0000000077c2', 'bt-hq-billing@example.invalid');
+  ('00000000-0000-4000-a000-0000000077c2', 'bt-hq-billing@example.invalid'),
+  ('00000000-0000-4000-a000-0000000077c3', 'bt-hq-approve@example.invalid');
 insert into public.hq_staff (user_id) select id from auth.users where email like 'bt-hq-%@example.invalid';
 insert into public.hq_roles (id, name) values
-  ('20000000-0000-4000-a000-0000000077c1', 'BT izleme'), ('20000000-0000-4000-a000-0000000077c2', 'BT ödeme');
+  ('20000000-0000-4000-a000-0000000077c1', 'BT izleme'), ('20000000-0000-4000-a000-0000000077c2', 'BT ödeme'),
+  ('20000000-0000-4000-a000-0000000077c3', 'BT IBAN onayı');
 insert into public.hq_role_permissions (role_id, permission_key) values
   ('20000000-0000-4000-a000-0000000077c1', 'hq.tenants.view'),
   ('20000000-0000-4000-a000-0000000077c2', 'hq.tenants.view'), ('20000000-0000-4000-a000-0000000077c2', 'hq.billing.manage'),
-  ('20000000-0000-4000-a000-0000000077c2', 'hq.bank.manage');
+  ('20000000-0000-4000-a000-0000000077c2', 'hq.bank.manage'),
+  ('20000000-0000-4000-a000-0000000077c3', 'hq.bank.approve');
 insert into public.hq_role_assignments (user_id, role_id) values
   ('00000000-0000-4000-a000-0000000077c1', '20000000-0000-4000-a000-0000000077c1'),
-  ('00000000-0000-4000-a000-0000000077c2', '20000000-0000-4000-a000-0000000077c2');
+  ('00000000-0000-4000-a000-0000000077c2', '20000000-0000-4000-a000-0000000077c2'),
+  ('00000000-0000-4000-a000-0000000077c3', '20000000-0000-4000-a000-0000000077c3');
 
 select create_tenant_with_owner('Banka A', 'bt-a', '00000000-0000-4000-a000-0000000077a0');
 select create_tenant_with_owner('Banka B', 'bt-b', '00000000-0000-4000-a000-0000000077b0');
@@ -74,7 +78,9 @@ select throws_ok($$select public.hq_save_bank_account(null, 'TR33000610051978645
 select throws_ok($$select public.hq_transfers('open')$$, '42501', null, 'and reads no reports');
 select pg_temp.as_user('c2');
 select throws_ok($$select public.hq_save_bank_account(null, 'TR340006100519786457841326', 'Test Bankası', null, 'Motivera', true)$$, '22023', null, 'a wrong IBAN is refused');
-select lives_ok($$select public.hq_save_bank_account(null, 'TR33 0006 1005 1978 6457 8413 26', 'Test Bankası', 'Merkez', 'Motivera', true)$$, 'an account is added');
+select lives_ok($$select public.hq_save_bank_account(null, 'TR33 0006 1005 1978 6457 8413 26', 'Test Bankası', 'Merkez', 'Motivera', true)$$, 'an account is asked for');
+select pg_temp.as_user('c3');
+select public.hq_approve_bank_change((public.hq_bank_changes() #>> '{0,id}')::uuid);
 
 -- Owner only.
 select pg_temp.as_user('b0');
