@@ -8,6 +8,7 @@ import {
   DialogContent,
   EmptyState,
   Field,
+  FileDrop,
   Illustration,
   Input,
   Page,
@@ -487,7 +488,12 @@ function Detail({
             item={item}
             step={acting}
             onClose={() => setActing(undefined)}
-            onDone={onChanged}
+            onDone={() => {
+              // A step that keeps the status does not remount this panel.
+              setActing(undefined);
+              setTexts(undefined);
+              onChanged();
+            }}
           />
         ) : (
           <div className="flex flex-wrap items-center gap-2">
@@ -801,7 +807,7 @@ function StepForm({
         <p className="text-sm text-foreground-muted">
           {item.has_account
             ? t(
-                "Kişiye bildirim gider; tutanak ve savunma formu firmanızın belge tasarımıyla hazırlanır.",
+                "Kişiye bildirim gider. Mobil savunma ekranı yayınlanana kadar belgeyi ayrıca elden, imza karşılığı verin.",
               )
             : t("Bu kişinin mobil hesabı yok, bildirim gitmez. Belgeyi indirip elden verin.")}
         </p>
@@ -851,20 +857,21 @@ function StepForm({
         </Field>
       )}
       {needsFiles && (
-        <Field
-          label={t("İmzalı savunma")}
-          hint={t("Fotoğraf ya da PDF, birden fazla sayfa seçilebilir")}
-        >
-          {(p) => (
-            <Input
-              {...p}
-              type="file"
-              multiple
-              accept={ACCEPT}
-              onChange={(e) => setFiles([...(e.target.files ?? [])])}
-            />
-          )}
-        </Field>
+        <div className="flex flex-col gap-1.5">
+          <p className="text-sm font-medium">{t("İmzalı savunma")}</p>
+          <FileDrop
+            files={files.map((f, i) => ({
+              key: String(i),
+              name: f.name,
+              size: f.size,
+              state: busy ? ("uploading" as const) : ("ready" as const),
+            }))}
+            onAdd={(added) => setFiles((now) => [...now, ...added])}
+            onRemove={(key) => setFiles((now) => now.filter((_, i) => String(i) !== key))}
+            accept={ACCEPT}
+            hint={t("Fotoğraf ya da PDF, birden fazla sayfa seçilebilir")}
+          />
+        </div>
       )}
       {textLabel && (
         <Field label={textLabel}>

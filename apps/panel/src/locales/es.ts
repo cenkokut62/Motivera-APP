@@ -6883,8 +6883,8 @@ export default {
   "Dosya PDF, JPEG, PNG ya da WebP ve en çok 10 MB olmalı.":
     "El archivo debe ser PDF, JPEG, PNG o WebP y pesar 10 MB como máximo.",
   "Savunma için bugün ya da sonrası bir son gün seçin.": "Elija como plazo hoy o un día posterior.",
-  "Kişiye bildirim gider; tutanak ve savunma formu firmanızın belge tasarımıyla hazırlanır.":
-    "La persona recibe un aviso; el acta y el formulario se preparan con el diseño de su empresa.",
+  "Kişiye bildirim gider. Mobil savunma ekranı yayınlanana kadar belgeyi ayrıca elden, imza karşılığı verin.":
+    "La persona recibe un aviso. Hasta que se publique la pantalla móvil, entregue además el documento en mano contra firma.",
   "Bu kişinin mobil hesabı yok, bildirim gitmez. Belgeyi indirip elden verin.":
     "Esta persona no tiene cuenta móvil y no recibirá aviso. Descargue el documento y entréguelo en mano.",
   "İmzalı savunma": "Defensa firmada",

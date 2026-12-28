@@ -6938,8 +6938,8 @@ export default {
     "Le fichier doit être au format PDF, JPEG, PNG ou WebP et peser 10 Mo au plus.",
   "Savunma için bugün ya da sonrası bir son gün seçin.":
     "Choisissez comme échéance aujourd’hui ou une date ultérieure.",
-  "Kişiye bildirim gider; tutanak ve savunma formu firmanızın belge tasarımıyla hazırlanır.":
-    "La personne est avertie ; le procès-verbal et le formulaire sont préparés avec le modèle de votre entreprise.",
+  "Kişiye bildirim gider. Mobil savunma ekranı yayınlanana kadar belgeyi ayrıca elden, imza karşılığı verin.":
+    "La personne est avertie. Tant que l’écran mobile n’est pas publié, remettez aussi le document en main propre contre signature.",
   "Bu kişinin mobil hesabı yok, bildirim gitmez. Belgeyi indirip elden verin.":
     "Cette personne n’a pas de compte mobile et ne sera pas avertie. Téléchargez le document et remettez-le en main propre.",
   "İmzalı savunma": "Défense signée",

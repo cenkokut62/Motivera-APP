@@ -96,12 +96,27 @@ export function noticeDefinition(
     signatures("İşveren vekili", "Tebellüğ eden"), // i18n-stored
     { stack: letterhead, pageBreak: "before" },
     title("Savunma formu"), // i18n-stored
-    who(p),
+    {
+      columnGap: 16,
+      columns: [
+        {
+          width: "*",
+          stack: [
+            who(p),
+            { text: [{ text: "Son gün: " /* i18n-stored */, bold: true }, day(due)] },
+          ],
+        },
+        // Only the case number: the code carries no personal data.
+        { width: "auto", qr: p.no, fit: 64 },
+      ],
+      margin: [0, 0, 0, 10],
+    },
     {
       text: "Savunmanızı bu sayfaya el yazınızla yazın. Yazıcınız yoksa boş bir A4 kâğıda yazıp üstüne dosya numarasını ekleyebilirsiniz. İmzaladıktan sonra Motivera uygulamasından fotoğrafını yükleyin ve aslını insan kaynaklarına teslim edin." /* i18n-stored */,
       fontSize: 9,
     },
-    lines(15),
+    // A logo takes room; the form has to stay on one page with its signature.
+    lines(frame.logo ? 10 : 15),
     signatures(p.person),
   ]);
 }

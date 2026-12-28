@@ -6987,8 +6987,8 @@ export default {
     "Die Datei muss PDF, JPEG, PNG oder WebP und höchstens 10 MB groß sein.",
   "Savunma için bugün ya da sonrası bir son gün seçin.":
     "Wählen Sie als Frist heute oder einen späteren Tag.",
-  "Kişiye bildirim gider; tutanak ve savunma formu firmanızın belge tasarımıyla hazırlanır.":
-    "Die Person wird benachrichtigt; Protokoll und Formular werden im Dokumentdesign Ihrer Firma erstellt.",
+  "Kişiye bildirim gider. Mobil savunma ekranı yayınlanana kadar belgeyi ayrıca elden, imza karşılığı verin.":
+    "Die Person wird benachrichtigt. Bis der mobile Bildschirm erscheint, übergeben Sie das Dokument zusätzlich gegen Unterschrift.",
   "Bu kişinin mobil hesabı yok, bildirim gitmez. Belgeyi indirip elden verin.":
     "Diese Person hat kein Mobilkonto und wird nicht benachrichtigt. Laden Sie das Dokument herunter und übergeben Sie es persönlich.",
   "İmzalı savunma": "Unterschriebene Stellungnahme",

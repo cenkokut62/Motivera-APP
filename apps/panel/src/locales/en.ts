@@ -6848,8 +6848,8 @@ export default {
     "The file must be PDF, JPEG, PNG or WebP and at most 10 MB.",
   "Savunma için bugün ya da sonrası bir son gün seçin.":
     "Choose today or a later day as the deadline.",
-  "Kişiye bildirim gider; tutanak ve savunma formu firmanızın belge tasarımıyla hazırlanır.":
-    "The person is notified; the incident record and the defence form are prepared with your company’s document design.",
+  "Kişiye bildirim gider. Mobil savunma ekranı yayınlanana kadar belgeyi ayrıca elden, imza karşılığı verin.":
+    "The person is notified. Until the mobile defence screen is released, also hand over the document against signature.",
   "Bu kişinin mobil hesabı yok, bildirim gitmez. Belgeyi indirip elden verin.":
     "This person has no mobile account and will not be notified. Download the document and hand it over.",
   "İmzalı savunma": "Signed defence",
