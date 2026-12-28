@@ -2657,11 +2657,11 @@ export default {
   Akış: "Flux",
   "En az çalışan": "Nombre minimal de salariés",
   "Abonelik ne zaman başlar?": "Quand commence l’abonnement ?",
-  "Ödediğiniz gün. Ödeme onaylandıktan sonra birkaç dakika içinde firma hesabınıza tanımlanır, kurduğunuz hiçbir şey değişmez.":
-    "Le jour du paiement. Quelques minutes après confirmation, il s’applique à votre compte ; rien de ce que vous avez configuré ne change.",
+  "Kartla ödemede ödediğiniz gün, ödeme onaylandıktan sonra birkaç dakika içinde. Havaleyle ödemede Motivera ödemeyi onayladığında. Kurduğunuz hiçbir şey değişmez.":
+    "Par carte, le jour du paiement, quelques minutes après sa validation. Par virement, lorsque Motivera valide le paiement. Rien de ce que vous avez configuré ne change.",
   "Yeni personel alırsam ne olur?": "Et si j’embauche ?",
-  "Abonelik kendiliğinden büyür. Aylık ödemede kalan günlerin farkı sonraki faturanıza eklenir, yıllık ödemede kartınızdan alınır.":
-    "L’abonnement augmente automatiquement. Au mois, la différence s’ajoute à la facture suivante ; à l’année, elle est prélevée sur votre carte.",
+  "Kartla ödenen abonelik kendiliğinden büyür. Aylık ödemede kalan günlerin farkı sonraki faturanıza eklenir, yıllık ödemede kartınızdan alınır. Havaleyle ödenen abonelikte sayı dönem içinde değişmez.":
+    "Un abonnement payé par carte s'agrandit automatiquement. En paiement mensuel, la différence des jours restants est ajoutée à la facture suivante ; en paiement annuel, elle est prélevée sur votre carte. Pour un abonnement payé par virement, le nombre ne change pas en cours de période.",
   "Personel sayım azalırsa?": "Et si mon effectif baisse ?",
   "Kişi sayısını bu sayfadan azaltırsınız, yeni sayı sonraki yenilemede geçerli olur. İçinde bulunduğunuz dönem için iade yapılmaz.":
     "Vous réduisez le nombre sur cette page ; effet au prochain renouvellement. Aucun remboursement pour la période en cours.",

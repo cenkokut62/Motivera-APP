@@ -883,13 +883,13 @@ const QUESTIONS = [
   {
     q: t("Abonelik ne zaman başlar?"),
     a: t(
-      "Ödediğiniz gün. Ödeme onaylandıktan sonra birkaç dakika içinde firma hesabınıza tanımlanır, kurduğunuz hiçbir şey değişmez.",
+      "Kartla ödemede ödediğiniz gün, ödeme onaylandıktan sonra birkaç dakika içinde. Havaleyle ödemede Motivera ödemeyi onayladığında. Kurduğunuz hiçbir şey değişmez.",
     ),
   },
   {
     q: t("Yeni personel alırsam ne olur?"),
     a: t(
-      "Abonelik kendiliğinden büyür. Aylık ödemede kalan günlerin farkı sonraki faturanıza eklenir, yıllık ödemede kartınızdan alınır.",
+      "Kartla ödenen abonelik kendiliğinden büyür. Aylık ödemede kalan günlerin farkı sonraki faturanıza eklenir, yıllık ödemede kartınızdan alınır. Havaleyle ödenen abonelikte sayı dönem içinde değişmez.",
     ),
   },
   {

@@ -1,7 +1,7 @@
 ---
 title: Gizlilik Politikası
-version: 2.1
-updated: 25 Aralık 2026
+version: 2.2
+updated: 28 Aralık 2026
 ---
 
 Bu politika; motivera.app, panel.motivera.app ve hq.motivera.app sitelerinde ve Motivera mobil uygulamasında kişisel verilerin nasıl kullanıldığını sade bir dille anlatır. Siteleri ve uygulamayı Cera Bilgi ve İletişim Hizmetleri Limited Şirketi ("Motivera") işletir. Hukuki sebepler ve başvuru usulü [KVKK Aydınlatma Metni](/kvkk-aydinlatma)'nde, çerezler [Çerez Politikası](/cerez-politikasi)'ndadır.
@@ -31,7 +31,7 @@ Personel verisiyle ilgili bir başvuru bize gelirse ilgili firmaya iletiriz.
 
 **Hata kayıtları:** Panelde bir yazılım hatası oluşursa hatanın teknik ayrıntısı Sentry'ye iletilir. Kayda hesap bilgisi, form değeri veya firma adresi eklenmez, ekran kaydı alınmaz; bağlantı sırasında IP adresiniz Sentry sunucusuna ulaşır.
 
-**Abonelik:** Paket, dönem, çalışan sayısı, abonelik durumu ve fatura e-postası. Kart ve fatura bilgilerini Polar toplar.
+**Abonelik:** Paket, dönem, çalışan sayısı, abonelik durumu ve fatura e-postası. Kartla ödemede kart ve fatura bilgilerini Polar toplar. Havale, EFT veya FAST ile ödemede Motivera fatura bilgilerini (unvan, vergi dairesi ve numarası, adres; şahıs firmasında TCKN yazılırsa o da), gönderen adı veya unvanını, gönderen bankayı, işlem gününü ve saatini, tutarı, dekontu, notunuzu ve kestiği faturayı saklar.
 
 **Firmanın personeli için girdiği veriler:** Kimlik ve iletişim, özlük, izin, avans, masraf ve talepler, belgeler ve yüklenen dosyalar, zimmet, disiplin, acil durum kişisi. Firma ayrıca açarsa TCKN, IBAN ve maaş; firma açar ve çalışan açık rıza verirse engellilik, kan grubu ve sağlık muayenesi tarihi.
 

@@ -1,7 +1,7 @@
 ---
 title: KVKK Aydınlatma Metni
-version: 2.1
-updated: 25 Aralık 2026
+version: 2.2
+updated: 28 Aralık 2026
 ---
 
 Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi ve Aydınlatma Yükümlülüğünün Yerine Getirilmesinde Uyulacak Usul ve Esaslar Hakkında Tebliğ uyarınca, Motivera'ya kayıt olan veya motivera.app'i ziyaret eden kişileri bilgilendirmek amacıyla hazırlanmıştır.
@@ -26,7 +26,7 @@ Firmaların personeline ait veriler (izin, avans, masraf, talep, belge, zimmet, 
 | Kimlik | Ad, soyad | Hesap oluşturma, hizmetin sunulması | Sözleşmenin kurulması ve ifası (m.5/2-c) |
 | İletişim | E-posta, telefon | Hesap doğrulama, şifre sıfırlama, hizmet ve güvenlik bildirimleri, destek | Sözleşmenin kurulması ve ifası (m.5/2-c) |
 | Firma bilgisi | Firma adı, sektör, ünvan/pozisyon | Hesap ve firma alanının oluşturulması | Sözleşmenin kurulması ve ifası (m.5/2-c) |
-| Müşteri işlemi | Abonelik kimliği, paket, dönem, çalışan sayısı, ödeme durumu, fatura e-postası | Aboneliğin yürütülmesi, ücretlendirme, muhasebe | Sözleşmenin ifası (m.5/2-c), kanuni yükümlülük (m.5/2-ç) |
+| Müşteri işlemi | Abonelik kimliği, paket, dönem, çalışan sayısı, ödeme durumu, fatura e-postası; havaleyle ödemede gönderen adı veya unvanı, gönderen banka, işlem günü ve saati, tutar, dekont, not, fatura bilgileri (unvan, vergi dairesi ve numarası, adres, şahıs firmasında yazılırsa TCKN) ve fatura | Aboneliğin yürütülmesi, ücretlendirme, muhasebe | Sözleşmenin ifası (m.5/2-c), kanuni yükümlülük (m.5/2-ç) |
 | İşlem güvenliği | IP adresi, cihaz ve tarayıcı bilgisi, giriş kayıtları, hatalı deneme sayısı, bot koruma (Turnstile) sonucu, geçici kodların özeti, yazılım hatası kayıtları (teknik ayrıntı) | Hesap ve sistem güvenliği, hataların giderilmesi, kötüye kullanımın önlenmesi, mevzuatın gerektirdiği hallerde kayıt tutulması | Meşru menfaat (m.5/2-f), kanuni yükümlülük (m.5/2-ç) |
 | Hukuki işlem | Kabul edilen kullanım koşulları ve satış sözleşmesi sürümü, kabul tarihi | Kabulün ispatı | Meşru menfaat (m.5/2-f) |
 | Pazarlama (isteğe bağlı) | "Bizi nereden duydunuz" yanıtı | Tanıtım kanallarının etkinliğinin ölçülmesi | Meşru menfaat (m.5/2-f); yanıt vermek zorunlu değildir. |
@@ -36,7 +36,7 @@ Firmaların personeline ait veriler (izin, avans, masraf, talep, belge, zimmet, 
 | Firma daveti | Motivera ekibinin davet ettiği firma sahibinin adı, soyadı, e-posta adresi ve firma adı | Davetin gönderilmesi ve kabul edilince hesabın açılması | Sözleşmenin kurulması (m.5/2-c), meşru menfaat (m.5/2-f) |
 | Kayıt kontrolü | Telefon numarası, e-posta alan adı, form cevapları | Aynı firmanın ikinci kez deneme açmasının önlenmesi | Meşru menfaat (m.5/2-f) |
 
-Kayıt sırasında kimlik numarası (TCKN), IBAN veya sağlık verisi istenmez. Kart bilgisi Motivera'ya ulaşmaz; ödeme formunu Polar sunar.
+Kayıt sırasında kimlik numarası (TCKN), IBAN veya sağlık verisi istenmez. Kart bilgisi Motivera'ya ulaşmaz; ödeme formunu Polar sunar. Havaleyle ödeyen şahıs firması fatura için TCKN yazabilir; şifreli saklanır.
 
 Meşru menfaate dayanan işlemelerde amacımız hizmeti ve hesapları korumak, denemenin kötüye kullanılmasını önlemek ve haklarımızı ispat edebilmektir. Bu işlemelere ilişkin itirazınızı 8. bölümdeki yollarla iletebilirsiniz. Verileriniz üzerinde yalnızca otomatik sistemlere dayanan ve hakkınızda hukuki sonuç doğuran bir profil çıkarma yapılmaz; tekrarlanan hatalı girişte hesabın geçici kilitlenmesi yalnızca güvenlik önlemidir.
 
@@ -50,7 +50,7 @@ Verileriniz; kayıt formu, web paneli kullanımı, e-posta ve destek yazışmala
 
 Verileriniz, yukarıdaki amaçlarla sınırlı olarak şu alıcı gruplarına aktarılabilir:
 
-- **Hizmet sağlayıcılarımız:** Barındırma ve veritabanı (Supabase, Hostinger), e-posta (Resend), SMS (İleti Merkezi), mobil bildirim (Expo; Apple ve Google servisleri), bot koruması (Cloudflare), hata izleme (Sentry). Sağlayıcıların amacı, işlediği veriler ve konumu [Kullanım Koşulları](/kullanim-kosullari) 5.4'teki güncel listededir.
+- **Polar Software, Inc. (ABD):** Aboneliği kartla satın aldığınızda ödeme, vergi hesabı ve fatura için. Polar, satıcı olarak kendi yükümlülükleri bakımından [kendi gizlilik politikasını](https://polar.sh/legal/privacy) uygular.
 - **Polar Software, Inc. (ABD):** Aboneliği satın aldığınızda ödeme, vergi hesabı ve fatura için. Polar, satıcı olarak kendi yükümlülükleri bakımından [kendi gizlilik politikasını](https://polar.sh/legal/privacy) uygular.
 - **Yetkili kamu kurum ve kuruluşları, yargı mercileri:** mevzuattan doğan yükümlülükler çerçevesinde.
 - **Profesyonel danışmanlar:** hukuk, mali müşavirlik, denetim gibi hizmet alınan kişiler; gizlilik yükümlülüğü altında.

@@ -1,7 +1,7 @@
 ---
 title: Kullanım Koşulları
-version: 2.1
-updated: 25 Aralık 2026
+version: 2.2
+updated: 28 Aralık 2026
 ---
 
 Bu koşullar, Motivera hizmetini kullanan firmalar ("Firma") ile Motivera'yı işleten Cera Bilgi ve İletişim Hizmetleri Limited Şirketi ("Motivera") arasındaki ilişkiyi düzenler. Kayıt sırasında bu koşulları kabul ettiğinizde, Firma adına hareket etmeye yetkili olduğunuzu da beyan edersiniz.
@@ -76,7 +76,7 @@ Bu kuralların ihlali halinde Motivera, hesabı askıya alabilir veya sona erdir
 | Expo (650 Industries) | Mobil bildirimlerin iletilmesi; Apple ve Google bildirim servisleri üzerinden | Cihaz bildirim kimliği, bildirim başlığı ve metni | ABD |
 | Cloudflare | Bot koruması (Turnstile) | IP adresi, tarayıcı sinyalleri | Küresel |
 | Sentry (Functional Software, Inc.) | Panel ve API'deki yazılım hatalarının bulunup giderilmesi | Hata türü, temizlenmiş hata mesajı, kod satırları, sayfa türü; bağlantı sırasında IP adresi. Form değerleri, firma adresi ve hesap bilgisi gönderilmez | Frankfurt, Almanya; şirket merkezi ABD |
-| Polar | Ödeme, abonelik ve fatura; kart işlemleri Polar'ın ödeme altyapısında (Stripe) yapılır | Fatura e-postası, fatura ve ödeme bilgileri, IP adresi, firma kimliği. Personel verisi gönderilmez | ABD |
+| Polar | Kartla ödemede ödeme, abonelik ve fatura; kart işlemleri Polar'ın ödeme altyapısında (Stripe) yapılır | Fatura e-postası, fatura ve ödeme bilgileri, IP adresi, firma kimliği. Personel verisi gönderilmez | ABD |
 
 Polar, satıcı sıfatıyla yürüttüğü satış ve fatura işlemlerinde kendi yükümlülükleri bakımından ayrıca sorumludur. Listeye yeni bir sağlayıcı eklenmeden önce [Veri İşleme Sözleşmesi](/veri-isleme-sozlesmesi) 7.2'deki bildirim yapılır. Yurt dışına aktarımlar KVKK m.9 hükümlerine tabidir; Firma, kendi sorumluluğundaki gerekli bildirim ve taahhütleri yerine getirir.
 
@@ -88,17 +88,17 @@ Polar, satıcı sıfatıyla yürüttüğü satış ve fatura işlemlerinde kendi
 
 ## 6. Ücretler ve ödeme
 
-6.1. Yeni firmalara **14 gün ücretsiz deneme** sunulur; deneme süresince tüm özelliklere erişim vardır. Deneme süresi sonunda ücretli plana geçilmezse hesap 5.5'teki kilitli döneme alınır. Aynı telefon numarası veya aynı kurumsal e-posta alan adı ile ikinci bir deneme açılamaz. Ücretli planların fiyatları ve özellikleri kayıt veya abonelik sırasında gösterilir. Deneme için kart bilgisi istenmez ve deneme bitince kendiliğinden ücret alınmaz. Ödemeleri, aboneliğin yetkili satıcısı (merchant of record) sıfatıyla Polar Software, Inc. alır; kart bilgileri doğrudan Polar'ın ödeme altyapısında işlenir. Motivera kart bilgilerini görmez ve saklamaz. Satın almaya [Mesafeli Satış Sözleşmesi](/mesafeli-satis-sozlesmesi) ile [Teslimat ve İade Koşulları](/teslimat-iade) da uygulanır.
+6.1. Yeni firmalara **14 gün ücretsiz deneme** sunulur; deneme süresince tüm özelliklere erişim vardır. Deneme süresi sonunda ücretli plana geçilmezse hesap 5.5'teki kilitli döneme alınır. Aynı telefon numarası veya aynı kurumsal e-posta alan adı ile ikinci bir deneme açılamaz. Ücretli planların fiyatları ve özellikleri kayıt veya abonelik sırasında gösterilir. Deneme için kart bilgisi istenmez ve deneme bitince kendiliğinden ücret alınmaz. Kartla ödemeleri, aboneliğin yetkili satıcısı (merchant of record) sıfatıyla Polar Software, Inc. alır; kart bilgileri doğrudan Polar'ın ödeme altyapısında işlenir. Motivera kart bilgilerini görmez ve saklamaz. Havale, EFT veya FAST (kısaca “havale”) ile ödemede satıcı ve ödemeyi alan Motivera'dır. Satın almaya [Mesafeli Satış Sözleşmesi](/mesafeli-satis-sozlesmesi) ile [Teslimat ve İade Koşulları](/teslimat-iade) da uygulanır.
 
-6.2. Abonelik, iptal edilmediği sürece dönem sonunda yenilenir (aylık veya yıllık). İptal, içinde bulunulan dönemin sonunda geçerli olur ve Firma o döneme kadar Hizmet'i kullanmaya devam eder. Hizmet firmalara yöneliktir ve ücretsiz deneme sunulduğundan, ödenmiş dönem ücretleri kural olarak iade edilmez. Hizmetin Motivera'dan kaynaklanan ciddi bir kusur nedeniyle kullanılamaması halinde, Firma'nın talebi üzerine ilgili dönem ücretinin bir kısmı veya tamamı iade edilebilir.
+6.2. Kartla ödenen abonelik, iptal edilmediği sürece dönem sonunda yenilenir (aylık veya yıllık); iptal, içinde bulunulan dönemin sonunda geçerli olur ve Firma o döneme kadar Hizmet'i kullanmaya devam eder. Havaleyle ödenen abonelik kendiliğinden yenilenmez; her dönem için yeni ödeme gerekir. Hizmet firmalara yöneliktir ve ücretsiz deneme sunulduğundan, ödenmiş dönem ücretleri kural olarak iade edilmez. Hizmetin Motivera'dan kaynaklanan ciddi bir kusur nedeniyle kullanılamaması halinde, Firma'nın talebi üzerine ilgili dönem ücretinin bir kısmı veya tamamı iade edilebilir.
 
-6.3. Faturalar ödeme sağlayıcı Polar tarafından düzenlenir ve Firma'ya iletilir. Vergiler, Polar tarafından ödeme sırasında fatura adresine göre hesaplanır; Türkiye dahil çoğu ülkede gösterilen fiyata vergi dahildir.
+6.3. Kartla ödemede faturalar Polar tarafından düzenlenir ve Firma'ya iletilir; vergiler, Polar tarafından ödeme sırasında fatura adresine göre hesaplanır. Havaleyle ödemede faturayı Motivera düzenler ve Firma'nın fatura e-postasına gönderir. Türkiye dahil çoğu ülkede gösterilen fiyata vergi dahildir.
 
 6.4. Fiyat değişiklikleri en az 30 gün önceden bildirilir ve yalnızca bir sonraki yenileme döneminde geçerli olur.
 
-6.5. Ücret, abonelikteki çalışan sayısına göre hesaplanır. Bu sayı, aktif çalışan sayısından ve paketin en az çalışan sayısından az olamaz; Firma dilerse daha fazlasını seçebilir. Aktif çalışan, Firma'nın hesabında kayıtlı olan ve çıkışı yapılmamış her personeldir. Kartla ödenen abonelikte aktif çalışan sayısı abonelikteki sayıyı aşarsa abonelikteki sayı kendiliğinden artar ve artış, dönemin kalan süresi oranında ücretlendirilir. Aylık abonelikte bu tutar bir sonraki ödemeye eklenir, yıllık abonelikte kayıtlı ödeme yönteminden dönem içinde tahsil edilir. Aktif çalışan sayısı azaldığında abonelikteki sayı kendiliğinden düşmez. Firma Sahibi bu sayıyı paneldeki Abonelik sayfasından azaltabilir; azaltma bir sonraki yenilemede geçerli olur ve içinde bulunulan dönem için iade veya alacak doğurmaz.
+6.5. Ücret, abonelikteki çalışan sayısına göre hesaplanır. Bu sayı, aktif çalışan sayısından ve paketin en az çalışan sayısından az olamaz; Firma dilerse daha fazlasını seçebilir. Aktif çalışan, Firma'nın hesabında kayıtlı olan ve çıkışı yapılmamış her personeldir. Kartla ödenen abonelikte aktif çalışan sayısı abonelikteki sayıyı aşarsa abonelikteki sayı kendiliğinden artar ve artış, dönemin kalan süresi oranında ücretlendirilir. Aylık abonelikte bu tutar bir sonraki ödemeye eklenir, yıllık abonelikte kayıtlı ödeme yönteminden dönem içinde tahsil edilir. Aktif çalışan sayısı azaldığında abonelikteki sayı kendiliğinden düşmez. Firma Sahibi bu sayıyı paneldeki Abonelik sayfasından azaltabilir; azaltma bir sonraki yenilemede geçerli olur ve içinde bulunulan dönem için iade veya alacak doğurmaz. Havaleyle ödenen abonelikte sayı dönem içinde kendiliğinden değişmez.
 
-6.6. Ödeme alınamazsa Polar tahsilatı yeniden deneyebilir. Ödeme sonunda alınamaz ve abonelik kapanırsa 5.5'teki kilitli dönem başlar.
+6.6. Kartla ödemede ödeme alınamazsa Polar tahsilatı yeniden deneyebilir; ödeme sonunda alınamaz ve abonelik kapanırsa 5.5'teki kilitli dönem başlar. Havaleyle ödenen dönem bittikten sonra 7 gün içinde yeni ödeme gelmezse aynı kilitli dönem başlar.
 
 ## 7. Hizmet düzeyi
 

@@ -2629,11 +2629,11 @@ export default {
   Akış: "Flujo",
   "En az çalışan": "Mínimo de empleados",
   "Abonelik ne zaman başlar?": "¿Cuándo empieza la suscripción?",
-  "Ödediğiniz gün. Ödeme onaylandıktan sonra birkaç dakika içinde firma hesabınıza tanımlanır, kurduğunuz hiçbir şey değişmez.":
-    "El día que paga. Pocos minutos tras confirmarse se aplica a su cuenta; nada de lo configurado cambia.",
+  "Kartla ödemede ödediğiniz gün, ödeme onaylandıktan sonra birkaç dakika içinde. Havaleyle ödemede Motivera ödemeyi onayladığında. Kurduğunuz hiçbir şey değişmez.":
+    "Con tarjeta, el día que paga, pocos minutos después de aprobarse. Por transferencia, cuando Motivera aprueba el pago. Nada de lo que ha configurado cambia.",
   "Yeni personel alırsam ne olur?": "¿Y si contrato personal nuevo?",
-  "Abonelik kendiliğinden büyür. Aylık ödemede kalan günlerin farkı sonraki faturanıza eklenir, yıllık ödemede kartınızdan alınır.":
-    "La suscripción crece sola. Con pago mensual la diferencia se añade a la siguiente factura; con anual se cobra en la tarjeta.",
+  "Kartla ödenen abonelik kendiliğinden büyür. Aylık ödemede kalan günlerin farkı sonraki faturanıza eklenir, yıllık ödemede kartınızdan alınır. Havaleyle ödenen abonelikte sayı dönem içinde değişmez.":
+    "Una suscripción pagada con tarjeta crece automáticamente. En el pago mensual, la diferencia de los días restantes se suma a la siguiente factura; en el anual, se cobra en su tarjeta. En una suscripción pagada por transferencia, el número no cambia durante el periodo.",
   "Personel sayım azalırsa?": "¿Y si baja la plantilla?",
   "Kişi sayısını bu sayfadan azaltırsınız, yeni sayı sonraki yenilemede geçerli olur. İçinde bulunduğunuz dönem için iade yapılmaz.":
     "Reduce el número en esta página; se aplica en la siguiente renovación. No hay reembolso del periodo en curso.",
