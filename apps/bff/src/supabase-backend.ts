@@ -724,6 +724,16 @@ export function createSupabaseBillingBackend(
       return Boolean(data);
     },
 
+    async paymentHold(tenantId) {
+      const [problems, waiting] = await Promise.all([
+        admin.rpc("invoice_problems", { p_tenant_id: tenantId }),
+        admin.rpc("transfer_waiting", { p_tenant_id: tenantId }),
+      ]);
+      if (problems.error || waiting.error) throw problems.error ?? waiting.error;
+      if (waiting.data) return "transfer_waiting";
+      return (problems.data as string[]).length ? "invoice" : null;
+    },
+
     async canStartCheckout(tenantId) {
       const { data, error } = await admin
         .from("tenant_subscriptions")

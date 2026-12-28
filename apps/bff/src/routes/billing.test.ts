@@ -16,6 +16,7 @@ function setup(overrides: Partial<BillingBackend> = {}) {
     plan: vi.fn(async () => ({ monthlyProductId: "pm", yearlyProductId: "py", minSeats: 5 })),
     canStartCheckout: vi.fn(async () => true),
     isBlocked: vi.fn(async () => false),
+    paymentHold: vi.fn(async () => null),
     applySubscription: vi.fn(async () => true),
     subscriptionId: vi.fn(async () => "sub_1"),
     staff: vi.fn(async () => 4),
@@ -112,6 +113,22 @@ describe("billing checkout", () => {
         })
       ).status,
     ).toBe(409);
+  });
+
+  it("starts no new payment while details are missing or a transfer waits", async () => {
+    for (const hold of ["invoice", "transfer_waiting"] as const) {
+      const { app, polar } = setup({ paymentHold: vi.fn(async () => hold) });
+      const res = await checkout(app, {
+        planId: PLAN,
+        interval: "month",
+        seats: 5,
+        billingEmail: "muhasebe@kayatekstil.com.tr",
+        acceptTerms: true,
+      });
+      expect(res.status).toBe(409);
+      expect(await res.json()).toEqual({ error: hold });
+      expect(polar.createCheckout).not.toHaveBeenCalled();
+    }
   });
 
   it("covers at least the people on the payroll", async () => {

@@ -7102,4 +7102,131 @@ export default {
   "Düzeltilen puan": "Angepasste Bewertung",
   "Görüş verenler": "Feedbackgeber",
   "Banka hesabı": "Bankkonto",
+  "Bu alanı doldurun": "Bitte ausfüllen",
+  "Vergi kimlik no hatalı: 10 rakam olmalı ve kontrol hanesi tutmalı":
+    "Ungültige Steuernummer: 10 Ziffern mit passender Prüfziffer",
+  "T.C. kimlik numarası hatalı": "Ungültige türkische Identitätsnummer",
+  "Açık adresi yazın": "Geben Sie die vollständige Adresse an",
+  "Fatura bilgileri kaydedildi": "Rechnungsdaten gespeichert",
+  "Ödemeye geçmeden önce fatura bilgilerini tamamlayın":
+    "Vervollständigen Sie vor der Zahlung die Rechnungsdaten",
+  "Eksik ya da hatalı: {fields}": "Fehlt oder fehlerhaft: {fields}",
+  "Bilgiler tamam": "Angaben vollständig",
+  "{count} alan düzeltilmeli": "{count} Felder sind zu korrigieren",
+  "Firma türü": "Rechtsform",
+  "Vergi numaranız yoksa boş bırakıp T.C. kimlik no yazın.":
+    "Ohne Steuernummer leer lassen und die türkische Identitätsnummer angeben.",
+  "Kayıtlı: {mask}. Değiştirmeyecekseniz boş bırakın.":
+    "Gespeichert: {mask}. Leer lassen, um es zu behalten.",
+  "Şifreli saklanır.": "Wird verschlüsselt gespeichert.",
+  "İl seçin": "Provinz wählen",
+  "İl ara": "Provinz suchen",
+  "İl bulunamadı": "Keine Provinz gefunden",
+  "Bilgileri kaydet": "Angaben speichern",
+  "Diğer banka": "Andere Bank",
+  İnceleniyor: "In Prüfung",
+  "İncelemede bir bildiriminiz var. Sonuç çıkmadan yenisi gönderilemez.":
+    "Eine Meldung wird geprüft. Vor der Entscheidung ist keine neue möglich.",
+  "Kartla süren bir aboneliğiniz var, havale başlatılamaz.":
+    "Sie haben ein laufendes Kartenabonnement, eine Überweisung ist nicht möglich.",
+  "Fatura bilgilerinde eksik ya da hatalı alan var.":
+    "In den Rechnungsdaten fehlt ein Feld oder ist fehlerhaft.",
+  "Hesabınız şu an ödemeye kapalı. Destek bölümünden yazın.":
+    "Zahlungen sind für Ihr Konto gesperrt. Schreiben Sie uns unter Support.",
+  "Havale şu an kullanılamıyor.": "Überweisung ist derzeit nicht verfügbar.",
+  "Seçtiğiniz paket ya da kişi sayısı artık geçerli değil. Sayfayı yenileyin.":
+    "Paket oder Personenzahl sind nicht mehr gültig. Laden Sie die Seite neu.",
+  "Bu sipariş için ödeme zaten bildirildi. Sayfayı yenileyin.":
+    "Für diese Bestellung wurde bereits eine Zahlung gemeldet. Laden Sie die Seite neu.",
+  "İşlem yapılamadı, tekrar deneyin.": "Das hat nicht geklappt, versuchen Sie es erneut.",
+  "Havale bilgilerini göster": "Überweisungsdaten anzeigen",
+  "Tutar ve referans kodu bu siparişe sabitlenir.":
+    "Betrag und Referenzcode gelten fest für diese Bestellung.",
+  "Banka / Şube": "Bank / Filiale",
+  "Hesap sahibi": "Kontoinhaber",
+  "Banka açıklamasına yazın": "Als Verwendungszweck angeben",
+  "Referans kodu": "Referenzcode",
+  "Ödemeyi yaptım, bildir": "Bezahlt, jetzt melden",
+  "Dekont PDF, JPG ya da PNG olmalı ve 10 MB'ı geçmemeli.":
+    "Der Beleg muss PDF, JPG oder PNG sein, höchstens 10 MB.",
+  "Dekont yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.":
+    "Der Beleg konnte nicht hochgeladen werden. Prüfen Sie die Verbindung.",
+  "Bildirim gönderilemedi, tekrar deneyin.":
+    "Die Meldung konnte nicht gesendet werden, versuchen Sie es erneut.",
+  "Bildiriminiz alındı. Onaylanınca e-posta göndeririz.":
+    "Meldung erhalten. Nach der Freigabe erhalten Sie eine E-Mail.",
+  "Ödemeyi bildirin": "Zahlung melden",
+  "Bildirimi gönder": "Meldung senden",
+  "Gönderdiğiniz tutar (TRY)": "Überwiesener Betrag (TRY)",
+  "Tutarı yazın": "Betrag eingeben",
+  "Beklenen tutarla aynı": "Entspricht dem erwarteten Betrag",
+  "Beklenenden {x} eksik": "{x} weniger als erwartet",
+  "Beklenenden {x} fazla": "{x} mehr als erwartet",
+  "Gönderen adı soyadı / unvanı": "Name oder Firma des Absenders",
+  "Gönderen adını yazın": "Absender eingeben",
+  "Şahsi hesaptan gönderdiyseniz hesap sahibini yazın.":
+    "Bei Zahlung von einem Privatkonto den Inhaber angeben.",
+  "Gönderdiğiniz banka": "Bank des Absenders",
+  "Bankayı seçin": "Bank wählen",
+  Banka: "Bank",
+  "Banka seçin": "Bank wählen",
+  "Banka ara": "Bank suchen",
+  "Banka bulunamadı": "Keine Bank gefunden",
+  "İşlem tarihi": "Zahlungsdatum",
+  "Tarihi seçin": "Datum wählen",
+  "İşlem saati": "Uhrzeit",
+  "Saati yazın": "Uhrzeit eingeben",
+  "Dekont (zorunlu)": "Beleg (erforderlich)",
+  "PDF, JPG veya PNG · en fazla 10 MB": "PDF, JPG oder PNG · höchstens 10 MB",
+  "Dekontu ekleyin": "Beleg anhängen",
+  "Banka açıklamasına {code} yazdım.": "Ich habe {code} als Verwendungszweck angegeben.",
+  "Yazmadıysanız da gönderebilirsiniz; eşleştirme biraz uzayabilir.":
+    "Sie können auch ohne senden; die Zuordnung dauert dann etwas länger.",
+  "Ödeme bildiriminiz inceleniyor": "Ihre Zahlungsmeldung wird geprüft",
+  "Onaylanınca e-posta göndeririz.": "Nach der Freigabe erhalten Sie eine E-Mail.",
+  "İnceleme sürerken erişiminiz en fazla 3 iş günü açık kalır.":
+    "Während der Prüfung bleibt der Zugang höchstens 3 Werktage offen.",
+  "Sonuç çıkana kadar yeni ödeme başlatılamaz.":
+    "Bis zur Entscheidung ist keine neue Zahlung möglich.",
+  "Bildirimlerim ve faturalarım": "Meine Meldungen und Rechnungen",
+  "{plan} · {seats} kişi · {months} ay": "{plan} · {seats} Personen · {months} Monate",
+  "Bu ödeme geri alındı.": "Diese Zahlung wurde zurückgenommen.",
+  Fatura: "Rechnung",
+  "Yeniden bildir": "Erneut melden",
+  "Ödeme yöntemi": "Zahlungsart",
+  Havale: "Überweisung",
+  "Dönem bitmeden e-postayla hatırlatılır": "Vor Ablauf erinnern wir per E-Mail",
+  "Yeni dönem için aşağıdan sipariş oluşturup ödemenizi bildirin.":
+    "Für einen neuen Zeitraum unten bestellen und die Zahlung melden.",
+  "Kart bilgisi, faturalar ve iptal “Aboneliği yönet” bölümündedir.":
+    "Kartendaten, Rechnungen und Kündigung finden Sie unter „Abonnement verwalten“.",
+  "Önce 2. adımdaki fatura bilgilerini tamamlayıp kaydedin.":
+    "Vervollständigen und speichern Sie zuerst die Rechnungsdaten in Schritt 2.",
+  İndirim: "Rabatt",
+  "İndiriminiz havale tutarında düşülür; kesin tutar banka bilgileriyle görünür.":
+    "Ihr Rabatt wird abgezogen; der genaue Betrag erscheint mit den Bankdaten.",
+  "Paket ve kişi sayısı": "Paket und Personenzahl",
+  "Ekibinize uyanı seçin.": "Wählen Sie, was zu Ihrem Team passt.",
+  "Kaç kişilik?": "Für wie viele Personen?",
+  "Ekibinizde {count} kişi var, altına inilemez. İşten ayrılanlar sayılmaz.":
+    "Ihr Team hat {count} Personen; weniger geht nicht. Ausgeschiedene zählen nicht.",
+  "Fatura bilgileri": "Rechnungsdaten",
+  "Faturanız belirttiğiniz e-posta adresine iletilir.":
+    "Die Rechnung geht an die angegebene E-Mail-Adresse.",
+  "İkisi de aynı paketi açar.": "Beide schalten dasselbe Paket frei.",
+  "Kartla güvenli ödeme.": "Sichere Kartenzahlung.",
+  "Kredi / banka kartı": "Kredit- / Debitkarte",
+  "Anında açılır, kendiliğinden yenilenir.": "Sofort aktiv, verlängert sich automatisch.",
+  "Ödenmiş döneminizin bitmesine 14 günden az kalınca seçilebilir.":
+    "Wählbar, sobald weniger als 14 Tage des bezahlten Zeitraums bleiben.",
+  "Havale / EFT / FAST": "Überweisung (Havale / EFT / FAST)",
+  "Dekontla bildirirsiniz, onaylanınca açılır.":
+    "Sie melden sie mit Beleg; nach Freigabe wird freigeschaltet.",
+  "Havaleyi gönderin ve bildirin": "Überweisen und melden",
+  "Açıklamaya yalnızca referans kodunu yazmanız yeterli.":
+    "Als Verwendungszweck genügt der Referenzcode.",
+  "Kartla ödeyin": "Mit Karte zahlen",
+  "Ödeme formu bu sayfada açılır.": "Das Zahlungsformular öffnet sich auf dieser Seite.",
+  Kartla: "Per Karte",
+  Havaleyle: "Per Überweisung",
 } satisfies Catalog;

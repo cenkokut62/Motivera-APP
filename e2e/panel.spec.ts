@@ -3150,3 +3150,134 @@ test("an hour changed on the work calendar's bars is saved as the week", async (
   await page.getByRole("button", { name: "Kaydet" }).click();
   await expect.poll(() => sent.work_calendars).toEqual([{ week: { "1": [["09:00", "17:00"]] } }]);
 });
+
+const PLAN_ROW = {
+  id: "00000000-0000-4000-a000-0000000000b1",
+  name: "Başlangıç",
+  description: "Küçük ekipler için",
+  monthly_price: 14900,
+  yearly_price: 151980,
+  included_seats: 5,
+  min_seats: 5,
+  storage_gb: null,
+  sms_per_month: null,
+  flow_limit: null,
+  modules: [],
+  highlights: [],
+  is_featured: true,
+  is_active: true,
+  polar_product_monthly: "p-month",
+  polar_product_yearly: "p-year",
+};
+const BANK = {
+  id: "00000000-0000-4000-a000-0000000000c1",
+  iban: "TR330006100519786457841326",
+  bank_name: "Ziraat Bankası",
+  branch: "Fethiye",
+  holder: "Deneme Yazılım Ltd. Şti.",
+};
+const INVOICE = {
+  company_type: "limited",
+  legal_name: "Örnek Tekstil A.Ş.",
+  tax_no: "1234567890",
+  tax_office: "Fethiye",
+  billing_email: "muhasebe@ornektekstil.test",
+  province: "Muğla",
+  district: "Fethiye",
+  address: "Cumhuriyet Mahallesi Atatürk Caddesi No 4",
+  national_id_mask: null,
+};
+const TRANSFER = {
+  banks: [BANK],
+  invoice: INVOICE,
+  problems: [] as string[],
+  card_running: false,
+  blocked: false,
+  next_from: "2026-12-28",
+  staff: 8,
+  order: null,
+  notices: [] as unknown[],
+};
+
+const subscriptionMocks = (transfer: Partial<typeof TRANSFER>) => ({
+  tables: { plans: [PLAN_ROW] },
+  rpc: {
+    my_transfer: { ...TRANSFER, ...transfer },
+    seat_usage: { staff: 8, seats: null, interval: null, grows: false },
+    create_transfer_order: {
+      id: "00000000-0000-4000-a000-0000000000d1",
+      code: "MTR-2026-8492",
+      amount: 119200,
+      discount: 0,
+    },
+  },
+});
+
+test("subscription: missing invoice details stop both ways of paying", async ({ page }) => {
+  await mockBackend(
+    page,
+    subscriptionMocks({ problems: ["tax_no"], invoice: { ...INVOICE, tax_no: "" } }),
+  );
+  await signIn(page);
+  await page.goto("/ornek-tekstil/abonelik");
+  await expect(page.getByText("Eksik ya da hatalı: Vergi kimlik no")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ödemeye geç" })).toBeDisabled();
+  await page.getByRole("radio", { name: "Havale / EFT / FAST" }).click();
+  await page.getByRole("checkbox").check();
+  await expect(page.getByRole("button", { name: "Havale bilgilerini göster" })).toBeDisabled();
+});
+
+test("subscription: a transfer order shows the account and code, then opens the report", async ({
+  page,
+}) => {
+  const calls = await mockBackend(page, subscriptionMocks({}));
+  await signIn(page);
+  await page.goto("/ornek-tekstil/abonelik");
+  // Fewer seats than people on the payroll cannot be chosen.
+  await expect(page.getByLabel("Çalışan sayısı")).toHaveValue("8");
+  await expect(page.getByRole("button", { name: "Bir kişi azalt" })).toBeDisabled();
+  await page.screenshot({ path: "test-results/abonelik-kart.png", fullPage: true });
+  await page.getByRole("radio", { name: "Havale / EFT / FAST" }).click();
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Havale bilgilerini göster" }).click();
+  await expect(page.getByText("MTR-2026-8492").first()).toBeVisible();
+  expect(calls.create_transfer_order).toHaveLength(1);
+  await page.screenshot({ path: "test-results/abonelik-havale.png", fullPage: true });
+  await page.getByRole("button", { name: "Ödemeyi yaptım, bildir" }).click();
+  await page.getByRole("button", { name: "Bildirimi gönder" }).click();
+  await expect(page.getByText("Dekontu ekleyin")).toBeVisible();
+  await page.screenshot({ path: "test-results/abonelik-bildirim.png" });
+});
+
+test("subscription: a waiting report hides payment", async ({ page }) => {
+  await mockBackend(
+    page,
+    subscriptionMocks({
+      notices: [
+        {
+          id: "n1",
+          order_id: "o1",
+          status: "pending",
+          code: "MTR-2026-8492",
+          plan: "Başlangıç",
+          months: 1,
+          seats: 8,
+          expected: 119200,
+          amount: 119200,
+          paid_on: "2026-12-28",
+          submitted_at: "2026-12-28T09:00:00Z",
+          reject_reason: null,
+          hold_until: null,
+          invoice_no: null,
+          invoice_path: null,
+          voided: false,
+        },
+      ],
+    }),
+  );
+  await signIn(page);
+  await page.goto("/ornek-tekstil/abonelik");
+  await expect(page.getByText("Ödeme bildiriminiz inceleniyor")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ödemeye geç" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Havale bilgilerini göster" })).toBeHidden();
+});

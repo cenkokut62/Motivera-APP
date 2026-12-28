@@ -6997,4 +6997,129 @@ export default {
   "Düzeltilen puan": "Nota ajustada",
   "Görüş verenler": "Evaluadores",
   "Banka hesabı": "Cuenta bancaria",
+  "Bu alanı doldurun": "Rellene este campo",
+  "Vergi kimlik no hatalı: 10 rakam olmalı ve kontrol hanesi tutmalı":
+    "Número fiscal incorrecto: 10 cifras con dígito de control válido",
+  "T.C. kimlik numarası hatalı": "Número de identidad turco incorrecto",
+  "Açık adresi yazın": "Escriba la dirección completa",
+  "Fatura bilgileri kaydedildi": "Datos de facturación guardados",
+  "Ödemeye geçmeden önce fatura bilgilerini tamamlayın":
+    "Complete los datos de facturación antes de pagar",
+  "Eksik ya da hatalı: {fields}": "Falta o es incorrecto: {fields}",
+  "Bilgiler tamam": "Datos completos",
+  "{count} alan düzeltilmeli": "{count} campos por corregir",
+  "Firma türü": "Tipo de empresa",
+  "Vergi numaranız yoksa boş bırakıp T.C. kimlik no yazın.":
+    "Si no tiene número fiscal, déjelo vacío y escriba su número de identidad turco.",
+  "Kayıtlı: {mask}. Değiştirmeyecekseniz boş bırakın.":
+    "Guardado: {mask}. Déjelo vacío para conservarlo.",
+  "Şifreli saklanır.": "Se guarda cifrado.",
+  "İl seçin": "Elija una provincia",
+  "İl ara": "Buscar provincia",
+  "İl bulunamadı": "No se encontró la provincia",
+  "Bilgileri kaydet": "Guardar datos",
+  "Diğer banka": "Otro banco",
+  İnceleniyor: "En revisión",
+  "İncelemede bir bildiriminiz var. Sonuç çıkmadan yenisi gönderilemez.":
+    "Hay un aviso en revisión. No puede enviar otro hasta que se decida.",
+  "Kartla süren bir aboneliğiniz var, havale başlatılamaz.":
+    "Tiene una suscripción activa con tarjeta; no se puede iniciar una transferencia.",
+  "Fatura bilgilerinde eksik ya da hatalı alan var.":
+    "Falta un dato de facturación o es incorrecto.",
+  "Hesabınız şu an ödemeye kapalı. Destek bölümünden yazın.":
+    "Los pagos están cerrados para su cuenta. Escríbanos desde Soporte.",
+  "Havale şu an kullanılamıyor.": "La transferencia no está disponible ahora.",
+  "Seçtiğiniz paket ya da kişi sayısı artık geçerli değil. Sayfayı yenileyin.":
+    "El paquete o el número de personas ya no es válido. Recargue la página.",
+  "Bu sipariş için ödeme zaten bildirildi. Sayfayı yenileyin.":
+    "Ya se avisó un pago para este pedido. Recargue la página.",
+  "İşlem yapılamadı, tekrar deneyin.": "No se pudo completar, inténtelo de nuevo.",
+  "Havale bilgilerini göster": "Ver datos para la transferencia",
+  "Tutar ve referans kodu bu siparişe sabitlenir.":
+    "El importe y el código quedan fijados a este pedido.",
+  "Banka / Şube": "Banco / sucursal",
+  "Hesap sahibi": "Titular de la cuenta",
+  "Banka açıklamasına yazın": "Escríbalo en el concepto",
+  "Referans kodu": "Código de referencia",
+  "Ödemeyi yaptım, bildir": "Ya pagué, avisar",
+  "Dekont PDF, JPG ya da PNG olmalı ve 10 MB'ı geçmemeli.":
+    "El justificante debe ser PDF, JPG o PNG de 10 MB como máximo.",
+  "Dekont yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.":
+    "No se pudo subir el justificante. Compruebe la conexión e inténtelo de nuevo.",
+  "Bildirim gönderilemedi, tekrar deneyin.": "No se pudo enviar el aviso, inténtelo de nuevo.",
+  "Bildiriminiz alındı. Onaylanınca e-posta göndeririz.":
+    "Aviso recibido. Le enviaremos un correo cuando se apruebe.",
+  "Ödemeyi bildirin": "Avisar del pago",
+  "Bildirimi gönder": "Enviar aviso",
+  "Gönderdiğiniz tutar (TRY)": "Importe enviado (TRY)",
+  "Tutarı yazın": "Escriba el importe",
+  "Beklenen tutarla aynı": "Coincide con el importe esperado",
+  "Beklenenden {x} eksik": "{x} menos de lo esperado",
+  "Beklenenden {x} fazla": "{x} más de lo esperado",
+  "Gönderen adı soyadı / unvanı": "Nombre o razón social del remitente",
+  "Gönderen adını yazın": "Escriba el nombre del remitente",
+  "Şahsi hesaptan gönderdiyseniz hesap sahibini yazın.":
+    "Si pagó desde una cuenta personal, escriba el titular.",
+  "Gönderdiğiniz banka": "Banco desde el que pagó",
+  "Bankayı seçin": "Elija el banco",
+  Banka: "Banco",
+  "Banka seçin": "Elegir banco",
+  "Banka ara": "Buscar banco",
+  "Banka bulunamadı": "No se encontró el banco",
+  "İşlem tarihi": "Fecha del pago",
+  "Tarihi seçin": "Elija la fecha",
+  "İşlem saati": "Hora del pago",
+  "Saati yazın": "Escriba la hora",
+  "Dekont (zorunlu)": "Justificante (obligatorio)",
+  "PDF, JPG veya PNG · en fazla 10 MB": "PDF, JPG o PNG · máx. 10 MB",
+  "Dekontu ekleyin": "Adjunte el justificante",
+  "Banka açıklamasına {code} yazdım.": "Escribí {code} en el concepto.",
+  "Yazmadıysanız da gönderebilirsiniz; eşleştirme biraz uzayabilir.":
+    "Puede enviarlo igualmente; la conciliación puede tardar más.",
+  "Ödeme bildiriminiz inceleniyor": "Su aviso de pago está en revisión",
+  "Onaylanınca e-posta göndeririz.": "Le enviaremos un correo cuando se apruebe.",
+  "İnceleme sürerken erişiminiz en fazla 3 iş günü açık kalır.":
+    "El acceso sigue abierto como máximo 3 días hábiles durante la revisión.",
+  "Sonuç çıkana kadar yeni ödeme başlatılamaz.": "No puede iniciar otro pago hasta que se decida.",
+  "Bildirimlerim ve faturalarım": "Mis avisos y facturas",
+  "{plan} · {seats} kişi · {months} ay": "{plan} · {seats} personas · {months} meses",
+  "Bu ödeme geri alındı.": "Este pago se anuló.",
+  Fatura: "Factura",
+  "Yeniden bildir": "Avisar de nuevo",
+  "Ödeme yöntemi": "Método de pago",
+  Havale: "Transferencia",
+  "Dönem bitmeden e-postayla hatırlatılır": "Se avisa por correo antes de que acabe el periodo",
+  "Yeni dönem için aşağıdan sipariş oluşturup ödemenizi bildirin.":
+    "Para un nuevo periodo, haga el pedido abajo y avise del pago.",
+  "Kart bilgisi, faturalar ve iptal “Aboneliği yönet” bölümündedir.":
+    "La tarjeta, las facturas y la baja están en «Gestionar suscripción».",
+  "Önce 2. adımdaki fatura bilgilerini tamamlayıp kaydedin.":
+    "Primero complete y guarde los datos de facturación del paso 2.",
+  İndirim: "Descuento",
+  "İndiriminiz havale tutarında düşülür; kesin tutar banka bilgileriyle görünür.":
+    "Su descuento se aplica; el importe exacto aparece con los datos bancarios.",
+  "Paket ve kişi sayısı": "Paquete y número de personas",
+  "Ekibinize uyanı seçin.": "Elija lo que se ajuste a su equipo.",
+  "Kaç kişilik?": "¿Para cuántas personas?",
+  "Ekibinizde {count} kişi var, altına inilemez. İşten ayrılanlar sayılmaz.":
+    "Su equipo tiene {count} personas; no puede bajar de ahí. Las bajas no cuentan.",
+  "Fatura bilgileri": "Datos de facturación",
+  "Faturanız belirttiğiniz e-posta adresine iletilir.":
+    "La factura se envía al correo que indique.",
+  "İkisi de aynı paketi açar.": "Ambos activan el mismo paquete.",
+  "Kartla güvenli ödeme.": "Pago seguro con tarjeta.",
+  "Kredi / banka kartı": "Tarjeta de crédito / débito",
+  "Anında açılır, kendiliğinden yenilenir.": "Se activa al momento y se renueva solo.",
+  "Ödenmiş döneminizin bitmesine 14 günden az kalınca seçilebilir.":
+    "Disponible cuando queden menos de 14 días del periodo pagado.",
+  "Havale / EFT / FAST": "Transferencia (Havale / EFT / FAST)",
+  "Dekontla bildirirsiniz, onaylanınca açılır.":
+    "Avisa con el justificante; se activa al aprobarse.",
+  "Havaleyi gönderin ve bildirin": "Haga la transferencia y avise",
+  "Açıklamaya yalnızca referans kodunu yazmanız yeterli.":
+    "Basta con el código de referencia en el concepto.",
+  "Kartla ödeyin": "Pague con tarjeta",
+  "Ödeme formu bu sayfada açılır.": "El formulario de pago se abre en esta página.",
+  Kartla: "Con tarjeta",
+  Havaleyle: "Por transferencia",
 } satisfies Catalog;

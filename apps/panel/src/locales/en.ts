@@ -6963,4 +6963,129 @@ export default {
   "Düzeltilen puan": "Adjusted score",
   "Görüş verenler": "Reviewers",
   "Banka hesabı": "Bank account",
+  "Bu alanı doldurun": "Fill in this field",
+  "Vergi kimlik no hatalı: 10 rakam olmalı ve kontrol hanesi tutmalı":
+    "Invalid tax number: 10 digits with a matching check digit",
+  "T.C. kimlik numarası hatalı": "Invalid Turkish ID number",
+  "Açık adresi yazın": "Write the full address",
+  "Fatura bilgileri kaydedildi": "Invoice details saved",
+  "Ödemeye geçmeden önce fatura bilgilerini tamamlayın":
+    "Complete the invoice details before paying",
+  "Eksik ya da hatalı: {fields}": "Missing or invalid: {fields}",
+  "Bilgiler tamam": "Details are complete",
+  "{count} alan düzeltilmeli": "{count} fields need fixing",
+  "Firma türü": "Company type",
+  "Vergi numaranız yoksa boş bırakıp T.C. kimlik no yazın.":
+    "Without a tax number, leave this empty and enter your Turkish ID number.",
+  "Kayıtlı: {mask}. Değiştirmeyecekseniz boş bırakın.": "Stored: {mask}. Leave empty to keep it.",
+  "Şifreli saklanır.": "Stored encrypted.",
+  "İl seçin": "Choose a province",
+  "İl ara": "Search provinces",
+  "İl bulunamadı": "No province found",
+  "Bilgileri kaydet": "Save details",
+  "Diğer banka": "Another bank",
+  İnceleniyor: "Under review",
+  "İncelemede bir bildiriminiz var. Sonuç çıkmadan yenisi gönderilemez.":
+    "A report is under review. You cannot send another until it is decided.",
+  "Kartla süren bir aboneliğiniz var, havale başlatılamaz.":
+    "You have a running card subscription, so a transfer cannot be started.",
+  "Fatura bilgilerinde eksik ya da hatalı alan var.":
+    "The invoice details have a missing or invalid field.",
+  "Hesabınız şu an ödemeye kapalı. Destek bölümünden yazın.":
+    "Payments are closed for your account. Contact us under Support.",
+  "Havale şu an kullanılamıyor.": "Bank transfer is not available right now.",
+  "Seçtiğiniz paket ya da kişi sayısı artık geçerli değil. Sayfayı yenileyin.":
+    "The package or headcount is no longer valid. Reload the page.",
+  "Bu sipariş için ödeme zaten bildirildi. Sayfayı yenileyin.":
+    "A payment was already reported for this order. Reload the page.",
+  "İşlem yapılamadı, tekrar deneyin.": "That did not work, try again.",
+  "Havale bilgilerini göster": "Show transfer details",
+  "Tutar ve referans kodu bu siparişe sabitlenir.":
+    "The amount and reference code are fixed to this order.",
+  "Banka / Şube": "Bank / branch",
+  "Hesap sahibi": "Account holder",
+  "Banka açıklamasına yazın": "Write this in the payment description",
+  "Referans kodu": "Reference code",
+  "Ödemeyi yaptım, bildir": "I have paid, report it",
+  "Dekont PDF, JPG ya da PNG olmalı ve 10 MB'ı geçmemeli.":
+    "The receipt must be a PDF, JPG or PNG of at most 10 MB.",
+  "Dekont yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.":
+    "The receipt could not be uploaded. Check your connection and try again.",
+  "Bildirim gönderilemedi, tekrar deneyin.": "The report could not be sent, try again.",
+  "Bildiriminiz alındı. Onaylanınca e-posta göndeririz.":
+    "We received your report. We will e-mail you when it is approved.",
+  "Ödemeyi bildirin": "Report your payment",
+  "Bildirimi gönder": "Send report",
+  "Gönderdiğiniz tutar (TRY)": "Amount you sent (TRY)",
+  "Tutarı yazın": "Enter the amount",
+  "Beklenen tutarla aynı": "Matches the expected amount",
+  "Beklenenden {x} eksik": "{x} less than expected",
+  "Beklenenden {x} fazla": "{x} more than expected",
+  "Gönderen adı soyadı / unvanı": "Sender’s name or company",
+  "Gönderen adını yazın": "Enter the sender’s name",
+  "Şahsi hesaptan gönderdiyseniz hesap sahibini yazın.":
+    "If you paid from a personal account, enter its holder.",
+  "Gönderdiğiniz banka": "Bank you paid from",
+  "Bankayı seçin": "Choose the bank",
+  Banka: "Bank",
+  "Banka seçin": "Choose a bank",
+  "Banka ara": "Search banks",
+  "Banka bulunamadı": "No bank found",
+  "İşlem tarihi": "Payment date",
+  "Tarihi seçin": "Choose the date",
+  "İşlem saati": "Payment time",
+  "Saati yazın": "Enter the time",
+  "Dekont (zorunlu)": "Receipt (required)",
+  "PDF, JPG veya PNG · en fazla 10 MB": "PDF, JPG or PNG · up to 10 MB",
+  "Dekontu ekleyin": "Attach the receipt",
+  "Banka açıklamasına {code} yazdım.": "I wrote {code} in the payment description.",
+  "Yazmadıysanız da gönderebilirsiniz; eşleştirme biraz uzayabilir.":
+    "You can send it even if you did not; matching may take a little longer.",
+  "Ödeme bildiriminiz inceleniyor": "Your payment report is being reviewed",
+  "Onaylanınca e-posta göndeririz.": "We will e-mail you when it is approved.",
+  "İnceleme sürerken erişiminiz en fazla 3 iş günü açık kalır.":
+    "Access stays open for up to 3 business days during the review.",
+  "Sonuç çıkana kadar yeni ödeme başlatılamaz.":
+    "No new payment can be started until it is decided.",
+  "Bildirimlerim ve faturalarım": "My reports and invoices",
+  "{plan} · {seats} kişi · {months} ay": "{plan} · {seats} people · {months} months",
+  "Bu ödeme geri alındı.": "This payment was reversed.",
+  Fatura: "Invoice",
+  "Yeniden bildir": "Report again",
+  "Ödeme yöntemi": "Payment method",
+  Havale: "Bank transfer",
+  "Dönem bitmeden e-postayla hatırlatılır": "We remind you by e-mail before the period ends",
+  "Yeni dönem için aşağıdan sipariş oluşturup ödemenizi bildirin.":
+    "For a new period, create an order below and report your payment.",
+  "Kart bilgisi, faturalar ve iptal “Aboneliği yönet” bölümündedir.":
+    "Card details, invoices and cancellation are under “Manage subscription”.",
+  "Önce 2. adımdaki fatura bilgilerini tamamlayıp kaydedin.":
+    "First complete and save the invoice details in step 2.",
+  İndirim: "Discount",
+  "İndiriminiz havale tutarında düşülür; kesin tutar banka bilgileriyle görünür.":
+    "Your discount is applied to the transfer; the exact amount shows with the bank details.",
+  "Paket ve kişi sayısı": "Package and headcount",
+  "Ekibinize uyanı seçin.": "Pick what fits your team.",
+  "Kaç kişilik?": "For how many people?",
+  "Ekibinizde {count} kişi var, altına inilemez. İşten ayrılanlar sayılmaz.":
+    "Your team has {count} people; you cannot go below that. Leavers are not counted.",
+  "Fatura bilgileri": "Invoice details",
+  "Faturanız belirttiğiniz e-posta adresine iletilir.":
+    "Your invoice is sent to the e-mail address you give.",
+  "İkisi de aynı paketi açar.": "Both open the same package.",
+  "Kartla güvenli ödeme.": "Secure card payment.",
+  "Kredi / banka kartı": "Credit / debit card",
+  "Anında açılır, kendiliğinden yenilenir.": "Opens at once and renews by itself.",
+  "Ödenmiş döneminizin bitmesine 14 günden az kalınca seçilebilir.":
+    "Available once less than 14 days are left of your paid period.",
+  "Havale / EFT / FAST": "Bank transfer (Havale / EFT / FAST)",
+  "Dekontla bildirirsiniz, onaylanınca açılır.":
+    "You report it with the receipt; it opens once approved.",
+  "Havaleyi gönderin ve bildirin": "Send the transfer and report it",
+  "Açıklamaya yalnızca referans kodunu yazmanız yeterli.":
+    "The reference code alone is enough in the description.",
+  "Kartla ödeyin": "Pay by card",
+  "Ödeme formu bu sayfada açılır.": "The payment form opens on this page.",
+  Kartla: "By card",
+  Havaleyle: "By bank transfer",
 } satisfies Catalog;
