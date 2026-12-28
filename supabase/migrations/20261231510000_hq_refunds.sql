@@ -43,8 +43,20 @@ create index refunds_sent_by on private.refunds (sent_by);
 create index refunds_cancelled_by on private.refunds (cancelled_by);
 alter table private.refunds enable row level security;
 revoke all on private.refunds from public, anon, authenticated;
-create trigger audit_refunds after insert or update or delete on private.refunds
-  for each row execute function private.write_audit_log();
+-- No audit trigger: rows with a tenant_id are read by the firm, and the note is HQ's own. Every step is on the
+-- firm's timeline through log_billing.
+
+-- The note goes with the firm's data; the figures are Motivera's accounting record.
+create or replace function private.forget_invoice_details()
+returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  delete from private.invoice_details where tenant_id = new.id;
+  update private.refunds set note = null where tenant_id = new.id;
+  return null;
+end
+$$;
 
 -- p_key null: may see the list.
 create function private.hq_refund_required(p_key text)

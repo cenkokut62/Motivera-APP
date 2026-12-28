@@ -82,6 +82,7 @@ export function Refunds() {
   const [busy, setBusy] = useState(false);
   const [opening, setOpening] = useState(false);
   const [sending, setSending] = useState<Refund>();
+  const [asking, setAsking] = useState<{ r: Refund; cancel: boolean }>();
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.rpc("hq_refunds");
@@ -142,11 +143,7 @@ export function Refunds() {
                 </Badge>
               )}
               {r.status === "pending" && canApprove && !r.own && (
-                <Button
-                  size="sm"
-                  disabled={busy}
-                  onClick={() => void act("hq_approve_refund", r.id, "İade onaylandı")}
-                >
+                <Button size="sm" disabled={busy} onClick={() => setAsking({ r, cancel: false })}>
                   Onayla
                 </Button>
               )}
@@ -160,7 +157,7 @@ export function Refunds() {
                   size="sm"
                   variant="secondary"
                   disabled={busy}
-                  onClick={() => void act("hq_cancel_refund", r.id, "İade kaydı iptal edildi")}
+                  onClick={() => setAsking({ r, cancel: true })}
                 >
                   İptal
                 </Button>
@@ -168,6 +165,39 @@ export function Refunds() {
             </Row>
           ))}
         </Rows>
+      )}
+      {asking && (
+        <Dialog open onOpenChange={(o) => !o && setAsking(undefined)}>
+          <DialogContent
+            icon={Send}
+            title={asking.cancel ? "İade kaydı iptal edilsin mi?" : "İade onaylansın mı?"}
+            description={`${asking.r.tenant} · ${formatKurus(asking.r.amount)} · ${REFUND_REASONS[asking.r.reason]}`}
+            footer={
+              <>
+                <Button variant="secondary" onClick={() => setAsking(undefined)}>
+                  Vazgeç
+                </Button>
+                <Button
+                  disabled={busy}
+                  onClick={async () => {
+                    await (asking.cancel
+                      ? act("hq_cancel_refund", asking.r.id, "İade kaydı iptal edildi")
+                      : act("hq_approve_refund", asking.r.id, "İade onaylandı"));
+                    setAsking(undefined);
+                  }}
+                >
+                  {asking.cancel ? "Kaydı iptal et" : "Onayla"}
+                </Button>
+              </>
+            }
+          >
+            <p className="text-sm">
+              {asking.cancel
+                ? "Geri alınamaz. Para bankadan gönderildiyse iptal etmeyin, gönderildi olarak işaretleyin."
+                : "Onaydan sonra tutarı bankadan gönderip kaydı gönderildi olarak işaretleyin."}
+            </p>
+          </DialogContent>
+        </Dialog>
       )}
       {opening && <RefundDialog onClose={() => setOpening(false)} onDone={load} />}
       {sending && <SentDialog r={sending} onClose={() => setSending(undefined)} onDone={load} />}
@@ -247,13 +277,22 @@ export function RefundDialog({
   onClose,
   onDone,
 }: {
-  notice?: { id: string; tenantId: string; tenant: string; amount: number; rejected: boolean };
+  notice?: {
+    id: string;
+    tenantId: string;
+    tenant: string;
+    amount: number;
+    expected: number;
+    rejected: boolean;
+  };
   onClose: () => void;
   onDone?: () => Promise<void>;
 }) {
   const [tenants, setTenants] = useState<{ value: string; label: string }[]>([]);
   const [tenantId, setTenantId] = useState(notice?.tenantId ?? "");
-  const [amount, setAmount] = useState(notice ? String(notice.amount / 100) : "");
+  // A rejected report goes back whole; an approved one only what was paid too much.
+  const owed = !notice ? 0 : notice.rejected ? notice.amount : notice.amount - notice.expected;
+  const [amount, setAmount] = useState(owed > 0 ? String(owed / 100) : "");
   const [reason, setReason] = useState<RefundReason>(notice?.rejected ? "rejected" : "excess");
   const [requestedOn, setRequestedOn] = useState(today);
   const [note, setNote] = useState("");

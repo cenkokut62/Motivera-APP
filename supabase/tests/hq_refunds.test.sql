@@ -3,7 +3,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(16);
+select plan(17);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-0000000088a0', 'rf-owner@example.invalid'),
@@ -72,6 +72,10 @@ select is(pg_temp.first_('status'), 'approved', 'open records come first');
 select throws_ok(format('select public.hq_cancel_refund(%L)',
   (select x ->> 'id' from jsonb_array_elements(public.hq_refunds()) x where x ->> 'status' = 'sent')), '55000', null,
   'a sent refund cannot be cancelled');
+
+reset role;
+select is((select count(*)::int from public.audit_log where tenant_id = pg_temp.tid() and table_name = 'refunds'), 0,
+  'the firm reads nothing of the refund in its audit log');
 
 select * from finish();
 rollback;

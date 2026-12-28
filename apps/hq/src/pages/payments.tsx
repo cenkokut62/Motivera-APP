@@ -549,6 +549,7 @@ function Detail({ n, reload }: { n: Notice; reload: () => Promise<void> }) {
             tenantId: n.tenant_id,
             tenant: n.tenant,
             amount: n.amount,
+            expected: n.expected,
             rejected: n.status === "rejected",
           }}
           onClose={() => setRefund(false)}
