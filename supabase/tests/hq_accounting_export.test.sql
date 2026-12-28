@@ -1,0 +1,57 @@
+-- The month's transfers and refunds for the accountant: both keys, edges of the month, no voided payment. Live DB,
+-- rolled back.
+begin;
+
+create extension if not exists pgtap with schema extensions;
+
+select plan(6);
+
+insert into auth.users (id, email) values
+  ('00000000-0000-4000-a000-00000000ac01', 'ax-owner@example.invalid'),
+  ('00000000-0000-4000-a000-00000000acc1', 'ax-hq@example.invalid'),
+  ('00000000-0000-4000-a000-00000000acc2', 'ax-view@example.invalid');
+insert into public.hq_staff (user_id) select id from auth.users where email in ('ax-hq@example.invalid', 'ax-view@example.invalid');
+insert into public.hq_roles (id, name) values
+  ('20000000-0000-4000-a000-00000000acc1', 'AX döküm'), ('20000000-0000-4000-a000-00000000acc2', 'AX izle');
+insert into public.hq_role_permissions (role_id, permission_key) values
+  ('20000000-0000-4000-a000-00000000acc1', 'hq.accounting.export'),
+  ('20000000-0000-4000-a000-00000000acc1', 'hq.tenants.view'),
+  ('20000000-0000-4000-a000-00000000acc2', 'hq.tenants.view');
+insert into public.hq_role_assignments (user_id, role_id) values
+  ('00000000-0000-4000-a000-00000000acc1', '20000000-0000-4000-a000-00000000acc1'),
+  ('00000000-0000-4000-a000-00000000acc2', '20000000-0000-4000-a000-00000000acc2');
+select create_tenant_with_owner('Döküm A.Ş.', 'ax-a', '00000000-0000-4000-a000-00000000ac01');
+
+-- A month nothing real falls in.
+insert into private.transfer_payments (tenant_id, amount, paid_on, plan_name, seats, from_on, until_on, voided_at)
+select t.id, x.amount, x.paid_on, 'Profesyonel', 5, x.paid_on, x.paid_on + 30, x.voided
+from public.tenants t, (values (100, date '2020-02-29', null::timestamptz), (200, date '2020-03-01', null),
+  (300, date '2020-03-31', null), (400, date '2020-03-15', now()), (500, date '2020-04-01', null)) x(amount, paid_on, voided)
+where t.slug = 'ax-a';
+insert into private.refunds (tenant_id, amount, reason, requested_on, status, sent_on)
+select t.id, x.amount, 'excess', '2020-03-02', x.status, x.sent_on
+from public.tenants t, (values (10, 'sent', date '2020-03-10'), (20, 'approved', null::date), (30, 'sent', date '2020-04-02'))
+  x(amount, status, sent_on)
+where t.slug = 'ax-a';
+
+create function pg_temp.as_user(uid text) returns void language sql as $$
+  select set_config('request.jwt.claims', jsonb_build_object('sub', '00000000-0000-4000-a000-00000000ac' || uid,
+    'role', 'authenticated', 'aal', 'aal2')::text, true)
+$$;
+create function pg_temp.amounts(kind text) returns text language sql as $$
+  select string_agg(x ->> 'amount', ',' order by x ->> 'on')
+  from jsonb_array_elements(public.hq_accounting_export('2020-03-20') -> kind) x $$;
+
+set local role authenticated;
+select pg_temp.as_user('01');
+select throws_ok($$ select public.hq_accounting_export('2020-03-01') $$, '42501', null, 'a firm owner gets nothing');
+select pg_temp.as_user('c2');
+select throws_ok($$ select public.hq_accounting_export('2020-03-01') $$, '42501', null, 'nor HQ without the key');
+select pg_temp.as_user('c1');
+select is(pg_temp.amounts('transfers'), '200,300', 'the whole month, nothing voided');
+select is(pg_temp.amounts('refunds'), '10', 'only refunds sent in it');
+select is(public.hq_accounting_export('2020-03-01') #>> '{transfers,0,tenant}', 'Döküm A.Ş.', 'named');
+select throws_ok($$ select 1 from private.transfer_payments $$, '42501', null, 'the table stays closed');
+
+select * from finish();
+rollback;

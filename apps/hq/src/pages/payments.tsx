@@ -58,6 +58,7 @@ import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useHq } from "../lib/hq";
 import { Chip, type Kind, LedgerList, Overview, useLedger } from "./payments-ledger";
+import { AccountingExport } from "./payments-export";
 import { RefundDialog, Refunds } from "./refunds";
 import { Statement } from "./payments-statement";
 import { bffPost, fieldErrors, supabase } from "../lib/supabase";
@@ -275,6 +276,7 @@ const LEDGER_FILTERS: [Kind | "notices" | undefined, string][] = [
 
 /** The tabs of who may see billing: overview and ledger read the same data. */
 function Billing({ refunds, statements }: { refunds: boolean; statements: boolean }) {
+  const exports = useHq().permissions.has("hq.accounting.export");
   const ledger = useLedger();
   const [tab, setTab] = useState("overview");
   const [kind, setKind] = useState<Kind | "notices">();
@@ -317,12 +319,15 @@ function Billing({ refunds, statements }: { refunds: boolean; statements: boolea
         />
       </TabsContent>
       <TabsContent value="ledger" className="flex flex-col gap-5 pt-5">
-        <div role="radiogroup" aria-label="Süzgeç" className="flex flex-wrap gap-2">
-          {LEDGER_FILTERS.map(([v, text]) => (
-            <Chip key={text} on={v === kind} onClick={() => filterBy(v)}>
-              {text}
-            </Chip>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div role="radiogroup" aria-label="Süzgeç" className="flex flex-wrap gap-2">
+            {LEDGER_FILTERS.map(([v, text]) => (
+              <Chip key={text} on={v === kind} onClick={() => filterBy(v)}>
+                {text}
+              </Chip>
+            ))}
+          </div>
+          {exports && <AccountingExport />}
         </div>
         {kind === "notices" ? (
           <Notices key={start?.id} start={start} />

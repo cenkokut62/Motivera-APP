@@ -297,6 +297,9 @@ importers:
       read-excel-file:
         specifier: 9.3.28
         version: 9.3.28
+      write-excel-file:
+        specifier: 4.1.17
+        version: 4.1.17(bare-buffer@3.7.4)
     devDependencies:
       '@tailwindcss/vite':
         specifier: ^4.3.5
