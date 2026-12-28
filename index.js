@@ -93714,7 +93714,7 @@ var REFERRAL_SOURCES = {
   ad: "Reklam",
   other: "Di\u011Fer"
 };
-var TERMS_VERSION = "2.1";
+var TERMS_VERSION = "2.2";
 var keys = (o) => Object.keys(o);
 function normalizeTrMobile(input2) {
   const digits2 = input2.replace(/\D/g, "");
