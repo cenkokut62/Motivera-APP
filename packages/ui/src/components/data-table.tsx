@@ -379,6 +379,7 @@ export function DataTable<T extends RowData>({
 
   const frame = (
     <div
+      data-slot={flush ? undefined : "data-table"}
       className={cn(
         "flex min-w-0 flex-col",
         !flush &&
@@ -470,6 +471,7 @@ export function DataTable<T extends RowData>({
 
       <div
         ref={bodyRef}
+        data-slot={flush ? undefined : "data-table-body"}
         className={cn(
           "relative overflow-x-auto",
           !flush && "mx-2 rounded-card border border-border/70 bg-background p-1.5 pt-0",

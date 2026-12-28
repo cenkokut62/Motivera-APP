@@ -564,7 +564,7 @@ function Detail({ n, reload }: { n: Notice; reload: () => Promise<void> }) {
             ],
           ] as const
         ).map(([label, value, icon, tone]) => (
-          <div key={label} className="flex items-center gap-3 rounded-card bg-surface-muted p-3">
+          <div key={label} className="flex items-center gap-3 border-y border-border py-3">
             <IconTile icon={icon} tone={tone} size="md" />
             <div className="min-w-0">
               <p className="text-sm text-foreground-muted">{label}</p>
@@ -823,7 +823,7 @@ function Invoice({ n, reload }: { n: Notice; reload: () => Promise<void> }) {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-card border-2 border-primary/50 p-4">
+    <div className="flex flex-col gap-3 border-y border-primary/50 py-4">
       <div className="flex flex-wrap items-center gap-3">
         <IconTile icon={FileText} tone={sent ? "success" : "warning"} size="md" />
         <p className="min-w-0 flex-1 font-heading font-semibold">

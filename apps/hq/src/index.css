@@ -5,3 +5,94 @@
 
 /* Shared components ship as source; let Tailwind see their classes. */
 @source "../../../packages/ui/src";
+
+/*
+ * HQ has no cards (decision 2026-12-29): a part sits on the page under a hairline, side by side parts are
+ * split by a rule. Unlayered, so it wins over the shared components' utilities.
+ */
+[data-slot="block"] {
+  border-width: 1px 0 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: 1.25rem 0 0;
+}
+[data-slot="block"] > :first-child {
+  padding-inline: 0;
+}
+[data-slot="block-body"] {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding-inline: 0;
+}
+[data-slot="rows"],
+[data-slot="table-frame"],
+[data-slot="data-table"],
+[data-slot="data-table-body"] {
+  margin-inline: 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding-inline: 0;
+}
+[data-slot="data-table-body"] {
+  border-width: 0;
+}
+[data-slot="facts"] {
+  border-width: 1px 0;
+  border-style: solid;
+  border-color: var(--border);
+  border-radius: 0;
+  box-shadow: none;
+}
+[data-slot="figures"] {
+  gap: 0;
+  border-block: 1px solid var(--border);
+}
+[data-slot="figures"] > * {
+  border-width: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding-block: 0.5rem;
+}
+[data-slot="figures"] dd:last-child {
+  background: none;
+  padding: 0 0.25rem;
+}
+@media (min-width: 420px) {
+  [data-slot="figures"] > :nth-child(even) {
+    border-left: 1px solid var(--border);
+  }
+}
+@media (min-width: 80rem) {
+  [data-slot="figures"] > * + * {
+    border-left: 1px solid var(--border);
+  }
+  [data-slot="block"] + [data-slot="block"] {
+    border-left-width: 1px;
+    padding-left: 2rem;
+  }
+}
+/* Headings and figures carry a bare icon; a status keeps its colour. */
+[data-slot="block"] > :first-child [data-slot="icon-tile"],
+[data-slot="figures"] [data-slot="icon-tile"] {
+  width: 1.5rem;
+  height: 1.5rem;
+  background: none;
+  box-shadow: none;
+}
+[data-slot="block"] > :first-child [data-slot="icon-tile"],
+[data-slot="figures"] [data-slot="icon-tile"]:is([data-tone="accent"], [data-tone="neutral"]) {
+  color: var(--foreground-muted);
+}
+/* Rows line up with the heading above; the hover surface reaches just past it. */
+[data-slot="block-body"]:has([data-slot="row"]),
+[data-slot="rows"] {
+  margin-inline: -0.625rem;
+}
+[data-slot="rows"] [data-slot="row"] + [data-slot="row"] {
+  border-top: 1px solid var(--border);
+}

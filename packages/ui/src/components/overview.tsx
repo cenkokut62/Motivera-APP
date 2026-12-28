@@ -42,6 +42,8 @@ export function IconTile({
 }) {
   return (
     <span
+      data-slot="icon-tile"
+      data-tone={tone}
       aria-hidden
       className={cn(
         "grid shrink-0 place-items-center rounded-full",
@@ -80,6 +82,7 @@ export function Block({
   const Comp = Tag as "section";
   return (
     <Comp
+      data-slot="block"
       aria-labelledby={id}
       className={cn(
         "flex min-w-0 flex-col rounded-shell border border-border bg-card p-2 shadow-shell",
@@ -104,6 +107,7 @@ export function Block({
         </div>
       </AnimateIcon>
       <div
+        data-slot="block-body"
         className={cn(
           "min-w-0 flex-1 rounded-card border border-border/70 bg-background p-1.5",
           bodyClassName,
@@ -152,7 +156,13 @@ export function Rows({
       </ul>
     </Highlight>
   );
-  return framed ? <div className="framed min-w-0 p-1.5">{list}</div> : list;
+  return framed ? (
+    <div data-slot="rows" className="framed min-w-0 p-1.5">
+      {list}
+    </div>
+  ) : (
+    list
+  );
 }
 
 export function Row({
@@ -168,7 +178,10 @@ export function Row({
 }) {
   return (
     <AnimateIcon animateOnHover asChild {...(rest as object)}>
-      <li className="relative flex flex-wrap items-center gap-x-3 gap-y-2 px-2.5 py-2.5">
+      <li
+        data-slot="row"
+        className="relative flex flex-wrap items-center gap-x-3 gap-y-2 px-2.5 py-2.5"
+      >
         {lead}
         <span className="flex min-w-0 flex-1 basis-40 flex-col">
           <span className="text-sm font-medium [overflow-wrap:anywhere]">{title}</span>
@@ -190,7 +203,10 @@ export function Figures({ children }: { children: ReactNode }) {
       hover
       className="inset-0 rounded-shell border border-tint bg-linear-to-br from-card from-35% to-tint/60"
     >
-      <dl className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+      <dl
+        data-slot="figures"
+        className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 xl:grid-cols-4"
+      >
         {Children.toArray(children).map((c, i) => (
           <HighlightItem
             key={i}
@@ -250,7 +266,7 @@ export function Figure({
 /** One strip of short facts about a record (firm, person); Figures is for the big numbers of a start page. */
 export function Facts({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <section aria-label={label} className="framed min-w-0">
+    <section data-slot="facts" aria-label={label} className="framed min-w-0">
       <dl className="grid gap-px overflow-hidden rounded-card bg-border/70 sm:grid-cols-2 xl:grid-cols-4">
         {children}
       </dl>
@@ -320,6 +336,7 @@ export function TableFrame({
 }) {
   return (
     <div
+      data-slot="table-frame"
       role="region"
       aria-label={label}
       tabIndex={0}
