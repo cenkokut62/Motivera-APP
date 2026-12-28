@@ -100152,6 +100152,17 @@ var PolarError = class extends Error {
   status;
 };
 var growth = (interval) => interval === "month" ? "prorate" : "invoice";
+var cardOrder = (o) => ({
+  id: o.id,
+  at: o.created_at,
+  status: o.status,
+  reason: o.billing_reason,
+  amount: o.total_amount,
+  // Polar counts the refunded tax apart.
+  refunded: o.refunded_amount + o.refunded_tax_amount,
+  invoice: o.invoice_number ?? null,
+  retryAt: o.next_payment_attempt_at ?? null
+});
 function productName(name, interval) {
   return `${name} (${interval === "month" ? "Ayl\u0131k" : "Y\u0131ll\u0131k"})`;
 }
@@ -100246,6 +100257,13 @@ function createPolar(accessToken, server, fetchFn = fetch) {
         periodEnd: s.current_period_end
       };
     },
+    async recentOrders() {
+      const list = await call(
+        "GET",
+        "/v1/orders/?limit=100&sorting=-created_at"
+      );
+      return list.items.filter((o) => o.status !== "draft" && o.subscription_id).map((o) => ({ ...cardOrder(o), subscriptionId: o.subscription_id }));
+    },
     async cardBilling(ids, currentId) {
       if (ids.length === 0) return { orders: [], declined: null, leaving: null };
       const query = new URLSearchParams({ limit: "100", sorting: "-created_at" });
@@ -100270,17 +100288,7 @@ function createPolar(accessToken, server, fetchFn = fetch) {
       }
       const ends = sub && (sub.cancel_at_period_end || sub.status === "canceled");
       return {
-        orders: orders.map((o) => ({
-          id: o.id,
-          at: o.created_at,
-          status: o.status,
-          reason: o.billing_reason,
-          amount: o.total_amount,
-          // Polar counts the refunded tax apart.
-          refunded: o.refunded_amount + o.refunded_tax_amount,
-          invoice: o.invoice_number ?? null,
-          retryAt: o.next_payment_attempt_at ?? null
-        })),
+        orders: orders.map(cardOrder),
         declined,
         leaving: ends && (sub.customer_cancellation_reason || sub.customer_cancellation_comment) ? {
           reason: sub.customer_cancellation_reason,
@@ -100811,6 +100819,16 @@ function hqBillingRoutes(backend, billing, polar, can) {
     if (scope) return { error: "polar_scope" };
     return { error: err instanceof PolarError && err.status < 500 ? "polar" : "polar_unknown" };
   };
+  app2.get("/payments/card", async (c5) => {
+    if (!polar || !can) return c5.json({ error: "unavailable" }, 503);
+    if (!await allowed(c5.req.header("authorization"), ["hq.billing.manage", "hq.tenants.view"]))
+      return c5.json({ error: "forbidden" }, 403);
+    try {
+      return c5.json({ orders: await polar.recentOrders() });
+    } catch (err) {
+      return c5.json(failure2("list", err), 502);
+    }
+  });
   app2.get("/tenants/:id/card", async (c5) => {
     if (!backend || !polar || !can) return c5.json({ error: "unavailable" }, 503);
     if (!await allowed(c5.req.header("authorization"), ["hq.tenants.view"]))
