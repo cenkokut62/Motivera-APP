@@ -4,6 +4,7 @@ import { type SupabaseClient, createClient } from "@supabase/supabase-js";
 import type { AccountsBackend, IssuedCode } from "./routes/accounts";
 import type { AuthBackend } from "./routes/auth";
 import type { BillingBackend } from "./routes/billing";
+import type { BankTransferBackend } from "./routes/bank-transfer";
 import type { LifecycleBackend, TenantNotice } from "./routes/cron";
 import type { PlanRow, PlansBackend } from "./routes/hq-plans";
 import type { ApprovalLinkBackend } from "./routes/approval-link";
@@ -903,6 +904,38 @@ export function createSupabaseHqBillingBackend(
         p_subscription_id: subscriptionId,
       });
       if (error) throw error;
+    },
+  };
+}
+
+export function createSupabaseBankTransferBackend(
+  url: string,
+  publishableKey: string,
+  secretKey: string,
+): BankTransferBackend {
+  const opts = { auth: { persistSession: false, autoRefreshToken: false } };
+  const admin = createClient(url, secretKey, opts);
+  return {
+    async rpc(accessToken, fn, args) {
+      // Runs as the caller: the database checks who may.
+      const { data, error } = await createClient(url, publishableKey, {
+        ...opts,
+        global: { headers: { Authorization: `Bearer ${accessToken}` } },
+      }).rpc(fn, args);
+      return error ? { code: error.code, message: error.message } : { data };
+    },
+    async hqEmails(key) {
+      const { data, error } = await admin.rpc("hq_emails_with", { p_key: key });
+      if (error) throw error;
+      return data as string[];
+    },
+    async email(accessToken) {
+      const { data } = await admin.auth.getUser(accessToken);
+      return data.user?.email ?? null;
+    },
+    async file(path) {
+      const { data, error } = await admin.storage.from("billing-files").download(path);
+      return error ? null : Buffer.from(await data.arrayBuffer()).toString("base64");
     },
   };
 }

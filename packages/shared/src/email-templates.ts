@@ -34,6 +34,36 @@ ${body}
 </html>
 `;
 
+/** A plain mail: title, paragraphs, one button, a closing line. Both parts from the same sentences. */
+function mail(title: string, lines: string[], cta: [label: string, link: string], foot: string) {
+  const row = (top: number, style: string, body: string) =>
+    `        <tr><td style="padding:${top}px 32px 0;${style}">${body}</td></tr>`;
+  const html = layout(
+    [
+      row(8, "font-size:22px;line-height:1.25;font-weight:600", title),
+      ...lines.map((l) => row(16, "font-size:16px;line-height:1.5;color:#5B6178", l)),
+      row(
+        24,
+        "",
+        `<a href="${cta[1]}" style="display:inline-block;background:#6956E5;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:12px 20px;border-radius:6px">${cta[0]}</a>`,
+      ),
+      `        <tr><td style="padding:24px 32px 32px;font-size:13px;line-height:1.5;color:#5B6178">${foot}</td></tr>`,
+    ].join("\n"),
+  );
+  return { html, text: [title, ...lines, `${cta[0]}: ${cta[1]}`, foot].join("\n\n") };
+}
+
+const OWNER_FOOT =
+  "Bu e-postayı firmanın sahibi olduğunuz için aldınız. Sorunuz varsa hello@motivera.app adresine yazın.";
+const PANEL_URL = {
+  label: "Abonelik sayfası",
+  example: "https://panel.motivera.app/kaya-tekstil/abonelik",
+};
+const HQ_URL = { label: "HQ sayfası", example: "https://hq.motivera.app/odemeler" };
+const FIRM = { label: "Firma adı", example: "Kaya Tekstil" };
+const CODE = { label: "Referans kodu", example: "MTR-2026-8492" };
+const AMOUNT = { label: "Tutar", example: "12.500,00 TL" };
+
 export const EMAIL_TEMPLATES = {
   // Sent by Supabase Auth: through the Send Email hook when it is on (routes/email-hook.ts), otherwise by Supabase
   // from supabase/templates. A test keeps the two texts the same.
@@ -383,6 +413,114 @@ Aboneliği aç: {{billingUrl}}
 
 Bu e-postayı firmanın sahibi olduğunuz için aldınız. Sorunuz varsa hello@motivera.app adresine yazın.`,
   } satisfies EmailTemplate<"tenantName" | "lockDate" | "billingUrl">,
+  transfer_received: {
+    name: "Ödeme bildirimi alındı",
+    description: "Havale ödemesini bildiren firma sahibine hemen gider.",
+    placeholders: { tenantName: FIRM, code: CODE, amount: AMOUNT, billingUrl: PANEL_URL },
+    subject: "{{tenantName}}: ödeme bildiriminizi aldık",
+    ...mail(
+      "Ödeme bildiriminizi aldık",
+      [
+        "{{tenantName}} için {{amount}} tutarında ödeme bildirimi aldık. Referans kodu: {{code}}",
+        "Ödemeyi hesap hareketlerimizle eşleştirip sonucu e-postayla bildireceğiz.",
+      ],
+      ["Bildirimi görüntüle", "{{billingUrl}}"],
+      OWNER_FOOT,
+    ),
+  } satisfies EmailTemplate<"tenantName" | "code" | "amount" | "billingUrl">,
+  transfer_approved: {
+    name: "Havale ödemesi onaylandı",
+    description: "Motivera ekibi bildirilen ödemeyi onaylayınca firma sahibine gider.",
+    placeholders: {
+      tenantName: FIRM,
+      code: CODE,
+      untilDate: { label: "Aboneliğin geçerli olduğu son gün", example: "23 Ocak 2027" },
+      billingUrl: PANEL_URL,
+    },
+    subject: "{{tenantName}}: ödemeniz onaylandı",
+    ...mail(
+      "Ödemeniz onaylandı",
+      [
+        "{{code}} kodlu ödemeniz onaylandı. {{tenantName}} aboneliği {{untilDate}} tarihine kadar geçerli.",
+        "Faturanız belirttiğiniz e-posta adresine ayrıca iletilir.",
+      ],
+      ["Aboneliği aç", "{{billingUrl}}"],
+      OWNER_FOOT,
+    ),
+  } satisfies EmailTemplate<"tenantName" | "code" | "untilDate" | "billingUrl">,
+  transfer_rejected: {
+    name: "Havale ödemesi reddedildi",
+    description: "Motivera ekibi bildirilen ödemeyi reddedince firma sahibine gerekçesiyle gider.",
+    placeholders: {
+      tenantName: FIRM,
+      code: CODE,
+      reason: { label: "Ret gerekçesi", example: "Ödeme hesabımıza ulaşmadı" },
+      billingUrl: PANEL_URL,
+    },
+    subject: "{{tenantName}}: ödeme bildiriminiz onaylanmadı",
+    ...mail(
+      "Ödeme bildiriminiz onaylanmadı",
+      [
+        "{{tenantName}} için {{code}} kodlu ödeme bildirimi onaylanmadı.",
+        "Gerekçe: {{reason}}",
+        "Bilgileri kontrol edip abonelik sayfasından yeniden bildirebilirsiniz.",
+      ],
+      ["Yeniden bildir", "{{billingUrl}}"],
+      OWNER_FOOT,
+    ),
+  } satisfies EmailTemplate<"tenantName" | "code" | "reason" | "billingUrl">,
+  transfer_invoice: {
+    name: "Fatura gönderimi",
+    description: "Onaylanan havale ödemesinin faturası, fatura e-posta adresine PDF ekiyle gider.",
+    placeholders: {
+      tenantName: FIRM,
+      invoiceNo: { label: "Fatura numarası", example: "MTV2026000000123" },
+      billingUrl: PANEL_URL,
+    },
+    subject: "Motivera faturanız: {{invoiceNo}}",
+    ...mail(
+      "Faturanız ektedir",
+      [
+        "{{tenantName}} için düzenlenen {{invoiceNo}} numaralı faturayı bu e-postanın ekinde bulabilirsiniz.",
+      ],
+      ["Abonelik sayfası", "{{billingUrl}}"],
+      "Bu e-postayı firmanın fatura adresi olduğunuz için aldınız. Sorunuz varsa hello@motivera.app adresine yazın.",
+    ),
+  } satisfies EmailTemplate<"tenantName" | "invoiceNo" | "billingUrl">,
+  transfer_new_hq: {
+    name: "Yeni ödeme bildirimi (ekip)",
+    description:
+      "Bir firma havale bildirince firma aboneliğini yönetme yetkisi olan HQ ekibine gider.",
+    placeholders: { tenantName: FIRM, code: CODE, amount: AMOUNT, hqUrl: HQ_URL },
+    subject: "Yeni ödeme bildirimi: {{tenantName}}, {{amount}}",
+    ...mail(
+      "Yeni ödeme bildirimi",
+      ["{{tenantName}} {{amount}} tutarında ödeme bildirdi. Referans kodu: {{code}}"],
+      ["Bildirimi incele", "{{hqUrl}}"],
+      "Bu e-postayı Motivera ekibinde ödemeleri yönettiğiniz için aldınız.",
+    ),
+  } satisfies EmailTemplate<"tenantName" | "code" | "amount" | "hqUrl">,
+  bank_account_changed: {
+    name: "Banka hesabı değişti (ekip)",
+    description:
+      "Havale alınan bir IBAN eklenince ya da değişince banka hesabı yetkisi olan HQ ekibine gider.",
+    placeholders: {
+      bankName: { label: "Banka", example: "Test Bankası" },
+      ibanEnd: { label: "IBAN'ın son dört hanesi", example: "1326" },
+      changedBy: { label: "Değiştiren", example: "Ece Yılmaz" },
+      hqUrl: HQ_URL,
+    },
+    subject: "Havale hesabı değişti: {{bankName}}",
+    ...mail(
+      "Havale alınan hesap değişti",
+      [
+        "{{changedBy}}, {{bankName}} hesabının IBAN bilgisini ekledi ya da değiştirdi. Son dört hane: {{ibanEnd}}",
+        "Bu değişikliği beklemiyorsanız hesabı hemen kapatın ve ekibe haber verin.",
+      ],
+      ["Hesapları aç", "{{hqUrl}}"],
+      "Bu e-postayı Motivera ekibinde banka hesaplarını yönettiğiniz için aldınız.",
+    ),
+  } satisfies EmailTemplate<"bankName" | "ibanEnd" | "changedBy" | "hqUrl">,
   locked_reminder: {
     name: "Kilitli hesap hatırlatması",
     description:
@@ -772,6 +910,12 @@ export const EMAIL_GROUPS: { title: string; keys: EmailTemplateKey[] }[] = [
       "trial_reminder",
       "transfer_reminder",
       "transfer_due",
+      "transfer_received",
+      "transfer_approved",
+      "transfer_rejected",
+      "transfer_invoice",
+      "transfer_new_hq",
+      "bank_account_changed",
       "locked_reminder",
       "owner_offer",
       "owner_changed",

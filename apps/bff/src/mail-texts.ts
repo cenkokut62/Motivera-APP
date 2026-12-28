@@ -17,6 +17,8 @@ export const TURKISH_ONLY: ReadonlySet<EmailTemplateKey> = new Set([
   "automation_alert",
   // What HQ writes to a firm is Turkish.
   "firm_message",
+  "transfer_new_hq",
+  "bank_account_changed",
 ]);
 
 /** [en, de, fr, es] */
@@ -707,6 +709,137 @@ export const MAIL_TEXTS: Record<string, [string, string, string, string]> = {
     "Si vous n'étiez pas informé de ce changement, écrivez à hello@motivera.app.",
     "Si no sabía de este cambio, escriba a hello@motivera.app.",
   ],
+  "{{tenantName}}: ödeme bildiriminizi aldık": [
+    "{{tenantName}}: we received your payment notice",
+    "{{tenantName}}: Ihre Zahlungsmeldung ist eingegangen",
+    "{{tenantName}} : nous avons reçu votre avis de paiement",
+    "{{tenantName}}: hemos recibido su aviso de pago",
+  ],
+  "Ödeme bildiriminizi aldık": [
+    "We received your payment notice",
+    "Ihre Zahlungsmeldung ist eingegangen",
+    "Nous avons reçu votre avis de paiement",
+    "Hemos recibido su aviso de pago",
+  ],
+  "{{tenantName}} için {{amount}} tutarında ödeme bildirimi aldık. Referans kodu: {{code}}": [
+    "We received a payment notice of {{amount}} for {{tenantName}}. Reference code: {{code}}",
+    "Für {{tenantName}} ist eine Zahlungsmeldung über {{amount}} eingegangen. Referenzcode: {{code}}",
+    "Nous avons reçu un avis de paiement de {{amount}} pour {{tenantName}}. Code de référence : {{code}}",
+    "Hemos recibido un aviso de pago de {{amount}} para {{tenantName}}. Código de referencia: {{code}}",
+  ],
+  "Ödemeyi hesap hareketlerimizle eşleştirip sonucu e-postayla bildireceğiz.": [
+    "We will match the payment with our bank statement and e-mail you the result.",
+    "Wir gleichen die Zahlung mit unserem Kontoauszug ab und teilen Ihnen das Ergebnis per E-Mail mit.",
+    "Nous rapprocherons le paiement de notre relevé bancaire et vous informerons du résultat par e-mail.",
+    "Cotejaremos el pago con nuestro extracto bancario y le enviaremos el resultado por correo.",
+  ],
+  "Bildirimi görüntüle": ["View the notice", "Meldung ansehen", "Voir l'avis", "Ver el aviso"],
+  "{{tenantName}}: ödemeniz onaylandı": [
+    "{{tenantName}}: your payment is approved",
+    "{{tenantName}}: Ihre Zahlung ist bestätigt",
+    "{{tenantName}} : votre paiement est validé",
+    "{{tenantName}}: su pago está aprobado",
+  ],
+  "Ödemeniz onaylandı": [
+    "Your payment is approved",
+    "Ihre Zahlung ist bestätigt",
+    "Votre paiement est validé",
+    "Su pago está aprobado",
+  ],
+  "{{code}} kodlu ödemeniz onaylandı. {{tenantName}} aboneliği {{untilDate}} tarihine kadar geçerli.":
+    [
+      "Your payment {{code}} is approved. The {{tenantName}} subscription is valid until {{untilDate}}.",
+      "Ihre Zahlung {{code}} ist bestätigt. Das Abonnement von {{tenantName}} gilt bis {{untilDate}}.",
+      "Votre paiement {{code}} est validé. L'abonnement de {{tenantName}} est valable jusqu'au {{untilDate}}.",
+      "Su pago {{code}} está aprobado. La suscripción de {{tenantName}} es válida hasta el {{untilDate}}.",
+    ],
+  "Faturanız belirttiğiniz e-posta adresine ayrıca iletilir.": [
+    "Your invoice is sent separately to the e-mail address you gave.",
+    "Ihre Rechnung wird separat an die von Ihnen angegebene E-Mail-Adresse gesendet.",
+    "Votre facture est envoyée séparément à l'adresse e-mail indiquée.",
+    "Su factura se envía aparte a la dirección de correo que indicó.",
+  ],
+  "{{tenantName}}: ödeme bildiriminiz onaylanmadı": [
+    "{{tenantName}}: your payment notice was not approved",
+    "{{tenantName}}: Ihre Zahlungsmeldung wurde nicht bestätigt",
+    "{{tenantName}} : votre avis de paiement n'a pas été validé",
+    "{{tenantName}}: su aviso de pago no se aprobó",
+  ],
+  "Ödeme bildiriminiz onaylanmadı": [
+    "Your payment notice was not approved",
+    "Ihre Zahlungsmeldung wurde nicht bestätigt",
+    "Votre avis de paiement n'a pas été validé",
+    "Su aviso de pago no se aprobó",
+  ],
+  "{{tenantName}} için {{code}} kodlu ödeme bildirimi onaylanmadı.": [
+    "The payment notice {{code}} for {{tenantName}} was not approved.",
+    "Die Zahlungsmeldung {{code}} für {{tenantName}} wurde nicht bestätigt.",
+    "L'avis de paiement {{code}} pour {{tenantName}} n'a pas été validé.",
+    "El aviso de pago {{code}} de {{tenantName}} no se aprobó.",
+  ],
+  "Gerekçe: {{reason}}": [
+    "Reason: {{reason}}",
+    "Begründung: {{reason}}",
+    "Motif : {{reason}}",
+    "Motivo: {{reason}}",
+  ],
+  "Bilgileri kontrol edip abonelik sayfasından yeniden bildirebilirsiniz.": [
+    "Check the details and report it again from the subscription page.",
+    "Prüfen Sie die Angaben und melden Sie die Zahlung auf der Abonnementseite erneut.",
+    "Vérifiez les informations et signalez à nouveau le paiement depuis la page d'abonnement.",
+    "Revise los datos y vuelva a avisar desde la página de suscripción.",
+  ],
+  "Yeniden bildir": ["Report again", "Erneut melden", "Signaler à nouveau", "Avisar de nuevo"],
+  "Motivera faturanız: {{invoiceNo}}": [
+    "Your Motivera invoice: {{invoiceNo}}",
+    "Ihre Motivera-Rechnung: {{invoiceNo}}",
+    "Votre facture Motivera : {{invoiceNo}}",
+    "Su factura de Motivera: {{invoiceNo}}",
+  ],
+  "Faturanız ektedir": [
+    "Your invoice is attached",
+    "Ihre Rechnung liegt bei",
+    "Votre facture est jointe",
+    "Su factura va adjunta",
+  ],
+  "{{tenantName}} için düzenlenen {{invoiceNo}} numaralı faturayı bu e-postanın ekinde bulabilirsiniz.":
+    [
+      "Invoice {{invoiceNo}} for {{tenantName}} is attached to this e-mail.",
+      "Die Rechnung {{invoiceNo}} für {{tenantName}} finden Sie im Anhang dieser E-Mail.",
+      "La facture {{invoiceNo}} établie pour {{tenantName}} est jointe à cet e-mail.",
+      "La factura {{invoiceNo}} de {{tenantName}} va adjunta a este correo.",
+    ],
+  "Abonelik sayfası": [
+    "Subscription page",
+    "Abonnementseite",
+    "Page d'abonnement",
+    "Página de suscripción",
+  ],
+  "Bu e-postayı firmanın fatura adresi olduğunuz için aldınız. Sorunuz varsa hello@motivera.app adresine yazın.":
+    [
+      "You received this because this is the company's invoice address. Questions? Write to hello@motivera.app.",
+      "Sie erhalten diese E-Mail, weil dies die Rechnungsadresse der Firma ist. Fragen? Schreiben Sie an hello@motivera.app.",
+      "Vous recevez cet e-mail car il s'agit de l'adresse de facturation de l'entreprise. Une question ? Écrivez à hello@motivera.app.",
+      "Recibe este correo porque es la dirección de facturación de la empresa. ¿Dudas? Escriba a hello@motivera.app.",
+    ],
+  "Bildirimi görüntüle: {{billingUrl}}": [
+    "View the notice: {{billingUrl}}",
+    "Meldung ansehen: {{billingUrl}}",
+    "Voir l'avis : {{billingUrl}}",
+    "Ver el aviso: {{billingUrl}}",
+  ],
+  "Yeniden bildir: {{billingUrl}}": [
+    "Report again: {{billingUrl}}",
+    "Erneut melden: {{billingUrl}}",
+    "Signaler à nouveau : {{billingUrl}}",
+    "Avisar de nuevo: {{billingUrl}}",
+  ],
+  "Abonelik sayfası: {{billingUrl}}": [
+    "Subscription page: {{billingUrl}}",
+    "Abonnementseite: {{billingUrl}}",
+    "Page d'abonnement : {{billingUrl}}",
+    "Página de suscripción: {{billingUrl}}",
+  ],
 };
 
 /** null: send the Turkish one. */
@@ -735,7 +868,14 @@ const MONTHS = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Eki
 );
 
 /** Values the system itself writes in Turkish; the rest is people's own words. */
-const WRITTEN_BY_US = new Set(["endDate", "lockDate", "queueDate", "flowName", "subjectName"]);
+const WRITTEN_BY_US = new Set([
+  "endDate",
+  "lockDate",
+  "queueDate",
+  "untilDate",
+  "flowName",
+  "subjectName",
+]);
 
 /** A date in words, or a stand-in for a missing name. */
 export function translatedValue(name: string, value: string, lang: string) {

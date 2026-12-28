@@ -9,6 +9,7 @@ export * from "./firm-mail-designs";
 export * from "./error-event";
 export * from "./features";
 export * from "./plans";
+export * from "./bank-transfer";
 export * from "./sgk";
 export * from "./payroll";
 export * from "./legal-templates";

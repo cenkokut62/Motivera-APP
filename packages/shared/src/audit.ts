@@ -131,6 +131,7 @@ export const AUDIT_TABLES: Record<string, string> = {
   hq_role_permissions: "HQ rol yetkisi",
   hq_role_assignments: "HQ rol ataması",
   plans: "Paket",
+  bank_accounts: "Banka hesabı",
   support_auto_messages: "Otomatik destek mesajı",
   support_reply_templates: "Şablon destek yanıtı",
   support_settings: "Destek ayarları",
