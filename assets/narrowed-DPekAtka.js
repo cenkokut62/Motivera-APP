@@ -1,0 +1,4 @@
+
+!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._sentryDebugIds=e._sentryDebugIds||{},e._sentryDebugIds[n]="ceb535c4-c8d9-505d-8a6f-8a26dad2b6d0")}catch(e){}}();
+import{d as e}from"./index-_qFcs0Yo.js";import{Ar as t,Er as n,Mc as r}from"./app-B3RP3OnQ.js";var i=r();function a({count:r}){let{pathname:a}=t();return(0,i.jsxs)(`p`,{className:`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card bg-accent-soft px-3 py-2 text-[0.8125rem] text-on-accent-soft`,children:[e(`Süzülmüş görünüm: {count} kayıt.`,{count:r}),(0,i.jsx)(n,{to:a,className:`font-semibold underline underline-offset-4`,children:e(`Tümünü göster`)})]})}export{a as t};
+//# debugId=ceb535c4-c8d9-505d-8a6f-8a26dad2b6d0
